@@ -153,6 +153,24 @@ func FirestoreBackupScheduleSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in 
 	}
 	return out
 }
+func FirestoreDatabaseCmekConfigObservedState_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Database_CmekConfig) *krmfirestorev1beta1.FirestoreDatabaseCmekConfigObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krmfirestorev1beta1.FirestoreDatabaseCmekConfigObservedState{}
+	// MISSING: KMSKeyName
+	out.ActiveKeyVersion = in.ActiveKeyVersion
+	return out
+}
+func FirestoreDatabaseCmekConfigObservedState_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmfirestorev1beta1.FirestoreDatabaseCmekConfigObservedState) *pb.Database_CmekConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Database_CmekConfig{}
+	// MISSING: KMSKeyName
+	out.ActiveKeyVersion = in.ActiveKeyVersion
+	return out
+}
 func FirestoreDatabaseObservedState_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Database) *krmfirestorev1beta1.FirestoreDatabaseObservedState {
 	if in == nil {
 		return nil
@@ -165,15 +183,12 @@ func FirestoreDatabaseObservedState_v1beta1_FromProto(mapCtx *direct.MapContext,
 	// MISSING: DeleteTime
 	out.VersionRetentionPeriod = direct.StringDuration_FromProto(mapCtx, in.GetVersionRetentionPeriod())
 	out.EarliestVersionTime = direct.StringTimestamp_FromProto(mapCtx, in.GetEarliestVersionTime())
-	// MISSING: AppEngineIntegrationMode
 	out.KeyPrefix = direct.LazyPtr(in.GetKeyPrefix())
-	// MISSING: CmekConfig
+	out.CmekConfig = FirestoreDatabaseCmekConfigObservedState_v1beta1_FromProto(mapCtx, in.GetCmekConfig())
 	// MISSING: PreviousID
 	// MISSING: SourceInfo
-	// MISSING: Tags
 	// MISSING: FreeTier
 	out.Etag = direct.LazyPtr(in.GetEtag())
-	// MISSING: DatabaseEdition
 	return out
 }
 func FirestoreDatabaseObservedState_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmfirestorev1beta1.FirestoreDatabaseObservedState) *pb.Database {
@@ -188,15 +203,12 @@ func FirestoreDatabaseObservedState_v1beta1_ToProto(mapCtx *direct.MapContext, i
 	// MISSING: DeleteTime
 	out.VersionRetentionPeriod = direct.StringDuration_ToProto(mapCtx, in.VersionRetentionPeriod)
 	out.EarliestVersionTime = direct.StringTimestamp_ToProto(mapCtx, in.EarliestVersionTime)
-	// MISSING: AppEngineIntegrationMode
 	out.KeyPrefix = direct.ValueOf(in.KeyPrefix)
-	// MISSING: CmekConfig
+	out.CmekConfig = FirestoreDatabaseCmekConfigObservedState_v1beta1_ToProto(mapCtx, in.CmekConfig)
 	// MISSING: PreviousID
 	// MISSING: SourceInfo
-	// MISSING: Tags
 	// MISSING: FreeTier
 	out.Etag = direct.ValueOf(in.Etag)
-	// MISSING: DatabaseEdition
 	return out
 }
 func FirestoreDatabaseSpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Database) *krmfirestorev1beta1.FirestoreDatabaseSpec {
@@ -210,14 +222,17 @@ func FirestoreDatabaseSpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.D
 	out.Type = direct.Enum_FromProto(mapCtx, in.GetType())
 	out.ConcurrencyMode = direct.Enum_FromProto(mapCtx, in.GetConcurrencyMode())
 	out.PointInTimeRecoveryEnablement = direct.Enum_FromProto(mapCtx, in.GetPointInTimeRecoveryEnablement())
-	// MISSING: AppEngineIntegrationMode
+	out.AppEngineIntegrationMode = direct.Enum_FromProto(mapCtx, in.GetAppEngineIntegrationMode())
 	out.DeleteProtectionState = direct.Enum_FromProto(mapCtx, in.GetDeleteProtectionState())
-	// MISSING: CmekConfig
+	out.CmekConfig = FirestoreDatabaseCmekConfig_v1beta1_FromProto(mapCtx, in.GetCmekConfig())
 	// MISSING: PreviousID
 	// MISSING: SourceInfo
-	// MISSING: Tags
+	out.Tags = in.Tags
 	// MISSING: FreeTier
-	// MISSING: DatabaseEdition
+	out.DatabaseEdition = direct.Enum_FromProto(mapCtx, in.GetDatabaseEdition())
+	out.RealtimeUpdatesMode = direct.Enum_FromProto(mapCtx, in.GetRealtimeUpdatesMode())
+	out.FirestoreDataAccessMode = direct.Enum_FromProto(mapCtx, in.GetFirestoreDataAccessMode())
+	out.MongodbCompatibleDataAccessMode = direct.Enum_FromProto(mapCtx, in.GetMongodbCompatibleDataAccessMode())
 	return out
 }
 func FirestoreDatabaseSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmfirestorev1beta1.FirestoreDatabaseSpec) *pb.Database {
@@ -231,14 +246,17 @@ func FirestoreDatabaseSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmfir
 	out.Type = direct.Enum_ToProto[pb.Database_DatabaseType](mapCtx, in.Type)
 	out.ConcurrencyMode = direct.Enum_ToProto[pb.Database_ConcurrencyMode](mapCtx, in.ConcurrencyMode)
 	out.PointInTimeRecoveryEnablement = direct.Enum_ToProto[pb.Database_PointInTimeRecoveryEnablement](mapCtx, in.PointInTimeRecoveryEnablement)
-	// MISSING: AppEngineIntegrationMode
+	out.AppEngineIntegrationMode = direct.Enum_ToProto[pb.Database_AppEngineIntegrationMode](mapCtx, in.AppEngineIntegrationMode)
 	out.DeleteProtectionState = direct.Enum_ToProto[pb.Database_DeleteProtectionState](mapCtx, in.DeleteProtectionState)
-	// MISSING: CmekConfig
+	out.CmekConfig = FirestoreDatabaseCmekConfig_v1beta1_ToProto(mapCtx, in.CmekConfig)
 	// MISSING: PreviousID
 	// MISSING: SourceInfo
-	// MISSING: Tags
+	out.Tags = in.Tags
 	// MISSING: FreeTier
-	// MISSING: DatabaseEdition
+	out.DatabaseEdition = direct.Enum_ToProto[pb.Database_DatabaseEdition](mapCtx, in.DatabaseEdition)
+	out.RealtimeUpdatesMode = direct.Enum_ToProto[pb.RealtimeUpdatesMode](mapCtx, in.RealtimeUpdatesMode)
+	out.FirestoreDataAccessMode = direct.Enum_ToProto[pb.Database_DataAccessMode](mapCtx, in.FirestoreDataAccessMode)
+	out.MongodbCompatibleDataAccessMode = direct.Enum_ToProto[pb.Database_DataAccessMode](mapCtx, in.MongodbCompatibleDataAccessMode)
 	return out
 }
 func FirestoreDocumentObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *firestorepb.Document) *krmfirestorev1alpha1.FirestoreDocumentObservedState {

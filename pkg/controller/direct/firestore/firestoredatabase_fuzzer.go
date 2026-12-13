@@ -37,18 +37,21 @@ func firestoreDatabaseFuzzer() fuzztesting.KRMFuzzer {
 
 	f.UnimplementedFields.Insert(".delete_time")
 	f.UnimplementedFields.Insert(".key_prefix")
-	f.UnimplementedFields.Insert(".cmek_config")
 	f.UnimplementedFields.Insert(".previous_id")
 	f.UnimplementedFields.Insert(".source_info")
-
-	// Default value fields set by controller
-	f.UnimplementedFields.Insert(".app_engine_integration_mode")
 
 	f.SpecField(".location_id")
 	f.SpecField(".type")
 	f.SpecField(".concurrency_mode")
 	f.SpecField(".point_in_time_recovery_enablement")
 	f.SpecField(".delete_protection_state")
+	f.SpecField(".database_edition")
+	f.SpecField(".cmek_config.kms_key_name")
+	f.SpecField(".tags")
+	f.SpecField(".app_engine_integration_mode")
+	f.SpecField(".firestore_data_access_mode")
+	f.SpecField(".mongodb_compatible_data_access_mode")
+	f.SpecField(".realtime_updates_mode")
 
 	f.StatusField(".uid")
 	f.StatusField(".create_time")
@@ -56,13 +59,9 @@ func firestoreDatabaseFuzzer() fuzztesting.KRMFuzzer {
 	f.StatusField(".version_retention_period")
 	f.StatusField(".earliest_version_time")
 	f.StatusField(".etag")
+	f.StatusField(".cmek_config.active_key_version")
 
 	f.Unimplemented_NotYetTriaged(".free_tier")
-	f.Unimplemented_NotYetTriaged(".tags")
-	f.Unimplemented_NotYetTriaged(".database_edition")
-	f.Unimplemented_NotYetTriaged(".realtime_updates_mode")
-	f.Unimplemented_NotYetTriaged(".mongodb_compatible_data_access_mode")
-	f.Unimplemented_NotYetTriaged(".firestore_data_access_mode")
 
 	return f
 }

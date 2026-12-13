@@ -17,8 +17,31 @@ package firestore
 import (
 	pb "cloud.google.com/go/firestore/apiv1/admin/adminpb"
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/firestore/v1beta1"
+	kmsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/kms/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 )
+
+func FirestoreDatabaseCmekConfig_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Database_CmekConfig) *krm.FirestoreDatabaseCmekConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.FirestoreDatabaseCmekConfig{}
+	if in.GetKmsKeyName() != "" {
+		out.KMSKeyRef = &kmsv1beta1.KMSCryptoKeyRef{External: in.GetKmsKeyName()}
+	}
+	return out
+}
+
+func FirestoreDatabaseCmekConfig_v1beta1_ToProto(mapCtx *direct.MapContext, in *krm.FirestoreDatabaseCmekConfig) *pb.Database_CmekConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Database_CmekConfig{}
+	if in.KMSKeyRef != nil {
+		out.KmsKeyName = in.KMSKeyRef.External
+	}
+	return out
+}
 
 func FirestoreDatabaseObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Database) *krm.FirestoreDatabaseObservedState {
 	if in == nil {
@@ -32,6 +55,7 @@ func FirestoreDatabaseObservedState_FromProto(mapCtx *direct.MapContext, in *pb.
 	out.EarliestVersionTime = direct.StringTimestamp_FromProto(mapCtx, in.GetEarliestVersionTime())
 	out.KeyPrefix = direct.LazyPtr(in.GetKeyPrefix())
 	out.Etag = direct.LazyPtr(in.GetEtag())
+	out.CmekConfig = FirestoreDatabaseCmekConfigObservedState_v1beta1_FromProto(mapCtx, in.GetCmekConfig())
 	return out
 }
 
@@ -47,5 +71,6 @@ func FirestoreDatabaseObservedState_ToProto(mapCtx *direct.MapContext, in *krm.F
 	out.EarliestVersionTime = direct.StringTimestamp_ToProto(mapCtx, in.EarliestVersionTime)
 	out.KeyPrefix = direct.ValueOf(in.KeyPrefix)
 	out.Etag = direct.ValueOf(in.Etag)
+	out.CmekConfig = FirestoreDatabaseCmekConfigObservedState_v1beta1_ToProto(mapCtx, in.CmekConfig)
 	return out
 }

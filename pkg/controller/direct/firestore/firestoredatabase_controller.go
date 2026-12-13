@@ -65,6 +65,12 @@ func (m *firestoreDatabaseModel) AdapterForObject(ctx context.Context, op *direc
 		return nil, fmt.Errorf("error converting to %T: %w", obj, err)
 	}
 
+	if obj.Spec.CmekConfig != nil && obj.Spec.CmekConfig.KMSKeyRef != nil {
+		if err := obj.Spec.CmekConfig.KMSKeyRef.Normalize(ctx, reader, obj.GetNamespace()); err != nil {
+			return nil, fmt.Errorf("normalizing kmsKeyRef: %w", err)
+		}
+	}
+
 	id, err := obj.GetIdentity(ctx, reader)
 	if err != nil {
 		return nil, err
@@ -229,6 +235,18 @@ func (a *Adapter) Update(ctx context.Context, updateOp *directbase.UpdateOperati
 		diff.AddField("delete_protection_state", actual.DeleteProtectionState, desired.DeleteProtectionState)
 		updateMask.Paths = append(updateMask.Paths, "delete_protection_state")
 	}
+	if a.desired.Spec.FirestoreDataAccessMode != nil && !reflect.DeepEqual(actual.FirestoreDataAccessMode, expected.FirestoreDataAccessMode) {
+		diff.AddField("firestore_data_access_mode", actual.FirestoreDataAccessMode, desired.FirestoreDataAccessMode)
+		updateMask.Paths = append(updateMask.Paths, "firestore_data_access_mode")
+	}
+	if a.desired.Spec.MongodbCompatibleDataAccessMode != nil && !reflect.DeepEqual(actual.MongodbCompatibleDataAccessMode, expected.MongodbCompatibleDataAccessMode) {
+		diff.AddField("mongodb_compatible_data_access_mode", actual.MongodbCompatibleDataAccessMode, desired.MongodbCompatibleDataAccessMode)
+		updateMask.Paths = append(updateMask.Paths, "mongodb_compatible_data_access_mode")
+	}
+	if !cmekConfigEqual(expected.CmekConfig, actual.CmekConfig) {
+		diff.AddField("cmek_config", actual.CmekConfig, desired.CmekConfig)
+		updateMask.Paths = append(updateMask.Paths, "cmek_config")
+	}
 
 	structuredreporting.ReportDiff(ctx, diff)
 
@@ -323,4 +341,14 @@ func (a *Adapter) setStatus(ctx context.Context, op directbase.Operation, latest
 	}
 
 	return op.UpdateStatus(ctx, status, nil)
+}
+
+func cmekConfigEqual(desired, actual *pb.Database_CmekConfig) bool {
+	if desired == nil && actual == nil {
+		return true
+	}
+	if desired == nil || actual == nil {
+		return false
+	}
+	return desired.GetKmsKeyName() == actual.GetKmsKeyName()
 }

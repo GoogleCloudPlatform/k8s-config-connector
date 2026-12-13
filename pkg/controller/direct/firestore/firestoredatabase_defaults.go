@@ -28,6 +28,9 @@ func applyDatabaseTypeDefaultForUpdate(desired, actual *pb.Database, configuredT
 
 func ApplyServerSideDefaults(in *pb.Database) {
 	// Set default values to make sure firestore database is "declarative-friendly".
+	if in.DatabaseEdition == pb.Database_DATABASE_EDITION_UNSPECIFIED {
+		in.DatabaseEdition = pb.Database_STANDARD
+	}
 	if in.Type == pb.Database_DATABASE_TYPE_UNSPECIFIED {
 		in.Type = pb.Database_FIRESTORE_NATIVE
 	}
@@ -38,7 +41,11 @@ func ApplyServerSideDefaults(in *pb.Database) {
 		in.DeleteProtectionState = pb.Database_DELETE_PROTECTION_DISABLED
 	}
 	if in.ConcurrencyMode == pb.Database_CONCURRENCY_MODE_UNSPECIFIED {
-		in.ConcurrencyMode = pb.Database_PESSIMISTIC
+		if in.DatabaseEdition == pb.Database_ENTERPRISE {
+			in.ConcurrencyMode = pb.Database_OPTIMISTIC
+		} else {
+			in.ConcurrencyMode = pb.Database_PESSIMISTIC
+		}
 	}
 	if in.PointInTimeRecoveryEnablement == pb.Database_POINT_IN_TIME_RECOVERY_ENABLEMENT_UNSPECIFIED {
 		in.PointInTimeRecoveryEnablement = pb.Database_POINT_IN_TIME_RECOVERY_DISABLED
