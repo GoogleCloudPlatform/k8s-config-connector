@@ -34,6 +34,8 @@ import (
 
 	iampb "cloud.google.com/go/iam/apiv3/iampb"
 	longrunningpb "google.golang.org/genproto/googleapis/longrunning"
+
+	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/pkg/storage"
 )
 
 type IAMV3PrincipalAccessBoundaryPoliciesServer struct {
@@ -92,6 +94,10 @@ func (s *IAMV3PrincipalAccessBoundaryPoliciesServer) CreatePrincipalAccessBounda
 }
 
 func (s *IAMV3PrincipalAccessBoundaryPoliciesServer) GetPrincipalAccessBoundaryPolicy(ctx context.Context, req *iampb.GetPrincipalAccessBoundaryPolicyRequest) (*iampb.PrincipalAccessBoundaryPolicy, error) {
+	if req.GetName() == "" {
+		return nil, status.Errorf(codes.InvalidArgument, "name is required")
+	}
+
 	fqn := req.GetName()
 
 	obj := &iampb.PrincipalAccessBoundaryPolicy{}
@@ -108,6 +114,9 @@ func (s *IAMV3PrincipalAccessBoundaryPoliciesServer) GetPrincipalAccessBoundaryP
 func (s *IAMV3PrincipalAccessBoundaryPoliciesServer) UpdatePrincipalAccessBoundaryPolicy(ctx context.Context, req *iampb.UpdatePrincipalAccessBoundaryPolicyRequest) (*longrunningpb.Operation, error) {
 	if req.GetPrincipalAccessBoundaryPolicy() == nil {
 		return nil, status.Errorf(codes.InvalidArgument, "principal_access_boundary_policy is required")
+	}
+	if req.GetPrincipalAccessBoundaryPolicy().GetName() == "" {
+		return nil, status.Errorf(codes.InvalidArgument, "name is required")
 	}
 
 	fqn := req.GetPrincipalAccessBoundaryPolicy().GetName()
@@ -161,6 +170,10 @@ func (s *IAMV3PrincipalAccessBoundaryPoliciesServer) UpdatePrincipalAccessBounda
 }
 
 func (s *IAMV3PrincipalAccessBoundaryPoliciesServer) DeletePrincipalAccessBoundaryPolicy(ctx context.Context, req *iampb.DeletePrincipalAccessBoundaryPolicyRequest) (*longrunningpb.Operation, error) {
+	if req.GetName() == "" {
+		return nil, status.Errorf(codes.InvalidArgument, "name is required")
+	}
+
 	fqn := req.GetName()
 
 	existing := &iampb.PrincipalAccessBoundaryPolicy{}
@@ -192,7 +205,23 @@ func (s *IAMV3PrincipalAccessBoundaryPoliciesServer) DeletePrincipalAccessBounda
 }
 
 func (s *IAMV3PrincipalAccessBoundaryPoliciesServer) ListPrincipalAccessBoundaryPolicies(ctx context.Context, req *iampb.ListPrincipalAccessBoundaryPoliciesRequest) (*iampb.ListPrincipalAccessBoundaryPoliciesResponse, error) {
-	return &iampb.ListPrincipalAccessBoundaryPoliciesResponse{}, nil
+	if req.GetParent() == "" {
+		return nil, status.Errorf(codes.InvalidArgument, "parent is required")
+	}
+
+	response := &iampb.ListPrincipalAccessBoundaryPoliciesResponse{}
+	prefix := req.GetParent() + "/principalAccessBoundaryPolicies/"
+	kind := (&iampb.PrincipalAccessBoundaryPolicy{}).ProtoReflect().Descriptor()
+
+	if err := s.storage.List(ctx, kind, storage.ListOptions{Prefix: prefix}, func(obj proto.Message) error {
+		pab := obj.(*iampb.PrincipalAccessBoundaryPolicy)
+		response.PrincipalAccessBoundaryPolicies = append(response.PrincipalAccessBoundaryPolicies, proto.Clone(pab).(*iampb.PrincipalAccessBoundaryPolicy))
+		return nil
+	}); err != nil {
+		return nil, status.Errorf(codes.Internal, "error listing principal access boundary policies: %v", err)
+	}
+
+	return response, nil
 }
 
 func (s *IAMV3PrincipalAccessBoundaryPoliciesServer) SearchPrincipalAccessBoundaryPolicyBindings(ctx context.Context, req *iampb.SearchPrincipalAccessBoundaryPolicyBindingsRequest) (*iampb.SearchPrincipalAccessBoundaryPolicyBindingsResponse, error) {
