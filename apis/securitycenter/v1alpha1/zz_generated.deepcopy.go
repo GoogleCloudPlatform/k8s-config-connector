@@ -21,6 +21,7 @@ package v1alpha1
 import (
 	bigqueryv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/bigquery/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
+	tagsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/tags/v1beta1"
 	k8sv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
 )
@@ -689,7 +690,7 @@ func (in *SecurityCenterResourceValueConfigSpec) DeepCopyInto(out *SecurityCente
 	}
 	if in.TagValues != nil {
 		in, out := &in.TagValues, &out.TagValues
-		*out = make([]string, len(*in))
+		*out = make([]tagsv1beta1.TagsTagValueRef, len(*in))
 		copy(*out, *in)
 	}
 	if in.ResourceType != nil {

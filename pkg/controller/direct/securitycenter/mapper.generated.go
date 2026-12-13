@@ -251,7 +251,7 @@ func SecurityCenterResourceValueConfigSpec_FromProto(mapCtx *direct.MapContext, 
 	out := &krm.SecurityCenterResourceValueConfigSpec{}
 	// MISSING: Name
 	out.ResourceValue = direct.Enum_FromProto(mapCtx, in.GetResourceValue())
-	out.TagValues = in.TagValues
+	out.TagValues = SecurityCenterResourceValueConfigSpec_TagValues_FromProto(mapCtx, in.TagValues)
 	out.ResourceType = direct.LazyPtr(in.GetResourceType())
 	out.Scope = direct.LazyPtr(in.GetScope())
 	out.ResourceLabelsSelector = in.ResourceLabelsSelector
@@ -267,7 +267,7 @@ func SecurityCenterResourceValueConfigSpec_ToProto(mapCtx *direct.MapContext, in
 	out := &pb.ResourceValueConfig{}
 	// MISSING: Name
 	out.ResourceValue = direct.Enum_ToProto[pb.ResourceValue](mapCtx, in.ResourceValue)
-	out.TagValues = in.TagValues
+	out.TagValues = SecurityCenterResourceValueConfigSpec_TagValues_ToProto(mapCtx, in.TagValues)
 	out.ResourceType = direct.ValueOf(in.ResourceType)
 	out.Scope = direct.ValueOf(in.Scope)
 	out.ResourceLabelsSelector = in.ResourceLabelsSelector

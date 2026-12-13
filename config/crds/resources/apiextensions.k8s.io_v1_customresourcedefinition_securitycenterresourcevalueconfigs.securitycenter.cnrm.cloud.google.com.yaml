@@ -80,10 +80,8 @@ spec:
                 - external
                 type: object
               resourceID:
-                description: 'The SecurityCenterResourceValueConfig ID (which is server-generated).
-                  This field is acquire-only: if not given, a new resource value config
-                  is created with a server-assigned ID; if given, Config Connector
-                  will acquire the existing resource value config with this ID.'
+                description: The SecurityCenterResourceValueConfig name. If not given,
+                  the metadata.name will be used.
                 type: string
               resourceLabelsSelector:
                 additionalProperties:
@@ -127,7 +125,33 @@ spec:
                   Values in the form "tagValues/123" Example: `[ "tagValues/123",
                   "tagValues/456", "tagValues/789" ]` https://cloud.google.com/resource-manager/docs/tags/tags-creating-and-managing'
                 items:
-                  type: string
+                  description: TagsTagValueRef is a reference to a TagsTagValue resource.
+                  oneOf:
+                  - not:
+                      required:
+                      - external
+                    required:
+                    - name
+                  - not:
+                      anyOf:
+                      - required:
+                        - name
+                      - required:
+                        - namespace
+                    required:
+                    - external
+                  properties:
+                    external:
+                      description: A reference to an externally managed TagsTagValue
+                        resource. Should be in the format "tagValues/{{tagValueID}}".
+                      type: string
+                    name:
+                      description: The name of a TagsTagValue resource.
+                      type: string
+                    namespace:
+                      description: The namespace of a TagsTagValue resource.
+                      type: string
+                  type: object
                 type: array
             required:
             - organizationRef

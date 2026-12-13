@@ -56,8 +56,7 @@ ${CONTROLLERBUILDER} generate-identity \
   --service google.cloud.securitycenter.v1 \
   --api-version securitycenter.cnrm.cloud.google.com/v1alpha1 \
   --resource SecuritycenterEventThreatDetectionCustomModule:EventThreatDetectionCustomModule \
-  --resource SecuritycenterSecurityHealthAnalyticsCustomModule:SecurityHealthAnalyticsCustomModule \
-  --resource SecurityCenterResourceValueConfig:ResourceValueConfig
+  --resource SecuritycenterSecurityHealthAnalyticsCustomModule:SecurityHealthAnalyticsCustomModule
 
 ${CONTROLLERBUILDER} generate-mapper \
   --service google.cloud.securitycenter.v1 \
