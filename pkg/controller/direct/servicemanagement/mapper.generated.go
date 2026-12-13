@@ -1336,22 +1336,30 @@ func Rollout_DeleteServiceStrategy_ToProto(mapCtx *direct.MapContext, in *krm.Ro
 	out := &pb.Rollout_DeleteServiceStrategy{}
 	return out
 }
+
+/* found existing non-generated mapping function "Rollout_TrafficPercentStrategy_FromProto", skipping
 func Rollout_TrafficPercentStrategy_FromProto(mapCtx *direct.MapContext, in *pb.Rollout_TrafficPercentStrategy) *krm.Rollout_TrafficPercentStrategy {
 	if in == nil {
 		return nil
 	}
 	out := &krm.Rollout_TrafficPercentStrategy{}
-	// MISSING: Percentages
+	out.Percentages = Percentages_FromProto(mapCtx, in.Percentages)
 	return out
 }
-func Rollout_TrafficPercentStrategy_ToProto(mapCtx *direct.MapContext, in *krm.Rollout_TrafficPercentStrategy) *pb.Rollout_TrafficPercentStrategy {
-	if in == nil {
-		return nil
+*/
+
+/*
+found existing non-generated mapping function "Rollout_TrafficPercentStrategy_ToProto", skipping
+
+	func Rollout_TrafficPercentStrategy_ToProto(mapCtx *direct.MapContext, in *krm.Rollout_TrafficPercentStrategy) *pb.Rollout_TrafficPercentStrategy {
+		if in == nil {
+			return nil
+		}
+		out := &pb.Rollout_TrafficPercentStrategy{}
+		out.Percentages = Percentages_ToProto(mapCtx, in.Percentages)
+		return out
 	}
-	out := &pb.Rollout_TrafficPercentStrategy{}
-	// MISSING: Percentages
-	return out
-}
+*/
 func RubySettings_FromProto(mapCtx *direct.MapContext, in *annotationspb.RubySettings) *krm.RubySettings {
 	if in == nil {
 		return nil
@@ -1421,6 +1429,7 @@ func ServiceManagementRolloutObservedState_FromProto(mapCtx *direct.MapContext, 
 	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
 	out.CreatedBy = direct.LazyPtr(in.GetCreatedBy())
 	out.Status = direct.Enum_FromProto(mapCtx, in.GetStatus())
+	out.DeleteServiceStrategy = Rollout_DeleteServiceStrategy_FromProto(mapCtx, in.GetDeleteServiceStrategy())
 	// MISSING: ServiceName
 	return out
 }
@@ -1433,6 +1442,9 @@ func ServiceManagementRolloutObservedState_ToProto(mapCtx *direct.MapContext, in
 	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
 	out.CreatedBy = direct.ValueOf(in.CreatedBy)
 	out.Status = direct.Enum_ToProto[pb.Rollout_RolloutStatus](mapCtx, in.Status)
+	if oneof := Rollout_DeleteServiceStrategy_ToProto(mapCtx, in.DeleteServiceStrategy); oneof != nil {
+		out.Strategy = &pb.Rollout_DeleteServiceStrategy_{DeleteServiceStrategy: oneof}
+	}
 	// MISSING: ServiceName
 	return out
 }
@@ -1443,7 +1455,6 @@ func ServiceManagementRolloutSpec_FromProto(mapCtx *direct.MapContext, in *pb.Ro
 	out := &krm.ServiceManagementRolloutSpec{}
 	// MISSING: RolloutID
 	out.TrafficPercentStrategy = Rollout_TrafficPercentStrategy_FromProto(mapCtx, in.GetTrafficPercentStrategy())
-	out.DeleteServiceStrategy = Rollout_DeleteServiceStrategy_FromProto(mapCtx, in.GetDeleteServiceStrategy())
 	// MISSING: ServiceName
 	return out
 }
@@ -1455,9 +1466,6 @@ func ServiceManagementRolloutSpec_ToProto(mapCtx *direct.MapContext, in *krm.Ser
 	// MISSING: RolloutID
 	if oneof := Rollout_TrafficPercentStrategy_ToProto(mapCtx, in.TrafficPercentStrategy); oneof != nil {
 		out.Strategy = &pb.Rollout_TrafficPercentStrategy_{TrafficPercentStrategy: oneof}
-	}
-	if oneof := Rollout_DeleteServiceStrategy_ToProto(mapCtx, in.DeleteServiceStrategy); oneof != nil {
-		out.Strategy = &pb.Rollout_DeleteServiceStrategy_{DeleteServiceStrategy: oneof}
 	}
 	// MISSING: ServiceName
 	return out
