@@ -118,8 +118,6 @@ type Batch_StateHistory struct {
 }
 */
 
-/* found existing non-generated go type "DiskConfig", skipping
-
 // +kcc:proto=google.cloud.dataproc.v1.DiskConfig
 type DiskConfig struct {
 	// Optional. Type of the boot disk (default is "pd-standard").
@@ -167,7 +165,6 @@ type DiskConfig struct {
 	// +kcc:proto:field=google.cloud.dataproc.v1.DiskConfig.boot_disk_provisioned_throughput
 	BootDiskProvisionedThroughput *int64 `json:"bootDiskProvisionedThroughput,omitempty"`
 }
-*/
 
 /* found existing non-generated go type "DriverSchedulingConfig", skipping
 
@@ -294,7 +291,7 @@ type FlinkJob struct {
 	// Optional. HCFS URIs of jar files to add to the CLASSPATHs of the
 	//  Flink driver and tasks.
 	// +kcc:proto:field=google.cloud.dataproc.v1.FlinkJob.jar_file_uris
-	JarFileUris []string `json:"jarFileUris,omitempty"`
+	JarFileURIs []string `json:"jarFileURIs,omitempty"`
 
 	// Optional. HCFS URI of the savepoint, which contains the last saved progress
 	//  for starting the current job.
@@ -341,19 +338,19 @@ type HadoopJob struct {
 	// Optional. Jar file URIs to add to the CLASSPATHs of the
 	//  Hadoop driver and tasks.
 	// +kcc:proto:field=google.cloud.dataproc.v1.HadoopJob.jar_file_uris
-	JarFileUris []string `json:"jarFileUris,omitempty"`
+	JarFileURIs []string `json:"jarFileURIs,omitempty"`
 
 	// Optional. HCFS (Hadoop Compatible Filesystem) URIs of files to be copied
 	//  to the working directory of Hadoop drivers and distributed tasks. Useful
 	//  for naively parallel tasks.
 	// +kcc:proto:field=google.cloud.dataproc.v1.HadoopJob.file_uris
-	FileUris []string `json:"fileUris,omitempty"`
+	FileURIs []string `json:"fileURIs,omitempty"`
 
 	// Optional. HCFS URIs of archives to be extracted in the working directory of
 	//  Hadoop drivers and tasks. Supported file types:
 	//  .jar, .tar, .tar.gz, .tgz, or .zip.
 	// +kcc:proto:field=google.cloud.dataproc.v1.HadoopJob.archive_uris
-	ArchiveUris []string `json:"archiveUris,omitempty"`
+	ArchiveURIs []string `json:"archiveURIs,omitempty"`
 
 	// Optional. A mapping of property names to values, used to configure Hadoop.
 	//  Properties that conflict with values set by the Dataproc API might be
@@ -402,7 +399,7 @@ type HiveJob struct {
 	//  Hive server and Hadoop MapReduce (MR) tasks. Can contain Hive SerDes
 	//  and UDFs.
 	// +kcc:proto:field=google.cloud.dataproc.v1.HiveJob.jar_file_uris
-	JarFileUris []string `json:"jarFileUris,omitempty"`
+	JarFileURIs []string `json:"jarFileURIs,omitempty"`
 }
 */
 
@@ -754,7 +751,7 @@ type JupyterConfig struct {
 // +kcc:proto=google.cloud.dataproc.v1.LoggingConfig
 type LoggingConfig struct {
 
-	// TODO: unsupported map type with key string and value enum
+	// TODO: driverLogLevels: unsupported map type with key string and value enum
 
 }
 */
@@ -845,7 +842,7 @@ type PigJob struct {
 	// Optional. HCFS URIs of jar files to add to the CLASSPATH of
 	//  the Pig Client and Hadoop MapReduce (MR) tasks. Can contain Pig UDFs.
 	// +kcc:proto:field=google.cloud.dataproc.v1.PigJob.jar_file_uris
-	JarFileUris []string `json:"jarFileUris,omitempty"`
+	JarFileURIs []string `json:"jarFileURIs,omitempty"`
 
 	// Optional. The runtime log config for job execution.
 	// +kcc:proto:field=google.cloud.dataproc.v1.PigJob.logging_config
@@ -920,23 +917,23 @@ type PySparkBatch struct {
 	// Optional. HCFS file URIs of Python files to pass to the PySpark
 	//  framework. Supported file types: `.py`, `.egg`, and `.zip`.
 	// +kcc:proto:field=google.cloud.dataproc.v1.PySparkBatch.python_file_uris
-	PythonFileUris []string `json:"pythonFileUris,omitempty"`
+	PythonFileURIs []string `json:"pythonFileURIs,omitempty"`
 
 	// Optional. HCFS URIs of jar files to add to the classpath of the
 	//  Spark driver and tasks.
 	// +kcc:proto:field=google.cloud.dataproc.v1.PySparkBatch.jar_file_uris
-	JarFileUris []string `json:"jarFileUris,omitempty"`
+	JarFileURIs []string `json:"jarFileURIs,omitempty"`
 
 	// Optional. HCFS URIs of files to be placed in the working directory of
 	//  each executor.
 	// +kcc:proto:field=google.cloud.dataproc.v1.PySparkBatch.file_uris
-	FileUris []string `json:"fileUris,omitempty"`
+	FileURIs []string `json:"fileURIs,omitempty"`
 
 	// Optional. HCFS URIs of archives to be extracted into the working directory
 	//  of each executor. Supported file types:
 	//  `.jar`, `.tar`, `.tar.gz`, `.tgz`, and `.zip`.
 	// +kcc:proto:field=google.cloud.dataproc.v1.PySparkBatch.archive_uris
-	ArchiveUris []string `json:"archiveUris,omitempty"`
+	ArchiveURIs []string `json:"archiveURIs,omitempty"`
 }
 */
 
@@ -958,23 +955,23 @@ type PySparkJob struct {
 	// Optional. HCFS file URIs of Python files to pass to the PySpark
 	//  framework. Supported file types: .py, .egg, and .zip.
 	// +kcc:proto:field=google.cloud.dataproc.v1.PySparkJob.python_file_uris
-	PythonFileUris []string `json:"pythonFileUris,omitempty"`
+	PythonFileURIs []string `json:"pythonFileURIs,omitempty"`
 
 	// Optional. HCFS URIs of jar files to add to the CLASSPATHs of the
 	//  Python driver and tasks.
 	// +kcc:proto:field=google.cloud.dataproc.v1.PySparkJob.jar_file_uris
-	JarFileUris []string `json:"jarFileUris,omitempty"`
+	JarFileURIs []string `json:"jarFileURIs,omitempty"`
 
 	// Optional. HCFS URIs of files to be placed in the working directory of
 	//  each executor. Useful for naively parallel tasks.
 	// +kcc:proto:field=google.cloud.dataproc.v1.PySparkJob.file_uris
-	FileUris []string `json:"fileUris,omitempty"`
+	FileURIs []string `json:"fileURIs,omitempty"`
 
 	// Optional. HCFS URIs of archives to be extracted into the working directory
 	//  of each executor. Supported file types:
 	//  .jar, .tar, .tar.gz, .tgz, and .zip.
 	// +kcc:proto:field=google.cloud.dataproc.v1.PySparkJob.archive_uris
-	ArchiveUris []string `json:"archiveUris,omitempty"`
+	ArchiveURIs []string `json:"archiveURIs,omitempty"`
 
 	// Optional. A mapping of property names to values, used to configure PySpark.
 	//  Properties that conflict with values set by the Dataproc API might be
@@ -1115,8 +1112,7 @@ type Session struct {
 }
 */
 
-/* found existing non-generated go type with proto tag "google.cloud.dataproc.v1.Session.SessionStateHistory", skipping
-
+/* unreachable type Session_SessionStateHistory
 // +kcc:proto=google.cloud.dataproc.v1.Session.SessionStateHistory
 type Session_SessionStateHistory struct {
 }
@@ -1184,18 +1180,18 @@ type SparkBatch struct {
 	// Optional. HCFS URIs of jar files to add to the classpath of the
 	//  Spark driver and tasks.
 	// +kcc:proto:field=google.cloud.dataproc.v1.SparkBatch.jar_file_uris
-	JarFileUris []string `json:"jarFileUris,omitempty"`
+	JarFileURIs []string `json:"jarFileURIs,omitempty"`
 
 	// Optional. HCFS URIs of files to be placed in the working directory of
 	//  each executor.
 	// +kcc:proto:field=google.cloud.dataproc.v1.SparkBatch.file_uris
-	FileUris []string `json:"fileUris,omitempty"`
+	FileURIs []string `json:"fileURIs,omitempty"`
 
 	// Optional. HCFS URIs of archives to be extracted into the working directory
 	//  of each executor. Supported file types:
 	//  `.jar`, `.tar`, `.tar.gz`, `.tgz`, and `.zip`.
 	// +kcc:proto:field=google.cloud.dataproc.v1.SparkBatch.archive_uris
-	ArchiveUris []string `json:"archiveUris,omitempty"`
+	ArchiveURIs []string `json:"archiveURIs,omitempty"`
 }
 */
 
@@ -1244,18 +1240,18 @@ type SparkJob struct {
 	// Optional. HCFS URIs of jar files to add to the CLASSPATHs of the
 	//  Spark driver and tasks.
 	// +kcc:proto:field=google.cloud.dataproc.v1.SparkJob.jar_file_uris
-	JarFileUris []string `json:"jarFileUris,omitempty"`
+	JarFileURIs []string `json:"jarFileURIs,omitempty"`
 
 	// Optional. HCFS URIs of files to be placed in the working directory of
 	//  each executor. Useful for naively parallel tasks.
 	// +kcc:proto:field=google.cloud.dataproc.v1.SparkJob.file_uris
-	FileUris []string `json:"fileUris,omitempty"`
+	FileURIs []string `json:"fileURIs,omitempty"`
 
 	// Optional. HCFS URIs of archives to be extracted into the working directory
 	//  of each executor. Supported file types:
 	//  .jar, .tar, .tar.gz, .tgz, and .zip.
 	// +kcc:proto:field=google.cloud.dataproc.v1.SparkJob.archive_uris
-	ArchiveUris []string `json:"archiveUris,omitempty"`
+	ArchiveURIs []string `json:"archiveURIs,omitempty"`
 
 	// Optional. A mapping of property names to values, used to configure Spark.
 	//  Properties that conflict with values set by the Dataproc API might be
@@ -1288,13 +1284,13 @@ type SparkRBatch struct {
 	// Optional. HCFS URIs of files to be placed in the working directory of
 	//  each executor.
 	// +kcc:proto:field=google.cloud.dataproc.v1.SparkRBatch.file_uris
-	FileUris []string `json:"fileUris,omitempty"`
+	FileURIs []string `json:"fileURIs,omitempty"`
 
 	// Optional. HCFS URIs of archives to be extracted into the working directory
 	//  of each executor. Supported file types:
 	//  `.jar`, `.tar`, `.tar.gz`, `.tgz`, and `.zip`.
 	// +kcc:proto:field=google.cloud.dataproc.v1.SparkRBatch.archive_uris
-	ArchiveUris []string `json:"archiveUris,omitempty"`
+	ArchiveURIs []string `json:"archiveURIs,omitempty"`
 }
 */
 
@@ -1316,13 +1312,13 @@ type SparkRJob struct {
 	// Optional. HCFS URIs of files to be placed in the working directory of
 	//  each executor. Useful for naively parallel tasks.
 	// +kcc:proto:field=google.cloud.dataproc.v1.SparkRJob.file_uris
-	FileUris []string `json:"fileUris,omitempty"`
+	FileURIs []string `json:"fileURIs,omitempty"`
 
 	// Optional. HCFS URIs of archives to be extracted into the working directory
 	//  of each executor. Supported file types:
 	//  .jar, .tar, .tar.gz, .tgz, and .zip.
 	// +kcc:proto:field=google.cloud.dataproc.v1.SparkRJob.archive_uris
-	ArchiveUris []string `json:"archiveUris,omitempty"`
+	ArchiveURIs []string `json:"archiveURIs,omitempty"`
 
 	// Optional. A mapping of property names to values, used to configure SparkR.
 	//  Properties that conflict with values set by the Dataproc API might be
@@ -1353,7 +1349,7 @@ type SparkSQLBatch struct {
 
 	// Optional. HCFS URIs of jar files to be added to the Spark CLASSPATH.
 	// +kcc:proto:field=google.cloud.dataproc.v1.SparkSqlBatch.jar_file_uris
-	JarFileUris []string `json:"jarFileUris,omitempty"`
+	JarFileURIs []string `json:"jarFileURIs,omitempty"`
 }
 */
 
@@ -1382,7 +1378,7 @@ type SparkSQLJob struct {
 
 	// Optional. HCFS URIs of jar files to be added to the Spark CLASSPATH.
 	// +kcc:proto:field=google.cloud.dataproc.v1.SparkSqlJob.jar_file_uris
-	JarFileUris []string `json:"jarFileUris,omitempty"`
+	JarFileURIs []string `json:"jarFileURIs,omitempty"`
 
 	// Optional. The runtime log config for job execution.
 	// +kcc:proto:field=google.cloud.dataproc.v1.SparkSqlJob.logging_config

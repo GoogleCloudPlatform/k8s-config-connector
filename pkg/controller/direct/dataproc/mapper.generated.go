@@ -1948,8 +1948,6 @@ func DataprocSessionTemplateSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in 
 	out.EnvironmentConfig = EnvironmentConfig_v1alpha1_ToProto(mapCtx, in.EnvironmentConfig)
 	return out
 }
-
-/* found existing non-generated mapping function "DiskConfig_v1alpha1_FromProto", skipping
 func DiskConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DiskConfig) *krmdataprocv1alpha1.DiskConfig {
 	if in == nil {
 		return nil
@@ -1957,18 +1955,12 @@ func DiskConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DiskConfig)
 	out := &krmdataprocv1alpha1.DiskConfig{}
 	out.BootDiskType = direct.LazyPtr(in.GetBootDiskType())
 	out.BootDiskSizeGB = direct.LazyPtr(in.GetBootDiskSizeGb())
-	// MISSING: NumLocalSsds
-	// (near miss): "NumLocalSsds" vs "NumLocalSSDs"
-	// MISSING: LocalSsdInterface
-	// (near miss): "LocalSsdInterface" vs "LocalSSDInterface"
-	// MISSING: BootDiskProvisionedIops
-	// (near miss): "BootDiskProvisionedIops" vs "BootDiskProvisionedIOPs"
+	out.NumLocalSsds = direct.LazyPtr(in.GetNumLocalSsds())
+	out.LocalSsdInterface = direct.LazyPtr(in.GetLocalSsdInterface())
+	out.BootDiskProvisionedIops = in.BootDiskProvisionedIops
 	out.BootDiskProvisionedThroughput = in.BootDiskProvisionedThroughput
 	return out
 }
-*/
-
-/* found existing non-generated mapping function "DiskConfig_v1alpha1_ToProto", skipping
 func DiskConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdataprocv1alpha1.DiskConfig) *pb.DiskConfig {
 	if in == nil {
 		return nil
@@ -1976,16 +1968,12 @@ func DiskConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdataprocv1alp
 	out := &pb.DiskConfig{}
 	out.BootDiskType = direct.ValueOf(in.BootDiskType)
 	out.BootDiskSizeGb = direct.ValueOf(in.BootDiskSizeGB)
-	// MISSING: NumLocalSsds
-	// (near miss): "NumLocalSsds" vs "NumLocalSSDs"
-	// MISSING: LocalSsdInterface
-	// (near miss): "LocalSsdInterface" vs "LocalSSDInterface"
-	// MISSING: BootDiskProvisionedIops
-	// (near miss): "BootDiskProvisionedIops" vs "BootDiskProvisionedIOPs"
+	out.NumLocalSsds = direct.ValueOf(in.NumLocalSsds)
+	out.LocalSsdInterface = direct.ValueOf(in.LocalSsdInterface)
+	out.BootDiskProvisionedIops = in.BootDiskProvisionedIops
 	out.BootDiskProvisionedThroughput = in.BootDiskProvisionedThroughput
 	return out
 }
-*/
 
 /* found existing non-generated mapping function "DriverSchedulingConfig_v1alpha1_FromProto", skipping
 func DriverSchedulingConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DriverSchedulingConfig) *krmdataprocv1alpha1.DriverSchedulingConfig {
@@ -2112,8 +2100,7 @@ func FlinkJob_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.FlinkJob) *kr
 	out.MainJarFileURI = direct.LazyPtr(in.GetMainJarFileUri())
 	out.MainClass = direct.LazyPtr(in.GetMainClass())
 	out.Args = in.Args
-	// MISSING: JarFileUris
-	// (near miss): "JarFileUris" vs "JarFileURIs"
+	out.JarFileURIs = in.JarFileUris
 	out.SavepointURI = direct.LazyPtr(in.GetSavepointUri())
 	out.Properties = in.Properties
 	out.LoggingConfig = LoggingConfig_v1alpha1_FromProto(mapCtx, in.GetLoggingConfig())
@@ -2136,8 +2123,7 @@ found existing non-generated mapping function "FlinkJob_v1alpha1_ToProto", skipp
 			out.Driver = oneof
 		}
 		out.Args = in.Args
-		// MISSING: JarFileUris
-		// (near miss): "JarFileUris" vs "JarFileURIs"
+		out.JarFileUris = in.JarFileURIs
 		out.SavepointUri = direct.ValueOf(in.SavepointURI)
 		out.Properties = in.Properties
 		out.LoggingConfig = LoggingConfig_v1alpha1_ToProto(mapCtx, in.LoggingConfig)
@@ -2166,12 +2152,9 @@ func HadoopJob_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.HadoopJob) *
 	out.MainJarFileURI = direct.LazyPtr(in.GetMainJarFileUri())
 	out.MainClass = direct.LazyPtr(in.GetMainClass())
 	out.Args = in.Args
-	// MISSING: JarFileUris
-	// (near miss): "JarFileUris" vs "JarFileURIs"
-	// MISSING: FileUris
-	// (near miss): "FileUris" vs "FileURIs"
-	// MISSING: ArchiveUris
-	// (near miss): "ArchiveUris" vs "ArchiveURIs"
+	out.JarFileURIs = in.JarFileUris
+	out.FileURIs = in.FileUris
+	out.ArchiveURIs = in.ArchiveUris
 	out.Properties = in.Properties
 	out.LoggingConfig = LoggingConfig_v1alpha1_FromProto(mapCtx, in.GetLoggingConfig())
 	return out
@@ -2193,12 +2176,9 @@ found existing non-generated mapping function "HadoopJob_v1alpha1_ToProto", skip
 			out.Driver = oneof
 		}
 		out.Args = in.Args
-		// MISSING: JarFileUris
-		// (near miss): "JarFileUris" vs "JarFileURIs"
-		// MISSING: FileUris
-		// (near miss): "FileUris" vs "FileURIs"
-		// MISSING: ArchiveUris
-		// (near miss): "ArchiveUris" vs "ArchiveURIs"
+		out.JarFileUris = in.JarFileURIs
+		out.FileUris = in.FileURIs
+		out.ArchiveUris = in.ArchiveURIs
 		out.Properties = in.Properties
 		out.LoggingConfig = LoggingConfig_v1alpha1_ToProto(mapCtx, in.LoggingConfig)
 		return out
@@ -2228,8 +2208,7 @@ func HiveJob_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.HiveJob) *krmd
 	out.ContinueOnFailure = direct.LazyPtr(in.GetContinueOnFailure())
 	out.ScriptVariables = in.ScriptVariables
 	out.Properties = in.Properties
-	// MISSING: JarFileUris
-	// (near miss): "JarFileUris" vs "JarFileURIs"
+	out.JarFileURIs = in.JarFileUris
 	return out
 }
 */
@@ -2251,8 +2230,7 @@ found existing non-generated mapping function "HiveJob_v1alpha1_ToProto", skippi
 		out.ContinueOnFailure = direct.ValueOf(in.ContinueOnFailure)
 		out.ScriptVariables = in.ScriptVariables
 		out.Properties = in.Properties
-		// MISSING: JarFileUris
-		// (near miss): "JarFileUris" vs "JarFileURIs"
+		out.JarFileUris = in.JarFileURIs
 		return out
 	}
 */
@@ -2802,8 +2780,7 @@ func PigJob_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.PigJob) *krmdat
 	out.ContinueOnFailure = direct.LazyPtr(in.GetContinueOnFailure())
 	out.ScriptVariables = in.ScriptVariables
 	out.Properties = in.Properties
-	// MISSING: JarFileUris
-	// (near miss): "JarFileUris" vs "JarFileURIs"
+	out.JarFileURIs = in.JarFileUris
 	out.LoggingConfig = LoggingConfig_v1alpha1_FromProto(mapCtx, in.GetLoggingConfig())
 	return out
 }
@@ -2826,8 +2803,7 @@ found existing non-generated mapping function "PigJob_v1alpha1_ToProto", skippin
 		out.ContinueOnFailure = direct.ValueOf(in.ContinueOnFailure)
 		out.ScriptVariables = in.ScriptVariables
 		out.Properties = in.Properties
-		// MISSING: JarFileUris
-		// (near miss): "JarFileUris" vs "JarFileURIs"
+		out.JarFileUris = in.JarFileURIs
 		out.LoggingConfig = LoggingConfig_v1alpha1_ToProto(mapCtx, in.LoggingConfig)
 		return out
 	}
@@ -2915,14 +2891,10 @@ func PySparkBatch_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.PySparkBa
 	out := &krmdataprocv1alpha1.PySparkBatch{}
 	out.MainPythonFileURI = direct.LazyPtr(in.GetMainPythonFileUri())
 	out.Args = in.Args
-	// MISSING: PythonFileUris
-	// (near miss): "PythonFileUris" vs "PythonFileURIs"
-	// MISSING: JarFileUris
-	// (near miss): "JarFileUris" vs "JarFileURIs"
-	// MISSING: FileUris
-	// (near miss): "FileUris" vs "FileURIs"
-	// MISSING: ArchiveUris
-	// (near miss): "ArchiveUris" vs "ArchiveURIs"
+	out.PythonFileURIs = in.PythonFileUris
+	out.JarFileURIs = in.JarFileUris
+	out.FileURIs = in.FileUris
+	out.ArchiveURIs = in.ArchiveUris
 	return out
 }
 */
@@ -2935,14 +2907,10 @@ func PySparkBatch_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdataprocv1a
 	out := &pb.PySparkBatch{}
 	out.MainPythonFileUri = direct.ValueOf(in.MainPythonFileURI)
 	out.Args = in.Args
-	// MISSING: PythonFileUris
-	// (near miss): "PythonFileUris" vs "PythonFileURIs"
-	// MISSING: JarFileUris
-	// (near miss): "JarFileUris" vs "JarFileURIs"
-	// MISSING: FileUris
-	// (near miss): "FileUris" vs "FileURIs"
-	// MISSING: ArchiveUris
-	// (near miss): "ArchiveUris" vs "ArchiveURIs"
+	out.PythonFileUris = in.PythonFileURIs
+	out.JarFileUris = in.JarFileURIs
+	out.FileUris = in.FileURIs
+	out.ArchiveUris = in.ArchiveURIs
 	return out
 }
 */
@@ -2955,14 +2923,10 @@ func PySparkJob_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.PySparkJob)
 	out := &krmdataprocv1alpha1.PySparkJob{}
 	out.MainPythonFileURI = direct.LazyPtr(in.GetMainPythonFileUri())
 	out.Args = in.Args
-	// MISSING: PythonFileUris
-	// (near miss): "PythonFileUris" vs "PythonFileURIs"
-	// MISSING: JarFileUris
-	// (near miss): "JarFileUris" vs "JarFileURIs"
-	// MISSING: FileUris
-	// (near miss): "FileUris" vs "FileURIs"
-	// MISSING: ArchiveUris
-	// (near miss): "ArchiveUris" vs "ArchiveURIs"
+	out.PythonFileURIs = in.PythonFileUris
+	out.JarFileURIs = in.JarFileUris
+	out.FileURIs = in.FileUris
+	out.ArchiveURIs = in.ArchiveUris
 	out.Properties = in.Properties
 	out.LoggingConfig = LoggingConfig_v1alpha1_FromProto(mapCtx, in.GetLoggingConfig())
 	return out
@@ -2977,14 +2941,10 @@ func PySparkJob_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdataprocv1alp
 	out := &pb.PySparkJob{}
 	out.MainPythonFileUri = direct.ValueOf(in.MainPythonFileURI)
 	out.Args = in.Args
-	// MISSING: PythonFileUris
-	// (near miss): "PythonFileUris" vs "PythonFileURIs"
-	// MISSING: JarFileUris
-	// (near miss): "JarFileUris" vs "JarFileURIs"
-	// MISSING: FileUris
-	// (near miss): "FileUris" vs "FileURIs"
-	// MISSING: ArchiveUris
-	// (near miss): "ArchiveUris" vs "ArchiveURIs"
+	out.PythonFileUris = in.PythonFileURIs
+	out.JarFileUris = in.JarFileURIs
+	out.FileUris = in.FileURIs
+	out.ArchiveUris = in.ArchiveURIs
 	out.Properties = in.Properties
 	out.LoggingConfig = LoggingConfig_v1alpha1_ToProto(mapCtx, in.LoggingConfig)
 	return out
@@ -3184,12 +3144,9 @@ func SparkBatch_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.SparkBatch)
 	out.MainJarFileURI = direct.LazyPtr(in.GetMainJarFileUri())
 	out.MainClass = direct.LazyPtr(in.GetMainClass())
 	out.Args = in.Args
-	// MISSING: JarFileUris
-	// (near miss): "JarFileUris" vs "JarFileURIs"
-	// MISSING: FileUris
-	// (near miss): "FileUris" vs "FileURIs"
-	// MISSING: ArchiveUris
-	// (near miss): "ArchiveUris" vs "ArchiveURIs"
+	out.JarFileURIs = in.JarFileUris
+	out.FileURIs = in.FileUris
+	out.ArchiveURIs = in.ArchiveUris
 	return out
 }
 */
@@ -3209,12 +3166,9 @@ found existing non-generated mapping function "SparkBatch_v1alpha1_ToProto", ski
 			out.Driver = oneof
 		}
 		out.Args = in.Args
-		// MISSING: JarFileUris
-		// (near miss): "JarFileUris" vs "JarFileURIs"
-		// MISSING: FileUris
-		// (near miss): "FileUris" vs "FileURIs"
-		// MISSING: ArchiveUris
-		// (near miss): "ArchiveUris" vs "ArchiveURIs"
+		out.JarFileUris = in.JarFileURIs
+		out.FileUris = in.FileURIs
+		out.ArchiveUris = in.ArchiveURIs
 		return out
 	}
 */
@@ -3280,12 +3234,9 @@ func SparkJob_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.SparkJob) *kr
 	out.MainJarFileURI = direct.LazyPtr(in.GetMainJarFileUri())
 	out.MainClass = direct.LazyPtr(in.GetMainClass())
 	out.Args = in.Args
-	// MISSING: JarFileUris
-	// (near miss): "JarFileUris" vs "JarFileURIs"
-	// MISSING: FileUris
-	// (near miss): "FileUris" vs "FileURIs"
-	// MISSING: ArchiveUris
-	// (near miss): "ArchiveUris" vs "ArchiveURIs"
+	out.JarFileURIs = in.JarFileUris
+	out.FileURIs = in.FileUris
+	out.ArchiveURIs = in.ArchiveUris
 	out.Properties = in.Properties
 	out.LoggingConfig = LoggingConfig_v1alpha1_FromProto(mapCtx, in.GetLoggingConfig())
 	return out
@@ -3307,12 +3258,9 @@ found existing non-generated mapping function "SparkJob_v1alpha1_ToProto", skipp
 			out.Driver = oneof
 		}
 		out.Args = in.Args
-		// MISSING: JarFileUris
-		// (near miss): "JarFileUris" vs "JarFileURIs"
-		// MISSING: FileUris
-		// (near miss): "FileUris" vs "FileURIs"
-		// MISSING: ArchiveUris
-		// (near miss): "ArchiveUris" vs "ArchiveURIs"
+		out.JarFileUris = in.JarFileURIs
+		out.FileUris = in.FileURIs
+		out.ArchiveUris = in.ArchiveURIs
 		out.Properties = in.Properties
 		out.LoggingConfig = LoggingConfig_v1alpha1_ToProto(mapCtx, in.LoggingConfig)
 		return out
@@ -3339,10 +3287,8 @@ func SparkRBatch_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.SparkRBatc
 	out := &krmdataprocv1alpha1.SparkRBatch{}
 	out.MainRFileURI = direct.LazyPtr(in.GetMainRFileUri())
 	out.Args = in.Args
-	// MISSING: FileUris
-	// (near miss): "FileUris" vs "FileURIs"
-	// MISSING: ArchiveUris
-	// (near miss): "ArchiveUris" vs "ArchiveURIs"
+	out.FileURIs = in.FileUris
+	out.ArchiveURIs = in.ArchiveUris
 	return out
 }
 */
@@ -3355,10 +3301,8 @@ func SparkRBatch_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdataprocv1al
 	out := &pb.SparkRBatch{}
 	out.MainRFileUri = direct.ValueOf(in.MainRFileURI)
 	out.Args = in.Args
-	// MISSING: FileUris
-	// (near miss): "FileUris" vs "FileURIs"
-	// MISSING: ArchiveUris
-	// (near miss): "ArchiveUris" vs "ArchiveURIs"
+	out.FileUris = in.FileURIs
+	out.ArchiveUris = in.ArchiveURIs
 	return out
 }
 */
@@ -3371,10 +3315,8 @@ func SparkRJob_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.SparkRJob) *
 	out := &krmdataprocv1alpha1.SparkRJob{}
 	out.MainRFileURI = direct.LazyPtr(in.GetMainRFileUri())
 	out.Args = in.Args
-	// MISSING: FileUris
-	// (near miss): "FileUris" vs "FileURIs"
-	// MISSING: ArchiveUris
-	// (near miss): "ArchiveUris" vs "ArchiveURIs"
+	out.FileURIs = in.FileUris
+	out.ArchiveURIs = in.ArchiveUris
 	out.Properties = in.Properties
 	out.LoggingConfig = LoggingConfig_v1alpha1_FromProto(mapCtx, in.GetLoggingConfig())
 	return out
@@ -3389,10 +3331,8 @@ func SparkRJob_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdataprocv1alph
 	out := &pb.SparkRJob{}
 	out.MainRFileUri = direct.ValueOf(in.MainRFileURI)
 	out.Args = in.Args
-	// MISSING: FileUris
-	// (near miss): "FileUris" vs "FileURIs"
-	// MISSING: ArchiveUris
-	// (near miss): "ArchiveUris" vs "ArchiveURIs"
+	out.FileUris = in.FileURIs
+	out.ArchiveUris = in.ArchiveURIs
 	out.Properties = in.Properties
 	out.LoggingConfig = LoggingConfig_v1alpha1_ToProto(mapCtx, in.LoggingConfig)
 	return out
@@ -3407,8 +3347,7 @@ func SparkSQLBatch_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.SparkSql
 	out := &krmdataprocv1alpha1.SparkSQLBatch{}
 	out.QueryFileURI = direct.LazyPtr(in.GetQueryFileUri())
 	out.QueryVariables = in.QueryVariables
-	// MISSING: JarFileUris
-	// (near miss): "JarFileUris" vs "JarFileURIs"
+	out.JarFileURIs = in.JarFileUris
 	return out
 }
 */
@@ -3421,8 +3360,7 @@ func SparkSQLBatch_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdataprocv1
 	out := &pb.SparkSqlBatch{}
 	out.QueryFileUri = direct.ValueOf(in.QueryFileURI)
 	out.QueryVariables = in.QueryVariables
-	// MISSING: JarFileUris
-	// (near miss): "JarFileUris" vs "JarFileURIs"
+	out.JarFileUris = in.JarFileURIs
 	return out
 }
 */
@@ -3437,8 +3375,7 @@ func SparkSQLJob_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.SparkSqlJo
 	out.QueryList = QueryList_v1alpha1_FromProto(mapCtx, in.GetQueryList())
 	out.ScriptVariables = in.ScriptVariables
 	out.Properties = in.Properties
-	// MISSING: JarFileUris
-	// (near miss): "JarFileUris" vs "JarFileURIs"
+	out.JarFileURIs = in.JarFileUris
 	out.LoggingConfig = LoggingConfig_v1alpha1_FromProto(mapCtx, in.GetLoggingConfig())
 	return out
 }
@@ -3460,8 +3397,7 @@ found existing non-generated mapping function "SparkSQLJob_v1alpha1_ToProto", sk
 		}
 		out.ScriptVariables = in.ScriptVariables
 		out.Properties = in.Properties
-		// MISSING: JarFileUris
-		// (near miss): "JarFileUris" vs "JarFileURIs"
+		out.JarFileUris = in.JarFileURIs
 		out.LoggingConfig = LoggingConfig_v1alpha1_ToProto(mapCtx, in.LoggingConfig)
 		return out
 	}
