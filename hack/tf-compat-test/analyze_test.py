@@ -27,6 +27,8 @@ class AnalyzeTest(unittest.TestCase):
         ])
         self.assertTrue(res["passed"])
         self.assertEqual(res["read_count"], 2)
+        self.assertEqual(res["ok_read_count"], 2)
+        self.assertEqual(res["failed_read_count"], 0)
         self.assertEqual(res["mutation_count"], 0)
         self.assertEqual(res["ignored_count"], 1)
 
@@ -36,7 +38,7 @@ class AnalyzeTest(unittest.TestCase):
             {"protocol": "HTTP", "method": "PATCH", "url": "https://compute.googleapis.com/compute/v1/projects/p/global/backendServices/bs1", "status": "200 OK"},
         ])
         self.assertFalse(res["passed"])
-        self.assertEqual(res["read_count"], 1)
+        self.assertEqual(res["ok_read_count"], 1)
         self.assertEqual(res["mutation_count"], 1)
 
     def test_fail_on_put_or_post_mutation(self):
@@ -52,13 +54,46 @@ class AnalyzeTest(unittest.TestCase):
             {"protocol": "HTTP", "method": "POST", "url": "https://oauth2.googleapis.com/token", "status": "200 OK"},
         ])
         self.assertFalse(res["passed"])
-        self.assertEqual(res["read_count"], 0)
+        self.assertEqual(res["ok_read_count"], 0)
 
-    def test_grpc_read_vs_mutation(self):
+    def test_fail_on_403_read(self):
+        res = analyze.analyze_records([
+            {"protocol": "HTTP", "method": "GET", "url": "https://compute.googleapis.com/compute/v1/projects/p/global/backendServices/bs1", "status": "403 Forbidden"},
+        ])
+        self.assertFalse(res["passed"])
+        self.assertEqual(res["ok_read_count"], 0)
+        self.assertEqual(res["failed_read_count"], 1)
+
+    def test_fail_on_500_read_alongside_200(self):
+        res = analyze.analyze_records([
+            {"protocol": "HTTP", "method": "GET", "url": "https://compute.googleapis.com/compute/v1/projects/p/global/backendServices/bs1", "status": "200 OK"},
+            {"protocol": "HTTP", "method": "GET", "url": "https://compute.googleapis.com/compute/v1/projects/p/global/backendServices/bs1", "status": "500 Internal Server Error"},
+        ])
+        self.assertFalse(res["passed"])
+        self.assertEqual(res["ok_read_count"], 1)
+        self.assertEqual(res["failed_read_count"], 1)
+
+    def test_fail_on_transport_error_read(self):
+        res = analyze.analyze_records([
+            {"protocol": "HTTP", "method": "GET", "url": "https://compute.googleapis.com/compute/v1/projects/p/global/backendServices/bs1", "status": "error: dial tcp timeout"},
+        ])
+        self.assertFalse(res["passed"])
+        self.assertEqual(res["ok_read_count"], 0)
+        self.assertEqual(res["failed_read_count"], 1)
+
+    def test_grpc_read_vs_mutation_and_error(self):
         ok = analyze.analyze_records([
             {"protocol": "GRPC", "method": "GRPC", "url": "/google.spanner.admin.database.v1.DatabaseAdmin/GetDatabase", "status": "OK"},
         ])
         self.assertTrue(ok["passed"])
+        self.assertEqual(ok["ok_read_count"], 1)
+
+        err_read = analyze.analyze_records([
+            {"protocol": "GRPC", "method": "GRPC", "url": "/google.spanner.admin.database.v1.DatabaseAdmin/GetDatabase", "status": "error: rpc error: code = PermissionDenied"},
+        ])
+        self.assertFalse(err_read["passed"])
+        self.assertEqual(err_read["ok_read_count"], 0)
+        self.assertEqual(err_read["failed_read_count"], 1)
 
         bad = analyze.analyze_records([
             {"protocol": "GRPC", "method": "GRPC", "url": "/google.spanner.admin.database.v1.DatabaseAdmin/GetDatabase", "status": "OK"},

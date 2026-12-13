@@ -13,8 +13,10 @@
 // limitations under the License.
 
 // kcc-runner connects a KCC controller manager (plus admission webhooks and
-// deletion defender) to an existing kubeconfig (such as envtest-server) and
-// records every outgoing GCP HTTP and gRPC request to a JSONL log file.
+// deletion defender) to an existing kubeconfig (such as envtest-server),
+// records every outgoing GCP HTTP and gRPC request to a JSONL log file, and
+// optionally records structured controller reconciliation lifecycle events
+// (OnReconcileStart / OnReconcileEnd / OnDiff) to a JSONL log file.
 //
 // Used by hack/tf-compat-test/run.sh to run the base-branch controller and the
 // PR-branch controller sequentially against the same Kubernetes apiserver and
@@ -39,9 +41,11 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/kccmanager"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/registration"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/gcp"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/k8s"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/krmtotf"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/logging"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/stateintospec"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/structuredreporting"
 	testwebhook "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/test/webhook"
 	cnrmwebhook "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/webhook"
 
@@ -49,10 +53,12 @@ import (
 	"golang.org/x/oauth2/google"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
+	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/client-go/tools/clientcmd"
 	crlog "sigs.k8s.io/controller-runtime/pkg/log"
 	"sigs.k8s.io/controller-runtime/pkg/manager"
 	metricsserver "sigs.k8s.io/controller-runtime/pkg/metrics/server"
+	"sigs.k8s.io/controller-runtime/pkg/reconcile"
 	"sigs.k8s.io/controller-runtime/pkg/webhook"
 
 	// Ensure built-in direct types/controllers are registered (same as cmd/manager).
@@ -60,6 +66,42 @@ import (
 )
 
 const targetURLHeader = "X-Compat-Target-URL"
+
+type jsonlWriter struct {
+	mu   sync.Mutex
+	file *os.File
+}
+
+func newJSONLWriter(path string) (*jsonlWriter, error) {
+	if path == "" {
+		return nil, nil
+	}
+	f, err := os.OpenFile(path, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o644)
+	if err != nil {
+		return nil, err
+	}
+	return &jsonlWriter{file: f}, nil
+}
+
+func (w *jsonlWriter) Write(v any) {
+	if w == nil || w.file == nil {
+		return
+	}
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	data, err := json.Marshal(v)
+	if err != nil {
+		return
+	}
+	_, _ = w.file.Write(append(data, '\n'))
+	_ = w.file.Sync()
+}
+
+func (w *jsonlWriter) Close() {
+	if w != nil && w.file != nil {
+		_ = w.file.Close()
+	}
+}
 
 type trafficRecord struct {
 	Timestamp string `json:"timestamp"`
@@ -69,48 +111,98 @@ type trafficRecord struct {
 	Status    string `json:"status"`
 }
 
-type trafficLogger struct {
-	mu   sync.Mutex
-	file *os.File
+type reconcileRecord struct {
+	Timestamp       string   `json:"timestamp"`
+	Event           string   `json:"event"` // "reconcile_start", "reconcile_end", "diff", "error"
+	Kind            string   `json:"kind,omitempty"`
+	Namespace       string   `json:"namespace,omitempty"`
+	Name            string   `json:"name,omitempty"`
+	ResourceVersion string   `json:"resourceVersion,omitempty"`
+	Reconciler      string   `json:"reconciler,omitempty"`
+	Requeue         bool     `json:"requeue,omitempty"`
+	DiffFields      []string `json:"diffFields,omitempty"`
+	Error           string   `json:"error,omitempty"`
 }
 
-func newTrafficLogger(path string) (*trafficLogger, error) {
-	if path == "" {
-		return nil, nil
-	}
-	f, err := os.OpenFile(path, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o644)
-	if err != nil {
-		return nil, err
-	}
-	return &trafficLogger{file: f}, nil
+type reconcileListener struct {
+	writer *jsonlWriter
 }
 
-func (l *trafficLogger) Record(rec trafficRecord) {
-	if l == nil || l.file == nil {
+func (l *reconcileListener) OnError(_ context.Context, err error, _ ...any) {
+	if l == nil || l.writer == nil || err == nil {
 		return
 	}
-	l.mu.Lock()
-	defer l.mu.Unlock()
-	if rec.Timestamp == "" {
-		rec.Timestamp = time.Now().UTC().Format(time.RFC3339Nano)
-	}
-	data, err := json.Marshal(rec)
-	if err != nil {
-		return
-	}
-	_, _ = l.file.Write(append(data, '\n'))
-	_ = l.file.Sync()
+	l.writer.Write(reconcileRecord{
+		Timestamp: time.Now().UTC().Format(time.RFC3339Nano),
+		Event:     "error",
+		Error:     err.Error(),
+	})
 }
 
-func (l *trafficLogger) Close() {
-	if l != nil && l.file != nil {
-		_ = l.file.Close()
+func (l *reconcileListener) OnDiff(_ context.Context, diff *structuredreporting.Diff) {
+	if l == nil || l.writer == nil || diff == nil {
+		return
 	}
+	rec := reconcileRecord{
+		Timestamp:  time.Now().UTC().Format(time.RFC3339Nano),
+		Event:      "diff",
+		Reconciler: string(diff.Controller),
+	}
+	if diff.Object != nil {
+		rec.Kind = diff.Object.GetKind()
+		rec.Namespace = diff.Object.GetNamespace()
+		rec.Name = diff.Object.GetName()
+		rec.ResourceVersion = diff.Object.GetResourceVersion()
+	}
+	for _, f := range diff.Fields {
+		rec.DiffFields = append(rec.DiffFields, f.ID)
+	}
+	l.writer.Write(rec)
+}
+
+func (l *reconcileListener) OnReconcileStart(_ context.Context, u *unstructured.Unstructured, t k8s.ReconcilerType) {
+	if l == nil || l.writer == nil {
+		return
+	}
+	rec := reconcileRecord{
+		Timestamp:  time.Now().UTC().Format(time.RFC3339Nano),
+		Event:      "reconcile_start",
+		Reconciler: string(t),
+	}
+	if u != nil {
+		rec.Kind = u.GetKind()
+		rec.Namespace = u.GetNamespace()
+		rec.Name = u.GetName()
+		rec.ResourceVersion = u.GetResourceVersion()
+	}
+	l.writer.Write(rec)
+}
+
+func (l *reconcileListener) OnReconcileEnd(_ context.Context, u *unstructured.Unstructured, result reconcile.Result, err error, t k8s.ReconcilerType) {
+	if l == nil || l.writer == nil {
+		return
+	}
+	rec := reconcileRecord{
+		Timestamp:  time.Now().UTC().Format(time.RFC3339Nano),
+		Event:      "reconcile_end",
+		Reconciler: string(t),
+		Requeue:    !result.IsZero(),
+	}
+	if u != nil {
+		rec.Kind = u.GetKind()
+		rec.Namespace = u.GetNamespace()
+		rec.Name = u.GetName()
+		rec.ResourceVersion = u.GetResourceVersion()
+	}
+	if err != nil {
+		rec.Error = err.Error()
+	}
+	l.writer.Write(rec)
 }
 
 type recordingTransport struct {
 	inner  http.RoundTripper
-	logger *trafficLogger
+	logger *jsonlWriter
 }
 
 func (t *recordingTransport) RoundTrip(req *http.Request) (*http.Response, error) {
@@ -125,11 +217,12 @@ func (t *recordingTransport) RoundTrip(req *http.Request) (*http.Response, error
 	} else if resp != nil {
 		status = fmt.Sprintf("%d %s", resp.StatusCode, http.StatusText(resp.StatusCode))
 	}
-	t.logger.Record(trafficRecord{
-		Protocol: "HTTP",
-		Method:   req.Method,
-		URL:      req.URL.String(),
-		Status:   status,
+	t.logger.Write(trafficRecord{
+		Timestamp: time.Now().UTC().Format(time.RFC3339Nano),
+		Protocol:  "HTTP",
+		Method:    req.Method,
+		URL:       req.URL.String(),
+		Status:    status,
 	})
 	return resp, err
 }
@@ -156,6 +249,7 @@ func main() {
 	kubeconfigPath := flag.String("kubeconfig", "", "path to existing kubeconfig (required)")
 	readyFile := flag.String("ready-file", "", "optional path written once webhooks and manager are up")
 	httpLogOut := flag.String("http-log-out", "", "optional path to record all outgoing GCP HTTP/gRPC requests as JSONL")
+	reconcileLogOut := flag.String("reconcile-log-out", "", "optional path to record structured controller reconciliation events as JSONL")
 	enableWebhooks := flag.Bool("webhooks", true, "serve KCC admission webhooks")
 	webhookHost := flag.String("webhook-host", "", "webhook server listen host (from envtest-server)")
 	webhookPort := flag.Int("webhook-port", 0, "webhook server listen port (from envtest-server)")
@@ -174,11 +268,17 @@ func main() {
 	logging.SetupLogger()
 	logger := crlog.Log.WithName("kcc-runner")
 
-	tlog, err := newTrafficLogger(*httpLogOut)
+	tlog, err := newJSONLWriter(*httpLogOut)
 	if err != nil {
 		stdlog.Fatalf("opening http log %s: %v", *httpLogOut, err)
 	}
 	defer tlog.Close()
+
+	rlog, err := newJSONLWriter(*reconcileLogOut)
+	if err != nil {
+		stdlog.Fatalf("opening reconcile log %s: %v", *reconcileLogOut, err)
+	}
+	defer rlog.Close()
 
 	restCfg, err := clientcmd.BuildConfigFromFlags("", *kubeconfigPath)
 	if err != nil {
@@ -187,6 +287,10 @@ func main() {
 
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
+
+	if rlog != nil {
+		ctx = structuredreporting.ContextWithListener(ctx, &reconcileListener{writer: rlog})
+	}
 
 	var mockGRPCConn *grpc.ClientConn
 	if *mockGRPCAddr != "" {
@@ -206,11 +310,12 @@ func main() {
 		if err != nil {
 			status = fmt.Sprintf("error: %v", err)
 		}
-		tlog.Record(trafficRecord{
-			Protocol: "GRPC",
-			Method:   "GRPC",
-			URL:      method,
-			Status:   status,
+		tlog.Write(trafficRecord{
+			Timestamp: time.Now().UTC().Format(time.RFC3339Nano),
+			Protocol:  "GRPC",
+			Method:    "GRPC",
+			URL:       method,
+			Status:    status,
 		})
 		return err
 	}
@@ -320,7 +425,7 @@ func main() {
 	}
 
 	logger.Info("kcc-runner is up", "kubeconfig", *kubeconfigPath, "mock", *mockHTTPURL != "")
-	stdlog.Printf("ready; kubeconfig=%s mock=%t http_log=%s", *kubeconfigPath, *mockHTTPURL != "", *httpLogOut)
+	stdlog.Printf("ready; kubeconfig=%s mock=%t http_log=%s reconcile_log=%s", *kubeconfigPath, *mockHTTPURL != "", *httpLogOut, *reconcileLogOut)
 	if *readyFile != "" {
 		if err := os.WriteFile(*readyFile, []byte(time.Now().UTC().Format(time.RFC3339)+"\n"), 0o644); err != nil {
 			stdlog.Fatalf("writing ready file: %v", err)

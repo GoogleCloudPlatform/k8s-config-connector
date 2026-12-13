@@ -176,11 +176,35 @@ def query_markers(project, start, end, test_key):
     return flt, out, None
 
 
+def all_calls(log_entry):
+    return (log_entry.get("calls") or []) + (log_entry.get("old_calls") or [])
+
+
+def derive_kind_from_fixtures(repo, fixtures):
+    kinds = []
+    for d in fixtures:
+        full = d if os.path.isabs(d) else os.path.join(repo, d)
+        create_path = os.path.join(full, "create.yaml")
+        if not os.path.exists(create_path):
+            continue
+        try:
+            with open(create_path, encoding="utf-8", errors="replace") as f:
+                for doc in yaml.safe_load_all(f):
+                    if isinstance(doc, dict) and doc.get("kind"):
+                        k = str(doc["kind"])
+                        if k not in kinds:
+                            kinds.append(k)
+        except Exception:
+            continue
+    return kinds[0] if len(kinds) == 1 else ""
+
+
 def query_compat_markers(project, start, end, kind=None):
+    if not kind or not SAFE.match(str(kind)):
+        return "", None, ["kind missing or invalid; refusing unfiltered COMPAT_UPGRADE_VERIFIED query"]
     flt = (f'logName="projects/{project}/logs/kcc-e2e-actuation-audit" AND timestamp>="{iso(start)}" '
-           f'AND timestamp<="{iso(end)}" AND jsonPayload.event="COMPAT_UPGRADE_VERIFIED"')
-    if kind and SAFE.match(kind):
-        flt += f' AND jsonPayload.kind="{kind}"'
+           f'AND timestamp<="{iso(end)}" AND jsonPayload.event="COMPAT_UPGRADE_VERIFIED" '
+           f'AND jsonPayload.kind="{kind}"')
     cmd = ["gcloud", "logging", "read", flt, f"--project={project}", "--limit=50", "--format=json"]
     p = subprocess.run(cmd, capture_output=True, text=True)
     if p.returncode != 0:
@@ -283,9 +307,9 @@ def main():
                 searches.append({"by": "plan", "why": str(s.get("why", ""))[:120], "clause": f'{field}:"{v}"', "key": f"{key}:{v}"})
             elif v:
                 notes.append(f"search {key} {v!r} skipped: not a plain name")
-    derived = sorted({grpc_method_name(c["target"]) for l in logs.values() if l["calls"] for c in l["calls"] if c["verb"] == "GRPC" and is_mutation(c)})
+    derived = sorted({grpc_method_name(c["target"]) for l in logs.values() for c in all_calls(l) if c["verb"] == "GRPC" and is_mutation(c)})
     for m in derived:
-        searches.append({"by": "derived", "why": "a mutating gRPC call in an _http.log", "clause": f'protoPayload.methodName="{m}"', "key": f"method={m}"})
+        searches.append({"by": "derived", "why": "a mutating gRPC call in an _http*.log", "clause": f'protoPayload.methodName="{m}"', "key": f"method={m}"})
     seen, uniq = set(), []
     for s in searches:
         if s["clause"] not in seen:
@@ -306,8 +330,12 @@ def main():
 
     compat_markers = None
     if a.check_compat:
-        compat_kind = str(q.get("kind") or "")
-        compat_markers = query_compat_markers(project, start, end, compat_kind or None)
+        compat_kind = str(q.get("kind") or "").strip()
+        if not compat_kind:
+            compat_kind = derive_kind_from_fixtures(a.repo, fixtures)
+            if compat_kind:
+                notes.append(f"derived compat kind {compat_kind!r} from fixture create.yaml")
+        compat_markers = query_compat_markers(project, start, end, compat_kind)
 
     # Write it down.
     o = []
@@ -334,16 +362,18 @@ def main():
         if l["calls"] is None and l.get("old_calls") is None:
             o.append("- no `_http.log`\n")
             continue
-        calls = l["calls"] if l["calls"] is not None else l.get("old_calls") or []
-        bad = [c for c in calls if c["outcome"] and not ok(c["outcome"]) and c["outcome"] != "404"]
-        o.append(f"- `_http.log`: {len(calls)} calls, {sum(map(is_mutation, calls))} mutations, phases {sorted({c['phase'] for c in calls if c['phase']}) or 'none marked'}")
-        o.append(f"- calls not OK (404 aside): {len(bad)}")
-        o.append("\n| phase | call | outcome |\n|---|---|---|")
-        for c in calls:
-            if is_mutation(c) or (c["outcome"] and not ok(c["outcome"])):
-                tgt = c["target"] if c["verb"] == "GRPC" else c["target"].split("?", 1)[0]
-                o.append(f"| {c['phase'] or '-'} | `{c['verb']} {tgt[-110:]}` | {c['outcome'] or '?'} |")
-        o.append("")
+        for log_name, calls in (("_http.log", l["calls"]), ("_http_old_controller.log", l.get("old_calls"))):
+            if calls is None:
+                continue
+            bad = [c for c in calls if c["outcome"] and not ok(c["outcome"]) and c["outcome"] != "404"]
+            o.append(f"- `{log_name}`: {len(calls)} calls, {sum(map(is_mutation, calls))} mutations, phases {sorted({c['phase'] for c in calls if c['phase']}) or 'none marked'}")
+            o.append(f"- `{log_name}` calls not OK (404 aside): {len(bad)}")
+            o.append("\n| phase | call | outcome |\n|---|---|---|")
+            for c in calls:
+                if is_mutation(c) or (c["outcome"] and not ok(c["outcome"])):
+                    tgt = c["target"] if c["verb"] == "GRPC" else c["target"].split("?", 1)[0]
+                    o.append(f"| {c['phase'] or '-'} | `{c['verb']} {tgt[-110:]}` | {c['outcome'] or '?'} |")
+            o.append("")
 
     o.append("## Audit log searches\n")
     for r in results:
@@ -389,7 +419,8 @@ def main():
     if compat_markers is not None:
         cflt, cms, cerr = compat_markers
         o.append("## Backward-compatibility upgrade markers (COMPAT_UPGRADE_VERIFIED)\n")
-        o.append(f"`{cflt}`\n")
+        if cflt:
+            o.append(f"`{cflt}`\n")
         if cerr:
             o.append(f"**search failed:** {cerr[0]}\n")
         else:
@@ -411,13 +442,13 @@ def main():
             by_method[e["method"]][e["code"]] += 1
     rec = defaultdict(Counter)
     for l in logs.values():
-        for c in l["calls"] or []:
+        for c in all_calls(l):
             if c["verb"] == "GRPC" and is_mutation(c):
                 rec[grpc_method_name(c["target"])][c["outcome"] or "?"] += 1
     for m in sorted(rec):
         audit = by_method.get(m)
         o.append(f"| `{m}` | {dict(rec[m])} | {dict(audit) if audit else '**none**'} |")
-    rest = sorted({(c['verb'], rest_path(c['target'])) for l in logs.values() for c in l['calls'] or [] if c['verb'] != 'GRPC' and is_mutation(c)})
+    rest = sorted({(c['verb'], rest_path(c['target'])) for l in logs.values() for c in all_calls(l) if c['verb'] != 'GRPC' and is_mutation(c)})
     if rest:
         o.append("\nREST mutations recorded (no fixed audit methodName: the plan's searches cover them):")
         for v, pth in rest:

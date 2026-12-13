@@ -12,10 +12,14 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-# assess-tf-field-stale: clears any prior assessment grade label when a
-# `tf-field` PR moves to a new head before handover (`overseer/ready-for-human`
-# stripped by ready-unreview and `reviewed-at-head: false`), so an older head's
-# `overseer/assessment/good` label can never survive onto an unassessed head.
+# assess-tf-field-stale: clears any prior assessment grade label (and the
+# `overseer/needs-human` label added by `needs-human-on-poor` for `fair`/`poor`
+# grades) when a `tf-field` PR moves to a new head before handover
+# (`overseer/ready-for-human` stripped by ready-unreview and
+# `reviewed-at-head: false`), so an older head's grade can never survive onto
+# an unassessed head. Critical-infra PRs carry `tf-field/critical-infra`
+# instead of overloading `overseer/needs-human`, so critical-infra flagging is
+# preserved across re-assessments.
 # Order 76: after needs-human-on-poor (75) and before assess-tf-field (77)
 # and auto-merge (80).
 name: assess-tf-field-stale
@@ -30,4 +34,4 @@ when:
     none: [overseer/ready-for-human]
   reviewed-at-head: false
 run:
-  unlabel: [overseer/assessment/good, overseer/assessment/fair, overseer/assessment/poor]
+  unlabel: [overseer/assessment/good, overseer/assessment/fair, overseer/assessment/poor, overseer/needs-human]

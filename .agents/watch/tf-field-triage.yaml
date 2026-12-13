@@ -17,8 +17,8 @@
 #   - DefaultController must be Terraform (STOP otherwise),
 #   - requested field(s) must be valid, declarative, non-breaking, and missing,
 #   - resource must not be deprecated or shut down,
-#   - critical data/infrastructure resources are flagged overseer/needs-human
-#     (and never given overseer/auto-merge),
+#   - critical data/infrastructure resources are flagged
+#     `tf-field/critical-infra` (and never given `overseer/auto-merge`),
 #   - alpha-only non-critical resources get overseer/auto-merge alongside
 #     overseer/graph; non-alpha resources get overseer/graph only so a human
 #     reviews and merges the PR.

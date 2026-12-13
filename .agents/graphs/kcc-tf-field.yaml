@@ -36,8 +36,9 @@
 #   1. DefaultController is Terraform (stops otherwise),
 #   2. the field is valid to add (stops otherwise),
 #   3. the resource is not deprecated (stops otherwise),
-#   4. critical data/infrastructure resources are flagged `overseer/needs-human`
-#      (and never given `overseer/auto-merge`),
+#   4. critical data/infrastructure resources are flagged
+#      `tf-field/critical-infra` (never given `overseer/auto-merge`, and
+#      explicitly excluded from `auto-merge.yaml`),
 #   5. alpha-only non-critical resources receive `overseer/auto-merge` alongside
 #      `overseer/graph`; non-alpha resources receive `overseer/graph` only so a
 #      human reviews and merges the PR.
@@ -72,10 +73,11 @@ spec:
     labels: [tf-field]
 
   # Triage sets `overseer/auto-merge` on the parent ONLY for alpha-only
-  # non-critical CRDs, and `tf-field/critical-infra` + `overseer/needs-human`
-  # on critical data/infra resources. The graph propagates those labels to the
-  # open PR carrying its work (and removes them if taken off the parent).
-  pr-labels-from-parent: [overseer/auto-merge, overseer/needs-human, tf-field/critical-infra]
+  # non-critical CRDs, and `tf-field/critical-infra` on critical data/infra
+  # resources (which is excluded from `auto-merge.yaml` and never cleared by
+  # assessment re-runs). The graph propagates those labels to the open PR
+  # carrying its work (and removes them if taken off the parent).
+  pr-labels-from-parent: [overseer/auto-merge, tf-field/critical-infra]
 
   steps:
     # Step 1: Implement field(s), update CRD/types/docs, record real-GCP + MockGCP

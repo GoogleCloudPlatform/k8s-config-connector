@@ -32,6 +32,8 @@ name: tf-field-triage
 label: TF field triage
 on: [issue]
 as: coder
+own-sandbox: true   # its result is its comment: not the issue's fix sandbox, which the fix makes warm
+ephemeral: true     # one-shot: its sandbox goes once the task completes
 
 context: |
   You are a triage assistant for Config Connector (KCC) Terraform field
@@ -94,7 +96,7 @@ start:
         - Ready, non-alpha CRD (`v1beta1` or `v1`), AND NOT critical data/infra:
           [overseer/graph]
         - Ready, critical data or infrastructure (whether alpha OR non-alpha):
-          [overseer/graph, overseer/needs-human, tf-field/critical-infra]
+          [overseer/graph, tf-field/critical-infra]
         - Blocked (non-TF default, invalid/breaking/existing field, deprecated
           resource, or conflicting active PR):
           [overseer/stop]

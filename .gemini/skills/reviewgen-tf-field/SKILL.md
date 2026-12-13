@@ -109,7 +109,7 @@ Inspect `spec.versions[].name` in the Kind's CRD under `config/crds/resources/`:
 
 ## 7. Critical Data / Infrastructure Extra Scrutiny
 
-If the Kind manages critical data, stateful storage, core networking, compute clusters, or IAM/security (or carries `overseer/needs-human`), explicitly double-check and call out in the review summary:
+If the Kind manages critical data, stateful storage, core networking, compute clusters, or IAM/security (or carries `tf-field/critical-infra`), explicitly double-check and call out in the review summary:
 - Any `ForceNew: true` attribute that could reject updates or cause diff failures on existing clusters.
 - Any `Default:` or flattener edge case that could trigger an unexpected API mutation on upgrade.
 - Unset behavior implications for production users.

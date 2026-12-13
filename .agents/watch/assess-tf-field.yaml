@@ -31,11 +31,12 @@
 #     `.agents/watch/auto-merge.yaml`.
 #   - Non-alpha PRs do NOT carry `overseer/auto-merge` and wait for human
 #     review and merge even when graded `good`.
-#   - Critical data/infrastructure PRs carry `tf-field/critical-infra` and
-#     `overseer/needs-human` (and no `overseer/auto-merge`), waiting for human
-#     review and merge.
+#   - Critical data/infrastructure PRs carry `tf-field/critical-infra` (no
+#     `overseer/auto-merge`, and explicitly excluded from `auto-merge.yaml`),
+#     waiting for human review and merge even when graded `good`.
 #   - Any PR graded `fair` or `poor` gets `overseer/needs-human` via
-#     `.agents/watch/needs-human-on-poor.yaml`.
+#     `.agents/watch/needs-human-on-poor.yaml`; `on-start` clears that label
+#     when re-assessing a new head (leaving `tf-field/critical-infra` intact).
 #
 # Order 77: after assess-tf-field-stale (76) and before auto-merge (80), so
 # a stale grade is cleared first and the current head is graded before

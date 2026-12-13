@@ -14,15 +14,19 @@
 # limitations under the License.
 
 # Backward-compatibility upgrade test for KCC Terraform field additions:
-#   1. Starts a persistent envtest apiserver with the base branch's CRDs.
+#   1. Starts a persistent envtest apiserver with ONLY the base branch's CRDs
+#      needed for --kind and dependencies.yaml (plus operator CRDs).
 #   2. Starts the OLD controller binary (built from --base-ref) and applies an
 #      existing fixture (WITHOUT the newly added field); waits for Ready=True.
 #   3. Kills the OLD controller binary.
 #   4. Applies the NEW CRD(s) from HEAD and starts the NEW controller binary
-#      (built from HEAD) with full GCP HTTP/gRPC traffic recording.
-#   5. Triggers a no-op re-reconciliation of the existing resource and asserts:
-#        - the resource remains Ready=True (UpToDate),
-#        - the new controller performed >=1 GCP read (GET), and
+#      (built from HEAD) with full GCP HTTP/gRPC traffic recording and
+#      structured reconciliation lifecycle logging.
+#   5. Triggers a no-op re-reconciliation of the existing resource, waits
+#      deterministically on the controller's reconcile_end event, and asserts:
+#        - the reconcile succeeded and the resource remains Ready=True (UpToDate),
+#        - the new controller performed >=1 successful GCP read (2xx/OK) and 0
+#          failed reads, and
 #        - the new controller sent ZERO mutating requests (POST/PUT/PATCH/DELETE).
 #   6. On --target=real PASS, emits a COMPAT_UPGRADE_VERIFIED marker to Cloud
 #      Logging (kcc-e2e-actuation-audit) for deterministic PR assessment.
@@ -43,12 +47,14 @@ Options:
   --base-ref <git-ref>     Base git ref for the old controller/CRDs (default: auto-detect
                            refs/factory/pr/base, upstream/master, or origin/master)
   --target <real|mock>     GCP target: real (default, authoritative) or mock (fast local)
-  --state-into-spec <val>  Optional namespace annotation value (e.g. absent); default unset
+  --state-into-spec <val>  Optional namespace annotation value (e.g. merge; default is
+                           v1beta1 absent via StateIntoSpecDefaultValueV1Beta1)
   --crd-files <csv>        Comma-separated new CRD YAML files to apply on upgrade
                            (default: changed CRDs vs --base-ref, or Kind's CRD)
-  --timeout <seconds>      Wait timeout for Ready/delete (default: 900)
+  --timeout <seconds>      Wait timeout for Ready/reconcile/delete (default: 900)
   --run-dir <dir>          Output directory for receipts/logs
                            (default: artifactz/tf-compat/<Kind>/<UTC timestamp>)
+  --allow-same-sha         Allow running when base SHA equals HEAD SHA (for harness smoke tests)
   -h, --help               Show this help
 EOF
 }
@@ -61,6 +67,7 @@ STATE_INTO_SPEC=""
 CRD_FILES_CSV=""
 WAIT_TIMEOUT=900
 RUN_DIR=""
+ALLOW_SAME_SHA=false
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -72,6 +79,7 @@ while [[ $# -gt 0 ]]; do
     --crd-files) CRD_FILES_CSV="$2"; shift 2 ;;
     --timeout) WAIT_TIMEOUT="$2"; shift 2 ;;
     --run-dir) RUN_DIR="$2"; shift 2 ;;
+    --allow-same-sha) ALLOW_SAME_SHA=true; shift 1 ;;
     -h|--help) usage; exit 0 ;;
     *) echo "Unknown argument: $1" >&2; usage; exit 2 ;;
   esac
@@ -122,11 +130,16 @@ fi
 BASE_SHA="$(git -C "${REPO_ROOT}" merge-base "${BASE_REF}" HEAD 2>/dev/null || git -C "${REPO_ROOT}" rev-parse "${BASE_REF}^{commit}")"
 HEAD_SHA="$(git -C "${REPO_ROOT}" rev-parse HEAD)"
 
+if [[ "${BASE_SHA}" == "${HEAD_SHA}" && "${ALLOW_SAME_SHA}" != "true" ]]; then
+  echo "ERROR: resolved BASE_SHA (${BASE_SHA}) equals HEAD_SHA (${HEAD_SHA}); pass an explicit --base-ref (or --allow-same-sha for smoke testing)" >&2
+  exit 1
+fi
+
 ts_utc() { date -u +%Y-%m-%dT%H:%M:%SZ; }
 
 RUN_TS="$(date -u +%Y%m%dT%H%M%SZ)"
 RUN_DIR="${RUN_DIR:-${REPO_ROOT}/artifactz/tf-compat/${KIND}/${RUN_TS}}"
-mkdir -p "${RUN_DIR}/rendered" "${RUN_DIR}/k8s"
+mkdir -p "${RUN_DIR}/rendered" "${RUN_DIR}/k8s" "${RUN_DIR}/old-crds"
 
 log() {
   local line="[$(ts_utc)] $*"
@@ -214,22 +227,19 @@ wait_for_file() {
 
 render_manifest() {
   local src="$1" dst="$2"
-  sed -e "s|\${uniqueId}|${UNIQUE_ID}|g" \
-    -e "s|\${projectId}|${GCP_PROJECT_ID}|g" \
-    -e "s|\${projectNumber}|${GCP_PROJECT_NUMBER}|g" \
-    -e "s|\${futureTimestamp}|2035-01-01T10:00:00Z|g" \
-    -e "s|\${TEST_ORG_ID}|\"${TEST_ORG_ID:-}\"|g" \
-    -e "s|folders/\${TEST_FOLDER_ID}|folders/${TEST_FOLDER_ID:-}|g" \
-    -e "s|\${TEST_FOLDER_ID}|\"${TEST_FOLDER_ID:-}\"|g" \
-    -e "s|\${TEST_BILLING_ACCOUNT_ID}|${TEST_BILLING_ACCOUNT_ID:-}|g" \
-    "${src}" >"${dst}"
-  if grep -n '\${[A-Za-z_]*}' "${dst}" >&2; then
-    log "ERROR: unresolved placeholder(s) remain in ${dst}"
-    return 1
-  fi
+  python3 -B "${SCRIPT_DIR}/helpers.py" render \
+    --src "${src}" \
+    --dst "${dst}" \
+    --unique-id "${UNIQUE_ID}" \
+    --project-id "${GCP_PROJECT_ID}" \
+    --project-number "${GCP_PROJECT_NUMBER}" \
+    --test-org-id "${TEST_ORG_ID:-}" \
+    --test-folder-id "${TEST_FOLDER_ID:-}" \
+    --test-billing-account-id "${TEST_BILLING_ACCOUNT_ID:-}"
 }
 
-# Wait until every object in a rendered YAML manifest reaches Ready=True with observedGeneration == generation.
+# Wait until every object in a rendered YAML manifest reaches Ready=True with
+# observedGeneration == generation.
 wait_manifest_ready() {
   local manifest="$1" phase="$2"
   local objs
@@ -265,6 +275,22 @@ wait_manifest_ready() {
       sleep 3
     done
   done <<<"${objs}"
+}
+
+# Check current Ready condition of a single Kind/name object (returns 0 iff Ready=True && reason==UpToDate).
+check_object_ready() {
+  local obj="$1"
+  local json ready reason msg
+  json="$(kubectl --kubeconfig "${KUBECONFIG}" -n "${NAMESPACE}" get "${obj}" -o json 2>/dev/null || echo '{}')"
+  ready="$(echo "${json}" | jq -r '[.status.conditions[]? | select(.type=="Ready")][0].status // empty')"
+  reason="$(echo "${json}" | jq -r '[.status.conditions[]? | select(.type=="Ready")][0].reason // empty')"
+  msg="$(echo "${json}" | jq -r '[.status.conditions[]? | select(.type=="Ready")][0].message // empty')"
+  if [[ "${ready}" != "True" || "${reason}" != "UpToDate" ]]; then
+    log "ERROR: phase2: ${obj} not Ready/UpToDate after upgrade reconcile (ready=${ready} reason=${reason} msg=${msg})"
+    return 1
+  fi
+  log "phase2: ${obj} verified Ready/UpToDate"
+  return 0
 }
 
 log "=== TF Field Backward-Compatibility Upgrade Test ==="
@@ -326,7 +352,19 @@ fi
 log "building old-kcc-runner from base (${BASE_SHA:0:10})..."
 (cd "${OLD_WORKTREE}" && go build -o "${BIN_DIR}/old-kcc-runner-${BASE_SHA:0:10}" ./hack/tf-compat-test/kcc-runner) >>"${RUN_DIR}/build.log" 2>&1
 
-# 4. Determine new CRD file(s) to apply during upgrade.
+# 4. Select ONLY the base CRDs needed for --kind and dependencies.yaml (fast startup).
+FIXTURE_MANIFESTS=("${FIXTURE_DIR}/create.yaml")
+if [[ -f "${FIXTURE_DIR}/dependencies.yaml" ]]; then
+  FIXTURE_MANIFESTS+=("${FIXTURE_DIR}/dependencies.yaml")
+fi
+log "selecting scoped base CRDs for ${KIND} and dependencies..."
+python3 -B "${SCRIPT_DIR}/helpers.py" select-crds \
+  --kind "${KIND}" \
+  --src-crd-dir "${OLD_WORKTREE}/config/crds/resources" \
+  --dst-crd-dir "${RUN_DIR}/old-crds" \
+  --manifests "${FIXTURE_MANIFESTS[@]}" | while IFS= read -r l; do log "${l}"; done
+
+# Determine new CRD file(s) to apply during upgrade.
 NEW_CRD_FILES=()
 if [[ -n "${CRD_FILES_CSV}" ]]; then
   IFS=',' read -ra NEW_CRD_FILES <<<"${CRD_FILES_CSV}"
@@ -335,10 +373,10 @@ else
     [[ -n "${rel}" && -f "${REPO_ROOT}/${rel}" ]] && NEW_CRD_FILES+=("${REPO_ROOT}/${rel}")
   done < <(git -C "${REPO_ROOT}" diff --name-only "${BASE_SHA}...HEAD" -- config/crds/resources/)
   if [[ ${#NEW_CRD_FILES[@]} -eq 0 ]]; then
-    # Fallback: locate CRD matching KIND.
-    while IFS= read -r f; do
-      [[ -n "${f}" ]] && NEW_CRD_FILES+=("${f}")
-    done < <(grep -rl "kind: ${KIND}$" "${REPO_ROOT}/config/crds/resources/" || true)
+    found_crd="$(python3 -B "${SCRIPT_DIR}/helpers.py" find-crd --kind "${KIND}" --crd-dir "${REPO_ROOT}/config/crds/resources" || true)"
+    if [[ -n "${found_crd}" ]]; then
+      NEW_CRD_FILES+=("${found_crd}")
+    fi
   fi
 fi
 if [[ ${#NEW_CRD_FILES[@]} -eq 0 ]]; then
@@ -347,13 +385,13 @@ if [[ ${#NEW_CRD_FILES[@]} -eq 0 ]]; then
 fi
 log "new CRD file(s) for upgrade: ${NEW_CRD_FILES[*]}"
 
-# 5. Start persistent envtest-server with OLD CRDs.
+# 5. Start persistent envtest-server with scoped OLD CRDs.
 KUBECONFIG="${RUN_DIR}/kubeconfig"
 export KUBECONFIG
 ENVTEST_ENV="${RUN_DIR}/envtest.env"
 ENVTEST_READY="${RUN_DIR}/.envtest-ready"
-OLD_CRD_DIRS="${OLD_WORKTREE}/config/crds/resources,${OLD_WORKTREE}/operator/config/crd/bases"
-log "starting envtest-server with base CRDs..."
+OLD_CRD_DIRS="${RUN_DIR}/old-crds,${OLD_WORKTREE}/operator/config/crd/bases"
+log "starting envtest-server with scoped base CRDs..."
 (cd "${OLD_WORKTREE}" && "${BIN_DIR}/envtest-server" \
   --crd-dirs "${OLD_CRD_DIRS}" \
   --kubeconfig-out "${KUBECONFIG}" \
@@ -422,7 +460,9 @@ log "Phase 1: applying create.yaml (without new field)..."
 kubectl --kubeconfig "${KUBECONFIG}" -n "${NAMESPACE}" apply -f "${APPLIED_PRIMARY}" >>"${RUN_DIR}/k8s/phase1-create-apply.txt" 2>&1
 wait_manifest_ready "${APPLIED_PRIMARY}" "phase1"
 
-PRIMARY_REF="$(kubectl --kubeconfig "${KUBECONFIG}" -n "${NAMESPACE}" get -f "${APPLIED_PRIMARY}" -o jsonpath='{.kind}/{.metadata.name}')"
+PRIMARY_REF="$(python3 -B "${SCRIPT_DIR}/helpers.py" primary-ref --kind "${KIND}" --create-yaml "${APPLIED_PRIMARY}")"
+PRIMARY_KIND="${PRIMARY_REF%%/*}"
+PRIMARY_NAME="${PRIMARY_REF#*/}"
 kubectl --kubeconfig "${KUBECONFIG}" -n "${NAMESPACE}" get "${PRIMARY_REF}" -o yaml >"${RUN_DIR}/k8s/phase1-object.yaml"
 PRE_UPGRADE_RV="$(kubectl --kubeconfig "${KUBECONFIG}" -n "${NAMESPACE}" get "${PRIMARY_REF}" -o jsonpath='{.metadata.resourceVersion}')"
 log "Phase 1 complete: ${PRIMARY_REF} Ready (rv=${PRE_UPGRADE_RV})"
@@ -437,16 +477,19 @@ for crd in "${NEW_CRD_FILES[@]}"; do
   kubectl --kubeconfig "${KUBECONFIG}" apply --server-side --force-conflicts -f "${crd}" >>"${RUN_DIR}/k8s/crd-upgrade.txt" 2>&1
 done
 
-# 11. Phase 2: Start NEW controller and trigger no-op reconciliation.
+# 11. Phase 2: Start NEW controller and wait deterministically for upgrade reconcile.
 PHASE2_START_UTC="$(ts_utc)"
 NEW_READY="${RUN_DIR}/.new-kcc-ready"
 NEW_HTTP_LOG="${RUN_DIR}/phase2-new-http.jsonl"
+NEW_RECONCILE_LOG="${RUN_DIR}/phase2-reconcile.jsonl"
 : >"${NEW_HTTP_LOG}"
+: >"${NEW_RECONCILE_LOG}"
 log "Phase 2: starting new-kcc-runner (${HEAD_SHA:0:10})..."
 (cd "${REPO_ROOT}" && "${BIN_DIR}/new-kcc-runner-${HEAD_SHA:0:10}" \
   --kubeconfig "${KUBECONFIG}" \
   --ready-file "${NEW_READY}" \
   --http-log-out "${NEW_HTTP_LOG}" \
+  --reconcile-log-out "${NEW_RECONCILE_LOG}" \
   --webhook-host "${COMPAT_WEBHOOK_HOST}" \
   --webhook-port "${COMPAT_WEBHOOK_PORT}" \
   --webhook-cert-dir "${COMPAT_WEBHOOK_CERT_DIR}" \
@@ -454,54 +497,95 @@ log "Phase 2: starting new-kcc-runner (${HEAD_SHA:0:10})..."
 NEW_MGR_PID=$!
 wait_for_file "${NEW_READY}" "${NEW_MGR_PID}" "new-kcc-runner" 240
 
-# Wait briefly for initial informer sync reconciliation, then patch a no-op
-# annotation to guarantee a full reconciliation pass by the new controller.
-sleep 3
-PRE_TOUCH_RV="$(kubectl --kubeconfig "${KUBECONFIG}" -n "${NAMESPACE}" get "${PRIMARY_REF}" -o jsonpath='{.metadata.resourceVersion}')"
-log "Phase 2: applying no-op reconcile annotation to ${PRIMARY_REF} (rv=${PRE_TOUCH_RV})..."
+# Wait for initial controller registration/reconcile, then patch a no-op
+# annotation to guarantee a full reconciliation pass after registration.
+TOUCH_UTC="$(ts_utc)"
+log "Phase 2: applying no-op reconcile annotation to ${PRIMARY_REF} at ${TOUCH_UTC}..."
 kubectl --kubeconfig "${KUBECONFIG}" -n "${NAMESPACE}" patch "${PRIMARY_REF}" --type=merge \
   -p '{"metadata":{"annotations":{"test.cnrm.cloud.google.com/reconcile-cookie":"compat-upgrade-v1"}}}' >>"${RUN_DIR}/k8s/phase2-touch.txt" 2>&1
+POST_TOUCH_RV="$(kubectl --kubeconfig "${KUBECONFIG}" -n "${NAMESPACE}" get "${PRIMARY_REF}" -o jsonpath='{.metadata.resourceVersion}')"
+log "Phase 2: patched ${PRIMARY_REF} (post-touch rv=${POST_TOUCH_RV}); waiting for reconcile_end..."
 
-# Wait for the new controller to process the reconcile and settle as Ready=True.
-sleep 5
-wait_manifest_ready "${APPLIED_PRIMARY}" "phase2"
-sleep 3
+# Deterministically wait for OnReconcileEnd from new-kcc-runner for PRIMARY_REF
+# at or after TOUCH_UTC with resourceVersion >= POST_TOUCH_RV. Never abort
+# before analyze.py and REPORT.md are written.
+PHASE2_STATUS_RC=0
+PHASE2_RECONCILE_NOTE=""
+set +e
+RECONCILE_EVENT="$(python3 -B "${SCRIPT_DIR}/helpers.py" wait-reconcile \
+  --log "${NEW_RECONCILE_LOG}" \
+  --kind "${PRIMARY_KIND}" \
+  --namespace "${NAMESPACE}" \
+  --name "${PRIMARY_NAME}" \
+  --after "${TOUCH_UTC}" \
+  --min-rv "${POST_TOUCH_RV}" \
+  --timeout "${WAIT_TIMEOUT}" \
+  --pid "${NEW_MGR_PID}" 2>"${RUN_DIR}/phase2-wait.err")"
+WAIT_RC=$?
+set -e
+
+if [[ "${WAIT_RC}" -ne 0 ]]; then
+  PHASE2_STATUS_RC=1
+  PHASE2_RECONCILE_NOTE="Phase 2 reconcile failed (exit ${WAIT_RC}): $(cat "${RUN_DIR}/phase2-wait.err" 2>/dev/null || true) ${RECONCILE_EVENT}"
+  log "ERROR: ${PHASE2_RECONCILE_NOTE}"
+else
+  log "Phase 2: deterministic reconcile_end received: ${RECONCILE_EVENT}"
+  set +e
+  check_object_ready "${PRIMARY_REF}"
+  READY_RC=$?
+  set -e
+  if [[ "${READY_RC}" -ne 0 ]]; then
+    PHASE2_STATUS_RC=1
+    PHASE2_RECONCILE_NOTE="Resource was not Ready/UpToDate after Phase 2 reconcile."
+  fi
+fi
+
 PHASE2_END_UTC="$(ts_utc)"
-
-kubectl --kubeconfig "${KUBECONFIG}" -n "${NAMESPACE}" get "${PRIMARY_REF}" -o yaml >"${RUN_DIR}/k8s/phase2-object.yaml"
+kubectl --kubeconfig "${KUBECONFIG}" -n "${NAMESPACE}" get "${PRIMARY_REF}" -o yaml >"${RUN_DIR}/k8s/phase2-object.yaml" 2>&1 || true
 
 # Freeze Phase 2 traffic snapshot BEFORE cleanup starts!
 UPGRADE_HTTP_LOG="${RUN_DIR}/phase2-upgrade-http.jsonl"
 cp "${NEW_HTTP_LOG}" "${UPGRADE_HTTP_LOG}"
 
-# 12. Analyze Phase 2 traffic for ZERO mutating GCP API calls.
+# 12. Analyze Phase 2 traffic for >=1 successful read, 0 failed reads, 0 mutations.
 ANALYZE_JSON="${RUN_DIR}/analyze.json"
 ANALYZE_MD="${RUN_DIR}/analyze.md"
 set +e
-python3 "${SCRIPT_DIR}/analyze.py" \
+python3 -B "${SCRIPT_DIR}/analyze.py" \
   --log "${UPGRADE_HTTP_LOG}" \
   --report-out "${ANALYZE_MD}" \
   --json-out "${ANALYZE_JSON}"
 ANALYZE_RC=$?
 set -e
 
+FINAL_RC=0
+if [[ "${PHASE2_STATUS_RC}" -ne 0 || "${ANALYZE_RC}" -ne 0 ]]; then
+  FINAL_RC=1
+fi
+
 {
   echo "# TF Field Backward-Compatibility Upgrade Report"
   echo ""
   echo "- **Kind:** \`${KIND}\`"
+  echo "- **Primary resource:** \`${PRIMARY_REF}\`"
   echo "- **Fixture:** \`${FIXTURE_DIR}\`"
   echo "- **Target:** \`${TARGET}\` (project: \`${GCP_PROJECT_ID}\`)"
   echo "- **Base SHA (old controller):** \`${BASE_SHA}\`"
   echo "- **Head SHA (new controller):** \`${HEAD_SHA}\`"
-  echo "- **State-into-spec override:** \`${STATE_INTO_SPEC:-default}\`"
+  echo "- **State-into-spec override:** \`${STATE_INTO_SPEC:-default (absent)}\`"
   echo "- **Phase 2 window (UTC):** \`${PHASE2_START_UTC}\` .. \`${PHASE2_END_UTC}\`"
+  if [[ -n "${PHASE2_RECONCILE_NOTE}" ]]; then
+    echo "- **Phase 2 reconcile status:** **FAIL** — ${PHASE2_RECONCILE_NOTE}"
+  else
+    echo "- **Phase 2 reconcile status:** **PASS** (reconcile_end verified, object Ready/UpToDate)"
+  fi
   echo ""
   cat "${ANALYZE_MD}"
 } >"${RUN_DIR}/REPORT.md"
 
 # 13. Emit Cloud Logging audit marker on real-GCP PASS.
-if [[ "${TARGET}" == "real" && "${ANALYZE_RC}" -eq 0 ]]; then
-  READ_COUNT="$(jq -r '.read_count' "${ANALYZE_JSON}")"
+if [[ "${TARGET}" == "real" && "${FINAL_RC}" -eq 0 ]]; then
+  READ_COUNT="$(jq -r '.ok_read_count' "${ANALYZE_JSON}")"
   MUTATION_COUNT="$(jq -r '.mutation_count' "${ANALYZE_JSON}")"
   TOKEN="$(gcloud auth application-default print-access-token 2>/dev/null || true)"
   if [[ -n "${TOKEN}" ]]; then
@@ -546,4 +630,4 @@ fi
 
 cat "${RUN_DIR}/REPORT.md"
 log "full receipts written to ${RUN_DIR}"
-exit "${ANALYZE_RC}"
+exit "${FINAL_RC}"

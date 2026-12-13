@@ -29,7 +29,7 @@ when:
   author: pool
   labels:
     all: [overseer/auto-merge, overseer/ready-for-human, overseer/assessment/good]
-    none: [do-not-merge/hold, overseer/stop, overseer/needs-human]
+    none: [do-not-merge/hold, overseer/stop, overseer/needs-human, tf-field/critical-infra]
   checks: green
   mergeable: true
   draft: false

@@ -114,8 +114,8 @@ If the start block is missing, malformed, or lacks `grouped: true`, decide **uns
   - Labels: `[overseer/graph]`
   - Starts the grouped graph; PR requires backward-compatibility verification and human review/merge (no `overseer/auto-merge`).
 - **ready (critical data or infrastructure — whether alpha OR non-alpha)**:
-  - Labels: `[overseer/graph, overseer/needs-human, tf-field/critical-infra]`
-  - Starts the grouped graph, disables auto-merge, and propagates `tf-field/critical-infra` and `overseer/needs-human` onto the PR via `pr-labels-from-parent` so a human carefully reviews `ForceNew`, unset behavior, and backward compatibility.
+  - Labels: `[overseer/graph, tf-field/critical-infra]`
+  - Starts the grouped graph, disables auto-merge, and propagates `tf-field/critical-infra` onto the PR via `pr-labels-from-parent` (explicitly blocked from `auto-merge.yaml` and preserved across re-assessments) so a human carefully reviews `ForceNew`, unset behavior, and backward compatibility.
 - **blocked** (not TF default controller, invalid/already-present/breaking field, deprecated/shut-down resource, or conflicting active PR):
   - Labels: `[overseer/stop]`
 - **unsure** (cannot confirm API validity, deprecation status, ignored-field rationale, or missing/malformed `factory-graph` start block):

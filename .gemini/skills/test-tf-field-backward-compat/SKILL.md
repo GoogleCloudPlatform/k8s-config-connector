@@ -59,16 +59,16 @@ hack/tf-compat-test/run.sh \
 > ```
 > You **MUST** still run `--target real` before completing verification; MockGCP alone can miss server-populated default values returned by real GCP.
 
-### Optional: Verify `state-into-spec: absent`
+### Optional: Verify `state-into-spec: merge`
 
-If the resource or new field interacts with `Optional+Computed` or server-defaulted fields, also test with `--state-into-spec absent`:
+By default, `kcc-runner` uses `StateIntoSpecDefaultValueV1Beta1` (`absent`). If the resource or new field interacts with legacy `state-into-spec: merge` clusters (where GCP defaults are merged back into `spec`), also test with `--state-into-spec merge`:
 
 ```bash
 hack/tf-compat-test/run.sh \
   --kind <Kind> \
   --fixture <path/to/fixture-without-new-field> \
   --target real \
-  --state-into-spec absent
+  --state-into-spec merge
 ```
 
 ---

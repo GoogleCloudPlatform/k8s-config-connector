@@ -91,6 +91,6 @@ Implement the field(s) listed in this issue on the given Kind by following `.gem
 
 ## Review Instructions
 
-Use `.gemini/skills/reviewgen-legacy-feature/SKILL.md` to conduct the review.
+Use `.gemini/skills/reviewgen-tf-field/SKILL.md` to conduct the review.
 
 <!-- ===== End of Terraform controller block ===== -->

@@ -17,15 +17,18 @@
 
 Verifies that when the new controller reconciles an existing resource created by
 the old controller (without the newly added field):
-  1. At least one GCP read (GET / read-only gRPC) occurred, proving the new
-     controller actually fetched live state from GCP.
-  2. ZERO mutating GCP API requests (POST, PUT, PATCH, DELETE, or mutating gRPC)
+  1. At least one SUCCESSFUL GCP read (2xx HTTP or OK gRPC) occurred, proving
+     the new controller actually fetched live state from GCP.
+  2. ZERO failed GCP reads (non-2xx HTTP, non-OK gRPC, or transport errors)
+     occurred.
+  3. ZERO mutating GCP API requests (POST, PUT, PATCH, DELETE, or mutating gRPC)
      were sent.
 
 Exits 0 on PASS, 1 on FAIL.
 """
 import argparse
 import json
+import re
 import sys
 from urllib.parse import urlparse
 
@@ -45,6 +48,8 @@ READ_ONLY_POST_SUBSTRINGS = (
     ":testIamPermissions",
     ":batchGet",
 )
+
+HTTP_CODE_RE = re.compile(r"^(\d{3})(?:\s|$)")
 
 
 def is_ignored(rec):
@@ -73,8 +78,23 @@ def is_read_only(rec):
     return False
 
 
+def is_status_ok(rec):
+    """Return True iff the recorded HTTP status is 2xx or gRPC status is OK."""
+    status = (rec.get("status") or "").strip()
+    protocol = (rec.get("protocol") or "").upper()
+    method = (rec.get("method") or "").upper()
+    if protocol == "GRPC" or method == "GRPC":
+        return status == "OK"
+    m = HTTP_CODE_RE.match(status)
+    if not m:
+        return False
+    code = int(m.group(1))
+    return 200 <= code < 300
+
+
 def analyze_records(records):
-    reads = []
+    ok_reads = []
+    failed_reads = []
     mutations = []
     ignored = 0
     for rec in records:
@@ -82,16 +102,24 @@ def analyze_records(records):
             ignored += 1
             continue
         if is_read_only(rec):
-            reads.append(rec)
+            if is_status_ok(rec):
+                ok_reads.append(rec)
+            else:
+                failed_reads.append(rec)
         else:
             mutations.append(rec)
-    passed = len(reads) > 0 and len(mutations) == 0
+    reads = ok_reads + failed_reads
+    passed = len(ok_reads) > 0 and len(failed_reads) == 0 and len(mutations) == 0
     return {
         "passed": passed,
         "read_count": len(reads),
+        "ok_read_count": len(ok_reads),
+        "failed_read_count": len(failed_reads),
         "mutation_count": len(mutations),
         "ignored_count": ignored,
         "reads": reads,
+        "ok_reads": ok_reads,
+        "failed_reads": failed_reads,
         "mutations": mutations,
     }
 
@@ -114,13 +142,23 @@ def render_markdown(res, title="Phase 2 (New Controller Upgrade Reconcile) Traff
     lines = [f"## {title}", ""]
     status = "PASS" if res["passed"] else "FAIL"
     lines.append(f"- **Verdict:** **{status}**")
-    lines.append(f"- **GCP Read calls:** {res['read_count']}")
+    lines.append(f"- **Successful GCP Read calls (2xx/OK):** {res['ok_read_count']}")
+    lines.append(f"- **Failed GCP Read calls:** {res['failed_read_count']}")
     lines.append(f"- **GCP Mutating calls:** {res['mutation_count']}")
     lines.append(f"- **Ignored auth/infra calls:** {res['ignored_count']}")
     lines.append("")
 
-    if res["read_count"] == 0:
-        lines.append("> **FAIL:** No GCP read calls were recorded during Phase 2; the new controller may not have reconciled the resource against GCP.")
+    if res["ok_read_count"] == 0:
+        lines.append("> **FAIL:** No successful GCP read calls (2xx/OK) were recorded during Phase 2; the new controller may not have reconciled the resource against GCP.")
+        lines.append("")
+
+    if res["failed_reads"]:
+        lines.append("### Failed Read Requests (FAIL)")
+        lines.append("")
+        lines.append("| Timestamp | Method | URL | Status |")
+        lines.append("|---|---|---|---|")
+        for r in res["failed_reads"]:
+            lines.append(f"| `{r.get('timestamp', '')}` | `{r.get('method', '')}` | `{r.get('url', '')}` | `{r.get('status', '')}` |")
         lines.append("")
 
     if res["mutations"]:
@@ -132,12 +170,12 @@ def render_markdown(res, title="Phase 2 (New Controller Upgrade Reconcile) Traff
             lines.append(f"| `{m.get('timestamp', '')}` | `{m.get('method', '')}` | `{m.get('url', '')}` | `{m.get('status', '')}` |")
         lines.append("")
 
-    if res["reads"]:
-        lines.append("### Recorded Read Requests")
+    if res["ok_reads"]:
+        lines.append("### Recorded Successful Read Requests")
         lines.append("")
         lines.append("| Timestamp | Method | URL | Status |")
         lines.append("|---|---|---|---|")
-        for r in res["reads"]:
+        for r in res["ok_reads"]:
             lines.append(f"| `{r.get('timestamp', '')}` | `{r.get('method', '')}` | `{r.get('url', '')}` | `{r.get('status', '')}` |")
         lines.append("")
 
@@ -145,7 +183,7 @@ def render_markdown(res, title="Phase 2 (New Controller Upgrade Reconcile) Traff
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Analyze Phase 2 upgrade HTTP/gRPC traffic for zero mutations.")
+    ap = argparse.ArgumentParser(description="Analyze Phase 2 upgrade HTTP/gRPC traffic for zero mutations and successful reads.")
     ap.add_argument("--log", required=True, help="Path to phase2 JSONL traffic log")
     ap.add_argument("--report-out", help="Optional path to write Markdown report")
     ap.add_argument("--json-out", help="Optional path to write JSON summary")
@@ -161,13 +199,19 @@ def main():
         with open(args.json_out, "w", encoding="utf-8") as f:
             json.dump(res, f, indent=2)
 
-    print(f"compat-analyze: verdict={'PASS' if res['passed'] else 'FAIL'} "
-          f"reads={res['read_count']} mutations={res['mutation_count']} ignored={res['ignored_count']}")
+    print(
+        f"compat-analyze: verdict={'PASS' if res['passed'] else 'FAIL'} "
+        f"ok_reads={res['ok_read_count']} failed_reads={res['failed_read_count']} "
+        f"mutations={res['mutation_count']} ignored={res['ignored_count']}"
+    )
     if res["mutations"]:
         for m in res["mutations"]:
             print(f"  UNEXPECTED MUTATION: {m.get('method')} {m.get('url')} -> {m.get('status')}", file=sys.stderr)
-    elif res["read_count"] == 0:
-        print("  ERROR: zero GCP read requests recorded during Phase 2", file=sys.stderr)
+    if res["failed_reads"]:
+        for r in res["failed_reads"]:
+            print(f"  FAILED READ: {r.get('method')} {r.get('url')} -> {r.get('status')}", file=sys.stderr)
+    if res["ok_read_count"] == 0:
+        print("  ERROR: zero successful GCP read requests (2xx/OK) recorded during Phase 2", file=sys.stderr)
 
     sys.exit(0 if res["passed"] else 1)
 
