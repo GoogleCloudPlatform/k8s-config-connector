@@ -24,7 +24,6 @@ import (
 	"strings"
 	"time"
 
-	"google.golang.org/genproto/googleapis/longrunning"
 	longrunningpb "google.golang.org/genproto/googleapis/longrunning"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -135,7 +134,7 @@ func (s *ApiHubServer) CreateApiHubInstance(ctx context.Context, req *pb.CreateA
 	})
 }
 
-func (s *ApiHubServer) DeleteApiHubInstance(ctx context.Context, req *pb.DeleteApiHubInstanceRequest) (*longrunning.Operation, error) {
+func (s *ApiHubServer) DeleteApiHubInstance(ctx context.Context, req *pb.DeleteApiHubInstanceRequest) (*longrunningpb.Operation, error) {
 	name, err := s.parseApiHubInstanceName(req.GetName())
 	if err != nil {
 		return nil, err
