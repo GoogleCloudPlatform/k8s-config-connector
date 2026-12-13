@@ -6,6 +6,14 @@
 - **Resource Documentation**: Updated resource docs link to `https://cloud.google.com/translate/docs/reference/rest/v3/projects.locations.models` and removed guess marker.
 - **Controller & Fuzzer**: Regenerated controller and fuzzer via controllerbuilder one-shot commands, verifying `common.NormalizeGreenfieldReferences` and 200-seed round-trip fuzzer tests pass cleanly.
 
+### [2026-12-12] Greenfield Step 1b: Triage judgement queue and finalize direct KRM types and identity for TranslateGlossary
+- **Context**: Triaging judgement queue and finalizing direct KRM types and identity for `TranslateGlossary` (`translate.cnrm.cloud.google.com/v1alpha1`).
+- **Parent & Location**: `TranslateGlossary` is parented by project and location (`projects/{project}/locations/{location}/glossaries/{glossary}`). Replaced separate `projectRef` and `location` fields with inlined `*parent.ProjectAndLocationRef`.
+- **Identity & Server-Generated ID**: `CreateGlossaryRequest` has no `glossary_id` parameter (the Create RPC takes `parent` and `glossary`), which triggered `identity-server-generated-id`. Accepted `identity.ServerGeneratedIdentity` as emitted by `generate-identity`.
+- **Resource Documentation**: Corrected resource docs link to `https://cloud.google.com/translate/docs/reference/rest/v3/projects.locations.glossaries` and removed the guess marker.
+- **Reference Representability**: Accepted `.spec.inputConfig.gcsSource.inputURI` staying as a string because it represents a full GCS object URI (`gs://...`).
+- **CAI**: `translate.googleapis.com` is not in `docs/ai/metadata/cloudassetinventory_names.jsonl`; added `//translate.googleapis.com/projects/{}/locations/{}/glossaries/{}` to `ignoredTemplates` in `pkg/gcpurls/registry_test.go`.
+
 ### [2026-11-29] Greenfield Step 3: Implement MockGCP and Alignment for TranslateDataset
 - **Context**: Greenfield Step 3 MockGCP implementation and golden log alignment for `TranslateDataset` (`translate.cnrm.cloud.google.com/v1alpha1`).
 - **Mock Service**: Implemented `mocktranslate` under `mockgcp/mocktranslate/` using `cloud.google.com/go/translate/apiv3/translatepb` and `httptogrpc`.
