@@ -72,6 +72,7 @@ func (s *MockService) Register(grpcServer *grpc.Server) {
 	pbv2.RegisterPoliciesServer(grpcServer, &IAMV2PoliciesServer{MockService: s})
 	iampb.RegisterPolicyBindingsServer(grpcServer, &IAMV3PolicyBindingsServer{MockService: s})
 	iampb.RegisterPrincipalAccessBoundaryPoliciesServer(grpcServer, &IAMV3PrincipalAccessBoundaryPoliciesServer{MockService: s})
+	iampb.RegisterAccessPoliciesServer(grpcServer, &IAMV3AccessPoliciesServer{MockService: s})
 }
 
 func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (http.Handler, error) {
@@ -80,6 +81,7 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 		pbhttp_v2.RegisterPoliciesHandler,
 		pbhttp_v3.RegisterPolicyBindingsHandler,
 		pbhttp_v3.RegisterPrincipalAccessBoundaryPoliciesHandler,
+		pbhttp_v3.RegisterAccessPoliciesHandler,
 		s.operations.RegisterOperationsPath("/v3/{prefix=**}/operations/{name}"),
 	)
 	if err != nil {
