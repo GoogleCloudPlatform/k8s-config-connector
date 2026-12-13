@@ -253,13 +253,14 @@ func (a *ModelAdapter) Export(ctx context.Context) (*unstructured.Unstructured, 
 	if mapCtx.Err() != nil {
 		return nil, mapCtx.Err()
 	}
+	obj.Spec.ParentRef = &krm.RetailCatalogRef{External: a.id.ParentString()}
 	uObj, err := runtime.DefaultUnstructuredConverter.ToUnstructured(obj)
 	if err != nil {
 		return nil, err
 	}
 
 	u.Object = uObj
-	u.SetName(a.id.String())
+	u.SetName(a.id.Model)
 	u.SetGroupVersionKind(krm.RetailModelGVK)
 
 	return u, nil

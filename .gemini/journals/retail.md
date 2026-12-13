@@ -98,6 +98,29 @@
 - Greenfield Step 2 direct controller, fuzzer, and E2E fixtures implemented:
   - Implemented custom mapper in `pkg/controller/direct/retail/retailservingconfig_mapper.go` to bidirectional-map `modelRef` to/from `model_id` and all 9 `*ControlRefs` to/from `*_control_ids`. Extracting short ID for API calls and constructing canonical external URLs from the serving config parent resource name.
   - The round-trip fuzzer (`retailservingconfig_fuzzer.generated.go`) automatically triaged all 10 reference fields as `f.SpecField` upon detecting the round-tripping mappers, passing 1000 fuzz seeds.
+  - In `retailservingconfig_controller.go`:
+    - Moved `common.NormalizeGreenfieldReferences` before `obj.GetIdentity(ctx, reader)` in `AdapterForObject`.
+    - In `Export`, populated `obj.Spec.ParentRef` using `a.id.ParentString()` and set resource short name.
+  - In GCP Retail API:
+    - Only `solutionTypes: [SOLUTION_TYPE_SEARCH]` is currently supported for direct serving config creation without external prerequisites; `SOLUTION_TYPE_RECOMMENDATION` requires a trained recommendation model.
+    - Fields `modelRef`, `diversityLevel`, `diversityType`, `enableCategoryFilterLevel`, and `ignoreRecsDenylist` are only valid for recommendation solution type and require a trained model.
+    - `priceRerankingLevel` is rejected by GCP when `solutionType` is `SEARCH`.
+    - `facetControlIds` is rejected by GCP Retail API on ServingConfig create/update.
+    - Valid enum values for `dynamicFacetSpec.mode` are `ENABLED` and `DISABLED` (not `MODE_ENABLED`/`MODE_DISABLED`).
+    - Valid enum values for `personalizationSpec.mode` are `AUTO` and `DISABLED` (not `MODE_AUTO`/`MODE_DISABLED`).
+  - Created minimal fixture testing `displayName` and `solutionTypes: [SOLUTION_TYPE_SEARCH]`, verifying in-place update of `displayName`.
+  - Created maximal fixture testing `dynamicFacetSpec`, `personalizationSpec`, and all supported control references (`boostControlRefs`, `filterControlRefs`, `redirectControlRefs`, `twowaySynonymsControlRefs`, `onewaySynonymsControlRefs`, `doNotAssociateControlRefs`, `replacementControlRefs`, `ignoreControlRefs`) backed by 8 `RetailControl` dependencies in `dependencies.yaml`, verifying in-place update with updateMask.
+  - Verified and recorded both fixtures against real GCP (`cnrm-barni-4`) with authentic golden HTTP logs (`_http.log`), audit probe logs (`_audit_probe.log`), and 7/7 automated HTTP lifecycle validation checks passing.
+  - Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` exception list.
+- Greenfield Step 3 MockGCP and Alignment implemented:
+  - Added `mockretail/servingconfig.go` implementing `ServingConfigServiceServer` with `CreateServingConfig`, `GetServingConfig`, `UpdateServingConfig`, `DeleteServingConfig`, and `ListServingConfigs`.
+  - Registered `ServingConfigServiceServer` and `pbhttp.RegisterServingConfigServiceHandler` in `mockretail/service.go`.
+  - Added `RetailServingConfig` to `config/tests/samples/create/harness.go` mock-supported GroupKinds whitelist.
+  - Included `retailservingconfig` in `defaultMerchantCenterProductIDField` in `mockretail/catalog.go` to match `dependencies.yaml` default catalog response (`offerId`).
+  - Added defaulting for `SolutionTypes` (`SOLUTION_TYPE_SEARCH`) matching real GCP behavior.
+  - Formatted NotFound error string to match authentic real GCP response (`servingConfig '%s' not found for catalog %s and project %d.`).
+  - Generated and verified `_http_mock.log` for both `retailservingconfig-minimal` and `retailservingconfig-maximal` fixtures.
+  - Verified `TestGoldenLogAlignment` and `./dev/ci/presubmits/tests-e2e-fixtures-suite retail` pass with zero discrepancies.
 
 ## RetailModel
 - Resource URL pattern: `projects/{project}/locations/{location}/catalogs/{catalog}/models/{model}`.
@@ -110,6 +133,7 @@
   - Discovered that although `CreateModelRequest` has no `model_id` field in proto, GCP Retail API requires the client to specify the full resource name in `model.name` (`projects/{project}/locations/{location}/catalogs/{catalog}/models/{model_id}`). Omitting `model.name` or leaving it empty returns `googleapi: Error 400: Resource name "" cannot be parsed. Resource name prefix must be of the format "projects/<Your_Project_Number_or_Project_ID>/locations/*/catalogs/*/models/*"`.
   - Replaced `identity.ServerGeneratedIdentity` with `identity.IdentityV2` in handwritten `retailmodel_identity.go` and `retailmodel_identity_test.go`, and updated `retailmodel_controller.go` to set `resource.Name = a.id.String()` on Create (Archetype C Variant 3A).
   - In `AdapterForObject`, called `common.NormalizeGreenfieldReferences` first and added fast deletion path using `status.ExternalRef`.
+  - In `Export`, set `obj.Spec.ParentRef = &krm.RetailCatalogRef{External: a.id.ParentString()}` and set resource name to `a.id.Model`.
   - Fuzzer passed round-trip fuzz testing via `FOCUS=RetailModel go test -v ./pkg/fuzztesting/fuzztests -run TestFocusedMappers`.
   - Created minimal fixture testing `displayName`, `type: "recommended-for-you"`, and `trainingState: "PAUSED"`, verifying in-place update of `periodicTuningState`.
   - Created maximal fixture testing `displayName`, `type: "frequently-bought-together"`, `trainingState: "PAUSED"`, `optimizationObjective: "revenue-per-order"`, `periodicTuningState: "PERIODIC_TUNING_ENABLED"`, `filteringOption: "RECOMMENDATIONS_FILTERING_DISABLED"`, and `modelFeaturesConfig.frequentlyBoughtTogetherConfig.contextProductsType: MULTIPLE_CONTEXT_PRODUCTS`, verifying in-place update with updateMask of `periodicTuningState` and `filteringOption`.
