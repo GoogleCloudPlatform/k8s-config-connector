@@ -1,0 +1,49 @@
+apiVersion: iam.cnrm.cloud.google.com/v1alpha1
+kind: IAMAccessPolicy
+metadata:
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 2
+  labels:
+    cnrm-test: "true"
+  name: iamaccesspolicy-max-${uniqueId}
+  namespace: ${uniqueId}
+spec:
+  annotations:
+    example.com/annotation: updated-annotation
+  details:
+    rules:
+    - conditions:
+        eventarc.googleapis.com:
+          description: Updated condition for message bus
+          expression: '!false'
+          title: Updated Message Bus Condition
+      description: Updated rule description ${uniqueId}
+      effect: DENY
+      excludedPrincipals:
+      - principal://iam.googleapis.com/projects/-/serviceAccounts/iamsa2-${uniqueId}@${projectId}.iam.gserviceaccount.com
+      operation:
+        excludedPermissions: []
+        permissions:
+        - eventarc.googleapis.com/messageBuses.publish
+      principals:
+      - principalSet://goog/public:all
+  displayName: Updated Maximal Access Policy ${uniqueId}
+  location: global
+  projectRef:
+    external: projects/${projectId}
+status:
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  externalRef: projects/${projectId}/locations/global/accessPolicies/iamaccesspolicy-max-${uniqueId}
+  observedGeneration: 2
+  observedState:
+    createTime: "1970-01-01T00:00:00Z"
+    etag: abcdef123456
+    uid: 0123456789abcdef
+    updateTime: "1970-01-01T00:00:00Z"

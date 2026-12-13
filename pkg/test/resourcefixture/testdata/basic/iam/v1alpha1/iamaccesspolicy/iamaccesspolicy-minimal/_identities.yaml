@@ -1,0 +1,12 @@
+- caisURL: //iam.googleapis.com/projects/${projectId}/serviceAccounts/iamsa-${uniqueId}
+  group: iam.cnrm.cloud.google.com
+  kind: IAMServiceAccount
+  name: iamsa-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1beta1
+- caisURL: //iam.googleapis.com/projects/${projectId}/locations/global/accessPolicies/iamaccesspolicy-mini-${uniqueId}
+  group: iam.cnrm.cloud.google.com
+  kind: IAMAccessPolicy
+  name: iamaccesspolicy-mini-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1
