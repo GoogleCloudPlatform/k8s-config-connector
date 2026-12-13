@@ -577,6 +577,10 @@ func (a *nodePoolAdapter) buildUpdateNodePoolRequest(diffRes *common.SpecDiffRes
 		updateReq.QueuedProvisioning = mergedDesired.GetQueuedProvisioning()
 		updatePaths = append(updatePaths, "queued_provisioning")
 	}
+	if diffRes.HasPathWithPrefix("maintenance_policy") {
+		updateReq.MaintenancePolicy = mergedDesired.GetMaintenancePolicy()
+		updatePaths = append(updatePaths, "maintenance_policy")
+	}
 
 	return updateReq, updatePaths
 }

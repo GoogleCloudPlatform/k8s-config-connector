@@ -842,6 +842,7 @@ func ContainerNodePoolSpec_FromProto(mapCtx *direct.MapContext, in *pb.NodePool)
 	// MISSING: Etag
 	out.QueuedProvisioning = NodePoolQueuedProvisioning_FromProto(mapCtx, in.GetQueuedProvisioning())
 	// MISSING: BestEffortProvisioning
+	out.MaintenancePolicy = NodePoolMaintenancePolicy_FromProto(mapCtx, in.GetMaintenancePolicy())
 	return out
 }
 */
@@ -873,6 +874,7 @@ func ContainerNodePoolSpec_ToProto(mapCtx *direct.MapContext, in *krm.ContainerN
 	// MISSING: Etag
 	out.QueuedProvisioning = NodePoolQueuedProvisioning_ToProto(mapCtx, in.QueuedProvisioning)
 	// MISSING: BestEffortProvisioning
+	out.MaintenancePolicy = NodePoolMaintenancePolicy_ToProto(mapCtx, in.MaintenancePolicy)
 	return out
 }
 */
@@ -2123,6 +2125,52 @@ func NodePoolDefaults_ToProto(mapCtx *direct.MapContext, in *krm.NodePoolDefault
 	out.NodeConfigDefaults = NodeConfigDefaults_ToProto(mapCtx, in.NodeConfigDefaults)
 	return out
 }
+
+/* found existing non-generated mapping function "NodePoolMaintenancePolicy_FromProto", skipping
+func NodePoolMaintenancePolicy_FromProto(mapCtx *direct.MapContext, in *pb.NodePool_NodePoolMaintenancePolicy) *krm.NodePoolMaintenancePolicy {
+	if in == nil {
+		return nil
+	}
+	out := &krm.NodePoolMaintenancePolicy{}
+	out.ExclusionUntilEndOfSupport = NodePoolExclusionUntilEndOfSupport_FromProto(mapCtx, in.GetExclusionUntilEndOfSupport())
+	return out
+}
+*/
+
+/* found existing non-generated mapping function "NodePoolMaintenancePolicy_ToProto", skipping
+func NodePoolMaintenancePolicy_ToProto(mapCtx *direct.MapContext, in *krm.NodePoolMaintenancePolicy) *pb.NodePool_NodePoolMaintenancePolicy {
+	if in == nil {
+		return nil
+	}
+	out := &pb.NodePool_NodePoolMaintenancePolicy{}
+	out.ExclusionUntilEndOfSupport = NodePoolExclusionUntilEndOfSupport_ToProto(mapCtx, in.ExclusionUntilEndOfSupport)
+	return out
+}
+*/
+
+/* found existing non-generated mapping function "NodePoolMaintenancePolicyObservedState_FromProto", skipping
+func NodePoolMaintenancePolicyObservedState_FromProto(mapCtx *direct.MapContext, in *pb.NodePool_NodePoolMaintenancePolicy) *krm.NodePoolMaintenancePolicyObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.NodePoolMaintenancePolicyObservedState{}
+	out.ExclusionUntilEndOfSupport = NodePoolExclusionUntilEndOfSupportObservedState_FromProto(mapCtx, in.GetExclusionUntilEndOfSupport())
+	return out
+}
+*/
+
+/*
+found existing non-generated mapping function "NodePoolMaintenancePolicyObservedState_ToProto", skipping
+
+	func NodePoolMaintenancePolicyObservedState_ToProto(mapCtx *direct.MapContext, in *krm.NodePoolMaintenancePolicyObservedState) *pb.NodePool_NodePoolMaintenancePolicy {
+		if in == nil {
+			return nil
+		}
+		out := &pb.NodePool_NodePoolMaintenancePolicy{}
+		out.ExclusionUntilEndOfSupport = NodePoolExclusionUntilEndOfSupportObservedState_ToProto(mapCtx, in.ExclusionUntilEndOfSupport)
+		return out
+	}
+*/
 func NodePoolManagement_FromProto(mapCtx *direct.MapContext, in *pb.NodeManagement) *krm.NodePoolManagement {
 	if in == nil {
 		return nil

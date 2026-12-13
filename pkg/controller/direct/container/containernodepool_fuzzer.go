@@ -54,7 +54,8 @@ func containerNodePoolFuzzer() fuzztesting.KRMFuzzer {
 	f.Unimplemented_NotYetTriaged(".pod_ipv4_cidr_size")
 	f.Unimplemented_NotYetTriaged(".best_effort_provisioning")
 	f.Unimplemented_NotYetTriaged(".node_drain_config")
-	f.Unimplemented_NotYetTriaged(".maintenance_policy")
+	f.Unimplemented_NotYetTriaged(".maintenance_policy.exclusion_until_end_of_support.start_time")
+	f.Unimplemented_NotYetTriaged(".maintenance_policy.exclusion_until_end_of_support.end_time")
 	f.Unimplemented_NotYetTriaged(".queued_provisioning")
 	f.Unimplemented_NotYetTriaged(".etag")
 	f.Unimplemented_NotYetTriaged(".update_info")
@@ -139,6 +140,7 @@ func containerNodePoolFuzzer() fuzztesting.KRMFuzzer {
 	// Fuzzer Spec fields
 	f.SpecField(".autoscaling")
 	f.SpecField(".initial_node_count")
+	f.SpecField(".maintenance_policy")
 	f.SpecField(".management")
 	f.SpecField(".max_pods_constraint")
 	f.SpecField(".network_config")

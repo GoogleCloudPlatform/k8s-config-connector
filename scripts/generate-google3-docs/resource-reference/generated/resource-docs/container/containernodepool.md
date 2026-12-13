@@ -82,6 +82,9 @@ clusterRef:
   namespace: string
 initialNodeCount: integer
 location: string
+maintenancePolicy:
+  exclusionUntilEndOfSupport:
+    enabled: boolean
 management:
   autoRepair: boolean
   autoUpgrade: boolean
@@ -420,6 +423,36 @@ version: string
         <td>
             <p><code class="apitype">string</code></p>
             <p>Immutable. The location (region or zone) of the cluster.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>maintenancePolicy</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>Optional. Specifies the maintenance policy for the node pool.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>maintenancePolicy.exclusionUntilEndOfSupport</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>Optional. The exclusion until end of support for the node pool.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>maintenancePolicy.exclusionUntilEndOfSupport.enabled</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">boolean</code></p>
+            <p>Optional. Indicates whether the exclusion is enabled.</p>
         </td>
     </tr>
     <tr>
@@ -2613,6 +2646,11 @@ managedInstanceGroupUrls:
 - string
 observedGeneration: integer
 observedState:
+  maintenancePolicy:
+    exclusionUntilEndOfSupport:
+      enabled: boolean
+      endTime: string
+      startTime: string
   nodeConfig:
     taint:
     - effect: string
@@ -2725,6 +2763,41 @@ operation: string
         <td>
             <p><code class="apitype">object</code></p>
             <p>The observed state of the underlying GCP resource.</p>
+        </td>
+    </tr>
+    <tr>
+        <td><code>observedState.maintenancePolicy</code></td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>The observed maintenance policy of the GKE node pool.</p>
+        </td>
+    </tr>
+    <tr>
+        <td><code>observedState.maintenancePolicy.exclusionUntilEndOfSupport</code></td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>The observed exclusion until end of support for the node pool.</p>
+        </td>
+    </tr>
+    <tr>
+        <td><code>observedState.maintenancePolicy.exclusionUntilEndOfSupport.enabled</code></td>
+        <td>
+            <p><code class="apitype">boolean</code></p>
+            <p>Indicates whether the exclusion is enabled.</p>
+        </td>
+    </tr>
+    <tr>
+        <td><code>observedState.maintenancePolicy.exclusionUntilEndOfSupport.endTime</code></td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Output only. The end time of the maintenance exclusion.</p>
+        </td>
+    </tr>
+    <tr>
+        <td><code>observedState.maintenancePolicy.exclusionUntilEndOfSupport.startTime</code></td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Output only. The start time of the maintenance exclusion.</p>
         </td>
     </tr>
     <tr>

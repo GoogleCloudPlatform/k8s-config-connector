@@ -2881,6 +2881,29 @@ type NodePool struct {
 	// Enable best effort provisioning for nodes
 	// +kcc:proto:field=google.container.v1.NodePool.best_effort_provisioning
 	BestEffortProvisioning *BestEffortProvisioning `json:"bestEffortProvisioning,omitempty"`
+
+	// Optional. Specifies the maintenance policy for the node pool.
+	// +kcc:proto:field=google.container.v1.NodePool.maintenance_policy
+	MaintenancePolicy *NodePool_NodePoolMaintenancePolicy `json:"maintenancePolicy,omitempty"`
+}
+*/
+
+/* found existing non-generated go type with proto tag "google.container.v1.NodePool.NodePoolMaintenancePolicy", skipping
+
+// +kcc:proto=google.container.v1.NodePool.NodePoolMaintenancePolicy
+type NodePool_NodePoolMaintenancePolicy struct {
+	// Optional. The exclusion until end of support for the node pool.
+	// +kcc:proto:field=google.container.v1.NodePool.NodePoolMaintenancePolicy.exclusion_until_end_of_support
+	ExclusionUntilEndOfSupport *NodePool_NodePoolMaintenancePolicy_ExclusionUntilEndOfSupport `json:"exclusionUntilEndOfSupport,omitempty"`
+}
+*/
+
+/* unreachable type NodePool_NodePoolMaintenancePolicy_ExclusionUntilEndOfSupport
+// +kcc:proto=google.container.v1.NodePool.NodePoolMaintenancePolicy.ExclusionUntilEndOfSupport
+type NodePool_NodePoolMaintenancePolicy_ExclusionUntilEndOfSupport struct {
+	// Optional. Indicates whether the exclusion is enabled.
+	// +kcc:proto:field=google.container.v1.NodePool.NodePoolMaintenancePolicy.ExclusionUntilEndOfSupport.enabled
+	Enabled *bool `json:"enabled,omitempty"`
 }
 */
 
@@ -4267,6 +4290,33 @@ type NodePoolObservedState struct {
 	//  pool update.
 	// +kcc:proto:field=google.container.v1.NodePool.update_info
 	UpdateInfo *NodePool_UpdateInfo `json:"updateInfo,omitempty"`
+
+	// Optional. Specifies the maintenance policy for the node pool.
+	// +kcc:proto:field=google.container.v1.NodePool.maintenance_policy
+	MaintenancePolicy *NodePool_NodePoolMaintenancePolicyObservedState `json:"maintenancePolicy,omitempty"`
+}
+*/
+
+/* found existing non-generated go type with proto tag "google.container.v1.NodePool.NodePoolMaintenancePolicy", skipping
+
+// +kcc:observedstate:proto=google.container.v1.NodePool.NodePoolMaintenancePolicy
+type NodePool_NodePoolMaintenancePolicyObservedState struct {
+	// Optional. The exclusion until end of support for the node pool.
+	// +kcc:proto:field=google.container.v1.NodePool.NodePoolMaintenancePolicy.exclusion_until_end_of_support
+	ExclusionUntilEndOfSupport *NodePool_NodePoolMaintenancePolicy_ExclusionUntilEndOfSupportObservedState `json:"exclusionUntilEndOfSupport,omitempty"`
+}
+*/
+
+/* unreachable type NodePool_NodePoolMaintenancePolicy_ExclusionUntilEndOfSupportObservedState
+// +kcc:observedstate:proto=google.container.v1.NodePool.NodePoolMaintenancePolicy.ExclusionUntilEndOfSupport
+type NodePool_NodePoolMaintenancePolicy_ExclusionUntilEndOfSupportObservedState struct {
+	// Output only. The start time of the maintenance exclusion.
+	// +kcc:proto:field=google.container.v1.NodePool.NodePoolMaintenancePolicy.ExclusionUntilEndOfSupport.start_time
+	StartTime *string `json:"startTime,omitempty"`
+
+	// Output only. The end time of the maintenance exclusion.
+	// +kcc:proto:field=google.container.v1.NodePool.NodePoolMaintenancePolicy.ExclusionUntilEndOfSupport.end_time
+	EndTime *string `json:"endTime,omitempty"`
 }
 */
 

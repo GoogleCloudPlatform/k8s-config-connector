@@ -1220,3 +1220,68 @@ func TestContainerNodePool_ResourceLabels_IgnoreGKEAutoLabels(t *testing.T) {
 		}
 	})
 }
+
+func TestContainerNodePool_Update_MaintenancePolicy(t *testing.T) {
+	ctx := context.Background()
+
+	desiredKRM := &krm.ContainerNodePool{
+		Spec: krm.ContainerNodePoolSpec{
+			MaintenancePolicy: &krm.NodePoolMaintenancePolicy{
+				ExclusionUntilEndOfSupport: &krm.NodePoolExclusionUntilEndOfSupport{
+					Enabled: direct.PtrTo(true),
+				},
+			},
+		},
+	}
+
+	actualProto := &pb.NodePool{
+		MaintenancePolicy: &pb.NodePool_NodePoolMaintenancePolicy{
+			ExclusionUntilEndOfSupport: &pb.NodePool_ExclusionUntilEndOfSupport{
+				Enabled: false,
+			},
+		},
+	}
+
+	diffRes, err := common.CompareSpecifiedSpec(
+		ctx,
+		&desiredKRM.Spec,
+		actualProto,
+		ContainerNodePoolSpec_FromProto,
+		ContainerNodePoolSpec_ToProto,
+		nil,
+		true,
+	)
+	if err != nil {
+		t.Fatalf("unexpected error comparing specs: %v", err)
+	}
+
+	if !diffRes.HasPathWithPrefix("maintenance_policy") {
+		t.Fatalf("expected diff on maintenance_policy, got paths: %v", diffRes.FieldMask.GetPaths())
+	}
+
+	adapter := &nodePoolAdapter{
+		id: &krm.ContainerNodePoolIdentity{
+			Project:  "test-project",
+			Location: "us-central1-a",
+			Cluster:  "test-cluster",
+			NodePool: "test-pool",
+		},
+		desiredKRM: desiredKRM,
+		actual:     actualProto,
+	}
+
+	updateReq, updatePaths := adapter.buildUpdateNodePoolRequest(diffRes)
+	if len(updatePaths) == 0 {
+		t.Fatalf("expected updatePaths to be non-empty")
+	}
+
+	mp := updateReq.GetMaintenancePolicy()
+	if mp == nil || mp.GetExclusionUntilEndOfSupport() == nil || !mp.GetExclusionUntilEndOfSupport().GetEnabled() {
+		t.Errorf("expected maintenancePolicy.exclusionUntilEndOfSupport.enabled=true in updateReq, got %v", mp)
+	}
+
+	diffRes.RemovePathWithPrefix(updatePaths...)
+	if !diffRes.Empty() {
+		t.Errorf("expected diffRes to be empty after removing updatePaths, got %v", diffRes.FieldMask.GetPaths())
+	}
+}

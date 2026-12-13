@@ -327,6 +327,20 @@ type NodePoolQueuedProvisioning struct {
 	Enabled *bool `json:"enabled,omitempty"`
 }
 
+// +kcc:proto=google.container.v1.NodePool.NodePoolMaintenancePolicy
+type NodePoolMaintenancePolicy struct {
+	/* Optional. The exclusion until end of support for the node pool. */
+	// +kcc:proto:field=google.container.v1.NodePool.NodePoolMaintenancePolicy.exclusion_until_end_of_support
+	ExclusionUntilEndOfSupport *NodePoolExclusionUntilEndOfSupport `json:"exclusionUntilEndOfSupport,omitempty"`
+}
+
+// +kcc:proto=google.container.v1.NodePool.ExclusionUntilEndOfSupport
+type NodePoolExclusionUntilEndOfSupport struct {
+	/* Optional. Indicates whether the exclusion is enabled. */
+	// +kcc:proto:field=google.container.v1.NodePool.ExclusionUntilEndOfSupport.enabled
+	Enabled *bool `json:"enabled,omitempty"`
+}
+
 // ContainerNodePoolSpec defines the desired state of ContainerNodePool
 // +kcc:spec:proto=google.container.v1.NodePool
 type ContainerNodePoolSpec struct {
@@ -343,6 +357,10 @@ type ContainerNodePoolSpec struct {
 
 	/* Immutable. The location (region or zone) of the cluster. */
 	Location string `json:"location"`
+
+	/* Optional. Specifies the maintenance policy for the node pool. */
+	// +kcc:proto:field=google.container.v1.NodePool.maintenance_policy
+	MaintenancePolicy *NodePoolMaintenancePolicy `json:"maintenancePolicy,omitempty"`
 
 	/* NodeManagement configuration for this NodePool. */
 	// +kcc:proto:field=google.container.v1.NodePool.management
@@ -421,6 +439,37 @@ type NodepoolObservedStateStatus struct {
 	NodeConfig *NodePoolNodeConfigObservedState `json:"nodeConfig,omitempty"`
 
 	Version *string `json:"version,omitempty"`
+
+	/* The observed maintenance policy of the GKE node pool. */
+	// +optional
+	// +kcc:proto:field=google.container.v1.NodePool.maintenance_policy
+	MaintenancePolicy *NodePoolMaintenancePolicyObservedState `json:"maintenancePolicy,omitempty"`
+}
+
+// +kcc:proto=google.container.v1.NodePool.NodePoolMaintenancePolicy
+type NodePoolMaintenancePolicyObservedState struct {
+	/* The observed exclusion until end of support for the node pool. */
+	// +optional
+	// +kcc:proto:field=google.container.v1.NodePool.NodePoolMaintenancePolicy.exclusion_until_end_of_support
+	ExclusionUntilEndOfSupport *NodePoolExclusionUntilEndOfSupportObservedState `json:"exclusionUntilEndOfSupport,omitempty"`
+}
+
+// +kcc:proto=google.container.v1.NodePool.ExclusionUntilEndOfSupport
+type NodePoolExclusionUntilEndOfSupportObservedState struct {
+	/* Indicates whether the exclusion is enabled. */
+	// +optional
+	// +kcc:proto:field=google.container.v1.NodePool.ExclusionUntilEndOfSupport.enabled
+	Enabled *bool `json:"enabled,omitempty"`
+
+	/* Output only. The start time of the maintenance exclusion. */
+	// +optional
+	// +kcc:proto:field=google.container.v1.NodePool.ExclusionUntilEndOfSupport.start_time
+	StartTime *string `json:"startTime,omitempty"`
+
+	/* Output only. The end time of the maintenance exclusion. */
+	// +optional
+	// +kcc:proto:field=google.container.v1.NodePool.ExclusionUntilEndOfSupport.end_time
+	EndTime *string `json:"endTime,omitempty"`
 }
 
 type NodePoolNodeConfigObservedState struct {

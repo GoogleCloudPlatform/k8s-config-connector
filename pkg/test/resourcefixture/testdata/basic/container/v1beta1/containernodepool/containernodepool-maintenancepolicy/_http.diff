@@ -1,0 +1,76 @@
+239c239
+<       "endpoint": "gke-71f769ec76bc4513aea2bca69ca78cb0bfca-${projectNumber}.us-central1-a.gke.goog"
+---
+>       "endpoint": "gke-4e974cd4ac51424ba3529b3cd6c57a457250-${projectNumber}.us-central1-a.gke.goog"
+462c462
+<         "podIpv4CidrBlock": "10.20.0.0/14",
+---
+>         "podIpv4CidrBlock": "10.36.0.0/14",
+536c536
+<   "baseInstanceName": "gke-cluster-sample-wv6rj-default-pool-acf2a1cd",
+---
+>   "baseInstanceName": "gke-cluster-sample-cjiuw-default-pool-2f0b97e3",
+562c562
+<   "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-wv6rj-default-pool-acf2a1cd",
+---
+>   "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-cjiuw-default-pool-2f0b97e3",
+610c610
+<       "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-wv6rj-default-pool-acf2a1cd",
+---
+>       "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-cjiuw-default-pool-2f0b97e3",
+685c685
+<       "endpoint": "gke-71f769ec76bc4513aea2bca69ca78cb0bfca-${projectNumber}.us-central1-a.gke.goog"
+---
+>       "endpoint": "gke-4e974cd4ac51424ba3529b3cd6c57a457250-${projectNumber}.us-central1-a.gke.goog"
+908c908
+<         "podIpv4CidrBlock": "10.20.0.0/14",
+---
+>         "podIpv4CidrBlock": "10.36.0.0/14",
+982c982
+<   "baseInstanceName": "gke-cluster-sample-wv6rj-default-pool-acf2a1cd",
+---
+>   "baseInstanceName": "gke-cluster-sample-cjiuw-default-pool-2f0b97e3",
+1008c1008
+<   "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-wv6rj-default-pool-acf2a1cd",
+---
+>   "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-cjiuw-default-pool-2f0b97e3",
+1056c1056
+<       "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-wv6rj-default-pool-acf2a1cd",
+---
+>       "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-cjiuw-default-pool-2f0b97e3",
+1449c1449
+<       "endpoint": "gke-71f769ec76bc4513aea2bca69ca78cb0bfca-${projectNumber}.us-central1-a.gke.goog"
+---
+>       "endpoint": "gke-4e974cd4ac51424ba3529b3cd6c57a457250-${projectNumber}.us-central1-a.gke.goog"
+1463c1463
+<   "currentNodeCount": 1,
+---
+>   "currentNodeCount": 2,
+1672c1672
+<         "podIpv4CidrBlock": "10.20.0.0/14",
+---
+>         "podIpv4CidrBlock": "10.36.0.0/14",
+1746c1746
+<   "baseInstanceName": "gke-cluster-sample-wv6rj-default-pool-acf2a1cd",
+---
+>   "baseInstanceName": "gke-cluster-sample-cjiuw-default-pool-2f0b97e3",
+1772c1772
+<   "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-wv6rj-default-pool-acf2a1cd",
+---
+>   "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-cjiuw-default-pool-2f0b97e3",
+1820c1820
+<       "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-wv6rj-default-pool-acf2a1cd",
+---
+>       "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-cjiuw-default-pool-2f0b97e3",
+1895c1895
+<       "endpoint": "gke-71f769ec76bc4513aea2bca69ca78cb0bfca-${projectNumber}.us-central1-a.gke.goog"
+---
+>       "endpoint": "gke-4e974cd4ac51424ba3529b3cd6c57a457250-${projectNumber}.us-central1-a.gke.goog"
+1909c1909
+<   "currentNodeCount": 1,
+---
+>   "currentNodeCount": 2,
+2118c2118
+<         "podIpv4CidrBlock": "10.20.0.0/14",
+---
+>         "podIpv4CidrBlock": "10.36.0.0/14",

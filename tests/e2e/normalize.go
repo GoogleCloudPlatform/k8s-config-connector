@@ -123,6 +123,8 @@ func buildKRMNormalizer(t *testing.T, u *unstructured.Unstructured, project test
 	visitor.replacePaths[".status.observedState.enqueuedTime"] = mockgcpregistry.PlaceholderTimestamp
 	visitor.replacePaths[".status.observedState.windowStartTime"] = mockgcpregistry.PlaceholderTimestamp
 	visitor.replacePaths[".status.observedState.pairingKey.expireTime"] = mockgcpregistry.PlaceholderTime
+	visitor.replacePaths[".status.observedState.maintenancePolicy.exclusionUntilEndOfSupport.startTime"] = mockgcpregistry.PlaceholderTime
+	visitor.replacePaths[".status.observedState.maintenancePolicy.exclusionUntilEndOfSupport.endTime"] = mockgcpregistry.PlaceholderTime
 	visitor.replacePaths[".status.updateTime"] = mockgcpregistry.PlaceholderTime
 	visitor.replacePaths[".status.expireTime"] = mockgcpregistry.PlaceholderTimestamp
 	visitor.replacePaths[".status.observedState.versionTime"] = mockgcpregistry.PlaceholderTime
