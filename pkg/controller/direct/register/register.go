@@ -198,7 +198,6 @@ import (
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/storage/control"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/storageinsights"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/tags"
-	_ "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/telcoautomation"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/testing"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/tpu"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/transcoder"

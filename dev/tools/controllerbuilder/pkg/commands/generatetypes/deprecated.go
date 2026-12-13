@@ -65,6 +65,12 @@ var knownDeprecatedProtoPackages = map[string]string{
 	// service definitions do not set `option deprecated = true;`, even though
 	// Rapid Migration Assessment was consolidated into Migration Center and its backend is shut down.
 	"google.cloud.rapidmigrationassessment.v1": "Rapid Migration Assessment (google.cloud.rapidmigrationassessment.v1) is deprecated and consolidated into Migration Center",
+
+	// Cannot be detected from proto descriptors: google/cloud/telcoautomation/v1/ and v1alpha1/
+	// service definitions do not set `option deprecated = true;`, even though
+	// Telecom Network Automation is deprecated, undergoing turndown, and closed to new onboarding.
+	"google.cloud.telcoautomation.v1":       "Telecom Network Automation (google.cloud.telcoautomation.v1) is deprecated and undergoing turndown",
+	"google.cloud.telcoautomation.v1alpha1": "Telecom Network Automation (google.cloud.telcoautomation.v1alpha1) is deprecated and undergoing turndown",
 }
 
 // deprecatedResourceReason reports whether a resource proto message is

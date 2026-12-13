@@ -108,5 +108,18 @@
       "RapidMigrationAssessmentCollector"
     ],
     "evidence": "Rapid Migration Assessment was consolidated into Migration Center; the `rapidmigrationassessment.googleapis.com` API backend is shut down and returns HTTP 502 (#16302)."
+  },
+  {
+    "name": "Telecom Network Automation",
+    "service": "telcoautomation.googleapis.com",
+    "kinds": [
+      "TelcoAutomationBlueprint",
+      "TelcoAutomationDeployment",
+      "TelcoAutomationEdgeSLM",
+      "TelcoAutomationHydratedDeployment",
+      "TelcoAutomationOrchestrationCluster",
+      "TelcoAutomationPublicBlueprint"
+    ],
+    "evidence": "Telecom Network Automation (`telcoautomation.googleapis.com`) is deprecated / undergoing turndown and closed to new onboarding (#18118, #18114)."
   }
 ]
