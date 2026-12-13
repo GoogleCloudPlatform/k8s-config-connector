@@ -63,7 +63,7 @@ entries:
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
     status: resolved
     resolution: edited
-    note: triaged all findings; updated parent to inlined *parent.ProjectAndLocationRef, verified ServerGeneratedIdentity, confirmed resource-docs link, and accepted GCS URI string field
+    note: triaged all findings; updated parent to inlined *parent.ProjectAndLocationRef, implemented handwritten identity.IdentityV2, confirmed resource-docs link, and accepted GCS URI string field
   - kind: TranslateGlossary
     group: translate.cnrm.cloud.google.com
     reason: identity-not-in-cai
@@ -76,8 +76,8 @@ entries:
     reason: identity-server-generated-id
     detail: generated TranslateGlossaryIdentity implements identity.ServerGeneratedIdentity because the Create RPC has no *_id parameter; confirm whether the resource ID is truly server-generated or client-specified in .name
     status: resolved
-    resolution: accepted
-    note: confirmed CreateGlossaryRequest has no glossary_id parameter and Create RPC takes parent and glossary; accepted ServerGeneratedIdentity
+    resolution: edited
+    note: Cloud Translation API v3 requires client-specified resource ID in Glossary.name; implemented handwritten identity.IdentityV2
   - kind: TranslateGlossary
     group: translate.cnrm.cloud.google.com
     reason: verify-resource-docs-link

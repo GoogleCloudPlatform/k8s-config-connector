@@ -51,7 +51,6 @@ ${CONTROLLERBUILDER} generate-identity \
   --service google.cloud.translation.v3 \
   --api-version translate.cnrm.cloud.google.com/v1alpha1 \
   --resource TranslateDataset:Dataset \
-  --resource TranslateGlossary:Glossary \
   --resource TranslateGlossaryEntry:GlossaryEntry \
   --resource TranslateModel:Model
 

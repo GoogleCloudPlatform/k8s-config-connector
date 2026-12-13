@@ -126,9 +126,6 @@ var _ directbase.Adapter = &GlossaryAdapter{}
 func (a *GlossaryAdapter) Find(ctx context.Context) (bool, error) {
 	log := klog.FromContext(ctx)
 	log.V(2).Info("getting Glossary", "name", a.id)
-	if !a.id.HasIdentitySpecified() {
-		return false, nil
-	}
 
 	req := &translatepb.GetGlossaryRequest{
 		Name: a.id.String(),
@@ -156,6 +153,7 @@ func (a *GlossaryAdapter) Create(ctx context.Context, createOp *directbase.Creat
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
+	resource.Name = a.id.String()
 
 	req := &translatepb.CreateGlossaryRequest{
 		Parent:   a.id.ParentString(),
@@ -176,11 +174,6 @@ func (a *GlossaryAdapter) Create(ctx context.Context, createOp *directbase.Creat
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
-	parsedID := &krm.TranslateGlossaryIdentity{}
-	if err := parsedID.FromExternal(created.Name); err != nil {
-		return err
-	}
-	a.id.Glossary = parsedID.Glossary
 	status.ExternalRef = direct.LazyPtr(a.id.String())
 	return createOp.UpdateStatus(ctx, status, nil)
 }
