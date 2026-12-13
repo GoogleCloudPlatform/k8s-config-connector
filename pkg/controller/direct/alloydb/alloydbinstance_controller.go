@@ -803,6 +803,33 @@ func compareInstance(ctx context.Context, actual, desired *krm.AlloyDBInstanceSp
 		}
 	}
 
+	if desired.ClientConnectionConfig != nil {
+		actualConn := actual.ClientConnectionConfig
+		if actualConn == nil {
+			actualConn = &krm.Instance_ClientConnectionConfig{}
+		}
+		desiredConn := desired.ClientConnectionConfig
+
+		if path, changed := boolPtrChanged(actualConn.RequireConnectors, desiredConn.RequireConnectors, "client_connection_config.require_connectors", log); changed {
+			updatePaths = append(updatePaths, path)
+		}
+
+		if desiredConn.SSLConfig != nil {
+			actualSSL := actualConn.SSLConfig
+			if actualSSL == nil {
+				actualSSL = &krm.SSLConfig{}
+			}
+			desiredSSL := desiredConn.SSLConfig
+
+			if path, changed := stringPtrChanged(actualSSL.SSLMode, desiredSSL.SSLMode, "client_connection_config.ssl_config.ssl_mode", log); changed {
+				updatePaths = append(updatePaths, path)
+			}
+			if path, changed := stringPtrChanged(actualSSL.CASource, desiredSSL.CASource, "client_connection_config.ssl_config.ca_source", log); changed {
+				updatePaths = append(updatePaths, path)
+			}
+		}
+	}
+
 	return updatePaths, nil
 }
 

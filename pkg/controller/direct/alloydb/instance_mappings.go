@@ -40,6 +40,7 @@ func AlloyDBInstanceSpec_FromProto(mapCtx *direct.MapContext, in *pb.Instance) *
 	out.QueryInsightsInstanceConfig = Instance_QueryInsightsInstanceConfig_FromProto(mapCtx, in.GetQueryInsightsConfig())
 	out.ObservabilityInstanceConfig = Instance_ObservabilityInstanceConfig_FromProto(mapCtx, in.GetObservabilityConfig())
 	out.PSCInstanceConfig = Instance_PSCInstanceConfig_FromProto(mapCtx, in.GetPscInstanceConfig())
+	out.ClientConnectionConfig = Instance_ClientConnectionConfig_FromProto(mapCtx, in.GetClientConnectionConfig())
 
 	return out
 }
@@ -62,6 +63,7 @@ func AlloyDBInstanceSpec_ToProto(mapCtx *direct.MapContext, in *krm.AlloyDBInsta
 	out.QueryInsightsConfig = Instance_QueryInsightsInstanceConfig_ToProto(mapCtx, in.QueryInsightsInstanceConfig)
 	out.ObservabilityConfig = Instance_ObservabilityInstanceConfig_ToProto(mapCtx, in.ObservabilityInstanceConfig)
 	out.PscInstanceConfig = Instance_PSCInstanceConfig_ToProto(mapCtx, in.PSCInstanceConfig)
+	out.ClientConnectionConfig = Instance_ClientConnectionConfig_ToProto(mapCtx, in.ClientConnectionConfig)
 	return out
 }
 

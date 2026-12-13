@@ -62,6 +62,11 @@ instance is ready and up to date.
 annotations:
   string: string
 availabilityType: string
+clientConnectionConfig:
+  requireConnectors: boolean
+  sslConfig:
+    caSource: string
+    sslMode: string
 clusterRef:
   external: string
   name: string
@@ -160,6 +165,56 @@ For read pools, availabilityType is always UNSPECIFIED. Instances in the
 read pools are evenly distributed across available zones within the region
 (i.e. read pools with more than one node will have a node in at least two zones).
 Possible values: ["AVAILABILITY_TYPE_UNSPECIFIED", "ZONAL", "REGIONAL"].</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>clientConnectionConfig</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>Optional. Client connection specific configurations.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>clientConnectionConfig.requireConnectors</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">boolean</code></p>
+            <p>Optional. Configuration to enforce connectors only (ex: AuthProxy) connections to the database.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>clientConnectionConfig.sslConfig</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>Optional. SSL configuration option for this instance.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>clientConnectionConfig.sslConfig.caSource</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Optional. Certificate Authority (CA) source. Only CA_SOURCE_MANAGED is supported currently, and is the default value.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>clientConnectionConfig.sslConfig.sslMode</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Optional. SSL mode. Specifies client-server SSL/TLS connection behavior.</p>
         </td>
     </tr>
     <tr>

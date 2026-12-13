@@ -197,7 +197,6 @@ type GeminiInstanceConfig struct {
 }
 */
 
-/* unreachable type Instance_ClientConnectionConfig
 // +kcc:proto=google.cloud.alloydb.v1beta.Instance.ClientConnectionConfig
 type Instance_ClientConnectionConfig struct {
 	// Optional. Configuration to enforce connectors only (ex: AuthProxy)
@@ -209,7 +208,6 @@ type Instance_ClientConnectionConfig struct {
 	// +kcc:proto:field=google.cloud.alloydb.v1beta.Instance.ClientConnectionConfig.ssl_config
 	SSLConfig *SSLConfig `json:"sslConfig,omitempty"`
 }
-*/
 
 // +kcc:proto=google.cloud.alloydb.v1beta.Instance.InstanceNetworkConfig.AuthorizedNetwork
 type Instance_InstanceNetworkConfig_AuthorizedNetwork struct {
@@ -363,7 +361,6 @@ type MaintenanceUpdatePolicy_DenyMaintenancePeriod struct {
 }
 */
 
-/* unreachable type SSLConfig
 // +kcc:proto=google.cloud.alloydb.v1beta.SslConfig
 type SSLConfig struct {
 	// Optional. SSL mode. Specifies client-server SSL/TLS connection behavior.
@@ -375,7 +372,6 @@ type SSLConfig struct {
 	// +kcc:proto:field=google.cloud.alloydb.v1beta.SslConfig.ca_source
 	CASource *string `json:"caSource,omitempty"`
 }
-*/
 
 /* unreachable type Date
 // +kcc:proto=google.type.Date

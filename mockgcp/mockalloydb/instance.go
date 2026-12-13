@@ -442,6 +442,37 @@ func (s *AlloyDBAdminV1) UpdateInstance(ctx context.Context, req *pb.UpdateInsta
 			obj.ObservabilityConfig = req.Instance.GetObservabilityConfig()
 		case "queryInsightsConfig":
 			obj.QueryInsightsConfig = req.Instance.GetQueryInsightsConfig()
+		case "clientConnectionConfig", "client_connection_config":
+			if obj.ClientConnectionConfig == nil {
+				obj.ClientConnectionConfig = &pb.Instance_ClientConnectionConfig{}
+			}
+			reqConn := req.Instance.GetClientConnectionConfig()
+			if reqConn != nil {
+				switch path {
+				case "clientConnectionConfig", "client_connection_config":
+					obj.ClientConnectionConfig = proto.CloneOf(reqConn)
+				case "client_connection_config.require_connectors", "clientConnectionConfig.requireConnectors":
+					obj.ClientConnectionConfig.RequireConnectors = reqConn.GetRequireConnectors()
+				case "client_connection_config.ssl_config", "clientConnectionConfig.sslConfig":
+					obj.ClientConnectionConfig.SslConfig = proto.CloneOf(reqConn.GetSslConfig())
+				case "client_connection_config.ssl_config.ssl_mode", "clientConnectionConfig.sslConfig.sslMode":
+					if obj.ClientConnectionConfig.SslConfig == nil {
+						obj.ClientConnectionConfig.SslConfig = &pb.SslConfig{}
+					}
+					if reqConn.GetSslConfig() != nil {
+						obj.ClientConnectionConfig.SslConfig.SslMode = reqConn.GetSslConfig().GetSslMode()
+					}
+				case "client_connection_config.ssl_config.ca_source", "clientConnectionConfig.sslConfig.caSource":
+					if obj.ClientConnectionConfig.SslConfig == nil {
+						obj.ClientConnectionConfig.SslConfig = &pb.SslConfig{}
+					}
+					if reqConn.GetSslConfig() != nil {
+						obj.ClientConnectionConfig.SslConfig.CaSource = reqConn.GetSslConfig().GetCaSource()
+					}
+				default:
+					proto.Merge(obj.ClientConnectionConfig, reqConn)
+				}
+			}
 		default:
 			return nil, status.Errorf(codes.InvalidArgument, "update_mask path %q not supported by mockgcp", path)
 		}

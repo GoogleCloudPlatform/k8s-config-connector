@@ -45,6 +45,7 @@ func instanceFuzzer() fuzztesting.KRMFuzzer {
 	f.SpecField(".query_insights_config")
 	f.SpecField(".connection_pool_config")
 	f.SpecField(".psc_instance_config")
+	f.SpecField(".client_connection_config")
 
 	f.StatusField(".uid")
 	f.StatusField(".name")
@@ -70,7 +71,6 @@ func instanceFuzzer() fuzztesting.KRMFuzzer {
 	f.Unimplemented_NotYetTriaged(".network_config.network")
 	f.Unimplemented_NotYetTriaged(".gemini_config")
 	f.Unimplemented_NotYetTriaged(".update_policy")
-	f.Unimplemented_NotYetTriaged(".client_connection_config")
 	f.Unimplemented_NotYetTriaged(".gca_config")
 	f.Unimplemented_NotYetTriaged(".delete_time")
 	f.Unimplemented_NotYetTriaged(".etag")

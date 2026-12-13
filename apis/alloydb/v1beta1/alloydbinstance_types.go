@@ -107,6 +107,10 @@ type AlloyDBInstanceSpec struct {
 	// Optional. The configuration for Private Service Connect (PSC) for the instance.
 	// +kcc:proto:field=google.cloud.alloydb.v1beta.Instance.psc_instance_config
 	PSCInstanceConfig *Instance_PSCInstanceConfig `json:"pscInstanceConfig,omitempty"`
+
+	// Optional. Client connection specific configurations.
+	// +kcc:proto:field=google.cloud.alloydb.v1beta.Instance.client_connection_config
+	ClientConnectionConfig *Instance_ClientConnectionConfig `json:"clientConnectionConfig,omitempty"`
 }
 
 // +kcc:proto=google.cloud.alloydb.v1beta.Instance.InstanceNetworkConfig

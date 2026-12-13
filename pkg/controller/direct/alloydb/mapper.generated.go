@@ -182,7 +182,6 @@ func AlloyDBClusterObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Clu
 	// MISSING: SatisfiesPzs
 	// MISSING: MaintenanceSchedule
 	// MISSING: GeminiConfig
-	// MISSING: SubscriptionType
 	// MISSING: TrialMetadata
 	// MISSING: Tags
 	// MISSING: ServiceAccountEmail
@@ -216,7 +215,6 @@ func AlloyDBClusterObservedState_ToProto(mapCtx *direct.MapContext, in *krm.Allo
 	// MISSING: SatisfiesPzs
 	// MISSING: MaintenanceSchedule
 	// MISSING: GeminiConfig
-	// MISSING: SubscriptionType
 	// MISSING: TrialMetadata
 	// MISSING: Tags
 	// MISSING: ServiceAccountEmail
@@ -262,7 +260,7 @@ func AlloyDBClusterSpec_FromProto(mapCtx *direct.MapContext, in *pb.Cluster) *kr
 	out.MaintenanceUpdatePolicy = MaintenanceUpdatePolicy_FromProto(mapCtx, in.GetMaintenanceUpdatePolicy())
 	// MISSING: MaintenanceSchedule
 	// MISSING: GeminiConfig
-	// MISSING: SubscriptionType
+	out.SubscriptionType = direct.Enum_FromProto(mapCtx, in.GetSubscriptionType())
 	// MISSING: TrialMetadata
 	// MISSING: Tags
 	// MISSING: ServiceAccountEmail
@@ -308,7 +306,7 @@ func AlloyDBClusterSpec_ToProto(mapCtx *direct.MapContext, in *krm.AlloyDBCluste
 	out.MaintenanceUpdatePolicy = MaintenanceUpdatePolicy_ToProto(mapCtx, in.MaintenanceUpdatePolicy)
 	// MISSING: MaintenanceSchedule
 	// MISSING: GeminiConfig
-	// MISSING: SubscriptionType
+	out.SubscriptionType = direct.Enum_ToProto[pb.SubscriptionType](mapCtx, in.SubscriptionType)
 	// MISSING: TrialMetadata
 	// MISSING: Tags
 	// MISSING: ServiceAccountEmail
@@ -336,7 +334,6 @@ func AlloyDBInstanceObservedState_FromProto(mapCtx *direct.MapContext, in *pb.In
 	// MISSING: Reconciling
 	// MISSING: Etag
 	// MISSING: UpdatePolicy
-	// MISSING: ClientConnectionConfig
 	// MISSING: SatisfiesPzs
 	out.PSCInstanceConfig = Instance_PSCInstanceConfigObservedState_FromProto(mapCtx, in.GetPscInstanceConfig())
 	out.PSCInstanceInfo = Instance_PSCInstanceInfoObservedState_FromProto(mapCtx, in.GetPscInstanceInfo())
@@ -368,7 +365,6 @@ func AlloyDBInstanceObservedState_ToProto(mapCtx *direct.MapContext, in *krm.All
 	// MISSING: Reconciling
 	// MISSING: Etag
 	// MISSING: UpdatePolicy
-	// MISSING: ClientConnectionConfig
 	// MISSING: SatisfiesPzs
 	out.PscInstanceConfig = Instance_PSCInstanceConfigObservedState_ToProto(mapCtx, in.PSCInstanceConfig)
 	out.PscInstanceInfo = Instance_PSCInstanceInfoObservedState_ToProto(mapCtx, in.PSCInstanceInfo)
@@ -625,6 +621,24 @@ func EncryptionInfoObservedState_ToProto(mapCtx *direct.MapContext, in *krm.Encr
 	out := &pb.EncryptionInfo{}
 	out.EncryptionType = direct.Enum_ToProto[pb.EncryptionInfo_Type](mapCtx, in.EncryptionType)
 	out.KmsKeyVersions = in.KMSKeyVersions
+	return out
+}
+func Instance_ClientConnectionConfig_FromProto(mapCtx *direct.MapContext, in *pb.Instance_ClientConnectionConfig) *krm.Instance_ClientConnectionConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Instance_ClientConnectionConfig{}
+	out.RequireConnectors = direct.LazyPtr(in.GetRequireConnectors())
+	out.SSLConfig = SSLConfig_FromProto(mapCtx, in.GetSslConfig())
+	return out
+}
+func Instance_ClientConnectionConfig_ToProto(mapCtx *direct.MapContext, in *krm.Instance_ClientConnectionConfig) *pb.Instance_ClientConnectionConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Instance_ClientConnectionConfig{}
+	out.RequireConnectors = direct.ValueOf(in.RequireConnectors)
+	out.SslConfig = SSLConfig_ToProto(mapCtx, in.SSLConfig)
 	return out
 }
 func Instance_ConnectionPoolConfig_FromProto(mapCtx *direct.MapContext, in *pb.Instance_ConnectionPoolConfig) *krm.Instance_ConnectionPoolConfig {
@@ -979,5 +993,23 @@ func MigrationSourceObservedState_ToProto(mapCtx *direct.MapContext, in *krm.Mig
 	out.HostPort = direct.ValueOf(in.HostPort)
 	out.ReferenceId = direct.ValueOf(in.ReferenceID)
 	out.SourceType = direct.Enum_ToProto[pb.MigrationSource_MigrationSourceType](mapCtx, in.SourceType)
+	return out
+}
+func SSLConfig_FromProto(mapCtx *direct.MapContext, in *pb.SslConfig) *krm.SSLConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.SSLConfig{}
+	out.SSLMode = direct.Enum_FromProto(mapCtx, in.GetSslMode())
+	out.CASource = direct.Enum_FromProto(mapCtx, in.GetCaSource())
+	return out
+}
+func SSLConfig_ToProto(mapCtx *direct.MapContext, in *krm.SSLConfig) *pb.SslConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.SslConfig{}
+	out.SslMode = direct.Enum_ToProto[pb.SslConfig_SslMode](mapCtx, in.SSLMode)
+	out.CaSource = direct.Enum_ToProto[pb.SslConfig_CaSource](mapCtx, in.CASource)
 	return out
 }
