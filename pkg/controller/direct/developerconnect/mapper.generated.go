@@ -26,6 +26,9 @@ package developerconnect
 import (
 	pb "cloud.google.com/go/developerconnect/apiv1/developerconnectpb"
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/developerconnect/v1alpha1"
+	krmkmsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/kms/v1beta1"
+	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
+	krmservicedirectoryv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/servicedirectory/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 )
 
@@ -99,7 +102,9 @@ func BitbucketCloudConfig_FromProto(mapCtx *direct.MapContext, in *pb.BitbucketC
 	}
 	out := &krm.BitbucketCloudConfig{}
 	out.Workspace = direct.LazyPtr(in.GetWorkspace())
-	out.WebhookSecretSecretVersion = direct.LazyPtr(in.GetWebhookSecretSecretVersion())
+	if in.GetWebhookSecretSecretVersion() != "" {
+		out.WebhookSecretSecretVersionRef = &refsv1beta1.SecretManagerSecretVersionRef{External: in.GetWebhookSecretSecretVersion()}
+	}
 	out.ReadAuthorizerCredential = UserCredential_FromProto(mapCtx, in.GetReadAuthorizerCredential())
 	out.AuthorizerCredential = UserCredential_FromProto(mapCtx, in.GetAuthorizerCredential())
 	return out
@@ -110,7 +115,9 @@ func BitbucketCloudConfig_ToProto(mapCtx *direct.MapContext, in *krm.BitbucketCl
 	}
 	out := &pb.BitbucketCloudConfig{}
 	out.Workspace = direct.ValueOf(in.Workspace)
-	out.WebhookSecretSecretVersion = direct.ValueOf(in.WebhookSecretSecretVersion)
+	if in.WebhookSecretSecretVersionRef != nil {
+		out.WebhookSecretSecretVersion = in.WebhookSecretSecretVersionRef.External
+	}
 	out.ReadAuthorizerCredential = UserCredential_ToProto(mapCtx, in.ReadAuthorizerCredential)
 	out.AuthorizerCredential = UserCredential_ToProto(mapCtx, in.AuthorizerCredential)
 	return out
@@ -143,7 +150,9 @@ func BitbucketDataCenterConfig_FromProto(mapCtx *direct.MapContext, in *pb.Bitbu
 	}
 	out := &krm.BitbucketDataCenterConfig{}
 	out.HostURI = direct.LazyPtr(in.GetHostUri())
-	out.WebhookSecretSecretVersion = direct.LazyPtr(in.GetWebhookSecretSecretVersion())
+	if in.GetWebhookSecretSecretVersion() != "" {
+		out.WebhookSecretSecretVersionRef = &refsv1beta1.SecretManagerSecretVersionRef{External: in.GetWebhookSecretSecretVersion()}
+	}
 	out.ReadAuthorizerCredential = UserCredential_FromProto(mapCtx, in.GetReadAuthorizerCredential())
 	out.AuthorizerCredential = UserCredential_FromProto(mapCtx, in.GetAuthorizerCredential())
 	out.ServiceDirectoryConfig = ServiceDirectoryConfig_FromProto(mapCtx, in.GetServiceDirectoryConfig())
@@ -157,7 +166,9 @@ func BitbucketDataCenterConfig_ToProto(mapCtx *direct.MapContext, in *krm.Bitbuc
 	}
 	out := &pb.BitbucketDataCenterConfig{}
 	out.HostUri = direct.ValueOf(in.HostURI)
-	out.WebhookSecretSecretVersion = direct.ValueOf(in.WebhookSecretSecretVersion)
+	if in.WebhookSecretSecretVersionRef != nil {
+		out.WebhookSecretSecretVersion = in.WebhookSecretSecretVersionRef.External
+	}
 	out.ReadAuthorizerCredential = UserCredential_ToProto(mapCtx, in.ReadAuthorizerCredential)
 	out.AuthorizerCredential = UserCredential_ToProto(mapCtx, in.AuthorizerCredential)
 	out.ServiceDirectoryConfig = ServiceDirectoryConfig_ToProto(mapCtx, in.ServiceDirectoryConfig)
@@ -198,7 +209,9 @@ func CryptoKeyConfig_FromProto(mapCtx *direct.MapContext, in *pb.CryptoKeyConfig
 		return nil
 	}
 	out := &krm.CryptoKeyConfig{}
-	out.KeyReference = direct.LazyPtr(in.GetKeyReference())
+	if in.GetKeyReference() != "" {
+		out.KeyReferenceRef = &krmkmsv1beta1.KMSCryptoKeyRef{External: in.GetKeyReference()}
+	}
 	return out
 }
 func CryptoKeyConfig_ToProto(mapCtx *direct.MapContext, in *krm.CryptoKeyConfig) *pb.CryptoKeyConfig {
@@ -206,7 +219,9 @@ func CryptoKeyConfig_ToProto(mapCtx *direct.MapContext, in *krm.CryptoKeyConfig)
 		return nil
 	}
 	out := &pb.CryptoKeyConfig{}
-	out.KeyReference = direct.ValueOf(in.KeyReference)
+	if in.KeyReferenceRef != nil {
+		out.KeyReference = in.KeyReferenceRef.External
+	}
 	return out
 }
 func DevConnectAccountConnectorObservedState_FromProto(mapCtx *direct.MapContext, in *pb.AccountConnector) *krm.DevConnectAccountConnectorObservedState {
@@ -250,6 +265,7 @@ func DevConnectConnectionObservedState_FromProto(mapCtx *direct.MapContext, in *
 	out.DeleteTime = direct.StringTimestamp_FromProto(mapCtx, in.GetDeleteTime())
 	out.InstallationState = InstallationStateObservedState_FromProto(mapCtx, in.GetInstallationState())
 	out.Reconciling = direct.LazyPtr(in.GetReconciling())
+	out.Etag = direct.LazyPtr(in.GetEtag())
 	out.Uid = direct.LazyPtr(in.GetUid())
 	return out
 }
@@ -282,6 +298,7 @@ func DevConnectConnectionObservedState_ToProto(mapCtx *direct.MapContext, in *kr
 	out.DeleteTime = direct.StringTimestamp_ToProto(mapCtx, in.DeleteTime)
 	out.InstallationState = InstallationStateObservedState_ToProto(mapCtx, in.InstallationState)
 	out.Reconciling = direct.ValueOf(in.Reconciling)
+	out.Etag = direct.ValueOf(in.Etag)
 	out.Uid = direct.ValueOf(in.Uid)
 	return out
 }
@@ -300,7 +317,6 @@ func DevConnectConnectionSpec_FromProto(mapCtx *direct.MapContext, in *pb.Connec
 	out.Labels = in.Labels
 	out.Disabled = direct.LazyPtr(in.GetDisabled())
 	out.Annotations = in.Annotations
-	out.Etag = direct.LazyPtr(in.GetEtag())
 	out.CryptoKeyConfig = CryptoKeyConfig_FromProto(mapCtx, in.GetCryptoKeyConfig())
 	out.GitProxyConfig = GitProxyConfig_FromProto(mapCtx, in.GetGitProxyConfig())
 	return out
@@ -332,7 +348,6 @@ func DevConnectConnectionSpec_ToProto(mapCtx *direct.MapContext, in *krm.DevConn
 	out.Labels = in.Labels
 	out.Disabled = direct.ValueOf(in.Disabled)
 	out.Annotations = in.Annotations
-	out.Etag = direct.ValueOf(in.Etag)
 	out.CryptoKeyConfig = CryptoKeyConfig_ToProto(mapCtx, in.CryptoKeyConfig)
 	out.GitProxyConfig = GitProxyConfig_ToProto(mapCtx, in.GitProxyConfig)
 	return out
@@ -479,8 +494,12 @@ func GitHubEnterpriseConfig_FromProto(mapCtx *direct.MapContext, in *pb.GitHubEn
 	out.HostURI = direct.LazyPtr(in.GetHostUri())
 	out.AppID = direct.LazyPtr(in.GetAppId())
 	// MISSING: AppSlug
-	out.PrivateKeySecretVersion = direct.LazyPtr(in.GetPrivateKeySecretVersion())
-	out.WebhookSecretSecretVersion = direct.LazyPtr(in.GetWebhookSecretSecretVersion())
+	if in.GetPrivateKeySecretVersion() != "" {
+		out.PrivateKeySecretVersionRef = &refsv1beta1.SecretManagerSecretVersionRef{External: in.GetPrivateKeySecretVersion()}
+	}
+	if in.GetWebhookSecretSecretVersion() != "" {
+		out.WebhookSecretSecretVersionRef = &refsv1beta1.SecretManagerSecretVersionRef{External: in.GetWebhookSecretSecretVersion()}
+	}
 	out.AppInstallationID = direct.LazyPtr(in.GetAppInstallationId())
 	// MISSING: InstallationURI
 	out.ServiceDirectoryConfig = ServiceDirectoryConfig_FromProto(mapCtx, in.GetServiceDirectoryConfig())
@@ -496,8 +515,12 @@ func GitHubEnterpriseConfig_ToProto(mapCtx *direct.MapContext, in *krm.GitHubEnt
 	out.HostUri = direct.ValueOf(in.HostURI)
 	out.AppId = direct.ValueOf(in.AppID)
 	// MISSING: AppSlug
-	out.PrivateKeySecretVersion = direct.ValueOf(in.PrivateKeySecretVersion)
-	out.WebhookSecretSecretVersion = direct.ValueOf(in.WebhookSecretSecretVersion)
+	if in.PrivateKeySecretVersionRef != nil {
+		out.PrivateKeySecretVersion = in.PrivateKeySecretVersionRef.External
+	}
+	if in.WebhookSecretSecretVersionRef != nil {
+		out.WebhookSecretSecretVersion = in.WebhookSecretSecretVersionRef.External
+	}
 	out.AppInstallationId = direct.ValueOf(in.AppInstallationID)
 	// MISSING: InstallationURI
 	out.ServiceDirectoryConfig = ServiceDirectoryConfig_ToProto(mapCtx, in.ServiceDirectoryConfig)
@@ -544,7 +567,9 @@ func GitLabConfig_FromProto(mapCtx *direct.MapContext, in *pb.GitLabConfig) *krm
 		return nil
 	}
 	out := &krm.GitLabConfig{}
-	out.WebhookSecretSecretVersion = direct.LazyPtr(in.GetWebhookSecretSecretVersion())
+	if in.GetWebhookSecretSecretVersion() != "" {
+		out.WebhookSecretSecretVersionRef = &refsv1beta1.SecretManagerSecretVersionRef{External: in.GetWebhookSecretSecretVersion()}
+	}
 	out.ReadAuthorizerCredential = UserCredential_FromProto(mapCtx, in.GetReadAuthorizerCredential())
 	out.AuthorizerCredential = UserCredential_FromProto(mapCtx, in.GetAuthorizerCredential())
 	return out
@@ -554,7 +579,9 @@ func GitLabConfig_ToProto(mapCtx *direct.MapContext, in *krm.GitLabConfig) *pb.G
 		return nil
 	}
 	out := &pb.GitLabConfig{}
-	out.WebhookSecretSecretVersion = direct.ValueOf(in.WebhookSecretSecretVersion)
+	if in.WebhookSecretSecretVersionRef != nil {
+		out.WebhookSecretSecretVersion = in.WebhookSecretSecretVersionRef.External
+	}
 	out.ReadAuthorizerCredential = UserCredential_ToProto(mapCtx, in.ReadAuthorizerCredential)
 	out.AuthorizerCredential = UserCredential_ToProto(mapCtx, in.AuthorizerCredential)
 	return out
@@ -585,7 +612,9 @@ func GitLabEnterpriseConfig_FromProto(mapCtx *direct.MapContext, in *pb.GitLabEn
 	}
 	out := &krm.GitLabEnterpriseConfig{}
 	out.HostURI = direct.LazyPtr(in.GetHostUri())
-	out.WebhookSecretSecretVersion = direct.LazyPtr(in.GetWebhookSecretSecretVersion())
+	if in.GetWebhookSecretSecretVersion() != "" {
+		out.WebhookSecretSecretVersionRef = &refsv1beta1.SecretManagerSecretVersionRef{External: in.GetWebhookSecretSecretVersion()}
+	}
 	out.ReadAuthorizerCredential = UserCredential_FromProto(mapCtx, in.GetReadAuthorizerCredential())
 	out.AuthorizerCredential = UserCredential_FromProto(mapCtx, in.GetAuthorizerCredential())
 	out.ServiceDirectoryConfig = ServiceDirectoryConfig_FromProto(mapCtx, in.GetServiceDirectoryConfig())
@@ -599,7 +628,9 @@ func GitLabEnterpriseConfig_ToProto(mapCtx *direct.MapContext, in *krm.GitLabEnt
 	}
 	out := &pb.GitLabEnterpriseConfig{}
 	out.HostUri = direct.ValueOf(in.HostURI)
-	out.WebhookSecretSecretVersion = direct.ValueOf(in.WebhookSecretSecretVersion)
+	if in.WebhookSecretSecretVersionRef != nil {
+		out.WebhookSecretSecretVersion = in.WebhookSecretSecretVersionRef.External
+	}
 	out.ReadAuthorizerCredential = UserCredential_ToProto(mapCtx, in.ReadAuthorizerCredential)
 	out.AuthorizerCredential = UserCredential_ToProto(mapCtx, in.AuthorizerCredential)
 	out.ServiceDirectoryConfig = ServiceDirectoryConfig_ToProto(mapCtx, in.ServiceDirectoryConfig)
@@ -730,7 +761,9 @@ func OAuthCredential_FromProto(mapCtx *direct.MapContext, in *pb.OAuthCredential
 		return nil
 	}
 	out := &krm.OAuthCredential{}
-	out.OauthTokenSecretVersion = direct.LazyPtr(in.GetOauthTokenSecretVersion())
+	if in.GetOauthTokenSecretVersion() != "" {
+		out.OauthTokenSecretVersionRef = &refsv1beta1.SecretManagerSecretVersionRef{External: in.GetOauthTokenSecretVersion()}
+	}
 	// MISSING: Username
 	return out
 }
@@ -739,7 +772,9 @@ func OAuthCredential_ToProto(mapCtx *direct.MapContext, in *krm.OAuthCredential)
 		return nil
 	}
 	out := &pb.OAuthCredential{}
-	out.OauthTokenSecretVersion = direct.ValueOf(in.OauthTokenSecretVersion)
+	if in.OauthTokenSecretVersionRef != nil {
+		out.OauthTokenSecretVersion = in.OauthTokenSecretVersionRef.External
+	}
 	// MISSING: Username
 	return out
 }
@@ -820,7 +855,9 @@ func ServiceDirectoryConfig_FromProto(mapCtx *direct.MapContext, in *pb.ServiceD
 		return nil
 	}
 	out := &krm.ServiceDirectoryConfig{}
-	out.Service = direct.LazyPtr(in.GetService())
+	if in.GetService() != "" {
+		out.ServiceRef = &krmservicedirectoryv1beta1.ServiceDirectoryServiceRef{External: in.GetService()}
+	}
 	return out
 }
 func ServiceDirectoryConfig_ToProto(mapCtx *direct.MapContext, in *krm.ServiceDirectoryConfig) *pb.ServiceDirectoryConfig {
@@ -828,7 +865,9 @@ func ServiceDirectoryConfig_ToProto(mapCtx *direct.MapContext, in *krm.ServiceDi
 		return nil
 	}
 	out := &pb.ServiceDirectoryConfig{}
-	out.Service = direct.ValueOf(in.Service)
+	if in.ServiceRef != nil {
+		out.Service = in.ServiceRef.External
+	}
 	return out
 }
 func UserCredential_FromProto(mapCtx *direct.MapContext, in *pb.UserCredential) *krm.UserCredential {
@@ -836,7 +875,9 @@ func UserCredential_FromProto(mapCtx *direct.MapContext, in *pb.UserCredential) 
 		return nil
 	}
 	out := &krm.UserCredential{}
-	out.UserTokenSecretVersion = direct.LazyPtr(in.GetUserTokenSecretVersion())
+	if in.GetUserTokenSecretVersion() != "" {
+		out.UserTokenSecretVersionRef = &refsv1beta1.SecretManagerSecretVersionRef{External: in.GetUserTokenSecretVersion()}
+	}
 	// MISSING: Username
 	return out
 }
@@ -845,7 +886,9 @@ func UserCredential_ToProto(mapCtx *direct.MapContext, in *krm.UserCredential) *
 		return nil
 	}
 	out := &pb.UserCredential{}
-	out.UserTokenSecretVersion = direct.ValueOf(in.UserTokenSecretVersion)
+	if in.UserTokenSecretVersionRef != nil {
+		out.UserTokenSecretVersion = in.UserTokenSecretVersionRef.External
+	}
 	// MISSING: Username
 	return out
 }
