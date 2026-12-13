@@ -223,7 +223,6 @@ BLOCKED_KINDS=(
     "SecurityCenterBigQueryExport"
     "SecurityCenterManagementEventThreatDetectionCustomModule"
     "SecurityCenterMuteConfig"
-    "SecurityCenterResourceValueConfig"
     "SecurityposturePosture"
     "SecurityposturePostureDeployment"
     "ServiceManagementRollout"

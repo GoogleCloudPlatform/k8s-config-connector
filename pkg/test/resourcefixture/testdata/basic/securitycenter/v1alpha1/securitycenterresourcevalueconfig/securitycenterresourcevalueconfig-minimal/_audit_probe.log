@@ -1,0 +1,53 @@
+GET https://cloudresourcemanager.googleapis.com/v3/tagKeys/${tagKeyID}?alt=json
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "description": "For SecurityCenterResourceValueConfig minimal test.",
+  "etag": "abcdef0123A=",
+  "name": "tagKeys/${tagKeyID}",
+  "namespacedName": "${projectId}/kmin${uniqueId}",
+  "parent": "projects/${projectNumber}",
+  "shortName": "kmin${uniqueId}",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+GET https://cloudresourcemanager.googleapis.com/v3/tagValues/${tagValueID}?alt=json
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "description": "For SecurityCenterResourceValueConfig minimal test.",
+  "etag": "abcdef0123A=",
+  "name": "tagValues/${tagValueID}",
+  "namespacedName": "${projectId}/kmin${uniqueId}/vmin${uniqueId}",
+  "parent": "tagKeys/${tagKeyID}",
+  "shortName": "vmin${uniqueId}",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+GET https://securitycenter.googleapis.com/v1/organizations/${organizationID}/resourceValueConfigs/scresourcevalueconfig-min-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "name": "organizations/${organizationID}/resourceValueConfigs/scresourcevalueconfig-min-${uniqueId}",
+  "resourceValue": 2,
+  "tagValues": [
+    "tagValues/${tagValueID}"
+  ],
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}

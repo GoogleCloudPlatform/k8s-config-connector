@@ -69,7 +69,26 @@
   3. Regenerated CRD and mappers, updated `apis/securitycenter/judgement_queue.yaml`, and synchronized `alpha-missingfields.txt`.
 - **Impact**: Unblocks authentic real-GCP E2E recording with dependent `TagsTagValue` resources.
 
+### [2026-12-13] SecurityCenterResourceValueConfig Greenfield Step 2 Controller, Fixtures, and Fuzzer
+- **Context**: Greenfield Step 2 direct controller, fuzzer, and E2E fixtures for `SecurityCenterResourceValueConfig` under `securitycenter.cnrm.cloud.google.com/v1alpha1`.
+- **Implementation**:
+  1. Generated direct controller (`pkg/controller/direct/securitycenter/securitycenterresourcevalueconfig_controller.go`) and round-trip fuzzer (`pkg/controller/direct/securitycenter/securitycenterresourcevalueconfig_fuzzer.generated.go`) using `controllerbuilder`.
+  2. Implemented `Create()` via GAPIC REST client calling `BatchCreateResourceValueConfigs`, setting `resource.Name = a.id.String()` with client-specified identity (`IdentityV2`).
+  3. Added `common.NormalizeGreenfieldReferences(ctx, reader, obj, nil)` in `AdapterForObject()` to resolve `spec.tagValues` (`TagsTagValueRef`).
+  4. Implemented `Export()` mapping `obj.Spec.OrganizationRef` and setting short KRM name `a.id.ResourceValueConfig`.
+  5. Updated `pkg/controller/resourceconfig/static_config.go` with direct reconciler configuration via `python3 dev/tasks/generate_static_config.py`.
+  6. Retained `SecurityCenterResourceValueConfig` in `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+  7. Created minimal and maximal test fixtures under `pkg/test/resourcefixture/testdata/basic/securitycenter/v1alpha1/securitycenterresourcevalueconfig/` with project-scoped `TagsTagKey` and `TagsTagValue` dependencies.
+  8. Verified 200-seed round-trip fuzzer (`FOCUS=SecurityCenterResourceValueConfig go test -v ./pkg/fuzztesting/fuzztests -run TestFocusedMappers -tags=fuzztests`) and all repository linter and apichecks tests.
+- **Real-GCP Execution**:
+  - Live execution against real GCP recorded with `RECORD_AUDIT_PROBE=1 ./hack/record-gcp` using project-scoped tag dependencies and `roles/securitycenter.resourceValueConfigsEditor`. Both fixtures passed all 7 validation checks in `_http_report.md`.
 
-
-
+### [2026-12-13] SecurityCenterResourceValueConfig Greenfield Step 3 MockGCP and Alignment
+- **Context**: Greenfield Step 3 MockGCP and Alignment for `SecurityCenterResourceValueConfig`.
+- **Implementation**:
+  1. Implemented `ResourceValueConfig` CRUD and batch create methods (`BatchCreateResourceValueConfigs`, `GetResourceValueConfig`, `UpdateResourceValueConfig`, `DeleteResourceValueConfig`, `ListResourceValueConfigs`) in `mockgcp/mocksecuritycenter/resourcevalueconfig.go`.
+  2. Registered `SecurityCenterResourceValueConfig` in `config/tests/samples/create/harness.go` under supported MockGCP GroupKinds.
+  3. Added timestamp normalizations for `.resourceValueConfigs[].createTime` and `.resourceValueConfigs[].updateTime` in `mockgcp/mocksecuritycenter/normalize.go`.
+  4. Executed `hack/compare-mock` to generate `_http_mock.log` files for both `securitycenterresourcevalueconfig-minimal` and `securitycenterresourcevalueconfig-maximal`.
+  5. Verified zero log discrepancies with `TestGoldenLogAlignment` and verified all 12 fixtures passed `./dev/ci/presubmits/tests-e2e-fixtures-suite securitycenter`.
 
