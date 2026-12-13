@@ -1,0 +1,18 @@
+apiVersion: iam.cnrm.cloud.google.com/v1alpha1
+kind: IAMPrincipalAccessBoundaryPolicy
+metadata:
+  name: iampabpolicy-max-${uniqueId}
+spec:
+  organizationRef:
+    external: organizations/${TEST_ORG_ID}
+  location: global
+  displayName: Updated Maximal PAB Policy ${uniqueId}
+  annotations:
+    kcc-test: "updated"
+  details:
+    enforcementVersion: "2"
+    rules:
+      - description: Updated first rule
+        resources:
+          - //cloudresourcemanager.googleapis.com/projects/${projectId}
+        effect: ALLOW

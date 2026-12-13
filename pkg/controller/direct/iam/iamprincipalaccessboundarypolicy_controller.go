@@ -25,6 +25,7 @@ import (
 	"strings"
 
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/iam/v1alpha1"
+	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/config"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/common"
@@ -61,6 +62,9 @@ func (m *modelPrincipalAccessBoundaryPolicy) AdapterForObject(ctx context.Contex
 	obj := &krm.IAMPrincipalAccessBoundaryPolicy{}
 	if err := runtime.DefaultUnstructuredConverter.FromUnstructured(u.Object, &obj); err != nil {
 		return nil, fmt.Errorf("error converting to %T: %w", obj, err)
+	}
+	if err := common.NormalizeGreenfieldReferences(ctx, reader, obj, nil); err != nil {
+		return nil, err
 	}
 	i, err := obj.GetIdentity(ctx, reader)
 	if err != nil {
@@ -201,6 +205,7 @@ func (a *PrincipalAccessBoundaryPolicyAdapter) Update(ctx context.Context, updat
 		report.Object = updateOp.GetUnstructured()
 		structuredreporting.ReportDiff(ctx, report)
 		resource.Name = a.id.String()
+		resource.Etag = a.actual.Etag
 		req := &iampb.UpdatePrincipalAccessBoundaryPolicyRequest{
 			UpdateMask:                    updateMask,
 			PrincipalAccessBoundaryPolicy: resource,
@@ -239,6 +244,8 @@ func (a *PrincipalAccessBoundaryPolicyAdapter) Export(ctx context.Context) (*uns
 	if mapCtx.Err() != nil {
 		return nil, mapCtx.Err()
 	}
+	obj.Spec.OrganizationRef = &refsv1beta1.OrganizationRef{External: "organizations/" + a.id.Organization}
+	obj.Spec.Location = direct.LazyPtr(a.id.Location)
 	uObj, err := runtime.DefaultUnstructuredConverter.ToUnstructured(obj)
 	if err != nil {
 		return nil, err
