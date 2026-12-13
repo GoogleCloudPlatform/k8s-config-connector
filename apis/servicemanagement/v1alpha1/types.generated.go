@@ -1856,12 +1856,15 @@ type Rollout struct {
 type Rollout_DeleteServiceStrategy struct {
 }
 
+/* found existing non-generated go type "Rollout_TrafficPercentStrategy", skipping
+
 // +kcc:proto=google.api.servicemanagement.v1.Rollout.TrafficPercentStrategy
 type Rollout_TrafficPercentStrategy struct {
 
 	// TODO: percentages: unsupported map type with key string and value double
 
 }
+*/
 
 // +kcc:proto=google.protobuf.Any
 type Any struct {

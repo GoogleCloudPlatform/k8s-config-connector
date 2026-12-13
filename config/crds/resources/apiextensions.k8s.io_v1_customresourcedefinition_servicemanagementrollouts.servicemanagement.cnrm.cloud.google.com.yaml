@@ -63,10 +63,6 @@ spec:
             description: ServiceManagementRolloutSpec defines the desired state of
               ServiceManagementRollout
             properties:
-              deleteServiceStrategy:
-                description: The strategy associated with a rollout to delete a `ManagedService`.
-                  Readonly.
-                type: object
               parentRef:
                 description: The ServiceManagementManagedService that this Rollout
                   belongs to.
@@ -107,6 +103,58 @@ spec:
               trafficPercentStrategy:
                 description: Google Service Control selects service configurations
                   based on traffic percentage.
+                properties:
+                  percentages:
+                    description: Maps service configuration to their corresponding
+                      traffic percentage. Key is the service configuration ID or reference,
+                      Value is the traffic percentage. The sum of all percentages
+                      must equal 100.0.
+                    items:
+                      properties:
+                        percentage:
+                          description: Traffic percentage for this configuration,
+                            formatted as a string (e.g. "100.0" or "50.0"). Must be
+                            greater than 0.0 and the sum of all percentages must equal
+                            100.0.
+                          type: string
+                        serviceConfigRef:
+                          description: The ServiceManagementService configuration
+                            to route traffic to.
+                          oneOf:
+                          - not:
+                              required:
+                              - external
+                            required:
+                            - name
+                          - not:
+                              anyOf:
+                              - required:
+                                - name
+                              - required:
+                                - namespace
+                            required:
+                            - external
+                          properties:
+                            external:
+                              description: A reference to an externally managed ServiceManagementService
+                                resource. Should be in the format "services/{{serviceID}}/configs/{{configID}}".
+                              type: string
+                            name:
+                              description: The name of a ServiceManagementService
+                                resource.
+                              type: string
+                            namespace:
+                              description: The namespace of a ServiceManagementService
+                                resource.
+                              type: string
+                          type: object
+                      required:
+                      - percentage
+                      - serviceConfigRef
+                      type: object
+                    type: array
+                required:
+                - percentages
                 type: object
             required:
             - parentRef
@@ -163,6 +211,10 @@ spec:
                   createdBy:
                     description: The user who created the Rollout. Readonly.
                     type: string
+                  deleteServiceStrategy:
+                    description: The strategy associated with a rollout to delete
+                      a `ManagedService`. Readonly.
+                    type: object
                   status:
                     description: The status of this rollout. Readonly. In case of
                       a failed rollout, the system will automatically rollback to

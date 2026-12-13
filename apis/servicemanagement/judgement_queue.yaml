@@ -124,8 +124,8 @@ entries:
     reason: unsupported-field-type
     detail: unsupported map type with key string and value double
     status: resolved
-    resolution: deferred
-    note: map[string]float64 is unsupported by generator; deferred pending generator support
+    resolution: edited
+    note: modeled percentages as []Rollout_TrafficPercentage with serviceConfigRef (*ServiceManagementServiceRef) and percentage (*string)
   - kind: ServiceManagementService
     group: servicemanagement.cnrm.cloud.google.com
     reason: untriaged-bulk-generation

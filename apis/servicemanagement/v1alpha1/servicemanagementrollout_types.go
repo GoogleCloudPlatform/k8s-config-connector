@@ -42,11 +42,28 @@ type ServiceManagementRolloutSpec struct {
 	//  traffic percentage.
 	// +kcc:proto:field=google.api.servicemanagement.v1.Rollout.traffic_percent_strategy
 	TrafficPercentStrategy *Rollout_TrafficPercentStrategy `json:"trafficPercentStrategy,omitempty"`
+}
 
-	// The strategy associated with a rollout to delete a `ManagedService`.
-	//  Readonly.
-	// +kcc:proto:field=google.api.servicemanagement.v1.Rollout.delete_service_strategy
-	DeleteServiceStrategy *Rollout_DeleteServiceStrategy `json:"deleteServiceStrategy,omitempty"`
+// Rollout_TrafficPercentStrategy specifies how percentage of traffic is directed to different service configurations.
+// +kcc:proto=google.api.servicemanagement.v1.Rollout.TrafficPercentStrategy
+type Rollout_TrafficPercentStrategy struct {
+	// Maps service configuration to their corresponding traffic percentage.
+	// Key is the service configuration ID or reference, Value is the traffic percentage.
+	// The sum of all percentages must equal 100.0.
+	// +kcc:proto:field=google.api.servicemanagement.v1.Rollout.TrafficPercentStrategy.percentages
+	// +required
+	Percentages []Rollout_TrafficPercentage `json:"percentages"`
+}
+
+type Rollout_TrafficPercentage struct {
+	// The ServiceManagementService configuration to route traffic to.
+	// +required
+	ServiceConfigRef *ServiceManagementServiceRef `json:"serviceConfigRef"`
+
+	// Traffic percentage for this configuration, formatted as a string (e.g. "100.0" or "50.0").
+	// Must be greater than 0.0 and the sum of all percentages must equal 100.0.
+	// +required
+	Percentage *string `json:"percentage"`
 }
 
 // ServiceManagementRolloutStatus defines the config connector machine state of ServiceManagementRollout
@@ -81,6 +98,11 @@ type ServiceManagementRolloutObservedState struct {
 	//  version. Readonly.
 	// +kcc:proto:field=google.api.servicemanagement.v1.Rollout.status
 	Status *string `json:"status,omitempty"`
+
+	// The strategy associated with a rollout to delete a `ManagedService`.
+	//  Readonly.
+	// +kcc:proto:field=google.api.servicemanagement.v1.Rollout.delete_service_strategy
+	DeleteServiceStrategy *Rollout_DeleteServiceStrategy `json:"deleteServiceStrategy,omitempty"`
 }
 
 // +genclient
