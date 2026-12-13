@@ -62,14 +62,24 @@ func (m *modelModel) AdapterForObject(ctx context.Context, op *directbase.Adapte
 	if err := runtime.DefaultUnstructuredConverter.FromUnstructured(u.Object, &obj); err != nil {
 		return nil, fmt.Errorf("error converting to %T: %w", obj, err)
 	}
-	i, err := obj.GetIdentity(ctx, reader)
-	if err != nil {
-		return nil, err
-	}
-	id := i.(*krm.RetailModelIdentity)
 
-	if err := common.NormalizeGreenfieldReferences(ctx, reader, obj, nil); err != nil {
-		return nil, fmt.Errorf("normalizing references: %w", err)
+	var id *krm.RetailModelIdentity
+	if !u.GetDeletionTimestamp().IsZero() && obj.Status.ExternalRef != nil && *obj.Status.ExternalRef != "" {
+		id = &krm.RetailModelIdentity{}
+		if err := id.FromExternal(*obj.Status.ExternalRef); err != nil {
+			id = nil
+		}
+	}
+	if id == nil {
+		if err := common.NormalizeGreenfieldReferences(ctx, reader, obj, nil); err != nil {
+			return nil, fmt.Errorf("normalizing references: %w", err)
+		}
+
+		i, err := obj.GetIdentity(ctx, reader)
+		if err != nil {
+			return nil, err
+		}
+		id = i.(*krm.RetailModelIdentity)
 	}
 
 	// Get retail GCP client
@@ -130,7 +140,8 @@ var _ directbase.Adapter = &ModelAdapter{}
 func (a *ModelAdapter) Find(ctx context.Context) (bool, error) {
 	log := klog.FromContext(ctx)
 	log.V(2).Info("getting Model", "name", a.id)
-	if !a.id.HasIdentitySpecified() {
+
+	if a.id.Model == "" {
 		return false, nil
 	}
 
@@ -160,6 +171,7 @@ func (a *ModelAdapter) Create(ctx context.Context, createOp *directbase.CreateOp
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
+	resource.Name = a.id.String()
 
 	req := &retailpb.CreateModelRequest{
 		Parent: a.id.ParentString(),
@@ -180,11 +192,6 @@ func (a *ModelAdapter) Create(ctx context.Context, createOp *directbase.CreateOp
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
-	parsedID := &krm.RetailModelIdentity{}
-	if err := parsedID.FromExternal(created.Name); err != nil {
-		return err
-	}
-	a.id.Model = parsedID.Model
 	status.ExternalRef = direct.LazyPtr(a.id.String())
 	return createOp.UpdateStatus(ctx, status, nil)
 }
