@@ -56,10 +56,15 @@ func networkServicesGatewayFuzzer() fuzztesting.KRMFuzzer {
 	// - .routing_mode         (unimplemented/not yet triaged)
 
 	f.SpecField(".addresses")
+	f.SpecField(".certificate_urls")
 	f.SpecField(".description")
+	f.SpecField(".gateway_security_policy")
+	f.SpecField(".network")
 	f.SpecField(".ports")
+	f.SpecField(".routing_mode")
 	f.SpecField(".scope")
 	f.SpecField(".server_tls_policy")
+	f.SpecField(".subnetwork")
 	f.SpecField(".type")
 
 	f.StatusField(".self_link")
@@ -69,13 +74,8 @@ func networkServicesGatewayFuzzer() fuzztesting.KRMFuzzer {
 	f.Unimplemented_Identity(".name")
 	f.Unimplemented_LabelsAnnotations(".labels")
 
-	f.Unimplemented_NotYetTriaged(".certificate_urls")
-	f.Unimplemented_NotYetTriaged(".gateway_security_policy")
-	f.Unimplemented_NotYetTriaged(".network")
-	f.Unimplemented_NotYetTriaged(".subnetwork")
 	f.Unimplemented_NotYetTriaged(".ip_version")
 	f.Unimplemented_NotYetTriaged(".envoy_headers")
-	f.Unimplemented_NotYetTriaged(".routing_mode")
 	f.Unimplemented_NotYetTriaged(".all_ports")
 	f.Unimplemented_NotYetTriaged(".allow_global_access")
 

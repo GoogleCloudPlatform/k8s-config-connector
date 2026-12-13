@@ -19,10 +19,14 @@
 package v1beta1
 
 import (
+	certificatemanagerv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/certificatemanager/v1beta1"
+	refs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/compute/refs"
+	computev1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/compute/v1beta1"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/networksecurity/v1alpha1"
 	networksecurityv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/networksecurity/v1beta1"
 	networkservicesv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/networkservices/v1alpha1"
-	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs"
-	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
+	apisrefs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs"
+	k8sv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
 )
 
@@ -754,9 +758,24 @@ func (in *NetworkServicesGatewaySpec) DeepCopyInto(out *NetworkServicesGatewaySp
 		*out = make([]string, len(*in))
 		copy(*out, *in)
 	}
+	if in.CertificateRefs != nil {
+		in, out := &in.CertificateRefs, &out.CertificateRefs
+		*out = make([]certificatemanagerv1beta1.CertificateManagerCertificateRef, len(*in))
+		copy(*out, *in)
+	}
 	if in.Description != nil {
 		in, out := &in.Description, &out.Description
 		*out = new(string)
+		**out = **in
+	}
+	if in.GatewaySecurityPolicyRef != nil {
+		in, out := &in.GatewaySecurityPolicyRef, &out.GatewaySecurityPolicyRef
+		*out = new(v1alpha1.NetworkSecurityGatewaySecurityPolicyRef)
+		**out = **in
+	}
+	if in.NetworkRef != nil {
+		in, out := &in.NetworkRef, &out.NetworkRef
+		*out = new(refs.ComputeNetworkRef)
 		**out = **in
 	}
 	if in.Ports != nil {
@@ -766,7 +785,7 @@ func (in *NetworkServicesGatewaySpec) DeepCopyInto(out *NetworkServicesGatewaySp
 	}
 	if in.ProjectRef != nil {
 		in, out := &in.ProjectRef, &out.ProjectRef
-		*out = new(refs.ProjectRef)
+		*out = new(apisrefs.ProjectRef)
 		**out = **in
 	}
 	if in.ResourceID != nil {
@@ -774,9 +793,19 @@ func (in *NetworkServicesGatewaySpec) DeepCopyInto(out *NetworkServicesGatewaySp
 		*out = new(string)
 		**out = **in
 	}
+	if in.RoutingMode != nil {
+		in, out := &in.RoutingMode, &out.RoutingMode
+		*out = new(string)
+		**out = **in
+	}
 	if in.ServerTlsPolicyRef != nil {
 		in, out := &in.ServerTlsPolicyRef, &out.ServerTlsPolicyRef
 		*out = new(networksecurityv1beta1.NetworkSecurityServerTLSPolicyRef)
+		**out = **in
+	}
+	if in.SubnetworkRef != nil {
+		in, out := &in.SubnetworkRef, &out.SubnetworkRef
+		*out = new(computev1beta1.ComputeSubnetworkRef)
 		**out = **in
 	}
 	if in.Type != nil {
@@ -801,7 +830,7 @@ func (in *NetworkServicesGatewayStatus) DeepCopyInto(out *NetworkServicesGateway
 	*out = *in
 	if in.Conditions != nil {
 		in, out := &in.Conditions, &out.Conditions
-		*out = make([]v1alpha1.Condition, len(*in))
+		*out = make([]k8sv1alpha1.Condition, len(*in))
 		copy(*out, *in)
 	}
 	if in.ObservedGeneration != nil {
@@ -963,7 +992,7 @@ func (in *NetworkServicesHTTPRouteStatus) DeepCopyInto(out *NetworkServicesHTTPR
 	*out = *in
 	if in.Conditions != nil {
 		in, out := &in.Conditions, &out.Conditions
-		*out = make([]v1alpha1.Condition, len(*in))
+		*out = make([]k8sv1alpha1.Condition, len(*in))
 		copy(*out, *in)
 	}
 	if in.ObservedGeneration != nil {

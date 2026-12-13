@@ -163,6 +163,12 @@ func (s *NetworkServicesServer) UpdateGateway(ctx context.Context, req *pb.Updat
 				obj.Type = req.GetGateway().GetType()
 			case "scope":
 				obj.Scope = req.GetGateway().GetScope()
+			case "gateway_security_policy", "gatewaySecurityPolicy":
+				obj.GatewaySecurityPolicy = req.GetGateway().GetGatewaySecurityPolicy()
+			case "certificate_urls", "certificateUrls":
+				obj.CertificateUrls = req.GetGateway().GetCertificateUrls()
+			case "routing_mode", "routingMode":
+				obj.RoutingMode = req.GetGateway().GetRoutingMode()
 			default:
 				return nil, status.Errorf(codes.InvalidArgument, "update_mask path %q not valid", path)
 			}

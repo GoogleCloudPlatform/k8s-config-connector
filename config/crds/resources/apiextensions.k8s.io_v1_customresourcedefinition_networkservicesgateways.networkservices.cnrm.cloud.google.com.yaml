@@ -75,13 +75,120 @@ spec:
                 items:
                   type: string
                 type: array
+              certificateRefs:
+                description: Optional. A fully-qualified Certificates URL reference.
+                  The proxy presents a Certificate (selected based on SNI) when establishing
+                  a TLS connection. This feature only applies to gateways of type
+                  'SECURE_WEB_GATEWAY'.
+                items:
+                  description: CertificateManagerCertificateRef is a reference to
+                    a CertificateManagerCertificate.
+                  oneOf:
+                  - not:
+                      required:
+                      - external
+                    required:
+                    - name
+                  - not:
+                      anyOf:
+                      - required:
+                        - name
+                      - required:
+                        - namespace
+                    required:
+                    - external
+                  properties:
+                    external:
+                      description: A reference to an externally managed CertificateManagerCertificate
+                        resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/certificates/{{certificateID}}".
+                      type: string
+                    name:
+                      description: The name of a CertificateManagerCertificate resource.
+                      type: string
+                    namespace:
+                      description: The namespace of a CertificateManagerCertificate
+                        resource.
+                      type: string
+                  type: object
+                type: array
               description:
                 description: Optional. A free-text description of the resource. Max
                   length 1024 characters.
                 type: string
+              gatewaySecurityPolicyRef:
+                description: |-
+                  Optional. A fully-qualified GatewaySecurityPolicy URL reference.
+                   Defines how a server should apply security policy to inbound
+                   (VM to Proxy) initiated connections.
+
+                   For example:
+                   `projects/*/locations/*/gatewaySecurityPolicies/swg-policy`.
+
+                   This policy is specific to gateways of type 'SECURE_WEB_GATEWAY'.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: A reference to an externally managed NetworkSecurityGatewaySecurityPolicy
+                      resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/gatewaySecurityPolicies/{{gatewaySecurityPolicy}}".
+                    type: string
+                  name:
+                    description: The name of a NetworkSecurityGatewaySecurityPolicy
+                      resource.
+                    type: string
+                  namespace:
+                    description: The namespace of a NetworkSecurityGatewaySecurityPolicy
+                      resource.
+                    type: string
+                type: object
               location:
                 description: Immutable. The location for the resource.
                 type: string
+              networkRef:
+                description: |-
+                  Optional. The relative resource name identifying the VPC network that is
+                   using this configuration. For example:
+                   `projects/*/global/networks/network-1`.
+
+                   Currently, this field is specific to gateways of type 'SECURE_WEB_GATEWAY'.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: A reference to an externally managed ComputeNetwork
+                      resource. Should be in the format "projects/{{projectID}}/global/networks/{{networkID}}".
+                    type: string
+                  name:
+                    description: The name of a ComputeNetwork resource.
+                    type: string
+                  namespace:
+                    description: The namespace of a ComputeNetwork resource.
+                    type: string
+                type: object
               ports:
                 description: Required. One or more ports that the Gateway must receive
                   traffic on. The proxy binds to the ports specified. Gateway listen
@@ -123,6 +230,12 @@ spec:
                   creation and acquisition. When unset, the value of `metadata.name`
                   is used as the default.
                 type: string
+              routingMode:
+                description: 'Optional. The routing mode of the Gateway. This field
+                  is configurable only for gateways of type SECURE_WEB_GATEWAY. This
+                  field is required for gateways of type SECURE_WEB_GATEWAY. Possible
+                  values are: * EXPLICIT_ROUTING_MODE * NEXT_HOP_ROUTING_MODE'
+                type: string
               scope:
                 description: Immutable. Required. Immutable. Scope determines how
                   configuration across multiple Gateway instances are merged. The
@@ -161,6 +274,39 @@ spec:
                   namespace:
                     description: The namespace of a NetworkSecurityServerTLSPolicy
                       resource.
+                    type: string
+                type: object
+              subnetworkRef:
+                description: |-
+                  Optional. The relative resource name identifying the subnetwork in which
+                   this SWG is allocated. For example:
+                   `projects/*/regions/us-central1/subnetworks/network-1`
+
+                   Currently, this field is specific to gateways of type 'SECURE_WEB_GATEWAY".
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: A reference to an externally managed ComputeSubnetwork
+                      resource. Should be in the format "projects/{{projectID}}/regions/{{region}}/subnetworks/{{subnetworkID}}".
+                    type: string
+                  name:
+                    description: The name of a ComputeSubnetwork resource.
+                    type: string
+                  namespace:
+                    description: The namespace of a ComputeSubnetwork resource.
                     type: string
                 type: object
               type:

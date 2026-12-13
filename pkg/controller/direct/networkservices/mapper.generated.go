@@ -935,12 +935,18 @@ func NetworkServicesGatewaySpec_v1beta1_FromProto(mapCtx *direct.MapContext, in 
 	out.Scope = in.GetScope()
 	// MISSING: ServerTLSPolicy
 	// MISSING: CertificateUrls
-	// MISSING: GatewaySecurityPolicy
-	// MISSING: Network
-	// MISSING: Subnetwork
+	if in.GetGatewaySecurityPolicy() != "" {
+		out.GatewaySecurityPolicyRef = &krmnetworksecurityv1alpha1.NetworkSecurityGatewaySecurityPolicyRef{External: in.GetGatewaySecurityPolicy()}
+	}
+	if in.GetNetwork() != "" {
+		out.NetworkRef = &krmcomputerefs.ComputeNetworkRef{External: in.GetNetwork()}
+	}
+	if in.GetSubnetwork() != "" {
+		out.SubnetworkRef = &krmcomputev1beta1.ComputeSubnetworkRef{External: in.GetSubnetwork()}
+	}
 	// MISSING: IPVersion
 	// MISSING: EnvoyHeaders
-	// MISSING: RoutingMode
+	out.RoutingMode = direct.Enum_FromProto(mapCtx, in.GetRoutingMode())
 	// MISSING: AllowGlobalAccess
 	return out
 }
@@ -965,12 +971,18 @@ func NetworkServicesGatewaySpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *k
 	out.Scope = NetworkServicesGatewaySpec_Scope_ToProto(mapCtx, in.Scope)
 	// MISSING: ServerTLSPolicy
 	// MISSING: CertificateUrls
-	// MISSING: GatewaySecurityPolicy
-	// MISSING: Network
-	// MISSING: Subnetwork
+	if in.GatewaySecurityPolicyRef != nil {
+		out.GatewaySecurityPolicy = in.GatewaySecurityPolicyRef.External
+	}
+	if in.NetworkRef != nil {
+		out.Network = in.NetworkRef.External
+	}
+	if in.SubnetworkRef != nil {
+		out.Subnetwork = in.SubnetworkRef.External
+	}
 	// MISSING: IPVersion
 	// MISSING: EnvoyHeaders
-	// MISSING: RoutingMode
+	out.RoutingMode = direct.Enum_ToProto[pb.Gateway_RoutingMode](mapCtx, in.RoutingMode)
 	// MISSING: AllowGlobalAccess
 	return out
 }
