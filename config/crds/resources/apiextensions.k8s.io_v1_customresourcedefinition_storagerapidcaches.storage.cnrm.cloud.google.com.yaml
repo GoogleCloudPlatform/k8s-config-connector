@@ -71,8 +71,8 @@ spec:
                 description: 'Immutable. The type of Rapid Cache this represents.
                   Valid values include: ''rapid-cache'' and ''rapid-cache-ultra''.'
                 type: string
-              projectRef:
-                description: The project that this resource belongs to.
+              parentRef:
+                description: The StorageBucket this StorageRapidCache is created under.
                 oneOf:
                 - not:
                     required:
@@ -89,20 +89,19 @@ spec:
                   - external
                 properties:
                   external:
-                    description: The `projectID` field of a project, when not managed
-                      by Config Connector.
-                    type: string
-                  kind:
-                    description: The kind of the Project resource; optional but must
-                      be `Project` if provided.
+                    description: A reference to an externally managed StorageBucket
+                      resource. Should be in the format "projects/{{projectID}}/buckets/{{bucketID}}".
                     type: string
                   name:
-                    description: The `name` field of a `Project` resource.
+                    description: The name of a StorageBucket resource.
                     type: string
                   namespace:
-                    description: The `namespace` field of a `Project` resource.
+                    description: The namespace of a StorageBucket resource.
                     type: string
                 type: object
+                x-kubernetes-validations:
+                - message: parentRef is immutable
+                  rule: self == oldSelf
               resourceID:
                 description: The StorageRapidCache name. If not given, the metadata.name
                   will be used.
@@ -118,7 +117,7 @@ spec:
                   For example, us-central1-a.
                 type: string
             required:
-            - projectRef
+            - parentRef
             type: object
           status:
             description: StorageRapidCacheStatus defines the config connector machine
