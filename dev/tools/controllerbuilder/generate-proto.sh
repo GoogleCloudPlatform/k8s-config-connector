@@ -3743,6 +3743,51 @@ if idx != -1:
 '
 fi
 
+if ! grep -q "NodePoolMaintenancePolicy" google/container/v1/cluster_service.proto; then
+  python3 -c '
+for proto_file in ["google/container/v1/cluster_service.proto", "google/container/v1beta1/cluster_service.proto"]:
+    with open(proto_file, "r") as f:
+        content = f.read()
+
+    target = "  BestEffortProvisioning best_effort_provisioning = 113;\n}"
+    replacement = """  BestEffortProvisioning best_effort_provisioning = 113;
+
+  // NodePoolMaintenancePolicy defines the maintenance policy for the node pool.
+  message NodePoolMaintenancePolicy {
+    // ExclusionUntilEndOfSupport defines the maintenance exclusion for the node pool.
+    message ExclusionUntilEndOfSupport {
+      // Optional. Indicates whether the exclusion is enabled.
+      bool enabled = 1 [(google.api.field_behavior) = OPTIONAL];
+
+      // Output only. The start time of the maintenance exclusion.
+      google.protobuf.Timestamp start_time = 2 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+      // Output only. The end time of the maintenance exclusion.
+      google.protobuf.Timestamp end_time = 3 [(google.api.field_behavior) = OUTPUT_ONLY];
+    }
+
+    // Optional. The exclusion until end of support for the node pool.
+    ExclusionUntilEndOfSupport exclusion_until_end_of_support = 1 [(google.api.field_behavior) = OPTIONAL];
+  }
+
+  // Optional. Specifies the maintenance policy for the node pool.
+  NodePoolMaintenancePolicy maintenance_policy = 118 [(google.api.field_behavior) = OPTIONAL];
+}"""
+    content = content.replace(target, replacement, 1)
+
+    target_update = "  BootDisk boot_disk = 47;\n}"
+    replacement_update = """  BootDisk boot_disk = 47;
+
+  // Optional. Specifies the maintenance policy for the node pool.
+  NodePool.NodePoolMaintenancePolicy maintenance_policy = 52 [(google.api.field_behavior) = OPTIONAL];
+}"""
+    content = content.replace(target_update, replacement_update, 1)
+
+    with open(proto_file, "w") as f:
+        f.write(content)
+'
+fi
+
 if (which protoc); then
     echo "Found protoc version $(protoc --version)"
 else

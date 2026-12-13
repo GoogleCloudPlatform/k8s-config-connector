@@ -479,6 +479,36 @@ go run . --file ${REPO_ROOT}/mockgcp/third_party/googleapis/google/container/v1b
   EndTimeBehavior end_time_behavior = 2;
 EOF
 
+go run . --file ${REPO_ROOT}/mockgcp/third_party/googleapis/google/container/v1beta1/cluster_service.proto --message NodePool --mode append <<'EOF'
+
+  // NodePoolMaintenancePolicy defines the maintenance policy for the node pool.
+  message NodePoolMaintenancePolicy {
+    // ExclusionUntilEndOfSupport defines the maintenance exclusion for the node pool.
+    message ExclusionUntilEndOfSupport {
+      // Optional. Indicates whether the exclusion is enabled.
+      bool enabled = 1 [(google.api.field_behavior) = OPTIONAL];
+
+      // Output only. The start time of the maintenance exclusion.
+      google.protobuf.Timestamp start_time = 2 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+      // Output only. The end time of the maintenance exclusion.
+      google.protobuf.Timestamp end_time = 3 [(google.api.field_behavior) = OUTPUT_ONLY];
+    }
+
+    // Optional. The exclusion until end of support for the node pool.
+    ExclusionUntilEndOfSupport exclusion_until_end_of_support = 1 [(google.api.field_behavior) = OPTIONAL];
+  }
+
+  // Optional. Specifies the maintenance policy for the node pool.
+  NodePoolMaintenancePolicy maintenance_policy = 118 [(google.api.field_behavior) = OPTIONAL];
+EOF
+
+go run . --file ${REPO_ROOT}/mockgcp/third_party/googleapis/google/container/v1beta1/cluster_service.proto --message UpdateNodePoolRequest --mode append <<'EOF'
+
+  // Optional. Specifies the maintenance policy for the node pool.
+  NodePool.NodePoolMaintenancePolicy maintenance_policy = 52 [(google.api.field_behavior) = OPTIONAL];
+EOF
+
 
 
 # ResourceManager v1 patches - temporarily switching to proto3 because patch-proto has issues with proto2

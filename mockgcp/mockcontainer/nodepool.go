@@ -18,11 +18,13 @@ import (
 	"context"
 	"fmt"
 	"strings"
+	"time"
 
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/encoding/prototext"
 	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/types/known/timestamppb"
 	"k8s.io/klog/v2"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/common/projects"
@@ -265,6 +267,16 @@ func (s *ClusterManagerV1) populateNodePoolDefaults(project *projects.ProjectDat
 		}
 	}
 
+	if obj.GetMaintenancePolicy().GetExclusionUntilEndOfSupport() != nil {
+		now := time.Now()
+		if obj.MaintenancePolicy.ExclusionUntilEndOfSupport.StartTime == nil {
+			obj.MaintenancePolicy.ExclusionUntilEndOfSupport.StartTime = timestamppb.New(now)
+		}
+		if obj.MaintenancePolicy.ExclusionUntilEndOfSupport.EndTime == nil {
+			obj.MaintenancePolicy.ExclusionUntilEndOfSupport.EndTime = timestamppb.New(now.AddDate(1, 0, 0))
+		}
+	}
+
 	return nil
 }
 
@@ -489,6 +501,27 @@ func (s *ClusterManagerV1) UpdateNodePool(ctx context.Context, req *pb.UpdateNod
 		obj.Config.ContainerdConfig = update.ContainerdConfig
 		update.ContainerdConfig = nil
 	}
+	if update.MaintenancePolicy != nil {
+		if obj.MaintenancePolicy == nil {
+			obj.MaintenancePolicy = &pb.NodePool_NodePoolMaintenancePolicy{}
+		}
+		if update.MaintenancePolicy.ExclusionUntilEndOfSupport != nil {
+			if obj.MaintenancePolicy.ExclusionUntilEndOfSupport == nil {
+				obj.MaintenancePolicy.ExclusionUntilEndOfSupport = &pb.NodePool_NodePoolMaintenancePolicy_ExclusionUntilEndOfSupport{}
+			}
+			obj.MaintenancePolicy.ExclusionUntilEndOfSupport.Enabled = update.MaintenancePolicy.ExclusionUntilEndOfSupport.Enabled
+			now := time.Now()
+			if obj.MaintenancePolicy.ExclusionUntilEndOfSupport.StartTime == nil {
+				obj.MaintenancePolicy.ExclusionUntilEndOfSupport.StartTime = timestamppb.New(now)
+			}
+			if obj.MaintenancePolicy.ExclusionUntilEndOfSupport.EndTime == nil {
+				obj.MaintenancePolicy.ExclusionUntilEndOfSupport.EndTime = timestamppb.New(now.AddDate(1, 0, 0))
+			}
+		} else {
+			obj.MaintenancePolicy.ExclusionUntilEndOfSupport = nil
+		}
+		update.MaintenancePolicy = nil
+	}
 
 	// TODO: Support more updates!
 
@@ -505,6 +538,9 @@ func (s *ClusterManagerV1) UpdateNodePool(ctx context.Context, req *pb.UpdateNod
 		OperationType: pb.Operation_UPGRADE_NODES,
 		Status:        pb.Operation_PENDING,
 		TargetLink:    buildSelfLink(ctx, AsZonalLink(name.LinkWithNumber())),
+	}
+	if req.MaintenancePolicy != nil {
+		op.OperationType = pb.Operation_UPDATE_CLUSTER
 	}
 	return s.startLRO(ctx, name.Project, op, func() (proto.Message, error) {
 		return obj, nil

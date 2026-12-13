@@ -107,6 +107,10 @@ func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcp
 			// TPM Bootstrap Certificate Expiration Timestamp
 			case strings.HasSuffix(path, ".kubeletCertInfo.tpmBootstrapCertExpireTime"):
 				replacements.ReplaceStringValue(value, mockgcpregistry.PlaceholderTimestamp)
+			// NodePool Maintenance Policy Exclusion Timestamps
+			case strings.HasSuffix(path, ".exclusionUntilEndOfSupport.startTime") ||
+				strings.HasSuffix(path, ".exclusionUntilEndOfSupport.endTime"):
+				replacements.ReplaceStringValue(value, mockgcpregistry.PlaceholderTimestamp)
 			// GKE DNS Endpoint
 			case path == ".controlPlaneEndpointsConfig.dnsEndpointConfig.endpoint":
 				dnsEndpointRegex := regexp.MustCompile(`gke-[a-f0-9]{40}`)
