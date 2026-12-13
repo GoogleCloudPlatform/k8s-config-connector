@@ -47,6 +47,9 @@ Options:
   --base-ref <git-ref>     Base git ref for the old controller/CRDs (default: auto-detect
                            refs/factory/pr/base, upstream/master, or origin/master)
   --target <real|mock>     GCP target: real (default, authoritative) or mock (fast local)
+  --reconciler <mode>      Reconciler mode: default (TF default) or direct (injects
+                           alpha.cnrm.cloud.google.com/reconciler: direct on --kind
+                           to test the Direct path on dual-controller resources)
   --state-into-spec <val>  Optional namespace annotation value (e.g. merge; default is
                            v1beta1 absent via StateIntoSpecDefaultValueV1Beta1)
   --crd-files <csv>        Comma-separated new CRD YAML files to apply on upgrade
@@ -63,6 +66,7 @@ KIND=""
 FIXTURE_DIR=""
 BASE_REF=""
 TARGET="real"
+RECONCILER="default"
 STATE_INTO_SPEC=""
 CRD_FILES_CSV=""
 WAIT_TIMEOUT=900
@@ -75,6 +79,7 @@ while [[ $# -gt 0 ]]; do
     --fixture) FIXTURE_DIR="$2"; shift 2 ;;
     --base-ref) BASE_REF="$2"; shift 2 ;;
     --target) TARGET="$2"; shift 2 ;;
+    --reconciler) RECONCILER="$2"; shift 2 ;;
     --state-into-spec) STATE_INTO_SPEC="$2"; shift 2 ;;
     --crd-files) CRD_FILES_CSV="$2"; shift 2 ;;
     --timeout) WAIT_TIMEOUT="$2"; shift 2 ;;
@@ -92,6 +97,10 @@ if [[ -z "${KIND}" || -z "${FIXTURE_DIR}" ]]; then
 fi
 if [[ "${TARGET}" != "real" && "${TARGET}" != "mock" ]]; then
   echo "ERROR: --target must be 'real' or 'mock' (got '${TARGET}')" >&2
+  exit 2
+fi
+if [[ "${RECONCILER}" != "default" && "${RECONCILER}" != "direct" ]]; then
+  echo "ERROR: --reconciler must be 'default' or 'direct' (got '${RECONCILER}')" >&2
   exit 2
 fi
 
@@ -226,7 +235,7 @@ wait_for_file() {
 }
 
 render_manifest() {
-  local src="$1" dst="$2"
+  local src="$1" dst="$2" reconciler="${3:-default}"
   python3 -B "${SCRIPT_DIR}/helpers.py" render \
     --src "${src}" \
     --dst "${dst}" \
@@ -235,7 +244,9 @@ render_manifest() {
     --project-number "${GCP_PROJECT_NUMBER}" \
     --test-org-id "${TEST_ORG_ID:-}" \
     --test-folder-id "${TEST_FOLDER_ID:-}" \
-    --test-billing-account-id "${TEST_BILLING_ACCOUNT_ID:-}"
+    --test-billing-account-id "${TEST_BILLING_ACCOUNT_ID:-}" \
+    --reconciler "${reconciler}" \
+    --kind "${KIND}"
 }
 
 # Wait until every object in a rendered YAML manifest reaches Ready=True with
@@ -294,7 +305,7 @@ check_object_ready() {
 }
 
 log "=== TF Field Backward-Compatibility Upgrade Test ==="
-log "kind=${KIND} target=${TARGET} base=${BASE_SHA} head=${HEAD_SHA}"
+log "kind=${KIND} target=${TARGET} reconciler=${RECONCILER} base=${BASE_SHA} head=${HEAD_SHA}"
 log "fixture=${FIXTURE_DIR} run_dir=${RUN_DIR}"
 
 # 1. Resolve target GCP project & credentials.
@@ -455,8 +466,8 @@ if [[ -f "${FIXTURE_DIR}/dependencies.yaml" ]]; then
 fi
 
 APPLIED_PRIMARY="${RUN_DIR}/rendered/create.yaml"
-render_manifest "${FIXTURE_DIR}/create.yaml" "${APPLIED_PRIMARY}"
-log "Phase 1: applying create.yaml (without new field)..."
+render_manifest "${FIXTURE_DIR}/create.yaml" "${APPLIED_PRIMARY}" "${RECONCILER}"
+log "Phase 1: applying create.yaml (without new field, reconciler=${RECONCILER})..."
 kubectl --kubeconfig "${KUBECONFIG}" -n "${NAMESPACE}" apply -f "${APPLIED_PRIMARY}" >>"${RUN_DIR}/k8s/phase1-create-apply.txt" 2>&1
 wait_manifest_ready "${APPLIED_PRIMARY}" "phase1"
 
@@ -509,6 +520,10 @@ log "Phase 2: patched ${PRIMARY_REF} (post-touch rv=${POST_TOUCH_RV}); waiting f
 # Deterministically wait for OnReconcileEnd from new-kcc-runner for PRIMARY_REF
 # at or after TOUCH_UTC with resourceVersion >= POST_TOUCH_RV. Never abort
 # before analyze.py and REPORT.md are written.
+EXPECTED_RECONCILER=""
+if [[ "${RECONCILER}" == "direct" ]]; then
+  EXPECTED_RECONCILER="direct"
+fi
 PHASE2_STATUS_RC=0
 PHASE2_RECONCILE_NOTE=""
 set +e
@@ -519,6 +534,7 @@ RECONCILE_EVENT="$(python3 -B "${SCRIPT_DIR}/helpers.py" wait-reconcile \
   --name "${PRIMARY_NAME}" \
   --after "${TOUCH_UTC}" \
   --min-rv "${POST_TOUCH_RV}" \
+  --expected-reconciler "${EXPECTED_RECONCILER}" \
   --timeout "${WAIT_TIMEOUT}" \
   --pid "${NEW_MGR_PID}" 2>"${RUN_DIR}/phase2-wait.err")"
 WAIT_RC=$?
@@ -563,11 +579,17 @@ if [[ "${PHASE2_STATUS_RC}" -ne 0 || "${ANALYZE_RC}" -ne 0 ]]; then
   FINAL_RC=1
 fi
 
+ACTUAL_RECONCILER="$(echo "${RECONCILE_EVENT}" | jq -r '.reconciler // empty' 2>/dev/null || true)"
+if [[ -z "${ACTUAL_RECONCILER}" ]]; then
+  ACTUAL_RECONCILER="${RECONCILER}"
+fi
+
 {
   echo "# TF Field Backward-Compatibility Upgrade Report"
   echo ""
   echo "- **Kind:** \`${KIND}\`"
   echo "- **Primary resource:** \`${PRIMARY_REF}\`"
+  echo "- **Reconciler:** \`${ACTUAL_RECONCILER}\` (requested: \`${RECONCILER}\`)"
   echo "- **Fixture:** \`${FIXTURE_DIR}\`"
   echo "- **Target:** \`${TARGET}\` (project: \`${GCP_PROJECT_ID}\`)"
   echo "- **Base SHA (old controller):** \`${BASE_SHA}\`"
@@ -592,6 +614,7 @@ if [[ "${TARGET}" == "real" && "${FINAL_RC}" -eq 0 ]]; then
     MARKER_PAYLOAD="$(jq -n \
       --arg logName "projects/${GCP_PROJECT_ID}/logs/kcc-e2e-actuation-audit" \
       --arg kind "${KIND}" \
+      --arg reconciler "${ACTUAL_RECONCILER}" \
       --arg fixture "${FIXTURE_DIR#${REPO_ROOT}/}" \
       --arg baseSha "${BASE_SHA}" \
       --arg headSha "${HEAD_SHA}" \
@@ -606,6 +629,7 @@ if [[ "${TARGET}" == "real" && "${FINAL_RC}" -eq 0 ]]; then
           jsonPayload: {
             event: "COMPAT_UPGRADE_VERIFIED",
             kind: $kind,
+            reconciler: $reconciler,
             fixture: $fixture,
             baseSha: $baseSha,
             headSha: $headSha,

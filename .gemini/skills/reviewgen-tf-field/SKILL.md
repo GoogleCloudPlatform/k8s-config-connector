@@ -104,6 +104,7 @@ Inspect `spec.versions[].name` in the Kind's CRD under `config/crds/resources/`:
     1. New controller executed a `GET` read against GCP,
     2. Resource stayed `Ready=True` (`UpToDate`),
     3. **Zero** `Update`/`Patch`/`Put`/`Post`/`Delete` API requests were sent!
+    (For dual-controller non-alpha kinds, `step/tf-field-direct` additionally verifies the Direct opt-in path with `--reconciler direct`.)
 
 ---
 
@@ -121,6 +122,7 @@ If the Kind manages critical data, stateful storage, core networking, compute cl
 If `static_config.go` lists both `ReconcilerTypeTerraform` (default) and `ReconcilerTypeDirect` (supported):
 - Verify `apis/`, direct mappers (`pkg/controller/direct/<service>/`), fuzzer (`_fuzzer.go`), and direct controller `Update()` diffing/field-comparison logic are updated for the new field(s).
 - Verify traffic parity between legacy (`_http_old_controller.log` / `_http_old_controller_mock.log`) and direct (`_http.log` / `_http_mock.log`) logs for the new field(s).
+- In `kcc-tf-field`, `step/tf-field-direct` (`verify-direct`) runs a dedicated review with `.gemini/skills/reviewgen-direct-new-field/SKILL.md`, checks `TestFocusedMappers`, and (for non-alpha CRDs) verifies upgrade backward compatibility on the Direct path (`hack/tf-compat-test/run.sh --reconciler direct --target real`).
 
 ---
 

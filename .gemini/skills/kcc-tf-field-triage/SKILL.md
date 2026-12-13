@@ -36,7 +36,9 @@ Locate:
 The `kcc-tf-field` workflow is **only** for resources whose default controller is Terraform.
 
 Inspect `pkg/controller/resourceconfig/static_config.go`:
-- **`DefaultController: k8s.ReconcilerTypeTerraform`**: PASS. Also record whether `k8s.ReconcilerTypeDirect` is in `SupportedControllers` (dual-controller resource — note this clearly so implementation also aligns direct types/mappers/fuzzers/controller).
+- **`DefaultController: k8s.ReconcilerTypeTerraform`**: PASS.
+  - **Terraform-only** (`Direct` not in `SupportedControllers`): handled by `implement` + `backward-compat`; `verify-direct` auto-skips via `no-change: ok`.
+  - **Dual-controller** (`k8s.ReconcilerTypeDirect` also in `SupportedControllers`): **in scope** when adding fields to the TF default controller — note this clearly so `implement` also aligns Direct types/mappers/fuzzers/controller, `backward-compat` verifies TF upgrade compat, and `verify-direct` runs `.gemini/skills/reviewgen-direct-new-field/SKILL.md` + Direct upgrade compat (`--reconciler direct`). (If the issue explicitly asks for a Direct-only opt-in field without patching Terraform, redirect to `.gemini/skills/add-missing-field/SKILL.md` instead.)
 - **`DefaultController: k8s.ReconcilerTypeDirect`**: **STOP (`blocked`)** — resource already defaults to the Direct controller; use `.gemini/skills/add-missing-field/SKILL.md` instead.
 - **`DefaultController: k8s.ReconcilerTypeDCL`**: **STOP (`blocked`)** — resource uses DCL, not Terraform; migrate to Direct via `kcc-brownfield` first.
 - **Not found in `static_config.go` / no CRD**: **STOP (`blocked`)** — new resource; use `kcc-greenfield`.

@@ -215,6 +215,7 @@ def query_compat_markers(project, start, end, kind=None):
         out.append({
             "timestamp": e.get("timestamp", ""),
             "kind": j.get("kind", ""),
+            "reconciler": j.get("reconciler", ""),
             "fixture": j.get("fixture", ""),
             "baseSha": j.get("baseSha", ""),
             "headSha": j.get("headSha", ""),
@@ -427,7 +428,8 @@ def main():
             o.append(f"- markers: {len(cms)}" + (f", first {min(m['timestamp'] for m in cms)}, last {max(m['timestamp'] for m in cms)}" if cms else ""))
             for m in cms[:10]:
                 o.append(
-                    f"- `{m['timestamp']}` kind=`{m['kind']}` fixture=`{m['fixture']}` "
+                    f"- `{m['timestamp']}` kind=`{m['kind']}` reconciler=`{m.get('reconciler') or 'default'}` "
+                    f"fixture=`{m['fixture']}` "
                     f"base=`{m['baseSha'][:10]}` head=`{m['headSha'][:10]}` "
                     f"phase2=`{m['phase2Start']}..{m['phase2End']}` "
                     f"reads={m['readCount']} mutations={m['mutationCount']}"

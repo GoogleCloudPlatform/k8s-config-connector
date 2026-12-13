@@ -13,7 +13,10 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import json
 import os
+import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -147,6 +150,68 @@ class HelpersTest(unittest.TestCase):
                 helpers.extract_fixture_kinds([create_path]),
                 ["ComputeBackendService", "ComputeHealthCheck"],
             )
+
+    @unittest.skipIf(helpers.yaml is None, "PyYAML not installed")
+    def test_apply_reconciler_annotation_only_targets_matching_kind(self):
+        src = (
+            "apiVersion: compute.cnrm.cloud.google.com/v1beta1\n"
+            "kind: ComputeHealthCheck\n"
+            "metadata:\n"
+            "  name: hc-1\n"
+            "---\n"
+            "apiVersion: compute.cnrm.cloud.google.com/v1beta1\n"
+            "kind: ComputeBackendService\n"
+            "metadata:\n"
+            "  name: bs-1\n"
+            "  annotations:\n"
+            "    existing: keep\n"
+        )
+        # default leaves YAML unchanged
+        self.assertEqual(helpers.apply_reconciler_annotation(src, "ComputeBackendService", "default"), src)
+
+        # direct annotates only ComputeBackendService while preserving existing annotations
+        out = helpers.apply_reconciler_annotation(src, "ComputeBackendService", "direct")
+        docs = list(helpers.yaml.safe_load_all(out))
+        self.assertNotIn("annotations", docs[0]["metadata"])
+        self.assertEqual(docs[1]["metadata"]["annotations"]["existing"], "keep")
+        self.assertEqual(docs[1]["metadata"]["annotations"]["alpha.cnrm.cloud.google.com/reconciler"], "direct")
+
+    def test_wait_reconcile_expected_reconciler_mismatch_exits_4(self):
+        script = os.path.join(os.path.dirname(__file__), "helpers.py")
+        with tempfile.TemporaryDirectory() as td:
+            log_path = os.path.join(td, "reconcile.jsonl")
+            with open(log_path, "w", encoding="utf-8") as f:
+                f.write(json.dumps({
+                    "timestamp": "2026-12-13T07:00:08Z",
+                    "event": "reconcile_end",
+                    "kind": "ComputeBackendService",
+                    "namespace": "ns1",
+                    "name": "bs1",
+                    "resourceVersion": "42",
+                    "reconciler": "tf",
+                }) + "\n")
+            base_cmd = [
+                sys.executable, "-B", script, "wait-reconcile",
+                "--log", log_path,
+                "--kind", "ComputeBackendService",
+                "--namespace", "ns1",
+                "--name", "bs1",
+                "--after", "2026-12-13T07:00:04Z",
+                "--min-rv", "41",
+                "--timeout", "5",
+            ]
+            p_mismatch = subprocess.run(
+                base_cmd + ["--expected-reconciler", "direct"],
+                capture_output=True, text=True,
+            )
+            self.assertEqual(p_mismatch.returncode, 4, p_mismatch.stderr)
+            self.assertIn("expected reconciler 'direct'", p_mismatch.stderr)
+
+            p_match = subprocess.run(
+                base_cmd + ["--expected-reconciler", "tf"],
+                capture_output=True, text=True,
+            )
+            self.assertEqual(p_match.returncode, 0, p_match.stderr)
 
 
 if __name__ == "__main__":

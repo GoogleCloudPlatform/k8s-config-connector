@@ -51,8 +51,9 @@ metadata:
   description: >-
     Add new GCP API field(s) to an existing Terraform-default KCC resource
     Kind in a single grouped PR: TF provider/CRD/types implementation with
-    real-GCP + MockGCP E2E tests and unset-behavior verification, followed by
-    upgrade backward-compatibility verification for non-alpha CRDs.
+    real-GCP + MockGCP E2E tests and unset-behavior verification, upgrade
+    backward-compatibility verification for non-alpha CRDs, and optional Direct
+    controller verification for dual-controller resources.
 spec:
   params:
     - name: kind
@@ -112,10 +113,10 @@ spec:
         {{ .Params.kind }}: Added support for {{ .Params.fields }}.
         ```
 
-    # Step 2: Upgrade backward-compatibility test for non-alpha CRDs (runs in the
-    # same grouped PR). For alpha-only CRDs, or when the upgrade test passes with
-    # zero code fixes needed, `no-change: ok` closes the step and marks the PR
-    # ready for review.
+    # Step 2: Upgrade backward-compatibility test for non-alpha CRDs on the
+    # default Terraform controller (runs in the same grouped PR). For alpha-only
+    # CRDs, or when the upgrade test passes with zero code fixes needed,
+    # `no-change: ok` closes the step and continues to `verify-direct`.
     - id: backward-compat
       after: [implement]
       no-change: ok
@@ -128,20 +129,67 @@ spec:
 
         **First, check whether `{{ .Params.kind }}` has a non-alpha CRD version**:
         Inspect `spec.versions[].name` in the CRD file for `{{ .Params.kind }}` under `config/crds/resources/`.
-        - If `{{ .Params.kind }}` is **alpha-only** (`v1alpha1` only, no `v1beta1` or `v1`): make no commit and report that `{{ .Params.kind }}` is alpha-only so upgrade backward-compatibility testing is skipped; this closes the step and marks the PR ready for review.
+        - If `{{ .Params.kind }}` is **alpha-only** (`v1alpha1` only, no `v1beta1` or `v1`): make no commit and report that `{{ .Params.kind }}` is alpha-only so upgrade backward-compatibility testing is skipped; `no-change: ok` closes this step and advances to `verify-direct`.
 
         **Otherwise (`v1beta1` or `v1` exists — MANDATORY)**:
         Follow `.gemini/skills/test-tf-field-backward-compat/SKILL.md`:
-        1. Pick an existing pre-PR fixture for `{{ .Params.kind }}` whose `create.yaml` does NOT specify `{{ .Params.fields }}` (or strip only the newly added field(s) into a temp directory outside git).
-        2. Run the upgrade backward-compatibility test against real GCP:
+        1. Pick an existing pre-PR fixture for `{{ .Params.kind }}` whose `create.yaml` does NOT specify `{{ .Params.fields }}` and does NOT set `alpha.cnrm.cloud.google.com/reconciler: direct` (or strip only the newly added field(s) into a temp directory outside git).
+        2. Run the upgrade backward-compatibility test against real GCP on the default Terraform reconciler:
            ```bash
            hack/tf-compat-test/run.sh \
              --kind {{ .Params.kind }} \
              --fixture <fixture-dir-without-new-field> \
+             --reconciler default \
              --target real
            ```
            This boots the old controller with old CRDs, creates the resource, kills the old controller, applies the PR's new CRD, starts the new controller, triggers re-reconciliation, and verifies **zero** `Update` / `Patch` / `Put` / `Post` / `Delete` API requests (and emits the `COMPAT_UPGRADE_VERIFIED` Cloud Logging marker on pass).
-        3. **If the test fails**: diagnose and fix the backward-compatibility bug in this same PR (e.g., unintended TF `Default:`, empty nested block flattener returning `[{}]` instead of `nil`, or `managedFields` mismatch), regenerate manifests/docs, re-record real-GCP fixtures with `RECORD_AUDIT_PROBE=1 hack/record-gcp`, re-align MockGCP, re-run `hack/tf-compat-test/run.sh --target real` until it passes, and push the fix commit to this PR.
-        4. **If the test passes with no code changes needed**: make no commit (do not commit anything under `artifactz/`), and include the `### Backward Compatibility Verification` summary (fixture, target `real`, GCP project, base/head SHAs, Phase 2 UTC window, read/mutation counts, and `COMPAT_UPGRADE_VERIFIED` marker status) in your response; `no-change: ok` closes this step and marks the PR ready for review.
+        3. **If the test fails**: diagnose and fix the backward-compatibility bug in this same PR (e.g., unintended TF `Default:`, empty nested block flattener returning `[{}]` instead of `nil`, or `managedFields` mismatch), regenerate manifests/docs, re-record real-GCP fixtures with `RECORD_AUDIT_PROBE=1 hack/record-gcp`, re-align MockGCP, re-run `hack/tf-compat-test/run.sh --reconciler default --target real` until it passes, and push the fix commit to this PR.
+        4. **If the test passes with no code changes needed**: make no commit (do not commit anything under `artifactz/`), and include the `### Backward Compatibility Verification` summary (fixture, reconciler `tf`, target `real`, GCP project, base/head SHAs, Phase 2 UTC window, read/mutation counts, and `COMPAT_UPGRADE_VERIFIED` marker status) in your response; `no-change: ok` closes this step and advances to `verify-direct`.
+
+        Don't edit any `SKILL.md` in this PR. Keep the `release-note` block from #{{ (step "implement").Issue }} intact.
+
+    # Step 3: Optional Direct controller alignment & Direct upgrade compat check
+    # for dual-controller kinds (`DefaultController: Terraform` with `Direct` in
+    # `SupportedControllers`). For Terraform-only kinds, or when Direct is
+    # already aligned and Direct compat passes with no code changes needed,
+    # `no-change: ok` closes this final step and marks the grouped PR ready for
+    # review.
+    - id: verify-direct
+      after: [backward-compat]
+      no-change: ok
+      title: 'TF Field: Verify Direct controller alignment for {{ .Params.kind }} ({{ .Params.fields }})'
+      labels: [step/tf-field-direct]
+      review: |
+        Use .gemini/skills/reviewgen-direct-new-field/SKILL.md to conduct the review.
+      body: |
+        Field(s) `{{ .Params.fields }}` were added to `{{ .Params.kind }}` in #{{ (step "implement").Issue }} and Terraform upgrade backward compatibility was checked in #{{ (step "backward-compat").Issue }} (on this shared grouped PR).
+
+        **First, check whether `{{ .Params.kind }}` is a dual-controller resource**:
+        Inspect `pkg/controller/resourceconfig/static_config.go` for `{{ .Params.kind }}`.
+        - If `k8s.ReconcilerTypeDirect` is **NOT** in `SupportedControllers` (Terraform-only resource): make no commit and report that `{{ .Params.kind }}` is Terraform-only so Direct controller verification is skipped; `no-change: ok` closes this final step and marks the grouped PR ready for review.
+
+        **Otherwise (`k8s.ReconcilerTypeDirect` IS in `SupportedControllers` — dual-controller resource)**:
+        1. **Verify Direct implementation & alignment** per `.gemini/skills/add-missing-field/SKILL.md`:
+           - Confirm `apis/<service>/<version>/` Go types, Direct proto mappers (`pkg/controller/direct/<service>/`), fuzzer (`_fuzzer.go`), and Direct controller `Update()` diffing/field-comparison logic handle `{{ .Params.fields }}` accurately (including unset/clear semantics and `updateMask`).
+           - Run the focused mapper fuzzer:
+             ```bash
+             FOCUS={{ .Params.kind }} go test -v ./pkg/fuzztesting/fuzztests/... -run TestFocusedMappers
+             ```
+           - Confirm dual-controller fixture parity between legacy TF logs (`_http_old_controller.log` / `_http_old_controller_mock.log`) and Direct logs (`_http.log` / `_http_mock.log`), as well as golden objects (`_final_object_old_controller.golden.yaml` vs `_generated_object_*.golden.yaml`), for `{{ .Params.fields }}`.
+        2. **Verify Direct upgrade backward compatibility (non-alpha CRDs only)**:
+           - Inspect `spec.versions[].name` in the CRD file for `{{ .Params.kind }}` under `config/crds/resources/`.
+           - If non-alpha (`v1beta1` or `v1`), follow `.gemini/skills/test-tf-field-backward-compat/SKILL.md` with `--reconciler direct` against real GCP (using a pre-PR fixture without `{{ .Params.fields }}`):
+             ```bash
+             hack/tf-compat-test/run.sh \
+               --kind {{ .Params.kind }} \
+               --fixture <fixture-dir-without-new-field> \
+               --reconciler direct \
+               --target real
+             ```
+             This injects `alpha.cnrm.cloud.google.com/reconciler: direct`, verifies that clusters opted into Direct experience **zero** `Update` / `Patch` / `Put` / `Post` / `Delete` API requests on upgrade, and emits a `COMPAT_UPGRADE_VERIFIED` Cloud Logging marker with `reconciler: "direct"`.
+        3. **If any Direct gap, fuzzer failure, parity diff, or Direct upgrade regression is found**:
+           - Fix it in this same PR, regenerate manifests/types/docs if needed, re-record real-GCP fixtures with `RECORD_AUDIT_PROBE=1 hack/record-gcp`, re-run `hack/compare-mock`, `TestFocusedMappers`, `dev/ci/presubmits/tests-e2e-fixtures-suite <service>`, and (for non-alpha CRDs) `hack/tf-compat-test/run.sh --reconciler direct --target real` until passing, and push the fix commit to this PR.
+        4. **If Direct is already aligned and Direct compat passes (or CRD is alpha-only) with no code changes needed**:
+           - Make no commit (do not commit anything under `artifactz/`), and include a `### Direct Controller Verification` summary (fuzzer status, dual-controller log/object parity, and — for non-alpha CRDs — `reconciler=direct` upgrade compat fixture, GCP project, base/head SHAs, Phase 2 UTC window, read/mutation counts, and `COMPAT_UPGRADE_VERIFIED` marker status) in your response; `no-change: ok` closes this final step and marks the grouped PR ready for review.
 
         Don't edit any `SKILL.md` in this PR. Keep the `release-note` block from #{{ (step "implement").Issue }} intact.

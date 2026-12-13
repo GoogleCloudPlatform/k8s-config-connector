@@ -138,6 +138,28 @@ def match_crds_by_kind(crd_dir, wanted_kinds):
     return found
 
 
+def apply_reconciler_annotation(rendered_yaml, expected_kind, reconciler):
+    """When reconciler == 'direct', inject alpha.cnrm.cloud.google.com/reconciler: direct
+    on the document(s) matching expected_kind in rendered_yaml."""
+    if not reconciler or reconciler == "default":
+        return rendered_yaml
+    if reconciler != "direct":
+        raise ValueError(f"unsupported reconciler {reconciler!r}; expected 'default' or 'direct'")
+    if yaml is None:
+        raise RuntimeError("PyYAML is required to inject reconciler annotation")
+    docs = [d for d in yaml.safe_load_all(rendered_yaml) if isinstance(d, dict)]
+    matched = False
+    for doc in docs:
+        if doc.get("kind") == expected_kind:
+            meta = doc.setdefault("metadata", {})
+            ann = meta.setdefault("annotations", {})
+            ann["alpha.cnrm.cloud.google.com/reconciler"] = "direct"
+            matched = True
+    if not matched:
+        raise ValueError(f"could not find kind {expected_kind!r} to annotate with reconciler=direct")
+    return yaml.safe_dump_all(docs, sort_keys=False)
+
+
 def select_primary_ref(create_yaml_path, expected_kind):
     docs = iter_yaml_docs([create_yaml_path])
     for doc in docs:
@@ -200,19 +222,25 @@ def cmd_render(args):
         "TEST_BILLING_ACCOUNT_ID": args.test_billing_account_id,
     }
     rendered = render_text(src, repl)
-    with open(args.dst, "w", encoding="utf-8") as f:
-        f.write(rendered)
     unresolved = find_unresolved(rendered)
     if unresolved:
         for line_no, ph in unresolved:
             print(f"ERROR: unresolved placeholder {ph} at {args.dst}:{line_no}", file=sys.stderr)
         sys.exit(1)
     # Validate rendered output parses cleanly as YAML.
-    try:
-        list(yaml.safe_load_all(rendered))
-    except yaml.YAMLError as e:
-        print(f"ERROR: rendered YAML is invalid ({args.dst}): {e}", file=sys.stderr)
-        sys.exit(1)
+    if yaml is not None:
+        try:
+            list(yaml.safe_load_all(rendered))
+        except yaml.YAMLError as e:
+            print(f"ERROR: rendered YAML is invalid ({args.dst}): {e}", file=sys.stderr)
+            sys.exit(1)
+    if args.reconciler and args.reconciler != "default":
+        if not args.kind:
+            print("ERROR: --kind is required when --reconciler != default", file=sys.stderr)
+            sys.exit(1)
+        rendered = apply_reconciler_annotation(rendered, args.kind, args.reconciler)
+    with open(args.dst, "w", encoding="utf-8") as f:
+        f.write(rendered)
 
 
 def cmd_select_crds(args):
@@ -263,6 +291,12 @@ def cmd_wait_reconcile(args):
             match = find_reconcile_end(records, args.kind, args.namespace, args.name, args.after, args.min_rv)
             if match is not None:
                 print(json.dumps(match))
+                if args.expected_reconciler and match.get("reconciler") != args.expected_reconciler:
+                    print(
+                        f"ERROR: expected reconciler {args.expected_reconciler!r} but got {match.get('reconciler')!r}",
+                        file=sys.stderr,
+                    )
+                    sys.exit(4)
                 if match.get("error"):
                     sys.exit(1)
                 sys.exit(0)
@@ -285,6 +319,8 @@ def main():
     p_ren.add_argument("--test-org-id", default="")
     p_ren.add_argument("--test-folder-id", default="")
     p_ren.add_argument("--test-billing-account-id", default="")
+    p_ren.add_argument("--reconciler", default="default", choices=["default", "direct"])
+    p_ren.add_argument("--kind", default="")
     p_ren.set_defaults(func=cmd_render)
 
     p_sel = sub.add_parser("select-crds")
@@ -311,6 +347,7 @@ def main():
     p_wait.add_argument("--name", required=True)
     p_wait.add_argument("--after", required=True)
     p_wait.add_argument("--min-rv", default="")
+    p_wait.add_argument("--expected-reconciler", default="")
     p_wait.add_argument("--timeout", type=int, default=300)
     p_wait.add_argument("--pid", type=int, default=0)
     p_wait.set_defaults(func=cmd_wait_reconcile)

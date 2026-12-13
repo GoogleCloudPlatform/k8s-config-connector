@@ -14,14 +14,15 @@
 
 # assess-tf-field: a Terraform field-addition PR (`tf-field`) handed to people
 # (`overseer/ready-for-human`, after all steps of its grouped `kcc-tf-field`
-# graph - `implement` and `backward-compat` - have finished, undrafted the PR,
-# passed CI, and passed automated review) is graded once per head using the
-# parameterized `assess-controller` recipe in `tf-field` mode:
+# graph - `implement`, `backward-compat`, and `verify-direct` - have finished,
+# undrafted the PR, passed CI, and passed automated review) is graded once per
+# head using the parameterized `assess-controller` recipe in `tf-field` mode:
 #   - verifies real-GCP E2E execution via Cloud Audit Logs and
 #     `RESOURCE_ACTUATED_AND_VERIFIED` markers,
 #   - verifies new field coverage, MockGCP alignment, and unset-behavior flag,
 #   - for non-alpha CRDs (`v1beta1`/`v1`), verifies `COMPAT_UPGRADE_VERIFIED`
-#     upgrade backward-compatibility evidence (zero Update/Patch on upgrade),
+#     upgrade backward-compatibility evidence (zero Update/Patch on upgrade)
+#     for the default TF controller and (for dual-controller kinds) Direct,
 #   - checks TF/CRD/controller freshness against `_http.log` commits.
 #
 # Labels the PR `overseer/assessment/good`, `overseer/assessment/fair`, or

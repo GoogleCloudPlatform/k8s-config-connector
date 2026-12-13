@@ -21,7 +21,7 @@ Inspect `spec.versions[].name` in the resource's CRD file under `config/crds/res
 
 Choose a fixture under `pkg/test/resourcefixture/testdata/basic/<service>/<version>/<kind>/` whose `create.yaml`:
 1. Represents a realistic pre-existing resource **WITHOUT** the newly added field(s) (prefer an existing minimal/basic fixture that already existed on `refs/factory/pr/base` / `master`), and
-2. Does NOT use `alpha.cnrm.cloud.google.com/reconciler: direct` (must reconcile via the default Terraform controller).
+2. For the default Terraform pass (`--reconciler default`), does NOT set `alpha.cnrm.cloud.google.com/reconciler: direct` (must reconcile via the default Terraform controller). For the optional Direct pass (`--reconciler direct`), `run.sh` injects `alpha.cnrm.cloud.google.com/reconciler: direct` on the target Kind automatically.
 
 If the Kind has no separate fixture without the new field (for example, the PR extended the only existing fixture in-place), copy that fixture to a temporary directory outside git (e.g. `/tmp/compat-fixture-<kind>`) and remove ONLY the newly added field(s) from `create.yaml` (and revert any changes required exclusively by the new field).
 
@@ -58,6 +58,23 @@ hack/tf-compat-test/run.sh \
 >   --target mock
 > ```
 > You **MUST** still run `--target real` before completing verification; MockGCP alone can miss server-populated default values returned by real GCP.
+
+### Dual-Controller Resources: Direct Reconciler Upgrade Run (`--reconciler direct`)
+
+If `pkg/controller/resourceconfig/static_config.go` lists `k8s.ReconcilerTypeDirect` in `SupportedControllers` alongside `DefaultController: k8s.ReconcilerTypeTerraform` (dual-controller resource), ALSO run the upgrade test against the Direct opt-in path (executed by `step/tf-field-direct` / `verify-direct` in `kcc-tf-field`):
+
+```bash
+hack/tf-compat-test/run.sh \
+  --kind <Kind> \
+  --fixture <path/to/fixture-without-new-field> \
+  --reconciler direct \
+  --target real
+```
+
+`--reconciler direct`:
+1. Injects `alpha.cnrm.cloud.google.com/reconciler: direct` onto the target Kind in the rendered `create.yaml` (without modifying dependency objects or committed fixture files),
+2. Asserts that `new-kcc-runner`'s Phase 2 `reconcile_end` event actually ran with `reconciler == "direct"` (exiting non-zero if it fell back to Terraform), and
+3. Records `reconciler: "direct"` in `REPORT.md` and the `COMPAT_UPGRADE_VERIFIED` Cloud Logging marker.
 
 ### Optional: Verify `state-into-spec: merge`
 
@@ -97,7 +114,7 @@ Common root causes and fixes:
 ## 5. Reporting Results
 
 In the PR description or comment, include a `### Backward Compatibility Verification` section quoting from `REPORT.md`:
-- Kind, CRD version(s), and fixture tested
+- Kind, CRD version(s), reconciler (`tf` or `direct`), and fixture tested
 - Target (`real`), GCP project ID, base SHA, and head SHA
 - Phase 2 UTC window (`phase2Start` .. `phase2End`)
 - Verdict (`PASS`: `reads=N`, `mutations=0`), confirmation that `COMPAT_UPGRADE_VERIFIED` audit marker was emitted, and any fixes made if an initial run failed.
