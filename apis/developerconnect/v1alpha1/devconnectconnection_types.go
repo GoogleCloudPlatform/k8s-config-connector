@@ -14,14 +14,15 @@
 
 // API sources for DevConnectConnection, recorded by generate-types:
 // +kcc:source:proto=https://github.com/googleapis/googleapis/blob/1765b559c42386788ff0c6412491277b4791107a/google/cloud/developerconnect/v1/developer_connect.proto
-// +kcc:source:service-docs=http://cloud.google.com/developer-connect/docs/overview
-// +kcc:guess=source-link reason=verify-resource-docs-link
-// +kcc:source:resource-docs=https://docs.cloud.google.com/developer-connect/docs/overview/reference/rest/v1/projects.locations.connections
+// +kcc:source:service-docs=https://cloud.google.com/developer-connect/docs/overview
 
 package v1alpha1
 
 import (
+	parent "github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/parent"
+	kmsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/kms/v1beta1"
 	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
+	servicedirectoryv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/servicedirectory/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -32,14 +33,11 @@ var DevConnectConnectionGVK = GroupVersion.WithKind("DevConnectConnection")
 // +kcc:spec:proto=google.cloud.developerconnect.v1.Connection
 // +kcc:required-from-proto
 type DevConnectConnectionSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
-
-	// The location of this resource.
-	Location *string `json:"location"`
+	*parent.ProjectAndLocationRef `json:",inline"`
 
 	// The DevConnectConnection name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
+
 	// Configuration for connections to github.com.
 	// +kcc:proto:field=google.cloud.developerconnect.v1.Connection.github_config
 	GithubConfig *GitHubConfig `json:"githubConfig,omitempty"`
@@ -78,12 +76,6 @@ type DevConnectConnectionSpec struct {
 	// +kcc:proto:field=google.cloud.developerconnect.v1.Connection.annotations
 	Annotations map[string]string `json:"annotations,omitempty"`
 
-	// Optional. This checksum is computed by the server based on the value of
-	//  other fields, and may be sent on update and delete requests to ensure the
-	//  client has an up-to-date value before proceeding.
-	// +kcc:proto:field=google.cloud.developerconnect.v1.Connection.etag
-	Etag *string `json:"etag,omitempty"`
-
 	// Optional. The crypto key configuration. This field is used by the
 	//  Customer-Managed Encryption Keys (CMEK) feature.
 	// +kcc:proto:field=google.cloud.developerconnect.v1.Connection.crypto_key_config
@@ -94,6 +86,253 @@ type DevConnectConnectionSpec struct {
 	//  connection.
 	// +kcc:proto:field=google.cloud.developerconnect.v1.Connection.git_proxy_config
 	GitProxyConfig *GitProxyConfig `json:"gitProxyConfig,omitempty"`
+}
+
+// +kcc:proto=google.cloud.developerconnect.v1.GitHubConfig
+type GitHubConfig struct {
+	// Required. Immutable. The GitHub Application that was installed to the
+	//  GitHub user or organization.
+	// +kcc:proto:field=google.cloud.developerconnect.v1.GitHubConfig.github_app
+	// +required
+	GithubApp *string `json:"githubApp,omitempty"`
+
+	// Optional. OAuth credential of the account that authorized the GitHub App.
+	//  It is recommended to use a robot account instead of a human user account.
+	//  The OAuth token must be tied to the GitHub App of this config.
+	// +kcc:proto:field=google.cloud.developerconnect.v1.GitHubConfig.authorizer_credential
+	AuthorizerCredential *OAuthCredential `json:"authorizerCredential,omitempty"`
+
+	// Optional. GitHub App installation id.
+	// +kcc:proto:field=google.cloud.developerconnect.v1.GitHubConfig.app_installation_id
+	AppInstallationID *int64 `json:"appInstallationID,omitempty"`
+}
+
+// +kcc:proto=google.cloud.developerconnect.v1.GitHubEnterpriseConfig
+type GitHubEnterpriseConfig struct {
+	// Required. The URI of the GitHub Enterprise host this connection is for.
+	// +kcc:proto:field=google.cloud.developerconnect.v1.GitHubEnterpriseConfig.host_uri
+	// +required
+	HostURI *string `json:"hostURI,omitempty"`
+
+	// Optional. ID of the GitHub App created from the manifest.
+	// +kcc:proto:field=google.cloud.developerconnect.v1.GitHubEnterpriseConfig.app_id
+	AppID *int64 `json:"appID,omitempty"`
+
+	// Optional. SecretManager resource containing the private key of the GitHub
+	//  App, formatted as `projects/*/secrets/*/versions/*`.
+	// +kcc:proto:field=google.cloud.developerconnect.v1.GitHubEnterpriseConfig.private_key_secret_version
+	PrivateKeySecretVersionRef *refsv1beta1.SecretManagerSecretVersionRef `json:"privateKeySecretVersionRef,omitempty"`
+
+	// Optional. SecretManager resource containing the webhook secret of the
+	//  GitHub App, formatted as `projects/*/secrets/*/versions/*`.
+	// +kcc:proto:field=google.cloud.developerconnect.v1.GitHubEnterpriseConfig.webhook_secret_secret_version
+	WebhookSecretSecretVersionRef *refsv1beta1.SecretManagerSecretVersionRef `json:"webhookSecretSecretVersionRef,omitempty"`
+
+	// Optional. ID of the installation of the GitHub App.
+	// +kcc:proto:field=google.cloud.developerconnect.v1.GitHubEnterpriseConfig.app_installation_id
+	AppInstallationID *int64 `json:"appInstallationID,omitempty"`
+
+	// Optional. Configuration for using Service Directory to privately connect to
+	//  a GitHub Enterprise server. This should only be set if the GitHub
+	//  Enterprise server is hosted on-premises and not reachable by public
+	//  internet. If this field is left empty, calls to the GitHub Enterprise
+	//  server will be made over the public internet.
+	// +kcc:proto:field=google.cloud.developerconnect.v1.GitHubEnterpriseConfig.service_directory_config
+	ServiceDirectoryConfig *ServiceDirectoryConfig `json:"serviceDirectoryConfig,omitempty"`
+
+	// Optional. SSL certificate to use for requests to GitHub Enterprise.
+	// +kcc:proto:field=google.cloud.developerconnect.v1.GitHubEnterpriseConfig.ssl_ca_certificate
+	SSLCACertificate *string `json:"sslCACertificate,omitempty"`
+}
+
+// +kcc:proto=google.cloud.developerconnect.v1.GitLabConfig
+type GitLabConfig struct {
+	// Required. Immutable. SecretManager resource containing the webhook secret
+	//  of a GitLab project, formatted as `projects/*/secrets/*/versions/*`. This
+	//  is used to validate webhooks.
+	// +kcc:proto:field=google.cloud.developerconnect.v1.GitLabConfig.webhook_secret_secret_version
+	// +required
+	WebhookSecretSecretVersionRef *refsv1beta1.SecretManagerSecretVersionRef `json:"webhookSecretSecretVersionRef,omitempty"`
+
+	// Required. A GitLab personal access token with the minimum `read_api` scope
+	//  access and a minimum role of `reporter`. The GitLab Projects visible to
+	//  this Personal Access Token will control which Projects Developer Connect
+	//  has access to.
+	// +kcc:proto:field=google.cloud.developerconnect.v1.GitLabConfig.read_authorizer_credential
+	// +required
+	ReadAuthorizerCredential *UserCredential `json:"readAuthorizerCredential,omitempty"`
+
+	// Required. A GitLab personal access token with the minimum `api` scope
+	//  access and a minimum role of `maintainer`. The GitLab Projects visible to
+	//  this Personal Access Token will control which Projects Developer Connect
+	//  has access to.
+	// +kcc:proto:field=google.cloud.developerconnect.v1.GitLabConfig.authorizer_credential
+	// +required
+	AuthorizerCredential *UserCredential `json:"authorizerCredential,omitempty"`
+}
+
+// +kcc:proto=google.cloud.developerconnect.v1.GitLabEnterpriseConfig
+type GitLabEnterpriseConfig struct {
+	// Required. The URI of the GitLab Enterprise host this connection is for.
+	// +kcc:proto:field=google.cloud.developerconnect.v1.GitLabEnterpriseConfig.host_uri
+	// +required
+	HostURI *string `json:"hostURI,omitempty"`
+
+	// Required. Immutable. SecretManager resource containing the webhook secret
+	//  of a GitLab project, formatted as `projects/*/secrets/*/versions/*`. This
+	//  is used to validate webhooks.
+	// +kcc:proto:field=google.cloud.developerconnect.v1.GitLabEnterpriseConfig.webhook_secret_secret_version
+	// +required
+	WebhookSecretSecretVersionRef *refsv1beta1.SecretManagerSecretVersionRef `json:"webhookSecretSecretVersionRef,omitempty"`
+
+	// Required. A GitLab personal access token with the minimum `read_api` scope
+	//  access and a minimum role of `reporter`. The GitLab Projects visible to
+	//  this Personal Access Token will control which Projects Developer Connect
+	//  has access to.
+	// +kcc:proto:field=google.cloud.developerconnect.v1.GitLabEnterpriseConfig.read_authorizer_credential
+	// +required
+	ReadAuthorizerCredential *UserCredential `json:"readAuthorizerCredential,omitempty"`
+
+	// Required. A GitLab personal access token with the minimum `api` scope
+	//  access and a minimum role of `maintainer`. The GitLab Projects visible to
+	//  this Personal Access Token will control which Projects Developer Connect
+	//  has access to.
+	// +kcc:proto:field=google.cloud.developerconnect.v1.GitLabEnterpriseConfig.authorizer_credential
+	// +required
+	AuthorizerCredential *UserCredential `json:"authorizerCredential,omitempty"`
+
+	// Optional. Configuration for using Service Directory to privately connect to
+	//  a GitLab Enterprise instance. This should only be set if the GitLab
+	//  Enterprise server is hosted on-premises and not reachable by public
+	//  internet. If this field is left empty, calls to the GitLab Enterprise
+	//  server will be made over the public internet.
+	// +kcc:proto:field=google.cloud.developerconnect.v1.GitLabEnterpriseConfig.service_directory_config
+	ServiceDirectoryConfig *ServiceDirectoryConfig `json:"serviceDirectoryConfig,omitempty"`
+
+	// Optional. SSL Certificate Authority certificate to use for requests to
+	//  GitLab Enterprise instance.
+	// +kcc:proto:field=google.cloud.developerconnect.v1.GitLabEnterpriseConfig.ssl_ca_certificate
+	SSLCACertificate *string `json:"sslCACertificate,omitempty"`
+}
+
+// +kcc:proto=google.cloud.developerconnect.v1.BitbucketDataCenterConfig
+type BitbucketDataCenterConfig struct {
+	// Required. The URI of the Bitbucket Data Center host this connection is for.
+	// +kcc:proto:field=google.cloud.developerconnect.v1.BitbucketDataCenterConfig.host_uri
+	// +required
+	HostURI *string `json:"hostURI,omitempty"`
+
+	// Required. Immutable. SecretManager resource containing the webhook secret
+	//  used to verify webhook events, formatted as
+	//  `projects/*/secrets/*/versions/*`. This is used to validate webhooks.
+	// +kcc:proto:field=google.cloud.developerconnect.v1.BitbucketDataCenterConfig.webhook_secret_secret_version
+	// +required
+	WebhookSecretSecretVersionRef *refsv1beta1.SecretManagerSecretVersionRef `json:"webhookSecretSecretVersionRef,omitempty"`
+
+	// Required. An http access token with the minimum `Repository read` access.
+	//  It's recommended to use a system account to generate the credentials.
+	// +kcc:proto:field=google.cloud.developerconnect.v1.BitbucketDataCenterConfig.read_authorizer_credential
+	// +required
+	ReadAuthorizerCredential *UserCredential `json:"readAuthorizerCredential,omitempty"`
+
+	// Required. An http access token with the minimum `Repository admin` scope
+	//  access. This is needed to create webhooks. It's recommended to use a system
+	//  account to generate these credentials.
+	// +kcc:proto:field=google.cloud.developerconnect.v1.BitbucketDataCenterConfig.authorizer_credential
+	// +required
+	AuthorizerCredential *UserCredential `json:"authorizerCredential,omitempty"`
+
+	// Optional. Configuration for using Service Directory to privately connect to
+	//  a Bitbucket Data Center instance. This should only be set if the Bitbucket
+	//  Data Center is hosted on-premises and not reachable by public internet. If
+	//  this field is left empty, calls to the Bitbucket Data Center will be made
+	//  over the public internet.
+	// +kcc:proto:field=google.cloud.developerconnect.v1.BitbucketDataCenterConfig.service_directory_config
+	ServiceDirectoryConfig *ServiceDirectoryConfig `json:"serviceDirectoryConfig,omitempty"`
+
+	// Optional. SSL certificate authority to trust when making requests to
+	//  Bitbucket Data Center.
+	// +kcc:proto:field=google.cloud.developerconnect.v1.BitbucketDataCenterConfig.ssl_ca_certificate
+	SSLCACertificate *string `json:"sslCACertificate,omitempty"`
+}
+
+// +kcc:proto=google.cloud.developerconnect.v1.BitbucketCloudConfig
+type BitbucketCloudConfig struct {
+	// Required. The Bitbucket Cloud Workspace ID to be connected to Google Cloud
+	//  Platform.
+	// +kcc:proto:field=google.cloud.developerconnect.v1.BitbucketCloudConfig.workspace
+	// +required
+	Workspace *string `json:"workspace,omitempty"`
+
+	// Required. Immutable. SecretManager resource containing the webhook secret
+	//  used to verify webhook events, formatted as
+	//  `projects/*/secrets/*/versions/*`. This is used to validate and create
+	//  webhooks.
+	// +kcc:proto:field=google.cloud.developerconnect.v1.BitbucketCloudConfig.webhook_secret_secret_version
+	// +required
+	WebhookSecretSecretVersionRef *refsv1beta1.SecretManagerSecretVersionRef `json:"webhookSecretSecretVersionRef,omitempty"`
+
+	// Required. An access token with the minimum `repository` access.
+	//  It can either be a workspace, project or repository access token.
+	//  It's recommended to use a system account to generate the credentials.
+	// +kcc:proto:field=google.cloud.developerconnect.v1.BitbucketCloudConfig.read_authorizer_credential
+	// +required
+	ReadAuthorizerCredential *UserCredential `json:"readAuthorizerCredential,omitempty"`
+
+	// Required. An access token with the minimum `repository`, `pullrequest` and
+	//  `webhook` scope access. It can either be a workspace, project or repository
+	//  access token. This is needed to create webhooks. It's recommended to use a
+	//  system account to generate these credentials.
+	// +kcc:proto:field=google.cloud.developerconnect.v1.BitbucketCloudConfig.authorizer_credential
+	// +required
+	AuthorizerCredential *UserCredential `json:"authorizerCredential,omitempty"`
+}
+
+// +kcc:proto=google.cloud.developerconnect.v1.CryptoKeyConfig
+type CryptoKeyConfig struct {
+	// Required. The name of the key which is used to encrypt/decrypt customer
+	//  data. For key in Cloud KMS, the key should be in the format of
+	//  `projects/*/locations/*/keyRings/*/cryptoKeys/*`.
+	// +kcc:proto:field=google.cloud.developerconnect.v1.CryptoKeyConfig.key_reference
+	// +required
+	KeyReferenceRef *kmsv1beta1.KMSCryptoKeyRef `json:"keyReferenceRef,omitempty"`
+}
+
+// +kcc:proto=google.cloud.developerconnect.v1.GitProxyConfig
+type GitProxyConfig struct {
+	// Optional. Setting this to true allows the git proxy to be used for
+	//  performing git operations on the repositories linked in the connection.
+	// +kcc:proto:field=google.cloud.developerconnect.v1.GitProxyConfig.enabled
+	Enabled *bool `json:"enabled,omitempty"`
+}
+
+// +kcc:proto=google.cloud.developerconnect.v1.OAuthCredential
+type OAuthCredential struct {
+	// Required. A SecretManager resource containing the OAuth token that
+	//  authorizes the connection. Format: `projects/*/secrets/*/versions/*`.
+	// +kcc:proto:field=google.cloud.developerconnect.v1.OAuthCredential.oauth_token_secret_version
+	// +required
+	OauthTokenSecretVersionRef *refsv1beta1.SecretManagerSecretVersionRef `json:"oauthTokenSecretVersionRef,omitempty"`
+}
+
+// +kcc:proto=google.cloud.developerconnect.v1.ServiceDirectoryConfig
+type ServiceDirectoryConfig struct {
+	// Required. The Service Directory service name.
+	//  Format:
+	//  projects/{project}/locations/{location}/namespaces/{namespace}/services/{service}.
+	// +kcc:proto:field=google.cloud.developerconnect.v1.ServiceDirectoryConfig.service
+	// +required
+	ServiceRef *servicedirectoryv1beta1.ServiceDirectoryServiceRef `json:"serviceRef,omitempty"`
+}
+
+// +kcc:proto=google.cloud.developerconnect.v1.UserCredential
+type UserCredential struct {
+	// Required. A SecretManager resource containing the user token that
+	//  authorizes the Developer Connect connection. Format:
+	//  `projects/*/secrets/*/versions/*`.
+	// +kcc:proto:field=google.cloud.developerconnect.v1.UserCredential.user_token_secret_version
+	// +required
+	UserTokenSecretVersionRef *refsv1beta1.SecretManagerSecretVersionRef `json:"userTokenSecretVersionRef,omitempty"`
 }
 
 // DevConnectConnectionStatus defines the config connector machine state of DevConnectConnection
@@ -163,6 +402,12 @@ type DevConnectConnectionObservedState struct {
 	// Output only. A system-assigned unique identifier for the Connection.
 	// +kcc:proto:field=google.cloud.developerconnect.v1.Connection.uid
 	Uid *string `json:"uid,omitempty"`
+
+	// Optional. This checksum is computed by the server based on the value of
+	//  other fields, and may be sent on update and delete requests to ensure the
+	//  client has an up-to-date value before proceeding.
+	// +kcc:proto:field=google.cloud.developerconnect.v1.Connection.etag
+	Etag *string `json:"etag,omitempty"`
 }
 
 // +genclient

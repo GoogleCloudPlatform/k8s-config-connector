@@ -39,3 +39,14 @@
 - **Problem**: `DevConnectConnection` had legacy pre-existing types scaffolded without `--prepopulate-resource`, missing `DevConnectConnectionRef`, missing `ParentString()`, and had no entries in `judgement_queue.yaml` (which blocked `DeveloperConnectGitRepositoryLink` from resolving its parent reference).
 - **Solution**: Updated `generate.sh` to include `DevConnectConnection:Connection` in `--prepopulate-resource` and `generate-identity`. Replaced legacy types with `generate-types --prepopulate-resource` scaffolding, generated `devconnectconnection_reference.generated.go`, populated `judgement_queue.yaml` with open `untriaged-bulk-generation` and field findings, implemented `ParentString()`, added conformance test `TestDevConnectConnectionIdentity_Conformance`, and updated `apichecks` golden outputs.
 - **Impact**: Unblocks the Greenfield pipeline for `DevConnectConnection` to proceed to Step 1b (`step/types-judgement`) and provides `DevConnectConnectionRef` for child resources.
+
+### [2026-12-13] Finalize direct KRM types, identity, and judgement queue for DevConnectConnection
+- **Context**: Greenfield Step 1b for `DevConnectConnection` (`developerconnect.cnrm.cloud.google.com`).
+- **Resolution**:
+  1. Replaced separate `ProjectRef` and `Location` on `DevConnectConnectionSpec` with inlined `*parent.ProjectAndLocationRef`.
+  2. Kept `Labels` in `DevConnectConnectionSpec` as required for greenfield direct resources.
+  3. Moved `Etag` from Spec to `DevConnectConnectionObservedState`.
+  4. Migrated connection config child structs (`GitHubConfig`, `GitHubEnterpriseConfig`, `GitLabConfig`, `GitLabEnterpriseConfig`, `BitbucketDataCenterConfig`, `BitbucketCloudConfig`, `CryptoKeyConfig`, `GitProxyConfig`, `OAuthCredential`, `ServiceDirectoryConfig`, `UserCredential`) into `devconnectconnection_types.go`, converting SecretVersion, ServiceDirectory, and CryptoKey fields to typed references (`*refsv1beta1.SecretManagerSecretVersionRef`, `*servicedirectoryv1beta1.ServiceDirectoryServiceRef`, `*kmsv1beta1.KMSCryptoKeyRef`), and marked required fields with `+required`.
+  5. Deterministically generated `devconnectconnection_identity.generated.go` and conformance test using `generate-identity`.
+  6. Resolved all 50 entries for `DevConnectConnection` in `judgement_queue.yaml` and updated golden lists.
+
