@@ -61,17 +61,64 @@ spec:
           spec:
             description: FirestoreDatabaseSpec defines the desired state of FirestoreDatabase
             properties:
+              appEngineIntegrationMode:
+                description: The App Engine integration mode to use for this database.
+                type: string
+              cmekConfig:
+                description: Optional. Presence indicates CMEK is enabled for this
+                  database.
+                properties:
+                  kmsKeyRef:
+                    description: Required. Only keys in the same location as this
+                      database are allowed to be used for encryption.
+                    oneOf:
+                    - not:
+                        required:
+                        - external
+                      required:
+                      - name
+                    - not:
+                        anyOf:
+                        - required:
+                          - name
+                        - required:
+                          - namespace
+                      required:
+                      - external
+                    properties:
+                      external:
+                        description: A reference to an externally managed KMSCryptoKey
+                          resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/keyRings/{{keyring}}/cryptoKeys/{{cryptokey}}".
+                        type: string
+                      name:
+                        description: The name of a KMSCryptoKey resource.
+                        type: string
+                      namespace:
+                        description: The namespace of a KMSCryptoKey resource.
+                        type: string
+                    type: object
+                type: object
               concurrencyMode:
                 description: The concurrency control mode to use for this database.
                   See https://cloud.google.com/firestore/docs/reference/rest/v1/projects.databases#concurrencymode
                   for more info.
                 type: string
+              databaseEdition:
+                description: Immutable. The edition of the database.
+                type: string
               deleteProtectionState:
                 description: State of delete protection for the database.
+                type: string
+              firestoreDataAccessMode:
+                description: The Firestore data access mode to use for this database.
                 type: string
               locationID:
                 description: The location of the database. Available locations are
                   listed at https://cloud.google.com/firestore/docs/locations.
+                type: string
+              mongodbCompatibleDataAccessMode:
+                description: The MongoDB compatible data access mode to use for this
+                  database.
                 type: string
               pointInTimeRecoveryEnablement:
                 description: Whether to enable the PITR feature on this database.
@@ -110,10 +157,20 @@ spec:
                     description: The `namespace` field of a `Project` resource.
                     type: string
                 type: object
+              realtimeUpdatesMode:
+                description: The mode to use for realtime updates.
+                type: string
               resourceID:
                 description: The FirestoreDatabase name. If not given, the metadata.name
                   will be used.
                 type: string
+              tags:
+                additionalProperties:
+                  type: string
+                description: 'Optional. Input only. Immutable. Tag keys/values directly
+                  bound to this resource. For example: "123/environment": "production",
+                  "123/costCenter": "marketing"'
+                type: object
               type:
                 description: The type of the database. See https://cloud.google.com/datastore/docs/firestore-or-datastore
                   for information about how to choose.
@@ -167,6 +224,16 @@ spec:
                 description: ObservedState is the state of the resource as most recently
                   observed in GCP.
                 properties:
+                  cmekConfig:
+                    description: Output only. The CMEK configuration for this database.
+                    properties:
+                      activeKeyVersion:
+                        description: Output only. Currently in-use KMS key versions.
+                          During key rotation, there can be multiple in-use key versions.
+                        items:
+                          type: string
+                        type: array
+                    type: object
                   createTime:
                     description: Output only. The timestamp at which this database
                       was created. Databases created before 2016 do not populate create_time.
@@ -263,17 +330,64 @@ spec:
           spec:
             description: FirestoreDatabaseSpec defines the desired state of FirestoreDatabase
             properties:
+              appEngineIntegrationMode:
+                description: The App Engine integration mode to use for this database.
+                type: string
+              cmekConfig:
+                description: Optional. Presence indicates CMEK is enabled for this
+                  database.
+                properties:
+                  kmsKeyRef:
+                    description: Required. Only keys in the same location as this
+                      database are allowed to be used for encryption.
+                    oneOf:
+                    - not:
+                        required:
+                        - external
+                      required:
+                      - name
+                    - not:
+                        anyOf:
+                        - required:
+                          - name
+                        - required:
+                          - namespace
+                      required:
+                      - external
+                    properties:
+                      external:
+                        description: A reference to an externally managed KMSCryptoKey
+                          resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/keyRings/{{keyring}}/cryptoKeys/{{cryptokey}}".
+                        type: string
+                      name:
+                        description: The name of a KMSCryptoKey resource.
+                        type: string
+                      namespace:
+                        description: The namespace of a KMSCryptoKey resource.
+                        type: string
+                    type: object
+                type: object
               concurrencyMode:
                 description: The concurrency control mode to use for this database.
                   See https://cloud.google.com/firestore/docs/reference/rest/v1/projects.databases#concurrencymode
                   for more info.
                 type: string
+              databaseEdition:
+                description: Immutable. The edition of the database.
+                type: string
               deleteProtectionState:
                 description: State of delete protection for the database.
+                type: string
+              firestoreDataAccessMode:
+                description: The Firestore data access mode to use for this database.
                 type: string
               locationID:
                 description: The location of the database. Available locations are
                   listed at https://cloud.google.com/firestore/docs/locations.
+                type: string
+              mongodbCompatibleDataAccessMode:
+                description: The MongoDB compatible data access mode to use for this
+                  database.
                 type: string
               pointInTimeRecoveryEnablement:
                 description: Whether to enable the PITR feature on this database.
@@ -312,10 +426,20 @@ spec:
                     description: The `namespace` field of a `Project` resource.
                     type: string
                 type: object
+              realtimeUpdatesMode:
+                description: The mode to use for realtime updates.
+                type: string
               resourceID:
                 description: The FirestoreDatabase name. If not given, the metadata.name
                   will be used.
                 type: string
+              tags:
+                additionalProperties:
+                  type: string
+                description: 'Optional. Input only. Immutable. Tag keys/values directly
+                  bound to this resource. For example: "123/environment": "production",
+                  "123/costCenter": "marketing"'
+                type: object
               type:
                 description: The type of the database. See https://cloud.google.com/datastore/docs/firestore-or-datastore
                   for information about how to choose.
@@ -369,6 +493,16 @@ spec:
                 description: ObservedState is the state of the resource as most recently
                   observed in GCP.
                 properties:
+                  cmekConfig:
+                    description: Output only. The CMEK configuration for this database.
+                    properties:
+                      activeKeyVersion:
+                        description: Output only. Currently in-use KMS key versions.
+                          During key rotation, there can be multiple in-use key versions.
+                        items:
+                          type: string
+                        type: array
+                    type: object
                   createTime:
                     description: Output only. The timestamp at which this database
                       was created. Databases created before 2016 do not populate create_time.

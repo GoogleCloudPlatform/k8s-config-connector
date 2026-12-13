@@ -22,24 +22,6 @@
 
 package v1beta1
 
-/* unreachable type Database_CmekConfig
-// +kcc:proto=google.firestore.admin.v1.Database.CmekConfig
-type Database_CmekConfig struct {
-	// Required. Only keys in the same location as this database are allowed to
-	//  be used for encryption.
-	//
-	//  For Firestore's nam5 multi-region, this corresponds to Cloud KMS
-	//  multi-region us. For Firestore's eur3 multi-region, this corresponds to
-	//  Cloud KMS multi-region europe. See
-	//  https://cloud.google.com/kms/docs/locations.
-	//
-	//  The expected format is
-	//  `projects/{project_id}/locations/{kms_location}/keyRings/{key_ring}/cryptoKeys/{crypto_key}`.
-	// +kcc:proto:field=google.firestore.admin.v1.Database.CmekConfig.kms_key_name
-	KMSKeyName *string `json:"kmsKeyName,omitempty"`
-}
-*/
-
 /* unreachable type Database_SourceInfo
 // +kcc:proto=google.firestore.admin.v1.Database.SourceInfo
 type Database_SourceInfo struct {
@@ -86,20 +68,5 @@ type Index_IndexField_VectorConfig struct {
 /* unreachable type Index_IndexField_VectorConfig_FlatIndex
 // +kcc:proto=google.firestore.admin.v1.Index.IndexField.VectorConfig.FlatIndex
 type Index_IndexField_VectorConfig_FlatIndex struct {
-}
-*/
-
-/* unreachable type Database_CmekConfigObservedState
-// +kcc:observedstate:proto=google.firestore.admin.v1.Database.CmekConfig
-type Database_CmekConfigObservedState struct {
-	// Output only. Currently in-use [KMS key
-	//  versions](https://cloud.google.com/kms/docs/resource-hierarchy#key_versions).
-	//  During [key rotation](https://cloud.google.com/kms/docs/key-rotation),
-	//  there can be multiple in-use key versions.
-	//
-	//  The expected format is
-	//  `projects/{project_id}/locations/{kms_location}/keyRings/{key_ring}/cryptoKeys/{crypto_key}/cryptoKeyVersions/{key_version}`.
-	// +kcc:proto:field=google.firestore.admin.v1.Database.CmekConfig.active_key_version
-	ActiveKeyVersion []string `json:"activeKeyVersion,omitempty"`
 }
 */
