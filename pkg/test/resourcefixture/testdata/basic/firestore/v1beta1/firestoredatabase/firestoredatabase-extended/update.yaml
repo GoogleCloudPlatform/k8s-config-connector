@@ -1,0 +1,22 @@
+apiVersion: firestore.cnrm.cloud.google.com/v1beta1
+kind: FirestoreDatabase
+metadata:
+  name: firestoredatabase-${uniqueId}
+spec:
+  projectRef:
+    external: ${projectId}
+  locationID: us-west2
+  type: FIRESTORE_NATIVE
+  concurrencyMode: OPTIMISTIC
+  pointInTimeRecoveryEnablement: POINT_IN_TIME_RECOVERY_ENABLED
+  deleteProtectionState: DELETE_PROTECTION_DISABLED
+  databaseEdition: STANDARD
+  appEngineIntegrationMode: ENABLED
+  firestoreDataAccessMode: DATA_ACCESS_MODE_ENABLED
+  mongodbCompatibleDataAccessMode: DATA_ACCESS_MODE_DISABLED
+  realtimeUpdatesMode: REALTIME_UPDATES_MODE_DISABLED
+  tags:
+    env: test
+  cmekConfig:
+    kmsKeyRef:
+      external: projects/${projectId}/locations/us-west2/keyRings/mock-kr/cryptoKeys/mock-key

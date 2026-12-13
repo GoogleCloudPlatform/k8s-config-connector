@@ -121,12 +121,20 @@ func (s *firestoreAdminServer) UpdateDatabase(ctx context.Context, req *pb.Updat
 
 	for _, path := range req.GetUpdateMask().GetPaths() {
 		switch path {
-		case "deleteProtectionState":
+		case "deleteProtectionState", "delete_protection_state":
 			obj.DeleteProtectionState = req.GetDatabase().GetDeleteProtectionState()
-		case "concurrencyMode":
+		case "concurrencyMode", "concurrency_mode":
 			obj.ConcurrencyMode = req.GetDatabase().GetConcurrencyMode()
-		case "pointInTimeRecoveryEnablement":
+		case "pointInTimeRecoveryEnablement", "point_in_time_recovery_enablement":
 			obj.PointInTimeRecoveryEnablement = req.GetDatabase().GetPointInTimeRecoveryEnablement()
+		case "appEngineIntegrationMode", "app_engine_integration_mode":
+			obj.AppEngineIntegrationMode = req.GetDatabase().GetAppEngineIntegrationMode()
+		case "firestoreDataAccessMode", "firestore_data_access_mode":
+			obj.FirestoreDataAccessMode = req.GetDatabase().GetFirestoreDataAccessMode()
+		case "mongodbCompatibleDataAccessMode", "mongodb_compatible_data_access_mode":
+			obj.MongodbCompatibleDataAccessMode = req.GetDatabase().GetMongodbCompatibleDataAccessMode()
+		case "cmekConfig", "cmek_config":
+			obj.CmekConfig = req.GetDatabase().GetCmekConfig()
 		case "name":
 			// Not updatable
 			if req.GetDatabase().GetName() != obj.Name {
@@ -227,6 +235,14 @@ func populateDefaultsForDatabase(obj *pb.Database) {
 		obj.DatabaseEdition = pb.Database_STANDARD
 	}
 
+	if obj.ConcurrencyMode == pb.Database_CONCURRENCY_MODE_UNSPECIFIED {
+		if obj.DatabaseEdition == pb.Database_ENTERPRISE {
+			obj.ConcurrencyMode = pb.Database_OPTIMISTIC
+		} else {
+			obj.ConcurrencyMode = pb.Database_PESSIMISTIC
+		}
+	}
+
 	if obj.DeleteProtectionState == pb.Database_DELETE_PROTECTION_STATE_UNSPECIFIED {
 		obj.DeleteProtectionState = pb.Database_DELETE_PROTECTION_DISABLED
 	}
@@ -254,6 +270,13 @@ func populateDefaultsForDatabase(obj *pb.Database) {
 	// Seems to clear empty cmek config rather than storing an empty object
 	if obj.CmekConfig != nil && reflect.DeepEqual(obj.CmekConfig, &pb.Database_CmekConfig{}) {
 		obj.CmekConfig = nil
+	}
+	if obj.CmekConfig != nil && obj.CmekConfig.KmsKeyName != "" {
+		if len(obj.CmekConfig.ActiveKeyVersion) == 0 {
+			obj.CmekConfig.ActiveKeyVersion = []string{
+				obj.CmekConfig.KmsKeyName + "/cryptoKeyVersions/1",
+			}
+		}
 	}
 }
 

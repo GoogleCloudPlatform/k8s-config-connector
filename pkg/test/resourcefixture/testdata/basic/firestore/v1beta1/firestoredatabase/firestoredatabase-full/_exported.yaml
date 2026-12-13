@@ -3,7 +3,9 @@ kind: FirestoreDatabase
 metadata:
   name: firestoredatabase-${uniqueId}
 spec:
+  appEngineIntegrationMode: DISABLED
   concurrencyMode: OPTIMISTIC
+  databaseEdition: STANDARD
   deleteProtectionState: DELETE_PROTECTION_DISABLED
   locationID: us-west2
   pointInTimeRecoveryEnablement: POINT_IN_TIME_RECOVERY_ENABLED
