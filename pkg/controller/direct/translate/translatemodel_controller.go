@@ -258,6 +258,10 @@ func (a *ModelAdapter) Delete(ctx context.Context, deleteOp *directbase.DeleteOp
 	log := klog.FromContext(ctx)
 	log.V(2).Info("deleting Model", "name", a.id)
 
+	if !a.id.HasIdentitySpecified() {
+		return true, nil
+	}
+
 	req := &translatepb.DeleteModelRequest{
 		Name: a.id.String(),
 	}

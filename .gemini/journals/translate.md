@@ -5,7 +5,7 @@
   - In `AdapterForObject`, placed `common.NormalizeGreenfieldReferences` first before identity retrieval.
   - In `Create`, fetched fully-populated model after LRO completion and assigned `a.actual = refetched`.
   - In `Update`, verified immutability enforcement via `common.CompareGreenfieldSpec` with `structuredreporting.ReportDiff`. Cloud Translation API has no `UpdateModel` RPC, rejecting any spec diff and refreshing status.
-  - In `Delete`, handled delete LRO wait and recognized empty response / 404.
+  - In `Delete`, added `!a.id.HasIdentitySpecified()` check to safely return success if resource was never created on GCP, handled delete LRO wait and recognized empty response / 404.
   - In `static_config.go`, verified `TranslateModel` mapping to direct controller.
 - **Fixtures & GCP Behavior**:
   - Created minimal (`translatemodel-minimal`) and maximal (`translatemodel-maximal`) fixtures with `TranslateDataset` in `dependencies.yaml` and `datasetRef` in `create.yaml`.
