@@ -33,3 +33,9 @@
 - **Problem**: When running KRM mapper fuzzer roundtrip checks, the test failed on output-only fields like `.name` and default enum fields like `.provider_oauth_config.system_provider_id` (since `SYSTEM_PROVIDER_UNSPECIFIED` is value 0, and isn't user-facing).
 - **Solution**: Used the fuzzer's fluent API `f.Unimplemented_NotYetTriaged(".name")` and `f.Unimplemented_NotYetTriaged(".provider_oauth_config.system_provider_id")` to mark these fields as triaged/ignored in roundtrip checks.
 - **Impact**: When writing fuzzers for Direct controllers, run `go test -v ./pkg/fuzztesting/fuzztests/... -run TestSomeMappers` to quickly capture any proto field mismatches, and resolve them using the fluent `f.Unimplemented_NotYetTriaged` helper.
+
+### [2026-12-13] Prepopulate types, identity, reference, and judgement queue for DevConnectConnection
+- **Context**: Greenfield Step 1a for `DevConnectConnection` (`developerconnect.cnrm.cloud.google.com`).
+- **Problem**: `DevConnectConnection` had legacy pre-existing types scaffolded without `--prepopulate-resource`, missing `DevConnectConnectionRef`, missing `ParentString()`, and had no entries in `judgement_queue.yaml` (which blocked `DeveloperConnectGitRepositoryLink` from resolving its parent reference).
+- **Solution**: Updated `generate.sh` to include `DevConnectConnection:Connection` in `--prepopulate-resource` and `generate-identity`. Replaced legacy types with `generate-types --prepopulate-resource` scaffolding, generated `devconnectconnection_reference.generated.go`, populated `judgement_queue.yaml` with open `untriaged-bulk-generation` and field findings, implemented `ParentString()`, added conformance test `TestDevConnectConnectionIdentity_Conformance`, and updated `apichecks` golden outputs.
+- **Impact**: Unblocks the Greenfield pipeline for `DevConnectConnection` to proceed to Step 1b (`step/types-judgement`) and provides `DevConnectConnectionRef` for child resources.

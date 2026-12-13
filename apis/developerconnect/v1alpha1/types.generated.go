@@ -295,6 +295,16 @@ type RuntimeConfig struct {
 	URI *string `json:"uri,omitempty"`
 }
 
+// +kcc:proto=google.cloud.developerconnect.v1.ServiceDirectoryConfig
+type ServiceDirectoryConfig struct {
+	// Required. The Service Directory service name.
+	//  Format:
+	//  projects/{project}/locations/{location}/namespaces/{namespace}/services/{service}.
+	// +kcc:proto:field=google.cloud.developerconnect.v1.ServiceDirectoryConfig.service
+	// +required
+	Service *string `json:"service,omitempty"`
+}
+
 // +kcc:proto=google.cloud.developerconnect.v1.UserCredential
 type UserCredential struct {
 	// Required. A SecretManager resource containing the user token that

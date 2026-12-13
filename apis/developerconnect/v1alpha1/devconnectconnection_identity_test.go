@@ -16,7 +16,23 @@ package v1alpha1
 
 import (
 	"testing"
+
+	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/identity"
 )
+
+func TestDevConnectConnectionIdentity_Conformance(t *testing.T) {
+	identity.AssertConformance(t, identity.ConformanceCase[DevConnectConnectionIdentity]{
+		SampleExternal: "projects/my-project/locations/us-central1/connections/my-connection",
+		WantHost:       "developerconnect.googleapis.com",
+		WantParent:     "projects/my-project/locations/us-central1",
+		WantIdentity: &DevConnectConnectionIdentity{
+			Project:    "my-project",
+			Location:   "us-central1",
+			Connection: "my-connection",
+		},
+		Ref: &DevConnectConnectionRef{},
+	})
+}
 
 func TestDevConnectConnectionIdentity_FromExternal(t *testing.T) {
 	tests := []struct {
