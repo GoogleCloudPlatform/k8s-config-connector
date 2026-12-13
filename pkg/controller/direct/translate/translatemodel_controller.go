@@ -274,7 +274,6 @@ func (a *ModelAdapter) Delete(ctx context.Context, deleteOp *directbase.DeleteOp
 		}
 		return false, fmt.Errorf("deleting Model %s: %w", a.id, err)
 	}
-	log.V(2).Info("successfully deleted Model", "name", a.id)
 	err = op.Wait(ctx)
 	if err != nil {
 		if direct.IsNotFound(err) || strings.Contains(err.Error(), "missing \"value\" field") {
@@ -282,5 +281,6 @@ func (a *ModelAdapter) Delete(ctx context.Context, deleteOp *directbase.DeleteOp
 		}
 		return false, fmt.Errorf("waiting delete Model %s: %w", a.id, err)
 	}
+	log.V(2).Info("successfully deleted Model", "name", a.id)
 	return true, nil
 }
