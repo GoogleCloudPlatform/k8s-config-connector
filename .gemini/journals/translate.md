@@ -1,3 +1,19 @@
+### [2026-12-13] Greenfield Step 3: Implement MockGCP and Alignment for TranslateGlossary
+- **Context**: Greenfield Step 3 MockGCP implementation and golden log alignment for `TranslateGlossary` (`translate.cnrm.cloud.google.com/v1alpha1`).
+- **Mock Service**: Extended `mocktranslate` (`mockgcp/mocktranslate/glossary.go` and `names.go`) to implement `CreateGlossary`, `GetGlossary`, `UpdateGlossary`, `DeleteGlossary`, and `ListGlossaries` using `translatepb`.
+- **Glossary Lifecycle & Behavioral Alignment**:
+  - `CreateGlossary` defaults `displayName` to the glossary resource ID upon creation, matching authentic real-GCP behavior. Returns LRO with initial RUNNING state and completed SUCCEEDED state.
+  - `UpdateGlossary` handles updateMask for `displayName` and `inputConfig`. Real-GCP PATCH response omits `done: true` while completing synchronously with metadata and response; configured `mocktranslate` normalizer to delete `.done` from root objects matching `UpdateGlossaryMetadata`.
+  - `DeleteGlossary` returns LRO with SUCCEEDED state in metadata and callback returning `DeleteGlossaryResponse`.
+- **Log Alignment**: Matched mock HTTP logs (`_http_mock.log`) with authentic real-GCP logs (`_http.log`) across both `translateglossary-minimal` and `translateglossary-maximal`. `./dev/ci/presubmits/tests-e2e-fixtures-suite translate` passed all 4 tests cleanly.
+
+### [2026-12-13] Greenfield Step 2: Implement direct controller, E2E fixtures, and fuzzer for TranslateGlossary
+- **Context**: Greenfield Step 2 implementation for `TranslateGlossary` (`translate.cnrm.cloud.google.com/v1alpha1`).
+- **Controller & Fuzzer**: Verified deterministic direct controller (`pkg/controller/direct/translate/translateglossary_controller.go`) and fuzzer (`pkg/controller/direct/translate/translateglossary_fuzzer.generated.go`). Added `common.NormalizeGreenfieldReferences` to `AdapterForObject`. Round-trip fuzzer passed all seeds.
+- **LRO & Mutability**: `TranslateGlossary` supports `UpdateGlossary` which returns an LRO for updating mutable fields (`displayName`). Handled LRO polling in the controller and verified in-place update reconciliation.
+- **Normalization**: Translation API v3 reports `submitTime` on glossaries and operation metadata. Added `submitTime`, `response.submitTime`, and `metadata.submitTime` normalization to `mockgcp/mocktranslate/normalize.go` and `.status.observedState.submitTime` to `tests/e2e/normalize.go`.
+- **Fixtures & Golden Logs**: Created `translateglossary-minimal` (unidirectional glossary with `languagePair`) and `translateglossary-maximal` (equivalent term set with `languageCodesSet`) fixtures using public GCS samples from `gs://cloud-samples-data/translation/`. Recorded authentic real-GCP golden logs (`_http.log`) and verified all 7 HTTP validation checks pass cleanly.
+
 ### [2026-12-13] Greenfield Step 1b: Triage judgement queue and finalize direct KRM types and identity for TranslateModel
 - **Context**: Triaged judgement queue and finalized direct KRM types, identity, mapper, and controller for `TranslateModel` (`translate.cnrm.cloud.google.com/v1alpha1`).
 - **Parent & Location**: `TranslateModel` is parented by project and location (`projects/{project}/locations/{location}/models/{model}`). Replaced separate `projectRef` and `location` fields with inlined `*parent.ProjectAndLocationRef`.

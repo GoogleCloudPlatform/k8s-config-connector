@@ -1,0 +1,35 @@
+apiVersion: translate.cnrm.cloud.google.com/v1alpha1
+kind: TranslateGlossary
+metadata:
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 2
+  labels:
+    cnrm-test: "true"
+  name: translateglossary-minimal-${uniqueId}
+  namespace: ${uniqueId}
+spec:
+  displayName: updated-min-${uniqueId}
+  inputConfig:
+    gcsSource:
+      inputURI: gs://cloud-samples-data/translation/english_to_french_proper_noogler_nouns.csv
+  languagePair:
+    sourceLanguageCode: en
+    targetLanguageCode: fr
+  location: us-central1
+  projectRef:
+    external: projects/${projectId}
+status:
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  externalRef: projects/${projectId}/locations/us-central1/glossaries/translateglossary-minimal-${uniqueId}
+  observedGeneration: 2
+  observedState:
+    endTime: "1970-01-01T00:00:00Z"
+    entryCount: 3
+    submitTime: "1970-01-01T00:00:00Z"

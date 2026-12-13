@@ -234,7 +234,6 @@ BLOCKED_KINDS=(
     "TPUQueuedResource"
     "TranscoderJob"
     "TranslateAdaptiveMTDataset"
-    "TranslateGlossary"
     "TranslateGlossaryEntry"
     "TranslateModel"
     "VertexAICachedContent"
