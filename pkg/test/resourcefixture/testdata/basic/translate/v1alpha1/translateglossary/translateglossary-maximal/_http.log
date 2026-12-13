@@ -1,0 +1,309 @@
+# Phase: CREATE
+GET https://translate.googleapis.com/v3/projects/${projectId}/locations/us-central1/glossaries/translateglossary-maximal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Fglossaries%2Ftranslateglossary-maximal-${uniqueId}
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "Glossary not found.",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://translate.googleapis.com/v3/projects/${projectId}/locations/us-central1/glossaries?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fus-central1
+
+{
+  "displayName": "max-${uniqueId}",
+  "inputConfig": {
+    "gcsSource": {
+      "inputUri": "gs://cloud-samples-data/translation/glossary.csv"
+    }
+  },
+  "languageCodesSet": {
+    "languageCodes": [
+      "en",
+      "es"
+    ]
+  },
+  "name": "projects/${projectId}/locations/us-central1/glossaries/translateglossary-maximal-${uniqueId}"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.translation.v3.CreateGlossaryMetadata",
+    "name": "projects/${projectNumber}/locations/us-central1/glossaries/translateglossary-maximal-${uniqueId}",
+    "state": 1,
+    "submitTime": "2024-04-01T12:34:56.123456Z"
+  },
+  "name": "projects/${projectNumber}/locations/us-central1/operations/${operationID}"
+}
+
+---
+
+GET https://translate.googleapis.com/v3/projects/${projectNumber}/locations/us-central1/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectNumber}%2Flocations%2Fus-central1%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.translation.v3.CreateGlossaryMetadata",
+    "name": "projects/${projectNumber}/locations/us-central1/glossaries/translateglossary-maximal-${uniqueId}",
+    "state": "SUCCEEDED",
+    "submitTime": "2024-04-01T12:34:56.123456Z"
+  },
+  "name": "projects/${projectNumber}/locations/us-central1/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.cloud.translation.v3.Glossary",
+    "displayName": "translateglossary-maximal-${uniqueId}",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "entryCount": 3,
+    "inputConfig": {
+      "gcsSource": {
+        "inputUri": "gs://cloud-samples-data/translation/glossary.csv"
+      }
+    },
+    "languageCodesSet": {
+      "languageCodes": [
+        "en",
+        "es"
+      ]
+    },
+    "name": "projects/${projectNumber}/locations/us-central1/glossaries/translateglossary-maximal-${uniqueId}",
+    "submitTime": "2024-04-01T12:34:56.123456Z"
+  }
+}
+
+---
+
+# Phase: UPDATE
+GET https://translate.googleapis.com/v3/projects/${projectId}/locations/us-central1/glossaries/translateglossary-maximal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Fglossaries%2Ftranslateglossary-maximal-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "displayName": "translateglossary-maximal-${uniqueId}",
+  "endTime": "2024-04-01T12:34:56.123456Z",
+  "entryCount": 3,
+  "inputConfig": {
+    "gcsSource": {
+      "inputUri": "gs://cloud-samples-data/translation/glossary.csv"
+    }
+  },
+  "languageCodesSet": {
+    "languageCodes": [
+      "en",
+      "es"
+    ]
+  },
+  "name": "projects/${projectNumber}/locations/us-central1/glossaries/translateglossary-maximal-${uniqueId}",
+  "submitTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+PATCH https://translate.googleapis.com/v3/projects/${projectId}/locations/us-central1/glossaries/translateglossary-maximal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=displayName
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: glossary.name=projects%2F${projectId}%2Flocations%2Fus-central1%2Fglossaries%2Ftranslateglossary-maximal-${uniqueId}
+
+{
+  "displayName": "updated-max-${uniqueId}",
+  "inputConfig": {
+    "gcsSource": {
+      "inputUri": "gs://cloud-samples-data/translation/glossary.csv"
+    }
+  },
+  "languageCodesSet": {
+    "languageCodes": [
+      "en",
+      "es"
+    ]
+  },
+  "name": "projects/${projectId}/locations/us-central1/glossaries/translateglossary-maximal-${uniqueId}"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.translation.v3.UpdateGlossaryMetadata",
+    "state": 2,
+    "submitTime": "2024-04-01T12:34:56.123456Z"
+  },
+  "name": "projects/${projectNumber}/locations/us-central1/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.cloud.translation.v3.Glossary",
+    "displayName": "updated-max-${uniqueId}",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "entryCount": 3,
+    "inputConfig": {
+      "gcsSource": {
+        "inputUri": "gs://cloud-samples-data/translation/glossary.csv"
+      }
+    },
+    "languageCodesSet": {
+      "languageCodes": [
+        "en",
+        "es"
+      ]
+    },
+    "name": "projects/${projectNumber}/locations/us-central1/glossaries/translateglossary-maximal-${uniqueId}",
+    "submitTime": "2024-04-01T12:34:56.123456Z"
+  }
+}
+
+---
+
+GET https://translate.googleapis.com/v3/projects/${projectId}/locations/us-central1/glossaries/translateglossary-maximal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Fglossaries%2Ftranslateglossary-maximal-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "displayName": "updated-max-${uniqueId}",
+  "endTime": "2024-04-01T12:34:56.123456Z",
+  "entryCount": 3,
+  "inputConfig": {
+    "gcsSource": {
+      "inputUri": "gs://cloud-samples-data/translation/glossary.csv"
+    }
+  },
+  "languageCodesSet": {
+    "languageCodes": [
+      "en",
+      "es"
+    ]
+  },
+  "name": "projects/${projectNumber}/locations/us-central1/glossaries/translateglossary-maximal-${uniqueId}",
+  "submitTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+# Phase: DELETE
+DELETE https://translate.googleapis.com/v3/projects/${projectId}/locations/us-central1/glossaries/translateglossary-maximal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Fglossaries%2Ftranslateglossary-maximal-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.translation.v3.DeleteGlossaryMetadata",
+    "name": "projects/${projectNumber}/locations/us-central1/glossaries/translateglossary-maximal-${uniqueId}",
+    "state": 2,
+    "submitTime": "2024-04-01T12:34:56.123456Z"
+  },
+  "name": "projects/${projectNumber}/locations/us-central1/operations/${operationID}"
+}
+
+---
+
+GET https://translate.googleapis.com/v3/projects/${projectNumber}/locations/us-central1/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectNumber}%2Flocations%2Fus-central1%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.translation.v3.DeleteGlossaryMetadata",
+    "name": "projects/${projectNumber}/locations/us-central1/glossaries/translateglossary-maximal-${uniqueId}",
+    "state": "SUCCEEDED",
+    "submitTime": "2024-04-01T12:34:56.123456Z"
+  },
+  "name": "projects/${projectNumber}/locations/us-central1/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.cloud.translation.v3.DeleteGlossaryResponse",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "name": "projects/${projectNumber}/locations/us-central1/glossaries/translateglossary-maximal-${uniqueId}",
+    "submitTime": "2024-04-01T12:34:56.123456Z"
+  }
+}

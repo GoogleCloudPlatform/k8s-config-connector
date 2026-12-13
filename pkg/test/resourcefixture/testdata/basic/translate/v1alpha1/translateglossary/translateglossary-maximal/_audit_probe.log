@@ -1,0 +1,24 @@
+GET https://translate.googleapis.com/v3/projects/${projectId}/locations/us-central1/glossaries/translateglossary-maximal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "displayName": "updated-max-${uniqueId}",
+  "endTime": "2024-04-01T12:34:56.123456Z",
+  "entryCount": 3,
+  "inputConfig": {
+    "gcsSource": {
+      "inputUri": "gs://cloud-samples-data/translation/glossary.csv"
+    }
+  },
+  "languageCodesSet": {
+    "languageCodes": [
+      "en",
+      "es"
+    ]
+  },
+  "name": "projects/${projectNumber}/locations/us-central1/glossaries/translateglossary-maximal-${uniqueId}",
+  "submitTime": "2024-04-01T12:34:56.123456Z"
+}

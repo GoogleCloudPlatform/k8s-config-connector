@@ -1,0 +1,6 @@
+- caisURL: //translate.googleapis.com/projects/${projectId}/locations/us-central1/glossaries/translateglossary-minimal-${uniqueId}
+  group: translate.cnrm.cloud.google.com
+  kind: TranslateGlossary
+  name: translateglossary-minimal-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1
