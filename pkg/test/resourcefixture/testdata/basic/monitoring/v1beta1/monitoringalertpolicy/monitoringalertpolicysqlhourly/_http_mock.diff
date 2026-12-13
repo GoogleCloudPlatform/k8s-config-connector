@@ -118,7 +118,7 @@
 >             "comparison": "COMPARISON_GT",
 >             "threshold": "20"
 >           }
-309,316c306,314
+309,316c306,315
 <         "query": "SELECT\n  timestamp, log_name, severity\nFROM\n  `${projectId}.global.logginglogbucket-${uniqueId}._AllLogs`\nLIMIT 20",
 <         "rowCountTest": {
 <           "comparison": "COMPARISON_GT",
@@ -128,7 +128,8 @@
 <       "displayName": "SQL Log Alert Condition Hourly",
 <       "name": "projects/${projectId}/alertPolicies/${alertPolicyID}/conditions/${conditionID}"
 ---
->         "displayName": "SQL Log Alert Condition Hourly"
+>         "displayName": "SQL Log Alert Condition Hourly",
+>         "name": "projects/${projectId}/alertPolicies/${alertPolicyID}/conditions/${conditionID}"
 >       }
 >     ],
 >     "displayName": "Test SQL Alert Policy Hourly",
@@ -137,7 +138,7 @@
 >     "userLabels": {
 >       "cnrm-test": "true",
 >       "managed-by-cnrm": "true"
-318,324c316,317
+318,324c317,318
 <   ],
 <   "displayName": "Test SQL Alert Policy Hourly",
 <   "enabled": true,
@@ -148,7 +149,7 @@
 ---
 >   },
 >   "updateMask": "conditions"
-327,335c320
+327,335c321
 < 200 OK
 < Content-Type: application/json; charset=UTF-8
 < Server: ESF
@@ -160,12 +161,12 @@
 < X-Xss-Protection: 0
 ---
 > OK
-375,376c360
+375,376c361
 < GET https://monitoring.googleapis.com/v3/projects/${projectId}/alertPolicies/${alertPolicyID}?alt=json
 < Content-Type: application/json
 ---
 > GRPC /google.monitoring.v3.AlertPolicyService/GetAlertPolicy
-378,386c362,366
+378,386c363,367
 < 200 OK
 < Content-Type: application/json; charset=UTF-8
 < Server: ESF
@@ -181,13 +182,13 @@
 > }
 > 
 > OK
-426,427c406,407
+426,427c407,408
 < DELETE https://monitoring.googleapis.com/v3/projects/${projectId}/alertPolicies/${alertPolicyID}?alt=json
 < Content-Type: application/json
 ---
 > # Phase: DELETE
 > GRPC /google.monitoring.v3.AlertPolicyService/DeleteAlertPolicy
-429,437c409,413
+429,437c410,414
 < 200 OK
 < Content-Type: application/json; charset=UTF-8
 < Server: ESF
