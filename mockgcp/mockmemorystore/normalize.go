@@ -62,6 +62,11 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 	replacements.ReplacePath(".instanceUid", PlaceholderUID)
 	replacements.ReplacePath(".encryptionInfo.lastUpdateTime", mockgcpregistry.PlaceholderTimestamp)
 
+	// AuthTokens
+	replacements.ReplacePath(".authTokens[].createTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".authTokens[].token", "00000000-0000-0000-0000-000000000001")
+	replacements.ReplacePath(".token", "00000000-0000-0000-0000-000000000001")
+
 }
 
 func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcpregistry.NormalizingVisitor) {

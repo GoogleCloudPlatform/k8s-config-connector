@@ -30,6 +30,7 @@ import (
 	pb "cloud.google.com/go/memorystore/apiv1/memorystorepb"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/common/projects"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/pkg/storage"
+	"github.com/google/uuid"
 )
 
 type tokenAuthUserName struct {
@@ -127,6 +128,17 @@ func (r *instanceServer) AddTokenAuthUser(ctx context.Context, req *pb.AddTokenA
 		return nil, err
 	}
 
+	// Real GCP Memorystore automatically generates an initial auth token (version-1) when a token auth user is created.
+	token1 := &pb.AuthToken{
+		Name:       fmt.Sprintf("%s/authTokens/version-1", fqn),
+		Token:      uuid.New().String(),
+		CreateTime: timestamppb.New(now),
+		State:      pb.AuthToken_ACTIVE,
+	}
+	if err := r.storage.Create(ctx, token1.Name, token1); err != nil {
+		return nil, err
+	}
+
 	metadata := &pb.OperationMetadata{
 		ApiVersion: "v1",
 		CreateTime: timestamppb.New(now),
@@ -175,6 +187,21 @@ func (r *instanceServer) DeleteTokenAuthUser(ctx context.Context, req *pb.Delete
 
 	if err := r.storage.Delete(ctx, fqn, obj); err != nil {
 		return nil, err
+	}
+
+	// Delete all child auth tokens for this user
+	tokenPrefix := fqn + "/authTokens/"
+	var tokenNames []string
+	findKind := (&pb.AuthToken{}).ProtoReflect().Descriptor()
+	if err := r.storage.List(ctx, findKind, storage.ListOptions{
+		Prefix: tokenPrefix,
+	}, func(tokenObj proto.Message) error {
+		tokenNames = append(tokenNames, tokenObj.(*pb.AuthToken).GetName())
+		return nil
+	}); err == nil {
+		for _, name := range tokenNames {
+			_ = r.storage.Delete(ctx, name, &pb.AuthToken{})
+		}
 	}
 
 	metadata := &pb.OperationMetadata{
