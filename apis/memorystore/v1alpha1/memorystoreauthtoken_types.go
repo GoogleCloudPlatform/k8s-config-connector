@@ -35,7 +35,7 @@ type MemorystoreAuthTokenSpec struct {
 	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="parentRef is immutable"
 	ParentRef *MemorystoreTokenAuthUserRef `json:"parentRef"`
 
-	// The MemorystoreAuthToken name. If not given, the metadata.name will be used.
+	// The MemorystoreAuthToken ID (which is server-generated). This field is acquire-only: if not given, a new MemorystoreAuthToken is created with a server-assigned ID; if given, Config Connector will acquire the existing resource with this ID.
 	ResourceID *string `json:"resourceID,omitempty"`
 }
 

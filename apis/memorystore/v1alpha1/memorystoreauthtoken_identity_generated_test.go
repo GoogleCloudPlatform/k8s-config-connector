@@ -29,9 +29,10 @@ import (
 
 func TestMemorystoreAuthTokenIdentity_Conformance(t *testing.T) {
 	identity.AssertConformance(t, identity.ConformanceCase[MemorystoreAuthTokenIdentity]{
-		SampleExternal: "projects/my-project/locations/us-central1/instances/my-instance/tokenAuthUsers/my-token-auth-user/authTokens/my-auth-token",
-		WantHost:       "memorystore.googleapis.com",
-		WantParent:     "projects/my-project/locations/us-central1/instances/my-instance/tokenAuthUsers/my-token-auth-user",
+		SampleExternal:        "projects/my-project/locations/us-central1/instances/my-instance/tokenAuthUsers/my-token-auth-user/authTokens/my-auth-token",
+		WantHost:              "memorystore.googleapis.com",
+		WantParent:            "projects/my-project/locations/us-central1/instances/my-instance/tokenAuthUsers/my-token-auth-user",
+		ExpectServerGenerated: true,
 		WantIdentity: &MemorystoreAuthTokenIdentity{
 			Project:       "my-project",
 			Location:      "us-central1",

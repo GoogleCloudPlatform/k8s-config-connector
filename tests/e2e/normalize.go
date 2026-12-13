@@ -172,6 +172,11 @@ func buildKRMNormalizer(t *testing.T, u *unstructured.Unstructured, project test
 	visitor.replacePaths[".status.observedState.createdAt"] = time.Date(2024, 4, 1, 12, 34, 56, 123456, time.UTC).Unix()
 	visitor.replacePaths[".status.observedState.lastModifiedAt"] = time.Date(2024, 4, 1, 12, 34, 56, 123456, time.UTC).Unix()
 
+	// Specific to Memorystore
+	if u.GetKind() == "MemorystoreAuthToken" {
+		visitor.replacePaths[".status.observedState.token"] = "00000000-0000-0000-0000-000000000001"
+	}
+
 	// Specific to AlloyDB
 	visitor.replacePaths[".status.continuousBackupInfo[].enabledTime"] = mockgcpregistry.PlaceholderTime
 	visitor.replacePaths[".status.ipAddress"] = "10.1.2.3"
@@ -2095,6 +2100,10 @@ func normalizeHTTPResponses(t *testing.T, normalizer mockgcpregistry.Normalizer,
 	visitor.replacePaths[".latestCommitTime"] = mockgcpregistry.PlaceholderTimestamp
 	visitor.replacePaths[".response.latestCommitTime"] = mockgcpregistry.PlaceholderTimestamp
 
+	// memorystore
+	visitor.replacePaths[".authTokens[].createTime"] = mockgcpregistry.PlaceholderTimestamp
+	visitor.replacePaths[".authTokens[].token"] = "00000000-0000-0000-0000-000000000001"
+
 	// metastore
 	visitor.replacePaths[".serviceRevision.uid"] = "111111111111111111111"
 	visitor.replacePaths[".response.serviceRevision.uid"] = "111111111111111111111"
@@ -2124,6 +2133,11 @@ func normalizeHTTPResponses(t *testing.T, normalizer mockgcpregistry.Normalizer,
 		}
 		if strings.Contains(requestURL, "/fleetPackages") {
 			removeKeysFromMap(obj, []string{"info"})
+		}
+		if strings.Contains(requestURL, "memorystore.googleapis.com") && strings.Contains(requestURL, "/authTokens") {
+			if _, found := obj["token"]; found {
+				obj["token"] = "00000000-0000-0000-0000-000000000001"
+			}
 		}
 		if strings.Contains(requestURL, "/backendServices") {
 			removeKeysFromMap(obj, []string{"routingConfig", "enableCDN", "subnetworks"})

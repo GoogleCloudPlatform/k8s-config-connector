@@ -95,8 +95,10 @@ spec:
                 - message: parentRef is immutable
                   rule: self == oldSelf
               resourceID:
-                description: The MemorystoreAuthToken name. If not given, the metadata.name
-                  will be used.
+                description: 'The MemorystoreAuthToken ID (which is server-generated).
+                  This field is acquire-only: if not given, a new MemorystoreAuthToken
+                  is created with a server-assigned ID; if given, Config Connector
+                  will acquire the existing resource with this ID.'
                 type: string
             required:
             - parentRef

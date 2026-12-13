@@ -28,14 +28,13 @@ import (
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/identity"
-	refs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/gcpurls"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 )
 
 var (
-	_ identity.IdentityV2 = &MemorystoreAuthTokenIdentity{}
-	_ identity.Resource   = &MemorystoreAuthToken{}
+	_ identity.ServerGeneratedIdentity = &MemorystoreAuthTokenIdentity{}
+	_ identity.Resource                = &MemorystoreAuthToken{}
 )
 
 var MemorystoreAuthTokenIdentityFormat = gcpurls.Template[MemorystoreAuthTokenIdentity]("memorystore.googleapis.com", "projects/{project}/locations/{location}/instances/{instance}/tokenAuthUsers/{tokenAuthUser}/authTokens/{authToken}")
@@ -48,6 +47,10 @@ type MemorystoreAuthTokenIdentity struct {
 	Instance      string
 	TokenAuthUser string
 	AuthToken     string
+}
+
+func (i *MemorystoreAuthTokenIdentity) HasIdentitySpecified() bool {
+	return i.AuthToken != ""
 }
 
 func (i *MemorystoreAuthTokenIdentity) String() string {
@@ -76,10 +79,7 @@ func (i *MemorystoreAuthTokenIdentity) ParentString() string {
 }
 
 func getIdentityFromMemorystoreAuthTokenSpec(ctx context.Context, reader client.Reader, obj *MemorystoreAuthToken) (*MemorystoreAuthTokenIdentity, error) {
-	resourceID, err := refs.GetResourceID(obj)
-	if err != nil {
-		return nil, fmt.Errorf("cannot resolve resource ID: %w", err)
-	}
+	resourceID := common.ValueOf(obj.Spec.ResourceID)
 
 	if obj.Spec.ParentRef == nil {
 		return nil, fmt.Errorf("spec.parentRef is required")
@@ -89,7 +89,7 @@ func getIdentityFromMemorystoreAuthTokenSpec(ctx context.Context, reader client.
 		return nil, fmt.Errorf("resolving spec.parentRef: %w", err)
 	}
 	parsed := &MemorystoreAuthTokenIdentity{}
-	if err := parsed.FromExternal(strings.TrimSuffix(parentRef.GetExternal(), "/") + "/authTokens" + "/" + resourceID); err != nil {
+	if err := parsed.FromExternal(strings.TrimSuffix(parentRef.GetExternal(), "/") + "/authTokens" + "/_"); err != nil {
 		return nil, fmt.Errorf("parsing spec.parentRef external=%q: %w", parentRef.GetExternal(), err)
 	}
 	parsed.AuthToken = resourceID
@@ -108,6 +108,10 @@ func (obj *MemorystoreAuthToken) GetIdentity(ctx context.Context, reader client.
 		statusIdentity := &MemorystoreAuthTokenIdentity{}
 		if err := statusIdentity.FromExternal(externalRef); err != nil {
 			return nil, err
+		}
+
+		if specIdentity.AuthToken == "" {
+			specIdentity.AuthToken = statusIdentity.AuthToken
 		}
 
 		if statusIdentity.String() != specIdentity.String() {
