@@ -25,6 +25,7 @@ import (
 	"strings"
 
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/dataplex/v1alpha1"
+	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/config"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/common"
@@ -62,15 +63,16 @@ func (m *modelEncryptionConfig) AdapterForObject(ctx context.Context, op *direct
 	if err := runtime.DefaultUnstructuredConverter.FromUnstructured(u.Object, &obj); err != nil {
 		return nil, fmt.Errorf("error converting to %T: %w", obj, err)
 	}
+
+	if err := common.NormalizeGreenfieldReferences(ctx, reader, obj, nil); err != nil {
+		return nil, fmt.Errorf("normalizing references: %w", err)
+	}
+
 	i, err := obj.GetIdentity(ctx, reader)
 	if err != nil {
 		return nil, err
 	}
 	id := i.(*krm.DataplexEncryptionConfigIdentity)
-
-	if err := common.NormalizeGreenfieldReferences(ctx, reader, obj, nil); err != nil {
-		return nil, fmt.Errorf("normalizing references: %w", err)
-	}
 
 	// Get dataplex GCP client
 	gcpClient, err := m.client(ctx, direct.ValueOf(obj.Spec.Location))
@@ -195,6 +197,7 @@ func (a *EncryptionConfigAdapter) Update(ctx context.Context, updateOp *directba
 		report.Object = updateOp.GetUnstructured()
 		structuredreporting.ReportDiff(ctx, report)
 		resource.Name = a.id.String()
+		resource.Etag = a.actual.Etag
 		req := &dataplexpb.UpdateEncryptionConfigRequest{
 			UpdateMask:       updateMask,
 			EncryptionConfig: resource,
@@ -233,13 +236,19 @@ func (a *EncryptionConfigAdapter) Export(ctx context.Context) (*unstructured.Uns
 	if mapCtx.Err() != nil {
 		return nil, mapCtx.Err()
 	}
+	obj.Spec.OrganizationRef = &refsv1beta1.OrganizationRef{
+		External: "organizations/" + a.id.Organization,
+	}
+	obj.Spec.Location = &a.id.Location
+	obj.Spec.ResourceID = &a.id.EncryptionConfig
+
 	uObj, err := runtime.DefaultUnstructuredConverter.ToUnstructured(obj)
 	if err != nil {
 		return nil, err
 	}
 
 	u.Object = uObj
-	u.SetName(a.id.String())
+	u.SetName(a.id.EncryptionConfig)
 	u.SetGroupVersionKind(krm.DataplexEncryptionConfigGVK)
 
 	return u, nil

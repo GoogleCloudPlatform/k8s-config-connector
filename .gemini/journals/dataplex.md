@@ -272,6 +272,22 @@
   6. Updated `alpha-missingfields.txt` and `spec_dislike_etag.txt` golden test files and confirmed all `apichecks` tests pass.
 - **Impact**: Cleanly triaged and finalized KRM types, identity, and fuzzer for DataplexEncryptionConfig.
 
+### [2026-12-13] Greenfield Step 2: Implement Direct Controller, E2E Fixtures, and Fuzzer for DataplexEncryptionConfig
+- **Context**: Greenfield Step 2 implementation for `DataplexEncryptionConfig` (`dataplex.cnrm.cloud.google.com/v1alpha1`) under issue #18221.
+- **Problem**:
+  1. `DataplexEncryptionConfig` is an organization-level GCP resource (`organizations/{organization}/locations/{location}/encryptionConfigs/{encryptionConfig}`).
+  2. Recording against real GCP (`./hack/record-gcp`) fails with `403 Forbidden`: `Permission 'dataplex.encryptionConfig.get' denied on 'organizations/128653134652/locations/us-central1/encryptionConfigs/default'` because the test runner service account `overseer-kcc-tester@cnrm-barni-4.iam.gserviceaccount.com` lacks the necessary IAM role (`roles/dataplex.encryptionAdmin`) on the organization `128653134652`, and cannot grant it due to lack of org-level IAM admin permissions.
+  3. `AdapterForObject` in `dataplexencryptionconfig_controller.go` called `obj.GetIdentity` before `common.NormalizeGreenfieldReferences`.
+  4. In `Update`, `resource.Etag` was not set from `a.actual.Etag`.
+  5. In `Export`, `u.SetName(a.id.String())` used the full URI instead of `a.id.EncryptionConfig`, and `OrganizationRef`, `Location`, and `ResourceID` were not set on `obj.Spec`.
+- **Solution**:
+  1. Updated `dataplexencryptionconfig_controller.go` to normalize greenfield references before `GetIdentity`, set `resource.Etag = a.actual.Etag` on update, and properly populate `OrganizationRef`, `Location`, `ResourceID` and valid RFC 1123 resource name on `Export`.
+  2. Created standard minimal (`us-central1`) and maximal (`us-east1`) E2E fixtures covering all spec fields (`organizationRef`, `location`, `resourceID`, `keyRef`, `enableMetastoreEncryption`). Distinct locations isolate minimal and maximal tests from each other since `EncryptionConfig` with ID `default` is a singleton per location.
+  3. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` clearing all 4 entries for `DataplexEncryptionConfig`.
+  4. Documented the org-level IAM permission blocker for live GCP recording (`roles/dataplex.encryptionAdmin` required on `organizations/${TEST_ORG_ID}`).
+- **Impact**: Full direct controller implementation, fuzzer, and E2E test suites ready; live GCP recording is blocked pending organization IAM role assignment.
+
+
 
 
 
