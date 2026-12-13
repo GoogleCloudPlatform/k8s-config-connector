@@ -16,4 +16,10 @@
 - **Solution**: Aligned MockGCP to return the deleted `Session` message in the `DeleteSession` LRO instead of an empty message.
 - **Impact**: Any direct controller waiting on Dataproc job or session deletion operations should expect the LRO to yield a fully-populated `Session` object. Ensure MockGCP registers and returns the actual deleted resource.
 
+### [2026-12-13] DataprocNodeGroup Scaffolding and Non-Declarative Flag
+- **Context**: Prepopulating direct KRM types, identity, and judgement queue for DataprocNodeGroup.
+- **Problem**: `controllerbuilder generate-types` flagged `DataprocNodeGroup` (`google.cloud.dataproc.v1.NodeGroup`) as non-declarative because the API defines `CreateNodeGroup` without `UpdateNodeGroup`.
+- **Solution**: Passed `--allow-non-declarative` to `generate-types` in `apis/dataproc/generate.sh`. The proto resource pattern is `projects/{project}/regions/{region}/clusters/{cluster}/nodeGroups/{node_group}`, which makes it a child of a Dataproc cluster.
+- **Impact**: Future steps will handle parent cluster resolution during judgement queue triage (Step 1b).
+
 
