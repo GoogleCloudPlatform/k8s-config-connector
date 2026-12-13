@@ -1895,9 +1895,7 @@ func DataProfileAction_PubSubNotification_FromProto(mapCtx *direct.MapContext, i
 		return nil
 	}
 	out := &krm.DataProfileAction_PubSubNotification{}
-	if in.GetTopic() != "" {
-		out.TopicRef = &krmpubsubv1beta1.PubSubTopicRef{External: in.GetTopic()}
-	}
+	out.Topic = direct.LazyPtr(in.GetTopic())
 	out.Event = direct.Enum_FromProto(mapCtx, in.GetEvent())
 	out.PubsubCondition = DataProfilePubSubCondition_FromProto(mapCtx, in.GetPubsubCondition())
 	out.DetailOfMessage = direct.Enum_FromProto(mapCtx, in.GetDetailOfMessage())
@@ -1908,9 +1906,7 @@ func DataProfileAction_PubSubNotification_ToProto(mapCtx *direct.MapContext, in 
 		return nil
 	}
 	out := &pb.DataProfileAction_PubSubNotification{}
-	if in.TopicRef != nil {
-		out.Topic = in.TopicRef.External
-	}
+	out.Topic = direct.ValueOf(in.Topic)
 	out.Event = direct.Enum_ToProto[pb.DataProfileAction_EventType](mapCtx, in.Event)
 	out.PubsubCondition = DataProfilePubSubCondition_ToProto(mapCtx, in.PubsubCondition)
 	out.DetailOfMessage = direct.Enum_ToProto[pb.DataProfileAction_PubSubNotification_DetailLevel](mapCtx, in.DetailOfMessage)

@@ -8,7 +8,6 @@ metadata:
   creationTimestamp: null
   labels:
     cnrm.cloud.google.com/managed-by-kcc: "true"
-    cnrm.cloud.google.com/stability-level: alpha
     cnrm.cloud.google.com/system: "true"
   name: dlpdiscoveryconfigs.dlp.cnrm.cloud.google.com
 spec:
@@ -171,34 +170,10 @@ spec:
                                   type: string
                               type: object
                           type: object
-                        topicRef:
+                        topic:
                           description: Cloud Pub/Sub topic to send notifications to.
-                          oneOf:
-                          - not:
-                              required:
-                              - external
-                            required:
-                            - name
-                          - not:
-                              anyOf:
-                              - required:
-                                - name
-                              - required:
-                                - namespace
-                            required:
-                            - external
-                          properties:
-                            external:
-                              description: A reference to an externally managed PubSubTopic
-                                resource. Should be in the format "projects/{{projectID}}/topics/{{topicID}}".
-                              type: string
-                            name:
-                              description: The name of a PubSubTopic resource.
-                              type: string
-                            namespace:
-                              description: The namespace of a PubSubTopic resource.
-                              type: string
-                          type: object
+                            Format is projects/{project}/topics/{topic}.
+                          type: string
                       type: object
                     publishToChronicle:
                       description: Publishes generated data profiles to Google Security
@@ -280,7 +255,23 @@ spec:
                 description: Display name (max 100 chars)
                 type: string
               inspectTemplates:
-                description: Detection logic for profile generation.
+                description: |-
+                  Detection logic for profile generation.
+
+                   Not all template features are used by Discovery. FindingLimits,
+                   include_quote and exclude_info_types have no impact on
+                   Discovery.
+
+                   Multiple templates may be provided if there is data in multiple regions.
+                   At most one template must be specified per-region (including "global").
+                   Each region is scanned using the applicable template. If no region-specific
+                   template is specified, but a "global" template is specified, it will be
+                   copied to that region and used instead. If no global or region-specific
+                   template is provided for a region with data, that region's data will not be
+                   scanned.
+
+                   For more information, see
+                   https://cloud.google.com/sensitive-data-protection/docs/data-profiles#data-residency.
                 items:
                   type: string
                 type: array
