@@ -259,7 +259,11 @@ func (r *reconcileContext) doReconcile(policy *iamv1beta1.IAMPolicy) (requeue bo
 
 		// add finalizers for deletion defender to make sure we don't delete cloud provider resources when uninstalling
 		if policy.GetDeletionTimestamp().IsZero() {
-			k8s.EnsureFinalizers(policy, k8s.ControllerFinalizerName, k8s.DeletionDefenderFinalizerName)
+			if !k8s.EnsureFinalizers(policy, k8s.ControllerFinalizerName, k8s.DeletionDefenderFinalizerName) {
+				if err := r.update(policy); err != nil {
+					return false, r.handleUpdateFailed(policy, err)
+				}
+			}
 			if err := r.handlePaused(policy); err != nil {
 				return false, err
 			}
@@ -326,6 +330,13 @@ func (r *reconcileContext) doReconcile(policy *iamv1beta1.IAMPolicy) (requeue bo
 		return false, r.handleUpToDate(policy)
 	}
 	return false, nil
+}
+
+func (r *reconcileContext) update(policy *iamv1beta1.IAMPolicy) error {
+	if err := r.Reconciler.Client.Update(r.Ctx, policy); err != nil {
+		return fmt.Errorf("error updating '%v' in API server: %w", r.NamespacedName, err)
+	}
+	return nil
 }
 
 func (r *reconcileContext) handleUpToDate(policy *iamv1beta1.IAMPolicy) error {

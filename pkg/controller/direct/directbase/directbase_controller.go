@@ -358,7 +358,7 @@ func (r *reconcileContext) doReconcile(ctx context.Context, u *unstructured.Unst
 		logger.V(2).Info("Skipping actuation of resource as actuation mode is \"Paused\"", "resource", r.NamespacedName)
 		if u.GetDeletionTimestamp().IsZero() {
 			if err := r.ensureFinalizers(ctx, u); err != nil {
-				return false, nil
+				return false, err
 			}
 			if err := r.handlePaused(ctx, u); err != nil {
 				return false, err

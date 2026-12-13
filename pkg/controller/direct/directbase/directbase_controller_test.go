@@ -1670,3 +1670,66 @@ func TestReconcile_PausedResource_NoActuationAndSetsPausedCondition(t *testing.T
 		t.Errorf("expected reason %v, got %v", k8s.UpToDate, cond.Reason)
 	}
 }
+
+type failingUpdateClient struct {
+	client.Client
+	updateErr error
+}
+
+func (c *failingUpdateClient) Update(ctx context.Context, obj client.Object, opts ...client.UpdateOption) error {
+	if c.updateErr != nil {
+		return c.updateErr
+	}
+	return c.Client.Update(ctx, obj, opts...)
+}
+
+func TestReconcile_PausedResource_EnsureFinalizersError_ReturnsError(t *testing.T) {
+	ctx := context.TODO()
+	scheme := runtime.NewScheme()
+	_ = corev1.AddToScheme(scheme)
+	_ = operatorv1beta1.AddToScheme(scheme)
+
+	u := &unstructured.Unstructured{}
+	u.SetGroupVersionKind(testGVK)
+	u.SetName("test-paused-resource")
+	u.SetNamespace("test-ns")
+	u.SetAnnotations(map[string]string{
+		k8s.ActuationModeAnnotation: "Paused",
+	})
+
+	baseClient := fake.NewClientBuilder().
+		WithScheme(scheme).
+		WithStatusSubresource(u).
+		WithRuntimeObjects(u).
+		Build()
+
+	failingClient := &failingUpdateClient{
+		Client:    baseClient,
+		updateErr: fmt.Errorf("simulated update error"),
+	}
+
+	r := &DirectReconciler{
+		LifecycleHandler: lifecyclehandler.NewLifecycleHandler(
+			failingClient,
+			record.NewFakeRecorder(100),
+		),
+		Client:          failingClient,
+		scheme:          scheme,
+		gvk:             testGVK,
+		model:           &mockModel{adapter: &mockAdapter{}},
+		jitterGenerator: &mockJitterGenerator{},
+		rateLimiter:     ratelimiter.NewDynamicRateLimiter(),
+	}
+
+	req := reconcile.Request{
+		NamespacedName: types.NamespacedName{
+			Namespace: "test-ns",
+			Name:      "test-paused-resource",
+		},
+	}
+
+	_, err := r.Reconcile(ctx, req)
+	if err == nil {
+		t.Fatalf("expected non-nil error when ensureFinalizers fails, got nil")
+	}
+}
