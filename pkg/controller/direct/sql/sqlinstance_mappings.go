@@ -143,23 +143,25 @@ func InstanceRootPasswordKRMToGCP(in *refsv1beta1secret.Legacy) string {
 
 func InstanceSettingsKRMToGCP(in krm.InstanceSettings, labels map[string]string) *api.Settings {
 	out := &api.Settings{
-		ActivationPolicy:            direct.ValueOf(in.ActivationPolicy),
-		ActiveDirectoryConfig:       InstanceActiveDirectoryConfigKRMToGCP(in.ActiveDirectoryConfig),
-		AdvancedMachineFeatures:     InstanceAdvancedMachineFeaturesKRMToGCP(in.AdvancedMachineFeatures),
-		AuthorizedGaeApplications:   in.AuthorizedGaeApplications,
-		AvailabilityType:            direct.ValueOf(in.AvailabilityType),
-		BackupConfiguration:         InstanceBackupConfigurationKRMToGCP(in.BackupConfiguration),
-		Collation:                   direct.ValueOf(in.Collation),
-		ConnectorEnforcement:        direct.ValueOf(in.ConnectorEnforcement),
-		CrashSafeReplicationEnabled: direct.ValueOf(in.CrashSafeReplication),
-		DataCacheConfig:             InstanceDataCacheConfigKRMToGCP(in.DataCacheConfig),
-		DataDiskSizeGb:              direct.ValueOf(in.DiskSize),
-		DataDiskType:                direct.ValueOf(in.DiskType),
-		DatabaseFlags:               InstanceDatabaseFlagsKRMToGCP(in.DatabaseFlags),
-		DatabaseReplicationEnabled:  direct.ValueOf(in.DatabaseReplicationEnabled),
-		DeletionProtectionEnabled:   direct.ValueOf(in.DeletionProtectionEnabled),
-		DenyMaintenancePeriods:      InstanceDenyMaintenancePeriodsKRMToGCP(in.DenyMaintenancePeriod),
-		Edition:                     direct.ValueOf(in.Edition),
+		ActivationPolicy:              direct.ValueOf(in.ActivationPolicy),
+		ActiveDirectoryConfig:         InstanceActiveDirectoryConfigKRMToGCP(in.ActiveDirectoryConfig),
+		AdvancedMachineFeatures:       InstanceAdvancedMachineFeaturesKRMToGCP(in.AdvancedMachineFeatures),
+		AuthorizedGaeApplications:     in.AuthorizedGaeApplications,
+		AvailabilityType:              direct.ValueOf(in.AvailabilityType),
+		BackupConfiguration:           InstanceBackupConfigurationKRMToGCP(in.BackupConfiguration),
+		Collation:                     direct.ValueOf(in.Collation),
+		ConnectorEnforcement:          direct.ValueOf(in.ConnectorEnforcement),
+		CrashSafeReplicationEnabled:   direct.ValueOf(in.CrashSafeReplication),
+		DataCacheConfig:               InstanceDataCacheConfigKRMToGCP(in.DataCacheConfig),
+		DataDiskProvisionedIops:       direct.ValueOf(in.DataDiskProvisionedIops),
+		DataDiskProvisionedThroughput: direct.ValueOf(in.DataDiskProvisionedThroughput),
+		DataDiskSizeGb:                direct.ValueOf(in.DiskSize),
+		DataDiskType:                  direct.ValueOf(in.DiskType),
+		DatabaseFlags:                 InstanceDatabaseFlagsKRMToGCP(in.DatabaseFlags),
+		DatabaseReplicationEnabled:    direct.ValueOf(in.DatabaseReplicationEnabled),
+		DeletionProtectionEnabled:     direct.ValueOf(in.DeletionProtectionEnabled),
+		DenyMaintenancePeriods:        InstanceDenyMaintenancePeriodsKRMToGCP(in.DenyMaintenancePeriod),
+		Edition:                       direct.ValueOf(in.Edition),
 		// EnableDataplexIntegration is not supported in KRM API.
 		// EnableGoogleMlIntegration is not supported in KRM API.
 		InsightsConfig:           InstanceInsightsConfigKRMToGCP(in.InsightsConfig),
@@ -179,6 +181,12 @@ func InstanceSettingsKRMToGCP(in krm.InstanceSettings, labels map[string]string)
 		UserLabels:             label.NewGCPLabelsFromK8sLabels(labels),
 	}
 
+	if in.DataDiskProvisionedIops != nil {
+		out.ForceSendFields = append(out.ForceSendFields, "DataDiskProvisionedIops")
+	}
+	if in.DataDiskProvisionedThroughput != nil {
+		out.ForceSendFields = append(out.ForceSendFields, "DataDiskProvisionedThroughput")
+	}
 	if in.CrashSafeReplication != nil {
 		out.ForceSendFields = append(out.ForceSendFields, "CrashSafeReplicationEnabled")
 	}
@@ -726,23 +734,25 @@ func InstanceSettingsGCPToKRM(in *api.Settings) krm.InstanceSettings {
 	}
 
 	out := krm.InstanceSettings{
-		ActivationPolicy:           direct.LazyPtr(in.ActivationPolicy),
-		ActiveDirectoryConfig:      InstanceActiveDirectoryConfigGCPToKRM(in.ActiveDirectoryConfig),
-		AdvancedMachineFeatures:    InstanceAdvancedMachineFeaturesGCPToKRM(in.AdvancedMachineFeatures),
-		AuthorizedGaeApplications:  in.AuthorizedGaeApplications,
-		AvailabilityType:           direct.LazyPtr(in.AvailabilityType),
-		BackupConfiguration:        InstanceBackupConfigurationGCPToKRM(in.BackupConfiguration),
-		Collation:                  direct.LazyPtr(in.Collation),
-		ConnectorEnforcement:       direct.LazyPtr(in.ConnectorEnforcement),
-		CrashSafeReplication:       direct.PtrTo(in.CrashSafeReplicationEnabled),
-		DataCacheConfig:            InstanceDataCacheConfigGCPToKRM(in.DataCacheConfig),
-		DiskSize:                   direct.LazyPtr(in.DataDiskSizeGb),
-		DiskType:                   direct.LazyPtr(in.DataDiskType),
-		DatabaseFlags:              InstanceDatabaseFlagsGCPToKRM(in.DatabaseFlags),
-		DatabaseReplicationEnabled: direct.PtrTo(in.DatabaseReplicationEnabled),
-		DeletionProtectionEnabled:  direct.PtrTo(in.DeletionProtectionEnabled),
-		DenyMaintenancePeriod:      InstanceDenyMaintenancePeriodsGCPToKRM(in.DenyMaintenancePeriods),
-		Edition:                    direct.LazyPtr(in.Edition),
+		ActivationPolicy:              direct.LazyPtr(in.ActivationPolicy),
+		ActiveDirectoryConfig:         InstanceActiveDirectoryConfigGCPToKRM(in.ActiveDirectoryConfig),
+		AdvancedMachineFeatures:       InstanceAdvancedMachineFeaturesGCPToKRM(in.AdvancedMachineFeatures),
+		AuthorizedGaeApplications:     in.AuthorizedGaeApplications,
+		AvailabilityType:              direct.LazyPtr(in.AvailabilityType),
+		BackupConfiguration:           InstanceBackupConfigurationGCPToKRM(in.BackupConfiguration),
+		Collation:                     direct.LazyPtr(in.Collation),
+		ConnectorEnforcement:          direct.LazyPtr(in.ConnectorEnforcement),
+		CrashSafeReplication:          direct.PtrTo(in.CrashSafeReplicationEnabled),
+		DataCacheConfig:               InstanceDataCacheConfigGCPToKRM(in.DataCacheConfig),
+		DataDiskProvisionedIops:       direct.LazyPtr(in.DataDiskProvisionedIops),
+		DataDiskProvisionedThroughput: direct.LazyPtr(in.DataDiskProvisionedThroughput),
+		DiskSize:                      direct.LazyPtr(in.DataDiskSizeGb),
+		DiskType:                      direct.LazyPtr(in.DataDiskType),
+		DatabaseFlags:                 InstanceDatabaseFlagsGCPToKRM(in.DatabaseFlags),
+		DatabaseReplicationEnabled:    direct.PtrTo(in.DatabaseReplicationEnabled),
+		DeletionProtectionEnabled:     direct.PtrTo(in.DeletionProtectionEnabled),
+		DenyMaintenancePeriod:         InstanceDenyMaintenancePeriodsGCPToKRM(in.DenyMaintenancePeriods),
+		Edition:                       direct.LazyPtr(in.Edition),
 		// EnableDataplexIntegration is not supported in KRM API.
 		// EnableGoogleMlIntegration is not supported in KRM API.
 		InsightsConfig:           InstanceInsightsConfigGCPToKRM(in.InsightsConfig),

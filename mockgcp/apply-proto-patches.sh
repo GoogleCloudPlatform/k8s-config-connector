@@ -98,11 +98,19 @@ go run . --file ${REPO_ROOT}/mockgcp/third_party/googleapis/google/cloud/sql/v1b
 
 EOF
 
+sed -i '/OBSOLETE_LOCAL_SSD = 3/a \ \ HYPERDISK_BALANCED = 4;' ${REPO_ROOT}/mockgcp/third_party/googleapis/google/cloud/sql/v1beta4/cloud_sql_resources.proto
+
 go run . --file ${REPO_ROOT}/mockgcp/third_party/googleapis/google/cloud/sql/v1beta4/cloud_sql_resources.proto --message Settings --mode append <<EOF
 
   // Maximum replication lag in seconds.
 
   optional int32 replication_lag_max_seconds = 100;
+
+  // Provisioned number of I/O operations per second for the data disk.
+  optional int64 data_disk_provisioned_iops = 43;
+
+  // Provisioned throughput measured in MiB per second for the data disk.
+  optional int64 data_disk_provisioned_throughput = 44;
 
 EOF
 

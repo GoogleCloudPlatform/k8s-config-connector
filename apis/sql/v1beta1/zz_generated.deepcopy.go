@@ -1573,6 +1573,16 @@ func (in *InstanceSettings) DeepCopyInto(out *InstanceSettings) {
 		*out = new(InstanceDataCacheConfig)
 		(*in).DeepCopyInto(*out)
 	}
+	if in.DataDiskProvisionedIops != nil {
+		in, out := &in.DataDiskProvisionedIops, &out.DataDiskProvisionedIops
+		*out = new(int64)
+		**out = **in
+	}
+	if in.DataDiskProvisionedThroughput != nil {
+		in, out := &in.DataDiskProvisionedThroughput, &out.DataDiskProvisionedThroughput
+		*out = new(int64)
+		**out = **in
+	}
 	if in.DatabaseFlags != nil {
 		in, out := &in.DatabaseFlags, &out.DatabaseFlags
 		*out = make([]InstanceDatabaseFlags, len(*in))

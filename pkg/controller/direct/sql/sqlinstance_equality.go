@@ -153,6 +153,12 @@ func DiffSettingsAt(desired *api.Settings, actual *api.Settings, now time.Time) 
 	}
 	// Ignore CrashSafeReplicationEnabled. It is only applicable to first-gen instances.
 	diff.AddDiff(DiffDataCacheConfig(desired.DataCacheConfig, actual.DataCacheConfig))
+	if desired.DataDiskProvisionedIops != actual.DataDiskProvisionedIops {
+		diff.AddField(".settings.dataDiskProvisionedIops", actual.DataDiskProvisionedIops, desired.DataDiskProvisionedIops)
+	}
+	if desired.DataDiskProvisionedThroughput != actual.DataDiskProvisionedThroughput {
+		diff.AddField(".settings.dataDiskProvisionedThroughput", actual.DataDiskProvisionedThroughput, desired.DataDiskProvisionedThroughput)
+	}
 	if desired.DataDiskSizeGb != actual.DataDiskSizeGb {
 		diff.AddField(".settings.dataDiskSizeGb", actual.DataDiskSizeGb, desired.DataDiskSizeGb)
 	}

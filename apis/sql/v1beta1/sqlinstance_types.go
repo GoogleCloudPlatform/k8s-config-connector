@@ -341,6 +341,14 @@ type InstanceSettings struct {
 	// +optional
 	DataCacheConfig *InstanceDataCacheConfig `json:"dataCacheConfig,omitempty"`
 
+	/* Optional. Provisioned number of I/O operations per second for the data disk. This field is only used for hyperdisk-balanced disk types. */
+	// +optional
+	DataDiskProvisionedIops *int64 `json:"dataDiskProvisionedIops,omitempty"`
+
+	/* Optional. Provisioned throughput measured in MiB per second for the data disk. This field is only used for hyperdisk-balanced disk types. */
+	// +optional
+	DataDiskProvisionedThroughput *int64 `json:"dataDiskProvisionedThroughput,omitempty"`
+
 	// +optional
 	DatabaseFlags []InstanceDatabaseFlags `json:"databaseFlags,omitempty"`
 

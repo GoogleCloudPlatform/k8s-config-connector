@@ -846,3 +846,118 @@ func TestDiffAclEntryListsAt_ExpiredEntries(t *testing.T) {
 		}
 	})
 }
+
+func TestDiffSettings_DataDiskProvisionedIopsAndThroughput(t *testing.T) {
+	t.Parallel()
+
+	t.Run("No diff when both are identical", func(t *testing.T) {
+		t.Parallel()
+		desired := &api.Settings{
+			DataDiskProvisionedIops:       3000,
+			DataDiskProvisionedThroughput: 140,
+		}
+		actual := &api.Settings{
+			DataDiskProvisionedIops:       3000,
+			DataDiskProvisionedThroughput: 140,
+		}
+		diff := DiffSettings(desired, actual)
+		if diff.HasDiff() {
+			t.Errorf("expected no diff, got: %v", diff.Fields)
+		}
+	})
+
+	t.Run("Diff when IOPS differs", func(t *testing.T) {
+		t.Parallel()
+		desired := &api.Settings{
+			DataDiskProvisionedIops: 4000,
+		}
+		actual := &api.Settings{
+			DataDiskProvisionedIops: 3000,
+		}
+		diff := DiffSettings(desired, actual)
+		if !diff.HasDiff() {
+			t.Errorf("expected diff for dataDiskProvisionedIops, got no diff")
+		}
+		found := false
+		for _, f := range diff.Fields {
+			if f.ID == ".settings.dataDiskProvisionedIops" {
+				found = true
+				break
+			}
+		}
+		if !found {
+			t.Errorf("expected diff in .settings.dataDiskProvisionedIops, got: %v", diff.Fields)
+		}
+	})
+
+	t.Run("Diff when Throughput differs", func(t *testing.T) {
+		t.Parallel()
+		desired := &api.Settings{
+			DataDiskProvisionedThroughput: 200,
+		}
+		actual := &api.Settings{
+			DataDiskProvisionedThroughput: 140,
+		}
+		diff := DiffSettings(desired, actual)
+		if !diff.HasDiff() {
+			t.Errorf("expected diff for dataDiskProvisionedThroughput, got no diff")
+		}
+		found := false
+		for _, f := range diff.Fields {
+			if f.ID == ".settings.dataDiskProvisionedThroughput" {
+				found = true
+				break
+			}
+		}
+		if !found {
+			t.Errorf("expected diff in .settings.dataDiskProvisionedThroughput, got: %v", diff.Fields)
+		}
+	})
+
+	t.Run("KRM mapping round-trip and zero-handling", func(t *testing.T) {
+		t.Parallel()
+		// Test when unset (0 on GCP): should map to nil in KRM
+		gcpSettings := &api.Settings{
+			DataDiskProvisionedIops:       0,
+			DataDiskProvisionedThroughput: 0,
+		}
+		krmSettings := InstanceSettingsGCPToKRM(gcpSettings)
+		if krmSettings.DataDiskProvisionedIops != nil {
+			t.Errorf("expected DataDiskProvisionedIops to be nil, got: %v", *krmSettings.DataDiskProvisionedIops)
+		}
+		if krmSettings.DataDiskProvisionedThroughput != nil {
+			t.Errorf("expected DataDiskProvisionedThroughput to be nil, got: %v", *krmSettings.DataDiskProvisionedThroughput)
+		}
+
+		// Test when set: maps to KRM and back to GCP with ForceSendFields
+		iops := int64(3000)
+		throughput := int64(140)
+		krmSettingsSet := krm.InstanceSettings{
+			DataDiskProvisionedIops:       &iops,
+			DataDiskProvisionedThroughput: &throughput,
+		}
+		outGCP := InstanceSettingsKRMToGCP(krmSettingsSet, nil)
+		if outGCP.DataDiskProvisionedIops != 3000 {
+			t.Errorf("expected 3000, got: %v", outGCP.DataDiskProvisionedIops)
+		}
+		if outGCP.DataDiskProvisionedThroughput != 140 {
+			t.Errorf("expected 140, got: %v", outGCP.DataDiskProvisionedThroughput)
+		}
+		hasIopsForceSend := false
+		hasThroughputForceSend := false
+		for _, f := range outGCP.ForceSendFields {
+			if f == "DataDiskProvisionedIops" {
+				hasIopsForceSend = true
+			}
+			if f == "DataDiskProvisionedThroughput" {
+				hasThroughputForceSend = true
+			}
+		}
+		if !hasIopsForceSend {
+			t.Errorf("expected ForceSendFields to contain DataDiskProvisionedIops")
+		}
+		if !hasThroughputForceSend {
+			t.Errorf("expected ForceSendFields to contain DataDiskProvisionedThroughput")
+		}
+	})
+}

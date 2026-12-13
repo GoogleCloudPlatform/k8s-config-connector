@@ -161,6 +161,8 @@ settings:
   crashSafeReplication: boolean
   dataCacheConfig:
     dataCacheEnabled: boolean
+  dataDiskProvisionedIops: integer
+  dataDiskProvisionedThroughput: integer
   databaseFlags:
   - name: string
     value: string
@@ -999,6 +1001,26 @@ settings:
         <td>
             <p><code class="apitype">boolean</code></p>
             <p>Whether data cache is enabled for the instance.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>settings.dataDiskProvisionedIops</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">integer</code></p>
+            <p>Optional. Provisioned number of I/O operations per second for the data disk. This field is only used for hyperdisk-balanced disk types.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>settings.dataDiskProvisionedThroughput</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">integer</code></p>
+            <p>Optional. Provisioned throughput measured in MiB per second for the data disk. This field is only used for hyperdisk-balanced disk types.</p>
         </td>
     </tr>
     <tr>

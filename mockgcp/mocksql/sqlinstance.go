@@ -982,6 +982,12 @@ func (s *sqlInstancesService) Patch(ctx context.Context, req *pb.SqlInstancesPat
 		if settings.Tier != "" {
 			obj.Settings.Tier = settings.Tier
 		}
+		if settings.DataDiskProvisionedIops != nil {
+			obj.Settings.DataDiskProvisionedIops = settings.DataDiskProvisionedIops
+		}
+		if settings.DataDiskProvisionedThroughput != nil {
+			obj.Settings.DataDiskProvisionedThroughput = settings.DataDiskProvisionedThroughput
+		}
 		if settings.IpConfiguration != nil {
 			if obj.Settings.IpConfiguration == nil {
 				obj.Settings.IpConfiguration = &pb.IpConfiguration{}

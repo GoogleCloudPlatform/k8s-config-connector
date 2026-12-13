@@ -120,6 +120,26 @@ var supportedUnmanageableFields = map[string]*FieldMetadata{
 			}
 		},
 	},
+	"spec.settings.dataDiskProvisionedIops": {
+		preserveActualValue: func(out *api.DatabaseInstance, actual *api.DatabaseInstance) {
+			if actual.Settings != nil {
+				if out.Settings == nil {
+					out.Settings = &api.Settings{}
+				}
+				out.Settings.DataDiskProvisionedIops = actual.Settings.DataDiskProvisionedIops
+			}
+		},
+	},
+	"spec.settings.dataDiskProvisionedThroughput": {
+		preserveActualValue: func(out *api.DatabaseInstance, actual *api.DatabaseInstance) {
+			if actual.Settings != nil {
+				if out.Settings == nil {
+					out.Settings = &api.Settings{}
+				}
+				out.Settings.DataDiskProvisionedThroughput = actual.Settings.DataDiskProvisionedThroughput
+			}
+		},
+	},
 	"spec.settings.diskAutoresize": {
 		preserveActualValue: func(out *api.DatabaseInstance, actual *api.DatabaseInstance) {
 			if actual.Settings != nil {
