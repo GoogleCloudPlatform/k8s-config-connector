@@ -227,7 +227,6 @@ BLOCKED_KINDS=(
     "SecurityCenterResourceValueConfig"
     "SecurityposturePosture"
     "SecurityposturePostureDeployment"
-    "ServiceManagementRollout"
     "SQLAdminCustomerManagedCertificateConfig"
     "StorageBatchOperationsJob"
     "StorageRapidCache"
