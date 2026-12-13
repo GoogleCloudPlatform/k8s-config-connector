@@ -271,7 +271,6 @@ func (a *AgentAnomalyDetectionScopeAdapter) Delete(ctx context.Context, deleteOp
 		}
 		return false, fmt.Errorf("deleting AgentAnomalyDetectionScope %s: %w", a.id, err)
 	}
-	log.V(2).Info("successfully deleted AgentAnomalyDetectionScope", "name", a.id)
 	err = op.Wait(ctx)
 	if err != nil {
 		if direct.IsNotFound(err) || strings.Contains(err.Error(), "missing \"value\" field") {
@@ -279,5 +278,6 @@ func (a *AgentAnomalyDetectionScopeAdapter) Delete(ctx context.Context, deleteOp
 		}
 		return false, fmt.Errorf("waiting delete AgentAnomalyDetectionScope %s: %w", a.id, err)
 	}
+	log.V(2).Info("successfully deleted AgentAnomalyDetectionScope", "name", a.id)
 	return true, nil
 }
