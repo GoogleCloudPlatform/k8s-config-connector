@@ -29,9 +29,13 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	corev1 "k8s.io/api/core/v1"
+	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
+	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 	"k8s.io/apimachinery/pkg/types"
+	"k8s.io/client-go/tools/record"
+	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 )
 
 func TestIsOrphaned(t *testing.T) {
@@ -379,6 +383,21 @@ func TestIsNonRetryableError(t *testing.T) {
 			}),
 			want: true,
 		},
+		{
+			name: "grpcStatus with nil status pointer",
+			err:  &nilGRPCStatusError{},
+			want: false,
+		},
+		{
+			name: "ImmutableFieldsMutationError",
+			err:  k8s.NewImmutableFieldsMutationError([]string{"spec.foo"}),
+			want: true,
+		},
+		{
+			name: "wrapped ImmutableFieldsMutationError",
+			err:  fmt.Errorf("error updating: %w", k8s.NewImmutableFieldsMutationError([]string{"spec.foo"})),
+			want: true,
+		},
 	}
 
 	for _, tt := range tests {
@@ -386,6 +405,116 @@ func TestIsNonRetryableError(t *testing.T) {
 			got := IsNonRetryableError(tt.err)
 			if got != tt.want {
 				t.Errorf("IsNonRetryableError() = %v, want %v", got, tt.want)
+			}
+		})
+	}
+}
+
+type nilGRPCStatusError struct{}
+
+func (e *nilGRPCStatusError) Error() string              { return "nil grpc status" }
+func (e *nilGRPCStatusError) GRPCStatus() *status.Status { return nil }
+
+func TestHandleUpdateFailed(t *testing.T) {
+	ctx := context.TODO()
+	scheme := runtime.NewScheme()
+	_ = corev1.AddToScheme(scheme)
+
+	tests := []struct {
+		name                   string
+		err                    error
+		expectedReason         string
+		expectedObservedGenSet bool
+	}{
+		{
+			name:                   "retryable error sets UpdateFailed",
+			err:                    errors.New("transient error"),
+			expectedReason:         k8s.UpdateFailed,
+			expectedObservedGenSet: true,
+		},
+		{
+			name:                   "non-retryable gRPC error sets UpdateFailedTerminalError",
+			err:                    status.Error(codes.InvalidArgument, "invalid field"),
+			expectedReason:         k8s.UpdateFailedTerminalError,
+			expectedObservedGenSet: true,
+		},
+		{
+			name:                   "immutable field mutation error sets UpdateFailedTerminalError",
+			err:                    k8s.NewImmutableFieldsMutationError([]string{"spec.foo"}),
+			expectedReason:         k8s.UpdateFailedTerminalError,
+			expectedObservedGenSet: true,
+		},
+		{
+			name: "non-retryable HTTP 400 error sets UpdateFailedTerminalError",
+			err: &googleapi.Error{
+				Code: 400,
+				Errors: []googleapi.ErrorItem{
+					{Reason: "required"},
+				},
+			},
+			expectedReason:         k8s.UpdateFailedTerminalError,
+			expectedObservedGenSet: true,
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			u := &unstructured.Unstructured{}
+			u.SetGroupVersionKind(schema.GroupVersionKind{
+				Group:   "test.cnrm.cloud.google.com",
+				Version: "v1beta1",
+				Kind:    "TestKind",
+			})
+			u.SetName("test-res")
+			u.SetNamespace("test-ns")
+			u.SetGeneration(5)
+
+			client := fake.NewClientBuilder().
+				WithScheme(scheme).
+				WithStatusSubresource(u).
+				WithRuntimeObjects(u).
+				Build()
+
+			lh := NewLifecycleHandler(client, record.NewFakeRecorder(10))
+
+			res := &k8s.Resource{
+				TypeMeta: metav1.TypeMeta{
+					APIVersion: "test.cnrm.cloud.google.com/v1beta1",
+					Kind:       "TestKind",
+				},
+				ObjectMeta: metav1.ObjectMeta{
+					Name:       "test-res",
+					Namespace:  "test-ns",
+					Generation: 5,
+				},
+				Status: map[string]interface{}{},
+			}
+
+			_ = lh.HandleUpdateFailed(ctx, res, tc.err)
+
+			// Verify in-memory resource status condition
+			conditions, ok := res.Status["conditions"].([]interface{})
+			if !ok || len(conditions) == 0 {
+				t.Fatalf("expected conditions to be populated on resource status")
+			}
+			cond := conditions[0].(map[string]interface{})
+			if cond["reason"] != tc.expectedReason {
+				t.Errorf("expected condition reason %q, got %q", tc.expectedReason, cond["reason"])
+			}
+			if cond["status"] != string(corev1.ConditionFalse) {
+				t.Errorf("expected condition status %q, got %q", corev1.ConditionFalse, cond["status"])
+			}
+			switch gen := res.Status["observedGeneration"].(type) {
+			case int64:
+				if gen != 5 {
+					t.Errorf("expected observedGeneration to be 5, got %v", gen)
+				}
+			case float64:
+				if int64(gen) != 5 {
+					t.Errorf("expected observedGeneration to be 5, got %v", gen)
+				}
+			default:
+				t.Errorf("unexpected type for observedGeneration: %T (%v)", res.Status["observedGeneration"], res.Status["observedGeneration"])
 			}
 		})
 	}

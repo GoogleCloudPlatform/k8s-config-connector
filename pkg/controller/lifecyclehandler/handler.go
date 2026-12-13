@@ -444,21 +444,27 @@ type grpcStatus interface {
 	GRPCStatus() *status.Status
 }
 
-// IsNonRetryableError returns true if the error represents a non-retryable client error (INVALID_ARGUMENT).
+// IsNonRetryableError returns true if the error represents a non-retryable client error (INVALID_ARGUMENT or immutable field mutation).
 func IsNonRetryableError(err error) bool {
 	if err == nil {
 		return false
 	}
 
-	// 1. Check gRPC / GAPIC status code
+	// 1. Check immutable field mutation errors
+	var ifme *k8s.ImmutableFieldsMutationError
+	if errors.As(err, &ifme) {
+		return true
+	}
+
+	// 2. Check gRPC / GAPIC status code
 	var gs grpcStatus
 	if errors.As(err, &gs) {
-		if gs.GRPCStatus().Code() == codes.InvalidArgument {
+		if s := gs.GRPCStatus(); s != nil && s.Code() == codes.InvalidArgument {
 			return true
 		}
 	}
 
-	// 2. Check HTTP status code (googleapi.Error)
+	// 3. Check HTTP status code (googleapi.Error)
 	var ge *googleapi.Error
 	if errors.As(err, &ge) && ge.Code == 400 {
 		bodyLower := strings.ToLower(ge.Body)
