@@ -26,8 +26,8 @@ X-Xss-Protection: 0
     "message": "The resource 'projects/${projectId}/global/networks/${networkID}' was not found"
   }
 }
----
 
+---
 
 POST https://compute.googleapis.com/compute/v1/projects/${projectId}/global/networks?alt=json
 Content-Type: application/json
@@ -64,6 +64,7 @@ X-Xss-Protection: 0
   "targetLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
   "user": "user@example.com"
 }
+
 ---
 
 GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}?alt=json&prettyPrint=false
@@ -94,6 +95,7 @@ X-Xss-Protection: 0
   "targetLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
   "user": "user@example.com"
 }
+
 ---
 
 GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}?alt=json
@@ -121,6 +123,7 @@ X-Xss-Protection: 0
   "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
   "selfLinkWithId": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}"
 }
+
 ---
 
 GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}?alt=json
@@ -150,8 +153,8 @@ X-Xss-Protection: 0
     "message": "The resource 'projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}' was not found"
   }
 }
----
 
+---
 
 POST https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks?alt=json
 Content-Type: application/json
@@ -192,6 +195,7 @@ X-Xss-Protection: 0
   "targetLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}",
   "user": "user@example.com"
 }
+
 ---
 
 GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/operations/${operationID}?alt=json&prettyPrint=false
@@ -223,6 +227,7 @@ X-Xss-Protection: 0
   "targetLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}",
   "user": "user@example.com"
 }
+
 ---
 
 GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}?alt=json
@@ -260,6 +265,7 @@ X-Xss-Protection: 0
   "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}",
   "stackType": "IPV4_ONLY"
 }
+
 ---
 
 GET https://networkconnectivity.googleapis.com/v1/projects/${projectId}/locations/us-central1/serviceConnectionPolicies/scp-${uniqueId}?alt=json&prettyPrint=false
@@ -282,8 +288,8 @@ X-Xss-Protection: 0
     "status": "NOT_FOUND"
   }
 }
----
 
+---
 
 POST https://networkconnectivity.googleapis.com/v1/projects/${projectId}/locations/us-central1/serviceConnectionPolicies?alt=json&prettyPrint=false&serviceConnectionPolicyId=scp-${uniqueId}
 Content-Type: application/json
@@ -320,6 +326,7 @@ X-Xss-Protection: 0
   },
   "name": "projects/${projectId}/locations/us-central1/operations/${operationID}"
 }
+
 ---
 
 GET https://networkconnectivity.googleapis.com/v1/projects/${projectId}/locations/us-central1/operations/${operationID}?alt=json&prettyPrint=false
@@ -354,6 +361,7 @@ X-Xss-Protection: 0
     "updateTime": "2024-04-01T12:34:56.123456Z"
   }
 }
+
 ---
 
 GET https://networkconnectivity.googleapis.com/v1/projects/${projectId}/locations/us-central1/serviceConnectionPolicies/scp-${uniqueId}?alt=json&prettyPrint=false
@@ -384,8 +392,8 @@ X-Xss-Protection: 0
   "serviceClass": "gcp-memorystore-redis",
   "updateTime": "2024-04-01T12:34:56.123456Z"
 }
----
 
+---
 
 PATCH https://networkconnectivity.googleapis.com/v1/projects/${projectId}/locations/us-central1/serviceConnectionPolicies/scp-${uniqueId}?alt=json&prettyPrint=false
 Content-Type: application/json
@@ -422,6 +430,7 @@ X-Xss-Protection: 0
   },
   "name": "projects/${projectId}/locations/us-central1/operations/${operationID}"
 }
+
 ---
 
 GET https://networkconnectivity.googleapis.com/v1/projects/${projectId}/locations/us-central1/operations/${operationID}?alt=json&prettyPrint=false
@@ -456,6 +465,7 @@ X-Xss-Protection: 0
     "updateTime": "2024-04-01T12:34:56.123456Z"
   }
 }
+
 ---
 
 GET https://networkconnectivity.googleapis.com/v1/projects/${projectId}/locations/us-central1/serviceConnectionPolicies/scp-${uniqueId}?alt=json&prettyPrint=false
@@ -486,6 +496,7 @@ X-Xss-Protection: 0
   "serviceClass": "gcp-memorystore-redis",
   "updateTime": "2024-04-01T12:34:56.123456Z"
 }
+
 ---
 
 GET https://redis.googleapis.com/v1/projects/${projectId}/locations/us-central1/clusters/rediscluster-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
@@ -510,8 +521,8 @@ X-Xss-Protection: 0
     "status": "NOT_FOUND"
   }
 }
----
 
+---
 
 POST https://redis.googleapis.com/v1/projects/${projectId}/locations/us-central1/clusters?%24alt=json%3Benum-encoding%3Dint&clusterId=rediscluster-${uniqueId}
 Content-Type: application/json
@@ -551,6 +562,7 @@ X-Xss-Protection: 0
   },
   "name": "projects/${projectId}/locations/us-central1/operations/${operationID}"
 }
+
 ---
 
 GET https://redis.googleapis.com/v1/projects/${projectId}/locations/us-central1/operations/${operationID}
@@ -598,7 +610,7 @@ X-Xss-Protection: 0
               "projectId": "${projectId}",
               "pscConnectionId": "${pscConnectionID}",
               "pscConnectionStatus": "PSC_CONNECTION_STATUS_ACTIVE",
-              "serviceAttachment": "projects/224431846104/regions/us-central1/serviceAttachments/gcp-memorystore-auto-j4f2facf9ba9df8e-psc-sa"
+              "serviceAttachment": "projects/1048945109328/regions/us-central1/serviceAttachments/gcp-memorystore-auto-ha1ce69bf7a48d0c-psc-sa"
             }
           },
           {
@@ -609,7 +621,7 @@ X-Xss-Protection: 0
               "projectId": "${projectId}",
               "pscConnectionId": "${pscConnectionID}",
               "pscConnectionStatus": "PSC_CONNECTION_STATUS_ACTIVE",
-              "serviceAttachment": "projects/224431846104/regions/us-central1/serviceAttachments/gcp-memorystore-auto-j4f2facf9ba9df8e-psc-sa-2"
+              "serviceAttachment": "projects/1048945109328/regions/us-central1/serviceAttachments/gcp-memorystore-auto-ha1ce69bf7a48d0c-psc-sa-2"
             }
           }
         ]
@@ -626,7 +638,7 @@ X-Xss-Protection: 0
         }
       }
     ],
-    "effectiveMaintenanceVersion": "REDISCLUSTER_20261130_01_02",
+    "effectiveMaintenanceVersion": "REDISCLUSTER_20261207_00_00",
     "encryptionInfo": {
       "encryptionType": "GOOGLE_DEFAULT_ENCRYPTION"
     },
@@ -643,7 +655,7 @@ X-Xss-Protection: 0
         "network": "projects/${projectId}/global/networks/${networkID}",
         "projectId": "${projectId}",
         "pscConnectionId": "${pscConnectionID}",
-        "serviceAttachment": "projects/224431846104/regions/us-central1/serviceAttachments/gcp-memorystore-auto-j4f2facf9ba9df8e-psc-sa"
+        "serviceAttachment": "projects/1048945109328/regions/us-central1/serviceAttachments/gcp-memorystore-auto-ha1ce69bf7a48d0c-psc-sa"
       },
       {
         "address": "10.11.12.13",
@@ -651,19 +663,20 @@ X-Xss-Protection: 0
         "network": "projects/${projectId}/global/networks/${networkID}",
         "projectId": "${projectId}",
         "pscConnectionId": "${pscConnectionID}",
-        "serviceAttachment": "projects/224431846104/regions/us-central1/serviceAttachments/gcp-memorystore-auto-j4f2facf9ba9df8e-psc-sa-2"
+        "serviceAttachment": "projects/1048945109328/regions/us-central1/serviceAttachments/gcp-memorystore-auto-ha1ce69bf7a48d0c-psc-sa-2"
       }
     ],
     "pscServiceAttachments": [
       {
         "connectionType": "CONNECTION_TYPE_DISCOVERY",
-        "serviceAttachment": "projects/224431846104/regions/us-central1/serviceAttachments/gcp-memorystore-auto-j4f2facf9ba9df8e-psc-sa"
+        "serviceAttachment": "projects/1048945109328/regions/us-central1/serviceAttachments/gcp-memorystore-auto-ha1ce69bf7a48d0c-psc-sa"
       },
       {
-        "serviceAttachment": "projects/224431846104/regions/us-central1/serviceAttachments/gcp-memorystore-auto-j4f2facf9ba9df8e-psc-sa-2"
+        "serviceAttachment": "projects/1048945109328/regions/us-central1/serviceAttachments/gcp-memorystore-auto-ha1ce69bf7a48d0c-psc-sa-2"
       }
     ],
     "replicaCount": 0,
+    "satisfiesPzi": false,
     "serverCaMode": "SERVER_CA_MODE_GOOGLE_MANAGED_PER_INSTANCE_CA",
     "shardCount": 3,
     "sizeGb": 39,
@@ -672,13 +685,15 @@ X-Xss-Protection: 0
     "uid": "0123456789abcdef",
     "zoneDistributionConfig": {
       "activeZones": [
+        "us-central1-a",
         "us-central1-b",
-        "us-central1-f"
+        "us-central1-c"
       ],
       "mode": "MULTI_ZONE"
     }
   }
 }
+
 ---
 
 GET https://redis.googleapis.com/v1/projects/${projectId}/locations/us-central1/clusters/rediscluster-${uniqueId}/tokenAuthUsers/redistokenauthuser-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
@@ -703,8 +718,8 @@ X-Xss-Protection: 0
     "status": "NOT_FOUND"
   }
 }
----
 
+---
 
 POST https://redis.googleapis.com/v1/projects/${projectId}/locations/us-central1/clusters/rediscluster-${uniqueId}:addTokenAuthUser?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
@@ -738,6 +753,7 @@ X-Xss-Protection: 0
   },
   "name": "projects/${projectId}/locations/us-central1/operations/${operationID}"
 }
+
 ---
 
 GET https://redis.googleapis.com/v1/projects/${projectId}/locations/us-central1/operations/${operationID}
@@ -785,7 +801,7 @@ X-Xss-Protection: 0
               "projectId": "${projectId}",
               "pscConnectionId": "${pscConnectionID}",
               "pscConnectionStatus": "PSC_CONNECTION_STATUS_ACTIVE",
-              "serviceAttachment": "projects/224431846104/regions/us-central1/serviceAttachments/gcp-memorystore-auto-j4f2facf9ba9df8e-psc-sa"
+              "serviceAttachment": "projects/1048945109328/regions/us-central1/serviceAttachments/gcp-memorystore-auto-ha1ce69bf7a48d0c-psc-sa"
             }
           },
           {
@@ -796,7 +812,7 @@ X-Xss-Protection: 0
               "projectId": "${projectId}",
               "pscConnectionId": "${pscConnectionID}",
               "pscConnectionStatus": "PSC_CONNECTION_STATUS_ACTIVE",
-              "serviceAttachment": "projects/224431846104/regions/us-central1/serviceAttachments/gcp-memorystore-auto-j4f2facf9ba9df8e-psc-sa-2"
+              "serviceAttachment": "projects/1048945109328/regions/us-central1/serviceAttachments/gcp-memorystore-auto-ha1ce69bf7a48d0c-psc-sa-2"
             }
           }
         ]
@@ -813,7 +829,7 @@ X-Xss-Protection: 0
         }
       }
     ],
-    "effectiveMaintenanceVersion": "REDISCLUSTER_20261130_01_02",
+    "effectiveMaintenanceVersion": "REDISCLUSTER_20261207_00_00",
     "encryptionInfo": {
       "encryptionType": "GOOGLE_DEFAULT_ENCRYPTION"
     },
@@ -830,7 +846,7 @@ X-Xss-Protection: 0
         "network": "projects/${projectId}/global/networks/${networkID}",
         "projectId": "${projectId}",
         "pscConnectionId": "${pscConnectionID}",
-        "serviceAttachment": "projects/224431846104/regions/us-central1/serviceAttachments/gcp-memorystore-auto-j4f2facf9ba9df8e-psc-sa"
+        "serviceAttachment": "projects/1048945109328/regions/us-central1/serviceAttachments/gcp-memorystore-auto-ha1ce69bf7a48d0c-psc-sa"
       },
       {
         "address": "10.11.12.13",
@@ -838,20 +854,20 @@ X-Xss-Protection: 0
         "network": "projects/${projectId}/global/networks/${networkID}",
         "projectId": "${projectId}",
         "pscConnectionId": "${pscConnectionID}",
-        "serviceAttachment": "projects/224431846104/regions/us-central1/serviceAttachments/gcp-memorystore-auto-j4f2facf9ba9df8e-psc-sa-2"
+        "serviceAttachment": "projects/1048945109328/regions/us-central1/serviceAttachments/gcp-memorystore-auto-ha1ce69bf7a48d0c-psc-sa-2"
       }
     ],
     "pscServiceAttachments": [
       {
         "connectionType": "CONNECTION_TYPE_DISCOVERY",
-        "serviceAttachment": "projects/224431846104/regions/us-central1/serviceAttachments/gcp-memorystore-auto-j4f2facf9ba9df8e-psc-sa"
+        "serviceAttachment": "projects/1048945109328/regions/us-central1/serviceAttachments/gcp-memorystore-auto-ha1ce69bf7a48d0c-psc-sa"
       },
       {
-        "serviceAttachment": "projects/224431846104/regions/us-central1/serviceAttachments/gcp-memorystore-auto-j4f2facf9ba9df8e-psc-sa-2"
+        "serviceAttachment": "projects/1048945109328/regions/us-central1/serviceAttachments/gcp-memorystore-auto-ha1ce69bf7a48d0c-psc-sa-2"
       }
     ],
     "replicaCount": 0,
-    "satisfiesPzi": true,
+    "satisfiesPzi": false,
     "serverCaMode": "SERVER_CA_MODE_GOOGLE_MANAGED_PER_INSTANCE_CA",
     "shardCount": 3,
     "sizeGb": 39,
@@ -860,13 +876,15 @@ X-Xss-Protection: 0
     "uid": "0123456789abcdef",
     "zoneDistributionConfig": {
       "activeZones": [
+        "us-central1-a",
         "us-central1-b",
-        "us-central1-f"
+        "us-central1-c"
       ],
       "mode": "MULTI_ZONE"
     }
   }
 }
+
 ---
 
 GET https://redis.googleapis.com/v1/projects/${projectId}/locations/us-central1/clusters/rediscluster-${uniqueId}/tokenAuthUsers/redistokenauthuser-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
@@ -888,6 +906,7 @@ X-Xss-Protection: 0
   "name": "projects/${projectId}/locations/us-central1/clusters/rediscluster-${uniqueId}/tokenAuthUsers/redistokenauthuser-${uniqueId}",
   "state": 1
 }
+
 ---
 
 GET https://redis.googleapis.com/v1/projects/${projectId}/locations/us-central1/clusters/rediscluster-${uniqueId}/tokenAuthUsers/redistokenauthuser-${uniqueId}/authTokens/version-1?%24alt=json%3Benum-encoding%3Dint
@@ -909,8 +928,9 @@ X-Xss-Protection: 0
   "createTime": "2024-04-01T12:34:56.123456Z",
   "name": "projects/${projectId}/locations/us-central1/clusters/rediscluster-${uniqueId}/tokenAuthUsers/redistokenauthuser-${uniqueId}/authTokens/version-1",
   "state": 1,
-  "token": "0f7d0508-3046-4459-801b-a66f12f88447"
+  "token": "8c91e52e-6f8c-407e-af85-c9e392463acb"
 }
+
 ---
 
 GET https://redis.googleapis.com/v1/projects/${projectId}/locations/us-central1/clusters/rediscluster-${uniqueId}/tokenAuthUsers/redistokenauthuser-${uniqueId}/authTokens?%24alt=json%3Benum-encoding%3Dint
@@ -930,19 +950,25 @@ X-Xss-Protection: 0
 {
   "authTokens": [
     {
-      "createTime": "2024-04-01T12:34:56.123456Z",
+      "createTime": "2026-12-13T18:16:38.269708145Z",
       "name": "projects/${projectId}/locations/us-central1/clusters/rediscluster-${uniqueId}/tokenAuthUsers/redistokenauthuser-${uniqueId}/authTokens/version-1",
       "state": 1,
-      "token": "0f7d0508-3046-4459-801b-a66f12f88447"
+      "token": "8c91e52e-6f8c-407e-af85-c9e392463acb"
     }
   ]
 }
+
 ---
 
 POST https://redis.googleapis.com/v1/projects/${projectId}/locations/us-central1/clusters/rediscluster-${uniqueId}/tokenAuthUsers/redistokenauthuser-${uniqueId}:addAuthToken?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 X-Goog-Request-Params: token_auth_user=projects%2F${projectId}%2Flocations%2Fus-central1%2Fclusters%2Frediscluster-${uniqueId}%2FtokenAuthUsers%2Fredistokenauthuser-${uniqueId}
+
+{
+  "authToken": {},
+  "tokenAuthUser": "projects/${projectId}/locations/us-central1/clusters/rediscluster-${uniqueId}/tokenAuthUsers/redistokenauthuser-${uniqueId}"
+}
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -966,6 +992,7 @@ X-Xss-Protection: 0
   },
   "name": "projects/${projectId}/locations/us-central1/operations/${operationID}"
 }
+
 ---
 
 GET https://redis.googleapis.com/v1/projects/${projectId}/locations/us-central1/operations/${operationID}
@@ -984,17 +1011,24 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "done": false,
+  "done": true,
   "metadata": {
     "@type": "type.googleapis.com/google.cloud.redis.cluster.v1.OperationMetadata",
     "apiVersion": "v1",
     "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
     "requestedCancellation": false,
     "target": "projects/${projectId}/locations/us-central1/clusters/rediscluster-${uniqueId}/tokenAuthUsers/redistokenauthuser-${uniqueId}",
     "verb": "update"
   },
-  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}"
+  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.cloud.redis.cluster.v1.TokenAuthUser",
+    "name": "projects/${projectId}/locations/us-central1/clusters/rediscluster-${uniqueId}/tokenAuthUsers/redistokenauthuser-${uniqueId}",
+    "state": "ACTIVE"
+  }
 }
+
 ---
 
 GET https://redis.googleapis.com/v1/projects/${projectId}/locations/us-central1/clusters/rediscluster-${uniqueId}/tokenAuthUsers/redistokenauthuser-${uniqueId}/authTokens?%24alt=json%3Benum-encoding%3Dint
@@ -1014,21 +1048,23 @@ X-Xss-Protection: 0
 {
   "authTokens": [
     {
-      "createTime": "2024-04-01T12:34:56.123456Z",
+      "createTime": "2026-12-13T18:16:38.269708145Z",
       "name": "projects/${projectId}/locations/us-central1/clusters/rediscluster-${uniqueId}/tokenAuthUsers/redistokenauthuser-${uniqueId}/authTokens/version-1",
       "state": 1,
-      "token": "0f7d0508-3046-4459-801b-a66f12f88447"
+      "token": "8c91e52e-6f8c-407e-af85-c9e392463acb"
     },
     {
-      "createTime": "2024-04-01T12:34:56.123456Z",
+      "createTime": "2026-12-13T18:17:05.466955638Z",
       "name": "projects/${projectId}/locations/us-central1/clusters/rediscluster-${uniqueId}/tokenAuthUsers/redistokenauthuser-${uniqueId}/authTokens/version-2",
       "state": 1,
-      "token": "0f7d0508-3046-4459-801b-a66f12f88447"
+      "token": "fc888ab8-8700-4e5e-994e-98c62cf02c4c"
     }
   ]
 }
+
 ---
 
+# Phase: DELETE
 GET https://redis.googleapis.com/v1/projects/${projectId}/locations/us-central1/clusters/rediscluster-${uniqueId}/tokenAuthUsers/redistokenauthuser-${uniqueId}/authTokens/version-2?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
@@ -1048,11 +1084,11 @@ X-Xss-Protection: 0
   "createTime": "2024-04-01T12:34:56.123456Z",
   "name": "projects/${projectId}/locations/us-central1/clusters/rediscluster-${uniqueId}/tokenAuthUsers/redistokenauthuser-${uniqueId}/authTokens/version-2",
   "state": 1,
-  "token": "0f7d0508-3046-4459-801b-a66f12f88447"
+  "token": "fc888ab8-8700-4e5e-994e-98c62cf02c4c"
 }
+
 ---
 
-# Phase: DELETE
 DELETE https://redis.googleapis.com/v1/projects/${projectId}/locations/us-central1/clusters/rediscluster-${uniqueId}/tokenAuthUsers/redistokenauthuser-${uniqueId}/authTokens/version-2?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
@@ -1080,6 +1116,7 @@ X-Xss-Protection: 0
   },
   "name": "projects/${projectId}/locations/us-central1/operations/${operationID}"
 }
+
 ---
 
 GET https://redis.googleapis.com/v1/projects/${projectId}/locations/us-central1/operations/${operationID}
@@ -1098,17 +1135,22 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "done": false,
+  "done": true,
   "metadata": {
     "@type": "type.googleapis.com/google.cloud.redis.cluster.v1.OperationMetadata",
     "apiVersion": "v1",
     "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
     "requestedCancellation": false,
     "target": "projects/${projectId}/locations/us-central1/clusters/rediscluster-${uniqueId}/tokenAuthUsers/redistokenauthuser-${uniqueId}/authTokens/version-2",
     "verb": "delete"
   },
-  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}"
+  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.protobuf.Empty"
+  }
 }
+
 ---
 
 GET https://redis.googleapis.com/v1/projects/${projectId}/locations/us-central1/clusters/rediscluster-${uniqueId}/tokenAuthUsers/redistokenauthuser-${uniqueId}/authTokens/version-1?%24alt=json%3Benum-encoding%3Dint
@@ -1130,11 +1172,33 @@ X-Xss-Protection: 0
   "createTime": "2024-04-01T12:34:56.123456Z",
   "name": "projects/${projectId}/locations/us-central1/clusters/rediscluster-${uniqueId}/tokenAuthUsers/redistokenauthuser-${uniqueId}/authTokens/version-1",
   "state": 1,
-  "token": "0f7d0508-3046-4459-801b-a66f12f88447"
+  "token": "8c91e52e-6f8c-407e-af85-c9e392463acb"
 }
+
 ---
 
-# Phase: DELETE
+GET https://redis.googleapis.com/v1/projects/${projectId}/locations/us-central1/clusters/rediscluster-${uniqueId}/tokenAuthUsers/redistokenauthuser-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Fclusters%2Frediscluster-${uniqueId}%2FtokenAuthUsers%2Fredistokenauthuser-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "name": "projects/${projectId}/locations/us-central1/clusters/rediscluster-${uniqueId}/tokenAuthUsers/redistokenauthuser-${uniqueId}",
+  "state": 1
+}
+
+---
+
 DELETE https://redis.googleapis.com/v1/projects/${projectId}/locations/us-central1/clusters/rediscluster-${uniqueId}/tokenAuthUsers/redistokenauthuser-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
@@ -1162,6 +1226,7 @@ X-Xss-Protection: 0
   },
   "name": "projects/${projectId}/locations/us-central1/operations/${operationID}"
 }
+
 ---
 
 GET https://redis.googleapis.com/v1/projects/${projectId}/locations/us-central1/operations/${operationID}
@@ -1195,6 +1260,7 @@ X-Xss-Protection: 0
     "@type": "type.googleapis.com/google.protobuf.Empty"
   }
 }
+
 ---
 
 GET https://redis.googleapis.com/v1/projects/${projectId}/locations/us-central1/clusters/rediscluster-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
@@ -1229,7 +1295,7 @@ X-Xss-Protection: 0
             "projectId": "${projectId}",
             "pscConnectionId": "${pscConnectionID}",
             "pscConnectionStatus": 1,
-            "serviceAttachment": "projects/224431846104/regions/us-central1/serviceAttachments/gcp-memorystore-auto-j4f2facf9ba9df8e-psc-sa"
+            "serviceAttachment": "projects/1048945109328/regions/us-central1/serviceAttachments/gcp-memorystore-auto-ha1ce69bf7a48d0c-psc-sa"
           }
         },
         {
@@ -1240,7 +1306,7 @@ X-Xss-Protection: 0
             "projectId": "${projectId}",
             "pscConnectionId": "${pscConnectionID}",
             "pscConnectionStatus": 1,
-            "serviceAttachment": "projects/224431846104/regions/us-central1/serviceAttachments/gcp-memorystore-auto-j4f2facf9ba9df8e-psc-sa-2"
+            "serviceAttachment": "projects/1048945109328/regions/us-central1/serviceAttachments/gcp-memorystore-auto-ha1ce69bf7a48d0c-psc-sa-2"
           }
         }
       ]
@@ -1257,7 +1323,7 @@ X-Xss-Protection: 0
       }
     }
   ],
-  "effectiveMaintenanceVersion": "REDISCLUSTER_20261130_01_02",
+  "effectiveMaintenanceVersion": "REDISCLUSTER_20261207_00_00",
   "encryptionInfo": {
     "encryptionType": 1
   },
@@ -1274,7 +1340,7 @@ X-Xss-Protection: 0
       "network": "projects/${projectId}/global/networks/${networkID}",
       "projectId": "${projectId}",
       "pscConnectionId": "${pscConnectionID}",
-      "serviceAttachment": "projects/224431846104/regions/us-central1/serviceAttachments/gcp-memorystore-auto-j4f2facf9ba9df8e-psc-sa"
+      "serviceAttachment": "projects/1048945109328/regions/us-central1/serviceAttachments/gcp-memorystore-auto-ha1ce69bf7a48d0c-psc-sa"
     },
     {
       "address": "10.11.12.13",
@@ -1282,20 +1348,20 @@ X-Xss-Protection: 0
       "network": "projects/${projectId}/global/networks/${networkID}",
       "projectId": "${projectId}",
       "pscConnectionId": "${pscConnectionID}",
-      "serviceAttachment": "projects/224431846104/regions/us-central1/serviceAttachments/gcp-memorystore-auto-j4f2facf9ba9df8e-psc-sa-2"
+      "serviceAttachment": "projects/1048945109328/regions/us-central1/serviceAttachments/gcp-memorystore-auto-ha1ce69bf7a48d0c-psc-sa-2"
     }
   ],
   "pscServiceAttachments": [
     {
       "connectionType": 1,
-      "serviceAttachment": "projects/224431846104/regions/us-central1/serviceAttachments/gcp-memorystore-auto-j4f2facf9ba9df8e-psc-sa"
+      "serviceAttachment": "projects/1048945109328/regions/us-central1/serviceAttachments/gcp-memorystore-auto-ha1ce69bf7a48d0c-psc-sa"
     },
     {
-      "serviceAttachment": "projects/224431846104/regions/us-central1/serviceAttachments/gcp-memorystore-auto-j4f2facf9ba9df8e-psc-sa-2"
+      "serviceAttachment": "projects/1048945109328/regions/us-central1/serviceAttachments/gcp-memorystore-auto-ha1ce69bf7a48d0c-psc-sa-2"
     }
   ],
   "replicaCount": 0,
-  "satisfiesPzi": true,
+  "satisfiesPzi": false,
   "serverCaMode": 1,
   "shardCount": 3,
   "sizeGb": 39,
@@ -1304,12 +1370,14 @@ X-Xss-Protection: 0
   "uid": "111111111111111111111",
   "zoneDistributionConfig": {
     "activeZones": [
+      "us-central1-a",
       "us-central1-b",
-      "us-central1-f"
+      "us-central1-c"
     ],
     "mode": 1
   }
 }
+
 ---
 
 DELETE https://redis.googleapis.com/v1/projects/${projectId}/locations/us-central1/clusters/rediscluster-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
@@ -1339,6 +1407,7 @@ X-Xss-Protection: 0
   },
   "name": "projects/${projectId}/locations/us-central1/operations/${operationID}"
 }
+
 ---
 
 GET https://redis.googleapis.com/v1/projects/${projectId}/locations/us-central1/operations/${operationID}
@@ -1372,6 +1441,7 @@ X-Xss-Protection: 0
     "@type": "type.googleapis.com/google.protobuf.Empty"
   }
 }
+
 ---
 
 GET https://networkconnectivity.googleapis.com/v1/projects/${projectId}/locations/us-central1/serviceConnectionPolicies/scp-${uniqueId}?alt=json&prettyPrint=false
@@ -1402,6 +1472,7 @@ X-Xss-Protection: 0
   "serviceClass": "gcp-memorystore-redis",
   "updateTime": "2024-04-01T12:34:56.123456Z"
 }
+
 ---
 
 DELETE https://networkconnectivity.googleapis.com/v1/projects/${projectId}/locations/us-central1/serviceConnectionPolicies/scp-${uniqueId}?alt=json&prettyPrint=false
@@ -1427,6 +1498,7 @@ X-Xss-Protection: 0
   },
   "name": "projects/${projectId}/locations/us-central1/operations/${operationID}"
 }
+
 ---
 
 GET https://networkconnectivity.googleapis.com/v1/projects/${projectId}/locations/us-central1/operations/${operationID}?alt=json&prettyPrint=false
@@ -1457,6 +1529,7 @@ X-Xss-Protection: 0
     "@type": "type.googleapis.com/google.protobuf.Empty"
   }
 }
+
 ---
 
 GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}?alt=json
@@ -1494,6 +1567,7 @@ X-Xss-Protection: 0
   "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}",
   "stackType": "IPV4_ONLY"
 }
+
 ---
 
 DELETE https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}?alt=json
@@ -1525,6 +1599,7 @@ X-Xss-Protection: 0
   "targetLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}",
   "user": "user@example.com"
 }
+
 ---
 
 GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/operations/${operationID}?alt=json&prettyPrint=false
@@ -1556,6 +1631,7 @@ X-Xss-Protection: 0
   "targetLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}",
   "user": "user@example.com"
 }
+
 ---
 
 GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}?alt=json
@@ -1583,6 +1659,7 @@ X-Xss-Protection: 0
   "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
   "selfLinkWithId": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}"
 }
+
 ---
 
 DELETE https://compute.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}?alt=json
@@ -1613,6 +1690,7 @@ X-Xss-Protection: 0
   "targetLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
   "user": "user@example.com"
 }
+
 ---
 
 GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}?alt=json&prettyPrint=false

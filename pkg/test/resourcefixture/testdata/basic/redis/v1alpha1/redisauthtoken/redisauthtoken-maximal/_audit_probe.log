@@ -71,10 +71,10 @@ X-Gfe-Server: ESF
   },
   "pscConnections": [
     {
-      "consumerAddress": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/addresses/sca-auto-addr-cde814f6-975d-4806-acdc-73c6dc70524e",
+      "consumerAddress": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/addresses/sca-auto-addr-31bd4ef9-3120-4c41-8524-218ac69c8aa1",
       "consumerForwardingRule": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/forwardingRules/${forwardingRuleID}",
       "consumerTargetProject": "${projectId}",
-      "gceOperation": "operation-1797128885412-6627aacd4a1ce-fe11cb12-90e79da3",
+      "gceOperation": "operation-1797185584195-66287e0576982-38a20514-cbc79dcc",
       "ipVersion": "IPV4",
       "pscConnectionId": "${pscConnectionID}",
       "selectedSubnetwork": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/computesubnetwork-${uniqueId}",
@@ -82,10 +82,10 @@ X-Gfe-Server: ESF
       "state": "ACTIVE"
     },
     {
-      "consumerAddress": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/addresses/sca-auto-addr-9325dd8a-38ad-453a-9845-6fe58fa0e078",
+      "consumerAddress": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/addresses/sca-auto-addr-386f821a-b3f8-4e9b-85be-7a9a31188f0f",
       "consumerForwardingRule": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/forwardingRules/${forwardingRuleID}",
       "consumerTargetProject": "${projectId}",
-      "gceOperation": "operation-1797128885885-6627aacdbd86e-7d80b891-198049c9",
+      "gceOperation": "operation-1797185583997-66287e054626d-ff25efa5-3942aa9b",
       "ipVersion": "IPV4",
       "pscConnectionId": "${pscConnectionID}",
       "selectedSubnetwork": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/computesubnetwork-${uniqueId}",
@@ -122,7 +122,7 @@ X-Gfe-Server: ESF
             "projectId": "${projectId}",
             "pscConnectionId": "${pscConnectionID}",
             "pscConnectionStatus": 1,
-            "serviceAttachment": "projects/${projectNumber}/regions/us-central1/serviceAttachments/gcp-memorystore-auto-abcdef0123456789-psc-sa"
+            "serviceAttachment": "projects/1048945109328/regions/us-central1/serviceAttachments/gcp-memorystore-auto-ha1ce69bf7a48d0c-psc-sa"
           }
         },
         {
@@ -133,7 +133,7 @@ X-Gfe-Server: ESF
             "projectId": "${projectId}",
             "pscConnectionId": "${pscConnectionID}",
             "pscConnectionStatus": 1,
-            "serviceAttachment": "projects/${projectNumber}/regions/us-central1/serviceAttachments/gcp-memorystore-auto-abcdef0123456789-psc-sa-2"
+            "serviceAttachment": "projects/1048945109328/regions/us-central1/serviceAttachments/gcp-memorystore-auto-ha1ce69bf7a48d0c-psc-sa-2"
           }
         }
       ]
@@ -167,7 +167,7 @@ X-Gfe-Server: ESF
       "network": "projects/${projectId}/global/networks/computenetwork-${uniqueId}",
       "projectId": "${projectId}",
       "pscConnectionId": "${pscConnectionID}",
-      "serviceAttachment": "projects/${projectNumber}/regions/us-central1/serviceAttachments/gcp-memorystore-auto-abcdef0123456789-psc-sa"
+      "serviceAttachment": "projects/1048945109328/regions/us-central1/serviceAttachments/gcp-memorystore-auto-ha1ce69bf7a48d0c-psc-sa"
     },
     {
       "address": "10.11.12.13",
@@ -175,20 +175,20 @@ X-Gfe-Server: ESF
       "network": "projects/${projectId}/global/networks/computenetwork-${uniqueId}",
       "projectId": "${projectId}",
       "pscConnectionId": "${pscConnectionID}",
-      "serviceAttachment": "projects/${projectNumber}/regions/us-central1/serviceAttachments/gcp-memorystore-auto-abcdef0123456789-psc-sa-2"
+      "serviceAttachment": "projects/1048945109328/regions/us-central1/serviceAttachments/gcp-memorystore-auto-ha1ce69bf7a48d0c-psc-sa-2"
     }
   ],
   "pscServiceAttachments": [
     {
       "connectionType": 1,
-      "serviceAttachment": "projects/${projectNumber}/regions/us-central1/serviceAttachments/gcp-memorystore-auto-abcdef0123456789-psc-sa"
+      "serviceAttachment": "projects/1048945109328/regions/us-central1/serviceAttachments/gcp-memorystore-auto-ha1ce69bf7a48d0c-psc-sa"
     },
     {
-      "serviceAttachment": "projects/${projectNumber}/regions/us-central1/serviceAttachments/gcp-memorystore-auto-abcdef0123456789-psc-sa-2"
+      "serviceAttachment": "projects/1048945109328/regions/us-central1/serviceAttachments/gcp-memorystore-auto-ha1ce69bf7a48d0c-psc-sa-2"
     }
   ],
   "replicaCount": 0,
-  "satisfiesPzi": true,
+  "satisfiesPzi": false,
   "serverCaMode": 1,
   "shardCount": 3,
   "sizeGb": 39,
@@ -230,7 +230,7 @@ X-Gfe-Server: ESF
   "createTime": "2024-04-01T12:34:56.123456Z",
   "name": "projects/${projectId}/locations/us-central1/clusters/rediscluster-${uniqueId}/tokenAuthUsers/redistokenauthuser-${uniqueId}/authTokens/version-1",
   "state": 1,
-  "token": "adefec79-5eb0-4eb9-9273-de795fbf2b55"
+  "token": "8c91e52e-6f8c-407e-af85-c9e392463acb"
 }
 
 ---
@@ -244,16 +244,16 @@ X-Gfe-Server: ESF
 {
   "authTokens": [
     {
-      "createTime": "2026-12-13T02:32:03.943727766Z",
+      "createTime": "2026-12-13T18:16:38.269708145Z",
       "name": "projects/${projectId}/locations/us-central1/clusters/rediscluster-${uniqueId}/tokenAuthUsers/redistokenauthuser-${uniqueId}/authTokens/version-1",
       "state": 1,
-      "token": "adefec79-5eb0-4eb9-9273-de795fbf2b55"
+      "token": "8c91e52e-6f8c-407e-af85-c9e392463acb"
     },
     {
-      "createTime": "2026-12-13T02:32:31.122749001Z",
+      "createTime": "2026-12-13T18:17:05.466955638Z",
       "name": "projects/${projectId}/locations/us-central1/clusters/rediscluster-${uniqueId}/tokenAuthUsers/redistokenauthuser-${uniqueId}/authTokens/version-2",
       "state": 1,
-      "token": "b37f6d51-5b29-4265-b67e-e0e63c469260"
+      "token": "fc888ab8-8700-4e5e-994e-98c62cf02c4c"
     }
   ]
 }
