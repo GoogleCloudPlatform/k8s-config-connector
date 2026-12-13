@@ -15,13 +15,12 @@
 // API sources for StorageRapidCache, recorded by generate-types:
 // +kcc:source:proto=https://github.com/googleapis/googleapis/blob/e7513c828b8db536fa12fc5493d541f323aedf90/google/storage/control/v2/storage_control.proto
 // +kcc:source:service-docs=https://cloud.google.com/storage/docs/apis
-// +kcc:guess=source-link reason=verify-resource-docs-link
-// +kcc:source:resource-docs=https://docs.cloud.google.com/storage/docs/apis/reference/rest/v2/projects.buckets.rapidCaches
+// +kcc:source:resource-docs=https://cloud.google.com/storage/docs/rapid/rapid-cache
 
 package v1alpha1
 
 import (
-	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
+	storagev1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/storage/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -32,8 +31,10 @@ var StorageRapidCacheGVK = GroupVersion.WithKind("StorageRapidCache")
 // +kcc:spec:proto=google.storage.control.v2.RapidCache
 // +kcc:required-from-proto
 type StorageRapidCacheSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
+	// The StorageBucket this StorageRapidCache is created under.
+	// +required
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="parentRef is immutable"
+	ParentRef *storagev1beta1.StorageBucketRef `json:"parentRef"`
 
 	// The StorageRapidCache name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`

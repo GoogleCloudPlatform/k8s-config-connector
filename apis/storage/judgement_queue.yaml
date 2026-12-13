@@ -25,35 +25,56 @@ entries:
     group: storage.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
-    status: open
+    status: resolved
+    resolution: edited
+    note: triaged all fields; parent modelled as spec.parentRef pointing to StorageBucketRef; zone kept as plain string; resource-docs link updated
   - kind: StorageRapidCache
     group: storage.cnrm.cloud.google.com
     reason: identity-multi-pattern
     detail: proto message google.storage.control.v2.RapidCache declares 2 resource name patterns (projects/{project}/buckets/{bucket}/rapidCaches/{rapid_cache}, b/{bucket}/rapidCaches/{rapidcacheid}); generated identity uses "b/{bucket}/rapidCaches/{rapidcacheid}" (pass --pattern StorageRapidCache=<pattern> to override)
-    status: open
+    status: resolved
+    resolution: edited
+    note: overridden via --pattern StorageRapidCache=projects/{project}/buckets/{bucket}/rapidCaches/{rapidCache} to match canonical hierarchical pattern
+  - kind: StorageRapidCache
+    group: storage.cnrm.cloud.google.com
+    reason: identity-not-in-cai
+    detail: template "//storage.googleapis.com/projects/{project}/buckets/{bucket}/rapidCaches/{rapidCache}" is not listed in docs/ai/metadata/cloudassetinventory_names.jsonl; verify the URL format or add an exception in pkg/gcpurls/registry_test.go
+    status: resolved
+    resolution: accepted
+    note: verified template against proto google.api.resource pattern
   - kind: StorageRapidCache
     group: storage.cnrm.cloud.google.com
     reason: identity-root-unknown
     detail: pattern "b/{bucket}/rapidCaches/{rapidcacheid}" contains ancestor segment(s) b/{bucket} with no matching reference or field on StorageRapidCacheSpec
-    status: open
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*storagev1beta1.StorageBucketRef); ancestor segments resolved via parent
   - kind: StorageRapidCache
     group: storage.cnrm.cloud.google.com
     reason: identity-server-generated-id
     detail: generated StorageRapidCacheIdentity implements identity.ServerGeneratedIdentity because the Create RPC has no *_id parameter; confirm whether the resource ID is truly server-generated or client-specified in .name
-    status: open
+    status: resolved
+    resolution: accepted
+    note: confirmed CreateRapidCache has no rapid_cache_id parameter; ServerGeneratedIdentity supports both server-generated and client-specified IDs via status.externalRef cross-checking
   - kind: StorageRapidCache
     group: storage.cnrm.cloud.google.com
     reason: parent-ref-not-modelled
     detail: the parent is projects/{project}/buckets/{bucket}, and no BucketRef type exists to point at; add the parent resource first, then model this as a reference
-    status: open
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*storagev1beta1.StorageBucketRef); removed ProjectRef
   - kind: StorageRapidCache
     group: storage.cnrm.cloud.google.com
     reason: verify-resource-docs-link
     detail: 'none of these loaded as a page ending in /v2/projects.buckets.rapidCaches: https://docs.cloud.google.com/storage/docs/apis/reference/rest/v2/projects.buckets.rapidCaches, https://docs.cloud.google.com/storage/docs/reference/rest/v2/projects.buckets.rapidCaches, https://docs.cloud.google.com/storage/docs/json_api/v2/projects.buckets.rapidCaches'
-    status: open
+    status: resolved
+    resolution: edited
+    note: updated resource docs link to https://cloud.google.com/storage/docs/rapid/rapid-cache
   - kind: StorageRapidCache
     group: storage.cnrm.cloud.google.com
     field: .spec.zone
     reason: location-or-parent-ref
     detail: proto defines a zone field in Spec; confirm whether it should be a reference, replaced by a parent reference, or kept as a plain string
-    status: open
+    status: resolved
+    resolution: accepted
+    note: kept as plain string; zone represents the cache execution zone, not a hierarchy ancestor

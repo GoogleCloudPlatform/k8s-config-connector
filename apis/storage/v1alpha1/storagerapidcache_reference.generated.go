@@ -36,7 +36,7 @@ var _ refs.Ref = &StorageRapidCacheRef{}
 // StorageRapidCacheRef is a reference to a GCP StorageRapidCache resource.
 type StorageRapidCacheRef struct {
 	// A reference to an externally managed StorageRapidCache resource.
-	// Should be in the format "b/{{bucketID}}/rapidCaches/{{rapidcacheidID}}".
+	// Should be in the format "projects/{{projectID}}/buckets/{{bucketID}}/rapidCaches/{{rapidCacheID}}".
 	External string `json:"external,omitempty"`
 
 	// The name of a StorageRapidCache resource.

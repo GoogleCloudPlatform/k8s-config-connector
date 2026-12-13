@@ -24,6 +24,7 @@ package v1alpha1
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/identity"
@@ -36,17 +37,18 @@ var (
 	_ identity.Resource                = &StorageRapidCache{}
 )
 
-var StorageRapidCacheIdentityFormat = gcpurls.Template[StorageRapidCacheIdentity]("storage.googleapis.com", "b/{bucket}/rapidCaches/{rapidcacheid}")
+var StorageRapidCacheIdentityFormat = gcpurls.Template[StorageRapidCacheIdentity]("storage.googleapis.com", "projects/{project}/buckets/{bucket}/rapidCaches/{rapidCache}")
 
 // StorageRapidCacheIdentity is the identity of a GCP StorageRapidCache resource.
 // +k8s:deepcopy-gen=false
 type StorageRapidCacheIdentity struct {
-	Bucket       string
-	Rapidcacheid string
+	Project    string
+	Bucket     string
+	RapidCache string
 }
 
 func (i *StorageRapidCacheIdentity) HasIdentitySpecified() bool {
-	return i.Rapidcacheid != ""
+	return i.RapidCache != ""
 }
 
 func (i *StorageRapidCacheIdentity) String() string {
@@ -71,22 +73,25 @@ func (i *StorageRapidCacheIdentity) Host() string {
 }
 
 func (i *StorageRapidCacheIdentity) ParentString() string {
-	return "b/" + i.Bucket
+	return "projects/" + i.Project + "/buckets/" + i.Bucket
 }
 
 func getIdentityFromStorageRapidCacheSpec(ctx context.Context, reader client.Reader, obj *StorageRapidCache) (*StorageRapidCacheIdentity, error) {
 	resourceID := common.ValueOf(obj.Spec.ResourceID)
 
-	// +kcc:guess reason=identity-root-unknown
-	bucket := ""
-	if bucket == "" {
-		return nil, fmt.Errorf("cannot resolve bucket for StorageRapidCache")
+	if obj.Spec.ParentRef == nil {
+		return nil, fmt.Errorf("spec.parentRef is required")
 	}
-
-	return &StorageRapidCacheIdentity{
-		Bucket:       bucket,
-		Rapidcacheid: resourceID,
-	}, nil
+	parentRef := *obj.Spec.ParentRef
+	if err := parentRef.Normalize(ctx, reader, obj.GetNamespace()); err != nil {
+		return nil, fmt.Errorf("resolving spec.parentRef: %w", err)
+	}
+	parsed := &StorageRapidCacheIdentity{}
+	if err := parsed.FromExternal(strings.TrimSuffix(parentRef.GetExternal(), "/") + "/rapidCaches" + "/_"); err != nil {
+		return nil, fmt.Errorf("parsing spec.parentRef external=%q: %w", parentRef.GetExternal(), err)
+	}
+	parsed.RapidCache = resourceID
+	return parsed, nil
 }
 
 func (obj *StorageRapidCache) GetIdentity(ctx context.Context, reader client.Reader) (identity.Identity, error) {
@@ -103,8 +108,8 @@ func (obj *StorageRapidCache) GetIdentity(ctx context.Context, reader client.Rea
 			return nil, err
 		}
 
-		if specIdentity.Rapidcacheid == "" {
-			specIdentity.Rapidcacheid = statusIdentity.Rapidcacheid
+		if specIdentity.RapidCache == "" {
+			specIdentity.RapidCache = statusIdentity.RapidCache
 		}
 
 		if statusIdentity.String() != specIdentity.String() {
