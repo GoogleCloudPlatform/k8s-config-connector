@@ -12,6 +12,17 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+apiVersion: serviceusage.cnrm.cloud.google.com/v1beta1
+kind: ServiceIdentity
+metadata:
+  name: serviceidentity-${uniqueId}
+  annotations:
+    cnrm.cloud.google.com/deletion-policy: "abandon"
+spec:
+  projectRef:
+    external: ${projectId}
+  resourceID: dataplex.googleapis.com
+---
 apiVersion: kms.cnrm.cloud.google.com/v1beta1
 kind: KMSKeyRing
 metadata:
@@ -28,6 +39,20 @@ spec:
     name: kmskeyring-${uniqueId}
   purpose: ENCRYPT_DECRYPT
 ---
+apiVersion: iam.cnrm.cloud.google.com/v1beta1
+kind: IAMPolicyMember
+metadata:
+  name: iampolicymember1-${uniqueId}
+spec:
+  memberFrom:
+    serviceIdentityRef:
+      name: serviceidentity-${uniqueId}
+  role: roles/cloudkms.cryptoKeyEncrypterDecrypter
+  resourceRef:
+    apiVersion: kms.cnrm.cloud.google.com/v1beta1
+    kind: KMSCryptoKey
+    name: kmscryptokey1-${uniqueId}
+---
 apiVersion: kms.cnrm.cloud.google.com/v1beta1
 kind: KMSCryptoKey
 metadata:
@@ -36,3 +61,17 @@ spec:
   keyRingRef:
     name: kmskeyring-${uniqueId}
   purpose: ENCRYPT_DECRYPT
+---
+apiVersion: iam.cnrm.cloud.google.com/v1beta1
+kind: IAMPolicyMember
+metadata:
+  name: iampolicymember2-${uniqueId}
+spec:
+  memberFrom:
+    serviceIdentityRef:
+      name: serviceidentity-${uniqueId}
+  role: roles/cloudkms.cryptoKeyEncrypterDecrypter
+  resourceRef:
+    apiVersion: kms.cnrm.cloud.google.com/v1beta1
+    kind: KMSCryptoKey
+    name: kmscryptokey2-${uniqueId}

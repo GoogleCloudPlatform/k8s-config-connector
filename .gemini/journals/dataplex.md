@@ -282,7 +282,7 @@
   5. In `Export`, `u.SetName(a.id.String())` used the full URI instead of `a.id.EncryptionConfig`, and `OrganizationRef`, `Location`, and `ResourceID` were not set on `obj.Spec`.
 - **Solution**:
   1. Updated `dataplexencryptionconfig_controller.go` to normalize greenfield references before `GetIdentity`, set `resource.Etag = a.actual.Etag` on update, and properly populate `OrganizationRef`, `Location`, `ResourceID` and valid RFC 1123 resource name on `Export`.
-  2. Created standard minimal (`us-central1`) and maximal (`us-east1`) E2E fixtures covering all spec fields (`organizationRef`, `location`, `resourceID`, `keyRef`, `enableMetastoreEncryption`). Distinct locations isolate minimal and maximal tests from each other since `EncryptionConfig` with ID `default` is a singleton per location.
+  2. Created standard minimal (`us-central1`) and maximal (`us-east1`) E2E fixtures covering all spec fields (`organizationRef`, `location`, `resourceID`, `keyRef`, `enableMetastoreEncryption`). Distinct locations isolate minimal and maximal tests from each other since `EncryptionConfig` with ID `default` is a singleton per location. Added ServiceIdentity (`dataplex.googleapis.com`) and IAMPolicyMember granting `roles/cloudkms.cryptoKeyEncrypterDecrypter` on both KMS keys in `dependencies.yaml`.
   3. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` clearing all 4 entries for `DataplexEncryptionConfig`.
   4. Documented the org-level IAM permission blocker for live GCP recording (`roles/dataplex.encryptionAdmin` required on `organizations/${TEST_ORG_ID}`).
 - **Impact**: Full direct controller implementation, fuzzer, and E2E test suites ready; live GCP recording is blocked pending organization IAM role assignment.
