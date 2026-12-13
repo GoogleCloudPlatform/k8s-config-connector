@@ -76,3 +76,35 @@ func (s *MockService) parseDatasetName(name string) (*datasetName, error) {
 	}
 	return nil, status.Errorf(codes.InvalidArgument, "name %q is malformed", name)
 }
+
+type glossaryName struct {
+	Project         *projects.ProjectData
+	OriginalProject string
+	Location        string
+	GlossaryID      string
+}
+
+func (n *glossaryName) String() string {
+	return fmt.Sprintf("projects/%s/locations/%s/glossaries/%s", n.OriginalProject, n.Location, n.GlossaryID)
+}
+
+func (n *glossaryName) StorageKey() string {
+	return fmt.Sprintf("projects/%d/locations/%s/glossaries/%s", n.Project.Number, n.Location, n.GlossaryID)
+}
+
+func (s *MockService) parseGlossaryName(name string) (*glossaryName, error) {
+	tokens := strings.Split(name, "/")
+	if len(tokens) == 6 && tokens[0] == "projects" && tokens[2] == "locations" && tokens[4] == "glossaries" {
+		project, err := s.Projects.GetProjectByIDOrNumber(tokens[1])
+		if err != nil {
+			return nil, err
+		}
+		return &glossaryName{
+			Project:         project,
+			OriginalProject: tokens[1],
+			Location:        tokens[3],
+			GlossaryID:      tokens[5],
+		}, nil
+	}
+	return nil, status.Errorf(codes.InvalidArgument, "name %q is malformed", name)
+}

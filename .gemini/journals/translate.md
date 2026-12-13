@@ -1,3 +1,12 @@
+### [2026-12-13] Greenfield Step 3: Implement MockGCP and Alignment for TranslateGlossary
+- **Context**: Greenfield Step 3 MockGCP implementation and golden log alignment for `TranslateGlossary` (`translate.cnrm.cloud.google.com/v1alpha1`).
+- **Mock Service**: Extended `mocktranslate` (`mockgcp/mocktranslate/glossary.go` and `names.go`) to implement `CreateGlossary`, `GetGlossary`, `UpdateGlossary`, `DeleteGlossary`, and `ListGlossaries` using `translatepb`.
+- **Glossary Lifecycle & Behavioral Alignment**:
+  - `CreateGlossary` defaults `displayName` to the glossary resource ID upon creation, matching authentic real-GCP behavior. Returns LRO with initial RUNNING state and completed SUCCEEDED state.
+  - `UpdateGlossary` handles updateMask for `displayName` and `inputConfig`. Real-GCP PATCH response omits `done: true` while completing synchronously with metadata and response; configured `mocktranslate` normalizer to delete `.done` from root objects matching `UpdateGlossaryMetadata`.
+  - `DeleteGlossary` returns LRO with SUCCEEDED state in metadata and callback returning `DeleteGlossaryResponse`.
+- **Log Alignment**: Matched mock HTTP logs (`_http_mock.log`) with authentic real-GCP logs (`_http.log`) across both `translateglossary-minimal` and `translateglossary-maximal`. `./dev/ci/presubmits/tests-e2e-fixtures-suite translate` passed all 4 tests cleanly.
+
 ### [2026-12-13] Greenfield Step 2: Implement direct controller, E2E fixtures, and fuzzer for TranslateGlossary
 - **Context**: Greenfield Step 2 implementation for `TranslateGlossary` (`translate.cnrm.cloud.google.com/v1alpha1`).
 - **Controller & Fuzzer**: Verified deterministic direct controller (`pkg/controller/direct/translate/translateglossary_controller.go`) and fuzzer (`pkg/controller/direct/translate/translateglossary_fuzzer.generated.go`). Added `common.NormalizeGreenfieldReferences` to `AdapterForObject`. Round-trip fuzzer passed all seeds.
