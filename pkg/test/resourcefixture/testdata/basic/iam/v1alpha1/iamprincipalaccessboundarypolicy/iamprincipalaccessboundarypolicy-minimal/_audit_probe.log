@@ -1,0 +1,26 @@
+GET https://iam.googleapis.com/v3/organizations/${organizationID}/locations/global/principalAccessBoundaryPolicies/iampabpolicy-min-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "details": {
+    "enforcementVersion": "4",
+    "rules": [
+      {
+        "description": "Updated test rule",
+        "effect": 1,
+        "resources": [
+          "//cloudresourcemanager.googleapis.com/projects/${projectId}"
+        ]
+      }
+    ]
+  },
+  "displayName": "Updated PAB Policy ${uniqueId}",
+  "etag": "abcdef0123A=",
+  "name": "organizations/${organizationID}/locations/global/principalAccessBoundaryPolicies/iampabpolicy-min-${uniqueId}",
+  "uid": "111111111111111111111",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}

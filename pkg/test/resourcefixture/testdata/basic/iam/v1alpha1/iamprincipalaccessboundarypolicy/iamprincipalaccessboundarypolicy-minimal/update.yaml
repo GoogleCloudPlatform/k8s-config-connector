@@ -1,0 +1,15 @@
+apiVersion: iam.cnrm.cloud.google.com/v1alpha1
+kind: IAMPrincipalAccessBoundaryPolicy
+metadata:
+  name: iampabpolicy-min-${uniqueId}
+spec:
+  organizationRef:
+    external: organizations/${TEST_ORG_ID}
+  location: global
+  displayName: Updated PAB Policy ${uniqueId}
+  details:
+    rules:
+      - description: Updated test rule
+        resources:
+          - //cloudresourcemanager.googleapis.com/projects/${projectId}
+        effect: ALLOW
