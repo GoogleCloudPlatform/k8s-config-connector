@@ -25,35 +25,47 @@ entries:
     group: iam.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
-    status: open
+    status: resolved
+    resolution: edited
+    note: triaged all findings; updated parent scope to support project, folder, and organization, moved etag to observedState, confirmed map conditions type, and verified resource docs link
   - kind: IAMAccessPolicy
     group: iam.cnrm.cloud.google.com
     reason: identity-multi-pattern
     detail: proto message google.iam.v3.AccessPolicy declares 3 resource name patterns (organizations/{organization}/locations/{location}/accessPolicies/{access_policy}, folders/{folder}/locations/{location}/accessPolicies/{access_policy}, projects/{project}/locations/{location}/accessPolicies/{access_policy}); generated identity uses "organizations/{organization}/locations/{location}/accessPolicies/{access_policy}" (pass --pattern IAMAccessPolicy=<pattern> to override)
-    status: open
+    status: resolved
+    resolution: edited
+    note: added ProjectRef, FolderRef, and OrganizationRef to Spec to support multi-parent identity
   - kind: IAMAccessPolicy
     group: iam.cnrm.cloud.google.com
     reason: verify-resource-docs-link
     detail: 'none of these loaded as a page ending in /v3/organizations.locations.accessPolicies: https://docs.cloud.google.com/iam/docs/reference/rest/v3/organizations.locations.accessPolicies'
-    status: open
+    status: resolved
+    resolution: edited
+    note: updated resource docs link to https://cloud.google.com/iam/docs/reference/rest/v3/organizations.locations.accessPolicies
   - kind: IAMAccessPolicy
     group: iam.cnrm.cloud.google.com
     field: .spec.details.rules[].conditions
     reason: message-map-derived
     detail: derived as map[string]Expr from proto google.type.Expr; verify Go type and mapping
-    status: open
+    status: resolved
+    resolution: accepted
+    note: verified map[string]Expr type and mapping
   - kind: IAMAccessPolicy
     group: iam.cnrm.cloud.google.com
     field: .spec.etag
     reason: etag-in-spec
     detail: etag was generated in the Spec because the proto does not mark it OUTPUT_ONLY; confirm whether it belongs in status.observedState
-    status: open
+    status: resolved
+    resolution: edited
+    note: moved etag from Spec to ObservedState
   - kind: IAMAccessPolicy
     group: iam.cnrm.cloud.google.com
     field: .spec.location
     reason: location-or-parent-ref
     detail: the parent is organizations/{organization}/locations/{location}, and no shared reference type covers it yet; keep location unless one is added
-    status: open
+    status: resolved
+    resolution: accepted
+    note: kept location as required string field since resource is multi-parent (project/folder/organization)
   - kind: IAMPolicyBinding
     group: iam.cnrm.cloud.google.com
     reason: untriaged-bulk-generation

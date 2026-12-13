@@ -15,8 +15,7 @@
 // API sources for IAMAccessPolicy, recorded by generate-types:
 // +kcc:source:proto=https://github.com/googleapis/googleapis/blob/e7513c828b8db536fa12fc5493d541f323aedf90/google/iam/v3/access_policy_resources.proto
 // +kcc:source:service-docs=https://cloud.google.com/iam/
-// +kcc:guess=source-link reason=verify-resource-docs-link
-// +kcc:source:resource-docs=https://docs.cloud.google.com/iam/docs/reference/rest/v3/organizations.locations.accessPolicies
+// +kcc:source:resource-docs=https://cloud.google.com/iam/docs/reference/rest/v3/organizations.locations.accessPolicies
 
 package v1alpha1
 
@@ -31,19 +30,31 @@ var IAMAccessPolicyGVK = GroupVersion.WithKind("IAMAccessPolicy")
 // IAMAccessPolicySpec defines the desired state of IAMAccessPolicy
 // +kcc:spec:proto=google.iam.v3.AccessPolicy
 // +kcc:required-from-proto
+// +kubebuilder:validation:XValidation:rule="(has(self.projectRef) ? 1 : 0) + (has(self.folderRef) ? 1 : 0) + (has(self.organizationRef) ? 1 : 0) <= 1",message="At most one of projectRef, folderRef or organizationRef must be specified."
 type IAMAccessPolicySpec struct {
-	// The organization that this resource belongs to.
-	OrganizationRef *refsv1beta1.OrganizationRef `json:"organizationRef"`
+	// Immutable. The Project that this resource belongs to.
+	// One and only one of 'projectRef', 'folderRef', or 'organizationRef' must
+	// be set.
+	// +optional
+	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef,omitempty"`
+
+	// Immutable. The Folder that this resource belongs to.
+	// One and only one of 'projectRef', 'folderRef', or 'organizationRef' must
+	// be set.
+	// +optional
+	FolderRef *refsv1beta1.FolderRef `json:"folderRef,omitempty"`
+
+	// Immutable. The Organization that this resource belongs to.
+	// One and only one of 'projectRef', 'folderRef', or 'organizationRef' must
+	// be set.
+	// +optional
+	OrganizationRef *refsv1beta1.OrganizationRef `json:"organizationRef,omitempty"`
 
 	// The location of this resource.
 	Location *string `json:"location"`
 
 	// The IAMAccessPolicy name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
-	// Optional. The etag for the access policy.
-	//  If this is provided on update, it must match the server's etag.
-	// +kcc:proto:field=google.iam.v3.AccessPolicy.etag
-	Etag *string `json:"etag,omitempty"`
 
 	// Optional. The description of the access policy. Must be less than
 	//  or equal to 63 characters.
@@ -92,6 +103,10 @@ type IAMAccessPolicyObservedState struct {
 	//  updated.
 	// +kcc:proto:field=google.iam.v3.AccessPolicy.update_time
 	UpdateTime *string `json:"updateTime,omitempty"`
+
+	// Optional. The etag for the access policy.
+	// +kcc:proto:field=google.iam.v3.AccessPolicy.etag
+	Etag *string `json:"etag,omitempty"`
 }
 
 // +genclient
