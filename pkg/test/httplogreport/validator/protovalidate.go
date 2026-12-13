@@ -577,8 +577,9 @@ func unmarshalDynamicJSON(reg *descriptorRegistry, msgDesc protoreflect.MessageD
 		"google.container.v1.UpdateClusterRequest",
 		"google.container.v1.Cluster",
 		"google.cloud.managedkafka.v1.Cluster",
-		"google.logging.v2.Settings":
-		// Discard unknown fields (e.g. databaseVersion on BackupRun, source on QaScorecard, conditions on Release, cloudProvider on EventThreatDetectionCustomModule, iamStatus on UsersListResponse, scaling.maxInstanceCount on Service) returned in real GCP responses
+		"google.logging.v2.Settings",
+		"google.spanner.admin.database.v1.Database":
+		// Discard unknown fields (e.g. databaseVersion on BackupRun, source on QaScorecard, conditions on Release, cloudProvider on EventThreatDetectionCustomModule, iamStatus on UsersListResponse, scaling.maxInstanceCount on Service, resourceLocationId on Database) returned in real GCP responses
 		// but absent in vendored googleapis proto schemas.
 		discardUnknown = true
 	}

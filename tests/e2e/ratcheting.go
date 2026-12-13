@@ -428,7 +428,6 @@ func ShouldTestRereconiliation(t *testing.T, testName string, primaryResource *u
 	case schema.GroupKind{Group: "serviceusage.cnrm.cloud.google.com", Kind: "ServiceUsageConsumerQuotaOverride"}:
 	case schema.GroupKind{Group: "sourcerepo.cnrm.cloud.google.com", Kind: "SourceRepoRepository"}:
 	case schema.GroupKind{Group: "spanner.cnrm.cloud.google.com", Kind: "SpannerBackupSchedule"}:
-	case schema.GroupKind{Group: "spanner.cnrm.cloud.google.com", Kind: "SpannerDatabase"}:
 	case schema.GroupKind{Group: "spanner.cnrm.cloud.google.com", Kind: "SpannerInstanceConfig"}:
 	case schema.GroupKind{Group: "spanner.cnrm.cloud.google.com", Kind: "SpannerInstance"}:
 		if strings.HasPrefix(testName, "spannerinstance-advanced-autoscaling-direct") || strings.HasPrefix(testName, "spannerinstance-free-instance-direct") {

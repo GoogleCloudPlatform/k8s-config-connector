@@ -730,6 +730,8 @@ func normalizeRepresentation(obj interface{}) interface{} {
 		delete(v, "instanceCreateTime")
 		delete(v, "versionTime")
 		delete(v, "oldestVersionTime")
+		delete(v, "earliestVersionTime")
+		delete(v, "encryptionInfo")
 		delete(v, "maxExpireTime")
 		delete(v, "activityDataRetentionPeriodDays")
 		// Workstations: workstationAuthorizationUrl is returned by real GCP but not in current workstationspb.WorkstationCluster protobuf
