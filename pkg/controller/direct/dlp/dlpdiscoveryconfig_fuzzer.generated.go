@@ -74,6 +74,7 @@ func dlpDiscoveryConfigFuzzer() fuzztesting.KRMFuzzer {
 	f.Unimplemented_NotYetTriaged(".other_cloud_starting_location")
 	f.Unimplemented_NotYetTriaged(".processing_location.document_fallback_location")
 	f.Unimplemented_NotYetTriaged(".targets[].big_query_target.conditions.type_collection")
+	f.Unimplemented_NotYetTriaged(".targets[].cloud_storage_target.filter.collection.include_tags")
 
 	return f
 }

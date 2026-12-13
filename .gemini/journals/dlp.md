@@ -137,7 +137,7 @@
   2. Generated direct controller (`dlpdiscoveryconfig_controller.go`) and round-trip fuzzer (`dlpdiscoveryconfig_fuzzer.generated.go`) using `controllerbuilder` one-shot generation flags with `--prepopulate-resource`.
   3. Regenerated `pkg/controller/resourceconfig/static_config.go` and removed `dlp_controller.go` exception from `tests/apichecks/testdata/exceptions/naming_violations.txt`.
   4. Implemented `refs.Ref` interface and `Normalize` method for `DLPInspectTemplateRef` in `apis/dlp/v1alpha1/dlprefs.go` with fallback to `spec.resourceID` (and status fields) to resolve service-generated template names from DCL-managed `DLPInspectTemplate` dependencies.
-  5. In `dlpdiscoveryconfig_fuzzer.generated.go`, marked `.processing_location.document_fallback_location` as `Unimplemented_NotYetTriaged` since it is an unmapped proto field added to protobuf after initial CRD generation.
+  5. In `dlpdiscoveryconfig_fuzzer.generated.go`, marked `.processing_location.document_fallback_location` and `.targets[].cloud_storage_target.filter.collection.include_tags` as `Unimplemented_NotYetTriaged` since they are unmapped proto fields not modeled in KRM.
   6. Empirically determined on real GCP (`cnrm-barni-4`):
      - `CreateDiscoveryConfig` requires at least one `inspect_templates` entry (fails with 400 `List 'inspect_templates' cannot be empty.` if omitted).
      - Each `DiscoveryConfig` only permits targets of a single target type (fails with 400 `DiscoveryConfig must have only one target type. Found: [...]` if multiple types are mixed).
