@@ -135,6 +135,86 @@ func TestUnderlyingResourceOutOfSyncPredicate_Update(t *testing.T) {
 			wantEvent: false,
 		},
 		{
+			name: "error-handling-mode annotation changed",
+			oldObj: &unstructured.Unstructured{
+				Object: map[string]interface{}{
+					"metadata": map[string]interface{}{
+						"annotations": map[string]interface{}{
+							k8s.ErrorHandlingModeAnnotation: k8s.ErrorHandlingModePauseOnTerminalError,
+						},
+					},
+				},
+			},
+			newObj: &unstructured.Unstructured{
+				Object: map[string]interface{}{
+					"metadata": map[string]interface{}{
+						"annotations": map[string]interface{}{
+							k8s.ErrorHandlingModeAnnotation: k8s.ErrorHandlingModeContinuousRetry,
+						},
+					},
+				},
+			},
+			wantEvent: true,
+		},
+		{
+			name: "error-handling-mode annotation added",
+			oldObj: &unstructured.Unstructured{
+				Object: map[string]interface{}{
+					"metadata": map[string]interface{}{},
+				},
+			},
+			newObj: &unstructured.Unstructured{
+				Object: map[string]interface{}{
+					"metadata": map[string]interface{}{
+						"annotations": map[string]interface{}{
+							k8s.ErrorHandlingModeAnnotation: k8s.ErrorHandlingModeContinuousRetry,
+						},
+					},
+				},
+			},
+			wantEvent: true,
+		},
+		{
+			name: "error-handling-mode annotation removed",
+			oldObj: &unstructured.Unstructured{
+				Object: map[string]interface{}{
+					"metadata": map[string]interface{}{
+						"annotations": map[string]interface{}{
+							k8s.ErrorHandlingModeAnnotation: k8s.ErrorHandlingModeContinuousRetry,
+						},
+					},
+				},
+			},
+			newObj: &unstructured.Unstructured{
+				Object: map[string]interface{}{
+					"metadata": map[string]interface{}{},
+				},
+			},
+			wantEvent: true,
+		},
+		{
+			name: "error-handling-mode annotation unchanged",
+			oldObj: &unstructured.Unstructured{
+				Object: map[string]interface{}{
+					"metadata": map[string]interface{}{
+						"annotations": map[string]interface{}{
+							k8s.ErrorHandlingModeAnnotation: k8s.ErrorHandlingModeContinuousRetry,
+						},
+					},
+				},
+			},
+			newObj: &unstructured.Unstructured{
+				Object: map[string]interface{}{
+					"metadata": map[string]interface{}{
+						"annotations": map[string]interface{}{
+							k8s.ErrorHandlingModeAnnotation: k8s.ErrorHandlingModeContinuousRetry,
+						},
+					},
+				},
+			},
+			wantEvent: false,
+		},
+		{
 			name: "deletion timestamp added",
 			oldObj: &unstructured.Unstructured{
 				Object: map[string]interface{}{

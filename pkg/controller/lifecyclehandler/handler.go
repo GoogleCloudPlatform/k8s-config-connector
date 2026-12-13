@@ -468,8 +468,7 @@ func IsNonRetryableError(err error) bool {
 	var ge *googleapi.Error
 	if errors.As(err, &ge) && ge.Code == 400 {
 		bodyLower := strings.ToLower(ge.Body)
-		if strings.Contains(bodyLower, `"status": "invalid_argument"`) ||
-			strings.Contains(bodyLower, `"invalid_argument"`) {
+		if strings.Contains(bodyLower, `"invalid_argument"`) {
 			return true
 		}
 		for _, item := range ge.Errors {
