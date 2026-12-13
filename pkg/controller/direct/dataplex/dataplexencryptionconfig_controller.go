@@ -75,7 +75,7 @@ func (m *modelEncryptionConfig) AdapterForObject(ctx context.Context, op *direct
 	id := i.(*krm.DataplexEncryptionConfigIdentity)
 
 	// Get dataplex GCP client
-	gcpClient, err := m.client(ctx, direct.ValueOf(obj.Spec.Location))
+	gcpClient, err := m.client(ctx, id.Location)
 	if err != nil {
 		return nil, err
 	}
@@ -271,7 +271,6 @@ func (a *EncryptionConfigAdapter) Delete(ctx context.Context, deleteOp *directba
 		}
 		return false, fmt.Errorf("deleting EncryptionConfig %s: %w", a.id, err)
 	}
-	log.V(2).Info("successfully deleted EncryptionConfig", "name", a.id)
 	err = op.Wait(ctx)
 	if err != nil {
 		if direct.IsNotFound(err) || strings.Contains(err.Error(), "missing \"value\" field") {
@@ -279,5 +278,6 @@ func (a *EncryptionConfigAdapter) Delete(ctx context.Context, deleteOp *directba
 		}
 		return false, fmt.Errorf("waiting delete EncryptionConfig %s: %w", a.id, err)
 	}
+	log.V(2).Info("successfully deleted EncryptionConfig", "name", a.id)
 	return true, nil
 }
