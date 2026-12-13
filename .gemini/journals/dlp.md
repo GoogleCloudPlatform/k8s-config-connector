@@ -106,3 +106,14 @@
   6. Added `allow_limited_availability_info_types` to `dlpjob_fuzzer.generated.go` `Unimplemented_NotYetTriaged` list, achieving 100% pass rate on 200-seed focused round-trip fuzzer test (`TestFocusedMappers/DLPJob`).
   7. Recorded authentic golden logs and generated objects for `dlpjob-minimal` and `dlpjob-maximal` fixtures against real GCP, passing 7/7 HTTP lifecycle report validation checks.
 - **Impact**: Completes Greenfield Step 2 for `DLPJob` with direct reconciliation, round-trip fuzzing, and authentic real GCP test fixtures.
+
+### [2026-12-13] DLPDiscoveryConfig Prepopulate Types, Identity, and Judgement Queue
+- **Context**: Prepopulating direct KRM types, IdentityV2, and judgement queue for `DLPDiscoveryConfig` under `dlp.cnrm.cloud.google.com/v1alpha1` following Greenfield Step 1a (`prepopulate/SKILL.md`).
+- **Findings & Actions**:
+  1. Updated `apis/dlp/generate.sh` to include `DLPDiscoveryConfig:DiscoveryConfig` in `generate-types` with `--prepopulate-resource` and `generate-identity`.
+  2. Regenerated `dlpdiscoveryconfig_types.go` with `+kcc:required-from-proto` and source annotations, replacing the legacy non-prepopulated types and handwritten identity.
+  3. Deterministically generated `dlpdiscoveryconfig_identity.generated.go`, `dlpdiscoveryconfig_reference.generated.go`, and conformance test `dlpdiscoveryconfig_identity_generated_test.go`.
+  4. Prepopulated 38 open entries in `apis/dlp/judgement_queue.yaml` (`untriaged-bulk-generation`, `identity-multi-pattern`, `location-or-parent-ref`, `possible-reference-*`, and `required-not-enforced`) with `status: open` for Step 1b triage.
+  5. Verified `DLPDiscoveryConfig` is already present in `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+  6. Synchronized `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` and verified all unit tests in `apis/dlp/...`, `pkg/controller/direct/dlp/...`, and `tests/apichecks/...` pass cleanly.
+- **Impact**: Establishes initial mechanical types, IdentityV2, and open judgement queue for `DLPDiscoveryConfig` ready for Step 1b triage.
