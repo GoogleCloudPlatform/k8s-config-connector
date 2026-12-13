@@ -245,7 +245,11 @@ func (r *reconcileContext) doReconcile(auditConfig *iamv1beta1.IAMAuditConfig) (
 
 		// add finalizers for deletion defender to make sure we don't delete cloud provider resources when uninstalling
 		if auditConfig.GetDeletionTimestamp().IsZero() {
-			k8s.EnsureFinalizers(auditConfig, k8s.ControllerFinalizerName, k8s.DeletionDefenderFinalizerName)
+			if !k8s.EnsureFinalizers(auditConfig, k8s.ControllerFinalizerName, k8s.DeletionDefenderFinalizerName) {
+				if err := r.update(auditConfig); err != nil {
+					return false, r.handleUpdateFailed(auditConfig, err)
+				}
+			}
 			if err := r.handlePaused(auditConfig); err != nil {
 				return false, err
 			}

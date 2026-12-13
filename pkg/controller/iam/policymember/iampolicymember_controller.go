@@ -260,7 +260,11 @@ func (r *reconcileContext) doReconcile(policyMember *iamv1beta1.IAMPolicyMember)
 
 		// add finalizers for deletion defender to make sure we don't delete cloud provider resources when uninstalling
 		if policyMember.GetDeletionTimestamp().IsZero() {
-			k8s.EnsureFinalizers(policyMember, k8s.ControllerFinalizerName, k8s.DeletionDefenderFinalizerName)
+			if !k8s.EnsureFinalizers(policyMember, k8s.ControllerFinalizerName, k8s.DeletionDefenderFinalizerName) {
+				if err := r.update(policyMember); err != nil {
+					return false, r.handleUpdateFailed(policyMember, err)
+				}
+			}
 			if err := r.handlePaused(policyMember); err != nil {
 				return false, err
 			}
