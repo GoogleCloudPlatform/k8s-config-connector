@@ -142,6 +142,19 @@
   4. Registered `ManagedKafkaSchemaMode` under `ShouldRunOnMockGCP` in `config/tests/samples/create/harness.go`.
   5. Generated `_http_mock.log` files and confirmed zero discrepancies against real GCP golden logs in both minimal and maximal fixtures (`TestGoldenLogAlignment` and mock E2E fixtures presubmit pass with zero errors).
 
+### [2026-12-13] ManagedKafkaConsumerGroup Prepopulation
+- **Context**: Greenfield Step 1a prepopulation of types, identity, reference, mapper, and judgement queue for `ManagedKafkaConsumerGroup`.
+- **Details**:
+  1. Replaced legacy/stale handwritten stub files (`managedkafkaconsumergroup_identity.go`, `managedkafkaconsumergroup_reference.go`, `consumergroup_mappings.go`, `managedkafkaconsumergroup_fuzzer.go`) with modern `generate-types --prepopulate-resource` and `generate-identity`.
+  2. In `apis/managedkafka/generate.sh`, added `ManagedKafkaConsumerGroup:ConsumerGroup` to the `--prepopulate-resource` `generate-types` block and the `generate-identity` command.
+  3. `ConsumerGroup.topics` contains `ConsumerTopicMetadata`, which maps `int32` partition keys to `ConsumerPartitionMetadata`. Because protobuf map keys in this field are `int32`, `controllerbuilder` skipped generating field definitions for `ConsumerTopicMetadata`.
+  4. Modeled `ConsumerTopicMetadata` with `Partitions map[string]ConsumerPartitionMetadata` and `ConsumerPartitionMetadata` in `apis/managedkafka/v1alpha1/managedkafkaconsumergroup_types.go`, avoiding empty object schema in the CRD and eliminating any need for `knownInvalidCRDs` allowlist entries.
+  5. Implemented bidirectional mapper functions `ConsumerTopicMetadata_v1alpha1_FromProto`, `ConsumerTopicMetadata_v1alpha1_ToProto`, `ConsumerPartitionMetadata_v1alpha1_FromProto`, and `ConsumerPartitionMetadata_v1alpha1_ToProto` with string-int32 key conversions in `pkg/controller/direct/managedkafka/managedkafkaconsumergroup_mapper.go`.
+  6. Added `ManagedKafkaConsumerGroup` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+  7. Recorded untriaged entries in `apis/managedkafka/judgement_queue.yaml` with `status: open`.
+  8. Verified idempotency of `./apis/managedkafka/generate.sh`, and tests pass cleanly across `apis/managedkafka/...`, `pkg/controller/direct/managedkafka/...`, and `tests/apichecks/...`.
+
+
 
 
 

@@ -88,6 +88,57 @@ entries:
     status: resolved
     resolution: edited
     note: modelled as spec.parentRef (*ManagedKafkaConnectClusterRef) per single-parent rule; removed projectRef and location
+  - kind: ManagedKafkaConsumerGroup
+    group: managedkafka.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: open
+  - kind: ManagedKafkaConsumerGroup
+    group: managedkafka.cnrm.cloud.google.com
+    reason: empty-observedstate
+    detail: nothing was generated into status.observedState; the proto probably marks no field OUTPUT_ONLY, so output fields landed in the Spec. Decide what belongs in status
+    status: open
+  - kind: ManagedKafkaConsumerGroup
+    group: managedkafka.cnrm.cloud.google.com
+    reason: identity-root-unknown
+    detail: pattern "projects/{project}/locations/{location}/clusters/{cluster}/consumerGroups/{consumer_group}" contains ancestor segment(s) clusters/{cluster} with no matching reference or field on ManagedKafkaConsumerGroupSpec
+    status: open
+  - kind: ManagedKafkaConsumerGroup
+    group: managedkafka.cnrm.cloud.google.com
+    field: .spec.clusterRef
+    reason: parent-ref-guessed
+    detail: emitted as a reference to ClusterRef, read from the clusters segment of projects/{project}/locations/{location}/clusters/{cluster}/consumerGroups/{consumer_group}; the field name comes from the pattern rather than the proto, so confirm both the name and the target
+    status: open
+  - kind: ManagedKafkaConsumerGroup
+    group: managedkafka.cnrm.cloud.google.com
+    field: .spec.location
+    reason: location-or-parent-ref
+    detail: the parent is projects/{project}/locations/{location}/clusters/{cluster}, which already names the location; a reference to it could replace location and the root reference
+    status: open
+  - kind: ManagedKafkaConsumerGroup
+    group: managedkafka.cnrm.cloud.google.com
+    field: .spec.topics
+    reason: message-map-derived
+    detail: derived as map[string]ConsumerTopicMetadata from proto google.cloud.managedkafka.v1.ConsumerTopicMetadata; verify Go type and mapping
+    status: open
+  - kind: ManagedKafkaConsumerGroup
+    group: managedkafka.cnrm.cloud.google.com
+    field: .spec.topics
+    reason: possible-reference-by-description
+    detail: the description has the resource-name template "projects/{project}/locations/{location}/clusters/{cluster}/topics/{topic}"
+    status: open
+  - kind: ManagedKafkaConsumerGroup
+    group: managedkafka.cnrm.cloud.google.com
+    field: .spec.topics.KEY.partitions
+    reason: unsupported-field-type
+    detail: unsupported map type with key int32 and value message
+    status: open
+  - kind: ManagedKafkaConsumerGroup
+    group: managedkafka.cnrm.cloud.google.com
+    field: .spec.topics.KEY.partitions.KEY.offset
+    reason: required-not-enforced
+    detail: The proto marks this field REQUIRED, but the CRD leaves it optional. To enforce it, add +required to ConsumerPartitionMetadata.Offset in managedkafkaconsumergroup_types.go. ManagedKafkaConsumerGroup is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
+    status: open
   - kind: ManagedKafkaSchemaConfig
     group: managedkafka.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
