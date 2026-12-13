@@ -761,7 +761,7 @@ func ExecutionTemplate_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Execu
 		return nil
 	}
 	out := &krmrunv1beta1.ExecutionTemplate{}
-	// MISSING: Labels
+	out.Labels = in.Labels
 	out.Annotations = in.Annotations
 	out.Parallelism = direct.LazyPtr(in.GetParallelism())
 	out.TaskCount = direct.LazyPtr(in.GetTaskCount())
@@ -776,7 +776,7 @@ func ExecutionTemplate_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmrunv1be
 		return nil
 	}
 	out := &pb.ExecutionTemplate{}
-	// MISSING: Labels
+	out.Labels = in.Labels
 	out.Annotations = in.Annotations
 	out.Parallelism = direct.ValueOf(in.Parallelism)
 	out.TaskCount = direct.ValueOf(in.TaskCount)
