@@ -40,6 +40,11 @@ func apiHubInstanceFuzzer() fuzztesting.KRMFuzzer {
 	)
 
 	// Spec fields
+	f.SpecField(".config")
+	f.SpecField(".config.cmek_key_name")
+	f.SpecField(".config.disable_search")
+	f.SpecField(".config.vertex_location")
+	f.SpecField(".config.encryption_type")
 	f.SpecField(".description")
 	f.SpecField(".labels")
 
@@ -51,9 +56,6 @@ func apiHubInstanceFuzzer() fuzztesting.KRMFuzzer {
 
 	// Identity / Special fields
 	f.Unimplemented_Identity(".name")
-
-	// Unimplemented / Not Yet Triaged fields
-	f.Unimplemented_NotYetTriaged(".config")
 
 	return f
 }
