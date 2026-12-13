@@ -188,7 +188,6 @@ BLOCKED_KINDS=(
     "GKEMultiCloudAzureNodePool"
     "GrafeasNote"
     "GSuiteAddonsDeployment"
-    "IAMPrincipalAccessBoundaryPolicy"
     "InfraManagerDeploymentGroup"
     "KMSEKMConnection"
     "KMSEkmConnection"
