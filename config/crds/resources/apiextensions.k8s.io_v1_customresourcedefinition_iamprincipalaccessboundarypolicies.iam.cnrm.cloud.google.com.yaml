@@ -123,10 +123,6 @@ spec:
                 description: Optional. The description of the principal access boundary
                   policy. Must be less than or equal to 63 characters.
                 type: string
-              etag:
-                description: Optional. The etag for the principal access boundary.
-                  If this is provided on update, it must match the server's etag.
-                type: string
               location:
                 description: The location of this resource.
                 type: string
@@ -197,6 +193,10 @@ spec:
                   createTime:
                     description: Output only. The time when the principal access boundary
                       policy was created.
+                    type: string
+                  etag:
+                    description: Optional. The etag for the principal access boundary.
+                      If this is provided on update, it must match the server's etag.
                     type: string
                   uid:
                     description: Output only. The globally unique ID of the principal

@@ -43,10 +43,10 @@ func iamPrincipalAccessBoundaryPolicyFuzzer() fuzztesting.KRMFuzzer {
 	f.SpecField(".annotations")
 	f.SpecField(".details")
 	f.SpecField(".display_name")
-	f.SpecField(".etag")
 
 	// Status fields
 	f.StatusField(".create_time")
+	f.StatusField(".etag")
 	f.StatusField(".uid")
 	f.StatusField(".update_time")
 
