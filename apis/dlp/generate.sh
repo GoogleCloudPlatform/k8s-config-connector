@@ -51,6 +51,7 @@ ${CONTROLLERBUILDER} generate-identity \
   --resource DLPConnection:Connection \
   --resource DLPJob:DlpJob \
   --pattern DLPConnection=projects/{project}/locations/{location}/connections/{connection} \
+  --pattern DLPDiscoveryConfig=projects/{project}/locations/{location}/discoveryConfigs/{discovery_config} \
   --pattern DLPJob=projects/{project}/locations/{location}/dlpJobs/{dlpJob}
 
 ${CONTROLLERBUILDER} generate-mapper \

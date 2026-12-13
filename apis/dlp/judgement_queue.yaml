@@ -132,222 +132,296 @@ entries:
     group: dlp.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
-    status: open
+    status: resolved
+    resolution: edited
+    note: triaged references, location/parent, and nested structs
   - kind: DLPDiscoveryConfig
     group: dlp.cnrm.cloud.google.com
     reason: identity-multi-pattern
     detail: proto message google.privacy.dlp.v2.DiscoveryConfig declares 2 resource name patterns (projects/{project}/locations/{location}/discoveryConfigs/{discovery_config}, organizations/{organization}/locations/{location}/discoveryConfigs/{discovery_config}); generated identity uses "projects/{project}/locations/{location}/discoveryConfigs/{discovery_config}" (pass --pattern DLPDiscoveryConfig=<pattern> to override)
-    status: open
+    status: resolved
+    resolution: accepted
+    note: locked in canonical project-level pattern projects/{project}/locations/{location}/discoveryConfigs/{discovery_config} via --pattern flag to generate-identity in generate.sh
   - kind: DLPDiscoveryConfig
     group: dlp.cnrm.cloud.google.com
     field: .spec.actions[].exportData.profileTable.datasetID
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string field in BigQueryTable struct
   - kind: DLPDiscoveryConfig
     group: dlp.cnrm.cloud.google.com
     field: .spec.actions[].exportData.profileTable.projectID
     reason: possible-reference-by-name
     detail: ProjectRef
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string field in BigQueryTable struct
   - kind: DLPDiscoveryConfig
     group: dlp.cnrm.cloud.google.com
     field: .spec.actions[].exportData.profileTable.tableID
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string field in BigQueryTable struct
   - kind: DLPDiscoveryConfig
     group: dlp.cnrm.cloud.google.com
     field: .spec.actions[].exportData.sampleFindingsTable.datasetID
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string field in BigQueryTable struct
   - kind: DLPDiscoveryConfig
     group: dlp.cnrm.cloud.google.com
     field: .spec.actions[].exportData.sampleFindingsTable.projectID
     reason: possible-reference-by-name
     detail: ProjectRef
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string field in BigQueryTable struct
   - kind: DLPDiscoveryConfig
     group: dlp.cnrm.cloud.google.com
     field: .spec.actions[].exportData.sampleFindingsTable.tableID
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string field in BigQueryTable struct
   - kind: DLPDiscoveryConfig
     group: dlp.cnrm.cloud.google.com
     field: .spec.actions[].pubSubNotification.topic
     reason: possible-reference-by-description
     detail: the description has the resource-name template "projects/{project}/topics/{topic}"
-    status: open
+    status: resolved
+    resolution: edited
+    note: converted to topicRef (*pubsubv1beta1.PubSubTopicRef)
   - kind: DLPDiscoveryConfig
     group: dlp.cnrm.cloud.google.com
     field: .spec.location
     reason: location-or-parent-ref
     detail: parent.ProjectAndLocationRef in apis/common/parent, inlined, could replace projectRef and location; the CRD keeps the same keys
-    status: open
+    status: resolved
+    resolution: edited
+    note: replaced ProjectRef and Location with inlined *parent.ProjectAndLocationRef
   - kind: DLPDiscoveryConfig
     group: dlp.cnrm.cloud.google.com
     field: .spec.orgConfig.projectID
     reason: possible-reference-by-name
     detail: ProjectRef
-    status: open
+    status: resolved
+    resolution: edited
+    note: converted to projectRef (*refsv1beta1.ProjectRef)
   - kind: DLPDiscoveryConfig
     group: dlp.cnrm.cloud.google.com
     field: .spec.otherCloudStartingLocation.awsLocation.accountID
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: AWS account identifier, not a GCP resource reference
   - kind: DLPDiscoveryConfig
     group: dlp.cnrm.cloud.google.com
     field: .spec.targets[].bigQueryTarget.filter
     reason: required-not-enforced
     detail: The proto marks this field REQUIRED, but the CRD leaves it optional. To enforce it, change DLPDiscoveryConfigSpec.Targets in dlpdiscoveryconfig_types.go from DiscoveryTarget to DiscoveryTargetWithRequired and run generate.sh again. DLPDiscoveryConfig is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
-    status: open
+    status: resolved
+    resolution: accepted
+    note: kept optional in KRM oneof target struct
   - kind: DLPDiscoveryConfig
     group: dlp.cnrm.cloud.google.com
     field: .spec.targets[].bigQueryTarget.filter.tableReference.datasetID
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string field in BigQueryTable struct
   - kind: DLPDiscoveryConfig
     group: dlp.cnrm.cloud.google.com
     field: .spec.targets[].bigQueryTarget.filter.tableReference.projectID
     reason: possible-reference-by-name
     detail: ProjectRef
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string field in BigQueryTable struct
   - kind: DLPDiscoveryConfig
     group: dlp.cnrm.cloud.google.com
     field: .spec.targets[].bigQueryTarget.filter.tableReference.tableID
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: kept as string field in BigQueryTable struct
   - kind: DLPDiscoveryConfig
     group: dlp.cnrm.cloud.google.com
     field: .spec.targets[].cloudSQLTarget.filter
     reason: required-not-enforced
     detail: The proto marks this field REQUIRED, but the CRD leaves it optional. To enforce it, change DLPDiscoveryConfigSpec.Targets in dlpdiscoveryconfig_types.go from DiscoveryTarget to DiscoveryTargetWithRequired and run generate.sh again. DLPDiscoveryConfig is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
-    status: open
+    status: resolved
+    resolution: accepted
+    note: kept optional in KRM oneof target struct
   - kind: DLPDiscoveryConfig
     group: dlp.cnrm.cloud.google.com
     field: .spec.targets[].cloudSQLTarget.filter.databaseResourceReference.database
     reason: required-not-enforced
     detail: The proto marks this field REQUIRED, but the CRD leaves it optional. To enforce it, change DLPDiscoveryConfigSpec.Targets in dlpdiscoveryconfig_types.go from DiscoveryTarget to DiscoveryTargetWithRequired and run generate.sh again. DLPDiscoveryConfig is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
-    status: open
+    status: resolved
+    resolution: accepted
+    note: kept optional in KRM oneof target struct
   - kind: DLPDiscoveryConfig
     group: dlp.cnrm.cloud.google.com
     field: .spec.targets[].cloudSQLTarget.filter.databaseResourceReference.databaseResource
     reason: required-not-enforced
     detail: The proto marks this field REQUIRED, but the CRD leaves it optional. To enforce it, change DLPDiscoveryConfigSpec.Targets in dlpdiscoveryconfig_types.go from DiscoveryTarget to DiscoveryTargetWithRequired and run generate.sh again. DLPDiscoveryConfig is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
-    status: open
+    status: resolved
+    resolution: accepted
+    note: kept optional in KRM oneof target struct
   - kind: DLPDiscoveryConfig
     group: dlp.cnrm.cloud.google.com
     field: .spec.targets[].cloudSQLTarget.filter.databaseResourceReference.instance
     reason: required-not-enforced
     detail: The proto marks this field REQUIRED, but the CRD leaves it optional. To enforce it, change DLPDiscoveryConfigSpec.Targets in dlpdiscoveryconfig_types.go from DiscoveryTarget to DiscoveryTargetWithRequired and run generate.sh again. DLPDiscoveryConfig is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
-    status: open
+    status: resolved
+    resolution: accepted
+    note: kept optional in KRM oneof target struct
   - kind: DLPDiscoveryConfig
     group: dlp.cnrm.cloud.google.com
     field: .spec.targets[].cloudSQLTarget.filter.databaseResourceReference.projectID
     reason: possible-reference-by-name
     detail: ProjectRef
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: project id string matching parent config, kept in DatabaseResourceReference
   - kind: DLPDiscoveryConfig
     group: dlp.cnrm.cloud.google.com
     field: .spec.targets[].cloudSQLTarget.filter.databaseResourceReference.projectID
     reason: required-not-enforced
     detail: The proto marks this field REQUIRED, but the CRD leaves it optional. To enforce it, change DLPDiscoveryConfigSpec.Targets in dlpdiscoveryconfig_types.go from DiscoveryTarget to DiscoveryTargetWithRequired and run generate.sh again. DLPDiscoveryConfig is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
-    status: open
+    status: resolved
+    resolution: accepted
+    note: kept optional in KRM oneof target struct
   - kind: DLPDiscoveryConfig
     group: dlp.cnrm.cloud.google.com
     field: .spec.targets[].cloudStorageTarget.conditions.cloudStorageConditions.includedBucketAttributes
     reason: required-not-enforced
     detail: The proto marks this field REQUIRED, but the CRD leaves it optional. To enforce it, change DLPDiscoveryConfigSpec.Targets in dlpdiscoveryconfig_types.go from DiscoveryTarget to DiscoveryTargetWithRequired and run generate.sh again. DLPDiscoveryConfig is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
-    status: open
+    status: resolved
+    resolution: accepted
+    note: kept optional in KRM oneof target struct
   - kind: DLPDiscoveryConfig
     group: dlp.cnrm.cloud.google.com
     field: .spec.targets[].cloudStorageTarget.conditions.cloudStorageConditions.includedObjectAttributes
     reason: required-not-enforced
     detail: The proto marks this field REQUIRED, but the CRD leaves it optional. To enforce it, change DLPDiscoveryConfigSpec.Targets in dlpdiscoveryconfig_types.go from DiscoveryTarget to DiscoveryTargetWithRequired and run generate.sh again. DLPDiscoveryConfig is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
-    status: open
+    status: resolved
+    resolution: accepted
+    note: kept optional in KRM oneof target struct
   - kind: DLPDiscoveryConfig
     group: dlp.cnrm.cloud.google.com
     field: .spec.targets[].cloudStorageTarget.filter
     reason: required-not-enforced
     detail: The proto marks this field REQUIRED, but the CRD leaves it optional. To enforce it, change DLPDiscoveryConfigSpec.Targets in dlpdiscoveryconfig_types.go from DiscoveryTarget to DiscoveryTargetWithRequired and run generate.sh again. DLPDiscoveryConfig is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
-    status: open
+    status: resolved
+    resolution: accepted
+    note: kept optional in KRM oneof target struct
   - kind: DLPDiscoveryConfig
     group: dlp.cnrm.cloud.google.com
     field: .spec.targets[].cloudStorageTarget.filter.cloudStorageResourceReference.bucketName
     reason: required-not-enforced
     detail: The proto marks this field REQUIRED, but the CRD leaves it optional. To enforce it, change DLPDiscoveryConfigSpec.Targets in dlpdiscoveryconfig_types.go from DiscoveryTarget to DiscoveryTargetWithRequired and run generate.sh again. DLPDiscoveryConfig is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
-    status: open
+    status: resolved
+    resolution: accepted
+    note: kept optional in KRM oneof target struct
   - kind: DLPDiscoveryConfig
     group: dlp.cnrm.cloud.google.com
     field: .spec.targets[].cloudStorageTarget.filter.cloudStorageResourceReference.projectID
     reason: possible-reference-by-name
     detail: ProjectRef
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: project id string matching parent config, kept in CloudStorageResourceReference
   - kind: DLPDiscoveryConfig
     group: dlp.cnrm.cloud.google.com
     field: .spec.targets[].cloudStorageTarget.filter.cloudStorageResourceReference.projectID
     reason: required-not-enforced
     detail: The proto marks this field REQUIRED, but the CRD leaves it optional. To enforce it, change DLPDiscoveryConfigSpec.Targets in dlpdiscoveryconfig_types.go from DiscoveryTarget to DiscoveryTargetWithRequired and run generate.sh again. DLPDiscoveryConfig is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
-    status: open
+    status: resolved
+    resolution: accepted
+    note: kept optional in KRM oneof target struct
   - kind: DLPDiscoveryConfig
     group: dlp.cnrm.cloud.google.com
     field: .spec.targets[].cloudStorageTarget.filter.collection.includeRegexes.patterns
     reason: required-not-enforced
     detail: The proto marks this field REQUIRED, but the CRD leaves it optional. To enforce it, change DLPDiscoveryConfigSpec.Targets in dlpdiscoveryconfig_types.go from DiscoveryTarget to DiscoveryTargetWithRequired and run generate.sh again. DLPDiscoveryConfig is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
-    status: open
+    status: resolved
+    resolution: accepted
+    note: kept optional in KRM oneof target struct
   - kind: DLPDiscoveryConfig
     group: dlp.cnrm.cloud.google.com
     field: .spec.targets[].otherCloudTarget.dataSourceType
     reason: required-not-enforced
     detail: The proto marks this field REQUIRED, but the CRD leaves it optional. To enforce it, change DLPDiscoveryConfigSpec.Targets in dlpdiscoveryconfig_types.go from DiscoveryTarget to DiscoveryTargetWithRequired and run generate.sh again. DLPDiscoveryConfig is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
-    status: open
+    status: resolved
+    resolution: accepted
+    note: kept optional in KRM oneof target struct
   - kind: DLPDiscoveryConfig
     group: dlp.cnrm.cloud.google.com
     field: .spec.targets[].otherCloudTarget.filter
     reason: required-not-enforced
     detail: The proto marks this field REQUIRED, but the CRD leaves it optional. To enforce it, change DLPDiscoveryConfigSpec.Targets in dlpdiscoveryconfig_types.go from DiscoveryTarget to DiscoveryTargetWithRequired and run generate.sh again. DLPDiscoveryConfig is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
-    status: open
+    status: resolved
+    resolution: accepted
+    note: kept optional in KRM oneof target struct
   - kind: DLPDiscoveryConfig
     group: dlp.cnrm.cloud.google.com
     field: .spec.targets[].otherCloudTarget.filter.singleResource.amazonS3Bucket.awsAccount.accountID
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: AWS account identifier, not a GCP resource reference
   - kind: DLPDiscoveryConfig
     group: dlp.cnrm.cloud.google.com
     field: .spec.targets[].otherCloudTarget.filter.singleResource.amazonS3Bucket.awsAccount.accountID
     reason: required-not-enforced
     detail: The proto marks this field REQUIRED, but the CRD leaves it optional. To enforce it, change DLPDiscoveryConfigSpec.Targets in dlpdiscoveryconfig_types.go from DiscoveryTarget to DiscoveryTargetWithRequired and run generate.sh again. DLPDiscoveryConfig is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
-    status: open
+    status: resolved
+    resolution: accepted
+    note: kept optional in KRM oneof target struct
   - kind: DLPDiscoveryConfig
     group: dlp.cnrm.cloud.google.com
     field: .spec.targets[].otherCloudTarget.filter.singleResource.amazonS3Bucket.bucketName
     reason: required-not-enforced
     detail: The proto marks this field REQUIRED, but the CRD leaves it optional. To enforce it, change DLPDiscoveryConfigSpec.Targets in dlpdiscoveryconfig_types.go from DiscoveryTarget to DiscoveryTargetWithRequired and run generate.sh again. DLPDiscoveryConfig is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
-    status: open
+    status: resolved
+    resolution: accepted
+    note: kept optional in KRM oneof target struct
   - kind: DLPDiscoveryConfig
     group: dlp.cnrm.cloud.google.com
     field: .spec.targets[].vertexDatasetTarget.filter
     reason: required-not-enforced
     detail: The proto marks this field REQUIRED, but the CRD leaves it optional. To enforce it, change DLPDiscoveryConfigSpec.Targets in dlpdiscoveryconfig_types.go from DiscoveryTarget to DiscoveryTargetWithRequired and run generate.sh again. DLPDiscoveryConfig is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
-    status: open
+    status: resolved
+    resolution: accepted
+    note: kept optional in KRM oneof target struct
   - kind: DLPDiscoveryConfig
     group: dlp.cnrm.cloud.google.com
     field: .spec.targets[].vertexDatasetTarget.filter.collection.vertexDatasetRegexes.patterns
     reason: required-not-enforced
     detail: The proto marks this field REQUIRED, but the CRD leaves it optional. To enforce it, change DLPDiscoveryConfigSpec.Targets in dlpdiscoveryconfig_types.go from DiscoveryTarget to DiscoveryTargetWithRequired and run generate.sh again. DLPDiscoveryConfig is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
-    status: open
+    status: resolved
+    resolution: accepted
+    note: kept optional in KRM oneof target struct
   - kind: DLPDiscoveryConfig
     group: dlp.cnrm.cloud.google.com
     field: .spec.targets[].vertexDatasetTarget.filter.vertexDatasetResourceReference.datasetResourceName
     reason: required-not-enforced
     detail: The proto marks this field REQUIRED, but the CRD leaves it optional. To enforce it, change DLPDiscoveryConfigSpec.Targets in dlpdiscoveryconfig_types.go from DiscoveryTarget to DiscoveryTargetWithRequired and run generate.sh again. DLPDiscoveryConfig is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
-    status: open
+    status: resolved
+    resolution: accepted
+    note: kept optional in KRM oneof target struct
   - kind: DLPJob
     group: dlp.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
