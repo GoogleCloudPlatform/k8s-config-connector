@@ -259,6 +259,8 @@ func DevConnectConnectionObservedState_FromProto(mapCtx *direct.MapContext, in *
 	out.GitlabEnterpriseConfig = GitLabEnterpriseConfigObservedState_FromProto(mapCtx, in.GetGitlabEnterpriseConfig())
 	out.BitbucketDataCenterConfig = BitbucketDataCenterConfigObservedState_FromProto(mapCtx, in.GetBitbucketDataCenterConfig())
 	out.BitbucketCloudConfig = BitbucketCloudConfigObservedState_FromProto(mapCtx, in.GetBitbucketCloudConfig())
+	// MISSING: SecureSourceManagerInstanceConfig
+	// MISSING: HTTPConfig
 	// MISSING: Name
 	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
 	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
@@ -292,6 +294,8 @@ func DevConnectConnectionObservedState_ToProto(mapCtx *direct.MapContext, in *kr
 	if oneof := BitbucketCloudConfigObservedState_ToProto(mapCtx, in.BitbucketCloudConfig); oneof != nil {
 		out.ConnectionConfig = &pb.Connection_BitbucketCloudConfig{BitbucketCloudConfig: oneof}
 	}
+	// MISSING: SecureSourceManagerInstanceConfig
+	// MISSING: HTTPConfig
 	// MISSING: Name
 	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
 	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
@@ -313,6 +317,8 @@ func DevConnectConnectionSpec_FromProto(mapCtx *direct.MapContext, in *pb.Connec
 	out.GitlabEnterpriseConfig = GitLabEnterpriseConfig_FromProto(mapCtx, in.GetGitlabEnterpriseConfig())
 	out.BitbucketDataCenterConfig = BitbucketDataCenterConfig_FromProto(mapCtx, in.GetBitbucketDataCenterConfig())
 	out.BitbucketCloudConfig = BitbucketCloudConfig_FromProto(mapCtx, in.GetBitbucketCloudConfig())
+	// MISSING: SecureSourceManagerInstanceConfig
+	// MISSING: HTTPConfig
 	// MISSING: Name
 	out.Labels = in.Labels
 	out.Disabled = direct.LazyPtr(in.GetDisabled())
@@ -344,6 +350,8 @@ func DevConnectConnectionSpec_ToProto(mapCtx *direct.MapContext, in *krm.DevConn
 	if oneof := BitbucketCloudConfig_ToProto(mapCtx, in.BitbucketCloudConfig); oneof != nil {
 		out.ConnectionConfig = &pb.Connection_BitbucketCloudConfig{BitbucketCloudConfig: oneof}
 	}
+	// MISSING: SecureSourceManagerInstanceConfig
+	// MISSING: HTTPConfig
 	// MISSING: Name
 	out.Labels = in.Labels
 	out.Disabled = direct.ValueOf(in.Disabled)
@@ -505,6 +513,7 @@ func GitHubEnterpriseConfig_FromProto(mapCtx *direct.MapContext, in *pb.GitHubEn
 	out.ServiceDirectoryConfig = ServiceDirectoryConfig_FromProto(mapCtx, in.GetServiceDirectoryConfig())
 	// MISSING: ServerVersion
 	out.SSLCACertificate = direct.LazyPtr(in.GetSslCaCertificate())
+	// MISSING: Organization
 	return out
 }
 func GitHubEnterpriseConfig_ToProto(mapCtx *direct.MapContext, in *krm.GitHubEnterpriseConfig) *pb.GitHubEnterpriseConfig {
@@ -526,6 +535,7 @@ func GitHubEnterpriseConfig_ToProto(mapCtx *direct.MapContext, in *krm.GitHubEnt
 	out.ServiceDirectoryConfig = ServiceDirectoryConfig_ToProto(mapCtx, in.ServiceDirectoryConfig)
 	// MISSING: ServerVersion
 	out.SslCaCertificate = direct.ValueOf(in.SSLCACertificate)
+	// MISSING: Organization
 	return out
 }
 func GitHubEnterpriseConfigObservedState_FromProto(mapCtx *direct.MapContext, in *pb.GitHubEnterpriseConfig) *krm.GitHubEnterpriseConfigObservedState {
@@ -543,6 +553,7 @@ func GitHubEnterpriseConfigObservedState_FromProto(mapCtx *direct.MapContext, in
 	// MISSING: ServiceDirectoryConfig
 	out.ServerVersion = direct.LazyPtr(in.GetServerVersion())
 	// MISSING: SSLCACertificate
+	// MISSING: Organization
 	return out
 }
 func GitHubEnterpriseConfigObservedState_ToProto(mapCtx *direct.MapContext, in *krm.GitHubEnterpriseConfigObservedState) *pb.GitHubEnterpriseConfig {
@@ -560,6 +571,7 @@ func GitHubEnterpriseConfigObservedState_ToProto(mapCtx *direct.MapContext, in *
 	// MISSING: ServiceDirectoryConfig
 	out.ServerVersion = direct.ValueOf(in.ServerVersion)
 	// MISSING: SSLCACertificate
+	// MISSING: Organization
 	return out
 }
 func GitLabConfig_FromProto(mapCtx *direct.MapContext, in *pb.GitLabConfig) *krm.GitLabConfig {
@@ -672,6 +684,7 @@ func GitProxyConfig_FromProto(mapCtx *direct.MapContext, in *pb.GitProxyConfig) 
 	}
 	out := &krm.GitProxyConfig{}
 	out.Enabled = direct.LazyPtr(in.GetEnabled())
+	// MISSING: HTTPProxyBaseURI
 	return out
 }
 func GitProxyConfig_ToProto(mapCtx *direct.MapContext, in *krm.GitProxyConfig) *pb.GitProxyConfig {
@@ -680,6 +693,7 @@ func GitProxyConfig_ToProto(mapCtx *direct.MapContext, in *krm.GitProxyConfig) *
 	}
 	out := &pb.GitProxyConfig{}
 	out.Enabled = direct.ValueOf(in.Enabled)
+	// MISSING: HTTPProxyBaseURI
 	return out
 }
 func GoogleArtifactAnalysis_FromProto(mapCtx *direct.MapContext, in *pb.GoogleArtifactAnalysis) *krm.GoogleArtifactAnalysis {

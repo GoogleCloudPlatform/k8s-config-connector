@@ -50,3 +50,20 @@
   5. Deterministically generated `devconnectconnection_identity.generated.go` and conformance test using `generate-identity`.
   6. Resolved all 50 entries for `DevConnectConnection` in `judgement_queue.yaml` and updated golden lists.
 
+### [2026-12-13] Direct Controller, Fuzzer, and E2E Fixtures for DevConnectConnection
+- **Context**: Greenfield Step 2 for `DevConnectConnection` (`developerconnect.cnrm.cloud.google.com/v1alpha1`).
+- **Learnings & Solutions**:
+  1. **Developer Connect Service Agent IAM Requirement**: When creating a `DevConnectConnection` with `githubConfig`, Developer Connect internally creates a Secret Manager secret for GitHub credentials/webhooks using `service-${projectNumber}@gcp-sa-devconnect.iam.gserviceaccount.com`. The service agent must have `roles/secretmanager.admin` (or `secretmanager.secrets.create`) on the target project, otherwise creation fails with `SECRET_CREATE_PERMISSION_MISSING`.
+  2. **GitProxyConfig.http_proxy_base_uri Proto Schema**: In real GCP, creating or updating a connection with `gitProxyConfig.enabled: true` populates an output-only `http_proxy_base_uri` on `gitProxyConfig`. Because the pinned `googleapis` SHA predated this field, `ValidateProtoSchemas` (V7) flagged `unknown field "httpProxyBaseUri"`. Overwrote the proto via `mockgcp/apis/google/cloud/developerconnect/v1/developer_connect.proto` and `dev/tools/controllerbuilder/generate-proto.sh`.
+  3. **Fuzzer Triaged Fields**: Added `f.Unimplemented_NotYetTriaged` for unmapped proto oneof configurations (`.http_config`, `.secure_source_manager_instance_config`), unmodeled status fields (`.github_enterprise_config.organization`), and output-only subfield (`.git_proxy_config.http_proxy_base_uri`) to achieve 100% roundtrip fidelity.
+
+### [2026-12-13] MockGCP Implementation and Alignment for DevConnectConnection
+- **Context**: Greenfield Step 3 for `DevConnectConnection` (`developerconnect.cnrm.cloud.google.com/v1alpha1`).
+- **Learnings & Solutions**:
+  1. **InstallationState URL Escaping**: When `githubConfig` or `githubEnterpriseConfig` is configured, real GCP automatically defaults `installationState.stage = PENDING_USER_OAUTH`, and generates an `actionUri` with double-URL-encoded continue parameters: `https://accounts.google.com/AccountChooser?continue=` wrapping `https://console.cloud.google.com/developer-connect/finish-setup?state=` with `{"connection": "<fqn>"}`. Replicated this in `populateConnectionDefaults` in `mockdeveloperconnect/connection.go`.
+  2. **GitProxyConfig Base URI Normalization**: When `gitProxyConfig.enabled` is `true`, real GCP populates `gitProxyConfig.httpProxyBaseUri` with a cluster/region proxy endpoint format `https://{id}-c-h-{region}.developerconnect.dev`. In `mockdeveloperconnect/normalize.go`, scoped `Previsit` to normalize `httpProxyBaseUri` string values for `developerconnect` URLs.
+  3. **Response Labels & Uid Normalization**: Real GCP LRO GET responses omit labels, and UID values are normalized out of `_http.log`. Added `.connections[].uid` and `.response.connections[].uid` removal to `mockdeveloperconnect/normalize.go`.
+  4. **Mock Support Registration**: Registered `schema.GroupKind{Group: "developerconnect.cnrm.cloud.google.com", Kind: "DevConnectConnection"}` in `config/tests/samples/create/harness.go` so `hack/compare-mock` does not skip the fixtures.
+
+
+

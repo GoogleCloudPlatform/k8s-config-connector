@@ -137,6 +137,10 @@ cp ${REPO_ROOT}/mockgcp/apis/google/cloud/dataplex/v1/catalog.proto google/cloud
 mkdir -p google/cloud/backupdr/v1
 cp ${REPO_ROOT}/mockgcp/apis/google/cloud/backupdr/v1/* google/cloud/backupdr/v1/
 
+# Overwrite developerconnect protos with the updated version that has GitProxyConfig.http_proxy_base_uri
+mkdir -p google/cloud/developerconnect/v1
+cp ${REPO_ROOT}/mockgcp/apis/google/cloud/developerconnect/v1/* google/cloud/developerconnect/v1/
+
 # Overwrite logging_config.proto with the updated version that has LogScope
 mkdir -p google/logging/v2
 cp ${REPO_ROOT}/mockgcp/apis/google/logging/v2/logging_config.proto google/logging/v2/logging_config.proto
