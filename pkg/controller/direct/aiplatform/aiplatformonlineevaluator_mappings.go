@@ -15,13 +15,12 @@
 package aiplatform
 
 import (
-	aiplatformv1beta1pb "cloud.google.com/go/aiplatform/apiv1beta1/aiplatformpb"
+	pb "cloud.google.com/go/aiplatform/apiv1beta1/aiplatformpb"
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/aiplatform/v1alpha1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
-	pb "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/aiplatform/pb"
 )
 
-func OnlineEvaluator_GenerationConfig_FromProto(mapCtx *direct.MapContext, in *aiplatformv1beta1pb.GenerationConfig) *krm.GenerationConfig {
+func OnlineEvaluator_GenerationConfig_FromProto(mapCtx *direct.MapContext, in *pb.GenerationConfig) *krm.GenerationConfig {
 	if in == nil {
 		return nil
 	}
@@ -41,11 +40,11 @@ func OnlineEvaluator_GenerationConfig_FromProto(mapCtx *direct.MapContext, in *a
 	return out
 }
 
-func OnlineEvaluator_GenerationConfig_ToProto(mapCtx *direct.MapContext, in *krm.GenerationConfig) *aiplatformv1beta1pb.GenerationConfig {
+func OnlineEvaluator_GenerationConfig_ToProto(mapCtx *direct.MapContext, in *krm.GenerationConfig) *pb.GenerationConfig {
 	if in == nil {
 		return nil
 	}
-	out := &aiplatformv1beta1pb.GenerationConfig{}
+	out := &pb.GenerationConfig{}
 	out.Temperature = in.Temperature
 	out.TopP = in.TopP
 	out.TopK = in.TopK

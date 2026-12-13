@@ -37,7 +37,6 @@ import (
 	krmvertexaiv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/vertexai/v1alpha1"
 	krmvertexaiv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/vertexai/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
-	aiplatformdirectpb "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/aiplatform/pb"
 	structpb "google.golang.org/protobuf/types/known/structpb"
 )
 
@@ -1187,7 +1186,7 @@ func AIPlatformNotebookRuntimeTemplateSpec_ToProto(mapCtx *direct.MapContext, in
 	return out
 }
 
-func AIPlatformOnlineEvaluatorObservedState_FromProto(mapCtx *direct.MapContext, in *aiplatformdirectpb.OnlineEvaluator) *krm.AIPlatformOnlineEvaluatorObservedState {
+func AIPlatformOnlineEvaluatorObservedState_FromProto(mapCtx *direct.MapContext, in *aiplatformpb.OnlineEvaluator) *krm.AIPlatformOnlineEvaluatorObservedState {
 	if in == nil {
 		return nil
 	}
@@ -1201,21 +1200,21 @@ func AIPlatformOnlineEvaluatorObservedState_FromProto(mapCtx *direct.MapContext,
 	return out
 }
 
-func AIPlatformOnlineEvaluatorObservedState_ToProto(mapCtx *direct.MapContext, in *krm.AIPlatformOnlineEvaluatorObservedState) *aiplatformdirectpb.OnlineEvaluator {
+func AIPlatformOnlineEvaluatorObservedState_ToProto(mapCtx *direct.MapContext, in *krm.AIPlatformOnlineEvaluatorObservedState) *aiplatformpb.OnlineEvaluator {
 	if in == nil {
 		return nil
 	}
-	out := &aiplatformdirectpb.OnlineEvaluator{}
+	out := &aiplatformpb.OnlineEvaluator{}
 	// MISSING: Name
 	// MISSING: AgentResource
-	out.State = direct.Enum_ToProto[aiplatformdirectpb.OnlineEvaluator_State](mapCtx, in.State)
+	out.State = direct.Enum_ToProto[aiplatformpb.OnlineEvaluator_State](mapCtx, in.State)
 	out.StateDetails = direct.Slice_ToProto(mapCtx, in.StateDetails, OnlineEvaluatorStateDetailsObservedState_ToProto)
 	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
 	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
 	return out
 }
 
-func AIPlatformOnlineEvaluatorSpec_FromProto(mapCtx *direct.MapContext, in *aiplatformdirectpb.OnlineEvaluator) *krm.AIPlatformOnlineEvaluatorSpec {
+func AIPlatformOnlineEvaluatorSpec_FromProto(mapCtx *direct.MapContext, in *aiplatformpb.OnlineEvaluator) *krm.AIPlatformOnlineEvaluatorSpec {
 	if in == nil {
 		return nil
 	}
@@ -1230,16 +1229,16 @@ func AIPlatformOnlineEvaluatorSpec_FromProto(mapCtx *direct.MapContext, in *aipl
 	return out
 }
 
-func AIPlatformOnlineEvaluatorSpec_ToProto(mapCtx *direct.MapContext, in *krm.AIPlatformOnlineEvaluatorSpec) *aiplatformdirectpb.OnlineEvaluator {
+func AIPlatformOnlineEvaluatorSpec_ToProto(mapCtx *direct.MapContext, in *krm.AIPlatformOnlineEvaluatorSpec) *aiplatformpb.OnlineEvaluator {
 	if in == nil {
 		return nil
 	}
-	out := &aiplatformdirectpb.OnlineEvaluator{}
+	out := &aiplatformpb.OnlineEvaluator{}
 	if in.AgentRef != nil {
 		out.AgentResource = in.AgentRef.External
 	}
 	if oneof := OnlineEvaluatorCloudObservability_ToProto(mapCtx, in.CloudObservability); oneof != nil {
-		out.DataSource = &aiplatformdirectpb.OnlineEvaluator_CloudObservability_{CloudObservability: oneof}
+		out.DataSource = &aiplatformpb.OnlineEvaluator_CloudObservability_{CloudObservability: oneof}
 	}
 	out.MetricSources = direct.Slice_ToProto(mapCtx, in.MetricSources, MetricSource_ToProto)
 	out.Config = OnlineEvaluatorConfig_ToProto(mapCtx, in.Config)
@@ -4253,7 +4252,7 @@ func Metric_ToProto(mapCtx *direct.MapContext, in *krm.Metric) *pb.Metric {
 */
 
 /* found existing non-generated mapping function "MetricSource_FromProto", skipping
-func MetricSource_FromProto(mapCtx *direct.MapContext, in *aiplatformdirectpb.MetricSource) *krm.MetricSource {
+func MetricSource_FromProto(mapCtx *direct.MapContext, in *aiplatformpb.MetricSource) *krm.MetricSource {
 	if in == nil {
 		return nil
 	}
@@ -4267,13 +4266,13 @@ func MetricSource_FromProto(mapCtx *direct.MapContext, in *aiplatformdirectpb.Me
 /*
 found existing non-generated mapping function "MetricSource_ToProto", skipping
 
-	func MetricSource_ToProto(mapCtx *direct.MapContext, in *krm.MetricSource) *aiplatformdirectpb.MetricSource {
+	func MetricSource_ToProto(mapCtx *direct.MapContext, in *krm.MetricSource) *aiplatformpb.MetricSource {
 		if in == nil {
 			return nil
 		}
-		out := &aiplatformdirectpb.MetricSource{}
+		out := &aiplatformpb.MetricSource{}
 		if oneof := Metric_ToProto(mapCtx, in.Metric); oneof != nil {
-			out.MetricSource = &aiplatformdirectpb.MetricSource_Metric{Metric: oneof}
+			out.MetricSource = &aiplatformpb.MetricSource_Metric{Metric: oneof}
 		}
 		if oneof := MetricSource_MetricResourceName_ToProto(mapCtx, in.MetricResourceName); oneof != nil {
 			out.MetricSource = oneof
@@ -4282,11 +4281,11 @@ found existing non-generated mapping function "MetricSource_ToProto", skipping
 	}
 */
 
-func MetricSource_MetricResourceName_ToProto(mapCtx *direct.MapContext, in *string) *aiplatformdirectpb.MetricSource_MetricResourceName {
+func MetricSource_MetricResourceName_ToProto(mapCtx *direct.MapContext, in *string) *aiplatformpb.MetricSource_MetricResourceName {
 	if in == nil {
 		return nil
 	}
-	return &aiplatformdirectpb.MetricSource_MetricResourceName{MetricResourceName: *in}
+	return &aiplatformpb.MetricSource_MetricResourceName{MetricResourceName: *in}
 }
 
 func ModelContainerSpec_FromProto(mapCtx *direct.MapContext, in *pb.ModelContainerSpec) *krm.ModelContainerSpec {
@@ -5969,7 +5968,7 @@ func NotebookSoftwareConfigObservedState_ToProto(mapCtx *direct.MapContext, in *
 	return out
 }
 
-func OnlineEvaluatorCloudObservability_FromProto(mapCtx *direct.MapContext, in *aiplatformdirectpb.OnlineEvaluator_CloudObservability) *krm.OnlineEvaluatorCloudObservability {
+func OnlineEvaluatorCloudObservability_FromProto(mapCtx *direct.MapContext, in *aiplatformpb.OnlineEvaluator_CloudObservability) *krm.OnlineEvaluatorCloudObservability {
 	if in == nil {
 		return nil
 	}
@@ -5981,23 +5980,23 @@ func OnlineEvaluatorCloudObservability_FromProto(mapCtx *direct.MapContext, in *
 	return out
 }
 
-func OnlineEvaluatorCloudObservability_ToProto(mapCtx *direct.MapContext, in *krm.OnlineEvaluatorCloudObservability) *aiplatformdirectpb.OnlineEvaluator_CloudObservability {
+func OnlineEvaluatorCloudObservability_ToProto(mapCtx *direct.MapContext, in *krm.OnlineEvaluatorCloudObservability) *aiplatformpb.OnlineEvaluator_CloudObservability {
 	if in == nil {
 		return nil
 	}
-	out := &aiplatformdirectpb.OnlineEvaluator_CloudObservability{}
+	out := &aiplatformpb.OnlineEvaluator_CloudObservability{}
 	if oneof := OnlineEvaluatorCloudObservabilityTraceScope_ToProto(mapCtx, in.TraceScope); oneof != nil {
-		out.EvalScope = &aiplatformdirectpb.OnlineEvaluator_CloudObservability_TraceScope_{TraceScope: oneof}
+		out.EvalScope = &aiplatformpb.OnlineEvaluator_CloudObservability_TraceScope_{TraceScope: oneof}
 	}
 	if oneof := OnlineEvaluatorCloudObservabilityOpenTelemetry_ToProto(mapCtx, in.OpenTelemetry); oneof != nil {
-		out.Convention = &aiplatformdirectpb.OnlineEvaluator_CloudObservability_OpenTelemetry_{OpenTelemetry: oneof}
+		out.Convention = &aiplatformpb.OnlineEvaluator_CloudObservability_OpenTelemetry_{OpenTelemetry: oneof}
 	}
 	out.LogView = direct.ValueOf(in.LogView)
 	out.TraceView = direct.ValueOf(in.TraceView)
 	return out
 }
 
-func OnlineEvaluatorCloudObservabilityNumericPredicate_FromProto(mapCtx *direct.MapContext, in *aiplatformdirectpb.OnlineEvaluator_CloudObservability_NumericPredicate) *krm.OnlineEvaluatorCloudObservabilityNumericPredicate {
+func OnlineEvaluatorCloudObservabilityNumericPredicate_FromProto(mapCtx *direct.MapContext, in *aiplatformpb.OnlineEvaluator_CloudObservability_NumericPredicate) *krm.OnlineEvaluatorCloudObservabilityNumericPredicate {
 	if in == nil {
 		return nil
 	}
@@ -6007,17 +6006,17 @@ func OnlineEvaluatorCloudObservabilityNumericPredicate_FromProto(mapCtx *direct.
 	return out
 }
 
-func OnlineEvaluatorCloudObservabilityNumericPredicate_ToProto(mapCtx *direct.MapContext, in *krm.OnlineEvaluatorCloudObservabilityNumericPredicate) *aiplatformdirectpb.OnlineEvaluator_CloudObservability_NumericPredicate {
+func OnlineEvaluatorCloudObservabilityNumericPredicate_ToProto(mapCtx *direct.MapContext, in *krm.OnlineEvaluatorCloudObservabilityNumericPredicate) *aiplatformpb.OnlineEvaluator_CloudObservability_NumericPredicate {
 	if in == nil {
 		return nil
 	}
-	out := &aiplatformdirectpb.OnlineEvaluator_CloudObservability_NumericPredicate{}
-	out.ComparisonOperator = direct.Enum_ToProto[aiplatformdirectpb.OnlineEvaluator_CloudObservability_NumericPredicate_ComparisonOperator](mapCtx, in.ComparisonOperator)
+	out := &aiplatformpb.OnlineEvaluator_CloudObservability_NumericPredicate{}
+	out.ComparisonOperator = direct.Enum_ToProto[aiplatformpb.OnlineEvaluator_CloudObservability_NumericPredicate_ComparisonOperator](mapCtx, in.ComparisonOperator)
 	out.Value = direct.ValueOf(in.Value)
 	return out
 }
 
-func OnlineEvaluatorCloudObservabilityOpenTelemetry_FromProto(mapCtx *direct.MapContext, in *aiplatformdirectpb.OnlineEvaluator_CloudObservability_OpenTelemetry) *krm.OnlineEvaluatorCloudObservabilityOpenTelemetry {
+func OnlineEvaluatorCloudObservabilityOpenTelemetry_FromProto(mapCtx *direct.MapContext, in *aiplatformpb.OnlineEvaluator_CloudObservability_OpenTelemetry) *krm.OnlineEvaluatorCloudObservabilityOpenTelemetry {
 	if in == nil {
 		return nil
 	}
@@ -6026,16 +6025,16 @@ func OnlineEvaluatorCloudObservabilityOpenTelemetry_FromProto(mapCtx *direct.Map
 	return out
 }
 
-func OnlineEvaluatorCloudObservabilityOpenTelemetry_ToProto(mapCtx *direct.MapContext, in *krm.OnlineEvaluatorCloudObservabilityOpenTelemetry) *aiplatformdirectpb.OnlineEvaluator_CloudObservability_OpenTelemetry {
+func OnlineEvaluatorCloudObservabilityOpenTelemetry_ToProto(mapCtx *direct.MapContext, in *krm.OnlineEvaluatorCloudObservabilityOpenTelemetry) *aiplatformpb.OnlineEvaluator_CloudObservability_OpenTelemetry {
 	if in == nil {
 		return nil
 	}
-	out := &aiplatformdirectpb.OnlineEvaluator_CloudObservability_OpenTelemetry{}
+	out := &aiplatformpb.OnlineEvaluator_CloudObservability_OpenTelemetry{}
 	out.SemconvVersion = direct.ValueOf(in.SemconvVersion)
 	return out
 }
 
-func OnlineEvaluatorCloudObservabilityTraceScope_FromProto(mapCtx *direct.MapContext, in *aiplatformdirectpb.OnlineEvaluator_CloudObservability_TraceScope) *krm.OnlineEvaluatorCloudObservabilityTraceScope {
+func OnlineEvaluatorCloudObservabilityTraceScope_FromProto(mapCtx *direct.MapContext, in *aiplatformpb.OnlineEvaluator_CloudObservability_TraceScope) *krm.OnlineEvaluatorCloudObservabilityTraceScope {
 	if in == nil {
 		return nil
 	}
@@ -6044,16 +6043,16 @@ func OnlineEvaluatorCloudObservabilityTraceScope_FromProto(mapCtx *direct.MapCon
 	return out
 }
 
-func OnlineEvaluatorCloudObservabilityTraceScope_ToProto(mapCtx *direct.MapContext, in *krm.OnlineEvaluatorCloudObservabilityTraceScope) *aiplatformdirectpb.OnlineEvaluator_CloudObservability_TraceScope {
+func OnlineEvaluatorCloudObservabilityTraceScope_ToProto(mapCtx *direct.MapContext, in *krm.OnlineEvaluatorCloudObservabilityTraceScope) *aiplatformpb.OnlineEvaluator_CloudObservability_TraceScope {
 	if in == nil {
 		return nil
 	}
-	out := &aiplatformdirectpb.OnlineEvaluator_CloudObservability_TraceScope{}
+	out := &aiplatformpb.OnlineEvaluator_CloudObservability_TraceScope{}
 	out.Filter = direct.Slice_ToProto(mapCtx, in.Filter, OnlineEvaluatorCloudObservabilityTraceScopePredicate_ToProto)
 	return out
 }
 
-func OnlineEvaluatorCloudObservabilityTraceScopePredicate_FromProto(mapCtx *direct.MapContext, in *aiplatformdirectpb.OnlineEvaluator_CloudObservability_TraceScope_Predicate) *krm.OnlineEvaluatorCloudObservabilityTraceScopePredicate {
+func OnlineEvaluatorCloudObservabilityTraceScopePredicate_FromProto(mapCtx *direct.MapContext, in *aiplatformpb.OnlineEvaluator_CloudObservability_TraceScope_Predicate) *krm.OnlineEvaluatorCloudObservabilityTraceScopePredicate {
 	if in == nil {
 		return nil
 	}
@@ -6063,21 +6062,21 @@ func OnlineEvaluatorCloudObservabilityTraceScopePredicate_FromProto(mapCtx *dire
 	return out
 }
 
-func OnlineEvaluatorCloudObservabilityTraceScopePredicate_ToProto(mapCtx *direct.MapContext, in *krm.OnlineEvaluatorCloudObservabilityTraceScopePredicate) *aiplatformdirectpb.OnlineEvaluator_CloudObservability_TraceScope_Predicate {
+func OnlineEvaluatorCloudObservabilityTraceScopePredicate_ToProto(mapCtx *direct.MapContext, in *krm.OnlineEvaluatorCloudObservabilityTraceScopePredicate) *aiplatformpb.OnlineEvaluator_CloudObservability_TraceScope_Predicate {
 	if in == nil {
 		return nil
 	}
-	out := &aiplatformdirectpb.OnlineEvaluator_CloudObservability_TraceScope_Predicate{}
+	out := &aiplatformpb.OnlineEvaluator_CloudObservability_TraceScope_Predicate{}
 	if oneof := OnlineEvaluatorCloudObservabilityNumericPredicate_ToProto(mapCtx, in.Duration); oneof != nil {
-		out.Predicate = &aiplatformdirectpb.OnlineEvaluator_CloudObservability_TraceScope_Predicate_Duration{Duration: oneof}
+		out.Predicate = &aiplatformpb.OnlineEvaluator_CloudObservability_TraceScope_Predicate_Duration{Duration: oneof}
 	}
 	if oneof := OnlineEvaluatorCloudObservabilityNumericPredicate_ToProto(mapCtx, in.TotalTokenUsage); oneof != nil {
-		out.Predicate = &aiplatformdirectpb.OnlineEvaluator_CloudObservability_TraceScope_Predicate_TotalTokenUsage{TotalTokenUsage: oneof}
+		out.Predicate = &aiplatformpb.OnlineEvaluator_CloudObservability_TraceScope_Predicate_TotalTokenUsage{TotalTokenUsage: oneof}
 	}
 	return out
 }
 
-func OnlineEvaluatorConfig_FromProto(mapCtx *direct.MapContext, in *aiplatformdirectpb.OnlineEvaluator_Config) *krm.OnlineEvaluatorConfig {
+func OnlineEvaluatorConfig_FromProto(mapCtx *direct.MapContext, in *aiplatformpb.OnlineEvaluator_Config) *krm.OnlineEvaluatorConfig {
 	if in == nil {
 		return nil
 	}
@@ -6087,19 +6086,19 @@ func OnlineEvaluatorConfig_FromProto(mapCtx *direct.MapContext, in *aiplatformdi
 	return out
 }
 
-func OnlineEvaluatorConfig_ToProto(mapCtx *direct.MapContext, in *krm.OnlineEvaluatorConfig) *aiplatformdirectpb.OnlineEvaluator_Config {
+func OnlineEvaluatorConfig_ToProto(mapCtx *direct.MapContext, in *krm.OnlineEvaluatorConfig) *aiplatformpb.OnlineEvaluator_Config {
 	if in == nil {
 		return nil
 	}
-	out := &aiplatformdirectpb.OnlineEvaluator_Config{}
+	out := &aiplatformpb.OnlineEvaluator_Config{}
 	if oneof := OnlineEvaluatorConfigRandomSampling_ToProto(mapCtx, in.RandomSampling); oneof != nil {
-		out.SamplingMethod = &aiplatformdirectpb.OnlineEvaluator_Config_RandomSampling_{RandomSampling: oneof}
+		out.SamplingMethod = &aiplatformpb.OnlineEvaluator_Config_RandomSampling_{RandomSampling: oneof}
 	}
 	out.MaxEvaluatedSamplesPerRun = direct.ValueOf(in.MaxEvaluatedSamplesPerRun)
 	return out
 }
 
-func OnlineEvaluatorConfigRandomSampling_FromProto(mapCtx *direct.MapContext, in *aiplatformdirectpb.OnlineEvaluator_Config_RandomSampling) *krm.OnlineEvaluatorConfigRandomSampling {
+func OnlineEvaluatorConfigRandomSampling_FromProto(mapCtx *direct.MapContext, in *aiplatformpb.OnlineEvaluator_Config_RandomSampling) *krm.OnlineEvaluatorConfigRandomSampling {
 	if in == nil {
 		return nil
 	}
@@ -6108,16 +6107,16 @@ func OnlineEvaluatorConfigRandomSampling_FromProto(mapCtx *direct.MapContext, in
 	return out
 }
 
-func OnlineEvaluatorConfigRandomSampling_ToProto(mapCtx *direct.MapContext, in *krm.OnlineEvaluatorConfigRandomSampling) *aiplatformdirectpb.OnlineEvaluator_Config_RandomSampling {
+func OnlineEvaluatorConfigRandomSampling_ToProto(mapCtx *direct.MapContext, in *krm.OnlineEvaluatorConfigRandomSampling) *aiplatformpb.OnlineEvaluator_Config_RandomSampling {
 	if in == nil {
 		return nil
 	}
-	out := &aiplatformdirectpb.OnlineEvaluator_Config_RandomSampling{}
+	out := &aiplatformpb.OnlineEvaluator_Config_RandomSampling{}
 	out.Percentage = direct.ValueOf(in.Percentage)
 	return out
 }
 
-func OnlineEvaluatorStateDetailsObservedState_FromProto(mapCtx *direct.MapContext, in *aiplatformdirectpb.OnlineEvaluator_StateDetails) *krm.OnlineEvaluatorStateDetailsObservedState {
+func OnlineEvaluatorStateDetailsObservedState_FromProto(mapCtx *direct.MapContext, in *aiplatformpb.OnlineEvaluator_StateDetails) *krm.OnlineEvaluatorStateDetailsObservedState {
 	if in == nil {
 		return nil
 	}
@@ -6126,11 +6125,11 @@ func OnlineEvaluatorStateDetailsObservedState_FromProto(mapCtx *direct.MapContex
 	return out
 }
 
-func OnlineEvaluatorStateDetailsObservedState_ToProto(mapCtx *direct.MapContext, in *krm.OnlineEvaluatorStateDetailsObservedState) *aiplatformdirectpb.OnlineEvaluator_StateDetails {
+func OnlineEvaluatorStateDetailsObservedState_ToProto(mapCtx *direct.MapContext, in *krm.OnlineEvaluatorStateDetailsObservedState) *aiplatformpb.OnlineEvaluator_StateDetails {
 	if in == nil {
 		return nil
 	}
-	out := &aiplatformdirectpb.OnlineEvaluator_StateDetails{}
+	out := &aiplatformpb.OnlineEvaluator_StateDetails{}
 	out.Message = direct.ValueOf(in.Message)
 	return out
 }
