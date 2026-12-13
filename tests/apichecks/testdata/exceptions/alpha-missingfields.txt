@@ -2670,28 +2670,18 @@
 [missing_field] crd=computeinterconnectattachmentgroups.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.interconnectGroupRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=computeinterconnectgroups.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.interconnects" is not set in unstructured objects
 [missing_field] crd=computeinterconnects.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.aaiEnabled" is not set in unstructured objects
-[missing_field] crd=computeinterconnects.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.adminEnabled" is not set in unstructured objects
 [missing_field] crd=computeinterconnects.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.applicationAwareInterconnect.bandwidthPercentagePolicy.bandwidthPercentages[].percentage" is not set in unstructured objects
 [missing_field] crd=computeinterconnects.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.applicationAwareInterconnect.bandwidthPercentagePolicy.bandwidthPercentages[].trafficClass" is not set in unstructured objects
 [missing_field] crd=computeinterconnects.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.applicationAwareInterconnect.profileDescription" is not set in unstructured objects
 [missing_field] crd=computeinterconnects.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.applicationAwareInterconnect.shapeAveragePercentages[].percentage" is not set in unstructured objects
 [missing_field] crd=computeinterconnects.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.applicationAwareInterconnect.shapeAveragePercentages[].trafficClass" is not set in unstructured objects
 [missing_field] crd=computeinterconnects.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.applicationAwareInterconnect.strictPriorityPolicy" is not set in unstructured objects
-[missing_field] crd=computeinterconnects.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.customerName" is not set in unstructured objects
-[missing_field] crd=computeinterconnects.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.description" is not set in unstructured objects
-[missing_field] crd=computeinterconnects.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.interconnectType" is not set in unstructured objects
-[missing_field] crd=computeinterconnects.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.labels" is not set in unstructured objects
-[missing_field] crd=computeinterconnects.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.linkType" is not set in unstructured objects
-[missing_field] crd=computeinterconnects.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
 [missing_field] crd=computeinterconnects.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.macsec.failOpen" is not set in unstructured objects
 [missing_field] crd=computeinterconnects.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.macsec.preSharedKeys[].name" is not set in unstructured objects
 [missing_field] crd=computeinterconnects.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.macsec.preSharedKeys[].startTime" is not set in unstructured objects
 [missing_field] crd=computeinterconnects.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.macsecEnabled" is not set in unstructured objects
-[missing_field] crd=computeinterconnects.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.nocContactEmail" is not set in unstructured objects
-[missing_field] crd=computeinterconnects.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=computeinterconnects.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.remoteLocation" is not set in unstructured objects
 [missing_field] crd=computeinterconnects.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.requestedFeatures[]" is not set in unstructured objects
-[missing_field] crd=computeinterconnects.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.requestedLinkCount" is not set in unstructured objects
 [missing_field] crd=computelicenses.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.allowedReplacementLicenses[]" is not set in unstructured objects
 [missing_field] crd=computelicenses.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.incompatibleLicenses[]" is not set in unstructured objects
 [missing_field] crd=computelicenses.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.minimumRetention.nanos" is not set in unstructured objects

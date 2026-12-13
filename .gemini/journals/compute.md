@@ -1,5 +1,19 @@
 # Compute Service Journals
 
+### [2026-12-13] Greenfield Step 2: Implement direct controller, E2E fixtures, and fuzzer for ComputeInterconnect
+- **Context**: Implemented direct controller, round-trip fuzzer, and real-GCP recorded E2E fixtures for `ComputeInterconnect` (issue #18253) under `compute.cnrm.cloud.google.com/v1alpha1` following Greenfield Step 2 (`generated/SKILL.md`).
+- **GCP API Details & Controller Design**:
+  - `Interconnect` is a global resource in Compute Engine API v1 (`compute.googleapis.com`), managed via `InterconnectsClient` (`gcp.NewInterconnectsRESTClient(ctx, opts...)`).
+  - Implemented `Find`, `Create`, `Update`, `Delete`, and `Export` in `pkg/controller/direct/compute/computeinterconnect_controller.go`.
+  - **Labels Handling**: Compute Engine requires `SetLabels` (`POST .../setLabels`) with `labelFingerprint`. During `Create`, if `labels` were set in desired spec and omitted by the API on insert, the controller performs a composite create step with `SetLabels`. In `Update`, label modifications use `SetLabels`, while non-label modifications use `Patch`.
+  - **InterconnectType Normalization**: Real GCP returns `"interconnectType": "IT_PRIVATE"` when `DEDICATED` is configured (proto notes `IT_PRIVATE` is deprecated in favor of `DEDICATED`). Wrapped `computeInterconnectSpecFromProto` and used `normalize` callback in `common.CompareGreenfieldSpec` to normalize `IT_PRIVATE` to `DEDICATED` so spurious diffs and unnecessary PATCH operations are prevented during re-reconciliation.
+  - **Update Behavior on Unprovisioned Interconnects**: In real GCP, an `UNPROVISIONED` physical interconnect rejects `PATCH` operations with HTTP 400 (`resourceNotReady`). Therefore, test fixtures omit `update.yaml` to test the standard lifecycle (Create, Re-reconcile, Teardown) without requiring physical fiber turn-up.
+  - **Location & Normalizers**: Tested against `iad-zone1-1` (`https://www.googleapis.com/compute/v1/projects/${projectId}/global/interconnectLocations/iad-zone1-1`). Real GCP responses include unmodeled fields `effectiveLocation` and `selfLinkWithId`, which were added to `tests/e2e/normalize.go` `removePaths` for `computeinterconnect`.
+- **E2E Golden Testing & Fuzzer**:
+  - Generated and verified round-trip fuzzer with `FOCUS=ComputeInterconnect go test -v ./pkg/fuzztesting/fuzztests -run TestFocusedMappers`.
+  - Recorded authentic golden HTTP traffic and audit probes against real GCP project `cnrm-barni-4` with `RECORD_AUDIT_PROBE=1 ./hack/record-gcp`.
+  - Both minimal and maximal fixtures passed all 7 automated validation checks (V1-V7) with zero-diff steady-state re-reconciliation, clean deletion, and authentic Cloud Audit Log entries.
+
 ### [2026-12-13] Greenfield Step 1b: Triage judgement queue and finalize direct KRM types and identity for ComputeInterconnect
 - **Context**: Triaged and finalized direct KRM types, identity, and references for `ComputeInterconnect` (issue #18236) under `compute.cnrm.cloud.google.com/v1alpha1` following Greenfield Step 1b (`judgement/SKILL.md`).
 - **Hierarchy, Pattern & Identity**:

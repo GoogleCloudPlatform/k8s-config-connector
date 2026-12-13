@@ -1,0 +1,24 @@
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/interconnects/computeinterconnect-minimal-${uniqueId}
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "adminEnabled": true,
+  "creationTimestamp": "2024-04-01T12:34:56.123456Z",
+  "customerName": "Test Customer",
+  "googleReferenceId": "3837390276",
+  "id": "000000000000000000000",
+  "interconnectType": "IT_PRIVATE",
+  "kind": "compute#interconnect",
+  "labelFingerprint": "abcdef0123A=",
+  "linkType": "LINK_TYPE_ETHERNET_10G_LR",
+  "location": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/interconnectLocations/iad-zone1-1",
+  "macsecEnabled": false,
+  "name": "computeinterconnect-minimal-${uniqueId}",
+  "operationalStatus": "OS_UNPROVISIONED",
+  "requestedLinkCount": 1,
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/interconnects/computeinterconnect-minimal-${uniqueId}",
+  "state": "UNPROVISIONED"
+}

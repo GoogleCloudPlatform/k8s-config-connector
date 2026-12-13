@@ -1,0 +1,6 @@
+- caisURL: //compute.googleapis.com/projects/${projectId}/global/interconnects/computeinterconnect-maximal-${uniqueId}
+  group: compute.cnrm.cloud.google.com
+  kind: ComputeInterconnect
+  name: computeinterconnect-maximal-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1
