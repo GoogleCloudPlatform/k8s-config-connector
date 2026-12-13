@@ -117,3 +117,16 @@
   5. Verified `DLPDiscoveryConfig` is already present in `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
   6. Synchronized `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` and verified all unit tests in `apis/dlp/...`, `pkg/controller/direct/dlp/...`, and `tests/apichecks/...` pass cleanly.
 - **Impact**: Establishes initial mechanical types, IdentityV2, and open judgement queue for `DLPDiscoveryConfig` ready for Step 1b triage.
+
+### [2026-12-13] DLPDiscoveryConfig Judgement Queue Triage and Type Finalization
+- **Context**: Triaging `apis/dlp/judgement_queue.yaml` and finalizing direct KRM types, identity, and references for `DLPDiscoveryConfig` under `apis/dlp/v1alpha1` following Greenfield Step 1b (`judgement/SKILL.md`).
+- **Findings & Actions**:
+  1. Parent & Location (`location-or-parent-ref`): Inlined `*parent.ProjectAndLocationRef` in `DLPDiscoveryConfigSpec`, replacing separate `ProjectRef` and `Location` fields while preserving CRD field names and enforcing immutability on `location`.
+  2. Identity Pattern (`identity-multi-pattern`): Locked in canonical pattern `projects/{project}/locations/{location}/discoveryConfigs/{discovery_config}` via `--pattern` flag to `generate-identity` in `apis/dlp/generate.sh`.
+  3. Resource References: Moved `DataProfileAction_PubSubNotification` to `dlpdiscoveryconfig_types.go` and converted `Topic` to `TopicRef *pubsubv1beta1.PubSubTopicRef` (`json:"topicRef,omitempty"`). Moved `DiscoveryConfig_OrgConfig` to `dlpdiscoveryconfig_types.go` and converted `ProjectID` to `ProjectRef *refsv1beta1.ProjectRef` (`json:"projectRef,omitempty"`), with custom mapping functions added in `pkg/controller/direct/dlp/mappings.go`. Converted `InspectTemplates` to `InspectTemplateRefs []DLPInspectTemplateRef` (`json:"inspectTemplateRefs,omitempty"`), with slice mapping generated automatically.
+  4. Non-GCP References: Triaged `otherCloudStartingLocation.awsLocation.accountID` and `otherCloudTarget...awsAccount.accountID` as AWS 12-digit account identifiers (`resolution: not-applicable`).
+  5. Flat String Structs: Kept `BigQueryTable` fields (`datasetID`, `projectID`, `tableID`), `DatabaseResourceReference.projectID`, and `CloudStorageResourceReference.projectID` as plain string fields matching existing DLP package conventions.
+  6. Required Fields in OneOfs (`required-not-enforced`): Marked target filter fields inside oneof variants as optional in KRM (`resolution: accepted`), matching controllerbuilder behavior and existing DLP patterns.
+  7. Queue Resolution: Resolved all 37 judgement queue entries for `DLPDiscoveryConfig` in `apis/dlp/judgement_queue.yaml`.
+- **Impact**: Fully finalizes direct KRM types, IdentityV2, and CRD schema for `DLPDiscoveryConfig`, leaving 0 open judgement queue entries and preparing the resource for Step 2 controller and E2E fixture implementation.
+

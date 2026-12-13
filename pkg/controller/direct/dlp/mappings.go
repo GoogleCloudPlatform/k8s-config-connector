@@ -68,3 +68,27 @@ func string_FromProto(mapCtx *direct.MapContext, in *timestamppb.Timestamp) *str
 func string_ToProto(mapCtx *direct.MapContext, in *string) *timestamppb.Timestamp {
 	return direct.StringTimestamp_ToProto(mapCtx, in)
 }
+
+func DiscoveryConfig_OrgConfig_FromProto(mapCtx *direct.MapContext, in *pb.DiscoveryConfig_OrgConfig) *krm.DiscoveryConfig_OrgConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.DiscoveryConfig_OrgConfig{}
+	out.Location = DiscoveryStartingLocation_FromProto(mapCtx, in.GetLocation())
+	if in.GetProjectId() != "" {
+		out.ProjectRef = &refsv1beta1.ProjectRef{External: in.GetProjectId()}
+	}
+	return out
+}
+
+func DiscoveryConfig_OrgConfig_ToProto(mapCtx *direct.MapContext, in *krm.DiscoveryConfig_OrgConfig) *pb.DiscoveryConfig_OrgConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.DiscoveryConfig_OrgConfig{}
+	out.Location = DiscoveryStartingLocation_ToProto(mapCtx, in.Location)
+	if in.ProjectRef != nil {
+		out.ProjectId = in.ProjectRef.External
+	}
+	return out
+}

@@ -1718,6 +1718,7 @@ func DLPDiscoveryConfigObservedState_FromProto(mapCtx *direct.MapContext, in *pb
 	}
 	out := &krm.DLPDiscoveryConfigObservedState{}
 	// MISSING: Name
+	// MISSING: InspectTemplates
 	out.Targets = direct.Slice_FromProto(mapCtx, in.Targets, DiscoveryTargetObservedState_FromProto)
 	out.Errors = direct.Slice_FromProto(mapCtx, in.Errors, Error_FromProto)
 	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
@@ -1731,6 +1732,7 @@ func DLPDiscoveryConfigObservedState_ToProto(mapCtx *direct.MapContext, in *krm.
 	}
 	out := &pb.DiscoveryConfig{}
 	// MISSING: Name
+	// MISSING: InspectTemplates
 	out.Targets = direct.Slice_ToProto(mapCtx, in.Targets, DiscoveryTargetObservedState_ToProto)
 	out.Errors = direct.Slice_ToProto(mapCtx, in.Errors, Error_ToProto)
 	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
@@ -1747,7 +1749,13 @@ func DLPDiscoveryConfigSpec_FromProto(mapCtx *direct.MapContext, in *pb.Discover
 	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
 	out.OrgConfig = DiscoveryConfig_OrgConfig_FromProto(mapCtx, in.GetOrgConfig())
 	out.OtherCloudStartingLocation = OtherCloudDiscoveryStartingLocation_FromProto(mapCtx, in.GetOtherCloudStartingLocation())
-	out.InspectTemplates = in.InspectTemplates
+
+	if v := in.GetInspectTemplates(); len(v) != 0 {
+		for i := range v {
+			out.InspectTemplateRefs = append(out.InspectTemplateRefs, krm.DLPInspectTemplateRef{External: v[i]})
+		}
+	}
+
 	out.Actions = direct.Slice_FromProto(mapCtx, in.Actions, DataProfileAction_FromProto)
 	out.Targets = direct.Slice_FromProto(mapCtx, in.Targets, DiscoveryTarget_FromProto)
 	out.Status = direct.Enum_FromProto(mapCtx, in.GetStatus())
@@ -1763,7 +1771,13 @@ func DLPDiscoveryConfigSpec_ToProto(mapCtx *direct.MapContext, in *krm.DLPDiscov
 	out.DisplayName = direct.ValueOf(in.DisplayName)
 	out.OrgConfig = DiscoveryConfig_OrgConfig_ToProto(mapCtx, in.OrgConfig)
 	out.OtherCloudStartingLocation = OtherCloudDiscoveryStartingLocation_ToProto(mapCtx, in.OtherCloudStartingLocation)
-	out.InspectTemplates = in.InspectTemplates
+
+	if v := in.InspectTemplateRefs; len(v) != 0 {
+		for i := range v {
+			out.InspectTemplates = append(out.InspectTemplates, v[i].External)
+		}
+	}
+
 	out.Actions = direct.Slice_ToProto(mapCtx, in.Actions, DataProfileAction_ToProto)
 	out.Targets = direct.Slice_ToProto(mapCtx, in.Targets, DiscoveryTarget_ToProto)
 	out.Status = direct.Enum_ToProto[pb.DiscoveryConfig_Status](mapCtx, in.Status)
@@ -1895,7 +1909,9 @@ func DataProfileAction_PubSubNotification_FromProto(mapCtx *direct.MapContext, i
 		return nil
 	}
 	out := &krm.DataProfileAction_PubSubNotification{}
-	out.Topic = direct.LazyPtr(in.GetTopic())
+	if in.GetTopic() != "" {
+		out.TopicRef = &krmpubsubv1beta1.PubSubTopicRef{External: in.GetTopic()}
+	}
 	out.Event = direct.Enum_FromProto(mapCtx, in.GetEvent())
 	out.PubsubCondition = DataProfilePubSubCondition_FromProto(mapCtx, in.GetPubsubCondition())
 	out.DetailOfMessage = direct.Enum_FromProto(mapCtx, in.GetDetailOfMessage())
@@ -1906,7 +1922,9 @@ func DataProfileAction_PubSubNotification_ToProto(mapCtx *direct.MapContext, in 
 		return nil
 	}
 	out := &pb.DataProfileAction_PubSubNotification{}
-	out.Topic = direct.ValueOf(in.Topic)
+	if in.TopicRef != nil {
+		out.Topic = in.TopicRef.External
+	}
 	out.Event = direct.Enum_ToProto[pb.DataProfileAction_EventType](mapCtx, in.Event)
 	out.PubsubCondition = DataProfilePubSubCondition_ToProto(mapCtx, in.PubsubCondition)
 	out.DetailOfMessage = direct.Enum_ToProto[pb.DataProfileAction_PubSubNotification_DetailLevel](mapCtx, in.DetailOfMessage)
@@ -2684,24 +2702,32 @@ func DiscoveryCloudStorageGenerationCadence_ToProto(mapCtx *direct.MapContext, i
 	out.InspectTemplateModifiedCadence = DiscoveryInspectTemplateModifiedCadence_ToProto(mapCtx, in.InspectTemplateModifiedCadence)
 	return out
 }
+
+/* found existing non-generated mapping function "DiscoveryConfig_OrgConfig_FromProto", skipping
 func DiscoveryConfig_OrgConfig_FromProto(mapCtx *direct.MapContext, in *pb.DiscoveryConfig_OrgConfig) *krm.DiscoveryConfig_OrgConfig {
 	if in == nil {
 		return nil
 	}
 	out := &krm.DiscoveryConfig_OrgConfig{}
 	out.Location = DiscoveryStartingLocation_FromProto(mapCtx, in.GetLocation())
-	out.ProjectID = direct.LazyPtr(in.GetProjectId())
+	// MISSING: ProjectID
 	return out
 }
-func DiscoveryConfig_OrgConfig_ToProto(mapCtx *direct.MapContext, in *krm.DiscoveryConfig_OrgConfig) *pb.DiscoveryConfig_OrgConfig {
-	if in == nil {
-		return nil
+*/
+
+/*
+found existing non-generated mapping function "DiscoveryConfig_OrgConfig_ToProto", skipping
+
+	func DiscoveryConfig_OrgConfig_ToProto(mapCtx *direct.MapContext, in *krm.DiscoveryConfig_OrgConfig) *pb.DiscoveryConfig_OrgConfig {
+		if in == nil {
+			return nil
+		}
+		out := &pb.DiscoveryConfig_OrgConfig{}
+		out.Location = DiscoveryStartingLocation_ToProto(mapCtx, in.Location)
+		// MISSING: ProjectID
+		return out
 	}
-	out := &pb.DiscoveryConfig_OrgConfig{}
-	out.Location = DiscoveryStartingLocation_ToProto(mapCtx, in.Location)
-	out.ProjectId = direct.ValueOf(in.ProjectID)
-	return out
-}
+*/
 func DiscoveryFileStoreConditions_FromProto(mapCtx *direct.MapContext, in *pb.DiscoveryFileStoreConditions) *krm.DiscoveryFileStoreConditions {
 	if in == nil {
 		return nil

@@ -1622,6 +1622,8 @@ type DataProfileAction_Export struct {
 	SampleFindingsTable *BigQueryTable `json:"sampleFindingsTable,omitempty"`
 }
 
+/* found existing non-generated go type "DataProfileAction_PubSubNotification", skipping
+
 // +kcc:proto=google.privacy.dlp.v2.DataProfileAction.PubSubNotification
 type DataProfileAction_PubSubNotification struct {
 	// Cloud Pub/Sub topic to send notifications to.
@@ -1645,6 +1647,7 @@ type DataProfileAction_PubSubNotification struct {
 	// +kcc:proto:field=google.privacy.dlp.v2.DataProfileAction.PubSubNotification.detail_of_message
 	DetailOfMessage *string `json:"detailOfMessage,omitempty"`
 }
+*/
 
 // +kcc:proto=google.privacy.dlp.v2.DataProfileAction.PublishToChronicle
 type DataProfileAction_PublishToChronicle struct {
@@ -2177,6 +2180,8 @@ type DiscoveryConfig struct {
 }
 */
 
+/* found existing non-generated go type "DiscoveryConfig_OrgConfig", skipping
+
 // +kcc:proto=google.privacy.dlp.v2.DiscoveryConfig.OrgConfig
 type DiscoveryConfig_OrgConfig struct {
 	// The data to scan: folder, org, or project
@@ -2189,6 +2194,7 @@ type DiscoveryConfig_OrgConfig struct {
 	// +kcc:proto:field=google.privacy.dlp.v2.DiscoveryConfig.OrgConfig.project_id
 	ProjectID *string `json:"projectID,omitempty"`
 }
+*/
 
 // +kcc:proto=google.privacy.dlp.v2.DiscoveryFileStoreConditions
 type DiscoveryFileStoreConditions struct {

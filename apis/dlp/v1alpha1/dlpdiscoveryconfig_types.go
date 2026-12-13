@@ -20,6 +20,8 @@
 package v1alpha1
 
 import (
+	parent "github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/parent"
+	pubsubv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/pubsub/v1beta1"
 	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -31,11 +33,7 @@ var DLPDiscoveryConfigGVK = GroupVersion.WithKind("DLPDiscoveryConfig")
 // +kcc:spec:proto=google.privacy.dlp.v2.DiscoveryConfig
 // +kcc:required-from-proto
 type DLPDiscoveryConfigSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
-
-	// The location of this resource.
-	Location *string `json:"location"`
+	*parent.ProjectAndLocationRef `json:",inline"`
 
 	// The DLPDiscoveryConfig name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
@@ -68,7 +66,7 @@ type DLPDiscoveryConfigSpec struct {
 	//  For more information, see
 	//  https://cloud.google.com/sensitive-data-protection/docs/data-profiles#data-residency.
 	// +kcc:proto:field=google.privacy.dlp.v2.DiscoveryConfig.inspect_templates
-	InspectTemplates []string `json:"inspectTemplates,omitempty"`
+	InspectTemplateRefs []DLPInspectTemplateRef `json:"inspectTemplateRefs,omitempty"`
 
 	// Actions to execute at the completion of scanning.
 	// +kcc:proto:field=google.privacy.dlp.v2.DiscoveryConfig.actions
@@ -88,6 +86,43 @@ type DLPDiscoveryConfigSpec struct {
 	//  by default.
 	// +kcc:proto:field=google.privacy.dlp.v2.DiscoveryConfig.processing_location
 	ProcessingLocation *ProcessingLocation `json:"processingLocation,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.DataProfileAction.PubSubNotification
+type DataProfileAction_PubSubNotification struct {
+	// Cloud Pub/Sub topic to send notifications to.
+	//  Format is projects/{project}/topics/{topic}.
+	// +kcc:proto:field=google.privacy.dlp.v2.DataProfileAction.PubSubNotification.topic
+	TopicRef *pubsubv1beta1.PubSubTopicRef `json:"topicRef,omitempty"`
+
+	// The type of event that triggers a Pub/Sub. At most one
+	//  `PubSubNotification` per EventType is permitted.
+	// +kcc:proto:field=google.privacy.dlp.v2.DataProfileAction.PubSubNotification.event
+	Event *string `json:"event,omitempty"`
+
+	// Conditions (e.g., data risk or sensitivity level) for triggering a
+	//  Pub/Sub.
+	// +kcc:proto:field=google.privacy.dlp.v2.DataProfileAction.PubSubNotification.pubsub_condition
+	PubsubCondition *DataProfilePubSubCondition `json:"pubsubCondition,omitempty"`
+
+	// How much data to include in the Pub/Sub message. If the user wishes to
+	//  limit the size of the message, they can use resource_name and fetch the
+	//  profile fields they wish to. Per table profile (not per column).
+	// +kcc:proto:field=google.privacy.dlp.v2.DataProfileAction.PubSubNotification.detail_of_message
+	DetailOfMessage *string `json:"detailOfMessage,omitempty"`
+}
+
+// +kcc:proto=google.privacy.dlp.v2.DiscoveryConfig.OrgConfig
+type DiscoveryConfig_OrgConfig struct {
+	// The data to scan: folder, org, or project
+	// +kcc:proto:field=google.privacy.dlp.v2.DiscoveryConfig.OrgConfig.location
+	Location *DiscoveryStartingLocation `json:"location,omitempty"`
+
+	// The project that will run the scan. The DLP service
+	//  account that exists within this project must have access to all resources
+	//  that are profiled, and the DLP API must be enabled.
+	// +kcc:proto:field=google.privacy.dlp.v2.DiscoveryConfig.OrgConfig.project_id
+	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef,omitempty"`
 }
 
 // DLPDiscoveryConfigStatus defines the config connector machine state of DLPDiscoveryConfig
