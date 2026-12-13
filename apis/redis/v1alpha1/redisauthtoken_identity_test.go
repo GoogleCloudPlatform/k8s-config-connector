@@ -20,9 +20,27 @@ import (
 	"testing"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/identity"
 	"k8s.io/apimachinery/pkg/runtime"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 )
+
+func TestRedisAuthTokenIdentity_Conformance(t *testing.T) {
+	identity.AssertConformance(t, identity.ConformanceCase[RedisAuthTokenIdentity]{
+		SampleExternal:        "projects/my-project/locations/us-central1/clusters/my-cluster/tokenAuthUsers/my-token-auth-user/authTokens/my-auth-token",
+		WantHost:              "redis.googleapis.com",
+		WantParent:            "projects/my-project/locations/us-central1/clusters/my-cluster/tokenAuthUsers/my-token-auth-user",
+		ExpectServerGenerated: true,
+		WantIdentity: &RedisAuthTokenIdentity{
+			Project:       "my-project",
+			Location:      "us-central1",
+			Cluster:       "my-cluster",
+			TokenAuthUser: "my-token-auth-user",
+			AuthToken:     "my-auth-token",
+		},
+		Ref: &RedisAuthTokenRef{},
+	})
+}
 
 func TestRedisAuthTokenIdentity(t *testing.T) {
 	testCases := []struct {

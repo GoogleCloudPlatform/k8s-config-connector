@@ -29,8 +29,9 @@ import (
 )
 
 var (
-	_ identity.IdentityV2 = &RedisAuthTokenIdentity{}
-	_ identity.Resource   = &RedisAuthToken{}
+	_ identity.IdentityV2              = &RedisAuthTokenIdentity{}
+	_ identity.ServerGeneratedIdentity = &RedisAuthTokenIdentity{}
+	_ identity.Resource                = &RedisAuthToken{}
 )
 
 var RedisAuthTokenIdentityFormat = gcpurls.Template[RedisAuthTokenIdentity]("redis.googleapis.com", "projects/{project}/locations/{location}/clusters/{cluster}/tokenAuthUsers/{tokenAuthUser}/authTokens/{authToken}")
@@ -68,6 +69,10 @@ func (i *RedisAuthTokenIdentity) Host() string {
 
 func (i *RedisAuthTokenIdentity) ParentString() string {
 	return "projects/" + i.Project + "/locations/" + i.Location + "/clusters/" + i.Cluster + "/tokenAuthUsers/" + i.TokenAuthUser
+}
+
+func (i *RedisAuthTokenIdentity) HasIdentitySpecified() bool {
+	return i.AuthToken != ""
 }
 
 func getIdentityFromRedisAuthTokenSpec(ctx context.Context, reader client.Reader, obj *RedisAuthToken) (*RedisAuthTokenIdentity, error) {
