@@ -1869,6 +1869,7 @@ func MaybeSkip(t *testing.T, testKey string, resources []*unstructured.Unstructu
 			case schema.GroupKind{Group: "storageinsights.cnrm.cloud.google.com", Kind: "StorageInsightsReportConfig"}:
 
 			case schema.GroupKind{Group: "servicemanagement.cnrm.cloud.google.com", Kind: "ServiceManagementManagedService"}:
+			case schema.GroupKind{Group: "servicemanagement.cnrm.cloud.google.com", Kind: "ServiceManagementRollout"}:
 			case schema.GroupKind{Group: "servicemanagement.cnrm.cloud.google.com", Kind: "ServiceManagementService"}:
 
 			case schema.GroupKind{Group: "datalineage.cnrm.cloud.google.com", Kind: "DataLineageProcess"}:
