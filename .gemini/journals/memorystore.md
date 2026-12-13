@@ -77,6 +77,19 @@
   3. `untriaged-bulk-generation`: Resolved after verifying types and identity; `AuthToken` has no additional spec fields and only output-only `token`, `createTime`, and `state` fields in observed state.
 - **Impact**: All findings for `MemorystoreAuthToken` in `apis/memorystore/judgement_queue.yaml` resolved cleanly, CRD validation and golden missing fields test data updated.
 
+### [2026-12-13] MemorystoreAuthToken Controller, Fuzzer, and E2E Fixtures (Step 2)
+- **Context**: Greenfield Step 2 implementation for `MemorystoreAuthToken` under `memorystore.cnrm.cloud.google.com/v1alpha1`.
+- **Learnings & Service-Specific Findings**:
+  1. **Server-Generated ID**: `MemorystoreAuthToken` is a service-generated ID resource on GCP. The `AddAuthToken` RPC (`POST .../tokenAuthUsers/{user}:addAuthToken`) generates versioned token identifiers (e.g., `version-1` automatically on user creation, `version-2` on `AddAuthToken`). It does not accept client-provided token names in the request payload.
+  2. **Identity Implementation**: Following `kcc-direct-service-generated-id`, updated `MemorystoreAuthTokenIdentity` to implement `identity.ServerGeneratedIdentity` and `HasIdentitySpecified()`, returning an empty `AuthToken` when `spec.resourceID` is omitted, and resolving identity from `status.externalRef` on subsequent reconciliations.
+  3. **Controller Logic**:
+     - `Find()` includes the pre-check guard `if a.id.AuthToken == "" { return false, nil }`.
+     - `Create()` issues `AddAuthToken` with an empty `AuthToken{}`, waits on the LRO, then calls `ListAuthTokens` on the parent `tokenAuthUser` to retrieve the newest token, updates `spec.resourceID` via `createOp.SetSpecResourceID()`, and sets `status.externalRef`.
+     - `Delete()` checks `if a.id.AuthToken == "" { return true, nil }` and calls `DeleteAuthToken`.
+     - Resource is immutable (no Update RPC); `Update()` checks for diffs using `common.CompareGreenfieldSpec` and updates status in-place.
+  4. **E2E Recording**: Recorded `memorystoreauthtoken-minimal` and `memorystoreauthtoken-maximal` against real GCP using `hack/record-gcp` with `RECORD_AUDIT_PROBE=1`. Both fixtures completed create, re-reconcile, and delete lifecycle, passing all automated validations V1-V7.
+
+
 
 
 
