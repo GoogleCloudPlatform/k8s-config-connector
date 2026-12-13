@@ -154,6 +154,17 @@
   7. Recorded untriaged entries in `apis/managedkafka/judgement_queue.yaml` with `status: open`.
   8. Verified idempotency of `./apis/managedkafka/generate.sh`, and tests pass cleanly across `apis/managedkafka/...`, `pkg/controller/direct/managedkafka/...`, and `tests/apichecks/...`.
 
+### [2026-12-13] ManagedKafkaConsumerGroup Judgement Queue Triage and KRM Types Finalization
+- **Context**: Greenfield Step 1b triage of judgement queue and finalization of direct KRM types and identity for `ManagedKafkaConsumerGroup`.
+- **Details**:
+  1. `ManagedKafkaConsumerGroup` is a child resource under `ManagedKafkaCluster` (`projects/{project}/locations/{location}/clusters/{cluster}/consumerGroups/{consumer_group}`).
+  2. Modelled parent hierarchy as required, immutable `spec.parentRef *ClusterRef` per single-parent rule (Case B in `references/PARENT_AND_IDENTITY.md`), reusing existing `ClusterRef` from `apis/managedkafka/v1alpha1` and removing `projectRef` and `location`.
+  3. Enforced `+required` validation marker on `ConsumerPartitionMetadata.Offset` per `required-not-enforced` queue entry.
+  4. Triaged and resolved all entries for `ManagedKafkaConsumerGroup` in `apis/managedkafka/judgement_queue.yaml`.
+  5. Recorded deferred reference entry in `tests/apichecks/testdata/exceptions/refs_deferred.txt` for `spec.topics` (map from Kafka topic string to `ConsumerTopicMetadata`).
+  6. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+  7. Generated types, CRD, and deepcopy, verifying zero diff on `./apis/managedkafka/generate.sh` and passing all tests across `apis/managedkafka/...`, `pkg/controller/direct/managedkafka/...`, and `tests/apichecks/...`.
+
 
 
 

@@ -20,7 +20,6 @@
 package v1alpha1
 
 import (
-	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -31,15 +30,10 @@ var ManagedKafkaConsumerGroupGVK = GroupVersion.WithKind("ManagedKafkaConsumerGr
 // +kcc:spec:proto=google.cloud.managedkafka.v1.ConsumerGroup
 // +kcc:required-from-proto
 type ManagedKafkaConsumerGroupSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
-
-	// The location of this resource.
-	Location *string `json:"location"`
-
-	// A reference to the projects/{project}/locations/{location}/clusters/{cluster} this resource belongs to.
-	// +kcc:guess
-	// ClusterRef *ClusterRef `json:"clusterRef,omitempty"`
+	// The ManagedKafkaCluster this ManagedKafkaConsumerGroup is created under.
+	// +required
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="parentRef is immutable"
+	ParentRef *ClusterRef `json:"parentRef"`
 
 	// The ManagedKafkaConsumerGroup name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
@@ -84,6 +78,7 @@ type ConsumerPartitionMetadata struct {
 	// Required. The current offset for this partition, or 0 if no offset has been
 	//  committed.
 	// +kcc:proto:field=google.cloud.managedkafka.v1.ConsumerPartitionMetadata.offset
+	// +required
 	Offset *int64 `json:"offset,omitempty"`
 
 	// Optional. The associated metadata for this partition, or empty if it does
