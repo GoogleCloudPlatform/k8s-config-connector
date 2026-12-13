@@ -180,6 +180,80 @@ func TestReconcile_FindGenericError_Reconcile(t *testing.T) {
 	}
 }
 
+func TestReconcile_SkipTerminalError(t *testing.T) {
+	ctx := context.TODO()
+	scheme := runtime.NewScheme()
+	_ = corev1.AddToScheme(scheme)
+	_ = operatorv1beta1.AddToScheme(scheme)
+
+	u := &unstructured.Unstructured{
+		Object: map[string]interface{}{
+			"apiVersion": "test.cnrm.cloud.google.com/v1beta1",
+			"kind":       "TestKind",
+			"metadata": map[string]interface{}{
+				"name":       "test-resource",
+				"namespace":  "test-ns",
+				"generation": int64(2),
+			},
+			"status": map[string]interface{}{
+				"observedGeneration": int64(2),
+				"conditions": []interface{}{
+					map[string]interface{}{
+						"type":   "Ready",
+						"status": "False",
+						"reason": "UpdateFailedTerminalError",
+					},
+				},
+			},
+		},
+	}
+
+	adapter := &mockAdapter{
+		findFound: false,
+		findErr:   fmt.Errorf("should not be called"),
+	}
+	model := &mockModel{
+		adapter: adapter,
+	}
+
+	k8sClient := fake.NewClientBuilder().
+		WithScheme(scheme).
+		WithStatusSubresource(u).
+		WithRuntimeObjects(u).
+		Build()
+
+	r := &DirectReconciler{
+		LifecycleHandler: lifecyclehandler.NewLifecycleHandler(
+			k8sClient,
+			record.NewFakeRecorder(100),
+		),
+		Client:          k8sClient,
+		scheme:          scheme,
+		gvk:             testGVK,
+		model:           model,
+		jitterGenerator: &mockJitterGenerator{},
+		rateLimiter:     ratelimiter.NewDynamicRateLimiter(),
+	}
+
+	req := reconcile.Request{
+		NamespacedName: types.NamespacedName{
+			Namespace: "test-ns",
+			Name:      "test-resource",
+		},
+	}
+
+	res, err := r.Reconcile(ctx, req)
+	if err != nil {
+		t.Fatalf("expected no error when skipping terminal error, got: %v", err)
+	}
+	if res.Requeue || res.RequeueAfter != 0 {
+		t.Fatalf("expected empty reconcile result, got: %+v", res)
+	}
+	if adapter.createCalled || adapter.updateCalled || adapter.deleteCalled {
+		t.Fatal("expected no adapter methods to be called")
+	}
+}
+
 func TestReconcile_FindGenericError_Delete(t *testing.T) {
 	ctx := context.TODO()
 	scheme := runtime.NewScheme()
