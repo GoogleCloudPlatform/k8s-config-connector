@@ -2020,6 +2020,7 @@ func DataplexEncryptionConfigObservedState_FromProto(mapCtx *direct.MapContext, 
 	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
 	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
 	out.EncryptionState = direct.Enum_FromProto(mapCtx, in.GetEncryptionState())
+	out.Etag = direct.LazyPtr(in.GetEtag())
 	out.FailureDetails = EncryptionConfig_FailureDetailsObservedState_FromProto(mapCtx, in.GetFailureDetails())
 	return out
 }
@@ -2033,6 +2034,7 @@ func DataplexEncryptionConfigObservedState_ToProto(mapCtx *direct.MapContext, in
 	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
 	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
 	out.EncryptionState = direct.Enum_ToProto[pb.EncryptionConfig_EncryptionState](mapCtx, in.EncryptionState)
+	out.Etag = direct.ValueOf(in.Etag)
 	out.FailureDetails = EncryptionConfig_FailureDetailsObservedState_ToProto(mapCtx, in.FailureDetails)
 	return out
 }
@@ -2043,8 +2045,9 @@ func DataplexEncryptionConfigSpec_FromProto(mapCtx *direct.MapContext, in *pb.En
 	}
 	out := &krm.DataplexEncryptionConfigSpec{}
 	// MISSING: Name
-	out.Key = direct.LazyPtr(in.GetKey())
-	out.Etag = direct.LazyPtr(in.GetEtag())
+	if in.GetKey() != "" {
+		out.KeyRef = &krmkmsv1beta1.KMSCryptoKeyRef{External: in.GetKey()}
+	}
 	out.EnableMetastoreEncryption = direct.LazyPtr(in.GetEnableMetastoreEncryption())
 	return out
 }
@@ -2055,8 +2058,9 @@ func DataplexEncryptionConfigSpec_ToProto(mapCtx *direct.MapContext, in *krm.Dat
 	}
 	out := &pb.EncryptionConfig{}
 	// MISSING: Name
-	out.Key = direct.ValueOf(in.Key)
-	out.Etag = direct.ValueOf(in.Etag)
+	if in.KeyRef != nil {
+		out.Key = in.KeyRef.External
+	}
 	out.EnableMetastoreEncryption = direct.ValueOf(in.EnableMetastoreEncryption)
 	return out
 }

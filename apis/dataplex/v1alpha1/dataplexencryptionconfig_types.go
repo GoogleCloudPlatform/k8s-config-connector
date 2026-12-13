@@ -20,6 +20,7 @@
 package v1alpha1
 
 import (
+	kmsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/kms/v1beta1"
 	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -39,15 +40,13 @@ type DataplexEncryptionConfigSpec struct {
 
 	// The DataplexEncryptionConfig name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
-	// Optional. If a key is chosen, it means that the customer is using CMEK.
+
+	// Optional. The Cloud KMS key to use for encryption.
+	//  If a key is chosen, it means that the customer is using CMEK.
 	//  If a key is not chosen, it means that the customer is using Google managed
 	//  encryption.
 	// +kcc:proto:field=google.cloud.dataplex.v1.EncryptionConfig.key
-	Key *string `json:"key,omitempty"`
-
-	// Etag of the EncryptionConfig. This is a strong etag.
-	// +kcc:proto:field=google.cloud.dataplex.v1.EncryptionConfig.etag
-	Etag *string `json:"etag,omitempty"`
+	KeyRef *kmsv1beta1.KMSCryptoKeyRef `json:"keyRef,omitempty"`
 
 	// Optional. Represent the state of CMEK opt-in for metastore.
 	// +kcc:proto:field=google.cloud.dataplex.v1.EncryptionConfig.enable_metastore_encryption
@@ -88,6 +87,10 @@ type DataplexEncryptionConfigObservedState struct {
 	// Output only. Details of the failure if anything related to Cmek db fails.
 	// +kcc:proto:field=google.cloud.dataplex.v1.EncryptionConfig.failure_details
 	FailureDetails *EncryptionConfig_FailureDetailsObservedState `json:"failureDetails,omitempty"`
+
+	// Etag of the EncryptionConfig. This is a strong etag.
+	// +kcc:proto:field=google.cloud.dataplex.v1.EncryptionConfig.etag
+	Etag *string `json:"etag,omitempty"`
 }
 
 // +genclient

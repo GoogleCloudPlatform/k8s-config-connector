@@ -150,19 +150,33 @@ entries:
     group: dataplex.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
-    status: open
+    status: resolved
+    resolution: edited
+    note: triaged all entries; kept organizationRef and location since parent is organizations/{organization}/locations/{location}, moved etag from spec to observedState, converted key to keyRef (*kmsv1beta1.KMSCryptoKeyRef)
   - kind: DataplexEncryptionConfig
     group: dataplex.cnrm.cloud.google.com
     field: .spec.etag
     reason: etag-in-spec
     detail: etag was generated in the Spec because the proto does not mark it OUTPUT_ONLY; confirm whether it belongs in status.observedState
-    status: open
+    status: resolved
+    resolution: edited
+    note: moved etag from spec to status.observedState
+  - kind: DataplexEncryptionConfig
+    group: dataplex.cnrm.cloud.google.com
+    field: .spec.key
+    reason: authoritative-proto-reference
+    detail: the field references a Cloud KMS CryptoKey; converted to keyRef (*kmsv1beta1.KMSCryptoKeyRef)
+    status: resolved
+    resolution: edited
+    note: converted key to keyRef (*kmsv1beta1.KMSCryptoKeyRef)
   - kind: DataplexEncryptionConfig
     group: dataplex.cnrm.cloud.google.com
     field: .spec.location
     reason: location-or-parent-ref
     detail: the parent is organizations/{organization}/locations/{location}, and no shared reference type covers it yet; keep location unless one is added
-    status: open
+    status: resolved
+    resolution: accepted
+    note: kept organizationRef and location since parent is organizations/{organization}/locations/{location} and no shared reference type exists
   - kind: DataplexEntity
     group: dataplex.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
