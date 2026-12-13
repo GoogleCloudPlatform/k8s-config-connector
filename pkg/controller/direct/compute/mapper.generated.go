@@ -3727,77 +3727,47 @@ func ComputeInterconnectGroupSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in
 	// MISSING: Name
 	return out
 }
-
-/* found existing non-generated mapping function "ComputeInterconnectObservedState_v1alpha1_FromProto", skipping
 func ComputeInterconnectObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Interconnect) *krmcomputev1alpha1.ComputeInterconnectObservedState {
 	if in == nil {
 		return nil
 	}
 	out := &krmcomputev1alpha1.ComputeInterconnectObservedState{}
-	// MISSING: AaiEnabled
-	// MISSING: ApplicationAwareInterconnect
-	out.AvailableFeatures = in.AvailableFeatures
-	out.CircuitInfos = direct.Slice_FromProto(mapCtx, in.CircuitInfos, InterconnectCircuitInfo_v1alpha1_FromProto)
 	out.CreationTimestamp = in.CreationTimestamp
-	out.ExpectedOutages = direct.Slice_FromProto(mapCtx, in.ExpectedOutages, InterconnectOutageNotification_v1alpha1_FromProto)
-	out.GoogleIPAddress = in.GoogleIpAddress
-	out.GoogleReferenceID = in.GoogleReferenceId
 	out.ID = in.Id
-	out.InterconnectAttachments = in.InterconnectAttachments
-	// MISSING: InterconnectGroups
 	out.Kind = in.Kind
 	// MISSING: Name
-	out.OperationalStatus = in.OperationalStatus
-	out.PeerIPAddress = in.PeerIpAddress
-	out.ProvisionedLinkCount = in.ProvisionedLinkCount
-	out.SatisfiesPzs = in.SatisfiesPzs
 	out.SelfLink = in.SelfLink
-	out.State = in.State
 	return out
 }
-*/
-
-/* found existing non-generated mapping function "ComputeInterconnectObservedState_v1alpha1_ToProto", skipping
 func ComputeInterconnectObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeInterconnectObservedState) *pb.Interconnect {
 	if in == nil {
 		return nil
 	}
 	out := &pb.Interconnect{}
-	// MISSING: AaiEnabled
-	// MISSING: ApplicationAwareInterconnect
-	out.AvailableFeatures = in.AvailableFeatures
-	out.CircuitInfos = direct.Slice_ToProto(mapCtx, in.CircuitInfos, InterconnectCircuitInfo_v1alpha1_ToProto)
 	out.CreationTimestamp = in.CreationTimestamp
-	out.ExpectedOutages = direct.Slice_ToProto(mapCtx, in.ExpectedOutages, InterconnectOutageNotification_v1alpha1_ToProto)
-	out.GoogleIpAddress = in.GoogleIPAddress
-	out.GoogleReferenceId = in.GoogleReferenceID
 	out.Id = in.ID
-	out.InterconnectAttachments = in.InterconnectAttachments
-	// MISSING: InterconnectGroups
 	out.Kind = in.Kind
 	// MISSING: Name
-	out.OperationalStatus = in.OperationalStatus
-	out.PeerIpAddress = in.PeerIPAddress
-	out.ProvisionedLinkCount = in.ProvisionedLinkCount
-	out.SatisfiesPzs = in.SatisfiesPzs
 	out.SelfLink = in.SelfLink
-	out.State = in.State
 	return out
 }
-*/
-
-/* found existing non-generated mapping function "ComputeInterconnectSpec_v1alpha1_FromProto", skipping
 func ComputeInterconnectSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Interconnect) *krmcomputev1alpha1.ComputeInterconnectSpec {
 	if in == nil {
 		return nil
 	}
 	out := &krmcomputev1alpha1.ComputeInterconnectSpec{}
-	// MISSING: AaiEnabled
+	out.AaiEnabled = in.AaiEnabled
 	out.AdminEnabled = in.AdminEnabled
-	// MISSING: ApplicationAwareInterconnect
+	out.ApplicationAwareInterconnect = InterconnectApplicationAwareInterconnect_v1alpha1_FromProto(mapCtx, in.GetApplicationAwareInterconnect())
+	out.AvailableFeatures = in.AvailableFeatures
+	out.CircuitInfos = direct.Slice_FromProto(mapCtx, in.CircuitInfos, InterconnectCircuitInfo_v1alpha1_FromProto)
 	out.CustomerName = in.CustomerName
 	out.Description = in.Description
-	// MISSING: InterconnectGroups
+	out.ExpectedOutages = direct.Slice_FromProto(mapCtx, in.ExpectedOutages, InterconnectOutageNotification_v1alpha1_FromProto)
+	out.GoogleIPAddress = in.GoogleIpAddress
+	out.GoogleReferenceID = in.GoogleReferenceId
+	out.InterconnectAttachments = in.InterconnectAttachments
+	out.InterconnectGroups = in.InterconnectGroups
 	out.InterconnectType = in.InterconnectType
 	out.LabelFingerprint = in.LabelFingerprint
 	out.Labels = in.Labels
@@ -3807,42 +3777,52 @@ func ComputeInterconnectSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *p
 	out.MacsecEnabled = in.MacsecEnabled
 	// MISSING: Name
 	out.NocContactEmail = in.NocContactEmail
+	out.OperationalStatus = in.OperationalStatus
+	out.PeerIPAddress = in.PeerIpAddress
+	out.ProvisionedLinkCount = in.ProvisionedLinkCount
 	out.RemoteLocation = in.RemoteLocation
 	out.RequestedFeatures = in.RequestedFeatures
 	out.RequestedLinkCount = in.RequestedLinkCount
+	out.SatisfiesPzs = in.SatisfiesPzs
+	out.State = in.State
 	return out
 }
-*/
-
-/*
-found existing non-generated mapping function "ComputeInterconnectSpec_v1alpha1_ToProto", skipping
-
-	func ComputeInterconnectSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeInterconnectSpec) *pb.Interconnect {
-		if in == nil {
-			return nil
-		}
-		out := &pb.Interconnect{}
-		// MISSING: AaiEnabled
-		out.AdminEnabled = in.AdminEnabled
-		// MISSING: ApplicationAwareInterconnect
-		out.CustomerName = in.CustomerName
-		out.Description = in.Description
-		// MISSING: InterconnectGroups
-		out.InterconnectType = in.InterconnectType
-		out.LabelFingerprint = in.LabelFingerprint
-		out.Labels = in.Labels
-		out.LinkType = in.LinkType
-		out.Location = in.Location
-		out.Macsec = InterconnectMacsec_v1alpha1_ToProto(mapCtx, in.Macsec)
-		out.MacsecEnabled = in.MacsecEnabled
-		// MISSING: Name
-		out.NocContactEmail = in.NocContactEmail
-		out.RemoteLocation = in.RemoteLocation
-		out.RequestedFeatures = in.RequestedFeatures
-		out.RequestedLinkCount = in.RequestedLinkCount
-		return out
+func ComputeInterconnectSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeInterconnectSpec) *pb.Interconnect {
+	if in == nil {
+		return nil
 	}
-*/
+	out := &pb.Interconnect{}
+	out.AaiEnabled = in.AaiEnabled
+	out.AdminEnabled = in.AdminEnabled
+	out.ApplicationAwareInterconnect = InterconnectApplicationAwareInterconnect_v1alpha1_ToProto(mapCtx, in.ApplicationAwareInterconnect)
+	out.AvailableFeatures = in.AvailableFeatures
+	out.CircuitInfos = direct.Slice_ToProto(mapCtx, in.CircuitInfos, InterconnectCircuitInfo_v1alpha1_ToProto)
+	out.CustomerName = in.CustomerName
+	out.Description = in.Description
+	out.ExpectedOutages = direct.Slice_ToProto(mapCtx, in.ExpectedOutages, InterconnectOutageNotification_v1alpha1_ToProto)
+	out.GoogleIpAddress = in.GoogleIPAddress
+	out.GoogleReferenceId = in.GoogleReferenceID
+	out.InterconnectAttachments = in.InterconnectAttachments
+	out.InterconnectGroups = in.InterconnectGroups
+	out.InterconnectType = in.InterconnectType
+	out.LabelFingerprint = in.LabelFingerprint
+	out.Labels = in.Labels
+	out.LinkType = in.LinkType
+	out.Location = in.Location
+	out.Macsec = InterconnectMacsec_v1alpha1_ToProto(mapCtx, in.Macsec)
+	out.MacsecEnabled = in.MacsecEnabled
+	// MISSING: Name
+	out.NocContactEmail = in.NocContactEmail
+	out.OperationalStatus = in.OperationalStatus
+	out.PeerIpAddress = in.PeerIPAddress
+	out.ProvisionedLinkCount = in.ProvisionedLinkCount
+	out.RemoteLocation = in.RemoteLocation
+	out.RequestedFeatures = in.RequestedFeatures
+	out.RequestedLinkCount = in.RequestedLinkCount
+	out.SatisfiesPzs = in.SatisfiesPzs
+	out.State = in.State
+	return out
+}
 func ComputeLicenseObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.License) *krmcomputev1alpha1.ComputeLicenseObservedState {
 	if in == nil {
 		return nil
@@ -8427,6 +8407,76 @@ func InstantSnapshotResourceStatus_v1alpha1_ToProto(mapCtx *direct.MapContext, i
 	}
 	out := &pb.InstantSnapshotResourceStatus{}
 	out.StorageSizeBytes = in.StorageSizeBytes
+	return out
+}
+func InterconnectApplicationAwareInterconnect_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InterconnectApplicationAwareInterconnect) *krmcomputev1alpha1.InterconnectApplicationAwareInterconnect {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.InterconnectApplicationAwareInterconnect{}
+	out.BandwidthPercentagePolicy = InterconnectApplicationAwareInterconnectBandwidthPercentagePolicy_v1alpha1_FromProto(mapCtx, in.GetBandwidthPercentagePolicy())
+	out.ProfileDescription = in.ProfileDescription
+	out.ShapeAveragePercentages = direct.Slice_FromProto(mapCtx, in.ShapeAveragePercentages, InterconnectApplicationAwareInterconnectBandwidthPercentage_v1alpha1_FromProto)
+	out.StrictPriorityPolicy = InterconnectApplicationAwareInterconnectStrictPriorityPolicy_v1alpha1_FromProto(mapCtx, in.GetStrictPriorityPolicy())
+	return out
+}
+func InterconnectApplicationAwareInterconnect_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.InterconnectApplicationAwareInterconnect) *pb.InterconnectApplicationAwareInterconnect {
+	if in == nil {
+		return nil
+	}
+	out := &pb.InterconnectApplicationAwareInterconnect{}
+	out.BandwidthPercentagePolicy = InterconnectApplicationAwareInterconnectBandwidthPercentagePolicy_v1alpha1_ToProto(mapCtx, in.BandwidthPercentagePolicy)
+	out.ProfileDescription = in.ProfileDescription
+	out.ShapeAveragePercentages = direct.Slice_ToProto(mapCtx, in.ShapeAveragePercentages, InterconnectApplicationAwareInterconnectBandwidthPercentage_v1alpha1_ToProto)
+	out.StrictPriorityPolicy = InterconnectApplicationAwareInterconnectStrictPriorityPolicy_v1alpha1_ToProto(mapCtx, in.StrictPriorityPolicy)
+	return out
+}
+func InterconnectApplicationAwareInterconnectBandwidthPercentage_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InterconnectApplicationAwareInterconnectBandwidthPercentage) *krmcomputev1alpha1.InterconnectApplicationAwareInterconnectBandwidthPercentage {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.InterconnectApplicationAwareInterconnectBandwidthPercentage{}
+	out.Percentage = in.Percentage
+	out.TrafficClass = in.TrafficClass
+	return out
+}
+func InterconnectApplicationAwareInterconnectBandwidthPercentage_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.InterconnectApplicationAwareInterconnectBandwidthPercentage) *pb.InterconnectApplicationAwareInterconnectBandwidthPercentage {
+	if in == nil {
+		return nil
+	}
+	out := &pb.InterconnectApplicationAwareInterconnectBandwidthPercentage{}
+	out.Percentage = in.Percentage
+	out.TrafficClass = in.TrafficClass
+	return out
+}
+func InterconnectApplicationAwareInterconnectBandwidthPercentagePolicy_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InterconnectApplicationAwareInterconnectBandwidthPercentagePolicy) *krmcomputev1alpha1.InterconnectApplicationAwareInterconnectBandwidthPercentagePolicy {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.InterconnectApplicationAwareInterconnectBandwidthPercentagePolicy{}
+	out.BandwidthPercentages = direct.Slice_FromProto(mapCtx, in.BandwidthPercentages, InterconnectApplicationAwareInterconnectBandwidthPercentage_v1alpha1_FromProto)
+	return out
+}
+func InterconnectApplicationAwareInterconnectBandwidthPercentagePolicy_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.InterconnectApplicationAwareInterconnectBandwidthPercentagePolicy) *pb.InterconnectApplicationAwareInterconnectBandwidthPercentagePolicy {
+	if in == nil {
+		return nil
+	}
+	out := &pb.InterconnectApplicationAwareInterconnectBandwidthPercentagePolicy{}
+	out.BandwidthPercentages = direct.Slice_ToProto(mapCtx, in.BandwidthPercentages, InterconnectApplicationAwareInterconnectBandwidthPercentage_v1alpha1_ToProto)
+	return out
+}
+func InterconnectApplicationAwareInterconnectStrictPriorityPolicy_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InterconnectApplicationAwareInterconnectStrictPriorityPolicy) *krmcomputev1alpha1.InterconnectApplicationAwareInterconnectStrictPriorityPolicy {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.InterconnectApplicationAwareInterconnectStrictPriorityPolicy{}
+	return out
+}
+func InterconnectApplicationAwareInterconnectStrictPriorityPolicy_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.InterconnectApplicationAwareInterconnectStrictPriorityPolicy) *pb.InterconnectApplicationAwareInterconnectStrictPriorityPolicy {
+	if in == nil {
+		return nil
+	}
+	out := &pb.InterconnectApplicationAwareInterconnectStrictPriorityPolicy{}
 	return out
 }
 func InterconnectAttachmentGroupAttachment_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InterconnectAttachmentGroupAttachment) *krmcomputev1alpha1.InterconnectAttachmentGroupAttachment {

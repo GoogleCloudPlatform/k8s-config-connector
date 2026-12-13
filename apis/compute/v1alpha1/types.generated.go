@@ -1882,7 +1882,6 @@ type Interconnect struct {
 }
 */
 
-/* unreachable type InterconnectApplicationAwareInterconnect
 // +kcc:proto=google.cloud.compute.v1.InterconnectApplicationAwareInterconnect
 type InterconnectApplicationAwareInterconnect struct {
 	// +kcc:proto:field=google.cloud.compute.v1.InterconnectApplicationAwareInterconnect.bandwidth_percentage_policy
@@ -1899,9 +1898,7 @@ type InterconnectApplicationAwareInterconnect struct {
 	// +kcc:proto:field=google.cloud.compute.v1.InterconnectApplicationAwareInterconnect.strict_priority_policy
 	StrictPriorityPolicy *InterconnectApplicationAwareInterconnectStrictPriorityPolicy `json:"strictPriorityPolicy,omitempty"`
 }
-*/
 
-/* unreachable type InterconnectApplicationAwareInterconnectBandwidthPercentage
 // +kcc:proto=google.cloud.compute.v1.InterconnectApplicationAwareInterconnectBandwidthPercentage
 type InterconnectApplicationAwareInterconnectBandwidthPercentage struct {
 	// Bandwidth percentage for a specific traffic class.
@@ -1913,22 +1910,17 @@ type InterconnectApplicationAwareInterconnectBandwidthPercentage struct {
 	// +kcc:proto:field=google.cloud.compute.v1.InterconnectApplicationAwareInterconnectBandwidthPercentage.traffic_class
 	TrafficClass *string `json:"trafficClass,omitempty"`
 }
-*/
 
-/* unreachable type InterconnectApplicationAwareInterconnectBandwidthPercentagePolicy
 // +kcc:proto=google.cloud.compute.v1.InterconnectApplicationAwareInterconnectBandwidthPercentagePolicy
 type InterconnectApplicationAwareInterconnectBandwidthPercentagePolicy struct {
 	// Specify bandwidth percentages for various traffic classes for queuing type Bandwidth Percent.
 	// +kcc:proto:field=google.cloud.compute.v1.InterconnectApplicationAwareInterconnectBandwidthPercentagePolicy.bandwidth_percentages
 	BandwidthPercentages []InterconnectApplicationAwareInterconnectBandwidthPercentage `json:"bandwidthPercentages,omitempty"`
 }
-*/
 
-/* unreachable type InterconnectApplicationAwareInterconnectStrictPriorityPolicy
 // +kcc:proto=google.cloud.compute.v1.InterconnectApplicationAwareInterconnectStrictPriorityPolicy
 type InterconnectApplicationAwareInterconnectStrictPriorityPolicy struct {
 }
-*/
 
 /* found existing non-generated go type with proto tag "google.cloud.compute.v1.InterconnectAttachmentGroup", skipping
 
@@ -5479,6 +5471,28 @@ type InstantSnapshotGroupObservedState struct {
 	// Output only. [Output Only] Server-defined URL for this resource's resource id.
 	// +kcc:proto:field=google.cloud.compute.v1.InstantSnapshotGroup.self_link_with_id
 	SelfLinkWithID *string `json:"selfLinkWithID,omitempty"`
+}
+*/
+
+/* found existing non-generated go type with proto tag "google.cloud.compute.v1.Interconnect", skipping
+
+// +kcc:observedstate:proto=google.cloud.compute.v1.Interconnect
+type InterconnectObservedState struct {
+	// [Output Only] Creation timestamp in RFC3339 text format.
+	// +kcc:proto:field=google.cloud.compute.v1.Interconnect.creation_timestamp
+	CreationTimestamp *string `json:"creationTimestamp,omitempty"`
+
+	// [Output Only] The unique identifier for the resource. This identifier is defined by the server.
+	// +kcc:proto:field=google.cloud.compute.v1.Interconnect.id
+	ID *uint64 `json:"id,omitempty"`
+
+	// [Output Only] Type of the resource. Always compute#interconnect for interconnects.
+	// +kcc:proto:field=google.cloud.compute.v1.Interconnect.kind
+	Kind *string `json:"kind,omitempty"`
+
+	// [Output Only] Server-defined URL for the resource.
+	// +kcc:proto:field=google.cloud.compute.v1.Interconnect.self_link
+	SelfLink *string `json:"selfLink,omitempty"`
 }
 */
 
