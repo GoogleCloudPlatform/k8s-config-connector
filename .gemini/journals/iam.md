@@ -9,6 +9,7 @@
 
 ## Direct Controller Notes
 - `IAMPolicyBinding`: Generated direct controller (`iampolicybinding_controller.go`), fuzzer (`iampolicybinding_fuzzer.generated.go`), and mappers (`iampolicybinding_mapper.go`) via `controllerbuilder generate-controller` and `generate-fuzzer --prepopulate-resource`. The fuzzer passes 200/200 seeds without errors.
+- `IAMAccessPolicy`: Generated direct controller (`iamaccesspolicy_controller.go`), fuzzer (`iamaccesspolicy_fuzzer.generated.go`), and mappers (`iamaccesspolicy_mapper.go`) via `controllerbuilder generate-controller` and `generate-fuzzer --prepopulate-resource`. The fuzzer passes 200/200 seeds without errors. When testing against real GCP, IAM validates that principals actually exist (or are recognized identifiers like `principalSet://goog/public:all` in `DENY` rules), and that CEL conditions compile against supported namespaces (`eventarc.googleapis.com`). Recorded minimal and maximal golden files against real GCP.
 
 ## MockGCP Notes
 - `IAMPolicyBinding`: Implemented MockGCP support for `PolicyBindings` and `PrincipalAccessBoundaryPolicies` (`google.iam.v3`) under `mockgcp/mockiam/`, as well as `workloadIdentityPools` support (`google.iam.v1`). Generated grpc-gateway bindings for `google.iam.v3` protobuf services. Aligned mock behavior with real GCP golden logs using `StartLRO` for asynchronous operations.
