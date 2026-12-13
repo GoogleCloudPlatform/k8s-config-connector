@@ -22,4 +22,11 @@
 - **Solution**: Passed `--allow-non-declarative` to `generate-types` in `apis/dataproc/generate.sh`. The proto resource pattern is `projects/{project}/regions/{region}/clusters/{cluster}/nodeGroups/{node_group}`, which makes it a child of a Dataproc cluster.
 - **Impact**: Future steps will handle parent cluster resolution during judgement queue triage (Step 1b).
 
+### [2026-12-13] DataprocNodeGroup Judgement Queue Triage and Parent Cluster Reference
+- **Context**: Triaging judgement queue and finalizing KRM types and identity for DataprocNodeGroup (Issue 18184).
+- **Problem**: DataprocNodeGroup is a child resource under `projects/{project}/regions/{region}/clusters/{cluster}/nodeGroups/{node_group}`. Initial scaffolding had `projectRef` and `location` in `Spec`, leaving parent reference and identity resolution open.
+- **Solution**: Replaced `projectRef` and `location` with a single immutable `parentRef *dataprocv1beta1.DataprocClusterRef`. Preserved `labels map[string]string` in `Spec` per greenfield direct resource review requirements. Resolved all 4 judgement queue entries in `apis/dataproc/judgement_queue.yaml`.
+- **Impact**: `controllerbuilder generate-identity` parses identity from `spec.parentRef.Normalize(...)` plus `resourceID`. All apichecks, identity conformance, and mapper round-trip fuzz tests pass.
+
+
 
