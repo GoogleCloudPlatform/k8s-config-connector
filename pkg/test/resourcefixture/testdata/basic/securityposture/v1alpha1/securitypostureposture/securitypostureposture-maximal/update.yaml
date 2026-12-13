@@ -8,9 +8,6 @@ spec:
   location: global
   state: DRAFT
   description: "Updated maximal security posture description"
-  annotations:
-    owner: "security-team-updated"
-    environment: "staging"
   policySets:
     - policySetID: set-1
       description: "Updated policy set description"

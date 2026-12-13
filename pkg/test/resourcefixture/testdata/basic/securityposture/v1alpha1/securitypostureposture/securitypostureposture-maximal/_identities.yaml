@@ -1,0 +1,6 @@
+- caisURL: //securityposture.googleapis.com/organizations/${TEST_ORG_ID}/locations/global/postures/posture-max-${uniqueId}
+  group: securityposture.cnrm.cloud.google.com
+  kind: SecurityposturePosture
+  name: posture-max-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1

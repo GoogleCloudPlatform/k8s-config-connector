@@ -8,9 +8,6 @@ spec:
   location: global
   state: DRAFT
   description: "Maximal security posture description"
-  annotations:
-    owner: "security-team"
-    environment: "test"
   policySets:
     - policySetID: set-1
       description: "Policy set for BigQuery and Security Health Analytics"

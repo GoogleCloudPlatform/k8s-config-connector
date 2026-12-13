@@ -1,0 +1,456 @@
+# Phase: CREATE
+GET https://securityposture.googleapis.com/v1/organizations/${organizationID}/locations/global/postures/posture-max-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=organizations%2F${organizationID}%2Flocations%2Fglobal%2Fpostures%2Fposture-max-${uniqueId}
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "Resource 'organizations/${organizationID}/locations/global/postures/posture-max-${uniqueId}' was not found",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://securityposture.googleapis.com/v1/organizations/${organizationID}/locations/global/postures?%24alt=json%3Benum-encoding%3Dint&postureId=posture-max-${uniqueId}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: parent=organizations%2F${organizationID}%2Flocations%2Fglobal
+
+{
+  "description": "Maximal security posture description",
+  "policySets": [
+    {
+      "description": "Policy set for BigQuery and Security Health Analytics",
+      "policies": [
+        {
+          "complianceStandards": [
+            {
+              "control": "1.1",
+              "standard": "CIS-Google-Cloud-Computing-Foundations-Benchmark"
+            }
+          ],
+          "constraint": {
+            "securityHealthAnalyticsModule": {
+              "moduleEnablementState": 1,
+              "moduleName": "BIGQUERY_TABLE_CMEK_DISABLED"
+            }
+          },
+          "description": "Ensure BigQuery table CMEK is enabled",
+          "policyId": "policy-sha-1"
+        }
+      ],
+      "policySetId": "set-1"
+    }
+  ],
+  "state": 2
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": false,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.securityposture.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
+    "target": "organizations/${organizationID}/locations/global/postures/posture-max-${uniqueId}",
+    "verb": "create"
+  },
+  "name": "organizations/${organizationID}/locations/global/operations/${operationID}"
+}
+
+---
+
+GET https://securityposture.googleapis.com/v1/organizations/${organizationID}/locations/global/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=organizations%2F${organizationID}%2Flocations%2Fglobal%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.securityposture.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
+    "target": "organizations/${organizationID}/locations/global/postures/posture-max-${uniqueId}",
+    "verb": "create"
+  },
+  "name": "organizations/${organizationID}/locations/global/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.cloud.securityposture.v1.Posture",
+    "categories": [
+      "GCP"
+    ],
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "description": "Maximal security posture description",
+    "etag": "abcdef0123A=",
+    "name": "organizations/${organizationID}/locations/global/postures/posture-max-${uniqueId}",
+    "policySets": [
+      {
+        "description": "Policy set for BigQuery and Security Health Analytics",
+        "policies": [
+          {
+            "complianceStandards": [
+              {
+                "control": "1.1",
+                "standard": "CIS-Google-Cloud-Computing-Foundations-Benchmark"
+              }
+            ],
+            "constraint": {
+              "securityHealthAnalyticsModule": {
+                "moduleEnablementState": "ENABLED",
+                "moduleName": "BIGQUERY_TABLE_CMEK_DISABLED"
+              }
+            },
+            "description": "Ensure BigQuery table CMEK is enabled",
+            "findingCategory": "BIGQUERY_TABLE_CMEK_DISABLED",
+            "policyId": "policy-sha-1"
+          }
+        ],
+        "policySetId": "set-1"
+      }
+    ],
+    "postureType": "SECURITY_POSTURE",
+    "revisionId": "revision-id-placeholder",
+    "state": "DRAFT",
+    "updateTime": "2024-04-01T12:34:56.123456Z"
+  }
+}
+
+---
+
+# Phase: UPDATE
+GET https://securityposture.googleapis.com/v1/organizations/${organizationID}/locations/global/postures/posture-max-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=organizations%2F${organizationID}%2Flocations%2Fglobal%2Fpostures%2Fposture-max-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "categories": [
+    3
+  ],
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "description": "Maximal security posture description",
+  "etag": "abcdef0123A=",
+  "name": "organizations/${organizationID}/locations/global/postures/posture-max-${uniqueId}",
+  "policySets": [
+    {
+      "description": "Policy set for BigQuery and Security Health Analytics",
+      "policies": [
+        {
+          "complianceStandards": [
+            {
+              "control": "1.1",
+              "standard": "CIS-Google-Cloud-Computing-Foundations-Benchmark"
+            }
+          ],
+          "constraint": {
+            "securityHealthAnalyticsModule": {
+              "moduleEnablementState": 1,
+              "moduleName": "BIGQUERY_TABLE_CMEK_DISABLED"
+            }
+          },
+          "description": "Ensure BigQuery table CMEK is enabled",
+          "policyId": "policy-sha-1"
+        }
+      ],
+      "policySetId": "set-1"
+    }
+  ],
+  "revisionId": "revision-id-placeholder",
+  "state": 2,
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+PATCH https://securityposture.googleapis.com/v1/organizations/${organizationID}/locations/global/postures/posture-max-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&revisionId=82338968&updateMask=description%2CpolicySets
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: posture.name=organizations%2F${organizationID}%2Flocations%2Fglobal%2Fpostures%2Fposture-max-${uniqueId}
+
+{
+  "description": "Updated maximal security posture description",
+  "name": "organizations/${organizationID}/locations/global/postures/posture-max-${uniqueId}",
+  "policySets": [
+    {
+      "description": "Updated policy set description",
+      "policies": [
+        {
+          "complianceStandards": [
+            {
+              "control": "1.2",
+              "standard": "CIS-Google-Cloud-Computing-Foundations-Benchmark"
+            }
+          ],
+          "constraint": {
+            "securityHealthAnalyticsModule": {
+              "moduleEnablementState": 2,
+              "moduleName": "BIGQUERY_TABLE_CMEK_DISABLED"
+            }
+          },
+          "description": "Updated ensure BigQuery table CMEK is enabled",
+          "policyId": "policy-sha-1"
+        }
+      ],
+      "policySetId": "set-1"
+    }
+  ],
+  "state": 2
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": false,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.securityposture.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
+    "target": "organizations/${organizationID}/locations/global/postures/posture-max-${uniqueId}",
+    "verb": "update"
+  },
+  "name": "organizations/${organizationID}/locations/global/operations/${operationID}"
+}
+
+---
+
+GET https://securityposture.googleapis.com/v1/organizations/${organizationID}/locations/global/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=organizations%2F${organizationID}%2Flocations%2Fglobal%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.securityposture.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
+    "target": "organizations/${organizationID}/locations/global/postures/posture-max-${uniqueId}",
+    "verb": "update"
+  },
+  "name": "organizations/${organizationID}/locations/global/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.cloud.securityposture.v1.Posture",
+    "categories": [
+      "GCP"
+    ],
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "description": "Updated maximal security posture description",
+    "etag": "abcdef0123A=",
+    "name": "organizations/${organizationID}/locations/global/postures/posture-max-${uniqueId}",
+    "policySets": [
+      {
+        "description": "Updated policy set description",
+        "policies": [
+          {
+            "complianceStandards": [
+              {
+                "control": "1.2",
+                "standard": "CIS-Google-Cloud-Computing-Foundations-Benchmark"
+              }
+            ],
+            "constraint": {
+              "securityHealthAnalyticsModule": {
+                "moduleEnablementState": "DISABLED",
+                "moduleName": "BIGQUERY_TABLE_CMEK_DISABLED"
+              }
+            },
+            "description": "Updated ensure BigQuery table CMEK is enabled",
+            "findingCategory": "BIGQUERY_TABLE_CMEK_DISABLED",
+            "policyId": "policy-sha-1"
+          }
+        ],
+        "policySetId": "set-1"
+      }
+    ],
+    "postureType": "SECURITY_POSTURE",
+    "revisionId": "revision-id-placeholder",
+    "state": "DRAFT",
+    "updateTime": "2024-04-01T12:34:56.123456Z"
+  }
+}
+
+---
+
+# Phase: DELETE
+GET https://securityposture.googleapis.com/v1/organizations/${organizationID}/locations/global/postures/posture-max-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=organizations%2F${organizationID}%2Flocations%2Fglobal%2Fpostures%2Fposture-max-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "categories": [
+    3
+  ],
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "description": "Updated maximal security posture description",
+  "etag": "abcdef0123A=",
+  "name": "organizations/${organizationID}/locations/global/postures/posture-max-${uniqueId}",
+  "policySets": [
+    {
+      "description": "Updated policy set description",
+      "policies": [
+        {
+          "complianceStandards": [
+            {
+              "control": "1.2",
+              "standard": "CIS-Google-Cloud-Computing-Foundations-Benchmark"
+            }
+          ],
+          "constraint": {
+            "securityHealthAnalyticsModule": {
+              "moduleEnablementState": 2,
+              "moduleName": "BIGQUERY_TABLE_CMEK_DISABLED"
+            }
+          },
+          "description": "Updated ensure BigQuery table CMEK is enabled",
+          "policyId": "policy-sha-1"
+        }
+      ],
+      "policySetId": "set-1"
+    }
+  ],
+  "revisionId": "revision-id-placeholder",
+  "state": 2,
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+DELETE https://securityposture.googleapis.com/v1/organizations/${organizationID}/locations/global/postures/posture-max-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=organizations%2F${organizationID}%2Flocations%2Fglobal%2Fpostures%2Fposture-max-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": false,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.securityposture.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
+    "target": "organizations/${organizationID}/locations/global/postures/posture-max-${uniqueId}",
+    "verb": "delete"
+  },
+  "name": "organizations/${organizationID}/locations/global/operations/${operationID}"
+}
+
+---
+
+GET https://securityposture.googleapis.com/v1/organizations/${organizationID}/locations/global/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=organizations%2F${organizationID}%2Flocations%2Fglobal%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.securityposture.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
+    "target": "organizations/${organizationID}/locations/global/postures/posture-max-${uniqueId}",
+    "verb": "delete"
+  },
+  "name": "organizations/${organizationID}/locations/global/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.protobuf.Empty"
+  }
+}
