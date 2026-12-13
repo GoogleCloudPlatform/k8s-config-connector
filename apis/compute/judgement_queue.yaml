@@ -1243,6 +1243,160 @@ entries:
     status: resolved
     resolution: edited
     note: confirmed output-only per proto comment and moved to status.observedState.zone
+  - kind: ComputeInterconnect
+    group: compute.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: open
+  - kind: ComputeInterconnect
+    group: compute.cnrm.cloud.google.com
+    reason: verify-resource-docs-link
+    detail: the proto declares no google.api.resource pattern, so the page for this resource could not be derived; this is a guess at the API's REST reference, find the resource in it
+    status: open
+  - kind: ComputeInterconnect
+    group: compute.cnrm.cloud.google.com
+    field: .spec.circuitInfos[].customerDemarcID
+    reason: possible-reference-by-name
+    detail: the field name ends in ID/IDs; confirm whether it references another resource
+    status: open
+  - kind: ComputeInterconnect
+    group: compute.cnrm.cloud.google.com
+    field: .spec.circuitInfos[].googleCircuitID
+    reason: possible-reference-by-name
+    detail: the field name ends in ID/IDs; confirm whether it references another resource
+    status: open
+  - kind: ComputeInterconnect
+    group: compute.cnrm.cloud.google.com
+    field: .spec.circuitInfos[].googleDemarcID
+    reason: possible-reference-by-name
+    detail: the field name ends in ID/IDs; confirm whether it references another resource
+    status: open
+  - kind: ComputeInterconnect
+    group: compute.cnrm.cloud.google.com
+    field: .spec.googleReferenceID
+    reason: possible-reference-by-name
+    detail: the field name ends in ID/IDs; confirm whether it references another resource
+    status: open
+  - kind: ComputeInterconnect
+    group: compute.cnrm.cloud.google.com
+    field: .spec.interconnectGroups
+    reason: possible-reference-by-sibling
+    detail: the name matches ComputeInterconnectGroup, a resource this service declares; confirm whether it should be a reference
+    status: open
+  - kind: ComputeInterconnect
+    group: compute.cnrm.cloud.google.com
+    field: .spec.location
+    reason: location-or-parent-ref
+    detail: proto defines a location field in Spec; confirm whether it should be a reference, replaced by a parent reference, or kept as a plain string
+    status: open
+  - kind: ComputeInterconnect
+    group: compute.cnrm.cloud.google.com
+    field: .spec.location
+    reason: location-parent-unknown
+    detail: the proto declares no google.api.resource, so the parent shape is unknown; drop location if the resource is not regional
+    status: open
+  - kind: ComputeInterconnect
+    group: compute.cnrm.cloud.google.com
+    field: .spec.state
+    reason: possible-status-field-in-spec
+    detail: state was generated in the Spec because the proto does not mark it OUTPUT_ONLY; confirm whether it is user-configurable desired state, a duplicate of spec.resourceID, or belongs in status.observedState
+    status: open
+  - kind: ComputeInterconnect
+    group: compute.cnrm.cloud.google.com
+    field: .status.observedState.availableFeatures
+    reason: well-known-output-only-pattern-in-comment
+    detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.availableFeatures. Move the field to .status.observedState.availableFeatures if it is confirmed output only. Proto comment: [Output only] List of features available for this Interconnect connection, which can take one of the following values: - IF_MACSEC If present then the Interconnect connection is provisioned on MACsec capable hardware ports. If not present then the Interconnect connection is provisioned on non-MACsec capable ports and MACsec isn''t supported and enabling MACsec fails. Check the AvailableFeatures enum for the list of possible values.'
+    status: open
+  - kind: ComputeInterconnect
+    group: compute.cnrm.cloud.google.com
+    field: .status.observedState.circuitInfos
+    reason: well-known-output-only-pattern-in-comment
+    detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.circuitInfos. Move the field to .status.observedState.circuitInfos if it is confirmed output only. Proto comment: [Output Only] A list of CircuitInfo objects, that describe the individual circuits in this LAG.'
+    status: open
+  - kind: ComputeInterconnect
+    group: compute.cnrm.cloud.google.com
+    field: .status.observedState.creationTimestamp
+    reason: server-set-field-placed
+    detail: 'moved to ObservedState because its name is on the server-set allowlist, not because the proto says so: no field on this message carries field_behavior. Confirm GCP sets this field instead of a user'
+    status: open
+  - kind: ComputeInterconnect
+    group: compute.cnrm.cloud.google.com
+    field: .status.observedState.expectedOutages
+    reason: well-known-output-only-pattern-in-comment
+    detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.expectedOutages. Move the field to .status.observedState.expectedOutages if it is confirmed output only. Proto comment: [Output Only] A list of outages expected for this Interconnect.'
+    status: open
+  - kind: ComputeInterconnect
+    group: compute.cnrm.cloud.google.com
+    field: .status.observedState.googleIPAddress
+    reason: well-known-output-only-pattern-in-comment
+    detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.googleIPAddress. Move the field to .status.observedState.googleIPAddress if it is confirmed output only. Proto comment: [Output Only] IP address configured on the Google side of the Interconnect link. This can be used only for ping tests.'
+    status: open
+  - kind: ComputeInterconnect
+    group: compute.cnrm.cloud.google.com
+    field: .status.observedState.googleReferenceID
+    reason: well-known-output-only-pattern-in-comment
+    detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.googleReferenceID. Move the field to .status.observedState.googleReferenceID if it is confirmed output only. Proto comment: [Output Only] Google reference ID to be used when raising support tickets with Google or otherwise to debug backend connectivity issues.'
+    status: open
+  - kind: ComputeInterconnect
+    group: compute.cnrm.cloud.google.com
+    field: .status.observedState.id
+    reason: server-set-field-placed
+    detail: 'moved to ObservedState because its name is on the server-set allowlist, not because the proto says so: no field on this message carries field_behavior. Confirm GCP sets this field instead of a user'
+    status: open
+  - kind: ComputeInterconnect
+    group: compute.cnrm.cloud.google.com
+    field: .status.observedState.interconnectAttachments
+    reason: well-known-output-only-pattern-in-comment
+    detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.interconnectAttachments. Move the field to .status.observedState.interconnectAttachments if it is confirmed output only. Proto comment: [Output Only] A list of the URLs of all InterconnectAttachments configured to use this Interconnect.'
+    status: open
+  - kind: ComputeInterconnect
+    group: compute.cnrm.cloud.google.com
+    field: .status.observedState.interconnectGroups
+    reason: well-known-output-only-pattern-in-comment
+    detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.interconnectGroups. Move the field to .status.observedState.interconnectGroups if it is confirmed output only. Proto comment: [Output Only] URLs of InterconnectGroups that include this Interconnect. Order is arbitrary and items are unique.'
+    status: open
+  - kind: ComputeInterconnect
+    group: compute.cnrm.cloud.google.com
+    field: .status.observedState.kind
+    reason: server-set-field-placed
+    detail: 'moved to ObservedState because its name is on the server-set allowlist, not because the proto says so: no field on this message carries field_behavior. Confirm GCP sets this field instead of a user'
+    status: open
+  - kind: ComputeInterconnect
+    group: compute.cnrm.cloud.google.com
+    field: .status.observedState.operationalStatus
+    reason: well-known-output-only-pattern-in-comment
+    detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.operationalStatus. Move the field to .status.observedState.operationalStatus if it is confirmed output only. Proto comment: [Output Only] The current status of this Interconnect''s functionality, which can take one of the following values: - OS_ACTIVE: A valid Interconnect, which is turned up and is ready to use. Attachments may be provisioned on this Interconnect. - OS_UNPROVISIONED: An Interconnect that has not completed turnup. No attachments may be provisioned on this Interconnect. - OS_UNDER_MAINTENANCE: An Interconnect that is undergoing internal maintenance. No attachments may be provisioned or updated on this Interconnect. Check the OperationalStatus enum for the list of possible values.'
+    status: open
+  - kind: ComputeInterconnect
+    group: compute.cnrm.cloud.google.com
+    field: .status.observedState.peerIPAddress
+    reason: well-known-output-only-pattern-in-comment
+    detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.peerIPAddress. Move the field to .status.observedState.peerIPAddress if it is confirmed output only. Proto comment: [Output Only] IP address configured on the customer side of the Interconnect link. The customer should configure this IP address during turnup when prompted by Google NOC. This can be used only for ping tests.'
+    status: open
+  - kind: ComputeInterconnect
+    group: compute.cnrm.cloud.google.com
+    field: .status.observedState.provisionedLinkCount
+    reason: well-known-output-only-pattern-in-comment
+    detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.provisionedLinkCount. Move the field to .status.observedState.provisionedLinkCount if it is confirmed output only. Proto comment: [Output Only] Number of links actually provisioned in this interconnect.'
+    status: open
+  - kind: ComputeInterconnect
+    group: compute.cnrm.cloud.google.com
+    field: .status.observedState.satisfiesPzs
+    reason: well-known-output-only-pattern-in-comment
+    detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.satisfiesPzs. Move the field to .status.observedState.satisfiesPzs if it is confirmed output only. Proto comment: [Output Only] Reserved for future use.'
+    status: open
+  - kind: ComputeInterconnect
+    group: compute.cnrm.cloud.google.com
+    field: .status.observedState.selfLink
+    reason: server-set-field-placed
+    detail: 'moved to ObservedState because its name is on the server-set allowlist, not because the proto says so: no field on this message carries field_behavior. Confirm GCP sets this field instead of a user'
+    status: open
+  - kind: ComputeInterconnect
+    group: compute.cnrm.cloud.google.com
+    field: .status.observedState.state
+    reason: well-known-output-only-pattern-in-comment
+    detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.state. Move the field to .status.observedState.state if it is confirmed output only. Proto comment: [Output Only] The current state of Interconnect functionality, which can take one of the following values: - ACTIVE: The Interconnect is valid, turned up and ready to use. Attachments may be provisioned on this Interconnect. - UNPROVISIONED: The Interconnect has not completed turnup. No attachments may be provisioned on this Interconnect. - UNDER_MAINTENANCE: The Interconnect is undergoing internal maintenance. No attachments may be provisioned or updated on this Interconnect. Check the State enum for the list of possible values.'
+    status: open
   - kind: ComputeInterconnectAttachmentGroup
     group: compute.cnrm.cloud.google.com
     reason: untriaged-bulk-generation

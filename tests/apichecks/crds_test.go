@@ -1154,6 +1154,7 @@ func TestCRDObjectTypes(t *testing.T) {
 		"recaptchaenterprisepolicies.recaptchaenterprise.cnrm.cloud.google.com":         true, // GCP known pattern: Empty oneof option (spec.challengeRuleGroups[].challengeRules[].noChallenge)
 		"testingtestmatrices.testing.cnrm.cloud.google.com":                             true, // GCP known pattern: Empty oneof option (spec.testSpecification.androidRoboTest.startingIntents[].launcherActivity)
 		"servicemanagementrollouts.servicemanagement.cnrm.cloud.google.com":             true, // GCP known pattern: Empty oneof option (status.observedState.deleteServiceStrategy)
+		"computeinterconnects.compute.cnrm.cloud.google.com":                            true, // GCP known pattern: Empty oneof option (spec.applicationAwareInterconnect.strictPriorityPolicy)
 	}
 
 	crds, err := crdloader.LoadAllCRDs()

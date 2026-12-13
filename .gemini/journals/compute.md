@@ -1188,4 +1188,21 @@
   - Recorded golden HTTP logs (`_http.log`), reports (`_http_report.md`), golden objects, and audit probes against real GCP project `cnrm-barni-4`. All 7 lifecycle checks passed.
   - Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
 
+### [2026-12-13] Greenfield: Prepopulate direct KRM types, identity, and judgement queue for ComputeInterconnect
+- **Context**: Prepopulating direct KRM types, identity, and judgement queue for `ComputeInterconnect` (issue #18215) following Greenfield Step 1a (`prepopulate/SKILL.md`).
+- **Proto & Identity**:
+  - `Interconnect` is defined in Google Cloud Compute Engine v1 (`google.cloud.compute.v1`) and managed via `InterconnectsService` with global URL pattern `projects/{project}/global/interconnects/{interconnect}`.
+  - Added `--pattern ComputeInterconnect="projects/{project}/global/interconnects/{interconnect}"` to `generate-identity` in `apis/compute/generate.sh`.
+- **Scaffolding & Configuration**:
+  - Removed stale legacy files (`computeinterconnect_identity.go`, `computeinterconnect_reference.go`, `computeinterconnect_identity_test.go`, and `computeinterconnect_mapper.go`) to allow deterministic controllerbuilder generation into `.generated.go` files and `mapper.generated.go`.
+  - Configured `apis/compute/generate.sh` with `generate-types --prepopulate-resource` and `generate-identity`.
+  - Added `ComputeInterconnect` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+  - Generated `ComputeInterconnect` types, deepcopy, CRD, identity, references, mapper, and judgement queue entries.
+- **Verification**:
+  - Registered `computeinterconnects.compute.cnrm.cloud.google.com` in `knownInvalidCRDs` in `tests/apichecks/crds_test.go` due to empty parameterless proto message `InterconnectApplicationAwareInterconnectStrictPriorityPolicy` (`spec.applicationAwareInterconnect.strictPriorityPolicy`).
+  - Synchronized `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` for `computeinterconnects.compute.cnrm.cloud.google.com`.
+  - Verified `apis/compute/generate.sh` idempotency.
+  - All tests in `apis/compute/...`, `pkg/controller/direct/compute/...`, and `tests/apichecks/...` passed cleanly.
+
+
 
