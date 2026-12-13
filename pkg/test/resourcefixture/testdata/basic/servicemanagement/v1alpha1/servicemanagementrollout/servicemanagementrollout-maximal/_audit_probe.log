@@ -1,0 +1,66 @@
+GET https://servicemanagement.googleapis.com/v1/services/test-rollout-max-${uniqueId}.endpoints.${projectId}.cloud.goog?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "producerProjectId": "${projectId}",
+  "serviceName": "test-rollout-max-${uniqueId}.endpoints.${projectId}.cloud.goog"
+}
+
+---
+
+GET https://servicemanagement.googleapis.com/v1/services/test-rollout-max-${uniqueId}.endpoints.${projectId}.cloud.goog/configs/servicemanagementservice-max-1-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&view=FULL
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "id": "000000000000000000000",
+  "name": "test-rollout-max-${uniqueId}.endpoints.${projectId}.cloud.goog",
+  "producerProjectId": "${projectId}",
+  "sourceInfo": {},
+  "title": "Test Service Config 1",
+  "usage": {}
+}
+
+---
+
+GET https://servicemanagement.googleapis.com/v1/services/test-rollout-max-${uniqueId}.endpoints.${projectId}.cloud.goog/configs/servicemanagementservice-max-2-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&view=FULL
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "id": "000000000000000000000",
+  "name": "test-rollout-max-${uniqueId}.endpoints.${projectId}.cloud.goog",
+  "producerProjectId": "${projectId}",
+  "sourceInfo": {},
+  "title": "Test Service Config 2",
+  "usage": {}
+}
+
+---
+
+GET https://servicemanagement.googleapis.com/v1/services/test-rollout-max-${uniqueId}.endpoints.${projectId}.cloud.goog/rollouts/servicemanagementrollout-max-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "createdBy": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
+  "rolloutId": "servicemanagementrollout-max-${uniqueId}",
+  "serviceName": "test-rollout-max-${uniqueId}.endpoints.${projectId}.cloud.goog",
+  "status": 2,
+  "trafficPercentStrategy": {
+    "percentages": {
+      "servicemanagementservice-max-1-${uniqueId}": 50,
+      "servicemanagementservice-max-2-${uniqueId}": 50
+    }
+  }
+}
