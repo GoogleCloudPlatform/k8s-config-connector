@@ -66,6 +66,9 @@ var (
 // protobuf descriptor set at descriptorSetPath (defaulting to .build/googleapis.pb when empty).
 // If the descriptor set file does not exist on disk, ValidateProtoSchemas returns an empty slice.
 func ValidateProtoSchemas(entries []*classifier.ClassifiedEntry, descriptorSetPath string) []string {
+	if descriptorSetPath == "" {
+		descriptorSetPath = resolveDescriptorPathForEntries(entries)
+	}
 	reg, ok, err := getDescriptorRegistry(descriptorSetPath)
 	if err != nil || !ok {
 		return []string{}
@@ -173,6 +176,50 @@ func DefaultDescriptorSetPath() string {
 		}
 	})
 	return defaultPBPath
+}
+
+func resolveDescriptorPathForEntries(entries []*classifier.ClassifiedEntry) string {
+	defaultPath := DefaultDescriptorSetPath()
+	if defaultPath == "" {
+		return ""
+	}
+	buildDir := filepath.Dir(defaultPath)
+	repoRoot := filepath.Dir(buildDir)
+
+	for _, ce := range entries {
+		if ce == nil || ce.Entry == nil || ce.Role != classifier.RolePrimary {
+			continue
+		}
+		rawURL := ce.Entry.Request.URL
+		parsed, err := url.Parse(rawURL)
+		if err != nil {
+			continue
+		}
+		host := strings.ToLower(parsed.Hostname())
+		parts := strings.Split(host, ".")
+		if len(parts) < 2 {
+			continue
+		}
+		service := parts[0]
+
+		genScript := filepath.Join(repoRoot, "apis", service, "generate.sh")
+		if !fixture.FileExists(genScript) {
+			continue
+		}
+		content, err := os.ReadFile(genScript)
+		if err != nil {
+			continue
+		}
+		re := regexp.MustCompile(`PROTO_SHA=["']?([0-9a-f]{40})["']?`)
+		match := re.FindSubmatch(content)
+		if len(match) == 2 {
+			customPB := filepath.Join(buildDir, fmt.Sprintf("googleapis-%s.pb", match[1]))
+			if fixture.FileExists(customPB) {
+				return customPB
+			}
+		}
+	}
+	return defaultPath
 }
 
 func getDescriptorRegistry(descriptorSetPath string) (*descriptorRegistry, bool, error) {
