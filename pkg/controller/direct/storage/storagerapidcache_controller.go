@@ -179,7 +179,7 @@ func (a *RapidCacheAdapter) Create(ctx context.Context, createOp *directbase.Cre
 	log.V(2).Info("successfully created RapidCache", "name", a.id)
 
 	parsedID := &krm.StorageRapidCacheIdentity{}
-	if err := parsedID.FromExternal(created.Name); err != nil {
+	if err := parsedID.FromExternal(created.GetName()); err != nil {
 		return err
 	}
 	a.id.RapidCache = parsedID.RapidCache
@@ -274,6 +274,35 @@ func (a *RapidCacheAdapter) Export(ctx context.Context) (*unstructured.Unstructu
 // Delete the resource from GCP service when the corresponding Config Connector resource is deleted.
 func (a *RapidCacheAdapter) Delete(ctx context.Context, deleteOp *directbase.DeleteOperation) (bool, error) {
 	log := klog.FromContext(ctx)
-	log.V(2).Info("deletion not supported for RapidCache, removing finalizer without deleting GCP resource", "name", a.id)
+	log.V(2).Info("attempting to disable (delete) RapidCache", "name", a.id)
+
+	if !a.id.HasIdentitySpecified() {
+		log.V(2).Info("RapidCache has no identity specified, assuming already deleted", "name", a.id)
+		return true, nil
+	}
+
+	if a.actual != nil && strings.ToLower(a.actual.GetState()) == "disabled" {
+		log.V(2).Info("RapidCache is already disabled", "name", a.id)
+		return true, nil
+	}
+
+	req := &controlpb.DisableRapidCacheRequest{
+		Name: fmt.Sprintf("projects/_/buckets/%s/rapidCaches/%s", a.id.Bucket, a.id.RapidCache),
+	}
+	op, err := a.gcpClient.DisableRapidCache(ctx, req)
+	if err != nil {
+		if direct.IsNotFound(err) {
+			log.V(2).Info("RapidCache not found in GCP, assuming it was already deleted/disabled", "name", a.id)
+			return true, nil
+		}
+		return false, fmt.Errorf("disabling (deleting) RapidCache %s: %w", a.id, err)
+	}
+	if _, err := op.Wait(ctx); err != nil {
+		if direct.IsNotFound(err) {
+			return true, nil
+		}
+		return false, fmt.Errorf("waiting to disable RapidCache %s: %w", a.id, err)
+	}
+	log.V(2).Info("successfully disabled RapidCache", "name", a.id)
 	return true, nil
 }
