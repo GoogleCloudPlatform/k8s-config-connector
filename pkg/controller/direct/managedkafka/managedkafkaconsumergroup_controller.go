@@ -211,7 +211,7 @@ func (a *ConsumerGroupAdapter) Export(ctx context.Context) (*unstructured.Unstru
 	}
 
 	u.Object = uObj
-	u.SetName(a.id.String())
+	u.SetName(a.id.ConsumerGroup)
 	u.SetGroupVersionKind(krm.ManagedKafkaConsumerGroupGVK)
 
 	return u, nil

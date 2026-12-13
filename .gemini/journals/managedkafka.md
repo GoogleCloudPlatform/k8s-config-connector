@@ -174,6 +174,7 @@
   4. Added minimal and maximal E2E fixtures covering all spec fields (`parentRef`, `topics`, `partitions`, `offset`, `metadata`) under `pkg/test/resourcefixture/testdata/basic/managedkafka/v1alpha1/managedkafkaconsumergroup/`.
   5. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `TestCRDFieldPresenceInTestsForAlpha`.
   6. GCP API constraint: In GCP Managed Kafka, `ConsumerGroup` has no `CreateConsumerGroup` RPC method. Consumer groups are created dynamically by Kafka client applications connecting over the Kafka binary protocol. The GCP API only provides `Get`, `List`, `Delete`, and `Update` (PATCH) to inspect or modify existing consumer group offsets. Calling `UpdateConsumerGroup` on a non-existent consumer group returns `404: The consumer group does not exist`. Because KCC reconciles against GCP APIs and cannot execute in-VPC Kafka data-plane client traffic, recording against real GCP returns 404 on create. The controller correctly implements `Create` returning "create not supported", and lifecycle testing will be fully aligned and validated in Step 3 via MockGCP.
+  7. In `Export()`, set `metadata.name` using `a.id.ConsumerGroup` instead of `a.id.String()` to ensure a valid RFC 1123 resource name.
 
 
 
