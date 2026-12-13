@@ -21,4 +21,4 @@ spec:
     external: organizations/${TEST_ORG_ID}
   resourceValue: HIGH
   tagValues:
-    - tagValues/123
+    - name: tagstagvalue-${uniqueId}

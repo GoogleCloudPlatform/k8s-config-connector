@@ -21,8 +21,8 @@ spec:
     external: organizations/${TEST_ORG_ID}
   resourceValue: LOW
   tagValues:
-    - tagValues/123
-    - tagValues/789
+    - name: tagstagvalue1-${uniqueId}
+    - name: tagstagvalue2-${uniqueId}
   resourceType: "bigquery.googleapis.com/Dataset"
   scope: "projects/${projectId}"
   resourceLabelsSelector:

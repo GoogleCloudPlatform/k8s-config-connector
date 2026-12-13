@@ -132,9 +132,6 @@ var _ directbase.Adapter = &ResourceValueConfigAdapter{}
 func (a *ResourceValueConfigAdapter) Find(ctx context.Context) (bool, error) {
 	log := klog.FromContext(ctx)
 	log.V(2).Info("getting ResourceValueConfig", "name", a.id)
-	if !a.id.HasIdentitySpecified() {
-		return false, nil
-	}
 
 	req := &securitycenterpb.GetResourceValueConfigRequest{
 		Name: a.id.String(),
@@ -162,6 +159,7 @@ func (a *ResourceValueConfigAdapter) Create(ctx context.Context, createOp *direc
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
+	resource.Name = a.id.String()
 
 	req := &securitycenterpb.BatchCreateResourceValueConfigsRequest{
 		Parent: a.id.ParentString(),
@@ -187,11 +185,6 @@ func (a *ResourceValueConfigAdapter) Create(ctx context.Context, createOp *direc
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
-	parsedID := &krm.SecurityCenterResourceValueConfigIdentity{}
-	if err := parsedID.FromExternal(created.Name); err != nil {
-		return err
-	}
-	a.id.ResourceValueConfig = parsedID.ResourceValueConfig
 	status.ExternalRef = direct.LazyPtr(a.id.String())
 	return createOp.UpdateStatus(ctx, status, nil)
 }
@@ -272,10 +265,6 @@ func (a *ResourceValueConfigAdapter) Export(ctx context.Context) (*unstructured.
 func (a *ResourceValueConfigAdapter) Delete(ctx context.Context, deleteOp *directbase.DeleteOperation) (bool, error) {
 	log := klog.FromContext(ctx)
 	log.V(2).Info("deleting ResourceValueConfig", "name", a.id)
-
-	if !a.id.HasIdentitySpecified() {
-		return true, nil
-	}
 
 	req := &securitycenterpb.DeleteResourceValueConfigRequest{
 		Name: a.id.String(),
