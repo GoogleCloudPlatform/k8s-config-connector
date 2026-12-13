@@ -186,7 +186,7 @@ func (r *Reconciler) Reconcile(ctx context.Context, req reconcile.Request) (res 
 	r.logger.V(1).Info("starting reconcile", "resource", req.NamespacedName)
 	startTime := time.Now()
 	r.RecordReconcileWorkers(ctx, r.schemaRef.GVK)
-	defer r.AfterReconcile()
+	defer r.AfterReconcile(ctx, r.schemaRef.GVK)
 	defer r.RecordReconcileMetrics(ctx, r.schemaRef.GVK, req.Namespace, req.Name, startTime, &err)
 
 	u := &unstructured.Unstructured{}
