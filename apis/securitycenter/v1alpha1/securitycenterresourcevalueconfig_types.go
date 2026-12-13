@@ -21,6 +21,7 @@ package v1alpha1
 
 import (
 	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
+	tagsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/tags/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -34,7 +35,7 @@ type SecurityCenterResourceValueConfigSpec struct {
 	// The organization that this resource belongs to.
 	OrganizationRef *refsv1beta1.OrganizationRef `json:"organizationRef"`
 
-	// The SecurityCenterResourceValueConfig ID (which is server-generated). This field is acquire-only: if not given, a new resource value config is created with a server-assigned ID; if given, Config Connector will acquire the existing resource value config with this ID.
+	// The SecurityCenterResourceValueConfig name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
 	// Required. Resource value level this expression represents
 	// +kcc:proto:field=google.cloud.securitycenter.v1.ResourceValueConfig.resource_value
@@ -47,7 +48,7 @@ type SecurityCenterResourceValueConfigSpec struct {
 	//  https://cloud.google.com/resource-manager/docs/tags/tags-creating-and-managing
 	// +kcc:proto:field=google.cloud.securitycenter.v1.ResourceValueConfig.tag_values
 	// +required
-	TagValues []string `json:"tagValues,omitempty"`
+	TagValues []tagsv1beta1.TagsTagValueRef `json:"tagValues,omitempty"`
 
 	// Apply resource_value only to resources that match resource_type.
 	//  resource_type will be checked with `AND` of other resources.

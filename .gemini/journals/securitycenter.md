@@ -58,6 +58,18 @@
   3. Resolved `untriaged-bulk-generation` and `identity-server-generated-id` in `apis/securitycenter/judgement_queue.yaml`.
 - **Impact**: Cleanly finalized KRM types and identity for `SecurityCenterResourceValueConfig` ready for Step 2 controller implementation.
 
+### [2026-12-13] SecurityCenterResourceValueConfig Client-Specified Identity & TagsTagValueRef
+- **Context**: Real GCP recording on PR #18011 revealed `BatchCreateResourceValueConfigs` requires client-specified `name` and rejects omitted `name` with `HTTP 400 Bad Request`, and GCP validates tag value existence returning `500` for placeholder strings.
+- **Problem**:
+  1. `SecurityCenterResourceValueConfig` had been modeled as `ServerGeneratedIdentity` with acquire-only `spec.resourceID`.
+  2. `spec.tagValues` was modeled as `[]string`, preventing dynamic references to `TagsTagValue` resources created in test fixtures.
+- **Solution**:
+  1. Switched `spec.tagValues` to `[]tagsv1beta1.TagsTagValueRef` and implemented custom mappers `SecurityCenterResourceValueConfigSpec_TagValues_ToProto` and `SecurityCenterResourceValueConfigSpec_TagValues_FromProto`.
+  2. Converted `SecurityCenterResourceValueConfigIdentity` to handwritten `IdentityV2` defaulting `ResourceValueConfig` from `spec.resourceID` or `metadata.name`, and removed `--resource SecurityCenterResourceValueConfig:ResourceValueConfig` from `generate-identity` in `apis/securitycenter/generate.sh`.
+  3. Regenerated CRD and mappers, updated `apis/securitycenter/judgement_queue.yaml`, and synchronized `alpha-missingfields.txt`.
+- **Impact**: Unblocks authentic real-GCP E2E recording with dependent `TagsTagValue` resources.
+
+
 
 
 

@@ -34,7 +34,7 @@ entries:
     detail: generated SecurityCenterResourceValueConfigIdentity implements identity.ServerGeneratedIdentity because the Create RPC has no *_id parameter; confirm whether the resource ID is truly server-generated or client-specified in .name
     status: resolved
     resolution: edited
-    note: reworded spec.resourceID comment to document acquire-only server-generated ID semantics
+    note: real GCP confirmed client-specified IDs in .name and spec.tagValues was modeled as []tagsv1beta1.TagsTagValueRef
   - kind: SecuritycenterEventThreatDetectionCustomModule
     group: securitycenter.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
