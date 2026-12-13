@@ -60,6 +60,10 @@ func (i *DevConnectConnectionIdentity) Host() string {
 	return DevConnectConnectionIdentityFormat.Host()
 }
 
+func (i *DevConnectConnectionIdentity) ParentString() string {
+	return "projects/" + i.Project + "/locations/" + i.Location
+}
+
 func getIdentityFromDevConnectConnectionSpec(ctx context.Context, reader client.Reader, obj client.Object) (*DevConnectConnectionIdentity, error) {
 	resourceID, err := refs.GetResourceID(obj)
 	if err != nil {

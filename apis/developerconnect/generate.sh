@@ -34,7 +34,6 @@ cd ${REPO_ROOT}/dev/tools/controllerbuilder
 ${CONTROLLERBUILDER} generate-types \
   --service google.cloud.developerconnect.v1 \
   --api-version developerconnect.cnrm.cloud.google.com/v1alpha1 \
-  --resource DevConnectConnection:Connection \
   --resource DevConnectInsightsConfig:InsightsConfig \
   --resource DevConnectAccountConnector:AccountConnector \
   --prune-unused-types=false
@@ -43,11 +42,13 @@ ${CONTROLLERBUILDER} generate-types \
   --service google.cloud.developerconnect.v1 \
   --api-version developerconnect.cnrm.cloud.google.com/v1alpha1 \
   --prepopulate-resource \
+  --resource DevConnectConnection:Connection \
   --resource DeveloperConnectGitRepositoryLink:GitRepositoryLink
 
 ${CONTROLLERBUILDER} generate-identity \
   --service google.cloud.developerconnect.v1 \
   --api-version developerconnect.cnrm.cloud.google.com/v1alpha1 \
+  --resource DevConnectConnection:Connection \
   --resource DeveloperConnectGitRepositoryLink:GitRepositoryLink
 
 ${CONTROLLERBUILDER} generate-mapper \
