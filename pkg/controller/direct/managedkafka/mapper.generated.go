@@ -510,26 +510,23 @@ func ManagedKafkaConnectorSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *k
 	out.Configs = in.Configs
 	return out
 }
-
-/* found existing non-generated mapping function "ManagedKafkaConsumerGroupObservedState_v1alpha1_FromProto", skipping
-func ManagedKafkaConsumerGroupObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ConsumerGroup) *krmmanagedkafkav1alpha1.ManagedKafkaConsumerGroupObservedState {
+func ManagedKafkaConsumerGroupSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ConsumerGroup) *krmmanagedkafkav1alpha1.ManagedKafkaConsumerGroupSpec {
 	if in == nil {
 		return nil
 	}
-	out := &krmmanagedkafkav1alpha1.ManagedKafkaConsumerGroupObservedState{}
+	out := &krmmanagedkafkav1alpha1.ManagedKafkaConsumerGroupSpec{}
 	// MISSING: Name
 	if in.Topics != nil {
-		out.Topics = make(map[string]*krmmanagedkafkav1alpha1.ConsumerTopicMetadata, len(in.Topics))
+		out.Topics = make(map[string]krmmanagedkafkav1alpha1.ConsumerTopicMetadata, len(in.Topics))
 		for k, v := range in.Topics {
-			out.Topics[k] = ConsumerTopicMetadata_v1alpha1_FromProto(mapCtx, v)
+			if c := ConsumerTopicMetadata_v1alpha1_FromProto(mapCtx, v); c != nil {
+				out.Topics[k] = *c
+			}
 		}
 	}
 	return out
 }
-*/
-
-/* found existing non-generated mapping function "ManagedKafkaConsumerGroupObservedState_v1alpha1_ToProto", skipping
-func ManagedKafkaConsumerGroupObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmmanagedkafkav1alpha1.ManagedKafkaConsumerGroupObservedState) *pb.ConsumerGroup {
+func ManagedKafkaConsumerGroupSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmmanagedkafkav1alpha1.ManagedKafkaConsumerGroupSpec) *pb.ConsumerGroup {
 	if in == nil {
 		return nil
 	}
@@ -538,36 +535,11 @@ func ManagedKafkaConsumerGroupObservedState_v1alpha1_ToProto(mapCtx *direct.MapC
 	if in.Topics != nil {
 		out.Topics = make(map[string]*pb.ConsumerTopicMetadata, len(in.Topics))
 		for k, v := range in.Topics {
-			out.Topics[k] = ConsumerTopicMetadata_v1alpha1_ToProto(mapCtx, v)
+			out.Topics[k] = ConsumerTopicMetadata_v1alpha1_ToProto(mapCtx, &v)
 		}
 	}
 	return out
 }
-*/
-
-/* found existing non-generated mapping function "ManagedKafkaConsumerGroupSpec_v1alpha1_FromProto", skipping
-func ManagedKafkaConsumerGroupSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ConsumerGroup) *krmmanagedkafkav1alpha1.ManagedKafkaConsumerGroupSpec {
-	if in == nil {
-		return nil
-	}
-	out := &krmmanagedkafkav1alpha1.ManagedKafkaConsumerGroupSpec{}
-	// MISSING: Name
-	return out
-}
-*/
-
-/*
-found existing non-generated mapping function "ManagedKafkaConsumerGroupSpec_v1alpha1_ToProto", skipping
-
-	func ManagedKafkaConsumerGroupSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmmanagedkafkav1alpha1.ManagedKafkaConsumerGroupSpec) *pb.ConsumerGroup {
-		if in == nil {
-			return nil
-		}
-		out := &pb.ConsumerGroup{}
-		// MISSING: Name
-		return out
-	}
-*/
 func ManagedKafkaSchemaConfigSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *schemaregistrypb.SchemaConfig) *krmmanagedkafkav1alpha1.ManagedKafkaSchemaConfigSpec {
 	if in == nil {
 		return nil

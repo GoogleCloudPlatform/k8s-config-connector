@@ -20,6 +20,7 @@
 // proto.service: google.cloud.managedkafka.schemaregistry.v1
 // resource: ManagedKafkaACL:Acl
 // resource: ManagedKafkaConnector:Connector
+// resource: ManagedKafkaConsumerGroup:ConsumerGroup
 // resource: ManagedKafkaSchemaRegistry:SchemaRegistry
 // resource: ManagedKafkaSchemaConfig:SchemaConfig
 // resource: ManagedKafkaSchemaMode:SchemaMode
@@ -180,6 +181,50 @@ type Connector struct {
 	//  `connector.class`, `tasks.max`, `key.converter`.
 	// +kcc:proto:field=google.cloud.managedkafka.v1.Connector.configs
 	Configs map[string]string `json:"configs,omitempty"`
+}
+*/
+
+/* found existing non-generated go type with proto tag "google.cloud.managedkafka.v1.ConsumerGroup", skipping
+
+// +kcc:proto=google.cloud.managedkafka.v1.ConsumerGroup
+type ConsumerGroup struct {
+	// Identifier. The name of the consumer group. The `consumer_group` segment is
+	//  used when connecting directly to the cluster. Structured like:
+	//  projects/{project}/locations/{location}/clusters/{cluster}/consumerGroups/{consumer_group}
+	// +kcc:proto:field=google.cloud.managedkafka.v1.ConsumerGroup.name
+	Name *string `json:"name,omitempty"`
+
+	// Optional. Metadata for this consumer group for all topics it has metadata
+	//  for. The key of the map is a topic name, structured like:
+	//  projects/{project}/locations/{location}/clusters/{cluster}/topics/{topic}
+	// +kcc:proto:field=google.cloud.managedkafka.v1.ConsumerGroup.topics
+	Topics map[string]ConsumerTopicMetadata `json:"topics,omitempty"`
+}
+*/
+
+/* found existing non-generated go type "ConsumerPartitionMetadata", skipping
+
+// +kcc:proto=google.cloud.managedkafka.v1.ConsumerPartitionMetadata
+type ConsumerPartitionMetadata struct {
+	// Required. The current offset for this partition, or 0 if no offset has been
+	//  committed.
+	// +kcc:proto:field=google.cloud.managedkafka.v1.ConsumerPartitionMetadata.offset
+	Offset *int64 `json:"offset,omitempty"`
+
+	// Optional. The associated metadata for this partition, or empty if it does
+	//  not exist.
+	// +kcc:proto:field=google.cloud.managedkafka.v1.ConsumerPartitionMetadata.metadata
+	Metadata *string `json:"metadata,omitempty"`
+}
+*/
+
+/* found existing non-generated go type "ConsumerTopicMetadata", skipping
+
+// +kcc:proto=google.cloud.managedkafka.v1.ConsumerTopicMetadata
+type ConsumerTopicMetadata struct {
+
+	// TODO: partitions: unsupported map type with key int32 and value message
+
 }
 */
 
