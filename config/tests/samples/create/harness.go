@@ -1627,6 +1627,7 @@ func MaybeSkip(t *testing.T, testKey string, resources []*unstructured.Unstructu
 			case schema.GroupKind{Group: "redis.cnrm.cloud.google.com", Kind: "RedisClusterEndpoint"}:
 			case schema.GroupKind{Group: "redis.cnrm.cloud.google.com", Kind: "RedisACLPolicy"}:
 			case schema.GroupKind{Group: "redis.cnrm.cloud.google.com", Kind: "RedisTokenAuthUser"}:
+			case schema.GroupKind{Group: "redis.cnrm.cloud.google.com", Kind: "RedisAuthToken"}:
 
 			case schema.GroupKind{Group: "resourcemanager.cnrm.cloud.google.com", Kind: "Folder"}:
 			case schema.GroupKind{Group: "resourcemanager.cnrm.cloud.google.com", Kind: "Project"}:

@@ -73,6 +73,17 @@
   3. GCP requires at least 2 active auth tokens before allowing deletion of a token (`number of active auth tokens for tokenauthuser ... should be at least 2 before deletion`). When only 1 token remains, GCP rejects individual token deletion; `Delete()` handles this precondition gracefully since the remaining token is cleaned up when its parent `TokenAuthUser` is deleted.
   4. Updated `pkg/cli/powertools/cais/cmd_test.go` to simulate `status.externalRef` for `RedisTokenAuthUser` and inject `RedisAuthToken` externalRef from golden files in static unit tests.
 
+### [2026-12-13] Greenfield MockGCP implementation and alignment for RedisAuthToken
+- **Context**: Implemented MockGCP support and golden log alignment for `RedisAuthToken` (Step 3).
+- **Learnings & Observations**:
+  1. `clusterServer` in `mockgcp/mockredis` implements `CloudRedisClusterServer` gRPC interface. Added `GetAuthToken`, `ListAuthTokens`, `AddAuthToken`, and `DeleteAuthToken` methods in `mockredis/authtoken.go`.
+  2. In `AddTokenAuthUser`, automatically provisioned an initial active auth token `version-1` under the user to match authentic GCP behavior. In `DeleteTokenAuthUser`, deleted all child auth tokens from storage (collecting tokens into a slice before calling `storage.Delete` to prevent mutex deadlocks).
+  3. `AddAuthToken` returns a long-running operation that resolves to `*clusterpb.TokenAuthUser` with `verb: "update"` and `target: <user-fqn>`, dynamically calculating the next sequential `version-<N>` identifier.
+  4. `DeleteAuthToken` checks the precondition that at least 2 active auth tokens exist for the user, returning `codes.FailedPrecondition` when fewer than 2 active tokens remain, exactly mirroring GCP Memorystore Cluster semantics.
+  5. Scoped `createTime` and `token` normalizers in `mockredis/normalize.go` so `_http_mock.log` output remains deterministic across test runs and aligns with golden baselines in `TestGoldenLogAlignment`.
+  6. Registered `RedisAuthToken` under supported mock GroupKinds in `config/tests/samples/create/harness.go`.
+
+
 
 
 

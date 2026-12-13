@@ -77,6 +77,17 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 	replacements.RemovePath(".maintenanceVersion")
 	replacements.RemovePath(".response.maintenanceVersion")
 
+	// AuthTokens normalization
+	replacements.ReplacePath(".createTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".response.createTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".authTokens[].createTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".response.authTokens[].createTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".token", "00000000-0000-0000-0000-000000000001")
+	replacements.ReplacePath(".response.token", "00000000-0000-0000-0000-000000000001")
+	replacements.ReplacePath(".authTokens[].token", "00000000-0000-0000-0000-000000000001")
+	replacements.ReplacePath(".response.authTokens[].token", "00000000-0000-0000-0000-000000000001")
+	replacements.ReplacePath(".status.observedState.token", "00000000-0000-0000-0000-000000000001")
+
 	// Sort connections slice to ensure deterministic comparison
 	replacements.SortSlice(".clusterEndpoints[].connections")
 	replacements.SortSlice(".response.clusterEndpoints[].connections")

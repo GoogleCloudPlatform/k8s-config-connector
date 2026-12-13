@@ -4,7 +4,7 @@
 - **Resource Name:** `redisauthtoken-${uniqueId}`
 - **Source Log:** `_http.log` (45 total HTTP entries, 38 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:a1bb28d24c26f047`
+- **Integrity Hash:** `sha256:c965df5bbcf0b2ca`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
