@@ -250,6 +250,20 @@ func TestGoldenIdentitiesYamlFiles(t *testing.T) {
 				u.SetAnnotations(annotations)
 			}
 
+			// Inject status.externalRef for RedisAuthToken to simulate a reconciled token in static unit tests.
+			if u.GetKind() == "RedisAuthToken" && u.GroupVersionKind().Group == "redis.cnrm.cloud.google.com" {
+				goldens, _ := filepath.Glob(filepath.Join(dir, "_generated_object_*.golden.yaml"))
+				for _, gPath := range goldens {
+					for _, gu := range parseFixtureYAML(t, gPath, gcpProject) {
+						if gu.GetKind() == u.GetKind() && gu.GetName() == u.GetName() {
+							if extRef, ok, _ := unstructured.NestedString(gu.Object, "status", "externalRef"); ok && extRef != "" {
+								_ = unstructured.SetNestedField(u.Object, extRef, "status", "externalRef")
+							}
+						}
+					}
+				}
+			}
+
 			// Inject status.externalRef for AgentRegistrySkill to simulate a reconciled skill in static unit tests.
 			if u.GetKind() == "AgentRegistrySkill" && u.GroupVersionKind().Group == "agentregistry.cnrm.cloud.google.com" {
 				goldens, _ := filepath.Glob(filepath.Join(dir, "_generated_object_*.golden.yaml"))
@@ -1624,6 +1638,31 @@ func TestGoldenIdentitiesYamlFiles(t *testing.T) {
 				}
 			}
 
+			// Inject status.externalRef for RedisTokenAuthUser to simulate a reconciled user in static unit tests.
+			if u.GetKind() == "RedisTokenAuthUser" && u.GroupVersionKind().Group == "redis.cnrm.cloud.google.com" {
+				if extRef, ok, _ := unstructured.NestedString(u.Object, "status", "externalRef"); !ok || extRef == "" {
+					parentExternal, _, _ := unstructured.NestedString(u.Object, "spec", "parentRef", "external")
+					if parentExternal == "" {
+						parentName, _, _ := unstructured.NestedString(u.Object, "spec", "parentRef", "name")
+						if parentName != "" {
+							projectID := annotations["cnrm.cloud.google.com/project-id"]
+							if projectID == "" {
+								projectID = "mock-project"
+							}
+							parentExternal = fmt.Sprintf("projects/%s/locations/us-central1/clusters/%s", projectID, parentName)
+						}
+					}
+					userID, _, _ := unstructured.NestedString(u.Object, "spec", "resourceID")
+					if userID == "" {
+						userID = u.GetName()
+					}
+					extRef := fmt.Sprintf("%s/tokenAuthUsers/%s", strings.TrimSuffix(parentExternal, "/"), userID)
+					if err := unstructured.SetNestedField(u.Object, extRef, "status", "externalRef"); err != nil {
+						t.Fatalf("failed to inject status.externalRef for RedisTokenAuthUser %s: %v", u.GetName(), err)
+					}
+				}
+			}
+
 			// Inject status.externalRef for AppHubApplication to simulate a reconciled application in static unit tests.
 			if u.GetKind() == "AppHubApplication" && u.GroupVersionKind().Group == "apphub.cnrm.cloud.google.com" {
 				if extRef, ok, _ := unstructured.NestedString(u.Object, "status", "externalRef"); !ok || extRef == "" {
@@ -2385,6 +2424,25 @@ func normalizeFixtureKCCObjects(allObjs []*unstructured.Unstructured) []*unstruc
 				clusterID = u.GetName()
 			}
 			extRef := fmt.Sprintf("projects/%s/locations/%s/clusters/%s", projectID, location, clusterID)
+			_ = unstructured.SetNestedField(u.Object, extRef, "status", "externalRef")
+		}
+		if u.GetKind() == "RedisTokenAuthUser" && group == "redis.cnrm.cloud.google.com" {
+			parentExternal, _, _ := unstructured.NestedString(u.Object, "spec", "parentRef", "external")
+			if parentExternal == "" {
+				parentName, _, _ := unstructured.NestedString(u.Object, "spec", "parentRef", "name")
+				if parentName != "" {
+					projectID := ann["cnrm.cloud.google.com/project-id"]
+					if projectID == "" {
+						projectID = "mock-project"
+					}
+					parentExternal = fmt.Sprintf("projects/%s/locations/us-central1/clusters/%s", projectID, parentName)
+				}
+			}
+			userID, _, _ := unstructured.NestedString(u.Object, "spec", "resourceID")
+			if userID == "" {
+				userID = u.GetName()
+			}
+			extRef := fmt.Sprintf("%s/tokenAuthUsers/%s", strings.TrimSuffix(parentExternal, "/"), userID)
 			_ = unstructured.SetNestedField(u.Object, extRef, "status", "externalRef")
 		}
 		if u.GetKind() == "AppHubApplication" && group == "apphub.cnrm.cloud.google.com" {
