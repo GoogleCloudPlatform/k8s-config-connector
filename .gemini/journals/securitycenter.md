@@ -82,3 +82,13 @@
   8. Verified 200-seed round-trip fuzzer (`FOCUS=SecurityCenterResourceValueConfig go test -v ./pkg/fuzztesting/fuzztests -run TestFocusedMappers -tags=fuzztests`) and all repository linter and apichecks tests.
 - **Real-GCP Execution**:
   - Live execution against real GCP recorded with `RECORD_AUDIT_PROBE=1 ./hack/record-gcp` using project-scoped tag dependencies and `roles/securitycenter.resourceValueConfigsEditor`. Both fixtures passed all 7 validation checks in `_http_report.md`.
+
+### [2026-12-13] SecurityCenterResourceValueConfig Greenfield Step 3 MockGCP and Alignment
+- **Context**: Greenfield Step 3 MockGCP and Alignment for `SecurityCenterResourceValueConfig`.
+- **Implementation**:
+  1. Implemented `ResourceValueConfig` CRUD and batch create methods (`BatchCreateResourceValueConfigs`, `GetResourceValueConfig`, `UpdateResourceValueConfig`, `DeleteResourceValueConfig`, `ListResourceValueConfigs`) in `mockgcp/mocksecuritycenter/resourcevalueconfig.go`.
+  2. Registered `SecurityCenterResourceValueConfig` in `config/tests/samples/create/harness.go` under supported MockGCP GroupKinds.
+  3. Added timestamp normalizations for `.resourceValueConfigs[].createTime` and `.resourceValueConfigs[].updateTime` in `mockgcp/mocksecuritycenter/normalize.go`.
+  4. Executed `hack/compare-mock` to generate `_http_mock.log` files for both `securitycenterresourcevalueconfig-minimal` and `securitycenterresourcevalueconfig-maximal`.
+  5. Verified zero log discrepancies with `TestGoldenLogAlignment` and verified all 12 fixtures passed `./dev/ci/presubmits/tests-e2e-fixtures-suite securitycenter`.
+

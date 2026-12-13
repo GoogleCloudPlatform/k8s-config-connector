@@ -25,6 +25,8 @@ var _ mockgcpregistry.SupportsNormalization = &MockService{}
 func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.NormalizingVisitor) {
 	replacements.ReplacePath(".createTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".updateTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".resourceValueConfigs[].createTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".resourceValueConfigs[].updateTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.RemovePath(".cloudProvider")
 }
 
