@@ -282,4 +282,23 @@
   3. **LRO Normalization**: In real GCP, the HTTP wire payload for the completed `UpdateCmekConfig` operation response does not include `kmsKeyVersion`, `notebooklmState`, and `state`. In `mockgcp/mockdiscoveryengine/normalize.go`, deleted those three fields from the LRO response payload in the HTTP log to align with the real GCP wire response. Also preserved the empty response body (`{"@type": "type.googleapis.com/google.protobuf.Empty"}`) for `DeleteCmekConfigMetadata` operations, which matches real GCP behavior where `DeleteCmekConfig` retains the empty response object in completed operations.
   4. **Validation & Alignment**: Registered `DiscoveryEngineCMEKConfig` in `config/tests/samples/create/harness.go`. Generated and aligned `_http_mock.log` files for both `discoveryenginecmekconfig-minimal` and `discoveryenginecmekconfig-maximal` fixtures. All tests passed with zero discrepancies against authentic real GCP baseline logs (`TestGoldenLogAlignment` and `./dev/ci/presubmits/tests-e2e-fixtures-suite discoveryengine`).
 
+### [2026-12-13] DiscoveryEngineDataStoreTargetSite Direct Controller Implementation
+- **Context**: Greenfield Step 2 implementation (direct controller, fuzzer, and E2E fixtures) for `DiscoveryEngineDataStoreTargetSite` (Issue #18178).
+- **Details & Learnings**:
+  1. **Server-Generated Identity & Project Number Matching**:
+     - `TargetSite` uses a server-generated ID under `projects/{project}/locations/{location}/collections/{collection}/dataStores/{dataStore}/siteSearchEngine/targetSites/{targetSite}`.
+     - GCP always returns the numeric project number in the resource FQN. In `GetIdentity()`, used `IsProjectIDMatch(statusIdentity.Project, specIdentity.Project)` to allow matching the project number from `status.externalRef` with the alphanumeric project ID from `spec.dataStoreRef`, and adopted `statusIdentity.Project` onto `specIdentity` to avoid false identity mismatch errors during re-reconciliation.
+  2. **Field Immutability & Fixture Lifecycle**:
+     - `providedURIPattern` defines the server ID (GCP incorporates base64 of the URI pattern into the target site ID); changing it destroys the existing resource and creates a new one under a new ID.
+     - `exactMatch` is explicitly marked `IMMUTABLE` in protobuf annotations.
+     - In real GCP testing, `UpdateTargetSite` returns 200 OK but ignores mutations to `type` (retaining `INCLUDE`).
+     - Consequently, `DiscoveryEngineDataStoreTargetSite` has no mutable fields in-place; omitted `update.yaml` from minimal and maximal fixtures in accordance with Greenfield standards.
+  3. **Delete LRO Empty Result Handling**:
+     - On deletion, GAPIC REST client returns `unsupported result type <nil>: <nil>` from `op.Wait(ctx)` due to the empty JSON response payload. Handled this cleanly in `TargetSiteAdapter.Delete` as a successful deletion.
+  4. **Validation**:
+     - Round-trip mappers fuzzer passed (`FOCUS=DiscoveryEngineDataStoreTargetSite go test -v ./pkg/fuzztesting/fuzztests -run TestFocusedMappers`).
+     - Real GCP E2E fixtures (`discoveryenginedatastoretargetsite-minimal` and `discoveryenginedatastoretargetsite-maximal`) recorded against `cnrm-barni-4` with `hack/record-gcp`. Both passed all 7/7 automated validation checks in `_http_report.md` with authentic Cloud Audit Logs.
+     - Mock test gracefully skipped unregistered mock endpoints (`E2E_GCP_TARGET=mock`).
+
+
 
