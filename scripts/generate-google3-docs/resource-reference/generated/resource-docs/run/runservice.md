@@ -186,6 +186,14 @@ template:
     emptyDir:
       medium: string
       sizeLimit: string
+    gcs:
+      bucketRef:
+        external: string
+        name: string
+        namespace: string
+      mountOptions:
+      - string
+      readOnly: boolean
     name: string
     secret:
       defaultMode: integer
@@ -1420,6 +1428,86 @@ A duration in seconds with up to nine fractional digits, ending with 's'. Exampl
         <td>
             <p><code class="apitype">string</code></p>
             <p>Limit on the storage usable by this EmptyDir volume. The size limit is also applicable for memory medium. The maximum usage on memory medium EmptyDir would be the minimum value between the SizeLimit specified here and the sum of memory limits of all containers in a pod. This field's values are of the 'Quantity' k8s type: https://kubernetes.io/docs/reference/kubernetes-api/common-definitions/quantity/. The default is nil which means that the limit is undefined. More info: https://kubernetes.io/docs/concepts/storage/volumes/#emptydir.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>template.volumes[].gcs</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>Cloud Storage bucket mounted as a volume using GCSFuse. This feature is only supported in the gen2 execution environment.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>template.volumes[].gcs.bucketRef</code></p>
+            <p><i>Required*</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>Cloud Storage Bucket name.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>template.volumes[].gcs.bucketRef.external</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Allowed value: The `name` field of a `StorageBucket` resource.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>template.volumes[].gcs.bucketRef.name</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Name of the referent. More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#names</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>template.volumes[].gcs.bucketRef.namespace</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Namespace of the referent. More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces/</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>template.volumes[].gcs.mountOptions</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">list (string)</code></p>
+            <p>A list of flags to pass to the gcsfuse command for configuring this volume. Flags should be passed without leading dashes.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>template.volumes[].gcs.mountOptions[]</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p></p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>template.volumes[].gcs.readOnly</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">boolean</code></p>
+            <p>If true, mount the GCS bucket as read-only.</p>
         </td>
     </tr>
     <tr>

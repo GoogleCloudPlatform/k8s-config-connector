@@ -218,6 +218,14 @@ spec:
           kind: SQLInstance
           version: v1beta1
           group: sql.cnrm.cloud.google.com
+      - tfField: template.volumes.gcs.bucket
+        description: |-
+          Cloud Storage Bucket name.
+        key: bucketRef
+        gvk:
+          kind: StorageBucket
+          version: v1beta1
+          group: storage.cnrm.cloud.google.com
       - tfField: template.volumes.secret.secret
         description: |-
           The name of the secret in Cloud Secret Manager. Format: {secret} if the secret is in the same project. projects/{project}/secrets/{secret} if the secret is in a different project.
