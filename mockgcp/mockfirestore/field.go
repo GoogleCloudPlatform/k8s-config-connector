@@ -190,17 +190,19 @@ func (s *firestoreAdminServer) UpdateField(ctx context.Context, req *pb.UpdateFi
 				obj.TtlConfig = &pb.Field_TtlConfig{}
 				obj.TtlConfig.State = pb.Field_TtlConfig_ACTIVE
 				ttlConfigDelta = &pb.FieldOperationMetadata_TtlConfigDelta{
-					ChangeType: pb.FieldOperationMetadata_TtlConfigDelta_ADD,
+					ChangeType:       pb.FieldOperationMetadata_TtlConfigDelta_ADD,
+					ExpirationOffset: req.GetField().GetTtlConfig().GetExpirationOffset(),
 				}
 			}
 			obj.TtlConfig.ExpirationOffset = req.GetField().GetTtlConfig().GetExpirationOffset()
 		}
 
 		if req.GetField().GetTtlConfig() == nil && obj.TtlConfig != nil {
-			obj.TtlConfig = nil
 			ttlConfigDelta = &pb.FieldOperationMetadata_TtlConfigDelta{
-				ChangeType: pb.FieldOperationMetadata_TtlConfigDelta_REMOVE,
+				ChangeType:       pb.FieldOperationMetadata_TtlConfigDelta_REMOVE,
+				ExpirationOffset: obj.TtlConfig.GetExpirationOffset(),
 			}
+			obj.TtlConfig = nil
 		}
 	}
 

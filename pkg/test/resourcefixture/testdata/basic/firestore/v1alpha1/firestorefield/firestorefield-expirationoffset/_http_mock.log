@@ -275,7 +275,8 @@ X-Xss-Protection: 0
     "startTime": "2024-04-01T12:34:56.123456Z",
     "state": 1,
     "ttlConfigDelta": {
-      "changeType": 1
+      "changeType": 1,
+      "expirationOffset": "86400s"
     }
   },
   "name": "projects/${projectId}/databases/firestoredatabase-${uniqueId}/operations/${operationID}"
@@ -334,7 +335,8 @@ X-Xss-Protection: 0
     "startTime": "2024-04-01T12:34:56.123456Z",
     "state": "SUCCESSFUL",
     "ttlConfigDelta": {
-      "changeType": "ADD"
+      "changeType": "ADD",
+      "expirationOffset": "86400s"
     }
   },
   "name": "projects/${projectId}/databases/firestoredatabase-${uniqueId}/operations/${operationID}",
@@ -445,7 +447,8 @@ X-Xss-Protection: 0
     "startTime": "2024-04-01T12:34:56.123456Z",
     "state": 1,
     "ttlConfigDelta": {
-      "changeType": 2
+      "changeType": 2,
+      "expirationOffset": "86400s"
     }
   },
   "name": "projects/${projectId}/databases/firestoredatabase-${uniqueId}/operations/${operationID}"
@@ -478,7 +481,8 @@ X-Xss-Protection: 0
     "startTime": "2024-04-01T12:34:56.123456Z",
     "state": "SUCCESSFUL",
     "ttlConfigDelta": {
-      "changeType": "REMOVE"
+      "changeType": "REMOVE",
+      "expirationOffset": "86400s"
     }
   },
   "name": "projects/${projectId}/databases/firestoredatabase-${uniqueId}/operations/${operationID}",
