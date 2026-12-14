@@ -20,6 +20,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/google/uuid"
 	"google.golang.org/genproto/googleapis/longrunning"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -127,6 +128,17 @@ func (r *clusterServer) AddTokenAuthUser(ctx context.Context, req *pb.AddTokenAu
 		return nil, err
 	}
 
+	tokenFQN := fmt.Sprintf("%s/authTokens/version-1", fqn)
+	tokenObj := &pb.AuthToken{
+		Name:       tokenFQN,
+		State:      pb.AuthToken_ACTIVE,
+		CreateTime: timestamppb.New(now),
+		Token:      uuid.New().String(),
+	}
+	if err := r.storage.Create(ctx, tokenFQN, tokenObj); err != nil {
+		return nil, err
+	}
+
 	metadata := &pb.OperationMetadata{
 		ApiVersion: "v1",
 		CreateTime: timestamppb.New(now),
@@ -177,6 +189,25 @@ func (r *clusterServer) DeleteTokenAuthUser(ctx context.Context, req *pb.DeleteT
 
 	if err := r.storage.Delete(ctx, fqn, obj); err != nil {
 		return nil, err
+	}
+
+	// Delete any child auth tokens
+	parentPrefix := fqn + "/authTokens/"
+	var toDelete []*pb.AuthToken
+	findTokenKind := (&pb.AuthToken{}).ProtoReflect().Descriptor()
+	if err := r.storage.List(ctx, findTokenKind, storage.ListOptions{
+		Prefix: parentPrefix,
+	}, func(tokenMsg proto.Message) error {
+		tok := tokenMsg.(*pb.AuthToken)
+		toDelete = append(toDelete, tok)
+		return nil
+	}); err != nil {
+		return nil, err
+	}
+	for _, tok := range toDelete {
+		if err := r.storage.Delete(ctx, tok.GetName(), tok); err != nil {
+			return nil, err
+		}
 	}
 
 	metadata := &pb.OperationMetadata{
