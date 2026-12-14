@@ -1,0 +1,751 @@
+# Phase: CREATE
+GET https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/${datasetID}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "errors": [
+      {
+        "domain": "global",
+        "message": "Not found: Dataset ${projectId}:bqdatasetmax_${uniqueId}",
+        "reason": "notFound"
+      }
+    ],
+    "message": "Not found: Dataset ${projectId}:bqdatasetmax_${uniqueId}",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+{
+  "datasetReference": {
+    "datasetId": "bqdatasetmax_${uniqueId}"
+  },
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "location": "US"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "access": [
+    {
+      "role": "OWNER",
+      "specialGroup": "projectOwners"
+    },
+    {
+      "role": "OWNER",
+      "userByEmail": "user@google.com"
+    },
+    {
+      "role": "READER",
+      "specialGroup": "projectReaders"
+    },
+    {
+      "role": "WRITER",
+      "specialGroup": "projectWriters"
+    }
+  ],
+  "creationTime": "123456789",
+  "datasetReference": {
+    "datasetId": "bqdatasetmax_${uniqueId}",
+    "projectId": "${projectId}"
+  },
+  "etag": "abcdef0123A=",
+  "id": "000000000000000000000",
+  "kind": "bigquery#dataset",
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "lastModifiedTime": "123456789",
+  "location": "US",
+  "selfLink": "https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/bqdatasetmax_${uniqueId}",
+  "type": "DEFAULT"
+}
+
+---
+
+GET https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/${datasetID}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "access": [
+    {
+      "role": "OWNER",
+      "specialGroup": "projectOwners"
+    },
+    {
+      "role": "OWNER",
+      "userByEmail": "user@google.com"
+    },
+    {
+      "role": "READER",
+      "specialGroup": "projectReaders"
+    },
+    {
+      "role": "WRITER",
+      "specialGroup": "projectWriters"
+    }
+  ],
+  "creationTime": "123456789",
+  "datasetReference": {
+    "datasetId": "bqdatasetmax_${uniqueId}",
+    "projectId": "${projectId}"
+  },
+  "etag": "abcdef0123A=",
+  "id": "000000000000000000000",
+  "kind": "bigquery#dataset",
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "lastModifiedTime": "123456789",
+  "location": "US",
+  "maxTimeTravelHours": "168",
+  "selfLink": "https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/bqdatasetmax_${uniqueId}",
+  "type": "DEFAULT"
+}
+
+---
+
+GET https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/jobs/${jobID}?alt=json&location=US
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "errors": [
+      {
+        "domain": "global",
+        "message": "Not found: Job ${projectId}:US.bigqueryjobmax-${uniqueId}",
+        "reason": "notFound"
+      }
+    ],
+    "message": "Not found: Job ${projectId}:US.bigqueryjobmax-${uniqueId}",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/jobs?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+{
+  "configuration": {
+    "jobTimeoutMs": "600000",
+    "labels": {
+      "cnrm-test": "true",
+      "managed-by-cnrm": "true"
+    },
+    "query": {
+      "defaultDataset": {
+        "datasetId": "bqdatasetmax_${uniqueId}",
+        "projectId": "${projectId}"
+      },
+      "priority": "INTERACTIVE",
+      "query": "CREATE OR REPLACE MODEL `bqdatasetmax_${uniqueId}.bqmodelmax${uniqueId}` OPTIONS(model_type='linear_reg') AS SELECT 1.0 AS label, 2.0 AS f1 UNION ALL SELECT 2.0 AS label, 3.0 AS f1",
+      "useLegacySql": false,
+      "useQueryCache": true
+    }
+  },
+  "jobReference": {
+    "jobId": "bigqueryjobmax-${uniqueId}",
+    "location": "US",
+    "project": "${projectId}"
+  }
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "configuration": {
+    "jobTimeoutMs": "600000",
+    "jobType": "QUERY",
+    "labels": {
+      "cnrm-test": "true",
+      "managed-by-cnrm": "true"
+    },
+    "query": {
+      "defaultDataset": {
+        "datasetId": "bqdatasetmax_${uniqueId}",
+        "projectId": "${projectId}"
+      },
+      "destinationTable": {
+        "datasetId": "bqdatasetmax_${uniqueId}",
+        "projectId": "${projectId}",
+        "tableId": "bqmodelmax${uniqueId}"
+      },
+      "priority": "INTERACTIVE",
+      "query": "CREATE OR REPLACE MODEL `bqdatasetmax_${uniqueId}.bqmodelmax${uniqueId}` OPTIONS(model_type='linear_reg') AS SELECT 1.0 AS label, 2.0 AS f1 UNION ALL SELECT 2.0 AS label, 3.0 AS f1",
+      "useLegacySql": false,
+      "useQueryCache": true
+    }
+  },
+  "etag": "abcdef0123A=",
+  "id": "000000000000000000000",
+  "jobCreationReason": {
+    "code": "REQUESTED"
+  },
+  "jobReference": {
+    "jobId": "bigqueryjobmax-${uniqueId}",
+    "location": "US",
+    "projectId": "${projectId}"
+  },
+  "kind": "bigquery#job",
+  "principal_subject": "serviceAccount:overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
+  "selfLink": "https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/jobs/bigqueryjobmax-${uniqueId}?location=US",
+  "statistics": {
+    "creationTime": "123456789",
+    "query": {
+      "statementType": "CREATE_MODEL"
+    },
+    "startTime": "123456789"
+  },
+  "status": {
+    "state": "RUNNING"
+  },
+  "user_email": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com"
+}
+
+---
+
+GET https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/jobs/${jobID}?alt=json&location=US
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "configuration": {
+    "jobTimeoutMs": "600000",
+    "jobType": "QUERY",
+    "labels": {
+      "cnrm-test": "true",
+      "managed-by-cnrm": "true"
+    },
+    "query": {
+      "defaultDataset": {
+        "datasetId": "bqdatasetmax_${uniqueId}",
+        "projectId": "${projectId}"
+      },
+      "destinationTable": {
+        "datasetId": "bqdatasetmax_${uniqueId}",
+        "projectId": "${projectId}",
+        "tableId": "bqmodelmax${uniqueId}"
+      },
+      "priority": "INTERACTIVE",
+      "query": "CREATE OR REPLACE MODEL `bqdatasetmax_${uniqueId}.bqmodelmax${uniqueId}` OPTIONS(model_type='linear_reg') AS SELECT 1.0 AS label, 2.0 AS f1 UNION ALL SELECT 2.0 AS label, 3.0 AS f1",
+      "useLegacySql": false,
+      "useQueryCache": true
+    }
+  },
+  "etag": "abcdef0123A=",
+  "id": "000000000000000000000",
+  "jobCreationReason": {
+    "code": "REQUESTED"
+  },
+  "jobReference": {
+    "jobId": "bigqueryjobmax-${uniqueId}",
+    "location": "US",
+    "projectId": "${projectId}"
+  },
+  "kind": "bigquery#job",
+  "principal_subject": "serviceAccount:overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
+  "selfLink": "https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/jobs/bigqueryjobmax-${uniqueId}?location=US",
+  "statistics": {
+    "creationTime": "123456789",
+    "query": {
+      "statementType": "CREATE_MODEL"
+    },
+    "startTime": "123456789"
+  },
+  "status": {
+    "state": "RUNNING"
+  },
+  "user_email": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com"
+}
+
+---
+
+GET https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/${datasetID}/models/bqmodelmax${uniqueId}?alt=json&prettyPrint=false
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "creationTime": "123456789",
+  "etag": "abcdef0123A=",
+  "featureColumns": [
+    {
+      "name": "f1",
+      "type": {
+        "typeKind": "FLOAT64"
+      }
+    }
+  ],
+  "labelColumns": [
+    {
+      "name": "predicted_label",
+      "type": {
+        "typeKind": "FLOAT64"
+      }
+    }
+  ],
+  "lastModifiedTime": "123456789",
+  "location": "US",
+  "modelReference": {
+    "datasetId": "bqdatasetmax_${uniqueId}",
+    "modelId": "bqmodelmax${uniqueId}",
+    "projectId": "${projectId}"
+  },
+  "modelType": "LINEAR_REGRESSION"
+}
+
+---
+
+PATCH https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/${datasetID}/models/bqmodelmax${uniqueId}?alt=json&prettyPrint=false
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+{
+  "description": "Initial model description",
+  "friendlyName": "Initial Friendly Name",
+  "labels": {
+    "env": "test",
+    "phase": "initial"
+  }
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "creationTime": "123456789",
+  "description": "Initial model description",
+  "etag": "abcdef0123A=",
+  "featureColumns": [
+    {
+      "name": "f1",
+      "type": {
+        "typeKind": "FLOAT64"
+      }
+    }
+  ],
+  "friendlyName": "Initial Friendly Name",
+  "labelColumns": [
+    {
+      "name": "predicted_label",
+      "type": {
+        "typeKind": "FLOAT64"
+      }
+    }
+  ],
+  "labels": {
+    "env": "test",
+    "phase": "initial"
+  },
+  "lastModifiedTime": "123456789",
+  "modelReference": {
+    "datasetId": "bqdatasetmax_${uniqueId}",
+    "modelId": "bqmodelmax${uniqueId}",
+    "projectId": "${projectId}"
+  },
+  "modelType": "LINEAR_REGRESSION"
+}
+
+---
+
+# Phase: UPDATE
+GET https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/${datasetID}/models/bqmodelmax${uniqueId}?alt=json&prettyPrint=false
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "creationTime": "123456789",
+  "description": "Initial model description",
+  "etag": "abcdef0123A=",
+  "featureColumns": [
+    {
+      "name": "f1",
+      "type": {
+        "typeKind": "FLOAT64"
+      }
+    }
+  ],
+  "friendlyName": "Initial Friendly Name",
+  "labelColumns": [
+    {
+      "name": "predicted_label",
+      "type": {
+        "typeKind": "FLOAT64"
+      }
+    }
+  ],
+  "labels": {
+    "env": "test",
+    "phase": "initial"
+  },
+  "lastModifiedTime": "123456789",
+  "location": "US",
+  "modelReference": {
+    "datasetId": "bqdatasetmax_${uniqueId}",
+    "modelId": "bqmodelmax${uniqueId}",
+    "projectId": "${projectId}"
+  },
+  "modelType": "LINEAR_REGRESSION"
+}
+
+---
+
+PATCH https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/${datasetID}/models/bqmodelmax${uniqueId}?alt=json&prettyPrint=false
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+{
+  "description": "Updated model description",
+  "friendlyName": "Updated Friendly Name",
+  "labels": {
+    "env": "prod",
+    "phase": "updated"
+  }
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "creationTime": "123456789",
+  "description": "Updated model description",
+  "etag": "abcdef0123A=",
+  "featureColumns": [
+    {
+      "name": "f1",
+      "type": {
+        "typeKind": "FLOAT64"
+      }
+    }
+  ],
+  "friendlyName": "Updated Friendly Name",
+  "labelColumns": [
+    {
+      "name": "predicted_label",
+      "type": {
+        "typeKind": "FLOAT64"
+      }
+    }
+  ],
+  "labels": {
+    "env": "prod",
+    "phase": "updated"
+  },
+  "lastModifiedTime": "123456789",
+  "modelReference": {
+    "datasetId": "bqdatasetmax_${uniqueId}",
+    "modelId": "bqmodelmax${uniqueId}",
+    "projectId": "${projectId}"
+  },
+  "modelType": "LINEAR_REGRESSION"
+}
+
+---
+
+# Phase: DELETE
+GET https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/${datasetID}/models/bqmodelmax${uniqueId}?alt=json&prettyPrint=false
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "creationTime": "123456789",
+  "description": "Updated model description",
+  "etag": "abcdef0123A=",
+  "featureColumns": [
+    {
+      "name": "f1",
+      "type": {
+        "typeKind": "FLOAT64"
+      }
+    }
+  ],
+  "friendlyName": "Updated Friendly Name",
+  "labelColumns": [
+    {
+      "name": "predicted_label",
+      "type": {
+        "typeKind": "FLOAT64"
+      }
+    }
+  ],
+  "labels": {
+    "env": "prod",
+    "phase": "updated"
+  },
+  "lastModifiedTime": "123456789",
+  "location": "US",
+  "modelReference": {
+    "datasetId": "bqdatasetmax_${uniqueId}",
+    "modelId": "bqmodelmax${uniqueId}",
+    "projectId": "${projectId}"
+  },
+  "modelType": "LINEAR_REGRESSION"
+}
+
+---
+
+DELETE https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/${datasetID}/models/bqmodelmax${uniqueId}?alt=json&prettyPrint=false
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+204 No Content
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+
+---
+
+GET https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/jobs/${jobID}?alt=json&location=US
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "configuration": {
+    "jobTimeoutMs": "600000",
+    "jobType": "QUERY",
+    "labels": {
+      "cnrm-test": "true",
+      "managed-by-cnrm": "true"
+    },
+    "query": {
+      "defaultDataset": {
+        "datasetId": "bqdatasetmax_${uniqueId}",
+        "projectId": "${projectId}"
+      },
+      "destinationTable": {
+        "datasetId": "bqdatasetmax_${uniqueId}",
+        "projectId": "${projectId}",
+        "tableId": "bqmodelmax${uniqueId}"
+      },
+      "priority": "INTERACTIVE",
+      "query": "CREATE OR REPLACE MODEL `bqdatasetmax_${uniqueId}.bqmodelmax${uniqueId}` OPTIONS(model_type='linear_reg') AS SELECT 1.0 AS label, 2.0 AS f1 UNION ALL SELECT 2.0 AS label, 3.0 AS f1",
+      "useLegacySql": false,
+      "useQueryCache": true
+    }
+  },
+  "etag": "abcdef0123A=",
+  "id": "000000000000000000000",
+  "jobCreationReason": {
+    "code": "REQUESTED"
+  },
+  "jobReference": {
+    "jobId": "bigqueryjobmax-${uniqueId}",
+    "location": "US",
+    "projectId": "${projectId}"
+  },
+  "kind": "bigquery#job",
+  "principal_subject": "serviceAccount:overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
+  "selfLink": "https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/jobs/bigqueryjobmax-${uniqueId}?location=US",
+  "statistics": {
+    "creationTime": "123456789",
+    "query": {
+      "statementType": "CREATE_MODEL"
+    },
+    "startTime": "123456789"
+  },
+  "status": {
+    "state": "RUNNING"
+  },
+  "user_email": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com"
+}
+
+---
+
+GET https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/${datasetID}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "access": [
+    {
+      "role": "OWNER",
+      "specialGroup": "projectOwners"
+    },
+    {
+      "role": "OWNER",
+      "userByEmail": "user@google.com"
+    },
+    {
+      "role": "READER",
+      "specialGroup": "projectReaders"
+    },
+    {
+      "role": "WRITER",
+      "specialGroup": "projectWriters"
+    }
+  ],
+  "creationTime": "123456789",
+  "datasetReference": {
+    "datasetId": "bqdatasetmax_${uniqueId}",
+    "projectId": "${projectId}"
+  },
+  "etag": "abcdef0123A=",
+  "id": "000000000000000000000",
+  "kind": "bigquery#dataset",
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "lastModifiedTime": "123456789",
+  "location": "US",
+  "maxTimeTravelHours": "168",
+  "selfLink": "https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/bqdatasetmax_${uniqueId}",
+  "type": "DEFAULT"
+}
+
+---
+
+DELETE https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/${datasetID}?alt=json&deleteContents=false
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+204 No Content
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
