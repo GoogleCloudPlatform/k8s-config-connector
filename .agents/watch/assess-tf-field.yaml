@@ -12,18 +12,19 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-# assess-tf-field: a Terraform field-addition PR (`tf-field`) handed to people
-# (`overseer/ready-for-human`, after all steps of its grouped `kcc-tf-field`
-# graph - `implement`, `backward-compat`, and `verify-direct` - have finished,
-# undrafted the PR, passed CI, and passed automated review) is graded once per
-# head using the parameterized `assess-controller` recipe in `tf-field` mode:
+# assess-tf-field: a Terraform/DCL field-addition PR (`tf-field`) handed to
+# people (`overseer/ready-for-human`, after all steps of its grouped
+# `kcc-tf-field` graph - `implement`, `backward-compat`, and `verify-direct` -
+# have finished, undrafted the PR, passed CI, and passed automated review) is
+# graded once per head using the parameterized `assess-controller` recipe in
+# `tf-field` mode:
 #   - verifies real-GCP E2E execution via Cloud Audit Logs and
 #     `RESOURCE_ACTUATED_AND_VERIFIED` markers,
 #   - verifies new field coverage, MockGCP alignment, and unset-behavior flag,
 #   - for non-alpha CRDs (`v1beta1`/`v1`), verifies `COMPAT_UPGRADE_VERIFIED`
 #     upgrade backward-compatibility evidence (zero Update/Patch on upgrade)
-#     for the default TF controller and (for dual-controller kinds) Direct,
-#   - checks TF/CRD/controller freshness against `_http.log` commits.
+#     for the default TF/DCL controller and (for dual-controller kinds) Direct,
+#   - checks TF/DCL/CRD/controller freshness against `_http.log` commits.
 #
 # Labels the PR `overseer/assessment/good`, `overseer/assessment/fair`, or
 # `overseer/assessment/poor`.
@@ -59,7 +60,7 @@ run:
   inputs:
     mode: tf-field
     skill: .gemini/skills/assess-tf-field/SKILL.md
-    code_paths: third_party/github.com/hashicorp/terraform-provider-google-beta/,config/servicemappings/,apis/,config/crds/resources/,pkg/controller/tf/,pkg/krmtotf/,pkg/controller/direct/
+    code_paths: third_party/github.com/hashicorp/terraform-provider-google-beta/,third_party/github.com/GoogleCloudPlatform/declarative-resource-client-library/,config/servicemappings/,apis/,config/crds/resources/,pkg/controller/tf/,pkg/krmtotf/,pkg/controller/dcl/,pkg/dcl/,pkg/controller/direct/
   on-start:
     unlabel: [overseer/assessment/good, overseer/assessment/fair, overseer/assessment/poor, overseer/needs-human]
 policy:
