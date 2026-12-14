@@ -26,11 +26,10 @@ func TestSecurityPolicyAssignGCPDefaults(t *testing.T) {
 	adapter := &SecurityPolicyAdapter{}
 
 	tests := []struct {
-		name         string
-		desired      *pb.SecurityPolicy
-		actual       *pb.SecurityPolicy
-		wantDiffLen  int
-		expectedDiff []string
+		name        string
+		desired     *pb.SecurityPolicy
+		actual      *pb.SecurityPolicy
+		wantDiffLen int
 	}{
 		{
 			name: "CEL expression rule with omitted versionedExpr, config, and empty nested option blocks",
