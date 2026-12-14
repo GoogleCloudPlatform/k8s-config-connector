@@ -15,7 +15,7 @@ spec:
     requireConnectors: true
     sslConfig:
       caSource: CA_SOURCE_MANAGED
-      sslMode: SSL_MODE_REQUIRE
+      sslMode: ENCRYPTED_ONLY
   clusterRef:
     name: alloydbcluster-${uniqueId}
   instanceTypeRef:

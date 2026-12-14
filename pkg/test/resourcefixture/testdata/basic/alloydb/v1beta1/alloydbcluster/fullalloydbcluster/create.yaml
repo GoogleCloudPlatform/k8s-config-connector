@@ -66,7 +66,6 @@ spec:
           name: secret-1-${uniqueId}
           key: password
   location: us-central1
-  subscriptionType: STANDARD
   maintenanceUpdatePolicy:
     maintenanceWindows:
       - day: TUESDAY

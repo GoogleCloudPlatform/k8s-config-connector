@@ -839,8 +839,7 @@ Content-Type: application/json
   "networkConfig": {
     "allocatedIpRange": "test-range-1",
     "network": "projects/${projectId}/global/networks/${networkID}"
-  },
-  "subscriptionType": 1
+  }
 }
 
 200 OK
@@ -1118,7 +1117,7 @@ X-Xss-Protection: 0
 
 ---
 
-PATCH https://alloydb.googleapis.com/v1beta/projects/${projectId}/locations/us-central1/clusters/alloydbcluster-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=automatedBackupPolicy%2CcontinuousBackupConfig%2CdisplayName%2CmaintenanceUpdatePolicy%2CsubscriptionType%2Clabels
+PATCH https://alloydb.googleapis.com/v1beta/projects/${projectId}/locations/us-central1/clusters/alloydbcluster-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=automatedBackupPolicy%2CcontinuousBackupConfig%2CdisplayName%2CmaintenanceUpdatePolicy%2Clabels
 Content-Type: application/json
 
 {
@@ -1191,7 +1190,7 @@ Content-Type: application/json
     "network": "projects/${projectId}/global/networks/${networkID}"
   },
   "reconciling": false,
-  "subscriptionType": 2
+  "subscriptionType": 1
 }
 
 200 OK
@@ -1336,7 +1335,7 @@ X-Xss-Protection: 0
     "reconciling": false,
     "serviceAccountEmail": "c-${projectNumber}-12345678@gcp-sa-alloydb.iam.gserviceaccount.com",
     "state": "READY",
-    "subscriptionType": "TRIAL",
+    "subscriptionType": "STANDARD",
     "uid": "111111111111111111111",
     "updateTime": "2024-04-01T12:34:56.123456Z"
   }
@@ -1449,7 +1448,7 @@ X-Xss-Protection: 0
   "reconciling": false,
   "serviceAccountEmail": "c-${projectNumber}-12345678@gcp-sa-alloydb.iam.gserviceaccount.com",
   "state": 1,
-  "subscriptionType": 2,
+  "subscriptionType": 1,
   "uid": "111111111111111111111",
   "updateTime": "2024-04-01T12:34:56.123456Z"
 }

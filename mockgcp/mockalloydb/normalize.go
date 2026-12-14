@@ -78,6 +78,30 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 	replacements.ReplacePath(".response.pscInstanceConfig.pscAutoConnections[].ipAddress", "10.0.0.2")
 	replacements.TransformString(".pscInstanceConfig.serviceAttachmentLink", normalizeServiceAttachmentLink)
 	replacements.TransformString(".response.pscInstanceConfig.serviceAttachmentLink", normalizeServiceAttachmentLink)
+
+	// maintenanceVersionName is returned by real GCP but not present in the v1beta protobuf schema.
+	replacements.RemovePath(".maintenanceVersionName")
+	replacements.RemovePath(".response.maintenanceVersionName")
+
+	// isHotStandby on nodes is returned by real GCP but not present in the v1beta protobuf schema.
+	replacements.RemovePath(".nodes[].isHotStandby")
+	replacements.RemovePath(".response.nodes[].isHotStandby")
+
+	// observabilityInstanceInfo is returned by real GCP but not present in the v1beta protobuf schema.
+	replacements.RemovePath(".observabilityInstanceInfo")
+	replacements.RemovePath(".response.observabilityInstanceInfo")
+
+	// queryInsightsInfo is returned by real GCP but not present in the v1beta protobuf schema.
+	replacements.RemovePath(".queryInsightsInfo")
+	replacements.RemovePath(".response.queryInsightsInfo")
+
+	// activationPolicy is returned by real GCP but not present in the v1beta protobuf schema.
+	replacements.RemovePath(".activationPolicy")
+	replacements.RemovePath(".response.activationPolicy")
+
+	// gcaConfig is returned by real GCP but not present in the v1beta protobuf schema.
+	replacements.RemovePath(".gcaConfig")
+	replacements.RemovePath(".response.gcaConfig")
 }
 
 func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcpregistry.NormalizingVisitor) {

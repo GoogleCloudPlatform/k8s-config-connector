@@ -408,6 +408,18 @@ func boolPtrChanged(actual, desired *bool, basePath string, log klog.Logger) (st
 	return "", false
 }
 
+// Helper function to compare boolean values where proto3 false maps to nil pointer in actual
+func boolValChanged(actual, desired *bool, basePath string, log klog.Logger) (string, bool) {
+	if desired == nil {
+		return "", false // Desired is not set, so no update for this field
+	}
+	if direct.ValueOf(actual) != direct.ValueOf(desired) {
+		log.V(2).Info(fmt.Sprintf("'%s' field is updated (-old +new)", basePath), "diff", cmp.Diff(actual, desired))
+		return basePath, true
+	}
+	return "", false
+}
+
 // Helper function to compare int32 pointers
 func int32PtrChanged(actual, desired *int32, basePath string, log klog.Logger) (string, bool) {
 	if desired == nil {
@@ -810,7 +822,7 @@ func compareInstance(ctx context.Context, actual, desired *krm.AlloyDBInstanceSp
 		}
 		desiredConn := desired.ClientConnectionConfig
 
-		if path, changed := boolPtrChanged(actualConn.RequireConnectors, desiredConn.RequireConnectors, "client_connection_config.require_connectors", log); changed {
+		if path, changed := boolValChanged(actualConn.RequireConnectors, desiredConn.RequireConnectors, "client_connection_config.require_connectors", log); changed {
 			updatePaths = append(updatePaths, path)
 		}
 
@@ -824,8 +836,16 @@ func compareInstance(ctx context.Context, actual, desired *krm.AlloyDBInstanceSp
 			if path, changed := stringPtrChanged(actualSSL.SSLMode, desiredSSL.SSLMode, "client_connection_config.ssl_config.ssl_mode", log); changed {
 				updatePaths = append(updatePaths, path)
 			}
-			if path, changed := stringPtrChanged(actualSSL.CASource, desiredSSL.CASource, "client_connection_config.ssl_config.ca_source", log); changed {
-				updatePaths = append(updatePaths, path)
+			if desiredSSL.CASource != nil {
+				actualVal := direct.ValueOf(actualSSL.CASource)
+				desiredVal := direct.ValueOf(desiredSSL.CASource)
+				// CA_SOURCE_MANAGED is the default and is omitted (nil) by the GCP API
+				if actualVal == "" && desiredVal == "CA_SOURCE_MANAGED" {
+					// No change
+				} else if actualVal != desiredVal {
+					log.V(2).Info("'client_connection_config.ssl_config.ca_source' field is updated (-old +new)", "diff", cmp.Diff(actualSSL.CASource, desiredSSL.CASource))
+					updatePaths = append(updatePaths, "client_connection_config.ssl_config.ca_source")
+				}
 			}
 		}
 	}

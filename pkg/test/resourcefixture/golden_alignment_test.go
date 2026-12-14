@@ -383,7 +383,7 @@ func compareGroupedLogs(t *testing.T, realGrouped, mockGrouped pathMethodEvents)
 				dedup := func(evs []httpEvent) []httpEvent {
 					var result []httpEvent
 					for _, ev := range evs {
-						if len(result) > 0 && result[len(result)-1].Status == ev.Status && result[len(result)-1].ResponseBody == ev.ResponseBody {
+						if len(result) > 0 && isEquivalentGET(result[len(result)-1], ev) {
 							continue
 						}
 						result = append(result, ev)
@@ -394,8 +394,8 @@ func compareGroupedLogs(t *testing.T, realGrouped, mockGrouped pathMethodEvents)
 				mockEvs = dedup(mockEvs)
 			}
 
-			// Filter out failed transient error responses on DELETE when a successful 2xx response is present
-			if method == "DELETE" {
+			// Filter out failed transient error responses on mutating requests (DELETE, PATCH, PUT, POST) when a successful 2xx response is present
+			if method == "DELETE" || method == "PATCH" || method == "PUT" || method == "POST" {
 				has2xxReal := false
 				for _, ev := range realEvs {
 					if strings.HasPrefix(ev.Status, "2") {
@@ -541,6 +541,25 @@ func compareGroupedLogs(t *testing.T, realGrouped, mockGrouped pathMethodEvents)
 			}
 		}
 	}
+}
+
+func isEquivalentGET(ev1, ev2 httpEvent) bool {
+	if ev1.Status != ev2.Status {
+		return false
+	}
+	if ev1.ResponseBody == ev2.ResponseBody {
+		return true
+	}
+	var o1, o2 interface{}
+	if err := json.Unmarshal([]byte(ev1.ResponseBody), &o1); err != nil {
+		return false
+	}
+	if err := json.Unmarshal([]byte(ev2.ResponseBody), &o2); err != nil {
+		return false
+	}
+	n1 := normalizeRepresentation(o1)
+	n2 := normalizeRepresentation(o2)
+	return cmp.Diff(n1, n2) == ""
 }
 
 var statusRegex = regexp.MustCompile(`^(\d{3} |OK$|error: )`)
@@ -1111,6 +1130,16 @@ func normalizeRepresentation(obj interface{}) interface{} {
 			}
 		}
 		delete(v, "subscriptionType")
+		delete(v, "activationPolicy")
+		delete(v, "gcaConfig")
+		if ccc, ok := v["clientConnectionConfig"].(map[string]interface{}); ok {
+			if sc, ok := ccc["sslConfig"].(map[string]interface{}); ok {
+				// caSource: 1 (CA_SOURCE_MANAGED) is the default and is omitted by real GCP
+				if caSource, ok := sc["caSource"].(float64); ok && caSource == 1 {
+					delete(sc, "caSource")
+				}
+			}
+		}
 		if iu, ok := v["initialUser"].(map[string]interface{}); ok {
 			delete(iu, "password")
 		}

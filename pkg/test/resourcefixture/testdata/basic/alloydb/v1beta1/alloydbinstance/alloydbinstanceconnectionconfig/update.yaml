@@ -25,7 +25,7 @@ spec:
   clientConnectionConfig:
     requireConnectors: true
     sslConfig:
-      sslMode: SSL_MODE_REQUIRE
+      sslMode: ENCRYPTED_ONLY
       caSource: CA_SOURCE_MANAGED
   machineConfig:
     cpuCount: 2

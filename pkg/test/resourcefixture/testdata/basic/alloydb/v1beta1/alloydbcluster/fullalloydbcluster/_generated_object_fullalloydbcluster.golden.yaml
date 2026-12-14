@@ -72,7 +72,6 @@ spec:
       name: ${networkID}
   projectRef:
     external: ${projectId}
-  subscriptionType: TRIAL
 status:
   conditions:
   - lastTransitionTime: "1970-01-01T00:00:00Z"

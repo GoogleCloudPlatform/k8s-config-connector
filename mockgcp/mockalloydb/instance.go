@@ -442,7 +442,11 @@ func (s *AlloyDBAdminV1) UpdateInstance(ctx context.Context, req *pb.UpdateInsta
 			obj.ObservabilityConfig = req.Instance.GetObservabilityConfig()
 		case "queryInsightsConfig":
 			obj.QueryInsightsConfig = req.Instance.GetQueryInsightsConfig()
-		case "clientConnectionConfig", "client_connection_config":
+		case "clientConnectionConfig", "client_connection_config",
+			"client_connection_config.require_connectors", "clientConnectionConfig.requireConnectors",
+			"client_connection_config.ssl_config", "clientConnectionConfig.sslConfig",
+			"client_connection_config.ssl_config.ssl_mode", "clientConnectionConfig.sslConfig.sslMode",
+			"client_connection_config.ssl_config.ca_source", "clientConnectionConfig.sslConfig.caSource":
 			if obj.ClientConnectionConfig == nil {
 				obj.ClientConnectionConfig = &pb.Instance_ClientConnectionConfig{}
 			}

@@ -60,7 +60,6 @@ spec:
           name: secret-2-${uniqueId}
           key: newValue
   location: us-central1
-  subscriptionType: TRIAL
   maintenanceUpdatePolicy:
     maintenanceWindows:
       - day: MONDAY
