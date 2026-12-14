@@ -25,10 +25,15 @@ A complete test fixture directory contains:
 
 ## 2. Setting Up Test Cases
 
-1. **Create Directory**: Create the directory `pkg/test/resourcefixture/testdata/basic/<service>/<version>/<kind>/<testname>/`.
-2. **Define KRM files**: Add `create.yaml`, and `update.yaml` (highly recommended to verify update reconciliation), and optionally `dependencies.yaml`.
-
-3. **Verify Yaml Validation**: Ensure YAML files are valid Kubernetes manifests. Avoid any hardcoded project IDs or dynamic IDs (use placeholders if necessary, but KCC test runner resolves them).
+1. **Create or Extend Directory**: Create a dedicated test directory `pkg/test/resourcefixture/testdata/basic/<service>/<version>/<kind>/<testname>/` (or extend an existing feature fixture when appropriate without breaking unrelated coverage).
+2. **Mandatory New Field Coverage**:
+   - **`create.yaml` (MANDATORY)**: Every newly added `spec` field **must** be explicitly set in `create.yaml` so creation and live-state flattening are exercised end-to-end.
+   - **`update.yaml` (MANDATORY for mutable fields, optional for immutable-only fields)**: Modify the newly added mutable field(s) in `update.yaml` to verify in-place updates (and where safe/supported, test or verify unsetting the field). If all newly added fields are immutable (`ForceNew: true`), state that explicitly in the PR description.
+   - **`dependencies.yaml` (if needed)**: Include any supporting KCC resources referenced by the primary resource.
+3. **Unset Behavior Verification (MANDATORY)**:
+   - Check whether removing each new mutable field from `spec` clears it in GCP or silently becomes a no-op / error (due to `Optional: true, Computed: true`, `ForceNew: true`, expander/updateMask dropping empty values, or GCP API behavior).
+   - Document the finding in the PR description under `### Unset Behavior`, and explicitly **flag** any field whose unset behavior will not work!
+4. **Verify Yaml Validation**: Ensure YAML files are valid Kubernetes manifests. Avoid any hardcoded project IDs or dynamic IDs (use placeholders like `${uniqueId}`, `${projectId}`, `${projectNumber}`).
 
 ---
 
@@ -84,27 +89,28 @@ Configure the following environment variables to control project routing, billin
 > [!NOTE]
 > KCC tests dynamically substitute namespace project references with the actual target GCP project specified by these variables during execution.
 
-### C. Running E2E Fixture Test Recordings
-For standard E2E fixture tests under `pkg/test/resourcefixture/testdata/basic/`, use the `hack/record-gcp` script.
+### C. Running E2E Fixture Test Recordings (WITH `RECORD_AUDIT_PROBE=1`)
+For standard E2E fixture tests under `pkg/test/resourcefixture/testdata/basic/`, use the `hack/record-gcp` script with **`RECORD_AUDIT_PROBE=1`** so the harness writes `_audit_probe.log` and emits the `kcc-e2e-actuation-audit` Cloud Logging marker required for automated PR assessment.
 
 1.  **Discover All Test Fixtures for Resource**:
     Before running any recordings, locate all test subdirectories under `pkg/test/resourcefixture/testdata/basic/<service>/<version>/<kind>/` (e.g., `containernodepool`, `containernodepool-update`, `containernodepoolremovetaint`, etc.).
 
-2.  **Fast vs. Slow Resource Execution Strategy**:
+2.  **Record UTC Start/End Time & Fast vs. Slow Resource Execution Strategy**:
+    Note the UTC timestamp (`date -u +%Y-%m-%dT%H:%M:%SZ`) before and after recording, along with `$GCP_PROJECT_ID`, and include them in the PR description.
     Determine whether your target resource is fast or slow to reconcile against real GCP. Resources like `ContainerNodePool`, `ContainerCluster`, `SQLInstance`, and `ComposerEnvironment` are slow resources (>10 minutes per test), whereas most others are fast (<10 min per test).
     - **Fast resources (<10 min per test)**:
       - Run and record all fixtures for the resource in a single command:
         ```bash
-        hack/record-gcp "fixtures/<kind_lowercase>"
+        RECORD_AUDIT_PROBE=1 hack/record-gcp "fixtures/<kind_lowercase>"
         ```
     - **Slow resources (>10 min per test)**:
       - Do NOT run all test fixtures sequentially in a single command.
-      - Execute each individual test fixture in parallel (e.g., triggering parallel background processes or subagents with `hack/record-gcp "fixtures/^<testname>$"`).
-      - **Parallel Directory Collisions**: `hack/record-gcp` cleans and writes to `artifactz/realgcp` by default. When running multiple invocations in parallel, you **MUST** provide a unique `ARTIFACTS` path for each invocation (e.g., `ARTIFACTS=artifactz/realgcp-<testname> hack/record-gcp "fixtures/^<testname>$"`) to prevent folder collision/cleanup issues.
+      - Execute each individual test fixture in parallel (e.g., triggering parallel background processes or subagents with `RECORD_AUDIT_PROBE=1 hack/record-gcp "fixtures/^<testname>$"`).
+      - **Parallel Directory Collisions**: `hack/record-gcp` cleans and writes to `artifactz/realgcp` by default. When running multiple invocations in parallel, you **MUST** provide a unique `ARTIFACTS` path for each invocation (e.g., `RECORD_AUDIT_PROBE=1 ARTIFACTS=artifactz/realgcp-<testname> hack/record-gcp "fixtures/^<testname>$"`) to prevent folder collision/cleanup issues.
 
     - **Alternative Using Package Path (Fast resources)**:
       ```bash
-      hack/record-gcp pkg/test/resourcefixture/testdata/basic/dns/v1beta1/<kind_lowercase>
+      RECORD_AUDIT_PROBE=1 hack/record-gcp pkg/test/resourcefixture/testdata/basic/dns/v1beta1/<kind_lowercase>
       ```
 
 3.  **Verification Criteria for Real GCP Recording (MANDATORY)**:
@@ -112,16 +118,17 @@ For standard E2E fixture tests under `pkg/test/resourcefixture/testdata/basic/`,
     Instead, verify that each discovered fixture completed its full lifecycle by checking stdout for:
     1. `=== RUN   TestAllInSeries/fixtures/<testname>` (confirms the subtest matched and started).
     2. Resource reached `Ready` (`status.condition.status: True`) for create (and update, if present).
-    3. Deletion completed (`Done waiting for resource to delete`).
-    4. `wrote updated golden output to .../_http.log` was logged (or `_http.log` was updated/written on disk).
-    5. No fatal errors (`t.Fatalf` / timeout / permission errors) aborted the test before cleanup.
+    3. Out-of-band audit probe ran and wrote `_audit_probe.log` (and emitted the `kcc-e2e-actuation-audit` marker).
+    4. Deletion completed (`Done waiting for resource to delete`).
+    5. `wrote updated golden output to .../_http.log` was logged (or `_http.log` was updated/written on disk).
+    6. No fatal errors (`t.Fatalf` / timeout / permission errors) aborted the test before cleanup.
 
-    > **Note**: Once these 5 criteria are verified, recording is complete. Any remaining diffs or run-to-run variations in subsequent test passes should be resolved via normalizers (`tests/e2e/normalize.go`, etc.), NOT by re-running `hack/record-gcp`.
+    > **Note**: Once these 6 criteria are verified, recording is complete. Any remaining diffs or run-to-run variations in subsequent test passes should be resolved via normalizers (`tests/e2e/normalize.go`, etc.), NOT by re-running `hack/record-gcp`.
 
-4. The script executes the tests with `E2E_GCP_TARGET=real`, `WRITE_GOLDEN_OUTPUT=1`, and records the traffic to `_http.log`.
+4. The script executes the tests with `E2E_GCP_TARGET=real`, `WRITE_GOLDEN_OUTPUT=1`, `RECORD_AUDIT_PROBE=1`, and records the traffic to `_http.log` and `_audit_probe.log`.
 5. **If the script fails** (e.g. due to permissions or an invalid/missing default project ID), you **MUST** not skip this step. Ask the user for a valid GCP project ID to test against, and then run:
    ```bash
-   GCP_PROJECT_ID=<project-id> hack/record-gcp <test_name>
+   RECORD_AUDIT_PROBE=1 GCP_PROJECT_ID=<project-id> hack/record-gcp <test_name>
    ```
 
 
@@ -136,7 +143,7 @@ For MockGCP-specific script tests (located under `mockgcp/mockgcptests/`), use t
 ### E. Committing E2E Baseline (MANDATORY BEFORE MOCK RUN)
 To prevent `_http.log` and golden files from introducing undue/mixed changes between real GCP and MockGCP runs, you **MUST** commit the real GCP baseline **after the real GCP run and before running against MockGCP**:
 
-1. Stage and commit the generated `_http.log` and `_generated_object_*.golden.yaml` files:
+1. Stage and commit the generated `_http.log`, `_audit_probe.log`, `_http_report.md`, and `_generated_object_*.golden.yaml` files:
    ```bash
    git add pkg/test/resourcefixture/testdata/basic/<service>/<version>/<kind>/<testname>/
    git commit -m "Establish clean GCP golden logs for <testname>"

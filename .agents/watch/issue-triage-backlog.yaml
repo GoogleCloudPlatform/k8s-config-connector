@@ -56,7 +56,9 @@ when:
       - workflow/greenfield
       - workflow/brownfield
       - workflow/migrate
+      - workflow/tf-field
       - direct-migration
+      - tf-field
 run:
   label: [overseer/triage]
 policy:
