@@ -992,6 +992,32 @@ func flattenCloudfunctions2functionBuildConfigSourceStorageSource(v interface{},
 	return []interface{}{transformed}
 }
 
+func getStorageSourceMapFromResourceData(d *schema.ResourceData) map[string]interface{} {
+	if d == nil {
+		return nil
+	}
+	if buildConfig, ok := d.GetOk("build_config"); ok {
+		if bcList, ok := buildConfig.([]interface{}); ok && len(bcList) > 0 {
+			if bcMap, ok := bcList[0].(map[string]interface{}); ok {
+				if source, ok := bcMap["source"]; ok {
+					if sourceList, ok := source.([]interface{}); ok && len(sourceList) > 0 {
+						if sourceMap, ok := sourceList[0].(map[string]interface{}); ok {
+							if storageSource, ok := sourceMap["storage_source"]; ok {
+								if ssList, ok := storageSource.([]interface{}); ok && len(ssList) > 0 {
+									if ssMap, ok := ssList[0].(map[string]interface{}); ok {
+										return ssMap
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+	return nil
+}
+
 func flattenCloudfunctions2functionBuildConfigSourceStorageSourceBucket(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
 	// This flatten function is shared between the resource and the datasource.
 	// TF Input format: {bucket-name}
@@ -1003,25 +1029,9 @@ func flattenCloudfunctions2functionBuildConfigSourceStorageSourceBucket(v interf
 		return bVal
 	}
 
-	if buildConfig, ok := d.GetOk("build_config"); ok {
-		if bcList, ok := buildConfig.([]interface{}); ok && len(bcList) > 0 {
-			if bcMap, ok := bcList[0].(map[string]interface{}); ok {
-				if source, ok := bcMap["source"]; ok {
-					if sourceList, ok := source.([]interface{}); ok && len(sourceList) > 0 {
-						if sourceMap, ok := sourceList[0].(map[string]interface{}); ok {
-							if storageSource, ok := sourceMap["storage_source"]; ok {
-								if ssList, ok := storageSource.([]interface{}); ok && len(ssList) > 0 {
-									if ssMap, ok := ssList[0].(map[string]interface{}); ok {
-										if bucket, ok := ssMap["bucket"]; ok && bucket.(string) != "" {
-											return bucket.(string)
-										}
-									}
-								}
-							}
-						}
-					}
-				}
-			}
+	if ssMap := getStorageSourceMapFromResourceData(d); ssMap != nil {
+		if bucket, ok := ssMap["bucket"].(string); ok && bucket != "" {
+			return bucket
 		}
 	}
 
@@ -1042,25 +1052,9 @@ func flattenCloudfunctions2functionBuildConfigSourceStorageSourceObject(v interf
 		return ObjVal
 	}
 
-	if buildConfig, ok := d.GetOk("build_config"); ok {
-		if bcList, ok := buildConfig.([]interface{}); ok && len(bcList) > 0 {
-			if bcMap, ok := bcList[0].(map[string]interface{}); ok {
-				if source, ok := bcMap["source"]; ok {
-					if sourceList, ok := source.([]interface{}); ok && len(sourceList) > 0 {
-						if sourceMap, ok := sourceList[0].(map[string]interface{}); ok {
-							if storageSource, ok := sourceMap["storage_source"]; ok {
-								if ssList, ok := storageSource.([]interface{}); ok && len(ssList) > 0 {
-									if ssMap, ok := ssList[0].(map[string]interface{}); ok {
-										if object, ok := ssMap["object"]; ok && object.(string) != "" {
-											return object.(string)
-										}
-									}
-								}
-							}
-						}
-					}
-				}
-			}
+	if ssMap := getStorageSourceMapFromResourceData(d); ssMap != nil {
+		if object, ok := ssMap["object"].(string); ok && object != "" {
+			return object
 		}
 	}
 
