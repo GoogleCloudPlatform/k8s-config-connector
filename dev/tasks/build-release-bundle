@@ -140,7 +140,6 @@ BLOCKED_KINDS=(
     "ComputeGlobalFrontendSetting"
     "ComputeHealthCheckService"
     "ComputeInstanceGroupManagerResizeRequest"
-    "ComputeInterconnect"
     "ComputeNotificationEndpoint"
     "ComputePublicAdvertisedPrefix"
     "ContactCenterInsightsConversation"

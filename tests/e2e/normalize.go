@@ -1722,6 +1722,10 @@ func normalizeHTTPResponses(t *testing.T, normalizer mockgcpregistry.Normalizer,
 		visitor.removePaths.Insert(".serviceProperties.registrationType")
 		visitor.removePaths.Insert(".response.serviceProperties.registrationType")
 	}
+	if strings.Contains(t.Name(), "/computeinterconnect") {
+		visitor.removePaths.Insert(".effectiveLocation")
+		visitor.removePaths.Insert(".selfLinkWithId")
+	}
 
 	if !strings.Contains(t.Name(), "/containercluster") && !strings.Contains(t.Name(), "/containernodepool") {
 		visitor.objectTransforms = append(visitor.objectTransforms, func(path string, m map[string]any) {

@@ -156,6 +156,7 @@ func (s *MockService) Register(grpcServer *grpc.Server) {
 
 	pb.RegisterInstantSnapshotsServer(grpcServer, &InstantSnapshotsV1{MockService: s})
 	pb.RegisterRegionInstantSnapshotsServer(grpcServer, &RegionInstantSnapshotsV1{MockService: s})
+	pb.RegisterInterconnectsServer(grpcServer, &InterconnectsV1{MockService: s})
 	pb.RegisterInterconnectGroupsServer(grpcServer, &InterconnectGroupsV1{MockService: s})
 	pb.RegisterStoragePoolsServer(grpcServer, &StoragePoolsV1{MockService: s})
 	pb.RegisterInterconnectAttachmentGroupsServer(grpcServer, &InterconnectAttachmentGroupsV1{MockService: s})
@@ -407,6 +408,9 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 		return nil, err
 	}
 	if err := pb.RegisterRegionInstantSnapshotsHandler(ctx, mux.ServeMux, conn); err != nil {
+		return nil, err
+	}
+	if err := pb.RegisterInterconnectsHandler(ctx, mux.ServeMux, conn); err != nil {
 		return nil, err
 	}
 	if err := pb.RegisterInterconnectGroupsHandler(ctx, mux.ServeMux, conn); err != nil {
