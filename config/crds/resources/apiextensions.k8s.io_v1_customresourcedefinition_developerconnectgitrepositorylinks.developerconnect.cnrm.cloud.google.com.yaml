@@ -72,21 +72,14 @@ spec:
               cloneURI:
                 description: Required. Git Clone URI.
                 type: string
-              etag:
-                description: Optional. This checksum is computed by the server based
-                  on the value of other fields, and may be sent on update and delete
-                  requests to ensure the client has an up-to-date value before proceeding.
-                type: string
               labels:
                 additionalProperties:
                   type: string
                 description: Optional. Labels as key value pairs
                 type: object
-              location:
-                description: The location of this resource.
-                type: string
-              projectRef:
-                description: The project that this resource belongs to.
+              parentRef:
+                description: The DevConnectConnection this DeveloperConnectGitRepositoryLink
+                  is created under.
                 oneOf:
                 - not:
                     required:
@@ -103,28 +96,26 @@ spec:
                   - external
                 properties:
                   external:
-                    description: The `projectID` field of a project, when not managed
-                      by Config Connector.
-                    type: string
-                  kind:
-                    description: The kind of the Project resource; optional but must
-                      be `Project` if provided.
+                    description: A reference to an externally managed DevConnectConnection
+                      resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/connections/{{connectionID}}".
                     type: string
                   name:
-                    description: The `name` field of a `Project` resource.
+                    description: The name of a DevConnectConnection resource.
                     type: string
                   namespace:
-                    description: The `namespace` field of a `Project` resource.
+                    description: The namespace of a DevConnectConnection resource.
                     type: string
                 type: object
+                x-kubernetes-validations:
+                - message: parentRef is immutable
+                  rule: self == oldSelf
               resourceID:
                 description: The DeveloperConnectGitRepositoryLink name. If not given,
                   the metadata.name will be used.
                 type: string
             required:
             - cloneURI
-            - location
-            - projectRef
+            - parentRef
             type: object
           status:
             description: DeveloperConnectGitRepositoryLinkStatus defines the config
@@ -177,6 +168,12 @@ spec:
                     type: string
                   deleteTime:
                     description: Output only. [Output only] Delete timestamp
+                    type: string
+                  etag:
+                    description: Output only. This checksum is computed by the server
+                      based on the value of other fields, and may be sent on update
+                      and delete requests to ensure the client has an up-to-date value
+                      before proceeding.
                     type: string
                   gitProxyURI:
                     description: Output only. URI to access the linked repository

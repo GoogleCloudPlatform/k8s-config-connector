@@ -68,8 +68,12 @@ func (m *modelGitRepositoryLink) AdapterForObject(ctx context.Context, op *direc
 	}
 	id := i.(*krm.DeveloperConnectGitRepositoryLinkIdentity)
 
+	if err := common.NormalizeGreenfieldReferences(ctx, reader, obj, nil); err != nil {
+		return nil, fmt.Errorf("normalizing references: %w", err)
+	}
+
 	// Get developerconnect GCP client
-	gcpClient, err := m.client(ctx, direct.ValueOf(obj.Spec.Location))
+	gcpClient, err := m.client(ctx, id.Location)
 	if err != nil {
 		return nil, err
 	}
@@ -81,8 +85,21 @@ func (m *modelGitRepositoryLink) AdapterForObject(ctx context.Context, op *direc
 }
 
 func (m *modelGitRepositoryLink) AdapterForURL(ctx context.Context, url string) (directbase.Adapter, error) {
-	// TODO: Support URLs
-	return nil, nil
+	if !strings.HasPrefix(url, "//developerconnect.googleapis.com/") {
+		return nil, nil
+	}
+	id := &krm.DeveloperConnectGitRepositoryLinkIdentity{}
+	if err := id.FromExternal(url); err != nil {
+		return nil, nil
+	}
+	gcpClient, err := m.client(ctx, id.Location)
+	if err != nil {
+		return nil, err
+	}
+	return &GitRepositoryLinkAdapter{
+		id:        id,
+		gcpClient: gcpClient,
+	}, nil
 }
 func (m *modelGitRepositoryLink) client(ctx context.Context, location string) (*gcp.Client, error) {
 	var opts []option.ClientOption

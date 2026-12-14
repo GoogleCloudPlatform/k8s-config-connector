@@ -423,31 +423,43 @@ entries:
     group: developerconnect.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
-    status: open
+    status: resolved
+    resolution: accepted
+    note: triaged all findings; modelled parent as spec.parentRef (*DevConnectConnectionRef), moved etag to observedState, and removed unverified resource-docs link
   - kind: DeveloperConnectGitRepositoryLink
     group: developerconnect.cnrm.cloud.google.com
     reason: identity-root-unknown
     detail: pattern "projects/{project}/locations/{location}/connections/{connection}/gitRepositoryLinks/{git_repository_link}" contains ancestor segment(s) connections/{connection} with no matching reference or field on DeveloperConnectGitRepositoryLinkSpec
-    status: open
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*DevConnectConnectionRef); removed ProjectRef and Location
   - kind: DeveloperConnectGitRepositoryLink
     group: developerconnect.cnrm.cloud.google.com
     reason: parent-ref-not-modelled
     detail: the parent is projects/{project}/locations/{location}/connections/{connection}, and no ConnectionRef type exists to point at; add the parent resource first, then model this as a reference
-    status: open
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*DevConnectConnectionRef); removed ProjectRef and Location
   - kind: DeveloperConnectGitRepositoryLink
     group: developerconnect.cnrm.cloud.google.com
     reason: verify-resource-docs-link
     detail: 'none of these loaded as a page ending in /v1/projects.locations.connections.gitRepositoryLinks: https://docs.cloud.google.com/developer-connect/docs/overview/reference/rest/v1/projects.locations.connections.gitRepositoryLinks, https://docs.cloud.google.com/developer-connect/docs/reference/rest/v1/projects.locations.connections.gitRepositoryLinks'
-    status: open
+    status: resolved
+    resolution: edited
+    note: removed unverified resource-docs link and guess marker as no public REST reference page exists; service-docs points to valid documentation
   - kind: DeveloperConnectGitRepositoryLink
     group: developerconnect.cnrm.cloud.google.com
     field: .spec.etag
     reason: etag-in-spec
     detail: etag was generated in the Spec because the proto does not mark it OUTPUT_ONLY; confirm whether it belongs in status.observedState
-    status: open
+    status: resolved
+    resolution: edited
+    note: moved etag from Spec to ObservedState
   - kind: DeveloperConnectGitRepositoryLink
     group: developerconnect.cnrm.cloud.google.com
     field: .spec.location
     reason: location-or-parent-ref
     detail: the parent is projects/{project}/locations/{location}/connections/{connection}, which already names the location; a reference to it could replace location and the root reference
-    status: open
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*DevConnectConnectionRef); removed ProjectRef and Location

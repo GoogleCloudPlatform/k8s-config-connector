@@ -42,12 +42,12 @@ func developerConnectGitRepositoryLinkFuzzer() fuzztesting.KRMFuzzer {
 	// Spec fields
 	f.SpecField(".annotations")
 	f.SpecField(".clone_uri")
-	f.SpecField(".etag")
 	f.SpecField(".labels")
 
 	// Status fields
 	f.StatusField(".create_time")
 	f.StatusField(".delete_time")
+	f.StatusField(".etag")
 	f.StatusField(".git_proxy_uri")
 	f.StatusField(".reconciling")
 	f.StatusField(".uid")

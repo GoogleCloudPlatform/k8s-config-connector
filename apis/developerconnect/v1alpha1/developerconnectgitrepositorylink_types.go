@@ -14,14 +14,11 @@
 
 // API sources for DeveloperConnectGitRepositoryLink, recorded by generate-types:
 // +kcc:source:proto=https://github.com/googleapis/googleapis/blob/1765b559c42386788ff0c6412491277b4791107a/google/cloud/developerconnect/v1/developer_connect.proto
-// +kcc:source:service-docs=http://cloud.google.com/developer-connect/docs/overview
-// +kcc:guess=source-link reason=verify-resource-docs-link
-// +kcc:source:resource-docs=https://docs.cloud.google.com/developer-connect/docs/overview/reference/rest/v1/projects.locations.connections.gitRepositoryLinks
+// +kcc:source:service-docs=https://cloud.google.com/developer-connect/docs/overview
 
 package v1alpha1
 
 import (
-	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -32,14 +29,14 @@ var DeveloperConnectGitRepositoryLinkGVK = GroupVersion.WithKind("DeveloperConne
 // +kcc:spec:proto=google.cloud.developerconnect.v1.GitRepositoryLink
 // +kcc:required-from-proto
 type DeveloperConnectGitRepositoryLinkSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
-
-	// The location of this resource.
-	Location *string `json:"location"`
+	// The DevConnectConnection this DeveloperConnectGitRepositoryLink is created under.
+	// +required
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="parentRef is immutable"
+	ParentRef *DevConnectConnectionRef `json:"parentRef"`
 
 	// The DeveloperConnectGitRepositoryLink name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
+
 	// Required. Git Clone URI.
 	// +kcc:proto:field=google.cloud.developerconnect.v1.GitRepositoryLink.clone_uri
 	// +required
@@ -48,12 +45,6 @@ type DeveloperConnectGitRepositoryLinkSpec struct {
 	// Optional. Labels as key value pairs
 	// +kcc:proto:field=google.cloud.developerconnect.v1.GitRepositoryLink.labels
 	Labels map[string]string `json:"labels,omitempty"`
-
-	// Optional. This checksum is computed by the server based on the value of
-	//  other fields, and may be sent on update and delete requests to ensure the
-	//  client has an up-to-date value before proceeding.
-	// +kcc:proto:field=google.cloud.developerconnect.v1.GitRepositoryLink.etag
-	Etag *string `json:"etag,omitempty"`
 
 	// Optional. Allows clients to store small amounts of arbitrary data.
 	// +kcc:proto:field=google.cloud.developerconnect.v1.GitRepositoryLink.annotations
@@ -109,6 +100,12 @@ type DeveloperConnectGitRepositoryLinkObservedState struct {
 	//  connection.
 	// +kcc:proto:field=google.cloud.developerconnect.v1.GitRepositoryLink.git_proxy_uri
 	GitProxyURI *string `json:"gitProxyURI,omitempty"`
+
+	// Output only. This checksum is computed by the server based on the value of
+	//  other fields, and may be sent on update and delete requests to ensure the
+	//  client has an up-to-date value before proceeding.
+	// +kcc:proto:field=google.cloud.developerconnect.v1.GitRepositoryLink.etag
+	Etag *string `json:"etag,omitempty"`
 }
 
 // +genclient
