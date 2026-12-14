@@ -1,0 +1,12 @@
+- caisURL: unknown
+  group: dialogflowcx.cnrm.cloud.google.com
+  kind: DialogflowCXAgent
+  name: dialogflowcxagent-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1
+- caisURL: //dialogflow.googleapis.com/projects/${projectId}/locations/global/agents/e9736e71-9791-4b67-8ac4-5acbf390f431/transitionRouteGroups/30d40cdc-9349-4b41-90c6-2783389f09b3
+  group: dialogflow.cnrm.cloud.google.com
+  kind: DialogflowTransitionRouteGroup
+  name: dialogflowtransitionroutegroup-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1

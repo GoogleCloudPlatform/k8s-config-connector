@@ -1,0 +1,47 @@
+GET https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/e9736e71-9791-4b67-8ac4-5acbf390f431?alt=json
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "advancedSettings": {
+    "loggingSettings": {}
+  },
+  "defaultLanguageCode": "en",
+  "displayName": "agent-${uniqueId}",
+  "name": "projects/${projectId}/locations/global/agents/e9736e71-9791-4b67-8ac4-5acbf390f431",
+  "startFlow": "projects/${projectId}/locations/global/agents/e9736e71-9791-4b67-8ac4-5acbf390f431/flows/00000000-0000-0000-0000-000000000000",
+  "timeZone": "America/New_York"
+}
+
+---
+
+GET https://dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/e9736e71-9791-4b67-8ac4-5acbf390f431/transitionRouteGroups/30d40cdc-9349-4b41-90c6-2783389f09b3?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "displayName": "trg-maxupd-${uniqueId}",
+  "name": "projects/${projectId}/locations/global/agents/e9736e71-9791-4b67-8ac4-5acbf390f431/transitionRouteGroups/30d40cdc-9349-4b41-90c6-2783389f09b3",
+  "transitionRoutes": [
+    {
+      "condition": "$session.params.user_type = \"admin\"",
+      "description": "Updated route for admin users",
+      "name": "66808e4f-f9b1-4086-a482-4eb600e9f490",
+      "triggerFulfillment": {
+        "messages": [
+          {
+            "text": {
+              "text": [
+                "Hello, updated admin user!"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

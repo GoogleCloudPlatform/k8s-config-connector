@@ -1,0 +1,29 @@
+GET https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/70a07710-70d3-43a6-891f-dbf3ca5a23ed?alt=json
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "advancedSettings": {
+    "loggingSettings": {}
+  },
+  "defaultLanguageCode": "en",
+  "displayName": "agent-${uniqueId}",
+  "name": "projects/${projectId}/locations/global/agents/70a07710-70d3-43a6-891f-dbf3ca5a23ed",
+  "startFlow": "projects/${projectId}/locations/global/agents/70a07710-70d3-43a6-891f-dbf3ca5a23ed/flows/00000000-0000-0000-0000-000000000000",
+  "timeZone": "America/New_York"
+}
+
+---
+
+GET https://dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/70a07710-70d3-43a6-891f-dbf3ca5a23ed/transitionRouteGroups/6a687224-3d9a-458f-8dea-6edb983c876a?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "displayName": "trg-minupd-${uniqueId}",
+  "name": "projects/${projectId}/locations/global/agents/70a07710-70d3-43a6-891f-dbf3ca5a23ed/transitionRouteGroups/6a687224-3d9a-458f-8dea-6edb983c876a"
+}
