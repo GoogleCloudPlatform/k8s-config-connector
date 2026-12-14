@@ -10,8 +10,8 @@ cloud.google.com/go/accesscontextmanager v1.14.0 h1:50ofyZiGo2yL3Wt1gZ0j0QnD9y3Y
 cloud.google.com/go/accesscontextmanager v1.14.0/go.mod h1:VO15iVnsM0FO9Dt8hSFPgkuHRZjq6LEYZq1szJ27U2k=
 cloud.google.com/go/advisorynotifications v1.12.1 h1:54EbKQYDVjbwt4SVaB4lx2gDZuPuA2vJf2Cnh7QU6vA=
 cloud.google.com/go/advisorynotifications v1.12.1/go.mod h1:bhofWyhgCsik2wMMbFps2eByG7XbEqiXqpJErJGz71s=
-cloud.google.com/go/agentidentity v0.1.0 h1:RTNCl8dWJ7Qq/4OnEtylJW7WL3lm52UVOvhQdLdNIuA=
-cloud.google.com/go/agentidentity v0.1.0/go.mod h1:4/xsASGtjLWhFXrXyNouP1ESwNR4KkoTyS18R9yhK7o=
+cloud.google.com/go/agentidentity v0.4.0 h1:sOPCxpc4PXjmm8PfDjh5DCcSPVvZHeQe9EaeeXLc8uU=
+cloud.google.com/go/agentidentity v0.4.0/go.mod h1:f81P6i993uS2rvcX3lCTUL00eWjc1EhXMjzI2nUGVkk=
 cloud.google.com/go/agentregistry v0.5.0 h1:UmQMs4z7Jc+nf9qU04/5RnkAspBzICGkIyzmouOte4E=
 cloud.google.com/go/agentregistry v0.5.0/go.mod h1:api+9Rkn+W2WPV2xXfIoWE4jMgxusBluyA8/TUfTf3I=
 cloud.google.com/go/aiplatform v1.127.1 h1:0nZLMFDhco+Swl6+hFuyVm9ipwM9dtpjuUIHHmW83og=
@@ -256,8 +256,6 @@ cloud.google.com/go/support v1.14.0 h1:AEJydebNKsKKP4TCsyipyDdM8iH78rIltUQsPQBro
 cloud.google.com/go/support v1.14.0/go.mod h1:QaBFpzSAOeSwTVVddkI/IyajXJDLZpDOtRU1HHAlIDc=
 cloud.google.com/go/talent v1.13.0 h1:/nZYKG20ZHfZDr7ikRuDnssxk8fuaDxGR+KH3iB4gak=
 cloud.google.com/go/talent v1.13.0/go.mod h1:GSwli9V25WQdzeuJDJWH9TlQmA8lPFn7yKsxowdxW9Y=
-cloud.google.com/go/telcoautomation v1.8.0 h1:mDKfl4eR7QxggTIWCSRU3Z5CHHeLfrNl17/CsdgSc04=
-cloud.google.com/go/telcoautomation v1.8.0/go.mod h1:ivnr520k4qF1XO9zrXeNUAPvSifKzRb+25JIATaxi2E=
 cloud.google.com/go/trace v1.16.0 h1:GmQovzFc5F0CNfl0VLgL64aoTtu7xsM0YajW2GlG9+E=
 cloud.google.com/go/trace v1.16.0/go.mod h1:r+bdAn16dKLSV1G2D5v3e58IlQlizfxWrUfjx7kM7X0=
 cloud.google.com/go/translate v1.17.0 h1:6ecjspRHAOHU+x+e4HOK/2o+bzw7KHwu//eyLVf4TuM=
@@ -507,8 +505,8 @@ github.com/gregjones/httpcache v0.0.0-20190611155906-901d90724c79 h1:+ngKgrYPPJr
 github.com/gregjones/httpcache v0.0.0-20190611155906-901d90724c79/go.mod h1:FecbI9+v66THATjSRHfNgh1IVFe/9kFxbXtjV0ctIMA=
 github.com/grpc-ecosystem/go-grpc-middleware v1.4.0 h1:UH//fgunKIs4JdUbpDl1VZCDaL56wXCB/5+wF6uHfaI=
 github.com/grpc-ecosystem/go-grpc-middleware v1.4.0/go.mod h1:g5qyo/la0ALbONm6Vbp88Yd8NsDy6rZz+RcrMPxvld8=
-github.com/grpc-ecosystem/grpc-gateway/v2 v2.27.2 h1:8Tjv8EJ+pM1xP8mK6egEbD1OgnVTyacbefKhmbLhIhU=
-github.com/grpc-ecosystem/grpc-gateway/v2 v2.27.2/go.mod h1:pkJQ2tZHJ0aFOVEEot6oZmaVEZcRme73eIFmhiVuRWs=
+github.com/grpc-ecosystem/grpc-gateway/v2 v2.29.0 h1:5VipnvEpbqr2gA2VbM+nYVbkIF28c5ZQfqCBQ5g2xfk=
+github.com/grpc-ecosystem/grpc-gateway/v2 v2.29.0/go.mod h1:Hyl3n6Twe1hvtd9XUXDec4pTvgMSEixRuQKPTMH2bNs=
 github.com/hashicorp/errwrap v1.0.0 h1:hLrqtEDnRye3+sgx6z4qVLNuviH3MR5aQ0ykNJa/UYA=
 github.com/hashicorp/errwrap v1.0.0/go.mod h1:YH+1FKiLXxHSkmPseP+kNlulaMuP3n2brvKWEqk/Jc4=
 github.com/hashicorp/go-checkpoint v0.5.0 h1:MFYpPZCnQqQTE18jFwSII6eUQrD/oxMFp3mlgcqk5mU=

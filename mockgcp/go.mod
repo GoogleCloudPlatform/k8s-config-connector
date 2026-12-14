@@ -15,7 +15,7 @@ replace github.com/gke-labs/kube-etl/syncer => ../third_party/github.com/gke-lab
 require (
 	cloud.google.com/go/accesscontextmanager v1.14.0
 	cloud.google.com/go/advisorynotifications v1.12.1
-	cloud.google.com/go/agentidentity v0.1.0
+	cloud.google.com/go/agentidentity v0.4.0
 	cloud.google.com/go/aiplatform v1.127.1
 	cloud.google.com/go/alloydb v1.31.0
 	cloud.google.com/go/analytics v0.35.0
@@ -119,7 +119,7 @@ require (
 	github.com/GoogleCloudPlatform/k8s-config-connector v1.129.2
 	github.com/golang/protobuf v1.5.4
 	github.com/google/uuid v1.6.0
-	github.com/grpc-ecosystem/grpc-gateway/v2 v2.27.2
+	github.com/grpc-ecosystem/grpc-gateway/v2 v2.29.0
 	golang.org/x/crypto v0.59.0
 	golang.org/x/oauth2 v0.38.0
 	google.golang.org/api v0.317.0
