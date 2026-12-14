@@ -369,6 +369,7 @@ func DeveloperConnectGitRepositoryLinkObservedState_FromProto(mapCtx *direct.Map
 	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
 	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
 	out.DeleteTime = direct.StringTimestamp_FromProto(mapCtx, in.GetDeleteTime())
+	out.Etag = direct.LazyPtr(in.GetEtag())
 	out.Reconciling = direct.LazyPtr(in.GetReconciling())
 	out.Uid = direct.LazyPtr(in.GetUid())
 	out.WebhookID = direct.LazyPtr(in.GetWebhookId())
@@ -384,6 +385,7 @@ func DeveloperConnectGitRepositoryLinkObservedState_ToProto(mapCtx *direct.MapCo
 	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
 	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
 	out.DeleteTime = direct.StringTimestamp_ToProto(mapCtx, in.DeleteTime)
+	out.Etag = direct.ValueOf(in.Etag)
 	out.Reconciling = direct.ValueOf(in.Reconciling)
 	out.Uid = direct.ValueOf(in.Uid)
 	out.WebhookId = direct.ValueOf(in.WebhookID)
@@ -398,7 +400,6 @@ func DeveloperConnectGitRepositoryLinkSpec_FromProto(mapCtx *direct.MapContext, 
 	// MISSING: Name
 	out.CloneURI = direct.LazyPtr(in.GetCloneUri())
 	out.Labels = in.Labels
-	out.Etag = direct.LazyPtr(in.GetEtag())
 	out.Annotations = in.Annotations
 	return out
 }
@@ -410,7 +411,6 @@ func DeveloperConnectGitRepositoryLinkSpec_ToProto(mapCtx *direct.MapContext, in
 	// MISSING: Name
 	out.CloneUri = direct.ValueOf(in.CloneURI)
 	out.Labels = in.Labels
-	out.Etag = direct.ValueOf(in.Etag)
 	out.Annotations = in.Annotations
 	return out
 }

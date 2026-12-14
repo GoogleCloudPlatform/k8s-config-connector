@@ -65,5 +65,16 @@
   3. **Response Labels & Uid Normalization**: Real GCP LRO GET responses omit labels, and UID values are normalized out of `_http.log`. Added `.connections[].uid` and `.response.connections[].uid` removal to `mockdeveloperconnect/normalize.go`.
   4. **Mock Support Registration**: Registered `schema.GroupKind{Group: "developerconnect.cnrm.cloud.google.com", Kind: "DevConnectConnection"}` in `config/tests/samples/create/harness.go` so `hack/compare-mock` does not skip the fixtures.
 
+### [2026-12-14] Finalize direct KRM types, identity, and judgement queue for DeveloperConnectGitRepositoryLink
+- **Context**: Greenfield Step 1b for `DeveloperConnectGitRepositoryLink` (`developerconnect.cnrm.cloud.google.com/v1alpha1`).
+- **Resolution**:
+  1. Replaced separate `ProjectRef` and `Location` on `DeveloperConnectGitRepositoryLinkSpec` with required, immutable `spec.parentRef` (`*DevConnectConnectionRef`), resolving `parent-ref-not-modelled`, `location-or-parent-ref`, and `identity-root-unknown`.
+  2. Preserved `Labels` in `DeveloperConnectGitRepositoryLinkSpec` as required for greenfield direct resources.
+  3. Moved `Etag` from Spec to `DeveloperConnectGitRepositoryLinkObservedState`, resolving `etag-in-spec` and removing the entry from `spec_dislike_etag.txt`.
+  4. Removed unverified resource-docs link and guess marker as no public REST reference page exists.
+  5. Regenerated identity, CRD, controller, and round-trip fuzzer in lockstep.
+  6. Resolved all 6 entries for `DeveloperConnectGitRepositoryLink` in `judgement_queue.yaml` and updated golden lists (`alpha-missingfields.txt` and `spec_dislike_etag.txt`).
+
+
 
 
