@@ -952,6 +952,21 @@ MATCH_SERVICE_ALIASES = {
 # Top-level `google.api` holds shared types (`HttpBody`, `MonitoredResourceDescriptor`), checked with exact equality.
 SYNTH_SKIP_PACKAGE_PREFIXES = ("google.ads.", "google.longrunning", "google.iam.v1", "grafeas")
 SYNTH_SKIP_EXACT_PACKAGES = ("google.api",)
+# Specific unannotated resource types excluded from synthesis (and therefore from total counts).
+SYNTH_SKIP_TYPES = {
+    # Not a standalone resource — it is conceptually the `backup_config` field (`BackupConfig`, volume.proto:526)
+    # on `NetAppVolume`, not a separate CRUD resource. It only gets synthesized by Loop B because:
+    #   1. `UpdateBackupConfig` is a custom action (`POST .../storagePools/*:updateBackupConfig`,
+    #      cloud_netapp_service.proto:943), not a standard REST PATCH/PUT update.
+    #   2. `ListBackupConfigs` returns a 2-field wrapper tuple `VolumeBackupConfig { volume_uuid, backup_config }`
+    #      (volume.proto:219) with no `google.api.resource` annotation, no `name` field, and no Create/Get/Delete RPC.
+    # Because `Volume` references `BackupConfig` rather than the wrapper name `VolumeBackupConfig`, a field-type
+    # check alone would miss it; excluding it here keeps it out of the resource universe and total counts.
+    "netapp.googleapis.com/VolumeBackupConfig": (
+        "Not a standalone resource; wrapper tuple for Volume.backup_config paired with a custom "
+        "POST :updateBackupConfig action on StoragePool."
+    ),
+}
 # Parent collections that don't count towards the layer depth.
 LAYER_SKIP_PARENTS = {"projects", "folders", "organizations", "billingAccounts", "locations", "regions", "zones",
                       "global"}
@@ -1382,7 +1397,7 @@ def _http_to_pattern(path):
             segs = segs[i + 1:]
             break
     p = "/".join(segs).split(":")[0]
-    p = re.sub(r"\{[a-zA-Z0-9_.]+=((?:projects|organizations|folders|billingAccounts)/[^}]*)\}", r"\1", p)
+    p = re.sub(r"\{[a-zA-Z0-9_.]+=([^}]*/[^}]*)\}", r"\1", p)
     p = re.sub(r"\{([a-zA-Z0-9_.]+)=[^}]*\}", r"{\1}", p)
     return p if p.startswith(("projects", "organizations", "folders", "billingAccounts")) else None
 
@@ -1679,6 +1694,7 @@ class ManageabilityClassifier:
                         self.registered.add(m.group(1))
         # +kcc:proto annotations on <Kind>Spec / <Kind>ObservedState give exact proto -> kind matches.
         self.proto_to_kinds, self.annotated_kinds = defaultdict(set), set()
+        self.kind_to_proto_families = defaultdict(set)
         for root, _, names in os.walk(kcc_input_path(self.kcc_dir, APIS_REL)):
             for n in names:
                 if not n.endswith("_types.go"):
@@ -1697,8 +1713,11 @@ class ManageabilityClassifier:
                         tn = t.group(1)
                         kind = tn[:-4] if tn.endswith("Spec") else (tn[:-13] if tn.endswith("ObservedState") else None)
                         if kind and kind in self.crd:
-                            self.proto_to_kinds[self._proto_key(pending)].add(kind)
+                            pk = self._proto_key(pending)
+                            self.proto_to_kinds[pk].add(kind)
                             self.annotated_kinds.add(kind)
+                            if pending.startswith("google."):
+                                self.kind_to_proto_families[kind].add(_family(pending.rsplit(".", 1)[0]))
                     pending = None
         self.kcc_groups = defaultdict(list)
         for kind, c in self.crd.items():
@@ -2171,7 +2190,7 @@ class ManageabilityClassifier:
             if rtype not in families:
                 synth_families[rtype].add(fam)
         for (rtype, fam), entries in sorted(synth_by_tf.items()):
-            if rtype in families:
+            if rtype in families or rtype in SYNTH_SKIP_TYPES:
                 continue
             ga_e = sorted((e for e in entries if e["is_ga"]),
                           key=lambda e: (-_major_version(e["pkg"]), e["pkg"]))
@@ -2342,7 +2361,13 @@ class ManageabilityClassifier:
         extra = {k for k in self.heuristic_kinds(service, name, pkg) if k not in self.annotated_kinds}
         extra |= {k for k in MANUAL_KIND_ALIASES.get(R["type"], []) if k in self.crd}
         if not kinds:
-            extra |= self.heuristic_kinds(service, name, pkg)
+            # Allow heuristic fallback to annotated kinds only when their +kcc:proto annotation isn't
+            # in a different google.* package family (e.g. Dialogflow ES v2 must not match a CX-backed kind).
+            fam = _family(pkg)
+            extra |= {
+                k for k in self.heuristic_kinds(service, name, pkg)
+                if not self.kind_to_proto_families[k] or fam in self.kind_to_proto_families[k]
+            }
         if extra - kinds:
             match = (match + "+heuristic") if match else "heuristic"
             kinds |= extra
