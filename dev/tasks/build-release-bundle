@@ -221,7 +221,6 @@ BLOCKED_KINDS=(
     "TranslateGlossaryEntry"
     "TranslateModel"
     "VertexAICachedContent"
-    "VertexAIDeploymentResourcePool"
     "VertexAIExampleStore"
     "VertexAIHyperparameterTuningJob"
     "VertexAIModelDeploymentMonitoringJob"

@@ -6,7 +6,8 @@ spec:
   projectRef:
     external: ${projectId}
   location: us-central1
-  disableContainerLogging: false
+  # disableContainerLogging cannot be updated after creation in Vertex AI.
+  disableContainerLogging: true
   dedicatedResources:
     machineSpec:
       machineType: n1-standard-2
