@@ -62,6 +62,8 @@ type caPoolModel struct {
 // model implements the Model interface.
 var _ directbase.Model = &caPoolModel{}
 
+var _ direct.IAMAdapter = &caPoolAdapter{}
+
 type caPoolAdapter struct {
 	projectID string
 	location  string
