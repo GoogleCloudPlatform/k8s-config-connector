@@ -1,0 +1,22 @@
+apiVersion: firestore.cnrm.cloud.google.com/v1beta1
+kind: FirestoreDatabase
+metadata:
+  name: firestoredatabase-${uniqueId}
+spec:
+  appEngineIntegrationMode: ENABLED
+  cmekConfig:
+    kmsKeyRef:
+      external: projects/${projectId}/locations/us-west2/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-${uniqueId}
+  concurrencyMode: OPTIMISTIC
+  databaseEdition: STANDARD
+  deleteProtectionState: DELETE_PROTECTION_DISABLED
+  firestoreDataAccessMode: DATA_ACCESS_MODE_DISABLED
+  locationID: us-west2
+  mongodbCompatibleDataAccessMode: DATA_ACCESS_MODE_ENABLED
+  pointInTimeRecoveryEnablement: POINT_IN_TIME_RECOVERY_ENABLED
+  projectRef:
+    external: projects/${projectId}
+  realtimeUpdatesMode: REALTIME_UPDATES_MODE_DISABLED
+  tags:
+    env: test
+  type: FIRESTORE_NATIVE

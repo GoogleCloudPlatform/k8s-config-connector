@@ -35,6 +35,7 @@ import (
 
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
+	"k8s.io/apimachinery/pkg/util/wait"
 	"k8s.io/klog/v2"
 )
 
@@ -306,22 +307,55 @@ func (a *Adapter) Delete(ctx context.Context, deleteOp *directbase.DeleteOperati
 
 	req := &pb.DeleteDatabaseRequest{
 		Name: fqn,
-		Etag: a.actual.Etag,
 	}
-	op, err := a.firestoreAdminClient.DeleteDatabase(ctx, req)
-	if err != nil {
-		if direct.IsNotFound(err) {
-			// Return success if not found (assume it was already deleted).
-			log.V(2).Info("skipping delete for non-existent FirestoreDatabase, assuming it was already deleted", "name", fqn)
+
+	var op *apiv1.DeleteDatabaseOperation
+	// When a database was recently created or updated, GCP Firestore may return 409
+	// ("There are concurrent database changes, please try again") until internal background
+	// provisioning settles. Retry with backoff and refreshed etag.
+	err := wait.PollUntilContextTimeout(ctx, 5*time.Second, 5*time.Minute, true, func(ctx context.Context) (bool, error) {
+		if latest, getErr := a.firestoreAdminClient.GetDatabase(ctx, &pb.GetDatabaseRequest{Name: fqn}); getErr == nil {
+			req.Etag = latest.Etag
+		} else if direct.IsNotFound(getErr) {
 			return true, nil
 		}
+
+		var deleteErr error
+		op, deleteErr = a.firestoreAdminClient.DeleteDatabase(ctx, req)
+		if deleteErr == nil {
+			return true, nil
+		}
+		if direct.IsNotFound(deleteErr) {
+			return true, nil
+		}
+		if direct.HasHTTPCode(deleteErr, 409) {
+			klog.Infof("waiting for concurrent database changes to settle before deleting %s...", fqn)
+			return false, nil
+		}
+		return false, deleteErr
+	})
+	if err != nil {
 		return false, fmt.Errorf("deleting FirestoreDatabase %s: %w", fqn, err)
 	}
+	if op == nil {
+		return true, nil
+	}
+
 	log.V(2).Info("successfully deleted FirestoreDatabase", "name", fqn)
 
-	_, err = op.Wait(ctx)
-	if err != nil {
-		return false, fmt.Errorf("waiting delete FirestoreDatabase %s: %w", fqn, err)
+	waitErr := wait.PollUntilContextTimeout(ctx, 10*time.Second, 10*time.Minute, true, func(ctx context.Context) (bool, error) {
+		klog.Infof("waiting for FirestoreDatabase %s deletion operation to complete...", fqn)
+		_, pollErr := op.Poll(ctx)
+		if pollErr != nil {
+			if direct.IsNotFound(pollErr) {
+				return true, nil
+			}
+			return false, pollErr
+		}
+		return op.Done(), nil
+	})
+	if waitErr != nil {
+		return false, fmt.Errorf("waiting delete FirestoreDatabase %s: %w", fqn, waitErr)
 	}
 	return true, nil
 }

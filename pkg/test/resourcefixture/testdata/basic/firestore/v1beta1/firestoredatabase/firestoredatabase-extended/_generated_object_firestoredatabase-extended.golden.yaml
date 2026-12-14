@@ -10,22 +10,17 @@ metadata:
   name: firestoredatabase-${uniqueId}
   namespace: ${uniqueId}
 spec:
-  appEngineIntegrationMode: ENABLED
-  cmekConfig:
-    kmsKeyRef:
-      name: kmscryptokey-${uniqueId}
+  appEngineIntegrationMode: DISABLED
   concurrencyMode: OPTIMISTIC
-  databaseEdition: STANDARD
+  databaseEdition: ENTERPRISE
   deleteProtectionState: DELETE_PROTECTION_DISABLED
-  firestoreDataAccessMode: DATA_ACCESS_MODE_DISABLED
+  firestoreDataAccessMode: DATA_ACCESS_MODE_ENABLED
   locationID: us-west2
-  mongodbCompatibleDataAccessMode: DATA_ACCESS_MODE_ENABLED
+  mongodbCompatibleDataAccessMode: DATA_ACCESS_MODE_DISABLED
   pointInTimeRecoveryEnablement: POINT_IN_TIME_RECOVERY_ENABLED
   projectRef:
     external: ${projectId}
   realtimeUpdatesMode: REALTIME_UPDATES_MODE_DISABLED
-  tags:
-    env: test
   type: FIRESTORE_NATIVE
 status:
   conditions:
@@ -37,9 +32,6 @@ status:
   externalRef: projects/${projectId}/databases/firestoredatabase-${uniqueId}
   observedGeneration: 2
   observedState:
-    cmekConfig:
-      activeKeyVersion:
-      - projects/${projectId}/locations/us-west2/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-${uniqueId}/cryptoKeyVersions/1
     createTime: "1970-01-01T00:00:00Z"
     earliestVersionTime: "1970-01-01T00:00:00Z"
     etag: abcdef123456

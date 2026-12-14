@@ -7,16 +7,11 @@ spec:
     external: ${projectId}
   locationID: us-west2
   type: FIRESTORE_NATIVE
-  concurrencyMode: PESSIMISTIC
+  concurrencyMode: OPTIMISTIC
   pointInTimeRecoveryEnablement: POINT_IN_TIME_RECOVERY_DISABLED
   deleteProtectionState: DELETE_PROTECTION_ENABLED
-  databaseEdition: STANDARD
+  databaseEdition: ENTERPRISE
   appEngineIntegrationMode: DISABLED
-  firestoreDataAccessMode: DATA_ACCESS_MODE_ENABLED
-  mongodbCompatibleDataAccessMode: DATA_ACCESS_MODE_DISABLED
+  firestoreDataAccessMode: DATA_ACCESS_MODE_DISABLED
+  mongodbCompatibleDataAccessMode: DATA_ACCESS_MODE_ENABLED
   realtimeUpdatesMode: REALTIME_UPDATES_MODE_DISABLED
-  tags:
-    env: test
-  cmekConfig:
-    kmsKeyRef:
-      name: kmscryptokey-${uniqueId}
