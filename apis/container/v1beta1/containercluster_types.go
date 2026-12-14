@@ -144,6 +144,10 @@ type ClusterAutoscaling_AutoProvisioningDefaults struct {
 	// +kcc:proto:field=google.container.v1.AutoprovisioningNodePoolDefaults.disk_size_gb
 	DiskSize *int `json:"diskSize,omitempty"`
 
+	/* Type of the disk attached to each node (e.g. 'pd-standard', 'pd-ssd' or 'pd-balanced'). */
+	// +kcc:proto:field=google.container.v1.AutoprovisioningNodePoolDefaults.disk_type
+	DiskType *string `json:"diskType,omitempty"`
+
 	/* The default image type used by NAP once a new node pool is being created. */
 	// +kcc:proto:field=google.container.v1.AutoprovisioningNodePoolDefaults.image_type
 	ImageType *string `json:"imageType,omitempty"`

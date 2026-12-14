@@ -14,6 +14,7 @@
 package e2e
 
 import (
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -237,9 +238,10 @@ func ShouldTestRereconiliation(t *testing.T, testName string, primaryResource *u
 	case schema.GroupKind{Group: "container.cnrm.cloud.google.com", Kind: "ContainerCluster"}:
 		// Enable re-reconciliation for new test cases; keep old test cases
 		// untouched until we verify they work.
-		if strings.HasPrefix(testName, "containercluster-autoscaling") {
+		baseName := filepath.Base(testName)
+		if strings.HasPrefix(baseName, "containercluster-autoscaling") {
 			return true
-		} else if strings.HasPrefix(testName, "containercluster-databaseencryption") {
+		} else if strings.HasPrefix(baseName, "containercluster-databaseencryption") {
 			return true
 		} else {
 			return false

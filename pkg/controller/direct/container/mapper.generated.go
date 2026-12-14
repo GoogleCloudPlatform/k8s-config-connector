@@ -393,7 +393,7 @@ func ClusterAutoscaling_AutoProvisioningDefaults_FromProto(mapCtx *direct.MapCon
 	// MISSING: Management
 	out.MinCPUPlatform = direct.LazyPtr(in.GetMinCpuPlatform())
 	// MISSING: DiskSizeGB
-	// MISSING: DiskType
+	out.DiskType = direct.LazyPtr(in.GetDiskType())
 	out.ShieldedInstanceConfig = ShieldedInstanceConfig_FromProto(mapCtx, in.GetShieldedInstanceConfig())
 	if in.GetBootDiskKmsKey() != "" {
 		out.BootDiskKMSKeyRef = &krmkmsv1beta1.KMSCryptoKeyRef{External: in.GetBootDiskKmsKey()}
@@ -415,7 +415,7 @@ func ClusterAutoscaling_AutoProvisioningDefaults_ToProto(mapCtx *direct.MapConte
 	// MISSING: Management
 	out.MinCpuPlatform = direct.ValueOf(in.MinCPUPlatform)
 	// MISSING: DiskSizeGB
-	// MISSING: DiskType
+	out.DiskType = direct.ValueOf(in.DiskType)
 	out.ShieldedInstanceConfig = ShieldedInstanceConfig_ToProto(mapCtx, in.ShieldedInstanceConfig)
 	if in.BootDiskKMSKeyRef != nil {
 		out.BootDiskKmsKey = in.BootDiskKMSKeyRef.External

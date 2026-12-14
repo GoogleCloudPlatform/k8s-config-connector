@@ -567,6 +567,12 @@ func unmarshalDynamicJSON(reg *descriptorRegistry, msgDesc protoreflect.MessageD
 		"google.cloud.redis.cluster.v1.Cluster",
 		"google.cloud.securityposture.v1.Posture",
 		"google.cloud.apihub.v1.Plugin",
+		"google.container.v1beta1.CreateClusterRequest",
+		"google.container.v1beta1.UpdateClusterRequest",
+		"google.container.v1beta1.Cluster",
+		"google.container.v1.CreateClusterRequest",
+		"google.container.v1.UpdateClusterRequest",
+		"google.container.v1.Cluster",
 		"google.logging.v2.Settings":
 		// Discard unknown fields (e.g. databaseVersion on BackupRun, source on QaScorecard, conditions on Release, cloudProvider on EventThreatDetectionCustomModule, iamStatus on UsersListResponse, scaling.maxInstanceCount on Service) returned in real GCP responses
 		// but absent in vendored googleapis proto schemas.

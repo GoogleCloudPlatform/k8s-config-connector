@@ -308,6 +308,10 @@ spec:
                         description: Size of the disk attached to each node, specified
                           in GB. The smallest allowed disk size is 10GB.
                         type: integer
+                      diskType:
+                        description: Type of the disk attached to each node (e.g.
+                          'pd-standard', 'pd-ssd' or 'pd-balanced').
+                        type: string
                       imageType:
                         description: The default image type used by NAP once a new
                           node pool is being created.
