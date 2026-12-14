@@ -154,7 +154,6 @@ BLOCKED_KINDS=(
     "DataplexEncryptionConfig"
     "DataplexEnvironment"
     "DataprocNodeGroup"
-    "DeveloperConnectGitRepositoryLink"
     "DialogflowConversationModel"
     "DialogflowEnvironment"
     "DialogflowFlow"
