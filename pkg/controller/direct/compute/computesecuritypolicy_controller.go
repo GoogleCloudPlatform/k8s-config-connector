@@ -411,11 +411,8 @@ func (a *SecurityPolicyAdapter) assignGCPDefaults(desired, actual *pb.SecurityPo
 
 			// Match normalization
 			if dr.Match != nil && ar.Match != nil {
-				// If dr.Match specifies a CEVAL expression (Expr) and omits VersionedExpr or Config
+				// If dr.Match specifies a CEVAL expression (Expr) and omits Config
 				if dr.Match.Expr != nil {
-					if dr.Match.VersionedExpr == nil && (ar.Match.GetVersionedExpr() == "" || ar.Match.GetVersionedExpr() == "SRC_IPS_V1") {
-						ar.Match.VersionedExpr = nil
-					}
 					if dr.Match.Config == nil && ar.Match.Config != nil && len(ar.Match.Config.SrcIpRanges) == 0 {
 						ar.Match.Config = nil
 					}
@@ -491,9 +488,21 @@ func (a *SecurityPolicyAdapter) assignGCPDefaults(desired, actual *pb.SecurityPo
 
 			// RateLimitOptions normalization
 			if dr.RateLimitOptions == nil && ar.RateLimitOptions != nil {
+				rateLimitThresholdEmpty := ar.RateLimitOptions.RateLimitThreshold == nil ||
+					(ar.RateLimitOptions.RateLimitThreshold.GetCount() == 0 && ar.RateLimitOptions.RateLimitThreshold.GetIntervalSec() == 0)
+				banThresholdEmpty := ar.RateLimitOptions.BanThreshold == nil ||
+					(ar.RateLimitOptions.BanThreshold.GetCount() == 0 && ar.RateLimitOptions.BanThreshold.GetIntervalSec() == 0)
+				exceedRedirectEmpty := ar.RateLimitOptions.ExceedRedirectOptions == nil ||
+					(ar.RateLimitOptions.ExceedRedirectOptions.GetTarget() == "" && (ar.RateLimitOptions.ExceedRedirectOptions.GetType() == "" || ar.RateLimitOptions.ExceedRedirectOptions.Type == nil))
 				if ar.RateLimitOptions.GetConformAction() == "" &&
 					ar.RateLimitOptions.GetExceedAction() == "" &&
-					ar.RateLimitOptions.RateLimitThreshold == nil {
+					(ar.RateLimitOptions.GetEnforceOnKey() == "" || ar.RateLimitOptions.GetEnforceOnKey() == "ALL") &&
+					ar.RateLimitOptions.GetEnforceOnKeyName() == "" &&
+					ar.RateLimitOptions.GetBanDurationSec() == 0 &&
+					len(ar.RateLimitOptions.EnforceOnKeyConfigs) == 0 &&
+					rateLimitThresholdEmpty &&
+					banThresholdEmpty &&
+					exceedRedirectEmpty {
 					ar.RateLimitOptions = nil
 				}
 			} else if dr.RateLimitOptions != nil && ar.RateLimitOptions != nil {

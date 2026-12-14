@@ -232,6 +232,92 @@ func TestSecurityPolicyAssignGCPDefaults(t *testing.T) {
 			wantDiffLen: 0,
 		},
 		{
+			name: "Omitted RateLimitOptions normalized when actual has zero-valued fields and thresholds",
+			desired: &pb.SecurityPolicy{
+				Rules: []*pb.SecurityPolicyRule{
+					{
+						Action:   direct.LazyPtr("allow"),
+						Priority: direct.LazyPtr(int32(1000)),
+						Match: &pb.SecurityPolicyRuleMatcher{
+							VersionedExpr: direct.LazyPtr("SRC_IPS_V1"),
+							Config: &pb.SecurityPolicyRuleMatcherConfig{
+								SrcIpRanges: []string{"10.0.0.0/8"},
+							},
+						},
+					},
+				},
+			},
+			actual: &pb.SecurityPolicy{
+				Type: direct.LazyPtr("CLOUD_ARMOR"),
+				Rules: []*pb.SecurityPolicyRule{
+					{
+						Action:   direct.LazyPtr("allow"),
+						Priority: direct.LazyPtr(int32(1000)),
+						Match: &pb.SecurityPolicyRuleMatcher{
+							VersionedExpr: direct.LazyPtr("SRC_IPS_V1"),
+							Config: &pb.SecurityPolicyRuleMatcherConfig{
+								SrcIpRanges: []string{"10.0.0.0/8"},
+							},
+						},
+						RateLimitOptions: &pb.SecurityPolicyRuleRateLimitOptions{
+							EnforceOnKey: direct.LazyPtr("ALL"),
+							RateLimitThreshold: &pb.SecurityPolicyRuleRateLimitOptionsThreshold{
+								Count:       direct.LazyPtr(int32(0)),
+								IntervalSec: direct.LazyPtr(int32(0)),
+							},
+							BanThreshold: &pb.SecurityPolicyRuleRateLimitOptionsThreshold{
+								Count:       direct.LazyPtr(int32(0)),
+								IntervalSec: direct.LazyPtr(int32(0)),
+							},
+							ExceedRedirectOptions: &pb.SecurityPolicyRuleRedirectOptions{},
+						},
+					},
+				},
+			},
+			wantDiffLen: 0,
+		},
+		{
+			name: "Omitted RateLimitOptions retains diff when actual has active rate limit threshold",
+			desired: &pb.SecurityPolicy{
+				Rules: []*pb.SecurityPolicyRule{
+					{
+						Action:   direct.LazyPtr("throttle"),
+						Priority: direct.LazyPtr(int32(1000)),
+						Match: &pb.SecurityPolicyRuleMatcher{
+							VersionedExpr: direct.LazyPtr("SRC_IPS_V1"),
+							Config: &pb.SecurityPolicyRuleMatcherConfig{
+								SrcIpRanges: []string{"10.0.0.0/8"},
+							},
+						},
+					},
+				},
+			},
+			actual: &pb.SecurityPolicy{
+				Type: direct.LazyPtr("CLOUD_ARMOR"),
+				Rules: []*pb.SecurityPolicyRule{
+					{
+						Action:   direct.LazyPtr("throttle"),
+						Priority: direct.LazyPtr(int32(1000)),
+						Match: &pb.SecurityPolicyRuleMatcher{
+							VersionedExpr: direct.LazyPtr("SRC_IPS_V1"),
+							Config: &pb.SecurityPolicyRuleMatcherConfig{
+								SrcIpRanges: []string{"10.0.0.0/8"},
+							},
+						},
+						RateLimitOptions: &pb.SecurityPolicyRuleRateLimitOptions{
+							ConformAction: direct.LazyPtr("allow"),
+							ExceedAction:  direct.LazyPtr("deny(429)"),
+							RateLimitThreshold: &pb.SecurityPolicyRuleRateLimitOptionsThreshold{
+								Count:       direct.LazyPtr(int32(100)),
+								IntervalSec: direct.LazyPtr(int32(60)),
+							},
+						},
+					},
+				},
+			},
+			wantDiffLen: 1,
+		},
+		{
 			name: "Full scenario reproducing issue 6486",
 			desired: &pb.SecurityPolicy{
 				Rules: []*pb.SecurityPolicyRule{
