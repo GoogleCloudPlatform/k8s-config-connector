@@ -1,0 +1,36 @@
+apiVersion: retail.cnrm.cloud.google.com/v1alpha1
+kind: RetailModel
+metadata:
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 2
+  labels:
+    cnrm-test: "true"
+  name: retailmodel-maximal-${uniqueId}
+  namespace: ${uniqueId}
+spec:
+  displayName: Maximal Model
+  filteringOption: RECOMMENDATIONS_FILTERING_ENABLED
+  modelFeaturesConfig:
+    frequentlyBoughtTogetherConfig:
+      contextProductsType: MULTIPLE_CONTEXT_PRODUCTS
+  optimizationObjective: revenue-per-order
+  parentRef:
+    name: retailcatalog-dep-${uniqueId}
+  periodicTuningState: PERIODIC_TUNING_DISABLED
+  trainingState: PAUSED
+  type: frequently-bought-together
+status:
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  externalRef: projects/${projectId}/locations/global/catalogs/default_catalog/models/retailmodel-maximal-${uniqueId}
+  observedGeneration: 2
+  observedState:
+    createTime: "1970-01-01T00:00:00Z"
+    dataState: DATA_OK
+    servingState: INACTIVE
