@@ -177,8 +177,11 @@ func (a *ConversationModelAdapter) Create(ctx context.Context, createOp *directb
 	if err != nil {
 		return fmt.Errorf("ConversationModel %s waiting creation: %w", a.id, err)
 	}
+	if created == nil {
+		return fmt.Errorf("ConversationModel %s creation returned nil result", a.id)
+	}
 	parsedID := &krm.DialogflowConversationModelIdentity{}
-	if err := parsedID.FromExternal(created.Name); err != nil {
+	if err := parsedID.FromExternal(created.GetName()); err != nil {
 		return err
 	}
 	a.id.ConversationModel = parsedID.ConversationModel
@@ -186,7 +189,7 @@ func (a *ConversationModelAdapter) Create(ctx context.Context, createOp *directb
 
 	// Fetch full ConversationModel after LRO completion to populate observedState.
 	getReq := &dialogflowpb.GetConversationModelRequest{
-		Name: created.Name,
+		Name: created.GetName(),
 	}
 	actual, err := a.gcpClient.GetConversationModel(ctx, getReq)
 	if err != nil {
@@ -277,13 +280,14 @@ func (a *ConversationModelAdapter) Delete(ctx context.Context, deleteOp *directb
 		}
 		return false, fmt.Errorf("deleting ConversationModel %s: %w", a.id, err)
 	}
-	log.V(2).Info("successfully deleted ConversationModel", "name", a.id)
 	err = op.Wait(ctx)
 	if err != nil {
 		if direct.IsNotFound(err) || strings.Contains(err.Error(), "missing \"value\" field") || strings.Contains(err.Error(), "unsupported result type <nil>") {
+			log.V(2).Info("successfully deleted ConversationModel", "name", a.id)
 			return true, nil
 		}
 		return false, fmt.Errorf("waiting delete ConversationModel %s: %w", a.id, err)
 	}
+	log.V(2).Info("successfully deleted ConversationModel", "name", a.id)
 	return true, nil
 }
