@@ -871,6 +871,11 @@ type ClusterConfig struct {
 	/* Immutable. Optional. The Compute Engine config settings for worker instances in a cluster. */
 	// +optional
 	WorkerConfig *ClusterWorkerConfig `json:"workerConfig,omitempty"`
+
+	/* Immutable. Optional. The node group settings. */
+	// +kcc:proto:field=google.cloud.dataproc.v1.ClusterConfig.auxiliary_node_groups
+	// +optional
+	AuxiliaryNodeGroups []AuxiliaryNodeGroup `json:"auxiliaryNodeGroups,omitempty"`
 }
 
 // +genclient
@@ -908,4 +913,155 @@ type DataprocClusterList struct {
 
 func init() {
 	SchemeBuilder.Register(&DataprocCluster{}, &DataprocClusterList{})
+}
+
+// +kcc:proto=google.cloud.dataproc.v1.AuxiliaryNodeGroup
+type AuxiliaryNodeGroup struct {
+	/* Required. Node group configuration. */
+	// +kcc:proto:field=google.cloud.dataproc.v1.AuxiliaryNodeGroup.node_group
+	// +optional
+	NodeGroup *NodeGroup `json:"nodeGroup,omitempty"`
+
+	/* Optional. A node group ID. Generated if not specified.
+	The ID must contain only letters (a-z, A-Z), numbers (0-9),
+	underscores (_), and hyphens (-). Cannot begin or end with underscore
+	or hyphen. Must consist of from 3 to 33 characters. */
+	// +kcc:proto:field=google.cloud.dataproc.v1.AuxiliaryNodeGroup.node_group_id
+	// +optional
+	NodeGroupID *string `json:"nodeGroupID,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dataproc.v1.NodeGroup
+type NodeGroup struct {
+	/* The Node group resource name. */
+	// +kcc:proto:field=google.cloud.dataproc.v1.NodeGroup.name
+	// +optional
+	Name *string `json:"name,omitempty"`
+
+	/* Required. Node group roles. */
+	// +kcc:proto:field=google.cloud.dataproc.v1.NodeGroup.roles
+	// +optional
+	Roles []string `json:"roles,omitempty"`
+
+	/* Optional. The node group instance group configuration. */
+	// +kcc:proto:field=google.cloud.dataproc.v1.NodeGroup.node_group_config
+	// +optional
+	NodeGroupConfig *InstanceGroupConfig `json:"nodeGroupConfig,omitempty"`
+
+	/* Optional. Node group labels. */
+	// +kcc:proto:field=google.cloud.dataproc.v1.NodeGroup.labels
+	// +optional
+	Labels map[string]string `json:"labels,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dataproc.v1.InstanceGroupConfig
+type InstanceGroupConfig struct {
+	/* Optional. The number of VM instances in the instance group. */
+	// +kcc:proto:field=google.cloud.dataproc.v1.InstanceGroupConfig.num_instances
+	// +optional
+	NumInstances *int32 `json:"numInstances,omitempty"`
+
+	/* Optional. The Compute Engine image resource used for cluster instances. */
+	// +kcc:proto:field=google.cloud.dataproc.v1.InstanceGroupConfig.image_uri
+	// +optional
+	ImageURI *string `json:"imageURI,omitempty"`
+
+	/* Optional. The Compute Engine machine type used for cluster instances. */
+	// +kcc:proto:field=google.cloud.dataproc.v1.InstanceGroupConfig.machine_type_uri
+	// +optional
+	MachineTypeURI *string `json:"machineTypeURI,omitempty"`
+
+	/* Optional. Disk option config settings. */
+	// +kcc:proto:field=google.cloud.dataproc.v1.InstanceGroupConfig.disk_config
+	// +optional
+	DiskConfig *DiskConfig `json:"diskConfig,omitempty"`
+
+	/* Optional. Specifies the preemptibility of the instance group. */
+	// +kcc:proto:field=google.cloud.dataproc.v1.InstanceGroupConfig.preemptibility
+	// +optional
+	Preemptibility *string `json:"preemptibility,omitempty"`
+
+	/* Optional. The Compute Engine accelerator configuration for these instances. */
+	// +kcc:proto:field=google.cloud.dataproc.v1.InstanceGroupConfig.accelerators
+	// +optional
+	Accelerators []AcceleratorConfig `json:"accelerators,omitempty"`
+
+	/* Optional. Specifies the minimum cpu platform for the Instance Group. */
+	// +kcc:proto:field=google.cloud.dataproc.v1.InstanceGroupConfig.min_cpu_platform
+	// +optional
+	MinCPUPlatform *string `json:"minCPUPlatform,omitempty"`
+
+	/* Optional. The minimum number of primary worker instances to create. */
+	// +kcc:proto:field=google.cloud.dataproc.v1.InstanceGroupConfig.min_num_instances
+	// +optional
+	MinNumInstances *int32 `json:"minNumInstances,omitempty"`
+
+	/* Optional. Instance flexibility Policy allowing a mixture of VM shapes and provisioning models. */
+	// +kcc:proto:field=google.cloud.dataproc.v1.InstanceGroupConfig.instance_flexibility_policy
+	// +optional
+	InstanceFlexibilityPolicy *InstanceFlexibilityPolicy `json:"instanceFlexibilityPolicy,omitempty"`
+
+	/* Optional. Configuration to handle the startup of instances during cluster create and update process. */
+	// +kcc:proto:field=google.cloud.dataproc.v1.InstanceGroupConfig.startup_config
+	// +optional
+	StartupConfig *StartupConfig `json:"startupConfig,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dataproc.v1.DiskConfig
+type DiskConfig struct {
+	/* Optional. Type of the boot disk (default is "pd-standard"). Valid values: "pd-balanced" (failover to "pd-standard"), "pd-ssd", or "pd-standard". */
+	// +kcc:proto:field=google.cloud.dataproc.v1.DiskConfig.boot_disk_type
+	// +optional
+	BootDiskType *string `json:"bootDiskType,omitempty"`
+
+	/* Optional. Size in GB of the boot disk (default is 500GB). */
+	// +kcc:proto:field=google.cloud.dataproc.v1.DiskConfig.boot_disk_size_gb
+	// +optional
+	BootDiskSizeGB *int32 `json:"bootDiskSizeGB,omitempty"`
+
+	/* Optional. Number of attached SSDs, from 0 to 8 (default is 0). */
+	// +kcc:proto:field=google.cloud.dataproc.v1.DiskConfig.num_local_ssds
+	// +optional
+	NumLocalSsds *int32 `json:"numLocalSsds,omitempty"`
+
+	/* Optional. Interface type of local SSDs (default is "SCSI"). Valid values: "SCSI" (failover to "NVME"), or "NVME". */
+	// +kcc:proto:field=google.cloud.dataproc.v1.DiskConfig.local_ssd_interface
+	// +optional
+	LocalSsdInterface *string `json:"localSsdInterface,omitempty"`
+
+	/* Optional. Indicates how many IOPS to provision for the disk. */
+	// +kcc:proto:field=google.cloud.dataproc.v1.DiskConfig.boot_disk_provisioned_iops
+	// +optional
+	BootDiskProvisionedIops *int64 `json:"bootDiskProvisionedIops,omitempty"`
+
+	/* Optional. Indicates how much throughput to provision for the disk. */
+	// +kcc:proto:field=google.cloud.dataproc.v1.DiskConfig.boot_disk_provisioned_throughput
+	// +optional
+	BootDiskProvisionedThroughput *int64 `json:"bootDiskProvisionedThroughput,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dataproc.v1.AcceleratorConfig
+type AcceleratorConfig struct {
+	/* Full URL, partial URI, or short name of the accelerator type resource to expose to this instance. */
+	// +kcc:proto:field=google.cloud.dataproc.v1.AcceleratorConfig.accelerator_type_uri
+	// +optional
+	AcceleratorTypeURI *string `json:"acceleratorTypeURI,omitempty"`
+
+	/* The number of the guest accelerator cards exposed to this instance. */
+	// +kcc:proto:field=google.cloud.dataproc.v1.AcceleratorConfig.accelerator_count
+	// +optional
+	AcceleratorCount *int32 `json:"acceleratorCount,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dataproc.v1.StartupConfig
+type StartupConfig struct {
+	/* Optional. The config for require-registration-timeout. */
+	// +kcc:proto:field=google.cloud.dataproc.v1.StartupConfig.required_registration_timeout
+	// +optional
+	RequiredRegistrationTimeout *string `json:"requiredRegistrationTimeout,omitempty"`
+
+	/* Optional. The config for require-registration-fraction. */
+	// +kcc:proto:field=google.cloud.dataproc.v1.StartupConfig.required_registration_fraction
+	// +optional
+	RequiredRegistrationFraction *float64 `json:"requiredRegistrationFraction,omitempty"`
 }
