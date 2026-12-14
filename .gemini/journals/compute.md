@@ -15,6 +15,23 @@
 - **Unset Behavior**:
   - `stack_type` is marked `Computed: true, Optional: true` in the Terraform provider schema, and in GCP Compute API, subnetworks cannot transition from `IPV6_ONLY` to other stack types once created. Removing `spec.stackType` from KRM configuration is a no-op preserving live state.
 
+### [2026-12-14] TF Field: Add serviceLbPolicy to ComputeBackendService
+- **Context**: Added `serviceLbPolicy` field to `ComputeBackendService` (issue #18378, addresses #6975) under `compute.cnrm.cloud.google.com/v1beta1`.
+- **Terraform Provider & Controller Details**:
+  - `ComputeBackendService` is managed by the Terraform controller (`k8s.ReconcilerTypeTerraform`).
+  - Added `service_lb_policy` schema definition, expander (`expandComputeBackendServiceServiceLbPolicy`), flattener (`flattenComputeBackendServiceServiceLbPolicy`), and Create/Read/Update handling in `third_party/github.com/hashicorp/terraform-provider-google-beta/google-beta/services/compute/resource_compute_backend_service.go`.
+  - Added `ServiceLbPolicy *string` with proto tag `google.cloud.compute.v1.BackendService.service_lb_policy` to `apis/compute/v1beta1/computebackendservice_types.go` and `pkg/clients/generated/apis/compute/v1beta1/computebackendservice_types.go`.
+  - `apis/compute/generate.sh` regenerated mappers (`mapper.generated.go`), deepcopy, and CRD schema.
+  - Regenerated resource reference documentation with `make resource-docs`.
+- **E2E Testing & Verification**:
+  - Created new E2E test fixture `pkg/test/resourcefixture/testdata/basic/compute/v1beta1/computebackendservice/globalcomputebackendserviceservicelbpolicy`.
+  - Test fixture creates `NetworkServicesServiceLBPolicy` dependency resources and configures `ComputeBackendService` with `loadBalancingScheme: INTERNAL_SELF_MANAGED` and `serviceLbPolicy`.
+  - Recorded golden HTTP logs and audit probe against real GCP (`cnrm-barni-4`) with `RECORD_AUDIT_PROBE=1 hack/record-gcp`.
+  - Verified mock alignment via `hack/compare-mock` (zero diffs against MockGCP).
+  - Validated all existing `computebackendservice` fixtures pass with zero regressions.
+- **Unset Behavior Analysis**:
+  - In Terraform provider's `resourceComputeBackendServiceUpdate`, `serviceLbPolicy` is only populated in the update request object if `!tpgresource.IsEmptyValue(reflect.ValueOf(serviceLbPolicyProp))`. If the field is removed from `spec`, the empty string is omitted from the PUT request, so GCP Compute API retains the previously attached service LB policy. Hence, unsetting `serviceLbPolicy` in KRM is a no-op in GCP.
+
 ### [2026-12-13] Greenfield Step 2: Implement direct controller, E2E fixtures, and fuzzer for ComputeInterconnect
 - **Context**: Implemented direct controller, round-trip fuzzer, and real-GCP recorded E2E fixtures for `ComputeInterconnect` (issue #18253) under `compute.cnrm.cloud.google.com/v1alpha1` following Greenfield Step 2 (`generated/SKILL.md`).
 - **GCP API Details & Controller Design**:
