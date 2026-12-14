@@ -37,6 +37,7 @@ import (
 
 	gcp "cloud.google.com/go/backupdr/apiv1"
 	pb "cloud.google.com/go/backupdr/apiv1/backupdrpb"
+	"google.golang.org/protobuf/proto"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/klog/v2"
@@ -186,7 +187,19 @@ func (a *BackupPlanAdapter) Create(ctx context.Context, createOp *directbase.Cre
 	return createOp.UpdateStatus(ctx, status, nil)
 }
 
-// Update updates the resource in GCP based on `spec` and update the Config Connector object `status` based on the GCP response.
+func backupRulesEqual(a, b []*pb.BackupRule) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i := range a {
+		if !proto.Equal(a[i], b[i]) {
+			return false
+		}
+	}
+	return true
+}
+
+// Update updates the resource in GCP based on `spec` and update the Config Connector object `status` based on the GCP response.
 func (a *BackupPlanAdapter) Update(ctx context.Context, updateOp *directbase.UpdateOperation) error {
 	log := klog.FromContext(ctx)
 	log.V(2).Info("updating BackupPlan", "name", a.id)
@@ -198,7 +211,7 @@ func (a *BackupPlanAdapter) Update(ctx context.Context, updateOp *directbase.Upd
 		report.AddField("description", a.actual.Description, a.desired.Description)
 		paths = append(paths, "description")
 	}
-	if !reflect.DeepEqual(a.desired.BackupRules, a.actual.BackupRules) {
+	if !backupRulesEqual(a.desired.BackupRules, a.actual.BackupRules) {
 		report.AddField("backup_rules", a.actual.BackupRules, a.desired.BackupRules)
 		paths = append(paths, "backup_rules")
 	}
@@ -209,6 +222,10 @@ func (a *BackupPlanAdapter) Update(ctx context.Context, updateOp *directbase.Upd
 	if !reflect.DeepEqual(a.desired.Labels, a.actual.Labels) {
 		report.AddField("labels", a.actual.Labels, a.desired.Labels)
 		paths = append(paths, "labels")
+	}
+	if !reflect.DeepEqual(a.desired.LogRetentionDays, a.actual.LogRetentionDays) {
+		report.AddField("log_retention_days", a.actual.LogRetentionDays, a.desired.LogRetentionDays)
+		paths = append(paths, "log_retention_days")
 	}
 
 	if len(paths) != 0 {

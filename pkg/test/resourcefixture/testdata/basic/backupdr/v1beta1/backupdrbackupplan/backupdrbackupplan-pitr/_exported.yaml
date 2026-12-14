@@ -1,0 +1,27 @@
+apiVersion: backupdr.cnrm.cloud.google.com/v1beta1
+kind: BackupDRBackupPlan
+metadata:
+  labels:
+    cnrm-test: "true"
+    managed-by-cnrm: "true"
+  name: backupdrbackupplan-pitr-${uniqueId}
+spec:
+  backupRules:
+  - backupRetentionDays: 5
+    ruleID: rule-1
+    standardSchedule:
+      backupWindow:
+        endHourOfDay: 23
+        startHourOfDay: 1
+      hourlyFrequency: 6
+      recurrenceType: HOURLY
+      timeZone: UTC
+  backupVaultRef:
+    external: projects/${projectNumber}/locations/us-central1/backupVaults/backupdrbackupvault-pitr-${uniqueId}
+  description: Backup plan with PITR
+  location: us-central1
+  logRetentionDays: 7
+  projectRef:
+    external: ${projectId}
+  resourceID: backupdrbackupplan-pitr-${uniqueId}
+  resourceType: sqladmin.googleapis.com/Instance
