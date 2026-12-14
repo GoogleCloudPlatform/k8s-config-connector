@@ -62,15 +62,16 @@ func (m *modelGitRepositoryLink) AdapterForObject(ctx context.Context, op *direc
 	if err := runtime.DefaultUnstructuredConverter.FromUnstructured(u.Object, &obj); err != nil {
 		return nil, fmt.Errorf("error converting to %T: %w", obj, err)
 	}
+
+	if err := common.NormalizeGreenfieldReferences(ctx, reader, obj, nil); err != nil {
+		return nil, fmt.Errorf("normalizing references: %w", err)
+	}
+
 	i, err := obj.GetIdentity(ctx, reader)
 	if err != nil {
 		return nil, err
 	}
 	id := i.(*krm.DeveloperConnectGitRepositoryLinkIdentity)
-
-	if err := common.NormalizeGreenfieldReferences(ctx, reader, obj, nil); err != nil {
-		return nil, fmt.Errorf("normalizing references: %w", err)
-	}
 
 	// Get developerconnect GCP client
 	gcpClient, err := m.client(ctx, id.Location)
@@ -230,13 +231,22 @@ func (a *GitRepositoryLinkAdapter) Export(ctx context.Context) (*unstructured.Un
 	if mapCtx.Err() != nil {
 		return nil, mapCtx.Err()
 	}
+	parentIdentity := &krm.DevConnectConnectionIdentity{
+		Project:    a.id.Project,
+		Location:   a.id.Location,
+		Connection: a.id.Connection,
+	}
+	obj.Spec.ParentRef = &krm.DevConnectConnectionRef{
+		External: parentIdentity.String(),
+	}
+	obj.Spec.ResourceID = direct.LazyPtr(a.id.GitRepositoryLink)
 	uObj, err := runtime.DefaultUnstructuredConverter.ToUnstructured(obj)
 	if err != nil {
 		return nil, err
 	}
 
 	u.Object = uObj
-	u.SetName(a.id.String())
+	u.SetName(a.id.GitRepositoryLink)
 	u.SetGroupVersionKind(krm.DeveloperConnectGitRepositoryLinkGVK)
 
 	return u, nil

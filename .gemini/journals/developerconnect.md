@@ -75,6 +75,13 @@
   5. Regenerated identity, CRD, controller, and round-trip fuzzer in lockstep.
   6. Resolved all 6 entries for `DeveloperConnectGitRepositoryLink` in `judgement_queue.yaml` and updated golden lists (`alpha-missingfields.txt` and `spec_dislike_etag.txt`).
 
+### [2026-12-14] Direct Controller, Fuzzer, and E2E Fixtures for DeveloperConnectGitRepositoryLink
+- **Context**: Greenfield Step 2 for `DeveloperConnectGitRepositoryLink` (`developerconnect.cnrm.cloud.google.com/v1alpha1`).
+- **Learnings & Solutions**:
+  1. **Pre-authenticated Connection Requirement**: Creating a `DeveloperConnectGitRepositoryLink` on real GCP requires its parent `DevConnectConnection` to have `installation_state: COMPLETE`. Programmatically created test connections remain in `PENDING_USER_OAUTH`, causing GCP to reject creation with `FAILED_PRECONDITION: Invalid resource state: connection must have installation_state COMPLETE`. Following maintainer provisioning of `kcc-e2e-devconnect-conn` in `us-central1` with linkable repository `https://github.com/barney-s/kcc-e2e-cloudbuild-test.git`, both minimal and maximal E2E fixtures use `parentRef.external` to reference this persistent authorized connection.
+  2. **Immutability in GCP API**: The Developer Connect API does not provide an `UpdateGitRepositoryLink` RPC; repository links cannot be modified in place. The controller's `Update` method checks for spec differences using `common.CompareGreenfieldSpec` and rejects modifications with an explicit unsupported error, while refreshing status. Accordingly, E2E fixtures contain only `create.yaml` (no `update.yaml`).
+  3. **Reference Normalization & Export**: Wired `common.NormalizeGreenfieldReferences` prior to `obj.GetIdentity` in `AdapterForObject`. In `Export`, synthesized `obj.Spec.ParentRef` with `DevConnectConnectionIdentity` and populated `ResourceID` and object name from the resource ID component.
+
 
 
 
