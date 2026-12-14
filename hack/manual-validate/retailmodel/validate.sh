@@ -72,7 +72,7 @@ cleanup() {
   mv_log "cleanup: deleting any remaining KCC objects, then checking GCP for leaks"
   if [[ -n "${KUBECONFIG:-}" && -f "${KUBECONFIG}" ]] && kill -0 "${MV_MANAGER_PID:-0}" 2>/dev/null; then
     mv_kubectl get retailmodel "${MODEL_K8S}" >/dev/null 2>&1 && mv_delete cleanup RetailModel "${MODEL_K8S}" 300
-    if [[ -n "${DEPS:-}" ]]; then
+    if [[ -n "${DEPS:-}" && -n "${CATALOG_K8S:-}" ]]; then
       mv_kubectl get retailcatalog "${CATALOG_K8S}" >/dev/null 2>&1 && mv_delete cleanup RetailCatalog "${CATALOG_K8S}" 300
     fi
   fi
@@ -83,7 +83,7 @@ cleanup() {
     mv_record cleanup "no leaked GCP resources (model gone)" PASS cloud/cleanup-leakcheck-model.json "HTTP 404"
   else
     mv_record cleanup "no leaked GCP resources (model gone)" FAIL cloud/cleanup-leakcheck-model.json \
-      "HTTP ${code}; clean up manually: curl -X DELETE -H \"Authorization: Bearer \$(gcloud auth application-default print-access-token)\" ${MODEL_URL}"
+      "HTTP ${code}; clean up manually: curl -X DELETE -H \"Authorization: Bearer \$(${MV_REST_TOKEN_CMD})\" ${MODEL_URL}"
   fi
 
   if [[ "${KEEP_ENV:-0}" == "1" ]]; then
@@ -297,7 +297,7 @@ else
 fi
 
 # --- Phase: teardown ---------------------------------------------------------
-if [[ -n "${DEPS:-}" ]]; then
+if [[ -n "${DEPS:-}" && -n "${CATALOG_K8S:-}" ]]; then
   mv_delete teardown RetailCatalog "${CATALOG_K8S}" 300
 fi
 
