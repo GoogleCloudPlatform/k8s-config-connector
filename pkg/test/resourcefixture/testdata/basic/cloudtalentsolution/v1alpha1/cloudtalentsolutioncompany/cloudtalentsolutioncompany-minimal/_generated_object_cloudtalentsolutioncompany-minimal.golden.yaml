@@ -12,9 +12,8 @@ metadata:
 spec:
   displayName: Minimal Test Company
   externalID: min-ext-id-${uniqueId}
-  projectRef:
-    external: ${projectId}
-  tenant: default
+  parentRef:
+    name: ctst-min-${uniqueId}
 status:
   conditions:
   - lastTransitionTime: "1970-01-01T00:00:00Z"
@@ -22,7 +21,6 @@ status:
     reason: UpToDate
     status: "True"
     type: Ready
-  externalRef: projects/${projectId}/tenants/mock-default-tenant-id/companies/mock-company-id-min-ext-id-${uniqueId}
+  externalRef: projects/${projectId}/tenants/0eb6d815-6627-4fc6-8094-2b4ea6d5c4d1/companies/a72e5a6a-fb9f-41b9-b682-b0eeaff9a527
   observedGeneration: 1
-  observedState:
-    derivedInfo: {}
+  observedState: {}

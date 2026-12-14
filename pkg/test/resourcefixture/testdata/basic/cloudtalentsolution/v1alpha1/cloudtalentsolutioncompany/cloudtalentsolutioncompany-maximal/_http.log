@@ -1,0 +1,358 @@
+# Phase: CREATE
+POST https://jobs.googleapis.com/v4/projects/${projectId}/tenants?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: parent=projects%2F${projectId}
+
+{
+  "externalId": "co-max-ext-id-${uniqueId}"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "externalId": "co-max-ext-id-${uniqueId}",
+  "name": "projects/${projectId}/tenants/3a1b0ed4-dc2b-4f16-831b-e600bfdb4eb0"
+}
+
+---
+
+GET https://jobs.googleapis.com/v4/projects/${projectId}/tenants/3a1b0ed4-dc2b-4f16-831b-e600bfdb4eb0/companies/ctsco-max-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Ftenants%2F3a1b0ed4-dc2b-4f16-831b-e600bfdb4eb0%2Fcompanies%2Fctsco-max-${uniqueId}
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "Company with name projects/${projectId}/tenants/3a1b0ed4-dc2b-4f16-831b-e600bfdb4eb0/companies/ctsco-max-${uniqueId} not found. Request ID for tracking: b253ba90-925f-4d57-bcf1-472fe9d74afe:APAb7ITA5fBlYSpcKkjnhrczDBFiTiiImQ==",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://jobs.googleapis.com/v4/projects/${projectId}/tenants/3a1b0ed4-dc2b-4f16-831b-e600bfdb4eb0/companies?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: parent=projects%2F${projectId}%2Ftenants%2F3a1b0ed4-dc2b-4f16-831b-e600bfdb4eb0
+
+{
+  "careerSiteUri": "https://example.com/careers",
+  "displayName": "Maximal Test Company",
+  "eeoText": "Equal Opportunity Employer",
+  "externalId": "max-ext-id-${uniqueId}",
+  "headquartersAddress": "1600 Amphitheatre Parkway, Mountain View, CA 94043",
+  "hiringAgency": true,
+  "imageUri": "https://example.com/logo.png",
+  "keywordSearchableJobCustomAttributes": [
+    "attribute1",
+    "attribute2"
+  ],
+  "size": 2,
+  "websiteUri": "https://example.com"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "careerSiteUri": "https://example.com/careers",
+  "derivedInfo": {
+    "headquartersLocation": {
+      "latLng": {
+        "latitude": 37.4224864,
+        "longitude": -122.0855962
+      },
+      "locationType": 10,
+      "postalAddress": {
+        "addressLines": [
+          "Google Building 41, 1600 Amphitheatre Pkwy, Mountain View, CA 94043, USA"
+        ],
+        "administrativeArea": "CA",
+        "locality": "Mountain View",
+        "postalCode": "94043",
+        "regionCode": "US"
+      },
+      "radiusMiles": 0.00007563357009483614
+    }
+  },
+  "displayName": "Maximal Test Company",
+  "eeoText": "Equal Opportunity Employer",
+  "externalId": "max-ext-id-${uniqueId}",
+  "headquartersAddress": "1600 Amphitheatre Parkway, Mountain View, CA 94043",
+  "hiringAgency": true,
+  "imageUri": "https://example.com/logo.png",
+  "keywordSearchableJobCustomAttributes": [
+    "attribute1",
+    "attribute2"
+  ],
+  "name": "projects/${projectId}/tenants/3a1b0ed4-dc2b-4f16-831b-e600bfdb4eb0/companies/8b64177d-9baf-49fb-a2f4-b085bf078b78",
+  "size": 2,
+  "websiteUri": "https://example.com"
+}
+
+---
+
+# Phase: UPDATE
+GET https://jobs.googleapis.com/v4/projects/${projectId}/tenants/3a1b0ed4-dc2b-4f16-831b-e600bfdb4eb0/companies/8b64177d-9baf-49fb-a2f4-b085bf078b78?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Ftenants%2F3a1b0ed4-dc2b-4f16-831b-e600bfdb4eb0%2Fcompanies%2F8b64177d-9baf-49fb-a2f4-b085bf078b78
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "careerSiteUri": "https://example.com/careers",
+  "derivedInfo": {
+    "headquartersLocation": {
+      "latLng": {
+        "latitude": 37.4224864,
+        "longitude": -122.0855962
+      },
+      "locationType": 10,
+      "postalAddress": {
+        "addressLines": [
+          "Google Building 41, 1600 Amphitheatre Pkwy, Mountain View, CA 94043, USA"
+        ],
+        "administrativeArea": "CA",
+        "locality": "Mountain View",
+        "postalCode": "94043",
+        "regionCode": "US"
+      },
+      "radiusMiles": 0.00007563357009483614
+    }
+  },
+  "displayName": "Maximal Test Company",
+  "eeoText": "Equal Opportunity Employer",
+  "externalId": "max-ext-id-${uniqueId}",
+  "headquartersAddress": "1600 Amphitheatre Parkway, Mountain View, CA 94043",
+  "hiringAgency": true,
+  "imageUri": "https://example.com/logo.png",
+  "keywordSearchableJobCustomAttributes": [
+    "attribute1",
+    "attribute2"
+  ],
+  "name": "projects/${projectId}/tenants/3a1b0ed4-dc2b-4f16-831b-e600bfdb4eb0/companies/8b64177d-9baf-49fb-a2f4-b085bf078b78",
+  "size": 2,
+  "websiteUri": "https://example.com"
+}
+
+---
+
+PATCH https://jobs.googleapis.com/v4/projects/${projectId}/tenants/3a1b0ed4-dc2b-4f16-831b-e600bfdb4eb0/companies/8b64177d-9baf-49fb-a2f4-b085bf078b78?%24alt=json%3Benum-encoding%3Dint&updateMask=careerSiteUri%2CdisplayName%2CeeoText%2CheadquartersAddress%2ChiringAgency%2CimageUri%2CkeywordSearchableJobCustomAttributes%2Csize%2CwebsiteUri
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: company.name=projects%2F${projectId}%2Ftenants%2F3a1b0ed4-dc2b-4f16-831b-e600bfdb4eb0%2Fcompanies%2F8b64177d-9baf-49fb-a2f4-b085bf078b78
+
+{
+  "careerSiteUri": "https://example-updated.com/careers",
+  "displayName": "Maximal Test Company Updated",
+  "eeoText": "Updated Equal Opportunity Employer",
+  "externalId": "max-ext-id-${uniqueId}",
+  "headquartersAddress": "111 8th Avenue, New York, NY 10011",
+  "imageUri": "https://example-updated.com/logo.png",
+  "keywordSearchableJobCustomAttributes": [
+    "attribute1",
+    "attribute2",
+    "attribute3"
+  ],
+  "name": "projects/${projectId}/tenants/3a1b0ed4-dc2b-4f16-831b-e600bfdb4eb0/companies/8b64177d-9baf-49fb-a2f4-b085bf078b78",
+  "size": 4,
+  "websiteUri": "https://example-updated.com"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "careerSiteUri": "https://example-updated.com/careers",
+  "derivedInfo": {
+    "headquartersLocation": {
+      "latLng": {
+        "latitude": 40.7414688,
+        "longitude": -74.0033873
+      },
+      "locationType": 10,
+      "postalAddress": {
+        "addressLines": [
+          "111 8th Ave, New York, NY 10011, USA"
+        ],
+        "administrativeArea": "NY",
+        "locality": "New York",
+        "postalCode": "10011",
+        "regionCode": "US",
+        "sublocality": "Manhattan"
+      },
+      "radiusMiles": 0.00007769624631530384
+    }
+  },
+  "displayName": "Maximal Test Company Updated",
+  "eeoText": "Updated Equal Opportunity Employer",
+  "externalId": "max-ext-id-${uniqueId}",
+  "headquartersAddress": "111 8th Avenue, New York, NY 10011",
+  "imageUri": "https://example-updated.com/logo.png",
+  "keywordSearchableJobCustomAttributes": [
+    "attribute1",
+    "attribute2",
+    "attribute3"
+  ],
+  "name": "projects/${projectId}/tenants/3a1b0ed4-dc2b-4f16-831b-e600bfdb4eb0/companies/8b64177d-9baf-49fb-a2f4-b085bf078b78",
+  "size": 4,
+  "websiteUri": "https://example-updated.com"
+}
+
+---
+
+# Phase: DELETE
+GET https://jobs.googleapis.com/v4/projects/${projectId}/tenants/3a1b0ed4-dc2b-4f16-831b-e600bfdb4eb0/companies/8b64177d-9baf-49fb-a2f4-b085bf078b78?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Ftenants%2F3a1b0ed4-dc2b-4f16-831b-e600bfdb4eb0%2Fcompanies%2F8b64177d-9baf-49fb-a2f4-b085bf078b78
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "careerSiteUri": "https://example-updated.com/careers",
+  "derivedInfo": {
+    "headquartersLocation": {
+      "latLng": {
+        "latitude": 40.7414688,
+        "longitude": -74.0033873
+      },
+      "locationType": 10,
+      "postalAddress": {
+        "addressLines": [
+          "111 8th Ave, New York, NY 10011, USA"
+        ],
+        "administrativeArea": "NY",
+        "locality": "New York",
+        "postalCode": "10011",
+        "regionCode": "US",
+        "sublocality": "Manhattan"
+      },
+      "radiusMiles": 0.00007769624631530384
+    }
+  },
+  "displayName": "Maximal Test Company Updated",
+  "eeoText": "Updated Equal Opportunity Employer",
+  "externalId": "max-ext-id-${uniqueId}",
+  "headquartersAddress": "111 8th Avenue, New York, NY 10011",
+  "imageUri": "https://example-updated.com/logo.png",
+  "keywordSearchableJobCustomAttributes": [
+    "attribute1",
+    "attribute3",
+    "attribute2"
+  ],
+  "name": "projects/${projectId}/tenants/3a1b0ed4-dc2b-4f16-831b-e600bfdb4eb0/companies/8b64177d-9baf-49fb-a2f4-b085bf078b78",
+  "size": 4,
+  "websiteUri": "https://example-updated.com"
+}
+
+---
+
+DELETE https://jobs.googleapis.com/v4/projects/${projectId}/tenants/3a1b0ed4-dc2b-4f16-831b-e600bfdb4eb0/companies/8b64177d-9baf-49fb-a2f4-b085bf078b78?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Ftenants%2F3a1b0ed4-dc2b-4f16-831b-e600bfdb4eb0%2Fcompanies%2F8b64177d-9baf-49fb-a2f4-b085bf078b78
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{}
+
+---
+
+GET https://jobs.googleapis.com/v4/projects/${projectId}/tenants/3a1b0ed4-dc2b-4f16-831b-e600bfdb4eb0?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Ftenants%2F3a1b0ed4-dc2b-4f16-831b-e600bfdb4eb0
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "externalId": "co-max-ext-id-${uniqueId}",
+  "name": "projects/${projectId}/tenants/3a1b0ed4-dc2b-4f16-831b-e600bfdb4eb0"
+}
+
+---
+
+DELETE https://jobs.googleapis.com/v4/projects/${projectId}/tenants/3a1b0ed4-dc2b-4f16-831b-e600bfdb4eb0?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Ftenants%2F3a1b0ed4-dc2b-4f16-831b-e600bfdb4eb0
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{}

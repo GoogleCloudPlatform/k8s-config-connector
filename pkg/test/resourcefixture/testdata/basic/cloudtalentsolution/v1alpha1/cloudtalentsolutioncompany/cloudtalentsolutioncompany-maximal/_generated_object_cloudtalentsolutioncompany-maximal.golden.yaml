@@ -21,10 +21,9 @@ spec:
   - attribute1
   - attribute2
   - attribute3
-  projectRef:
-    external: ${projectId}
+  parentRef:
+    name: ctst-max-${uniqueId}
   size: MEDIUM
-  tenant: default
   websiteURI: https://example-updated.com
 status:
   conditions:
@@ -33,7 +32,21 @@ status:
     reason: UpToDate
     status: "True"
     type: Ready
-  externalRef: projects/${projectId}/tenants/mock-default-tenant-id/companies/mock-company-id-max-ext-id-${uniqueId}
+  externalRef: projects/${projectId}/tenants/3a1b0ed4-dc2b-4f16-831b-e600bfdb4eb0/companies/8b64177d-9baf-49fb-a2f4-b085bf078b78
   observedGeneration: 2
   observedState:
-    derivedInfo: {}
+    derivedInfo:
+      headquartersLocation:
+        latLng:
+          latitude: 40.7414688
+          longitude: -74.0033873
+        locationType: STREET_ADDRESS
+        postalAddress:
+          addressLines:
+          - 111 8th Ave, New York, NY 10011, USA
+          administrativeArea: NY
+          locality: New York
+          postalCode: "10011"
+          regionCode: US
+          sublocality: Manhattan
+        radiusMiles: 7.769624631530384e-05

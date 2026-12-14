@@ -3,8 +3,7 @@ kind: CloudTalentSolutionCompany
 metadata:
   name: ctsco-min-${uniqueId}
 spec:
-  projectRef:
-    external: ${projectId}
-  tenant: default
+  parentRef:
+    name: ctst-min-${uniqueId}
   displayName: "Minimal Test Company"
   externalID: "min-ext-id-${uniqueId}"
