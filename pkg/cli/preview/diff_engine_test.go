@@ -233,6 +233,147 @@ func TestEvaluateAdoption_OnlyManagedByCNRMWarning(t *testing.T) {
 	}
 }
 
+func TestEvaluateAdoption_ExactUserMapKeyPreservation(t *testing.T) {
+	t.Run("PUT full replacement distinguishes underscore vs underscore-less label keys and omits false managed-by-cnrm-only warning", func(t *testing.T) {
+		u := makeUnstructured("storage.cnrm.cloud.google.com/v1beta1", "StorageBucket", "default", "my-bucket")
+		liveJSON := `{"name":"my-bucket","labels":{"foo_bar":"v1"}}`
+		putJSON := `{"name":"my-bucket","labels":{"foobar":"v1","managed-by-cnrm":"true"}}`
+
+		res := EvaluateAdoption(AdoptionEvalInput{
+			Object:         u,
+			ControllerType: k8s.ReconcilerTypeTerraform,
+			Reads: []CapturedGCPRead{
+				{Protocol: "http", Method: "GET", URL: "https://storage.googleapis.com/storage/v1/b/my-bucket", StatusCode: http.StatusOK, Body: liveJSON},
+			},
+			BlockedWrites: []BlockedGCPError{
+				{Method: http.MethodPut, URL: "https://storage.googleapis.com/storage/v1/b/my-bucket", Body: putJSON},
+			},
+		})
+		if res.Action != AdoptionActionUpdate {
+			t.Fatalf("Action = %s, want UPDATE", res.Action)
+		}
+		want := []FieldDiff{
+			{Op: DiffOpRemove, Path: "labels.foo_bar", Old: "v1"},
+			{Op: DiffOpAdd, Path: "labels.foobar", New: "v1"},
+			{Op: DiffOpAdd, Path: "labels.managed-by-cnrm", New: "true"},
+		}
+		assertFieldDiffsEqual(t, res.Diffs, want)
+		for _, w := range res.Warnings {
+			if strings.Contains(w, "managed-by-cnrm") {
+				t.Errorf("unexpected false managed-by-cnrm-only warning: %q", w)
+			}
+		}
+	})
+
+	t.Run("PATCH JSON Merge Patch without updateMask preserves both removal and addition of colliding label keys", func(t *testing.T) {
+		u := makeUnstructured("storage.cnrm.cloud.google.com/v1beta1", "StorageBucket", "default", "my-bucket")
+		liveJSON := `{"name":"my-bucket","labels":{"foo_bar":"v1","managed-by-cnrm":"true"}}`
+		patchJSON := `{"labels":{"foo_bar":null,"foobar":"v1","managed-by-cnrm":"true"}}`
+
+		res := EvaluateAdoption(AdoptionEvalInput{
+			Object:         u,
+			ControllerType: k8s.ReconcilerTypeTerraform,
+			Reads: []CapturedGCPRead{
+				{Protocol: "http", Method: "GET", URL: "https://storage.googleapis.com/storage/v1/b/my-bucket", StatusCode: http.StatusOK, Body: liveJSON},
+			},
+			BlockedWrites: []BlockedGCPError{
+				{Method: http.MethodPatch, URL: "https://storage.googleapis.com/storage/v1/b/my-bucket", Body: patchJSON},
+			},
+		})
+		if res.Action != AdoptionActionUpdate {
+			t.Fatalf("Action = %s, want UPDATE", res.Action)
+		}
+		want := []FieldDiff{
+			{Op: DiffOpRemove, Path: "labels.foo_bar", Old: "v1"},
+			{Op: DiffOpAdd, Path: "labels.foobar", New: "v1"},
+		}
+		assertFieldDiffsEqual(t, res.Diffs, want)
+	})
+
+	t.Run("FieldMask targeted label entry paths preserve exact keys without underscore collision", func(t *testing.T) {
+		u := makeUnstructured("pubsub.cnrm.cloud.google.com/v1beta1", "PubSubTopic", "default", "my-topic")
+		liveJSON := `{"name":"projects/p/topics/t","labels":{"foo_bar":"v1"}}`
+		patchJSON := `{"topic":{"name":"projects/p/topics/t","labels":{"foobar":"v1"}},"updateMask":"labels.foo_bar,labels.foobar"}`
+
+		res := EvaluateAdoption(AdoptionEvalInput{
+			Object:         u,
+			ControllerType: k8s.ReconcilerTypeDirect,
+			Reads: []CapturedGCPRead{
+				{Protocol: "http", Method: "GET", URL: "https://pubsub.googleapis.com/v1/projects/p/topics/t", StatusCode: http.StatusOK, Body: liveJSON},
+			},
+			BlockedWrites: []BlockedGCPError{
+				{Method: http.MethodPatch, URL: "https://pubsub.googleapis.com/v1/projects/p/topics/t", Body: patchJSON},
+			},
+		})
+		if res.Action != AdoptionActionUpdate {
+			t.Fatalf("Action = %s, want UPDATE", res.Action)
+		}
+		want := []FieldDiff{
+			{Op: DiffOpRemove, Path: "labels.foo_bar", Old: "v1"},
+			{Op: DiffOpAdd, Path: "labels.foobar", New: "v1"},
+		}
+		assertFieldDiffsEqual(t, res.Diffs, want)
+	})
+
+	t.Run("nested exact-key maps preserve case, underscores, dotted annotation keys, and structured diff dedup", func(t *testing.T) {
+		svcObj := makeUnstructured("run.cnrm.cloud.google.com/v1beta1", "RunService", "default", "my-svc")
+		liveJSON := `{
+			"name": "projects/p/locations/us-central1/services/my-svc",
+			"metadata": {
+				"labels": {"cost_center": "eng"},
+				"annotations": {"Foo_Bar": "v1", "run.googleapis.com/ingress_mode": "all"}
+			},
+			"userLabels": {"team_id": "core"}
+		}`
+		putJSON := `{
+			"name": "projects/p/locations/us-central1/services/my-svc",
+			"metadata": {
+				"labels": {"costcenter": "eng"},
+				"annotations": {"foo_bar": "v1", "run.googleapis.com/ingress_mode": "internal"}
+			},
+			"userLabels": {"teamid": "core"}
+		}`
+		// Structured diffs with snake_case parent segments and TF ".0." prefix must dedup against wire diffs
+		// while preserving exact map key names verbatim (without camelCasing or collapsing underscores/case).
+		sd := &structuredreporting.Diff{
+			Controller: k8s.ReconcilerTypeTerraform,
+			Fields: []structuredreporting.DiffField{
+				{ID: "metadata.0.labels.cost_center", Old: "eng", New: ""},
+				{ID: "user_labels.team_id", Old: "core", New: ""},
+				{ID: "user_labels.extra_key", Old: "", New: "added"},
+				{ID: "resource_labels.owner_team", Old: "", New: "sre"},
+			},
+		}
+
+		res := EvaluateAdoption(AdoptionEvalInput{
+			Object:         svcObj,
+			ControllerType: k8s.ReconcilerTypeTerraform,
+			Reads: []CapturedGCPRead{
+				{Protocol: "http", Method: "GET", URL: "https://run.googleapis.com/v2/projects/p/locations/us-central1/services/my-svc", StatusCode: http.StatusOK, Body: liveJSON},
+			},
+			BlockedWrites: []BlockedGCPError{
+				{Method: http.MethodPut, URL: "https://run.googleapis.com/v2/projects/p/locations/us-central1/services/my-svc", Body: putJSON},
+			},
+			StructuredDiffs: []*structuredreporting.Diff{sd},
+		})
+		if res.Action != AdoptionActionUpdate {
+			t.Fatalf("Action = %s, want UPDATE", res.Action)
+		}
+		want := []FieldDiff{
+			{Op: DiffOpRemove, Path: "metadata.annotations.Foo_Bar", Old: "v1"},
+			{Op: DiffOpAdd, Path: "metadata.annotations.foo_bar", New: "v1"},
+			{Op: DiffOpModify, Path: "metadata.annotations.run.googleapis.com/ingress_mode", Old: "all", New: "internal"},
+			{Op: DiffOpRemove, Path: "metadata.labels.cost_center", Old: "eng"},
+			{Op: DiffOpAdd, Path: "metadata.labels.costcenter", New: "eng"},
+			{Op: DiffOpAdd, Path: "resourceLabels.owner_team", New: "sre"},
+			{Op: DiffOpAdd, Path: "userLabels.extra_key", New: "added"},
+			{Op: DiffOpRemove, Path: "userLabels.team_id", Old: "core"},
+			{Op: DiffOpAdd, Path: "userLabels.teamid", New: "core"},
+		}
+		assertFieldDiffsEqual(t, res.Diffs, want)
+	})
+}
+
 func TestEvaluateAdoption_ClassifierOutcomes(t *testing.T) {
 	u := makeUnstructured("bigquery.cnrm.cloud.google.com/v1beta1", "BigQueryDataset", "default", "my-ds")
 	liveRead := CapturedGCPRead{

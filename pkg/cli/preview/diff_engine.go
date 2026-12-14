@@ -642,12 +642,19 @@ func unwrapMutationPayload(body, liveMap map[string]any, updateMask []string) ma
 // Only keys explicitly present in desired are modified; explicit JSON null deletes existing keys.
 func diffJSONMergePatch(prefix string, live, desired map[string]any) []FieldDiff {
 	var diffs []FieldDiff
+	exactKeys := isExactKeyMapPrefix(prefix)
 	for k, desiredVal := range desired {
 		if prefix == "" && ignoredServerFields[k] {
 			continue
 		}
 		path := joinDiffPath(prefix, k)
-		_, liveVal, liveHas := lookupNormalizedKey(live, k)
+		var liveVal any
+		var liveHas bool
+		if exactKeys {
+			liveVal, liveHas = live[k]
+		} else {
+			_, liveVal, liveHas = lookupNormalizedKey(live, k)
+		}
 
 		if desiredVal == nil {
 			if liveHas && liveVal != nil {
@@ -716,7 +723,7 @@ func diffFieldMask(live, desired map[string]any, updateMask []string) []FieldDif
 			displayPath = canonPath
 		}
 		if displayPath == "" {
-			displayPath = snakePathToCamelPath(maskPath)
+			displayPath = formatStructuredFieldPath(maskPath)
 		}
 
 		liveMapVal, lIsMap := liveVal.(map[string]any)
@@ -780,13 +787,22 @@ func diffAtomicMap(prefix string, live, desired map[string]any) []FieldDiff {
 func diffFullReplacement(prefix string, live, desired map[string]any) []FieldDiff {
 	var diffs []FieldDiff
 	matchedLiveKeys := make(map[string]bool)
+	exactKeys := isExactKeyMapPrefix(prefix)
 
 	for k, dv := range desired {
 		if prefix == "" && ignoredServerFields[k] {
 			continue
 		}
 		path := joinDiffPath(prefix, k)
-		matchedKey, lv, liveHas := lookupNormalizedKey(live, k)
+		var matchedKey string
+		var lv any
+		var liveHas bool
+		if exactKeys {
+			lv, liveHas = live[k]
+			matchedKey = k
+		} else {
+			matchedKey, lv, liveHas = lookupNormalizedKey(live, k)
+		}
 		if liveHas {
 			matchedLiveKeys[matchedKey] = true
 		}
@@ -990,11 +1006,21 @@ func expandStructuredDiffField(f structuredreporting.DiffField) []FieldDiff {
 }
 
 func formatStructuredFieldPath(id string) string {
-	// Preserve map keys verbatim after "labels." (labels often contain hyphens/underscores).
-	if strings.HasPrefix(id, "labels.") {
-		return id
+	// Preserve map keys verbatim after user-defined map segments (e.g. labels, userLabels, annotations).
+	var out []string
+	rest := id
+	for {
+		seg, after, hasDot := strings.Cut(rest, ".")
+		out = append(out, snakeToLowerCamel(seg))
+		if hasDot && isExactKeyMapSegment(seg) {
+			return strings.Join(out, ".") + "." + after
+		}
+		if !hasDot {
+			break
+		}
+		rest = after
 	}
-	return snakePathToCamelPath(id)
+	return strings.Join(out, ".")
 }
 
 func normalizeStructuredValue(v any) any {
@@ -1063,14 +1089,51 @@ func lookupNormalizedKey(m map[string]any, targetKey string) (string, any, bool)
 	return "", nil, false
 }
 
+func isExactKeyMapSegment(seg string) bool {
+	switch seg {
+	case "labels", "userLabels", "user_labels", "resourceLabels", "resource_labels",
+		"annotations", "resourceTags", "resource_tags", "tags":
+		return true
+	default:
+		return false
+	}
+}
+
+func isExactKeyMapPrefix(prefix string) bool {
+	if prefix == "" {
+		return false
+	}
+	lastSeg := prefix
+	if idx := strings.LastIndex(prefix, "."); idx != -1 {
+		lastSeg = prefix[idx+1:]
+	}
+	return isExactKeyMapSegment(lastSeg)
+}
+
 func lookupNestedNormalized(m map[string]any, segs []string) (string, any, bool) {
 	if m == nil || len(segs) == 0 {
 		return "", nil, false
 	}
 	cur := m
 	matchedSegs := make([]string, 0, len(segs))
+	exactNext := false
 	for i, seg := range segs {
-		matchedKey, val, found := lookupNormalizedKey(cur, seg)
+		var matchedKey string
+		var val any
+		var found bool
+		if exactNext {
+			if i < len(segs)-1 {
+				fullKey := strings.Join(segs[i:], ".")
+				if v, ok := cur[fullKey]; ok {
+					matchedSegs = append(matchedSegs, fullKey)
+					return strings.Join(matchedSegs, "."), v, true
+				}
+			}
+			val, found = cur[seg]
+			matchedKey = seg
+		} else {
+			matchedKey, val, found = lookupNormalizedKey(cur, seg)
+		}
 		if !found {
 			return "", nil, false
 		}
@@ -1082,6 +1145,7 @@ func lookupNestedNormalized(m map[string]any, segs []string) (string, any, bool)
 		if !ok {
 			return "", nil, false
 		}
+		exactNext = isExactKeyMapSegment(matchedKey) || isExactKeyMapSegment(seg)
 		cur = nextMap
 	}
 	return "", nil, false
@@ -1092,28 +1156,25 @@ func normalizeSegmentKey(s string) string {
 }
 
 // normalizeDiffPathKey normalizes paths so snake_case, camelCase, and TF single-item ".0."
-// block paths deduplicate cleanly against wire JSON paths, while preserving label key names.
+// block paths deduplicate cleanly against wire JSON paths, while preserving verbatim user map keys
+// under labels, userLabels, resourceLabels, annotations, resourceTags, and tags.
 func normalizeDiffPathKey(path string) string {
-	if strings.HasPrefix(path, "labels.") {
-		return "labels." + strings.TrimPrefix(path, "labels.")
-	}
-	segs := strings.Split(path, ".")
-	out := make([]string, 0, len(segs))
-	for _, seg := range segs {
-		if seg == "" || seg == "0" {
-			continue
+	var out []string
+	rest := path
+	for {
+		seg, after, hasDot := strings.Cut(rest, ".")
+		if seg != "" && seg != "0" {
+			out = append(out, normalizeSegmentKey(seg))
+			if hasDot && isExactKeyMapSegment(seg) {
+				return strings.Join(out, ".") + "." + after
+			}
 		}
-		out = append(out, normalizeSegmentKey(seg))
+		if !hasDot {
+			break
+		}
+		rest = after
 	}
 	return strings.Join(out, ".")
-}
-
-func snakePathToCamelPath(path string) string {
-	segs := strings.Split(path, ".")
-	for i, seg := range segs {
-		segs[i] = snakeToLowerCamel(seg)
-	}
-	return strings.Join(segs, ".")
 }
 
 func snakeToLowerCamel(s string) string {
