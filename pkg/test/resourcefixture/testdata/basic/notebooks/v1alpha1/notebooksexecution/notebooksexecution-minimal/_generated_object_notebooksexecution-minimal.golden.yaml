@@ -30,5 +30,7 @@ status:
   observedGeneration: 1
   observedState:
     createTime: "1970-01-01T00:00:00Z"
-    state: SUCCEEDED
+    displayName: notebooksexecution-minimal-${uniqueId}
+    jobURI: https://console.cloud.google.com/ai-platform/jobs/${jobID}
+    state: PREPARING
     updateTime: "1970-01-01T00:00:00Z"

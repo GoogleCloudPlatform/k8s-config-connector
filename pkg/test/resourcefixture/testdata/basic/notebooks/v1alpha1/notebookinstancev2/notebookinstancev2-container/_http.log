@@ -1,3 +1,4 @@
+# Phase: CREATE
 GRPC /google.cloud.notebooks.v2.NotebookService/GetInstance
 
 {
@@ -68,7 +69,7 @@ OK
   "response": {
     "@type": "type.googleapis.com/google.cloud.notebooks.v2.Instance",
     "createTime": "2024-04-01T12:34:56.123456Z",
-    "creator": "yuhou@google.com",
+    "creator": "user@example.com",
     "gceSetup": {
       "bootDisk": {
         "diskEncryption": "GMEK",
@@ -94,6 +95,7 @@ OK
         "custom-container-image": "true",
         "custom-container-payload": "gcr.io/deeplearning-platform-release/base-cpu:latest",
         "disable-swap-binaries": "true",
+        "enable-antigravity": "true",
         "enable-guest-attributes": "TRUE",
         "enable-jupyterlab4": "true",
         "enable-oslogin": "TRUE",
@@ -104,10 +106,10 @@ OK
         "notebook-disable-root": "true",
         "notebooks-api": "PROD",
         "notebooks-api-version": "v2",
-        "proxy-backend-id": "74da98a3920866e0",
+        "proxy-backend-id": "36f13cf74f040d1c",
         "proxy-mode": "service_account",
         "proxy-registration-url": "https://us-central1.notebooks.cloud.google.com/tun/m/4592f092208ecc84946b8f8f8016274df1b36a14",
-        "proxy-url": "74da98a3920866e0-dot-us-central1.notebooks.googleusercontent.com",
+        "proxy-url": "36f13cf74f040d1c-dot-us-central1.notebooks.googleusercontent.com",
         "report-event-url": "https://notebooks.googleapis.com/v2/projects/${projectId}/locations/us-central1-a/instances/ni2-container-${uniqueId}:reportInfoSystem",
         "resource-url": "https://notebooks.googleapis.com/v2/projects/${projectId}/locations/us-central1-a/instances/ni2-container-${uniqueId}",
         "serial-port-logging-enable": "true",
@@ -147,7 +149,7 @@ OK
       "resource-name": "ni2-container-${uniqueId}"
     },
     "name": "projects/${projectId}/locations/us-central1-a/instances/ni2-container-${uniqueId}",
-    "proxyUri": "74da98a3920866e0-dot-us-central1.notebooks.googleusercontent.com",
+    "proxyUri": "https://proxy.example.com",
     "state": "PROVISIONING",
     "updateTime": "2024-04-01T12:34:56.123456Z"
   }
@@ -155,6 +157,7 @@ OK
 
 ---
 
+# Phase: UPDATE
 GRPC /google.cloud.notebooks.v2.NotebookService/GetInstance
 
 {
@@ -191,6 +194,7 @@ OK
       "custom-container-image": "true",
       "custom-container-payload": "gcr.io/deeplearning-platform-release/base-cpu:latest",
       "disable-swap-binaries": "true",
+      "enable-antigravity": "true",
       "enable-guest-attributes": "TRUE",
       "enable-jupyterlab4": "true",
       "enable-oslogin": "TRUE",
@@ -201,10 +205,10 @@ OK
       "notebook-disable-root": "true",
       "notebooks-api": "PROD",
       "notebooks-api-version": "v2",
-      "proxy-backend-id": "74da98a3920866e0",
+      "proxy-backend-id": "36f13cf74f040d1c",
       "proxy-mode": "service_account",
       "proxy-registration-url": "https://us-central1.notebooks.cloud.google.com/tun/m/4592f092208ecc84946b8f8f8016274df1b36a14",
-      "proxy-url": "74da98a3920866e0-dot-us-central1.notebooks.googleusercontent.com",
+      "proxy-url": "36f13cf74f040d1c-dot-us-central1.notebooks.googleusercontent.com",
       "report-event-url": "https://notebooks.googleapis.com/v2/projects/${projectId}/locations/us-central1-a/instances/ni2-container-${uniqueId}:reportInfoSystem",
       "resource-url": "https://notebooks.googleapis.com/v2/projects/${projectId}/locations/us-central1-a/instances/ni2-container-${uniqueId}",
       "serial-port-logging-enable": "true",
@@ -244,7 +248,7 @@ OK
     "resource-name": "ni2-container-${uniqueId}"
   },
   "name": "projects/${projectId}/locations/us-central1-a/instances/ni2-container-${uniqueId}",
-  "proxyUri": "74da98a3920866e0-dot-us-central1.notebooks.googleusercontent.com",
+  "proxyUri": "https://proxy.example.com",
   "state": "PROVISIONING",
   "updateTime": "2024-04-01T12:34:56.123456Z"
 }
@@ -347,7 +351,7 @@ OK
   "response": {
     "@type": "type.googleapis.com/google.cloud.notebooks.v2.Instance",
     "createTime": "2024-04-01T12:34:56.123456Z",
-    "creator": "yuhou@google.com",
+    "creator": "user@example.com",
     "gceSetup": {
       "bootDisk": {
         "diskEncryption": "GMEK",
@@ -373,6 +377,7 @@ OK
         "custom-container-image": "true",
         "custom-container-payload": "gcr.io/deeplearning-platform-release/base-cpu:latest",
         "disable-swap-binaries": "true",
+        "enable-antigravity": "true",
         "enable-guest-attributes": "TRUE",
         "enable-jupyterlab4": "true",
         "enable-oslogin": "TRUE",
@@ -384,10 +389,10 @@ OK
         "notebook-updated-metadata": "true",
         "notebooks-api": "PROD",
         "notebooks-api-version": "v2",
-        "proxy-backend-id": "74da98a3920866e0",
+        "proxy-backend-id": "36f13cf74f040d1c",
         "proxy-mode": "service_account",
         "proxy-registration-url": "https://us-central1.notebooks.cloud.google.com/tun/m/4592f092208ecc84946b8f8f8016274df1b36a14",
-        "proxy-url": "74da98a3920866e0-dot-us-central1.notebooks.googleusercontent.com",
+        "proxy-url": "36f13cf74f040d1c-dot-us-central1.notebooks.googleusercontent.com",
         "report-event-url": "https://notebooks.googleapis.com/v2/projects/${projectId}/locations/us-central1-a/instances/ni2-container-${uniqueId}:reportInfoSystem",
         "resource-url": "https://notebooks.googleapis.com/v2/projects/${projectId}/locations/us-central1-a/instances/ni2-container-${uniqueId}",
         "serial-port-logging-enable": "true",
@@ -427,7 +432,7 @@ OK
       "resource-name": "ni2-container-${uniqueId}"
     },
     "name": "projects/${projectId}/locations/us-central1-a/instances/ni2-container-${uniqueId}",
-    "proxyUri": "74da98a3920866e0-dot-us-central1.notebooks.googleusercontent.com",
+    "proxyUri": "https://proxy.example.com",
     "state": "PROVISIONING",
     "updateTime": "2024-04-01T12:34:56.123456Z"
   }
@@ -435,117 +440,7 @@ OK
 
 ---
 
-GRPC /google.longrunning.Operations/GetOperation
-
-{
-  "name": "projects/${projectId}/locations/us-central1-a/operations/${operationID}"
-}
-
-OK
-
-{
-  "done": true,
-  "metadata": {
-    "@type": "type.googleapis.com/google.cloud.notebooks.v2.OperationMetadata",
-    "createTime": "2024-04-01T12:34:56.123456Z",
-    "endTime": "2024-04-01T12:34:56.123456Z",
-    "endpoint": "UpdateInstance",
-    "target": "projects/${projectId}/locations/us-central1-a/instances/ni2-container-${uniqueId}",
-    "verb": "update"
-  },
-  "name": "projects/${projectId}/locations/us-central1-a/operations/${operationID}",
-  "response": {
-    "@type": "type.googleapis.com/google.cloud.notebooks.v2.Instance",
-    "createTime": "2024-04-01T12:34:56.123456Z",
-    "creator": "yuhou@google.com",
-    "gceSetup": {
-      "bootDisk": {
-        "diskEncryption": "GMEK",
-        "diskSizeGb": "150",
-        "diskType": "PD_STANDARD"
-      },
-      "containerImage": {
-        "repository": "gcr.io/deeplearning-platform-release/base-cpu",
-        "tag": "latest"
-      },
-      "dataDisks": [
-        {
-          "diskEncryption": "GMEK",
-          "diskSizeGb": "100",
-          "diskType": "PD_STANDARD"
-        }
-      ],
-      "disablePublicIp": true,
-      "gpuDriverConfig": {},
-      "machineType": "n1-standard-1",
-      "metadata": {
-        "cos-update-strategy": "update_disabled",
-        "custom-container-image": "true",
-        "custom-container-payload": "gcr.io/deeplearning-platform-release/base-cpu:latest",
-        "disable-swap-binaries": "true",
-        "enable-guest-attributes": "TRUE",
-        "enable-jupyterlab4": "true",
-        "enable-oslogin": "TRUE",
-        "google-logging-enabled": "true",
-        "instance-region": "us-central1",
-        "new-proxy-agent-enabled": "true",
-        "notebook-disable-downloads": "true",
-        "notebook-disable-root": "true",
-        "notebook-updated-metadata": "true",
-        "notebooks-api": "PROD",
-        "notebooks-api-version": "v2",
-        "proxy-backend-id": "74da98a3920866e0",
-        "proxy-mode": "service_account",
-        "proxy-registration-url": "https://us-central1.notebooks.cloud.google.com/tun/m/4592f092208ecc84946b8f8f8016274df1b36a14",
-        "proxy-url": "74da98a3920866e0-dot-us-central1.notebooks.googleusercontent.com",
-        "report-event-url": "https://notebooks.googleapis.com/v2/projects/${projectId}/locations/us-central1-a/instances/ni2-container-${uniqueId}:reportInfoSystem",
-        "resource-url": "https://notebooks.googleapis.com/v2/projects/${projectId}/locations/us-central1-a/instances/ni2-container-${uniqueId}",
-        "serial-port-logging-enable": "true",
-        "service-account-mode": "true",
-        "shutdown-script": "/opt/deeplearning/bin/shutdown_script.sh",
-        "user-data": "#include file:///mnt/stateful_partition/workbench/cloud-config.yaml"
-      },
-      "networkInterfaces": [
-        {
-          "network": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/default",
-          "subnet": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/default"
-        }
-      ],
-      "serviceAccounts": [
-        {
-          "email": "${projectNumber}-compute@developer.gserviceaccount.com",
-          "scopes": [
-            "https://www.googleapis.com/auth/cloud-platform",
-            "https://www.googleapis.com/auth/userinfo.email"
-          ]
-        }
-      ],
-      "shieldedInstanceConfig": {
-        "enableIntegrityMonitoring": true,
-        "enableVtpm": true
-      },
-      "tags": [
-        "deeplearning-vm",
-        "notebook-instance"
-      ]
-    },
-    "id": "000000000000000000000",
-    "labels": {
-      "cnrm-test": "true",
-      "consumer-project-id": "${projectId}",
-      "consumer-project-number": "${projectNumber}",
-      "notebooks-product": "workbench-instances",
-      "resource-name": "ni2-container-${uniqueId}"
-    },
-    "name": "projects/${projectId}/locations/us-central1-a/instances/ni2-container-${uniqueId}",
-    "proxyUri": "74da98a3920866e0-dot-us-central1.notebooks.googleusercontent.com",
-    "state": "PROVISIONING",
-    "updateTime": "2024-04-01T12:34:56.123456Z"
-  }
-}
-
----
-
+# Phase: DELETE
 GRPC /google.cloud.notebooks.v2.NotebookService/GetInstance
 
 {
@@ -582,6 +477,7 @@ OK
       "custom-container-image": "true",
       "custom-container-payload": "gcr.io/deeplearning-platform-release/base-cpu:latest",
       "disable-swap-binaries": "true",
+      "enable-antigravity": "true",
       "enable-guest-attributes": "TRUE",
       "enable-jupyterlab4": "true",
       "enable-oslogin": "TRUE",
@@ -593,10 +489,10 @@ OK
       "notebook-updated-metadata": "true",
       "notebooks-api": "PROD",
       "notebooks-api-version": "v2",
-      "proxy-backend-id": "74da98a3920866e0",
+      "proxy-backend-id": "36f13cf74f040d1c",
       "proxy-mode": "service_account",
       "proxy-registration-url": "https://us-central1.notebooks.cloud.google.com/tun/m/4592f092208ecc84946b8f8f8016274df1b36a14",
-      "proxy-url": "74da98a3920866e0-dot-us-central1.notebooks.googleusercontent.com",
+      "proxy-url": "36f13cf74f040d1c-dot-us-central1.notebooks.googleusercontent.com",
       "report-event-url": "https://notebooks.googleapis.com/v2/projects/${projectId}/locations/us-central1-a/instances/ni2-container-${uniqueId}:reportInfoSystem",
       "resource-url": "https://notebooks.googleapis.com/v2/projects/${projectId}/locations/us-central1-a/instances/ni2-container-${uniqueId}",
       "serial-port-logging-enable": "true",
@@ -636,7 +532,7 @@ OK
     "resource-name": "ni2-container-${uniqueId}"
   },
   "name": "projects/${projectId}/locations/us-central1-a/instances/ni2-container-${uniqueId}",
-  "proxyUri": "74da98a3920866e0-dot-us-central1.notebooks.googleusercontent.com",
+  "proxyUri": "https://proxy.example.com",
   "state": "PROVISIONING",
   "updateTime": "2024-04-01T12:34:56.123456Z"
 }

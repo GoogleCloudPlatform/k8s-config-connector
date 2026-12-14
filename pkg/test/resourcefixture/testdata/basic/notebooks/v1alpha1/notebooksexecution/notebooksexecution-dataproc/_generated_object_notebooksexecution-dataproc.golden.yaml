@@ -33,5 +33,7 @@ status:
   observedGeneration: 1
   observedState:
     createTime: "1970-01-01T00:00:00Z"
-    state: SUCCEEDED
+    displayName: notebooksexec-dp-${uniqueId}
+    jobURI: https://console.cloud.google.com/ai-platform/jobs/${jobID}
+    state: INITIALIZING
     updateTime: "1970-01-01T00:00:00Z"

@@ -83,7 +83,7 @@ func (s *workerPools) populateWorkerPoolDefaults(name *workerPoolName, obj *pb.W
 		}
 	}
 
-	obj.LastModifier = fmt.Sprintf("overseer-kcc-tester@%s.iam.gserviceaccount.com", name.Project.ID)
+	obj.LastModifier = "user@example.com"
 	obj.ObservedGeneration = obj.Generation
 
 	revID := fmt.Sprintf("%s-00001-abc", name.WorkerPool)
@@ -151,8 +151,8 @@ func (s *workerPools) CreateWorkerPool(ctx context.Context, req *pb.CreateWorker
 	obj.CreateTime = timestamppb.Now()
 	obj.UpdateTime = timestamppb.Now()
 	obj.Etag = fields.ComputeWeakEtag(obj)
-	obj.Creator = fmt.Sprintf("overseer-kcc-tester@%s.iam.gserviceaccount.com", name.Project.ID)
-	obj.LastModifier = fmt.Sprintf("overseer-kcc-tester@%s.iam.gserviceaccount.com", name.Project.ID)
+	obj.Creator = "user@example.com"
+	obj.LastModifier = "user@example.com"
 
 	obj.Uid = uuid.NewString()
 	obj.Generation = 1
