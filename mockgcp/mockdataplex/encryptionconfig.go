@@ -78,6 +78,7 @@ func (s *CmekService) GetEncryptionConfig(ctx context.Context, req *pb.GetEncryp
 	}
 
 	result := proto.CloneOf(obj)
+	s.populateDefaultsForEncryptionConfig(result)
 	// In real GCP, when Dataplex validates CMEK key access with the organization P4SA,
 	// if permissions are not set up for the organization-level P4SA, it populates failureDetails.
 	if result.FailureDetails == nil {
@@ -220,7 +221,9 @@ func (s *CmekService) ListEncryptionConfigs(ctx context.Context, req *pb.ListEnc
 	if err := s.storage.List(ctx, kind, storage.ListOptions{}, func(obj proto.Message) error {
 		item := obj.(*pb.EncryptionConfig)
 		if strings.HasPrefix(item.GetName(), req.Parent+"/encryptionConfigs/") {
-			response.EncryptionConfigs = append(response.EncryptionConfigs, proto.CloneOf(item))
+			clone := proto.CloneOf(item)
+			s.populateDefaultsForEncryptionConfig(clone)
+			response.EncryptionConfigs = append(response.EncryptionConfigs, clone)
 		}
 		return nil
 	}); err != nil {
