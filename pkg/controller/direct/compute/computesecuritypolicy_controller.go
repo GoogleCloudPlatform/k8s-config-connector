@@ -527,6 +527,13 @@ func (a *SecurityPolicyAdapter) assignGCPDefaults(desired, actual *pb.SecurityPo
 					if ar.RateLimitOptions.ExceedRedirectOptions.GetTarget() == "" && (ar.RateLimitOptions.ExceedRedirectOptions.GetType() == "" || ar.RateLimitOptions.ExceedRedirectOptions.Type == nil) {
 						ar.RateLimitOptions.ExceedRedirectOptions = nil
 					}
+				} else if dr.RateLimitOptions.ExceedRedirectOptions != nil && ar.RateLimitOptions.ExceedRedirectOptions != nil {
+					if dr.RateLimitOptions.ExceedRedirectOptions.Target == nil && ar.RateLimitOptions.ExceedRedirectOptions.GetTarget() == "" {
+						ar.RateLimitOptions.ExceedRedirectOptions.Target = nil
+					}
+					if dr.RateLimitOptions.ExceedRedirectOptions.Type == nil && ar.RateLimitOptions.ExceedRedirectOptions.GetType() == "" {
+						ar.RateLimitOptions.ExceedRedirectOptions.Type = nil
+					}
 				}
 				if dr.RateLimitOptions.ConformAction == nil && ar.RateLimitOptions.GetConformAction() == "" {
 					ar.RateLimitOptions.ConformAction = nil
@@ -543,6 +550,9 @@ func (a *SecurityPolicyAdapter) assignGCPDefaults(desired, actual *pb.SecurityPo
 					for i := range dr.RateLimitOptions.EnforceOnKeyConfigs {
 						dec := dr.RateLimitOptions.EnforceOnKeyConfigs[i]
 						aec := ar.RateLimitOptions.EnforceOnKeyConfigs[i]
+						if dec == nil || aec == nil {
+							continue
+						}
 						if dec.EnforceOnKeyName == nil && aec.GetEnforceOnKeyName() == "" {
 							aec.EnforceOnKeyName = nil
 						}

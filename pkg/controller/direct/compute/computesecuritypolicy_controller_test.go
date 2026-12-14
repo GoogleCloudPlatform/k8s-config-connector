@@ -318,6 +318,75 @@ func TestSecurityPolicyAssignGCPDefaults(t *testing.T) {
 			wantDiffLen: 1,
 		},
 		{
+			name: "RateLimitOptions ExceedRedirectOptions subfields and nil EnforceOnKeyConfigs normalization",
+			desired: &pb.SecurityPolicy{
+				Rules: []*pb.SecurityPolicyRule{
+					{
+						Action:   direct.LazyPtr("throttle"),
+						Priority: direct.LazyPtr(int32(1000)),
+						Match: &pb.SecurityPolicyRuleMatcher{
+							VersionedExpr: direct.LazyPtr("SRC_IPS_V1"),
+							Config: &pb.SecurityPolicyRuleMatcherConfig{
+								SrcIpRanges: []string{"10.0.0.0/8"},
+							},
+						},
+						RateLimitOptions: &pb.SecurityPolicyRuleRateLimitOptions{
+							ConformAction: direct.LazyPtr("allow"),
+							ExceedAction:  direct.LazyPtr("redirect"),
+							RateLimitThreshold: &pb.SecurityPolicyRuleRateLimitOptionsThreshold{
+								Count:       direct.LazyPtr(int32(100)),
+								IntervalSec: direct.LazyPtr(int32(60)),
+							},
+							ExceedRedirectOptions: &pb.SecurityPolicyRuleRedirectOptions{
+								Type: direct.LazyPtr("GOOGLE_RECAPTCHA"),
+							},
+							EnforceOnKeyConfigs: []*pb.SecurityPolicyRuleRateLimitOptionsEnforceOnKeyConfig{
+								nil,
+								{
+									EnforceOnKeyType: direct.LazyPtr("IP"),
+								},
+							},
+						},
+					},
+				},
+			},
+			actual: &pb.SecurityPolicy{
+				Type: direct.LazyPtr("CLOUD_ARMOR"),
+				Rules: []*pb.SecurityPolicyRule{
+					{
+						Action:   direct.LazyPtr("throttle"),
+						Priority: direct.LazyPtr(int32(1000)),
+						Match: &pb.SecurityPolicyRuleMatcher{
+							VersionedExpr: direct.LazyPtr("SRC_IPS_V1"),
+							Config: &pb.SecurityPolicyRuleMatcherConfig{
+								SrcIpRanges: []string{"10.0.0.0/8"},
+							},
+						},
+						RateLimitOptions: &pb.SecurityPolicyRuleRateLimitOptions{
+							ConformAction: direct.LazyPtr("allow"),
+							ExceedAction:  direct.LazyPtr("redirect"),
+							RateLimitThreshold: &pb.SecurityPolicyRuleRateLimitOptionsThreshold{
+								Count:       direct.LazyPtr(int32(100)),
+								IntervalSec: direct.LazyPtr(int32(60)),
+							},
+							ExceedRedirectOptions: &pb.SecurityPolicyRuleRedirectOptions{
+								Type:   direct.LazyPtr("GOOGLE_RECAPTCHA"),
+								Target: direct.LazyPtr(""),
+							},
+							EnforceOnKeyConfigs: []*pb.SecurityPolicyRuleRateLimitOptionsEnforceOnKeyConfig{
+								nil,
+								{
+									EnforceOnKeyType: direct.LazyPtr("IP"),
+									EnforceOnKeyName: direct.LazyPtr(""),
+								},
+							},
+						},
+					},
+				},
+			},
+			wantDiffLen: 0,
+		},
+		{
 			name: "Full scenario reproducing issue 6486",
 			desired: &pb.SecurityPolicy{
 				Rules: []*pb.SecurityPolicyRule{
