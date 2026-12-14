@@ -28,7 +28,7 @@ import (
 	pb "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/generated/mockgcp/cloud/bigquery/v2"
 )
 
-var reCreateModel = regexp.MustCompile("(?i)CREATE\\s+(?:OR\\s+REPLACE\\s+)?MODEL\\s+`?(?:([a-zA-Z0-9_-]+)\\.)?([a-zA-Z0-9_-]+)`?")
+var reCreateModel = regexp.MustCompile("(?i)CREATE\\s+(?:OR\\s+REPLACE\\s+)?MODEL\\s+(?:`?([a-zA-Z0-9_-]+)`?\\.)?`?([a-zA-Z0-9_-]+)`?")
 
 type jobsServer struct {
 	*MockService
@@ -175,7 +175,12 @@ func (s *jobsServer) InsertJob(ctx context.Context, req *pb.InsertJobRequest) (*
 						},
 					}
 					model.Etag = PtrTo(computeEtag(model))
-					_ = s.storage.Create(ctx, modelName.String(), model)
+					existing := &pb.Model{}
+					if err := s.storage.Get(ctx, modelName.String(), existing); err == nil {
+						_ = s.storage.Update(ctx, modelName.String(), model)
+					} else {
+						_ = s.storage.Create(ctx, modelName.String(), model)
+					}
 				}
 			}
 		}
