@@ -20,7 +20,7 @@
 package v1alpha1
 
 import (
-	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
+	v1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/firestore/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -31,8 +31,10 @@ var FirestoreUserCredGVK = GroupVersion.WithKind("FirestoreUserCred")
 // +kcc:spec:proto=google.firestore.admin.v1.UserCreds
 // +kcc:required-from-proto
 type FirestoreUserCredSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
+	// The FirestoreDatabase this FirestoreUserCred is created under.
+	// +required
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="parentRef is immutable"
+	ParentRef *v1beta1.FirestoreDatabaseRef `json:"parentRef"`
 
 	// The FirestoreUserCred name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`

@@ -10,3 +10,14 @@
   5. Recorded open entries in `apis/firestore/judgement_queue.yaml` (`untriaged-bulk-generation` and `parent-ref-not-modelled`). All judgement queue entries left open for Step 1b triage.
   6. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` and `sensitive.txt`. Registered `{ServicePrefix: "Firestore", Message: "UserCreds", Want: "FirestoreUserCred"}` in `knownKindNames` in `tests/apichecks/kind_name_violations_test.go` to recognize `FirestoreUserCred` as the intended singularized KRM kind for proto message `UserCreds` without adding to `kind_name_violations.txt`.
   7. Verified idempotency of `./apis/firestore/generate.sh`, and tests pass cleanly across `apis/firestore/...`, `pkg/controller/direct/firestore/...`, and `tests/apichecks/...`.
+
+### [2026-12-14] FirestoreUserCred Step 1b Judgement Queue Triage & Type Finalization
+- **Context**: Greenfield Step 1b triage of `apis/firestore/judgement_queue.yaml` and finalization of KRM types and identity for `FirestoreUserCred`.
+- **Details**:
+  1. `FirestoreUserCred` is a child resource of Firestore database with URI pattern `projects/{project}/databases/{database}/userCreds/{userCreds}`.
+  2. Modelled parent as required immutable `spec.parentRef *v1beta1.FirestoreDatabaseRef`, removing `spec.projectRef`.
+  3. Re-ran `./apis/firestore/generate.sh` which regenerated `firestoreusercred_identity.generated.go`, normalizing `spec.parentRef` and parsing external database reference to construct the `FirestoreUserCred` identity.
+  4. Resolved `untriaged-bulk-generation`, `identity-root-unknown`, and `parent-ref-not-modelled` in `apis/firestore/judgement_queue.yaml`.
+  5. Re-recorded `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` to update `.spec.projectRef` to `.spec.parentRef`.
+  6. Verified all tests pass cleanly: `apis/firestore/...`, `pkg/controller/direct/firestore/...`, `tests/apichecks/...`, `pkg/gcpurls/...`, and `pkg/test/resourcefixture/...`.
+

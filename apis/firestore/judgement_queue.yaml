@@ -25,14 +25,20 @@ entries:
     group: firestore.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
-    status: open
+    status: resolved
+    resolution: edited
+    note: triaged bulk generation; modelled parent as spec.parentRef (*v1beta1.FirestoreDatabaseRef)
   - kind: FirestoreUserCred
     group: firestore.cnrm.cloud.google.com
     reason: identity-root-unknown
     detail: pattern "projects/{project}/databases/{database}/userCreds/{user_creds}" contains ancestor segment(s) databases/{database} with no matching reference or field on FirestoreUserCredSpec
-    status: open
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*v1beta1.FirestoreDatabaseRef); removed ProjectRef
   - kind: FirestoreUserCred
     group: firestore.cnrm.cloud.google.com
     reason: parent-ref-not-modelled
     detail: the parent is projects/{project}/databases/{database}, and no DatabaseRef type exists to point at; add the parent resource first, then model this as a reference
-    status: open
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*v1beta1.FirestoreDatabaseRef); removed ProjectRef
