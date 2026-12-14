@@ -4,7 +4,7 @@
 - **Resource Name:** `firestorefield-expirationoffset-${uniqueId} (resourceID: field123)`
 - **Source Log:** `_http.log` (16 total HTTP entries, 6 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:91f722102c6ffba5`
+- **Integrity Hash:** `sha256:e206c70a4b967d38`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 

@@ -52,7 +52,10 @@ func Field_TTLConfig_Spec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krm.Fi
 	}
 
 	out := &pb.Field_TtlConfig{}
-	out.ExpirationOffset = direct.StringDuration_ToProto(mapCtx, in.ExpirationOffset)
+	dur := direct.StringDuration_ToProto(mapCtx, in.ExpirationOffset)
+	if dur != nil && (dur.Seconds != 0 || dur.Nanos != 0) {
+		out.ExpirationOffset = dur
+	}
 	return out
 }
 
