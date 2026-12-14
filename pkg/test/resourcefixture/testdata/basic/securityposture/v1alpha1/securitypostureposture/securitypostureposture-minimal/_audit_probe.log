@@ -1,0 +1,34 @@
+GET https://securityposture.googleapis.com/v1/organizations/${organizationID}/locations/global/postures/posture-min-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "categories": [
+    3
+  ],
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "description": "Updated minimal posture description",
+  "etag": "abcdef0123A=",
+  "name": "organizations/${organizationID}/locations/global/postures/posture-min-${uniqueId}",
+  "policySets": [
+    {
+      "policies": [
+        {
+          "constraint": {
+            "securityHealthAnalyticsModule": {
+              "moduleEnablementState": 1,
+              "moduleName": "BIGQUERY_TABLE_CMEK_DISABLED"
+            }
+          },
+          "policyId": "policy-1"
+        }
+      ],
+      "policySetId": "set-1"
+    }
+  ],
+  "revisionId": "revision-id-placeholder",
+  "state": 2,
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}

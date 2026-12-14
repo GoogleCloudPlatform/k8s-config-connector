@@ -15,10 +15,48 @@
 package securityposture
 
 import (
+	pb "cloud.google.com/go/securityposture/apiv1/securityposturepb"
+	orgpolicyv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/orgpolicy/v1beta1"
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/securityposture/v1alpha1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 	expr "google.golang.org/genproto/googleapis/type/expr"
 )
+
+func CustomConstraint_FromProto(mapCtx *direct.MapContext, in *pb.CustomConstraint) *krm.CustomConstraint {
+	if in == nil {
+		return nil
+	}
+	out := &krm.CustomConstraint{}
+	if in.GetName() != "" {
+		out.CustomConstraintRef = &orgpolicyv1beta1.CustomConstraintRef{
+			External: in.GetName(),
+		}
+	}
+	out.ResourceTypes = in.ResourceTypes
+	out.MethodTypes = direct.EnumSlice_FromProto(mapCtx, in.MethodTypes)
+	out.Condition = direct.LazyPtr(in.GetCondition())
+	out.ActionType = direct.Enum_FromProto(mapCtx, in.GetActionType())
+	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
+	out.Description = direct.LazyPtr(in.GetDescription())
+	return out
+}
+
+func CustomConstraint_ToProto(mapCtx *direct.MapContext, in *krm.CustomConstraint) *pb.CustomConstraint {
+	if in == nil {
+		return nil
+	}
+	out := &pb.CustomConstraint{}
+	if in.CustomConstraintRef != nil {
+		out.Name = in.CustomConstraintRef.External
+	}
+	out.ResourceTypes = in.ResourceTypes
+	out.MethodTypes = direct.EnumSlice_ToProto[pb.CustomConstraint_MethodType](mapCtx, in.MethodTypes)
+	out.Condition = direct.ValueOf(in.Condition)
+	out.ActionType = direct.Enum_ToProto[pb.CustomConstraint_ActionType](mapCtx, in.ActionType)
+	out.DisplayName = direct.ValueOf(in.DisplayName)
+	out.Description = direct.ValueOf(in.Description)
+	return out
+}
 
 func Expr_FromProto(mapCtx *direct.MapContext, in *expr.Expr) *krm.Expr {
 	if in == nil {

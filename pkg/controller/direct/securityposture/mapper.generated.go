@@ -161,36 +161,6 @@ func CustomConfig_ResourceSelector_ToProto(mapCtx *direct.MapContext, in *krm.Cu
 	out.ResourceTypes = in.ResourceTypes
 	return out
 }
-func CustomConstraint_FromProto(mapCtx *direct.MapContext, in *pb.CustomConstraint) *krm.CustomConstraint {
-	if in == nil {
-		return nil
-	}
-	out := &krm.CustomConstraint{}
-	// MISSING: Name
-	out.ResourceTypes = in.ResourceTypes
-	out.MethodTypes = direct.EnumSlice_FromProto(mapCtx, in.MethodTypes)
-	out.Condition = direct.LazyPtr(in.GetCondition())
-	out.ActionType = direct.Enum_FromProto(mapCtx, in.GetActionType())
-	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
-	out.Description = direct.LazyPtr(in.GetDescription())
-	// MISSING: UpdateTime
-	return out
-}
-func CustomConstraint_ToProto(mapCtx *direct.MapContext, in *krm.CustomConstraint) *pb.CustomConstraint {
-	if in == nil {
-		return nil
-	}
-	out := &pb.CustomConstraint{}
-	// MISSING: Name
-	out.ResourceTypes = in.ResourceTypes
-	out.MethodTypes = direct.EnumSlice_ToProto[pb.CustomConstraint_MethodType](mapCtx, in.MethodTypes)
-	out.Condition = direct.ValueOf(in.Condition)
-	out.ActionType = direct.Enum_ToProto[pb.CustomConstraint_ActionType](mapCtx, in.ActionType)
-	out.DisplayName = direct.ValueOf(in.DisplayName)
-	out.Description = direct.ValueOf(in.Description)
-	// MISSING: UpdateTime
-	return out
-}
 func CustomConstraintObservedState_FromProto(mapCtx *direct.MapContext, in *pb.CustomConstraint) *krm.CustomConstraintObservedState {
 	if in == nil {
 		return nil

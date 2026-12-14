@@ -741,6 +741,11 @@ func normalizeRepresentation(obj interface{}) interface{} {
 		delete(v, "loggingServiceAccountId")
 		// DiscoveryEngine DataStore: federatedSearchConfig is returned by real GCP but not in current discoveryenginepb.DataStore protobuf
 		delete(v, "federatedSearchConfig")
+		// SecurityposturePosture: categories, postureType, and findingCategory are returned by real GCP
+		// but are absent in current securityposturepb.Posture protobuf schema.
+		delete(v, "categories")
+		delete(v, "postureType")
+		delete(v, "findingCategory")
 		// BigQuery Table: privacyPolicy is returned by real GCP on views but not in current bigquerypb.Table protobuf
 		delete(v, "privacyPolicy")
 		// BigQuery Table: materializedViewStatus and lastRefreshTime are timing-dependent fields updated asynchronously by BigQuery background refresh
