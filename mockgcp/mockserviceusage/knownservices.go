@@ -47,6 +47,7 @@ var allServices = []string{
 	"multiclusteringress.googleapis.com",
 	"multiclusterservicediscovery.googleapis.com",
 	"mesh.googleapis.com",
+	"securityposture.googleapis.com",
 	"servicenetworking.googleapis.com",
 	"serviceusage.googleapis.com",
 	"spanner.googleapis.com",
