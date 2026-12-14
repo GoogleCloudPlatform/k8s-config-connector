@@ -25,12 +25,11 @@ spec:
     enabled: true
   autoscaling:
     minNodeCount: 0
-    maxNodeCount: 3
+    maxNodeCount: 5
 
   nodeConfig:
     reservationAffinity:
       consumeReservationType: NO_RESERVATION
-  nodeCount: 2
   clusterRef:
     name: cluster-sample-${uniqueId}
 

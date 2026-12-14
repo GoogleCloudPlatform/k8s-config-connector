@@ -16,7 +16,7 @@ metadata:
   namespace: ${uniqueId}
 spec:
   autoscaling:
-    maxNodeCount: 3
+    maxNodeCount: 5
     minNodeCount: 0
   clusterRef:
     name: cluster-sample-${uniqueId}
@@ -25,7 +25,6 @@ spec:
   nodeConfig:
     reservationAffinity:
       consumeReservationType: NO_RESERVATION
-  nodeCount: 2
   queuedProvisioning:
     enabled: true
   resourceID: nodepool-sample-${uniqueId}

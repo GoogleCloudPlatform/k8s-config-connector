@@ -1255,6 +1255,7 @@ func normalizeRepresentation(obj interface{}) interface{} {
 		}
 		if kubelet, ok := v["kubeletConfig"].(map[string]interface{}); ok {
 			delete(kubelet, "maxParallelImagePulls")
+			delete(kubelet, "reservedResourcesConfig")
 		}
 		if _, isProcessor := v["processorVersionAliases"]; isProcessor {
 			if state, ok := v["state"].(float64); ok {
