@@ -38,12 +38,13 @@ func NormalizedSecret(ctx context.Context, r SecretRef, reader client.Reader, ot
 	if r.GetName() == "" {
 		return fmt.Errorf("Secret `name` is required ")
 	}
-	nn := types.NamespacedName{
-		Namespace: r.GetNamespace(),
-		Name:      r.GetName(),
+	if r.GetNamespace() != "" && r.GetNamespace() != otherNamespace {
+		return fmt.Errorf("secret reference %s/%s specifies namespace %q but cross-namespace secret references are not permitted (referencing resource is in namespace %q)",
+			r.GetNamespace(), r.GetName(), r.GetNamespace(), otherNamespace)
 	}
-	if nn.Namespace == "" {
-		nn.Namespace = otherNamespace
+	nn := types.NamespacedName{
+		Namespace: otherNamespace,
+		Name:      r.GetName(),
 	}
 
 	secret := &corev1.Secret{
