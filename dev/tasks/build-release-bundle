@@ -135,7 +135,6 @@ BLOCKED_KINDS=(
     "CloudSecurityComplianceFrameworkDeployment"
     "CloudSupportSupportEventSubscription"
     "CloudTalentSolutionCompany"
-    "CloudTalentSolutionTenant"
     "CloudTasksQueue"
     "ComputeGlobalFrontendSetting"
     "ComputeHealthCheckService"
