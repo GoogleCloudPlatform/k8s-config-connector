@@ -1,6 +1,35 @@
 apiVersion: compute.cnrm.cloud.google.com/v1beta1
 kind: ComputeNetwork
 metadata:
+  name: producer-net-min-${uniqueId}
+spec:
+  autoCreateSubnetworks: false
+---
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeNetwork
+metadata:
   name: consumer-net-min-${uniqueId}
 spec:
   autoCreateSubnetworks: false
+---
+apiVersion: networksecurity.cnrm.cloud.google.com/v1alpha1
+kind: NetworkSecurityInterceptDeploymentGroup
+metadata:
+  name: interceptdg-min-${uniqueId}
+spec:
+  projectRef:
+    external: "projects/${projectId}"
+  location: global
+  networkRef:
+    name: producer-net-min-${uniqueId}
+---
+apiVersion: networksecurity.cnrm.cloud.google.com/v1alpha1
+kind: NetworkSecurityInterceptEndpointGroup
+metadata:
+  name: intercepteg-min-${uniqueId}
+spec:
+  projectRef:
+    external: "projects/${projectId}"
+  location: global
+  interceptDeploymentGroupRef:
+    name: interceptdg-min-${uniqueId}

@@ -3,7 +3,6 @@ kind: NetworkSecurityInterceptEndpointGroupAssociation
 metadata:
   name: interceptega-max-${uniqueId}
 spec:
-  resourceID: interceptega-max-${uniqueId}
   projectRef:
     external: "projects/${projectId}"
   location: global
@@ -11,6 +10,6 @@ spec:
     env: staging
     tier: premium
   interceptEndpointGroupRef:
-    external: "projects/${projectId}/locations/global/interceptEndpointGroups/shared-eg"
+    name: intercepteg-max-${uniqueId}
   networkRef:
     name: consumer-net-max-${uniqueId}
