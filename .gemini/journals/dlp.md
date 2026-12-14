@@ -130,3 +130,19 @@
   7. Queue Resolution: Resolved all 37 judgement queue entries for `DLPDiscoveryConfig` in `apis/dlp/judgement_queue.yaml`.
 - **Impact**: Fully finalizes direct KRM types, IdentityV2, and CRD schema for `DLPDiscoveryConfig`, leaving 0 open judgement queue entries and preparing the resource for Step 2 controller and E2E fixture implementation.
 
+### [2026-12-13] DLPDiscoveryConfig Direct Controller, Fuzzer, and E2E Fixtures
+- **Context**: Implementing direct controller, round-trip fuzzer, and recording authentic E2E fixtures for `DLPDiscoveryConfig` under `dlp.cnrm.cloud.google.com/v1alpha1` following Greenfield Step 2 (`generated/SKILL.md`).
+- **Findings & Actions**:
+  1. Removed obsolete legacy placeholder `pkg/controller/direct/dlp/dlp_controller.go` (which registered a dummy `DLPDiscoveryConfigGVK` stub and prevented `generate-controller` from running).
+  2. Generated direct controller (`dlpdiscoveryconfig_controller.go`) and round-trip fuzzer (`dlpdiscoveryconfig_fuzzer.generated.go`) using `controllerbuilder` one-shot generation flags with `--prepopulate-resource`.
+  3. Regenerated `pkg/controller/resourceconfig/static_config.go` and removed `dlp_controller.go` exception from `tests/apichecks/testdata/exceptions/naming_violations.txt`.
+  4. Implemented `refs.Ref` interface and `Normalize` method for `DLPInspectTemplateRef` in `apis/dlp/v1alpha1/dlprefs.go` with fallback to `spec.resourceID` (and status fields) to resolve service-generated template names from DCL-managed `DLPInspectTemplate` dependencies.
+  5. In `dlpdiscoveryconfig_fuzzer.generated.go`, marked `.processing_location.document_fallback_location` and `.targets[].cloud_storage_target.filter.collection.include_tags` as `Unimplemented_NotYetTriaged` since they are unmapped proto fields not modeled in KRM.
+  6. Empirically determined on real GCP (`cnrm-barni-4`):
+     - `CreateDiscoveryConfig` requires at least one `inspect_templates` entry (fails with 400 `List 'inspect_templates' cannot be empty.` if omitted).
+     - Each `DiscoveryConfig` only permits targets of a single target type (fails with 400 `DiscoveryConfig must have only one target type. Found: [...]` if multiple types are mixed).
+     - Updated minimal and maximal fixtures to reference `DLPInspectTemplate` dependencies and include single-target-type configurations.
+  7. Recorded authentic `_http.log` and `_generated_object_*.golden.yaml` on real GCP for `dlpdiscoveryconfig-minimal` and `dlpdiscoveryconfig-maximal`, passing 7/7 HTTP lifecycle report validation checks and 100% round-trip fuzzer tests (`TestFocusedMappers`).
+- **Impact**: Fully implements the direct controller, round-trip fuzzer, and verified authentic E2E fixtures for `DLPDiscoveryConfig`.
+
+

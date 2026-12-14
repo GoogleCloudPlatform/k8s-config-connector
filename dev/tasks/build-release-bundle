@@ -166,7 +166,6 @@ BLOCKED_KINDS=(
     "DiscoveryEngineCollection"
     "DiscoveryEngineIdentityMappingStore"
     "DLPContentPolicy"
-    "DLPDiscoveryConfig"
     "EdgeNetworkInterconnectAttachment"
     "EdgenetworkRouter"
     "EnterpriseKnowledgeGraphEntityReconciliationJob"

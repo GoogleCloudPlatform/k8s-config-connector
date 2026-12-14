@@ -1,0 +1,12 @@
+- caisURL: unknown
+  group: dlp.cnrm.cloud.google.com
+  kind: DLPInspectTemplate
+  name: dlpinspecttemplate-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1beta1
+- caisURL: //dlp.googleapis.com/projects/${projectId}/locations/us-central1/discoveryConfigs/dlpdiscoveryconfig-minimal-${uniqueId}
+  group: dlp.cnrm.cloud.google.com
+  kind: DLPDiscoveryConfig
+  name: dlpdiscoveryconfig-minimal-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1
