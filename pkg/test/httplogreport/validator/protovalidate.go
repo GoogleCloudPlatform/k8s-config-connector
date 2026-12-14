@@ -541,7 +541,8 @@ func unmarshalDynamicJSON(reg *descriptorRegistry, msgDesc protoreflect.MessageD
 	}
 	dynMsg := dynamicpb.NewMessage(msgDesc)
 	switch msgDesc.FullName() {
-	case "google.cloud.orchestration.airflow.service.v1.Environment",
+	case "google.cloud.alloydb.v1beta.Cluster",
+		"google.cloud.orchestration.airflow.service.v1.Environment",
 		"google.cloud.bigquery.v2.Table",
 		"google.cloud.bigquery.v2.Model",
 		"google.cloud.discoveryengine.v1.DataStore",

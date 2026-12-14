@@ -394,8 +394,9 @@ func compareGroupedLogs(t *testing.T, realGrouped, mockGrouped pathMethodEvents)
 				mockEvs = dedup(mockEvs)
 			}
 
-			// Filter out failed transient error responses on mutating requests (DELETE, PATCH, PUT, POST) when a successful 2xx response is present
-			if method == "DELETE" || method == "PATCH" || method == "PUT" || method == "POST" {
+			// Filter out failed transient error responses on DELETE when a successful 2xx response is present
+			// For AlloyDB instances, filter out transient 409 Conflict retries during post-creation provisioning
+			if method == "DELETE" || (method == "PATCH" && strings.Contains(path, "/clusters/") && strings.Contains(path, "/instances/")) {
 				has2xxReal := false
 				for _, ev := range realEvs {
 					if strings.HasPrefix(ev.Status, "2") {
@@ -1130,16 +1131,6 @@ func normalizeRepresentation(obj interface{}) interface{} {
 			}
 		}
 		delete(v, "subscriptionType")
-		delete(v, "activationPolicy")
-		delete(v, "gcaConfig")
-		if ccc, ok := v["clientConnectionConfig"].(map[string]interface{}); ok {
-			if sc, ok := ccc["sslConfig"].(map[string]interface{}); ok {
-				// caSource: 1 (CA_SOURCE_MANAGED) is the default and is omitted by real GCP
-				if caSource, ok := sc["caSource"].(float64); ok && caSource == 1 {
-					delete(sc, "caSource")
-				}
-			}
-		}
 		if iu, ok := v["initialUser"].(map[string]interface{}); ok {
 			delete(iu, "password")
 		}

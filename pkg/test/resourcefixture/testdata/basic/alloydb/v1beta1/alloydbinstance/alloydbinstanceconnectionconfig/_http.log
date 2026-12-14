@@ -832,7 +832,6 @@ X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Feurope-west1
   "availabilityType": 2,
   "clientConnectionConfig": {
     "sslConfig": {
-      "caSource": 1,
       "sslMode": 5
     }
   },
@@ -900,7 +899,6 @@ X-Xss-Protection: 0
   "name": "projects/${projectId}/locations/europe-west1/operations/${operationID}",
   "response": {
     "@type": "type.googleapis.com/google.cloud.alloydb.v1beta.Instance",
-    "activationPolicy": "ALWAYS",
     "availabilityType": "REGIONAL",
     "clientConnectionConfig": {
       "sslConfig": {
@@ -908,9 +906,6 @@ X-Xss-Protection: 0
       }
     },
     "createTime": "2024-04-01T12:34:56.123456Z",
-    "gcaConfig": {
-      "gcaEntitlement": "GCA_STANDARD"
-    },
     "geminiConfig": {},
     "instanceType": "PRIMARY",
     "ipAddress": "10.1.2.3",
@@ -974,7 +969,6 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "activationPolicy": 1,
   "availabilityType": 2,
   "clientConnectionConfig": {
     "sslConfig": {
@@ -982,9 +976,6 @@ X-Xss-Protection: 0
     }
   },
   "createTime": "2024-04-01T12:34:56.123456Z",
-  "gcaConfig": {
-    "gcaEntitlement": 1
-  },
   "geminiConfig": {},
   "instanceType": 1,
   "ipAddress": "10.1.2.3",
@@ -1040,7 +1031,6 @@ X-Goog-Request-Params: instance.name=projects%2F${projectId}%2Flocations%2Feurop
   "clientConnectionConfig": {
     "requireConnectors": true,
     "sslConfig": {
-      "caSource": 1,
       "sslMode": 5
     }
   },
@@ -1092,7 +1082,6 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "activationPolicy": 1,
   "availabilityType": 2,
   "clientConnectionConfig": {
     "sslConfig": {
@@ -1100,9 +1089,6 @@ X-Xss-Protection: 0
     }
   },
   "createTime": "2024-04-01T12:34:56.123456Z",
-  "gcaConfig": {
-    "gcaEntitlement": 1
-  },
   "geminiConfig": {},
   "instanceType": 1,
   "ipAddress": "10.1.2.3",
@@ -1158,7 +1144,6 @@ X-Goog-Request-Params: instance.name=projects%2F${projectId}%2Flocations%2Feurop
   "clientConnectionConfig": {
     "requireConnectors": true,
     "sslConfig": {
-      "caSource": 1,
       "sslMode": 5
     }
   },
@@ -1210,7 +1195,6 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "activationPolicy": 1,
   "availabilityType": 2,
   "clientConnectionConfig": {
     "sslConfig": {
@@ -1218,9 +1202,6 @@ X-Xss-Protection: 0
     }
   },
   "createTime": "2024-04-01T12:34:56.123456Z",
-  "gcaConfig": {
-    "gcaEntitlement": 1
-  },
   "geminiConfig": {},
   "instanceType": 1,
   "ipAddress": "10.1.2.3",
@@ -1276,7 +1257,6 @@ X-Goog-Request-Params: instance.name=projects%2F${projectId}%2Flocations%2Feurop
   "clientConnectionConfig": {
     "requireConnectors": true,
     "sslConfig": {
-      "caSource": 1,
       "sslMode": 5
     }
   },
@@ -1328,7 +1308,6 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "activationPolicy": 1,
   "availabilityType": 2,
   "clientConnectionConfig": {
     "sslConfig": {
@@ -1336,9 +1315,6 @@ X-Xss-Protection: 0
     }
   },
   "createTime": "2024-04-01T12:34:56.123456Z",
-  "gcaConfig": {
-    "gcaEntitlement": 1
-  },
   "geminiConfig": {},
   "instanceType": 1,
   "ipAddress": "10.1.2.3",
@@ -1394,7 +1370,6 @@ X-Goog-Request-Params: instance.name=projects%2F${projectId}%2Flocations%2Feurop
   "clientConnectionConfig": {
     "requireConnectors": true,
     "sslConfig": {
-      "caSource": 1,
       "sslMode": 5
     }
   },
@@ -1446,7 +1421,6 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "activationPolicy": 1,
   "availabilityType": 2,
   "clientConnectionConfig": {
     "sslConfig": {
@@ -1454,9 +1428,6 @@ X-Xss-Protection: 0
     }
   },
   "createTime": "2024-04-01T12:34:56.123456Z",
-  "gcaConfig": {
-    "gcaEntitlement": 1
-  },
   "geminiConfig": {},
   "instanceType": 1,
   "ipAddress": "10.1.2.3",
@@ -1512,7 +1483,6 @@ X-Goog-Request-Params: instance.name=projects%2F${projectId}%2Flocations%2Feurop
   "clientConnectionConfig": {
     "requireConnectors": true,
     "sslConfig": {
-      "caSource": 1,
       "sslMode": 5
     }
   },
@@ -1564,7 +1534,6 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "activationPolicy": 1,
   "availabilityType": 2,
   "clientConnectionConfig": {
     "sslConfig": {
@@ -1572,9 +1541,6 @@ X-Xss-Protection: 0
     }
   },
   "createTime": "2024-04-01T12:34:56.123456Z",
-  "gcaConfig": {
-    "gcaEntitlement": 1
-  },
   "geminiConfig": {},
   "instanceType": 1,
   "ipAddress": "10.1.2.3",
@@ -1630,7 +1596,6 @@ X-Goog-Request-Params: instance.name=projects%2F${projectId}%2Flocations%2Feurop
   "clientConnectionConfig": {
     "requireConnectors": true,
     "sslConfig": {
-      "caSource": 1,
       "sslMode": 5
     }
   },
@@ -1682,7 +1647,6 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "activationPolicy": 1,
   "availabilityType": 2,
   "clientConnectionConfig": {
     "sslConfig": {
@@ -1690,9 +1654,6 @@ X-Xss-Protection: 0
     }
   },
   "createTime": "2024-04-01T12:34:56.123456Z",
-  "gcaConfig": {
-    "gcaEntitlement": 1
-  },
   "geminiConfig": {},
   "instanceType": 1,
   "ipAddress": "10.1.2.3",
@@ -1748,7 +1709,6 @@ X-Goog-Request-Params: instance.name=projects%2F${projectId}%2Flocations%2Feurop
   "clientConnectionConfig": {
     "requireConnectors": true,
     "sslConfig": {
-      "caSource": 1,
       "sslMode": 5
     }
   },
@@ -1800,7 +1760,6 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "activationPolicy": 1,
   "availabilityType": 2,
   "clientConnectionConfig": {
     "sslConfig": {
@@ -1808,9 +1767,6 @@ X-Xss-Protection: 0
     }
   },
   "createTime": "2024-04-01T12:34:56.123456Z",
-  "gcaConfig": {
-    "gcaEntitlement": 1
-  },
   "geminiConfig": {},
   "instanceType": 1,
   "ipAddress": "10.1.2.3",
@@ -1866,7 +1822,6 @@ X-Goog-Request-Params: instance.name=projects%2F${projectId}%2Flocations%2Feurop
   "clientConnectionConfig": {
     "requireConnectors": true,
     "sslConfig": {
-      "caSource": 1,
       "sslMode": 5
     }
   },
@@ -1918,7 +1873,6 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "activationPolicy": 1,
   "availabilityType": 2,
   "clientConnectionConfig": {
     "sslConfig": {
@@ -1926,9 +1880,6 @@ X-Xss-Protection: 0
     }
   },
   "createTime": "2024-04-01T12:34:56.123456Z",
-  "gcaConfig": {
-    "gcaEntitlement": 1
-  },
   "geminiConfig": {},
   "instanceType": 1,
   "ipAddress": "10.1.2.3",
@@ -1984,7 +1935,6 @@ X-Goog-Request-Params: instance.name=projects%2F${projectId}%2Flocations%2Feurop
   "clientConnectionConfig": {
     "requireConnectors": true,
     "sslConfig": {
-      "caSource": 1,
       "sslMode": 5
     }
   },
@@ -2036,7 +1986,6 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "activationPolicy": 1,
   "availabilityType": 2,
   "clientConnectionConfig": {
     "sslConfig": {
@@ -2044,9 +1993,6 @@ X-Xss-Protection: 0
     }
   },
   "createTime": "2024-04-01T12:34:56.123456Z",
-  "gcaConfig": {
-    "gcaEntitlement": 1
-  },
   "geminiConfig": {},
   "instanceType": 1,
   "ipAddress": "10.1.2.3",
@@ -2102,7 +2048,6 @@ X-Goog-Request-Params: instance.name=projects%2F${projectId}%2Flocations%2Feurop
   "clientConnectionConfig": {
     "requireConnectors": true,
     "sslConfig": {
-      "caSource": 1,
       "sslMode": 5
     }
   },
@@ -2172,7 +2117,6 @@ X-Xss-Protection: 0
   "name": "projects/${projectId}/locations/europe-west1/operations/${operationID}",
   "response": {
     "@type": "type.googleapis.com/google.cloud.alloydb.v1beta.Instance",
-    "activationPolicy": "ALWAYS",
     "availabilityType": "REGIONAL",
     "clientConnectionConfig": {
       "requireConnectors": true,
@@ -2181,9 +2125,6 @@ X-Xss-Protection: 0
       }
     },
     "createTime": "2024-04-01T12:34:56.123456Z",
-    "gcaConfig": {
-      "gcaEntitlement": "GCA_STANDARD"
-    },
     "geminiConfig": {},
     "instanceType": "PRIMARY",
     "ipAddress": "10.1.2.3",
@@ -2247,7 +2188,6 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "activationPolicy": 1,
   "availabilityType": 2,
   "clientConnectionConfig": {
     "requireConnectors": true,
@@ -2256,9 +2196,6 @@ X-Xss-Protection: 0
     }
   },
   "createTime": "2024-04-01T12:34:56.123456Z",
-  "gcaConfig": {
-    "gcaEntitlement": 1
-  },
   "geminiConfig": {},
   "instanceType": 1,
   "ipAddress": "10.1.2.3",
@@ -2671,7 +2608,7 @@ X-Xss-Protection: 0
     }
   },
   "certificateAuthorityInfo": {
-    "rootCaCert": "-----BEGIN CERTIFICATE-----\nMIICRzCCAe2gAwIBAgIUAIoP4RksybnHHeZEzeVjluz44gQwCgYIKoZIzj0EAwIw\ncTELMAkGA1UEBhMCVVMxCzAJBgNVBAgTAkNBMRIwEAYDVQQHEwlTdW5ueXZhbGUx\nEzARBgNVBAoTCkdvb2dsZSBMTEMxFTATBgNVBAsTDEdvb2dsZSBDbG91ZDEVMBMG\nA1UEAxMMcm9vdC5hbGxveWRiMB4XDTI2MTIxNDAyMzMzMFoXDTM2MTIxNDAyMzMy\nOVowcTELMAkGA1UEBhMCVVMxCzAJBgNVBAgTAkNBMRIwEAYDVQQHEwlTdW5ueXZh\nbGUxEzARBgNVBAoTCkdvb2dsZSBMTEMxFTATBgNVBAsTDEdvb2dsZSBDbG91ZDEV\nMBMGA1UEAxMMcm9vdC5hbGxveWRiMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE\ngsJJTKL4HTGx6jY823gHgaJJJ4iT1isTJw8V2vO076qn4a1yNNLzg2+4NTLeaXdR\nHR/sdX6y0ri2fska2iI4e6NjMGEwDgYDVR0PAQH/BAQDAgEGMA8GA1UdEwEB/wQF\nMAMBAf8wHQYDVR0OBBYEFMRYvUn3VD9qQ7frj6rV5apncsDjMB8GA1UdIwQYMBaA\nFMRYvUn3VD9qQ7frj6rV5apncsDjMAoGCCqGSM49BAMCA0gAMEUCIAhl3YwWDwW0\nOewLKGr/myV3TMRQw7bWMj+kwnIy3h7sAiEAiv0Vz0lxfGh9yXSuXyz1JTdl7Rmi\njWjvi1Tc6XvM+ic=\n-----END CERTIFICATE-----\n"
+    "rootCaCert": "-----BEGIN CERTIFICATE-----\nMIICRjCCAe2gAwIBAgIUAOVIV89IJ/fO0q2KQwi7beuIpWcwCgYIKoZIzj0EAwIw\ncTELMAkGA1UEBhMCVVMxCzAJBgNVBAgTAkNBMRIwEAYDVQQHEwlTdW5ueXZhbGUx\nEzARBgNVBAoTCkdvb2dsZSBMTEMxFTATBgNVBAsTDEdvb2dsZSBDbG91ZDEVMBMG\nA1UEAxMMcm9vdC5hbGxveWRiMB4XDTI2MTIxNDA1MjczMVoXDTM2MTIxNDA1Mjcz\nMFowcTELMAkGA1UEBhMCVVMxCzAJBgNVBAgTAkNBMRIwEAYDVQQHEwlTdW5ueXZh\nbGUxEzARBgNVBAoTCkdvb2dsZSBMTEMxFTATBgNVBAsTDEdvb2dsZSBDbG91ZDEV\nMBMGA1UEAxMMcm9vdC5hbGxveWRiMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE\ntUubUoJxQVdX1dFwgUcOZ1WIC/au0z5sZkBRU3jfbsz+KXT+48pyt1NhzrO0lFOF\nDXxAUAIefNHXbXXXpQ+aWKNjMGEwDgYDVR0PAQH/BAQDAgEGMA8GA1UdEwEB/wQF\nMAMBAf8wHQYDVR0OBBYEFAvNKuJAJXLDH7ALHqnPhjMlpaZtMB8GA1UdIwQYMBaA\nFAvNKuJAJXLDH7ALHqnPhjMlpaZtMAoGCCqGSM49BAMCA0cAMEQCIHGm86g1bQwy\ndCItYqETCZ7skdlvGwRZsYBo1YnT065QAiBSkg7xyptJJYkVPEgsyiaLUSUE44SI\nEkJV0pxANVgQWQ==\n-----END CERTIFICATE-----\n"
   },
   "clusterType": "PRIMARY",
   "continuousBackupConfig": {

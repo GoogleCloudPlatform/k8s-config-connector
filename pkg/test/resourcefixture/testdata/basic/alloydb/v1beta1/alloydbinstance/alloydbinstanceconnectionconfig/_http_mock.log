@@ -787,7 +787,6 @@ X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Feurope-west1
   "availabilityType": 2,
   "clientConnectionConfig": {
     "sslConfig": {
-      "caSource": 1,
       "sslMode": 5
     }
   },
@@ -858,7 +857,6 @@ X-Xss-Protection: 0
     "availabilityType": "REGIONAL",
     "clientConnectionConfig": {
       "sslConfig": {
-        "caSource": "CA_SOURCE_MANAGED",
         "sslMode": "ENCRYPTED_ONLY"
       }
     },
@@ -929,7 +927,6 @@ X-Xss-Protection: 0
   "availabilityType": 2,
   "clientConnectionConfig": {
     "sslConfig": {
-      "caSource": 1,
       "sslMode": 5
     }
   },
@@ -989,7 +986,6 @@ X-Goog-Request-Params: instance.name=projects%2F${projectId}%2Flocations%2Feurop
   "clientConnectionConfig": {
     "requireConnectors": true,
     "sslConfig": {
-      "caSource": 1,
       "sslMode": 5
     }
   },
@@ -1063,7 +1059,6 @@ X-Xss-Protection: 0
     "clientConnectionConfig": {
       "requireConnectors": true,
       "sslConfig": {
-        "caSource": "CA_SOURCE_MANAGED",
         "sslMode": "ENCRYPTED_ONLY"
       }
     },
@@ -1135,7 +1130,6 @@ X-Xss-Protection: 0
   "clientConnectionConfig": {
     "requireConnectors": true,
     "sslConfig": {
-      "caSource": 1,
       "sslMode": 5
     }
   },

@@ -4,7 +4,7 @@
 - **Resource Name:** `alloydbinstance-${uniqueId}`
 - **Source Log:** `_http.log` (62 total HTTP entries, 35 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:6e8915bc68c7569c`
+- **Integrity Hash:** `sha256:e3883c049a5ee317`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
