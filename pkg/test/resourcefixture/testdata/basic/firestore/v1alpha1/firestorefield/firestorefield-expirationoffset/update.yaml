@@ -28,5 +28,4 @@ spec:
           - fieldPath: field123
             order: ASCENDING
   ttlConfig:
-    enabled: true
-    expirationOffset: 86400s
+    enabled: false

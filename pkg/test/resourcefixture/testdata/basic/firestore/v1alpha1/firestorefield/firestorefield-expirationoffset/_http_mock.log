@@ -207,7 +207,7 @@ X-Xss-Protection: 0
 
 ---
 
-PATCH https://firestore.googleapis.com/v1/projects/${projectId}/databases/firestoredatabase-${uniqueId}/collectionGroups/my-collection/fields/field123?%24alt=json%3Benum-encoding%3Dint&updateMask=indexConfig
+PATCH https://firestore.googleapis.com/v1/projects/${projectId}/databases/firestoredatabase-${uniqueId}/collectionGroups/my-collection/fields/field123?%24alt=json%3Benum-encoding%3Dint&updateMask=indexConfig%2CttlConfig
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 X-Goog-Request-Params: field.name=projects%2F${projectId}%2Fdatabases%2Ffirestoredatabase-${uniqueId}%2FcollectionGroups%2Fmy-collection%2Ffields%2Ffield123
@@ -226,7 +226,10 @@ X-Goog-Request-Params: field.name=projects%2F${projectId}%2Fdatabases%2Ffirestor
       }
     ]
   },
-  "name": "projects/${projectId}/databases/firestoredatabase-${uniqueId}/collectionGroups/my-collection/fields/field123"
+  "name": "projects/${projectId}/databases/firestoredatabase-${uniqueId}/collectionGroups/my-collection/fields/field123",
+  "ttlConfig": {
+    "expirationOffset": "86400s"
+  }
 }
 
 200 OK
@@ -270,7 +273,10 @@ X-Xss-Protection: 0
       }
     ],
     "startTime": "2024-04-01T12:34:56.123456Z",
-    "state": 1
+    "state": 1,
+    "ttlConfigDelta": {
+      "changeType": 1
+    }
   },
   "name": "projects/${projectId}/databases/firestoredatabase-${uniqueId}/operations/${operationID}"
 }
@@ -326,7 +332,10 @@ X-Xss-Protection: 0
     ],
     "progressDocuments": {},
     "startTime": "2024-04-01T12:34:56.123456Z",
-    "state": "SUCCESSFUL"
+    "state": "SUCCESSFUL",
+    "ttlConfigDelta": {
+      "changeType": "ADD"
+    }
   },
   "name": "projects/${projectId}/databases/firestoredatabase-${uniqueId}/operations/${operationID}",
   "response": {
@@ -346,7 +355,11 @@ X-Xss-Protection: 0
         }
       ]
     },
-    "name": "projects/${projectId}/databases/firestoredatabase-${uniqueId}/collectionGroups/my-collection/fields/field123"
+    "name": "projects/${projectId}/databases/firestoredatabase-${uniqueId}/collectionGroups/my-collection/fields/field123",
+    "ttlConfig": {
+      "expirationOffset": "86400s",
+      "state": "ACTIVE"
+    }
   }
 }
 
@@ -384,7 +397,11 @@ X-Xss-Protection: 0
       }
     ]
   },
-  "name": "projects/${projectId}/databases/firestoredatabase-${uniqueId}/collectionGroups/my-collection/fields/field123"
+  "name": "projects/${projectId}/databases/firestoredatabase-${uniqueId}/collectionGroups/my-collection/fields/field123",
+  "ttlConfig": {
+    "expirationOffset": "86400s",
+    "state": 2
+  }
 }
 
 ---
@@ -408,10 +425,7 @@ X-Goog-Request-Params: field.name=projects%2F${projectId}%2Fdatabases%2Ffirestor
       }
     ]
   },
-  "name": "projects/${projectId}/databases/firestoredatabase-${uniqueId}/collectionGroups/my-collection/fields/field123",
-  "ttlConfig": {
-    "expirationOffset": "86400s"
-  }
+  "name": "projects/${projectId}/databases/firestoredatabase-${uniqueId}/collectionGroups/my-collection/fields/field123"
 }
 
 200 OK
@@ -431,7 +445,7 @@ X-Xss-Protection: 0
     "startTime": "2024-04-01T12:34:56.123456Z",
     "state": 1,
     "ttlConfigDelta": {
-      "changeType": 1
+      "changeType": 2
     }
   },
   "name": "projects/${projectId}/databases/firestoredatabase-${uniqueId}/operations/${operationID}"
@@ -464,17 +478,13 @@ X-Xss-Protection: 0
     "startTime": "2024-04-01T12:34:56.123456Z",
     "state": "SUCCESSFUL",
     "ttlConfigDelta": {
-      "changeType": "ADD"
+      "changeType": "REMOVE"
     }
   },
   "name": "projects/${projectId}/databases/firestoredatabase-${uniqueId}/operations/${operationID}",
   "response": {
     "@type": "type.googleapis.com/google.firestore.admin.v1.Field",
-    "name": "projects/${projectId}/databases/firestoredatabase-${uniqueId}/collectionGroups/my-collection/fields/field123",
-    "ttlConfig": {
-      "expirationOffset": "86400s",
-      "state": "ACTIVE"
-    }
+    "name": "projects/${projectId}/databases/firestoredatabase-${uniqueId}/collectionGroups/my-collection/fields/field123"
   }
 }
 
@@ -512,11 +522,7 @@ X-Xss-Protection: 0
       }
     ]
   },
-  "name": "projects/${projectId}/databases/firestoredatabase-${uniqueId}/collectionGroups/my-collection/fields/field123",
-  "ttlConfig": {
-    "expirationOffset": "86400s",
-    "state": 2
-  }
+  "name": "projects/${projectId}/databases/firestoredatabase-${uniqueId}/collectionGroups/my-collection/fields/field123"
 }
 
 ---
@@ -571,10 +577,7 @@ X-Xss-Protection: 0
       }
     ],
     "startTime": "2024-04-01T12:34:56.123456Z",
-    "state": 1,
-    "ttlConfigDelta": {
-      "changeType": 2
-    }
+    "state": 1
   },
   "name": "projects/${projectId}/databases/firestoredatabase-${uniqueId}/operations/${operationID}"
 }
@@ -630,10 +633,7 @@ X-Xss-Protection: 0
     ],
     "progressDocuments": {},
     "startTime": "2024-04-01T12:34:56.123456Z",
-    "state": "SUCCESSFUL",
-    "ttlConfigDelta": {
-      "changeType": "REMOVE"
-    }
+    "state": "SUCCESSFUL"
   },
   "name": "projects/${projectId}/databases/firestoredatabase-${uniqueId}/operations/${operationID}",
   "response": {

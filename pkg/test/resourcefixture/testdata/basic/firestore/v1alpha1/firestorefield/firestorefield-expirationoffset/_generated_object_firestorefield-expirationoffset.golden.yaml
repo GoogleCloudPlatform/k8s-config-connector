@@ -21,8 +21,7 @@ spec:
       queryScope: COLLECTION
   resourceID: field123
   ttlConfig:
-    enabled: true
-    expirationOffset: 86400s
+    enabled: false
 status:
   conditions:
   - lastTransitionTime: "1970-01-01T00:00:00Z"
@@ -32,6 +31,4 @@ status:
     type: Ready
   externalRef: projects/${projectId}/databases/firestoredatabase-${uniqueId}/collectionGroups/my-collection/fields/field123
   observedGeneration: 2
-  observedState:
-    ttlConfig:
-      state: ACTIVE
+  observedState: {}
