@@ -1,0 +1,642 @@
+# Phase: CREATE
+POST https://dlp.googleapis.com/v2/projects/${projectId}/locations/us-central1/inspectTemplates?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1 (mockgcp)
+
+{
+  "inspectTemplate": {
+    "displayName": "Sample Template",
+    "inspectConfig": {
+      "infoTypes": [
+        {
+          "name": "EMAIL_ADDRESS"
+        }
+      ]
+    }
+  }
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "displayName": "Sample Template",
+  "inspectConfig": {
+    "infoTypes": [
+      {
+        "name": "EMAIL_ADDRESS"
+      }
+    ],
+    "limits": {}
+  },
+  "name": "projects/${projectId}/locations/us-central1/inspectTemplates/823670883773994461",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+GET https://dlp.googleapis.com/v2/projects/${projectId}/locations/us-central1/inspectTemplates/823670883773994461?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1 (mockgcp)
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "displayName": "Sample Template",
+  "inspectConfig": {
+    "infoTypes": [
+      {
+        "name": "EMAIL_ADDRESS"
+      }
+    ],
+    "limits": {}
+  },
+  "name": "projects/${projectId}/locations/us-central1/inspectTemplates/823670883773994461",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+GET https://pubsub.googleapis.com/v1/projects/${projectId}/topics/pubsubtopic-${uniqueId}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "Resource not found (resource=pubsubtopic-${uniqueId}).",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+PUT https://pubsub.googleapis.com/v1/projects/${projectId}/topics/pubsubtopic-${uniqueId}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+{
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  }
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "name": "projects/${projectId}/topics/pubsubtopic-${uniqueId}"
+}
+
+---
+
+GET https://pubsub.googleapis.com/v1/projects/${projectId}/topics/pubsubtopic-${uniqueId}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "name": "projects/${projectId}/topics/pubsubtopic-${uniqueId}"
+}
+
+---
+
+GET https://dlp.googleapis.com/v2/projects/${projectId}/locations/us-central1/discoveryConfigs/dlpdiscoveryconfig-maximal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FdiscoveryConfigs%2Fdlpdiscoveryconfig-maximal-${uniqueId}
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "Unknown DiscoveryConfig \"projects/${projectId}/locations/us-central1/discoveryConfigs/dlpdiscoveryconfig-maximal-${uniqueId}\".",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://dlp.googleapis.com/v2/projects/${projectId}/locations/us-central1/discoveryConfigs?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fus-central1
+
+{
+  "configId": "dlpdiscoveryconfig-maximal-${uniqueId}",
+  "discoveryConfig": {
+    "actions": [
+      {
+        "publishToScc": {}
+      },
+      {
+        "pubSubNotification": {
+          "detailOfMessage": 1,
+          "event": 1,
+          "topic": "projects/${projectId}/topics/pubsubtopic-${uniqueId}"
+        }
+      }
+    ],
+    "displayName": "Maximal DLP Discovery Config",
+    "inspectTemplates": [
+      "projects/${projectId}/locations/us-central1/inspectTemplates/823670883773994461"
+    ],
+    "processingLocation": {
+      "imageFallbackLocation": {
+        "multiRegionProcessing": {}
+      }
+    },
+    "status": 1,
+    "targets": [
+      {
+        "bigQueryTarget": {
+          "cadence": {
+            "refreshFrequency": 4
+          },
+          "conditions": {
+            "createdAfter": "2024-01-01T00:00:00Z"
+          },
+          "filter": {
+            "otherTables": {}
+          }
+        }
+      }
+    ]
+  },
+  "parent": "projects/${projectId}/locations/us-central1"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "actions": [
+    {
+      "publishToScc": {}
+    },
+    {
+      "pubSubNotification": {
+        "detailOfMessage": 1,
+        "event": 1,
+        "topic": "projects/${projectId}/topics/pubsubtopic-${uniqueId}"
+      }
+    }
+  ],
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "displayName": "Maximal DLP Discovery Config",
+  "inspectTemplates": [
+    "projects/${projectId}/locations/us-central1/inspectTemplates/823670883773994461"
+  ],
+  "name": "projects/${projectId}/locations/us-central1/discoveryConfigs/dlpdiscoveryconfig-maximal-${uniqueId}",
+  "processingLocation": {
+    "imageFallbackLocation": {
+      "multiRegionProcessing": {}
+    }
+  },
+  "status": 1,
+  "targets": [
+    {
+      "bigQueryTarget": {
+        "cadence": {
+          "refreshFrequency": 4
+        },
+        "conditions": {
+          "createdAfter": "2024-01-01T00:00:00Z"
+        },
+        "filter": {
+          "otherTables": {}
+        }
+      }
+    }
+  ],
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+# Phase: UPDATE
+GET https://dlp.googleapis.com/v2/projects/${projectId}/locations/us-central1/discoveryConfigs/dlpdiscoveryconfig-maximal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FdiscoveryConfigs%2Fdlpdiscoveryconfig-maximal-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "actions": [
+    {
+      "publishToScc": {}
+    },
+    {
+      "pubSubNotification": {
+        "detailOfMessage": 1,
+        "event": 1,
+        "topic": "projects/${projectId}/topics/pubsubtopic-${uniqueId}"
+      }
+    }
+  ],
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "displayName": "Maximal DLP Discovery Config",
+  "inspectTemplates": [
+    "projects/${projectId}/locations/us-central1/inspectTemplates/823670883773994461"
+  ],
+  "name": "projects/${projectId}/locations/us-central1/discoveryConfigs/dlpdiscoveryconfig-maximal-${uniqueId}",
+  "processingLocation": {
+    "imageFallbackLocation": {
+      "multiRegionProcessing": {}
+    }
+  },
+  "status": 1,
+  "targets": [
+    {
+      "bigQueryTarget": {
+        "cadence": {
+          "refreshFrequency": 4
+        },
+        "conditions": {
+          "createdAfter": "2024-01-01T00:00:00Z"
+        },
+        "filter": {
+          "otherTables": {}
+        }
+      }
+    }
+  ],
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+PATCH https://dlp.googleapis.com/v2/projects/${projectId}/locations/us-central1/discoveryConfigs/dlpdiscoveryconfig-maximal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FdiscoveryConfigs%2Fdlpdiscoveryconfig-maximal-${uniqueId}
+
+{
+  "discoveryConfig": {
+    "actions": [
+      {
+        "publishToScc": {}
+      },
+      {
+        "pubSubNotification": {
+          "detailOfMessage": 2,
+          "event": 2,
+          "topic": "projects/${projectId}/topics/pubsubtopic-${uniqueId}"
+        }
+      }
+    ],
+    "displayName": "Maximal DLP Discovery Config Updated",
+    "inspectTemplates": [
+      "projects/${projectId}/locations/us-central1/inspectTemplates/823670883773994461"
+    ],
+    "name": "projects/${projectId}/locations/us-central1/discoveryConfigs/dlpdiscoveryconfig-maximal-${uniqueId}",
+    "processingLocation": {
+      "imageFallbackLocation": {
+        "multiRegionProcessing": {}
+      }
+    },
+    "status": 2,
+    "targets": [
+      {
+        "bigQueryTarget": {
+          "cadence": {
+            "refreshFrequency": 1
+          },
+          "conditions": {
+            "createdAfter": "2024-01-01T00:00:00Z"
+          },
+          "filter": {
+            "otherTables": {}
+          }
+        }
+      }
+    ]
+  },
+  "name": "projects/${projectId}/locations/us-central1/discoveryConfigs/dlpdiscoveryconfig-maximal-${uniqueId}",
+  "updateMask": "actions,displayName,status,targets"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "actions": [
+    {
+      "publishToScc": {}
+    },
+    {
+      "pubSubNotification": {
+        "detailOfMessage": 2,
+        "event": 2,
+        "topic": "projects/${projectId}/topics/pubsubtopic-${uniqueId}"
+      }
+    }
+  ],
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "displayName": "Maximal DLP Discovery Config Updated",
+  "inspectTemplates": [
+    "projects/${projectId}/locations/us-central1/inspectTemplates/823670883773994461"
+  ],
+  "name": "projects/${projectId}/locations/us-central1/discoveryConfigs/dlpdiscoveryconfig-maximal-${uniqueId}",
+  "processingLocation": {
+    "imageFallbackLocation": {
+      "multiRegionProcessing": {}
+    }
+  },
+  "status": 2,
+  "targets": [
+    {
+      "bigQueryTarget": {
+        "cadence": {
+          "refreshFrequency": 1
+        },
+        "conditions": {
+          "createdAfter": "2024-01-01T00:00:00Z"
+        },
+        "filter": {
+          "otherTables": {}
+        }
+      }
+    }
+  ],
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+# Phase: DELETE
+GET https://dlp.googleapis.com/v2/projects/${projectId}/locations/us-central1/discoveryConfigs/dlpdiscoveryconfig-maximal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FdiscoveryConfigs%2Fdlpdiscoveryconfig-maximal-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "actions": [
+    {
+      "publishToScc": {}
+    },
+    {
+      "pubSubNotification": {
+        "detailOfMessage": 2,
+        "event": 2,
+        "topic": "projects/${projectId}/topics/pubsubtopic-${uniqueId}"
+      }
+    }
+  ],
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "displayName": "Maximal DLP Discovery Config Updated",
+  "inspectTemplates": [
+    "projects/${projectId}/locations/us-central1/inspectTemplates/823670883773994461"
+  ],
+  "name": "projects/${projectId}/locations/us-central1/discoveryConfigs/dlpdiscoveryconfig-maximal-${uniqueId}",
+  "processingLocation": {
+    "imageFallbackLocation": {
+      "multiRegionProcessing": {}
+    }
+  },
+  "status": 2,
+  "targets": [
+    {
+      "bigQueryTarget": {
+        "cadence": {
+          "refreshFrequency": 1
+        },
+        "conditions": {
+          "createdAfter": "2024-01-01T00:00:00Z"
+        },
+        "filter": {
+          "otherTables": {}
+        }
+      }
+    }
+  ],
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+DELETE https://dlp.googleapis.com/v2/projects/${projectId}/locations/us-central1/discoveryConfigs/dlpdiscoveryconfig-maximal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FdiscoveryConfigs%2Fdlpdiscoveryconfig-maximal-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{}
+
+---
+
+GET https://pubsub.googleapis.com/v1/projects/${projectId}/topics/pubsubtopic-${uniqueId}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "name": "projects/${projectId}/topics/pubsubtopic-${uniqueId}"
+}
+
+---
+
+DELETE https://pubsub.googleapis.com/v1/projects/${projectId}/topics/pubsubtopic-${uniqueId}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{}
+
+---
+
+GET https://dlp.googleapis.com/v2/projects/${projectId}/locations/us-central1/inspectTemplates/823670883773994461?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1 (mockgcp)
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "displayName": "Sample Template",
+  "inspectConfig": {
+    "infoTypes": [
+      {
+        "name": "EMAIL_ADDRESS"
+      }
+    ],
+    "limits": {}
+  },
+  "name": "projects/${projectId}/locations/us-central1/inspectTemplates/823670883773994461",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+DELETE https://dlp.googleapis.com/v2/projects/${projectId}/locations/us-central1/inspectTemplates/823670883773994461?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1 (mockgcp)
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{}
+
+---
+
+GET https://dlp.googleapis.com/v2/projects/${projectId}/locations/us-central1/inspectTemplates/823670883773994461?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1 (mockgcp)
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "Unknown template \"projects/${projectId}/locations/us-central1/inspectTemplates/823670883773994461\".",
+    "status": "NOT_FOUND"
+  }
+}

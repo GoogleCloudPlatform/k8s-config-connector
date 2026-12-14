@@ -32,7 +32,6 @@ status:
   observedGeneration: 2
   observedState:
     createTime: "1970-01-01T00:00:00Z"
-    lastRunTime: "2026-12-13T22:21:20.412915Z"
     targets:
     - {}
     updateTime: "1970-01-01T00:00:00Z"

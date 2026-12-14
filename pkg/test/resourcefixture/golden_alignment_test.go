@@ -599,6 +599,7 @@ func cleanURL(u string) string {
 	u = regexp.MustCompile(`/entityTypes/[0-9a-fA-F-]+`).ReplaceAllString(u, "/entityTypes/${entityTypeID}")
 	u = regexp.MustCompile(`/transitionRouteGroups/[0-9a-fA-F-]+`).ReplaceAllString(u, "/transitionRouteGroups/${transitionRouteGroupID}")
 	u = regexp.MustCompile(`/connections/csql-[0-9a-fA-F]+`).ReplaceAllLiteralString(u, "/connections/${connectionID}")
+	u = regexp.MustCompile(`/inspectTemplates/[0-9]+`).ReplaceAllLiteralString(u, "/inspectTemplates/${templateID}")
 	return u
 }
 
@@ -614,6 +615,10 @@ func compareJSON(t *testing.T, context, realJSON, mockJSON string) {
 	dlpConnRegex := regexp.MustCompile(`/connections/csql-[0-9a-fA-F]+`)
 	realJSON = dlpConnRegex.ReplaceAllLiteralString(realJSON, "/connections/${connectionID}")
 	mockJSON = dlpConnRegex.ReplaceAllLiteralString(mockJSON, "/connections/${connectionID}")
+
+	dlpTemplateRegex := regexp.MustCompile(`/inspectTemplates/[0-9]+`)
+	realJSON = dlpTemplateRegex.ReplaceAllLiteralString(realJSON, "/inspectTemplates/${templateID}")
+	mockJSON = dlpTemplateRegex.ReplaceAllLiteralString(mockJSON, "/inspectTemplates/${templateID}")
 
 	// Normalize any UUIDs to dummy UUID to align real and mock logs
 	uuidRegex := regexp.MustCompile(`[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}`)
