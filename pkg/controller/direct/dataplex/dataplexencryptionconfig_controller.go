@@ -22,7 +22,6 @@ package dataplex
 import (
 	"context"
 	"fmt"
-	"strings"
 
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/dataplex/v1alpha1"
 	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
@@ -149,6 +148,7 @@ func (a *EncryptionConfigAdapter) Create(ctx context.Context, createOp *directba
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
+	resource.Name = a.id.String()
 
 	req := &dataplexpb.CreateEncryptionConfigRequest{
 		Parent:             a.id.ParentString(),
@@ -255,29 +255,9 @@ func (a *EncryptionConfigAdapter) Export(ctx context.Context) (*unstructured.Uns
 }
 
 // Delete the resource from GCP service when the corresponding Config Connector resource is deleted.
+// Note: Delete action is not supported by GCP for Dataplex EncryptionConfig.
 func (a *EncryptionConfigAdapter) Delete(ctx context.Context, deleteOp *directbase.DeleteOperation) (bool, error) {
 	log := klog.FromContext(ctx)
-	log.V(2).Info("deleting EncryptionConfig", "name", a.id)
-
-	req := &dataplexpb.DeleteEncryptionConfigRequest{
-		Name: a.id.String(),
-	}
-	op, err := a.gcpClient.DeleteEncryptionConfig(ctx, req)
-	if err != nil {
-		if direct.IsNotFound(err) {
-			// Return success if not found (assume it was already deleted).
-			log.V(2).Info("skipping delete for non-existent EncryptionConfig, assuming it was already deleted", "name", a.id)
-			return true, nil
-		}
-		return false, fmt.Errorf("deleting EncryptionConfig %s: %w", a.id, err)
-	}
-	err = op.Wait(ctx)
-	if err != nil {
-		if direct.IsNotFound(err) || strings.Contains(err.Error(), "missing \"value\" field") {
-			return true, nil
-		}
-		return false, fmt.Errorf("waiting delete EncryptionConfig %s: %w", a.id, err)
-	}
-	log.V(2).Info("successfully deleted EncryptionConfig", "name", a.id)
+	log.V(2).Info("deletion not supported for EncryptionConfig, removing finalizer without deleting GCP resource", "name", a.id)
 	return true, nil
 }

@@ -281,11 +281,12 @@
   4. In `Update`, `resource.Etag` was not set from `a.actual.Etag`.
   5. In `Export`, `u.SetName(a.id.String())` used the full URI instead of `a.id.EncryptionConfig`, and `OrganizationRef`, `Location`, and `ResourceID` were not set on `obj.Spec`.
 - **Solution**:
-  1. Updated `dataplexencryptionconfig_controller.go` to normalize greenfield references before `GetIdentity`, set `resource.Etag = a.actual.Etag` on update, and properly populate `OrganizationRef`, `Location`, `ResourceID` and valid RFC 1123 resource name on `Export`.
-  2. Created standard minimal (`us-central1`) and maximal (`us-east1`) E2E fixtures covering all spec fields (`organizationRef`, `location`, `resourceID`, `keyRef`, `enableMetastoreEncryption`). Distinct locations isolate minimal and maximal tests from each other since `EncryptionConfig` with ID `default` is a singleton per location. Added ServiceIdentity (`dataplex.googleapis.com`) and IAMPolicyMember granting `roles/cloudkms.cryptoKeyEncrypterDecrypter` on both KMS keys in `dependencies.yaml`.
-  3. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` clearing all 4 entries for `DataplexEncryptionConfig`.
-  4. Documented the org-level IAM permission blocker for live GCP recording (`roles/dataplex.encryptionAdmin` required on `organizations/${TEST_ORG_ID}`).
-- **Impact**: Full direct controller implementation, fuzzer, and E2E test suites ready; live GCP recording is blocked pending organization IAM role assignment.
+  1. Updated `dataplexencryptionconfig_controller.go` to normalize greenfield references before `GetIdentity`, set `resource.Name = a.id.String()` on Create for org policy validation, set `resource.Etag = a.actual.Etag` on update, and properly populate `OrganizationRef`, `Location`, `ResourceID` and valid RFC 1123 resource name on `Export`.
+  2. Implemented `Delete` to remove finalizers cleanly without attempting GCP delete, since GCP returns `400 Bad Request: Delete action is not supported for encryption config.`.
+  3. Created minimal (`us-west1`) and maximal (`europe-west2`) E2E fixtures configured with `cnrm.cloud.google.com/deletion-policy: "abandon"`. Added KMS KeyRing, KMS CryptoKey, ServiceIdentity (`dataplex.googleapis.com`), and IAMPolicyMember granting `roles/cloudkms.cryptoKeyEncrypterDecrypter` in `dependencies.yaml`.
+  4. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` clearing all 4 entries for `DataplexEncryptionConfig`.
+  5. Recorded authentic real-GCP golden logs (`_http.log`, `_http_report.md`, `_audit_probe.log`, and object golden YAML) with 7/7 automated validation checks passing after `roles/dataplex.encryptionAdmin` was granted.
+- **Impact**: Full direct controller implementation, fuzzer, and real-GCP golden artifacts verified and committed.
 
 
 
