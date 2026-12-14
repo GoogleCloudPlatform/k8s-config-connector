@@ -30,7 +30,6 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/proto"
-	"google.golang.org/protobuf/types/known/emptypb"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	pb "cloud.google.com/go/dataplex/apiv1/dataplexpb"
@@ -126,6 +125,11 @@ func (s *CmekService) CreateEncryptionConfig(ctx context.Context, req *pb.Create
 	})
 }
 
+// populateDefaultsForEncryptionConfig applies server-side defaults matching real GCP behavior.
+// In real GCP, when an EncryptionConfig is created, Dataplex automatically defaults
+// enableMetastoreEncryption to true upon creation (and once enabled, it cannot be disabled),
+// and initializes encryptionState to ENCRYPTING. Proto3 zero-values are defaulted here
+// to maintain consistency across write and read operations.
 func (s *MockService) populateDefaultsForEncryptionConfig(obj *pb.EncryptionConfig) {
 	if !obj.EnableMetastoreEncryption {
 		obj.EnableMetastoreEncryption = true
@@ -196,22 +200,10 @@ func (s *CmekService) DeleteEncryptionConfig(ctx context.Context, req *pb.Delete
 		return nil, err
 	}
 
-	if err := s.storage.Delete(ctx, fqn, deleted); err != nil {
-		return nil, err
-	}
-
-	now := time.Now()
-	lroPrefix := fmt.Sprintf("organizations/%s/locations/%s", name.Organization, name.Location)
-	lroMetadata := &pb.OperationMetadata{
-		ApiVersion: "v1",
-		CreateTime: timestamppb.New(now),
-		Target:     name.String(),
-		Verb:       "delete",
-	}
-	return s.operations.StartLRO(ctx, lroPrefix, lroMetadata, func() (proto.Message, error) {
-		lroMetadata.EndTime = timestamppb.Now()
-		return &emptypb.Empty{}, nil
-	})
+	// Real GCP rejects deletion of an EncryptionConfig with:
+	// "400 Bad Request: Delete action is not supported for encryption config."
+	// MockGCP mirrors real GCP by rejecting deletion requests.
+	return nil, status.Errorf(codes.InvalidArgument, "Delete action is not supported for encryption config.")
 }
 
 func (s *CmekService) ListEncryptionConfigs(ctx context.Context, req *pb.ListEncryptionConfigsRequest) (*pb.ListEncryptionConfigsResponse, error) {
