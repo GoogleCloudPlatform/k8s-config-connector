@@ -15,16 +15,20 @@
 package preview
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"strings"
+	"sync"
 	"testing"
 
 	mmdcl "github.com/GoogleCloudPlatform/declarative-resource-client-library/dcl"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/k8s"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/structuredreporting"
+	"golang.org/x/oauth2"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	sigsyaml "sigs.k8s.io/yaml"
 )
@@ -815,6 +819,539 @@ func TestEvaluateAdoption_UnwrapPayloadLiveMapGuardAndWildcardMask(t *testing.T)
 		}
 		assertFieldDiffsEqual(t, resUnwrapped.Diffs, want)
 	})
+}
+
+func TestEvaluateAdoption_UnlabeledLabelsMergePatchAndCreateUnwrapGuards(t *testing.T) {
+	t.Run("unlabeled StorageBucket PATCH adding labels matching live top-level keys (wire-only and with structured diffs)", func(t *testing.T) {
+		bucketObj := makeUnstructured("storage.cnrm.cloud.google.com/v1beta1", "StorageBucket", "default", "unlabeled-bucket")
+		liveJSON := `{"name":"unlabeled-bucket","location":"US","storageClass":"STANDARD","etag":"CAE=","id":"unlabeled-bucket"}`
+		patchJSON := `{"labels":{"id":"team42","location":"us-east","name":"data-lake","managed-by-cnrm":"true"}}`
+		want := []FieldDiff{
+			{Op: DiffOpAdd, Path: "labels.id", New: "team42"},
+			{Op: DiffOpAdd, Path: "labels.location", New: "us-east"},
+			{Op: DiffOpAdd, Path: "labels.managed-by-cnrm", New: "true"},
+			{Op: DiffOpAdd, Path: "labels.name", New: "data-lake"},
+		}
+
+		resWireOnly := EvaluateAdoption(AdoptionEvalInput{
+			Object:         bucketObj,
+			ControllerType: k8s.ReconcilerTypeTerraform,
+			Reads: []CapturedGCPRead{
+				{Protocol: "http", Method: http.MethodGet, URL: "https://storage.googleapis.com/storage/v1/b/unlabeled-bucket", StatusCode: http.StatusOK, Body: liveJSON},
+			},
+			BlockedWrites: []BlockedGCPError{
+				{Method: http.MethodPatch, URL: "https://storage.googleapis.com/storage/v1/b/unlabeled-bucket", Body: patchJSON},
+			},
+		})
+		if resWireOnly.Action != AdoptionActionUpdate {
+			t.Fatalf("wire-only Action = %s, want UPDATE", resWireOnly.Action)
+		}
+		assertFieldDiffsEqual(t, resWireOnly.Diffs, want)
+
+		sd := &structuredreporting.Diff{
+			Controller: k8s.ReconcilerTypeTerraform,
+			Fields: []structuredreporting.DiffField{
+				{ID: "labels.%", Old: "0", New: "4"},
+				{ID: "labels.id", Old: "", New: "team42"},
+				{ID: "labels.location", Old: "", New: "us-east"},
+				{ID: "labels.name", Old: "", New: "data-lake"},
+				{ID: "labels.managed-by-cnrm", Old: "", New: "true"},
+			},
+		}
+		resCombined := EvaluateAdoption(AdoptionEvalInput{
+			Object:         bucketObj,
+			ControllerType: k8s.ReconcilerTypeTerraform,
+			Reads: []CapturedGCPRead{
+				{Protocol: "http", Method: http.MethodGet, URL: "https://storage.googleapis.com/storage/v1/b/unlabeled-bucket", StatusCode: http.StatusOK, Body: liveJSON},
+			},
+			BlockedWrites: []BlockedGCPError{
+				{Method: http.MethodPatch, URL: "https://storage.googleapis.com/storage/v1/b/unlabeled-bucket", Body: patchJSON},
+			},
+			StructuredDiffs: []*structuredreporting.Diff{sd},
+		})
+		if resCombined.Action != AdoptionActionUpdate {
+			t.Fatalf("combined Action = %s, want UPDATE", resCombined.Action)
+		}
+		assertFieldDiffsEqual(t, resCombined.Diffs, want)
+	})
+
+	t.Run("unlabeled StorageBucket PATCH with ignored-server-field label key preserves labels.id and avoids false managed-by-cnrm-only warning", func(t *testing.T) {
+		bucketObj := makeUnstructured("storage.cnrm.cloud.google.com/v1beta1", "StorageBucket", "default", "unlabeled-bucket")
+		liveJSON := `{"name":"unlabeled-bucket","location":"US","id":"unlabeled-bucket","etag":"CAE="}`
+		patchJSON := `{"labels":{"id":"team42","managed-by-cnrm":"true"}}`
+
+		res := EvaluateAdoption(AdoptionEvalInput{
+			Object:         bucketObj,
+			ControllerType: k8s.ReconcilerTypeTerraform,
+			Reads: []CapturedGCPRead{
+				{Protocol: "http", Method: http.MethodGet, URL: "https://storage.googleapis.com/storage/v1/b/unlabeled-bucket", StatusCode: http.StatusOK, Body: liveJSON},
+			},
+			BlockedWrites: []BlockedGCPError{
+				{Method: http.MethodPatch, URL: "https://storage.googleapis.com/storage/v1/b/unlabeled-bucket", Body: patchJSON},
+			},
+		})
+		if res.Action != AdoptionActionUpdate {
+			t.Fatalf("Action = %s, want UPDATE", res.Action)
+		}
+		want := []FieldDiff{
+			{Op: DiffOpAdd, Path: "labels.id", New: "team42"},
+			{Op: DiffOpAdd, Path: "labels.managed-by-cnrm", New: "true"},
+		}
+		assertFieldDiffsEqual(t, res.Diffs, want)
+		for _, w := range res.Warnings {
+			if strings.Contains(w, "managed-by-cnrm") {
+				t.Errorf("unexpected false managed-by-cnrm-only warning: %q", w)
+			}
+		}
+	})
+
+	t.Run("unlabeled BigQueryDataset PATCH preserves label matching live location value (wire-only and with Direct structured diff)", func(t *testing.T) {
+		dsObj := makeUnstructured("bigquery.cnrm.cloud.google.com/v1beta1", "BigQueryDataset", "default", "unlabeled-ds")
+		liveJSON := `{"datasetReference":{"projectId":"my-proj","datasetId":"unlabeled_ds"},"location":"US","description":"existing"}`
+		patchJSON := `{"labels":{"location":"US","managed-by-cnrm":"true"}}`
+		want := []FieldDiff{
+			{Op: DiffOpAdd, Path: "labels.location", New: "US"},
+			{Op: DiffOpAdd, Path: "labels.managed-by-cnrm", New: "true"},
+		}
+
+		resWireOnly := EvaluateAdoption(AdoptionEvalInput{
+			Object:         dsObj,
+			ControllerType: k8s.ReconcilerTypeDirect,
+			Reads: []CapturedGCPRead{
+				{Protocol: "http", Method: http.MethodGet, URL: "https://bigquery.googleapis.com/bigquery/v2/projects/my-proj/datasets/unlabeled_ds", StatusCode: http.StatusOK, Body: liveJSON},
+			},
+			BlockedWrites: []BlockedGCPError{
+				{Method: http.MethodPatch, URL: "https://bigquery.googleapis.com/bigquery/v2/projects/my-proj/datasets/unlabeled_ds", Body: patchJSON},
+			},
+		})
+		if resWireOnly.Action != AdoptionActionUpdate {
+			t.Fatalf("wire-only Action = %s, want UPDATE", resWireOnly.Action)
+		}
+		assertFieldDiffsEqual(t, resWireOnly.Diffs, want)
+
+		sd := &structuredreporting.Diff{
+			Controller: k8s.ReconcilerTypeDirect,
+			Fields: []structuredreporting.DiffField{
+				{ID: "labels", Old: nil, New: map[string]string{"location": "US", "managed-by-cnrm": "true"}},
+			},
+		}
+		resCombined := EvaluateAdoption(AdoptionEvalInput{
+			Object:         dsObj,
+			ControllerType: k8s.ReconcilerTypeDirect,
+			Reads: []CapturedGCPRead{
+				{Protocol: "http", Method: http.MethodGet, URL: "https://bigquery.googleapis.com/bigquery/v2/projects/my-proj/datasets/unlabeled_ds", StatusCode: http.StatusOK, Body: liveJSON},
+			},
+			BlockedWrites: []BlockedGCPError{
+				{Method: http.MethodPatch, URL: "https://bigquery.googleapis.com/bigquery/v2/projects/my-proj/datasets/unlabeled_ds", Body: patchJSON},
+			},
+			StructuredDiffs: []*structuredreporting.Diff{sd},
+		})
+		if resCombined.Action != AdoptionActionUpdate {
+			t.Fatalf("combined Action = %s, want UPDATE", resCombined.Action)
+		}
+		assertFieldDiffsEqual(t, resCombined.Diffs, want)
+	})
+
+	t.Run("REST PATCH adding newly-created nested struct is not falsely unwrapped when liveMap lacks that key", func(t *testing.T) {
+		svcObj := makeUnstructured("run.cnrm.cloud.google.com/v1beta1", "RunService", "default", "my-svc")
+		liveJSON := `{"name":"svc","labels":{"a":"1"}}`
+		patchJSON := `{"template":{"labels":{"env":"prod"}}}`
+
+		res := EvaluateAdoption(AdoptionEvalInput{
+			Object:         svcObj,
+			ControllerType: k8s.ReconcilerTypeDirect,
+			Reads: []CapturedGCPRead{
+				{Protocol: "http", Method: http.MethodGet, URL: "https://run.googleapis.com/v2/projects/p/locations/us-central1/services/svc", StatusCode: http.StatusOK, Body: liveJSON},
+			},
+			BlockedWrites: []BlockedGCPError{
+				{Method: http.MethodPatch, URL: "https://run.googleapis.com/v2/projects/p/locations/us-central1/services/svc", Body: patchJSON},
+			},
+		})
+		if res.Action != AdoptionActionUpdate {
+			t.Fatalf("Action = %s, want UPDATE", res.Action)
+		}
+		want := []FieldDiff{
+			{Op: DiffOpAdd, Path: "template.labels.env", New: "prod"},
+		}
+		assertFieldDiffsEqual(t, res.Diffs, want)
+
+		// Also verify REST PATCH with wildcard query updateMask=* does not unwrap a newly-created nested struct.
+		resWildcard := EvaluateAdoption(AdoptionEvalInput{
+			Object:         svcObj,
+			ControllerType: k8s.ReconcilerTypeDirect,
+			Reads: []CapturedGCPRead{
+				{Protocol: "http", Method: http.MethodGet, URL: "https://run.googleapis.com/v2/projects/p/locations/us-central1/services/svc", StatusCode: http.StatusOK, Body: liveJSON},
+			},
+			BlockedWrites: []BlockedGCPError{
+				{Method: http.MethodPatch, URL: "https://run.googleapis.com/v2/projects/p/locations/us-central1/services/svc?updateMask=*", Body: patchJSON, UpdateMask: []string{"*"}},
+			},
+		})
+		if resWildcard.Action != AdoptionActionUpdate {
+			t.Fatalf("wildcard Action = %s, want UPDATE", resWildcard.Action)
+		}
+		wantWildcard := []FieldDiff{
+			{Op: DiffOpRemove, Path: "labels.a", Old: "1"},
+			{Op: DiffOpRemove, Path: "name", Old: "svc"},
+			{Op: DiffOpAdd, Path: "template.labels.env", New: "prod"},
+		}
+		assertFieldDiffsEqual(t, resWildcard.Diffs, wantWildcard)
+	})
+
+	t.Run("unwrapMutationPayload guards exact-key maps and non-envelope fields while preserving valid gRPC/POST wrappers", func(t *testing.T) {
+		// Exact-key user maps are never unwrapped even on GRPC/POST when absent from liveMap.
+		liveUnlabeled := map[string]any{"name": "res-1", "location": "US"}
+		for _, mapKey := range []string{"labels", "userLabels", "user_labels", "resourceLabels", "annotations", "resourceTags", "tags"} {
+			body := map[string]any{mapKey: map[string]any{"location": "us-east"}}
+			got := unwrapMutationPayload(body, liveUnlabeled, nil, true)
+			if _, ok := got[mapKey]; !ok {
+				t.Errorf("unwrapMutationPayload unexpectedly unwrapped %q: got %+v", mapKey, got)
+			}
+		}
+
+		// Non-envelope scalar field alongside parent + newly added nested struct prevents unwrapping.
+		bodyWithScalar := map[string]any{
+			"parent":      "organizations/9",
+			"description": "new-desc",
+			"template":    map[string]any{"location": "us-east"},
+		}
+		gotWithScalar := unwrapMutationPayload(bodyWithScalar, liveUnlabeled, nil, true)
+		if _, ok := gotWithScalar["description"]; !ok {
+			t.Errorf("unwrapMutationPayload unexpectedly unwrapped payload containing non-envelope scalar key: got %+v", gotWithScalar)
+		}
+
+		// Legitimate gRPC Update*Request with allowMissing/force/requestId/validateOnly/parent/updateMask unwraps cleanly.
+		grpcObj := makeUnstructured("pubsub.cnrm.cloud.google.com/v1beta1", "PubSubTopic", "default", "t")
+		resGRPC := EvaluateAdoption(AdoptionEvalInput{
+			Object:         grpcObj,
+			ControllerType: k8s.ReconcilerTypeDirect,
+			Reads: []CapturedGCPRead{
+				{Protocol: "grpc", Method: "GRPC", URL: "/google.pubsub.v1.Publisher/GetTopic", StatusCode: http.StatusOK, Body: `{"name":"projects/p/topics/t","messageRetentionDuration":"3600s"}`},
+			},
+			BlockedWrites: []BlockedGCPError{
+				{
+					Method: "GRPC",
+					URL:    "/google.pubsub.v1.Publisher/UpdateTopic",
+					Body:   `{"topic":{"name":"projects/p/topics/t","messageRetentionDuration":"7200s"},"updateMask":"message_retention_duration","allowMissing":true,"force":true,"requestId":"req-1","validateOnly":false}`,
+				},
+			},
+		})
+		if resGRPC.Action != AdoptionActionUpdate {
+			t.Fatalf("gRPC wrapper Action = %s, want UPDATE", resGRPC.Action)
+		}
+		assertFieldDiffsEqual(t, resGRPC.Diffs, []FieldDiff{
+			{Op: DiffOpModify, Path: "messageRetentionDuration", Old: "3600s", New: "7200s"},
+		})
+
+		// Legitimate gRPC Update*Request clearing a field with an empty inner resource message unwraps cleanly.
+		resGRPCClear := EvaluateAdoption(AdoptionEvalInput{
+			Object:         grpcObj,
+			ControllerType: k8s.ReconcilerTypeDirect,
+			Reads: []CapturedGCPRead{
+				{Protocol: "grpc", Method: "GRPC", URL: "/google.pubsub.v1.Publisher/GetTopic", StatusCode: http.StatusOK, Body: `{"name":"projects/p/topics/t","kmsKeyName":"projects/p/locations/global/keyRings/r/cryptoKeys/k"}`},
+			},
+			BlockedWrites: []BlockedGCPError{
+				{
+					Method: "GRPC",
+					URL:    "/google.pubsub.v1.Publisher/UpdateTopic",
+					Body:   `{"topic":{},"updateMask":"kms_key_name"}`,
+				},
+			},
+		})
+		if resGRPCClear.Action != AdoptionActionUpdate {
+			t.Fatalf("gRPC clear Action = %s, want UPDATE", resGRPCClear.Action)
+		}
+		assertFieldDiffsEqual(t, resGRPCClear.Diffs, []FieldDiff{
+			{Op: DiffOpRemove, Path: "kmsKeyName", Old: "projects/p/locations/global/keyRings/r/cryptoKeys/k"},
+		})
+
+		// Bare gRPC UpdateSettings (no updateMask) and POST :setIamPolicy (no updateMask) still unwrap cleanly.
+		iamObj := makeUnstructured("iam.cnrm.cloud.google.com/v1beta1", "IAMPolicy", "default", "proj-iam")
+		resIAM := EvaluateAdoption(AdoptionEvalInput{
+			Object:         iamObj,
+			ControllerType: k8s.ReconcilerTypeIAMPolicy,
+			Reads: []CapturedGCPRead{
+				{Protocol: "http", Method: http.MethodPost, URL: "https://cloudresourcemanager.googleapis.com/v1/projects/p:getIamPolicy", StatusCode: http.StatusOK, Body: `{"bindings":[{"role":"roles/viewer","members":["user:a@example.com"]}],"version":1}`},
+			},
+			BlockedWrites: []BlockedGCPError{
+				{
+					Method: http.MethodPost,
+					URL:    "https://cloudresourcemanager.googleapis.com/v1/projects/p:setIamPolicy",
+					Body:   `{"policy":{"bindings":[{"role":"roles/editor","members":["user:a@example.com"]}],"version":3}}`,
+				},
+			},
+		})
+		if resIAM.Action != AdoptionActionUpdate {
+			t.Fatalf("IAM setIamPolicy Action = %s, want UPDATE", resIAM.Action)
+		}
+		assertFieldDiffsEqual(t, resIAM.Diffs, []FieldDiff{
+			{
+				Op:   DiffOpModify,
+				Path: "bindings",
+				Old:  []any{map[string]any{"role": "roles/viewer", "members": []any{"user:a@example.com"}}},
+				New:  []any{map[string]any{"role": "roles/editor", "members": []any{"user:a@example.com"}}},
+			},
+			{Op: DiffOpModify, Path: "version", Old: float64(1), New: float64(3)},
+		})
+	})
+
+	t.Run("POST create preserves top-level fields and labels while real gRPC Create*Request still unwraps", func(t *testing.T) {
+		bucketObj := makeUnstructured("storage.cnrm.cloud.google.com/v1beta1", "StorageBucket", "default", "new-bucket")
+		notFoundRead := CapturedGCPRead{
+			Protocol:   "http",
+			Method:     http.MethodGet,
+			URL:        "https://storage.googleapis.com/storage/v1/b/new-bucket",
+			StatusCode: http.StatusNotFound,
+			Body:       `{"error":{"code":404}}`,
+		}
+
+		// POST create with projectId + top-level scalar fields + labels must NOT unwrap labels.
+		resPost := EvaluateAdoption(AdoptionEvalInput{
+			Object:         bucketObj,
+			ControllerType: k8s.ReconcilerTypeTerraform,
+			Reads:          []CapturedGCPRead{notFoundRead},
+			BlockedWrites: []BlockedGCPError{
+				{
+					Method: http.MethodPost,
+					URL:    "https://storage.googleapis.com/storage/v1/b?project=my-proj",
+					Body:   `{"projectId":"my-proj","name":"new-bucket","location":"US","labels":{"env":"prod","id":"team42"}}`,
+				},
+			},
+		})
+		if resPost.Action != AdoptionActionCreate {
+			t.Fatalf("POST create Action = %s, want CREATE", resPost.Action)
+		}
+		assertFieldDiffsEqual(t, resPost.Diffs, []FieldDiff{
+			{Op: DiffOpAdd, Path: "labels.env", New: "prod"},
+			{Op: DiffOpAdd, Path: "labels.id", New: "team42"},
+			{Op: DiffOpAdd, Path: "location", New: "US"},
+			{Op: DiffOpAdd, Path: "name", New: "new-bucket"},
+			{Op: DiffOpAdd, Path: "projectId", New: "my-proj"},
+		})
+
+		// Even with only projectId + labels (no other scalar fields), labels must NOT be unwrapped.
+		resPostOnlyLabels := EvaluateAdoption(AdoptionEvalInput{
+			Object:         bucketObj,
+			ControllerType: k8s.ReconcilerTypeTerraform,
+			Reads:          []CapturedGCPRead{notFoundRead},
+			BlockedWrites: []BlockedGCPError{
+				{
+					Method: http.MethodPost,
+					URL:    "https://storage.googleapis.com/storage/v1/b?project=my-proj",
+					Body:   `{"projectId":"my-proj","labels":{"env":"prod"}}`,
+				},
+			},
+		})
+		if resPostOnlyLabels.Action != AdoptionActionCreate {
+			t.Fatalf("POST labels-only create Action = %s, want CREATE", resPostOnlyLabels.Action)
+		}
+		assertFieldDiffsEqual(t, resPostOnlyLabels.Diffs, []FieldDiff{
+			{Op: DiffOpAdd, Path: "labels.env", New: "prod"},
+			{Op: DiffOpAdd, Path: "projectId", New: "my-proj"},
+		})
+
+		// Real gRPC Create*Request (parent + instanceId + instance) still unwraps cleanly.
+		instObj := makeUnstructured("spanner.cnrm.cloud.google.com/v1beta1", "SpannerInstance", "default", "my-inst")
+		resGRPCCreate := EvaluateAdoption(AdoptionEvalInput{
+			Object:         instObj,
+			ControllerType: k8s.ReconcilerTypeDirect,
+			Reads: []CapturedGCPRead{
+				{Protocol: "grpc", Method: "GRPC", URL: "/google.spanner.admin.instance.v1.InstanceAdmin/GetInstance", StatusCode: http.StatusNotFound},
+			},
+			BlockedWrites: []BlockedGCPError{
+				{
+					Method: "GRPC",
+					URL:    "/google.spanner.admin.instance.v1.InstanceAdmin/CreateInstance",
+					Body:   `{"parent":"projects/my-proj","instanceId":"my-inst","instance":{"displayName":"Prod Spanner","nodeCount":1,"labels":{"env":"prod"}}}`,
+				},
+			},
+		})
+		if resGRPCCreate.Action != AdoptionActionCreate {
+			t.Fatalf("gRPC create Action = %s, want CREATE", resGRPCCreate.Action)
+		}
+		assertFieldDiffsEqual(t, resGRPCCreate.Diffs, []FieldDiff{
+			{Op: DiffOpAdd, Path: "displayName", New: "Prod Spanner"},
+			{Op: DiffOpAdd, Path: "labels.env", New: "prod"},
+			{Op: DiffOpAdd, Path: "nodeCount", New: float64(1)},
+		})
+
+		// Create*Request with requestId + dataset also unwraps cleanly.
+		dsObj := makeUnstructured("bigquery.cnrm.cloud.google.com/v1beta1", "BigQueryDataset", "default", "new-ds")
+		resReqIDCreate := EvaluateAdoption(AdoptionEvalInput{
+			Object:         dsObj,
+			ControllerType: k8s.ReconcilerTypeDirect,
+			Reads:          []CapturedGCPRead{notFoundRead},
+			BlockedWrites: []BlockedGCPError{
+				{
+					Method: http.MethodPost,
+					URL:    "https://bigquery.googleapis.com/bigquery/v2/projects/my-proj/datasets",
+					Body:   `{"requestId":"req-123","dataset":{"location":"US","friendlyName":"Analytics"}}`,
+				},
+			},
+		})
+		if resReqIDCreate.Action != AdoptionActionCreate {
+			t.Fatalf("requestId create Action = %s, want CREATE", resReqIDCreate.Action)
+		}
+		assertFieldDiffsEqual(t, resReqIDCreate.Diffs, []FieldDiff{
+			{Op: DiffOpAdd, Path: "friendlyName", New: "Analytics"},
+			{Op: DiffOpAdd, Path: "location", New: "US"},
+		})
+	})
+}
+
+type fakeUnlabeledGCPRoundTripper struct {
+	mu       sync.Mutex
+	mutating []string
+	fixtures map[string]string
+}
+
+func (f *fakeUnlabeledGCPRoundTripper) RoundTrip(req *http.Request) (*http.Response, error) {
+	if req.Method != http.MethodGet {
+		f.mu.Lock()
+		f.mutating = append(f.mutating, req.Method+" "+req.URL.String())
+		f.mu.Unlock()
+		return &http.Response{
+			StatusCode: http.StatusForbidden,
+			Header:     http.Header{"Content-Type": []string{"application/json"}},
+			Body:       io.NopCloser(strings.NewReader(`{"error":{"code":403,"message":"unexpected mutating call"}}`)),
+			Request:    req,
+		}, nil
+	}
+	for pathPrefix, body := range f.fixtures {
+		if strings.HasPrefix(req.URL.Path, pathPrefix) {
+			return &http.Response{
+				StatusCode: http.StatusOK,
+				Header:     http.Header{"Content-Type": []string{"application/json"}},
+				Body:       io.NopCloser(strings.NewReader(body)),
+				Request:    req,
+			}, nil
+		}
+	}
+	return &http.Response{
+		StatusCode: http.StatusNotFound,
+		Header:     http.Header{"Content-Type": []string{"application/json"}},
+		Body:       io.NopCloser(strings.NewReader(`{"error":{"code":404,"message":"not found"}}`)),
+		Request:    req,
+	}, nil
+}
+
+func (f *fakeUnlabeledGCPRoundTripper) MutatingCalls() []string {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	out := make([]string, len(f.mutating))
+	copy(out, f.mutating)
+	return out
+}
+
+func TestAdoption_UnlabeledLiveResourcesPreservesLabelDiffs(t *testing.T) {
+	fakeRT := &fakeUnlabeledGCPRoundTripper{
+		fixtures: map[string]string{
+			"/storage/v1/b/unlabeled-bucket": `{
+				"kind": "storage#bucket",
+				"id": "unlabeled-bucket",
+				"selfLink": "https://www.googleapis.com/storage/v1/b/unlabeled-bucket",
+				"projectNumber": "123456789",
+				"name": "unlabeled-bucket",
+				"location": "US",
+				"storageClass": "STANDARD",
+				"locationType": "multi-region",
+				"metageneration": "1",
+				"etag": "CAE="
+			}`,
+			"/bigquery/v2/projects/my-proj/datasets/unlabeled_ds": `{
+				"kind": "bigquery#dataset",
+				"id": "my-proj:unlabeled_ds",
+				"selfLink": "https://bigquery.googleapis.com/bigquery/v2/projects/my-proj/datasets/unlabeled_ds",
+				"datasetReference": {
+					"datasetId": "unlabeled_ds",
+					"projectId": "my-proj"
+				},
+				"location": "US",
+				"description": "existing analytics dataset",
+				"maxTimeTravelHours": "168",
+				"etag": "abc123"
+			}`,
+		},
+	}
+
+	manifests := `apiVersion: storage.cnrm.cloud.google.com/v1beta1
+kind: StorageBucket
+metadata:
+  name: unlabeled-bucket
+  labels:
+    location: us-east
+    id: team42
+spec:
+  location: US
+  storageClass: STANDARD
+---
+apiVersion: bigquery.cnrm.cloud.google.com/v1beta1
+kind: BigQueryDataset
+metadata:
+  name: unlabeled-ds
+  annotations:
+    cnrm.cloud.google.com/reconciler: direct
+  labels:
+    location: us-east
+    id: team42
+spec:
+  resourceID: unlabeled_ds
+  location: US
+  description: existing analytics dataset
+  maxTimeTravelHours: "168"
+`
+
+	report, err := RunLocalAdoption(context.Background(), LocalAdoptionOptions{
+		UseStdin:                 true,
+		Stdin:                    strings.NewReader(manifests),
+		Project:                  "my-proj",
+		UpstreamGCPAuthorization: oauth2.StaticTokenSource(&oauth2.Token{AccessToken: "fake-token"}),
+		UpstreamGCPHTTPClient:    &http.Client{Transport: fakeRT},
+	})
+	if err != nil {
+		t.Fatalf("RunLocalAdoption failed: %v", err)
+	}
+	if mut := fakeRT.MutatingCalls(); len(mut) != 0 {
+		t.Fatalf("read-only violation: mutating HTTP requests reached upstream: %v", mut)
+	}
+	if len(report.Resources) != 2 {
+		t.Fatalf("expected 2 resource results, got %d: %+v", len(report.Resources), report.Resources)
+	}
+
+	wantDiffs := []FieldDiff{
+		{Op: DiffOpAdd, Path: "labels.id", New: "team42"},
+		{Op: DiffOpAdd, Path: "labels.location", New: "us-east"},
+		{Op: DiffOpAdd, Path: "labels.managed-by-cnrm", New: "true"},
+	}
+
+	for _, tc := range []struct {
+		idx            int
+		wantKind       string
+		wantController string
+	}{
+		{idx: 0, wantKind: "StorageBucket", wantController: "tf"},
+		{idx: 1, wantKind: "BigQueryDataset", wantController: "direct"},
+	} {
+		res := report.Resources[tc.idx]
+		if res.Kind != tc.wantKind {
+			t.Errorf("resource[%d].Kind = %q, want %q", tc.idx, res.Kind, tc.wantKind)
+		}
+		if res.ControllerType != tc.wantController {
+			t.Errorf("%s ControllerType = %q, want %q", tc.wantKind, res.ControllerType, tc.wantController)
+		}
+		if !res.LiveExists {
+			t.Errorf("%s LiveExists = false, want true", tc.wantKind)
+		}
+		if res.Action != AdoptionActionUpdate {
+			t.Fatalf("%s Action = %s, want UPDATE (errors=%v, diffs=%+v)", tc.wantKind, res.Action, res.Errors, res.Diffs)
+		}
+		if len(res.PlannedCalls) == 0 || res.PlannedCalls[0].Method != http.MethodPatch {
+			t.Errorf("%s PlannedCalls = %+v, want blocked PATCH call", tc.wantKind, res.PlannedCalls)
+		}
+		if len(res.Warnings) != 0 {
+			t.Errorf("%s unexpected warnings: %v", tc.wantKind, res.Warnings)
+		}
+		assertFieldDiffsEqual(t, res.Diffs, wantDiffs)
+	}
 }
 
 func TestFormatAdoptionReport_TextJSONYAML(t *testing.T) {

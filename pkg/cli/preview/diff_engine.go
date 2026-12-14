@@ -505,7 +505,8 @@ func computeWireDiffs(liveMap map[string]any, bw BlockedGCPError) []FieldDiff {
 
 	// Mode 2: FieldMask-scoped partial update (REST PATCH with updateMask or gRPC Update*/PartialUpdate*)
 	if len(updateMask) > 0 {
-		desiredPayload := unwrapMutationPayload(desiredRaw, liveMap, updateMask)
+		allowBareUnwrap := bw.Method == "GRPC" || bw.Method == http.MethodPost
+		desiredPayload := unwrapMutationPayload(desiredRaw, liveMap, updateMask, allowBareUnwrap)
 		return diffFieldMask(liveMap, desiredPayload, updateMask)
 	}
 
@@ -514,9 +515,13 @@ func computeWireDiffs(liveMap map[string]any, bw BlockedGCPError) []FieldDiff {
 		return diffFullReplacement("", liveMap, desiredRaw)
 	}
 
-	// Mode 1: JSON Merge Patch (PATCH without updateMask, e.g. GCS StorageBucket, BigQueryDataset)
-	if bw.Method == http.MethodPatch || bw.Method == http.MethodPost || bw.Method == "GRPC" {
-		desiredPayload := unwrapMutationPayload(desiredRaw, liveMap, nil)
+	// Mode 1: JSON Merge Patch (PATCH without updateMask, e.g. GCS StorageBucket, BigQueryDataset).
+	// RFC 7396 JSON Merge Patch payloads are partial resource bodies, never gRPC Update*Request envelopes.
+	if bw.Method == http.MethodPatch {
+		return diffJSONMergePatch("", liveMap, desiredRaw)
+	}
+	if bw.Method == http.MethodPost || bw.Method == "GRPC" {
+		desiredPayload := unwrapMutationPayload(desiredRaw, liveMap, nil, true)
 		return diffJSONMergePatch("", liveMap, desiredPayload)
 	}
 
@@ -565,9 +570,25 @@ func extractEffectiveUpdateMask(explicitMask []string, body map[string]any) []st
 	return nil
 }
 
-func isEnvelopeWrapperKey(k string) bool {
+func isPureRPCEnvelopeKey(k string) bool {
 	switch k {
-	case "updateMask", "update_mask", "fieldMask", "field_mask", "validateOnly", "validate_only", "requestId", "request_id", "parent":
+	case "updateMask", "update_mask",
+		"fieldMask", "field_mask",
+		"validateOnly", "validate_only",
+		"requestId", "request_id",
+		"allowMissing", "allow_missing":
+		return true
+	default:
+		return false
+	}
+}
+
+func isEnvelopeWrapperKey(k string) bool {
+	if isPureRPCEnvelopeKey(k) {
+		return true
+	}
+	switch k {
+	case "force", "parent":
 		return true
 	default:
 		return false
@@ -577,16 +598,18 @@ func isEnvelopeWrapperKey(k string) bool {
 // unwrapMutationPayload detects gRPC/GAPIC request wrappers such as
 // {"topic": {...}, "updateMask": "labels"} or {"cluster": {...}, "updateMask": "serveNodes"}
 // and returns the inner resource map.
-func unwrapMutationPayload(body, liveMap map[string]any, updateMask []string) map[string]any {
+func unwrapMutationPayload(body, liveMap map[string]any, updateMask []string, allowBareUnwrap bool) map[string]any {
 	if len(body) == 0 {
 		return body
 	}
 	// If any top-level key directly matches a mask path or liveMap key (excluding envelope keys),
-	// body is already the resource object (e.g. JSON Merge Patch {"template": {"labels": ...}}).
+	// body is already the resource object (e.g. {"template": {"labels": ...}}).
+	hasConcreteMask := false
 	for _, mp := range updateMask {
 		if strings.TrimSpace(mp) == "*" {
 			continue
 		}
+		hasConcreteMask = true
 		firstSeg := strings.Split(mp, ".")[0]
 		if _, _, found := lookupNormalizedKey(body, firstSeg); found {
 			return body
@@ -601,37 +624,63 @@ func unwrapMutationPayload(body, liveMap map[string]any, updateMask []string) ma
 		}
 	}
 
-	// Collect candidate nested map keys excluding envelope/metadata wrapper keys.
+	// Collect candidate nested resource maps excluding envelope/metadata wrapper keys
+	// and exact-key user maps (labels, annotations, tags, etc.).
+	// Reject unwrapping if any non-envelope, non-candidate key exists in body.
 	var nestedCandidates []map[string]any
-	hasMaskOrWrapperKey := false
+	hasPureRPCKey := false
+	hasWrapperKey := false
 	for k, v := range body {
 		if isEnvelopeWrapperKey(k) {
-			hasMaskOrWrapperKey = true
+			hasWrapperKey = true
+			if isPureRPCEnvelopeKey(k) {
+				hasPureRPCKey = true
+			}
 			continue
+		}
+		if isExactKeyMapSegment(k) {
+			return body
 		}
 		if sub, ok := v.(map[string]any); ok {
 			nestedCandidates = append(nestedCandidates, sub)
+			continue
 		}
+		return body
 	}
 
-	if len(nestedCandidates) == 1 && (hasMaskOrWrapperKey || len(body) == 1) {
-		candidate := nestedCandidates[0]
-		// Confirm the nested map matches at least one mask path or liveMap key.
-		for _, mp := range updateMask {
-			if strings.TrimSpace(mp) == "*" {
-				continue
-			}
-			firstSeg := strings.Split(mp, ".")[0]
-			if _, _, found := lookupNormalizedKey(candidate, firstSeg); found {
-				return candidate
-			}
+	if len(nestedCandidates) != 1 {
+		return body
+	}
+	if !hasWrapperKey && !(len(body) == 1 && (allowBareUnwrap || hasConcreteMask)) {
+		return body
+	}
+
+	candidate := nestedCandidates[0]
+	// Confirm the nested map matches at least one concrete mask path.
+	for _, mp := range updateMask {
+		if strings.TrimSpace(mp) == "*" {
+			continue
 		}
-		for k := range candidate {
-			if _, _, found := lookupNormalizedKey(liveMap, k); found {
-				return candidate
-			}
+		firstSeg := strings.Split(mp, ".")[0]
+		if _, _, found := lookupNormalizedKey(candidate, firstSeg); found {
+			return candidate
 		}
-		if hasMaskOrWrapperKey {
+	}
+	if hasConcreteMask {
+		// When concrete mask paths exist and none matched candidate, only unwrap an explicit
+		// RPC envelope (e.g. {"topic": {}, "updateMask": "description"} clearing a field).
+		if hasPureRPCKey {
+			return candidate
+		}
+		return body
+	}
+
+	// No concrete mask paths (either empty updateMask on GRPC/POST, or wildcard "*").
+	if hasPureRPCKey {
+		return candidate
+	}
+	for k := range candidate {
+		if _, _, found := lookupNormalizedKey(liveMap, k); found {
 			return candidate
 		}
 	}
@@ -945,25 +994,39 @@ func extractCreateDiffs(writes []BlockedGCPError, structuredDiffs []*structuredr
 	return mergeWithStructuredDiffs(nil, structuredDiffs)
 }
 
+func isCreateWrapperMetaKey(k string) bool {
+	switch k {
+	case "parent", "requestId", "request_id", "validateOnly", "validate_only":
+		return true
+	}
+	return (len(k) > 2 && strings.HasSuffix(k, "Id")) || (len(k) > 3 && strings.HasSuffix(k, "_id"))
+}
+
 func unwrapCreatePayload(payload map[string]any) map[string]any {
-	// Unwrap gRPC Create*Request wrappers such as {"parent": "...", "clusterId": "...", "cluster": {...}}.
+	// Unwrap gRPC/GAPIC Create*Request wrappers such as
+	// {"parent": "...", "clusterId": "...", "cluster": {...}} or
+	// {"requestId": "...", "dataset": {...}}.
+	// Reject unwrapping if any non-wrapper resource field (including exact-key user maps
+	// like labels/annotations/tags or top-level scalar fields like name/location) is present.
 	var nestedMap map[string]any
 	nestedCount := 0
 	hasWrapperMeta := false
 	for k, v := range payload {
-		switch k {
-		case "parent", "requestId", "request_id", "validateOnly", "validate_only":
-			hasWrapperMeta = true
-			continue
+		if isCreateWrapperMetaKey(k) {
+			if _, isMap := v.(map[string]any); !isMap {
+				hasWrapperMeta = true
+				continue
+			}
 		}
-		if strings.HasSuffix(k, "Id") || strings.HasSuffix(k, "_id") {
-			hasWrapperMeta = true
-			continue
+		if isExactKeyMapSegment(k) {
+			return payload
 		}
 		if sub, ok := v.(map[string]any); ok {
 			nestedMap = sub
 			nestedCount++
+			continue
 		}
+		return payload
 	}
 	if hasWrapperMeta && nestedCount == 1 && nestedMap != nil {
 		return nestedMap
