@@ -341,6 +341,8 @@ func (a *SecurityPolicyAdapter) updateStatus(ctx context.Context, op directbase.
 	return op.UpdateStatus(ctx, status, nil)
 }
 
+const defaultSecurityPolicyRulePriority = 2147483647
+
 func (a *SecurityPolicyAdapter) assignGCPDefaults(desired, actual *pb.SecurityPolicy) {
 	desired.Id = actual.Id
 	desired.Kind = actual.Kind
@@ -361,11 +363,11 @@ func (a *SecurityPolicyAdapter) assignGCPDefaults(desired, actual *pb.SecurityPo
 		actual.Description = nil
 	}
 
-	// If actual.Rules contains the GCP-injected default rule at priority 2147483647 and desired.Rules omits it,
+	// If actual.Rules contains the GCP-injected default rule at priority defaultSecurityPolicyRulePriority and desired.Rules omits it,
 	// append the default rule so rule length mismatches do not bypass alignment or cause false diffs.
 	var defaultRuleInActual *pb.SecurityPolicyRule
 	for _, ar := range actual.Rules {
-		if ar.GetPriority() == 2147483647 {
+		if ar.GetPriority() == defaultSecurityPolicyRulePriority {
 			defaultRuleInActual = ar
 			break
 		}
@@ -373,7 +375,7 @@ func (a *SecurityPolicyAdapter) assignGCPDefaults(desired, actual *pb.SecurityPo
 	if defaultRuleInActual != nil {
 		hasDefaultRuleInDesired := false
 		for _, dr := range desired.Rules {
-			if dr.GetPriority() == 2147483647 {
+			if dr.GetPriority() == defaultSecurityPolicyRulePriority {
 				hasDefaultRuleInDesired = true
 				break
 			}
@@ -453,7 +455,7 @@ func (a *SecurityPolicyAdapter) assignGCPDefaults(desired, actual *pb.SecurityPo
 
 			// RedirectOptions normalization: if dr.RedirectOptions == nil and ar.RedirectOptions has zero values or default type
 			if dr.RedirectOptions == nil && ar.RedirectOptions != nil {
-				if ar.RedirectOptions.GetTarget() == "" && (ar.RedirectOptions.GetType() == "" || ar.RedirectOptions.Type == nil) {
+				if ar.RedirectOptions.GetTarget() == "" && ar.RedirectOptions.GetType() == "" {
 					ar.RedirectOptions = nil
 				}
 			} else if dr.RedirectOptions != nil && ar.RedirectOptions != nil {
@@ -493,7 +495,7 @@ func (a *SecurityPolicyAdapter) assignGCPDefaults(desired, actual *pb.SecurityPo
 				banThresholdEmpty := ar.RateLimitOptions.BanThreshold == nil ||
 					(ar.RateLimitOptions.BanThreshold.GetCount() == 0 && ar.RateLimitOptions.BanThreshold.GetIntervalSec() == 0)
 				exceedRedirectEmpty := ar.RateLimitOptions.ExceedRedirectOptions == nil ||
-					(ar.RateLimitOptions.ExceedRedirectOptions.GetTarget() == "" && (ar.RateLimitOptions.ExceedRedirectOptions.GetType() == "" || ar.RateLimitOptions.ExceedRedirectOptions.Type == nil))
+					(ar.RateLimitOptions.ExceedRedirectOptions.GetTarget() == "" && ar.RateLimitOptions.ExceedRedirectOptions.GetType() == "")
 				if ar.RateLimitOptions.GetConformAction() == "" &&
 					ar.RateLimitOptions.GetExceedAction() == "" &&
 					(ar.RateLimitOptions.GetEnforceOnKey() == "" || ar.RateLimitOptions.GetEnforceOnKey() == "ALL") &&
@@ -524,7 +526,7 @@ func (a *SecurityPolicyAdapter) assignGCPDefaults(desired, actual *pb.SecurityPo
 					}
 				}
 				if dr.RateLimitOptions.ExceedRedirectOptions == nil && ar.RateLimitOptions.ExceedRedirectOptions != nil {
-					if ar.RateLimitOptions.ExceedRedirectOptions.GetTarget() == "" && (ar.RateLimitOptions.ExceedRedirectOptions.GetType() == "" || ar.RateLimitOptions.ExceedRedirectOptions.Type == nil) {
+					if ar.RateLimitOptions.ExceedRedirectOptions.GetTarget() == "" && ar.RateLimitOptions.ExceedRedirectOptions.GetType() == "" {
 						ar.RateLimitOptions.ExceedRedirectOptions = nil
 					}
 				} else if dr.RateLimitOptions.ExceedRedirectOptions != nil && ar.RateLimitOptions.ExceedRedirectOptions != nil {
