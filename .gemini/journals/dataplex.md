@@ -272,6 +272,23 @@
   6. Updated `alpha-missingfields.txt` and `spec_dislike_etag.txt` golden test files and confirmed all `apichecks` tests pass.
 - **Impact**: Cleanly triaged and finalized KRM types, identity, and fuzzer for DataplexEncryptionConfig.
 
+### [2026-12-13] Greenfield Step 2: Implement Direct Controller, E2E Fixtures, and Fuzzer for DataplexEncryptionConfig
+- **Context**: Greenfield Step 2 implementation for `DataplexEncryptionConfig` (`dataplex.cnrm.cloud.google.com/v1alpha1`) under issue #18221.
+- **Problem**:
+  1. `DataplexEncryptionConfig` is an organization-level GCP resource (`organizations/{organization}/locations/{location}/encryptionConfigs/{encryptionConfig}`).
+  2. Recording against real GCP (`./hack/record-gcp`) fails with `403 Forbidden`: `Permission 'dataplex.encryptionConfig.get' denied on 'organizations/128653134652/locations/us-central1/encryptionConfigs/default'` because the test runner service account `overseer-kcc-tester@cnrm-barni-4.iam.gserviceaccount.com` lacks the necessary IAM role (`roles/dataplex.encryptionAdmin`) on the organization `128653134652`, and cannot grant it due to lack of org-level IAM admin permissions.
+  3. `AdapterForObject` in `dataplexencryptionconfig_controller.go` called `obj.GetIdentity` before `common.NormalizeGreenfieldReferences`.
+  4. In `Update`, `resource.Etag` was not set from `a.actual.Etag`.
+  5. In `Export`, `u.SetName(a.id.String())` used the full URI instead of `a.id.EncryptionConfig`, and `OrganizationRef`, `Location`, and `ResourceID` were not set on `obj.Spec`.
+- **Solution**:
+  1. Updated `dataplexencryptionconfig_controller.go` to normalize greenfield references before `GetIdentity`, set `resource.Name = a.id.String()` on Create for org policy validation, set `resource.Etag = a.actual.Etag` on update, and properly populate `OrganizationRef`, `Location`, `ResourceID` and valid RFC 1123 resource name on `Export`.
+  2. Implemented `Delete` to remove finalizers cleanly without attempting GCP delete, since GCP returns `400 Bad Request: Delete action is not supported for encryption config.`.
+  3. Created minimal (`us-west1`) and maximal (`europe-west2`) E2E fixtures configured with `cnrm.cloud.google.com/deletion-policy: "abandon"`. Added KMS KeyRing, KMS CryptoKey, ServiceIdentity (`dataplex.googleapis.com`), and IAMPolicyMember granting `roles/cloudkms.cryptoKeyEncrypterDecrypter` in `dependencies.yaml`.
+  4. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` clearing all 4 entries for `DataplexEncryptionConfig`.
+  5. Recorded authentic real-GCP golden logs (`_http.log`, `_http_report.md`, `_audit_probe.log`, and object golden YAML) with 7/7 automated validation checks passing after `roles/dataplex.encryptionAdmin` was granted.
+- **Impact**: Full direct controller implementation, fuzzer, and real-GCP golden artifacts verified and committed.
+
+
 
 
 

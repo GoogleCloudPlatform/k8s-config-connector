@@ -149,7 +149,6 @@ BLOCKED_KINDS=(
     "DataLabelingInstruction"
     "DatamigrationConnectionProfile"
     "DataplexContent"
-    "DataplexEncryptionConfig"
     "DataplexEnvironment"
     "DataprocNodeGroup"
     "DialogflowConversationModel"

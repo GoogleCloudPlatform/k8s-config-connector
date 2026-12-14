@@ -92,6 +92,9 @@ func (s *ServiceUsageV1Beta1) GenerateServiceIdentity(ctx context.Context, req *
 	case "dialogflow.googleapis.com":
 		identity.Email = "service-" + strconv.FormatInt(name.Project.Number, 10) + "@gcp-sa-dialogflow.iam.gserviceaccount.com"
 		identity.UniqueId = "12345678"
+	case "dataplex.googleapis.com":
+		identity.Email = "service-" + strconv.FormatInt(name.Project.Number, 10) + "@gcp-sa-dataplex.iam.gserviceaccount.com"
+		identity.UniqueId = "12345678"
 	default:
 		return nil, fmt.Errorf("generating serviceIdentity for service %q not implemented in mock", name.ServiceName)
 	}

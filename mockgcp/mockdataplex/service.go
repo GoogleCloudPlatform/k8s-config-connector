@@ -47,6 +47,7 @@ type MockService struct {
 	dataScanService         *DataScanService
 	businessGlossaryService *BusinessGlossaryService
 	metadataService         *MetadataService
+	cmekService             *CmekService
 }
 
 type DataplexService struct {
@@ -57,6 +58,11 @@ type DataplexService struct {
 type MetadataService struct {
 	*MockService
 	pb.UnimplementedMetadataServiceServer
+}
+
+type CmekService struct {
+	*MockService
+	pb.UnimplementedCmekServiceServer
 }
 
 // New creates a MockService.
@@ -72,6 +78,7 @@ func New(env *common.MockEnvironment, storage storage.Storage) *MockService {
 	s.dataScanService = &DataScanService{MockService: s}
 	s.businessGlossaryService = &BusinessGlossaryService{MockService: s}
 	s.metadataService = &MetadataService{MockService: s}
+	s.cmekService = &CmekService{MockService: s}
 	return s
 }
 
@@ -90,6 +97,7 @@ func (s *MockService) Register(grpcServer *grpc.Server) {
 	pb.RegisterDataScanServiceServer(grpcServer, s.dataScanService)
 	pb.RegisterBusinessGlossaryServiceServer(grpcServer, s.businessGlossaryService)
 	pb.RegisterMetadataServiceServer(grpcServer, s.metadataService)
+	pb.RegisterCmekServiceServer(grpcServer, s.cmekService)
 }
 
 func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (http.Handler, error) {
@@ -104,6 +112,7 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 	grpcMux.AddService(pb.NewDataScanServiceClient(conn))
 	grpcMux.AddService(pb.NewBusinessGlossaryServiceClient(conn))
 	grpcMux.AddService(pb.NewMetadataServiceClient(conn))
+	grpcMux.AddService(pb.NewCmekServiceClient(conn))
 	grpcMux.AddOperationsPath("/v1/{prefix=**}/operations/{name}", conn)
 
 	return grpcMux, nil
