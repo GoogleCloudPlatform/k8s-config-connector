@@ -17,6 +17,7 @@ package v1alpha1
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/identity"
 	refs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
@@ -70,22 +71,19 @@ func getIdentityFromCloudTalentSolutionCompanySpec(ctx context.Context, reader c
 		return nil, fmt.Errorf("cannot resolve resource ID: %w", err)
 	}
 
-	projectID, err := refs.ResolveProjectID(ctx, reader, obj)
-	if err != nil {
-		return nil, fmt.Errorf("cannot resolve project: %w", err)
+	if obj.Spec.ParentRef == nil {
+		return nil, fmt.Errorf("spec.parentRef is required")
 	}
-
-	tenant := ""
-	if obj.Spec.Tenant != nil {
-		tenant = *obj.Spec.Tenant
+	parentRef := *obj.Spec.ParentRef
+	if err := parentRef.Normalize(ctx, reader, obj.GetNamespace()); err != nil {
+		return nil, fmt.Errorf("resolving spec.parentRef: %w", err)
 	}
-
-	identity := &CloudTalentSolutionCompanyIdentity{
-		Project: projectID,
-		Tenant:  tenant,
-		Company: resourceID,
+	parsed := &CloudTalentSolutionCompanyIdentity{}
+	if err := parsed.FromExternal(strings.TrimSuffix(parentRef.GetExternal(), "/") + "/companies/" + resourceID); err != nil {
+		return nil, fmt.Errorf("parsing spec.parentRef external=%q: %w", parentRef.GetExternal(), err)
 	}
-	return identity, nil
+	parsed.Company = resourceID
+	return parsed, nil
 }
 
 func (obj *CloudTalentSolutionCompany) GetIdentity(ctx context.Context, reader client.Reader) (identity.Identity, error) {
@@ -98,10 +96,6 @@ func (obj *CloudTalentSolutionCompany) GetIdentity(ctx context.Context, reader c
 		statusIdentity := &CloudTalentSolutionCompanyIdentity{}
 		if err := statusIdentity.FromExternal(*obj.Status.ExternalRef); err != nil {
 			return nil, err
-		}
-
-		if specIdentity.Tenant == "default" {
-			specIdentity.Tenant = statusIdentity.Tenant
 		}
 
 		if statusIdentity.Project != specIdentity.Project || statusIdentity.Tenant != specIdentity.Tenant {

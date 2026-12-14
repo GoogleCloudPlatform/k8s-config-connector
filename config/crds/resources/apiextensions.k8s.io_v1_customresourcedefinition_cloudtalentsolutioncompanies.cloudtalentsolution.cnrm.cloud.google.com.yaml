@@ -99,8 +99,9 @@ spec:
                 items:
                   type: string
                 type: array
-              projectRef:
-                description: The project that this resource belongs to.
+              parentRef:
+                description: The CloudTalentSolutionTenant that this CloudTalentSolutionCompany
+                  belongs to.
                 oneOf:
                 - not:
                     required:
@@ -117,20 +118,19 @@ spec:
                   - external
                 properties:
                   external:
-                    description: The `projectID` field of a project, when not managed
-                      by Config Connector.
-                    type: string
-                  kind:
-                    description: The kind of the Project resource; optional but must
-                      be `Project` if provided.
+                    description: A reference to an externally managed CloudTalentSolutionTenant
+                      resource. Should be in the format "projects/{{projectID}}/tenants/{{tenantID}}".
                     type: string
                   name:
-                    description: The `name` field of a `Project` resource.
+                    description: The name of a CloudTalentSolutionTenant resource.
                     type: string
                   namespace:
-                    description: The `namespace` field of a `Project` resource.
+                    description: The namespace of a CloudTalentSolutionTenant resource.
                     type: string
                 type: object
+                x-kubernetes-validations:
+                - message: parentRef is immutable
+                  rule: self == oldSelf
               resourceID:
                 description: The CloudTalentSolutionCompany name. If not given, the
                   metadata.name will be used.
@@ -147,9 +147,6 @@ spec:
                 - BIGGER
                 - GIANT
                 type: string
-              tenant:
-                description: Immutable. The tenant of this resource.
-                type: string
               websiteURI:
                 description: The URI representing the company's primary web site or
                   home page, for example, "https://www.google.com". The maximum number
@@ -158,8 +155,7 @@ spec:
             required:
             - displayName
             - externalID
-            - projectRef
-            - tenant
+            - parentRef
             type: object
           status:
             description: CloudTalentSolutionCompanyStatus defines the config connector

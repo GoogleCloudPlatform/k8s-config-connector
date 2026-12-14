@@ -15,7 +15,6 @@
 package v1alpha1
 
 import (
-	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -25,13 +24,10 @@ var CloudTalentSolutionCompanyGVK = GroupVersion.WithKind("CloudTalentSolutionCo
 // CloudTalentSolutionCompanySpec defines the desired state of CloudTalentSolutionCompany
 // +kcc:spec:proto=google.cloud.talent.v4.Company
 type CloudTalentSolutionCompanySpec struct {
-	// The project that this resource belongs to.
+	// The CloudTalentSolutionTenant that this CloudTalentSolutionCompany belongs to.
 	// +required
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
-
-	// Immutable. The tenant of this resource.
-	// +required
-	Tenant *string `json:"tenant,omitempty"`
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="parentRef is immutable"
+	ParentRef *CloudTalentSolutionTenantRef `json:"parentRef"`
 
 	// The CloudTalentSolutionCompany name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`

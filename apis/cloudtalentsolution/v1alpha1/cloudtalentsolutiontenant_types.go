@@ -20,9 +20,12 @@
 package v1alpha1
 
 import (
+	"context"
+
 	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"sigs.k8s.io/controller-runtime/pkg/client"
 )
 
 var CloudTalentSolutionTenantGVK = GroupVersion.WithKind("CloudTalentSolutionTenant")
@@ -98,4 +101,12 @@ type CloudTalentSolutionTenantList struct {
 
 func init() {
 	SchemeBuilder.Register(&CloudTalentSolutionTenant{}, &CloudTalentSolutionTenantList{})
+}
+
+// NormalizedExternal provisions the "External" value for resources depending on CloudTalentSolutionTenant.
+func (r *CloudTalentSolutionTenantRef) NormalizedExternal(ctx context.Context, reader client.Reader, otherNamespace string) (string, error) {
+	if err := r.Normalize(ctx, reader, otherNamespace); err != nil {
+		return "", err
+	}
+	return r.External, nil
 }
