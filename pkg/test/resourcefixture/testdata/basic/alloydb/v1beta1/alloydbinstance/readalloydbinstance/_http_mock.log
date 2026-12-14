@@ -1,3 +1,4 @@
+# Phase: CREATE
 GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}?alt=json
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
@@ -888,6 +889,7 @@ X-Xss-Protection: 0
   "name": "projects/${projectId}/locations/europe-southwest1/operations/${operationID}",
   "response": {
     "@type": "type.googleapis.com/google.cloud.alloydb.v1beta.Instance",
+    "activationPolicy": "ALWAYS",
     "availabilityType": "REGIONAL",
     "clientConnectionConfig": {
       "sslConfig": {
@@ -895,6 +897,7 @@ X-Xss-Protection: 0
       }
     },
     "createTime": "2024-04-01T12:34:56.123456Z",
+    "gcaConfig": {},
     "geminiConfig": {},
     "instanceType": "PRIMARY",
     "ipAddress": "10.1.2.3",
@@ -1039,12 +1042,14 @@ X-Xss-Protection: 0
   "name": "projects/${projectId}/locations/europe-southwest1/operations/${operationID}",
   "response": {
     "@type": "type.googleapis.com/google.cloud.alloydb.v1beta.Instance",
+    "activationPolicy": "ALWAYS",
     "clientConnectionConfig": {
       "sslConfig": {
         "sslMode": "ENCRYPTED_ONLY"
       }
     },
     "createTime": "2024-04-01T12:34:56.123456Z",
+    "gcaConfig": {},
     "geminiConfig": {},
     "instanceType": "READ_POOL",
     "ipAddress": "10.1.2.3",
@@ -1086,6 +1091,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: UPDATE
 GET https://alloydb.googleapis.com/v1beta/projects/${projectId}/locations/europe-southwest1/clusters/alloydbcluster${uniqueId}/instances/alloydbreadinstance${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
@@ -1102,12 +1108,14 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
+  "activationPolicy": 1,
   "clientConnectionConfig": {
     "sslConfig": {
       "sslMode": 5
     }
   },
   "createTime": "2024-04-01T12:34:56.123456Z",
+  "gcaConfig": {},
   "geminiConfig": {},
   "instanceType": 2,
   "ipAddress": "10.1.2.3",
@@ -1223,12 +1231,14 @@ X-Xss-Protection: 0
   "name": "projects/${projectId}/locations/europe-southwest1/operations/${operationID}",
   "response": {
     "@type": "type.googleapis.com/google.cloud.alloydb.v1beta.Instance",
+    "activationPolicy": "ALWAYS",
     "clientConnectionConfig": {
       "sslConfig": {
         "sslMode": "ENCRYPTED_ONLY"
       }
     },
     "createTime": "2024-04-01T12:34:56.123456Z",
+    "gcaConfig": {},
     "geminiConfig": {},
     "instanceType": "READ_POOL",
     "ipAddress": "10.1.2.3",
@@ -1270,6 +1280,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: DELETE
 GET https://alloydb.googleapis.com/v1beta/projects/${projectId}/locations/europe-southwest1/clusters/alloydbcluster${uniqueId}/instances/alloydbreadinstance${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
@@ -1286,12 +1297,14 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
+  "activationPolicy": 1,
   "clientConnectionConfig": {
     "sslConfig": {
       "sslMode": 5
     }
   },
   "createTime": "2024-04-01T12:34:56.123456Z",
+  "gcaConfig": {},
   "geminiConfig": {},
   "instanceType": 2,
   "ipAddress": "10.1.2.3",
@@ -1412,6 +1425,7 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
+  "activationPolicy": 1,
   "availabilityType": 2,
   "clientConnectionConfig": {
     "sslConfig": {
@@ -1419,6 +1433,7 @@ X-Xss-Protection: 0
     }
   },
   "createTime": "2024-04-01T12:34:56.123456Z",
+  "gcaConfig": {},
   "geminiConfig": {},
   "instanceType": 1,
   "ipAddress": "10.1.2.3",

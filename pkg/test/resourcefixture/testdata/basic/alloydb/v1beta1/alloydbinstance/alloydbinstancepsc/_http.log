@@ -269,6 +269,7 @@ X-Xss-Protection: 0
 GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/europe-west1/networkAttachments/${networkAttachmentID}
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Api-Version: 2026-11-01
 X-Goog-Request-Params: project=${projectId}&region=europe-west1&network_attachment=${networkAttachmentID}
 
 404 Not Found
@@ -300,6 +301,7 @@ X-Xss-Protection: 0
 POST https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/europe-west1/networkAttachments
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Api-Version: 2026-11-01
 X-Goog-Request-Params: project=${projectId}&region=europe-west1
 
 {
@@ -341,6 +343,7 @@ X-Xss-Protection: 0
 GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/europe-west1/operations/${operationID}
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Api-Version: 2026-11-01
 X-Goog-Request-Params: project=${projectId}&region=europe-west1&operation=${operationID}
 
 200 OK
@@ -375,6 +378,7 @@ X-Xss-Protection: 0
 GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/europe-west1/networkAttachments/${networkAttachmentID}
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Api-Version: 2026-11-01
 X-Goog-Request-Params: project=${projectId}&region=europe-west1&network_attachment=${networkAttachmentID}
 
 200 OK
@@ -674,6 +678,7 @@ X-Xss-Protection: 0
 GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/europe-west1/networkAttachments/${networkAttachmentID}
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Api-Version: 2026-11-01
 X-Goog-Request-Params: project=${projectId}&region=europe-west1&network_attachment=${networkAttachmentID}
 
 404 Not Found
@@ -705,6 +710,7 @@ X-Xss-Protection: 0
 POST https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/europe-west1/networkAttachments
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Api-Version: 2026-11-01
 X-Goog-Request-Params: project=${projectId}&region=europe-west1
 
 {
@@ -746,6 +752,7 @@ X-Xss-Protection: 0
 GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/europe-west1/operations/${operationID}
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Api-Version: 2026-11-01
 X-Goog-Request-Params: project=${projectId}&region=europe-west1&operation=${operationID}
 
 200 OK
@@ -780,6 +787,7 @@ X-Xss-Protection: 0
 GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/europe-west1/networkAttachments/${networkAttachmentID}
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Api-Version: 2026-11-01
 X-Goog-Request-Params: project=${projectId}&region=europe-west1&network_attachment=${networkAttachmentID}
 
 200 OK
@@ -1101,7 +1109,9 @@ X-Xss-Protection: 0
       }
     },
     "createTime": "2024-04-01T12:34:56.123456Z",
-    "gcaConfig": {},
+    "gcaConfig": {
+      "gcaEntitlement": "GCA_STANDARD"
+    },
     "geminiConfig": {
       "entitled": true
     },
@@ -1113,7 +1123,7 @@ X-Xss-Protection: 0
     "machineConfig": {
       "cpuCount": 2
     },
-    "maintenanceVersionName": "POSTGRES_18.20260930.03_07",
+    "maintenanceVersionName": "POSTGRES_18.20261204.04_06",
     "name": "projects/${projectId}/locations/europe-west1/clusters/alloydbcluster-${uniqueId}/instances/alloydbinstance-${uniqueId}",
     "nodes": [
       {
@@ -1210,7 +1220,9 @@ X-Xss-Protection: 0
     }
   },
   "createTime": "2024-04-01T12:34:56.123456Z",
-  "gcaConfig": {},
+  "gcaConfig": {
+    "gcaEntitlement": 1
+  },
   "geminiConfig": {
     "entitled": true
   },
@@ -1222,7 +1234,7 @@ X-Xss-Protection: 0
   "machineConfig": {
     "cpuCount": 2
   },
-  "maintenanceVersionName": "POSTGRES_18.20260930.03_07",
+  "maintenanceVersionName": "POSTGRES_18.20261204.04_06",
   "name": "projects/${projectId}/locations/europe-west1/clusters/alloydbcluster-${uniqueId}/instances/alloydbinstance-${uniqueId}",
   "nodes": [
     {
@@ -1406,7 +1418,9 @@ X-Xss-Protection: 0
     }
   },
   "createTime": "2024-04-01T12:34:56.123456Z",
-  "gcaConfig": {},
+  "gcaConfig": {
+    "gcaEntitlement": 1
+  },
   "geminiConfig": {
     "entitled": true
   },
@@ -1418,7 +1432,7 @@ X-Xss-Protection: 0
   "machineConfig": {
     "cpuCount": 2
   },
-  "maintenanceVersionName": "POSTGRES_18.20260930.03_07",
+  "maintenanceVersionName": "POSTGRES_18.20261204.04_06",
   "name": "projects/${projectId}/locations/europe-west1/clusters/alloydbcluster-${uniqueId}/instances/alloydbinstance-${uniqueId}",
   "nodes": [
     {
@@ -1574,7 +1588,9 @@ X-Xss-Protection: 0
     }
   },
   "createTime": "2024-04-01T12:34:56.123456Z",
-  "gcaConfig": {},
+  "gcaConfig": {
+    "gcaEntitlement": 1
+  },
   "geminiConfig": {
     "entitled": true
   },
@@ -1586,7 +1602,7 @@ X-Xss-Protection: 0
   "machineConfig": {
     "cpuCount": 2
   },
-  "maintenanceVersionName": "POSTGRES_18.20260930.03_07",
+  "maintenanceVersionName": "POSTGRES_18.20261204.04_06",
   "name": "projects/${projectId}/locations/europe-west1/clusters/alloydbcluster-${uniqueId}/instances/alloydbinstance-${uniqueId}",
   "nodes": [
     {
@@ -1742,7 +1758,9 @@ X-Xss-Protection: 0
     }
   },
   "createTime": "2024-04-01T12:34:56.123456Z",
-  "gcaConfig": {},
+  "gcaConfig": {
+    "gcaEntitlement": 1
+  },
   "geminiConfig": {
     "entitled": true
   },
@@ -1754,7 +1772,7 @@ X-Xss-Protection: 0
   "machineConfig": {
     "cpuCount": 2
   },
-  "maintenanceVersionName": "POSTGRES_18.20260930.03_07",
+  "maintenanceVersionName": "POSTGRES_18.20261204.04_06",
   "name": "projects/${projectId}/locations/europe-west1/clusters/alloydbcluster-${uniqueId}/instances/alloydbinstance-${uniqueId}",
   "nodes": [
     {
@@ -1910,7 +1928,9 @@ X-Xss-Protection: 0
     }
   },
   "createTime": "2024-04-01T12:34:56.123456Z",
-  "gcaConfig": {},
+  "gcaConfig": {
+    "gcaEntitlement": 1
+  },
   "geminiConfig": {
     "entitled": true
   },
@@ -1922,7 +1942,7 @@ X-Xss-Protection: 0
   "machineConfig": {
     "cpuCount": 2
   },
-  "maintenanceVersionName": "POSTGRES_18.20260930.03_07",
+  "maintenanceVersionName": "POSTGRES_18.20261204.04_06",
   "name": "projects/${projectId}/locations/europe-west1/clusters/alloydbcluster-${uniqueId}/instances/alloydbinstance-${uniqueId}",
   "nodes": [
     {
@@ -2078,7 +2098,9 @@ X-Xss-Protection: 0
     }
   },
   "createTime": "2024-04-01T12:34:56.123456Z",
-  "gcaConfig": {},
+  "gcaConfig": {
+    "gcaEntitlement": 1
+  },
   "geminiConfig": {
     "entitled": true
   },
@@ -2090,7 +2112,7 @@ X-Xss-Protection: 0
   "machineConfig": {
     "cpuCount": 2
   },
-  "maintenanceVersionName": "POSTGRES_18.20260930.03_07",
+  "maintenanceVersionName": "POSTGRES_18.20261204.04_06",
   "name": "projects/${projectId}/locations/europe-west1/clusters/alloydbcluster-${uniqueId}/instances/alloydbinstance-${uniqueId}",
   "nodes": [
     {
@@ -2246,7 +2268,9 @@ X-Xss-Protection: 0
     }
   },
   "createTime": "2024-04-01T12:34:56.123456Z",
-  "gcaConfig": {},
+  "gcaConfig": {
+    "gcaEntitlement": 1
+  },
   "geminiConfig": {
     "entitled": true
   },
@@ -2258,7 +2282,7 @@ X-Xss-Protection: 0
   "machineConfig": {
     "cpuCount": 2
   },
-  "maintenanceVersionName": "POSTGRES_18.20260930.03_07",
+  "maintenanceVersionName": "POSTGRES_18.20261204.04_06",
   "name": "projects/${projectId}/locations/europe-west1/clusters/alloydbcluster-${uniqueId}/instances/alloydbinstance-${uniqueId}",
   "nodes": [
     {
@@ -2414,7 +2438,9 @@ X-Xss-Protection: 0
     }
   },
   "createTime": "2024-04-01T12:34:56.123456Z",
-  "gcaConfig": {},
+  "gcaConfig": {
+    "gcaEntitlement": 1
+  },
   "geminiConfig": {
     "entitled": true
   },
@@ -2426,7 +2452,7 @@ X-Xss-Protection: 0
   "machineConfig": {
     "cpuCount": 2
   },
-  "maintenanceVersionName": "POSTGRES_18.20260930.03_07",
+  "maintenanceVersionName": "POSTGRES_18.20261204.04_06",
   "name": "projects/${projectId}/locations/europe-west1/clusters/alloydbcluster-${uniqueId}/instances/alloydbinstance-${uniqueId}",
   "nodes": [
     {
@@ -2582,7 +2608,9 @@ X-Xss-Protection: 0
     }
   },
   "createTime": "2024-04-01T12:34:56.123456Z",
-  "gcaConfig": {},
+  "gcaConfig": {
+    "gcaEntitlement": 1
+  },
   "geminiConfig": {
     "entitled": true
   },
@@ -2594,7 +2622,7 @@ X-Xss-Protection: 0
   "machineConfig": {
     "cpuCount": 2
   },
-  "maintenanceVersionName": "POSTGRES_18.20260930.03_07",
+  "maintenanceVersionName": "POSTGRES_18.20261204.04_06",
   "name": "projects/${projectId}/locations/europe-west1/clusters/alloydbcluster-${uniqueId}/instances/alloydbinstance-${uniqueId}",
   "nodes": [
     {
@@ -2750,7 +2778,9 @@ X-Xss-Protection: 0
     }
   },
   "createTime": "2024-04-01T12:34:56.123456Z",
-  "gcaConfig": {},
+  "gcaConfig": {
+    "gcaEntitlement": 1
+  },
   "geminiConfig": {
     "entitled": true
   },
@@ -2762,7 +2792,7 @@ X-Xss-Protection: 0
   "machineConfig": {
     "cpuCount": 2
   },
-  "maintenanceVersionName": "POSTGRES_18.20260930.03_07",
+  "maintenanceVersionName": "POSTGRES_18.20261204.04_06",
   "name": "projects/${projectId}/locations/europe-west1/clusters/alloydbcluster-${uniqueId}/instances/alloydbinstance-${uniqueId}",
   "nodes": [
     {
@@ -2936,7 +2966,9 @@ X-Xss-Protection: 0
       }
     },
     "createTime": "2024-04-01T12:34:56.123456Z",
-    "gcaConfig": {},
+    "gcaConfig": {
+      "gcaEntitlement": "GCA_STANDARD"
+    },
     "geminiConfig": {
       "entitled": true
     },
@@ -2948,7 +2980,7 @@ X-Xss-Protection: 0
     "machineConfig": {
       "cpuCount": 2
     },
-    "maintenanceVersionName": "POSTGRES_18.20260930.03_07",
+    "maintenanceVersionName": "POSTGRES_18.20261204.04_06",
     "name": "projects/${projectId}/locations/europe-west1/clusters/alloydbcluster-${uniqueId}/instances/alloydbinstance-${uniqueId}",
     "nodes": [
       {
@@ -3049,7 +3081,9 @@ X-Xss-Protection: 0
     }
   },
   "createTime": "2024-04-01T12:34:56.123456Z",
-  "gcaConfig": {},
+  "gcaConfig": {
+    "gcaEntitlement": 1
+  },
   "geminiConfig": {
     "entitled": true
   },
@@ -3061,7 +3095,7 @@ X-Xss-Protection: 0
   "machineConfig": {
     "cpuCount": 2
   },
-  "maintenanceVersionName": "POSTGRES_18.20260930.03_07",
+  "maintenanceVersionName": "POSTGRES_18.20261204.04_06",
   "name": "projects/${projectId}/locations/europe-west1/clusters/alloydbcluster-${uniqueId}/instances/alloydbinstance-${uniqueId}",
   "nodes": [
     {
@@ -3240,6 +3274,9 @@ X-Xss-Protection: 0
       ]
     }
   },
+  "certificateAuthorityInfo": {
+    "rootCaCert": "-----BEGIN CERTIFICATE-----\nMIICSDCCAe2gAwIBAgIUAOS73T8ADmNKG36q7K3t6Wxp5wUwCgYIKoZIzj0EAwIw\ncTELMAkGA1UEBhMCVVMxCzAJBgNVBAgTAkNBMRIwEAYDVQQHEwlTdW5ueXZhbGUx\nEzARBgNVBAoTCkdvb2dsZSBMTEMxFTATBgNVBAsTDEdvb2dsZSBDbG91ZDEVMBMG\nA1UEAxMMcm9vdC5hbGxveWRiMB4XDTI2MTIxNDAwMjkzNFoXDTM2MTIxNDAwMjkz\nM1owcTELMAkGA1UEBhMCVVMxCzAJBgNVBAgTAkNBMRIwEAYDVQQHEwlTdW5ueXZh\nbGUxEzARBgNVBAoTCkdvb2dsZSBMTEMxFTATBgNVBAsTDEdvb2dsZSBDbG91ZDEV\nMBMGA1UEAxMMcm9vdC5hbGxveWRiMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE\nBpeQYqQUztuHcZ2yC0gnX9i4rx9kSgvItp7YGNOQY+L5EUKbE0fMNZh6i+1J9qTE\ngyJ6AkUE6IJ4o3speeJy4KNjMGEwDgYDVR0PAQH/BAQDAgEGMA8GA1UdEwEB/wQF\nMAMBAf8wHQYDVR0OBBYEFEDNVYeZ4Eudq8isShuUK5in5L52MB8GA1UdIwQYMBaA\nFEDNVYeZ4Eudq8isShuUK5in5L52MAoGCCqGSM49BAMCA0kAMEYCIQCjDqxOt+gr\nfrh7z8uImQWNi2UdfBZfXxjVhiEsmEBmVAIhAMAm2ZkuiBPwjAm8D43ol9wyjnSF\n8/Z2yQz4o+ZAClwy\n-----END CERTIFICATE-----\n"
+  },
   "clusterType": 1,
   "continuousBackupConfig": {
     "enabled": true,
@@ -3357,6 +3394,7 @@ X-Xss-Protection: 0
 GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/europe-west1/networkAttachments/${networkAttachmentID}
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Api-Version: 2026-11-01
 X-Goog-Request-Params: project=${projectId}&region=europe-west1&network_attachment=${networkAttachmentID}
 
 200 OK
@@ -3389,6 +3427,7 @@ X-Xss-Protection: 0
 DELETE https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/europe-west1/networkAttachments/${networkAttachmentID}
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Api-Version: 2026-11-01
 X-Goog-Request-Params: project=${projectId}&region=europe-west1&network_attachment=${networkAttachmentID}
 
 200 OK
@@ -3422,6 +3461,7 @@ X-Xss-Protection: 0
 GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/europe-west1/operations/${operationID}
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Api-Version: 2026-11-01
 X-Goog-Request-Params: project=${projectId}&region=europe-west1&operation=${operationID}
 
 200 OK
@@ -3628,204 +3668,6 @@ X-Xss-Protection: 0
 
 {
   "endTime": "2024-04-01T12:34:56.123456Z",
-  "error": {
-    "errors": [
-      {
-        "code": "RESOURCE_IN_USE_BY_ANOTHER_RESOURCE",
-        "message": "The network resource 'projects/${projectId}/global/networks/${networkID}' is already being used by 'projects/${projectId}/global/firewalls/${networkID}-ba5h4uquy4cktbsldj6ba2g3'"
-      }
-    ]
-  },
-  "httpErrorMessage": "BAD REQUEST",
-  "httpErrorStatusCode": 400,
-  "id": "000000000000000000000",
-  "insertTime": "2024-04-01T12:34:56.123456Z",
-  "kind": "compute#operation",
-  "name": "${operationID}",
-  "operationType": "delete",
-  "progress": 100,
-  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}",
-  "startTime": "2024-04-01T12:34:56.123456Z",
-  "status": "DONE",
-  "targetId": "${networkID}",
-  "targetLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
-  "user": "user@example.com"
-}
-
----
-
-GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}?alt=json
-Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
-
-200 OK
-Content-Type: application/json; charset=UTF-8
-Server: ESF
-Vary: Origin
-Vary: X-Origin
-Vary: Referer
-X-Content-Type-Options: nosniff
-X-Frame-Options: SAMEORIGIN
-X-Xss-Protection: 0
-
-{
-  "autoCreateSubnetworks": false,
-  "creationTimestamp": "2024-04-01T12:34:56.123456Z",
-  "id": "000000000000000000000",
-  "kind": "compute#network",
-  "name": "${networkID}",
-  "networkFirewallPolicyEnforcementOrder": "AFTER_CLASSIC_FIREWALL",
-  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
-  "selfLinkWithId": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}"
-}
-
----
-
-DELETE https://compute.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}?alt=json
-Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
-
-200 OK
-Content-Type: application/json; charset=UTF-8
-Server: ESF
-Vary: Origin
-Vary: X-Origin
-Vary: Referer
-X-Content-Type-Options: nosniff
-X-Frame-Options: SAMEORIGIN
-X-Xss-Protection: 0
-
-{
-  "id": "000000000000000000000",
-  "insertTime": "2024-04-01T12:34:56.123456Z",
-  "kind": "compute#operation",
-  "name": "${operationID}",
-  "operationType": "delete",
-  "progress": 0,
-  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}",
-  "startTime": "2024-04-01T12:34:56.123456Z",
-  "status": "RUNNING",
-  "targetId": "${networkID}",
-  "targetLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
-  "user": "user@example.com"
-}
-
----
-
-GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}?alt=json&prettyPrint=false
-User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
-
-200 OK
-Content-Type: application/json; charset=UTF-8
-Server: ESF
-Vary: Origin
-Vary: X-Origin
-Vary: Referer
-X-Content-Type-Options: nosniff
-X-Frame-Options: SAMEORIGIN
-X-Xss-Protection: 0
-
-{
-  "endTime": "2024-04-01T12:34:56.123456Z",
-  "error": {
-    "errors": [
-      {
-        "code": "RESOURCE_IN_USE_BY_ANOTHER_RESOURCE",
-        "message": "The network resource 'projects/${projectId}/global/networks/${networkID}' is already being used by 'projects/${projectId}/global/firewalls/${networkID}-ba5h4uquy4cktbsldj6ba2g3-v6'"
-      }
-    ]
-  },
-  "httpErrorMessage": "BAD REQUEST",
-  "httpErrorStatusCode": 400,
-  "id": "000000000000000000000",
-  "insertTime": "2024-04-01T12:34:56.123456Z",
-  "kind": "compute#operation",
-  "name": "${operationID}",
-  "operationType": "delete",
-  "progress": 100,
-  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}",
-  "startTime": "2024-04-01T12:34:56.123456Z",
-  "status": "DONE",
-  "targetId": "${networkID}",
-  "targetLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
-  "user": "user@example.com"
-}
-
----
-
-GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}?alt=json
-Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
-
-200 OK
-Content-Type: application/json; charset=UTF-8
-Server: ESF
-Vary: Origin
-Vary: X-Origin
-Vary: Referer
-X-Content-Type-Options: nosniff
-X-Frame-Options: SAMEORIGIN
-X-Xss-Protection: 0
-
-{
-  "autoCreateSubnetworks": false,
-  "creationTimestamp": "2024-04-01T12:34:56.123456Z",
-  "id": "000000000000000000000",
-  "kind": "compute#network",
-  "name": "${networkID}",
-  "networkFirewallPolicyEnforcementOrder": "AFTER_CLASSIC_FIREWALL",
-  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
-  "selfLinkWithId": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}"
-}
-
----
-
-DELETE https://compute.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}?alt=json
-Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
-
-200 OK
-Content-Type: application/json; charset=UTF-8
-Server: ESF
-Vary: Origin
-Vary: X-Origin
-Vary: Referer
-X-Content-Type-Options: nosniff
-X-Frame-Options: SAMEORIGIN
-X-Xss-Protection: 0
-
-{
-  "id": "000000000000000000000",
-  "insertTime": "2024-04-01T12:34:56.123456Z",
-  "kind": "compute#operation",
-  "name": "${operationID}",
-  "operationType": "delete",
-  "progress": 0,
-  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}",
-  "startTime": "2024-04-01T12:34:56.123456Z",
-  "status": "RUNNING",
-  "targetId": "${networkID}",
-  "targetLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
-  "user": "user@example.com"
-}
-
----
-
-GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}?alt=json&prettyPrint=false
-User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
-
-200 OK
-Content-Type: application/json; charset=UTF-8
-Server: ESF
-Vary: Origin
-Vary: X-Origin
-Vary: Referer
-X-Content-Type-Options: nosniff
-X-Frame-Options: SAMEORIGIN
-X-Xss-Protection: 0
-
-{
-  "endTime": "2024-04-01T12:34:56.123456Z",
   "id": "000000000000000000000",
   "insertTime": "2024-04-01T12:34:56.123456Z",
   "kind": "compute#operation",
@@ -3845,6 +3687,7 @@ X-Xss-Protection: 0
 GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/europe-west1/networkAttachments/${networkAttachmentID}
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Api-Version: 2026-11-01
 X-Goog-Request-Params: project=${projectId}&region=europe-west1&network_attachment=${networkAttachmentID}
 
 200 OK
@@ -3877,6 +3720,7 @@ X-Xss-Protection: 0
 DELETE https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/europe-west1/networkAttachments/${networkAttachmentID}
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Api-Version: 2026-11-01
 X-Goog-Request-Params: project=${projectId}&region=europe-west1&network_attachment=${networkAttachmentID}
 
 200 OK
@@ -3910,6 +3754,7 @@ X-Xss-Protection: 0
 GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/europe-west1/operations/${operationID}
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Api-Version: 2026-11-01
 X-Goog-Request-Params: project=${projectId}&region=europe-west1&operation=${operationID}
 
 200 OK
@@ -4101,6 +3946,64 @@ X-Xss-Protection: 0
 
 ---
 
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "autoCreateSubnetworks": false,
+  "creationTimestamp": "2024-04-01T12:34:56.123456Z",
+  "id": "000000000000000000000",
+  "kind": "compute#network",
+  "name": "${networkID}",
+  "networkFirewallPolicyEnforcementOrder": "AFTER_CLASSIC_FIREWALL",
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
+  "selfLinkWithId": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}"
+}
+
+---
+
+DELETE https://compute.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "id": "000000000000000000000",
+  "insertTime": "2024-04-01T12:34:56.123456Z",
+  "kind": "compute#operation",
+  "name": "${operationID}",
+  "operationType": "delete",
+  "progress": 0,
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}",
+  "startTime": "2024-04-01T12:34:56.123456Z",
+  "status": "RUNNING",
+  "targetId": "${networkID}",
+  "targetLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
+  "user": "user@example.com"
+}
+
+---
+
 GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}?alt=json&prettyPrint=false
 User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
@@ -4120,7 +4023,7 @@ X-Xss-Protection: 0
     "errors": [
       {
         "code": "RESOURCE_IN_USE_BY_ANOTHER_RESOURCE",
-        "message": "The network resource 'projects/${projectId}/global/networks/${networkID}' is already being used by 'projects/${projectId}/global/firewalls/${networkID}-ba5h4uquy4cktbsldj6ba2g3'"
+        "message": "The network resource 'projects/${projectId}/global/networks/${networkID}' is already being used by 'projects/${projectId}/global/firewalls/${networkID}-ba5h4uquy4cktbsldj6ba2g3-v6'"
       }
     ]
   },

@@ -12,7 +12,9 @@ metadata:
   name: alloydbcluster-${uniqueId}
   namespace: ${uniqueId}
 spec:
-  displayName: updated-psc-cluster
+  continuousBackupConfig:
+    enabled: true
+    recoveryWindowDays: 7
   initialUser:
     password:
       value: postgres

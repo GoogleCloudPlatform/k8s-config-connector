@@ -154,6 +154,34 @@ func TestValuesCompatible(t *testing.T) {
 			diffPath: "spec.pscInstanceConfig.pscInterfaceConfigs",
 			want:     false,
 		},
+		{
+			name:        "plural Refs slice rejects unknown placeholder",
+			foundVal:    []any{"${unexpectedPlaceholder}"},
+			expectedVal: []any{map[string]any{"external": "proj-b"}},
+			createVal:   []any{map[string]any{"external": "proj-a"}},
+			diffPath:    "spec.x.fooRefs",
+			want:        false,
+		},
+		{
+			name: "slice of structs with nested Ref rejects unknown placeholder",
+			foundVal: []any{
+				map[string]any{
+					"networkAttachmentResource": "projects/${projectId}/regions/europe-west1/networkAttachments/${unexpectedPlaceholder}",
+				},
+			},
+			expectedVal: []any{
+				map[string]any{
+					"networkAttachmentResourceRef": map[string]any{"name": "na-2-${uniqueId}"},
+				},
+			},
+			createVal: []any{
+				map[string]any{
+					"networkAttachmentResourceRef": map[string]any{"name": "na-${uniqueId}"},
+				},
+			},
+			diffPath: "spec.pscInstanceConfig.pscInterfaceConfigs",
+			want:     false,
+		},
 	}
 
 	for _, tc := range tests {

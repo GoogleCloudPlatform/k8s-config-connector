@@ -20,7 +20,9 @@ spec:
   location: us-central1
   projectRef:
     external: ${projectId}
-  displayName: updated-psc-cluster
+  continuousBackupConfig:
+    enabled: true
+    recoveryWindowDays: 7
   pscConfig:
     pscEnabled: true
   initialUser:

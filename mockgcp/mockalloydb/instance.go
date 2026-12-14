@@ -214,12 +214,18 @@ func (s *AlloyDBAdminV1) refreshPSCStatus(ctx context.Context, name *instanceNam
 
 func (s *AlloyDBAdminV1) setInstanceFields(ctx context.Context, name *instanceName, obj *pb.Instance) {
 	// Set default values to optional fields when unset.
+	if obj.ActivationPolicy == pb.Instance_ACTIVATION_POLICY_UNSPECIFIED {
+		obj.ActivationPolicy = pb.Instance_ALWAYS
+	}
 	if obj.ClientConnectionConfig == nil {
 		obj.ClientConnectionConfig = &pb.Instance_ClientConnectionConfig{
 			SslConfig: &pb.SslConfig{
 				SslMode: pb.SslConfig_ENCRYPTED_ONLY,
 			},
 		}
+	}
+	if obj.GcaConfig == nil {
+		obj.GcaConfig = &pb.GCAInstanceConfig{}
 	}
 	if obj.GeminiConfig == nil {
 		obj.GeminiConfig = &pb.GeminiInstanceConfig{}

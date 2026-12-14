@@ -252,7 +252,7 @@ X-Xss-Protection: 0
 
 ---
 
-PATCH https://alloydb.googleapis.com/v1beta/projects/${projectId}/locations/us-central1/clusters/alloydbcluster${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=displayName
+PATCH https://alloydb.googleapis.com/v1beta/projects/${projectId}/locations/us-central1/clusters/alloydbcluster${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=continuousBackupConfig
 Content-Type: application/json
 
 {
@@ -283,10 +283,9 @@ Content-Type: application/json
   "clusterType": 1,
   "continuousBackupConfig": {
     "enabled": true,
-    "recoveryWindowDays": 14
+    "recoveryWindowDays": 7
   },
   "databaseVersion": 6,
-  "displayName": "updated-psc-cluster",
   "initialUser": {
     "password": "postgres",
     "user": "postgres"
@@ -381,7 +380,7 @@ X-Xss-Protection: 0
     "clusterType": "PRIMARY",
     "continuousBackupConfig": {
       "enabled": true,
-      "recoveryWindowDays": 14
+      "recoveryWindowDays": 7
     },
     "continuousBackupInfo": {
       "enabledTime": "2024-04-01T12:34:56.123456Z",
@@ -469,7 +468,7 @@ X-Xss-Protection: 0
   "clusterType": 1,
   "continuousBackupConfig": {
     "enabled": true,
-    "recoveryWindowDays": 14
+    "recoveryWindowDays": 7
   },
   "continuousBackupInfo": {
     "enabledTime": "2024-04-01T12:34:56.123456Z",

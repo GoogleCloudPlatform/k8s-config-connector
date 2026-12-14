@@ -361,6 +361,9 @@ func (a *instanceAdapter) Update(ctx context.Context, updateOp *directbase.Updat
 		Paths: updatePaths,
 	}
 	desiredPb := AlloyDBInstanceSpec_ToProto(mapCtx, &desired.Spec)
+	if mapCtx.Err() != nil {
+		return mapCtx.Err()
+	}
 	desiredPb.Labels = desiredLabels
 	desiredPb.Name = a.id.String()
 	req := &alloydbpb.UpdateInstanceRequest{

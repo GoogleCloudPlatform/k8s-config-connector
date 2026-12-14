@@ -89,9 +89,9 @@
 >   "subscriptionType": 1,
 243,244c255
 < # Phase: UPDATE
-< PATCH https://alloydb.googleapis.com/v1beta/projects/${projectId}/locations/us-central1/clusters/alloydbcluster${uniqueId}?alt=json&updateMask=displayName
+< PATCH https://alloydb.googleapis.com/v1beta/projects/${projectId}/locations/us-central1/clusters/alloydbcluster${uniqueId}?alt=json&updateMask=continuousBackupConfig
 ---
-> PATCH https://alloydb.googleapis.com/v1beta/projects/${projectId}/locations/us-central1/clusters/alloydbcluster${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=displayName
+> PATCH https://alloydb.googleapis.com/v1beta/projects/${projectId}/locations/us-central1/clusters/alloydbcluster${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=continuousBackupConfig
 249a261
 >     "enabled": false,
 256,262c268,274
@@ -116,7 +116,7 @@
 >   "clusterType": 1,
 275a288
 >   "databaseVersion": 6,
-284c297,302
+283c296,301
 <   }
 ---
 >   },
@@ -125,21 +125,21 @@
 >     "pscEnabled": true
 >   },
 >   "reconciling": false
-312c330
+311c329
 < GET https://alloydb.googleapis.com/v1beta/projects/${projectId}/locations/us-central1/operations/${operationID}?alt=json
 ---
 > GET https://alloydb.googleapis.com/v1beta/projects/${projectId}/locations/us-central1/operations/${operationID}
-396a415,418
+395a414,417
 >     "pscConfig": {
 >       "pscEnabled": true,
 >       "serviceOwnedProjectNumber": "123456789"
 >     },
-408c430,431
+407c429,430
 < GET https://alloydb.googleapis.com/v1beta/projects/${projectId}/locations/us-central1/clusters/alloydbcluster${uniqueId}?alt=json
 ---
 > # Phase: DELETE
 > GET https://alloydb.googleapis.com/v1beta/projects/${projectId}/locations/us-central1/clusters/alloydbcluster${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-431,437c454,460
+430,436c453,459
 <         "MONDAY",
 <         "TUESDAY",
 <         "WEDNESDAY",
@@ -155,15 +155,15 @@
 >         5,
 >         6,
 >         7
-446c469
+445c468
 <   "clusterType": "PRIMARY",
 ---
 >   "clusterType": 1,
-454c477
+453c476
 <       "encryptionType": "GOOGLE_DEFAULT_ENCRYPTION"
 ---
 >       "encryptionType": 1
-457,463c480,486
+456,462c479,485
 <       "MONDAY",
 <       "TUESDAY",
 <       "WEDNESDAY",
@@ -179,31 +179,31 @@
 >       5,
 >       6,
 >       7
-467c490
+466c489
 <   "databaseVersion": "POSTGRES_18",
 ---
 >   "databaseVersion": 6,
-472c495
+471c494
 <     "encryptionType": "GOOGLE_DEFAULT_ENCRYPTION"
 ---
 >     "encryptionType": 1
-479a503,506
+478a502,505
 >   "pscConfig": {
 >     "pscEnabled": true,
 >     "serviceOwnedProjectNumber": "123456789"
 >   },
-482,483c509,510
+481,482c508,509
 <   "state": "READY",
 <   "subscriptionType": "STANDARD",
 ---
 >   "state": 1,
 >   "subscriptionType": 1,
-490,491c517
+489,490c516
 < # Phase: DELETE
 < DELETE https://alloydb.googleapis.com/v1beta/projects/${projectId}/locations/us-central1/clusters/alloydbcluster${uniqueId}?alt=json
 ---
 > DELETE https://alloydb.googleapis.com/v1beta/projects/${projectId}/locations/us-central1/clusters/alloydbcluster${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-519c545
+518c544
 < GET https://alloydb.googleapis.com/v1beta/projects/${projectId}/locations/us-central1/operations/${operationID}?alt=json
 ---
 > GET https://alloydb.googleapis.com/v1beta/projects/${projectId}/locations/us-central1/operations/${operationID}

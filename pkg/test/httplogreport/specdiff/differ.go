@@ -1113,6 +1113,15 @@ func containsPlaceholder(v any) bool {
 	return false
 }
 
+// knownNonUniquePlaceholders lists HTTP log normalizer placeholders that erase
+// the distinct resource identity from create.yaml / update.yaml references
+// (unlike ${uniqueId} and ${projectId}, which appear verbatim in fixture YAML).
+var knownNonUniquePlaceholders = map[string]bool{
+	"projectNumber":       true,
+	"networkID":           true,
+	"networkAttachmentID": true,
+}
+
 func containsNonUniquePlaceholder(s string) bool {
 	rest := s
 	for {
@@ -1127,7 +1136,7 @@ func containsNonUniquePlaceholder(s string) bool {
 		}
 		token := rest[:end]
 		rest = rest[end+1:]
-		if token != "uniqueId" && token != "projectId" {
+		if knownNonUniquePlaceholders[token] {
 			return true
 		}
 	}
