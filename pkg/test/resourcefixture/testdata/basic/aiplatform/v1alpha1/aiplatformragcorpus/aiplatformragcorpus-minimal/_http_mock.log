@@ -44,7 +44,7 @@ OK
   "response": {
     "@type": "type.googleapis.com/google.cloud.aiplatform.v1.RagCorpus",
     "displayName": "ragcorpus-min-${uniqueId}",
-    "name": "projects/${projectNumber}/locations/us-central1/ragCorpora/763118244281188352",
+    "name": "projects/${projectNumber}/locations/us-central1/ragCorpora/2111858371748429824",
     "vectorDbConfig": {
       "ragEmbeddingModelConfig": {
         "vertexPredictionEndpoint": {
@@ -61,7 +61,7 @@ OK
 GRPC /google.cloud.aiplatform.v1.VertexRagDataService/GetRagCorpus
 
 {
-  "name": "projects/${projectId}/locations/us-central1/ragCorpora/763118244281188352"
+  "name": "projects/${projectId}/locations/us-central1/ragCorpora/2111858371748429824"
 }
 
 OK
@@ -72,7 +72,7 @@ OK
   },
   "createTime": "2024-04-01T12:34:56.123456Z",
   "displayName": "ragcorpus-min-${uniqueId}",
-  "name": "projects/${projectId}/locations/us-central1/ragCorpora/763118244281188352",
+  "name": "projects/${projectId}/locations/us-central1/ragCorpora/2111858371748429824",
   "updateTime": "2024-04-01T12:34:56.123456Z",
   "vectorDbConfig": {
     "ragEmbeddingModelConfig": {
@@ -88,7 +88,7 @@ OK
 GRPC /google.cloud.aiplatform.v1.VertexRagDataService/DeleteRagCorpus
 
 {
-  "name": "projects/${projectId}/locations/us-central1/ragCorpora/763118244281188352"
+  "name": "projects/${projectId}/locations/us-central1/ragCorpora/2111858371748429824"
 }
 
 OK
