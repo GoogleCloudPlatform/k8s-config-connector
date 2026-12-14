@@ -34,13 +34,14 @@ cd ${REPO_ROOT}/dev/tools/controllerbuilder
 ${CONTROLLERBUILDER} generate-types \
   --service google.cloud.securitycenter.v1 \
   --api-version securitycenter.cnrm.cloud.google.com/v1alpha1 \
-  --resource SecurityCenterMuteConfig:MuteConfig \
   --resource SecurityCenterBigQueryExport:BigQueryExport
 
 ${CONTROLLERBUILDER} generate-types \
   --service google.cloud.securitycenter.v1 \
   --api-version securitycenter.cnrm.cloud.google.com/v1alpha1 \
+  --include-skipped-output \
   --prepopulate-resource \
+  --resource SecurityCenterMuteConfig:MuteConfig \
   --resource SecuritycenterEventThreatDetectionCustomModule:EventThreatDetectionCustomModule \
   --resource SecuritycenterSecurityHealthAnalyticsCustomModule:SecurityHealthAnalyticsCustomModule
 
@@ -55,6 +56,7 @@ ${CONTROLLERBUILDER} generate-types \
 ${CONTROLLERBUILDER} generate-identity \
   --service google.cloud.securitycenter.v1 \
   --api-version securitycenter.cnrm.cloud.google.com/v1alpha1 \
+  --resource SecurityCenterMuteConfig:MuteConfig \
   --resource SecuritycenterEventThreatDetectionCustomModule:EventThreatDetectionCustomModule \
   --resource SecuritycenterSecurityHealthAnalyticsCustomModule:SecurityHealthAnalyticsCustomModule
 

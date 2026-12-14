@@ -92,3 +92,13 @@
   4. Executed `hack/compare-mock` to generate `_http_mock.log` files for both `securitycenterresourcevalueconfig-minimal` and `securitycenterresourcevalueconfig-maximal`.
   5. Verified zero log discrepancies with `TestGoldenLogAlignment` and verified all 12 fixtures passed `./dev/ci/presubmits/tests-e2e-fixtures-suite securitycenter`.
 
+### [2026-12-14] SecurityCenterMuteConfig Greenfield Step 1a Deterministic Prepopulation
+- **Context**: Re-running deterministic generation for `SecurityCenterMuteConfig` to prepopulate direct KRM types, identity, reference, and `judgement_queue.yaml` entries.
+- **Problem**: `SecurityCenterMuteConfig` had been scaffolded prior to deterministic generation tooling (`--prepopulate-resource`, `generate-identity`, `judgement_queue.yaml`), so it used legacy handwritten identity and lacked judgement queue tracking and proto source annotations.
+- **Solution**:
+  1. Configured `apis/securitycenter/generate.sh` to include `SecurityCenterMuteConfig:MuteConfig` in both `generate-types` (with `--include-skipped-output --prepopulate-resource`) and `generate-identity`.
+  2. Regenerated types and identity, replacing handwritten `_identity.go` and `_reference.go` with deterministic `securitycentermuteconfig_identity.generated.go` and `securitycentermuteconfig_reference.generated.go`.
+  3. Prepopulated `apis/securitycenter/judgement_queue.yaml` with open entries (`untriaged-bulk-generation`, `identity-multi-pattern`, and `deprecated-field`).
+  4. Preserved existing handwritten identity tests in `securitycentermuteconfig_identity_test.go` and verified against mock E2E fixtures and apichecks.
+- **Impact**: Brings `SecurityCenterMuteConfig` fully into compliance with the modern Greenfield deterministic pipeline, enabling clean Step 1b judgement queue triage.
+
