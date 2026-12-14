@@ -473,7 +473,7 @@ func IsNonRetryableError(err error) bool {
 		}
 		for _, item := range ge.Errors {
 			switch item.Reason {
-			case "invalid", "invalidParameter", "required":
+			case "invalid", "invalidParameter", "required", "badRequest":
 				return true
 			}
 		}

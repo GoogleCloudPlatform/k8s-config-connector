@@ -357,6 +357,17 @@ func TestIsNonRetryableError(t *testing.T) {
 			want: true,
 		},
 		{
+			name: "googleapi.Error 400 Bad Request with badRequest reason in Errors",
+			err: &googleapi.Error{
+				Code:    400,
+				Message: "bad request",
+				Errors: []googleapi.ErrorItem{
+					{Reason: "badRequest"},
+				},
+			},
+			want: true,
+		},
+		{
 			name: "googleapi.Error 400 Bad Request with non-matching reason in Errors",
 			err: &googleapi.Error{
 				Code:    400,
