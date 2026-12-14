@@ -510,11 +510,11 @@ func ManagedKafkaConnectorSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *k
 	out.Configs = in.Configs
 	return out
 }
-func ManagedKafkaConsumerGroupSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ConsumerGroup) *krmmanagedkafkav1alpha1.ManagedKafkaConsumerGroupSpec {
+func ManagedKafkaConsumerGroupObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ConsumerGroup) *krmmanagedkafkav1alpha1.ManagedKafkaConsumerGroupObservedState {
 	if in == nil {
 		return nil
 	}
-	out := &krmmanagedkafkav1alpha1.ManagedKafkaConsumerGroupSpec{}
+	out := &krmmanagedkafkav1alpha1.ManagedKafkaConsumerGroupObservedState{}
 	// MISSING: Name
 	if in.Topics != nil {
 		out.Topics = make(map[string]krmmanagedkafkav1alpha1.ConsumerTopicMetadata, len(in.Topics))
@@ -526,7 +526,7 @@ func ManagedKafkaConsumerGroupSpec_v1alpha1_FromProto(mapCtx *direct.MapContext,
 	}
 	return out
 }
-func ManagedKafkaConsumerGroupSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmmanagedkafkav1alpha1.ManagedKafkaConsumerGroupSpec) *pb.ConsumerGroup {
+func ManagedKafkaConsumerGroupObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmmanagedkafkav1alpha1.ManagedKafkaConsumerGroupObservedState) *pb.ConsumerGroup {
 	if in == nil {
 		return nil
 	}
@@ -538,6 +538,22 @@ func ManagedKafkaConsumerGroupSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, i
 			out.Topics[k] = ConsumerTopicMetadata_v1alpha1_ToProto(mapCtx, &v)
 		}
 	}
+	return out
+}
+func ManagedKafkaConsumerGroupSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ConsumerGroup) *krmmanagedkafkav1alpha1.ManagedKafkaConsumerGroupSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krmmanagedkafkav1alpha1.ManagedKafkaConsumerGroupSpec{}
+	// MISSING: Name
+	return out
+}
+func ManagedKafkaConsumerGroupSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmmanagedkafkav1alpha1.ManagedKafkaConsumerGroupSpec) *pb.ConsumerGroup {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ConsumerGroup{}
+	// MISSING: Name
 	return out
 }
 func ManagedKafkaSchemaConfigSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *schemaregistrypb.SchemaConfig) *krmmanagedkafkav1alpha1.ManagedKafkaSchemaConfigSpec {
