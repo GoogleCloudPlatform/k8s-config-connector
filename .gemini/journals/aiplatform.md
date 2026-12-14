@@ -724,6 +724,40 @@
      - Ran `hack/compare-mock "fixtures/aiplatformmetadataschema"` and verified that both minimal and maximal fixtures match authentic `_http.log` with 0 diff on target resource requests.
      - Confirmed `TestGoldenLogAlignment` and presubmit `./dev/ci/presubmits/tests-e2e-fixtures-suite aiplatform` pass cleanly.
 
+### 2026-12-13 Implementing Greenfield Direct Controller, Fuzzer, and E2E Fixtures for AIPlatformAgentAnomalyDetectionScope
+- **Context**: Implementing Greenfield direct controller, fuzzer, and E2E basic test fixtures for `AIPlatformAgentAnomalyDetectionScope` under `pkg/controller/direct/aiplatform/` (Issue #17366).
+- **Implementation & Learnings**:
+  1. **Go Client Library & Protobuf Unvendoring**:
+     - Upstream PR `googleapis/google-cloud-go#21151` removed `skip_generate: true` for `cloud.google.com/go/aiplatform`. Updated `cloud.google.com/go/aiplatform` to commit `e9bcb06e` in `go.mod` and `mockgcp/go.mod`, acquiring `AgentAnomalyDetectionClient` and `AgentAnomalyDetectionScope`.
+     - Because `cloud.google.com/go/aiplatform/apiv1beta1/aiplatformpb` now contains `OnlineEvaluator`, the temporary vendored proto package in `pkg/controller/direct/aiplatform/pb` caused a duplicate protobuf file registration panic (`google/cloud/aiplatform/v1beta1/online_evaluator.proto is already registered`). Migrated `AIPlatformOnlineEvaluator` to official `cloud.google.com/go/aiplatform/apiv1beta1/aiplatformpb` and removed the vendored `pkg/controller/direct/aiplatform/pb` directory.
+  2. **Deterministic Controller & Fuzzer Generation**:
+     - Ran one-shot `controllerbuilder generate-controller` and `generate-fuzzer` with `--prepopulate-resource`.
+     - Implemented mappers in `aiplatformagentanomalydetectionscope_mapper.go` supporting `LogBucketRefs`, `ObservabilityBucketRefs`, and `EncryptionSpec`.
+     - Verified fuzzer roundtripping with `FOCUS=AIPlatformAgentAnomalyDetectionScope go test -v ./pkg/fuzztesting/fuzztests -run TestFocusedMappers` covering 100% of Spec and Status fields.
+     - Registered `AIPlatformAgentAnomalyDetectionScope` with `ReconcilerTypeDirect` in `pkg/controller/resourceconfig/static_config.go`.
+  3. **Multi-Region REP Endpoint**:
+     - Real GCP validates that `AgentAnomalyDetectionScope` only supports multi-regions `us` and `eu`.
+     - Multi-region gRPC endpoints in Vertex AI use `aiplatform.<location>.rep.googleapis.com:443`. Updated `client()` in `aiplatformagentanomalydetectionscope_controller.go` to route `us` and `eu` to `aiplatform.<location>.rep.googleapis.com:443`.
+  4. **Immutability & Fixtures**:
+     - `AgentAnomalyDetectionScope` has no `Update` RPC in GCP API; the controller rejects spec modifications and only performs status refresh.
+     - Created minimal and maximal fixtures covering all spec fields (`displayName`, `autoEnroll`, `encryptionSpec.kmsKeyRef`, `logBucketRefs`, `observabilityBucketRefs`).
+     - Real GCP observation: In `cnrm-barni-4`, `observability_buckets` in location `us` requires `projects/cnrm-barni-4/locations/us/buckets/_Trace`, but only one `_Trace` bucket is permitted per GCP project and was previously provisioned in `us-central1`. Phase 3 MockGCP will simulate the location `us` `_Trace` bucket and golden logs.
+
+### 2026-12-14 Implementing MockGCP and Alignment for AIPlatformAgentAnomalyDetectionScope
+- **Context**: Implementing MockGCP service and aligning logs with real GCP for `AIPlatformAgentAnomalyDetectionScope` (Issue #18301).
+- **Implementation & Learnings**:
+  1. **Mock Service Implementation**:
+     - `cloud.google.com/go/aiplatform/apiv1/aiplatformpb` provides `AgentAnomalyDetectionServiceServer` with `CreateAgentAnomalyDetectionScope`, `GetAgentAnomalyDetectionScope`, `DeleteAgentAnomalyDetectionScope`, and `ListAgentAnomalyDetectionScopes`.
+     - Implemented `agentAnomalyDetectionService` in `mockgcp/mockaiplatform/agentanomalydetectionscope.go` and registered it on gRPC and HTTP mux in `mockgcp/mockaiplatform/service.go`.
+     - Handled `CreateAgentAnomalyDetectionScope` LRO creation and metadata (`CreateAgentAnomalyDetectionScopeOperationMetadata`), setting `state: ACTIVE` on the persisted object while leaving LRO result state unspecified matching real GCP.
+     - Implemented `DeleteAgentAnomalyDetectionScope` returning `DeleteOperationMetadata` and an empty response via LRO.
+     - Formatted NotFound error messages matching real GCP: `Detection Scope [project number: %d, detection scope id: %s] is not found.`.
+  2. **Test Harness & Alignment**:
+     - Added `AIPlatformAgentAnomalyDetectionScope` to mock allowlist in `config/tests/samples/create/harness.go`.
+     - Generated `_http_mock.log` for both `aiplatformagentanomalydetectionscope-minimal` and `aiplatformagentanomalydetectionscope-maximal` via `hack/compare-mock`.
+     - Confirmed `TestGoldenLogAlignment` passes with 0 errors across all fixtures, and the entire `tests-e2e-fixtures-suite aiplatform` (53 tests) passes hermetically.
+
+
 
 
 

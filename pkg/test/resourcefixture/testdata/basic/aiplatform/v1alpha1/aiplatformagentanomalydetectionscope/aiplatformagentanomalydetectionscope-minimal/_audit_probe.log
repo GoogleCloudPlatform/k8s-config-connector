@@ -1,0 +1,14 @@
+GET https://logging.googleapis.com/v2/projects/${projectId}/locations/us/buckets/logginglogbucket-${uniqueId}?alt=json
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "analyticsEnabled": true,
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "lifecycleState": "ACTIVE",
+  "name": "projects/${projectId}/locations/us/buckets/logginglogbucket-${uniqueId}",
+  "retentionDays": 30,
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}

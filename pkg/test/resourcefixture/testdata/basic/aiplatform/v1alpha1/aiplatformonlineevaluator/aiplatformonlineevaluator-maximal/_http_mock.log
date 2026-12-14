@@ -133,7 +133,7 @@ OK
   "done": true,
   "name": "projects/${projectNumber}/locations/us-central1/operations/${operationID}",
   "response": {
-    "@type": "type.googleapis.com/google.cloud.aiplatform.v1beta1.onlineevaluator.OnlineEvaluator",
+    "@type": "type.googleapis.com/google.cloud.aiplatform.v1beta1.OnlineEvaluator",
     "agentResource": "projects/${projectId}/locations/us-central1/reasoningEngines/${reasoningEngineID}",
     "cloudObservability": {
       "openTelemetry": {
@@ -314,7 +314,7 @@ OK
   "done": true,
   "name": "projects/${projectNumber}/locations/us-central1/operations/${operationID}",
   "response": {
-    "@type": "type.googleapis.com/google.cloud.aiplatform.v1beta1.onlineevaluator.OnlineEvaluator",
+    "@type": "type.googleapis.com/google.cloud.aiplatform.v1beta1.OnlineEvaluator",
     "agentResource": "projects/${projectId}/locations/us-central1/reasoningEngines/${reasoningEngineID}",
     "cloudObservability": {
       "openTelemetry": {
