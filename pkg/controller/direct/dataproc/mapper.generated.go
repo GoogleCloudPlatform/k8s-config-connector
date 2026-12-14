@@ -48,6 +48,24 @@ func AcceleratorConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdatapr
 	out.AcceleratorCount = direct.ValueOf(in.AcceleratorCount)
 	return out
 }
+func AcceleratorConfig_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.AcceleratorConfig) *krmdataprocv1beta1.AcceleratorConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krmdataprocv1beta1.AcceleratorConfig{}
+	out.AcceleratorTypeURI = direct.LazyPtr(in.GetAcceleratorTypeUri())
+	out.AcceleratorCount = direct.LazyPtr(in.GetAcceleratorCount())
+	return out
+}
+func AcceleratorConfig_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmdataprocv1beta1.AcceleratorConfig) *pb.AcceleratorConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.AcceleratorConfig{}
+	out.AcceleratorTypeUri = direct.ValueOf(in.AcceleratorTypeURI)
+	out.AcceleratorCount = direct.ValueOf(in.AcceleratorCount)
+	return out
+}
 
 /* found existing non-generated mapping function "AutotuningConfig_v1alpha1_FromProto", skipping
 func AutotuningConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.AutotuningConfig) *krmdataprocv1alpha1.AutotuningConfig {
@@ -72,6 +90,24 @@ found existing non-generated mapping function "AutotuningConfig_v1alpha1_ToProto
 		return out
 	}
 */
+func AuxiliaryNodeGroup_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.AuxiliaryNodeGroup) *krmdataprocv1beta1.AuxiliaryNodeGroup {
+	if in == nil {
+		return nil
+	}
+	out := &krmdataprocv1beta1.AuxiliaryNodeGroup{}
+	out.NodeGroup = NodeGroup_v1beta1_FromProto(mapCtx, in.GetNodeGroup())
+	out.NodeGroupID = direct.LazyPtr(in.GetNodeGroupId())
+	return out
+}
+func AuxiliaryNodeGroup_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmdataprocv1beta1.AuxiliaryNodeGroup) *pb.AuxiliaryNodeGroup {
+	if in == nil {
+		return nil
+	}
+	out := &pb.AuxiliaryNodeGroup{}
+	out.NodeGroup = NodeGroup_v1beta1_ToProto(mapCtx, in.NodeGroup)
+	out.NodeGroupId = direct.ValueOf(in.NodeGroupID)
+	return out
+}
 func BasicAutoscalingAlgorithm_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.BasicAutoscalingAlgorithm) *krmdataprocv1beta1.BasicAutoscalingAlgorithm {
 	if in == nil {
 		return nil
@@ -300,7 +336,7 @@ func ClusterConfig_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.ClusterCo
 	out.EndpointConfig = ClusterEndpointConfig_v1beta1_FromProto(mapCtx, in.GetEndpointConfig())
 	out.MetastoreConfig = ClusterMetastoreConfig_v1beta1_FromProto(mapCtx, in.GetMetastoreConfig())
 	out.DataprocMetricConfig = ClusterDataprocMetricConfig_v1beta1_FromProto(mapCtx, in.GetDataprocMetricConfig())
-	// MISSING: AuxiliaryNodeGroups
+	out.AuxiliaryNodeGroups = direct.Slice_FromProto(mapCtx, in.AuxiliaryNodeGroups, AuxiliaryNodeGroup_v1beta1_FromProto)
 	return out
 }
 */
@@ -332,7 +368,7 @@ found existing non-generated mapping function "ClusterConfig_v1beta1_ToProto", s
 		out.EndpointConfig = ClusterEndpointConfig_v1beta1_ToProto(mapCtx, in.EndpointConfig)
 		out.MetastoreConfig = ClusterMetastoreConfig_v1beta1_ToProto(mapCtx, in.MetastoreConfig)
 		out.DataprocMetricConfig = ClusterDataprocMetricConfig_v1beta1_ToProto(mapCtx, in.DataprocMetricConfig)
-		// MISSING: AuxiliaryNodeGroups
+		out.AuxiliaryNodeGroups = direct.Slice_ToProto(mapCtx, in.AuxiliaryNodeGroups, AuxiliaryNodeGroup_v1beta1_ToProto)
 		return out
 	}
 */
@@ -1974,6 +2010,32 @@ func DiskConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdataprocv1alp
 	out.BootDiskProvisionedThroughput = in.BootDiskProvisionedThroughput
 	return out
 }
+func DiskConfig_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.DiskConfig) *krmdataprocv1beta1.DiskConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krmdataprocv1beta1.DiskConfig{}
+	out.BootDiskType = direct.LazyPtr(in.GetBootDiskType())
+	out.BootDiskSizeGB = direct.LazyPtr(in.GetBootDiskSizeGb())
+	out.NumLocalSsds = direct.LazyPtr(in.GetNumLocalSsds())
+	out.LocalSsdInterface = direct.LazyPtr(in.GetLocalSsdInterface())
+	out.BootDiskProvisionedIops = in.BootDiskProvisionedIops
+	out.BootDiskProvisionedThroughput = in.BootDiskProvisionedThroughput
+	return out
+}
+func DiskConfig_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmdataprocv1beta1.DiskConfig) *pb.DiskConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.DiskConfig{}
+	out.BootDiskType = direct.ValueOf(in.BootDiskType)
+	out.BootDiskSizeGb = direct.ValueOf(in.BootDiskSizeGB)
+	out.NumLocalSsds = direct.ValueOf(in.NumLocalSsds)
+	out.LocalSsdInterface = direct.ValueOf(in.LocalSsdInterface)
+	out.BootDiskProvisionedIops = in.BootDiskProvisionedIops
+	out.BootDiskProvisionedThroughput = in.BootDiskProvisionedThroughput
+	return out
+}
 
 /* found existing non-generated mapping function "DriverSchedulingConfig_v1alpha1_FromProto", skipping
 func DriverSchedulingConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DriverSchedulingConfig) *krmdataprocv1alpha1.DriverSchedulingConfig {
@@ -2460,6 +2522,48 @@ func InstanceGroupConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdata
 	out.StartupConfig = StartupConfig_v1alpha1_ToProto(mapCtx, in.StartupConfig)
 	return out
 }
+func InstanceGroupConfig_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.InstanceGroupConfig) *krmdataprocv1beta1.InstanceGroupConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krmdataprocv1beta1.InstanceGroupConfig{}
+	out.NumInstances = direct.LazyPtr(in.GetNumInstances())
+	// MISSING: InstanceNames
+	// MISSING: InstanceReferences
+	out.ImageURI = direct.LazyPtr(in.GetImageUri())
+	out.MachineTypeURI = direct.LazyPtr(in.GetMachineTypeUri())
+	out.DiskConfig = DiskConfig_v1beta1_FromProto(mapCtx, in.GetDiskConfig())
+	// MISSING: IsPreemptible
+	out.Preemptibility = direct.Enum_FromProto(mapCtx, in.GetPreemptibility())
+	// MISSING: ManagedGroupConfig
+	out.Accelerators = direct.Slice_FromProto(mapCtx, in.Accelerators, AcceleratorConfig_v1beta1_FromProto)
+	out.MinCPUPlatform = direct.LazyPtr(in.GetMinCpuPlatform())
+	out.MinNumInstances = direct.LazyPtr(in.GetMinNumInstances())
+	out.InstanceFlexibilityPolicy = InstanceFlexibilityPolicy_v1beta1_FromProto(mapCtx, in.GetInstanceFlexibilityPolicy())
+	out.StartupConfig = StartupConfig_v1beta1_FromProto(mapCtx, in.GetStartupConfig())
+	return out
+}
+func InstanceGroupConfig_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmdataprocv1beta1.InstanceGroupConfig) *pb.InstanceGroupConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.InstanceGroupConfig{}
+	out.NumInstances = direct.ValueOf(in.NumInstances)
+	// MISSING: InstanceNames
+	// MISSING: InstanceReferences
+	out.ImageUri = direct.ValueOf(in.ImageURI)
+	out.MachineTypeUri = direct.ValueOf(in.MachineTypeURI)
+	out.DiskConfig = DiskConfig_v1beta1_ToProto(mapCtx, in.DiskConfig)
+	// MISSING: IsPreemptible
+	out.Preemptibility = direct.Enum_ToProto[pb.InstanceGroupConfig_Preemptibility](mapCtx, in.Preemptibility)
+	// MISSING: ManagedGroupConfig
+	out.Accelerators = direct.Slice_ToProto(mapCtx, in.Accelerators, AcceleratorConfig_v1beta1_ToProto)
+	out.MinCpuPlatform = direct.ValueOf(in.MinCPUPlatform)
+	out.MinNumInstances = direct.ValueOf(in.MinNumInstances)
+	out.InstanceFlexibilityPolicy = InstanceFlexibilityPolicy_v1beta1_ToProto(mapCtx, in.InstanceFlexibilityPolicy)
+	out.StartupConfig = StartupConfig_v1beta1_ToProto(mapCtx, in.StartupConfig)
+	return out
+}
 func InstanceGroupConfigObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InstanceGroupConfig) *krmdataprocv1alpha1.InstanceGroupConfigObservedState {
 	if in == nil {
 		return nil
@@ -2742,6 +2846,28 @@ func ManagedGroupConfigObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext,
 	out.InstanceTemplateName = direct.ValueOf(in.InstanceTemplateName)
 	out.InstanceGroupManagerName = direct.ValueOf(in.InstanceGroupManagerName)
 	out.InstanceGroupManagerUri = direct.ValueOf(in.InstanceGroupManagerURI)
+	return out
+}
+func NodeGroup_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.NodeGroup) *krmdataprocv1beta1.NodeGroup {
+	if in == nil {
+		return nil
+	}
+	out := &krmdataprocv1beta1.NodeGroup{}
+	out.Name = direct.LazyPtr(in.GetName())
+	out.Roles = direct.EnumSlice_FromProto(mapCtx, in.Roles)
+	out.NodeGroupConfig = InstanceGroupConfig_v1beta1_FromProto(mapCtx, in.GetNodeGroupConfig())
+	out.Labels = in.Labels
+	return out
+}
+func NodeGroup_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmdataprocv1beta1.NodeGroup) *pb.NodeGroup {
+	if in == nil {
+		return nil
+	}
+	out := &pb.NodeGroup{}
+	out.Name = direct.ValueOf(in.Name)
+	out.Roles = direct.EnumSlice_ToProto[pb.NodeGroup_Role](mapCtx, in.Roles)
+	out.NodeGroupConfig = InstanceGroupConfig_v1beta1_ToProto(mapCtx, in.NodeGroupConfig)
+	out.Labels = in.Labels
 	return out
 }
 
@@ -3417,6 +3543,22 @@ func StartupConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.StartupC
 	return out
 }
 func StartupConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdataprocv1alpha1.StartupConfig) *pb.StartupConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.StartupConfig{}
+	out.RequiredRegistrationFraction = in.RequiredRegistrationFraction
+	return out
+}
+func StartupConfig_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.StartupConfig) *krmdataprocv1beta1.StartupConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krmdataprocv1beta1.StartupConfig{}
+	out.RequiredRegistrationFraction = in.RequiredRegistrationFraction
+	return out
+}
+func StartupConfig_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmdataprocv1beta1.StartupConfig) *pb.StartupConfig {
 	if in == nil {
 		return nil
 	}

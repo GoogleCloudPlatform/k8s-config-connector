@@ -338,8 +338,54 @@ func (s *clusterControllerServer) populateDefaultsForCluster(obj *pb.Cluster, na
 	obj.Config.MasterConfig = s.populateInstanceGroupConfig(obj.Config.MasterConfig, name, zone, true, false)
 	obj.Config.WorkerConfig = s.populateInstanceGroupConfig(obj.Config.WorkerConfig, name, zone, false, false)
 	obj.Config.SecondaryWorkerConfig = s.populateInstanceGroupConfig(obj.Config.SecondaryWorkerConfig, name, zone, false, true)
+	for i, group := range obj.Config.AuxiliaryNodeGroups {
+		s.populateAuxiliaryNodeGroup(group, name, zone, i)
+	}
 
 	s.populateSoftwareConfig(obj)
+}
+
+func (s *clusterControllerServer) populateAuxiliaryNodeGroup(group *pb.AuxiliaryNodeGroup, name *clusterName, zone string, index int) {
+	if group == nil {
+		return
+	}
+	if group.NodeGroupId == "" {
+		group.NodeGroupId = fmt.Sprintf("node-group-%d", index)
+	}
+	if group.NodeGroup == nil {
+		group.NodeGroup = &pb.NodeGroup{}
+	}
+	group.NodeGroup.Name = fmt.Sprintf("projects/%s/regions/%s/clusters/%s/nodeGroups/%s", name.Project.ID, name.Region, name.ClusterName, group.NodeGroupId)
+	if group.NodeGroup.NodeGroupConfig != nil {
+		cfg := group.NodeGroup.NodeGroupConfig
+		if cfg.DiskConfig == nil {
+			cfg.DiskConfig = &pb.DiskConfig{}
+		}
+		if cfg.NumInstances == 0 {
+			cfg.NumInstances = 1
+		}
+		if cfg.DiskConfig.BootDiskSizeGb == 0 {
+			cfg.DiskConfig.BootDiskSizeGb = 1000
+		}
+		if cfg.DiskConfig.BootDiskType == "" {
+			cfg.DiskConfig.BootDiskType = "pd-standard"
+		}
+		if cfg.ImageUri == "" {
+			cfg.ImageUri = DefaultImageURI
+		}
+		cfg.MachineTypeUri = populateMachineType(name, zone, cfg.MachineTypeUri, "n2-standard-4")
+		if cfg.MinCpuPlatform == "" {
+			cfg.MinCpuPlatform = "AUTOMATIC"
+		}
+		if cfg.Preemptibility == pb.InstanceGroupConfig_PREEMPTIBILITY_UNSPECIFIED {
+			cfg.Preemptibility = pb.InstanceGroupConfig_NON_PREEMPTIBLE
+		}
+		instanceNames := []string{}
+		for i := int32(0); i < cfg.NumInstances; i++ {
+			instanceNames = append(instanceNames, fmt.Sprintf("%s-%s-%d", name.ClusterName, group.NodeGroupId, i))
+		}
+		cfg.InstanceNames = instanceNames
+	}
 }
 
 func (s *clusterControllerServer) UpdateCluster(ctx context.Context, req *pb.UpdateClusterRequest) (*longrunningpb.Operation, error) {
@@ -431,6 +477,11 @@ func (s *clusterControllerServer) UpdateCluster(ctx context.Context, req *pb.Upd
 		ret.StatusHistory = nil
 		ret.Config.WorkerConfig.InstanceNames = nil
 		ret.Config.MasterConfig.InstanceNames = nil
+		for _, g := range ret.Config.AuxiliaryNodeGroups {
+			if g.NodeGroup != nil && g.NodeGroup.NodeGroupConfig != nil {
+				g.NodeGroup.NodeGroupConfig.InstanceNames = nil
+			}
+		}
 		ret.Metrics = nil
 
 		s.setStatus(updated, pb.ClusterStatus_RUNNING)
