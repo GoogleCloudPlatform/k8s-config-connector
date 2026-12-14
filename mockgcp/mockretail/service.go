@@ -70,6 +70,7 @@ func (s *MockService) Register(grpcServer *grpc.Server) {
 	pb.RegisterControlServiceServer(grpcServer, &controlServer{MockService: s})
 	pb.RegisterServingConfigServiceServer(grpcServer, &servingConfigServer{MockService: s})
 	pb.RegisterGenerativeQuestionServiceServer(grpcServer, &generativeQuestionServer{MockService: s})
+	pb.RegisterModelServiceServer(grpcServer, &modelServer{MockService: s})
 }
 
 func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (http.Handler, error) {
@@ -78,6 +79,7 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 		pbhttp.RegisterControlServiceHandler,
 		pbhttp.RegisterServingConfigServiceHandler,
 		pbhttp.RegisterGenerativeQuestionServiceHandler,
+		pbhttp.RegisterModelServiceHandler,
 		s.operations.RegisterOperationsPath("/v2/{prefix=**}/operations/{name}"))
 	if err != nil {
 		return nil, err

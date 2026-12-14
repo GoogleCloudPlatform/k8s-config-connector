@@ -29,4 +29,6 @@ func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcp
 	if !strings.Contains(event.URL(), "retail.googleapis.com") {
 		return
 	}
+	replacements.ReplacePath(".createTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".response.createTime", mockgcpregistry.PlaceholderTimestamp)
 }

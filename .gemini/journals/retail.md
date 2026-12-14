@@ -142,4 +142,16 @@
   - Test catalog data readiness: Seeding the test project's `default_catalog` with historical products and user events satisfied the Retail API's historical event data requirement, unblocking live GCP `CreateModel`.
   - Verified and recorded both `retailmodel-minimal` and `retailmodel-maximal` fixtures against real GCP (`cnrm-barni-4`) using `RECORD_AUDIT_PROBE=1 ./hack/record-gcp` with authentic golden HTTP logs (`_http.log`), HTTP reports (`_http_report.md` passing 7/7 checks), audit probe logs (`_audit_probe.log`), and object golden files, with `TestAllInSeries` passing in ~52s.
   - Verified `RetailModel` remains safely in `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+- Greenfield Step 3 MockGCP implementation and log alignment:
+  - Implemented `modelServer` in `mockgcp/mockretail/model.go` with `CreateModel`, `GetModel`, `UpdateModel`, `DeleteModel`, and `ListModels`.
+  - Registered `pb.RegisterModelServiceServer` and `pbhttp.RegisterModelServiceHandler` in `mockgcp/mockretail/service.go`.
+  - Replicated authentic LRO behavior in `CreateModel`: returning `&longrunningpb.Operation{Name: fqn}` without an operations path when `trainingState: PAUSED`.
+  - Matched authentic 404 error message: `Unable to find Model metadata for resource: %s. Please validate that this Model exists.`.
+  - Added defaulting for `servingState` (`INACTIVE`), `dataState` (`DATA_OK`), `periodicTuningState` (`PERIODIC_TUNING_ENABLED`), `optimizationObjective` (`ctr` or `revenue-per-order` depending on type), and `trainingState` (`TRAINING`).
+  - Added `retailmodel` to `defaultMerchantCenterProductIDField` in `mockretail/catalog.go` to match `dependencies.yaml` default catalog response (`offerId`).
+  - Registered `RetailModel` under `retail.cnrm.cloud.google.com` in `config/tests/samples/create/harness.go`.
+  - Scoped `.createTime` and `.response.createTime` normalization to `retail.googleapis.com` in `mockretail/normalize.go`.
+  - Generated and aligned `_http_mock.log` for both `retailmodel-minimal` and `retailmodel-maximal` fixtures with 0 diff.
+  - Verified `TestGoldenLogAlignment` and `./dev/ci/presubmits/tests-e2e-fixtures-suite retail` (all 14 tests) pass with zero errors.
+
 
