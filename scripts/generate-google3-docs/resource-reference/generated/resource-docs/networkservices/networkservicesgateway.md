@@ -248,7 +248,7 @@ type: string
         </td>
         <td>
             <p><code class="apitype">object</code></p>
-            <p>Optional. The relative resource name identifying the VPC network that is
+            <p>Immutable. Optional. The relative resource name identifying the VPC network that is
  using this configuration. For example:
  `projects/*/global/networks/network-1`.
 
@@ -422,7 +422,7 @@ type: string
         </td>
         <td>
             <p><code class="apitype">object</code></p>
-            <p>Optional. The relative resource name identifying the subnetwork in which
+            <p>Immutable. Optional. The relative resource name identifying the subnetwork in which
  this SWG is allocated. For example:
  `projects/*/regions/us-central1/subnetworks/network-1`
 

@@ -63,7 +63,7 @@ type NetworkServicesGatewaySpec struct {
 	// Immutable. The location for the resource.
 	Location string `json:"location"`
 
-	// Optional. The relative resource name identifying the VPC network that is
+	// Immutable. Optional. The relative resource name identifying the VPC network that is
 	//  using this configuration. For example:
 	//  `projects/*/global/networks/network-1`.
 	//
@@ -96,7 +96,7 @@ type NetworkServicesGatewaySpec struct {
 	// +kcc:proto:field=google.cloud.networkservices.v1.Gateway.server_tls_policy
 	ServerTlsPolicyRef *networksecurityv1beta1.NetworkSecurityServerTLSPolicyRef `json:"serverTlsPolicyRef,omitempty"`
 
-	// Optional. The relative resource name identifying the subnetwork in which
+	// Immutable. Optional. The relative resource name identifying the subnetwork in which
 	//  this SWG is allocated. For example:
 	//  `projects/*/regions/us-central1/subnetworks/network-1`
 	//

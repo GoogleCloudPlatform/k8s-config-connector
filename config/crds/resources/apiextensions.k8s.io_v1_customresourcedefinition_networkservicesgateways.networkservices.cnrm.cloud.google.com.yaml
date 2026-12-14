@@ -158,7 +158,7 @@ spec:
                 type: string
               networkRef:
                 description: |-
-                  Optional. The relative resource name identifying the VPC network that is
+                  Immutable. Optional. The relative resource name identifying the VPC network that is
                    using this configuration. For example:
                    `projects/*/global/networks/network-1`.
 
@@ -278,7 +278,7 @@ spec:
                 type: object
               subnetworkRef:
                 description: |-
-                  Optional. The relative resource name identifying the subnetwork in which
+                  Immutable. Optional. The relative resource name identifying the subnetwork in which
                    this SWG is allocated. For example:
                    `projects/*/regions/us-central1/subnetworks/network-1`
 
