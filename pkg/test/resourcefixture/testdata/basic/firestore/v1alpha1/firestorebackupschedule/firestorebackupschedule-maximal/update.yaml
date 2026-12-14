@@ -6,4 +6,5 @@ spec:
   databaseRef:
     name: firestoredatabase-dep-${uniqueId}
   retention: "1209600s"
-  dailyRecurrence: {}
+  weeklyRecurrence:
+    day: "MONDAY"

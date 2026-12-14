@@ -1,6 +1,7 @@
+# Phase: CREATE
 GET https://firestore.googleapis.com/v1/projects/${projectId}/databases/test-db-max-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 X-Goog-Request-Params: name=projects%2F${projectId}%2Fdatabases%2Ftest-db-max-${uniqueId}
 
 404 Not Found
@@ -25,7 +26,7 @@ X-Xss-Protection: 0
 
 POST https://firestore.googleapis.com/v1/projects/${projectId}/databases?%24alt=json%3Benum-encoding%3Dint&databaseId=test-db-max-${uniqueId}
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 X-Goog-Request-Params: parent=projects%2F${projectId}
 
 {
@@ -73,7 +74,7 @@ X-Xss-Protection: 0
 
 GET https://firestore.googleapis.com/v1/projects/${projectId}/databases/test-db-max-${uniqueId}/operations/${operationID}
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 X-Goog-Request-Params: name=projects%2F${projectId}%2Fdatabases%2Ftest-db-max-${uniqueId}%2Foperations%2F${operationID}
 
 200 OK
@@ -116,7 +117,7 @@ X-Xss-Protection: 0
 
 GET https://firestore.googleapis.com/v1/projects/${projectId}/databases/test-db-max-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 X-Goog-Request-Params: name=projects%2F${projectId}%2Fdatabases%2Ftest-db-max-${uniqueId}
 
 200 OK
@@ -151,7 +152,7 @@ X-Xss-Protection: 0
 
 POST https://firestore.googleapis.com/v1/projects/${projectId}/databases/test-db-max-${uniqueId}/backupSchedules?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 X-Goog-Request-Params: parent=projects%2F${projectId}%2Fdatabases%2Ftest-db-max-${uniqueId}
 
 {
@@ -183,9 +184,10 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: UPDATE
 GET https://firestore.googleapis.com/v1/projects/${projectId}/databases/test-db-max-${uniqueId}/backupSchedules/${backupScheduleID}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 X-Goog-Request-Params: name=projects%2F${projectId}%2Fdatabases%2Ftest-db-max-${uniqueId}%2FbackupSchedules%2F${backupScheduleID}
 
 200 OK
@@ -210,15 +212,17 @@ X-Xss-Protection: 0
 
 ---
 
-PATCH https://firestore.googleapis.com/v1/projects/${projectId}/databases/test-db-max-${uniqueId}/backupSchedules/${backupScheduleID}?%24alt=json%3Benum-encoding%3Dint&updateMask=retention%2Crecurrence
+PATCH https://firestore.googleapis.com/v1/projects/${projectId}/databases/test-db-max-${uniqueId}/backupSchedules/${backupScheduleID}?%24alt=json%3Benum-encoding%3Dint&updateMask=retention
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 X-Goog-Request-Params: backup_schedule.name=projects%2F${projectId}%2Fdatabases%2Ftest-db-max-${uniqueId}%2FbackupSchedules%2F${backupScheduleID}
 
 {
-  "dailyRecurrence": {},
   "name": "projects/${projectId}/databases/test-db-max-${uniqueId}/backupSchedules/${backupScheduleID}",
-  "retention": "1209600s"
+  "retention": "1209600s",
+  "weeklyRecurrence": {
+    "day": 1
+  }
 }
 
 200 OK
@@ -233,17 +237,20 @@ X-Xss-Protection: 0
 
 {
   "createTime": "2024-04-01T12:34:56.123456Z",
-  "dailyRecurrence": {},
   "name": "projects/${projectId}/databases/test-db-max-${uniqueId}/backupSchedules/${backupScheduleID}",
   "retention": "1209600s",
-  "updateTime": "2024-04-01T12:34:56.123456Z"
+  "updateTime": "2024-04-01T12:34:56.123456Z",
+  "weeklyRecurrence": {
+    "day": 1
+  }
 }
 
 ---
 
+# Phase: DELETE
 GET https://firestore.googleapis.com/v1/projects/${projectId}/databases/test-db-max-${uniqueId}/backupSchedules/${backupScheduleID}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 X-Goog-Request-Params: name=projects%2F${projectId}%2Fdatabases%2Ftest-db-max-${uniqueId}%2FbackupSchedules%2F${backupScheduleID}
 
 200 OK
@@ -258,17 +265,19 @@ X-Xss-Protection: 0
 
 {
   "createTime": "2024-04-01T12:34:56.123456Z",
-  "dailyRecurrence": {},
   "name": "projects/${projectId}/databases/test-db-max-${uniqueId}/backupSchedules/${backupScheduleID}",
   "retention": "1209600s",
-  "updateTime": "2024-04-01T12:34:56.123456Z"
+  "updateTime": "2024-04-01T12:34:56.123456Z",
+  "weeklyRecurrence": {
+    "day": 1
+  }
 }
 
 ---
 
 DELETE https://firestore.googleapis.com/v1/projects/${projectId}/databases/test-db-max-${uniqueId}/backupSchedules/${backupScheduleID}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 X-Goog-Request-Params: name=projects%2F${projectId}%2Fdatabases%2Ftest-db-max-${uniqueId}%2FbackupSchedules%2F${backupScheduleID}
 
 200 OK
@@ -287,7 +296,7 @@ X-Xss-Protection: 0
 
 GET https://firestore.googleapis.com/v1/projects/${projectId}/databases/test-db-max-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 X-Goog-Request-Params: name=projects%2F${projectId}%2Fdatabases%2Ftest-db-max-${uniqueId}
 
 200 OK
@@ -322,7 +331,7 @@ X-Xss-Protection: 0
 
 DELETE https://firestore.googleapis.com/v1/projects/${projectId}/databases/test-db-max-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&etag=abcdef0123A
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 X-Goog-Request-Params: name=projects%2F${projectId}%2Fdatabases%2Ftest-db-max-${uniqueId}
 
 200 OK
@@ -366,7 +375,7 @@ X-Xss-Protection: 0
 
 GET https://firestore.googleapis.com/v1/projects/${projectId}/databases/test-db-max-${uniqueId}/operations/${operationID}
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 X-Goog-Request-Params: name=projects%2F${projectId}%2Fdatabases%2Ftest-db-max-${uniqueId}%2Foperations%2F${operationID}
 
 200 OK
