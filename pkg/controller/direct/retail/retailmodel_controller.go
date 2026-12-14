@@ -181,9 +181,17 @@ func (a *ModelAdapter) Create(ctx context.Context, createOp *directbase.CreateOp
 	if err != nil {
 		return fmt.Errorf("creating Model %s: %w", a.id, err)
 	}
-	created, err := op.Wait(ctx)
-	if err != nil {
-		return fmt.Errorf("Model %s waiting creation: %w", a.id, err)
+	var created *retailpb.Model
+	if strings.Contains(op.Name(), "/operations/") {
+		created, err = op.Wait(ctx)
+		if err != nil {
+			return fmt.Errorf("Model %s waiting creation: %w", a.id, err)
+		}
+	} else {
+		created, err = a.gcpClient.GetModel(ctx, &retailpb.GetModelRequest{Name: a.id.String()})
+		if err != nil {
+			return fmt.Errorf("getting created Model %s: %w", a.id, err)
+		}
 	}
 	log.V(2).Info("successfully created Model", "name", a.id)
 

@@ -2,22 +2,22 @@
 
 - **Primary Resource:** `RetailModel` (`retail.cnrm.cloud.google.com/v1alpha1`)
 - **Resource Name:** `retailmodel-maximal-${uniqueId}`
-- **Source Log:** `_http.log` (20 total HTTP entries, 8 dependency entries)
+- **Source Log:** `_http.log` (8 total HTTP entries, 2 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:e4a35a8d230464ed`
+- **Integrity Hash:** `sha256:25828b8d89576454`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
 | Field | Change (`create` -> `update`) | Sent in Update? | Final GCP State |
 | :--- | :--- | :--- | :--- |
-| `spec.filteringOption` | **from:** `"RECOMMENDATIONS_FILTERING_DISABLED"`<br>**to:** `"RECOMMENDATIONS_FILTERING_ENABLED"` | Yes (#17 `PATCH`) | Yes |
-| `spec.periodicTuningState` | **from:** `"PERIODIC_TUNING_ENABLED"`<br>**to:** `"PERIODIC_TUNING_DISABLED"` | Yes (#17 `PATCH`) | Yes |
+| `spec.filteringOption` | **from:** `"RECOMMENDATIONS_FILTERING_DISABLED"`<br>**to:** `"RECOMMENDATIONS_FILTERING_ENABLED"` | Yes (#5 `PATCH`) | Yes |
+| `spec.periodicTuningState` | **from:** `"PERIODIC_TUNING_ENABLED"`<br>**to:** `"PERIODIC_TUNING_DISABLED"` | Yes (#5 `PATCH`) | Yes |
 
 ## Dependency Traffic Summary
 
 | Dependency Kind | Total RPCs | Phases |
 | :--- | :--- | :--- |
-| `RetailCatalog` | 8 | `CREATE`, `UPDATE`, `DELETE` |
+| `RetailCatalog` | 2 | `CREATE`, `DELETE` |
 
 ## 2. Primary Resource RPC Summary
 
@@ -26,15 +26,9 @@
 | 2 | `CREATE` | `GET` `404` | `.../locations/global/catalogs/default_catalog/models/`<br>`retailmodel-maximal-${uniqueId}` | Pre-create existence check |
 | 3 | `CREATE` | `POST` `200` | `.../locations/global/catalogs/default_catalog/`<br>`models` | Created resource |
 | 4 | `CREATE` | `GET` `200` | `.../locations/global/catalogs/default_catalog/models/`<br>`retailmodel-maximal-${uniqueId}` | Post-create read (matches `create.yaml`) |
-| 6 | `CREATE` | `GET` `200` | `.../locations/global/catalogs/default_catalog/models/`<br>`retailmodel-maximal-${uniqueId}` | Post-create read (matches `create.yaml`) |
-| 8 | `CREATE` | `GET` `200` | `.../locations/global/catalogs/default_catalog/models/`<br>`retailmodel-maximal-${uniqueId}` | Post-create read (matches `create.yaml`) |
-| 10 | `CREATE` | `GET` `200` | `.../locations/global/catalogs/default_catalog/models/`<br>`retailmodel-maximal-${uniqueId}` | Post-create read (matches `create.yaml`) |
-| 12 | `CREATE` | `GET` `200` | `.../locations/global/catalogs/default_catalog/models/`<br>`retailmodel-maximal-${uniqueId}` | Post-create read (matches `create.yaml`) |
-| 14 | `UPDATE` | `GET` `200` | `.../locations/global/catalogs/default_catalog/models/`<br>`retailmodel-maximal-${uniqueId}` | Pre-update read |
-| 16 | `UPDATE` | `GET` `200` | `.../locations/global/catalogs/default_catalog/models/`<br>`retailmodel-maximal-${uniqueId}` | Pre-update read |
-| 17 | `UPDATE` | `PATCH` `200` | `.../locations/global/catalogs/default_catalog/models/`<br>`retailmodel-maximal-${uniqueId}` | updateMask: filteringOption, periodicTuningState |
-| 18 | `UPDATE` | `GET` `200` | `.../locations/global/catalogs/default_catalog/models/`<br>`retailmodel-maximal-${uniqueId}` | Post-update read (matches `update.yaml`) |
-| 19 | `DELETE` | `DELETE` `200` | `.../locations/global/catalogs/default_catalog/models/`<br>`retailmodel-maximal-${uniqueId}` | Deleted resource |
+| 5 | `UPDATE` | `PATCH` `200` | `.../locations/global/catalogs/default_catalog/models/`<br>`retailmodel-maximal-${uniqueId}` | updateMask: filteringOption, periodicTuningState |
+| 6 | `DELETE` | `GET` `200` | `.../locations/global/catalogs/default_catalog/models/`<br>`retailmodel-maximal-${uniqueId}` | Pre-delete read |
+| 7 | `DELETE` | `DELETE` `200` | `.../locations/global/catalogs/default_catalog/models/`<br>`retailmodel-maximal-${uniqueId}` | Deleted resource |
 
 ## 3. Automated Validation Checks
 

@@ -2,21 +2,21 @@
 
 - **Primary Resource:** `RetailModel` (`retail.cnrm.cloud.google.com/v1alpha1`)
 - **Resource Name:** `retailmodel-minimal-${uniqueId}`
-- **Source Log:** `_http.log` (21 total HTTP entries, 8 dependency entries)
+- **Source Log:** `_http.log` (8 total HTTP entries, 2 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:f45dab72ca38ee2f`
+- **Integrity Hash:** `sha256:47c1f2319f5304cb`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
 | Field | Change (`create` -> `update`) | Sent in Update? | Final GCP State |
 | :--- | :--- | :--- | :--- |
-| `spec.periodicTuningState` | **from:** *(unset)*<br>**to:** `"PERIODIC_TUNING_DISABLED"` | Yes (#18 `PATCH`) | Yes |
+| `spec.periodicTuningState` | **from:** *(unset)*<br>**to:** `"PERIODIC_TUNING_DISABLED"` | Yes (#5 `PATCH`) | Yes |
 
 ## Dependency Traffic Summary
 
 | Dependency Kind | Total RPCs | Phases |
 | :--- | :--- | :--- |
-| `RetailCatalog` | 8 | `CREATE`, `UPDATE`, `DELETE` |
+| `RetailCatalog` | 2 | `CREATE`, `DELETE` |
 
 ## 2. Primary Resource RPC Summary
 
@@ -25,16 +25,9 @@
 | 2 | `CREATE` | `GET` `404` | `.../locations/global/catalogs/default_catalog/models/`<br>`retailmodel-minimal-${uniqueId}` | Pre-create existence check |
 | 3 | `CREATE` | `POST` `200` | `.../locations/global/catalogs/default_catalog/`<br>`models` | Created resource |
 | 4 | `CREATE` | `GET` `200` | `.../locations/global/catalogs/default_catalog/models/`<br>`retailmodel-minimal-${uniqueId}` | Post-create read (matches `create.yaml`) |
-| 6 | `CREATE` | `GET` `200` | `.../locations/global/catalogs/default_catalog/models/`<br>`retailmodel-minimal-${uniqueId}` | Post-create read (matches `create.yaml`) |
-| 8 | `CREATE` | `GET` `200` | `.../locations/global/catalogs/default_catalog/models/`<br>`retailmodel-minimal-${uniqueId}` | Post-create read (matches `create.yaml`) |
-| 10 | `CREATE` | `GET` `200` | `.../locations/global/catalogs/default_catalog/models/`<br>`retailmodel-minimal-${uniqueId}` | Post-create read (matches `create.yaml`) |
-| 12 | `UPDATE` | `GET` `200` | `.../locations/global/catalogs/default_catalog/models/`<br>`retailmodel-minimal-${uniqueId}` | Pre-update read |
-| 14 | `UPDATE` | `GET` `200` | `.../locations/global/catalogs/default_catalog/models/`<br>`retailmodel-minimal-${uniqueId}` | Pre-update read |
-| 16 | `UPDATE` | `GET` `200` | `.../locations/global/catalogs/default_catalog/models/`<br>`retailmodel-minimal-${uniqueId}` | Pre-update read |
-| 17 | `UPDATE` | `GET` `200` | `.../locations/global/catalogs/default_catalog/models/`<br>`retailmodel-minimal-${uniqueId}` | Pre-update read |
-| 18 | `UPDATE` | `PATCH` `200` | `.../locations/global/catalogs/default_catalog/models/`<br>`retailmodel-minimal-${uniqueId}` | updateMask: periodicTuningState |
-| 19 | `UPDATE` | `GET` `200` | `.../locations/global/catalogs/default_catalog/models/`<br>`retailmodel-minimal-${uniqueId}` | Post-update read (matches `update.yaml`) |
-| 20 | `DELETE` | `DELETE` `200` | `.../locations/global/catalogs/default_catalog/models/`<br>`retailmodel-minimal-${uniqueId}` | Deleted resource |
+| 5 | `UPDATE` | `PATCH` `200` | `.../locations/global/catalogs/default_catalog/models/`<br>`retailmodel-minimal-${uniqueId}` | updateMask: periodicTuningState |
+| 6 | `DELETE` | `GET` `200` | `.../locations/global/catalogs/default_catalog/models/`<br>`retailmodel-minimal-${uniqueId}` | Pre-delete read |
+| 7 | `DELETE` | `DELETE` `200` | `.../locations/global/catalogs/default_catalog/models/`<br>`retailmodel-minimal-${uniqueId}` | Deleted resource |
 
 ## 3. Automated Validation Checks
 
