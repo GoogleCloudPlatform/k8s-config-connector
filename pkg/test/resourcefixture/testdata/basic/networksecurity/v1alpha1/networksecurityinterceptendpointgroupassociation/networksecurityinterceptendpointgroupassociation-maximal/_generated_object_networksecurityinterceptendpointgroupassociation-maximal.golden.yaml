@@ -11,7 +11,7 @@ metadata:
   namespace: ${uniqueId}
 spec:
   interceptEndpointGroupRef:
-    external: projects/${projectId}/locations/global/interceptEndpointGroups/shared-eg
+    name: intercepteg-max-${uniqueId}
   labels:
     env: staging
     tier: premium
@@ -20,7 +20,6 @@ spec:
     name: ${networkID}
   projectRef:
     external: projects/${projectId}
-  resourceID: interceptega-max-${uniqueId}
 status:
   conditions:
   - lastTransitionTime: "1970-01-01T00:00:00Z"

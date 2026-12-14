@@ -1,9 +1,27 @@
+- caisURL: //compute.googleapis.com/projects/${projectId}/global/networks/producer-net-max-${uniqueId}
+  group: compute.cnrm.cloud.google.com
+  kind: ComputeNetwork
+  name: producer-net-max-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1beta1
 - caisURL: //compute.googleapis.com/projects/${projectId}/global/networks/consumer-net-max-${uniqueId}
   group: compute.cnrm.cloud.google.com
   kind: ComputeNetwork
   name: consumer-net-max-${uniqueId}
   namespace: ${uniqueId}
   version: v1beta1
+- caisURL: //networksecurity.googleapis.com/projects/${projectId}/locations/global/interceptDeploymentGroups/interceptdg-max-${uniqueId}
+  group: networksecurity.cnrm.cloud.google.com
+  kind: NetworkSecurityInterceptDeploymentGroup
+  name: interceptdg-max-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1
+- caisURL: //networksecurity.googleapis.com/projects/${projectId}/locations/global/interceptEndpointGroups/intercepteg-max-${uniqueId}
+  group: networksecurity.cnrm.cloud.google.com
+  kind: NetworkSecurityInterceptEndpointGroup
+  name: intercepteg-max-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1
 - caisURL: //networksecurity.googleapis.com/projects/${projectId}/locations/global/interceptEndpointGroupAssociations/interceptega-max-${uniqueId}
   group: networksecurity.cnrm.cloud.google.com
   kind: NetworkSecurityInterceptEndpointGroupAssociation
