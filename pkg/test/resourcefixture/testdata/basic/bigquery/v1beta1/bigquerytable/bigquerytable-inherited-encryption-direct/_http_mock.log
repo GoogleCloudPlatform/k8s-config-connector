@@ -1,3 +1,4 @@
+# Phase: CREATE
 GET https://cloudkms.googleapis.com/v1/projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}?alt=json
 Content-Type: application/json
 
@@ -556,6 +557,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: UPDATE
 GET https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/${datasetID}/tables/bigquerytable-${uniqueId}?alt=json&prettyPrint=false
 
 200 OK
@@ -619,6 +621,9 @@ Content-Type: application/json
 
 {
   "description": "An UPDATED BigQuery Table that inherits its encryption key from its parent dataset.",
+  "encryptionConfiguration": {
+    "kmsKeyName": "projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-${uniqueId}"
+  },
   "friendlyName": "BigQueryTable Inherited Encryption Example",
   "labels": {
     "cnrm-test": "true",
@@ -760,6 +765,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: DELETE
 DELETE https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/${datasetID}/tables/bigquerytable-${uniqueId}?alt=json&prettyPrint=false
 
 204 No Content

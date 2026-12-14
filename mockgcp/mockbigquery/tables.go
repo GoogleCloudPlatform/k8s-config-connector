@@ -60,6 +60,12 @@ func (s *tablesServer) PatchTable(ctx context.Context, req *pb.PatchTableRequest
 	if updated.GetExternalDataConfiguration() != nil {
 		updated.RequirePartitionFilter = PtrTo(req.GetTable().GetRequirePartitionFilter())
 	}
+	if req.GetTable().GetEncryptionConfiguration() != nil {
+		if err := validateEncryptionTransition(existing, req.GetTable()); err != nil {
+			return nil, err
+		}
+		updated.EncryptionConfiguration = req.GetTable().EncryptionConfiguration
+	}
 
 	updated.Etag = PtrTo(computeEtag(updated))
 
@@ -400,6 +406,11 @@ func (s *tablesServer) UpdateTable(ctx context.Context, req *pb.UpdateTableReque
 	}
 	updated.ExpirationTime = req.GetTable().ExpirationTime
 
+	if err := validateEncryptionTransition(existing, req.GetTable()); err != nil {
+		return nil, err
+	}
+	updated.EncryptionConfiguration = req.GetTable().EncryptionConfiguration
+
 	updated.Etag = PtrTo(computeEtag(updated))
 	updated.Labels = req.GetTable().Labels
 
@@ -511,4 +522,13 @@ func (s *tablesServer) normalizeTableField(field *pb.TableFieldSchema) {
 	for _, subField := range field.Fields {
 		s.normalizeTableField(subField)
 	}
+}
+
+func validateEncryptionTransition(existing, desired *pb.Table) error {
+	existingKms := existing.GetEncryptionConfiguration().GetKmsKeyName()
+	desiredKms := desired.GetEncryptionConfiguration().GetKmsKeyName()
+	if (existingKms == "" && desiredKms != "") || (existingKms != "" && desiredKms == "") {
+		return status.Errorf(codes.InvalidArgument, "Changing from Default to Cloud KMS encryption key and back must be done via table.copy job. https://cloud.google.com/bigquery/docs/customer-managed-encryption#change_to_kms")
+	}
+	return nil
 }
