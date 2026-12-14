@@ -1720,6 +1720,7 @@ func MaybeSkip(t *testing.T, testKey string, resources []*unstructured.Unstructu
 			case schema.GroupKind{Group: "developerconnect.cnrm.cloud.google.com", Kind: "DevConnectInsightsConfig"}:
 			case schema.GroupKind{Group: "developerconnect.cnrm.cloud.google.com", Kind: "DevConnectAccountConnector"}:
 			case schema.GroupKind{Group: "developerconnect.cnrm.cloud.google.com", Kind: "DevConnectConnection"}:
+			case schema.GroupKind{Group: "developerconnect.cnrm.cloud.google.com", Kind: "DeveloperConnectGitRepositoryLink"}:
 
 			case schema.GroupKind{Group: "cloudtalentsolution.cnrm.cloud.google.com", Kind: "CloudTalentSolutionCompany"}:
 
