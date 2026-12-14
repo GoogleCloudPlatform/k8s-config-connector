@@ -164,6 +164,7 @@ func TestData_IsNonDeletable(t *testing.T) {
 		{kind: "ComputePreviewFeature", want: true},
 		{kind: "ComputeSnapshotSetting", want: true},
 		{kind: "DataformConfig", want: true},
+		{kind: "DataprocNodeGroup", want: true},
 		{kind: "DialogflowCXGenerativeSetting", want: true},
 		{kind: "DiscoveryEngineACLConfig", want: true},
 		{kind: "DiscoveryEngineUserStore", want: true},

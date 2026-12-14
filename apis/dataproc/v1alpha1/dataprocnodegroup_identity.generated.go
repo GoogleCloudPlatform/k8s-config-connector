@@ -53,19 +53,6 @@ func (i *DataprocNodeGroupIdentity) String() string {
 	return DataprocNodeGroupIdentityFormat.ToString(*i)
 }
 
-func (i *DataprocNodeGroupIdentity) FromExternal(ref string) error {
-	parsed, match, err := DataprocNodeGroupIdentityFormat.Parse(ref)
-	if err != nil {
-		return fmt.Errorf("format of DataprocNodeGroup external=%q was not known (use %s): %w", ref, DataprocNodeGroupIdentityFormat.CanonicalForm(), err)
-	}
-	if !match {
-		return fmt.Errorf("format of DataprocNodeGroup external=%q was not known (use %s)", ref, DataprocNodeGroupIdentityFormat.CanonicalForm())
-	}
-
-	*i = *parsed
-	return nil
-}
-
 func (i *DataprocNodeGroupIdentity) Host() string {
 	return DataprocNodeGroupIdentityFormat.Host()
 }

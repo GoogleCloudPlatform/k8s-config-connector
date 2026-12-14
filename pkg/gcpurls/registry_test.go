@@ -145,7 +145,8 @@ func TestRegisteredTemplatesMatchCAI(t *testing.T) {
 		"//datalabeling.googleapis.com/projects/{}/instructions/{}":       true,
 
 		// Dataproc
-		"//dataproc.googleapis.com/v1/projects/{}/regions/{}/clusters/{}": true,
+		"//dataproc.googleapis.com/v1/projects/{}/regions/{}/clusters/{}":               true,
+		"//dataproc.googleapis.com/v1/projects/{}/regions/{}/clusters/{}/nodeGroups/{}": true,
 
 		// Device Streaming
 		"//devicestreaming.googleapis.com/projects/{}/deviceSessions/{}": true,

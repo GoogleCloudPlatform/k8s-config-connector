@@ -28,5 +28,16 @@
 - **Solution**: Replaced `projectRef` and `location` with a single immutable `parentRef *dataprocv1beta1.DataprocClusterRef`. Preserved `labels map[string]string` in `Spec` per greenfield direct resource review requirements. Resolved all 4 judgement queue entries in `apis/dataproc/judgement_queue.yaml`.
 - **Impact**: `controllerbuilder generate-identity` parses identity from `spec.parentRef.Normalize(...)` plus `resourceID`. All apichecks, identity conformance, and mapper round-trip fuzz tests pass.
 
+### [2026-12-14] DataprocNodeGroup Acquire-and-Edit Controller and Resize Lifecycle
+- **Context**: Greenfield Step 2 implementation of direct controller, fuzzer, and real GCP E2E fixtures for `DataprocNodeGroup` (Issue 18202).
+- **Problem**: GCP Dataproc rejects standalone `CreateNodeGroup` RPCs with `HTTP 400: "Manual creation of Node Groups is not allowed."`. Node groups (such as driver pools) are lifecycle-bound to cluster creation and must be bootstrapped via `ClusterConfig.auxiliary_node_groups` (`CREATE_NODE_GROUP_CLUSTER`). Furthermore, Dataproc provides no public `DeleteNodeGroup` RPC and no general `UpdateNodeGroup` RPC (only `ResizeNodeGroup`).
+- **Solution**: Implemented `DataprocNodeGroup` as an acquire-and-edit (adopt-and-resize) controller:
+  1. `Find` calls `GetNodeGroup`.
+  2. `Create` adopts an existing node group bootstrapped by the parent `DataprocCluster`'s `spec.config.auxiliaryNodeGroups`. If not found, reports an actionable error explaining that standalone creation is not allowed by Dataproc and must be provisioned via the parent cluster's `spec.config.auxiliaryNodeGroups`.
+  3. `Update` supports in-place resizing via `ResizeNodeGroup` for `spec.nodeGroupConfig.numInstances`.
+  4. `Delete` abandons the GCP resource (no-op on GCP, allows finalizer removal), and `DataprocNodeGroup` is registered as non-deletable in `IsNonDeletable()` in `pkg/test/httplogreport/fixture/loader.go`.
+  5. Scoped `mockdataproc` normalizer session UUID replacement to `/sessions` and `/sessionTemplates` to prevent operation IDs and cluster UUIDs in other resources from being incorrectly overwritten.
+- **Impact**: Cleanly adopts driver node groups created with DataprocCluster and safely resizes them in place while satisfying all 7 automated HTTP log validation checks against real GCP.
+
 
 
