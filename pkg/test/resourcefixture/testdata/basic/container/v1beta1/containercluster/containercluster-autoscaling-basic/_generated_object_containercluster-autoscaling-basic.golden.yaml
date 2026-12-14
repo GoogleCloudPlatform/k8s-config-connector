@@ -18,6 +18,7 @@ metadata:
 spec:
   clusterAutoscaling:
     autoProvisioningDefaults:
+      diskType: pd-ssd
       management:
         autoRepair: true
         autoUpgrade: true
