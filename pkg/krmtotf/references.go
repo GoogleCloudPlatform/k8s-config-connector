@@ -174,7 +174,7 @@ func ResolveReferenceObject(resourceRefValRaw map[string]interface{},
 	// string identifier for the referenced resource.
 	if resourceRef.External != "" {
 		if r != nil && (r.GroupVersionKind().Kind == "ComputeRouterNAT" || r.GroupVersionKind().Kind == "ComputeRouterInterface" || r.GroupVersionKind().Kind == "ComputeRouterPeer") && (refConfig.Key == "routerRef" || refConfig.TFField == "router") {
-			s := strings.TrimSuffix(resourceRef.External, "/")
+			s := strings.TrimRight(resourceRef.External, "/")
 			tokens := strings.Split(s, "/")
 			return tokens[len(tokens)-1], nil
 		}

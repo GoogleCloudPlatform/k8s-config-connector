@@ -724,6 +724,14 @@ func TestResolveRouterRefExternalForComputeRouterNAT(t *testing.T) {
 			},
 		},
 		{
+			name:     "ComputeRouterNAT with multiple trailing slashes",
+			kind:     "ComputeRouterNAT",
+			external: "projects/p/regions/r/routers/my-router///",
+			expectedFinalConfig: map[string]interface{}{
+				"router": "my-router",
+			},
+		},
+		{
 			name:     "ComputeRouterInterface with full path",
 			kind:     "ComputeRouterInterface",
 			external: "projects/p/regions/r/routers/my-router",
