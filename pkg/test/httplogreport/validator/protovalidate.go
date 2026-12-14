@@ -543,6 +543,7 @@ func unmarshalDynamicJSON(reg *descriptorRegistry, msgDesc protoreflect.MessageD
 	switch msgDesc.FullName() {
 	case "google.cloud.orchestration.airflow.service.v1.Environment",
 		"google.cloud.bigquery.v2.Table",
+		"google.cloud.bigquery.v2.Model",
 		"google.cloud.discoveryengine.v1.DataStore",
 		"google.cloud.dataform.v1.WorkflowConfig",
 		"google.cloud.contactcenterinsights.v1.Conversation",

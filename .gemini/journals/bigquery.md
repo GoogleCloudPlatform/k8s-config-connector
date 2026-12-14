@@ -36,5 +36,17 @@
   - Triaged all `judgement_queue.yaml` entries for BigQueryModel: resolved all 171 `well-known-proto-type` entries as accepted noting standard generated types are used for `status.observedState`, and resolved all other entries (parentRef/identity, docs link, KMS cryptoKeyRef, vertexAiModelID string, and deferred unsupported map type labelClassWeights).
   - Updated resource docs link to `https://cloud.google.com/bigquery/docs/reference/rest/v2/models`.
   - Added unit tests in `bigquerymodel_identity_test.go` verifying external format parsing, URL handling, and spec identity extraction.
+- Greenfield Step 2 (controller):
+  - Direct controller implemented in `pkg/controller/direct/bigquery/bigquerymodel_controller.go` using BigQuery REST client (`google.golang.org/api/bigquery/v2`).
+  - Creation: BigQuery REST API does not support `models.insert`/`models.create`. BigQuery models must be created beforehand (e.g. via SQL DDL `CREATE MODEL` using `BigQueryJob` or external ML training). `Create` returns an informative error if the model does not already exist in BigQuery.
+  - Reconciliation & Update: `Find` retrieves the model using `models.Get`. `Update` computes diffs on mutable fields (`description`, `friendlyName`, `labels`, `expirationTime`, `encryptionConfiguration`) and issues `models.Patch`. `Delete` issues `models.Delete`.
+  - Mappers: Hand-written in `bigquerymodel_mapper.go` converting between KRM v1alpha1 and `google.golang.org/api/bigquery/v2.Model`, mapping `encryptionConfiguration.kmsKeyRef` to/from `KmsKeyName`.
+  - Fuzzer: Implemented in `bigquerymodel_fuzzer.go` with `fuzztesting.RegisterKRMFuzzer_NoProto`, passing `TestFocusedMappers`.
+  - E2E Fixtures & Test Harness:
+    - Minimal and maximal test fixtures created under `pkg/test/resourcefixture/testdata/basic/bigquery/v1alpha1/bigquerymodel/` using `dependencies.yaml` containing a `BigQueryDataset` and a `BigQueryJob` running `CREATE OR REPLACE MODEL ... OPTIONS(model_type='linear_reg') AS SELECT 1.0 AS label, 2.0 AS f1 UNION ALL SELECT 2.0 AS label, 3.0 AS f1` with `createDisposition: ""` and `writeDisposition: ""` required for ML DDL queries.
+    - Added `bigquerymodel` to `CreateInOrder` and `DeleteInOrder` in `tests/e2e/unified_test.go` and added `waitForBigQueryJobDone` probe in `config/tests/samples/create/samples.go` to ensure the asynchronous ML training job finishes before primary resource acquisition.
+    - Updated `pkg/test/httplogreport/classifier/infer.go` to prevent mutations targeting a dependency collection (such as `POST .../jobs`) from being misclassified as primary resource when the query body references the primary model ID.
+    - Added `google.cloud.bigquery.v2.Model` to the proto validator's `discardUnknown` list in `pkg/test/httplogreport/validator/protovalidate.go` because BigQuery REST responses contain fields like `trainingStartTime` not yet defined in the vendored protobuf schema.
+    - Both minimal and maximal fixtures verified and recorded against real GCP (`hack/record-gcp`), passing all 7/7 automated validation checks.
 
 

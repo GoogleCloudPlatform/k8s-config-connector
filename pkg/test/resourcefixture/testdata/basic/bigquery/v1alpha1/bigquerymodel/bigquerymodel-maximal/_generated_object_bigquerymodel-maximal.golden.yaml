@@ -1,0 +1,33 @@
+apiVersion: bigquery.cnrm.cloud.google.com/v1alpha1
+kind: BigQueryModel
+metadata:
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 2
+  labels:
+    cnrm-test: "true"
+  name: bqmodelmax${uniqueId}
+  namespace: ${uniqueId}
+spec:
+  description: Updated model description
+  friendlyName: Updated Friendly Name
+  labels:
+    env: prod
+    phase: updated
+  parentRef:
+    name: bigquerydatasetmax-${uniqueId}
+status:
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  externalRef: projects/${projectId}/datasets/bqdatasetmax_${uniqueId}/models/bqmodelmax${uniqueId}
+  observedGeneration: 2
+  observedState:
+    creationTime: "1970-01-01T00:00:00Z"
+    etag: abcdef123456
+    lastModifiedTime: "1970-01-01T00:00:00Z"
+    modelType: LINEAR_REGRESSION
