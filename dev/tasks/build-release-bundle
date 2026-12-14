@@ -196,7 +196,6 @@ BLOCKED_KINDS=(
     "MarketingPlatformAdminAnalyticsAccountLink"
     "ModelArmorTemplate"
     "NetworkConnectivityServiceClass"
-    "NetworkSecurityInterceptDeploymentGroup"
     "NetworkSecurityPartnerSSEGateway"
     "NetworkSecurityPartnerSSERealm"
     "NotebookRuntime"
