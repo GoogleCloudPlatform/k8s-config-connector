@@ -743,6 +743,20 @@
      - Created minimal and maximal fixtures covering all spec fields (`displayName`, `autoEnroll`, `encryptionSpec.kmsKeyRef`, `logBucketRefs`, `observabilityBucketRefs`).
      - Real GCP observation: In `cnrm-barni-4`, `observability_buckets` in location `us` requires `projects/cnrm-barni-4/locations/us/buckets/_Trace`, but only one `_Trace` bucket is permitted per GCP project and was previously provisioned in `us-central1`. Phase 3 MockGCP will simulate the location `us` `_Trace` bucket and golden logs.
 
+### 2026-12-14 Implementing MockGCP and Alignment for AIPlatformAgentAnomalyDetectionScope
+- **Context**: Implementing MockGCP service and aligning logs with real GCP for `AIPlatformAgentAnomalyDetectionScope` (Issue #18301).
+- **Implementation & Learnings**:
+  1. **Mock Service Implementation**:
+     - `cloud.google.com/go/aiplatform/apiv1/aiplatformpb` provides `AgentAnomalyDetectionServiceServer` with `CreateAgentAnomalyDetectionScope`, `GetAgentAnomalyDetectionScope`, `DeleteAgentAnomalyDetectionScope`, and `ListAgentAnomalyDetectionScopes`.
+     - Implemented `agentAnomalyDetectionService` in `mockgcp/mockaiplatform/agentanomalydetectionscope.go` and registered it on gRPC and HTTP mux in `mockgcp/mockaiplatform/service.go`.
+     - Handled `CreateAgentAnomalyDetectionScope` LRO creation and metadata (`CreateAgentAnomalyDetectionScopeOperationMetadata`), setting `state: ACTIVE` on the persisted object while leaving LRO result state unspecified matching real GCP.
+     - Implemented `DeleteAgentAnomalyDetectionScope` returning `DeleteOperationMetadata` and an empty response via LRO.
+     - Formatted NotFound error messages matching real GCP: `Detection Scope [project number: %d, detection scope id: %s] is not found.`.
+  2. **Test Harness & Alignment**:
+     - Added `AIPlatformAgentAnomalyDetectionScope` to mock allowlist in `config/tests/samples/create/harness.go`.
+     - Generated `_http_mock.log` for both `aiplatformagentanomalydetectionscope-minimal` and `aiplatformagentanomalydetectionscope-maximal` via `hack/compare-mock`.
+     - Confirmed `TestGoldenLogAlignment` passes with 0 errors across all fixtures, and the entire `tests-e2e-fixtures-suite aiplatform` (53 tests) passes hermetically.
+
 
 
 
