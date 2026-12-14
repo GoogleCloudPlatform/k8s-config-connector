@@ -6,7 +6,7 @@ spec:
   appEngineIntegrationMode: ENABLED
   cmekConfig:
     kmsKeyRef:
-      external: projects/${projectId}/locations/us-west2/keyRings/mock-kr/cryptoKeys/mock-key
+      external: projects/${projectId}/locations/us-west2/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-${uniqueId}
   concurrencyMode: OPTIMISTIC
   databaseEdition: STANDARD
   deleteProtectionState: DELETE_PROTECTION_DISABLED
