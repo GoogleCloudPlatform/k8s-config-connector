@@ -197,7 +197,7 @@ X-Xss-Protection: 0
 ---
 
 # Phase: UPDATE
-PATCH https://firestore.googleapis.com/v1/projects/${projectId}/databases/firestoredatabase-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=concurrencyMode%2CpointInTimeRecoveryEnablement%2CappEngineIntegrationMode%2CdeleteProtectionState
+PATCH https://firestore.googleapis.com/v1/projects/${projectId}/databases/firestoredatabase-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=concurrencyMode%2CpointInTimeRecoveryEnablement%2CappEngineIntegrationMode%2CdeleteProtectionState%2CfirestoreDataAccessMode%2CmongodbCompatibleDataAccessMode
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 X-Goog-Request-Params: database.name=projects%2F${projectId}%2Fdatabases%2Ffirestoredatabase-${uniqueId}
@@ -210,9 +210,9 @@ X-Goog-Request-Params: database.name=projects%2F${projectId}%2Fdatabases%2Ffires
   "concurrencyMode": 1,
   "databaseEdition": 1,
   "deleteProtectionState": 1,
-  "firestoreDataAccessMode": 1,
+  "firestoreDataAccessMode": 2,
   "locationId": "us-west2",
-  "mongodbCompatibleDataAccessMode": 2,
+  "mongodbCompatibleDataAccessMode": 1,
   "name": "projects/${projectId}/databases/firestoredatabase-${uniqueId}",
   "pointInTimeRecoveryEnablement": 1,
   "tags": {
@@ -252,10 +252,10 @@ X-Xss-Protection: 0
     "deleteProtectionState": 1,
     "earliestVersionTime": "2024-04-01T12:34:56.123456Z",
     "etag": "abcdef0123A=",
-    "firestoreDataAccessMode": 1,
+    "firestoreDataAccessMode": 2,
     "freeTier": true,
     "locationId": "us-west2",
-    "mongodbCompatibleDataAccessMode": 2,
+    "mongodbCompatibleDataAccessMode": 1,
     "name": "projects/${projectId}/databases/firestoredatabase-${uniqueId}",
     "pointInTimeRecoveryEnablement": 1,
     "tags": {
@@ -299,10 +299,10 @@ X-Xss-Protection: 0
   "deleteProtectionState": 1,
   "earliestVersionTime": "2024-04-01T12:34:56.123456Z",
   "etag": "abcdef0123A=",
-  "firestoreDataAccessMode": 1,
+  "firestoreDataAccessMode": 2,
   "freeTier": true,
   "locationId": "us-west2",
-  "mongodbCompatibleDataAccessMode": 2,
+  "mongodbCompatibleDataAccessMode": 1,
   "name": "projects/${projectId}/databases/firestoredatabase-${uniqueId}",
   "pointInTimeRecoveryEnablement": 1,
   "tags": {
@@ -353,10 +353,10 @@ X-Xss-Protection: 0
     "deleteTime": "2024-04-01T12:34:56.123456Z",
     "earliestVersionTime": "2024-04-01T12:34:56.123456Z",
     "etag": "abcdef0123A=",
-    "firestoreDataAccessMode": 1,
+    "firestoreDataAccessMode": 2,
     "freeTier": true,
     "locationId": "us-west2",
-    "mongodbCompatibleDataAccessMode": 2,
+    "mongodbCompatibleDataAccessMode": 1,
     "name": "projects/${projectId}/databases/${randomDatabaseID}",
     "pointInTimeRecoveryEnablement": 1,
     "previousId": "firestoredatabase-${uniqueId}",

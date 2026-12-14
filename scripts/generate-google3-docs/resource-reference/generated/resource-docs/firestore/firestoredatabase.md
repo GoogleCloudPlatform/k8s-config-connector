@@ -105,7 +105,7 @@ type: string
         </td>
         <td>
             <p><code class="apitype">object</code></p>
-            <p>Optional. Presence indicates CMEK is enabled for this database.</p>
+            <p>Immutable. Optional. Presence indicates CMEK is enabled for this database.</p>
         </td>
     </tr>
     <tr>
@@ -275,7 +275,7 @@ type: string
         </td>
         <td>
             <p><code class="apitype">string</code></p>
-            <p>The mode to use for realtime updates.</p>
+            <p>Immutable. The mode to use for realtime updates.</p>
         </td>
     </tr>
     <tr>

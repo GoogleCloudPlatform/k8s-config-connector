@@ -17,9 +17,9 @@ spec:
   concurrencyMode: OPTIMISTIC
   databaseEdition: STANDARD
   deleteProtectionState: DELETE_PROTECTION_DISABLED
-  firestoreDataAccessMode: DATA_ACCESS_MODE_ENABLED
+  firestoreDataAccessMode: DATA_ACCESS_MODE_DISABLED
   locationID: us-west2
-  mongodbCompatibleDataAccessMode: DATA_ACCESS_MODE_DISABLED
+  mongodbCompatibleDataAccessMode: DATA_ACCESS_MODE_ENABLED
   pointInTimeRecoveryEnablement: POINT_IN_TIME_RECOVERY_ENABLED
   projectRef:
     external: ${projectId}

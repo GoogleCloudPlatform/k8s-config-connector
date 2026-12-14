@@ -175,30 +175,3 @@ func TestFirestoreDatabaseServerSideDefaults(t *testing.T) {
 		t.Errorf("default Enterprise ConcurrencyMode = %v, want %v", got, want)
 	}
 }
-
-func TestCmekConfigEqual(t *testing.T) {
-	desired := &pb.Database_CmekConfig{
-		KmsKeyName: "projects/p/locations/l/keyRings/r/cryptoKeys/k",
-	}
-	actualSame := &pb.Database_CmekConfig{
-		KmsKeyName:       "projects/p/locations/l/keyRings/r/cryptoKeys/k",
-		ActiveKeyVersion: []string{"projects/p/locations/l/keyRings/r/cryptoKeys/k/cryptoKeyVersions/1"},
-	}
-	actualDiff := &pb.Database_CmekConfig{
-		KmsKeyName:       "projects/p/locations/l/keyRings/r/cryptoKeys/k2",
-		ActiveKeyVersion: []string{"projects/p/locations/l/keyRings/r/cryptoKeys/k2/cryptoKeyVersions/1"},
-	}
-
-	if !cmekConfigEqual(desired, actualSame) {
-		t.Errorf("cmekConfigEqual should return true when only ActiveKeyVersion differs")
-	}
-	if cmekConfigEqual(desired, actualDiff) {
-		t.Errorf("cmekConfigEqual should return false when KmsKeyName differs")
-	}
-	if !cmekConfigEqual(nil, nil) {
-		t.Errorf("cmekConfigEqual should return true when both are nil")
-	}
-	if cmekConfigEqual(desired, nil) || cmekConfigEqual(nil, actualSame) {
-		t.Errorf("cmekConfigEqual should return false when only one is nil")
-	}
-}

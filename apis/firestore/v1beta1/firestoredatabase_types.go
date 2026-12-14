@@ -61,7 +61,7 @@ type FirestoreDatabaseSpec struct {
 	// +kcc:proto:field=google.firestore.admin.v1.Database.database_edition
 	DatabaseEdition *string `json:"databaseEdition,omitempty"`
 
-	// Optional. Presence indicates CMEK is enabled for this database.
+	// Immutable. Optional. Presence indicates CMEK is enabled for this database.
 	// +kcc:proto:field=google.firestore.admin.v1.Database.cmek_config
 	CmekConfig *FirestoreDatabaseCmekConfig `json:"cmekConfig,omitempty"`
 
@@ -84,7 +84,7 @@ type FirestoreDatabaseSpec struct {
 	// +kcc:proto:field=google.firestore.admin.v1.Database.mongodb_compatible_data_access_mode
 	MongodbCompatibleDataAccessMode *string `json:"mongodbCompatibleDataAccessMode,omitempty"`
 
-	// The mode to use for realtime updates.
+	// Immutable. The mode to use for realtime updates.
 	// +kcc:proto:field=google.firestore.admin.v1.Database.realtime_updates_mode
 	RealtimeUpdatesMode *string `json:"realtimeUpdatesMode,omitempty"`
 }

@@ -65,8 +65,8 @@ spec:
                 description: The App Engine integration mode to use for this database.
                 type: string
               cmekConfig:
-                description: Optional. Presence indicates CMEK is enabled for this
-                  database.
+                description: Immutable. Optional. Presence indicates CMEK is enabled
+                  for this database.
                 properties:
                   kmsKeyRef:
                     description: Required. Only keys in the same location as this
@@ -158,7 +158,7 @@ spec:
                     type: string
                 type: object
               realtimeUpdatesMode:
-                description: The mode to use for realtime updates.
+                description: Immutable. The mode to use for realtime updates.
                 type: string
               resourceID:
                 description: The FirestoreDatabase name. If not given, the metadata.name
@@ -334,8 +334,8 @@ spec:
                 description: The App Engine integration mode to use for this database.
                 type: string
               cmekConfig:
-                description: Optional. Presence indicates CMEK is enabled for this
-                  database.
+                description: Immutable. Optional. Presence indicates CMEK is enabled
+                  for this database.
                 properties:
                   kmsKeyRef:
                     description: Required. Only keys in the same location as this
@@ -427,7 +427,7 @@ spec:
                     type: string
                 type: object
               realtimeUpdatesMode:
-                description: The mode to use for realtime updates.
+                description: Immutable. The mode to use for realtime updates.
                 type: string
               resourceID:
                 description: The FirestoreDatabase name. If not given, the metadata.name

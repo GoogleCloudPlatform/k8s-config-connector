@@ -133,8 +133,6 @@ func (s *firestoreAdminServer) UpdateDatabase(ctx context.Context, req *pb.Updat
 			obj.FirestoreDataAccessMode = req.GetDatabase().GetFirestoreDataAccessMode()
 		case "mongodbCompatibleDataAccessMode", "mongodb_compatible_data_access_mode":
 			obj.MongodbCompatibleDataAccessMode = req.GetDatabase().GetMongodbCompatibleDataAccessMode()
-		case "cmekConfig", "cmek_config":
-			obj.CmekConfig = req.GetDatabase().GetCmekConfig()
 		case "name":
 			// Not updatable
 			if req.GetDatabase().GetName() != obj.Name {
@@ -222,9 +220,6 @@ func (s *firestoreAdminServer) DeleteDatabase(ctx context.Context, req *pb.Delet
 func populateDefaultsForDatabase(obj *pb.Database) {
 	if obj.Uid == "" {
 		obj.Uid = fmt.Sprintf("%x", time.Now().UnixNano())
-	}
-	if obj.ConcurrencyMode == pb.Database_CONCURRENCY_MODE_UNSPECIFIED {
-		obj.ConcurrencyMode = pb.Database_PESSIMISTIC
 	}
 
 	if obj.AppEngineIntegrationMode == pb.Database_APP_ENGINE_INTEGRATION_MODE_UNSPECIFIED {

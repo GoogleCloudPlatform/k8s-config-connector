@@ -243,10 +243,6 @@ func (a *Adapter) Update(ctx context.Context, updateOp *directbase.UpdateOperati
 		diff.AddField("mongodb_compatible_data_access_mode", actual.MongodbCompatibleDataAccessMode, desired.MongodbCompatibleDataAccessMode)
 		updateMask.Paths = append(updateMask.Paths, "mongodb_compatible_data_access_mode")
 	}
-	if !cmekConfigEqual(expected.CmekConfig, actual.CmekConfig) {
-		diff.AddField("cmek_config", actual.CmekConfig, desired.CmekConfig)
-		updateMask.Paths = append(updateMask.Paths, "cmek_config")
-	}
 
 	structuredreporting.ReportDiff(ctx, diff)
 
@@ -341,14 +337,4 @@ func (a *Adapter) setStatus(ctx context.Context, op directbase.Operation, latest
 	}
 
 	return op.UpdateStatus(ctx, status, nil)
-}
-
-func cmekConfigEqual(desired, actual *pb.Database_CmekConfig) bool {
-	if desired == nil && actual == nil {
-		return true
-	}
-	if desired == nil || actual == nil {
-		return false
-	}
-	return desired.GetKmsKeyName() == actual.GetKmsKeyName()
 }

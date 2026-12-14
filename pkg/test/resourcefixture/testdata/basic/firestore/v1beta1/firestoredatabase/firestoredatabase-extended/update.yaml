@@ -12,8 +12,8 @@ spec:
   deleteProtectionState: DELETE_PROTECTION_DISABLED
   databaseEdition: STANDARD
   appEngineIntegrationMode: ENABLED
-  firestoreDataAccessMode: DATA_ACCESS_MODE_ENABLED
-  mongodbCompatibleDataAccessMode: DATA_ACCESS_MODE_DISABLED
+  firestoreDataAccessMode: DATA_ACCESS_MODE_DISABLED
+  mongodbCompatibleDataAccessMode: DATA_ACCESS_MODE_ENABLED
   realtimeUpdatesMode: REALTIME_UPDATES_MODE_DISABLED
   tags:
     env: test
