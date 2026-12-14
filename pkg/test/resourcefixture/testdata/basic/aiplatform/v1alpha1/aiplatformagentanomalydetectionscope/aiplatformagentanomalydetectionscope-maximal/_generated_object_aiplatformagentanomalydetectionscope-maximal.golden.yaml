@@ -1,0 +1,34 @@
+apiVersion: aiplatform.cnrm.cloud.google.com/v1alpha1
+kind: AIPlatformAgentAnomalyDetectionScope
+metadata:
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 1
+  labels:
+    cnrm-test: "true"
+  name: aiplatformagentanomalydetectionscope-${uniqueId}
+  namespace: ${uniqueId}
+spec:
+  autoEnroll: true
+  displayName: Test Agent Anomaly Detection Scope
+  encryptionSpec:
+    kmsKeyRef:
+      name: kmscryptokey-${uniqueId}
+  location: us
+  logBucketRefs:
+  - name: logginglogbucket-${uniqueId}
+  observabilityBucketRefs:
+  - external: projects/${projectId}/locations/us/buckets/_Trace/datasets/Spans
+  projectRef:
+    external: projects/${projectId}
+status:
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  externalRef: projects/${projectId}/locations/us/agentAnomalyDetectionScopes/aiplatformagentanomalydetectionscope-${uniqueId}
+  observedGeneration: 1
+  observedState: {}
