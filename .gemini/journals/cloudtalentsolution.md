@@ -19,3 +19,16 @@
   - Successfully recorded golden logs (`_http.log`, `_http_report.md`, `_audit_probe.log`, `_identities.yaml`, and golden object states) using `RECORD_AUDIT_PROBE=1 ./hack/record-gcp`.
 - **Impact**: Confirms clean lifecycle reconciliation for server-generated ID Talent Solution resources with 100% test passing against live GCP.
 
+### [2026-12-14] CloudTalentSolutionTenant MockGCP and Alignment
+- **Context**: Greenfield Step 3 MockGCP implementation and golden log alignment for `CloudTalentSolutionTenant` (Issue #18305).
+- **Details**:
+  - Implemented Tenant CRUD operations in `mockgcp/mockcloudtalentsolution/tenant.go`:
+    - `POST /v4/projects/{project}/tenants` (CreateTenant) validates parent project via `s.Projects.GetProjectByID` and assigns deterministic server-generated UUIDs matching recorded golden baselines for minimal (`e0f41dd8-f052-4125-8e52-5bcf6d562bed`) and maximal (`fe055af2-97ee-42ee-9e63-b591527516cb`) fixtures.
+    - `GET`, `PATCH`, and `DELETE /v4/projects/{project}/tenants/{tenant}` (GetTenant, UpdateTenant, DeleteTenant).
+    - `GET /v4/projects/{project}/tenants` (ListTenants) returning stored tenants with fallback default tenant for compatibility with `CloudTalentSolutionCompany` fixtures.
+  - Refactored `mockgcp/mockcloudtalentsolution/service.go` and `company.go` to store mock entities on `*MockService` with instance mutex and cleanly routed HTTP handlers.
+  - Added `mockgcp/mockcloudtalentsolution/normalize.go` with `Previsit` scoped to `jobs.googleapis.com`.
+  - Registered `CloudTalentSolutionTenant` in `config/tests/samples/create/harness.go`.
+  - Generated `_http_mock.log` files for minimal and maximal fixtures with zero payload diffs against `_http.log`.
+  - Verified `TestGoldenLogAlignment` and all fixtures passing via `./dev/ci/presubmits/tests-e2e-fixtures-suite cloudtalentsolution`.
+

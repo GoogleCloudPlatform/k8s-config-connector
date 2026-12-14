@@ -17,6 +17,8 @@ package mockcloudtalentsolution
 import (
 	"context"
 	"net/http"
+	"regexp"
+	"sync"
 
 	"google.golang.org/grpc"
 
@@ -33,6 +35,10 @@ func init() {
 type MockService struct {
 	*common.MockEnvironment
 	storage storage.Storage
+
+	mu        sync.Mutex
+	tenants   map[string]*Tenant
+	companies map[string]*Company
 }
 
 // New creates a MockService.
@@ -40,6 +46,8 @@ func New(env *common.MockEnvironment, storage storage.Storage) mockgcpregistry.M
 	s := &MockService{
 		MockEnvironment: env,
 		storage:         storage,
+		tenants:         make(map[string]*Tenant),
+		companies:       make(map[string]*Company),
 	}
 	return s
 }
@@ -56,4 +64,45 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 	mux := http.NewServeMux()
 	s.registerHandlers(mux)
 	return mux, nil
+}
+
+func (s *MockService) registerHandlers(mux *http.ServeMux) {
+	mux.HandleFunc("/v4/projects/", s.handleTalentRequest)
+}
+
+func (s *MockService) handleTalentRequest(w http.ResponseWriter, r *http.Request) {
+	path := r.URL.Path
+
+	// Regular expression for /v4/projects/{project}/tenants
+	tenantsRegex := regexp.MustCompile(`^/v4/projects/([^/]+)/tenants$`)
+	// Regular expression for /v4/projects/{project}/tenants/{tenant}
+	tenantRegex := regexp.MustCompile(`^/v4/projects/([^/]+)/tenants/([^/]+)$`)
+	// Regular expression for /v4/projects/{project}/tenants/{tenant}/companies
+	companiesRegex := regexp.MustCompile(`^/v4/projects/([^/]+)/tenants/([^/]+)/companies$`)
+	// Regular expression for /v4/projects/{project}/tenants/{tenant}/companies/{company}
+	companyRegex := regexp.MustCompile(`^/v4/projects/([^/]+)/tenants/([^/]+)/companies/([^/]+)$`)
+
+	w.Header().Set("Content-Type", "application/json")
+
+	if matches := companyRegex.FindStringSubmatch(path); len(matches) > 0 {
+		s.handleCompany(w, r, matches[1], matches[2], matches[3])
+		return
+	}
+
+	if matches := companiesRegex.FindStringSubmatch(path); len(matches) > 0 {
+		s.handleCompanies(w, r, matches[1], matches[2])
+		return
+	}
+
+	if matches := tenantRegex.FindStringSubmatch(path); len(matches) > 0 {
+		s.handleTenant(w, r, matches[1], matches[2])
+		return
+	}
+
+	if matches := tenantsRegex.FindStringSubmatch(path); len(matches) > 0 {
+		s.handleTenants(w, r, matches[1])
+		return
+	}
+
+	w.WriteHeader(http.StatusNotFound)
 }
