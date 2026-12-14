@@ -4,7 +4,7 @@
 - **Resource Name:** `ragcorpus-min-${uniqueId}`
 - **Source Log:** `_http.log` (5 total HTTP entries, 0 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:25936e355c1437f9`
+- **Integrity Hash:** `sha256:9688d06694ca7272`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 

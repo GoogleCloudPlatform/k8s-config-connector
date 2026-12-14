@@ -1,4 +1,4 @@
-- caisURL: //aiplatform.googleapis.com/projects/${projectId}/locations/us-central1/ragCorpora/763118244281188352
+- caisURL: //aiplatform.googleapis.com/projects/${projectId}/locations/us-central1/ragCorpora/2111858371748429824
   group: aiplatform.cnrm.cloud.google.com
   kind: AIPlatformRAGCorpus
   name: ragcorpus-min-${uniqueId}
