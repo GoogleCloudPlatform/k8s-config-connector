@@ -21,6 +21,7 @@ import (
 	"io"
 	"io/fs"
 	"net/http"
+	urlpkg "net/url"
 	"path/filepath"
 	"regexp"
 	"sort"
@@ -428,13 +429,19 @@ func waitForBigQueryJobDone(ctx context.Context, t *Harness, u *unstructured.Uns
 	pollClient := &http.Client{Transport: rt}
 
 	jobID := u.GetName()
+	if resourceID, ok, _ := unstructured.NestedString(u.Object, "spec", "resourceID"); ok && resourceID != "" {
+		jobID = resourceID
+	}
 	location, _, _ := unstructured.NestedString(u.Object, "spec", "location")
 	projectID := t.Project.ProjectID
 
-	url := fmt.Sprintf("https://bigquery.googleapis.com/bigquery/v2/projects/%s/jobs/%s?location=%s", projectID, jobID, location)
+	jobURL := fmt.Sprintf("https://bigquery.googleapis.com/bigquery/v2/projects/%s/jobs/%s", projectID, urlpkg.PathEscape(jobID))
+	if location != "" {
+		jobURL += fmt.Sprintf("?location=%s", urlpkg.QueryEscape(location))
+	}
 
 	return wait.PollImmediateWithContext(ctx, 3*time.Second, 5*time.Minute, func(ctx context.Context) (done bool, err error) {
-		req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
+		req, err := http.NewRequestWithContext(ctx, http.MethodGet, jobURL, nil)
 		if err != nil {
 			return false, err
 		}
@@ -448,13 +455,22 @@ func waitForBigQueryJobDone(ctx context.Context, t *Harness, u *unstructured.Uns
 		}
 		var jobResp struct {
 			Status struct {
-				State string `json:"state"`
+				State       string `json:"state"`
+				ErrorResult *struct {
+					Reason   string `json:"reason"`
+					Location string `json:"location"`
+					Message  string `json:"message"`
+				} `json:"errorResult"`
 			} `json:"status"`
 		}
 		if err := json.NewDecoder(resp.Body).Decode(&jobResp); err != nil {
 			return false, nil
 		}
 		if jobResp.Status.State == "DONE" || jobResp.Status.State == "SUCCESS" {
+			if errResult := jobResp.Status.ErrorResult; errResult != nil {
+				return false, fmt.Errorf("BigQueryJob %s finished with error: %s (reason: %s, location: %s)",
+					jobID, errResult.Message, errResult.Reason, errResult.Location)
+			}
 			t.Logf("BigQueryJob %s completed successfully (state: %s)", jobID, jobResp.Status.State)
 			return true, nil
 		}
