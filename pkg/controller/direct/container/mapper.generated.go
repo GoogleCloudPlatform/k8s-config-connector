@@ -714,7 +714,7 @@ func ContainerClusterSpec_FromProto(mapCtx *direct.MapContext, in *pb.Cluster) *
 	// MISSING: CompliancePostureConfig
 	// MISSING: SatisfiesPzs
 	// MISSING: SatisfiesPzi
-	// MISSING: UserManagedKeysConfig
+	out.UserManagedKeysConfig = UserManagedKeysConfig_FromProto(mapCtx, in.GetUserManagedKeysConfig())
 	// MISSING: RbacBindingConfig
 	// MISSING: GKEAutoUpgradeConfig
 	// MISSING: AnonymousAuthenticationConfig
@@ -807,7 +807,7 @@ func ContainerClusterSpec_ToProto(mapCtx *direct.MapContext, in *krm.ContainerCl
 	// MISSING: CompliancePostureConfig
 	// MISSING: SatisfiesPzs
 	// MISSING: SatisfiesPzi
-	// MISSING: UserManagedKeysConfig
+	out.UserManagedKeysConfig = UserManagedKeysConfig_ToProto(mapCtx, in.UserManagedKeysConfig)
 	// MISSING: RbacBindingConfig
 	// MISSING: GKEAutoUpgradeConfig
 	// MISSING: AnonymousAuthenticationConfig
@@ -2813,6 +2813,40 @@ func ShieldedInstanceConfig_ToProto(mapCtx *direct.MapContext, in *krm.ShieldedI
 	out := &pb.ShieldedInstanceConfig{}
 	out.EnableSecureBoot = direct.ValueOf(in.EnableSecureBoot)
 	out.EnableIntegrityMonitoring = direct.ValueOf(in.EnableIntegrityMonitoring)
+	return out
+}
+func UserManagedKeysConfig_FromProto(mapCtx *direct.MapContext, in *pb.UserManagedKeysConfig) *krm.UserManagedKeysConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.UserManagedKeysConfig{}
+	out.ClusterCA = direct.LazyPtr(in.GetClusterCa())
+	out.EtcdAPICA = direct.LazyPtr(in.GetEtcdApiCa())
+	out.EtcdPeerCA = direct.LazyPtr(in.GetEtcdPeerCa())
+	out.ServiceAccountSigningKeys = in.ServiceAccountSigningKeys
+	out.ServiceAccountVerificationKeys = in.ServiceAccountVerificationKeys
+	out.AggregationCA = direct.LazyPtr(in.GetAggregationCa())
+	if in.GetControlPlaneDiskEncryptionKey() != "" {
+		out.ControlPlaneDiskEncryptionKeyRef = &krmkmsv1beta1.KMSCryptoKeyRef{External: in.GetControlPlaneDiskEncryptionKey()}
+	}
+	out.GkeopsEtcdBackupEncryptionKey = direct.LazyPtr(in.GetGkeopsEtcdBackupEncryptionKey())
+	return out
+}
+func UserManagedKeysConfig_ToProto(mapCtx *direct.MapContext, in *krm.UserManagedKeysConfig) *pb.UserManagedKeysConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.UserManagedKeysConfig{}
+	out.ClusterCa = direct.ValueOf(in.ClusterCA)
+	out.EtcdApiCa = direct.ValueOf(in.EtcdAPICA)
+	out.EtcdPeerCa = direct.ValueOf(in.EtcdPeerCA)
+	out.ServiceAccountSigningKeys = in.ServiceAccountSigningKeys
+	out.ServiceAccountVerificationKeys = in.ServiceAccountVerificationKeys
+	out.AggregationCa = direct.ValueOf(in.AggregationCA)
+	if in.ControlPlaneDiskEncryptionKeyRef != nil {
+		out.ControlPlaneDiskEncryptionKey = in.ControlPlaneDiskEncryptionKeyRef.External
+	}
+	out.GkeopsEtcdBackupEncryptionKey = direct.ValueOf(in.GkeopsEtcdBackupEncryptionKey)
 	return out
 }
 func VerticalPodAutoscaling_FromProto(mapCtx *direct.MapContext, in *pb.VerticalPodAutoscaling) *krm.VerticalPodAutoscaling {
