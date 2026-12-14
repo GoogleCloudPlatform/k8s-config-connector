@@ -7,6 +7,6 @@ spec:
     external: "projects/${projectId}"
   location: global
   interceptEndpointGroupRef:
-    external: "projects/${projectId}/locations/global/interceptEndpointGroups/shared-eg"
+    name: intercepteg-min-${uniqueId}
   networkRef:
     name: consumer-net-min-${uniqueId}
