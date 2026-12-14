@@ -30,7 +30,6 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/common"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/directbase"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/registry"
-	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/structuredreporting"
 
 	gcp "cloud.google.com/go/managedkafka/apiv1"
 	managedkafkapb "cloud.google.com/go/managedkafka/apiv1/managedkafkapb"
@@ -151,40 +150,18 @@ func (a *ConsumerGroupAdapter) Create(ctx context.Context, createOp *directbase.
 	return fmt.Errorf("create not supported for %s", krm.ManagedKafkaConsumerGroupGVK)
 }
 
-// Update updates the resource in GCP based on `spec` and update the Config Connector object `status` based on the GCP response.
+// Update updates the Config Connector object `status` based on the GCP response.
+// ManagedKafkaConsumerGroup is an observe-and-delete resource (no-op update on GCP).
 func (a *ConsumerGroupAdapter) Update(ctx context.Context, updateOp *directbase.UpdateOperation) error {
 	log := klog.FromContext(ctx)
-	log.V(2).Info("updating ConsumerGroup", "name", a.id)
-
-	resource, report, updateMask, err := common.CompareGreenfieldSpec(
-		ctx,
-		&a.desired.Spec,
-		a.actual,
-		ManagedKafkaConsumerGroupSpec_v1alpha1_FromProto,
-		ManagedKafkaConsumerGroupSpec_v1alpha1_ToProto,
-		nil,
-	)
-	if err != nil {
-		return err
-	}
-	if !report.HasDiff() {
-		log.V(2).Info("no field needs update", "name", a.id)
-	} else {
-		report.Object = updateOp.GetUnstructured()
-		structuredreporting.ReportDiff(ctx, report)
-		resource.Name = a.id.String()
-		req := &managedkafkapb.UpdateConsumerGroupRequest{
-			UpdateMask:    updateMask,
-			ConsumerGroup: resource,
-		}
-		_, err = a.gcpClient.UpdateConsumerGroup(ctx, req)
-		if err != nil {
-			return fmt.Errorf("updating ConsumerGroup %s: %w", a.id, err)
-		}
-		log.V(2).Info("successfully updated ConsumerGroup", "name", a.id)
-	}
+	log.V(2).Info("updating ConsumerGroup (observe-and-delete: no-op on GCP)", "name", a.id)
 
 	status := &krm.ManagedKafkaConsumerGroupStatus{}
+	mapCtx := &direct.MapContext{}
+	status.ObservedState = ManagedKafkaConsumerGroupObservedState_v1alpha1_FromProto(mapCtx, a.actual)
+	if mapCtx.Err() != nil {
+		return mapCtx.Err()
+	}
 	status.ExternalRef = direct.LazyPtr(a.id.String())
 	return updateOp.UpdateStatus(ctx, status, nil)
 }

@@ -34,12 +34,13 @@ func init() {
 }
 
 func managedKafkaConsumerGroupFuzzer() fuzztesting.KRMFuzzer {
-	f := fuzztesting.NewKRMTypedSpecFuzzer(&pb.ConsumerGroup{},
+	f := fuzztesting.NewKRMTypedFuzzer(&pb.ConsumerGroup{},
 		ManagedKafkaConsumerGroupSpec_v1alpha1_FromProto, ManagedKafkaConsumerGroupSpec_v1alpha1_ToProto,
+		ManagedKafkaConsumerGroupObservedState_v1alpha1_FromProto, ManagedKafkaConsumerGroupObservedState_v1alpha1_ToProto,
 	)
 
-	// Spec fields
-	f.SpecField(".topics")
+	// Status fields
+	f.StatusField(".topics")
 
 	// Identity / Special fields
 	f.Unimplemented_Identity(".name")

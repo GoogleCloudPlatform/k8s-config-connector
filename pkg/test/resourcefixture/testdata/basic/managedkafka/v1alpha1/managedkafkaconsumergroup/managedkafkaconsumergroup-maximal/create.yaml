@@ -19,12 +19,3 @@ metadata:
 spec:
   parentRef:
     name: managedkafkacluster-${uniqueId}
-  topics:
-    projects/${projectId}/locations/us-central1/clusters/managedkafkacluster-${uniqueId}/topics/managedkafkatopic-${uniqueId}:
-      partitions:
-        "0":
-          offset: 0
-          metadata: "initial-metadata-0"
-        "1":
-          offset: 5
-          metadata: "initial-metadata-1"
