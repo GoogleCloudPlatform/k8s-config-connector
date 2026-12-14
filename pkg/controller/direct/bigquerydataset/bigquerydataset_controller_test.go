@@ -892,6 +892,183 @@ func TestAdapter_Update_OutOfBandFailoverDriftProtection(t *testing.T) {
 		}
 	})
 
+	t.Run("omitted spec.location defaults to US for CMEK out-of-band failover drift protection", func(t *testing.T) {
+		keyUS := "projects/proj/locations/us/keyRings/kr/cryptoKeys/k-us"
+		keyEU := "projects/proj/locations/eu/keyRings/kr/cryptoKeys/k-eu"
+
+		for _, tc := range []struct {
+			name             string
+			includeEUOptions bool
+		}{
+			{name: "no-op with eu replicaOptions defaultKMSKeyRef", includeEUOptions: true},
+			{name: "no-op with eu replicaOptions omitted", includeEUOptions: false},
+		} {
+			t.Run(tc.name, func(t *testing.T) {
+				fb, svc := newFakeBQServer(t, func(w http.ResponseWriter, r *http.Request, body string) {
+					t.Errorf("unexpected HTTP request during no-op omitted-location CMEK failover reconcile: %s %s body=%s", r.Method, r.URL.Path, body)
+					w.WriteHeader(http.StatusInternalServerError)
+				})
+
+				actual := cloneBigQueryDataset(failedOverActual)
+				actual.DefaultEncryptionConfiguration = &bigqueryv2.EncryptionConfiguration{KmsKeyName: keyEU}
+
+				euReplica := krm.DatasetReplica{ID: direct.LazyPtr("eu"), Location: direct.LazyPtr("EU")}
+				if tc.includeEUOptions {
+					euReplica.ReplicaOptions = &krm.DatasetReplicaOptions{
+						DefaultKMSKeyRef: &kmsv1beta1.KMSCryptoKeyRef{External: keyEU},
+					}
+				}
+				desired := &krm.BigQueryDataset{
+					ObjectMeta: metav1.ObjectMeta{Name: "crr-ds", Namespace: "test-ns"},
+					Spec: krm.BigQueryDatasetSpec{
+						// Location intentionally omitted (defaults to "US").
+						Description: direct.LazyPtr("initial"),
+						DefaultEncryptionConfiguration: &krm.EncryptionConfiguration{
+							KmsKeyRef: &kmsv1beta1.KMSCryptoKeyRef{External: keyUS},
+						},
+						Replicas: []krm.DatasetReplica{
+							{
+								ID:       direct.LazyPtr("us"),
+								Location: direct.LazyPtr("US"),
+								ReplicaOptions: &krm.DatasetReplicaOptions{
+									DefaultKMSKeyRef: &kmsv1beta1.KMSCryptoKeyRef{External: keyUS},
+								},
+							},
+							euReplica,
+						},
+					},
+				}
+				u := newUnstructuredDataset(t, desired)
+				_, updateOp, _ := newFakeKubeClient(t, u)
+
+				a := &Adapter{
+					id:         &krm.DatasetIdentity{Project: "proj", Dataset: "crr_ds"},
+					gcpService: svc,
+					desired:    desired,
+					actual:     actual,
+				}
+				if err := a.Update(ctx, updateOp); err != nil {
+					t.Fatalf("Update() failed on omitted-location CMEK out-of-band failover: %v", err)
+				}
+				if len(fb.requests) != 0 {
+					t.Errorf("expected 0 PATCH requests on no-op omitted-location CMEK failover, got %d: %+v", len(fb.requests), fb.requests)
+				}
+				if updateOp.HasSetReadyCondition {
+					t.Errorf("expected Ready condition to remain Ready:True (HasSetReadyCondition=false)")
+				}
+				primaryLoc, _, _ := unstructured.NestedString(u.Object, "status", "primaryLocation")
+				if primaryLoc != "EU" {
+					t.Errorf("status.primaryLocation = %q, want EU", primaryLoc)
+				}
+				assertObservedReplicas(t, u, []expectedObservedReplica{
+					{id: "us", location: "US", state: "SECONDARY"},
+					{id: "eu", location: "EU", state: "PRIMARY"},
+				})
+			})
+		}
+
+		t.Run("mutable description update with omitted spec.location preserves EU KMS key and never sends US key", func(t *testing.T) {
+			actual := cloneBigQueryDataset(failedOverActual)
+			actual.DefaultEncryptionConfiguration = &bigqueryv2.EncryptionConfiguration{KmsKeyName: keyEU}
+
+			fb, svc := newFakeBQServer(t, func(w http.ResponseWriter, r *http.Request, body string) {
+				w.Header().Set("Content-Type", "application/json")
+				resp := cloneBigQueryDataset(actual)
+				resp.Description = "updated-during-dr-omitted-loc"
+				_ = json.NewEncoder(w).Encode(resp)
+			})
+
+			desired := &krm.BigQueryDataset{
+				ObjectMeta: metav1.ObjectMeta{Name: "crr-ds", Namespace: "test-ns"},
+				Spec: krm.BigQueryDatasetSpec{
+					// Location intentionally omitted (defaults to "US").
+					Description: direct.LazyPtr("updated-during-dr-omitted-loc"),
+					DefaultEncryptionConfiguration: &krm.EncryptionConfiguration{
+						KmsKeyRef: &kmsv1beta1.KMSCryptoKeyRef{External: keyUS},
+					},
+					Replicas: []krm.DatasetReplica{
+						{
+							ID:       direct.LazyPtr("us"),
+							Location: direct.LazyPtr("US"),
+							ReplicaOptions: &krm.DatasetReplicaOptions{
+								DefaultKMSKeyRef: &kmsv1beta1.KMSCryptoKeyRef{External: keyUS},
+							},
+						},
+						{
+							ID:       direct.LazyPtr("eu"),
+							Location: direct.LazyPtr("EU"),
+							ReplicaOptions: &krm.DatasetReplicaOptions{
+								DefaultKMSKeyRef: &kmsv1beta1.KMSCryptoKeyRef{External: keyEU},
+							},
+						},
+					},
+				},
+			}
+			u := newUnstructuredDataset(t, desired)
+			_, updateOp, _ := newFakeKubeClient(t, u)
+
+			a := &Adapter{
+				id:         &krm.DatasetIdentity{Project: "proj", Dataset: "crr_ds"},
+				gcpService: svc,
+				desired:    desired,
+				actual:     cloneBigQueryDataset(actual),
+			}
+			if err := a.Update(ctx, updateOp); err != nil {
+				t.Fatalf("Update() failed on omitted-location CMEK mutable update during DR: %v", err)
+			}
+			if len(fb.requests) != 1 || fb.requests[0].Method != http.MethodPatch {
+				t.Fatalf("expected 1 PATCH request, got %+v", fb.requests)
+			}
+			body := fb.requests[0].Body
+			if !strings.Contains(body, `"description":"updated-during-dr-omitted-loc"`) {
+				t.Errorf("expected updated description in PATCH body, got: %s", body)
+			}
+			if strings.Contains(body, keyUS) {
+				t.Errorf("PATCH must NOT overwrite failed-over primary with US KMS key, got: %s", body)
+			}
+			if !strings.Contains(body, keyEU) {
+				t.Errorf("PATCH must preserve active EU primary KMS key, got: %s", body)
+			}
+		})
+	})
+
+	t.Run("non-replicated dataset in EU omitting spec.location adopts cleanly without immutability error", func(t *testing.T) {
+		fb, svc := newFakeBQServer(t, func(w http.ResponseWriter, r *http.Request, body string) {
+			t.Errorf("unexpected HTTP request during non-replicated EU adoption no-op: %s %s", r.Method, r.URL.Path)
+			w.WriteHeader(http.StatusInternalServerError)
+		})
+
+		actual := &bigqueryv2.Dataset{
+			Id:                 "proj:eu_ds",
+			Location:           "EU",
+			Description:        "existing-eu-dataset",
+			MaxTimeTravelHours: 168,
+			Labels:             map[string]string{"managed-by-cnrm": "true"},
+		}
+		desired := &krm.BigQueryDataset{
+			ObjectMeta: metav1.ObjectMeta{Name: "eu-ds", Namespace: "test-ns"},
+			Spec: krm.BigQueryDatasetSpec{
+				// Location intentionally omitted while adopting an existing EU dataset.
+				Description: direct.LazyPtr("existing-eu-dataset"),
+			},
+		}
+		u := newUnstructuredDataset(t, desired)
+		_, updateOp, _ := newFakeKubeClient(t, u)
+
+		a := &Adapter{
+			id:         &krm.DatasetIdentity{Project: "proj", Dataset: "eu_ds"},
+			gcpService: svc,
+			desired:    desired,
+			actual:     actual,
+		}
+		if err := a.Update(ctx, updateOp); err != nil {
+			t.Fatalf("Update() should allow adopting non-replicated EU dataset when spec.location is omitted, got: %v", err)
+		}
+		if len(fb.requests) != 0 {
+			t.Errorf("expected 0 HTTP requests on no-op adoption, got %d: %+v", len(fb.requests), fb.requests)
+		}
+	})
+
 	t.Run("rejects illegal spec.location change to non-replica location", func(t *testing.T) {
 		fb, svc := newFakeBQServer(t, func(w http.ResponseWriter, r *http.Request, body string) {
 			t.Errorf("unexpected HTTP call on illegal location edit: %s %s", r.Method, r.URL.Path)

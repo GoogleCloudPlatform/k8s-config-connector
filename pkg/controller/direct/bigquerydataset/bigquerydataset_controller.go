@@ -308,16 +308,21 @@ func (a *Adapter) Update(ctx context.Context, updateOp *directbase.UpdateOperati
 	// If an external failover moved the active primary to another configured replica,
 	// preserve the live primary without error, recreation, or fail-back, while keeping
 	// Ready: True so dependent resources do not stall during disaster recovery.
+	// When spec.location is omitted, BigQuery defaults the initial primary location to "US".
 	livePrimaryLoc := findPrimaryLocation(a.actual)
+	effectiveDesiredLoc := desired.Location
+	if effectiveDesiredLoc == "" {
+		effectiveDesiredLoc = "US"
+	}
 	isOutOfBandFailover := false
-	if desiredKRM.Spec.Location != nil && !strings.EqualFold(desired.Location, livePrimaryLoc) {
+	if !strings.EqualFold(effectiveDesiredLoc, livePrimaryLoc) {
 		isOutOfBandFailover = len(a.actual.Replicas) > 1 &&
 			hasReplicaAtLocation(desired.Replicas, livePrimaryLoc) &&
-			hasReplicaAtLocation(a.actual.Replicas, desired.Location)
+			hasReplicaAtLocation(a.actual.Replicas, effectiveDesiredLoc)
 		if isOutOfBandFailover {
 			log.V(2).Info("detected out-of-band primary location failover; preserving live primary without fail-back",
-				"name", a.id.String(), "specLocation", desired.Location, "livePrimaryLocation", livePrimaryLoc)
-		} else {
+				"name", a.id.String(), "specLocation", effectiveDesiredLoc, "livePrimaryLocation", livePrimaryLoc)
+		} else if desiredKRM.Spec.Location != nil {
 			return fmt.Errorf("BigQueryDataset %s/%s location cannot be changed, actual: %s, desired: %s", u.GetNamespace(), u.GetName(), livePrimaryLoc, desired.Location)
 		}
 	}
