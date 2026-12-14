@@ -41,6 +41,12 @@ func (s *MockService) populateBackendServiceDefaults(ctx context.Context, obj *p
 		obj.LoadBalancingScheme = PtrTo("EXTERNAL")
 	}
 
+	if obj.ServiceLbPolicy != nil {
+		if obj.Protocol == nil {
+			obj.Protocol = PtrTo("HTTP")
+		}
+	}
+
 	switch obj.GetProtocol() {
 	case "HTTP", "HTTP2", "HTTPS":
 		if obj.Port == nil {
