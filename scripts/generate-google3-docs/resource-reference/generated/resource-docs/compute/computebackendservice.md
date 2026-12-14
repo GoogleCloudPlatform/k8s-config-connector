@@ -234,6 +234,7 @@ securitySettings:
     namespace: string
   subjectAltNames:
   - string
+serviceLbPolicy: string
 sessionAffinity: string
 strongSessionAffinityCookie:
   name: string
@@ -1868,6 +1869,16 @@ Allowed value: The `selfLink` field of a `ComputeHealthCheck` resource.</p>
         <td>
             <p><code class="apitype">string</code></p>
             <p></p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>serviceLbPolicy</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>The full or partial URL of the service lb policy that this backend service is associated with. Can only be set if load balancing scheme is EXTERNAL, EXTERNAL_MANAGED, INTERNAL_MANAGED or INTERNAL_SELF_MANAGED and the scope is global.</p>
         </td>
     </tr>
     <tr>

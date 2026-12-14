@@ -1056,7 +1056,7 @@ func ComputeBackendServiceSpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *
 	out.SecuritySettings = SecuritySettings_v1beta1_FromProto(mapCtx, in.GetSecuritySettings())
 	// MISSING: SelfLink
 	// MISSING: ServiceBindings
-	// MISSING: ServiceLbPolicy
+	out.ServiceLbPolicy = in.ServiceLbPolicy
 	out.SessionAffinity = in.SessionAffinity
 	out.StrongSessionAffinityCookie = BackendServiceHttpCookie_v1beta1_FromProto(mapCtx, in.GetStrongSessionAffinityCookie())
 	out.Subsetting = Subsetting_v1beta1_FromProto(mapCtx, in.GetSubsetting())
@@ -1125,7 +1125,7 @@ found existing non-generated mapping function "ComputeBackendServiceSpec_v1beta1
 		out.SecuritySettings = SecuritySettings_v1beta1_ToProto(mapCtx, in.SecuritySettings)
 		// MISSING: SelfLink
 		// MISSING: ServiceBindings
-		// MISSING: ServiceLbPolicy
+		out.ServiceLbPolicy = in.ServiceLbPolicy
 		out.SessionAffinity = in.SessionAffinity
 		out.StrongSessionAffinityCookie = BackendServiceHttpCookie_v1beta1_ToProto(mapCtx, in.StrongSessionAffinityCookie)
 		out.Subsetting = Subsetting_v1beta1_ToProto(mapCtx, in.Subsetting)

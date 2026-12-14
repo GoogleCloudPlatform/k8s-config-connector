@@ -1066,6 +1066,12 @@ spec:
                 - clientTLSPolicyRef
                 - subjectAltNames
                 type: object
+              serviceLbPolicy:
+                description: The full or partial URL of the service lb policy that
+                  this backend service is associated with. Can only be set if load
+                  balancing scheme is EXTERNAL, EXTERNAL_MANAGED, INTERNAL_MANAGED
+                  or INTERNAL_SELF_MANAGED and the scope is global.
+                type: string
               sessionAffinity:
                 description: 'Type of session affinity to use. The default is NONE.
                   Only NONE and HEADER_FIELD are supported when the backend service

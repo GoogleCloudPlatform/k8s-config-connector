@@ -1388,6 +1388,11 @@ func (in *ComputeBackendServiceSpec) DeepCopyInto(out *ComputeBackendServiceSpec
 		*out = new(string)
 		**out = **in
 	}
+	if in.ServiceLbPolicy != nil {
+		in, out := &in.ServiceLbPolicy, &out.ServiceLbPolicy
+		*out = new(string)
+		**out = **in
+	}
 	if in.StrongSessionAffinityCookie != nil {
 		in, out := &in.StrongSessionAffinityCookie, &out.StrongSessionAffinityCookie
 		*out = new(BackendServiceHttpCookie)
