@@ -115,6 +115,9 @@ func (s *modelsServer) DeleteModel(ctx context.Context, req *pb.DeleteModelReque
 
 	deleted := &pb.Model{}
 	if err := s.storage.Delete(ctx, fqn, deleted); err != nil {
+		if status.Code(err) == codes.NotFound {
+			return nil, status.Errorf(codes.NotFound, "Not found: Model %s:%s.%s", name.Project.ID, name.DatasetID, name.ModelID)
+		}
 		return nil, err
 	}
 
