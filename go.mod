@@ -13,7 +13,7 @@ replace github.com/GoogleCloudPlatform/k8s-config-connector/dev/tools/controller
 require (
 	cloud.google.com/go/accesscontextmanager v1.14.0
 	cloud.google.com/go/advisorynotifications v1.12.1
-	cloud.google.com/go/agentidentity v0.1.0
+	cloud.google.com/go/agentidentity v0.4.0
 	cloud.google.com/go/agentregistry v0.5.0
 	cloud.google.com/go/aiplatform v1.127.1
 	cloud.google.com/go/alloydb v1.31.0
@@ -297,7 +297,7 @@ require (
 	github.com/googleapis/enterprise-certificate-proxy v0.3.25 // indirect
 	github.com/gregjones/httpcache v0.0.0-20190611155906-901d90724c79 // indirect
 	github.com/grpc-ecosystem/go-grpc-middleware v1.4.0 // indirect
-	github.com/grpc-ecosystem/grpc-gateway/v2 v2.27.2 // indirect
+	github.com/grpc-ecosystem/grpc-gateway/v2 v2.29.0 // indirect
 	github.com/hashicorp/errwrap v1.0.0 // indirect
 	github.com/hashicorp/go-checkpoint v0.5.0 // indirect
 	github.com/hashicorp/go-cleanhttp v0.5.2 // indirect
