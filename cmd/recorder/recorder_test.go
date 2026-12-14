@@ -41,6 +41,8 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/log"
 )
 
+const recorderSyncTimeout = 5 * time.Minute
+
 func TestRecorder(t *testing.T) {
 	ctx := context.Background()
 	ctx, cancel := context.WithCancelCause(ctx)
@@ -127,7 +129,7 @@ func TestRecorder(t *testing.T) {
 
 	// Let the recorder run for a couple of intervals to see the object
 	t.Logf("waiting for recorder to pick up new resource")
-	timeoutAt := time.Now().Add(time.Minute * 5)
+	timeoutAt := time.Now().Add(recorderSyncTimeout)
 	for {
 		time.Sleep(2 * recorder.MetricInterval)
 		if recorder.IsReady(schema.GroupVersionKind{
@@ -193,9 +195,11 @@ func RepoRoot(t *testing.T) string {
 	return ""
 }
 
+const runPprofTestEnv = "RUN_PPROF_TEST"
+
 func TestProfileRecorderFootprint(t *testing.T) {
-	if os.Getenv("RUN_PPROF_TEST") != "1" {
-		t.Skip("skipping recorder footprint profiling test in unit-tests; runs in capture-pprof (set RUN_PPROF_TEST=1 to run)")
+	if os.Getenv(runPprofTestEnv) != "1" {
+		t.Skipf("skipping recorder footprint profiling test in unit-tests; runs in capture-pprof (set %s=1 to run)", runPprofTestEnv)
 	}
 	ctx := context.Background()
 	ctx, cancel := context.WithCancelCause(ctx)
@@ -281,6 +285,8 @@ func TestProfileRecorderFootprint(t *testing.T) {
 
 	env := os.Environ()
 	env = append(env, "KUBECONFIG="+kubeconfigPath)
+	// Use Go's default heap profile sampling rate (512 KiB) rather than GODEBUG=memprofilerate=1,
+	// which profiles every allocation and causes 60m timeouts under CI load.
 
 	cmd := exec.Command(recorderBinary, "--enable-pprof")
 	cmd.Stdout = os.Stdout
@@ -321,7 +327,7 @@ func TestProfileRecorderFootprint(t *testing.T) {
 
 	// Let the recorder run for a couple of intervals to see the object
 	t.Logf("waiting for recorder to pick up new resource")
-	timeoutAt := time.Now().Add(time.Minute * 5)
+	timeoutAt := time.Now().Add(recorderSyncTimeout)
 	for {
 		time.Sleep(2 * time.Second)
 		got := getMetricsAsString("configconnector_applied_resources_total{")
@@ -353,6 +359,9 @@ func TestProfileRecorderFootprint(t *testing.T) {
 		}
 
 		artifactsDir := os.Getenv("ARTIFACTS")
+		if artifactsDir == "" {
+			artifactsDir = t.TempDir()
+		}
 
 		profilePath := filepath.Join(artifactsDir, "pprof", t.Name(), "heap.prof")
 		if err := os.MkdirAll(filepath.Dir(profilePath), 0755); err != nil {

@@ -52,17 +52,10 @@ func TestPreview(t *testing.T) {
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 
-	keepCRDs := map[schema.GroupKind]bool{
-		{Group: "pubsub.cnrm.cloud.google.com", Kind: "PubSubTopic"}:          true,
-		{Group: "iam.cnrm.cloud.google.com", Kind: "IAMPartialPolicy"}:        true,
-		{Group: "spanner.cnrm.cloud.google.com", Kind: "SpannerInstance"}:     true,
-		{Group: "core.cnrm.cloud.google.com", Kind: "ConfigConnector"}:        true,
-		{Group: "core.cnrm.cloud.google.com", Kind: "ConfigConnectorContext"}: true,
-	}
 	harness := create.NewHarness(ctx, t,
 		create.WithKubeTarget("envtest"),
 		create.WithGCPTarget("mock"),
-		create.FilterCRDs(func(gk schema.GroupKind) bool { return keepCRDs[gk] }),
+		create.FilterCRDs(previewCRDFilter(previewTestResources(""))),
 	)
 
 	// Create KCC objects
@@ -90,69 +83,7 @@ func TestPreview(t *testing.T) {
 		t.Fatalf("creating object: %v", err)
 	}
 
-	testResources := map[GKNN]struct {
-		resourceSpec      string
-		expectedEventType []EventType
-	}{
-		{
-			Group:     "pubsub.cnrm.cloud.google.com",
-			Kind:      "PubSubTopic",
-			Namespace: ns.GetName(),
-			Name:      "pubsubtopic-example",
-		}: {
-			resourceSpec: `apiVersion: pubsub.cnrm.cloud.google.com/v1beta1
-kind: PubSubTopic
-metadata:
-  name: pubsubtopic-example
-spec:
-  messageRetentionDuration: "3600s"
-`,
-			expectedEventType: []EventType{EventTypeReconcileStart, EventTypeReconcileEnd},
-		},
-		{
-			Group:     "iam.cnrm.cloud.google.com",
-			Kind:      "IAMPartialPolicy",
-			Namespace: ns.GetName(),
-			Name:      "iampartialpolicy-sample",
-		}: {
-			resourceSpec: `apiVersion: iam.cnrm.cloud.google.com/v1beta1
-kind: IAMPartialPolicy
-metadata:
-  name: iampartialpolicy-sample
-spec:
-  resourceRef:
-    apiVersion: resourcemanager.cnrm.cloud.google.com/v1beta1
-    kind: Project
-    external: projects/mock-project
-  bindings:
-    - role: roles/viewer
-      members:
-        - member: domain:google.com
-`,
-			expectedEventType: []EventType{EventTypeReconcileStart, EventTypeReconcileEnd},
-		},
-		{
-			Group:     "spanner.cnrm.cloud.google.com",
-			Kind:      "SpannerInstance",
-			Namespace: ns.GetName(),
-			Name:      "spannerinstance-sample",
-		}: {
-			resourceSpec: `apiVersion: spanner.cnrm.cloud.google.com/v1beta1
-kind: SpannerInstance
-metadata:
-  labels:
-    label-one: "value-one"
-  name: spannerinstance-sample
-  annotations:
-    alpha.cnrm.cloud.google.com/reconciler: "direct"
-spec:
-  config: regional-us-west1
-  displayName: Spanner Instance Sample
-  numNodes: 2
-`,
-			expectedEventType: []EventType{EventTypeReconcileStart, EventTypeKubeAction, EventTypeReconcileEnd},
-		},
-	}
+	testResources := previewTestResources(ns.GetName())
 	{
 		for gknn, resource := range testResources {
 			testObj := &unstructured.Unstructured{}
@@ -238,6 +169,88 @@ spec:
 				// }
 			}
 		}
+	}
+}
+
+// previewTestResource defines a single resource fixture and its expected preview events.
+type previewTestResource struct {
+	resourceSpec      string
+	expectedEventType []EventType
+}
+
+func previewCRDFilter(resources map[GKNN]previewTestResource) func(schema.GroupKind) bool {
+	keep := map[schema.GroupKind]bool{
+		{Group: "core.cnrm.cloud.google.com", Kind: "ConfigConnector"}:        true,
+		{Group: "core.cnrm.cloud.google.com", Kind: "ConfigConnectorContext"}: true,
+	}
+	for gknn := range resources {
+		keep[schema.GroupKind{Group: gknn.Group, Kind: gknn.Kind}] = true
+	}
+	return func(gk schema.GroupKind) bool {
+		return keep[gk]
+	}
+}
+
+func previewTestResources(namespace string) map[GKNN]previewTestResource {
+	return map[GKNN]previewTestResource{
+		{
+			Group:     "pubsub.cnrm.cloud.google.com",
+			Kind:      "PubSubTopic",
+			Namespace: namespace,
+			Name:      "pubsubtopic-example",
+		}: {
+			resourceSpec: `apiVersion: pubsub.cnrm.cloud.google.com/v1beta1
+kind: PubSubTopic
+metadata:
+  name: pubsubtopic-example
+spec:
+  messageRetentionDuration: "3600s"
+`,
+			expectedEventType: []EventType{EventTypeReconcileStart, EventTypeReconcileEnd},
+		},
+		{
+			Group:     "iam.cnrm.cloud.google.com",
+			Kind:      "IAMPartialPolicy",
+			Namespace: namespace,
+			Name:      "iampartialpolicy-sample",
+		}: {
+			resourceSpec: `apiVersion: iam.cnrm.cloud.google.com/v1beta1
+kind: IAMPartialPolicy
+metadata:
+  name: iampartialpolicy-sample
+spec:
+  resourceRef:
+    apiVersion: resourcemanager.cnrm.cloud.google.com/v1beta1
+    kind: Project
+    external: projects/mock-project
+  bindings:
+    - role: roles/viewer
+      members:
+        - member: domain:google.com
+`,
+			expectedEventType: []EventType{EventTypeReconcileStart, EventTypeReconcileEnd},
+		},
+		{
+			Group:     "spanner.cnrm.cloud.google.com",
+			Kind:      "SpannerInstance",
+			Namespace: namespace,
+			Name:      "spannerinstance-sample",
+		}: {
+			resourceSpec: `apiVersion: spanner.cnrm.cloud.google.com/v1beta1
+kind: SpannerInstance
+metadata:
+  labels:
+    label-one: "value-one"
+  name: spannerinstance-sample
+  annotations:
+    alpha.cnrm.cloud.google.com/reconciler: "direct"
+spec:
+  config: regional-us-west1
+  displayName: Spanner Instance Sample
+  numNodes: 2
+`,
+			expectedEventType: []EventType{EventTypeReconcileStart, EventTypeKubeAction, EventTypeReconcileEnd},
+		},
 	}
 }
 

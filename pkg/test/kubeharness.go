@@ -43,16 +43,6 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/test/teststatus"
 )
 
-// KubeHarnessOption configures a KubeHarness.
-type KubeHarnessOption func(*KubeHarness)
-
-// WithFilterCRDs restricts which CRDs are installed into the test cluster.
-func WithFilterCRDs(filter func(schema.GroupKind) bool) KubeHarnessOption {
-	return func(h *KubeHarness) {
-		h.filterCRDs = filter
-	}
-}
-
 // KubeHarness is a test harness that brings up a kube-apiserver (only).
 type KubeHarness struct {
 	*testing.T
@@ -65,20 +55,34 @@ type KubeHarness struct {
 	KubeEvents *MemoryEventSink
 }
 
+// KubeHarnessOption configures a KubeHarness.
+type KubeHarnessOption func(*KubeHarness)
+
+// WithFilterCRDs restricts which CRDs are installed into the test cluster.
+func WithFilterCRDs(filter func(schema.GroupKind) bool) KubeHarnessOption {
+	return func(h *KubeHarness) {
+		if filter != nil {
+			h.filterCRDs = filter
+		}
+	}
+}
+
 // NewKubeHarness creates a new KubeHarness.
 func NewKubeHarness(ctx context.Context, t *testing.T, opts ...KubeHarnessOption) *KubeHarness {
 	ctx, ctxCancel := context.WithCancel(ctx)
 	t.Cleanup(func() {
 		ctxCancel()
 	})
-	log := log.FromContext(ctx)
 
 	h := &KubeHarness{
-		T:   t,
-		Ctx: ctx,
+		T:          t,
+		Ctx:        ctx,
+		filterCRDs: func(schema.GroupKind) bool { return true },
 	}
 	for _, opt := range opts {
-		opt(h)
+		if opt != nil {
+			opt(h)
+		}
 	}
 
 	loadCRDs := true
@@ -158,66 +162,89 @@ func NewKubeHarness(ctx context.Context, t *testing.T, opts ...KubeHarnessOption
 	logging.SetupLogger()
 
 	if loadCRDs {
-		crds, err := crdloader.LoadAllCRDs()
-		if err != nil {
-			h.Fatalf("error loading crds: %v", err)
-		}
-		if len(crds) > 0 {
-			start := time.Now()
-			var wg sync.WaitGroup
-			var errsMutex sync.Mutex
-			var errs []error
-
-			sem := make(chan struct{}, 16)
-			installedCount := 0
-			for i := range crds {
-				crd := &crds[i]
-				if h.filterCRDs != nil {
-					gk := schema.GroupKind{Group: crd.Spec.Group, Kind: crd.Spec.Names.Kind}
-					if !h.filterCRDs(gk) {
-						continue
-					}
-				}
-				installedCount++
-				wg.Add(1)
-				sem <- struct{}{}
-				log.V(2).Info("loading crd", "name", crd.GetName())
-
-				go func() {
-					defer wg.Done()
-					defer func() { <-sem }()
-					if err := h.client.Create(ctx, crd.DeepCopy()); err != nil {
-						errsMutex.Lock()
-						defer errsMutex.Unlock()
-						errs = append(errs, fmt.Errorf("error creating crd %v: %w", crd.GroupVersionKind(), err))
-						return
-					}
-					h.waitForCRDReady(crd)
-				}()
-			}
-			wg.Wait()
-			if len(errs) != 0 {
-				h.Fatalf("error creating crds: %v", errors.Join(errs...))
-			}
-
-			duration := time.Since(start)
-			h.Logf("Installed %d CRDs in %v", installedCount, duration.Round(time.Millisecond))
-			log.Info("Installed CRDs", "count", installedCount, "duration", duration)
-		}
+		h.installCRDs()
 	}
 
 	return h
 }
 
-func (h *KubeHarness) GetClient() client.Client {
-	return h.client
+const maxConcurrentCRDInstalls = 16
+
+var (
+	cachedKubeHarnessCRDsOnce sync.Once
+	cachedKubeHarnessCRDs     []apiextensions.CustomResourceDefinition
+	cachedKubeHarnessCRDsErr  error
+)
+
+func (h *KubeHarness) installCRDs() {
+	cachedKubeHarnessCRDsOnce.Do(func() {
+		cachedKubeHarnessCRDs, cachedKubeHarnessCRDsErr = crdloader.LoadAllCRDs()
+	})
+	if cachedKubeHarnessCRDsErr != nil {
+		h.Fatalf("error loading crds: %v", cachedKubeHarnessCRDsErr)
+	}
+	if len(cachedKubeHarnessCRDs) == 0 {
+		return
+	}
+
+	logger := log.FromContext(h.Ctx)
+	start := time.Now()
+	var wg sync.WaitGroup
+	var errsMutex sync.Mutex
+	var errs []error
+	sem := make(chan struct{}, maxConcurrentCRDInstalls)
+
+	installedCount := 0
+installLoop:
+	for i := range cachedKubeHarnessCRDs {
+		crd := &cachedKubeHarnessCRDs[i]
+		gk := schema.GroupKind{Group: crd.Spec.Group, Kind: crd.Spec.Names.Kind}
+		if !h.filterCRDs(gk) {
+			continue
+		}
+
+		select {
+		case sem <- struct{}{}:
+		case <-h.Ctx.Done():
+			errsMutex.Lock()
+			errs = append(errs, h.Ctx.Err())
+			errsMutex.Unlock()
+			break installLoop
+		}
+
+		installedCount++
+		wg.Add(1)
+		logger.V(2).Info("loading crd", "name", crd.GetName())
+
+		go func() {
+			defer wg.Done()
+			defer func() { <-sem }()
+			if err := h.installCRD(crd); err != nil {
+				errsMutex.Lock()
+				defer errsMutex.Unlock()
+				errs = append(errs, err)
+			}
+		}()
+	}
+	wg.Wait()
+
+	if len(errs) != 0 {
+		h.Fatalf("error creating crds: %v", errors.Join(errs...))
+	}
+
+	duration := time.Since(start)
+	h.Logf("Installed %d CRDs in %v", installedCount, duration.Round(time.Millisecond))
+	logger.Info("Installed CRDs", "count", installedCount, "duration", duration)
 }
 
-func (h *KubeHarness) GetRESTConfig() *rest.Config {
-	return h.restConfig
+func (h *KubeHarness) installCRD(crd *apiextensions.CustomResourceDefinition) error {
+	if err := h.client.Create(h.Ctx, crd.DeepCopy()); err != nil {
+		return fmt.Errorf("error creating crd %s: %w", crd.GetName(), err)
+	}
+	return h.waitForCRDReady(crd)
 }
 
-func (h *KubeHarness) waitForCRDReady(obj client.Object) {
+func (h *KubeHarness) waitForCRDReady(obj client.Object) error {
 	start := time.Now()
 	logger := log.FromContext(h.Ctx)
 
@@ -228,12 +255,12 @@ func (h *KubeHarness) waitForCRDReady(obj client.Object) {
 	var lastStatus *teststatus.ObjectStatus
 
 	id := types.NamespacedName{Name: name, Namespace: namespace}
-	if err := wait.PollImmediate(2*time.Second, 2*time.Minute, func() (bool, error) {
+	if err := wait.PollUntilContextTimeout(h.Ctx, 2*time.Second, 2*time.Minute, true, func(ctx context.Context) (bool, error) {
 		u := &unstructured.Unstructured{}
 		u.SetAPIVersion(apiVersion)
 		u.SetKind(kind)
 		logger.V(2).Info("Testing to see if resource is ready", "kind", kind, "id", id)
-		if err := h.GetClient().Get(h.Ctx, id, u); err != nil {
+		if err := h.GetClient().Get(ctx, id, u); err != nil {
 			logger.Info("Error getting resource", "kind", kind, "id", id, "error", err)
 			return false, err
 		}
@@ -261,16 +288,11 @@ func (h *KubeHarness) waitForCRDReady(obj client.Object) {
 		}
 
 		if lastStatus != nil {
-			h.Fatalf("error while polling for ready on %v %v: %v (last status conditions: %v)", kind, id, err, lastStatus.Conditions)
-		} else {
-			h.Fatalf("error while polling for ready on %v %v: %v", kind, id, err)
+			return fmt.Errorf("error while polling for ready on %v %v: %w (last status conditions: %v)", kind, id, err, lastStatus.Conditions)
 		}
-		return
+		return fmt.Errorf("error while polling for ready on %v %v: %w", kind, id, err)
 	}
-}
-
-func (h *KubeHarness) MustReadFile(p string) []byte {
-	return MustReadFile(h.T, p)
+	return nil
 }
 
 func (h *KubeHarness) EnsureNamespaceExists(name string) {
@@ -359,10 +381,12 @@ func (h *KubeHarness) CreateDummyCRD(gvk schema.GroupVersionKind) {
 	}
 
 	if err := h.client.Create(ctx, crd); err != nil {
-		h.Fatalf("error creating crd %v: %v", crd.GroupVersionKind(), err)
+		h.Fatalf("error creating crd %s: %v", crd.GetName(), err)
 	}
 	crd.SetGroupVersionKind(apiextensions.SchemeGroupVersion.WithKind("CustomResourceDefinition"))
-	h.waitForCRDReady(crd)
+	if err := h.waitForCRDReady(crd); err != nil {
+		h.Fatalf("%v", err)
+	}
 
 	if err := wait.PollImmediate(1*time.Second, 30*time.Second, func() (bool, error) {
 		if _, err := h.client.RESTMapper().RESTMapping(gvk.GroupKind(), gvk.Version); err != nil {
@@ -372,4 +396,16 @@ func (h *KubeHarness) CreateDummyCRD(gvk schema.GroupVersionKind) {
 	}); err != nil {
 		h.Fatalf("error waiting for REST mapper to discover CRD %v: %v", gvk, err)
 	}
+}
+
+func (h *KubeHarness) GetClient() client.Client {
+	return h.client
+}
+
+func (h *KubeHarness) GetRESTConfig() *rest.Config {
+	return h.restConfig
+}
+
+func (h *KubeHarness) MustReadFile(p string) []byte {
+	return MustReadFile(h.T, p)
 }

@@ -106,9 +106,7 @@ func TestReconcile_UnmanagedResource(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			// Cannot run tests in parallel as they create cluster-wide ConfigConnector
 			ctx := context.TODO()
-			h := test.NewKubeHarness(ctx, t, test.WithFilterCRDs(func(gk schema.GroupKind) bool {
-				return gk.Group == "core.cnrm.cloud.google.com"
-			}))
+			h := test.NewKubeHarness(ctx, t, test.WithFilterCRDs(onlyCoreCRDs))
 			client := h.GetClient()
 
 			h.CreateDummyCRD(fakeCRDGVK)
@@ -203,9 +201,7 @@ func TestReconcile_ManagedResource(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			// Cannot run tests in parallel as they create cluster-wide ConfigConnector
 			ctx := context.TODO()
-			h := test.NewKubeHarness(ctx, t, test.WithFilterCRDs(func(gk schema.GroupKind) bool {
-				return gk.Group == "core.cnrm.cloud.google.com"
-			}))
+			h := test.NewKubeHarness(ctx, t, test.WithFilterCRDs(onlyCoreCRDs))
 			client := h.GetClient()
 
 			h.CreateDummyCRD(fakeCRDGVK)
@@ -262,6 +258,10 @@ func TestReconcile_ManagedResource(t *testing.T) {
 			}
 		})
 	}
+}
+
+func onlyCoreCRDs(gk schema.GroupKind) bool {
+	return gk.Group == corev1beta1.GroupVersion.Group
 }
 
 func newTestKindUnstructured(nn types.NamespacedName) *unstructured.Unstructured {
