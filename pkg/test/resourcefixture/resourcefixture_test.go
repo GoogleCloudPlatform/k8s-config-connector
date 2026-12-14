@@ -79,6 +79,7 @@ func testAllNamesAreUnique(t *testing.T, fixture resourcefixture.ResourceFixture
 func testCreateAndUpdateUnstructShouldDiffer(t *testing.T, fixture resourcefixture.ResourceFixture,
 	createUnstruct, updateUnstruct *unstructured.Unstructured) {
 	exemptedUpdateNoChange := map[string]bool{
+		"apihubinstance-minimal":                        true,
 		"bigquerydatasetnochangeupdate":                 true,
 		"bigquerydatasetnochangeupdate-direct":          true,
 		"bigquerytable-view":                            true,

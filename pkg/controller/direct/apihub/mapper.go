@@ -30,6 +30,9 @@ func APIHubInstance_Config_FromProto(mapCtx *direct.MapContext, in *pb.ApiHubIns
 	if in.GetCmekKeyName() != "" {
 		out.CmekKeyRef = &kmsv1beta1.KMSCryptoKeyRef{External: in.GetCmekKeyName()}
 	}
+	out.DisableSearch = direct.LazyPtr(in.GetDisableSearch())
+	out.VertexLocation = direct.LazyPtr(in.GetVertexLocation())
+	out.EncryptionType = direct.Enum_FromProto[pb.ApiHubInstance_Config_EncryptionType](mapCtx, in.GetEncryptionType())
 
 	return out
 }
@@ -43,6 +46,9 @@ func APIHubInstance_Config_ToProto(mapCtx *direct.MapContext, in *krm.APIHubInst
 	if in.CmekKeyRef != nil {
 		out.CmekKeyName = in.CmekKeyRef.External
 	}
+	out.DisableSearch = direct.ValueOf(in.DisableSearch)
+	out.VertexLocation = direct.ValueOf(in.VertexLocation)
+	out.EncryptionType = direct.Enum_ToProto[pb.ApiHubInstance_Config_EncryptionType](mapCtx, in.EncryptionType)
 
 	return out
 }

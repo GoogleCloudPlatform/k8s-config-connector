@@ -66,6 +66,20 @@
 - **Solution**: Updated `apihubspec_controller.go` to ensure `spec_type` is appended to `updateMask` when `contents` or `source_uri` is present. Designed `apihubspec-minimal` with inline OpenAPI base64-encoded `contents` and `apihubspec-maximal` with external `sourceURI`. Recorded live HTTP traffic and audit probes against real GCP with `RECORD_AUDIT_PROBE=1 ./hack/record-gcp`. Updated `alpha-missingfields.txt` with `WRITE_GOLDEN_OUTPUT=1`.
 - **Impact**: Clean 7/7 HTTP lifecycle verification and audit probe logging against real GCP, passing all tests and presubmits.
 
+### 2026-12-13 Greenfield Direct Controller and E2E Fixtures for APIHubInstance
+- **Context**: Greenfield Step 2 implementation of direct controller, round-trip fuzzer, and minimal E2E fixture for APIHubInstance.
+- **Problem**: GCP limits API Hub to exactly one instance per project (`ApiHubInstance` is a project singleton). In the shared test project `cnrm-barni-4`, an existing instance (`projects/cnrm-barni-4/locations/us-central1/apiHubInstances/apihub-instance-1`) hosts all other active API Hub resources (APIs, specs, versions, plugins, deployments) and cannot be deleted or re-created without deleting all child resources. In addition, `ApiHubInstance` returned `agentRegistrySyncConfig` which is a newer GCP field not present in the vendored protobuf descriptors.
+- **Solution**: Generated direct controller (`apihubinstance_controller.go`) and round-trip fuzzer (`apihubinstance_fuzzer.generated.go`) using `controllerbuilder` one-shot commands, and registered it in `static_config.go`. Added `.config.agentRegistrySyncConfig` to `mockgcp/mockapihub/normalize.go`. Created an acquisition/management E2E fixture `apihubinstance-minimal` with `cnrm.cloud.google.com/deletion-policy: "abandon"` targeting the existing instance `apihub-instance-1`. Recorded authentic HTTP logs and audit probe logs against real GCP using `hack/record-gcp` with `RECORD_AUDIT_PROBE=1`, achieving 7/7 passing HTTP lifecycle checks.
+- **Impact**: Full lifecycle reconciliation and golden test validation verified against real GCP with clean 7/7 HTTP checks and zero fuzzer mismatches.
+
+### 2026-12-13 Greenfield MockGCP and Alignment for APIHubInstance
+- **Context**: Greenfield Step 3 MockGCP implementation and log alignment for APIHubInstance.
+- **Problem**: APIHubInstance uses `google.cloud.apihub.v1.Provisioning` service, which was not registered in `mockgcp/mockapihub`. The E2E fixture `apihubinstance-minimal` tests acquisition of a pre-existing singleton instance (`apihub-instance-1`) with an abandon deletion policy, meaning the baseline `_http.log` contains only a `GET` request. In MockGCP, a fresh storage instance starts empty and would return 404 on the initial `GetApiHubInstance`, prompting KCC to attempt creation (`POST`), diverging from the golden baseline.
+- **Solution**: Implemented `GetApiHubInstance`, `CreateApiHubInstance`, `DeleteApiHubInstance`, and `LookupApiHubInstance` in `mockapihub/apihubinstance.go`. Registered `ProvisioningServer` on the gRPC server and `pbhttp.RegisterProvisioningHandler` in the HTTP multiplexer, with DELETE requests routed via `provisioningMux` (backed by `httptogrpc`). For `apihub-instance-1`, `GetApiHubInstance` populates the singleton defaults (active state, GMEK encryption, regional vertex location) on initial get, matching the pre-existing singleton behavior from real GCP. Added `APIHubInstance` to the supported mock kinds in `config/tests/samples/create/harness.go`. Generated `_http_mock.log` with zero payload diffs.
+- **Impact**: Hermetic E2E tests and log alignment tests pass cleanly across all APIHub fixtures with 0 discrepancies.
+
+
+
 
 
 

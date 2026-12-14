@@ -308,3 +308,34 @@ func (s *MockService) parseSpecName(name string) (*specName, error) {
 		return nil, status.Errorf(codes.InvalidArgument, "name %q is not valid", name)
 	}
 }
+
+type apiHubInstanceName struct {
+	Project            *projects.ProjectData
+	Location           string
+	ApiHubInstanceName string
+}
+
+func (n *apiHubInstanceName) String() string {
+	return "projects/" + n.Project.ID + "/locations/" + n.Location + "/apiHubInstances/" + n.ApiHubInstanceName
+}
+
+// parseApiHubInstanceName parses a string into an apiHubInstanceName.
+// The expected form is projects/<projectID>/locations/<location>/apiHubInstances/<apiHubInstanceName>
+func (s *MockService) parseApiHubInstanceName(name string) (*apiHubInstanceName, error) {
+	tokens := strings.Split(name, "/")
+
+	if len(tokens) == 6 && tokens[0] == "projects" && tokens[2] == "locations" && tokens[4] == "apiHubInstances" {
+		project, err := s.Projects.GetProjectByID(tokens[1])
+		if err != nil {
+			return nil, err
+		}
+
+		return &apiHubInstanceName{
+			Project:            project,
+			Location:           tokens[3],
+			ApiHubInstanceName: tokens[5],
+		}, nil
+	} else {
+		return nil, status.Errorf(codes.InvalidArgument, "name %q is not valid", name)
+	}
+}
