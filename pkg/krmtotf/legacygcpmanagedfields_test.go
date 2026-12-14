@@ -24,6 +24,7 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
 	"k8s.io/apimachinery/pkg/runtime/schema"
+	"sigs.k8s.io/structured-merge-diff/v4/fieldpath"
 )
 
 var emptyObject = make(map[string]interface{})
@@ -33,6 +34,7 @@ func TestResolveGCPManagedFields(t *testing.T) {
 		name              string
 		kind              string
 		lastAppliedConfig map[string]interface{}
+		managedFields     *fieldpath.Set
 		resourceExists    bool
 		inputConfig       map[string]interface{}
 		expectedConfig    map[string]interface{}
@@ -285,6 +287,55 @@ func TestResolveGCPManagedFields(t *testing.T) {
 					"kubeletConfig": map[string]interface{}{
 						"cpuManagerPolicy": "none",
 					},
+				},
+			},
+		},
+		{
+			name: "ContainerNodePool preserves nodeConfig.kubeletConfig when applied via SSA without last-applied-configuration",
+			kind: "ContainerNodePool",
+			managedFields: fieldpath.NewSet(
+				fieldpath.MakePathOrDie("nodeConfig", "machineType"),
+				fieldpath.MakePathOrDie("nodeConfig", "kubeletConfig", "cpuManagerPolicy"),
+				fieldpath.MakePathOrDie("nodeConfig", "kubeletConfig", "allowedUnsafeSysctls"),
+			),
+			resourceExists: true,
+			inputConfig: map[string]interface{}{
+				"nodeConfig": map[string]interface{}{
+					"machineType": "e2-medium",
+					"kubeletConfig": map[string]interface{}{
+						"cpuManagerPolicy":     "none",
+						"allowedUnsafeSysctls": []interface{}{"kernel.msg*", "kernel.sem", "net.core.somaxconn"},
+					},
+				},
+			},
+			expectedConfig: map[string]interface{}{
+				"nodeConfig": map[string]interface{}{
+					"machineType": "e2-medium",
+					"kubeletConfig": map[string]interface{}{
+						"cpuManagerPolicy":     "none",
+						"allowedUnsafeSysctls": []interface{}{"kernel.msg*", "kernel.sem", "net.core.somaxconn"},
+					},
+				},
+			},
+		},
+		{
+			name: "ContainerNodePool removes nodeConfig.kubeletConfig when SSA managedFields does not own it",
+			kind: "ContainerNodePool",
+			managedFields: fieldpath.NewSet(
+				fieldpath.MakePathOrDie("nodeConfig", "machineType"),
+			),
+			resourceExists: true,
+			inputConfig: map[string]interface{}{
+				"nodeConfig": map[string]interface{}{
+					"machineType": "e2-medium",
+					"kubeletConfig": map[string]interface{}{
+						"cpuManagerPolicy": "none",
+					},
+				},
+			},
+			expectedConfig: map[string]interface{}{
+				"nodeConfig": map[string]interface{}{
+					"machineType": "e2-medium",
 				},
 			},
 		},
@@ -592,13 +643,16 @@ func TestResolveGCPManagedFields(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			r := resourceSkeleton()
 			r.SetGroupVersionKind(schema.GroupVersionKind{Kind: tc.kind})
-			lastAppliedConfigJSON, err := json.Marshal(tc.lastAppliedConfig)
-			if err != nil {
-				t.Fatalf("error marshaling last applied config: %v", err)
+			if tc.lastAppliedConfig != nil {
+				lastAppliedConfigJSON, err := json.Marshal(tc.lastAppliedConfig)
+				if err != nil {
+					t.Fatalf("error marshaling last applied config: %v", err)
+				}
+				r.SetAnnotations(map[string]string{
+					k8s.LastAppliedConfigurationAnnotation: string(lastAppliedConfigJSON),
+				})
 			}
-			r.SetAnnotations(map[string]string{
-				k8s.LastAppliedConfigurationAnnotation: string(lastAppliedConfigJSON),
-			})
+			r.ManagedFields = tc.managedFields
 			var liveState *terraform.InstanceState
 			if tc.resourceExists {
 				// The content of the instance state does not matter here,
