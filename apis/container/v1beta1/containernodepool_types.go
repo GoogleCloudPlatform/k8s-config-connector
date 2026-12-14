@@ -334,10 +334,10 @@ type NodePoolMaintenancePolicy struct {
 	ExclusionUntilEndOfSupport *NodePoolExclusionUntilEndOfSupport `json:"exclusionUntilEndOfSupport,omitempty"`
 }
 
-// +kcc:proto=google.container.v1.NodePool.ExclusionUntilEndOfSupport
+// +kcc:proto=google.container.v1.NodePool.NodePoolMaintenancePolicy.ExclusionUntilEndOfSupport
 type NodePoolExclusionUntilEndOfSupport struct {
 	/* Optional. Indicates whether the exclusion is enabled. */
-	// +kcc:proto:field=google.container.v1.NodePool.ExclusionUntilEndOfSupport.enabled
+	// +kcc:proto:field=google.container.v1.NodePool.NodePoolMaintenancePolicy.ExclusionUntilEndOfSupport.enabled
 	Enabled *bool `json:"enabled,omitempty"`
 }
 
@@ -454,21 +454,21 @@ type NodePoolMaintenancePolicyObservedState struct {
 	ExclusionUntilEndOfSupport *NodePoolExclusionUntilEndOfSupportObservedState `json:"exclusionUntilEndOfSupport,omitempty"`
 }
 
-// +kcc:proto=google.container.v1.NodePool.ExclusionUntilEndOfSupport
+// +kcc:proto=google.container.v1.NodePool.NodePoolMaintenancePolicy.ExclusionUntilEndOfSupport
 type NodePoolExclusionUntilEndOfSupportObservedState struct {
 	/* Indicates whether the exclusion is enabled. */
 	// +optional
-	// +kcc:proto:field=google.container.v1.NodePool.ExclusionUntilEndOfSupport.enabled
+	// +kcc:proto:field=google.container.v1.NodePool.NodePoolMaintenancePolicy.ExclusionUntilEndOfSupport.enabled
 	Enabled *bool `json:"enabled,omitempty"`
 
 	/* Output only. The start time of the maintenance exclusion. */
 	// +optional
-	// +kcc:proto:field=google.container.v1.NodePool.ExclusionUntilEndOfSupport.start_time
+	// +kcc:proto:field=google.container.v1.NodePool.NodePoolMaintenancePolicy.ExclusionUntilEndOfSupport.start_time
 	StartTime *string `json:"startTime,omitempty"`
 
 	/* Output only. The end time of the maintenance exclusion. */
 	// +optional
-	// +kcc:proto:field=google.container.v1.NodePool.ExclusionUntilEndOfSupport.end_time
+	// +kcc:proto:field=google.container.v1.NodePool.NodePoolMaintenancePolicy.ExclusionUntilEndOfSupport.end_time
 	EndTime *string `json:"endTime,omitempty"`
 }
 

@@ -2898,7 +2898,8 @@ type NodePool_NodePoolMaintenancePolicy struct {
 }
 */
 
-/* unreachable type NodePool_NodePoolMaintenancePolicy_ExclusionUntilEndOfSupport
+/* found existing non-generated go type with proto tag "google.container.v1.NodePool.NodePoolMaintenancePolicy.ExclusionUntilEndOfSupport", skipping
+
 // +kcc:proto=google.container.v1.NodePool.NodePoolMaintenancePolicy.ExclusionUntilEndOfSupport
 type NodePool_NodePoolMaintenancePolicy_ExclusionUntilEndOfSupport struct {
 	// Optional. Indicates whether the exclusion is enabled.
@@ -4307,7 +4308,8 @@ type NodePool_NodePoolMaintenancePolicyObservedState struct {
 }
 */
 
-/* unreachable type NodePool_NodePoolMaintenancePolicy_ExclusionUntilEndOfSupportObservedState
+/* found existing non-generated go type with proto tag "google.container.v1.NodePool.NodePoolMaintenancePolicy.ExclusionUntilEndOfSupport", skipping
+
 // +kcc:observedstate:proto=google.container.v1.NodePool.NodePoolMaintenancePolicy.ExclusionUntilEndOfSupport
 type NodePool_NodePoolMaintenancePolicy_ExclusionUntilEndOfSupportObservedState struct {
 	// Output only. The start time of the maintenance exclusion.

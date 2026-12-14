@@ -2126,6 +2126,58 @@ func NodePoolDefaults_ToProto(mapCtx *direct.MapContext, in *krm.NodePoolDefault
 	return out
 }
 
+/* found existing non-generated mapping function "NodePoolExclusionUntilEndOfSupport_FromProto", skipping
+func NodePoolExclusionUntilEndOfSupport_FromProto(mapCtx *direct.MapContext, in *pb.NodePool_NodePoolMaintenancePolicy_ExclusionUntilEndOfSupport) *krm.NodePoolExclusionUntilEndOfSupport {
+	if in == nil {
+		return nil
+	}
+	out := &krm.NodePoolExclusionUntilEndOfSupport{}
+	out.Enabled = direct.LazyPtr(in.GetEnabled())
+	// MISSING: StartTime
+	// MISSING: EndTime
+	return out
+}
+*/
+
+/* found existing non-generated mapping function "NodePoolExclusionUntilEndOfSupport_ToProto", skipping
+func NodePoolExclusionUntilEndOfSupport_ToProto(mapCtx *direct.MapContext, in *krm.NodePoolExclusionUntilEndOfSupport) *pb.NodePool_NodePoolMaintenancePolicy_ExclusionUntilEndOfSupport {
+	if in == nil {
+		return nil
+	}
+	out := &pb.NodePool_NodePoolMaintenancePolicy_ExclusionUntilEndOfSupport{}
+	out.Enabled = direct.ValueOf(in.Enabled)
+	// MISSING: StartTime
+	// MISSING: EndTime
+	return out
+}
+*/
+
+/* found existing non-generated mapping function "NodePoolExclusionUntilEndOfSupportObservedState_FromProto", skipping
+func NodePoolExclusionUntilEndOfSupportObservedState_FromProto(mapCtx *direct.MapContext, in *pb.NodePool_NodePoolMaintenancePolicy_ExclusionUntilEndOfSupport) *krm.NodePoolExclusionUntilEndOfSupportObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.NodePoolExclusionUntilEndOfSupportObservedState{}
+	out.Enabled = direct.LazyPtr(in.GetEnabled())
+	out.StartTime = direct.StringTimestamp_FromProto(mapCtx, in.GetStartTime())
+	out.EndTime = direct.StringTimestamp_FromProto(mapCtx, in.GetEndTime())
+	return out
+}
+*/
+
+/* found existing non-generated mapping function "NodePoolExclusionUntilEndOfSupportObservedState_ToProto", skipping
+func NodePoolExclusionUntilEndOfSupportObservedState_ToProto(mapCtx *direct.MapContext, in *krm.NodePoolExclusionUntilEndOfSupportObservedState) *pb.NodePool_NodePoolMaintenancePolicy_ExclusionUntilEndOfSupport {
+	if in == nil {
+		return nil
+	}
+	out := &pb.NodePool_NodePoolMaintenancePolicy_ExclusionUntilEndOfSupport{}
+	out.Enabled = direct.ValueOf(in.Enabled)
+	out.StartTime = direct.StringTimestamp_ToProto(mapCtx, in.StartTime)
+	out.EndTime = direct.StringTimestamp_ToProto(mapCtx, in.EndTime)
+	return out
+}
+*/
+
 /* found existing non-generated mapping function "NodePoolMaintenancePolicy_FromProto", skipping
 func NodePoolMaintenancePolicy_FromProto(mapCtx *direct.MapContext, in *pb.NodePool_NodePoolMaintenancePolicy) *krm.NodePoolMaintenancePolicy {
 	if in == nil {
