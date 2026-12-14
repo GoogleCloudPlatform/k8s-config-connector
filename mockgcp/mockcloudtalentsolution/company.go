@@ -18,8 +18,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
-	"regexp"
-	"sync"
 )
 
 type Company struct {
@@ -38,140 +36,96 @@ type Company struct {
 	Suspended                            bool     `json:"suspended,omitempty"`
 }
 
-type cloudTalentSolutionMock struct {
-	mu        sync.Mutex
-	companies map[string]*Company
-}
-
-var mockStore = &cloudTalentSolutionMock{
-	companies: make(map[string]*Company),
-}
-
-func (s *MockService) registerHandlers(mux *http.ServeMux) {
-	mux.HandleFunc("/v4/projects/", mockStore.handleTalentRequest)
-}
-
-func (store *cloudTalentSolutionMock) handleTalentRequest(w http.ResponseWriter, r *http.Request) {
-	path := r.URL.Path
-	method := r.Method
-
-	// Regular expression for /v4/projects/{project}/tenants
-	tenantsRegex := regexp.MustCompile(`^/v4/projects/([^/]+)/tenants$`)
-	// Regular expression for /v4/projects/{project}/tenants/{tenant}/companies
-	companiesRegex := regexp.MustCompile(`^/v4/projects/([^/]+)/tenants/([^/]+)/companies$`)
-	// Regular expression for /v4/projects/{project}/tenants/{tenant}/companies/{company}
-	companyRegex := regexp.MustCompile(`^/v4/projects/([^/]+)/tenants/([^/]+)/companies/([^/]+)$`)
-
-	w.Header().Set("Content-Type", "application/json")
-
-	if matches := tenantsRegex.FindStringSubmatch(path); len(matches) > 0 && method == "GET" {
-		project := matches[1]
-		tenantID := "mock-default-tenant-id"
-		response := map[string]any{
-			"tenants": []map[string]any{
-				{
-					"name":       fmt.Sprintf("projects/%s/tenants/%s", project, tenantID),
-					"externalId": "default-tenant",
-				},
-			},
-		}
-		json.NewEncoder(w).Encode(response)
+func (s *MockService) handleCompanies(w http.ResponseWriter, r *http.Request, project, tenant string) {
+	if r.Method != "POST" {
+		w.WriteHeader(http.StatusMethodNotAllowed)
+		return
+	}
+	company := &Company{}
+	if err := json.NewDecoder(r.Body).Decode(company); err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 
-	if matches := companiesRegex.FindStringSubmatch(path); len(matches) > 0 && method == "POST" {
-		project := matches[1]
-		tenant := matches[2]
+	s.mu.Lock()
+	defer s.mu.Unlock()
 
-		company := &Company{}
-		if err := json.NewDecoder(r.Body).Decode(company); err != nil {
+	companyID := fmt.Sprintf("mock-company-id-%s", company.ExternalID)
+	fullName := fmt.Sprintf("projects/%s/tenants/%s/companies/%s", project, tenant, companyID)
+	company.Name = fullName
+
+	company.DerivedInfo = map[string]any{}
+	company.Suspended = false
+
+	s.companies[fullName] = company
+
+	w.WriteHeader(http.StatusOK)
+	json.NewEncoder(w).Encode(company)
+}
+
+func (s *MockService) handleCompany(w http.ResponseWriter, r *http.Request, project, tenant, companyID string) {
+	method := r.Method
+	fullName := fmt.Sprintf("projects/%s/tenants/%s/companies/%s", project, tenant, companyID)
+
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	company, exists := s.companies[fullName]
+	if !exists {
+		w.WriteHeader(http.StatusNotFound)
+		json.NewEncoder(w).Encode(map[string]any{
+			"error": map[string]any{
+				"code":    404,
+				"message": fmt.Sprintf("Company %s not found", fullName),
+				"status":  "NOT_FOUND",
+			},
+		})
+		return
+	}
+
+	switch method {
+	case "GET":
+		w.WriteHeader(http.StatusOK)
+		json.NewEncoder(w).Encode(company)
+	case "PATCH":
+		patchCompany := &Company{}
+		if err := json.NewDecoder(r.Body).Decode(patchCompany); err != nil {
 			http.Error(w, err.Error(), http.StatusBadRequest)
 			return
 		}
-
-		store.mu.Lock()
-		defer store.mu.Unlock()
-
-		companyID := fmt.Sprintf("mock-company-id-%s", company.ExternalID)
-		fullName := fmt.Sprintf("projects/%s/tenants/%s/companies/%s", project, tenant, companyID)
-		company.Name = fullName
-
-		company.DerivedInfo = map[string]any{}
-		company.Suspended = false
-
-		store.companies[fullName] = company
-
+		// Update mutable fields
+		if patchCompany.DisplayName != "" {
+			company.DisplayName = patchCompany.DisplayName
+		}
+		if patchCompany.Size != nil {
+			company.Size = patchCompany.Size
+		}
+		if patchCompany.HeadquartersAddress != "" {
+			company.HeadquartersAddress = patchCompany.HeadquartersAddress
+		}
+		company.HiringAgency = patchCompany.HiringAgency
+		if patchCompany.EeoText != "" {
+			company.EeoText = patchCompany.EeoText
+		}
+		if patchCompany.WebsiteURI != "" {
+			company.WebsiteURI = patchCompany.WebsiteURI
+		}
+		if patchCompany.CareerSiteURI != "" {
+			company.CareerSiteURI = patchCompany.CareerSiteURI
+		}
+		if patchCompany.ImageURI != "" {
+			company.ImageURI = patchCompany.ImageURI
+		}
+		if patchCompany.KeywordSearchableJobCustomAttributes != nil {
+			company.KeywordSearchableJobCustomAttributes = patchCompany.KeywordSearchableJobCustomAttributes
+		}
 		w.WriteHeader(http.StatusOK)
 		json.NewEncoder(w).Encode(company)
-		return
+	case "DELETE":
+		delete(s.companies, fullName)
+		w.WriteHeader(http.StatusOK)
+		json.NewEncoder(w).Encode(map[string]any{})
+	default:
+		w.WriteHeader(http.StatusMethodNotAllowed)
 	}
-
-	if matches := companyRegex.FindStringSubmatch(path); len(matches) > 0 {
-		project := matches[1]
-		tenant := matches[2]
-		companyID := matches[3]
-		fullName := fmt.Sprintf("projects/%s/tenants/%s/companies/%s", project, tenant, companyID)
-
-		store.mu.Lock()
-		defer store.mu.Unlock()
-
-		company, exists := store.companies[fullName]
-		if !exists {
-			w.WriteHeader(http.StatusNotFound)
-			json.NewEncoder(w).Encode(map[string]any{
-				"error": map[string]any{
-					"code":    404,
-					"message": fmt.Sprintf("Company %s not found", fullName),
-					"status":  "NOT_FOUND",
-				},
-			})
-			return
-		}
-
-		switch method {
-		case "GET":
-			json.NewEncoder(w).Encode(company)
-		case "PATCH":
-			patchCompany := &Company{}
-			if err := json.NewDecoder(r.Body).Decode(patchCompany); err != nil {
-				http.Error(w, err.Error(), http.StatusBadRequest)
-				return
-			}
-			// Update mutable fields
-			if patchCompany.DisplayName != "" {
-				company.DisplayName = patchCompany.DisplayName
-			}
-			if patchCompany.Size != nil {
-				company.Size = patchCompany.Size
-			}
-			if patchCompany.HeadquartersAddress != "" {
-				company.HeadquartersAddress = patchCompany.HeadquartersAddress
-			}
-			company.HiringAgency = patchCompany.HiringAgency
-			if patchCompany.EeoText != "" {
-				company.EeoText = patchCompany.EeoText
-			}
-			if patchCompany.WebsiteURI != "" {
-				company.WebsiteURI = patchCompany.WebsiteURI
-			}
-			if patchCompany.CareerSiteURI != "" {
-				company.CareerSiteURI = patchCompany.CareerSiteURI
-			}
-			if patchCompany.ImageURI != "" {
-				company.ImageURI = patchCompany.ImageURI
-			}
-			if patchCompany.KeywordSearchableJobCustomAttributes != nil {
-				company.KeywordSearchableJobCustomAttributes = patchCompany.KeywordSearchableJobCustomAttributes
-			}
-			json.NewEncoder(w).Encode(company)
-		case "DELETE":
-			delete(store.companies, fullName)
-			json.NewEncoder(w).Encode(map[string]any{})
-		default:
-			w.WriteHeader(http.StatusMethodNotAllowed)
-		}
-		return
-	}
-
-	w.WriteHeader(http.StatusNotFound)
 }

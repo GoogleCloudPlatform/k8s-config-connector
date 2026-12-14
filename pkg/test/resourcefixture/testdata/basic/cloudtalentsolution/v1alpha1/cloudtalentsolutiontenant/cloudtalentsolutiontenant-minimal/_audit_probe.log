@@ -1,0 +1,10 @@
+GET https://jobs.googleapis.com/v4/projects/${projectId}/tenants/e0f41dd8-f052-4125-8e52-5bcf6d562bed?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "externalId": "min-ext-id-updated-${uniqueId}",
+  "name": "projects/${projectId}/tenants/e0f41dd8-f052-4125-8e52-5bcf6d562bed"
+}

@@ -1,0 +1,6 @@
+- caisURL: //jobs.googleapis.com/projects/${projectId}/tenants/e0f41dd8-f052-4125-8e52-5bcf6d562bed
+  group: cloudtalentsolution.cnrm.cloud.google.com
+  kind: CloudTalentSolutionTenant
+  name: ctst-min-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1
