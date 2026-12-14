@@ -330,7 +330,12 @@ X-Xss-Protection: 0
     },
     "name": "projects/${projectId}/locations/us-central1/backupPlans/backupdrbackupplan-minimal-${uniqueId}",
     "resourceType": "sqladmin.googleapis.com/Instance",
+    "revisionId": "revision-id-placeholder",
+    "revisionName": "projects/${projectNumber}/locations/us-central1/backupPlans/backupdrbackupplan-minimal-${uniqueId}/revisions/00000000",
     "state": "ACTIVE",
+    "supportedResourceTypes": [
+      "sqladmin.googleapis.com/Instance"
+    ],
     "updateTime": "2024-04-01T12:34:56.123456Z"
   }
 }
@@ -714,7 +719,12 @@ X-Xss-Protection: 0
   },
   "name": "projects/${projectId}/locations/us-central1/backupPlans/backupdrbackupplan-minimal-${uniqueId}",
   "resourceType": "sqladmin.googleapis.com/Instance",
+  "revisionId": "revision-id-placeholder",
+  "revisionName": "projects/${projectNumber}/locations/us-central1/backupPlans/backupdrbackupplan-minimal-${uniqueId}/revisions/00000000",
   "state": 2,
+  "supportedResourceTypes": [
+    "sqladmin.googleapis.com/Instance"
+  ],
   "updateTime": "2024-04-01T12:34:56.123456Z"
 }
 
@@ -1105,7 +1115,12 @@ X-Xss-Protection: 0
   },
   "name": "projects/${projectId}/locations/us-central1/backupPlans/backupdrbackupplan-minimal-${uniqueId}",
   "resourceType": "sqladmin.googleapis.com/Instance",
+  "revisionId": "revision-id-placeholder",
+  "revisionName": "projects/${projectNumber}/locations/us-central1/backupPlans/backupdrbackupplan-minimal-${uniqueId}/revisions/00000000",
   "state": 2,
+  "supportedResourceTypes": [
+    "sqladmin.googleapis.com/Instance"
+  ],
   "updateTime": "2024-04-01T12:34:56.123456Z"
 }
 

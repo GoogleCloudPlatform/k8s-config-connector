@@ -27,10 +27,9 @@ spec:
     name: backupdrbackupvault-pitr-${uniqueId}
   backupRules:
     - ruleID: rule-1
-      backupRetentionDays: 5
+      backupRetentionDays: 14
       standardSchedule:
-        recurrenceType: HOURLY
-        hourlyFrequency: 6
+        recurrenceType: DAILY
         timeZone: UTC
         backupWindow:
           startHourOfDay: 1

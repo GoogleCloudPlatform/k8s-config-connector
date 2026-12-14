@@ -67,7 +67,7 @@ type BackupDRBackupPlanSpec struct {
 	// +required
 	BackupVaultRef *BackupVaultRef `json:"backupVaultRef,omitempty"`
 
-	// Optional. Applicable only for CloudSQL resource_type.
+	// Optional. Applicable only for CloudSQL and AlloyDB resource_type.
 	//
 	//  Configures how long logs will be stored. It is defined in “days”. This
 	//  value should be greater than or equal to minimum enforced log retention

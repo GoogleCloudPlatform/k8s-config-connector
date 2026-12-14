@@ -24,6 +24,11 @@ import (
 var _ mockgcpregistry.SupportsNormalization = &MockService{}
 
 func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.NormalizingVisitor) {
+	if !strings.Contains(url, "backupdr.googleapis.com") {
+		return
+	}
+	replacements.ReplacePath(".revisionId", "revision-id-placeholder")
+	replacements.ReplacePath(".response.revisionId", "revision-id-placeholder")
 }
 
 var reBackupVaultSA = regexp.MustCompile(`vault-\d+-\d+@gcp-sa-backupdr-pr\.iam\.gserviceaccount\.com`)

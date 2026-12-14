@@ -418,7 +418,7 @@ resourceType: string
         </td>
         <td>
             <p><code class="apitype">integer</code></p>
-            <p>Optional. Applicable only for CloudSQL resource_type.
+            <p>Optional. Applicable only for CloudSQL and AlloyDB resource_type.
 
  Configures how long logs will be stored. It is defined in “days”. This
  value should be greater than or equal to minimum enforced log retention

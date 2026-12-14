@@ -140,15 +140,14 @@ X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fus-central1
 {
   "backupRules": [
     {
-      "backupRetentionDays": 5,
+      "backupRetentionDays": 14,
       "ruleId": "rule-1",
       "standardSchedule": {
         "backupWindow": {
           "endHourOfDay": 23,
           "startHourOfDay": 1
         },
-        "hourlyFrequency": 6,
-        "recurrenceType": 1,
+        "recurrenceType": 2,
         "timeZone": "UTC"
       }
     }
@@ -216,15 +215,14 @@ X-Xss-Protection: 0
     "@type": "type.googleapis.com/google.cloud.backupdr.v1.BackupPlan",
     "backupRules": [
       {
-        "backupRetentionDays": 5,
+        "backupRetentionDays": 14,
         "ruleId": "rule-1",
         "standardSchedule": {
           "backupWindow": {
             "endHourOfDay": 23,
             "startHourOfDay": 1
           },
-          "hourlyFrequency": 6,
-          "recurrenceType": "HOURLY",
+          "recurrenceType": "DAILY",
           "timeZone": "UTC"
         }
       }
@@ -241,7 +239,12 @@ X-Xss-Protection: 0
     "logRetentionDays": "7",
     "name": "projects/${projectId}/locations/us-central1/backupPlans/backupdrbackupplan-pitr-${uniqueId}",
     "resourceType": "sqladmin.googleapis.com/Instance",
+    "revisionId": "revision-id-placeholder",
+    "revisionName": "projects/${projectNumber}/locations/us-central1/backupPlans/backupdrbackupplan-pitr-${uniqueId}/revisions/00000000",
     "state": "ACTIVE",
+    "supportedResourceTypes": [
+      "sqladmin.googleapis.com/Instance"
+    ],
     "updateTime": "2024-04-01T12:34:56.123456Z"
   }
 }
@@ -266,15 +269,14 @@ X-Xss-Protection: 0
 {
   "backupRules": [
     {
-      "backupRetentionDays": 5,
+      "backupRetentionDays": 14,
       "ruleId": "rule-1",
       "standardSchedule": {
         "backupWindow": {
           "endHourOfDay": 23,
           "startHourOfDay": 1
         },
-        "hourlyFrequency": 6,
-        "recurrenceType": 1,
+        "recurrenceType": 2,
         "timeZone": "UTC"
       }
     }
@@ -291,7 +293,12 @@ X-Xss-Protection: 0
   "logRetentionDays": "7",
   "name": "projects/${projectId}/locations/us-central1/backupPlans/backupdrbackupplan-pitr-${uniqueId}",
   "resourceType": "sqladmin.googleapis.com/Instance",
+  "revisionId": "revision-id-placeholder",
+  "revisionName": "projects/${projectNumber}/locations/us-central1/backupPlans/backupdrbackupplan-pitr-${uniqueId}/revisions/00000000",
   "state": 2,
+  "supportedResourceTypes": [
+    "sqladmin.googleapis.com/Instance"
+  ],
   "updateTime": "2024-04-01T12:34:56.123456Z"
 }
 

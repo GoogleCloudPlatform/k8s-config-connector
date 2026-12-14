@@ -7,14 +7,13 @@ metadata:
   name: backupdrbackupplan-pitr-${uniqueId}
 spec:
   backupRules:
-  - backupRetentionDays: 5
+  - backupRetentionDays: 14
     ruleID: rule-1
     standardSchedule:
       backupWindow:
         endHourOfDay: 23
         startHourOfDay: 1
-      hourlyFrequency: 6
-      recurrenceType: HOURLY
+      recurrenceType: DAILY
       timeZone: UTC
   backupVaultRef:
     external: projects/${projectNumber}/locations/us-central1/backupVaults/backupdrbackupvault-pitr-${uniqueId}
