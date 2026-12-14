@@ -37,11 +37,6 @@ type ManagedKafkaConsumerGroupSpec struct {
 
 	// The ManagedKafkaConsumerGroup name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
-	// Optional. Metadata for this consumer group for all topics it has metadata
-	//  for. The key of the map is a topic name, structured like:
-	//  projects/{project}/locations/{location}/clusters/{cluster}/topics/{topic}
-	// +kcc:proto:field=google.cloud.managedkafka.v1.ConsumerGroup.topics
-	Topics map[string]ConsumerTopicMetadata `json:"topics,omitempty"`
 }
 
 // ManagedKafkaConsumerGroupStatus defines the config connector machine state of ManagedKafkaConsumerGroup
@@ -57,13 +52,18 @@ type ManagedKafkaConsumerGroupStatus struct {
 	ExternalRef *string `json:"externalRef,omitempty"`
 
 	// ObservedState is the state of the resource as most recently observed in GCP.
-	// ObservedState *ManagedKafkaConsumerGroupObservedState `json:"observedState,omitempty"`
+	ObservedState *ManagedKafkaConsumerGroupObservedState `json:"observedState,omitempty"`
 }
 
 // ManagedKafkaConsumerGroupObservedState is the state of the ManagedKafkaConsumerGroup resource as most recently observed in GCP.
 // +kcc:observedstate:proto=google.cloud.managedkafka.v1.ConsumerGroup
-// type ManagedKafkaConsumerGroupObservedState struct {
-// }
+type ManagedKafkaConsumerGroupObservedState struct {
+	// Optional. Metadata for this consumer group for all topics it has metadata
+	//  for. The key of the map is a topic name, structured like:
+	//  projects/{project}/locations/{location}/clusters/{cluster}/topics/{topic}
+	// +kcc:proto:field=google.cloud.managedkafka.v1.ConsumerGroup.topics
+	Topics map[string]ConsumerTopicMetadata `json:"topics,omitempty"`
+}
 
 // +kcc:proto=google.cloud.managedkafka.v1.ConsumerTopicMetadata
 type ConsumerTopicMetadata struct {
