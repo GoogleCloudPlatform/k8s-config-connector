@@ -171,6 +171,8 @@ spec:
                           of the container image that is to be run on each worker
                           replica.
                         type: string
+                    required:
+                    - imageURI
                     type: object
                   deploymentSpec:
                     description: Optional. The specification of a Reasoning Engine

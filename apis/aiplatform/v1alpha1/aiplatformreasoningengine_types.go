@@ -103,6 +103,7 @@ type ReasoningEngineSpec_ContainerSpec struct {
 	// us-central1-docker.pkg.dev/my-project/my-repo/my-image:tag) of the
 	// container image that is to be run on each worker replica.
 	// +kcc:proto:field=google.cloud.aiplatform.v1.ReasoningEngineSpec.ContainerSpec.image_uri
+	// +required
 	ImageURI *string `json:"imageURI,omitempty"`
 }
 
