@@ -55,14 +55,11 @@ type modelTransitionRouteGroup struct {
 	config config.ControllerConfig
 }
 
-func (m *modelTransitionRouteGroup) client(ctx context.Context, location string) (*gcp.TransitionRouteGroupsClient, error) {
+func (m *modelTransitionRouteGroup) client(ctx context.Context) (*gcp.TransitionRouteGroupsClient, error) {
 	var opts []option.ClientOption
 	opts, err := m.config.RESTClientOptions()
 	if err != nil {
 		return nil, err
-	}
-	if location != "" {
-		opts = append(opts, option.WithEndpoint(fmt.Sprintf("%s-dialogflow.googleapis.com", location)))
 	}
 	gcpClient, err := gcp.NewTransitionRouteGroupsRESTClient(ctx, opts...)
 	if err != nil {
@@ -87,7 +84,7 @@ func (m *modelTransitionRouteGroup) AdapterForObject(ctx context.Context, op *di
 	}
 	id := i.(*krm.DialogflowCXTransitionRouteGroupIdentity)
 
-	gcpClient, err := m.client(ctx, id.Location)
+	gcpClient, err := m.client(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -106,7 +103,7 @@ func (m *modelTransitionRouteGroup) AdapterForURL(ctx context.Context, url strin
 	if err := id.FromExternal(url); err != nil {
 		return nil, nil
 	}
-	gcpClient, err := m.client(ctx, id.Location)
+	gcpClient, err := m.client(ctx)
 	if err != nil {
 		return nil, err
 	}

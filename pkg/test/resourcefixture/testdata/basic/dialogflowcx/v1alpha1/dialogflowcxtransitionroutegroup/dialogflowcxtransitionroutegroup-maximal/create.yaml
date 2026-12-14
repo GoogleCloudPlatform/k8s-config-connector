@@ -12,19 +12,19 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-apiVersion: dialogflow.cnrm.cloud.google.com/v1alpha1
-kind: DialogflowTransitionRouteGroup
+apiVersion: dialogflowcx.cnrm.cloud.google.com/v1alpha1
+kind: DialogflowCXTransitionRouteGroup
 metadata:
-  name: dialogflowtransitionroutegroup-${uniqueId}
+  name: dialogflowcxtransitionroutegroup-${uniqueId}
 spec:
   agentRef:
     name: dialogflowcxagent-${uniqueId}
-  displayName: trg-maxupd-${uniqueId}
+  displayName: trg-max-${uniqueId}
   transitionRoutes:
-    - condition: "$session.params.user_type = \"admin\""
-      description: "Updated route for admin users"
+    - condition: "$session.params.user_type = \"regular\""
+      description: "Route for regular users"
       triggerFulfillment:
         messages:
           - text:
               text:
-                - "Hello, updated admin user!"
+                - "Hello, standard user!"

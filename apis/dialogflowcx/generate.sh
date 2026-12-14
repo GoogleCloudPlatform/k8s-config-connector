@@ -78,7 +78,6 @@ ${CONTROLLERBUILDER} generate-identity \
   --resource DialogflowCXTool:Tool \
   --resource DialogflowCXGenerativeSetting:GenerativeSettings \
   --resource DialogflowCXEnvironment:Environment \
-  --resource DialogflowCXTransitionRouteGroup:TransitionRouteGroup \
   --resource DialogflowCXPlaybook:Playbook
 
 ${CONTROLLERBUILDER} generate-mapper \

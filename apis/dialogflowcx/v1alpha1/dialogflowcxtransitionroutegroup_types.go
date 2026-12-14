@@ -20,7 +20,6 @@
 package v1alpha1
 
 import (
-	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -30,12 +29,15 @@ var DialogflowCXTransitionRouteGroupGVK = GroupVersion.WithKind("DialogflowCXTra
 // DialogflowCXTransitionRouteGroupSpec defines the desired state of DialogflowCXTransitionRouteGroup
 // +kcc:spec:proto=google.cloud.dialogflow.cx.v3.TransitionRouteGroup
 // +kcc:required-from-proto
+// +kubebuilder:validation:XValidation:rule="(has(self.flowRef) ? 1 : 0) + (has(self.agentRef) ? 1 : 0) == 1",message="Exactly one of flowRef or agentRef must be specified."
 type DialogflowCXTransitionRouteGroupSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
+	// The DialogflowCXFlow this DialogflowCXTransitionRouteGroup belongs to, if scoped to a flow.
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="flowRef is immutable"
+	FlowRef *DialogflowCXFlowRef `json:"flowRef,omitempty"`
 
-	// The location of this resource.
-	Location *string `json:"location"`
+	// The DialogflowCXAgent this DialogflowCXTransitionRouteGroup belongs to, if scoped to an agent.
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="agentRef is immutable"
+	AgentRef *DialogflowCXAgentRef `json:"agentRef,omitempty"`
 
 	// The DialogflowCXTransitionRouteGroup name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`

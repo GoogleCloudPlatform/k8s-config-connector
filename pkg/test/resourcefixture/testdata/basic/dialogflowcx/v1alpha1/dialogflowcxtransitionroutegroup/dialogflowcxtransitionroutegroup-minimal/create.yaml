@@ -13,13 +13,10 @@
 # limitations under the License.
 
 apiVersion: dialogflowcx.cnrm.cloud.google.com/v1alpha1
-kind: DialogflowCXAgent
+kind: DialogflowCXTransitionRouteGroup
 metadata:
-  name: dialogflowcxagent-${uniqueId}
+  name: dialogflowcxtransitionroutegroup-${uniqueId}
 spec:
-  projectRef:
-    external: ${projectId}
-  displayName: agent-${uniqueId}
-  location: global
-  defaultLanguageCode: en
-  timeZone: America/New_York
+  agentRef:
+    name: dialogflowcxagent-${uniqueId}
+  displayName: trg-min-${uniqueId}

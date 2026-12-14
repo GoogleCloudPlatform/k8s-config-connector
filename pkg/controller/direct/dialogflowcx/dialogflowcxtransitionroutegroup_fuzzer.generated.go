@@ -42,6 +42,7 @@ func dialogflowCXTransitionRouteGroupFuzzer() fuzztesting.KRMFuzzer {
 	// Spec fields
 	f.SpecField(".display_name")
 	f.SpecField(".transition_routes[].condition")
+	f.SpecField(".transition_routes[].description")
 	f.SpecField(".transition_routes[].intent")
 	f.SpecField(".transition_routes[].name")
 	f.SpecField(".transition_routes[].target_flow")
@@ -68,7 +69,6 @@ func dialogflowCXTransitionRouteGroupFuzzer() fuzztesting.KRMFuzzer {
 	f.Unimplemented_Identity(".name")
 
 	// Unimplemented / Not Yet Triaged fields
-	f.Unimplemented_NotYetTriaged(".transition_routes[].description")
 	f.Unimplemented_NotYetTriaged(".transition_routes[].trigger_fulfillment.advanced_settings")
 	f.Unimplemented_NotYetTriaged(".transition_routes[].trigger_fulfillment.code_block_function")
 	f.Unimplemented_NotYetTriaged(".transition_routes[].trigger_fulfillment.conditional_cases[].cases[].case_content[].additional_cases")

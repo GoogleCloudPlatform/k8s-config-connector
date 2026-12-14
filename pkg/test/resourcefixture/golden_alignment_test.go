@@ -1691,7 +1691,7 @@ func getPlaceholdersForKind(kind string) []string {
 		return []string{"${agentID}", "${toolID}"}
 	case "DialogflowCXEntityType":
 		return []string{"${agentID}", "${entityTypeID}"}
-	case "DialogflowTransitionRouteGroup":
+	case "DialogflowCXTransitionRouteGroup":
 		return []string{"${agentID}", "${transitionRouteGroupID}"}
 	}
 	return nil

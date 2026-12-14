@@ -1,5 +1,5 @@
-apiVersion: dialogflow.cnrm.cloud.google.com/v1alpha1
-kind: DialogflowTransitionRouteGroup
+apiVersion: dialogflowcx.cnrm.cloud.google.com/v1alpha1
+kind: DialogflowCXTransitionRouteGroup
 metadata:
   finalizers:
   - cnrm.cloud.google.com/finalizer
@@ -7,7 +7,7 @@ metadata:
   generation: 2
   labels:
     cnrm-test: "true"
-  name: dialogflowtransitionroutegroup-${uniqueId}
+  name: dialogflowcxtransitionroutegroup-${uniqueId}
   namespace: ${uniqueId}
 spec:
   agentRef:

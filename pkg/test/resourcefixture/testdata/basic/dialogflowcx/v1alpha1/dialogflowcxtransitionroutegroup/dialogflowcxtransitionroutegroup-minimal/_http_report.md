@@ -1,10 +1,10 @@
-# HTTP Lifecycle Report: `dialogflowtransitionroutegroup-minimal`
+# HTTP Lifecycle Report: `dialogflowcxtransitionroutegroup-minimal`
 
-- **Primary Resource:** `DialogflowTransitionRouteGroup` (`dialogflow.cnrm.cloud.google.com/v1alpha1`)
-- **Resource Name:** `dialogflowtransitionroutegroup-${uniqueId}`
+- **Primary Resource:** `DialogflowCXTransitionRouteGroup` (`dialogflowcx.cnrm.cloud.google.com/v1alpha1`)
+- **Resource Name:** `dialogflowcxtransitionroutegroup-${uniqueId}`
 - **Source Log:** `_http.log` (9 total HTTP entries, 4 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:201be6160f1ab3cc`
+- **Integrity Hash:** `sha256:5f88d141d3d0ae54`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
@@ -32,7 +32,7 @@
 
 - [x] **V1 (Create):** Primary resource created and post-create state matches `create.yaml`.
 - [x] **V2 (Update):** 1/1 mutated fields from `update.yaml` sent in `UPDATE` phase (`PATCH` with `updateMask`).
-- [x] **V3 (End-State):** Final GCP response and `_generated_object_dialogflowtransitionroutegroup-minimal.golden.yaml` match `update.yaml`.
+- [x] **V3 (End-State):** Final GCP response and `_generated_object_dialogflowcxtransitionroutegroup-minimal.golden.yaml` match `update.yaml`.
 - [x] **V4 (Delete):** Primary resource deleted cleanly (`200 OK`).
 - [x] **V5 (Idempotency):** No unexpected `4xx`/`5xx` errors or duplicate mutation loops.
 - [x] **V6 (Normalization):** No unnormalized project IDs, numbers, or timestamps detected.

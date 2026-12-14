@@ -12,19 +12,16 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-apiVersion: dialogflow.cnrm.cloud.google.com/v1alpha1
-kind: DialogflowTransitionRouteGroup
+apiVersion: dialogflowcx.cnrm.cloud.google.com/v1alpha1
+kind: DialogflowCXAgent
 metadata:
-  name: dialogflowtransitionroutegroup-${uniqueId}
+  name: dialogflowcxagent-${uniqueId}
+  annotations:
+    cnrm.cloud.google.com/reconciler: direct
 spec:
-  agentRef:
-    name: dialogflowcxagent-${uniqueId}
-  displayName: trg-max-${uniqueId}
-  transitionRoutes:
-    - condition: "$session.params.user_type = \"regular\""
-      description: "Route for regular users"
-      triggerFulfillment:
-        messages:
-          - text:
-              text:
-                - "Hello, standard user!"
+  projectRef:
+    external: ${projectId}
+  displayName: agent-${uniqueId}
+  location: global
+  defaultLanguageCode: en
+  timeZone: America/New_York
