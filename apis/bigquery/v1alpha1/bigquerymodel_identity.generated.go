@@ -24,6 +24,7 @@ package v1alpha1
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/identity"
@@ -78,22 +79,19 @@ func getIdentityFromBigQueryModelSpec(ctx context.Context, reader client.Reader,
 		return nil, fmt.Errorf("cannot resolve resource ID: %w", err)
 	}
 
-	projectID, err := refs.ResolveProjectID(ctx, reader, obj)
-	if err != nil {
-		return nil, fmt.Errorf("cannot resolve project: %w", err)
+	if obj.Spec.ParentRef == nil {
+		return nil, fmt.Errorf("spec.parentRef is required")
 	}
-
-	// +kcc:guess reason=identity-root-unknown
-	dataset := ""
-	if dataset == "" {
-		return nil, fmt.Errorf("cannot resolve dataset for BigQueryModel")
+	parentRef := *obj.Spec.ParentRef
+	if err := parentRef.Normalize(ctx, reader, obj.GetNamespace()); err != nil {
+		return nil, fmt.Errorf("resolving spec.parentRef: %w", err)
 	}
-
-	return &BigQueryModelIdentity{
-		Project: projectID,
-		Dataset: dataset,
-		Model:   resourceID,
-	}, nil
+	parsed := &BigQueryModelIdentity{}
+	if err := parsed.FromExternal(strings.TrimSuffix(parentRef.GetExternal(), "/") + "/models" + "/" + resourceID); err != nil {
+		return nil, fmt.Errorf("parsing spec.parentRef external=%q: %w", parentRef.GetExternal(), err)
+	}
+	parsed.Model = resourceID
+	return parsed, nil
 }
 
 func (obj *BigQueryModel) GetIdentity(ctx context.Context, reader client.Reader) (identity.Identity, error) {
