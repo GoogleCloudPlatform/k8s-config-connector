@@ -15,8 +15,6 @@
 apiVersion: networkservices.cnrm.cloud.google.com/v1beta1
 kind: NetworkServicesGateway
 metadata:
-  annotations:
-    alpha.cnrm.cloud.google.com/reconciler: direct
   name: networkservicesgateway-swp-${uniqueId}
   labels:
     environment: test
@@ -33,10 +31,9 @@ spec:
   subnetworkRef:
     name: subnet-${uniqueId}
   certificateRefs:
-    - name: cert-1-${uniqueId}
     - name: cert-2-${uniqueId}
   gatewaySecurityPolicyRef:
     name: policy-2-${uniqueId}
-  routingMode: "NEXT_HOP_ROUTING_MODE"
+  routingMode: "EXPLICIT_ROUTING_MODE"
   projectRef:
     external: "projects/${projectId}"

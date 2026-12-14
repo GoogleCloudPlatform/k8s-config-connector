@@ -231,10 +231,10 @@ spec:
                   is used as the default.
                 type: string
               routingMode:
-                description: 'Optional. The routing mode of the Gateway. This field
-                  is configurable only for gateways of type SECURE_WEB_GATEWAY. This
-                  field is required for gateways of type SECURE_WEB_GATEWAY. Possible
-                  values are: * EXPLICIT_ROUTING_MODE * NEXT_HOP_ROUTING_MODE'
+                description: 'Immutable. Optional. The routing mode of the Gateway.
+                  This field is configurable only for gateways of type SECURE_WEB_GATEWAY.
+                  This field is required for gateways of type SECURE_WEB_GATEWAY.
+                  Possible values are: * EXPLICIT_ROUTING_MODE * NEXT_HOP_ROUTING_MODE'
                 type: string
               scope:
                 description: Immutable. Required. Immutable. Scope determines how

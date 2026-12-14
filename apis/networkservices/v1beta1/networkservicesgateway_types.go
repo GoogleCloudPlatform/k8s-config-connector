@@ -81,7 +81,7 @@ type NetworkServicesGatewaySpec struct {
 	// Immutable. Optional. The name of the resource. Used for creation and acquisition. When unset, the value of `metadata.name` is used as the default.
 	ResourceID *string `json:"resourceID,omitempty"`
 
-	// Optional. The routing mode of the Gateway.
+	// Immutable. Optional. The routing mode of the Gateway.
 	//  This field is configurable only for gateways of type SECURE_WEB_GATEWAY.
 	//  This field is required for gateways of type SECURE_WEB_GATEWAY.
 	//  Possible values are: * EXPLICIT_ROUTING_MODE * NEXT_HOP_ROUTING_MODE

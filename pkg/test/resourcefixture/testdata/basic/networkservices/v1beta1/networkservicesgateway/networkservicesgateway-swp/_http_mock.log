@@ -865,7 +865,7 @@ Content-Type: application/json
   ],
   "scope": "swp-scope-${uniqueId}",
   "subnetwork": "projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}",
-  "type": "PER_PROJECT_RECORD"
+  "type": 2
 }
 
 200 OK
@@ -917,6 +917,9 @@ X-Xss-Protection: 0
   "name": "projects/${projectId}/locations/us-central1/operations/${operationID}",
   "response": {
     "@type": "type.googleapis.com/google.cloud.networkservices.v1.Gateway",
+    "addresses": [
+      "10.0.0.2"
+    ],
     "certificateUrls": [
       "projects/${projectId}/locations/us-central1/certificates/cert-1-${uniqueId}"
     ],
@@ -957,6 +960,9 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
+  "addresses": [
+    "10.0.0.2"
+  ],
   "certificateUrls": [
     "projects/${projectId}/locations/us-central1/certificates/cert-1-${uniqueId}"
   ],
@@ -976,18 +982,17 @@ X-Xss-Protection: 0
   "scope": "swp-scope-${uniqueId}",
   "selfLink": "https://networkservices.googleapis.com/v1alpha1/projects/${projectId}/locations/us-central1/gateways/networkservicesgateway-swp-${uniqueId}",
   "subnetwork": "projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}",
-  "type": "PER_PROJECT_RECORD",
+  "type": 2,
   "updateTime": "2024-04-01T12:34:56.123456Z"
 }
 
 ---
 
-PATCH https://networkservices.googleapis.com/v1/projects/${projectId}/locations/us-central1/gateways/networkservicesgateway-swp-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=certificateUrls%2Cdescription%2CgatewaySecurityPolicy%2Clabels%2CroutingMode
+PATCH https://networkservices.googleapis.com/v1/projects/${projectId}/locations/us-central1/gateways/networkservicesgateway-swp-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=certificateUrls%2Cdescription%2CgatewaySecurityPolicy%2Clabels
 Content-Type: application/json
 
 {
   "certificateUrls": [
-    "projects/${projectId}/locations/us-central1/certificates/cert-1-${uniqueId}",
     "projects/${projectId}/locations/us-central1/certificates/cert-2-${uniqueId}"
   ],
   "description": "Updated Secure Web Proxy Gateway",
@@ -1003,10 +1008,9 @@ Content-Type: application/json
   "ports": [
     443
   ],
-  "routingMode": 1,
   "scope": "swp-scope-${uniqueId}",
   "subnetwork": "projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}",
-  "type": "PER_PROJECT_RECORD"
+  "type": 2
 }
 
 200 OK
@@ -1058,8 +1062,10 @@ X-Xss-Protection: 0
   "name": "projects/${projectId}/locations/us-central1/operations/${operationID}",
   "response": {
     "@type": "type.googleapis.com/google.cloud.networkservices.v1.Gateway",
+    "addresses": [
+      "10.0.0.2"
+    ],
     "certificateUrls": [
-      "projects/${projectId}/locations/us-central1/certificates/cert-1-${uniqueId}",
       "projects/${projectId}/locations/us-central1/certificates/cert-2-${uniqueId}"
     ],
     "createTime": "2024-04-01T12:34:56.123456Z",
@@ -1076,7 +1082,6 @@ X-Xss-Protection: 0
     "ports": [
       443
     ],
-    "routingMode": "NEXT_HOP_ROUTING_MODE",
     "scope": "swp-scope-${uniqueId}",
     "selfLink": "https://networkservices.googleapis.com/v1alpha1/projects/${projectId}/locations/us-central1/gateways/networkservicesgateway-swp-${uniqueId}",
     "subnetwork": "projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}",
@@ -1102,8 +1107,10 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
+  "addresses": [
+    "10.0.0.2"
+  ],
   "certificateUrls": [
-    "projects/${projectId}/locations/us-central1/certificates/cert-1-${uniqueId}",
     "projects/${projectId}/locations/us-central1/certificates/cert-2-${uniqueId}"
   ],
   "createTime": "2024-04-01T12:34:56.123456Z",
@@ -1120,11 +1127,10 @@ X-Xss-Protection: 0
   "ports": [
     443
   ],
-  "routingMode": 1,
   "scope": "swp-scope-${uniqueId}",
   "selfLink": "https://networkservices.googleapis.com/v1alpha1/projects/${projectId}/locations/us-central1/gateways/networkservicesgateway-swp-${uniqueId}",
   "subnetwork": "projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}",
-  "type": "PER_PROJECT_RECORD",
+  "type": 2,
   "updateTime": "2024-04-01T12:34:56.123456Z"
 }
 

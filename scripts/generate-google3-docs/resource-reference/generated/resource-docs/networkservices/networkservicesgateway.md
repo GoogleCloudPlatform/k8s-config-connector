@@ -362,7 +362,7 @@ type: string
         </td>
         <td>
             <p><code class="apitype">string</code></p>
-            <p>Optional. The routing mode of the Gateway. This field is configurable only for gateways of type SECURE_WEB_GATEWAY. This field is required for gateways of type SECURE_WEB_GATEWAY. Possible values are: * EXPLICIT_ROUTING_MODE * NEXT_HOP_ROUTING_MODE</p>
+            <p>Immutable. Optional. The routing mode of the Gateway. This field is configurable only for gateways of type SECURE_WEB_GATEWAY. This field is required for gateways of type SECURE_WEB_GATEWAY. Possible values are: * EXPLICIT_ROUTING_MODE * NEXT_HOP_ROUTING_MODE</p>
         </td>
     </tr>
     <tr>

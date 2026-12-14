@@ -2,7 +2,6 @@ apiVersion: networkservices.cnrm.cloud.google.com/v1beta1
 kind: NetworkServicesGateway
 metadata:
   annotations:
-    alpha.cnrm.cloud.google.com/reconciler: direct
     cnrm.cloud.google.com/management-conflict-prevention-policy: none
   finalizers:
   - cnrm.cloud.google.com/finalizer
@@ -16,7 +15,6 @@ metadata:
   namespace: ${uniqueId}
 spec:
   certificateRefs:
-  - name: cert-1-${uniqueId}
   - name: cert-2-${uniqueId}
   description: Updated Secure Web Proxy Gateway
   gatewaySecurityPolicyRef:
@@ -28,7 +26,7 @@ spec:
   - 443
   projectRef:
     external: projects/${projectId}
-  routingMode: NEXT_HOP_ROUTING_MODE
+  routingMode: EXPLICIT_ROUTING_MODE
   scope: swp-scope-${uniqueId}
   subnetworkRef:
     name: ${subnetworkID}
