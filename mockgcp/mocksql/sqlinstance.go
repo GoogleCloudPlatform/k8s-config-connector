@@ -179,7 +179,7 @@ func (s *sqlInstancesService) Insert(ctx context.Context, req *pb.SqlInstancesIn
 
 	obj.GceZone = obj.Settings.LocationPreference.Zone
 
-	if obj.DnsName == nil && obj.Settings.GetIpConfiguration().GetServerCaMode() != "" {
+	if obj.DnsName == nil && obj.Settings.GetIpConfiguration().GetServerCaMode() == "CUSTOMER_MANAGED_CAS_CA" {
 		obj.DnsName = PtrTo(name.InstanceName + ".example." + obj.Region + ".sql.goog.")
 	}
 
@@ -775,6 +775,12 @@ func populateDefaults(obj *pb.DatabaseInstance) {
 		settings.LocationPreference.Kind = "sql#locationPreference"
 	}
 
+	if isPostgres(obj) && isEnterprisePlus && (strings.HasPrefix(settings.Tier, "db-c4") || settings.DataDiskType == pb.SqlDataDiskType_HYPERDISK_BALANCED) {
+		if ipConfiguration.ServerCaMode == nil {
+			ipConfiguration.ServerCaMode = mocks.PtrTo("GOOGLE_MANAGED_INTERNAL_CA")
+		}
+	}
+
 	backupConfiguration := settings.BackupConfiguration
 	if backupConfiguration == nil {
 		backupConfiguration = &pb.BackupConfiguration{}
@@ -784,7 +790,12 @@ func populateDefaults(obj *pb.DatabaseInstance) {
 		settings.BackupConfiguration = backupConfiguration
 	} else {
 		if isPostgres(obj) {
-			setDefaultBool(&backupConfiguration.ReplicationLogArchivingEnabled, false)
+			if isEnterprisePlus && backupConfiguration.GetEnabled().GetValue() {
+				setDefaultBool(&backupConfiguration.PointInTimeRecoveryEnabled, true)
+				setDefaultBool(&backupConfiguration.ReplicationLogArchivingEnabled, true)
+			} else {
+				setDefaultBool(&backupConfiguration.ReplicationLogArchivingEnabled, false)
+			}
 		}
 
 		if backupConfiguration.BinaryLogEnabled != nil && backupConfiguration.BinaryLogEnabled.Value {
@@ -797,7 +808,12 @@ func populateDefaults(obj *pb.DatabaseInstance) {
 
 	if backupConfiguration.BinaryLogEnabled == nil {
 		if isEnterprisePlus && backupConfiguration.GetEnabled().GetValue() {
-			backupConfiguration.BinaryLogEnabled = wrapperspb.Bool(true)
+			if isMysql(obj) {
+				backupConfiguration.BinaryLogEnabled = wrapperspb.Bool(true)
+			} else if isPostgres(obj) {
+				setDefaultBool(&backupConfiguration.PointInTimeRecoveryEnabled, true)
+				setDefaultBool(&backupConfiguration.ReplicationLogArchivingEnabled, true)
+			}
 		}
 	}
 

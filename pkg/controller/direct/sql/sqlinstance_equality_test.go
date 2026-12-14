@@ -961,3 +961,188 @@ func TestDiffSettings_DataDiskProvisionedIopsAndThroughput(t *testing.T) {
 		}
 	})
 }
+
+func TestToProto_PreservesDataDiskProvisionedIopsAndThroughput(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	adapter := &sqlInstanceAdapter{}
+
+	base := &api.DatabaseInstance{
+		Name: "my-instance",
+		Settings: &api.Settings{
+			Tier:                          "db-perf-optimized-N4-4",
+			DataDiskType:                  "HYPERDISK_BALANCED",
+			DataDiskProvisionedIops:       3000,
+			DataDiskProvisionedThroughput: 140,
+		},
+	}
+	updated := &api.DatabaseInstance{
+		Name: "my-instance",
+		Settings: &api.Settings{
+			Tier:                          "db-perf-optimized-N4-4",
+			DataDiskType:                  "HYPERDISK_BALANCED",
+			DataDiskProvisionedIops:       4000,
+			DataDiskProvisionedThroughput: 200,
+		},
+	}
+
+	baseProto, err := adapter.toProto(ctx, base)
+	if err != nil {
+		t.Fatalf("toProto(base) failed: %v", err)
+	}
+	updatedProto, err := adapter.toProto(ctx, updated)
+	if err != nil {
+		t.Fatalf("toProto(updated) failed: %v", err)
+	}
+
+	if got := baseProto.GetSettings().GetDataDiskProvisionedIops(); got != 3000 {
+		t.Errorf("expected DataDiskProvisionedIops 3000, got %v", got)
+	}
+	if got := baseProto.GetSettings().GetDataDiskProvisionedThroughput(); got != 140 {
+		t.Errorf("expected DataDiskProvisionedThroughput 140, got %v", got)
+	}
+	if got := updatedProto.GetSettings().GetDataDiskProvisionedIops(); got != 4000 {
+		t.Errorf("expected DataDiskProvisionedIops 4000, got %v", got)
+	}
+	if got := updatedProto.GetSettings().GetDataDiskProvisionedThroughput(); got != 200 {
+		t.Errorf("expected DataDiskProvisionedThroughput 200, got %v", got)
+	}
+
+	cookie1, err := changecookies.ComputeChangeCookie(baseProto, baseProto)
+	if err != nil {
+		t.Fatalf("ComputeChangeCookie(base) failed: %v", err)
+	}
+	cookie2, err := changecookies.ComputeChangeCookie(updatedProto, baseProto)
+	if err != nil {
+		t.Fatalf("ComputeChangeCookie(updated, base) failed: %v", err)
+	}
+	if cookie1 == cookie2 {
+		t.Errorf("expected change cookie to differ when dataDiskProvisionedIops and dataDiskProvisionedThroughput change, got identical cookie %q", cookie1)
+	}
+}
+
+type changeCookieOp struct {
+	cookie string
+}
+
+func (m *changeCookieOp) UpdateStatus(ctx context.Context, typedStatus any, readyCondition *v1alpha1.Condition) error {
+	return nil
+}
+func (m *changeCookieOp) RequestRequeue() {}
+func (m *changeCookieOp) SetLastModifiedCookie(ctx context.Context, desired, actual proto.Message) error {
+	return nil
+}
+func (m *changeCookieOp) CompareLastModifiedCookie(desired, actual proto.Message) (bool, error) {
+	c, err := changecookies.ComputeChangeCookie(desired, actual)
+	if err != nil {
+		return false, err
+	}
+	return m.cookie == c, nil
+}
+func (m *changeCookieOp) SetMBUR(ctx context.Context, computeMBUR func() (string, error)) error {
+	return nil
+}
+func (m *changeCookieOp) CompareMBUR(computeMBUR func() (string, error)) (bool, error) {
+	return false, nil
+}
+
+func TestCompareLastModifiedCookie_DataDiskProvisionedIopsAndThroughput(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+
+	baseActual := &api.DatabaseInstance{
+		Name: "my-instance",
+		Settings: &api.Settings{
+			Tier:                          "db-perf-optimized-N4-4",
+			DataDiskType:                  "HYPERDISK_BALANCED",
+			DataDiskProvisionedIops:       3000,
+			DataDiskProvisionedThroughput: 140,
+			BackupConfiguration:           &api.BackupConfiguration{Enabled: true},
+		},
+	}
+
+	baseDesired := &krm.SQLInstance{
+		Spec: krm.SQLInstanceSpec{
+			Settings: krm.InstanceSettings{
+				Tier:                          "db-perf-optimized-N4-4",
+				DiskType:                      direct.LazyPtr("HYPERDISK_BALANCED"),
+				DataDiskProvisionedIops:       direct.LazyPtr(int64(3000)),
+				DataDiskProvisionedThroughput: direct.LazyPtr(int64(140)),
+			},
+		},
+	}
+
+	adapter := &sqlInstanceAdapter{
+		resourceID: "my-instance",
+		desired:    baseDesired,
+	}
+
+	baseDesiredGCP, err := SQLInstanceKRMToGCP(baseDesired, baseActual, nil)
+	if err != nil {
+		t.Fatalf("SQLInstanceKRMToGCP failed: %v", err)
+	}
+	baseDesiredProto, err := adapter.toProto(ctx, baseDesiredGCP)
+	if err != nil {
+		t.Fatalf("toProto(baseDesired) failed: %v", err)
+	}
+	baseActualProto, err := adapter.toProto(ctx, baseActual)
+	if err != nil {
+		t.Fatalf("toProto(baseActual) failed: %v", err)
+	}
+
+	baseCookie, err := changecookies.ComputeChangeCookie(baseDesiredProto, baseActualProto)
+	if err != nil {
+		t.Fatalf("ComputeChangeCookie failed: %v", err)
+	}
+
+	op := &changeCookieOp{cookie: baseCookie}
+
+	// When desired matches actual and the recorded cookie matches, CompareLastModifiedCookie returns true.
+	upToDate, err := adapter.CompareLastModifiedCookie(ctx, op, baseActual)
+	if err != nil {
+		t.Fatalf("CompareLastModifiedCookie failed: %v", err)
+	}
+	if !upToDate {
+		t.Errorf("expected CompareLastModifiedCookie to return true when unchanged, got false")
+	}
+
+	// When desired dataDiskProvisionedIops changes, CompareLastModifiedCookie must return false.
+	updatedIopsDesired := &krm.SQLInstance{
+		Spec: krm.SQLInstanceSpec{
+			Settings: krm.InstanceSettings{
+				Tier:                          "db-perf-optimized-N4-4",
+				DiskType:                      direct.LazyPtr("HYPERDISK_BALANCED"),
+				DataDiskProvisionedIops:       direct.LazyPtr(int64(4000)),
+				DataDiskProvisionedThroughput: direct.LazyPtr(int64(140)),
+			},
+		},
+	}
+	adapter.desired = updatedIopsDesired
+	upToDate, err = adapter.CompareLastModifiedCookie(ctx, op, baseActual)
+	if err != nil {
+		t.Fatalf("CompareLastModifiedCookie failed: %v", err)
+	}
+	if upToDate {
+		t.Errorf("expected CompareLastModifiedCookie to return false when dataDiskProvisionedIops changes, got true")
+	}
+
+	// When desired dataDiskProvisionedThroughput changes, CompareLastModifiedCookie must return false.
+	updatedThroughputDesired := &krm.SQLInstance{
+		Spec: krm.SQLInstanceSpec{
+			Settings: krm.InstanceSettings{
+				Tier:                          "db-perf-optimized-N4-4",
+				DiskType:                      direct.LazyPtr("HYPERDISK_BALANCED"),
+				DataDiskProvisionedIops:       direct.LazyPtr(int64(3000)),
+				DataDiskProvisionedThroughput: direct.LazyPtr(int64(200)),
+			},
+		},
+	}
+	adapter.desired = updatedThroughputDesired
+	upToDate, err = adapter.CompareLastModifiedCookie(ctx, op, baseActual)
+	if err != nil {
+		t.Fatalf("CompareLastModifiedCookie failed: %v", err)
+	}
+	if upToDate {
+		t.Errorf("expected CompareLastModifiedCookie to return false when dataDiskProvisionedThroughput changes, got true")
+	}
+}

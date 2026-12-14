@@ -23,8 +23,9 @@ spec:
   region: us-central1
   settings:
     edition: ENTERPRISE_PLUS
-    tier: db-perf-optimized-N4-4
+    tier: db-c4a-highmem-4
     diskType: HYPERDISK_BALANCED
+    diskSize: 20
     dataDiskProvisionedIops: 3000
     dataDiskProvisionedThroughput: 140
     # Location preference is not actually a required field. However, setting it for tests

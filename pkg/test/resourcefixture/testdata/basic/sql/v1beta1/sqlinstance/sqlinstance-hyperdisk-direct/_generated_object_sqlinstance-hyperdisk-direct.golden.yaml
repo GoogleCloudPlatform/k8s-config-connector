@@ -19,11 +19,12 @@ spec:
   settings:
     dataDiskProvisionedIops: 4000
     dataDiskProvisionedThroughput: 200
+    diskSize: 20
     diskType: HYPERDISK_BALANCED
     edition: ENTERPRISE_PLUS
     locationPreference:
       zone: us-central1-a
-    tier: db-perf-optimized-N4-4
+    tier: db-c4a-highmem-4
 status:
   conditions:
   - lastTransitionTime: "1970-01-01T00:00:00Z"
