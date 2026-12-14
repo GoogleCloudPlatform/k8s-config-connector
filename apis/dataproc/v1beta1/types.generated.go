@@ -22,7 +22,7 @@
 
 package v1beta1
 
-/* found existing non-generated go type with proto tag "google.cloud.dataproc.v1.AcceleratorConfig", skipping
+/* found existing non-generated go type "AcceleratorConfig", skipping
 
 // +kcc:proto=google.cloud.dataproc.v1.AcceleratorConfig
 type AcceleratorConfig struct {
@@ -104,7 +104,8 @@ type AutoscalingPolicy struct {
 }
 */
 
-/* unreachable type AuxiliaryNodeGroup
+/* found existing non-generated go type "AuxiliaryNodeGroup", skipping
+
 // +kcc:proto=google.cloud.dataproc.v1.AuxiliaryNodeGroup
 type AuxiliaryNodeGroup struct {
 	// Required. Node group configuration.
@@ -458,7 +459,7 @@ type DataprocMetricConfig_Metric struct {
 }
 */
 
-/* found existing non-generated go type with proto tag "google.cloud.dataproc.v1.DiskConfig", skipping
+/* found existing non-generated go type "DiskConfig", skipping
 
 // +kcc:proto=google.cloud.dataproc.v1.DiskConfig
 type DiskConfig struct {
@@ -986,7 +987,7 @@ type InstanceGroupAutoscalingPolicyConfig struct {
 }
 */
 
-/* found existing non-generated go type with proto tag "google.cloud.dataproc.v1.InstanceGroupConfig", skipping
+/* found existing non-generated go type "InstanceGroupConfig", skipping
 
 // +kcc:proto=google.cloud.dataproc.v1.InstanceGroupConfig
 type InstanceGroupConfig struct {
@@ -1296,7 +1297,8 @@ type MetastoreConfig struct {
 }
 */
 
-/* unreachable type NodeGroup
+/* found existing non-generated go type "NodeGroup", skipping
+
 // +kcc:proto=google.cloud.dataproc.v1.NodeGroup
 type NodeGroup struct {
 	// The Node group [resource name](https://aip.dev/122).
@@ -1470,7 +1472,8 @@ type SparkHistoryServerConfig struct {
 }
 */
 
-/* unreachable type StartupConfig
+/* found existing non-generated go type "StartupConfig", skipping
+
 // +kcc:proto=google.cloud.dataproc.v1.StartupConfig
 type StartupConfig struct {
 	// Optional. The config setting to enable cluster creation/ updation to be
@@ -1532,7 +1535,8 @@ type AutoscalingPolicyObservedState struct {
 }
 */
 
-/* unreachable type AuxiliaryNodeGroupObservedState
+/* found existing non-generated go type with proto tag "google.cloud.dataproc.v1.AuxiliaryNodeGroup", skipping
+
 // +kcc:observedstate:proto=google.cloud.dataproc.v1.AuxiliaryNodeGroup
 type AuxiliaryNodeGroupObservedState struct {
 	// Required. Node group configuration.
@@ -1729,7 +1733,8 @@ type ManagedGroupConfigObservedState struct {
 }
 */
 
-/* unreachable type NodeGroupObservedState
+/* found existing non-generated go type with proto tag "google.cloud.dataproc.v1.NodeGroup", skipping
+
 // +kcc:observedstate:proto=google.cloud.dataproc.v1.NodeGroup
 type NodeGroupObservedState struct {
 	// Optional. The node group instance group configuration.

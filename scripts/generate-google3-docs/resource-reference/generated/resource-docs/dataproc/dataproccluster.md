@@ -84,6 +84,42 @@ config:
       external: string
       name: string
       namespace: string
+  auxiliaryNodeGroups:
+  - nodeGroup:
+      labels:
+        string: string
+      name: string
+      nodeGroupConfig:
+        accelerators:
+        - acceleratorCount: integer
+          acceleratorTypeURI: string
+        diskConfig:
+          bootDiskProvisionedIops: integer
+          bootDiskProvisionedThroughput: integer
+          bootDiskSizeGB: integer
+          bootDiskType: string
+          localSsdInterface: string
+          numLocalSsds: integer
+        imageURI: string
+        instanceFlexibilityPolicy:
+          instanceSelectionList:
+          - machineTypes:
+            - string
+            rank: integer
+          provisioningModelMix:
+            standardCapacityBase: integer
+            standardCapacityPercentAboveBase: integer
+        machineTypeURI: string
+        minCPUPlatform: string
+        minNumInstances: integer
+        numInstances: integer
+        preemptibility: string
+        startupConfig:
+          requiredRegistrationFraction: float
+          requiredRegistrationTimeout: string
+      roles:
+      - string
+    nodeGroupID: string
   dataprocMetricConfig:
     metrics:
     - metricOverrides:
@@ -369,6 +405,386 @@ virtualClusterConfig:
         <td>
             <p><code class="apitype">string</code></p>
             <p>The namespace of a DataprocAutoscalingPolicy resource.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>config.auxiliaryNodeGroups</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">list (object)</code></p>
+            <p>Immutable. Optional. The node group settings.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>config.auxiliaryNodeGroups[]</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p></p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>config.auxiliaryNodeGroups[].nodeGroup</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>Required. Node group configuration.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>config.auxiliaryNodeGroups[].nodeGroup.labels</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">map (key: string, value: string)</code></p>
+            <p>Optional. Node group labels.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>config.auxiliaryNodeGroups[].nodeGroup.name</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>The Node group resource name.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>config.auxiliaryNodeGroups[].nodeGroup.nodeGroupConfig</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>Optional. The node group instance group configuration.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>config.auxiliaryNodeGroups[].nodeGroup.nodeGroupConfig.accelerators</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">list (object)</code></p>
+            <p>Optional. The Compute Engine accelerator configuration for these instances.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>config.auxiliaryNodeGroups[].nodeGroup.nodeGroupConfig.accelerators[]</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p></p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>config.auxiliaryNodeGroups[].nodeGroup.nodeGroupConfig.accelerators[].acceleratorCount</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">integer</code></p>
+            <p>The number of the guest accelerator cards exposed to this instance.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>config.auxiliaryNodeGroups[].nodeGroup.nodeGroupConfig.accelerators[].acceleratorTypeURI</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Full URL, partial URI, or short name of the accelerator type resource to expose to this instance.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>config.auxiliaryNodeGroups[].nodeGroup.nodeGroupConfig.diskConfig</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>Optional. Disk option config settings.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>config.auxiliaryNodeGroups[].nodeGroup.nodeGroupConfig.diskConfig.bootDiskProvisionedIops</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">integer</code></p>
+            <p>Optional. Indicates how many IOPS to provision for the disk.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>config.auxiliaryNodeGroups[].nodeGroup.nodeGroupConfig.diskConfig.bootDiskProvisionedThroughput</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">integer</code></p>
+            <p>Optional. Indicates how much throughput to provision for the disk.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>config.auxiliaryNodeGroups[].nodeGroup.nodeGroupConfig.diskConfig.bootDiskSizeGB</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">integer</code></p>
+            <p>Optional. Size in GB of the boot disk (default is 500GB).</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>config.auxiliaryNodeGroups[].nodeGroup.nodeGroupConfig.diskConfig.bootDiskType</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Optional. Type of the boot disk (default is "pd-standard"). Valid values: "pd-balanced" (failover to "pd-standard"), "pd-ssd", or "pd-standard".</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>config.auxiliaryNodeGroups[].nodeGroup.nodeGroupConfig.diskConfig.localSsdInterface</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Optional. Interface type of local SSDs (default is "SCSI"). Valid values: "SCSI" (failover to "NVME"), or "NVME".</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>config.auxiliaryNodeGroups[].nodeGroup.nodeGroupConfig.diskConfig.numLocalSsds</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">integer</code></p>
+            <p>Optional. Number of attached SSDs, from 0 to 8 (default is 0).</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>config.auxiliaryNodeGroups[].nodeGroup.nodeGroupConfig.imageURI</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Optional. The Compute Engine image resource used for cluster instances.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>config.auxiliaryNodeGroups[].nodeGroup.nodeGroupConfig.instanceFlexibilityPolicy</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>Optional. Instance flexibility Policy allowing a mixture of VM shapes and provisioning models.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>config.auxiliaryNodeGroups[].nodeGroup.nodeGroupConfig.instanceFlexibilityPolicy.instanceSelectionList</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">list (object)</code></p>
+            <p>Optional. List of instance selection options that the group will use when creating new VMs.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>config.auxiliaryNodeGroups[].nodeGroup.nodeGroupConfig.instanceFlexibilityPolicy.instanceSelectionList[]</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p></p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>config.auxiliaryNodeGroups[].nodeGroup.nodeGroupConfig.instanceFlexibilityPolicy.instanceSelectionList[].machineTypes</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">list (string)</code></p>
+            <p>Optional. Full machine-type names, e.g. "n1-standard-16".</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>config.auxiliaryNodeGroups[].nodeGroup.nodeGroupConfig.instanceFlexibilityPolicy.instanceSelectionList[].machineTypes[]</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p></p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>config.auxiliaryNodeGroups[].nodeGroup.nodeGroupConfig.instanceFlexibilityPolicy.instanceSelectionList[].rank</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">integer</code></p>
+            <p>Optional. Preference of this instance selection. Lower number means higher preference. Dataproc will first try to create a VM based on the machine-type with priority rank and fallback to next rank based on availability. Machine types and instance selections with the same priority have the same preference.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>config.auxiliaryNodeGroups[].nodeGroup.nodeGroupConfig.instanceFlexibilityPolicy.provisioningModelMix</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>Optional. Defines how the Group selects the provisioning model to ensure required reliability.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>config.auxiliaryNodeGroups[].nodeGroup.nodeGroupConfig.instanceFlexibilityPolicy.provisioningModelMix.standardCapacityBase</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">integer</code></p>
+            <p>Optional. The base capacity that will always use Standard VMs to avoid risk of more preemption than the minimum capacity you need. Dataproc will create only standard VMs until it reaches standard_capacity_base, then it will start using standard_capacity_percent_above_base to mix Spot with Standard VMs. eg. If 15 instances are requested and standard_capacity_base is 5, Dataproc will create 5 standard VMs and then start mixing spot and standard VMs for remaining 10 instances.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>config.auxiliaryNodeGroups[].nodeGroup.nodeGroupConfig.instanceFlexibilityPolicy.provisioningModelMix.standardCapacityPercentAboveBase</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">integer</code></p>
+            <p>Optional. The percentage of target capacity that should use Standard VM. The remaining percentage will use Spot VMs. The percentage applies only to the capacity above standard_capacity_base. eg. If 15 instances are requested and standard_capacity_base is 5 and standard_capacity_percent_above_base is 30, Dataproc will create 5 standard VMs and then start mixing spot and standard VMs for remaining 10 instances. The mix will be 30% standard and 70% spot.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>config.auxiliaryNodeGroups[].nodeGroup.nodeGroupConfig.machineTypeURI</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Optional. The Compute Engine machine type used for cluster instances.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>config.auxiliaryNodeGroups[].nodeGroup.nodeGroupConfig.minCPUPlatform</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Optional. Specifies the minimum cpu platform for the Instance Group.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>config.auxiliaryNodeGroups[].nodeGroup.nodeGroupConfig.minNumInstances</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">integer</code></p>
+            <p>Optional. The minimum number of primary worker instances to create.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>config.auxiliaryNodeGroups[].nodeGroup.nodeGroupConfig.numInstances</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">integer</code></p>
+            <p>Optional. The number of VM instances in the instance group.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>config.auxiliaryNodeGroups[].nodeGroup.nodeGroupConfig.preemptibility</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Optional. Specifies the preemptibility of the instance group.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>config.auxiliaryNodeGroups[].nodeGroup.nodeGroupConfig.startupConfig</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>Optional. Configuration to handle the startup of instances during cluster create and update process.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>config.auxiliaryNodeGroups[].nodeGroup.nodeGroupConfig.startupConfig.requiredRegistrationFraction</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">float</code></p>
+            <p>Optional. The config for require-registration-fraction.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>config.auxiliaryNodeGroups[].nodeGroup.nodeGroupConfig.startupConfig.requiredRegistrationTimeout</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Optional. The config for require-registration-timeout.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>config.auxiliaryNodeGroups[].nodeGroup.roles</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">list (string)</code></p>
+            <p>Required. Node group roles.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>config.auxiliaryNodeGroups[].nodeGroup.roles[]</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p></p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>config.auxiliaryNodeGroups[].nodeGroupID</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Optional. A node group ID. Generated if not specified. The ID must contain only letters (a-z, A-Z), numbers (0-9), underscores (_), and hyphens (-). Cannot begin or end with underscore or hyphen. Must consist of from 3 to 33 characters.</p>
         </td>
     </tr>
     <tr>
