@@ -336,6 +336,9 @@ func getResourceIDIfSupported(resource *Resource, status map[string]interface{})
 }
 
 func GetLabelsFromState(resource *Resource, rawState *terraform.InstanceState) map[string]string {
+	if rawState == nil || len(rawState.Attributes) == 0 || resource.ResourceConfig.MetadataMapping.Labels == "" {
+		return make(map[string]string)
+	}
 	state := InstanceStateToMap(resource.TFResource, rawState)
 	labelsValue, ok := getNestedMapFromState(state, strings.Split(resource.ResourceConfig.MetadataMapping.Labels, ".")...)
 	if !ok {
@@ -343,7 +346,9 @@ func GetLabelsFromState(resource *Resource, rawState *terraform.InstanceState) m
 	}
 	result := make(map[string]string, len(labelsValue))
 	for k, v := range labelsValue {
-		result[k] = v.(string)
+		if str, ok := v.(string); ok {
+			result[k] = str
+		}
 	}
 	return result
 }
@@ -422,6 +427,9 @@ func getFieldFromStateMap(state map[string]interface{}, field string) (interface
 	}
 	// the response returned by terraform will insert a list of size 1 for nested fields
 	if listVal, ok := value.([]interface{}); ok {
+		if len(listVal) == 0 {
+			return nil, false
+		}
 		return listVal[0], true
 	}
 	return value, true

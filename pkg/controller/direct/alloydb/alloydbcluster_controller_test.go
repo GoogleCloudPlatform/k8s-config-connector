@@ -16,12 +16,17 @@ package alloydb
 
 import (
 	"context"
+	"maps"
+	"strings"
 	"testing"
 
+	"cloud.google.com/go/alloydb/apiv1beta/alloydbpb"
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/alloydb/v1beta1"
+	computerefs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/compute/refs"
 	kmsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/kms/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/common"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/k8s"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
@@ -175,4 +180,122 @@ func TestAlloyDBCluster_NormalizeReferences(t *testing.T) {
 			t.Errorf("proto cluster encryptionConfig = %v, want nil", protoObj.GetEncryptionConfig())
 		}
 	})
+}
+
+func TestAlloyDBClusterAdapter_LabelPreservation(t *testing.T) {
+	ctx := context.Background()
+	reader := fake.NewClientBuilder().WithScheme(runtime.NewScheme()).Build()
+
+	tests := []struct {
+		name         string
+		krmLabels    map[string]string
+		annotations  map[string]string
+		actualLabels map[string]string
+		wantLabels   map[string]string
+		wantHasDiff  bool
+		wantErrSub   string
+	}{
+		{
+			name:         "default authoritative replaces external labels",
+			krmLabels:    map[string]string{"app": "db"},
+			actualLabels: map[string]string{"app": "db", "finops": "team-a", "managed-by-cnrm": "true"},
+			wantLabels:   map[string]string{"app": "db", "managed-by-cnrm": "true"},
+			wantHasDiff:  true,
+		},
+		{
+			name:         "merge mode preserves external labels with zero diff",
+			krmLabels:    map[string]string{"app": "db"},
+			annotations:  map[string]string{k8s.LabelModeAnnotation: k8s.LabelModeMerge},
+			actualLabels: map[string]string{"app": "db", "finops": "team-a", "managed-by-cnrm": "true"},
+			wantLabels:   map[string]string{"app": "db", "finops": "team-a", "managed-by-cnrm": "true"},
+			wantHasDiff:  false,
+		},
+		{
+			name:         "owned-labels deletes removed owned key and keeps non-owned external key",
+			krmLabels:    map[string]string{"app-tier": "primary"},
+			annotations:  map[string]string{k8s.OwnedLabelsAnnotation: "app-*"},
+			actualLabels: map[string]string{"app-tier": "primary", "app-old": "stale", "finops": "team-a", "managed-by-cnrm": "true"},
+			wantLabels:   map[string]string{"app-tier": "primary", "finops": "team-a", "managed-by-cnrm": "true"},
+			wantHasDiff:  true,
+		},
+		{
+			name:         "ignored-labels preserves ignored external key and rejects conflicting KRM label",
+			krmLabels:    map[string]string{"finops-cost": "override"},
+			annotations:  map[string]string{k8s.IgnoredLabelsAnnotation: "finops-*"},
+			actualLabels: map[string]string{"finops-cost": "eng", "managed-by-cnrm": "true"},
+			wantErrSub:   `label "finops-cost" conflicts with`,
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			u := &unstructured.Unstructured{}
+			u.SetName("test-cluster")
+			u.SetNamespace("test-ns")
+			u.SetLabels(tc.krmLabels)
+			u.SetAnnotations(tc.annotations)
+
+			adapter := &ClusterAdapter{
+				reader: reader,
+				desired: &krm.AlloyDBCluster{
+					ObjectMeta: metav1.ObjectMeta{
+						Name:        "test-cluster",
+						Namespace:   "test-ns",
+						Labels:      tc.krmLabels,
+						Annotations: tc.annotations,
+					},
+					Spec: krm.AlloyDBClusterSpec{
+						DisplayName: direct.LazyPtr("my-cluster"),
+						NetworkConfig: &krm.Cluster_NetworkConfig{
+							NetworkRef: &computerefs.ComputeNetworkRef{
+								External: "projects/test-proj/global/networks/default",
+							},
+						},
+					},
+				},
+				actual: &alloydbpb.Cluster{
+					DisplayName: "my-cluster",
+					NetworkConfig: &alloydbpb.Cluster_NetworkConfig{
+						Network: "projects/test-proj/global/networks/default",
+					},
+					Labels: tc.actualLabels,
+				},
+			}
+
+			desired, err := adapter.buildDesiredForUpdate(ctx, u)
+			if tc.wantErrSub != "" {
+				if err == nil {
+					t.Fatalf("buildDesiredForUpdate() succeeded, want error containing %q", tc.wantErrSub)
+				}
+				if !strings.Contains(err.Error(), tc.wantErrSub) {
+					t.Fatalf("buildDesiredForUpdate() error = %q, want substring %q", err.Error(), tc.wantErrSub)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("buildDesiredForUpdate() unexpected error: %v", err)
+			}
+			if !maps.Equal(desired.GetLabels(), tc.wantLabels) {
+				t.Errorf("buildDesiredForUpdate().Labels = %v, want %v", desired.GetLabels(), tc.wantLabels)
+			}
+
+			diff, mask, err := common.CompareBrownfieldSpecAndLabels(
+				ctx,
+				u,
+				&adapter.desired.Spec,
+				adapter.actual,
+				"labels",
+				AlloyDBClusterSpec_FromProto,
+				AlloyDBClusterSpec_ToProto,
+				nil,
+			)
+			if err != nil {
+				t.Fatalf("CompareBrownfieldSpecAndLabels() unexpected error: %v", err)
+			}
+			gotHasDiff := diff != nil && diff.HasDiff() && len(mask.GetPaths()) > 0
+			if gotHasDiff != tc.wantHasDiff {
+				t.Errorf("CompareBrownfieldSpecAndLabels hasDiff = %v (paths=%v), want %v", gotHasDiff, mask.GetPaths(), tc.wantHasDiff)
+			}
+		})
+	}
 }

@@ -23,6 +23,8 @@ import (
 	pb "cloud.google.com/go/filestore/apiv1/filestorepb"
 	monitoringpb "cloud.google.com/go/monitoring/apiv3/v2/monitoringpb"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/k8s"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/label"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/structuredreporting"
 
 	"github.com/google/go-cmp/cmp"
@@ -1358,4 +1360,252 @@ func TestCompareProtoMessage_IgnoresOutputOnlyInRepeatedMessages(t *testing.T) {
 	if len(paths) != 0 {
 		t.Errorf("CompareProtoMessage() returned unexpected diff paths for OUTPUT_ONLY field in repeated message: %v", paths)
 	}
+}
+
+func TestCompareBrownfieldSpecAndLabels_LabelPreservation(t *testing.T) {
+	specFromProto := func(mapCtx *direct.MapContext, in *pb.Instance) *dummySpec {
+		if in == nil {
+			return nil
+		}
+		return &dummySpec{Description: in.Description}
+	}
+	specToProto := func(mapCtx *direct.MapContext, in *dummySpec) *pb.Instance {
+		if in == nil {
+			return nil
+		}
+		return &pb.Instance{Description: in.Description}
+	}
+
+	tests := []struct {
+		name               string
+		ctx                context.Context
+		desiredKRM         *dummySpec
+		unstructuredLabels map[string]string
+		annotations        map[string]string
+		actualProto        *pb.Instance
+		wantFieldMaskPaths sets.Set[string]
+		wantErrSub         string
+	}{
+		{
+			name:               "default authoritative detects diff when external label exists",
+			desiredKRM:         &dummySpec{Description: "hello"},
+			unstructuredLabels: map[string]string{"env": "prod"},
+			actualProto: &pb.Instance{
+				Description: "hello",
+				Labels: map[string]string{
+					"env":             "prod",
+					"finops":          "team-a",
+					"managed-by-cnrm": "true",
+				},
+			},
+			wantFieldMaskPaths: sets.New("labels"),
+		},
+		{
+			name:               "merge mode produces zero diff when only external label exists",
+			desiredKRM:         &dummySpec{Description: "hello"},
+			unstructuredLabels: map[string]string{"env": "prod"},
+			annotations:        map[string]string{k8s.LabelModeAnnotation: k8s.LabelModeMerge},
+			actualProto: &pb.Instance{
+				Description: "hello",
+				Labels: map[string]string{
+					"env":             "prod",
+					"finops":          "team-a",
+					"managed-by-cnrm": "true",
+				},
+			},
+			wantFieldMaskPaths: sets.New[string](),
+		},
+		{
+			name:               "merge mode spec-only change omits labels from fieldMask",
+			desiredKRM:         &dummySpec{Description: "updated"},
+			unstructuredLabels: map[string]string{"env": "prod"},
+			annotations:        map[string]string{k8s.LabelModeAnnotation: k8s.LabelModeMerge},
+			actualProto: &pb.Instance{
+				Description: "hello",
+				Labels: map[string]string{
+					"env":             "prod",
+					"finops":          "team-a",
+					"managed-by-cnrm": "true",
+				},
+			},
+			wantFieldMaskPaths: sets.New("description"),
+		},
+		{
+			name:               "owned-labels zero diff on non-owned external label",
+			desiredKRM:         &dummySpec{Description: "hello"},
+			unstructuredLabels: map[string]string{"app-env": "prod"},
+			annotations:        map[string]string{k8s.OwnedLabelsAnnotation: "app-*"},
+			actualProto: &pb.Instance{
+				Description: "hello",
+				Labels: map[string]string{
+					"app-env":         "prod",
+					"finops":          "team-a",
+					"managed-by-cnrm": "true",
+				},
+			},
+			wantFieldMaskPaths: sets.New[string](),
+		},
+		{
+			name:               "owned-labels detects diff when removed owned label remains on actual",
+			desiredKRM:         &dummySpec{Description: "hello"},
+			unstructuredLabels: map[string]string{"app-env": "prod"},
+			annotations:        map[string]string{k8s.OwnedLabelsAnnotation: "app-*"},
+			actualProto: &pb.Instance{
+				Description: "hello",
+				Labels: map[string]string{
+					"app-env":         "prod",
+					"app-removed":     "stale",
+					"finops":          "team-a",
+					"managed-by-cnrm": "true",
+				},
+			},
+			wantFieldMaskPaths: sets.New("labels"),
+		},
+		{
+			name:               "owned-labels returns error on unowned KRM label",
+			desiredKRM:         &dummySpec{Description: "hello"},
+			unstructuredLabels: map[string]string{"other": "bad"},
+			annotations:        map[string]string{k8s.OwnedLabelsAnnotation: "app-*"},
+			actualProto:        &pb.Instance{Description: "hello"},
+			wantErrSub:         `label "other" is not matched by`,
+		},
+		{
+			name:               "ignored-labels zero diff on matching external label",
+			desiredKRM:         &dummySpec{Description: "hello"},
+			unstructuredLabels: map[string]string{"app": "web"},
+			annotations:        map[string]string{k8s.IgnoredLabelsAnnotation: "finops-*"},
+			actualProto: &pb.Instance{
+				Description: "hello",
+				Labels: map[string]string{
+					"app":             "web",
+					"finops-cost":     "eng",
+					"managed-by-cnrm": "true",
+				},
+			},
+			wantFieldMaskPaths: sets.New[string](),
+		},
+		{
+			name:               "ignored-labels detects diff on non-ignored external label",
+			desiredKRM:         &dummySpec{Description: "hello"},
+			unstructuredLabels: map[string]string{"app": "web"},
+			annotations:        map[string]string{k8s.IgnoredLabelsAnnotation: "finops-*"},
+			actualProto: &pb.Instance{
+				Description: "hello",
+				Labels: map[string]string{
+					"app":             "web",
+					"finops-cost":     "eng",
+					"unmanaged-other": "stale",
+					"managed-by-cnrm": "true",
+				},
+			},
+			wantFieldMaskPaths: sets.New("labels"),
+		},
+		{
+			name:               "ignored-labels returns error on conflicting KRM label",
+			desiredKRM:         &dummySpec{Description: "hello"},
+			unstructuredLabels: map[string]string{"finops-cost": "override"},
+			annotations:        map[string]string{k8s.IgnoredLabelsAnnotation: "finops-*"},
+			actualProto:        &pb.Instance{Description: "hello"},
+			wantErrSub:         `label "finops-cost" conflicts with`,
+		},
+		{
+			name:               "context policy propagates merge mode without annotations",
+			ctx:                label.WithPolicy(context.Background(), label.Policy{Mode: label.ModeMerge}),
+			desiredKRM:         &dummySpec{Description: "hello"},
+			unstructuredLabels: map[string]string{"env": "prod"},
+			actualProto: &pb.Instance{
+				Description: "hello",
+				Labels: map[string]string{
+					"env":             "prod",
+					"finops":          "team-a",
+					"managed-by-cnrm": "true",
+				},
+			},
+			wantFieldMaskPaths: sets.New[string](),
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			ctx := tc.ctx
+			if ctx == nil {
+				ctx = t.Context()
+			}
+			u := &unstructured.Unstructured{}
+			u.SetLabels(tc.unstructuredLabels)
+			u.SetAnnotations(tc.annotations)
+
+			diff, fieldMask, err := CompareBrownfieldSpecAndLabels(
+				ctx,
+				u,
+				tc.desiredKRM,
+				tc.actualProto,
+				"labels",
+				specFromProto,
+				specToProto,
+				nil,
+			)
+			if tc.wantErrSub != "" {
+				if err == nil {
+					t.Fatalf("expected error containing %q, got nil", tc.wantErrSub)
+				}
+				if !strings.Contains(err.Error(), tc.wantErrSub) {
+					t.Fatalf("error = %q, want substring %q", err.Error(), tc.wantErrSub)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("unexpected error: %v", err)
+			}
+			if len(tc.wantFieldMaskPaths) > 0 {
+				if diff == nil || !diff.HasDiff() {
+					t.Errorf("expected diff, got none")
+				}
+			} else if diff != nil && diff.HasDiff() {
+				t.Errorf("expected zero diff, got: %+v", diff)
+			}
+			paths := sets.New(fieldMask.GetPaths()...)
+			if !paths.Equal(tc.wantFieldMaskPaths) {
+				t.Errorf("fieldMask paths = %v, want %v", paths, tc.wantFieldMaskPaths)
+			}
+		})
+	}
+
+	t.Run("user_labels field preserves external labels under merge mode", func(t *testing.T) {
+		alertFromProto := func(_ *direct.MapContext, in *monitoringpb.AlertPolicy) *dummySpec {
+			if in == nil {
+				return nil
+			}
+			return &dummySpec{Description: in.DisplayName}
+		}
+		alertToProto := func(_ *direct.MapContext, in *dummySpec) *monitoringpb.AlertPolicy {
+			if in == nil {
+				return nil
+			}
+			return &monitoringpb.AlertPolicy{DisplayName: in.Description}
+		}
+		u := &unstructured.Unstructured{}
+		u.SetLabels(map[string]string{"env": "prod"})
+		u.SetAnnotations(map[string]string{k8s.LabelModeAnnotation: k8s.LabelModeMerge})
+		actual := &monitoringpb.AlertPolicy{
+			DisplayName: "hello",
+			UserLabels: map[string]string{
+				"env":             "prod",
+				"finops":          "team-a",
+				"managed-by-cnrm": "true",
+			},
+		}
+		diff, fieldMask, err := CompareBrownfieldSpecAndLabels(
+			t.Context(), u, &dummySpec{Description: "hello"}, actual, "user_labels", alertFromProto, alertToProto, nil,
+		)
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if diff != nil && diff.HasDiff() {
+			t.Errorf("expected zero diff for user_labels merge, got: %+v", diff)
+		}
+		if len(fieldMask.GetPaths()) != 0 {
+			t.Errorf("expected empty fieldMask, got: %v", fieldMask.GetPaths())
+		}
+	})
 }

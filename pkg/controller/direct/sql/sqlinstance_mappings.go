@@ -15,6 +15,7 @@
 package sql
 
 import (
+	"context"
 	"fmt"
 
 	computerefs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/compute/refs"
@@ -36,6 +37,10 @@ import (
 )
 
 func SQLInstanceKRMToGCP(in *krm.SQLInstance, actual *api.DatabaseInstance, fieldMetadata map[string]*FieldMetadata) (*api.DatabaseInstance, error) {
+	return sqlInstanceKRMToGCP(context.Background(), in, actual, fieldMetadata)
+}
+
+func sqlInstanceKRMToGCP(ctx context.Context, in *krm.SQLInstance, actual *api.DatabaseInstance, fieldMetadata map[string]*FieldMetadata) (*api.DatabaseInstance, error) {
 	if in == nil {
 		return nil, fmt.Errorf("cannot convert nil KRM SQLInstance to GCP DatabaseInstance")
 	}
@@ -58,6 +63,17 @@ func SQLInstanceKRMToGCP(in *krm.SQLInstance, actual *api.DatabaseInstance, fiel
 		// SqlNetworkArchitecture is not supported in KRM API.
 		// SwitchTransactionLogsToCloudStorageEnabled is not supported in KRM API.
 	}
+
+	// Reconcile GCP userLabels according to any opt-in label preservation policy.
+	var liveLabels map[string]string
+	if actual != nil && actual.Settings != nil {
+		liveLabels = actual.Settings.UserLabels
+	}
+	userLabels, err := label.GCPLabelsForUpdate(ctx, in, liveLabels)
+	if err != nil {
+		return nil, fmt.Errorf("reconciling labels: %w", err)
+	}
+	out.Settings.UserLabels = userLabels
 
 	// Here be dragons.
 	ApplySQLInstanceGCPDefaults(in, out, actual, fieldMetadata)

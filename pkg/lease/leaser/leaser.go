@@ -22,6 +22,7 @@ import (
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/k8s"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/krmtotf"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/label"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/lease/leasable"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/servicemapping/servicemappingloader"
 
@@ -32,8 +33,8 @@ import (
 )
 
 const (
-	leaseHolderKey     = "cnrm-lease-holder-id"
-	leaseExpirationKey = "cnrm-lease-expiration"
+	leaseHolderKey     = label.LeaseHolderKey
+	leaseExpirationKey = label.LeaseExpirationKey
 )
 
 var (
@@ -108,18 +109,24 @@ func (l *Leaser) Obtain(ctx context.Context, u *unstructured.Unstructured, owner
 //
 // It does not write the results to GCP so the caller must apply the changes to GCP if persistence is desired
 func (l *Leaser) SoftObtain(resource *k8s.Resource, liveLabels map[string]string, ownerID string, duration time.Duration, renewalMin time.Duration) error {
-	if _, err := l.softObtain(liveLabels, ownerID, duration, renewalMin); err != nil {
+	leaseLabels := make(map[string]string, 2)
+	if val, ok := liveLabels[leaseHolderKey]; ok {
+		leaseLabels[leaseHolderKey] = val
+	}
+	if val, ok := liveLabels[leaseExpirationKey]; ok {
+		leaseLabels[leaseExpirationKey] = val
+	}
+	if _, err := l.softObtain(leaseLabels, ownerID, duration, renewalMin); err != nil {
 		return err
 	}
 	if resource.Labels == nil {
-		resource.Labels = liveLabels
-	} else {
-		if val, ok := liveLabels[leaseHolderKey]; ok {
-			resource.Labels[leaseHolderKey] = val
-		}
-		if val, ok := liveLabels[leaseExpirationKey]; ok {
-			resource.Labels[leaseExpirationKey] = val
-		}
+		resource.Labels = make(map[string]string)
+	}
+	if val, ok := leaseLabels[leaseHolderKey]; ok {
+		resource.Labels[leaseHolderKey] = val
+	}
+	if val, ok := leaseLabels[leaseExpirationKey]; ok {
+		resource.Labels[leaseExpirationKey] = val
 	}
 	return nil
 }

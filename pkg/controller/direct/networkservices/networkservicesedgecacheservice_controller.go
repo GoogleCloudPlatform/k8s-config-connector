@@ -32,7 +32,6 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/common"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/directbase"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/registry"
-	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/label"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/structuredreporting"
 	"google.golang.org/api/googleapi"
 	"google.golang.org/protobuf/encoding/protojson"
@@ -118,7 +117,9 @@ func (a *EdgeCacheServiceAdapter) buildDesired(ctx context.Context, u *unstructu
 		return nil, mapCtx.Err()
 	}
 
-	desired.Labels = label.GCPLabels(u)
+	if err := common.ReconcileProtoLabels(ctx, u, desired, a.actual, "labels"); err != nil {
+		return nil, err
+	}
 
 	// If actual already has the server-formatted origin URL matching the desired short name, adopt it
 	if a.actual != nil && a.actual.Routing != nil && desired.Routing != nil {

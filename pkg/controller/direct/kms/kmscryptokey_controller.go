@@ -164,10 +164,15 @@ func (a *kmsCryptoKeyAdapter) Create(ctx context.Context, createOp *directbase.C
 	log := klog.FromContext(ctx)
 	log.V(2).Info("creating kms cryptokey", "name", a.id)
 
+	desired := proto.CloneOf(a.desired)
+	if err := common.ReconcileProtoLabels(ctx, createOp.GetUnstructured(), desired, nil, "labels"); err != nil {
+		return fmt.Errorf("reconciling labels for kms cryptokey %s: %w", a.id.String(), err)
+	}
+
 	req := &kmspb.CreateCryptoKeyRequest{
 		Parent:                     a.id.ParentString(),
 		CryptoKeyId:                a.id.CryptoKey,
-		CryptoKey:                  a.desired,
+		CryptoKey:                  desired,
 		SkipInitialVersionCreation: a.desiredSkipInitialVersionCreation,
 	}
 	created, err := a.gcpClient.CreateCryptoKey(ctx, req)
@@ -183,9 +188,13 @@ func (a *kmsCryptoKeyAdapter) Update(ctx context.Context, updateOp *directbase.U
 	log := klog.FromContext(ctx)
 	log.V(2).Info("updating KMSCryptoKey", "name", a.id)
 
-	a.desired.Name = a.id.String()
+	desired := proto.CloneOf(a.desired)
+	desired.Name = a.id.String()
+	if err := common.ReconcileProtoLabels(ctx, updateOp.GetUnstructured(), desired, a.actual, "labels"); err != nil {
+		return fmt.Errorf("reconciling labels for KMSCryptoKey %s: %w", a.id, err)
+	}
 
-	diffs, updateMask, err := compareCryptoKey(ctx, a.actual, a.desired)
+	diffs, updateMask, err := compareCryptoKey(ctx, a.actual, desired)
 	if err != nil {
 		return err
 	}
@@ -199,7 +208,7 @@ func (a *kmsCryptoKeyAdapter) Update(ctx context.Context, updateOp *directbase.U
 	structuredreporting.ReportDiff(ctx, diffs)
 
 	req := &kmspb.UpdateCryptoKeyRequest{
-		CryptoKey:  a.desired,
+		CryptoKey:  desired,
 		UpdateMask: updateMask,
 	}
 

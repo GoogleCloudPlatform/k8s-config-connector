@@ -307,13 +307,15 @@ func (r *Reconciler) sync(ctx context.Context, resource *dcl.Resource) (requeue 
 	}
 
 	// attempt to obtain the resource lease
-	var liveLabels map[string]string
+	var origLiveLabels map[string]string
+	var leaseLiveLabels map[string]string
 	if liveLite != nil {
-		liveLabels = liveLite.GetLabels()
+		origLiveLabels = liveLite.GetLabels()
+		leaseLiveLabels = liveLite.GetLabels()
 	} else {
-		liveLabels = make(map[string]string, 0)
+		leaseLiveLabels = make(map[string]string, 0)
 	}
-	if err = r.obtainResourceLeaseIfNecessary(ctx, resource, liveLabels); err != nil {
+	if err = r.obtainResourceLeaseIfNecessary(ctx, resource, leaseLiveLabels); err != nil {
 		return false, r.HandleObtainLeaseFailed(ctx, &resource.Resource, err)
 	}
 	// construct the trimmed desired state by only preserving k8s-managed fields
@@ -331,7 +333,7 @@ func (r *Reconciler) sync(ctx context.Context, resource *dcl.Resource) (requeue 
 		return false, r.HandleUpdateFailed(ctx, &resource.Resource, fmt.Errorf("error converting the desired state to a KCC lite resource: %w", err))
 	}
 	// KCC Lite to DCL resource
-	dclResource, err := r.converter.KRMObjectToDCLObject(lite)
+	dclResource, err := r.converter.KRMObjectToDCLObjectWithLiveLabels(lite, origLiveLabels)
 	if err != nil {
 		return false, r.HandleUpdateFailed(ctx, &resource.Resource, fmt.Errorf("error expanding resource configuration: %w", err))
 	}

@@ -1145,6 +1145,41 @@ func TestGetLabelsFromState(t *testing.T) {
 			},
 			expected: map[string]string{},
 		},
+		{
+			name: "nested labels with empty list should not panic",
+			rc: &corekccv1alpha1.ResourceConfig{
+				MetadataMapping: corekccv1alpha1.MetadataMapping{
+					Labels: "nested_object_key.nested_map_key",
+				},
+			},
+			tfAttributes: map[string]string{
+				"nested_object_key.#": "0",
+			},
+			expected: map[string]string{},
+		},
+		{
+			name: "nested labels with empty attributes should not panic",
+			rc: &corekccv1alpha1.ResourceConfig{
+				MetadataMapping: corekccv1alpha1.MetadataMapping{
+					Labels: "nested_object_key.nested_map_key",
+				},
+			},
+			tfAttributes: map[string]string{},
+			expected:     map[string]string{},
+		},
+		{
+			name: "empty metadata mapping labels returns empty map",
+			rc: &corekccv1alpha1.ResourceConfig{
+				MetadataMapping: corekccv1alpha1.MetadataMapping{
+					Labels: "",
+				},
+			},
+			tfAttributes: map[string]string{
+				"map_key.%":    "1",
+				"map_key.key1": "val1",
+			},
+			expected: map[string]string{},
+		},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
@@ -1163,6 +1198,18 @@ func TestGetLabelsFromState(t *testing.T) {
 			}
 		})
 	}
+	t.Run("nil rawState returns empty map without panicking", func(t *testing.T) {
+		r := resourceSkeleton()
+		r.ResourceConfig = corekccv1alpha1.ResourceConfig{
+			MetadataMapping: corekccv1alpha1.MetadataMapping{
+				Labels: "nested_object_key.nested_map_key",
+			},
+		}
+		got := GetLabelsFromState(r, nil)
+		if !reflect.DeepEqual(map[string]string{}, got) {
+			t.Fatalf("expected empty map, got %v", got)
+		}
+	})
 }
 
 func TestResolveSpecAndStatusWithResourceID_WithDesiredStateInSpecAndObservedStateInStatus(t *testing.T) {

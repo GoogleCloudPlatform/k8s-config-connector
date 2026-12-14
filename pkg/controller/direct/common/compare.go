@@ -590,8 +590,11 @@ func CompareBrownfieldSpecAndLabels[SpecType any, ProtoT interface {
 		return nil, nil, err
 	}
 
-	desiredLabels := label.GCPLabels(u)
 	actualLabels := extractProtoLabels(actualProto, labelsFieldName)
+	desiredLabels, err := label.GCPLabelsForUpdate(ctx, u, actualLabels)
+	if err != nil {
+		return nil, nil, err
+	}
 
 	if !maps.Equal(actualLabels, desiredLabels) {
 		if updateMask == nil {

@@ -203,3 +203,60 @@ func TestUnderlyingResourceOutOfSyncPredicate_BackoffMaxDelayAnnotation(t *testi
 		t.Fatalf("expected Update to return true when BackoffMaxDelayInSecondsAnnotation is removed")
 	}
 }
+
+func TestUnderlyingResourceOutOfSyncPredicate_LabelPolicyAnnotations(t *testing.T) {
+	p := UnderlyingResourceOutOfSyncPredicate{}
+
+	annotations := []struct {
+		name      string
+		key       string
+		firstVal  string
+		secondVal string
+	}{
+		{
+			name:      "label-mode",
+			key:       k8s.LabelModeAnnotation,
+			firstVal:  k8s.LabelModeMerge,
+			secondVal: k8s.LabelModeAuthoritative,
+		},
+		{
+			name:      "owned-labels",
+			key:       k8s.OwnedLabelsAnnotation,
+			firstVal:  "app-*",
+			secondVal: "app-*,team-*",
+		},
+		{
+			name:      "ignored-labels",
+			key:       k8s.IgnoredLabelsAnnotation,
+			firstVal:  "finops-*",
+			secondVal: "finops-*,billing-*",
+		},
+	}
+
+	for _, tc := range annotations {
+		t.Run(tc.name, func(t *testing.T) {
+			base := &unstructured.Unstructured{}
+			base.SetName("test-resource")
+			base.SetGeneration(1)
+
+			withFirst := base.DeepCopy()
+			withFirst.SetAnnotations(map[string]string{tc.key: tc.firstVal})
+
+			withSecond := base.DeepCopy()
+			withSecond.SetAnnotations(map[string]string{tc.key: tc.secondVal})
+
+			if p.Update(event.UpdateEvent{ObjectOld: withFirst, ObjectNew: withFirst.DeepCopy()}) {
+				t.Fatalf("expected Update to return false when %s is unchanged", tc.key)
+			}
+			if !p.Update(event.UpdateEvent{ObjectOld: base, ObjectNew: withFirst}) {
+				t.Fatalf("expected Update to return true when %s is added", tc.key)
+			}
+			if !p.Update(event.UpdateEvent{ObjectOld: withFirst, ObjectNew: withSecond}) {
+				t.Fatalf("expected Update to return true when %s is modified", tc.key)
+			}
+			if !p.Update(event.UpdateEvent{ObjectOld: withFirst, ObjectNew: base}) {
+				t.Fatalf("expected Update to return true when %s is removed", tc.key)
+			}
+		})
+	}
+}

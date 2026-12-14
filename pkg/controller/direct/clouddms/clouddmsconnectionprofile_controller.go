@@ -159,7 +159,11 @@ func (a *ConnectionProfileAdapter) Create(ctx context.Context, createOp *directb
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
-	resource.Labels = label.GCPLabels(a.desired)
+	labels, err := label.GCPLabelsForUpdate(ctx, createOp.GetUnstructured(), nil)
+	if err != nil {
+		return fmt.Errorf("reconciling labels for ConnectionProfile %s: %w", a.id, err)
+	}
+	resource.Labels = labels
 
 	req := &clouddmspb.CreateConnectionProfileRequest{
 		Parent:              a.id.ParentString(),

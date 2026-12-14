@@ -159,6 +159,14 @@ func (a *Adapter) Create(ctx context.Context, createOp *directbase.CreateOperati
 
 	desired := a.desired.DeepCopy()
 	table := BigQueryTableSpec_ToProto(mapCtx, &desired.Spec)
+	if mapCtx.Err() != nil {
+		return mapCtx.Err()
+	}
+	reconciledLabels, err := label.SpecLabelsForUpdate(ctx, createOp.GetUnstructured(), table.Labels, nil, true)
+	if err != nil {
+		return fmt.Errorf("reconciling labels for Table %s: %w", a.id.ID(), err)
+	}
+	table.Labels = reconciledLabels
 
 	a.customTableLogic(table)
 	parent := a.id.Parent()
@@ -218,10 +226,19 @@ func (a *Adapter) Update(ctx context.Context, updateOp *directbase.UpdateOperati
 
 	desired := a.desired.DeepCopy()
 	table := BigQueryTableSpec_ToProto(mapCtx, &desired.Spec)
-
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
+
+	var actualLabels map[string]string
+	if a.actual != nil {
+		actualLabels = a.actual.Labels
+	}
+	reconciledLabels, err := label.SpecLabelsForUpdate(ctx, updateOp.GetUnstructured(), table.Labels, actualLabels, true)
+	if err != nil {
+		return fmt.Errorf("reconciling labels for Table %s: %w", a.id.ID(), err)
+	}
+	table.Labels = reconciledLabels
 
 	// For table created from external data configuration,
 	// If no schema was provided, the Update request would fail.

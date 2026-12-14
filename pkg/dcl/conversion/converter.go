@@ -47,6 +47,17 @@ func New(schemaLoader dclschemaloader.DCLSchemaLoader, metadataLoader dclmetadat
 
 // KRMObjectToDCLObject converts the given KCC Lite KRM resource to a DCL resource.
 func (c *Converter) KRMObjectToDCLObject(obj *unstructured.Unstructured) (*dclunstruct.Resource, error) {
+	return c.krmObjectToDCLObject(obj, nil, false)
+}
+
+// KRMObjectToDCLObjectWithLiveLabels converts the given KCC Lite KRM resource to
+// a DCL resource while validating and applying opt-in label preservation policy
+// annotations against liveLabels on non-deleting reconciles.
+func (c *Converter) KRMObjectToDCLObjectWithLiveLabels(obj *unstructured.Unstructured, liveLabels map[string]string) (*dclunstruct.Resource, error) {
+	return c.krmObjectToDCLObject(obj, liveLabels, true)
+}
+
+func (c *Converter) krmObjectToDCLObject(obj *unstructured.Unstructured, liveLabels map[string]string, applyLabelPolicy bool) (*dclunstruct.Resource, error) {
 	gvk := obj.GroupVersionKind()
 	stv, err := dclmetadata.ToServiceTypeVersion(gvk, c.MetadataLoader)
 	if err != nil {
@@ -93,7 +104,7 @@ func (c *Converter) KRMObjectToDCLObject(obj *unstructured.Unstructured) (*dclun
 			return nil, fmt.Errorf("error resolving the value of the container field for resource %v/%v: %w", obj.GetNamespace(), obj.GetName(), err)
 		}
 	}
-	if err := convertToDCLLabelsField(obj, r, dclSchema); err != nil {
+	if err := convertToDCLLabelsField(obj, r, dclSchema, liveLabels, applyLabelPolicy); err != nil {
 		return nil, fmt.Errorf("error converting Kubernetes labels into DCL labels for resource %v/%v: %w", obj.GetNamespace(), obj.GetName(), err)
 	}
 	return r, nil
@@ -784,7 +795,13 @@ func convertToDCLNameField(obj *unstructured.Unstructured, r *dclunstruct.Resour
 	return nil
 }
 
-func convertToDCLLabelsField(obj *unstructured.Unstructured, r *dclunstruct.Resource, schema *openapi.Schema) error {
+func convertToDCLLabelsField(obj *unstructured.Unstructured, r *dclunstruct.Resource, schema *openapi.Schema, liveLabels map[string]string, applyLabelPolicy bool) error {
+	enforceLabelPolicy := applyLabelPolicy && obj.GetDeletionTimestamp().IsZero()
+	if enforceLabelPolicy {
+		if _, err := label.PolicyFromObject(obj); err != nil {
+			return fmt.Errorf("invalid label policy: %w", err)
+		}
+	}
 	labelsField, _, _, err := extension.GetLabelsFieldSchema(schema)
 	if err != nil {
 		return fmt.Errorf("error getting DCL labels field: '%w'", err)
@@ -793,7 +810,16 @@ func convertToDCLLabelsField(obj *unstructured.Unstructured, r *dclunstruct.Reso
 	if _, ok := schema.Properties[labelsField]; !ok {
 		return nil
 	}
-	labels := label.ToJSONCompatibleFormat(label.NewGCPLabelsFromK8sLabels(obj.GetLabels()))
+	var gcpLabels map[string]string
+	if enforceLabelPolicy {
+		gcpLabels, err = label.GCPLabelsForObject(obj, liveLabels)
+		if err != nil {
+			return err
+		}
+	} else {
+		gcpLabels = label.NewGCPLabelsFromK8sLabels(obj.GetLabels())
+	}
+	labels := label.ToJSONCompatibleFormat(gcpLabels)
 	if len(labels) != 0 {
 		r.Object[labelsField] = labels
 	}

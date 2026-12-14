@@ -147,7 +147,11 @@ func (a *Adapter) Create(ctx context.Context, createOp *directbase.CreateOperati
 	mapCtx := &direct.MapContext{}
 
 	desiredDataset := BigQueryDatasetSpec_ToProto(mapCtx, &a.desired.Spec)
-	desiredDataset.Labels = label.GCPLabels(a.desired)
+	reconciledLabels, err := label.GCPLabelsForUpdate(ctx, createOp.GetUnstructured(), nil)
+	if err != nil {
+		return fmt.Errorf("reconciling labels for Dataset %s: %w", a.id.Dataset, err)
+	}
+	desiredDataset.Labels = reconciledLabels
 
 	dsHandler := a.gcpService.DatasetInProject(a.id.Project, a.id.Dataset)
 
@@ -199,7 +203,15 @@ func (a *Adapter) Update(ctx context.Context, updateOp *directbase.UpdateOperati
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
-	desired.Labels = label.GCPLabels(a.desired)
+	var actualLabels map[string]string
+	if a.actual != nil {
+		actualLabels = a.actual.Labels
+	}
+	reconciledLabels, err := label.GCPLabelsForUpdate(ctx, u, actualLabels)
+	if err != nil {
+		return fmt.Errorf("reconciling labels for Dataset %s: %w", a.id.String(), err)
+	}
+	desired.Labels = reconciledLabels
 	ApplyBigQueryDatasetGCPDefaults(mapCtx, &desiredKRM.Spec, desired, a.actual)
 
 	resource := cloneBigQueryDatasetMetadate(a.actual)

@@ -56,6 +56,19 @@ func KRMResourceToTFResourceConfig(r *Resource, c client.Client, smLoader *servi
 //   - defaultLabels: if set, these labels will be added to tfConfig.
 func KRMResourceToTFResourceConfigFull(r *Resource, c client.Client, smLoader *servicemappingloader.ServiceMappingLoader,
 	liveState *terraform.InstanceState, jsonSchema *apiextensions.JSONSchemaProps, mustResolveSensitiveFields bool) (tfConfig *terraform.ResourceConfig, secretVersions map[string]string, err error) {
+	return krmResourceToTFResourceConfig(r, c, smLoader, liveState, jsonSchema, mustResolveSensitiveFields, false)
+}
+
+// KRMResourceToTFResourceConfigWithLabelPolicy converts a KRM resource to a
+// Terraform resource config while validating and applying opt-in label
+// preservation policy annotations against liveState on non-deleting reconciles.
+func KRMResourceToTFResourceConfigWithLabelPolicy(r *Resource, c client.Client, smLoader *servicemappingloader.ServiceMappingLoader,
+	liveState *terraform.InstanceState, jsonSchema *apiextensions.JSONSchemaProps, mustResolveSensitiveFields bool) (tfConfig *terraform.ResourceConfig, secretVersions map[string]string, err error) {
+	return krmResourceToTFResourceConfig(r, c, smLoader, liveState, jsonSchema, mustResolveSensitiveFields, true)
+}
+
+func krmResourceToTFResourceConfig(r *Resource, c client.Client, smLoader *servicemappingloader.ServiceMappingLoader,
+	liveState *terraform.InstanceState, jsonSchema *apiextensions.JSONSchemaProps, mustResolveSensitiveFields bool, applyLabelPolicy bool) (tfConfig *terraform.ResourceConfig, secretVersions map[string]string, err error) {
 	config := deepcopy.MapStringInterface(r.Spec)
 	if config == nil {
 		config = make(map[string]interface{})
@@ -97,9 +110,28 @@ func KRMResourceToTFResourceConfigFull(r *Resource, c client.Client, smLoader *s
 	if err := handleUserSpecifiedID(config, r, smLoader, c); err != nil {
 		return nil, nil, err
 	}
+	enforceLabelPolicy := applyLabelPolicy && !k8s.IsDeleted(&r.ObjectMeta)
+	if enforceLabelPolicy {
+		if _, err := label.PolicyFromObject(r); err != nil {
+			return nil, nil, fmt.Errorf("error validating label policy: %w", err)
+		}
+	}
 	if r.ResourceConfig.MetadataMapping.Labels != "" {
 		path := text.SnakeCaseToLowerCamelCase(r.ResourceConfig.MetadataMapping.Labels)
-		labels := label.ToJSONCompatibleFormat(label.NewGCPLabelsFromK8sLabels(r.GetLabels()))
+		var gcpLabels map[string]string
+		if enforceLabelPolicy {
+			var liveLabels map[string]string
+			if liveState != nil && !liveState.Empty() {
+				liveLabels = GetLabelsFromState(r, liveState)
+			}
+			gcpLabels, err = label.GCPLabelsForObject(r, liveLabels)
+			if err != nil {
+				return nil, nil, fmt.Errorf("error resolving 'metadata.labels': %w", err)
+			}
+		} else {
+			gcpLabels = label.NewGCPLabelsFromK8sLabels(r.GetLabels())
+		}
+		labels := label.ToJSONCompatibleFormat(gcpLabels)
 		if err := setValue(config, path, labels); err != nil {
 			return nil, nil, fmt.Errorf("error mapping 'metadata.labels': %w", err)
 		}

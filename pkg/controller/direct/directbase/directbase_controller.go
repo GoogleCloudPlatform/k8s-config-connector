@@ -32,6 +32,7 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/resourcewatcher"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/execution"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/k8s"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/label"
 	metricstransport "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/metrics/transport"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/structuredreporting"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/util"
@@ -362,6 +363,14 @@ func (r *reconcileContext) doReconcile(ctx context.Context, u *unstructured.Unst
 			}
 		}
 		return false, nil
+	}
+
+	if u.GetDeletionTimestamp().IsZero() {
+		labelPolicy, err := label.PolicyFromObject(u)
+		if err != nil {
+			return false, r.handleUpdateFailed(ctx, u, err)
+		}
+		ctx = label.WithPolicy(ctx, labelPolicy)
 	}
 
 	// Apply defaulters

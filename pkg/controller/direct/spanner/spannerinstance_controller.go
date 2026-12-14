@@ -17,6 +17,7 @@ package spanner
 import (
 	"context"
 	"fmt"
+	"maps"
 	"reflect"
 
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/spanner/v1beta1"
@@ -145,9 +146,11 @@ func (a *SpannerInstanceAdapter) Create(ctx context.Context, createOp *directbas
 		resource.NodeCount = 1
 	}
 	resource.Name = a.id.String()
-	if resource.Labels == nil {
-		resource.Labels = make(map[string]string)
+	reconciledLabels, err := label.SpecLabelsForUpdate(ctx, createOp.GetUnstructured(), resource.Labels, nil, true)
+	if err != nil {
+		return fmt.Errorf("reconciling labels for Instance %s: %w", a.id, err)
 	}
+	resource.Labels = reconciledLabels
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
@@ -186,9 +189,15 @@ func (a *SpannerInstanceAdapter) Update(ctx context.Context, updateOp *directbas
 	desired := a.desired.DeepCopy()
 	resource := SpannerInstanceSpec_ToProto(mapCtx, &desired.Spec, a.id.SpannerInstanceConfigPrefix())
 	resource.Name = a.id.String()
-	if resource.Labels == nil {
-		resource.Labels = make(map[string]string)
+	var actualLabels map[string]string
+	if a.actual != nil {
+		actualLabels = a.actual.Labels
 	}
+	reconciledLabels, err := label.SpecLabelsForUpdate(ctx, updateOp.GetUnstructured(), resource.Labels, actualLabels, true)
+	if err != nil {
+		return fmt.Errorf("reconciling labels for Instance %s: %w", a.id, err)
+	}
+	resource.Labels = reconciledLabels
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
@@ -211,8 +220,8 @@ func (a *SpannerInstanceAdapter) Update(ctx context.Context, updateOp *directbas
 		report.AddField("processing_units", a.actual.ProcessingUnits, desired.Spec.ProcessingUnits)
 		updateMask.Paths = append(updateMask.Paths, "processing_units")
 	}
-	if !reflect.DeepEqual(resource.Labels, a.actual.Labels) {
-		report.AddField("labels", a.actual.Labels, desired.Spec.Labels)
+	if !maps.Equal(resource.Labels, a.actual.Labels) {
+		report.AddField("labels", a.actual.Labels, resource.Labels)
 		updateMask.Paths = append(updateMask.Paths, "labels")
 	}
 

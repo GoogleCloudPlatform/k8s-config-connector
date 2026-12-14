@@ -164,7 +164,11 @@ func (a *VariantAdapter) Create(ctx context.Context, createOp *directbase.Create
 		return mapCtx.Err()
 	}
 	resource.Name = a.id.String()
-	resource.Labels = label.NewGCPLabelsFromK8sLabels(a.desired.GetLabels())
+	labels, err := label.GCPLabelsForUpdate(ctx, createOp.GetUnstructured(), nil)
+	if err != nil {
+		return fmt.Errorf("reconciling labels for Variant %s: %w", a.id, err)
+	}
+	resource.Labels = labels
 
 	req := &configdeliverypb.CreateVariantRequest{
 		Parent:    a.id.ParentString(),
