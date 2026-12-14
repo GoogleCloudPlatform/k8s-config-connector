@@ -148,58 +148,7 @@ func (a *bigQueryModelAdapter) Update(ctx context.Context, updateOp *directbase.
 	}
 
 	report := &structuredreporting.Diff{Object: updateOp.GetUnstructured()}
-	diff := false
-	patchBody := &bigquery.Model{}
-
-	if a.actual.Description != desired.Description {
-		report.AddField("description", a.actual.Description, desired.Description)
-		diff = true
-		patchBody.Description = desired.Description
-		if desired.Description == "" {
-			patchBody.NullFields = append(patchBody.NullFields, "Description")
-		}
-	}
-
-	if a.actual.FriendlyName != desired.FriendlyName {
-		report.AddField("friendlyName", a.actual.FriendlyName, desired.FriendlyName)
-		diff = true
-		patchBody.FriendlyName = desired.FriendlyName
-		if desired.FriendlyName == "" {
-			patchBody.NullFields = append(patchBody.NullFields, "FriendlyName")
-		}
-	}
-
-	if !maps.Equal(a.actual.Labels, desired.Labels) {
-		report.AddField("labels", a.actual.Labels, desired.Labels)
-		diff = true
-		patchBody.Labels = desired.Labels
-		if len(desired.Labels) == 0 {
-			patchBody.ForceSendFields = append(patchBody.ForceSendFields, "Labels")
-		}
-	}
-
-	if a.actual.ExpirationTime != desired.ExpirationTime {
-		report.AddField("expirationTime", a.actual.ExpirationTime, desired.ExpirationTime)
-		diff = true
-		patchBody.ExpirationTime = desired.ExpirationTime
-		if desired.ExpirationTime == 0 {
-			patchBody.NullFields = append(patchBody.NullFields, "ExpirationTime")
-		}
-	}
-
-	actualKMS := ""
-	if a.actual.EncryptionConfiguration != nil {
-		actualKMS = a.actual.EncryptionConfiguration.KmsKeyName
-	}
-	desiredKMS := ""
-	if desired.EncryptionConfiguration != nil {
-		desiredKMS = desired.EncryptionConfiguration.KmsKeyName
-	}
-	if actualKMS != desiredKMS {
-		report.AddField("encryptionConfiguration.kmsKeyRef", actualKMS, desiredKMS)
-		diff = true
-		patchBody.EncryptionConfiguration = desired.EncryptionConfiguration
-	}
+	diff, patchBody := computeModelPatch(a.actual, desired, report)
 
 	if !diff {
 		log.V(2).Info("no diff detected for BigQueryModel", "name", a.id.String())
@@ -225,6 +174,76 @@ func (a *bigQueryModelAdapter) Update(ctx context.Context, updateOp *directbase.
 
 	status.ExternalRef = direct.LazyPtr(a.id.String())
 	return setStatus(updateOp.GetUnstructured(), status)
+}
+
+func computeModelPatch(actual, desired *bigquery.Model, report *structuredreporting.Diff) (bool, *bigquery.Model) {
+	diff := false
+	patchBody := &bigquery.Model{}
+
+	if actual.Description != desired.Description {
+		if report != nil {
+			report.AddField("description", actual.Description, desired.Description)
+		}
+		diff = true
+		patchBody.Description = desired.Description
+		if desired.Description == "" {
+			patchBody.NullFields = append(patchBody.NullFields, "Description")
+		}
+	}
+
+	if actual.FriendlyName != desired.FriendlyName {
+		if report != nil {
+			report.AddField("friendlyName", actual.FriendlyName, desired.FriendlyName)
+		}
+		diff = true
+		patchBody.FriendlyName = desired.FriendlyName
+		if desired.FriendlyName == "" {
+			patchBody.NullFields = append(patchBody.NullFields, "FriendlyName")
+		}
+	}
+
+	if !maps.Equal(actual.Labels, desired.Labels) {
+		if report != nil {
+			report.AddField("labels", actual.Labels, desired.Labels)
+		}
+		diff = true
+		patchBody.Labels = desired.Labels
+		if len(desired.Labels) == 0 {
+			patchBody.ForceSendFields = append(patchBody.ForceSendFields, "Labels")
+		}
+	}
+
+	if actual.ExpirationTime != desired.ExpirationTime {
+		if report != nil {
+			report.AddField("expirationTime", actual.ExpirationTime, desired.ExpirationTime)
+		}
+		diff = true
+		patchBody.ExpirationTime = desired.ExpirationTime
+		if desired.ExpirationTime == 0 {
+			patchBody.NullFields = append(patchBody.NullFields, "ExpirationTime")
+		}
+	}
+
+	actualKMS := ""
+	if actual.EncryptionConfiguration != nil {
+		actualKMS = actual.EncryptionConfiguration.KmsKeyName
+	}
+	desiredKMS := ""
+	if desired.EncryptionConfiguration != nil {
+		desiredKMS = desired.EncryptionConfiguration.KmsKeyName
+	}
+	// BigQuery only supports updating the KMS key on an already-encrypted model via Patch.
+	// Reverting to Google-managed keys is not supported, and omitting encryptionConfiguration
+	// from KRM must not trigger a diff loop for acquired CMEK models.
+	if desiredKMS != "" && actualKMS != desiredKMS {
+		if report != nil {
+			report.AddField("encryptionConfiguration.kmsKeyRef", actualKMS, desiredKMS)
+		}
+		diff = true
+		patchBody.EncryptionConfiguration = desired.EncryptionConfiguration
+	}
+
+	return diff, patchBody
 }
 
 func (a *bigQueryModelAdapter) Export(ctx context.Context) (*unstructured.Unstructured, error) {
