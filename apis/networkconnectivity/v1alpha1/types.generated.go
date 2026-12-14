@@ -28,7 +28,6 @@
 // resource: NetworkConnectivityPolicyBasedRoute:PolicyBasedRoute
 // resource: NetworkConnectivityServiceConnectionToken:ServiceConnectionToken
 // resource: NetworkConnectivityGroup:Group
-// resource: NetworkConnectivityServiceClass:ServiceClass
 
 package v1alpha1
 
