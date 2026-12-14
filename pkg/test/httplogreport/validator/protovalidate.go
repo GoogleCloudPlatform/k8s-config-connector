@@ -54,12 +54,15 @@ type descriptorRegistry struct {
 }
 
 var (
-	registryCacheMu  sync.Mutex
-	registryCache    = make(map[string]*descriptorRegistry)
-	registryErrCache = make(map[string]error)
-	defaultPBOnce    sync.Once
-	defaultPBPath    string
-	templateVarRegex = regexp.MustCompile(`\{([^{}=]+)(?:=([^{}]+))?\}`)
+	registryCacheMu          sync.Mutex
+	registryCache            = make(map[string]*descriptorRegistry)
+	registryErrCache         = make(map[string]error)
+	defaultPBOnce            sync.Once
+	defaultPBPath            string
+	templateVarRegex         = regexp.MustCompile(`\{([^{}=]+)(?:=([^{}]+))?\}`)
+	protoSHARegex            = regexp.MustCompile(`PROTO_SHA=["']?([0-9a-f]{40})["']?`)
+	serviceDescriptorCacheMu sync.Mutex
+	serviceDescriptorCache   = make(map[string]string)
 )
 
 // ValidateProtoSchemas validates all JSON request and response bodies in entries against the
@@ -178,6 +181,30 @@ func DefaultDescriptorSetPath() string {
 	return defaultPBPath
 }
 
+func resolveDescriptorPathForService(service, repoRoot, buildDir, defaultPath string) string {
+	serviceDescriptorCacheMu.Lock()
+	defer serviceDescriptorCacheMu.Unlock()
+	if path, ok := serviceDescriptorCache[service]; ok {
+		return path
+	}
+
+	res := defaultPath
+	genScript := filepath.Join(repoRoot, "apis", service, "generate.sh")
+	if fixture.FileExists(genScript) {
+		if content, err := os.ReadFile(genScript); err == nil {
+			match := protoSHARegex.FindSubmatch(content)
+			if len(match) == 2 {
+				customPB := filepath.Join(buildDir, fmt.Sprintf("googleapis-%s.pb", match[1]))
+				if fixture.FileExists(customPB) {
+					res = customPB
+				}
+			}
+		}
+	}
+	serviceDescriptorCache[service] = res
+	return res
+}
+
 func resolveDescriptorPathForEntries(entries []*classifier.ClassifiedEntry) string {
 	defaultPath := DefaultDescriptorSetPath()
 	if defaultPath == "" {
@@ -202,21 +229,8 @@ func resolveDescriptorPathForEntries(entries []*classifier.ClassifiedEntry) stri
 		}
 		service := parts[0]
 
-		genScript := filepath.Join(repoRoot, "apis", service, "generate.sh")
-		if !fixture.FileExists(genScript) {
-			continue
-		}
-		content, err := os.ReadFile(genScript)
-		if err != nil {
-			continue
-		}
-		re := regexp.MustCompile(`PROTO_SHA=["']?([0-9a-f]{40})["']?`)
-		match := re.FindSubmatch(content)
-		if len(match) == 2 {
-			customPB := filepath.Join(buildDir, fmt.Sprintf("googleapis-%s.pb", match[1]))
-			if fixture.FileExists(customPB) {
-				return customPB
-			}
+		if customPB := resolveDescriptorPathForService(service, repoRoot, buildDir, defaultPath); customPB != defaultPath {
+			return customPB
 		}
 	}
 	return defaultPath
@@ -562,7 +576,8 @@ func unmarshalDynamicJSON(reg *descriptorRegistry, msgDesc protoreflect.MessageD
 	s = strings.ReplaceAll(s, `"111111111111111111111"`, `"1"`)
 	// Replace KCC's epoch millisecond timestamp placeholder ("123456789") with RFC3339
 	// when validating against protobuf schema expecting google.protobuf.Timestamp.
-	if !strings.HasPrefix(string(msgDesc.FullName()), "google.cloud.bigquery.") {
+	if !strings.HasPrefix(string(msgDesc.FullName()), "google.cloud.bigquery.") &&
+		!strings.HasPrefix(string(msgDesc.FullName()), "google.cloud.alloydb.") {
 		s = strings.ReplaceAll(s, `"123456789"`, `"1973-11-29T21:33:09Z"`)
 	}
 	// Replace KCC's normalized numeric placeholders ("${projectNumber}", "${organizationID}",
@@ -625,6 +640,7 @@ func unmarshalDynamicJSON(reg *descriptorRegistry, msgDesc protoreflect.MessageD
 		"google.container.v1.UpdateClusterRequest",
 		"google.container.v1.Cluster",
 		"google.cloud.managedkafka.v1.Cluster",
+		"google.cloud.alloydb.v1beta.Instance",
 		"google.logging.v2.Settings":
 		// Discard unknown fields (e.g. databaseVersion on BackupRun, source on QaScorecard, conditions on Release, cloudProvider on EventThreatDetectionCustomModule, iamStatus on UsersListResponse, scaling.maxInstanceCount on Service) returned in real GCP responses
 		// but absent in vendored googleapis proto schemas.

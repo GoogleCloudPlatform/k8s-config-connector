@@ -2,9 +2,9 @@
 
 - **Primary Resource:** `AlloyDBCluster` (`alloydb.cnrm.cloud.google.com/v1beta1`)
 - **Resource Name:** `alloydbcluster-${uniqueId}`
-- **Source Log:** `_http.log` (14 total HTTP entries, 5 dependency entries)
+- **Source Log:** `_http.log` (11 total HTTP entries, 2 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:d2126c7c75528ad2`
+- **Integrity Hash:** `sha256:bddc7109f064c384`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
@@ -16,7 +16,7 @@
 
 | Dependency Kind | Total RPCs | Phases |
 | :--- | :--- | :--- |
-| `ComputeNetwork` | 4 | `CREATE`, `DELETE` |
+| `ComputeNetwork` | 1 | `CREATE` |
 | `Project` | 1 | `UPDATE` |
 
 ## 2. Primary Resource RPC Summary
