@@ -171,6 +171,10 @@ spec:
                   appears in UIs. Can be changed at any time, but should be kept globally
                   unique to avoid confusion.
                 type: string
+              edition:
+                description: The edition of the instance. One of "ENTERPRISE" or "ENTERPRISE_PLUS".
+                  Defaults to "ENTERPRISE".
+                type: string
               instanceType:
                 description: DEPRECATED. It is recommended to leave this field unspecified
                   since the distinction between "DEVELOPMENT" and "PRODUCTION" instances

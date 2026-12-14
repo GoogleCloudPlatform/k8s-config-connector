@@ -149,6 +149,14 @@ func ResourceBigtableInstance() *schema.Resource {
 				Deprecated:   `It is recommended to leave this field unspecified since the distinction between "DEVELOPMENT" and "PRODUCTION" instances is going away, and all instances will become "PRODUCTION" instances. This means that new and existing "DEVELOPMENT" instances will be converted to "PRODUCTION" instances. It is recommended for users to use "PRODUCTION" instances in any case, since a 1-node "PRODUCTION" instance is functionally identical to a "DEVELOPMENT" instance, but without the accompanying restrictions.`,
 			},
 
+			"edition": {
+				Type:         schema.TypeString,
+				Optional:     true,
+				Computed:     true,
+				ValidateFunc: validation.StringInSlice([]string{"ENTERPRISE", "ENTERPRISE_PLUS"}, false),
+				Description:  `The edition of the instance. One of "ENTERPRISE" or "ENTERPRISE_PLUS". Defaults to "ENTERPRISE".`,
+			},
+
 			"deletion_protection": {
 				Type:             schema.TypeBool,
 				Optional:         true,
@@ -209,6 +217,15 @@ func resourceBigtableInstanceCreate(d *schema.ResourceData, meta interface{}) er
 		conf.InstanceType = bigtable.DEVELOPMENT
 	case "PRODUCTION":
 		conf.InstanceType = bigtable.PRODUCTION
+	}
+
+	if v, ok := d.GetOk("edition"); ok {
+		switch v.(string) {
+		case "ENTERPRISE":
+			conf.Edition = bigtable.Enterprise
+		case "ENTERPRISE_PLUS":
+			conf.Edition = bigtable.EnterprisePlus
+		}
 	}
 
 	conf.Clusters, err = expandBigtableClusters(d.Get("cluster").([]interface{}), conf.InstanceID, config)
@@ -323,6 +340,19 @@ func resourceBigtableInstanceRead(d *schema.ResourceData, meta interface{}) erro
 		return fmt.Errorf("Error setting labels: %s", err)
 	}
 
+	var edition string
+	switch instance.Edition {
+	case bigtable.Enterprise:
+		edition = "ENTERPRISE"
+	case bigtable.EnterprisePlus:
+		edition = "ENTERPRISE_PLUS"
+	}
+	if edition != "" {
+		if err := d.Set("edition", edition); err != nil {
+			return fmt.Errorf("Error setting edition: %s", err)
+		}
+	}
+
 	return nil
 }
 
@@ -364,6 +394,15 @@ func resourceBigtableInstanceUpdate(d *schema.ResourceData, meta interface{}) er
 		conf.InstanceType = bigtable.DEVELOPMENT
 	case "PRODUCTION":
 		conf.InstanceType = bigtable.PRODUCTION
+	}
+
+	if d.HasChange("edition") {
+		switch d.Get("edition").(string) {
+		case "ENTERPRISE":
+			conf.Edition = bigtable.Enterprise
+		case "ENTERPRISE_PLUS":
+			conf.Edition = bigtable.EnterprisePlus
+		}
 	}
 
 	conf.Clusters, err = expandBigtableClusters(d.Get("cluster").([]interface{}), conf.InstanceID, config)

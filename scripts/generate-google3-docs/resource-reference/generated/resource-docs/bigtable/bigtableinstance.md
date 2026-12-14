@@ -104,6 +104,7 @@ cluster:
   zone: string
 deletionProtection: boolean
 displayName: string
+edition: string
 instanceType: string
 resourceID: string
 ```
@@ -289,6 +290,16 @@ this cluster must be granted the cloudkms.cryptoKeyEncrypterDecrypter role on th
         <td>
             <p><code class="apitype">string</code></p>
             <p>Required. The descriptive name for this instance as it appears in UIs. Can be changed at any time, but should be kept globally unique to avoid confusion.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>edition</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>The edition of the instance. One of "ENTERPRISE" or "ENTERPRISE_PLUS". Defaults to "ENTERPRISE".</p>
         </td>
     </tr>
     <tr>

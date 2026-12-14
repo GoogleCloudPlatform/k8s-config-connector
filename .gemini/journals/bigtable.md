@@ -45,5 +45,18 @@
   - Resolved `verify-resource-docs-link` as `edited`: removed the unverified resource docs link because no dedicated public REST endpoint page exists; service docs URL is valid.
   - Synchronized `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` and `recursivetypes.txt` via `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/...`.
 
+### [2026-12-14] BigtableInstance TF Field: Add edition
+- **Context**: Adding support for mutable `edition` field to `BigtableInstance` (Terraform-default controller) under issue #18383.
+- **Observations**:
+  - The Bigtable Instance Admin API supports `edition` (`ENTERPRISE` or `ENTERPRISE_PLUS`), defaulting to `ENTERPRISE`.
+  - In TPG Beta provider (`resource_bigtable_instance.go`), added `edition` to schema with `Optional: true, Computed: true` and validation in `{"ENTERPRISE", "ENTERPRISE_PLUS"}` (avoiding `Default: "ENTERPRISE"` in schema to prevent phantom diffs on existing resources and unmutated fixtures). Mapped in `resourceBigtableInstanceCreate`, `resourceBigtableInstanceRead`, and `resourceBigtableInstanceUpdate` (when `d.HasChange("edition")`).
+  - Updated KRM Go types in `apis/bigtable/v1beta1/bigtableinstance_types.go` and regenerated CRD and docs.
+  - Removed `BigtableInstance` from `ShouldTestRereconiliation` exclusions in `tests/e2e/ratcheting.go`.
+  - Real GCP returns `edition: "ENTERPRISE"` in `CreateInstanceMetadata` and GET responses, requiring updating `dev/tools/controllerbuilder/generate-proto.sh` with the updated upstream Bigtable `instance.proto` in `mockgcp/apis/google/bigtable/admin/v2/instance.proto` to prevent protobuf unmarshaling errors in `_http.log`.
+  - `grpcEventToRESTProbeURL` in `tests/e2e/audit_probe.go` needed a mapping for `google.bigtable.admin.v2.BigtableInstanceAdmin` to construct the REST probe URL `https://bigtableadmin.googleapis.com/v2/projects/{project}/instances/{instance}` so `_audit_probe.log` and the `kcc-e2e-actuation-audit` marker are generated.
+  - In `mockgcp/common/operations/operations.go`, restored `StartLROWithDone` to return `op, nil` and added `DoneLROWithResult` returning `finished, nil` for Bigtable `PartialUpdateInstance` to match real GCP behavior (done operation with result) without breaking services relying on `StartLROWithDone`.
+  - In `mockgcp/mockbigtable/instance.go`, implemented `edition` handling in `PartialUpdateInstance` using `DoneLROWithResult` when `edition` is in the update mask, while preserving `StartLRO` for fixtures where `edition` is omitted to maintain alignment with baseline real GCP logs.
+
+
 
 

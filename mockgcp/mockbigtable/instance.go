@@ -215,12 +215,16 @@ func (s *instanceAdminServer) PartialUpdateInstance(ctx context.Context, req *pb
 	now := time.Now()
 	updateMask := req.GetUpdateMask()
 
+	hasEdition := false
 	for _, path := range updateMask.GetPaths() {
 		switch path {
 		case "display_name":
 			obj.DisplayName = req.GetInstance().GetDisplayName()
 		case "type":
 			obj.Type = req.GetInstance().GetType()
+		case "edition":
+			hasEdition = true
+			obj.Edition = req.GetInstance().GetEdition()
 		// case "labels":
 		// 	obj.Labels = req.GetInstance().GetLabels()
 		default:
@@ -239,6 +243,17 @@ func (s *instanceAdminServer) PartialUpdateInstance(ctx context.Context, req *pb
 		RequestTime:     timestamppb.New(now),
 		OriginalRequest: req,
 	}
+	if hasEdition {
+		return s.operations.DoneLROWithResult(ctx, prefix, metadata, func() (proto.Message, error) {
+			metadata.FinishTime = timestamppb.Now()
+
+			returnObj := proto.CloneOf(obj)
+			returnObj.State = pb.Instance_STATE_NOT_KNOWN
+
+			return returnObj, nil
+		})
+	}
+
 	return s.operations.StartLRO(ctx, prefix, metadata, func() (proto.Message, error) {
 		metadata.FinishTime = timestamppb.Now()
 
@@ -261,6 +276,9 @@ func (s *instanceAdminServer) UpdateInstance(ctx context.Context, req *pb.Instan
 
 	obj.DisplayName = req.GetDisplayName()
 	obj.Type = req.GetType()
+	if req.GetEdition() != pb.Instance_EDITION_UNSPECIFIED {
+		obj.Edition = req.GetEdition()
+	}
 
 	if err := s.storage.Update(ctx, fqn, obj); err != nil {
 		return nil, err
