@@ -38,6 +38,10 @@ var mockGCPSkipFixtures = map[string]bool{
 	"composer/v1beta1/composerenvironment/composerenvironmentwithrefs":        true,
 	"composer/v1beta1/composerenvironment/composerenvironmentnodeconfig":      true,
 	"container/v1beta1/containernodepool/containernodepool-windowsnodeconfig": true,
+	// TODO(17961): Re-record _http.log and _http_old_controller.log against real GCP after folding direct controllers into dual-controller mode
+	"dialogflowcx/v1alpha1/dialogflowcxflow/dialogflowcxflow-minimal":     true,
+	"dialogflowcx/v1alpha1/dialogflowcxflow/dialogflowcxflow-maximal":     true,
+	"dialogflowcx/v1alpha1/dialogflowcxwebhook/dialogflowcxwebhook-basic": true,
 	// AlloyDB restore continuous backup test relies on pre-existing resources in external project KCC_ALLOYDB_TEST_PROJECT
 	"alloydb/v1beta1/alloydbcluster/restorecontinuesbackupalloydbcluster": true,
 	// monitoringalertpolicy baseline _http.log was recorded without condition names on update; cannot re-record against real GCP until missing documentation.mimeType is resolved (see #17000)
@@ -868,43 +872,6 @@ func normalizeRepresentation(obj interface{}) interface{} {
 			}
 			// Direct controller sets name on resource in UpdateEntityType request, while legacy TF controller omitted it in PATCH request.
 			delete(v, "name")
-		}
-
-		// Normalize DialogflowCXWebhook fields between TF and Direct controller mock/real logs:
-		// Direct controller sets name on resource in UpdateWebhook request, while legacy TF controller omitted it in PATCH request.
-		if _, hasGenericWebService := v["genericWebService"]; hasGenericWebService {
-			delete(v, "name")
-		}
-
-		// Normalize DialogflowCXFlow fields between TF and Direct controller mock/real logs:
-		if nlu, ok := v["nluSettings"].(map[string]interface{}); ok {
-			if m, ok := nlu["modelType"].(float64); ok {
-				switch m {
-				case 1:
-					nlu["modelType"] = "MODEL_TYPE_STANDARD"
-				case 2:
-					nlu["modelType"] = "MODEL_TYPE_ADVANCED"
-				case 3:
-					nlu["modelType"] = "MODEL_TYPE_ADVANCED"
-				}
-			}
-			if m, ok := nlu["modelTrainingMode"].(float64); ok {
-				switch m {
-				case 1:
-					nlu["modelTrainingMode"] = "MODEL_TRAINING_MODE_AUTOMATIC"
-				case 2:
-					nlu["modelTrainingMode"] = "MODEL_TRAINING_MODE_MANUAL"
-				}
-			}
-			// Direct controller sets name on resource in UpdateFlow request, while legacy TF controller omitted it in PATCH request.
-			delete(v, "name")
-			// Legacy TF controller sent eventHandlers in PATCH request body, while Direct controller only sends modified fields in updateMask.
-			delete(v, "eventHandlers")
-		}
-		if desc, ok := v["description"].(string); ok && desc == "Updated minimal flow test" {
-			delete(v, "name")
-			delete(v, "nluSettings")
-			delete(v, "eventHandlers")
 		}
 
 		// AssuredWorkloads specific fields to normalize alignment differences between mock and real GCP responses
