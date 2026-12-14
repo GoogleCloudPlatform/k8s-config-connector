@@ -49,6 +49,7 @@
 // resource: AIPlatformAgentAnomalyDetectionScope:AgentAnomalyDetectionScope
 // resource: AIPlatformRAGFile:RagFile
 // resource: AIPlatformMetadataSchema:MetadataSchema
+// resource: AIPlatformTensorboardRun:TensorboardRun
 
 package v1alpha1
 
