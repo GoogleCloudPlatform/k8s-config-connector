@@ -1,0 +1,103 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# Checks that the direct DataflowJob controller honors the
+# cnrm.cloud.google.com/on-delete and
+# cnrm.cloud.google.com/skip-wait-on-job-termination annotations on delete.
+
+# step 0: create the bucket for the jobs' temporary files
+apiVersion: storage.cnrm.cloud.google.com/v1beta1
+kind: StorageBucket
+metadata:
+  annotations:
+    cnrm.cloud.google.com/force-destroy: "true"
+  name: storagebucket-${uniqueId}
+---
+# step 1: create the Pub/Sub topic the streaming jobs read from
+apiVersion: pubsub.cnrm.cloud.google.com/v1beta1
+kind: PubSubTopic
+metadata:
+  name: pubsubtopic-${uniqueId}
+---
+# step 2: create the BigQuery dataset for the jobs' output table
+apiVersion: bigquery.cnrm.cloud.google.com/v1beta1
+kind: BigQueryDataset
+metadata:
+  name: bigquerydataset${uniqueId}
+spec:
+  friendlyName: bigquerydataset${uniqueId}
+---
+# step 3: create the BigQuery table the streaming jobs write to
+apiVersion: bigquery.cnrm.cloud.google.com/v1beta1
+kind: BigQueryTable
+metadata:
+  name: bigquerytable${uniqueId}
+spec:
+  friendlyName: bigquerytable${uniqueId}
+  datasetRef:
+    name: bigquerydataset${uniqueId}
+---
+# step 4: create a streaming job without the on-delete annotation
+apiVersion: dataflow.cnrm.cloud.google.com/v1beta1
+kind: DataflowJob
+metadata:
+  annotations:
+    alpha.cnrm.cloud.google.com/reconciler: direct
+  name: dataflowjob-drain-${uniqueId}
+spec:
+  tempGcsLocation: gs://storagebucket-${uniqueId}/tmp
+  # This is a public, Google-maintained Dataflow Job template of a streaming job
+  templateGcsPath: gs://dataflow-templates/2020-02-03-01_RC00/PubSub_to_BigQuery
+  parameters:
+    inputTopic: projects/${projectId}/topics/pubsubtopic-${uniqueId}
+    outputTableSpec: ${projectId}:bigquerydataset${uniqueId}.bigquerytable${uniqueId}
+  zone: us-central1-a
+  machineType: "n1-standard-1"
+  maxWorkers: 1
+---
+# step 5: delete the job; with no on-delete annotation the job is drained
+# (requestedState JOB_STATE_DRAINING) and the delete waits for JOB_STATE_DRAINED
+TEST: DELETE
+apiVersion: dataflow.cnrm.cloud.google.com/v1beta1
+kind: DataflowJob
+metadata:
+  name: dataflowjob-drain-${uniqueId}
+---
+# step 6: create a streaming job that cancels on delete and skips the wait
+apiVersion: dataflow.cnrm.cloud.google.com/v1beta1
+kind: DataflowJob
+metadata:
+  annotations:
+    alpha.cnrm.cloud.google.com/reconciler: direct
+    cnrm.cloud.google.com/on-delete: "cancel"
+    cnrm.cloud.google.com/skip-wait-on-job-termination: "true"
+  name: dataflowjob-cancel-${uniqueId}
+spec:
+  tempGcsLocation: gs://storagebucket-${uniqueId}/tmp
+  # This is a public, Google-maintained Dataflow Job template of a streaming job
+  templateGcsPath: gs://dataflow-templates/2020-02-03-01_RC00/PubSub_to_BigQuery
+  parameters:
+    inputTopic: projects/${projectId}/topics/pubsubtopic-${uniqueId}
+    outputTableSpec: ${projectId}:bigquerydataset${uniqueId}.bigquerytable${uniqueId}
+  zone: us-central1-a
+  machineType: "n1-standard-1"
+  maxWorkers: 1
+---
+# step 7: delete the job; it is cancelled (requestedState JOB_STATE_CANCELLED)
+# and the delete stops waiting once the job is JOB_STATE_CANCELLING
+TEST: DELETE
+apiVersion: dataflow.cnrm.cloud.google.com/v1beta1
+kind: DataflowJob
+metadata:
+  name: dataflowjob-cancel-${uniqueId}
