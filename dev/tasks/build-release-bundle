@@ -161,7 +161,6 @@ BLOCKED_KINDS=(
     "DialogflowWebhook"
     "DiscoveryEngineCollection"
     "DiscoveryEngineIdentityMappingStore"
-    "DLPContentPolicy"
     "EdgeNetworkInterconnectAttachment"
     "EdgenetworkRouter"
     "EnterpriseKnowledgeGraphEntityReconciliationJob"
