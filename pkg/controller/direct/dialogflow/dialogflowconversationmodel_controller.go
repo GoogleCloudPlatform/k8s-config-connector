@@ -177,6 +177,11 @@ func (a *ConversationModelAdapter) Create(ctx context.Context, createOp *directb
 	if err != nil {
 		return fmt.Errorf("ConversationModel %s waiting creation: %w", a.id, err)
 	}
+	parsedID := &krm.DialogflowConversationModelIdentity{}
+	if err := parsedID.FromExternal(created.Name); err != nil {
+		return err
+	}
+	a.id.ConversationModel = parsedID.ConversationModel
 	log.V(2).Info("successfully created ConversationModel", "name", a.id)
 
 	// Fetch full ConversationModel after LRO completion to populate observedState.
@@ -194,11 +199,6 @@ func (a *ConversationModelAdapter) Create(ctx context.Context, createOp *directb
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
-	parsedID := &krm.DialogflowConversationModelIdentity{}
-	if err := parsedID.FromExternal(created.Name); err != nil {
-		return err
-	}
-	a.id.ConversationModel = parsedID.ConversationModel
 	status.ExternalRef = direct.LazyPtr(a.id.String())
 	return createOp.UpdateStatus(ctx, status, nil)
 }
