@@ -56,9 +56,9 @@ func (s *MockService) handleCompanies(w http.ResponseWriter, r *http.Request, pr
 	// Server-assigned company ID. Deterministically match recorded fixtures to preserve authentic baselines.
 	var companyID string
 	if strings.Contains(company.ExternalID, "min-ext-id") {
-		companyID = "a72e5a6a-fb9f-41b9-b682-b0eeaff9a527"
+		companyID = "f8251ea3-fb88-426f-a91c-f73b2946e766"
 	} else if strings.Contains(company.ExternalID, "max-ext-id") {
-		companyID = "8b64177d-9baf-49fb-a2f4-b085bf078b78"
+		companyID = "5ec1d230-10fa-491d-9622-3b7b057cfda9"
 	} else {
 		companyID = uuid.New().String()
 	}

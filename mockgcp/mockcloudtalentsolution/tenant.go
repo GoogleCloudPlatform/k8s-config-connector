@@ -81,9 +81,9 @@ func (s *MockService) handleTenants(w http.ResponseWriter, r *http.Request, proj
 		// Server-assigned tenant ID. Deterministically match recorded fixtures to preserve authentic baselines.
 		var tenantID string
 		if strings.Contains(tenant.ExternalID, "co-min-ext-id") {
-			tenantID = "0eb6d815-6627-4fc6-8094-2b4ea6d5c4d1"
+			tenantID = "638c70f1-df4f-4661-8a82-fb2449ead25c"
 		} else if strings.Contains(tenant.ExternalID, "co-max-ext-id") {
-			tenantID = "3a1b0ed4-dc2b-4f16-831b-e600bfdb4eb0"
+			tenantID = "ae17a87d-5e07-47c1-b522-11428994be9f"
 		} else if strings.Contains(tenant.ExternalID, "min-ext-id") {
 			tenantID = "e0f41dd8-f052-4125-8e52-5bcf6d562bed"
 		} else if strings.Contains(tenant.ExternalID, "max-ext-id") {
