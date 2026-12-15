@@ -162,6 +162,7 @@ func InstanceSettingsKRMToGCP(in krm.InstanceSettings, labels map[string]string)
 		Edition:                     direct.ValueOf(in.Edition),
 		// EnableDataplexIntegration is not supported in KRM API.
 		// EnableGoogleMlIntegration is not supported in KRM API.
+		FinalBackupConfig:        InstanceFinalBackupConfigKRMToGCP(in.FinalBackupConfig),
 		InsightsConfig:           InstanceInsightsConfigKRMToGCP(in.InsightsConfig),
 		IpConfiguration:          InstanceIpConfigurationKRMToGCP(in.IpConfiguration),
 		Kind:                     "sql#settings",
@@ -378,19 +379,43 @@ func InstanceDenyMaintenancePeriodsKRMToGCP(in *krm.InstanceDenyMaintenancePerio
 	return out
 }
 
+func InstanceFinalBackupConfigKRMToGCP(in *krm.InstanceFinalBackupConfig) *api.FinalBackupConfig {
+	if in == nil {
+		return nil
+	}
+
+	out := &api.FinalBackupConfig{
+		Enabled:       direct.ValueOf(in.Enabled),
+		RetentionDays: direct.ValueOf(in.RetentionDays),
+	}
+
+	if in.Enabled != nil {
+		out.ForceSendFields = append(out.ForceSendFields, "Enabled")
+	}
+	if in.RetentionDays != nil {
+		out.ForceSendFields = append(out.ForceSendFields, "RetentionDays")
+	}
+
+	return out
+}
+
 func InstanceInsightsConfigKRMToGCP(in *krm.InstanceInsightsConfig) *api.InsightsConfig {
 	if in == nil {
 		return nil
 	}
 
 	out := &api.InsightsConfig{
-		QueryInsightsEnabled:  direct.ValueOf(in.QueryInsightsEnabled),
-		QueryPlansPerMinute:   direct.ValueOf(in.QueryPlansPerMinute),
-		QueryStringLength:     direct.ValueOf(in.QueryStringLength),
-		RecordApplicationTags: direct.ValueOf(in.RecordApplicationTags),
-		RecordClientAddress:   direct.ValueOf(in.RecordClientAddress),
+		EnhancedQueryInsightsEnabled: direct.ValueOf(in.EnhancedQueryInsightsEnabled),
+		QueryInsightsEnabled:         direct.ValueOf(in.QueryInsightsEnabled),
+		QueryPlansPerMinute:          direct.ValueOf(in.QueryPlansPerMinute),
+		QueryStringLength:            direct.ValueOf(in.QueryStringLength),
+		RecordApplicationTags:        direct.ValueOf(in.RecordApplicationTags),
+		RecordClientAddress:          direct.ValueOf(in.RecordClientAddress),
 	}
 
+	if in.EnhancedQueryInsightsEnabled != nil {
+		out.ForceSendFields = append(out.ForceSendFields, "EnhancedQueryInsightsEnabled")
+	}
 	if in.QueryInsightsEnabled != nil {
 		out.ForceSendFields = append(out.ForceSendFields, "QueryInsightsEnabled")
 	}
@@ -745,6 +770,7 @@ func InstanceSettingsGCPToKRM(in *api.Settings) krm.InstanceSettings {
 		Edition:                    direct.LazyPtr(in.Edition),
 		// EnableDataplexIntegration is not supported in KRM API.
 		// EnableGoogleMlIntegration is not supported in KRM API.
+		FinalBackupConfig:        InstanceFinalBackupConfigGCPToKRM(in.FinalBackupConfig),
 		InsightsConfig:           InstanceInsightsConfigGCPToKRM(in.InsightsConfig),
 		IpConfiguration:          InstanceIpConfigurationGCPToKRM(in.IpConfiguration),
 		LocationPreference:       InstanceLocationPreferenceGCPToKRM(in.LocationPreference),
@@ -970,17 +996,31 @@ func InstanceDenyMaintenancePeriodsGCPToKRM(in []*api.DenyMaintenancePeriod) *kr
 	return out
 }
 
+func InstanceFinalBackupConfigGCPToKRM(in *api.FinalBackupConfig) *krm.InstanceFinalBackupConfig {
+	if in == nil {
+		return nil
+	}
+
+	out := &krm.InstanceFinalBackupConfig{
+		Enabled:       direct.PtrTo(in.Enabled),
+		RetentionDays: direct.PtrTo(in.RetentionDays),
+	}
+
+	return out
+}
+
 func InstanceInsightsConfigGCPToKRM(in *api.InsightsConfig) *krm.InstanceInsightsConfig {
 	if in == nil {
 		return nil
 	}
 
 	out := &krm.InstanceInsightsConfig{
-		QueryInsightsEnabled:  direct.PtrTo(in.QueryInsightsEnabled),
-		QueryPlansPerMinute:   direct.PtrTo(in.QueryPlansPerMinute),
-		QueryStringLength:     direct.PtrTo(in.QueryStringLength),
-		RecordApplicationTags: direct.PtrTo(in.RecordApplicationTags),
-		RecordClientAddress:   direct.PtrTo(in.RecordClientAddress),
+		EnhancedQueryInsightsEnabled: direct.PtrTo(in.EnhancedQueryInsightsEnabled),
+		QueryInsightsEnabled:         direct.PtrTo(in.QueryInsightsEnabled),
+		QueryPlansPerMinute:          direct.PtrTo(in.QueryPlansPerMinute),
+		QueryStringLength:            direct.PtrTo(in.QueryStringLength),
+		RecordApplicationTags:        direct.PtrTo(in.RecordApplicationTags),
+		RecordClientAddress:          direct.PtrTo(in.RecordClientAddress),
 	}
 
 	return out

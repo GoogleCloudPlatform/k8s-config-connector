@@ -122,7 +122,21 @@ type InstanceDenyMaintenancePeriod struct {
 	Time string `json:"time"`
 }
 
+type InstanceFinalBackupConfig struct {
+	/* Whether the final backup is enabled for the instance. */
+	// +optional
+	Enabled *bool `json:"enabled,omitempty"`
+
+	/* The number of days to retain the final backup after the instance deletion. The final backup will be purged at (time_of_instance_deletion + retention_days). */
+	// +optional
+	RetentionDays *int64 `json:"retentionDays,omitempty"`
+}
+
 type InstanceInsightsConfig struct {
+	/* True if Enhanced Query Insights feature is enabled. */
+	// +optional
+	EnhancedQueryInsightsEnabled *bool `json:"enhancedQueryInsightsEnabled,omitempty"`
+
 	/* True if Query Insights feature is enabled. */
 	// +optional
 	QueryInsightsEnabled *bool `json:"queryInsightsEnabled,omitempty"`
@@ -374,6 +388,10 @@ type InstanceSettings struct {
 	/* The edition of the instance, can be ENTERPRISE or ENTERPRISE_PLUS. */
 	// +optional
 	Edition *string `json:"edition,omitempty"`
+
+	/* The final backup configuration for the instance. */
+	// +optional
+	FinalBackupConfig *InstanceFinalBackupConfig `json:"finalBackupConfig,omitempty"`
 
 	/* Configuration of Query Insights. */
 	// +optional

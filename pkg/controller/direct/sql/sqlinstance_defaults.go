@@ -92,6 +92,19 @@ func ApplySQLInstanceGCPDefaults(in *krm.SQLInstance, out *api.DatabaseInstance,
 		if in.Spec.Settings.InsightsConfig.QueryPlansPerMinute == nil {
 			out.Settings.InsightsConfig.QueryPlansPerMinute = DefaultQueryPlansPerMinute
 		}
+		if in.Spec.Settings.InsightsConfig.EnhancedQueryInsightsEnabled == nil && actual != nil && actual.Settings != nil && actual.Settings.InsightsConfig != nil {
+			out.Settings.InsightsConfig.EnhancedQueryInsightsEnabled = actual.Settings.InsightsConfig.EnhancedQueryInsightsEnabled
+		}
+	}
+	if in.Spec.Settings.FinalBackupConfig == nil && actual != nil && actual.Settings != nil && actual.Settings.FinalBackupConfig != nil {
+		out.Settings.FinalBackupConfig = actual.Settings.FinalBackupConfig
+	} else if in.Spec.Settings.FinalBackupConfig != nil && actual != nil && actual.Settings != nil && actual.Settings.FinalBackupConfig != nil {
+		if in.Spec.Settings.FinalBackupConfig.Enabled == nil {
+			out.Settings.FinalBackupConfig.Enabled = actual.Settings.FinalBackupConfig.Enabled
+		}
+		if in.Spec.Settings.FinalBackupConfig.RetentionDays == nil {
+			out.Settings.FinalBackupConfig.RetentionDays = actual.Settings.FinalBackupConfig.RetentionDays
+		}
 	}
 
 	if in.Spec.Settings.IpConfiguration == nil {

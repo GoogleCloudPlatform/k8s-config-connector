@@ -175,7 +175,11 @@ settings:
   diskSize: integer
   diskType: string
   edition: string
+  finalBackupConfig:
+    enabled: boolean
+    retentionDays: integer
   insightsConfig:
+    enhancedQueryInsightsEnabled: boolean
     queryInsightsEnabled: boolean
     queryPlansPerMinute: integer
     queryStringLength: integer
@@ -1153,12 +1157,52 @@ settings:
     </tr>
     <tr>
         <td>
+            <p><code>settings.finalBackupConfig</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>The final backup configuration for the instance.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>settings.finalBackupConfig.enabled</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">boolean</code></p>
+            <p>Whether the final backup is enabled for the instance.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>settings.finalBackupConfig.retentionDays</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">integer</code></p>
+            <p>The number of days to retain the final backup after the instance deletion. The final backup will be purged at (time_of_instance_deletion + retention_days).</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
             <p><code>settings.insightsConfig</code></p>
             <p><i>Optional</i></p>
         </td>
         <td>
             <p><code class="apitype">object</code></p>
             <p>Configuration of Query Insights.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>settings.insightsConfig.enhancedQueryInsightsEnabled</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">boolean</code></p>
+            <p>True if Enhanced Query Insights feature is enabled.</p>
         </td>
     </tr>
     <tr>

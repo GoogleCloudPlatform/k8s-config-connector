@@ -476,6 +476,79 @@ func TestToProto_PreservesServerCaFields(t *testing.T) {
 	}
 }
 
+func TestToProto_PreservesFinalBackupConfigAndEnhancedQueryInsights(t *testing.T) {
+	t.Parallel()
+
+	ctx := context.Background()
+	adapter := &sqlInstanceAdapter{}
+
+	base := &api.DatabaseInstance{
+		Name:    "inst-1",
+		Project: "test-proj",
+		Settings: &api.Settings{
+			Tier: "db-custom-1-3840",
+			FinalBackupConfig: &api.FinalBackupConfig{
+				Enabled:       false,
+				RetentionDays: 0,
+			},
+			InsightsConfig: &api.InsightsConfig{
+				EnhancedQueryInsightsEnabled: false,
+				QueryInsightsEnabled:         false,
+			},
+		},
+	}
+
+	updated := &api.DatabaseInstance{
+		Name:    "inst-1",
+		Project: "test-proj",
+		Settings: &api.Settings{
+			Tier: "db-custom-1-3840",
+			FinalBackupConfig: &api.FinalBackupConfig{
+				Enabled:       true,
+				RetentionDays: 14,
+			},
+			InsightsConfig: &api.InsightsConfig{
+				EnhancedQueryInsightsEnabled: true,
+				QueryInsightsEnabled:         true,
+			},
+		},
+	}
+
+	baseProto, err := adapter.toProto(ctx, base)
+	if err != nil {
+		t.Fatalf("toProto(base) failed: %v", err)
+	}
+	updatedProto, err := adapter.toProto(ctx, updated)
+	if err != nil {
+		t.Fatalf("toProto(updated) failed: %v", err)
+	}
+
+	if got := baseProto.GetSettings().GetFinalBackupConfig().GetEnabled(); got != false {
+		t.Errorf("expected base FinalBackupConfig.Enabled false, got %v", got)
+	}
+	if got := updatedProto.GetSettings().GetFinalBackupConfig().GetEnabled(); got != true {
+		t.Errorf("expected updated FinalBackupConfig.Enabled true, got %v", got)
+	}
+	if got := updatedProto.GetSettings().GetFinalBackupConfig().GetRetentionDays(); got != 14 {
+		t.Errorf("expected updated FinalBackupConfig.RetentionDays 14, got %v", got)
+	}
+	if got := updatedProto.GetSettings().GetInsightsConfig().GetEnhancedQueryInsightsEnabled().GetValue(); got != true {
+		t.Errorf("expected updated InsightsConfig.EnhancedQueryInsightsEnabled true, got %v", got)
+	}
+
+	cookie1, err := changecookies.ComputeChangeCookie(baseProto, baseProto)
+	if err != nil {
+		t.Fatalf("ComputeChangeCookie(base) failed: %v", err)
+	}
+	cookie2, err := changecookies.ComputeChangeCookie(updatedProto, baseProto)
+	if err != nil {
+		t.Fatalf("ComputeChangeCookie(updated) failed: %v", err)
+	}
+	if cookie1 == cookie2 {
+		t.Errorf("expected change cookie to differ when finalBackupConfig and enhancedQueryInsights change, got identical cookie %q", cookie1)
+	}
+}
+
 type mockOperation struct {
 	cookieResult bool
 }
@@ -845,4 +918,170 @@ func TestDiffAclEntryListsAt_ExpiredEntries(t *testing.T) {
 			t.Errorf("expected diff when adding/removing expirationTime, got no diff")
 		}
 	})
+}
+
+func TestDiffFinalBackupConfig(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name    string
+		desired *api.FinalBackupConfig
+		actual  *api.FinalBackupConfig
+		hasDiff bool
+	}{
+		{
+			name:    "both nil",
+			desired: nil,
+			actual:  nil,
+			hasDiff: false,
+		},
+		{
+			name:    "desired nil, actual empty",
+			desired: nil,
+			actual:  &api.FinalBackupConfig{},
+			hasDiff: false,
+		},
+		{
+			name:    "identical values",
+			desired: &api.FinalBackupConfig{Enabled: true, RetentionDays: 14},
+			actual:  &api.FinalBackupConfig{Enabled: true, RetentionDays: 14},
+			hasDiff: false,
+		},
+		{
+			name:    "enabled differs",
+			desired: &api.FinalBackupConfig{Enabled: true, RetentionDays: 14},
+			actual:  &api.FinalBackupConfig{Enabled: false, RetentionDays: 14},
+			hasDiff: true,
+		},
+		{
+			name:    "retentionDays differs",
+			desired: &api.FinalBackupConfig{Enabled: true, RetentionDays: 7},
+			actual:  &api.FinalBackupConfig{Enabled: true, RetentionDays: 14},
+			hasDiff: true,
+		},
+	}
+
+	for _, tc := range tests {
+		tc := tc
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			diff := DiffFinalBackupConfig(tc.desired, tc.actual)
+			if diff.HasDiff() != tc.hasDiff {
+				t.Errorf("DiffFinalBackupConfig() hasDiff = %v, want %v (diff: %v)", diff.HasDiff(), tc.hasDiff, diff.Fields)
+			}
+		})
+	}
+}
+
+func TestDiffInsightsConfig_EnhancedQueryInsights(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name    string
+		desired *api.InsightsConfig
+		actual  *api.InsightsConfig
+		hasDiff bool
+	}{
+		{
+			name:    "both nil",
+			desired: nil,
+			actual:  nil,
+			hasDiff: false,
+		},
+		{
+			name:    "both enabled",
+			desired: &api.InsightsConfig{EnhancedQueryInsightsEnabled: true, QueryInsightsEnabled: true},
+			actual:  &api.InsightsConfig{EnhancedQueryInsightsEnabled: true, QueryInsightsEnabled: true},
+			hasDiff: false,
+		},
+		{
+			name:    "enhanced query insights differs",
+			desired: &api.InsightsConfig{EnhancedQueryInsightsEnabled: true, QueryInsightsEnabled: true},
+			actual:  &api.InsightsConfig{EnhancedQueryInsightsEnabled: false, QueryInsightsEnabled: true},
+			hasDiff: true,
+		},
+	}
+
+	for _, tc := range tests {
+		tc := tc
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			diff := DiffInsightsConfig(tc.desired, tc.actual)
+			if diff.HasDiff() != tc.hasDiff {
+				t.Errorf("DiffInsightsConfig() hasDiff = %v, want %v (diff: %v)", diff.HasDiff(), tc.hasDiff, diff.Fields)
+			}
+		})
+	}
+}
+
+func TestInstanceFinalBackupConfig_Mapping(t *testing.T) {
+	t.Parallel()
+
+	// KRM to GCP with non-nil values
+	krmConfig := &krm.InstanceFinalBackupConfig{
+		Enabled:       direct.PtrTo(true),
+		RetentionDays: direct.PtrTo(int64(30)),
+	}
+	gcpConfig := InstanceFinalBackupConfigKRMToGCP(krmConfig)
+	if gcpConfig == nil {
+		t.Fatalf("expected non-nil GCP config")
+	}
+	if !gcpConfig.Enabled || gcpConfig.RetentionDays != 30 {
+		t.Errorf("unexpected values in GCP config: %+v", gcpConfig)
+	}
+	if !reflect.DeepEqual(gcpConfig.ForceSendFields, []string{"Enabled", "RetentionDays"}) {
+		t.Errorf("unexpected ForceSendFields: %v", gcpConfig.ForceSendFields)
+	}
+
+	// GCP to KRM
+	roundtripKRM := InstanceFinalBackupConfigGCPToKRM(gcpConfig)
+	if roundtripKRM == nil {
+		t.Fatalf("expected non-nil KRM config")
+	}
+	if *roundtripKRM.Enabled != true || *roundtripKRM.RetentionDays != 30 {
+		t.Errorf("unexpected values in roundtrip KRM config: %+v", roundtripKRM)
+	}
+
+	// KRM to GCP with false and 0 (checking ForceSendFields)
+	krmConfigZero := &krm.InstanceFinalBackupConfig{
+		Enabled:       direct.PtrTo(false),
+		RetentionDays: direct.PtrTo(int64(0)),
+	}
+	gcpConfigZero := InstanceFinalBackupConfigKRMToGCP(krmConfigZero)
+	if gcpConfigZero == nil {
+		t.Fatalf("expected non-nil GCP config")
+	}
+	if gcpConfigZero.Enabled || gcpConfigZero.RetentionDays != 0 {
+		t.Errorf("unexpected values: %+v", gcpConfigZero)
+	}
+	if !reflect.DeepEqual(gcpConfigZero.ForceSendFields, []string{"Enabled", "RetentionDays"}) {
+		t.Errorf("unexpected ForceSendFields for false/0: %v", gcpConfigZero.ForceSendFields)
+	}
+}
+
+func TestInstanceInsightsConfig_EnhancedQueryInsights_Mapping(t *testing.T) {
+	t.Parallel()
+
+	krmConfig := &krm.InstanceInsightsConfig{
+		EnhancedQueryInsightsEnabled: direct.PtrTo(true),
+		QueryInsightsEnabled:         direct.PtrTo(true),
+	}
+	gcpConfig := InstanceInsightsConfigKRMToGCP(krmConfig)
+	if gcpConfig == nil {
+		t.Fatalf("expected non-nil GCP config")
+	}
+	if !gcpConfig.EnhancedQueryInsightsEnabled || !gcpConfig.QueryInsightsEnabled {
+		t.Errorf("unexpected values in GCP config: %+v", gcpConfig)
+	}
+	if len(gcpConfig.ForceSendFields) < 2 || gcpConfig.ForceSendFields[0] != "EnhancedQueryInsightsEnabled" {
+		t.Errorf("unexpected ForceSendFields: %v", gcpConfig.ForceSendFields)
+	}
+
+	roundtripKRM := InstanceInsightsConfigGCPToKRM(gcpConfig)
+	if roundtripKRM == nil {
+		t.Fatalf("expected non-nil KRM config")
+	}
+	if *roundtripKRM.EnhancedQueryInsightsEnabled != true || *roundtripKRM.QueryInsightsEnabled != true {
+		t.Errorf("unexpected values in roundtrip KRM: %+v", roundtripKRM)
+	}
 }

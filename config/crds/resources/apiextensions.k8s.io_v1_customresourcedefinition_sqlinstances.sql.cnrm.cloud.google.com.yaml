@@ -513,9 +513,25 @@ spec:
                     description: The edition of the instance, can be ENTERPRISE or
                       ENTERPRISE_PLUS.
                     type: string
+                  finalBackupConfig:
+                    description: The final backup configuration for the instance.
+                    properties:
+                      enabled:
+                        description: Whether the final backup is enabled for the instance.
+                        type: boolean
+                      retentionDays:
+                        description: The number of days to retain the final backup
+                          after the instance deletion. The final backup will be purged
+                          at (time_of_instance_deletion + retention_days).
+                        format: int64
+                        type: integer
+                    type: object
                   insightsConfig:
                     description: Configuration of Query Insights.
                     properties:
+                      enhancedQueryInsightsEnabled:
+                        description: True if Enhanced Query Insights feature is enabled.
+                        type: boolean
                       queryInsightsEnabled:
                         description: True if Query Insights feature is enabled.
                         type: boolean
