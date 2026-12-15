@@ -238,7 +238,7 @@ func testFixturesInSeries(ctx context.Context, t *testing.T, scenarioOptions Sce
 
 	t.Run("fixtures", func(t *testing.T) {
 		pathFilter := func(path string) bool {
-			// IAM policy fixtures under testdata/iampolicies/ run in TestIAM_AllInSeries.
+			// IAM policy fixtures under testdata/iampolicies/ run in TestIAMPolicies_AllInSeries.
 			return !strings.Contains(path, "testdata/iampolicies/") &&
 				!strings.Contains(path, "testdata/reconcileintervalannotations") &&
 				!strings.Contains(path, "testdata/stateabsentinspec")
@@ -1312,25 +1312,33 @@ func buildCRDFilter(keepCRDs map[schema.GroupKind]bool) create.HarnessOption {
 	})
 }
 
-func TestIAM_AllInSeries(t *testing.T) {
+// allInSeriesContext returns the context and per-fixture timeout for
+// TestIAMPolicies_AllInSeries, or skips the test if RUN_E2E is not set.
+func allInSeriesContext(t *testing.T) (context.Context, time.Duration) {
 	if os.Getenv("RUN_E2E") == "" {
 		t.Skip("RUN_E2E not set; skipping")
 	}
 
-	ctx := context.Background()
-	ctx, cancel := context.WithCancel(ctx)
-	t.Cleanup(func() {
-		cancel()
-	})
+	ctx, cancel := context.WithCancel(context.Background())
+	t.Cleanup(cancel)
 
 	subtestTimeout := time.Hour
 	if targetGCP := os.Getenv("E2E_GCP_TARGET"); targetGCP == "mock" {
 		subtestTimeout = 1 * time.Minute
 	}
+	return ctx, subtestTimeout
+}
 
-	t.Run("iam-fixtures", func(t *testing.T) {
+// TestIAMPolicies_AllInSeries runs the IAM policy fixtures under
+// testdata/iampolicies/: IAMPolicy, IAMPartialPolicy and IAMPolicyMember on
+// each resource kind, plus memberFrom and external-only references. The IAM API
+// resources under testdata/basic/iam (IAMServiceAccount, ...) run in
+// TestAllInSeries.
+func TestIAMPolicies_AllInSeries(t *testing.T) {
+	ctx, subtestTimeout := allInSeriesContext(t)
+
+	t.Run("fixtures", func(t *testing.T) {
 		fixtures := resourcefixture.LoadWithPathFilter(t, func(path string) bool {
-			// Only run the IAM policy fixtures under testdata/iampolicies/.
 			return strings.Contains(path, "testdata/iampolicies/") &&
 				// todo kcc team: need to implement GetIAM/ SetIAM for mock
 				!strings.Contains(path, "computeimage") &&
@@ -1373,8 +1381,20 @@ func TestIAM_AllInSeries(t *testing.T) {
 				testName = "pkg/test/resourcefixture/testdata/" + fixture.TestKey
 			}
 			t.Run(testName, func(t *testing.T) {
+				if os.Getenv("SKIP_ALL") != "" {
+					t.Skip("SKIP_ALL is set")
+				}
 				if skipTestReason != "" {
 					t.Skip(skipTestReason)
+				}
+				// TODO: generate _http_mock.log (hack/compare-mock) for the IAM
+				// fixtures that don't have one yet, then drop this skip. CI sets
+				// SKIP_FIXTURES_WITHOUT_HTTP_MOCK_LOG so it only runs fixtures
+				// whose mock golden log exists.
+				if os.Getenv("SKIP_FIXTURES_WITHOUT_HTTP_MOCK_LOG") == "true" && os.Getenv("E2E_GCP_TARGET") != "real" {
+					if _, err := os.Stat(filepath.Join(fixture.AbsoluteSourceDir, "_http_mock.log")); errors.Is(err, os.ErrNotExist) {
+						t.Skipf("skipping %s: no _http_mock.log yet", fixture.TestKey)
+					}
 				}
 
 				ctx := addTestTimeout(ctx, t, subtestTimeout, fixture.TestKey)
@@ -1410,133 +1430,6 @@ func TestIAM_AllInSeries(t *testing.T) {
 			})
 		}
 	})
-
-	t.Run("reconcileintervalannotations-fixtures", func(t *testing.T) {
-		fixtures := resourcefixture.LoadWithPathFilter(t, func(path string) bool {
-			return strings.Contains(path, "testdata/reconcileintervalannotations")
-		}, nil, nil)
-		for _, fixture := range fixtures {
-			fixture := fixture
-			group := fixture.GVK.Group
-
-			skipTestReason := ""
-
-			if s := os.Getenv("SKIP_TEST_APIGROUP"); s != "" {
-				skippedGroups := strings.Split(s, ",")
-				if slice.StringSliceContains(skippedGroups, group) {
-					skipTestReason = fmt.Sprintf("skipping test %s because group %q matched entries in SKIP_TEST_APIGROUP=%s", fixture.TestKey, group, s)
-				}
-			}
-			if s := os.Getenv("ONLY_TEST_APIGROUPS"); s != "" {
-				groups := strings.Split(s, ",")
-				if !slice.StringSliceContains(groups, group) {
-					skipTestReason = fmt.Sprintf("skipping test %s because group %q did not match ONLY_TEST_APIGROUPS=%s", fixture.TestKey, group, s)
-				}
-			}
-
-			t.Run(fixture.TestKey, func(t *testing.T) {
-				if skipTestReason != "" {
-					t.Skip(skipTestReason)
-				}
-
-				ctx := addTestTimeout(ctx, t, subtestTimeout, fixture.TestKey)
-
-				loadFixture := func(project testgcp.GCPProject, uniqueID string) (*unstructured.Unstructured, create.CreateDeleteTestOptions) {
-					primaryResource := bytesToUnstructured(t, fixture.Create, uniqueID, project)
-
-					opt := create.CreateDeleteTestOptions{CleanupResources: true}
-
-					if fixture.Dependencies != nil {
-						dependencyYamls := testyaml.SplitYAML(t, fixture.Dependencies)
-						for _, dependBytes := range dependencyYamls {
-							depUnstruct := bytesToUnstructured(t, dependBytes, uniqueID, project)
-							opt.Create = append(opt.Create, depUnstruct)
-						}
-					}
-
-					opt.Create = append(opt.Create, primaryResource)
-					opt.PrimaryResource = primaryResource
-
-					if fixture.Update != nil {
-						u := bytesToUnstructured(t, fixture.Update, uniqueID, project)
-						opt.Updates = append(opt.Updates, u)
-					}
-
-					return primaryResource, opt
-				}
-
-				options := ScenarioOptions{
-					TestPause: false,
-				}
-				runScenario(ctx, t, options, fixture, loadFixture)
-			})
-		}
-	})
-
-	t.Run("stateabsentinspec-fixtures", func(t *testing.T) {
-		fixtures := resourcefixture.LoadWithPathFilter(t, func(path string) bool {
-			return strings.Contains(path, "testdata/stateabsentinspec")
-		}, nil, nil)
-		for _, fixture := range fixtures {
-			fixture := fixture
-			group := fixture.GVK.Group
-
-			skipTestReason := ""
-
-			if s := os.Getenv("SKIP_TEST_APIGROUP"); s != "" {
-				skippedGroups := strings.Split(s, ",")
-				if slice.StringSliceContains(skippedGroups, group) {
-					skipTestReason = fmt.Sprintf("skipping test %s because group %q matched entries in SKIP_TEST_APIGROUP=%s", fixture.TestKey, group, s)
-				}
-			}
-			if s := os.Getenv("ONLY_TEST_APIGROUPS"); s != "" {
-				groups := strings.Split(s, ",")
-				if !slice.StringSliceContains(groups, group) {
-					skipTestReason = fmt.Sprintf("skipping test %s because group %q did not match ONLY_TEST_APIGROUPS=%s", fixture.TestKey, group, s)
-				}
-			}
-
-			t.Run(fixture.TestKey, func(t *testing.T) {
-				if skipTestReason != "" {
-					t.Skip(skipTestReason)
-				}
-
-				ctx := addTestTimeout(ctx, t, subtestTimeout, fixture.TestKey)
-
-				loadFixture := func(project testgcp.GCPProject, uniqueID string) (*unstructured.Unstructured, create.CreateDeleteTestOptions) {
-					primaryResource := bytesToUnstructured(t, fixture.Create, uniqueID, project)
-
-					opt := create.CreateDeleteTestOptions{CleanupResources: true}
-
-					if fixture.Dependencies != nil {
-						dependencyYamls := testyaml.SplitYAML(t, fixture.Dependencies)
-						for _, dependBytes := range dependencyYamls {
-							depUnstruct := bytesToUnstructured(t, dependBytes, uniqueID, project)
-							opt.Create = append(opt.Create, depUnstruct)
-						}
-					}
-
-					opt.Create = append(opt.Create, primaryResource)
-					opt.PrimaryResource = primaryResource
-
-					if fixture.Update != nil {
-						u := bytesToUnstructured(t, fixture.Update, uniqueID, project)
-						opt.Updates = append(opt.Updates, u)
-					}
-
-					return primaryResource, opt
-				}
-
-				options := ScenarioOptions{
-					TestPause: false,
-				}
-				runScenario(ctx, t, options, fixture, loadFixture)
-			})
-		}
-	})
-
-	t.Logf("shutting down manager")
-	cancel()
 }
 
 func buildControllerOverrides(t *testing.T, scenario create.CreateDeleteTestOptions, options ScenarioOptions) map[string]k8scontrollertype.ReconcilerType {

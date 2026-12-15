@@ -73,7 +73,7 @@ func TestMigrationToDirect(t *testing.T) {
 	t.Run("fixtures", func(t *testing.T) {
 		// Load all fixtures using the same filters as TestAllInSeries
 		pathFilter := func(path string) bool {
-			// IAM policy fixtures under testdata/iampolicies/ run in TestIAM_AllInSeries.
+			// IAM policy fixtures under testdata/iampolicies/ run in TestIAMPolicies_AllInSeries.
 			return !strings.Contains(path, "testdata/iampolicies/")
 		}
 
