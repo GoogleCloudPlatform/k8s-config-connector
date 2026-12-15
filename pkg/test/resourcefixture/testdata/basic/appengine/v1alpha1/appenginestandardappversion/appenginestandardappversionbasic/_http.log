@@ -1,5 +1,198 @@
+# Phase: CREATE
+GET https://appengine.googleapis.com/v1/apps/${projectId}/services/default/versions/vdep${uniqueId}?%24alt=json%3Benum-encoding%3Dint&view=FULL
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=apps%2F${projectId}%2Fservices%2Fdefault%2Fversions%2Fvdep${uniqueId}
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "Resource 'projects/${projectId}/locations/us-central1/applications/${projectId}/services/default/versions/vdep${uniqueId}' was not found",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://appengine.googleapis.com/v1/apps/${projectId}/services/default/versions?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: parent=apps%2F${projectId}%2Fservices%2Fdefault
+
+{
+  "deployment": {
+    "files": {
+      "app.yaml": {
+        "sourceUrl": "https://storage.googleapis.com/staging.${projectId}.appspot.com/fccc0c6d2e2fcb05c84f69f40c7a613d2338e8d8"
+      },
+      "main.py": {
+        "sourceUrl": "https://storage.googleapis.com/staging.${projectId}.appspot.com/05e6871e9161335ea72fe540fb798803633b43ba"
+      }
+    }
+  },
+  "entrypoint": {
+    "shell": "gunicorn -b :$PORT main:app"
+  },
+  "envVariables": {
+    "PORT": "8080"
+  },
+  "id": "000000000000000000000",
+  "instanceClass": "F1",
+  "runtime": "python311"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.appengine.v1.OperationMetadataV1",
+    "insertTime": "2024-04-01T12:34:56.123456Z",
+    "method": "google.appengine.v1.Versions.CreateVersion",
+    "target": "apps/${projectId}/services/default/versions/vdep${uniqueId}",
+    "user": "maqiuyu@google.com"
+  },
+  "name": "apps/${projectId}/operations/${operationID}"
+}
+
+---
+
+GET https://appengine.googleapis.com/v1/apps/${projectId}/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=apps%2F${projectId}%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.appengine.v1.OperationMetadataV1",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "insertTime": "2024-04-01T12:34:56.123456Z",
+    "method": "google.appengine.v1.Versions.CreateVersion",
+    "target": "apps/${projectId}/services/default/versions/vdep${uniqueId}",
+    "user": "maqiuyu@google.com"
+  },
+  "name": "apps/${projectId}/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.appengine.v1.Version",
+    "automaticScaling": {
+      "standardSchedulerSettings": {
+        "maxInstances": 20
+      }
+    },
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "diskUsageBytes": "2978869",
+    "env": "standard",
+    "id": "000000000000000000000",
+    "instanceClass": "F1",
+    "name": "apps/${projectId}/services/default/versions/vdep${uniqueId}",
+    "network": {},
+    "runtime": "python311",
+    "runtimeChannel": "default",
+    "serviceAccount": "${projectId}@appspot.gserviceaccount.com",
+    "servingStatus": "SERVING",
+    "threadsafe": true,
+    "versionUrl": "https://vdep${uniqueId}-dot-${projectId}.uc.r.appspot.com"
+  }
+}
+
+---
+
+GET https://appengine.googleapis.com/v1/apps/${projectId}/services/default/versions/vdep${uniqueId}?%24alt=json%3Benum-encoding%3Dint&view=FULL
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=apps%2F${projectId}%2Fservices%2Fdefault%2Fversions%2Fvdep${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "automaticScaling": {
+    "standardSchedulerSettings": {
+      "maxInstances": 20
+    }
+  },
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "createdBy": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
+  "deployment": {
+    "files": {
+      "app.yaml": {
+        "sha1Sum": "0000000000000000000000000000000000000000",
+        "sourceUrl": "https://storage.googleapis.com/staging.${projectId}.appspot.com/fccc0c6d2e2fcb05c84f69f40c7a613d2338e8d8"
+      },
+      "main.py": {
+        "sha1Sum": "0000000000000000000000000000000000000000",
+        "sourceUrl": "https://storage.googleapis.com/staging.${projectId}.appspot.com/05e6871e9161335ea72fe540fb798803633b43ba"
+      }
+    }
+  },
+  "diskUsageBytes": "2978869",
+  "env": "standard",
+  "envVariables": {
+    "PORT": "8080"
+  },
+  "handlers": [
+    {
+      "login": 1,
+      "script": {
+        "scriptPath": "auto"
+      },
+      "securityLevel": 2,
+      "urlRegex": ".*"
+    }
+  ],
+  "id": "000000000000000000000",
+  "instanceClass": "F1",
+  "name": "apps/${projectId}/services/default/versions/vdep${uniqueId}",
+  "network": {},
+  "runtime": "python311",
+  "runtimeChannel": "default",
+  "serviceAccount": "${projectId}@appspot.gserviceaccount.com",
+  "servingStatus": 1,
+  "threadsafe": true,
+  "versionUrl": "https://vdep${uniqueId}-dot-${projectId}.uc.r.appspot.com"
+}
+
+---
+
 GET https://appengine.googleapis.com/v1/apps/${projectId}/services/default/versions/v${uniqueId}?%24alt=json%3Benum-encoding%3Dint&view=FULL
 Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=apps%2F${projectId}%2Fservices%2Fdefault%2Fversions%2Fv${uniqueId}
 
 404 Not Found
 Content-Type: application/json; charset=UTF-8
@@ -23,6 +216,8 @@ X-Xss-Protection: 0
 
 POST https://appengine.googleapis.com/v1/apps/${projectId}/services/default/versions?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: parent=apps%2F${projectId}%2Fservices%2Fdefault
 
 {
   "automaticScaling": {
@@ -75,7 +270,7 @@ X-Xss-Protection: 0
     "insertTime": "2024-04-01T12:34:56.123456Z",
     "method": "google.appengine.v1.Versions.CreateVersion",
     "target": "apps/${projectId}/services/default/versions/v${uniqueId}",
-    "user": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com"
+    "user": "maqiuyu@google.com"
   },
   "name": "apps/${projectId}/operations/${operationID}"
 }
@@ -84,6 +279,8 @@ X-Xss-Protection: 0
 
 GET https://appengine.googleapis.com/v1/apps/${projectId}/operations/${operationID}
 Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=apps%2F${projectId}%2Foperations%2F${operationID}
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -103,7 +300,7 @@ X-Xss-Protection: 0
     "insertTime": "2024-04-01T12:34:56.123456Z",
     "method": "google.appengine.v1.Versions.CreateVersion",
     "target": "apps/${projectId}/services/default/versions/v${uniqueId}",
-    "user": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com"
+    "user": "maqiuyu@google.com"
   },
   "name": "apps/${projectId}/operations/${operationID}",
   "response": {
@@ -141,6 +338,8 @@ X-Xss-Protection: 0
 
 GET https://appengine.googleapis.com/v1/apps/${projectId}/services/default/versions/v${uniqueId}?%24alt=json%3Benum-encoding%3Dint&view=FULL
 Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=apps%2F${projectId}%2Fservices%2Fdefault%2Fversions%2Fv${uniqueId}
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -171,11 +370,11 @@ X-Xss-Protection: 0
   "deployment": {
     "files": {
       "app.yaml": {
-        "sha1Sum": "fccc0c6d2e2fcb05c84f69f40c7a613d2338e8d8",
+        "sha1Sum": "0000000000000000000000000000000000000000",
         "sourceUrl": "https://storage.googleapis.com/staging.${projectId}.appspot.com/fccc0c6d2e2fcb05c84f69f40c7a613d2338e8d8"
       },
       "main.py": {
-        "sha1Sum": "05e6871e9161335ea72fe540fb798803633b43ba",
+        "sha1Sum": "0000000000000000000000000000000000000000",
         "sourceUrl": "https://storage.googleapis.com/staging.${projectId}.appspot.com/05e6871e9161335ea72fe540fb798803633b43ba"
       }
     }
@@ -209,8 +408,11 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: UPDATE
 PATCH https://appengine.googleapis.com/v1/apps/${projectId}/services/default/versions/v${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=automaticScaling.maxIdleInstances%2CautomaticScaling.minIdleInstances%2CinstanceClass
 Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=apps%2F${projectId}%2Fservices%2Fdefault%2Fversions%2Fv${uniqueId}
 
 {
   "automaticScaling": {
@@ -235,6 +437,9 @@ Content-Type: application/json
         "sourceUrl": "https://storage.googleapis.com/staging.${projectId}.appspot.com/05e6871e9161335ea72fe540fb798803633b43ba"
       }
     }
+  },
+  "entrypoint": {
+    "shell": "gunicorn -b :$PORT main:app"
   },
   "envVariables": {
     "PORT": "8080"
@@ -271,7 +476,7 @@ X-Xss-Protection: 0
     "insertTime": "2024-04-01T12:34:56.123456Z",
     "method": "google.appengine.v1.Versions.UpdateVersion",
     "target": "apps/${projectId}/services/default/versions/v${uniqueId}",
-    "user": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com"
+    "user": "maqiuyu@google.com"
   },
   "name": "apps/${projectId}/operations/${operationID}"
 }
@@ -280,6 +485,8 @@ X-Xss-Protection: 0
 
 GET https://appengine.googleapis.com/v1/apps/${projectId}/operations/${operationID}
 Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=apps%2F${projectId}%2Foperations%2F${operationID}
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -299,7 +506,7 @@ X-Xss-Protection: 0
     "insertTime": "2024-04-01T12:34:56.123456Z",
     "method": "google.appengine.v1.Versions.UpdateVersion",
     "target": "apps/${projectId}/services/default/versions/v${uniqueId}",
-    "user": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com"
+    "user": "maqiuyu@google.com"
   },
   "name": "apps/${projectId}/operations/${operationID}",
   "response": {
@@ -337,6 +544,8 @@ X-Xss-Protection: 0
 
 GET https://appengine.googleapis.com/v1/apps/${projectId}/services/default/versions/v${uniqueId}?%24alt=json%3Benum-encoding%3Dint&view=FULL
 Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=apps%2F${projectId}%2Fservices%2Fdefault%2Fversions%2Fv${uniqueId}
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -367,11 +576,11 @@ X-Xss-Protection: 0
   "deployment": {
     "files": {
       "app.yaml": {
-        "sha1Sum": "fccc0c6d2e2fcb05c84f69f40c7a613d2338e8d8",
+        "sha1Sum": "0000000000000000000000000000000000000000",
         "sourceUrl": "https://storage.googleapis.com/staging.${projectId}.appspot.com/fccc0c6d2e2fcb05c84f69f40c7a613d2338e8d8"
       },
       "main.py": {
-        "sha1Sum": "05e6871e9161335ea72fe540fb798803633b43ba",
+        "sha1Sum": "0000000000000000000000000000000000000000",
         "sourceUrl": "https://storage.googleapis.com/staging.${projectId}.appspot.com/05e6871e9161335ea72fe540fb798803633b43ba"
       }
     }
@@ -405,8 +614,11 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: DELETE
 DELETE https://appengine.googleapis.com/v1/apps/${projectId}/services/default/versions/v${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=apps%2F${projectId}%2Fservices%2Fdefault%2Fversions%2Fv${uniqueId}
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -424,7 +636,7 @@ X-Xss-Protection: 0
     "insertTime": "2024-04-01T12:34:56.123456Z",
     "method": "google.appengine.v1.Versions.DeleteVersion",
     "target": "apps/${projectId}/services/default/versions/v${uniqueId}",
-    "user": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com"
+    "user": "maqiuyu@google.com"
   },
   "name": "apps/${projectId}/operations/${operationID}"
 }
@@ -433,6 +645,8 @@ X-Xss-Protection: 0
 
 GET https://appengine.googleapis.com/v1/apps/${projectId}/operations/${operationID}
 Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=apps%2F${projectId}%2Foperations%2F${operationID}
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -452,10 +666,74 @@ X-Xss-Protection: 0
     "insertTime": "2024-04-01T12:34:56.123456Z",
     "method": "google.appengine.v1.Versions.DeleteVersion",
     "target": "apps/${projectId}/services/default/versions/v${uniqueId}",
-    "user": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com"
+    "user": "maqiuyu@google.com"
   },
   "name": "apps/${projectId}/operations/${operationID}",
   "response": {
     "@type": "type.googleapis.com/google.protobuf.Empty"
   }
+}
+
+---
+
+GET https://appengine.googleapis.com/v1/apps/${projectId}/services/default/versions/vdep${uniqueId}?%24alt=json%3Benum-encoding%3Dint&view=FULL
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=apps%2F${projectId}%2Fservices%2Fdefault%2Fversions%2Fvdep${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "automaticScaling": {
+    "standardSchedulerSettings": {
+      "maxInstances": 20
+    }
+  },
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "createdBy": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
+  "deployment": {
+    "files": {
+      "app.yaml": {
+        "sha1Sum": "0000000000000000000000000000000000000000",
+        "sourceUrl": "https://storage.googleapis.com/staging.${projectId}.appspot.com/fccc0c6d2e2fcb05c84f69f40c7a613d2338e8d8"
+      },
+      "main.py": {
+        "sha1Sum": "0000000000000000000000000000000000000000",
+        "sourceUrl": "https://storage.googleapis.com/staging.${projectId}.appspot.com/05e6871e9161335ea72fe540fb798803633b43ba"
+      }
+    }
+  },
+  "diskUsageBytes": "2978869",
+  "env": "standard",
+  "envVariables": {
+    "PORT": "8080"
+  },
+  "handlers": [
+    {
+      "login": 1,
+      "script": {
+        "scriptPath": "auto"
+      },
+      "securityLevel": 2,
+      "urlRegex": ".*"
+    }
+  ],
+  "id": "000000000000000000000",
+  "instanceClass": "F1",
+  "name": "apps/${projectId}/services/default/versions/vdep${uniqueId}",
+  "network": {},
+  "runtime": "python311",
+  "runtimeChannel": "default",
+  "serviceAccount": "${projectId}@appspot.gserviceaccount.com",
+  "servingStatus": 1,
+  "threadsafe": true,
+  "versionUrl": "https://vdep${uniqueId}-dot-${projectId}.uc.r.appspot.com"
 }
