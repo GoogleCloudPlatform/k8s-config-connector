@@ -18,4 +18,5 @@ metadata:
   name: managedkafkaconsumergroup-minimal-${uniqueId}
 spec:
   parentRef:
-    name: managedkafkacluster-${uniqueId}
+    external: projects/${projectId}/locations/us-central1/clusters/kcc-e2e-kafka-cluster
+  resourceID: kcc-e2e-cg-minimal

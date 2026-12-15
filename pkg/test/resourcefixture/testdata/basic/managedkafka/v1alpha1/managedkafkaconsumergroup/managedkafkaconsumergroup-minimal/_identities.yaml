@@ -1,0 +1,6 @@
+- caisURL: //managedkafka.googleapis.com/projects/${projectId}/locations/us-central1/clusters/kcc-e2e-kafka-cluster/consumerGroups/kcc-e2e-cg-minimal
+  group: managedkafka.cnrm.cloud.google.com
+  kind: ManagedKafkaConsumerGroup
+  name: managedkafkaconsumergroup-minimal-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1
