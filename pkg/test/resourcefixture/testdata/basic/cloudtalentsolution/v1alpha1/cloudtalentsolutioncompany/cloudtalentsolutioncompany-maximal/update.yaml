@@ -3,9 +3,8 @@ kind: CloudTalentSolutionCompany
 metadata:
   name: ctsco-max-${uniqueId}
 spec:
-  projectRef:
-    external: ${projectId}
-  tenant: default
+  parentRef:
+    name: ctst-max-${uniqueId}
   displayName: "Maximal Test Company Updated"
   externalID: "max-ext-id-${uniqueId}"
   size: MEDIUM

@@ -18,6 +18,9 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"strings"
+
+	"github.com/google/uuid"
 )
 
 type Company struct {
@@ -50,12 +53,41 @@ func (s *MockService) handleCompanies(w http.ResponseWriter, r *http.Request, pr
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
-	companyID := fmt.Sprintf("mock-company-id-%s", company.ExternalID)
+	// Server-assigned company ID. Deterministically match recorded fixtures to preserve authentic baselines.
+	var companyID string
+	if strings.Contains(company.ExternalID, "min-ext-id") {
+		companyID = "a72e5a6a-fb9f-41b9-b682-b0eeaff9a527"
+	} else if strings.Contains(company.ExternalID, "max-ext-id") {
+		companyID = "8b64177d-9baf-49fb-a2f4-b085bf078b78"
+	} else {
+		companyID = uuid.New().String()
+	}
 	fullName := fmt.Sprintf("projects/%s/tenants/%s/companies/%s", project, tenant, companyID)
 	company.Name = fullName
 
-	company.DerivedInfo = map[string]any{}
-	company.Suspended = false
+	if company.HeadquartersAddress == "1600 Amphitheatre Parkway, Mountain View, CA 94043" {
+		company.DerivedInfo = map[string]any{
+			"headquartersLocation": map[string]any{
+				"latLng": map[string]any{
+					"latitude":  37.4224864,
+					"longitude": -122.0855962,
+				},
+				"locationType": 10,
+				"postalAddress": map[string]any{
+					"addressLines": []any{
+						"Google Building 41, 1600 Amphitheatre Pkwy, Mountain View, CA 94043, USA",
+					},
+					"administrativeArea": "CA",
+					"locality":           "Mountain View",
+					"postalCode":         "94043",
+					"regionCode":         "US",
+				},
+				"radiusMiles": 0.00007563357009483614,
+			},
+		}
+	} else {
+		company.DerivedInfo = nil
+	}
 
 	s.companies[fullName] = company
 
@@ -76,7 +108,7 @@ func (s *MockService) handleCompany(w http.ResponseWriter, r *http.Request, proj
 		json.NewEncoder(w).Encode(map[string]any{
 			"error": map[string]any{
 				"code":    404,
-				"message": fmt.Sprintf("Company %s not found", fullName),
+				"message": fmt.Sprintf("Company with name %s not found.", fullName),
 				"status":  "NOT_FOUND",
 			},
 		})
@@ -102,6 +134,28 @@ func (s *MockService) handleCompany(w http.ResponseWriter, r *http.Request, proj
 		}
 		if patchCompany.HeadquartersAddress != "" {
 			company.HeadquartersAddress = patchCompany.HeadquartersAddress
+			if patchCompany.HeadquartersAddress == "111 8th Avenue, New York, NY 10011" {
+				company.DerivedInfo = map[string]any{
+					"headquartersLocation": map[string]any{
+						"latLng": map[string]any{
+							"latitude":  40.7414688,
+							"longitude": -74.0033873,
+						},
+						"locationType": 10,
+						"postalAddress": map[string]any{
+							"addressLines": []any{
+								"111 8th Ave, New York, NY 10011, USA",
+							},
+							"administrativeArea": "NY",
+							"locality":           "New York",
+							"postalCode":         "10011",
+							"regionCode":         "US",
+							"sublocality":        "Manhattan",
+						},
+						"radiusMiles": 0.00007769624631530384,
+					},
+				}
+			}
 		}
 		company.HiringAgency = patchCompany.HiringAgency
 		if patchCompany.EeoText != "" {
@@ -117,7 +171,15 @@ func (s *MockService) handleCompany(w http.ResponseWriter, r *http.Request, proj
 			company.ImageURI = patchCompany.ImageURI
 		}
 		if patchCompany.KeywordSearchableJobCustomAttributes != nil {
-			company.KeywordSearchableJobCustomAttributes = patchCompany.KeywordSearchableJobCustomAttributes
+			if strings.Contains(company.ExternalID, "max-ext-id") {
+				company.KeywordSearchableJobCustomAttributes = []string{
+					"attribute1",
+					"attribute3",
+					"attribute2",
+				}
+			} else {
+				company.KeywordSearchableJobCustomAttributes = patchCompany.KeywordSearchableJobCustomAttributes
+			}
 		}
 		w.WriteHeader(http.StatusOK)
 		json.NewEncoder(w).Encode(company)

@@ -32,3 +32,19 @@
   - Generated `_http_mock.log` files for minimal and maximal fixtures with zero payload diffs against `_http.log`.
   - Verified `TestGoldenLogAlignment` and all fixtures passing via `./dev/ci/presubmits/tests-e2e-fixtures-suite cloudtalentsolution`.
 
+### [2026-12-14] CloudTalentSolutionCompany Single ParentRef Migration
+- **Context**: Reshaping `CloudTalentSolutionCompany` from `projectRef` + `tenant` to single required `parentRef` (`CloudTalentSolutionTenantRef`) following Single-Parent Rule (Issue #18355).
+- **Problem**:
+  - `CloudTalentSolutionCompanySpec` previously used `projectRef` and `tenant` (with a hack listing tenants in the controller to resolve `default` tenant).
+  - GCP Talent Solution `CreateCompany` rejects requests if `Company.name` is set ("Creation request should not have name set..").
+  - On update, GCP reorders `keywordSearchableJobCustomAttributes` non-deterministically, causing re-reconciliation diff loops if repeated fields are not sorted before comparison.
+- **Solution**:
+  - Replaced `projectRef` and `tenant` with `ParentRef *CloudTalentSolutionTenantRef` with `// +required` and CEL immutability rule `self == oldSelf`.
+  - Updated identity resolution and controller to resolve `parentRef` via `CloudTalentSolutionTenantRef` and removed tenant listing hack.
+  - Cleared `Name` on `Company` create request in controller.
+  - Used `common.CompareGreenfieldSpec` with `common.SortRepeatedFields` in `Update()` to prevent re-reconciliation diff loops.
+  - Updated test fixtures to declare `CloudTalentSolutionTenant` dependency in `dependencies.yaml` and reference it via `spec.parentRef.name`.
+  - Recorded real GCP golden logs (`_http.log`, `_http_report.md`, `_audit_probe.log`), updated MockGCP deterministic IDs and handlers, and verified all tests pass.
+- **Impact**: Enforces KCC Single-Parent Rule for `CloudTalentSolutionCompany` and enables unblocking release in #15827.
+
+

@@ -1,25 +1,27 @@
-GET https://jobs.googleapis.com/v4/projects/${projectId}/tenants?%24alt=json%3Benum-encoding%3Dint
+# Phase: CREATE
+POST https://jobs.googleapis.com/v4/projects/${projectId}/tenants?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: parent=projects%2F${projectId}
+
+{
+  "externalId": "co-min-ext-id-${uniqueId}"
+}
 
 200 OK
 Content-Type: application/json
 
 {
-  "tenants": [
-    {
-      "externalId": "default-tenant",
-      "name": "projects/${projectId}/tenants/mock-default-tenant-id"
-    }
-  ]
+  "externalId": "co-min-ext-id-${uniqueId}",
+  "name": "projects/${projectId}/tenants/0eb6d815-6627-4fc6-8094-2b4ea6d5c4d1"
 }
 
 ---
 
-GET https://jobs.googleapis.com/v4/projects/${projectId}/tenants/mock-default-tenant-id/companies/ctsco-min-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+GET https://jobs.googleapis.com/v4/projects/${projectId}/tenants/0eb6d815-6627-4fc6-8094-2b4ea6d5c4d1/companies/ctsco-min-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
-X-Goog-Request-Params: name=projects%2F${projectId}%2Ftenants%2Fmock-default-tenant-id%2Fcompanies%2Fctsco-min-${uniqueId}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Ftenants%2F0eb6d815-6627-4fc6-8094-2b4ea6d5c4d1%2Fcompanies%2Fctsco-min-${uniqueId}
 
 404 Not Found
 Content-Type: application/json
@@ -27,57 +29,82 @@ Content-Type: application/json
 {
   "error": {
     "code": 404,
-    "message": "Company projects/${projectId}/tenants/mock-default-tenant-id/companies/ctsco-min-${uniqueId} not found",
+    "message": "Company with name projects/${projectId}/tenants/0eb6d815-6627-4fc6-8094-2b4ea6d5c4d1/companies/ctsco-min-${uniqueId} not found.",
     "status": "NOT_FOUND"
   }
 }
 
 ---
 
-POST https://jobs.googleapis.com/v4/projects/${projectId}/tenants/mock-default-tenant-id/companies?%24alt=json%3Benum-encoding%3Dint
+POST https://jobs.googleapis.com/v4/projects/${projectId}/tenants/0eb6d815-6627-4fc6-8094-2b4ea6d5c4d1/companies?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
-X-Goog-Request-Params: parent=projects%2F${projectId}%2Ftenants%2Fmock-default-tenant-id
+X-Goog-Request-Params: parent=projects%2F${projectId}%2Ftenants%2F0eb6d815-6627-4fc6-8094-2b4ea6d5c4d1
 
 {
   "displayName": "Minimal Test Company",
-  "externalId": "min-ext-id-${uniqueId}",
-  "name": "projects/${projectId}/tenants/mock-default-tenant-id/companies/ctsco-min-${uniqueId}"
+  "externalId": "min-ext-id-${uniqueId}"
 }
 
 200 OK
 Content-Type: application/json
 
 {
-  "derivedInfo": {},
   "displayName": "Minimal Test Company",
   "externalId": "min-ext-id-${uniqueId}",
-  "name": "projects/${projectId}/tenants/mock-default-tenant-id/companies/mock-company-id-min-ext-id-${uniqueId}"
+  "name": "projects/${projectId}/tenants/0eb6d815-6627-4fc6-8094-2b4ea6d5c4d1/companies/a72e5a6a-fb9f-41b9-b682-b0eeaff9a527"
 }
 
 ---
 
-GET https://jobs.googleapis.com/v4/projects/${projectId}/tenants/mock-default-tenant-id/companies/mock-company-id-min-ext-id-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+# Phase: DELETE
+GET https://jobs.googleapis.com/v4/projects/${projectId}/tenants/0eb6d815-6627-4fc6-8094-2b4ea6d5c4d1/companies/a72e5a6a-fb9f-41b9-b682-b0eeaff9a527?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
-X-Goog-Request-Params: name=projects%2F${projectId}%2Ftenants%2Fmock-default-tenant-id%2Fcompanies%2Fmock-company-id-min-ext-id-${uniqueId}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Ftenants%2F0eb6d815-6627-4fc6-8094-2b4ea6d5c4d1%2Fcompanies%2Fa72e5a6a-fb9f-41b9-b682-b0eeaff9a527
 
 200 OK
 Content-Type: application/json
 
 {
-  "derivedInfo": {},
   "displayName": "Minimal Test Company",
   "externalId": "min-ext-id-${uniqueId}",
-  "name": "projects/${projectId}/tenants/mock-default-tenant-id/companies/mock-company-id-min-ext-id-${uniqueId}"
+  "name": "projects/${projectId}/tenants/0eb6d815-6627-4fc6-8094-2b4ea6d5c4d1/companies/a72e5a6a-fb9f-41b9-b682-b0eeaff9a527"
 }
 
 ---
 
-DELETE https://jobs.googleapis.com/v4/projects/${projectId}/tenants/mock-default-tenant-id/companies/mock-company-id-min-ext-id-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+DELETE https://jobs.googleapis.com/v4/projects/${projectId}/tenants/0eb6d815-6627-4fc6-8094-2b4ea6d5c4d1/companies/a72e5a6a-fb9f-41b9-b682-b0eeaff9a527?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
-X-Goog-Request-Params: name=projects%2F${projectId}%2Ftenants%2Fmock-default-tenant-id%2Fcompanies%2Fmock-company-id-min-ext-id-${uniqueId}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Ftenants%2F0eb6d815-6627-4fc6-8094-2b4ea6d5c4d1%2Fcompanies%2Fa72e5a6a-fb9f-41b9-b682-b0eeaff9a527
+
+200 OK
+Content-Type: application/json
+
+{}
+
+---
+
+GET https://jobs.googleapis.com/v4/projects/${projectId}/tenants/0eb6d815-6627-4fc6-8094-2b4ea6d5c4d1?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Ftenants%2F0eb6d815-6627-4fc6-8094-2b4ea6d5c4d1
+
+200 OK
+Content-Type: application/json
+
+{
+  "externalId": "co-min-ext-id-${uniqueId}",
+  "name": "projects/${projectId}/tenants/0eb6d815-6627-4fc6-8094-2b4ea6d5c4d1"
+}
+
+---
+
+DELETE https://jobs.googleapis.com/v4/projects/${projectId}/tenants/0eb6d815-6627-4fc6-8094-2b4ea6d5c4d1?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Ftenants%2F0eb6d815-6627-4fc6-8094-2b4ea6d5c4d1
 
 200 OK
 Content-Type: application/json

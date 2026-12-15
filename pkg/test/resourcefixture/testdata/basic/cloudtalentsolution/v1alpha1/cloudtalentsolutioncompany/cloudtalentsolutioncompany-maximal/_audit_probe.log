@@ -1,0 +1,42 @@
+GET https://jobs.googleapis.com/v4/projects/${projectId}/tenants/3a1b0ed4-dc2b-4f16-831b-e600bfdb4eb0/companies/8b64177d-9baf-49fb-a2f4-b085bf078b78?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "careerSiteUri": "https://example-updated.com/careers",
+  "derivedInfo": {
+    "headquartersLocation": {
+      "latLng": {
+        "latitude": 40.7414688,
+        "longitude": -74.0033873
+      },
+      "locationType": 10,
+      "postalAddress": {
+        "addressLines": [
+          "111 8th Ave, New York, NY 10011, USA"
+        ],
+        "administrativeArea": "NY",
+        "locality": "New York",
+        "postalCode": "10011",
+        "regionCode": "US",
+        "sublocality": "Manhattan"
+      },
+      "radiusMiles": 0.00007769624631530384
+    }
+  },
+  "displayName": "Maximal Test Company Updated",
+  "eeoText": "Updated Equal Opportunity Employer",
+  "externalId": "max-ext-id-${uniqueId}",
+  "headquartersAddress": "111 8th Avenue, New York, NY 10011",
+  "imageUri": "https://example-updated.com/logo.png",
+  "keywordSearchableJobCustomAttributes": [
+    "attribute1",
+    "attribute3",
+    "attribute2"
+  ],
+  "name": "projects/${projectId}/tenants/3a1b0ed4-dc2b-4f16-831b-e600bfdb4eb0/companies/8b64177d-9baf-49fb-a2f4-b085bf078b78",
+  "size": 4,
+  "websiteUri": "https://example-updated.com"
+}

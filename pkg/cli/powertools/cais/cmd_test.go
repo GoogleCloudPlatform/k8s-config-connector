@@ -259,6 +259,28 @@ func TestGoldenIdentitiesYamlFiles(t *testing.T) {
 							if extRef, ok, _ := unstructured.NestedString(gu.Object, "status", "externalRef"); ok && extRef != "" {
 								_ = unstructured.SetNestedField(u.Object, extRef, "status", "externalRef")
 							}
+						} else if gu.GetKind() == "CloudTalentSolutionCompany" {
+							if parentName, ok, _ := unstructured.NestedString(gu.Object, "spec", "parentRef", "name"); ok && parentName == u.GetName() {
+								if extRef, ok, _ := unstructured.NestedString(gu.Object, "status", "externalRef"); ok && extRef != "" {
+									if parts := strings.Split(extRef, "/companies/"); len(parts) == 2 {
+										_ = unstructured.SetNestedField(u.Object, parts[0], "status", "externalRef")
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+
+			// Inject status.externalRef for CloudTalentSolutionCompany to simulate a reconciled company in static unit tests.
+			if u.GetKind() == "CloudTalentSolutionCompany" && u.GroupVersionKind().Group == "cloudtalentsolution.cnrm.cloud.google.com" {
+				goldens, _ := filepath.Glob(filepath.Join(dir, "_generated_object_*.golden.yaml"))
+				for _, gPath := range goldens {
+					for _, gu := range parseFixtureYAML(t, gPath, gcpProject) {
+						if gu.GetKind() == u.GetKind() && gu.GetName() == u.GetName() {
+							if extRef, ok, _ := unstructured.NestedString(gu.Object, "status", "externalRef"); ok && extRef != "" {
+								_ = unstructured.SetNestedField(u.Object, extRef, "status", "externalRef")
+							}
 						}
 					}
 				}
