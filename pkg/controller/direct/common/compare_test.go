@@ -1829,7 +1829,7 @@ func TestCompareSpecifiedSpec_ListOrderingOptions(t *testing.T) {
 				out.NotificationChannels = append([]string(nil), in.NotificationChannels...)
 			}
 			if in.AlertStrategy != nil {
-				strat := &alertStrategySpec{}
+				strategy := &alertStrategySpec{}
 				for _, cs := range in.AlertStrategy.NotificationChannelStrategy {
 					elem := channelStrategySpec{
 						Names: append([]string(nil), cs.NotificationChannelNames...),
@@ -1838,9 +1838,9 @@ func TestCompareSpecifiedSpec_ListOrderingOptions(t *testing.T) {
 						s := cs.RenotifyInterval.Seconds
 						elem.RenotifySeconds = &s
 					}
-					strat.ChannelStrategies = append(strat.ChannelStrategies, elem)
+					strategy.ChannelStrategies = append(strategy.ChannelStrategies, elem)
 				}
-				out.AlertStrategy = strat
+				out.AlertStrategy = strategy
 			}
 			for _, c := range in.Conditions {
 				cond := alertCondSpec{DisplayName: direct.LazyPtr(c.DisplayName)}
@@ -1859,7 +1859,7 @@ func TestCompareSpecifiedSpec_ListOrderingOptions(t *testing.T) {
 				NotificationChannels: append([]string(nil), in.NotificationChannels...),
 			}
 			if in.AlertStrategy != nil {
-				strat := &monitoringpb.AlertPolicy_AlertStrategy{}
+				strategy := &monitoringpb.AlertPolicy_AlertStrategy{}
 				for _, cs := range in.AlertStrategy.ChannelStrategies {
 					elem := &monitoringpb.AlertPolicy_AlertStrategy_NotificationChannelStrategy{
 						NotificationChannelNames: append([]string(nil), cs.Names...),
@@ -1867,9 +1867,9 @@ func TestCompareSpecifiedSpec_ListOrderingOptions(t *testing.T) {
 					if cs.RenotifySeconds != nil {
 						elem.RenotifyInterval = &durationpb.Duration{Seconds: *cs.RenotifySeconds}
 					}
-					strat.NotificationChannelStrategy = append(strat.NotificationChannelStrategy, elem)
+					strategy.NotificationChannelStrategy = append(strategy.NotificationChannelStrategy, elem)
 				}
-				out.AlertStrategy = strat
+				out.AlertStrategy = strategy
 			}
 			for _, c := range in.Conditions {
 				cond := &monitoringpb.AlertPolicy_Condition{
