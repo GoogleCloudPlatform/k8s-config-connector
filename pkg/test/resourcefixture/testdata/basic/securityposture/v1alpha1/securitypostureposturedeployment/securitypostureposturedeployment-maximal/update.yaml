@@ -12,4 +12,4 @@ spec:
   postureRevisionID: 337f68a9
   description: "Updated maximal posture deployment description"
   annotations:
-    env: updated
+    env: test
