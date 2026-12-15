@@ -14,7 +14,8 @@ spec:
     ips:
     - 1.2.3.4
     metadata:
-      name: CONFIGURABLE_BAD_IP
+      description: Minimal custom configurable bad IP module
+      severity: LOW
   displayName: Updated Minimal Event Threat Detection Custom Module
   enablementState: ENABLED
   location: global
@@ -28,8 +29,7 @@ status:
     reason: UpToDate
     status: "True"
     type: Ready
-  externalRef: organizations/${organizationID}/locations/global/eventThreatDetectionCustomModules/7688692171240737
+  externalRef: organizations/${organizationID}/locations/global/eventThreatDetectionCustomModules/5426293852076709634
   observedGeneration: 2
   observedState:
-    lastEditor: mock-editor@google.com
     updateTime: "1970-01-01T00:00:00Z"
