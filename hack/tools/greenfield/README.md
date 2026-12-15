@@ -4,6 +4,14 @@ This tool calculates the coverage of Google Cloud Platform (GCP) resources in Ku
 
 It is used to identify gaps in resource coverage and prioritize the "easiest" next resources to implement using the direct reconciliation model.
 
+The script can generate metadata across three scopes (all using the same modern rule set):
+
+1. **GCP-only resources in `googleapis`** (`--googleapis-gcp-only`, alias `--gcp-only`) → `gcp_resources_all.{json,csv}`, `gcp_resources_unsupported.{csv,json}`
+2. **All `googleapis` resources** (`--googleapis`, including `Other Google APIs` dropped as `non-gcp`) → `googleapis_resources_all.{json,csv}`
+3. **All `googleapis` resources + GCP resources not declared/pushed to `googleapis` but supported by KCC** (`--manageability`) → `manageability_list.{json,csv}`
+
+Any combination of these three flags can be passed together to write all requested outputs in a single pass.
+
 ## Features
 
 - **SHA-based Analysis**: Compare specific versions of both `googleapis` and `k8s-config-connector`.
@@ -16,7 +24,7 @@ It is used to identify gaps in resource coverage and prioritize the "easiest" ne
 
 ```bash
 python3 hack/tools/greenfield/calculate_coverage.py <googleapis_sha> <kcc_sha> [k] [--update-gap] [--resources-list] \
-    [--manageability] [--gcp-only] [--googleapis-repo PATH] [--output-dir DIR] [--no-fetch-pins]
+    [--manageability] [--googleapis] [--googleapis-gcp-only] [--googleapis-repo PATH] [--output-dir DIR] [--no-fetch-pins]
 ```
 
 ### Parameters
@@ -26,12 +34,14 @@ python3 hack/tools/greenfield/calculate_coverage.py <googleapis_sha> <kcc_sha> [
 - `[k]`: (Optional) The number of top manageable resources to list. Defaults to 10.
 - `--update-gap`: (Optional) If provided, updates the `gap_analysis.txt` file with the coverage snapshot.
 - `--resources-list`: (Optional) If provided, outputs a full structured list of all resources with their layer and CRUD status to `resources_list.json`.
-- `--manageability`: (Optional, needs further cleanup — prefer `--gcp-only` for GCP coverage) Classifies every googleapis resource (including `Other Google APIs` and synthetic `No googleapis resource` KCC-only rows) and writes `manageability_list.json` and `manageability_list.csv`. Requires `protoc`. When it's the only output flag, the legacy analysis is skipped.
-- `--gcp-only`: (Optional) Standalone `protoc`-based classification mode scoped strictly to Google Cloud resources defined in `googleapis` (excluding `Other Google APIs`, synthetic `No googleapis resource` KCC-only rows, and dirty duplicate/foreign proto declarations). Takes precedence over `--manageability` and writes four outputs without touching `manageability_list.{json,csv}`:
+- `--manageability`: (Optional) Classifies all real `googleapis` resources (deduplicated Google Cloud + `Other Google APIs` dropped with `drop_reason='non-gcp'`) plus other KCC-only GCP resources (`No googleapis resource` rows), using the modern rule set (no legacy `skip-list`, `example-api`, or `policy_exclusions`). Writes `manageability_list.json` and `manageability_list.csv`. Requires `protoc`.
+- `--googleapis`: (Optional) Classifies all real `googleapis` resources using the modern rule set (deduplicated Google Cloud + `Other Google APIs` dropped with `drop_reason='non-gcp'`, excluding synthetic KCC-only rows) and writes `googleapis_resources_all.{json,csv}`. Requires `protoc`.
+- `--googleapis-gcp-only` (alias: `--gcp-only`): (Optional) Classifies strictly deduplicated Google Cloud resources defined in `googleapis` (excluding `Other Google APIs`, synthetic KCC-only rows, and dirty duplicate/foreign proto declarations) and writes four outputs:
   - `gcp_resources_all.json` / `gcp_resources_all.csv`: every deduplicated Google Cloud resource in `googleapis` with all decision/drop rules applied (`meta.gcp_resources` summarizes counts and `removed_duplicate_rows`).
   - `gcp_resources_unsupported.csv` / `gcp_resources_unsupported.json`: compact 5-column list (`resource_type`, `kind`, `service`, `kcc_status`, `decision`) of unreleased `In-Scope (Tier 1)` and `In-Scope (Tier 2)` Google Cloud resources, where `kcc_status` is `net-new` or `in progress`.
+  - Any combination of `--manageability`, `--googleapis`, and `--googleapis-gcp-only` can be passed together to generate all requested outputs in a single `protoc` + classification pass.
 - `--googleapis-repo PATH`: (Optional) Use an existing local googleapis clone (for example `.build/third_party/googleapis`) instead of cloning into `$TMPDIR/kcc_coverage`. The protos are exported with `git archive`, so the clone's checkout isn't modified. The commit must already be fetched.
-- `--output-dir DIR`: (Optional) Directory to write the `--gcp-only` or `--manageability` JSON/CSV files. Defaults to this script's directory.
+- `--output-dir DIR`: (Optional) Directory to write the `--manageability`, `--googleapis`, or `--googleapis-gcp-only` JSON/CSV files. Defaults to this script's directory.
 - `--no-fetch-pins`: (Optional) Don't fetch missing googleapis pin commits. The output is then incomplete for the pin columns, and the skipped pins are listed in the JSON `meta`.
 
 ### Example
