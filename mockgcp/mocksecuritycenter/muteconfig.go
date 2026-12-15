@@ -105,7 +105,7 @@ func (s *SecurityCenterServer) CreateMuteConfig(ctx context.Context, req *pb.Cre
 	obj.Name = fqn
 	obj.CreateTime = timestamppb.Now()
 	obj.UpdateTime = timestamppb.Now()
-	obj.MostRecentEditor = "mock-editor@gcp-mock.iam.gserviceaccount.com"
+	obj.MostRecentEditor = "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com"
 
 	// STATIC is 1, DYNAMIC is 2. STATIC by default.
 	if obj.Type == pb.MuteConfig_MUTE_CONFIG_TYPE_UNSPECIFIED {
@@ -161,6 +161,7 @@ func (s *SecurityCenterServer) UpdateMuteConfig(ctx context.Context, req *pb.Upd
 	}
 
 	obj.UpdateTime = timestamppb.Now()
+	obj.MostRecentEditor = "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com"
 
 	if err := s.storage.Update(ctx, fqn, obj); err != nil {
 		return nil, err

@@ -1,0 +1,15 @@
+GET https://securitycenter.googleapis.com/v1/organizations/${organizationID}/muteConfigs/scmuteconfig-max-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "description": "Updated Maximal SecurityCenterMuteConfig description",
+  "filter": "category = \"VULNERABILITY\" AND severity = \"MEDIUM\"",
+  "mostRecentEditor": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
+  "name": "organizations/${organizationID}/muteConfigs/scmuteconfig-max-${uniqueId}",
+  "type": 1,
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
