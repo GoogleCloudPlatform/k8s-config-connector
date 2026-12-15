@@ -832,7 +832,8 @@ X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Feurope-west1
   "availabilityType": 2,
   "clientConnectionConfig": {
     "sslConfig": {
-      "sslMode": 5
+      "caSource": 1,
+      "sslMode": 4
     }
   },
   "instanceType": 1,
@@ -902,7 +903,7 @@ X-Xss-Protection: 0
     "availabilityType": "REGIONAL",
     "clientConnectionConfig": {
       "sslConfig": {
-        "sslMode": "ENCRYPTED_ONLY"
+        "sslMode": "ALLOW_UNENCRYPTED_AND_ENCRYPTED"
       }
     },
     "createTime": "2024-04-01T12:34:56.123456Z",
@@ -972,7 +973,7 @@ X-Xss-Protection: 0
   "availabilityType": 2,
   "clientConnectionConfig": {
     "sslConfig": {
-      "sslMode": 5
+      "sslMode": 4
     }
   },
   "createTime": "2024-04-01T12:34:56.123456Z",
@@ -1021,7 +1022,7 @@ X-Xss-Protection: 0
 
 ---
 
-PATCH https://alloydb.googleapis.com/v1beta/projects/${projectId}/locations/europe-west1/clusters/alloydbcluster-${uniqueId}/instances/alloydbinstance-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=clientConnectionConfig.requireConnectors
+PATCH https://alloydb.googleapis.com/v1beta/projects/${projectId}/locations/europe-west1/clusters/alloydbcluster-${uniqueId}/instances/alloydbinstance-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=clientConnectionConfig.requireConnectors%2CclientConnectionConfig.sslConfig.sslMode
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 X-Goog-Request-Params: instance.name=projects%2F${projectId}%2Flocations%2Feurope-west1%2Fclusters%2Falloydbcluster-${uniqueId}%2Finstances%2Falloydbinstance-${uniqueId}
@@ -1031,6 +1032,7 @@ X-Goog-Request-Params: instance.name=projects%2F${projectId}%2Flocations%2Feurop
   "clientConnectionConfig": {
     "requireConnectors": true,
     "sslConfig": {
+      "caSource": 1,
       "sslMode": 5
     }
   },
@@ -1085,7 +1087,7 @@ X-Xss-Protection: 0
   "availabilityType": 2,
   "clientConnectionConfig": {
     "sslConfig": {
-      "sslMode": 5
+      "sslMode": 4
     }
   },
   "createTime": "2024-04-01T12:34:56.123456Z",
@@ -1134,7 +1136,7 @@ X-Xss-Protection: 0
 
 ---
 
-PATCH https://alloydb.googleapis.com/v1beta/projects/${projectId}/locations/europe-west1/clusters/alloydbcluster-${uniqueId}/instances/alloydbinstance-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=clientConnectionConfig.requireConnectors
+PATCH https://alloydb.googleapis.com/v1beta/projects/${projectId}/locations/europe-west1/clusters/alloydbcluster-${uniqueId}/instances/alloydbinstance-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=clientConnectionConfig.requireConnectors%2CclientConnectionConfig.sslConfig.sslMode
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 X-Goog-Request-Params: instance.name=projects%2F${projectId}%2Flocations%2Feurope-west1%2Fclusters%2Falloydbcluster-${uniqueId}%2Finstances%2Falloydbinstance-${uniqueId}
@@ -1144,6 +1146,7 @@ X-Goog-Request-Params: instance.name=projects%2F${projectId}%2Flocations%2Feurop
   "clientConnectionConfig": {
     "requireConnectors": true,
     "sslConfig": {
+      "caSource": 1,
       "sslMode": 5
     }
   },
@@ -1198,7 +1201,7 @@ X-Xss-Protection: 0
   "availabilityType": 2,
   "clientConnectionConfig": {
     "sslConfig": {
-      "sslMode": 5
+      "sslMode": 4
     }
   },
   "createTime": "2024-04-01T12:34:56.123456Z",
@@ -1247,7 +1250,7 @@ X-Xss-Protection: 0
 
 ---
 
-PATCH https://alloydb.googleapis.com/v1beta/projects/${projectId}/locations/europe-west1/clusters/alloydbcluster-${uniqueId}/instances/alloydbinstance-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=clientConnectionConfig.requireConnectors
+PATCH https://alloydb.googleapis.com/v1beta/projects/${projectId}/locations/europe-west1/clusters/alloydbcluster-${uniqueId}/instances/alloydbinstance-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=clientConnectionConfig.requireConnectors%2CclientConnectionConfig.sslConfig.sslMode
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 X-Goog-Request-Params: instance.name=projects%2F${projectId}%2Flocations%2Feurope-west1%2Fclusters%2Falloydbcluster-${uniqueId}%2Finstances%2Falloydbinstance-${uniqueId}
@@ -1257,6 +1260,7 @@ X-Goog-Request-Params: instance.name=projects%2F${projectId}%2Flocations%2Feurop
   "clientConnectionConfig": {
     "requireConnectors": true,
     "sslConfig": {
+      "caSource": 1,
       "sslMode": 5
     }
   },
@@ -1311,7 +1315,7 @@ X-Xss-Protection: 0
   "availabilityType": 2,
   "clientConnectionConfig": {
     "sslConfig": {
-      "sslMode": 5
+      "sslMode": 4
     }
   },
   "createTime": "2024-04-01T12:34:56.123456Z",
@@ -1360,7 +1364,7 @@ X-Xss-Protection: 0
 
 ---
 
-PATCH https://alloydb.googleapis.com/v1beta/projects/${projectId}/locations/europe-west1/clusters/alloydbcluster-${uniqueId}/instances/alloydbinstance-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=clientConnectionConfig.requireConnectors
+PATCH https://alloydb.googleapis.com/v1beta/projects/${projectId}/locations/europe-west1/clusters/alloydbcluster-${uniqueId}/instances/alloydbinstance-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=clientConnectionConfig.requireConnectors%2CclientConnectionConfig.sslConfig.sslMode
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 X-Goog-Request-Params: instance.name=projects%2F${projectId}%2Flocations%2Feurope-west1%2Fclusters%2Falloydbcluster-${uniqueId}%2Finstances%2Falloydbinstance-${uniqueId}
@@ -1370,6 +1374,7 @@ X-Goog-Request-Params: instance.name=projects%2F${projectId}%2Flocations%2Feurop
   "clientConnectionConfig": {
     "requireConnectors": true,
     "sslConfig": {
+      "caSource": 1,
       "sslMode": 5
     }
   },
@@ -1424,7 +1429,7 @@ X-Xss-Protection: 0
   "availabilityType": 2,
   "clientConnectionConfig": {
     "sslConfig": {
-      "sslMode": 5
+      "sslMode": 4
     }
   },
   "createTime": "2024-04-01T12:34:56.123456Z",
@@ -1473,7 +1478,7 @@ X-Xss-Protection: 0
 
 ---
 
-PATCH https://alloydb.googleapis.com/v1beta/projects/${projectId}/locations/europe-west1/clusters/alloydbcluster-${uniqueId}/instances/alloydbinstance-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=clientConnectionConfig.requireConnectors
+PATCH https://alloydb.googleapis.com/v1beta/projects/${projectId}/locations/europe-west1/clusters/alloydbcluster-${uniqueId}/instances/alloydbinstance-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=clientConnectionConfig.requireConnectors%2CclientConnectionConfig.sslConfig.sslMode
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 X-Goog-Request-Params: instance.name=projects%2F${projectId}%2Flocations%2Feurope-west1%2Fclusters%2Falloydbcluster-${uniqueId}%2Finstances%2Falloydbinstance-${uniqueId}
@@ -1483,6 +1488,7 @@ X-Goog-Request-Params: instance.name=projects%2F${projectId}%2Flocations%2Feurop
   "clientConnectionConfig": {
     "requireConnectors": true,
     "sslConfig": {
+      "caSource": 1,
       "sslMode": 5
     }
   },
@@ -1537,7 +1543,7 @@ X-Xss-Protection: 0
   "availabilityType": 2,
   "clientConnectionConfig": {
     "sslConfig": {
-      "sslMode": 5
+      "sslMode": 4
     }
   },
   "createTime": "2024-04-01T12:34:56.123456Z",
@@ -1586,7 +1592,7 @@ X-Xss-Protection: 0
 
 ---
 
-PATCH https://alloydb.googleapis.com/v1beta/projects/${projectId}/locations/europe-west1/clusters/alloydbcluster-${uniqueId}/instances/alloydbinstance-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=clientConnectionConfig.requireConnectors
+PATCH https://alloydb.googleapis.com/v1beta/projects/${projectId}/locations/europe-west1/clusters/alloydbcluster-${uniqueId}/instances/alloydbinstance-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=clientConnectionConfig.requireConnectors%2CclientConnectionConfig.sslConfig.sslMode
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 X-Goog-Request-Params: instance.name=projects%2F${projectId}%2Flocations%2Feurope-west1%2Fclusters%2Falloydbcluster-${uniqueId}%2Finstances%2Falloydbinstance-${uniqueId}
@@ -1596,6 +1602,7 @@ X-Goog-Request-Params: instance.name=projects%2F${projectId}%2Flocations%2Feurop
   "clientConnectionConfig": {
     "requireConnectors": true,
     "sslConfig": {
+      "caSource": 1,
       "sslMode": 5
     }
   },
@@ -1650,7 +1657,7 @@ X-Xss-Protection: 0
   "availabilityType": 2,
   "clientConnectionConfig": {
     "sslConfig": {
-      "sslMode": 5
+      "sslMode": 4
     }
   },
   "createTime": "2024-04-01T12:34:56.123456Z",
@@ -1699,7 +1706,7 @@ X-Xss-Protection: 0
 
 ---
 
-PATCH https://alloydb.googleapis.com/v1beta/projects/${projectId}/locations/europe-west1/clusters/alloydbcluster-${uniqueId}/instances/alloydbinstance-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=clientConnectionConfig.requireConnectors
+PATCH https://alloydb.googleapis.com/v1beta/projects/${projectId}/locations/europe-west1/clusters/alloydbcluster-${uniqueId}/instances/alloydbinstance-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=clientConnectionConfig.requireConnectors%2CclientConnectionConfig.sslConfig.sslMode
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 X-Goog-Request-Params: instance.name=projects%2F${projectId}%2Flocations%2Feurope-west1%2Fclusters%2Falloydbcluster-${uniqueId}%2Finstances%2Falloydbinstance-${uniqueId}
@@ -1709,6 +1716,7 @@ X-Goog-Request-Params: instance.name=projects%2F${projectId}%2Flocations%2Feurop
   "clientConnectionConfig": {
     "requireConnectors": true,
     "sslConfig": {
+      "caSource": 1,
       "sslMode": 5
     }
   },
@@ -1763,7 +1771,7 @@ X-Xss-Protection: 0
   "availabilityType": 2,
   "clientConnectionConfig": {
     "sslConfig": {
-      "sslMode": 5
+      "sslMode": 4
     }
   },
   "createTime": "2024-04-01T12:34:56.123456Z",
@@ -1812,7 +1820,7 @@ X-Xss-Protection: 0
 
 ---
 
-PATCH https://alloydb.googleapis.com/v1beta/projects/${projectId}/locations/europe-west1/clusters/alloydbcluster-${uniqueId}/instances/alloydbinstance-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=clientConnectionConfig.requireConnectors
+PATCH https://alloydb.googleapis.com/v1beta/projects/${projectId}/locations/europe-west1/clusters/alloydbcluster-${uniqueId}/instances/alloydbinstance-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=clientConnectionConfig.requireConnectors%2CclientConnectionConfig.sslConfig.sslMode
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 X-Goog-Request-Params: instance.name=projects%2F${projectId}%2Flocations%2Feurope-west1%2Fclusters%2Falloydbcluster-${uniqueId}%2Finstances%2Falloydbinstance-${uniqueId}
@@ -1822,6 +1830,7 @@ X-Goog-Request-Params: instance.name=projects%2F${projectId}%2Flocations%2Feurop
   "clientConnectionConfig": {
     "requireConnectors": true,
     "sslConfig": {
+      "caSource": 1,
       "sslMode": 5
     }
   },
@@ -1876,7 +1885,7 @@ X-Xss-Protection: 0
   "availabilityType": 2,
   "clientConnectionConfig": {
     "sslConfig": {
-      "sslMode": 5
+      "sslMode": 4
     }
   },
   "createTime": "2024-04-01T12:34:56.123456Z",
@@ -1925,7 +1934,7 @@ X-Xss-Protection: 0
 
 ---
 
-PATCH https://alloydb.googleapis.com/v1beta/projects/${projectId}/locations/europe-west1/clusters/alloydbcluster-${uniqueId}/instances/alloydbinstance-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=clientConnectionConfig.requireConnectors
+PATCH https://alloydb.googleapis.com/v1beta/projects/${projectId}/locations/europe-west1/clusters/alloydbcluster-${uniqueId}/instances/alloydbinstance-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=clientConnectionConfig.requireConnectors%2CclientConnectionConfig.sslConfig.sslMode
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 X-Goog-Request-Params: instance.name=projects%2F${projectId}%2Flocations%2Feurope-west1%2Fclusters%2Falloydbcluster-${uniqueId}%2Finstances%2Falloydbinstance-${uniqueId}
@@ -1935,6 +1944,7 @@ X-Goog-Request-Params: instance.name=projects%2F${projectId}%2Flocations%2Feurop
   "clientConnectionConfig": {
     "requireConnectors": true,
     "sslConfig": {
+      "caSource": 1,
       "sslMode": 5
     }
   },
@@ -1989,7 +1999,7 @@ X-Xss-Protection: 0
   "availabilityType": 2,
   "clientConnectionConfig": {
     "sslConfig": {
-      "sslMode": 5
+      "sslMode": 4
     }
   },
   "createTime": "2024-04-01T12:34:56.123456Z",
@@ -2038,7 +2048,7 @@ X-Xss-Protection: 0
 
 ---
 
-PATCH https://alloydb.googleapis.com/v1beta/projects/${projectId}/locations/europe-west1/clusters/alloydbcluster-${uniqueId}/instances/alloydbinstance-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=clientConnectionConfig.requireConnectors
+PATCH https://alloydb.googleapis.com/v1beta/projects/${projectId}/locations/europe-west1/clusters/alloydbcluster-${uniqueId}/instances/alloydbinstance-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=clientConnectionConfig.requireConnectors%2CclientConnectionConfig.sslConfig.sslMode
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 X-Goog-Request-Params: instance.name=projects%2F${projectId}%2Flocations%2Feurope-west1%2Fclusters%2Falloydbcluster-${uniqueId}%2Finstances%2Falloydbinstance-${uniqueId}
@@ -2048,6 +2058,7 @@ X-Goog-Request-Params: instance.name=projects%2F${projectId}%2Flocations%2Feurop
   "clientConnectionConfig": {
     "requireConnectors": true,
     "sslConfig": {
+      "caSource": 1,
       "sslMode": 5
     }
   },
@@ -2608,7 +2619,7 @@ X-Xss-Protection: 0
     }
   },
   "certificateAuthorityInfo": {
-    "rootCaCert": "-----BEGIN CERTIFICATE-----\nMIICRjCCAe2gAwIBAgIUAOVIV89IJ/fO0q2KQwi7beuIpWcwCgYIKoZIzj0EAwIw\ncTELMAkGA1UEBhMCVVMxCzAJBgNVBAgTAkNBMRIwEAYDVQQHEwlTdW5ueXZhbGUx\nEzARBgNVBAoTCkdvb2dsZSBMTEMxFTATBgNVBAsTDEdvb2dsZSBDbG91ZDEVMBMG\nA1UEAxMMcm9vdC5hbGxveWRiMB4XDTI2MTIxNDA1MjczMVoXDTM2MTIxNDA1Mjcz\nMFowcTELMAkGA1UEBhMCVVMxCzAJBgNVBAgTAkNBMRIwEAYDVQQHEwlTdW5ueXZh\nbGUxEzARBgNVBAoTCkdvb2dsZSBMTEMxFTATBgNVBAsTDEdvb2dsZSBDbG91ZDEV\nMBMGA1UEAxMMcm9vdC5hbGxveWRiMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE\ntUubUoJxQVdX1dFwgUcOZ1WIC/au0z5sZkBRU3jfbsz+KXT+48pyt1NhzrO0lFOF\nDXxAUAIefNHXbXXXpQ+aWKNjMGEwDgYDVR0PAQH/BAQDAgEGMA8GA1UdEwEB/wQF\nMAMBAf8wHQYDVR0OBBYEFAvNKuJAJXLDH7ALHqnPhjMlpaZtMB8GA1UdIwQYMBaA\nFAvNKuJAJXLDH7ALHqnPhjMlpaZtMAoGCCqGSM49BAMCA0cAMEQCIHGm86g1bQwy\ndCItYqETCZ7skdlvGwRZsYBo1YnT065QAiBSkg7xyptJJYkVPEgsyiaLUSUE44SI\nEkJV0pxANVgQWQ==\n-----END CERTIFICATE-----\n"
+    "rootCaCert": "-----BEGIN CERTIFICATE-----\nMIICRzCCAe2gAwIBAgIUAPzz0rFtiUz4ogHnrsaDaA7VsEEwCgYIKoZIzj0EAwIw\ncTELMAkGA1UEBhMCVVMxCzAJBgNVBAgTAkNBMRIwEAYDVQQHEwlTdW5ueXZhbGUx\nEzARBgNVBAoTCkdvb2dsZSBMTEMxFTATBgNVBAsTDEdvb2dsZSBDbG91ZDEVMBMG\nA1UEAxMMcm9vdC5hbGxveWRiMB4XDTI2MTIxNTIzMzEwNFoXDTM2MTIxNTIzMzEw\nM1owcTELMAkGA1UEBhMCVVMxCzAJBgNVBAgTAkNBMRIwEAYDVQQHEwlTdW5ueXZh\nbGUxEzARBgNVBAoTCkdvb2dsZSBMTEMxFTATBgNVBAsTDEdvb2dsZSBDbG91ZDEV\nMBMGA1UEAxMMcm9vdC5hbGxveWRiMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE\nP96NrnstgTCx7hMwbK9D1ctzOpkhYPbZ5kwp9AILEbhX/eaNJGkc2KoUqiq9ZUBf\njV00US6AEKHvXxECJfpNN6NjMGEwDgYDVR0PAQH/BAQDAgEGMA8GA1UdEwEB/wQF\nMAMBAf8wHQYDVR0OBBYEFBVTMI8rjboUgfyRY+f39BBFC9jLMB8GA1UdIwQYMBaA\nFBVTMI8rjboUgfyRY+f39BBFC9jLMAoGCCqGSM49BAMCA0gAMEUCIQDavgyCGdcf\nEY3HUrGNzQIGaDWxjUzuqJ3Hoa4+araE1AIgVY2RIqzjU8gwU4vTDsFatc08vMLH\n8CECUlP858WH6pU=\n-----END CERTIFICATE-----\n"
   },
   "clusterType": "PRIMARY",
   "continuousBackupConfig": {

@@ -30,10 +30,10 @@ X-Gfe-Server: ESF
       "importCustomRoutes": false,
       "importSubnetRoutesWithPublicIp": false,
       "name": "servicenetworking-googleapis-com",
-      "network": "https://www.googleapis.com/compute/beta/projects/w2e08ad9848214d12p-tp/global/networks/servicenetworking",
+      "network": "https://www.googleapis.com/compute/beta/projects/b2ff2367daf728871p-tp/global/networks/servicenetworking",
       "stackType": "IPV4_ONLY",
       "state": "ACTIVE",
-      "stateDetails": "[2026-12-13T21:28:04.452-08:00]: Connected.",
+      "stateDetails": "[2026-12-15T15:31:35.982-08:00]: Connected.",
       "updateStrategy": "INDEPENDENT"
     }
   ],
@@ -75,7 +75,7 @@ X-Gfe-Server: ESF
     }
   },
   "certificateAuthorityInfo": {
-    "rootCaCert": "-----BEGIN CERTIFICATE-----\nMIICRjCCAe2gAwIBAgIUAOVIV89IJ/fO0q2KQwi7beuIpWcwCgYIKoZIzj0EAwIw\ncTELMAkGA1UEBhMCVVMxCzAJBgNVBAgTAkNBMRIwEAYDVQQHEwlTdW5ueXZhbGUx\nEzARBgNVBAoTCkdvb2dsZSBMTEMxFTATBgNVBAsTDEdvb2dsZSBDbG91ZDEVMBMG\nA1UEAxMMcm9vdC5hbGxveWRiMB4XDTI2MTIxNDA1MjczMVoXDTM2MTIxNDA1Mjcz\nMFowcTELMAkGA1UEBhMCVVMxCzAJBgNVBAgTAkNBMRIwEAYDVQQHEwlTdW5ueXZh\nbGUxEzARBgNVBAoTCkdvb2dsZSBMTEMxFTATBgNVBAsTDEdvb2dsZSBDbG91ZDEV\nMBMGA1UEAxMMcm9vdC5hbGxveWRiMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE\ntUubUoJxQVdX1dFwgUcOZ1WIC/au0z5sZkBRU3jfbsz+KXT+48pyt1NhzrO0lFOF\nDXxAUAIefNHXbXXXpQ+aWKNjMGEwDgYDVR0PAQH/BAQDAgEGMA8GA1UdEwEB/wQF\nMAMBAf8wHQYDVR0OBBYEFAvNKuJAJXLDH7ALHqnPhjMlpaZtMB8GA1UdIwQYMBaA\nFAvNKuJAJXLDH7ALHqnPhjMlpaZtMAoGCCqGSM49BAMCA0cAMEQCIHGm86g1bQwy\ndCItYqETCZ7skdlvGwRZsYBo1YnT065QAiBSkg7xyptJJYkVPEgsyiaLUSUE44SI\nEkJV0pxANVgQWQ==\n-----END CERTIFICATE-----\n"
+    "rootCaCert": "-----BEGIN CERTIFICATE-----\nMIICRzCCAe2gAwIBAgIUAPzz0rFtiUz4ogHnrsaDaA7VsEEwCgYIKoZIzj0EAwIw\ncTELMAkGA1UEBhMCVVMxCzAJBgNVBAgTAkNBMRIwEAYDVQQHEwlTdW5ueXZhbGUx\nEzARBgNVBAoTCkdvb2dsZSBMTEMxFTATBgNVBAsTDEdvb2dsZSBDbG91ZDEVMBMG\nA1UEAxMMcm9vdC5hbGxveWRiMB4XDTI2MTIxNTIzMzEwNFoXDTM2MTIxNTIzMzEw\nM1owcTELMAkGA1UEBhMCVVMxCzAJBgNVBAgTAkNBMRIwEAYDVQQHEwlTdW5ueXZh\nbGUxEzARBgNVBAoTCkdvb2dsZSBMTEMxFTATBgNVBAsTDEdvb2dsZSBDbG91ZDEV\nMBMGA1UEAxMMcm9vdC5hbGxveWRiMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE\nP96NrnstgTCx7hMwbK9D1ctzOpkhYPbZ5kwp9AILEbhX/eaNJGkc2KoUqiq9ZUBf\njV00US6AEKHvXxECJfpNN6NjMGEwDgYDVR0PAQH/BAQDAgEGMA8GA1UdEwEB/wQF\nMAMBAf8wHQYDVR0OBBYEFBVTMI8rjboUgfyRY+f39BBFC9jLMB8GA1UdIwQYMBaA\nFBVTMI8rjboUgfyRY+f39BBFC9jLMAoGCCqGSM49BAMCA0gAMEUCIQDavgyCGdcf\nEY3HUrGNzQIGaDWxjUzuqJ3Hoa4+araE1AIgVY2RIqzjU8gwU4vTDsFatc08vMLH\n8CECUlP858WH6pU=\n-----END CERTIFICATE-----\n"
   },
   "clusterType": "PRIMARY",
   "continuousBackupConfig": {

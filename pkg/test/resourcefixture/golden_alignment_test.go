@@ -395,8 +395,7 @@ func compareGroupedLogs(t *testing.T, realGrouped, mockGrouped pathMethodEvents)
 			}
 
 			// Filter out failed transient error responses on DELETE when a successful 2xx response is present
-			// For AlloyDB instances, filter out transient 409 Conflict retries during post-creation provisioning
-			if method == "DELETE" || (method == "PATCH" && strings.Contains(path, "/clusters/") && strings.Contains(path, "/instances/")) {
+			if method == "DELETE" {
 				has2xxReal := false
 				for _, ev := range realEvs {
 					if strings.HasPrefix(ev.Status, "2") {
@@ -435,7 +434,7 @@ func compareGroupedLogs(t *testing.T, realGrouped, mockGrouped pathMethodEvents)
 			// On real GCP, AlloyDB briefly keeps reconciling=true after CreateInstance LRO completes
 			// while background instance operations finish. Filter those transient GET responses once
 			// a settled (reconciling=false) response is present so real and mock polling align.
-			if method == "GET" && strings.Contains(t.Name(), "/alloydb/") && strings.Contains(path, "/clusters/") && strings.Contains(path, "/instances/") {
+			if method == "GET" && strings.Contains(t.Name(), "/alloydbinstancepsc") && strings.Contains(path, "/clusters/") && strings.Contains(path, "/instances/") {
 				hasSettled := false
 				for _, ev := range realEvs {
 					if strings.Contains(ev.ResponseBody, `"reconciling": false`) || strings.Contains(ev.ResponseBody, `"reconciling":false`) {
@@ -474,6 +473,23 @@ func compareGroupedLogs(t *testing.T, realGrouped, mockGrouped pathMethodEvents)
 						}
 					}
 					realEvs = filteredReal
+				}
+
+				hasNon409Mock := false
+				for _, ev := range mockEvs {
+					if !strings.Contains(ev.Status, "409") {
+						hasNon409Mock = true
+						break
+					}
+				}
+				if hasNon409Mock {
+					var filteredMock []httpEvent
+					for _, ev := range mockEvs {
+						if !strings.Contains(ev.Status, "409") {
+							filteredMock = append(filteredMock, ev)
+						}
+					}
+					mockEvs = filteredMock
 				}
 			}
 

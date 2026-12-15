@@ -50,11 +50,21 @@ func (s *AlloyDBAdminV1) GetInstance(ctx context.Context, req *pb.GetInstanceReq
 		return nil, err
 	}
 
-	ret := proto.CloneOf(obj)
+	ret := sanitizeInstanceForResponse(obj)
 	if ret.GetPscInstanceConfig() != nil {
 		s.refreshPSCStatus(ctx, name, ret)
 	}
 	return ret, nil
+}
+
+func sanitizeInstanceForResponse(obj *pb.Instance) *pb.Instance {
+	res := proto.Clone(obj).(*pb.Instance)
+	if res.ClientConnectionConfig != nil && res.ClientConnectionConfig.SslConfig != nil {
+		if res.ClientConnectionConfig.SslConfig.CaSource == pb.SslConfig_CA_SOURCE_MANAGED {
+			res.ClientConnectionConfig.SslConfig.CaSource = pb.SslConfig_CA_SOURCE_UNSPECIFIED
+		}
+	}
+	return res
 }
 
 func (s *AlloyDBAdminV1) isClusterPSCEnabled(ctx context.Context, name *instanceName) bool {
@@ -345,7 +355,7 @@ func (s *AlloyDBAdminV1) CreateInstance(ctx context.Context, req *pb.CreateInsta
 
 	metadata := constructOperationMetadata(fqn, "create")
 	return s.operations.StartLRO(ctx, name.ProjectAndLocation(), metadata, func() (proto.Message, error) {
-		result := proto.CloneOf(obj)
+		result := sanitizeInstanceForResponse(obj)
 		metadata.EndTime = timestamppb.Now()
 		return result, nil
 	})
@@ -370,7 +380,7 @@ func (s *AlloyDBAdminV1) CreateSecondaryInstance(ctx context.Context, req *pb.Cr
 
 	metadata := constructOperationMetadata(fqn, "createsecondary")
 	return s.operations.StartLRO(ctx, name.ProjectAndLocation(), metadata, func() (proto.Message, error) {
-		result := proto.CloneOf(obj)
+		result := sanitizeInstanceForResponse(obj)
 		metadata.EndTime = timestamppb.Now()
 		return result, nil
 	})
@@ -492,7 +502,7 @@ func (s *AlloyDBAdminV1) UpdateInstance(ctx context.Context, req *pb.UpdateInsta
 	metadata := constructOperationMetadata(fqn, "update")
 	return s.operations.StartLRO(ctx, name.ProjectAndLocation(), metadata, func() (proto.Message, error) {
 		metadata.EndTime = timestamppb.Now()
-		result := proto.CloneOf(obj)
+		result := sanitizeInstanceForResponse(obj)
 		return result, nil
 	})
 }

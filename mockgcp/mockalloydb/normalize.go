@@ -102,10 +102,6 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 	// gcaConfig is returned by real GCP but not present in the v1beta protobuf schema.
 	replacements.RemovePath(".gcaConfig")
 	replacements.RemovePath(".response.gcaConfig")
-
-	// caSource: 1 (CA_SOURCE_MANAGED) is the default and is omitted by real GCP
-	replacements.RemovePath(".clientConnectionConfig.sslConfig.caSource")
-	replacements.RemovePath(".response.clientConnectionConfig.sslConfig.caSource")
 }
 
 func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcpregistry.NormalizingVisitor) {

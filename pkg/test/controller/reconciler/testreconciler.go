@@ -24,6 +24,7 @@ import (
 	"testing"
 	"time"
 
+	alloydbkrm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/alloydb/v1beta1"
 	bigquerykrm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/bigquery/v1beta1"
 	computekrm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/compute/v1beta1"
 	secretkrm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/secretmanager/v1beta1"
@@ -214,6 +215,15 @@ func ReconcilerTypeForObject(u *unstructured.Unstructured, c client.Client) (k8s
 
 		// Check for resource-specific fields that indicate the resource should be
 		// reconciled via direct.
+		if objectGVK.Kind == "AlloyDBCluster" {
+			obj := &alloydbkrm.AlloyDBCluster{}
+			if err := runtime.DefaultUnstructuredConverter.FromUnstructured(u.Object, &obj); err != nil {
+				return "", fmt.Errorf("error converting to %T: %w", obj, err)
+			}
+			if obj.Spec.SubscriptionType != nil {
+				return k8s.ReconcilerTypeDirect, nil
+			}
+		}
 		if objectGVK.Kind == "BigQueryTable" {
 			obj := &bigquerykrm.BigQueryTable{}
 			if _, ok := u.GetAnnotations()[kccpredicate.AnnotationUnmanaged]; ok {

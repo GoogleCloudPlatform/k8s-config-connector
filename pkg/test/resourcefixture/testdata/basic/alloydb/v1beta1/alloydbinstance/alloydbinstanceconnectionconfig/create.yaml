@@ -25,7 +25,7 @@ spec:
   clientConnectionConfig:
     requireConnectors: false
     sslConfig:
-      sslMode: ENCRYPTED_ONLY
+      sslMode: ALLOW_UNENCRYPTED_AND_ENCRYPTED
       caSource: CA_SOURCE_MANAGED
   machineConfig:
     cpuCount: 2

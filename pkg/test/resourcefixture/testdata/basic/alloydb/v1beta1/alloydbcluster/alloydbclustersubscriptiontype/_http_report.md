@@ -4,7 +4,7 @@
 - **Resource Name:** `alloydbcluster-${uniqueId}`
 - **Source Log:** `_http.log` (11 total HTTP entries, 2 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:e17af4fa1ccd29e4`
+- **Integrity Hash:** `sha256:cac596c3e68aa561`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
