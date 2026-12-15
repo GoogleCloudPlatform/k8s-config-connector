@@ -68,6 +68,8 @@ var realGCPSkipFixtures = map[string]bool{
 	"container/v1beta1/containercluster/containercluster-resourcemanagertags-autopilot": true,
 	"container/v1beta1/containercluster/containercluster-resourcemanagertags-standard":  true,
 	"container/v1beta1/containernodepool/containernodepool-resourcemanagertags":         true,
+	// userManagedKeysConfig requires GKE Control Plane Authority project allowlisting.
+	"container/v1beta1/containercluster/containercluster-usermanagedkeys": true,
 	// Tags acquire and project tag key tests have environment-dependent real GCP payloads
 	"tags/v1beta1/tagstagkey/tagkeyacquire":                            true,
 	"tags/v1beta1/tagstagvalue/tagvalueacquire":                        true,

@@ -254,6 +254,8 @@ func ShouldTestRereconiliation(t *testing.T, testName string, primaryResource *u
 			return true
 		} else if strings.HasPrefix(baseName, "containercluster-secretmanagerconfig") {
 			return true
+		} else if strings.HasPrefix(baseName, "containercluster-usermanagedkeys") {
+			return true
 		} else {
 			return false
 		}

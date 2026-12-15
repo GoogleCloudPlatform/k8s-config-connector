@@ -2820,13 +2820,13 @@ func UserManagedKeysConfig_FromProto(mapCtx *direct.MapContext, in *pb.UserManag
 		return nil
 	}
 	out := &krm.UserManagedKeysConfig{}
-	out.ClusterCA = direct.LazyPtr(in.GetClusterCa())
-	out.EtcdAPICA = direct.LazyPtr(in.GetEtcdApiCa())
-	out.EtcdPeerCA = direct.LazyPtr(in.GetEtcdPeerCa())
-	out.ServiceAccountSigningKeys = in.ServiceAccountSigningKeys
-	out.ServiceAccountVerificationKeys = in.ServiceAccountVerificationKeys
-	out.AggregationCA = direct.LazyPtr(in.GetAggregationCa())
-	out.ControlPlaneDiskEncryptionKey = direct.LazyPtr(in.GetControlPlaneDiskEncryptionKey())
+	// MISSING: ClusterCA
+	// MISSING: EtcdAPICA
+	// MISSING: EtcdPeerCA
+	// MISSING: ServiceAccountSigningKeys
+	// MISSING: ServiceAccountVerificationKeys
+	// MISSING: AggregationCA
+	// MISSING: ControlPlaneDiskEncryptionKey
 	out.GkeopsEtcdBackupEncryptionKey = direct.LazyPtr(in.GetGkeopsEtcdBackupEncryptionKey())
 	return out
 }
@@ -2835,13 +2835,13 @@ func UserManagedKeysConfig_ToProto(mapCtx *direct.MapContext, in *krm.UserManage
 		return nil
 	}
 	out := &pb.UserManagedKeysConfig{}
-	out.ClusterCa = direct.ValueOf(in.ClusterCA)
-	out.EtcdApiCa = direct.ValueOf(in.EtcdAPICA)
-	out.EtcdPeerCa = direct.ValueOf(in.EtcdPeerCA)
-	out.ServiceAccountSigningKeys = in.ServiceAccountSigningKeys
-	out.ServiceAccountVerificationKeys = in.ServiceAccountVerificationKeys
-	out.AggregationCa = direct.ValueOf(in.AggregationCA)
-	out.ControlPlaneDiskEncryptionKey = direct.ValueOf(in.ControlPlaneDiskEncryptionKey)
+	// MISSING: ClusterCA
+	// MISSING: EtcdAPICA
+	// MISSING: EtcdPeerCA
+	// MISSING: ServiceAccountSigningKeys
+	// MISSING: ServiceAccountVerificationKeys
+	// MISSING: AggregationCA
+	// MISSING: ControlPlaneDiskEncryptionKey
 	out.GkeopsEtcdBackupEncryptionKey = direct.ValueOf(in.GkeopsEtcdBackupEncryptionKey)
 	return out
 }
