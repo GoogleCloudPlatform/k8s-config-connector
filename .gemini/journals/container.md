@@ -13,7 +13,7 @@
   3. Support `filepath.Base(testName)` in `tests/e2e/ratcheting.go` when checking `containercluster-autoscaling` so re-reconciliation passes whether full path or base name is supplied.
 
 ### [2026-12-15] ContainerCluster userManagedKeysConfig & GKE Control Plane Authority
-- **Context**: Testing `userManagedKeysConfig.gkeopsEtcdBackupEncryptionKey` on `ContainerCluster`.
+- **Context**: Testing `userManagedKeysConfig.gkeopsEtcdBackupEncryptionKeyRef` on `ContainerCluster`.
 - **Problem**: Creating a GKE cluster with `userManagedKeysConfig` against live GCP fails with 400 Bad Request (`Failed precondition: This project is not approved to use GKE Control Plane Authority. Please contact your Sales team to enable this feature.`) unless the GCP project has been allowlisted by Google Cloud / GKE product team for GKE Control Plane Authority.
 - **Solution**: Handled `userManagedKeysConfig` and `DesiredUserManagedKeysConfig` in MockGCP (`mockcontainer`) to verify create, update, and re-reconciliation testing. In real GCP, ensure testing occurs in an allowlisted GCP project.
 
