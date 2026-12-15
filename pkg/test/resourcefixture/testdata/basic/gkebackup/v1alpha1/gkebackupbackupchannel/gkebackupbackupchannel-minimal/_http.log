@@ -1,3 +1,4 @@
+# Phase: CREATE
 GET https://gkebackup.googleapis.com/v1/projects/${projectId}/locations/us-central1/backupChannels/gkebackupbackupchannel-minimal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
@@ -16,14 +17,7 @@ X-Xss-Protection: 0
 {
   "error": {
     "code": 404,
-    "errors": [
-      {
-        "domain": "global",
-        "message": "BackupChannel \"projects/${projectId}/locations/us-central1/backupChannels/gkebackupbackupchannel-minimal-${uniqueId}\" not found",
-        "reason": "notFound"
-      }
-    ],
-    "message": "BackupChannel \"projects/${projectId}/locations/us-central1/backupChannels/gkebackupbackupchannel-minimal-${uniqueId}\" not found",
+    "message": "Resource 'projects/${projectId}/locations/us-central1/backupChannels/gkebackupbackupchannel-minimal-${uniqueId}' was not found",
     "status": "NOT_FOUND"
   }
 }
@@ -50,10 +44,12 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
+  "done": false,
   "metadata": {
     "@type": "type.googleapis.com/google.cloud.gkebackup.v1.OperationMetadata",
     "apiVersion": "v1",
     "createTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
     "target": "projects/${projectId}/locations/us-central1/backupChannels/gkebackupbackupchannel-minimal-${uniqueId}",
     "verb": "create"
   },
@@ -84,6 +80,7 @@ X-Xss-Protection: 0
     "apiVersion": "v1",
     "createTime": "2024-04-01T12:34:56.123456Z",
     "endTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
     "target": "projects/${projectId}/locations/us-central1/backupChannels/gkebackupbackupchannel-minimal-${uniqueId}",
     "verb": "create"
   },
@@ -91,7 +88,7 @@ X-Xss-Protection: 0
   "response": {
     "@type": "type.googleapis.com/google.cloud.gkebackup.v1.BackupChannel",
     "createTime": "2024-04-01T12:34:56.123456Z",
-    "destinationProject": "projects/shared-reservations-project",
+    "destinationProject": "projects/1061767337696",
     "destinationProjectId": "shared-reservations-project",
     "etag": "abcdef0123A=",
     "name": "projects/${projectId}/locations/us-central1/backupChannels/gkebackupbackupchannel-minimal-${uniqueId}",
@@ -102,6 +99,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: DELETE
 GET https://gkebackup.googleapis.com/v1/projects/${projectId}/locations/us-central1/backupChannels/gkebackupbackupchannel-minimal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
@@ -119,7 +117,7 @@ X-Xss-Protection: 0
 
 {
   "createTime": "2024-04-01T12:34:56.123456Z",
-  "destinationProject": "projects/shared-reservations-project",
+  "destinationProject": "projects/1061767337696",
   "destinationProjectId": "shared-reservations-project",
   "etag": "abcdef0123A=",
   "name": "projects/${projectId}/locations/us-central1/backupChannels/gkebackupbackupchannel-minimal-${uniqueId}",
@@ -145,10 +143,12 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
+  "done": false,
   "metadata": {
     "@type": "type.googleapis.com/google.cloud.gkebackup.v1.OperationMetadata",
     "apiVersion": "v1",
     "createTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
     "target": "projects/${projectId}/locations/us-central1/backupChannels/gkebackupbackupchannel-minimal-${uniqueId}",
     "verb": "delete"
   },
@@ -179,6 +179,7 @@ X-Xss-Protection: 0
     "apiVersion": "v1",
     "createTime": "2024-04-01T12:34:56.123456Z",
     "endTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
     "target": "projects/${projectId}/locations/us-central1/backupChannels/gkebackupbackupchannel-minimal-${uniqueId}",
     "verb": "delete"
   },
