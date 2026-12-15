@@ -27,4 +27,5 @@ spec:
     clusterIpv4CidrBlock: /20
     servicesIpv4CidrBlock: /20
   userManagedKeysConfig:
-    gkeopsEtcdBackupEncryptionKey: projects/${projectId}/locations/us-central1/keyRings/keyring-${uniqueId}/cryptoKeys/cryptokey-2-${uniqueId}
+    gkeopsEtcdBackupEncryptionKeyRef:
+      name: cryptokey-2-${uniqueId}

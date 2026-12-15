@@ -27,7 +27,8 @@ spec:
   subnetworkRef:
     name: ${subnetworkID}
   userManagedKeysConfig:
-    gkeopsEtcdBackupEncryptionKey: projects/${projectId}/locations/us-central1/keyRings/keyring-${uniqueId}/cryptoKeys/cryptokey-2-${uniqueId}
+    gkeopsEtcdBackupEncryptionKeyRef:
+      name: cryptokey-2-${uniqueId}
 status:
   conditions:
   - lastTransitionTime: "1970-01-01T00:00:00Z"

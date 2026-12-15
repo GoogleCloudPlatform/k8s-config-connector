@@ -511,7 +511,10 @@ subnetworkRef:
   name: string
   namespace: string
 userManagedKeysConfig:
-  gkeopsEtcdBackupEncryptionKey: string
+  gkeopsEtcdBackupEncryptionKeyRef:
+    external: string
+    name: string
+    namespace: string
 verticalPodAutoscaling:
   enabled: boolean
 workloadIdentityConfig:
@@ -4880,12 +4883,42 @@ A duration in seconds with up to nine fractional digits, ending with 's'. Exampl
     </tr>
     <tr>
         <td>
-            <p><code>userManagedKeysConfig.gkeopsEtcdBackupEncryptionKey</code></p>
+            <p><code>userManagedKeysConfig.gkeopsEtcdBackupEncryptionKeyRef</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>Resource path of the Cloud KMS cryptoKey to use for encryption of internal etcd backups.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>userManagedKeysConfig.gkeopsEtcdBackupEncryptionKeyRef.external</code></p>
             <p><i>Optional</i></p>
         </td>
         <td>
             <p><code class="apitype">string</code></p>
-            <p>Resource path of the Cloud KMS cryptoKey to use for encryption of internal etcd backups.</p>
+            <p>A reference to an externally managed KMSCryptoKey resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/keyRings/{{keyring}}/cryptoKeys/{{cryptokey}}".</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>userManagedKeysConfig.gkeopsEtcdBackupEncryptionKeyRef.name</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>The name of a KMSCryptoKey resource.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>userManagedKeysConfig.gkeopsEtcdBackupEncryptionKeyRef.namespace</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>The namespace of a KMSCryptoKey resource.</p>
         </td>
     </tr>
     <tr>

@@ -1452,7 +1452,7 @@ type UserManagedKeysConfig struct {
 	/* Resource path of the Cloud KMS cryptoKey to use for encryption of internal etcd backups. */
 	// +kcc:proto:field=google.container.v1.UserManagedKeysConfig.gkeops_etcd_backup_encryption_key
 	// +optional
-	GkeopsEtcdBackupEncryptionKey *string `json:"gkeopsEtcdBackupEncryptionKey,omitempty"`
+	GkeopsEtcdBackupEncryptionKeyRef *kmsv1beta1.KMSCryptoKeyRef `json:"gkeopsEtcdBackupEncryptionKeyRef,omitempty"`
 }
 
 // +kcc:proto=google.container.v1.NodeConfig.WorkloadMetadataConfig
