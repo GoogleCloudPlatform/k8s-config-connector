@@ -119,6 +119,10 @@ func (s *managedKafka) DeleteConsumerGroup(ctx context.Context, req *pb.DeleteCo
 
 	fqn := name.String()
 
+	if s.isDeleted(ctx, fqn) {
+		return nil, status.Errorf(codes.NotFound, "The consumer group %q does not exist", fqn)
+	}
+
 	deleted := &pb.ConsumerGroup{}
 	if err := s.storage.Delete(ctx, fqn, deleted); err != nil {
 		if status.Code(err) != codes.NotFound {
