@@ -80,34 +80,46 @@ entries:
     group: securityposture.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
-    status: open
+    status: resolved
+    resolution: edited
+    note: moved etag from Spec to ObservedState; replaced postureID with postureRef referencing SecurityposturePosture; kept targetResource as string; confirmed OrganizationRef and Location
   - kind: SecurityposturePostureDeployment
     group: securityposture.cnrm.cloud.google.com
     field: .spec.etag
     reason: etag-in-spec
     detail: etag was generated in the Spec because the proto does not mark it OUTPUT_ONLY; confirm whether it belongs in status.observedState
-    status: open
+    status: resolved
+    resolution: edited
+    note: removed etag from Spec and added to ObservedState
   - kind: SecurityposturePostureDeployment
     group: securityposture.cnrm.cloud.google.com
     field: .spec.location
     reason: location-or-parent-ref
     detail: the parent is organizations/{organization}/locations/{location}, and no shared reference type covers it yet; keep location unless one is added
-    status: open
+    status: resolved
+    resolution: accepted
+    note: kept OrganizationRef and Location as no shared parent reference exists for organization+location
   - kind: SecurityposturePostureDeployment
     group: securityposture.cnrm.cloud.google.com
     field: .spec.postureID
     reason: possible-reference-by-description
     detail: the description has the resource-name template "organizations/{org_id}/locations/{location_id}/postures/<posture>"
-    status: open
+    status: resolved
+    resolution: edited
+    note: replaced postureID with postureRef referencing SecurityposturePosture
   - kind: SecurityposturePostureDeployment
     group: securityposture.cnrm.cloud.google.com
     field: .spec.postureRevisionID
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: postureRevisionID is an 8-character hexadecimal revision identifier of the posture, not a reference to a separate KCC resource
   - kind: SecurityposturePostureDeployment
     group: securityposture.cnrm.cloud.google.com
     field: .spec.targetResource
     reason: possible-reference-by-description
     detail: the description has the resource-name template "projects/projectNumber"
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: targetResource is a polymorphic resource name that accepts projects/{projectNumber}, folders/{folderNumber}, or organizations/{organizationNumber}, which cannot be represented as a single typed KCC reference
