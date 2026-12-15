@@ -848,7 +848,7 @@ STATUS_SHORT = {STATUS_NET_NEW: "net-new", STATUS_BROWNFIELD: "brownfield", STAT
 STABILITY_STABLE = "stable"
 STABILITY_ALPHA = "alpha"
 # Drop reasons in precedence order; policy:<reason> drops (policy_exclusions.json) sort last.
-DROP_ORDER = ["deprecated", "non-ga-only", "no-public-proto",
+DROP_ORDER = ["non-gcp", "deprecated", "non-ga-only", "no-public-proto",
               "no-crud", "read-only",
               "nondeclarative:no-actual-state", "nondeclarative:ephemeral",
               "nondeclarative:data-plane", "nondeclarative:bulk-rpc",
@@ -2670,6 +2670,11 @@ class ManageabilityClassifier:
         flags.extend(op_flags)
 
         drops = self._collect_static_drops(R, msg, ctrl_pkg, service, rec["kind"], predicted, rec["proto_link"])
+        if self.gcp_only and api_group == API_GROUP_OTHER:
+            detail = "outside Google Cloud proto package allowlist (%s)" % ctrl_pkg
+            if api_family:
+                detail = "%s; family: %s" % (detail, api_family)
+            drops.append(("non-gcp", detail, rec["proto_link"]))
         drops.extend(op_drops)
 
         nd, nd_flags, nd_drops = self._evaluate_nondeclarative(R, ops_pkg, name, patterns, collection, ops, C, U)
@@ -2999,7 +3004,7 @@ def print_gcp_only_summary(records, removed_duplicates, k):
 
 
 def run_manageability(googleapis_sha, proto_root, googleapis_repo, kcc_dir, kcc_sha, temp_dir, out_dir, k,
-                      fetch_pins=True, gcp_only=False):
+                      fetch_pins=True, write_manageability=False, write_googleapis=False, write_gcp_only=False):
     full_sha = resolve_commit(googleapis_repo, googleapis_sha) or googleapis_sha
     pb = compile_descriptor_set(proto_root, os.path.join(temp_dir, "googleapis-%s.pb" % full_sha))
     files = decode_descriptor_set(pb)
@@ -3039,8 +3044,10 @@ def run_manageability(googleapis_sha, proto_root, googleapis_repo, kcc_dir, kcc_
               "list will change once they are committed: commit them, then run this again."
               % (len(uncommitted), ", ".join(uncommitted[:5]), ", ..." if len(uncommitted) > 5 else ""))
     script_dir = os.path.dirname(os.path.abspath(__file__))
+    # All three modes (--manageability, --googleapis, --googleapis-gcp-only) use the modern rule set
+    # (no legacy skip-list, example-api, or policy_exclusions).
     classifier = ManageabilityClassifier(files, full_sha, proto_root, kcc_dir, kcc_ref, script_dir, pins,
-                                         GitBlobReader(googleapis_repo), gcp_only=gcp_only)
+                                         GitBlobReader(googleapis_repo), gcp_only=True)
     records = classifier.classify()
     # No timestamps or local paths: the JSON only depends on the inputs it records here.
     base_meta = {"schema_version": 3, "googleapis_sha": full_sha, "kcc_ref": kcc_ref,
@@ -3048,21 +3055,43 @@ def run_manageability(googleapis_sha, proto_root, googleapis_repo, kcc_dir, kcc_
                  "googleapis_pins": [{"sha": sha, "used_by": users} for sha, users, _ in pins],
                  "skipped_googleapis_pins": skipped, "config_fallbacks": sorted(set(classifier.config_fallbacks)),
                  "kind_naming": classifier.kind_naming}
-    if gcp_only:
-        gcp_records, removed_dups = scope_gcp_resources(records)
+    gcp_records, removed_dups = scope_gcp_resources(records)
+    other_records = [r for r in records
+                     if r["api_group"] == API_GROUP_OTHER and r["decision"] != DECISION_NO_GOOGLEAPIS]
+    kcc_only_records = [r for r in records if r["decision"] == DECISION_NO_GOOGLEAPIS]
+    matched = len(classifier.matched_kinds)
+    kcc_kinds = {"total": len(classifier.crd), "with_googleapis_resource": matched,
+                 "without_googleapis_resource": len(classifier.crd) - matched}
+
+    if write_gcp_only:
         all_json, all_csv, unsup_csv, unsup_json = write_gcp_only_outputs(gcp_records, removed_dups, out_dir, base_meta)
         print_gcp_only_summary(gcp_records, removed_dups, k)
         print("\n[SAVED] Full GCP resources written to %s and %s" % (all_json, all_csv))
         print("[SAVED] Unsupported GCP resources written to %s and %s" % (unsup_csv, unsup_json))
-        return
 
-    matched = len(classifier.matched_kinds)
-    kcc_kinds = {"total": len(classifier.crd), "with_googleapis_resource": matched,
-                 "without_googleapis_resource": len(classifier.crd) - matched}
-    meta = dict(base_meta, kcc_kinds=kcc_kinds)
-    json_path, csv_path = write_manageability_outputs(records, out_dir, meta)
-    print_manageability_summary(records, k, kcc_kinds)
-    print("\n[SAVED] Manageability list written to %s and %s" % (json_path, csv_path))
+    if write_googleapis:
+        googleapis_records = gcp_records + other_records
+        meta = dict(base_meta, kcc_kinds=kcc_kinds, removed_duplicate_rows=len(removed_dups),
+                    non_gcp_resources=len(other_records))
+        os.makedirs(out_dir, exist_ok=True)
+        rows = _sorted_rows(googleapis_records)
+        doc = {"meta": dict(meta, counts=manageability_counts(rows), stable_counts=manageability_counts(rows, True)),
+               "resources": rows}
+        json_path = os.path.join(out_dir, "googleapis_resources_all.json")
+        csv_path = os.path.join(out_dir, "googleapis_resources_all.csv")
+        _write_json(json_path, doc)
+        _write_csv(csv_path, MANAGEABILITY_COLUMNS, rows)
+        if not write_manageability:
+            print_manageability_summary(googleapis_records, k, kcc_kinds)
+        print("\n[SAVED] All googleapis resources written to %s and %s" % (json_path, csv_path))
+
+    if write_manageability:
+        all_records = gcp_records + other_records + kcc_only_records
+        meta = dict(base_meta, kcc_kinds=kcc_kinds, removed_duplicate_rows=len(removed_dups),
+                    non_gcp_resources=len(other_records))
+        json_path, csv_path = write_manageability_outputs(all_records, out_dir, meta)
+        print_manageability_summary(all_records, k, kcc_kinds)
+        print("\n[SAVED] Manageability list written to %s and %s" % (json_path, csv_path))
 
 
 def main():
@@ -3076,10 +3105,14 @@ def main():
     parser.add_argument("--update-gap", action="store_true", help="write the gap_analysis.txt snapshot (legacy analysis)")
     parser.add_argument("--resources-list", action="store_true", help="write resources_list.json (legacy analysis)")
     parser.add_argument("--manageability", action="store_true",
-                        help="classify every googleapis resource (In-Scope (Released), In-Scope (Tier 1), "
-                             "In-Scope (Tier 2), In-Scope (Legacy Exception), In-Scope (Needs Review), Dropped) "
-                             "and write manageability_list.json/.csv; requires protoc")
-    parser.add_argument("--gcp-only", action="store_true",
+                        help="classify all real googleapis resources (deduplicated GCP + Other Google APIs dropped "
+                             "as 'non-gcp') plus other KCC-only GCP resources, and write "
+                             "manageability_list.json/.csv; requires protoc")
+    parser.add_argument("--googleapis", action="store_true",
+                        help="classify all real googleapis resources using the modern rule set (deduplicated GCP "
+                             "resources + Other Google APIs dropped with drop_reason='non-gcp', excluding KCC-only "
+                             "non-googleapis rows) and write googleapis_resources_all.{json,csv}")
+    parser.add_argument("--googleapis-gcp-only", "--gcp-only", dest="gcp_only", action="store_true",
                         help="run protoc-based decision classification scoped strictly to GCP resources from "
                              "googleapis (excludes Other Google APIs, KCC-only rows, and dirty duplicate declarations) "
                              "and write gcp_resources_all.{json,csv} and compact gcp_resources_unsupported.{csv,json} "
@@ -3110,10 +3143,13 @@ def main():
     if args.kcc_sha.upper() != "LOCAL":
         prepare_repo("https://github.com/GoogleCloudPlatform/k8s-config-connector.git", kcc_dir, args.kcc_sha)
 
-    if args.manageability or args.gcp_only:
+    if args.manageability or args.googleapis or args.gcp_only:
         out_dir = args.output_dir or os.path.dirname(os.path.abspath(__file__))
         run_manageability(args.googleapis_sha, googleapis_dir, googleapis_repo, kcc_dir, args.kcc_sha, temp_dir,
-                          out_dir, args.k, fetch_pins=not args.no_fetch_pins, gcp_only=args.gcp_only)
+                          out_dir, args.k, fetch_pins=not args.no_fetch_pins,
+                          write_manageability=args.manageability,
+                          write_googleapis=args.googleapis,
+                          write_gcp_only=args.gcp_only)
         if not (args.update_gap or args.resources_list):
             return
 
