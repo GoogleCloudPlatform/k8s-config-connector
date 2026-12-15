@@ -86,7 +86,6 @@ kustomize create
 BLOCKED_KINDS=(
     "AIPlatformModelDeploymentMonitoringJob"
     "AIPlatformNotebookRuntimeTemplate"
-    "AIPlatformRAGCorpus"
     "ApigeeApiProduct"
     "ApigeeRegistryAPI"
     "ApigeeregistryAPIDeployment"

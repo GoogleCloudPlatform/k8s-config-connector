@@ -21,7 +21,7 @@ status:
     reason: UpToDate
     status: "True"
     type: Ready
-  externalRef: projects/${projectId}/locations/us-central1/ragCorpora/763118244281188352
+  externalRef: projects/${projectId}/locations/us-central1/ragCorpora/2111858371748429824
   observedGeneration: 1
   observedState:
     vectorDbConfig:
