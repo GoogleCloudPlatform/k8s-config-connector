@@ -54,6 +54,11 @@ type workflowTemplateServer struct {
 	pb.UnimplementedWorkflowTemplateServiceServer
 }
 
+type nodeGroupControllerServer struct {
+	*MockService
+	pb.UnimplementedNodeGroupControllerServer
+}
+
 // New creates a MockService.
 func New(env *common.MockEnvironment, storage storage.Storage) mockgcpregistry.MockService {
 	s := &MockService{
@@ -76,6 +81,7 @@ func (s *MockService) Register(grpcServer *grpc.Server) {
 	pb.RegisterJobControllerServer(grpcServer, &jobControllerServer{MockService: s})
 	pb.RegisterSessionControllerServer(grpcServer, &sessionControllerServer{MockService: s})
 	pb.RegisterSessionTemplateControllerServer(grpcServer, &sessionTemplateControllerServer{MockService: s})
+	pb.RegisterNodeGroupControllerServer(grpcServer, &nodeGroupControllerServer{MockService: s})
 }
 
 func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (http.Handler, error) {
@@ -91,6 +97,7 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 	mux.AddService(pb.NewJobControllerClient(conn))
 	mux.AddService(pb.NewSessionControllerClient(conn))
 	mux.AddService(pb.NewSessionTemplateControllerClient(conn))
+	mux.AddService(pb.NewNodeGroupControllerClient(conn))
 
 	mux.AddOperationsPath("/v1/{prefix=**}/operations/{name}", conn)
 

@@ -549,6 +549,7 @@ func unmarshalDynamicJSON(reg *descriptorRegistry, msgDesc protoreflect.MessageD
 		"google.cloud.contactcenterinsights.v1.Conversation",
 		"google.cloud.contactcenterinsights.v1.QaScorecardRevision",
 		"google.cloud.contactcenterinsights.v1.ListQaScorecardRevisionsResponse",
+		"google.cloud.dataproc.v1.Cluster",
 		"google.cloud.deploy.v1.Release",
 		"google.cloud.sql.v1.BackupRun",
 		"google.cloud.compute.v1.SignedUrlKey",

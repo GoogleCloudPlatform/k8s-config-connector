@@ -1,0 +1,37 @@
+apiVersion: dataproc.cnrm.cloud.google.com/v1alpha1
+kind: DataprocNodeGroup
+metadata:
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 2
+  labels:
+    cnrm-test: "true"
+  name: dataprocnodegroup-${uniqueId}
+  namespace: ${uniqueId}
+spec:
+  nodeGroupConfig:
+    diskConfig:
+      bootDiskType: pd-standard
+    machineTypeURI: n2-standard-2
+    numInstances: 2
+  parentRef:
+    name: dataproccluster-${uniqueId}
+  resourceID: driver-pool
+  roles:
+  - DRIVER
+status:
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  externalRef: projects/${projectId}/regions/us-central1/clusters/dataproccluster-${uniqueId}/nodeGroups/driver-pool
+  observedGeneration: 2
+  observedState:
+    nodeGroupConfig:
+      managedGroupConfig:
+        instanceGroupManagerName: dataproc-driver-pool-abcdefghijklm
+        instanceGroupManagerURI: projects/${projectId}/regions/us-central1/instanceGroupManagers/dataproc-driver-pool-abcdefghijklm
+        instanceTemplateName: dataproc-driver-pool-abcdefghijklm

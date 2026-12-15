@@ -1427,6 +1427,24 @@ func normalizeRepresentation(obj interface{}) interface{} {
 						delete(ifp, "instanceSelectionResults")
 					}
 				}
+				if auxNodeGroups, ok := config["auxiliaryNodeGroups"].([]interface{}); ok {
+					for _, item := range auxNodeGroups {
+						if auxGroup, ok := item.(map[string]interface{}); ok {
+							if ng, ok := auxGroup["nodeGroup"].(map[string]interface{}); ok {
+								normalizeDataprocWorkerConfig(ng["nodeGroupConfig"])
+								if ngc, ok := ng["nodeGroupConfig"].(map[string]interface{}); ok {
+									delete(ngc, "managedGroupConfig")
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+		if _, isNodeGroup := v["roles"]; isNodeGroup {
+			normalizeDataprocWorkerConfig(v["nodeGroupConfig"])
+			if ngc, ok := v["nodeGroupConfig"].(map[string]interface{}); ok {
+				delete(ngc, "managedGroupConfig")
 			}
 		}
 		// output-only field
