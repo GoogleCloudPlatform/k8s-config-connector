@@ -81,6 +81,14 @@ projectRef:
 rebalanceConfig:
   mode: string
 resourceID: string
+tlsConfig:
+  sslPrincipalMappingRules: string
+  trustConfig:
+    casConfigs:
+    - caPoolRef:
+        external: string
+        name: string
+        namespace: string
 ```
 
 <table class="properties responsive">
@@ -346,6 +354,104 @@ resourceID: string
         <td>
             <p><code class="apitype">string</code></p>
             <p>The GCP resource identifier. If not given, the metadata.name will be used.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>tlsConfig</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>Optional. TLS configuration for the Kafka cluster.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>tlsConfig.sslPrincipalMappingRules</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Optional. A list of rules for mapping from SSL principal names to
+ short names. These are applied in order by Kafka.
+ Refer to the Apache Kafka documentation for `ssl.principal.mapping.rules`
+ for the precise formatting details and syntax.
+ Example: "RULE:^CN=(.*?),OU=ServiceUsers.*$/$1@example.com/,DEFAULT"
+
+ This is a static Kafka broker configuration. Setting or modifying this
+ field will trigger a rolling restart of the Kafka brokers to apply
+ the change. An empty string means no rules are applied (Kafka default).</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>tlsConfig.trustConfig</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>Optional. The configuration of the broker truststore. If specified, clients can use mTLS for authentication.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>tlsConfig.trustConfig.casConfigs</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">list (object)</code></p>
+            <p>Optional. Configuration for the Google Certificate Authority Service. Maximum 10.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>tlsConfig.trustConfig.casConfigs[]</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p></p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>tlsConfig.trustConfig.casConfigs[].caPoolRef</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>Required. The name of the CA pool to pull CA certificates from. Structured like: projects/{project}/locations/{location}/caPools/{ca_pool}. The CA pool does not need to be in the same project or location as the Kafka cluster.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>tlsConfig.trustConfig.casConfigs[].caPoolRef.external</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>A reference to an externally managed PrivateCACAPool resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/caPools/{{caPoolID}}".</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>tlsConfig.trustConfig.casConfigs[].caPoolRef.name</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>The name of a PrivateCACAPool resource.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>tlsConfig.trustConfig.casConfigs[].caPoolRef.namespace</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>The namespace of a PrivateCACAPool resource.</p>
         </td>
     </tr>
 </tbody>
