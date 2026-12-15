@@ -61,7 +61,9 @@ func (s *ContactCenterInsightsServer) GetIssueModel(ctx context.Context, req *pb
 
 	ret := proto.Clone(obj).(*pb.IssueModel)
 	ret.IssueCount = 1
-	ret.LanguageCode = "en"
+	if ret.LanguageCode == "" {
+		ret.LanguageCode = "en"
+	}
 	return ret, nil
 }
 
@@ -76,6 +78,11 @@ func (s *ContactCenterInsightsServer) CreateIssueModel(ctx context.Context, req 
 	fqn := parentName.String()
 
 	now := timestamppb.Now()
+
+	languageCode := req.GetIssueModel().GetLanguageCode()
+	if languageCode == "" {
+		languageCode = "en"
+	}
 
 	inputDataConfig := &pb.IssueModel_InputDataConfig{
 		TrainingConversationsCount: 301,
@@ -103,6 +110,7 @@ func (s *ContactCenterInsightsServer) CreateIssueModel(ctx context.Context, req 
 		UpdateTime:      now,
 		State:           pb.IssueModel_UNDEPLOYED,
 		ModelType:       req.GetIssueModel().GetModelType(),
+		LanguageCode:    languageCode,
 		InputDataConfig: inputDataConfig,
 		TrainingStats: &pb.IssueModelLabelStats{
 			IssueStats: map[string]*pb.IssueModelLabelStats_IssueStats{
@@ -195,7 +203,9 @@ func (s *ContactCenterInsightsServer) UpdateIssueModel(ctx context.Context, req 
 		return nil, err
 	}
 
-	return obj, nil
+	ret := proto.Clone(obj).(*pb.IssueModel)
+	ret.LanguageCode = ""
+	return ret, nil
 }
 
 func (s *ContactCenterInsightsServer) DeleteIssueModel(ctx context.Context, req *pb.DeleteIssueModelRequest) (*longrunningpb.Operation, error) {
