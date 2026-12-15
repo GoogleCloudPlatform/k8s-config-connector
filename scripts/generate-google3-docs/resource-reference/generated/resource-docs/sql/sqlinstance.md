@@ -157,6 +157,11 @@ settings:
     startTime: string
     transactionLogRetentionDays: integer
   collation: string
+  connectionPoolConfig:
+    connectionPoolingEnabled: boolean
+    flags:
+    - name: string
+      value: string
   connectorEnforcement: string
   crashSafeReplication: boolean
   dataCacheConfig:
@@ -959,6 +964,66 @@ settings:
         <td>
             <p><code class="apitype">string</code></p>
             <p>Immutable. The name of server instance collation.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>settings.connectionPoolConfig</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>The managed connection pooling configuration.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>settings.connectionPoolConfig.connectionPoolingEnabled</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">boolean</code></p>
+            <p>Whether managed connection pooling is enabled.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>settings.connectionPoolConfig.flags</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">list (object)</code></p>
+            <p>List of connection pool configuration flags.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>settings.connectionPoolConfig.flags[]</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p></p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>settings.connectionPoolConfig.flags[].name</code></p>
+            <p><i>Required*</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Required. The name of the flag.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>settings.connectionPoolConfig.flags[].value</code></p>
+            <p><i>Required*</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Required. The value of the flag. Boolean flags are set to `on` for true and `off` for false.</p>
         </td>
     </tr>
     <tr>
@@ -1772,6 +1837,9 @@ observedState:
     drReplica: boolean
     failoverDRReplicaName: string
     psaWriteEndpoint: string
+  settings:
+    connectionPoolConfig:
+      poolerCount: integer
 privateIpAddress: string
 pscServiceAttachmentLink: string
 publicIpAddress: string
@@ -1965,6 +2033,27 @@ serviceAccountEmailAddress: string
         <td>
             <p><code class="apitype">string</code></p>
             <p>Output only. If set, this field indicates this instance has a private service access (PSA) DNS endpoint that is pointing to the primary instance of the cluster. If this instance is the primary, then the DNS endpoint points to this instance. After a switchover or replica failover operation, this DNS endpoint points to the promoted instance. This is a read-only field, returned to the user as information. This field can exist even if a standalone instance doesn't have a DR replica yet or the DR replica is deleted.</p>
+        </td>
+    </tr>
+    <tr>
+        <td><code>observedState.settings</code></td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>The observed settings of the instance.</p>
+        </td>
+    </tr>
+    <tr>
+        <td><code>observedState.settings.connectionPoolConfig</code></td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>The managed connection pooling configuration.</p>
+        </td>
+    </tr>
+    <tr>
+        <td><code>observedState.settings.connectionPoolConfig.poolerCount</code></td>
+        <td>
+            <p><code class="apitype">integer</code></p>
+            <p>Output only. Number of connection poolers.</p>
         </td>
     </tr>
     <tr>

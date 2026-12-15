@@ -97,6 +97,26 @@ type InstanceBackupRetentionSettings struct {
 	RetentionUnit *string `json:"retentionUnit,omitempty"`
 }
 
+type InstanceConnectionPoolConfig struct {
+	/* Whether managed connection pooling is enabled. */
+	// +optional
+	ConnectionPoolingEnabled *bool `json:"connectionPoolingEnabled,omitempty"`
+
+	/* List of connection pool configuration flags. */
+	// +optional
+	Flags []InstanceConnectionPoolFlags `json:"flags,omitempty"`
+}
+
+type InstanceConnectionPoolFlags struct {
+	/* Required. The name of the flag. */
+	// +required
+	Name *string `json:"name,omitempty"`
+
+	/* Required. The value of the flag. Boolean flags are set to `on` for true and `off` for false. */
+	// +required
+	Value *string `json:"value,omitempty"`
+}
+
 type InstanceDataCacheConfig struct {
 	/* Whether data cache is enabled for the instance. */
 	// +optional
@@ -328,6 +348,10 @@ type InstanceSettings struct {
 	// +optional
 	Collation *string `json:"collation,omitempty"`
 
+	/* The managed connection pooling configuration. */
+	// +optional
+	ConnectionPoolConfig *InstanceConnectionPoolConfig `json:"connectionPoolConfig,omitempty"`
+
 	/* Specifies if connections must use Cloud SQL connectors. */
 	// +optional
 	ConnectorEnforcement *string `json:"connectorEnforcement,omitempty"`
@@ -426,6 +450,22 @@ type SQLInstanceObservedState struct {
 	/* The configuration and live state of the replication cluster. */
 	// +optional
 	ReplicationCluster *ReplicationClusterObservedState `json:"replicationCluster,omitempty"`
+
+	/* The observed settings of the instance. */
+	// +optional
+	Settings *InstanceSettingsObservedState `json:"settings,omitempty"`
+}
+
+type InstanceSettingsObservedState struct {
+	/* The managed connection pooling configuration. */
+	// +optional
+	ConnectionPoolConfig *InstanceConnectionPoolConfigObservedState `json:"connectionPoolConfig,omitempty"`
+}
+
+type InstanceConnectionPoolConfigObservedState struct {
+	/* Output only. Number of connection poolers. */
+	// +optional
+	PoolerCount *int64 `json:"poolerCount,omitempty"`
 }
 
 type ReplicationClusterObservedState struct {

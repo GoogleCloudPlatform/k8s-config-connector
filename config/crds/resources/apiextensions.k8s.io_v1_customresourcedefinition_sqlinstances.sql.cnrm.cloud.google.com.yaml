@@ -426,6 +426,29 @@ spec:
                   collation:
                     description: Immutable. The name of server instance collation.
                     type: string
+                  connectionPoolConfig:
+                    description: The managed connection pooling configuration.
+                    properties:
+                      connectionPoolingEnabled:
+                        description: Whether managed connection pooling is enabled.
+                        type: boolean
+                      flags:
+                        description: List of connection pool configuration flags.
+                        items:
+                          properties:
+                            name:
+                              description: Required. The name of the flag.
+                              type: string
+                            value:
+                              description: Required. The value of the flag. Boolean
+                                flags are set to `on` for true and `off` for false.
+                              type: string
+                          required:
+                          - name
+                          - value
+                          type: object
+                        type: array
+                    type: object
                   connectorEnforcement:
                     description: Specifies if connections must use Cloud SQL connectors.
                     type: string
@@ -891,6 +914,18 @@ spec:
                           This field can exist even if a standalone instance doesn't
                           have a DR replica yet or the DR replica is deleted.
                         type: string
+                    type: object
+                  settings:
+                    description: The observed settings of the instance.
+                    properties:
+                      connectionPoolConfig:
+                        description: The managed connection pooling configuration.
+                        properties:
+                          poolerCount:
+                            description: Output only. Number of connection poolers.
+                            format: int64
+                            type: integer
+                        type: object
                     type: object
                 type: object
               privateIpAddress:
