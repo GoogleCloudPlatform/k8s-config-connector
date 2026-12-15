@@ -1,0 +1,198 @@
+# Phase: CREATE
+GET https://iam.googleapis.com/v1/projects/${projectId}/roles/role${uniqueId}?alt=json&prettyPrint=false
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "errors": [
+      {
+        "domain": "global",
+        "message": "The role named projects/${projectId}/roles/role${uniqueId} was not found.",
+        "reason": "notFound"
+      }
+    ],
+    "message": "The role named projects/${projectId}/roles/role${uniqueId} was not found.",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://iam.googleapis.com/v1/projects/${projectId}/roles?alt=json&prettyPrint=false
+Content-Type: application/json
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+{
+  "role": {
+    "description": "Example custom role description",
+    "includedPermissions": [
+      "iam.roles.create",
+      "iam.roles.delete",
+      "iam.roles.list"
+    ],
+    "stage": "GA",
+    "title": "Example Custom Role"
+  },
+  "roleId": "role${uniqueId}"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "description": "Example custom role description",
+  "etag": "abcdef0123A=",
+  "includedPermissions": [
+    "iam.roles.create",
+    "iam.roles.delete",
+    "iam.roles.list"
+  ],
+  "name": "projects/${projectId}/roles/role${uniqueId}",
+  "stage": "GA",
+  "title": "Example Custom Role"
+}
+
+---
+
+GET https://iam.googleapis.com/v1/projects/${projectId}/roles/role${uniqueId}?alt=json&prettyPrint=false
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "description": "Example custom role description",
+  "etag": "abcdef0123A=",
+  "includedPermissions": [
+    "iam.roles.create",
+    "iam.roles.delete",
+    "iam.roles.list"
+  ],
+  "name": "projects/${projectId}/roles/role${uniqueId}",
+  "stage": "GA",
+  "title": "Example Custom Role"
+}
+
+---
+
+# Phase: UPDATE
+PATCH https://iam.googleapis.com/v1/projects/${projectId}/roles/role${uniqueId}?alt=json&prettyPrint=false
+Content-Type: application/json
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+{
+  "description": "Example custom role description2",
+  "includedPermissions": [
+    "iam.roles.create",
+    "iam.roles.delete",
+    "iam.roles.list"
+  ],
+  "stage": "GA",
+  "title": "Example Custom Role"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "description": "Example custom role description2",
+  "etag": "abcdef0123A=",
+  "includedPermissions": [
+    "iam.roles.create",
+    "iam.roles.delete",
+    "iam.roles.list"
+  ],
+  "name": "projects/${projectId}/roles/role${uniqueId}",
+  "stage": "GA",
+  "title": "Example Custom Role"
+}
+
+---
+
+# Phase: DELETE
+GET https://iam.googleapis.com/v1/projects/${projectId}/roles/role${uniqueId}?alt=json&prettyPrint=false
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "description": "Example custom role description2",
+  "etag": "abcdef0123A=",
+  "includedPermissions": [
+    "iam.roles.create",
+    "iam.roles.delete",
+    "iam.roles.list"
+  ],
+  "name": "projects/${projectId}/roles/role${uniqueId}",
+  "stage": "GA",
+  "title": "Example Custom Role"
+}
+
+---
+
+DELETE https://iam.googleapis.com/v1/projects/${projectId}/roles/role${uniqueId}?alt=json&prettyPrint=false
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "deleted": true,
+  "description": "Example custom role description2",
+  "etag": "abcdef0123A=",
+  "includedPermissions": [
+    "iam.roles.create",
+    "iam.roles.delete",
+    "iam.roles.list"
+  ],
+  "name": "projects/${projectId}/roles/role${uniqueId}",
+  "stage": "GA",
+  "title": "Example Custom Role"
+}
