@@ -7855,7 +7855,6 @@
 [missing_field] crd=managedkafkaconnectclusters.managedkafka.cnrm.cloud.google.com version=v1alpha1: field ".spec.gcpConfig.secretPaths[].external" is not set in unstructured objects
 [missing_field] crd=managedkafkaconnectclusters.managedkafka.cnrm.cloud.google.com version=v1alpha1: field ".spec.gcpConfig.secretPaths[].name" is not set in unstructured objects
 [missing_field] crd=managedkafkaconnectclusters.managedkafka.cnrm.cloud.google.com version=v1alpha1: field ".spec.gcpConfig.secretPaths[].namespace" is not set in unstructured objects
-[missing_field] crd=managedkafkaconsumergroups.managedkafka.cnrm.cloud.google.com version=v1alpha1: field ".spec.parentRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=managedkafkaschemaconfigs.managedkafka.cnrm.cloud.google.com version=v1alpha1: field ".spec.alias" is not set in unstructured objects
 [missing_field] crd=mapmanagementmapcontextconfigs.mapmanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.alias" is not set in unstructured objects
 [missing_field] crd=mapmanagementmapcontextconfigs.mapmanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.dataset[]" is not set in unstructured objects

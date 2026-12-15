@@ -479,6 +479,25 @@ func buildKRMNormalizer(t *testing.T, u *unstructured.Unstructured, project test
 		})
 	}
 
+	// Specific to ManagedKafkaConsumerGroup
+	if u.GetKind() == "ManagedKafkaConsumerGroup" {
+		visitor.objectTransforms = append(visitor.objectTransforms, func(path string, m map[string]any) {
+			if path == ".status.observedState.topics" {
+				for k, v := range m {
+					normalizedKey := strings.ReplaceAll(k, project.ProjectID, "${projectId}")
+					if project.ProjectNumber != 0 {
+						normalizedKey = strings.ReplaceAll(normalizedKey, fmt.Sprintf("%d", project.ProjectNumber), "${projectNumber}")
+					}
+					normalizedKey = strings.ReplaceAll(normalizedKey, uniqueID, "${uniqueId}")
+					if normalizedKey != k {
+						delete(m, k)
+						m[normalizedKey] = v
+					}
+				}
+			}
+		})
+	}
+
 	// Specific to BigQueryDataTransferConfig
 	if u.GetKind() == "BigQueryDataTransferConfig" {
 		visitor.replacePaths[".status.observedState.nextRunTime"] = mockgcpregistry.PlaceholderTime

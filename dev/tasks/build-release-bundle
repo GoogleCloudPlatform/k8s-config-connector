@@ -178,7 +178,6 @@ BLOCKED_KINDS=(
     "LiveStreamClip"
     "LiveStreamDVRSession"
     "LustreDirectoryPolicy"
-    "ManagedKafkaConsumerGroup"
     "MapManagementMapConfig"
     "MapmanagementMapContextConfig"
     "MapsPlatformDatasetsDataset"
