@@ -37,6 +37,24 @@ type leadership struct {
 	until time.Time
 }
 
+// expectedCreate is a single intentional resource creation made after the first handover,
+// such as a day-2 namespace test resource.
+type expectedCreate struct {
+	method string
+	from   time.Time
+	until  time.Time
+}
+
+// ExpectCreate records one intentional resource creation in [from, until] so CreatedAgain
+// exempts at most one matching audit-log entry in that window while still flagging duplicates.
+func (e *Env) ExpectCreate(method string, from, until time.Time) {
+	e.expectedCreates = append(e.expectedCreates, expectedCreate{
+		method: method,
+		from:   from,
+		until:  until,
+	})
+}
+
 // Leads records that a cluster leads from the given moment on.
 func (e *Env) Leads(c *Cluster, from time.Time) {
 	e.timeline = append(e.timeline, leadership{leader: c, from: from})
@@ -139,6 +157,13 @@ func (e *Env) writes(ctx context.Context, since time.Time) ([]Write, error) {
 // audit log trails by a minute or two, so this waits until the log shows that change.
 func (e *Env) AuditedWrites(ctx context.Context, t *testing.T, since, lastChange time.Time) ([]Write, error) {
 	t.Helper()
+	return e.AuditedWritesFor(ctx, t, since, lastChange, e.lastTopicName())
+}
+
+// AuditedWritesFor waits until the audit log shows a write by the last recorded leader to a
+// resource matching resourceMatch at or after lastChange, and returns all writes since since.
+func (e *Env) AuditedWritesFor(ctx context.Context, t *testing.T, since, lastChange time.Time, resourceMatch string) ([]Write, error) {
+	t.Helper()
 	if len(e.timeline) == 0 {
 		return nil, fmt.Errorf("no leader was recorded")
 	}
@@ -151,13 +176,17 @@ func (e *Env) AuditedWrites(ctx context.Context, t *testing.T, since, lastChange
 			return false, "", err
 		}
 		for _, w := range found {
-			if w.principal == last.GSA && strings.Contains(w.resource, e.topicName()) && !w.at.Before(lastChange.Add(-clockSkew)) {
+			if matchesAuditedWrite(w, last.GSA, resourceMatch, lastChange) {
 				return true, fmt.Sprintf("%d writes logged", len(found)), nil
 			}
 		}
 		return false, fmt.Sprintf("%d writes logged, the last change is not among them", len(found)), nil
 	})
 	return found, err
+}
+
+func matchesAuditedWrite(w Write, principal, resourceMatch string, lastChange time.Time) bool {
+	return w.principal == principal && strings.Contains(w.resource, resourceMatch) && !w.at.Before(lastChange.Add(-clockSkew))
 }
 
 // SingleWriter returns what in the audit log speaks against "only the leader of the time
@@ -167,9 +196,10 @@ func (e *Env) SingleWriter(t *testing.T, writes []Write) []string {
 	return singleWriter(t, e.timeline, writes)
 }
 
-// CreatedAgain returns the writes that created a resource after the first handover started.
+// CreatedAgain returns the writes that created a resource after the first handover started,
+// excluding any single intentional creation recorded with ExpectCreate.
 func (e *Env) CreatedAgain(writes []Write) []Write {
-	return createdAgain(e.timeline, writes)
+	return createdAgain(e.timeline, writes, e.expectedCreates...)
 }
 
 // sortWrites sorts writes into the stretches of the timeline. byLeadership[i] counts the
@@ -227,14 +257,32 @@ func singleWriter(t *testing.T, timeline []leadership, writes []Write) []string 
 // createdAgain returns the writes that created a resource after the first leader had started
 // to hand over. The first leader creates every resource once. A cluster that takes over finds
 // them; when it creates one, it did not know of the first leader's.
-func createdAgain(timeline []leadership, writes []Write) []Write {
+//
+// Each expectedCreate window exempts at most one matching creation made intentionally during
+// that window (for example, a day-2 namespace test resource).
+func createdAgain(timeline []leadership, writes []Write, expected ...expectedCreate) []Write {
 	if len(timeline) < 2 {
 		return nil
 	}
 	firstHandover := timeline[1].from
+	used := make([]bool, len(expected))
 	var again []Write
 	for _, w := range writes {
-		if w.creates() && w.at.After(firstHandover.Add(clockSkew)) {
+		if !w.creates() || !w.at.After(firstHandover.Add(clockSkew)) {
+			continue
+		}
+		exempt := false
+		for i, exp := range expected {
+			if used[i] || w.method != exp.method {
+				continue
+			}
+			if !w.at.Before(exp.from.Add(-clockSkew)) && !w.at.After(exp.until.Add(clockSkew)) {
+				used[i] = true
+				exempt = true
+				break
+			}
+		}
+		if !exempt {
 			again = append(again, w)
 		}
 	}
