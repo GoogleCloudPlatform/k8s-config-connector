@@ -60,7 +60,7 @@ spec:
             properties:
               databaseRoles:
                 description: A list of database roles to be assigned to the user.
-                  This option is only available for MySQL and PostgreSQL instances.
+                  Reading back database roles is only supported for PostgreSQL instances.
                 items:
                   type: string
                 type: array

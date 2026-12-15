@@ -103,9 +103,13 @@ func (s *sqlUsersService) Insert(ctx context.Context, req *pb.SqlUsersInsertRequ
 	obj.Instance = name.Instance
 	obj.Kind = "sql#user"
 
+	isPostgres := false
 	if instanceName, err := s.buildInstanceName(req.GetProject(), req.GetInstance()); err == nil {
 		instance := &pb.DatabaseInstance{}
 		if err := s.storage.Get(ctx, instanceName.String(), instance); err == nil {
+			if strings.Contains(instance.GetDatabaseVersion().String(), "POSTGRES") {
+				isPostgres = true
+			}
 			if strings.Contains(instance.GetDatabaseVersion().String(), "MYSQL") && obj.GetType() == pb.User_CLOUD_IAM_GROUP {
 				if obj.GetHost() == "" {
 					obj.Host = "%"
@@ -119,7 +123,7 @@ func (s *sqlUsersService) Insert(ctx context.Context, req *pb.SqlUsersInsertRequ
 		}
 	}
 
-	populateUserDefaults(obj)
+	populateUserDefaults(obj, isPostgres)
 
 	obj.Etag = fields.ComputeWeakEtag(obj)
 
@@ -168,7 +172,16 @@ func (s *sqlUsersService) Update(ctx context.Context, req *pb.SqlUsersUpdateRequ
 	if len(req.GetDatabaseRoles()) > 0 || req.GetRevokeExistingRoles() {
 		obj.DatabaseRoles = req.GetDatabaseRoles()
 	}
-	populateUserDefaults(obj)
+	isPostgres := false
+	if instanceName, err := s.buildInstanceName(req.GetProject(), req.GetInstance()); err == nil {
+		instance := &pb.DatabaseInstance{}
+		if err := s.storage.Get(ctx, instanceName.String(), instance); err == nil {
+			if strings.Contains(instance.GetDatabaseVersion().String(), "POSTGRES") {
+				isPostgres = true
+			}
+		}
+	}
+	populateUserDefaults(obj, isPostgres)
 	obj.Etag = fields.ComputeWeakEtag(obj)
 
 	if err := s.storage.Update(ctx, fqn, obj); err != nil {
@@ -244,16 +257,19 @@ func (s *MockService) buildUserName(projectID, instanceName, userName string) (*
 	}, nil
 }
 
-func populateUserDefaults(obj *pb.User) {
+func populateUserDefaults(obj *pb.User, isPostgres bool) {
 	if obj.GetType() == pb.User_CLOUD_IAM_GROUP {
 		if obj.IamStatus == nil {
 			obj.IamStatus = PtrTo("ACTIVE")
 		}
 		return
 	}
-	if obj.PasswordPolicy == nil {
-		obj.PasswordPolicy = &pb.UserPasswordValidationPolicy{Status: &pb.PasswordStatus{}}
-	} else {
+	if !isPostgres {
+		if obj.PasswordPolicy == nil {
+			obj.PasswordPolicy = &pb.UserPasswordValidationPolicy{Status: &pb.PasswordStatus{}}
+		}
+	}
+	if obj.PasswordPolicy != nil {
 		if obj.PasswordPolicy.PasswordExpirationDuration != nil {
 			if obj.PasswordPolicy.Status == nil {
 				obj.PasswordPolicy.Status = &pb.PasswordStatus{}

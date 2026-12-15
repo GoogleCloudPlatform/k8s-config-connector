@@ -446,9 +446,6 @@ X-Xss-Protection: 0
       "instance": "sqlinstance-${uniqueId}",
       "kind": "sql#user",
       "name": "sqluser-${uniqueId}",
-      "passwordPolicy": {
-        "status": {}
-      },
       "project": "${projectId}"
     }
   ],
@@ -591,9 +588,6 @@ X-Xss-Protection: 0
   "instance": "sqlinstance-${uniqueId}",
   "kind": "sql#user",
   "name": "sqluser-${uniqueId}",
-  "passwordPolicy": {
-    "status": {}
-  },
   "project": "${projectId}"
 }
 
@@ -633,9 +627,6 @@ X-Xss-Protection: 0
       "instance": "sqlinstance-${uniqueId}",
       "kind": "sql#user",
       "name": "sqluser-${uniqueId}",
-      "passwordPolicy": {
-        "status": {}
-      },
       "project": "${projectId}"
     }
   ],
@@ -778,9 +769,6 @@ X-Xss-Protection: 0
   "instance": "sqlinstance-${uniqueId}",
   "kind": "sql#user",
   "name": "sqluser-${uniqueId}",
-  "passwordPolicy": {
-    "status": {}
-  },
   "project": "${projectId}"
 }
 
@@ -821,9 +809,6 @@ X-Xss-Protection: 0
       "instance": "sqlinstance-${uniqueId}",
       "kind": "sql#user",
       "name": "sqluser-${uniqueId}",
-      "passwordPolicy": {
-        "status": {}
-      },
       "project": "${projectId}"
     }
   ],
@@ -966,9 +951,6 @@ X-Xss-Protection: 0
   "instance": "sqlinstance-${uniqueId}",
   "kind": "sql#user",
   "name": "sqluser-${uniqueId}",
-  "passwordPolicy": {
-    "status": {}
-  },
   "project": "${projectId}"
 }
 
@@ -1044,9 +1026,6 @@ X-Xss-Protection: 0
       "instance": "sqlinstance-${uniqueId}",
       "kind": "sql#user",
       "name": "sqluser-${uniqueId}",
-      "passwordPolicy": {
-        "status": {}
-      },
       "project": "${projectId}"
     }
   ],
@@ -1186,9 +1165,6 @@ X-Xss-Protection: 0
   "instance": "sqlinstance-${uniqueId}",
   "kind": "sql#user",
   "name": "sqluser-${uniqueId}",
-  "passwordPolicy": {
-    "status": {}
-  },
   "project": "${projectId}"
 }
 
@@ -1229,9 +1205,6 @@ X-Xss-Protection: 0
       "instance": "sqlinstance-${uniqueId}",
       "kind": "sql#user",
       "name": "sqluser-${uniqueId}",
-      "passwordPolicy": {
-        "status": {}
-      },
       "project": "${projectId}"
     }
   ],
@@ -1371,9 +1344,6 @@ X-Xss-Protection: 0
   "instance": "sqlinstance-${uniqueId}",
   "kind": "sql#user",
   "name": "sqluser-${uniqueId}",
-  "passwordPolicy": {
-    "status": {}
-  },
   "project": "${projectId}"
 }
 

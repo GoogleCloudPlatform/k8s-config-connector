@@ -113,7 +113,7 @@ type: string
         </td>
         <td>
             <p><code class="apitype">list (string)</code></p>
-            <p>A list of database roles to be assigned to the user. This option is only available for MySQL and PostgreSQL instances.</p>
+            <p>A list of database roles to be assigned to the user. Reading back database roles is only supported for PostgreSQL instances.</p>
         </td>
     </tr>
     <tr>

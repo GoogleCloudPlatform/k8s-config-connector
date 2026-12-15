@@ -206,7 +206,7 @@ func ResourceSqlUser() *schema.Resource {
 			"database_roles": {
 				Type:        schema.TypeList,
 				Optional:    true,
-				Description: `A list of database roles to be assigned to the user. This option is only available for MySQL and PostgreSQL instances.`,
+				Description: `A list of database roles to be assigned to the user. Reading back database roles is only supported for PostgreSQL instances.`,
 				Elem:        &schema.Schema{Type: schema.TypeString},
 			},
 		},
@@ -385,17 +385,20 @@ func resourceSqlUserRead(d *schema.ResourceData, meta interface{}) error {
 	}
 
 	// For PostgreSQL instances, Users.List does not return databaseRoles, but Users.Get does.
-	if strings.Contains(databaseInstance.DatabaseVersion, "POSTGRES") && len(user.DatabaseRoles) == 0 {
+	if _, ok := d.GetOk("database_roles"); ok && strings.Contains(databaseInstance.DatabaseVersion, "POSTGRES") && len(user.DatabaseRoles) == 0 {
 		var getUser *sqladmin.User
-		err = transport_tpg.Retry(transport_tpg.RetryOptions{
+		getErr := transport_tpg.Retry(transport_tpg.RetryOptions{
 			RetryFunc: func() error {
-				var getErr error
-				getUser, getErr = config.NewSqlAdminClient(userAgent).Users.Get(project, instance, user.Name).Do()
-				return getErr
+				var err error
+				getUser, err = config.NewSqlAdminClient(userAgent).Users.Get(project, instance, user.Name).Do()
+				return err
 			},
 			Timeout: 2 * time.Minute,
 		})
-		if err == nil && getUser != nil && len(getUser.DatabaseRoles) > 0 {
+		if getErr != nil {
+			return handleUserNotFoundError(getErr, d, fmt.Sprintf("SQL User %q in instance %q", user.Name, instance))
+		}
+		if getUser != nil && len(getUser.DatabaseRoles) > 0 {
 			user.DatabaseRoles = getUser.DatabaseRoles
 		}
 	}

@@ -255,6 +255,9 @@ func (s *sqlInstancesService) Insert(ctx context.Context, req *pb.SqlInstancesIn
 					Project:  name.Project.ID,
 					Body: &pb.User{
 						Name: "postgres",
+						PasswordPolicy: &pb.UserPasswordValidationPolicy{
+							Status: &pb.PasswordStatus{},
+						},
 					},
 				}); err != nil {
 					return nil, fmt.Errorf("creating postgres user: %w", err)
