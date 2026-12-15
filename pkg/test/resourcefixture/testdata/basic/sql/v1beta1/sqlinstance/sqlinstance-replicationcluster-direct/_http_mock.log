@@ -1,3 +1,4 @@
+# Phase: CREATE
 GET https://sqladmin.googleapis.com/sql/v1beta4/projects/${projectId}/instances/sqlinstance-replica-direct-${uniqueId}?alt=json&prettyPrint=false
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
@@ -51,7 +52,7 @@ User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-confi
     "pricingPlan": "PER_USE",
     "replicationType": "SYNCHRONOUS",
     "storageAutoResize": true,
-    "tier": "db-custom-1-3840",
+    "tier": "db-perf-optimized-N-2",
     "userLabels": {
       "cnrm-test": "true",
       "managed-by-cnrm": "true"
@@ -204,7 +205,7 @@ X-Xss-Protection: 0
     "settingsVersion": "123",
     "storageAutoResize": true,
     "storageAutoResizeLimit": "0",
-    "tier": "db-custom-1-3840",
+    "tier": "db-perf-optimized-N-2",
     "userLabels": {
       "cnrm-test": "true",
       "managed-by-cnrm": "true"
@@ -435,7 +436,7 @@ User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-confi
     "pricingPlan": "PER_USE",
     "replicationType": "SYNCHRONOUS",
     "storageAutoResize": true,
-    "tier": "db-custom-1-3840",
+    "tier": "db-perf-optimized-N-2",
     "userLabels": {
       "cnrm-test": "true",
       "managed-by-cnrm": "true"
@@ -588,7 +589,7 @@ X-Xss-Protection: 0
     "settingsVersion": "123",
     "storageAutoResize": true,
     "storageAutoResizeLimit": "0",
-    "tier": "db-custom-1-3840",
+    "tier": "db-perf-optimized-N-2",
     "userLabels": {
       "cnrm-test": "true",
       "managed-by-cnrm": "true"
@@ -755,6 +756,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: UPDATE
 GET https://sqladmin.googleapis.com/sql/v1beta4/projects/${projectId}/instances/sqlinstance-primary-direct-${uniqueId}?alt=json&prettyPrint=false
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
@@ -845,7 +847,7 @@ X-Xss-Protection: 0
     "settingsVersion": "123",
     "storageAutoResize": true,
     "storageAutoResizeLimit": "0",
-    "tier": "db-custom-1-3840",
+    "tier": "db-perf-optimized-N-2",
     "userLabels": {
       "cnrm-test": "true",
       "managed-by-cnrm": "true"
@@ -994,7 +996,7 @@ User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-confi
     "replicationType": "SYNCHRONOUS",
     "settingsVersion": "123",
     "storageAutoResize": true,
-    "tier": "db-custom-1-3840",
+    "tier": "db-perf-optimized-N-2",
     "userLabels": {
       "cnrm-test": "true",
       "managed-by-cnrm": "true"
@@ -1150,7 +1152,7 @@ X-Xss-Protection: 0
     "settingsVersion": "123",
     "storageAutoResize": true,
     "storageAutoResizeLimit": "0",
-    "tier": "db-custom-1-3840",
+    "tier": "db-perf-optimized-N-2",
     "userLabels": {
       "cnrm-test": "true",
       "managed-by-cnrm": "true"
@@ -1254,6 +1256,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: DELETE
 DELETE https://sqladmin.googleapis.com/sql/v1beta4/projects/${projectId}/instances/sqlinstance-primary-direct-${uniqueId}?alt=json&prettyPrint=false
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
@@ -1402,7 +1405,7 @@ X-Xss-Protection: 0
     "settingsVersion": "123",
     "storageAutoResize": true,
     "storageAutoResizeLimit": "0",
-    "tier": "db-custom-1-3840",
+    "tier": "db-perf-optimized-N-2",
     "userLabels": {
       "cnrm-test": "true",
       "managed-by-cnrm": "true"

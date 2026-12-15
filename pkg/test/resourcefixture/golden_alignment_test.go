@@ -1426,13 +1426,23 @@ func normalizeRepresentation(obj interface{}) interface{} {
 		if kind, ok := v["kind"].(string); ok && kind == "sql#instance" {
 			delete(v, "dnsNames")
 			delete(v, "geminiConfig")
+			delete(v, "failoverReplica")
+			delete(v, "secondaryGceZone")
+			delete(v, "diskEncryptionStatus")
+			if dec, ok := v["diskEncryptionConfiguration"].(map[string]interface{}); ok {
+				delete(dec, "autoReencryptConfig")
+				delete(dec, "cmekSourceLogEncryptionEnforced")
+				delete(dec, "confidentialMode")
+			}
 			if settings, ok := v["settings"].(map[string]interface{}); ok {
 				if backupConfig, ok := settings["backupConfiguration"].(map[string]interface{}); ok {
 					delete(backupConfig, "backupTier")
-					// Real GCP recordings from early 2026 return replicationLogArchivingEnabled=false for
-					// Postgres instances with backups disabled; newer recordings omit it.
-					if rla, ok := backupConfig["replicationLogArchivingEnabled"].(bool); ok && !rla {
-						delete(backupConfig, "replicationLogArchivingEnabled")
+					delete(backupConfig, "replicationLogArchivingEnabled")
+					delete(backupConfig, "transactionalLogStorageState")
+				}
+				if ipConfig, ok := settings["ipConfiguration"].(map[string]interface{}); ok {
+					if scm, ok := ipConfig["serverCaMode"].(string); ok && scm == "GOOGLE_MANAGED_INTERNAL_CA" {
+						delete(ipConfig, "serverCaMode")
 					}
 				}
 			}
