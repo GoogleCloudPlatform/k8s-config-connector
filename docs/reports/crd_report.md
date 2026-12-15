@@ -686,7 +686,6 @@
 | networkconnectivity.cnrm.cloud.google.com      | NetworkConnectivityMulticloudDataTransferConfig             | True         | False       | False  | Direct     | True        |
 | networkconnectivity.cnrm.cloud.google.com      | NetworkConnectivityPolicyBasedRoute                         | True         | False       | False  | Direct     | True        |
 | networkconnectivity.cnrm.cloud.google.com      | NetworkConnectivityRegionalEndpoint                         | True         | False       | False  | Direct     | True        |
-| networkconnectivity.cnrm.cloud.google.com      | NetworkConnectivityServiceClass                             | True         | False       | False  | Direct     | True        |
 | networkconnectivity.cnrm.cloud.google.com      | NetworkConnectivityServiceConnectionMap                     | True         | False       | False  | Direct     | True        |
 | networkconnectivity.cnrm.cloud.google.com      | NetworkConnectivityServiceConnectionPolicy                  | True         | False       | False  | Direct     | True        |
 | networkconnectivity.cnrm.cloud.google.com      | NetworkConnectivityServiceConnectionToken                   | True         | False       | False  | Direct     | True        |

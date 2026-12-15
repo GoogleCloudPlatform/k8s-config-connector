@@ -55,7 +55,6 @@ ${CONTROLLERBUILDER} generate-types \
   --resource NetworkConnectivityDestination:Destination \
   --resource NetworkConnectivityGroup:Group \
   --resource NetworkConnectivityPolicyBasedRoute:PolicyBasedRoute \
-  --resource NetworkConnectivityServiceClass:ServiceClass \
   --resource NetworkConnectivityServiceConnectionToken:ServiceConnectionToken
 
 ${CONTROLLERBUILDER} generate-identity \
@@ -65,7 +64,6 @@ ${CONTROLLERBUILDER} generate-identity \
   --resource NetworkConnectivityDestination:Destination \
   --resource NetworkConnectivityGroup:Group \
   --resource NetworkConnectivityPolicyBasedRoute:PolicyBasedRoute \
-  --resource NetworkConnectivityServiceClass:ServiceClass \
   --resource NetworkConnectivityServiceConnectionToken:ServiceConnectionToken
 
 ${CONTROLLERBUILDER} generate-mapper \

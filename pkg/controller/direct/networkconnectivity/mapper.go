@@ -234,24 +234,6 @@ func RouteTable_UpdateTime_ToProto(mapCtx *direct.MapContext, in *string) *times
 	return nil
 }
 
-func ServiceClass_CreateTime_FromProto(mapCtx *direct.MapContext, in *timestamppb.Timestamp) *string {
-	mapCtx.NotImplemented()
-	return nil
-}
-func ServiceClass_CreateTime_ToProto(mapCtx *direct.MapContext, in *string) *timestamppb.Timestamp {
-	mapCtx.NotImplemented()
-	return nil
-}
-
-func ServiceClass_UpdateTime_FromProto(mapCtx *direct.MapContext, in *timestamppb.Timestamp) *string {
-	mapCtx.NotImplemented()
-	return nil
-}
-func ServiceClass_UpdateTime_ToProto(mapCtx *direct.MapContext, in *string) *timestamppb.Timestamp {
-	mapCtx.NotImplemented()
-	return nil
-}
-
 func ServiceConnectionMap_CreateTime_FromProto(mapCtx *direct.MapContext, in *timestamppb.Timestamp) *string {
 	mapCtx.NotImplemented()
 	return nil
