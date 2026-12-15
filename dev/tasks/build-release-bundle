@@ -98,7 +98,6 @@ BLOCKED_KINDS=(
     "AutoMLDataset"
     "BackupdrBackup"
     "BeyondCorpClientConnectorService"
-    "BigLakeCatalog"
     "BigLakeLock"
     "BigQueryDataTransferTransferConfig"
     "BigQueryMigrationMigrationWorkflow"

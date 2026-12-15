@@ -60,6 +60,7 @@ func (s *bigLakeService) DeleteCatalog(ctx context.Context, req *pb.DeleteCatalo
 	if err := s.storage.Delete(ctx, fqn, deletedObj); err != nil {
 		return nil, err
 	}
+	deletedObj.DeleteTime = timestamppb.New(time.Now())
 	return deletedObj, nil
 }
 
@@ -73,6 +74,9 @@ func (s *bigLakeService) GetCatalog(ctx context.Context, req *pb.GetCatalogReque
 
 	obj := &pb.Catalog{}
 	if err := s.storage.Get(ctx, fqn, obj); err != nil {
+		if status.Code(err) == codes.NotFound {
+			return nil, status.Errorf(codes.PermissionDenied, "Permission 'biglake.catalogs.get' denied on resource '//biglake.googleapis.com/%s' (or it may not exist).", req.Name)
+		}
 		return nil, err
 	}
 
@@ -86,7 +90,7 @@ type catalogName struct {
 }
 
 func (n *catalogName) String() string {
-	return "projects/" + n.Project.ID + "/locations/" + n.Location + "/catalogs/" + n.CatalogID
+	return fmt.Sprintf("projects/%d/locations/%s/catalogs/%s", n.Project.Number, n.Location, n.CatalogID)
 }
 
 // parseCatalogName parses a string into a catalogName.

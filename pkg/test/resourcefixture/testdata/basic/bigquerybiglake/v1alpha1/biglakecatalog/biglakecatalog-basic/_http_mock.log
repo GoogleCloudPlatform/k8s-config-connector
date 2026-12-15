@@ -1,9 +1,10 @@
-GET https://biglake.googleapis.com/v1/projects/${projectId}/locations/us-central1/catalogs/biglakecatalog-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+# Phase: CREATE
+GET https://biglake.googleapis.com/v1/projects/${projectId}/locations/us-central1/catalogs/biglakecatalog${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
-X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Fcatalogs%2Fbiglakecatalog-${uniqueId}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Fcatalogs%2Fbiglakecatalog${uniqueId}
 
-404 Not Found
+403 Forbidden
 Content-Type: application/json; charset=UTF-8
 Server: ESF
 Vary: Origin
@@ -15,24 +16,17 @@ X-Xss-Protection: 0
 
 {
   "error": {
-    "code": 404,
-    "errors": [
-      {
-        "domain": "global",
-        "message": "catalog \"projects/${projectId}/locations/us-central1/catalogs/biglakecatalog-${uniqueId}\" not found",
-        "reason": "notFound"
-      }
-    ],
-    "message": "catalog \"projects/${projectId}/locations/us-central1/catalogs/biglakecatalog-${uniqueId}\" not found",
-    "status": "NOT_FOUND"
+    "code": 403,
+    "message": "Permission 'biglake.catalogs.get' denied on resource '//biglake.googleapis.com/projects/${projectId}/locations/us-central1/catalogs/biglakecatalog${uniqueId}' (or it may not exist).",
+    "status": "PERMISSION_DENIED"
   }
 }
 
 ---
 
-POST https://biglake.googleapis.com/v1/projects/${projectId}/locations/us-central1/catalogs?%24alt=json%3Benum-encoding%3Dint&catalogId=biglakecatalog-${uniqueId}
+POST https://biglake.googleapis.com/v1/projects/${projectId}/locations/us-central1/catalogs?%24alt=json%3Benum-encoding%3Dint&catalogId=biglakecatalog${uniqueId}
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fus-central1
 
 {}
@@ -49,16 +43,16 @@ X-Xss-Protection: 0
 
 {
   "createTime": "2024-04-01T12:34:56.123456Z",
-  "name": "projects/${projectId}/locations/us-central1/catalogs/biglakecatalog-${uniqueId}",
+  "name": "projects/${projectNumber}/locations/us-central1/catalogs/biglakecatalog${uniqueId}",
   "updateTime": "2024-04-01T12:34:56.123456Z"
 }
 
 ---
 
-GET https://biglake.googleapis.com/v1/projects/${projectId}/locations/us-central1/catalogs/biglakecatalog-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+GET https://biglake.googleapis.com/v1/projects/${projectId}/locations/us-central1/catalogs/biglakecatalog${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
-X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Fcatalogs%2Fbiglakecatalog-${uniqueId}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Fcatalogs%2Fbiglakecatalog${uniqueId}
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -72,16 +66,17 @@ X-Xss-Protection: 0
 
 {
   "createTime": "2024-04-01T12:34:56.123456Z",
-  "name": "projects/${projectId}/locations/us-central1/catalogs/biglakecatalog-${uniqueId}",
+  "name": "projects/${projectNumber}/locations/us-central1/catalogs/biglakecatalog${uniqueId}",
   "updateTime": "2024-04-01T12:34:56.123456Z"
 }
 
 ---
 
-DELETE https://biglake.googleapis.com/v1/projects/${projectId}/locations/us-central1/catalogs/biglakecatalog-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+# Phase: DELETE
+DELETE https://biglake.googleapis.com/v1/projects/${projectId}/locations/us-central1/catalogs/biglakecatalog${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
-X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Fcatalogs%2Fbiglakecatalog-${uniqueId}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Fcatalogs%2Fbiglakecatalog${uniqueId}
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -95,6 +90,7 @@ X-Xss-Protection: 0
 
 {
   "createTime": "2024-04-01T12:34:56.123456Z",
-  "name": "projects/${projectId}/locations/us-central1/catalogs/biglakecatalog-${uniqueId}",
+  "deleteTime": "2024-04-01T12:34:56.123456Z",
+  "name": "projects/${projectNumber}/locations/us-central1/catalogs/biglakecatalog${uniqueId}",
   "updateTime": "2024-04-01T12:34:56.123456Z"
 }
