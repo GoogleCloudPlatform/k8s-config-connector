@@ -133,7 +133,7 @@ start:
         kind: ""           # CamelCase KCC Kind being assessed (e.g. ComputeBackendService)
         window:
           start: ""        # UTC, RFC 3339: the issue's creation, or an earlier stated recording start
-          end: ""          # UTC, RFC 3339: the latest of the PR's creation, a stated recording/compat end, the last fixture commit
+          end: ""          # UTC, RFC 3339: in tf-field mode (where backward-compat / verify-direct may close no-change: ok after the last commit), current UTC time; otherwise the latest of the PR's creation, a stated recording/compat end, the last fixture commit
         searches:          # each one of method or resource: plain names only (letters, digits, . _ / -)
           - method: ""     # a methodName or part of one
             why: ""
@@ -141,8 +141,8 @@ start:
             why: ""
 
         The capture widens the window to cover every commit that touched a
-        fixture, and never searches more than 14 days. Then say in a line or
-        two what you planned.
+        fixture (and extends to current UTC time in tf-field mode), and never
+        searches more than 14 days. Then say in a line or two what you planned.
       expects: audit-query.yaml
 
     # The evidence, captured by a script from the base branch - not the
