@@ -2,9 +2,9 @@
 
 - **Primary Resource:** `AIPlatformCachedContent` (`aiplatform.cnrm.cloud.google.com/v1alpha1`)
 - **Resource Name:** `aiplatformcachedcontent-${uniqueId}`
-- **Source Log:** `_http.log` (6 total HTTP entries, 0 dependency entries)
+- **Source Log:** `_http.log` (5 total HTTP entries, 0 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:c6ec903d81d7e0c2`
+- **Integrity Hash:** `sha256:78448a6432c44caf`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
@@ -20,8 +20,7 @@
 | 2 | `UPDATE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.GenAiCacheService/`<br>`GetCachedContent` | Pre-update read |
 | 3 | `UPDATE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.GenAiCacheService/`<br>`UpdateCachedContent` | updateMask: expireTime |
 | 4 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.GenAiCacheService/`<br>`GetCachedContent` | Pre-delete read |
-| 5 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.GenAiCacheService/`<br>`GetCachedContent` | Pre-delete read |
-| 6 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.GenAiCacheService/`<br>`DeleteCachedContent` | Deleted resource |
+| 5 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.GenAiCacheService/`<br>`DeleteCachedContent` | Deleted resource |
 
 ## 3. Automated Validation Checks
 
