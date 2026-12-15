@@ -241,6 +241,8 @@ func ShouldTestRereconiliation(t *testing.T, testName string, primaryResource *u
 			return true
 		} else if strings.HasPrefix(baseName, "containercluster-databaseencryption") {
 			return true
+		} else if strings.HasPrefix(testName, "containercluster-fleet") {
+			return true
 		} else {
 			return false
 		}

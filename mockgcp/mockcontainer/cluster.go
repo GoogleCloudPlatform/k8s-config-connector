@@ -420,6 +420,14 @@ func (s *ClusterManagerV1) UpdateCluster(ctx context.Context, req *pb.UpdateClus
 		update.DesiredPrivilegedAdmissionConfig = nil
 	}
 
+	if update.DesiredFleet != nil {
+		if obj.Fleet == nil {
+			obj.Fleet = &pb.Fleet{}
+		}
+		obj.Fleet.Project = update.DesiredFleet.Project
+		update.DesiredFleet = nil
+	}
+
 	if !proto.Equal(update, &pb.ClusterUpdate{}) {
 
 		return nil, status.Errorf(codes.InvalidArgument, "update was not fully implemented ClusterUpdate=%v", prototext.Format(update))
@@ -806,6 +814,16 @@ func (s *ClusterManagerV1) populateClusterDefaults(project *projects.ProjectData
 
 	if obj.EnterpriseConfig.ClusterTier == pb.EnterpriseConfig_CLUSTER_TIER_UNSPECIFIED {
 		obj.EnterpriseConfig.ClusterTier = pb.EnterpriseConfig_STANDARD
+	}
+
+	if obj.Fleet != nil {
+		hostProject := obj.Fleet.Project
+		if hostProject == "" {
+			hostProject = project.ID
+		}
+		if obj.Fleet.Membership == "" {
+			obj.Fleet.Membership = fmt.Sprintf("//gkehub.googleapis.com/projects/%s/locations/%s/memberships/%s", hostProject, obj.Location, obj.Name)
+		}
 	}
 
 	if obj.Etag == "" {
