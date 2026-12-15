@@ -425,9 +425,43 @@ def get_predicted_kcc_kind(service, gcp_name):
 
 def prepare_repo(repo_url, target_dir, sha):
     if not os.path.exists(target_dir):
-        run_shell(f"git clone --depth 100 {repo_url} {target_dir}")
-    run_shell("git fetch origin master --depth 100", cwd=target_dir)
-    run_shell(f"git checkout -f {sha}", cwd=target_dir)
+        res = run_shell(f"git clone --depth 100 {repo_url} {target_dir}")
+        if res.returncode != 0:
+            sys.exit(f"failed to clone {repo_url} into {target_dir}: {res.stderr.strip()}")
+    if not resolve_commit(target_dir, sha):
+        fetch_res = run_shell(f"git fetch --depth 1 origin {sha}", cwd=target_dir)
+        if fetch_res.returncode != 0:
+            run_shell("git fetch origin master --depth 100", cwd=target_dir)
+    checkout_res = run_shell(f"git checkout -f {sha}", cwd=target_dir)
+    if checkout_res.returncode != 0:
+        sys.exit(f"failed to checkout {sha} in {target_dir}: {checkout_res.stderr.strip()}")
+
+
+def export_kcc_archive(repo, sha, temp_dir):
+    """Exports repo@sha into temp_dir with `git archive` without modifying repo or its .git directory.
+
+    Returns (extract_dir, full_sha), or (None, "") if sha cannot be resolved in repo.
+    """
+    full = resolve_commit(repo, sha)
+    if not full:
+        return None, ""
+    dest = os.path.join(temp_dir, "kcc-tree-%s" % full[:12])
+    if os.path.exists(dest):
+        return dest, full
+    os.makedirs(dest, exist_ok=True)
+    archive = subprocess.Popen(["git", "-C", repo, "archive", full], stdout=subprocess.PIPE)
+    try:
+        with tarfile.open(fileobj=archive.stdout, mode="r|") as tar:
+            tar.extractall(dest)
+    except Exception:
+        archive.kill()
+        archive.wait()
+        shutil.rmtree(dest, ignore_errors=True)
+        raise
+    if archive.wait() != 0:
+        shutil.rmtree(dest, ignore_errors=True)
+        sys.exit("failed to export %s from %s with git archive" % (sha, repo))
+    return dest, full
 
 def singularize_name(name):
     """Singularizes a resource name cleanly."""
@@ -1414,12 +1448,14 @@ def _read_text(path):
 
 class ManageabilityClassifier:
     def __init__(self, files, googleapis_sha, proto_root, kcc_dir, kcc_ref, script_dir, pins, blob_reader,
-                 gcp_only=False):
+                 gcp_only=False, use_local_rules=False):
         self.googleapis_sha = googleapis_sha
         self.proto_root = proto_root
         self.kcc_dir = kcc_dir
         self.kcc_ref = kcc_ref
         self.script_dir = script_dir
+        self.script_repo_root = os.path.abspath(os.path.join(script_dir, "..", "..", ".."))
+        self.use_local_rules = use_local_rules
         self.pins = pins  # [(sha, users, {message full name -> proto file})], global pin first
         self.blobs = blob_reader
         self.gcp_only = gcp_only
@@ -1439,7 +1475,11 @@ class ManageabilityClassifier:
                 self.svcs_by_pkg[fd["package"]].append(s)
                 self.svcs_by_file[fd["name"]].append(s)
 
-    def _kcc_text(self, rel):
+    def _kcc_text(self, rel, rule=False):
+        if rule and self.use_local_rules:
+            path = os.path.join(self.script_repo_root, rel)
+            if os.path.exists(path):
+                return _read_text(path)
         path = kcc_input_path(self.kcc_dir, rel)
         return _read_text(path) if os.path.exists(path) else ""
 
@@ -1465,7 +1505,7 @@ class ManageabilityClassifier:
         self.ephemeral, self.leaf = {}, {}
         self.ephemeral_types, self.data_plane_types, self.cross_resource_types = {}, {}, {}
         self.bulk_prefixes, self.nd_rule_lines = [], {}
-        nd = self._kcc_text(ND_REL)
+        nd = self._kcc_text(ND_REL, rule=True)
         if not nd:
             print("[WARN] %s not found; non-declarative drops are disabled" % ND_REL)
         block_targets = {
@@ -1503,7 +1543,7 @@ class ManageabilityClassifier:
     def _load_known_deprecated(self):
         """Loads retired GA packages without `option deprecated` from deprecated.go."""
         self.known_deprecated = {}
-        for i, ln in enumerate(self._kcc_text(DEP_REL).splitlines(), 1):
+        for i, ln in enumerate(self._kcc_text(DEP_REL, rule=True).splitlines(), 1):
             m = re.match(r'^\s+"(google\.[\w.]+)": "([^"]+)",', ln)
             if m:
                 self.known_deprecated[m.group(1)] = (m.group(2), i)
@@ -1552,13 +1592,14 @@ class ManageabilityClassifier:
         self.prefix_by_pkg, self.prefix_by_family, self.prefix_by_api, self.kind_acronyms = {}, {}, {}, {}
         self.kind_naming = {"source": "", "approved_prefixes": 0, "pending_prefixes": 0, "acronyms": 0}
         files = ("service-prefixes.yaml", "service-prefix-pending.yaml", "acronyms.yaml")
-        prefixes_dir = kcc_input_path(self.kcc_dir, SERVICE_PREFIXES_REL)
+        prefixes_dir = SERVICE_PREFIXES_DIR if self.use_local_rules else kcc_input_path(self.kcc_dir, SERVICE_PREFIXES_REL)
         if not all(os.path.exists(os.path.join(prefixes_dir, f)) for f in files):
-            prefixes_dir = SERVICE_PREFIXES_DIR
+            prefixes_dir = SERVICE_PREFIXES_DIR if not self.use_local_rules else kcc_input_path(self.kcc_dir, SERVICE_PREFIXES_REL)
             if not all(os.path.exists(os.path.join(prefixes_dir, f)) for f in files):
                 print("[WARN] %s not found; Kind names are guessed from the API names" % SERVICE_PREFIXES_REL)
                 return
-            self.config_fallbacks.append(SERVICE_PREFIXES_REL)
+            if not self.use_local_rules:
+                self.config_fallbacks.append(SERVICE_PREFIXES_REL)
         naming = load_service_prefixes(prefixes_dir)
         entries = [e for e in naming["entries"] if e["prefix"]]
         if len(entries) != len(naming["entries"]):
@@ -1579,6 +1620,12 @@ class ManageabilityClassifier:
                             "acronyms": len(self.kind_acronyms)}
 
     def _config_path(self, fname):
+        if self.use_local_rules:
+            path = os.path.join(self.script_dir, fname)
+            if os.path.exists(path):
+                return path
+            path = kcc_input_path(self.kcc_dir, "%s/%s" % (GREENFIELD_REL, fname))
+            return path if os.path.exists(path) else None
         path = kcc_input_path(self.kcc_dir, "%s/%s" % (GREENFIELD_REL, fname))
         if os.path.exists(path):
             return path
@@ -3004,7 +3051,8 @@ def print_gcp_only_summary(records, removed_duplicates, k):
 
 
 def run_manageability(googleapis_sha, proto_root, googleapis_repo, kcc_dir, kcc_sha, temp_dir, out_dir, k,
-                      fetch_pins=True, write_manageability=False, write_googleapis=False, write_gcp_only=False):
+                      fetch_pins=True, write_manageability=False, write_googleapis=False, write_gcp_only=False,
+                      use_local_rules=False):
     full_sha = resolve_commit(googleapis_repo, googleapis_sha) or googleapis_sha
     pb = compile_descriptor_set(proto_root, os.path.join(temp_dir, "googleapis-%s.pb" % full_sha))
     files = decode_descriptor_set(pb)
@@ -3047,13 +3095,15 @@ def run_manageability(googleapis_sha, proto_root, googleapis_repo, kcc_dir, kcc_
     # All three modes (--manageability, --googleapis, --googleapis-gcp-only) use the modern rule set
     # (no legacy skip-list, example-api, or policy_exclusions).
     classifier = ManageabilityClassifier(files, full_sha, proto_root, kcc_dir, kcc_ref, script_dir, pins,
-                                         GitBlobReader(googleapis_repo), gcp_only=True)
+                                         GitBlobReader(googleapis_repo), gcp_only=True,
+                                         use_local_rules=use_local_rules)
     records = classifier.classify()
     # No timestamps or local paths: the JSON only depends on the inputs it records here.
     base_meta = {"schema_version": 3, "googleapis_sha": full_sha, "kcc_ref": kcc_ref,
                  "kcc_uncommitted_inputs": uncommitted,
                  "googleapis_pins": [{"sha": sha, "used_by": users} for sha, users, _ in pins],
                  "skipped_googleapis_pins": skipped, "config_fallbacks": sorted(set(classifier.config_fallbacks)),
+                 "rules_source": "local" if use_local_rules else "kcc",
                  "kind_naming": classifier.kind_naming}
     gcp_records, removed_dups = scope_gcp_resources(records)
     other_records = [r for r in records
@@ -3120,6 +3170,13 @@ def main():
     parser.add_argument("--googleapis-repo",
                         help="use this local googleapis git clone (e.g. .build/third_party/googleapis) instead of "
                              "cloning; protos are exported with `git archive`, so its checkout is not modified")
+    parser.add_argument("--kcc-repo",
+                        help="use this local k8s-config-connector git clone (e.g. .) when kcc_sha is not LOCAL; "
+                             "exports the commit with `git archive`, so its checkout and .git directory are not modified")
+    parser.add_argument("--use-local-rules", action="store_true",
+                        help="read rule JSONs, controllerbuilder nondeclarative.go/deprecated.go, and serviceprefixes "
+                             "from this script's local checkout instead of the analyzed KCC tree (useful when evaluating "
+                             "an older KCC SHA against current local rules)")
     parser.add_argument("--output-dir", help="directory for manageability_list.json/.csv (default: this script's dir)")
     parser.add_argument("--no-fetch-pins", action="store_true",
                         help="don't fetch missing googleapis pin commits (apis/git.versions, apis/*/generate.sh); "
@@ -3139,17 +3196,27 @@ def main():
         prepare_repo("https://github.com/googleapis/googleapis.git", googleapis_dir, args.googleapis_sha)
         googleapis_repo = googleapis_dir
 
-    kcc_dir = "." if args.kcc_sha.upper() == "LOCAL" else os.path.join(temp_dir, "kcc")
-    if args.kcc_sha.upper() != "LOCAL":
+    kcc_sha_for_meta = args.kcc_sha
+    if args.kcc_sha.upper() == "LOCAL":
+        kcc_dir = "."
+    elif args.kcc_repo:
+        kcc_repo = os.path.abspath(args.kcc_repo)
+        kcc_dir, kcc_full = export_kcc_archive(kcc_repo, args.kcc_sha, temp_dir)
+        if not kcc_dir:
+            sys.exit("KCC commit %s not found in %s (git fetch it first)" % (args.kcc_sha, kcc_repo))
+        kcc_sha_for_meta = kcc_full
+    else:
+        kcc_dir = os.path.join(temp_dir, "kcc")
         prepare_repo("https://github.com/GoogleCloudPlatform/k8s-config-connector.git", kcc_dir, args.kcc_sha)
 
     if args.manageability or args.googleapis or args.gcp_only:
         out_dir = args.output_dir or os.path.dirname(os.path.abspath(__file__))
-        run_manageability(args.googleapis_sha, googleapis_dir, googleapis_repo, kcc_dir, args.kcc_sha, temp_dir,
+        run_manageability(args.googleapis_sha, googleapis_dir, googleapis_repo, kcc_dir, kcc_sha_for_meta, temp_dir,
                           out_dir, args.k, fetch_pins=not args.no_fetch_pins,
                           write_manageability=args.manageability,
                           write_googleapis=args.googleapis,
-                          write_gcp_only=args.gcp_only)
+                          write_gcp_only=args.gcp_only,
+                          use_local_rules=args.use_local_rules)
         if not (args.update_gap or args.resources_list):
             return
 
