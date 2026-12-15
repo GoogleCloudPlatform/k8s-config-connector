@@ -64,6 +64,21 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 	replacements.RemovePath("correlationInfo")
 	replacements.RemovePath(".correlationInfo")
 	replacements.RemovePath(".response.correlationInfo")
+
+	replacements.TransformObject(".status.observedState.trainingStats.issueStats", func(m map[string]any) {
+		for k, v := range m {
+			if strings.HasPrefix(k, "projects/") && strings.Contains(k, "/locations/") {
+				tokens := strings.Split(k, "/")
+				if len(tokens) >= 2 && isNumeric(tokens[1]) {
+					newK := "projects/${projectNumber}/" + strings.Join(tokens[2:], "/")
+					if newK != k {
+						delete(m, k)
+						m[newK] = v
+					}
+				}
+			}
+		}
+	})
 }
 
 func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcpregistry.NormalizingVisitor) {
@@ -72,6 +87,7 @@ func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcp
 	}
 
 	replacements.ReplaceStringValue("type.googleapis.com/google.cloud.contactcenterinsights.v1main.InitializeEncryptionSpecMetadata", "type.googleapis.com/google.cloud.contactcenterinsights.v1.InitializeEncryptionSpecMetadata")
+	replacements.ReplaceStringValue("type.googleapis.com/google.cloud.contactcenterinsights.v1main.CreateIssueModelMetadata", "type.googleapis.com/google.cloud.contactcenterinsights.v1.CreateIssueModelMetadata")
 
 	previsitValue := func(val string) {
 		if strings.Contains(val, "/phraseMatchers/") {

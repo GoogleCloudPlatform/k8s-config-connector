@@ -466,6 +466,20 @@ func TestGoldenIdentitiesYamlFiles(t *testing.T) {
 				}
 			}
 
+			// Inject status.externalRef for CCInsightsIssueModel to simulate a reconciled issue model in static unit tests.
+			if u.GetKind() == "CCInsightsIssueModel" && u.GroupVersionKind().Group == "contactcenterinsights.cnrm.cloud.google.com" {
+				goldens, _ := filepath.Glob(filepath.Join(dir, "_generated_object_*.golden.yaml"))
+				for _, gPath := range goldens {
+					for _, gu := range parseFixtureYAML(t, gPath, gcpProject) {
+						if gu.GetKind() == u.GetKind() && gu.GetName() == u.GetName() {
+							if extRef, ok, _ := unstructured.NestedString(gu.Object, "status", "externalRef"); ok && extRef != "" {
+								_ = unstructured.SetNestedField(u.Object, extRef, "status", "externalRef")
+							}
+						}
+					}
+				}
+			}
+
 			// Inject status.externalRef for CCInsightsQAScorecardRevision to simulate a reconciled revision in static unit tests.
 			if u.GetKind() == "CCInsightsQAScorecardRevision" && u.GroupVersionKind().Group == "contactcenterinsights.cnrm.cloud.google.com" {
 				goldens, _ := filepath.Glob(filepath.Join(dir, "_generated_object_*.golden.yaml"))

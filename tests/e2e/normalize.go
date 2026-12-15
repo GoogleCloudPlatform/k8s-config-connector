@@ -1540,6 +1540,28 @@ func NormalizeHTTPLog(t *testing.T, events test.LogEntries, services mockgcpregi
 		}
 	}
 
+	if strings.Contains(t.Name(), "/ccinsightsissuemodel") {
+		// Find contactcenterinsights issueModel IDs in URL or Body and add to PathIDs
+		issueModelIDRegex := regexp.MustCompile(`/issueModels/(\d+)`)
+		for _, event := range events {
+			if !strings.Contains(event.Request.URL, "contactcenterinsights") {
+				continue
+			}
+			if matches := issueModelIDRegex.FindStringSubmatch(event.Request.URL); len(matches) > 1 {
+				normalizer.Replacements.PathIDs[matches[1]] = "${issueModelId}"
+			}
+			if event.Response.Body != "" {
+				if matches := issueModelIDRegex.FindAllStringSubmatch(event.Response.Body, -1); len(matches) > 0 {
+					for _, match := range matches {
+						if len(match) > 1 {
+							normalizer.Replacements.PathIDs[match[1]] = "${issueModelId}"
+						}
+					}
+				}
+			}
+		}
+	}
+
 	// Find AssuredWorkloads workload IDs in URL or Body and add to PathIDs
 	workloadIDRegex := regexp.MustCompile(`/workloads/([a-zA-Z0-9_-]+)`)
 	for _, event := range events {
