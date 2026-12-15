@@ -1,25 +1,26 @@
 ---
 name: reviewgen-tf-field
-description: Tailored review criteria for PRs adding new GCP API fields to existing Terraform-default KCC resources (TF provider schema/expander/flattener correctness, CRD/Go types and backward compatibility, unset behavior flagging, E2E and MockGCP coverage, audit-probe evidence, and non-alpha upgrade backward-compatibility verification).
+description: Tailored review criteria for PRs adding new GCP API fields to existing Terraform- or DCL-default KCC resources (TF/DCL patch correctness, CRD/Go types and backward compatibility, unset behavior flagging, E2E and MockGCP coverage, audit-probe evidence, and non-alpha upgrade backward-compatibility verification).
 ---
 
-# Review Guide: Adding New Field(s) to a Terraform-Default KCC Resource
+# Review Guide: Adding New Field(s) to a Terraform- or DCL-Default KCC Resource
 
-Use this skill to review PRs produced by the Terraform field addition workflow (`kcc-tf-field` / `update-terraform-fields`). Unlike `reviewgen-brownfield-new-types` (which enforces strict zero-schema-change parity during TF-to-Direct migration), this guide checks **correctness, safety, and backward compatibility when adding new fields** to an existing Terraform-default resource.
+Use this skill to review PRs produced by the legacy field addition workflow (`kcc-tf-field` / `update-terraform-fields` / `update-dcl-fields`). Unlike `reviewgen-brownfield-new-types` (which enforces strict zero-schema-change parity during TF/DCL-to-Direct migration), this guide checks **correctness, safety, and backward compatibility when adding new fields** to an existing Terraform- or DCL-default resource.
 
 ---
 
 ## 1. Controller Mode Gate (Mandatory First Check)
 
 Inspect `pkg/controller/resourceconfig/static_config.go` for `{Group, Kind}`:
-- **`DefaultController` MUST be `k8s.ReconcilerTypeTerraform`.**
-  - If `DefaultController` is `k8s.ReconcilerTypeDirect`: **FAIL / Request Changes**. Adding fields via TF patches on a Direct-default resource is wrong; direct the contributor to `.gemini/skills/add-missing-field/SKILL.md`.
-  - If `DefaultController` is `k8s.ReconcilerTypeDCL`: **FAIL / Request Changes**. This workflow is Terraform-only.
+- **`DefaultController` MUST be `k8s.ReconcilerTypeTerraform` or `k8s.ReconcilerTypeDCL`.**
+  - If `DefaultController` is `k8s.ReconcilerTypeDirect`: **FAIL / Request Changes**. Adding fields via TF/DCL patches on a Direct-default resource is wrong; direct the contributor to `.gemini/skills/add-missing-field/SKILL.md`.
 - Check whether `SupportedControllers` ALSO includes `k8s.ReconcilerTypeDirect` (dual-controller resource). If yes, **Section 8 (Dual-Controller Alignment)** is mandatory.
 
 ---
 
-## 2. Vendored Terraform Provider (TPG Beta) Patch Correctness
+## 2. Vendored Legacy Provider Patch Correctness (TF or DCL)
+
+### 2A. Terraform Provider (TPG Beta) — when `DefaultController == ReconcilerTypeTerraform`
 
 Inspect all modified files under `third_party/github.com/hashicorp/terraform-provider-google-beta/google-beta/services/<service>/`:
 
@@ -35,11 +36,29 @@ Inspect all modified files under `third_party/github.com/hashicorp/terraform-pro
    - **Unintended `Default:` values**: Flag any non-empty `Default:` on a newly added optional TF schema field unless GCP is guaranteed to return that exact default on every pre-existing resource. A mismatched `Default:` causes every existing KRM resource that omits the field to send an unexpected update on KCC upgrade.
    - **Preserved local KCC patches**: If the PR backports code from upstream TPG, verify it did not accidentally revert existing KCC-specific patches in the same file.
 
+### 2B. Declarative Resource Client Library (DCL) — when `DefaultController == ReconcilerTypeDCL`
+
+Inspect all modified files under `third_party/github.com/GoogleCloudPlatform/declarative-resource-client-library/` and `pkg/dcl/schema/embed/`:
+
+1. **Multi-Version & Full 5-File Coverage**:
+   - Verify the patch is applied consistently across **all** supported DCL API versions (`ga`, `beta/`, `alpha/`) for the resource (matching `pkg/dcl/metadata/metadata.go`).
+   - Verify all five DCL components are updated for each version:
+     1. OpenAPI schema `services/google/<service>/[beta|alpha/]<resource>.yaml` (`type`, `format`, `x-dcl-go-name`, `x-dcl-go-type`, `enum`, `readOnly`, `x-kubernetes-immutable`, `x-dcl-references`, `x-dcl-server-default`, `x-dcl-send-empty`),
+     2. Go schema `services/google/<service>/[beta|alpha/]<resource>_schema.go` (`DCL<Resource>Schema()`),
+     3. Go struct & `UnmarshalJSON` in `services/google/<service>/[beta|alpha/]<resource>.go`,
+     4. `canonicalize*`, `canonicalizeNew*`, `compare*NewStyle` (with `OperationSelector` / `updateMask` wiring for mutable fields), `expand*`, and `flatten*` in `services/google/<service>/[beta|alpha/]<resource>_internal.go`,
+     5. **Unstructured converters (`unstructured/google/<service>/[beta|alpha/]<resource>.go`)**: BOTH `<Resource>ToUnstructured` and `<Resource>FromUnstructured` map the new field (missing this silently drops the field at runtime!).
+   - Verify `pkg/dcl/schema/embed/dcl_assets_vfsdata.go` was regenerated via `make generate-including-dcl`.
+2. **Critical DCL Backward-Compatibility Pitfalls (HIGH PRIORITY)**:
+   - **Empty nested struct handling**: `flatten*` MUST return `Empty<Nested>` / `nil` (not a non-empty zero-valued struct) when the GCP response object is absent/empty, and `canonicalize*` must treat `nil` and `Empty<Nested>` as equivalent so existing resources omitting the field do not trigger spurious updates.
+   - **Server-defaulted fields**: New optional fields that GCP populates with a server default on existing resources MUST set `ServerDefault: true` in `compare*NewStyle` (`dcl.DiffInfo`) and `x-dcl-server-default: true` in `.yaml` so existing KRM objects omitting the field experience zero diff on upgrade.
+   - **Resource references**: Reference fields MUST define `x-dcl-references` in `.yaml` so KCC generates `*Ref` fields and resolves references via `pkg/dcl/conversion`.
+
 ---
 
-## 3. CRD, Go Types, Service Mappings & Docs Correctness
+## 3. CRD, Go Types, Service Mappings / DCL Schemas & Docs Correctness
 
-Determine whether the resource is **Case A** (tf2crd-generated, no `apis/<service>/<version>/<kind>_types.go`) or **Case B** (has Go types in `apis/<service>/<version>/`):
+Determine whether the resource is **Case A** (`tf2crd`/`dcl2crd`-generated, no `apis/<service>/<version>/<kind>_types.go`) or **Case B** (has Go types in `apis/<service>/<version>/`):
 
 1. **CRD Schema (`config/crds/resources/`)**:
    - Only the requested new field(s) (and their nested subfields / descriptions) are added.
@@ -52,7 +71,7 @@ Determine whether the resource is **Case A** (tf2crd-generated, no `apis/<servic
    - Proper kubebuilder annotations (`// +optional`, enums where appropriate), camelCase JSON tags with `,omitempty`, and regenerated `zz_generated.deepcopy.go` / `pkg/clients/generated/`.
    - Copyright year on new `.go`/`.sh` files is `2026`; copyright year on existing files is not modified.
 3. **Resource References**:
-   - If a new field references another GCP resource (e.g., KMS key, network, subnetwork, service account), it must use a KCC `*Ref` field AND be wired under `resourceReferences` in `config/servicemappings/<service>.yaml` (required for **both** Case A and Case B because the TF controller reads `config/servicemappings/`!).
+   - If a new field references another GCP resource (e.g., KMS key, network, subnetwork, service account), it must use a KCC `*Ref` field AND be wired under `resourceReferences` in `config/servicemappings/<service>.yaml` (for TF, required for **both** Case A and Case B) or via `x-dcl-references` in `<resource>.yaml` + regenerated `pkg/dcl/schema/embed/dcl_assets_vfsdata.go` (for DCL).
 4. **Acronyms & Resource Docs**:
    - Field names follow KCC acronym casing (`TestCRDsAcronyms` passes; exceptions in `tests/apichecks/testdata/exceptions/acronyms.txt` only when strictly required by TF snake_case mapping).
    - `scripts/generate-google3-docs/resource-reference/generated/` is regenerated (`make resource-docs`).
@@ -63,14 +82,14 @@ Determine whether the resource is **Case A** (tf2crd-generated, no `apis/<servic
 ## 4. Unset Behavior Check & Flagging (Mandatory)
 
 Verify the PR explicitly evaluates and documents **unset behavior** (removing the newly added field from `spec` after it was set) in a `### Unset Behavior` section of the PR description:
-- Inspect the TF schema and expander for the four causes of non-working unset behavior:
-  1. `Optional: true, Computed: true` (omitting the field preserves live GCP state — silent no-op).
-  2. `ForceNew: true` (immutable — removing the field causes `ImmutableFieldsMutationError`).
-  3. Expander / `Update` omits zero/empty values from `updateMask` / `ForceSendFields` / `NullFields`.
+- Inspect the TF/DCL schema and expander for the four causes of non-working unset behavior:
+  1. TF `Optional: true, Computed: true` or DCL `ServerDefault: true` / `x-dcl-server-default: true` (omitting the field preserves live GCP state — silent no-op).
+  2. TF `ForceNew: true` or DCL `x-kubernetes-immutable: true` / `Immutable: true` (removing the field is rejected as an immutable mutation).
+  3. Expander / `Update` omits zero/empty values from `updateMask` / `ForceSendFields` / `NullFields` (or missing DCL `x-dcl-send-empty: true`).
   4. Underlying GCP API does not support clearing the field once set.
 - **Review Action**:
-  - If unsetting will NOT work and the PR did **not** flag it clearly in the PR description: **Request Changes** asking the author to flag it (and fix the expander/`NullFields`/`ForceSendFields` if the limitation is an avoidable bug in the TF patch rather than a GCP API or TF `Computed` constraint).
-  - If unsetting will not work due to a genuine GCP API or TF `Optional+Computed`/`ForceNew` constraint AND it is clearly flagged in the PR description, note the warning prominently in your review summary so human reviewers see it.
+  - If unsetting will NOT work and the PR did **not** flag it clearly in the PR description: **Request Changes** asking the author to flag it (and fix the expander/`NullFields`/`ForceSendFields`/`x-dcl-send-empty` if the limitation is an avoidable bug in the TF/DCL patch rather than a GCP API or server-default constraint).
+  - If unsetting will not work due to a genuine GCP API or TF `Optional+Computed`/DCL `ServerDefault`/`ForceNew`/immutable constraint AND it is clearly flagged in the PR description, note the warning prominently in your review summary so human reviewers see it.
 
 ---
 
@@ -119,7 +138,7 @@ If the Kind manages critical data, stateful storage, core networking, compute cl
 
 ## 8. Dual-Controller Alignment (When `Direct` Is Also in `SupportedControllers`)
 
-If `static_config.go` lists both `ReconcilerTypeTerraform` (default) and `ReconcilerTypeDirect` (supported):
+If `static_config.go` lists `ReconcilerTypeTerraform` or `ReconcilerTypeDCL` as default and `ReconcilerTypeDirect` as supported:
 - Verify `apis/`, direct mappers (`pkg/controller/direct/<service>/`), fuzzer (`_fuzzer.go`), and direct controller `Update()` diffing/field-comparison logic are updated for the new field(s).
 - Verify traffic parity between legacy (`_http_old_controller.log` / `_http_old_controller_mock.log`) and direct (`_http.log` / `_http_mock.log`) logs for the new field(s).
 - In `kcc-tf-field`, `step/tf-field-direct` (`verify-direct`) runs a dedicated review with `.gemini/skills/reviewgen-direct-new-field/SKILL.md`, checks `TestFocusedMappers`, and (for non-alpha CRDs) verifies upgrade backward compatibility on the Direct path (`hack/tf-compat-test/run.sh --reconciler direct --target real`).
@@ -142,8 +161,8 @@ Verify the PR description includes a `release-note` block matching:
 ```markdown
 ### TF Field Addition Review Results
 
-* **Controller Mode (`static_config.go`)**: [Pass/Fail] - (`DefaultController: Terraform`; dual-controller: [Yes/No])
-* **TPG Patch & Backward-Compat Safety**: [Pass/Fail] - (Schema, expanders, flatteners, empty-block handling, no mismatched `Default:`)
+* **Controller Mode (`static_config.go`)**: [Pass/Fail] - (`DefaultController: Terraform|DCL`; dual-controller: [Yes/No])
+* **TF/DCL Patch & Backward-Compat Safety**: [Pass/Fail] - (Schema, expanders, flatteners, empty-block/struct handling, no mismatched `Default:`, DCL `unstructured` & multi-version coverage)
 * **CRD / Go Types / Service Mapping / Docs**: [Pass/Fail] - (No breaking CRD changes, pointers/refs/acronyms/resource-docs verified)
 * **Unset Behavior**: [Supported / Flagged ⚠️ / Missing Flag ❌] - (Details on whether removing the field clears it in GCP)
 * **Test Coverage & Real/Mock Alignment**: [Pass/Fail] - (`create.yaml` / `update.yaml`, `_audit_probe.log`, `_http.log` vs `_http_mock.log`, ratcheting)

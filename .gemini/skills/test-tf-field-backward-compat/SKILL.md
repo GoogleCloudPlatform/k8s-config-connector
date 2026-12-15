@@ -1,11 +1,11 @@
 ---
 name: test-tf-field-backward-compat
-description: Verify upgrade backward compatibility when adding new field(s) to a non-alpha Terraform-default KCC CRD - run old controller + old CRD to create an existing resource, kill old controller, apply new CRD + start new controller, and assert zero Update/Patch GCP API requests during re-reconciliation.
+description: Verify upgrade backward compatibility when adding new field(s) to a non-alpha Terraform- or DCL-default KCC CRD - run old controller + old CRD to create an existing resource, kill old controller, apply new CRD + start new controller, and assert zero Update/Patch GCP API requests during re-reconciliation.
 ---
 
-# KCC Terraform Field Upgrade Backward-Compatibility Testing
+# KCC Terraform / DCL Field Upgrade Backward-Compatibility Testing
 
-Use this skill when adding new field(s) to an existing **non-alpha** (`v1beta1` or `v1`) Terraform-default KCC resource. It proves that upgrading an existing cluster from the base branch's CRD + controller to the PR's CRD + controller does **NOT** trigger unexpected `Update` / `Patch` / `Put` / `Post` / `Delete` API calls or `ImmutableFieldsMutationError` against pre-existing resources that omit the newly added field(s).
+Use this skill when adding new field(s) to an existing **non-alpha** (`v1beta1` or `v1`) Terraform- or DCL-default KCC resource. It proves that upgrading an existing cluster from the base branch's CRD + controller to the PR's CRD + controller does **NOT** trigger unexpected `Update` / `Patch` / `Put` / `Post` / `Delete` API calls or `ImmutableFieldsMutationError` against pre-existing resources that omit the newly added field(s).
 
 ---
 
@@ -21,7 +21,7 @@ Inspect `spec.versions[].name` in the resource's CRD file under `config/crds/res
 
 Choose a fixture under `pkg/test/resourcefixture/testdata/basic/<service>/<version>/<kind>/` whose `create.yaml`:
 1. Represents a realistic pre-existing resource **WITHOUT** the newly added field(s) (prefer an existing minimal/basic fixture that already existed on `refs/factory/pr/base` / `master`), and
-2. For the default Terraform pass (`--reconciler default`), does NOT set `alpha.cnrm.cloud.google.com/reconciler: direct` (must reconcile via the default Terraform controller). For the optional Direct pass (`--reconciler direct`), `run.sh` injects `alpha.cnrm.cloud.google.com/reconciler: direct` on the target Kind automatically.
+2. For the default legacy pass (`--reconciler default`), does NOT set `alpha.cnrm.cloud.google.com/reconciler: direct` (must reconcile via the default Terraform or DCL controller, reporting `reconciler=tf` or `reconciler=dcl`). For the optional Direct pass (`--reconciler direct`), `run.sh` injects `alpha.cnrm.cloud.google.com/reconciler: direct` on the target Kind automatically.
 
 If the Kind has no separate fixture without the new field (for example, the PR extended the only existing fixture in-place), copy that fixture to a temporary directory outside git (e.g. `/tmp/compat-fixture-<kind>`) and remove ONLY the newly added field(s) from `create.yaml` (and revert any changes required exclusively by the new field).
 
@@ -61,7 +61,7 @@ hack/tf-compat-test/run.sh \
 
 ### Dual-Controller Resources: Direct Reconciler Upgrade Run (`--reconciler direct`)
 
-If `pkg/controller/resourceconfig/static_config.go` lists `k8s.ReconcilerTypeDirect` in `SupportedControllers` alongside `DefaultController: k8s.ReconcilerTypeTerraform` (dual-controller resource), ALSO run the upgrade test against the Direct opt-in path (executed by `step/tf-field-direct` / `verify-direct` in `kcc-tf-field`):
+If `pkg/controller/resourceconfig/static_config.go` lists `k8s.ReconcilerTypeDirect` in `SupportedControllers` alongside `DefaultController: k8s.ReconcilerTypeTerraform` or `k8s.ReconcilerTypeDCL` (dual-controller resource), ALSO run the upgrade test against the Direct opt-in path (executed by `step/tf-field-direct` / `verify-direct` in `kcc-tf-field`):
 
 ```bash
 hack/tf-compat-test/run.sh \
@@ -98,13 +98,13 @@ If `hack/tf-compat-test/run.sh` fails, inspect the receipts in `artifactz/tf-com
 - `k8s/phase1-object.yaml` vs `k8s/phase2-object.yaml` — shows how KRM spec/status changed on upgrade.
 
 Common root causes and fixes:
-1. **Unintended `Default:` in TF schema**: Remove `Default:` on the new optional field (or mark it `Optional: true, Computed: true` if GCP sets a server default) so omitting the field in existing specs does not produce a diff.
-2. **Empty nested block flattened as `[{}]` instead of `nil`**: Update the TF flattener to return `nil` (or `[]map[string]interface{}{}`) when the GCP API struct is nil or all nested fields are empty/zero.
-3. **Flattener/Expander normalization mismatch**: Ensure the flattener produces the exact format the schema expects (e.g., enum casing, default zero value omitted, canonical resource URL format for `resourceReferences`).
-4. **CRD/ServiceMapping path mismatch**: Ensure the KRM camelCase field path / `resourceReferences` key matches the TF snake_case path so `resolveUnmanagedFields` (`OverlayManagedFieldsOntoState`) preserves the server value for unmanaged fields.
+1. **Unintended `Default:` in TF schema (or missing DCL `ServerDefault: true`)**: Remove `Default:` on the new optional TF field (or mark it `Optional: true, Computed: true`), or set `ServerDefault: true` + `x-dcl-server-default: true` on server-defaulted DCL fields, so omitting the field in existing specs does not produce a diff.
+2. **Empty nested block/struct flattened as `[{}]` or non-empty struct instead of `nil` / `Empty*`**: Update the TF flattener to return `nil` (or `[]map[string]interface{}{}`), or ensure DCL `flatten*` / `canonicalize*` returns `Empty<Nested>` / `nil`, when the GCP API struct is nil or all nested fields are empty/zero.
+3. **Flattener/Expander or DCL `unstructured` normalization mismatch**: Ensure the flattener (or DCL `ToUnstructured`/`FromUnstructured` + `canonicalize*`) produces the exact format the schema expects (e.g., enum casing, default zero value omitted, canonical resource URL format for `resourceReferences` / `x-dcl-references`).
+4. **CRD/ServiceMapping/DCL embedded schema mismatch**: Ensure the KRM camelCase field path / `resourceReferences` key matches the TF snake_case path (or for DCL, regenerate `pkg/dcl/schema/embed/dcl_assets_vfsdata.go` with `make generate-including-dcl`) so unmanaged live fields are preserved cleanly.
 
 **If you make any code/schema fix**:
-1. Re-run `make manifests` / `dev/tasks/generate-types-and-mappers`, `make resource-docs`, and `dev/ci/presubmits/validate-generated-files`.
+1. Re-run `make generate-including-dcl` (for DCL), `make manifests` / `dev/tasks/generate-types-and-mappers`, `make resource-docs`, and `dev/ci/presubmits/validate-generated-files`.
 2. Re-record the real-GCP E2E fixtures (`RECORD_AUDIT_PROBE=1 hack/record-gcp ...`) and re-run `hack/compare-mock` and `dev/ci/presubmits/tests-e2e-fixtures-suite <service>` so `_http.log` stays fresher than all controller/provider commits!
 3. Re-run `hack/tf-compat-test/run.sh --target real` to confirm `verdict=PASS` (`reads >= 1`, `mutations = 0`) on the final code!
 4. Commit the fixes (never commit anything under `artifactz/`).
@@ -114,7 +114,7 @@ Common root causes and fixes:
 ## 5. Reporting Results
 
 In the PR description or comment, include a `### Backward Compatibility Verification` section quoting from `REPORT.md`:
-- Kind, CRD version(s), reconciler (`tf` or `direct`), and fixture tested
+- Kind, CRD version(s), reconciler (`tf`, `dcl`, or `direct`), and fixture tested
 - Target (`real`), GCP project ID, base SHA, and head SHA
 - Phase 2 UTC window (`phase2Start` .. `phase2End`)
 - Verdict (`PASS`: `reads=N`, `mutations=0`), confirmation that `COMPAT_UPGRADE_VERIFIED` audit marker was emitted, and any fixes made if an initial run failed.

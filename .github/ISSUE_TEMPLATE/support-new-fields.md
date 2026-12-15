@@ -11,10 +11,10 @@ type: Feature
 
 <!--
 Use this template to request missing fields on an EXISTING Direct-controller KCC resource.
-For resources whose default controller is Terraform (`DefaultController: k8s.ReconcilerTypeTerraform`
-in `pkg/controller/resourceconfig/static_config.go`), prefer the **New Field in Terraform Controller Workflow**
-template (`tf-field-workflow.yaml`) so the issue runs through triage, grouped implementation,
-real-GCP audit verification, and backward-compatibility testing.
+For resources whose default controller is Terraform or DCL (`DefaultController: k8s.ReconcilerTypeTerraform`
+or `k8s.ReconcilerTypeDCL` in `pkg/controller/resourceconfig/static_config.go`), prefer the
+**New Field in Terraform / DCL Controller Workflow** template (`tf-field-workflow.yaml`) so the issue
+runs through triage, grouped implementation, real-GCP audit verification, and backward-compatibility testing.
 
 Overseer picks up issues labeled `overseer` and implements the field by following
 the skill referenced at the bottom of this issue.
@@ -66,12 +66,12 @@ Example:
 ---
 
 <!--
-CHOOSE ONE: keep EITHER the Direct block OR the Terraform block below, and delete the other.
+CHOOSE ONE: keep EITHER the Direct block OR the Terraform/DCL block below, and delete the other.
 Do not edit the text inside the block you keep.
-Terraform-based CRDs carry the label `cnrm.cloud.google.com/tf2crd: "true"`; otherwise the Kind uses a Direct controller.
+Terraform-based CRDs carry `cnrm.cloud.google.com/tf2crd: "true"`, DCL-based CRDs carry `cnrm.cloud.google.com/dcl2crd: "true"`, and otherwise the Kind uses a Direct controller.
 -->
 
-<!-- ===== Direct controller: delete this block if the Kind is Terraform-based ===== -->
+<!-- ===== Direct controller: delete this block if the Kind is Terraform- or DCL-based ===== -->
 
 ## Instructions for Overseer
 
@@ -83,14 +83,14 @@ Use `.gemini/skills/reviewgen-direct-new-field/SKILL.md` to conduct the review.
 
 <!-- ===== End of Direct controller block ===== -->
 
-<!-- ===== Terraform controller: delete this block if the Kind uses a Direct controller ===== -->
+<!-- ===== Terraform / DCL controller: delete this block if the Kind uses a Direct controller ===== -->
 
 ## Instructions for Overseer
 
-Implement the field(s) listed in this issue on the given Kind by following `.gemini/skills/update-terraform-fields/SKILL.md` end-to-end.
+Implement the field(s) listed in this issue on the given Kind by following `.gemini/skills/update-terraform-fields/SKILL.md` (for Terraform-default Kinds) or `.gemini/skills/update-dcl-fields/SKILL.md` (for DCL-default Kinds) end-to-end.
 
 ## Review Instructions
 
 Use `.gemini/skills/reviewgen-tf-field/SKILL.md` to conduct the review.
 
-<!-- ===== End of Terraform controller block ===== -->
+<!-- ===== End of Terraform / DCL controller block ===== -->

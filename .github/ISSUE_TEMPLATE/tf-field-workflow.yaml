@@ -12,17 +12,17 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-name: 'New Field in Terraform Controller Workflow'
-description: 'Add missing GCP API field(s) to an existing Terraform-default KCC resource (kcc-tf-field issue graph)'
+name: 'New Field in Terraform / DCL Controller Workflow'
+description: 'Add missing GCP API field(s) to an existing Terraform- or DCL-default KCC resource (kcc-tf-field issue graph)'
 title: 'ai:feat: Add field <field_path> to <Kind>'
 labels: ['enhancement', 'workflow/tf-field', 'overseer/triage']
 body:
 - type: 'markdown'
   attributes:
     value: |
-      Use this template to request missing field(s) on an existing KCC resource whose **default controller is Terraform** (`DefaultController: k8s.ReconcilerTypeTerraform` in `pkg/controller/resourceconfig/static_config.go`).
+      Use this template to request missing field(s) on an existing KCC resource whose **default controller is Terraform or DCL** (`DefaultController: k8s.ReconcilerTypeTerraform` or `k8s.ReconcilerTypeDCL` in `pkg/controller/resourceconfig/static_config.go`).
 
-      This issue first goes through automated triage (`tf-field-triage`), which checks that the resource uses the Terraform default controller, that the field is valid and non-breaking, that the resource is not deprecated, and whether it manages critical data or infrastructure. If ready, triage starts the [kcc-tf-field](https://github.com/GoogleCloudPlatform/k8s-config-connector/blob/master/.agents/graphs/kcc-tf-field.yaml) grouped issue graph (all steps run in **one single PR**).
+      This issue first goes through automated triage (`tf-field-triage`), which checks that the resource uses the Terraform or DCL default controller, that the field is valid and non-breaking, that the resource is not deprecated, and whether it manages critical data or infrastructure. If ready, triage starts the [kcc-tf-field](https://github.com/GoogleCloudPlatform/k8s-config-connector/blob/master/.agents/graphs/kcc-tf-field.yaml) grouped issue graph (all steps run in **one single PR**).
 
       - For Direct-controller resources, use the **Support new field(s)** template instead.
       - For brand-new resources, use the **Greenfield Resource Workflow** template.
