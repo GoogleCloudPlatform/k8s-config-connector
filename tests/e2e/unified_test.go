@@ -237,17 +237,9 @@ func testFixturesInSeries(ctx context.Context, t *testing.T, scenarioOptions Sce
 	}
 
 	t.Run("fixtures", func(t *testing.T) {
-		// Skip newly added iam/iampartialpolicy for now as they run under TestIAM_AllInSeries
-		lightFilter := func(name string, testType resourcefixture.TestType) bool {
-			return !strings.Contains(name, "iam-bigqueryconnectionconnectionref") &&
-				!strings.Contains(name, "iam-logsinkref") &&
-				!strings.Contains(name, "iam-serviceaccountref") &&
-				!strings.Contains(name, "iam-serviceidentityref") &&
-				!strings.Contains(name, "iam-sqlinstanceref")
-		}
 		pathFilter := func(path string) bool {
-			// IAM fixtures under testdata/iam/ run in TestIAM_AllInSeries.
-			return !strings.Contains(path, "testdata/iam/") &&
+			// IAM policy fixtures under testdata/iampolicies/ run in TestIAM_AllInSeries.
+			return !strings.Contains(path, "testdata/iampolicies/") &&
 				!strings.Contains(path, "testdata/reconcileintervalannotations") &&
 				!strings.Contains(path, "testdata/stateabsentinspec")
 		}
@@ -257,7 +249,7 @@ func testFixturesInSeries(ctx context.Context, t *testing.T, scenarioOptions Sce
 			t.Fatalf("invalid shard configuration: %v", err)
 		}
 
-		fixtures := resourcefixture.LoadWithPathFilter(t, pathFilter, lightFilter, nil)
+		fixtures := resourcefixture.LoadWithPathFilter(t, pathFilter, nil, nil)
 		filteredFixtures := make([]resourcefixture.ResourceFixture, 0, len(fixtures))
 		for _, fixture := range fixtures {
 			group := fixture.GVK.Group
@@ -1338,9 +1330,8 @@ func TestIAM_AllInSeries(t *testing.T) {
 
 	t.Run("iam-fixtures", func(t *testing.T) {
 		fixtures := resourcefixture.LoadWithPathFilter(t, func(path string) bool {
-			// Only run fixtures under iam/ (iampolicy, iampartialpolicy and
-			// iampolicymember).
-			return strings.Contains(path, "testdata/iam/") &&
+			// Only run the IAM policy fixtures under testdata/iampolicies/.
+			return strings.Contains(path, "testdata/iampolicies/") &&
 				// todo kcc team: need to implement GetIAM/ SetIAM for mock
 				!strings.Contains(path, "computeimage") &&
 				// todo kcc team: "Failed to get server metadata from context" for some reason
