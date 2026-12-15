@@ -15,8 +15,30 @@
 package v1alpha1
 
 import (
+	"context"
 	"testing"
+
+	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/identity"
+	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
+	"github.com/google/go-cmp/cmp"
+	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"k8s.io/apimachinery/pkg/runtime"
+	"k8s.io/utils/ptr"
+	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 )
+
+func TestSecurityCenterMuteConfigIdentity_Conformance(t *testing.T) {
+	identity.AssertConformance(t, identity.ConformanceCase[SecurityCenterMuteConfigIdentity]{
+		SampleExternal: "organizations/12345678/muteConfigs/my-mute-config",
+		WantHost:       "securitycenter.googleapis.com",
+		WantParent:     "organizations/12345678",
+		WantIdentity: &SecurityCenterMuteConfigIdentity{
+			Organization: "12345678",
+			MuteConfig:   "my-mute-config",
+		},
+		Ref: &SecurityCenterMuteConfigRef{},
+	})
+}
 
 func TestSecurityCenterMuteConfigIdentity_FromExternal(t *testing.T) {
 	tests := []struct {
@@ -69,4 +91,128 @@ func TestSecurityCenterMuteConfigIdentity_FromExternal(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestSecurityCenterMuteConfigIdentity_GetIdentityFromSpec(t *testing.T) {
+	scheme := runtime.NewScheme()
+	_ = AddToScheme(scheme)
+	client := fake.NewClientBuilder().WithScheme(scheme).Build()
+
+	t.Run("spec.resourceID specified with organizationRef", func(t *testing.T) {
+		obj := &SecurityCenterMuteConfig{
+			ObjectMeta: metav1.ObjectMeta{
+				Name:      "test-mute-config",
+				Namespace: "default",
+			},
+			Spec: SecurityCenterMuteConfigSpec{
+				OrganizationRef: &refsv1beta1.OrganizationRef{External: "organizations/12345678"},
+				ResourceID:      ptr.To("custom-id"),
+			},
+		}
+		id, err := getIdentityFromSecurityCenterMuteConfigSpec(context.Background(), client, obj)
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		want := &SecurityCenterMuteConfigIdentity{
+			Organization: "12345678",
+			MuteConfig:   "custom-id",
+		}
+		if diff := cmp.Diff(want, id); diff != "" {
+			t.Errorf("mismatch (-want +got):\n%s", diff)
+		}
+	})
+
+	t.Run("default to metadata.name when spec.resourceID is unset", func(t *testing.T) {
+		obj := &SecurityCenterMuteConfig{
+			ObjectMeta: metav1.ObjectMeta{
+				Name:      "test-mute-config",
+				Namespace: "default",
+			},
+			Spec: SecurityCenterMuteConfigSpec{
+				OrganizationRef: &refsv1beta1.OrganizationRef{External: "organizations/12345678"},
+			},
+		}
+		id, err := getIdentityFromSecurityCenterMuteConfigSpec(context.Background(), client, obj)
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		want := &SecurityCenterMuteConfigIdentity{
+			Organization: "12345678",
+			MuteConfig:   "test-mute-config",
+		}
+		if diff := cmp.Diff(want, id); diff != "" {
+			t.Errorf("mismatch (-want +got):\n%s", diff)
+		}
+	})
+
+	t.Run("organization from annotation fallback", func(t *testing.T) {
+		obj := &SecurityCenterMuteConfig{
+			ObjectMeta: metav1.ObjectMeta{
+				Name:      "test-mute-config",
+				Namespace: "default",
+				Annotations: map[string]string{
+					"cnrm.cloud.google.com/organization-id": "87654321",
+				},
+			},
+			Spec: SecurityCenterMuteConfigSpec{
+				ResourceID: ptr.To("custom-id"),
+			},
+		}
+		id, err := getIdentityFromSecurityCenterMuteConfigSpec(context.Background(), client, obj)
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		want := &SecurityCenterMuteConfigIdentity{
+			Organization: "87654321",
+			MuteConfig:   "custom-id",
+		}
+		if diff := cmp.Diff(want, id); diff != "" {
+			t.Errorf("mismatch (-want +got):\n%s", diff)
+		}
+	})
+
+	t.Run("GetIdentity matches status.externalRef", func(t *testing.T) {
+		obj := &SecurityCenterMuteConfig{
+			ObjectMeta: metav1.ObjectMeta{
+				Name:      "test-mute-config",
+				Namespace: "default",
+			},
+			Spec: SecurityCenterMuteConfigSpec{
+				OrganizationRef: &refsv1beta1.OrganizationRef{External: "organizations/12345678"},
+			},
+			Status: SecurityCenterMuteConfigStatus{
+				ExternalRef: ptr.To("organizations/12345678/muteConfigs/test-mute-config"),
+			},
+		}
+		id, err := obj.GetIdentity(context.Background(), client)
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		want := &SecurityCenterMuteConfigIdentity{
+			Organization: "12345678",
+			MuteConfig:   "test-mute-config",
+		}
+		if diff := cmp.Diff(want, id); diff != "" {
+			t.Errorf("mismatch (-want +got):\n%s", diff)
+		}
+	})
+
+	t.Run("GetIdentity errors on status.externalRef mismatch", func(t *testing.T) {
+		obj := &SecurityCenterMuteConfig{
+			ObjectMeta: metav1.ObjectMeta{
+				Name:      "test-mute-config",
+				Namespace: "default",
+			},
+			Spec: SecurityCenterMuteConfigSpec{
+				OrganizationRef: &refsv1beta1.OrganizationRef{External: "organizations/12345678"},
+			},
+			Status: SecurityCenterMuteConfigStatus{
+				ExternalRef: ptr.To("organizations/12345678/muteConfigs/different-mute-config"),
+			},
+		}
+		_, err := obj.GetIdentity(context.Background(), client)
+		if err == nil {
+			t.Fatal("expected error on identity mismatch, got nil")
+		}
+	})
 }

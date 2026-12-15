@@ -102,3 +102,15 @@
   4. Preserved existing handwritten identity tests in `securitycentermuteconfig_identity_test.go` and verified against mock E2E fixtures and apichecks.
 - **Impact**: Brings `SecurityCenterMuteConfig` fully into compliance with the modern Greenfield deterministic pipeline, enabling clean Step 1b judgement queue triage.
 
+### [2026-12-14] SecurityCenterMuteConfig Greenfield Step 1b Judgement Queue Triage & Finalization
+- **Context**: Triaging `judgement_queue.yaml` entries and finalizing direct KRM types and identity for `SecurityCenterMuteConfig` (`google.cloud.securitycenter.v1.MuteConfig`).
+- **Judgement Queue Resolutions**:
+  1. `deprecated-field` (.spec.displayName): Marked `resolved` / `accepted` as the deprecated top-level field `displayName` is already omitted from `SecurityCenterMuteConfigSpec`.
+  2. `identity-multi-pattern`: Marked `resolved` / `accepted` locking in the canonical `organizations/{organization}/muteConfigs/{mute_config}` pattern matching the required `OrganizationRef` on `SecurityCenterMuteConfigSpec`.
+  3. `untriaged-bulk-generation`: Marked `resolved` / `accepted` after auditing the proto definition against KRM conventions, verifying that `SecurityCenterMuteConfig` is an organization-level root parented resource (not a child resource), has no unflagged references or misplaced labels, and maintains complete compatibility with the existing direct controller and fuzzer.
+- **Testing & Verification**:
+  - Expanded `securitycentermuteconfig_identity_test.go` with `identity.AssertConformance` and `GetIdentityFromSpec` tests covering `spec.resourceID`, `metadata.name` defaulting, organization annotation fallback, and status drift cross-checks.
+  - Verified round-trip fuzzer (`FOCUS=SecurityCenterMuteConfig go test -v ./pkg/fuzztesting/fuzztests`), unit tests in `apis/securitycenter/v1alpha1`, and all apichecks linters pass.
+- **Impact**: Finalizes Step 1b types and identity for `SecurityCenterMuteConfig`, unblocking controller and release workflows.
+
+

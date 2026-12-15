@@ -25,18 +25,24 @@ entries:
     group: securitycenter.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
-    status: open
+    status: resolved
+    resolution: accepted
+    note: verified proto annotations, organization parent reference, identity conformance, and mapper compatibility
   - kind: SecurityCenterMuteConfig
     group: securitycenter.cnrm.cloud.google.com
     reason: identity-multi-pattern
     detail: proto message google.cloud.securitycenter.v1.MuteConfig declares 6 resource name patterns (organizations/{organization}/muteConfigs/{mute_config}, folders/{folder}/muteConfigs/{mute_config}, projects/{project}/muteConfigs/{mute_config}, organizations/{organization}/locations/{location}/muteConfigs/{mute_config}, folders/{folder}/locations/{location}/muteConfigs/{mute_config}, projects/{project}/locations/{location}/muteConfigs/{mute_config}); generated identity uses "organizations/{organization}/muteConfigs/{mute_config}" (pass --pattern SecurityCenterMuteConfig=<pattern> to override)
-    status: open
+    status: resolved
+    resolution: accepted
+    note: confirmed canonical organizations/{organization}/muteConfigs/{mute_config} pattern matching organization-level mute config
   - kind: SecurityCenterMuteConfig
     group: securitycenter.cnrm.cloud.google.com
     field: .spec.displayName
     reason: deprecated-field
     detail: the proto marks this field deprecated, so new Kinds leave it out of the Spec. If this Spec still has it, remove it by hand; add it back only if users still need it
-    status: open
+    status: resolved
+    resolution: accepted
+    note: deprecated field displayName is omitted from Spec
   - kind: SecurityCenterResourceValueConfig
     group: securitycenter.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
