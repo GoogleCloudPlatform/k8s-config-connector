@@ -2,9 +2,9 @@
 
 - **Primary Resource:** `ComputeInstanceGroupManager` (`compute.cnrm.cloud.google.com/v1beta1`)
 - **Resource Name:** `computeinstancegroupmanager-${uniqueId}`
-- **Source Log:** `_http.log` (31 total HTTP entries, 18 dependency entries)
+- **Source Log:** `_http.log` (33 total HTTP entries, 18 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:08ef9f800891f5dc`
+- **Integrity Hash:** `sha256:243570391de964c4`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
@@ -33,9 +33,10 @@
 | 17 | `CREATE` | `GET` `404` | `.../regions/us-central1/instanceGroupManagers/`<br>`${instanceGroupManagerID}` | Pre-create existence check |
 | 18 | `CREATE` | `POST` `200` | `.../regions/us-central1/`<br>`instanceGroupManagers` | LRO: compute.instanceGroupManagers.insert -> done (#19)<br>Created resource |
 | 20 | `CREATE` | `GET` `200` | `.../regions/us-central1/instanceGroupManagers/`<br>`${instanceGroupManagerID}` | Post-create read (matches `create.yaml`) |
-| 21 | `UPDATE` | `PATCH` `200` | `.../regions/us-central1/instanceGroupManagers/`<br>`${instanceGroupManagerID}` | LRO: patch -> done (#22)<br>Updated resource (`PATCH`) |
+| 21 | `UPDATE` | `PATCH` `200` | `.../regions/us-central1/instanceGroupManagers/`<br>`${instanceGroupManagerID}` | LRO: patch -> done (#22..#24)<br>Updated resource (`PATCH`) |
 | 23 | `UPDATE` | `GET` `200` | `.../regions/us-central1/instanceGroupManagers/`<br>`${instanceGroupManagerID}` | Post-update read (matches `update.yaml`) |
-| 24 | `DELETE` | `DELETE` `200` | `.../regions/us-central1/instanceGroupManagers/`<br>`${instanceGroupManagerID}` | LRO: compute.instanceGroupManagers.delete -> done (#25)<br>Deleted resource |
+| 25 | `DELETE` | `GET` `200` | `.../regions/us-central1/instanceGroupManagers/`<br>`${instanceGroupManagerID}` | Pre-delete read |
+| 26 | `DELETE` | `DELETE` `200` | `.../regions/us-central1/instanceGroupManagers/`<br>`${instanceGroupManagerID}` | LRO: compute.instanceGroupManagers.delete -> done (#27)<br>Deleted resource |
 
 ## 3. Automated Validation Checks
 

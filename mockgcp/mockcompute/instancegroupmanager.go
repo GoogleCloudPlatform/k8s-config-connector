@@ -167,7 +167,7 @@ func (s *instanceGroupManagers) Delete(ctx context.Context, req *pb.DeleteInstan
 	op := &pb.Operation{
 		TargetId:      deleted.Id,
 		TargetLink:    deleted.SelfLink,
-		OperationType: PtrTo("delete"),
+		OperationType: PtrTo("compute.instanceGroupManagers.delete"),
 		User:          PtrTo("user@example.com"),
 	}
 	return s.startZonalLRO(ctx, name.Project.ID, name.Zone, op, func() (proto.Message, error) {
@@ -327,7 +327,7 @@ func (s *regionInstanceGroupManagers) Delete(ctx context.Context, req *pb.Delete
 	op := &pb.Operation{
 		TargetId:      deleted.Id,
 		TargetLink:    deleted.SelfLink,
-		OperationType: PtrTo("delete"),
+		OperationType: PtrTo("compute.instanceGroupManagers.delete"),
 		User:          PtrTo("user@example.com"),
 	}
 	return s.startRegionalLRO(ctx, name.Project.ID, name.Region, op, func() (proto.Message, error) {

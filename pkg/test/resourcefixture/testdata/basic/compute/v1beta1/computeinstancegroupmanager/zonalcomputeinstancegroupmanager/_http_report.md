@@ -4,7 +4,7 @@
 - **Resource Name:** `computeinstancegroupmanager-${uniqueId}`
 - **Source Log:** `_http.log` (39 total HTTP entries, 18 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:a7323f128566de48`
+- **Integrity Hash:** `sha256:2d18dd8bf516d34b`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
