@@ -801,6 +801,12 @@ func normalizeRepresentation(obj interface{}) interface{} {
 		if name, ok := v["name"].(string); ok && strings.HasPrefix(name, "accessPolicies/") && strings.Contains(name, "/servicePerimeters/") {
 			delete(v, "etag")
 		}
+
+		// GKE Operation: operationType for setResourceLabels was SET_LABELS in older GKE releases
+		// and is UPDATE_CLUSTER in current GKE releases. Normalize SET_LABELS to UPDATE_CLUSTER for alignment.
+		if opType, ok := v["operationType"].(string); ok && opType == "SET_LABELS" {
+			v["operationType"] = "UPDATE_CLUSTER"
+		}
 		if dps, ok := v["deliveryPipelineSnapshot"].(map[string]interface{}); ok {
 			delete(dps, "etag")
 		}

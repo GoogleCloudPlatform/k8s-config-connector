@@ -38,14 +38,12 @@ spec:
     enableComponents:
     - SYSTEM_COMPONENTS
     - WORKLOADS
-  loggingService: none
   monitoringConfig:
     enableComponents:
     - SYSTEM_COMPONENTS
     - APISERVER
     managedPrometheus:
       enabled: true
-  monitoringService: none
   networkRef:
     name: ${networkID}
   nodeConfig:

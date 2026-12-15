@@ -2222,3 +2222,63 @@ func TestResolveComputeForwardingRulePSCAddressReference(t *testing.T) {
 		t.Fatalf("non-PSC ComputeForwardingRule ipAddress = %v, want %v", got, addressIP)
 	}
 }
+
+func TestResolveTargetFieldValueIAMServiceAccountEmail(t *testing.T) {
+	tc := corekccv1alpha1.TypeConfig{
+		Key: "serviceAccountRef",
+		GVK: schema.GroupVersionKind{
+			Group:   "iam.cnrm.cloud.google.com",
+			Version: "v1beta1",
+			Kind:    "IAMServiceAccount",
+		},
+		TargetField: "email",
+	}
+
+	// 1. Service account with status.email populated
+	r1 := &Resource{}
+	r1.SetGroupVersionKind(tc.GVK)
+	r1.SetName("sa1")
+	r1.SetNamespace("my-project")
+	r1.Status = map[string]interface{}{
+		"email": "sa-status@my-project.iam.gserviceaccount.com",
+	}
+	got1, err := krmtotf.ResolveTargetFieldValueForTest(r1, tc)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if want := "sa-status@my-project.iam.gserviceaccount.com"; got1 != want {
+		t.Errorf("got %v, want %v", got1, want)
+	}
+
+	// 2. Service account without status.email, but with spec.resourceID
+	r2 := &Resource{}
+	r2.SetGroupVersionKind(tc.GVK)
+	r2.SetName("sa2")
+	r2.SetNamespace("my-project")
+	r2.Spec = map[string]interface{}{
+		"resourceID": "custom-gsa-id",
+	}
+	got2, err := krmtotf.ResolveTargetFieldValueForTest(r2, tc)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if want := "custom-gsa-id@my-project.iam.gserviceaccount.com"; got2 != want {
+		t.Errorf("got %v, want %v", got2, want)
+	}
+
+	// 3. Service account without status.email, without resourceID, but with project-id annotation
+	r3 := &Resource{}
+	r3.SetGroupVersionKind(tc.GVK)
+	r3.SetName("sa3")
+	r3.SetNamespace("my-project")
+	r3.SetAnnotations(map[string]string{
+		k8s.ProjectIDAnnotation: "annotated-project",
+	})
+	got3, err := krmtotf.ResolveTargetFieldValueForTest(r3, tc)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if want := "sa3@annotated-project.iam.gserviceaccount.com"; got3 != want {
+		t.Errorf("got %v, want %v", got3, want)
+	}
+}
