@@ -1,77 +1,82 @@
-256c256
+0a1
+> # Phase: CREATE
+256c257
 < GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/clusters/dataproccluster-${uniqueId}?alt=json
 ---
 > GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/clusters/dataproccluster-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-279c279
+279c280
 < POST https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/clusters?alt=json
 ---
 > POST https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/clusters?%24alt=json%3Benum-encoding%3Dint
-308c308,309
+308c309,310
 <   }
 ---
 >   },
 >   "projectId": "${projectId}"
-330c331
+330c332
 <       "state": "PENDING",
 ---
 >       "state": 1,
-344c345
+344c346
 < GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/operations/${operationID}?alt=json
 ---
 > GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/operations/${operationID}
-535c536
+535c537
 < GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/clusters/dataproccluster-${uniqueId}?alt=json
 ---
 > GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/clusters/dataproccluster-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-579c580
+579c581
 <       "preemptibility": "NON_PREEMPTIBLE"
 ---
 >       "preemptibility": 1
-599c600
+599c601
 <       "preemptibility": "PREEMPTIBLE",
 ---
 >       "preemptibility": 2,
-683c684
+683c685
 <       "preemptibility": "NON_PREEMPTIBLE"
 ---
 >       "preemptibility": 1
-698c699
+698c700
 <     "state": "RUNNING",
 ---
 >     "state": 2,
-703c704
+703c705
 <       "state": "CREATING",
 ---
 >       "state": 1,
-711c712
+711c713,714
 < PATCH https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/clusters/dataproccluster-${uniqueId}?alt=json&updateMask=labels
 ---
+> # Phase: UPDATE
 > PATCH https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/clusters/dataproccluster-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=labels
-714a716,717
+714a718,719
 >   "clusterName": "dataproccluster-${uniqueId}",
 >   "clusterUuid": "${dataStoreClusterUUID}",
-719a723,725
+716a722
+>     "endpointConfig": {},
+719a726,728
 >       "serviceAccountScopes": [
 >         "https://www.googleapis.com/auth/cloud-platform"
 >       ],
-727d732
+727d735
 <     "initializationActions": [],
-729d733
+729d736
 <       "accelerators": [],
-735c739,742
+735c742,745
 <       "machineTypeUri": "n2-standard-2",
 ---
 >       "instanceNames": [
 >         "dataproccluster-${uniqueId}-m"
 >       ],
 >       "machineTypeUri": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-f/machineTypes/n2-standard-2",
-738c745
+738c748
 <       "preemptibility": "NON_PREEMPTIBLE"
 ---
 >       "preemptibility": 1
-741d747
+741d750
 <       "accelerators": [],
-747c753,762
+747c756,765
 <       "machineTypeUri": "c4-standard-2",
 ---
 >       "instanceNames": [
@@ -84,18 +89,18 @@
 >         "instanceGroupManagerUri": "projects/${projectId}/regions/us-central1/instanceGroupManagers/dataproc-goog-reserved-auto-secondary-abcdefg",
 >         "instanceTemplateName": "dataproc-goog-reserved-auto-secondary-abcdefg"
 >       },
-750c765,768
+750c768,771
 <       "preemptibility": "PREEMPTIBLE"
 ---
 >       "preemptibility": 2,
 >       "startupConfig": {
 >         "requiredRegistrationFraction": 0.0001
 >       }
-754d771
+754d774
 <       "optionalComponents": [],
-820d836
+820d839
 <       "accelerators": [],
-826c842,846
+826c845,849
 <       "machineTypeUri": "c4-standard-2",
 ---
 >       "instanceNames": [
@@ -103,11 +108,17 @@
 >         "dataproccluster-${uniqueId}-w-1"
 >       ],
 >       "machineTypeUri": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-f/machineTypes/c4-standard-2",
-829c849
+829c852
 <       "preemptibility": "NON_PREEMPTIBLE"
 ---
 >       "preemptibility": 1
-836c856,867
+833a857,861
+>     "goog-dataproc-autozone": "enabled",
+>     "goog-dataproc-cluster-name": "dataproccluster-${uniqueId}",
+>     "goog-dataproc-cluster-uuid": "${dataStoreClusterUUID}",
+>     "goog-dataproc-drz-resource-uuid": "cluster-${dataStoreClusterUUID}",
+>     "goog-dataproc-location": "us-central1",
+836c864,875
 <   }
 ---
 >   },
@@ -122,59 +133,60 @@
 >       "stateStartTime": "2024-04-01T12:34:56.123456Z"
 >     }
 >   ]
-857c888
+857c896
 <       "state": "PENDING",
 ---
 >       "state": 1,
-866c897
+866c905
 < GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/operations/${operationID}?alt=json
 ---
 > GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/operations/${operationID}
-1051c1082
+1051c1090
 < GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/clusters/dataproccluster-${uniqueId}?alt=json
 ---
 > GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/clusters/dataproccluster-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-1095c1126
+1095c1134
 <       "preemptibility": "NON_PREEMPTIBLE"
 ---
 >       "preemptibility": 1
-1115c1146
+1115c1154
 <       "preemptibility": "PREEMPTIBLE",
 ---
 >       "preemptibility": 2,
-1199c1230
+1199c1238
 <       "preemptibility": "NON_PREEMPTIBLE"
 ---
 >       "preemptibility": 1
-1260c1291
+1260c1299
 <     "state": "RUNNING",
 ---
 >     "state": 2,
-1265c1296
+1265c1304
 <       "state": "CREATING",
 ---
 >       "state": 1,
-1269c1300
+1269c1308
 <       "state": "RUNNING",
 ---
 >       "state": 2,
-1273c1304
+1273c1312
 <       "state": "UPDATING",
 ---
 >       "state": 5,
-1281c1312
+1281c1320,1321
 < DELETE https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/clusters/dataproccluster-${uniqueId}?alt=json
 ---
+> # Phase: DELETE
 > DELETE https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/clusters/dataproccluster-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-1303c1334
+1303c1343
 <       "state": "PENDING",
 ---
 >       "state": 1,
-1312c1343
+1312c1352
 < GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/operations/${operationID}?alt=json
 ---
 > GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/operations/${operationID}
-1352,1374d1382
+1352,1374d1391
 <   }
 < }
 < 

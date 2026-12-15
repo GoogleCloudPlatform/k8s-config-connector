@@ -1,3 +1,4 @@
+# Phase: CREATE
 POST https://cloudresourcemanager.googleapis.com/v1/projects/${projectId}:getIamPolicy?alt=json&prettyPrint=false
 Content-Type: application/json
 
@@ -776,6 +777,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: UPDATE
 PATCH https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-east1/clusters/dataproccluster-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=labels
 Content-Type: application/json
 
@@ -787,6 +789,7 @@ Content-Type: application/json
       "policyUri": "projects/${projectId}/regions/us-east1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}"
     },
     "configBucket": "${dataStoreConfigBucketPath}",
+    "endpointConfig": {},
     "gceClusterConfig": {
       "internalIpOnly": false,
       "networkUri": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/default",
@@ -898,6 +901,11 @@ Content-Type: application/json
   },
   "labels": {
     "cnrm-test": "true",
+    "goog-dataproc-autozone": "enabled",
+    "goog-dataproc-cluster-name": "dataproccluster-${uniqueId}",
+    "goog-dataproc-cluster-uuid": "${dataStoreClusterUUID}",
+    "goog-dataproc-drz-resource-uuid": "cluster-${dataStoreClusterUUID}",
+    "goog-dataproc-location": "us-east1",
     "label-one": "new-value",
     "managed-by-cnrm": "true"
   },
@@ -1316,6 +1324,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: DELETE
 DELETE https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-east1/clusters/dataproccluster-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 

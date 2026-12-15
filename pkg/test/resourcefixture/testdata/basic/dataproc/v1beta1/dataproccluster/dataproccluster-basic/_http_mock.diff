@@ -1,100 +1,111 @@
-368c368
+0a1
+> # Phase: CREATE
+368c369
 < GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-east1/clusters/dataproccluster-${uniqueId}?alt=json
 ---
 > GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-east1/clusters/dataproccluster-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-391c391
+391c392
 < POST https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-east1/clusters?alt=json
 ---
 > POST https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-east1/clusters?%24alt=json%3Benum-encoding%3Dint
-398c398
+398c399
 <       "policyUri": "projects/${projectId}/locations/us-east1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}"
 ---
 >       "policyUri": "projects/${projectId}/regions/us-east1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}"
-415c415,416
+415c416,417
 <   }
 ---
 >   },
 >   "projectId": "${projectId}"
-437c438
+437c439
 <       "state": "PENDING",
 ---
 >       "state": 1,
-451c452
+451c453
 < GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-east1/operations/${operationID}?alt=json
 ---
 > GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-east1/operations/${operationID}
-500c501
+500c502
 <         "policyUri": "projects/${projectId}/locations/us-east1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}"
 ---
 >         "policyUri": "projects/${projectId}/regions/us-east1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}"
-622c623
+622c624
 < GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-east1/clusters/dataproccluster-${uniqueId}?alt=json
 ---
 > GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-east1/clusters/dataproccluster-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-640c641
+640c642
 <       "policyUri": "projects/${projectId}/locations/us-east1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}"
 ---
 >       "policyUri": "projects/${projectId}/regions/us-east1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}"
-669c670
+669c671
 <       "preemptibility": "NON_PREEMPTIBLE"
 ---
 >       "preemptibility": 1
-750c751
+750c752
 <       "preemptibility": "NON_PREEMPTIBLE"
 ---
 >       "preemptibility": 1
-765c766
+765c767
 <     "state": "RUNNING",
 ---
 >     "state": 2,
-770c771
+770c772
 <       "state": "CREATING",
 ---
 >       "state": 1,
-778c779
+778c780,781
 < PATCH https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-east1/clusters/dataproccluster-${uniqueId}?alt=json&updateMask=labels
 ---
+> # Phase: UPDATE
 > PATCH https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-east1/clusters/dataproccluster-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=labels
-781a783,784
+781a785,786
 >   "clusterName": "dataproccluster-${uniqueId}",
 >   "clusterUuid": "${dataStoreClusterUUID}",
-784c787
+784c789
 <       "policyUri": "projects/${projectId}/locations/us-east1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}"
 ---
 >       "policyUri": "projects/${projectId}/regions/us-east1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}"
-789a793,795
+786a792
+>     "endpointConfig": {},
+789a796,798
 >       "serviceAccountScopes": [
 >         "https://www.googleapis.com/auth/cloud-platform"
 >       ],
-797d802
+797d805
 <     "initializationActions": [],
-799d803
+799d806
 <       "accelerators": [],
-805c809,812
+805c812,815
 <       "machineTypeUri": "n2-standard-2",
 ---
 >       "instanceNames": [
 >         "dataproccluster-${uniqueId}-m"
 >       ],
 >       "machineTypeUri": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-east1-f/machineTypes/n2-standard-2",
-808c815
+808c818
 <       "preemptibility": "NON_PREEMPTIBLE"
 ---
 >       "preemptibility": 1
-812d818
+812d821
 <       "optionalComponents": [],
-878d883
+878d886
 <       "accelerators": [],
-883a889,892
+883a892,895
 >       "instanceNames": [
 >         "dataproccluster-${uniqueId}-w-0",
 >         "dataproccluster-${uniqueId}-w-1"
 >       ],
-887c896
+887c899
 <       "preemptibility": "NON_PREEMPTIBLE"
 ---
 >       "preemptibility": 1
-894c903,914
+891a904,908
+>     "goog-dataproc-autozone": "enabled",
+>     "goog-dataproc-cluster-name": "dataproccluster-${uniqueId}",
+>     "goog-dataproc-cluster-uuid": "${dataStoreClusterUUID}",
+>     "goog-dataproc-drz-resource-uuid": "cluster-${dataStoreClusterUUID}",
+>     "goog-dataproc-location": "us-east1",
+894c911,922
 <   }
 ---
 >   },
@@ -109,63 +120,64 @@
 >       "stateStartTime": "2024-04-01T12:34:56.123456Z"
 >     }
 >   ]
-915c935
+915c943
 <       "state": "PENDING",
 ---
 >       "state": 1,
-924c944
+924c952
 < GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-east1/operations/${operationID}?alt=json
 ---
 > GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-east1/operations/${operationID}
-967c987
+967c995
 <         "policyUri": "projects/${projectId}/locations/us-east1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}"
 ---
 >         "policyUri": "projects/${projectId}/regions/us-east1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}"
-1089c1109
+1089c1117
 < GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-east1/clusters/dataproccluster-${uniqueId}?alt=json
 ---
 > GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-east1/clusters/dataproccluster-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-1107c1127
+1107c1135
 <       "policyUri": "projects/${projectId}/locations/us-east1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}"
 ---
 >       "policyUri": "projects/${projectId}/regions/us-east1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}"
-1136c1156
+1136c1164
 <       "preemptibility": "NON_PREEMPTIBLE"
 ---
 >       "preemptibility": 1
-1217c1237
+1217c1245
 <       "preemptibility": "NON_PREEMPTIBLE"
 ---
 >       "preemptibility": 1
-1278c1298
+1278c1306
 <     "state": "RUNNING",
 ---
 >     "state": 2,
-1283c1303
+1283c1311
 <       "state": "CREATING",
 ---
 >       "state": 1,
-1287c1307
+1287c1315
 <       "state": "RUNNING",
 ---
 >       "state": 2,
-1291c1311
+1291c1319
 <       "state": "UPDATING",
 ---
 >       "state": 5,
-1299c1319
+1299c1327,1328
 < DELETE https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-east1/clusters/dataproccluster-${uniqueId}?alt=json
 ---
+> # Phase: DELETE
 > DELETE https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-east1/clusters/dataproccluster-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-1321c1341
+1321c1350
 <       "state": "PENDING",
 ---
 >       "state": 1,
-1330c1350
+1330c1359
 < GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-east1/operations/${operationID}?alt=json
 ---
 > GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-east1/operations/${operationID}
-1370,1392d1389
+1370,1392d1398
 <   }
 < }
 < 
