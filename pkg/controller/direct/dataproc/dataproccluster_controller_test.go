@@ -18,8 +18,10 @@ import (
 	"context"
 	"testing"
 
+	pb "cloud.google.com/go/dataproc/v2/apiv1/dataprocpb"
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/dataproc/v1beta1"
 	kmsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/kms/v1beta1"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/common"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
@@ -114,4 +116,71 @@ func TestDataprocCluster_NormalizeReferences(t *testing.T) {
 			t.Errorf("KmsKeyRef.External = %q, want %q", got, externalKey)
 		}
 	})
+}
+
+func TestDataprocCluster_AlignClusterForUpdate_ResourceManagerTags(t *testing.T) {
+	desired := &krm.DataprocCluster{
+		ObjectMeta: metav1.ObjectMeta{
+			Name: "test-cluster",
+			Labels: map[string]string{
+				"env": "production",
+			},
+		},
+		Spec: krm.DataprocClusterSpec{
+			Config: &krm.ClusterConfig{
+				GceClusterConfig: &krm.ClusterGceClusterConfig{
+					Zone: direct.LazyPtr("us-central1-a"),
+				},
+			},
+		},
+	}
+
+	mapCtx := &direct.MapContext{}
+	cluster := DataprocClusterSpec_v1beta1_ToProto(mapCtx, &desired.Spec)
+	if mapCtx.Err() != nil {
+		t.Fatalf("ToProto failed: %v", mapCtx.Err())
+	}
+	cluster.ClusterName = "test-cluster"
+	cluster.ProjectId = "test-project"
+	cluster.Labels = desired.Labels
+
+	actual := &pb.Cluster{
+		ProjectId:   "test-project",
+		ClusterName: "test-cluster",
+		Labels: map[string]string{
+			"env":                        "staging",
+			"goog-dataproc-cluster-name": "test-cluster",
+		},
+		Config: &pb.ClusterConfig{
+			GceClusterConfig: &pb.GceClusterConfig{
+				ZoneUri: "https://www.googleapis.com/compute/v1/projects/test-project/zones/us-central1-a",
+				ResourceManagerTags: map[string]string{
+					"tagKeys/123456": "tagValues/789012",
+				},
+			},
+		},
+	}
+
+	alignClusterForUpdate(cluster, actual, desired, "test-project")
+
+	if cluster.Labels["goog-dataproc-cluster-name"] != "test-cluster" {
+		t.Errorf("expected goog-dataproc-cluster-name to be preserved, got %q", cluster.Labels["goog-dataproc-cluster-name"])
+	}
+
+	paths, _, err := common.CompareProtoMessageStructuredDiff(cluster, actual, common.BasicDiff)
+	if err != nil {
+		t.Fatalf("CompareProtoMessageStructuredDiff failed: %v", err)
+	}
+
+	// Verify resource_manager_tags is aligned and not reported as a diff
+	if paths.Has("config.gce_cluster_config.resource_manager_tags") {
+		t.Errorf("expected config.gce_cluster_config.resource_manager_tags to not be in diff, but it was")
+	}
+
+	// Only mutable fields (like labels) should be in the diff
+	for path := range paths {
+		if path != "labels" {
+			t.Errorf("unexpected diff path %q", path)
+		}
+	}
 }
