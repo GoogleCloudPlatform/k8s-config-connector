@@ -152,7 +152,7 @@ Run this phase **only after completing Phases 1 and 2** so you evaluate the rele
 ```markdown
 ### Direct New Field Review Results
 
-* **Breaking Change Policy (`v1alpha1`-only vs `v1beta1`)**: [Pass/Fail]
+* **Backward Compatibility (no breaking changes)**: [Pass/Fail]
 * **Proto / SDK & CRD Schema / Types**: [Pass/Fail]
 * **Mappers, Fuzzers & Controller (`mapCtx.Err()`, Diffs, Refs)**: [Pass/Fail]
 * **Real-GCP, Behavioral Backward Compat & `ratcheting.go`**: [Pass/Fail]
