@@ -1,0 +1,6 @@
+- caisURL: //sqladmin.googleapis.com/projects/${projectId}/instances/sqlinstance-connectionpoolconfig-${uniqueId}
+  group: sql.cnrm.cloud.google.com
+  kind: SQLInstance
+  name: sqlinstance-connectionpoolconfig-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1beta1

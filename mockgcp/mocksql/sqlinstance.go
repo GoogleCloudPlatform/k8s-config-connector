@@ -893,6 +893,10 @@ func populateDefaults(obj *pb.DatabaseInstance) {
 	if obj.SatisfiesPzi == nil {
 		obj.SatisfiesPzi = PtrTo(true)
 	}
+
+	if obj.GetSettings().GetConnectionPoolConfig() != nil && obj.GetSettings().GetConnectionPoolConfig().GetConnectionPoolingEnabled() {
+		obj.Settings.ConnectionPoolConfig.PoolerCount = 1
+	}
 }
 
 func isMysql(obj *pb.DatabaseInstance) bool {
@@ -1016,6 +1020,9 @@ func (s *sqlInstancesService) Patch(ctx context.Context, req *pb.SqlInstancesPat
 			if settings.IpConfiguration.EnablePrivatePathForGoogleCloudServices != nil {
 				obj.Settings.IpConfiguration.EnablePrivatePathForGoogleCloudServices = settings.IpConfiguration.EnablePrivatePathForGoogleCloudServices
 			}
+		}
+		if settings.ConnectionPoolConfig != nil {
+			obj.Settings.ConnectionPoolConfig = proto.Clone(settings.ConnectionPoolConfig).(*pb.ConnectionPoolConfig)
 		}
 	}
 	if body := req.GetBody(); body != nil {

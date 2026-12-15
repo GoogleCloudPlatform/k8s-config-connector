@@ -98,11 +98,38 @@ go run . --file ${REPO_ROOT}/mockgcp/third_party/googleapis/google/cloud/sql/v1b
 
 EOF
 
+cat <<EOF >> ${REPO_ROOT}/mockgcp/third_party/googleapis/google/cloud/sql/v1beta4/cloud_sql_resources.proto
+
+// Connection pool flags for Cloud SQL instances managed connection pool configuration.
+message ConnectionPoolFlags {
+  // Required. The name of the flag.
+  string name = 1;
+
+  // Required. The value of the flag.
+  string value = 2;
+}
+
+// The managed connection pooling configuration.
+message ConnectionPoolConfig {
+  // Whether managed connection pooling is enabled.
+  bool connection_pooling_enabled = 1;
+
+  // List of connection pool configuration flags.
+  repeated ConnectionPoolFlags flags = 2;
+
+  // Number of connection poolers.
+  int32 pooler_count = 3;
+}
+EOF
+
 go run . --file ${REPO_ROOT}/mockgcp/third_party/googleapis/google/cloud/sql/v1beta4/cloud_sql_resources.proto --message Settings --mode append <<EOF
 
   // Maximum replication lag in seconds.
 
   optional int32 replication_lag_max_seconds = 100;
+
+  // The managed connection pooling configuration.
+  ConnectionPoolConfig connection_pool_config = 42;
 
 EOF
 
