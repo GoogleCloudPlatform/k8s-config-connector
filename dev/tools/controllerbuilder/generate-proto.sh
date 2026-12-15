@@ -177,6 +177,10 @@ cp ${REPO_ROOT}/mockgcp/apis/google/cloud/apphub/v1/* google/cloud/apphub/v1/
 mkdir -p google/cloud/secretmanager/v1
 cp ${REPO_ROOT}/mockgcp/apis/google/cloud/secretmanager/v1/* google/cloud/secretmanager/v1/
 
+# Overwrite firestore admin v1 protos with the updated version that has expiration_offset
+mkdir -p google/firestore/admin/v1
+cp ${REPO_ROOT}/mockgcp/apis/google/firestore/admin/v1/* google/firestore/admin/v1/
+
 # Patch monitoring dashboard metrics.proto to include OpsAnalyticsQuery
 sed -i '/string prometheus_query = 6;/a \ \ \ \ // A query used to fetch time series with SQL.\n    OpsAnalyticsQuery ops_analytics_query = 8;' google/monitoring/dashboard/v1/metrics.proto
 cat >> google/monitoring/dashboard/v1/metrics.proto <<EOF

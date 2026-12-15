@@ -52,9 +52,19 @@ type FirestoreFieldSpec struct {
 // Note that this field is unusual - its presence indicates that TTL should be
 // enabled, and its absence indicates that TTL should be disabled.
 // We handle it specially.
+// +kcc:proto=google.firestore.admin.v1.Field.TtlConfig
 type Field_TTLConfig_Spec struct {
 	// Whether to enable TTL for documents based on this field.
 	Enabled *bool `json:"enabled,omitempty"`
+
+	// The offset, relative to the timestamp value from the TTL-enabled field,
+	// used to determine the document's expiration time.
+	// `expiration_offset.seconds` must be between 0 and 2,147,483,647 inclusive.
+	// Values more precise than seconds are rejected.
+	// If unset, defaults to 0, in which case the expiration time is the same
+	// as the timestamp value from the TTL-enabled field.
+	// +kcc:proto:field=google.firestore.admin.v1.Field.TtlConfig.expiration_offset
+	ExpirationOffset *string `json:"expirationOffset,omitempty"`
 }
 
 // +kcc:proto=google.firestore.admin.v1.Field.IndexConfig

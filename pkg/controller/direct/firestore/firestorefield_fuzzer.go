@@ -56,10 +56,8 @@ func firestoreFieldFuzzer() fuzztesting.KRMFuzzer {
 
 	f.SpecField(".index_config")
 	f.SpecField(".ttl_config")
+	f.SpecField(".ttl_config.expiration_offset")
 
-	f.Unimplemented_NotYetTriaged(".ttl_config.expiration_offset")
-	f.Unimplemented_NotYetTriaged(".ttl_config.expiration_offset.nanos")
-	f.Unimplemented_NotYetTriaged(".ttl_config.expiration_offset.seconds")
 	f.Unimplemented_NotYetTriaged(".index_config.indexes[].unique")
 	f.Unimplemented_NotYetTriaged(".index_config.indexes[].search_index_options")
 	f.Unimplemented_NotYetTriaged(".index_config.indexes[].fields[].search_config")

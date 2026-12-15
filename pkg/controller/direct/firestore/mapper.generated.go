@@ -97,6 +97,7 @@ func Field_TTLConfigObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, 
 	}
 	out := &krmfirestorev1alpha1.Field_TTLConfigObservedState{}
 	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
+	// MISSING: ExpirationOffset
 	return out
 }
 func Field_TTLConfigObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmfirestorev1alpha1.Field_TTLConfigObservedState) *pb.Field_TtlConfig {
@@ -105,6 +106,7 @@ func Field_TTLConfigObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in
 	}
 	out := &pb.Field_TtlConfig{}
 	out.State = direct.Enum_ToProto[pb.Field_TtlConfig_State](mapCtx, in.State)
+	// MISSING: ExpirationOffset
 	return out
 }
 func FirestoreBackupScheduleObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.BackupSchedule) *krmfirestorev1alpha1.FirestoreBackupScheduleObservedState {

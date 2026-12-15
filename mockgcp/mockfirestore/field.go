@@ -185,19 +185,30 @@ func (s *firestoreAdminServer) UpdateField(ctx context.Context, req *pb.UpdateFi
 
 	var ttlConfigDelta *pb.FieldOperationMetadata_TtlConfigDelta
 	if updateMask.HasJSONPath("ttlConfig") {
-		if req.GetField().GetTtlConfig() != nil && obj.TtlConfig == nil {
-			obj.TtlConfig = &pb.Field_TtlConfig{}
-			obj.TtlConfig.State = pb.Field_TtlConfig_ACTIVE
-			ttlConfigDelta = &pb.FieldOperationMetadata_TtlConfigDelta{
-				ChangeType: pb.FieldOperationMetadata_TtlConfigDelta_ADD,
+		if req.GetField().GetTtlConfig() != nil {
+			if obj.TtlConfig == nil {
+				obj.TtlConfig = &pb.Field_TtlConfig{}
+				obj.TtlConfig.State = pb.Field_TtlConfig_ACTIVE
+				ttlConfigDelta = &pb.FieldOperationMetadata_TtlConfigDelta{
+					ChangeType:       pb.FieldOperationMetadata_TtlConfigDelta_ADD,
+					ExpirationOffset: req.GetField().GetTtlConfig().GetExpirationOffset(),
+				}
+				obj.TtlConfig.ExpirationOffset = req.GetField().GetTtlConfig().GetExpirationOffset()
+			} else {
+				// Live Firestore rejects modifying expirationOffset on an already-enabled TTL config.
+				newOffset := req.GetField().GetTtlConfig().GetExpirationOffset()
+				if !proto.Equal(obj.TtlConfig.GetExpirationOffset(), newOffset) {
+					return nil, status.Errorf(codes.FailedPrecondition, "Cannot modify TTL offset.")
+				}
 			}
 		}
 
 		if req.GetField().GetTtlConfig() == nil && obj.TtlConfig != nil {
-			obj.TtlConfig = nil
 			ttlConfigDelta = &pb.FieldOperationMetadata_TtlConfigDelta{
-				ChangeType: pb.FieldOperationMetadata_TtlConfigDelta_REMOVE,
+				ChangeType:       pb.FieldOperationMetadata_TtlConfigDelta_REMOVE,
+				ExpirationOffset: obj.TtlConfig.GetExpirationOffset(),
 			}
+			obj.TtlConfig = nil
 		}
 	}
 
