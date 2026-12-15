@@ -796,10 +796,6 @@ func normalizeRepresentation(obj interface{}) interface{} {
 			}
 		}
 
-		if ec, ok := v["enterpriseConfig"].(map[string]interface{}); ok {
-			delete(ec, "desiredTier")
-		}
-
 		// AccessContextManagerServicePerimeter: real GCP returns output-only "etag"
 		// which is not yet present in the vendored accesscontextmanagerpb.ServicePerimeter proto.
 		if name, ok := v["name"].(string); ok && strings.HasPrefix(name, "accessPolicies/") && strings.Contains(name, "/servicePerimeters/") {

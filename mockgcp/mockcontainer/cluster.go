@@ -824,6 +824,9 @@ func (s *ClusterManagerV1) populateClusterDefaults(project *projects.ProjectData
 		if obj.Fleet.Membership == "" {
 			obj.Fleet.Membership = fmt.Sprintf("//gkehub.googleapis.com/projects/%s/locations/%s/memberships/%s", hostProject, obj.Location, obj.Name)
 		}
+		if obj.EnterpriseConfig.DesiredTier == pb.EnterpriseConfig_CLUSTER_TIER_UNSPECIFIED {
+			obj.EnterpriseConfig.DesiredTier = pb.EnterpriseConfig_STANDARD
+		}
 	}
 
 	if obj.Etag == "" {
