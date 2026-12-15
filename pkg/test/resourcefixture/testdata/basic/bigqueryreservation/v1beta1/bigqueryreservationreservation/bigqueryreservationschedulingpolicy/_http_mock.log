@@ -41,7 +41,7 @@ X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fus-west2
   },
   "schedulingPolicy": {
     "concurrency": "5",
-    "maxSlots": "10"
+    "maxSlots": "100"
   }
 }
 
@@ -69,7 +69,7 @@ X-Xss-Protection: 0
   "name": "projects/${projectId}/locations/us-west2/reservations/bigqueryreservationreservation${uniqueId}",
   "schedulingPolicy": {
     "concurrency": "5",
-    "maxSlots": "10"
+    "maxSlots": "100"
   },
   "updateTime": "2024-04-01T12:34:56.123456Z"
 }
@@ -106,7 +106,7 @@ X-Xss-Protection: 0
   "name": "projects/${projectId}/locations/us-west2/reservations/bigqueryreservationreservation${uniqueId}",
   "schedulingPolicy": {
     "concurrency": "5",
-    "maxSlots": "10"
+    "maxSlots": "100"
   },
   "updateTime": "2024-04-01T12:34:56.123456Z"
 }
@@ -131,7 +131,7 @@ X-Goog-Request-Params: reservation.name=projects%2F${projectId}%2Flocations%2Fus
   "name": "projects/${projectId}/locations/us-west2/reservations/bigqueryreservationreservation${uniqueId}",
   "schedulingPolicy": {
     "concurrency": "10",
-    "maxSlots": "20"
+    "maxSlots": "200"
   }
 }
 
@@ -159,7 +159,7 @@ X-Xss-Protection: 0
   "name": "projects/${projectId}/locations/us-west2/reservations/bigqueryreservationreservation${uniqueId}",
   "schedulingPolicy": {
     "concurrency": "10",
-    "maxSlots": "20"
+    "maxSlots": "200"
   },
   "updateTime": "2024-04-01T12:34:56.123456Z"
 }
@@ -196,7 +196,7 @@ X-Xss-Protection: 0
   "name": "projects/${projectId}/locations/us-west2/reservations/bigqueryreservationreservation${uniqueId}",
   "schedulingPolicy": {
     "concurrency": "10",
-    "maxSlots": "20"
+    "maxSlots": "200"
   },
   "updateTime": "2024-04-01T12:34:56.123456Z"
 }

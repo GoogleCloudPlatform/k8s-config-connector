@@ -32,7 +32,11 @@ X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fus-west2
   "autoscale": {
     "maxSlots": "100"
   },
-  "edition": 3
+  "edition": 3,
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  }
 }
 
 200 OK
@@ -50,6 +54,10 @@ X-Xss-Protection: 0
   },
   "creationTime": "123456789",
   "edition": 3,
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
   "name": "projects/${projectId}/locations/us-west2/reservations/bigqueryreservationreservation${uniqueId}",
   "updateTime": "2024-04-01T12:34:56.123456Z"
 }
@@ -240,6 +248,10 @@ X-Xss-Protection: 0
   },
   "creationTime": "123456789",
   "edition": 3,
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
   "name": "projects/${projectId}/locations/us-west2/reservations/bigqueryreservationreservation${uniqueId}",
   "updateTime": "2024-04-01T12:34:56.123456Z"
 }

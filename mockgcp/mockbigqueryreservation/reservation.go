@@ -58,6 +58,7 @@ func (s *ReservationV1) CreateReservation(ctx context.Context, req *pb.CreateRes
 
 	obj := proto.CloneOf(req.Reservation)
 	obj.Name = fqn
+	obj.ReservationGroup = shortReservationGroupID(obj.ReservationGroup)
 	obj.CreationTime = &timestamppb.Timestamp{
 		Seconds: now.Unix(),
 	}
@@ -134,6 +135,7 @@ func (s *ReservationV1) UpdateReservation(ctx context.Context, req *pb.UpdateRes
 	if err := fields.UpdateByFieldMask(obj, req.Reservation, req.UpdateMask.Paths); err != nil {
 		return nil, fmt.Errorf("update field_mask.paths: %w", err)
 	}
+	obj.ReservationGroup = shortReservationGroupID(obj.ReservationGroup)
 
 	if updateSecondaryLocation {
 		// handle the case of changing from failover to non-failover reservation
@@ -198,6 +200,16 @@ func (s *MockService) parseReservationName(name string) (*reservationName, error
 	}
 
 	return nil, status.Errorf(codes.InvalidArgument, "name %q is not valid", name)
+}
+
+// shortReservationGroupID canonicalizes a reservation group reference to its
+// short ID, matching real GCP BigQuery Reservation API responses.
+func shortReservationGroupID(reservationGroup string) string {
+	const marker = "/reservationGroups/"
+	if idx := strings.LastIndex(reservationGroup, marker); idx != -1 {
+		return reservationGroup[idx+len(marker):]
+	}
+	return reservationGroup
 }
 
 // For Enterprise_plus, user can switch between failover and non-failover reservations

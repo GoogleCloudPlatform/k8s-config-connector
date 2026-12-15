@@ -30,6 +30,11 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 	// CapacityCommitment KRM Normalization
 	replacements.ReplacePath(".status.commitmentStartTime", mockgcpregistry.PlaceholderTime)
 	replacements.ReplacePath(".status.commitmentEndTime", mockgcpregistry.PlaceholderTime)
+
+	// Reservation Disaster Recovery ReplicationStatus Normalization
+	replacements.ReplacePath(".replicationStatus.lastReplicationTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".replicationStatus.lastErrorTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".replicationStatus.softFailoverStartTime", mockgcpregistry.PlaceholderTimestamp)
 }
 
 func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcpregistry.NormalizingVisitor) {
