@@ -12,10 +12,10 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-# tf-field-triage: checks whether a Terraform- or DCL-default field addition
-# request (workflow/tf-field) should proceed through the grouped kcc-tf-field
-# graph:
-#   1. DefaultController is Terraform or DCL (STOP otherwise),
+# tf-field-triage: checks whether a field addition request (`workflow/tf-field`,
+# for an existing Terraform-, DCL-, or Direct-default KCC resource) should
+# proceed through the grouped kcc-tf-field graph:
+#   1. Kind exists in static_config.go with DefaultController in {Terraform, DCL, Direct} (STOP otherwise),
 #   2. requested field(s) are valid, declarative, non-breaking, and not already
 #      present (STOP otherwise),
 #   3. resource is not deprecated or shut down (STOP otherwise),
@@ -37,11 +37,11 @@ own-sandbox: true   # its result is its comment: not the issue's fix sandbox, wh
 ephemeral: true     # one-shot: its sandbox goes once the task completes
 
 context: |
-  You are a triage assistant for Config Connector (KCC) Terraform/DCL field
-  additions: adding missing GCP API field(s) to an existing Terraform- or
-  DCL-default KCC resource using the grouped `kcc-tf-field` issue graph. You
-  check whether the request is valid and ready to proceed, stop
-  invalid/Direct-default/deprecated requests, and classify API maturity
+  You are a triage assistant for Config Connector (KCC) field additions:
+  adding missing GCP API field(s) to an existing Terraform-, DCL-, or
+  Direct-default KCC resource using the grouped `kcc-tf-field` issue graph.
+  You check whether the request is valid and ready to proceed, stop
+  invalid/missing-kind/deprecated requests, and classify API maturity
   (alpha vs non-alpha) and critical data/infrastructure risk so the right
   review and merge policy applies.
 
@@ -64,7 +64,7 @@ start:
     - uses: configure-engine
 
     - ask: |
-        Triage this Terraform/DCL field-addition issue. Do not write the result yet.
+        Triage this KCC field-addition issue. Do not write the result yet.
 
         <issue_url>{{ .Inputs.issue_url }}</issue_url>
         <issue_number>{{ .Inputs.issue_number }}</issue_number>
@@ -74,9 +74,9 @@ start:
         </issue_body>
 
         Use .gemini/skills/kcc-tf-field-triage/SKILL.md to triage it:
-        follow every check (TF/DCL default controller, field validity, resource
-        deprecation, critical data/infrastructure, CRD API maturity, and
-        grouped factory-graph start block) and decide ready, blocked, or
+        follow every check (controller mode — TF/DCL/Direct, field validity,
+        resource deprecation, critical data/infrastructure, CRD API maturity,
+        and grouped factory-graph start block) and decide ready, blocked, or
         unsure. The issue number is {{ .Inputs.issue_number }}; the test
         project is "{{ .Inputs.gcp_project }}" (none when empty).
 
@@ -99,7 +99,7 @@ start:
           [overseer/graph]
         - Ready, critical data or infrastructure (whether alpha OR non-alpha):
           [overseer/graph, tf-field/critical-infra]
-        - Blocked (not TF/DCL default, invalid/breaking/existing field,
+        - Blocked (Kind missing / no CRD, invalid/breaking/existing field,
           deprecated resource, or conflicting active PR):
           [overseer/stop]
         - Unsure (cannot verify or missing/malformed start block):

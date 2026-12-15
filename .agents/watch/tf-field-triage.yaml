@@ -14,7 +14,7 @@
 
 # tf-field-triage: a workflow/tf-field issue labelled overseer/triage is checked
 # before its grouped kcc-tf-field graph starts:
-#   - DefaultController must be Terraform or DCL (STOP otherwise),
+#   - Kind must exist in static_config.go (DefaultController in {Terraform, DCL, Direct}; STOP otherwise),
 #   - requested field(s) must be valid, declarative, non-breaking, and missing,
 #   - resource must not be deprecated or shut down,
 #   - critical data/infrastructure resources are flagged
@@ -31,7 +31,7 @@
 # workflow-missing (5), and generic issue-triage (6), so workflow/tf-field
 # issues are always triaged here first without clashing with other rules.
 name: tf-field-triage
-description: Check whether a Terraform- or DCL-default field addition request is valid, active, and critical-infra flagged before starting kcc-tf-field
+description: Check whether a field addition request (TF/DCL/Direct) is valid, active, and critical-infra flagged before starting kcc-tf-field
 on: issue
 order: 2
 when:

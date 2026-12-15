@@ -1,17 +1,17 @@
 ---
 name: assess-tf-field
-description: Assess a KCC Terraform/DCL field-addition PR (`tf-field`) on whether its E2E fixtures and (for non-alpha CRDs) upgrade backward-compatibility tests were really run against real GCP and tell the truth about those runs - from Cloud Audit Logs and `kcc-e2e-actuation-audit` markers captured deterministically - plus field coverage, unset-behavior flagging, and TF/DCL patch hygiene, grading it good, fair, or poor.
+description: Assess a KCC field-addition PR (`tf-field` — Terraform-, DCL-, or Direct-default) on whether its E2E fixtures and (for non-alpha CRDs) upgrade backward-compatibility tests were really run against real GCP and tell the truth about those runs - from Cloud Audit Logs and `kcc-e2e-actuation-audit` markers captured deterministically - plus field coverage, unset-behavior flagging, and patch/controller hygiene, grading it good, fair, or poor.
 ---
 
-# Assess a Terraform / DCL Field Addition PR (`tf-field`)
+# Assess a Field Addition PR (`tf-field` — Terraform / DCL / Direct)
 
-Grade a Terraform/DCL field-addition PR **good**, **fair**, or **poor** on two core questions first:
+Grade a field-addition PR **good**, **fair**, or **poor** on two core questions first:
 1. **Is there trustworthy evidence from Google's own record (Cloud Audit Logs + `kcc-e2e-actuation-audit` markers) that the E2E fixtures ran against real GCP and the committed artifacts tell the truth about that run?**
 2. **For non-alpha CRDs (`v1beta1` or `v1`), is there trustworthy evidence that the upgrade backward-compatibility test ran against real GCP (old controller + old CRD -> kill -> new CRD + new controller) with zero mutating API requests?**
 
 Then verify field coverage, MockGCP alignment on the new field(s), unset-behavior flagging, freshness, and scope.
 
-This is an assessment, not a code-editing session: you change nothing. Do not look for reasons to pass: when evidence is missing, say it is missing; never infer a real run from committed files alone. For the full review checklist, see [`reviewgen-tf-field`](../reviewgen-tf-field/SKILL.md).
+This is an assessment, not a code-editing session: you change nothing. Do not look for reasons to pass: when evidence is missing, say it is missing; never infer a real run from committed files alone. For full review checklists, see [`reviewgen-tf-field`](../reviewgen-tf-field/SKILL.md) (TF/DCL) and [`reviewgen-direct-new-field`](../reviewgen-direct-new-field/SKILL.md) (Direct).
 
 ## Why the committed files are not enough
 
@@ -25,7 +25,10 @@ This is an assessment, not a code-editing session: you change nothing. Do not lo
 
 1. **`RESOURCE_ACTUATED_AND_VERIFIED` probe markers** for each added/updated fixture in the window, probing real resource names (real IDs, not `${uniqueId}`).
 2. **Cloud Audit Log entries** for the mutations recorded in `_http.log` (and `_http_old_controller.log` for dual-controller resources) — matching methods, recording principal, window, and outcomes.
-3. **For non-alpha CRDs (`v1beta1` or `v1`)**: **`COMPAT_UPGRADE_VERIFIED` marker** in `kcc-e2e-actuation-audit` with `mutationCount == 0` and `readCount >= 1`, whose `headSha` matches the PR (or ran after the last TF/DCL/CRD/controller commit) AND whose `phase2Start..phase2End` window shows **zero** unexpected Update/Patch entries in Cloud Audit Logs for that test resource! For **dual-controller** non-alpha resources (`DefaultController: Terraform` or `DCL` with `Direct` in `SupportedControllers`), require markers for **both** the default controller (`reconciler=tf`/`dcl`/`default`) and the Direct opt-in path (`reconciler=direct`).
+3. **For non-alpha CRDs (`v1beta1` or `v1`)**: **`COMPAT_UPGRADE_VERIFIED` marker** in `kcc-e2e-actuation-audit` with `mutationCount == 0` and `readCount >= 1`, whose `headSha` matches the PR (or ran after the last TF/DCL/CRD/controller commit) AND whose `phase2Start..phase2End` window shows **zero** unexpected Update/Patch entries in Cloud Audit Logs for that test resource!
+   - For **Direct-default** non-alpha resources (`DefaultController: Direct`): require `reconciler=direct` (or `default`).
+   - For **single-controller TF/DCL** non-alpha resources: require `reconciler=tf` or `reconciler=dcl` (or `default`).
+   - For **dual-controller** non-alpha resources (`DefaultController: Terraform` or `DCL` with `Direct` in `SupportedControllers`): require markers for **both** the default controller (`reconciler=tf`/`dcl`/`default`) and the Direct opt-in path (`reconciler=direct`).
 4. **Data-plane APIs that do not audit-log the resource itself**: audit entries for `dependencies.yaml` resources plus probe markers are acceptable evidence — state that explicitly. Never accept a data-plane claim with neither markers nor dependency audit entries.
 5. **Committed artifacts & PR claims** (recording project, UTC start/end windows, unset-behavior analysis, backward-compat summary) — must agree with the evidence above; any contradiction is a MAJOR finding.
 
@@ -34,7 +37,7 @@ This is an assessment, not a code-editing session: you change nothing. Do not lo
 Read `audit-capture.md` (produced deterministically by `.agents/scripts/audit-capture.py` from `refs/factory/pr/base`) in full, then inspect the PR diff (`git diff refs/factory/pr/base...HEAD`):
 
 1. **Controller Mode & CRD Version**:
-   - Confirm `DefaultController` in `pkg/controller/resourceconfig/static_config.go` is `k8s.ReconcilerTypeTerraform` or `k8s.ReconcilerTypeDCL`, and check whether `k8s.ReconcilerTypeDirect` is also in `SupportedControllers` (dual-controller resource).
+   - Confirm the Kind exists in `pkg/controller/resourceconfig/static_config.go` with `DefaultController` in `{ReconcilerTypeTerraform, ReconcilerTypeDCL, ReconcilerTypeDirect}`, and note whether it is **Direct-default**, **single-controller TF/DCL**, or **dual-controller** (`DefaultController` is TF/DCL with `Direct` in `SupportedControllers`).
    - Check `spec.versions[].name` in the Kind's CRD under `config/crds/resources/` to determine whether the CRD is **alpha-only** (`v1alpha1` only) or **non-alpha** (`v1beta1` or `v1`).
 2. **Per Added/Updated Fixture**:
    - New field(s) are explicitly set in `create.yaml` (and modified in `update.yaml` unless every new field is immutable / `ForceNew: true`).
@@ -44,26 +47,26 @@ Read `audit-capture.md` (produced deterministically by `.agents/scripts/audit-ca
    - `_http.log` vs `_http_mock.log` (or `_http_old_controller.log` vs `_http_old_controller_mock.log`) have **no discrepancies in the newly added field(s)**.
 3. **Unset Behavior Flag**:
    - Check whether the PR description includes a `### Unset Behavior` section evaluating whether removing the new field(s) from `spec` clears them in GCP.
-   - Inspect the TF/DCL schema and expander for `Optional+Computed` / `ServerDefault`, `ForceNew` / `Immutable`, or `updateMask`/`ForceSendFields`/`x-dcl-send-empty` drops; if unsetting won't work and the PR failed to flag it, record a finding.
+   - Inspect the TF/DCL schema or Direct controller/mapper for `Optional+Computed` / `ServerDefault`, `ForceNew` / `Immutable`, Direct `nil`-preserves-live-state semantics, or `updateMask`/`ForceSendFields`/`x-dcl-send-empty` drops; if unsetting won't work and the PR failed to flag it, record a finding.
 4. **Upgrade Backward Compatibility (Non-Alpha CRDs Only)**:
    - Skip only when CRD is `v1alpha1`-only.
-   - For `v1beta1`/`v1`: verify the `COMPAT_UPGRADE_VERIFIED` marker in `audit-capture.md` for the default path (`reconciler=tf` or `dcl` or `default`, `readCount >= 1`, `mutationCount == 0`, matching final code) AND verify Cloud Audit Logs show no unexpected Update/Patch during its `phase2Start..phase2End` window.
-   - For **dual-controller** `v1beta1`/`v1` resources (`Direct` in `SupportedControllers`): also verify a `COMPAT_UPGRADE_VERIFIED` marker with `reconciler=direct` (`readCount >= 1`, `mutationCount == 0`, matching final code) and zero unexpected Update/Patch in its Phase 2 audit window.
-   - Also spot-check the TPG/DCL patch for empty optional-block/struct flattener/canonicalize bugs (`nil`/`Empty*` vs `[{}]`), unintended `Default:` values, missing DCL `ServerDefault: true`, or missing DCL `unstructured` converters.
+   - For `v1beta1`/`v1`: verify the `COMPAT_UPGRADE_VERIFIED` marker in `audit-capture.md` for the default path (`reconciler=tf`, `dcl`, `direct`, or `default` matching `DefaultController`, with `readCount >= 1`, `mutationCount == 0`, matching final code) AND verify Cloud Audit Logs show no unexpected Update/Patch during its `phase2Start..phase2End` window.
+   - For **dual-controller** `v1beta1`/`v1` resources (`DefaultController` is TF/DCL and `Direct` is in `SupportedControllers`): also verify a `COMPAT_UPGRADE_VERIFIED` marker with `reconciler=direct` (`readCount >= 1`, `mutationCount == 0`, matching final code) and zero unexpected Update/Patch in its Phase 2 audit window.
+   - Also spot-check for backward-compat pitfalls: TPG empty optional-block flattener bugs (`nil` vs `[{}]`) or unintended `Default:`, DCL missing `ServerDefault: true` / `Empty*` canonicalize / `unstructured` converters, or Direct missing server-default handling / proto3 zero-vs-nil diffs in `Update()`.
 5. **Freshness**:
-   - Check `audit-capture.md` for `Code changed after the last recording` across `third_party/.../terraform-provider-google-beta/`, `third_party/.../declarative-resource-client-library/`, `config/servicemappings/`, `apis/`, `config/crds/resources/`, `pkg/controller/tf/`, `pkg/krmtotf/`, `pkg/controller/dcl/`, `pkg/dcl/`, and `pkg/controller/direct/`.
+   - Check `audit-capture.md` for `Code changed after the last recording` across `third_party/.../terraform-provider-google-beta/`, `third_party/.../declarative-resource-client-library/`, `config/servicemappings/`, `apis/`, `config/crds/resources/`, `pkg/controller/tf/`, `pkg/krmtotf/`, `pkg/controller/dcl/`, `pkg/dcl/`, `pkg/controller/direct/`, and `go.mod`.
 6. **Scope**:
    - Flag test-framework hacks (editing `pkg/test/resourcefixture/golden_alignment_test.go` to hide diffs on new fields, unscoped `Previsit` normalizers), stray `SKILL.md` edits, `heap.prof`, or unrelated fixture `.diff` files.
 
 ## Grade
 
 MAJOR findings:
-- `DefaultController` is neither `Terraform` nor `DCL` in `static_config.go`, or breaking CRD schema change to existing fields;
+- Kind not found in `static_config.go`, unintended `DefaultController` flip, or breaking CRD schema change to existing fields;
 - no evidence of a real-GCP run for an added/updated fixture (no probe markers and no Cloud Audit Log entries for the kind or dependencies in the window);
 - a contradiction between Google's record and committed logs or PR claims;
 - a fixture whose run failed (golden not UpToDate, mutation errors, retry storm, or missing `_http.log`);
 - new field(s) not covered in `create.yaml`, or real vs mock HTTP logs disagree on the newly added field(s);
-- **for non-alpha CRDs (`v1beta1`/`v1`)**: missing real-GCP upgrade backward-compatibility evidence (`COMPAT_UPGRADE_VERIFIED` marker / Phase 2 audit confirmation) for the default TF/DCL path — or, on dual-controller kinds, missing `reconciler=direct` upgrade compat evidence — OR `mutationCount > 0` during Phase 2 upgrade reconcile;
+- **for non-alpha CRDs (`v1beta1`/`v1`)**: missing real-GCP upgrade backward-compatibility evidence (`COMPAT_UPGRADE_VERIFIED` marker / Phase 2 audit confirmation) for the default controller (`tf`/`dcl`/`direct`) — or, on dual-controller TF/DCL kinds, missing `reconciler=direct` upgrade compat evidence — OR `mutationCount > 0` during Phase 2 upgrade reconcile;
 - test-framework hack masking discrepancies on the new field (e.g. modifying `golden_alignment_test.go`).
 
 MINOR findings:
@@ -84,7 +87,7 @@ Start with one line: `**Assessment: good**` (or `fair`, or `poor`) and a concise
 - **Cross-check**: each recorded mutation against Cloud Audit Logs; quote any contradiction.
 - **Field coverage & MockGCP alignment**: `create.yaml` / `update.yaml` coverage and real-vs-mock parity on the new field(s).
 - **Unset behavior**: whether unset works or is properly flagged.
-- **Upgrade backward compatibility**: `N/A (alpha-only)` or `COMPAT_UPGRADE_VERIFIED` marker details per reconciler (`tf`/`dcl`, plus `direct` when dual-controller: `baseSha`, `headSha`, `phase2Start..phase2End`, `readCount`, `mutationCount`) + audit-log confirmation.
+- **Upgrade backward compatibility**: `N/A (alpha-only)` or `COMPAT_UPGRADE_VERIFIED` marker details per reconciler (`tf`/`dcl`/`direct`, plus `direct` when TF/DCL dual-controller: `baseSha`, `headSha`, `phase2Start..phase2End`, `readCount`, `mutationCount`) + audit-log confirmation.
 - **Freshness** and **scope**.
 - The window and searches the capture used so a reviewer can repeat them.
 

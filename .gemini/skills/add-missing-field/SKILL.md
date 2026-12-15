@@ -33,6 +33,12 @@ This skill guides an automated agent through adding a missing field to a GCP res
    - **Important:** We almost always want to update the `ToProto` and `FromProto` methods "symmetrically", so that they round trip. If you map a field in `Spec_ToProto`, make sure to also map it in `Spec_FromProto`.
    - Again, `mapper.generated.go` can provide a good reference if `generate.sh --include-skipped-output` is used.
 
+3b. **Update Controller `Update()` Logic & Backward-Compat Safety**
+   - Check `pkg/controller/direct/<service>/<kind>_controller.go` for explicit field comparisons, `updateMask` paths, reference resolution/normalization (`projectRef`, network URIs), and `mapCtx.Err()` checks.
+   - **Critical backward-compatibility check (non-alpha CRDs)**: Ensure omitting the newly added optional field on an existing resource does **NOT** trigger spurious `Update`/`Patch` requests on upgrade:
+     - Handle GCP server-populated defaults (e.g., via server-default normalization or `CompareBrownfieldSpec` / `CompareGreenfieldSpec`) so `nil` in KRM matches the live server default rather than diffing against a zero value.
+     - For newly added `bool` fields, check proto nullability (`*bool` vs `bool`) so `nil` (unset) preserves live GCP state while explicit `false` is sent cleanly.
+
 4. **Run `generate.sh`**
    - Run the code generator script (e.g., `./apis/group/vX/generate.sh` or the global `dev/tasks/generate-types-and-mappers`) to regenerate CRDs and other boilerplate.
 
@@ -41,10 +47,13 @@ This skill guides an automated agent through adding a missing field to a GCP res
      `FOCUS=MyResourceKind go test -v ./pkg/fuzztesting/fuzztests/... -run TestFocusedMappers`
      *(For example: `FOCUS=ComputeNetwork go test -v ./pkg/fuzztesting/fuzztests/... -run TestFocusedMappers`)*
 
-5. **Create a Test**
+5. **Create or Update an E2E Test Fixture (New Field Coverage)**
    - Find existing tests under `pkg/test/resourcefixture/testdata/basic/group/version/kind/`.
-   - If the new field can be added to an existing test without conflict, do so.
-   - If the new field requires a specific setup (e.g., cross-instance replication requires two instances), create a new test folder with `create.yaml` (and `dependencies.yaml` if needed).
+   - **Mandatory field coverage**:
+     - Cover the newly added `spec` field(s) in **`create.yaml`** (required).
+     - Modify mutable newly added field(s) in **`update.yaml`** (required unless every new field is immutable; document immutability if omitted).
+     - Prefer creating a dedicated fixture directory (leaving an existing minimal fixture *without* the new field untouched) so existing fixtures prove behavioral backward compatibility (`POST`/`PATCH`/`PUT` invariance when the new field is unset) and can be reused by the upgrade backward-compatibility test.
+     - Include `dependencies.yaml` if the new field references other GCP resources, and omit `spec.resourceID` when equal to `metadata.name`.
 
 5b. **Remove from Ratcheting Exclusions (MANDATORY)**
    - Before running the test cases against real or mock GCP, you **MUST** ensure the target resource is removed from the ratcheting exclusion list in `tests/e2e/ratcheting.go`. This enables the re-reconciliation test step, which is a fundamental use case KCC resources must support.
@@ -53,19 +62,44 @@ This skill guides an automated agent through adding a missing field to a GCP res
    3. Locate the `switch` statement that checks `primaryResource.GroupVersionKind()`.
    4. If there is a `case` block for your target resource's `GroupKind`, remove that `case` line from the switch statement.
 
-6. **Regenerate Golden Output**
-   - Run the mock compare script to generate new golden output (you must set `WRITE_GOLDEN_OUTPUT=1`):
-     `WRITE_GOLDEN_OUTPUT=1 hack/compare-mock pkg/test/resourcefixture/testdata/basic/group/version/kind/[testname]/`
-   - Note that test paths may use the full kind name (e.g., `memorystoreinstance` instead of `instance`).
-   - Also note that the test will still report a failure if the golden files were modified (this is expected behavior to highlight the diff).
-   - Review the generated `_http.log` and `_generated_object...golden.yaml` for correctness.
+6. **Record Authentic Real-GCP Golden Output (MANDATORY)**
+   - Run the fixture against **real GCP** with audit probing enabled **before** running `hack/compare-mock` (do NOT generate `_http.log` solely from MockGCP):
+     ```bash
+     RECORD_AUDIT_PROBE=1 hack/record-gcp "fixtures/^<testname>$"
+     ```
+   - This writes `_http.log`, `_generated_object_<testname>.golden.yaml`, `_identities.yaml`, `_http_report.md`, and `_audit_probe.log`, and emits a `RESOURCE_ACTUATED_AND_VERIFIED` audit marker in Cloud Logging (`kcc-e2e-actuation-audit`).
+   - Record the `GCP_PROJECT_ID` used and the UTC start/end timestamps of the recording run for the PR description.
+   - Inspect `_http.log` and `_generated_object_<testname>.golden.yaml` to verify the resource reaches `Ready=True` (`UpToDate`), has no unexpected 4xx/5xx mutation failures or retry storms, and reflects the newly added field(s). Commit the real-GCP baseline **before** running `hack/compare-mock`.
 
-7. **Update mockgcp (If Needed)**
-   - If the tests fail because mockgcp doesn't support the field, you might need to implement a stub in mockgcp.
-   - This stub just needs to behave reasonably so tests pass; full realgcp parity will be checked in separate E2E testing.
+7. **Align MockGCP & Verify Full Service Group**
+   - Run MockGCP comparison against the recorded real-GCP golden output:
+     ```bash
+     hack/compare-mock "fixtures/^<testname>$"
+     ```
+   - If MockGCP does not yet support the new field or differs from real GCP behavior, update the MockGCP handlers under `mockgcp/mock<service>/` until `_http.log` and `_http_mock.log` have **zero discrepancies on the newly added field(s)**.
+   - Never mask discrepancies on the new field in `pkg/test/resourcefixture/golden_alignment_test.go`, and scope any `Previsit` normalizers in `mockgcp/mock<service>/normalize.go` to `<service>.googleapis.com`.
+   - Run the full service group presubmit (`dev/ci/presubmits/tests-e2e-fixtures-suite <service>`) to confirm existing fixtures for `<Kind>` still pass with no unintended field leaks in `POST` or `PATCH`/`PUT` payloads.
 
-8. **Run Pre-PR Checks**
-   - Please run `make ready-pr`.
+7b. **Check & Flag Unset Behavior (MANDATORY)**
+   - For every newly added mutable `spec` field, evaluate whether **unsetting** (removing) the field from `spec` after it was set actually clears/resets it in GCP or behaves as a no-op / error. Common Direct-controller causes of non-working unset behavior:
+     1. **Server-default preservation / `nil` = keep live state**: Direct controllers intentionally preserve live GCP values when a pointer field is `nil` (silent no-op on removal unless an explicit sentinel such as `*_UNSPECIFIED` or empty slice/map is set).
+     2. **Immutable field**: Removing the field is rejected or ignored by the GCP API.
+     3. **`updateMask` omission**: Clearing a field to empty/zero/nil is omitted from `updateMask` in `Update()`.
+     4. **GCP API limitation**: The underlying GCP API ignores omitted fields on `PATCH` or rejects clearing the field once enabled.
+   - Include a **`### Unset Behavior`** section in the PR description stating for each newly added field whether unsetting clears it in GCP or explicitly flagging (`⚠️ Unset behavior will not work: <reason>`).
+
+8. **Run Pre-PR Checks & Non-Alpha Upgrade Backward-Compatibility Test**
+   - Run local presubmit and API checks:
+     ```bash
+     make resource-docs
+     dev/ci/presubmits/validate-generated-files
+     dev/ci/presubmits/validate-untested-fields
+     go test ./tests/apichecks/... -run TestCRDBackwardCompatibility
+     FOCUS=<Kind> go test -v ./pkg/fuzztesting/fuzztests/... -run TestFocusedMappers
+     scripts/validate-prereqs.sh
+     ```
+     (or `make ready-pr`).
+   - **Upgrade Backward Compatibility (Non-Alpha CRDs — MANDATORY)**: If the CRD has a non-alpha version (`v1beta1` or `v1`), verify that upgrading from the base branch's CRD + controller to the PR's CRD + controller produces **zero** mutating GCP API calls on an existing resource omitting the new field by following `.gemini/skills/test-tf-field-backward-compat/SKILL.md` (`hack/tf-compat-test/run.sh --kind <Kind> --fixture <fixture-without-new-field> --reconciler default --target real`). In the `kcc-tf-field` graph, this is executed in the dedicated `backward-compat` step inside the same grouped PR.
 
 9. **Reference Mapping Tips**
    - **Use capital KMS**: If you add a reference like `KMSKeyRef`, naming it all-caps `KMSKeyRef *refs.KMSCryptoKeyRef` instead of `KmsKeyRef` allows the controller builder to automatically identify it as a reference field and generate its mapping logic.
@@ -73,20 +107,23 @@ This skill guides an automated agent through adding a missing field to a GCP res
    - **Pointers in Proto Binding**: In proto3, optional string fields generated by protoc map to `*string` Go pointers. Since KCC's generator has a hardcoded list of services that use pointers (`usesPointersInProtoBinding`), if the service you are updating is not on that list, the generator will attempt to map the reference field as a direct string value (resulting in `out.KmsKey = in.KMSKeyRef.External`, which fails to compile because it expects a `*string`). To resolve this, you must write a custom handwritten spec mapper (`Spec_ToProto` and `Spec_FromProto`) inside `cluster_mapper.go` or similar to handle the pointer assignment (`out.KmsKey = &in.KMSKeyRef.External`) correctly.
    - **Resolve references in Controller**: Remember to call `refs.ResolveKMSCryptoKeyRef` inside the controller's `AdapterForObject` method (before mapping to proto) to fully resolve the reference to its external GCP URI.
 
-10. **Create the PR with a Release Note**
-    - Include a `release-note` block in the PR description, one line per added field, using the KRM field path:
-      ````
-      ```release-note
-      <ResourceKind>: Added support for <field_path>.
-      ```
-      ````
-      For example:
-      ````
-      ```release-note
-      BigtableTable: Added support for spec.columnFamily[].type.
-      ```
-      ````
-    - The PR will be reviewed against `.gemini/skills/reviewgen-direct-new-field/SKILL.md`. Ensure all criteria (pointer types, fuzzer coverage, mapper symmetry, E2E fixtures, ratcheting, mockgcp alignment, and release notes) are satisfied.
+10. **Create the PR with Release Note, Recording Window, and Unset Behavior**
+    - Include in the PR description:
+      - **Real GCP Recording Details**: the `GCP_PROJECT_ID` used, UTC start/end timestamps of the `RECORD_AUDIT_PROBE=1 hack/record-gcp` run(s), and confirmation that `_audit_probe.log` is committed.
+      - **`### Unset Behavior`**: per-field evaluation flagging `⚠️ Unset behavior will not work: <reason>` whenever removing the field from `spec` will not clear it in GCP.
+      - A single `release-note` block, one line per added field, using the KRM field path:
+        ````
+        ```release-note
+        <ResourceKind>: Added support for <field_path>.
+        ```
+        ````
+        For example:
+        ````
+        ```release-note
+        BigtableTable: Added support for spec.columnFamily[].type.
+        ```
+        ````
+    - The PR will be reviewed against `.gemini/skills/reviewgen-direct-new-field/SKILL.md`. Ensure all criteria (pointer types, fuzzer coverage, mapper symmetry, real-GCP E2E fixtures, ratcheting, mockgcp alignment, unset behavior, and release notes) are satisfied.
 
 11. **Improve this Skill**
     - If you found steps in this skill that were missing, wrong, or could be clearer, update this `SKILL.md` directly.

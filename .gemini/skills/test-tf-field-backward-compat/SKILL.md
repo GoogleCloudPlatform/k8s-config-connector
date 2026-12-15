@@ -1,11 +1,11 @@
 ---
 name: test-tf-field-backward-compat
-description: Verify upgrade backward compatibility when adding new field(s) to a non-alpha Terraform- or DCL-default KCC CRD - run old controller + old CRD to create an existing resource, kill old controller, apply new CRD + start new controller, and assert zero Update/Patch GCP API requests during re-reconciliation.
+description: Verify upgrade backward compatibility when adding new field(s) to a non-alpha KCC CRD (Terraform-, DCL-, or Direct-default) - run old controller + old CRD to create an existing resource, kill old controller, apply new CRD + start new controller, and assert zero Update/Patch GCP API requests during re-reconciliation.
 ---
 
-# KCC Terraform / DCL Field Upgrade Backward-Compatibility Testing
+# KCC Field Upgrade Backward-Compatibility Testing (Terraform / DCL / Direct)
 
-Use this skill when adding new field(s) to an existing **non-alpha** (`v1beta1` or `v1`) Terraform- or DCL-default KCC resource. It proves that upgrading an existing cluster from the base branch's CRD + controller to the PR's CRD + controller does **NOT** trigger unexpected `Update` / `Patch` / `Put` / `Post` / `Delete` API calls or `ImmutableFieldsMutationError` against pre-existing resources that omit the newly added field(s).
+Use this skill when adding new field(s) to an existing **non-alpha** (`v1beta1` or `v1`) KCC resource (whether its default controller is Terraform, DCL, or Direct). It proves that upgrading an existing cluster from the base branch's CRD + controller to the PR's CRD + controller does **NOT** trigger unexpected `Update` / `Patch` / `Put` / `Post` / `Delete` API calls or `ImmutableFieldsMutationError` against pre-existing resources that omit the newly added field(s).
 
 ---
 
@@ -21,7 +21,7 @@ Inspect `spec.versions[].name` in the resource's CRD file under `config/crds/res
 
 Choose a fixture under `pkg/test/resourcefixture/testdata/basic/<service>/<version>/<kind>/` whose `create.yaml`:
 1. Represents a realistic pre-existing resource **WITHOUT** the newly added field(s) (prefer an existing minimal/basic fixture that already existed on `refs/factory/pr/base` / `master`), and
-2. For the default legacy pass (`--reconciler default`), does NOT set `alpha.cnrm.cloud.google.com/reconciler: direct` (must reconcile via the default Terraform or DCL controller, reporting `reconciler=tf` or `reconciler=dcl`). For the optional Direct pass (`--reconciler direct`), `run.sh` injects `alpha.cnrm.cloud.google.com/reconciler: direct` on the target Kind automatically.
+2. For the default controller pass (`--reconciler default`), does NOT force `alpha.cnrm.cloud.google.com/reconciler: direct` on TF/DCL-default kinds (so it reconciles via the Kind's actual `DefaultController`, reporting `reconciler=tf`, `reconciler=dcl`, or `reconciler=direct` for Direct-default kinds). For the additional Direct pass on dual-controller TF/DCL kinds (`--reconciler direct`), `run.sh` injects `alpha.cnrm.cloud.google.com/reconciler: direct` on the target Kind automatically.
 
 If the Kind has no separate fixture without the new field (for example, the PR extended the only existing fixture in-place), copy that fixture to a temporary directory outside git (e.g. `/tmp/compat-fixture-<kind>`) and remove ONLY the newly added field(s) from `create.yaml` (and revert any changes required exclusively by the new field).
 
@@ -98,9 +98,9 @@ If `hack/tf-compat-test/run.sh` fails, inspect the receipts in `artifactz/tf-com
 - `k8s/phase1-object.yaml` vs `k8s/phase2-object.yaml` — shows how KRM spec/status changed on upgrade.
 
 Common root causes and fixes:
-1. **Unintended `Default:` in TF schema (or missing DCL `ServerDefault: true`)**: Remove `Default:` on the new optional TF field (or mark it `Optional: true, Computed: true`), or set `ServerDefault: true` + `x-dcl-server-default: true` on server-defaulted DCL fields, so omitting the field in existing specs does not produce a diff.
-2. **Empty nested block/struct flattened as `[{}]` or non-empty struct instead of `nil` / `Empty*`**: Update the TF flattener to return `nil` (or `[]map[string]interface{}{}`), or ensure DCL `flatten*` / `canonicalize*` returns `Empty<Nested>` / `nil`, when the GCP API struct is nil or all nested fields are empty/zero.
-3. **Flattener/Expander or DCL `unstructured` normalization mismatch**: Ensure the flattener (or DCL `ToUnstructured`/`FromUnstructured` + `canonicalize*`) produces the exact format the schema expects (e.g., enum casing, default zero value omitted, canonical resource URL format for `resourceReferences` / `x-dcl-references`).
+1. **Unintended `Default:` in TF schema (or missing DCL `ServerDefault: true` / Direct server-default handling)**: Remove `Default:` on the new optional TF field (or mark it `Optional: true, Computed: true`), set `ServerDefault: true` + `x-dcl-server-default: true` on server-defaulted DCL fields, or normalize server-populated defaults in Direct controllers (`ApplyServerSideDefaults` / `CompareBrownfieldSpec` / `CompareGreenfieldSpec`) so omitting the field in existing specs does not produce a diff.
+2. **Empty nested block/struct flattened as `[{}]` or non-empty struct instead of `nil` / `Empty*`**: Update the TF flattener to return `nil` (or `[]map[string]interface{}{}`), ensure DCL `flatten*` / `canonicalize*` returns `Empty<Nested>` / `nil`, or ensure Direct `ToProto`/`FromProto` mappers do not emit non-nil empty sub-messages when all subfields are unset.
+3. **Flattener/Expander, DCL `unstructured`, or Direct proto3 comparison mismatch**: Ensure TF flatteners, DCL `ToUnstructured`/`FromUnstructured` + `canonicalize*`, or Direct `Update()` comparisons handle proto3 `nil` vs zero values (`bool` / `int` / `string` / `*_UNSPECIFIED`), enum casing, and canonical resource URLs (`projectRef`, network URIs, `resourceReferences` / `x-dcl-references`) consistently without comparing unmasked output-only fields.
 4. **CRD/ServiceMapping/DCL embedded schema mismatch**: Ensure the KRM camelCase field path / `resourceReferences` key matches the TF snake_case path (or for DCL, regenerate `pkg/dcl/schema/embed/dcl_assets_vfsdata.go` with `make generate-including-dcl`) so unmanaged live fields are preserved cleanly.
 
 **If you make any code/schema fix**:

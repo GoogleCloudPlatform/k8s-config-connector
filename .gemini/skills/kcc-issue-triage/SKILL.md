@@ -99,27 +99,30 @@ resource) and the ask:
       desired state), **hand to a person**.
    2. **Which default controller?** Check `DefaultController` and
       `SupportedControllers` in `pkg/controller/resourceconfig/static_config.go`:
-      - **`ReconcilerTypeTerraform` or `ReconcilerTypeDCL` (legacy TF/DCL default controller)**:
-        - If `Direct` is in `SupportedControllers` (dual-controller resource)
-          and the ask is a **Direct-only** field addition (without TF/DCL
-          patches), it can proceed as a Direct field addition (continue to
-          step 3).
-        - Otherwise, for **adding new optional/non-breaking GCP API field(s)**
-          on an active (non-deprecated) Terraform- or DCL-default resource,
-          recommend the **`field-change-graph`** outcome using the
+      - **Adding new optional/non-breaking GCP API field(s) to a single active (non-deprecated) Kind** — whether `DefaultController` is **`ReconcilerTypeTerraform`**, **`ReconcilerTypeDCL`**, OR **`ReconcilerTypeDirect`**:
+        - Recommend the **`field-change-graph`** outcome using the
           **`kcc-tf-field`** grouped graph (start block below). The
-          `tf-field-triage` workflow validates the field, deprecation status,
-          and critical-infra human review flag before running implementation
-          (via `update-terraform-fields` or `update-dcl-fields`) and
-          backward-compatibility tests in one PR.
-        - If the ask is a **breaking change** on a `v1beta1` resource (see
-          below) or modifies complex non-field behaviour: **hand to a person**.
-        - If a migration PR or issue that already changes the same kind to
-          direct is actively in progress and would conflict, check whether it
-          blocks this change (`blocked`, `Blocked by #<n>`).
-      - **`ReconcilerTypeDirect` (Direct default controller)**: continue to
-        step 3.
-   3. **Alpha only? (Direct field addition)** Find the kind's versions:
+          `tf-field-triage` workflow validates field availability/allowlisting,
+          deprecation status, and critical-infra human review flagging before
+          running implementation (`update-terraform-fields`, `update-dcl-fields`,
+          or `add-missing-field`), real-GCP recording (`RECORD_AUDIT_PROBE=1`),
+          non-alpha upgrade backward-compatibility testing, and deterministic
+          assessment (`assess-tf-field`) in one PR.
+        - Exception — **explicitly Direct-only** addition on a dual-controller
+          (`DefaultController: Terraform` or `DCL`, `Direct` in
+          `SupportedControllers`) resource where the issue explicitly asks NOT
+          to patch TF/DCL: continue to step 3 (`plan`).
+        - If a migration PR or issue that changes the same kind's default
+          controller to Direct is actively in progress and would conflict,
+          check whether it blocks this change (`blocked`, `Blocked by #<n>`).
+      - **Other field-level changes** (widening validation/enums, documentation
+        fixes, alpha-only renames, or changing existing field behavior):
+        - If `DefaultController` is `ReconcilerTypeDirect` (or Direct-only on a
+          dual-controller kind): continue to step 3.
+        - If `DefaultController` is `ReconcilerTypeTerraform` or
+          `ReconcilerTypeDCL` and the change is breaking on `v1beta1` or
+          modifies complex non-field behaviour: **hand to a person**.
+   3. **Alpha only? (Non-addition Direct field changes / Direct-only opt-in)** Find the kind's versions:
       the CRD's `versions` in `config/crds/resources/`, and
       `apis/<service>/v1alpha1/` vs `apis/<service>/v1beta1/`.
       - **v1alpha1 only**: the change can go ahead, renames included in rare
@@ -163,7 +166,7 @@ it reproduces from the issue's description.
 | `plan` | ready to be planned: a field change on an alpha resource, a non-breaking change on a beta resource, a clear bug fix, a qualifying promotion | `triaged/plan`, `overseer/plan` (starts planning) |
 | `greenfield-graph` | a new resource KCC does not have | `triaged/greenfield-graph` |
 | `brownfield-graph` | an existing kind to migrate to direct, or a field change or bug that must wait for one | `triaged/brownfield-graph` |
-| `field-change-graph` | a new field addition on a Terraform- or DCL-default resource (`kcc-tf-field`), or a field change too large for one PR | `triaged/field-change-graph` |
+| `field-change-graph` | a new optional field addition on an existing Terraform-, DCL-, or Direct-default resource (`kcc-tf-field`), or a field change too large for one PR | `triaged/field-change-graph` |
 | `blocked` | it cannot go ahead until another issue or PR lands (a migration the field change must follow, a parent kind not in KCC yet, a client library or proto bump, a design decision tracked elsewhere) | `triaged/blocked` (never `overseer/plan`) |
 | `human` | meta-level asks, non-declarative or breaking changes, unclear bugs, anything else | `triaged/human`, `overseer/needs-human` |
 | `close-obsolete` | already on master, already fixed, or no longer valid | `triaged/obsolete` |
@@ -211,8 +214,9 @@ someone.
   ```
   ````
 
-  For a new field on a Terraform- or DCL-default resource (`field-change-graph`),
-  keep `grouped: true` with no `gates` so all steps land in one PR:
+  For a new field on an existing Terraform-, DCL-, or Direct-default resource
+  (`field-change-graph`), keep `grouped: true` with no `gates` so all steps
+  land in one PR:
 
   ````markdown
   ```factory-graph
