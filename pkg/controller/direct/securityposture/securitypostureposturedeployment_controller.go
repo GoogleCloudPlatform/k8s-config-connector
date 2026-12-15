@@ -204,21 +204,38 @@ func (a *PostureDeploymentAdapter) Update(ctx context.Context, updateOp *directb
 	} else {
 		report.Object = updateOp.GetUnstructured()
 		structuredreporting.ReportDiff(ctx, report)
-		resource.Name = a.id.String()
-		resource.Etag = a.actual.GetEtag()
-		req := &securityposturepb.UpdatePostureDeploymentRequest{
-			UpdateMask:        updateMask,
-			PostureDeployment: resource,
+
+		// Filter updateMask to only fields supported by GCP UpdatePostureDeployment API
+		var supportedPaths []string
+		for _, p := range updateMask.GetPaths() {
+			switch p {
+			case "description", "posture_id", "posture_revision_id":
+				supportedPaths = append(supportedPaths, p)
+			default:
+				log.V(2).Info("excluding unsupported field from updateMask", "field", p)
+			}
 		}
-		op, err := a.gcpClient.UpdatePostureDeployment(ctx, req)
-		if err != nil {
-			return fmt.Errorf("updating PostureDeployment %s: %w", a.id, err)
+
+		if len(supportedPaths) > 0 {
+			updateMask.Paths = supportedPaths
+			resource.Name = a.id.String()
+			resource.Etag = a.actual.GetEtag()
+			req := &securityposturepb.UpdatePostureDeploymentRequest{
+				UpdateMask:        updateMask,
+				PostureDeployment: resource,
+			}
+			op, err := a.gcpClient.UpdatePostureDeployment(ctx, req)
+			if err != nil {
+				return fmt.Errorf("updating PostureDeployment %s: %w", a.id, err)
+			}
+			updated, err = op.Wait(ctx)
+			if err != nil {
+				return fmt.Errorf("PostureDeployment %s waiting update: %w", a.id, err)
+			}
+			log.V(2).Info("successfully updated PostureDeployment", "name", a.id)
+		} else {
+			log.V(2).Info("no updatable fields changed", "name", a.id)
 		}
-		updated, err = op.Wait(ctx)
-		if err != nil {
-			return fmt.Errorf("PostureDeployment %s waiting update: %w", a.id, err)
-		}
-		log.V(2).Info("successfully updated PostureDeployment", "name", a.id)
 	}
 
 	status := &krm.SecurityposturePostureDeploymentStatus{}
