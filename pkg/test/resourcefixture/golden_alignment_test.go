@@ -1666,6 +1666,11 @@ func normalizeRepresentation(obj interface{}) interface{} {
 					delete(gce, "resourceManagerTags")
 					// zone(i.e., us-central1-a) is auto assigned when not specified
 					delete(gce, "zoneUri")
+					delete(gce, "metadata")
+					delete(gce, "serviceAccountScopes")
+				}
+				if ep, ok := config["endpointConfig"].(map[string]interface{}); ok && len(ep) == 0 {
+					delete(config, "endpointConfig")
 				}
 				if software, ok := config["softwareConfig"].(map[string]interface{}); ok {
 					// some properties are service generated
@@ -1814,6 +1819,9 @@ func normalizeDataprocWorkerConfig(cfg interface{}) {
 			disk["bootDiskType"] = "pd-standard"
 		}
 	}
+	delete(m, "managedGroupConfig")
+	delete(m, "startupConfig")
+	delete(m, "instanceReferences")
 	// zone(i.e., us-central1-a) is auto assigned when not specified
 	delete(m, "machineTypeUri")
 }
