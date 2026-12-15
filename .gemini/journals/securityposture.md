@@ -23,6 +23,26 @@
   - Added optimistic concurrency control in `PostureDeploymentAdapter.Update` by setting `resource.Etag = a.actual.GetEtag()`.
   - Verified 100% roundtrip fidelity via `FOCUS=SecurityposturePostureDeployment go test -v ./pkg/fuzztesting/fuzztests -run TestFocusedMappers`.
   - Created minimal and maximal test fixtures under `pkg/test/resourcefixture/testdata/basic/securityposture/v1alpha1/securitypostureposturedeployment/` covering all spec fields (`organizationRef`, `location`, `targetResource`, `postureRef`, `postureRevisionID`, `description`, `annotations`), referencing pre-existing posture `example-standard` with fixed revision `337f68a9` via `spec.postureRef.external`, with `update.yaml` mutating `description` and `annotations`.
+  - **Prerequisite Posture Dependency (`example-standard` with revision `337f68a9`)**:
+    - The minimal and maximal test fixtures reference an external hardcoded posture `organizations/${TEST_ORG_ID}/locations/global/postures/example-standard` with fixed revision `337f68a9`.
+    - This dependency cannot be instantiated in `dependencies.yaml` because:
+      1. Deploying a posture requires the target posture to be in `state: ACTIVE` (postures in `DRAFT` state cannot be deployed).
+      2. When an active posture is created or revised, GCP generates a non-deterministic 8-character hex string for `revision_id` (e.g., `337f68a9`).
+      3. `SecurityposturePostureDeploymentSpec.PostureRevisionID` is a required string in the KRM spec. The KCC E2E test harness does not support runtime output-to-input variable substitution to pass a server-generated status field from a resource in `dependencies.yaml` into `spec.postureRevisionID` of `create.yaml`.
+    - Therefore, `example-standard` with revision `337f68a9` is an out-of-band environment prerequisite in the test organization.
+    - To create or verify this prerequisite posture in any test organization:
+      ```bash
+      # Create posture in draft state
+      gcloud security-postures postures create example-standard \
+        --organization="${TEST_ORG_ID}" \
+        --location="global" \
+        --description="Standard baseline posture for testing"
+
+      # Deploy / extract the active revision ID
+      gcloud security-postures postures describe example-standard \
+        --organization="${TEST_ORG_ID}" \
+        --location="global"
+      ```
   - Removed all `SecurityposturePostureDeployment` entries from `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
   - **Live GCP IAM Blocker**: `SecurityposturePostureDeployment` is an organization-level resource (`organizations/{organization}/locations/{location}/postureDeployments/{posture_deployment}`). The test runner service account (`overseer-kcc-tester@cnrm-barni-4.iam.gserviceaccount.com`) has permissions on `postures` (`roles/securityposture.postureEditor`), but lacks `roles/securityposture.admin` or `roles/securityposture.postureDeployer` (`securityposture.postureDeployments.*`) on the test organization `128653134652`. Attempting to record against real GCP returns 403 `IAM_PERMISSION_DENIED`: `Permission 'securityposture.postureDeployments.get' denied on resource '//securityposture.googleapis.com/organizations/128653134652/locations/global/postureDeployments/...'`. As the service account cannot modify organization IAM policies (`resourcemanager.organizations.setIamPolicy`), recording authentic golden logs on real GCP requires granting `roles/securityposture.postureDeployer` or `roles/securityposture.admin` to `overseer-kcc-tester@cnrm-barni-4.iam.gserviceaccount.com` on organization `128653134652`.
 
