@@ -68,7 +68,7 @@ func (s *sqlUsersService) List(ctx context.Context, req *pb.SqlUsersListRequest)
 	if err := s.storage.List(ctx, userKind, storage.ListOptions{}, func(obj proto.Message) error {
 		user := obj.(*pb.User)
 		if user.GetProject() == name.Project.ID && user.GetInstance() == name.InstanceName {
-			ret.Items = append(ret.Items, user)
+			ret.Items = append(ret.Items, proto.CloneOf(user))
 		}
 		return nil
 	}); err != nil {
@@ -78,6 +78,7 @@ func (s *sqlUsersService) List(ctx context.Context, req *pb.SqlUsersListRequest)
 		if item.Password != "" {
 			item.Password = ""
 		}
+		item.DatabaseRoles = nil
 		item.Etag = fields.ComputeWeakEtag(item)
 	}
 
@@ -145,12 +146,28 @@ func (s *sqlUsersService) Update(ctx context.Context, req *pb.SqlUsersUpdateRequ
 
 	fqn := name.String()
 
-	obj := &pb.User{}
-	if err := s.storage.Get(ctx, fqn, obj); err != nil {
+	existing := &pb.User{}
+	if err := s.storage.Get(ctx, fqn, existing); err != nil {
 		return nil, err
 	}
 
-	obj = proto.CloneOf(req.GetBody())
+	obj := proto.CloneOf(existing)
+	proto.Merge(obj, req.GetBody())
+	if req.GetHost() != "" {
+		obj.Host = req.GetHost()
+	}
+	if req.GetBody() != nil && req.GetBody().GetHost() != "" {
+		obj.Host = req.GetBody().GetHost()
+	}
+	if req.GetBody() != nil && req.GetBody().GetPassword() != "" {
+		obj.Password = req.GetBody().GetPassword()
+	}
+	if req.GetBody() != nil && req.GetBody().GetPasswordPolicy() != nil {
+		obj.PasswordPolicy = req.GetBody().GetPasswordPolicy()
+	}
+	if len(req.GetDatabaseRoles()) > 0 || req.GetRevokeExistingRoles() {
+		obj.DatabaseRoles = req.GetDatabaseRoles()
+	}
 	populateUserDefaults(obj)
 	obj.Etag = fields.ComputeWeakEtag(obj)
 

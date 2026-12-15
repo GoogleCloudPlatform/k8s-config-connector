@@ -202,6 +202,13 @@ func ResourceSqlUser() *schema.Resource {
 				have been granted SQL roles. Possible values are: "ABANDON".`,
 				ValidateFunc: validation.StringInSlice([]string{"ABANDON", ""}, false),
 			},
+
+			"database_roles": {
+				Type:        schema.TypeList,
+				Optional:    true,
+				Description: `A list of database roles to be assigned to the user. This option is only available for MySQL and PostgreSQL instances.`,
+				Elem:        &schema.Schema{Type: schema.TypeString},
+			},
 		},
 		UseJSONNumber: true,
 	}
@@ -259,12 +266,20 @@ func resourceSqlUserCreate(d *schema.ResourceData, meta interface{}) error {
 	host := d.Get("host").(string)
 	typ := d.Get("type").(string)
 
+	var databaseRoles []string
+	if roles, ok := d.GetOk("database_roles"); ok {
+		for _, r := range roles.([]interface{}) {
+			databaseRoles = append(databaseRoles, r.(string))
+		}
+	}
+
 	user := &sqladmin.User{
-		Name:     name,
-		Instance: instance,
-		Password: password,
-		Host:     host,
-		Type:     typ,
+		Name:          name,
+		Instance:      instance,
+		Password:      password,
+		Host:          host,
+		Type:          typ,
+		DatabaseRoles: databaseRoles,
 	}
 
 	if v, ok := d.GetOk("password_policy"); ok {
@@ -369,6 +384,22 @@ func resourceSqlUserRead(d *schema.ResourceData, meta interface{}) error {
 		return nil
 	}
 
+	// For PostgreSQL instances, Users.List does not return databaseRoles, but Users.Get does.
+	if strings.Contains(databaseInstance.DatabaseVersion, "POSTGRES") && len(user.DatabaseRoles) == 0 {
+		var getUser *sqladmin.User
+		err = transport_tpg.Retry(transport_tpg.RetryOptions{
+			RetryFunc: func() error {
+				var getErr error
+				getUser, getErr = config.NewSqlAdminClient(userAgent).Users.Get(project, instance, user.Name).Do()
+				return getErr
+			},
+			Timeout: 2 * time.Minute,
+		})
+		if err == nil && getUser != nil && len(getUser.DatabaseRoles) > 0 {
+			user.DatabaseRoles = getUser.DatabaseRoles
+		}
+	}
+
 	if err := d.Set("host", user.Host); err != nil {
 		return fmt.Errorf("Error setting host: %s", err)
 	}
@@ -386,6 +417,9 @@ func resourceSqlUserRead(d *schema.ResourceData, meta interface{}) error {
 	}
 	if err := d.Set("sql_server_user_details", flattenSqlServerUserDetails(user.SqlserverUserDetails)); err != nil {
 		return fmt.Errorf("Error setting sql server user details: %s", err)
+	}
+	if err := d.Set("database_roles", user.DatabaseRoles); err != nil {
+		return fmt.Errorf("Error setting database_roles: %s", err)
 	}
 	if user.PasswordPolicy != nil {
 		passwordPolicy := flattenPasswordPolicy(user.PasswordPolicy)
@@ -472,7 +506,8 @@ func resourceSqlUserUpdate(d *schema.ResourceData, meta interface{}) error {
 		return err
 	}
 
-	if d.HasChange("password") || d.HasChange("password_policy") {
+	hasPasswordChange := d.HasChange("password") || d.HasChange("password_policy")
+	if hasPasswordChange || d.HasChange("database_roles") {
 		project, err := tpgresource.GetProject(d, config)
 		if err != nil {
 			return err
@@ -482,18 +517,40 @@ func resourceSqlUserUpdate(d *schema.ResourceData, meta interface{}) error {
 		instance := d.Get("instance").(string)
 		password := d.Get("password").(string)
 		host := d.Get("host").(string)
+		typ := d.Get("type").(string)
+		if typ == "CLOUD_IAM_USER" || typ == "CLOUD_IAM_SERVICE_ACCOUNT" || typ == "CLOUD_IAM_GROUP" {
+			host = ""
+		}
+
+		var databaseRoles []string
+		if roles, ok := d.GetOk("database_roles"); ok {
+			for _, r := range roles.([]interface{}) {
+				databaseRoles = append(databaseRoles, r.(string))
+			}
+		}
+		var revokeExistingRoles bool
+		if d.HasChange("database_roles") {
+			revokeExistingRoles = true
+		}
 
 		user := &sqladmin.User{
 			Name:     name,
 			Instance: instance,
-			Password: password,
+			Type:     typ,
+		}
+
+		if hasPasswordChange {
+			user.Password = password
+			if v, ok := d.GetOk("password_policy"); ok {
+				user.PasswordPolicy = expandPasswordPolicy(v)
+			}
 		}
 
 		transport_tpg.MutexStore.Lock(instanceMutexKey(project, instance))
 		defer transport_tpg.MutexStore.Unlock(instanceMutexKey(project, instance))
 		var op *sqladmin.Operation
 		updateFunc := func() error {
-			op, err = config.NewSqlAdminClient(userAgent).Users.Update(project, instance, user).Host(host).Name(name).Do()
+			op, err = config.NewSqlAdminClient(userAgent).Users.Update(project, instance, user).Host(host).Name(name).DatabaseRoles(databaseRoles...).RevokeExistingRoles(revokeExistingRoles).Do()
 			return err
 		}
 		err = transport_tpg.Retry(transport_tpg.RetryOptions{

@@ -1186,6 +1186,9 @@ func normalizeRepresentation(obj interface{}) interface{} {
 				}
 			}
 		}
+		if kind, ok := v["kind"].(string); ok && kind == "sql#user" {
+			delete(v, "passwordPolicy")
+		}
 		if kind, ok := v["kind"].(string); ok && kind == "sql#backupRun" {
 			// databaseVersion and maxChargeableBytes are returned by real GCP but not in cloud_sql_resources v1beta4.BackupRun protobuf.
 			delete(v, "databaseVersion")

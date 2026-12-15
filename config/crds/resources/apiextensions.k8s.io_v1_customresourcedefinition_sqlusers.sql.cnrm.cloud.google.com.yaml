@@ -58,6 +58,12 @@ spec:
             type: object
           spec:
             properties:
+              databaseRoles:
+                description: A list of database roles to be assigned to the user.
+                  This option is only available for MySQL and PostgreSQL instances.
+                items:
+                  type: string
+                type: array
               host:
                 description: Immutable. The host the user can connect from. This is
                   only supported for MySQL instances. Don't set this field for PostgreSQL

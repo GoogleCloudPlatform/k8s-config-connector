@@ -74,6 +74,8 @@ referencing is a PostgreSQL instance.
 ### Spec
 #### Schema
 ```yaml
+databaseRoles:
+- string
 host: string
 instanceRef:
   external: string
@@ -104,6 +106,26 @@ type: string
     </tr>
 </thead>
 <tbody>
+    <tr>
+        <td>
+            <p><code>databaseRoles</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">list (string)</code></p>
+            <p>A list of database roles to be assigned to the user. This option is only available for MySQL and PostgreSQL instances.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>databaseRoles[]</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p></p>
+        </td>
+    </tr>
     <tr>
         <td>
             <p><code>host</code></p>
