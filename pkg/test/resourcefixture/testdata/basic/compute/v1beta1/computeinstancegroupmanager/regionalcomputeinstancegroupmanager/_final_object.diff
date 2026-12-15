@@ -4,9 +4,9 @@
 <   generation: 3
 ---
 >   generation: 2
-26d24
+29d27
 <   resourceID: ${instanceGroupManagerID}
-45,48c43,46
+48,51c46,49
 <   instanceGroup: https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceGroups/${instanceGroupManagerID}
 <   observedGeneration: 3
 <   region: https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1
@@ -16,3 +16,11 @@
 >   observedGeneration: 2
 >   region: https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1
 >   selfLink: https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/instanceGroupManagers/${instanceGroupManagerID}
+56d53
+<       isStateful: false
+61,65d57
+<   updatePolicy:
+<     maxSurge:
+<       calculated: 3
+<     maxUnavailable:
+<       calculated: 3

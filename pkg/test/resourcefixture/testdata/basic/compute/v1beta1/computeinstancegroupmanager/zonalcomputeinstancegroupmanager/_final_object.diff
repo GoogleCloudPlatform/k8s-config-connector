@@ -14,7 +14,14 @@
 >   instanceGroup: https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroups/${instanceGroupManagerID}
 >   observedGeneration: 2
 >   selfLink: https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroupManagers/${instanceGroupManagerID}
-58c56
+58d55
+<       isStateful: true
+63,68c60
+<   updatePolicy:
+<     maxSurge:
+<       calculated: 3
+<     maxUnavailable:
+<       calculated: 3
 <   zone: https://www.googleapis.com/compute/beta/projects/${projectId}/zones/us-central1-a
 ---
 >   zone: https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a
