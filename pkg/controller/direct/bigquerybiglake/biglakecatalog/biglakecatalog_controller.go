@@ -132,7 +132,7 @@ func (a *CatalogAdapter) Find(ctx context.Context) (bool, error) {
 	req := &bigquerybiglakepb.GetCatalogRequest{Name: a.id.String()}
 	catalogpb, err := a.gcpClient.GetCatalog(ctx, req)
 	if err != nil {
-		if direct.IsNotFound(err) {
+		if direct.IsNotFound(err) || direct.IsPermissionDenied(err) {
 			return false, nil
 		}
 		return false, fmt.Errorf("getting Catalog %q: %w", a.id, err)
@@ -227,7 +227,7 @@ func (a *CatalogAdapter) Delete(ctx context.Context, deleteOp *directbase.Delete
 	req := &bigquerybiglakepb.DeleteCatalogRequest{Name: a.id.String()}
 	_, err := a.gcpClient.DeleteCatalog(ctx, req)
 	if err != nil {
-		if direct.IsNotFound(err) {
+		if direct.IsNotFound(err) || direct.IsPermissionDenied(err) {
 			// Return success if not found (assume it was already deleted).
 			log.V(2).Info("skipping delete for non-existent Catalog, assuming it was already deleted", "name", a.id)
 			return true, nil
