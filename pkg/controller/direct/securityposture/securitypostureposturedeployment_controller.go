@@ -68,6 +68,10 @@ func (m *modelPostureDeployment) AdapterForObject(ctx context.Context, op *direc
 	}
 	id := i.(*krm.SecurityposturePostureDeploymentIdentity)
 
+	if err := common.NormalizeGreenfieldReferences(ctx, reader, obj, nil); err != nil {
+		return nil, fmt.Errorf("normalizing references: %w", err)
+	}
+
 	// Get securityposture GCP client
 	gcpClient, err := m.client(ctx)
 	if err != nil {

@@ -42,7 +42,6 @@ func securityposturePostureDeploymentFuzzer() fuzztesting.KRMFuzzer {
 	// Spec fields
 	f.SpecField(".annotations")
 	f.SpecField(".description")
-	f.SpecField(".etag")
 	f.SpecField(".posture_id")
 	f.SpecField(".posture_revision_id")
 	f.SpecField(".target_resource")
@@ -51,6 +50,7 @@ func securityposturePostureDeploymentFuzzer() fuzztesting.KRMFuzzer {
 	f.StatusField(".create_time")
 	f.StatusField(".desired_posture_id")
 	f.StatusField(".desired_posture_revision_id")
+	f.StatusField(".etag")
 	f.StatusField(".failure_message")
 	f.StatusField(".reconciling")
 	f.StatusField(".state")

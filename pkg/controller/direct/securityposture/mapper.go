@@ -81,3 +81,35 @@ func Expr_ToProto(mapCtx *direct.MapContext, in *krm.Expr) *expr.Expr {
 	out.Location = direct.ValueOf(in.Location)
 	return out
 }
+
+func SecurityposturePostureDeploymentSpec_FromProto(mapCtx *direct.MapContext, in *pb.PostureDeployment) *krm.SecurityposturePostureDeploymentSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.SecurityposturePostureDeploymentSpec{}
+	out.TargetResource = direct.LazyPtr(in.GetTargetResource())
+	if in.GetPostureId() != "" {
+		out.PostureRef = &krm.SecurityposturePostureRef{
+			External: in.GetPostureId(),
+		}
+	}
+	out.PostureRevisionID = direct.LazyPtr(in.GetPostureRevisionId())
+	out.Description = direct.LazyPtr(in.GetDescription())
+	out.Annotations = in.Annotations
+	return out
+}
+
+func SecurityposturePostureDeploymentSpec_ToProto(mapCtx *direct.MapContext, in *krm.SecurityposturePostureDeploymentSpec) *pb.PostureDeployment {
+	if in == nil {
+		return nil
+	}
+	out := &pb.PostureDeployment{}
+	out.TargetResource = direct.ValueOf(in.TargetResource)
+	if in.PostureRef != nil {
+		out.PostureId = in.PostureRef.External
+	}
+	out.PostureRevisionId = direct.ValueOf(in.PostureRevisionID)
+	out.Description = direct.ValueOf(in.Description)
+	out.Annotations = in.Annotations
+	return out
+}
