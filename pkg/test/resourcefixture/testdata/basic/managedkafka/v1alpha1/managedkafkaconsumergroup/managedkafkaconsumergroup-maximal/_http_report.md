@@ -4,7 +4,7 @@
 - **Resource Name:** `managedkafkaconsumergroup-maximal-${uniqueId} (resourceID: kcc-e2e-cg-maximal)`
 - **Source Log:** `_http.log` (2 total HTTP entries, 0 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:1083ff03303cdc31`
+- **Integrity Hash:** `sha256:977a64953146c9f3`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 

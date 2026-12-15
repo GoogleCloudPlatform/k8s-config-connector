@@ -24,7 +24,7 @@ status:
   observedGeneration: 1
   observedState:
     topics:
-      projects/cnrm-barni-4/locations/us-central1/clusters/kcc-e2e-kafka-cluster/topics/seed-topic:
+      projects/${projectId}/locations/us-central1/clusters/kcc-e2e-kafka-cluster/topics/seed-topic:
         partitions:
           "0":
             offset: 1
