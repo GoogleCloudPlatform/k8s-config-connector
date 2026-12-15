@@ -1,0 +1,6 @@
+- caisURL: //contactcenterinsights.googleapis.com/projects/${projectId}/locations/us-central1/issueModels/9889865629955247980
+  group: contactcenterinsights.cnrm.cloud.google.com
+  kind: CCInsightsIssueModel
+  name: ccinsightsissuemodel-maximal-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1
