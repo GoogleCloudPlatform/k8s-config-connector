@@ -168,6 +168,58 @@ if [[ -n "${WANT_LABEL_ONE}" ]]; then
     '(.labels["label-one"] // empty)' "${WANT_LABEL_ONE}"
 fi
 
+# Verify auxiliaryNodeGroups if specified in fixture
+WANT_AUX_GROUPS_COUNT="$(jq -r '.spec.config.auxiliaryNodeGroups // [] | length | tostring' "${SNAP}")"
+if [[ "${WANT_AUX_GROUPS_COUNT}" -gt 0 ]]; then
+  mv_expect_jq create "cloud auxiliaryNodeGroups count matches spec" "${MV_RUN_DIR}/cloud/create-cluster.json" \
+    '(.config.auxiliaryNodeGroups | length | tostring)' "${WANT_AUX_GROUPS_COUNT}"
+
+  WANT_NODE_GROUP_ID="$(jq -r '.spec.config.auxiliaryNodeGroups[0].nodeGroupID // empty' "${SNAP}")"
+  if [[ -n "${WANT_NODE_GROUP_ID}" ]]; then
+    mv_expect_jq create "cloud auxiliaryNodeGroups[0].nodeGroupId matches spec" "${MV_RUN_DIR}/cloud/create-cluster.json" \
+      '.config.auxiliaryNodeGroups[0].nodeGroupId' "${WANT_NODE_GROUP_ID}"
+  fi
+
+  WANT_NODE_GROUP_ROLE="$(jq -r '.spec.config.auxiliaryNodeGroups[0].nodeGroup.roles[0] // empty' "${SNAP}")"
+  if [[ -n "${WANT_NODE_GROUP_ROLE}" ]]; then
+    GOT_ROLE="$(jq -r '.config.auxiliaryNodeGroups[0].nodeGroup.roles[0] // empty' "${MV_RUN_DIR}/cloud/create-cluster.json")"
+    if [[ "${GOT_ROLE}" == "${WANT_NODE_GROUP_ROLE}" || "${GOT_ROLE}" == "1" ]]; then
+      mv_record create "cloud auxiliaryNodeGroups[0].nodeGroup.roles contains spec role ${WANT_NODE_GROUP_ROLE}" PASS "cloud/create-cluster.json" "role=${GOT_ROLE}"
+    else
+      mv_record create "cloud auxiliaryNodeGroups[0].nodeGroup.roles contains spec role ${WANT_NODE_GROUP_ROLE}" FAIL "cloud/create-cluster.json" "role=${GOT_ROLE}"
+    fi
+  fi
+
+  WANT_NODE_GROUP_INSTANCES="$(jq -r '(.spec.config.auxiliaryNodeGroups[0].nodeGroup.nodeGroupConfig.numInstances // empty) | tostring' "${SNAP}")"
+  if [[ -n "${WANT_NODE_GROUP_INSTANCES}" ]]; then
+    mv_expect_jq create "cloud auxiliaryNodeGroups[0] numInstances matches spec" "${MV_RUN_DIR}/cloud/create-cluster.json" \
+      '(.config.auxiliaryNodeGroups[0].nodeGroup.nodeGroupConfig.numInstances | tostring)' "${WANT_NODE_GROUP_INSTANCES}"
+  fi
+
+  WANT_NODE_GROUP_MACHINE="$(jq -r '.spec.config.auxiliaryNodeGroups[0].nodeGroup.nodeGroupConfig.machineTypeURI // empty' "${SNAP}")"
+  if [[ -n "${WANT_NODE_GROUP_MACHINE}" ]]; then
+    mv_expect_jq create "cloud auxiliaryNodeGroups[0] machineTypeUri contains spec machineType" "${MV_RUN_DIR}/cloud/create-cluster.json" \
+      "(.config.auxiliaryNodeGroups[0].nodeGroup.nodeGroupConfig.machineTypeUri | endswith(\"/${WANT_NODE_GROUP_MACHINE}\") | tostring)" "true"
+  fi
+
+  WANT_NODE_GROUP_BOOT_DISK="$(jq -r '.spec.config.auxiliaryNodeGroups[0].nodeGroup.nodeGroupConfig.diskConfig.bootDiskType // empty' "${SNAP}")"
+  if [[ -n "${WANT_NODE_GROUP_BOOT_DISK}" ]]; then
+    mv_expect_jq create "cloud auxiliaryNodeGroups[0] bootDiskType matches spec" "${MV_RUN_DIR}/cloud/create-cluster.json" \
+      '.config.auxiliaryNodeGroups[0].nodeGroup.nodeGroupConfig.diskConfig.bootDiskType' "${WANT_NODE_GROUP_BOOT_DISK}"
+  fi
+
+  # Out-of-band gcloud describe on node group
+  mv_cli create gcloud-nodegroup-describe -- gcloud dataproc node-groups describe "${WANT_NODE_GROUP_ID}" \
+    --cluster="${CLUSTER_K8S}" --region="${LOCATION}" --project="${GCP_PROJECT_ID}" --format=json || true
+  mv_strip_cli_json "${MV_RUN_DIR}/cloud/create-gcloud-nodegroup-describe.txt" "${MV_RUN_DIR}/cloud/create-gcloud-nodegroup-describe.json"
+  mv_expect_jq create "gcloud node-groups describe confirms roles contains DRIVER" \
+    "${MV_RUN_DIR}/cloud/create-gcloud-nodegroup-describe.json" \
+    '(.roles | contains(["DRIVER"]) | tostring)' "true"
+  mv_expect_jq create "gcloud node-groups describe confirms numInstances" \
+    "${MV_RUN_DIR}/cloud/create-gcloud-nodegroup-describe.json" \
+    '(.nodeGroupConfig.numInstances | tostring)' "${WANT_NODE_GROUP_INSTANCES}"
+fi
+
 # Out-of-band describe via gcloud
 mv_cli create gcloud-describe -- gcloud dataproc clusters describe "${CLUSTER_K8S}" \
   --region="${LOCATION}" --project="${GCP_PROJECT_ID}" --format=json || true
@@ -200,12 +252,21 @@ if [[ -f "${FIXTURE_DIR}/update.yaml" ]]; then
   mv_apply update "${UPDATE}"
   sleep 2
   mv_wait_ready update DataprocCluster "${CLUSTER_K8S}" 600
-  SNAP="$(mv_snapshot update DataprocCluster "${CLUSTER_K8S}")"
-  WANT_GEN=$(( GEN_CREATE + 1 ))
-  mv_expect_jq update "k8s generation advanced to ${WANT_GEN}" "${SNAP}" '.metadata.generation' "${WANT_GEN}"
+  SNAP_UPD="$(mv_snapshot update DataprocCluster "${CLUSTER_K8S}")"
 
-  WANT_WORKER_NUM_INSTANCES_UPD="$(jq -r '.spec.config.workerConfig.numInstances // empty' "${SNAP}")"
-  WANT_LABEL_ONE_UPD="$(jq -r '.metadata.labels["label-one"] // empty' "${SNAP}")"
+  # Under Kubernetes conventions, .metadata.generation only advances when .spec changes.
+  CREATE_SPEC="$(jq -c '.spec' "${SNAP}")"
+  UPD_SPEC="$(jq -c '.spec' "${SNAP_UPD}")"
+  if [[ "${CREATE_SPEC}" != "${UPD_SPEC}" ]]; then
+    WANT_GEN=$(( GEN_CREATE + 1 ))
+    mv_expect_jq update "k8s generation advanced to ${WANT_GEN}" "${SNAP_UPD}" '.metadata.generation' "${WANT_GEN}"
+  else
+    mv_expect_jq update "still Ready, observedGeneration == generation" "${SNAP_UPD}" \
+      '(([.status.conditions[]? | select(.type=="Ready")][0].status) + ":" + ((.status.observedGeneration == .metadata.generation) | tostring))' "True:true"
+  fi
+
+  WANT_WORKER_NUM_INSTANCES_UPD="$(jq -r '.spec.config.workerConfig.numInstances // empty' "${SNAP_UPD}")"
+  WANT_LABEL_ONE_UPD="$(jq -r '.metadata.labels["label-one"] // empty' "${SNAP_UPD}")"
 
   mv_wait_http update cluster "${CLUSTER_URL}" 200 180
   if [[ -n "${WANT_WORKER_NUM_INSTANCES_UPD}" ]]; then
@@ -224,6 +285,10 @@ if [[ -f "${FIXTURE_DIR}/update.yaml" ]]; then
     mv_expect_jq update "cloud master numInstances unchanged" "${MV_RUN_DIR}/cloud/update-cluster.json" \
       '(.config.masterConfig.numInstances // empty) | tostring' "${WANT_MASTER_NUM_INSTANCES}"
   fi
+  if [[ "${WANT_AUX_GROUPS_COUNT}" -gt 0 && -n "${WANT_NODE_GROUP_ID}" ]]; then
+    mv_expect_jq update "cloud auxiliaryNodeGroups[0].nodeGroupId unchanged" "${MV_RUN_DIR}/cloud/update-cluster.json" \
+      '.config.auxiliaryNodeGroups[0].nodeGroupId' "${WANT_NODE_GROUP_ID}"
+  fi
 
   # Out-of-band describe via gcloud
   mv_cli update gcloud-describe -- gcloud dataproc clusters describe "${CLUSTER_K8S}" \
@@ -233,8 +298,12 @@ if [[ -f "${FIXTURE_DIR}/update.yaml" ]]; then
     mv_expect_jq update "gcloud describe worker numInstances reflects update" "${MV_RUN_DIR}/cloud/update-gcloud-describe.json" \
       '(.config.workerConfig.numInstances // empty) | tostring' "${WANT_WORKER_NUM_INSTANCES_UPD}"
   fi
+  if [[ -n "${WANT_LABEL_ONE_UPD}" ]]; then
+    mv_expect_jq update "gcloud describe label label-one reflects update" "${MV_RUN_DIR}/cloud/update-gcloud-describe.json" \
+      '(.labels["label-one"] // empty)' "${WANT_LABEL_ONE_UPD}"
+  fi
 
-  if [[ "${FUNCTIONAL}" == "1" ]]; then
+  if [[ "${FUNCTIONAL}" == "1" && -n "${WANT_WORKER_NUM_INSTANCES_UPD}" ]]; then
     TOTAL_INSTANCES_UPD=$(( ${WANT_MASTER_NUM_INSTANCES:-1} + ${WANT_WORKER_NUM_INSTANCES_UPD:-0} + ${WANT_SEC_WORKER_NUM_INSTANCES:-0} ))
     mv_cli update gcloud-describe-instances -- gcloud compute instances list \
       --filter="name ~ ^${CLUSTER_K8S}-" --project="${GCP_PROJECT_ID}" --format=json || true
