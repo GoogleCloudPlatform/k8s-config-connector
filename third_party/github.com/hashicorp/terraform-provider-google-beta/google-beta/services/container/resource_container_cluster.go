@@ -1176,6 +1176,34 @@ func ResourceContainerCluster() *schema.Resource {
 				},
 			},
 
+			"fleet": {
+				Type:        schema.TypeList,
+				Optional:    true,
+				Computed:    true,
+				MaxItems:    1,
+				Description: `Fleet configuration for the cluster.`,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{
+						"project": {
+							Type:        schema.TypeString,
+							Optional:    true,
+							Computed:    true,
+							Description: `The Fleet host project(project ID or project number) where this cluster will be registered to. This field cannot be changed after the cluster has been registered.`,
+						},
+						"membership": {
+							Type:        schema.TypeString,
+							Computed:    true,
+							Description: `The full resource name of the registered fleet membership of the cluster, in the format //gkehub.googleapis.com/projects/*/locations/*/memberships/*.`,
+						},
+						"pre_registered": {
+							Type:        schema.TypeBool,
+							Computed:    true,
+							Description: `Whether the cluster has been registered through the fleet API.`,
+						},
+					},
+				},
+			},
+
 			"security_posture_config": {
 				Type:        schema.TypeList,
 				Optional:    true,
@@ -2402,6 +2430,7 @@ func resourceContainerClusterCreate(d *schema.ResourceData, meta interface{}) er
 		ProtectConfig:        expandProtectConfig(d.Get("protect_config")),
 		CostManagementConfig: expandCostManagementConfig(d.Get("cost_management_config")),
 		EnableK8sBetaApis:    expandEnableK8sBetaApis(d.Get("enable_k8s_beta_apis"), nil),
+		Fleet:                expandFleet(d.Get("fleet")),
 	}
 
 	v := d.Get("enable_shielded_nodes")
@@ -3069,6 +3098,10 @@ func resourceContainerClusterRead(d *schema.ResourceData, meta interface{}) erro
 	}
 
 	if err := d.Set("protect_config", flattenProtectConfig(cluster.ProtectConfig)); err != nil {
+		return err
+	}
+
+	if err := d.Set("fleet", flattenFleet(cluster.Fleet)); err != nil {
 		return err
 	}
 
@@ -4572,6 +4605,20 @@ func resourceContainerClusterUpdate(d *schema.ResourceData, meta interface{}) er
 		log.Printf("[INFO] GKE cluster %s Protect Config has been updated to %#v", d.Id(), req.Update.DesiredProtectConfig)
 	}
 
+	if d.HasChange("fleet") {
+		req := &container.UpdateClusterRequest{
+			Update: &container.ClusterUpdate{
+				DesiredFleet: expandFleet(d.Get("fleet")),
+			},
+		}
+		updateF := updateFunc(req, "updating GKE cluster master fleet")
+		if err := transport_tpg.LockedCall(lockKey, updateF); err != nil {
+			return err
+		}
+
+		log.Printf("[INFO] GKE cluster %s Fleet has been updated to %#v", d.Id(), req.Update.DesiredFleet)
+	}
+
 	return resourceContainerClusterRead(d, meta)
 }
 
@@ -5293,6 +5340,38 @@ func flattenProtectConfigWorkloadConfig(wc *container.WorkloadConfig) []map[stri
 
 	result := make(map[string]interface{})
 	result["audit_mode"] = wc.AuditMode
+
+	return []map[string]interface{}{result}
+}
+
+func expandFleet(configured interface{}) *container.Fleet {
+	l := configured.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil
+	}
+
+	fleet := &container.Fleet{}
+	cfg := l[0].(map[string]interface{})
+	if v, ok := cfg["project"]; ok && v.(string) != "" {
+		fleet.Project = v.(string)
+		fleet.ForceSendFields = append(fleet.ForceSendFields, "Project")
+	}
+	return fleet
+}
+
+func flattenFleet(f *container.Fleet) []map[string]interface{} {
+	if f == nil || (f.Project == "" && f.Membership == "" && !f.PreRegistered) {
+		return nil
+	}
+
+	result := make(map[string]interface{})
+	if f.Project != "" {
+		result["project"] = f.Project
+	}
+	if f.Membership != "" {
+		result["membership"] = f.Membership
+	}
+	result["pre_registered"] = f.PreRegistered
 
 	return []map[string]interface{}{result}
 }
