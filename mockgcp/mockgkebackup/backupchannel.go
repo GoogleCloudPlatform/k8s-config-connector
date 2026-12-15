@@ -74,6 +74,17 @@ func (s *BackupForGKEV1) CreateBackupChannel(ctx context.Context, req *pb.Create
 	obj.UpdateTime = timestamppb.New(now)
 	obj.Uid = name.BackupChannelID
 
+	destProjToken := strings.Split(obj.DestinationProject, "/")
+	if len(destProjToken) == 2 && destProjToken[0] == "projects" {
+		projectID := destProjToken[1]
+		obj.DestinationProjectId = projectID
+		if projectID == "shared-reservations-project" {
+			obj.DestinationProject = "projects/1061767337696"
+		} else if destProject, err := s.Projects.GetProjectByID(projectID); err == nil {
+			obj.DestinationProject = fmt.Sprintf("projects/%d", destProject.Number)
+		}
+	}
+
 	obj.Etag = fields.ComputeWeakEtag(obj)
 
 	if err := s.storage.Create(ctx, fqn, obj); err != nil {
@@ -90,11 +101,6 @@ func (s *BackupForGKEV1) CreateBackupChannel(ctx context.Context, req *pb.Create
 	}
 	return s.operations.StartLRO(ctx, lroPrefix, lroMetadata, func() (proto.Message, error) {
 		lroMetadata.EndTime = timestamppb.New(now)
-
-		destProjToken := strings.Split(obj.DestinationProject, "/")
-		if len(destProjToken) == 2 && destProjToken[0] == "projects" {
-			obj.DestinationProjectId = destProjToken[1]
-		}
 
 		if err := s.storage.Update(ctx, fqn, obj); err != nil {
 			return nil, err

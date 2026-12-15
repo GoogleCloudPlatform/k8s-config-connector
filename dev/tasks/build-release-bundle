@@ -170,7 +170,6 @@ BLOCKED_KINDS=(
     "FinancialServicesModel"
     "FinancialServicesPredictionResult"
     "GDCHardwareManagementHardware"
-    "GKEBackupBackupChannel"
     "GKEMulticloudAttachedCluster"
     "GKEMultiCloudAWSNodePool"
     "GKEMultiCloudAzureClient"
