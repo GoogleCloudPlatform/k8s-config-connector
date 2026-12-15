@@ -444,7 +444,7 @@ X-Xss-Protection: 0
     "expirationTime": "2024-04-01T12:34:56.123456Z",
     "instance": "sqlinstance-${uniqueId}",
     "kind": "sql#sslCert",
-    "selfLink": "https://sqladmin.googleapis.com/sql/v1beta4/projects/${projectId}/instances/sqlinstance-${uniqueId}/sslCerts/d30e89317c3723427b46258261d6a21d3afeefb6",
+    "selfLink": "https://sqladmin.googleapis.com/sql/v1beta4/projects/${projectId}/instances/sqlinstance-${uniqueId}/sslCerts/0000000000000000000000000000000000000000",
     "sha1Fingerprint": "12345678"
   }
 }

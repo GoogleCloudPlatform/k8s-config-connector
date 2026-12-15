@@ -51,8 +51,10 @@ func (s *IAMServer) GetServiceAccountKey(ctx context.Context, req *pb.GetService
 	ret := proto.CloneOf(obj)
 	ret.PrivateKeyData = nil
 	ret.PrivateKeyType = pb.ServiceAccountPrivateKeyType_TYPE_UNSPECIFIED
-	decodedPublicKey, _ := base64.StdEncoding.DecodeString(DummyPublicKeyData)
-	ret.PublicKeyData = decodedPublicKey
+	if req.GetPublicKeyType() != pb.ServiceAccountPublicKeyType_TYPE_NONE {
+		decodedPublicKey, _ := base64.StdEncoding.DecodeString(DummyPublicKeyData)
+		ret.PublicKeyData = decodedPublicKey
+	}
 
 	return ret, nil
 }

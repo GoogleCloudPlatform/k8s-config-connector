@@ -4,7 +4,7 @@
 - **Resource Name:** `gsakey-${uniqueId}`
 - **Source Log:** `_http.log` (11 total HTTP entries, 7 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:712e4d0d551e6793`
+- **Integrity Hash:** `sha256:35e52d1f7728dcce`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 

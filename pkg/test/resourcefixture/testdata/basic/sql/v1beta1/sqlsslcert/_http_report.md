@@ -4,7 +4,7 @@
 - **Resource Name:** `sqlsslcert-${uniqueId}`
 - **Source Log:** `_http.log` (14 total HTTP entries, 10 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:991596fce3ba6150`
+- **Integrity Hash:** `sha256:d48f98335b2ab7fa`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 

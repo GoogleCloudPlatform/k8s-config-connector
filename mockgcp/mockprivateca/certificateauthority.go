@@ -287,13 +287,17 @@ func (s *PrivateCAV1) UpdateCertificateAuthority(ctx context.Context, req *pb.Up
 
 	// Respect updateMask
 	if mask := req.GetUpdateMask(); mask != nil && len(mask.GetPaths()) > 0 {
+		needsMerge := false
 		for _, path := range mask.GetPaths() {
 			switch path {
 			case "labels":
 				obj.Labels = req.GetCertificateAuthority().GetLabels()
 			default:
-				proto.Merge(obj, req.GetCertificateAuthority())
+				needsMerge = true
 			}
+		}
+		if needsMerge {
+			proto.Merge(obj, req.GetCertificateAuthority())
 		}
 	} else {
 		proto.Merge(obj, req.GetCertificateAuthority())

@@ -24,6 +24,11 @@ import (
 
 var _ mockgcpregistry.SupportsNormalization = &MockService{}
 
+const (
+	DummyCiphertext       = "CiQAz6WqR5oUpkaDE8mvYaRMkLUu3+/T9sRb2UIpD96wsy3kWmoSNwCa2AlJLH1a221Sn6wziWvEIst5Xk4GeXt/ASQS4i5MOBMnTyCF44ubrYoPsfcIm2iujPkhark="
+	DummyCiphertextCrc32c = "2456199807"
+)
+
 func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.NormalizingVisitor) {
 	if !strings.Contains(url, "cloudkms.googleapis.com") {
 		return
@@ -62,9 +67,8 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 	}
 
 	// KMSSecretCiphertext
-	const dummyCiphertext = "CiQAz6WqR5oUpkaDE8mvYaRMkLUu3+/T9sRb2UIpD96wsy3kWmoSNwCa2AlJLH1a221Sn6wziWvEIst5Xk4GeXt/ASQS4i5MOBMnTyCF44ubrYoPsfcIm2iujPkhark="
-	replacements.ReplacePath(".ciphertext", dummyCiphertext)
-	replacements.ReplacePath(".ciphertextCrc32c", "1202010910")
+	replacements.ReplacePath(".ciphertext", DummyCiphertext)
+	replacements.ReplacePath(".ciphertextCrc32c", DummyCiphertextCrc32c)
 }
 
 func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcpregistry.NormalizingVisitor) {
@@ -75,10 +79,12 @@ func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcp
 		entry.Request.RemoveHeader("X-Allowed-Locations")
 	}
 	if strings.Contains(event.URL(), ":encrypt") {
-		const dummyCiphertext = "CiQAz6WqR5oUpkaDE8mvYaRMkLUu3+/T9sRb2UIpD96wsy3kWmoSNwCa2AlJLH1a221Sn6wziWvEIst5Xk4GeXt/ASQS4i5MOBMnTyCF44ubrYoPsfcIm2iujPkhark="
 		event.VisitResponseStringValues(func(path string, value string) {
 			if path == ".ciphertext" {
-				replacements.ReplaceStringValue(value, dummyCiphertext)
+				replacements.ReplaceStringValue(value, DummyCiphertext)
+			}
+			if path == ".ciphertextCrc32c" {
+				replacements.ReplaceStringValue(value, DummyCiphertextCrc32c)
 			}
 		})
 	}

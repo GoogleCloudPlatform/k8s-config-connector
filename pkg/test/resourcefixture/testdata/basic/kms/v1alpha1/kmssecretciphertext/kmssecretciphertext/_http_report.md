@@ -4,7 +4,7 @@
 - **Resource Name:** `kmssecretciphertext-${uniqueId}`
 - **Source Log:** `_http.log` (12 total HTTP entries, 11 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:d2d34062e983f5ae`
+- **Integrity Hash:** `sha256:b95ae8530eaf7122`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 

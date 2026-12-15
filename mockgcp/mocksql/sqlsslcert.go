@@ -34,7 +34,7 @@ type sqlSslCertsServer struct {
 }
 
 const (
-	dummyClientCert = "-----BEGIN CERTIFICATE-----\n" +
+	DummyClientCert = "-----BEGIN CERTIFICATE-----\n" +
 		"MIIDhTCCAm2gAwIBAgIEQ5YU2jANBgkqhkiG9w0BAQsFADB8MS0wKwYDVQQuEyQ3\n" +
 		"MjZlMmU5MC01NTAyLTQ5NjctYmJkZi02MTZiMzBhN2ViZTQxKDAmBgNVBAMTH0Ns\n" +
 		"b3VkIFNRTCBDbGllbnQgQ0EgY2xpZW50LW5hbWUxFDASBgNVBAoTC0dvb2dsZSwg\n" +
@@ -56,7 +56,7 @@ const (
 		"3UwfUAscOjZYnxq5Joencwboh1fzdEC1NTxJzCxfFblXnM5dbACVvWY=\n" +
 		"-----END CERTIFICATE-----"
 
-	dummyPrivateKey = "-----BEGIN RSA PRIVATE KEY-----\n" +
+	DummyPrivateKey = "-----BEGIN RSA PRIVATE KEY-----\n" +
 		"MIIEpQIBAAKCAQEA1i7zmSGopddoujVyKjrKVXKK5LktTZdGsq5dFbihwr4Xrp/7\n" +
 		"O5Sy4BH4n80bnmJUlLXRoOGrViMBCrGyBPgBfblE85Kv7esx8RQAFoFWev4Vuveo\n" +
 		"6nGV98lPiwrhzy0jdK7qg+mcoJ2A1XIg5mMMXutNcTXzjmEZZunRkcerk8Rg2bX7\n" +
@@ -84,7 +84,7 @@ const (
 		"VtGS1PFoKx9fSFDNHhR5ZhfasQcuKHYfeFfO2/DoOxQkNCI1y4I2huo=\n" +
 		"-----END RSA PRIVATE KEY-----"
 
-	dummyServerCaCert = "-----BEGIN CERTIFICATE-----\n" +
+	DummyServerCaCert = "-----BEGIN CERTIFICATE-----\n" +
 		"MIIDcTCCAlmgAwIBAgIBADANBgkqhkiG9w0BAQsFADBwMS0wKwYDVQQuEyQ1Yzcw\n" +
 		"MmI0ZS1jMzExLTRjZGQtYWVjOS00N2MzOWM3ZDRhODYxHDAaBgNVBAMTE0Nsb3Vk\n" +
 		"IFNRTCBTZXJ2ZXIgQ0ExFDASBgNVBAoTC0dvb2dsZSwgSW5jMQswCQYDVQQGEwJV\n" +
@@ -189,7 +189,7 @@ func (s *sqlSslCertsServer) Insert(ctx context.Context, req *pb.SqlSslCertsInser
 		commonName = req.GetBody().GetCommonName()
 	}
 
-	fingerprint := dummySha1Fingerprint
+	fingerprint := DummySha1Fingerprint
 	serialNumber := "0"
 
 	certName, err := s.buildSslCertName(req.GetProject(), req.GetInstance(), fingerprint)
@@ -200,7 +200,7 @@ func (s *sqlSslCertsServer) Insert(ctx context.Context, req *pb.SqlSslCertsInser
 	certObj := &pb.SslCert{
 		Kind:             "sql#sslCert",
 		CertSerialNumber: serialNumber,
-		Cert:             dummyClientCert,
+		Cert:             DummyClientCert,
 		CommonName:       commonName,
 		CreateTime:       timestamppb.New(time.Date(2026, 10, 14, 0, 44, 2, 750000000, time.UTC)),
 		ExpirationTime:   timestamppb.New(time.Date(2036, 10, 11, 0, 45, 2, 750000000, time.UTC)),
@@ -225,8 +225,8 @@ func (s *sqlSslCertsServer) Insert(ctx context.Context, req *pb.SqlSslCertsInser
 			Kind:             "sql#sslCert",
 		}
 	}
-	serverCaCert.Cert = dummyServerCaCert
-	serverCaCert.SelfLink = fmt.Sprintf("https://sqladmin.googleapis.com/sql/v1beta4/projects/%s/instances/%s/sslCerts/4465455dc1e21f3addca06cd586e6f7a9c146140", instanceName.Project.ID, instanceName.InstanceName)
+	serverCaCert.Cert = DummyServerCaCert
+	serverCaCert.SelfLink = fmt.Sprintf("https://sqladmin.googleapis.com/sql/v1beta4/projects/%s/instances/%s/sslCerts/%s", instanceName.Project.ID, instanceName.InstanceName, DummySha1Fingerprint)
 
 	op := &pb.Operation{
 		TargetProject: instanceName.Project.ID,
@@ -247,7 +247,7 @@ func (s *sqlSslCertsServer) Insert(ctx context.Context, req *pb.SqlSslCertsInser
 		ServerCaCert: serverCaCert,
 		ClientCert: &pb.SslCertDetail{
 			CertInfo:       certObj,
-			CertPrivateKey: dummyPrivateKey,
+			CertPrivateKey: DummyPrivateKey,
 		},
 	}
 

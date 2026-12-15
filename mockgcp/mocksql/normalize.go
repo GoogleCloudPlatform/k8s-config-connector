@@ -15,6 +15,7 @@
 package mocksql
 
 import (
+	"fmt"
 	"net/url"
 	"regexp"
 	"strings"
@@ -27,7 +28,7 @@ var _ mockgcpregistry.SupportsNormalization = &MockService{}
 
 var reGreenHex = regexp.MustCompile(`-green-[0-9a-f]{8}\b`)
 
-const dummySha1Fingerprint = "0000000000000000000000000000000000000000"
+const DummySha1Fingerprint = "0000000000000000000000000000000000000000"
 
 func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.NormalizingVisitor) {
 	if !strings.Contains(url, "sqladmin.googleapis.com") {
@@ -42,17 +43,18 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 	replacements.RemovePath(".response.replicaNames")
 
 	// SQLSSLCert
-	replacements.ReplacePath(".clientCert.certPrivateKey", dummyPrivateKey)
-	replacements.ReplacePath(".clientCert.certInfo.cert", dummyClientCert)
-	replacements.ReplacePath(".cert", dummyClientCert)
-	replacements.ReplacePath(".clientCert.certInfo.sha1Fingerprint", dummySha1Fingerprint)
-	replacements.ReplacePath(".sha1Fingerprint", dummySha1Fingerprint)
+	replacements.ReplacePath(".clientCert.certPrivateKey", DummyPrivateKey)
+	replacements.ReplacePath(".clientCert.certInfo.cert", DummyClientCert)
+	replacements.ReplacePath(".cert", DummyClientCert)
+	replacements.ReplacePath(".clientCert.certInfo.sha1Fingerprint", DummySha1Fingerprint)
+	replacements.ReplacePath(".sha1Fingerprint", DummySha1Fingerprint)
 	replacements.ReplacePath(".clientCert.certInfo.certSerialNumber", "0")
 	replacements.ReplacePath(".certSerialNumber", "0")
 	replacements.ReplacePath(".operation.insertTime", "2026-10-14T00:45:02.805Z")
 	replacements.ReplacePath(".operation.user", "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com")
 	replacements.ReplacePath(".clientCert.certInfo.createTime", "2026-10-14T00:44:02.750Z")
 	replacements.ReplacePath(".clientCert.certInfo.expirationTime", "2036-10-11T00:45:02.750Z")
+	replacements.ReplacePath(".serverCaCert.selfLink", fmt.Sprintf("https://sqladmin.googleapis.com/sql/v1beta4/projects/${projectId}/instances/sqlinstance-${uniqueId}/sslCerts/%s", DummySha1Fingerprint))
 
 	// SQLInstance
 	replacements.ReplacePath(".serverCaCert.certSerialNumber", "0")
@@ -72,20 +74,25 @@ func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcp
 	}
 
 	// SQLSSLCert normalization for dynamic client cert, fingerprint, and serial number
-	if u, err := url.Parse(event.URL()); err == nil {
-		tokens := strings.Split(strings.Trim(u.Path, "/"), "/")
-		for i := 0; i < len(tokens)-1; i++ {
-			if tokens[i] == "sslCerts" {
-				sha1 := tokens[i+1]
+	normalizeSslCertSha1 := func(val string) {
+		if strings.Contains(val, "/sslCerts/") {
+			tokens := strings.Split(val, "/sslCerts/")
+			for i := 1; i < len(tokens); i++ {
+				sha1 := tokens[i]
 				if idx := strings.Index(sha1, "?"); idx != -1 {
 					sha1 = sha1[:idx]
 				}
-				if len(sha1) == 40 && sha1 != "4465455dc1e21f3addca06cd586e6f7a9c146140" {
-					replacements.ReplaceStringValue(sha1, dummySha1Fingerprint)
+				if len(sha1) >= 40 {
+					candidate := sha1[:40]
+					if isHex(candidate) {
+						replacements.ReplaceStringValue(candidate, DummySha1Fingerprint)
+					}
 				}
 			}
 		}
 	}
+
+	normalizeSslCertSha1(event.URL())
 
 	// SQLAdminBackup normalization for dynamic backup IDs and timestamps
 	previsitBackup := func(val string) {
@@ -109,6 +116,7 @@ func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcp
 
 	event.VisitResponseStringValues(func(path string, value string) {
 		previsitBackup(value)
+		normalizeSslCertSha1(value)
 		if strings.HasSuffix(path, "backupId") && isNumeric(value) {
 			replacements.ReplaceStringValue(value, "${backupID}")
 		}
@@ -132,21 +140,19 @@ func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcp
 			}
 		}
 		if path == ".clientCert.certInfo.sha1Fingerprint" || path == ".sha1Fingerprint" {
-			replacements.ReplaceStringValue(value, dummySha1Fingerprint)
+			replacements.ReplaceStringValue(value, DummySha1Fingerprint)
 		}
 		if path == ".clientCert.certInfo.cert" || path == ".cert" {
-			replacements.ReplaceStringValue(value, dummyClientCert)
-		}
-		if path == ".clientCert.certInfo.certSerialNumber" || path == ".certSerialNumber" {
-			replacements.ReplaceStringValue(value, "0")
+			replacements.ReplaceStringValue(value, DummyClientCert)
 		}
 		if path == ".clientCert.certPrivateKey" {
-			replacements.ReplaceStringValue(value, dummyPrivateKey)
+			replacements.ReplaceStringValue(value, DummyPrivateKey)
 		}
 	})
 
 	event.VisitRequestStringValues(func(path string, value string) {
 		previsitBackup(value)
+		normalizeSslCertSha1(value)
 	})
 
 	var sqlInstance struct {
@@ -192,6 +198,15 @@ func isSQLAPI(event mockgcpregistry.Event) bool {
 func isNumeric(s string) bool {
 	for _, c := range s {
 		if c < '0' || c > '9' {
+			return false
+		}
+	}
+	return len(s) > 0
+}
+
+func isHex(s string) bool {
+	for _, c := range s {
+		if !((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F')) {
 			return false
 		}
 	}
