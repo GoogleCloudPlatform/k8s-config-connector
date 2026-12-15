@@ -895,9 +895,9 @@ func (a *sqlInstanceAdapter) insertInstance(ctx context.Context, createOp *direc
 		return err
 	}
 
-	created, err := a.sqlInstancesClient.Get(a.projectID, a.resourceID).Context(ctx).Do()
+	created, err := a.waitForInstanceRunnable(ctx)
 	if err != nil {
-		return fmt.Errorf("getting SQLInstance %s failed: %w", a.desired.Name, err)
+		return err
 	}
 
 	users, err := a.sqlUsersClient.List(a.projectID, a.resourceID).Context(ctx).Do()
@@ -1280,6 +1280,31 @@ func (a *sqlInstanceAdapter) pollForLROCompletion(ctx context.Context, op *api.O
 	}
 
 	return nil
+}
+
+func (a *sqlInstanceAdapter) waitForInstanceRunnable(ctx context.Context) (*api.DatabaseInstance, error) {
+	log := klog.FromContext(ctx)
+	pollingBackoff := gax.Backoff{
+		Initial:    2 * time.Second,
+		Max:        time.Minute,
+		Multiplier: 2,
+	}
+	for {
+		instance, err := a.sqlInstancesClient.Get(a.projectID, a.resourceID).Context(ctx).Do()
+		if err != nil {
+			return nil, fmt.Errorf("getting SQLInstance %s failed: %w", a.desired.Name, err)
+		}
+		if instance.State == "RUNNABLE" {
+			return instance, nil
+		}
+		if instance.State == "FAILED" {
+			return nil, fmt.Errorf("SQLInstance %s creation failed (state: %s)", a.desired.Name, instance.State)
+		}
+		log.V(2).Info("waiting for SQLInstance to become RUNNABLE", "instance", a.resourceID, "state", instance.State)
+		if err := gax.Sleep(ctx, pollingBackoff.Pause()); err != nil {
+			return nil, fmt.Errorf("waiting for SQLInstance %s to become RUNNABLE failed: %w", a.desired.Name, err)
+		}
+	}
 }
 
 func (a *sqlInstanceAdapter) toProto(ctx context.Context, instance *api.DatabaseInstance) (*pb.DatabaseInstance, error) {
