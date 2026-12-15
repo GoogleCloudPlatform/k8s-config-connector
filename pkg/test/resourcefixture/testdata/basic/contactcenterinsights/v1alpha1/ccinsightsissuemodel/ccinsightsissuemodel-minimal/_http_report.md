@@ -4,7 +4,7 @@
 - **Resource Name:** `ccinsightsissuemodel-minimal-${uniqueId}`
 - **Source Log:** `_http.log` (7 total HTTP entries, 0 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:e7f5c3022fcef51f`
+- **Integrity Hash:** `sha256:68723e90ea302ae2`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 

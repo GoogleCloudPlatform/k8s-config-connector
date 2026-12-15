@@ -290,6 +290,23 @@
   - `go test -v ./tests/apichecks -run "TestGenerateScripts|TestDirectResourceFileNaming"` passed cleanly.
   - `go test ./pkg/controller/direct/contactcenterinsights/...` passed cleanly.
 
+### [2026-12-15] CCInsightsIssueModel Greenfield MockGCP and Alignment (Step 3)
+- **Context**: Implementing MockGCP service and golden log alignment for `CCInsightsIssueModel` (`contactcenterinsights.cnrm.cloud.google.com/v1alpha1`, proto `google.cloud.contactcenterinsights.v1.IssueModel`, Issue #18456).
+- **Implementation**:
+  - Implemented CRUD operations (`CreateIssueModel`, `GetIssueModel`, `UpdateIssueModel`, `DeleteIssueModel`, `ListIssueModels`) on `ContactCenterInsightsServer` in `mockgcp/mockcontactcenterinsights/ccinsightsissuemodel.go`.
+  - Added `issueModelName` and `parseIssueModelName` in `mockgcp/mockcontactcenterinsights/names.go`.
+  - Emulated LRO creation behavior: StartLRO returns initial `CreateIssueModelMetadata` with `languageCode: "en"`, clearing it on completion, and returning `lroObj` without `displayName` in `issueStats` to match real GCP output.
+  - In `GetIssueModel`, populated `issueCount: 1`, `languageCode: "en"`, and issue `displayName` on return, matching real GCP GET responses.
+  - In `UpdateIssueModel`, updated `displayName` and `updateTime` while excluding output-only `issueCount` and `languageCode` to match real GCP PATCH responses.
+  - In `DeleteIssueModel`, implemented LRO deletion completing with nil response.
+  - Handled `v1main.CreateIssueModelMetadata` replacement and normalized `trainingStats.issueStats` map keys using `TransformObject` in `mockgcp/mockcontactcenterinsights/normalize.go`.
+  - Registered `CCInsightsIssueModel` under `contactcenterinsights.cnrm.cloud.google.com` in `config/tests/samples/create/harness.go`.
+- **Verification**:
+  - Generated and aligned `_http_mock.log` for both `ccinsightsissuemodel-minimal` and `ccinsightsissuemodel-maximal` fixtures.
+  - Verified `TestGoldenLogAlignment` passes with zero discrepancies across all fixtures.
+  - Verified `./dev/ci/presubmits/tests-e2e-fixtures-suite contactcenterinsights` passes with all 20 fixtures green.
+
+
 
 
 

@@ -31,7 +31,7 @@ status:
     state: UNDEPLOYED
     trainingStats:
       issueStats:
-        projects/600845353393/locations/us-central1/issueModels/17477535705239670500/issues/4374953236400077470:
+        projects/${projectNumber}/locations/us-central1/issueModels/17477535705239670500/issues/4374953236400077470:
           displayName: recent invoice calling
           issue: projects/${projectNumber}/locations/us-central1/issueModels/17477535705239670500/issues/4374953236400077470
           labeledConversationsCount: 269
