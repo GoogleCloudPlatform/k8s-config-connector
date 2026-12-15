@@ -17,18 +17,23 @@ package orgpolicy
 import (
 	"context"
 	"fmt"
+	"slices"
 
 	krmv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/orgpolicy/v1beta1"
 	refs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/config"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/common"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/directbase"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/registry"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/mappers"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/structuredreporting"
 
 	gcp "cloud.google.com/go/orgpolicy/apiv2"
 
 	orgpolicypb "cloud.google.com/go/orgpolicy/apiv2/orgpolicypb"
 	"google.golang.org/api/option"
+	"google.golang.org/protobuf/proto"
 
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
@@ -146,16 +151,10 @@ func (a *CustomConstraintAdapter) Create(ctx context.Context, createOp *directba
 	}
 	log.V(2).Info("successfully created CustomConstraint", "name", a.id)
 
-	status := &krmv1beta1.OrgPolicyCustomConstraintStatus{}
-	status.ObservedState = OrgPolicyCustomConstraintObservedState_FromProto(mapCtx, created)
-	if mapCtx.Err() != nil {
-		return mapCtx.Err()
-	}
-	status.ExternalRef = direct.LazyPtr(a.id.String())
-	return createOp.UpdateStatus(ctx, status, nil)
+	return a.updateStatus(ctx, createOp, created)
 }
 
-// Update updates the resource in GCP based on `spec` and update the Config Connector object `status` based on the GCP response.
+// Update updates the resource in GCP based on `spec` and updates the Config Connector object `status` based on the GCP response.
 func (a *CustomConstraintAdapter) Update(ctx context.Context, updateOp *directbase.UpdateOperation) error {
 	log := klog.FromContext(ctx)
 	log.V(2).Info("updating CustomConstraint", "name", a.id)
@@ -167,21 +166,78 @@ func (a *CustomConstraintAdapter) Update(ctx context.Context, updateOp *directba
 		return mapCtx.Err()
 	}
 
-	req := &orgpolicypb.UpdateCustomConstraintRequest{
-		CustomConstraint: desiredPb,
-	}
-	updated, err := a.gcpClient.UpdateCustomConstraint(ctx, req)
+	diffs, err := compareCustomConstraint(ctx, a.actual, desiredPb)
 	if err != nil {
-		return fmt.Errorf("updating CustomConstraint %s: %w", a.id, err)
+		return err
 	}
-	log.V(2).Info("successfully updated CustomConstraint", "name", a.id)
 
+	latest := a.actual
+	if !diffs.HasDiff() {
+		log.V(2).Info("no field needs update", "name", a.id)
+	} else {
+		diffs.Object = updateOp.GetUnstructured()
+		structuredreporting.ReportDiff(ctx, diffs)
+
+		req := &orgpolicypb.UpdateCustomConstraintRequest{
+			CustomConstraint: desiredPb,
+		}
+		updated, err := a.gcpClient.UpdateCustomConstraint(ctx, req)
+		if err != nil {
+			return fmt.Errorf("updating CustomConstraint %s: %w", a.id, err)
+		}
+		log.V(2).Info("successfully updated CustomConstraint", "name", a.id)
+		latest = updated
+	}
+
+	return a.updateStatus(ctx, updateOp, latest)
+}
+
+func (a *CustomConstraintAdapter) updateStatus(ctx context.Context, op directbase.Operation, latest *orgpolicypb.CustomConstraint) error {
+	mapCtx := &direct.MapContext{}
 	status := &krmv1beta1.OrgPolicyCustomConstraintStatus{}
-	status.ObservedState = OrgPolicyCustomConstraintObservedState_FromProto(mapCtx, updated)
+	status.ObservedState = OrgPolicyCustomConstraintObservedState_FromProto(mapCtx, latest)
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
-	return updateOp.UpdateStatus(ctx, status, nil)
+	status.ExternalRef = direct.LazyPtr(a.id.String())
+	return op.UpdateStatus(ctx, status, nil)
+}
+
+func compareCustomConstraint(ctx context.Context, actual, desired *orgpolicypb.CustomConstraint) (*structuredreporting.Diff, error) {
+	maskedActual, err := mappers.OnlySpecFields(actual, OrgPolicyCustomConstraintSpec_FromProto, OrgPolicyCustomConstraintSpec_ToProto)
+	if err != nil {
+		return nil, err
+	}
+	if maskedActual == nil {
+		maskedActual = &orgpolicypb.CustomConstraint{}
+	}
+	clonedDesired := proto.CloneOf(desired)
+	if clonedDesired == nil {
+		clonedDesired = &orgpolicypb.CustomConstraint{}
+	}
+	maskedActual.Name = clonedDesired.Name
+
+	// method_types and resource_types have set semantics; sort cloned copies so ordering differences do not trigger spurious updates.
+	if len(maskedActual.MethodTypes) > 1 {
+		maskedActual.MethodTypes = slices.Clone(maskedActual.MethodTypes)
+		slices.Sort(maskedActual.MethodTypes)
+	}
+	if len(clonedDesired.MethodTypes) > 1 {
+		slices.Sort(clonedDesired.MethodTypes)
+	}
+	if len(maskedActual.ResourceTypes) > 1 {
+		maskedActual.ResourceTypes = slices.Clone(maskedActual.ResourceTypes)
+		slices.Sort(maskedActual.ResourceTypes)
+	}
+	if len(clonedDesired.ResourceTypes) > 1 {
+		slices.Sort(clonedDesired.ResourceTypes)
+	}
+
+	diffs, _, err := common.DiffForTopLevelFields(ctx, clonedDesired.ProtoReflect(), maskedActual.ProtoReflect())
+	if err != nil {
+		return nil, err
+	}
+	return diffs, nil
 }
 
 // Export maps the GCP object to a Config Connector resource `spec`.
