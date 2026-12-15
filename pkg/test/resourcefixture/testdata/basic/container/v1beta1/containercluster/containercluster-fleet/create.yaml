@@ -19,3 +19,6 @@ metadata:
 spec:
   location: us-west2
   initialNodeCount: 1
+  fleet:
+    projectRef:
+      external: ${projectId}
