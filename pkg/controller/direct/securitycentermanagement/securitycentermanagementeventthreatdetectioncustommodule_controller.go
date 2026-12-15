@@ -17,6 +17,7 @@ package securitycentermanagement
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	refs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/securitycentermanagement/v1alpha1"
@@ -91,7 +92,21 @@ func (m *modelEventThreatDetectionCustomModule) AdapterForObject(ctx context.Con
 }
 
 func (m *modelEventThreatDetectionCustomModule) AdapterForURL(ctx context.Context, url string) (directbase.Adapter, error) {
-	return nil, nil
+	if !strings.HasPrefix(url, "//securitycentermanagement.googleapis.com/") {
+		return nil, nil
+	}
+	id := &krm.SecurityCenterManagementEventThreatDetectionCustomModuleIdentity{}
+	if err := id.FromExternal(url); err != nil {
+		return nil, nil
+	}
+	gcpClient, err := m.client(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return &EventThreatDetectionCustomModuleAdapter{
+		id:        id,
+		gcpClient: gcpClient,
+	}, nil
 }
 
 type EventThreatDetectionCustomModuleAdapter struct {
@@ -110,6 +125,9 @@ var _ directbase.Adapter = &EventThreatDetectionCustomModuleAdapter{}
 func (a *EventThreatDetectionCustomModuleAdapter) Find(ctx context.Context) (bool, error) {
 	log := klog.FromContext(ctx)
 	log.V(2).Info("getting EventThreatDetectionCustomModule", "name", a.id)
+	if !a.id.HasIdentitySpecified() {
+		return false, nil
+	}
 
 	req := &securitycentermanagementpb.GetEventThreatDetectionCustomModuleRequest{Name: a.id.String()}
 	eventthreatdetectioncustommodulepb, err := a.gcpClient.GetEventThreatDetectionCustomModule(ctx, req)
@@ -124,7 +142,7 @@ func (a *EventThreatDetectionCustomModuleAdapter) Find(ctx context.Context) (boo
 	return true, nil
 }
 
-// Create creates the resource in GCP based on `spec` and update the Config Connector object `status` based on the GCP response.
+// Create creates the resource in GCP based on `spec` and update the Config Connector object `status` based on the GCP response.
 func (a *EventThreatDetectionCustomModuleAdapter) Create(ctx context.Context, createOp *directbase.CreateOperation) error {
 	log := klog.FromContext(ctx)
 	log.V(2).Info("creating EventThreatDetectionCustomModule", "name", a.id)
@@ -151,7 +169,12 @@ func (a *EventThreatDetectionCustomModuleAdapter) Create(ctx context.Context, cr
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
-	status.ExternalRef = direct.LazyPtr(created.GetName())
+	parsedID := &krm.SecurityCenterManagementEventThreatDetectionCustomModuleIdentity{}
+	if err := parsedID.FromExternal(created.Name); err != nil {
+		return err
+	}
+	a.id.EventThreatDetectionCustomModule = parsedID.EventThreatDetectionCustomModule
+	status.ExternalRef = direct.LazyPtr(a.id.String())
 	return createOp.UpdateStatus(ctx, status, nil)
 }
 

@@ -16,7 +16,23 @@ package v1alpha1
 
 import (
 	"testing"
+
+	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/identity"
 )
+
+func TestSecurityCenterManagementEventThreatDetectionCustomModuleIdentity_Conformance(t *testing.T) {
+	identity.AssertConformance(t, identity.ConformanceCase[SecurityCenterManagementEventThreatDetectionCustomModuleIdentity]{
+		SampleExternal:        "organizations/123456789/locations/global/eventThreatDetectionCustomModules/my-module",
+		WantHost:              "securitycentermanagement.googleapis.com",
+		WantParent:            "organizations/123456789/locations/global",
+		ExpectServerGenerated: true,
+		WantIdentity: &SecurityCenterManagementEventThreatDetectionCustomModuleIdentity{
+			Organization:                     "123456789",
+			Location:                         "global",
+			EventThreatDetectionCustomModule: "my-module",
+		},
+	})
+}
 
 func TestSecurityCenterManagementEventThreatDetectionCustomModuleIdentity_FromExternal(t *testing.T) {
 	tests := []struct {

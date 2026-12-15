@@ -26,8 +26,8 @@ import (
 )
 
 var (
-	_ identity.IdentityV2 = &SecurityCenterManagementEventThreatDetectionCustomModuleIdentity{}
-	_ identity.Resource   = &SecurityCenterManagementEventThreatDetectionCustomModule{}
+	_ identity.ServerGeneratedIdentity = &SecurityCenterManagementEventThreatDetectionCustomModuleIdentity{}
+	_ identity.Resource                = &SecurityCenterManagementEventThreatDetectionCustomModule{}
 )
 
 var SecurityCenterManagementEventThreatDetectionCustomModuleIdentityFormat = gcpurls.Template[SecurityCenterManagementEventThreatDetectionCustomModuleIdentity]("securitycentermanagement.googleapis.com", "organizations/{organization}/locations/{location}/eventThreatDetectionCustomModules/{eventThreatDetectionCustomModule}")
@@ -37,6 +37,10 @@ type SecurityCenterManagementEventThreatDetectionCustomModuleIdentity struct {
 	Organization                     string
 	Location                         string
 	EventThreatDetectionCustomModule string
+}
+
+func (i *SecurityCenterManagementEventThreatDetectionCustomModuleIdentity) HasIdentitySpecified() bool {
+	return i.EventThreatDetectionCustomModule != ""
 }
 
 func (i *SecurityCenterManagementEventThreatDetectionCustomModuleIdentity) String() string {
@@ -65,14 +69,19 @@ func (i *SecurityCenterManagementEventThreatDetectionCustomModuleIdentity) Host(
 }
 
 func getIdentityFromSecurityCenterManagementEventThreatDetectionCustomModuleSpec(ctx context.Context, reader client.Reader, obj *SecurityCenterManagementEventThreatDetectionCustomModule) (*SecurityCenterManagementEventThreatDetectionCustomModuleIdentity, error) {
-	resourceID, err := refs.GetResourceID(obj)
-	if err != nil {
-		return nil, fmt.Errorf("cannot resolve resource ID: %w", err)
-	}
+	resourceID := common.ValueOf(obj.Spec.ResourceID)
 
 	var organizationID string
 	if obj.Spec.OrganizationRef != nil {
 		org, err := refs.ResolveOrganization(ctx, reader, obj, obj.Spec.OrganizationRef)
+		if err != nil {
+			return nil, fmt.Errorf("cannot resolve organization: %w", err)
+		}
+		if org != nil {
+			organizationID = org.OrganizationID
+		}
+	} else {
+		org, err := refs.ResolveOrganizationFromAnnotation(ctx, reader, obj)
 		if err != nil {
 			return nil, fmt.Errorf("cannot resolve organization: %w", err)
 		}
@@ -84,13 +93,14 @@ func getIdentityFromSecurityCenterManagementEventThreatDetectionCustomModuleSpec
 		return nil, fmt.Errorf("cannot resolve organization ID")
 	}
 
-	if obj.Spec.Location == nil || *obj.Spec.Location == "" {
-		return nil, fmt.Errorf("spec.location is required")
+	location, err := refs.GetLocation(obj)
+	if err != nil {
+		return nil, fmt.Errorf("cannot resolve location: %w", err)
 	}
 
 	identity := &SecurityCenterManagementEventThreatDetectionCustomModuleIdentity{
 		Organization:                     organizationID,
-		Location:                         *obj.Spec.Location,
+		Location:                         location,
 		EventThreatDetectionCustomModule: resourceID,
 	}
 	return identity, nil
@@ -111,10 +121,13 @@ func (obj *SecurityCenterManagementEventThreatDetectionCustomModule) GetIdentity
 			return nil, err
 		}
 
-		if statusIdentity.Organization != specIdentity.Organization || statusIdentity.Location != specIdentity.Location {
-			return nil, fmt.Errorf("cannot change SecurityCenterManagementEventThreatDetectionCustomModule parent (old parent=%q, new parent=%q)", statusIdentity.ParentString(), specIdentity.ParentString())
+		if specIdentity.EventThreatDetectionCustomModule == "" {
+			specIdentity.EventThreatDetectionCustomModule = statusIdentity.EventThreatDetectionCustomModule
 		}
-		return statusIdentity, nil
+
+		if statusIdentity.String() != specIdentity.String() {
+			return nil, fmt.Errorf("cannot change SecurityCenterManagementEventThreatDetectionCustomModule identity (old=%q, new=%q)", statusIdentity.String(), specIdentity.String())
+		}
 	}
 
 	return specIdentity, nil
