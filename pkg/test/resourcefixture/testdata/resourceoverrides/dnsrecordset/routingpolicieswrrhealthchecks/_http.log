@@ -1,5 +1,5 @@
 # Phase: CREATE
-GET https://compute.googleapis.com/compute/v${changeId}/projects/${projectId}/global/networks/${networkID}?alt=json
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}?alt=json
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
@@ -29,13 +29,13 @@ X-Xss-Protection: 0
 
 ---
 
-POST https://compute.googleapis.com/compute/v${changeId}/projects/${projectId}/global/networks?alt=json
+POST https://compute.googleapis.com/compute/v1/projects/${projectId}/global/networks?alt=json
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
 {
   "autoCreateSubnetworks": false,
-  "description": "A test network for dns E${changeId}E",
+  "description": "A test network for dns E2E",
   "name": "${networkID}",
   "networkFirewallPolicyEnforcementOrder": "AFTER_CLASSIC_FIREWALL"
 }
@@ -52,22 +52,22 @@ X-Xss-Protection: 0
 
 {
   "id": "000000000000000000000",
-  "insertTime": "${changeId}0${changeId}4-04-0${changeId}T${changeId}${changeId}:${changeId}4:56.${changeId}${changeId}${changeId}456Z",
+  "insertTime": "2024-04-01T12:34:56.123456Z",
   "kind": "compute#operation",
-  "name": "operation-${changeId}7968577${changeId}9005-66${changeId}${changeId}b8aa6${changeId}70a-${changeId}6407cda-${changeId}6be485c",
+  "name": "${operationID}",
   "operationType": "insert",
   "progress": 0,
-  "selfLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/global/operations/operation-${changeId}7968577${changeId}9005-66${changeId}${changeId}b8aa6${changeId}70a-${changeId}6407cda-${changeId}6be485c",
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}",
   "startTime": "2024-04-01T12:34:56.123456Z",
   "status": "RUNNING",
   "targetId": "${networkID}",
-  "targetLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/global/networks/${networkID}",
+  "targetLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
   "user": "user@example.com"
 }
 
 ---
 
-GET https://compute.googleapis.com/compute/v${changeId}/projects/${projectId}/global/operations/${operationID}?alt=json&prettyPrint=false
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}?alt=json&prettyPrint=false
 User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
 200 OK
@@ -83,22 +83,22 @@ X-Xss-Protection: 0
 {
   "endTime": "2024-04-01T12:34:56.123456Z",
   "id": "000000000000000000000",
-  "insertTime": "${changeId}0${changeId}4-04-0${changeId}T${changeId}${changeId}:${changeId}4:56.${changeId}${changeId}${changeId}456Z",
+  "insertTime": "2024-04-01T12:34:56.123456Z",
   "kind": "compute#operation",
-  "name": "operation-${changeId}7968577${changeId}9005-66${changeId}${changeId}b8aa6${changeId}70a-${changeId}6407cda-${changeId}6be485c",
+  "name": "${operationID}",
   "operationType": "insert",
   "progress": 100,
-  "selfLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/global/operations/operation-${changeId}7968577${changeId}9005-66${changeId}${changeId}b8aa6${changeId}70a-${changeId}6407cda-${changeId}6be485c",
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}",
   "startTime": "2024-04-01T12:34:56.123456Z",
   "status": "DONE",
   "targetId": "${networkID}",
-  "targetLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/global/networks/${networkID}",
+  "targetLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
   "user": "user@example.com"
 }
 
 ---
 
-GET https://compute.googleapis.com/compute/v${changeId}/projects/${projectId}/global/networks/${networkID}?alt=json
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}?alt=json
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
@@ -114,19 +114,19 @@ X-Xss-Protection: 0
 
 {
   "autoCreateSubnetworks": false,
-  "creationTimestamp": "${changeId}0${changeId}4-04-0${changeId}T${changeId}${changeId}:${changeId}4:56.${changeId}${changeId}${changeId}456Z",
-  "description": "A test network for dns E${changeId}E",
+  "creationTimestamp": "2024-04-01T12:34:56.123456Z",
+  "description": "A test network for dns E2E",
   "id": "000000000000000000000",
   "kind": "compute#network",
   "name": "${networkID}",
   "networkFirewallPolicyEnforcementOrder": "AFTER_CLASSIC_FIREWALL",
-  "selfLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/global/networks/${networkID}",
-  "selfLinkWithId": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/global/networks/${networkID}"
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
+  "selfLinkWithId": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}"
 }
 
 ---
 
-GET https://compute.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/subnetworks/${subnetworkID}?alt=json
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}?alt=json
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
@@ -146,28 +146,28 @@ X-Xss-Protection: 0
     "errors": [
       {
         "domain": "global",
-        "message": "The resource 'projects/${projectId}/regions/us-central${changeId}/subnetworks/${subnetworkID}' was not found",
+        "message": "The resource 'projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}' was not found",
         "reason": "notFound"
       }
     ],
-    "message": "The resource 'projects/${projectId}/regions/us-central${changeId}/subnetworks/${subnetworkID}' was not found"
+    "message": "The resource 'projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}' was not found"
   }
 }
 
 ---
 
-POST https://compute.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/subnetworks?alt=json
+POST https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks?alt=json
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
 {
-  "ipCidrRange": "${changeId}0.${changeId}${changeId}8.0.0/${changeId}0",
+  "ipCidrRange": "10.128.0.0/20",
   "logConfig": {
     "enable": false
   },
   "name": "${subnetworkID}",
   "network": "projects/${projectId}/global/networks/${networkID}",
-  "region": "projects/${projectId}/global/regions/us-central${changeId}"
+  "region": "projects/${projectId}/global/regions/us-central1"
 }
 
 200 OK
@@ -182,23 +182,23 @@ X-Xss-Protection: 0
 
 {
   "id": "000000000000000000000",
-  "insertTime": "${changeId}0${changeId}4-04-0${changeId}T${changeId}${changeId}:${changeId}4:56.${changeId}${changeId}${changeId}456Z",
+  "insertTime": "2024-04-01T12:34:56.123456Z",
   "kind": "compute#operation",
-  "name": "operation-${changeId}79685774086${changeId}-66${changeId}${changeId}b8b5b${changeId}56a-85af8657-5775d69f",
+  "name": "${operationID}",
   "operationType": "insert",
   "progress": 0,
-  "region": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}",
-  "selfLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/operations/operation-${changeId}79685774086${changeId}-66${changeId}${changeId}b8b5b${changeId}56a-85af8657-5775d69f",
+  "region": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1",
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/operations/${operationID}",
   "startTime": "2024-04-01T12:34:56.123456Z",
   "status": "RUNNING",
   "targetId": "${subnetworkID}",
-  "targetLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/subnetworks/${subnetworkID}",
+  "targetLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}",
   "user": "user@example.com"
 }
 
 ---
 
-GET https://compute.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/operations/${operationID}?alt=json&prettyPrint=false
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/operations/${operationID}?alt=json&prettyPrint=false
 User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
 200 OK
@@ -214,23 +214,23 @@ X-Xss-Protection: 0
 {
   "endTime": "2024-04-01T12:34:56.123456Z",
   "id": "000000000000000000000",
-  "insertTime": "${changeId}0${changeId}4-04-0${changeId}T${changeId}${changeId}:${changeId}4:56.${changeId}${changeId}${changeId}456Z",
+  "insertTime": "2024-04-01T12:34:56.123456Z",
   "kind": "compute#operation",
-  "name": "operation-${changeId}79685774086${changeId}-66${changeId}${changeId}b8b5b${changeId}56a-85af8657-5775d69f",
+  "name": "${operationID}",
   "operationType": "insert",
   "progress": 100,
-  "region": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}",
-  "selfLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/operations/operation-${changeId}79685774086${changeId}-66${changeId}${changeId}b8b5b${changeId}56a-85af8657-5775d69f",
+  "region": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1",
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/operations/${operationID}",
   "startTime": "2024-04-01T12:34:56.123456Z",
   "status": "DONE",
   "targetId": "${subnetworkID}",
-  "targetLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/subnetworks/${subnetworkID}",
+  "targetLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}",
   "user": "user@example.com"
 }
 
 ---
 
-GET https://compute.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/subnetworks/${subnetworkID}?alt=json
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}?alt=json
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
@@ -246,29 +246,29 @@ X-Xss-Protection: 0
 
 {
   "allowSubnetCidrRoutesOverlap": false,
-  "creationTimestamp": "${changeId}0${changeId}4-04-0${changeId}T${changeId}${changeId}:${changeId}4:56.${changeId}${changeId}${changeId}456Z",
+  "creationTimestamp": "2024-04-01T12:34:56.123456Z",
   "enableFlowLogs": false,
-  "fingerprint": "abcdef0${changeId}${changeId}${changeId}A=",
-  "gatewayAddress": "${changeId}0.0.0.${changeId}",
+  "fingerprint": "abcdef0123A=",
+  "gatewayAddress": "10.0.0.1",
   "id": "000000000000000000000",
-  "ipCidrRange": "${changeId}0.${changeId}${changeId}8.0.0/${changeId}0",
+  "ipCidrRange": "10.128.0.0/20",
   "kind": "compute#subnetwork",
   "logConfig": {
     "enable": false
   },
   "name": "${subnetworkID}",
-  "network": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/global/networks/${networkID}",
+  "network": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
   "privateIpGoogleAccess": false,
   "privateIpv6GoogleAccess": "DISABLE_GOOGLE_ACCESS",
   "purpose": "PRIVATE",
-  "region": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}",
-  "selfLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/subnetworks/${subnetworkID}",
+  "region": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1",
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}",
   "stackType": "IPV4_ONLY"
 }
 
 ---
 
-GET https://compute.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/addresses/${addressID}?alt=json
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/addresses/${addressID}?alt=json
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
@@ -288,17 +288,17 @@ X-Xss-Protection: 0
     "errors": [
       {
         "domain": "global",
-        "message": "The resource 'projects/${projectId}/regions/us-central${changeId}/addresses/${addressID}' was not found",
+        "message": "The resource 'projects/${projectId}/regions/us-central1/addresses/${addressID}' was not found",
         "reason": "notFound"
       }
     ],
-    "message": "The resource 'projects/${projectId}/regions/us-central${changeId}/addresses/${addressID}' was not found"
+    "message": "The resource 'projects/${projectId}/regions/us-central1/addresses/${addressID}' was not found"
   }
 }
 
 ---
 
-POST https://compute.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/addresses?alt=json
+POST https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/addresses?alt=json
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
@@ -310,8 +310,8 @@ User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-confi
   },
   "name": "${addressID}",
   "purpose": "SHARED_LOADBALANCER_VIP",
-  "region": "projects/${projectId}/global/regions/us-central${changeId}",
-  "subnetwork": "projects/${projectId}/regions/us-central${changeId}/subnetworks/${subnetworkID}"
+  "region": "projects/${projectId}/global/regions/us-central1",
+  "subnetwork": "projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}"
 }
 
 200 OK
@@ -326,23 +326,23 @@ X-Xss-Protection: 0
 
 {
   "id": "000000000000000000000",
-  "insertTime": "${changeId}0${changeId}4-04-0${changeId}T${changeId}${changeId}:${changeId}4:56.${changeId}${changeId}${changeId}456Z",
+  "insertTime": "2024-04-01T12:34:56.123456Z",
   "kind": "compute#operation",
-  "name": "operation-${changeId}79685775${changeId}7${changeId}${changeId}-66${changeId}${changeId}b8c${changeId}0${changeId}fb4-60b${changeId}d${changeId}f${changeId}-50${changeId}e${changeId}${changeId}ed",
+  "name": "${operationID}",
   "operationType": "insert",
   "progress": 0,
-  "region": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}",
-  "selfLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/operations/operation-${changeId}79685775${changeId}7${changeId}${changeId}-66${changeId}${changeId}b8c${changeId}0${changeId}fb4-60b${changeId}d${changeId}f${changeId}-50${changeId}e${changeId}${changeId}ed",
+  "region": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1",
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/operations/${operationID}",
   "startTime": "2024-04-01T12:34:56.123456Z",
   "status": "RUNNING",
   "targetId": "${addressID}",
-  "targetLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/addresses/${addressID}",
+  "targetLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/addresses/${addressID}",
   "user": "user@example.com"
 }
 
 ---
 
-GET https://compute.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/operations/${operationID}?alt=json&prettyPrint=false
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/operations/${operationID}?alt=json&prettyPrint=false
 User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
 200 OK
@@ -358,23 +358,23 @@ X-Xss-Protection: 0
 {
   "endTime": "2024-04-01T12:34:56.123456Z",
   "id": "000000000000000000000",
-  "insertTime": "${changeId}0${changeId}4-04-0${changeId}T${changeId}${changeId}:${changeId}4:56.${changeId}${changeId}${changeId}456Z",
+  "insertTime": "2024-04-01T12:34:56.123456Z",
   "kind": "compute#operation",
-  "name": "operation-${changeId}79685775${changeId}7${changeId}${changeId}-66${changeId}${changeId}b8c${changeId}0${changeId}fb4-60b${changeId}d${changeId}f${changeId}-50${changeId}e${changeId}${changeId}ed",
+  "name": "${operationID}",
   "operationType": "insert",
   "progress": 100,
-  "region": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}",
-  "selfLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/operations/operation-${changeId}79685775${changeId}7${changeId}${changeId}-66${changeId}${changeId}b8c${changeId}0${changeId}fb4-60b${changeId}d${changeId}f${changeId}-50${changeId}e${changeId}${changeId}ed",
+  "region": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1",
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/operations/${operationID}",
   "startTime": "2024-04-01T12:34:56.123456Z",
   "status": "DONE",
   "targetId": "${addressID}",
-  "targetLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/addresses/${addressID}",
+  "targetLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/addresses/${addressID}",
   "user": "user@example.com"
 }
 
 ---
 
-GET https://compute.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/addresses/${addressID}?alt=json
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/addresses/${addressID}?alt=json
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
@@ -391,28 +391,28 @@ X-Xss-Protection: 0
 {
   "address": "8.8.8.8",
   "addressType": "INTERNAL",
-  "creationTimestamp": "${changeId}0${changeId}4-04-0${changeId}T${changeId}${changeId}:${changeId}4:56.${changeId}${changeId}${changeId}456Z",
+  "creationTimestamp": "2024-04-01T12:34:56.123456Z",
   "description": "",
   "id": "000000000000000000000",
   "kind": "compute#address",
-  "labelFingerprint": "abcdef0${changeId}${changeId}${changeId}A=",
+  "labelFingerprint": "abcdef0123A=",
   "name": "${addressID}",
   "networkTier": "PREMIUM",
   "purpose": "SHARED_LOADBALANCER_VIP",
-  "region": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}",
-  "selfLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/addresses/${addressID}",
+  "region": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1",
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/addresses/${addressID}",
   "status": "RESERVED",
-  "subnetwork": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/subnetworks/${subnetworkID}"
+  "subnetwork": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}"
 }
 
 ---
 
-POST https://compute.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/addresses/${addressID}/setLabels?alt=json
+POST https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/addresses/${addressID}/setLabels?alt=json
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
 {
-  "labelFingerprint": "abcdef0${changeId}${changeId}${changeId}A=",
+  "labelFingerprint": "abcdef0123A=",
   "labels": {
     "cnrm-test": "true",
     "managed-by-cnrm": "true"
@@ -432,23 +432,23 @@ X-Xss-Protection: 0
 {
   "endTime": "2024-04-01T12:34:56.123456Z",
   "id": "000000000000000000000",
-  "insertTime": "${changeId}0${changeId}4-04-0${changeId}T${changeId}${changeId}:${changeId}4:56.${changeId}${changeId}${changeId}456Z",
+  "insertTime": "2024-04-01T12:34:56.123456Z",
   "kind": "compute#operation",
-  "name": "operation-${changeId}79685776${changeId}${changeId}54-66${changeId}${changeId}b8cb${changeId}55d6-6c80765c-9${changeId}edf9${changeId}${changeId}",
+  "name": "${operationID}",
   "operationType": "setLabels",
   "progress": 100,
-  "region": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}",
-  "selfLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/operations/operation-${changeId}79685776${changeId}${changeId}54-66${changeId}${changeId}b8cb${changeId}55d6-6c80765c-9${changeId}edf9${changeId}${changeId}",
+  "region": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1",
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/operations/${operationID}",
   "startTime": "2024-04-01T12:34:56.123456Z",
   "status": "DONE",
   "targetId": "${addressID}",
-  "targetLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/addresses/${addressID}",
+  "targetLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/addresses/${addressID}",
   "user": "user@example.com"
 }
 
 ---
 
-GET https://compute.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/addresses/${addressID}?alt=json
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/addresses/${addressID}?alt=json
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
@@ -465,11 +465,11 @@ X-Xss-Protection: 0
 {
   "address": "8.8.8.8",
   "addressType": "INTERNAL",
-  "creationTimestamp": "${changeId}0${changeId}4-04-0${changeId}T${changeId}${changeId}:${changeId}4:56.${changeId}${changeId}${changeId}456Z",
+  "creationTimestamp": "2024-04-01T12:34:56.123456Z",
   "description": "",
   "id": "000000000000000000000",
   "kind": "compute#address",
-  "labelFingerprint": "abcdef0${changeId}${changeId}${changeId}A=",
+  "labelFingerprint": "abcdef0123A=",
   "labels": {
     "cnrm-test": "true",
     "managed-by-cnrm": "true"
@@ -477,15 +477,15 @@ X-Xss-Protection: 0
   "name": "${addressID}",
   "networkTier": "PREMIUM",
   "purpose": "SHARED_LOADBALANCER_VIP",
-  "region": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}",
-  "selfLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/addresses/${addressID}",
+  "region": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1",
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/addresses/${addressID}",
   "status": "RESERVED",
-  "subnetwork": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/subnetworks/${subnetworkID}"
+  "subnetwork": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}"
 }
 
 ---
 
-GET https://compute.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/healthChecks/${healthCheckID}?alt=json
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/healthChecks/${healthCheckID}?alt=json
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
@@ -505,17 +505,17 @@ X-Xss-Protection: 0
     "errors": [
       {
         "domain": "global",
-        "message": "The resource 'projects/${projectId}/regions/us-central${changeId}/healthChecks/${healthCheckID}' was not found",
+        "message": "The resource 'projects/${projectId}/regions/us-central1/healthChecks/${healthCheckID}' was not found",
         "reason": "notFound"
       }
     ],
-    "message": "The resource 'projects/${projectId}/regions/us-central${changeId}/healthChecks/${healthCheckID}' was not found"
+    "message": "The resource 'projects/${projectId}/regions/us-central1/healthChecks/${healthCheckID}' was not found"
   }
 }
 
 ---
 
-POST https://compute.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/healthChecks?alt=json
+POST https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/healthChecks?alt=json
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
@@ -528,7 +528,7 @@ User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-confi
     "requestPath": "/"
   },
   "name": "${healthCheckID}",
-  "region": "projects/${projectId}/global/regions/us-central${changeId}",
+  "region": "projects/${projectId}/global/regions/us-central1",
   "timeoutSec": 5,
   "type": "HTTP",
   "unhealthyThreshold": 2
@@ -546,23 +546,23 @@ X-Xss-Protection: 0
 
 {
   "id": "000000000000000000000",
-  "insertTime": "${changeId}0${changeId}4-04-0${changeId}T${changeId}${changeId}:${changeId}4:56.${changeId}${changeId}${changeId}456Z",
+  "insertTime": "2024-04-01T12:34:56.123456Z",
   "kind": "compute#operation",
-  "name": "operation-${changeId}796857764865-66${changeId}${changeId}b8cc967${changeId}5-${changeId}0${changeId}f098f-8e50${changeId}ab6",
+  "name": "${operationID}",
   "operationType": "insert",
   "progress": 0,
-  "region": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}",
-  "selfLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/operations/operation-${changeId}796857764865-66${changeId}${changeId}b8cc967${changeId}5-${changeId}0${changeId}f098f-8e50${changeId}ab6",
+  "region": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1",
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/operations/${operationID}",
   "startTime": "2024-04-01T12:34:56.123456Z",
   "status": "RUNNING",
   "targetId": "${healthCheckID}",
-  "targetLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/healthChecks/${healthCheckID}",
+  "targetLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/healthChecks/${healthCheckID}",
   "user": "user@example.com"
 }
 
 ---
 
-GET https://compute.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/operations/${operationID}?alt=json&prettyPrint=false
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/operations/${operationID}?alt=json&prettyPrint=false
 User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
 200 OK
@@ -578,23 +578,23 @@ X-Xss-Protection: 0
 {
   "endTime": "2024-04-01T12:34:56.123456Z",
   "id": "000000000000000000000",
-  "insertTime": "${changeId}0${changeId}4-04-0${changeId}T${changeId}${changeId}:${changeId}4:56.${changeId}${changeId}${changeId}456Z",
+  "insertTime": "2024-04-01T12:34:56.123456Z",
   "kind": "compute#operation",
-  "name": "operation-${changeId}796857764865-66${changeId}${changeId}b8cc967${changeId}5-${changeId}0${changeId}f098f-8e50${changeId}ab6",
+  "name": "${operationID}",
   "operationType": "insert",
   "progress": 100,
-  "region": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}",
-  "selfLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/operations/operation-${changeId}796857764865-66${changeId}${changeId}b8cc967${changeId}5-${changeId}0${changeId}f098f-8e50${changeId}ab6",
+  "region": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1",
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/operations/${operationID}",
   "startTime": "2024-04-01T12:34:56.123456Z",
   "status": "DONE",
   "targetId": "${healthCheckID}",
-  "targetLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/healthChecks/${healthCheckID}",
+  "targetLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/healthChecks/${healthCheckID}",
   "user": "user@example.com"
 }
 
 ---
 
-GET https://compute.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/healthChecks/${healthCheckID}?alt=json
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/healthChecks/${healthCheckID}?alt=json
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
@@ -610,7 +610,7 @@ X-Xss-Protection: 0
 
 {
   "checkIntervalSec": 5,
-  "creationTimestamp": "${changeId}0${changeId}4-04-0${changeId}T${changeId}${changeId}:${changeId}4:56.${changeId}${changeId}${changeId}456Z",
+  "creationTimestamp": "2024-04-01T12:34:56.123456Z",
   "healthyThreshold": 2,
   "httpHealthCheck": {
     "port": 80,
@@ -620,8 +620,8 @@ X-Xss-Protection: 0
   "id": "000000000000000000000",
   "kind": "compute#healthCheck",
   "name": "${healthCheckID}",
-  "region": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}",
-  "selfLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/healthChecks/${healthCheckID}",
+  "region": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1",
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/healthChecks/${healthCheckID}",
   "timeoutSec": 5,
   "type": "HTTP",
   "unhealthyThreshold": 2
@@ -629,7 +629,7 @@ X-Xss-Protection: 0
 
 ---
 
-GET https://compute.googleapis.com/compute/v${changeId}/projects/${projectId}/zones/us-central${changeId}-a/instanceGroups/${instanceGroupID}?alt=json&prettyPrint=false
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroups/${instanceGroupID}?alt=json&prettyPrint=false
 User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
 404 Not Found
@@ -648,23 +648,23 @@ X-Xss-Protection: 0
     "errors": [
       {
         "domain": "global",
-        "message": "The resource 'projects/${projectId}/zones/us-central${changeId}-a/instanceGroups/${instanceGroupID}' was not found",
+        "message": "The resource 'projects/${projectId}/zones/us-central1-a/instanceGroups/${instanceGroupID}' was not found",
         "reason": "notFound"
       }
     ],
-    "message": "The resource 'projects/${projectId}/zones/us-central${changeId}-a/instanceGroups/${instanceGroupID}' was not found"
+    "message": "The resource 'projects/${projectId}/zones/us-central1-a/instanceGroups/${instanceGroupID}' was not found"
   }
 }
 
 ---
 
-POST https://compute.googleapis.com/compute/v${changeId}/projects/${projectId}/zones/us-central${changeId}-a/instanceGroups?alt=json&prettyPrint=false
+POST https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroups?alt=json&prettyPrint=false
 Content-Type: application/json
 User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
 {
   "name": "${instanceGroupID}",
-  "network": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/global/networks/${networkID}"
+  "network": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}"
 }
 
 200 OK
@@ -679,23 +679,23 @@ X-Xss-Protection: 0
 
 {
   "id": "000000000000000000000",
-  "insertTime": "${changeId}0${changeId}4-04-0${changeId}T${changeId}${changeId}:${changeId}4:56.${changeId}${changeId}${changeId}456Z",
+  "insertTime": "2024-04-01T12:34:56.123456Z",
   "kind": "compute#operation",
-  "name": "operation-${changeId}79685777588${changeId}-66${changeId}${changeId}b8d7${changeId}84a${changeId}-b054af9c-ccc99558",
+  "name": "${operationID}",
   "operationType": "compute.instanceGroups.insert",
   "progress": 0,
-  "selfLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/zones/us-central${changeId}-a/operations/operation-${changeId}79685777588${changeId}-66${changeId}${changeId}b8d7${changeId}84a${changeId}-b054af9c-ccc99558",
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/operations/${operationID}",
   "startTime": "2024-04-01T12:34:56.123456Z",
   "status": "RUNNING",
   "targetId": "${instanceGroupID}",
-  "targetLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/zones/us-central${changeId}-a/instanceGroups/${instanceGroupID}",
+  "targetLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroups/${instanceGroupID}",
   "user": "user@example.com",
-  "zone": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/zones/us-central${changeId}-a"
+  "zone": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a"
 }
 
 ---
 
-GET https://compute.googleapis.com/compute/v${changeId}/projects/${projectId}/zones/us-central${changeId}-a/operations/${operationID}?alt=json&prettyPrint=false
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/operations/${operationID}?alt=json&prettyPrint=false
 User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
 200 OK
@@ -711,23 +711,23 @@ X-Xss-Protection: 0
 {
   "endTime": "2024-04-01T12:34:56.123456Z",
   "id": "000000000000000000000",
-  "insertTime": "${changeId}0${changeId}4-04-0${changeId}T${changeId}${changeId}:${changeId}4:56.${changeId}${changeId}${changeId}456Z",
+  "insertTime": "2024-04-01T12:34:56.123456Z",
   "kind": "compute#operation",
-  "name": "operation-${changeId}79685777588${changeId}-66${changeId}${changeId}b8d7${changeId}84a${changeId}-b054af9c-ccc99558",
+  "name": "${operationID}",
   "operationType": "compute.instanceGroups.insert",
   "progress": 100,
-  "selfLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/zones/us-central${changeId}-a/operations/operation-${changeId}79685777588${changeId}-66${changeId}${changeId}b8d7${changeId}84a${changeId}-b054af9c-ccc99558",
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/operations/${operationID}",
   "startTime": "2024-04-01T12:34:56.123456Z",
   "status": "DONE",
   "targetId": "${instanceGroupID}",
-  "targetLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/zones/us-central${changeId}-a/instanceGroups/${instanceGroupID}",
+  "targetLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroups/${instanceGroupID}",
   "user": "user@example.com",
-  "zone": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/zones/us-central${changeId}-a"
+  "zone": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a"
 }
 
 ---
 
-GET https://compute.googleapis.com/compute/v${changeId}/projects/${projectId}/zones/us-central${changeId}-a/instanceGroups/${instanceGroupID}?alt=json&prettyPrint=false
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroups/${instanceGroupID}?alt=json&prettyPrint=false
 User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
 200 OK
@@ -741,21 +741,21 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "creationTimestamp": "${changeId}0${changeId}4-04-0${changeId}T${changeId}${changeId}:${changeId}4:56.${changeId}${changeId}${changeId}456Z",
+  "creationTimestamp": "2024-04-01T12:34:56.123456Z",
   "description": "",
-  "fingerprint": "abcdef0${changeId}${changeId}${changeId}A=",
+  "fingerprint": "abcdef0123A=",
   "id": "000000000000000000000",
   "kind": "compute#instanceGroup",
   "name": "${instanceGroupID}",
-  "network": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/global/networks/${networkID}",
-  "selfLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/zones/us-central${changeId}-a/instanceGroups/${instanceGroupID}",
+  "network": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroups/${instanceGroupID}",
   "size": 0,
-  "zone": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/zones/us-central${changeId}-a"
+  "zone": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a"
 }
 
 ---
 
-POST https://compute.googleapis.com/compute/v${changeId}/projects/${projectId}/zones/us-central${changeId}-a/instanceGroups/${instanceGroupID}/listInstances?alt=json&prettyPrint=false
+POST https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroups/${instanceGroupID}/listInstances?alt=json&prettyPrint=false
 Content-Type: application/json
 User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
@@ -779,7 +779,7 @@ X-Xss-Protection: 0
 
 ---
 
-GET https://compute.googleapis.com/compute/v${changeId}/projects/${projectId}/zones/us-central${changeId}-a/instanceGroups/${instanceGroupID}?alt=json&prettyPrint=false
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroups/${instanceGroupID}?alt=json&prettyPrint=false
 User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
 200 OK
@@ -793,21 +793,21 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "creationTimestamp": "${changeId}0${changeId}4-04-0${changeId}T${changeId}${changeId}:${changeId}4:56.${changeId}${changeId}${changeId}456Z",
+  "creationTimestamp": "2024-04-01T12:34:56.123456Z",
   "description": "",
-  "fingerprint": "abcdef0${changeId}${changeId}${changeId}A=",
+  "fingerprint": "abcdef0123A=",
   "id": "000000000000000000000",
   "kind": "compute#instanceGroup",
   "name": "${instanceGroupID}",
-  "network": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/global/networks/${networkID}",
-  "selfLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/zones/us-central${changeId}-a/instanceGroups/${instanceGroupID}",
+  "network": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroups/${instanceGroupID}",
   "size": 0,
-  "zone": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/zones/us-central${changeId}-a"
+  "zone": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a"
 }
 
 ---
 
-POST https://compute.googleapis.com/compute/v${changeId}/projects/${projectId}/zones/us-central${changeId}-a/instanceGroups/${instanceGroupID}/listInstances?alt=json&prettyPrint=false
+POST https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroups/${instanceGroupID}/listInstances?alt=json&prettyPrint=false
 Content-Type: application/json
 User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
@@ -831,7 +831,7 @@ X-Xss-Protection: 0
 
 ---
 
-GET https://compute.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/backendServices/${backendServiceID}?alt=json
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/backendServices/${backendServiceID}?alt=json
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
@@ -851,17 +851,17 @@ X-Xss-Protection: 0
     "errors": [
       {
         "domain": "global",
-        "message": "The resource 'projects/${projectId}/regions/us-central${changeId}/backendServices/${backendServiceID}' was not found",
+        "message": "The resource 'projects/${projectId}/regions/us-central1/backendServices/${backendServiceID}' was not found",
         "reason": "notFound"
       }
     ],
-    "message": "The resource 'projects/${projectId}/regions/us-central${changeId}/backendServices/${backendServiceID}' was not found"
+    "message": "The resource 'projects/${projectId}/regions/us-central1/backendServices/${backendServiceID}' was not found"
   }
 }
 
 ---
 
-POST https://compute.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/backendServices?alt=json
+POST https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/backendServices?alt=json
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
@@ -869,14 +869,14 @@ User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-confi
   "backends": [
     {
       "balancingMode": "CONNECTION",
-      "group": "https://www.googleapis.com/compute/beta/projects/${projectId}/zones/us-central${changeId}-a/instanceGroups/${instanceGroupID}"
+      "group": "https://www.googleapis.com/compute/beta/projects/${projectId}/zones/us-central1-a/instanceGroups/${instanceGroupID}"
     }
   ],
   "connectionDraining": {
     "drainingTimeoutSec": 0
   },
   "healthChecks": [
-    "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/healthChecks/${healthCheckID}"
+    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/healthChecks/${healthCheckID}"
   ],
   "iap": {
     "enabled": false,
@@ -886,7 +886,7 @@ User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-confi
   "loadBalancingScheme": "INTERNAL",
   "name": "${backendServiceID}",
   "protocol": "TCP",
-  "region": "projects/${projectId}/global/regions/us-central${changeId}",
+  "region": "projects/${projectId}/global/regions/us-central1",
   "subsetting": {
     "policy": "NONE"
   }
@@ -904,23 +904,23 @@ X-Xss-Protection: 0
 
 {
   "id": "000000000000000000000",
-  "insertTime": "${changeId}0${changeId}4-04-0${changeId}T${changeId}${changeId}:${changeId}4:56.${changeId}${changeId}${changeId}456Z",
+  "insertTime": "2024-04-01T12:34:56.123456Z",
   "kind": "compute#operation",
-  "name": "operation-${changeId}796857787986-66${changeId}${changeId}b8e${changeId}a${changeId}${changeId}6b-4${changeId}d7${changeId}fa7-cb99e${changeId}${changeId}${changeId}",
+  "name": "${operationID}",
   "operationType": "insert",
   "progress": 0,
-  "region": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}",
-  "selfLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/operations/operation-${changeId}796857787986-66${changeId}${changeId}b8e${changeId}a${changeId}${changeId}6b-4${changeId}d7${changeId}fa7-cb99e${changeId}${changeId}${changeId}",
+  "region": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1",
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/operations/${operationID}",
   "startTime": "2024-04-01T12:34:56.123456Z",
   "status": "RUNNING",
   "targetId": "${backendServiceID}",
-  "targetLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/backendServices/${backendServiceID}",
+  "targetLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/backendServices/${backendServiceID}",
   "user": "user@example.com"
 }
 
 ---
 
-GET https://compute.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/operations/${operationID}?alt=json&prettyPrint=false
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/operations/${operationID}?alt=json&prettyPrint=false
 User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
 200 OK
@@ -936,23 +936,23 @@ X-Xss-Protection: 0
 {
   "endTime": "2024-04-01T12:34:56.123456Z",
   "id": "000000000000000000000",
-  "insertTime": "${changeId}0${changeId}4-04-0${changeId}T${changeId}${changeId}:${changeId}4:56.${changeId}${changeId}${changeId}456Z",
+  "insertTime": "2024-04-01T12:34:56.123456Z",
   "kind": "compute#operation",
-  "name": "operation-${changeId}796857787986-66${changeId}${changeId}b8e${changeId}a${changeId}${changeId}6b-4${changeId}d7${changeId}fa7-cb99e${changeId}${changeId}${changeId}",
+  "name": "${operationID}",
   "operationType": "insert",
   "progress": 100,
-  "region": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}",
-  "selfLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/operations/operation-${changeId}796857787986-66${changeId}${changeId}b8e${changeId}a${changeId}${changeId}6b-4${changeId}d7${changeId}fa7-cb99e${changeId}${changeId}${changeId}",
+  "region": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1",
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/operations/${operationID}",
   "startTime": "2024-04-01T12:34:56.123456Z",
   "status": "DONE",
   "targetId": "${backendServiceID}",
-  "targetLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/backendServices/${backendServiceID}",
+  "targetLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/backendServices/${backendServiceID}",
   "user": "user@example.com"
 }
 
 ---
 
-GET https://compute.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/backendServices/${backendServiceID}?alt=json
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/backendServices/${backendServiceID}?alt=json
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
@@ -970,30 +970,30 @@ X-Xss-Protection: 0
   "backends": [
     {
       "balancingMode": "CONNECTION",
-      "group": "https://www.googleapis.com/compute/beta/projects/${projectId}/zones/us-central${changeId}-a/instanceGroups/${instanceGroupID}"
+      "group": "https://www.googleapis.com/compute/beta/projects/${projectId}/zones/us-central1-a/instanceGroups/${instanceGroupID}"
     }
   ],
   "connectionDraining": {
     "drainingTimeoutSec": 0
   },
-  "creationTimestamp": "${changeId}0${changeId}4-04-0${changeId}T${changeId}${changeId}:${changeId}4:56.${changeId}${changeId}${changeId}456Z",
+  "creationTimestamp": "2024-04-01T12:34:56.123456Z",
   "description": "",
-  "fingerprint": "abcdef0${changeId}${changeId}${changeId}A=",
+  "fingerprint": "abcdef0123A=",
   "healthChecks": [
-    "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central${changeId}/healthChecks/${healthCheckID}"
+    "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/healthChecks/${healthCheckID}"
   ],
   "iap": {
     "enabled": false,
     "oauth2ClientId": "",
-    "oauth2ClientSecretSha256": "e${changeId}b0c44${changeId}98fc${changeId}c${changeId}49afbf4c8996fb9${changeId}4${changeId}7ae4${changeId}e4649b9${changeId}4ca49599${changeId}b785${changeId}b855"
+    "oauth2ClientSecretSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
   },
   "id": "000000000000000000000",
   "kind": "compute#backendService",
   "loadBalancingScheme": "INTERNAL",
   "name": "${backendServiceID}",
   "protocol": "TCP",
-  "region": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}",
-  "selfLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/backendServices/${backendServiceID}",
+  "region": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1",
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/backendServices/${backendServiceID}",
   "sessionAffinity": "NONE",
   "subsetting": {
     "policy": "NONE"
@@ -1003,7 +1003,7 @@ X-Xss-Protection: 0
 
 ---
 
-GET https://compute.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/forwardingRules/${forwardingRuleID}?alt=json
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/forwardingRules/${forwardingRuleID}?alt=json
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
@@ -1023,17 +1023,17 @@ X-Xss-Protection: 0
     "errors": [
       {
         "domain": "global",
-        "message": "The resource 'projects/${projectId}/regions/us-central${changeId}/forwardingRules/${forwardingRuleID}' was not found",
+        "message": "The resource 'projects/${projectId}/regions/us-central1/forwardingRules/${forwardingRuleID}' was not found",
         "reason": "notFound"
       }
     ],
-    "message": "The resource 'projects/${projectId}/regions/us-central${changeId}/forwardingRules/${forwardingRuleID}' was not found"
+    "message": "The resource 'projects/${projectId}/regions/us-central1/forwardingRules/${forwardingRuleID}' was not found"
   }
 }
 
 ---
 
-POST https://compute.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/forwardingRules?alt=json
+POST https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/forwardingRules?alt=json
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
@@ -1041,7 +1041,7 @@ User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-confi
   "IPAddress": "8.8.8.8",
   "IPProtocol": "TCP",
   "allowGlobalAccess": true,
-  "backendService": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/backendServices/${backendServiceID}",
+  "backendService": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/backendServices/${backendServiceID}",
   "labels": {
     "cnrm-test": "true",
     "managed-by-cnrm": "true"
@@ -1052,8 +1052,8 @@ User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-confi
   "ports": [
     "80"
   ],
-  "region": "projects/${projectId}/global/regions/us-central${changeId}",
-  "subnetwork": "projects/${projectId}/regions/us-central${changeId}/subnetworks/${subnetworkID}"
+  "region": "projects/${projectId}/global/regions/us-central1",
+  "subnetwork": "projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}"
 }
 
 200 OK
@@ -1068,23 +1068,23 @@ X-Xss-Protection: 0
 
 {
   "id": "000000000000000000000",
-  "insertTime": "${changeId}0${changeId}4-04-0${changeId}T${changeId}${changeId}:${changeId}4:56.${changeId}${changeId}${changeId}456Z",
+  "insertTime": "2024-04-01T12:34:56.123456Z",
   "kind": "compute#operation",
-  "name": "operation-${changeId}7968578000${changeId}0-66${changeId}${changeId}b8ee${changeId}f9c${changeId}-c87eadf${changeId}-9b${changeId}bede9",
+  "name": "${operationID}",
   "operationType": "insert",
   "progress": 0,
-  "region": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}",
-  "selfLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/operations/operation-${changeId}7968578000${changeId}0-66${changeId}${changeId}b8ee${changeId}f9c${changeId}-c87eadf${changeId}-9b${changeId}bede9",
+  "region": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1",
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/operations/${operationID}",
   "startTime": "2024-04-01T12:34:56.123456Z",
   "status": "RUNNING",
   "targetId": "${forwardingRuleID}",
-  "targetLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/forwardingRules/${forwardingRuleID}",
+  "targetLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/forwardingRules/${forwardingRuleID}",
   "user": "user@example.com"
 }
 
 ---
 
-GET https://compute.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/operations/${operationID}?alt=json&prettyPrint=false
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/operations/${operationID}?alt=json&prettyPrint=false
 User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
 200 OK
@@ -1100,23 +1100,23 @@ X-Xss-Protection: 0
 {
   "endTime": "2024-04-01T12:34:56.123456Z",
   "id": "000000000000000000000",
-  "insertTime": "${changeId}0${changeId}4-04-0${changeId}T${changeId}${changeId}:${changeId}4:56.${changeId}${changeId}${changeId}456Z",
+  "insertTime": "2024-04-01T12:34:56.123456Z",
   "kind": "compute#operation",
-  "name": "operation-${changeId}7968578000${changeId}0-66${changeId}${changeId}b8ee${changeId}f9c${changeId}-c87eadf${changeId}-9b${changeId}bede9",
+  "name": "${operationID}",
   "operationType": "insert",
   "progress": 100,
-  "region": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}",
-  "selfLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/operations/operation-${changeId}7968578000${changeId}0-66${changeId}${changeId}b8ee${changeId}f9c${changeId}-c87eadf${changeId}-9b${changeId}bede9",
+  "region": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1",
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/operations/${operationID}",
   "startTime": "2024-04-01T12:34:56.123456Z",
   "status": "DONE",
   "targetId": "${forwardingRuleID}",
-  "targetLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/forwardingRules/${forwardingRuleID}",
+  "targetLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/forwardingRules/${forwardingRuleID}",
   "user": "user@example.com"
 }
 
 ---
 
-GET https://compute.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/forwardingRules/${forwardingRuleID}?alt=json
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/forwardingRules/${forwardingRuleID}?alt=json
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
@@ -1135,34 +1135,34 @@ X-Xss-Protection: 0
   "IPProtocol": "TCP",
   "allowGlobalAccess": true,
   "attachedExtensions": [],
-  "backendService": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central${changeId}/backendServices/${backendServiceID}",
-  "creationTimestamp": "${changeId}0${changeId}4-04-0${changeId}T${changeId}${changeId}:${changeId}4:56.${changeId}${changeId}${changeId}456Z",
+  "backendService": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/backendServices/${backendServiceID}",
+  "creationTimestamp": "2024-04-01T12:34:56.123456Z",
   "description": "",
-  "fingerprint": "abcdef0${changeId}${changeId}${changeId}A=",
+  "fingerprint": "abcdef0123A=",
   "id": "000000000000000000000",
   "kind": "compute#forwardingRule",
-  "labelFingerprint": "abcdef0${changeId}${changeId}${changeId}A=",
+  "labelFingerprint": "abcdef0123A=",
   "loadBalancingScheme": "INTERNAL",
   "name": "${forwardingRuleID}",
-  "network": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/global/networks/${networkID}",
+  "network": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
   "networkTier": "PREMIUM",
   "ports": [
     "80"
   ],
-  "region": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}",
-  "selfLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/forwardingRules/${forwardingRuleID}",
-  "selfLinkWithId": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/forwardingRules/${forwardingRuleID}",
-  "subnetwork": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/subnetworks/${subnetworkID}"
+  "region": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1",
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/forwardingRules/${forwardingRuleID}",
+  "selfLinkWithId": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/forwardingRules/${forwardingRuleID}",
+  "subnetwork": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}"
 }
 
 ---
 
-POST https://compute.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/forwardingRules/${forwardingRuleID}/setLabels?alt=json
+POST https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/forwardingRules/${forwardingRuleID}/setLabels?alt=json
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
 {
-  "labelFingerprint": "abcdef0${changeId}${changeId}${changeId}A=",
+  "labelFingerprint": "abcdef0123A=",
   "labels": {
     "cnrm-test": "true",
     "managed-by-cnrm": "true"
@@ -1182,23 +1182,23 @@ X-Xss-Protection: 0
 {
   "endTime": "2024-04-01T12:34:56.123456Z",
   "id": "000000000000000000000",
-  "insertTime": "${changeId}0${changeId}4-04-0${changeId}T${changeId}${changeId}:${changeId}4:56.${changeId}${changeId}${changeId}456Z",
+  "insertTime": "2024-04-01T12:34:56.123456Z",
   "kind": "compute#operation",
-  "name": "operation-${changeId}7968578${changeId}${changeId}40${changeId}-66${changeId}${changeId}b90${changeId}8${changeId}875-${changeId}${changeId}5e5b${changeId}9-aa5599${changeId}f",
+  "name": "${operationID}",
   "operationType": "setLabels",
   "progress": 100,
-  "region": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}",
-  "selfLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/operations/operation-${changeId}7968578${changeId}${changeId}40${changeId}-66${changeId}${changeId}b90${changeId}8${changeId}875-${changeId}${changeId}5e5b${changeId}9-aa5599${changeId}f",
+  "region": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1",
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/operations/${operationID}",
   "startTime": "2024-04-01T12:34:56.123456Z",
   "status": "DONE",
   "targetId": "${forwardingRuleID}",
-  "targetLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/forwardingRules/${forwardingRuleID}",
+  "targetLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/forwardingRules/${forwardingRuleID}",
   "user": "user@example.com"
 }
 
 ---
 
-GET https://compute.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/forwardingRules/${forwardingRuleID}?alt=json
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/forwardingRules/${forwardingRuleID}?alt=json
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
@@ -1217,33 +1217,33 @@ X-Xss-Protection: 0
   "IPProtocol": "TCP",
   "allowGlobalAccess": true,
   "attachedExtensions": [],
-  "backendService": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central${changeId}/backendServices/${backendServiceID}",
-  "creationTimestamp": "${changeId}0${changeId}4-04-0${changeId}T${changeId}${changeId}:${changeId}4:56.${changeId}${changeId}${changeId}456Z",
+  "backendService": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/backendServices/${backendServiceID}",
+  "creationTimestamp": "2024-04-01T12:34:56.123456Z",
   "description": "",
-  "fingerprint": "abcdef0${changeId}${changeId}${changeId}A=",
+  "fingerprint": "abcdef0123A=",
   "id": "000000000000000000000",
   "kind": "compute#forwardingRule",
-  "labelFingerprint": "abcdef0${changeId}${changeId}${changeId}A=",
+  "labelFingerprint": "abcdef0123A=",
   "labels": {
     "cnrm-test": "true",
     "managed-by-cnrm": "true"
   },
   "loadBalancingScheme": "INTERNAL",
   "name": "${forwardingRuleID}",
-  "network": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/global/networks/${networkID}",
+  "network": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
   "networkTier": "PREMIUM",
   "ports": [
     "80"
   ],
-  "region": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}",
-  "selfLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/forwardingRules/${forwardingRuleID}",
-  "selfLinkWithId": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/forwardingRules/${forwardingRuleID}",
-  "subnetwork": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/subnetworks/${subnetworkID}"
+  "region": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1",
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/forwardingRules/${forwardingRuleID}",
+  "selfLinkWithId": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/forwardingRules/${forwardingRuleID}",
+  "subnetwork": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}"
 }
 
 ---
 
-GET https://dns.googleapis.com/dns/v${changeId}beta${changeId}/projects/${projectId}/managedZones/dnsmanagedzone-izqklrvkab6fo${changeId}q?alt=json
+GET https://dns.googleapis.com/dns/v1beta2/projects/${projectId}/managedZones/dnsmanagedzone-${uniqueId}?alt=json
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
@@ -1263,32 +1263,32 @@ X-Xss-Protection: 0
     "errors": [
       {
         "domain": "global",
-        "message": "The 'parameters.managedZone' resource named 'dnsmanagedzone-izqklrvkab6fo${changeId}q' does not exist.",
+        "message": "The 'parameters.managedZone' resource named 'dnsmanagedzone-${uniqueId}' does not exist.",
         "reason": "notFound"
       }
     ],
-    "message": "The 'parameters.managedZone' resource named 'dnsmanagedzone-izqklrvkab6fo${changeId}q' does not exist."
+    "message": "The 'parameters.managedZone' resource named 'dnsmanagedzone-${uniqueId}' does not exist."
   }
 }
 
 ---
 
-POST https://dns.googleapis.com/dns/v${changeId}beta${changeId}/projects/${projectId}/managedZones?alt=json
+POST https://dns.googleapis.com/dns/v1beta2/projects/${projectId}/managedZones?alt=json
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
 {
   "description": "Managed by Config Connector",
-  "dnsName": "cnrm-dns-example-izqklrvkab6fo${changeId}q.com.",
+  "dnsName": "cnrm-dns-example-${uniqueId}.com.",
   "labels": {
     "cnrm-test": "true",
     "managed-by-cnrm": "true"
   },
-  "name": "dnsmanagedzone-izqklrvkab6fo${changeId}q",
+  "name": "dnsmanagedzone-${uniqueId}",
   "privateVisibilityConfig": {
     "networks": [
       {
-        "networkUrl": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/global/networks/${networkID}"
+        "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}"
       }
     ]
   },
@@ -1311,14 +1311,14 @@ X-Xss-Protection: 0
   },
   "creationTime": "2024-04-01T12:34:56.123456Z",
   "description": "Managed by Config Connector",
-  "dnsName": "cnrm-dns-example-izqklrvkab6fo${changeId}q.com.",
+  "dnsName": "cnrm-dns-example-${uniqueId}.com.",
   "id": "000000000000000000000",
   "kind": "dns#managedZone",
   "labels": {
     "cnrm-test": "true",
     "managed-by-cnrm": "true"
   },
-  "name": "dnsmanagedzone-izqklrvkab6fo${changeId}q",
+  "name": "dnsmanagedzone-${uniqueId}",
   "nameServers": [
     "ns-cloud-a1.googledomains.com.",
     "ns-cloud-a2.googledomains.com.",
@@ -1331,7 +1331,7 @@ X-Xss-Protection: 0
     "networks": [
       {
         "kind": "dns#managedZonePrivateVisibilityConfigNetwork",
-        "networkUrl": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/global/networks/${networkID}"
+        "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}"
       }
     ]
   },
@@ -1340,7 +1340,7 @@ X-Xss-Protection: 0
 
 ---
 
-GET https://dns.googleapis.com/dns/v${changeId}beta${changeId}/projects/${projectId}/managedZones/dnsmanagedzone-izqklrvkab6fo${changeId}q?alt=json
+GET https://dns.googleapis.com/dns/v1beta2/projects/${projectId}/managedZones/dnsmanagedzone-${uniqueId}?alt=json
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
@@ -1360,14 +1360,14 @@ X-Xss-Protection: 0
   },
   "creationTime": "2024-04-01T12:34:56.123456Z",
   "description": "Managed by Config Connector",
-  "dnsName": "cnrm-dns-example-izqklrvkab6fo${changeId}q.com.",
+  "dnsName": "cnrm-dns-example-${uniqueId}.com.",
   "id": "000000000000000000000",
   "kind": "dns#managedZone",
   "labels": {
     "cnrm-test": "true",
     "managed-by-cnrm": "true"
   },
-  "name": "dnsmanagedzone-izqklrvkab6fo${changeId}q",
+  "name": "dnsmanagedzone-${uniqueId}",
   "nameServers": [
     "ns-cloud-a1.googledomains.com.",
     "ns-cloud-a2.googledomains.com.",
@@ -1380,7 +1380,7 @@ X-Xss-Protection: 0
     "networks": [
       {
         "kind": "dns#managedZonePrivateVisibilityConfigNetwork",
-        "networkUrl": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/global/networks/${networkID}"
+        "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}"
       }
     ]
   },
@@ -1389,7 +1389,7 @@ X-Xss-Protection: 0
 
 ---
 
-GET https://dns.googleapis.com/dns/v${changeId}/projects/${projectId}/managedZones/dnsmanagedzone-izqklrvkab6fo${changeId}q/rrsets?alt=json&name=cnrm-dns-example-izqklrvkab6fo${changeId}q.com.&prettyPrint=false&type=A
+GET https://dns.googleapis.com/dns/v1/projects/${projectId}/managedZones/dnsmanagedzone-${uniqueId}/rrsets?alt=json&name=cnrm-dns-example-${uniqueId}.com.&prettyPrint=false&type=A
 User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
 200 OK
@@ -1409,7 +1409,7 @@ X-Xss-Protection: 0
 
 ---
 
-GET https://dns.googleapis.com/dns/v${changeId}/projects/${projectId}/managedZones/dnsmanagedzone-izqklrvkab6fo${changeId}q/rrsets?alt=json&prettyPrint=false
+GET https://dns.googleapis.com/dns/v1/projects/${projectId}/managedZones/dnsmanagedzone-${uniqueId}/rrsets?alt=json&prettyPrint=false
 User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
 200 OK
@@ -1427,7 +1427,7 @@ X-Xss-Protection: 0
   "rrsets": [
     {
       "kind": "dns#resourceRecordSet",
-      "name": "cnrm-dns-example-izqklrvkab6fo${changeId}q.com.",
+      "name": "cnrm-dns-example-${uniqueId}.com.",
       "rrdatas": [
         "ns-gcp-private.googledomains.com."
       ],
@@ -1437,9 +1437,9 @@ X-Xss-Protection: 0
     },
     {
       "kind": "dns#resourceRecordSet",
-      "name": "cnrm-dns-example-izqklrvkab6fo${changeId}q.com.",
+      "name": "cnrm-dns-example-${uniqueId}.com.",
       "rrdatas": [
-        "ns-gcp-private.googledomains.com. cloud-dns-hostmaster.google.com. ${changeId} ${changeId}${changeId}600 ${changeId}600 ${changeId}59${changeId}00 ${changeId}00"
+        "ns-gcp-private.googledomains.com. cloud-dns-hostmaster.google.com. 1 21600 3600 259200 300"
       ],
       "signatureRrdatas": [],
       "ttl": 21600,
@@ -1450,21 +1450,21 @@ X-Xss-Protection: 0
 
 ---
 
-POST https://dns.googleapis.com/dns/v${changeId}/projects/${projectId}/managedZones/dnsmanagedzone-izqklrvkab6fo${changeId}q/changes?alt=json&prettyPrint=false
+POST https://dns.googleapis.com/dns/v1/projects/${projectId}/managedZones/dnsmanagedzone-${uniqueId}/changes?alt=json&prettyPrint=false
 Content-Type: application/json
 User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
 {
   "additions": [
     {
-      "name": "cnrm-dns-example-izqklrvkab6fo${changeId}q.com.",
+      "name": "cnrm-dns-example-${uniqueId}.com.",
       "routingPolicy": {
         "wrr": {
           "items": [
             {
               "rrdatas": [
-                "${changeId}.${changeId}.${changeId}.4",
-                "${changeId}.${changeId}.${changeId}.5"
+                "1.2.3.4",
+                "1.2.3.5"
               ],
               "weight": 0.5
             },
@@ -1472,13 +1472,13 @@ User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/Goog
               "healthCheckedTargets": {
                 "internalLoadBalancers": [
                   {
-                    "ipAddress": "${changeId}0.${changeId}${changeId}8.0.${changeId}",
+                    "ipAddress": "10.128.0.2",
                     "ipProtocol": "tcp",
                     "loadBalancerType": "regionalL4ilb",
-                    "networkUrl": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/global/networks/${networkID}",
+                    "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
                     "port": "80",
                     "project": "${projectId}",
-                    "region": "us-central${changeId}"
+                    "region": "us-central1"
                   }
                 ]
               },
@@ -1507,7 +1507,7 @@ X-Xss-Protection: 0
   "additions": [
     {
       "kind": "dns#resourceRecordSet",
-      "name": "cnrm-dns-example-izqklrvkab6fo${changeId}q.com.",
+      "name": "cnrm-dns-example-${uniqueId}.com.",
       "routingPolicy": {
         "kind": "dns#rRSetRoutingPolicy",
         "wrr": {
@@ -1515,8 +1515,8 @@ X-Xss-Protection: 0
             {
               "kind": "dns#rRSetRoutingPolicyWrrPolicyWrrPolicyItem",
               "rrdatas": [
-                "${changeId}.${changeId}.${changeId}.4",
-                "${changeId}.${changeId}.${changeId}.5"
+                "1.2.3.4",
+                "1.2.3.5"
               ],
               "signatureRrdatas": [],
               "weight": 0.5
@@ -1526,14 +1526,14 @@ X-Xss-Protection: 0
                 "externalEndpoints": [],
                 "internalLoadBalancers": [
                   {
-                    "ipAddress": "${changeId}0.${changeId}${changeId}8.0.${changeId}",
+                    "ipAddress": "10.128.0.2",
                     "ipProtocol": "tcp",
                     "kind": "dns#rRSetRoutingPolicyLoadBalancerTarget",
                     "loadBalancerType": "regionalL4ilb",
-                    "networkUrl": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/global/networks/${networkID}",
+                    "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
                     "port": "80",
                     "project": "${projectId}",
-                    "region": "us-central${changeId}"
+                    "region": "us-central1"
                   }
                 ]
               },
@@ -1553,7 +1553,7 @@ X-Xss-Protection: 0
     }
   ],
   "deletions": [],
-  "id": "000000000000000000000",
+  "id": "${changeId}",
   "kind": "dns#change",
   "startTime": "2024-04-01T12:34:56.123456Z",
   "status": "pending"
@@ -1561,7 +1561,7 @@ X-Xss-Protection: 0
 
 ---
 
-GET https://dns.googleapis.com/dns/v${changeId}/projects/${projectId}/managedZones/dnsmanagedzone-izqklrvkab6fo${changeId}q/changes/${changeId}?alt=json&prettyPrint=false
+GET https://dns.googleapis.com/dns/v1/projects/${projectId}/managedZones/dnsmanagedzone-${uniqueId}/changes/?alt=json&prettyPrint=false
 User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
 200 OK
@@ -1578,7 +1578,7 @@ X-Xss-Protection: 0
   "additions": [
     {
       "kind": "dns#resourceRecordSet",
-      "name": "cnrm-dns-example-izqklrvkab6fo${changeId}q.com.",
+      "name": "cnrm-dns-example-${uniqueId}.com.",
       "routingPolicy": {
         "kind": "dns#rRSetRoutingPolicy",
         "wrr": {
@@ -1586,8 +1586,8 @@ X-Xss-Protection: 0
             {
               "kind": "dns#rRSetRoutingPolicyWrrPolicyWrrPolicyItem",
               "rrdatas": [
-                "${changeId}.${changeId}.${changeId}.4",
-                "${changeId}.${changeId}.${changeId}.5"
+                "1.2.3.4",
+                "1.2.3.5"
               ],
               "signatureRrdatas": [],
               "weight": 0.5
@@ -1597,14 +1597,14 @@ X-Xss-Protection: 0
                 "externalEndpoints": [],
                 "internalLoadBalancers": [
                   {
-                    "ipAddress": "${changeId}0.${changeId}${changeId}8.0.${changeId}",
+                    "ipAddress": "10.128.0.2",
                     "ipProtocol": "tcp",
                     "kind": "dns#rRSetRoutingPolicyLoadBalancerTarget",
                     "loadBalancerType": "regionalL4ilb",
-                    "networkUrl": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/global/networks/${networkID}",
+                    "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
                     "port": "80",
                     "project": "${projectId}",
-                    "region": "us-central${changeId}"
+                    "region": "us-central1"
                   }
                 ]
               },
@@ -1624,7 +1624,7 @@ X-Xss-Protection: 0
     }
   ],
   "deletions": [],
-  "id": "000000000000000000000",
+  "id": "${changeId}",
   "kind": "dns#change",
   "startTime": "2024-04-01T12:34:56.123456Z",
   "status": "pending"
@@ -1632,7 +1632,7 @@ X-Xss-Protection: 0
 
 ---
 
-GET https://dns.googleapis.com/dns/v${changeId}/projects/${projectId}/managedZones/dnsmanagedzone-izqklrvkab6fo${changeId}q/changes/${changeId}?alt=json&prettyPrint=false
+GET https://dns.googleapis.com/dns/v1/projects/${projectId}/managedZones/dnsmanagedzone-${uniqueId}/changes/?alt=json&prettyPrint=false
 User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
 200 OK
@@ -1649,7 +1649,7 @@ X-Xss-Protection: 0
   "additions": [
     {
       "kind": "dns#resourceRecordSet",
-      "name": "cnrm-dns-example-izqklrvkab6fo${changeId}q.com.",
+      "name": "cnrm-dns-example-${uniqueId}.com.",
       "routingPolicy": {
         "kind": "dns#rRSetRoutingPolicy",
         "wrr": {
@@ -1657,8 +1657,8 @@ X-Xss-Protection: 0
             {
               "kind": "dns#rRSetRoutingPolicyWrrPolicyWrrPolicyItem",
               "rrdatas": [
-                "${changeId}.${changeId}.${changeId}.4",
-                "${changeId}.${changeId}.${changeId}.5"
+                "1.2.3.4",
+                "1.2.3.5"
               ],
               "signatureRrdatas": [],
               "weight": 0.5
@@ -1668,14 +1668,14 @@ X-Xss-Protection: 0
                 "externalEndpoints": [],
                 "internalLoadBalancers": [
                   {
-                    "ipAddress": "${changeId}0.${changeId}${changeId}8.0.${changeId}",
+                    "ipAddress": "10.128.0.2",
                     "ipProtocol": "tcp",
                     "kind": "dns#rRSetRoutingPolicyLoadBalancerTarget",
                     "loadBalancerType": "regionalL4ilb",
-                    "networkUrl": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/global/networks/${networkID}",
+                    "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
                     "port": "80",
                     "project": "${projectId}",
-                    "region": "us-central${changeId}"
+                    "region": "us-central1"
                   }
                 ]
               },
@@ -1695,7 +1695,7 @@ X-Xss-Protection: 0
     }
   ],
   "deletions": [],
-  "id": "000000000000000000000",
+  "id": "${changeId}",
   "kind": "dns#change",
   "startTime": "2024-04-01T12:34:56.123456Z",
   "status": "done"
@@ -1703,7 +1703,7 @@ X-Xss-Protection: 0
 
 ---
 
-GET https://dns.googleapis.com/dns/v${changeId}/projects/${projectId}/managedZones/dnsmanagedzone-izqklrvkab6fo${changeId}q/rrsets?alt=json&name=cnrm-dns-example-izqklrvkab6fo${changeId}q.com.&prettyPrint=false&type=A
+GET https://dns.googleapis.com/dns/v1/projects/${projectId}/managedZones/dnsmanagedzone-${uniqueId}/rrsets?alt=json&name=cnrm-dns-example-${uniqueId}.com.&prettyPrint=false&type=A
 User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
 200 OK
@@ -1721,7 +1721,7 @@ X-Xss-Protection: 0
   "rrsets": [
     {
       "kind": "dns#resourceRecordSet",
-      "name": "cnrm-dns-example-izqklrvkab6fo${changeId}q.com.",
+      "name": "cnrm-dns-example-${uniqueId}.com.",
       "routingPolicy": {
         "kind": "dns#rRSetRoutingPolicy",
         "wrr": {
@@ -1729,8 +1729,8 @@ X-Xss-Protection: 0
             {
               "kind": "dns#rRSetRoutingPolicyWrrPolicyWrrPolicyItem",
               "rrdatas": [
-                "${changeId}.${changeId}.${changeId}.4",
-                "${changeId}.${changeId}.${changeId}.5"
+                "1.2.3.4",
+                "1.2.3.5"
               ],
               "signatureRrdatas": [],
               "weight": 0.5
@@ -1740,14 +1740,14 @@ X-Xss-Protection: 0
                 "externalEndpoints": [],
                 "internalLoadBalancers": [
                   {
-                    "ipAddress": "${changeId}0.${changeId}${changeId}8.0.${changeId}",
+                    "ipAddress": "10.128.0.2",
                     "ipProtocol": "tcp",
                     "kind": "dns#rRSetRoutingPolicyLoadBalancerTarget",
                     "loadBalancerType": "regionalL4ilb",
-                    "networkUrl": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/global/networks/${networkID}",
+                    "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
                     "port": "80",
                     "project": "${projectId}",
-                    "region": "us-central${changeId}"
+                    "region": "us-central1"
                   }
                 ]
               },
@@ -1771,21 +1771,21 @@ X-Xss-Protection: 0
 ---
 
 # Phase: UPDATE
-POST https://dns.googleapis.com/dns/v${changeId}/projects/${projectId}/managedZones/dnsmanagedzone-izqklrvkab6fo${changeId}q/changes?alt=json&prettyPrint=false
+POST https://dns.googleapis.com/dns/v1/projects/${projectId}/managedZones/dnsmanagedzone-${uniqueId}/changes?alt=json&prettyPrint=false
 Content-Type: application/json
 User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
 {
   "additions": [
     {
-      "name": "cnrm-dns-example-izqklrvkab6fo${changeId}q.com.",
+      "name": "cnrm-dns-example-${uniqueId}.com.",
       "routingPolicy": {
         "wrr": {
           "items": [
             {
               "rrdatas": [
-                "${changeId}.${changeId}.${changeId}.6",
-                "${changeId}.${changeId}.${changeId}.7"
+                "1.2.3.6",
+                "1.2.3.7"
               ],
               "weight": 0.5
             },
@@ -1793,13 +1793,13 @@ User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/Goog
               "healthCheckedTargets": {
                 "internalLoadBalancers": [
                   {
-                    "ipAddress": "${changeId}0.${changeId}${changeId}8.0.${changeId}",
+                    "ipAddress": "10.128.0.2",
                     "ipProtocol": "tcp",
                     "loadBalancerType": "regionalL4ilb",
-                    "networkUrl": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/global/networks/${networkID}",
+                    "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
                     "port": "80",
                     "project": "${projectId}",
-                    "region": "us-central${changeId}"
+                    "region": "us-central1"
                   }
                 ]
               },
@@ -1809,13 +1809,13 @@ User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/Goog
               "healthCheckedTargets": {
                 "internalLoadBalancers": [
                   {
-                    "ipAddress": "${changeId}0.${changeId}${changeId}8.0.${changeId}",
+                    "ipAddress": "10.128.0.2",
                     "ipProtocol": "tcp",
                     "loadBalancerType": "regionalL4ilb",
-                    "networkUrl": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/global/networks/${networkID}",
+                    "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
                     "port": "80",
                     "project": "${projectId}",
-                    "region": "us-central${changeId}"
+                    "region": "us-central1"
                   }
                 ]
               },
@@ -1830,14 +1830,14 @@ User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/Goog
   ],
   "deletions": [
     {
-      "name": "cnrm-dns-example-izqklrvkab6fo${changeId}q.com.",
+      "name": "cnrm-dns-example-${uniqueId}.com.",
       "routingPolicy": {
         "wrr": {
           "items": [
             {
               "rrdatas": [
-                "${changeId}.${changeId}.${changeId}.4",
-                "${changeId}.${changeId}.${changeId}.5"
+                "1.2.3.4",
+                "1.2.3.5"
               ],
               "weight": 0.5
             },
@@ -1845,13 +1845,13 @@ User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/Goog
               "healthCheckedTargets": {
                 "internalLoadBalancers": [
                   {
-                    "ipAddress": "${changeId}0.${changeId}${changeId}8.0.${changeId}",
+                    "ipAddress": "10.128.0.2",
                     "ipProtocol": "tcp",
                     "loadBalancerType": "regionalL4ilb",
-                    "networkUrl": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/global/networks/${networkID}",
+                    "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
                     "port": "80",
                     "project": "${projectId}",
-                    "region": "us-central${changeId}"
+                    "region": "us-central1"
                   }
                 ]
               },
@@ -1880,7 +1880,7 @@ X-Xss-Protection: 0
   "additions": [
     {
       "kind": "dns#resourceRecordSet",
-      "name": "cnrm-dns-example-izqklrvkab6fo${changeId}q.com.",
+      "name": "cnrm-dns-example-${uniqueId}.com.",
       "routingPolicy": {
         "kind": "dns#rRSetRoutingPolicy",
         "wrr": {
@@ -1888,8 +1888,8 @@ X-Xss-Protection: 0
             {
               "kind": "dns#rRSetRoutingPolicyWrrPolicyWrrPolicyItem",
               "rrdatas": [
-                "${changeId}.${changeId}.${changeId}.6",
-                "${changeId}.${changeId}.${changeId}.7"
+                "1.2.3.6",
+                "1.2.3.7"
               ],
               "signatureRrdatas": [],
               "weight": 0.5
@@ -1899,14 +1899,14 @@ X-Xss-Protection: 0
                 "externalEndpoints": [],
                 "internalLoadBalancers": [
                   {
-                    "ipAddress": "${changeId}0.${changeId}${changeId}8.0.${changeId}",
+                    "ipAddress": "10.128.0.2",
                     "ipProtocol": "tcp",
                     "kind": "dns#rRSetRoutingPolicyLoadBalancerTarget",
                     "loadBalancerType": "regionalL4ilb",
-                    "networkUrl": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/global/networks/${networkID}",
+                    "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
                     "port": "80",
                     "project": "${projectId}",
-                    "region": "us-central${changeId}"
+                    "region": "us-central1"
                   }
                 ]
               },
@@ -1920,14 +1920,14 @@ X-Xss-Protection: 0
                 "externalEndpoints": [],
                 "internalLoadBalancers": [
                   {
-                    "ipAddress": "${changeId}0.${changeId}${changeId}8.0.${changeId}",
+                    "ipAddress": "10.128.0.2",
                     "ipProtocol": "tcp",
                     "kind": "dns#rRSetRoutingPolicyLoadBalancerTarget",
                     "loadBalancerType": "regionalL4ilb",
-                    "networkUrl": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/global/networks/${networkID}",
+                    "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
                     "port": "80",
                     "project": "${projectId}",
-                    "region": "us-central${changeId}"
+                    "region": "us-central1"
                   }
                 ]
               },
@@ -1949,7 +1949,7 @@ X-Xss-Protection: 0
   "deletions": [
     {
       "kind": "dns#resourceRecordSet",
-      "name": "cnrm-dns-example-izqklrvkab6fo${changeId}q.com.",
+      "name": "cnrm-dns-example-${uniqueId}.com.",
       "routingPolicy": {
         "kind": "dns#rRSetRoutingPolicy",
         "wrr": {
@@ -1957,8 +1957,8 @@ X-Xss-Protection: 0
             {
               "kind": "dns#rRSetRoutingPolicyWrrPolicyWrrPolicyItem",
               "rrdatas": [
-                "${changeId}.${changeId}.${changeId}.4",
-                "${changeId}.${changeId}.${changeId}.5"
+                "1.2.3.4",
+                "1.2.3.5"
               ],
               "signatureRrdatas": [],
               "weight": 0.5
@@ -1968,14 +1968,14 @@ X-Xss-Protection: 0
                 "externalEndpoints": [],
                 "internalLoadBalancers": [
                   {
-                    "ipAddress": "${changeId}0.${changeId}${changeId}8.0.${changeId}",
+                    "ipAddress": "10.128.0.2",
                     "ipProtocol": "tcp",
                     "kind": "dns#rRSetRoutingPolicyLoadBalancerTarget",
                     "loadBalancerType": "regionalL4ilb",
-                    "networkUrl": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/global/networks/${networkID}",
+                    "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
                     "port": "80",
                     "project": "${projectId}",
-                    "region": "us-central${changeId}"
+                    "region": "us-central1"
                   }
                 ]
               },
@@ -1994,7 +1994,7 @@ X-Xss-Protection: 0
       "type": "A"
     }
   ],
-  "id": "000000000000000000000",
+  "id": "${changeId}",
   "kind": "dns#change",
   "startTime": "2024-04-01T12:34:56.123456Z",
   "status": "pending"
@@ -2002,7 +2002,7 @@ X-Xss-Protection: 0
 
 ---
 
-GET https://dns.googleapis.com/dns/v${changeId}/projects/${projectId}/managedZones/dnsmanagedzone-izqklrvkab6fo${changeId}q/changes/${changeId}?alt=json&prettyPrint=false
+GET https://dns.googleapis.com/dns/v1/projects/${projectId}/managedZones/dnsmanagedzone-${uniqueId}/changes/?alt=json&prettyPrint=false
 User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
 200 OK
@@ -2019,7 +2019,7 @@ X-Xss-Protection: 0
   "additions": [
     {
       "kind": "dns#resourceRecordSet",
-      "name": "cnrm-dns-example-izqklrvkab6fo${changeId}q.com.",
+      "name": "cnrm-dns-example-${uniqueId}.com.",
       "routingPolicy": {
         "kind": "dns#rRSetRoutingPolicy",
         "wrr": {
@@ -2027,8 +2027,8 @@ X-Xss-Protection: 0
             {
               "kind": "dns#rRSetRoutingPolicyWrrPolicyWrrPolicyItem",
               "rrdatas": [
-                "${changeId}.${changeId}.${changeId}.6",
-                "${changeId}.${changeId}.${changeId}.7"
+                "1.2.3.6",
+                "1.2.3.7"
               ],
               "signatureRrdatas": [],
               "weight": 0.5
@@ -2038,14 +2038,14 @@ X-Xss-Protection: 0
                 "externalEndpoints": [],
                 "internalLoadBalancers": [
                   {
-                    "ipAddress": "${changeId}0.${changeId}${changeId}8.0.${changeId}",
+                    "ipAddress": "10.128.0.2",
                     "ipProtocol": "tcp",
                     "kind": "dns#rRSetRoutingPolicyLoadBalancerTarget",
                     "loadBalancerType": "regionalL4ilb",
-                    "networkUrl": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/global/networks/${networkID}",
+                    "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
                     "port": "80",
                     "project": "${projectId}",
-                    "region": "us-central${changeId}"
+                    "region": "us-central1"
                   }
                 ]
               },
@@ -2059,14 +2059,14 @@ X-Xss-Protection: 0
                 "externalEndpoints": [],
                 "internalLoadBalancers": [
                   {
-                    "ipAddress": "${changeId}0.${changeId}${changeId}8.0.${changeId}",
+                    "ipAddress": "10.128.0.2",
                     "ipProtocol": "tcp",
                     "kind": "dns#rRSetRoutingPolicyLoadBalancerTarget",
                     "loadBalancerType": "regionalL4ilb",
-                    "networkUrl": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/global/networks/${networkID}",
+                    "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
                     "port": "80",
                     "project": "${projectId}",
-                    "region": "us-central${changeId}"
+                    "region": "us-central1"
                   }
                 ]
               },
@@ -2088,7 +2088,7 @@ X-Xss-Protection: 0
   "deletions": [
     {
       "kind": "dns#resourceRecordSet",
-      "name": "cnrm-dns-example-izqklrvkab6fo${changeId}q.com.",
+      "name": "cnrm-dns-example-${uniqueId}.com.",
       "routingPolicy": {
         "kind": "dns#rRSetRoutingPolicy",
         "wrr": {
@@ -2096,8 +2096,8 @@ X-Xss-Protection: 0
             {
               "kind": "dns#rRSetRoutingPolicyWrrPolicyWrrPolicyItem",
               "rrdatas": [
-                "${changeId}.${changeId}.${changeId}.4",
-                "${changeId}.${changeId}.${changeId}.5"
+                "1.2.3.4",
+                "1.2.3.5"
               ],
               "signatureRrdatas": [],
               "weight": 0.5
@@ -2107,14 +2107,14 @@ X-Xss-Protection: 0
                 "externalEndpoints": [],
                 "internalLoadBalancers": [
                   {
-                    "ipAddress": "${changeId}0.${changeId}${changeId}8.0.${changeId}",
+                    "ipAddress": "10.128.0.2",
                     "ipProtocol": "tcp",
                     "kind": "dns#rRSetRoutingPolicyLoadBalancerTarget",
                     "loadBalancerType": "regionalL4ilb",
-                    "networkUrl": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/global/networks/${networkID}",
+                    "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
                     "port": "80",
                     "project": "${projectId}",
-                    "region": "us-central${changeId}"
+                    "region": "us-central1"
                   }
                 ]
               },
@@ -2133,7 +2133,7 @@ X-Xss-Protection: 0
       "type": "A"
     }
   ],
-  "id": "000000000000000000000",
+  "id": "${changeId}",
   "kind": "dns#change",
   "startTime": "2024-04-01T12:34:56.123456Z",
   "status": "pending"
@@ -2141,7 +2141,7 @@ X-Xss-Protection: 0
 
 ---
 
-GET https://dns.googleapis.com/dns/v${changeId}/projects/${projectId}/managedZones/dnsmanagedzone-izqklrvkab6fo${changeId}q/changes/${changeId}?alt=json&prettyPrint=false
+GET https://dns.googleapis.com/dns/v1/projects/${projectId}/managedZones/dnsmanagedzone-${uniqueId}/changes/?alt=json&prettyPrint=false
 User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
 200 OK
@@ -2158,7 +2158,7 @@ X-Xss-Protection: 0
   "additions": [
     {
       "kind": "dns#resourceRecordSet",
-      "name": "cnrm-dns-example-izqklrvkab6fo${changeId}q.com.",
+      "name": "cnrm-dns-example-${uniqueId}.com.",
       "routingPolicy": {
         "kind": "dns#rRSetRoutingPolicy",
         "wrr": {
@@ -2166,8 +2166,8 @@ X-Xss-Protection: 0
             {
               "kind": "dns#rRSetRoutingPolicyWrrPolicyWrrPolicyItem",
               "rrdatas": [
-                "${changeId}.${changeId}.${changeId}.6",
-                "${changeId}.${changeId}.${changeId}.7"
+                "1.2.3.6",
+                "1.2.3.7"
               ],
               "signatureRrdatas": [],
               "weight": 0.5
@@ -2177,14 +2177,14 @@ X-Xss-Protection: 0
                 "externalEndpoints": [],
                 "internalLoadBalancers": [
                   {
-                    "ipAddress": "${changeId}0.${changeId}${changeId}8.0.${changeId}",
+                    "ipAddress": "10.128.0.2",
                     "ipProtocol": "tcp",
                     "kind": "dns#rRSetRoutingPolicyLoadBalancerTarget",
                     "loadBalancerType": "regionalL4ilb",
-                    "networkUrl": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/global/networks/${networkID}",
+                    "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
                     "port": "80",
                     "project": "${projectId}",
-                    "region": "us-central${changeId}"
+                    "region": "us-central1"
                   }
                 ]
               },
@@ -2198,14 +2198,14 @@ X-Xss-Protection: 0
                 "externalEndpoints": [],
                 "internalLoadBalancers": [
                   {
-                    "ipAddress": "${changeId}0.${changeId}${changeId}8.0.${changeId}",
+                    "ipAddress": "10.128.0.2",
                     "ipProtocol": "tcp",
                     "kind": "dns#rRSetRoutingPolicyLoadBalancerTarget",
                     "loadBalancerType": "regionalL4ilb",
-                    "networkUrl": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/global/networks/${networkID}",
+                    "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
                     "port": "80",
                     "project": "${projectId}",
-                    "region": "us-central${changeId}"
+                    "region": "us-central1"
                   }
                 ]
               },
@@ -2227,7 +2227,7 @@ X-Xss-Protection: 0
   "deletions": [
     {
       "kind": "dns#resourceRecordSet",
-      "name": "cnrm-dns-example-izqklrvkab6fo${changeId}q.com.",
+      "name": "cnrm-dns-example-${uniqueId}.com.",
       "routingPolicy": {
         "kind": "dns#rRSetRoutingPolicy",
         "wrr": {
@@ -2235,8 +2235,8 @@ X-Xss-Protection: 0
             {
               "kind": "dns#rRSetRoutingPolicyWrrPolicyWrrPolicyItem",
               "rrdatas": [
-                "${changeId}.${changeId}.${changeId}.4",
-                "${changeId}.${changeId}.${changeId}.5"
+                "1.2.3.4",
+                "1.2.3.5"
               ],
               "signatureRrdatas": [],
               "weight": 0.5
@@ -2246,14 +2246,14 @@ X-Xss-Protection: 0
                 "externalEndpoints": [],
                 "internalLoadBalancers": [
                   {
-                    "ipAddress": "${changeId}0.${changeId}${changeId}8.0.${changeId}",
+                    "ipAddress": "10.128.0.2",
                     "ipProtocol": "tcp",
                     "kind": "dns#rRSetRoutingPolicyLoadBalancerTarget",
                     "loadBalancerType": "regionalL4ilb",
-                    "networkUrl": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/global/networks/${networkID}",
+                    "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
                     "port": "80",
                     "project": "${projectId}",
-                    "region": "us-central${changeId}"
+                    "region": "us-central1"
                   }
                 ]
               },
@@ -2272,7 +2272,7 @@ X-Xss-Protection: 0
       "type": "A"
     }
   ],
-  "id": "000000000000000000000",
+  "id": "${changeId}",
   "kind": "dns#change",
   "startTime": "2024-04-01T12:34:56.123456Z",
   "status": "done"
@@ -2280,7 +2280,7 @@ X-Xss-Protection: 0
 
 ---
 
-GET https://dns.googleapis.com/dns/v${changeId}/projects/${projectId}/managedZones/dnsmanagedzone-izqklrvkab6fo${changeId}q/rrsets?alt=json&name=cnrm-dns-example-izqklrvkab6fo${changeId}q.com.&prettyPrint=false&type=A
+GET https://dns.googleapis.com/dns/v1/projects/${projectId}/managedZones/dnsmanagedzone-${uniqueId}/rrsets?alt=json&name=cnrm-dns-example-${uniqueId}.com.&prettyPrint=false&type=A
 User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
 200 OK
@@ -2298,7 +2298,7 @@ X-Xss-Protection: 0
   "rrsets": [
     {
       "kind": "dns#resourceRecordSet",
-      "name": "cnrm-dns-example-izqklrvkab6fo${changeId}q.com.",
+      "name": "cnrm-dns-example-${uniqueId}.com.",
       "routingPolicy": {
         "kind": "dns#rRSetRoutingPolicy",
         "wrr": {
@@ -2306,8 +2306,8 @@ X-Xss-Protection: 0
             {
               "kind": "dns#rRSetRoutingPolicyWrrPolicyWrrPolicyItem",
               "rrdatas": [
-                "${changeId}.${changeId}.${changeId}.6",
-                "${changeId}.${changeId}.${changeId}.7"
+                "1.2.3.6",
+                "1.2.3.7"
               ],
               "signatureRrdatas": [],
               "weight": 0.5
@@ -2317,14 +2317,14 @@ X-Xss-Protection: 0
                 "externalEndpoints": [],
                 "internalLoadBalancers": [
                   {
-                    "ipAddress": "${changeId}0.${changeId}${changeId}8.0.${changeId}",
+                    "ipAddress": "10.128.0.2",
                     "ipProtocol": "tcp",
                     "kind": "dns#rRSetRoutingPolicyLoadBalancerTarget",
                     "loadBalancerType": "regionalL4ilb",
-                    "networkUrl": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/global/networks/${networkID}",
+                    "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
                     "port": "80",
                     "project": "${projectId}",
-                    "region": "us-central${changeId}"
+                    "region": "us-central1"
                   }
                 ]
               },
@@ -2338,14 +2338,14 @@ X-Xss-Protection: 0
                 "externalEndpoints": [],
                 "internalLoadBalancers": [
                   {
-                    "ipAddress": "${changeId}0.${changeId}${changeId}8.0.${changeId}",
+                    "ipAddress": "10.128.0.2",
                     "ipProtocol": "tcp",
                     "kind": "dns#rRSetRoutingPolicyLoadBalancerTarget",
                     "loadBalancerType": "regionalL4ilb",
-                    "networkUrl": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/global/networks/${networkID}",
+                    "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
                     "port": "80",
                     "project": "${projectId}",
-                    "region": "us-central${changeId}"
+                    "region": "us-central1"
                   }
                 ]
               },
@@ -2369,21 +2369,21 @@ X-Xss-Protection: 0
 ---
 
 # Phase: DELETE
-POST https://dns.googleapis.com/dns/v${changeId}/projects/${projectId}/managedZones/dnsmanagedzone-izqklrvkab6fo${changeId}q/changes?alt=json&prettyPrint=false
+POST https://dns.googleapis.com/dns/v1/projects/${projectId}/managedZones/dnsmanagedzone-${uniqueId}/changes?alt=json&prettyPrint=false
 Content-Type: application/json
 User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
 {
   "deletions": [
     {
-      "name": "cnrm-dns-example-izqklrvkab6fo${changeId}q.com.",
+      "name": "cnrm-dns-example-${uniqueId}.com.",
       "routingPolicy": {
         "wrr": {
           "items": [
             {
               "rrdatas": [
-                "${changeId}.${changeId}.${changeId}.6",
-                "${changeId}.${changeId}.${changeId}.7"
+                "1.2.3.6",
+                "1.2.3.7"
               ],
               "weight": 0.5
             },
@@ -2391,13 +2391,13 @@ User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/Goog
               "healthCheckedTargets": {
                 "internalLoadBalancers": [
                   {
-                    "ipAddress": "${changeId}0.${changeId}${changeId}8.0.${changeId}",
+                    "ipAddress": "10.128.0.2",
                     "ipProtocol": "tcp",
                     "loadBalancerType": "regionalL4ilb",
-                    "networkUrl": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/global/networks/${networkID}",
+                    "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
                     "port": "80",
                     "project": "${projectId}",
-                    "region": "us-central${changeId}"
+                    "region": "us-central1"
                   }
                 ]
               },
@@ -2407,13 +2407,13 @@ User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/Goog
               "healthCheckedTargets": {
                 "internalLoadBalancers": [
                   {
-                    "ipAddress": "${changeId}0.${changeId}${changeId}8.0.${changeId}",
+                    "ipAddress": "10.128.0.2",
                     "ipProtocol": "tcp",
                     "loadBalancerType": "regionalL4ilb",
-                    "networkUrl": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/global/networks/${networkID}",
+                    "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
                     "port": "80",
                     "project": "${projectId}",
-                    "region": "us-central${changeId}"
+                    "region": "us-central1"
                   }
                 ]
               },
@@ -2443,7 +2443,7 @@ X-Xss-Protection: 0
   "deletions": [
     {
       "kind": "dns#resourceRecordSet",
-      "name": "cnrm-dns-example-izqklrvkab6fo${changeId}q.com.",
+      "name": "cnrm-dns-example-${uniqueId}.com.",
       "routingPolicy": {
         "kind": "dns#rRSetRoutingPolicy",
         "wrr": {
@@ -2451,8 +2451,8 @@ X-Xss-Protection: 0
             {
               "kind": "dns#rRSetRoutingPolicyWrrPolicyWrrPolicyItem",
               "rrdatas": [
-                "${changeId}.${changeId}.${changeId}.6",
-                "${changeId}.${changeId}.${changeId}.7"
+                "1.2.3.6",
+                "1.2.3.7"
               ],
               "signatureRrdatas": [],
               "weight": 0.5
@@ -2462,14 +2462,14 @@ X-Xss-Protection: 0
                 "externalEndpoints": [],
                 "internalLoadBalancers": [
                   {
-                    "ipAddress": "${changeId}0.${changeId}${changeId}8.0.${changeId}",
+                    "ipAddress": "10.128.0.2",
                     "ipProtocol": "tcp",
                     "kind": "dns#rRSetRoutingPolicyLoadBalancerTarget",
                     "loadBalancerType": "regionalL4ilb",
-                    "networkUrl": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/global/networks/${networkID}",
+                    "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
                     "port": "80",
                     "project": "${projectId}",
-                    "region": "us-central${changeId}"
+                    "region": "us-central1"
                   }
                 ]
               },
@@ -2483,14 +2483,14 @@ X-Xss-Protection: 0
                 "externalEndpoints": [],
                 "internalLoadBalancers": [
                   {
-                    "ipAddress": "${changeId}0.${changeId}${changeId}8.0.${changeId}",
+                    "ipAddress": "10.128.0.2",
                     "ipProtocol": "tcp",
                     "kind": "dns#rRSetRoutingPolicyLoadBalancerTarget",
                     "loadBalancerType": "regionalL4ilb",
-                    "networkUrl": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/global/networks/${networkID}",
+                    "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
                     "port": "80",
                     "project": "${projectId}",
-                    "region": "us-central${changeId}"
+                    "region": "us-central1"
                   }
                 ]
               },
@@ -2509,7 +2509,7 @@ X-Xss-Protection: 0
       "type": "A"
     }
   ],
-  "id": "000000000000000000000",
+  "id": "${changeId}",
   "kind": "dns#change",
   "startTime": "2024-04-01T12:34:56.123456Z",
   "status": "pending"
@@ -2517,7 +2517,7 @@ X-Xss-Protection: 0
 
 ---
 
-GET https://dns.googleapis.com/dns/v${changeId}/projects/${projectId}/managedZones/dnsmanagedzone-izqklrvkab6fo${changeId}q/changes/${changeId}?alt=json&prettyPrint=false
+GET https://dns.googleapis.com/dns/v1/projects/${projectId}/managedZones/dnsmanagedzone-${uniqueId}/changes/?alt=json&prettyPrint=false
 User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
 200 OK
@@ -2535,7 +2535,7 @@ X-Xss-Protection: 0
   "deletions": [
     {
       "kind": "dns#resourceRecordSet",
-      "name": "cnrm-dns-example-izqklrvkab6fo${changeId}q.com.",
+      "name": "cnrm-dns-example-${uniqueId}.com.",
       "routingPolicy": {
         "kind": "dns#rRSetRoutingPolicy",
         "wrr": {
@@ -2543,8 +2543,8 @@ X-Xss-Protection: 0
             {
               "kind": "dns#rRSetRoutingPolicyWrrPolicyWrrPolicyItem",
               "rrdatas": [
-                "${changeId}.${changeId}.${changeId}.6",
-                "${changeId}.${changeId}.${changeId}.7"
+                "1.2.3.6",
+                "1.2.3.7"
               ],
               "signatureRrdatas": [],
               "weight": 0.5
@@ -2554,14 +2554,14 @@ X-Xss-Protection: 0
                 "externalEndpoints": [],
                 "internalLoadBalancers": [
                   {
-                    "ipAddress": "${changeId}0.${changeId}${changeId}8.0.${changeId}",
+                    "ipAddress": "10.128.0.2",
                     "ipProtocol": "tcp",
                     "kind": "dns#rRSetRoutingPolicyLoadBalancerTarget",
                     "loadBalancerType": "regionalL4ilb",
-                    "networkUrl": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/global/networks/${networkID}",
+                    "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
                     "port": "80",
                     "project": "${projectId}",
-                    "region": "us-central${changeId}"
+                    "region": "us-central1"
                   }
                 ]
               },
@@ -2575,14 +2575,14 @@ X-Xss-Protection: 0
                 "externalEndpoints": [],
                 "internalLoadBalancers": [
                   {
-                    "ipAddress": "${changeId}0.${changeId}${changeId}8.0.${changeId}",
+                    "ipAddress": "10.128.0.2",
                     "ipProtocol": "tcp",
                     "kind": "dns#rRSetRoutingPolicyLoadBalancerTarget",
                     "loadBalancerType": "regionalL4ilb",
-                    "networkUrl": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/global/networks/${networkID}",
+                    "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
                     "port": "80",
                     "project": "${projectId}",
-                    "region": "us-central${changeId}"
+                    "region": "us-central1"
                   }
                 ]
               },
@@ -2601,7 +2601,7 @@ X-Xss-Protection: 0
       "type": "A"
     }
   ],
-  "id": "000000000000000000000",
+  "id": "${changeId}",
   "kind": "dns#change",
   "startTime": "2024-04-01T12:34:56.123456Z",
   "status": "pending"
@@ -2609,7 +2609,7 @@ X-Xss-Protection: 0
 
 ---
 
-GET https://dns.googleapis.com/dns/v${changeId}/projects/${projectId}/managedZones/dnsmanagedzone-izqklrvkab6fo${changeId}q/changes/${changeId}?alt=json&prettyPrint=false
+GET https://dns.googleapis.com/dns/v1/projects/${projectId}/managedZones/dnsmanagedzone-${uniqueId}/changes/?alt=json&prettyPrint=false
 User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
 200 OK
@@ -2627,7 +2627,7 @@ X-Xss-Protection: 0
   "deletions": [
     {
       "kind": "dns#resourceRecordSet",
-      "name": "cnrm-dns-example-izqklrvkab6fo${changeId}q.com.",
+      "name": "cnrm-dns-example-${uniqueId}.com.",
       "routingPolicy": {
         "kind": "dns#rRSetRoutingPolicy",
         "wrr": {
@@ -2635,8 +2635,8 @@ X-Xss-Protection: 0
             {
               "kind": "dns#rRSetRoutingPolicyWrrPolicyWrrPolicyItem",
               "rrdatas": [
-                "${changeId}.${changeId}.${changeId}.6",
-                "${changeId}.${changeId}.${changeId}.7"
+                "1.2.3.6",
+                "1.2.3.7"
               ],
               "signatureRrdatas": [],
               "weight": 0.5
@@ -2646,14 +2646,14 @@ X-Xss-Protection: 0
                 "externalEndpoints": [],
                 "internalLoadBalancers": [
                   {
-                    "ipAddress": "${changeId}0.${changeId}${changeId}8.0.${changeId}",
+                    "ipAddress": "10.128.0.2",
                     "ipProtocol": "tcp",
                     "kind": "dns#rRSetRoutingPolicyLoadBalancerTarget",
                     "loadBalancerType": "regionalL4ilb",
-                    "networkUrl": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/global/networks/${networkID}",
+                    "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
                     "port": "80",
                     "project": "${projectId}",
-                    "region": "us-central${changeId}"
+                    "region": "us-central1"
                   }
                 ]
               },
@@ -2667,14 +2667,14 @@ X-Xss-Protection: 0
                 "externalEndpoints": [],
                 "internalLoadBalancers": [
                   {
-                    "ipAddress": "${changeId}0.${changeId}${changeId}8.0.${changeId}",
+                    "ipAddress": "10.128.0.2",
                     "ipProtocol": "tcp",
                     "kind": "dns#rRSetRoutingPolicyLoadBalancerTarget",
                     "loadBalancerType": "regionalL4ilb",
-                    "networkUrl": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/global/networks/${networkID}",
+                    "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
                     "port": "80",
                     "project": "${projectId}",
-                    "region": "us-central${changeId}"
+                    "region": "us-central1"
                   }
                 ]
               },
@@ -2693,7 +2693,7 @@ X-Xss-Protection: 0
       "type": "A"
     }
   ],
-  "id": "000000000000000000000",
+  "id": "${changeId}",
   "kind": "dns#change",
   "startTime": "2024-04-01T12:34:56.123456Z",
   "status": "done"
@@ -2701,7 +2701,7 @@ X-Xss-Protection: 0
 
 ---
 
-GET https://dns.googleapis.com/dns/v${changeId}beta${changeId}/projects/${projectId}/managedZones/dnsmanagedzone-izqklrvkab6fo${changeId}q?alt=json
+GET https://dns.googleapis.com/dns/v1beta2/projects/${projectId}/managedZones/dnsmanagedzone-${uniqueId}?alt=json
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
@@ -2721,14 +2721,14 @@ X-Xss-Protection: 0
   },
   "creationTime": "2024-04-01T12:34:56.123456Z",
   "description": "Managed by Config Connector",
-  "dnsName": "cnrm-dns-example-izqklrvkab6fo${changeId}q.com.",
+  "dnsName": "cnrm-dns-example-${uniqueId}.com.",
   "id": "000000000000000000000",
   "kind": "dns#managedZone",
   "labels": {
     "cnrm-test": "true",
     "managed-by-cnrm": "true"
   },
-  "name": "dnsmanagedzone-izqklrvkab6fo${changeId}q",
+  "name": "dnsmanagedzone-${uniqueId}",
   "nameServers": [
     "ns-cloud-a1.googledomains.com.",
     "ns-cloud-a2.googledomains.com.",
@@ -2741,7 +2741,7 @@ X-Xss-Protection: 0
     "networks": [
       {
         "kind": "dns#managedZonePrivateVisibilityConfigNetwork",
-        "networkUrl": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/global/networks/${networkID}"
+        "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}"
       }
     ]
   },
@@ -2750,7 +2750,7 @@ X-Xss-Protection: 0
 
 ---
 
-DELETE https://dns.googleapis.com/dns/v${changeId}beta${changeId}/projects/${projectId}/managedZones/dnsmanagedzone-izqklrvkab6fo${changeId}q?alt=json
+DELETE https://dns.googleapis.com/dns/v1beta2/projects/${projectId}/managedZones/dnsmanagedzone-${uniqueId}?alt=json
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
@@ -2768,7 +2768,7 @@ X-Xss-Protection: 0
 
 ---
 
-GET https://compute.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/forwardingRules/${forwardingRuleID}?alt=json
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/forwardingRules/${forwardingRuleID}?alt=json
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
@@ -2787,33 +2787,33 @@ X-Xss-Protection: 0
   "IPProtocol": "TCP",
   "allowGlobalAccess": true,
   "attachedExtensions": [],
-  "backendService": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central${changeId}/backendServices/${backendServiceID}",
-  "creationTimestamp": "${changeId}0${changeId}4-04-0${changeId}T${changeId}${changeId}:${changeId}4:56.${changeId}${changeId}${changeId}456Z",
+  "backendService": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/backendServices/${backendServiceID}",
+  "creationTimestamp": "2024-04-01T12:34:56.123456Z",
   "description": "",
-  "fingerprint": "abcdef0${changeId}${changeId}${changeId}A=",
+  "fingerprint": "abcdef0123A=",
   "id": "000000000000000000000",
   "kind": "compute#forwardingRule",
-  "labelFingerprint": "abcdef0${changeId}${changeId}${changeId}A=",
+  "labelFingerprint": "abcdef0123A=",
   "labels": {
     "cnrm-test": "true",
     "managed-by-cnrm": "true"
   },
   "loadBalancingScheme": "INTERNAL",
   "name": "${forwardingRuleID}",
-  "network": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/global/networks/${networkID}",
+  "network": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
   "networkTier": "PREMIUM",
   "ports": [
     "80"
   ],
-  "region": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}",
-  "selfLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/forwardingRules/${forwardingRuleID}",
-  "selfLinkWithId": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/forwardingRules/${forwardingRuleID}",
-  "subnetwork": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/subnetworks/${subnetworkID}"
+  "region": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1",
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/forwardingRules/${forwardingRuleID}",
+  "selfLinkWithId": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/forwardingRules/${forwardingRuleID}",
+  "subnetwork": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}"
 }
 
 ---
 
-DELETE https://compute.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/forwardingRules/${forwardingRuleID}?alt=json
+DELETE https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/forwardingRules/${forwardingRuleID}?alt=json
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
@@ -2829,23 +2829,23 @@ X-Xss-Protection: 0
 
 {
   "id": "000000000000000000000",
-  "insertTime": "${changeId}0${changeId}4-04-0${changeId}T${changeId}${changeId}:${changeId}4:56.${changeId}${changeId}${changeId}456Z",
+  "insertTime": "2024-04-01T12:34:56.123456Z",
   "kind": "compute#operation",
-  "name": "operation-${changeId}7968578${changeId}70${changeId}8-66${changeId}${changeId}b9${changeId}${changeId}6ab4c-ada${changeId}0070-${changeId}c6b${changeId}${changeId}f6",
+  "name": "${operationID}",
   "operationType": "delete",
   "progress": 0,
-  "region": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}",
-  "selfLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/operations/operation-${changeId}7968578${changeId}70${changeId}8-66${changeId}${changeId}b9${changeId}${changeId}6ab4c-ada${changeId}0070-${changeId}c6b${changeId}${changeId}f6",
+  "region": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1",
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/operations/${operationID}",
   "startTime": "2024-04-01T12:34:56.123456Z",
   "status": "RUNNING",
   "targetId": "${forwardingRuleID}",
-  "targetLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/forwardingRules/${forwardingRuleID}",
+  "targetLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/forwardingRules/${forwardingRuleID}",
   "user": "user@example.com"
 }
 
 ---
 
-GET https://compute.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/operations/${operationID}?alt=json&prettyPrint=false
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/operations/${operationID}?alt=json&prettyPrint=false
 User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
 200 OK
@@ -2861,23 +2861,23 @@ X-Xss-Protection: 0
 {
   "endTime": "2024-04-01T12:34:56.123456Z",
   "id": "000000000000000000000",
-  "insertTime": "${changeId}0${changeId}4-04-0${changeId}T${changeId}${changeId}:${changeId}4:56.${changeId}${changeId}${changeId}456Z",
+  "insertTime": "2024-04-01T12:34:56.123456Z",
   "kind": "compute#operation",
-  "name": "operation-${changeId}7968578${changeId}70${changeId}8-66${changeId}${changeId}b9${changeId}${changeId}6ab4c-ada${changeId}0070-${changeId}c6b${changeId}${changeId}f6",
+  "name": "${operationID}",
   "operationType": "delete",
   "progress": 100,
-  "region": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}",
-  "selfLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/operations/operation-${changeId}7968578${changeId}70${changeId}8-66${changeId}${changeId}b9${changeId}${changeId}6ab4c-ada${changeId}0070-${changeId}c6b${changeId}${changeId}f6",
+  "region": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1",
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/operations/${operationID}",
   "startTime": "2024-04-01T12:34:56.123456Z",
   "status": "DONE",
   "targetId": "${forwardingRuleID}",
-  "targetLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/forwardingRules/${forwardingRuleID}",
+  "targetLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/forwardingRules/${forwardingRuleID}",
   "user": "user@example.com"
 }
 
 ---
 
-GET https://compute.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/backendServices/${backendServiceID}?alt=json
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/backendServices/${backendServiceID}?alt=json
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
@@ -2895,30 +2895,30 @@ X-Xss-Protection: 0
   "backends": [
     {
       "balancingMode": "CONNECTION",
-      "group": "https://www.googleapis.com/compute/beta/projects/${projectId}/zones/us-central${changeId}-a/instanceGroups/${instanceGroupID}"
+      "group": "https://www.googleapis.com/compute/beta/projects/${projectId}/zones/us-central1-a/instanceGroups/${instanceGroupID}"
     }
   ],
   "connectionDraining": {
     "drainingTimeoutSec": 0
   },
-  "creationTimestamp": "${changeId}0${changeId}4-04-0${changeId}T${changeId}${changeId}:${changeId}4:56.${changeId}${changeId}${changeId}456Z",
+  "creationTimestamp": "2024-04-01T12:34:56.123456Z",
   "description": "",
-  "fingerprint": "abcdef0${changeId}${changeId}${changeId}A=",
+  "fingerprint": "abcdef0123A=",
   "healthChecks": [
-    "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central${changeId}/healthChecks/${healthCheckID}"
+    "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/healthChecks/${healthCheckID}"
   ],
   "iap": {
     "enabled": false,
     "oauth2ClientId": "",
-    "oauth2ClientSecretSha256": "e${changeId}b0c44${changeId}98fc${changeId}c${changeId}49afbf4c8996fb9${changeId}4${changeId}7ae4${changeId}e4649b9${changeId}4ca49599${changeId}b785${changeId}b855"
+    "oauth2ClientSecretSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
   },
   "id": "000000000000000000000",
   "kind": "compute#backendService",
   "loadBalancingScheme": "INTERNAL",
   "name": "${backendServiceID}",
   "protocol": "TCP",
-  "region": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}",
-  "selfLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/backendServices/${backendServiceID}",
+  "region": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1",
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/backendServices/${backendServiceID}",
   "sessionAffinity": "NONE",
   "subsetting": {
     "policy": "NONE"
@@ -2928,7 +2928,7 @@ X-Xss-Protection: 0
 
 ---
 
-DELETE https://compute.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/backendServices/${backendServiceID}?alt=json
+DELETE https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/backendServices/${backendServiceID}?alt=json
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
@@ -2944,23 +2944,23 @@ X-Xss-Protection: 0
 
 {
   "id": "000000000000000000000",
-  "insertTime": "${changeId}0${changeId}4-04-0${changeId}T${changeId}${changeId}:${changeId}4:56.${changeId}${changeId}${changeId}456Z",
+  "insertTime": "2024-04-01T12:34:56.123456Z",
   "kind": "compute#operation",
-  "name": "operation-${changeId}796857847959-66${changeId}${changeId}b9${changeId}bd4fa${changeId}-ce8cb79f-f7fd005b",
+  "name": "${operationID}",
   "operationType": "delete",
   "progress": 0,
-  "region": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}",
-  "selfLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/operations/operation-${changeId}796857847959-66${changeId}${changeId}b9${changeId}bd4fa${changeId}-ce8cb79f-f7fd005b",
+  "region": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1",
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/operations/${operationID}",
   "startTime": "2024-04-01T12:34:56.123456Z",
   "status": "RUNNING",
   "targetId": "${backendServiceID}",
-  "targetLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/backendServices/${backendServiceID}",
+  "targetLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/backendServices/${backendServiceID}",
   "user": "user@example.com"
 }
 
 ---
 
-GET https://compute.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/operations/${operationID}?alt=json&prettyPrint=false
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/operations/${operationID}?alt=json&prettyPrint=false
 User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
 200 OK
@@ -2976,23 +2976,23 @@ X-Xss-Protection: 0
 {
   "endTime": "2024-04-01T12:34:56.123456Z",
   "id": "000000000000000000000",
-  "insertTime": "${changeId}0${changeId}4-04-0${changeId}T${changeId}${changeId}:${changeId}4:56.${changeId}${changeId}${changeId}456Z",
+  "insertTime": "2024-04-01T12:34:56.123456Z",
   "kind": "compute#operation",
-  "name": "operation-${changeId}796857847959-66${changeId}${changeId}b9${changeId}bd4fa${changeId}-ce8cb79f-f7fd005b",
+  "name": "${operationID}",
   "operationType": "delete",
   "progress": 100,
-  "region": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}",
-  "selfLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/operations/operation-${changeId}796857847959-66${changeId}${changeId}b9${changeId}bd4fa${changeId}-ce8cb79f-f7fd005b",
+  "region": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1",
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/operations/${operationID}",
   "startTime": "2024-04-01T12:34:56.123456Z",
   "status": "DONE",
   "targetId": "${backendServiceID}",
-  "targetLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/backendServices/${backendServiceID}",
+  "targetLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/backendServices/${backendServiceID}",
   "user": "user@example.com"
 }
 
 ---
 
-GET https://compute.googleapis.com/compute/v${changeId}/projects/${projectId}/zones/us-central${changeId}-a/instanceGroups/${instanceGroupID}?alt=json&prettyPrint=false
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroups/${instanceGroupID}?alt=json&prettyPrint=false
 User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
 200 OK
@@ -3006,21 +3006,21 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "creationTimestamp": "${changeId}0${changeId}4-04-0${changeId}T${changeId}${changeId}:${changeId}4:56.${changeId}${changeId}${changeId}456Z",
+  "creationTimestamp": "2024-04-01T12:34:56.123456Z",
   "description": "",
-  "fingerprint": "abcdef0${changeId}${changeId}${changeId}A=",
+  "fingerprint": "abcdef0123A=",
   "id": "000000000000000000000",
   "kind": "compute#instanceGroup",
   "name": "${instanceGroupID}",
-  "network": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/global/networks/${networkID}",
-  "selfLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/zones/us-central${changeId}-a/instanceGroups/${instanceGroupID}",
+  "network": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroups/${instanceGroupID}",
   "size": 0,
-  "zone": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/zones/us-central${changeId}-a"
+  "zone": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a"
 }
 
 ---
 
-POST https://compute.googleapis.com/compute/v${changeId}/projects/${projectId}/zones/us-central${changeId}-a/instanceGroups/${instanceGroupID}/listInstances?alt=json&prettyPrint=false
+POST https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroups/${instanceGroupID}/listInstances?alt=json&prettyPrint=false
 Content-Type: application/json
 User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
@@ -3044,7 +3044,7 @@ X-Xss-Protection: 0
 
 ---
 
-DELETE https://compute.googleapis.com/compute/v${changeId}/projects/${projectId}/zones/us-central${changeId}-a/instanceGroups/${instanceGroupID}?alt=json&prettyPrint=false
+DELETE https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroups/${instanceGroupID}?alt=json&prettyPrint=false
 User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
 200 OK
@@ -3059,23 +3059,23 @@ X-Xss-Protection: 0
 
 {
   "id": "000000000000000000000",
-  "insertTime": "${changeId}0${changeId}4-04-0${changeId}T${changeId}${changeId}:${changeId}4:56.${changeId}${changeId}${changeId}456Z",
+  "insertTime": "2024-04-01T12:34:56.123456Z",
   "kind": "compute#operation",
-  "name": "operation-${changeId}79685785898${changeId}-66${changeId}${changeId}b9${changeId}658${changeId}97-${changeId}e9${changeId}4${changeId}7b-e${changeId}${changeId}${changeId}9bc${changeId}",
+  "name": "${operationID}",
   "operationType": "compute.instanceGroups.delete",
   "progress": 0,
-  "selfLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/zones/us-central${changeId}-a/operations/operation-${changeId}79685785898${changeId}-66${changeId}${changeId}b9${changeId}658${changeId}97-${changeId}e9${changeId}4${changeId}7b-e${changeId}${changeId}${changeId}9bc${changeId}",
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/operations/${operationID}",
   "startTime": "2024-04-01T12:34:56.123456Z",
   "status": "RUNNING",
   "targetId": "${instanceGroupID}",
-  "targetLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/zones/us-central${changeId}-a/instanceGroups/${instanceGroupID}",
+  "targetLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroups/${instanceGroupID}",
   "user": "user@example.com",
-  "zone": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/zones/us-central${changeId}-a"
+  "zone": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a"
 }
 
 ---
 
-GET https://compute.googleapis.com/compute/v${changeId}/projects/${projectId}/zones/us-central${changeId}-a/operations/${operationID}?alt=json&prettyPrint=false
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/operations/${operationID}?alt=json&prettyPrint=false
 User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
 200 OK
@@ -3091,23 +3091,23 @@ X-Xss-Protection: 0
 {
   "endTime": "2024-04-01T12:34:56.123456Z",
   "id": "000000000000000000000",
-  "insertTime": "${changeId}0${changeId}4-04-0${changeId}T${changeId}${changeId}:${changeId}4:56.${changeId}${changeId}${changeId}456Z",
+  "insertTime": "2024-04-01T12:34:56.123456Z",
   "kind": "compute#operation",
-  "name": "operation-${changeId}79685785898${changeId}-66${changeId}${changeId}b9${changeId}658${changeId}97-${changeId}e9${changeId}4${changeId}7b-e${changeId}${changeId}${changeId}9bc${changeId}",
+  "name": "${operationID}",
   "operationType": "compute.instanceGroups.delete",
   "progress": 100,
-  "selfLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/zones/us-central${changeId}-a/operations/operation-${changeId}79685785898${changeId}-66${changeId}${changeId}b9${changeId}658${changeId}97-${changeId}e9${changeId}4${changeId}7b-e${changeId}${changeId}${changeId}9bc${changeId}",
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/operations/${operationID}",
   "startTime": "2024-04-01T12:34:56.123456Z",
   "status": "DONE",
   "targetId": "${instanceGroupID}",
-  "targetLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/zones/us-central${changeId}-a/instanceGroups/${instanceGroupID}",
+  "targetLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroups/${instanceGroupID}",
   "user": "user@example.com",
-  "zone": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/zones/us-central${changeId}-a"
+  "zone": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a"
 }
 
 ---
 
-GET https://compute.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/healthChecks/${healthCheckID}?alt=json
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/healthChecks/${healthCheckID}?alt=json
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
@@ -3123,7 +3123,7 @@ X-Xss-Protection: 0
 
 {
   "checkIntervalSec": 5,
-  "creationTimestamp": "${changeId}0${changeId}4-04-0${changeId}T${changeId}${changeId}:${changeId}4:56.${changeId}${changeId}${changeId}456Z",
+  "creationTimestamp": "2024-04-01T12:34:56.123456Z",
   "healthyThreshold": 2,
   "httpHealthCheck": {
     "port": 80,
@@ -3133,8 +3133,8 @@ X-Xss-Protection: 0
   "id": "000000000000000000000",
   "kind": "compute#healthCheck",
   "name": "${healthCheckID}",
-  "region": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}",
-  "selfLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/healthChecks/${healthCheckID}",
+  "region": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1",
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/healthChecks/${healthCheckID}",
   "timeoutSec": 5,
   "type": "HTTP",
   "unhealthyThreshold": 2
@@ -3142,7 +3142,7 @@ X-Xss-Protection: 0
 
 ---
 
-DELETE https://compute.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/healthChecks/${healthCheckID}?alt=json
+DELETE https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/healthChecks/${healthCheckID}?alt=json
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
@@ -3158,23 +3158,23 @@ X-Xss-Protection: 0
 
 {
   "id": "000000000000000000000",
-  "insertTime": "${changeId}0${changeId}4-04-0${changeId}T${changeId}${changeId}:${changeId}4:56.${changeId}${changeId}${changeId}456Z",
+  "insertTime": "2024-04-01T12:34:56.123456Z",
   "kind": "compute#operation",
-  "name": "operation-${changeId}79685786989${changeId}-66${changeId}${changeId}b9${changeId}0bff8a-0bd7a950-4fc9c${changeId}${changeId}${changeId}",
+  "name": "${operationID}",
   "operationType": "delete",
   "progress": 0,
-  "region": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}",
-  "selfLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/operations/operation-${changeId}79685786989${changeId}-66${changeId}${changeId}b9${changeId}0bff8a-0bd7a950-4fc9c${changeId}${changeId}${changeId}",
+  "region": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1",
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/operations/${operationID}",
   "startTime": "2024-04-01T12:34:56.123456Z",
   "status": "RUNNING",
   "targetId": "${healthCheckID}",
-  "targetLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/healthChecks/${healthCheckID}",
+  "targetLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/healthChecks/${healthCheckID}",
   "user": "user@example.com"
 }
 
 ---
 
-GET https://compute.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/operations/${operationID}?alt=json&prettyPrint=false
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/operations/${operationID}?alt=json&prettyPrint=false
 User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
 200 OK
@@ -3190,23 +3190,23 @@ X-Xss-Protection: 0
 {
   "endTime": "2024-04-01T12:34:56.123456Z",
   "id": "000000000000000000000",
-  "insertTime": "${changeId}0${changeId}4-04-0${changeId}T${changeId}${changeId}:${changeId}4:56.${changeId}${changeId}${changeId}456Z",
+  "insertTime": "2024-04-01T12:34:56.123456Z",
   "kind": "compute#operation",
-  "name": "operation-${changeId}79685786989${changeId}-66${changeId}${changeId}b9${changeId}0bff8a-0bd7a950-4fc9c${changeId}${changeId}${changeId}",
+  "name": "${operationID}",
   "operationType": "delete",
   "progress": 100,
-  "region": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}",
-  "selfLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/operations/operation-${changeId}79685786989${changeId}-66${changeId}${changeId}b9${changeId}0bff8a-0bd7a950-4fc9c${changeId}${changeId}${changeId}",
+  "region": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1",
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/operations/${operationID}",
   "startTime": "2024-04-01T12:34:56.123456Z",
   "status": "DONE",
   "targetId": "${healthCheckID}",
-  "targetLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/healthChecks/${healthCheckID}",
+  "targetLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/healthChecks/${healthCheckID}",
   "user": "user@example.com"
 }
 
 ---
 
-GET https://compute.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/addresses/${addressID}?alt=json
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/addresses/${addressID}?alt=json
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
@@ -3223,11 +3223,11 @@ X-Xss-Protection: 0
 {
   "address": "8.8.8.8",
   "addressType": "INTERNAL",
-  "creationTimestamp": "${changeId}0${changeId}4-04-0${changeId}T${changeId}${changeId}:${changeId}4:56.${changeId}${changeId}${changeId}456Z",
+  "creationTimestamp": "2024-04-01T12:34:56.123456Z",
   "description": "",
   "id": "000000000000000000000",
   "kind": "compute#address",
-  "labelFingerprint": "abcdef0${changeId}${changeId}${changeId}A=",
+  "labelFingerprint": "abcdef0123A=",
   "labels": {
     "cnrm-test": "true",
     "managed-by-cnrm": "true"
@@ -3235,15 +3235,15 @@ X-Xss-Protection: 0
   "name": "${addressID}",
   "networkTier": "PREMIUM",
   "purpose": "SHARED_LOADBALANCER_VIP",
-  "region": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}",
-  "selfLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/addresses/${addressID}",
+  "region": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1",
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/addresses/${addressID}",
   "status": "RESERVED",
-  "subnetwork": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/subnetworks/${subnetworkID}"
+  "subnetwork": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}"
 }
 
 ---
 
-DELETE https://compute.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/addresses/${addressID}?alt=json
+DELETE https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/addresses/${addressID}?alt=json
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
@@ -3259,23 +3259,23 @@ X-Xss-Protection: 0
 
 {
   "id": "000000000000000000000",
-  "insertTime": "${changeId}0${changeId}4-04-0${changeId}T${changeId}${changeId}:${changeId}4:56.${changeId}${changeId}${changeId}456Z",
+  "insertTime": "2024-04-01T12:34:56.123456Z",
   "kind": "compute#operation",
-  "name": "operation-${changeId}796857880875-66${changeId}${changeId}b9${changeId}b${changeId}9${changeId}4${changeId}-68${changeId}ddbe4-e9d7f${changeId}7d",
+  "name": "${operationID}",
   "operationType": "delete",
   "progress": 0,
-  "region": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}",
-  "selfLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/operations/operation-${changeId}796857880875-66${changeId}${changeId}b9${changeId}b${changeId}9${changeId}4${changeId}-68${changeId}ddbe4-e9d7f${changeId}7d",
+  "region": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1",
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/operations/${operationID}",
   "startTime": "2024-04-01T12:34:56.123456Z",
   "status": "RUNNING",
   "targetId": "${addressID}",
-  "targetLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/addresses/${addressID}",
+  "targetLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/addresses/${addressID}",
   "user": "user@example.com"
 }
 
 ---
 
-GET https://compute.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/operations/${operationID}?alt=json&prettyPrint=false
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/operations/${operationID}?alt=json&prettyPrint=false
 User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
 200 OK
@@ -3291,23 +3291,23 @@ X-Xss-Protection: 0
 {
   "endTime": "2024-04-01T12:34:56.123456Z",
   "id": "000000000000000000000",
-  "insertTime": "${changeId}0${changeId}4-04-0${changeId}T${changeId}${changeId}:${changeId}4:56.${changeId}${changeId}${changeId}456Z",
+  "insertTime": "2024-04-01T12:34:56.123456Z",
   "kind": "compute#operation",
-  "name": "operation-${changeId}796857880875-66${changeId}${changeId}b9${changeId}b${changeId}9${changeId}4${changeId}-68${changeId}ddbe4-e9d7f${changeId}7d",
+  "name": "${operationID}",
   "operationType": "delete",
   "progress": 100,
-  "region": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}",
-  "selfLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/operations/operation-${changeId}796857880875-66${changeId}${changeId}b9${changeId}b${changeId}9${changeId}4${changeId}-68${changeId}ddbe4-e9d7f${changeId}7d",
+  "region": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1",
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/operations/${operationID}",
   "startTime": "2024-04-01T12:34:56.123456Z",
   "status": "DONE",
   "targetId": "${addressID}",
-  "targetLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/addresses/${addressID}",
+  "targetLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/addresses/${addressID}",
   "user": "user@example.com"
 }
 
 ---
 
-GET https://compute.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/subnetworks/${subnetworkID}?alt=json
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}?alt=json
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
@@ -3323,29 +3323,29 @@ X-Xss-Protection: 0
 
 {
   "allowSubnetCidrRoutesOverlap": false,
-  "creationTimestamp": "${changeId}0${changeId}4-04-0${changeId}T${changeId}${changeId}:${changeId}4:56.${changeId}${changeId}${changeId}456Z",
+  "creationTimestamp": "2024-04-01T12:34:56.123456Z",
   "enableFlowLogs": false,
-  "fingerprint": "abcdef0${changeId}${changeId}${changeId}A=",
-  "gatewayAddress": "${changeId}0.0.0.${changeId}",
+  "fingerprint": "abcdef0123A=",
+  "gatewayAddress": "10.0.0.1",
   "id": "000000000000000000000",
-  "ipCidrRange": "${changeId}0.${changeId}${changeId}8.0.0/${changeId}0",
+  "ipCidrRange": "10.128.0.0/20",
   "kind": "compute#subnetwork",
   "logConfig": {
     "enable": false
   },
   "name": "${subnetworkID}",
-  "network": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/global/networks/${networkID}",
+  "network": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
   "privateIpGoogleAccess": false,
   "privateIpv6GoogleAccess": "DISABLE_GOOGLE_ACCESS",
   "purpose": "PRIVATE",
-  "region": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}",
-  "selfLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/subnetworks/${subnetworkID}",
+  "region": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1",
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}",
   "stackType": "IPV4_ONLY"
 }
 
 ---
 
-DELETE https://compute.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/subnetworks/${subnetworkID}?alt=json
+DELETE https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}?alt=json
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
@@ -3361,23 +3361,23 @@ X-Xss-Protection: 0
 
 {
   "id": "000000000000000000000",
-  "insertTime": "${changeId}0${changeId}4-04-0${changeId}T${changeId}${changeId}:${changeId}4:56.${changeId}${changeId}${changeId}456Z",
+  "insertTime": "2024-04-01T12:34:56.123456Z",
   "kind": "compute#operation",
-  "name": "operation-${changeId}79685789${changeId}8${changeId}6-66${changeId}${changeId}b945ad0ee-7955${changeId}8${changeId}4-5b${changeId}bed49",
+  "name": "${operationID}",
   "operationType": "delete",
   "progress": 0,
-  "region": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}",
-  "selfLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/operations/operation-${changeId}79685789${changeId}8${changeId}6-66${changeId}${changeId}b945ad0ee-7955${changeId}8${changeId}4-5b${changeId}bed49",
+  "region": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1",
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/operations/${operationID}",
   "startTime": "2024-04-01T12:34:56.123456Z",
   "status": "RUNNING",
   "targetId": "${subnetworkID}",
-  "targetLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/subnetworks/${subnetworkID}",
+  "targetLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}",
   "user": "user@example.com"
 }
 
 ---
 
-GET https://compute.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/operations/${operationID}?alt=json&prettyPrint=false
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/operations/${operationID}?alt=json&prettyPrint=false
 User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
 200 OK
@@ -3393,23 +3393,23 @@ X-Xss-Protection: 0
 {
   "endTime": "2024-04-01T12:34:56.123456Z",
   "id": "000000000000000000000",
-  "insertTime": "${changeId}0${changeId}4-04-0${changeId}T${changeId}${changeId}:${changeId}4:56.${changeId}${changeId}${changeId}456Z",
+  "insertTime": "2024-04-01T12:34:56.123456Z",
   "kind": "compute#operation",
-  "name": "operation-${changeId}79685789${changeId}8${changeId}6-66${changeId}${changeId}b945ad0ee-7955${changeId}8${changeId}4-5b${changeId}bed49",
+  "name": "${operationID}",
   "operationType": "delete",
   "progress": 100,
-  "region": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}",
-  "selfLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/operations/operation-${changeId}79685789${changeId}8${changeId}6-66${changeId}${changeId}b945ad0ee-7955${changeId}8${changeId}4-5b${changeId}bed49",
+  "region": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1",
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/operations/${operationID}",
   "startTime": "2024-04-01T12:34:56.123456Z",
   "status": "DONE",
   "targetId": "${subnetworkID}",
-  "targetLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/regions/us-central${changeId}/subnetworks/${subnetworkID}",
+  "targetLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}",
   "user": "user@example.com"
 }
 
 ---
 
-GET https://compute.googleapis.com/compute/v${changeId}/projects/${projectId}/global/networks/${networkID}?alt=json
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}?alt=json
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
@@ -3425,19 +3425,19 @@ X-Xss-Protection: 0
 
 {
   "autoCreateSubnetworks": false,
-  "creationTimestamp": "${changeId}0${changeId}4-04-0${changeId}T${changeId}${changeId}:${changeId}4:56.${changeId}${changeId}${changeId}456Z",
-  "description": "A test network for dns E${changeId}E",
+  "creationTimestamp": "2024-04-01T12:34:56.123456Z",
+  "description": "A test network for dns E2E",
   "id": "000000000000000000000",
   "kind": "compute#network",
   "name": "${networkID}",
   "networkFirewallPolicyEnforcementOrder": "AFTER_CLASSIC_FIREWALL",
-  "selfLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/global/networks/${networkID}",
-  "selfLinkWithId": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/global/networks/${networkID}"
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
+  "selfLinkWithId": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}"
 }
 
 ---
 
-DELETE https://compute.googleapis.com/compute/v${changeId}/projects/${projectId}/global/networks/${networkID}?alt=json
+DELETE https://compute.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}?alt=json
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
@@ -3453,22 +3453,22 @@ X-Xss-Protection: 0
 
 {
   "id": "000000000000000000000",
-  "insertTime": "${changeId}0${changeId}4-04-0${changeId}T${changeId}${changeId}:${changeId}4:56.${changeId}${changeId}${changeId}456Z",
+  "insertTime": "2024-04-01T12:34:56.123456Z",
   "kind": "compute#operation",
-  "name": "operation-${changeId}79685790${changeId}${changeId}08-66${changeId}${changeId}b9506d${changeId}7${changeId}-${changeId}8${changeId}70${changeId}f${changeId}-bb7bd98${changeId}",
+  "name": "${operationID}",
   "operationType": "delete",
   "progress": 0,
-  "selfLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/global/operations/operation-${changeId}79685790${changeId}${changeId}08-66${changeId}${changeId}b9506d${changeId}7${changeId}-${changeId}8${changeId}70${changeId}f${changeId}-bb7bd98${changeId}",
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}",
   "startTime": "2024-04-01T12:34:56.123456Z",
   "status": "RUNNING",
   "targetId": "${networkID}",
-  "targetLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/global/networks/${networkID}",
+  "targetLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
   "user": "user@example.com"
 }
 
 ---
 
-GET https://compute.googleapis.com/compute/v${changeId}/projects/${projectId}/global/operations/${operationID}?alt=json&prettyPrint=false
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}?alt=json&prettyPrint=false
 User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
 200 OK
@@ -3484,15 +3484,15 @@ X-Xss-Protection: 0
 {
   "endTime": "2024-04-01T12:34:56.123456Z",
   "id": "000000000000000000000",
-  "insertTime": "${changeId}0${changeId}4-04-0${changeId}T${changeId}${changeId}:${changeId}4:56.${changeId}${changeId}${changeId}456Z",
+  "insertTime": "2024-04-01T12:34:56.123456Z",
   "kind": "compute#operation",
-  "name": "operation-${changeId}79685790${changeId}${changeId}08-66${changeId}${changeId}b9506d${changeId}7${changeId}-${changeId}8${changeId}70${changeId}f${changeId}-bb7bd98${changeId}",
+  "name": "${operationID}",
   "operationType": "delete",
   "progress": 100,
-  "selfLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/global/operations/operation-${changeId}79685790${changeId}${changeId}08-66${changeId}${changeId}b9506d${changeId}7${changeId}-${changeId}8${changeId}70${changeId}f${changeId}-bb7bd98${changeId}",
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}",
   "startTime": "2024-04-01T12:34:56.123456Z",
   "status": "DONE",
   "targetId": "${networkID}",
-  "targetLink": "https://www.googleapis.com/compute/v${changeId}/projects/${projectId}/global/networks/${networkID}",
+  "targetLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
   "user": "user@example.com"
 }
