@@ -81,6 +81,16 @@ go run . --file ${REPO_ROOT}/mockgcp/third_party/googleapis/google/cloud/sql/v1b
 
 EOF
 
+go run . --file ${REPO_ROOT}/mockgcp/third_party/googleapis/google/cloud/sql/v1beta4/cloud_sql_resources.proto --message InsightsConfig --mode append <<EOF
+
+  // Optional. Whether enhanced query insights feature is enabled.
+
+  google.protobuf.BoolValue enhanced_query_insights_enabled = 8;
+
+EOF
+
+sed -i '/message Settings {/i // Config used to determine the final backup settings for the instance.\nmessage FinalBackupConfig {\n  // Whether the final backup is enabled for the instance.\n  optional bool enabled = 1;\n\n  // The number of days to retain the final backup after the instance deletion.\n  optional int32 retention_days = 3;\n}\n' ${REPO_ROOT}/mockgcp/third_party/googleapis/google/cloud/sql/v1beta4/cloud_sql_resources.proto
+
 go run . --file ${REPO_ROOT}/mockgcp/third_party/googleapis/google/cloud/sql/v1beta4/cloud_sql_resources.proto --message IpConfiguration --mode append <<EOF
 
   // The server certificate rotation mode.
@@ -103,6 +113,10 @@ go run . --file ${REPO_ROOT}/mockgcp/third_party/googleapis/google/cloud/sql/v1b
   // Maximum replication lag in seconds.
 
   optional int32 replication_lag_max_seconds = 100;
+
+  // Optional. The final backup configuration for the instance.
+
+  optional FinalBackupConfig final_backup_config = 47;
 
 EOF
 
