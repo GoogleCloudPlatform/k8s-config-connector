@@ -1926,7 +1926,7 @@ X-Xss-Protection: 0
     }
   ],
   "deletions": [],
-  "id": "${changeId}",
+  "id": "000000000000000000000",
   "kind": "dns#change",
   "startTime": "2024-04-01T12:34:56.123456Z",
   "status": "pending"
@@ -1934,7 +1934,7 @@ X-Xss-Protection: 0
 
 ---
 
-GET https://dns.googleapis.com/dns/v1/projects/${projectId}/managedZones/dnsmanagedzone-${uniqueId}/changes/?alt=json&prettyPrint=false
+GET https://dns.googleapis.com/dns/v1/projects/${projectId}/managedZones/dnsmanagedzone-${uniqueId}/changes/${changeId}?alt=json&prettyPrint=false
 User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
 200 OK
@@ -2004,7 +2004,7 @@ X-Xss-Protection: 0
     }
   ],
   "deletions": [],
-  "id": "${changeId}",
+  "id": "000000000000000000000",
   "kind": "dns#change",
   "startTime": "2024-04-01T12:34:56.123456Z",
   "status": "pending"
@@ -2012,7 +2012,7 @@ X-Xss-Protection: 0
 
 ---
 
-GET https://dns.googleapis.com/dns/v1/projects/${projectId}/managedZones/dnsmanagedzone-${uniqueId}/changes/?alt=json&prettyPrint=false
+GET https://dns.googleapis.com/dns/v1/projects/${projectId}/managedZones/dnsmanagedzone-${uniqueId}/changes/${changeId}?alt=json&prettyPrint=false
 User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
 200 OK
@@ -2082,7 +2082,7 @@ X-Xss-Protection: 0
     }
   ],
   "deletions": [],
-  "id": "${changeId}",
+  "id": "000000000000000000000",
   "kind": "dns#change",
   "startTime": "2024-04-01T12:34:56.123456Z",
   "status": "done"
@@ -2375,7 +2375,7 @@ X-Xss-Protection: 0
       "type": "A"
     }
   ],
-  "id": "${changeId}",
+  "id": "000000000000000000000",
   "kind": "dns#change",
   "startTime": "2024-04-01T12:34:56.123456Z",
   "status": "pending"
@@ -2383,7 +2383,7 @@ X-Xss-Protection: 0
 
 ---
 
-GET https://dns.googleapis.com/dns/v1/projects/${projectId}/managedZones/dnsmanagedzone-${uniqueId}/changes/?alt=json&prettyPrint=false
+GET https://dns.googleapis.com/dns/v1/projects/${projectId}/managedZones/dnsmanagedzone-${uniqueId}/changes/${changeId}?alt=json&prettyPrint=false
 User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
 200 OK
@@ -2507,7 +2507,7 @@ X-Xss-Protection: 0
       "type": "A"
     }
   ],
-  "id": "${changeId}",
+  "id": "000000000000000000000",
   "kind": "dns#change",
   "startTime": "2024-04-01T12:34:56.123456Z",
   "status": "pending"
@@ -2515,7 +2515,7 @@ X-Xss-Protection: 0
 
 ---
 
-GET https://dns.googleapis.com/dns/v1/projects/${projectId}/managedZones/dnsmanagedzone-${uniqueId}/changes/?alt=json&prettyPrint=false
+GET https://dns.googleapis.com/dns/v1/projects/${projectId}/managedZones/dnsmanagedzone-${uniqueId}/changes/${changeId}?alt=json&prettyPrint=false
 User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
 200 OK
@@ -2639,7 +2639,7 @@ X-Xss-Protection: 0
       "type": "A"
     }
   ],
-  "id": "${changeId}",
+  "id": "000000000000000000000",
   "kind": "dns#change",
   "startTime": "2024-04-01T12:34:56.123456Z",
   "status": "done"
@@ -2837,7 +2837,7 @@ X-Xss-Protection: 0
       "type": "A"
     }
   ],
-  "id": "${changeId}",
+  "id": "000000000000000000000",
   "kind": "dns#change",
   "startTime": "2024-04-01T12:34:56.123456Z",
   "status": "pending"
@@ -2845,7 +2845,7 @@ X-Xss-Protection: 0
 
 ---
 
-GET https://dns.googleapis.com/dns/v1/projects/${projectId}/managedZones/dnsmanagedzone-${uniqueId}/changes/?alt=json&prettyPrint=false
+GET https://dns.googleapis.com/dns/v1/projects/${projectId}/managedZones/dnsmanagedzone-${uniqueId}/changes/${changeId}?alt=json&prettyPrint=false
 User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
 200 OK
@@ -2915,7 +2915,7 @@ X-Xss-Protection: 0
       "type": "A"
     }
   ],
-  "id": "${changeId}",
+  "id": "000000000000000000000",
   "kind": "dns#change",
   "startTime": "2024-04-01T12:34:56.123456Z",
   "status": "pending"
@@ -2923,7 +2923,7 @@ X-Xss-Protection: 0
 
 ---
 
-GET https://dns.googleapis.com/dns/v1/projects/${projectId}/managedZones/dnsmanagedzone-${uniqueId}/changes/?alt=json&prettyPrint=false
+GET https://dns.googleapis.com/dns/v1/projects/${projectId}/managedZones/dnsmanagedzone-${uniqueId}/changes/${changeId}?alt=json&prettyPrint=false
 User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
 200 OK
@@ -2993,7 +2993,7 @@ X-Xss-Protection: 0
       "type": "A"
     }
   ],
-  "id": "${changeId}",
+  "id": "000000000000000000000",
   "kind": "dns#change",
   "startTime": "2024-04-01T12:34:56.123456Z",
   "status": "done"
