@@ -17,6 +17,9 @@ spec:
       name: ${healthCheckID}
     initialDelaySec: 300
   baseInstanceName: app
+  instanceLifecyclePolicy:
+    defaultActionOnFailure: REPAIR
+    forceUpdateOnRepair: "NO"
   instanceTemplateRef:
     name: ${instanceTemplateID}
   location: us-central1
@@ -46,5 +49,9 @@ status:
   selfLink: https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/instanceGroupManagers/${instanceGroupManagerID}
   status:
     isStable: true
+    stateful:
+      hasStatefulConfig: false
+      perInstanceConfigs:
+        allEffective: true
     versionTarget:
       isReached: true

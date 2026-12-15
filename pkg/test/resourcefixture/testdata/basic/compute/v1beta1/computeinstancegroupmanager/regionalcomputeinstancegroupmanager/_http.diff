@@ -1,83 +1,319 @@
-615c615
+591c591
 < GET https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/instanceGroupManagers/${instanceGroupManagerID}?alt=json
 ---
 > GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/instanceGroupManagers/${instanceGroupManagerID}
-644c644
+592a593
+> X-Goog-Api-Version: 2026-11-01
+620c621
 < POST https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/instanceGroupManagers?alt=json
 ---
 > POST https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/instanceGroupManagers
-650d649
+621a623
+> X-Goog-Api-Version: 2026-11-01
+626c628
 <       "healthCheck": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/healthChecks/${healthCheckID}",
-655d653
-<   "instanceTemplate": "https://compute.googleapis.com/compute/v1/projects/${projectId}/global/instanceTemplates/${instanceTemplateID}",
-698c696
+---
+>       "healthCheck": "projects/${projectId}/global/healthChecks/${healthCheckID}",
+635c637
+<   "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/global/instanceTemplates/${instanceTemplateID}",
+---
+>   "instanceTemplate": "projects/${projectId}/global/instanceTemplates/${instanceTemplateID}",
+678c680
 < GET https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/operations/${operationID}?alt=json
 ---
 > GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/operations/${operationID}
-730c728
+679a682
+> X-Goog-Api-Version: 2026-11-01
+710c713
 < GET https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/instanceGroupManagers/${instanceGroupManagerID}?alt=json
 ---
 > GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/instanceGroupManagers/${instanceGroupManagerID}
-746d743
-<       "healthCheck": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/healthChecks/${healthCheckID}",
-754,755c751
+711a715
+> X-Goog-Api-Version: 2026-11-01
+726c730
+<       "healthCheck": "https://www.googleapis.com/compute/beta/projects/${projectId}/global/healthChecks/${healthCheckID}",
+---
+>       "healthCheck": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/healthChecks/${healthCheckID}",
+741d744
+<     "restartingInPlace": 1,
+752c755
+<         "zone": "https://www.googleapis.com/compute/beta/projects/${projectId}/zones/us-central1-b"
+---
+>         "zone": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-b"
+755c758
+<         "zone": "https://www.googleapis.com/compute/beta/projects/${projectId}/zones/us-central1-c"
+---
+>         "zone": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-c"
+758c761
+<         "zone": "https://www.googleapis.com/compute/beta/projects/${projectId}/zones/us-central1-f"
+---
+>         "zone": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-f"
+764c767
 <   "instanceGroup": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceGroups/${instanceGroupManagerID}",
-<   "instanceTemplate": "https://compute.googleapis.com/compute/v1/projects/${projectId}/global/instanceTemplates/${instanceTemplateID}",
 ---
 >   "instanceGroup": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/instanceGroups/${instanceGroupManagerID}",
-781c777
+770c773
+<   "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/global/instanceTemplates/${instanceTemplateID}",
+---
+>   "instanceTemplate": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/instanceTemplates/${instanceTemplateID}",
+777d779
+<   "serviceAccount": "${projectNumber}@cloudservices.gserviceaccount.com",
+788d789
+<       "isStateful": false,
+813d813
+<     "minReadySec": 0,
+820c820
+<       "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/global/instanceTemplates/${instanceTemplateID}",
+---
+>       "instanceTemplate": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/instanceTemplates/${instanceTemplateID}",
+831c831
 < PATCH https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/instanceGroupManagers/${instanceGroupManagerID}?alt=json
 ---
 > PATCH https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/instanceGroupManagers/${instanceGroupManagerID}
-787d782
+832a833
+> X-Goog-Api-Version: 2026-11-01
+837c838
 <       "healthCheck": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/healthChecks/${healthCheckID}",
-792,793c787
-<   "fingerprint": "abcdef0123A=",
-<   "instanceTemplate": "https://compute.googleapis.com/compute/v1/projects/${projectId}/global/instanceTemplates/${instanceTemplateID}",
 ---
+>       "healthCheck": "projects/${projectId}/global/healthChecks/${healthCheckID}",
+842,856d842
+<   "distributionPolicy": {
+<     "targetShape": "EVEN",
+<     "zones": [
+<       {
+<         "zone": "https://www.googleapis.com/compute/beta/projects/${projectId}/zones/us-central1-b"
+<       },
+<       {
+<         "zone": "https://www.googleapis.com/compute/beta/projects/${projectId}/zones/us-central1-c"
+<       },
+<       {
+<         "zone": "https://www.googleapis.com/compute/beta/projects/${projectId}/zones/us-central1-f"
+<       }
+<     ]
+<   },
+<   "fingerprint": "abcdef0123A=",
+861,862c847,848
+<   "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/global/instanceTemplates/${instanceTemplateID}",
+<   "serviceAccount": "${projectNumber}@cloudservices.gserviceaccount.com",
+---
+>   "instanceTemplate": "projects/${projectId}/global/instanceTemplates/${instanceTemplateID}",
 >   "name": "${instanceGroupManagerID}",
-835c829
+872,874c858
+<     "minimalAction": "RESTART",
+<     "replacementMethod": "SUBSTITUTE",
+<     "type": "OPPORTUNISTIC"
+---
+>     "minimalAction": "RESTART"
+906c890
 < GET https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/operations/${operationID}?alt=json
 ---
 > GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/operations/${operationID}
-867c861
+907a892
+> X-Goog-Api-Version: 2026-11-01
+938c923
 < GET https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/instanceGroupManagers/${instanceGroupManagerID}?alt=json
 ---
 > GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/instanceGroupManagers/${instanceGroupManagerID}
-883d876
-<       "healthCheck": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/healthChecks/${healthCheckID}",
-891,892c884
+939a925
+> X-Goog-Api-Version: 2026-11-01
+954c940
+<       "healthCheck": "https://www.googleapis.com/compute/beta/projects/${projectId}/global/healthChecks/${healthCheckID}",
+---
+>       "healthCheck": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/healthChecks/${healthCheckID}",
+969d954
+<     "restartingInPlace": 1,
+980c965
+<         "zone": "https://www.googleapis.com/compute/beta/projects/${projectId}/zones/us-central1-b"
+---
+>         "zone": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-b"
+983c968
+<         "zone": "https://www.googleapis.com/compute/beta/projects/${projectId}/zones/us-central1-c"
+---
+>         "zone": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-c"
+986c971
+<         "zone": "https://www.googleapis.com/compute/beta/projects/${projectId}/zones/us-central1-f"
+---
+>         "zone": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-f"
+992c977
 <   "instanceGroup": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceGroups/${instanceGroupManagerID}",
-<   "instanceTemplate": "https://compute.googleapis.com/compute/v1/projects/${projectId}/global/instanceTemplates/${instanceTemplateID}",
 ---
 >   "instanceGroup": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/instanceGroups/${instanceGroupManagerID}",
-918c910
+998c983
+<   "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/global/instanceTemplates/${instanceTemplateID}",
+---
+>   "instanceTemplate": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/instanceTemplates/${instanceTemplateID}",
+1005d989
+<   "serviceAccount": "${projectNumber}@cloudservices.gserviceaccount.com",
+1016d999
+<       "isStateful": false,
+1041d1023
+<     "minReadySec": 0,
+1048c1030
+<       "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/global/instanceTemplates/${instanceTemplateID}",
+---
+>       "instanceTemplate": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/instanceTemplates/${instanceTemplateID}",
+1059c1041
 < DELETE https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/instanceGroupManagers/${instanceGroupManagerID}?alt=json
 ---
-> DELETE https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/instanceGroupManagers/${instanceGroupManagerID}
-949c941
+> GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/operations/${operationID}
+1060a1043
+> X-Goog-Api-Version: 2026-11-01
+1072a1056
+>   "endTime": "2024-04-01T12:34:56.123456Z",
+1077,1078c1061,1062
+<   "operationType": "compute.instanceGroupManagers.delete",
+<   "progress": 0,
+---
+>   "operationType": "patch",
+>   "progress": 100,
+1082c1066
+<   "status": "RUNNING",
+---
+>   "status": "DONE",
+1090c1074
 < GET https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/operations/${operationID}?alt=json
 ---
-> GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/operations/${operationID}
-977,1005d968
-< }
-< 
-< ---
-< 
+> GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/instanceGroupManagers/${instanceGroupManagerID}
+1091a1076,1193
+> X-Goog-Api-Version: 2026-11-01
+> 
+> 200 OK
+> Content-Type: application/json; charset=UTF-8
+> Server: ESF
+> Vary: Origin
+> Vary: X-Origin
+> Vary: Referer
+> X-Content-Type-Options: nosniff
+> X-Frame-Options: SAMEORIGIN
+> X-Xss-Protection: 0
+> 
+> {
+>   "autoHealingPolicies": [
+>     {
+>       "healthCheck": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/healthChecks/${healthCheckID}",
+>       "initialDelaySec": 300
+>     }
+>   ],
+>   "baseInstanceName": "app",
+>   "creationTimestamp": "2024-04-01T12:34:56.123456Z",
+>   "currentActions": {
+>     "abandoning": 1,
+>     "creating": 1,
+>     "creatingWithoutRetries": 1,
+>     "deleting": 1,
+>     "none": 1,
+>     "recreating": 1,
+>     "refreshing": 1,
+>     "restarting": 1,
+>     "resuming": 1,
+>     "starting": 1,
+>     "stopping": 1,
+>     "suspending": 1,
+>     "verifying": 1
+>   },
+>   "distributionPolicy": {
+>     "targetShape": "EVEN",
+>     "zones": [
+>       {
+>         "zone": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-b"
+>       },
+>       {
+>         "zone": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-c"
+>       },
+>       {
+>         "zone": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-f"
+>       }
+>     ]
+>   },
+>   "fingerprint": "abcdef0123A=",
+>   "id": "000000000000000000000",
+>   "instanceGroup": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/instanceGroups/${instanceGroupManagerID}",
+>   "instanceLifecyclePolicy": {
+>     "defaultActionOnFailure": "REPAIR",
+>     "forceUpdateOnRepair": "NO",
+>     "onFailedHealthCheck": "DEFAULT_ACTION"
+>   },
+>   "instanceTemplate": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/instanceTemplates/${instanceTemplateID}",
+>   "kind": "compute#instanceGroupManager",
+>   "listManagedInstancesResults": "PAGELESS",
+>   "name": "${instanceGroupManagerID}",
+>   "region": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1",
+>   "satisfiesPzs": true,
+>   "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/instanceGroupManagers/${instanceGroupManagerID}",
+>   "standbyPolicy": {
+>     "mode": "MANUAL"
+>   },
+>   "status": {
+>     "allInstancesConfig": {
+>       "effective": true
+>     },
+>     "isStable": false,
+>     "stateful": {
+>       "hasStatefulConfig": false,
+>       "perInstanceConfigs": {
+>         "allEffective": true
+>       }
+>     },
+>     "versionTarget": {
+>       "isReached": true
+>     }
+>   },
+>   "targetSize": 4,
+>   "targetSizePolicy": {
+>     "mode": "INDIVIDUAL"
+>   },
+>   "targetStoppedSize": 0,
+>   "targetSuspendedSize": 0,
+>   "updatePolicy": {
+>     "instanceRedistributionType": "PROACTIVE",
+>     "maxSurge": {
+>       "calculated": 3,
+>       "fixed": 3
+>     },
+>     "maxUnavailable": {
+>       "calculated": 3,
+>       "fixed": 3
+>     },
+>     "minimalAction": "RESTART",
+>     "replacementMethod": "SUBSTITUTE",
+>     "type": "OPPORTUNISTIC"
+>   },
+>   "versions": [
+>     {
+>       "instanceTemplate": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/instanceTemplates/${instanceTemplateID}",
+>       "targetSize": {
+>         "calculated": 4
+>       }
+>     }
+>   ]
+> }
+> 
+> ---
+> 
+> DELETE https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/instanceGroupManagers/${instanceGroupManagerID}
+> Content-Type: application/json
+> X-Goog-Api-Version: 2026-11-01
+1104d1205
+<   "endTime": "2024-04-01T12:34:56.123456Z",
+1110c1211
+<   "progress": 100,
+---
+>   "progress": 0,
+1114c1215
+<   "status": "DONE",
+---
+>   "status": "RUNNING",
+1122c1223
 < GET https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/instanceGroupManagers/${instanceGroupManagerID}?alt=json
-< Content-Type: application/json
-< 
+---
+> GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/operations/${operationID}
+1123a1225
+> X-Goog-Api-Version: 2026-11-01
+1125c1227
 < 404 Not Found
-< Content-Type: application/json; charset=UTF-8
-< Server: ESF
-< Vary: Origin
-< Vary: X-Origin
-< Vary: Referer
-< X-Content-Type-Options: nosniff
-< X-Frame-Options: SAMEORIGIN
-< X-Xss-Protection: 0
-< 
-< {
+---
+> 200 OK
+1136,1146c1238,1251
 <   "error": {
 <     "code": 404,
 <     "errors": [
@@ -89,3 +325,18 @@
 <     ],
 <     "message": "The resource 'projects/${projectId}/regions/us-central1/instanceGroupManagers/${instanceGroupManagerID}' was not found"
 <   }
+---
+>   "endTime": "2024-04-01T12:34:56.123456Z",
+>   "id": "000000000000000000000",
+>   "insertTime": "2024-04-01T12:34:56.123456Z",
+>   "kind": "compute#operation",
+>   "name": "${operationID}",
+>   "operationType": "compute.instanceGroupManagers.delete",
+>   "progress": 100,
+>   "region": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1",
+>   "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/operations/${operationID}",
+>   "startTime": "2024-04-01T12:34:56.123456Z",
+>   "status": "DONE",
+>   "targetId": "${instanceGroupManagerID}",
+>   "targetLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/instanceGroupManagers/${instanceGroupManagerID}",
+>   "user": "user@example.com"
