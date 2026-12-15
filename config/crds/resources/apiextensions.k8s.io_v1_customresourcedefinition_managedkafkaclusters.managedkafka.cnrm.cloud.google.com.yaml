@@ -281,6 +281,8 @@ spec:
                                     resource.
                                   type: string
                               type: object
+                          required:
+                          - caPoolRef
                           type: object
                         type: array
                     type: object
@@ -611,6 +613,8 @@ spec:
                                     resource.
                                   type: string
                               type: object
+                          required:
+                          - caPoolRef
                           type: object
                         type: array
                     type: object

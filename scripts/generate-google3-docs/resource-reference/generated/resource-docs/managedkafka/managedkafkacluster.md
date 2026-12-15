@@ -417,7 +417,7 @@ tlsConfig:
     <tr>
         <td>
             <p><code>tlsConfig.trustConfig.casConfigs[].caPoolRef</code></p>
-            <p><i>Optional</i></p>
+            <p><i>Required*</i></p>
         </td>
         <td>
             <p><code class="apitype">object</code></p>
@@ -456,6 +456,8 @@ tlsConfig:
     </tr>
 </tbody>
 </table>
+
+<p>* Field is required when parent field is specified</p>
 
 ### Status
 #### Schema
