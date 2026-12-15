@@ -234,6 +234,26 @@ func InstancegroupmanagerTargetSize_ToProto(in *krm.InstancegroupmanagerTargetSi
 	return out
 }
 
+func InstancegroupmanagerInstanceLifecyclePolicy_FromProto(in *pb.InstanceGroupManagerInstanceLifecyclePolicy) *krm.InstancegroupmanagerInstanceLifecyclePolicy {
+	if in == nil {
+		return nil
+	}
+	out := &krm.InstancegroupmanagerInstanceLifecyclePolicy{}
+	out.DefaultActionOnFailure = in.DefaultActionOnFailure
+	out.ForceUpdateOnRepair = in.ForceUpdateOnRepair
+	return out
+}
+
+func InstancegroupmanagerInstanceLifecyclePolicy_ToProto(in *krm.InstancegroupmanagerInstanceLifecyclePolicy) *pb.InstanceGroupManagerInstanceLifecyclePolicy {
+	if in == nil {
+		return nil
+	}
+	out := &pb.InstanceGroupManagerInstanceLifecyclePolicy{}
+	out.DefaultActionOnFailure = in.DefaultActionOnFailure
+	out.ForceUpdateOnRepair = in.ForceUpdateOnRepair
+	return out
+}
+
 func InstancegroupmanagerVersions_FromProto(in *pb.InstanceGroupManagerVersion) krm.InstancegroupmanagerVersions {
 	out := krm.InstancegroupmanagerVersions{}
 	if in == nil {
@@ -356,6 +376,7 @@ func ComputeInstanceGroupManagerSpec_v1beta1_FromProto(mapCtx *direct.MapContext
 	if in.GetInstanceTemplate() != "" {
 		out.InstanceTemplateRef = &krm.ComputeInstanceTemplateRef{External: in.GetInstanceTemplate()}
 	}
+	out.InstanceLifecyclePolicy = InstancegroupmanagerInstanceLifecyclePolicy_FromProto(in.InstanceLifecyclePolicy)
 	for _, val := range in.NamedPorts {
 		out.NamedPorts = append(out.NamedPorts, *InstancegroupmanagerNamedPorts_FromProto(val))
 	}
@@ -385,6 +406,7 @@ func ComputeInstanceGroupManagerSpec_v1beta1_ToProto(mapCtx *direct.MapContext, 
 	if in.InstanceTemplateRef != nil && in.InstanceTemplateRef.External != "" {
 		out.InstanceTemplate = &in.InstanceTemplateRef.External
 	}
+	out.InstanceLifecyclePolicy = InstancegroupmanagerInstanceLifecyclePolicy_ToProto(in.InstanceLifecyclePolicy)
 	for _, val := range in.NamedPorts {
 		out.NamedPorts = append(out.NamedPorts, InstancegroupmanagerNamedPorts_ToProto(&val))
 	}

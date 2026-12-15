@@ -322,6 +322,37 @@ func DCLInstanceGroupManagerSchema() *dcl.Schema {
 									},
 								},
 							},
+							"instanceLifecyclePolicy": &dcl.Property{
+								Type:          "object",
+								GoName:        "InstanceLifecyclePolicy",
+								GoType:        "InstanceGroupManagerInstanceLifecyclePolicy",
+								Description:   "The repair policy for this managed instance group.",
+								ServerDefault: true,
+								Properties: map[string]*dcl.Property{
+									"defaultActionOnFailure": &dcl.Property{
+										Type:          "string",
+										GoName:        "DefaultActionOnFailure",
+										GoType:        "InstanceGroupManagerInstanceLifecyclePolicyDefaultActionOnFailureEnum",
+										Description:   "The action that a MIG performs on a failed or an unhealthy VM. A VM is marked as unhealthy when the application running on that VM fails a health check. Valid values are: - `REPAIR` (default): MIG automatically repairs a failed or an unhealthy VM by recreating it. For more information, see About repairing VMs in a MIG. - `DO_NOTHING`: MIG does not repair a failed or an unhealthy VM. Possible values: REPAIR, DO_NOTHING",
+										ServerDefault: true,
+										Enum: []string{
+											"REPAIR",
+											"DO_NOTHING",
+										},
+									},
+									"forceUpdateOnRepair": &dcl.Property{
+										Type:          "string",
+										GoName:        "ForceUpdateOnRepair",
+										GoType:        "InstanceGroupManagerInstanceLifecyclePolicyForceUpdateOnRepairEnum",
+										Description:   "A bit indicating whether to forcefully apply the group's latest configuration when repairing a VM. Valid options are: - `NO` (default): If configuration updates are available, they are not forcefully applied during repair. Instead, configuration updates are applied according to the group's update policy. - `YES`: If configuration updates are available, they are applied during repair. Possible values: NO, YES",
+										ServerDefault: true,
+										Enum: []string{
+											"NO",
+											"YES",
+										},
+									},
+								},
+							},
 							"instanceTemplate": &dcl.Property{
 								Type:        "string",
 								GoName:      "InstanceTemplate",

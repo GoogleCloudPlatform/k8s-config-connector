@@ -34,8 +34,9 @@ type InstanceGroupManager struct {
 	DistributionPolicy  *InstanceGroupManagerDistributionPolicy   `json:"distributionPolicy"`
 	InstanceTemplate    *string                                   `json:"instanceTemplate"`
 	Versions            []InstanceGroupManagerVersions            `json:"versions"`
-	InstanceGroup       *string                                   `json:"instanceGroup"`
-	TargetPools         []string                                  `json:"targetPools"`
+	InstanceGroup           *string                                      `json:"instanceGroup"`
+	InstanceLifecyclePolicy *InstanceGroupManagerInstanceLifecyclePolicy `json:"instanceLifecyclePolicy"`
+	TargetPools             []string                                     `json:"targetPools"`
 	BaseInstanceName    *string                                   `json:"baseInstanceName"`
 	Fingerprint         *string                                   `json:"fingerprint"`
 	CurrentActions      *InstanceGroupManagerCurrentActions       `json:"currentActions"`
@@ -214,6 +215,109 @@ func (v InstanceGroupManagerStatefulPolicyPreservedStateDisksAutoDeleteEnum) Val
 		Value: string(v),
 		Valid: []string{},
 	}
+}
+
+// The enum InstanceGroupManagerInstanceLifecyclePolicyDefaultActionOnFailureEnum.
+type InstanceGroupManagerInstanceLifecyclePolicyDefaultActionOnFailureEnum string
+
+// InstanceGroupManagerInstanceLifecyclePolicyDefaultActionOnFailureEnumRef returns a *InstanceGroupManagerInstanceLifecyclePolicyDefaultActionOnFailureEnum with the value of string s
+// If the empty string is provided, nil is returned.
+func InstanceGroupManagerInstanceLifecyclePolicyDefaultActionOnFailureEnumRef(s string) *InstanceGroupManagerInstanceLifecyclePolicyDefaultActionOnFailureEnum {
+	v := InstanceGroupManagerInstanceLifecyclePolicyDefaultActionOnFailureEnum(s)
+	return &v
+}
+
+func (v InstanceGroupManagerInstanceLifecyclePolicyDefaultActionOnFailureEnum) Validate() error {
+	if string(v) == "" {
+		// Empty enum is okay.
+		return nil
+	}
+	for _, s := range []string{"REPAIR", "DO_NOTHING"} {
+		if string(v) == s {
+			return nil
+		}
+	}
+	return &dcl.EnumInvalidError{
+		Enum:  "InstanceGroupManagerInstanceLifecyclePolicyDefaultActionOnFailureEnum",
+		Value: string(v),
+		Valid: []string{},
+	}
+}
+
+// The enum InstanceGroupManagerInstanceLifecyclePolicyForceUpdateOnRepairEnum.
+type InstanceGroupManagerInstanceLifecyclePolicyForceUpdateOnRepairEnum string
+
+// InstanceGroupManagerInstanceLifecyclePolicyForceUpdateOnRepairEnumRef returns a *InstanceGroupManagerInstanceLifecyclePolicyForceUpdateOnRepairEnum with the value of string s
+// If the empty string is provided, nil is returned.
+func InstanceGroupManagerInstanceLifecyclePolicyForceUpdateOnRepairEnumRef(s string) *InstanceGroupManagerInstanceLifecyclePolicyForceUpdateOnRepairEnum {
+	v := InstanceGroupManagerInstanceLifecyclePolicyForceUpdateOnRepairEnum(s)
+	return &v
+}
+
+func (v InstanceGroupManagerInstanceLifecyclePolicyForceUpdateOnRepairEnum) Validate() error {
+	if string(v) == "" {
+		// Empty enum is okay.
+		return nil
+	}
+	for _, s := range []string{"NO", "YES"} {
+		if string(v) == s {
+			return nil
+		}
+	}
+	return &dcl.EnumInvalidError{
+		Enum:  "InstanceGroupManagerInstanceLifecyclePolicyForceUpdateOnRepairEnum",
+		Value: string(v),
+		Valid: []string{},
+	}
+}
+
+type InstanceGroupManagerInstanceLifecyclePolicy struct {
+	empty                  bool                                                                   `json:"-"`
+	DefaultActionOnFailure *InstanceGroupManagerInstanceLifecyclePolicyDefaultActionOnFailureEnum `json:"defaultActionOnFailure"`
+	ForceUpdateOnRepair    *InstanceGroupManagerInstanceLifecyclePolicyForceUpdateOnRepairEnum    `json:"forceUpdateOnRepair"`
+}
+
+type jsonInstanceGroupManagerInstanceLifecyclePolicy InstanceGroupManagerInstanceLifecyclePolicy
+
+func (r *InstanceGroupManagerInstanceLifecyclePolicy) UnmarshalJSON(data []byte) error {
+	var res jsonInstanceGroupManagerInstanceLifecyclePolicy
+	if err := json.Unmarshal(data, &res); err != nil {
+		return err
+	}
+
+	var m map[string]interface{}
+	json.Unmarshal(data, &m)
+
+	if len(m) == 0 {
+		*r = *EmptyInstanceGroupManagerInstanceLifecyclePolicy
+	} else {
+
+		r.DefaultActionOnFailure = res.DefaultActionOnFailure
+
+		r.ForceUpdateOnRepair = res.ForceUpdateOnRepair
+
+	}
+	return nil
+}
+
+// This object is used to assert a desired state where this InstanceGroupManagerInstanceLifecyclePolicy is
+// empty. Go lacks global const objects, but this object should be treated
+// as one. Modifying this object will have undesirable results.
+var EmptyInstanceGroupManagerInstanceLifecyclePolicy *InstanceGroupManagerInstanceLifecyclePolicy = &InstanceGroupManagerInstanceLifecyclePolicy{empty: true}
+
+func (r *InstanceGroupManagerInstanceLifecyclePolicy) Empty() bool {
+	return r.empty
+}
+
+func (r *InstanceGroupManagerInstanceLifecyclePolicy) String() string {
+	return dcl.SprintResource(r)
+}
+
+func (r *InstanceGroupManagerInstanceLifecyclePolicy) HashCode() string {
+	// Placeholder for a more complex hash method that handles ordering, etc
+	// Hash resource body for easy comparison later
+	hash := sha256.Sum256([]byte(r.String()))
+	return fmt.Sprintf("%x", hash)
 }
 
 type InstanceGroupManagerDistributionPolicy struct {

@@ -69,6 +69,9 @@ distributionPolicy:
   zones:
   - zone: string
 failoverAction: string
+instanceLifecyclePolicy:
+  defaultActionOnFailure: string
+  forceUpdateOnRepair: string
 instanceTemplateRef:
   external: string
   name: string
@@ -281,6 +284,36 @@ Allowed value: The `selfLink` field of a `ComputeHealthCheck` resource.</p>
         <td>
             <p><code class="apitype">string</code></p>
             <p>The action to perform in case of zone failure. Only one value is supported, `NO_FAILOVER`. The default is `NO_FAILOVER`. Possible values: UNKNOWN, NO_FAILOVER</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>instanceLifecyclePolicy</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>The repair policy for this managed instance group.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>instanceLifecyclePolicy.defaultActionOnFailure</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>The action that a MIG performs on a failed or an unhealthy VM. A VM is marked as unhealthy when the application running on that VM fails a health check. Valid values are: - `REPAIR` (default): MIG automatically repairs a failed or an unhealthy VM by recreating it. For more information, see About repairing VMs in a MIG. - `DO_NOTHING`: MIG does not repair a failed or an unhealthy VM. Possible values: REPAIR, DO_NOTHING</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>instanceLifecyclePolicy.forceUpdateOnRepair</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>A bit indicating whether to forcefully apply the group's latest configuration when repairing a VM. Valid options are: - `NO` (default): If configuration updates are available, they are not forcefully applied during repair. Instead, configuration updates are applied according to the group's update policy. - `YES`: If configuration updates are available, they are applied during repair. Possible values: NO, YES</p>
         </td>
     </tr>
     <tr>
