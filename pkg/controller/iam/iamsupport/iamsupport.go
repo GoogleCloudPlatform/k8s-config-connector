@@ -120,16 +120,19 @@ func All(l Loaders) ([]Support, error) {
 		return nil, err
 	}
 
-	// Today every kind gets IAM from exactly one path. If a kind ever has two
-	// (for example a Terraform kind that also registers direct IAM), the
-	// webhook and IAMClient route each IAM kind differently, so fail loudly
-	// rather than guess which capabilities apply.
-	for _, list := range [][]Support{tf, dcl, externalOnlySupport(), direct} {
+	// A kind gets IAM from the Terraform, DCL or external-only path, unless it
+	// registers direct IAM (registry.WithIAM): IAMClient and the webhook check
+	// direct IAM first, so direct wins. A kind on more than one of the other
+	// paths is unexpected, so fail loudly rather than guess.
+	for _, list := range [][]Support{tf, dcl, externalOnlySupport()} {
 		for _, s := range list {
 			if err := add(s); err != nil {
 				return nil, err
 			}
 		}
+	}
+	for _, s := range direct {
+		byGK[s.GVK.GroupKind()] = s
 	}
 
 	out := make([]Support, 0, len(byGK))
@@ -220,12 +223,7 @@ func dclSupport(metadataLoader dclmetadata.ServiceMetadataLoader, schemaLoader d
 			// DCL-based resources support conditions on IAMPolicy and
 			// IAMPartialPolicy but not on IAMPolicyMember (b/228226694), and
 			// never support audit configs (b/182505291).
-			policyConditions := true
-			// ApigeeEnvironment does not support conditional IAM bindings
-			// (b/378594862#comment6).
-			if gvk.Group == "apigee.cnrm.cloud.google.com" && gvk.Kind == "ApigeeEnvironment" {
-				policyConditions = false
-			}
+			policyConditions := DCLSupportsConditions(gvk.GroupKind())
 			out = append(out, Support{
 				GVK:                      gvk,
 				Path:                     PathDCL,
@@ -238,6 +236,21 @@ func dclSupport(metadataLoader dclmetadata.ServiceMetadataLoader, schemaLoader d
 		}
 	}
 	return out, nil
+}
+
+// dclKindsWithoutConditions are the DCL-based kinds that support IAM but not
+// conditional IAM bindings.
+var dclKindsWithoutConditions = map[schema.GroupKind]bool{
+	// ApigeeEnvironment does not support conditional IAM bindings
+	// (b/378594862#comment6).
+	{Group: "apigee.cnrm.cloud.google.com", Kind: "ApigeeEnvironment"}: true,
+}
+
+// DCLSupportsConditions reports whether IAMPolicy and IAMPartialPolicy may use
+// IAM conditions on the given DCL-based kind. (IAMPolicyMember never supports
+// conditions on DCL-based kinds.) The IAM webhook uses this too.
+func DCLSupportsConditions(gk schema.GroupKind) bool {
+	return !dclKindsWithoutConditions[gk]
 }
 
 func externalOnlySupport() []Support {
