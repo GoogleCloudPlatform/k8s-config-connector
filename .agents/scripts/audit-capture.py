@@ -237,16 +237,16 @@ def compute_window(start, end, dates=None, check_compat=False, now=None):
     """Computes the audit capture window [start, end] and explanatory notes.
 
     Widens [start, end] to cover every commit in dates (+/- COMMIT_MARGIN).
-    When check_compat is True, widens end to now (capped at start + MAX_WINDOW)
-    so post-commit no-change compat verification runs are covered without
-    clipping earliest fixture commits on older PRs.
+    When check_compat is True, widens end to now (capped at earliest fixture
+    commit + MAX_WINDOW) so post-commit no-change compat verification runs are
+    covered without clipping earliest fixture commits on older PRs.
     """
     if isinstance(start, str):
         start = ts(start)
     if isinstance(end, str):
         end = ts(end)
     if dates:
-        dates = [ts(d) if isinstance(d, str) else d for d in dates]
+        dates = sorted(ts(d) if isinstance(d, str) else d for d in dates)
     if isinstance(now, str):
         now = ts(now)
 
@@ -259,16 +259,18 @@ def compute_window(start, end, dates=None, check_compat=False, now=None):
             notes.append(f"window end moved from {iso(end)} to cover the last fixture commit ({iso(dates[-1])})")
             end = dates[-1] + COMMIT_MARGIN
 
+    if end <= start:
+        raise ValueError("audit-query: window end is not after its start")
+
     if check_compat:
         if now is None:
             now = dt.datetime.now(dt.timezone.utc)
-        target_end = min(now, start + MAX_WINDOW)
+        cap_base = (dates[0] - COMMIT_MARGIN) if dates else start
+        target_end = min(now, cap_base + MAX_WINDOW)
         if target_end > end:
             notes.append(f"window end moved from {iso(end)} to cover compat verification ({iso(target_end)})")
             end = target_end
 
-    if end <= start:
-        raise ValueError("audit-query: window end is not after its start")
     if end - start > MAX_WINDOW:
         notes.append(f"window cut to {MAX_WINDOW.days} days, ending {iso(end)}")
         start = end - MAX_WINDOW

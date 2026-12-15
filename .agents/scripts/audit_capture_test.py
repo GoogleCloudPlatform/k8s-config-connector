@@ -104,6 +104,23 @@ class AuditCaptureWindowTest(unittest.TestCase):
         self.assertFalse(any("window cut" in n for n in notes))
         self.assertTrue(any("to cover compat verification" in n for n in notes))
 
+    def test_check_compat_widens_when_start_is_older_than_max_window(self):
+        """When issue start is months old but fixture commit is recent, --check-compat widens end to now."""
+        # Issue created 60 days ago; fixture commit occurred 2 days ago; plan_end was set to commit + 1h.
+        issue_start = self.now - dt.timedelta(days=60)
+        recent_commit = self.now - dt.timedelta(days=2)
+        plan_end = recent_commit + dt.timedelta(hours=1)
+        dates = [recent_commit]
+
+        out_start, out_end, notes = ac.compute_window(issue_start, plan_end, dates=dates, check_compat=True, now=self.now)
+
+        # end should widen to now rather than being clipped by issue_start + MAX_WINDOW.
+        self.assertEqual(out_end, self.now)
+        # start should be cut to 14 days ending at now.
+        self.assertEqual(out_start, self.now - ac.MAX_WINDOW)
+        self.assertTrue(any("to cover compat verification" in n for n in notes))
+        self.assertTrue(any("window cut to 14 days" in n for n in notes))
+
     def test_check_compat_no_op_when_end_already_at_or_after_now(self):
         """When end is already >= now, check_compat does not alter end or add a compat note."""
         start = self.now - dt.timedelta(days=2)
@@ -119,6 +136,22 @@ class AuditCaptureWindowTest(unittest.TestCase):
         end = self.now - dt.timedelta(hours=1)
         with self.assertRaises(ValueError):
             ac.compute_window(start, end, dates=[], check_compat=False, now=self.now)
+
+    def test_end_not_after_start_raises_value_error_with_check_compat(self):
+        """Malformed query with end <= start raises ValueError even with check_compat=True."""
+        start = self.now - dt.timedelta(hours=2)
+        end = self.now - dt.timedelta(hours=3)
+        with self.assertRaises(ValueError):
+            ac.compute_window(start, end, dates=[], check_compat=True, now=self.now)
+
+    def test_unsorted_dates_are_sorted(self):
+        """compute_window sorts dates so earliest and latest commits are correctly identified."""
+        start = _ts("2026-12-14T10:00:00Z")
+        end = _ts("2026-12-14T18:00:00Z")
+        dates = [_ts("2026-12-14T20:00:00Z"), _ts("2026-12-14T08:00:00Z")]
+        out_start, out_end, notes = ac.compute_window(start, end, dates=dates, check_compat=False, now=self.now)
+        self.assertEqual(out_start, _ts("2026-12-14T07:00:00Z"))
+        self.assertEqual(out_end, _ts("2026-12-14T21:00:00Z"))
 
     def test_accepts_rfc3339_strings(self):
         """compute_window handles ISO/RFC3339 string parameters seamlessly."""
