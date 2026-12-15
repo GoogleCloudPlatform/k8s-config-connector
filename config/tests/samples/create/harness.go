@@ -1099,7 +1099,7 @@ func MaybeSkip(t *testing.T, testKey string, resources []*unstructured.Unstructu
 			if strings.Contains(testKey, "/livestreamasset/") {
 				t.Skip("skipping livestreamasset as standalone mock alignment is not yet completed")
 			}
-			if strings.Contains(testKey, "networkservicesedgecacheoriginautogen") || strings.Contains(testKey, "networkservicesedgecachekeysetautogen") || strings.Contains(testKey, "iam/v1beta1/iamworkloadidentitypool") || strings.Contains(testKey, "/dlpinspecttemplate/") {
+			if strings.Contains(testKey, "networkservicesedgecacheoriginautogen") || strings.Contains(testKey, "networkservicesedgecachekeysetautogen") || strings.Contains(testKey, "iam/v1beta1/iamworkloadidentitypool") || strings.Contains(testKey, "/dlpinspecttemplate/") || strings.Contains(testKey, "bigquery/v1beta1/bigqueryjob") {
 				t.Skip("fixture does not have golden logs recorded against real GCP")
 			}
 			if strings.HasSuffix(testKey, "basic/compute/v1beta1/computenetworkendpointgroup") {
@@ -1189,6 +1189,8 @@ func MaybeSkip(t *testing.T, testKey string, resources []*unstructured.Unstructu
 
 			case schema.GroupKind{Group: "bigquery.cnrm.cloud.google.com", Kind: "BigQueryDataset"}:
 			case schema.GroupKind{Group: "bigquery.cnrm.cloud.google.com", Kind: "BigQueryDatasetAccess"}:
+			case schema.GroupKind{Group: "bigquery.cnrm.cloud.google.com", Kind: "BigQueryJob"}:
+			case schema.GroupKind{Group: "bigquery.cnrm.cloud.google.com", Kind: "BigQueryModel"}:
 			case schema.GroupKind{Group: "bigquery.cnrm.cloud.google.com", Kind: "BigQueryTable"}:
 			case schema.GroupKind{Group: "bigquery.cnrm.cloud.google.com", Kind: "BigQueryRoutine"}:
 			case schema.GroupKind{Group: "bigquery.cnrm.cloud.google.com", Kind: "BigQueryRowAccessPolicy"}:

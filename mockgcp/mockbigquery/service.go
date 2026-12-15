@@ -55,6 +55,8 @@ func (s *MockService) Register(grpcServer *grpc.Server) {
 	pb.RegisterTablesServerServer(grpcServer, &tablesServer{MockService: s})
 	pb.RegisterRoutinesServerServer(grpcServer, &routinesServer{MockService: s})
 	pb.RegisterRowAccessPoliciesServerServer(grpcServer, &rowAccessPoliciesServer{MockService: s})
+	pb.RegisterModelsServerServer(grpcServer, &modelsServer{MockService: s})
+	pb.RegisterJobsServerServer(grpcServer, &jobsServer{MockService: s})
 }
 
 func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (http.Handler, error) {
@@ -63,6 +65,8 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 		pb.RegisterTablesServerHandler,
 		pb.RegisterRoutinesServerHandler,
 		pb.RegisterRowAccessPoliciesServerHandler,
+		pb.RegisterModelsServerHandler,
+		pb.RegisterJobsServerHandler,
 	)
 	if err != nil {
 		return nil, err

@@ -1,0 +1,795 @@
+GET https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/${datasetID}?alt=json
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "access": [
+    {
+      "role": "OWNER",
+      "specialGroup": "projectOwners"
+    },
+    {
+      "role": "OWNER",
+      "userByEmail": "user@google.com"
+    },
+    {
+      "role": "READER",
+      "specialGroup": "projectReaders"
+    },
+    {
+      "role": "WRITER",
+      "specialGroup": "projectWriters"
+    }
+  ],
+  "creationTime": "123456789",
+  "datasetReference": {
+    "datasetId": "bqdatasetmax_${uniqueId}",
+    "projectId": "${projectId}"
+  },
+  "etag": "abcdef0123A=",
+  "id": "000000000000000000000",
+  "kind": "bigquery#dataset",
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "lastModifiedTime": "123456789",
+  "location": "US",
+  "maxTimeTravelHours": "168",
+  "selfLink": "https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/bqdatasetmax_${uniqueId}",
+  "type": "DEFAULT"
+}
+
+---
+
+GET https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/jobs/${jobID}?alt=json&location=US
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "configuration": {
+    "jobTimeoutMs": "600000",
+    "jobType": "QUERY",
+    "labels": {
+      "cnrm-test": "true",
+      "managed-by-cnrm": "true"
+    },
+    "query": {
+      "defaultDataset": {
+        "datasetId": "bqdatasetmax_${uniqueId}",
+        "projectId": "${projectId}"
+      },
+      "destinationTable": {
+        "datasetId": "bqdatasetmax_${uniqueId}",
+        "projectId": "${projectId}",
+        "tableId": "bqmodelmax${uniqueId}"
+      },
+      "priority": "INTERACTIVE",
+      "query": "CREATE OR REPLACE MODEL `bqdatasetmax_${uniqueId}.bqmodelmax${uniqueId}` OPTIONS(model_type='linear_reg') AS SELECT 1.0 AS label, 2.0 AS f1 UNION ALL SELECT 2.0 AS label, 3.0 AS f1",
+      "useLegacySql": false,
+      "useQueryCache": true
+    }
+  },
+  "etag": "abcdef0123A=",
+  "id": "000000000000000000000",
+  "jobCreationReason": {
+    "code": "REQUESTED"
+  },
+  "jobReference": {
+    "jobId": "bigqueryjobmax-${uniqueId}",
+    "location": "US",
+    "projectId": "${projectId}"
+  },
+  "kind": "bigquery#job",
+  "principal_subject": "serviceAccount:overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
+  "selfLink": "https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/jobs/bigqueryjobmax-${uniqueId}?location=US",
+  "statistics": {
+    "creationTime": "1797254891857",
+    "endTime": "1797254944913",
+    "query": {
+      "billingTier": 0,
+      "cacheHit": false,
+      "ddlOperationPerformed": "CREATE",
+      "ddlTargetTable": {
+        "datasetId": "bqdatasetmax_${uniqueId}",
+        "projectId": "${projectId}",
+        "tableId": "bqmodelmax${uniqueId}"
+      },
+      "estimatedBytesProcessed": "0",
+      "mlStatistics": {
+        "iterationResults": [
+          {
+            "durationMs": "1530",
+            "index": 0,
+            "learnRate": 0.2,
+            "trainingLoss": 1.6
+          },
+          {
+            "durationMs": "1512",
+            "index": 1,
+            "learnRate": 0.4,
+            "trainingLoss": 0.5760000000000001
+          },
+          {
+            "durationMs": "1404",
+            "index": 2,
+            "learnRate": 0.8,
+            "trainingLoss": 0.023040000000000053
+          },
+          {
+            "durationMs": "1429",
+            "index": 3,
+            "learnRate": 0.8,
+            "trainingLoss": 0.000921599999999991
+          },
+          {
+            "durationMs": "1219",
+            "index": 4,
+            "learnRate": 0.8,
+            "trainingLoss": 0.00003686400000000083
+          },
+          {
+            "durationMs": "1359",
+            "index": 5,
+            "learnRate": 0.8,
+            "trainingLoss": 0.0000014745600000000504
+          },
+          {
+            "durationMs": "1295",
+            "index": 6,
+            "learnRate": 0.8,
+            "trainingLoss": 5.898239999998155e-8
+          },
+          {
+            "durationMs": "1327",
+            "index": 7,
+            "learnRate": 0.8,
+            "trainingLoss": 2.3592960000026725e-9
+          },
+          {
+            "durationMs": "1416",
+            "index": 8,
+            "learnRate": 0.8,
+            "trainingLoss": 9.437184000024333e-11
+          },
+          {
+            "durationMs": "1359",
+            "index": 9,
+            "learnRate": 0.8,
+            "trainingLoss": 3.774873599846024e-12
+          },
+          {
+            "durationMs": "1300",
+            "index": 10,
+            "learnRate": 0.8,
+            "trainingLoss": 1.5099494404841065e-13
+          },
+          {
+            "durationMs": "1459",
+            "index": 11,
+            "learnRate": 0.8,
+            "trainingLoss": 6.039797760845032e-15
+          },
+          {
+            "durationMs": "1416",
+            "index": 12,
+            "learnRate": 0.8,
+            "trainingLoss": 2.4159190628650547e-16
+          },
+          {
+            "durationMs": "1430",
+            "index": 13,
+            "learnRate": 0.8,
+            "trainingLoss": 9.663676513394712e-18
+          },
+          {
+            "durationMs": "1350",
+            "index": 14,
+            "learnRate": 0.8,
+            "trainingLoss": 3.8654704307349446e-19
+          },
+          {
+            "durationMs": "1502",
+            "index": 15,
+            "learnRate": 0.8,
+            "trainingLoss": 1.5461848544596172e-20
+          },
+          {
+            "durationMs": "1251",
+            "index": 16,
+            "learnRate": 0.8,
+            "trainingLoss": 6.184735925430447e-22
+          },
+          {
+            "durationMs": "1439",
+            "index": 17,
+            "learnRate": 0.8,
+            "trainingLoss": 2.4739013555601464e-23
+          },
+          {
+            "durationMs": "1236",
+            "index": 18,
+            "learnRate": 0.8,
+            "trainingLoss": 9.895465771673649e-25
+          },
+          {
+            "durationMs": "1717",
+            "index": 19,
+            "learnRate": 0.8,
+            "trainingLoss": 3.9570692816276665e-26
+          }
+        ],
+        "maxIterations": "20",
+        "modelType": "LINEAR_REGRESSION",
+        "trainingType": "SINGLE_TRAINING"
+      },
+      "queryPlan": [
+        {
+          "computeMode": "BIGQUERY",
+          "endMs": "1797254893300",
+          "id": "0",
+          "name": "Validate",
+          "slotMs": "674",
+          "startMs": "1797254892327",
+          "status": "COMPLETE"
+        },
+        {
+          "computeMode": "BIGQUERY",
+          "endMs": "1797254895299",
+          "id": "1",
+          "name": "Preprocess",
+          "slotMs": "3031",
+          "startMs": "1797254893300",
+          "status": "COMPLETE"
+        },
+        {
+          "computeMode": "BIGQUERY",
+          "endMs": "1797254943735",
+          "id": "2",
+          "name": "Train",
+          "slotMs": "40794",
+          "startMs": "1797254895299",
+          "status": "COMPLETE"
+        },
+        {
+          "computeMode": "BIGQUERY",
+          "endMs": "1797254944854",
+          "id": "3",
+          "name": "Evaluate",
+          "shuffleOutputBytes": "0",
+          "slotMs": "859",
+          "startMs": "1797254943735",
+          "status": "COMPLETE"
+        }
+      ],
+      "statementType": "CREATE_MODEL",
+      "timeline": [
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "93",
+          "pendingUnits": "0",
+          "totalSlotMs": "0"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "1051",
+          "pendingUnits": "0",
+          "totalSlotMs": "671"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "1148",
+          "pendingUnits": "0",
+          "totalSlotMs": "701"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "3050",
+          "pendingUnits": "0",
+          "totalSlotMs": "4220"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "4580",
+          "pendingUnits": "0",
+          "totalSlotMs": "5289"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "5751",
+          "pendingUnits": "0",
+          "totalSlotMs": "6079"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "7264",
+          "pendingUnits": "0",
+          "totalSlotMs": "7632"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "8249",
+          "pendingUnits": "0",
+          "totalSlotMs": "8314"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "9653",
+          "pendingUnits": "0",
+          "totalSlotMs": "9529"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "10534",
+          "pendingUnits": "0",
+          "totalSlotMs": "10189"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "11964",
+          "pendingUnits": "0",
+          "totalSlotMs": "11375"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "13903",
+          "pendingUnits": "0",
+          "totalSlotMs": "13153"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "14161",
+          "pendingUnits": "0",
+          "totalSlotMs": "13440"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "15330",
+          "pendingUnits": "0",
+          "totalSlotMs": "14133"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "16690",
+          "pendingUnits": "0",
+          "totalSlotMs": "15329"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "17636",
+          "pendingUnits": "0",
+          "totalSlotMs": "16009"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "18932",
+          "pendingUnits": "0",
+          "totalSlotMs": "17175"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "19859",
+          "pendingUnits": "0",
+          "totalSlotMs": "18046"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "21187",
+          "pendingUnits": "0",
+          "totalSlotMs": "19407"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "22129",
+          "pendingUnits": "0",
+          "totalSlotMs": "20180"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "23545",
+          "pendingUnits": "0",
+          "totalSlotMs": "21248"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "24572",
+          "pendingUnits": "0",
+          "totalSlotMs": "22114"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "25931",
+          "pendingUnits": "0",
+          "totalSlotMs": "23271"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "27057",
+          "pendingUnits": "0",
+          "totalSlotMs": "24217"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "28358",
+          "pendingUnits": "0",
+          "totalSlotMs": "25429"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "29268",
+          "pendingUnits": "0",
+          "totalSlotMs": "26261"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "30727",
+          "pendingUnits": "0",
+          "totalSlotMs": "27513"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "31769",
+          "pendingUnits": "0",
+          "totalSlotMs": "28289"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "33186",
+          "pendingUnits": "0",
+          "totalSlotMs": "29431"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "34879",
+          "pendingUnits": "0",
+          "totalSlotMs": "30220"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "36310",
+          "pendingUnits": "0",
+          "totalSlotMs": "31418"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "37203",
+          "pendingUnits": "0",
+          "totalSlotMs": "32222"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "38553",
+          "pendingUnits": "0",
+          "totalSlotMs": "33527"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "39660",
+          "pendingUnits": "0",
+          "totalSlotMs": "34308"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "41163",
+          "pendingUnits": "0",
+          "totalSlotMs": "35451"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "41968",
+          "pendingUnits": "0",
+          "totalSlotMs": "36324"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "43219",
+          "pendingUnits": "0",
+          "totalSlotMs": "37608"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "44311",
+          "pendingUnits": "0",
+          "totalSlotMs": "38412"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "45750",
+          "pendingUnits": "0",
+          "totalSlotMs": "39664"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "47663",
+          "pendingUnits": "0",
+          "totalSlotMs": "41125"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "48834",
+          "pendingUnits": "0",
+          "totalSlotMs": "42291"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "50552",
+          "pendingUnits": "0",
+          "totalSlotMs": "43600"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "51766",
+          "pendingUnits": "0",
+          "totalSlotMs": "44583"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "52606",
+          "pendingUnits": "0",
+          "totalSlotMs": "45359"
+        }
+      ],
+      "totalBytesBilled": "0",
+      "totalBytesProcessed": "0",
+      "totalPartitionsProcessed": "0",
+      "totalSlotMs": "45359",
+      "transferredBytes": "0"
+    },
+    "startTime": "1797254892250",
+    "totalBytesProcessed": "0",
+    "totalSlotMs": "45359"
+  },
+  "status": {
+    "state": "DONE"
+  },
+  "user_email": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com"
+}
+
+---
+
+GET https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/${datasetID}/models/bqmodelmax${uniqueId}?alt=json&prettyPrint=false
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "creationTime": "123456789",
+  "description": "Updated model description",
+  "etag": "abcdef0123A=",
+  "featureColumns": [
+    {
+      "name": "f1",
+      "type": {
+        "typeKind": "FLOAT64"
+      }
+    }
+  ],
+  "friendlyName": "Updated Friendly Name",
+  "labelColumns": [
+    {
+      "name": "predicted_label",
+      "type": {
+        "typeKind": "FLOAT64"
+      }
+    }
+  ],
+  "labels": {
+    "env": "prod",
+    "phase": "updated"
+  },
+  "lastModifiedTime": "123456789",
+  "location": "US",
+  "modelReference": {
+    "datasetId": "bqdatasetmax_${uniqueId}",
+    "modelId": "bqmodelmax${uniqueId}",
+    "projectId": "${projectId}"
+  },
+  "modelType": "LINEAR_REGRESSION",
+  "trainingRuns": [
+    {
+      "evaluationMetrics": {
+        "regressionMetrics": {
+          "meanAbsoluteError": 1.887379141862766e-13,
+          "meanSquaredError": 3.9570692816276665e-26,
+          "meanSquaredLogError": 5.503691483476516e-27,
+          "medianAbsoluteError": 1.2589929099249275e-13,
+          "rSquared": 1
+        }
+      },
+      "results": [
+        {
+          "durationMs": "1530",
+          "index": 0,
+          "learnRate": 0.2,
+          "trainingLoss": 1.6
+        },
+        {
+          "durationMs": "1512",
+          "index": 1,
+          "learnRate": 0.4,
+          "trainingLoss": 0.5760000000000001
+        },
+        {
+          "durationMs": "1404",
+          "index": 2,
+          "learnRate": 0.8,
+          "trainingLoss": 0.023040000000000053
+        },
+        {
+          "durationMs": "1429",
+          "index": 3,
+          "learnRate": 0.8,
+          "trainingLoss": 0.000921599999999991
+        },
+        {
+          "durationMs": "1219",
+          "index": 4,
+          "learnRate": 0.8,
+          "trainingLoss": 0.00003686400000000083
+        },
+        {
+          "durationMs": "1359",
+          "index": 5,
+          "learnRate": 0.8,
+          "trainingLoss": 0.0000014745600000000504
+        },
+        {
+          "durationMs": "1295",
+          "index": 6,
+          "learnRate": 0.8,
+          "trainingLoss": 5.898239999998155e-8
+        },
+        {
+          "durationMs": "1327",
+          "index": 7,
+          "learnRate": 0.8,
+          "trainingLoss": 2.3592960000026725e-9
+        },
+        {
+          "durationMs": "1416",
+          "index": 8,
+          "learnRate": 0.8,
+          "trainingLoss": 9.437184000024333e-11
+        },
+        {
+          "durationMs": "1359",
+          "index": 9,
+          "learnRate": 0.8,
+          "trainingLoss": 3.774873599846024e-12
+        },
+        {
+          "durationMs": "1300",
+          "index": 10,
+          "learnRate": 0.8,
+          "trainingLoss": 1.5099494404841065e-13
+        },
+        {
+          "durationMs": "1459",
+          "index": 11,
+          "learnRate": 0.8,
+          "trainingLoss": 6.039797760845032e-15
+        },
+        {
+          "durationMs": "1416",
+          "index": 12,
+          "learnRate": 0.8,
+          "trainingLoss": 2.4159190628650547e-16
+        },
+        {
+          "durationMs": "1430",
+          "index": 13,
+          "learnRate": 0.8,
+          "trainingLoss": 9.663676513394712e-18
+        },
+        {
+          "durationMs": "1350",
+          "index": 14,
+          "learnRate": 0.8,
+          "trainingLoss": 3.8654704307349446e-19
+        },
+        {
+          "durationMs": "1502",
+          "index": 15,
+          "learnRate": 0.8,
+          "trainingLoss": 1.5461848544596172e-20
+        },
+        {
+          "durationMs": "1251",
+          "index": 16,
+          "learnRate": 0.8,
+          "trainingLoss": 6.184735925430447e-22
+        },
+        {
+          "durationMs": "1439",
+          "index": 17,
+          "learnRate": 0.8,
+          "trainingLoss": 2.4739013555601464e-23
+        },
+        {
+          "durationMs": "1236",
+          "index": 18,
+          "learnRate": 0.8,
+          "trainingLoss": 9.895465771673649e-25
+        },
+        {
+          "durationMs": "1717",
+          "index": 19,
+          "learnRate": 0.8,
+          "trainingLoss": 3.9570692816276665e-26
+        }
+      ],
+      "startTime": "2026-12-14T13:28:11.864Z",
+      "trainingOptions": {
+        "calculatePValues": false,
+        "categoryEncodingMethod": "ONE_HOT_ENCODING",
+        "dataSplitMethod": "AUTO_SPLIT",
+        "earlyStop": true,
+        "enableGlobalExplain": false,
+        "fitIntercept": true,
+        "initialLearnRate": 0.1,
+        "inputLabelColumns": [
+          "label"
+        ],
+        "l1Regularization": 0,
+        "l2Regularization": 0,
+        "learnRateStrategy": "LINE_SEARCH",
+        "lossType": "MEAN_SQUARED_LOSS",
+        "maxIterations": "20",
+        "minRelativeProgress": 0.01,
+        "optimizationStrategy": "BATCH_GRADIENT_DESCENT",
+        "standardizeFeatures": true,
+        "warmStart": false
+      },
+      "trainingStartTime": "1797254891864"
+    }
+  ]
+}

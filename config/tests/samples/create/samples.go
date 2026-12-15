@@ -16,10 +16,12 @@ package create
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"io"
 	"io/fs"
 	"net/http"
+	urlpkg "net/url"
 	"path/filepath"
 	"regexp"
 	"sort"
@@ -180,6 +182,11 @@ func RunCreateDeleteTest(t *Harness, opt CreateDeleteTestOptions) {
 				} else {
 					t.Log("warning: could not determine TagValue parent; sleeping 65s for TagValue to propagate to TagHold service...")
 					time.Sleep(65 * time.Second)
+				}
+			}
+			if t.GCPTarget == GCPTargetModeReal && u.GetKind() == "BigQueryJob" && opt.PrimaryResource != nil && opt.PrimaryResource.GetKind() == "BigQueryModel" {
+				if err := waitForBigQueryJobDone(ctx, t, u); err != nil {
+					t.Fatalf("FAIL: BigQueryJob %s failed to complete: %v", u.GetName(), err)
 				}
 			}
 		}
@@ -398,6 +405,76 @@ func waitForTagValuePropagation(ctx context.Context, t *Harness, tagValueParent 
 			return true, nil
 		}
 		t.Logf("TagValue %s not yet ready in TagHold service (HTTP %d), retrying...", tagValueParent, resp.StatusCode)
+		return false, nil
+	})
+}
+
+func waitForBigQueryJobDone(ctx context.Context, t *Harness, u *unstructured.Unstructured) error {
+	t.Logf("polling until BigQueryJob %s completes in GCP...", u.GetName())
+
+	// Pause event recorder so polling probe requests do not pollute _http.log
+	if t.Events != nil {
+		t.Events.Pause()
+		defer t.Events.Resume()
+	}
+
+	client := t.GCPHTTPClient()
+	var rt http.RoundTripper = http.DefaultTransport
+	if client != nil && client.Transport != nil {
+		rt = client.Transport
+	}
+	if rec, ok := rt.(*test.HTTPRecorder); ok {
+		rt = rec.Inner()
+	}
+	pollClient := &http.Client{Transport: rt}
+
+	jobID := u.GetName()
+	if resourceID, ok, _ := unstructured.NestedString(u.Object, "spec", "resourceID"); ok && resourceID != "" {
+		jobID = resourceID
+	}
+	location, _, _ := unstructured.NestedString(u.Object, "spec", "location")
+	projectID := t.Project.ProjectID
+
+	jobURL := fmt.Sprintf("https://bigquery.googleapis.com/bigquery/v2/projects/%s/jobs/%s", projectID, urlpkg.PathEscape(jobID))
+	if location != "" {
+		jobURL += fmt.Sprintf("?location=%s", urlpkg.QueryEscape(location))
+	}
+
+	return wait.PollImmediateWithContext(ctx, 3*time.Second, 5*time.Minute, func(ctx context.Context) (done bool, err error) {
+		req, err := http.NewRequestWithContext(ctx, http.MethodGet, jobURL, nil)
+		if err != nil {
+			return false, err
+		}
+		resp, err := pollClient.Do(req)
+		if err != nil {
+			return false, nil
+		}
+		defer resp.Body.Close()
+		if resp.StatusCode != http.StatusOK {
+			return false, nil
+		}
+		var jobResp struct {
+			Status struct {
+				State       string `json:"state"`
+				ErrorResult *struct {
+					Reason   string `json:"reason"`
+					Location string `json:"location"`
+					Message  string `json:"message"`
+				} `json:"errorResult"`
+			} `json:"status"`
+		}
+		if err := json.NewDecoder(resp.Body).Decode(&jobResp); err != nil {
+			return false, nil
+		}
+		if jobResp.Status.State == "DONE" || jobResp.Status.State == "SUCCESS" {
+			if errResult := jobResp.Status.ErrorResult; errResult != nil {
+				return false, fmt.Errorf("BigQueryJob %s finished with error: %s (reason: %s, location: %s)",
+					jobID, errResult.Message, errResult.Reason, errResult.Location)
+			}
+			t.Logf("BigQueryJob %s completed successfully (state: %s)", jobID, jobResp.Status.State)
+			return true, nil
+		}
+		t.Logf("Waiting for BigQueryJob %s to complete (current state: %s)...", jobID, jobResp.Status.State)
 		return false, nil
 	})
 }

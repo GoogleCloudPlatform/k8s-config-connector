@@ -1,0 +1,1690 @@
+# Phase: CREATE
+GET https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/${datasetID}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "errors": [
+      {
+        "domain": "global",
+        "message": "Not found: Dataset ${projectId}:bqdataset_${uniqueId}",
+        "reason": "notFound"
+      }
+    ],
+    "message": "Not found: Dataset ${projectId}:bqdataset_${uniqueId}",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+{
+  "datasetReference": {
+    "datasetId": "bqdataset_${uniqueId}"
+  },
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "location": "US"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "access": [
+    {
+      "role": "OWNER",
+      "specialGroup": "projectOwners"
+    },
+    {
+      "role": "OWNER",
+      "userByEmail": "user@google.com"
+    },
+    {
+      "role": "READER",
+      "specialGroup": "projectReaders"
+    },
+    {
+      "role": "WRITER",
+      "specialGroup": "projectWriters"
+    }
+  ],
+  "creationTime": "123456789",
+  "datasetReference": {
+    "datasetId": "bqdataset_${uniqueId}",
+    "projectId": "${projectId}"
+  },
+  "etag": "abcdef0123A=",
+  "id": "000000000000000000000",
+  "kind": "bigquery#dataset",
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "lastModifiedTime": "123456789",
+  "location": "US",
+  "selfLink": "https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/bqdataset_${uniqueId}",
+  "type": "DEFAULT"
+}
+
+---
+
+GET https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/${datasetID}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "access": [
+    {
+      "role": "OWNER",
+      "specialGroup": "projectOwners"
+    },
+    {
+      "role": "OWNER",
+      "userByEmail": "user@google.com"
+    },
+    {
+      "role": "READER",
+      "specialGroup": "projectReaders"
+    },
+    {
+      "role": "WRITER",
+      "specialGroup": "projectWriters"
+    }
+  ],
+  "creationTime": "123456789",
+  "datasetReference": {
+    "datasetId": "bqdataset_${uniqueId}",
+    "projectId": "${projectId}"
+  },
+  "etag": "abcdef0123A=",
+  "id": "000000000000000000000",
+  "kind": "bigquery#dataset",
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "lastModifiedTime": "123456789",
+  "location": "US",
+  "maxTimeTravelHours": "168",
+  "selfLink": "https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/bqdataset_${uniqueId}",
+  "type": "DEFAULT"
+}
+
+---
+
+GET https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/jobs/${jobID}?alt=json&location=US
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "errors": [
+      {
+        "domain": "global",
+        "message": "Not found: Job ${projectId}:US.bigqueryjob-${uniqueId}",
+        "reason": "notFound"
+      }
+    ],
+    "message": "Not found: Job ${projectId}:US.bigqueryjob-${uniqueId}",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/jobs?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+{
+  "configuration": {
+    "jobTimeoutMs": "600000",
+    "labels": {
+      "cnrm-test": "true",
+      "managed-by-cnrm": "true"
+    },
+    "query": {
+      "defaultDataset": {
+        "datasetId": "bqdataset_${uniqueId}",
+        "projectId": "${projectId}"
+      },
+      "priority": "INTERACTIVE",
+      "query": "CREATE OR REPLACE MODEL `bqdataset_${uniqueId}.bqmodel${uniqueId}` OPTIONS(model_type='linear_reg') AS SELECT 1.0 AS label, 2.0 AS f1 UNION ALL SELECT 2.0 AS label, 3.0 AS f1",
+      "useLegacySql": false,
+      "useQueryCache": true
+    }
+  },
+  "jobReference": {
+    "jobId": "bigqueryjob-${uniqueId}",
+    "location": "US",
+    "project": "${projectId}"
+  }
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "configuration": {
+    "jobTimeoutMs": "600000",
+    "jobType": "QUERY",
+    "labels": {
+      "cnrm-test": "true",
+      "managed-by-cnrm": "true"
+    },
+    "query": {
+      "defaultDataset": {
+        "datasetId": "bqdataset_${uniqueId}",
+        "projectId": "${projectId}"
+      },
+      "destinationTable": {
+        "datasetId": "bqdataset_${uniqueId}",
+        "projectId": "${projectId}",
+        "tableId": "bqmodel${uniqueId}"
+      },
+      "priority": "INTERACTIVE",
+      "query": "CREATE OR REPLACE MODEL `bqdataset_${uniqueId}.bqmodel${uniqueId}` OPTIONS(model_type='linear_reg') AS SELECT 1.0 AS label, 2.0 AS f1 UNION ALL SELECT 2.0 AS label, 3.0 AS f1",
+      "useLegacySql": false,
+      "useQueryCache": true
+    }
+  },
+  "etag": "abcdef0123A=",
+  "id": "000000000000000000000",
+  "jobCreationReason": {
+    "code": "REQUESTED"
+  },
+  "jobReference": {
+    "jobId": "bigqueryjob-${uniqueId}",
+    "location": "US",
+    "projectId": "${projectId}"
+  },
+  "kind": "bigquery#job",
+  "principal_subject": "serviceAccount:overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
+  "selfLink": "https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/jobs/bigqueryjob-${uniqueId}?location=US",
+  "statistics": {
+    "creationTime": "1797255013868",
+    "query": {
+      "statementType": "CREATE_MODEL"
+    },
+    "startTime": "1797255014186"
+  },
+  "status": {
+    "state": "RUNNING"
+  },
+  "user_email": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com"
+}
+
+---
+
+GET https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/jobs/${jobID}?alt=json&location=US
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "configuration": {
+    "jobTimeoutMs": "600000",
+    "jobType": "QUERY",
+    "labels": {
+      "cnrm-test": "true",
+      "managed-by-cnrm": "true"
+    },
+    "query": {
+      "defaultDataset": {
+        "datasetId": "bqdataset_${uniqueId}",
+        "projectId": "${projectId}"
+      },
+      "destinationTable": {
+        "datasetId": "bqdataset_${uniqueId}",
+        "projectId": "${projectId}",
+        "tableId": "bqmodel${uniqueId}"
+      },
+      "priority": "INTERACTIVE",
+      "query": "CREATE OR REPLACE MODEL `bqdataset_${uniqueId}.bqmodel${uniqueId}` OPTIONS(model_type='linear_reg') AS SELECT 1.0 AS label, 2.0 AS f1 UNION ALL SELECT 2.0 AS label, 3.0 AS f1",
+      "useLegacySql": false,
+      "useQueryCache": true
+    }
+  },
+  "etag": "abcdef0123A=",
+  "id": "000000000000000000000",
+  "jobCreationReason": {
+    "code": "REQUESTED"
+  },
+  "jobReference": {
+    "jobId": "bigqueryjob-${uniqueId}",
+    "location": "US",
+    "projectId": "${projectId}"
+  },
+  "kind": "bigquery#job",
+  "principal_subject": "serviceAccount:overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
+  "selfLink": "https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/jobs/bigqueryjob-${uniqueId}?location=US",
+  "statistics": {
+    "creationTime": "1797255013868",
+    "query": {
+      "statementType": "CREATE_MODEL"
+    },
+    "startTime": "1797255014186"
+  },
+  "status": {
+    "state": "RUNNING"
+  },
+  "user_email": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com"
+}
+
+---
+
+GET https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/jobs/${jobID}?alt=json&location=US
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "configuration": {
+    "jobTimeoutMs": "600000",
+    "jobType": "QUERY",
+    "labels": {
+      "cnrm-test": "true",
+      "managed-by-cnrm": "true"
+    },
+    "query": {
+      "defaultDataset": {
+        "datasetId": "bqdataset_${uniqueId}",
+        "projectId": "${projectId}"
+      },
+      "destinationTable": {
+        "datasetId": "bqdataset_${uniqueId}",
+        "projectId": "${projectId}",
+        "tableId": "bqmodel${uniqueId}"
+      },
+      "priority": "INTERACTIVE",
+      "query": "CREATE OR REPLACE MODEL `bqdataset_${uniqueId}.bqmodel${uniqueId}` OPTIONS(model_type='linear_reg') AS SELECT 1.0 AS label, 2.0 AS f1 UNION ALL SELECT 2.0 AS label, 3.0 AS f1",
+      "useLegacySql": false,
+      "useQueryCache": true
+    }
+  },
+  "etag": "abcdef0123A=",
+  "id": "000000000000000000000",
+  "jobCreationReason": {
+    "code": "REQUESTED"
+  },
+  "jobReference": {
+    "jobId": "bigqueryjob-${uniqueId}",
+    "location": "US",
+    "projectId": "${projectId}"
+  },
+  "kind": "bigquery#job",
+  "principal_subject": "serviceAccount:overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
+  "selfLink": "https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/jobs/bigqueryjob-${uniqueId}?location=US",
+  "statistics": {
+    "creationTime": "1797255013868",
+    "query": {
+      "estimatedBytesProcessed": "0",
+      "queryPlan": [
+        {
+          "computeMode": "BIGQUERY",
+          "id": "0",
+          "name": "Validate",
+          "shuffleOutputBytes": "0",
+          "slotMs": "0",
+          "startMs": "1797255014315",
+          "status": "RUNNING"
+        }
+      ],
+      "statementType": "CREATE_MODEL",
+      "timeline": [
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "159",
+          "pendingUnits": "0",
+          "totalSlotMs": "0"
+        }
+      ],
+      "totalSlotMs": "0"
+    },
+    "startTime": "1797255014186",
+    "totalSlotMs": "0"
+  },
+  "status": {
+    "state": "RUNNING"
+  },
+  "user_email": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com"
+}
+
+---
+
+GET https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/${datasetID}/models/bqmodel${uniqueId}?alt=json&prettyPrint=false
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "creationTime": "123456789",
+  "etag": "abcdef0123A=",
+  "featureColumns": [
+    {
+      "name": "f1",
+      "type": {
+        "typeKind": "FLOAT64"
+      }
+    }
+  ],
+  "labelColumns": [
+    {
+      "name": "predicted_label",
+      "type": {
+        "typeKind": "FLOAT64"
+      }
+    }
+  ],
+  "lastModifiedTime": "123456789",
+  "location": "US",
+  "modelReference": {
+    "datasetId": "bqdataset_${uniqueId}",
+    "modelId": "bqmodel${uniqueId}",
+    "projectId": "${projectId}"
+  },
+  "modelType": "LINEAR_REGRESSION",
+  "trainingRuns": [
+    {
+      "evaluationMetrics": {
+        "regressionMetrics": {
+          "meanAbsoluteError": 1.887379141862766e-13,
+          "meanSquaredError": 3.9570692816276665e-26,
+          "meanSquaredLogError": 5.503691483476516e-27,
+          "medianAbsoluteError": 1.2589929099249275e-13,
+          "rSquared": 1
+        }
+      },
+      "results": [
+        {
+          "durationMs": "1172",
+          "index": 0,
+          "learnRate": 0.2,
+          "trainingLoss": 1.6
+        },
+        {
+          "durationMs": "1734",
+          "index": 1,
+          "learnRate": 0.4,
+          "trainingLoss": 0.5760000000000001
+        },
+        {
+          "durationMs": "1962",
+          "index": 2,
+          "learnRate": 0.8,
+          "trainingLoss": 0.023040000000000053
+        },
+        {
+          "durationMs": "1458",
+          "index": 3,
+          "learnRate": 0.8,
+          "trainingLoss": 0.000921599999999991
+        },
+        {
+          "durationMs": "1416",
+          "index": 4,
+          "learnRate": 0.8,
+          "trainingLoss": 0.00003686400000000083
+        },
+        {
+          "durationMs": "1752",
+          "index": 5,
+          "learnRate": 0.8,
+          "trainingLoss": 0.0000014745600000000504
+        },
+        {
+          "durationMs": "1386",
+          "index": 6,
+          "learnRate": 0.8,
+          "trainingLoss": 5.898239999998155e-8
+        },
+        {
+          "durationMs": "1713",
+          "index": 7,
+          "learnRate": 0.8,
+          "trainingLoss": 2.3592960000026725e-9
+        },
+        {
+          "durationMs": "1570",
+          "index": 8,
+          "learnRate": 0.8,
+          "trainingLoss": 9.437184000024333e-11
+        },
+        {
+          "durationMs": "1470",
+          "index": 9,
+          "learnRate": 0.8,
+          "trainingLoss": 3.774873599846024e-12
+        },
+        {
+          "durationMs": "1390",
+          "index": 10,
+          "learnRate": 0.8,
+          "trainingLoss": 1.5099494404841065e-13
+        },
+        {
+          "durationMs": "1558",
+          "index": 11,
+          "learnRate": 0.8,
+          "trainingLoss": 6.039797760845032e-15
+        },
+        {
+          "durationMs": "1325",
+          "index": 12,
+          "learnRate": 0.8,
+          "trainingLoss": 2.4159190628650547e-16
+        },
+        {
+          "durationMs": "1532",
+          "index": 13,
+          "learnRate": 0.8,
+          "trainingLoss": 9.663676513394712e-18
+        },
+        {
+          "durationMs": "1399",
+          "index": 14,
+          "learnRate": 0.8,
+          "trainingLoss": 3.8654704307349446e-19
+        },
+        {
+          "durationMs": "1348",
+          "index": 15,
+          "learnRate": 0.8,
+          "trainingLoss": 1.5461848544596172e-20
+        },
+        {
+          "durationMs": "1219",
+          "index": 16,
+          "learnRate": 0.8,
+          "trainingLoss": 6.184735925430447e-22
+        },
+        {
+          "durationMs": "1421",
+          "index": 17,
+          "learnRate": 0.8,
+          "trainingLoss": 2.4739013555601464e-23
+        },
+        {
+          "durationMs": "2877",
+          "index": 18,
+          "learnRate": 0.8,
+          "trainingLoss": 9.895465771673649e-25
+        },
+        {
+          "durationMs": "1646",
+          "index": 19,
+          "learnRate": 0.8,
+          "trainingLoss": 3.9570692816276665e-26
+        }
+      ],
+      "startTime": "2026-12-14T13:30:13.874Z",
+      "trainingOptions": {
+        "calculatePValues": false,
+        "categoryEncodingMethod": "ONE_HOT_ENCODING",
+        "dataSplitMethod": "AUTO_SPLIT",
+        "earlyStop": true,
+        "enableGlobalExplain": false,
+        "fitIntercept": true,
+        "initialLearnRate": 0.1,
+        "inputLabelColumns": [
+          "label"
+        ],
+        "l1Regularization": 0,
+        "l2Regularization": 0,
+        "learnRateStrategy": "LINE_SEARCH",
+        "lossType": "MEAN_SQUARED_LOSS",
+        "maxIterations": "20",
+        "minRelativeProgress": 0.01,
+        "optimizationStrategy": "BATCH_GRADIENT_DESCENT",
+        "standardizeFeatures": true,
+        "warmStart": false
+      },
+      "trainingStartTime": "1797255013874"
+    }
+  ]
+}
+
+---
+
+# Phase: UPDATE
+PATCH https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/${datasetID}/models/bqmodel${uniqueId}?alt=json&prettyPrint=false
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+{
+  "description": "Updated description for minimal model"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "creationTime": "123456789",
+  "description": "Updated description for minimal model",
+  "etag": "abcdef0123A=",
+  "featureColumns": [
+    {
+      "name": "f1",
+      "type": {
+        "typeKind": "FLOAT64"
+      }
+    }
+  ],
+  "labelColumns": [
+    {
+      "name": "predicted_label",
+      "type": {
+        "typeKind": "FLOAT64"
+      }
+    }
+  ],
+  "lastModifiedTime": "123456789",
+  "modelReference": {
+    "datasetId": "bqdataset_${uniqueId}",
+    "modelId": "bqmodel${uniqueId}",
+    "projectId": "${projectId}"
+  },
+  "modelType": "LINEAR_REGRESSION",
+  "trainingRuns": [
+    {
+      "evaluationMetrics": {
+        "regressionMetrics": {
+          "meanAbsoluteError": 1.887379141862766e-13,
+          "meanSquaredError": 3.9570692816276665e-26,
+          "meanSquaredLogError": 5.503691483476516e-27,
+          "medianAbsoluteError": 1.2589929099249275e-13,
+          "rSquared": 1
+        }
+      },
+      "results": [
+        {
+          "durationMs": "1172",
+          "index": 0,
+          "learnRate": 0.2,
+          "trainingLoss": 1.6
+        },
+        {
+          "durationMs": "1734",
+          "index": 1,
+          "learnRate": 0.4,
+          "trainingLoss": 0.5760000000000001
+        },
+        {
+          "durationMs": "1962",
+          "index": 2,
+          "learnRate": 0.8,
+          "trainingLoss": 0.023040000000000053
+        },
+        {
+          "durationMs": "1458",
+          "index": 3,
+          "learnRate": 0.8,
+          "trainingLoss": 0.000921599999999991
+        },
+        {
+          "durationMs": "1416",
+          "index": 4,
+          "learnRate": 0.8,
+          "trainingLoss": 0.00003686400000000083
+        },
+        {
+          "durationMs": "1752",
+          "index": 5,
+          "learnRate": 0.8,
+          "trainingLoss": 0.0000014745600000000504
+        },
+        {
+          "durationMs": "1386",
+          "index": 6,
+          "learnRate": 0.8,
+          "trainingLoss": 5.898239999998155e-8
+        },
+        {
+          "durationMs": "1713",
+          "index": 7,
+          "learnRate": 0.8,
+          "trainingLoss": 2.3592960000026725e-9
+        },
+        {
+          "durationMs": "1570",
+          "index": 8,
+          "learnRate": 0.8,
+          "trainingLoss": 9.437184000024333e-11
+        },
+        {
+          "durationMs": "1470",
+          "index": 9,
+          "learnRate": 0.8,
+          "trainingLoss": 3.774873599846024e-12
+        },
+        {
+          "durationMs": "1390",
+          "index": 10,
+          "learnRate": 0.8,
+          "trainingLoss": 1.5099494404841065e-13
+        },
+        {
+          "durationMs": "1558",
+          "index": 11,
+          "learnRate": 0.8,
+          "trainingLoss": 6.039797760845032e-15
+        },
+        {
+          "durationMs": "1325",
+          "index": 12,
+          "learnRate": 0.8,
+          "trainingLoss": 2.4159190628650547e-16
+        },
+        {
+          "durationMs": "1532",
+          "index": 13,
+          "learnRate": 0.8,
+          "trainingLoss": 9.663676513394712e-18
+        },
+        {
+          "durationMs": "1399",
+          "index": 14,
+          "learnRate": 0.8,
+          "trainingLoss": 3.8654704307349446e-19
+        },
+        {
+          "durationMs": "1348",
+          "index": 15,
+          "learnRate": 0.8,
+          "trainingLoss": 1.5461848544596172e-20
+        },
+        {
+          "durationMs": "1219",
+          "index": 16,
+          "learnRate": 0.8,
+          "trainingLoss": 6.184735925430447e-22
+        },
+        {
+          "durationMs": "1421",
+          "index": 17,
+          "learnRate": 0.8,
+          "trainingLoss": 2.4739013555601464e-23
+        },
+        {
+          "durationMs": "2877",
+          "index": 18,
+          "learnRate": 0.8,
+          "trainingLoss": 9.895465771673649e-25
+        },
+        {
+          "durationMs": "1646",
+          "index": 19,
+          "learnRate": 0.8,
+          "trainingLoss": 3.9570692816276665e-26
+        }
+      ],
+      "startTime": "2026-12-14T13:30:13.874Z",
+      "trainingOptions": {
+        "calculatePValues": false,
+        "categoryEncodingMethod": "ONE_HOT_ENCODING",
+        "dataSplitMethod": "AUTO_SPLIT",
+        "earlyStop": true,
+        "enableGlobalExplain": false,
+        "fitIntercept": true,
+        "initialLearnRate": 0.1,
+        "inputLabelColumns": [
+          "label"
+        ],
+        "l1Regularization": 0,
+        "l2Regularization": 0,
+        "learnRateStrategy": "LINE_SEARCH",
+        "lossType": "MEAN_SQUARED_LOSS",
+        "maxIterations": "20",
+        "minRelativeProgress": 0.01,
+        "optimizationStrategy": "BATCH_GRADIENT_DESCENT",
+        "standardizeFeatures": true,
+        "warmStart": false
+      },
+      "trainingStartTime": "1797255013874"
+    }
+  ]
+}
+
+---
+
+# Phase: DELETE
+GET https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/${datasetID}/models/bqmodel${uniqueId}?alt=json&prettyPrint=false
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "creationTime": "123456789",
+  "description": "Updated description for minimal model",
+  "etag": "abcdef0123A=",
+  "featureColumns": [
+    {
+      "name": "f1",
+      "type": {
+        "typeKind": "FLOAT64"
+      }
+    }
+  ],
+  "labelColumns": [
+    {
+      "name": "predicted_label",
+      "type": {
+        "typeKind": "FLOAT64"
+      }
+    }
+  ],
+  "lastModifiedTime": "123456789",
+  "location": "US",
+  "modelReference": {
+    "datasetId": "bqdataset_${uniqueId}",
+    "modelId": "bqmodel${uniqueId}",
+    "projectId": "${projectId}"
+  },
+  "modelType": "LINEAR_REGRESSION",
+  "trainingRuns": [
+    {
+      "evaluationMetrics": {
+        "regressionMetrics": {
+          "meanAbsoluteError": 1.887379141862766e-13,
+          "meanSquaredError": 3.9570692816276665e-26,
+          "meanSquaredLogError": 5.503691483476516e-27,
+          "medianAbsoluteError": 1.2589929099249275e-13,
+          "rSquared": 1
+        }
+      },
+      "results": [
+        {
+          "durationMs": "1172",
+          "index": 0,
+          "learnRate": 0.2,
+          "trainingLoss": 1.6
+        },
+        {
+          "durationMs": "1734",
+          "index": 1,
+          "learnRate": 0.4,
+          "trainingLoss": 0.5760000000000001
+        },
+        {
+          "durationMs": "1962",
+          "index": 2,
+          "learnRate": 0.8,
+          "trainingLoss": 0.023040000000000053
+        },
+        {
+          "durationMs": "1458",
+          "index": 3,
+          "learnRate": 0.8,
+          "trainingLoss": 0.000921599999999991
+        },
+        {
+          "durationMs": "1416",
+          "index": 4,
+          "learnRate": 0.8,
+          "trainingLoss": 0.00003686400000000083
+        },
+        {
+          "durationMs": "1752",
+          "index": 5,
+          "learnRate": 0.8,
+          "trainingLoss": 0.0000014745600000000504
+        },
+        {
+          "durationMs": "1386",
+          "index": 6,
+          "learnRate": 0.8,
+          "trainingLoss": 5.898239999998155e-8
+        },
+        {
+          "durationMs": "1713",
+          "index": 7,
+          "learnRate": 0.8,
+          "trainingLoss": 2.3592960000026725e-9
+        },
+        {
+          "durationMs": "1570",
+          "index": 8,
+          "learnRate": 0.8,
+          "trainingLoss": 9.437184000024333e-11
+        },
+        {
+          "durationMs": "1470",
+          "index": 9,
+          "learnRate": 0.8,
+          "trainingLoss": 3.774873599846024e-12
+        },
+        {
+          "durationMs": "1390",
+          "index": 10,
+          "learnRate": 0.8,
+          "trainingLoss": 1.5099494404841065e-13
+        },
+        {
+          "durationMs": "1558",
+          "index": 11,
+          "learnRate": 0.8,
+          "trainingLoss": 6.039797760845032e-15
+        },
+        {
+          "durationMs": "1325",
+          "index": 12,
+          "learnRate": 0.8,
+          "trainingLoss": 2.4159190628650547e-16
+        },
+        {
+          "durationMs": "1532",
+          "index": 13,
+          "learnRate": 0.8,
+          "trainingLoss": 9.663676513394712e-18
+        },
+        {
+          "durationMs": "1399",
+          "index": 14,
+          "learnRate": 0.8,
+          "trainingLoss": 3.8654704307349446e-19
+        },
+        {
+          "durationMs": "1348",
+          "index": 15,
+          "learnRate": 0.8,
+          "trainingLoss": 1.5461848544596172e-20
+        },
+        {
+          "durationMs": "1219",
+          "index": 16,
+          "learnRate": 0.8,
+          "trainingLoss": 6.184735925430447e-22
+        },
+        {
+          "durationMs": "1421",
+          "index": 17,
+          "learnRate": 0.8,
+          "trainingLoss": 2.4739013555601464e-23
+        },
+        {
+          "durationMs": "2877",
+          "index": 18,
+          "learnRate": 0.8,
+          "trainingLoss": 9.895465771673649e-25
+        },
+        {
+          "durationMs": "1646",
+          "index": 19,
+          "learnRate": 0.8,
+          "trainingLoss": 3.9570692816276665e-26
+        }
+      ],
+      "startTime": "2026-12-14T13:30:13.874Z",
+      "trainingOptions": {
+        "calculatePValues": false,
+        "categoryEncodingMethod": "ONE_HOT_ENCODING",
+        "dataSplitMethod": "AUTO_SPLIT",
+        "earlyStop": true,
+        "enableGlobalExplain": false,
+        "fitIntercept": true,
+        "initialLearnRate": 0.1,
+        "inputLabelColumns": [
+          "label"
+        ],
+        "l1Regularization": 0,
+        "l2Regularization": 0,
+        "learnRateStrategy": "LINE_SEARCH",
+        "lossType": "MEAN_SQUARED_LOSS",
+        "maxIterations": "20",
+        "minRelativeProgress": 0.01,
+        "optimizationStrategy": "BATCH_GRADIENT_DESCENT",
+        "standardizeFeatures": true,
+        "warmStart": false
+      },
+      "trainingStartTime": "1797255013874"
+    }
+  ]
+}
+
+---
+
+DELETE https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/${datasetID}/models/bqmodel${uniqueId}?alt=json&prettyPrint=false
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+204 No Content
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+
+---
+
+GET https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/jobs/${jobID}?alt=json&location=US
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "configuration": {
+    "jobTimeoutMs": "600000",
+    "jobType": "QUERY",
+    "labels": {
+      "cnrm-test": "true",
+      "managed-by-cnrm": "true"
+    },
+    "query": {
+      "defaultDataset": {
+        "datasetId": "bqdataset_${uniqueId}",
+        "projectId": "${projectId}"
+      },
+      "destinationTable": {
+        "datasetId": "bqdataset_${uniqueId}",
+        "projectId": "${projectId}",
+        "tableId": "bqmodel${uniqueId}"
+      },
+      "priority": "INTERACTIVE",
+      "query": "CREATE OR REPLACE MODEL `bqdataset_${uniqueId}.bqmodel${uniqueId}` OPTIONS(model_type='linear_reg') AS SELECT 1.0 AS label, 2.0 AS f1 UNION ALL SELECT 2.0 AS label, 3.0 AS f1",
+      "useLegacySql": false,
+      "useQueryCache": true
+    }
+  },
+  "etag": "abcdef0123A=",
+  "id": "000000000000000000000",
+  "jobCreationReason": {
+    "code": "REQUESTED"
+  },
+  "jobReference": {
+    "jobId": "bigqueryjob-${uniqueId}",
+    "location": "US",
+    "projectId": "${projectId}"
+  },
+  "kind": "bigquery#job",
+  "principal_subject": "serviceAccount:overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
+  "selfLink": "https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/jobs/bigqueryjob-${uniqueId}?location=US",
+  "statistics": {
+    "creationTime": "1797255013868",
+    "endTime": "1797255072042",
+    "query": {
+      "billingTier": 0,
+      "cacheHit": false,
+      "ddlOperationPerformed": "CREATE",
+      "ddlTargetTable": {
+        "datasetId": "bqdataset_${uniqueId}",
+        "projectId": "${projectId}",
+        "tableId": "bqmodel${uniqueId}"
+      },
+      "estimatedBytesProcessed": "0",
+      "mlStatistics": {
+        "iterationResults": [
+          {
+            "durationMs": "1172",
+            "index": 0,
+            "learnRate": 0.2,
+            "trainingLoss": 1.6
+          },
+          {
+            "durationMs": "1734",
+            "index": 1,
+            "learnRate": 0.4,
+            "trainingLoss": 0.5760000000000001
+          },
+          {
+            "durationMs": "1962",
+            "index": 2,
+            "learnRate": 0.8,
+            "trainingLoss": 0.023040000000000053
+          },
+          {
+            "durationMs": "1458",
+            "index": 3,
+            "learnRate": 0.8,
+            "trainingLoss": 0.000921599999999991
+          },
+          {
+            "durationMs": "1416",
+            "index": 4,
+            "learnRate": 0.8,
+            "trainingLoss": 0.00003686400000000083
+          },
+          {
+            "durationMs": "1752",
+            "index": 5,
+            "learnRate": 0.8,
+            "trainingLoss": 0.0000014745600000000504
+          },
+          {
+            "durationMs": "1386",
+            "index": 6,
+            "learnRate": 0.8,
+            "trainingLoss": 5.898239999998155e-8
+          },
+          {
+            "durationMs": "1713",
+            "index": 7,
+            "learnRate": 0.8,
+            "trainingLoss": 2.3592960000026725e-9
+          },
+          {
+            "durationMs": "1570",
+            "index": 8,
+            "learnRate": 0.8,
+            "trainingLoss": 9.437184000024333e-11
+          },
+          {
+            "durationMs": "1470",
+            "index": 9,
+            "learnRate": 0.8,
+            "trainingLoss": 3.774873599846024e-12
+          },
+          {
+            "durationMs": "1390",
+            "index": 10,
+            "learnRate": 0.8,
+            "trainingLoss": 1.5099494404841065e-13
+          },
+          {
+            "durationMs": "1558",
+            "index": 11,
+            "learnRate": 0.8,
+            "trainingLoss": 6.039797760845032e-15
+          },
+          {
+            "durationMs": "1325",
+            "index": 12,
+            "learnRate": 0.8,
+            "trainingLoss": 2.4159190628650547e-16
+          },
+          {
+            "durationMs": "1532",
+            "index": 13,
+            "learnRate": 0.8,
+            "trainingLoss": 9.663676513394712e-18
+          },
+          {
+            "durationMs": "1399",
+            "index": 14,
+            "learnRate": 0.8,
+            "trainingLoss": 3.8654704307349446e-19
+          },
+          {
+            "durationMs": "1348",
+            "index": 15,
+            "learnRate": 0.8,
+            "trainingLoss": 1.5461848544596172e-20
+          },
+          {
+            "durationMs": "1219",
+            "index": 16,
+            "learnRate": 0.8,
+            "trainingLoss": 6.184735925430447e-22
+          },
+          {
+            "durationMs": "1421",
+            "index": 17,
+            "learnRate": 0.8,
+            "trainingLoss": 2.4739013555601464e-23
+          },
+          {
+            "durationMs": "2877",
+            "index": 18,
+            "learnRate": 0.8,
+            "trainingLoss": 9.895465771673649e-25
+          },
+          {
+            "durationMs": "1646",
+            "index": 19,
+            "learnRate": 0.8,
+            "trainingLoss": 3.9570692816276665e-26
+          }
+        ],
+        "maxIterations": "20",
+        "modelType": "LINEAR_REGRESSION",
+        "trainingType": "SINGLE_TRAINING"
+      },
+      "queryPlan": [
+        {
+          "computeMode": "BIGQUERY",
+          "endMs": "1797255015608",
+          "id": "0",
+          "name": "Validate",
+          "slotMs": "780",
+          "startMs": "1797255014315",
+          "status": "COMPLETE"
+        },
+        {
+          "computeMode": "BIGQUERY",
+          "endMs": "1797255018273",
+          "id": "1",
+          "name": "Preprocess",
+          "slotMs": "3463",
+          "startMs": "1797255015608",
+          "status": "COMPLETE"
+        },
+        {
+          "computeMode": "BIGQUERY",
+          "endMs": "1797255070721",
+          "id": "2",
+          "name": "Train",
+          "slotMs": "42972",
+          "startMs": "1797255018273",
+          "status": "COMPLETE"
+        },
+        {
+          "computeMode": "BIGQUERY",
+          "endMs": "1797255071973",
+          "id": "3",
+          "name": "Evaluate",
+          "shuffleOutputBytes": "0",
+          "slotMs": "952",
+          "startMs": "1797255070722",
+          "status": "COMPLETE"
+        }
+      ],
+      "statementType": "CREATE_MODEL",
+      "timeline": [
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "159",
+          "pendingUnits": "0",
+          "totalSlotMs": "0"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "159",
+          "pendingUnits": "0",
+          "totalSlotMs": "0"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "1521",
+          "pendingUnits": "0",
+          "totalSlotMs": "911"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "4088",
+          "pendingUnits": "0",
+          "totalSlotMs": "4595"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "5260",
+          "pendingUnits": "0",
+          "totalSlotMs": "5758"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "6266",
+          "pendingUnits": "0",
+          "totalSlotMs": "6576"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "8001",
+          "pendingUnits": "0",
+          "totalSlotMs": "8239"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "9023",
+          "pendingUnits": "0",
+          "totalSlotMs": "8967"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "10985",
+          "pendingUnits": "0",
+          "totalSlotMs": "10213"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "12158",
+          "pendingUnits": "0",
+          "totalSlotMs": "11004"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "13616",
+          "pendingUnits": "0",
+          "totalSlotMs": "12242"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "15042",
+          "pendingUnits": "0",
+          "totalSlotMs": "13089"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "16349",
+          "pendingUnits": "0",
+          "totalSlotMs": "14263"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "17522",
+          "pendingUnits": "0",
+          "totalSlotMs": "15044"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "19274",
+          "pendingUnits": "0",
+          "totalSlotMs": "16335"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "20262",
+          "pendingUnits": "0",
+          "totalSlotMs": "17213"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "21648",
+          "pendingUnits": "0",
+          "totalSlotMs": "18578"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "22928",
+          "pendingUnits": "0",
+          "totalSlotMs": "19744"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "24642",
+          "pendingUnits": "0",
+          "totalSlotMs": "20985"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "25674",
+          "pendingUnits": "0",
+          "totalSlotMs": "21789"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "27245",
+          "pendingUnits": "0",
+          "totalSlotMs": "23043"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "28244",
+          "pendingUnits": "0",
+          "totalSlotMs": "24035"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "29714",
+          "pendingUnits": "0",
+          "totalSlotMs": "25372"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "30666",
+          "pendingUnits": "0",
+          "totalSlotMs": "26306"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "32056",
+          "pendingUnits": "0",
+          "totalSlotMs": "27745"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "33047",
+          "pendingUnits": "0",
+          "totalSlotMs": "28543"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "34607",
+          "pendingUnits": "0",
+          "totalSlotMs": "30111"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "35473",
+          "pendingUnits": "0",
+          "totalSlotMs": "30872"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "36799",
+          "pendingUnits": "0",
+          "totalSlotMs": "32246"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "37648",
+          "pendingUnits": "0",
+          "totalSlotMs": "33117"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "39180",
+          "pendingUnits": "0",
+          "totalSlotMs": "34274"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "40174",
+          "pendingUnits": "0",
+          "totalSlotMs": "35039"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "41573",
+          "pendingUnits": "0",
+          "totalSlotMs": "36274"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "42832",
+          "pendingUnits": "0",
+          "totalSlotMs": "37069"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "44181",
+          "pendingUnits": "0",
+          "totalSlotMs": "38380"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "46093",
+          "pendingUnits": "0",
+          "totalSlotMs": "40137"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "46371",
+          "pendingUnits": "0",
+          "totalSlotMs": "40402"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "47633",
+          "pendingUnits": "0",
+          "totalSlotMs": "41132"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "49057",
+          "pendingUnits": "0",
+          "totalSlotMs": "42398"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "49844",
+          "pendingUnits": "0",
+          "totalSlotMs": "43298"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "52723",
+          "pendingUnits": "0",
+          "totalSlotMs": "44523"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "53635",
+          "pendingUnits": "0",
+          "totalSlotMs": "45389"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "55282",
+          "pendingUnits": "0",
+          "totalSlotMs": "46551"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "56811",
+          "pendingUnits": "0",
+          "totalSlotMs": "47491"
+        },
+        {
+          "activeUnits": "0",
+          "completedUnits": "0",
+          "elapsedMs": "57789",
+          "pendingUnits": "0",
+          "totalSlotMs": "48169"
+        }
+      ],
+      "totalBytesBilled": "0",
+      "totalBytesProcessed": "0",
+      "totalPartitionsProcessed": "0",
+      "totalSlotMs": "48169",
+      "transferredBytes": "0"
+    },
+    "startTime": "1797255014186",
+    "totalBytesProcessed": "0",
+    "totalSlotMs": "48169"
+  },
+  "status": {
+    "state": "DONE"
+  },
+  "user_email": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com"
+}
+
+---
+
+GET https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/${datasetID}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "access": [
+    {
+      "role": "OWNER",
+      "specialGroup": "projectOwners"
+    },
+    {
+      "role": "OWNER",
+      "userByEmail": "user@google.com"
+    },
+    {
+      "role": "READER",
+      "specialGroup": "projectReaders"
+    },
+    {
+      "role": "WRITER",
+      "specialGroup": "projectWriters"
+    }
+  ],
+  "creationTime": "123456789",
+  "datasetReference": {
+    "datasetId": "bqdataset_${uniqueId}",
+    "projectId": "${projectId}"
+  },
+  "etag": "abcdef0123A=",
+  "id": "000000000000000000000",
+  "kind": "bigquery#dataset",
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "lastModifiedTime": "123456789",
+  "location": "US",
+  "maxTimeTravelHours": "168",
+  "selfLink": "https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/bqdataset_${uniqueId}",
+  "type": "DEFAULT"
+}
+
+---
+
+DELETE https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/${datasetID}?alt=json&deleteContents=false
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+204 No Content
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0

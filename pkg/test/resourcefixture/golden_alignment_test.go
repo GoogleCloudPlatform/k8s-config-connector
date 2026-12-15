@@ -745,6 +745,8 @@ func normalizeRepresentation(obj interface{}) interface{} {
 		delete(v, "findingCategory")
 		// BigQuery Table: privacyPolicy is returned by real GCP on views but not in current bigquerypb.Table protobuf
 		delete(v, "privacyPolicy")
+		// BigQuery Model: trainingRuns contains volatile training metrics and timestamps generated during model creation
+		delete(v, "trainingRuns")
 		// BigQuery Table: materializedViewStatus and lastRefreshTime are timing-dependent fields updated asynchronously by BigQuery background refresh
 		if v["kind"] == "bigquery#table" {
 			delete(v, "materializedViewStatus")
@@ -1643,6 +1645,8 @@ func getPlaceholdersForKind(kind string) []string {
 		return []string{"${dnsAuthorizationID}"}
 	case "HealthcareDataset":
 		return []string{"${datasetID}"}
+	case "BigQueryJob":
+		return []string{"${jobID}"}
 	case "DialogflowCXAgent":
 		return []string{"${agentID}"}
 	case "DialogflowCXWebhook", "DialogflowWebhook":

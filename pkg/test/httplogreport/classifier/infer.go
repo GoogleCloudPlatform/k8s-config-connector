@@ -423,10 +423,32 @@ func matchesPrimaryResourceDirectly(e *logparser.Entry, primary *fixture.KRMReso
 			return true
 		}
 		if e.IsMutation() && e.Request.Body != "" && strings.Contains(e.Request.Body, tok) {
-			return true
+			targetsDepCol := false
+			if !strings.Contains(uPath, ":") {
+				for _, d := range deps {
+					if matchesDepCollection(uPath, d, primary) {
+						targetsDepCol = true
+						break
+					}
+				}
+			}
+			if !targetsDepCol {
+				return true
+			}
 		}
 		if e.IsMutation() && e.Response.Body != "" && (strings.Contains(e.Response.Body, tok) || strings.Contains(strings.ToLower(e.Response.Body), strings.ToLower(tok))) {
-			return true
+			targetsDepCol := false
+			if !strings.Contains(uPath, ":") {
+				for _, d := range deps {
+					if matchesDepCollection(uPath, d, primary) {
+						targetsDepCol = true
+						break
+					}
+				}
+			}
+			if !targetsDepCol {
+				return true
+			}
 		}
 	}
 	return false
