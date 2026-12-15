@@ -201,7 +201,6 @@ BLOCKED_KINDS=(
     "OracleDatabaseCloudExadataInfrastructure"
     "OracleDatabaseCloudVMCluster"
     "ParallelstoreInstance"
-    "RetailModel"
     "SecretManagerRegionalSecret"
     "SecureSourceManagerHook"
     "SecurityCenterBigQueryExport"

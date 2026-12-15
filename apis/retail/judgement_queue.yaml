@@ -206,7 +206,7 @@ entries:
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
     status: resolved
     resolution: edited
-    note: triaged RetailModel; modelled hierarchy as spec.parentRef (*RetailCatalogRef), removed ProjectRef and Location, confirmed identity implements identity.ServerGeneratedIdentity, and verified status.observedState
+    note: triaged RetailModel; modelled hierarchy as spec.parentRef (*RetailCatalogRef), removed ProjectRef and Location, confirmed identity implements identity.IdentityV2, and verified status.observedState
   - kind: RetailModel
     group: retail.cnrm.cloud.google.com
     reason: identity-root-unknown
@@ -219,8 +219,8 @@ entries:
     reason: identity-server-generated-id
     detail: generated RetailModelIdentity implements identity.ServerGeneratedIdentity because the Create RPC has no *_id parameter; confirm whether the resource ID is truly server-generated or client-specified in .name
     status: resolved
-    resolution: accepted
-    note: confirmed CreateModelRequest has no model_id parameter; RetailModelIdentity implements identity.ServerGeneratedIdentity
+    resolution: edited
+    note: verified against GCP Retail API that model name is client-specified in Model.name (resource.Name = a.id.String()); implemented IdentityV2 in retailmodel_identity.go
   - kind: RetailModel
     group: retail.cnrm.cloud.google.com
     reason: parent-ref-not-modelled
