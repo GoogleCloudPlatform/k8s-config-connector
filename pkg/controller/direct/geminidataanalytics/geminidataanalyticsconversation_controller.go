@@ -30,7 +30,6 @@ import (
 
 	gcp "cloud.google.com/go/geminidataanalytics/apiv1beta"
 	pb "cloud.google.com/go/geminidataanalytics/apiv1beta/geminidataanalyticspb"
-	"google.golang.org/api/option"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/fieldmaskpb"
 
@@ -54,9 +53,8 @@ type geminiDataAnalyticsConversationModel struct {
 	config config.ControllerConfig
 }
 
-func (m *geminiDataAnalyticsConversationModel) client(ctx context.Context) (*gcp.DataChatClient, error) {
-	var opts []option.ClientOption
-	opts, err := m.config.RESTClientOptions()
+func (m *geminiDataAnalyticsConversationModel) client(ctx context.Context, location string) (*gcp.DataChatClient, error) {
+	opts, err := restClientOptions(&m.config, location)
 	if err != nil {
 		return nil, err
 	}
@@ -80,7 +78,7 @@ func (m *geminiDataAnalyticsConversationModel) AdapterForObject(ctx context.Cont
 		return nil, err
 	}
 
-	gcpClient, err := m.client(ctx)
+	gcpClient, err := m.client(ctx, id.Parent().Location)
 	if err != nil {
 		return nil, err
 	}
