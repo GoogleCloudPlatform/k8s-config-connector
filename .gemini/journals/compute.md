@@ -15,6 +15,21 @@
 - **Unset Behavior**:
   - `stack_type` is marked `Computed: true, Optional: true` in the Terraform provider schema, and in GCP Compute API, subnetworks cannot transition from `IPV6_ONLY` to other stack types once created. Removing `spec.stackType` from KRM configuration is a no-op preserving live state.
 
+### [2026-12-15] TF Field: Add instanceLifecyclePolicy to ComputeInstanceGroupManager
+- **Context**: Added support for `spec.instanceLifecyclePolicy` (`defaultActionOnFailure`, `forceUpdateOnRepair`) on `ComputeInstanceGroupManager` (issue #18509, parent #18093) under `compute.cnrm.cloud.google.com/v1beta1`.
+- **Controller Details**:
+  - `ComputeInstanceGroupManager` is a dual-controller resource (`DefaultController: k8s.ReconcilerTypeDCL`, `SupportedControllers: [DCL, Direct]`).
+  - Added `instanceLifecyclePolicy` across vendored DCL (`services/google/compute/beta/`, `services/google/compute/`, `services/google/compute/alpha/`, and `unstructured/google/compute/`). Set `x-dcl-server-default: true` / `ServerDefault: true` on both the block and its subfields.
+  - Added Go types in `apis/compute/v1beta1/computeinstancegroupmanager_types.go`, direct mappers in `pkg/controller/direct/compute/computeinstancegroupmanager_mapper.go`, and updated `computeinstancegroupmanager_fuzzer.go` and `computeinstancegroupmanager_controller.go`.
+  - In `computeinstancegroupmanager_controller.go`, populated `InstanceLifecyclePolicy` defaults during diff comparison and ignored unconfigured server defaults for `DistributionPolicy` and `Versions` when not specified in desired state.
+- **Ratcheting & Re-reconciliation**:
+  - Removed `ComputeInstanceGroupManager` from `ShouldTestRereconiliation` exclusions in `tests/e2e/ratcheting.go`.
+- **E2E Golden Testing**:
+  - Tested `instanceLifecyclePolicy` with non-default values on create (`defaultActionOnFailure: DO_NOTHING`, `forceUpdateOnRepair: "YES"`) and modified on update (`defaultActionOnFailure: REPAIR`, `forceUpdateOnRepair: "NO"`).
+  - Updated `dependencies.yaml` from obsolete `debian-cloud/debian-11` to `debian-cloud/debian-12`.
+  - Recorded authentic real GCP traffic and audit probes against project `cnrm-barni-4` with `RECORD_AUDIT_PROBE=1 hack/record-gcp`.
+  - Verified MockGCP comparison and full presubmit tests suite (`dev/ci/presubmits/tests-e2e-fixtures-suite compute`).
+
 ### [2026-12-13] Greenfield Step 2: Implement direct controller, E2E fixtures, and fuzzer for ComputeInterconnect
 - **Context**: Implemented direct controller, round-trip fuzzer, and real-GCP recorded E2E fixtures for `ComputeInterconnect` (issue #18253) under `compute.cnrm.cloud.google.com/v1alpha1` following Greenfield Step 2 (`generated/SKILL.md`).
 - **GCP API Details & Controller Design**:
