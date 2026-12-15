@@ -24,7 +24,7 @@ Any combination of these three flags can be passed together to write all request
 
 ```bash
 python3 hack/tools/greenfield/calculate_coverage.py <googleapis_sha> <kcc_sha> [k] [--update-gap] [--resources-list] \
-    [--manageability] [--googleapis] [--googleapis-gcp-only] [--googleapis-repo PATH] [--output-dir DIR] [--no-fetch-pins]
+    [--manageability] [--googleapis] [--googleapis-gcp-only] [--googleapis-repo PATH] [--kcc-repo PATH] [--use-local-rules] [--output-dir DIR] [--no-fetch-pins]
 ```
 
 ### Parameters
@@ -41,14 +41,24 @@ python3 hack/tools/greenfield/calculate_coverage.py <googleapis_sha> <kcc_sha> [
   - `gcp_resources_unsupported.csv` / `gcp_resources_unsupported.json`: compact 5-column list (`resource_type`, `kind`, `service`, `kcc_status`, `decision`) of unreleased `In-Scope (Tier 1)` and `In-Scope (Tier 2)` Google Cloud resources, where `kcc_status` is `net-new` or `in progress`.
   - Any combination of `--manageability`, `--googleapis`, and `--googleapis-gcp-only` can be passed together to generate all requested outputs in a single `protoc` + classification pass.
 - `--googleapis-repo PATH`: (Optional) Use an existing local googleapis clone (for example `.build/third_party/googleapis`) instead of cloning into `$TMPDIR/kcc_coverage`. The protos are exported with `git archive`, so the clone's checkout isn't modified. The commit must already be fetched.
+- `--kcc-repo PATH`: (Optional) Use an existing local `k8s-config-connector` clone (for example `.`) when `<kcc_sha>` is not `LOCAL`. Exports `<kcc_sha>` into `$TMPDIR/kcc_coverage` with `git archive`, so your checkout and `.git` directory aren't modified. The commit must already be fetched.
+- `--use-local-rules`: (Optional) Read rule JSONs (`deprecated_services.json`, `cp_resources_list.json`, `saas_exclusions.json`, `manual_setup.json`, `blocked_on_v1beta1_feature_gap.json`, `non_blocking_test_requirements.json`), controllerbuilder rules (`nondeclarative.go`, `deprecated.go`), and `serviceprefixes` from this script's local checkout instead of the analyzed KCC tree. Use this when evaluating an older `<kcc_sha>` against your local rules while still reading KCC inventory (CRDs, controllers, `static_config.go`, `BLOCKED_KINDS`) from `<kcc_sha>`.
 - `--output-dir DIR`: (Optional) Directory to write the `--manageability`, `--googleapis`, or `--googleapis-gcp-only` JSON/CSV files. Defaults to this script's directory.
 - `--no-fetch-pins`: (Optional) Don't fetch missing googleapis pin commits. The output is then incomplete for the pin columns, and the skipped pins are listed in the JSON `meta`.
 
-### Example
+### Frequently Used Commands
 
-Compare the pinned googleapis protos against your local KCC state with CRUD analysis and save both reports:
+1. Compare the pinned googleapis protos against your local KCC state and update the metadata files in `hack/tools/greenfield/`:
 ```bash
-python3 hack/tools/greenfield/calculate_coverage.py 3f9c9d7 LOCAL 20 --update-gap --resources-list
+python3 hack/tools/greenfield/calculate_coverage.py <googleapis_sha> LOCAL 20 --gcp-only --googleapis --manageability \
+    --googleapis-repo .build/third_party/googleapis
+```
+
+2. Compare the pinned googleapis protos against a past KCC SHA using the latest local rules:
+```bash
+python3 hack/tools/greenfield/calculate_coverage.py <googleapis_sha> <old_kcc_sha> 20 --gcp-only \
+    --googleapis-repo .build/third_party/googleapis --kcc-repo . --use-local-rules \
+    --output-dir /tmp/greenfield-old
 ```
 
 ## Metric Definitions
