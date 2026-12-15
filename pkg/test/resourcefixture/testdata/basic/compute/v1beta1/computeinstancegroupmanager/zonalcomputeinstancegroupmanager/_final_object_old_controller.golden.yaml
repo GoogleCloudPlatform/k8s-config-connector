@@ -53,6 +53,16 @@ status:
   selfLink: https://www.googleapis.com/compute/beta/projects/${projectId}/zones/us-central1-a/instanceGroupManagers/${instanceGroupManagerID}
   status:
     isStable: true
+    stateful:
+      hasStatefulConfig: true
+      isStateful: true
+      perInstanceConfigs:
+        allEffective: true
     versionTarget:
       isReached: true
+  updatePolicy:
+    maxSurge:
+      calculated: 3
+    maxUnavailable:
+      calculated: 3
   zone: https://www.googleapis.com/compute/beta/projects/${projectId}/zones/us-central1-a
