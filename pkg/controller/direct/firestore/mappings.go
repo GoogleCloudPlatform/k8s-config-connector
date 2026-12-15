@@ -65,8 +65,11 @@ func Field_TTLConfig_Spec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.F
 	}
 
 	// The presence of the TTLConfig indicates that TTL is enabled.
-	return &krm.Field_TTLConfig_Spec{
-		Enabled:          direct.PtrTo(true),
-		ExpirationOffset: direct.StringDuration_FromProto(mapCtx, in.GetExpirationOffset()),
+	out := &krm.Field_TTLConfig_Spec{
+		Enabled: direct.PtrTo(true),
 	}
+	if in.ExpirationOffset != nil && (in.ExpirationOffset.Seconds != 0 || in.ExpirationOffset.Nanos != 0) {
+		out.ExpirationOffset = direct.StringDuration_FromProto(mapCtx, in.ExpirationOffset)
+	}
+	return out
 }

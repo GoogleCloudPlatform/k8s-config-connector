@@ -157,11 +157,6 @@ spec:
                           https://cloud.google.com/iam/docs/principal-identifiers'
                         type: string
                     type: object
-                  securePassword:
-                    description: Output only. The plaintext server-generated password
-                      for the user creds. Only populated in responses for CreateUserCreds
-                      and ResetUserPassword.
-                    type: string
                   state:
                     description: Output only. Whether the user creds are enabled or
                       disabled. Defaults to ENABLED on creation.

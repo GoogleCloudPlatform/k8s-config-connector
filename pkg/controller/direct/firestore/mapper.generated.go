@@ -109,6 +109,32 @@ func Field_TTLConfigObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in
 	// MISSING: ExpirationOffset
 	return out
 }
+
+/* found existing non-generated mapping function "Field_TTLConfig_Spec_v1alpha1_FromProto", skipping
+func Field_TTLConfig_Spec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Field_TtlConfig) *krmfirestorev1alpha1.Field_TTLConfig_Spec {
+	if in == nil {
+		return nil
+	}
+	out := &krmfirestorev1alpha1.Field_TTLConfig_Spec{}
+	// MISSING: State
+	out.ExpirationOffset = direct.StringDuration_FromProto(mapCtx, in.GetExpirationOffset())
+	return out
+}
+*/
+
+/*
+found existing non-generated mapping function "Field_TTLConfig_Spec_v1alpha1_ToProto", skipping
+
+	func Field_TTLConfig_Spec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmfirestorev1alpha1.Field_TTLConfig_Spec) *pb.Field_TtlConfig {
+		if in == nil {
+			return nil
+		}
+		out := &pb.Field_TtlConfig{}
+		// MISSING: State
+		out.ExpirationOffset = direct.StringDuration_ToProto(mapCtx, in.ExpirationOffset)
+		return out
+	}
+*/
 func FirestoreBackupScheduleObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.BackupSchedule) *krmfirestorev1alpha1.FirestoreBackupScheduleObservedState {
 	if in == nil {
 		return nil
@@ -408,7 +434,7 @@ func FirestoreUserCredObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext
 	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
 	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
 	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
-	out.SecurePassword = direct.LazyPtr(in.GetSecurePassword())
+	// MISSING: SecurePassword
 	out.ResourceIdentity = UserCreds_ResourceIdentityObservedState_v1alpha1_FromProto(mapCtx, in.GetResourceIdentity())
 	return out
 }
@@ -421,7 +447,7 @@ func FirestoreUserCredObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, 
 	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
 	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
 	out.State = direct.Enum_ToProto[pb.UserCreds_State](mapCtx, in.State)
-	out.SecurePassword = direct.ValueOf(in.SecurePassword)
+	// MISSING: SecurePassword
 	if oneof := UserCreds_ResourceIdentityObservedState_v1alpha1_ToProto(mapCtx, in.ResourceIdentity); oneof != nil {
 		out.UserCredsIdentity = &pb.UserCreds_ResourceIdentity_{ResourceIdentity: oneof}
 	}
@@ -433,6 +459,7 @@ func FirestoreUserCredSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.
 	}
 	out := &krmfirestorev1alpha1.FirestoreUserCredSpec{}
 	// MISSING: Name
+	// MISSING: SecurePassword
 	return out
 }
 func FirestoreUserCredSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmfirestorev1alpha1.FirestoreUserCredSpec) *pb.UserCreds {
@@ -441,6 +468,7 @@ func FirestoreUserCredSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmfi
 	}
 	out := &pb.UserCreds{}
 	// MISSING: Name
+	// MISSING: SecurePassword
 	return out
 }
 func Index_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Index) *krmfirestorev1alpha1.Index {

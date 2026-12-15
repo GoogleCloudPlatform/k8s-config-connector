@@ -717,11 +717,6 @@ func (in *FirestoreUserCredObservedState) DeepCopyInto(out *FirestoreUserCredObs
 		*out = new(string)
 		**out = **in
 	}
-	if in.SecurePassword != nil {
-		in, out := &in.SecurePassword, &out.SecurePassword
-		*out = new(string)
-		**out = **in
-	}
 	if in.ResourceIdentity != nil {
 		in, out := &in.ResourceIdentity, &out.ResourceIdentity
 		*out = new(UserCreds_ResourceIdentityObservedState)

@@ -20,4 +20,5 @@
   4. Resolved `untriaged-bulk-generation`, `identity-root-unknown`, and `parent-ref-not-modelled` in `apis/firestore/judgement_queue.yaml`.
   5. Re-recorded `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` to update `.spec.projectRef` to `.spec.parentRef`.
   6. Verified all tests pass cleanly: `apis/firestore/...`, `pkg/controller/direct/firestore/...`, `tests/apichecks/...`, `pkg/gcpurls/...`, and `pkg/test/resourcefixture/...`.
+  7. Dropped `SecurePassword` from `FirestoreUserCredObservedState` and reverted the `sensitive.txt` exception (server-generated plaintext password is only returned on create/reset, not populated on `GetUserCreds`, and should not be exposed in KRM status).
 

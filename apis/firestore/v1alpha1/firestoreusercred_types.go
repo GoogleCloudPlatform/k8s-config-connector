@@ -72,11 +72,6 @@ type FirestoreUserCredObservedState struct {
 	// +kcc:proto:field=google.firestore.admin.v1.UserCreds.state
 	State *string `json:"state,omitempty"`
 
-	// Output only. The plaintext server-generated password for the user creds.
-	//  Only populated in responses for CreateUserCreds and ResetUserPassword.
-	// +kcc:proto:field=google.firestore.admin.v1.UserCreds.secure_password
-	SecurePassword *string `json:"securePassword,omitempty"`
-
 	// Resource Identity descriptor.
 	// +kcc:proto:field=google.firestore.admin.v1.UserCreds.resource_identity
 	ResourceIdentity *UserCreds_ResourceIdentityObservedState `json:"resourceIdentity,omitempty"`
