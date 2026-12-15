@@ -65,9 +65,6 @@ var realGCPSkipFixtures = map[string]bool{
 	"securitycenter/v1alpha1/securitycentermuteconfig/securitycentermuteconfig-dynamic": true,
 	"securitycenter/v1alpha1/securitycentermuteconfig/securitycentermuteconfig-maximal": true,
 	"securitycenter/v1alpha1/securitycentermuteconfig/securitycentermuteconfig-minimal": true,
-	// GKEBackup BackupChannel requires distinct source and destination projects.
-	"gkebackup/v1alpha1/gkebackupbackupchannel/gkebackupbackupchannel-maximal": true,
-	"gkebackup/v1alpha1/gkebackupbackupchannel/gkebackupbackupchannel-minimal": true,
 	// Tags acquire and project tag key tests have environment-dependent real GCP payloads
 	"tags/v1beta1/tagstagkey/tagkeyacquire":                            true,
 	"tags/v1beta1/tagstagvalue/tagvalueacquire":                        true,

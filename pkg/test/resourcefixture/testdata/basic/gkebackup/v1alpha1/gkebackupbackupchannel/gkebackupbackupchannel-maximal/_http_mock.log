@@ -1,3 +1,4 @@
+# Phase: CREATE
 GET https://gkebackup.googleapis.com/v1/projects/${projectId}/locations/us-central1/backupChannels/gkebackupbackupchannel-maximal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
@@ -97,7 +98,7 @@ X-Xss-Protection: 0
     "@type": "type.googleapis.com/google.cloud.gkebackup.v1.BackupChannel",
     "createTime": "2024-04-01T12:34:56.123456Z",
     "description": "Initial GKE Backup Channel Description",
-    "destinationProject": "projects/shared-reservations-project",
+    "destinationProject": "projects/1061767337696",
     "destinationProjectId": "shared-reservations-project",
     "etag": "abcdef0123A=",
     "labels": {
@@ -112,6 +113,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: UPDATE
 GET https://gkebackup.googleapis.com/v1/projects/${projectId}/locations/us-central1/backupChannels/gkebackupbackupchannel-maximal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
@@ -130,7 +132,7 @@ X-Xss-Protection: 0
 {
   "createTime": "2024-04-01T12:34:56.123456Z",
   "description": "Initial GKE Backup Channel Description",
-  "destinationProject": "projects/shared-reservations-project",
+  "destinationProject": "projects/1061767337696",
   "destinationProjectId": "shared-reservations-project",
   "etag": "abcdef0123A=",
   "labels": {
@@ -212,7 +214,7 @@ X-Xss-Protection: 0
     "@type": "type.googleapis.com/google.cloud.gkebackup.v1.BackupChannel",
     "createTime": "2024-04-01T12:34:56.123456Z",
     "description": "Updated GKE Backup Channel Description",
-    "destinationProject": "projects/shared-reservations-project",
+    "destinationProject": "projects/1061767337696",
     "destinationProjectId": "shared-reservations-project",
     "etag": "abcdef0123A=",
     "labels": {
@@ -227,6 +229,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: DELETE
 GET https://gkebackup.googleapis.com/v1/projects/${projectId}/locations/us-central1/backupChannels/gkebackupbackupchannel-maximal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
@@ -245,7 +248,7 @@ X-Xss-Protection: 0
 {
   "createTime": "2024-04-01T12:34:56.123456Z",
   "description": "Updated GKE Backup Channel Description",
-  "destinationProject": "projects/shared-reservations-project",
+  "destinationProject": "projects/1061767337696",
   "destinationProjectId": "shared-reservations-project",
   "etag": "abcdef0123A=",
   "labels": {
