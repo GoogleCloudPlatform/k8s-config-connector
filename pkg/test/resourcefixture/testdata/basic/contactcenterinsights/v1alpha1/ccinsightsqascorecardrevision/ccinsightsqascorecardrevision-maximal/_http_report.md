@@ -4,7 +4,7 @@
 - **Resource Name:** `rev-maximal-${uniqueId}`
 - **Source Log:** `_http.log` (14 total HTTP entries, 5 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:e4f7228e499c99bf`
+- **Integrity Hash:** `sha256:3f3289130bcafe12`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
