@@ -17,9 +17,9 @@ kind: AppHubServiceProjectAttachment
 metadata:
   name: apphubserviceprojectattachment-maximal-${uniqueId}
 spec:
-  resourceID: custom-id-${uniqueId}
+  resourceID: ${projectId}
   projectRef:
     external: ${projectId}
   location: global
   serviceProjectRef:
-    name: proj-${uniqueId}
+    external: projects/${projectId}

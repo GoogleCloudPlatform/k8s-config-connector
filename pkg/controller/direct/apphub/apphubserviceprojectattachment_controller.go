@@ -19,6 +19,7 @@ import (
 	"fmt"
 
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/apphub/v1alpha1"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/projects"
 	refs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/config"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
@@ -95,11 +96,12 @@ func (m *serviceProjectAttachmentModel) AdapterForObject(ctx context.Context, op
 	}
 
 	return &ServiceProjectAttachmentAdapter{
-		id:        id,
-		inner:     obj,
-		gcpClient: gcpClient,
-		reader:    reader,
-		desired:   desired,
+		id:            id,
+		inner:         obj,
+		gcpClient:     gcpClient,
+		reader:        reader,
+		desired:       desired,
+		projectMapper: m.config.ProjectMapper,
 	}, nil
 }
 
@@ -109,10 +111,11 @@ func (m *serviceProjectAttachmentModel) AdapterForURL(ctx context.Context, url s
 }
 
 type ServiceProjectAttachmentAdapter struct {
-	id        *krm.AppHubServiceProjectAttachmentIdentity
-	inner     *krm.AppHubServiceProjectAttachment
-	gcpClient *gcp.Client
-	reader    client.Reader
+	id            *krm.AppHubServiceProjectAttachmentIdentity
+	inner         *krm.AppHubServiceProjectAttachment
+	gcpClient     *gcp.Client
+	reader        client.Reader
+	projectMapper *projects.ProjectMapper
 
 	desired *apphubpb.ServiceProjectAttachment
 	actual  *apphubpb.ServiceProjectAttachment
@@ -200,7 +203,7 @@ func (a *ServiceProjectAttachmentAdapter) Update(ctx context.Context, updateOp *
 	}
 	a.desired.ServiceProject = "projects/" + projectRef.ProjectID
 
-	diff, err := compareServiceProjectAttachment(ctx, a.actual, a.desired, a.reader, a.inner.Namespace)
+	diff, err := compareServiceProjectAttachment(ctx, a.actual, a.desired, a.reader, a.inner.Namespace, a.projectMapper)
 	if err != nil {
 		return err
 	}
@@ -282,9 +285,20 @@ func (a *ServiceProjectAttachmentAdapter) updateStatus(ctx context.Context, op d
 	return op.UpdateStatus(ctx, status, nil)
 }
 
-func compareServiceProjectAttachment(ctx context.Context, actual, desired *apphubpb.ServiceProjectAttachment, reader client.Reader, namespace string) (*structuredreporting.Diff, error) {
+func compareServiceProjectAttachment(ctx context.Context, actual, desired *apphubpb.ServiceProjectAttachment, reader client.Reader, namespace string, projectMapper *projects.ProjectMapper) (*structuredreporting.Diff, error) {
 	if actual.GetServiceProject() == desired.GetServiceProject() {
 		return &structuredreporting.Diff{}, nil
+	}
+
+	// Try resolving with projectMapper (maps project number to project ID or vice versa)
+	if projectMapper != nil {
+		actualNormalized, err := projectMapper.ReplaceProjectNumberWithIDInLink(ctx, actual.GetServiceProject())
+		if err == nil {
+			desiredNormalized, err := projectMapper.ReplaceProjectNumberWithIDInLink(ctx, desired.GetServiceProject())
+			if err == nil && actualNormalized == desiredNormalized {
+				return &structuredreporting.Diff{}, nil
+			}
+		}
 	}
 
 	// Since actual.ServiceProject might be projects/<number> and desired.ServiceProject might be projects/<id> (or vice versa),

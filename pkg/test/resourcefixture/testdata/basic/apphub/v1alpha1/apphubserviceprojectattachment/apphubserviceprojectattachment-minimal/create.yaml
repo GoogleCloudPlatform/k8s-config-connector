@@ -15,10 +15,10 @@
 apiVersion: apphub.cnrm.cloud.google.com/v1alpha1
 kind: AppHubServiceProjectAttachment
 metadata:
-  name: apphubserviceprojectattachment-${uniqueId}
+  name: ${projectId}
 spec:
   projectRef:
     external: ${projectId}
   location: global
   serviceProjectRef:
-    name: proj-${uniqueId}
+    external: projects/${projectId}
