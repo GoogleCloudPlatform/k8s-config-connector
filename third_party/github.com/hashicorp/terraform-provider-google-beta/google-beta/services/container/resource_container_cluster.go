@@ -1232,7 +1232,7 @@ func ResourceContainerCluster() *schema.Resource {
 							Type:        schema.TypeString,
 							Optional:    true,
 							ForceNew:    true,
-							Description: `The Certificate Authority Service caPool to use for the aggreation CA in this cluster.`,
+							Description: `The Certificate Authority Service caPool to use for the aggregation CA in this cluster.`,
 						},
 						"service_account_signing_keys": {
 							Type:        schema.TypeSet,
