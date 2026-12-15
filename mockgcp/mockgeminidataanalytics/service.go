@@ -16,8 +16,12 @@ package mockgeminidataanalytics
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
+	"net"
 	"net/http"
+	"regexp"
+	"strings"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/common"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/common/httptogrpc"
@@ -58,12 +62,66 @@ func New(env *common.MockEnvironment, storage storage.Storage) mockgcpregistry.M
 }
 
 func (s *MockService) ExpectedHosts() []string {
-	return []string{"geminidataanalytics.googleapis.com"}
+	return []string{
+		"geminidataanalytics.googleapis.com",
+		"geminidataanalytics.{location}.rep.googleapis.com",
+		"geminidataanalytics.{location}.rep.googleapis.com:443",
+	}
 }
 
 func (s *MockService) Register(grpcServer *grpc.Server) {
 	pb_v1beta.RegisterDataChatServiceServer(grpcServer, s.v1beta)
 	pb.RegisterDataAgentServiceServer(grpcServer, s.v1)
+}
+
+var locationRegex = regexp.MustCompile(`/locations/([^/]+)`)
+
+type hostLocationValidationHandler struct {
+	handler http.Handler
+}
+
+func (h *hostLocationValidationHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	host := r.Host
+	if strippedHost, _, err := net.SplitHostPort(host); err == nil {
+		host = strippedHost
+	}
+
+	match := locationRegex.FindStringSubmatch(r.URL.Path)
+	if len(match) > 1 {
+		reqLoc := match[1]
+		if idx := strings.Index(reqLoc, ":"); idx != -1 {
+			reqLoc = reqLoc[:idx]
+		}
+		var expectedLoc string
+		if host == "geminidataanalytics.googleapis.com" {
+			expectedLoc = "global"
+		} else if strings.HasPrefix(host, "geminidataanalytics.") && strings.HasSuffix(host, ".rep.googleapis.com") {
+			expectedLoc = strings.TrimSuffix(strings.TrimPrefix(host, "geminidataanalytics."), ".rep.googleapis.com")
+		}
+
+		if expectedLoc != "" && reqLoc != expectedLoc {
+			var correctEndpoint string
+			if reqLoc == "global" {
+				correctEndpoint = "https://geminidataanalytics.googleapis.com"
+			} else {
+				correctEndpoint = fmt.Sprintf("https://geminidataanalytics.%s.rep.googleapis.com", reqLoc)
+			}
+			msg := fmt.Sprintf("Incorrect API endpoint used. The current endpoint can only serve traffic from %q region, but got %q region from the API request. Please use %q endpoint to send your API request.", expectedLoc, reqLoc, correctEndpoint)
+			w.Header().Set("Content-Type", "application/json; charset=UTF-8")
+			w.WriteHeader(http.StatusBadRequest)
+			resp := map[string]any{
+				"error": map[string]any{
+					"code":    http.StatusBadRequest,
+					"message": msg,
+					"status":  "INVALID_ARGUMENT",
+				},
+			}
+			_ = json.NewEncoder(w).Encode(resp)
+			return
+		}
+	}
+
+	h.handler.ServeHTTP(w, r)
 }
 
 func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (http.Handler, error) {
@@ -77,5 +135,5 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 
 	grpcMux.AddOperationsPath("/v1/{prefix=**}/operations/{name}", conn)
 
-	return grpcMux, nil
+	return &hostLocationValidationHandler{handler: grpcMux}, nil
 }
