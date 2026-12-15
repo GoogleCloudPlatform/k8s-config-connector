@@ -94,7 +94,6 @@ BLOCKED_KINDS=(
     "ApigeeRegistryInstance"
     "ApiHubRuntimeProjectAttachment"
     "AppEngineAuthorizedCertificate"
-    "AppHubServiceProjectAttachment"
     "AppOptimizeReport"
     "AutoMLDataset"
     "BackupdrBackup"
