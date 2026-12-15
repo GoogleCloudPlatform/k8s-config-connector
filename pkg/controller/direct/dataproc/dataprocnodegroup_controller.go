@@ -184,14 +184,16 @@ func (a *NodeGroupAdapter) reconcile(ctx context.Context, op operation) error {
 	log.V(2).Info("reconciling NodeGroup", "name", a.id)
 
 	desiredNumInstances := int32(0)
+	hasDesiredNumInstances := false
 	if a.desired.Spec.NodeGroupConfig != nil && a.desired.Spec.NodeGroupConfig.NumInstances != nil {
 		desiredNumInstances = *a.desired.Spec.NodeGroupConfig.NumInstances
+		hasDesiredNumInstances = true
 	}
 	actualNumInstances := int32(0)
 	if a.actual.GetNodeGroupConfig() != nil {
 		actualNumInstances = a.actual.GetNodeGroupConfig().GetNumInstances()
 	}
-	needsResize := desiredNumInstances > 0 && desiredNumInstances != actualNumInstances
+	needsResize := hasDesiredNumInstances && desiredNumInstances != actualNumInstances
 
 	_, report, updateMask, err := common.CompareGreenfieldSpec(
 		ctx,
