@@ -1,4 +1,4 @@
-GET https://jobs.googleapis.com/v4/projects/${projectId}/tenants/3a1b0ed4-dc2b-4f16-831b-e600bfdb4eb0/companies/8b64177d-9baf-49fb-a2f4-b085bf078b78?%24alt=json%3Benum-encoding%3Dint
+GET https://jobs.googleapis.com/v4/projects/${projectId}/tenants/ae17a87d-5e07-47c1-b522-11428994be9f/companies/5ec1d230-10fa-491d-9622-3b7b057cfda9?%24alt=json%3Benum-encoding%3Dint
 X-Audit-Probe: true
 
 200 OK
@@ -36,7 +36,7 @@ X-Gfe-Server: ESF
     "attribute3",
     "attribute2"
   ],
-  "name": "projects/${projectId}/tenants/3a1b0ed4-dc2b-4f16-831b-e600bfdb4eb0/companies/8b64177d-9baf-49fb-a2f4-b085bf078b78",
+  "name": "projects/${projectId}/tenants/ae17a87d-5e07-47c1-b522-11428994be9f/companies/5ec1d230-10fa-491d-9622-3b7b057cfda9",
   "size": 4,
   "websiteUri": "https://example-updated.com"
 }

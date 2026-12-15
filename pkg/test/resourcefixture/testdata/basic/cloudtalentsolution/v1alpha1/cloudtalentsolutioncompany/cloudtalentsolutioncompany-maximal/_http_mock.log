@@ -13,15 +13,15 @@ Content-Type: application/json
 
 {
   "externalId": "co-max-ext-id-${uniqueId}",
-  "name": "projects/${projectId}/tenants/3a1b0ed4-dc2b-4f16-831b-e600bfdb4eb0"
+  "name": "projects/${projectId}/tenants/ae17a87d-5e07-47c1-b522-11428994be9f"
 }
 
 ---
 
-GET https://jobs.googleapis.com/v4/projects/${projectId}/tenants/3a1b0ed4-dc2b-4f16-831b-e600bfdb4eb0/companies/ctsco-max-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+GET https://jobs.googleapis.com/v4/projects/${projectId}/tenants/ae17a87d-5e07-47c1-b522-11428994be9f/companies/ctsco-max-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
-X-Goog-Request-Params: name=projects%2F${projectId}%2Ftenants%2F3a1b0ed4-dc2b-4f16-831b-e600bfdb4eb0%2Fcompanies%2Fctsco-max-${uniqueId}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Ftenants%2Fae17a87d-5e07-47c1-b522-11428994be9f%2Fcompanies%2Fctsco-max-${uniqueId}
 
 404 Not Found
 Content-Type: application/json
@@ -29,17 +29,17 @@ Content-Type: application/json
 {
   "error": {
     "code": 404,
-    "message": "Company with name projects/${projectId}/tenants/3a1b0ed4-dc2b-4f16-831b-e600bfdb4eb0/companies/ctsco-max-${uniqueId} not found.",
+    "message": "Company with name projects/${projectId}/tenants/ae17a87d-5e07-47c1-b522-11428994be9f/companies/ctsco-max-${uniqueId} not found.",
     "status": "NOT_FOUND"
   }
 }
 
 ---
 
-POST https://jobs.googleapis.com/v4/projects/${projectId}/tenants/3a1b0ed4-dc2b-4f16-831b-e600bfdb4eb0/companies?%24alt=json%3Benum-encoding%3Dint
+POST https://jobs.googleapis.com/v4/projects/${projectId}/tenants/ae17a87d-5e07-47c1-b522-11428994be9f/companies?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
-X-Goog-Request-Params: parent=projects%2F${projectId}%2Ftenants%2F3a1b0ed4-dc2b-4f16-831b-e600bfdb4eb0
+X-Goog-Request-Params: parent=projects%2F${projectId}%2Ftenants%2Fae17a87d-5e07-47c1-b522-11428994be9f
 
 {
   "careerSiteUri": "https://example.com/careers",
@@ -91,7 +91,7 @@ Content-Type: application/json
     "attribute1",
     "attribute2"
   ],
-  "name": "projects/${projectId}/tenants/3a1b0ed4-dc2b-4f16-831b-e600bfdb4eb0/companies/8b64177d-9baf-49fb-a2f4-b085bf078b78",
+  "name": "projects/${projectId}/tenants/ae17a87d-5e07-47c1-b522-11428994be9f/companies/5ec1d230-10fa-491d-9622-3b7b057cfda9",
   "size": 2,
   "websiteUri": "https://example.com"
 }
@@ -99,10 +99,10 @@ Content-Type: application/json
 ---
 
 # Phase: UPDATE
-GET https://jobs.googleapis.com/v4/projects/${projectId}/tenants/3a1b0ed4-dc2b-4f16-831b-e600bfdb4eb0/companies/8b64177d-9baf-49fb-a2f4-b085bf078b78?%24alt=json%3Benum-encoding%3Dint
+GET https://jobs.googleapis.com/v4/projects/${projectId}/tenants/ae17a87d-5e07-47c1-b522-11428994be9f/companies/5ec1d230-10fa-491d-9622-3b7b057cfda9?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
-X-Goog-Request-Params: name=projects%2F${projectId}%2Ftenants%2F3a1b0ed4-dc2b-4f16-831b-e600bfdb4eb0%2Fcompanies%2F8b64177d-9baf-49fb-a2f4-b085bf078b78
+X-Goog-Request-Params: name=projects%2F${projectId}%2Ftenants%2Fae17a87d-5e07-47c1-b522-11428994be9f%2Fcompanies%2F5ec1d230-10fa-491d-9622-3b7b057cfda9
 
 200 OK
 Content-Type: application/json
@@ -138,17 +138,17 @@ Content-Type: application/json
     "attribute1",
     "attribute2"
   ],
-  "name": "projects/${projectId}/tenants/3a1b0ed4-dc2b-4f16-831b-e600bfdb4eb0/companies/8b64177d-9baf-49fb-a2f4-b085bf078b78",
+  "name": "projects/${projectId}/tenants/ae17a87d-5e07-47c1-b522-11428994be9f/companies/5ec1d230-10fa-491d-9622-3b7b057cfda9",
   "size": 2,
   "websiteUri": "https://example.com"
 }
 
 ---
 
-PATCH https://jobs.googleapis.com/v4/projects/${projectId}/tenants/3a1b0ed4-dc2b-4f16-831b-e600bfdb4eb0/companies/8b64177d-9baf-49fb-a2f4-b085bf078b78?%24alt=json%3Benum-encoding%3Dint&updateMask=careerSiteUri%2CdisplayName%2CeeoText%2CheadquartersAddress%2ChiringAgency%2CimageUri%2CkeywordSearchableJobCustomAttributes%2Csize%2CwebsiteUri
+PATCH https://jobs.googleapis.com/v4/projects/${projectId}/tenants/ae17a87d-5e07-47c1-b522-11428994be9f/companies/5ec1d230-10fa-491d-9622-3b7b057cfda9?%24alt=json%3Benum-encoding%3Dint&updateMask=careerSiteUri%2CdisplayName%2CeeoText%2CheadquartersAddress%2ChiringAgency%2CimageUri%2CkeywordSearchableJobCustomAttributes%2Csize%2CwebsiteUri
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
-X-Goog-Request-Params: company.name=projects%2F${projectId}%2Ftenants%2F3a1b0ed4-dc2b-4f16-831b-e600bfdb4eb0%2Fcompanies%2F8b64177d-9baf-49fb-a2f4-b085bf078b78
+X-Goog-Request-Params: company.name=projects%2F${projectId}%2Ftenants%2Fae17a87d-5e07-47c1-b522-11428994be9f%2Fcompanies%2F5ec1d230-10fa-491d-9622-3b7b057cfda9
 
 {
   "careerSiteUri": "https://example-updated.com/careers",
@@ -162,7 +162,7 @@ X-Goog-Request-Params: company.name=projects%2F${projectId}%2Ftenants%2F3a1b0ed4
     "attribute2",
     "attribute3"
   ],
-  "name": "projects/${projectId}/tenants/3a1b0ed4-dc2b-4f16-831b-e600bfdb4eb0/companies/8b64177d-9baf-49fb-a2f4-b085bf078b78",
+  "name": "projects/${projectId}/tenants/ae17a87d-5e07-47c1-b522-11428994be9f/companies/5ec1d230-10fa-491d-9622-3b7b057cfda9",
   "size": 4,
   "websiteUri": "https://example-updated.com"
 }
@@ -202,7 +202,7 @@ Content-Type: application/json
     "attribute3",
     "attribute2"
   ],
-  "name": "projects/${projectId}/tenants/3a1b0ed4-dc2b-4f16-831b-e600bfdb4eb0/companies/8b64177d-9baf-49fb-a2f4-b085bf078b78",
+  "name": "projects/${projectId}/tenants/ae17a87d-5e07-47c1-b522-11428994be9f/companies/5ec1d230-10fa-491d-9622-3b7b057cfda9",
   "size": 4,
   "websiteUri": "https://example-updated.com"
 }
@@ -210,10 +210,10 @@ Content-Type: application/json
 ---
 
 # Phase: DELETE
-GET https://jobs.googleapis.com/v4/projects/${projectId}/tenants/3a1b0ed4-dc2b-4f16-831b-e600bfdb4eb0/companies/8b64177d-9baf-49fb-a2f4-b085bf078b78?%24alt=json%3Benum-encoding%3Dint
+GET https://jobs.googleapis.com/v4/projects/${projectId}/tenants/ae17a87d-5e07-47c1-b522-11428994be9f/companies/5ec1d230-10fa-491d-9622-3b7b057cfda9?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
-X-Goog-Request-Params: name=projects%2F${projectId}%2Ftenants%2F3a1b0ed4-dc2b-4f16-831b-e600bfdb4eb0%2Fcompanies%2F8b64177d-9baf-49fb-a2f4-b085bf078b78
+X-Goog-Request-Params: name=projects%2F${projectId}%2Ftenants%2Fae17a87d-5e07-47c1-b522-11428994be9f%2Fcompanies%2F5ec1d230-10fa-491d-9622-3b7b057cfda9
 
 200 OK
 Content-Type: application/json
@@ -250,17 +250,17 @@ Content-Type: application/json
     "attribute3",
     "attribute2"
   ],
-  "name": "projects/${projectId}/tenants/3a1b0ed4-dc2b-4f16-831b-e600bfdb4eb0/companies/8b64177d-9baf-49fb-a2f4-b085bf078b78",
+  "name": "projects/${projectId}/tenants/ae17a87d-5e07-47c1-b522-11428994be9f/companies/5ec1d230-10fa-491d-9622-3b7b057cfda9",
   "size": 4,
   "websiteUri": "https://example-updated.com"
 }
 
 ---
 
-DELETE https://jobs.googleapis.com/v4/projects/${projectId}/tenants/3a1b0ed4-dc2b-4f16-831b-e600bfdb4eb0/companies/8b64177d-9baf-49fb-a2f4-b085bf078b78?%24alt=json%3Benum-encoding%3Dint
+DELETE https://jobs.googleapis.com/v4/projects/${projectId}/tenants/ae17a87d-5e07-47c1-b522-11428994be9f/companies/5ec1d230-10fa-491d-9622-3b7b057cfda9?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
-X-Goog-Request-Params: name=projects%2F${projectId}%2Ftenants%2F3a1b0ed4-dc2b-4f16-831b-e600bfdb4eb0%2Fcompanies%2F8b64177d-9baf-49fb-a2f4-b085bf078b78
+X-Goog-Request-Params: name=projects%2F${projectId}%2Ftenants%2Fae17a87d-5e07-47c1-b522-11428994be9f%2Fcompanies%2F5ec1d230-10fa-491d-9622-3b7b057cfda9
 
 200 OK
 Content-Type: application/json
@@ -269,25 +269,25 @@ Content-Type: application/json
 
 ---
 
-GET https://jobs.googleapis.com/v4/projects/${projectId}/tenants/3a1b0ed4-dc2b-4f16-831b-e600bfdb4eb0?%24alt=json%3Benum-encoding%3Dint
+GET https://jobs.googleapis.com/v4/projects/${projectId}/tenants/ae17a87d-5e07-47c1-b522-11428994be9f?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
-X-Goog-Request-Params: name=projects%2F${projectId}%2Ftenants%2F3a1b0ed4-dc2b-4f16-831b-e600bfdb4eb0
+X-Goog-Request-Params: name=projects%2F${projectId}%2Ftenants%2Fae17a87d-5e07-47c1-b522-11428994be9f
 
 200 OK
 Content-Type: application/json
 
 {
   "externalId": "co-max-ext-id-${uniqueId}",
-  "name": "projects/${projectId}/tenants/3a1b0ed4-dc2b-4f16-831b-e600bfdb4eb0"
+  "name": "projects/${projectId}/tenants/ae17a87d-5e07-47c1-b522-11428994be9f"
 }
 
 ---
 
-DELETE https://jobs.googleapis.com/v4/projects/${projectId}/tenants/3a1b0ed4-dc2b-4f16-831b-e600bfdb4eb0?%24alt=json%3Benum-encoding%3Dint
+DELETE https://jobs.googleapis.com/v4/projects/${projectId}/tenants/ae17a87d-5e07-47c1-b522-11428994be9f?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
-X-Goog-Request-Params: name=projects%2F${projectId}%2Ftenants%2F3a1b0ed4-dc2b-4f16-831b-e600bfdb4eb0
+X-Goog-Request-Params: name=projects%2F${projectId}%2Ftenants%2Fae17a87d-5e07-47c1-b522-11428994be9f
 
 200 OK
 Content-Type: application/json
