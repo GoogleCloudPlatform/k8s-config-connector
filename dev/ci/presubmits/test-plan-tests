@@ -32,3 +32,6 @@ python3 -B dev/tasks/presubmit_gatekeeper_test.py -v
 # Unit tests for the TF field upgrade backward-compatibility harness helpers.
 python3 -B hack/tf-compat-test/analyze_test.py -v
 python3 -B hack/tf-compat-test/helpers_test.py -v
+
+# Unit tests for audit-capture (assessment evidence capture).
+python3 -B .agents/scripts/audit_capture_test.py -v

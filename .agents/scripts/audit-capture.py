@@ -233,6 +233,49 @@ def test_key(fixture_dir):
     return d[i + len(FIXTURE_ROOT):] if i >= 0 else d
 
 
+def compute_window(start, end, dates=None, check_compat=False, now=None):
+    """Computes the audit capture window [start, end] and explanatory notes.
+
+    Widens [start, end] to cover every commit in dates (+/- COMMIT_MARGIN).
+    When check_compat is True, widens end to now (capped at start + MAX_WINDOW)
+    so post-commit no-change compat verification runs are covered without
+    clipping earliest fixture commits on older PRs.
+    """
+    if isinstance(start, str):
+        start = ts(start)
+    if isinstance(end, str):
+        end = ts(end)
+    if dates:
+        dates = [ts(d) if isinstance(d, str) else d for d in dates]
+    if isinstance(now, str):
+        now = ts(now)
+
+    notes = []
+    if dates:
+        if dates[0] - COMMIT_MARGIN < start:
+            notes.append(f"window start moved from {iso(start)} to cover the first fixture commit ({iso(dates[0])})")
+            start = dates[0] - COMMIT_MARGIN
+        if dates[-1] + COMMIT_MARGIN > end:
+            notes.append(f"window end moved from {iso(end)} to cover the last fixture commit ({iso(dates[-1])})")
+            end = dates[-1] + COMMIT_MARGIN
+
+    if check_compat:
+        if now is None:
+            now = dt.datetime.now(dt.timezone.utc)
+        target_end = min(now, start + MAX_WINDOW)
+        if target_end > end:
+            notes.append(f"window end moved from {iso(end)} to cover compat verification ({iso(target_end)})")
+            end = target_end
+
+    if end <= start:
+        raise ValueError("audit-query: window end is not after its start")
+    if end - start > MAX_WINDOW:
+        notes.append(f"window cut to {MAX_WINDOW.days} days, ending {iso(end)}")
+        start = end - MAX_WINDOW
+
+    return start, end, notes
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--query", required=True)
@@ -281,21 +324,17 @@ def main():
             stale = (rec[-1], ctl[-1])
 
     # The window: the plan's, widened to cover every commit that touched a
-    # fixture, never longer than MAX_WINDOW.
+    # fixture, never longer than MAX_WINDOW. If --check-compat, widened up to
+    # now to cover post-commit compat runs.
     start, end = ts(q["window"]["start"]), ts(q["window"]["end"])
     dates = [] if a.no_git else commit_dates(a.repo, a.base, fixtures)
-    if dates:
-        if dates[0] - COMMIT_MARGIN < start:
-            notes.append(f"window start moved from {iso(start)} to cover the first fixture commit ({iso(dates[0])})")
-            start = dates[0] - COMMIT_MARGIN
-        if dates[-1] + COMMIT_MARGIN > end:
-            notes.append(f"window end moved from {iso(end)} to cover the last fixture commit ({iso(dates[-1])})")
-            end = dates[-1] + COMMIT_MARGIN
-    if end <= start:
-        sys.exit("audit-query: window end is not after its start")
-    if end - start > MAX_WINDOW:
-        notes.append(f"window cut to {MAX_WINDOW.days} days, ending {iso(end)}")
-        start = end - MAX_WINDOW
+    try:
+        start, end, win_notes = compute_window(
+            start, end, dates=dates, check_compat=a.check_compat and not a.no_git
+        )
+    except ValueError as e:
+        sys.exit(str(e))
+    notes.extend(win_notes)
 
     # Searches: the plan's, plus one per mutating gRPC method the logs record.
     searches = []
