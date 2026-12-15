@@ -205,37 +205,31 @@ func (a *PostureDeploymentAdapter) Update(ctx context.Context, updateOp *directb
 		report.Object = updateOp.GetUnstructured()
 		structuredreporting.ReportDiff(ctx, report)
 
-		// Filter updateMask to only fields supported by GCP UpdatePostureDeployment API
-		var supportedPaths []string
+		// Validate that only fields supported by GCP UpdatePostureDeployment API are being updated
 		for _, p := range updateMask.GetPaths() {
 			switch p {
 			case "description", "posture_id", "posture_revision_id":
-				supportedPaths = append(supportedPaths, p)
+				// supported updatable fields
 			default:
-				log.V(2).Info("excluding unsupported field from updateMask", "field", p)
+				return fmt.Errorf("field %q is immutable and cannot be updated", p)
 			}
 		}
 
-		if len(supportedPaths) > 0 {
-			updateMask.Paths = supportedPaths
-			resource.Name = a.id.String()
-			resource.Etag = a.actual.GetEtag()
-			req := &securityposturepb.UpdatePostureDeploymentRequest{
-				UpdateMask:        updateMask,
-				PostureDeployment: resource,
-			}
-			op, err := a.gcpClient.UpdatePostureDeployment(ctx, req)
-			if err != nil {
-				return fmt.Errorf("updating PostureDeployment %s: %w", a.id, err)
-			}
-			updated, err = op.Wait(ctx)
-			if err != nil {
-				return fmt.Errorf("PostureDeployment %s waiting update: %w", a.id, err)
-			}
-			log.V(2).Info("successfully updated PostureDeployment", "name", a.id)
-		} else {
-			log.V(2).Info("no updatable fields changed", "name", a.id)
+		resource.Name = a.id.String()
+		resource.Etag = a.actual.GetEtag()
+		req := &securityposturepb.UpdatePostureDeploymentRequest{
+			UpdateMask:        updateMask,
+			PostureDeployment: resource,
 		}
+		op, err := a.gcpClient.UpdatePostureDeployment(ctx, req)
+		if err != nil {
+			return fmt.Errorf("updating PostureDeployment %s: %w", a.id, err)
+		}
+		updated, err = op.Wait(ctx)
+		if err != nil {
+			return fmt.Errorf("PostureDeployment %s waiting update: %w", a.id, err)
+		}
+		log.V(2).Info("successfully updated PostureDeployment", "name", a.id)
 	}
 
 	status := &krm.SecurityposturePostureDeploymentStatus{}
