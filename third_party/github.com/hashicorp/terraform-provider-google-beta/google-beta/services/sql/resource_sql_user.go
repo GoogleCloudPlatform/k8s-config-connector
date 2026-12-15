@@ -531,10 +531,6 @@ func resourceSqlUserUpdate(d *schema.ResourceData, meta interface{}) error {
 				databaseRoles = append(databaseRoles, r.(string))
 			}
 		}
-		var revokeExistingRoles bool
-		if d.HasChange("database_roles") {
-			revokeExistingRoles = true
-		}
 
 		user := &sqladmin.User{
 			Name:     name,
@@ -544,16 +540,17 @@ func resourceSqlUserUpdate(d *schema.ResourceData, meta interface{}) error {
 
 		if hasPasswordChange {
 			user.Password = password
-			if v, ok := d.GetOk("password_policy"); ok {
-				user.PasswordPolicy = expandPasswordPolicy(v)
-			}
 		}
 
 		transport_tpg.MutexStore.Lock(instanceMutexKey(project, instance))
 		defer transport_tpg.MutexStore.Unlock(instanceMutexKey(project, instance))
 		var op *sqladmin.Operation
 		updateFunc := func() error {
-			op, err = config.NewSqlAdminClient(userAgent).Users.Update(project, instance, user).Host(host).Name(name).DatabaseRoles(databaseRoles...).RevokeExistingRoles(revokeExistingRoles).Do()
+			call := config.NewSqlAdminClient(userAgent).Users.Update(project, instance, user).Host(host).Name(name)
+			if d.HasChange("database_roles") {
+				call = call.DatabaseRoles(databaseRoles...).RevokeExistingRoles(true)
+			}
+			op, err = call.Do()
 			return err
 		}
 		err = transport_tpg.Retry(transport_tpg.RetryOptions{

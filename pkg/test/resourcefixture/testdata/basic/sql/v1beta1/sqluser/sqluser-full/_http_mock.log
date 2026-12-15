@@ -1319,18 +1319,14 @@ X-Xss-Protection: 0
 
 ---
 
-PUT https://sqladmin.googleapis.com/sql/v1beta4/projects/${projectId}/instances/sqlinstance-${uniqueId}/users?alt=json&host=%25&name=sqluser-${uniqueId}&prettyPrint=false&revokeExistingRoles=false
+PUT https://sqladmin.googleapis.com/sql/v1beta4/projects/${projectId}/instances/sqlinstance-${uniqueId}/users?alt=json&host=%25&name=sqluser-${uniqueId}&prettyPrint=false
 Content-Type: application/json
 User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 {
   "instance": "sqlinstance-${uniqueId}",
   "name": "sqluser-${uniqueId}",
-  "password": "dXBkYXRlZFBhc3N3b3Jk",
-  "passwordPolicy": {
-    "allowedFailedAttempts": 5,
-    "passwordExpirationDuration": "1296000s"
-  }
+  "password": "dXBkYXRlZFBhc3N3b3Jk"
 }
 
 200 OK
@@ -1383,8 +1379,10 @@ X-Xss-Protection: 0
       "kind": "sql#user",
       "name": "sqluser-${uniqueId}",
       "passwordPolicy": {
-        "allowedFailedAttempts": 5,
-        "passwordExpirationDuration": "1296000s",
+        "allowedFailedAttempts": 10,
+        "enableFailedAttemptsCheck": true,
+        "enablePasswordVerification": true,
+        "passwordExpirationDuration": "2592000s",
         "status": {
           "passwordExpirationTime": "2025-06-19T01:02:03Z"
         }
@@ -1613,8 +1611,10 @@ X-Xss-Protection: 0
       "kind": "sql#user",
       "name": "sqluser-${uniqueId}",
       "passwordPolicy": {
-        "allowedFailedAttempts": 5,
-        "passwordExpirationDuration": "1296000s",
+        "allowedFailedAttempts": 10,
+        "enableFailedAttemptsCheck": true,
+        "enablePasswordVerification": true,
+        "passwordExpirationDuration": "2592000s",
         "status": {
           "passwordExpirationTime": "2025-06-19T01:02:03Z"
         }
