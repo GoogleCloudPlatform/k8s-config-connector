@@ -2263,10 +2263,35 @@ spec:
               userManagedKeysConfig:
                 description: The custom keys configuration of the cluster.
                 properties:
-                  gkeopsEtcdBackupEncryptionKey:
+                  gkeopsEtcdBackupEncryptionKeyRef:
                     description: Resource path of the Cloud KMS cryptoKey to use for
                       encryption of internal etcd backups.
-                    type: string
+                    oneOf:
+                    - not:
+                        required:
+                        - external
+                      required:
+                      - name
+                    - not:
+                        anyOf:
+                        - required:
+                          - name
+                        - required:
+                          - namespace
+                      required:
+                      - external
+                    properties:
+                      external:
+                        description: A reference to an externally managed KMSCryptoKey
+                          resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/keyRings/{{keyring}}/cryptoKeys/{{cryptokey}}".
+                        type: string
+                      name:
+                        description: The name of a KMSCryptoKey resource.
+                        type: string
+                      namespace:
+                        description: The namespace of a KMSCryptoKey resource.
+                        type: string
+                    type: object
                 type: object
               verticalPodAutoscaling:
                 description: Vertical Pod Autoscaling automatically adjusts the resources

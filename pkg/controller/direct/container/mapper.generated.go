@@ -2827,7 +2827,9 @@ func UserManagedKeysConfig_FromProto(mapCtx *direct.MapContext, in *pb.UserManag
 	// MISSING: ServiceAccountVerificationKeys
 	// MISSING: AggregationCA
 	// MISSING: ControlPlaneDiskEncryptionKey
-	out.GkeopsEtcdBackupEncryptionKey = direct.LazyPtr(in.GetGkeopsEtcdBackupEncryptionKey())
+	if in.GetGkeopsEtcdBackupEncryptionKey() != "" {
+		out.GkeopsEtcdBackupEncryptionKeyRef = &krmkmsv1beta1.KMSCryptoKeyRef{External: in.GetGkeopsEtcdBackupEncryptionKey()}
+	}
 	return out
 }
 func UserManagedKeysConfig_ToProto(mapCtx *direct.MapContext, in *krm.UserManagedKeysConfig) *pb.UserManagedKeysConfig {
@@ -2842,7 +2844,9 @@ func UserManagedKeysConfig_ToProto(mapCtx *direct.MapContext, in *krm.UserManage
 	// MISSING: ServiceAccountVerificationKeys
 	// MISSING: AggregationCA
 	// MISSING: ControlPlaneDiskEncryptionKey
-	out.GkeopsEtcdBackupEncryptionKey = direct.ValueOf(in.GkeopsEtcdBackupEncryptionKey)
+	if in.GkeopsEtcdBackupEncryptionKeyRef != nil {
+		out.GkeopsEtcdBackupEncryptionKey = in.GkeopsEtcdBackupEncryptionKeyRef.External
+	}
 	return out
 }
 func VerticalPodAutoscaling_FromProto(mapCtx *direct.MapContext, in *pb.VerticalPodAutoscaling) *krm.VerticalPodAutoscaling {
