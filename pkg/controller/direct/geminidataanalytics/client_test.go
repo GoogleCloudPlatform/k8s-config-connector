@@ -15,10 +15,23 @@
 package geminidataanalytics
 
 import (
+	"reflect"
+	"strings"
 	"testing"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/config"
+	"google.golang.org/api/option"
 )
+
+func extractEndpoint(opts []option.ClientOption) string {
+	for _, opt := range opts {
+		val := reflect.ValueOf(opt)
+		if strings.Contains(reflect.TypeOf(opt).String(), "withEndpoint") {
+			return val.String()
+		}
+	}
+	return ""
+}
 
 func TestEndpointForLocation(t *testing.T) {
 	tests := []struct {
@@ -62,18 +75,43 @@ func TestEndpointForLocation(t *testing.T) {
 }
 
 func TestRestClientOptions(t *testing.T) {
-	cfg := &config.ControllerConfig{}
+	tests := []struct {
+		name         string
+		location     string
+		wantEndpoint string
+	}{
+		{
+			name:         "empty location uses default endpoint",
+			location:     "",
+			wantEndpoint: "",
+		},
+		{
+			name:         "global location uses default endpoint",
+			location:     "global",
+			wantEndpoint: "",
+		},
+		{
+			name:         "us location configures regional endpoint",
+			location:     "us",
+			wantEndpoint: "https://geminidataanalytics.us.rep.googleapis.com",
+		},
+		{
+			name:         "us-central1 location configures regional endpoint",
+			location:     "us-central1",
+			wantEndpoint: "https://geminidataanalytics.us-central1.rep.googleapis.com",
+		},
+	}
 
-	for _, loc := range []string{"", "global", "us", "us-central1"} {
-		t.Run("location="+loc, func(t *testing.T) {
-			opts, err := restClientOptions(cfg, loc)
+	cfg := &config.ControllerConfig{}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			opts, err := restClientOptions(cfg, tc.location)
 			if err != nil {
-				t.Fatalf("restClientOptions(cfg, %q) returned error: %v", loc, err)
+				t.Fatalf("restClientOptions(cfg, %q) returned error: %v", tc.location, err)
 			}
-			if loc != "" && loc != "global" {
-				if len(opts) == 0 {
-					t.Fatalf("restClientOptions(cfg, %q) returned empty opts, expected endpoint option", loc)
-				}
+			gotEndpoint := extractEndpoint(opts)
+			if gotEndpoint != tc.wantEndpoint {
+				t.Errorf("extractEndpoint() = %q, want %q", gotEndpoint, tc.wantEndpoint)
 			}
 		})
 	}
