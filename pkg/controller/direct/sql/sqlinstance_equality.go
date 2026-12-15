@@ -148,6 +148,7 @@ func DiffSettingsAt(desired *api.Settings, actual *api.Settings, now time.Time) 
 	if desired.Collation != actual.Collation {
 		diff.AddField(".settings.collation", actual.Collation, desired.Collation)
 	}
+	diff.AddDiff(DiffConnectionPoolConfig(desired.ConnectionPoolConfig, actual.ConnectionPoolConfig))
 	if desired.ConnectorEnforcement != actual.ConnectorEnforcement {
 		diff.AddField(".settings.connectorEnforcement", actual.ConnectorEnforcement, desired.ConnectorEnforcement)
 	}
@@ -360,6 +361,78 @@ func DiffBackupRetentionSettings(desired *api.BackupRetentionSettings, actual *a
 	}
 	if desired.RetentionUnit != actual.RetentionUnit {
 		diff.AddField(".settings.backupConfiguration.backupRetentionSettings.retentionUnit", actual.RetentionUnit, desired.RetentionUnit)
+	}
+	// Ignore ForceSendFields. Assume it is set correctly in desired.
+	// Ignore NullFields. Assume it is set correctly in desired.
+	return diff
+}
+
+func DiffConnectionPoolConfig(desired *api.ConnectionPoolConfig, actual *api.ConnectionPoolConfig) *structuredreporting.Diff {
+	diff := &structuredreporting.Diff{}
+
+	desiredEnabled := false
+	var desiredFlags []*api.ConnectionPoolFlags
+	if desired != nil {
+		desiredEnabled = desired.ConnectionPoolingEnabled
+		desiredFlags = desired.Flags
+	}
+
+	actualEnabled := false
+	var actualFlags []*api.ConnectionPoolFlags
+	if actual != nil {
+		actualEnabled = actual.ConnectionPoolingEnabled
+		actualFlags = actual.Flags
+	}
+
+	if desiredEnabled != actualEnabled {
+		diff.AddField(".settings.connectionPoolConfig.connectionPoolingEnabled", actualEnabled, desiredEnabled)
+	}
+
+	diff.AddDiff(DiffConnectionPoolFlagsLists(desiredFlags, actualFlags))
+
+	return diff
+}
+
+type ConnectionPoolFlagsByName []*api.ConnectionPoolFlags
+
+func (a ConnectionPoolFlagsByName) Len() int           { return len(a) }
+func (a ConnectionPoolFlagsByName) Swap(i, j int)      { a[i], a[j] = a[j], a[i] }
+func (a ConnectionPoolFlagsByName) Less(i, j int) bool { return a[i].Name < a[j].Name }
+
+func DiffConnectionPoolFlagsLists(desired []*api.ConnectionPoolFlags, actual []*api.ConnectionPoolFlags) *structuredreporting.Diff {
+	diff := &structuredreporting.Diff{}
+	if len(desired) != len(actual) {
+		diff.AddField(".settings.connectionPoolConfig.flags", actual, desired)
+		return diff
+	}
+	// Copy and sort so we don't modify the arguments
+	desiredSorted := make([]*api.ConnectionPoolFlags, len(desired))
+	copy(desiredSorted, desired)
+	sort.Sort(ConnectionPoolFlagsByName(desiredSorted))
+
+	actualSorted := make([]*api.ConnectionPoolFlags, len(actual))
+	copy(actualSorted, actual)
+	sort.Sort(ConnectionPoolFlagsByName(actualSorted))
+
+	for i := 0; i < len(desiredSorted); i++ {
+		diff.AddDiff(DiffConnectionPoolFlags(desiredSorted[i], actualSorted[i]))
+	}
+	return diff
+}
+
+func DiffConnectionPoolFlags(desired *api.ConnectionPoolFlags, actual *api.ConnectionPoolFlags) *structuredreporting.Diff {
+	diff := &structuredreporting.Diff{}
+	if desired == nil {
+		desired = &api.ConnectionPoolFlags{}
+	}
+	if actual == nil {
+		actual = &api.ConnectionPoolFlags{}
+	}
+	if desired.Name != actual.Name {
+		diff.AddField(".settings.connectionPoolConfig.flags.name", actual.Name, desired.Name)
+	}
+	if desired.Value != actual.Value {
+		diff.AddField(".settings.connectionPoolConfig.flags.value", actual.Value, desired.Value)
 	}
 	// Ignore ForceSendFields. Assume it is set correctly in desired.
 	// Ignore NullFields. Assume it is set correctly in desired.

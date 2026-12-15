@@ -23,6 +23,7 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/changecookies"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/structuredreporting"
 	api "google.golang.org/api/sqladmin/v1beta4"
 	"google.golang.org/protobuf/proto"
 
@@ -843,6 +844,140 @@ func TestDiffAclEntryListsAt_ExpiredEntries(t *testing.T) {
 
 		if !diff.HasDiff() {
 			t.Errorf("expected diff when adding/removing expirationTime, got no diff")
+		}
+	})
+}
+
+func TestDiffConnectionPoolConfig(t *testing.T) {
+	t.Parallel()
+
+	hasField := func(diff *structuredreporting.Diff, fieldID string) bool {
+		for _, f := range diff.Fields {
+			if f.ID == fieldID {
+				return true
+			}
+		}
+		return false
+	}
+
+	t.Run("Both nil", func(t *testing.T) {
+		t.Parallel()
+		diff := DiffConnectionPoolConfig(nil, nil)
+		if diff.HasDiff() {
+			t.Errorf("expected no diff for nil vs nil, got: %v", diff.Fields)
+		}
+	})
+
+	t.Run("Desired nil, actual empty / disabled", func(t *testing.T) {
+		t.Parallel()
+		actual := &api.ConnectionPoolConfig{
+			ConnectionPoolingEnabled: false,
+			Flags:                    []*api.ConnectionPoolFlags{},
+		}
+		diff := DiffConnectionPoolConfig(nil, actual)
+		if diff.HasDiff() {
+			t.Errorf("expected no diff, got: %v", diff.Fields)
+		}
+	})
+
+	t.Run("Enable connection pooling", func(t *testing.T) {
+		t.Parallel()
+		desired := &api.ConnectionPoolConfig{
+			ConnectionPoolingEnabled: true,
+		}
+		actual := &api.ConnectionPoolConfig{
+			ConnectionPoolingEnabled: false,
+		}
+		diff := DiffConnectionPoolConfig(desired, actual)
+		if !diff.HasDiff() {
+			t.Fatalf("expected diff when enabling connection pooling, got none")
+		}
+		if !hasField(diff, ".settings.connectionPoolConfig.connectionPoolingEnabled") {
+			t.Errorf("expected diff on connectionPoolingEnabled, got: %v", diff.Fields)
+		}
+	})
+
+	t.Run("Flags order-insensitive match", func(t *testing.T) {
+		t.Parallel()
+		desired := &api.ConnectionPoolConfig{
+			ConnectionPoolingEnabled: true,
+			Flags: []*api.ConnectionPoolFlags{
+				{Name: "flagB", Value: "valB"},
+				{Name: "flagA", Value: "valA"},
+			},
+		}
+		actual := &api.ConnectionPoolConfig{
+			ConnectionPoolingEnabled: true,
+			Flags: []*api.ConnectionPoolFlags{
+				{Name: "flagA", Value: "valA"},
+				{Name: "flagB", Value: "valB"},
+			},
+		}
+		diff := DiffConnectionPoolConfig(desired, actual)
+		if diff.HasDiff() {
+			t.Errorf("expected no diff when flags are in different order, got: %v", diff.Fields)
+		}
+	})
+
+	t.Run("Flag value modified", func(t *testing.T) {
+		t.Parallel()
+		desired := &api.ConnectionPoolConfig{
+			ConnectionPoolingEnabled: true,
+			Flags: []*api.ConnectionPoolFlags{
+				{Name: "flagA", Value: "valNew"},
+			},
+		}
+		actual := &api.ConnectionPoolConfig{
+			ConnectionPoolingEnabled: true,
+			Flags: []*api.ConnectionPoolFlags{
+				{Name: "flagA", Value: "valOld"},
+			},
+		}
+		diff := DiffConnectionPoolConfig(desired, actual)
+		if !diff.HasDiff() {
+			t.Fatalf("expected diff when flag value changed, got none")
+		}
+		if !hasField(diff, ".settings.connectionPoolConfig.flags.value") {
+			t.Errorf("expected diff on flags.value, got: %v", diff.Fields)
+		}
+	})
+
+	t.Run("Flag added or removed", func(t *testing.T) {
+		t.Parallel()
+		desired := &api.ConnectionPoolConfig{
+			ConnectionPoolingEnabled: true,
+			Flags: []*api.ConnectionPoolFlags{
+				{Name: "flagA", Value: "valA"},
+				{Name: "flagB", Value: "valB"},
+			},
+		}
+		actual := &api.ConnectionPoolConfig{
+			ConnectionPoolingEnabled: true,
+			Flags: []*api.ConnectionPoolFlags{
+				{Name: "flagA", Value: "valA"},
+			},
+		}
+		diff := DiffConnectionPoolConfig(desired, actual)
+		if !diff.HasDiff() {
+			t.Fatalf("expected diff when flag count differs, got none")
+		}
+		if !hasField(diff, ".settings.connectionPoolConfig.flags") {
+			t.Errorf("expected diff on flags, got: %v", diff.Fields)
+		}
+	})
+
+	t.Run("PoolerCount difference is ignored", func(t *testing.T) {
+		t.Parallel()
+		desired := &api.ConnectionPoolConfig{
+			ConnectionPoolingEnabled: true,
+		}
+		actual := &api.ConnectionPoolConfig{
+			ConnectionPoolingEnabled: true,
+			PoolerCount:              2,
+		}
+		diff := DiffConnectionPoolConfig(desired, actual)
+		if diff.HasDiff() {
+			t.Errorf("expected no diff when only poolerCount differs, got: %v", diff.Fields)
 		}
 	})
 }

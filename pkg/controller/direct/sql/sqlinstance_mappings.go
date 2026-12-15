@@ -150,6 +150,7 @@ func InstanceSettingsKRMToGCP(in krm.InstanceSettings, labels map[string]string)
 		AvailabilityType:            direct.ValueOf(in.AvailabilityType),
 		BackupConfiguration:         InstanceBackupConfigurationKRMToGCP(in.BackupConfiguration),
 		Collation:                   direct.ValueOf(in.Collation),
+		ConnectionPoolConfig:        InstanceConnectionPoolConfigKRMToGCP(in.ConnectionPoolConfig),
 		ConnectorEnforcement:        direct.ValueOf(in.ConnectorEnforcement),
 		CrashSafeReplicationEnabled: direct.ValueOf(in.CrashSafeReplication),
 		DataCacheConfig:             InstanceDataCacheConfigKRMToGCP(in.DataCacheConfig),
@@ -329,6 +330,44 @@ func InstanceBackupRetentionSettingsKRMToGCP(in *krm.InstanceBackupRetentionSett
 		out.ForceSendFields = append(out.ForceSendFields, "RetainedBackups")
 	}
 
+	return out
+}
+
+func InstanceConnectionPoolConfigKRMToGCP(in *krm.InstanceConnectionPoolConfig) *api.ConnectionPoolConfig {
+	if in == nil {
+		return nil
+	}
+
+	out := &api.ConnectionPoolConfig{
+		ConnectionPoolingEnabled: direct.ValueOf(in.ConnectionPoolingEnabled),
+		Flags:                    InstanceConnectionPoolFlagsKRMToGCP(in.Flags),
+	}
+
+	if in.ConnectionPoolingEnabled != nil {
+		out.ForceSendFields = append(out.ForceSendFields, "ConnectionPoolingEnabled")
+	}
+
+	return out
+}
+
+func InstanceConnectionPoolFlagsKRMToGCP(in []krm.InstanceConnectionPoolFlags) []*api.ConnectionPoolFlags {
+	if in == nil {
+		return nil
+	}
+	var out []*api.ConnectionPoolFlags
+	for _, flag := range in {
+		f := &api.ConnectionPoolFlags{
+			Name:  direct.ValueOf(flag.Name),
+			Value: direct.ValueOf(flag.Value),
+		}
+		if flag.Name != nil {
+			f.ForceSendFields = append(f.ForceSendFields, "Name")
+		}
+		if flag.Value != nil {
+			f.ForceSendFields = append(f.ForceSendFields, "Value")
+		}
+		out = append(out, f)
+	}
 	return out
 }
 
@@ -733,6 +772,7 @@ func InstanceSettingsGCPToKRM(in *api.Settings) krm.InstanceSettings {
 		AvailabilityType:           direct.LazyPtr(in.AvailabilityType),
 		BackupConfiguration:        InstanceBackupConfigurationGCPToKRM(in.BackupConfiguration),
 		Collation:                  direct.LazyPtr(in.Collation),
+		ConnectionPoolConfig:       InstanceConnectionPoolConfigGCPToKRM(in.ConnectionPoolConfig),
 		ConnectorEnforcement:       direct.LazyPtr(in.ConnectorEnforcement),
 		CrashSafeReplication:       direct.PtrTo(in.CrashSafeReplicationEnabled),
 		DataCacheConfig:            InstanceDataCacheConfigGCPToKRM(in.DataCacheConfig),
@@ -927,6 +967,36 @@ func InstanceBackupRetentionSettingsGCPToKRM(in *api.BackupRetentionSettings) *k
 		RetentionUnit:   direct.LazyPtr(in.RetentionUnit),
 	}
 
+	return out
+}
+
+func InstanceConnectionPoolConfigGCPToKRM(in *api.ConnectionPoolConfig) *krm.InstanceConnectionPoolConfig {
+	if in == nil {
+		return nil
+	}
+
+	out := &krm.InstanceConnectionPoolConfig{
+		ConnectionPoolingEnabled: direct.PtrTo(in.ConnectionPoolingEnabled),
+		Flags:                    InstanceConnectionPoolFlagsGCPToKRM(in.Flags),
+	}
+
+	return out
+}
+
+func InstanceConnectionPoolFlagsGCPToKRM(in []*api.ConnectionPoolFlags) []krm.InstanceConnectionPoolFlags {
+	if in == nil {
+		return nil
+	}
+	var out []krm.InstanceConnectionPoolFlags
+	for _, flag := range in {
+		if flag == nil {
+			continue
+		}
+		out = append(out, krm.InstanceConnectionPoolFlags{
+			Name:  direct.LazyPtr(flag.Name),
+			Value: direct.LazyPtr(flag.Value),
+		})
+	}
 	return out
 }
 
@@ -1158,6 +1228,14 @@ func SQLInstanceStatusGCPToKRM(in *api.DatabaseInstance) (*krm.SQLInstanceStatus
 	}
 	if in.ReplicationCluster != nil {
 		observedState.ReplicationCluster = InstanceReplicationClusterObservedStateGCPToKRM(in.ReplicationCluster)
+		hasObservedState = true
+	}
+	if in.Settings != nil && in.Settings.ConnectionPoolConfig != nil && in.Settings.ConnectionPoolConfig.PoolerCount != 0 {
+		observedState.Settings = &krm.InstanceSettingsObservedState{
+			ConnectionPoolConfig: &krm.InstanceConnectionPoolConfigObservedState{
+				PoolerCount: direct.LazyPtr(in.Settings.ConnectionPoolConfig.PoolerCount),
+			},
+		}
 		hasObservedState = true
 	}
 
