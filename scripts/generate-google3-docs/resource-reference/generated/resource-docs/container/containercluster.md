@@ -515,6 +515,17 @@ subnetworkRef:
   external: string
   name: string
   namespace: string
+userManagedKeysConfig:
+  aggregationCA: string
+  clusterCA: string
+  controlPlaneDiskEncryptionKey: string
+  etcdAPICA: string
+  etcdPeerCA: string
+  gkeopsEtcdBackupEncryptionKey: string
+  serviceAccountSigningKeys:
+  - string
+  serviceAccountVerificationKeys:
+  - string
 verticalPodAutoscaling:
   enabled: boolean
 workloadIdentityConfig:
@@ -4919,6 +4930,116 @@ A duration in seconds with up to nine fractional digits, ending with 's'. Exampl
         <td>
             <p><code class="apitype">string</code></p>
             <p>The namespace of a ComputeSubnetwork resource.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>userManagedKeysConfig</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>The custom keys configuration of the cluster.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>userManagedKeysConfig.aggregationCA</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>The Certificate Authority Service caPool to use for the aggregation CA in this cluster.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>userManagedKeysConfig.clusterCA</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>The Certificate Authority Service caPool to use for the cluster CA in this cluster.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>userManagedKeysConfig.controlPlaneDiskEncryptionKey</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>The Cloud KMS cryptoKey to use for Confidential Hyperdisk on the control plane nodes.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>userManagedKeysConfig.etcdAPICA</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Resource path of the Certificate Authority Service caPool to use for the etcd API CA in this cluster.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>userManagedKeysConfig.etcdPeerCA</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Resource path of the Certificate Authority Service caPool to use for the etcd peer CA in this cluster.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>userManagedKeysConfig.gkeopsEtcdBackupEncryptionKey</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Resource path of the Cloud KMS cryptoKey to use for encryption of internal etcd backups.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>userManagedKeysConfig.serviceAccountSigningKeys</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">list (string)</code></p>
+            <p>The Cloud KMS cryptoKeyVersions to use for signing service account JWTs issued by this cluster.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>userManagedKeysConfig.serviceAccountSigningKeys[]</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p></p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>userManagedKeysConfig.serviceAccountVerificationKeys</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">list (string)</code></p>
+            <p>The Cloud KMS cryptoKeyVersions to use for verifying service account JWTs issued by this cluster.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>userManagedKeysConfig.serviceAccountVerificationKeys[]</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p></p>
         </td>
     </tr>
     <tr>
