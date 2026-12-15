@@ -1,0 +1,14 @@
+GET https://securitycenter.googleapis.com/v1/organizations/${organizationID}/muteConfigs/scmuteconfig-min-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "filter": "category = \"VULNERABILITY\"",
+  "mostRecentEditor": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
+  "name": "organizations/${organizationID}/muteConfigs/scmuteconfig-min-${uniqueId}",
+  "type": 1,
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
