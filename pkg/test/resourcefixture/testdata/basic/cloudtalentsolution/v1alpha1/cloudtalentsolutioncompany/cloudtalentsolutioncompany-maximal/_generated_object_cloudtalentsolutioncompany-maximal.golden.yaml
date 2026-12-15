@@ -32,7 +32,7 @@ status:
     reason: UpToDate
     status: "True"
     type: Ready
-  externalRef: projects/${projectId}/tenants/3a1b0ed4-dc2b-4f16-831b-e600bfdb4eb0/companies/8b64177d-9baf-49fb-a2f4-b085bf078b78
+  externalRef: projects/${projectId}/tenants/ae17a87d-5e07-47c1-b522-11428994be9f/companies/5ec1d230-10fa-491d-9622-3b7b057cfda9
   observedGeneration: 2
   observedState:
     derivedInfo:

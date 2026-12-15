@@ -4,7 +4,7 @@
 - **Resource Name:** `ctsco-max-${uniqueId}`
 - **Source Log:** `_http.log` (9 total HTTP entries, 3 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:430417d3bb174e4b`
+- **Integrity Hash:** `sha256:ff7417f7d0e2b998`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
@@ -30,12 +30,12 @@
 
 | # | Phase | Method / Status | Endpoint | Details / LRO / Mask |
 | :--- | :--- | :--- | :--- | :--- |
-| 2 | `CREATE` | `GET` `404` | `.../tenants/3a1b0ed4-dc2b-4f16-831b-e600bfdb4eb0/companies/`<br>`ctsco-max-${uniqueId}` | Pre-create existence check |
-| 3 | `CREATE` | `POST` `200` | `.../tenants/3a1b0ed4-dc2b-4f16-831b-e600bfdb4eb0/`<br>`companies` | Created resource |
-| 4 | `UPDATE` | `GET` `200` | `.../tenants/3a1b0ed4-dc2b-4f16-831b-e600bfdb4eb0/companies/`<br>`8b64177d-9baf-49fb-a2f4-b085bf078b78` | Pre-update read |
-| 5 | `UPDATE` | `PATCH` `200` | `.../tenants/3a1b0ed4-dc2b-4f16-831b-e600bfdb4eb0/companies/`<br>`8b64177d-9baf-49fb-a2f4-b085bf078b78` | updateMask: careerSiteUri, displayName, eeoText, headquartersAddress, hiringAgency, imageUri, keywordSearchableJobCustomAttributes, size, websiteUri |
-| 6 | `DELETE` | `GET` `200` | `.../tenants/3a1b0ed4-dc2b-4f16-831b-e600bfdb4eb0/companies/`<br>`8b64177d-9baf-49fb-a2f4-b085bf078b78` | Pre-delete read |
-| 7 | `DELETE` | `DELETE` `200` | `.../tenants/3a1b0ed4-dc2b-4f16-831b-e600bfdb4eb0/companies/`<br>`8b64177d-9baf-49fb-a2f4-b085bf078b78` | Deleted resource |
+| 2 | `CREATE` | `GET` `404` | `.../tenants/ae17a87d-5e07-47c1-b522-11428994be9f/companies/`<br>`ctsco-max-${uniqueId}` | Pre-create existence check |
+| 3 | `CREATE` | `POST` `200` | `.../tenants/ae17a87d-5e07-47c1-b522-11428994be9f/`<br>`companies` | Created resource |
+| 4 | `UPDATE` | `GET` `200` | `.../tenants/ae17a87d-5e07-47c1-b522-11428994be9f/companies/`<br>`5ec1d230-10fa-491d-9622-3b7b057cfda9` | Pre-update read |
+| 5 | `UPDATE` | `PATCH` `200` | `.../tenants/ae17a87d-5e07-47c1-b522-11428994be9f/companies/`<br>`5ec1d230-10fa-491d-9622-3b7b057cfda9` | updateMask: careerSiteUri, displayName, eeoText, headquartersAddress, hiringAgency, imageUri, keywordSearchableJobCustomAttributes, size, websiteUri |
+| 6 | `DELETE` | `GET` `200` | `.../tenants/ae17a87d-5e07-47c1-b522-11428994be9f/companies/`<br>`5ec1d230-10fa-491d-9622-3b7b057cfda9` | Pre-delete read |
+| 7 | `DELETE` | `DELETE` `200` | `.../tenants/ae17a87d-5e07-47c1-b522-11428994be9f/companies/`<br>`5ec1d230-10fa-491d-9622-3b7b057cfda9` | Deleted resource |
 
 ## 3. Automated Validation Checks
 
