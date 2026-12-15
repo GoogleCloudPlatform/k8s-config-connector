@@ -61,10 +61,6 @@ var realGCPSkipFixtures = map[string]bool{
 	"container/v1beta1/containercluster/containercluster-resourcemanagertags-autopilot": true,
 	"container/v1beta1/containercluster/containercluster-resourcemanagertags-standard":  true,
 	"container/v1beta1/containernodepool/containernodepool-resourcemanagertags":         true,
-	// SecurityCenter MuteConfig requires organization-level permissions and quota project.
-	"securitycenter/v1alpha1/securitycentermuteconfig/securitycentermuteconfig-dynamic": true,
-	"securitycenter/v1alpha1/securitycentermuteconfig/securitycentermuteconfig-maximal": true,
-	"securitycenter/v1alpha1/securitycentermuteconfig/securitycentermuteconfig-minimal": true,
 	// Tags acquire and project tag key tests have environment-dependent real GCP payloads
 	"tags/v1beta1/tagstagkey/tagkeyacquire":                            true,
 	"tags/v1beta1/tagstagvalue/tagvalueacquire":                        true,

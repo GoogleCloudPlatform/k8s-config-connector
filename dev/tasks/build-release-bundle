@@ -201,7 +201,6 @@ BLOCKED_KINDS=(
     "SecretManagerRegionalSecret"
     "SecureSourceManagerHook"
     "SecurityCenterBigQueryExport"
-    "SecurityCenterMuteConfig"
     "SecurityposturePostureDeployment"
     "SQLAdminCustomerManagedCertificateConfig"
     "StorageBatchOperationsJob"
