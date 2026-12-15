@@ -164,9 +164,12 @@ template:
     name: string
     namespace: string
   executionEnvironment: string
+  gpuZonalRedundancyDisabled: boolean
   labels:
     string: string
   maxInstanceRequestConcurrency: integer
+  nodeSelector:
+    accelerator: string
   revision: string
   scaling:
     maxInstanceCount: integer
@@ -1188,6 +1191,16 @@ If not specified, defaults to the same value as container.ports[0].containerPort
     </tr>
     <tr>
         <td>
+            <p><code>template.gpuZonalRedundancyDisabled</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">boolean</code></p>
+            <p>True if GPU zonal redundancy is disabled on this revision.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
             <p><code>template.labels</code></p>
             <p><i>Optional</i></p>
         </td>
@@ -1208,6 +1221,26 @@ All system labels in v1 now have a corresponding field in v2 RevisionTemplate.</
         <td>
             <p><code class="apitype">integer</code></p>
             <p>Sets the maximum number of requests that each serving instance can receive.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>template.nodeSelector</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>The node selector for the revision template.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>template.nodeSelector.accelerator</code></p>
+            <p><i>Required*</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>GPU accelerator type to attach to an instance.</p>
         </td>
     </tr>
     <tr>

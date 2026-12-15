@@ -109,6 +109,13 @@ func (s *ServicesV2) CreateService(ctx context.Context, req *pb.CreateServiceReq
 			}
 		}
 
+		hasGPU := false
+		if container.Resources != nil && container.Resources.Limits != nil {
+			if _, ok := container.Resources.Limits["nvidia.com/gpu"]; ok {
+				hasGPU = true
+			}
+		}
+
 		if container.Resources == nil {
 			mem := "256Mi"
 			if isIngress {
@@ -119,9 +126,9 @@ func (s *ServicesV2) CreateService(ctx context.Context, req *pb.CreateServiceReq
 					"cpu":    "1000m",
 					"memory": mem,
 				},
-				CpuIdle: true,
+				CpuIdle: !hasGPU,
 			}
-		} else {
+		} else if !hasGPU {
 			container.Resources.CpuIdle = true
 		}
 
@@ -245,7 +252,7 @@ func (s *ServicesV2) UpdateService(ctx context.Context, req *pb.UpdateServiceReq
 		return nil, err
 	}
 
-	oldTemplate := obj.Template
+	oldTemplate := proto.CloneOf(obj.Template)
 
 	// Update logic from request
 	updatedService := req.GetService()
@@ -311,6 +318,13 @@ func (s *ServicesV2) UpdateService(ctx context.Context, req *pb.UpdateServiceReq
 				}
 			}
 
+			hasGPU := false
+			if container.Resources != nil && container.Resources.Limits != nil {
+				if _, ok := container.Resources.Limits["nvidia.com/gpu"]; ok {
+					hasGPU = true
+				}
+			}
+
 			if container.Resources == nil {
 				mem := "256Mi"
 				if isIngress {
@@ -321,9 +335,9 @@ func (s *ServicesV2) UpdateService(ctx context.Context, req *pb.UpdateServiceReq
 						"cpu":    "1000m",
 						"memory": mem,
 					},
-					CpuIdle: true,
+					CpuIdle: !hasGPU,
 				}
-			} else {
+			} else if !hasGPU {
 				container.Resources.CpuIdle = true
 			}
 
