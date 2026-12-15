@@ -30,6 +30,9 @@ func normalizeExecutionName(s string) string {
 }
 
 func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.NormalizingVisitor) {
+	if !strings.Contains(url, "workflowexecutions.googleapis.com") && !strings.Contains(url, "/google.cloud.workflows.executions.") {
+		return
+	}
 	// Execution
 	replacements.ReplacePath(".executions[].startTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".executions[].endTime", mockgcpregistry.PlaceholderTimestamp)
@@ -39,6 +42,10 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 }
 
 func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcpregistry.NormalizingVisitor) {
+	url := event.URL()
+	if !strings.Contains(url, "workflowexecutions.googleapis.com") && !strings.Contains(url, "/google.cloud.workflows.executions.") {
+		return
+	}
 	event.VisitResponseStringValues(func(path string, value string) {
 		if strings.Contains(value, "/executions/") {
 			match := workflowExecutionUUIDRegex.FindString(value)

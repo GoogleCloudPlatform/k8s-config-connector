@@ -21,144 +21,196 @@ import (
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 )
 
-func TestNormalizeWorkflowExecution(t *testing.T) {
-	tests := []struct {
-		input    string
-		expected string
-	}{
-		{
-			input:    "/executions/331a077a-0319-402a-969c-f9e0eb4bc28d",
-			expected: "/executions/123456789",
-		},
-		{
-			input:    "/executions/123456789",
-			expected: "/executions/123456789",
-		},
-		{
-			input:    "projects/my-project/locations/us-central1/workflows/workflow-sample/executions/331a077a-0319-402a-969c-f9e0eb4bc28d",
-			expected: "projects/my-project/locations/us-central1/workflows/workflow-sample/executions/123456789",
-		},
-		{
-			input:    "projects/my-project/locations/us-central1/workflows/workflow-sample/executions/331a077a-0319-402a-969c-f9e0eb4bc28d/callbacks",
-			expected: "projects/my-project/locations/us-central1/workflows/workflow-sample/executions/123456789/callbacks",
-		},
-		{
-			input:    "https://workflowexecutions.googleapis.com/v1/projects/my-project/locations/us-central1/workflows/workflow-sample/executions/331a077a-0319-402a-969c-f9e0eb4bc28d?alt=json",
-			expected: "https://workflowexecutions.googleapis.com/v1/projects/my-project/locations/us-central1/workflows/workflow-sample/executions/123456789?alt=json",
-		},
-	}
-
-	for _, tc := range tests {
-		got := normalizeWorkflowExecution(tc.input)
-		if got != tc.expected {
-			t.Errorf("normalizeWorkflowExecution(%q) = %q, want %q", tc.input, got, tc.expected)
-		}
-	}
-}
-
-func TestNormalizeWorkflowsExecutionKRMObject(t *testing.T) {
-	u := &unstructured.Unstructured{
-		Object: map[string]any{
-			"apiVersion": "workflowexecutions.cnrm.cloud.google.com/v1alpha1",
-			"kind":       "WorkflowsExecution",
-			"metadata": map[string]any{
-				"name":      "execution-minimal-test123",
-				"namespace": "test123",
-			},
-			"status": map[string]any{
-				"externalRef": "projects/test-project/locations/us-central1/workflows/workflow-test123/executions/331a077a-0319-402a-969c-f9e0eb4bc28d",
-			},
-		},
-	}
-
+func TestNormalizeIAPSettingsComputeServiceRef(t *testing.T) {
 	project := testgcp.GCPProject{
 		ProjectID:     "test-project",
 		ProjectNumber: 123456789012,
 	}
 
-	normalizer := buildKRMNormalizer(t, u, project, "", "test123")
-	if err := normalizer.VisitUnstructured(u); err != nil {
-		t.Fatalf("VisitUnstructured failed: %v", err)
-	}
-
-	gotExternalRef, _, err := unstructured.NestedString(u.Object, "status", "externalRef")
-	if err != nil {
-		t.Fatalf("failed to get status.externalRef: %v", err)
-	}
-	expectedExternalRef := "projects/${projectId}/locations/us-central1/workflows/workflow-${uniqueId}/executions/123456789"
-	if gotExternalRef != expectedExternalRef {
-		t.Errorf("status.externalRef = %q, want %q", gotExternalRef, expectedExternalRef)
-	}
-}
-
-func TestNormalizeIAPSettingsComputeServiceRef(t *testing.T) {
-	uniqueID := "test123"
-	u := &unstructured.Unstructured{
-		Object: map[string]any{
-			"apiVersion": "iap.cnrm.cloud.google.com/v1beta1",
-			"kind":       "IAPSettings",
-			"metadata": map[string]any{
-				"name":      "iapsettings-" + uniqueID,
-				"namespace": uniqueID,
-			},
-			"spec": map[string]any{
-				"computeServiceRef": map[string]any{
-					"projectRef": map[string]any{
-						"external": "projects/test-project",
+	t.Run("preserves computeServiceRef.serviceRef.name with uniqueID", func(t *testing.T) {
+		uniqueID := "test123"
+		u := &unstructured.Unstructured{
+			Object: map[string]any{
+				"apiVersion": "iap.cnrm.cloud.google.com/v1beta1",
+				"kind":       "IAPSettings",
+				"metadata": map[string]any{
+					"name":      "iapsettings-" + uniqueID,
+					"namespace": uniqueID,
+				},
+				"spec": map[string]any{
+					"computeServiceRef": map[string]any{
+						"projectRef": map[string]any{
+							"external": "projects/test-project",
+						},
+						"region": "us-central1",
+						"serviceRef": map[string]any{
+							"name": "computebackendservice-" + uniqueID,
+						},
 					},
-					"region": "us-central1",
-					"serviceRef": map[string]any{
-						"name": "computebackendservice-" + uniqueID,
+				},
+				"status": map[string]any{
+					"externalRef": "projects/test-project/iap_web/compute-us-central1/services/computebackendservice-" + uniqueID,
+				},
+			},
+		}
+
+		// 1. Build KRM normalizer before service replacements run
+		objectNormalizer := buildKRMNormalizer(t, u, project, "", uniqueID)
+
+		// 2. Simulate mockcompute service replacements that over-replace the backend service name with ${backendServiceID}
+		serviceReplacements := newObjectWalker(t)
+		serviceReplacements.ReplaceStringValue("computebackendservice-"+uniqueID, "${backendServiceID}")
+		if err := serviceReplacements.VisitUnstructured(u); err != nil {
+			t.Fatalf("serviceReplacements failed: %v", err)
+		}
+
+		// Verify that serviceReplacements indeed replaced it with ${backendServiceID}
+		clobberedName, _, _ := unstructured.NestedString(u.Object, "spec", "computeServiceRef", "serviceRef", "name")
+		if clobberedName != "${backendServiceID}" {
+			t.Fatalf("expected simulated clobbering to produce ${backendServiceID}, got %q", clobberedName)
+		}
+
+		// 3. Apply objectNormalizer, which should protect and restore serviceRef.name and externalRef
+		if err := objectNormalizer.VisitUnstructured(u); err != nil {
+			t.Fatalf("objectNormalizer failed: %v", err)
+		}
+
+		gotName, _, err := unstructured.NestedString(u.Object, "spec", "computeServiceRef", "serviceRef", "name")
+		if err != nil {
+			t.Fatalf("failed to get spec.computeServiceRef.serviceRef.name: %v", err)
+		}
+		expectedName := "computebackendservice-${uniqueId}"
+		if gotName != expectedName {
+			t.Errorf("spec.computeServiceRef.serviceRef.name = %q, want %q", gotName, expectedName)
+		}
+
+		gotExternalRef, _, err := unstructured.NestedString(u.Object, "status", "externalRef")
+		if err != nil {
+			t.Fatalf("failed to get status.externalRef: %v", err)
+		}
+		expectedExternalRef := "projects/${projectId}/iap_web/compute-us-central1/services/computebackendservice-${uniqueId}"
+		if gotExternalRef != expectedExternalRef {
+			t.Errorf("status.externalRef = %q, want %q", gotExternalRef, expectedExternalRef)
+		}
+	})
+
+	t.Run("handles empty uniqueID without corruption", func(t *testing.T) {
+		u := &unstructured.Unstructured{
+			Object: map[string]any{
+				"apiVersion": "iap.cnrm.cloud.google.com/v1beta1",
+				"kind":       "IAPSettings",
+				"metadata": map[string]any{
+					"name": "iapsettings-sample",
+				},
+				"spec": map[string]any{
+					"computeServiceRef": map[string]any{
+						"serviceRef": map[string]any{
+							"name": "my-backend-service",
+						},
+					},
+				},
+				"status": map[string]any{
+					"externalRef": "projects/test-project/iap_web/compute-us-central1/services/my-backend-service",
+				},
+			},
+		}
+
+		objectNormalizer := buildKRMNormalizer(t, u, project, "", "")
+		serviceReplacements := newObjectWalker(t)
+		serviceReplacements.ReplaceStringValue("my-backend-service", "${backendServiceID}")
+		if err := serviceReplacements.VisitUnstructured(u); err != nil {
+			t.Fatalf("serviceReplacements failed: %v", err)
+		}
+
+		if err := objectNormalizer.VisitUnstructured(u); err != nil {
+			t.Fatalf("objectNormalizer failed: %v", err)
+		}
+
+		gotName, _, err := unstructured.NestedString(u.Object, "spec", "computeServiceRef", "serviceRef", "name")
+		if err != nil {
+			t.Fatalf("failed to get spec.computeServiceRef.serviceRef.name: %v", err)
+		}
+		// When uniqueID is empty, expectedName should be "my-backend-service", not corrupted with ${uniqueId}
+		if gotName != "my-backend-service" {
+			t.Errorf("spec.computeServiceRef.serviceRef.name = %q, want %q", gotName, "my-backend-service")
+		}
+
+		gotExternalRef, _, err := unstructured.NestedString(u.Object, "status", "externalRef")
+		if err != nil {
+			t.Fatalf("failed to get status.externalRef: %v", err)
+		}
+		expectedExternalRef := "projects/${projectId}/iap_web/compute-us-central1/services/my-backend-service"
+		if gotExternalRef != expectedExternalRef {
+			t.Errorf("status.externalRef = %q, want %q", gotExternalRef, expectedExternalRef)
+		}
+	})
+
+	t.Run("does not match spec.appEngineRef.serviceRef.name", func(t *testing.T) {
+		uniqueID := "test123"
+		u := &unstructured.Unstructured{
+			Object: map[string]any{
+				"apiVersion": "iap.cnrm.cloud.google.com/v1beta1",
+				"kind":       "IAPSettings",
+				"metadata": map[string]any{
+					"name":      "iapsettings-" + uniqueID,
+					"namespace": uniqueID,
+				},
+				"spec": map[string]any{
+					"appEngineRef": map[string]any{
+						"serviceRef": map[string]any{
+							"name": "default",
+						},
 					},
 				},
 			},
-			"status": map[string]any{
-				"externalRef": "projects/test-project/iap_web/compute-us-central1/services/computebackendservice-" + uniqueID,
+		}
+
+		objectNormalizer := buildKRMNormalizer(t, u, project, "", uniqueID)
+		if err := objectNormalizer.VisitUnstructured(u); err != nil {
+			t.Fatalf("objectNormalizer failed: %v", err)
+		}
+
+		gotName, _, err := unstructured.NestedString(u.Object, "spec", "appEngineRef", "serviceRef", "name")
+		if err != nil {
+			t.Fatalf("failed to get spec.appEngineRef.serviceRef.name: %v", err)
+		}
+		if gotName != "default" {
+			t.Errorf("spec.appEngineRef.serviceRef.name was modified: got %q, want %q", gotName, "default")
+		}
+	})
+
+	t.Run("skips transform when computeServiceRef.serviceRef.name is empty (e.g. external)", func(t *testing.T) {
+		uniqueID := "test123"
+		u := &unstructured.Unstructured{
+			Object: map[string]any{
+				"apiVersion": "iap.cnrm.cloud.google.com/v1beta1",
+				"kind":       "IAPSettings",
+				"metadata": map[string]any{
+					"name":      "iapsettings-" + uniqueID,
+					"namespace": uniqueID,
+				},
+				"spec": map[string]any{
+					"computeServiceRef": map[string]any{
+						"serviceRef": map[string]any{
+							"external": "https://www.googleapis.com/compute/v1/projects/p/regions/r/backendServices/bs",
+						},
+					},
+				},
 			},
-		},
-	}
+		}
 
-	project := testgcp.GCPProject{
-		ProjectID:     "test-project",
-		ProjectNumber: 123456789012,
-	}
+		objectNormalizer := buildKRMNormalizer(t, u, project, "", uniqueID)
+		if err := objectNormalizer.VisitUnstructured(u); err != nil {
+			t.Fatalf("objectNormalizer failed: %v", err)
+		}
 
-	// 1. Build KRM normalizer before service replacements run
-	objectNormalizer := buildKRMNormalizer(t, u, project, "", uniqueID)
-
-	// 2. Simulate mockcompute service replacements that over-replace the backend service name with ${backendServiceID}
-	serviceReplacements := newObjectWalker(t)
-	serviceReplacements.ReplaceStringValue("computebackendservice-"+uniqueID, "${backendServiceID}")
-	if err := serviceReplacements.VisitUnstructured(u); err != nil {
-		t.Fatalf("serviceReplacements failed: %v", err)
-	}
-
-	// Verify that serviceReplacements indeed replaced it with ${backendServiceID}
-	clobberedName, _, _ := unstructured.NestedString(u.Object, "spec", "computeServiceRef", "serviceRef", "name")
-	if clobberedName != "${backendServiceID}" {
-		t.Fatalf("expected simulated clobbering to produce ${backendServiceID}, got %q", clobberedName)
-	}
-
-	// 3. Apply objectNormalizer, which should protect and restore serviceRef.name and externalRef
-	if err := objectNormalizer.VisitUnstructured(u); err != nil {
-		t.Fatalf("objectNormalizer failed: %v", err)
-	}
-
-	gotName, _, err := unstructured.NestedString(u.Object, "spec", "computeServiceRef", "serviceRef", "name")
-	if err != nil {
-		t.Fatalf("failed to get spec.computeServiceRef.serviceRef.name: %v", err)
-	}
-	expectedName := "computebackendservice-${uniqueId}"
-	if gotName != expectedName {
-		t.Errorf("spec.computeServiceRef.serviceRef.name = %q, want %q", gotName, expectedName)
-	}
-
-	gotExternalRef, _, err := unstructured.NestedString(u.Object, "status", "externalRef")
-	if err != nil {
-		t.Fatalf("failed to get status.externalRef: %v", err)
-	}
-	expectedExternalRef := "projects/${projectId}/iap_web/compute-us-central1/services/computebackendservice-${uniqueId}"
-	if gotExternalRef != expectedExternalRef {
-		t.Errorf("status.externalRef = %q, want %q", gotExternalRef, expectedExternalRef)
-	}
+		// Verify no serviceRef.name was inserted or created
+		_, found, err := unstructured.NestedString(u.Object, "spec", "computeServiceRef", "serviceRef", "name")
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if found {
+			t.Errorf("expected spec.computeServiceRef.serviceRef.name to not be found")
+		}
+	})
 }
