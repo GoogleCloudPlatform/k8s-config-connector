@@ -29,6 +29,6 @@ status:
   observedState:
     nodeGroupConfig:
       managedGroupConfig:
-        instanceGroupManagerName: dataproc-driver-pool-7yqmhzxswboq4
-        instanceGroupManagerURI: projects/${projectId}/regions/us-central1/instanceGroupManagers/dataproc-driver-pool-7yqmhzxswboq4
-        instanceTemplateName: dataproc-driver-pool-7yqmhzxswboq4
+        instanceGroupManagerName: dataproc-driver-pool-abcdefghijklm
+        instanceGroupManagerURI: projects/${projectId}/regions/us-central1/instanceGroupManagers/dataproc-driver-pool-abcdefghijklm
+        instanceTemplateName: dataproc-driver-pool-abcdefghijklm

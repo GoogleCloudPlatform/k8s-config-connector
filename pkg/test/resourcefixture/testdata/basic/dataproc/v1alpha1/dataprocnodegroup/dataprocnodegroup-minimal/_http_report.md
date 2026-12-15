@@ -4,7 +4,7 @@
 - **Resource Name:** `dataprocnodegroup-${uniqueId} (resourceID: driver-pool)`
 - **Source Log:** `_http.log` (26 total HTTP entries, 22 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:675decef0661c2bb`
+- **Integrity Hash:** `sha256:0efa0b426702dd5d`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
