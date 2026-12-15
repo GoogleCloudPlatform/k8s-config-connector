@@ -13,7 +13,12 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+set -o errexit
 set -o pipefail
+
+# Avoid HTTP/2 RST_STREAM INTERNAL_ERROR flakes against proxy.golang.org and sum.golang.org
+# when downloading and verifying hundreds of modules concurrently on GitHub runners.
+export GODEBUG=http2client=0
 
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 cd "${REPO_ROOT}"
@@ -39,28 +44,50 @@ retry_cmd() {
   done
 }
 
-# Find all directories with a go.mod file, excluding vendor
-MODULE_DIRS=$(find . -name "go.mod" -not -path "*/vendor/*" -exec dirname {} \; | sort)
+# Download workspace-mode (go.work) dependencies first, matching how CI jobs build and test.
+# Warming only with GOWORK=off skips unpruned workspace-graph .mod/sumdb lookups and workspace MVS
+# versions, forcing downstream jobs to hit sum.golang.org / proxy.golang.org even on cache hits.
+echo "=== Downloading Go workspace modules (go.work) ==="
+retry_cmd go mod download
 
+# Also download per-module dependencies for active repo modules (for any GOWORK=off invocations),
+# excluding vendored third_party modules.
+MODULE_DIRS=$(find . -name "go.mod" -not -path "*/vendor/*" -not -path "./third_party/*" -exec dirname {} \; | sort)
 for dir in ${MODULE_DIRS}; do
-  echo "=== Processing module in: ${dir} ==="
+  echo "=== Downloading module in: ${dir} (GOWORK=off) ==="
   pushd "${dir}" > /dev/null
-
-  echo "Downloading modules..."
-  retry_cmd env GOWORK=off go mod download || true
-
-  # Only prebuild the e2e tests for the root module to avoid compiling the entire codebase
-  # and bloating the cache (since compiling everything results in >10GB cache).
-  if [[ "${dir}" == "." ]]; then
-    echo "  Prebuilding e2e tests..."
-    GOWORK=off go test -c -o /dev/null ./tests/e2e 2>/dev/null || true
-  fi
-
+  retry_cmd env GOWORK=off go mod download
   popd > /dev/null
 done
 
+# Prebuild e2e tests in workspace mode using the exact flags prepare-test-matrix uses.
+# This warms both GOCACHE and workspace sumdb verification tiles in GOMODCACHE.
+echo "=== Prebuilding e2e tests (workspace mode) ==="
+retry_cmd go test -c -ldflags="-s -w" -buildvcs=false -o /dev/null ./tests/e2e
+
+# Walk package + test graphs of heavy CI jobs so any remaining transitive .mod/sumdb tiles
+# are cached in GOMODCACHE without compiling everything and bloating GOCACHE.
+echo "=== Warming workspace module/sumdb graph for CI targets ==="
+retry_cmd go list -test -deps \
+  ./pkg/fuzztesting/fuzztests \
+  ./pkg/cli/preview/... \
+  ./operator/pkg/... \
+  ./operator/scripts/... \
+  ./scripts/generate-google3-docs/... \
+  ./scripts/generate-gvks \
+  ./scripts/generate-crds \
+  ./scripts/generate-cnrm-cluster-roles >/dev/null
+
+# Pre-warm external CI Go tools into GOMODCACHE/GOCACHE (installed to a temp GOBIN).
+echo "=== Pre-warming CI Go tools (kustomize, controller-gen, license-lint) ==="
+TOOL_TMPBIN="$(mktemp -d)"
+trap 'rm -rf "${TOOL_TMPBIN}"' EXIT
+retry_cmd env GOBIN="${TOOL_TMPBIN}" go install sigs.k8s.io/kustomize/kustomize/v5@v5.3.0
+retry_cmd env GOBIN="${TOOL_TMPBIN}" go install sigs.k8s.io/controller-tools/cmd/controller-gen@v0.16.5
+retry_cmd env GOBIN="${TOOL_TMPBIN}" go install istio.io/tools/cmd/license-lint@1.16.0
+
 echo "Pre-downloading envtest assets and prebuilding setup-envtest..."
-retry_cmd ./dev/tasks/setup-envtest || true
+retry_cmd ./dev/tasks/setup-envtest
 
 echo "=== Cache Statistics ==="
 echo "Total size of ~/.cache:"

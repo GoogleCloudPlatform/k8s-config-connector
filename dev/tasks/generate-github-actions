@@ -171,7 +171,7 @@ cat >> ${REPO_ROOT}/.github/workflows/ci-presubmit.yaml <<EOF
             err_file="\$(mktemp)"
             while true; do
               local rc=0
-              "\$@" 2>"\${err_file}" || rc=\$?
+              GODEBUG=http2client=0 "\$@" 2>"\${err_file}" || rc=\$?
               cat "\${err_file}" >&2
               if (( rc == 0 )); then
                 rm -f "\${err_file}"
@@ -523,7 +523,7 @@ cat >> ${REPO_ROOT}/.github/workflows/ci-presubmit.yaml <<EOF
       - name: Pre-warm Go build cache in batches to bound /tmp usage
         run: |
           for attempt in 1 2 3; do
-            go mod download && break
+            GODEBUG=http2client=0 go mod download && break
             if [ "\$attempt" -eq 3 ]; then exit 1; fi
             sleep \$((attempt * 10))
           done
