@@ -288,6 +288,11 @@ func newUpdateInstanceGroupManagerPatchRequest(ctx context.Context, f *InstanceG
 	} else if !dcl.IsEmptyValueIndirect(v) {
 		req["updatePolicy"] = v
 	}
+	if v, err := expandInstanceGroupManagerInstanceLifecyclePolicy(c, f.InstanceLifecyclePolicy, res); err != nil {
+		return nil, fmt.Errorf("error expanding InstanceLifecyclePolicy into instanceLifecyclePolicy: %w", err)
+	} else if !dcl.IsEmptyValueIndirect(v) {
+		req["instanceLifecyclePolicy"] = v
+	}
 	if v, err := expandInstanceGroupManagerStatefulPolicy(c, f.StatefulPolicy, res); err != nil {
 		return nil, fmt.Errorf("error expanding StatefulPolicy into statefulPolicy: %w", err)
 	} else if !dcl.IsEmptyValueIndirect(v) {
@@ -797,6 +802,7 @@ func canonicalizeInstanceGroupManagerDesiredState(rawDesired, rawInitial *Instan
 		rawDesired.Status = canonicalizeInstanceGroupManagerStatus(rawDesired.Status, nil, opts...)
 		rawDesired.UpdatePolicy = canonicalizeInstanceGroupManagerUpdatePolicy(rawDesired.UpdatePolicy, nil, opts...)
 		rawDesired.StatefulPolicy = canonicalizeInstanceGroupManagerStatefulPolicy(rawDesired.StatefulPolicy, nil, opts...)
+		rawDesired.InstanceLifecyclePolicy = canonicalizeInstanceGroupManagerInstanceLifecyclePolicy(rawDesired.InstanceLifecyclePolicy, nil, opts...)
 
 		return rawDesired, nil
 	}
@@ -837,6 +843,7 @@ func canonicalizeInstanceGroupManagerDesiredState(rawDesired, rawInitial *Instan
 	}
 	canonicalDesired.AutoHealingPolicies = canonicalizeInstanceGroupManagerAutoHealingPoliciesSlice(rawDesired.AutoHealingPolicies, rawInitial.AutoHealingPolicies, opts...)
 	canonicalDesired.UpdatePolicy = canonicalizeInstanceGroupManagerUpdatePolicy(rawDesired.UpdatePolicy, rawInitial.UpdatePolicy, opts...)
+	canonicalDesired.InstanceLifecyclePolicy = canonicalizeInstanceGroupManagerInstanceLifecyclePolicy(rawDesired.InstanceLifecyclePolicy, rawInitial.InstanceLifecyclePolicy, opts...)
 	canonicalDesired.NamedPorts = canonicalizeInstanceGroupManagerNamedPortsSlice(rawDesired.NamedPorts, rawInitial.NamedPorts, opts...)
 	canonicalDesired.StatefulPolicy = canonicalizeInstanceGroupManagerStatefulPolicy(rawDesired.StatefulPolicy, rawInitial.StatefulPolicy, opts...)
 	if dcl.IsZeroValue(rawDesired.ServiceAccount) || (dcl.IsEmptyValueIndirect(rawDesired.ServiceAccount) && dcl.IsEmptyValueIndirect(rawInitial.ServiceAccount)) {
@@ -1007,6 +1014,12 @@ func canonicalizeInstanceGroupManagerNewState(c *Client, rawNew, rawDesired *Ins
 		rawNew.UpdatePolicy = rawDesired.UpdatePolicy
 	} else {
 		rawNew.UpdatePolicy = canonicalizeNewInstanceGroupManagerUpdatePolicy(c, rawDesired.UpdatePolicy, rawNew.UpdatePolicy)
+	}
+
+	if dcl.IsEmptyValueIndirect(rawNew.InstanceLifecyclePolicy) && dcl.IsEmptyValueIndirect(rawDesired.InstanceLifecyclePolicy) {
+		rawNew.InstanceLifecyclePolicy = rawDesired.InstanceLifecyclePolicy
+	} else {
+		rawNew.InstanceLifecyclePolicy = canonicalizeNewInstanceGroupManagerInstanceLifecyclePolicy(c, rawDesired.InstanceLifecyclePolicy, rawNew.InstanceLifecyclePolicy)
 	}
 
 	if dcl.IsEmptyValueIndirect(rawNew.NamedPorts) && dcl.IsEmptyValueIndirect(rawDesired.NamedPorts) {
@@ -3464,6 +3477,13 @@ func diffInstanceGroupManager(c *Client, desired, actual *InstanceGroupManager, 
 		newDiffs = append(newDiffs, ds...)
 	}
 
+	if ds, err := dcl.Diff(desired.InstanceLifecyclePolicy, actual.InstanceLifecyclePolicy, dcl.DiffInfo{ServerDefault: true, ObjectFunction: compareInstanceGroupManagerInstanceLifecyclePolicyNewStyle, EmptyObject: EmptyInstanceGroupManagerInstanceLifecyclePolicy, OperationSelector: dcl.TriggersOperation("updateInstanceGroupManagerPatchOperation")}, fn.AddNest("InstanceLifecyclePolicy")); len(ds) != 0 || err != nil {
+		if err != nil {
+			return nil, err
+		}
+		newDiffs = append(newDiffs, ds...)
+	}
+
 	if ds, err := dcl.Diff(desired.NamedPorts, actual.NamedPorts, dcl.DiffInfo{ObjectFunction: compareInstanceGroupManagerNamedPortsNewStyle, EmptyObject: EmptyInstanceGroupManagerNamedPorts, OperationSelector: dcl.RequiresRecreate()}, fn.AddNest("NamedPorts")); len(ds) != 0 || err != nil {
 		if err != nil {
 			return nil, err
@@ -4444,6 +4464,11 @@ func expandInstanceGroupManager(c *Client, f *InstanceGroupManager) (map[string]
 	} else if !dcl.IsEmptyValueIndirect(v) {
 		m["updatePolicy"] = v
 	}
+	if v, err := expandInstanceGroupManagerInstanceLifecyclePolicy(c, f.InstanceLifecyclePolicy, res); err != nil {
+		return nil, fmt.Errorf("error expanding InstanceLifecyclePolicy into instanceLifecyclePolicy: %w", err)
+	} else if !dcl.IsEmptyValueIndirect(v) {
+		m["instanceLifecyclePolicy"] = v
+	}
 	if v, err := expandInstanceGroupManagerNamedPortsSlice(c, f.NamedPorts, res); err != nil {
 		return nil, fmt.Errorf("error expanding NamedPorts into namedPorts: %w", err)
 	} else if v != nil {
@@ -4505,6 +4530,7 @@ func flattenInstanceGroupManager(c *Client, i interface{}, res *InstanceGroupMan
 	resultRes.SelfLink = dcl.FlattenString(m["selfLink"])
 	resultRes.AutoHealingPolicies = flattenInstanceGroupManagerAutoHealingPoliciesSlice(c, m["autoHealingPolicies"], res)
 	resultRes.UpdatePolicy = flattenInstanceGroupManagerUpdatePolicy(c, m["updatePolicy"], res)
+	resultRes.InstanceLifecyclePolicy = flattenInstanceGroupManagerInstanceLifecyclePolicy(c, m["instanceLifecyclePolicy"], res)
 	resultRes.NamedPorts = flattenInstanceGroupManagerNamedPortsSlice(c, m["namedPorts"], res)
 	resultRes.StatefulPolicy = flattenInstanceGroupManagerStatefulPolicy(c, m["statefulPolicy"], res)
 	resultRes.ServiceAccount = dcl.FlattenString(m["serviceAccount"])
@@ -7434,6 +7460,17 @@ func extractInstanceGroupManagerFields(r *InstanceGroupManager) error {
 	if !dcl.IsEmptyValueIndirect(vStatefulPolicy) {
 		r.StatefulPolicy = vStatefulPolicy
 	}
+	vInstanceLifecyclePolicy := r.InstanceLifecyclePolicy
+	if vInstanceLifecyclePolicy == nil {
+		// note: explicitly not the empty object.
+		vInstanceLifecyclePolicy = &InstanceGroupManagerInstanceLifecyclePolicy{}
+	}
+	if err := extractInstanceGroupManagerInstanceLifecyclePolicyFields(r, vInstanceLifecyclePolicy); err != nil {
+		return err
+	}
+	if !dcl.IsEmptyValueIndirect(vInstanceLifecyclePolicy) {
+		r.InstanceLifecyclePolicy = vInstanceLifecyclePolicy
+	}
 	return nil
 }
 func extractInstanceGroupManagerDistributionPolicyFields(r *InstanceGroupManager, o *InstanceGroupManagerDistributionPolicy) error {
@@ -7627,6 +7664,17 @@ func postReadExtractInstanceGroupManagerFields(r *InstanceGroupManager) error {
 	if !dcl.IsEmptyValueIndirect(vStatefulPolicy) {
 		r.StatefulPolicy = vStatefulPolicy
 	}
+	vInstanceLifecyclePolicy := r.InstanceLifecyclePolicy
+	if vInstanceLifecyclePolicy == nil {
+		// note: explicitly not the empty object.
+		vInstanceLifecyclePolicy = &InstanceGroupManagerInstanceLifecyclePolicy{}
+	}
+	if err := postReadExtractInstanceGroupManagerInstanceLifecyclePolicyFields(r, vInstanceLifecyclePolicy); err != nil {
+		return err
+	}
+	if !dcl.IsEmptyValueIndirect(vInstanceLifecyclePolicy) {
+		r.InstanceLifecyclePolicy = vInstanceLifecyclePolicy
+	}
 	return nil
 }
 func postReadExtractInstanceGroupManagerDistributionPolicyFields(r *InstanceGroupManager, o *InstanceGroupManagerDistributionPolicy) error {
@@ -7762,4 +7810,148 @@ func postReadExtractInstanceGroupManagerStatefulPolicyPreservedStateInternalIpsF
 }
 func postReadExtractInstanceGroupManagerStatefulPolicyPreservedStateExternalIpsFields(r *InstanceGroupManager, o *InstanceGroupManagerStatefulPolicyPreservedStateExternalIps) error {
 	return nil
+}
+
+func extractInstanceGroupManagerInstanceLifecyclePolicyFields(r *InstanceGroupManager, o *InstanceGroupManagerInstanceLifecyclePolicy) error {
+	return nil
+}
+
+func postReadExtractInstanceGroupManagerInstanceLifecyclePolicyFields(r *InstanceGroupManager, o *InstanceGroupManagerInstanceLifecyclePolicy) error {
+	return nil
+}
+
+func compareInstanceGroupManagerInstanceLifecyclePolicyNewStyle(d, a interface{}, fn dcl.FieldName) ([]*dcl.FieldDiff, error) {
+	var diffs []*dcl.FieldDiff
+
+	desired, ok := d.(*InstanceGroupManagerInstanceLifecyclePolicy)
+	if !ok {
+		desiredNotPointer, ok := d.(InstanceGroupManagerInstanceLifecyclePolicy)
+		if !ok {
+			return nil, fmt.Errorf("obj %v is not a InstanceGroupManagerInstanceLifecyclePolicy or *InstanceGroupManagerInstanceLifecyclePolicy", d)
+		}
+		desired = &desiredNotPointer
+	}
+	actual, ok := a.(*InstanceGroupManagerInstanceLifecyclePolicy)
+	if !ok {
+		actualNotPointer, ok := a.(InstanceGroupManagerInstanceLifecyclePolicy)
+		if !ok {
+			return nil, fmt.Errorf("obj %v is not a InstanceGroupManagerInstanceLifecyclePolicy", a)
+		}
+		actual = &actualNotPointer
+	}
+
+	if ds, err := dcl.Diff(desired.DefaultActionOnFailure, actual.DefaultActionOnFailure, dcl.DiffInfo{ServerDefault: true, Type: "EnumType", OperationSelector: dcl.TriggersOperation("updateInstanceGroupManagerPatchOperation")}, fn.AddNest("DefaultActionOnFailure")); len(ds) != 0 || err != nil {
+		if err != nil {
+			return nil, err
+		}
+		diffs = append(diffs, ds...)
+	}
+
+	if ds, err := dcl.Diff(desired.ForceUpdateOnRepair, actual.ForceUpdateOnRepair, dcl.DiffInfo{ServerDefault: true, Type: "EnumType", OperationSelector: dcl.TriggersOperation("updateInstanceGroupManagerPatchOperation")}, fn.AddNest("ForceUpdateOnRepair")); len(ds) != 0 || err != nil {
+		if err != nil {
+			return nil, err
+		}
+		diffs = append(diffs, ds...)
+	}
+
+	return diffs, nil
+}
+
+func canonicalizeInstanceGroupManagerInstanceLifecyclePolicy(des, initial *InstanceGroupManagerInstanceLifecyclePolicy, opts ...dcl.ApplyOption) *InstanceGroupManagerInstanceLifecyclePolicy {
+	if des == nil {
+		return initial
+	}
+	if des.empty {
+		return des
+	}
+
+	if initial == nil {
+		return des
+	}
+
+	cDes := &InstanceGroupManagerInstanceLifecyclePolicy{}
+
+	if dcl.IsZeroValue(des.DefaultActionOnFailure) || (dcl.IsEmptyValueIndirect(des.DefaultActionOnFailure) && dcl.IsEmptyValueIndirect(initial.DefaultActionOnFailure)) {
+		// Desired and initial values are equivalent, so set canonical desired value to initial value.
+		cDes.DefaultActionOnFailure = initial.DefaultActionOnFailure
+	} else {
+		cDes.DefaultActionOnFailure = des.DefaultActionOnFailure
+	}
+	if dcl.IsZeroValue(des.ForceUpdateOnRepair) || (dcl.IsEmptyValueIndirect(des.ForceUpdateOnRepair) && dcl.IsEmptyValueIndirect(initial.ForceUpdateOnRepair)) {
+		// Desired and initial values are equivalent, so set canonical desired value to initial value.
+		cDes.ForceUpdateOnRepair = initial.ForceUpdateOnRepair
+	} else {
+		cDes.ForceUpdateOnRepair = des.ForceUpdateOnRepair
+	}
+
+	return cDes
+}
+
+func canonicalizeNewInstanceGroupManagerInstanceLifecyclePolicy(c *Client, des, nw *InstanceGroupManagerInstanceLifecyclePolicy) *InstanceGroupManagerInstanceLifecyclePolicy {
+	if des == nil {
+		return nw
+	}
+
+	if nw == nil {
+		if dcl.IsEmptyValueIndirect(des) {
+			c.Config.Logger.Info("Found explicitly empty value for InstanceGroupManagerInstanceLifecyclePolicy while comparing non-nil desired to nil actual.  Returning desired object.")
+			return des
+		}
+		return nil
+	}
+
+	return nw
+}
+
+// expandInstanceGroupManagerInstanceLifecyclePolicy expands an instance of InstanceGroupManagerInstanceLifecyclePolicy into a JSON
+// request object.
+func expandInstanceGroupManagerInstanceLifecyclePolicy(c *Client, f *InstanceGroupManagerInstanceLifecyclePolicy, res *InstanceGroupManager) (map[string]interface{}, error) {
+	if dcl.IsEmptyValueIndirect(f) {
+		return nil, nil
+	}
+
+	m := make(map[string]interface{})
+	if v := f.DefaultActionOnFailure; !dcl.IsEmptyValueIndirect(v) {
+		m["defaultActionOnFailure"] = v
+	}
+	if v := f.ForceUpdateOnRepair; !dcl.IsEmptyValueIndirect(v) {
+		m["forceUpdateOnRepair"] = v
+	}
+
+	return m, nil
+}
+
+// flattenInstanceGroupManagerInstanceLifecyclePolicy flattens an instance of InstanceGroupManagerInstanceLifecyclePolicy from a JSON
+// response object.
+func flattenInstanceGroupManagerInstanceLifecyclePolicy(c *Client, i interface{}, res *InstanceGroupManager) *InstanceGroupManagerInstanceLifecyclePolicy {
+	m, ok := i.(map[string]interface{})
+	if !ok {
+		return nil
+	}
+
+	r := &InstanceGroupManagerInstanceLifecyclePolicy{}
+
+	if dcl.IsEmptyValueIndirect(i) {
+		return EmptyInstanceGroupManagerInstanceLifecyclePolicy
+	}
+	r.DefaultActionOnFailure = flattenInstanceGroupManagerInstanceLifecyclePolicyDefaultActionOnFailureEnum(m["defaultActionOnFailure"])
+	r.ForceUpdateOnRepair = flattenInstanceGroupManagerInstanceLifecyclePolicyForceUpdateOnRepairEnum(m["forceUpdateOnRepair"])
+
+	return r
+}
+
+func flattenInstanceGroupManagerInstanceLifecyclePolicyDefaultActionOnFailureEnum(v interface{}) *InstanceGroupManagerInstanceLifecyclePolicyDefaultActionOnFailureEnum {
+	s, ok := v.(string)
+	if !ok {
+		return nil
+	}
+	return InstanceGroupManagerInstanceLifecyclePolicyDefaultActionOnFailureEnumRef(s)
+}
+
+func flattenInstanceGroupManagerInstanceLifecyclePolicyForceUpdateOnRepairEnum(v interface{}) *InstanceGroupManagerInstanceLifecyclePolicyForceUpdateOnRepairEnum {
+	s, ok := v.(string)
+	if !ok {
+		return nil
+	}
+	return InstanceGroupManagerInstanceLifecyclePolicyForceUpdateOnRepairEnumRef(s)
 }
