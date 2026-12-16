@@ -38,5 +38,3 @@ spec:
   industryVertical: GENERIC
   dataStoreRefs:
     - name: datastore-${uniqueId}
-status:
-  externalRef: projects/${projectId}/locations/global/collections/default_collection/engines/engine-${uniqueId}

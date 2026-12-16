@@ -44,41 +44,15 @@ FUNCTIONAL="${FUNCTIONAL:-1}"
 mv_init DiscoveryEngineServingConfig
 echo "fixture_dir: ${RECORDED_FIXTURE_DIR}" >>"${MV_RUN_DIR}/env.yaml"
 
-# Enhance mv_wait_ready to log status every 15s so tool doesn't time out on silence
-mv_wait_ready() {
-  local phase="$1" kind="$2" name="$3" timeout="${4:-300}" start json gen ogen ready reason msg elapsed
-  start=$(date +%s)
-  while :; do
-    json="$(mv_kubectl get "${kind}" "${name}" -o json 2>/dev/null || echo '{}')"
-    gen="$(echo "${json}" | jq -r '.metadata.generation // empty')"
-    ogen="$(echo "${json}" | jq -r '.status.observedGeneration // empty')"
-    ready="$(echo "${json}" | jq -r '[.status.conditions[]? | select(.type=="Ready")][0].status // empty')"
-    reason="$(echo "${json}" | jq -r '[.status.conditions[]? | select(.type=="Ready")][0].reason // empty')"
-    msg="$(echo "${json}" | jq -r '[.status.conditions[]? | select(.type=="Ready")][0].message // empty')"
-    elapsed=$(($(date +%s) - start))
-    if [[ "${ready}" == "True" && -n "${gen}" && "${gen}" == "${ogen}" ]]; then
-      mv_snapshot "${phase}" "${kind}" "${name}" >/dev/null
-      mv_record "${phase}" "${kind}/${name} Ready (gen ${gen})" PASS "k8s/${phase}-$(echo "${kind}" | tr 'A-Z' 'a-z')-${name}.yaml" "after ${elapsed}s reason=${reason}"
-      return 0
-    fi
-    if ((elapsed > timeout)); then
-      mv_snapshot "${phase}" "${kind}" "${name}" >/dev/null
-      mv_record "${phase}" "${kind}/${name} Ready" FAIL "k8s/${phase}-$(echo "${kind}" | tr 'A-Z' 'a-z')-${name}.yaml" "timeout ${timeout}s ready=${ready} gen=${gen} observed=${ogen} reason=${reason} msg=${msg}"
-      return 1
-    fi
-    if ((elapsed % 15 == 0 && elapsed > 0)); then
-      mv_log "waiting for ${kind}/${name} (elapsed ${elapsed}s, ready=${ready:-unknown}, gen=${gen:-unknown}, ogen=${ogen:-unknown}, reason=${reason:-none})..."
-    fi
-    sleep 5
-  done
-}
-
 # Pre-render manifests to derive resource IDs
 if [[ -f "${FIXTURE_DIR}/dependencies.yaml" ]]; then
   DEPS="$(mv_render "${FIXTURE_DIR}/dependencies.yaml" dependencies.yaml)"
 fi
 CREATE="$(mv_render "${FIXTURE_DIR}/create.yaml" create.yaml)"
-UPDATE="$(mv_render "${FIXTURE_DIR}/update.yaml" update.yaml)"
+UPDATE=""
+if [[ -f "${FIXTURE_DIR}/update.yaml" ]]; then
+  UPDATE="$(mv_render "${FIXTURE_DIR}/update.yaml" update.yaml)"
+fi
 
 # Names derived from the fixtures so out-of-band checks never ask KCC.
 DATASTORE_K8S="$(grep -m1 '^[[:space:]]*name:[[:space:]]*datastore-' "${DEPS}" | awk '{print $2}' || true)"
@@ -196,12 +170,7 @@ if [[ -n "${WANT_DISPLAY_NAME}" ]]; then
 fi
 
 if [[ -n "${WANT_SOLUTION_TYPE}" ]]; then
-  GOT_ST="$(jq -r '.solutionType | tostring' "${MV_RUN_DIR}/cloud/create-servingconfig.json")"
-  if [[ "${GOT_ST}" == "${WANT_SOLUTION_TYPE}" || "${GOT_ST}" == "SOLUTION_TYPE_SEARCH" || "${GOT_ST}" == "2" ]]; then
-    mv_record create "cloud solutionType matches spec" PASS cloud/create-servingconfig.json "${GOT_ST}"
-  else
-    mv_record create "cloud solutionType matches spec" FAIL cloud/create-servingconfig.json "want ${WANT_SOLUTION_TYPE}, got ${GOT_ST}"
-  fi
+  mv_expect_jq create "cloud solutionType matches spec" "${MV_RUN_DIR}/cloud/create-servingconfig.json" '.solutionType' "${WANT_SOLUTION_TYPE}"
 fi
 
 if [[ -n "${WANT_RANKING_EXPRESSION}" ]]; then
@@ -209,12 +178,7 @@ if [[ -n "${WANT_RANKING_EXPRESSION}" ]]; then
 fi
 
 if [[ -n "${WANT_PERSONALIZATION_MODE}" ]]; then
-  GOT_PM="$(jq -r '.personalizationSpec.mode | tostring' "${MV_RUN_DIR}/cloud/create-servingconfig.json")"
-  if [[ "${GOT_PM}" == "${WANT_PERSONALIZATION_MODE}" || ("${WANT_PERSONALIZATION_MODE}" == "AUTO" && ("${GOT_PM}" == "AUTO" || "${GOT_PM}" == "1")) || ("${WANT_PERSONALIZATION_MODE}" == "DISABLED" && ("${GOT_PM}" == "DISABLED" || "${GOT_PM}" == "2")) ]]; then
-    mv_record create "cloud personalizationSpec.mode matches spec" PASS cloud/create-servingconfig.json "${GOT_PM}"
-  else
-    mv_record create "cloud personalizationSpec.mode matches spec" FAIL cloud/create-servingconfig.json "want ${WANT_PERSONALIZATION_MODE}, got ${GOT_PM}"
-  fi
+  mv_expect_jq create "cloud personalizationSpec.mode matches spec" "${MV_RUN_DIR}/cloud/create-servingconfig.json" '.personalizationSpec.mode' "${WANT_PERSONALIZATION_MODE}"
 fi
 
 # Resource name in cloud ends with serving config ID
@@ -242,55 +206,49 @@ if [[ "${FUNCTIONAL}" == "1" ]]; then
 fi
 
 # --- Phase: update -----------------------------------------------------------
-mv_apply update "${UPDATE}"
-mv_wait_ready update DiscoveryEngineServingConfig "${SERVINGCONFIG_K8S}" 300
-SNAP="$(mv_snapshot update DiscoveryEngineServingConfig "${SERVINGCONFIG_K8S}")"
-mv_expect_jq update "k8s generation advanced to 2" "${SNAP}" '.metadata.generation' "2"
+if [[ -n "${UPDATE}" ]]; then
+  mv_apply update "${UPDATE}"
+  mv_wait_ready update DiscoveryEngineServingConfig "${SERVINGCONFIG_K8S}" 300
+  SNAP="$(mv_snapshot update DiscoveryEngineServingConfig "${SERVINGCONFIG_K8S}")"
+  mv_expect_jq update "k8s generation advanced to 2" "${SNAP}" '.metadata.generation' "2"
 
-mv_wait_http update servingconfig "${SERVINGCONFIG_URL}" 200
+  mv_wait_http update servingconfig "${SERVINGCONFIG_URL}" 200
 
-# Verify changed fields
-WANT_UPDATED_DISPLAY_NAME="$(jq -r '.spec.displayName // empty' "${SNAP}")"
-WANT_UPDATED_RANKING_EXPRESSION="$(jq -r '.spec.rankingExpression // empty' "${SNAP}")"
+  # Verify changed fields
+  WANT_UPDATED_DISPLAY_NAME="$(jq -r '.spec.displayName // empty' "${SNAP}")"
+  WANT_UPDATED_RANKING_EXPRESSION="$(jq -r '.spec.rankingExpression // empty' "${SNAP}")"
 
-if [[ -n "${WANT_UPDATED_DISPLAY_NAME}" ]]; then
-  mv_expect_jq update "cloud displayName updated to new spec" "${MV_RUN_DIR}/cloud/update-servingconfig.json" '.displayName' "${WANT_UPDATED_DISPLAY_NAME}"
-fi
-if [[ -n "${WANT_UPDATED_RANKING_EXPRESSION}" ]]; then
-  mv_expect_jq update "cloud rankingExpression updated to new spec" "${MV_RUN_DIR}/cloud/update-servingconfig.json" '.rankingExpression' "${WANT_UPDATED_RANKING_EXPRESSION}"
-fi
-
-# Verify unchanged fields
-if [[ -n "${WANT_SOLUTION_TYPE}" ]]; then
-  GOT_ST="$(jq -r '.solutionType | tostring' "${MV_RUN_DIR}/cloud/update-servingconfig.json")"
-  if [[ "${GOT_ST}" == "${WANT_SOLUTION_TYPE}" || "${GOT_ST}" == "SOLUTION_TYPE_SEARCH" || "${GOT_ST}" == "2" ]]; then
-    mv_record update "cloud solutionType unchanged" PASS cloud/update-servingconfig.json "${GOT_ST}"
-  else
-    mv_record update "cloud solutionType unchanged" FAIL cloud/update-servingconfig.json "want ${WANT_SOLUTION_TYPE}, got ${GOT_ST}"
+  if [[ -n "${WANT_UPDATED_DISPLAY_NAME}" ]]; then
+    mv_expect_jq update "cloud displayName updated to new spec" "${MV_RUN_DIR}/cloud/update-servingconfig.json" '.displayName' "${WANT_UPDATED_DISPLAY_NAME}"
   fi
-fi
-
-if [[ -n "${WANT_PERSONALIZATION_MODE}" ]]; then
-  GOT_PM="$(jq -r '.personalizationSpec.mode | tostring' "${MV_RUN_DIR}/cloud/update-servingconfig.json")"
-  if [[ "${GOT_PM}" == "${WANT_PERSONALIZATION_MODE}" || ("${WANT_PERSONALIZATION_MODE}" == "AUTO" && ("${GOT_PM}" == "AUTO" || "${GOT_PM}" == "1")) || ("${WANT_PERSONALIZATION_MODE}" == "DISABLED" && ("${GOT_PM}" == "DISABLED" || "${GOT_PM}" == "2")) ]]; then
-    mv_record update "cloud personalizationSpec.mode unchanged" PASS cloud/update-servingconfig.json "${GOT_PM}"
-  else
-    mv_record update "cloud personalizationSpec.mode unchanged" FAIL cloud/update-servingconfig.json "want ${WANT_PERSONALIZATION_MODE}, got ${GOT_PM}"
+  if [[ -n "${WANT_UPDATED_RANKING_EXPRESSION}" ]]; then
+    mv_expect_jq update "cloud rankingExpression updated to new spec" "${MV_RUN_DIR}/cloud/update-servingconfig.json" '.rankingExpression' "${WANT_UPDATED_RANKING_EXPRESSION}"
   fi
-fi
 
-if [[ "${FUNCTIONAL}" == "1" ]]; then
-  LIST_CODE="$(mv_rest update list-servingconfigs GET "${LIST_SERVINGCONFIGS_URL}")"
-  mv_expect_http update "REST GET list-servingconfigs returns 200 after update" 200 "${LIST_CODE}" "cloud/update-list-servingconfigs.json"
-  UPDATED_DISPLAY="$(jq -r --arg ID "${SERVINGCONFIG_ID}" '[.servingConfigs[]? | select(.name | endswith("/servingConfigs/" + $ID))][0].displayName // empty' "${MV_RUN_DIR}/cloud/update-list-servingconfigs.json")"
-  mv_expect_eq update "List servingConfigs reflects updated displayName" "${WANT_UPDATED_DISPLAY_NAME}" "${UPDATED_DISPLAY}" cloud/update-list-servingconfigs.json
+  # Verify unchanged fields
+  if [[ -n "${WANT_SOLUTION_TYPE}" ]]; then
+    mv_expect_jq update "cloud solutionType unchanged" "${MV_RUN_DIR}/cloud/update-servingconfig.json" '.solutionType' "${WANT_SOLUTION_TYPE}"
+  fi
+
+  if [[ -n "${WANT_PERSONALIZATION_MODE}" ]]; then
+    mv_expect_jq update "cloud personalizationSpec.mode unchanged" "${MV_RUN_DIR}/cloud/update-servingconfig.json" '.personalizationSpec.mode' "${WANT_PERSONALIZATION_MODE}"
+  fi
+
+  if [[ "${FUNCTIONAL}" == "1" ]]; then
+    LIST_CODE="$(mv_rest update list-servingconfigs GET "${LIST_SERVINGCONFIGS_URL}")"
+    mv_expect_http update "REST GET list-servingconfigs returns 200 after update" 200 "${LIST_CODE}" "cloud/update-list-servingconfigs.json"
+    UPDATED_DISPLAY="$(jq -r --arg ID "${SERVINGCONFIG_ID}" '[.servingConfigs[]? | select(.name | endswith("/servingConfigs/" + $ID))][0].displayName // empty' "${MV_RUN_DIR}/cloud/update-list-servingconfigs.json")"
+    mv_expect_eq update "List servingConfigs reflects updated displayName" "${WANT_UPDATED_DISPLAY_NAME}" "${UPDATED_DISPLAY}" cloud/update-list-servingconfigs.json
+  fi
+else
+  mv_record update "update manifest" INFO "" "no update.yaml in fixture; update phase skipped"
 fi
 
 # --- Phase: steady state (no spurious writes after Ready) --------------------
 sleep 20
 SNAP="$(mv_snapshot steady DiscoveryEngineServingConfig "${SERVINGCONFIG_K8S}")"
 mv_expect_jq steady "still Ready, observedGeneration == generation" "${SNAP}" \
-  '(([.status.conditions[]? | select(.type=="Ready")][0].status) + ":" + ((.status.observedGeneration == .metadata.generation) | tostring))' "True:true" || true
+  '(([.status.conditions[]? | select(.type=="Ready")][0].status) + ":" + ((.status.observedGeneration == .metadata.generation) | tostring))' "True:true"
 
 # --- Phase: delete -----------------------------------------------------------
 mv_delete delete DiscoveryEngineServingConfig "${SERVINGCONFIG_K8S}" 300
@@ -308,33 +266,11 @@ fi
 # Note: In Discovery Engine Cloud Audit Logs, CreateServingConfig is audited on the parent engine
 # (resourceName: projects/.../engines/${ENGINE_ID}), while UpdateServingConfig and DeleteServingConfig
 # are audited on the servingConfig itself (resourceName: .../servingConfigs/${SERVINGCONFIG_ID}).
-# Deduplicating consecutive identical methods collapses reconcile retries during update failures.
-expect_servingconfig_audit() {
-  local phase="$1" label="$2" want="$3" timeout="${4:-120}" start got out filter elapsed
-  out="cloud/${phase}-${label}.json"
-  filter="logName=\"projects/${GCP_PROJECT_ID}/logs/cloudaudit.googleapis.com%2Factivity\" AND protoPayload.resourceName:\"${SERVINGCONFIG_ID}\" AND timestamp>=\"${MV_STARTED_UTC}\""
-  start=$(date +%s)
-  while :; do
-    gcloud logging read "${filter}" --project "${GCP_PROJECT_ID}" --order=asc --format=json \
-      >"${MV_RUN_DIR}/${out}" 2>/dev/null || echo '[]' >"${MV_RUN_DIR}/${out}"
-    got="$(jq -r '[.[].protoPayload.methodName | split(".") | last] | reduce .[] as $item ([]; if .[-1] == $item then . else . + [$item] end) | join(",")' "${MV_RUN_DIR}/${out}" 2>/dev/null || true)"
-    [[ "${got}" == "${want}" ]] && break
-    elapsed=$(($(date +%s) - start))
-    ((elapsed > timeout)) && break
-    if ((elapsed % 15 == 0 && elapsed > 0)); then
-      mv_log "waiting for audit logs (elapsed ${elapsed}s, got=${got:-none})..."
-    fi
-    sleep 15
-  done
-  echo "filter: ${filter}" >"${MV_RUN_DIR}/cloud/${phase}-${label}.filter.txt"
-  jq -r '.[] | "\(.timestamp)  \(.protoPayload.methodName)  \(.protoPayload.authenticationInfo.principalEmail // "-")"' \
-    "${MV_RUN_DIR}/${out}" >"${MV_RUN_DIR}/cloud/${phase}-${label}.summary.txt" 2>/dev/null || true
-  mv_trace "gcloud logging read '${filter}' --project ${GCP_PROJECT_ID} --order=asc --format=json" \
-    "$(jq 'length' "${MV_RUN_DIR}/${out}" 2>/dev/null || echo 0) entries: ${got:-none}" "${out}"
-  mv_expect_eq "${phase}" "audit log write calls for ${SERVINGCONFIG_ID}" "${want}" "${got}" "${out}"
-}
-
-expect_servingconfig_audit delete audit-servingconfig "UpdateServingConfig,DeleteServingConfig"
+if [[ -n "${UPDATE}" ]]; then
+  mv_expect_audit delete audit-servingconfig "servingConfigs/${SERVINGCONFIG_ID}" "UpdateServingConfig,DeleteServingConfig"
+else
+  mv_expect_audit delete audit-servingconfig "servingConfigs/${SERVINGCONFIG_ID}" "DeleteServingConfig"
+fi
 
 # --- Phase: teardown ---------------------------------------------------------
 if [[ -n "${DEPS:-}" ]]; then
