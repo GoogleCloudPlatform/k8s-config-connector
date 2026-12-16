@@ -48,7 +48,21 @@ func ShouldTestRereconiliation(t *testing.T, testName string, primaryResource *u
 	case schema.GroupKind{Group: "accesscontextmanager.cnrm.cloud.google.com", Kind: "AccessContextManagerServicePerimeterResource"}:
 	case schema.GroupKind{Group: "alloydb.cnrm.cloud.google.com", Kind: "AlloyDBBackup"}:
 	case schema.GroupKind{Group: "alloydb.cnrm.cloud.google.com", Kind: "AlloyDBCluster"}:
+		// Enable re-reconciliation for new test cases; keep old test cases
+		// untouched until we verify they work.
+		if strings.HasPrefix(filepath.Base(testName), "alloydbclusterpsc") {
+			return true
+		} else {
+			return false
+		}
 	case schema.GroupKind{Group: "alloydb.cnrm.cloud.google.com", Kind: "AlloyDBInstance"}:
+		// Enable re-reconciliation for new test cases; keep old test cases
+		// untouched until we verify they work.
+		if strings.HasPrefix(filepath.Base(testName), "alloydbinstancepsc") {
+			return true
+		} else {
+			return false
+		}
 	case schema.GroupKind{Group: "alloydb.cnrm.cloud.google.com", Kind: "AlloyDBUser"}:
 	case schema.GroupKind{Group: "apigateway.cnrm.cloud.google.com", Kind: "APIGatewayAPIConfig"}:
 	case schema.GroupKind{Group: "apigateway.cnrm.cloud.google.com", Kind: "APIGatewayAPI"}:

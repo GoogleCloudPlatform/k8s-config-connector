@@ -431,6 +431,51 @@ func compareGroupedLogs(t *testing.T, realGrouped, mockGrouped pathMethodEvents)
 				}
 			}
 
+			// On real GCP, AlloyDB briefly keeps reconciling=true after CreateInstance LRO completes
+			// while background instance operations finish. Filter those transient GET responses once
+			// a settled (reconciling=false) response is present so real and mock polling align.
+			if method == "GET" && strings.Contains(t.Name(), "/alloydb/") && strings.Contains(path, "/clusters/") && strings.Contains(path, "/instances/") {
+				hasSettled := false
+				for _, ev := range realEvs {
+					if strings.Contains(ev.ResponseBody, `"reconciling": false`) || strings.Contains(ev.ResponseBody, `"reconciling":false`) {
+						hasSettled = true
+						break
+					}
+				}
+				if hasSettled {
+					var filteredReal []httpEvent
+					for _, ev := range realEvs {
+						isReconciling := strings.Contains(ev.ResponseBody, `"reconciling": true`) || strings.Contains(ev.ResponseBody, `"reconciling":true`)
+						if !isReconciling {
+							filteredReal = append(filteredReal, ev)
+						}
+					}
+					realEvs = filteredReal
+				}
+			}
+
+			// During AlloyDB's post-LRO reconciling window on real GCP, immediate PATCH requests return
+			// transient 409 Conflict until background operations finish. Filter those retried 409s
+			// when a subsequent non-409 PATCH succeeds.
+			if method == "PATCH" && strings.Contains(t.Name(), "/alloydb/") && strings.Contains(path, "/clusters/") && strings.Contains(path, "/instances/") {
+				hasNon409 := false
+				for _, ev := range realEvs {
+					if !strings.Contains(ev.Status, "409") {
+						hasNon409 = true
+						break
+					}
+				}
+				if hasNon409 {
+					var filteredReal []httpEvent
+					for _, ev := range realEvs {
+						if !strings.Contains(ev.Status, "409") {
+							filteredReal = append(filteredReal, ev)
+						}
+					}
+					realEvs = filteredReal
+				}
+			}
+
 			if len(realEvs) != len(mockEvs) {
 				allowed := false
 				if method == "DELETE" && len(mockEvs) < len(realEvs) {
@@ -1057,12 +1102,55 @@ func normalizeRepresentation(obj interface{}) interface{} {
 				delete(settings, "backupConfiguration")
 			}
 		}
-		if gc, ok := v["geminiConfig"].(map[string]interface{}); ok && len(gc) == 0 {
-			delete(v, "geminiConfig")
+		// AlloyDB: geminiConfig.entitled is a deprecated per-project Gemini Cloud Assist entitlement
+		// that real GCP sets only in entitled projects ({} vs {"entitled": true}).
+		if gc, ok := v["geminiConfig"].(map[string]interface{}); ok {
+			delete(gc, "entitled")
+			if len(gc) == 0 {
+				delete(v, "geminiConfig")
+			}
 		}
 		delete(v, "subscriptionType")
 		if iu, ok := v["initialUser"].(map[string]interface{}); ok {
 			delete(iu, "password")
+		}
+		if name, ok := v["name"].(string); ok && strings.Contains(name, "/locations/") && strings.Contains(name, "/clusters/") && strings.Contains(name, "/instances/") && strings.Index(name, "/clusters/") < strings.Index(name, "/instances/") {
+			// activationPolicy is populated in mockgcp/mockalloydb/instance.go; stripped here only
+			// because legacy pre-2026 alloydbinstance _http.log recordings predate it.
+			delete(v, "activationPolicy")
+			// gcaConfig is populated as {} in mockgcp/mockalloydb/instance.go; stripped here because
+			// legacy pre-2026 recordings predate it and gcaConfig.gcaEntitlement varies by project entitlement.
+			delete(v, "gcaConfig")
+			// Returned by real GCP on AlloyDB instances, but not yet present in the vendored
+			// cloud.google.com/go/alloydb/apiv1beta/alloydbpb.Instance protobuf (v1.31.0).
+			delete(v, "maintenanceVersionName")
+			delete(v, "observabilityInstanceInfo")
+			delete(v, "queryInsightsInfo")
+			if pic, ok := v["pscInstanceConfig"].(map[string]interface{}); ok {
+				if acs, ok := pic["pscAutoConnections"].([]interface{}); ok {
+					for _, item := range acs {
+						if ac, ok := item.(map[string]interface{}); ok {
+							// Returned by real GCP, but not yet present in alloydbpb.Instance_PscAutoConnectionConfig (v1.31.0).
+							delete(ac, "serviceConnectionPolicyCreationState")
+						}
+					}
+				}
+			}
+			if nodes, ok := v["nodes"].([]interface{}); ok {
+				standbyZoneRegex := regexp.MustCompile(`-[a-z]$`)
+				for _, item := range nodes {
+					if node, ok := item.(map[string]interface{}); ok {
+						// Returned by real GCP, but not yet present in alloydbpb.Instance_Node (v1.31.0).
+						delete(node, "isHotStandby")
+						// On REGIONAL primary instances, real GCP dynamically chooses the standby zone.
+						if _, hasWritable := v["writableNode"]; hasWritable {
+							if z, ok := node["zoneId"].(string); ok {
+								node["zoneId"] = standbyZoneRegex.ReplaceAllString(z, "-c")
+							}
+						}
+					}
+				}
+			}
 		}
 
 		// Normalize empty LRO response payloads (e.g., from mock Delete operations returning Empty, but real returns nothing)
