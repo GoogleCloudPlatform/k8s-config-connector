@@ -29,10 +29,9 @@ import (
 
 func TestDialogflowEnvironmentIdentity_Conformance(t *testing.T) {
 	identity.AssertConformance(t, identity.ConformanceCase[DialogflowEnvironmentIdentity]{
-		SampleExternal:        "projects/my-project/agent/environments/my-environment",
-		WantHost:              "dialogflow.googleapis.com",
-		WantParent:            "projects/my-project/agent",
-		ExpectServerGenerated: true,
+		SampleExternal: "projects/my-project/agent/environments/my-environment",
+		WantHost:       "dialogflow.googleapis.com",
+		WantParent:     "projects/my-project/agent",
 		WantIdentity: &DialogflowEnvironmentIdentity{
 			Project:     "my-project",
 			Environment: "my-environment",

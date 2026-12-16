@@ -138,8 +138,9 @@ spec:
                 required:
                 - name
                 type: object
-              projectRef:
-                description: The project that this resource belongs to.
+              parentRef:
+                description: The DialogflowAgent this DialogflowEnvironment is created
+                  under.
                 oneOf:
                 - not:
                     required:
@@ -156,20 +157,19 @@ spec:
                   - external
                 properties:
                   external:
-                    description: The `projectID` field of a project, when not managed
-                      by Config Connector.
-                    type: string
-                  kind:
-                    description: The kind of the Project resource; optional but must
-                      be `Project` if provided.
+                    description: A reference to an externally managed DialogflowAgent
+                      resource. Should be in the format "projects/{{projectID}}/agent".
                     type: string
                   name:
-                    description: The `name` field of a `Project` resource.
+                    description: The name of a DialogflowAgent resource.
                     type: string
                   namespace:
-                    description: The `namespace` field of a `Project` resource.
+                    description: The namespace of a DialogflowAgent resource.
                     type: string
                 type: object
+                x-kubernetes-validations:
+                - message: parentRef is immutable
+                  rule: self == oldSelf
               resourceID:
                 description: The DialogflowEnvironment name. If not given, the metadata.name
                   will be used.
@@ -281,7 +281,7 @@ spec:
                 - outputAudioEncoding
                 type: object
             required:
-            - projectRef
+            - parentRef
             type: object
           status:
             description: DialogflowEnvironmentStatus defines the config connector

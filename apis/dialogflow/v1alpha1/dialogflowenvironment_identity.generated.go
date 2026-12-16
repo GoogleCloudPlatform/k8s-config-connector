@@ -24,6 +24,7 @@ package v1alpha1
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/identity"
@@ -33,8 +34,8 @@ import (
 )
 
 var (
-	_ identity.ServerGeneratedIdentity = &DialogflowEnvironmentIdentity{}
-	_ identity.Resource                = &DialogflowEnvironment{}
+	_ identity.IdentityV2 = &DialogflowEnvironmentIdentity{}
+	_ identity.Resource   = &DialogflowEnvironment{}
 )
 
 var DialogflowEnvironmentIdentityFormat = gcpurls.Template[DialogflowEnvironmentIdentity]("dialogflow.googleapis.com", "projects/{project}/agent/environments/{environment}")
@@ -44,10 +45,6 @@ var DialogflowEnvironmentIdentityFormat = gcpurls.Template[DialogflowEnvironment
 type DialogflowEnvironmentIdentity struct {
 	Project     string
 	Environment string
-}
-
-func (i *DialogflowEnvironmentIdentity) HasIdentitySpecified() bool {
-	return i.Environment != ""
 }
 
 func (i *DialogflowEnvironmentIdentity) String() string {
@@ -76,17 +73,24 @@ func (i *DialogflowEnvironmentIdentity) ParentString() string {
 }
 
 func getIdentityFromDialogflowEnvironmentSpec(ctx context.Context, reader client.Reader, obj *DialogflowEnvironment) (*DialogflowEnvironmentIdentity, error) {
-	resourceID := common.ValueOf(obj.Spec.ResourceID)
-
-	projectID, err := refs.ResolveProjectID(ctx, reader, obj)
+	resourceID, err := refs.GetResourceID(obj)
 	if err != nil {
-		return nil, fmt.Errorf("cannot resolve project: %w", err)
+		return nil, fmt.Errorf("cannot resolve resource ID: %w", err)
 	}
 
-	return &DialogflowEnvironmentIdentity{
-		Project:     projectID,
-		Environment: resourceID,
-	}, nil
+	if obj.Spec.ParentRef == nil {
+		return nil, fmt.Errorf("spec.parentRef is required")
+	}
+	parentRef := *obj.Spec.ParentRef
+	if err := parentRef.Normalize(ctx, reader, obj.GetNamespace()); err != nil {
+		return nil, fmt.Errorf("resolving spec.parentRef: %w", err)
+	}
+	parsed := &DialogflowEnvironmentIdentity{}
+	if err := parsed.FromExternal(strings.TrimSuffix(parentRef.GetExternal(), "/") + "/environments" + "/" + resourceID); err != nil {
+		return nil, fmt.Errorf("parsing spec.parentRef external=%q: %w", parentRef.GetExternal(), err)
+	}
+	parsed.Environment = resourceID
+	return parsed, nil
 }
 
 func (obj *DialogflowEnvironment) GetIdentity(ctx context.Context, reader client.Reader) (identity.Identity, error) {
@@ -101,10 +105,6 @@ func (obj *DialogflowEnvironment) GetIdentity(ctx context.Context, reader client
 		statusIdentity := &DialogflowEnvironmentIdentity{}
 		if err := statusIdentity.FromExternal(externalRef); err != nil {
 			return nil, err
-		}
-
-		if specIdentity.Environment == "" {
-			specIdentity.Environment = statusIdentity.Environment
 		}
 
 		if statusIdentity.String() != specIdentity.String() {

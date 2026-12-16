@@ -346,29 +346,39 @@ entries:
     group: dialogflow.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
-    status: open
+    status: resolved
+    resolution: edited
+    note: modeled single parent as spec.parentRef (*DialogflowAgentRef) removing projectRef, finalized IdentityV2 with client-specified ID, deferred unmodeled agentVersion ref, resolved non-reference and deprecated fields
   - kind: DialogflowEnvironment
     group: dialogflow.cnrm.cloud.google.com
     reason: identity-multi-pattern
     detail: proto message google.cloud.dialogflow.v2.Environment declares 2 resource name patterns (projects/{project}/agent/environments/{environment}, projects/{project}/locations/{location}/agent/environments/{environment}); generated identity uses "projects/{project}/agent/environments/{environment}" (pass --pattern DialogflowEnvironment=<pattern> to override)
-    status: open
+    status: resolved
+    resolution: accepted
+    note: selected pattern projects/{project}/agent/environments/{environment} matching parent DialogflowAgentRef
   - kind: DialogflowEnvironment
     group: dialogflow.cnrm.cloud.google.com
     reason: identity-server-generated-id
-    detail: generated DialogflowEnvironmentIdentity implements identity.ServerGeneratedIdentity because the Create RPC has no *_id parameter; confirm whether the resource ID is truly server-generated or client-specified in .name
-    status: open
+    detail: proto marks the resource .name field OUTPUT_ONLY; confirm whether the resource ID is server-generated or client-specified via a Create request *_id parameter
+    status: resolved
+    resolution: accepted
+    note: CreateEnvironmentRequest has required environment_id field; resource ID is client-specified, implementing IdentityV2
   - kind: DialogflowEnvironment
     group: dialogflow.cnrm.cloud.google.com
     field: .spec.agentVersion
     reason: authoritative-proto-reference
     detail: the proto marks this field as a reference to dialogflow.googleapis.com/Version (google.api.resource_reference); confirm whether it should be a KCC reference
-    status: open
+    status: resolved
+    resolution: deferred
+    note: target DialogflowVersion (Dialogflow ES Version) has no KCC resource or Ref type yet
   - kind: DialogflowEnvironment
     group: dialogflow.cnrm.cloud.google.com
     field: .spec.fulfillment.genericWebService.isCloudFunction
     reason: deprecated-field
     detail: the proto marks this field deprecated. It is kept because generated structs can be shared with other Kinds. Remove it by hand if no existing Kind uses it
-    status: open
+    status: resolved
+    resolution: accepted
+    note: deprecated field is already omitted in shared struct Fulfillment_GenericWebService
   - kind: DialogflowEnvironment
     group: dialogflow.cnrm.cloud.google.com
     field: .spec.fulfillment.genericWebService.password
@@ -380,19 +390,25 @@ entries:
     field: .spec.fulfillment.name
     reason: possible-reference-by-description
     detail: the description has the resource-name template "projects/<Project"
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: proto explicitly documents that name is not used for Fulfillment in an Environment
   - kind: DialogflowEnvironment
     group: dialogflow.cnrm.cloud.google.com
     field: .spec.textToSpeechSettings.synthesizeSpeechConfigs
     reason: message-map-derived
     detail: derived as map[string]SynthesizeSpeechConfig from proto google.cloud.dialogflow.v2.SynthesizeSpeechConfig; verify Go type and mapping
-    status: open
+    status: resolved
+    resolution: accepted
+    note: verified map[string]SynthesizeSpeechConfig Go type and mapping
   - kind: DialogflowEnvironment
     group: dialogflow.cnrm.cloud.google.com
     field: .spec.textToSpeechSettings.synthesizeSpeechConfigs.KEY.effectsProfileID
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: Cloud Text-to-Speech audio effect profile identifier string, not a KCC resource reference
   - kind: DialogflowGeneratorEvaluation
     group: dialogflow.cnrm.cloud.google.com
     reason: untriaged-bulk-generation

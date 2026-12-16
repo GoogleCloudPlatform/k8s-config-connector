@@ -20,7 +20,6 @@
 package v1alpha1
 
 import (
-	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -31,8 +30,10 @@ var DialogflowEnvironmentGVK = GroupVersion.WithKind("DialogflowEnvironment")
 // +kcc:spec:proto=google.cloud.dialogflow.v2.Environment
 // +kcc:required-from-proto
 type DialogflowEnvironmentSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
+	// The DialogflowAgent this DialogflowEnvironment is created under.
+	// +required
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="parentRef is immutable"
+	ParentRef *DialogflowAgentRef `json:"parentRef"`
 
 	// The DialogflowEnvironment name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`

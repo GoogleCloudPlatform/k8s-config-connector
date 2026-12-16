@@ -412,7 +412,7 @@ func (g *IdentityGenerator) resolveSpecAncestors(plan *IdentityPlan, typeInfo *k
 	}
 
 	lastAncestor := ancestorFields[len(ancestorFields)-1]
-	if !isStandardRootAndLocationTuple(ancestorFields) {
+	if !isStandardRootAndLocationTuple(ancestorFields) || (!typeInfo.HasProjectRef && hasExplicitParentRef(typeInfo.SpecFields)) {
 		if parentRef := matchParentRefField(lastAncestor, typeInfo.SpecFields); parentRef != nil {
 			plan.ParentRef = &ParentRefResolution{
 				SpecFieldName: parentRef.GoName,
@@ -567,6 +567,15 @@ func resolveCustomCollectionAncestor(af IdentityField, fields []krmSpecField) (A
 		}, true
 	}
 	return AncestorResolution{Field: af, Source: AncestorUnknown}, false
+}
+
+func hasExplicitParentRef(fields []krmSpecField) bool {
+	for _, f := range fields {
+		if f.IsRef && (strings.ToLower(f.GoName) == "parentref" || strings.ToLower(f.JSONName) == "parentref") {
+			return true
+		}
+	}
+	return false
 }
 
 func matchParentRefField(af IdentityField, fields []krmSpecField) *krmSpecField {
