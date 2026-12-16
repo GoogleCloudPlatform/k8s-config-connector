@@ -56,7 +56,7 @@ type SpokeInterconnectAttachmentRef struct {
 type SpokeLinkedInterconnectAttachments struct {
 	/* Immutable. A value that controls whether site-to-site data transfer is enabled for these resources. Note that data transfer is available only in supported locations. */
 	// +required
-	SiteToSiteDataTransfer *bool `json:"siteToSiteDataTransfer"`
+	SiteToSiteDataTransfer bool `json:"siteToSiteDataTransfer"`
 
 	/* Immutable. */
 	// +required
@@ -98,7 +98,7 @@ type SpokeLinkedRouterApplianceInstances struct {
 
 	/* Immutable. A value that controls whether site-to-site data transfer is enabled for these resources. Note that data transfer is available only in supported locations. */
 	// +required
-	SiteToSiteDataTransfer *bool `json:"siteToSiteDataTransfer"`
+	SiteToSiteDataTransfer bool `json:"siteToSiteDataTransfer"`
 }
 
 type SpokeURIRef struct {
@@ -146,7 +146,7 @@ type SpokeVPNTunnelRef struct {
 type SpokeLinkedVPNTunnels struct {
 	/* Immutable. A value that controls whether site-to-site data transfer is enabled for these resources. Note that data transfer is available only in supported locations. */
 	// +required
-	SiteToSiteDataTransfer *bool `json:"siteToSiteDataTransfer"`
+	SiteToSiteDataTransfer bool `json:"siteToSiteDataTransfer"`
 
 	/* Immutable. */
 	// +required

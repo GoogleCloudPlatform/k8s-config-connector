@@ -16,6 +16,7 @@ package networkconnectivity
 
 import (
 	krmnetworkconnectivityv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/networkconnectivity/v1beta1"
+	pb "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/generated/mockgcp/cloud/networkconnectivity/v1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 )
 
@@ -43,6 +44,26 @@ func SpokeLinkedInterconnectAttachments_Uris_ToProto(mapCtx *direct.MapContext, 
 	return out
 }
 
+func SpokeLinkedInterconnectAttachments_ToProto(mapCtx *direct.MapContext, in *krmnetworkconnectivityv1beta1.SpokeLinkedInterconnectAttachments) *pb.LinkedInterconnectAttachments {
+	if in == nil {
+		return nil
+	}
+	out := &pb.LinkedInterconnectAttachments{}
+	out.SiteToSiteDataTransfer = in.SiteToSiteDataTransfer
+	out.Uris = SpokeLinkedInterconnectAttachments_Uris_ToProto(mapCtx, in.Uris)
+	return out
+}
+
+func SpokeLinkedRouterApplianceInstances_ToProto(mapCtx *direct.MapContext, in *krmnetworkconnectivityv1beta1.SpokeLinkedRouterApplianceInstances) *pb.LinkedRouterApplianceInstances {
+	if in == nil {
+		return nil
+	}
+	out := &pb.LinkedRouterApplianceInstances{}
+	out.Instances = direct.Slice_ToProto(mapCtx, in.Instances, SpokeInstances_ToProto)
+	out.SiteToSiteDataTransfer = in.SiteToSiteDataTransfer
+	return out
+}
+
 // Handcoded mapping for SpokeLinkedVPNTunnels.Uris:
 // Maps between []string in GCP proto and []SpokeVPNTunnelRef in KRM.
 func SpokeLinkedVPNTunnels_Uris_FromProto(mapCtx *direct.MapContext, in []string) []krmnetworkconnectivityv1beta1.SpokeVPNTunnelRef {
@@ -64,5 +85,15 @@ func SpokeLinkedVPNTunnels_Uris_ToProto(mapCtx *direct.MapContext, in []krmnetwo
 	for i, ref := range in {
 		out[i] = ref.External
 	}
+	return out
+}
+
+func SpokeLinkedVPNTunnels_ToProto(mapCtx *direct.MapContext, in *krmnetworkconnectivityv1beta1.SpokeLinkedVPNTunnels) *pb.LinkedVpnTunnels {
+	if in == nil {
+		return nil
+	}
+	out := &pb.LinkedVpnTunnels{}
+	out.SiteToSiteDataTransfer = in.SiteToSiteDataTransfer
+	out.Uris = SpokeLinkedVPNTunnels_Uris_ToProto(mapCtx, in.Uris)
 	return out
 }

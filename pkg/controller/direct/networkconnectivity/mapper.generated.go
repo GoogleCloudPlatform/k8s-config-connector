@@ -894,12 +894,13 @@ func SpokeLinkedInterconnectAttachments_FromProto(mapCtx *direct.MapContext, in 
 	// MISSING: ExcludeImportRanges
 	// MISSING: IncludeExportRanges
 	// MISSING: IncludeImportRanges
-	out.SiteToSiteDataTransfer = direct.LazyPtr(in.GetSiteToSiteDataTransfer())
+	out.SiteToSiteDataTransfer = in.GetSiteToSiteDataTransfer()
 	out.Uris = SpokeLinkedInterconnectAttachments_Uris_FromProto(mapCtx, in.Uris)
 	// MISSING: VPCNetwork
 	return out
 }
 
+/* found existing non-generated mapping function "SpokeLinkedInterconnectAttachments_ToProto", skipping
 func SpokeLinkedInterconnectAttachments_ToProto(mapCtx *direct.MapContext, in *krmnetworkconnectivityv1beta1.SpokeLinkedInterconnectAttachments) *pb.LinkedInterconnectAttachments {
 	if in == nil {
 		return nil
@@ -914,6 +915,7 @@ func SpokeLinkedInterconnectAttachments_ToProto(mapCtx *direct.MapContext, in *k
 	// MISSING: VPCNetwork
 	return out
 }
+*/
 
 func SpokeLinkedRouterApplianceInstances_FromProto(mapCtx *direct.MapContext, in *pb.LinkedRouterApplianceInstances) *krmnetworkconnectivityv1beta1.SpokeLinkedRouterApplianceInstances {
 	if in == nil {
@@ -925,11 +927,12 @@ func SpokeLinkedRouterApplianceInstances_FromProto(mapCtx *direct.MapContext, in
 	// MISSING: IncludeExportRanges
 	// MISSING: IncludeImportRanges
 	out.Instances = direct.Slice_FromProto(mapCtx, in.Instances, SpokeInstances_FromProto)
-	out.SiteToSiteDataTransfer = direct.LazyPtr(in.GetSiteToSiteDataTransfer())
+	out.SiteToSiteDataTransfer = in.GetSiteToSiteDataTransfer()
 	// MISSING: VPCNetwork
 	return out
 }
 
+/* found existing non-generated mapping function "SpokeLinkedRouterApplianceInstances_ToProto", skipping
 func SpokeLinkedRouterApplianceInstances_ToProto(mapCtx *direct.MapContext, in *krmnetworkconnectivityv1beta1.SpokeLinkedRouterApplianceInstances) *pb.LinkedRouterApplianceInstances {
 	if in == nil {
 		return nil
@@ -944,6 +947,7 @@ func SpokeLinkedRouterApplianceInstances_ToProto(mapCtx *direct.MapContext, in *
 	// MISSING: VPCNetwork
 	return out
 }
+*/
 
 func SpokeLinkedVPCNetwork_FromProto(mapCtx *direct.MapContext, in *pb.LinkedVpcNetwork) *krmnetworkconnectivityv1beta1.SpokeLinkedVPCNetwork {
 	if in == nil {
@@ -986,12 +990,13 @@ func SpokeLinkedVPNTunnels_FromProto(mapCtx *direct.MapContext, in *pb.LinkedVpn
 	// MISSING: ExcludeImportRanges
 	// MISSING: IncludeExportRanges
 	// MISSING: IncludeImportRanges
-	out.SiteToSiteDataTransfer = direct.LazyPtr(in.GetSiteToSiteDataTransfer())
+	out.SiteToSiteDataTransfer = in.GetSiteToSiteDataTransfer()
 	out.Uris = SpokeLinkedVPNTunnels_Uris_FromProto(mapCtx, in.Uris)
 	// MISSING: VPCNetwork
 	return out
 }
 
+/* found existing non-generated mapping function "SpokeLinkedVPNTunnels_ToProto", skipping
 func SpokeLinkedVPNTunnels_ToProto(mapCtx *direct.MapContext, in *krmnetworkconnectivityv1beta1.SpokeLinkedVPNTunnels) *pb.LinkedVpnTunnels {
 	if in == nil {
 		return nil
@@ -1006,6 +1011,7 @@ func SpokeLinkedVPNTunnels_ToProto(mapCtx *direct.MapContext, in *krmnetworkconn
 	// MISSING: VPCNetwork
 	return out
 }
+*/
 
 func StateTimeline_FromProto(mapCtx *direct.MapContext, in *pb.StateTimeline) *krm.StateTimeline {
 	if in == nil {
