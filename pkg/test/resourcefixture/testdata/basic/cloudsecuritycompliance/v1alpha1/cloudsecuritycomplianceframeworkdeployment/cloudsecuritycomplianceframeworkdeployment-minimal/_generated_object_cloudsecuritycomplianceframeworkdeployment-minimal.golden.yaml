@@ -1,0 +1,44 @@
+apiVersion: cloudsecuritycompliance.cnrm.cloud.google.com/v1alpha1
+kind: CloudSecurityComplianceFrameworkDeployment
+metadata:
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 1
+  labels:
+    cnrm-test: "true"
+  name: cscframeworkdeployment-mini-${uniqueId}
+  namespace: ${uniqueId}
+spec:
+  cloudControlMetadata:
+  - cloudControlDetails:
+      cloudControlRef:
+        name: csccontrol-${uniqueId}
+      majorRevisionID: 1
+    enforcementMode: DETECTIVE
+  framework:
+    frameworkRef:
+      name: cscframework-${uniqueId}
+    majorRevisionID: 1
+  location: global
+  organizationRef:
+    external: organizations/${organizationID}
+  targetResourceConfig:
+    existingTargetResource: projects/${projectId}
+status:
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  externalRef: organizations/${organizationID}/locations/global/frameworkDeployments/cscframeworkdeployment-mini-${uniqueId}
+  observedGeneration: 1
+  observedState:
+    cloudControlDeploymentReferences:
+    - cloudControlDeployment: organizations/${organizationID}/locations/global/cloudControlDeployments/d45360df-48c4-4933-bb40-a915f78dfa46
+    computedTargetResource: projects/${projectId}
+    createTime: "1970-01-01T00:00:00Z"
+    deploymentState: DEPLOYMENT_STATE_READY
+    targetResourceDisplayName: Dependent Project
+    updateTime: "1970-01-01T00:00:00Z"
