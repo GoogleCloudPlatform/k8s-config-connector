@@ -2,15 +2,15 @@
 
 - **Primary Resource:** `SQLInstance` (`sql.cnrm.cloud.google.com/v1beta1`)
 - **Resource Name:** `sqlinstance-primary-direct-${uniqueId}`
-- **Source Log:** `_http.log` (21 total HTTP entries, 0 dependency entries)
-- **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:0bc80b34cfd0ed5a`
+- **Source Log:** `_http.log` (22 total HTTP entries, 0 dependency entries)
+- **Validation Status:** FAIL (5/7 checks passed)
+- **Integrity Hash:** `sha256:20b7c368c337bd3c`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
 | Field | Change (`create` -> `update`) | Sent in Update? | Final GCP State |
 | :--- | :--- | :--- | :--- |
-| `spec.replicationCluster.`<br>`.failoverDrReplicaRef` | **from:** *(unset)*<br>**to:** `"sqlinstance-replica-direct-${uniqueId}"` | Yes (#14 `PUT`) | Yes |
+| `spec.replicationCluster.`<br>`.failoverDrReplicaRef` | **from:** *(unset)*<br>**to:** `"sqlinstance-replica-direct-${uniqueId}"` | No (0 Update RPCs) | No (mismatch) |
 
 ## 2. Primary Resource RPC Summary
 
@@ -22,22 +22,26 @@
 | 5 | `CREATE` | `GET` `200` | `.../instances/sqlinstance-replica-direct-${uniqueId}/`<br>`users` | Post-create read (matches `create.yaml`) |
 | 6 | `CREATE` | `DELETE` `200` | `.../instances/sqlinstance-replica-direct-${uniqueId}/`<br>`users`<br>`?host=%&name=root` | LRO: DELETE_USER -> done (sync)<br>Composite create follow-up (`DELETE`) |
 | 7 | `CREATE` | `GET` `404` | `.../instances/`<br>`sqlinstance-primary-direct-${uniqueId}` | Post-create eventual-consistency poll |
-| 8 | `UPDATE` | `POST` `200` | `.../instances` | LRO: CREATE -> done (#9)<br>Updated resource (`POST`) |
-| 10 | `UPDATE` | `GET` `200` | `.../instances/`<br>`sqlinstance-primary-direct-${uniqueId}` | Post-update read (matches `update.yaml`) |
-| 11 | `UPDATE` | `GET` `200` | `.../instances/sqlinstance-primary-direct-${uniqueId}/`<br>`users` | Post-update read (matches `update.yaml`) |
-| 12 | `UPDATE` | `DELETE` `200` | `.../instances/sqlinstance-primary-direct-${uniqueId}/`<br>`users`<br>`?host=%&name=root` | LRO: DELETE_USER -> done (sync)<br>Updated resource (`DELETE`) |
-| 13 | `UPDATE` | `GET` `200` | `.../instances/`<br>`sqlinstance-primary-direct-${uniqueId}` | Post-update read (matches `update.yaml`) |
-| 14 | `UPDATE` | `PUT` `200` | `.../instances/`<br>`sqlinstance-primary-direct-${uniqueId}` | LRO: UPDATE -> done (#15)<br>Updated resource (`PUT`) |
-| 16 | `UPDATE` | `GET` `200` | `.../instances/`<br>`sqlinstance-primary-direct-${uniqueId}` | Post-update read (matches `update.yaml`) |
-| 17 | `DELETE` | `DELETE` `200` | `.../instances/`<br>`sqlinstance-primary-direct-${uniqueId}` | LRO: DELETE -> done (#18)<br>Deleted resource |
-| 19 | `DELETE` | `GET` `200` | `.../instances/`<br>`sqlinstance-replica-direct-${uniqueId}` | Pre-delete read |
-| 20 | `DELETE` | `DELETE` `200` | `.../instances/`<br>`sqlinstance-replica-direct-${uniqueId}` | LRO: DELETE -> done (#21)<br>Deleted resource |
+| 8 | `CREATE` | `POST` `200` | `.../instances` | LRO: CREATE -> done (#9)<br>Composite create follow-up (`POST`) |
+| 10 | `CREATE` | `GET` `200` | `.../instances/`<br>`sqlinstance-primary-direct-${uniqueId}` | Post-create read (matches `create.yaml`) |
+| 11 | `CREATE` | `GET` `200` | `.../instances/sqlinstance-primary-direct-${uniqueId}/`<br>`users` | Post-create read (matches `create.yaml`) |
+| 12 | `CREATE` | `DELETE` `200` | `.../instances/sqlinstance-primary-direct-${uniqueId}/`<br>`users`<br>`?host=%&name=root` | LRO: DELETE_USER -> done (sync)<br>Composite create follow-up (`DELETE`) |
+| 13 | `UPDATE` | `GET` `200` | `.../instances/`<br>`sqlinstance-primary-direct-${uniqueId}` | Pre-update read |
+| 14 | `UPDATE` | `PUT` `400` | `.../instances/`<br>`sqlinstance-primary-direct-${uniqueId}` | Updated resource (`PUT`) |
+| 15 | `UPDATE` | `GET` `200` | `.../instances/`<br>`sqlinstance-primary-direct-${uniqueId}` | Post-update read (matches `update.yaml`) |
+| 16 | `UPDATE` | `PUT` `400` | `.../instances/`<br>`sqlinstance-primary-direct-${uniqueId}` | Updated resource (`PUT`) |
+| 17 | `DELETE` | `GET` `200` | `.../instances/`<br>`sqlinstance-primary-direct-${uniqueId}` | Pre-delete read |
+| 18 | `DELETE` | `DELETE` `200` | `.../instances/`<br>`sqlinstance-primary-direct-${uniqueId}` | LRO: DELETE -> done (#19)<br>Deleted resource |
+| 20 | `DELETE` | `GET` `200` | `.../instances/`<br>`sqlinstance-replica-direct-${uniqueId}` | Pre-delete read |
+| 21 | `DELETE` | `DELETE` `200` | `.../instances/`<br>`sqlinstance-replica-direct-${uniqueId}` | LRO: DELETE -> done (#22)<br>Deleted resource |
 
 ## 3. Automated Validation Checks
 
-- [x] **V1 (Create):** Primary resource created and post-create state matches `create.yaml`.
-- [x] **V2 (Update):** 1/1 mutated fields from `update.yaml` sent across 2 `UPDATE` mutation RPCs.
-- [x] **V3 (End-State):** Final GCP response and `_generated_object_sqlinstance-replicationcluster-direct.golden.yaml` match `update.yaml`.
+- [x] **V1 (Create):** Primary resource created via composite create (2 mutation RPCs) and post-create state matches `create.yaml`.
+- [ ] **V2 (Update):** 0 mutation RPCs occurred in `UPDATE` phase despite 1 modified field(s) in `update.yaml` (spec.replicationCluster.failoverDrReplicaRef).
+  - `<hint_for_agent>`: SILENT UPDATE NO-OP DETECTED: `update.yaml` modified spec.replicationCluster.failoverDrReplicaRef, but the controller made zero mutation RPCs (`PATCH`/`PUT`/`POST`) during the UPDATE phase. Check the controller's Update() diff detection and updateMask construction.
+- [ ] **V3 (End-State):** 0/1 updated fields verified in final GCP state; mismatch on: `spec.replicationCluster.failoverDrReplicaRef`.
+  - `<hint_for_agent>`: END-STATE MISMATCH: After the UPDATE phase, the final GCP resource state did not reflect the updated value for `spec.replicationCluster.failoverDrReplicaRef`. Check if the GCP API ignored the field (e.g. missing from updateMask) or if MockGCP/RealGCP response normalization stripped it.
 - [x] **V4 (Delete):** Primary resource deleted cleanly (`200 OK`, LRO `done: true`).
 - [x] **V5 (Idempotency):** No unexpected `4xx`/`5xx` errors or duplicate mutation loops.
 - [x] **V6 (Normalization):** No unnormalized project IDs, numbers, or timestamps detected.

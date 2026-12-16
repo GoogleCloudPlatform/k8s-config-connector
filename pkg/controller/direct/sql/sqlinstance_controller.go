@@ -17,11 +17,14 @@ package sql
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"net/http"
 	"sort"
 	"strings"
 	"time"
 
+	"google.golang.org/api/googleapi"
 	api "google.golang.org/api/sqladmin/v1beta4"
 	"google.golang.org/protobuf/encoding/protojson"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
@@ -900,9 +903,9 @@ func (a *sqlInstanceAdapter) insertInstance(ctx context.Context, createOp *direc
 		return err
 	}
 
-	users, err := a.sqlUsersClient.List(a.projectID, a.resourceID).Context(ctx).Do()
+	users, err := a.listUsersWithRetry(ctx)
 	if err != nil {
-		return fmt.Errorf("listing SQLInstance %s users failed: %w", a.desired.Name, err)
+		return err
 	}
 
 	if users != nil {
@@ -1251,7 +1254,7 @@ func (a *sqlInstanceAdapter) pollForLROCompletion(ctx context.Context, op *api.O
 		log.V(2).Info("polling", "op", op)
 
 		if op.Status == "DONE" {
-			if op.Error != nil && len(op.Error.Errors) > 0 {
+			if op.Error != nil {
 				var errMsgs []string
 				for _, opErr := range op.Error.Errors {
 					switch {
@@ -1263,10 +1266,10 @@ func (a *sqlInstanceAdapter) pollForLROCompletion(ctx context.Context, op *api.O
 						errMsgs = append(errMsgs, opErr.Code)
 					}
 				}
-				if len(errMsgs) == 0 {
-					errMsgs = append(errMsgs, "unknown error")
+				if len(errMsgs) > 0 {
+					return fmt.Errorf("SQLInstance %s %s operation %s failed: %s", a.resourceID, verb, opName, strings.Join(errMsgs, "; "))
 				}
-				return fmt.Errorf("SQLInstance %s %s operation %s failed: %s", a.resourceID, verb, opName, strings.Join(errMsgs, "; "))
+				return fmt.Errorf("SQLInstance %s %s operation %s failed with error", a.resourceID, verb, opName)
 			}
 			break
 		}
@@ -1284,6 +1287,9 @@ func (a *sqlInstanceAdapter) pollForLROCompletion(ctx context.Context, op *api.O
 
 func (a *sqlInstanceAdapter) waitForInstanceRunnable(ctx context.Context) (*api.DatabaseInstance, error) {
 	log := klog.FromContext(ctx)
+	ctx, cancel := context.WithTimeout(ctx, 10*time.Minute)
+	defer cancel()
+
 	pollingBackoff := gax.Backoff{
 		Initial:    2 * time.Second,
 		Max:        time.Minute,
@@ -1294,17 +1300,58 @@ func (a *sqlInstanceAdapter) waitForInstanceRunnable(ctx context.Context) (*api.
 		if err != nil {
 			return nil, fmt.Errorf("getting SQLInstance %s failed: %w", a.desired.Name, err)
 		}
-		if instance.State == "RUNNABLE" {
+		switch instance.State {
+		case "RUNNABLE":
 			return instance, nil
+		case "PENDING_CREATE", "MAINTENANCE", "ONLINE_MAINTENANCE", "SQL_INSTANCE_STATE_UNSPECIFIED", "":
+			log.V(2).Info("waiting for SQLInstance to become RUNNABLE", "instance", a.resourceID, "state", instance.State)
+		default:
+			return nil, fmt.Errorf("SQLInstance %s is in non-runnable state: %s", a.desired.Name, instance.State)
 		}
-		if instance.State == "FAILED" {
-			return nil, fmt.Errorf("SQLInstance %s creation failed (state: %s)", a.desired.Name, instance.State)
-		}
-		log.V(2).Info("waiting for SQLInstance to become RUNNABLE", "instance", a.resourceID, "state", instance.State)
 		if err := gax.Sleep(ctx, pollingBackoff.Pause()); err != nil {
 			return nil, fmt.Errorf("waiting for SQLInstance %s to become RUNNABLE failed: %w", a.desired.Name, err)
 		}
 	}
+}
+
+func (a *sqlInstanceAdapter) listUsersWithRetry(ctx context.Context) (*api.UsersListResponse, error) {
+	log := klog.FromContext(ctx)
+	ctx, cancel := context.WithTimeout(ctx, 2*time.Minute)
+	defer cancel()
+
+	pollingBackoff := gax.Backoff{
+		Initial:    2 * time.Second,
+		Max:        30 * time.Second,
+		Multiplier: 2,
+	}
+	for {
+		users, err := a.sqlUsersClient.List(a.projectID, a.resourceID).Context(ctx).Do()
+		if err == nil {
+			return users, nil
+		}
+		var gerr *googleapi.Error
+		if errors.As(err, &gerr) && isTransientSqlUserListError(gerr) {
+			log.V(2).Info("waiting for SQLInstance users API to become ready", "instance", a.resourceID, "error", gerr.Message)
+			if sleepErr := gax.Sleep(ctx, pollingBackoff.Pause()); sleepErr != nil {
+				return nil, fmt.Errorf("listing SQLInstance %s users failed: %w", a.desired.Name, err)
+			}
+			continue
+		}
+		return nil, fmt.Errorf("listing SQLInstance %s users failed: %w", a.desired.Name, err)
+	}
+}
+
+func isTransientSqlUserListError(gerr *googleapi.Error) bool {
+	if gerr.Code == http.StatusConflict {
+		return true
+	}
+	if gerr.Code == http.StatusBadRequest {
+		msg := strings.ToLower(gerr.Message)
+		if strings.Contains(msg, "not running") || strings.Contains(msg, "in progress") {
+			return true
+		}
+	}
+	return false
 }
 
 func (a *sqlInstanceAdapter) toProto(ctx context.Context, instance *api.DatabaseInstance) (*pb.DatabaseInstance, error) {
