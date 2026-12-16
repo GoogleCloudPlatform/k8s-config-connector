@@ -1,76 +1,61 @@
-596c596
+410c410
 < GET https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?alt=json
 ---
 > GET https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-619c619
+433c433
 < PUT https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?alt=json
 ---
 > PUT https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-628c628
-<     "bucket": "storagebucket-1-${uniqueId}",
----
->     "bucket": "projects/${projectId}/buckets/storagebucket-1-${uniqueId}",
-631c631
+445c445
 <     "maxBytes": 10240,
 ---
 >     "maxBytes": "10240",
-647a648
+461a462
 >   "name": "projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}",
-672c673
-<     "bucket": "storagebucket-1-${uniqueId}",
----
->     "bucket": "projects/${projectId}/buckets/storagebucket-1-${uniqueId}",
-677c678
+491c492
 <     "state": "ACTIVE"
 ---
 >     "state": 1
-700c701
+514c515
 <   "state": "ACTIVE",
 ---
 >   "state": 1,
-706c707
+520c521
 < GET https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?alt=json
 ---
 > GET https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-729c730
+543c544
 < GET https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?alt=json
 ---
 > GET https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-748c749
-<     "bucket": "storagebucket-1-${uniqueId}",
----
->     "bucket": "projects/${projectId}/buckets/storagebucket-1-${uniqueId}",
-753c754
+567c568
 <     "state": "ACTIVE"
 ---
 >     "state": 1
-776c777
+590c591
 <   "state": "ACTIVE",
 ---
 >   "state": 1,
-782c783
+597c598
 < PATCH https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?alt=json&updateMask=cloudStorageConfig%2CackDeadlineSeconds%2CmessageRetentionDuration%2CretainAckedMessages%2CexpirationPolicy%2CdeadLetterPolicy%2CretryPolicy
 ---
 > PATCH https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-789c790,791
-<       "bucket": "storagebucket-2-${uniqueId}",
----
+603a605
 >       "avroConfig": {},
->       "bucket": "projects/${projectId}/buckets/storagebucket-2-${uniqueId}",
-792,794c794,795
+607,609c609,610
 <       "maxBytes": 102400,
 <       "maxDuration": "400s",
 <       "state": "ACTIVE"
 ---
 >       "maxBytes": "102400",
 >       "maxDuration": "400s"
-799a801
+614a616
 >     "enableMessageOrdering": true,
-802a805
+617a620
 >     "filter": "attributes.type = \"key\"",
-807a811
+622a626
 >     "name": "projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}",
-811,812c815,818
+626,627c630,633
 <     }
 <   }
 ---
@@ -78,35 +63,35 @@
 >     "topic": "projects/${projectId}/topics/pubsubtopic-${uniqueId}"
 >   },
 >   "updateMask": "ackDeadlineSeconds,cloudStorageConfig,deadLetterPolicy,expirationPolicy,messageRetentionDuration,retainAckedMessages,retryPolicy"
-828c834
-<     "bucket": "storagebucket-2-${uniqueId}",
----
->     "bucket": "projects/${projectId}/buckets/storagebucket-2-${uniqueId}",
-833c839
+642a649
+>     "avroConfig": {},
+648,649c655
 <     "state": "ACTIVE",
+<     "textConfig": {}
 ---
->     "state": 1,
-860c866
+>     "state": 1
+675c681
 <   "state": "ACTIVE",
 ---
 >   "state": 1,
-866c872
+681c687,688
 < GET https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?alt=json
 ---
+> # Phase: DELETE
 > GET https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-882c888
-<     "bucket": "storagebucket-2-${uniqueId}",
----
->     "bucket": "projects/${projectId}/buckets/storagebucket-2-${uniqueId}",
-887c893
+696a704
+>     "avroConfig": {},
+702,703c710
 <     "state": "ACTIVE",
+<     "textConfig": {}
 ---
->     "state": 1,
-910c916
+>     "state": 1
+725c732
 <   "state": "ACTIVE",
 ---
 >   "state": 1,
-916c922
+731,732c738
+< # Phase: DELETE
 < DELETE https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?alt=json
 ---
 > DELETE https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?%24alt=json%3Benum-encoding%3Dint

@@ -65,6 +65,7 @@ func pubSubSubscriptionFuzzer() fuzztesting.KRMFuzzer {
 	f.Unimplemented_NotYetTriaged(".cloud_storage_config.service_account_email")
 	f.Unimplemented_NotYetTriaged(".cloud_storage_config.max_messages")
 	f.Unimplemented_NotYetTriaged(".cloud_storage_config.avro_config.use_topic_schema")
+	f.Unimplemented_NotYetTriaged(".cloud_storage_config.state")
 
 	f.Unimplemented_NotYetTriaged(".push_config.pubsub_wrapper")
 	f.Unimplemented_NotYetTriaged(".bigtable_config")

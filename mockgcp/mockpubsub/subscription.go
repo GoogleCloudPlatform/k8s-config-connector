@@ -90,6 +90,14 @@ func (s *subscriberService) populateDefaultsForSubscription(obj *pb.Subscription
 	}
 	if obj.CloudStorageConfig != nil {
 		obj.CloudStorageConfig.State = pb.CloudStorageConfig_ACTIVE
+		if obj.CloudStorageConfig.OutputFormat == nil {
+			obj.CloudStorageConfig.OutputFormat = &pb.CloudStorageConfig_TextConfig_{
+				TextConfig: &pb.CloudStorageConfig_TextConfig{},
+			}
+		}
+		if obj.CloudStorageConfig.MaxDuration != nil && int64(obj.AckDeadlineSeconds) < obj.CloudStorageConfig.MaxDuration.Seconds {
+			obj.AckDeadlineSeconds = int32(obj.CloudStorageConfig.MaxDuration.Seconds)
+		}
 	}
 
 	if obj.ExpirationPolicy == nil {
@@ -97,6 +105,12 @@ func (s *subscriberService) populateDefaultsForSubscription(obj *pb.Subscription
 			Ttl: &durationpb.Duration{
 				Seconds: 3600 * 24 * 31,
 			},
+		}
+	}
+
+	if obj.MessageRetentionDuration == nil {
+		obj.MessageRetentionDuration = &durationpb.Duration{
+			Seconds: 604800,
 		}
 	}
 
@@ -164,13 +178,6 @@ func (s *subscriberService) UpdateSubscription(ctx context.Context, req *pb.Upda
 			updated.MessageRetentionDuration = req.GetSubscription().MessageRetentionDuration
 		default:
 			return nil, status.Errorf(codes.InvalidArgument, "update_mask path %q not supported by mock", path)
-		}
-	}
-
-	if updated.CloudStorageConfig != nil {
-		updated.CloudStorageConfig.OutputFormat = &pb.CloudStorageConfig_TextConfig_{}
-		if updated.CloudStorageConfig.MaxDuration != nil && int64(updated.AckDeadlineSeconds) < updated.CloudStorageConfig.MaxDuration.Seconds {
-			updated.AckDeadlineSeconds = int32(updated.CloudStorageConfig.MaxDuration.Seconds)
 		}
 	}
 
