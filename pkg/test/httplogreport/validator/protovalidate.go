@@ -569,6 +569,7 @@ func unmarshalDynamicJSON(reg *descriptorRegistry, msgDesc protoreflect.MessageD
 		"google.cloud.run.v2.Service",
 		"google.cloud.redis.cluster.v1.Cluster",
 		"google.cloud.securityposture.v1.Posture",
+		"google.cloud.securityposture.v1.PostureDeployment",
 		"google.cloud.apihub.v1.Plugin",
 		"google.container.v1beta1.CreateClusterRequest",
 		"google.container.v1beta1.UpdateClusterRequest",

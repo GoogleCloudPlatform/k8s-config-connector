@@ -66,9 +66,9 @@ spec:
               annotations:
                 additionalProperties:
                   type: string
-                description: Optional. User annotations. These attributes can only
-                  be set and used by the user, and not by Google Security Postures.
-                  .
+                description: Optional. Immutable. User annotations. These attributes
+                  can only be set and used by the user, and not by Google Security
+                  Postures. .
                 type: object
               description:
                 description: Optional. User provided description of the PostureDeployment.
@@ -124,8 +124,8 @@ spec:
                   the metadata.name will be used.
                 type: string
               targetResource:
-                description: 'Required. Target resource where the Posture will be
-                  deployed. Currently supported resources are of types: projects/projectNumber,
+                description: 'Required. Immutable. Target resource where the Posture
+                  will be deployed. Currently supported resources are of types: projects/projectNumber,
                   folders/folderNumber, organizations/organizationNumber.'
                 type: string
             required:
