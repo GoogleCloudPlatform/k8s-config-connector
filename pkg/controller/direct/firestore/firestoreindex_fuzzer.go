@@ -33,28 +33,52 @@ func firestoreIndexFuzzer() fuzztesting.KRMFuzzer {
 		FirestoreIndexStatus_v1beta1_FromProto, FirestoreIndexStatus_v1beta1_ToProto,
 	)
 
+	f.FilterSpec = func(in *pb.Index) {
+		for _, field := range in.GetFields() {
+			if x, ok := field.GetValueMode().(*pb.Index_IndexField_ArrayConfig_); ok {
+				// If we specify an ArrayConfig, it should not be the unspecified value.
+				if x.ArrayConfig == pb.Index_IndexField_ARRAY_CONFIG_UNSPECIFIED {
+					x.ArrayConfig = pb.Index_IndexField_CONTAINS
+				}
+			}
+
+			if x, ok := field.GetValueMode().(*pb.Index_IndexField_Order_); ok {
+				// If we specify an order, it should not be the unspecified value.
+				if x.Order == pb.Index_IndexField_ORDER_UNSPECIFIED {
+					x.Order = pb.Index_IndexField_ASCENDING
+				}
+			}
+		}
+	}
+
+	// Field comparison of KRM FirestoreIndexSpec / FirestoreIndexStatus vs Proto:
+	// - apiScope (KRM Spec) maps to api_scope
+	// - queryScope (KRM Spec) maps to query_scope
+	// - fields (KRM Spec) maps to fields
+	//   - fields[].fieldPath maps to fields[].field_path
+	//   - fields[].order maps to fields[].order
+	//   - fields[].arrayConfig maps to fields[].array_config
+	// - database (KRM Spec) is part of resource identity / parent URL
+	// - collection (KRM Spec) is part of resource identity / parent URL
+	// - name (KRM Status) maps to name
+
 	f.SpecField(".query_scope")
 	f.SpecField(".api_scope")
 	f.SpecField(".fields")
+	f.SpecField(".fields[].field_path")
+	f.SpecField(".fields[].order")
+	f.SpecField(".fields[].array_config")
 
 	f.StatusField(".name")
 
-	f.IdentityField(".database")
-	f.IdentityField(".collection")
-
 	f.Unimplemented_NotYetTriaged(".state")
-	f.Unimplemented_NotYetTriaged(".search_index_options")
-	f.Unimplemented_NotYetTriaged(".fields[].order")
-	f.Unimplemented_NotYetTriaged(".fields[].vector_config")
-	f.Unimplemented_NotYetTriaged(".fields[].search_config")
-
-	// We do map array_config, but we can't handle the unspecified value correctly
-	f.Unimplemented_NotYetTriaged(".fields[].array_config")
-
 	f.Unimplemented_NotYetTriaged(".density")
 	f.Unimplemented_NotYetTriaged(".multikey")
 	f.Unimplemented_NotYetTriaged(".shard_count")
 	f.Unimplemented_NotYetTriaged(".unique")
 	f.Unimplemented_NotYetTriaged(".search_index_options")
+	f.Unimplemented_NotYetTriaged(".fields[].vector_config")
+	f.Unimplemented_NotYetTriaged(".fields[].search_config")
+
 	return f
 }
