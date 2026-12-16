@@ -3785,6 +3785,7 @@ PROTO_FILES=(
     ${VERSION_DIR}/google/firestore/*/*.proto
     ${VERSION_DIR}/google/firestore/*/*/*.proto
     ${VERSION_DIR}/google/iam/v1/*.proto
+    ${VERSION_DIR}/google/iam/v1beta/*.proto
     ${VERSION_DIR}/google/iam/admin/v1/*.proto
     ${VERSION_DIR}/google/logging/v2/*.proto
     ${VERSION_DIR}/google/monitoring/v3/*.proto
