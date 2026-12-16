@@ -672,66 +672,6 @@ func NodepoolObservedStateStatus_ToProto(mapCtx *direct.MapContext, in *krm.Node
 	return out
 }
 
-// NodePoolMaintenancePolicy_FromProto maps pb.NodePool_NodePoolMaintenancePolicy to krm.NodePoolMaintenancePolicy.
-func NodePoolMaintenancePolicy_FromProto(mapCtx *direct.MapContext, in *pb.NodePool_NodePoolMaintenancePolicy) *krm.NodePoolMaintenancePolicy {
-	if in == nil {
-		return nil
-	}
-	out := &krm.NodePoolMaintenancePolicy{}
-	out.ExclusionUntilEndOfSupport = NodePoolExclusionUntilEndOfSupport_FromProto(mapCtx, in.GetExclusionUntilEndOfSupport())
-	return out
-}
-
-// NodePoolMaintenancePolicy_ToProto maps krm.NodePoolMaintenancePolicy to pb.NodePool_NodePoolMaintenancePolicy.
-func NodePoolMaintenancePolicy_ToProto(mapCtx *direct.MapContext, in *krm.NodePoolMaintenancePolicy) *pb.NodePool_NodePoolMaintenancePolicy {
-	if in == nil {
-		return nil
-	}
-	out := &pb.NodePool_NodePoolMaintenancePolicy{}
-	out.ExclusionUntilEndOfSupport = NodePoolExclusionUntilEndOfSupport_ToProto(mapCtx, in.ExclusionUntilEndOfSupport)
-	return out
-}
-
-// NodePoolExclusionUntilEndOfSupport_FromProto maps pb.NodePool_ExclusionUntilEndOfSupport to krm.NodePoolExclusionUntilEndOfSupport.
-func NodePoolExclusionUntilEndOfSupport_FromProto(mapCtx *direct.MapContext, in *pb.NodePool_ExclusionUntilEndOfSupport) *krm.NodePoolExclusionUntilEndOfSupport {
-	if in == nil {
-		return nil
-	}
-	out := &krm.NodePoolExclusionUntilEndOfSupport{}
-	out.Enabled = direct.LazyPtr(in.GetEnabled())
-	return out
-}
-
-// NodePoolExclusionUntilEndOfSupport_ToProto maps krm.NodePoolExclusionUntilEndOfSupport to pb.NodePool_ExclusionUntilEndOfSupport.
-func NodePoolExclusionUntilEndOfSupport_ToProto(mapCtx *direct.MapContext, in *krm.NodePoolExclusionUntilEndOfSupport) *pb.NodePool_ExclusionUntilEndOfSupport {
-	if in == nil {
-		return nil
-	}
-	out := &pb.NodePool_ExclusionUntilEndOfSupport{}
-	out.Enabled = direct.ValueOf(in.Enabled)
-	return out
-}
-
-// NodePoolMaintenancePolicyObservedState_FromProto maps pb.NodePool_NodePoolMaintenancePolicy to krm.NodePoolMaintenancePolicyObservedState.
-func NodePoolMaintenancePolicyObservedState_FromProto(mapCtx *direct.MapContext, in *pb.NodePool_NodePoolMaintenancePolicy) *krm.NodePoolMaintenancePolicyObservedState {
-	if in == nil {
-		return nil
-	}
-	out := &krm.NodePoolMaintenancePolicyObservedState{}
-	out.ExclusionUntilEndOfSupport = NodePoolExclusionUntilEndOfSupportObservedState_FromProto(mapCtx, in.GetExclusionUntilEndOfSupport())
-	return out
-}
-
-// NodePoolMaintenancePolicyObservedState_ToProto maps krm.NodePoolMaintenancePolicyObservedState to pb.NodePool_NodePoolMaintenancePolicy.
-func NodePoolMaintenancePolicyObservedState_ToProto(mapCtx *direct.MapContext, in *krm.NodePoolMaintenancePolicyObservedState) *pb.NodePool_NodePoolMaintenancePolicy {
-	if in == nil {
-		return nil
-	}
-	out := &pb.NodePool_NodePoolMaintenancePolicy{}
-	out.ExclusionUntilEndOfSupport = NodePoolExclusionUntilEndOfSupportObservedState_ToProto(mapCtx, in.ExclusionUntilEndOfSupport)
-	return out
-}
-
 // NodePoolExclusionUntilEndOfSupportObservedState_FromProto maps pb.NodePool_ExclusionUntilEndOfSupport to krm.NodePoolExclusionUntilEndOfSupportObservedState.
 func NodePoolExclusionUntilEndOfSupportObservedState_FromProto(mapCtx *direct.MapContext, in *pb.NodePool_ExclusionUntilEndOfSupport) *krm.NodePoolExclusionUntilEndOfSupportObservedState {
 	if in == nil {
@@ -741,18 +681,6 @@ func NodePoolExclusionUntilEndOfSupportObservedState_FromProto(mapCtx *direct.Ma
 	out.Enabled = direct.PtrTo(in.GetEnabled())
 	out.StartTime = direct.StringTimestamp_FromProto(mapCtx, in.GetStartTime())
 	out.EndTime = direct.StringTimestamp_FromProto(mapCtx, in.GetEndTime())
-	return out
-}
-
-// NodePoolExclusionUntilEndOfSupportObservedState_ToProto maps krm.NodePoolExclusionUntilEndOfSupportObservedState to pb.NodePool_ExclusionUntilEndOfSupport.
-func NodePoolExclusionUntilEndOfSupportObservedState_ToProto(mapCtx *direct.MapContext, in *krm.NodePoolExclusionUntilEndOfSupportObservedState) *pb.NodePool_ExclusionUntilEndOfSupport {
-	if in == nil {
-		return nil
-	}
-	out := &pb.NodePool_ExclusionUntilEndOfSupport{}
-	out.Enabled = direct.ValueOf(in.Enabled)
-	out.StartTime = direct.StringTimestamp_ToProto(mapCtx, in.StartTime)
-	out.EndTime = direct.StringTimestamp_ToProto(mapCtx, in.EndTime)
 	return out
 }
 

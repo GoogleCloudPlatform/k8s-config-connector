@@ -507,7 +507,7 @@ func (s *ClusterManagerV1) UpdateNodePool(ctx context.Context, req *pb.UpdateNod
 		}
 		if update.MaintenancePolicy.ExclusionUntilEndOfSupport != nil {
 			if obj.MaintenancePolicy.ExclusionUntilEndOfSupport == nil {
-				obj.MaintenancePolicy.ExclusionUntilEndOfSupport = &pb.NodePool_NodePoolMaintenancePolicy_ExclusionUntilEndOfSupport{}
+				obj.MaintenancePolicy.ExclusionUntilEndOfSupport = &pb.NodePool_ExclusionUntilEndOfSupport{}
 			}
 			obj.MaintenancePolicy.ExclusionUntilEndOfSupport.Enabled = update.MaintenancePolicy.ExclusionUntilEndOfSupport.Enabled
 			now := time.Now()

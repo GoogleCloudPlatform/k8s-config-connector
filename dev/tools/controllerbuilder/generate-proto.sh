@@ -3752,20 +3752,20 @@ for proto_file in ["google/container/v1/cluster_service.proto", "google/containe
     target = "  BestEffortProvisioning best_effort_provisioning = 113;\n}"
     replacement = """  BestEffortProvisioning best_effort_provisioning = 113;
 
+  // ExclusionUntilEndOfSupport defines the maintenance exclusion for the node pool.
+  message ExclusionUntilEndOfSupport {
+    // Optional. Indicates whether the exclusion is enabled.
+    bool enabled = 1 [(google.api.field_behavior) = OPTIONAL];
+
+    // Output only. The start time of the maintenance exclusion.
+    google.protobuf.Timestamp start_time = 2 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+    // Output only. The end time of the maintenance exclusion.
+    google.protobuf.Timestamp end_time = 3 [(google.api.field_behavior) = OUTPUT_ONLY];
+  }
+
   // NodePoolMaintenancePolicy defines the maintenance policy for the node pool.
   message NodePoolMaintenancePolicy {
-    // ExclusionUntilEndOfSupport defines the maintenance exclusion for the node pool.
-    message ExclusionUntilEndOfSupport {
-      // Optional. Indicates whether the exclusion is enabled.
-      bool enabled = 1 [(google.api.field_behavior) = OPTIONAL];
-
-      // Output only. The start time of the maintenance exclusion.
-      google.protobuf.Timestamp start_time = 2 [(google.api.field_behavior) = OUTPUT_ONLY];
-
-      // Output only. The end time of the maintenance exclusion.
-      google.protobuf.Timestamp end_time = 3 [(google.api.field_behavior) = OUTPUT_ONLY];
-    }
-
     // Optional. The exclusion until end of support for the node pool.
     ExclusionUntilEndOfSupport exclusion_until_end_of_support = 1 [(google.api.field_behavior) = OPTIONAL];
   }
