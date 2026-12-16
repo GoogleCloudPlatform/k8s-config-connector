@@ -232,24 +232,6 @@ func resolveTargetFieldValue(r *Resource, tc corekccv1alpha1.TypeConfig) (interf
 				return val, nil
 			}
 		}
-		if key == "email" {
-			if val, exists, _ := unstructured.NestedString(r.Status, "email"); exists && val != "" {
-				return val, nil
-			}
-			if r.Kind == "IAMServiceAccount" {
-				accountID := r.GetName()
-				if resourceID, ok := r.Spec[k8s.ResourceIDFieldName].(string); ok && resourceID != "" {
-					accountID = resourceID
-				}
-				projectID := r.GetNamespace()
-				if p, ok := k8s.GetAnnotation(k8s.ProjectIDAnnotation, &r.Resource); ok && p != "" {
-					projectID = p
-				}
-				if accountID != "" && projectID != "" {
-					return fmt.Sprintf("%s@%s.iam.gserviceaccount.com", accountID, projectID), nil
-				}
-			}
-		}
 	}
 
 	if key == "" || key == "name" {
