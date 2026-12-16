@@ -729,6 +729,53 @@ spec:
                                 More info: https://kubernetes.io/docs/concepts/storage/volumes/#emptydir.'
                               type: string
                           type: object
+                        gcs:
+                          description: Cloud Storage bucket mounted as a volume using
+                            GCSFuse. This feature is only supported in the gen2 execution
+                            environment.
+                          properties:
+                            bucketRef:
+                              description: Cloud Storage Bucket name.
+                              oneOf:
+                              - not:
+                                  required:
+                                  - external
+                                required:
+                                - name
+                              - not:
+                                  anyOf:
+                                  - required:
+                                    - name
+                                  - required:
+                                    - namespace
+                                required:
+                                - external
+                              properties:
+                                external:
+                                  description: 'Allowed value: The `name` field of
+                                    a `StorageBucket` resource.'
+                                  type: string
+                                name:
+                                  description: 'Name of the referent. More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#names'
+                                  type: string
+                                namespace:
+                                  description: 'Namespace of the referent. More info:
+                                    https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces/'
+                                  type: string
+                              type: object
+                            mountOptions:
+                              description: A list of flags to pass to the gcsfuse
+                                command for configuring this volume. Flags should
+                                be passed without leading dashes.
+                              items:
+                                type: string
+                              type: array
+                            readOnly:
+                              description: If true, mount the GCS bucket as read-only.
+                              type: boolean
+                          required:
+                          - bucketRef
+                          type: object
                         name:
                           description: Volume's name.
                           type: string
