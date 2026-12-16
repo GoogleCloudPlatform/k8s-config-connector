@@ -161,6 +161,7 @@ func (s *cloudTasks) CreateQueue(ctx context.Context, req *pb.CreateQueueRequest
 
 	obj := proto.CloneOf(req.Queue)
 	obj.Name = fqn
+	obj.State = pb.Queue_RUNNING
 	if obj.RateLimits == nil {
 		obj.RateLimits = &pb.RateLimits{}
 	}
