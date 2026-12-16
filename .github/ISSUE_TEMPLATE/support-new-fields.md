@@ -10,11 +10,10 @@ type: Feature
 ---
 
 <!--
-Use this template to request missing fields on an EXISTING Direct-controller KCC resource.
-For resources whose default controller is Terraform or DCL (`DefaultController: k8s.ReconcilerTypeTerraform`
-or `k8s.ReconcilerTypeDCL` in `pkg/controller/resourceconfig/static_config.go`), prefer the
-**New Field in Terraform / DCL Controller Workflow** template (`tf-field-workflow.yaml`) so the issue
-runs through triage, grouped implementation, real-GCP audit verification, and backward-compatibility testing.
+Use this template for ad-hoc field requests on an EXISTING KCC resource.
+For automated triage, grouped implementation, real-GCP audit verification, and non-alpha
+upgrade backward-compatibility testing (across Terraform-, DCL-, and Direct-default resources),
+prefer the **New Field Workflow (TF / DCL / Direct)** template (`tf-field-workflow.yaml`).
 
 Overseer picks up issues labeled `overseer` and implements the field by following
 the skill referenced at the bottom of this issue.
