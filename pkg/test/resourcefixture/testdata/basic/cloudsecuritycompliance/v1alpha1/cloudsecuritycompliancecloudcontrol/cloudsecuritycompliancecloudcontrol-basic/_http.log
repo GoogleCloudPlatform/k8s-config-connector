@@ -1,3 +1,4 @@
+# Phase: CREATE
 GET https://cloudsecuritycompliance.googleapis.com/v1/organizations/${organizationID}/locations/global/cloudControls/cloudsecuritycompliancecloudcontrol-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
@@ -16,7 +17,7 @@ X-Xss-Protection: 0
 {
   "error": {
     "code": 404,
-    "message": "Requested entity was not found.",
+    "message": "Resource \"organizations/${organizationID}/locations/global/cloudControls/cloudsecuritycompliancecloudcontrol-${uniqueId}\" was not found",
     "status": "NOT_FOUND"
   }
 }
@@ -32,6 +33,22 @@ X-Goog-Request-Params: parent=organizations%2F${organizationID}%2Flocations%2Fgl
   "description": "Test description",
   "displayName": "Test Control ${uniqueId}",
   "name": "organizations/${organizationID}/locations/global/cloudControls/cloudsecuritycompliancecloudcontrol-${uniqueId}",
+  "rules": [
+    {
+      "celExpression": {
+        "expression": "resource.canIpForward == false",
+        "resourceTypesValues": {
+          "values": [
+            "compute.googleapis.com/Instance"
+          ]
+        }
+      },
+      "description": "VM IP forwarding check",
+      "ruleActionTypes": [
+        2
+      ]
+    }
+  ],
   "severity": 3
 }
 
@@ -48,12 +65,34 @@ X-Xss-Protection: 0
 {
   "description": "Test description",
   "displayName": "Test Control ${uniqueId}",
+  "findingCategory": "Test Control ${uniqueId}",
+  "majorRevisionId": "1",
   "name": "organizations/${organizationID}/locations/global/cloudControls/cloudsecuritycompliancecloudcontrol-${uniqueId}",
-  "severity": 3
+  "rules": [
+    {
+      "celExpression": {
+        "expression": "resource.canIpForward == false",
+        "resourceTypesValues": {
+          "values": [
+            "compute.googleapis.com/Instance"
+          ]
+        }
+      },
+      "description": "VM IP forwarding check",
+      "ruleActionTypes": [
+        2
+      ]
+    }
+  ],
+  "severity": 3,
+  "supportedCloudProviders": [
+    3
+  ]
 }
 
 ---
 
+# Phase: UPDATE
 GET https://cloudsecuritycompliance.googleapis.com/v1/organizations/${organizationID}/locations/global/cloudControls/cloudsecuritycompliancecloudcontrol-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
@@ -70,15 +109,40 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
+  "createTime": "2024-04-01T12:34:56.123456Z",
   "description": "Test description",
   "displayName": "Test Control ${uniqueId}",
+  "findingCategory": "Test Control ${uniqueId}",
+  "majorRevisionId": "1",
   "name": "organizations/${organizationID}/locations/global/cloudControls/cloudsecuritycompliancecloudcontrol-${uniqueId}",
-  "severity": 3
+  "rules": [
+    {
+      "celExpression": {
+        "expression": "resource.canIpForward == false",
+        "resourceTypesValues": {
+          "values": [
+            "compute.googleapis.com/Instance"
+          ]
+        }
+      },
+      "description": "VM IP forwarding check",
+      "ruleActionTypes": [
+        2
+      ]
+    }
+  ],
+  "severity": 3,
+  "supportedCloudProviders": [
+    3
+  ],
+  "supportedEnforcementModes": [
+    2
+  ]
 }
 
 ---
 
-PATCH https://cloudsecuritycompliance.googleapis.com/v1/organizations/${organizationID}/locations/global/cloudControls/cloudsecuritycompliancecloudcontrol-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=description%2CdisplayName%2Cseverity
+PATCH https://cloudsecuritycompliance.googleapis.com/v1/organizations/${organizationID}/locations/global/cloudControls/cloudsecuritycompliancecloudcontrol-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=description%2CdisplayName%2Crules%2Cseverity
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 X-Goog-Request-Params: cloud_control.name=organizations%2F${organizationID}%2Flocations%2Fglobal%2FcloudControls%2Fcloudsecuritycompliancecloudcontrol-${uniqueId}
@@ -86,8 +150,28 @@ X-Goog-Request-Params: cloud_control.name=organizations%2F${organizationID}%2Flo
 {
   "description": "Test description updated",
   "displayName": "Test Control ${uniqueId} Updated",
+  "findingCategory": "Test Control ${uniqueId}",
   "name": "organizations/${organizationID}/locations/global/cloudControls/cloudsecuritycompliancecloudcontrol-${uniqueId}",
-  "severity": 2
+  "rules": [
+    {
+      "celExpression": {
+        "expression": "resource.canIpForward == false",
+        "resourceTypesValues": {
+          "values": [
+            "compute.googleapis.com/Instance"
+          ]
+        }
+      },
+      "description": "VM IP forwarding check updated",
+      "ruleActionTypes": [
+        2
+      ]
+    }
+  ],
+  "severity": 2,
+  "supportedCloudProviders": [
+    3
+  ]
 }
 
 200 OK
@@ -101,14 +185,40 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
+  "createTime": "2024-04-01T12:34:56.123456Z",
   "description": "Test description updated",
   "displayName": "Test Control ${uniqueId} Updated",
+  "findingCategory": "Test Control ${uniqueId}",
+  "majorRevisionId": "2",
   "name": "organizations/${organizationID}/locations/global/cloudControls/cloudsecuritycompliancecloudcontrol-${uniqueId}",
-  "severity": 2
+  "rules": [
+    {
+      "celExpression": {
+        "expression": "resource.canIpForward == false",
+        "resourceTypesValues": {
+          "values": [
+            "compute.googleapis.com/Instance"
+          ]
+        }
+      },
+      "description": "VM IP forwarding check updated",
+      "ruleActionTypes": [
+        2
+      ]
+    }
+  ],
+  "severity": 2,
+  "supportedCloudProviders": [
+    3
+  ],
+  "supportedEnforcementModes": [
+    2
+  ]
 }
 
 ---
 
+# Phase: DELETE
 GET https://cloudsecuritycompliance.googleapis.com/v1/organizations/${organizationID}/locations/global/cloudControls/cloudsecuritycompliancecloudcontrol-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
@@ -125,10 +235,35 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
+  "createTime": "2024-04-01T12:34:56.123456Z",
   "description": "Test description updated",
   "displayName": "Test Control ${uniqueId} Updated",
+  "findingCategory": "Test Control ${uniqueId}",
+  "majorRevisionId": "2",
   "name": "organizations/${organizationID}/locations/global/cloudControls/cloudsecuritycompliancecloudcontrol-${uniqueId}",
-  "severity": 2
+  "rules": [
+    {
+      "celExpression": {
+        "expression": "resource.canIpForward == false",
+        "resourceTypesValues": {
+          "values": [
+            "compute.googleapis.com/Instance"
+          ]
+        }
+      },
+      "description": "VM IP forwarding check updated",
+      "ruleActionTypes": [
+        2
+      ]
+    }
+  ],
+  "severity": 2,
+  "supportedCloudProviders": [
+    3
+  ],
+  "supportedEnforcementModes": [
+    2
+  ]
 }
 
 ---

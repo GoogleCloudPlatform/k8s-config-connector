@@ -15,6 +15,15 @@ spec:
   location: global
   organizationRef:
     external: organizations/${organizationID}
+  rules:
+  - celExpression:
+      expression: resource.canIpForward == false
+      resourceTypesValues:
+        values:
+        - compute.googleapis.com/Instance
+    description: VM IP forwarding check updated
+    ruleActionTypes:
+    - RULE_ACTION_TYPE_DETECTIVE
   severity: HIGH
 status:
   conditions:
@@ -25,4 +34,8 @@ status:
     type: Ready
   externalRef: organizations/${organizationID}/locations/global/cloudControls/cloudsecuritycompliancecloudcontrol-${uniqueId}
   observedGeneration: 2
-  observedState: {}
+  observedState:
+    createTime: "1970-01-01T00:00:00Z"
+    majorRevisionID: 2
+    supportedEnforcementModes:
+    - DETECTIVE
