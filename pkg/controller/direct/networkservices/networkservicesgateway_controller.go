@@ -256,6 +256,11 @@ func compareGateway(ctx context.Context, actual, desired *pb.Gateway) (*structur
 	populateDefaults(maskedActual)
 	populateDefaults(clonedDesired)
 
+	// Preserve server-allocated addresses when unset in spec.
+	if len(clonedDesired.Addresses) == 0 && len(maskedActual.Addresses) > 0 {
+		clonedDesired.Addresses = maskedActual.Addresses
+	}
+
 	diffs, updateMask, err := common.DiffForTopLevelFields(ctx, clonedDesired.ProtoReflect(), maskedActual.ProtoReflect())
 	if err != nil {
 		return nil, nil, err

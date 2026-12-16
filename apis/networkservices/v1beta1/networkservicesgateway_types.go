@@ -15,6 +15,10 @@
 package v1beta1
 
 import (
+	certificatemanagerv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/certificatemanager/v1beta1"
+	computerefs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/compute/refs"
+	computev1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/compute/v1beta1"
+	networksecurityv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/networksecurity/v1alpha1"
 	networksecurityv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/networksecurity/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
@@ -35,12 +39,37 @@ type NetworkServicesGatewaySpec struct {
 	// +kcc:proto:field=google.cloud.networkservices.v1.Gateway.addresses
 	Addresses []string `json:"addresses,omitempty"`
 
+	// Optional. A fully-qualified Certificates URL reference. The proxy presents
+	//  a Certificate (selected based on SNI) when establishing a TLS connection.
+	//  This feature only applies to gateways of type 'SECURE_WEB_GATEWAY'.
+	// +kcc:proto:field=google.cloud.networkservices.v1.Gateway.certificate_urls
+	CertificateRefs []certificatemanagerv1beta1.CertificateManagerCertificateRef `json:"certificateRefs,omitempty"`
+
 	// Optional. A free-text description of the resource. Max length 1024 characters.
 	// +kcc:proto:field=google.cloud.networkservices.v1.Gateway.description
 	Description *string `json:"description,omitempty"`
 
+	// Optional. A fully-qualified GatewaySecurityPolicy URL reference.
+	//  Defines how a server should apply security policy to inbound
+	//  (VM to Proxy) initiated connections.
+	//
+	//  For example:
+	//  `projects/*/locations/*/gatewaySecurityPolicies/swg-policy`.
+	//
+	//  This policy is specific to gateways of type 'SECURE_WEB_GATEWAY'.
+	// +kcc:proto:field=google.cloud.networkservices.v1.Gateway.gateway_security_policy
+	GatewaySecurityPolicyRef *networksecurityv1alpha1.NetworkSecurityGatewaySecurityPolicyRef `json:"gatewaySecurityPolicyRef,omitempty"`
+
 	// Immutable. The location for the resource.
 	Location string `json:"location"`
+
+	// Immutable. Optional. The relative resource name identifying the VPC network that is
+	//  using this configuration. For example:
+	//  `projects/*/global/networks/network-1`.
+	//
+	//  Currently, this field is specific to gateways of type 'SECURE_WEB_GATEWAY'.
+	// +kcc:proto:field=google.cloud.networkservices.v1.Gateway.network
+	NetworkRef *computerefs.ComputeNetworkRef `json:"networkRef,omitempty"`
 
 	// Required. One or more ports that the Gateway must receive traffic on. The proxy binds to the ports specified. Gateway listen on 0.0.0.0 on the ports specified below.
 	// +kcc:proto:field=google.cloud.networkservices.v1.Gateway.ports
@@ -52,6 +81,13 @@ type NetworkServicesGatewaySpec struct {
 	// Immutable. Optional. The name of the resource. Used for creation and acquisition. When unset, the value of `metadata.name` is used as the default.
 	ResourceID *string `json:"resourceID,omitempty"`
 
+	// Immutable. Optional. The routing mode of the Gateway.
+	//  This field is configurable only for gateways of type SECURE_WEB_GATEWAY.
+	//  This field is required for gateways of type SECURE_WEB_GATEWAY.
+	//  Possible values are: * EXPLICIT_ROUTING_MODE * NEXT_HOP_ROUTING_MODE
+	// +kcc:proto:field=google.cloud.networkservices.v1.Gateway.routing_mode
+	RoutingMode *string `json:"routingMode,omitempty"`
+
 	// Immutable. Required. Immutable. Scope determines how configuration across multiple Gateway instances are merged. The configuration for multiple Gateway instances with the same scope will be merged as presented as a single coniguration to the proxy/load balancer. Max length 64 characters. Scope should start with a letter and can only have letters, numbers, hyphens.
 	// +kcc:proto:field=google.cloud.networkservices.v1.Gateway.scope
 	Scope string `json:"scope"`
@@ -59,6 +95,14 @@ type NetworkServicesGatewaySpec struct {
 	// Optional. A fully-qualified ServerTLSPolicy URL reference. Specifies how TLS traffic is terminated. If empty, TLS termination is disabled.
 	// +kcc:proto:field=google.cloud.networkservices.v1.Gateway.server_tls_policy
 	ServerTlsPolicyRef *networksecurityv1beta1.NetworkSecurityServerTLSPolicyRef `json:"serverTlsPolicyRef,omitempty"`
+
+	// Immutable. Optional. The relative resource name identifying the subnetwork in which
+	//  this SWG is allocated. For example:
+	//  `projects/*/regions/us-central1/subnetworks/network-1`
+	//
+	//  Currently, this field is specific to gateways of type 'SECURE_WEB_GATEWAY".
+	// +kcc:proto:field=google.cloud.networkservices.v1.Gateway.subnetwork
+	SubnetworkRef *computev1beta1.ComputeSubnetworkRef `json:"subnetworkRef,omitempty"`
 
 	// Immutable. Immutable. The type of the customer managed gateway. Possible values: TYPE_UNSPECIFIED, OPEN_MESH, SECURE_WEB_GATEWAY
 	// +kcc:proto:field=google.cloud.networkservices.v1.Gateway.type

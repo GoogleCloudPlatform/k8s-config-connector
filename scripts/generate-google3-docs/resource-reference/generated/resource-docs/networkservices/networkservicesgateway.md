@@ -58,8 +58,20 @@ title: "NetworkServicesGateway"
 ```yaml
 addresses:
 - string
+certificateRefs:
+- external: string
+  name: string
+  namespace: string
 description: string
+gatewaySecurityPolicyRef:
+  external: string
+  name: string
+  namespace: string
 location: string
+networkRef:
+  external: string
+  name: string
+  namespace: string
 ports:
 - integer
 projectRef:
@@ -67,8 +79,13 @@ projectRef:
   name: string
   namespace: string
 resourceID: string
+routingMode: string
 scope: string
 serverTlsPolicyRef:
+  external: string
+  name: string
+  namespace: string
+subnetworkRef:
   external: string
   name: string
   namespace: string
@@ -109,6 +126,56 @@ type: string
     </tr>
     <tr>
         <td>
+            <p><code>certificateRefs</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">list (object)</code></p>
+            <p>Optional. A fully-qualified Certificates URL reference. The proxy presents a Certificate (selected based on SNI) when establishing a TLS connection. This feature only applies to gateways of type 'SECURE_WEB_GATEWAY'.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>certificateRefs[]</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>CertificateManagerCertificateRef is a reference to a CertificateManagerCertificate.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>certificateRefs[].external</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>A reference to an externally managed CertificateManagerCertificate resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/certificates/{{certificateID}}".</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>certificateRefs[].name</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>The name of a CertificateManagerCertificate resource.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>certificateRefs[].namespace</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>The namespace of a CertificateManagerCertificate resource.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
             <p><code>description</code></p>
             <p><i>Optional</i></p>
         </td>
@@ -119,12 +186,103 @@ type: string
     </tr>
     <tr>
         <td>
+            <p><code>gatewaySecurityPolicyRef</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>Optional. A fully-qualified GatewaySecurityPolicy URL reference.
+ Defines how a server should apply security policy to inbound
+ (VM to Proxy) initiated connections.
+
+ For example:
+ `projects/*/locations/*/gatewaySecurityPolicies/swg-policy`.
+
+ This policy is specific to gateways of type 'SECURE_WEB_GATEWAY'.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>gatewaySecurityPolicyRef.external</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>A reference to an externally managed NetworkSecurityGatewaySecurityPolicy resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/gatewaySecurityPolicies/{{gatewaySecurityPolicy}}".</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>gatewaySecurityPolicyRef.name</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>The name of a NetworkSecurityGatewaySecurityPolicy resource.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>gatewaySecurityPolicyRef.namespace</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>The namespace of a NetworkSecurityGatewaySecurityPolicy resource.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
             <p><code>location</code></p>
             <p><i>Required</i></p>
         </td>
         <td>
             <p><code class="apitype">string</code></p>
             <p>Immutable. The location for the resource.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>networkRef</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>Immutable. Optional. The relative resource name identifying the VPC network that is
+ using this configuration. For example:
+ `projects/*/global/networks/network-1`.
+
+ Currently, this field is specific to gateways of type 'SECURE_WEB_GATEWAY'.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>networkRef.external</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>A reference to an externally managed ComputeNetwork resource. Should be in the format "projects/{{projectID}}/global/networks/{{networkID}}".</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>networkRef.name</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>The name of a ComputeNetwork resource.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>networkRef.namespace</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>The namespace of a ComputeNetwork resource.</p>
         </td>
     </tr>
     <tr>
@@ -199,6 +357,16 @@ type: string
     </tr>
     <tr>
         <td>
+            <p><code>routingMode</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Immutable. Optional. The routing mode of the Gateway. This field is configurable only for gateways of type SECURE_WEB_GATEWAY. This field is required for gateways of type SECURE_WEB_GATEWAY. Possible values are: * EXPLICIT_ROUTING_MODE * NEXT_HOP_ROUTING_MODE</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
             <p><code>scope</code></p>
             <p><i>Required</i></p>
         </td>
@@ -245,6 +413,50 @@ type: string
         <td>
             <p><code class="apitype">string</code></p>
             <p>The namespace of a NetworkSecurityServerTLSPolicy resource.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>subnetworkRef</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>Immutable. Optional. The relative resource name identifying the subnetwork in which
+ this SWG is allocated. For example:
+ `projects/*/regions/us-central1/subnetworks/network-1`
+
+ Currently, this field is specific to gateways of type 'SECURE_WEB_GATEWAY".</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>subnetworkRef.external</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>A reference to an externally managed ComputeSubnetwork resource. Should be in the format "projects/{{projectID}}/regions/{{region}}/subnetworks/{{subnetworkID}}".</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>subnetworkRef.name</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>The name of a ComputeSubnetwork resource.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>subnetworkRef.namespace</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>The namespace of a ComputeSubnetwork resource.</p>
         </td>
     </tr>
     <tr>

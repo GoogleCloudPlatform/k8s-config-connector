@@ -94,6 +94,9 @@ func (s *NetworkServicesServer) CreateGateway(ctx context.Context, req *pb.Creat
 	obj.CreateTime = timestamppb.New(now)
 	obj.UpdateTime = timestamppb.New(now)
 	obj.SelfLink = buildSelfLink(ctx, fqn)
+	if len(obj.Addresses) == 0 && obj.Type == pb.Gateway_SECURE_WEB_GATEWAY {
+		obj.Addresses = []string{"10.0.0.2"}
+	}
 
 	if err := s.storage.Create(ctx, fqn, obj); err != nil {
 		return nil, err
@@ -163,6 +166,12 @@ func (s *NetworkServicesServer) UpdateGateway(ctx context.Context, req *pb.Updat
 				obj.Type = req.GetGateway().GetType()
 			case "scope":
 				obj.Scope = req.GetGateway().GetScope()
+			case "gateway_security_policy", "gatewaySecurityPolicy":
+				obj.GatewaySecurityPolicy = req.GetGateway().GetGatewaySecurityPolicy()
+			case "certificate_urls", "certificateUrls":
+				obj.CertificateUrls = req.GetGateway().GetCertificateUrls()
+			case "routing_mode", "routingMode":
+				obj.RoutingMode = req.GetGateway().GetRoutingMode()
 			default:
 				return nil, status.Errorf(codes.InvalidArgument, "update_mask path %q not valid", path)
 			}
