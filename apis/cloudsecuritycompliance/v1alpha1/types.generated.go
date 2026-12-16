@@ -343,13 +343,13 @@ type FrameworkDeploymentReference struct {
 }
 */
 
+/* found existing non-generated go type "FrameworkReference", skipping
+
 // +kcc:proto=google.cloud.cloudsecuritycompliance.v1.FrameworkReference
 type FrameworkReference struct {
 	// Required. In the format:
 	//  organizations/{org}/locations/{location}/frameworks/{framework}
-	// +kcc:guess=possible-reference target=CloudSecurityComplianceFramework
 	// +kcc:proto:field=google.cloud.cloudsecuritycompliance.v1.FrameworkReference.framework
-	// +required
 	Framework *string `json:"framework,omitempty"`
 
 	// Optional. Major revision id of the framework. If not specified, corresponds
@@ -357,6 +357,7 @@ type FrameworkReference struct {
 	// +kcc:proto:field=google.cloud.cloudsecuritycompliance.v1.FrameworkReference.major_revision_id
 	MajorRevisionID *int64 `json:"majorRevisionID,omitempty"`
 }
+*/
 
 // +kcc:proto=google.cloud.cloudsecuritycompliance.v1.IntRange
 type IntRange struct {
@@ -937,6 +938,8 @@ type FrameworkDeploymentObservedState struct {
 }
 */
 
+/* found existing non-generated go type "FrameworkDeploymentReferenceObservedState", skipping
+
 // +kcc:observedstate:proto=google.cloud.cloudsecuritycompliance.v1.FrameworkDeploymentReference
 type FrameworkDeploymentReferenceObservedState struct {
 	// Output only. The name of the framework. The format is:
@@ -951,12 +954,13 @@ type FrameworkDeploymentReferenceObservedState struct {
 	//    major_revision_id: 1
 	//  }
 	// +kcc:proto:field=google.cloud.cloudsecuritycompliance.v1.FrameworkDeploymentReference.framework_reference
-	FrameworkReference *FrameworkReferenceObservedState `json:"frameworkReference,omitempty"`
+	FrameworkReference *FrameworkReference `json:"frameworkReference,omitempty"`
 
 	// Optional. The display name of the framework.
 	// +kcc:proto:field=google.cloud.cloudsecuritycompliance.v1.FrameworkDeploymentReference.framework_display_name
 	FrameworkDisplayName *string `json:"frameworkDisplayName,omitempty"`
 }
+*/
 
 // +kcc:observedstate:proto=google.cloud.cloudsecuritycompliance.v1.FrameworkReference
 type FrameworkReferenceObservedState struct {

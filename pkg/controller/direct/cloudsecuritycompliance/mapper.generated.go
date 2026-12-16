@@ -356,6 +356,7 @@ func CloudSecurityComplianceFrameworkDeploymentObservedState_FromProto(mapCtx *d
 	out.CcDeployments = direct.Slice_FromProto(mapCtx, in.CcDeployments, CloudControlDeploymentObservedState_FromProto)
 	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
 	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
+	out.Etag = direct.LazyPtr(in.GetEtag())
 	out.CcGroupDeployments = direct.Slice_FromProto(mapCtx, in.CcGroupDeployments, CloudControlGroupDeploymentObservedState_FromProto)
 	out.TargetResourceDisplayName = direct.LazyPtr(in.GetTargetResourceDisplayName())
 	out.CloudControlDeploymentReferences = direct.Slice_FromProto(mapCtx, in.CloudControlDeploymentReferences, CloudControlDeploymentReferenceObservedState_FromProto)
@@ -377,6 +378,7 @@ found existing non-generated mapping function "CloudSecurityComplianceFrameworkD
 		out.CcDeployments = direct.Slice_ToProto(mapCtx, in.CcDeployments, CloudControlDeploymentObservedState_ToProto)
 		out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
 		out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
+		out.Etag = direct.ValueOf(in.Etag)
 		out.CcGroupDeployments = direct.Slice_ToProto(mapCtx, in.CcGroupDeployments, CloudControlGroupDeploymentObservedState_ToProto)
 		out.TargetResourceDisplayName = direct.ValueOf(in.TargetResourceDisplayName)
 		out.CloudControlDeploymentReferences = direct.Slice_ToProto(mapCtx, in.CloudControlDeploymentReferences, CloudControlDeploymentReferenceObservedState_ToProto)
@@ -393,7 +395,6 @@ func CloudSecurityComplianceFrameworkDeploymentSpec_FromProto(mapCtx *direct.Map
 	out.Framework = FrameworkReference_FromProto(mapCtx, in.GetFramework())
 	out.Description = direct.LazyPtr(in.GetDescription())
 	out.CloudControlMetadata = direct.Slice_FromProto(mapCtx, in.CloudControlMetadata, CloudControlMetadata_FromProto)
-	out.Etag = direct.LazyPtr(in.GetEtag())
 	return out
 }
 func CloudSecurityComplianceFrameworkDeploymentSpec_ToProto(mapCtx *direct.MapContext, in *krm.CloudSecurityComplianceFrameworkDeploymentSpec) *pb.FrameworkDeployment {
@@ -406,7 +407,6 @@ func CloudSecurityComplianceFrameworkDeploymentSpec_ToProto(mapCtx *direct.MapCo
 	out.Framework = FrameworkReference_ToProto(mapCtx, in.Framework)
 	out.Description = direct.ValueOf(in.Description)
 	out.CloudControlMetadata = direct.Slice_ToProto(mapCtx, in.CloudControlMetadata, CloudControlMetadata_ToProto)
-	out.Etag = direct.ValueOf(in.Etag)
 	return out
 }
 
@@ -536,7 +536,9 @@ func FrameworkReference_FromProto(mapCtx *direct.MapContext, in *pb.FrameworkRef
 		return nil
 	}
 	out := &krm.FrameworkReference{}
-	out.Framework = direct.LazyPtr(in.GetFramework())
+	if in.GetFramework() != "" {
+		out.FrameworkRef = &krm.CloudSecurityComplianceFrameworkRef{External: in.GetFramework()}
+	}
 	out.MajorRevisionID = in.MajorRevisionId
 	return out
 }
@@ -545,7 +547,9 @@ func FrameworkReference_ToProto(mapCtx *direct.MapContext, in *krm.FrameworkRefe
 		return nil
 	}
 	out := &pb.FrameworkReference{}
-	out.Framework = direct.ValueOf(in.Framework)
+	if in.FrameworkRef != nil {
+		out.Framework = in.FrameworkRef.External
+	}
 	out.MajorRevisionId = in.MajorRevisionID
 	return out
 }

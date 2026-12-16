@@ -29,13 +29,13 @@ import (
 
 func TestCloudSecurityComplianceFrameworkDeploymentIdentity_Conformance(t *testing.T) {
 	identity.AssertConformance(t, identity.ConformanceCase[CloudSecurityComplianceFrameworkDeploymentIdentity]{
-		SampleExternal: "organizations/123456789/locations/us-central1/frameworkDeployments/my-framework-deployment",
+		SampleExternal: "organizations/123456789/locations/us-central1/frameworkDeployments/my-frameworkdeployment",
 		WantHost:       "cloudsecuritycompliance.googleapis.com",
 		WantParent:     "organizations/123456789/locations/us-central1",
 		WantIdentity: &CloudSecurityComplianceFrameworkDeploymentIdentity{
 			Organization:        "123456789",
 			Location:            "us-central1",
-			FrameworkDeployment: "my-framework-deployment",
+			FrameworkDeployment: "my-frameworkdeployment",
 		},
 		Ref: &CloudSecurityComplianceFrameworkDeploymentRef{},
 	})

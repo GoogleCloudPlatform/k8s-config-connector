@@ -135,26 +135,46 @@ spec:
               description:
                 description: Optional. User provided description of the deployment
                 type: string
-              etag:
-                description: Optional. To prevent concurrent updates from overwriting
-                  each other, always provide the `etag` when you update a CustomComplianceFramework.
-                  You can also provide the `etag` when you delete a CustomComplianceFramework,
-                  to help ensure that you're deleting the intended version of the
-                  CustomComplianceFramework.
-                type: string
               framework:
                 description: Required. Framework resource reference
                 properties:
-                  framework:
+                  frameworkRef:
                     description: 'Required. In the format: organizations/{org}/locations/{location}/frameworks/{framework}'
-                    type: string
+                    oneOf:
+                    - not:
+                        required:
+                        - external
+                      required:
+                      - name
+                    - not:
+                        anyOf:
+                        - required:
+                          - name
+                        - required:
+                          - namespace
+                      required:
+                      - external
+                    properties:
+                      external:
+                        description: A reference to an externally managed CloudSecurityComplianceFramework
+                          resource. Should be in the format "organizations/{{organizationID}}/locations/{{location}}/frameworks/{{frameworkID}}".
+                        type: string
+                      name:
+                        description: The name of a CloudSecurityComplianceFramework
+                          resource.
+                        type: string
+                      namespace:
+                        description: The namespace of a CloudSecurityComplianceFramework
+                          resource.
+                        type: string
+                    type: object
                   majorRevisionID:
                     description: Optional. Major revision id of the framework. If
                       not specified, corresponds to the latest revision of the framework.
                     format: int64
                     type: integer
                 required:
-                - framework
+                - frameworkRef
                 type: object
               location:
                 description: The location of this resource.
@@ -1225,6 +1245,13 @@ spec:
                     type: string
                   deploymentState:
                     description: Output only. State of the deployment
+                    type: string
+                  etag:
+                    description: Optional. To prevent concurrent updates from overwriting
+                      each other, always provide the `etag` when you update a FrameworkDeployment.
+                      You can also provide the `etag` when you delete a FrameworkDeployment,
+                      to help ensure that you're deleting the intended version of
+                      the FrameworkDeployment.
                     type: string
                   targetResourceDisplayName:
                     description: Output only. The display name of the target resource.

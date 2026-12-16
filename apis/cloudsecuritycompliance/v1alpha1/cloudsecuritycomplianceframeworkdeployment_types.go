@@ -15,8 +15,6 @@
 // API sources for CloudSecurityComplianceFrameworkDeployment, recorded by generate-types:
 // +kcc:source:proto=https://github.com/googleapis/googleapis/blob/1765b559c42386788ff0c6412491277b4791107a/google/cloud/cloudsecuritycompliance/v1/deployment.proto
 // +kcc:source:service-docs=https://cloud.google.com/security-command-center/docs/compliance-manager-overview
-// +kcc:guess=source-link reason=verify-resource-docs-link
-// +kcc:source:resource-docs=https://docs.cloud.google.com/security-command-center/docs/reference/rest/v1/organizations.locations.frameworkDeployments
 
 package v1alpha1
 
@@ -60,14 +58,6 @@ type CloudSecurityComplianceFrameworkDeploymentSpec struct {
 	// +kcc:proto:field=google.cloud.cloudsecuritycompliance.v1.FrameworkDeployment.cloud_control_metadata
 	// +required
 	CloudControlMetadata []CloudControlMetadata `json:"cloudControlMetadata,omitempty"`
-
-	// Optional. To prevent concurrent updates from overwriting each other, always
-	//  provide the `etag` when you update a CustomComplianceFramework. You can
-	//  also provide the `etag` when you delete a CustomComplianceFramework, to
-	//  help ensure that you're deleting the intended version of the
-	//  CustomComplianceFramework.
-	// +kcc:proto:field=google.cloud.cloudsecuritycompliance.v1.FrameworkDeployment.etag
-	Etag *string `json:"etag,omitempty"`
 }
 
 // CloudSecurityComplianceFrameworkDeploymentStatus defines the config connector machine state of CloudSecurityComplianceFrameworkDeployment
@@ -138,6 +128,14 @@ type CloudSecurityComplianceFrameworkDeploymentObservedState struct {
 	//   }
 	// +kcc:proto:field=google.cloud.cloudsecuritycompliance.v1.FrameworkDeployment.cloud_control_deployment_references
 	CloudControlDeploymentReferences []CloudControlDeploymentReferenceObservedState `json:"cloudControlDeploymentReferences,omitempty"`
+
+	// Optional. To prevent concurrent updates from overwriting each other, always
+	//  provide the `etag` when you update a FrameworkDeployment. You can
+	//  also provide the `etag` when you delete a FrameworkDeployment, to
+	//  help ensure that you're deleting the intended version of the
+	//  FrameworkDeployment.
+	// +kcc:proto:field=google.cloud.cloudsecuritycompliance.v1.FrameworkDeployment.etag
+	Etag *string `json:"etag,omitempty"`
 }
 
 // +genclient
@@ -172,6 +170,41 @@ type CloudSecurityComplianceFrameworkDeploymentList struct {
 
 func init() {
 	SchemeBuilder.Register(&CloudSecurityComplianceFrameworkDeployment{}, &CloudSecurityComplianceFrameworkDeploymentList{})
+}
+
+// +kcc:proto=google.cloud.cloudsecuritycompliance.v1.FrameworkReference
+type FrameworkReference struct {
+	// Required. In the format:
+	//  organizations/{org}/locations/{location}/frameworks/{framework}
+	// +kcc:proto:field=google.cloud.cloudsecuritycompliance.v1.FrameworkReference.framework
+	// +required
+	FrameworkRef *CloudSecurityComplianceFrameworkRef `json:"frameworkRef,omitempty"`
+
+	// Optional. Major revision id of the framework. If not specified, corresponds
+	//  to the latest revision of the framework.
+	// +kcc:proto:field=google.cloud.cloudsecuritycompliance.v1.FrameworkReference.major_revision_id
+	MajorRevisionID *int64 `json:"majorRevisionID,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.cloudsecuritycompliance.v1.FrameworkDeploymentReference
+type FrameworkDeploymentReferenceObservedState struct {
+	// Output only. The name of the framework. The format is:
+	//  organizations/{org}/locations/{location}/frameworkDeployments/{framework_deployment_id}
+	// +kcc:proto:field=google.cloud.cloudsecuritycompliance.v1.FrameworkDeploymentReference.framework_deployment
+	FrameworkDeployment *string `json:"frameworkDeployment,omitempty"`
+
+	// Optional. The reference to the framework that this deployment is for.
+	//  Example: {
+	//    framework:
+	//    "organizations/{org}/locations/{location}/frameworks/{framework}",
+	//    major_revision_id: 1
+	//  }
+	// +kcc:proto:field=google.cloud.cloudsecuritycompliance.v1.FrameworkDeploymentReference.framework_reference
+	FrameworkReference *FrameworkReferenceObservedState `json:"frameworkReference,omitempty"`
+
+	// Optional. The display name of the framework.
+	// +kcc:proto:field=google.cloud.cloudsecuritycompliance.v1.FrameworkDeploymentReference.framework_display_name
+	FrameworkDisplayName *string `json:"frameworkDisplayName,omitempty"`
 }
 
 // +kcc:observedstate:proto=google.cloud.cloudsecuritycompliance.v1.ParamValue

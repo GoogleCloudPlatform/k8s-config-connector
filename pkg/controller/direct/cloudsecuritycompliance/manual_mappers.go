@@ -117,6 +117,7 @@ func CloudSecurityComplianceFrameworkDeploymentObservedState_FromProto(mapCtx *d
 	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
 	out.TargetResourceDisplayName = direct.LazyPtr(in.GetTargetResourceDisplayName())
 	out.CloudControlDeploymentReferences = direct.Slice_FromProto(mapCtx, in.CloudControlDeploymentReferences, CloudControlDeploymentReferenceObservedState_FromProto)
+	out.Etag = direct.LazyPtr(in.GetEtag())
 	return out
 }
 
@@ -131,6 +132,7 @@ func CloudSecurityComplianceFrameworkDeploymentObservedState_ToProto(mapCtx *dir
 	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
 	out.TargetResourceDisplayName = direct.ValueOf(in.TargetResourceDisplayName)
 	out.CloudControlDeploymentReferences = direct.Slice_ToProto(mapCtx, in.CloudControlDeploymentReferences, CloudControlDeploymentReferenceObservedState_ToProto)
+	out.Etag = direct.ValueOf(in.Etag)
 	return out
 }
 
