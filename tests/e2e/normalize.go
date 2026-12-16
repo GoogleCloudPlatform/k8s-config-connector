@@ -630,6 +630,30 @@ func buildKRMNormalizer(t *testing.T, u *unstructured.Unstructured, project test
 	visitor.replacePaths[".response.pubsubTopic"] = "projects/${projectId}/topics/eventarc-channel-us-central1-eventarcchannel-minimal-${uniqueId}-123"
 	visitor.replacePaths[".status.observedState.pubsubTopic"] = "projects/${projectId}/topics/eventarc-channel-us-central1-eventarcchannel-minimal-${uniqueId}-123"
 
+	// Specific to IAPSettings
+	// Works around mockgcp/mockcompute/normalize.go globally replacing the backend service name
+	// with ${backendServiceID}. This relies on tests/e2e/unified_test.go calling buildKRMNormalizer
+	// before serviceReplacements.VisitUnstructured(u), allowing expectedName to be captured
+	// from spec before serviceReplacements clobbers it.
+	if u.GetKind() == "IAPSettings" {
+		serviceRefName, _, _ := unstructured.NestedString(u.Object, "spec", "computeServiceRef", "serviceRef", "name")
+		if serviceRefName != "" {
+			expectedName := serviceRefName
+			if uniqueID != "" {
+				expectedName = strings.ReplaceAll(serviceRefName, uniqueID, "${uniqueId}")
+			}
+			visitor.stringTransforms = append(visitor.stringTransforms, func(path string, s string) string {
+				if path == ".spec.computeServiceRef.serviceRef.name" {
+					return expectedName
+				}
+				if path == ".status.externalRef" && strings.Contains(s, "/services/${backendServiceID}") {
+					return strings.ReplaceAll(s, "/services/${backendServiceID}", "/services/"+expectedName)
+				}
+				return s
+			})
+		}
+	}
+
 	// Specific to WorflowsWorkflow
 	visitor.replacePaths[".status.observedState.revisionId"] = "revision-id-placeholder"
 	visitor.replacePaths[".status.observedState.revisionCreateTime"] = mockgcpregistry.PlaceholderTimestamp
@@ -734,9 +758,11 @@ func buildKRMNormalizer(t *testing.T, u *unstructured.Unstructured, project test
 		return strings.ReplaceAll(s, fmt.Sprintf("%d", project.ProjectNumber), "${projectNumber}")
 	})
 
-	visitor.stringTransforms = append(visitor.stringTransforms, func(path string, s string) string {
-		return strings.ReplaceAll(s, uniqueID, "${uniqueId}")
-	})
+	if uniqueID != "" {
+		visitor.stringTransforms = append(visitor.stringTransforms, func(path string, s string) string {
+			return strings.ReplaceAll(s, uniqueID, "${uniqueId}")
+		})
+	}
 
 	// TODO: Only for some objects?
 	visitor.stringTransforms = append(visitor.stringTransforms, func(path string, s string) string {
