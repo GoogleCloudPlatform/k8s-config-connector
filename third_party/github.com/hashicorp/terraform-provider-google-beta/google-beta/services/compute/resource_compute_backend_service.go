@@ -23,6 +23,7 @@ import (
 	"log"
 	"reflect"
 	"regexp"
+	"strings"
 	"time"
 
 	"github.com/hashicorp/errwrap"
@@ -4510,7 +4511,14 @@ func expandComputeBackendServiceSecurityPolicy(v interface{}, d tpgresource.Terr
 }
 
 func expandComputeBackendServiceServiceLbPolicy(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
-	return v, nil
+	if v == nil || v == "" {
+		return nil, nil
+	}
+	s := v.(string)
+	if !strings.HasPrefix(s, "//networkservices.googleapis.com/") {
+		s = "//networkservices.googleapis.com/" + strings.TrimPrefix(s, "/")
+	}
+	return s, nil
 }
 
 func expandComputeBackendServiceEdgeSecurityPolicy(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {

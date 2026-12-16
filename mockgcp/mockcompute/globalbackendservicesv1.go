@@ -116,6 +116,7 @@ func (s *GlobalBackendServicesV1) Update(ctx context.Context, req *pb.UpdateBack
 		s.populateBackendServiceDefaults(ctx, obj)
 	} else if reqResource.ServiceLbPolicy != nil || obj.ServiceLbPolicy != nil {
 		proto.Merge(obj, reqResource)
+		s.populateBackendServiceDefaults(ctx, obj)
 		if obj.Iap != nil {
 			obj.Iap.Oauth2ClientSecret = nil
 		}

@@ -15,22 +15,23 @@
 - **Unset Behavior**:
   - `stack_type` is marked `Computed: true, Optional: true` in the Terraform provider schema, and in GCP Compute API, subnetworks cannot transition from `IPV6_ONLY` to other stack types once created. Removing `spec.stackType` from KRM configuration is a no-op preserving live state.
 
-### [2026-12-14] TF Field: Add serviceLbPolicy to ComputeBackendService
-- **Context**: Added `serviceLbPolicy` field to `ComputeBackendService` (issue #18378, addresses #6975) under `compute.cnrm.cloud.google.com/v1beta1`.
+### [2026-12-14] TF Field: Add serviceLbPolicyRef to ComputeBackendService
+- **Context**: Added `serviceLbPolicyRef` field to `ComputeBackendService` (issue #18378, addresses #6975) under `compute.cnrm.cloud.google.com/v1beta1`, referencing `NetworkServicesServiceLBPolicy`.
 - **Terraform Provider & Controller Details**:
   - `ComputeBackendService` is managed by the Terraform controller (`k8s.ReconcilerTypeTerraform`).
-  - Added `service_lb_policy` schema definition, expander (`expandComputeBackendServiceServiceLbPolicy`), flattener (`flattenComputeBackendServiceServiceLbPolicy`), and Create/Read/Update handling in `third_party/github.com/hashicorp/terraform-provider-google-beta/google-beta/services/compute/resource_compute_backend_service.go`.
-  - Added `ServiceLbPolicy *string` with proto tag `google.cloud.compute.v1.BackendService.service_lb_policy` to `apis/compute/v1beta1/computebackendservice_types.go` and `pkg/clients/generated/apis/compute/v1beta1/computebackendservice_types.go`.
-  - `apis/compute/generate.sh` regenerated mappers (`mapper.generated.go`), deepcopy, and CRD schema.
-  - Regenerated resource reference documentation with `make resource-docs`.
+  - Added `service_lb_policy` schema definition, expander (`expandComputeBackendServiceServiceLbPolicy`), flattener (`flattenComputeBackendServiceServiceLbPolicy`), and Create/Read/Update handling in `third_party/github.com/hashicorp/terraform-provider-google-beta/google-beta/services/compute/resource_compute_backend_service.go`. In the expander, guaranteed canonical `//networkservices.googleapis.com/` prefix formatting.
+  - Defined `service_lb_policy` under `resourceReferences` in `config/servicemappings/compute.yaml` as `serviceLbPolicyRef`, targeting `NetworkServicesServiceLBPolicy` (`v1alpha1`, `networkservices.cnrm.cloud.google.com`) with `targetField: self_link` and `valueTemplate: "//networkservices.googleapis.com/{{value}}"`.
+  - Modeled `NetworkServicesServiceLBPolicyRef` in `apis/compute/v1beta1/computebackendservice_types.go` locally to prevent the circular import cycle (`apis/compute/v1beta1` -> `apis/networkservices/v1alpha1` -> `apis/compute/v1beta1`).
+  - Updated handwritten mappers `ComputeBackendServiceSpec_v1beta1_ToProto` and `ComputeBackendServiceSpec_v1beta1_FromProto` in `pkg/controller/direct/compute/mappers.go`.
+  - Regenerated mappers (`mapper.generated.go`), deepcopy, CRD schema, and resource reference documentation with `make resource-docs`.
 - **E2E Testing & Verification**:
-  - Created new E2E test fixture `pkg/test/resourcefixture/testdata/basic/compute/v1beta1/computebackendservice/globalcomputebackendserviceservicelbpolicy`.
-  - Test fixture creates `NetworkServicesServiceLBPolicy` dependency resources and configures `ComputeBackendService` with `loadBalancingScheme: INTERNAL_SELF_MANAGED` and `serviceLbPolicy`.
+  - Created E2E test fixture `pkg/test/resourcefixture/testdata/basic/compute/v1beta1/computebackendservice/globalcomputebackendserviceservicelbpolicy`.
+  - Test fixture creates `NetworkServicesServiceLBPolicy` dependency resources and configures `ComputeBackendService` with `loadBalancingScheme: INTERNAL_SELF_MANAGED` and `serviceLbPolicyRef` (referencing `servicelbpolicy-1` on create and `servicelbpolicy-2` on update).
   - Recorded golden HTTP logs and audit probe against real GCP (`cnrm-barni-4`) with `RECORD_AUDIT_PROBE=1 hack/record-gcp`.
   - Verified mock alignment via `hack/compare-mock` (zero diffs against MockGCP).
-  - Validated all existing `computebackendservice` fixtures pass with zero regressions.
+  - Verified upgrade backward compatibility against pre-existing global resource with `hack/tf-compat-test/run.sh` against `globalcomputebackendservicestrongsessionaffinitycookie` on real GCP (`cnrm-barni-4`), confirming `verdict=PASS` with 0 mutating API calls during re-reconciliation and authentic `COMPAT_UPGRADE_VERIFIED` Cloud Logging marker emission.
 - **Unset Behavior Analysis**:
-  - In Terraform provider's `resourceComputeBackendServiceUpdate`, `serviceLbPolicy` is only populated in the update request object if `!tpgresource.IsEmptyValue(reflect.ValueOf(serviceLbPolicyProp))`. If the field is removed from `spec`, the empty string is omitted from the PUT request, so GCP Compute API retains the previously attached service LB policy. Hence, unsetting `serviceLbPolicy` in KRM is a no-op in GCP.
+  - In Terraform provider's `resourceComputeBackendServiceUpdate`, `service_lb_policy` is only populated in the update request object if `!tpgresource.IsEmptyValue(reflect.ValueOf(serviceLbPolicyProp))`. If the field is removed from `spec`, the empty string is omitted from the PUT request, so GCP Compute API retains the previously attached service LB policy. Hence, unsetting `serviceLbPolicyRef` in KRM is a no-op in GCP.
 
 ### [2026-12-13] Greenfield Step 2: Implement direct controller, E2E fixtures, and fuzzer for ComputeInterconnect
 - **Context**: Implemented direct controller, round-trip fuzzer, and real-GCP recorded E2E fixtures for `ComputeInterconnect` (issue #18253) under `compute.cnrm.cloud.google.com/v1alpha1` following Greenfield Step 2 (`generated/SKILL.md`).

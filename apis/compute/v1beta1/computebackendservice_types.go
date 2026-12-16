@@ -371,6 +371,18 @@ type ComputeSecuritySettingsClientTLSPolicyRef struct {
 	External string `json:"external,omitempty"`
 }
 
+// NetworkServicesServiceLBPolicyRef is a reference to a GCP NetworkServicesServiceLBPolicy.
+type NetworkServicesServiceLBPolicyRef struct {
+	// A reference to an externally managed NetworkServicesServiceLBPolicy resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/serviceLbPolicies/{{serviceLbPolicyID}}".
+	External string `json:"external,omitempty"`
+
+	// The name of a NetworkServicesServiceLBPolicy resource.
+	Name string `json:"name,omitempty"`
+
+	// The namespace of a NetworkServicesServiceLBPolicy resource.
+	Namespace string `json:"namespace,omitempty"`
+}
+
 // +kcc:proto=google.cloud.compute.v1.SecuritySettings
 type SecuritySettings struct {
 	// Reference to a ComputeSecuritySettingsClientTLSPolicy.
@@ -503,7 +515,7 @@ type ComputeBackendServiceSpec struct {
 	// The full or partial URL of the service lb policy that this backend service is associated with. Can only be set if load balancing scheme is EXTERNAL, EXTERNAL_MANAGED, INTERNAL_MANAGED or INTERNAL_SELF_MANAGED and the scope is global.
 	// +kcc:proto:field=google.cloud.compute.v1.BackendService.service_lb_policy
 	// +optional
-	ServiceLbPolicy *string `json:"serviceLbPolicy,omitempty"`
+	ServiceLbPolicyRef *NetworkServicesServiceLBPolicyRef `json:"serviceLbPolicyRef,omitempty"`
 
 	// Describes the HTTP cookie used for stateful session affinity. This field is applicable and required if the sessionAffinity is set to STRONG_COOKIE_AFFINITY.
 	// +kcc:proto:field=google.cloud.compute.v1.BackendService.strong_session_affinity_cookie

@@ -153,7 +153,10 @@ securitySettings:
     namespace: string
   subjectAltNames:
   - string
-serviceLbPolicy: string
+serviceLbPolicyRef:
+  external: string
+  name: string
+  namespace: string
 sessionAffinity: string
 strongSessionAffinityCookie:
   name: string

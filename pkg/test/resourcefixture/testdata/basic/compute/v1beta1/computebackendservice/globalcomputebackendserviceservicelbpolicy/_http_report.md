@@ -4,13 +4,13 @@
 - **Resource Name:** `computebackendservice-${uniqueId}`
 - **Source Log:** `_http.log` (21 total HTTP entries, 12 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:0c73c9c5672cc3eb`
+- **Integrity Hash:** `sha256:a941d57cec22d12e`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
 | Field | Change (`create` -> `update`) | Sent in Update? | Final GCP State |
 | :--- | :--- | :--- | :--- |
-| `spec.serviceLbPolicy` | **from:** `"//networkservices.googleapis.com/projects/${projectId}/locat...`<br>**to:** `"//networkservices.googleapis.com/projects/${projectId}/locat...` | Yes (#11 `PUT`) | Yes |
+| `spec.serviceLbPolicyRef` | **from:** `"servicelbpolicy-1-${uniqueId}"`<br>**to:** `"servicelbpolicy-2-${uniqueId}"` | Yes (#11 `PUT`) | Yes |
 
 ## Dependency Traffic Summary
 

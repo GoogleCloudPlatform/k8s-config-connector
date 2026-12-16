@@ -20,4 +20,5 @@ spec:
   location: global
   loadBalancingScheme: INTERNAL_SELF_MANAGED
   timeoutSec: 10
-  serviceLbPolicy: //networkservices.googleapis.com/projects/${projectId}/locations/global/serviceLbPolicies/servicelbpolicy-1-${uniqueId}
+  serviceLbPolicyRef:
+    name: servicelbpolicy-1-${uniqueId}

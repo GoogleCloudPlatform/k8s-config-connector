@@ -234,7 +234,10 @@ securitySettings:
     namespace: string
   subjectAltNames:
   - string
-serviceLbPolicy: string
+serviceLbPolicyRef:
+  external: string
+  name: string
+  namespace: string
 sessionAffinity: string
 strongSessionAffinityCookie:
   name: string
@@ -1873,12 +1876,42 @@ Allowed value: The `selfLink` field of a `ComputeHealthCheck` resource.</p>
     </tr>
     <tr>
         <td>
-            <p><code>serviceLbPolicy</code></p>
+            <p><code>serviceLbPolicyRef</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>The full or partial URL of the service lb policy that this backend service is associated with. Can only be set if load balancing scheme is EXTERNAL, EXTERNAL_MANAGED, INTERNAL_MANAGED or INTERNAL_SELF_MANAGED and the scope is global.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>serviceLbPolicyRef.external</code></p>
             <p><i>Optional</i></p>
         </td>
         <td>
             <p><code class="apitype">string</code></p>
-            <p>The full or partial URL of the service lb policy that this backend service is associated with. Can only be set if load balancing scheme is EXTERNAL, EXTERNAL_MANAGED, INTERNAL_MANAGED or INTERNAL_SELF_MANAGED and the scope is global.</p>
+            <p>A reference to an externally managed NetworkServicesServiceLBPolicy resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/serviceLbPolicies/{{serviceLbPolicyID}}".</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>serviceLbPolicyRef.name</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>The name of a NetworkServicesServiceLBPolicy resource.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>serviceLbPolicyRef.namespace</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>The namespace of a NetworkServicesServiceLBPolicy resource.</p>
         </td>
     </tr>
     <tr>
