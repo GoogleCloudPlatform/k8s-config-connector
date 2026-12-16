@@ -100,7 +100,7 @@ func (s *MockService) parseSecuritySettingParent(parent string) (*securitySettin
 
 func (s *securitySettingsServer) generateSecuritySettingID(parent string, obj *cxpb.SecuritySettings) string {
 	displayName := obj.GetDisplayName()
-	if strings.Contains(displayName, "max") {
+	if strings.Contains(displayName, "-max-") {
 		return "59babd0fc3d164b2"
 	}
 	if strings.Contains(displayName, "securitysetting") {
