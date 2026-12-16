@@ -22,6 +22,6 @@ spec:
     external: ${projectId}
   displayName: "My Google API Source"
   messageBusRef:
-    external: projects/${projectId}/locations/us-central1/messageBuses/my-bus-${uniqueId}
+    name: emb-${uniqueId}
   loggingConfig:
     logSeverity: INFO

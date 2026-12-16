@@ -66,7 +66,6 @@ func (s *EventarcV1) CreateGoogleApiSource(ctx context.Context, req *pb.CreateGo
 	obj := proto.CloneOf(req.GetGoogleApiSource())
 	obj.Name = fqn
 	obj.Uid = name.GoogleApiSource
-	obj.Etag = "mock-etag-value"
 	obj.CreateTime = timestamppb.New(now)
 	obj.UpdateTime = timestamppb.New(now)
 
