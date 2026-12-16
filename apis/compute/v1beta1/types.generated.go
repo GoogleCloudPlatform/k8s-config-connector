@@ -40,6 +40,7 @@
 // resource: ComputeNodeGroup:NodeGroup
 // resource: ComputeNodeTemplate:NodeTemplate
 // resource: ComputeProjectMetadata:Metadata
+// resource: ComputeRegionNetworkEndpointGroup:NetworkEndpointGroup
 // resource: ComputeReservation:Reservation
 // resource: ComputeRoute:Route
 // resource: ComputeRouter:Router
