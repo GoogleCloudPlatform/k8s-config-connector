@@ -71,6 +71,8 @@ func (s *MockService) Register(grpcServer *grpc.Server) {
 	pb.RegisterGeneratorsServer(grpcServer, &generatorsServer{MockService: s})
 	pb.RegisterKnowledgeBasesServer(grpcServer, &knowledgeBasesServer{MockService: s})
 	pb.RegisterEncryptionSpecServiceServer(grpcServer, &encryptionSpecServer{MockService: s})
+	pb.RegisterEnvironmentsServer(grpcServer, &environmentsServer{MockService: s})
+	pb.RegisterAgentsServer(grpcServer, &agentsServer{MockService: s})
 	pb_v2.RegisterConversationDatasetsServer(grpcServer, &conversationDatasetsServer{MockService: s})
 	pb_v2.RegisterCompanionAgentsServer(grpcServer, &companionAgentsServer{MockService: s})
 	pb_v2.RegisterGeneratorEvaluationsServer(grpcServer, &generatorEvaluationsServer{MockService: s})
@@ -93,6 +95,8 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 		grpcpb.RegisterGeneratorsHandler,
 		grpcpb.RegisterKnowledgeBasesHandler,
 		grpcpb.RegisterEncryptionSpecServiceHandler,
+		grpcpb.RegisterEnvironmentsHandler,
+		grpcpb.RegisterAgentsHandler,
 		RegisterConversationDatasetsHandler,
 		RegisterCompanionAgentsHandler,
 		RegisterGeneratorEvaluationsHandler,
