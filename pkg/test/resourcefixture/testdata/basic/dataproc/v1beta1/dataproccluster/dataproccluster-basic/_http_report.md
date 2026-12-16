@@ -4,7 +4,7 @@
 - **Resource Name:** `dataproccluster-${uniqueId}`
 - **Source Log:** `_http.log` (18 total HTTP entries, 9 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:29affec8c063d4d5`
+- **Integrity Hash:** `sha256:0b65a592950610f6`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 

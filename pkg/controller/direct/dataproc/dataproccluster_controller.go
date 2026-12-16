@@ -22,13 +22,14 @@ package dataproc
 
 import (
 	"context"
+	"errors"
 	"fmt"
-	"reflect"
 	"sort"
 	"strings"
 
 	dataproc "cloud.google.com/go/dataproc/v2/apiv1"
 	pb "cloud.google.com/go/dataproc/v2/apiv1/dataprocpb"
+	"github.com/googleapis/gax-go/v2/apierror"
 	"google.golang.org/protobuf/types/known/fieldmaskpb"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
@@ -165,7 +166,7 @@ func (a *dataprocClusterAdapter) Create(ctx context.Context, createOp *directbas
 
 	log.V(2).Info("waiting for dataproc cluster creation", "name", a.id)
 	_, err = op.Wait(ctx)
-	if err != nil {
+	if err := checkOperationWaitError(err, op.Metadata); err != nil {
 		return fmt.Errorf("waiting for dataproc cluster %s creation: %w", a.id.String(), err)
 	}
 	log.V(2).Info("successfully created dataproc cluster in gcp", "name", a.id)
@@ -274,14 +275,7 @@ func (a *dataprocClusterAdapter) Update(ctx context.Context, updateOp *directbas
 
 	log.V(2).Info("waiting for dataproc cluster update", "name", a.id)
 	_, err = op.Wait(ctx)
-	if err != nil {
-		if reflect.ValueOf(err).Kind() == reflect.Pointer && reflect.ValueOf(err).IsNil() {
-			meta, _ := op.Metadata()
-			if meta != nil && meta.GetStatus() != nil {
-				return fmt.Errorf("waiting for dataproc cluster %s update: %s (state: %s, innerState: %s)", a.id.String(), meta.GetStatus().GetDetails(), meta.GetStatus().GetState(), meta.GetStatus().GetInnerState())
-			}
-			return fmt.Errorf("waiting for dataproc cluster %s update: operation failed", a.id.String())
-		}
+	if err := checkOperationWaitError(err, op.Metadata); err != nil {
 		return fmt.Errorf("waiting for dataproc cluster %s update: %w", a.id.String(), err)
 	}
 	log.V(2).Info("successfully updated dataproc cluster", "name", a.id)
@@ -317,12 +311,30 @@ func (a *dataprocClusterAdapter) Delete(ctx context.Context, deleteOp *directbas
 
 	log.V(2).Info("waiting for dataproc cluster deletion", "name", a.id)
 	err = op.Wait(ctx)
-	if err != nil {
+	if err := checkOperationWaitError(err, op.Metadata); err != nil {
 		return false, fmt.Errorf("waiting for dataproc cluster %s deletion: %w", a.id.String(), err)
 	}
 	log.V(2).Info("successfully deleted dataproc cluster", "name", a.id)
 
 	return true, nil
+}
+
+// checkOperationWaitError works around cloud.google.com/go/longrunning v1.5.0 returning a
+// typed-nil (*apierror.APIError)(nil) from Operation.Poll when status.ErrorProto(r.Error) is nil
+// (e.g. code == 0) or unparseable.
+func checkOperationWaitError(err error, metadata func() (*pb.ClusterOperationMetadata, error)) error {
+	if err == nil {
+		return nil
+	}
+	var apiErr *apierror.APIError
+	if errors.As(err, &apiErr) && apiErr == nil {
+		meta, _ := metadata()
+		if meta != nil && meta.GetStatus() != nil {
+			return fmt.Errorf("%s (state: %s, innerState: %s)", meta.GetStatus().GetDetails(), meta.GetStatus().GetState(), meta.GetStatus().GetInnerState())
+		}
+		return fmt.Errorf("operation failed")
+	}
+	return err
 }
 
 // Export implements the Adapter interface.
@@ -464,7 +476,7 @@ func alignClusterForUpdate(cluster, actual *pb.Cluster, desired *krm.DataprocClu
 			cluster.Labels = make(map[string]string)
 		}
 		for k, v := range actual.Labels {
-			if strings.HasPrefix(k, "goog-") || strings.HasPrefix(k, "go-") {
+			if strings.HasPrefix(k, "goog-") {
 				if _, ok := cluster.Labels[k]; !ok {
 					cluster.Labels[k] = v
 				}
@@ -507,39 +519,9 @@ func alignClusterForUpdate(cluster, actual *pb.Cluster, desired *krm.DataprocClu
 				// Convert Zone to ZoneUri
 				cluster.Config.GceClusterConfig.ZoneUri = fmt.Sprintf("https://www.googleapis.com/compute/v1/projects/%s/zones/%s", projectID, direct.ValueOf(desired.Spec.Config.GceClusterConfig.Zone))
 			}
-			if cluster.Config.GceClusterConfig.SubnetworkUri == "" {
-				cluster.Config.GceClusterConfig.SubnetworkUri = actual.Config.GceClusterConfig.SubnetworkUri
-			}
-			if cluster.Config.GceClusterConfig.ServiceAccount == "" {
-				cluster.Config.GceClusterConfig.ServiceAccount = actual.Config.GceClusterConfig.ServiceAccount
-			}
-			if cluster.Config.GceClusterConfig.Tags == nil {
-				cluster.Config.GceClusterConfig.Tags = actual.Config.GceClusterConfig.Tags
-			}
-			if cluster.Config.GceClusterConfig.ReservationAffinity == nil {
-				cluster.Config.GceClusterConfig.ReservationAffinity = actual.Config.GceClusterConfig.ReservationAffinity
-			}
-			if cluster.Config.GceClusterConfig.NodeGroupAffinity == nil {
-				cluster.Config.GceClusterConfig.NodeGroupAffinity = actual.Config.GceClusterConfig.NodeGroupAffinity
-			}
-			if cluster.Config.GceClusterConfig.ConfidentialInstanceConfig == nil {
-				cluster.Config.GceClusterConfig.ConfidentialInstanceConfig = actual.Config.GceClusterConfig.ConfidentialInstanceConfig
-			}
 			if len(cluster.Config.GceClusterConfig.ResourceManagerTags) == 0 {
 				cluster.Config.GceClusterConfig.ResourceManagerTags = actual.Config.GceClusterConfig.ResourceManagerTags
 			}
-		}
-		if cluster.Config.EndpointConfig == nil {
-			cluster.Config.EndpointConfig = actual.Config.EndpointConfig
-		}
-		if cluster.Config.EncryptionConfig == nil {
-			cluster.Config.EncryptionConfig = actual.Config.EncryptionConfig
-		}
-		if cluster.Config.MetastoreConfig == nil {
-			cluster.Config.MetastoreConfig = actual.Config.MetastoreConfig
-		}
-		if cluster.Config.DataprocMetricConfig == nil {
-			cluster.Config.DataprocMetricConfig = actual.Config.DataprocMetricConfig
 		}
 		if cluster.Config.InitializationActions == nil {
 			cluster.Config.InitializationActions = actual.Config.InitializationActions
