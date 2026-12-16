@@ -28,6 +28,7 @@
 // resource: DialogflowConversationProfile:ConversationProfile
 // resource: DialogflowCompanionAgent:CompanionAgent
 // resource: DialogflowGeneratorEvaluation:GeneratorEvaluation
+// resource: DialogflowEnvironment:Environment
 
 package v1alpha1
 
@@ -292,6 +293,24 @@ type ConversationInfo struct {
 	LanguageCode *string `json:"languageCode,omitempty"`
 }
 
+// +kcc:proto=google.cloud.dialogflow.v2.CustomPronunciationParams
+type CustomPronunciationParams struct {
+	// The phrase to which the customization is applied.
+	//  The phrase can be multiple words, such as proper nouns, but shouldn't span
+	//  the length of the sentence.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.CustomPronunciationParams.phrase
+	Phrase *string `json:"phrase,omitempty"`
+
+	// The phonetic encoding of the phrase.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.CustomPronunciationParams.phonetic_encoding
+	PhoneticEncoding *string `json:"phoneticEncoding,omitempty"`
+
+	// The pronunciation of the phrase. This must be in the phonetic encoding
+	//  specified above.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.CustomPronunciationParams.pronunciation
+	Pronunciation *string `json:"pronunciation,omitempty"`
+}
+
 /* unreachable type EvaluationStatus
 // +kcc:proto=google.cloud.dialogflow.v2.EvaluationStatus
 type EvaluationStatus struct {
@@ -331,6 +350,40 @@ type FreeFormSuggestion struct {
 	// Required. Free form suggestion.
 	// +kcc:proto:field=google.cloud.dialogflow.v2.FreeFormSuggestion.response
 	Response *string `json:"response,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.v2.Fulfillment
+type Fulfillment struct {
+	// Required. The unique identifier of the fulfillment.
+	//  Supported formats:
+	//
+	//  - `projects/<Project ID>/agent/fulfillment`
+	//  - `projects/<Project ID>/locations/<Location ID>/agent/fulfillment`
+	//
+	//  This field is not used for Fulfillment in an Environment.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.Fulfillment.name
+	// +required
+	Name *string `json:"name,omitempty"`
+
+	// Optional. The human-readable name of the fulfillment, unique within the
+	//  agent.
+	//
+	//  This field is not used for Fulfillment in an Environment.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.Fulfillment.display_name
+	DisplayName *string `json:"displayName,omitempty"`
+
+	// Configuration for a generic web service.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.Fulfillment.generic_web_service
+	GenericWebService *Fulfillment_GenericWebService `json:"genericWebService,omitempty"`
+
+	// Optional. Whether fulfillment is enabled.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.Fulfillment.enabled
+	Enabled *bool `json:"enabled,omitempty"`
+
+	// Optional. The field defines whether the fulfillment is enabled for certain
+	//  features.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.Fulfillment.features
+	Features []Fulfillment_Feature `json:"features,omitempty"`
 }
 
 // +kcc:proto=google.cloud.dialogflow.v2.GcsSources
@@ -1079,6 +1132,37 @@ type SynthesizeSpeechConfig struct {
 	// Optional. The desired voice of the synthesized audio.
 	// +kcc:proto:field=google.cloud.dialogflow.v2.SynthesizeSpeechConfig.voice
 	Voice *VoiceSelectionParams `json:"voice,omitempty"`
+
+	// Optional. The custom pronunciations for the synthesized audio.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.SynthesizeSpeechConfig.pronunciations
+	Pronunciations []CustomPronunciationParams `json:"pronunciations,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.v2.TextToSpeechSettings
+type TextToSpeechSettings struct {
+	// Optional. Indicates whether text to speech is enabled. Even when this field
+	//  is false, other settings in this proto are still retained.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.TextToSpeechSettings.enable_text_to_speech
+	EnableTextToSpeech *bool `json:"enableTextToSpeech,omitempty"`
+
+	// Required. Audio encoding of the synthesized audio content.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.TextToSpeechSettings.output_audio_encoding
+	// +required
+	OutputAudioEncoding *string `json:"outputAudioEncoding,omitempty"`
+
+	// Optional. The synthesis sample rate (in hertz) for this audio. If not
+	//  provided, then the synthesizer will use the default sample rate based on
+	//  the audio encoding. If this is different from the voice's natural sample
+	//  rate, then the synthesizer will honor this request by converting to the
+	//  desired sample rate (which might result in worse audio quality).
+	// +kcc:proto:field=google.cloud.dialogflow.v2.TextToSpeechSettings.sample_rate_hertz
+	SampleRateHertz *int32 `json:"sampleRateHertz,omitempty"`
+
+	// Optional. Configuration of how speech should be synthesized, mapping from
+	//  language (https://cloud.google.com/dialogflow/docs/reference/language) to
+	//  SynthesizeSpeechConfig.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.TextToSpeechSettings.synthesize_speech_configs
+	SynthesizeSpeechConfigs map[string]SynthesizeSpeechConfig `json:"synthesizeSpeechConfigs,omitempty"`
 }
 
 /* unreachable type ToolCall

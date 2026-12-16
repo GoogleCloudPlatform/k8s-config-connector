@@ -274,5 +274,12 @@
   6. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/... -run TestCRDFieldPresenceInTestsForAlpha`.
 - **Impact**: Fully enables direct controller reconciliation, roundtrip fuzzing, and authentic real GCP testing for `DialogflowTransitionRouteGroup`.
 
-
-
+### [2026-12-16] DialogflowEnvironment Greenfield Step 1a Prepopulation
+- **Context**: Prepopulating direct KRM types, identity, reference, CRD, and judgement queue for `DialogflowEnvironment` under `dialogflow.cnrm.cloud.google.com/v1alpha1` (Issue #18590).
+- **Details**:
+  1. `DialogflowEnvironment` belongs to `google.cloud.dialogflow.v2.Environment`.
+  2. Added `${CONTROLLERBUILDER} generate-types` and `generate-identity` for `DialogflowEnvironment:Environment` in `apis/dialogflow/generate.sh`.
+  3. Added `Environment,TextToSpeechSettings` to `--skip-proto` in `generator` and `conversationdataset` mapper generation invocations in `apis/dialogflow/generate.sh` to prevent undefined helper compile errors in those subpackages.
+  4. Added `"DialogflowEnvironment"` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+  5. Updated apichecks golden files (`alpha-missingfields.txt` and `sensitive.txt`).
+- **Impact**: Prepopulated direct KRM types and judgement queue for DialogflowEnvironment ready for Step 1b judgement queue triage.

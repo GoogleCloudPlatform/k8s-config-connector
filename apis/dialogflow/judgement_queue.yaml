@@ -342,6 +342,57 @@ entries:
     reason: identity-server-generated-id
     detail: generated DialogflowEntityTypeIdentity implements identity.ServerGeneratedIdentity because the Create RPC has no *_id parameter; confirm whether the resource ID is truly server-generated or client-specified in .name
     status: open
+  - kind: DialogflowEnvironment
+    group: dialogflow.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: open
+  - kind: DialogflowEnvironment
+    group: dialogflow.cnrm.cloud.google.com
+    reason: identity-multi-pattern
+    detail: proto message google.cloud.dialogflow.v2.Environment declares 2 resource name patterns (projects/{project}/agent/environments/{environment}, projects/{project}/locations/{location}/agent/environments/{environment}); generated identity uses "projects/{project}/agent/environments/{environment}" (pass --pattern DialogflowEnvironment=<pattern> to override)
+    status: open
+  - kind: DialogflowEnvironment
+    group: dialogflow.cnrm.cloud.google.com
+    reason: identity-server-generated-id
+    detail: generated DialogflowEnvironmentIdentity implements identity.ServerGeneratedIdentity because the Create RPC has no *_id parameter; confirm whether the resource ID is truly server-generated or client-specified in .name
+    status: open
+  - kind: DialogflowEnvironment
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.agentVersion
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to dialogflow.googleapis.com/Version (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: DialogflowEnvironment
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.fulfillment.genericWebService.isCloudFunction
+    reason: deprecated-field
+    detail: the proto marks this field deprecated. It is kept because generated structs can be shared with other Kinds. Remove it by hand if no existing Kind uses it
+    status: open
+  - kind: DialogflowEnvironment
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.fulfillment.genericWebService.password
+    reason: sensitive-field
+    detail: the name says this holds a password, and it is generated as a plain value. Leave this open until we settle how new Kinds take secrets
+    status: open
+  - kind: DialogflowEnvironment
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.fulfillment.name
+    reason: possible-reference-by-description
+    detail: the description has the resource-name template "projects/<Project"
+    status: open
+  - kind: DialogflowEnvironment
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.textToSpeechSettings.synthesizeSpeechConfigs
+    reason: message-map-derived
+    detail: derived as map[string]SynthesizeSpeechConfig from proto google.cloud.dialogflow.v2.SynthesizeSpeechConfig; verify Go type and mapping
+    status: open
+  - kind: DialogflowEnvironment
+    group: dialogflow.cnrm.cloud.google.com
+    field: .spec.textToSpeechSettings.synthesizeSpeechConfigs.KEY.effectsProfileID
+    reason: possible-reference-by-name
+    detail: the field name ends in ID/IDs; confirm whether it references another resource
+    status: open
   - kind: DialogflowGeneratorEvaluation
     group: dialogflow.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
