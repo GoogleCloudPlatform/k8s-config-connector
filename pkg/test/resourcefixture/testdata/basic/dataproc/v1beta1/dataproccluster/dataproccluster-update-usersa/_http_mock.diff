@@ -49,34 +49,32 @@
 857a861,862
 >   "clusterName": "dataproccluster-${uniqueId}",
 >   "clusterUuid": "${dataStoreClusterUUID}",
-859a865
->     "endpointConfig": {},
-862a869,871
+862a868,870
 >       "serviceAccountScopes": [
 >         "https://www.googleapis.com/auth/cloud-platform"
 >       ],
-868c877
+868c876
 <       "zoneUri": "us-central1-a"
 ---
 >       "zoneUri": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a"
-870d878
+870d877
 <     "initializationActions": [],
-872d879
+872d878
 <       "accelerators": [],
-878c885,888
+878c884,887
 <       "machineTypeUri": "n2-standard-2",
 ---
 >       "instanceNames": [
 >         "dataproccluster-${uniqueId}-m"
 >       ],
 >       "machineTypeUri": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/machineTypes/n2-standard-2",
-881c891
+881c890
 <       "preemptibility": "NON_PREEMPTIBLE"
 ---
 >       "preemptibility": 1
-893d902
+893d901
 <       "optionalComponents": [],
-895c904,964
+895c903,963
 <         "dataproc:dataproc.dynamic.multi.tenancy.enabled": "true"
 ---
 >         "capacity-scheduler:yarn.scheduler.capacity.resource-calculator": "org.apache.hadoop.yarn.util.resource.DominantResourceCalculator",
@@ -140,9 +138,9 @@
 >         "yarn:yarn.resourcemanager.nodemanager-graceful-decommission-timeout-secs": "86400",
 >         "yarn:yarn.scheduler.maximum-allocation-mb": "13544",
 >         "yarn:yarn.scheduler.minimum-allocation-mb": "1"
-900d968
+900d967
 <       "accelerators": [],
-906c974,978
+906c973,977
 <       "machineTypeUri": "n2-standard-2",
 ---
 >       "instanceNames": [
@@ -150,17 +148,17 @@
 >         "dataproccluster-${uniqueId}-w-1"
 >       ],
 >       "machineTypeUri": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/machineTypes/n2-standard-2",
-909c981
+909c980
 <       "preemptibility": "NON_PREEMPTIBLE"
 ---
 >       "preemptibility": 1
-913a986,990
+913a985,989
 >     "goog-dataproc-autozone": "enabled",
 >     "goog-dataproc-cluster-name": "dataproccluster-${uniqueId}",
 >     "goog-dataproc-cluster-uuid": "${dataStoreClusterUUID}",
 >     "goog-dataproc-drz-resource-uuid": "cluster-${dataStoreClusterUUID}",
 >     "goog-dataproc-location": "us-central1",
-915c992,1003
+915c991,1002
 <   }
 ---
 >   },
@@ -175,56 +173,56 @@
 >       "stateStartTime": "2024-04-01T12:34:56.123456Z"
 >     }
 >   ]
-936c1024
+936c1023
 <       "state": "PENDING",
 ---
 >       "state": 1,
-945c1033
+945c1032
 < GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/operations/${operationID}?alt=json
 ---
 > GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/operations/${operationID}
-1115c1203
+1115c1202
 < GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/clusters/dataproccluster-${uniqueId}?alt=json
 ---
 > GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/clusters/dataproccluster-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-1159c1247
+1159c1246
 <       "preemptibility": "NON_PREEMPTIBLE"
 ---
 >       "preemptibility": 1
-1249c1337
+1249c1336
 <       "preemptibility": "NON_PREEMPTIBLE"
 ---
 >       "preemptibility": 1
-1309c1397
+1309c1396
 <     "state": "RUNNING",
 ---
 >     "state": 2,
-1314c1402
+1314c1401
 <       "state": "CREATING",
 ---
 >       "state": 1,
-1318c1406
+1318c1405
 <       "state": "RUNNING",
 ---
 >       "state": 2,
-1322c1410
+1322c1409
 <       "state": "UPDATING",
 ---
 >       "state": 5,
-1330c1418,1419
+1330c1417,1418
 < DELETE https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/clusters/dataproccluster-${uniqueId}?alt=json
 ---
 > # Phase: DELETE
 > DELETE https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/clusters/dataproccluster-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-1352c1441
+1352c1440
 <       "state": "PENDING",
 ---
 >       "state": 1,
-1361c1450
+1361c1449
 < GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/operations/${operationID}?alt=json
 ---
 > GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/operations/${operationID}
-1401,1423d1489
+1401,1423d1488
 <   }
 < }
 < 

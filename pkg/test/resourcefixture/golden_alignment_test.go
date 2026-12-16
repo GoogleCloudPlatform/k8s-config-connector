@@ -1407,11 +1407,23 @@ func normalizeRepresentation(obj interface{}) interface{} {
 					delete(gce, "resourceManagerTags")
 					// zone(i.e., us-central1-a) is auto assigned when not specified
 					delete(gce, "zoneUri")
-					delete(gce, "metadata")
-					delete(gce, "serviceAccountScopes")
-				}
-				if ep, ok := config["endpointConfig"].(map[string]interface{}); ok && len(ep) == 0 {
-					delete(config, "endpointConfig")
+					if meta, ok := gce["metadata"].(map[string]interface{}); ok {
+						delete(meta, "block-project-ssh-keys")
+						delete(meta, "hermetic-vm")
+						if len(meta) == 0 {
+							delete(gce, "metadata")
+						}
+					}
+					if scopes, ok := gce["serviceAccountScopes"].([]interface{}); ok {
+						var filtered []interface{}
+						for _, scope := range scopes {
+							if s, ok := scope.(string); ok && s == "https://www.googleapis.com/auth/cloudkms" {
+								continue
+							}
+							filtered = append(filtered, scope)
+						}
+						gce["serviceAccountScopes"] = filtered
+					}
 				}
 				if software, ok := config["softwareConfig"].(map[string]interface{}); ok {
 					// some properties are service generated
@@ -1425,8 +1437,6 @@ func normalizeRepresentation(obj interface{}) interface{} {
 				normalizeDataprocWorkerConfig(config["secondaryWorkerConfig"])
 				if swc, ok := config["secondaryWorkerConfig"].(map[string]interface{}); ok {
 					// output-only or unsupported fields
-					delete(swc, "managedGroupConfig")
-					delete(swc, "startupConfig")
 					if ifp, ok := swc["instanceFlexibilityPolicy"].(map[string]interface{}); ok {
 						delete(ifp, "instanceMachineTypes")
 						delete(ifp, "instanceSelectionResults")

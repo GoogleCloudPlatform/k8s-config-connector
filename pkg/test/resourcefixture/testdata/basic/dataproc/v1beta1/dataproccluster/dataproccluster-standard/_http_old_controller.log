@@ -404,7 +404,7 @@ X-Xss-Protection: 0
         "internalIpOnly": false,
         "networkUri": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/default",
         "resourceManagerTags": {
-          "tagKeys/281484247092652": "tagValues/281483067396502"
+          "tagKeys/${tagKeyID}": "tagValues/${tagValueID}"
         },
         "serviceAccountScopes": [
           "https://www.googleapis.com/auth/cloud-platform"
@@ -548,7 +548,7 @@ X-Xss-Protection: 0
     "labels": {
       "cnrm-test": "true",
       "goog-dataproc-autozone": "enabled",
-      "goog-dataproc-cluster-create-timestamp": "1797363643",
+      "goog-dataproc-cluster-create-timestamp": "1234567890",
       "goog-dataproc-cluster-name": "dataproccluster-${uniqueId}",
       "goog-dataproc-cluster-uuid": "${dataStoreClusterUUID}",
       "goog-dataproc-drz-resource-uuid": "cluster-${dataStoreClusterUUID}",
@@ -585,7 +585,7 @@ X-Xss-Protection: 0
       "internalIpOnly": false,
       "networkUri": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/default",
       "resourceManagerTags": {
-        "tagKeys/281484247092652": "tagValues/281483067396502"
+        "tagKeys/${tagKeyID}": "tagValues/${tagValueID}"
       },
       "serviceAccountScopes": [
         "https://www.googleapis.com/auth/cloud-platform"
@@ -736,7 +736,7 @@ X-Xss-Protection: 0
   "labels": {
     "cnrm-test": "true",
     "goog-dataproc-autozone": "enabled",
-    "goog-dataproc-cluster-create-timestamp": "1797363643",
+    "goog-dataproc-cluster-create-timestamp": "1234567890",
     "goog-dataproc-cluster-name": "dataproccluster-${uniqueId}",
     "goog-dataproc-cluster-uuid": "${dataStoreClusterUUID}",
     "goog-dataproc-drz-resource-uuid": "cluster-${dataStoreClusterUUID}",
@@ -965,7 +965,7 @@ X-Xss-Protection: 0
         "internalIpOnly": false,
         "networkUri": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/default",
         "resourceManagerTags": {
-          "tagKeys/281484247092652": "tagValues/281483067396502"
+          "tagKeys/${tagKeyID}": "tagValues/${tagValueID}"
         },
         "serviceAccountScopes": [
           "https://www.googleapis.com/auth/cloud-platform"
@@ -1109,7 +1109,7 @@ X-Xss-Protection: 0
     "labels": {
       "cnrm-test": "true",
       "goog-dataproc-autozone": "enabled",
-      "goog-dataproc-cluster-create-timestamp": "1797363643",
+      "goog-dataproc-cluster-create-timestamp": "1234567890",
       "goog-dataproc-cluster-name": "dataproccluster-${uniqueId}",
       "goog-dataproc-cluster-uuid": "${dataStoreClusterUUID}",
       "goog-dataproc-drz-resource-uuid": "cluster-${dataStoreClusterUUID}",
@@ -1146,7 +1146,7 @@ X-Xss-Protection: 0
       "internalIpOnly": false,
       "networkUri": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/default",
       "resourceManagerTags": {
-        "tagKeys/281484247092652": "tagValues/281483067396502"
+        "tagKeys/${tagKeyID}": "tagValues/${tagValueID}"
       },
       "serviceAccountScopes": [
         "https://www.googleapis.com/auth/cloud-platform"
@@ -1297,7 +1297,7 @@ X-Xss-Protection: 0
   "labels": {
     "cnrm-test": "true",
     "goog-dataproc-autozone": "enabled",
-    "goog-dataproc-cluster-create-timestamp": "1797363643",
+    "goog-dataproc-cluster-create-timestamp": "1234567890",
     "goog-dataproc-cluster-name": "dataproccluster-${uniqueId}",
     "goog-dataproc-cluster-uuid": "${dataStoreClusterUUID}",
     "goog-dataproc-drz-resource-uuid": "cluster-${dataStoreClusterUUID}",

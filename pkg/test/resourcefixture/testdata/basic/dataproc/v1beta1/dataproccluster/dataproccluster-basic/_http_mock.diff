@@ -65,47 +65,45 @@
 <       "policyUri": "projects/${projectId}/locations/us-east1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}"
 ---
 >       "policyUri": "projects/${projectId}/regions/us-east1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}"
-786a792
->     "endpointConfig": {},
-789a796,798
+789a795,797
 >       "serviceAccountScopes": [
 >         "https://www.googleapis.com/auth/cloud-platform"
 >       ],
-797d805
+797d804
 <     "initializationActions": [],
-799d806
+799d805
 <       "accelerators": [],
-805c812,815
+805c811,814
 <       "machineTypeUri": "n2-standard-2",
 ---
 >       "instanceNames": [
 >         "dataproccluster-${uniqueId}-m"
 >       ],
 >       "machineTypeUri": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-east1-f/machineTypes/n2-standard-2",
-808c818
+808c817
 <       "preemptibility": "NON_PREEMPTIBLE"
 ---
 >       "preemptibility": 1
-812d821
+812d820
 <       "optionalComponents": [],
-878d886
+878d885
 <       "accelerators": [],
-883a892,895
+883a891,894
 >       "instanceNames": [
 >         "dataproccluster-${uniqueId}-w-0",
 >         "dataproccluster-${uniqueId}-w-1"
 >       ],
-887c899
+887c898
 <       "preemptibility": "NON_PREEMPTIBLE"
 ---
 >       "preemptibility": 1
-891a904,908
+891a903,907
 >     "goog-dataproc-autozone": "enabled",
 >     "goog-dataproc-cluster-name": "dataproccluster-${uniqueId}",
 >     "goog-dataproc-cluster-uuid": "${dataStoreClusterUUID}",
 >     "goog-dataproc-drz-resource-uuid": "cluster-${dataStoreClusterUUID}",
 >     "goog-dataproc-location": "us-east1",
-894c911,922
+894c910,921
 <   }
 ---
 >   },
@@ -120,64 +118,64 @@
 >       "stateStartTime": "2024-04-01T12:34:56.123456Z"
 >     }
 >   ]
-915c943
+915c942
 <       "state": "PENDING",
 ---
 >       "state": 1,
-924c952
+924c951
 < GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-east1/operations/${operationID}?alt=json
 ---
 > GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-east1/operations/${operationID}
-967c995
+967c994
 <         "policyUri": "projects/${projectId}/locations/us-east1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}"
 ---
 >         "policyUri": "projects/${projectId}/regions/us-east1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}"
-1089c1117
+1089c1116
 < GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-east1/clusters/dataproccluster-${uniqueId}?alt=json
 ---
 > GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-east1/clusters/dataproccluster-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-1107c1135
+1107c1134
 <       "policyUri": "projects/${projectId}/locations/us-east1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}"
 ---
 >       "policyUri": "projects/${projectId}/regions/us-east1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}"
-1136c1164
+1136c1163
 <       "preemptibility": "NON_PREEMPTIBLE"
 ---
 >       "preemptibility": 1
-1217c1245
+1217c1244
 <       "preemptibility": "NON_PREEMPTIBLE"
 ---
 >       "preemptibility": 1
-1278c1306
+1278c1305
 <     "state": "RUNNING",
 ---
 >     "state": 2,
-1283c1311
+1283c1310
 <       "state": "CREATING",
 ---
 >       "state": 1,
-1287c1315
+1287c1314
 <       "state": "RUNNING",
 ---
 >       "state": 2,
-1291c1319
+1291c1318
 <       "state": "UPDATING",
 ---
 >       "state": 5,
-1299c1327,1328
+1299c1326,1327
 < DELETE https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-east1/clusters/dataproccluster-${uniqueId}?alt=json
 ---
 > # Phase: DELETE
 > DELETE https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-east1/clusters/dataproccluster-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-1321c1350
+1321c1349
 <       "state": "PENDING",
 ---
 >       "state": 1,
-1330c1359
+1330c1358
 < GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-east1/operations/${operationID}?alt=json
 ---
 > GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-east1/operations/${operationID}
-1370,1392d1398
+1370,1392d1397
 <   }
 < }
 < 

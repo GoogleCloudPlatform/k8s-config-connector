@@ -54,7 +54,7 @@ X-Gfe-Server: ESF
       },
       "networkUri": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/default",
       "resourceManagerTags": {
-        "tagKeys/281484247092652": "tagValues/281483067396502"
+        "tagKeys/${tagKeyID}": "tagValues/${tagValueID}"
       },
       "serviceAccountScopes": [
         "https://www.googleapis.com/auth/cloud-platform",
@@ -78,7 +78,7 @@ X-Gfe-Server: ESF
       ],
       "instanceReferences": [
         {
-          "instanceId": "5733349441294576356",
+          "instanceId": "1234567890123456789",
           "instanceName": "dataproccluster-${uniqueId}-m"
         }
       ],
@@ -183,11 +183,11 @@ X-Gfe-Server: ESF
       ],
       "instanceReferences": [
         {
-          "instanceId": "7632844744230185702",
+          "instanceId": "1234567890123456789",
           "instanceName": "dataproccluster-${uniqueId}-w-0"
         },
         {
-          "instanceId": "3373556175349754598",
+          "instanceId": "1234567890123456789",
           "instanceName": "dataproccluster-${uniqueId}-w-1"
         }
       ],
@@ -207,7 +207,7 @@ X-Gfe-Server: ESF
   },
   "labels": {
     "cnrm-test": "true",
-    "goog-dataproc-cluster-create-timestamp": "1797362683",
+    "goog-dataproc-cluster-create-timestamp": "1234567890",
     "goog-dataproc-cluster-name": "dataproccluster-${uniqueId}",
     "goog-dataproc-cluster-uuid": "${dataStoreClusterUUID}",
     "goog-dataproc-drz-resource-uuid": "cluster-${dataStoreClusterUUID}",
