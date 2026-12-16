@@ -181,6 +181,10 @@ cp ${REPO_ROOT}/mockgcp/apis/google/cloud/secretmanager/v1/* google/cloud/secret
 mkdir -p google/firestore/admin/v1
 cp ${REPO_ROOT}/mockgcp/apis/google/firestore/admin/v1/* google/firestore/admin/v1/
 
+# Overwrite bigtable instance.proto with the updated version that has Instance.edition
+mkdir -p google/bigtable/admin/v2
+cp ${REPO_ROOT}/mockgcp/apis/google/bigtable/admin/v2/* google/bigtable/admin/v2/
+
 # Patch monitoring dashboard metrics.proto to include OpsAnalyticsQuery
 sed -i '/string prometheus_query = 6;/a \ \ \ \ // A query used to fetch time series with SQL.\n    OpsAnalyticsQuery ops_analytics_query = 8;' google/monitoring/dashboard/v1/metrics.proto
 cat >> google/monitoring/dashboard/v1/metrics.proto <<EOF
