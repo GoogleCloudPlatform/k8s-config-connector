@@ -283,3 +283,17 @@
   4. Added `"DialogflowEnvironment"` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
   5. Updated apichecks golden files (`alpha-missingfields.txt` and `sensitive.txt`).
 - **Impact**: Prepopulated direct KRM types and judgement queue for DialogflowEnvironment ready for Step 1b judgement queue triage.
+
+### [2026-12-16] DialogflowEnvironment Greenfield Step 1b Judgement Queue Triage
+- **Context**: Triaging judgement queue and finalizing KRM types, identity, and references for `DialogflowEnvironment` under `dialogflow.cnrm.cloud.google.com/v1alpha1` (Issue #18624).
+- **Details**:
+  1. `DialogflowEnvironment` is a child resource of `DialogflowAgent` with GCP resource pattern `projects/{project}/agent/environments/{environment}`.
+  2. Replaced `ProjectRef` with `ParentRef *DialogflowAgentRef` (required, immutable) on `DialogflowEnvironmentSpec` per `PARENT_AND_IDENTITY.md` Case B.
+  3. Implemented handwritten `DialogflowEnvironmentIdentity` in `apis/dialogflow/v1alpha1/dialogflowenvironment_identity.go` and `DialogflowEnvironmentRef` in `apis/dialogflow/v1alpha1/dialogflowenvironment_reference.go`, keeping shared `dev/tools/controllerbuilder` tooling strictly untouched per repo scope guidelines.
+  4. Finalized `DialogflowEnvironmentIdentity` implementing `identity.IdentityV2` with client-specified ID resolution via `ParentRef` and `ResourceID`, and wrote unit and conformance tests in `dialogflowenvironment_identity_test.go`.
+  5. Removed `DialogflowEnvironment` from `generate-identity` in `apis/dialogflow/generate.sh` so custom identity logic is preserved across code generation runs.
+  6. Deferred unmodeled `spec.agentVersion` reference (`dialogflow.googleapis.com/Version` has no KCC resource yet) in `judgement_queue.yaml` and `tests/apichecks/testdata/exceptions/refs_deferred.txt`.
+  7. Defined dedicated `DialogflowEnvironment_Fulfillment` struct in `dialogflowenvironment_types.go` omitting `name` and `displayName` (as proto explicitly documents they are not used for Fulfillment in an Environment), resolving `spec.fulfillment.name` as `edited` in `judgement_queue.yaml` without needing an exception entry in `refs_deferred.txt`.
+  8. Resolved non-reference and deprecated fields in `judgement_queue.yaml`: `spec.fulfillment.genericWebService.isCloudFunction` (omitted), `spec.textToSpeechSettings.synthesizeSpeechConfigs` (accepted map), and `effectsProfileID` (TTS audio profile identifier string). Left `sensitive-field` open per policy.
+  9. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` for `spec.parentRef`.
+- **Impact**: KRM types, identity, CRD, and judgement queue for DialogflowEnvironment are triaged and finalized, ready for Greenfield Step 2 direct controller implementation.
