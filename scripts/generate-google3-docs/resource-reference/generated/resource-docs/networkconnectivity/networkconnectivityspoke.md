@@ -486,9 +486,7 @@ Allowed value: The `selfLink` field of a `ComputeNetwork` resource.</p>
         </td>
         <td>
             <p><code class="apitype">string</code></p>
-            <p>The project for the resource
-
-Allowed value: The Google Cloud resource name of a `Project` resource (format: `projects/{{name}}`).</p>
+            <p>The `projectID` field of a project, when not managed by Config Connector.</p>
         </td>
     </tr>
     <tr>
@@ -498,7 +496,7 @@ Allowed value: The Google Cloud resource name of a `Project` resource (format: `
         </td>
         <td>
             <p><code class="apitype">string</code></p>
-            <p>Name of the referent. More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#names</p>
+            <p>The `name` field of a `Project` resource.</p>
         </td>
     </tr>
     <tr>
@@ -508,7 +506,7 @@ Allowed value: The Google Cloud resource name of a `Project` resource (format: `
         </td>
         <td>
             <p><code class="apitype">string</code></p>
-            <p>Namespace of the referent. More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces/</p>
+            <p>The `namespace` field of a `Project` resource.</p>
         </td>
     </tr>
     <tr>
@@ -536,6 +534,7 @@ conditions:
   status: string
   type: string
 createTime: string
+externalRef: string
 observedGeneration: integer
 state: string
 uniqueId: string
@@ -603,6 +602,13 @@ updateTime: string
         <td>
             <p><code class="apitype">string</code></p>
             <p>Output only. The time the spoke was created.</p>
+        </td>
+    </tr>
+    <tr>
+        <td><code>externalRef</code></td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>A unique specifier for the NetworkConnectivitySpoke resource in GCP.</p>
         </td>
     </tr>
     <tr>
