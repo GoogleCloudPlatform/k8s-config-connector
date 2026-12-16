@@ -762,6 +762,7 @@ services:
     servicePrefix: SecurityCenter
     protoPackages:
       - google.cloud.securitycenter.v1
+      - google.cloud.securitycenter.v2
   - api: securitycentermanagement
     title: Security Command Center Management API
     servicePrefix: SecurityCenterManagement

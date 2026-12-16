@@ -43,6 +43,7 @@ type bigQueryExportName struct {
 
 func (s *SecurityCenterServer) parseBigQueryExportName(name string) (*bigQueryExportName, error) {
 	name = strings.TrimPrefix(name, "/")
+	name = strings.TrimPrefix(name, "v2/")
 	name = strings.TrimPrefix(name, "v1/")
 	tokens := strings.Split(name, "/")
 	// Expected formats:
@@ -165,15 +166,14 @@ func (s *SecurityCenterServer) CreateBigQueryExport(ctx context.Context, req *pb
 
 	obj := proto.Clone(req.GetBigQueryExport()).(*pb.BigQueryExport)
 	obj.Name = fqn
-	obj.CreateTime = timestamppb.Now()
 	obj.UpdateTime = timestamppb.Now()
-	obj.MostRecentEditor = "mock-editor@gcp-mock.iam.gserviceaccount.com"
+	obj.MostRecentEditor = "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com"
 	if name.Organization != "" {
-		obj.Principal = fmt.Sprintf("serviceAccount:service-org-%s@gcp-sa-scc-notification.iam.gserviceaccount.com", name.Organization)
+		obj.Principal = fmt.Sprintf("service-org-%s@gcp-sa-scc-notification.iam.gserviceaccount.com", name.Organization)
 	} else if name.Folder != "" {
-		obj.Principal = fmt.Sprintf("serviceAccount:service-folder-%s@gcp-sa-scc-notification.iam.gserviceaccount.com", name.Folder)
+		obj.Principal = fmt.Sprintf("service-folder-%s@gcp-sa-scc-notification.iam.gserviceaccount.com", name.Folder)
 	} else if name.Project != "" {
-		obj.Principal = fmt.Sprintf("serviceAccount:service-project-%s@gcp-sa-scc-notification.iam.gserviceaccount.com", name.Project)
+		obj.Principal = fmt.Sprintf("service-project-%s@gcp-sa-scc-notification.iam.gserviceaccount.com", name.Project)
 	}
 
 	if err := s.storage.Create(ctx, fqn, obj); err != nil {
@@ -220,6 +220,7 @@ func (s *SecurityCenterServer) UpdateBigQueryExport(ctx context.Context, req *pb
 	}
 
 	obj.UpdateTime = timestamppb.Now()
+	obj.MostRecentEditor = "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com"
 
 	if err := s.storage.Update(ctx, fqn, obj); err != nil {
 		return nil, err

@@ -188,7 +188,6 @@ BLOCKED_KINDS=(
     "ParallelstoreInstance"
     "SecretManagerRegionalSecret"
     "SecureSourceManagerHook"
-    "SecurityCenterBigQueryExport"
     "SQLAdminCustomerManagedCertificateConfig"
     "StorageBatchOperationsJob"
     "StorageRapidCache"
