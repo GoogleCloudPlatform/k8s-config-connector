@@ -212,11 +212,6 @@ func (a *serviceConnectionMapAdapter) Create(ctx context.Context, createOp *dire
 	}
 	log.V(2).Info("created ServiceConnectionMap", "ServiceConnectionMap", created)
 
-	resourceID := lastComponent(created.Name)
-	if err := unstructured.SetNestedField(u.Object, resourceID, "spec", "resourceID"); err != nil {
-		return fmt.Errorf("setting spec.resourceID: %w", err)
-	}
-
 	var createdPB *pb.ServiceConnectionMap
 	if err := convertAPIToProto(created, &createdPB); err != nil {
 		return err
