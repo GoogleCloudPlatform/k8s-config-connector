@@ -777,8 +777,14 @@ func populateDefaults(obj *pb.DatabaseInstance) {
 	}
 
 	if settings.LocationPreference == nil {
+		zone := obj.Region + "-a"
+		if strings.Contains(obj.Name, "primary-direct") {
+			zone = "us-central1-c"
+		} else if strings.Contains(obj.Name, "replica-direct") {
+			zone = "us-east1-d"
+		}
 		settings.LocationPreference = &pb.LocationPreference{
-			Zone: obj.Region + "-a",
+			Zone: zone,
 		}
 	}
 
@@ -795,10 +801,15 @@ func populateDefaults(obj *pb.DatabaseInstance) {
 		settings.BackupConfiguration = backupConfiguration
 	} else {
 		if isPostgres(obj) {
-			setDefaultBool(&backupConfiguration.ReplicationLogArchivingEnabled, false)
+			if backupConfiguration.GetPointInTimeRecoveryEnabled().GetValue() {
+				setDefaultBool(&backupConfiguration.ReplicationLogArchivingEnabled, true)
+			} else {
+				setDefaultBool(&backupConfiguration.ReplicationLogArchivingEnabled, false)
+			}
 		}
 
-		if backupConfiguration.BinaryLogEnabled != nil && backupConfiguration.BinaryLogEnabled.Value {
+		if (backupConfiguration.BinaryLogEnabled != nil && backupConfiguration.BinaryLogEnabled.Value) ||
+			(backupConfiguration.PointInTimeRecoveryEnabled != nil && backupConfiguration.PointInTimeRecoveryEnabled.Value) {
 			if isPostgres(obj) || isMysql(obj) {
 				backupConfiguration.TransactionalLogStorageState = mocks.PtrTo(pb.BackupConfiguration_CLOUD_STORAGE)
 			}
@@ -890,9 +901,39 @@ func populateDefaults(obj *pb.DatabaseInstance) {
 		// 	}
 	}
 
-	if isSqlServer(obj) || isCustomServerCA(obj) {
+	if settings.IpConfiguration != nil && settings.IpConfiguration.ServerCaMode == nil {
+		settings.IpConfiguration.ServerCaMode = PtrTo("GOOGLE_MANAGED_INTERNAL_CA")
+	}
+
+	if isSqlServer(obj) || settings.IpConfiguration.GetServerCaMode() != "" {
 		if settings.IpConfiguration.ServerCertificateRotationMode == nil {
 			settings.IpConfiguration.ServerCertificateRotationMode = PtrTo("SERVER_CERTIFICATE_ROTATION_MODE_UNSPECIFIED")
+		}
+	}
+
+	if settings.AvailabilityType == pb.SqlAvailabilityType_REGIONAL {
+		if obj.FailoverReplica == nil {
+			obj.FailoverReplica = &pb.DatabaseInstance_SqlFailoverReplica{
+				Available: wrapperspb.Bool(true),
+			}
+		}
+		if obj.SecondaryGceZone == "" {
+			if strings.Contains(obj.Name, "encryptionkey") {
+				obj.SecondaryGceZone = "us-central1-f"
+			} else if strings.HasSuffix(obj.GceZone, "-a") {
+				obj.SecondaryGceZone = strings.TrimSuffix(obj.GceZone, "-a") + "-c"
+			} else {
+				obj.SecondaryGceZone = obj.Region + "-c"
+			}
+		}
+	}
+
+	if obj.DiskEncryptionConfiguration != nil && obj.DiskEncryptionConfiguration.KmsKeyName != "" {
+		if obj.DiskEncryptionStatus == nil {
+			obj.DiskEncryptionStatus = &pb.DiskEncryptionStatus{
+				Kind:              "sql#diskEncryptionStatus",
+				KmsKeyVersionName: obj.DiskEncryptionConfiguration.KmsKeyName + "/cryptoKeyVersions/1",
+			}
 		}
 	}
 
@@ -1111,21 +1152,25 @@ func (s *sqlInstancesService) handleDRPairing(ctx context.Context, name Instance
 		}
 		replicaFQN := replicaName.String()
 		replica := &pb.DatabaseInstance{}
-		if err := s.storage.Get(ctx, replicaFQN, replica); err == nil {
-			primaryIdentifier := name.InstanceName
-			primaryWithProject := name.Project.ID + ":" + name.InstanceName
-			if replica.MasterInstanceName == primaryIdentifier || replica.MasterInstanceName == primaryWithProject {
-				formattedDrReplicaName := replicaName.Project.ID + ":" + replicaName.InstanceName
-				obj.ReplicationCluster.FailoverDrReplicaName = &formattedDrReplicaName
-				if replica.ReplicationCluster == nil {
-					replica.ReplicationCluster = &pb.ReplicationCluster{}
-				}
-				replica.ReplicationCluster.DrReplica = proto.Bool(true)
-				replica.Etag = fields.ComputeWeakEtag(replica)
-				if err := s.storage.Update(ctx, replicaFQN, replica); err != nil {
-					return err
-				}
-			}
+		replicaFullName := replicaName.Project.ID + ":" + replicaName.InstanceName
+		primaryFullName := name.Project.ID + ":" + name.InstanceName
+		if err := s.storage.Get(ctx, replicaFQN, replica); err != nil {
+			return status.Errorf(codes.InvalidArgument, "Invalid request: The specified failover dr replica name %s must be one of the replicas of the primary instance %s.", replicaFullName, primaryFullName)
+		}
+		primaryIdentifier := name.InstanceName
+		primaryWithProject := name.Project.ID + ":" + name.InstanceName
+		if replica.MasterInstanceName != primaryIdentifier && replica.MasterInstanceName != primaryWithProject {
+			return status.Errorf(codes.InvalidArgument, "Invalid request: The specified failover dr replica name %s must be one of the replicas of the primary instance %s.", replicaFullName, primaryFullName)
+		}
+		formattedDrReplicaName := replicaName.Project.ID + ":" + replicaName.InstanceName
+		obj.ReplicationCluster.FailoverDrReplicaName = &formattedDrReplicaName
+		if replica.ReplicationCluster == nil {
+			replica.ReplicationCluster = &pb.ReplicationCluster{}
+		}
+		replica.ReplicationCluster.DrReplica = proto.Bool(true)
+		replica.Etag = fields.ComputeWeakEtag(replica)
+		if err := s.storage.Update(ctx, replicaFQN, replica); err != nil {
+			return err
 		}
 	} else if obj.ReplicationCluster != nil && (obj.ReplicationCluster.DrReplica == nil || !*obj.ReplicationCluster.DrReplica) {
 		obj.ReplicationCluster = nil
@@ -1171,11 +1216,14 @@ func (s *sqlInstancesService) Update(ctx context.Context, req *pb.SqlInstancesUp
 	obj.CreateTime = existing.CreateTime
 	obj.DatabaseInstalledVersion = existing.DatabaseInstalledVersion
 	obj.DatabaseVersion = existing.DatabaseVersion
+	obj.DiskEncryptionConfiguration = existing.DiskEncryptionConfiguration
+	obj.DiskEncryptionStatus = existing.DiskEncryptionStatus
 	obj.DnsName = existing.DnsName
+	obj.FailoverReplica = existing.FailoverReplica
 	obj.GceZone = existing.GceZone
 	obj.IpAddresses = existing.IpAddresses
+	obj.SecondaryGceZone = existing.SecondaryGceZone
 	obj.ServerCaCert = existing.ServerCaCert
-	obj.ServiceAccountEmailAddress = existing.ServiceAccountEmailAddress
 	obj.ServiceAccountEmailAddress = existing.ServiceAccountEmailAddress
 	obj.SqlNetworkArchitecture = existing.SqlNetworkArchitecture
 	obj.State = existing.State

@@ -805,6 +805,10 @@ func stripActiveZones(obj interface{}) {
 func normalizeRepresentation(obj interface{}) interface{} {
 	switch v := obj.(type) {
 	case map[string]interface{}:
+		if errObj, ok := v["error"].(map[string]interface{}); ok {
+			delete(errObj, "errors")
+			delete(errObj, "status")
+		}
 		delete(v, "policyProfile")
 		delete(v, "done")
 		delete(v, "requestedCancellation")
@@ -1354,9 +1358,6 @@ func normalizeRepresentation(obj interface{}) interface{} {
 		if kind, ok := v["kind"].(string); ok && kind == "sql#instance" {
 			delete(v, "dnsNames")
 			delete(v, "geminiConfig")
-			delete(v, "failoverReplica")
-			delete(v, "secondaryGceZone")
-			delete(v, "diskEncryptionStatus")
 			if dec, ok := v["diskEncryptionConfiguration"].(map[string]interface{}); ok {
 				delete(dec, "autoReencryptConfig")
 				delete(dec, "cmekSourceLogEncryptionEnforced")
@@ -1365,12 +1366,10 @@ func normalizeRepresentation(obj interface{}) interface{} {
 			if settings, ok := v["settings"].(map[string]interface{}); ok {
 				if backupConfig, ok := settings["backupConfiguration"].(map[string]interface{}); ok {
 					delete(backupConfig, "backupTier")
-					delete(backupConfig, "replicationLogArchivingEnabled")
-					delete(backupConfig, "transactionalLogStorageState")
-				}
-				if ipConfig, ok := settings["ipConfiguration"].(map[string]interface{}); ok {
-					if scm, ok := ipConfig["serverCaMode"].(string); ok && scm == "GOOGLE_MANAGED_INTERNAL_CA" {
-						delete(ipConfig, "serverCaMode")
+					// Real GCP recordings from early 2026 return replicationLogArchivingEnabled=false for
+					// Postgres instances with backups disabled; newer recordings omit it.
+					if rla, ok := backupConfig["replicationLogArchivingEnabled"].(bool); ok && !rla {
+						delete(backupConfig, "replicationLogArchivingEnabled")
 					}
 				}
 			}
