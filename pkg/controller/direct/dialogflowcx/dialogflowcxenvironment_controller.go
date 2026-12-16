@@ -78,12 +78,18 @@ func (m *modelEnvironment) AdapterForObject(ctx context.Context, op *directbase.
 	if err := runtime.DefaultUnstructuredConverter.FromUnstructured(u.Object, &obj); err != nil {
 		return nil, fmt.Errorf("error converting to %T: %w", obj, err)
 	}
+
+	if err := common.NormalizeGreenfieldReferences(ctx, reader, obj, nil); err != nil {
+		return nil, fmt.Errorf("normalizing references: %w", err)
+	}
+
 	i, err := obj.GetIdentity(ctx, reader)
 	if err != nil {
 		return nil, err
 	}
 	id := i.(*krm.DialogflowCXEnvironmentIdentity)
 
+	// Get dialogflowcx GCP client
 	gcpClient, err := m.client(ctx, id.Location)
 	if err != nil {
 		return nil, err
@@ -122,6 +128,10 @@ type EnvironmentAdapter struct {
 
 var _ directbase.Adapter = &EnvironmentAdapter{}
 
+// Find retrieves the GCP resource.
+// Return true means the object is found. This triggers Adapter `Update` call.
+// Return false means the object is not found. This triggers Adapter `Create` call.
+// Return a non-nil error requeues the requests.
 func (a *EnvironmentAdapter) Find(ctx context.Context) (bool, error) {
 	log := klog.FromContext(ctx)
 	log.V(2).Info("getting Environment", "name", a.id)
@@ -166,7 +176,7 @@ func (a *EnvironmentAdapter) Create(ctx context.Context, createOp *directbase.Cr
 	}
 	created, err := op.Wait(ctx)
 	if err != nil {
-		return fmt.Errorf("waiting for Environment %s: %w", a.id, err)
+		return fmt.Errorf("Environment %s waiting creation: %w", a.id, err)
 	}
 	log.V(2).Info("successfully created Environment", "name", a.id)
 
@@ -217,7 +227,7 @@ func (a *EnvironmentAdapter) Update(ctx context.Context, updateOp *directbase.Up
 		}
 		updated, err = op.Wait(ctx)
 		if err != nil {
-			return fmt.Errorf("waiting for Environment %s: %w", a.id, err)
+			return fmt.Errorf("Environment %s waiting update: %w", a.id, err)
 		}
 		log.V(2).Info("successfully updated Environment", "name", a.id)
 	}
