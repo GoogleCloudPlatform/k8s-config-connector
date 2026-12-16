@@ -22,4 +22,3 @@ metadata:
 spec:
   instanceRef:
     name: bigtableinstance-${uniqueId}
-  tableId: test_table

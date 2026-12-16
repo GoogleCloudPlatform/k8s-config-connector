@@ -27,7 +27,13 @@ if [[ $1 =~ TestE2EScript.* ]]; then
 elif [[ $1 =~ TestAllInSeries.* ]]; then
   # Prefix looks good
   RUN_TESTS=$1
+elif [[ $1 =~ TestMigrationToDirect.* ]]; then
+  # Prefix looks good
+  RUN_TESTS=$1
 elif [[ $1 =~ TestIAMPolicies_AllInSeries.* ]]; then
+  # Prefix looks good
+  RUN_TESTS=$1
+elif [[ $1 =~ TestIAM.* ]]; then
   # Prefix looks good
   RUN_TESTS=$1
 elif [[ $1 =~ pkg.* ]]; then
