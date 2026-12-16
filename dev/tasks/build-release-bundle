@@ -154,7 +154,6 @@ BLOCKED_KINDS=(
     "EdgenetworkRouter"
     "EnterpriseKnowledgeGraphEntityReconciliationJob"
     "EventarcChannelConnection"
-    "EventarcGoogleApiSource"
     "FinancialServicesBacktestResult"
     "FinancialServicesDataset"
     "FinancialServicesEngineConfig"

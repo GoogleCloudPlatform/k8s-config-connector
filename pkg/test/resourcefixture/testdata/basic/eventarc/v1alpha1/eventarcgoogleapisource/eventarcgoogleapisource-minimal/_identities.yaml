@@ -1,3 +1,9 @@
+- caisURL: //eventarc.googleapis.com/projects/${projectId}/locations/us-central1/messageBuses/emb-${uniqueId}
+  group: eventarc.cnrm.cloud.google.com
+  kind: EventarcMessageBus
+  name: emb-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1
 - caisURL: unknown
   group: eventarc.cnrm.cloud.google.com
   kind: EventarcGoogleAPISource
