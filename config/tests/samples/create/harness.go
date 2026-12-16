@@ -665,7 +665,15 @@ func NewHarness(ctx context.Context, t *testing.T, opts ...HarnessOption) *Harne
 		createProject("kcc-recaptcha-enterprise")
 		mockProject := createProject("mock-project")
 		if strings.Contains(t.Name(), "apihubruntimeprojectattachment") {
+			harnessGlobalMutex.Lock()
+			prev := testgcp.TestDependentOrgProjectID.Get()
 			testgcp.TestDependentOrgProjectID.Set("cnrm-barni-2")
+			harnessGlobalMutex.Unlock()
+			t.Cleanup(func() {
+				harnessGlobalMutex.Lock()
+				testgcp.TestDependentOrgProjectID.Set(prev)
+				harnessGlobalMutex.Unlock()
+			})
 			if h.gcpFrom == nil {
 				p := &cloudresourcemanagerv1.Project{
 					ProjectId: "cnrm-barni-2",
