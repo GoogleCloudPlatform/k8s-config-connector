@@ -1,0 +1,1018 @@
+# Phase: CREATE
+GET https://storage.googleapis.com/storage/v1/b/livestreamclip-min-${uniqueId}?alt=json&prettyPrint=false
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Pragma: no-cache
+Server: UploadServer
+Vary: Origin
+Vary: X-Origin
+
+{
+  "error": {
+    "code": 404,
+    "errors": [
+      {
+        "domain": "global",
+        "message": "The specified bucket does not exist.",
+        "reason": "notFound"
+      }
+    ],
+    "message": "The specified bucket does not exist."
+  }
+}
+
+---
+
+POST https://storage.googleapis.com/storage/v1/b?alt=json&prettyPrint=false&project=${projectId}
+Content-Type: application/json
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+{
+  "iamConfiguration": {
+    "uniformBucketLevelAccess": {
+      "enabled": false
+    }
+  },
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "lifecycle": {
+    "rule": []
+  },
+  "location": "us-east1",
+  "name": "livestreamclip-min-${uniqueId}",
+  "storageClass": "STANDARD"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Pragma: no-cache
+Server: UploadServer
+Vary: Origin
+Vary: X-Origin
+
+{
+  "etag": "abcdef0123A=",
+  "generation": "12345678901234",
+  "iamConfiguration": {
+    "bucketPolicyOnly": {
+      "enabled": false
+    },
+    "publicAccessPrevention": "inherited",
+    "uniformBucketLevelAccess": {
+      "enabled": false
+    }
+  },
+  "id": "000000000000000000000",
+  "kind": "storage#bucket",
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "location": "US-EAST1",
+  "locationType": "region",
+  "metageneration": "1",
+  "name": "livestreamclip-min-${uniqueId}",
+  "projectNumber": "${projectNumber}",
+  "satisfiesPZI": true,
+  "selfLink": "https://www.googleapis.com/storage/v1/b/livestreamclip-min-${uniqueId}",
+  "softDeletePolicy": {
+    "effectiveTime": "2024-04-01T12:34:56.123456Z",
+    "retentionDurationSeconds": "604800"
+  },
+  "storageClass": "STANDARD",
+  "timeCreated": "2024-04-01T12:34:56.123456Z",
+  "updated": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+GET https://storage.googleapis.com/storage/v1/b/livestreamclip-min-${uniqueId}?alt=json&prettyPrint=false
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: UploadServer
+Vary: Origin
+Vary: X-Origin
+
+{
+  "etag": "abcdef0123A=",
+  "generation": "12345678901234",
+  "iamConfiguration": {
+    "bucketPolicyOnly": {
+      "enabled": false
+    },
+    "publicAccessPrevention": "inherited",
+    "uniformBucketLevelAccess": {
+      "enabled": false
+    }
+  },
+  "id": "000000000000000000000",
+  "kind": "storage#bucket",
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "location": "US-EAST1",
+  "locationType": "region",
+  "metageneration": "1",
+  "name": "livestreamclip-min-${uniqueId}",
+  "projectNumber": "${projectNumber}",
+  "satisfiesPZI": true,
+  "selfLink": "https://www.googleapis.com/storage/v1/b/livestreamclip-min-${uniqueId}",
+  "softDeletePolicy": {
+    "effectiveTime": "2024-04-01T12:34:56.123456Z",
+    "retentionDurationSeconds": "604800"
+  },
+  "storageClass": "STANDARD",
+  "timeCreated": "2024-04-01T12:34:56.123456Z",
+  "updated": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+GET https://livestream.googleapis.com/v1/projects/${projectId}/locations/us-east1/channels/kcc-e2e-clip-channel/clips/livestreamclip-minimal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east1%2Fchannels%2Fkcc-e2e-clip-channel%2Fclips%2Flivestreamclip-minimal-${uniqueId}
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "Resource 'projects/${projectId}/locations/us-east1/channels/kcc-e2e-clip-channel/clips/livestreamclip-minimal-${uniqueId}' was not found",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://livestream.googleapis.com/v1/projects/${projectId}/locations/us-east1/channels/kcc-e2e-clip-channel/clips?%24alt=json%3Benum-encoding%3Dint&clipId=livestreamclip-minimal-${uniqueId}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fus-east1%2Fchannels%2Fkcc-e2e-clip-channel
+
+{
+  "clipManifests": [
+    {
+      "manifestKey": "manifest-hls"
+    }
+  ],
+  "outputUri": "gs://livestreamclip-min-${uniqueId}/clip-output",
+  "slices": [
+    {
+      "timeSlice": {
+        "markinTime": "2026-12-16T17:41:40Z",
+        "markoutTime": "2026-12-16T17:41:50Z"
+      }
+    }
+  ]
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": false,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.video.livestream.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
+    "target": "projects/${projectId}/locations/us-east1/channels/kcc-e2e-clip-channel/clips/livestreamclip-minimal-${uniqueId}",
+    "verb": "create"
+  },
+  "name": "projects/${projectId}/locations/us-east1/operations/${operationID}"
+}
+
+---
+
+GET https://livestream.googleapis.com/v1/projects/${projectId}/locations/us-east1/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east1%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.video.livestream.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
+    "target": "projects/${projectId}/locations/us-east1/channels/kcc-e2e-clip-channel/clips/livestreamclip-minimal-${uniqueId}",
+    "verb": "create"
+  },
+  "name": "projects/${projectId}/locations/us-east1/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.cloud.video.livestream.v1.Clip",
+    "clipManifests": [
+      {
+        "manifestKey": "manifest-hls",
+        "outputUri": "gs://livestreamclip-min-${uniqueId}/clip-output/manifest.m3u8"
+      }
+    ],
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "name": "projects/${projectId}/locations/us-east1/channels/kcc-e2e-clip-channel/clips/livestreamclip-minimal-${uniqueId}",
+    "outputUri": "gs://livestreamclip-min-${uniqueId}/clip-output",
+    "slices": [
+      {
+        "timeSlice": {
+          "markinTime": "2026-12-16T17:41:40Z",
+          "markoutTime": "2026-12-16T17:41:50Z"
+        }
+      }
+    ],
+    "startTime": "2024-04-01T12:34:56.123456Z",
+    "state": "SUCCEEDED",
+    "updateTime": "2024-04-01T12:34:56.123456Z"
+  }
+}
+
+---
+
+# Phase: DELETE
+GET https://livestream.googleapis.com/v1/projects/${projectId}/locations/us-east1/channels/kcc-e2e-clip-channel/clips/livestreamclip-minimal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east1%2Fchannels%2Fkcc-e2e-clip-channel%2Fclips%2Flivestreamclip-minimal-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "clipManifests": [
+    {
+      "manifestKey": "manifest-hls",
+      "outputUri": "gs://livestreamclip-min-${uniqueId}/clip-output/manifest.m3u8"
+    }
+  ],
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "name": "projects/${projectId}/locations/us-east1/channels/kcc-e2e-clip-channel/clips/livestreamclip-minimal-${uniqueId}",
+  "outputUri": "gs://livestreamclip-min-${uniqueId}/clip-output",
+  "slices": [
+    {
+      "timeSlice": {
+        "markinTime": "2026-12-16T17:41:40Z",
+        "markoutTime": "2026-12-16T17:41:50Z"
+      }
+    }
+  ],
+  "startTime": "2024-04-01T12:34:56.123456Z",
+  "state": 3,
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+DELETE https://livestream.googleapis.com/v1/projects/${projectId}/locations/us-east1/channels/kcc-e2e-clip-channel/clips/livestreamclip-minimal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east1%2Fchannels%2Fkcc-e2e-clip-channel%2Fclips%2Flivestreamclip-minimal-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": false,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.video.livestream.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
+    "target": "projects/${projectId}/locations/us-east1/channels/kcc-e2e-clip-channel/clips/livestreamclip-minimal-${uniqueId}",
+    "verb": "delete"
+  },
+  "name": "projects/${projectId}/locations/us-east1/operations/${operationID}"
+}
+
+---
+
+GET https://livestream.googleapis.com/v1/projects/${projectId}/locations/us-east1/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east1%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.video.livestream.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
+    "target": "projects/${projectId}/locations/us-east1/channels/kcc-e2e-clip-channel/clips/livestreamclip-minimal-${uniqueId}",
+    "verb": "delete"
+  },
+  "name": "projects/${projectId}/locations/us-east1/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.protobuf.Empty"
+  }
+}
+
+---
+
+GET https://storage.googleapis.com/storage/v1/b/livestreamclip-min-${uniqueId}?alt=json&prettyPrint=false
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: UploadServer
+Vary: Origin
+Vary: X-Origin
+
+{
+  "etag": "abcdef0123A=",
+  "generation": "12345678901234",
+  "iamConfiguration": {
+    "bucketPolicyOnly": {
+      "enabled": false
+    },
+    "publicAccessPrevention": "inherited",
+    "uniformBucketLevelAccess": {
+      "enabled": false
+    }
+  },
+  "id": "000000000000000000000",
+  "kind": "storage#bucket",
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "location": "US-EAST1",
+  "locationType": "region",
+  "metageneration": "1",
+  "name": "livestreamclip-min-${uniqueId}",
+  "projectNumber": "${projectNumber}",
+  "satisfiesPZI": true,
+  "selfLink": "https://www.googleapis.com/storage/v1/b/livestreamclip-min-${uniqueId}",
+  "softDeletePolicy": {
+    "effectiveTime": "2024-04-01T12:34:56.123456Z",
+    "retentionDurationSeconds": "604800"
+  },
+  "storageClass": "STANDARD",
+  "timeCreated": "2024-04-01T12:34:56.123456Z",
+  "updated": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+GET https://storage.googleapis.com/storage/v1/b/livestreamclip-min-${uniqueId}/o?alt=json&prettyPrint=false&versions=true
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: UploadServer
+Vary: Origin
+Vary: X-Origin
+
+{
+  "items": [
+    {
+      "bucket": "livestreamclip-min-${uniqueId}",
+      "cacheControl": "no-store",
+      "contentType": "application/vnd.apple.mpegurl",
+      "crc32c": "2YnuFw==",
+      "etag": "abcdef0123A=",
+      "generation": "12345678901234",
+      "id": "livestreamclip-min-${uniqueId}/clip-output/manifest.m3u8/1797444585593525",
+      "kind": "storage#object",
+      "md5Hash": "Q9myr8nMrqCSFmwuW1GRNg==",
+      "mediaLink": "https://storage.googleapis.com/download/storage/v1/b/livestreamclip-min-${uniqueId}/o/clip-output%2Fmanifest.m3u8?generation=1797444585593525\u0026alt=media",
+      "metageneration": "1",
+      "name": "clip-output/manifest.m3u8",
+      "selfLink": "https://www.googleapis.com/storage/v1/b/livestreamclip-min-${uniqueId}/o/clip-output%2Fmanifest.m3u8",
+      "size": "341",
+      "storageClass": "STANDARD",
+      "timeCreated": "2024-04-01T12:34:56.123456Z",
+      "timeFinalized": "2026-12-16T18:09:45.597Z",
+      "timeStorageClassUpdated": "2026-12-16T18:09:45.597Z",
+      "updated": "2024-04-01T12:34:56.123456Z"
+    },
+    {
+      "bucket": "livestreamclip-min-${uniqueId}",
+      "contentType": "audio/mp4",
+      "crc32c": "jUa/Hg==",
+      "etag": "abcdef0123A=",
+      "generation": "12345678901234",
+      "id": "livestreamclip-min-${uniqueId}/clip-output/mux-audio/20261216T173930Z/segment-0000000003.m4s/1797444585714649",
+      "kind": "storage#object",
+      "md5Hash": "ve7NiLGPsfXs2bYOxtOGVg==",
+      "mediaLink": "https://storage.googleapis.com/download/storage/v1/b/livestreamclip-min-${uniqueId}/o/clip-output%2Fmux-audio%2F20261216T173930Z%2Fsegment-0000000003.m4s?generation=1797444585714649\u0026alt=media",
+      "metageneration": "1",
+      "name": "clip-output/mux-audio/20261216T173930Z/segment-0000000003.m4s",
+      "selfLink": "https://www.googleapis.com/storage/v1/b/livestreamclip-min-${uniqueId}/o/clip-output%2Fmux-audio%2F20261216T173930Z%2Fsegment-0000000003.m4s",
+      "size": "32208",
+      "storageClass": "STANDARD",
+      "timeCreated": "2024-04-01T12:34:56.123456Z",
+      "timeFinalized": "2026-12-16T18:09:45.718Z",
+      "timeStorageClassUpdated": "2026-12-16T18:09:45.718Z",
+      "updated": "2024-04-01T12:34:56.123456Z"
+    },
+    {
+      "bucket": "livestreamclip-min-${uniqueId}",
+      "contentType": "audio/mp4",
+      "crc32c": "mwrMwA==",
+      "etag": "abcdef0123A=",
+      "generation": "12345678901234",
+      "id": "livestreamclip-min-${uniqueId}/clip-output/mux-audio/20261216T173930Z/segment-0000000004.m4s/1797444585706511",
+      "kind": "storage#object",
+      "md5Hash": "i2yRaMBRJdy7qRl7OPZlAw==",
+      "mediaLink": "https://storage.googleapis.com/download/storage/v1/b/livestreamclip-min-${uniqueId}/o/clip-output%2Fmux-audio%2F20261216T173930Z%2Fsegment-0000000004.m4s?generation=1797444585706511\u0026alt=media",
+      "metageneration": "1",
+      "name": "clip-output/mux-audio/20261216T173930Z/segment-0000000004.m4s",
+      "selfLink": "https://www.googleapis.com/storage/v1/b/livestreamclip-min-${uniqueId}/o/clip-output%2Fmux-audio%2F20261216T173930Z%2Fsegment-0000000004.m4s",
+      "size": "32554",
+      "storageClass": "STANDARD",
+      "timeCreated": "2024-04-01T12:34:56.123456Z",
+      "timeFinalized": "2026-12-16T18:09:45.710Z",
+      "timeStorageClassUpdated": "2026-12-16T18:09:45.710Z",
+      "updated": "2024-04-01T12:34:56.123456Z"
+    },
+    {
+      "bucket": "livestreamclip-min-${uniqueId}",
+      "contentType": "audio/mp4",
+      "crc32c": "QAGTtg==",
+      "etag": "abcdef0123A=",
+      "generation": "12345678901234",
+      "id": "livestreamclip-min-${uniqueId}/clip-output/mux-audio/20261216T173930Z/segment-0000000005.m4s/1797444585706044",
+      "kind": "storage#object",
+      "md5Hash": "NgbBry5qa1h16/nNo/mXAQ==",
+      "mediaLink": "https://storage.googleapis.com/download/storage/v1/b/livestreamclip-min-${uniqueId}/o/clip-output%2Fmux-audio%2F20261216T173930Z%2Fsegment-0000000005.m4s?generation=1797444585706044\u0026alt=media",
+      "metageneration": "1",
+      "name": "clip-output/mux-audio/20261216T173930Z/segment-0000000005.m4s",
+      "selfLink": "https://www.googleapis.com/storage/v1/b/livestreamclip-min-${uniqueId}/o/clip-output%2Fmux-audio%2F20261216T173930Z%2Fsegment-0000000005.m4s",
+      "size": "32553",
+      "storageClass": "STANDARD",
+      "timeCreated": "2024-04-01T12:34:56.123456Z",
+      "timeFinalized": "2026-12-16T18:09:45.712Z",
+      "timeStorageClassUpdated": "2026-12-16T18:09:45.712Z",
+      "updated": "2024-04-01T12:34:56.123456Z"
+    },
+    {
+      "bucket": "livestreamclip-min-${uniqueId}",
+      "contentType": "audio/mp4",
+      "crc32c": "2h8f/w==",
+      "etag": "abcdef0123A=",
+      "generation": "12345678901234",
+      "id": "livestreamclip-min-${uniqueId}/clip-output/mux-audio/20261216T173930Z/segment-0000000006.m4s/1797444585712294",
+      "kind": "storage#object",
+      "md5Hash": "oq7u8hiNjKCxrClsBHB2qQ==",
+      "mediaLink": "https://storage.googleapis.com/download/storage/v1/b/livestreamclip-min-${uniqueId}/o/clip-output%2Fmux-audio%2F20261216T173930Z%2Fsegment-0000000006.m4s?generation=1797444585712294\u0026alt=media",
+      "metageneration": "1",
+      "name": "clip-output/mux-audio/20261216T173930Z/segment-0000000006.m4s",
+      "selfLink": "https://www.googleapis.com/storage/v1/b/livestreamclip-min-${uniqueId}/o/clip-output%2Fmux-audio%2F20261216T173930Z%2Fsegment-0000000006.m4s",
+      "size": "32553",
+      "storageClass": "STANDARD",
+      "timeCreated": "2024-04-01T12:34:56.123456Z",
+      "timeFinalized": "2026-12-16T18:09:45.714Z",
+      "timeStorageClassUpdated": "2026-12-16T18:09:45.714Z",
+      "updated": "2024-04-01T12:34:56.123456Z"
+    },
+    {
+      "bucket": "livestreamclip-min-${uniqueId}",
+      "contentType": "audio/mp4",
+      "crc32c": "+LvG8g==",
+      "etag": "abcdef0123A=",
+      "generation": "12345678901234",
+      "id": "livestreamclip-min-${uniqueId}/clip-output/mux-audio/20261216T173930Z/segment-0000000007.m4s/1797444585737703",
+      "kind": "storage#object",
+      "md5Hash": "9gS5qPPGxM3TdSwbHC9+Ig==",
+      "mediaLink": "https://storage.googleapis.com/download/storage/v1/b/livestreamclip-min-${uniqueId}/o/clip-output%2Fmux-audio%2F20261216T173930Z%2Fsegment-0000000007.m4s?generation=1797444585737703\u0026alt=media",
+      "metageneration": "1",
+      "name": "clip-output/mux-audio/20261216T173930Z/segment-0000000007.m4s",
+      "selfLink": "https://www.googleapis.com/storage/v1/b/livestreamclip-min-${uniqueId}/o/clip-output%2Fmux-audio%2F20261216T173930Z%2Fsegment-0000000007.m4s",
+      "size": "32208",
+      "storageClass": "STANDARD",
+      "timeCreated": "2024-04-01T12:34:56.123456Z",
+      "timeFinalized": "2026-12-16T18:09:45.742Z",
+      "timeStorageClassUpdated": "2026-12-16T18:09:45.742Z",
+      "updated": "2024-04-01T12:34:56.123456Z"
+    },
+    {
+      "bucket": "livestreamclip-min-${uniqueId}",
+      "contentType": "audio/mp4",
+      "crc32c": "SltU8Q==",
+      "etag": "abcdef0123A=",
+      "generation": "12345678901234",
+      "id": "livestreamclip-min-${uniqueId}/clip-output/mux-audio/20261216T173930Z/segment-0000000008.m4s/1797444585699570",
+      "kind": "storage#object",
+      "md5Hash": "sm624cML/uti+376U9L4vg==",
+      "mediaLink": "https://storage.googleapis.com/download/storage/v1/b/livestreamclip-min-${uniqueId}/o/clip-output%2Fmux-audio%2F20261216T173930Z%2Fsegment-0000000008.m4s?generation=1797444585699570\u0026alt=media",
+      "metageneration": "1",
+      "name": "clip-output/mux-audio/20261216T173930Z/segment-0000000008.m4s",
+      "selfLink": "https://www.googleapis.com/storage/v1/b/livestreamclip-min-${uniqueId}/o/clip-output%2Fmux-audio%2F20261216T173930Z%2Fsegment-0000000008.m4s",
+      "size": "32554",
+      "storageClass": "STANDARD",
+      "timeCreated": "2024-04-01T12:34:56.123456Z",
+      "timeFinalized": "2026-12-16T18:09:45.703Z",
+      "timeStorageClassUpdated": "2026-12-16T18:09:45.703Z",
+      "updated": "2024-04-01T12:34:56.123456Z"
+    },
+    {
+      "bucket": "livestreamclip-min-${uniqueId}",
+      "contentType": "audio/mp4",
+      "crc32c": "YcA73g==",
+      "etag": "abcdef0123A=",
+      "generation": "12345678901234",
+      "id": "livestreamclip-min-${uniqueId}/clip-output/mux-audio/20261216T173930Z/segment-initialization_segment_0000000000.m4s/1797444585717685",
+      "kind": "storage#object",
+      "md5Hash": "kXIivhFhTKmHnTIfZPseHw==",
+      "mediaLink": "https://storage.googleapis.com/download/storage/v1/b/livestreamclip-min-${uniqueId}/o/clip-output%2Fmux-audio%2F20261216T173930Z%2Fsegment-initialization_segment_0000000000.m4s?generation=1797444585717685\u0026alt=media",
+      "metageneration": "1",
+      "name": "clip-output/mux-audio/20261216T173930Z/segment-initialization_segment_0000000000.m4s",
+      "selfLink": "https://www.googleapis.com/storage/v1/b/livestreamclip-min-${uniqueId}/o/clip-output%2Fmux-audio%2F20261216T173930Z%2Fsegment-initialization_segment_0000000000.m4s",
+      "size": "594",
+      "storageClass": "STANDARD",
+      "timeCreated": "2024-04-01T12:34:56.123456Z",
+      "timeFinalized": "2026-12-16T18:09:45.725Z",
+      "timeStorageClassUpdated": "2026-12-16T18:09:45.725Z",
+      "updated": "2024-04-01T12:34:56.123456Z"
+    },
+    {
+      "bucket": "livestreamclip-min-${uniqueId}",
+      "cacheControl": "no-store",
+      "contentType": "application/vnd.apple.mpegurl",
+      "crc32c": "+RPIDg==",
+      "etag": "abcdef0123A=",
+      "generation": "12345678901234",
+      "id": "livestreamclip-min-${uniqueId}/clip-output/mux-audio/index-1.m3u8/1797444585615999",
+      "kind": "storage#object",
+      "md5Hash": "DO/1gjs3xzizVPHp4t5yNQ==",
+      "mediaLink": "https://storage.googleapis.com/download/storage/v1/b/livestreamclip-min-${uniqueId}/o/clip-output%2Fmux-audio%2Findex-1.m3u8?generation=1797444585615999\u0026alt=media",
+      "metageneration": "1",
+      "name": "clip-output/mux-audio/index-1.m3u8",
+      "selfLink": "https://www.googleapis.com/storage/v1/b/livestreamclip-min-${uniqueId}/o/clip-output%2Fmux-audio%2Findex-1.m3u8",
+      "size": "617",
+      "storageClass": "STANDARD",
+      "timeCreated": "2024-04-01T12:34:56.123456Z",
+      "timeFinalized": "2026-12-16T18:09:45.619Z",
+      "timeStorageClassUpdated": "2026-12-16T18:09:45.619Z",
+      "updated": "2024-04-01T12:34:56.123456Z"
+    },
+    {
+      "bucket": "livestreamclip-min-${uniqueId}",
+      "contentType": "video/mp4",
+      "crc32c": "l/XiYQ==",
+      "etag": "abcdef0123A=",
+      "generation": "12345678901234",
+      "id": "livestreamclip-min-${uniqueId}/clip-output/mux-video/20261216T173930Z/segment-0000000003.m4s/1797444585703328",
+      "kind": "storage#object",
+      "md5Hash": "XddHh4IP+KJBDXTBUdku+g==",
+      "mediaLink": "https://storage.googleapis.com/download/storage/v1/b/livestreamclip-min-${uniqueId}/o/clip-output%2Fmux-video%2F20261216T173930Z%2Fsegment-0000000003.m4s?generation=1797444585703328\u0026alt=media",
+      "metageneration": "1",
+      "name": "clip-output/mux-video/20261216T173930Z/segment-0000000003.m4s",
+      "selfLink": "https://www.googleapis.com/storage/v1/b/livestreamclip-min-${uniqueId}/o/clip-output%2Fmux-video%2F20261216T173930Z%2Fsegment-0000000003.m4s",
+      "size": "174649",
+      "storageClass": "STANDARD",
+      "timeCreated": "2024-04-01T12:34:56.123456Z",
+      "timeFinalized": "2026-12-16T18:09:45.708Z",
+      "timeStorageClassUpdated": "2026-12-16T18:09:45.708Z",
+      "updated": "2024-04-01T12:34:56.123456Z"
+    },
+    {
+      "bucket": "livestreamclip-min-${uniqueId}",
+      "contentType": "video/mp4",
+      "crc32c": "M4FAxA==",
+      "etag": "abcdef0123A=",
+      "generation": "12345678901234",
+      "id": "livestreamclip-min-${uniqueId}/clip-output/mux-video/20261216T173930Z/segment-0000000004.m4s/1797444585689143",
+      "kind": "storage#object",
+      "md5Hash": "urHN//tu9nLyozDOyRzl4Q==",
+      "mediaLink": "https://storage.googleapis.com/download/storage/v1/b/livestreamclip-min-${uniqueId}/o/clip-output%2Fmux-video%2F20261216T173930Z%2Fsegment-0000000004.m4s?generation=1797444585689143\u0026alt=media",
+      "metageneration": "1",
+      "name": "clip-output/mux-video/20261216T173930Z/segment-0000000004.m4s",
+      "selfLink": "https://www.googleapis.com/storage/v1/b/livestreamclip-min-${uniqueId}/o/clip-output%2Fmux-video%2F20261216T173930Z%2Fsegment-0000000004.m4s",
+      "size": "176763",
+      "storageClass": "STANDARD",
+      "timeCreated": "2024-04-01T12:34:56.123456Z",
+      "timeFinalized": "2026-12-16T18:09:45.692Z",
+      "timeStorageClassUpdated": "2026-12-16T18:09:45.692Z",
+      "updated": "2024-04-01T12:34:56.123456Z"
+    },
+    {
+      "bucket": "livestreamclip-min-${uniqueId}",
+      "contentType": "video/mp4",
+      "crc32c": "CgGrSQ==",
+      "etag": "abcdef0123A=",
+      "generation": "12345678901234",
+      "id": "livestreamclip-min-${uniqueId}/clip-output/mux-video/20261216T173930Z/segment-0000000005.m4s/1797444585697622",
+      "kind": "storage#object",
+      "md5Hash": "ZWCadbWulLhl5u3k3xSk+A==",
+      "mediaLink": "https://storage.googleapis.com/download/storage/v1/b/livestreamclip-min-${uniqueId}/o/clip-output%2Fmux-video%2F20261216T173930Z%2Fsegment-0000000005.m4s?generation=1797444585697622\u0026alt=media",
+      "metageneration": "1",
+      "name": "clip-output/mux-video/20261216T173930Z/segment-0000000005.m4s",
+      "selfLink": "https://www.googleapis.com/storage/v1/b/livestreamclip-min-${uniqueId}/o/clip-output%2Fmux-video%2F20261216T173930Z%2Fsegment-0000000005.m4s",
+      "size": "178889",
+      "storageClass": "STANDARD",
+      "timeCreated": "2024-04-01T12:34:56.123456Z",
+      "timeFinalized": "2026-12-16T18:09:45.701Z",
+      "timeStorageClassUpdated": "2026-12-16T18:09:45.701Z",
+      "updated": "2024-04-01T12:34:56.123456Z"
+    },
+    {
+      "bucket": "livestreamclip-min-${uniqueId}",
+      "contentType": "video/mp4",
+      "crc32c": "Lxk8WA==",
+      "etag": "abcdef0123A=",
+      "generation": "12345678901234",
+      "id": "livestreamclip-min-${uniqueId}/clip-output/mux-video/20261216T173930Z/segment-0000000006.m4s/1797444585689979",
+      "kind": "storage#object",
+      "md5Hash": "SIdmKSlfCsmGm240wHPpqw==",
+      "mediaLink": "https://storage.googleapis.com/download/storage/v1/b/livestreamclip-min-${uniqueId}/o/clip-output%2Fmux-video%2F20261216T173930Z%2Fsegment-0000000006.m4s?generation=1797444585689979\u0026alt=media",
+      "metageneration": "1",
+      "name": "clip-output/mux-video/20261216T173930Z/segment-0000000006.m4s",
+      "selfLink": "https://www.googleapis.com/storage/v1/b/livestreamclip-min-${uniqueId}/o/clip-output%2Fmux-video%2F20261216T173930Z%2Fsegment-0000000006.m4s",
+      "size": "174549",
+      "storageClass": "STANDARD",
+      "timeCreated": "2024-04-01T12:34:56.123456Z",
+      "timeFinalized": "2026-12-16T18:09:45.694Z",
+      "timeStorageClassUpdated": "2026-12-16T18:09:45.694Z",
+      "updated": "2024-04-01T12:34:56.123456Z"
+    },
+    {
+      "bucket": "livestreamclip-min-${uniqueId}",
+      "contentType": "video/mp4",
+      "crc32c": "XuO7sw==",
+      "etag": "abcdef0123A=",
+      "generation": "12345678901234",
+      "id": "livestreamclip-min-${uniqueId}/clip-output/mux-video/20261216T173930Z/segment-0000000007.m4s/1797444585698699",
+      "kind": "storage#object",
+      "md5Hash": "MkP9EzsI2glHte85WE8sxA==",
+      "mediaLink": "https://storage.googleapis.com/download/storage/v1/b/livestreamclip-min-${uniqueId}/o/clip-output%2Fmux-video%2F20261216T173930Z%2Fsegment-0000000007.m4s?generation=1797444585698699\u0026alt=media",
+      "metageneration": "1",
+      "name": "clip-output/mux-video/20261216T173930Z/segment-0000000007.m4s",
+      "selfLink": "https://www.googleapis.com/storage/v1/b/livestreamclip-min-${uniqueId}/o/clip-output%2Fmux-video%2F20261216T173930Z%2Fsegment-0000000007.m4s",
+      "size": "176632",
+      "storageClass": "STANDARD",
+      "timeCreated": "2024-04-01T12:34:56.123456Z",
+      "timeFinalized": "2026-12-16T18:09:45.701Z",
+      "timeStorageClassUpdated": "2026-12-16T18:09:45.701Z",
+      "updated": "2024-04-01T12:34:56.123456Z"
+    },
+    {
+      "bucket": "livestreamclip-min-${uniqueId}",
+      "contentType": "video/mp4",
+      "crc32c": "vxNI5Q==",
+      "etag": "abcdef0123A=",
+      "generation": "12345678901234",
+      "id": "livestreamclip-min-${uniqueId}/clip-output/mux-video/20261216T173930Z/segment-0000000008.m4s/1797444585709658",
+      "kind": "storage#object",
+      "md5Hash": "CIo4bcVDG+6ZXJRqxpUJ6Q==",
+      "mediaLink": "https://storage.googleapis.com/download/storage/v1/b/livestreamclip-min-${uniqueId}/o/clip-output%2Fmux-video%2F20261216T173930Z%2Fsegment-0000000008.m4s?generation=1797444585709658\u0026alt=media",
+      "metageneration": "1",
+      "name": "clip-output/mux-video/20261216T173930Z/segment-0000000008.m4s",
+      "selfLink": "https://www.googleapis.com/storage/v1/b/livestreamclip-min-${uniqueId}/o/clip-output%2Fmux-video%2F20261216T173930Z%2Fsegment-0000000008.m4s",
+      "size": "179186",
+      "storageClass": "STANDARD",
+      "timeCreated": "2024-04-01T12:34:56.123456Z",
+      "timeFinalized": "2026-12-16T18:09:45.718Z",
+      "timeStorageClassUpdated": "2026-12-16T18:09:45.718Z",
+      "updated": "2024-04-01T12:34:56.123456Z"
+    },
+    {
+      "bucket": "livestreamclip-min-${uniqueId}",
+      "contentType": "video/mp4",
+      "crc32c": "vCbyeA==",
+      "etag": "abcdef0123A=",
+      "generation": "12345678901234",
+      "id": "livestreamclip-min-${uniqueId}/clip-output/mux-video/20261216T173930Z/segment-initialization_segment_0000000000.m4s/1797444585701755",
+      "kind": "storage#object",
+      "md5Hash": "IPpVGazWhPcSLn1vx33qEQ==",
+      "mediaLink": "https://storage.googleapis.com/download/storage/v1/b/livestreamclip-min-${uniqueId}/o/clip-output%2Fmux-video%2F20261216T173930Z%2Fsegment-initialization_segment_0000000000.m4s?generation=1797444585701755\u0026alt=media",
+      "metageneration": "1",
+      "name": "clip-output/mux-video/20261216T173930Z/segment-initialization_segment_0000000000.m4s",
+      "selfLink": "https://www.googleapis.com/storage/v1/b/livestreamclip-min-${uniqueId}/o/clip-output%2Fmux-video%2F20261216T173930Z%2Fsegment-initialization_segment_0000000000.m4s",
+      "size": "664",
+      "storageClass": "STANDARD",
+      "timeCreated": "2024-04-01T12:34:56.123456Z",
+      "timeFinalized": "2026-12-16T18:09:45.706Z",
+      "timeStorageClassUpdated": "2026-12-16T18:09:45.706Z",
+      "updated": "2024-04-01T12:34:56.123456Z"
+    },
+    {
+      "bucket": "livestreamclip-min-${uniqueId}",
+      "cacheControl": "no-store",
+      "contentType": "application/vnd.apple.mpegurl",
+      "crc32c": "+RPIDg==",
+      "etag": "abcdef0123A=",
+      "generation": "12345678901234",
+      "id": "livestreamclip-min-${uniqueId}/clip-output/mux-video/index-1.m3u8/1797444585604482",
+      "kind": "storage#object",
+      "md5Hash": "DO/1gjs3xzizVPHp4t5yNQ==",
+      "mediaLink": "https://storage.googleapis.com/download/storage/v1/b/livestreamclip-min-${uniqueId}/o/clip-output%2Fmux-video%2Findex-1.m3u8?generation=1797444585604482\u0026alt=media",
+      "metageneration": "1",
+      "name": "clip-output/mux-video/index-1.m3u8",
+      "selfLink": "https://www.googleapis.com/storage/v1/b/livestreamclip-min-${uniqueId}/o/clip-output%2Fmux-video%2Findex-1.m3u8",
+      "size": "617",
+      "storageClass": "STANDARD",
+      "timeCreated": "2024-04-01T12:34:56.123456Z",
+      "timeFinalized": "2026-12-16T18:09:45.606Z",
+      "timeStorageClassUpdated": "2026-12-16T18:09:45.606Z",
+      "updated": "2024-04-01T12:34:56.123456Z"
+    }
+  ],
+  "kind": "storage#objects"
+}
+
+---
+
+DELETE https://storage.googleapis.com/storage/v1/b/livestreamclip-min-${uniqueId}/o/clip-output%2Fmux-video%2F20261216T173930Z%2Fsegment-0000000003.m4s?alt=json&generation=1797444585703328&prettyPrint=false
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+204 No Content
+Content-Type: application/json
+Pragma: no-cache
+Server: UploadServer
+Vary: Origin
+Vary: X-Origin
+
+
+---
+
+DELETE https://storage.googleapis.com/storage/v1/b/livestreamclip-min-${uniqueId}/o/clip-output%2Fmux-audio%2F20261216T173930Z%2Fsegment-0000000006.m4s?alt=json&generation=1797444585712294&prettyPrint=false
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+204 No Content
+Content-Type: application/json
+Pragma: no-cache
+Server: UploadServer
+Vary: Origin
+Vary: X-Origin
+
+
+---
+
+DELETE https://storage.googleapis.com/storage/v1/b/livestreamclip-min-${uniqueId}/o/clip-output%2Fmux-audio%2F20261216T173930Z%2Fsegment-0000000004.m4s?alt=json&generation=1797444585706511&prettyPrint=false
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+204 No Content
+Content-Type: application/json
+Pragma: no-cache
+Server: UploadServer
+Vary: Origin
+Vary: X-Origin
+
+
+---
+
+DELETE https://storage.googleapis.com/storage/v1/b/livestreamclip-min-${uniqueId}/o/clip-output%2Fmux-audio%2F20261216T173930Z%2Fsegment-0000000005.m4s?alt=json&generation=1797444585706044&prettyPrint=false
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+204 No Content
+Content-Type: application/json
+Pragma: no-cache
+Server: UploadServer
+Vary: Origin
+Vary: X-Origin
+
+
+---
+
+DELETE https://storage.googleapis.com/storage/v1/b/livestreamclip-min-${uniqueId}/o/clip-output%2Fmux-audio%2F20261216T173930Z%2Fsegment-initialization_segment_0000000000.m4s?alt=json&generation=1797444585717685&prettyPrint=false
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+204 No Content
+Content-Type: application/json
+Pragma: no-cache
+Server: UploadServer
+Vary: Origin
+Vary: X-Origin
+
+
+---
+
+DELETE https://storage.googleapis.com/storage/v1/b/livestreamclip-min-${uniqueId}/o/clip-output%2Fmux-audio%2F20261216T173930Z%2Fsegment-0000000003.m4s?alt=json&generation=1797444585714649&prettyPrint=false
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+204 No Content
+Content-Type: application/json
+Pragma: no-cache
+Server: UploadServer
+Vary: Origin
+Vary: X-Origin
+
+
+---
+
+DELETE https://storage.googleapis.com/storage/v1/b/livestreamclip-min-${uniqueId}/o/clip-output%2Fmanifest.m3u8?alt=json&generation=1797444585593525&prettyPrint=false
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+204 No Content
+Content-Type: application/json
+Pragma: no-cache
+Server: UploadServer
+Vary: Origin
+Vary: X-Origin
+
+
+---
+
+DELETE https://storage.googleapis.com/storage/v1/b/livestreamclip-min-${uniqueId}/o/clip-output%2Fmux-audio%2Findex-1.m3u8?alt=json&generation=1797444585615999&prettyPrint=false
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+204 No Content
+Content-Type: application/json
+Pragma: no-cache
+Server: UploadServer
+Vary: Origin
+Vary: X-Origin
+
+
+---
+
+DELETE https://storage.googleapis.com/storage/v1/b/livestreamclip-min-${uniqueId}/o/clip-output%2Fmux-audio%2F20261216T173930Z%2Fsegment-0000000007.m4s?alt=json&generation=1797444585737703&prettyPrint=false
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+204 No Content
+Content-Type: application/json
+Pragma: no-cache
+Server: UploadServer
+Vary: Origin
+Vary: X-Origin
+
+
+---
+
+DELETE https://storage.googleapis.com/storage/v1/b/livestreamclip-min-${uniqueId}/o/clip-output%2Fmux-audio%2F20261216T173930Z%2Fsegment-0000000008.m4s?alt=json&generation=1797444585699570&prettyPrint=false
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+204 No Content
+Content-Type: application/json
+Pragma: no-cache
+Server: UploadServer
+Vary: Origin
+Vary: X-Origin
+
+
+---
+
+DELETE https://storage.googleapis.com/storage/v1/b/livestreamclip-min-${uniqueId}/o/clip-output%2Fmux-video%2F20261216T173930Z%2Fsegment-0000000004.m4s?alt=json&generation=1797444585689143&prettyPrint=false
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+204 No Content
+Content-Type: application/json
+Pragma: no-cache
+Server: UploadServer
+Vary: Origin
+Vary: X-Origin
+
+
+---
+
+DELETE https://storage.googleapis.com/storage/v1/b/livestreamclip-min-${uniqueId}/o/clip-output%2Fmux-video%2F20261216T173930Z%2Fsegment-0000000005.m4s?alt=json&generation=1797444585697622&prettyPrint=false
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+204 No Content
+Content-Type: application/json
+Pragma: no-cache
+Server: UploadServer
+Vary: Origin
+Vary: X-Origin
+
+
+---
+
+DELETE https://storage.googleapis.com/storage/v1/b/livestreamclip-min-${uniqueId}/o/clip-output%2Fmux-video%2F20261216T173930Z%2Fsegment-0000000006.m4s?alt=json&generation=1797444585689979&prettyPrint=false
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+204 No Content
+Content-Type: application/json
+Pragma: no-cache
+Server: UploadServer
+Vary: Origin
+Vary: X-Origin
+
+
+---
+
+DELETE https://storage.googleapis.com/storage/v1/b/livestreamclip-min-${uniqueId}/o/clip-output%2Fmux-video%2F20261216T173930Z%2Fsegment-0000000007.m4s?alt=json&generation=1797444585698699&prettyPrint=false
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+204 No Content
+Content-Type: application/json
+Pragma: no-cache
+Server: UploadServer
+Vary: Origin
+Vary: X-Origin
+
+
+---
+
+DELETE https://storage.googleapis.com/storage/v1/b/livestreamclip-min-${uniqueId}/o/clip-output%2Fmux-video%2F20261216T173930Z%2Fsegment-initialization_segment_0000000000.m4s?alt=json&generation=1797444585701755&prettyPrint=false
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+204 No Content
+Content-Type: application/json
+Pragma: no-cache
+Server: UploadServer
+Vary: Origin
+Vary: X-Origin
+
+
+---
+
+DELETE https://storage.googleapis.com/storage/v1/b/livestreamclip-min-${uniqueId}/o/clip-output%2Fmux-video%2F20261216T173930Z%2Fsegment-0000000008.m4s?alt=json&generation=1797444585709658&prettyPrint=false
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+204 No Content
+Content-Type: application/json
+Pragma: no-cache
+Server: UploadServer
+Vary: Origin
+Vary: X-Origin
+
+
+---
+
+DELETE https://storage.googleapis.com/storage/v1/b/livestreamclip-min-${uniqueId}/o/clip-output%2Fmux-video%2Findex-1.m3u8?alt=json&generation=1797444585604482&prettyPrint=false
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+204 No Content
+Content-Type: application/json
+Pragma: no-cache
+Server: UploadServer
+Vary: Origin
+Vary: X-Origin
+
+
+---
+
+GET https://storage.googleapis.com/storage/v1/b/livestreamclip-min-${uniqueId}/o?alt=json&prettyPrint=false&versions=true
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: UploadServer
+Vary: Origin
+Vary: X-Origin
+
+{
+  "kind": "storage#objects"
+}
+
+---
+
+DELETE https://storage.googleapis.com/storage/v1/b/livestreamclip-min-${uniqueId}?alt=json&prettyPrint=false
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+204 No Content
+Content-Type: application/json
+Pragma: no-cache
+Server: UploadServer
+Vary: Origin
+Vary: X-Origin
