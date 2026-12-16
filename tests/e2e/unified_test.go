@@ -238,7 +238,8 @@ func testFixturesInSeries(ctx context.Context, t *testing.T, scenarioOptions Sce
 
 	t.Run("fixtures", func(t *testing.T) {
 		pathFilter := func(path string) bool {
-			// IAM policy fixtures under testdata/iampolicies/ run in TestIAMPolicies_AllInSeries.
+			// IAM policy fixtures under testdata/iampolicies/ run in
+			// TestIAMPolicies_AllInSeries and TestIAMPoliciesPauseInSeries.
 			return !strings.Contains(path, "testdata/iampolicies/") &&
 				!strings.Contains(path, "testdata/reconcileintervalannotations") &&
 				!strings.Contains(path, "testdata/stateabsentinspec")
@@ -1313,7 +1314,7 @@ func buildCRDFilter(keepCRDs map[schema.GroupKind]bool) create.HarnessOption {
 }
 
 // allInSeriesContext returns the context and per-fixture timeout for
-// TestIAMPolicies_AllInSeries, or skips the test if RUN_E2E is not set.
+// testIAMPoliciesInSeries, or skips the test if RUN_E2E is not set.
 func allInSeriesContext(t *testing.T) (context.Context, time.Duration) {
 	if os.Getenv("RUN_E2E") == "" {
 		t.Skip("RUN_E2E not set; skipping")
@@ -1335,6 +1336,21 @@ func allInSeriesContext(t *testing.T) (context.Context, time.Duration) {
 // resources under testdata/basic/iam (IAMServiceAccount, ...) run in
 // TestAllInSeries.
 func TestIAMPolicies_AllInSeries(t *testing.T) {
+	testIAMPoliciesInSeries(t, ScenarioOptions{TestPause: false})
+}
+
+// TestIAMPoliciesPauseInSeries checks that the IAM policy controllers do not
+// call GCP when the ConfigConnector pauses actuation (actuationMode: Paused),
+// like TestPauseInSeries does for the other resources. It relies on the golden
+// files, so it needs GOLDEN_REQUEST_CHECKS.
+func TestIAMPoliciesPauseInSeries(t *testing.T) {
+	if os.Getenv("GOLDEN_REQUEST_CHECKS") == "" {
+		t.Skip("GOLDEN_REQUEST_CHECKS not set; skipping as this test relies on the golden files.")
+	}
+	testIAMPoliciesInSeries(t, ScenarioOptions{TestPause: true})
+}
+
+func testIAMPoliciesInSeries(t *testing.T, options ScenarioOptions) {
 	ctx, subtestTimeout := allInSeriesContext(t)
 
 	t.Run("fixtures", func(t *testing.T) {
@@ -1391,7 +1407,7 @@ func TestIAMPolicies_AllInSeries(t *testing.T) {
 				// fixtures that don't have one yet, then drop this skip. CI sets
 				// SKIP_FIXTURES_WITHOUT_HTTP_MOCK_LOG so it only runs fixtures
 				// whose mock golden log exists.
-				if os.Getenv("SKIP_FIXTURES_WITHOUT_HTTP_MOCK_LOG") == "true" && os.Getenv("E2E_GCP_TARGET") != "real" {
+				if !options.TestPause && os.Getenv("SKIP_FIXTURES_WITHOUT_HTTP_MOCK_LOG") == "true" && os.Getenv("E2E_GCP_TARGET") != "real" {
 					if _, err := os.Stat(filepath.Join(fixture.AbsoluteSourceDir, "_http_mock.log")); errors.Is(err, os.ErrNotExist) {
 						t.Skipf("skipping %s: no _http_mock.log yet", fixture.TestKey)
 					}
@@ -1423,9 +1439,6 @@ func TestIAMPolicies_AllInSeries(t *testing.T) {
 					return primaryResource, opt
 				}
 
-				options := ScenarioOptions{
-					TestPause: false,
-				}
 				runScenario(ctx, t, options, fixture, loadFixture)
 			})
 		}
