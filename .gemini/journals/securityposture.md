@@ -22,7 +22,14 @@
   - In direct controller, normalized references with `common.NormalizeGreenfieldReferences` before `obj.GetIdentity` in `AdapterForObject`.
   - Added optimistic concurrency control in `PostureDeploymentAdapter.Update` by setting `resource.Etag = a.actual.GetEtag()`.
   - Verified 100% roundtrip fidelity via `FOCUS=SecurityposturePostureDeployment go test -v ./pkg/fuzztesting/fuzztests -run TestFocusedMappers`.
-  - Created minimal and maximal test fixtures under `pkg/test/resourcefixture/testdata/basic/securityposture/v1alpha1/securitypostureposturedeployment/` covering all spec fields (`organizationRef`, `location`, `targetResource`, `postureRef`, `postureRevisionID`, `description`, `annotations`), referencing pre-existing posture `example-standard` with fixed revision `337f68a9` via `spec.postureRef.external`, with `update.yaml` mutating `description` and `annotations`.
+  - Created minimal and maximal test fixtures under `pkg/test/resourcefixture/testdata/basic/securityposture/v1alpha1/securitypostureposturedeployment/` covering all spec fields (`organizationRef`, `location`, `targetResource`, `postureRef`, `postureRevisionID`, `description`, `annotations`), referencing pre-existing posture `example-standard` with fixed revision `337f68a9` via `spec.postureRef.external`.
+  - **Omission of `update.yaml`**:
+    - `update.yaml` is intentionally omitted from both minimal and maximal fixtures. On real GCP, `UpdatePostureDeployment` triggers a multi-hour asynchronous rollout that locks the `PostureDeployment` into an undeletable state (`INVALID_ARGUMENT: is not in expected state: invalid argument`), causing E2E tests to time out during synchronous reconciliation and teardown.
+    - `CreatePostureDeployment` and `DeletePostureDeployment` without an intervening update complete in seconds.
+    - All spec fields (`organizationRef`, `location`, `targetResource`, `postureRef`, `postureRevisionID`, `description`, `annotations`) are fully exercised in `securitypostureposturedeployment-maximal/create.yaml`.
+  - **Sequential Recording against `cnrm-barni-2`**:
+    - Real-GCP recording is executed sequentially against `GCP_PROJECT_ID=cnrm-barni-2` (`RECORD_AUDIT_PROBE=1 GCP_PROJECT_ID=cnrm-barni-2 ./hack/record-gcp ...`).
+    - GCP restricts each target resource (`projects/{projectNumber}`) to at most one active `PostureDeployment` at a time. Running sequentially against `cnrm-barni-2` avoids 409 concurrency conflicts.
   - **Prerequisite Posture Dependency (`example-standard` with revision `337f68a9`)**:
     - The minimal and maximal test fixtures reference an external hardcoded posture `organizations/${TEST_ORG_ID}/locations/global/postures/example-standard` with fixed revision `337f68a9`.
     - This dependency cannot be instantiated in `dependencies.yaml` because:
