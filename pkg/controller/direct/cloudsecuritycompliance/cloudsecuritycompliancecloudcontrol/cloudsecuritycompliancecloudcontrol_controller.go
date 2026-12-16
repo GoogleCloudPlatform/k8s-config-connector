@@ -31,10 +31,8 @@ import (
 	pb "cloud.google.com/go/cloudsecuritycompliance/apiv1/cloudsecuritycompliancepb"
 
 	"google.golang.org/api/option"
-	"google.golang.org/protobuf/types/known/fieldmaskpb"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
-	"k8s.io/apimachinery/pkg/util/sets"
 	"k8s.io/klog/v2"
 )
 
@@ -94,9 +92,10 @@ func (m *modelCloudControl) AdapterForObject(ctx context.Context, op *directbase
 	desired.Name = id.String()
 
 	return &Adapter{
-		id:        id,
-		gcpClient: gcpClient,
-		desired:   desired,
+		id:         id,
+		gcpClient:  gcpClient,
+		desired:    desired,
+		desiredKRM: &obj.Spec,
 	}, nil
 }
 
@@ -105,10 +104,11 @@ func (m *modelCloudControl) AdapterForURL(ctx context.Context, url string) (dire
 }
 
 type Adapter struct {
-	id        *krm.CloudSecurityComplianceCloudControlIdentity
-	gcpClient *gcp.ConfigClient
-	desired   *pb.CloudControl
-	actual    *pb.CloudControl
+	id         *krm.CloudSecurityComplianceCloudControlIdentity
+	gcpClient  *gcp.ConfigClient
+	desired    *pb.CloudControl
+	desiredKRM *krm.CloudSecurityComplianceCloudControlSpec
+	actual     *pb.CloudControl
 }
 
 var _ directbase.Adapter = &Adapter{}
@@ -151,25 +151,30 @@ func (a *Adapter) Update(ctx context.Context, op *directbase.UpdateOperation) er
 	log := klog.FromContext(ctx)
 	log.V(2).Info("updating CloudSecurityComplianceCloudControl", "name", a.id.String())
 
-	paths, err := common.CompareProtoMessage(a.desired, a.actual, common.BasicDiff)
+	resource, report, updateMask, err := common.CompareGreenfieldSpec(
+		ctx,
+		a.desiredKRM,
+		a.actual,
+		cloudsecuritycompliance.CloudSecurityComplianceCloudControlSpec_FromProto,
+		cloudsecuritycompliance.CloudSecurityComplianceCloudControlSpec_ToProto,
+		nil,
+	)
 	if err != nil {
 		return fmt.Errorf("comparing spec: %w", err)
 	}
 
-	if len(paths) == 0 {
+	if !report.HasDiff() {
 		log.V(2).Info("no diff found for CloudSecurityComplianceCloudControl", "name", a.id.String())
 		return nil
 	}
 
-	report := &structuredreporting.Diff{Object: op.GetUnstructured()}
-	for path := range paths {
-		report.AddField(path, nil, nil)
-	}
+	report.Object = op.GetUnstructured()
 	structuredreporting.ReportDiff(ctx, report)
 
+	resource.Name = a.id.String()
 	req := &pb.UpdateCloudControlRequest{
-		CloudControl: a.desired,
-		UpdateMask:   &fieldmaskpb.FieldMask{Paths: sets.List(paths)},
+		CloudControl: resource,
+		UpdateMask:   updateMask,
 	}
 	updated, err := a.gcpClient.UpdateCloudControl(ctx, req)
 	if err != nil {

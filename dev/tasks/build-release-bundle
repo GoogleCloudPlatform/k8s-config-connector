@@ -122,7 +122,6 @@ BLOCKED_KINDS=(
     "CloudNumberRegistryIpamAdminScope"
     "CloudRunInstance"
     "CloudRunWorkerPool"
-    "CloudSecurityComplianceCloudControl"
     "CloudSecurityComplianceFramework"
     "CloudSecurityComplianceFrameworkDeployment"
     "CloudSupportSupportEventSubscription"
