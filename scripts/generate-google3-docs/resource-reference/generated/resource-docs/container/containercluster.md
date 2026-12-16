@@ -133,6 +133,7 @@ clusterAutoscaling:
       name: string
       namespace: string
     diskSize: integer
+    diskType: string
     imageType: string
     management:
       autoRepair: boolean
@@ -1001,6 +1002,16 @@ workloadIdentityConfig:
         <td>
             <p><code class="apitype">integer</code></p>
             <p>Size of the disk attached to each node, specified in GB. The smallest allowed disk size is 10GB.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>clusterAutoscaling.autoProvisioningDefaults.diskType</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Type of the disk attached to each node (e.g. 'pd-standard', 'pd-ssd' or 'pd-balanced').</p>
         </td>
     </tr>
     <tr>

@@ -483,6 +483,11 @@ func (in *ClusterAutoscaling_AutoProvisioningDefaults) DeepCopyInto(out *Cluster
 		*out = new(int)
 		**out = **in
 	}
+	if in.DiskType != nil {
+		in, out := &in.DiskType, &out.DiskType
+		*out = new(string)
+		**out = **in
+	}
 	if in.ImageType != nil {
 		in, out := &in.ImageType, &out.ImageType
 		*out = new(string)
