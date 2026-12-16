@@ -25,6 +25,8 @@
 # Default Behavior:
 #   - ONLY_TEST_APIGROUPS is set to <service>.cnrm.cloud.google.com
 #   - EXTRA_GCP_SERVICES defaults to <service>.googleapis.com for ~90% of standard services.
+#   - Optional sharding: set E2E_SHARD_INDEX (0-based) and E2E_SHARD_TOTAL (>1) to partition
+#     matching fixtures across multiple Prow jobs.
 
 set -o errexit
 set -o nounset
@@ -81,5 +83,22 @@ case "${SERVICE}" in
 esac
 
 export EXTRA_GCP_SERVICES="${extra_services}"
+
+if [[ -n "${E2E_SHARD_INDEX:-}" || -n "${E2E_SHARD_TOTAL:-}" ]]; then
+  if [[ -z "${E2E_SHARD_INDEX:-}" || -z "${E2E_SHARD_TOTAL:-}" ]]; then
+    echo "Error: E2E_SHARD_INDEX (${E2E_SHARD_INDEX:-}) and E2E_SHARD_TOTAL (${E2E_SHARD_TOTAL:-}) must both be set" >&2
+    exit 1
+  fi
+  if ! [[ "${E2E_SHARD_INDEX}" =~ ^[0-9]+$ && "${E2E_SHARD_TOTAL}" =~ ^[0-9]+$ ]]; then
+    echo "Error: E2E_SHARD_INDEX (${E2E_SHARD_INDEX}) and E2E_SHARD_TOTAL (${E2E_SHARD_TOTAL}) must be non-negative integers" >&2
+    exit 1
+  fi
+  if (( E2E_SHARD_TOTAL < 1 || E2E_SHARD_INDEX >= E2E_SHARD_TOTAL )); then
+    echo "Error: invalid shard config E2E_SHARD_INDEX=${E2E_SHARD_INDEX} E2E_SHARD_TOTAL=${E2E_SHARD_TOTAL}" >&2
+    exit 1
+  fi
+  echo "Using E2E sharding: E2E_SHARD_INDEX=${E2E_SHARD_INDEX} E2E_SHARD_TOTAL=${E2E_SHARD_TOTAL}"
+  export E2E_SHARD_INDEX E2E_SHARD_TOTAL
+fi
 
 dev/ci/periodics/_create_project_and_run_e2e
