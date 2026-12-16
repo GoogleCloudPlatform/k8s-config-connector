@@ -782,6 +782,29 @@ func TestGoldenIdentitiesYamlFiles(t *testing.T) {
 				}
 			}
 
+			// Inject status.name and status.externalRef for DialogflowCXFlow to simulate a reconciled flow in static unit tests.
+			if u.GetKind() == "DialogflowCXFlow" && u.GroupVersionKind().Group == "dialogflowcx.cnrm.cloud.google.com" {
+				parent, _, _ := unstructured.NestedString(u.Object, "spec", "parent")
+				flowID, _, _ := unstructured.NestedString(u.Object, "spec", "resourceID")
+				if flowID == "" {
+					flowID = u.GetName()
+				}
+				if parent == "" {
+					projectID := annotations["cnrm.cloud.google.com/project-id"]
+					if projectID == "" {
+						projectID = "mock-project"
+					}
+					parent = fmt.Sprintf("projects/%s/locations/global/agents/mock-agent", projectID)
+				}
+				flowName := fmt.Sprintf("%s/flows/%s", strings.TrimSuffix(parent, "/"), flowID)
+				if err := unstructured.SetNestedField(u.Object, flowName, "status", "name"); err != nil {
+					t.Fatalf("failed to inject status.name for DialogflowCXFlow %s: %v", u.GetName(), err)
+				}
+				if err := unstructured.SetNestedField(u.Object, flowName, "status", "externalRef"); err != nil {
+					t.Fatalf("failed to inject status.externalRef for DialogflowCXFlow %s: %v", u.GetName(), err)
+				}
+			}
+
 			// Inject status.externalRef for ComposerEnvironment to simulate a reconciled environment in static unit tests.
 			if u.GetKind() == "ComposerEnvironment" && u.GroupVersionKind().Group == "composer.cnrm.cloud.google.com" {
 				projectID := annotations["cnrm.cloud.google.com/project-id"]
