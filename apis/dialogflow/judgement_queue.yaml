@@ -391,8 +391,8 @@ entries:
     reason: possible-reference-by-description
     detail: the description has the resource-name template "projects/<Project"
     status: resolved
-    resolution: not-applicable
-    note: proto explicitly documents that name is not used for Fulfillment in an Environment
+    resolution: edited
+    note: defined dedicated DialogflowEnvironment_Fulfillment omitting name and displayName as proto explicitly documents they are not used for Fulfillment in an Environment
   - kind: DialogflowEnvironment
     group: dialogflow.cnrm.cloud.google.com
     field: .spec.textToSpeechSettings.synthesizeSpeechConfigs

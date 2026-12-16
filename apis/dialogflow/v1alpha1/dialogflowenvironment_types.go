@@ -57,7 +57,23 @@ type DialogflowEnvironmentSpec struct {
 
 	// Optional. The fulfillment settings to use for this environment.
 	// +kcc:proto:field=google.cloud.dialogflow.v2.Environment.fulfillment
-	Fulfillment *Fulfillment `json:"fulfillment,omitempty"`
+	Fulfillment *DialogflowEnvironment_Fulfillment `json:"fulfillment,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.v2.Fulfillment
+type DialogflowEnvironment_Fulfillment struct {
+	// Configuration for a generic web service.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.Fulfillment.generic_web_service
+	GenericWebService *Fulfillment_GenericWebService `json:"genericWebService,omitempty"`
+
+	// Optional. Whether fulfillment is enabled.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.Fulfillment.enabled
+	Enabled *bool `json:"enabled,omitempty"`
+
+	// Optional. The field defines whether the fulfillment is enabled for certain
+	//  features.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.Fulfillment.features
+	Features []Fulfillment_Feature `json:"features,omitempty"`
 }
 
 // DialogflowEnvironmentStatus defines the config connector machine state of DialogflowEnvironment

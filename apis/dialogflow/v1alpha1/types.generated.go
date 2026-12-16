@@ -352,6 +352,7 @@ type FreeFormSuggestion struct {
 	Response *string `json:"response,omitempty"`
 }
 
+/* unreachable type Fulfillment
 // +kcc:proto=google.cloud.dialogflow.v2.Fulfillment
 type Fulfillment struct {
 	// Required. The unique identifier of the fulfillment.
@@ -362,7 +363,6 @@ type Fulfillment struct {
 	//
 	//  This field is not used for Fulfillment in an Environment.
 	// +kcc:proto:field=google.cloud.dialogflow.v2.Fulfillment.name
-	// +required
 	Name *string `json:"name,omitempty"`
 
 	// Optional. The human-readable name of the fulfillment, unique within the
@@ -385,6 +385,7 @@ type Fulfillment struct {
 	// +kcc:proto:field=google.cloud.dialogflow.v2.Fulfillment.features
 	Features []Fulfillment_Feature `json:"features,omitempty"`
 }
+*/
 
 // +kcc:proto=google.cloud.dialogflow.v2.GcsSources
 type GCSSources struct {
