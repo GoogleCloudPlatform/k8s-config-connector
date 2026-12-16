@@ -46,8 +46,10 @@ Run against **real GCP** (`--target real`, default) so real server-populated def
 hack/tf-compat-test/run.sh \
   --kind <Kind> \
   --fixture <path/to/fixture-without-new-field> \
+  --reconciler <direct|default> \
   --target real
 ```
+*(Pass `--reconciler direct` when `DefaultController` is `k8s.ReconcilerTypeDirect` so `run.sh` explicitly asserts `reconciler == "direct"`, and `--reconciler default` when `DefaultController` is `Terraform` or `DCL`.)*
 
 > [!TIP]
 > **Fast local iteration with MockGCP (optional):** If MockGCP supports the resource and you are iterating on a diff fix, you can run `--target mock` first for a fast (<1 minute) feedback loop:
