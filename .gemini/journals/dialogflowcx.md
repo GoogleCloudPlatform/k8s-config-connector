@@ -92,4 +92,15 @@
   - Golden objects updated to align with MockGCP's standard agent ID `9ff582e4-9e01-416e-b373-418b2e4f4e75`.
   - `TestGoldenLogAlignment` and `./dev/ci/presubmits/tests-e2e-fixtures-suite dialogflowcx` pass with zero discrepancies.
 
+## DialogflowCXVersion Prepopulation Notes
+
+- **Proto Source & URL Pattern**: `google.cloud.dialogflow.cx.v3.Version` in `version.proto`, with URL pattern `projects/{project}/locations/{location}/agents/{agent}/flows/{flow}/versions/{version}`.
+- **Non-Declarative Resource Flag**: `controllerbuilder generate-types` rejected `DialogflowCXVersion` because the resource pattern has a version snapshot leaf collection (`versions`). Passed `--allow-non-declarative` to `generate-types` in `apis/dialogflowcx/generate.sh`.
+- **Mapper Generation**: Removed `NluSettings` from `--skip-proto` in `apis/dialogflowcx/generate.sh` so `NluSettings_FromProto` and `NluSettings_ToProto` are generated automatically for `DialogflowCXVersion` in `mapper.generated.go`. This does not collide with `DialogflowCXFlow` which uses `DialogflowCXFlowNluSettings_*` in `dialogflowcxflow_mapper.go`.
+- **Prepopulation & Identity**: Ran `generate-types --prepopulate-resource` and `generate-identity` in `apis/dialogflowcx/generate.sh`. Deterministically generated `dialogflowcxversion_types.go`, `dialogflowcxversion_identity.generated.go`, `dialogflowcxversion_reference.generated.go`, `dialogflowcxversion_identity_generated_test.go`, and the CRD.
+- **Judgement Queue**: Open entries for `DialogflowCXVersion` (including `untriaged-bulk-generation: open`) recorded in `apis/dialogflowcx/judgement_queue.yaml`.
+- **Release Bundle**: Registered `DialogflowCXVersion` in alphabetical order in `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+- **Alpha Missing Fields**: Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/...`.
+
+
 

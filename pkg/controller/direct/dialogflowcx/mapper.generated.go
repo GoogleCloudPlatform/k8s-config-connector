@@ -308,6 +308,52 @@ func DialogflowCXTransitionRouteGroupSpec_ToProto(mapCtx *direct.MapContext, in 
 	return out
 }
 
+func DialogflowCXVersionObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Version) *krm.DialogflowCXVersionObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.DialogflowCXVersionObservedState{}
+	// MISSING: Name
+	out.NluSettings = NluSettings_FromProto(mapCtx, in.GetNluSettings())
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
+	return out
+}
+
+func DialogflowCXVersionObservedState_ToProto(mapCtx *direct.MapContext, in *krm.DialogflowCXVersionObservedState) *pb.Version {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Version{}
+	// MISSING: Name
+	out.NluSettings = NluSettings_ToProto(mapCtx, in.NluSettings)
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.State = direct.Enum_ToProto[pb.Version_State](mapCtx, in.State)
+	return out
+}
+
+func DialogflowCXVersionSpec_FromProto(mapCtx *direct.MapContext, in *pb.Version) *krm.DialogflowCXVersionSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.DialogflowCXVersionSpec{}
+	// MISSING: Name
+	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
+	out.Description = direct.LazyPtr(in.GetDescription())
+	return out
+}
+
+func DialogflowCXVersionSpec_ToProto(mapCtx *direct.MapContext, in *krm.DialogflowCXVersionSpec) *pb.Version {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Version{}
+	// MISSING: Name
+	out.DisplayName = direct.ValueOf(in.DisplayName)
+	out.Description = direct.ValueOf(in.Description)
+	return out
+}
+
 func EntityType_Entity_FromProto(mapCtx *direct.MapContext, in *pb.EntityType_Entity) *krm.EntityType_Entity {
 	if in == nil {
 		return nil
@@ -557,6 +603,28 @@ func Generator_Placeholder_ToProto(mapCtx *direct.MapContext, in *krm.Generator_
 	out := &pb.Generator_Placeholder{}
 	out.Id = direct.ValueOf(in.ID)
 	out.Name = direct.ValueOf(in.Name)
+	return out
+}
+
+func NluSettings_FromProto(mapCtx *direct.MapContext, in *pb.NluSettings) *krm.NluSettings {
+	if in == nil {
+		return nil
+	}
+	out := &krm.NluSettings{}
+	out.ModelType = direct.Enum_FromProto(mapCtx, in.GetModelType())
+	out.ClassificationThreshold = direct.LazyPtr(in.GetClassificationThreshold())
+	out.ModelTrainingMode = direct.Enum_FromProto(mapCtx, in.GetModelTrainingMode())
+	return out
+}
+
+func NluSettings_ToProto(mapCtx *direct.MapContext, in *krm.NluSettings) *pb.NluSettings {
+	if in == nil {
+		return nil
+	}
+	out := &pb.NluSettings{}
+	out.ModelType = direct.Enum_ToProto[pb.NluSettings_ModelType](mapCtx, in.ModelType)
+	out.ClassificationThreshold = direct.ValueOf(in.ClassificationThreshold)
+	out.ModelTrainingMode = direct.Enum_ToProto[pb.NluSettings_ModelTrainingMode](mapCtx, in.ModelTrainingMode)
 	return out
 }
 
