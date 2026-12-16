@@ -1,0 +1,100 @@
+# Phase: CREATE
+GET https://firestore.googleapis.com/v1/projects/${projectId}/databases/entdb/userCreds/firestoreusercred-minimal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Fdatabases%2Fentdb%2FuserCreds%2Ffirestoreusercred-minimal-${uniqueId}
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "Requested user creds were not found.",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://firestore.googleapis.com/v1/projects/${projectId}/databases/entdb/userCreds?%24alt=json%3Benum-encoding%3Dint&userCredsId=firestoreusercred-minimal-${uniqueId}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: parent=projects%2F${projectId}%2Fdatabases%2Fentdb
+
+{}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "name": "projects/${projectId}/databases/entdb/userCreds/firestoreusercred-minimal-${uniqueId}",
+  "resourceIdentity": {
+    "principal": "principal://firestore.googleapis.com/projects/${projectNumber}/name/databases/entdb/userCreds/firestoreusercred-minimal-${uniqueId}"
+  },
+  "securePassword": "mockSecurePasswordPlaceholder",
+  "state": 1,
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+# Phase: DELETE
+GET https://firestore.googleapis.com/v1/projects/${projectId}/databases/entdb/userCreds/firestoreusercred-minimal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Fdatabases%2Fentdb%2FuserCreds%2Ffirestoreusercred-minimal-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "name": "projects/${projectId}/databases/entdb/userCreds/firestoreusercred-minimal-${uniqueId}",
+  "resourceIdentity": {
+    "principal": "principal://firestore.googleapis.com/projects/${projectNumber}/name/databases/entdb/userCreds/firestoreusercred-minimal-${uniqueId}"
+  },
+  "state": 1,
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+DELETE https://firestore.googleapis.com/v1/projects/${projectId}/databases/entdb/userCreds/firestoreusercred-minimal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Fdatabases%2Fentdb%2FuserCreds%2Ffirestoreusercred-minimal-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{}

@@ -46,6 +46,9 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 	replacements.ReplacePath(".createTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".updateTime", mockgcpregistry.PlaceholderTimestamp)
 
+	// UserCreds
+	replacements.ReplacePath(".securePassword", "mockSecurePasswordPlaceholder")
+	replacements.ReplacePath(".response.securePassword", "mockSecurePasswordPlaceholder")
 }
 
 func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcpregistry.NormalizingVisitor) {

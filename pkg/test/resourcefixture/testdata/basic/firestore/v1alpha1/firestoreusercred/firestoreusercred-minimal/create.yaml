@@ -1,0 +1,7 @@
+apiVersion: firestore.cnrm.cloud.google.com/v1alpha1
+kind: FirestoreUserCred
+metadata:
+  name: firestoreusercred-minimal-${uniqueId}
+spec:
+  parentRef:
+    external: projects/${projectId}/databases/entdb
