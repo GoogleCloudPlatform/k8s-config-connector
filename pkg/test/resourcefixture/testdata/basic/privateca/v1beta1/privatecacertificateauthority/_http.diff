@@ -1,33 +1,33 @@
-384c384
+381c381
 < GET https://privateca.googleapis.com/v1/projects/${projectId}/locations/us-central1/caPools/privatecacapool-${uniqueId}/certificateAuthorities/privatecacertificateauthority-${uniqueId}?alt=json
 ---
 > GET https://privateca.googleapis.com/v1/projects/${projectId}/locations/us-central1/caPools/privatecacapool-${uniqueId}/certificateAuthorities/privatecacertificateauthority-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-407c407
+404c404
 < POST https://privateca.googleapis.com/v1/projects/${projectId}/locations/us-central1/caPools/privatecacapool-${uniqueId}/certificateAuthorities?alt=json&certificateAuthorityId=privatecacertificateauthority-${uniqueId}
 ---
 > POST https://privateca.googleapis.com/v1/projects/${projectId}/locations/us-central1/caPools/privatecacapool-${uniqueId}/certificateAuthorities?%24alt=json%3Benum-encoding%3Dint&certificateAuthorityId=privatecacertificateauthority-${uniqueId}
-439c439
+436c436
 <     "algorithm": "RSA_PKCS1_4096_SHA256"
 ---
 >     "algorithm": 8
-447,448c447
+444,445c444
 <   "name": "projects/${projectId}/locations/us-central1/caPools/privatecacapool-${uniqueId}/certificateAuthorities/privatecacertificateauthority-${uniqueId}",
 <   "type": "SELF_SIGNED"
 ---
 >   "type": 1
-474c473
+472c471
 < GET https://privateca.googleapis.com/v1/projects/${projectId}/locations/us-central1/operations/${operationID}?alt=json
 ---
 > GET https://privateca.googleapis.com/v1/projects/${projectId}/locations/us-central1/operations/${operationID}
-597c596
+595c594
 < GET https://privateca.googleapis.com/v1/projects/${projectId}/locations/us-central1/caPools/privatecacapool-${uniqueId}/certificateAuthorities/privatecacertificateauthority-${uniqueId}?alt=json
 ---
 > GET https://privateca.googleapis.com/v1/projects/${projectId}/locations/us-central1/caPools/privatecacapool-${uniqueId}/certificateAuthorities/privatecacertificateauthority-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-686c685
+684c683
 <     "algorithm": "RSA_PKCS1_4096_SHA256"
 ---
 >     "algorithm": 8
-699,701c698,700
+697,699c696,698
 <   "state": "STAGED",
 <   "tier": "ENTERPRISE",
 <   "type": "SELF_SIGNED",
@@ -35,11 +35,11 @@
 >   "state": 3,
 >   "tier": 1,
 >   "type": 1,
-707c706
+706c705
 < PATCH https://privateca.googleapis.com/v1/projects/${projectId}/locations/us-central1/caPools/privatecacapool-${uniqueId}/certificateAuthorities/privatecacertificateauthority-${uniqueId}?alt=json&updateMask=labels
 ---
 > PATCH https://privateca.googleapis.com/v1/projects/${projectId}/locations/us-central1/caPools/privatecacapool-${uniqueId}/certificateAuthorities/privatecacertificateauthority-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=labels
-710a710,739
+709a709,738
 >   "config": {
 >     "subjectConfig": {
 >       "subject": {
@@ -70,7 +70,7 @@
 >   "keySpec": {
 >     "algorithm": 8
 >   },
-716c745,748
+715c744,747
 <   }
 ---
 >   },
@@ -81,19 +81,15 @@
 < GET https://privateca.googleapis.com/v1/projects/${projectId}/locations/us-central1/operations/${operationID}?alt=json
 ---
 > GET https://privateca.googleapis.com/v1/projects/${projectId}/locations/us-central1/operations/${operationID}
-821a854
->             "example.com",
-866c899
+865c897
 < GET https://privateca.googleapis.com/v1/projects/${projectId}/locations/us-central1/caPools/privatecacapool-${uniqueId}/certificateAuthorities/privatecacertificateauthority-${uniqueId}?alt=json
 ---
 > GET https://privateca.googleapis.com/v1/projects/${projectId}/locations/us-central1/caPools/privatecacapool-${uniqueId}/certificateAuthorities/privatecacertificateauthority-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-933a967
->           "example.com",
-955c989
+954c986
 <     "algorithm": "RSA_PKCS1_4096_SHA256"
 ---
 >     "algorithm": 8
-969,971c1003,1005
+968,970c1000,1002
 <   "state": "STAGED",
 <   "tier": "ENTERPRISE",
 <   "type": "SELF_SIGNED",
@@ -101,13 +97,11 @@
 >   "state": 3,
 >   "tier": 1,
 >   "type": 1,
-977c1011
+977c1009
 < DELETE https://privateca.googleapis.com/v1/projects/${projectId}/locations/us-central1/caPools/privatecacapool-${uniqueId}/certificateAuthorities/privatecacertificateauthority-${uniqueId}?alt=json&ignoreActiveCertificates=true
 ---
 > DELETE https://privateca.googleapis.com/v1/projects/${projectId}/locations/us-central1/caPools/privatecacapool-${uniqueId}/certificateAuthorities/privatecacertificateauthority-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&ignoreActiveCertificates=true
-1003c1037
+1004c1036
 < GET https://privateca.googleapis.com/v1/projects/${projectId}/locations/us-central1/operations/${operationID}?alt=json
 ---
 > GET https://privateca.googleapis.com/v1/projects/${projectId}/locations/us-central1/operations/${operationID}
-1082a1117
->             "example.com",

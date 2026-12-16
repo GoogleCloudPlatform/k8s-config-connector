@@ -32,6 +32,10 @@ import (
 	"k8s.io/apimachinery/pkg/runtime/schema"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockgcpregistry"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockiam"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockkms"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockprivateca"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mocksql"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/test"
 	testgcp "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/test/gcp"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
@@ -262,6 +266,36 @@ func buildKRMNormalizer(t *testing.T, u *unstructured.Unstructured, project test
 	visitor.replacePaths[".status.serverCaCert.expirationTime"] = mockgcpregistry.PlaceholderTime
 	visitor.replacePaths[".status.serverCaCert.sha1Fingerprint"] = "12345678"
 	visitor.replacePaths[".status.serviceAccountEmailAddress"] = "p${projectNumber}-abcdef@gcp-sa-cloud-sql.iam.gserviceaccount.com"
+	if u.GroupVersionKind().Group == "sql.cnrm.cloud.google.com" && u.GroupVersionKind().Kind == "SQLSSLCert" {
+		visitor.replacePaths[".status.certSerialNumber"] = "0"
+		visitor.replacePaths[".status.sha1Fingerprint"] = mocksql.DummySha1Fingerprint
+		visitor.replacePaths[".spec.resourceID"] = mocksql.DummySha1Fingerprint
+		visitor.replacePaths[".status.privateKey"] = mocksql.DummyPrivateKey
+		visitor.replacePaths[".status.serverCaCert"] = mocksql.DummyServerCaCert
+		visitor.replacePaths[".status.expirationTime"] = mockgcpregistry.PlaceholderTime
+	}
+
+	// Specific to IAM
+	if u.GroupVersionKind().Group == "iam.cnrm.cloud.google.com" && u.GroupVersionKind().Kind == "IAMServiceAccountKey" {
+		visitor.replacePaths[".status.privateKey"] = mockiam.DummyPrivateKey
+		visitor.replacePaths[".status.publicKey"] = mockiam.DummyPublicKeyData
+	}
+
+	// Specific to KMS
+	if u.GroupVersionKind().Group == "kms.cnrm.cloud.google.com" && u.GroupVersionKind().Kind == "KMSSecretCiphertext" {
+		visitor.replacePaths[".status.ciphertext"] = mockkms.DummyCiphertext
+		visitor.replacePaths[".spec.resourceID"] = mockkms.DummyCiphertext
+	}
+
+	// Specific to PrivateCA
+	if u.GroupVersionKind().Group == "privateca.cnrm.cloud.google.com" && u.GroupVersionKind().Kind == "PrivateCACertificateAuthority" {
+		visitor.replacePaths[".status.caCertificateDescriptions[].authorityKeyId.keyId"] = mockprivateca.DummyKeyID
+		visitor.replacePaths[".status.caCertificateDescriptions[].subjectKeyId.keyId"] = mockprivateca.DummyKeyID
+		visitor.replacePaths[".status.caCertificateDescriptions[].certFingerprint.sha256Hash"] = mockprivateca.DummySHA256
+		visitor.replacePaths[".status.caCertificateDescriptions[].tbsCertificateDigest"] = mockprivateca.DummySHA256
+		visitor.replacePaths[".status.caCertificateDescriptions[].subjectDescription.hexSerialNumber"] = mockprivateca.DummyHexSerialNumber
+		visitor.replacePaths[".status.pemCaCertificates[]"] = mockprivateca.DummyPEMCACertificates
+	}
 
 	// Specific to VertexAI
 	visitor.replacePaths[".status.observedState.versionCreateTime"] = mockgcpregistry.PlaceholderTime

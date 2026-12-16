@@ -366,6 +366,9 @@ func matchesPrimaryResourceDirectly(e *logparser.Entry, primary *fixture.KRMReso
 		return true
 	}
 	uPath := e.CleanURLPath()
+	if primary.Kind == "KMSSecretCiphertext" && strings.HasSuffix(uPath, ":encrypt") {
+		return true
+	}
 	if urlTargetsKindCollection(uPath, primary.Kind, primary.Group) {
 		sharedCol := false
 		primCol := kindToCollectionName(primary.Kind, primary.Group)
