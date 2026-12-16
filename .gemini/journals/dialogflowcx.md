@@ -153,5 +153,22 @@
   - Minimal and maximal test fixtures passed all 7 automated checks (V1 through V7) with clean 200 OK responses and zero re-reconciliation diffs.
 - **Golden Exceptions**: Removed covered `DialogflowCXVersion` fields from `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
 
+## DialogflowCXVersion MockGCP Implementation & Alignment
+
+- **Mock Service Implementation**:
+  - Implemented `versionsServer` in `mockgcp/mockdialogflow/version.go` implementing `cxpb.VersionsServer` (`CreateVersion`, `GetVersion`, `UpdateVersion`, `DeleteVersion`, `ListVersions`).
+  - Registered `cxpb.RegisterVersionsServer` in `mockdialogflow/service.go`.
+  - Registered HTTP handlers via `RegisterCXVersionsHandler` for paths `/v3/{parent=projects/*/locations/*/agents/*/flows/*}/versions`, `/v3/{name=projects/*/locations/*/agents/*/flows/*/versions/*}`, and `/v3/{version.name=projects/*/locations/*/agents/*/flows/*/versions/*}` in `NewHTTPMux`.
+  - Added v3 operations paths `/v3/{prefix=**}/operations/{name}` and `/v3/operations/{name}` to `s.operations.RegisterOperationsPath` in `NewHTTPMux`.
+  - Enabled `DialogflowCXVersion` in `config/tests/samples/create/harness.go`.
+- **LRO & Operation Metadata Handling**:
+  - `CreateVersion` returns an LRO. Real GCP returns only the operation `name` in the initial `POST` response, omitting `metadata`. When polling `GET .../operations/{name}`, `CreateVersionOperationMetadata` and `response` are returned. This behavior is reproduced by clearing initial operation metadata and updating the stored finished operation.
+  - Snapshots `nluSettings` from the parent flow onto the version object at creation time.
+- **Normalizer & Golden Log Alignment**:
+  - Added `.response.createTime` to `mockdialogflow/normalize.go` scoped to `dialogflow.googleapis.com`.
+  - `_http_mock.log` files generated and matched with `_http.log` for both `dialogflowcxversion-minimal` and `dialogflowcxversion-maximal` with zero semantic diff.
+  - Verified `./dev/ci/presubmits/tests-e2e-fixtures-suite dialogflowcx` passes all 19 tests.
+
+
 
 
