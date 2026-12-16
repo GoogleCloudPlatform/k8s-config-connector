@@ -94,6 +94,10 @@ rules:
         external: string
         name: string
         namespace: string
+      storageBucketRef:
+        external: string
+        name: string
+        namespace: string
       weight: integer
     faultInjectionPolicy:
       abort:
@@ -557,7 +561,7 @@ rules:
         </td>
         <td>
             <p><code class="apitype">object</code></p>
-            <p></p>
+            <p>Reference to a ComputeBackendService resource.</p>
         </td>
     </tr>
     <tr>
@@ -588,6 +592,46 @@ rules:
         <td>
             <p><code class="apitype">string</code></p>
             <p>The namespace of a ComputeBackendService resource.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>rules[].action.destinations[].storageBucketRef</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>Reference to a StorageBucket resource.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>rules[].action.destinations[].storageBucketRef.external</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>A reference to an externally managed StorageBucket resource. Should be in the format "projects/{{projectID}}/buckets/{{bucketID}}".</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>rules[].action.destinations[].storageBucketRef.name</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>The name of a StorageBucket resource.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>rules[].action.destinations[].storageBucketRef.namespace</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>The namespace of a StorageBucket resource.</p>
         </td>
     </tr>
     <tr>
@@ -827,7 +871,7 @@ rules:
         </td>
         <td>
             <p><code class="apitype">object</code></p>
-            <p></p>
+            <p>Reference to a ComputeBackendService resource.</p>
         </td>
     </tr>
     <tr>
