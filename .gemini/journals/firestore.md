@@ -34,4 +34,14 @@
   7. Recorded authentic real GCP HTTP logs (`_http.log`) and audit probe (`_audit_probe.log`) using `RECORD_AUDIT_PROBE=1 ./hack/record-gcp`. Verified all 7 automated checks in `_http_report.md` passed cleanly.
   8. Verified Cloud Audit Logs evidence with `gcloud logging read 'logName:"audit" AND "firestore"'`.
 
+### [2026-12-16] FirestoreUserCred Step 3 MockGCP Implementation and Alignment
+- **Context**: Greenfield Step 3 MockGCP implementation and alignment for `FirestoreUserCred`.
+- **Details**:
+  1. Implemented mock handlers for `UserCreds` in `mockgcp/mockfirestore/usercreds.go` supporting `CreateUserCreds`, `GetUserCreds`, `ListUserCreds`, `EnableUserCreds`, `DisableUserCreds`, `ResetUserPassword`, and `DeleteUserCreds`.
+  2. Implemented GCP-accurate behavior: `CreateUserCreds` populates server-generated `securePassword`, while `GetUserCreds` does not expose the secret. Formatted `resourceIdentity.principal` using the project number. Handled 404 error messages matching real GCP ("Requested user creds were not found.").
+  3. Added `FirestoreUserCred` to mock GCP supported kinds in `config/tests/samples/create/harness.go`.
+  4. Verified mock log alignment against real GCP baseline (`_http.log` vs `_http_mock.log`), with zero discrepancies.
+  5. Verified `TestGoldenLogAlignment` and full e2e fixtures suite (`./dev/ci/presubmits/tests-e2e-fixtures-suite firestore`).
+
+
 
