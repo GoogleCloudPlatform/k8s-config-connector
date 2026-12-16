@@ -33,6 +33,24 @@ FUNCTIONAL="${FUNCTIONAL:-1}"
 mv_init IAMDenyPolicy
 echo "fixture_dir: ${FIXTURE_DIR#"${MV_REPO_ROOT}"/}" >>"${MV_RUN_DIR}/env.yaml"
 
+# Helper to strip mv_cli command and exit_code lines to get pure JSON
+mv_strip_cli_json() {
+  local src="$1" dst="$2"
+  sed -e '1{/^\$ /d;}' -e '/^exit_code: [0-9]*$/d' "${src}" >"${dst}"
+}
+
+substitute_project_id() {
+  local f="$1"
+  python3 -c "
+import sys
+with open(sys.argv[1], 'r') as fp:
+    c = fp.read()
+c = c.replace(sys.argv[2], sys.argv[3])
+with open(sys.argv[1], 'w') as fp:
+    fp.write(c)
+" "${f}" "projectiam-${MV_UNIQUE_ID}" "${GCP_PROJECT_ID}"
+}
+
 # Pre-render manifests to derive resource names.
 # In single-project sandbox environments where resourcemanager.projects.create is restricted,
 # map projectiam-${uniqueId} references directly to GCP_PROJECT_ID.
@@ -48,16 +66,16 @@ filtered = [d for d in docs if d and d.get('kind') != 'Project']
 with open('${DEPS}', 'w') as f:
     yaml.dump_all(filtered, f)
 "
-  sed -i "s|projectiam-${MV_UNIQUE_ID}|${GCP_PROJECT_ID}|g" "${DEPS}"
+  substitute_project_id "${DEPS}"
 fi
 
 CREATE="$(mv_render "${FIXTURE_DIR}/create.yaml" create.yaml)"
-sed -i "s|projectiam-${MV_UNIQUE_ID}|${GCP_PROJECT_ID}|g" "${CREATE}"
+substitute_project_id "${CREATE}"
 
 UPDATE=""
 if [[ -f "${FIXTURE_DIR}/update.yaml" ]]; then
   UPDATE="$(mv_render "${FIXTURE_DIR}/update.yaml" update.yaml)"
-  sed -i "s|projectiam-${MV_UNIQUE_ID}|${GCP_PROJECT_ID}|g" "${UPDATE}"
+  substitute_project_id "${UPDATE}"
 fi
 
 POLICY_K8S="$(grep -m1 '^[[:space:]]*name:[[:space:]]*' "${CREATE}" | awk '{print $2}' | sed 's/["'\'']//g')"
@@ -65,12 +83,21 @@ POLICY_ID="$(grep -m1 '^[[:space:]]*resourceID:[[:space:]]*' "${CREATE}" | awk '
 POLICY_ID="${POLICY_ID:-${POLICY_K8S}}"
 
 # Service Account name if defined in dependencies
-SA_K8S="$(grep -A 5 'kind:[[:space:]]*IAMServiceAccount' "${DEPS:-}" | grep -m1 '^[[:space:]]*name:[[:space:]]*' | awk '{print $2}' | sed 's/["'\'']//g' || true)"
+SA_K8S=""
+if [[ -n "${DEPS:-}" && -f "${DEPS}" ]]; then
+  SA_K8S="$(grep -A 5 'kind:[[:space:]]*IAMServiceAccount' "${DEPS}" | grep -m1 '^[[:space:]]*name:[[:space:]]*' | awk '{print $2}' | sed 's/["'\'']//g' || true)"
+fi
 PROJECT_ID="${GCP_PROJECT_ID}"
 
-ATTACHMENT_POINT="cloudresourcemanager.googleapis.com%2Fprojects%2F${PROJECT_ID}"
+ATTACHMENT_POINT_URL="cloudresourcemanager.googleapis.com%252Fprojects%252F${PROJECT_ID}"
+ATTACHMENT_POINT_CLI="cloudresourcemanager.googleapis.com/projects/${PROJECT_ID}"
 IAM_V2="https://iam.googleapis.com/v2/policies"
-POLICY_URL="${IAM_V2}/${ATTACHMENT_POINT}/denypolicies/${POLICY_ID}"
+POLICY_URL="${IAM_V2}/${ATTACHMENT_POINT_URL}/denypolicies/${POLICY_ID}"
+
+if [[ -n "${SA_K8S}" ]]; then
+  SA_EMAIL="${SA_K8S}@${PROJECT_ID}.iam.gserviceaccount.com"
+  SA_URL="https://iam.googleapis.com/v1/projects/${PROJECT_ID}/serviceAccounts/${SA_EMAIL}"
+fi
 
 cleanup() {
   local rc=$?
@@ -88,11 +115,26 @@ cleanup() {
     mv_record cleanup "no leaked GCP resources (deny policy gone)" PASS cloud/cleanup-leakcheck-policy.json "HTTP 404"
   elif [[ "${code}" != "200" ]]; then
     mv_record cleanup "no leaked GCP resources (deny policy gone)" FAIL cloud/cleanup-leakcheck-policy.json \
-      "could not verify (HTTP ${code}); check manually: gcloud iam policies get ${POLICY_ID} --attachment-point=cloudresourcemanager.googleapis.com/projects/${PROJECT_ID} --kind=denypolicies"
+      "could not verify (HTTP ${code}); check manually: gcloud iam policies get ${POLICY_ID} --attachment-point=${ATTACHMENT_POINT_CLI} --kind=denypolicies"
   else
     mv_record cleanup "no leaked GCP resources (deny policy gone)" FAIL cloud/cleanup-leakcheck-policy.json \
-      "HTTP ${code}; clean up manually: gcloud iam policies delete ${POLICY_ID} --attachment-point=cloudresourcemanager.googleapis.com/projects/${PROJECT_ID} --kind=denypolicies"
+      "HTTP ${code}; clean up manually: gcloud iam policies delete ${POLICY_ID} --attachment-point=${ATTACHMENT_POINT_CLI} --kind=denypolicies"
   fi
+
+  if [[ -n "${SA_K8S}" ]]; then
+    local sa_code
+    sa_code="$(mv_rest cleanup leakcheck-sa GET "${SA_URL}")"
+    if [[ "${sa_code}" == "404" ]]; then
+      mv_record cleanup "no leaked GCP resources (service account gone)" PASS cloud/cleanup-leakcheck-sa.json "HTTP 404"
+    elif [[ "${sa_code}" != "200" ]]; then
+      mv_record cleanup "no leaked GCP resources (service account gone)" FAIL cloud/cleanup-leakcheck-sa.json \
+        "could not verify (HTTP ${sa_code}); check manually: gcloud iam service-accounts describe ${SA_EMAIL} --project=${PROJECT_ID}"
+    else
+      mv_record cleanup "no leaked GCP resources (service account gone)" FAIL cloud/cleanup-leakcheck-sa.json \
+        "HTTP ${sa_code}; clean up manually: gcloud iam service-accounts delete ${SA_EMAIL} --project=${PROJECT_ID}"
+    fi
+  fi
+
   if [[ "${KEEP_ENV:-0}" == "1" ]]; then
     mv_log "KEEP_ENV=1: envtest + manager left running. export KUBECONFIG=${KUBECONFIG}; pids:${MV_PIDS}"
   else
@@ -105,7 +147,7 @@ trap cleanup EXIT
 
 # ---------------------------------------------------------------------------
 # Every API the controller, the dependencies and the out-of-band checks call.
-mv_enable_apis setup iam.googleapis.com cloudresourcemanager.googleapis.com cloudbilling.googleapis.com logging.googleapis.com
+mv_enable_apis setup iam.googleapis.com cloudresourcemanager.googleapis.com logging.googleapis.com
 mv_up
 
 # --- Phase: dependencies -----------------------------------------------------
@@ -113,12 +155,13 @@ if [[ -n "${DEPS:-}" && -s "${DEPS}" ]]; then
   mv_apply deps "${DEPS}"
   if [[ -n "${SA_K8S}" ]]; then
     mv_wait_ready deps IAMServiceAccount "${SA_K8S}" 300
+    mv_wait_http deps sa "${SA_URL}" 200
   fi
 fi
 
 # --- Phase: create -----------------------------------------------------------
 mv_apply create "${CREATE}"
-mv_wait_ready create IAMDenyPolicy "${POLICY_K8S}" 60
+mv_wait_ready create IAMDenyPolicy "${POLICY_K8S}" 300
 SNAP="$(mv_snapshot create IAMDenyPolicy "${POLICY_K8S}")"
 mv_record create "status.externalRef" INFO "${SNAP#"${MV_RUN_DIR}"/}" "$(jq -r '.status.externalRef // "<none>"' "${SNAP}")"
 
@@ -155,12 +198,13 @@ if [[ -n "${WANT_EXCEPTION_PRINCIPALS}" ]]; then
 fi
 
 if [[ "${FUNCTIONAL}" == "1" ]]; then
-  mv_cli create gcloud-get-policy -- gcloud iam policies get "${POLICY_ID}" \
-    --attachment-point="cloudresourcemanager.googleapis.com/projects/${PROJECT_ID}" --kind=denypolicies --format=json || true
-  if grep -q "${POLICY_ID}" "${MV_RUN_DIR}/cloud/create-gcloud-get-policy.txt"; then
-    mv_record create "gcloud iam policies get returns created deny policy" PASS cloud/create-gcloud-get-policy.txt ""
+  if mv_cli create gcloud-get-policy -- gcloud iam policies get "${POLICY_ID}" \
+    --attachment-point="${ATTACHMENT_POINT_CLI}" --kind=denypolicies --format=json; then
+    mv_strip_cli_json "${MV_RUN_DIR}/cloud/create-gcloud-get-policy.txt" "${MV_RUN_DIR}/cloud/create-gcloud-get-policy.json"
+    mv_expect_jq create "gcloud iam policies get returns created deny policy" "${MV_RUN_DIR}/cloud/create-gcloud-get-policy.json" \
+      '(.name | contains("denypolicies/'"${POLICY_ID}"'")) | tostring' "true"
   else
-    mv_record create "gcloud iam policies get returns created deny policy" FAIL cloud/create-gcloud-get-policy.txt "policy ID not found"
+    mv_record create "gcloud iam policies get returns created deny policy" FAIL cloud/create-gcloud-get-policy.txt "gcloud exit non-zero"
   fi
 fi
 
@@ -176,6 +220,8 @@ if [[ -n "${UPDATE}" ]]; then
   WANT_DESCRIPTION="$(jq -r '.spec.rules[0].description // empty' "${SNAP}")"
   WANT_DENIED_PERMS="$(jq -r '[.spec.rules[0].denyRule.deniedPermissions[]?] | sort | join(",")' "${SNAP}")"
   WANT_EXCEPTION_PERMS="$(jq -r '[.spec.rules[0].denyRule.exceptionPermissions[]?] | sort | join(",")' "${SNAP}")"
+  WANT_DENIED_PRINCIPALS="$(jq -r '[.spec.rules[0].denyRule.deniedPrincipals[]?] | sort | join(",")' "${SNAP}")"
+  WANT_EXCEPTION_PRINCIPALS="$(jq -r '[.spec.rules[0].denyRule.exceptionPrincipals[]?] | sort | join(",")' "${SNAP}")"
 
   mv_wait_http update policy "${POLICY_URL}" 200
   if [[ -n "${WANT_DISPLAY_NAME}" ]]; then
@@ -192,6 +238,14 @@ if [[ -n "${UPDATE}" ]]; then
     GOT_EXCEPTION_PERMS="$(jq -r '[.rules[0].denyRule.exceptionPermissions[]?] | sort | join(",")' "${MV_RUN_DIR}/cloud/update-policy.json")"
     mv_expect_eq update "cloud exceptionPermissions updated to new spec" "${WANT_EXCEPTION_PERMS}" "${GOT_EXCEPTION_PERMS}" "cloud/update-policy.json"
   fi
+
+  GOT_DENIED_PRINCIPALS="$(jq -r '[.rules[0].denyRule.deniedPrincipals[]?] | sort | join(",")' "${MV_RUN_DIR}/cloud/update-policy.json")"
+  mv_expect_eq update "cloud deniedPrincipals unchanged" "${WANT_DENIED_PRINCIPALS}" "${GOT_DENIED_PRINCIPALS}" "cloud/update-policy.json"
+
+  if [[ -n "${WANT_EXCEPTION_PRINCIPALS}" ]]; then
+    GOT_EXCEPTION_PRINCIPALS="$(jq -r '[.rules[0].denyRule.exceptionPrincipals[]?] | sort | join(",")' "${MV_RUN_DIR}/cloud/update-policy.json")"
+    mv_expect_eq update "cloud exceptionPrincipals unchanged" "${WANT_EXCEPTION_PRINCIPALS}" "${GOT_EXCEPTION_PRINCIPALS}" "cloud/update-policy.json"
+  fi
 fi
 
 # --- Phase: steady state (no flapping) -------------------------------------
@@ -204,13 +258,17 @@ mv_expect_jq steady "still Ready, observedGeneration == generation" "${SNAP}" \
 mv_delete delete IAMDenyPolicy "${POLICY_K8S}" 300
 mv_wait_http delete policy-gone "${POLICY_URL}" 404
 
-mv_expect_audit delete audit-deny-policy "denypolicies/${POLICY_ID}" \
-  "CreatePolicy,UpdatePolicy,DeletePolicy" 180 || true
+EXPECTED_AUDIT="CreatePolicy,DeletePolicy"
+if [[ -n "${UPDATE}" ]]; then
+  EXPECTED_AUDIT="CreatePolicy,UpdatePolicy,DeletePolicy"
+fi
+mv_expect_audit delete audit-deny-policy "denypolicies/${POLICY_ID}" "${EXPECTED_AUDIT}"
 
 # --- Phase: dependency teardown ----------------------------------------------
 if [[ -n "${DEPS:-}" && -s "${DEPS}" ]]; then
   if [[ -n "${SA_K8S}" ]]; then
     mv_delete teardown IAMServiceAccount "${SA_K8S}" 300
+    mv_wait_http teardown sa-gone "${SA_URL}" 404
   fi
 fi
 
