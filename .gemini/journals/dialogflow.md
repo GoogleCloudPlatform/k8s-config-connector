@@ -289,11 +289,10 @@
 - **Details**:
   1. `DialogflowEnvironment` is a child resource of `DialogflowAgent` with GCP resource pattern `projects/{project}/agent/environments/{environment}`.
   2. Replaced `ProjectRef` with `ParentRef *DialogflowAgentRef` (required, immutable) on `DialogflowEnvironmentSpec` per `PARENT_AND_IDENTITY.md` Case B.
-  3. Added `--pattern DialogflowEnvironment=projects/{project}/agent/environments/{environment}` to `generate-identity` in `apis/dialogflow/generate.sh`.
-  4. In `dev/tools/controllerbuilder/pkg/codegen/identity_proto.go`, fixed `serviceFilesForMessage` to only search files matching `wantPkgs` when `wantPkgs` is specified, preventing Dialogflow CX v3's `CreateEnvironment` from overriding `DialogflowEnvironment`'s client-specified ID (`environment_id`) in `google.cloud.dialogflow.v2.Environments.CreateEnvironment`.
-  5. In `dev/tools/controllerbuilder/pkg/codegen/identity_krm_ast.go`, updated `resolveSpecAncestors` to recognize explicit `parentRef` on child resources without `ProjectRef`.
-  6. Finalized `DialogflowEnvironmentIdentity` implementing `identity.IdentityV2` and wrote unit tests in `dialogflowenvironment_identity_test.go`.
-  7. Deferred unmodeled `spec.agentVersion` reference (`dialogflow.googleapis.com/Version` has no KCC resource yet) in `judgement_queue.yaml` and `tests/apichecks/testdata/exceptions/refs_deferred.txt`.
-  8. Resolved non-reference and deprecated fields in `judgement_queue.yaml`: `spec.fulfillment.genericWebService.isCloudFunction` (omitted), `spec.fulfillment.name` (documented proto field not used in Environment), `spec.textToSpeechSettings.synthesizeSpeechConfigs` (accepted map), and `effectsProfileID` (TTS audio profile identifier string). Left `sensitive-field` open per policy.
-  9. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` for `spec.parentRef`.
+  3. Implemented handwritten `DialogflowEnvironmentIdentity` in `apis/dialogflow/v1alpha1/dialogflowenvironment_identity.go` and `DialogflowEnvironmentRef` in `apis/dialogflow/v1alpha1/dialogflowenvironment_reference.go`, keeping shared `dev/tools/controllerbuilder` tooling strictly untouched per repo scope guidelines.
+  4. Finalized `DialogflowEnvironmentIdentity` implementing `identity.IdentityV2` with client-specified ID resolution via `ParentRef` and `ResourceID`, and wrote unit and conformance tests in `dialogflowenvironment_identity_test.go`.
+  5. Removed `DialogflowEnvironment` from `generate-identity` in `apis/dialogflow/generate.sh` so custom identity logic is preserved across code generation runs.
+  6. Deferred unmodeled `spec.agentVersion` reference (`dialogflow.googleapis.com/Version` has no KCC resource yet) in `judgement_queue.yaml` and `tests/apichecks/testdata/exceptions/refs_deferred.txt`.
+  7. Resolved non-reference and deprecated fields in `judgement_queue.yaml`: `spec.fulfillment.genericWebService.isCloudFunction` (omitted), `spec.fulfillment.name` (documented proto field not used in Environment), `spec.textToSpeechSettings.synthesizeSpeechConfigs` (accepted map), and `effectsProfileID` (TTS audio profile identifier string). Left `sensitive-field` open per policy.
+  8. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` for `spec.parentRef`.
 - **Impact**: KRM types, identity, CRD, and judgement queue for DialogflowEnvironment are triaged and finalized, ready for Greenfield Step 2 direct controller implementation.

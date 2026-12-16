@@ -124,13 +124,6 @@ ${CONTROLLERBUILDER} generate-types \
   --prepopulate-resource \
   --resource DialogflowEnvironment:Environment
 
-${CONTROLLERBUILDER} generate-identity \
-  --proto-source-path ${PROTO_OUT} \
-  --service google.cloud.dialogflow.v2 \
-  --api-version dialogflow.cnrm.cloud.google.com/v1alpha1 \
-  --resource DialogflowEnvironment:Environment \
-  --pattern DialogflowEnvironment=projects/{project}/agent/environments/{environment}
-
 ${CONTROLLERBUILDER} generate-mapper \
   --proto-source-path ${PROTO_OUT} \
   --service google.cloud.dialogflow.v2beta1 \

@@ -18,6 +18,7 @@ import (
 	"context"
 	"testing"
 
+	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/identity"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 	"github.com/google/go-cmp/cmp"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -195,4 +196,17 @@ func TestDialogflowEnvironmentIdentity_FromExternal(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestDialogflowEnvironmentIdentity_Conformance(t *testing.T) {
+	identity.AssertConformance(t, identity.ConformanceCase[DialogflowEnvironmentIdentity]{
+		SampleExternal: "projects/my-project/agent/environments/my-environment",
+		WantHost:       "dialogflow.googleapis.com",
+		WantParent:     "projects/my-project/agent",
+		WantIdentity: &DialogflowEnvironmentIdentity{
+			Project:     "my-project",
+			Environment: "my-environment",
+		},
+		Ref: &DialogflowEnvironmentRef{},
+	})
 }

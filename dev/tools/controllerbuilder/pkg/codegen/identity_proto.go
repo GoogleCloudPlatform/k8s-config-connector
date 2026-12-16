@@ -186,11 +186,7 @@ func (g *IdentityGenerator) serviceFilesForMessage(msg protoreflect.MessageDescr
 	var otherFiles []protoreflect.FileDescriptor
 	for _, fd := range g.opts.Proto.SortedFiles() {
 		pkg := string(fd.Package())
-		if len(wantPkgs) > 0 {
-			if !wantPkgs[pkg] {
-				continue
-			}
-		} else if !matchesGroupServicePackage(pkg, groupPrefix) {
+		if !wantPkgs[pkg] && !matchesGroupServicePackage(pkg, groupPrefix) {
 			continue
 		}
 		if msgPkg != "" && pkg == msgPkg {
