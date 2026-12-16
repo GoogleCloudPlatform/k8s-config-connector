@@ -13,3 +13,13 @@
   1. Defined `CloudSecurityComplianceFrameworkSpec` and `CloudSecurityComplianceFrameworkObservedState` in `framework_types.go` pointing to the proto definitions, then ran the type generator again to uncomment and generate deepcopy methods.
   2. Renamed the helper function `resolveOrganizationID` in `cloudsecuritycomplianceframework_identity.go` to the uniquely-named `resolveFrameworkOrganizationID`.
 - **Impact**: Code compiles and formats flawlessly, and all tests pass.
+
+### [2026-12-16] Judgement Queue Triage for CloudSecurityComplianceFrameworkDeployment
+- **Context**: Triaging `judgement_queue.yaml` and finalizing direct KRM types, identity, references, controller, and fuzzer for `CloudSecurityComplianceFrameworkDeployment` (Issue #18572).
+- **Decisions**:
+  1. `FrameworkReference`: Modeled `spec.framework.framework` as `FrameworkRef *CloudSecurityComplianceFrameworkRef`. To prevent `*Ref` from appearing in status (`CloudControlDeployment.frameworkDeploymentReferences`), also defined `FrameworkDeploymentReferenceObservedState` using `FrameworkReferenceObservedState` with string framework name.
+  2. `Etag`: Removed `etag` from spec and moved to `ObservedState`, updating `manual_mappers.go`.
+  3. `TargetResourceConfig`: `existingTargetResource`, `folderCreationConfig.parent`, and `projectCreationConfig.parent` are polymorphic resource names (organizations, folders, projects, applications) that cannot be modeled as a single typed KCC reference, so deferred in `refs_deferred.txt` (and `deferred` in `judgement_queue.yaml`). `projectCreationConfig.billingAccountID` is modeled as `billingAccountRef` (`*billingv1alpha1.BillingAccountRef`), with `TargetResourceCreationConfigObservedState` defined to keep status reference-free.
+  4. `*WithRequired` Types: Enforced proto-required fields for `CloudSecurityComplianceFrameworkDeployment` via scoped `CloudControlDetailsWithRequired`, `ParameterWithRequired`, `ParamValueWithRequired`, and `StringListWithRequired`.
+  5. `generate-identity`: Added `--pattern CloudSecurityComplianceFrameworkDeployment=organizations/{organization}/locations/{location}/frameworkDeployments/{frameworkDeployment}` to lock in the pattern. Added the URL format to exceptions in `pkg/gcpurls/registry_test.go`.
+- **Impact**: All apichecks, unit tests, fuzzer roundtrips, and CRD backward compatibility tests pass cleanly.

@@ -48,7 +48,8 @@ ${CONTROLLERBUILDER} generate-types \
 ${CONTROLLERBUILDER} generate-identity \
   --service google.cloud.cloudsecuritycompliance.v1 \
   --api-version cloudsecuritycompliance.cnrm.cloud.google.com/v1alpha1 \
-  --resource CloudSecurityComplianceFrameworkDeployment:FrameworkDeployment
+  --resource CloudSecurityComplianceFrameworkDeployment:FrameworkDeployment \
+  --pattern CloudSecurityComplianceFrameworkDeployment=organizations/{organization}/locations/{location}/frameworkDeployments/{frameworkDeployment}
 
 ${CONTROLLERBUILDER} generate-mapper \
   --service google.cloud.cloudsecuritycompliance.v1 \
