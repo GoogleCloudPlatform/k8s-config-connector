@@ -1594,7 +1594,17 @@ func isDependencyEvent(ev httpEvent, depKinds map[string]string, primaryKind str
 					rpcMethod := parts[len(parts)-1]
 					shortDepKind := trimKindPrefix(kind)
 					shortPrimaryKind := trimKindPrefix(primaryKind)
-					if strings.Contains(rpcMethod, shortDepKind) && !strings.Contains(rpcMethod, shortPrimaryKind) && (strings.Contains(ev.RequestBody, depName) || strings.Contains(ev.ResponseBody, depName)) {
+					matchesPrimary := strings.Contains(rpcMethod, shortPrimaryKind)
+					if matchesPrimary {
+						// Distinguish cross-service kinds that share a trimmed suffix
+						// (e.g. BigtableTable vs BigQueryTable both trim to "Table").
+						depPrefix := strings.TrimSuffix(kind, shortDepKind)
+						primaryPrefix := strings.TrimSuffix(primaryKind, shortPrimaryKind)
+						if depPrefix != "" && depPrefix != primaryPrefix && strings.Contains(strings.ToLower(ev.URL), strings.ToLower(depPrefix)) {
+							matchesPrimary = false
+						}
+					}
+					if strings.Contains(rpcMethod, shortDepKind) && !matchesPrimary && (strings.Contains(ev.RequestBody, depName) || strings.Contains(ev.ResponseBody, depName)) {
 						return true
 					}
 				}

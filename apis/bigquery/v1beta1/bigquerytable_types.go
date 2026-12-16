@@ -264,9 +264,12 @@ type ParquetOptions struct {
 
 // +kcc:proto=google.cloud.bigquery.v2.BigtableProtoConfig
 type BigtableProtoConfig struct {
-	// Optional. The short ID of the Bigtable SchemaBundle resource associated
-	// with this protobuf within the parent table (for example, "my-schema-bundle",
-	// rather than a full resource path).
+	// Optional. The ID of the Bigtable SchemaBundle resource associated with
+	// this protobuf. The ID should be referred to within the parent table,
+	// e.g., `foo` rather than
+	// `projects/{project}/instances/{instance}/tables/{table}/schemaBundles/foo`.
+	// See [more details on Bigtable
+	// SchemaBundles](https://docs.cloud.google.com/bigtable/docs/create-manage-protobuf-schemas).
 	// +optional
 	// +kcc:proto:field=google.cloud.bigquery.v2.BigtableProtoConfig.schema_bundle_id
 	SchemaBundleID *string `json:"schemaBundleID,omitempty"`

@@ -135,6 +135,16 @@ func TestTablesServer_BigtableOptionsCRUDAndPatch(t *testing.T) {
 	if inserted.GetType() != "EXTERNAL" {
 		t.Errorf("inserted.Type = %q, want EXTERNAL", inserted.GetType())
 	}
+	gotFields := inserted.GetSchema().GetFields()
+	if len(gotFields) != 2 {
+		t.Fatalf("inserted.Schema.Fields len = %d, want 2 (rowkey + family1)", len(gotFields))
+	}
+	if gotFields[0].GetName() != "rowkey" || gotFields[0].GetType() != "STRING" {
+		t.Errorf("rowkey field = (%q, %q), want (rowkey, STRING)", gotFields[0].GetName(), gotFields[0].GetType())
+	}
+	if gotFields[1].GetName() != "family1" || gotFields[1].GetType() != "RECORD" || len(gotFields[1].GetFields()) != 2 {
+		t.Errorf("family1 field = (%q, %q, len=%d), want (family1, RECORD, 2)", gotFields[1].GetName(), gotFields[1].GetType(), len(gotFields[1].GetFields()))
+	}
 
 	got, err := tables.GetTable(ctx, &pb.GetTableRequest{
 		ProjectId: PtrTo("test-project"),

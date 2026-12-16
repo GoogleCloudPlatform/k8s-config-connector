@@ -16,6 +16,24 @@
   name: bigtabletable-${uniqueId}
   namespace: ${uniqueId}
   version: v1beta1
+- caisURL: //bigtable.googleapis.com/projects/${projectId}/instances/btinstance-${uniqueId}/tables/bigtabletable-${uniqueId}/schemaBundles/col-schema-bundle
+  group: bigtable.cnrm.cloud.google.com
+  kind: BigtableSchemaBundle
+  name: sbcol-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1
+- caisURL: //bigtable.googleapis.com/projects/${projectId}/instances/btinstance-${uniqueId}/tables/bigtabletable-${uniqueId}/schemaBundles/family-schema-bundle
+  group: bigtable.cnrm.cloud.google.com
+  kind: BigtableSchemaBundle
+  name: sbfam-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1
+- caisURL: //bigtable.googleapis.com/projects/${projectId}/instances/btinstance-${uniqueId}/tables/bigtabletable-${uniqueId}/schemaBundles/family-schema-bundle-v2
+  group: bigtable.cnrm.cloud.google.com
+  kind: BigtableSchemaBundle
+  name: sbfamv2-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1
 - caisURL: //bigquery.googleapis.com/projects/${projectId}/datasets/bigquerydataset${uniqueId}/tables/bigquerytable-${uniqueId}
   group: bigquery.cnrm.cloud.google.com
   kind: BigQueryTable

@@ -497,7 +497,7 @@ view:
         </td>
         <td>
             <p><code class="apitype">string</code></p>
-            <p>Optional. The short ID of the Bigtable SchemaBundle resource associated with this protobuf within the parent table (for example, "my-schema-bundle", rather than a full resource path).</p>
+            <p>Optional. The ID of the Bigtable SchemaBundle resource associated with this protobuf. The ID should be referred to within the parent table, e.g., `foo` rather than `projects/{project}/instances/{instance}/tables/{table}/schemaBundles/foo`. See [more details on Bigtable SchemaBundles](https://docs.cloud.google.com/bigtable/docs/create-manage-protobuf-schemas).</p>
         </td>
     </tr>
     <tr>
@@ -587,7 +587,7 @@ view:
         </td>
         <td>
             <p><code class="apitype">string</code></p>
-            <p>Optional. The short ID of the Bigtable SchemaBundle resource associated with this protobuf within the parent table (for example, "my-schema-bundle", rather than a full resource path).</p>
+            <p>Optional. The ID of the Bigtable SchemaBundle resource associated with this protobuf. The ID should be referred to within the parent table, e.g., `foo` rather than `projects/{project}/instances/{instance}/tables/{table}/schemaBundles/foo`. See [more details on Bigtable SchemaBundles](https://docs.cloud.google.com/bigtable/docs/create-manage-protobuf-schemas).</p>
         </td>
     </tr>
     <tr>
