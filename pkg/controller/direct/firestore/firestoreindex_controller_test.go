@@ -42,7 +42,7 @@ func TestFirestoreIndexCreateRejectsKnownIndexID(t *testing.T) {
 	}
 }
 
-func TestFirestoreIndexUpdateRejectsAcquisitionDefinitionMismatch(t *testing.T) {
+func TestFirestoreIndexUpdateRejectsDefinitionMismatch(t *testing.T) {
 	adapter := &firestoreIndexAdapter{
 		id: &krm.FirestoreIndexIdentity{
 			Project:         "my-project",
@@ -50,7 +50,6 @@ func TestFirestoreIndexUpdateRejectsAcquisitionDefinitionMismatch(t *testing.T) 
 			CollectionGroup: "Customer",
 			Index:           "existing-index-id",
 		},
-		acquisition: true,
 		desired: &pb.Index{
 			Fields: []*pb.Index_IndexField{
 				indexOrderField("email", pb.Index_IndexField_ASCENDING),
@@ -66,7 +65,7 @@ func TestFirestoreIndexUpdateRejectsAcquisitionDefinitionMismatch(t *testing.T) 
 
 	err := adapter.Update(context.Background(), nil)
 	if err == nil {
-		t.Fatal("Update() succeeded for a mismatched acquired index, want definition mismatch error")
+		t.Fatal("Update() succeeded for a mismatched index, want definition mismatch error")
 	}
 	if !strings.Contains(err.Error(), "existing index definition does not match spec") {
 		t.Fatalf("Update() error = %q, want definition mismatch error", err)

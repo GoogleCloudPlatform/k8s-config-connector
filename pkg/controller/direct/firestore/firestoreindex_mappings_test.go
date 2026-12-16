@@ -73,6 +73,12 @@ func TestFirestoreIndexDefinitionsEqual(t *testing.T) {
 			want: true,
 		},
 		{
+			name:    "explicit ANY_API matches omitted API scope in Firestore response",
+			desired: &pb.Index{ApiScope: pb.Index_ANY_API},
+			actual:  &pb.Index{},
+			want:    true,
+		},
+		{
 			name: "datastore API adds ascending name field",
 			desired: &pb.Index{
 				ApiScope: pb.Index_DATASTORE_MODE_API,

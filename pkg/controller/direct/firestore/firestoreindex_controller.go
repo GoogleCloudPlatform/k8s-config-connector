@@ -81,7 +81,6 @@ func (m *firestoreIndexModel) AdapterForObject(ctx context.Context, op *directba
 		id:                   id.(*krm.FirestoreIndexIdentity),
 		firestoreAdminClient: firestoreAdminClient,
 		desired:              desired,
-		acquisition:          direct.ValueOf(obj.Spec.ResourceID) != "",
 	}, nil
 }
 
@@ -114,7 +113,6 @@ type firestoreIndexAdapter struct {
 	firestoreAdminClient *apiv1.FirestoreAdminClient
 	desired              *pb.Index
 	actual               *pb.Index
-	acquisition          bool
 }
 
 var _ directbase.Adapter = &firestoreIndexAdapter{}
@@ -180,11 +178,9 @@ func (a *firestoreIndexAdapter) Create(ctx context.Context, createOp *directbase
 }
 
 func (a *firestoreIndexAdapter) Update(ctx context.Context, updateOp *directbase.UpdateOperation) error {
-	// All fields in FirestoreIndexSpec are immutable. An explicitly acquired
-	// index must already have the requested definition because it cannot be
-	// updated in place.
-	if a.acquisition && !firestoreIndexDefinitionsEqual(a.desired, a.actual) {
-		return fmt.Errorf("cannot acquire FirestoreIndex %q: existing index definition does not match spec", a.id.String())
+	// Index definitions are immutable, so the existing index must match the spec.
+	if !firestoreIndexDefinitionsEqual(a.desired, a.actual) {
+		return fmt.Errorf("cannot reconcile FirestoreIndex %q: existing index definition does not match spec", a.id.String())
 	}
 
 	status := &krm.FirestoreIndexStatus{}
@@ -199,6 +195,8 @@ func firestoreIndexDefinitionsEqual(desired, actual *pb.Index) bool {
 
 	desired = normalizeFirestoreIndexDefinition(desired)
 	actual = normalizeFirestoreIndexDefinition(actual)
+	// Firestore can omit apiScope for native indexes. In the v1 proto, an
+	// omitted apiScope already equals ANY_API, the zero value.
 	return proto.Equal(desired, actual)
 }
 
