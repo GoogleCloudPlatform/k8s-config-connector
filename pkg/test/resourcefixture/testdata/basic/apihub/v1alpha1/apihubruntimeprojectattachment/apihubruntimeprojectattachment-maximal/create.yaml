@@ -17,9 +17,9 @@ kind: APIHubRuntimeProjectAttachment
 metadata:
   name: apihubruntimeprojectattachment-${uniqueId}
 spec:
-  location: global
+  location: us-central1
   projectRef:
     external: ${projectId}
-  resourceID: apihubruntimeprojectattachment-${uniqueId}
+  resourceID: ${TEST_DEPENDENT_ORG_PROJECT_ID_WITHOUT_QUOTATION}
   runtimeProjectRef:
-    name: proj-${uniqueId}
+    external: projects/${TEST_DEPENDENT_ORG_PROJECT_ID_WITHOUT_QUOTATION}
