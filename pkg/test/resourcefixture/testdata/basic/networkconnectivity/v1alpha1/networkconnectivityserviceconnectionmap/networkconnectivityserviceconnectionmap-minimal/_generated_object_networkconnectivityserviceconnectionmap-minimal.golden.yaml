@@ -14,7 +14,7 @@ spec:
   location: us-central1
   producerPSCConfigs:
   - serviceAttachmentRef:
-      external: projects/${projectId}/regions/us-central1/serviceAttachments/sa-mock-${uniqueId}
+      name: ${serviceAttachmentID}
   projectRef:
     external: projects/${projectId}
 status:

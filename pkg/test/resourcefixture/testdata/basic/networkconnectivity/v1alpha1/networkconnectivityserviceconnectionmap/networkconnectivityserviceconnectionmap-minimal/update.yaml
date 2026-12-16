@@ -9,4 +9,4 @@ spec:
   description: "Updated description"
   producerPSCConfigs:
   - serviceAttachmentRef:
-      external: projects/${projectId}/regions/us-central1/serviceAttachments/sa-mock-${uniqueId}
+      name: sa-mock-${uniqueId}

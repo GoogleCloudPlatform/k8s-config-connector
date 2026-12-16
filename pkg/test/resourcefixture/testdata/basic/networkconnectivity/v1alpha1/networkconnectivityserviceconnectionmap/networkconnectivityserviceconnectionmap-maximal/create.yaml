@@ -13,7 +13,7 @@ spec:
   token: "test-token-${uniqueId}"
   producerPSCConfigs:
   - serviceAttachmentRef:
-      external: projects/${projectId}/regions/us-central1/serviceAttachments/sa-mock-${uniqueId}
+      name: sa-mock-${uniqueId}
     automatedDNSCreationSpec:
       dnsSuffix: "example.com."
       hostname: "myhost"
@@ -24,7 +24,7 @@ spec:
     projectRef:
       external: projects/${projectId}
     networkRef:
-      external: projects/${projectId}/global/networks/network-mock-${uniqueId}
+      name: network-mock-${uniqueId}
     disableGlobalAccess: false
     ipVersion: "IPV4"
     producerInstanceMetadata:

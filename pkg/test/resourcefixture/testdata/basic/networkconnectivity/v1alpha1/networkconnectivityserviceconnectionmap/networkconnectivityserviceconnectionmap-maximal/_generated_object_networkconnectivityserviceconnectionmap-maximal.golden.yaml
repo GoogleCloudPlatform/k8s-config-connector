@@ -16,7 +16,7 @@ spec:
     disableGlobalAccess: true
     ipVersion: IPV4
     networkRef:
-      external: projects/${projectId}/global/networks/network-mock-${uniqueId}
+      name: ${networkID}
     producerInstanceMetadata:
       key1: val2
     projectRef:
@@ -35,7 +35,7 @@ spec:
       hostname: myhost
       ttl: 600s
     serviceAttachmentRef:
-      external: projects/${projectId}/regions/us-central1/serviceAttachments/sa-mock-${uniqueId}
+      name: ${serviceAttachmentID}
   projectRef:
     external: projects/${projectId}
   token: test-token-${uniqueId}
