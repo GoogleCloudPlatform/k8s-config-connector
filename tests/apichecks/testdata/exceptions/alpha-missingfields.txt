@@ -4243,19 +4243,6 @@
 [missing_field] crd=dialogflowcxwebhooks.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.serviceDirectory.genericWebService.uri" is not set in unstructured objects
 [missing_field] crd=dialogflowcxwebhooks.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.serviceDirectory.service" is not set in unstructured objects
 [missing_field] crd=dialogflowentitytypes.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.enableFuzzyExtraction" is not set in unstructured objects
-[missing_field] crd=dialogflowenvironments.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.agentVersion" is not set in unstructured objects
-[missing_field] crd=dialogflowenvironments.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.description" is not set in unstructured objects
-[missing_field] crd=dialogflowenvironments.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.fulfillment.enabled" is not set in unstructured objects
-[missing_field] crd=dialogflowenvironments.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.fulfillment.features[].type" is not set in unstructured objects
-[missing_field] crd=dialogflowenvironments.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.fulfillment.genericWebService.password" is not set in unstructured objects
-[missing_field] crd=dialogflowenvironments.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.fulfillment.genericWebService.requestHeaders" is not set in unstructured objects
-[missing_field] crd=dialogflowenvironments.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.fulfillment.genericWebService.uri" is not set in unstructured objects
-[missing_field] crd=dialogflowenvironments.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.fulfillment.genericWebService.username" is not set in unstructured objects
-[missing_field] crd=dialogflowenvironments.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.parentRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=dialogflowenvironments.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.textToSpeechSettings.enableTextToSpeech" is not set in unstructured objects
-[missing_field] crd=dialogflowenvironments.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.textToSpeechSettings.outputAudioEncoding" is not set in unstructured objects
-[missing_field] crd=dialogflowenvironments.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.textToSpeechSettings.sampleRateHertz" is not set in unstructured objects
-[missing_field] crd=dialogflowenvironments.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.textToSpeechSettings.synthesizeSpeechConfigs" is not set in unstructured objects
 [missing_field] crd=dialogflowfulfillments.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.features[].type" is not set in unstructured objects
 [missing_field] crd=dialogflowfulfillments.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.genericWebService.password" is not set in unstructured objects
 [missing_field] crd=dialogflowfulfillments.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.genericWebService.requestHeaders" is not set in unstructured objects

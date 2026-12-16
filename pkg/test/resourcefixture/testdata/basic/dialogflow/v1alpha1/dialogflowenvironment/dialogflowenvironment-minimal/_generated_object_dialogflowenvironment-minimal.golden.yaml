@@ -1,0 +1,28 @@
+apiVersion: dialogflow.cnrm.cloud.google.com/v1alpha1
+kind: DialogflowEnvironment
+metadata:
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 2
+  labels:
+    cnrm-test: "true"
+  name: dfenv-${uniqueId}
+  namespace: ${uniqueId}
+spec:
+  agentVersion: projects/${projectId}/agent/versions/1
+  description: Updated description for minimal environment
+  parentRef:
+    external: projects/${projectId}/agent
+status:
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  externalRef: projects/${projectId}/agent/environments/dfenv-${uniqueId}
+  observedGeneration: 2
+  observedState:
+    state: LOADING
+    updateTime: "1970-01-01T00:00:00Z"

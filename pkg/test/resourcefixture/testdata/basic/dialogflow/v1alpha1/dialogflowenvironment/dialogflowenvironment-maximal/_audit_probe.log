@@ -1,0 +1,61 @@
+GET https://dialogflow.googleapis.com/v2/projects/${projectId}/agent?alt=json
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "apiVersion": "API_VERSION_V2",
+  "defaultLanguageCode": "en",
+  "displayName": "example_agent",
+  "parent": "projects/${projectId}",
+  "tier": "TIER_STANDARD",
+  "timeZone": "America/New_York"
+}
+
+---
+
+GET https://dialogflow.googleapis.com/v2/projects/${projectId}/agent/environments/dfenv-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "agentVersion": "projects/${projectId}/agent/versions/1",
+  "description": "Updated Maximal Dialogflow Environment",
+  "fulfillment": {
+    "enabled": true,
+    "features": [
+      {
+        "type": 1
+      }
+    ],
+    "genericWebService": {
+      "password": "updatedpassword",
+      "requestHeaders": {
+        "X-Custom-Header": "updated-value"
+      },
+      "uri": "https://example.com/updated-webhook",
+      "username": "updateduser"
+    }
+  },
+  "name": "projects/${projectId}/agent/environments/dfenv-${uniqueId}",
+  "state": 2,
+  "textToSpeechSettings": {
+    "enableTextToSpeech": true,
+    "outputAudioEncoding": 1,
+    "sampleRateHertz": 24000,
+    "synthesizeSpeechConfigs": {
+      "en": {
+        "pitch": 1,
+        "speakingRate": 1.25,
+        "voice": {
+          "ssmlGender": 2
+        },
+        "volumeGainDb": 1
+      }
+    }
+  },
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}

@@ -315,3 +315,18 @@
   7. Triaged and resolved all 13 entries for `DialogflowTool` in `apis/dialogflow/judgement_queue.yaml`.
   8. Synchronized `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
 - **Impact**: Direct KRM types, identity, references, CRD, and judgement queue for DialogflowTool are fully triaged and verified, ready for Greenfield Step 2 direct controller implementation.
+
+### [2026-12-16] DialogflowEnvironment Direct Controller Implementation (Phase 2)
+- **Context**: Implementing direct controller, E2E fixtures, and fuzzer for `DialogflowEnvironment` under `dialogflow.cnrm.cloud.google.com/v1alpha1` (Issue #18644).
+- **Details**:
+  1. Generated direct controller using `controllerbuilder` with `NewEnvironmentsRESTClient` in `pkg/controller/direct/dialogflow/dialogflowenvironment_controller.go`. Conformed to Greenfield standards: normalized references via `common.NormalizeGreenfieldReferences` before `obj.GetIdentity`, populated `status.ExternalRef` and `status.ObservedState` on `Create` and `Update`, and compared desired spec against actual via `common.CompareGreenfieldSpec`.
+  2. Isolated Dialogflow v2 environment and nested struct mappers (`Fulfillment`, `GenericWebService`, `TextToSpeechSettings`) in `pkg/controller/direct/dialogflow/dialogflowenvironment_mapper.go` to avoid collision with CX v3 mappers and comply with `TestDirectResourceFileNaming`.
+  3. Generated round-trip fuzzer in `pkg/controller/direct/dialogflow/dialogflowenvironment_fuzzer.generated.go`, verifying 100% round-trip fidelity via `FOCUS=DialogflowEnvironment go test -count=1 -v ./pkg/fuzztesting/fuzztests -run TestFocusedMappers`.
+  4. Registered Direct controller for `DialogflowEnvironment` in `pkg/controller/resourceconfig/static_config.go` via `dev/tasks/generate_static_config.py`.
+  5. Discovered Dialogflow ES backend constraints on live GCP:
+     - Environment ID has a strict maximum length constraint of 25 bytes (`Length of environment id '...' must not exceed 25 bytes`). Used resource naming `dfenv-${uniqueId}` (21 bytes).
+     - Dialogflow ES `CreateEnvironment` requires `agent_version` (`projects/{project}/agent/versions/{version_number}`) pointing to an agent version.
+     - `DialogflowAgent` is a Terraform-managed singleton per project whose resource ID is the project ID (`spec.resourceID: ${projectId}`). Tested with `dependencies.yaml` provisioning `DialogflowAgent` and `spec.parentRef.external: projects/${projectId}/agent`.
+  6. Implemented minimal and maximal test fixtures under `pkg/test/resourcefixture/testdata/basic/dialogflow/v1alpha1/dialogflowenvironment/` and recorded authentic golden HTTP logs, reports, and object representations against real GCP (`cnrm-barni-4`) using `hack/record-gcp`, passing all 7/7 automated validation checks.
+  7. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` to remove all 13 covered spec fields.
+- **Impact**: Fully enables direct controller reconciliation, fuzzer round-tripping, and authentic E2E test verification for `DialogflowEnvironment`.
