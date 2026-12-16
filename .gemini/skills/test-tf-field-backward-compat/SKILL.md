@@ -21,7 +21,7 @@ Inspect `spec.versions[].name` in the resource's CRD file under `config/crds/res
 
 Choose a fixture under `pkg/test/resourcefixture/testdata/basic/<service>/<version>/<kind>/` whose `create.yaml`:
 1. Represents a realistic pre-existing resource **WITHOUT** the newly added field(s) (prefer an existing minimal/basic fixture that already existed on `refs/factory/pr/base` / `master`), and
-2. For the default controller pass (`--reconciler default`), does NOT force `alpha.cnrm.cloud.google.com/reconciler: direct` on TF/DCL-default kinds (so it reconciles via the Kind's actual `DefaultController`, reporting `reconciler=tf`, `reconciler=dcl`, or `reconciler=direct` for Direct-default kinds). For the additional Direct pass on dual-controller TF/DCL kinds (`--reconciler direct`), `run.sh` injects `alpha.cnrm.cloud.google.com/reconciler: direct` on the target Kind automatically.
+2. For the TF/DCL default controller pass (`--reconciler default`), does NOT force `alpha.cnrm.cloud.google.com/reconciler: direct` (so it reconciles via the Kind's actual `DefaultController`, reporting `reconciler=tf` or `reconciler=dcl`). For Direct-default kinds or the additional Direct pass on dual-controller TF/DCL kinds (`--reconciler direct`), `run.sh` injects `alpha.cnrm.cloud.google.com/reconciler: direct` on the target Kind automatically and asserts `reconciler == "direct"`.
 
 If the Kind has no separate fixture without the new field (for example, the PR extended the only existing fixture in-place), copy that fixture to a temporary directory outside git (e.g. `/tmp/compat-fixture-<kind>`) and remove ONLY the newly added field(s) from `create.yaml` (and revert any changes required exclusively by the new field).
 
@@ -75,7 +75,7 @@ hack/tf-compat-test/run.sh \
 
 `--reconciler direct`:
 1. Injects `alpha.cnrm.cloud.google.com/reconciler: direct` onto the target Kind in the rendered `create.yaml` (without modifying dependency objects or committed fixture files),
-2. Asserts that `new-kcc-runner`'s Phase 2 `reconcile_end` event actually ran with `reconciler == "direct"` (exiting non-zero if it fell back to Terraform), and
+2. Asserts that `new-kcc-runner`'s Phase 2 `reconcile_end` event actually ran with `reconciler == "direct"` (exiting non-zero if it fell back to Terraform or DCL), and
 3. Records `reconciler: "direct"` in `REPORT.md` and the `COMPAT_UPGRADE_VERIFIED` Cloud Logging marker.
 
 ### Optional: Verify `state-into-spec: merge`

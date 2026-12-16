@@ -99,7 +99,7 @@ This skill guides an automated agent through adding a missing field to a GCP res
      scripts/validate-prereqs.sh
      ```
      (or `make ready-pr`).
-   - **Upgrade Backward Compatibility (Non-Alpha CRDs — MANDATORY)**: If the CRD has a non-alpha version (`v1beta1` or `v1`), verify that upgrading from the base branch's CRD + controller to the PR's CRD + controller produces **zero** mutating GCP API calls on an existing resource omitting the new field by following `.gemini/skills/test-tf-field-backward-compat/SKILL.md` (`hack/tf-compat-test/run.sh --kind <Kind> --fixture <fixture-without-new-field> --reconciler default --target real`). In the `kcc-tf-field` graph, this is executed in the dedicated `backward-compat` step inside the same grouped PR.
+   - **Upgrade Backward Compatibility (Non-Alpha CRDs — MANDATORY)**: If the CRD has a non-alpha version (`v1beta1` or `v1`), verify that upgrading from the base branch's CRD + controller to the PR's CRD + controller produces **zero** mutating GCP API calls on an existing resource omitting the new field by following `.gemini/skills/test-tf-field-backward-compat/SKILL.md` (`hack/tf-compat-test/run.sh --kind <Kind> --fixture <fixture-without-new-field> --reconciler direct --target real`). In the `kcc-tf-field` graph, this is executed in the dedicated `backward-compat` step inside the same grouped PR.
 
 9. **Reference Mapping Tips**
    - **Use capital KMS**: If you add a reference like `KMSKeyRef`, naming it all-caps `KMSKeyRef *refs.KMSCryptoKeyRef` instead of `KmsKeyRef` allows the controller builder to automatically identify it as a reference field and generate its mapping logic.
