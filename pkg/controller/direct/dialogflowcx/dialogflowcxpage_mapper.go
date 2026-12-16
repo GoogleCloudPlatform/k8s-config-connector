@@ -512,6 +512,7 @@ func TransitionRoute_FromProto(mapCtx *direct.MapContext, in *pb.TransitionRoute
 		return nil
 	}
 	out := &krm.TransitionRoute{}
+	out.Description = direct.LazyPtr(in.GetDescription())
 	out.Name = direct.LazyPtr(in.GetName())
 	out.Intent = direct.LazyPtr(in.GetIntent())
 	out.Condition = direct.LazyPtr(in.GetCondition())
@@ -530,6 +531,7 @@ func TransitionRoute_ToProto(mapCtx *direct.MapContext, in *krm.TransitionRoute)
 		return nil
 	}
 	out := &pb.TransitionRoute{}
+	out.Description = direct.ValueOf(in.Description)
 	out.Name = direct.ValueOf(in.Name)
 	out.Intent = direct.ValueOf(in.Intent)
 	out.Condition = direct.ValueOf(in.Condition)

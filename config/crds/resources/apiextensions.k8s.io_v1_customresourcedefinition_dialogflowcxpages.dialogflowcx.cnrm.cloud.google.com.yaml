@@ -928,6 +928,10 @@ spec:
                         must be specified. When both intent and condition are specified,
                         the transition can only happen when both are fulfilled.
                       type: string
+                    description:
+                      description: Optional. The description of the transition route.
+                        The maximum length is 500 characters.
+                      type: string
                     intent:
                       description: 'The unique identifier of an Intent. Format: projects/<Project
                         ID>/locations/<Location ID>/agents/<Agent ID>/intents/<Intent

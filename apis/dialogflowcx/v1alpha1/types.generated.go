@@ -25,6 +25,10 @@
 // resource: DialogflowCXGenerator:Generator
 // resource: DialogflowCXTool:Tool
 // resource: DialogflowCXGenerativeSetting:GenerativeSettings
+// resource: DialogflowCXEnvironment:Environment
+// resource: DialogflowCXTransitionRouteGroup:TransitionRouteGroup
+// resource: DialogflowCXSecuritySetting:SecuritySettings
+// resource: DialogflowCXPlaybook:Playbook
 
 package v1alpha1
 
@@ -147,6 +151,13 @@ type AdvancedSettings_SpeechSettings struct {
 }
 */
 
+// +kcc:proto=google.cloud.dialogflow.cx.v3.CodeBlock
+type CodeBlock struct {
+	// Optional. Source code of the block in Python.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.CodeBlock.code
+	Code *string `json:"code,omitempty"`
+}
+
 /* found existing non-generated go type "DataStoreConnection", skipping
 
 // +kcc:proto=google.cloud.dialogflow.cx.v3.DataStoreConnection
@@ -260,6 +271,89 @@ type EntityType_ExcludedPhrase struct {
 }
 */
 
+/* found existing non-generated go type with proto tag "google.cloud.dialogflow.cx.v3.Environment", skipping
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.Environment
+type Environment struct {
+	// The name of the environment.
+	//  Format:
+	//  `projects/<ProjectID>/locations/<LocationID>/agents/<AgentID>/environments/<EnvironmentID>`.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Environment.name
+	Name *string `json:"name,omitempty"`
+
+	// Required. The human-readable name of the environment (unique in an agent).
+	//  Limit of 64 characters.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Environment.display_name
+	DisplayName *string `json:"displayName,omitempty"`
+
+	// The human-readable description of the environment. The maximum length is
+	//  500 characters. If exceeded, the request is rejected.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Environment.description
+	Description *string `json:"description,omitempty"`
+
+	// A list of configurations for flow versions. You should include version
+	//  configs for all flows that are reachable from [`Start
+	//  Flow`][Agent.start_flow] in the agent. Otherwise, an error will be
+	//  returned.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Environment.version_configs
+	VersionConfigs []Environment_VersionConfig `json:"versionConfigs,omitempty"`
+
+	// The test cases config for continuous tests of this environment.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Environment.test_cases_config
+	TestCasesConfig *Environment_TestCasesConfig `json:"testCasesConfig,omitempty"`
+
+	// The webhook configuration for this environment.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Environment.webhook_config
+	WebhookConfig *Environment_WebhookConfig `json:"webhookConfig,omitempty"`
+}
+*/
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.Environment.TestCasesConfig
+type Environment_TestCasesConfig struct {
+	// A list of test case names to run. They should be under the same agent.
+	//  Format of each test case name:
+	//  `projects/<ProjectID>/locations/<LocationID>/agents/<AgentID>/testCases/<TestCaseID>`
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Environment.TestCasesConfig.test_cases
+	TestCases []string `json:"testCases,omitempty"`
+
+	// Whether to run test cases in
+	//  [TestCasesConfig.test_cases][google.cloud.dialogflow.cx.v3.Environment.TestCasesConfig.test_cases]
+	//  periodically. Default false. If set to true, run once a day.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Environment.TestCasesConfig.enable_continuous_run
+	EnableContinuousRun *bool `json:"enableContinuousRun,omitempty"`
+
+	// Whether to run test cases in
+	//  [TestCasesConfig.test_cases][google.cloud.dialogflow.cx.v3.Environment.TestCasesConfig.test_cases]
+	//  before deploying a flow version to the environment. Default false.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Environment.TestCasesConfig.enable_predeployment_run
+	EnablePredeploymentRun *bool `json:"enablePredeploymentRun,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.Environment.VersionConfig
+type Environment_VersionConfig struct {
+	// Required. Flow, playbook and tool versions are supported.
+	//  Format for flow version:
+	//  projects/<ProjectID>/locations/<LocationID>/agents/<AgentID>/flows/<FlowID>/versions/<VersionID>.
+	//  Format for playbook version:
+	//  projects/<ProjectID>/locations/<LocationID>/agents/<AgentID>/playbooks/<PlaybookID>/versions/<VersionID>.
+	//  Format for tool version:
+	//  projects/<ProjectID>/locations/<LocationID>/agents/<AgentID>/tools/<ToolID>/versions/<VersionID>.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Environment.VersionConfig.version
+	// +required
+	Version *string `json:"version,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.Environment.WebhookConfig
+type Environment_WebhookConfig struct {
+	// The list of webhooks to override for the agent environment. The webhook
+	//  must exist in the agent. You can override fields in
+	//  [`generic_web_service`][google.cloud.dialogflow.cx.v3.Webhook.generic_web_service]
+	//  and
+	//  [`service_directory`][google.cloud.dialogflow.cx.v3.Webhook.service_directory].
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Environment.WebhookConfig.webhook_overrides
+	WebhookOverrides []Webhook `json:"webhookOverrides,omitempty"`
+}
+
 /* found existing non-generated go type "EventHandler", skipping
 
 // +kcc:proto=google.cloud.dialogflow.cx.v3.EventHandler
@@ -287,6 +381,12 @@ type EventHandler struct {
 	//  `projects/<ProjectID>/locations/<LocationID>/agents/<AgentID>/flows/<FlowID>`.
 	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.EventHandler.target_flow
 	TargetFlow *string `json:"targetFlow,omitempty"`
+
+	// The target playbook to transition to.
+	//  Format:
+	//  `projects/<ProjectID>/locations/<LocationID>/agents/<AgentID>/playbooks/<PlaybookID>`.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.EventHandler.target_playbook
+	TargetPlaybook *string `json:"targetPlaybook,omitempty"`
 }
 */
 
@@ -372,6 +472,14 @@ type Flow struct {
 	// Optional. Knowledge connector configuration.
 	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Flow.knowledge_connector_settings
 	KnowledgeConnectorSettings *KnowledgeConnectorSettings `json:"knowledgeConnectorSettings,omitempty"`
+
+	// Optional. Defined structured input parameters for this flow.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Flow.input_parameter_definitions
+	InputParameterDefinitions []ParameterDefinition `json:"inputParameterDefinitions,omitempty"`
+
+	// Optional. Defined structured output parameters for this flow.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Flow.output_parameter_definitions
+	OutputParameterDefinitions []ParameterDefinition `json:"outputParameterDefinitions,omitempty"`
 
 	// Optional. Multi-lingual agent settings for this flow.
 	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Flow.multi_language_settings
@@ -552,6 +660,12 @@ type Fulfillment struct {
 	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Fulfillment.tag
 	Tag *string `json:"tag,omitempty"`
 
+	// Optional. The name of the code block function to execute, if this is a code
+	//  block fulfillment. The code block itself is implied by the fulfillment's
+	//  parent, e.g. a playbook.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Fulfillment.code_block_function
+	CodeBlockFunction *string `json:"codeBlockFunction,omitempty"`
+
 	// Set parameter values before executing the webhook.
 	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Fulfillment.set_parameter_actions
 	SetParameterActions []Fulfillment_SetParameterAction `json:"setParameterActions,omitempty"`
@@ -698,6 +812,10 @@ type GenerativeSettings struct {
 	// Language for this settings.
 	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.GenerativeSettings.language_code
 	LanguageCode *string `json:"languageCode,omitempty"`
+
+	// LLM model settings.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.GenerativeSettings.llm_model_settings
+	LlmModelSettings *LlmModelSettings `json:"llmModelSettings,omitempty"`
 }
 */
 
@@ -791,6 +909,10 @@ type Generator struct {
 	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Generator.placeholders
 	Placeholders []Generator_Placeholder `json:"placeholders,omitempty"`
 
+	// The LLM model settings.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Generator.llm_model_settings
+	LlmModelSettings *LlmModelSettings `json:"llmModelSettings,omitempty"`
+
 	// Parameters passed to the LLM to configure its behavior.
 	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Generator.model_parameter
 	ModelParameter *Generator_ModelParameter `json:"modelParameter,omitempty"`
@@ -837,6 +959,69 @@ type Generator_Placeholder struct {
 	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Generator.Placeholder.name
 	Name *string `json:"name,omitempty"`
 }
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.Handler
+type Handler struct {
+	// A handler triggered by event.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Handler.event_handler
+	EventHandler *Handler_EventHandler `json:"eventHandler,omitempty"`
+
+	// A handler triggered during specific lifecycle of the playbook execution.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Handler.lifecycle_handler
+	LifecycleHandler *Handler_LifecycleHandler `json:"lifecycleHandler,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.Handler.EventHandler
+type Handler_EventHandler struct {
+	// Required. The name of the event that triggers this handler.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Handler.EventHandler.event
+	// +required
+	Event *string `json:"event,omitempty"`
+
+	// Optional. The condition that must be satisfied to trigger this handler.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Handler.EventHandler.condition
+	Condition *string `json:"condition,omitempty"`
+
+	// Required. The fulfillment to call when the event occurs.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Handler.EventHandler.fulfillment
+	// +required
+	Fulfillment *Fulfillment `json:"fulfillment,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.Handler.LifecycleHandler
+type Handler_LifecycleHandler struct {
+	// Required. The name of the lifecycle stage that triggers this handler.
+	//  Supported values:
+	//  * `playbook-start`
+	//  * `pre-action-selection`
+	//  * `pre-action-execution`
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Handler.LifecycleHandler.lifecycle_stage
+	// +required
+	LifecycleStage *string `json:"lifecycleStage,omitempty"`
+
+	// Optional. The condition that must be satisfied to trigger this handler.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Handler.LifecycleHandler.condition
+	Condition *string `json:"condition,omitempty"`
+
+	// Required. The fulfillment to call when this handler is triggered.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Handler.LifecycleHandler.fulfillment
+	// +required
+	Fulfillment *Fulfillment `json:"fulfillment,omitempty"`
+}
+
+/* found existing non-generated go type "InlineSchema", skipping
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.InlineSchema
+type InlineSchema struct {
+	// Data type of the schema.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.InlineSchema.type
+	Type *string `json:"type,omitempty"`
+
+	// Schema of the elements if this is an ARRAY type.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.InlineSchema.items
+	Items *TypeSchema `json:"items,omitempty"`
+}
+*/
 
 /* found existing non-generated go type with proto tag "google.cloud.dialogflow.cx.v3.Intent", skipping
 
@@ -902,9 +1087,13 @@ type Intent struct {
 	Labels map[string]string `json:"labels,omitempty"`
 
 	// Human readable description for better understanding an intent like its
-	//  scope, content, result etc. Maximum character limit: 140 characters.
+	//  scope, content, result etc. Maximum character limit: 1000 characters.
 	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Intent.description
 	Description *string `json:"description,omitempty"`
+
+	// Optional. Matching DTMF pattern for the intent.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Intent.dtmf_pattern
+	DtmfPattern *string `json:"dtmfPattern,omitempty"`
 }
 */
 
@@ -1026,6 +1215,17 @@ type KnowledgeConnectorSettings struct {
 }
 */
 
+// +kcc:proto=google.cloud.dialogflow.cx.v3.LlmModelSettings
+type LlmModelSettings struct {
+	// The selected LLM model.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.LlmModelSettings.model
+	Model *string `json:"model,omitempty"`
+
+	// The custom prompt to use.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.LlmModelSettings.prompt_text
+	PromptText *string `json:"promptText,omitempty"`
+}
+
 /* unreachable type NluSettings
 // +kcc:proto=google.cloud.dialogflow.cx.v3.NluSettings
 type NluSettings struct {
@@ -1142,6 +1342,26 @@ type Page struct {
 }
 */
 
+// +kcc:proto=google.cloud.dialogflow.cx.v3.ParameterDefinition
+type ParameterDefinition struct {
+	// Required. Name of parameter.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.ParameterDefinition.name
+	// +required
+	Name *string `json:"name,omitempty"`
+
+	// Type of parameter.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.ParameterDefinition.type
+	Type *string `json:"type,omitempty"`
+
+	// Optional. Type schema of parameter.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.ParameterDefinition.type_schema
+	TypeSchema *TypeSchema `json:"typeSchema,omitempty"`
+
+	// Human-readable description of the parameter. Limited to 300 characters.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.ParameterDefinition.description
+	Description *string `json:"description,omitempty"`
+}
+
 // +kcc:proto=google.cloud.dialogflow.cx.v3.Phrase
 type Phrase struct {
 	// Required. Text input which can be used for prompt or banned phrases.
@@ -1149,6 +1369,92 @@ type Phrase struct {
 	// +required
 	Text *string `json:"text,omitempty"`
 }
+
+/* found existing non-generated go type with proto tag "google.cloud.dialogflow.cx.v3.Playbook", skipping
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.Playbook
+type Playbook struct {
+	// The unique identifier of the playbook.
+	//  Format:
+	//  `projects/<ProjectID>/locations/<LocationID>/agents/<AgentID>/playbooks/<PlaybookID>`.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Playbook.name
+	Name *string `json:"name,omitempty"`
+
+	// Required. The human-readable name of the playbook, unique within an agent.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Playbook.display_name
+	DisplayName *string `json:"displayName,omitempty"`
+
+	// Required. High level description of the goal the playbook intend to
+	//  accomplish. A goal should be concise since it's visible to other playbooks
+	//  that may reference this playbook.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Playbook.goal
+	Goal *string `json:"goal,omitempty"`
+
+	// Optional. Defined structured input parameters for this playbook.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Playbook.input_parameter_definitions
+	InputParameterDefinitions []ParameterDefinition `json:"inputParameterDefinitions,omitempty"`
+
+	// Optional. Defined structured output parameters for this playbook.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Playbook.output_parameter_definitions
+	OutputParameterDefinitions []ParameterDefinition `json:"outputParameterDefinitions,omitempty"`
+
+	// Instruction to accomplish target goal.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Playbook.instruction
+	Instruction *Playbook_Instruction `json:"instruction,omitempty"`
+
+	// Optional. The resource name of tools referenced by the current playbook in
+	//  the instructions. If not provided explicitly, they are will
+	//  be implied using the tool being referenced in goal and steps.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Playbook.referenced_tools
+	ReferencedTools []string `json:"referencedTools,omitempty"`
+
+	// Optional. The playbook's scoped code block, which may implement handlers
+	//  and actions.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Playbook.code_block
+	CodeBlock *CodeBlock `json:"codeBlock,omitempty"`
+
+	// Optional. Llm model settings for the playbook.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Playbook.llm_model_settings
+	LlmModelSettings *LlmModelSettings `json:"llmModelSettings,omitempty"`
+
+	// Optional. A list of registered handlers to execuate based on the specified
+	//  triggers.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Playbook.handlers
+	Handlers []Handler `json:"handlers,omitempty"`
+
+	// Optional. Type of the playbook.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Playbook.playbook_type
+	PlaybookType *string `json:"playbookType,omitempty"`
+}
+*/
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.Playbook.Instruction
+type Playbook_Instruction struct {
+	// General guidelines for the playbook. These are unstructured instructions
+	//  that are not directly part of the goal, e.g. "Always be polite". It's
+	//  valid for this text to be long and used instead of steps altogether.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Playbook.Instruction.guidelines
+	Guidelines *string `json:"guidelines,omitempty"`
+
+	// Ordered list of step by step execution instructions to accomplish
+	//  target goal.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Playbook.Instruction.steps
+	Steps []Playbook_Step `json:"steps,omitempty"`
+}
+
+/* found existing non-generated go type "Playbook_Step", skipping
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.Playbook.Step
+type Playbook_Step struct {
+	// Step instruction in text format.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Playbook.Step.text
+	Text *string `json:"text,omitempty"`
+
+	// Sub-processing needed to execute the current step.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Playbook.Step.steps
+	Steps []Playbook_Step `json:"steps,omitempty"`
+}
+*/
 
 /* found existing non-generated go type "ResponseMessage", skipping
 
@@ -1193,6 +1499,11 @@ type ResponseMessage struct {
 	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.ResponseMessage.knowledge_info_card
 	KnowledgeInfoCard *ResponseMessage_KnowledgeInfoCard `json:"knowledgeInfoCard,omitempty"`
 
+	// Returns the definition of a tool call that should be executed by the
+	//  client.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.ResponseMessage.tool_call
+	ToolCall *ToolCall `json:"toolCall,omitempty"`
+
 	// Response type.
 	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.ResponseMessage.response_type
 	ResponseType *string `json:"responseType,omitempty"`
@@ -1216,11 +1527,9 @@ type ResponseMessage_ConversationSuccess struct {
 }
 */
 
-/* unreachable type ResponseMessage_EndInteraction
 // +kcc:proto=google.cloud.dialogflow.cx.v3.ResponseMessage.EndInteraction
 type ResponseMessage_EndInteraction struct {
 }
-*/
 
 /* unreachable type ResponseMessage_KnowledgeInfoCard
 // +kcc:proto=google.cloud.dialogflow.cx.v3.ResponseMessage.KnowledgeInfoCard
@@ -1311,24 +1620,234 @@ type ResponseMessage_Text struct {
 }
 */
 
+/* found existing non-generated go type "SafetySettings", skipping
+
 // +kcc:proto=google.cloud.dialogflow.cx.v3.SafetySettings
 type SafetySettings struct {
+	// Optional. Default phrase match strategy for banned phrases.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.SafetySettings.default_banned_phrase_match_strategy
+	DefaultBannedPhraseMatchStrategy *string `json:"defaultBannedPhraseMatchStrategy,omitempty"`
+
 	// Banned phrases for generated text.
 	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.SafetySettings.banned_phrases
 	BannedPhrases []SafetySettings_Phrase `json:"bannedPhrases,omitempty"`
+
+	// Optional. Settings for Responsible AI checks.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.SafetySettings.rai_settings
+	RaiSettings *SafetySettings_RaiSettings `json:"raiSettings,omitempty"`
+
+	// Optional. Immutable. Default RAI settings to be annotated on the agent, so
+	//  that users will be able to restore their RAI configurations to the default
+	//  settings. Read-only field for the API proto only.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.SafetySettings.default_rai_settings
+	DefaultRaiSettings *SafetySettings_RaiSettings `json:"defaultRaiSettings,omitempty"`
+
+	// Optional. Settings for prompt security checks.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.SafetySettings.prompt_security_settings
+	PromptSecuritySettings *SafetySettings_PromptSecuritySettings `json:"promptSecuritySettings,omitempty"`
 }
+*/
+
+/* found existing non-generated go type "SafetySettings_Phrase", skipping
 
 // +kcc:proto=google.cloud.dialogflow.cx.v3.SafetySettings.Phrase
 type SafetySettings_Phrase struct {
 	// Required. Text input which can be used for prompt or banned phrases.
 	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.SafetySettings.Phrase.text
-	// +required
 	Text *string `json:"text,omitempty"`
 
 	// Required. Language code of the phrase.
 	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.SafetySettings.Phrase.language_code
-	// +required
 	LanguageCode *string `json:"languageCode,omitempty"`
+}
+*/
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.SafetySettings.PromptSecuritySettings
+type SafetySettings_PromptSecuritySettings struct {
+	// Optional. Enable prompt security checks.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.SafetySettings.PromptSecuritySettings.enable_prompt_security
+	EnablePromptSecurity *bool `json:"enablePromptSecurity,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.SafetySettings.RaiSettings
+type SafetySettings_RaiSettings struct {
+	// Optional. RAI blocking configurations.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.SafetySettings.RaiSettings.category_filters
+	CategoryFilters []SafetySettings_RaiSettings_CategoryFilter `json:"categoryFilters,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.SafetySettings.RaiSettings.CategoryFilter
+type SafetySettings_RaiSettings_CategoryFilter struct {
+	// RAI category to configure.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.SafetySettings.RaiSettings.CategoryFilter.category
+	Category *string `json:"category,omitempty"`
+
+	// Blocking sensitivity level to configure for the RAI category.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.SafetySettings.RaiSettings.CategoryFilter.filter_level
+	FilterLevel *string `json:"filterLevel,omitempty"`
+}
+
+/* found existing non-generated go type with proto tag "google.cloud.dialogflow.cx.v3.SecuritySettings", skipping
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.SecuritySettings
+type SecuritySettings struct {
+	// Resource name of the settings.
+	//  Required for the
+	//  [SecuritySettingsService.UpdateSecuritySettings][google.cloud.dialogflow.cx.v3.SecuritySettingsService.UpdateSecuritySettings]
+	//  method.
+	//  [SecuritySettingsService.CreateSecuritySettings][google.cloud.dialogflow.cx.v3.SecuritySettingsService.CreateSecuritySettings]
+	//  populates the name automatically. Format:
+	//  `projects/<ProjectID>/locations/<LocationID>/securitySettings/<SecuritySettingsID>`.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.SecuritySettings.name
+	Name *string `json:"name,omitempty"`
+
+	// Required. The human-readable name of the security settings, unique within
+	//  the location.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.SecuritySettings.display_name
+	DisplayName *string `json:"displayName,omitempty"`
+
+	// Strategy that defines how we do redaction.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.SecuritySettings.redaction_strategy
+	RedactionStrategy *string `json:"redactionStrategy,omitempty"`
+
+	// Defines the data for which Dialogflow applies redaction. Dialogflow does
+	//  not redact data that it does not have access to – for example, Cloud
+	//  logging.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.SecuritySettings.redaction_scope
+	RedactionScope *string `json:"redactionScope,omitempty"`
+
+	// [DLP](https://cloud.google.com/dlp/docs) inspect template name. Use this
+	//  template to define inspect base settings.
+	//
+	//  The `DLP Inspect Templates Reader` role is needed on the Dialogflow
+	//  service identity service account (has the form
+	//  `service-PROJECT_NUMBER@gcp-sa-dialogflow.iam.gserviceaccount.com`)
+	//  for your agent's project.
+	//
+	//  If empty, we use the default DLP inspect config.
+	//
+	//  The template name will have one of the following formats:
+	//  `projects/<ProjectID>/locations/<LocationID>/inspectTemplates/<TemplateID>`
+	//  OR
+	//  `organizations/<OrganizationID>/locations/<LocationID>/inspectTemplates/<TemplateID>`
+	//
+	//  Note: `inspect_template` must be located in the same region as the
+	//  `SecuritySettings`.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.SecuritySettings.inspect_template
+	InspectTemplate *string `json:"inspectTemplate,omitempty"`
+
+	// [DLP](https://cloud.google.com/dlp/docs) deidentify template name. Use this
+	//  template to define de-identification configuration for the content.
+	//
+	//  The `DLP De-identify Templates Reader` role is needed on the Dialogflow
+	//  service identity service account (has the form
+	//  `service-PROJECT_NUMBER@gcp-sa-dialogflow.iam.gserviceaccount.com`)
+	//  for your agent's project.
+	//
+	//  If empty, Dialogflow replaces sensitive info with `[redacted]` text.
+	//
+	//  The template name will have one of the following formats:
+	//  `projects/<ProjectID>/locations/<LocationID>/deidentifyTemplates/<TemplateID>`
+	//  OR
+	//  `organizations/<OrganizationID>/locations/<LocationID>/deidentifyTemplates/<TemplateID>`
+	//
+	//  Note: `deidentify_template` must be located in the same region as the
+	//  `SecuritySettings`.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.SecuritySettings.deidentify_template
+	DeidentifyTemplate *string `json:"deidentifyTemplate,omitempty"`
+
+	// Retains the data for the specified number of days.
+	//  User must set a value lower than Dialogflow's default 365d TTL (30 days
+	//  for Agent Assist traffic), higher value will be ignored and use default.
+	//  Setting a value higher than that has no effect. A missing value or
+	//  setting to 0 also means we use default TTL.
+	//  When data retention configuration is changed, it only applies to the data
+	//  created after the change; the TTL of existing data created before the
+	//  change stays intact.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.SecuritySettings.retention_window_days
+	RetentionWindowDays *int32 `json:"retentionWindowDays,omitempty"`
+
+	// Specifies the retention behavior defined by
+	//  [SecuritySettings.RetentionStrategy][google.cloud.dialogflow.cx.v3.SecuritySettings.RetentionStrategy].
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.SecuritySettings.retention_strategy
+	RetentionStrategy *string `json:"retentionStrategy,omitempty"`
+
+	// List of types of data to remove when retention settings triggers purge.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.SecuritySettings.purge_data_types
+	PurgeDataTypes []string `json:"purgeDataTypes,omitempty"`
+
+	// Controls audio export settings for post-conversation analytics when
+	//  ingesting audio to conversations via [Participants.AnalyzeContent][] or
+	//  [Participants.StreamingAnalyzeContent][].
+	//
+	//  If
+	//  [retention_strategy][google.cloud.dialogflow.cx.v3.SecuritySettings.retention_strategy]
+	//  is set to REMOVE_AFTER_CONVERSATION or [audio_export_settings.gcs_bucket][]
+	//  is empty, audio export is disabled.
+	//
+	//  If audio export is enabled, audio is recorded and saved to
+	//  [audio_export_settings.gcs_bucket][], subject to retention policy of
+	//  [audio_export_settings.gcs_bucket][].
+	//
+	//  This setting won't effect audio input for implicit sessions via
+	//  [Sessions.DetectIntent][google.cloud.dialogflow.cx.v3.Sessions.DetectIntent]
+	//  or
+	//  [Sessions.StreamingDetectIntent][google.cloud.dialogflow.cx.v3.Sessions.StreamingDetectIntent].
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.SecuritySettings.audio_export_settings
+	AudioExportSettings *SecuritySettings_AudioExportSettings `json:"audioExportSettings,omitempty"`
+
+	// Controls conversation exporting settings to Insights after conversation is
+	//  completed.
+	//
+	//  If
+	//  [retention_strategy][google.cloud.dialogflow.cx.v3.SecuritySettings.retention_strategy]
+	//  is set to REMOVE_AFTER_CONVERSATION, Insights export is disabled no matter
+	//  what you configure here.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.SecuritySettings.insights_export_settings
+	InsightsExportSettings *SecuritySettings_InsightsExportSettings `json:"insightsExportSettings,omitempty"`
+}
+*/
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.SecuritySettings.AudioExportSettings
+type SecuritySettings_AudioExportSettings struct {
+	// Cloud Storage bucket to export audio record to.
+	//  Setting this field would grant the Storage Object Creator role to
+	//  the Dialogflow Service Agent.
+	//  API caller that tries to modify this field should have the permission of
+	//  storage.buckets.setIamPolicy.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.SecuritySettings.AudioExportSettings.gcs_bucket
+	GCSBucket *string `json:"gcsBucket,omitempty"`
+
+	// Filename pattern for exported audio.
+	//  {conversation} and {timestamp} are placeholders that will be replaced
+	//  with the conversation ID and epoch micros of the conversation.
+	//  For example, "{conversation}/recording_{timestamp}.mulaw".
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.SecuritySettings.AudioExportSettings.audio_export_pattern
+	AudioExportPattern *string `json:"audioExportPattern,omitempty"`
+
+	// Enable audio redaction if it is true.
+	//  Note that this only redacts end-user audio data;
+	//  Synthesised audio from the virtual agent is not redacted.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.SecuritySettings.AudioExportSettings.enable_audio_redaction
+	EnableAudioRedaction *bool `json:"enableAudioRedaction,omitempty"`
+
+	// File format for exported audio file. Currently only in telephony
+	//  recordings.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.SecuritySettings.AudioExportSettings.audio_format
+	AudioFormat *string `json:"audioFormat,omitempty"`
+
+	// Whether to store TTS audio. By default, TTS audio from the virtual agent
+	//  is not exported.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.SecuritySettings.AudioExportSettings.store_tts_audio
+	StoreTtsAudio *bool `json:"storeTtsAudio,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.SecuritySettings.InsightsExportSettings
+type SecuritySettings_InsightsExportSettings struct {
+	// If enabled, we will automatically exports
+	//  conversations to Insights and Insights runs its analyzers.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.SecuritySettings.InsightsExportSettings.enable_insights_export
+	EnableInsightsExport *bool `json:"enableInsightsExport,omitempty"`
 }
 
 /* found existing non-generated go type with proto tag "google.cloud.dialogflow.cx.v3.Tool", skipping
@@ -1605,6 +2124,26 @@ type Tool_TLSConfig_CACert struct {
 	Cert []byte `json:"cert,omitempty"`
 }
 
+/* found existing non-generated go type "ToolCall", skipping
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.ToolCall
+type ToolCall struct {
+	// Required. The [tool][google.cloud.dialogflow.cx.v3.Tool] associated with
+	//  this call. Format:
+	//  `projects/<ProjectID>/locations/<LocationID>/agents/<AgentID>/tools/<ToolID>`.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.ToolCall.tool
+	Tool *string `json:"tool,omitempty"`
+
+	// Required. The name of the tool's action associated with this call.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.ToolCall.action
+	Action *string `json:"action,omitempty"`
+
+	// Optional. The action's input parameters.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.ToolCall.input_parameters
+	InputParameters apiextensionsv1.JSON `json:"inputParameters,omitempty"`
+}
+*/
+
 /* found existing non-generated go type "TransitionRoute", skipping
 
 // +kcc:proto=google.cloud.dialogflow.cx.v3.TransitionRoute
@@ -1658,7 +2197,54 @@ type TransitionRoute struct {
 }
 */
 
-/* found existing non-generated go type with proto tag "google.cloud.dialogflow.cx.v3.Webhook", skipping
+/* found existing non-generated go type with proto tag "google.cloud.dialogflow.cx.v3.TransitionRouteGroup", skipping
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.TransitionRouteGroup
+type TransitionRouteGroup struct {
+	// The unique identifier of the transition route group.
+	//  [TransitionRouteGroups.CreateTransitionRouteGroup][google.cloud.dialogflow.cx.v3.TransitionRouteGroups.CreateTransitionRouteGroup]
+	//  populates the name automatically. Format:
+	//  `projects/<ProjectID>/locations/<LocationID>/agents/<AgentID>/flows/<FlowID>/transitionRouteGroups/<TransitionRouteGroupID>`
+	//  .
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.TransitionRouteGroup.name
+	Name *string `json:"name,omitempty"`
+
+	// Required. The human-readable name of the transition route group, unique
+	//  within the flow. The display name can be no longer than 30 characters.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.TransitionRouteGroup.display_name
+	DisplayName *string `json:"displayName,omitempty"`
+
+	// Transition routes associated with the
+	//  [TransitionRouteGroup][google.cloud.dialogflow.cx.v3.TransitionRouteGroup].
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.TransitionRouteGroup.transition_routes
+	TransitionRoutes []TransitionRoute `json:"transitionRoutes,omitempty"`
+}
+*/
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.TypeSchema
+type TypeSchema struct {
+	// Set if this is an inline schema definition.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.TypeSchema.inline_schema
+	InlineSchema *InlineSchema `json:"inlineSchema,omitempty"`
+
+	// Set if this is a schema reference.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.TypeSchema.schema_reference
+	SchemaReference *TypeSchema_SchemaReference `json:"schemaReference,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.TypeSchema.SchemaReference
+type TypeSchema_SchemaReference struct {
+	// The tool that contains this schema definition.
+	//  Format:
+	//  `projects/<ProjectID>/locations/<LocationID>/agents/<AgentID>/tools/<ToolID>`.
+	// +kcc:guess=possible-reference target=DialogflowCXTool
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.TypeSchema.SchemaReference.tool
+	Tool *string `json:"tool,omitempty"`
+
+	// The name of the schema.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.TypeSchema.SchemaReference.schema
+	Schema *string `json:"schema,omitempty"`
+}
 
 // +kcc:proto=google.cloud.dialogflow.cx.v3.Webhook
 type Webhook struct {
@@ -1674,6 +2260,7 @@ type Webhook struct {
 
 	// Required. The human-readable name of the webhook, unique within the agent.
 	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Webhook.display_name
+	// +required
 	DisplayName *string `json:"displayName,omitempty"`
 
 	// Configuration for a generic web service.
@@ -1695,14 +2282,13 @@ type Webhook struct {
 	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Webhook.disabled
 	Disabled *bool `json:"disabled,omitempty"`
 }
-*/
 
-/* unreachable type Webhook_GenericWebService
 // +kcc:proto=google.cloud.dialogflow.cx.v3.Webhook.GenericWebService
 type Webhook_GenericWebService struct {
 	// Required. The webhook URI for receiving POST requests. It must use https
 	//  protocol.
 	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Webhook.GenericWebService.uri
+	// +required
 	URI *string `json:"uri,omitempty"`
 
 	// The user name for HTTP Basic authentication.
@@ -1713,9 +2299,24 @@ type Webhook_GenericWebService struct {
 	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Webhook.GenericWebService.password
 	Password *string `json:"password,omitempty"`
 
+	// Optional. The SecretManager secret version resource storing the
+	//  username:password pair for HTTP Basic authentication. Format:
+	//  `projects/{project}/secrets/{secret}/versions/{version}`
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Webhook.GenericWebService.secret_version_for_username_password
+	SecretVersionForUsernamePassword *string `json:"secretVersionForUsernamePassword,omitempty"`
+
 	// The HTTP request headers to send together with webhook requests.
 	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Webhook.GenericWebService.request_headers
 	RequestHeaders map[string]string `json:"requestHeaders,omitempty"`
+
+	// Optional. The HTTP request headers to send together with webhook
+	//  requests. Header values are stored in SecretManager secret versions.
+	//
+	//  When the same header name is specified in both `request_headers` and
+	//  `secret_versions_for_request_headers`, the value in
+	//  `secret_versions_for_request_headers` will be used.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Webhook.GenericWebService.secret_versions_for_request_headers
+	SecretVersionsForRequestHeaders map[string]Webhook_GenericWebService_SecretVersionHeaderValue `json:"secretVersionsForRequestHeaders,omitempty"`
 
 	// Optional. Specifies a list of allowed custom CA certificates (in DER
 	//  format) for HTTPS verification. This overrides the default SSL trust
@@ -1745,6 +2346,10 @@ type Webhook_GenericWebService struct {
 	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Webhook.GenericWebService.service_agent_auth
 	ServiceAgentAuth *string `json:"serviceAgentAuth,omitempty"`
 
+	// Optional. Configuration for service account authentication.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Webhook.GenericWebService.service_account_auth_config
+	ServiceAccountAuthConfig *Webhook_GenericWebService_ServiceAccountAuthConfig `json:"serviceAccountAuthConfig,omitempty"`
+
 	// Optional. Type of the webhook.
 	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Webhook.GenericWebService.webhook_type
 	WebhookType *string `json:"webhookType,omitempty"`
@@ -1766,31 +2371,61 @@ type Webhook_GenericWebService struct {
 	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Webhook.GenericWebService.parameter_mapping
 	ParameterMapping map[string]string `json:"parameterMapping,omitempty"`
 }
-*/
 
-/* unreachable type Webhook_GenericWebService_OAuthConfig
 // +kcc:proto=google.cloud.dialogflow.cx.v3.Webhook.GenericWebService.OAuthConfig
 type Webhook_GenericWebService_OAuthConfig struct {
 	// Required. The client ID provided by the 3rd party platform.
 	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Webhook.GenericWebService.OAuthConfig.client_id
+	// +required
 	ClientID *string `json:"clientID,omitempty"`
 
 	// Optional. The client secret provided by the 3rd party platform.
 	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Webhook.GenericWebService.OAuthConfig.client_secret
 	ClientSecret *string `json:"clientSecret,omitempty"`
 
+	// Optional. The name of the SecretManager secret version resource storing
+	//  the client secret. If this field is set, the `client_secret` field will
+	//  be ignored. Format:
+	//  `projects/{project}/secrets/{secret}/versions/{version}`
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Webhook.GenericWebService.OAuthConfig.secret_version_for_client_secret
+	SecretVersionForClientSecret *string `json:"secretVersionForClientSecret,omitempty"`
+
 	// Required. The token endpoint provided by the 3rd party platform to
 	//  exchange an access token.
 	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Webhook.GenericWebService.OAuthConfig.token_endpoint
+	// +required
 	TokenEndpoint *string `json:"tokenEndpoint,omitempty"`
 
 	// Optional. The OAuth scopes to grant.
 	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Webhook.GenericWebService.OAuthConfig.scopes
 	Scopes []string `json:"scopes,omitempty"`
 }
-*/
 
-/* unreachable type Webhook_ServiceDirectoryConfig
+// +kcc:proto=google.cloud.dialogflow.cx.v3.Webhook.GenericWebService.SecretVersionHeaderValue
+type Webhook_GenericWebService_SecretVersionHeaderValue struct {
+	// Required. The SecretManager secret version resource storing the header
+	//  value. Format: `projects/{project}/secrets/{secret}/versions/{version}`
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Webhook.GenericWebService.SecretVersionHeaderValue.secret_version
+	// +required
+	SecretVersion *string `json:"secretVersion,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.cx.v3.Webhook.GenericWebService.ServiceAccountAuthConfig
+type Webhook_GenericWebService_ServiceAccountAuthConfig struct {
+	// Required. The email address of the service account used to authenticate
+	//  the webhook call. Dialogflow uses this service account to exchange an
+	//  access token and the access token is then sent in the `Authorization`
+	//  header of the webhook request.
+	//
+	//  The service account must have the
+	//  `roles/iam.serviceAccountTokenCreator` role granted to the
+	//  [Dialogflow service
+	//  agent](https://cloud.google.com/iam/docs/service-agents#dialogflow-service-agent).
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Webhook.GenericWebService.ServiceAccountAuthConfig.service_account
+	// +required
+	ServiceAccount *string `json:"serviceAccount,omitempty"`
+}
+
 // +kcc:proto=google.cloud.dialogflow.cx.v3.Webhook.ServiceDirectoryConfig
 type Webhook_ServiceDirectoryConfig struct {
 	// Required. The name of [Service
@@ -1800,13 +2435,13 @@ type Webhook_ServiceDirectoryConfig struct {
 	//  `Location ID` of the service directory must be the same as the location
 	//  of the agent.
 	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Webhook.ServiceDirectoryConfig.service
+	// +required
 	Service *string `json:"service,omitempty"`
 
 	// Generic Service configuration of this webhook.
 	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Webhook.ServiceDirectoryConfig.generic_web_service
 	GenericWebService *Webhook_GenericWebService `json:"genericWebService,omitempty"`
 }
-*/
 
 /* unreachable type ListValue
 // +kcc:proto=google.protobuf.ListValue
@@ -1843,6 +2478,16 @@ type Value struct {
 	// Represents a repeated `Value`.
 	// +kcc:proto:field=google.protobuf.Value.list_value
 	ListValue *ListValue `json:"listValue,omitempty"`
+}
+*/
+
+/* found existing non-generated go type with proto tag "google.cloud.dialogflow.cx.v3.Environment", skipping
+
+// +kcc:observedstate:proto=google.cloud.dialogflow.cx.v3.Environment
+type EnvironmentObservedState struct {
+	// Output only. Update time of this environment.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Environment.update_time
+	UpdateTime *string `json:"updateTime,omitempty"`
 }
 */
 
@@ -1970,7 +2615,6 @@ type Form_Parameter_FillBehaviorObservedState struct {
 }
 */
 
-/* unreachable type FulfillmentObservedState
 // +kcc:observedstate:proto=google.cloud.dialogflow.cx.v3.Fulfillment
 type FulfillmentObservedState struct {
 	// The list of rich message responses to present to the user.
@@ -1981,34 +2625,52 @@ type FulfillmentObservedState struct {
 	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Fulfillment.conditional_cases
 	ConditionalCases []Fulfillment_ConditionalCasesObservedState `json:"conditionalCases,omitempty"`
 }
-*/
 
-/* unreachable type Fulfillment_ConditionalCasesObservedState
 // +kcc:observedstate:proto=google.cloud.dialogflow.cx.v3.Fulfillment.ConditionalCases
 type Fulfillment_ConditionalCasesObservedState struct {
 	// A list of cascading if-else conditions.
 	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Fulfillment.ConditionalCases.cases
 	Cases []Fulfillment_ConditionalCases_CaseObservedState `json:"cases,omitempty"`
 }
-*/
 
-/* unreachable type Fulfillment_ConditionalCases_CaseObservedState
 // +kcc:observedstate:proto=google.cloud.dialogflow.cx.v3.Fulfillment.ConditionalCases.Case
 type Fulfillment_ConditionalCases_CaseObservedState struct {
 	// A list of case content.
 	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Fulfillment.ConditionalCases.Case.case_content
 	CaseContent []Fulfillment_ConditionalCases_Case_CaseContentObservedState `json:"caseContent,omitempty"`
 }
-*/
 
-/* unreachable type Fulfillment_ConditionalCases_Case_CaseContentObservedState
 // +kcc:observedstate:proto=google.cloud.dialogflow.cx.v3.Fulfillment.ConditionalCases.Case.CaseContent
 type Fulfillment_ConditionalCases_Case_CaseContentObservedState struct {
 	// Returned message.
 	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Fulfillment.ConditionalCases.Case.CaseContent.message
 	Message *ResponseMessageObservedState `json:"message,omitempty"`
 }
-*/
+
+// +kcc:observedstate:proto=google.cloud.dialogflow.cx.v3.Handler
+type HandlerObservedState struct {
+	// A handler triggered by event.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Handler.event_handler
+	EventHandler *Handler_EventHandlerObservedState `json:"eventHandler,omitempty"`
+
+	// A handler triggered during specific lifecycle of the playbook execution.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Handler.lifecycle_handler
+	LifecycleHandler *Handler_LifecycleHandlerObservedState `json:"lifecycleHandler,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.dialogflow.cx.v3.Handler.EventHandler
+type Handler_EventHandlerObservedState struct {
+	// Required. The fulfillment to call when the event occurs.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Handler.EventHandler.fulfillment
+	Fulfillment *FulfillmentObservedState `json:"fulfillment,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.dialogflow.cx.v3.Handler.LifecycleHandler
+type Handler_LifecycleHandlerObservedState struct {
+	// Required. The fulfillment to call when this handler is triggered.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Handler.LifecycleHandler.fulfillment
+	Fulfillment *FulfillmentObservedState `json:"fulfillment,omitempty"`
+}
 
 /* found existing non-generated go type with proto tag "google.cloud.dialogflow.cx.v3.Intent", skipping
 
@@ -2094,7 +2756,47 @@ type PageObservedState struct {
 }
 */
 
-/* unreachable type ResponseMessageObservedState
+/* found existing non-generated go type with proto tag "google.cloud.dialogflow.cx.v3.Playbook", skipping
+
+// +kcc:observedstate:proto=google.cloud.dialogflow.cx.v3.Playbook
+type PlaybookObservedState struct {
+	// Output only. Estimated number of tokes current playbook takes when sent to
+	//  the LLM.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Playbook.token_count
+	TokenCount *int64 `json:"tokenCount,omitempty"`
+
+	// Output only. The timestamp of initial playbook creation.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Playbook.create_time
+	CreateTime *string `json:"createTime,omitempty"`
+
+	// Output only. Last time the playbook version was updated.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Playbook.update_time
+	UpdateTime *string `json:"updateTime,omitempty"`
+
+	// Output only. The resource name of other playbooks referenced by the current
+	//  playbook in the instructions.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Playbook.referenced_playbooks
+	ReferencedPlaybooks []string `json:"referencedPlaybooks,omitempty"`
+
+	// Output only. The resource name of flows referenced by the current playbook
+	//  in the instructions.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Playbook.referenced_flows
+	ReferencedFlows []string `json:"referencedFlows,omitempty"`
+
+	// Optional. Output only. Names of inline actions scoped to this playbook.
+	//  These actions are in addition to those belonging to referenced tools, child
+	//  playbooks, and flows, e.g. actions that are defined in the playbook's code
+	//  block.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Playbook.inline_actions
+	InlineActions []string `json:"inlineActions,omitempty"`
+
+	// Optional. A list of registered handlers to execuate based on the specified
+	//  triggers.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Playbook.handlers
+	Handlers []HandlerObservedState `json:"handlers,omitempty"`
+}
+*/
+
 // +kcc:observedstate:proto=google.cloud.dialogflow.cx.v3.ResponseMessage
 type ResponseMessageObservedState struct {
 	// Returns a text response.
@@ -2131,18 +2833,14 @@ type ResponseMessageObservedState struct {
 	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.ResponseMessage.mixed_audio
 	MixedAudio *ResponseMessage_MixedAudioObservedState `json:"mixedAudio,omitempty"`
 }
-*/
 
-/* unreachable type ResponseMessage_MixedAudioObservedState
 // +kcc:observedstate:proto=google.cloud.dialogflow.cx.v3.ResponseMessage.MixedAudio
 type ResponseMessage_MixedAudioObservedState struct {
 	// Segments this audio response is composed of.
 	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.ResponseMessage.MixedAudio.segments
 	Segments []ResponseMessage_MixedAudio_SegmentObservedState `json:"segments,omitempty"`
 }
-*/
 
-/* unreachable type ResponseMessage_MixedAudio_SegmentObservedState
 // +kcc:observedstate:proto=google.cloud.dialogflow.cx.v3.ResponseMessage.MixedAudio.Segment
 type ResponseMessage_MixedAudio_SegmentObservedState struct {
 	// Raw audio synthesized from the Dialogflow agent's response using
@@ -2161,9 +2859,7 @@ type ResponseMessage_MixedAudio_SegmentObservedState struct {
 	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.ResponseMessage.MixedAudio.Segment.allow_playback_interruption
 	AllowPlaybackInterruption *bool `json:"allowPlaybackInterruption,omitempty"`
 }
-*/
 
-/* unreachable type ResponseMessage_OutputAudioTextObservedState
 // +kcc:observedstate:proto=google.cloud.dialogflow.cx.v3.ResponseMessage.OutputAudioText
 type ResponseMessage_OutputAudioTextObservedState struct {
 	// Output only. Whether the playback of this message can be interrupted by
@@ -2172,9 +2868,7 @@ type ResponseMessage_OutputAudioTextObservedState struct {
 	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.ResponseMessage.OutputAudioText.allow_playback_interruption
 	AllowPlaybackInterruption *bool `json:"allowPlaybackInterruption,omitempty"`
 }
-*/
 
-/* unreachable type ResponseMessage_PlayAudioObservedState
 // +kcc:observedstate:proto=google.cloud.dialogflow.cx.v3.ResponseMessage.PlayAudio
 type ResponseMessage_PlayAudioObservedState struct {
 	// Output only. Whether the playback of this message can be interrupted by
@@ -2183,9 +2877,7 @@ type ResponseMessage_PlayAudioObservedState struct {
 	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.ResponseMessage.PlayAudio.allow_playback_interruption
 	AllowPlaybackInterruption *bool `json:"allowPlaybackInterruption,omitempty"`
 }
-*/
 
-/* unreachable type ResponseMessage_TextObservedState
 // +kcc:observedstate:proto=google.cloud.dialogflow.cx.v3.ResponseMessage.Text
 type ResponseMessage_TextObservedState struct {
 	// Output only. Whether the playback of this message can be interrupted by
@@ -2194,7 +2886,6 @@ type ResponseMessage_TextObservedState struct {
 	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.ResponseMessage.Text.allow_playback_interruption
 	AllowPlaybackInterruption *bool `json:"allowPlaybackInterruption,omitempty"`
 }
-*/
 
 /* found existing non-generated go type with proto tag "google.cloud.dialogflow.cx.v3.Tool", skipping
 
@@ -2206,7 +2897,6 @@ type ToolObservedState struct {
 }
 */
 
-/* unreachable type TransitionRouteObservedState
 // +kcc:observedstate:proto=google.cloud.dialogflow.cx.v3.TransitionRoute
 type TransitionRouteObservedState struct {
 	// Output only. The unique identifier of this transition route.
@@ -2218,5 +2908,15 @@ type TransitionRouteObservedState struct {
 	//  defined, `trigger_fulfillment` is executed first.
 	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.TransitionRoute.trigger_fulfillment
 	TriggerFulfillment *FulfillmentObservedState `json:"triggerFulfillment,omitempty"`
+}
+
+/* found existing non-generated go type with proto tag "google.cloud.dialogflow.cx.v3.TransitionRouteGroup", skipping
+
+// +kcc:observedstate:proto=google.cloud.dialogflow.cx.v3.TransitionRouteGroup
+type TransitionRouteGroupObservedState struct {
+	// Transition routes associated with the
+	//  [TransitionRouteGroup][google.cloud.dialogflow.cx.v3.TransitionRouteGroup].
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.TransitionRouteGroup.transition_routes
+	TransitionRoutes []TransitionRouteObservedState `json:"transitionRoutes,omitempty"`
 }
 */

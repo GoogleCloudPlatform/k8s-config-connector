@@ -17,6 +17,7 @@ package dialogflow
 import (
 	pb "cloud.google.com/go/dialogflow/apiv2/dialogflowpb"
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/dialogflow/v1alpha1"
+	dialogflowcxv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/dialogflowcx/v1alpha1"
 	krmpubsubv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/pubsub/v1beta1"
 	krmspeechv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/speech/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
@@ -82,7 +83,7 @@ func DialogflowConversationProfileSpec_FromProto(mapCtx *direct.MapContext, in *
 	out.LanguageCode = direct.LazyPtr(in.GetLanguageCode())
 	out.TimeZone = direct.LazyPtr(in.GetTimeZone())
 	if in.GetSecuritySettings() != "" {
-		out.SecuritySettingsRef = &krm.DialogflowCXSecuritySettingRef{External: in.GetSecuritySettings()}
+		out.SecuritySettingsRef = &dialogflowcxv1alpha1.DialogflowCXSecuritySettingRef{External: in.GetSecuritySettings()}
 	}
 	out.TtsConfig = SynthesizeSpeechConfig_FromProto(mapCtx, in.GetTtsConfig())
 	return out
