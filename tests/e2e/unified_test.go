@@ -252,9 +252,14 @@ func testFixturesInSeries(ctx context.Context, t *testing.T, scenarioOptions Sce
 				!strings.Contains(path, "testdata/stateabsentinspec")
 		}
 
+		shardCfg, err := loadShardConfig()
+		if err != nil {
+			t.Fatalf("invalid shard configuration: %v", err)
+		}
+
 		fixtures := resourcefixture.LoadWithPathFilter(t, pathFilter, lightFilter, nil)
+		filteredFixtures := make([]resourcefixture.ResourceFixture, 0, len(fixtures))
 		for _, fixture := range fixtures {
-			fixture := fixture
 			group := fixture.GVK.Group
 
 			if s := os.Getenv("SKIP_TEST_APIGROUP"); s != "" {
@@ -269,6 +274,20 @@ func testFixturesInSeries(ctx context.Context, t *testing.T, scenarioOptions Sce
 					continue
 				}
 			}
+			filteredFixtures = append(filteredFixtures, fixture)
+		}
+
+		if shardCfg.enabled() {
+			slices.SortFunc(filteredFixtures, func(a, b resourcefixture.ResourceFixture) int {
+				return strings.Compare(a.TestKey, b.TestKey)
+			})
+			sharded := selectShard(filteredFixtures, shardCfg)
+			t.Logf("Running E2E shard index %d of %d (%d of %d matching fixtures)", shardCfg.index, shardCfg.total, len(sharded), len(filteredFixtures))
+			filteredFixtures = sharded
+		}
+
+		for _, fixture := range filteredFixtures {
+			fixture := fixture
 			// TODO(b/259496928): Randomize the resource names for parallel execution when/if needed.
 			testName := fixture.Name
 			if os.Getenv("USE_FULL_TEST_NAMES") == "true" {
