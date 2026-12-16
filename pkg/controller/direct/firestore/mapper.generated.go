@@ -109,6 +109,32 @@ func Field_TTLConfigObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in
 	// MISSING: ExpirationOffset
 	return out
 }
+
+/* found existing non-generated mapping function "Field_TTLConfig_Spec_v1alpha1_FromProto", skipping
+func Field_TTLConfig_Spec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Field_TtlConfig) *krmfirestorev1alpha1.Field_TTLConfig_Spec {
+	if in == nil {
+		return nil
+	}
+	out := &krmfirestorev1alpha1.Field_TTLConfig_Spec{}
+	// MISSING: State
+	out.ExpirationOffset = direct.StringDuration_FromProto(mapCtx, in.GetExpirationOffset())
+	return out
+}
+*/
+
+/*
+found existing non-generated mapping function "Field_TTLConfig_Spec_v1alpha1_ToProto", skipping
+
+	func Field_TTLConfig_Spec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmfirestorev1alpha1.Field_TTLConfig_Spec) *pb.Field_TtlConfig {
+		if in == nil {
+			return nil
+		}
+		out := &pb.Field_TtlConfig{}
+		// MISSING: State
+		out.ExpirationOffset = direct.StringDuration_ToProto(mapCtx, in.ExpirationOffset)
+		return out
+	}
+*/
 func FirestoreBackupScheduleObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.BackupSchedule) *krmfirestorev1alpha1.FirestoreBackupScheduleObservedState {
 	if in == nil {
 		return nil
@@ -261,6 +287,44 @@ func FirestoreDocumentObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, 
 	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
 	return out
 }
+
+/* found existing non-generated mapping function "FirestoreDocumentSpec_v1alpha1_FromProto", skipping
+func FirestoreDocumentSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *firestorepb.Document) *krmfirestorev1alpha1.FirestoreDocumentSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krmfirestorev1alpha1.FirestoreDocumentSpec{}
+	// MISSING: Name
+	if in.Fields != nil {
+		out.Fields = make(map[string]krmfirestorev1alpha1.Value, len(in.Fields))
+		for k, v := range in.Fields {
+			if c := Value_v1alpha1_FromProto(mapCtx, v); c != nil {
+				out.Fields[k] = *c
+			}
+		}
+	}
+	return out
+}
+*/
+
+/*
+found existing non-generated mapping function "FirestoreDocumentSpec_v1alpha1_ToProto", skipping
+
+	func FirestoreDocumentSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmfirestorev1alpha1.FirestoreDocumentSpec) *firestorepb.Document {
+		if in == nil {
+			return nil
+		}
+		out := &firestorepb.Document{}
+		// MISSING: Name
+		if in.Fields != nil {
+			out.Fields = make(map[string]*pb.Value, len(in.Fields))
+			for k, v := range in.Fields {
+				out.Fields[k] = Value_v1alpha1_ToProto(mapCtx, &v)
+			}
+		}
+		return out
+	}
+*/
 func FirestoreFieldObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Field) *krmfirestorev1alpha1.FirestoreFieldObservedState {
 	if in == nil {
 		return nil
@@ -361,6 +425,52 @@ func FirestoreIndexStatus_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmfire
 	// MISSING: ShardCount
 	return out
 }
+func FirestoreUserCredObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.UserCreds) *krmfirestorev1alpha1.FirestoreUserCredObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krmfirestorev1alpha1.FirestoreUserCredObservedState{}
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
+	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
+	// MISSING: SecurePassword
+	out.ResourceIdentity = UserCreds_ResourceIdentityObservedState_v1alpha1_FromProto(mapCtx, in.GetResourceIdentity())
+	return out
+}
+func FirestoreUserCredObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmfirestorev1alpha1.FirestoreUserCredObservedState) *pb.UserCreds {
+	if in == nil {
+		return nil
+	}
+	out := &pb.UserCreds{}
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
+	out.State = direct.Enum_ToProto[pb.UserCreds_State](mapCtx, in.State)
+	// MISSING: SecurePassword
+	if oneof := UserCreds_ResourceIdentityObservedState_v1alpha1_ToProto(mapCtx, in.ResourceIdentity); oneof != nil {
+		out.UserCredsIdentity = &pb.UserCreds_ResourceIdentity_{ResourceIdentity: oneof}
+	}
+	return out
+}
+func FirestoreUserCredSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.UserCreds) *krmfirestorev1alpha1.FirestoreUserCredSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krmfirestorev1alpha1.FirestoreUserCredSpec{}
+	// MISSING: Name
+	// MISSING: SecurePassword
+	return out
+}
+func FirestoreUserCredSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmfirestorev1alpha1.FirestoreUserCredSpec) *pb.UserCreds {
+	if in == nil {
+		return nil
+	}
+	out := &pb.UserCreds{}
+	// MISSING: Name
+	// MISSING: SecurePassword
+	return out
+}
 func Index_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Index) *krmfirestorev1alpha1.Index {
 	if in == nil {
 		return nil
@@ -417,6 +527,26 @@ func IndexFields_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmfirestorev1be
 	// MISSING: VectorConfig
 	return out
 }
+
+/* found existing non-generated mapping function "IndexFields_Order_ToProto", skipping
+func IndexFields_Order_ToProto(mapCtx *direct.MapContext, in *string) *pb.Index_IndexField_Order_ {
+	if in == nil {
+		return nil
+	}
+	return &pb.Index_IndexField_Order_{Order: direct.Enum_ToProto[pb.Index_IndexField_Order](mapCtx, in)}
+}
+*/
+
+/*
+found existing non-generated mapping function "IndexFields_ArrayConfig_ToProto", skipping
+
+	func IndexFields_ArrayConfig_ToProto(mapCtx *direct.MapContext, in *string) *pb.Index_IndexField_ArrayConfig_ {
+		if in == nil {
+			return nil
+		}
+		return &pb.Index_IndexField_ArrayConfig_{ArrayConfig: direct.Enum_ToProto[pb.Index_IndexField_ArrayConfig](mapCtx, in)}
+	}
+*/
 func Index_IndexField_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Index_IndexField) *krmfirestorev1alpha1.Index_IndexField {
 	if in == nil {
 		return nil
@@ -519,6 +649,22 @@ func Index_ObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmfire
 	// MISSING: Density
 	// MISSING: Multikey
 	// MISSING: ShardCount
+	return out
+}
+func UserCreds_ResourceIdentityObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.UserCreds_ResourceIdentity) *krmfirestorev1alpha1.UserCreds_ResourceIdentityObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krmfirestorev1alpha1.UserCreds_ResourceIdentityObservedState{}
+	out.Principal = direct.LazyPtr(in.GetPrincipal())
+	return out
+}
+func UserCreds_ResourceIdentityObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmfirestorev1alpha1.UserCreds_ResourceIdentityObservedState) *pb.UserCreds_ResourceIdentity {
+	if in == nil {
+		return nil
+	}
+	out := &pb.UserCreds_ResourceIdentity{}
+	out.Principal = direct.ValueOf(in.Principal)
 	return out
 }
 func WeeklyRecurrence_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.WeeklyRecurrence) *krmfirestorev1alpha1.WeeklyRecurrence {

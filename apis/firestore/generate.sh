@@ -39,7 +39,17 @@ ${CONTROLLERBUILDER} generate-types \
   --resource FirestoreField:Field \
   --resource FirestoreBackupSchedule:BackupSchedule
 
+${CONTROLLERBUILDER} generate-types \
+  --service google.firestore.admin.v1 \
+  --api-version firestore.cnrm.cloud.google.com/v1alpha1 \
+  --include-skipped-output \
+  --resource FirestoreUserCred:UserCreds \
+  --prepopulate-resource
 
+${CONTROLLERBUILDER} generate-identity \
+  --service google.firestore.admin.v1 \
+  --api-version firestore.cnrm.cloud.google.com/v1alpha1 \
+  --resource FirestoreUserCred:UserCreds
 
 # --- v1beta1 ---
 ${CONTROLLERBUILDER} generate-types \
@@ -51,7 +61,9 @@ ${CONTROLLERBUILDER} generate-types \
 ${CONTROLLERBUILDER} generate-mapper \
   --service google.firestore.admin.v1,google.firestore.v1 \
   --api-version "firestore.cnrm.cloud.google.com/v1beta1" \
-  --multiversion
+  --include-skipped-output \
+  --multiversion \
+  --prepopulate-resource
 
 cd ${REPO_ROOT}
 dev/tasks/generate-crds
