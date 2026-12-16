@@ -26,8 +26,8 @@ import (
 )
 
 var (
-	_ identity.IdentityV2 = &DialogflowCXSecuritySettingIdentity{}
-	_ identity.Resource   = &DialogflowCXSecuritySetting{}
+	_ identity.ServerGeneratedIdentity = &DialogflowCXSecuritySettingIdentity{}
+	_ identity.Resource                = &DialogflowCXSecuritySetting{}
 )
 
 var DialogflowCXSecuritySettingIdentityFormat = gcpurls.Template[DialogflowCXSecuritySettingIdentity]("dialogflow.googleapis.com", "projects/{project}/locations/{location}/securitySettings/{securitySettings}")
@@ -38,6 +38,10 @@ type DialogflowCXSecuritySettingIdentity struct {
 	Project          string
 	Location         string
 	SecuritySettings string
+}
+
+func (i *DialogflowCXSecuritySettingIdentity) HasIdentitySpecified() bool {
+	return i.SecuritySettings != ""
 }
 
 func (i *DialogflowCXSecuritySettingIdentity) String() string {
@@ -61,11 +65,12 @@ func (i *DialogflowCXSecuritySettingIdentity) Host() string {
 	return DialogflowCXSecuritySettingIdentityFormat.Host()
 }
 
+func (i *DialogflowCXSecuritySettingIdentity) ParentString() string {
+	return "projects/" + i.Project + "/locations/" + i.Location
+}
+
 func getIdentityFromDialogflowCXSecuritySettingSpec(ctx context.Context, reader client.Reader, obj *DialogflowCXSecuritySetting) (*DialogflowCXSecuritySettingIdentity, error) {
-	resourceID, err := refs.GetResourceID(obj)
-	if err != nil {
-		return nil, fmt.Errorf("cannot resolve resource ID: %w", err)
-	}
+	resourceID := common.ValueOf(obj.Spec.ResourceID)
 
 	location, err := refs.GetLocation(obj)
 	if err != nil {
@@ -98,6 +103,10 @@ func (obj *DialogflowCXSecuritySetting) GetIdentity(ctx context.Context, reader 
 		statusIdentity := &DialogflowCXSecuritySettingIdentity{}
 		if err := statusIdentity.FromExternal(externalRef); err != nil {
 			return nil, err
+		}
+
+		if specIdentity.SecuritySettings == "" {
+			specIdentity.SecuritySettings = statusIdentity.SecuritySettings
 		}
 
 		if statusIdentity.String() != specIdentity.String() {

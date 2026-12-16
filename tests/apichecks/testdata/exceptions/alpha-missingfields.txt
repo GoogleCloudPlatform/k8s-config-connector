@@ -4189,16 +4189,8 @@
 [missing_field] crd=dialogflowcxsecuritysettings.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.audioExportSettings.gcsBucket" is not set in unstructured objects
 [missing_field] crd=dialogflowcxsecuritysettings.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.audioExportSettings.storeTtsAudio" is not set in unstructured objects
 [missing_field] crd=dialogflowcxsecuritysettings.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.deidentifyTemplate" is not set in unstructured objects
-[missing_field] crd=dialogflowcxsecuritysettings.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.displayName" is not set in unstructured objects
-[missing_field] crd=dialogflowcxsecuritysettings.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.insightsExportSettings.enableInsightsExport" is not set in unstructured objects
 [missing_field] crd=dialogflowcxsecuritysettings.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.inspectTemplate" is not set in unstructured objects
-[missing_field] crd=dialogflowcxsecuritysettings.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
-[missing_field] crd=dialogflowcxsecuritysettings.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=dialogflowcxsecuritysettings.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.purgeDataTypes[]" is not set in unstructured objects
-[missing_field] crd=dialogflowcxsecuritysettings.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.redactionScope" is not set in unstructured objects
-[missing_field] crd=dialogflowcxsecuritysettings.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.redactionStrategy" is not set in unstructured objects
 [missing_field] crd=dialogflowcxsecuritysettings.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.retentionStrategy" is not set in unstructured objects
-[missing_field] crd=dialogflowcxsecuritysettings.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.retentionWindowDays" is not set in unstructured objects
 [missing_field] crd=dialogflowcxtools.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.dataStoreSpec.dataStoreConnections[].dataStoreRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=dialogflowcxtools.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.dataStoreSpec.dataStoreConnections[].dataStoreType" is not set in unstructured objects
 [missing_field] crd=dialogflowcxtools.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.dataStoreSpec.dataStoreConnections[].documentProcessingMode" is not set in unstructured objects
