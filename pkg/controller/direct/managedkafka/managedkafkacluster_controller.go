@@ -297,5 +297,17 @@ func (a *ClusterAdapter) normalizeReference(ctx context.Context) error {
 		}
 	}
 
+	// Normalize the caPoolRef in the tlsConfig.trustConfig.casConfigs
+	if obj.Spec.TLSConfig != nil && obj.Spec.TLSConfig.TrustConfig != nil && obj.Spec.TLSConfig.TrustConfig.CasConfigs != nil {
+		for i := range obj.Spec.TLSConfig.TrustConfig.CasConfigs {
+			casConfig := &obj.Spec.TLSConfig.TrustConfig.CasConfigs[i]
+			if casConfig.CAPoolRef != nil {
+				if err := casConfig.CAPoolRef.Normalize(ctx, a.reader, obj.Namespace); err != nil {
+					return err
+				}
+			}
+		}
+	}
+
 	return nil
 }

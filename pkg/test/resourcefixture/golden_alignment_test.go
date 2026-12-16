@@ -890,6 +890,15 @@ func normalizeRepresentation(obj interface{}) interface{} {
 			delete(v, "state")
 		}
 
+		// ManagedKafkaCluster fields returned by live GCP API but absent in mockgcp and vendored proto
+		if _, ok := v["capacityConfig"]; ok {
+			delete(v, "bootstrapAddress")
+			delete(v, "brokerCapacityConfig")
+			delete(v, "kafkaVersion")
+			delete(v, "publicClusterDetails")
+			delete(v, "updateOptions")
+		}
+
 		// ContainerCluster workloadIdentityConfig: identityNamespace and identityProvider are computed
 		// output-only fields returned by live GKE APIs when workloadPool is set.
 		if wic, ok := v["workloadIdentityConfig"].(map[string]interface{}); ok {

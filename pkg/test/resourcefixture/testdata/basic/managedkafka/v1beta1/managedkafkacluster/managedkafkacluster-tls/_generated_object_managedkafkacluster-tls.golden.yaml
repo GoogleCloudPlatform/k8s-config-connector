@@ -1,0 +1,44 @@
+apiVersion: managedkafka.cnrm.cloud.google.com/v1beta1
+kind: ManagedKafkaCluster
+metadata:
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 2
+  labels:
+    cnrm-test: "true"
+  name: managedkafkacluster-${uniqueId}
+  namespace: ${uniqueId}
+spec:
+  capacityConfig:
+    memoryBytes: 3221225472
+    vcpuCount: 3
+  gcpConfig:
+    accessConfig:
+      networkConfigs:
+      - subnetworkRef:
+          name: ${subnetworkID}
+  location: us-central1
+  projectRef:
+    external: ${projectId}
+  rebalanceConfig:
+    mode: NO_REBALANCE
+  tlsConfig:
+    sslPrincipalMappingRules: RULE:^CN=(.*?),OU=Apps.*$/$1@example.com/,DEFAULT
+    trustConfig:
+      casConfigs:
+      - caPoolRef:
+          name: privatecacapool-${uniqueId}
+status:
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  externalRef: projects/${projectId}/locations/us-central1/clusters/managedkafkacluster-${uniqueId}
+  observedGeneration: 2
+  observedState:
+    createTime: "1970-01-01T00:00:00Z"
+    state: ACTIVE
+    updateTime: "1970-01-01T00:00:00Z"
