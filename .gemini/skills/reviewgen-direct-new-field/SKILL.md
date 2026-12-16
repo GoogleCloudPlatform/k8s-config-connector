@@ -110,9 +110,10 @@ Apply this rule uniformly across all phases:
 *   **Real-GCP Execution & Audit Probe Verification** `[partially deterministic-candidate]`:
     *   Verify real-GCP tests were executed with **`RECORD_AUDIT_PROBE=1 hack/record-gcp`**: check that `_http.log`, `_http_mock.log`, `_http_report.md`, `_identities.yaml`, `_generated_object_<testname>.golden.yaml`, and `_audit_probe.log` are committed, and that expected dynamic diffs (timestamps, IDs, hashes) exist between `_http.log` and `_http_mock.log`. If real and mock logs are 100% identical or `_audit_probe.log` is missing, flag to confirm real-GCP execution with `RECORD_AUDIT_PROBE=1`.
     *   Verify the PR description documents the `GCP_PROJECT_ID` and UTC start/end timestamps of the real-GCP recording run, and confirm no edits to `apis/`, `pkg/controller/direct/`, or `go.mod` occurred *after* the last `_http.log` recording without re-recording.
-*   **Unset Behavior Check & Flagging** `[judgment-required]`:
-    *   Verify the PR description includes a `### Unset Behavior` section evaluating whether removing each newly added mutable field from `spec` clears it in GCP or behaves as a no-op / error (e.g., Direct `nil`-preserves-live-state / server-default handling, immutable field, `updateMask` omission, or GCP API limitation).
-    *   If unsetting will not work and the PR failed to flag it clearly in `### Unset Behavior`, request changes asking the author to document/flag it (or fix `updateMask` if it is an avoidable bug).
+*   **Omitted / Unset Field Contract** `[judgment-required]`:
+    *   Under KCC's default contract, omitting or removing an optional field from `spec` leaves it unmanaged (preserving the live GCP value is expected, **not** a bug or "silent no-op").
+    *   Do **not** request changes asking the author to make omitting a field clear it in GCP (e.g., via ad-hoc `updateMask` clearing logic); if the PR or issue specifically requires explicit unset/clearing semantics, escalate to a human for separate design.
+    *   If the PR description *does* make claims about unset behavior (e.g., under `### Unset Behavior`), verify those claims match the actual controller, mapper, and GCP API behavior.
 *   **Upgrade Backward Compatibility (Non-Alpha CRDs)** `[partially deterministic-candidate]`:
     *   If the CRD is `v1alpha1`-only: N/A.
     *   If the CRD has a non-alpha version (`v1beta1` or `v1`):
@@ -165,7 +166,7 @@ Run this phase **only after completing Phases 1 and 2** so you evaluate the rele
 * **Proto / SDK & CRD Schema / Types**: [Pass/Fail]
 * **Mappers, Fuzzers & Controller (`mapCtx.Err()`, Diffs, Refs)**: [Pass/Fail]
 * **Real-GCP (`_audit_probe.log`, Window), Behavioral Backward Compat & `ratcheting.go`**: [Pass/Fail]
-* **Unset Behavior**: [Supported / Flagged ⚠️ / Missing Flag ❌]
+* **Omitted / Unset Field Contract**: [Pass / Needs Human Design / Fail]
 * **Upgrade Backward Compatibility (Non-Alpha)**: [Pass / Pending `step/tf-field-compat` / Fail / N/A (alpha-only)]
 * **MockGCP Alignment & Shared Harness Minimization**: [Pass/Fail]
 * **Release Note (Final Check)**: [Pass/Fail]
