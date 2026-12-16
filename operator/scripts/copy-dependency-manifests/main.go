@@ -67,6 +67,12 @@ func copyViewerRole(objects []*manifest.Object) error {
 	if !ok {
 		return fmt.Errorf("unable to find %v '%v' in manifests", viewerRoleKind, viewerRoleName)
 	}
+	// Guardrail: Ensure aggregate-to-view label is not present or propagated to configconnector-operator-cnrm-viewer
+	labels := viewerRole.UnstructuredObject().GetLabels()
+	if _, exists := labels["rbac.authorization.k8s.io/aggregate-to-view"]; exists {
+		delete(labels, "rbac.authorization.k8s.io/aggregate-to-view")
+		viewerRole.UnstructuredObject().SetLabels(labels)
+	}
 	outputPath := path.Join(paths.GetOperatorSrcRootOrLogFatal(), rbacDir, "cnrm_viewer_role.yaml")
 	if err := writeManifestObjectToFile(viewerRole, outputPath); err != nil {
 		return err
