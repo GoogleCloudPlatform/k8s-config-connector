@@ -145,7 +145,6 @@ BLOCKED_KINDS=(
     "DialogflowConversationModel"
     "DialogflowCXEnvironment"
     "DialogflowCXSecuritySetting"
-    "DialogflowCXTransitionRouteGroup"
     "DialogflowEncryptionSpec"
     "DialogflowTool"
     "DiscoveryEngineCollection"
