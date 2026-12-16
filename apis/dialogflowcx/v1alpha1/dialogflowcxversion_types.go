@@ -20,7 +20,6 @@
 package v1alpha1
 
 import (
-	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -31,17 +30,12 @@ var DialogflowCXVersionGVK = GroupVersion.WithKind("DialogflowCXVersion")
 // +kcc:spec:proto=google.cloud.dialogflow.cx.v3.Version
 // +kcc:required-from-proto
 type DialogflowCXVersionSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
+	// The DialogflowCXFlow this DialogflowCXVersion is created under.
+	// +required
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="parentRef is immutable"
+	ParentRef *DialogflowCXFlowRef `json:"parentRef"`
 
-	// The location of this resource.
-	Location *string `json:"location"`
-
-	// A reference to the projects/{project}/locations/{location}/agents/{agent}/flows/{flow} this resource belongs to.
-	// +kcc:guess
-	// FlowRef *DialogflowCXFlowRef `json:"flowRef,omitempty"`
-
-	// The DialogflowCXVersion name. If not given, the metadata.name will be used.
+	// The DialogflowCXVersion ID (which is server-generated). This field is acquire-only: if not given, a new DialogflowCXVersion is created with a server-assigned ID; if given, Config Connector will acquire the existing resource with this ID.
 	ResourceID *string `json:"resourceID,omitempty"`
 	// Required. The human-readable name of the version. Limit of 64 characters.
 	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Version.display_name
