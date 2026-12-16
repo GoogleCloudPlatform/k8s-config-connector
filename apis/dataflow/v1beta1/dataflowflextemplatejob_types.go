@@ -17,8 +17,8 @@ package v1beta1
 import (
 	computerefs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/compute/refs"
 	computev1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/compute/v1beta1"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/iam/iamrefs"
 	kmsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/kms/v1beta1"
-	refs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
@@ -70,7 +70,7 @@ type DataflowFlexTemplateJobSpec struct {
 	*/
 
 	// The email address of the service account to run the job as.
-	ServiceAccountEmailRef *refs.IAMServiceAccountRef `json:"serviceAccountEmailRef,omitempty"`
+	ServiceAccountEmailRef *iamrefs.IAMServiceAccountRef `json:"serviceAccountEmailRef,omitempty"`
 
 	// The Cloud Storage path to use for temporary files.
 	//  Must be a valid Cloud Storage URL, beginning with `gs://`.

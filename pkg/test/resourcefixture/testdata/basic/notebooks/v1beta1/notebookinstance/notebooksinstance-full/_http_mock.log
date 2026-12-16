@@ -706,6 +706,7 @@ GRPC /google.cloud.notebooks.v1.NotebookService/CreateInstance
     "noRemoveDataDisk": true,
     "postStartupScript": "gs://config-connector-samples/notebooks/notebook-instance.sh",
     "reservationAffinity": {},
+    "serviceAccount": "${networkID}@${projectId}.iam.gserviceaccount.com",
     "serviceAccountScopes": [
       "https://www.googleapis.com/auth/devstorage.read_only",
       "https://www.googleapis.com/auth/logging.write",
@@ -843,7 +844,7 @@ OK
     "noRemoveDataDisk": true,
     "postStartupScript": "gs://config-connector-samples/notebooks/notebook-instance.sh",
     "reservationAffinity": {},
-    "serviceAccount": "${projectNumber}-compute@developer.gserviceaccount.com",
+    "serviceAccount": "${networkID}@${projectId}.iam.gserviceaccount.com",
     "serviceAccountScopes": [
       "https://www.googleapis.com/auth/cloud-platform",
       "https://www.googleapis.com/auth/userinfo.email"

@@ -17,6 +17,7 @@ package v1beta1
 import (
 	computerefs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/compute/refs"
 	computev1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/compute/v1beta1"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/iam/iamrefs"
 	kmsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/kms/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
@@ -60,7 +61,7 @@ type NotebookInstanceSpec struct {
 	//  account](https://cloud.google.com/compute/docs/access/service-accounts#default_service_account)
 	//  is used.
 	// +kcc:proto:field=google.cloud.notebooks.v1.Instance.service_account
-	ServiceAccountRef *v1beta1.IAMServiceAccountRef `json:"serviceAccountRef,omitempty"`
+	ServiceAccountRef *iamrefs.IAMServiceAccountRef `json:"serviceAccountRef,omitempty"`
 
 	// Optional. The URIs of service account scopes to be included in
 	//  Compute Engine instances.

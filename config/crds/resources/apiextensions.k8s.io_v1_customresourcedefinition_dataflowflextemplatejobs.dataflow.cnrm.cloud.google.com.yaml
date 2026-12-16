@@ -191,13 +191,14 @@ spec:
                   - external
                 properties:
                   external:
-                    description: The `email` field of an `IAMServiceAccount` resource.
+                    description: A reference to an externally managed IAMServiceAccount
+                      resource. Should be in the format "{{serviceAccountID}}@{{projectID}}.iam.gserviceaccount.com".
                     type: string
                   name:
-                    description: 'Name of the referent. More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#names'
+                    description: The name of an IAMServiceAccount resource.
                     type: string
                   namespace:
-                    description: 'Namespace of the referent. More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces/'
+                    description: The namespace of an IAMServiceAccount resource.
                     type: string
                 type: object
               stagingLocation:

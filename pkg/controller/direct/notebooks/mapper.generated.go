@@ -30,6 +30,7 @@ import (
 	krmcomputerefs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/compute/refs"
 	krmcomputev1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/compute/v1beta1"
 	krmdataprocv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/dataproc/v1beta1"
+	krmiamiamrefs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/iam/iamrefs"
 	krmkmsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/kms/v1beta1"
 	krmnotebooksv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/notebooks/v1alpha1"
 	krmnotebooksv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/notebooks/v1beta1"
@@ -875,7 +876,7 @@ func NotebookInstanceSpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.In
 	out.PostStartupScript = direct.LazyPtr(in.GetPostStartupScript())
 	out.InstanceOwners = in.InstanceOwners
 	if in.GetServiceAccount() != "" {
-		out.ServiceAccountRef = &refsv1beta1.IAMServiceAccountRef{External: in.GetServiceAccount()}
+		out.ServiceAccountRef = &krmiamiamrefs.IAMServiceAccountRef{External: in.GetServiceAccount()}
 	}
 	out.ServiceAccountScopes = in.ServiceAccountScopes
 	out.MachineType = direct.LazyPtr(in.GetMachineType())
