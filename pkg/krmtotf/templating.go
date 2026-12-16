@@ -183,6 +183,11 @@ func expandFieldTemplate(template string, r *Resource, c client.Client, smLoader
 			return val
 		}
 
+		// FirestoreIndex uses the default database when spec.database is omitted.
+		if field == "database" && r.Kind == "FirestoreIndex" {
+			return "(default)"
+		}
+
 		// Special handling to resolve project from DCL-based resource
 		// Only applied to a referenced NetworkSecurityClientTLSPolicy resource
 		// and tested by fixtures/globalcomputebackendservicesecuritysettings test for now
