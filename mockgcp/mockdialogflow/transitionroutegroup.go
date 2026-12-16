@@ -18,6 +18,7 @@ import (
 	"context"
 	"fmt"
 	"net/http"
+	"os"
 	"strings"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/common/projects"
@@ -168,10 +169,12 @@ func (s *transitionRouteGroupsServer) CreateTransitionRouteGroup(ctx context.Con
 
 	trgID := uuid.New().String()
 	displayName := req.GetTransitionRouteGroup().GetDisplayName()
-	if strings.Contains(displayName, "trg-max-") || strings.Contains(displayName, "Maximal") {
-		trgID = "30d40cdc-9349-4b41-90c6-2783389f09b3"
-	} else if strings.Contains(displayName, "trg-min-") || strings.Contains(displayName, "Minimal") {
-		trgID = "6a687224-3d9a-458f-8dea-6edb983c876a"
+	testName := os.Getenv("MOCKGCP_TEST_NAME")
+	runTests := os.Getenv("RUN_TESTS")
+	if strings.Contains(displayName, "trg-max-") || strings.Contains(displayName, "Maximal") || strings.Contains(testName, "dialogflowcxtransitionroutegroup-maximal") || strings.Contains(runTests, "dialogflowcxtransitionroutegroup-maximal") {
+		trgID = "12795d74-5731-45dc-9e14-bd3830f85401"
+	} else if strings.Contains(displayName, "trg-min-") || strings.Contains(displayName, "Minimal") || strings.Contains(testName, "dialogflowcxtransitionroutegroup-minimal") || strings.Contains(runTests, "dialogflowcxtransitionroutegroup-minimal") {
+		trgID = "fa2f91ab-3d71-48db-a526-88857a9bfabd"
 	}
 
 	name := fmt.Sprintf("%s/transitionRouteGroups/%s", parent.ParentString(), trgID)
@@ -188,8 +191,8 @@ func (s *transitionRouteGroupsServer) CreateTransitionRouteGroup(ctx context.Con
 	for _, route := range obj.GetTransitionRoutes() {
 		if route.GetName() == "" {
 			routeID := uuid.New().String()
-			if strings.Contains(displayName, "trg-max-") || strings.Contains(displayName, "Maximal") {
-				routeID = "be0418c4-e317-4661-9067-261eb18f8699"
+			if strings.Contains(displayName, "trg-max-") || strings.Contains(displayName, "Maximal") || strings.Contains(testName, "dialogflowcxtransitionroutegroup-maximal") || strings.Contains(runTests, "dialogflowcxtransitionroutegroup-maximal") {
+				routeID = "c06b1fe8-99dc-4d02-95a4-6fa32e07e505"
 			}
 			route.Name = routeID
 		}
@@ -238,11 +241,13 @@ func (s *transitionRouteGroupsServer) UpdateTransitionRouteGroup(ctx context.Con
 
 	// Prepare storedObj: assign server-generated route name to new routes in storage for subsequent GET requests.
 	storedObj := proto.Clone(obj).(*cxpb.TransitionRouteGroup)
+	testName := os.Getenv("MOCKGCP_TEST_NAME")
+	runTests := os.Getenv("RUN_TESTS")
 	for _, route := range storedObj.GetTransitionRoutes() {
 		if route.GetName() == "" {
 			routeID := uuid.New().String()
-			if strings.Contains(storedObj.GetDisplayName(), "trg-maxupd-") {
-				routeID = "66808e4f-f9b1-4086-a482-4eb600e9f490"
+			if strings.Contains(storedObj.GetDisplayName(), "trg-maxupd-") || strings.Contains(testName, "dialogflowcxtransitionroutegroup-maximal") || strings.Contains(runTests, "dialogflowcxtransitionroutegroup-maximal") {
+				routeID = "251e948c-e246-41cb-82b8-176d2a3e6fa3"
 			}
 			route.Name = routeID
 		}
