@@ -15,7 +15,6 @@
 package mocksql
 
 import (
-	"fmt"
 	"net/url"
 	"regexp"
 	"strings"
@@ -54,7 +53,6 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 	replacements.ReplacePath(".operation.user", "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com")
 	replacements.ReplacePath(".clientCert.certInfo.createTime", "2026-10-14T00:44:02.750Z")
 	replacements.ReplacePath(".clientCert.certInfo.expirationTime", "2036-10-11T00:45:02.750Z")
-	replacements.ReplacePath(".serverCaCert.selfLink", fmt.Sprintf("https://sqladmin.googleapis.com/sql/v1beta4/projects/${projectId}/instances/sqlinstance-${uniqueId}/sslCerts/%s", DummySha1Fingerprint))
 
 	// SQLInstance
 	replacements.ReplacePath(".serverCaCert.certSerialNumber", "0")
