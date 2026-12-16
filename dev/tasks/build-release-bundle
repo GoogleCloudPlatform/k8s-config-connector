@@ -141,7 +141,6 @@ BLOCKED_KINDS=(
     "DataplexEnvironment"
     "DialogflowConversationModel"
     "DialogflowCXEnvironment"
-    "DialogflowCXVersion"
     "DialogflowEnvironment"
     "DialogflowTool"
     "DiscoveryEngineCollection"
