@@ -10,6 +10,11 @@ metadata:
   name: cscframework-mini-${uniqueId}
   namespace: ${uniqueId}
 spec:
+  cloudControlDetails:
+  - cloudControlRef:
+      name: csccontrol-${uniqueId}
+    majorRevisionID: 1
+  displayName: Test Framework Mini ${uniqueId}
   location: global
   organizationRef:
     external: organizations/${organizationID}
@@ -22,4 +27,12 @@ status:
     type: Ready
   externalRef: organizations/${organizationID}/locations/global/frameworks/cscframework-mini-${uniqueId}
   observedGeneration: 1
-  observedState: {}
+  observedState:
+    majorRevisionID: 1
+    supportedCloudProviders:
+    - GCP
+    supportedTargetResourceTypes:
+    - TARGET_RESOURCE_CRM_TYPE_ORG
+    - TARGET_RESOURCE_CRM_TYPE_PROJECT
+    - TARGET_RESOURCE_CRM_TYPE_FOLDER
+    type: CUSTOM

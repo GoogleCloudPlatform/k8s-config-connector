@@ -15,8 +15,8 @@ spec:
   - ASSURED_WORKLOADS
   cloudControlDetails:
   - cloudControlRef:
-      external: organizations/${organizationID}/locations/global/cloudControls/my-cloud-control
-    majorRevisionID: 2
+      name: csccontrol-${uniqueId}
+    majorRevisionID: 1
   description: Test description for maximal framework updated
   displayName: Test Framework Max Updated ${uniqueId}
   location: global
@@ -31,4 +31,12 @@ status:
     type: Ready
   externalRef: organizations/${organizationID}/locations/global/frameworks/cscframework-max-${uniqueId}
   observedGeneration: 2
-  observedState: {}
+  observedState:
+    majorRevisionID: 2
+    supportedCloudProviders:
+    - GCP
+    supportedTargetResourceTypes:
+    - TARGET_RESOURCE_CRM_TYPE_ORG
+    - TARGET_RESOURCE_CRM_TYPE_PROJECT
+    - TARGET_RESOURCE_CRM_TYPE_FOLDER
+    type: CUSTOM

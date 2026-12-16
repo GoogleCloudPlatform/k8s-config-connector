@@ -1,0 +1,72 @@
+GET https://cloudsecuritycompliance.googleapis.com/v1/organizations/${organizationID}/locations/global/cloudControls/csccontrol-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "description": "Test description",
+  "displayName": "Test Control ${uniqueId}",
+  "findingCategory": "Test Control ${uniqueId}",
+  "majorRevisionId": "1",
+  "name": "organizations/${organizationID}/locations/global/cloudControls/csccontrol-${uniqueId}",
+  "relatedFrameworks": [
+    "cscframework-mini-${uniqueId}"
+  ],
+  "rules": [
+    {
+      "celExpression": {
+        "expression": "true",
+        "resourceTypesValues": {
+          "values": [
+            "compute.googleapis.com/Instance"
+          ]
+        }
+      },
+      "description": "Test rule",
+      "ruleActionTypes": [
+        2
+      ]
+    }
+  ],
+  "severity": 3,
+  "supportedCloudProviders": [
+    3
+  ],
+  "supportedEnforcementModes": [
+    2
+  ]
+}
+
+---
+
+GET https://cloudsecuritycompliance.googleapis.com/v1/organizations/${organizationID}/locations/global/frameworks/cscframework-mini-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "category": [
+    5
+  ],
+  "cloudControlDetails": [
+    {
+      "majorRevisionId": "1",
+      "name": "organizations/${organizationID}/locations/global/cloudControls/csccontrol-${uniqueId}"
+    }
+  ],
+  "displayName": "Test Framework Mini ${uniqueId}",
+  "majorRevisionId": "1",
+  "name": "organizations/${organizationID}/locations/global/frameworks/cscframework-mini-${uniqueId}",
+  "supportedCloudProviders": [
+    3
+  ],
+  "supportedTargetResourceTypes": [
+    1,
+    3,
+    2
+  ],
+  "type": 2
+}
