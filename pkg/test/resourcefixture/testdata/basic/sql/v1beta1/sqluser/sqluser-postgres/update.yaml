@@ -19,7 +19,9 @@ metadata:
 spec:
   instanceRef:
     name: sqlinstance-${uniqueId}
-  databaseRoles: []
+  databaseRoles:
+    - cloudsqlsuperuser
+    - pg_monitor
   password:
     valueFrom:
       secretKeyRef:

@@ -125,6 +125,9 @@ X-Audit-Probe: true
 X-Gfe-Server: ESF
 
 {
+  "databaseRoles": [
+    "cloudsqlsuperuser"
+  ],
   "etag": "abcdef0123A=",
   "host": "10.1.2.3",
   "iamStatus": "IAM_STATUS_UNSPECIFIED",

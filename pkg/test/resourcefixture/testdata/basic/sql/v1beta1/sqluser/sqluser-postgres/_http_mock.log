@@ -956,7 +956,7 @@ X-Xss-Protection: 0
 
 ---
 
-PUT https://sqladmin.googleapis.com/sql/v1beta4/projects/${projectId}/instances/sqlinstance-${uniqueId}/users?alt=json&host=&name=sqluser-${uniqueId}&prettyPrint=false&revokeExistingRoles=true
+PUT https://sqladmin.googleapis.com/sql/v1beta4/projects/${projectId}/instances/sqlinstance-${uniqueId}/users?alt=json&databaseRoles=cloudsqlsuperuser&databaseRoles=pg_monitor&host=&name=sqluser-${uniqueId}&prettyPrint=false&revokeExistingRoles=true
 Content-Type: application/json
 User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
@@ -1160,6 +1160,10 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
+  "databaseRoles": [
+    "cloudsqlsuperuser",
+    "pg_monitor"
+  ],
   "etag": "abcdef0123A=",
   "iamStatus": "IAM_STATUS_UNSPECIFIED",
   "instance": "sqlinstance-${uniqueId}",
@@ -1339,6 +1343,10 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
+  "databaseRoles": [
+    "cloudsqlsuperuser",
+    "pg_monitor"
+  ],
   "etag": "abcdef0123A=",
   "iamStatus": "IAM_STATUS_UNSPECIFIED",
   "instance": "sqlinstance-${uniqueId}",

@@ -385,7 +385,7 @@ func resourceSqlUserRead(d *schema.ResourceData, meta interface{}) error {
 	}
 
 	// For PostgreSQL instances, Users.List does not return databaseRoles, but Users.Get does.
-	if _, ok := d.GetOk("database_roles"); ok && strings.Contains(databaseInstance.DatabaseVersion, "POSTGRES") && len(user.DatabaseRoles) == 0 {
+	if strings.Contains(databaseInstance.DatabaseVersion, "POSTGRES") && len(user.DatabaseRoles) == 0 {
 		var getUser *sqladmin.User
 		getErr := transport_tpg.Retry(transport_tpg.RetryOptions{
 			RetryFunc: func() error {

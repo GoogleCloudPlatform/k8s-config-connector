@@ -16,7 +16,9 @@ metadata:
   name: sqluser-${uniqueId}
   namespace: ${uniqueId}
 spec:
-  databaseRoles: []
+  databaseRoles:
+  - cloudsqlsuperuser
+  - pg_monitor
   instanceRef:
     name: sqlinstance-${uniqueId}
   password:

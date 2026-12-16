@@ -4,13 +4,13 @@
 - **Resource Name:** `sqluser-${uniqueId}`
 - **Source Log:** `_http.log` (27 total HTTP entries, 13 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:ea9f2f777c71d0aa`
+- **Integrity Hash:** `sha256:413c9ea42d5f7237`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
 | Field | Change (`create` -> `update`) | Sent in Update? | Final GCP State |
 | :--- | :--- | :--- | :--- |
-| `spec.databaseRoles` | **from:** `["cloudsqlsuperuser"]`<br>**to:** `[]` | Yes (#17 `PUT`) | Yes |
+| `spec.databaseRoles` | **from:** `["cloudsqlsuperuser"]`<br>**to:** `["cloudsqlsuperuser", "pg_monitor"]` | Yes (#17 `PUT`) | Yes |
 
 ## Dependency Traffic Summary
 
@@ -30,7 +30,7 @@
 | 13 | `CREATE` | `GET` `200` | `.../instances/sqlinstance-${uniqueId}/users/`<br>`sqluser-${uniqueId}` | Post-create read (matches `create.yaml`) |
 | 14 | `UPDATE` | `GET` `200` | `.../instances/sqlinstance-${uniqueId}/`<br>`users` | Pre-update read |
 | 16 | `UPDATE` | `GET` `200` | `.../instances/sqlinstance-${uniqueId}/users/`<br>`sqluser-${uniqueId}` | Pre-update read |
-| 17 | `UPDATE` | `PUT` `200` | `.../instances/sqlinstance-${uniqueId}/`<br>`users`<br>`?host=&name=sqluser-${uniqueId}&revokeExistingRoles=true` | LRO: UPDATE_USER -> done (sync)<br>Updated resource (`PUT`) |
+| 17 | `UPDATE` | `PUT` `200` | `.../instances/sqlinstance-${uniqueId}/`<br>`users`<br>`?databaseRoles=cloudsqlsuperuser&databaseRoles=pg_monitor&host=&name=sqluser-${uniqueId}&revokeExistingRoles=true` | LRO: UPDATE_USER -> done (sync)<br>Updated resource (`PUT`) |
 | 18 | `UPDATE` | `GET` `200` | `.../instances/sqlinstance-${uniqueId}/`<br>`users` | Post-update read (matches `update.yaml`) |
 | 20 | `UPDATE` | `GET` `200` | `.../instances/sqlinstance-${uniqueId}/users/`<br>`sqluser-${uniqueId}` | Post-update read (matches `update.yaml`) |
 | 21 | `DELETE` | `GET` `200` | `.../instances/sqlinstance-${uniqueId}/`<br>`users` | Pre-delete read |

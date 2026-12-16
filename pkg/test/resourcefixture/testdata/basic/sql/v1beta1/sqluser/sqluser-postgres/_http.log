@@ -160,7 +160,7 @@ X-Xss-Protection: 0
   "name": "sqlinstance-${uniqueId}",
   "project": "${projectId}",
   "region": "us-central1",
-  "satisfiesPzi": false,
+  "satisfiesPzi": true,
   "selfLink": "https://sqladmin.googleapis.com/sql/v1beta4/projects/${projectId}/instances/sqlinstance-${uniqueId}",
   "serverCaCert": {
     "cert": "-----BEGIN CERTIFICATE-----\n-----END CERTIFICATE-----\n",
@@ -205,7 +205,7 @@ X-Xss-Protection: 0
     "kind": "sql#settings",
     "locationPreference": {
       "kind": "sql#locationPreference",
-      "zone": "us-central1-f"
+      "zone": "us-central1-c"
     },
     "pricingPlan": "PER_USE",
     "replicationLagMaxSeconds": 31536000,
@@ -317,7 +317,7 @@ X-Xss-Protection: 0
   "name": "sqlinstance-${uniqueId}",
   "project": "${projectId}",
   "region": "us-central1",
-  "satisfiesPzi": false,
+  "satisfiesPzi": true,
   "selfLink": "https://sqladmin.googleapis.com/sql/v1beta4/projects/${projectId}/instances/sqlinstance-${uniqueId}",
   "serverCaCert": {
     "cert": "-----BEGIN CERTIFICATE-----\n-----END CERTIFICATE-----\n",
@@ -362,7 +362,7 @@ X-Xss-Protection: 0
     "kind": "sql#settings",
     "locationPreference": {
       "kind": "sql#locationPreference",
-      "zone": "us-central1-f"
+      "zone": "us-central1-c"
     },
     "pricingPlan": "PER_USE",
     "replicationLagMaxSeconds": 31536000,
@@ -523,7 +523,7 @@ X-Xss-Protection: 0
   "name": "sqlinstance-${uniqueId}",
   "project": "${projectId}",
   "region": "us-central1",
-  "satisfiesPzi": false,
+  "satisfiesPzi": true,
   "selfLink": "https://sqladmin.googleapis.com/sql/v1beta4/projects/${projectId}/instances/sqlinstance-${uniqueId}",
   "serverCaCert": {
     "cert": "-----BEGIN CERTIFICATE-----\n-----END CERTIFICATE-----\n",
@@ -568,7 +568,7 @@ X-Xss-Protection: 0
     "kind": "sql#settings",
     "locationPreference": {
       "kind": "sql#locationPreference",
-      "zone": "us-central1-f"
+      "zone": "us-central1-c"
     },
     "pricingPlan": "PER_USE",
     "replicationLagMaxSeconds": 31536000,
@@ -717,7 +717,7 @@ X-Xss-Protection: 0
   "name": "sqlinstance-${uniqueId}",
   "project": "${projectId}",
   "region": "us-central1",
-  "satisfiesPzi": false,
+  "satisfiesPzi": true,
   "selfLink": "https://sqladmin.googleapis.com/sql/v1beta4/projects/${projectId}/instances/sqlinstance-${uniqueId}",
   "serverCaCert": {
     "cert": "-----BEGIN CERTIFICATE-----\n-----END CERTIFICATE-----\n",
@@ -762,7 +762,7 @@ X-Xss-Protection: 0
     "kind": "sql#settings",
     "locationPreference": {
       "kind": "sql#locationPreference",
-      "zone": "us-central1-f"
+      "zone": "us-central1-c"
     },
     "pricingPlan": "PER_USE",
     "replicationLagMaxSeconds": 31536000,
@@ -912,7 +912,7 @@ X-Xss-Protection: 0
   "name": "sqlinstance-${uniqueId}",
   "project": "${projectId}",
   "region": "us-central1",
-  "satisfiesPzi": false,
+  "satisfiesPzi": true,
   "selfLink": "https://sqladmin.googleapis.com/sql/v1beta4/projects/${projectId}/instances/sqlinstance-${uniqueId}",
   "serverCaCert": {
     "cert": "-----BEGIN CERTIFICATE-----\n-----END CERTIFICATE-----\n",
@@ -957,7 +957,7 @@ X-Xss-Protection: 0
     "kind": "sql#settings",
     "locationPreference": {
       "kind": "sql#locationPreference",
-      "zone": "us-central1-f"
+      "zone": "us-central1-c"
     },
     "pricingPlan": "PER_USE",
     "replicationLagMaxSeconds": 31536000,
@@ -1022,7 +1022,7 @@ X-Xss-Protection: 0
 
 ---
 
-PUT https://sqladmin.googleapis.com/sql/v1beta4/projects/${projectId}/instances/sqlinstance-${uniqueId}/users?alt=json&host=&name=sqluser-${uniqueId}&prettyPrint=false&revokeExistingRoles=true
+PUT https://sqladmin.googleapis.com/sql/v1beta4/projects/${projectId}/instances/sqlinstance-${uniqueId}/users?alt=json&databaseRoles=cloudsqlsuperuser&databaseRoles=pg_monitor&host=&name=sqluser-${uniqueId}&prettyPrint=false&revokeExistingRoles=true
 Content-Type: application/json
 User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
@@ -1142,7 +1142,7 @@ X-Xss-Protection: 0
   "name": "sqlinstance-${uniqueId}",
   "project": "${projectId}",
   "region": "us-central1",
-  "satisfiesPzi": false,
+  "satisfiesPzi": true,
   "selfLink": "https://sqladmin.googleapis.com/sql/v1beta4/projects/${projectId}/instances/sqlinstance-${uniqueId}",
   "serverCaCert": {
     "cert": "-----BEGIN CERTIFICATE-----\n-----END CERTIFICATE-----\n",
@@ -1187,7 +1187,7 @@ X-Xss-Protection: 0
     "kind": "sql#settings",
     "locationPreference": {
       "kind": "sql#locationPreference",
-      "zone": "us-central1-f"
+      "zone": "us-central1-c"
     },
     "pricingPlan": "PER_USE",
     "replicationLagMaxSeconds": 31536000,
@@ -1238,6 +1238,10 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
+  "databaseRoles": [
+    "pg_monitor",
+    "cloudsqlsuperuser"
+  ],
   "etag": "abcdef0123A=",
   "host": "10.1.2.3",
   "iamStatus": "IAM_STATUS_UNSPECIFIED",
@@ -1334,7 +1338,7 @@ X-Xss-Protection: 0
   "name": "sqlinstance-${uniqueId}",
   "project": "${projectId}",
   "region": "us-central1",
-  "satisfiesPzi": false,
+  "satisfiesPzi": true,
   "selfLink": "https://sqladmin.googleapis.com/sql/v1beta4/projects/${projectId}/instances/sqlinstance-${uniqueId}",
   "serverCaCert": {
     "cert": "-----BEGIN CERTIFICATE-----\n-----END CERTIFICATE-----\n",
@@ -1379,7 +1383,7 @@ X-Xss-Protection: 0
     "kind": "sql#settings",
     "locationPreference": {
       "kind": "sql#locationPreference",
-      "zone": "us-central1-f"
+      "zone": "us-central1-c"
     },
     "pricingPlan": "PER_USE",
     "replicationLagMaxSeconds": 31536000,
@@ -1430,6 +1434,10 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
+  "databaseRoles": [
+    "pg_monitor",
+    "cloudsqlsuperuser"
+  ],
   "etag": "abcdef0123A=",
   "host": "10.1.2.3",
   "iamStatus": "IAM_STATUS_UNSPECIFIED",
@@ -1516,7 +1524,7 @@ X-Xss-Protection: 0
   "name": "sqlinstance-${uniqueId}",
   "project": "${projectId}",
   "region": "us-central1",
-  "satisfiesPzi": false,
+  "satisfiesPzi": true,
   "selfLink": "https://sqladmin.googleapis.com/sql/v1beta4/projects/${projectId}/instances/sqlinstance-${uniqueId}",
   "serverCaCert": {
     "cert": "-----BEGIN CERTIFICATE-----\n-----END CERTIFICATE-----\n",
@@ -1561,7 +1569,7 @@ X-Xss-Protection: 0
     "kind": "sql#settings",
     "locationPreference": {
       "kind": "sql#locationPreference",
-      "zone": "us-central1-f"
+      "zone": "us-central1-c"
     },
     "pricingPlan": "PER_USE",
     "replicationLagMaxSeconds": 31536000,
