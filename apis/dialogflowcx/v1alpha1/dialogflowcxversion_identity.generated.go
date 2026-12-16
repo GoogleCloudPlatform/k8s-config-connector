@@ -24,10 +24,10 @@ package v1alpha1
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/identity"
-	refs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/gcpurls"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 )
@@ -81,35 +81,19 @@ func (i *DialogflowCXVersionIdentity) ParentString() string {
 func getIdentityFromDialogflowCXVersionSpec(ctx context.Context, reader client.Reader, obj *DialogflowCXVersion) (*DialogflowCXVersionIdentity, error) {
 	resourceID := common.ValueOf(obj.Spec.ResourceID)
 
-	projectID, err := refs.ResolveProjectID(ctx, reader, obj)
-	if err != nil {
-		return nil, fmt.Errorf("cannot resolve project: %w", err)
+	if obj.Spec.ParentRef == nil {
+		return nil, fmt.Errorf("spec.parentRef is required")
 	}
-
-	location, err := refs.GetLocation(obj)
-	if err != nil {
-		return nil, fmt.Errorf("cannot resolve location: %w", err)
+	parentRef := *obj.Spec.ParentRef
+	if err := parentRef.Normalize(ctx, reader, obj.GetNamespace()); err != nil {
+		return nil, fmt.Errorf("resolving spec.parentRef: %w", err)
 	}
-
-	// +kcc:guess reason=identity-root-unknown
-	agent := ""
-	if agent == "" {
-		return nil, fmt.Errorf("cannot resolve agent for DialogflowCXVersion")
+	parsed := &DialogflowCXVersionIdentity{}
+	if err := parsed.FromExternal(strings.TrimSuffix(parentRef.GetExternal(), "/") + "/versions" + "/_"); err != nil {
+		return nil, fmt.Errorf("parsing spec.parentRef external=%q: %w", parentRef.GetExternal(), err)
 	}
-
-	// +kcc:guess reason=identity-root-unknown
-	flow := ""
-	if flow == "" {
-		return nil, fmt.Errorf("cannot resolve flow for DialogflowCXVersion")
-	}
-
-	return &DialogflowCXVersionIdentity{
-		Project:  projectID,
-		Location: location,
-		Agent:    agent,
-		Flow:     flow,
-		Version:  resourceID,
-	}, nil
+	parsed.Version = resourceID
+	return parsed, nil
 }
 
 func (obj *DialogflowCXVersion) GetIdentity(ctx context.Context, reader client.Reader) (identity.Identity, error) {
