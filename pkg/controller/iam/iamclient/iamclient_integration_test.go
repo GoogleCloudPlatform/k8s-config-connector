@@ -497,7 +497,7 @@ func TestAllGetSetDeletePolicyMemberWithMemberReference(t *testing.T) {
 
 	testName := getCurrentFuncName()
 	shouldRun := func(fixture resourcefixture.ResourceFixture, mgr manager.Manager) bool {
-		return shouldRunBasedOnRunAndSkipRegexes(testName, fixture) && isIAMMemberFromReferences(t, fixture)
+		return shouldRunBasedOnRunAndSkipRegexes(testName, fixture) && isIAMMemberFromReferences(fixture)
 	}
 	testCaseFunc := func(ctx context.Context, t *testing.T, testContext testrunner.TestContext, sysContext testrunner.SystemContext) {
 		iamClient := testiam.NewIAMClient(sysContext)
@@ -932,14 +932,12 @@ func isIAMExternalOnlyRef(t *testing.T, fixture resourcefixture.ResourceFixture)
 	return externalonlygvks.IsExternalOnlyGVK(ref.GroupVersionKind())
 }
 
-// isIAMMemberFromReferences reports whether fixture is an IAMPolicyMember fixture (testdata/iampolicies)
-// that uses spec.memberFrom.
-func isIAMMemberFromReferences(t *testing.T, fixture resourcefixture.ResourceFixture) bool {
-	if fixture.Type != resourcefixture.IAMPolicies || fixture.GVK.Kind != "IAMPolicyMember" {
-		return false
-	}
-	_, found, _ := unstructured.NestedMap(fixtureCreateObject(t, fixture).Object, "spec", "memberFrom")
-	return found
+// isIAMMemberFromReferences reports whether fixture is one of the
+// IAMPolicyMember memberFrom fixtures under
+// testdata/iampolicies/iampolicymember/memberfrom/ (formerly
+// testdata/iammemberreferences/).
+func isIAMMemberFromReferences(fixture resourcefixture.ResourceFixture) bool {
+	return strings.HasPrefix(fixture.TestKey, "iampolicies/iampolicymember/memberfrom/")
 }
 
 func fixtureCreateObject(t *testing.T, fixture resourcefixture.ResourceFixture) *unstructured.Unstructured {
