@@ -644,6 +644,10 @@ func compareJSON(t *testing.T, context, realJSON, mockJSON string) {
 	realJSON = strings.ReplaceAll(realJSON, "//certificatemanager.googleapis.com/", "")
 	mockJSON = strings.ReplaceAll(mockJSON, "//certificatemanager.googleapis.com/", "")
 
+	// Normalize billing account ID
+	realJSON = strings.ReplaceAll(realJSON, "123456-777777-000001", "${billingAccountID}")
+	mockJSON = strings.ReplaceAll(mockJSON, "123456-777777-000001", "${billingAccountID}")
+
 	// Normalize Dataproc image versions/dates in image URIs
 	imageUriRegex := regexp.MustCompile(`dataproc-\d+-\d+-deb\d+-\d+-\d+-[a-zA-Z0-9]+`)
 	realJSON = imageUriRegex.ReplaceAllString(realJSON, "dataproc-0-0-deb12-19700101-12345-abcd")

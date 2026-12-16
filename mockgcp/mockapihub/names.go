@@ -15,6 +15,7 @@
 package mockapihub
 
 import (
+	"fmt"
 	"strings"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/common/projects"
@@ -334,6 +335,41 @@ func (s *MockService) parseApiHubInstanceName(name string) (*apiHubInstanceName,
 			Project:            project,
 			Location:           tokens[3],
 			ApiHubInstanceName: tokens[5],
+		}, nil
+	} else {
+		return nil, status.Errorf(codes.InvalidArgument, "name %q is not valid", name)
+	}
+}
+
+type runtimeProjectAttachmentName struct {
+	Project                      *projects.ProjectData
+	Location                     string
+	RuntimeProjectAttachmentName string
+}
+
+func (n *runtimeProjectAttachmentName) String() string {
+	return "projects/" + n.Project.ID + "/locations/" + n.Location + "/runtimeProjectAttachments/" + n.RuntimeProjectAttachmentName
+}
+
+func (n *runtimeProjectAttachmentName) StringWithProjectNumber() string {
+	return fmt.Sprintf("projects/%d/locations/%s/runtimeProjectAttachments/%s", n.Project.Number, n.Location, n.RuntimeProjectAttachmentName)
+}
+
+// parseRuntimeProjectAttachmentName parses a string into a runtimeProjectAttachmentName.
+// The expected form is projects/<projectIDOrNumber>/locations/<location>/runtimeProjectAttachments/<attachmentName>
+func (s *MockService) parseRuntimeProjectAttachmentName(name string) (*runtimeProjectAttachmentName, error) {
+	tokens := strings.Split(name, "/")
+
+	if len(tokens) == 6 && tokens[0] == "projects" && tokens[2] == "locations" && tokens[4] == "runtimeProjectAttachments" {
+		project, err := s.Projects.GetProjectByIDOrNumber(tokens[1])
+		if err != nil {
+			return nil, err
+		}
+
+		return &runtimeProjectAttachmentName{
+			Project:                      project,
+			Location:                     tokens[3],
+			RuntimeProjectAttachmentName: tokens[5],
 		}, nil
 	} else {
 		return nil, status.Errorf(codes.InvalidArgument, "name %q is not valid", name)
