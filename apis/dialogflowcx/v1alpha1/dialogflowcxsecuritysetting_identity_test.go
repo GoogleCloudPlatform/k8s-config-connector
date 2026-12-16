@@ -16,7 +16,24 @@ package v1alpha1
 
 import (
 	"testing"
+
+	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/identity"
 )
+
+func TestDialogflowCXSecuritySettingIdentity_Conformance(t *testing.T) {
+	identity.AssertConformance(t, identity.ConformanceCase[DialogflowCXSecuritySettingIdentity]{
+		SampleExternal:        "projects/my-project/locations/us-central1/securitySettings/my-settings",
+		WantHost:              "dialogflow.googleapis.com",
+		WantParent:            "projects/my-project/locations/us-central1",
+		ExpectServerGenerated: true,
+		WantIdentity: &DialogflowCXSecuritySettingIdentity{
+			Project:          "my-project",
+			Location:         "us-central1",
+			SecuritySettings: "my-settings",
+		},
+		Ref: &DialogflowCXSecuritySettingRef{},
+	})
+}
 
 func TestDialogflowCXSecuritySettingIdentity_FromExternal(t *testing.T) {
 	tests := []struct {
