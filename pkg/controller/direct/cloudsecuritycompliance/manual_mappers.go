@@ -15,10 +15,12 @@
 package cloudsecuritycompliance
 
 import (
-	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/cloudsecuritycompliance/v1alpha1"
-	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
+	"strings"
 
 	pb "cloud.google.com/go/cloudsecuritycompliance/apiv1/cloudsecuritycompliancepb"
+	billingv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/billing/v1alpha1"
+	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/cloudsecuritycompliance/v1alpha1"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 )
 
 // We define manual mapping functions for Framework to skip the undefined CloudControlGroupDetails fields in pb package.
@@ -149,7 +151,7 @@ func CloudControlMetadata_FromProto(mapCtx *direct.MapContext, in *pb.CloudContr
 		return nil
 	}
 	out := &krm.CloudControlMetadata{}
-	out.CloudControlDetails = CloudControlDetails_FromProto(mapCtx, in.GetCloudControlDetails())
+	out.CloudControlDetails = CloudControlDetailsWithRequired_FromProto(mapCtx, in.GetCloudControlDetails())
 	out.EnforcementMode = direct.Enum_FromProto(mapCtx, in.GetEnforcementMode())
 	return out
 }
@@ -159,8 +161,60 @@ func CloudControlMetadata_ToProto(mapCtx *direct.MapContext, in *krm.CloudContro
 		return nil
 	}
 	out := &pb.CloudControlMetadata{}
-	out.CloudControlDetails = CloudControlDetails_ToProto(mapCtx, in.CloudControlDetails)
+	out.CloudControlDetails = CloudControlDetailsWithRequired_ToProto(mapCtx, in.CloudControlDetails)
 	out.EnforcementMode = direct.Enum_ToProto[pb.EnforcementMode](mapCtx, in.EnforcementMode)
+	return out
+}
+
+func CloudControlDetailsWithRequired_FromProto(mapCtx *direct.MapContext, in *pb.CloudControlDetails) *krm.CloudControlDetailsWithRequired {
+	if in == nil {
+		return nil
+	}
+	out := &krm.CloudControlDetailsWithRequired{}
+	if in.GetName() != "" {
+		out.CloudControlRef = &krm.CloudSecurityComplianceCloudControlRef{External: in.GetName()}
+	}
+	out.MajorRevisionID = direct.LazyPtr(in.GetMajorRevisionId())
+	out.Parameters = direct.Slice_FromProto(mapCtx, in.Parameters, ParameterWithRequired_FromProto)
+	return out
+}
+
+func CloudControlDetailsWithRequired_ToProto(mapCtx *direct.MapContext, in *krm.CloudControlDetailsWithRequired) *pb.CloudControlDetails {
+	if in == nil {
+		return nil
+	}
+	out := &pb.CloudControlDetails{}
+	if in.CloudControlRef != nil {
+		out.Name = in.CloudControlRef.External
+	}
+	out.MajorRevisionId = direct.ValueOf(in.MajorRevisionID)
+	out.Parameters = direct.Slice_ToProto(mapCtx, in.Parameters, ParameterWithRequired_ToProto)
+	return out
+}
+
+func ProjectCreationConfig_FromProto(mapCtx *direct.MapContext, in *pb.ProjectCreationConfig) *krm.ProjectCreationConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ProjectCreationConfig{}
+	out.Parent = direct.LazyPtr(in.GetParent())
+	out.ProjectDisplayName = direct.LazyPtr(in.GetProjectDisplayName())
+	if in.GetBillingAccountId() != "" {
+		out.BillingAccountRef = &billingv1alpha1.BillingAccountRef{External: in.GetBillingAccountId()}
+	}
+	return out
+}
+
+func ProjectCreationConfig_ToProto(mapCtx *direct.MapContext, in *krm.ProjectCreationConfig) *pb.ProjectCreationConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ProjectCreationConfig{}
+	out.Parent = direct.ValueOf(in.Parent)
+	out.ProjectDisplayName = direct.ValueOf(in.ProjectDisplayName)
+	if in.BillingAccountRef != nil {
+		out.BillingAccountId = strings.TrimPrefix(in.BillingAccountRef.External, "billingAccounts/")
+	}
 	return out
 }
 

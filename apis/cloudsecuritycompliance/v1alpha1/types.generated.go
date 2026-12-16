@@ -218,18 +218,19 @@ type CloudControlGroupDeployment struct {
 }
 */
 
+/* found existing non-generated go type "CloudControlMetadata", skipping
+
 // +kcc:proto=google.cloud.cloudsecuritycompliance.v1.CloudControlMetadata
 type CloudControlMetadata struct {
 	// Required. Cloud control details
 	// +kcc:proto:field=google.cloud.cloudsecuritycompliance.v1.CloudControlMetadata.cloud_control_details
-	// +required
 	CloudControlDetails *CloudControlDetails `json:"cloudControlDetails,omitempty"`
 
 	// Required. Enforcement mode of the cloud control
 	// +kcc:proto:field=google.cloud.cloudsecuritycompliance.v1.CloudControlMetadata.enforcement_mode
-	// +required
 	EnforcementMode *string `json:"enforcementMode,omitempty"`
 }
+*/
 
 // +kcc:proto=google.cloud.cloudsecuritycompliance.v1.FolderCreationConfig
 type FolderCreationConfig struct {
@@ -472,23 +473,23 @@ type PlaceholderSubstitutionRule struct {
 	Attribute *string `json:"attribute,omitempty"`
 }
 
+/* found existing non-generated go type "ProjectCreationConfig", skipping
+
 // +kcc:proto=google.cloud.cloudsecuritycompliance.v1.ProjectCreationConfig
 type ProjectCreationConfig struct {
 	// Required. organizations/{org} or folders/{folder}
 	// +kcc:proto:field=google.cloud.cloudsecuritycompliance.v1.ProjectCreationConfig.parent
-	// +required
 	Parent *string `json:"parent,omitempty"`
 
 	// Required. Display name of the project to be created
 	// +kcc:proto:field=google.cloud.cloudsecuritycompliance.v1.ProjectCreationConfig.project_display_name
-	// +required
 	ProjectDisplayName *string `json:"projectDisplayName,omitempty"`
 
 	// Required. Billing account id to be used for the project
 	// +kcc:proto:field=google.cloud.cloudsecuritycompliance.v1.ProjectCreationConfig.billing_account_id
-	// +required
 	BillingAccountID *string `json:"billingAccountID,omitempty"`
 }
+*/
 
 // +kcc:proto=google.cloud.cloudsecuritycompliance.v1.RegexpPattern
 type RegexpPattern struct {
@@ -1128,6 +1129,8 @@ type TargetResourceConfigObservedState struct {
 	TargetResourceCreationConfig *TargetResourceCreationConfigObservedState `json:"targetResourceCreationConfig,omitempty"`
 }
 
+/* found existing non-generated go type "TargetResourceCreationConfigObservedState", skipping
+
 // +kcc:observedstate:proto=google.cloud.cloudsecuritycompliance.v1.TargetResourceCreationConfig
 type TargetResourceCreationConfigObservedState struct {
 	// Optional. Config to create a new folder
@@ -1136,8 +1139,9 @@ type TargetResourceCreationConfigObservedState struct {
 
 	// Optional. Config to create a new project
 	// +kcc:proto:field=google.cloud.cloudsecuritycompliance.v1.TargetResourceCreationConfig.project_creation_config
-	ProjectCreationConfig *ProjectCreationConfigObservedState `json:"projectCreationConfig,omitempty"`
+	ProjectCreationConfig *ProjectCreationConfig `json:"projectCreationConfig,omitempty"`
 }
+*/
 
 // +kcc:observedstate:proto=google.cloud.cloudsecuritycompliance.v1.Validation
 type ValidationObservedState struct {

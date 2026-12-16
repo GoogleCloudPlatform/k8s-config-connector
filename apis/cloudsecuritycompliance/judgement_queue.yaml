@@ -55,16 +55,16 @@ entries:
     reason: required-not-enforced
     detail: The proto marks this field REQUIRED, but the CRD leaves it optional. CloudControlDetails in cloudsecuritycomplianceframework_types.go is also used by CloudSecurityComplianceFramework. +required on CloudControlDetails.CloudControlRef would apply there too. To enforce it for CloudSecurityComplianceFrameworkDeployment only, give CloudSecurityComplianceFrameworkDeployment its own copy of CloudControlDetails. CloudSecurityComplianceFrameworkDeployment is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
     status: resolved
-    resolution: accepted
-    note: kept optional as struct is shared with CloudSecurityComplianceFramework
+    resolution: edited
+    note: enforced required field via CloudControlDetailsWithRequired
   - kind: CloudSecurityComplianceFrameworkDeployment
     group: cloudsecuritycompliance.cnrm.cloud.google.com
     field: .spec.cloudControlMetadata[].cloudControlDetails.majorRevisionID
     reason: required-not-enforced
     detail: The proto marks this field REQUIRED, but the CRD leaves it optional. CloudControlDetails in cloudsecuritycomplianceframework_types.go is also used by CloudSecurityComplianceFramework. +required on CloudControlDetails.MajorRevisionID would apply there too. To enforce it for CloudSecurityComplianceFrameworkDeployment only, give CloudSecurityComplianceFrameworkDeployment its own copy of CloudControlDetails. CloudSecurityComplianceFrameworkDeployment is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
     status: resolved
-    resolution: accepted
-    note: kept optional as struct is shared with CloudSecurityComplianceFramework
+    resolution: edited
+    note: enforced required field via CloudControlDetailsWithRequired
   - kind: CloudSecurityComplianceFrameworkDeployment
     group: cloudsecuritycompliance.cnrm.cloud.google.com
     field: .spec.cloudControlMetadata[].cloudControlDetails.name
@@ -72,31 +72,31 @@ entries:
     detail: the description has the resource-name template "“organizations/{organization}/locations/{location}/"
     status: resolved
     resolution: edited
-    note: modeled as CloudControlRef (*CloudSecurityComplianceCloudControlRef)
+    note: modeled as CloudControlRef (*CloudSecurityComplianceCloudControlRef) in CloudControlDetailsWithRequired
   - kind: CloudSecurityComplianceFrameworkDeployment
     group: cloudsecuritycompliance.cnrm.cloud.google.com
     field: .spec.cloudControlMetadata[].cloudControlDetails.parameters[].name
     reason: required-not-enforced
     detail: The proto marks this field REQUIRED, but the CRD leaves it optional. Parameter in cloudsecuritycompliancecloudcontrol_types.go is also used by CloudSecurityComplianceCloudControl, CloudSecurityComplianceFramework. +required on Parameter.Name would apply there too. To enforce it for CloudSecurityComplianceFrameworkDeployment only, give CloudSecurityComplianceFrameworkDeployment its own copy of Parameter. CloudSecurityComplianceFrameworkDeployment is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
     status: resolved
-    resolution: accepted
-    note: kept optional as struct is shared with CloudSecurityComplianceCloudControl and CloudSecurityComplianceFramework
+    resolution: edited
+    note: enforced required field via ParameterWithRequired
   - kind: CloudSecurityComplianceFrameworkDeployment
     group: cloudsecuritycompliance.cnrm.cloud.google.com
     field: .spec.cloudControlMetadata[].cloudControlDetails.parameters[].parameterValue
     reason: required-not-enforced
     detail: The proto marks this field REQUIRED, but the CRD leaves it optional. Parameter in cloudsecuritycompliancecloudcontrol_types.go is also used by CloudSecurityComplianceCloudControl, CloudSecurityComplianceFramework. +required on Parameter.ParameterValue would apply there too. To enforce it for CloudSecurityComplianceFrameworkDeployment only, give CloudSecurityComplianceFrameworkDeployment its own copy of Parameter. CloudSecurityComplianceFrameworkDeployment is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
     status: resolved
-    resolution: accepted
-    note: kept optional as struct is shared with CloudSecurityComplianceCloudControl and CloudSecurityComplianceFramework
+    resolution: edited
+    note: enforced required field via ParameterWithRequired
   - kind: CloudSecurityComplianceFrameworkDeployment
     group: cloudsecuritycompliance.cnrm.cloud.google.com
     field: .spec.cloudControlMetadata[].cloudControlDetails.parameters[].parameterValue.stringListValue.values
     reason: required-not-enforced
     detail: The proto marks this field REQUIRED, but the CRD leaves it optional. ParamValue in cloudsecuritycompliancecloudcontrol_types.go is also used by CloudSecurityComplianceCloudControl, CloudSecurityComplianceFramework. To enforce it for CloudSecurityComplianceFrameworkDeployment only, give CloudSecurityComplianceFrameworkDeployment its own copy of ParamValue whose StringListValue field holds StringListWithRequired, and run generate.sh again. CloudSecurityComplianceFrameworkDeployment is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
     status: resolved
-    resolution: accepted
-    note: kept optional as struct is shared with CloudSecurityComplianceCloudControl and CloudSecurityComplianceFramework
+    resolution: edited
+    note: enforced required field via StringListWithRequired in ParamValueWithRequired
   - kind: CloudSecurityComplianceFrameworkDeployment
     group: cloudsecuritycompliance.cnrm.cloud.google.com
     field: .spec.etag
@@ -135,29 +135,29 @@ entries:
     reason: possible-reference-by-description
     detail: the description has the resource-name template "projects/{project}"
     status: resolved
-    resolution: not-applicable
-    note: polymorphic target resource accepting organizations/{org}, folders/{folder}, projects/{project}, or applications/{application}, which cannot be represented as a single typed KCC reference
+    resolution: deferred
+    note: polymorphic target resource accepting organizations/{org}, folders/{folder}, projects/{project}, or applications/{application}; deferred in refs_deferred.txt
   - kind: CloudSecurityComplianceFrameworkDeployment
     group: cloudsecuritycompliance.cnrm.cloud.google.com
     field: .spec.targetResourceConfig.targetResourceCreationConfig.folderCreationConfig.parent
     reason: possible-reference-by-description
     detail: the description has the resource-name template "organizations/{org}"
     status: resolved
-    resolution: not-applicable
-    note: polymorphic parent accepting organizations/{org} or folders/{folder}, which cannot be represented as a single typed KCC reference
+    resolution: deferred
+    note: polymorphic parent accepting organizations/{org} or folders/{folder}; deferred in refs_deferred.txt
   - kind: CloudSecurityComplianceFrameworkDeployment
     group: cloudsecuritycompliance.cnrm.cloud.google.com
     field: .spec.targetResourceConfig.targetResourceCreationConfig.projectCreationConfig.billingAccountID
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
     status: resolved
-    resolution: not-applicable
-    note: billing account identifier string, kept as string
+    resolution: edited
+    note: modeled as BillingAccountRef (*billingv1alpha1.BillingAccountRef)
   - kind: CloudSecurityComplianceFrameworkDeployment
     group: cloudsecuritycompliance.cnrm.cloud.google.com
     field: .spec.targetResourceConfig.targetResourceCreationConfig.projectCreationConfig.parent
     reason: possible-reference-by-description
     detail: the description has the resource-name template "organizations/{org}"
     status: resolved
-    resolution: not-applicable
-    note: polymorphic parent accepting organizations/{org} or folders/{folder}, which cannot be represented as a single typed KCC reference
+    resolution: deferred
+    note: polymorphic parent accepting organizations/{org} or folders/{folder}; deferred in refs_deferred.txt

@@ -115,14 +115,20 @@ spec:
                           items:
                             properties:
                               name:
-                                description: Required. The name or key of the parameter.
+                                description: Required. The name of the parameter.
                                 type: string
                               parameterValue:
-                                description: Required. The value of the parameter.
+                                description: Required. The value of the parameter
                                 type: object
                                 x-kubernetes-preserve-unknown-fields: true
+                            required:
+                            - name
+                            - parameterValue
                             type: object
                           type: array
+                      required:
+                      - cloudControlRef
+                      - majorRevisionID
                       type: object
                     enforcementMode:
                       description: Required. Enforcement mode of the cloud control
@@ -223,10 +229,36 @@ spec:
                       projectCreationConfig:
                         description: Optional. Config to create a new project
                         properties:
-                          billingAccountID:
-                            description: Required. Billing account id to be used for
+                          billingAccountRef:
+                            description: Required. Billing account to be used for
                               the project
-                            type: string
+                            oneOf:
+                            - not:
+                                required:
+                                - external
+                              required:
+                              - name
+                            - not:
+                                anyOf:
+                                - required:
+                                  - name
+                                - required:
+                                  - namespace
+                              required:
+                              - external
+                            properties:
+                              external:
+                                description: A reference to an externally managed
+                                  BillingAccount resource. Should be in the format
+                                  "billingAccounts/{billingAccountID}".
+                                type: string
+                              name:
+                                description: The name of a BillingAccount resource.
+                                type: string
+                              namespace:
+                                description: The namespace of a BillingAccount resource.
+                                type: string
+                            type: object
                           parent:
                             description: Required. organizations/{org} or folders/{folder}
                             type: string
@@ -235,7 +267,7 @@ spec:
                               be created
                             type: string
                         required:
-                        - billingAccountID
+                        - billingAccountRef
                         - parent
                         - projectDisplayName
                         type: object
