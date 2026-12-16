@@ -103,9 +103,15 @@ func checkCRDFileBackwardCompatibility(repoRoot, baseRev, relCRDPath string) str
 }
 
 // allowedBreakingV1Alpha1Renames contains alpha-only kinds whose CRD was
-// intentionally renamed or moved before being released in a release bundle.
+// intentionally renamed or moved before being released in a release bundle,
+// or whose required fields were corrected in v1alpha1.
 var allowedBreakingV1Alpha1Renames = map[schema.GroupKind]bool{
-	{Group: "dialogflow.cnrm.cloud.google.com", Kind: "DialogflowPlaybook"}: true,
+	{Group: "dialogflow.cnrm.cloud.google.com", Kind: "DialogflowPlaybook"}:                true,
+	{Group: "aiplatform.cnrm.cloud.google.com", Kind: "AIPlatformCachedContent"}:           true,
+	{Group: "aiplatform.cnrm.cloud.google.com", Kind: "AIPlatformHyperparameterTuningJob"}: true,
+	{Group: "aiplatform.cnrm.cloud.google.com", Kind: "AIPlatformModelMonitor"}:            true,
+	{Group: "aiplatform.cnrm.cloud.google.com", Kind: "AIPlatformNotebookExecutionJob"}:    true,
+	{Group: "aiplatform.cnrm.cloud.google.com", Kind: "AIPlatformRAGCorpus"}:               true,
 }
 
 func checkCRDFileBackwardCompatibilityWithState(repoRoot, baseRev, relCRDPath string, baseState baseReleaseState) string {
