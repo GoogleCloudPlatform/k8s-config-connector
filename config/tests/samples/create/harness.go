@@ -33,6 +33,7 @@ import (
 	transport_tpg "github.com/hashicorp/terraform-provider-google-beta/google-beta/transport"
 	"golang.org/x/oauth2"
 	"golang.org/x/oauth2/google"
+	cloudbilling "google.golang.org/api/cloudbilling/v1"
 	cloudresourcemanagerv1 "google.golang.org/api/cloudresourcemanager/v1"
 	"google.golang.org/api/option"
 	"google.golang.org/grpc"
@@ -663,6 +664,56 @@ func NewHarness(ctx context.Context, t *testing.T, opts ...HarnessOption) *Harne
 		createProject("kcc-identity-platform")
 		createProject("kcc-recaptcha-enterprise")
 		mockProject := createProject("mock-project")
+		if strings.Contains(t.Name(), "apihubruntimeprojectattachment") {
+			harnessGlobalMutex.Lock()
+			prev := testgcp.TestDependentOrgProjectID.Get()
+			testgcp.TestDependentOrgProjectID.Set("cnrm-barni-2")
+			harnessGlobalMutex.Unlock()
+			t.Cleanup(func() {
+				harnessGlobalMutex.Lock()
+				testgcp.TestDependentOrgProjectID.Set(prev)
+				harnessGlobalMutex.Unlock()
+			})
+			if h.gcpFrom == nil {
+				p := &cloudresourcemanagerv1.Project{
+					ProjectId: "cnrm-barni-2",
+					Name:      "Dependent Project",
+					Parent: &cloudresourcemanagerv1.ResourceId{
+						Id:   "123450001",
+						Type: "organization",
+					},
+					Labels: map[string]string{
+						"cnrm-test":       "true",
+						"managed-by-cnrm": "true",
+					},
+				}
+				op, err := crm.Projects.Create(p).Context(ctx).Do()
+				if err != nil {
+					t.Fatalf("error creating project cnrm-barni-2: %v", err)
+				}
+				for i := 0; i < 100; i++ {
+					if op.Done {
+						break
+					}
+					time.Sleep(100 * time.Millisecond)
+					latest, err := crm.Operations.Get(op.Name).Context(ctx).Do()
+					if err != nil {
+						t.Fatalf("error getting operation: %v", err)
+					}
+					op = latest
+				}
+				billingClient, err := cloudbilling.NewService(ctx, option.WithHTTPClient(kccConfig.HTTPClient))
+				if err != nil {
+					t.Fatalf("error creating billing service: %v", err)
+				}
+				_, err = billingClient.Projects.UpdateBillingInfo("projects/cnrm-barni-2", &cloudbilling.ProjectBillingInfo{
+					BillingAccountName: "billingAccounts/123456-777777-000001",
+				}).Context(ctx).Do()
+				if err != nil {
+					t.Fatalf("error updating billing info for cnrm-barni-2: %v", err)
+				}
+			}
+		}
 		h.Project = testgcp.GCPProject{
 			ProjectID:     mockProject.ProjectId,
 			ProjectNumber: mockProject.ProjectNumber,
@@ -1137,6 +1188,7 @@ func MaybeSkip(t *testing.T, testKey string, resources []*unstructured.Unstructu
 			case schema.GroupKind{Group: "apihub.cnrm.cloud.google.com", Kind: "APIHubInstance"}:
 			case schema.GroupKind{Group: "apihub.cnrm.cloud.google.com", Kind: "APIHubPlugin"}:
 			case schema.GroupKind{Group: "apihub.cnrm.cloud.google.com", Kind: "APIHubPluginInstance"}:
+			case schema.GroupKind{Group: "apihub.cnrm.cloud.google.com", Kind: "APIHubRuntimeProjectAttachment"}:
 			case schema.GroupKind{Group: "apihub.cnrm.cloud.google.com", Kind: "ApihubSpec"}:
 			case schema.GroupKind{Group: "apihub.cnrm.cloud.google.com", Kind: "APIHubSpec"}:
 			case schema.GroupKind{Group: "apihub.cnrm.cloud.google.com", Kind: "APIHubVersion"}:

@@ -92,7 +92,6 @@ BLOCKED_KINDS=(
     "ApigeeregistryAPISpec"
     "ApigeeRegistryArtifact"
     "ApigeeRegistryInstance"
-    "ApiHubRuntimeProjectAttachment"
     "AppEngineAuthorizedCertificate"
     "AppOptimizeReport"
     "AutoMLDataset"

@@ -71,6 +71,7 @@ func (s *MockService) Register(grpcServer *grpc.Server) {
 	pb.RegisterApiHubCurateServer(grpcServer, s.apiHubServer)
 	pb.RegisterApiHubPluginServer(grpcServer, s.apiHubServer)
 	pb.RegisterProvisioningServer(grpcServer, s.apiHubServer)
+	pb.RegisterRuntimeProjectAttachmentServiceServer(grpcServer, s.apiHubServer)
 }
 
 func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (http.Handler, error) {
@@ -78,6 +79,7 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 		pbhttp.RegisterApiHubHandler,
 		pbhttp.RegisterApiHubDependenciesHandler,
 		pbhttp.RegisterProvisioningHandler,
+		pbhttp.RegisterRuntimeProjectAttachmentServiceHandler,
 		s.operations.RegisterOperationsPath("/v1/{prefix=**}/operations/{name}"))
 	if err != nil {
 		return nil, err
