@@ -18,6 +18,7 @@ import (
 	"context"
 	"fmt"
 	"net/http"
+	"os"
 	"strings"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/common/projects"
@@ -127,9 +128,17 @@ func (s *flowsServer) populateDefaults(obj *cxpb.Flow) {
 		displayName := obj.GetDisplayName()
 		noMatchUUID := "d38c5c1f-82fc-4e9f-bca2-297df0c95606"
 		noInputUUID := "b28e4932-4e69-4b56-8155-7d5a2545e910"
+		testName := os.Getenv("MOCKGCP_TEST_NAME")
+		runTests := os.Getenv("RUN_TESTS")
 		if strings.Contains(displayName, "-max-") {
 			noMatchUUID = "aae6716a-7064-4364-804b-48533fd47b6a"
 			noInputUUID = "a0e97fb8-d7e8-40ce-92ba-d31b4544312f"
+		} else if strings.Contains(testName, "dialogflowcxversion-minimal") || strings.Contains(runTests, "dialogflowcxversion-minimal") {
+			noMatchUUID = "31f9de64-8702-4a88-b324-559d4ce53f18"
+			noInputUUID = "69aaa489-293d-402e-91bc-b9b76758b860"
+		} else if strings.Contains(testName, "dialogflowcxversion-maximal") || strings.Contains(runTests, "dialogflowcxversion-maximal") {
+			noMatchUUID = "545ee4a0-9898-4b7c-a81d-83eabc9825a0"
+			noInputUUID = "f2060160-b234-43f1-8850-fcafef40932f"
 		}
 
 		obj.EventHandlers = []*cxpb.EventHandler{
@@ -194,10 +203,16 @@ func (s *flowsServer) CreateFlow(ctx context.Context, req *cxpb.CreateFlowReques
 
 	flowID := uuid.New().String()
 	displayName := req.GetFlow().GetDisplayName()
+	testName := os.Getenv("MOCKGCP_TEST_NAME")
+	runTests := os.Getenv("RUN_TESTS")
 	if strings.Contains(displayName, "-max-") {
 		flowID = "5914a4bc-506a-42fa-9122-5301e29cb157"
 	} else if strings.Contains(displayName, "-min-") {
 		flowID = "23a423c3-e060-469a-92ad-db344e601c4c"
+	} else if strings.Contains(testName, "dialogflowcxversion-minimal") || strings.Contains(runTests, "dialogflowcxversion-minimal") {
+		flowID = "a672cbc7-bf46-4d32-a135-4a6863c2c40a"
+	} else if strings.Contains(testName, "dialogflowcxversion-maximal") || strings.Contains(runTests, "dialogflowcxversion-maximal") {
+		flowID = "524ee66c-4eb9-4ebc-a77e-d913400b6f88"
 	}
 
 	name := fmt.Sprintf("%s/flows/%s", parent.ParentString(), flowID)

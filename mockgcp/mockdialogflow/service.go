@@ -83,6 +83,7 @@ func (s *MockService) Register(grpcServer *grpc.Server) {
 	cxpb.RegisterEntityTypesServer(grpcServer, &entityTypesServer{MockService: s})
 	cxpb.RegisterTransitionRouteGroupsServer(grpcServer, &transitionRouteGroupsServer{MockService: s})
 	cxpb.RegisterSecuritySettingsServiceServer(grpcServer, &securitySettingsServer{MockService: s})
+	cxpb.RegisterVersionsServer(grpcServer, &versionsServer{MockService: s})
 }
 
 func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (http.Handler, error) {
@@ -105,6 +106,9 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 		RegisterCXGenerativeSettingsHandler,
 		RegisterCXTransitionRouteGroupsHandler,
 		RegisterCXSecuritySettingsHandler,
+		RegisterCXVersionsHandler,
+		s.operations.RegisterOperationsPath("/v3/{prefix=**}/operations/{name}"),
+		s.operations.RegisterOperationsPath("/v3/operations/{name}"),
 		s.operations.RegisterOperationsPath("/v2/{prefix=**}/operations/{name}"),
 		s.operations.RegisterOperationsPath("/v2beta1/{prefix=**}/operations/{name}"),
 		s.operations.RegisterOperationsPath("/v2/operations/{name}"),

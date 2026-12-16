@@ -134,5 +134,41 @@
   - Generated and matched `_http_mock.log` for `dialogflowcxsecuritysetting-minimal` and `dialogflowcxsecuritysetting-maximal`.
   - `TestGoldenLogAlignment` and `./dev/ci/presubmits/tests-e2e-fixtures-suite dialogflowcx` pass with 0 errors across all 19 tests.
 
+## DialogflowCXVersion Direct Controller & E2E Fixtures
+
+- **Deterministic Generation**: Generated `dialogflowcxversion_controller.go` and `dialogflowcxversion_fuzzer.generated.go` via one-shot `controllerbuilder generate-controller` and `generate-fuzzer --prepopulate-resource`. Updated `pkg/controller/resourceconfig/static_config.go` via `python3 dev/tasks/generate_static_config.py`.
+- **Controller Architecture**:
+  - Uses `gcp.NewVersionsRESTClient(ctx, opts...)` with location endpoint `{location}-dialogflow.googleapis.com`.
+  - Implements server-generated ID handling via `a.id.FromExternal(created.GetName())`.
+  - Calls `common.NormalizeGreenfieldReferences` before `GetIdentity` in `AdapterForObject`.
+  - Awaits `CreateVersion` LRO with `op.Wait(ctx)` and maps created resource into status.
+  - Compares spec diffs via `common.CompareGreenfieldSpec` with `DialogflowCXVersionSpec_FromProto` / `DialogflowCXVersionSpec_ToProto`.
+- **E2E Test Fixtures & Dependencies**:
+  - `DialogflowCXVersion` requires a parent `DialogflowCXFlow`.
+  - `dependencies.yaml` declares `DialogflowCXFlow` under agent `4888fac5-5f1c-401e-a5e2-fe19d1f0bebf`.
+  - `create.yaml` and `update.yaml` specify `parentRef: { name: dialogflowcxflow-${uniqueId} }`, dynamically resolving the flow's server-generated ID via `DialogflowCXFlowRef.Normalize`.
+  - Mutated fields in update: `displayName` and `description` (both validated against live GCP).
+- **Golden Logs & Real GCP Verification**:
+  - Recorded and validated fixtures against real GCP (`RECORD_AUDIT_PROBE=1 ./hack/record-gcp`).
+  - Minimal and maximal test fixtures passed all 7 automated checks (V1 through V7) with clean 200 OK responses and zero re-reconciliation diffs.
+- **Golden Exceptions**: Removed covered `DialogflowCXVersion` fields from `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+
+## DialogflowCXVersion MockGCP Implementation & Alignment
+
+- **Mock Service Implementation**:
+  - Implemented `versionsServer` in `mockgcp/mockdialogflow/version.go` implementing `cxpb.VersionsServer` (`CreateVersion`, `GetVersion`, `UpdateVersion`, `DeleteVersion`, `ListVersions`).
+  - Registered `cxpb.RegisterVersionsServer` in `mockdialogflow/service.go`.
+  - Registered HTTP handlers via `RegisterCXVersionsHandler` for paths `/v3/{parent=projects/*/locations/*/agents/*/flows/*}/versions`, `/v3/{name=projects/*/locations/*/agents/*/flows/*/versions/*}`, and `/v3/{version.name=projects/*/locations/*/agents/*/flows/*/versions/*}` in `NewHTTPMux`.
+  - Added v3 operations paths `/v3/{prefix=**}/operations/{name}` and `/v3/operations/{name}` to `s.operations.RegisterOperationsPath` in `NewHTTPMux`.
+  - Enabled `DialogflowCXVersion` in `config/tests/samples/create/harness.go`.
+- **LRO & Operation Metadata Handling**:
+  - `CreateVersion` returns an LRO. Real GCP returns only the operation `name` in the initial `POST` response, omitting `metadata`. When polling `GET .../operations/{name}`, `CreateVersionOperationMetadata` and `response` are returned. This behavior is reproduced by clearing initial operation metadata and updating the stored finished operation.
+  - Snapshots `nluSettings` from the parent flow onto the version object at creation time.
+- **Normalizer & Golden Log Alignment**:
+  - Added `.response.createTime` to `mockdialogflow/normalize.go` scoped to `dialogflow.googleapis.com`.
+  - `_http_mock.log` files generated and matched with `_http.log` for both `dialogflowcxversion-minimal` and `dialogflowcxversion-maximal` with zero semantic diff.
+  - Verified `./dev/ci/presubmits/tests-e2e-fixtures-suite dialogflowcx` passes all 19 tests.
+
+
 
 
