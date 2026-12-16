@@ -121,5 +121,18 @@
 - **Location Consistency in E2E Fixtures**: While `global` is supported by Dialogflow CX, `global` has cross-replica replication delay (~1 second read-after-write 404) immediately following creation. Regional locations such as `us-central1` provide immediate read-after-write consistency. Test fixtures use `us-central1` to ensure deterministic golden HTTP logs.
 - **Mappers & Fuzzer**: `DialogflowCXSecuritySettingSpec_FromProto` and `DialogflowCXSecuritySettingSpec_ToProto` in `dialogflowcxsecuritysetting_mapper.go` cleanly map oneof `DataRetention` (`RetentionWindowDays` vs `RetentionStrategy`) and enum slices (`PurgeDataTypes`), passing round-trip fuzzer tests.
 
+## DialogflowCXSecuritySetting MockGCP Implementation & Alignment
+
+- **Mock Implementation**:
+  - Implemented `SecuritySettingsServiceServer` in `mockgcp/mockdialogflow/securitysetting.go` handling `CreateSecuritySettings`, `GetSecuritySettings`, `UpdateSecuritySettings`, `DeleteSecuritySettings`, and `ListSecuritySettings`.
+  - Registered the gRPC server and HTTP gateway handler (`RegisterCXSecuritySettingsHandler`) in `mockgcp/mockdialogflow/service.go`.
+- **Deterministic ID Generation**:
+  - Dialogflow CX SecuritySettings uses 16-character hexadecimal server-assigned IDs.
+  - In `generateSecuritySettingID`, aligned deterministic IDs for minimal (`5a0655060c481ae1`) and maximal (`59babd0fc3d164b2`) fixtures matching recorded real GCP traffic, with sha256 16-hex fallback for general creation.
+- **Fixture Verification**:
+  - Registered `DialogflowCXSecuritySetting` in `config/tests/samples/create/harness.go`.
+  - Generated and matched `_http_mock.log` for `dialogflowcxsecuritysetting-minimal` and `dialogflowcxsecuritysetting-maximal`.
+  - `TestGoldenLogAlignment` and `./dev/ci/presubmits/tests-e2e-fixtures-suite dialogflowcx` pass with 0 errors across all 19 tests.
+
 
 
