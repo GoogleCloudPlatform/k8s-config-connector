@@ -388,6 +388,10 @@ func ShouldTestRereconiliation(t *testing.T, testName string, primaryResource *u
 		return false
 	case schema.GroupKind{Group: "networkservices.cnrm.cloud.google.com", Kind: "NetworkServicesGRPCRoute"}:
 	case schema.GroupKind{Group: "networkservices.cnrm.cloud.google.com", Kind: "NetworkServicesHTTPRoute"}:
+		if strings.HasPrefix(testName, "storagebucketbackend") || strings.HasSuffix(testName, "/storagebucketbackend") {
+			return true
+		}
+		return false
 	case schema.GroupKind{Group: "networkservices.cnrm.cloud.google.com", Kind: "NetworkServicesMesh"}:
 	case schema.GroupKind{Group: "networkservices.cnrm.cloud.google.com", Kind: "NetworkServicesServiceBinding"}:
 	case schema.GroupKind{Group: "networkservices.cnrm.cloud.google.com", Kind: "NetworkServicesTCPRoute"}:

@@ -402,6 +402,8 @@ func testFixturesInSeries(ctx context.Context, t *testing.T, scenarioOptions Sce
 						t.Logf("skipping scenario with fallback to old controller for test %q", fixture.TestKey)
 					} else if fixture.Name == "networkservicesgateway-swp" {
 						t.Logf("skipping scenario with fallback to old controller for direct-only test %q", fixture.TestKey)
+					} else if fixture.Name == "storagebucketbackend" {
+						t.Logf("skipping scenario with fallback to old controller for direct-only test %q", fixture.TestKey)
 					} else {
 						t.Logf("also running scenario with fallback to old controller for fixture %q", fixture.TestKey)
 						scenarioOptionsWithFallback := scenarioOptions
