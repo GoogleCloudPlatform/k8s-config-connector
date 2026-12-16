@@ -98,6 +98,7 @@ ${CONTROLLERBUILDER} generate-types \
     --api-version networksecurity.cnrm.cloud.google.com/v1beta1 \
     --resource NetworkSecurityAuthorizationPolicy:AuthorizationPolicy \
     --resource NetworkSecurityClientTLSPolicy:ClientTlsPolicy \
+    --resource NetworkSecurityServerTLSPolicy:ServerTlsPolicy \
     --proto-source-path ${PROTO_OUT}
 
 ${CONTROLLERBUILDER} generate-mapper \

@@ -1862,6 +1862,58 @@ func NetworkSecuritySecurityProfileSpec_v1alpha1_ToProto(mapCtx *direct.MapConte
 	out.Type = direct.Enum_ToProto[pb.SecurityProfile_ProfileType](mapCtx, in.Type)
 	return out
 }
+func NetworkSecurityServerTLSPolicyObservedState_v1beta1_FromProto(mapCtx *direct.MapContext, in *networksecuritypb.ServerTlsPolicy) *krmnetworksecurityv1beta1.NetworkSecurityServerTLSPolicyObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krmnetworksecurityv1beta1.NetworkSecurityServerTLSPolicyObservedState{}
+	// MISSING: Name
+	// MISSING: CreateTime
+	// MISSING: UpdateTime
+	// MISSING: Labels
+	return out
+}
+func NetworkSecurityServerTLSPolicyObservedState_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmnetworksecurityv1beta1.NetworkSecurityServerTLSPolicyObservedState) *networksecuritypb.ServerTlsPolicy {
+	if in == nil {
+		return nil
+	}
+	out := &networksecuritypb.ServerTlsPolicy{}
+	// MISSING: Name
+	// MISSING: CreateTime
+	// MISSING: UpdateTime
+	// MISSING: Labels
+	return out
+}
+func NetworkSecurityServerTLSPolicySpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *networksecuritypb.ServerTlsPolicy) *krmnetworksecurityv1beta1.NetworkSecurityServerTLSPolicySpec {
+	if in == nil {
+		return nil
+	}
+	out := &krmnetworksecurityv1beta1.NetworkSecurityServerTLSPolicySpec{}
+	// MISSING: Name
+	out.Description = direct.LazyPtr(in.GetDescription())
+	// MISSING: CreateTime
+	// MISSING: UpdateTime
+	// MISSING: Labels
+	out.AllowOpen = direct.LazyPtr(in.GetAllowOpen())
+	out.ServerCertificate = CertificateProvider_v1beta1_FromProto(mapCtx, in.GetServerCertificate())
+	out.MtlsPolicy = ServerTLSPolicy_MtlsPolicy_v1beta1_FromProto(mapCtx, in.GetMtlsPolicy())
+	return out
+}
+func NetworkSecurityServerTLSPolicySpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmnetworksecurityv1beta1.NetworkSecurityServerTLSPolicySpec) *networksecuritypb.ServerTlsPolicy {
+	if in == nil {
+		return nil
+	}
+	out := &networksecuritypb.ServerTlsPolicy{}
+	// MISSING: Name
+	out.Description = direct.ValueOf(in.Description)
+	// MISSING: CreateTime
+	// MISSING: UpdateTime
+	// MISSING: Labels
+	out.AllowOpen = direct.ValueOf(in.AllowOpen)
+	out.ServerCertificate = CertificateProvider_v1beta1_ToProto(mapCtx, in.ServerCertificate)
+	out.MtlsPolicy = ServerTLSPolicy_MtlsPolicy_v1beta1_ToProto(mapCtx, in.MtlsPolicy)
+	return out
+}
 func NetworkSecurityTLSInspectionPolicyObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.TlsInspectionPolicy) *krmnetworksecurityv1alpha1.NetworkSecurityTLSInspectionPolicyObservedState {
 	if in == nil {
 		return nil
@@ -1922,6 +1974,22 @@ func NetworkSecurityURLListSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *
 	// MISSING: Name
 	out.Description = direct.ValueOf(in.Description)
 	out.Values = in.Values
+	return out
+}
+func ServerTLSPolicy_MtlsPolicy_v1beta1_FromProto(mapCtx *direct.MapContext, in *networksecuritypb.ServerTlsPolicy_MTLSPolicy) *krmnetworksecurityv1beta1.ServerTLSPolicy_MtlsPolicy {
+	if in == nil {
+		return nil
+	}
+	out := &krmnetworksecurityv1beta1.ServerTLSPolicy_MtlsPolicy{}
+	out.ClientValidationCA = direct.Slice_FromProto(mapCtx, in.ClientValidationCa, ValidationCA_v1beta1_FromProto)
+	return out
+}
+func ServerTLSPolicy_MtlsPolicy_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmnetworksecurityv1beta1.ServerTLSPolicy_MtlsPolicy) *networksecuritypb.ServerTlsPolicy_MTLSPolicy {
+	if in == nil {
+		return nil
+	}
+	out := &networksecuritypb.ServerTlsPolicy_MTLSPolicy{}
+	out.ClientValidationCa = direct.Slice_ToProto(mapCtx, in.ClientValidationCA, ValidationCA_v1beta1_ToProto)
 	return out
 }
 func SeverityOverride_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.SeverityOverride) *krmnetworksecurityv1alpha1.SeverityOverride {
