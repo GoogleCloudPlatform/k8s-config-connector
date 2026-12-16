@@ -15,8 +15,7 @@
 package bigqueryexport
 
 import (
-	pb "cloud.google.com/go/securitycenter/apiv1/securitycenterpb"
-	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/securitycenter"
+	pb "cloud.google.com/go/securitycenter/apiv2/securitycenterpb"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/fuzztesting"
 )
 
@@ -26,8 +25,8 @@ func init() {
 
 func securitycenterBigQueryExportFuzzer() fuzztesting.KRMFuzzer {
 	f := fuzztesting.NewKRMTypedFuzzer(&pb.BigQueryExport{},
-		securitycenter.SecurityCenterBigQueryExportSpec_FromProto, securitycenter.SecurityCenterBigQueryExportSpec_ToProto,
-		securitycenter.SecurityCenterBigQueryExportObservedState_FromProto, securitycenter.SecurityCenterBigQueryExportObservedState_ToProto,
+		SecurityCenterBigQueryExportSpec_FromProto, SecurityCenterBigQueryExportSpec_ToProto,
+		SecurityCenterBigQueryExportObservedState_FromProto, SecurityCenterBigQueryExportObservedState_ToProto,
 	)
 
 	f.UnimplementedFields.Insert(".name")
