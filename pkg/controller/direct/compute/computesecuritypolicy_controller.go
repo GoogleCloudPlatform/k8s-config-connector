@@ -27,6 +27,7 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/directbase"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/registry"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/structuredreporting"
+	"google.golang.org/protobuf/proto"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/klog/v2"
@@ -340,6 +341,8 @@ func (a *SecurityPolicyAdapter) updateStatus(ctx context.Context, op directbase.
 	return op.UpdateStatus(ctx, status, nil)
 }
 
+const defaultSecurityPolicyRulePriority = 2147483647
+
 func (a *SecurityPolicyAdapter) assignGCPDefaults(desired, actual *pb.SecurityPolicy) {
 	desired.Id = actual.Id
 	desired.Kind = actual.Kind
@@ -356,6 +359,32 @@ func (a *SecurityPolicyAdapter) assignGCPDefaults(desired, actual *pb.SecurityPo
 	if desired.Type == nil {
 		desired.Type = actual.Type
 	}
+	if desired.Description == nil && actual.GetDescription() == "" {
+		actual.Description = nil
+	}
+
+	// If actual.Rules contains the GCP-injected default rule at priority defaultSecurityPolicyRulePriority and desired.Rules omits it,
+	// append the default rule so rule length mismatches do not bypass alignment or cause false diffs.
+	var defaultRuleInActual *pb.SecurityPolicyRule
+	for _, ar := range actual.Rules {
+		if ar.GetPriority() == defaultSecurityPolicyRulePriority {
+			defaultRuleInActual = ar
+			break
+		}
+	}
+	if defaultRuleInActual != nil {
+		hasDefaultRuleInDesired := false
+		for _, dr := range desired.Rules {
+			if dr.GetPriority() == defaultSecurityPolicyRulePriority {
+				hasDefaultRuleInDesired = true
+				break
+			}
+		}
+		if !hasDefaultRuleInDesired {
+			desired.Rules = append(desired.Rules, proto.Clone(defaultRuleInActual).(*pb.SecurityPolicyRule))
+		}
+	}
+
 	if len(desired.Rules) == len(actual.Rules) {
 		actualByPriority := make(map[int32]*pb.SecurityPolicyRule, len(actual.Rules))
 		for _, r := range actual.Rules {
@@ -381,11 +410,158 @@ func (a *SecurityPolicyAdapter) assignGCPDefaults(desired, actual *pb.SecurityPo
 			if dr.Preview == nil && !ar.GetPreview() {
 				ar.Preview = nil
 			}
-			if dr.RateLimitOptions != nil && ar.RateLimitOptions != nil {
+
+			// Match normalization
+			if dr.Match != nil && ar.Match != nil {
+				// If dr.Match specifies a CEVAL expression (Expr) and omits Config
+				if dr.Match.Expr != nil {
+					if dr.Match.Config == nil && ar.Match.Config != nil && len(ar.Match.Config.SrcIpRanges) == 0 {
+						ar.Match.Config = nil
+					}
+					if ar.Match.Expr != nil {
+						if dr.Match.Expr.Description == nil && ar.Match.Expr.GetDescription() == "" {
+							ar.Match.Expr.Description = nil
+						}
+						if dr.Match.Expr.Location == nil && ar.Match.Expr.GetLocation() == "" {
+							ar.Match.Expr.Location = nil
+						}
+						if dr.Match.Expr.Title == nil && ar.Match.Expr.GetTitle() == "" {
+							ar.Match.Expr.Title = nil
+						}
+					}
+				}
+				// If dr.Match specifies Config and omits Expr
+				if dr.Match.Config != nil {
+					if dr.Match.Expr == nil && ar.Match.Expr != nil && ar.Match.Expr.GetExpression() == "" {
+						ar.Match.Expr = nil
+					}
+				}
+				if dr.Match.ExprOptions == nil && ar.Match.ExprOptions != nil {
+					if ar.Match.ExprOptions.RecaptchaOptions == nil {
+						ar.Match.ExprOptions = nil
+					}
+				}
+				if dr.Match.VersionedExpr == nil && (ar.Match.GetVersionedExpr() == "" || ar.Match.GetVersionedExpr() == "SRC_IPS_V1") {
+					ar.Match.VersionedExpr = nil
+				}
+			}
+
+			// HeaderAction normalization: if dr.HeaderAction == nil and ar.HeaderAction is empty
+			if dr.HeaderAction == nil && ar.HeaderAction != nil {
+				if len(ar.HeaderAction.RequestHeadersToAdds) == 0 {
+					ar.HeaderAction = nil
+				}
+			}
+
+			// RedirectOptions normalization: if dr.RedirectOptions == nil and ar.RedirectOptions has zero values or default type
+			if dr.RedirectOptions == nil && ar.RedirectOptions != nil {
+				if ar.RedirectOptions.GetTarget() == "" && ar.RedirectOptions.GetType() == "" {
+					ar.RedirectOptions = nil
+				}
+			} else if dr.RedirectOptions != nil && ar.RedirectOptions != nil {
+				if dr.RedirectOptions.Target == nil && ar.RedirectOptions.GetTarget() == "" {
+					ar.RedirectOptions.Target = nil
+				}
+				if dr.RedirectOptions.Type == nil && ar.RedirectOptions.GetType() == "" {
+					ar.RedirectOptions.Type = nil
+				}
+			}
+
+			// PreconfiguredWafConfig normalization: if dr.PreconfiguredWafConfig == nil and ar.PreconfiguredWafConfig has empty exclusions
+			if dr.PreconfiguredWafConfig == nil && ar.PreconfiguredWafConfig != nil {
+				if len(ar.PreconfiguredWafConfig.Exclusions) == 0 {
+					ar.PreconfiguredWafConfig = nil
+				}
+			}
+
+			// NetworkMatch normalization
+			if dr.NetworkMatch == nil && ar.NetworkMatch != nil {
+				if len(ar.NetworkMatch.DestIpRanges) == 0 &&
+					len(ar.NetworkMatch.DestPorts) == 0 &&
+					len(ar.NetworkMatch.IpProtocols) == 0 &&
+					len(ar.NetworkMatch.SrcAsns) == 0 &&
+					len(ar.NetworkMatch.SrcIpRanges) == 0 &&
+					len(ar.NetworkMatch.SrcPorts) == 0 &&
+					len(ar.NetworkMatch.SrcRegionCodes) == 0 &&
+					len(ar.NetworkMatch.UserDefinedFields) == 0 {
+					ar.NetworkMatch = nil
+				}
+			}
+
+			// RateLimitOptions normalization
+			if dr.RateLimitOptions == nil && ar.RateLimitOptions != nil {
+				rateLimitThresholdEmpty := ar.RateLimitOptions.RateLimitThreshold == nil ||
+					(ar.RateLimitOptions.RateLimitThreshold.GetCount() == 0 && ar.RateLimitOptions.RateLimitThreshold.GetIntervalSec() == 0)
+				banThresholdEmpty := ar.RateLimitOptions.BanThreshold == nil ||
+					(ar.RateLimitOptions.BanThreshold.GetCount() == 0 && ar.RateLimitOptions.BanThreshold.GetIntervalSec() == 0)
+				exceedRedirectEmpty := ar.RateLimitOptions.ExceedRedirectOptions == nil ||
+					(ar.RateLimitOptions.ExceedRedirectOptions.GetTarget() == "" && ar.RateLimitOptions.ExceedRedirectOptions.GetType() == "")
+				if ar.RateLimitOptions.GetConformAction() == "" &&
+					ar.RateLimitOptions.GetExceedAction() == "" &&
+					(ar.RateLimitOptions.GetEnforceOnKey() == "" || ar.RateLimitOptions.GetEnforceOnKey() == "ALL") &&
+					ar.RateLimitOptions.GetEnforceOnKeyName() == "" &&
+					ar.RateLimitOptions.GetBanDurationSec() == 0 &&
+					len(ar.RateLimitOptions.EnforceOnKeyConfigs) == 0 &&
+					rateLimitThresholdEmpty &&
+					banThresholdEmpty &&
+					exceedRedirectEmpty {
+					ar.RateLimitOptions = nil
+				}
+			} else if dr.RateLimitOptions != nil && ar.RateLimitOptions != nil {
 				if dr.RateLimitOptions.EnforceOnKey == nil && len(dr.RateLimitOptions.EnforceOnKeyConfigs) == 0 && ar.RateLimitOptions.GetEnforceOnKey() == "ALL" {
 					ar.RateLimitOptions.EnforceOnKey = nil
 				}
+				if dr.RateLimitOptions.EnforceOnKey == nil && ar.RateLimitOptions.GetEnforceOnKey() == "" {
+					ar.RateLimitOptions.EnforceOnKey = nil
+				}
+				if dr.RateLimitOptions.EnforceOnKeyName == nil && ar.RateLimitOptions.GetEnforceOnKeyName() == "" {
+					ar.RateLimitOptions.EnforceOnKeyName = nil
+				}
+				if dr.RateLimitOptions.BanDurationSec == nil && ar.RateLimitOptions.GetBanDurationSec() == 0 {
+					ar.RateLimitOptions.BanDurationSec = nil
+				}
+				if dr.RateLimitOptions.BanThreshold == nil && ar.RateLimitOptions.BanThreshold != nil {
+					if ar.RateLimitOptions.BanThreshold.GetCount() == 0 && ar.RateLimitOptions.BanThreshold.GetIntervalSec() == 0 {
+						ar.RateLimitOptions.BanThreshold = nil
+					}
+				}
+				if dr.RateLimitOptions.ExceedRedirectOptions == nil && ar.RateLimitOptions.ExceedRedirectOptions != nil {
+					if ar.RateLimitOptions.ExceedRedirectOptions.GetTarget() == "" && ar.RateLimitOptions.ExceedRedirectOptions.GetType() == "" {
+						ar.RateLimitOptions.ExceedRedirectOptions = nil
+					}
+				} else if dr.RateLimitOptions.ExceedRedirectOptions != nil && ar.RateLimitOptions.ExceedRedirectOptions != nil {
+					if dr.RateLimitOptions.ExceedRedirectOptions.Target == nil && ar.RateLimitOptions.ExceedRedirectOptions.GetTarget() == "" {
+						ar.RateLimitOptions.ExceedRedirectOptions.Target = nil
+					}
+					if dr.RateLimitOptions.ExceedRedirectOptions.Type == nil && ar.RateLimitOptions.ExceedRedirectOptions.GetType() == "" {
+						ar.RateLimitOptions.ExceedRedirectOptions.Type = nil
+					}
+				}
+				if dr.RateLimitOptions.ConformAction == nil && ar.RateLimitOptions.GetConformAction() == "" {
+					ar.RateLimitOptions.ConformAction = nil
+				}
+				if dr.RateLimitOptions.ExceedAction == nil && ar.RateLimitOptions.GetExceedAction() == "" {
+					ar.RateLimitOptions.ExceedAction = nil
+				}
+				if dr.RateLimitOptions.RateLimitThreshold == nil && ar.RateLimitOptions.RateLimitThreshold != nil {
+					if ar.RateLimitOptions.RateLimitThreshold.GetCount() == 0 && ar.RateLimitOptions.RateLimitThreshold.GetIntervalSec() == 0 {
+						ar.RateLimitOptions.RateLimitThreshold = nil
+					}
+				}
+				if len(dr.RateLimitOptions.EnforceOnKeyConfigs) == len(ar.RateLimitOptions.EnforceOnKeyConfigs) {
+					for i := range dr.RateLimitOptions.EnforceOnKeyConfigs {
+						dec := dr.RateLimitOptions.EnforceOnKeyConfigs[i]
+						aec := ar.RateLimitOptions.EnforceOnKeyConfigs[i]
+						if dec == nil || aec == nil {
+							continue
+						}
+						if dec.EnforceOnKeyName == nil && aec.GetEnforceOnKeyName() == "" {
+							aec.EnforceOnKeyName = nil
+						}
+					}
+				}
 			}
+
 			reordered = append(reordered, ar)
 		}
 		if len(reordered) == len(desired.Rules) {
