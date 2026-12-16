@@ -274,5 +274,23 @@
   6. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/... -run TestCRDFieldPresenceInTestsForAlpha`.
 - **Impact**: Fully enables direct controller reconciliation, roundtrip fuzzing, and authentic real GCP testing for `DialogflowTransitionRouteGroup`.
 
+### [2026-12-13] DialogflowConversationModel Greenfield Step 2 Controller Implementation
+- **Context**: Implementing direct controller, E2E fixtures, and fuzzer for `DialogflowConversationModel` under `dialogflow.cnrm.cloud.google.com/v1alpha1` (Issue #18101).
+- **Details**:
+  1. Updated `DialogflowConversationDatasetRef` in `apis/dialogflow/v1alpha1/dialogflowconversationdataset_reference.go` to support `name` and `namespace` reference resolution via `refs.Normalize`, allowing child resources like `DialogflowConversationModel` to reference `DialogflowConversationDataset` dependencies created in `dependencies.yaml`. Regenerated CRDs with `./apis/dialogflow/generate.sh`.
+  2. In `pkg/controller/direct/dialogflow/dialogflowconversationmodel_controller.go`:
+     - Ensured `common.NormalizeGreenfieldReferences` is called prior to `GetIdentity`.
+     - Added post-LRO `GetConversationModel` fetch after `Create` LRO completion to reliably populate `observedState` from live GCP.
+     - Handled empty LRO response errors (`missing "value" field` and `unsupported result type <nil>`) in `Delete` LRO `op.Wait(ctx)`.
+  3. Created `dialogflowconversationmodel-minimal` and `dialogflowconversationmodel-maximal` test fixtures in `pkg/test/resourcefixture/testdata/basic/dialogflow/v1alpha1/dialogflowconversationmodel/` with `dependencies.yaml` specifying `DialogflowConversationDataset`.
+  4. Real GCP Behavior:
+     - In live GCP Dialogflow v2, `CreateConversationModel` initiates an asynchronous machine learning training pipeline (`CreateConversationModelOperationMetadata`).
+     - Real model training requires datasets containing authentic conversation transcripts (minimum tens of thousands of conversations) and takes several hours to train. When invoked with an empty or synthetic dataset in automated E2E tests, the backend training job fails asynchronously with an internal error (`rpc error: code = Internal desc = Internal error encountered.`), which causes the LRO to fail.
+     - Additionally, Dialogflow enforces a strict concurrency quota (`ConcurrentSmartReplyTrainingTasksPerProject`, limit 1), and training operations cannot be deleted while training without first initiating cancellation (which takes several minutes to complete).
+     - Furthermore, live GCP returns `doneTime` in `CreateConversationModelOperationMetadata`, which is not present in `.build/googleapis.pb`, causing schema validation (V7) errors.
+     - Golden logs for `_http.log` cannot be recorded until a MockGCP implementation is available or pre-trained model fixtures are provided.
+  5. Verified round-trip fuzzer tests (`FOCUS=DialogflowConversationModel go test -v ./pkg/fuzztesting/fuzztests -run TestFocusedMappers`) and CRD field coverage (`TestCRDFieldPresenceInTestsForAlpha`), ensuring full coverage of spec fields.
+- **Impact**: Direct controller, fuzzer, reference resolution, and test fixture definitions completed for DialogflowConversationModel ready for Step 3 MockGCP implementation.
+
 
 

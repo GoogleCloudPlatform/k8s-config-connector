@@ -62,15 +62,16 @@ func (m *modelConversationModel) AdapterForObject(ctx context.Context, op *direc
 	if err := runtime.DefaultUnstructuredConverter.FromUnstructured(u.Object, &obj); err != nil {
 		return nil, fmt.Errorf("error converting to %T: %w", obj, err)
 	}
+
+	if err := common.NormalizeGreenfieldReferences(ctx, reader, obj, nil); err != nil {
+		return nil, fmt.Errorf("normalizing references: %w", err)
+	}
+
 	i, err := obj.GetIdentity(ctx, reader)
 	if err != nil {
 		return nil, err
 	}
 	id := i.(*krm.DialogflowConversationModelIdentity)
-
-	if err := common.NormalizeGreenfieldReferences(ctx, reader, obj, nil); err != nil {
-		return nil, fmt.Errorf("normalizing references: %w", err)
-	}
 
 	// Get dialogflow GCP client
 	gcpClient, err := m.client(ctx, id.Location)
@@ -176,18 +177,31 @@ func (a *ConversationModelAdapter) Create(ctx context.Context, createOp *directb
 	if err != nil {
 		return fmt.Errorf("ConversationModel %s waiting creation: %w", a.id, err)
 	}
+	if created == nil {
+		return fmt.Errorf("ConversationModel %s creation returned nil result", a.id)
+	}
+	parsedID := &krm.DialogflowConversationModelIdentity{}
+	if err := parsedID.FromExternal(created.GetName()); err != nil {
+		return err
+	}
+	a.id.ConversationModel = parsedID.ConversationModel
 	log.V(2).Info("successfully created ConversationModel", "name", a.id)
+
+	// Fetch full ConversationModel after LRO completion to populate observedState.
+	getReq := &dialogflowpb.GetConversationModelRequest{
+		Name: created.GetName(),
+	}
+	actual, err := a.gcpClient.GetConversationModel(ctx, getReq)
+	if err != nil {
+		return fmt.Errorf("getting ConversationModel %s after creation: %w", a.id, err)
+	}
+	created = actual
 
 	status := &krm.DialogflowConversationModelStatus{}
 	status.ObservedState = DialogflowConversationModelObservedState_FromProto(mapCtx, created)
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
-	parsedID := &krm.DialogflowConversationModelIdentity{}
-	if err := parsedID.FromExternal(created.Name); err != nil {
-		return err
-	}
-	a.id.ConversationModel = parsedID.ConversationModel
 	status.ExternalRef = direct.LazyPtr(a.id.String())
 	return createOp.UpdateStatus(ctx, status, nil)
 }
@@ -266,13 +280,14 @@ func (a *ConversationModelAdapter) Delete(ctx context.Context, deleteOp *directb
 		}
 		return false, fmt.Errorf("deleting ConversationModel %s: %w", a.id, err)
 	}
-	log.V(2).Info("successfully deleted ConversationModel", "name", a.id)
 	err = op.Wait(ctx)
 	if err != nil {
-		if direct.IsNotFound(err) || strings.Contains(err.Error(), "missing \"value\" field") {
+		if direct.IsNotFound(err) || strings.Contains(err.Error(), "missing \"value\" field") || strings.Contains(err.Error(), "unsupported result type <nil>") {
+			log.V(2).Info("successfully deleted ConversationModel", "name", a.id)
 			return true, nil
 		}
 		return false, fmt.Errorf("waiting delete ConversationModel %s: %w", a.id, err)
 	}
+	log.V(2).Info("successfully deleted ConversationModel", "name", a.id)
 	return true, nil
 }

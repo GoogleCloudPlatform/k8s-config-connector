@@ -27,7 +27,7 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 )
 
-var _ refs.Ref = &DialogflowGeneratorRef{}
+var _ refs.Ref = &DialogflowConversationDatasetRef{}
 
 // DialogflowConversationDatasetRef is a reference to a DialogflowConversationDataset resource.
 type DialogflowConversationDatasetRef struct {
@@ -35,17 +35,15 @@ type DialogflowConversationDatasetRef struct {
 	// Should be in the format "projects/{{projectID}}/locations/{{location}}/conversationDatasets/{{conversationDataset}}".
 	External string `json:"external,omitempty"`
 
-	/* NOTYET
 	// The name of a DialogflowConversationDataset resource.
 	Name string `json:"name,omitempty"`
 
 	// The namespace of a DialogflowConversationDataset resource.
 	Namespace string `json:"namespace,omitempty"`
-	*/
 }
 
 func init() {
-	refs.Register(&DialogflowConversationDatasetRef{})
+	refs.Register(&DialogflowConversationDatasetRef{}, &DialogflowConversationDataset{})
 }
 
 func (r *DialogflowConversationDatasetRef) GetGVK() schema.GroupVersionKind {
@@ -53,7 +51,10 @@ func (r *DialogflowConversationDatasetRef) GetGVK() schema.GroupVersionKind {
 }
 
 func (r *DialogflowConversationDatasetRef) GetNamespacedName() types.NamespacedName {
-	return types.NamespacedName{}
+	return types.NamespacedName{
+		Name:      r.Name,
+		Namespace: r.Namespace,
+	}
 }
 
 func (r *DialogflowConversationDatasetRef) GetExternal() string {
@@ -84,8 +85,5 @@ func (r *DialogflowConversationDatasetRef) ParseExternalToIdentity() (identity.I
 }
 
 func (r *DialogflowConversationDatasetRef) Normalize(ctx context.Context, reader client.Reader, defaultNamespace string) error {
-	if r.External == "" {
-		return fmt.Errorf("external reference must be specified for %s", DialogflowConversationDatasetGVK.Kind)
-	}
-	return r.ValidateExternal(r.External)
+	return refs.Normalize(ctx, reader, r, defaultNamespace)
 }

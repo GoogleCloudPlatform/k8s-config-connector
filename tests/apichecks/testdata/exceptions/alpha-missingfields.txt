@@ -3811,12 +3811,6 @@
 [missing_field] crd=dialogflowcompanionagents.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.toolsetTools[].operationID" is not set in unstructured objects
 [missing_field] crd=dialogflowcompanionagents.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.toolsetTools[].toolsetRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=dialogflowconversationmodels.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.articleSuggestionModelMetadata.trainingModelType" is not set in unstructured objects
-[missing_field] crd=dialogflowconversationmodels.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.datasets[].datasetRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=dialogflowconversationmodels.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.displayName" is not set in unstructured objects
-[missing_field] crd=dialogflowconversationmodels.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.languageCode" is not set in unstructured objects
-[missing_field] crd=dialogflowconversationmodels.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
-[missing_field] crd=dialogflowconversationmodels.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=dialogflowconversationmodels.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.smartReplyModelMetadata.trainingModelType" is not set in unstructured objects
 [missing_field] crd=dialogflowconversationprofiles.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.automatedAgentConfig.agent" is not set in unstructured objects
 [missing_field] crd=dialogflowconversationprofiles.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.automatedAgentConfig.sessionTTL" is not set in unstructured objects
 [missing_field] crd=dialogflowconversationprofiles.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.humanAgentAssistantConfig.endUserSuggestionConfig.disableHighLatencyFeaturesSyncDelivery" is not set in unstructured objects

@@ -26,8 +26,8 @@ import (
 )
 
 var (
-	_ identity.IdentityV2 = &DialogflowConversationDatasetIdentity{}
-	_ identity.Resource   = &DialogflowConversationDataset{}
+	_ identity.ServerGeneratedIdentity = &DialogflowConversationDatasetIdentity{}
+	_ identity.Resource                = &DialogflowConversationDataset{}
 )
 
 var DialogflowConversationDatasetIdentityFormat = gcpurls.Template[DialogflowConversationDatasetIdentity]("dialogflow.googleapis.com", "projects/{project}/locations/{location}/conversationDatasets/{conversationDataset}")
@@ -37,6 +37,10 @@ type DialogflowConversationDatasetIdentity struct {
 	Project             string
 	Location            string
 	ConversationDataset string
+}
+
+func (i *DialogflowConversationDatasetIdentity) HasIdentitySpecified() bool {
+	return i.ConversationDataset != ""
 }
 
 func (i *DialogflowConversationDatasetIdentity) String() string {
