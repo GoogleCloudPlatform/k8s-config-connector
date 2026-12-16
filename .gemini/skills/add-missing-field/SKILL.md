@@ -125,6 +125,7 @@ This skill guides an automated agent through adding a missing field to a GCP res
         ````
     - The PR will be reviewed against `.gemini/skills/reviewgen-direct-new-field/SKILL.md`. Ensure all criteria (pointer types, fuzzer coverage, mapper symmetry, real-GCP E2E fixtures, ratcheting, mockgcp alignment, unset behavior, and release notes) are satisfied.
 
-11. **Improve this Skill**
-    - If you found steps in this skill that were missing, wrong, or could be clearer, update this `SKILL.md` directly.
-    - Record observations that are useful but not general enough for the skill (e.g. resource- or service-specific gotchas) in `journal.md` in this folder.
+11. **Workflow Feedback & Journaling (Do NOT Edit `SKILL.md` in Feature PRs)**
+    - Do **not** edit any `SKILL.md` inside a feature PR (stray `SKILL.md` edits violate `kcc-tf-field` rules and are flagged out-of-scope by `assess-tf-field`).
+    - Put general learnings or suggested skill improvements in a `Workflow feedback` section of the PR description so they can be folded into a separate PR.
+    - Record resource- or service-specific gotchas in `.gemini/journals/<service_name>.md` (Tier 2 of `.gemini/skills/kcc-agentic-journaler/SKILL.md`).

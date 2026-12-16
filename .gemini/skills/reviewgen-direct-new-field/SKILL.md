@@ -107,8 +107,17 @@ Apply this rule uniformly across all phases:
 
 *   **New Fixture Coverage & Conventions** `[partially deterministic-candidate]`:
     *   New fields must be covered in `create.yaml` and `update.yaml` (if mutable) under `pkg/test/resourcefixture/testdata/basic/<service>/<version>/<kind>/` (`dependencies.yaml` if refs exist; multiple fixtures if mutually exclusive/`oneOf`; omit `spec.resourceID` when equal to `metadata.name`).
-*   **Real-GCP Execution Verification** `[partially deterministic-candidate]`:
-    *   Verify real-GCP tests were executed (`hack/record-gcp`) via expected dynamic diffs (timestamps, IDs, hashes) between `_http.log` and `_http_mock.log`, or contributor confirmation. If real and mock logs are 100% identical, flag to confirm real-GCP execution. For bot PRs, ask the human reviewer to verify with the timestamp window.
+*   **Real-GCP Execution & Audit Probe Verification** `[partially deterministic-candidate]`:
+    *   Verify real-GCP tests were executed with **`RECORD_AUDIT_PROBE=1 hack/record-gcp`**: check that `_http.log`, `_http_mock.log`, `_http_report.md`, `_identities.yaml`, `_generated_object_<testname>.golden.yaml`, and `_audit_probe.log` are committed, and that expected dynamic diffs (timestamps, IDs, hashes) exist between `_http.log` and `_http_mock.log`. If real and mock logs are 100% identical or `_audit_probe.log` is missing, flag to confirm real-GCP execution with `RECORD_AUDIT_PROBE=1`.
+    *   Verify the PR description documents the `GCP_PROJECT_ID` and UTC start/end timestamps of the real-GCP recording run, and confirm no edits to `apis/`, `pkg/controller/direct/`, or `go.mod` occurred *after* the last `_http.log` recording without re-recording.
+*   **Unset Behavior Check & Flagging** `[judgment-required]`:
+    *   Verify the PR description includes a `### Unset Behavior` section evaluating whether removing each newly added mutable field from `spec` clears it in GCP or behaves as a no-op / error (e.g., Direct `nil`-preserves-live-state / server-default handling, immutable field, `updateMask` omission, or GCP API limitation).
+    *   If unsetting will not work and the PR failed to flag it clearly in `### Unset Behavior`, request changes asking the author to document/flag it (or fix `updateMask` if it is an avoidable bug).
+*   **Upgrade Backward Compatibility (Non-Alpha CRDs)** `[partially deterministic-candidate]`:
+    *   If the CRD is `v1alpha1`-only: N/A.
+    *   If the CRD has a non-alpha version (`v1beta1` or `v1`):
+        *   On `step/tf-field-implement` (before `step/tf-field-compat` has run in a grouped `kcc-tf-field` PR): verify static upgrade safety (server-default handling, proto3 `nil`-vs-zero diffing, no leaked defaults in existing fixtures) and note that `step/tf-field-compat` will run the live upgrade test next.
+        *   Once `step/tf-field-compat` (or `step/tf-field-direct` for dual-controller kinds) has run, or on a standalone PR: verify `hack/tf-compat-test/run.sh --target real` ran against a pre-PR fixture omitting the new field(s) (`old CRD + old controller -> kill -> new CRD + new controller`) and confirmed `>= 1` successful GCP read, `Ready=True` (`UpToDate`), **zero** `Update`/`Patch`/`Put`/`Post`/`Delete` API requests, and emitted the `COMPAT_UPGRADE_VERIFIED` Cloud Logging marker.
 *   **Behavioral Backward Compatibility on Existing `<Kind>` Fixtures** `[partially deterministic-candidate]`:
     *   **Re-run existing tests**: Verify all existing test fixtures for `<Kind>` were re-run after PR changes (`dev/ci/presubmits/tests-e2e-fixtures-suite <service>` / `hack/compare-mock`, and assess whether real-GCP behavior is impacted).
     *   **`POST` (Create) invariance**: Verify the new field does **not** appear in `POST` request payloads in existing fixtures' HTTP logs (`_http.log` / `_http_mock.log`)—unset fields must not leak defaults or zero values.
@@ -137,7 +146,7 @@ Run this phase **only after completing Phases 1 and 2** so you evaluate the rele
 
 *   **Release Note Verification** `[partially deterministic-candidate]`:
     *   Verify there is **only one** ` ```release-note ` block in the PR description (`dev/tasks/gather_release_notes.py` only parses the first block, so additional blocks are silently dropped), that it lists each added field with its KRM path (`<ResourceKind>: Added support for <field_path>.`), and that it never links to non-existent `v1alpha1` resource docs.
-    *   **TF/DCL-defaulted brownfield warning**: If `DefaultController` in `pkg/controller/resourceconfig/static_config.go` is `Terraform` or `DCL` (not `Direct`), verify the `release-note` explicitly warns that the added field(s) are **silently ignored** under the default controller unless `alpha.cnrm.cloud.google.com/reconciler: direct` (or a `ConfigConnectorContext` override) is configured. *(Do NOT ask the contributor to edit CRD field descriptions for this.)*
+    *   **TF/DCL-defaulted brownfield warning**: If `DefaultController` in `pkg/controller/resourceconfig/static_config.go` is `Terraform` or `DCL` (not `Direct`) **and** this PR is a Direct-only addition (does not also patch the default TF/DCL controller), verify the `release-note` explicitly warns that the added field(s) are **silently ignored** under the default controller unless `alpha.cnrm.cloud.google.com/reconciler: direct` (or a `ConfigConnectorContext` override) is configured. *(Do NOT ask the contributor to edit CRD field descriptions for this.)*
 *   **Contributor Cleanliness Policy** `[judgment-required]`:
     *   Pure cleanliness nits (e.g., pure generated nested structs placed in `*_types.go` instead of `types.generated.go`, redundant `if` guards in `*_mappings.go` that preserve behavior, manual mappers that are logically identical to generated mappers):
         *   **Agent contributor**: Flag unconditionally.
@@ -155,7 +164,9 @@ Run this phase **only after completing Phases 1 and 2** so you evaluate the rele
 * **Backward Compatibility (no breaking changes)**: [Pass/Fail]
 * **Proto / SDK & CRD Schema / Types**: [Pass/Fail]
 * **Mappers, Fuzzers & Controller (`mapCtx.Err()`, Diffs, Refs)**: [Pass/Fail]
-* **Real-GCP, Behavioral Backward Compat & `ratcheting.go`**: [Pass/Fail]
+* **Real-GCP (`_audit_probe.log`, Window), Behavioral Backward Compat & `ratcheting.go`**: [Pass/Fail]
+* **Unset Behavior**: [Supported / Flagged ⚠️ / Missing Flag ❌]
+* **Upgrade Backward Compatibility (Non-Alpha)**: [Pass / Pending `step/tf-field-compat` / Fail / N/A (alpha-only)]
 * **MockGCP Alignment & Shared Harness Minimization**: [Pass/Fail]
 * **Release Note (Final Check)**: [Pass/Fail]
 

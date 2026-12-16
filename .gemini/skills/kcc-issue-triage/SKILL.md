@@ -120,8 +120,12 @@ resource) and the ask:
         - If `DefaultController` is `ReconcilerTypeDirect` (or Direct-only on a
           dual-controller kind): continue to step 3.
         - If `DefaultController` is `ReconcilerTypeTerraform` or
-          `ReconcilerTypeDCL` and the change is breaking on `v1beta1` or
-          modifies complex non-field behaviour: **hand to a person**.
+          `ReconcilerTypeDCL`:
+          - Clear, non-breaking doc fixes or validation/enum widenings:
+            recommend **`plan`** (using `update-terraform-fields` or
+            `update-dcl-fields`, reviewed with `reviewgen-tf-field`).
+          - Breaking changes on `v1beta1` or complex non-field behaviour:
+            **hand to a person**.
    3. **Alpha only? (Non-addition Direct field changes / Direct-only opt-in)** Find the kind's versions:
       the CRD's `versions` in `config/crds/resources/`, and
       `apis/<service>/v1alpha1/` vs `apis/<service>/v1beta1/`.
@@ -163,7 +167,7 @@ it reproduces from the issue's description.
 
 | Outcome | When | Labels |
 |---|---|---|
-| `plan` | ready to be planned: a field change on an alpha resource, a non-breaking change on a beta resource, a clear bug fix, a qualifying promotion | `triaged/plan`, `overseer/plan` (starts planning) |
+| `plan` | ready to be planned: non-addition field changes (widening validation/enums, doc fixes, alpha-only renames, or explicitly Direct-only opt-in additions on TF/DCL kinds), a clear bug fix, a qualifying promotion | `triaged/plan`, `overseer/plan` (starts planning) |
 | `greenfield-graph` | a new resource KCC does not have | `triaged/greenfield-graph` |
 | `brownfield-graph` | an existing kind to migrate to direct, or a field change or bug that must wait for one | `triaged/brownfield-graph` |
 | `field-change-graph` | a new optional field addition on an existing Terraform-, DCL-, or Direct-default resource (`kcc-tf-field`), or a field change too large for one PR | `triaged/field-change-graph` |
@@ -190,8 +194,9 @@ someone.
   `triaged/plan`, and the overseer's plan rule writes the plan. Say in the
   report whether the author is external (not `OWNER`, `MEMBER` or
   `COLLABORATOR`): planning reads the issue's text, which is theirs.
-  For field-level additions on Direct controllers, the plan specifies
-  `.gemini/skills/add-missing-field/SKILL.md` for implementation and
+  For explicitly Direct-only opt-in additions on TF/DCL kinds and non-addition
+  Direct field changes, the plan specifies `.gemini/skills/add-missing-field/SKILL.md`
+  (when adding a field) or a plain update for implementation, and
   `.gemini/skills/reviewgen-direct-new-field/SKILL.md` for PR review
   (and sets `overseer/review`).
 - Graphs need a person: the report gives the start block. A close is done
@@ -233,8 +238,10 @@ someone.
 The report is the issue comment, in Markdown:
 
 1. **One line**: the outcome and the reason in a sentence
-   (for example "**Plan:** add the optional `spec.retention` field to the
-   alpha-only `StorageInsightsDatasetConfig`; not breaking.").
+   (for example "**Field-change graph:** add the optional `spec.retention` field
+   to `StorageInsightsDatasetConfig` via `kcc-tf-field`; not breaking." or
+   "**Plan:** widen allowed enum values on `spec.mode` of `StorageInsightsDatasetConfig`;
+   not breaking.").
 2. **Links**: one line for each related issue or PR, each on a line of its
    own, starting the line, in exactly these forms (GitHub links every number
    it sees both ways, so each one shows up on the other's timeline):
