@@ -47,6 +47,32 @@ func CloudSecurityComplianceFrameworkSpec_ToProto(mapCtx *direct.MapContext, in 
 	return out
 }
 
+func CloudControlDetails_FromProto(mapCtx *direct.MapContext, in *pb.CloudControlDetails) *krm.CloudControlDetails {
+	if in == nil {
+		return nil
+	}
+	out := &krm.CloudControlDetails{}
+	if in.GetName() != "" {
+		out.CloudControlRef = &krm.CloudSecurityComplianceCloudControlRef{External: in.GetName()}
+	}
+	out.MajorRevisionID = direct.LazyPtr(in.GetMajorRevisionId())
+	out.Parameters = direct.Slice_FromProto(mapCtx, in.Parameters, Parameter_FromProto)
+	return out
+}
+
+func CloudControlDetails_ToProto(mapCtx *direct.MapContext, in *krm.CloudControlDetails) *pb.CloudControlDetails {
+	if in == nil {
+		return nil
+	}
+	out := &pb.CloudControlDetails{}
+	if in.CloudControlRef != nil {
+		out.Name = in.CloudControlRef.External
+	}
+	out.MajorRevisionId = direct.ValueOf(in.MajorRevisionID)
+	out.Parameters = direct.Slice_ToProto(mapCtx, in.Parameters, Parameter_ToProto)
+	return out
+}
+
 func CloudSecurityComplianceFrameworkObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Framework) *krm.CloudSecurityComplianceFrameworkObservedState {
 	if in == nil {
 		return nil

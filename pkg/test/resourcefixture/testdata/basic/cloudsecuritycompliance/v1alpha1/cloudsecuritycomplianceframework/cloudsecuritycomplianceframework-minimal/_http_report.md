@@ -4,7 +4,7 @@
 - **Resource Name:** `cscframework-mini-${uniqueId}`
 - **Source Log:** `_http.log` (8 total HTTP entries, 4 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:891eb9e2e57b4080`
+- **Integrity Hash:** `sha256:d4a61716a15024f1`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
