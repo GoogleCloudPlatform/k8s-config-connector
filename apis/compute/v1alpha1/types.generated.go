@@ -36,9 +36,7 @@
 // resource: ComputeMachineImage:MachineImage
 // resource: ComputeRegionSSLPolicy:SslPolicy
 // resource: ComputeInstantSnapshot:InstantSnapshot
-// resource: ComputeHealthCheckService:HealthCheckService
 // resource: ComputeVMExtensionPolicy:VmExtensionPolicy
-// resource: ComputeNotificationEndpoint:NotificationEndpoint
 // resource: ComputeHealthAggregationPolicy:HealthAggregationPolicy
 // resource: ComputeGlobalVMExtensionPolicy:GlobalVmExtensionPolicy
 // resource: ComputeStoragePool:StoragePool
@@ -1226,61 +1224,6 @@ type HealthAggregationPolicy struct {
 
 	// +kcc:proto:field=google.cloud.compute.v1.HealthAggregationPolicy.self_link_with_id
 	SelfLinkWithID *string `json:"selfLinkWithID,omitempty"`
-}
-*/
-
-/* found existing non-generated go type with proto tag "google.cloud.compute.v1.HealthCheckService", skipping
-
-// +kcc:proto=google.cloud.compute.v1.HealthCheckService
-type HealthCheckService struct {
-	// [Output Only] Creation timestamp in RFC3339 text format.
-	// +kcc:proto:field=google.cloud.compute.v1.HealthCheckService.creation_timestamp
-	CreationTimestamp *string `json:"creationTimestamp,omitempty"`
-
-	// An optional description of this resource. Provide this property when you create the resource.
-	// +kcc:proto:field=google.cloud.compute.v1.HealthCheckService.description
-	Description *string `json:"description,omitempty"`
-
-	// Fingerprint of this resource. A hash of the contents stored in this object. This field is used in optimistic locking. This field will be ignored when inserting a HealthCheckService. An up-to-date fingerprint must be provided in order to patch/update the HealthCheckService; Otherwise, the request will fail with error 412 conditionNotMet. To see the latest fingerprint, make a get() request to retrieve the HealthCheckService.
-	// +kcc:proto:field=google.cloud.compute.v1.HealthCheckService.fingerprint
-	Fingerprint *string `json:"fingerprint,omitempty"`
-
-	// A list of URLs to the HealthCheck resources. Must have at least one HealthCheck, and not more than 10 for regional HealthCheckService, and not more than 1 for global HealthCheckService. HealthCheck resources must have portSpecification=USE_SERVING_PORT or portSpecification=USE_FIXED_PORT. For regional HealthCheckService, the HealthCheck must be regional and in the same region. For global HealthCheckService, HealthCheck must be global. Mix of regional and global HealthChecks is not supported. Multiple regional HealthChecks must belong to the same region. Regional HealthChecks must belong to the same region as zones of NetworkEndpointGroups. For global HealthCheckService using global INTERNET_IP_PORT NetworkEndpointGroups, the global HealthChecks must specify sourceRegions, and HealthChecks that specify sourceRegions can only be used with global INTERNET_IP_PORT NetworkEndpointGroups.
-	// +kcc:proto:field=google.cloud.compute.v1.HealthCheckService.health_checks
-	HealthChecks []string `json:"healthChecks,omitempty"`
-
-	// Optional. Policy for how the results from multiple health checks for the same endpoint are aggregated. Defaults to NO_AGGREGATION if unspecified. - NO_AGGREGATION. An EndpointHealth message is returned for each pair in the health check service. - AND. If any health check of an endpoint reports UNHEALTHY, then UNHEALTHY is the HealthState of the endpoint. If all health checks report HEALTHY, the HealthState of the endpoint is HEALTHY. . This is only allowed with regional HealthCheckService.
-	//  Check the HealthStatusAggregationPolicy enum for the list of possible values.
-	// +kcc:proto:field=google.cloud.compute.v1.HealthCheckService.health_status_aggregation_policy
-	HealthStatusAggregationPolicy *string `json:"healthStatusAggregationPolicy,omitempty"`
-
-	// [Output Only] The unique identifier for the resource. This identifier is defined by the server.
-	// +kcc:proto:field=google.cloud.compute.v1.HealthCheckService.id
-	ID *uint64 `json:"id,omitempty"`
-
-	// [Output only] Type of the resource. Always compute#healthCheckServicefor health check services.
-	// +kcc:proto:field=google.cloud.compute.v1.HealthCheckService.kind
-	Kind *string `json:"kind,omitempty"`
-
-	// Name of the resource. The name must be 1-63 characters long, and comply with RFC1035. Specifically, the name must be 1-63 characters long and match the regular expression `[a-z]([-a-z0-9]*[a-z0-9])?` which means the first character must be a lowercase letter, and all following characters must be a dash, lowercase letter, or digit, except the last character, which cannot be a dash.
-	// +kcc:proto:field=google.cloud.compute.v1.HealthCheckService.name
-	Name *string `json:"name,omitempty"`
-
-	// A list of URLs to the NetworkEndpointGroup resources. Must not have more than 100. For regional HealthCheckService, NEGs must be in zones in the region of the HealthCheckService. For global HealthCheckServices, the NetworkEndpointGroups must be global INTERNET_IP_PORT.
-	// +kcc:proto:field=google.cloud.compute.v1.HealthCheckService.network_endpoint_groups
-	NetworkEndpointGroups []string `json:"networkEndpointGroups,omitempty"`
-
-	// A list of URLs to the NotificationEndpoint resources. Must not have more than 10. A list of endpoints for receiving notifications of change in health status. For regional HealthCheckService, NotificationEndpoint must be regional and in the same region. For global HealthCheckService, NotificationEndpoint must be global.
-	// +kcc:proto:field=google.cloud.compute.v1.HealthCheckService.notification_endpoints
-	NotificationEndpoints []string `json:"notificationEndpoints,omitempty"`
-
-	// [Output Only] URL of the region where the health check service resides. This field is not applicable to global health check services. You must specify this field as part of the HTTP request URL. It is not settable as a field in the request body.
-	// +kcc:proto:field=google.cloud.compute.v1.HealthCheckService.region
-	Region *string `json:"region,omitempty"`
-
-	// [Output Only] Server-defined URL for the resource.
-	// +kcc:proto:field=google.cloud.compute.v1.HealthCheckService.self_link
-	SelfLink *string `json:"selfLink,omitempty"`
 }
 */
 
@@ -2845,67 +2788,6 @@ type NetworkPerformanceConfig struct {
 	TotalEgressBandwidthTier *string `json:"totalEgressBandwidthTier,omitempty"`
 }
 */
-
-/* found existing non-generated go type with proto tag "google.cloud.compute.v1.NotificationEndpoint", skipping
-
-// +kcc:proto=google.cloud.compute.v1.NotificationEndpoint
-type NotificationEndpoint struct {
-	// [Output Only] Creation timestamp in RFC3339 text format.
-	// +kcc:proto:field=google.cloud.compute.v1.NotificationEndpoint.creation_timestamp
-	CreationTimestamp *string `json:"creationTimestamp,omitempty"`
-
-	// An optional description of this resource. Provide this property when you create the resource.
-	// +kcc:proto:field=google.cloud.compute.v1.NotificationEndpoint.description
-	Description *string `json:"description,omitempty"`
-
-	// Settings of the gRPC notification endpoint including the endpoint URL and the retry duration.
-	// +kcc:proto:field=google.cloud.compute.v1.NotificationEndpoint.grpc_settings
-	GrpcSettings *NotificationEndpointGrpcSettings `json:"grpcSettings,omitempty"`
-
-	// [Output Only] A unique identifier for this resource type. The server generates this identifier.
-	// +kcc:proto:field=google.cloud.compute.v1.NotificationEndpoint.id
-	ID *uint64 `json:"id,omitempty"`
-
-	// [Output Only] Type of the resource. Always compute#notificationEndpoint for notification endpoints.
-	// +kcc:proto:field=google.cloud.compute.v1.NotificationEndpoint.kind
-	Kind *string `json:"kind,omitempty"`
-
-	// Name of the resource. Provided by the client when the resource is created. The name must be 1-63 characters long, and comply with RFC1035. Specifically, the name must be 1-63 characters long and match the regular expression `[a-z]([-a-z0-9]*[a-z0-9])?` which means the first character must be a lowercase letter, and all following characters must be a dash, lowercase letter, or digit, except the last character, which cannot be a dash.
-	// +kcc:proto:field=google.cloud.compute.v1.NotificationEndpoint.name
-	Name *string `json:"name,omitempty"`
-
-	// [Output Only] URL of the region where the notification endpoint resides. This field applies only to the regional resource. You must specify this field as part of the HTTP request URL. It is not settable as a field in the request body.
-	// +kcc:proto:field=google.cloud.compute.v1.NotificationEndpoint.region
-	Region *string `json:"region,omitempty"`
-
-	// [Output Only] Server-defined URL for the resource.
-	// +kcc:proto:field=google.cloud.compute.v1.NotificationEndpoint.self_link
-	SelfLink *string `json:"selfLink,omitempty"`
-}
-*/
-
-// +kcc:proto=google.cloud.compute.v1.NotificationEndpointGrpcSettings
-type NotificationEndpointGrpcSettings struct {
-	// Optional. If specified, this field is used to set the authority header by the sender of notifications. See https://tools.ietf.org/html/rfc7540#section-8.1.2.3
-	// +kcc:proto:field=google.cloud.compute.v1.NotificationEndpointGrpcSettings.authority
-	Authority *string `json:"authority,omitempty"`
-
-	// Endpoint to which gRPC notifications are sent. This must be a valid gRPCLB DNS name.
-	// +kcc:proto:field=google.cloud.compute.v1.NotificationEndpointGrpcSettings.endpoint
-	Endpoint *string `json:"endpoint,omitempty"`
-
-	// Optional. If specified, this field is used to populate the "name" field in gRPC requests.
-	// +kcc:proto:field=google.cloud.compute.v1.NotificationEndpointGrpcSettings.payload_name
-	PayloadName *string `json:"payloadName,omitempty"`
-
-	// Optional. This field is used to configure how often to send a full update of all non-healthy backends. If unspecified, full updates are not sent. If specified, must be in the range between 600 seconds to 3600 seconds. Nanos are disallowed. Can only be set for regional notification endpoints.
-	// +kcc:proto:field=google.cloud.compute.v1.NotificationEndpointGrpcSettings.resend_interval
-	ResendInterval *Duration `json:"resendInterval,omitempty"`
-
-	// How much time (in seconds) is spent attempting notification retries until a successful response is received. Default is 30s. Limit is 20m (1200s). Must be a positive number.
-	// +kcc:proto:field=google.cloud.compute.v1.NotificationEndpointGrpcSettings.retry_duration_sec
-	RetryDurationSec *uint32 `json:"retryDurationSec,omitempty"`
-}
 
 /* found existing non-generated go type with proto tag "google.cloud.compute.v1.PerInstanceConfig", skipping
 
