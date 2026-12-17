@@ -33,6 +33,7 @@ import (
 	kcciamclient "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/iam/iamclient"
 	dclmetadata "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/dcl/metadata"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/dcl/schema/dclschemaloader"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/gvks/externalonlygvks"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/k8s"
 	testcontroller "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/test/controller"
 	testreconciler "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/test/controller/reconciler"
@@ -49,6 +50,7 @@ import (
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"sigs.k8s.io/controller-runtime/pkg/manager"
 	"sigs.k8s.io/controller-runtime/pkg/reconcile"
+	"sigs.k8s.io/yaml"
 )
 
 func init() {
@@ -139,7 +141,7 @@ func TestAllGetSetDeletePolicyWithExternalOnlyRef(t *testing.T) {
 
 	testName := getCurrentFuncName()
 	shouldRun := func(fixture resourcefixture.ResourceFixture, mgr manager.Manager) bool {
-		return shouldRunBasedOnRunAndSkipRegexes(testName, fixture) && fixture.Type == resourcefixture.IAMExternalOnlyRef && fixture.GVK.Kind == "IAMPolicy"
+		return shouldRunBasedOnRunAndSkipRegexes(testName, fixture) && isIAMExternalOnlyRef(t, fixture) && fixture.GVK.Kind == "IAMPolicy"
 	}
 	testCaseFunc := func(ctx context.Context, t *testing.T, testContext testrunner.TestContext, sysContext testrunner.SystemContext) {
 		iamClient := testiam.NewIAMClient(sysContext)
@@ -477,7 +479,7 @@ func TestAllGetSetDeletePolicyMemberWithExternalOnlyRef(t *testing.T) {
 
 	testName := getCurrentFuncName()
 	shouldRun := func(fixture resourcefixture.ResourceFixture, mgr manager.Manager) bool {
-		return shouldRunBasedOnRunAndSkipRegexes(testName, fixture) && fixture.Type == resourcefixture.IAMExternalOnlyRef && fixture.GVK.Kind == "IAMPolicyMember"
+		return shouldRunBasedOnRunAndSkipRegexes(testName, fixture) && isIAMExternalOnlyRef(t, fixture) && fixture.GVK.Kind == "IAMPolicyMember"
 	}
 	testCaseFunc := func(ctx context.Context, t *testing.T, testContext testrunner.TestContext, sysContext testrunner.SystemContext) {
 		iamClient := testiam.NewIAMClient(sysContext)
@@ -495,7 +497,7 @@ func TestAllGetSetDeletePolicyMemberWithMemberReference(t *testing.T) {
 
 	testName := getCurrentFuncName()
 	shouldRun := func(fixture resourcefixture.ResourceFixture, mgr manager.Manager) bool {
-		return shouldRunBasedOnRunAndSkipRegexes(testName, fixture) && fixture.Type == resourcefixture.IAMMemberReferences
+		return shouldRunBasedOnRunAndSkipRegexes(testName, fixture) && isIAMMemberFromReferences(fixture)
 	}
 	testCaseFunc := func(ctx context.Context, t *testing.T, testContext testrunner.TestContext, sysContext testrunner.SystemContext) {
 		iamClient := testiam.NewIAMClient(sysContext)
@@ -912,4 +914,36 @@ func isNotFoundError(err error) bool {
 
 func TestMain(m *testing.M) {
 	testmain.ForIntegrationTests(m, &mgr)
+}
+
+// isIAMExternalOnlyRef reports whether fixture is an IAM fixture (testdata/iampolicies) whose
+// resourceRef points to a kind that can only be referenced with `external`
+// (e.g. Organization, BillingAccount).
+func isIAMExternalOnlyRef(t *testing.T, fixture resourcefixture.ResourceFixture) bool {
+	if fixture.Type != resourcefixture.IAMPolicies {
+		return false
+	}
+	u := fixtureCreateObject(t, fixture)
+	apiVersion, _, _ := unstructured.NestedString(u.Object, "spec", "resourceRef", "apiVersion")
+	kind, _, _ := unstructured.NestedString(u.Object, "spec", "resourceRef", "kind")
+	ref := &unstructured.Unstructured{}
+	ref.SetAPIVersion(apiVersion)
+	ref.SetKind(kind)
+	return externalonlygvks.IsExternalOnlyGVK(ref.GroupVersionKind())
+}
+
+// isIAMMemberFromReferences reports whether fixture is one of the
+// IAMPolicyMember memberFrom fixtures under
+// testdata/iampolicies/iampolicymember/memberfrom/ (formerly
+// testdata/iammemberreferences/).
+func isIAMMemberFromReferences(fixture resourcefixture.ResourceFixture) bool {
+	return strings.HasPrefix(fixture.TestKey, "iampolicies/iampolicymember/memberfrom/")
+}
+
+func fixtureCreateObject(t *testing.T, fixture resourcefixture.ResourceFixture) *unstructured.Unstructured {
+	u := &unstructured.Unstructured{}
+	if err := yaml.Unmarshal(fixture.Create, u); err != nil {
+		t.Fatalf("error parsing create.yaml of %s: %v", fixture.TestKey, err)
+	}
+	return u
 }

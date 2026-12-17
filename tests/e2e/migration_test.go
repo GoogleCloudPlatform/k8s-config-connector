@@ -72,19 +72,12 @@ func TestMigrationToDirect(t *testing.T) {
 
 	t.Run("fixtures", func(t *testing.T) {
 		// Load all fixtures using the same filters as TestAllInSeries
-		lightFilter := func(name string, testType resourcefixture.TestType) bool {
-			return !strings.Contains(name, "iam-bigqueryconnectionconnectionref") &&
-				!strings.Contains(name, "iam-logsinkref") &&
-				!strings.Contains(name, "iam-serviceaccountref") &&
-				!strings.Contains(name, "iam-serviceidentityref") &&
-				!strings.Contains(name, "iam-sqlinstanceref")
-		}
 		pathFilter := func(path string) bool {
-			// IAM fixtures under testdata/iam/ run in TestIAM_AllInSeries.
-			return !strings.Contains(path, "testdata/iam/")
+			// IAM policy fixtures under testdata/iampolicies/ run in TestIAMPolicies_AllInSeries.
+			return !strings.Contains(path, "testdata/iampolicies/")
 		}
 
-		fixtures := resourcefixture.LoadWithPathFilter(t, pathFilter, lightFilter, nil)
+		fixtures := resourcefixture.LoadWithPathFilter(t, pathFilter, nil, nil)
 		for _, fixture := range fixtures {
 			fixture := fixture
 			group := fixture.GVK.Group

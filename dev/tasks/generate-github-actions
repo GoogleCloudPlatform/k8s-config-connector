@@ -400,6 +400,43 @@ EOF
         continue
     fi
 
+    # IAM policy fixtures (IAMPolicy, IAMPartialPolicy, IAMPolicyMember under
+    # pkg/test/resourcefixture/testdata/iampolicies, not testdata/basic/iam) run in
+    # TestIAMPolicies_AllInSeries. Like
+    # tests-e2e-direct-iam, they only run when the plan touches the iam group.
+    if [[ "${name}" == "tests-e2e-iam-policies" ]]; then
+        static_jobs_array+=("tests-e2e-iam-policies")
+cat >> ${REPO_ROOT}/.github/workflows/ci-presubmit.yaml <<EOF
+
+  tests-e2e-iam-policies:
+    runs-on: ubuntu-latest
+    needs: [plan-tests, prepare-test-matrix]
+    if: \${{ github.event.action != 'destroyed' && needs.plan-tests.outputs.run_direct_iam == 'true' }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Download prebuilt test binaries
+        uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16 # v4.1.8
+        with:
+          name: prebuilt-test-binaries
+          path: bin/
+      - name: Make binaries executable
+        run: chmod -R +x bin/ || true
+      - name: "Run IAM policy fixture tests"
+        run: |
+          ./dev/ci/presubmits/tests-e2e-iam-policies
+        env:
+          ARTIFACTS: /tmp/artifacts
+      - name: "Upload artifacts"
+        uses: actions/upload-artifact@4cec3d8aa04e39d1a68397de0c4cd6fb9dce8ec1 # v4.6.1
+        if: \${{ !cancelled() }}
+        with:
+          name: artifacts-tests-e2e-iam-policies
+          path: /tmp/artifacts/
+EOF
+        continue
+    fi
+
     if [[ "${name}" == "unit-tests" ]]; then
         matrix_specs_array+=("unit-tests-:1")
 cat >> ${REPO_ROOT}/.github/workflows/ci-presubmit.yaml <<EOF
