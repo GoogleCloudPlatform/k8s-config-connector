@@ -167,6 +167,10 @@ if [[ -n "${ONLY_TEST_APIGROUPS:-}" ]]; then
   echo "Running tests with ONLY_TEST_APIGROUPS=${ONLY_TEST_APIGROUPS:-}"
 fi
 
+if [[ -n "${IAM_TARGET_APIGROUPS:-}" ]]; then
+  echo "Running tests with IAM_TARGET_APIGROUPS=${IAM_TARGET_APIGROUPS:-}"
+fi
+
 run_e2e_tests() {
   GOLDEN_REQUEST_CHECKS=1 \
   GOLDEN_OBJECT_CHECKS=1 \

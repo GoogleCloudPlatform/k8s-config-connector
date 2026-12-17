@@ -39,6 +39,12 @@ export TEST_TIMEOUT=15m
 # TODO: generate _http_mock.log for the remaining IAM fixtures and drop this.
 export SKIP_FIXTURES_WITHOUT_HTTP_MOCK_LOG=true
 
+TARGET_GROUPS="${1:-${IAM_TARGET_GROUPS:-${IAM_TARGET_APIGROUPS:-}}}"
+if [[ -n "${TARGET_GROUPS}" && "${TARGET_GROUPS}" != "all" ]]; then
+  export IAM_TARGET_APIGROUPS="${TARGET_GROUPS}"
+  echo "Filtering IAM fixtures by target API group(s): ${IAM_TARGET_APIGROUPS}"
+fi
+
 if [[ -z "${PREBUILT_TEST_BINARY:-}" ]]; then
   if [[ -f "${REPO_ROOT}/bin/tests-e2e" ]]; then
     export PREBUILT_TEST_BINARY="${REPO_ROOT}/bin/tests-e2e"

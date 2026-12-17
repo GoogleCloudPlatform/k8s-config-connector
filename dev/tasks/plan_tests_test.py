@@ -115,6 +115,15 @@ FILES = {
     # Fixtures outside testdata/basic are attributed via create.yaml.
     "pkg/test/resourcefixture/testdata/labels/kmskeyring-labels/create.yaml":
         "apiVersion: kms.cnrm.cloud.google.com/v1beta1\nkind: KMSKeyRing\n",
+    # IAM policy fixture whose target kind belongs to kms.
+    "pkg/test/resourcefixture/testdata/iampolicies/iampartialpolicy/resources/kmskeyring/create.yaml": '''
+        apiVersion: iam.cnrm.cloud.google.com/v1beta1
+        kind: IAMPartialPolicy
+        spec:
+          resourceRef:
+            apiVersion: kms.cnrm.cloud.google.com/v1beta1
+            kind: KMSKeyRing
+    ''',
     "mockgcp/mockkms/service.go": "package mockkms\n",
     "mockgcp/common/common.go": "package common\n",
 }
@@ -205,6 +214,44 @@ class PlanTestsTest(unittest.TestCase):
         plan = self.plan(["pkg/test/resourcefixture/testdata/basic/kms/v1beta1/x/create.yaml"])
         self.assertEqual(plan["samples"], ["kms"])
         self.assertFalse(plan["run_direct_iam"])
+        self.assertEqual(plan["iam_target_groups"], ["kms"])
+
+    def test_iam_policy_fixtures_target_service_scoped(self):
+        # kms has an IAM policy fixture, so changing kms only runs its IAM policy fixtures.
+        plan = self.plan(["apis/kms/v1beta1/types.go"])
+        self.assertEqual(plan["scope"], "scoped", plan["reason"])
+        self.assertEqual(plan["iam_target_groups"], ["kms"])
+        outputs = pt.plan_outputs(plan)
+        self.assertEqual(outputs["iam_target_groups"], "kms")
+        self.assertEqual(outputs["has_iam_policies"], "true")
+        self.assertEqual(outputs["needs_prebuild"], "true")
+
+    def test_iam_policy_fixtures_no_overlap_skipped(self):
+        # vectorsearch has no IAM policy fixtures; the IAM policies job is skipped.
+        plan = self.plan(["pkg/controller/direct/vectorsearch/controller.go"])
+        self.assertEqual(plan["scope"], "scoped", plan["reason"])
+        self.assertEqual(plan["iam_target_groups"], [])
+        outputs = pt.plan_outputs(plan)
+        self.assertEqual(outputs["iam_target_groups"], "")
+        self.assertEqual(outputs["has_iam_policies"], "false")
+
+    def test_iam_policy_fixture_change_runs_all_iam_fixtures(self):
+        # A change under testdata/iampolicies/ affects the iam group, running all IAM fixtures.
+        plan = self.plan(["pkg/test/resourcefixture/testdata/iampolicies/iampartialpolicy/resources/kmskeyring/create.yaml"])
+        self.assertEqual(plan["scope"], "scoped", plan["reason"])
+        self.assertTrue(plan["run_direct_iam"])
+        self.assertEqual(plan["iam_target_groups"], ["all"])
+        outputs = pt.plan_outputs(plan)
+        self.assertEqual(outputs["iam_target_groups"], "all")
+        self.assertEqual(outputs["has_iam_policies"], "true")
+
+    def test_full_plan_runs_all_iam_fixtures(self):
+        plan = self.plan(["README.md"], event="push")
+        self.assertFull(plan, "push")
+        self.assertEqual(plan["iam_target_groups"], ["all"])
+        outputs = pt.plan_outputs(plan)
+        self.assertEqual(outputs["iam_target_groups"], "all")
+        self.assertEqual(outputs["has_iam_policies"], "true")
 
     def test_fixture_outside_basic_uses_create_yaml(self):
         plan = self.plan(["pkg/test/resourcefixture/testdata/labels/kmskeyring-labels/create.yaml"])

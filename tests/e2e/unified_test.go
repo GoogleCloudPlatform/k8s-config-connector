@@ -1375,6 +1375,20 @@ func testIAMPoliciesInSeries(t *testing.T, options ScenarioOptions) {
 			fixture := fixture
 			group := fixture.GVK.Group
 
+			targetFilter := os.Getenv("IAM_TARGET_APIGROUPS")
+			if targetFilter == "" {
+				targetFilter = os.Getenv("IAM_TARGET_GROUPS")
+			}
+			if targetFilter != "" && targetFilter != "all" {
+				targetGroup, err := iamTargetAPIGroup(fixture)
+				if err != nil {
+					t.Fatalf("failed to determine IAM target group for %s: %v", fixture.TestKey, err)
+				}
+				if !matchesIAMTargetGroup(targetGroup, targetFilter) {
+					continue
+				}
+			}
+
 			skipTestReason := ""
 
 			if s := os.Getenv("SKIP_TEST_APIGROUP"); s != "" {
@@ -1443,6 +1457,43 @@ func testIAMPoliciesInSeries(t *testing.T, options ScenarioOptions) {
 			})
 		}
 	})
+}
+
+func iamTargetAPIGroup(fixture resourcefixture.ResourceFixture) (string, error) {
+	var u unstructured.Unstructured
+	if err := yaml.Unmarshal(fixture.Create, &u); err != nil {
+		return "", fmt.Errorf("parsing create.yaml: %w", err)
+	}
+	apiVersion, found, err := unstructured.NestedString(u.Object, "spec", "resourceRef", "apiVersion")
+	if err != nil {
+		return "", fmt.Errorf("reading spec.resourceRef.apiVersion: %w", err)
+	}
+	if !found || apiVersion == "" {
+		return "", fmt.Errorf("spec.resourceRef.apiVersion not found or empty")
+	}
+	gv, err := schema.ParseGroupVersion(apiVersion)
+	if err != nil {
+		return "", fmt.Errorf("parsing apiVersion %q: %w", apiVersion, err)
+	}
+	return gv.Group, nil
+}
+
+func matchesIAMTargetGroup(targetGroup string, filter string) bool {
+	if filter == "" || filter == "all" {
+		return true
+	}
+	targetService := strings.TrimSuffix(targetGroup, ".cnrm.cloud.google.com")
+	for _, entry := range strings.Split(filter, ",") {
+		entry = strings.TrimSpace(entry)
+		if entry == "" {
+			continue
+		}
+		entryService := strings.TrimSuffix(entry, ".cnrm.cloud.google.com")
+		if entry == targetGroup || entry == targetService || entryService == targetGroup || entryService == targetService {
+			return true
+		}
+	}
+	return false
 }
 
 func buildControllerOverrides(t *testing.T, scenario create.CreateDeleteTestOptions, options ScenarioOptions) map[string]k8scontrollertype.ReconcilerType {
