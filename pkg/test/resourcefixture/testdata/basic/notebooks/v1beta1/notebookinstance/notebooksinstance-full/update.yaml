@@ -26,7 +26,7 @@ spec:
   instanceOwners: 
     - ${projectNumber}-compute@developer.gserviceaccount.com
   kmsKeyRef:
-    external: "projects/${projectId}/locations/us-central1/keyRings/notebookinstance-dep/cryptoKeys/notebookinstance-dep"
+    external: "projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-${uniqueId}"
   installGpuDriver: true
   bootDiskType: PD_SSD
   bootDiskSizeGB: 100
@@ -42,12 +42,12 @@ spec:
   noPublicIP: true
   noProxyAccess: true
   networkRef:
-    name: notebookinstance-dep
+    name: computenetwork-${uniqueId}
   subnetRef:
-    name: notebookinstance-dep1
+    name: computesubnetwork-${uniqueId}
   nicType: UNSPECIFIED_NIC_TYPE
   serviceAccountRef:
-    name: notebookinstance-dep
+    name: iamsa-${uniqueId}
   serviceAccountScopes:
     - https://www.googleapis.com/auth/devstorage.read_only
     - https://www.googleapis.com/auth/logging.write
