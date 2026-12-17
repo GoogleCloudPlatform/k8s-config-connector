@@ -497,6 +497,9 @@ func TestDiffer_Compute_GoldenObjectRetainsValue(t *testing.T) {
 	if !IsClientSideKRMField("spec.resourceID") {
 		t.Errorf("expected IsClientSideKRMField(spec.resourceID) = true")
 	}
+	if !IsClientSideKRMField("spec.forceDelete") {
+		t.Errorf("expected IsClientSideKRMField(spec.forceDelete) = true")
+	}
 }
 
 func TestRefKeysMatchAndLookup(t *testing.T) {

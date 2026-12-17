@@ -13,6 +13,7 @@ spec:
   eligibleUsers:
   - principals:
     - serviceAccount:gsa-2-${uniqueId}@${projectId}.iam.gserviceaccount.com
+  forceDelete: true
   location: global
   maxRequestDuration: 1h0m0s
   privilegedAccess:
