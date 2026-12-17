@@ -34,6 +34,8 @@ if [[ -z "${SKIP_GENERATE_PROTOS:-}" ]]; then
 fi
 
 # Hand-coded KRM types: generate-types is not applicable because IdentityPlatform has no proto definition in googleapis.
+# - IdentityPlatformDefaultSupportedIDPConfig
+# - IdentityPlatformInboundSAMLConfig
 
 cd ${REPO_ROOT}
 if [[ -z "${SKIP_GENERATE_CRDS:-}" ]]; then
