@@ -124,7 +124,20 @@ go run . --file ${REPO_ROOT}/mockgcp/third_party/googleapis/google/cloud/sql/v1b
 
   // The status of the user's IAM authentication.
 
-  optional string iam_status = 16;
+  optional string iam_status = 14;
+
+  // Optional. Role memberships of the user
+  repeated string database_roles = 15;
+
+EOF
+
+go run . --file ${REPO_ROOT}/mockgcp/third_party/googleapis/google/cloud/sql/v1beta4/cloud_sql_users.proto --message SqlUsersUpdateRequest --mode append <<EOF
+
+  // Optional. List of database roles to grant to the user.
+  repeated string database_roles = 5;
+
+  // Optional. Specifies whether to revoke existing roles.
+  optional bool revoke_existing_roles = 6;
 
 EOF
 

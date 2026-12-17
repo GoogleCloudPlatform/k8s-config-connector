@@ -185,6 +185,10 @@ cp ${REPO_ROOT}/mockgcp/apis/google/firestore/admin/v1/* google/firestore/admin/
 mkdir -p google/bigtable/admin/v2
 cp ${REPO_ROOT}/mockgcp/apis/google/bigtable/admin/v2/* google/bigtable/admin/v2/
 
+# Overwrite sql v1beta4 protos with the updated version that has database_roles
+mkdir -p google/cloud/sql/v1beta4
+cp ${REPO_ROOT}/mockgcp/apis/google/cloud/sql/v1beta4/* google/cloud/sql/v1beta4/
+
 # Patch monitoring dashboard metrics.proto to include OpsAnalyticsQuery
 sed -i '/string prometheus_query = 6;/a \ \ \ \ // A query used to fetch time series with SQL.\n    OpsAnalyticsQuery ops_analytics_query = 8;' google/monitoring/dashboard/v1/metrics.proto
 cat >> google/monitoring/dashboard/v1/metrics.proto <<EOF

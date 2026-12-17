@@ -452,7 +452,7 @@ func ShouldTestRereconiliation(t *testing.T, testName string, primaryResource *u
 	case schema.GroupKind{Group: "sql.cnrm.cloud.google.com", Kind: "SQLUser"}:
 		// Enable re-reconciliation for new test cases; keep old test cases
 		// untouched until we verify they work.
-		if strings.HasPrefix(testName, "sqluser-iam-group") {
+		if strings.HasPrefix(testName, "sqluser-iam-group") || strings.HasPrefix(testName, "sqluser-databaseroles") {
 			return true
 		} else {
 			return false
