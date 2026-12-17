@@ -193,6 +193,11 @@ spec:
                       resource.
                     type: string
                 type: object
+              forceDelete:
+                description: Optional. If set to true, any child grant under this
+                  entitlement is also deleted. (Otherwise, the request only works
+                  if the entitlement has no child grant.)
+                type: boolean
               location:
                 description: Immutable. Location of the resource.
                 type: string
@@ -557,6 +562,11 @@ spec:
                       resource.
                     type: string
                 type: object
+              forceDelete:
+                description: Optional. If set to true, any child grant under this
+                  entitlement is also deleted. (Otherwise, the request only works
+                  if the entitlement has no child grant.)
+                type: boolean
               location:
                 description: Immutable. Location of the resource.
                 type: string

@@ -81,6 +81,12 @@ type PrivilegedAccessManagerEntitlementSpec struct {
 	// Optional. Additional email addresses to be notified based on actions taken.
 	// +optional
 	AdditionalNotificationTargets *AdditionalNotificationTargets `json:"additionalNotificationTargets,omitempty"`
+
+	// Optional. If set to true, any child grant under this entitlement is also
+	// deleted. (Otherwise, the request only works if the entitlement has no child
+	// grant.)
+	// +optional
+	ForceDelete *bool `json:"forceDelete,omitempty"`
 }
 
 // PrivilegedAccessManagerEntitlementStatus defines the config connector machine

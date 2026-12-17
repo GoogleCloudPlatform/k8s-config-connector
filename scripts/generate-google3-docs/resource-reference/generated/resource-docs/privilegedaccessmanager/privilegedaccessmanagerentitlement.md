@@ -84,6 +84,7 @@ folderRef:
   external: string
   name: string
   namespace: string
+forceDelete: boolean
 location: string
 maxRequestDuration: string
 organizationRef:
@@ -359,6 +360,16 @@ resourceID: string
         <td>
             <p><code class="apitype">string</code></p>
             <p>The 'namespace' field of a 'Folder' resource. If unset, the namespace is defaulted to the namespace of the referencer resource.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>forceDelete</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">boolean</code></p>
+            <p>Optional. If set to true, any child grant under this entitlement is also deleted. (Otherwise, the request only works if the entitlement has no child grant.)</p>
         </td>
     </tr>
     <tr>

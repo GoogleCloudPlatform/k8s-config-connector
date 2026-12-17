@@ -1182,7 +1182,7 @@ func lastMeaningfulPathSegment(path string) string {
 // IsClientSideKRMField returns true if path is a KCC-internal policy field not sent to GCP APIs.
 func IsClientSideKRMField(path string) bool {
 	switch path {
-	case "spec.deletionPolicy", "spec.skipDelete", "spec.retainOnDelete", "spec.managementPolicy", "spec.resourceID":
+	case "spec.deletionPolicy", "spec.skipDelete", "spec.retainOnDelete", "spec.managementPolicy", "spec.resourceID", "spec.forceDelete":
 		return true
 	}
 	return false
