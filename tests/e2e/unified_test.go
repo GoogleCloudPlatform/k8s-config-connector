@@ -1369,7 +1369,12 @@ func testIAMPoliciesInSeries(t *testing.T, options ScenarioOptions) {
 				!strings.Contains(path, "folder") &&
 				!strings.Contains(path, "iamserviceaccount") &&
 				!strings.Contains(path, "servicedirectoryservice") &&
-				!strings.Contains(path, "spannerdatabase")
+				!strings.Contains(path, "spannerdatabase") &&
+				// todo kcc team: recording needs organization- and billing-level permissions in the test environment (issue #18669)
+				!strings.Contains(path, "accesscontextmanageraccesspolicy") &&
+				!strings.Contains(path, "iamworkforcepool") &&
+				!strings.Contains(path, "resources/billingaccount") &&
+				!strings.Contains(path, "resources/organization")
 		}, nil, nil)
 		for _, fixture := range fixtures {
 			fixture := fixture
