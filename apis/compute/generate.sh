@@ -347,6 +347,12 @@ ${CONTROLLERBUILDER} generate-types \
   --resource ComputeServiceAttachment:ServiceAttachment \
   --include-skipped-output
 
+${CONTROLLERBUILDER} generate-identity \
+  --service google.cloud.compute.v1 \
+  --api-version compute.cnrm.cloud.google.com/v1beta1 \
+  --resource ComputeRegionNetworkEndpointGroup:NetworkEndpointGroup \
+  --pattern ComputeRegionNetworkEndpointGroup="projects/{project}/regions/{region}/networkEndpointGroups/{networkEndpointGroup}"
+
 ${CONTROLLERBUILDER} generate-mapper \
   --multiversion \
   --service google.cloud.compute.v1 \
