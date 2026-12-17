@@ -182,6 +182,52 @@ func TestValuesCompatible(t *testing.T) {
 			diffPath: "spec.pscInstanceConfig.pscInterfaceConfigs",
 			want:     false,
 		},
+		{
+			name: "slice of structs with nested Ref matching proto Name field",
+			foundVal: []any{
+				map[string]any{
+					"id":       "east4-replica",
+					"location": "us-east4",
+					"replicaOptions": map[string]any{
+						"defaultKmsKeyName": "projects/${projectId}/locations/us-east4/keyRings/r/cryptoKeys/k-${uniqueId}",
+					},
+				},
+			},
+			expectedVal: []any{
+				map[string]any{
+					"id":       "east4-replica",
+					"location": "us-east4",
+					"replicaOptions": map[string]any{
+						"defaultKMSKeyRef": map[string]any{"name": "k-${uniqueId}"},
+					},
+				},
+			},
+			createVal: nil,
+			diffPath:  "spec.replicas",
+			want:      true,
+		},
+		{
+			name: "slice of structs with write-only replicaOptions omitted in GET response",
+			foundVal: []any{
+				map[string]any{
+					"id":           "east4-replica",
+					"location":     "us-east4",
+					"replicaState": "SECONDARY",
+				},
+			},
+			expectedVal: []any{
+				map[string]any{
+					"id":       "east4-replica",
+					"location": "us-east4",
+					"replicaOptions": map[string]any{
+						"defaultKMSKeyRef": map[string]any{"name": "k-${uniqueId}"},
+					},
+				},
+			},
+			createVal: nil,
+			diffPath:  "spec.replicas",
+			want:      true,
+		},
 	}
 
 	for _, tc := range tests {

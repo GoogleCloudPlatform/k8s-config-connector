@@ -589,7 +589,8 @@ func isWriteOnlyFieldPath(diffPath string, expectedVal any) bool {
 		strings.HasSuffix(leaf, "secret") ||
 		strings.HasSuffix(leaf, "secretkey") ||
 		strings.HasSuffix(leaf, "apikey") ||
-		strings.HasSuffix(leaf, "token")
+		strings.HasSuffix(leaf, "token") ||
+		strings.HasSuffix(leaf, "replicaoptions")
 }
 
 func isRedactedOrEmptySecretValue(v any) bool {
@@ -736,6 +737,18 @@ func jsonContainsExpected(actual, expected any) bool {
 			if !exists && strings.HasSuffix(k, "Ref") {
 				stripped := normalizeKey(strings.TrimSuffix(k, "Ref"))
 				aVal, exists = aNorm[stripped]
+				if !exists {
+					aVal, exists = aNorm[stripped+"name"]
+				}
+				if !exists {
+					for ak, av := range aNorm {
+						if refKeysMatch(nk, ak) {
+							aVal = av
+							exists = true
+							break
+						}
+					}
+				}
 			}
 			if !exists && strings.HasSuffix(nk, "s") {
 				aVal, exists = aNorm[strings.TrimSuffix(nk, "s")]
@@ -744,7 +757,7 @@ func jsonContainsExpected(actual, expected any) bool {
 				aVal, exists = aNorm[nk+"s"]
 			}
 			if !exists {
-				if isOmissibleEmptyCollection(eVal) || isZeroOrEmptyValue(eVal) {
+				if isOmissibleEmptyCollection(eVal) || isZeroOrEmptyValue(eVal) || isWriteOnlyFieldPath(k, eVal) {
 					continue
 				}
 				return false

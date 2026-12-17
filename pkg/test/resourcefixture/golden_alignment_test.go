@@ -470,6 +470,28 @@ func compareGroupedLogs(t *testing.T, realGrouped, mockGrouped pathMethodEvents)
 				}
 			}
 
+			// In real GCP, BigQuery replicas briefly keep replicaState="BACKFILLING" while background
+			// replica backfill runs. Filter those transient GET responses once a settled response
+			// (with no BACKFILLING replicas) is present so real and mock polling align.
+			if method == "GET" && strings.Contains(t.Name(), "/bigquerydataset/") && strings.Contains(path, "/datasets/") {
+				hasSettled := false
+				for _, ev := range realEvs {
+					if !strings.Contains(ev.ResponseBody, `"BACKFILLING"`) {
+						hasSettled = true
+						break
+					}
+				}
+				if hasSettled {
+					var filteredReal []httpEvent
+					for _, ev := range realEvs {
+						if !strings.Contains(ev.ResponseBody, `"BACKFILLING"`) {
+							filteredReal = append(filteredReal, ev)
+						}
+					}
+					realEvs = filteredReal
+				}
+			}
+
 			// During AlloyDB's post-LRO reconciling window on real GCP, immediate PATCH requests return
 			// transient 409 Conflict until background operations finish. Filter those retried 409s
 			// when a subsequent non-409 PATCH succeeds.
@@ -867,6 +889,19 @@ func normalizeRepresentation(obj interface{}) interface{} {
 			}
 			// BigQuery Table: policyMember is returned by real GCP but not in current bigquerypb.Table protobuf
 			delete(v, "policyMember")
+		}
+		// BigQuery Dataset: backfillCompletionTime and intermediate BACKFILLING state on replicas are timing-dependent fields updated asynchronously by BigQuery
+		if v["kind"] == "bigquery#dataset" {
+			if reps, ok := v["replicas"].([]interface{}); ok {
+				for _, rep := range reps {
+					if rm, ok := rep.(map[string]interface{}); ok {
+						delete(rm, "backfillCompletionTime")
+						if rm["replicaState"] == "BACKFILLING" {
+							rm["replicaState"] = "SECONDARY"
+						}
+					}
+				}
+			}
 		}
 		// SecuritycenterEventThreatDetectionCustomModule: cloudProvider is returned by real GCP but not in current securitycenterpb.EventThreatDetectionCustomModule protobuf
 		delete(v, "cloudProvider")
