@@ -198,7 +198,6 @@ func FirestoreDatabaseObservedState_v1beta1_FromProto(mapCtx *direct.MapContext,
 	// MISSING: Tags
 	// MISSING: FreeTier
 	out.Etag = direct.LazyPtr(in.GetEtag())
-	// MISSING: DatabaseEdition
 	return out
 }
 func FirestoreDatabaseObservedState_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmfirestorev1beta1.FirestoreDatabaseObservedState) *pb.Database {
@@ -220,7 +219,6 @@ func FirestoreDatabaseObservedState_v1beta1_ToProto(mapCtx *direct.MapContext, i
 	// MISSING: Tags
 	// MISSING: FreeTier
 	out.Etag = direct.ValueOf(in.Etag)
-	// MISSING: DatabaseEdition
 	return out
 }
 func FirestoreDatabaseSpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Database) *krmfirestorev1beta1.FirestoreDatabaseSpec {
@@ -241,7 +239,10 @@ func FirestoreDatabaseSpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.D
 	// MISSING: SourceInfo
 	// MISSING: Tags
 	// MISSING: FreeTier
-	// MISSING: DatabaseEdition
+	out.DatabaseEdition = direct.Enum_FromProto(mapCtx, in.GetDatabaseEdition())
+	out.RealtimeUpdatesMode = direct.Enum_FromProto(mapCtx, in.GetRealtimeUpdatesMode())
+	out.FirestoreDataAccessMode = direct.Enum_FromProto(mapCtx, in.GetFirestoreDataAccessMode())
+	out.MongodbCompatibleDataAccessMode = direct.Enum_FromProto(mapCtx, in.GetMongodbCompatibleDataAccessMode())
 	return out
 }
 func FirestoreDatabaseSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmfirestorev1beta1.FirestoreDatabaseSpec) *pb.Database {
@@ -262,7 +263,10 @@ func FirestoreDatabaseSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmfir
 	// MISSING: SourceInfo
 	// MISSING: Tags
 	// MISSING: FreeTier
-	// MISSING: DatabaseEdition
+	out.DatabaseEdition = direct.Enum_ToProto[pb.Database_DatabaseEdition](mapCtx, in.DatabaseEdition)
+	out.RealtimeUpdatesMode = direct.Enum_ToProto[pb.RealtimeUpdatesMode](mapCtx, in.RealtimeUpdatesMode)
+	out.FirestoreDataAccessMode = direct.Enum_ToProto[pb.Database_DataAccessMode](mapCtx, in.FirestoreDataAccessMode)
+	out.MongodbCompatibleDataAccessMode = direct.Enum_ToProto[pb.Database_DataAccessMode](mapCtx, in.MongodbCompatibleDataAccessMode)
 	return out
 }
 func FirestoreDocumentObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *firestorepb.Document) *krmfirestorev1alpha1.FirestoreDocumentObservedState {

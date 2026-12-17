@@ -94,3 +94,79 @@ func TestFirestoreDatabaseAppEngineIntegrationModeMapping(t *testing.T) {
 		t.Errorf("appEngineIntegrationMode mapped from proto as %v, want %q", spec.AppEngineIntegrationMode, appEngineIntegrationMode)
 	}
 }
+
+func TestFirestoreDatabaseNewFieldsMapping(t *testing.T) {
+	edition := "ENTERPRISE"
+	firestoreAccess := "DATA_ACCESS_MODE_DISABLED"
+	mongodbAccess := "DATA_ACCESS_MODE_ENABLED"
+	realtimeMode := "REALTIME_UPDATES_MODE_DISABLED"
+
+	spec := &krm.FirestoreDatabaseSpec{
+		DatabaseEdition:                 &edition,
+		FirestoreDataAccessMode:         &firestoreAccess,
+		MongodbCompatibleDataAccessMode: &mongodbAccess,
+		RealtimeUpdatesMode:             &realtimeMode,
+	}
+
+	mapCtx := &direct.MapContext{}
+	proto := FirestoreDatabaseSpec_v1beta1_ToProto(mapCtx, spec)
+	if err := mapCtx.Err(); err != nil {
+		t.Fatalf("mapping spec to proto: %v", err)
+	}
+
+	if got, want := proto.GetDatabaseEdition(), pb.Database_ENTERPRISE; got != want {
+		t.Errorf("databaseEdition = %v, want %v", got, want)
+	}
+	if got, want := proto.GetFirestoreDataAccessMode(), pb.Database_DATA_ACCESS_MODE_DISABLED; got != want {
+		t.Errorf("firestoreDataAccessMode = %v, want %v", got, want)
+	}
+	if got, want := proto.GetMongodbCompatibleDataAccessMode(), pb.Database_DATA_ACCESS_MODE_ENABLED; got != want {
+		t.Errorf("mongodbCompatibleDataAccessMode = %v, want %v", got, want)
+	}
+	if got, want := proto.GetRealtimeUpdatesMode(), pb.RealtimeUpdatesMode_REALTIME_UPDATES_MODE_DISABLED; got != want {
+		t.Errorf("realtimeUpdatesMode = %v, want %v", got, want)
+	}
+
+	// Round-trip back from proto to spec
+	mapCtx = &direct.MapContext{}
+	outSpec := FirestoreDatabaseSpec_v1beta1_FromProto(mapCtx, proto)
+	if err := mapCtx.Err(); err != nil {
+		t.Fatalf("mapping proto to spec: %v", err)
+	}
+	if outSpec.DatabaseEdition == nil || *outSpec.DatabaseEdition != edition {
+		t.Errorf("roundtrip DatabaseEdition = %v, want %v", outSpec.DatabaseEdition, edition)
+	}
+	if outSpec.FirestoreDataAccessMode == nil || *outSpec.FirestoreDataAccessMode != firestoreAccess {
+		t.Errorf("roundtrip FirestoreDataAccessMode = %v, want %v", outSpec.FirestoreDataAccessMode, firestoreAccess)
+	}
+	if outSpec.MongodbCompatibleDataAccessMode == nil || *outSpec.MongodbCompatibleDataAccessMode != mongodbAccess {
+		t.Errorf("roundtrip MongodbCompatibleDataAccessMode = %v, want %v", outSpec.MongodbCompatibleDataAccessMode, mongodbAccess)
+	}
+	if outSpec.RealtimeUpdatesMode == nil || *outSpec.RealtimeUpdatesMode != realtimeMode {
+		t.Errorf("roundtrip RealtimeUpdatesMode = %v, want %v", outSpec.RealtimeUpdatesMode, realtimeMode)
+	}
+}
+
+func TestFirestoreDatabaseServerSideDefaults(t *testing.T) {
+	// Standard edition defaults
+	stdProto := &pb.Database{}
+	ApplyServerSideDefaults(stdProto)
+
+	if got, want := stdProto.GetDatabaseEdition(), pb.Database_STANDARD; got != want {
+		t.Errorf("default DatabaseEdition = %v, want %v", got, want)
+	}
+	if got, want := stdProto.GetConcurrencyMode(), pb.Database_PESSIMISTIC; got != want {
+		t.Errorf("default Standard ConcurrencyMode = %v, want %v", got, want)
+	}
+	if got, want := stdProto.GetAppEngineIntegrationMode(), pb.Database_DISABLED; got != want {
+		t.Errorf("default AppEngineIntegrationMode = %v, want %v", got, want)
+	}
+
+	// Enterprise edition defaults
+	entProto := &pb.Database{DatabaseEdition: pb.Database_ENTERPRISE}
+	ApplyServerSideDefaults(entProto)
+
+	if got, want := entProto.GetConcurrencyMode(), pb.Database_OPTIMISTIC; got != want {
+		t.Errorf("default Enterprise ConcurrencyMode = %v, want %v", got, want)
+	}
+}
