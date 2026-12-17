@@ -24,6 +24,8 @@ spec:
   settings:
     tier: db-perf-optimized-N-2
     edition: ENTERPRISE_PLUS
+    locationPreference:
+      zone: us-central1-a
     backupConfiguration:
       enabled: true
       binaryLogEnabled: true

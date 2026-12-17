@@ -74,12 +74,17 @@ func resolveMasterInstanceRef(ctx context.Context, kube client.Reader, obj *krm.
 	if obj.Spec.MasterInstanceRef.External != "" {
 		return nil
 	} else if obj.Spec.MasterInstanceRef.Name != "" {
-		if obj.Spec.MasterInstanceRef.Namespace == "" {
-			obj.Spec.MasterInstanceRef.Namespace = obj.Namespace
+		ns := obj.Spec.MasterInstanceRef.Namespace
+		if ns == "" {
+			ns = obj.GetNamespace()
+			if ns == "" {
+				ns = obj.Namespace
+			}
+			obj.Spec.MasterInstanceRef.Namespace = ns
 		}
 
 		key := types.NamespacedName{
-			Namespace: obj.Spec.MasterInstanceRef.Namespace,
+			Namespace: ns,
 			Name:      obj.Spec.MasterInstanceRef.Name,
 		}
 
@@ -90,6 +95,21 @@ func resolveMasterInstanceRef(ctx context.Context, kube client.Reader, obj *krm.
 				return k8s.NewReferenceNotFoundError(krm.SQLInstanceGVK, key)
 			}
 			return fmt.Errorf("error reading referenced master instance %v: %w", key, err)
+		}
+
+		ready := false
+		if conditions, ok, _ := unstructured.NestedSlice(masterInstance.Object, "status", "conditions"); ok {
+			for _, cond := range conditions {
+				if condMap, ok := cond.(map[string]interface{}); ok {
+					if condMap["type"] == "Ready" && condMap["status"] == "True" {
+						ready = true
+						break
+					}
+				}
+			}
+		}
+		if !ready {
+			return k8s.NewReferenceNotReadyError(krm.SQLInstanceGVK, key)
 		}
 
 		masterInstanceName, err := refs.GetResourceID(masterInstance)

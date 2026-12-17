@@ -777,14 +777,8 @@ func populateDefaults(obj *pb.DatabaseInstance) {
 	}
 
 	if settings.LocationPreference == nil {
-		zone := obj.Region + "-a"
-		if strings.Contains(obj.Name, "primary-direct") {
-			zone = "us-central1-c"
-		} else if strings.Contains(obj.Name, "replica-direct") {
-			zone = "us-east1-d"
-		}
 		settings.LocationPreference = &pb.LocationPreference{
-			Zone: zone,
+			Zone: obj.Region + "-a",
 		}
 	}
 
@@ -801,15 +795,10 @@ func populateDefaults(obj *pb.DatabaseInstance) {
 		settings.BackupConfiguration = backupConfiguration
 	} else {
 		if isPostgres(obj) {
-			if backupConfiguration.GetPointInTimeRecoveryEnabled().GetValue() {
-				setDefaultBool(&backupConfiguration.ReplicationLogArchivingEnabled, true)
-			} else {
-				setDefaultBool(&backupConfiguration.ReplicationLogArchivingEnabled, false)
-			}
+			setDefaultBool(&backupConfiguration.ReplicationLogArchivingEnabled, false)
 		}
 
-		if (backupConfiguration.BinaryLogEnabled != nil && backupConfiguration.BinaryLogEnabled.Value) ||
-			(backupConfiguration.PointInTimeRecoveryEnabled != nil && backupConfiguration.PointInTimeRecoveryEnabled.Value) {
+		if backupConfiguration.BinaryLogEnabled != nil && backupConfiguration.BinaryLogEnabled.Value {
 			if isPostgres(obj) || isMysql(obj) {
 				backupConfiguration.TransactionalLogStorageState = mocks.PtrTo(pb.BackupConfiguration_CLOUD_STORAGE)
 			}
@@ -901,26 +890,24 @@ func populateDefaults(obj *pb.DatabaseInstance) {
 		// 	}
 	}
 
-	if settings.IpConfiguration != nil && settings.IpConfiguration.ServerCaMode == nil {
+	if !isSqlServer(obj) && settings.IpConfiguration != nil && settings.IpConfiguration.ServerCaMode == nil {
 		settings.IpConfiguration.ServerCaMode = PtrTo("GOOGLE_MANAGED_INTERNAL_CA")
 	}
 
-	if isSqlServer(obj) || settings.IpConfiguration.GetServerCaMode() != "" {
+	if isSqlServer(obj) || (settings.IpConfiguration.GetServerCaMode() == "CUSTOMER_MANAGED_CAS_CA" || settings.IpConfiguration.GetServerCaMode() == "GOOGLE_MANAGED_CAS_CA") {
 		if settings.IpConfiguration.ServerCertificateRotationMode == nil {
 			settings.IpConfiguration.ServerCertificateRotationMode = PtrTo("SERVER_CERTIFICATE_ROTATION_MODE_UNSPECIFIED")
 		}
 	}
 
-	if settings.AvailabilityType == pb.SqlAvailabilityType_REGIONAL {
+	if isPostgres(obj) && settings.AvailabilityType == pb.SqlAvailabilityType_REGIONAL && settings.GetLocationPreference().GetZone() != "" {
 		if obj.FailoverReplica == nil {
 			obj.FailoverReplica = &pb.DatabaseInstance_SqlFailoverReplica{
 				Available: wrapperspb.Bool(true),
 			}
 		}
 		if obj.SecondaryGceZone == "" {
-			if strings.Contains(obj.Name, "encryptionkey") {
-				obj.SecondaryGceZone = "us-central1-f"
-			} else if strings.HasSuffix(obj.GceZone, "-a") {
+			if strings.HasSuffix(obj.GceZone, "-a") {
 				obj.SecondaryGceZone = strings.TrimSuffix(obj.GceZone, "-a") + "-c"
 			} else {
 				obj.SecondaryGceZone = obj.Region + "-c"
