@@ -162,6 +162,10 @@ func HttprouteDestinations_ToProto(mapCtx *direct.MapContext, in *krmnetworkserv
 	return out
 }
 
+// normalizeStorageBucketName extracts the bare bucket name from a StorageBucket external reference.
+// In KCC, StorageBucketRef is normalized to "projects/{project}/buckets/{bucket}", or users may supply
+// "gs://{bucket}" or URL formats. The GCP NetworkServices HTTPRoute API requires only the bucket name
+// (e.g. "my-bucket") for Destination.ServiceName when routing to Cloud Storage buckets.
 func normalizeStorageBucketName(val string) string {
 	val = strings.TrimPrefix(val, "https://")
 	val = strings.TrimPrefix(val, "http://")
