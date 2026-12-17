@@ -297,3 +297,21 @@
   8. Resolved non-reference and deprecated fields in `judgement_queue.yaml`: `spec.fulfillment.genericWebService.isCloudFunction` (omitted), `spec.textToSpeechSettings.synthesizeSpeechConfigs` (accepted map), and `effectsProfileID` (TTS audio profile identifier string). Left `sensitive-field` open per policy.
   9. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` for `spec.parentRef`.
 - **Impact**: KRM types, identity, CRD, and judgement queue for DialogflowEnvironment are triaged and finalized, ready for Greenfield Step 2 direct controller implementation.
+
+### [2026-12-16] DialogflowTool Greenfield Step 1a Prepopulation and Step 1b Judgement Queue Triage
+- **Context**: Prepopulating and finalizing direct KRM types, identity, references, CRD, and judgement queue for `DialogflowTool` under `dialogflow.cnrm.cloud.google.com/v1alpha1` backing `google.cloud.dialogflow.v2.Tool` (Issue #18658).
+- **Details**:
+  1. `DialogflowTool` represents Dialogflow ES `google.cloud.dialogflow.v2.Tool` with regional resource pattern `projects/{project}/locations/{location}/tools/{tool}` (distinct from already-released `DialogflowCXTool` which is `google.cloud.dialogflow.cx.v3.Tool`).
+  2. Configured `apis/dialogflow/generate.sh` to generate types and identity for `DialogflowTool:Tool` from `${PROTO_OUT}` at SHA `e7513c828b8db536fa12fc5493d541f323aedf90`.
+  3. Modelled regional parent hierarchy using inlined `*parent.ProjectAndLocationRef` on `DialogflowToolSpec`.
+  4. Promoted `dialogflowtool_identity.generated.go` and `dialogflowtool_identity_generated_test.go` to handwritten `dialogflowtool_identity.go` and `dialogflowtool_identity_test.go`, implementing `identity.IdentityV2` using `refs.GetResourceID(obj)` (defaulting to `metadata.name`) because `CreateToolRequest` supports client-specified `tool_id`. Updated `identity-server-generated-id` in `judgement_queue.yaml` to `resolution: edited`. Validated with conformance and `GetIdentity` unit tests.
+  5. Moved exclusively used child structs to `dialogflowtool_types.go` and converted GCP references to typed references:
+     - `ConnectionRef *connectorsv1alpha1.ConnectorsConnectionRef` on `Tool_ConnectorTool`
+     - `SecretVersionForAPIKeyRef *secretmanagerv1beta1.SecretManagerSecretVersionRef` on `Tool_Authentication_APIKeyConfig`
+     - `SecretVersionForTokenRef *secretmanagerv1beta1.SecretManagerSecretVersionRef` on `Tool_Authentication_BearerTokenConfig`
+     - `SecretVersionForClientSecretRef *secretmanagerv1beta1.SecretManagerSecretVersionRef` on `Tool_Authentication_OAuthConfig`
+     - `ServiceRef *servicedirectoryv1beta1.ServiceDirectoryServiceRef` on `Tool_ServiceDirectoryConfig`
+  6. Modelled `actionConfirmationRequirement` as `map[string]string` for `map<string, ConfirmationRequirement>`.
+  7. Triaged and resolved all 13 entries for `DialogflowTool` in `apis/dialogflow/judgement_queue.yaml`.
+  8. Synchronized `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+- **Impact**: Direct KRM types, identity, references, CRD, and judgement queue for DialogflowTool are fully triaged and verified, ready for Greenfield Step 2 direct controller implementation.
