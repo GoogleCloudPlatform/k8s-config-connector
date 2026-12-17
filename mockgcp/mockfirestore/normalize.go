@@ -37,10 +37,6 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 	replacements.ReplacePath(".freeTier", true)
 	replacements.ReplacePath(".response.freeTier", true)
 
-	// realtimeUpdatesMode is not yet in our protos.
-	replacements.RemovePath(".realtimeUpdatesMode")
-	replacements.RemovePath(".response.realtimeUpdatesMode")
-
 	// Fields
 	replacements.ReplacePath(".response.startTime", mockgcpregistry.PlaceholderTimestamp)
 

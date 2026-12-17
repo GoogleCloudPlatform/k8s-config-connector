@@ -38,6 +38,7 @@ X-Goog-Request-Params: parent=projects%2F${projectId}
   "mongodbCompatibleDataAccessMode": 1,
   "name": "projects/${projectId}/databases/firestoredatabase-${uniqueId}",
   "pointInTimeRecoveryEnablement": 2,
+  "realtimeUpdatesMode": 2,
   "type": 1
 }
 
@@ -72,6 +73,7 @@ X-Xss-Protection: 0
     "mongodbCompatibleDataAccessMode": 1,
     "name": "projects/${projectId}/databases/firestoredatabase-${uniqueId}",
     "pointInTimeRecoveryEnablement": 2,
+    "realtimeUpdatesMode": 2,
     "type": 1,
     "uid": "111111111111111111111",
     "updateTime": "2024-04-01T12:34:56.123456Z",
@@ -110,6 +112,7 @@ X-Xss-Protection: 0
   "mongodbCompatibleDataAccessMode": 1,
   "name": "projects/${projectId}/databases/firestoredatabase-${uniqueId}",
   "pointInTimeRecoveryEnablement": 2,
+  "realtimeUpdatesMode": 2,
   "type": 1,
   "uid": "111111111111111111111",
   "updateTime": "2024-04-01T12:34:56.123456Z",
@@ -133,6 +136,7 @@ X-Goog-Request-Params: database.name=projects%2F${projectId}%2Fdatabases%2Ffires
   "mongodbCompatibleDataAccessMode": 2,
   "name": "projects/${projectId}/databases/firestoredatabase-${uniqueId}",
   "pointInTimeRecoveryEnablement": 1,
+  "realtimeUpdatesMode": 2,
   "type": 1
 }
 
@@ -167,6 +171,7 @@ X-Xss-Protection: 0
     "mongodbCompatibleDataAccessMode": 2,
     "name": "projects/${projectId}/databases/firestoredatabase-${uniqueId}",
     "pointInTimeRecoveryEnablement": 1,
+    "realtimeUpdatesMode": 2,
     "type": 1,
     "uid": "111111111111111111111",
     "updateTime": "2024-04-01T12:34:56.123456Z",
@@ -205,6 +210,7 @@ X-Xss-Protection: 0
   "mongodbCompatibleDataAccessMode": 2,
   "name": "projects/${projectId}/databases/firestoredatabase-${uniqueId}",
   "pointInTimeRecoveryEnablement": 1,
+  "realtimeUpdatesMode": 2,
   "type": 1,
   "uid": "111111111111111111111",
   "updateTime": "2024-04-01T12:34:56.123456Z",
@@ -251,6 +257,7 @@ X-Xss-Protection: 0
     "name": "projects/${projectId}/databases/${randomDatabaseID}",
     "pointInTimeRecoveryEnablement": 1,
     "previousId": "firestoredatabase-${uniqueId}",
+    "realtimeUpdatesMode": 2,
     "type": 1,
     "uid": "111111111111111111111",
     "updateTime": "2024-04-01T12:34:56.123456Z",

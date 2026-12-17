@@ -4,7 +4,7 @@
 - **Resource Name:** `firestoredatabase-${uniqueId}`
 - **Source Log:** `_http.log` (7 total HTTP entries, 0 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:adbd63b624c0e31f`
+- **Integrity Hash:** `sha256:d6c27403a642cf8b`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 

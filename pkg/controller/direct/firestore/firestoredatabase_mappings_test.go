@@ -20,6 +20,7 @@ import (
 	pb "cloud.google.com/go/firestore/apiv1/admin/adminpb"
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/firestore/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
+	"google.golang.org/protobuf/proto"
 )
 
 func TestFirestoreDatabaseDefaultType(t *testing.T) {
@@ -48,6 +49,37 @@ func TestFirestoreDatabaseOmittedTypePreservesDatastoreMode(t *testing.T) {
 
 	if got, want := desired.GetType(), pb.Database_DATASTORE_MODE; got != want {
 		t.Errorf("database type after update defaulting is %v, want %v", got, want)
+	}
+}
+
+func TestFirestoreDatabaseOmittedEditionPreservesEnterprise(t *testing.T) {
+	mapCtx := &direct.MapContext{}
+	desired := FirestoreDatabaseSpec_v1beta1_ToProto(mapCtx, &krm.FirestoreDatabaseSpec{})
+	if err := mapCtx.Err(); err != nil {
+		t.Fatalf("mapping FirestoreDatabase spec to proto: %v", err)
+	}
+	actual := &pb.Database{
+		DatabaseEdition: pb.Database_ENTERPRISE,
+		ConcurrencyMode: pb.Database_OPTIMISTIC,
+	}
+
+	expected := proto.Clone(desired).(*pb.Database)
+	applyDatabaseEditionDefaultForUpdate(expected, actual, nil)
+
+	if got, want := desired.GetDatabaseEdition(), pb.Database_DATABASE_EDITION_UNSPECIFIED; got != want {
+		t.Errorf("desired database edition should remain unspecified, got %v", got)
+	}
+	if got, want := expected.GetDatabaseEdition(), pb.Database_ENTERPRISE; got != want {
+		t.Errorf("database edition after update defaulting is %v, want %v", got, want)
+	}
+
+	ApplyServerSideDefaults(expected)
+
+	if got, want := expected.GetDatabaseEdition(), pb.Database_ENTERPRISE; got != want {
+		t.Errorf("expected edition after server side defaults is %v, want %v", got, want)
+	}
+	if got, want := expected.GetConcurrencyMode(), pb.Database_OPTIMISTIC; got != want {
+		t.Errorf("expected concurrency mode after server side defaults is %v, want %v", got, want)
 	}
 }
 

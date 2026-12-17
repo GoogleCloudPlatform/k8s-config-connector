@@ -18,6 +18,7 @@ X-Gfe-Server: ESF
   "mongodbCompatibleDataAccessMode": 2,
   "name": "projects/${projectId}/databases/firestoredatabase-${uniqueId}",
   "pointInTimeRecoveryEnablement": 1,
+  "realtimeUpdatesMode": 2,
   "type": 1,
   "uid": "111111111111111111111",
   "updateTime": "2024-04-01T12:34:56.123456Z",

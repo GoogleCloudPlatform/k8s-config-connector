@@ -26,6 +26,16 @@ func applyDatabaseTypeDefaultForUpdate(desired, actual *pb.Database, configuredT
 	}
 }
 
+func applyDatabaseEditionDefaultForUpdate(expected, actual *pb.Database, configuredEdition *string) {
+	if configuredEdition == nil {
+		expected.DatabaseEdition = actual.DatabaseEdition
+		return
+	}
+	if expected.DatabaseEdition == pb.Database_DATABASE_EDITION_UNSPECIFIED {
+		expected.DatabaseEdition = pb.Database_STANDARD
+	}
+}
+
 func ApplyServerSideDefaults(in *pb.Database) {
 	// Set default values to make sure firestore database is "declarative-friendly".
 	if in.DatabaseEdition == pb.Database_DATABASE_EDITION_UNSPECIFIED {
