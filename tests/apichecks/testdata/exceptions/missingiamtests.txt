@@ -115,10 +115,6 @@
 [missing_iamauditconfig] kind=Folder
 [missing_iamauditconfig] kind=Organization
 [missing_iamauditconfig] kind=Project
-[missing_iampartialpolicy] kind=DataCatalogPolicyTag
-[missing_iampartialpolicy] kind=DataCatalogTaxonomy
-[missing_iampartialpolicy] kind=TagsTagKey
-[missing_iampartialpolicy] kind=TagsTagValue
 [missing_iampolicymember] kind=AccessContextManagerAccessPolicy
 [missing_iampolicymember] kind=ApigeeEnvironment
 [missing_iampolicymember] kind=ArtifactRegistryRepository
@@ -135,8 +131,6 @@
 [missing_iampolicymember] kind=ComputeSnapshot
 [missing_iampolicymember] kind=ComputeSubnetwork
 [missing_iampolicymember] kind=DNSManagedZone
-[missing_iampolicymember] kind=DataCatalogPolicyTag
-[missing_iampolicymember] kind=DataCatalogTaxonomy
 [missing_iampolicymember] kind=DataprocCluster
 [missing_iampolicymember] kind=Folder
 [missing_iampolicymember] kind=IAMServiceAccount
@@ -159,5 +153,3 @@
 [missing_iampolicymember] kind=SpannerDatabase
 [missing_iampolicymember] kind=SpannerInstance
 [missing_iampolicymember] kind=StorageBucket
-[missing_iampolicymember] kind=TagsTagKey
-[missing_iampolicymember] kind=TagsTagValue
