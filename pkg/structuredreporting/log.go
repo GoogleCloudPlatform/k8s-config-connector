@@ -121,13 +121,15 @@ func (l *LogFieldUpdates) OnError(ctx context.Context, err error, args ...any) {
 
 // OnDiff is called when a controller calls ReportDiffs
 func (l *LogFieldUpdates) OnDiff(ctx context.Context, diffs *Diff) {
-	log := log.FromContext(ctx)
-	if !diffs.IsNewObject {
-		log.Info("detected changes to fields; triggering update",
-			"controller", diffs.Controller,
-			"changedFields", diffs.FieldIDs(),
-		)
+	if diffs == nil || diffs.IsNewObject || !diffs.HasDiff() {
+		return
 	}
+
+	log := log.FromContext(ctx)
+	log.Info("detected changes to fields; triggering update",
+		"controller", diffs.Controller,
+		"changedFields", diffs.FieldIDs(),
+	)
 }
 
 // OnReconcileStart is called when a controller calls ReportReconcileStart

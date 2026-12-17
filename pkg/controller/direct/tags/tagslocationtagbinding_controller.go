@@ -246,7 +246,7 @@ func (a *TagsLocationTagBindingAdapter) Update(ctx context.Context, updateOp *di
 		return fmt.Errorf("getting changed fields for TagsLocationTagBinding %q: %w", fqn, err)
 	}
 
-	if diff != nil {
+	if diff != nil && diff.HasDiff() {
 		diff.Object = updateOp.GetUnstructured()
 		structuredreporting.ReportDiff(ctx, diff)
 	}
