@@ -1370,6 +1370,8 @@ func testIAMPoliciesInSeries(t *testing.T, options ScenarioOptions) {
 				!strings.Contains(path, "iamserviceaccount") &&
 				!strings.Contains(path, "servicedirectoryservice") &&
 				!strings.Contains(path, "spannerdatabase") &&
+				// todo kcc team: network security API rejects non-existent IAM principals and ClientTLSPolicy lacks mock support (#18670)
+				!strings.Contains(path, "networksecurity") &&
 				// todo kcc team: recording needs organization- and billing-level permissions in the test environment (issue #18669)
 				!strings.Contains(path, "accesscontextmanageraccesspolicy") &&
 				!strings.Contains(path, "iamworkforcepool") &&
