@@ -16,6 +16,7 @@ package spanner
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"reflect"
 
@@ -25,12 +26,16 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/common"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/directbase"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/registry"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/k8s"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/label"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/structuredreporting"
 
+	database "cloud.google.com/go/spanner/admin/database/apiv1"
+	"cloud.google.com/go/spanner/admin/database/apiv1/databasepb"
 	gcp "cloud.google.com/go/spanner/admin/instance/apiv1"
 
 	spannerpb "cloud.google.com/go/spanner/admin/instance/apiv1/instancepb"
+	"google.golang.org/api/iterator"
 	"google.golang.org/protobuf/types/known/fieldmaskpb"
 
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
@@ -83,6 +88,12 @@ func (m *modelSpannerInstance) AdapterForObject(ctx context.Context, op *directb
 		return nil, err
 	}
 
+	// Backups are only reachable through the database admin API.
+	databaseClient, err := gcpClient.newDatabaseAdminClient(ctx)
+	if err != nil {
+		return nil, err
+	}
+
 	resourceID := direct.ValueOf(obj.Spec.ResourceID)
 	if resourceID == "" {
 		resourceID = obj.GetName()
@@ -91,9 +102,10 @@ func (m *modelSpannerInstance) AdapterForObject(ctx context.Context, op *directb
 		return nil, fmt.Errorf("cannot resolve resource ID")
 	}
 	return &SpannerInstanceAdapter{
-		id:        id,
-		gcpClient: instanceClient,
-		desired:   obj,
+		id:             id,
+		gcpClient:      instanceClient,
+		databaseClient: databaseClient,
+		desired:        obj,
 	}, nil
 }
 
@@ -103,10 +115,11 @@ func (m *modelSpannerInstance) AdapterForURL(ctx context.Context, url string) (d
 }
 
 type SpannerInstanceAdapter struct {
-	id        *krm.SpannerInstanceIdentity
-	gcpClient *gcp.InstanceAdminClient
-	desired   *krm.SpannerInstance
-	actual    *spannerpb.Instance
+	id             *krm.SpannerInstanceIdentity
+	gcpClient      *gcp.InstanceAdminClient
+	databaseClient *database.DatabaseAdminClient
+	desired        *krm.SpannerInstance
+	actual         *spannerpb.Instance
 }
 
 var _ directbase.Adapter = &SpannerInstanceAdapter{}
@@ -329,6 +342,13 @@ func (a *SpannerInstanceAdapter) Delete(ctx context.Context, deleteOp *directbas
 	log := klog.FromContext(ctx)
 	log.V(2).Info("deleting Instance", "name", a.id)
 
+	// Spanner refuses to delete an instance that still has backups.
+	if a.desired.GetAnnotations()[k8s.FormatAnnotation("force-destroy")] == "true" {
+		if err := a.deleteBackups(ctx); err != nil {
+			return false, err
+		}
+	}
+
 	req := &spannerpb.DeleteInstanceRequest{Name: a.id.String()}
 	err := a.gcpClient.DeleteInstance(ctx, req)
 	if err != nil {
@@ -336,6 +356,26 @@ func (a *SpannerInstanceAdapter) Delete(ctx context.Context, deleteOp *directbas
 	}
 	log.V(2).Info("successfully deleted Instance", "name", a.id)
 	return true, nil
+}
+
+func (a *SpannerInstanceAdapter) deleteBackups(ctx context.Context) error {
+	log := klog.FromContext(ctx)
+
+	it := a.databaseClient.ListBackups(ctx, &databasepb.ListBackupsRequest{Parent: a.id.String()})
+	for {
+		backup, err := it.Next()
+		if errors.Is(err, iterator.Done) {
+			return nil
+		}
+		if err != nil {
+			return fmt.Errorf("listing backups of Instance %s: %w", a.id, err)
+		}
+		log.V(2).Info("deleting backup", "name", backup.Name)
+		req := &databasepb.DeleteBackupRequest{Name: backup.Name}
+		if err := a.databaseClient.DeleteBackup(ctx, req); err != nil && !direct.IsNotFound(err) {
+			return fmt.Errorf("deleting backup %s: %w", backup.Name, err)
+		}
+	}
 }
 
 func (a *SpannerInstanceAdapter) SpecValidation() error {
