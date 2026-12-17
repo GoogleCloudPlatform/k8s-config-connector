@@ -59,9 +59,7 @@ ${CONTROLLERBUILDER} generate-types \
   --resource ComputeMachineImage:MachineImage \
   --resource ComputeRegionSSLPolicy:SslPolicy \
   --resource ComputeInstantSnapshot:InstantSnapshot \
-  --resource ComputeHealthCheckService:HealthCheckService \
   --resource ComputeVMExtensionPolicy:VmExtensionPolicy \
-  --resource ComputeNotificationEndpoint:NotificationEndpoint \
   --resource ComputeHealthAggregationPolicy:HealthAggregationPolicy \
   --resource ComputeGlobalVMExtensionPolicy:GlobalVmExtensionPolicy \
   --include-skipped-output
@@ -69,7 +67,6 @@ ${CONTROLLERBUILDER} generate-types \
 ${CONTROLLERBUILDER} generate-identity \
   --service google.cloud.compute.v1 \
   --api-version compute.cnrm.cloud.google.com/v1alpha1 \
-  --resource ComputeHealthCheckService:HealthCheckService \
   --resource ComputeHealthAggregationPolicy:HealthAggregationPolicy \
   --resource ComputeInterconnectAttachmentGroup:InterconnectAttachmentGroup \
   --resource ComputeInterconnectGroup:InterconnectGroup
@@ -87,11 +84,6 @@ ${CONTROLLERBUILDER} generate-identity \
   --api-version compute.cnrm.cloud.google.com/v1alpha1 \
   --resource ComputeVMExtensionPolicy:VmExtensionPolicy \
   --pattern ComputeVMExtensionPolicy=projects/{project}/zones/{zone}/vmExtensionPolicies/{vmextensionpolicy}
-
-${CONTROLLERBUILDER} generate-identity \
-  --service google.cloud.compute.v1 \
-  --api-version compute.cnrm.cloud.google.com/v1alpha1 \
-  --resource ComputeNotificationEndpoint:NotificationEndpoint
 
 ${CONTROLLERBUILDER} generate-identity \
   --service google.cloud.compute.v1 \
