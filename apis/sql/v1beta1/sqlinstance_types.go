@@ -122,7 +122,21 @@ type InstanceDenyMaintenancePeriod struct {
 	Time string `json:"time"`
 }
 
+type InstanceFinalBackupConfig struct {
+	/* Whether the final backup is enabled for the instance. */
+	// +optional
+	Enabled *bool `json:"enabled,omitempty"`
+
+	/* The number of days to retain the final backup after the instance deletion. The final backup will be purged at (time_of_instance_deletion + retention_days). */
+	// +optional
+	RetentionDays *int64 `json:"retentionDays,omitempty"`
+}
+
 type InstanceInsightsConfig struct {
+	/* Optional. True if Enhanced Query Insights feature is enabled. */
+	// +optional
+	EnhancedQueryInsightsEnabled *bool `json:"enhancedQueryInsightsEnabled,omitempty"`
+
 	/* True if Query Insights feature is enabled. */
 	// +optional
 	QueryInsightsEnabled *bool `json:"queryInsightsEnabled,omitempty"`
@@ -375,6 +389,10 @@ type InstanceSettings struct {
 	// +optional
 	Edition *string `json:"edition,omitempty"`
 
+	/* Optional. The final backup configuration for the instance. */
+	// +optional
+	FinalBackupConfig *InstanceFinalBackupConfig `json:"finalBackupConfig,omitempty"`
+
 	/* Configuration of Query Insights. */
 	// +optional
 	InsightsConfig *InstanceInsightsConfig `json:"insightsConfig,omitempty"`
@@ -400,6 +418,10 @@ type InstanceSettings struct {
 	Specifying this field has no-ops; it's recommended to remove this field from your configuration. */
 	// +optional
 	ReplicationType *string `json:"replicationType,omitempty"`
+
+	/* Optional. When this parameter is set to true, Cloud SQL retains backups of the instance even after the instance is deleted. The ON_DEMAND backup will be retained until customer deletes the backup or the project. The AUTOMATED backup will be retained based on the backups retention setting. */
+	// +optional
+	RetainBackupsOnDelete *bool `json:"retainBackupsOnDelete,omitempty"`
 
 	// +optional
 	SqlServerAuditConfig *InstanceSqlServerAuditConfig `json:"sqlServerAuditConfig,omitempty"`

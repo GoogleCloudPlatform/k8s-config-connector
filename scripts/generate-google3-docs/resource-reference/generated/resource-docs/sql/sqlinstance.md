@@ -175,7 +175,11 @@ settings:
   diskSize: integer
   diskType: string
   edition: string
+  finalBackupConfig:
+    enabled: boolean
+    retentionDays: integer
   insightsConfig:
+    enhancedQueryInsightsEnabled: boolean
     queryInsightsEnabled: boolean
     queryPlansPerMinute: integer
     queryStringLength: integer
@@ -223,6 +227,7 @@ settings:
     reuseInterval: integer
   pricingPlan: string
   replicationType: string
+  retainBackupsOnDelete: boolean
   sqlServerAuditConfig:
     bucketRef:
       external: string
@@ -1153,12 +1158,52 @@ settings:
     </tr>
     <tr>
         <td>
+            <p><code>settings.finalBackupConfig</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>Optional. The final backup configuration for the instance.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>settings.finalBackupConfig.enabled</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">boolean</code></p>
+            <p>Whether the final backup is enabled for the instance.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>settings.finalBackupConfig.retentionDays</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">integer</code></p>
+            <p>The number of days to retain the final backup after the instance deletion. The final backup will be purged at (time_of_instance_deletion + retention_days).</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
             <p><code>settings.insightsConfig</code></p>
             <p><i>Optional</i></p>
         </td>
         <td>
             <p><code class="apitype">object</code></p>
             <p>Configuration of Query Insights.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>settings.insightsConfig.enhancedQueryInsightsEnabled</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">boolean</code></p>
+            <p>Optional. True if Enhanced Query Insights feature is enabled.</p>
         </td>
     </tr>
     <tr>
@@ -1649,6 +1694,16 @@ settings:
         <td>
             <p><code class="apitype">string</code></p>
             <p>DEPRECATED. This property is only applicable to First Generation instances, and First Generation instances are now deprecated. see https://cloud.google.com/sql/docs/mysql/deprecation-notice for information on how to upgrade to Second Generation instances. Specifying this field has no-ops; it's recommended to remove this field from your configuration.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>settings.retainBackupsOnDelete</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">boolean</code></p>
+            <p>Optional. When this parameter is set to true, Cloud SQL retains backups of the instance even after the instance is deleted. The ON_DEMAND backup will be retained until customer deletes the backup or the project. The AUTOMATED backup will be retained based on the backups retention setting.</p>
         </td>
     </tr>
     <tr>

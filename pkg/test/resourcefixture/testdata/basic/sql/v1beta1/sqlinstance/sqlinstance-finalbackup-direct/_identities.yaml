@@ -1,0 +1,6 @@
+- caisURL: //sqladmin.googleapis.com/projects/${projectId}/instances/sqlinstance-finalbackup-direct-${uniqueId}
+  group: sql.cnrm.cloud.google.com
+  kind: SQLInstance
+  name: sqlinstance-finalbackup-direct-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1beta1

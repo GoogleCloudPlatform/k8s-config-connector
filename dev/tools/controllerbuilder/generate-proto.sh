@@ -196,6 +196,23 @@ message OpsAnalyticsQuery {
 }
 EOF
 
+# Patch cloud_sql_resources.proto to include FinalBackupConfig, retain_backups_on_delete, and enhanced_query_insights_enabled if missing
+if ! grep -q "final_backup_config" google/cloud/sql/v1beta4/cloud_sql_resources.proto; then
+cat >> google/cloud/sql/v1beta4/cloud_sql_resources.proto <<EOF
+
+// Config used to determine the final backup settings for the instance.
+message FinalBackupConfig {
+  // Whether the final backup is enabled for the instance.
+  google.protobuf.BoolValue enabled = 1;
+
+  // The number of days to retain the final backup after the instance deletion.
+  google.protobuf.Int32Value retention_days = 2;
+}
+EOF
+sed -i '/message InsightsConfig {/a \ \ google.protobuf.BoolValue enhanced_query_insights_enabled = 10;' google/cloud/sql/v1beta4/cloud_sql_resources.proto
+sed -i '/message Settings {/a \ \ FinalBackupConfig final_backup_config = 101;\n  google.protobuf.BoolValue retain_backups_on_delete = 102;' google/cloud/sql/v1beta4/cloud_sql_resources.proto
+fi
+
 # Patch spanner_instance_admin.proto to include advanced autoscaling fields if missing
 if ! grep -q "autoscaling_target_total_cpu_utilization_percent" google/spanner/admin/instance/v1/spanner_instance_admin.proto; then
   sed -i '/int32 storage_utilization_percent = 2/,/;/ s/;/;\n    int32 total_cpu_utilization_percent = 4;/' google/spanner/admin/instance/v1/spanner_instance_admin.proto
