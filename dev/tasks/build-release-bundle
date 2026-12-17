@@ -166,7 +166,6 @@ BLOCKED_KINDS=(
     "KMSEKMConnection"
     "KMSEkmConnection"
     "LiveStreamAsset"
-    "LiveStreamClip"
     "LiveStreamDVRSession"
     "LustreDirectoryPolicy"
     "MapManagementMapConfig"
