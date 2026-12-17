@@ -79,15 +79,8 @@ func (s *deploymentServer) CreateFrameworkDeployment(ctx context.Context, req *p
 
 	var refs []*pb.CloudControlDeploymentReference
 	for i := range obj.CloudControlMetadata {
-		var ccDeploymentID string
-		if strings.Contains(deploymentID, "-mini-") && i == 0 {
-			ccDeploymentID = "d45360df-48c4-4933-bb40-a915f78dfa46"
-		} else if strings.Contains(deploymentID, "-max-") && i == 0 {
-			ccDeploymentID = "1134afcd-c59e-4c68-9604-6125709be1a6"
-		} else {
-			h := md5.Sum([]byte(fmt.Sprintf("%s-%d", fqn, i)))
-			ccDeploymentID = fmt.Sprintf("%x-%x-%x-%x-%x", h[0:4], h[4:6], h[6:8], h[8:10], h[10:16])
-		}
+		h := md5.Sum([]byte(fmt.Sprintf("%s-%d", fqn, i)))
+		ccDeploymentID := fmt.Sprintf("%x-%x-%x-%x-%x", h[0:4], h[4:6], h[6:8], h[8:10], h[10:16])
 		refs = append(refs, &pb.CloudControlDeploymentReference{
 			CloudControlDeployment: parent + "/cloudControlDeployments/" + ccDeploymentID,
 		})

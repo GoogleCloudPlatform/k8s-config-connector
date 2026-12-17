@@ -37,7 +37,7 @@ status:
   observedGeneration: 1
   observedState:
     cloudControlDeploymentReferences:
-    - cloudControlDeployment: organizations/${organizationID}/locations/global/cloudControlDeployments/1134afcd-c59e-4c68-9604-6125709be1a6
+    - cloudControlDeployment: organizations/${organizationID}/locations/global/cloudControlDeployments/00000000-0000-0000-0000-000000000001
     computedTargetResource: projects/${projectId}
     createTime: "1970-01-01T00:00:00Z"
     deploymentState: DEPLOYMENT_STATE_READY

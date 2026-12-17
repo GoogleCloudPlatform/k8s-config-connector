@@ -272,7 +272,7 @@ X-Xss-Protection: 0
     "@type": "type.googleapis.com/google.cloud.cloudsecuritycompliance.v1.FrameworkDeployment",
     "cloudControlDeploymentReferences": [
       {
-        "cloudControlDeployment": "organizations/${organizationID}/locations/global/cloudControlDeployments/1134afcd-c59e-4c68-9604-6125709be1a6"
+        "cloudControlDeployment": "organizations/${organizationID}/locations/global/cloudControlDeployments/00000000-0000-0000-0000-000000000001"
       }
     ],
     "cloudControlMetadata": [
@@ -322,7 +322,7 @@ X-Xss-Protection: 0
 {
   "cloudControlDeploymentReferences": [
     {
-      "cloudControlDeployment": "organizations/${organizationID}/locations/global/cloudControlDeployments/1134afcd-c59e-4c68-9604-6125709be1a6"
+      "cloudControlDeployment": "organizations/${organizationID}/locations/global/cloudControlDeployments/00000000-0000-0000-0000-000000000001"
     }
   ],
   "cloudControlMetadata": [

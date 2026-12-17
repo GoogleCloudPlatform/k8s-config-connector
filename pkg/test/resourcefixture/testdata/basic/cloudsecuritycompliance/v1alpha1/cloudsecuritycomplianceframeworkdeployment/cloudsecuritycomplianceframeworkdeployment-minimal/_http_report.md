@@ -4,7 +4,7 @@
 - **Resource Name:** `cscframeworkdeployment-mini-${uniqueId}`
 - **Source Log:** `_http.log` (14 total HTTP entries, 8 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:654ef0caef8a05aa`
+- **Integrity Hash:** `sha256:f5f17a85ffd4f694`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
