@@ -23,7 +23,7 @@ metadata:
   name: tagstagkey-${uniqueId}
 spec:
   description: For keyname resources.
-  parent: organizations/${TEST_ORG_ID}
+  parent: projects/${projectNumber}
   shortName: keyname${uniqueId}
 ---
 apiVersion: tags.cnrm.cloud.google.com/v1beta1
