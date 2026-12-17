@@ -21,7 +21,7 @@
   - `ComputeInstanceGroupManager` is a dual-controller resource (`DefaultController: k8s.ReconcilerTypeDCL`, `SupportedControllers: [DCL, Direct]`).
   - Added `instanceLifecyclePolicy` across vendored DCL (`services/google/compute/beta/`, `services/google/compute/`, `services/google/compute/alpha/`, and `unstructured/google/compute/`). Set `x-dcl-server-default: true` / `ServerDefault: true` on both the block and its subfields.
   - Added Go types in `apis/compute/v1beta1/computeinstancegroupmanager_types.go`, direct mappers in `pkg/controller/direct/compute/computeinstancegroupmanager_mapper.go`, and updated `computeinstancegroupmanager_fuzzer.go` and `computeinstancegroupmanager_controller.go`.
-  - In `computeinstancegroupmanager_controller.go`, populated `InstanceLifecyclePolicy` defaults during diff comparison and ignored unconfigured server defaults for `DistributionPolicy` and `Versions` when not specified in desired state.
+  - In `computeinstancegroupmanager_controller.go`, masked omitted `InstanceLifecyclePolicy` fields during diff comparison to align with GCP PATCH semantics and prevent infinite update loops when unset or partially specified, and ignored unconfigured server defaults for `DistributionPolicy` and `Versions` when not specified in desired state.
 - **Ratcheting & Re-reconciliation**:
   - Removed `ComputeInstanceGroupManager` from `ShouldTestRereconiliation` exclusions in `tests/e2e/ratcheting.go`.
 - **E2E Golden Testing**:
