@@ -413,17 +413,6 @@ func compareComputeInstanceGroupManager(ctx context.Context, actual, desired *pb
 			val := "OPPORTUNISTIC"
 			obj.UpdatePolicy.Type = &val
 		}
-		if obj.InstanceLifecyclePolicy == nil {
-			obj.InstanceLifecyclePolicy = &pb.InstanceGroupManagerInstanceLifecyclePolicy{}
-		}
-		if obj.InstanceLifecyclePolicy.DefaultActionOnFailure == nil {
-			val := "REPAIR"
-			obj.InstanceLifecyclePolicy.DefaultActionOnFailure = &val
-		}
-		if obj.InstanceLifecyclePolicy.ForceUpdateOnRepair == nil {
-			val := "NO"
-			obj.InstanceLifecyclePolicy.ForceUpdateOnRepair = &val
-		}
 	}
 
 	populateDefaults(clonedDesired)
@@ -435,6 +424,16 @@ func compareComputeInstanceGroupManager(ctx context.Context, actual, desired *pb
 	if clonedDesired.InstanceTemplate != nil && len(clonedDesired.Versions) == 0 {
 		clonedDesired.Versions = nil
 		maskedActual.Versions = nil
+	}
+	if clonedDesired.InstanceLifecyclePolicy == nil {
+		maskedActual.InstanceLifecyclePolicy = nil
+	} else if maskedActual.InstanceLifecyclePolicy != nil {
+		if clonedDesired.InstanceLifecyclePolicy.DefaultActionOnFailure == nil {
+			maskedActual.InstanceLifecyclePolicy.DefaultActionOnFailure = nil
+		}
+		if clonedDesired.InstanceLifecyclePolicy.ForceUpdateOnRepair == nil {
+			maskedActual.InstanceLifecyclePolicy.ForceUpdateOnRepair = nil
+		}
 	}
 
 	_, diffs, err := common.CompareProtoMessageStructuredDiff(clonedDesired, maskedActual, common.BasicDiff)
