@@ -619,11 +619,12 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 		isRouter := strings.Contains(r.URL.Path, "/routers")
 		isNetworkFirewallPolicy := strings.Contains(r.URL.Path, "/global/firewallPolicies") && !strings.Contains(r.URL.Path, "/locations/")
 		isSnapshotSettings := strings.Contains(r.URL.Path, "/global/snapshotSettings")
+		isSubnetwork := strings.Contains(r.URL.Path, "/subnetworks")
 		isGET := r.Method == http.MethodGet
 
 		var captured *responseCapture
 		var originalWriter http.ResponseWriter = w
-		if isLegacyHealthCheck || isRouter || (isNetworkFirewallPolicy && isGET) || (isSnapshotSettings && isGET) {
+		if isLegacyHealthCheck || isRouter || (isNetworkFirewallPolicy && isGET) || (isSnapshotSettings && isGET) || (isSubnetwork && isGET) {
 			captured = &responseCapture{ResponseWriter: w}
 			w = captured
 		}
@@ -672,6 +673,24 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 							data["accessLocation"] = map[string]any{}
 							if rewritten, err := json.Marshal(data); err == nil {
 								bodyBytes = rewritten
+							}
+						}
+					}
+				}
+			}
+
+			if isSubnetwork && isGET {
+				if len(bodyBytes) > 0 && captured.code < 400 {
+					var data map[string]any
+					if err := json.Unmarshal(bodyBytes, &data); err == nil {
+						if kind, ok := data["kind"].(string); ok && kind == "compute#subnetwork" {
+							if stackType, ok := data["stackType"].(string); ok && (stackType == "IPV6_ONLY" || stackType == "IPV4_IPV6") {
+								if _, ok := data["ipv6NetworkTier"]; !ok {
+									data["ipv6NetworkTier"] = "PREMIUM"
+									if rewritten, err := json.Marshal(data); err == nil {
+										bodyBytes = rewritten
+									}
+								}
 							}
 						}
 					}
