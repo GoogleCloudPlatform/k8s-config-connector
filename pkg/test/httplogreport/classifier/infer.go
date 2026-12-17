@@ -654,6 +654,11 @@ func extractLastCollectionSegment(uPath string) string {
 	if len(segments) == 0 {
 		return ""
 	}
+	for _, seg := range segments {
+		if seg == "tagBindings" {
+			return "tagBindings"
+		}
+	}
 	i := 0
 	for i < len(segments) {
 		seg := segments[i]
@@ -688,6 +693,9 @@ func isVersionSegment(seg string) bool {
 }
 
 func kindToCollectionName(kind string, group string) string {
+	if kind == "TagsLocationTagBinding" || kind == "TagsTagBinding" {
+		return "tagBindings"
+	}
 	short := trimKindServicePrefix(kind, group)
 	if short == "" {
 		return ""
