@@ -272,7 +272,8 @@ X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fus-central1
 {
   "routingMode": 1,
   "serviceNetwork": "projects/${projectId}/global/networks/${networkID}",
-  "type": 4
+  "type": 4,
+  "vmwareEngineNetwork": "projects/${projectId}/locations/global/vmwareEngineNetworks/vmwareenginenetwork-minimal-${uniqueId}"
 }
 
 200 OK
@@ -335,7 +336,9 @@ X-Xss-Protection: 0
     "state": "ACTIVE",
     "type": "THIRD_PARTY_SERVICE",
     "uid": "111111111111111111111",
-    "updateTime": "2024-04-01T12:34:56.123456Z"
+    "updateTime": "2024-04-01T12:34:56.123456Z",
+    "vmwareEngineNetwork": "projects/${projectId}/locations/global/vmwareEngineNetworks/vmwareenginenetwork-minimal-${uniqueId}",
+    "vmwareEngineNetworkCanonical": "projects/${projectNumber}/locations/global/vmwareEngineNetworks/vmwareenginenetwork-minimal-${uniqueId}"
   }
 }
 
@@ -367,7 +370,9 @@ X-Xss-Protection: 0
   "state": 2,
   "type": 4,
   "uid": "111111111111111111111",
-  "updateTime": "2024-04-01T12:34:56.123456Z"
+  "updateTime": "2024-04-01T12:34:56.123456Z",
+  "vmwareEngineNetwork": "projects/${projectId}/locations/global/vmwareEngineNetworks/vmwareenginenetwork-minimal-${uniqueId}",
+  "vmwareEngineNetworkCanonical": "projects/${projectNumber}/locations/global/vmwareEngineNetworks/vmwareenginenetwork-minimal-${uniqueId}"
 }
 
 ---
@@ -382,7 +387,8 @@ X-Goog-Request-Params: private_connection.name=projects%2F${projectId}%2Flocatio
   "name": "projects/${projectId}/locations/us-central1/privateConnections/pc-${uniqueId}",
   "routingMode": 1,
   "serviceNetwork": "projects/${projectId}/global/networks/${networkID}",
-  "type": 4
+  "type": 4,
+  "vmwareEngineNetwork": "projects/${projectId}/locations/global/vmwareEngineNetworks/vmwareenginenetwork-minimal-${uniqueId}"
 }
 
 200 OK
@@ -446,7 +452,9 @@ X-Xss-Protection: 0
     "state": "ACTIVE",
     "type": "THIRD_PARTY_SERVICE",
     "uid": "111111111111111111111",
-    "updateTime": "2024-04-01T12:34:56.123456Z"
+    "updateTime": "2024-04-01T12:34:56.123456Z",
+    "vmwareEngineNetwork": "projects/${projectId}/locations/global/vmwareEngineNetworks/vmwareenginenetwork-minimal-${uniqueId}",
+    "vmwareEngineNetworkCanonical": "projects/${projectNumber}/locations/global/vmwareEngineNetworks/vmwareenginenetwork-minimal-${uniqueId}"
   }
 }
 
@@ -479,7 +487,9 @@ X-Xss-Protection: 0
   "state": 2,
   "type": 4,
   "uid": "111111111111111111111",
-  "updateTime": "2024-04-01T12:34:56.123456Z"
+  "updateTime": "2024-04-01T12:34:56.123456Z",
+  "vmwareEngineNetwork": "projects/${projectId}/locations/global/vmwareEngineNetworks/vmwareenginenetwork-minimal-${uniqueId}",
+  "vmwareEngineNetworkCanonical": "projects/${projectNumber}/locations/global/vmwareEngineNetworks/vmwareenginenetwork-minimal-${uniqueId}"
 }
 
 ---
