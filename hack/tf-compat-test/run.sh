@@ -346,11 +346,8 @@ OLD_WORKTREE="$(mktemp -d /tmp/kcc-compat-base.XXXXXX)"
 log "checking out base worktree at ${BASE_SHA} -> ${OLD_WORKTREE}"
 git -C "${REPO_ROOT}" worktree add --detach "${OLD_WORKTREE}" "${BASE_SHA}" >>"${RUN_DIR}/build.log" 2>&1
 
-if [[ ! -f "${OLD_WORKTREE}/hack/tf-compat-test/kcc-runner/main.go" ]]; then
-  log "base commit predates hack/tf-compat-test; overlaying kcc-runner into temp worktree"
-  mkdir -p "${OLD_WORKTREE}/hack/tf-compat-test/kcc-runner"
-  cp "${SCRIPT_DIR}/kcc-runner/main.go" "${OLD_WORKTREE}/hack/tf-compat-test/kcc-runner/main.go"
-fi
+mkdir -p "${OLD_WORKTREE}/hack/tf-compat-test/kcc-runner"
+cp "${SCRIPT_DIR}/kcc-runner/main.go" "${OLD_WORKTREE}/hack/tf-compat-test/kcc-runner/main.go"
 
 log "building envtest-server and new-kcc-runner from HEAD (${HEAD_SHA:0:10})..."
 (cd "${REPO_ROOT}" && go build -o "${BIN_DIR}/envtest-server" ./hack/tf-compat-test/envtest-server) >>"${RUN_DIR}/build.log" 2>&1

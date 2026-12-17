@@ -246,7 +246,10 @@ func (t *mockProxyTransport) RoundTrip(req *http.Request) (*http.Response, error
 }
 
 func main() {
-	kubeconfigPath := flag.String("kubeconfig", "", "path to existing kubeconfig (required)")
+	var kubeconfigFlag *string
+	if flag.CommandLine.Lookup("kubeconfig") == nil {
+		kubeconfigFlag = flag.String("kubeconfig", "", "path to existing kubeconfig (required)")
+	}
 	readyFile := flag.String("ready-file", "", "optional path written once webhooks and manager are up")
 	httpLogOut := flag.String("http-log-out", "", "optional path to record all outgoing GCP HTTP/gRPC requests as JSONL")
 	reconcileLogOut := flag.String("reconcile-log-out", "", "optional path to record structured controller reconciliation events as JSONL")
@@ -258,7 +261,13 @@ func main() {
 	mockGRPCAddr := flag.String("mock-grpc-addr", "", "optional mockgcp-server gRPC address (for mock mode)")
 	flag.Parse()
 
-	if *kubeconfigPath == "" {
+	var kubeconfigPath string
+	if kubeconfigFlag != nil {
+		kubeconfigPath = *kubeconfigFlag
+	} else if f := flag.CommandLine.Lookup("kubeconfig"); f != nil {
+		kubeconfigPath = f.Value.String()
+	}
+	if kubeconfigPath == "" {
 		log.Fatal("--kubeconfig is required")
 	}
 
@@ -280,9 +289,9 @@ func main() {
 	}
 	defer rlog.Close()
 
-	restCfg, err := clientcmd.BuildConfigFromFlags("", *kubeconfigPath)
+	restCfg, err := clientcmd.BuildConfigFromFlags("", kubeconfigPath)
 	if err != nil {
-		stdlog.Fatalf("loading kubeconfig %s: %v", *kubeconfigPath, err)
+		stdlog.Fatalf("loading kubeconfig %s: %v", kubeconfigPath, err)
 	}
 
 	ctx, cancel := context.WithCancel(context.Background())
@@ -424,8 +433,8 @@ func main() {
 		stdlog.Printf("webhooks serving on %s:%d (%d configs)", *webhookHost, *webhookPort, len(whCfgs))
 	}
 
-	logger.Info("kcc-runner is up", "kubeconfig", *kubeconfigPath, "mock", *mockHTTPURL != "")
-	stdlog.Printf("ready; kubeconfig=%s mock=%t http_log=%s reconcile_log=%s", *kubeconfigPath, *mockHTTPURL != "", *httpLogOut, *reconcileLogOut)
+	logger.Info("kcc-runner is up", "kubeconfig", kubeconfigPath, "mock", *mockHTTPURL != "")
+	stdlog.Printf("ready; kubeconfig=%s mock=%t http_log=%s reconcile_log=%s", kubeconfigPath, *mockHTTPURL != "", *httpLogOut, *reconcileLogOut)
 	if *readyFile != "" {
 		if err := os.WriteFile(*readyFile, []byte(time.Now().UTC().Format(time.RFC3339)+"\n"), 0o644); err != nil {
 			stdlog.Fatalf("writing ready file: %v", err)

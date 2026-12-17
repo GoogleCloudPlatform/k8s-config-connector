@@ -39,6 +39,9 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/util/repo"
 	cnrmwebhook "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/webhook"
 
+	// Ensure built-in direct types/controllers are registered for webhooks.
+	_ "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/register"
+
 	"sigs.k8s.io/controller-runtime/pkg/envtest"
 )
 
