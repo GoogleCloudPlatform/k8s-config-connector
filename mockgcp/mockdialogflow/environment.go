@@ -131,13 +131,27 @@ func (s *environmentsServer) GetEnvironment(ctx context.Context, req *pb.GetEnvi
 }
 
 func (s *environmentsServer) CreateEnvironment(ctx context.Context, req *pb.CreateEnvironmentRequest) (*pb.Environment, error) {
+	if req.GetEnvironment() == nil {
+		return nil, status.Errorf(codes.InvalidArgument, "environment must be provided")
+	}
+
 	parent, err := s.parseEnvironmentParent(req.GetParent())
 	if err != nil {
 		return nil, err
 	}
 
+	// Verify parent agent exists
+	agentFqn := parent.ParentString()
+	agentObj := &pb.Agent{}
+	if err := s.storage.Get(ctx, agentFqn, agentObj); err != nil {
+		if status.Code(err) == codes.NotFound {
+			return nil, status.Errorf(codes.NotFound, "com.google.apps.framework.request.NotFoundException: No DesignTimeAgent found for project '%s'.", parent.Project)
+		}
+		return nil, err
+	}
+
 	envID := req.GetEnvironmentId()
-	if envID == "" && req.GetEnvironment() != nil && req.GetEnvironment().GetName() != "" {
+	if envID == "" && req.GetEnvironment().GetName() != "" {
 		name, err := s.parseEnvironmentName(req.GetEnvironment().GetName())
 		if err == nil {
 			envID = name.Environment
