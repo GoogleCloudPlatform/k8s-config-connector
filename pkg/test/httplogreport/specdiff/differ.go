@@ -507,14 +507,21 @@ func findValueForDiffPath(obj map[string]any, diffPath string) (any, bool) {
 		candidateSegmentLists = append(candidateSegmentLists, segments[:len(segments)-2])
 	}
 
+	keys := make([]string, 0, len(obj))
+	for k := range obj {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+
 	for _, segs := range candidateSegmentLists {
 		if v, ok := lookupNormalizedSegments(obj, segs); ok {
 			return v, true
 		}
-		for k, v := range obj {
-			if k == "metadata" || k == "error" {
+		for _, k := range keys {
+			if k == "metadata" || k == "error" || k == "deletions" {
 				continue
 			}
+			v := obj[k]
 			if subMap, ok := v.(map[string]any); ok {
 				if val, found := lookupNormalizedSegments(subMap, segs); found {
 					return val, true
