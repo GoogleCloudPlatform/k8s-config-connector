@@ -41,8 +41,9 @@
 #      also read from the base branch, so the PR under assessment cannot change
 #      how it is graded.
 #
-# Run by the assess-controller-step, assess-release-step, and assess-tf-field
-# watch rules (.agents/watch/). The agent changes nothing and posts nothing: it
+# Run by the assess-controller-step and assess-release-step watch rules
+# (.agents/watch/), and by the kcc-tf-field graph's verify-direct `assess`
+# (tf-field mode, through factory's graph-assess rule). The agent changes nothing and posts nothing: it
 # writes a Triage, which the rule applies (apply: [comment, label]). It reads
 # audit logs of the recording project with the sandbox's own credentials; it
 # never writes to GCP.
