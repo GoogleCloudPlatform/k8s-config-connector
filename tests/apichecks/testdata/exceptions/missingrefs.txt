@@ -78,7 +78,7 @@
 [refs] crd=dialogflowcxpages.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.transitionRoutes[].targetFlow" should be a reference
 [refs] crd=dialogflowcxpages.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.transitionRoutes[].targetPage" should be a reference
 [refs] crd=dialogflowcxpages.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.transitionRoutes[].triggerFulfillment.webhook" should be a reference
-[refs] crd=dialogflowcxsecuritysettings.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.audioExportSettings.gcsBucket" should be a reference
+[refs] crd=dialogflowcxsecuritysettings.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.audioExportSettings.gcsBucket" should be a reference
 [refs] crd=dialogflowcxwebhooks.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.parent" should be a reference
 [refs] crd=dialogflowcxwebhooks.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.securitySettings" should be a reference
 [refs] crd=dialogflowintents.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.inputContextNames" should be a reference

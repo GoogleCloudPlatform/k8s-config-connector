@@ -1,3 +1,9 @@
+- caisURL: //firebase.googleapis.com/projects/${projectId}
+  group: firebase.cnrm.cloud.google.com
+  kind: FirebaseProject
+  name: firebaseproject-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1
 - caisURL: //firebasehosting.googleapis.com/projects/${projectId}/sites/site-${uniqueId}
   group: firebasehosting.cnrm.cloud.google.com
   kind: FirebaseHostingSite

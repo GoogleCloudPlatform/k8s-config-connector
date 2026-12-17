@@ -31,7 +31,7 @@ Grpc-Metadata-Content-Type: application/grpc
 
 {
   "createTime": "2024-04-01T12:34:56.123456Z",
-  "creatorIamPrincipal": "user:overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
+  "creatorIamPrincipal": "user:user@example.com",
   "displayName": "Minimal Folder ${uniqueId}",
   "name": "projects/${projectId}/locations/us-central1/folders/${folderID}",
   "updateTime": "2024-04-01T12:34:56.123456Z"
@@ -51,7 +51,7 @@ Grpc-Metadata-Content-Type: application/grpc
 
 {
   "createTime": "2024-04-01T12:34:56.123456Z",
-  "creatorIamPrincipal": "user:overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
+  "creatorIamPrincipal": "user:user@example.com",
   "displayName": "Minimal Folder ${uniqueId}",
   "name": "projects/${projectId}/locations/us-central1/folders/${folderID}",
   "updateTime": "2024-04-01T12:34:56.123456Z"
@@ -75,7 +75,7 @@ Grpc-Metadata-Content-Type: application/grpc
 
 {
   "createTime": "2024-04-01T12:34:56.123456Z",
-  "creatorIamPrincipal": "user:overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
+  "creatorIamPrincipal": "user:user@example.com",
   "displayName": "Updated Minimal Folder ${uniqueId}",
   "name": "projects/${projectId}/locations/us-central1/folders/${folderID}",
   "updateTime": "2024-04-01T12:34:56.123456Z"
@@ -95,7 +95,7 @@ Grpc-Metadata-Content-Type: application/grpc
 
 {
   "createTime": "2024-04-01T12:34:56.123456Z",
-  "creatorIamPrincipal": "user:overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
+  "creatorIamPrincipal": "user:user@example.com",
   "displayName": "Updated Minimal Folder ${uniqueId}",
   "name": "projects/${projectId}/locations/us-central1/folders/${folderID}",
   "updateTime": "2024-04-01T12:34:56.123456Z"

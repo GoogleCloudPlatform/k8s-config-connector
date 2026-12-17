@@ -77,7 +77,7 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 
 	grpcMux.AddService(pb.NewManagedKafkaClient(conn))
 	grpcMux.AddService(pb.NewManagedKafkaConnectClient(conn))
-	grpcMux.AddService(schemaregistrypb.NewManagedSchemaRegistryClient(conn))
+	grpcMux.AddService(schemaregistrypb.NewManagedSchemaRegistryClient(conn), httptogrpc.EmitUnpopulated())
 
 	grpcMux.AddOperationsPath("/v1/{prefix=**}/operations/{name}", conn)
 

@@ -13,14 +13,13 @@
 // limitations under the License.
 
 // API sources for DialogflowEnvironment, recorded by generate-types:
-// +kcc:source:proto=https://github.com/googleapis/googleapis/blob/e7513c828b8db536fa12fc5493d541f323aedf90/google/cloud/dialogflow/cx/v3/environment.proto
+// +kcc:source:proto=https://github.com/googleapis/googleapis/blob/e7513c828b8db536fa12fc5493d541f323aedf90/google/cloud/dialogflow/v2/environment.proto
 // +kcc:source:service-docs=https://cloud.google.com/dialogflow/
-// +kcc:source:resource-docs=https://docs.cloud.google.com/dialogflow/cx/docs/reference/rest/v3/projects.locations.agents.environments
+// +kcc:source:resource-docs=https://docs.cloud.google.com/dialogflow/docs/reference/rest/v2/projects.agent.environments
 
 package v1alpha1
 
 import (
-	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -28,42 +27,53 @@ import (
 var DialogflowEnvironmentGVK = GroupVersion.WithKind("DialogflowEnvironment")
 
 // DialogflowEnvironmentSpec defines the desired state of DialogflowEnvironment
-// +kcc:spec:proto=google.cloud.dialogflow.cx.v3.Environment
+// +kcc:spec:proto=google.cloud.dialogflow.v2.Environment
 // +kcc:required-from-proto
 type DialogflowEnvironmentSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
-
-	// The location of this resource.
-	Location *string `json:"location"`
+	// The DialogflowAgent this DialogflowEnvironment is created under.
+	// +required
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="parentRef is immutable"
+	ParentRef *DialogflowAgentRef `json:"parentRef"`
 
 	// The DialogflowEnvironment name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
-	// Required. The human-readable name of the environment (unique in an agent).
-	//  Limit of 64 characters.
-	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Environment.display_name
-	// +required
-	DisplayName *string `json:"displayName,omitempty"`
-
-	// The human-readable description of the environment. The maximum length is
-	//  500 characters. If exceeded, the request is rejected.
-	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Environment.description
+	// Optional. The developer-provided description for this environment.
+	//  The maximum length is 500 characters. If exceeded, the request is rejected.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.Environment.description
 	Description *string `json:"description,omitempty"`
 
-	// A list of configurations for flow versions. You should include version
-	//  configs for all flows that are reachable from [`Start
-	//  Flow`][Agent.start_flow] in the agent. Otherwise, an error will be
-	//  returned.
-	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Environment.version_configs
-	VersionConfigs []Environment_VersionConfig `json:"versionConfigs,omitempty"`
+	// Optional. The agent version loaded into this environment.
+	//  Supported formats:
+	//
+	//  - `projects/<Project ID>/agent/versions/<Version ID>`
+	//  - `projects/<Project ID>/locations/<Location ID>/agent/versions/<Version
+	//    ID>`
+	// +kcc:proto:field=google.cloud.dialogflow.v2.Environment.agent_version
+	AgentVersion *string `json:"agentVersion,omitempty"`
 
-	// The test cases config for continuous tests of this environment.
-	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Environment.test_cases_config
-	TestCasesConfig *Environment_TestCasesConfig `json:"testCasesConfig,omitempty"`
+	// Optional. Text to speech settings for this environment.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.Environment.text_to_speech_settings
+	TextToSpeechSettings *TextToSpeechSettings `json:"textToSpeechSettings,omitempty"`
 
-	// The webhook configuration for this environment.
-	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Environment.webhook_config
-	WebhookConfig *Environment_WebhookConfig `json:"webhookConfig,omitempty"`
+	// Optional. The fulfillment settings to use for this environment.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.Environment.fulfillment
+	Fulfillment *DialogflowEnvironment_Fulfillment `json:"fulfillment,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.v2.Fulfillment
+type DialogflowEnvironment_Fulfillment struct {
+	// Configuration for a generic web service.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.Fulfillment.generic_web_service
+	GenericWebService *Fulfillment_GenericWebService `json:"genericWebService,omitempty"`
+
+	// Optional. Whether fulfillment is enabled.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.Fulfillment.enabled
+	Enabled *bool `json:"enabled,omitempty"`
+
+	// Optional. The field defines whether the fulfillment is enabled for certain
+	//  features.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.Fulfillment.features
+	Features []Fulfillment_Feature `json:"features,omitempty"`
 }
 
 // DialogflowEnvironmentStatus defines the config connector machine state of DialogflowEnvironment
@@ -83,10 +93,16 @@ type DialogflowEnvironmentStatus struct {
 }
 
 // DialogflowEnvironmentObservedState is the state of the DialogflowEnvironment resource as most recently observed in GCP.
-// +kcc:observedstate:proto=google.cloud.dialogflow.cx.v3.Environment
+// +kcc:observedstate:proto=google.cloud.dialogflow.v2.Environment
 type DialogflowEnvironmentObservedState struct {
-	// Output only. Update time of this environment.
-	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.Environment.update_time
+	// Output only. The state of this environment. This field is read-only, i.e.,
+	//  it cannot be set by create and update methods.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.Environment.state
+	State *string `json:"state,omitempty"`
+
+	// Output only. The last update time of this environment. This field is
+	//  read-only, i.e., it cannot be set by create and update methods.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.Environment.update_time
 	UpdateTime *string `json:"updateTime,omitempty"`
 }
 

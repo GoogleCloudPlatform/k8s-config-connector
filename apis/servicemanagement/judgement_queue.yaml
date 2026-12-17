@@ -1,0 +1,346 @@
+# Judgement queue for this service, written by controllerbuilder generate-types.
+#
+# Each entry is a call the generator could not make with confidence. Review it,
+# then set status: resolved and a resolution:
+#   accepted        the generated output is right as it is
+#   edited          you changed the type; the note says how
+#   deferred        right, but handled elsewhere; the note says where
+#   not-applicable  wrong for this resource; the note says why
+#
+# Do not delete entries. The file is also the record of what was decided, and
+# regenerating keeps the status of every entry it already has.
+#
+# While a possible-reference entry is open, TestMissingRefs does not fail on
+# that field. Once it is resolved, the field is checked like any other. A field
+# can have several of these entries, one per signal. Give them all the same
+# status, or tests/apichecks fails.
+#
+# Until a Kind's untriaged-bulk-generation entry is resolved, every run checks
+# the Kind again and adds new findings here. The Kind's <kind>_types.go is
+# never rewritten, so after a generator change a finding can name a field that
+# file does not have.
+
+entries:
+  - kind: ServiceManagementManagedService
+    group: servicemanagement.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: resolved
+    resolution: edited
+    note: triaged all queue entries; updated resource documentation links, removed location and unmapped projectRef for global resource, omitted serviceName in favor of resourceID/metadata.name identity, and converted producerProjectID to required producerProjectRef
+  - kind: ServiceManagementManagedService
+    group: servicemanagement.cnrm.cloud.google.com
+    reason: empty-observedstate
+    detail: nothing was generated into status.observedState; the proto probably marks no field OUTPUT_ONLY, so output fields landed in the Spec. Decide what belongs in status
+    status: resolved
+    resolution: edited
+    note: no output-only fields in ManagedService proto; ObservedState is omitted
+  - kind: ServiceManagementManagedService
+    group: servicemanagement.cnrm.cloud.google.com
+    reason: identity-multi-pattern
+    detail: proto message google.api.servicemanagement.v1.ManagedService declares 2 resource name patterns (services/{service}, services/{servicename}) that tied on ServiceManagementManagedServiceSpec; generated identity defaulted to "services/{service}" (pass --pattern ServiceManagementManagedService=<pattern> to override)
+    status: resolved
+    resolution: accepted
+    note: locked in pattern services/{service} via --pattern flag in generate.sh matching CAIS and REST API resource format
+  - kind: ServiceManagementManagedService
+    group: servicemanagement.cnrm.cloud.google.com
+    reason: verify-resource-docs-link
+    detail: the proto declares no google.api.resource pattern, so the page for this resource could not be derived; this is a guess at the API's REST reference, find the resource in it
+    status: resolved
+    resolution: edited
+    note: updated service-docs to https://cloud.google.com/service-infrastructure/docs/service-management/reference/rest and resource-docs to https://cloud.google.com/service-infrastructure/docs/service-management/reference/rest/v1/services
+  - kind: ServiceManagementManagedService
+    group: servicemanagement.cnrm.cloud.google.com
+    field: .spec.location
+    reason: location-parent-unknown
+    detail: the proto declares no google.api.resource, so the parent shape is unknown; drop location if the resource is not regional
+    status: resolved
+    resolution: edited
+    note: dropped .spec.location as ManagedService is global and not regional
+  - kind: ServiceManagementManagedService
+    group: servicemanagement.cnrm.cloud.google.com
+    field: .spec.producerProjectID
+    reason: possible-reference-by-name
+    detail: ProjectRef
+    status: resolved
+    resolution: edited
+    note: converted to producerProjectRef (*refsv1beta1.ProjectRef)
+  - kind: ServiceManagementRollout
+    group: servicemanagement.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: resolved
+    resolution: edited
+    note: triaged all queue entries; updated resource documentation links, replaced serviceName/projectRef/location with required immutable parentRef (*ServiceManagementManagedServiceRef), moved createTime/createdBy/status to observedState, and deferred unsupported percentages map field
+  - kind: ServiceManagementRollout
+    group: servicemanagement.cnrm.cloud.google.com
+    reason: empty-observedstate
+    detail: nothing was generated into status.observedState; the proto probably marks no field OUTPUT_ONLY, so output fields landed in the Spec. Decide what belongs in status
+    status: resolved
+    resolution: edited
+    note: moved createTime, createdBy, and status into status.observedState
+  - kind: ServiceManagementRollout
+    group: servicemanagement.cnrm.cloud.google.com
+    reason: verify-resource-docs-link
+    detail: the proto declares no google.api.resource pattern, so the page for this resource could not be derived; this is a guess at the API's REST reference, find the resource in it
+    status: resolved
+    resolution: edited
+    note: updated service-docs and resource-docs to https://cloud.google.com/service-infrastructure/docs/service-management/reference/rest/v1/services.rollouts
+  - kind: ServiceManagementRollout
+    group: servicemanagement.cnrm.cloud.google.com
+    field: .spec.createTime
+    reason: possible-status-field-in-spec
+    detail: createTime was generated in the Spec because the proto does not mark it OUTPUT_ONLY; confirm whether it is user-configurable desired state, a duplicate of spec.resourceID, or belongs in status.observedState
+    status: resolved
+    resolution: edited
+    note: moved createTime to status.observedState as it is readonly/server-set
+  - kind: ServiceManagementRollout
+    group: servicemanagement.cnrm.cloud.google.com
+    field: .spec.location
+    reason: location-parent-unknown
+    detail: the proto declares no google.api.resource, so the parent shape is unknown; drop location if the resource is not regional
+    status: resolved
+    resolution: edited
+    note: dropped location as ServiceManagementRollout is a child of services/{service} and not regional
+  - kind: ServiceManagementRollout
+    group: servicemanagement.cnrm.cloud.google.com
+    field: .spec.rolloutID
+    reason: possible-reference-by-name
+    detail: the field name ends in ID/IDs; confirm whether it references another resource
+    status: resolved
+    resolution: edited
+    note: dropped rolloutID from spec in favor of spec.resourceID / metadata.name for the resource identity
+  - kind: ServiceManagementRollout
+    group: servicemanagement.cnrm.cloud.google.com
+    field: .spec.status
+    reason: possible-status-field-in-spec
+    detail: status was generated in the Spec because the proto does not mark it OUTPUT_ONLY; confirm whether it is user-configurable desired state, a duplicate of spec.resourceID, or belongs in status.observedState
+    status: resolved
+    resolution: edited
+    note: moved status to status.observedState as it is readonly/server-set
+  - kind: ServiceManagementRollout
+    group: servicemanagement.cnrm.cloud.google.com
+    field: .spec.trafficPercentStrategy.percentages
+    reason: unsupported-field-type
+    detail: unsupported map type with key string and value double
+    status: resolved
+    resolution: edited
+    note: modeled percentages as []Rollout_TrafficPercentage with serviceConfigRef (*ServiceManagementServiceRef) and percentage (*string)
+  - kind: ServiceManagementService
+    group: servicemanagement.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: resolved
+    resolution: edited
+    note: triaged judgement queue, modeled spec.parentRef to ServiceManagementManagedService, converted spec.producerProjectRef and spec.usage.producerNotificationChannelRef, removed deprecated fields, moved output-only SourceInfo to observedState
+  - kind: ServiceManagementService
+    group: servicemanagement.cnrm.cloud.google.com
+    reason: identity-multi-pattern
+    detail: proto message google.api.Service declares 2 resource name patterns (services/{service}/configs/{config}, services/{servicename}/configs/{configid}) that tied on ServiceManagementServiceSpec; generated identity defaulted to "services/{service}/configs/{config}" (pass --pattern ServiceManagementService=<pattern> to override)
+    status: resolved
+    resolution: edited
+    note: specified canonical pattern services/{service}/configs/{config} via --pattern in generate.sh
+  - kind: ServiceManagementService
+    group: servicemanagement.cnrm.cloud.google.com
+    reason: identity-root-unknown
+    detail: pattern "services/{service}/configs/{config}" contains ancestor segment(s) services/{service} with no matching reference or field on ServiceManagementServiceSpec
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*ServiceManagementManagedServiceRef); removed ProjectRef and Location
+  - kind: ServiceManagementService
+    group: servicemanagement.cnrm.cloud.google.com
+    reason: verify-resource-docs-link
+    detail: found no docs root for this API; find the REST reference page by hand
+    status: resolved
+    resolution: edited
+    note: added valid REST reference doc URL
+  - kind: ServiceManagementService
+    group: servicemanagement.cnrm.cloud.google.com
+    reason: verify-service-docs-link
+    detail: neither the Discovery directory nor the service config names a docs page; add one
+    status: resolved
+    resolution: edited
+    note: added valid REST service doc URL
+  - kind: ServiceManagementService
+    group: servicemanagement.cnrm.cloud.google.com
+    field: .spec.apis
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Api, which was generated as struct API; confirm KRM representation
+    status: resolved
+    resolution: deferred
+    note: well-known protobuf type google.protobuf.Api; deferred pending team-wide greenfield conventions
+  - kind: ServiceManagementService
+    group: servicemanagement.cnrm.cloud.google.com
+    field: .spec.authentication.rules[].requirements[].providerID
+    reason: possible-reference-by-name
+    detail: the field name ends in ID/IDs; confirm whether it references another resource
+    status: resolved
+    resolution: not-applicable
+    note: references local AuthProvider.id defined in .spec.authentication.providers; not an external GCP resource
+  - kind: ServiceManagementService
+    group: servicemanagement.cnrm.cloud.google.com
+    field: .spec.backend.rules[].minDeadline
+    reason: deprecated-field
+    detail: the proto marks this field deprecated. It is kept because generated structs can be shared with other Kinds. Remove it by hand if no existing Kind uses it
+    status: resolved
+    resolution: edited
+    note: removed deprecated field MinDeadline from BackendRule
+  - kind: ServiceManagementService
+    group: servicemanagement.cnrm.cloud.google.com
+    field: .spec.backend.rules[].overridesByRequestProtocol
+    reason: message-map-derived
+    detail: derived as map[string]BackendRule from proto google.api.BackendRule; verify Go type and mapping
+    status: resolved
+    resolution: accepted
+    note: verified map[string]BackendRule mapping in servicemanagementservice_mapper.go
+  - kind: ServiceManagementService
+    group: servicemanagement.cnrm.cloud.google.com
+    field: .spec.configVersion
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.UInt32Value, which was generated as struct UInt32Value; confirm KRM representation
+    status: resolved
+    resolution: deferred
+    note: well-known protobuf type google.protobuf.UInt32Value; deferred pending team-wide greenfield conventions
+  - kind: ServiceManagementService
+    group: servicemanagement.cnrm.cloud.google.com
+    field: .spec.enums
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Enum, which was generated as struct Enum; confirm KRM representation
+    status: resolved
+    resolution: deferred
+    note: well-known protobuf type google.protobuf.Enum; deferred pending team-wide greenfield conventions
+  - kind: ServiceManagementService
+    group: servicemanagement.cnrm.cloud.google.com
+    field: .spec.location
+    reason: location-parent-unknown
+    detail: the proto declares no google.api.resource, so the parent shape is unknown; drop location if the resource is not regional
+    status: resolved
+    resolution: edited
+    note: removed location; parent is global ServiceManagementManagedService modeled as spec.parentRef
+  - kind: ServiceManagementService
+    group: servicemanagement.cnrm.cloud.google.com
+    field: .spec.metrics[].metadata.launchStage
+    reason: deprecated-field
+    detail: the proto marks this field deprecated. It is kept because generated structs can be shared with other Kinds. Remove it by hand if no existing Kind uses it
+    status: resolved
+    resolution: edited
+    note: moved MetricDescriptor_MetricDescriptorMetadata to servicemanagementservice_types.go and removed deprecated LaunchStage field
+  - kind: ServiceManagementService
+    group: servicemanagement.cnrm.cloud.google.com
+    field: .spec.monitoredResources[].name
+    reason: possible-reference-by-description
+    detail: the description has the resource-name template "projects/{project_id}/monitoredResourceDescriptors/{type}"
+    status: resolved
+    resolution: deferred
+    note: target resource MonitoredResourceDescriptor has no KCC resource or Ref type yet; recorded in refs_deferred.txt
+  - kind: ServiceManagementService
+    group: servicemanagement.cnrm.cloud.google.com
+    field: .spec.producerProjectID
+    reason: possible-reference-by-name
+    detail: ProjectRef
+    status: resolved
+    resolution: edited
+    note: converted to ProducerProjectRef (*refsv1beta1.ProjectRef)
+  - kind: ServiceManagementService
+    group: servicemanagement.cnrm.cloud.google.com
+    field: .spec.publishing.librarySettings[].cppSettings.common.referenceDocsURI
+    reason: deprecated-field
+    detail: the proto marks this field deprecated. It is kept because generated structs can be shared with other Kinds. Remove it by hand if no existing Kind uses it
+    status: resolved
+    resolution: edited
+    note: moved CommonLanguageSettings to servicemanagementservice_types.go and removed deprecated ReferenceDocsURI field
+  - kind: ServiceManagementService
+    group: servicemanagement.cnrm.cloud.google.com
+    field: .spec.publishing.librarySettings[].dotnetSettings.common.referenceDocsURI
+    reason: deprecated-field
+    detail: the proto marks this field deprecated. It is kept because generated structs can be shared with other Kinds. Remove it by hand if no existing Kind uses it
+    status: resolved
+    resolution: edited
+    note: moved CommonLanguageSettings to servicemanagementservice_types.go and removed deprecated ReferenceDocsURI field
+  - kind: ServiceManagementService
+    group: servicemanagement.cnrm.cloud.google.com
+    field: .spec.publishing.librarySettings[].goSettings.common.referenceDocsURI
+    reason: deprecated-field
+    detail: the proto marks this field deprecated. It is kept because generated structs can be shared with other Kinds. Remove it by hand if no existing Kind uses it
+    status: resolved
+    resolution: edited
+    note: moved CommonLanguageSettings to servicemanagementservice_types.go and removed deprecated ReferenceDocsURI field
+  - kind: ServiceManagementService
+    group: servicemanagement.cnrm.cloud.google.com
+    field: .spec.publishing.librarySettings[].javaSettings.common.referenceDocsURI
+    reason: deprecated-field
+    detail: the proto marks this field deprecated. It is kept because generated structs can be shared with other Kinds. Remove it by hand if no existing Kind uses it
+    status: resolved
+    resolution: edited
+    note: moved CommonLanguageSettings to servicemanagementservice_types.go and removed deprecated ReferenceDocsURI field
+  - kind: ServiceManagementService
+    group: servicemanagement.cnrm.cloud.google.com
+    field: .spec.publishing.librarySettings[].nodeSettings.common.referenceDocsURI
+    reason: deprecated-field
+    detail: the proto marks this field deprecated. It is kept because generated structs can be shared with other Kinds. Remove it by hand if no existing Kind uses it
+    status: resolved
+    resolution: edited
+    note: moved CommonLanguageSettings to servicemanagementservice_types.go and removed deprecated ReferenceDocsURI field
+  - kind: ServiceManagementService
+    group: servicemanagement.cnrm.cloud.google.com
+    field: .spec.publishing.librarySettings[].phpSettings.common.referenceDocsURI
+    reason: deprecated-field
+    detail: the proto marks this field deprecated. It is kept because generated structs can be shared with other Kinds. Remove it by hand if no existing Kind uses it
+    status: resolved
+    resolution: edited
+    note: moved CommonLanguageSettings to servicemanagementservice_types.go and removed deprecated ReferenceDocsURI field
+  - kind: ServiceManagementService
+    group: servicemanagement.cnrm.cloud.google.com
+    field: .spec.publishing.librarySettings[].pythonSettings.common.referenceDocsURI
+    reason: deprecated-field
+    detail: the proto marks this field deprecated. It is kept because generated structs can be shared with other Kinds. Remove it by hand if no existing Kind uses it
+    status: resolved
+    resolution: edited
+    note: moved CommonLanguageSettings to servicemanagementservice_types.go and removed deprecated ReferenceDocsURI field
+  - kind: ServiceManagementService
+    group: servicemanagement.cnrm.cloud.google.com
+    field: .spec.publishing.librarySettings[].rubySettings.common.referenceDocsURI
+    reason: deprecated-field
+    detail: the proto marks this field deprecated. It is kept because generated structs can be shared with other Kinds. Remove it by hand if no existing Kind uses it
+    status: resolved
+    resolution: edited
+    note: moved CommonLanguageSettings to servicemanagementservice_types.go and removed deprecated ReferenceDocsURI field
+  - kind: ServiceManagementService
+    group: servicemanagement.cnrm.cloud.google.com
+    field: .spec.sourceInfo.sourceFiles
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Any, which was generated as struct Any; confirm KRM representation
+    status: resolved
+    resolution: deferred
+    note: well-known protobuf type google.protobuf.Any; deferred pending team-wide greenfield conventions
+  - kind: ServiceManagementService
+    group: servicemanagement.cnrm.cloud.google.com
+    field: .spec.types
+    reason: well-known-proto-type
+    detail: field uses well-known protobuf type google.protobuf.Type, which was generated as struct Type; confirm KRM representation
+    status: resolved
+    resolution: deferred
+    note: well-known protobuf type google.protobuf.Type; deferred pending team-wide greenfield conventions
+  - kind: ServiceManagementService
+    group: servicemanagement.cnrm.cloud.google.com
+    field: .spec.usage.producerNotificationChannel
+    reason: possible-reference-by-description-loose
+    status: resolved
+    resolution: edited
+    note: converted to ProducerNotificationChannelRef (*pubsubv1beta1.PubSubTopicRef)
+  - kind: ServiceManagementService
+    group: servicemanagement.cnrm.cloud.google.com
+    field: .status.observedState.id
+    reason: server-set-field-placed
+    detail: 'moved to ObservedState because its name is on the server-set allowlist, not because the proto says so: no field on this message carries field_behavior. Confirm GCP sets this field instead of a user'
+    status: resolved
+    resolution: accepted
+    note: confirmed ID is server-populated/tracked output state in ObservedState
+  - kind: ServiceManagementService
+    group: servicemanagement.cnrm.cloud.google.com
+    field: .status.observedState.sourceInfo
+    reason: well-known-output-only-pattern-in-comment
+    detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.sourceInfo. Move the field to .status.observedState.sourceInfo if it is confirmed output only. Proto comment: Output only. The source information for this configuration if available.'
+    status: resolved
+    resolution: edited
+    note: moved output-only field SourceInfo from spec to observedState

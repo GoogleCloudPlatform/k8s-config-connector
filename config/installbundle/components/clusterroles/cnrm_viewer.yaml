@@ -2,8 +2,6 @@ apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
   creationTimestamp: null
-  labels:
-    rbac.authorization.k8s.io/aggregate-to-view: "true"
   name: viewer
 rules:
 - apiGroups:
@@ -1263,6 +1261,14 @@ rules:
   - list
   - watch
 - apiGroups:
+  - servicemanagement.cnrm.cloud.google.com
+  resources:
+  - '*'
+  verbs:
+  - get
+  - list
+  - watch
+- apiGroups:
   - servicenetworking.cnrm.cloud.google.com
   resources:
   - '*'
@@ -1344,14 +1350,6 @@ rules:
   - watch
 - apiGroups:
   - tags.cnrm.cloud.google.com
-  resources:
-  - '*'
-  verbs:
-  - get
-  - list
-  - watch
-- apiGroups:
-  - telcoautomation.cnrm.cloud.google.com
   resources:
   - '*'
   verbs:

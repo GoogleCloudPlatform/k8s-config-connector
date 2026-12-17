@@ -392,8 +392,8 @@ GRPC /google.cloud.biglake.v1.IcebergCatalogService/UpdateIcebergCatalog
 OK
 
 {
-  "biglake-service-account": "blirc-${projectNumber}-g8bvnavk@gcp-sa-biglakerestcatalog.iam.gserviceaccount.com",
-  "biglake-service-account-id": "102362709148677022604",
+  "biglake-service-account": "blirc-${projectNumber}-00000000@gcp-sa-biglakerestcatalog.iam.gserviceaccount.com",
+  "biglake-service-account-id": "111111111111111111111",
   "catalog-type": "CATALOG_TYPE_BIGLAKE",
   "create-time": "2024-04-01T12:34:56.123456Z",
   "credential-mode": "CREDENTIAL_MODE_VENDED_CREDENTIALS",
@@ -424,8 +424,8 @@ GRPC /google.cloud.biglake.v1.IcebergCatalogService/GetIcebergCatalog
 OK
 
 {
-  "biglake-service-account": "blirc-${projectNumber}-g8bvnavk@gcp-sa-biglakerestcatalog.iam.gserviceaccount.com",
-  "biglake-service-account-id": "102362709148677022604",
+  "biglake-service-account": "blirc-${projectNumber}-00000000@gcp-sa-biglakerestcatalog.iam.gserviceaccount.com",
+  "biglake-service-account-id": "111111111111111111111",
   "catalog-type": "CATALOG_TYPE_BIGLAKE",
   "create-time": "2024-04-01T12:34:56.123456Z",
   "credential-mode": "CREDENTIAL_MODE_VENDED_CREDENTIALS",

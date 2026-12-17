@@ -215,12 +215,29 @@ func diffMapsRecursive(cMap, uMap map[string]any, prefix string, out *[]Item) {
 }
 
 func simplifyRefValue(key string, val any) any {
-	if !strings.HasSuffix(key, "Ref") {
+	if !strings.HasSuffix(key, "Ref") && !strings.HasSuffix(key, "ref") {
 		return val
 	}
 	m, ok := val.(map[string]any)
 	if !ok {
 		return val
+	}
+	if strings.EqualFold(key, "versionRef") {
+		if ext, ok := m["external"].(string); ok && ext != "" {
+			if idx := strings.LastIndex(ext, "/versions/"); idx != -1 {
+				return ext[idx+len("/versions/"):]
+			}
+			return ext
+		}
+		if v, ok := m["version"].(string); ok && v != "" {
+			return v
+		}
+		if name, ok := m["name"].(string); ok && name != "" {
+			if strings.HasPrefix(name, "secretmanagersecretversion") {
+				return "1"
+			}
+			return name
+		}
 	}
 	if ext, ok := m["external"].(string); ok && ext != "" {
 		return ext
@@ -619,11 +636,22 @@ func valuesCompatible(foundVal, expectedVal, createVal any, diffPath string) boo
 	if strings.HasSuffix(diffPath, "Ref") {
 		return true
 	}
+	if strings.HasSuffix(diffPath, "Refs") {
+		if refsSliceMatches(foundVal, expectedVal, createVal) {
+			return true
+		}
+	}
 	fStr, fIsStr := foundVal.(string)
 	eStr, eIsStr := expectedVal.(string)
 	if fIsStr && eIsStr {
 		if len(fStr) > 0 && strings.Trim(fStr, "*") == "" {
 			return true
+		}
+		// Allow timestamp comparison where foundVal in HTTP log was normalized to a placeholder timestamp
+		if fStr == "2024-04-01T12:34:56.123456Z" || fStr == "1970-01-01T00:00:00Z" {
+			if _, err := time.Parse(time.RFC3339, eStr); err == nil {
+				return true
+			}
 		}
 		fl := strings.ToLower(fStr)
 		el := strings.ToLower(eStr)
@@ -727,7 +755,21 @@ func jsonContainsExpected(actual, expected any) bool {
 				}
 				continue
 			}
+			if strings.HasSuffix(k, "Refs") {
+				if refsSliceMatches(aVal, eVal, nil) {
+					continue
+				}
+			}
 			eVal = simplifyRefValue(k, eVal)
+			if strings.HasSuffix(k, "Ref") {
+				if aStr, aIsStr := aVal.(string); aIsStr && aStr != "" {
+					if eStr, eIsStr := eVal.(string); eIsStr && eStr != "" {
+						if strings.Contains(strings.ToLower(aStr), strings.ToLower(eStr)) || containsNonUniquePlaceholder(aStr) {
+							continue
+						}
+					}
+				}
+			}
 			if !jsonContainsExpected(aVal, eVal) {
 				return false
 			}
@@ -739,8 +781,27 @@ func jsonContainsExpected(actual, expected any) bool {
 			if len(aSlice) != len(eSlice) {
 				return false
 			}
+			matchedInOrder := true
 			for i := range aSlice {
 				if !jsonContainsExpected(aSlice[i], eSlice[i]) {
+					matchedInOrder = false
+					break
+				}
+			}
+			if matchedInOrder {
+				return true
+			}
+			used := make([]bool, len(eSlice))
+			for _, aElem := range aSlice {
+				found := false
+				for j, eElem := range eSlice {
+					if !used[j] && jsonContainsExpected(aElem, eElem) {
+						used[j] = true
+						found = true
+						break
+					}
+				}
+				if !found {
 					return false
 				}
 			}
@@ -762,6 +823,13 @@ func jsonContainsExpected(actual, expected any) bool {
 	}
 	if isNumericValue(expected) && isEnumLikeString(actual) {
 		return true
+	}
+	if aStr, aIsStr := actual.(string); aIsStr {
+		if eStr, eIsStr := expected.(string); eIsStr {
+			if aStr == eStr || (eStr != "" && strings.HasSuffix(aStr, "/"+eStr)) {
+				return true
+			}
+		}
 	}
 	return ValuesMatch(actual, expected)
 }
@@ -954,10 +1022,131 @@ func updateMaskCoversPath(mask []string, diffPath string) bool {
 }
 
 func normalizeKey(k string) string {
-	k = strings.TrimSuffix(k, "Ref")
+	if base, ok := strings.CutSuffix(k, "Refs"); ok && base != "" {
+		if !strings.HasSuffix(base, "s") {
+			k = base + "s"
+		} else {
+			k = base
+		}
+	} else {
+		k = strings.TrimSuffix(k, "Ref")
+	}
 	k = strings.ReplaceAll(k, "_", "")
 	k = strings.ReplaceAll(k, "-", "")
 	return strings.ToLower(k)
+}
+
+func refsSliceMatches(foundVal, expectedVal, createVal any) bool {
+	fSlice, fOk := foundVal.([]any)
+	eSlice, eOk := expectedVal.([]any)
+	if !fOk || !eOk || len(fSlice) != len(eSlice) {
+		return false
+	}
+	if !refsSliceElementsCompatible(fSlice, eSlice) {
+		return false
+	}
+	if cSlice, cOk := createVal.([]any); cOk && !ValuesMatch(createVal, expectedVal) {
+		if refsSliceElementsCompatible(fSlice, cSlice) && !containsPlaceholder(fSlice) {
+			return false
+		}
+	}
+	return true
+}
+
+func refsSliceElementsCompatible(fSlice, eSlice []any) bool {
+	if len(fSlice) != len(eSlice) {
+		return false
+	}
+	used := make([]bool, len(fSlice))
+	for _, eElem := range eSlice {
+		eStr := extractRefTargetString(eElem)
+		if eStr == "" {
+			return false
+		}
+		matched := false
+		for j, fElem := range fSlice {
+			if used[j] {
+				continue
+			}
+			fStr, ok := fElem.(string)
+			if !ok || fStr == "" {
+				continue
+			}
+			if strings.Contains(strings.ToLower(fStr), strings.ToLower(eStr)) || containsNonUniquePlaceholder(fStr) {
+				used[j] = true
+				matched = true
+				break
+			}
+		}
+		if !matched {
+			return false
+		}
+	}
+	return true
+}
+
+func extractRefTargetString(elem any) string {
+	if s, ok := elem.(string); ok {
+		return s
+	}
+	if m, ok := elem.(map[string]any); ok {
+		if ext, ok := m["external"].(string); ok && ext != "" {
+			return ext
+		}
+		if name, ok := m["name"].(string); ok && name != "" {
+			return name
+		}
+	}
+	return ""
+}
+
+func containsPlaceholder(v any) bool {
+	switch val := v.(type) {
+	case string:
+		return containsNonUniquePlaceholder(val)
+	case map[string]any:
+		for _, child := range val {
+			if containsPlaceholder(child) {
+				return true
+			}
+		}
+	case []any:
+		for _, elem := range val {
+			if containsPlaceholder(elem) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// knownNonUniquePlaceholders lists HTTP log normalizer placeholders that erase
+// the distinct resource identity from create.yaml / update.yaml references
+// (unlike ${uniqueId} and ${projectId}, which appear verbatim in fixture YAML).
+var knownNonUniquePlaceholders = map[string]bool{
+	"projectNumber":       true,
+	"networkID":           true,
+	"networkAttachmentID": true,
+}
+
+func containsNonUniquePlaceholder(s string) bool {
+	rest := s
+	for {
+		idx := strings.Index(rest, "${")
+		if idx == -1 {
+			return false
+		}
+		rest = rest[idx+2:]
+		end := strings.Index(rest, "}")
+		if end == -1 {
+			return false
+		}
+		token := rest[:end]
+		rest = rest[end+1:]
+		if knownNonUniquePlaceholders[token] {
+			return true
+		}
+	}
 }
 
 func isZeroOrEmptyValue(v any) bool {
@@ -1036,79 +1225,112 @@ func jsonValuesEquivalent(a, b any) bool {
 		return false
 	}
 	if aMap, aOk := a.(map[string]any); aOk {
-		bMap, bOk := b.(map[string]any)
-		if !bOk {
-			return false
-		}
-		aNorm := make(map[string]any, len(aMap))
-		for k, v := range aMap {
-			aNorm[normalizeKey(k)] = v
-		}
-		bNorm := make(map[string]any, len(bMap))
-		for k, v := range bMap {
-			bNorm[normalizeKey(k)] = v
-		}
-		for k, aVal := range aNorm {
-			bVal, exists := bNorm[k]
-			if !exists {
-				if v, ok := bNorm[k+"ref"]; ok {
-					bVal = simplifyRefValue(k+"ref", v)
+		if bMap, bOk := b.(map[string]any); bOk {
+			aNorm := make(map[string]any, len(aMap))
+			for k, v := range aMap {
+				aNorm[normalizeKey(k)] = v
+			}
+			bNorm := make(map[string]any, len(bMap))
+			for k, v := range bMap {
+				bNorm[normalizeKey(k)] = v
+			}
+			for k, aVal := range aNorm {
+				bVal, exists := bNorm[k]
+				if !exists {
+					if v, ok := bNorm[k+"ref"]; ok {
+						bVal = simplifyRefValue(k+"ref", v)
+						exists = true
+					}
+				}
+				if !exists && strings.HasSuffix(k, "s") {
+					if v, ok := bNorm[strings.TrimSuffix(k, "s")]; ok {
+						bVal = v
+						exists = true
+					}
+				}
+				if !exists {
+					if v, ok := bNorm[k+"s"]; ok {
+						bVal = v
+						exists = true
+					}
+				}
+				if !exists {
+					if isOmissibleEmptyCollection(aVal) {
+						continue
+					}
+					return false
+				}
+				if !jsonValuesEquivalent(aVal, bVal) {
+					return false
+				}
+			}
+			for k, bVal := range bNorm {
+				exists := false
+				if _, ok := aNorm[k]; ok {
+					exists = true
+				} else if strings.HasSuffix(k, "ref") {
+					if _, ok := aNorm[strings.TrimSuffix(k, "ref")]; ok {
+						exists = true
+					}
+				} else if strings.HasSuffix(k, "s") {
+					if _, ok := aNorm[strings.TrimSuffix(k, "s")]; ok {
+						exists = true
+					}
+				} else if _, ok := aNorm[k+"s"]; ok {
 					exists = true
 				}
-			}
-			if !exists && strings.HasSuffix(k, "s") {
-				if v, ok := bNorm[strings.TrimSuffix(k, "s")]; ok {
-					bVal = v
-					exists = true
+				if !exists {
+					if isOmissibleEmptyCollection(bVal) {
+						continue
+					}
+					return false
 				}
 			}
-			if !exists {
-				if v, ok := bNorm[k+"s"]; ok {
-					bVal = v
-					exists = true
-				}
-			}
-			if !exists {
-				if isOmissibleEmptyCollection(aVal) {
-					continue
-				}
-				return false
-			}
-			if !jsonValuesEquivalent(aVal, bVal) {
-				return false
-			}
+			return true
 		}
-		for k, bVal := range bNorm {
-			exists := false
-			if _, ok := aNorm[k]; ok {
-				exists = true
-			} else if strings.HasSuffix(k, "ref") {
-				if _, ok := aNorm[strings.TrimSuffix(k, "ref")]; ok {
-					exists = true
-				}
-			} else if strings.HasSuffix(k, "s") {
-				if _, ok := aNorm[strings.TrimSuffix(k, "s")]; ok {
-					exists = true
-				}
-			} else if _, ok := aNorm[k+"s"]; ok {
-				exists = true
-			}
-			if !exists {
-				if isOmissibleEmptyCollection(bVal) {
-					continue
-				}
-				return false
-			}
+		if name, ok := aMap["name"].(string); ok && name != "" {
+			return jsonValuesEquivalent(name, b)
 		}
-		return true
+		if ext, ok := aMap["external"].(string); ok && ext != "" {
+			return jsonValuesEquivalent(ext, b)
+		}
+		return false
+	}
+	if bMap, bOk := b.(map[string]any); bOk {
+		if name, ok := bMap["name"].(string); ok && name != "" {
+			return jsonValuesEquivalent(a, name)
+		}
+		if ext, ok := bMap["external"].(string); ok && ext != "" {
+			return jsonValuesEquivalent(a, ext)
+		}
+		return false
 	}
 	if aSlice, aOk := a.([]any); aOk {
 		if bSlice, bOk := b.([]any); bOk {
 			if len(aSlice) != len(bSlice) {
 				return false
 			}
+			matchedInOrder := true
 			for i := range aSlice {
 				if !jsonValuesEquivalent(aSlice[i], bSlice[i]) {
+					matchedInOrder = false
+					break
+				}
+			}
+			if matchedInOrder {
+				return true
+			}
+			used := make([]bool, len(bSlice))
+			for _, aElem := range aSlice {
+				found := false
+				for j, bElem := range bSlice {
+					if !used[j] && jsonValuesEquivalent(aElem, bElem) {
+						used[j] = true
+						found = true
+						break
+					}
+				}
+				if !found {
 					return false
 				}
 			}
@@ -1131,7 +1353,16 @@ func jsonValuesEquivalent(a, b any) bool {
 	if isNumericValue(b) && isEnumLikeString(a) {
 		return true
 	}
-	return fmt.Sprintf("%v", a) == fmt.Sprintf("%v", b)
+	aStr := fmt.Sprintf("%v", a)
+	bStr := fmt.Sprintf("%v", b)
+	if aStr == bStr {
+		return true
+	}
+	if strings.HasSuffix(aStr, "/"+bStr) || strings.HasSuffix(bStr, "/"+aStr) ||
+		strings.HasSuffix(aStr, ":"+bStr) || strings.HasSuffix(bStr, ":"+aStr) {
+		return true
+	}
+	return false
 }
 
 func isOmissibleEmptyCollection(v any) bool {

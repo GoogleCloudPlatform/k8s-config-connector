@@ -34,7 +34,11 @@ cd ${REPO_ROOT}/dev/tools/controllerbuilder
 ${CONTROLLERBUILDER} generate-types \
   --service google.cloud.securitycenter.v1 \
   --api-version securitycenter.cnrm.cloud.google.com/v1alpha1 \
-  --resource SecurityCenterMuteConfig:MuteConfig \
+  --resource SecurityCenterMuteConfig:MuteConfig
+
+${CONTROLLERBUILDER} generate-types \
+  --service google.cloud.securitycenter.v2 \
+  --api-version securitycenter.cnrm.cloud.google.com/v1alpha1 \
   --resource SecurityCenterBigQueryExport:BigQueryExport
 
 ${CONTROLLERBUILDER} generate-types \
@@ -44,6 +48,14 @@ ${CONTROLLERBUILDER} generate-types \
   --resource SecuritycenterEventThreatDetectionCustomModule:EventThreatDetectionCustomModule \
   --resource SecuritycenterSecurityHealthAnalyticsCustomModule:SecurityHealthAnalyticsCustomModule
 
+${CONTROLLERBUILDER} generate-types \
+  --service google.cloud.securitycenter.v1 \
+  --api-version securitycenter.cnrm.cloud.google.com/v1alpha1 \
+  --include-skipped-output \
+  --allow-non-declarative \
+  --prepopulate-resource \
+  --resource SecurityCenterResourceValueConfig:ResourceValueConfig
+
 ${CONTROLLERBUILDER} generate-identity \
   --service google.cloud.securitycenter.v1 \
   --api-version securitycenter.cnrm.cloud.google.com/v1alpha1 \
@@ -52,7 +64,9 @@ ${CONTROLLERBUILDER} generate-identity \
 
 ${CONTROLLERBUILDER} generate-mapper \
   --service google.cloud.securitycenter.v1 \
-  --api-version "securitycenter.cnrm.cloud.google.com/v1alpha1"
+  --api-version "securitycenter.cnrm.cloud.google.com/v1alpha1" \
+  --include-skipped-output \
+  --prepopulate-resource
 
 cd ${REPO_ROOT}
 dev/tasks/generate-crds

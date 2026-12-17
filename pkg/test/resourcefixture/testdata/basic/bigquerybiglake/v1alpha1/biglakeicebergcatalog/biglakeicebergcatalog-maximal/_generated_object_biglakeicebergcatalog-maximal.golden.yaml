@@ -30,8 +30,8 @@ status:
   externalRef: projects/${projectId}/catalogs/biglakeicebergcatalog-max-${uniqueId}
   observedGeneration: 2
   observedState:
-    biglakeServiceAccount: blirc-${projectNumber}-g8bvnavk@gcp-sa-biglakerestcatalog.iam.gserviceaccount.com
-    biglakeServiceAccountUniqueID: "102362709148677022604"
+    biglakeServiceAccount: blirc-${projectNumber}-00000000@gcp-sa-biglakerestcatalog.iam.gserviceaccount.com
+    biglakeServiceAccountUniqueID: "111111111111111111111"
     createTime: "1970-01-01T00:00:00Z"
     storageRegions:
     - us-central1

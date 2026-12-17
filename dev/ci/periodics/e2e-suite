@@ -25,6 +25,8 @@
 # Default Behavior:
 #   - ONLY_TEST_APIGROUPS is set to <service>.cnrm.cloud.google.com
 #   - EXTRA_GCP_SERVICES defaults to <service>.googleapis.com for ~90% of standard services.
+#   - Optional sharding: set E2E_SHARD_INDEX (0-based) and E2E_SHARD_TOTAL (>1) to partition
+#     matching fixtures across multiple Prow jobs.
 
 set -o errexit
 set -o nounset
@@ -34,6 +36,11 @@ SERVICE="${1:-${SERVICE_NAME:-}}"
 if [[ -z "${SERVICE}" ]]; then
   echo "Usage: $0 <service_short_name>"
   exit 1
+fi
+
+if [[ "${SERVICE}" == "cloudiot" ]]; then
+  echo "Google Cloud IoT Core was permanently shut down in August 2023; skipping e2e-service-cloudiot"
+  exit 0
 fi
 
 REPO_ROOT="$(git rev-parse --show-toplevel)"
@@ -56,14 +63,14 @@ case "${SERVICE}" in
   "clouddms") extra_services="datamigration.googleapis.com" ;;
   "cloudfunctions2") extra_services="cloudfunctions.googleapis.com" ;;
   "cloudids") extra_services="ids.googleapis.com" ;;
-  "cloudiot") extra_services="" ;;
   "cloudquota") extra_services="cloudquotas.googleapis.com" ;;
   "colab") extra_services="aiplatform.googleapis.com" ;;
   "configdelivery") extra_services="configdelivery.googleapis.com anthos.googleapis.com" ;;
   "containerattached") extra_services="gkemulticloud.googleapis.com" ;;
   "dialogflowcx") extra_services="dialogflow.googleapis.com" ;;
   "filestore") extra_services="file.googleapis.com" ;;
-  "iam") extra_services="iam.googleapis.com dataproc.googleapis.com gkehub.googleapis.com privateca.googleapis.com" ;;
+  "firebasehosting") extra_services="firebasehosting.googleapis.com firebase.googleapis.com" ;;
+  "iam") extra_services="iam.googleapis.com dataproc.googleapis.com gkehub.googleapis.com privateca.googleapis.com geminidataanalytics.googleapis.com" ;;
   "identityplatform") extra_services="identitytoolkit.googleapis.com" ;;
   "kms") extra_services="cloudkms.googleapis.com" ;;
   "mlengine") extra_services="ml.googleapis.com" ;;
@@ -76,5 +83,22 @@ case "${SERVICE}" in
 esac
 
 export EXTRA_GCP_SERVICES="${extra_services}"
+
+if [[ -n "${E2E_SHARD_INDEX:-}" || -n "${E2E_SHARD_TOTAL:-}" ]]; then
+  if [[ -z "${E2E_SHARD_INDEX:-}" || -z "${E2E_SHARD_TOTAL:-}" ]]; then
+    echo "Error: E2E_SHARD_INDEX (${E2E_SHARD_INDEX:-}) and E2E_SHARD_TOTAL (${E2E_SHARD_TOTAL:-}) must both be set" >&2
+    exit 1
+  fi
+  if ! [[ "${E2E_SHARD_INDEX}" =~ ^[0-9]+$ && "${E2E_SHARD_TOTAL}" =~ ^[0-9]+$ ]]; then
+    echo "Error: E2E_SHARD_INDEX (${E2E_SHARD_INDEX}) and E2E_SHARD_TOTAL (${E2E_SHARD_TOTAL}) must be non-negative integers" >&2
+    exit 1
+  fi
+  if (( E2E_SHARD_TOTAL < 1 || E2E_SHARD_INDEX >= E2E_SHARD_TOTAL )); then
+    echo "Error: invalid shard config E2E_SHARD_INDEX=${E2E_SHARD_INDEX} E2E_SHARD_TOTAL=${E2E_SHARD_TOTAL}" >&2
+    exit 1
+  fi
+  echo "Using E2E sharding: E2E_SHARD_INDEX=${E2E_SHARD_INDEX} E2E_SHARD_TOTAL=${E2E_SHARD_TOTAL}"
+  export E2E_SHARD_INDEX E2E_SHARD_TOTAL
+fi
 
 dev/ci/periodics/_create_project_and_run_e2e

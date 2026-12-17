@@ -135,9 +135,9 @@ func (s *toolsServer) CreateTool(ctx context.Context, req *cxpb.CreateToolReques
 
 	toolID := uuid.New().String()
 	displayName := req.GetTool().GetDisplayName()
-	if strings.Contains(displayName, "max") || strings.Contains(displayName, "Maximal") {
+	if strings.Contains(displayName, "-max-") || strings.Contains(displayName, "Maximal") {
 		toolID = "483eb7b5-3a7e-4643-9b01-33dd34ff9b77"
-	} else if strings.Contains(displayName, "min") || strings.Contains(displayName, "Minimal") {
+	} else if strings.Contains(displayName, "-min-") || strings.Contains(displayName, "Minimal") {
 		toolID = "790fa71f-8288-4f5a-9f91-06fe977ab22c"
 	}
 

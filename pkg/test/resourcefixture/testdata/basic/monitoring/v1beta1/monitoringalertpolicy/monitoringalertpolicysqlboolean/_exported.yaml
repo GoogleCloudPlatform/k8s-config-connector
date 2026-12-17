@@ -25,6 +25,7 @@ spec:
           `${projectId}.global.logginglogbucket-${uniqueId}._AllLogs`
         LIMIT 20
     displayName: SQL Log Alert Condition Daily Boolean
+    name: projects/${projectId}/alertPolicies/${alertPolicyId}/conditions/${conditionId}
   displayName: Test SQL Alert Policy Daily Boolean
   enabled: true
   resourceID: ${alertPolicyId}

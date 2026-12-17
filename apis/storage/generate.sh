@@ -48,6 +48,7 @@ ${CONTROLLERBUILDER} generate-identity \
   --proto-source-path ${REPO_ROOT}/.build/googleapis-e7513c828b8db536fa12fc5493d541f323aedf90.pb \
   --service google.storage.control.v2 \
   --api-version storage.cnrm.cloud.google.com/v1alpha1 \
+  --pattern StorageRapidCache=projects/{project}/buckets/{bucket}/rapidCaches/{rapidCache} \
   --resource StorageRapidCache:RapidCache
 
 ${CONTROLLERBUILDER} generate-mapper \

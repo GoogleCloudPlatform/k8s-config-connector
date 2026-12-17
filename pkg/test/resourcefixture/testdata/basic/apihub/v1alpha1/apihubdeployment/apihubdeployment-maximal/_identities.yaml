@@ -1,4 +1,4 @@
-- caisURL: unknown
+- caisURL: //apihub.googleapis.com/projects/${projectId}/locations/us-central1/deployments/depl-${uniqueId}
   group: apihub.cnrm.cloud.google.com
   kind: APIHubDeployment
   name: depl-${uniqueId}

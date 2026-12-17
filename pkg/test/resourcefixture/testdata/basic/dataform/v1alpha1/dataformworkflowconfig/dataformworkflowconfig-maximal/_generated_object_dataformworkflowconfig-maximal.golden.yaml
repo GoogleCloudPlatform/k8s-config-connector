@@ -42,5 +42,4 @@ status:
   observedGeneration: 2
   observedState:
     createTime: "1970-01-01T00:00:00Z"
-    internalMetadata: '{"authentication":{"authServiceAccountName":"service-${projectNumber}@gcp-sa-dataform.iam.gserviceaccount.com"},"db_metadata_insert_time":"2026-11-04T02:04:50.102423Z","db_metadata_update_time":"2026-11-04T02:04:51.181893Z","unique_ccfe_id":"a96cc5cc-e89b-4a2a-b42e-3cac816d4404"}'
     updateTime: "1970-01-01T00:00:00Z"

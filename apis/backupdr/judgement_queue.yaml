@@ -220,42 +220,58 @@ entries:
     group: backupdr.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
-    status: open
+    status: resolved
+    resolution: edited
+    note: triaged fields; modelled parent as parentRef (*BackupDRRestoreVerificationPlanRef), converted restoreTemplate to restoreTemplateRef (*BackupDRRestoreTemplateRef), preserved labels on spec
   - kind: BackupDRRestoreVerificationPlanAssociation
     group: backupdr.cnrm.cloud.google.com
     reason: identity-not-in-cai
     detail: template "//backupdr.googleapis.com/projects/{project}/locations/{location}/restoreVerificationPlans/{restore_verification_plan}/associations/{association}" is not listed in docs/ai/metadata/cloudassetinventory_names.jsonl; verify the URL format or add an exception in pkg/gcpurls/registry_test.go
-    status: open
+    status: resolved
+    resolution: accepted
+    note: verified template against proto google.api.resource pattern
   - kind: BackupDRRestoreVerificationPlanAssociation
     group: backupdr.cnrm.cloud.google.com
     reason: identity-root-unknown
     detail: pattern "projects/{project}/locations/{location}/restoreVerificationPlans/{restore_verification_plan}/associations/{association}" contains ancestor segment(s) restoreVerificationPlans/{restore_verification_plan} with no matching reference or field on BackupDRRestoreVerificationPlanAssociationSpec
-    status: open
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*BackupDRRestoreVerificationPlanRef); removed ProjectRef and Location
   - kind: BackupDRRestoreVerificationPlanAssociation
     group: backupdr.cnrm.cloud.google.com
     reason: identity-server-generated-id
     detail: proto marks the resource .name field OUTPUT_ONLY; confirm whether the resource ID is server-generated or client-specified via a Create request *_id parameter
-    status: open
+    status: resolved
+    resolution: accepted
+    note: confirmed client-specified ID via CreateRestoreVerificationPlanAssociationRequest.restore_verification_plan_association_id
   - kind: BackupDRRestoreVerificationPlanAssociation
     group: backupdr.cnrm.cloud.google.com
     reason: verify-resource-docs-link
     detail: 'none of these loaded as a page ending in /v1/projects.locations.restoreVerificationPlans.associations: https://docs.cloud.google.com/backup-disaster-recovery/docs/reference/rest/v1/projects.locations.restoreVerificationPlans.associations'
-    status: open
+    status: resolved
+    resolution: edited
+    note: removed resource-docs link because no public REST documentation exists
   - kind: BackupDRRestoreVerificationPlanAssociation
     group: backupdr.cnrm.cloud.google.com
     field: .spec.location
     reason: location-or-parent-ref
     detail: the parent is projects/{project}/locations/{location}/restoreVerificationPlans/{restore_verification_plan}, which already names the location; a reference to it could replace location and the root reference
-    status: open
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*BackupDRRestoreVerificationPlanRef); removed ProjectRef and Location
   - kind: BackupDRRestoreVerificationPlanAssociation
     group: backupdr.cnrm.cloud.google.com
     field: .spec.restoreTemplate
     reason: authoritative-proto-reference
     detail: the proto marks this field as a reference to backupdr.googleapis.com/RestoreTemplate (google.api.resource_reference); confirm whether it should be a KCC reference
-    status: open
+    status: resolved
+    resolution: edited
+    note: converted to restoreTemplateRef (*BackupDRRestoreTemplateRef)
   - kind: BackupDRRestoreVerificationPlanAssociation
     group: backupdr.cnrm.cloud.google.com
     field: .spec.restoreVerificationPlanRef
     reason: parent-ref-guessed
     detail: emitted as a reference to BackupDRRestoreVerificationPlanRef, read from the restoreVerificationPlans segment of projects/{project}/locations/{location}/restoreVerificationPlans/{restore_verification_plan}/associations/{association}; the field name comes from the pattern rather than the proto, so confirm both the name and the target
-    status: open
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*BackupDRRestoreVerificationPlanRef); removed ProjectRef and Location

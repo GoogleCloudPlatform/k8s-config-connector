@@ -931,6 +931,44 @@ func RedisACLPolicySpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmredis
 	out.Rules = direct.Slice_ToProto(mapCtx, in.Rules, AclRule_v1alpha1_ToProto)
 	return out
 }
+func RedisAuthTokenObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.AuthToken) *krmredisv1alpha1.RedisAuthTokenObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krmredisv1alpha1.RedisAuthTokenObservedState{}
+	// MISSING: Name
+	out.Token = direct.LazyPtr(in.GetToken())
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
+	return out
+}
+func RedisAuthTokenObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmredisv1alpha1.RedisAuthTokenObservedState) *pb.AuthToken {
+	if in == nil {
+		return nil
+	}
+	out := &pb.AuthToken{}
+	// MISSING: Name
+	out.Token = direct.ValueOf(in.Token)
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.State = direct.Enum_ToProto[pb.AuthToken_State](mapCtx, in.State)
+	return out
+}
+func RedisAuthTokenSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.AuthToken) *krmredisv1alpha1.RedisAuthTokenSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krmredisv1alpha1.RedisAuthTokenSpec{}
+	// MISSING: Name
+	return out
+}
+func RedisAuthTokenSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmredisv1alpha1.RedisAuthTokenSpec) *pb.AuthToken {
+	if in == nil {
+		return nil
+	}
+	out := &pb.AuthToken{}
+	// MISSING: Name
+	return out
+}
 func RedisClusterObservedState_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Cluster) *krmredisv1beta1.RedisClusterObservedState {
 	if in == nil {
 		return nil
@@ -1183,6 +1221,40 @@ found existing non-generated mapping function "RedisInstanceSpec_v1beta1_ToProto
 		return out
 	}
 */
+func RedisTokenAuthUserObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.TokenAuthUser) *krmredisv1alpha1.RedisTokenAuthUserObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krmredisv1alpha1.RedisTokenAuthUserObservedState{}
+	// MISSING: Name
+	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
+	return out
+}
+func RedisTokenAuthUserObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmredisv1alpha1.RedisTokenAuthUserObservedState) *pb.TokenAuthUser {
+	if in == nil {
+		return nil
+	}
+	out := &pb.TokenAuthUser{}
+	// MISSING: Name
+	out.State = direct.Enum_ToProto[pb.TokenAuthUser_State](mapCtx, in.State)
+	return out
+}
+func RedisTokenAuthUserSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.TokenAuthUser) *krmredisv1alpha1.RedisTokenAuthUserSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krmredisv1alpha1.RedisTokenAuthUserSpec{}
+	// MISSING: Name
+	return out
+}
+func RedisTokenAuthUserSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmredisv1alpha1.RedisTokenAuthUserSpec) *pb.TokenAuthUser {
+	if in == nil {
+		return nil
+	}
+	out := &pb.TokenAuthUser{}
+	// MISSING: Name
+	return out
+}
 func ZoneDistributionConfig_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.ZoneDistributionConfig) *krmredisv1beta1.ZoneDistributionConfig {
 	if in == nil {
 		return nil

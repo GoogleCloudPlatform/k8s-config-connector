@@ -1,0 +1,6 @@
+- caisURL: //securitycentermanagement.googleapis.com/projects/${projectId}/locations/global/securityCenterServices/event-threat-detection
+  group: securitycentermanagement.cnrm.cloud.google.com
+  kind: SecurityCenterManagementSecurityCenterService
+  name: event-threat-detection
+  namespace: ${uniqueId}
+  version: v1alpha1

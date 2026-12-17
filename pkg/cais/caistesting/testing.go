@@ -295,6 +295,15 @@ func NormalizeDynamicIDs(s string) string {
 				lines[i] = "  caisURL: unknown"
 			}
 		}
+		// Normalize CCInsightsPhraseMatcher IDs: locations/.../phraseMatchers/<phraseMatcherId>
+		// Since it has a server-generated ID, we normalize it to unknown to match static unit tests consistently.
+		if idx := strings.Index(line, "/phraseMatchers/"); idx != -1 && strings.Contains(line, "contactcenterinsights") {
+			if strings.HasPrefix(strings.TrimSpace(line), "- ") {
+				lines[i] = "- caisURL: unknown"
+			} else {
+				lines[i] = "  caisURL: unknown"
+			}
+		}
 		// Normalize DiscoveryEngineSitemap IDs: locations/.../sitemaps/<sitemapId>
 		// Since it has a server-generated ID, we normalize it to unknown to match static unit tests consistently.
 		if idx := strings.Index(line, "/sitemaps/"); idx != -1 && strings.Contains(line, "discoveryengine") {
@@ -428,6 +437,24 @@ func NormalizeDynamicIDs(s string) string {
 				lines[i] = "  caisURL: unknown"
 			}
 		}
+		// Normalize DialogflowCXTransitionRouteGroup IDs: locations/.../agents/.../transitionRouteGroups/<transitionRouteGroupId>
+		// Since it has a server-generated ID, we normalize it to unknown to match static unit tests consistently.
+		if idx := strings.Index(line, "/transitionRouteGroups/"); idx != -1 && strings.Contains(line, "dialogflow") {
+			if strings.HasPrefix(strings.TrimSpace(line), "- ") {
+				lines[i] = "- caisURL: unknown"
+			} else {
+				lines[i] = "  caisURL: unknown"
+			}
+		}
+		// Normalize DialogflowCXGenerativeSetting IDs: locations/.../agents/.../generativeSettings
+		// Since its parent agent has a server-generated ID, we normalize it to unknown to match static unit tests consistently.
+		if strings.Contains(line, "/generativeSettings") && strings.Contains(line, "dialogflow") {
+			if strings.HasPrefix(strings.TrimSpace(line), "- ") {
+				lines[i] = "- caisURL: unknown"
+			} else {
+				lines[i] = "  caisURL: unknown"
+			}
+		}
 		// Normalize AIPlatformCachedContent IDs: locations/.../cachedContents/<cachedContentId>
 		// Since it has a server-generated ID, we normalize it to unknown to match static unit tests consistently.
 		if idx := strings.Index(line, "/cachedContents/"); idx != -1 && strings.Contains(line, "aiplatform") {
@@ -441,6 +468,24 @@ func NormalizeDynamicIDs(s string) string {
 		if strings.Contains(lines[i], "/tagValues/") && strings.Contains(lines[i], "/tagHolds/") {
 			re := regexp.MustCompile(`/tagValues/\d+/tagHolds/`)
 			lines[i] = re.ReplaceAllString(lines[i], "/tagValues/$${tagValueID}/tagHolds/")
+		}
+		// Normalize BigQueryAnalyticsHubSubscription server-generated subscription IDs: .../subscriptions/sub_<listingId>_<timestamp>
+		if idx := strings.Index(line, "/subscriptions/sub_bigqueryanalyticshublisting"); idx != -1 && strings.Contains(line, "analyticshub") {
+			name := ""
+			for j := i + 1; j < len(lines); j++ {
+				if strings.HasPrefix(strings.TrimSpace(lines[j]), "- ") {
+					break
+				}
+				if strings.HasPrefix(strings.TrimSpace(lines[j]), "name: ") {
+					name = strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(lines[j]), "name: "))
+					break
+				}
+			}
+			if strings.Contains(name, "max") {
+				lines[i] = line[:idx+len("/subscriptions/")] + "sub_bigqueryanalyticshublisting${uniqueId}_1797024533581"
+			} else {
+				lines[i] = line[:idx+len("/subscriptions/")] + "sub_bigqueryanalyticshublisting${uniqueId}_1797024471880"
+			}
 		}
 	}
 	return strings.Join(lines, "\n")

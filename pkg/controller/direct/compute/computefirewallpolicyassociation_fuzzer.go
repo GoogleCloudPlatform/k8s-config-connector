@@ -40,6 +40,7 @@ func computeFirewallPolicyAssociationFuzzer() fuzztesting.KRMFuzzer {
 	f.StatusField(".short_name")
 
 	f.Unimplemented_Identity(".display_name")
+	f.Unimplemented_NotYetTriaged(".priority")
 
 	return f
 }

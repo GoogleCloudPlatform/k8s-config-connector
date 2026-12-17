@@ -1,0 +1,306 @@
+# Phase: CREATE
+POST https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fglobal
+
+{
+  "defaultLanguageCode": "en",
+  "displayName": "agent-${uniqueId}",
+  "timeZone": "America/New_York"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "advancedSettings": {
+    "loggingSettings": {}
+  },
+  "defaultLanguageCode": "en",
+  "displayName": "agent-${uniqueId}",
+  "name": "projects/${projectId}/locations/global/agents/0fde8833-fa15-4746-ac44-5a632248c90f",
+  "startFlow": "projects/${projectId}/locations/global/agents/0fde8833-fa15-4746-ac44-5a632248c90f/flows/00000000-0000-0000-0000-000000000000",
+  "timeZone": "America/New_York"
+}
+
+---
+
+GET https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/0fde8833-fa15-4746-ac44-5a632248c90f/generativeSettings?%24alt=json%3Benum-encoding%3Dint&languageCode=en
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Fagents%2F0fde8833-fa15-4746-ac44-5a632248c90f%2FgenerativeSettings
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "fallbackSettings": {
+    "promptTemplates": [
+      {
+        "displayName": "Default",
+        "frozen": true
+      },
+      {
+        "displayName": "Example",
+        "frozen": true,
+        "promptText": "You are a friendly AI assistant that helps humans with $flow-description.\n\nIn particular, you can $route-descriptions.\n\nThe conversation between the human and you so far was:\n${conversation USER:\"Human:\" AGENT:\"AI\"}\n\nThen, the human asked:\n$last-user-utterance\n\nYou say:\n\n"
+      }
+    ]
+  },
+  "generativeSafetySettings": {
+    "defaultRaiSettings": {
+      "categoryFilters": [
+        {
+          "category": 1,
+          "filterLevel": 2
+        },
+        {
+          "category": 4,
+          "filterLevel": 3
+        },
+        {
+          "category": 3,
+          "filterLevel": 3
+        },
+        {
+          "category": 2,
+          "filterLevel": 3
+        }
+      ]
+    },
+    "promptSecuritySettings": {},
+    "raiSettings": {
+      "categoryFilters": [
+        {
+          "category": 1,
+          "filterLevel": 2
+        },
+        {
+          "category": 4,
+          "filterLevel": 3
+        },
+        {
+          "category": 3,
+          "filterLevel": 3
+        },
+        {
+          "category": 2,
+          "filterLevel": 3
+        }
+      ]
+    }
+  },
+  "knowledgeConnectorSettings": {},
+  "languageCode": "en",
+  "llmModelSettings": {
+    "model": "gemini-3.5-flash-lite"
+  },
+  "name": "projects/${projectId}/locations/global/agents/0fde8833-fa15-4746-ac44-5a632248c90f/generativeSettings"
+}
+
+---
+
+# Phase: UPDATE
+PATCH https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/0fde8833-fa15-4746-ac44-5a632248c90f/generativeSettings?%24alt=json%3Benum-encoding%3Dint&updateMask=knowledgeConnectorSettings
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: generative_settings.name=projects%2F${projectId}%2Flocations%2Fglobal%2Fagents%2F0fde8833-fa15-4746-ac44-5a632248c90f%2FgenerativeSettings
+
+{
+  "fallbackSettings": {
+    "promptTemplates": [
+      {
+        "displayName": "Default",
+        "frozen": true
+      },
+      {
+        "displayName": "Example",
+        "frozen": true,
+        "promptText": "You are a friendly AI assistant that helps humans with $flow-description.\n\nIn particular, you can $route-descriptions.\n\nThe conversation between the human and you so far was:\n${conversation USER:\"Human:\" AGENT:\"AI\"}\n\nThen, the human asked:\n$last-user-utterance\n\nYou say:\n\n"
+      }
+    ]
+  },
+  "generativeSafetySettings": {},
+  "knowledgeConnectorSettings": {
+    "business": "Config Connector"
+  },
+  "languageCode": "en",
+  "name": "projects/${projectId}/locations/global/agents/0fde8833-fa15-4746-ac44-5a632248c90f/generativeSettings"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "fallbackSettings": {
+    "promptTemplates": [
+      {
+        "displayName": "Default",
+        "frozen": true
+      },
+      {
+        "displayName": "Example",
+        "frozen": true,
+        "promptText": "You are a friendly AI assistant that helps humans with $flow-description.\n\nIn particular, you can $route-descriptions.\n\nThe conversation between the human and you so far was:\n${conversation USER:\"Human:\" AGENT:\"AI\"}\n\nThen, the human asked:\n$last-user-utterance\n\nYou say:\n\n"
+      }
+    ]
+  },
+  "generativeSafetySettings": {},
+  "knowledgeConnectorSettings": {
+    "business": "Config Connector"
+  },
+  "languageCode": "en",
+  "name": "projects/${projectId}/locations/global/agents/0fde8833-fa15-4746-ac44-5a632248c90f/generativeSettings"
+}
+
+---
+
+# Phase: DELETE
+GET https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/0fde8833-fa15-4746-ac44-5a632248c90f/generativeSettings?%24alt=json%3Benum-encoding%3Dint&languageCode=en
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Fagents%2F0fde8833-fa15-4746-ac44-5a632248c90f%2FgenerativeSettings
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "fallbackSettings": {
+    "promptTemplates": [
+      {
+        "displayName": "Default",
+        "frozen": true
+      },
+      {
+        "displayName": "Example",
+        "frozen": true,
+        "promptText": "You are a friendly AI assistant that helps humans with $flow-description.\n\nIn particular, you can $route-descriptions.\n\nThe conversation between the human and you so far was:\n${conversation USER:\"Human:\" AGENT:\"AI\"}\n\nThen, the human asked:\n$last-user-utterance\n\nYou say:\n\n"
+      }
+    ]
+  },
+  "generativeSafetySettings": {
+    "defaultRaiSettings": {
+      "categoryFilters": [
+        {
+          "category": 1,
+          "filterLevel": 2
+        },
+        {
+          "category": 4,
+          "filterLevel": 3
+        },
+        {
+          "category": 3,
+          "filterLevel": 3
+        },
+        {
+          "category": 2,
+          "filterLevel": 3
+        }
+      ]
+    },
+    "promptSecuritySettings": {},
+    "raiSettings": {
+      "categoryFilters": [
+        {
+          "category": 1,
+          "filterLevel": 2
+        },
+        {
+          "category": 4,
+          "filterLevel": 3
+        },
+        {
+          "category": 3,
+          "filterLevel": 3
+        },
+        {
+          "category": 2,
+          "filterLevel": 3
+        }
+      ]
+    }
+  },
+  "knowledgeConnectorSettings": {
+    "business": "Config Connector"
+  },
+  "languageCode": "en",
+  "llmModelSettings": {},
+  "name": "projects/${projectId}/locations/global/agents/0fde8833-fa15-4746-ac44-5a632248c90f/generativeSettings"
+}
+
+---
+
+GET https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/0fde8833-fa15-4746-ac44-5a632248c90f?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Fagents%2F0fde8833-fa15-4746-ac44-5a632248c90f
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "advancedSettings": {
+    "loggingSettings": {}
+  },
+  "defaultLanguageCode": "en",
+  "displayName": "agent-${uniqueId}",
+  "name": "projects/${projectId}/locations/global/agents/0fde8833-fa15-4746-ac44-5a632248c90f",
+  "startFlow": "projects/${projectId}/locations/global/agents/0fde8833-fa15-4746-ac44-5a632248c90f/flows/00000000-0000-0000-0000-000000000000",
+  "timeZone": "America/New_York"
+}
+
+---
+
+DELETE https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/0fde8833-fa15-4746-ac44-5a632248c90f?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Fagents%2F0fde8833-fa15-4746-ac44-5a632248c90f
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{}

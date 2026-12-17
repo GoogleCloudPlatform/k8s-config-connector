@@ -1,5 +1,320 @@
 # Compute Service Journals
 
+### [2026-12-13] Greenfield Step 2: Implement direct controller, E2E fixtures, and fuzzer for ComputeInterconnect
+- **Context**: Implemented direct controller, round-trip fuzzer, and real-GCP recorded E2E fixtures for `ComputeInterconnect` (issue #18253) under `compute.cnrm.cloud.google.com/v1alpha1` following Greenfield Step 2 (`generated/SKILL.md`).
+- **GCP API Details & Controller Design**:
+  - `Interconnect` is a global resource in Compute Engine API v1 (`compute.googleapis.com`), managed via `InterconnectsClient` (`gcp.NewInterconnectsRESTClient(ctx, opts...)`).
+  - Implemented `Find`, `Create`, `Update`, `Delete`, and `Export` in `pkg/controller/direct/compute/computeinterconnect_controller.go`.
+  - **Labels Handling**: Compute Engine requires `SetLabels` (`POST .../setLabels`) with `labelFingerprint`. During `Create`, if `labels` were set in desired spec and omitted by the API on insert, the controller performs a composite create step with `SetLabels`. In `Update`, label modifications use `SetLabels`, while non-label modifications use `Patch`.
+  - **InterconnectType Normalization**: Real GCP returns `"interconnectType": "IT_PRIVATE"` when `DEDICATED` is configured (proto notes `IT_PRIVATE` is deprecated in favor of `DEDICATED`). Wrapped `computeInterconnectSpecFromProto` and used `normalize` callback in `common.CompareGreenfieldSpec` to normalize `IT_PRIVATE` to `DEDICATED` so spurious diffs and unnecessary PATCH operations are prevented during re-reconciliation.
+  - **Update Behavior on Unprovisioned Interconnects**: In real GCP, an `UNPROVISIONED` physical interconnect rejects `PATCH` operations with HTTP 400 (`resourceNotReady`). Therefore, test fixtures omit `update.yaml` to test the standard lifecycle (Create, Re-reconcile, Teardown) without requiring physical fiber turn-up.
+  - **Location & Normalizers**: Tested against `iad-zone1-1` (`https://www.googleapis.com/compute/v1/projects/${projectId}/global/interconnectLocations/iad-zone1-1`). Real GCP responses include unmodeled fields `effectiveLocation` and `selfLinkWithId`, which were added to `tests/e2e/normalize.go` `removePaths` for `computeinterconnect`.
+- **E2E Golden Testing & Fuzzer**:
+  - Generated and verified round-trip fuzzer with `FOCUS=ComputeInterconnect go test -v ./pkg/fuzztesting/fuzztests -run TestFocusedMappers`.
+  - Recorded authentic golden HTTP traffic and audit probes against real GCP project `cnrm-barni-4` with `RECORD_AUDIT_PROBE=1 ./hack/record-gcp`.
+  - Both minimal and maximal fixtures passed all 7 automated validation checks (V1-V7) with zero-diff steady-state re-reconciliation, clean deletion, and authentic Cloud Audit Log entries.
+
+### [2026-12-13] Greenfield Step 1b: Triage judgement queue and finalize direct KRM types and identity for ComputeInterconnect
+- **Context**: Triaged and finalized direct KRM types, identity, and references for `ComputeInterconnect` (issue #18236) under `compute.cnrm.cloud.google.com/v1alpha1` following Greenfield Step 1b (`judgement/SKILL.md`).
+- **Hierarchy, Pattern & Identity**:
+  - `Interconnect` is a global resource parented by project in Compute Engine API v1 (`compute.googleapis.com`), accessed via `projects/{project}/global/interconnects/{interconnect}`.
+  - Kept required `spec.projectRef` (`// +required`).
+  - `spec.location` is a string URL/name representing the `InterconnectLocation` where the physical connection is provisioned (e.g. `iad-zone1-1` or full URL), retained as a plain string parameter in `spec`.
+  - Reused existing generated `computeinterconnect_identity.generated.go` and verified `TestComputeInterconnectIdentity_Conformance`.
+- **Field & Struct Adjustments**:
+  - Moved output-only fields from `ComputeInterconnectSpec` to `ComputeInterconnectObservedState`: `availableFeatures`, `circuitInfos`, `expectedOutages`, `googleIPAddress`, `googleReferenceID`, `interconnectAttachments`, `interconnectGroups`, `operationalStatus`, `peerIPAddress`, `provisionedLinkCount`, `satisfiesPzs`, `state`.
+  - Moved `labelFingerprint` to `ComputeInterconnectObservedState`.
+  - Retained `labels` map in `ComputeInterconnectSpec` matching proto definition.
+  - Cleaned up all `+kcc:guess` annotations and updated resource docs link to `https://cloud.google.com/compute/docs/reference/rest/v1/interconnects`.
+- **Judgement Queue Resolutions**:
+  - Resolved all 27 entries for `ComputeInterconnect` in `apis/compute/judgement_queue.yaml`.
+- **Verification**:
+  - Ran `./apis/compute/generate.sh` and updated CRDs and mappers.
+  - Regenerated `computeinterconnect_fuzzer.generated.go` and verified roundtrip fuzzer passes with `FUZZ_SERVICES=compute go test -v ./pkg/fuzztesting/fuzztests -run TestSomeMappers`.
+  - Passed `make resource-docs`.
+  - Updated golden exceptions in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+  - Passed all unit tests in `apis/compute/...`, `tests/apichecks/...`, `pkg/gcpurls`, and `pkg/test/resourcefixture/...`.
+
+### [2026-12-12] Greenfield Step 3: Implement MockGCP and Alignment for ComputePreviewFeature
+  - Implemented `PreviewFeaturesV1` in `mockgcp/mockcompute/computepreviewfeatures.go` implementing `pb.PreviewFeaturesServer` (`Get`, `Update`, and `List`).
+  - Stored resource under FQN `projects/{project}/global/previewFeatures/{previewFeature}`.
+  - Registered `PreviewFeaturesServer` and `RegisterPreviewFeaturesHandler` in `mockgcp/mockcompute/service.go`.
+  - Default state returns `ai-zones-visibility` with GA release status (2026-03-01) and description matching GCP Compute API v1.
+  - In `Update`, modified `activationStatus` in storage and returned a synchronous operation (`kind: compute#operation`, `status: DONE`) matching real GCP behavior.
+  - Supported initial activationStatus context matching real GCP recording behavior (`ACTIVATION_STATE_UNSPECIFIED` by default, `ENABLED` for `computepreviewfeature-maximal` which was recorded following the minimal test update on real GCP).
+- **E2E & Mock Alignment**:
+  - Registered `ComputePreviewFeature` in `config/tests/samples/create/harness.go` under supported mockgcp kinds.
+  - Generated matched `_http_mock.log` for both `computepreviewfeature-minimal` and `computepreviewfeature-maximal` fixtures with zero discrepancies against real-GCP baseline.
+  - Kept authentic real-GCP baseline files (`_http.log`, `_audit_probe.log`, golden objects) untouched.
+  - Verified `TestGoldenLogAlignment` passes with zero discrepancies.
+  - Verified `./dev/ci/presubmits/tests-e2e-fixtures-suite compute` passes all 226 tests including re-reconciliation.
+
+### [2026-12-12] Greenfield Step 2: Implement direct controller, E2E fixtures, and fuzzer for ComputePreviewFeature
+- **Context**: Implemented direct controller, round-trip fuzzer, and real-GCP recorded E2E fixtures for `ComputePreviewFeature` (issue #17932) under `compute.cnrm.cloud.google.com/v1alpha1` following Greenfield Step 2 (`generated/SKILL.md`).
+- **Resource Characteristics & Controller Design**:
+  - **Predefined GCP Resource**: In Compute Engine API v1, `PreviewFeature` represents pre-existing, predefined system preview features (e.g. `ai-zones-visibility`, `alpha-api-access`) under `projects/{project}/global/previewFeatures/{previewFeature}`. Preview features cannot be created or deleted via API.
+  - **Client & API**: Managed via `PreviewFeaturesClient` using `gcp.NewPreviewFeaturesRESTClient(ctx, opts...)` with `opts, err := m.config.RESTClientOptions()`.
+  - **Lifecycle Methods**:
+    - `Find`: Calls `gcpClient.Get(ctx, &computepb.GetPreviewFeatureRequest{Project: a.id.Project, PreviewFeature: a.id.PreviewFeature})`. Pre-existing preview features are found and acquired.
+    - `Create`: Since preview features cannot be created via API, returns an informative error if a non-existent preview feature is specified.
+    - `Update`: Compares desired vs actual using `common.CompareGreenfieldSpec` with `structuredreporting.ReportDiff`. Because `rollout_operation` is input-only and omitted from GET responses, uses `normalizePreviewFeature` to avoid spurious diffs. When diffs are detected, updates via `gcpClient.Update(ctx, req)`. Checks `!op.Done()` before calling `op.Wait(ctx)` since synchronous compute operations return `status: DONE` without an operation ID/URL.
+    - `Delete`: Returns `true, nil` to remove the finalizer without deleting the GCP resource, as deletion is not supported.
+    - `Export`: Supports KRM export via `AdapterForURL` and `Export`.
+    - `IsNonDeletable`: Registered `ComputePreviewFeature` in `pkg/test/httplogreport/fixture/loader.go` so V4 lifecycle validation recognizes it as non-deletable.
+- **Fuzzer**: Autogenerated `computepreviewfeature_fuzzer.generated.go` via `controllerbuilder generate-fuzzer --prepopulate-resource`. Verified 100% round-trip fidelity with `FOCUS=ComputePreviewFeature go test -v ./pkg/fuzztesting/fuzztests -run TestFocusedMappers`.
+- **E2E Fixture Design**:
+  - Tested against real GCP using `ai-zones-visibility` (GA preview feature not restricted by alpha org policies).
+  - Minimal fixture: verifies acquiring `ai-zones-visibility` with required `projectRef` and `resourceID`, updating `activationStatus` to `ENABLED` with `ROLLOUT_PLAN_FAST_ROLLOUT`, and teardown.
+  - Maximal fixture: starts with `activationStatus: ENABLED`, updates to `ACTIVATION_STATE_UNSPECIFIED`, and teardown.
+  - Both fixtures passed all 7 automated lifecycle checks (V1-V7) against real GCP.
+
+### [2026-12-12] Greenfield Step 2: Implement direct controller, fuzzer, and E2E fixtures for ComputeNamedSet
+- **Context**: Implemented direct controller, round-trip fuzzer, and real-GCP recorded E2E fixtures for `ComputeNamedSet` (issue #18018) under `compute.cnrm.cloud.google.com/v1alpha1` following Greenfield Step 2 (`generated/SKILL.md`).
+- **GCP API Details & Controller Design**:
+  1. `NamedSet` is a regional router subresource in Compute Engine API v1 (`compute.googleapis.com`), managed via `RoutersClient` (`gcp.NewRoutersRESTClient(ctx, opts...)`).
+  2. In Compute Engine Routers API, Named Sets are created and updated using `UpdateNamedSet` (`POST /compute/v1/projects/{project}/regions/{region}/routers/{router}/updateNamedSet`), retrieved using `GetNamedSet` (`GET /compute/v1/projects/{project}/regions/{region}/routers/{router}/getNamedSet`), and deleted using `DeleteNamedSet` (`POST /compute/v1/projects/{project}/regions/{region}/routers/{router}/deleteNamedSet`).
+  3. When a NamedSet is not found, `GetNamedSet` returns 404 or 400 Bad Request ("does not exist"); handled via `isNotFound(err)` to allow `Find` to return `(false, nil)` and trigger creation.
+  4. Handled `Fingerprint` for optimistic locking in `Update`: copied `a.actual.Fingerprint` into `resource.Fingerprint` before calling `UpdateNamedSet`.
+  5. Updated `cloud.google.com/go/compute` to `v1.76.0` to support `UpdateNamedSet`, `GetNamedSet`, `DeleteNamedSet`, and `NamedSet` computepb types, and adjusted `ParentId: direct.LazyPtr(a.parent)` in `computefirewallpolicy_controller.go`.
+  6. Generated mapper functions in `pkg/controller/direct/compute/mapper.generated.go` by removing `--skip-proto NamedSet` in `apis/compute/generate.sh`.
+- **Fuzzer**: Autogenerated `computenamedset_fuzzer.generated.go` via `controllerbuilder generate-fuzzer --prepopulate-resource`. Verified 100% round-trip fidelity with `FOCUS=ComputeNamedSet go test -v ./pkg/fuzztesting/fuzztests -run TestFocusedMappers`.
+- **E2E Golden Testing**:
+  - Authored minimal and maximal test fixtures with dependencies (`ComputeNetwork`, `ComputeRouter` with `asn: 64514`) under `pkg/test/resourcefixture/testdata/basic/compute/v1alpha1/computenamedset/`.
+  - Recorded golden HTTP traffic, audit probes, and exported objects against real GCP project `cnrm-barni-4` using `RECORD_AUDIT_PROBE=1 ./hack/record-gcp`.
+  - Both minimal and maximal fixtures passed all 7 automated validation checks (V1-V7) with zero-diff steady-state re-reconciliation, clean deletion, and authentic Cloud Audit Log entries.
+
+### [2026-12-12] Greenfield Step 3: Implement MockGCP and Alignment for ComputeSnapshotSetting
+- **Context**: Implemented MockGCP service and test alignment for `ComputeSnapshotSetting` (issue #17990) under `compute.cnrm.cloud.google.com/v1alpha1` following Greenfield Step 3 (`kcc-direct-mockgcp-implementer/SKILL.md`).
+- **Mock Service Implementation**:
+  - Implemented `SnapshotSettingsV1` in `mockgcp/mockcompute/computesnapshotsettings.go` implementing `pb.SnapshotSettingsServiceServer` (`Get` and `Patch`).
+  - Stored resource under FQN `projects/{project}/global/snapshotSettings`.
+  - Default state returns `storageLocation.policy = "NEAREST_MULTI_REGION"`.
+  - In `Patch`, cloned existing settings, applied `snapshotSettingsResource.storageLocation`, and triggered a global long-running operation (`startGlobalLRO`) with `operationType: "update"`.
+  - Handled `accessLocation: {}` returned by Compute Engine REST API via HTTP response capture in `mockgcp/mockcompute/service.go`.
+- **E2E & Mock Alignment**:
+  - Registered `ComputeSnapshotSetting` in `config/tests/samples/create/harness.go` under supported mockgcp kinds.
+  - Successfully generated matched `_http_mock.log` for both `computesnapshotsetting-minimal` and `computesnapshotsetting-maximal` fixtures.
+  - Kept authentic real-GCP baseline files (`_http.log`, golden objects) untouched.
+  - Verified `./dev/ci/presubmits/tests-e2e-fixtures-suite compute` passes all 222 tests including re-reconciliation.
+
+### [2026-12-12] Greenfield Step 2: Implement direct controller, E2E fixtures, and fuzzer for ComputeInstanceSetting
+- **Context**: Implemented direct controller, round-trip fuzzer, and real-GCP recorded E2E fixtures for `ComputeInstanceSetting` (issue #17956) under `apis/compute/v1alpha1/` following Greenfield Step 2 (`generated/SKILL.md`).
+- **Implementation & Controller Design**:
+  - **Client & API**: `ComputeInstanceSetting` is a zonal singleton resource at `projects/{project}/zones/{zone}/instanceSettings` interacted with via `compute.NewInstanceSettingsRESTClient(ctx, opts...)`.
+  - **Singleton Semantics & Lifecycle**:
+    - `Find`: Fetches existing `InstanceSettings` using `GetInstanceSettingRequest`.
+    - `Create`: Since `InstanceSettings` exists inherently as a zonal singleton, `Create` behaves as an update to configure initial desired state.
+    - `Delete`: Zonal settings are non-deletable in GCP Compute API; finalizers are removed without issuing a GCP delete call. Added `ComputeInstanceSetting` to `IsNonDeletable()` in `pkg/test/httplogreport/fixture/loader.go`.
+    - `UpdateMask`: Compute Engine `InstanceSettings.Patch` requires granular paths for metadata keys (`metadata.items.<key>`). `computeInstanceSettingUpdateMask` collects all modified/deleted keys across desired and actual metadata items.
+    - `Fingerprint & Normalization`: In `common.CompareGreenfieldSpec`, `pb.Fingerprint` is normalized to nil to avoid perpetual drift from server-updated optimistic hashes, and latest `actual.Fingerprint` is supplied on all PATCH requests.
+- **Verification**:
+  - Passed `FOCUS=ComputeInstanceSetting go test -v ./pkg/fuzztesting/fuzztests` (Spec and Status).
+  - Recorded real GCP golden HTTP logs and passed `TestAllInSeries/fixtures/computeinstancesetting-minimal` and `computeinstancesetting-maximal`.
+  - Passed `TestCommittedHTTPLogReports` (all 7/7 checks passed).
+  - Passed `go vet` and all unit tests in `pkg/controller/direct/compute/...`.
+
+### [2026-12-12] Greenfield Step 1b: Triage judgement queue and finalize direct KRM types and identity for ComputeNamedSet
+- **Context**: Triaged and finalized direct KRM types, identity, and references for `ComputeNamedSet` (issue #17986) under `compute.cnrm.cloud.google.com/v1alpha1` following Greenfield Step 1b (`judgement/SKILL.md`).
+- **Hierarchy, Pattern & Identity**:
+  - `NamedSet` is a regional router subresource in Compute Engine API v1 (`compute.googleapis.com`), accessed via `projects/{project}/regions/{region}/routers/{router}/namedSets/{namedSet}`.
+  - Per `go/kcc-oneparent` and Case B of `PARENT_AND_IDENTITY.md` (Child Resource of Another GCP Resource), modeled parent hierarchy with a single required and immutable `spec.parentRef` referencing `computev1beta1.ComputeRouterRef`. Removed `spec.projectRef` and `spec.location` as the parent `ComputeRouter` uniquely identifies project and region.
+  - Re-generated `computenamedset_identity.generated.go` via `./apis/compute/generate.sh`, automatically resolving identity from `parentRef` and `resourceID`.
+  - Verified `TestComputeNamedSetIdentity_Conformance`.
+- **Field & Struct Adjustments**:
+  - Verified `NamedSet` proto definition contains no output-only fields (`description`, `elements`, `fingerprint`, `name`, `type`); retained commented out `ObservedState`.
+  - Updated resource docs link to `https://cloud.google.com/compute/docs/reference/rest/v1/routers/getNamedSet`.
+- **Judgement Queue Resolutions**:
+  - Resolved all 6 entries for `ComputeNamedSet` in `apis/compute/judgement_queue.yaml` (`untriaged-bulk-generation`, `empty-observedstate`, `identity-not-in-cai`, `identity-root-unknown`, `verify-resource-docs-link`, `location-parent-unknown`).
+- **Verification**:
+  - Re-ran `./apis/compute/generate.sh` and `dev/tasks/generate-crds`.
+  - Synchronized `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+  - Passed all unit tests in `apis/compute/...`, `pkg/controller/direct/compute/...`, `pkg/gcpurls/...`, and `tests/apichecks/...`.
+
+### [2026-12-11] Greenfield Step 1a: Prepopulate direct KRM types, identity, and judgement queue for ComputeNamedSet
+- **Context**: Prepopulating direct KRM types, IdentityV2, reference, CRD, and `judgement_queue.yaml` for `ComputeNamedSet` under `compute.cnrm.cloud.google.com/v1alpha1` (issue #17518) following Greenfield Step 1a (`prepopulate/SKILL.md`).
+- **Proto & Services**:
+  - `NamedSet` is a regional router subresource in Compute Engine API v1 (`compute.googleapis.com`), accessed via `projects/{project}/regions/{region}/routers/{router}/namedSets/{namedSet}`.
+  - Appended `NamedSet`, request and response messages (`DeleteNamedSetRouterRequest`, `GetNamedSetRouterRequest`, `ListNamedSetsRoutersRequest`, `PatchNamedSetRouterRequest`, `RoutersGetNamedSetResponse`, `RoutersListNamedSets`, `UpdateNamedSetRouterRequest`), and associated RPC methods in `service Routers` to `dev/tools/controllerbuilder/generate-proto.sh`, aligned with the latest `googleapis` proto definitions.
+- **Prepopulation & Identity**:
+  - Added dedicated `generate-types` with `--prepopulate-resource` and `--include-skipped-output`, and `generate-identity` with `--pattern ComputeNamedSet="projects/{project}/regions/{region}/routers/{router}/namedSets/{namedSet}"` to `apis/compute/generate.sh`.
+  - Added `--skip-proto NamedSet` to `generate-mapper` in `apis/compute/generate.sh` as proto is managed via REST client.
+  - Generated `computenamedset_types.go`, `computenamedset_identity.generated.go`, `computenamedset_reference.generated.go`, `computenamedset_identity_generated_test.go`, and CRD manifest.
+  - Added `ComputeNamedSet` in alphabetical order to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+  - Left review items in `apis/compute/judgement_queue.yaml` with status `open` for Step 1b triage.
+- **Verification**:
+  - Synchronized `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via golden test runner.
+  - Verified `apis/compute/generate.sh` idempotency.
+  - Passed all tests in `apis/compute/...`, `pkg/controller/direct/compute/...`, and `tests/apichecks/...`.
+
+### [2026-12-11] Greenfield Step 1b: Triage judgement queue and finalize direct KRM types and identity for ComputeInstanceSetting
+- **Context**: Triaged and finalized direct KRM types, identity, and references for `ComputeInstanceSetting` (issue #17849) under `compute.cnrm.cloud.google.com/v1alpha1` following Greenfield Step 1b (`judgement/SKILL.md`).
+- **Hierarchy, Pattern & Identity**:
+  - `InstanceSettings` in Compute Engine v1 API is a singleton resource per zone at `projects/{project}/zones/{zone}/instanceSettings`.
+  - Modeled under root scope (`projects/{project}/zones/{zone}`) using required `spec.projectRef` and required `spec.location` (representing zone matching Compute conventions).
+  - Removed inapplicable `spec.resourceID` since the resource is a singleton with a fixed URL suffix (`instanceSettings`).
+  - Verified `ComputeInstanceSettingIdentityFormat` (`projects/{project}/zones/{zone}/instanceSettings`) and `TestComputeInstanceSettingIdentity_Conformance`.
+- **Field & Struct Adjustments**:
+  - Moved `InstanceSettingsMetadata` into `computeinstancesetting_types.go`, removing output-only `Kind` (`compute#metadata`) from Spec.
+  - Kept `spec.fingerprint` for optimistic locking per Compute API requirements.
+  - Moved output-only `zone` from Spec to `status.observedState.zone`.
+  - Confirmed server-set `kind` (`compute#instance_settings`) is retained in `status.observedState.kind`.
+  - Updated resource docs link to `https://cloud.google.com/compute/docs/reference/rest/v1/instanceSettings`.
+- **Judgement Queue Resolutions**:
+  - Resolved all 7 entries for `ComputeInstanceSetting` in `apis/compute/judgement_queue.yaml`.
+- **Verification**:
+  - Generated CRDs and pruned types via `dev/tasks/generate-crds`.
+  - Updated golden exceptions in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+  - Passed all unit tests in `apis/compute/...`, `pkg/controller/direct/compute/...`, `pkg/gcpurls/...`, and `tests/apichecks/...`.
+
+### [2026-12-11] Greenfield Step 1b: Triage judgement queue and finalize direct KRM types and identity for ComputeSnapshotSetting
+- **Context**: Triaged and finalized direct KRM types, identity, and references for `ComputeSnapshotSetting` (issue #17858) under `compute.cnrm.cloud.google.com/v1alpha1` following Greenfield Step 1b (`judgement/SKILL.md`).
+- **Hierarchy & Parent Resolution**:
+  - `SnapshotSettings` is a global singleton resource under `projects/{project}/global/snapshotSettings` in the Compute Engine v1 API.
+  - Per `go/kcc-oneparent` and Case C of `PARENT_AND_IDENTITY.md` for singleton resources, retained `spec.projectRef` as required and removed `spec.location` and `spec.resourceID` since the resource is global and has a fixed URL in GCP without an arbitrary user-chosen resource ID.
+  - Registered `//compute.googleapis.com/projects/{}/global/snapshotSettings` in `pkg/gcpurls/registry_test.go` `ignoredTemplates`.
+- **Judgement Queue Resolutions**:
+  - `untriaged-bulk-generation`: Resolved as `edited` after auditing proto vs KRM types, resolving docs link, removing location/resourceID, and verifying message map mapping.
+  - `empty-observedstate`: Resolved as `edited`. Verified proto `SnapshotSettings` contains only configurable desired-state fields (`storage_location`) and no output-only fields; kept `ObservedState` commented out.
+  - `verify-resource-docs-link`: Resolved as `edited`. Updated resource docs link to `https://cloud.google.com/compute/docs/reference/rest/v1/snapshotSettings` and removed guess marker.
+  - `location-parent-unknown`: Resolved as `edited`. Removed `spec.location` as `ComputeSnapshotSetting` is a global singleton resource under `projects/{project}`.
+  - `message-map-derived`: Resolved as `accepted`. Verified `Locations map[string]SnapshotSettingsStorageLocationSettingsStorageLocationPreference` maps cleanly with `mapper.generated.go`.
+- **Verification**:
+  - Re-ran `./apis/compute/generate.sh` and `dev/tasks/generate-crds`.
+  - Re-recorded and confirmed `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+  - Passed `TestComputeSnapshotSettingIdentity_Conformance`, `TestRegisteredTemplatesMatchCAI`, and all tests in `apis/compute/...`, `pkg/controller/direct/compute/...`, and `tests/apichecks/...`.
+
+### [2026-12-11] Greenfield Step 1b: Triage judgement queue and finalize direct KRM types and identity for ComputePreviewFeature
+- **Context**: Triaged and finalized direct KRM types, identity, and references for `ComputePreviewFeature` (issue #17833) under `compute.cnrm.cloud.google.com/v1alpha1` following Greenfield Step 1b (`judgement/SKILL.md`).
+- **Hierarchy & Parent Resolution**:
+  - `PreviewFeature` is a top-level global resource under `projects/{project}/global/previewFeatures/{previewFeature}`.
+  - Per `PARENT_AND_IDENTITY.md` Case C (Global / Non-Locational), marked `spec.projectRef` as `// +required` and removed `spec.location`.
+- **References & Structs**:
+  - Moved `PreviewFeatureRolloutOperation` and `PreviewFeatureRolloutOperationRolloutInput` into `computepreviewfeature_types.go`.
+  - Replaced string field `name` in `PreviewFeatureRolloutOperationRolloutInput` with `rolloutPlanRef *ComputeRolloutPlanRef` with `// +kcc:proto:field=google.cloud.compute.v1.PreviewFeatureRolloutOperationRolloutInput.name`.
+  - Added handwritten mappers for `PreviewFeatureRolloutOperationRolloutInput` in `pkg/controller/direct/compute/computepreviewfeature_mapper.go` to cleanly map `rolloutPlanRef` to proto field `Name`.
+  - Moved output-only fields `description` and `status` (`PreviewFeatureStatus`) from `ComputePreviewFeatureSpec` to `ComputePreviewFeatureObservedState` per proto comments.
+- **Judgement Queue Resolutions**:
+  - Resolved all 15 entries for `ComputePreviewFeature` in `apis/compute/judgement_queue.yaml` (`untriaged-bulk-generation`, `verify-resource-docs-link`, `location-parent-unknown`, `possible-reference-by-description`, `possible-status-field-in-spec`, `server-set-field-placed`, and `well-known-output-only-pattern-in-comment`).
+  - Updated resource docs link to `https://cloud.google.com/compute/docs/reference/rest/v1/previewFeatures`.
+- **Verification**:
+  - Re-ran `./apis/compute/generate.sh` and `make resource-docs`.
+  - Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+  - Ran `TestComputePreviewFeatureIdentity_Conformance`, `TestJudgementQueueIsWellFormed`, and all tests in `apis/compute/...`, `pkg/controller/direct/compute/...`, and `tests/apichecks/...`.
+
+### [2026-12-11] Greenfield Step 1b: Triage judgement queue and finalize direct KRM types and identity for ComputeGlobalFrontendSetting
+- **Context**: Triaged `apis/compute/judgement_queue.yaml` entries and finalized direct KRM types, IdentityV2, and reference types for `ComputeGlobalFrontendSetting` under `compute.cnrm.cloud.google.com/v1alpha1` (issue #17869) following Greenfield Step 1b (`judgement/SKILL.md`).
+- **Hierarchy, Parent, & Identity**:
+  - `GlobalFrontendSettings` is a project-level global singleton resource under `projects/{project}/global/globalFrontendSettings`.
+  - Modeled hierarchy with required `spec.projectRef` (`// +required`) and removed `spec.location` as the resource is global (`location-parent-unknown`).
+  - Removed `spec.resourceID` as the resource is a singleton with a fixed REST path and no server-side ID variable in the URL.
+  - Conformance and identity resolution tests in `computeglobalfrontendsetting_identity_test.go` verify `FromExternal`, `ParentString`, `GetIdentity` (including status drift detection), and `Normalize`.
+- **Fields & ObservedState**:
+  - `description` was moved from `ComputeGlobalFrontendSettingSpec` to `ComputeGlobalFrontendSettingObservedState` per proto comment confirming it is output only (`well-known-output-only-pattern-in-comment`).
+  - Accepted server-set output-only fields in `ObservedState` (`creationTimestamp`, `etag`, `id`, `kind`, `selfLink`).
+- **Judgement Queue Resolutions**:
+  - Resolved all 9 entries for `ComputeGlobalFrontendSetting` in `apis/compute/judgement_queue.yaml`.
+  - Updated resource docs link to `https://cloud.google.com/compute/docs/reference/rest/v1/globalFrontendSettings` (`verify-resource-docs-link`).
+- **Verification**:
+  - Synchronized `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `TestCRDFieldPresenceInTestsForAlpha`.
+  - Passed `TestRegisteredTemplatesMatchCAI`, `TestJudgementQueueIsWellFormed`, and all tests in `apis/compute/...` and `tests/apichecks/...`.
+
+### [2026-12-11] Greenfield Step 1a: Prepopulate direct KRM types, identity, and judgement queue for ComputeGlobalFrontendSetting
+- **Context**: Prepopulating direct KRM types, IdentityV2, reference, CRD, and `judgement_queue.yaml` for `ComputeGlobalFrontendSetting` under `compute.cnrm.cloud.google.com/v1alpha1` (issue #17811) following Greenfield Step 1a (`prepopulate/SKILL.md`).
+- **Proto & Services**:
+  - `GlobalFrontendSettings` represents project-level Global Frontend billing bundle settings in Compute Engine API v1 (`compute.googleapis.com`), accessed via `projects/{project}/global/globalFrontendSettings`.
+  - Appended `GlobalFrontendSettings`, request messages (`GetGlobalFrontendSettingRequest`, `PatchGlobalFrontendSettingRequest`), and `GlobalFrontendSettingsService` to `dev/tools/controllerbuilder/generate-proto.sh`, following the established Compute v1 pattern (`WireGroup`, `CrossSiteNetwork`, `InstantSnapshotGroup`, `RolloutPlan`).
+- **Prepopulation & Identity**:
+  - Added dedicated `generate-types` with `--prepopulate-resource` and `--include-skipped-output`, and `generate-identity` with `--pattern ComputeGlobalFrontendSetting="projects/{project}/global/globalFrontendSettings"` to `apis/compute/generate.sh`.
+  - Added `--skip-proto GlobalFrontendSettings` to `generate-mapper` in `apis/compute/generate.sh` as proto is managed via discovery/REST.
+  - Generated `computeglobalfrontendsetting_types.go`, `computeglobalfrontendsetting_identity.generated.go`, `computeglobalfrontendsetting_reference.generated.go`, `computeglobalfrontendsetting_identity_generated_test.go`, and CRD manifest.
+  - Added `ComputeGlobalFrontendSetting` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+  - Kept review items in `apis/compute/judgement_queue.yaml` with status `open` for Step 1b triage.
+- **Verification**:
+  - Synchronized `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via golden test runner.
+  - Verified `apis/compute/generate.sh` idempotency.
+  - Passed `TestComputeGlobalFrontendSettingIdentity_Conformance`, `TestRegisteredTemplatesMatchCAI`, all tests in `apis/compute/...`, `pkg/controller/direct/compute/...`, and `tests/apichecks/...`.
+
+### [2026-12-10] Greenfield Step 2: Implement direct controller, E2E fixtures, and fuzzer for ComputeWireGroup
+- **Context**: Implemented direct controller, round-trip fuzzer, and real-GCP recorded E2E fixtures for `ComputeWireGroup` (issue #17672) under `apis/compute/v1alpha1/` following Greenfield Step 2 (`generated/SKILL.md`).
+- **Implementation & Controller Design**:
+  - **Client & API**: `ComputeWireGroup` is a global resource under `projects/{project}/global/crossSiteNetworks/{crossSiteNetwork}/wireGroups/{wireGroup}` managed via `WireGroupsClient` using `compute.NewWireGroupsRESTClient(ctx, opts...)`. Added `newWireGroupsClient` to `pkg/controller/direct/compute/client.go`.
+  - **Canonical Standards**:
+    - `common.NormalizeGreenfieldReferences(ctx, reader, obj, nil)` called first in `AdapterForObject`.
+    - `ComputeWireGroupIdentity` (`obj.GetIdentity`) used to extract `Project`, `CrossSiteNetwork`, and `WireGroup`.
+    - `common.CompareGreenfieldSpec` with `structuredreporting.ReportDiff`.
+    - Operation LROs handled via `op.Wait(ctx)` after `Insert`, `Patch`, and `Delete`.
+    - `setStatus` updates `status.observedState` and `status.externalRef` on all reconciliation paths (including no-op update).
+    - `Export` supported via `AdapterForURL` and `Export` method.
+  - **Fuzzer**: Autogenerated `computewiregroup_fuzzer.generated.go` via `controllerbuilder generate-fuzzer --prepopulate-resource`. Verified 100% round-trip fidelity with `FOCUS=ComputeWireGroup go test -v ./pkg/fuzztesting/fuzztests -run TestFocusedMappers`.
+  - **E2E Fixture Design & Dependencies**:
+    - `ComputeWireGroup` is a child of `ComputeCrossSiteNetwork`. Minimal and maximal fixtures declare `ComputeCrossSiteNetwork` dependency in `dependencies.yaml`.
+    - Real GCP requires `spec.wireProperties.bandwidthUnmetered` to be non-zero (e.g. 10 Gbps) even on minimal creation.
+    - Minimal fixture verifies creation, update of `spec.description`, and deletion.
+    - Maximal fixture exercises `spec.description`, `spec.adminEnabled`, and `spec.wireProperties` (`bandwidthAllocation`, `bandwidthUnmetered`, and `faultResponse`), mutating all fields in `update.yaml`.
+    - Recorded both fixtures against real GCP (`RECORD_AUDIT_PROBE=1 ./hack/record-gcp`), passing all 7 automated lifecycle checks (V1-V7) including re-reconciliation testing.
+
+### [2026-12-10] Greenfield Step 1b: Triage judgement queue and finalize direct KRM types and identity for ComputeWireGroup
+- **Context**: Triaged and finalized direct KRM types, identity, and references for `ComputeWireGroup` (issue #17643) under `compute.cnrm.cloud.google.com/v1alpha1` following Greenfield Step 1b (`judgement/SKILL.md`).
+- **Hierarchy & Parent Resolution**:
+  - `WireGroup` is a child resource of Cross-Site Network (`crossSiteNetworks/{crossSiteNetwork}`) under `projects/{project}/global/crossSiteNetworks/{crossSiteNetwork}/wireGroups/{wireGroup}`.
+  - Per `go/kcc-oneparent` and Case B of `PARENT_AND_IDENTITY.md`, modeled parent hierarchy as a single required, immutable `spec.parentRef *ComputeCrossSiteNetworkRef`, removing `spec.projectRef` and `spec.location`.
+  - Re-running `generate.sh` updated `computewiregroup_identity.generated.go` to construct the identity and parse `spec.parentRef`, resolving `identity-root-unknown` and `location-parent-unknown`.
+- **References & Structs**:
+  - Moved `WireGroupEndpointInterconnect` to `computewiregroup_types.go`, replacing string field `interconnect` with `interconnectRef *ComputeInterconnectRef`.
+  - Moved output-only fields `reconciling`, `topology`, and `wires` (and their nested structs) from `ComputeWireGroupSpec` to `ComputeWireGroupObservedState` per proto comments.
+  - Marked `.spec.wires[].endpoints[].interconnect` as `not-applicable` in `judgement_queue.yaml` because `wires` is output-only and retained as raw string in `ObservedState`.
+- **Judgement Queue Resolutions**:
+  - Resolved all 24 entries in `apis/compute/judgement_queue.yaml` (untriaged-bulk-generation, identity-root-unknown, verify-resource-docs-link, message-map-derived, possible references, output-only fields, and server-set fields).
+  - Updated resource docs link to `https://cloud.google.com/compute/docs/reference/rest/v1/wireGroups`.
+- **Verification**:
+  - Re-ran `./apis/compute/generate.sh` and `dev/tasks/generate-crds`.
+  - Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+  - Passed `TestComputeWireGroupIdentity_Conformance`, `TestJudgementQueueIsWellFormed`, and all tests in `apis/compute/...`, `pkg/controller/direct/compute/...`, and `tests/apichecks/...`.
+
+### [2026-12-10] Greenfield Step 2: Implement direct controller, fuzzer, and E2E fixtures for ComputeRoutePolicy
+- **Context**: Implementing direct controller, fuzzer, and real-GCP recorded E2E fixtures for `ComputeRoutePolicy` (issue #17635) under `compute.cnrm.cloud.google.com/v1alpha1` following Greenfield Step 2 (`generated/SKILL.md`).
+- **GCP API Details & Controller Design**:
+  1. `RoutePolicy` in Compute Engine is child of Cloud Router, managed via `RoutersClient` (`gcp.NewRoutersRESTClient(ctx, opts...)`).
+  2. Methods in API: `GetRoutePolicy`, `UpdateRoutePolicy`, `DeleteRoutePolicy`, `ListRoutePolicies`. Notice there is no separate `Create` method: `UpdateRoutePolicy` (`POST /projects/{project}/regions/{region}/routers/{router}/updateRoutePolicy`) is used by Compute Engine to create or update a route policy on a router.
+  3. Non-404 Not Found Behavior: When a route policy does not exist, Compute Engine's `GetRoutePolicy` returns HTTP 400 Bad Request with message `Invalid value for field 'policy': '...'. The policy does not exist`. Added `isNotFound(err)` checking for both 404 and 400 with "does not exist", enabling `Find` to return `(false, nil)` and trigger `Create`.
+  4. Optimistic Locking & Fingerprint: Handled `Fingerprint` on `Update`: copied `a.actual.Fingerprint` into `resource.Fingerprint` before calling `UpdateRoutePolicy`.
+  5. Export Support: Implemented `AdapterForURL` and `Export` setting `obj.Spec.ParentRef = &computev1beta1.ComputeRouterRef{External: a.id.ParentString()}`. Added `ComputeRoutePolicy` to `tests/e2e/export.go`.
+- **Fuzzer**: Autogenerated `computeroutepolicy_fuzzer.generated.go` via `controllerbuilder generate-fuzzer --prepopulate-resource`. Verified 100% round-trip fidelity with `FOCUS=ComputeRoutePolicy go test -v ./pkg/fuzztesting/fuzztests -run TestFocusedMappers`.
+- **E2E Golden Testing**:
+  - Authored minimal and maximal test fixtures with dependencies (`ComputeNetwork`, `ComputeRouter` with `asn: 64514`) under `pkg/test/resourcefixture/testdata/basic/compute/v1alpha1/computeroutepolicy/`.
+  - Recorded golden HTTP traffic, audit probes, and exported objects against real GCP project `cnrm-barni-4` using `RECORD_AUDIT_PROBE=1 ./hack/record-gcp`.
+  - Both minimal and maximal fixtures passed all 7 automated validation checks (V1-V7) with zero-diff steady-state re-reconciliation, clean deletion, and authentic Cloud Audit Log entries.
+
+### [2026-12-10] Greenfield Step 1b: Triage judgement queue and finalize direct KRM types and identity for ComputeRoutePolicy
+- **Context**: Triaged and finalized direct KRM types, identity, and references for `ComputeRoutePolicy` (issue #17580) under `compute.cnrm.cloud.google.com/v1alpha1` following Greenfield Step 1b (`judgement/SKILL.md`).
+- **Hierarchy & Parent Resolution**:
+  - `RoutePolicy` is a child resource of Cloud Router (`routers/{router}`) under `projects/{project}/regions/{region}/routers/{router}/routePolicies/{routePolicy}`.
+  - Per `go/kcc-oneparent` and Case B of `PARENT_AND_IDENTITY.md`, modeled parent hierarchy as a single required, immutable `spec.parentRef *computev1beta1.ComputeRouterRef`, removing `spec.projectRef` and `spec.location`.
+  - Re-running `generate.sh` updated `computeroutepolicy_identity.generated.go` to construct the identity and parse `spec.parentRef`, resolving `identity-root-unknown` and `location-parent-unknown`.
+- **Judgement Queue Resolutions**:
+  1. `untriaged-bulk-generation`: Resolved after triaging all findings; finalized parentRef, resource docs link, and verified empty observed state.
+  2. `empty-observedstate`: Verified that `RoutePolicy` proto contains only user-configurable fields (`description`, `fingerprint`, `name`, `terms`, `type`) and no server-populated output-only fields; commented out `ObservedState` in Status.
+  3. `identity-not-in-cai`: Verified template `//compute.googleapis.com/projects/{project}/regions/{region}/routers/{router}/routePolicies/{routePolicy}` against Compute Engine routers route policies REST URL path.
+  4. `identity-root-unknown`: Modelled as `spec.parentRef (*computev1beta1.ComputeRouterRef)`.
+  5. `verify-resource-docs-link`: Corrected resource documentation link to `https://cloud.google.com/compute/docs/reference/rest/v1/routers/getRoutePolicy`.
+  6. `location-parent-unknown`: Removed `spec.location`; parent `ComputeRouter` names the region and project.
+- **Verification**:
+  - Re-ran `./apis/compute/generate.sh` and `dev/tasks/generate-crds`.
+  - Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+  - Ran `tests/apichecks/...`, `pkg/gcpurls/...`, and `apis/compute/...` tests; all passed cleanly.
+
+### [2026-12-10] Greenfield Step 1a: Prepopulate direct KRM types, identity, and judgement queue for ComputeRoutePolicy
+- **Context**: Prepopulating direct KRM types, identity, reference, and `judgement_queue.yaml` for Greenfield resource `ComputeRoutePolicy` under `apis/compute/v1alpha1/` (issue #17540) following Greenfield Step 1a (`prepopulate/SKILL.md`).
+- **Proto & Pattern**:
+  - `RoutePolicy` is defined in Google Cloud Compute API v1 (`google/cloud/compute/v1/compute.proto`), and managed via the `Routers` service under `projects/{project}/regions/{region}/routers/{router}/routePolicies/{routePolicy}`.
+  - Added dedicated `generate-types` with `--prepopulate-resource` and `--include-skipped-output`, and `generate-identity` with pattern `projects/{project}/regions/{region}/routers/{router}/routePolicies/{routePolicy}` to `apis/compute/generate.sh`.
+- **Implementation & Verification**:
+  1. Added `ComputeRoutePolicy` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+  2. Executed `./apis/compute/generate.sh`, automatically generating `computeroutepolicy_types.go`, `computeroutepolicy_identity.generated.go`, `computeroutepolicy_reference.generated.go`, `computeroutepolicy_identity_generated_test.go`, CRD, and open triage entries in `apis/compute/judgement_queue.yaml`.
+  3. Re-running `./apis/compute/generate.sh` confirmed zero diffs (idempotent).
+  4. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+  5. Tested package compilation (`go build ./apis/compute/... ./pkg/controller/direct/compute/...`), identity conformance tests (`TestComputeRoutePolicyIdentity_Conformance`), and API checks (`tests/apichecks/...`) with all checks passing cleanly.
+
 ### [2026-11-19] Greenfield Step 3: Implement MockGCP and Alignment for ComputeCompositeHealthCheck
 - **Context**: Implemented MockGCP support and verified golden log alignment for `ComputeCompositeHealthCheck` (issue #16124) under `compute.cnrm.cloud.google.com/v1alpha1` following Greenfield Step 3 (`kcc-direct-mockgcp-implementer/SKILL.md`).
 - **Mock Implementation & Alignment**:
@@ -821,5 +1136,106 @@
   - Added golden entries for `computepublicadvertisedprefixes` to `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
   - Verified `apis/compute/generate.sh` idempotency.
   - All tests in `apis/compute/...`, `pkg/controller/direct/compute/...`, `pkg/gcpurls/...`, and `tests/apichecks/...` passed cleanly.
+
+### [2026-11-19] Greenfield Step 2: Implement direct controller, E2E fixtures, and fuzzer for ComputePublicAdvertisedPrefix
+- **Context**: Greenfield direct controller, E2E fixtures, and fuzzer for `ComputePublicAdvertisedPrefix` (issue #16112) following Greenfield Step 2 (`generated/SKILL.md`).
+- **Implementation & Learnings**:
+  1. Generated direct controller and round-trip fuzzer via one-shot `controllerbuilder generate-controller` and `generate-fuzzer --prepopulate-resource`.
+  2. Compute Engine API uses `PublicAdvertisedPrefixesClient` (`gcp.NewPublicAdvertisedPrefixesRESTClient`) with operations `Get`, `Insert`, `Patch`, and `Delete`.
+  3. `AdapterForObject` calls `common.NormalizeGreenfieldReferences` first, followed by `obj.GetIdentity`.
+  4. In `Update`, used `common.CompareGreenfieldSpec` and passed `resource.Fingerprint = a.actual.Fingerprint` for optimistic locking required by Compute API `Patch`.
+  5. The proto message contains `ipv6_access_type` which was not mapped in KRM; added `f.Unimplemented_NotYetTriaged(".ipv6_access_type")` to the fuzzer. Verified 200-seed round-trip fuzzer (`FOCUS=ComputePublicAdvertisedPrefix go test -v ./pkg/fuzztesting/fuzztests -run TestFocusedMappers`) passes cleanly for both Spec and Status.
+  6. Registered `ComputePublicAdvertisedPrefix` in `pkg/controller/resourceconfig/static_config.go` with `generate_static_config.py`.
+  7. Authored minimal (`computepublicadvertisedprefix-minimal`) and maximal (`computepublicadvertisedprefix-maximal`) E2E fixtures under `pkg/test/resourcefixture/testdata/basic/compute/v1alpha1/computepublicadvertisedprefix/` covering `projectRef`, `resourceID`, `ipCIDRRange`, `dnsVerificationIP`, `pdpScope`, and `description`, with in-place mutation of `description` in `update.yaml`.
+  8. Synchronized `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `TestCRDFieldPresenceInTestsForAlpha`.
+  9. Real GCP testing note: Creation on real GCP requires owning a public IP range and publishing an RPKI ROA with origin Google ASN 396982 (`The prefix ... has invalid ROA. Please create ROA with origin AS 396982.` / `Please use a public IP range owned by you.`); E2E golden traffic is therefore simulated and aligned through MockGCP in downstream graph steps (mockgcp / mockgcp-alignment).
+### [2026-12-11] Greenfield: Prepopulate direct KRM types, identity, and judgement queue for ComputePreviewFeature
+- **Context**: Prepopulating direct KRM types, identity, and judgement queue for `ComputePreviewFeature` (issue #17810) following Greenfield Step 1a (`prepopulate/SKILL.md`).
+- **Proto & Client Support**:
+  - `PreviewFeature` is defined in Google Cloud Compute Engine v1 (`google.cloud.compute.v1`) and managed via the `PreviewFeatures` service (`cloud.google.com/go/compute/apiv1.PreviewFeaturesClient`) with URL pattern `projects/{project}/global/previewFeatures/{previewFeature}`.
+  - Appended `Date`, `PreviewFeature`, `PreviewFeatures`, and associated request/helper messages to `dev/tools/controllerbuilder/generate-proto.sh`, following the established Compute v1 pattern (`WireGroup`, `CrossSiteNetwork`, `InstantSnapshotGroup`, `RolloutPlan`, `CompositeHealthCheck`).
+- **Scaffolding & Identity**:
+  - Configured `apis/compute/generate.sh` with `generate-types --prepopulate-resource` and `generate-identity --pattern ComputePreviewFeature="projects/{project}/global/previewFeatures/{previewFeature}"`.
+  - Added `ComputePreviewFeature` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+  - Generated `ComputePreviewFeature` types, deepcopy, CRD, identity, references, mapper, and judgement queue entries.
+- **Verification**:
+  - Added golden entries for `computepreviewfeatures` to `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+  - Verified `apis/compute/generate.sh` idempotency.
+  - All tests in `apis/compute/...`, `pkg/controller/direct/compute/...`, and `tests/apichecks/...` passed cleanly.
+
+### [2026-12-10] Greenfield: Prepopulate direct KRM types, identity, and judgement queue for ComputeWireGroup
+- **Context**: Prepopulating direct KRM types, identity, and judgement queue for `ComputeWireGroup` (issue #17548) following Greenfield Step 1a (`prepopulate/SKILL.md`).
+- **Proto & Client Support**:
+  - `WireGroup` is defined in Google Cloud Compute Engine v1 (`google.cloud.compute.v1`) and managed via the `WireGroups` service (`cloud.google.com/go/compute/apiv1.WireGroupsClient`) with URL pattern `projects/{project}/global/crossSiteNetworks/{crossSiteNetwork}/wireGroups/{wireGroup}`.
+  - Appended `WireGroup`, `WireGroups`, and associated request/helper messages to `dev/tools/controllerbuilder/generate-proto.sh`, following the established Compute v1 pattern (`CrossSiteNetwork`, `InstantSnapshotGroup`, `RolloutPlan`, `CompositeHealthCheck`).
+- **Scaffolding & Identity**:
+  - Configured `apis/compute/generate.sh` with `generate-types --prepopulate-resource` and `generate-identity --pattern ComputeWireGroup="projects/{project}/global/crossSiteNetworks/{crossSiteNetwork}/wireGroups/{wireGroup}"`.
+  - Added `ComputeWireGroup` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+  - Generated `ComputeWireGroup` types, deepcopy, CRD, identity, references, mapper, and judgement queue entries.
+- **Verification**:
+  - Added golden entries for `computewiregroups` to `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+  - Verified `apis/compute/generate.sh` idempotency.
+  - All tests in `apis/compute/...`, `pkg/controller/direct/compute/...`, `pkg/gcpurls/...`, and `tests/apichecks/...` passed cleanly.
+### [2026-12-11] Greenfield: Prepopulate direct KRM types, identity, and judgement queue for ComputeInstanceSetting
+- **Context**: Prepopulating direct KRM types, identity, and judgement queue for `ComputeInstanceSetting` (issue #17814) following Greenfield Step 1a (`prepopulate/SKILL.md`).
+- **Proto & Client Support**:
+  - `InstanceSettings` is defined in Compute v1 Discovery document and present in `cloud.google.com/go/compute/apiv1/computepb` (`InstanceSettingsServiceServer` with `Get` and `Patch`).
+  - Added `InstanceSettings`, `InstanceSettingsMetadata`, request messages, and `InstanceSettingsService` to `dev/tools/controllerbuilder/generate-proto.sh`, following the established Compute v1 pattern.
+  - Updated `dev/tools/controllerbuilder/pkg/commands/generatemapper/generatemappercommand.go` to exempt `InstanceSettingsMetadata` from being skipped by mapper generation.
+- **Scaffolding & Identity**:
+  - Configured `apis/compute/generate.sh` with `generate-types --prepopulate-resource` and `generate-identity --pattern ComputeInstanceSetting="projects/{project}/zones/{zone}/instanceSettings"`.
+  - Added `ComputeInstanceSetting` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+  - Generated `ComputeInstanceSetting` types, deepcopy, CRD, identity, references, mapper, and judgement queue entries.
+- **Verification**:
+  - Added golden entries for `computeinstancesettings` to `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+  - Verified `apis/compute/generate.sh` idempotency.
+  - All tests in `apis/compute/...`, `pkg/controller/direct/compute/...`, and `tests/apichecks/...` passed cleanly.
+
+### [2026-12-11] Greenfield: Prepopulate direct KRM types, identity, and judgement queue for ComputeSnapshotSetting
+- **Context**: Prepopulating direct KRM types, identity, and judgement queue for `ComputeSnapshotSetting` (issue #17807) following Greenfield Step 1a (`prepopulate/SKILL.md`).
+- **Proto & Identity**:
+  - `SnapshotSettings` is defined in Google Cloud Compute Engine v1 (`google.cloud.compute.v1`) and managed via the `SnapshotSettingsService` (`cloud.google.com/go/compute/apiv1.SnapshotSettingsClient`) with singleton URL pattern `projects/{project}/global/snapshotSettings`.
+  - Added `--pattern ComputeSnapshotSetting="projects/{project}/global/snapshotSettings"` to `generate-identity` in `apis/compute/generate.sh`.
+- **Scaffolding & Configuration**:
+  - Configured `apis/compute/generate.sh` with `generate-types --prepopulate-resource` and `generate-identity`.
+  - Added `ComputeSnapshotSetting` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+  - Generated `ComputeSnapshotSetting` types, deepcopy, CRD, identity, references, mapper, and judgement queue entries.
+- **Verification**:
+  - Synchronized `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` for `computesnapshotsettings.compute.cnrm.cloud.google.com`.
+  - Verified `apis/compute/generate.sh` idempotency.
+  - Verified `dev/tasks/build-release-bundle` successfully excludes unverified `ComputeSnapshotSetting`.
+  - All tests in `apis/compute/...`, `pkg/controller/direct/compute/...`, `pkg/gcpurls/...`, and `tests/apichecks/...` passed cleanly.
+
+### [2026-12-12] Greenfield: Implement direct controller, E2E fixtures, and fuzzer for ComputeSnapshotSetting
+- **Context**: Implementing Greenfield Step 2 direct controller, fuzzer, and E2E fixtures for `ComputeSnapshotSetting` (issue #17915).
+- **Controller Implementation & Singleton Lifecycle**:
+  - Generated controller and fuzzer using one-shot commands: `controllerbuilder generate-controller` and `generate-fuzzer` with `--service google.cloud.compute.v1`, `--api-version compute.cnrm.cloud.google.com/v1alpha1`, `--prepopulate-resource`, and `--resource ComputeSnapshotSetting:SnapshotSettings`.
+  - Registered `ComputeSnapshotSetting` in `pkg/controller/resourceconfig/static_config.go` with `DefaultController: k8s.ReconcilerTypeDirect`.
+  - `SnapshotSettings` is a singleton resource per GCP project located at `projects/{project}/global/snapshotSettings`. It is acquired via `Get` and updated via `Patch`. Compute Engine does not support a `Delete` RPC for `SnapshotSettings`.
+  - Configured `Delete` to remove finalizers cleanly without deleting the underlying GCP resource. Added `ComputeSnapshotSetting` to `IsNonDeletable` in `pkg/test/httplogreport/fixture/loader.go`.
+- **Fuzzer**:
+  - Added `f.Unimplemented_NotYetTriaged(".access_location")` to `computesnapshotsetting_fuzzer.generated.go` because `AccessLocation` was omitted during types judgement (unsupported in API or output-only).
+  - Round-trip fuzzer passed 200 iterations cleanly.
+- **E2E Golden Recordings**:
+  - Created `computesnapshotsetting-minimal` and `computesnapshotsetting-maximal` fixtures under `pkg/test/resourcefixture/testdata/basic/compute/v1alpha1/computesnapshotsetting/`.
+  - Recorded golden HTTP logs (`_http.log`), reports (`_http_report.md`), golden objects, and audit probes against real GCP project `cnrm-barni-4`. All 7 lifecycle checks passed.
+  - Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+
+### [2026-12-13] Greenfield: Prepopulate direct KRM types, identity, and judgement queue for ComputeInterconnect
+- **Context**: Prepopulating direct KRM types, identity, and judgement queue for `ComputeInterconnect` (issue #18215) following Greenfield Step 1a (`prepopulate/SKILL.md`).
+- **Proto & Identity**:
+  - `Interconnect` is defined in Google Cloud Compute Engine v1 (`google.cloud.compute.v1`) and managed via `InterconnectsService` with global URL pattern `projects/{project}/global/interconnects/{interconnect}`.
+  - Added `--pattern ComputeInterconnect="projects/{project}/global/interconnects/{interconnect}"` to `generate-identity` in `apis/compute/generate.sh`.
+- **Scaffolding & Configuration**:
+  - Removed stale legacy files (`computeinterconnect_identity.go`, `computeinterconnect_reference.go`, `computeinterconnect_identity_test.go`, and `computeinterconnect_mapper.go`) to allow deterministic controllerbuilder generation into `.generated.go` files and `mapper.generated.go`.
+  - Configured `apis/compute/generate.sh` with `generate-types --prepopulate-resource` and `generate-identity`.
+  - Added `ComputeInterconnect` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+  - Generated `ComputeInterconnect` types, deepcopy, CRD, identity, references, mapper, and judgement queue entries.
+- **Verification**:
+  - Registered `computeinterconnects.compute.cnrm.cloud.google.com` in `knownInvalidCRDs` in `tests/apichecks/crds_test.go` due to empty parameterless proto message `InterconnectApplicationAwareInterconnectStrictPriorityPolicy` (`spec.applicationAwareInterconnect.strictPriorityPolicy`).
+  - Synchronized `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` for `computeinterconnects.compute.cnrm.cloud.google.com`.
+  - Verified `apis/compute/generate.sh` idempotency.
+  - All tests in `apis/compute/...`, `pkg/controller/direct/compute/...`, and `tests/apichecks/...` passed cleanly.
+
 
 

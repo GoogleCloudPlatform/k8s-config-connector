@@ -922,19 +922,16 @@ X-Xss-Protection: 0
       },
       "retention": "345600s"
     },
-    "availableMaintenanceVersions": [
-      "MEMORYSTORE_20260313_01_02",
-      "MEMORYSTORE_20260313_01_03"
-    ],
     "createTime": "2024-04-01T12:34:56.123456Z",
     "deletionProtectionEnabled": true,
-    "effectiveMaintenanceVersion": "MEMORYSTORE_20260313_01_02",
+    "effectiveMaintenanceVersion": "MEMORYSTORE_20260101_01_01",
     "encryptionInfo": {
       "encryptionType": "CUSTOMER_MANAGED_ENCRYPTION",
       "kmsKeyPrimaryState": "ENABLED",
       "kmsKeyVersions": [
         "projects/${projectId}/locations/us-central1/keyRings/keyring-${uniqueId}/cryptoKeys/key-${uniqueId}/cryptoKeyVersions/1"
-      ]
+      ],
+      "lastUpdateTime": "2024-04-01T12:34:56.123456Z"
     },
     "endpoints": [
       {
@@ -1008,12 +1005,16 @@ X-Xss-Protection: 0
       }
     ],
     "replicaCount": 2,
+    "serverCaMode": "GOOGLE_MANAGED_PER_INSTANCE_CA",
     "shardCount": 6,
     "state": "ACTIVE",
     "transitEncryptionMode": "SERVER_AUTHENTICATION",
     "uid": "111111111111111111111",
     "updateTime": "2024-04-01T12:34:56.123456Z",
     "zoneDistributionConfig": {
+      "activeZones": [
+        "us-central1-b"
+      ],
       "mode": "SINGLE_ZONE",
       "zone": "us-central1-b"
     }
@@ -1049,19 +1050,16 @@ X-Xss-Protection: 0
     },
     "retention": "345600s"
   },
-  "availableMaintenanceVersions": [
-    "MEMORYSTORE_20260313_01_02",
-    "MEMORYSTORE_20260313_01_03"
-  ],
   "createTime": "2024-04-01T12:34:56.123456Z",
   "deletionProtectionEnabled": true,
-  "effectiveMaintenanceVersion": "MEMORYSTORE_20260313_01_02",
+  "effectiveMaintenanceVersion": "MEMORYSTORE_20260101_01_01",
   "encryptionInfo": {
     "encryptionType": 2,
     "kmsKeyPrimaryState": 1,
     "kmsKeyVersions": [
       "projects/${projectId}/locations/us-central1/keyRings/keyring-${uniqueId}/cryptoKeys/key-${uniqueId}/cryptoKeyVersions/1"
-    ]
+    ],
+    "lastUpdateTime": "2024-04-01T12:34:56.123456Z"
   },
   "endpoints": [
     {
@@ -1135,12 +1133,16 @@ X-Xss-Protection: 0
     }
   ],
   "replicaCount": 2,
+  "serverCaMode": 1,
   "shardCount": 6,
   "state": 2,
   "transitEncryptionMode": 2,
   "uid": "111111111111111111111",
   "updateTime": "2024-04-01T12:34:56.123456Z",
   "zoneDistributionConfig": {
+    "activeZones": [
+      "us-central1-b"
+    ],
     "mode": 2,
     "zone": "us-central1-b"
   }
@@ -1277,19 +1279,16 @@ X-Xss-Protection: 0
       },
       "retention": "432000s"
     },
-    "availableMaintenanceVersions": [
-      "MEMORYSTORE_20260313_01_02",
-      "MEMORYSTORE_20260313_01_03"
-    ],
     "createTime": "2024-04-01T12:34:56.123456Z",
     "deletionProtectionEnabled": true,
-    "effectiveMaintenanceVersion": "MEMORYSTORE_20260313_01_02",
+    "effectiveMaintenanceVersion": "MEMORYSTORE_20260101_01_01",
     "encryptionInfo": {
       "encryptionType": "CUSTOMER_MANAGED_ENCRYPTION",
       "kmsKeyPrimaryState": "ENABLED",
       "kmsKeyVersions": [
         "projects/${projectId}/locations/us-central1/keyRings/keyring-${uniqueId}/cryptoKeys/key-${uniqueId}/cryptoKeyVersions/1"
-      ]
+      ],
+      "lastUpdateTime": "2024-04-01T12:34:56.123456Z"
     },
     "endpoints": [
       {
@@ -1363,12 +1362,16 @@ X-Xss-Protection: 0
       }
     ],
     "replicaCount": 2,
+    "serverCaMode": "GOOGLE_MANAGED_PER_INSTANCE_CA",
     "shardCount": 6,
     "state": "ACTIVE",
     "transitEncryptionMode": "SERVER_AUTHENTICATION",
     "uid": "111111111111111111111",
     "updateTime": "2024-04-01T12:34:56.123456Z",
     "zoneDistributionConfig": {
+      "activeZones": [
+        "us-central1-b"
+      ],
       "mode": "SINGLE_ZONE",
       "zone": "us-central1-b"
     }
@@ -1506,19 +1509,16 @@ X-Xss-Protection: 0
       },
       "retention": "432000s"
     },
-    "availableMaintenanceVersions": [
-      "MEMORYSTORE_20260313_01_02",
-      "MEMORYSTORE_20260313_01_03"
-    ],
     "createTime": "2024-04-01T12:34:56.123456Z",
     "deletionProtectionEnabled": false,
-    "effectiveMaintenanceVersion": "MEMORYSTORE_20260313_01_02",
+    "effectiveMaintenanceVersion": "MEMORYSTORE_20260101_01_01",
     "encryptionInfo": {
       "encryptionType": "CUSTOMER_MANAGED_ENCRYPTION",
       "kmsKeyPrimaryState": "ENABLED",
       "kmsKeyVersions": [
         "projects/${projectId}/locations/us-central1/keyRings/keyring-${uniqueId}/cryptoKeys/key-${uniqueId}/cryptoKeyVersions/1"
-      ]
+      ],
+      "lastUpdateTime": "2024-04-01T12:34:56.123456Z"
     },
     "endpoints": [
       {
@@ -1592,12 +1592,16 @@ X-Xss-Protection: 0
       }
     ],
     "replicaCount": 2,
+    "serverCaMode": "GOOGLE_MANAGED_PER_INSTANCE_CA",
     "shardCount": 6,
     "state": "ACTIVE",
     "transitEncryptionMode": "SERVER_AUTHENTICATION",
     "uid": "111111111111111111111",
     "updateTime": "2024-04-01T12:34:56.123456Z",
     "zoneDistributionConfig": {
+      "activeZones": [
+        "us-central1-b"
+      ],
       "mode": "SINGLE_ZONE",
       "zone": "us-central1-b"
     }
@@ -1735,19 +1739,16 @@ X-Xss-Protection: 0
       },
       "retention": "432000s"
     },
-    "availableMaintenanceVersions": [
-      "MEMORYSTORE_20260313_01_02",
-      "MEMORYSTORE_20260313_01_03"
-    ],
     "createTime": "2024-04-01T12:34:56.123456Z",
     "deletionProtectionEnabled": false,
-    "effectiveMaintenanceVersion": "MEMORYSTORE_20260313_01_02",
+    "effectiveMaintenanceVersion": "MEMORYSTORE_20260101_01_01",
     "encryptionInfo": {
       "encryptionType": "CUSTOMER_MANAGED_ENCRYPTION",
       "kmsKeyPrimaryState": "ENABLED",
       "kmsKeyVersions": [
         "projects/${projectId}/locations/us-central1/keyRings/keyring-${uniqueId}/cryptoKeys/key-${uniqueId}/cryptoKeyVersions/1"
-      ]
+      ],
+      "lastUpdateTime": "2024-04-01T12:34:56.123456Z"
     },
     "endpoints": [
       {
@@ -1822,12 +1823,16 @@ X-Xss-Protection: 0
       }
     ],
     "replicaCount": 2,
+    "serverCaMode": "GOOGLE_MANAGED_PER_INSTANCE_CA",
     "shardCount": 6,
     "state": "ACTIVE",
     "transitEncryptionMode": "SERVER_AUTHENTICATION",
     "uid": "111111111111111111111",
     "updateTime": "2024-04-01T12:34:56.123456Z",
     "zoneDistributionConfig": {
+      "activeZones": [
+        "us-central1-b"
+      ],
       "mode": "SINGLE_ZONE",
       "zone": "us-central1-b"
     }
@@ -1965,19 +1970,16 @@ X-Xss-Protection: 0
       },
       "retention": "432000s"
     },
-    "availableMaintenanceVersions": [
-      "MEMORYSTORE_20260313_01_02",
-      "MEMORYSTORE_20260313_01_03"
-    ],
     "createTime": "2024-04-01T12:34:56.123456Z",
     "deletionProtectionEnabled": false,
-    "effectiveMaintenanceVersion": "MEMORYSTORE_20260313_01_02",
+    "effectiveMaintenanceVersion": "MEMORYSTORE_20260101_01_01",
     "encryptionInfo": {
       "encryptionType": "CUSTOMER_MANAGED_ENCRYPTION",
       "kmsKeyPrimaryState": "ENABLED",
       "kmsKeyVersions": [
         "projects/${projectId}/locations/us-central1/keyRings/keyring-${uniqueId}/cryptoKeys/key-${uniqueId}/cryptoKeyVersions/1"
-      ]
+      ],
+      "lastUpdateTime": "2024-04-01T12:34:56.123456Z"
     },
     "endpoints": [
       {
@@ -2051,12 +2053,16 @@ X-Xss-Protection: 0
       }
     ],
     "replicaCount": 2,
+    "serverCaMode": "GOOGLE_MANAGED_PER_INSTANCE_CA",
     "shardCount": 6,
     "state": "ACTIVE",
     "transitEncryptionMode": "SERVER_AUTHENTICATION",
     "uid": "111111111111111111111",
     "updateTime": "2024-04-01T12:34:56.123456Z",
     "zoneDistributionConfig": {
+      "activeZones": [
+        "us-central1-b"
+      ],
       "mode": "SINGLE_ZONE",
       "zone": "us-central1-b"
     }
@@ -2194,19 +2200,16 @@ X-Xss-Protection: 0
       },
       "retention": "432000s"
     },
-    "availableMaintenanceVersions": [
-      "MEMORYSTORE_20260313_01_02",
-      "MEMORYSTORE_20260313_01_03"
-    ],
     "createTime": "2024-04-01T12:34:56.123456Z",
     "deletionProtectionEnabled": false,
-    "effectiveMaintenanceVersion": "MEMORYSTORE_20260313_01_02",
+    "effectiveMaintenanceVersion": "MEMORYSTORE_20260101_01_01",
     "encryptionInfo": {
       "encryptionType": "CUSTOMER_MANAGED_ENCRYPTION",
       "kmsKeyPrimaryState": "ENABLED",
       "kmsKeyVersions": [
         "projects/${projectId}/locations/us-central1/keyRings/keyring-${uniqueId}/cryptoKeys/key-${uniqueId}/cryptoKeyVersions/1"
-      ]
+      ],
+      "lastUpdateTime": "2024-04-01T12:34:56.123456Z"
     },
     "endpoints": [
       {
@@ -2280,12 +2283,16 @@ X-Xss-Protection: 0
       }
     ],
     "replicaCount": 2,
+    "serverCaMode": "GOOGLE_MANAGED_PER_INSTANCE_CA",
     "shardCount": 6,
     "state": "ACTIVE",
     "transitEncryptionMode": "SERVER_AUTHENTICATION",
     "uid": "111111111111111111111",
     "updateTime": "2024-04-01T12:34:56.123456Z",
     "zoneDistributionConfig": {
+      "activeZones": [
+        "us-central1-b"
+      ],
       "mode": "SINGLE_ZONE",
       "zone": "us-central1-b"
     }
@@ -2423,19 +2430,16 @@ X-Xss-Protection: 0
       },
       "retention": "432000s"
     },
-    "availableMaintenanceVersions": [
-      "MEMORYSTORE_20260313_01_02",
-      "MEMORYSTORE_20260313_01_03"
-    ],
     "createTime": "2024-04-01T12:34:56.123456Z",
     "deletionProtectionEnabled": false,
-    "effectiveMaintenanceVersion": "MEMORYSTORE_20260313_01_02",
+    "effectiveMaintenanceVersion": "MEMORYSTORE_20260101_01_01",
     "encryptionInfo": {
       "encryptionType": "CUSTOMER_MANAGED_ENCRYPTION",
       "kmsKeyPrimaryState": "ENABLED",
       "kmsKeyVersions": [
         "projects/${projectId}/locations/us-central1/keyRings/keyring-${uniqueId}/cryptoKeys/key-${uniqueId}/cryptoKeyVersions/1"
-      ]
+      ],
+      "lastUpdateTime": "2024-04-01T12:34:56.123456Z"
     },
     "endpoints": [
       {
@@ -2510,12 +2514,16 @@ X-Xss-Protection: 0
       }
     ],
     "replicaCount": 2,
+    "serverCaMode": "GOOGLE_MANAGED_PER_INSTANCE_CA",
     "shardCount": 6,
     "state": "ACTIVE",
     "transitEncryptionMode": "SERVER_AUTHENTICATION",
     "uid": "111111111111111111111",
     "updateTime": "2024-04-01T12:34:56.123456Z",
     "zoneDistributionConfig": {
+      "activeZones": [
+        "us-central1-b"
+      ],
       "mode": "SINGLE_ZONE",
       "zone": "us-central1-b"
     }
@@ -2653,19 +2661,16 @@ X-Xss-Protection: 0
       },
       "retention": "432000s"
     },
-    "availableMaintenanceVersions": [
-      "MEMORYSTORE_20260313_01_02",
-      "MEMORYSTORE_20260313_01_03"
-    ],
     "createTime": "2024-04-01T12:34:56.123456Z",
     "deletionProtectionEnabled": false,
-    "effectiveMaintenanceVersion": "MEMORYSTORE_20260313_01_02",
+    "effectiveMaintenanceVersion": "MEMORYSTORE_20260101_01_01",
     "encryptionInfo": {
       "encryptionType": "CUSTOMER_MANAGED_ENCRYPTION",
       "kmsKeyPrimaryState": "ENABLED",
       "kmsKeyVersions": [
         "projects/${projectId}/locations/us-central1/keyRings/keyring-${uniqueId}/cryptoKeys/key-${uniqueId}/cryptoKeyVersions/1"
-      ]
+      ],
+      "lastUpdateTime": "2024-04-01T12:34:56.123456Z"
     },
     "endpoints": [
       {
@@ -2740,12 +2745,16 @@ X-Xss-Protection: 0
       }
     ],
     "replicaCount": 1,
+    "serverCaMode": "GOOGLE_MANAGED_PER_INSTANCE_CA",
     "shardCount": 6,
     "state": "ACTIVE",
     "transitEncryptionMode": "SERVER_AUTHENTICATION",
     "uid": "111111111111111111111",
     "updateTime": "2024-04-01T12:34:56.123456Z",
     "zoneDistributionConfig": {
+      "activeZones": [
+        "us-central1-b"
+      ],
       "mode": "SINGLE_ZONE",
       "zone": "us-central1-b"
     }
@@ -2883,19 +2892,16 @@ X-Xss-Protection: 0
       },
       "retention": "432000s"
     },
-    "availableMaintenanceVersions": [
-      "MEMORYSTORE_20260313_01_02",
-      "MEMORYSTORE_20260313_01_03"
-    ],
     "createTime": "2024-04-01T12:34:56.123456Z",
     "deletionProtectionEnabled": false,
-    "effectiveMaintenanceVersion": "MEMORYSTORE_20260313_01_02",
+    "effectiveMaintenanceVersion": "MEMORYSTORE_20260101_01_01",
     "encryptionInfo": {
       "encryptionType": "CUSTOMER_MANAGED_ENCRYPTION",
       "kmsKeyPrimaryState": "ENABLED",
       "kmsKeyVersions": [
         "projects/${projectId}/locations/us-central1/keyRings/keyring-${uniqueId}/cryptoKeys/key-${uniqueId}/cryptoKeyVersions/1"
-      ]
+      ],
+      "lastUpdateTime": "2024-04-01T12:34:56.123456Z"
     },
     "endpoints": [
       {
@@ -2970,12 +2976,16 @@ X-Xss-Protection: 0
       }
     ],
     "replicaCount": 1,
+    "serverCaMode": "GOOGLE_MANAGED_PER_INSTANCE_CA",
     "shardCount": 12,
     "state": "ACTIVE",
     "transitEncryptionMode": "SERVER_AUTHENTICATION",
     "uid": "111111111111111111111",
     "updateTime": "2024-04-01T12:34:56.123456Z",
     "zoneDistributionConfig": {
+      "activeZones": [
+        "us-central1-b"
+      ],
       "mode": "SINGLE_ZONE",
       "zone": "us-central1-b"
     }
@@ -3011,19 +3021,16 @@ X-Xss-Protection: 0
     },
     "retention": "432000s"
   },
-  "availableMaintenanceVersions": [
-    "MEMORYSTORE_20260313_01_02",
-    "MEMORYSTORE_20260313_01_03"
-  ],
   "createTime": "2024-04-01T12:34:56.123456Z",
   "deletionProtectionEnabled": false,
-  "effectiveMaintenanceVersion": "MEMORYSTORE_20260313_01_02",
+  "effectiveMaintenanceVersion": "MEMORYSTORE_20260101_01_01",
   "encryptionInfo": {
     "encryptionType": 2,
     "kmsKeyPrimaryState": 1,
     "kmsKeyVersions": [
       "projects/${projectId}/locations/us-central1/keyRings/keyring-${uniqueId}/cryptoKeys/key-${uniqueId}/cryptoKeyVersions/1"
-    ]
+    ],
+    "lastUpdateTime": "2024-04-01T12:34:56.123456Z"
   },
   "endpoints": [
     {
@@ -3098,12 +3105,16 @@ X-Xss-Protection: 0
     }
   ],
   "replicaCount": 1,
+  "serverCaMode": 1,
   "shardCount": 12,
   "state": 2,
   "transitEncryptionMode": 2,
   "uid": "111111111111111111111",
   "updateTime": "2024-04-01T12:34:56.123456Z",
   "zoneDistributionConfig": {
+    "activeZones": [
+      "us-central1-b"
+    ],
     "mode": 2,
     "zone": "us-central1-b"
   }

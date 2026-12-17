@@ -156,6 +156,26 @@ func (s *managedKafka) UpdateCluster(ctx context.Context, req *pb.UpdateClusterR
 			obj.Name = req.GetCluster().GetName()
 		case "rebalanceConfig.mode":
 			obj.RebalanceConfig.Mode = req.GetCluster().GetRebalanceConfig().GetMode()
+		case "tlsConfig":
+			obj.TlsConfig = req.GetCluster().GetTlsConfig()
+		case "tlsConfig.sslPrincipalMappingRules":
+			if obj.TlsConfig == nil {
+				obj.TlsConfig = &pb.TlsConfig{}
+			}
+			obj.TlsConfig.SslPrincipalMappingRules = req.GetCluster().GetTlsConfig().GetSslPrincipalMappingRules()
+		case "tlsConfig.trustConfig.casConfigs":
+			if obj.TlsConfig == nil {
+				obj.TlsConfig = &pb.TlsConfig{}
+			}
+			if obj.TlsConfig.TrustConfig == nil {
+				obj.TlsConfig.TrustConfig = &pb.TrustConfig{}
+			}
+			obj.TlsConfig.TrustConfig.CasConfigs = req.GetCluster().GetTlsConfig().GetTrustConfig().GetCasConfigs()
+		case "tlsConfig.trustConfig":
+			if obj.TlsConfig == nil {
+				obj.TlsConfig = &pb.TlsConfig{}
+			}
+			obj.TlsConfig.TrustConfig = req.GetCluster().GetTlsConfig().GetTrustConfig()
 		default:
 			return nil, status.Errorf(codes.InvalidArgument, "field %q is not yet handled in mock", path)
 		}

@@ -1,0 +1,6 @@
+- caisURL: //apphub.googleapis.com/projects/${projectId}/locations/global/boundary
+  group: apphub.cnrm.cloud.google.com
+  kind: AppHubBoundary
+  name: apphubboundary-minimal-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1

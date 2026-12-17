@@ -29,6 +29,7 @@ func IAMPrincipalAccessBoundaryPolicyObservedState_FromProto(mapCtx *direct.MapC
 	out.Uid = direct.LazyPtr(in.GetUid())
 	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
 	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
+	out.Etag = direct.LazyPtr(in.GetEtag())
 	return out
 }
 
@@ -41,6 +42,7 @@ func IAMPrincipalAccessBoundaryPolicyObservedState_ToProto(mapCtx *direct.MapCon
 	out.Uid = direct.ValueOf(in.Uid)
 	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
 	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
+	out.Etag = direct.ValueOf(in.Etag)
 	return out
 }
 
@@ -50,7 +52,6 @@ func IAMPrincipalAccessBoundaryPolicySpec_FromProto(mapCtx *direct.MapContext, i
 	}
 	out := &krmv1alpha1.IAMPrincipalAccessBoundaryPolicySpec{}
 	// MISSING: Name
-	out.Etag = direct.LazyPtr(in.GetEtag())
 	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
 	out.Annotations = in.Annotations
 	out.Details = PrincipalAccessBoundaryPolicyDetails_FromProto(mapCtx, in.GetDetails())
@@ -63,7 +64,6 @@ func IAMPrincipalAccessBoundaryPolicySpec_ToProto(mapCtx *direct.MapContext, in 
 	}
 	out := &iamv3pb.PrincipalAccessBoundaryPolicy{}
 	// MISSING: Name
-	out.Etag = direct.ValueOf(in.Etag)
 	out.DisplayName = direct.ValueOf(in.DisplayName)
 	out.Annotations = in.Annotations
 	out.Details = PrincipalAccessBoundaryPolicyDetails_ToProto(mapCtx, in.Details)

@@ -54,6 +54,9 @@ ${CONTROLLERBUILDER} generate-types \
   --api-version netapp.cnrm.cloud.google.com/v1alpha1 \
   --include-skipped-output \
   --prepopulate-resource \
+  --allow-non-declarative \
+  --resource NetAppBackup:Backup \
+  --resource NetAppSnapshot:Snapshot \
   --resource NetAppStoragePool:StoragePool \
   --resource NetappQuotaRule:QuotaRule \
   --resource NetappReplication:Replication
@@ -62,6 +65,8 @@ ${CONTROLLERBUILDER} generate-identity \
   --proto-source-path ${PROTO_OUT} \
   --service google.cloud.netapp.v1 \
   --api-version netapp.cnrm.cloud.google.com/v1alpha1 \
+  --resource NetAppBackup:Backup \
+  --resource NetAppSnapshot:Snapshot \
   --resource NetAppStoragePool:StoragePool \
   --resource NetappQuotaRule:QuotaRule \
   --resource NetappReplication:Replication \

@@ -11,6 +11,7 @@ spec:
   type: CONFIGURABLE_BAD_IP
   config:
     metadata:
-      name: CONFIGURABLE_BAD_IP
+      severity: LOW
+      description: "Minimal custom configurable bad IP module"
     ips:
       - 1.2.3.4

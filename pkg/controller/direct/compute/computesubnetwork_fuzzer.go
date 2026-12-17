@@ -101,6 +101,8 @@ func computeSubnetworkFuzzer() fuzztesting.KRMFuzzer {
 	f.Unimplemented_NotYetTriaged(".utilization_details")
 	f.Unimplemented_NotYetTriaged(".log_config.enable")
 	f.Unimplemented_NotYetTriaged(".secondary_ip_ranges[].reserved_internal_range")
+	f.Unimplemented_NotYetTriaged(".secondary_ip_ranges[].ip_collection")
+	f.Unimplemented_NotYetTriaged(".secondary_ip_ranges[].ip_version")
 	f.Unimplemented_NotYetTriaged(".resolve_subnet_mask")
 
 	f.FilterSpec = func(in *pb.Subnetwork) {

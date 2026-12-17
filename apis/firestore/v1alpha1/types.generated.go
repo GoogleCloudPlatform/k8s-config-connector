@@ -20,6 +20,7 @@
 // resource: FirestoreDocument:google.firestore.v1.Document
 // resource: FirestoreField:Field
 // resource: FirestoreBackupSchedule:BackupSchedule
+// resource: FirestoreUserCred:UserCreds
 
 package v1alpha1
 
@@ -73,6 +74,24 @@ type Index_IndexField_VectorConfig struct {
 // +kcc:proto=google.firestore.admin.v1.Index.IndexField.VectorConfig.FlatIndex
 type Index_IndexField_VectorConfig_FlatIndex struct {
 }
+
+/* found existing non-generated go type with proto tag "google.firestore.admin.v1.UserCreds", skipping
+
+// +kcc:proto=google.firestore.admin.v1.UserCreds
+type UserCreds struct {
+	// Identifier. The resource name of the UserCreds.
+	//  Format:
+	//  `projects/{project}/databases/{database}/userCreds/{user_creds}`
+	// +kcc:proto:field=google.firestore.admin.v1.UserCreds.name
+	Name *string `json:"name,omitempty"`
+}
+*/
+
+/* unreachable type UserCreds_ResourceIdentity
+// +kcc:proto=google.firestore.admin.v1.UserCreds.ResourceIdentity
+type UserCreds_ResourceIdentity struct {
+}
+*/
 
 // +kcc:proto=google.firestore.admin.v1.WeeklyRecurrence
 type WeeklyRecurrence struct {
@@ -182,4 +201,40 @@ type Field_TTLConfigObservedState struct {
 	// Output only. The state of the TTL configuration.
 	// +kcc:proto:field=google.firestore.admin.v1.Field.TtlConfig.state
 	State *string `json:"state,omitempty"`
+}
+
+/* found existing non-generated go type with proto tag "google.firestore.admin.v1.UserCreds", skipping
+
+// +kcc:observedstate:proto=google.firestore.admin.v1.UserCreds
+type UserCredsObservedState struct {
+	// Output only. The time the user creds were created.
+	// +kcc:proto:field=google.firestore.admin.v1.UserCreds.create_time
+	CreateTime *string `json:"createTime,omitempty"`
+
+	// Output only. The time the user creds were last updated.
+	// +kcc:proto:field=google.firestore.admin.v1.UserCreds.update_time
+	UpdateTime *string `json:"updateTime,omitempty"`
+
+	// Output only. Whether the user creds are enabled or disabled. Defaults to
+	//  ENABLED on creation.
+	// +kcc:proto:field=google.firestore.admin.v1.UserCreds.state
+	State *string `json:"state,omitempty"`
+
+	// Output only. The plaintext server-generated password for the user creds.
+	//  Only populated in responses for CreateUserCreds and ResetUserPassword.
+	// +kcc:proto:field=google.firestore.admin.v1.UserCreds.secure_password
+	SecurePassword *string `json:"securePassword,omitempty"`
+
+	// Resource Identity descriptor.
+	// +kcc:proto:field=google.firestore.admin.v1.UserCreds.resource_identity
+	ResourceIdentity *UserCreds_ResourceIdentityObservedState `json:"resourceIdentity,omitempty"`
+}
+*/
+
+// +kcc:observedstate:proto=google.firestore.admin.v1.UserCreds.ResourceIdentity
+type UserCreds_ResourceIdentityObservedState struct {
+	// Output only. Principal identifier string.
+	//  See: https://cloud.google.com/iam/docs/principal-identifiers
+	// +kcc:proto:field=google.firestore.admin.v1.UserCreds.ResourceIdentity.principal
+	Principal *string `json:"principal,omitempty"`
 }

@@ -399,7 +399,13 @@ func (r *descriptorRegistry) matchHTTPRule(rawURL, httpMethod string) *httpBindi
 	}
 	urlSegs := splitNonEmptySegments(uPath)
 
-	for _, candidateHost := range []string{host, ""} {
+	candidateHosts := []string{host}
+	if dashIdx := strings.LastIndex(host, "-"); dashIdx != -1 && strings.HasSuffix(host, ".googleapis.com") {
+		candidateHosts = append(candidateHosts, host[dashIdx+1:])
+	}
+	candidateHosts = append(candidateHosts, "")
+
+	for _, candidateHost := range candidateHosts {
 		rules := r.httpRules[candidateHost]
 		for i := range rules {
 			rule := &rules[i]
@@ -438,10 +444,12 @@ func (r *descriptorRegistry) hasProtoPackageForType(typeURL string) bool {
 
 func isUnvendoredRealGCPTypeURL(typeURL string) bool {
 	switch strings.TrimSpace(typeURL) {
-	case "type.googleapis.com/google.cloud.backupdr.v1.AutoProtectionPolicy",
+	case "type.googleapis.com/google.cloud.agentregistry.v1.OperationMetadata",
+		"type.googleapis.com/google.cloud.backupdr.v1.AutoProtectionPolicy",
 		"type.googleapis.com/google.cloud.dataplex.v1.OperationMetadataV1",
 		"type.googleapis.com/google.cloud.dataplex.v1.DataAsset",
 		"type.googleapis.com/google.cloud.dataplex.v1.DataProduct",
+		"type.googleapis.com/google.cloud.gkehub.v1beta.Scope",
 		"type.googleapis.com/google.cloud.networkconnectivity.v1.RegionalEndpoint",
 		"type.googleapis.com/google.cloud.redis.cluster.v1.AclPolicy":
 		return true
@@ -507,7 +515,7 @@ func unmarshalDynamicJSON(reg *descriptorRegistry, msgDesc protoreflect.MessageD
 	s = strings.ReplaceAll(s, `"111111111111111111111"`, `"1"`)
 	// Replace KCC's epoch millisecond timestamp placeholder ("123456789") with RFC3339
 	// when validating against protobuf schema expecting google.protobuf.Timestamp.
-	if msgDesc.FullName() != "google.cloud.bigquery.connection.v1.Connection" {
+	if !strings.HasPrefix(string(msgDesc.FullName()), "google.cloud.bigquery.") {
 		s = strings.ReplaceAll(s, `"123456789"`, `"1973-11-29T21:33:09Z"`)
 	}
 	// Replace KCC's normalized numeric placeholders ("${projectNumber}", "${organizationID}",
@@ -515,13 +523,33 @@ func unmarshalDynamicJSON(reg *descriptorRegistry, msgDesc protoreflect.MessageD
 	s = strings.ReplaceAll(s, `"${projectNumber}"`, `"123456789012"`)
 	s = strings.ReplaceAll(s, `"${organizationID}"`, `"123456789012"`)
 	s = strings.ReplaceAll(s, `"${folderID}"`, `"123456789012"`)
+	// Replace POSTGRES_17 and POSTGRES_18 returned in real GCP responses
+	// but absent in vendored googleapis proto schemas (which only define up to POSTGRES_16).
+	if strings.HasPrefix(string(msgDesc.FullName()), "google.cloud.alloydb.") {
+		s = strings.ReplaceAll(s, `"POSTGRES_17"`, `"POSTGRES_16"`)
+		s = strings.ReplaceAll(s, `"POSTGRES_18"`, `"POSTGRES_16"`)
+	}
+	// Spanner CreateInstanceMetadata returns replicaSelection.replicaType as string enum (e.g. "READ_WRITE")
+	// while enum-encoding=int expects integer.
+	if strings.HasPrefix(string(msgDesc.FullName()), "google.spanner.admin.instance.v1.") {
+		s = strings.ReplaceAll(s, `"replicaType":"READ_WRITE"`, `"replicaType":1`)
+		s = strings.ReplaceAll(s, `"replicaType": "READ_WRITE"`, `"replicaType": 1`)
+		s = strings.ReplaceAll(s, `"replicaType":"READ_ONLY"`, `"replicaType":2`)
+		s = strings.ReplaceAll(s, `"replicaType": "READ_ONLY"`, `"replicaType": 2`)
+		s = strings.ReplaceAll(s, `"replicaType":"WITNESS"`, `"replicaType":3`)
+		s = strings.ReplaceAll(s, `"replicaType": "WITNESS"`, `"replicaType": 3`)
+	}
 	dynMsg := dynamicpb.NewMessage(msgDesc)
 	switch msgDesc.FullName() {
 	case "google.cloud.orchestration.airflow.service.v1.Environment",
+		"google.cloud.bigquery.v2.Table",
+		"google.cloud.bigquery.v2.Model",
+		"google.cloud.discoveryengine.v1.DataStore",
 		"google.cloud.dataform.v1.WorkflowConfig",
 		"google.cloud.contactcenterinsights.v1.Conversation",
 		"google.cloud.contactcenterinsights.v1.QaScorecardRevision",
 		"google.cloud.contactcenterinsights.v1.ListQaScorecardRevisionsResponse",
+		"google.cloud.dataproc.v1.Cluster",
 		"google.cloud.deploy.v1.Release",
 		"google.cloud.sql.v1.BackupRun",
 		"google.cloud.compute.v1.SignedUrlKey",
@@ -532,8 +560,28 @@ func unmarshalDynamicJSON(reg *descriptorRegistry, msgDesc protoreflect.MessageD
 		"google.cloud.storageinsights.v1.DatasetConfig",
 		"google.cloud.developerconnect.v1.InsightsConfig",
 		"google.cloud.ids.v1.Endpoint",
-		"google.cloud.securitycenter.v1.EventThreatDetectionCustomModule":
-		// Discard unknown fields (e.g. databaseVersion on BackupRun, source on QaScorecard, conditions on Release, cloudProvider on EventThreatDetectionCustomModule, iamStatus on UsersListResponse) returned in real GCP responses
+		"google.cloud.compute.v1.InstanceGroupManager",
+		"google.cloud.compute.v1.SnapshotSettings",
+		"google.cloud.bigquery.v2.Job",
+		"google.cloud.securitycenter.v1.EventThreatDetectionCustomModule",
+		"google.cloud.workstations.v1.WorkstationCluster",
+		"google.cloud.workstations.v1.Workstation",
+		"google.cloud.run.v2.Service",
+		"google.cloud.redis.cluster.v1.Cluster",
+		"google.cloud.securityposture.v1.Posture",
+		"google.cloud.securityposture.v1.PostureDeployment",
+		"google.cloud.cloudsecuritycompliance.v1.FrameworkDeployment",
+		"google.cloud.cloudsecuritycompliance.v1.CloudControl",
+		"google.cloud.apihub.v1.Plugin",
+		"google.container.v1beta1.CreateClusterRequest",
+		"google.container.v1beta1.UpdateClusterRequest",
+		"google.container.v1beta1.Cluster",
+		"google.container.v1.CreateClusterRequest",
+		"google.container.v1.UpdateClusterRequest",
+		"google.container.v1.Cluster",
+		"google.cloud.managedkafka.v1.Cluster",
+		"google.logging.v2.Settings":
+		// Discard unknown fields (e.g. databaseVersion on BackupRun, source on QaScorecard, conditions on Release, cloudProvider on EventThreatDetectionCustomModule, iamStatus on UsersListResponse, scaling.maxInstanceCount on Service) returned in real GCP responses
 		// but absent in vendored googleapis proto schemas.
 		discardUnknown = true
 	}

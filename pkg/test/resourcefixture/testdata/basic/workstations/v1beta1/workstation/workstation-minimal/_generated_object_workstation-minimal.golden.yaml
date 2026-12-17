@@ -24,6 +24,7 @@ status:
   observedState:
     createTime: "1970-01-01T00:00:00Z"
     etag: abcdef123456
+    host: workstation-${uniqueId}.cluster-abcdef.cloudworkstations.dev
     state: STATE_STOPPED
     uid: 0123456789abcdef
     updateTime: "1970-01-01T00:00:00Z"

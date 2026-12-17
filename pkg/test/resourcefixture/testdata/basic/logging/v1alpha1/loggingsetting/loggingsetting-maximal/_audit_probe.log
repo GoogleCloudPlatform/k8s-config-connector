@@ -1,0 +1,11 @@
+GET https://logging.googleapis.com/v2/projects/${projectId}/settings?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "kmsServiceAccountId": "service-${projectNumber}@gcp-sa-logging.iam.gserviceaccount.com",
+  "loggingServiceAccountId": "service-${projectNumber}@gcp-sa-logging.iam.gserviceaccount.com",
+  "name": "projects/${projectId}/settings"
+}

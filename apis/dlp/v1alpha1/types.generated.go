@@ -2180,6 +2180,8 @@ type DiscoveryConfig struct {
 }
 */
 
+/* found existing non-generated go type "DiscoveryConfig_OrgConfig", skipping
+
 // +kcc:proto=google.privacy.dlp.v2.DiscoveryConfig.OrgConfig
 type DiscoveryConfig_OrgConfig struct {
 	// The data to scan: folder, org, or project
@@ -2192,6 +2194,7 @@ type DiscoveryConfig_OrgConfig struct {
 	// +kcc:proto:field=google.privacy.dlp.v2.DiscoveryConfig.OrgConfig.project_id
 	ProjectID *string `json:"projectID,omitempty"`
 }
+*/
 
 // +kcc:proto=google.privacy.dlp.v2.DiscoveryFileStoreConditions
 type DiscoveryFileStoreConditions struct {

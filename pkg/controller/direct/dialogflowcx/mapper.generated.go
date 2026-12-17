@@ -44,6 +44,7 @@ func DataStoreConnection_FromProto(mapCtx *direct.MapContext, in *pb.DataStoreCo
 	out.DocumentProcessingMode = direct.Enum_FromProto(mapCtx, in.GetDocumentProcessingMode())
 	return out
 }
+
 func DataStoreConnection_ToProto(mapCtx *direct.MapContext, in *krm.DataStoreConnection) *pb.DataStoreConnection {
 	if in == nil {
 		return nil
@@ -56,6 +57,7 @@ func DataStoreConnection_ToProto(mapCtx *direct.MapContext, in *krm.DataStoreCon
 	out.DocumentProcessingMode = direct.Enum_ToProto[pb.DocumentProcessingMode](mapCtx, in.DocumentProcessingMode)
 	return out
 }
+
 func DialogflowCXEntityTypeObservedState_FromProto(mapCtx *direct.MapContext, in *pb.EntityType) *krm.DialogflowCXEntityTypeObservedState {
 	if in == nil {
 		return nil
@@ -64,6 +66,7 @@ func DialogflowCXEntityTypeObservedState_FromProto(mapCtx *direct.MapContext, in
 	// MISSING: Name
 	return out
 }
+
 func DialogflowCXEntityTypeObservedState_ToProto(mapCtx *direct.MapContext, in *krm.DialogflowCXEntityTypeObservedState) *pb.EntityType {
 	if in == nil {
 		return nil
@@ -72,6 +75,7 @@ func DialogflowCXEntityTypeObservedState_ToProto(mapCtx *direct.MapContext, in *
 	// MISSING: Name
 	return out
 }
+
 func DialogflowCXEntityTypeSpec_FromProto(mapCtx *direct.MapContext, in *pb.EntityType) *krm.DialogflowCXEntityTypeSpec {
 	if in == nil {
 		return nil
@@ -87,6 +91,7 @@ func DialogflowCXEntityTypeSpec_FromProto(mapCtx *direct.MapContext, in *pb.Enti
 	out.Redact = direct.LazyPtr(in.GetRedact())
 	return out
 }
+
 func DialogflowCXEntityTypeSpec_ToProto(mapCtx *direct.MapContext, in *krm.DialogflowCXEntityTypeSpec) *pb.EntityType {
 	if in == nil {
 		return nil
@@ -102,6 +107,83 @@ func DialogflowCXEntityTypeSpec_ToProto(mapCtx *direct.MapContext, in *krm.Dialo
 	out.Redact = direct.ValueOf(in.Redact)
 	return out
 }
+
+func DialogflowCXEnvironmentObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Environment) *krm.DialogflowCXEnvironmentObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.DialogflowCXEnvironmentObservedState{}
+	// MISSING: Name
+	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
+	return out
+}
+
+func DialogflowCXEnvironmentObservedState_ToProto(mapCtx *direct.MapContext, in *krm.DialogflowCXEnvironmentObservedState) *pb.Environment {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Environment{}
+	// MISSING: Name
+	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
+	return out
+}
+
+func DialogflowCXEnvironmentSpec_FromProto(mapCtx *direct.MapContext, in *pb.Environment) *krm.DialogflowCXEnvironmentSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.DialogflowCXEnvironmentSpec{}
+	// MISSING: Name
+	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
+	out.Description = direct.LazyPtr(in.GetDescription())
+	out.VersionConfigs = direct.Slice_FromProto(mapCtx, in.VersionConfigs, Environment_VersionConfig_FromProto)
+	out.TestCasesConfig = Environment_TestCasesConfig_FromProto(mapCtx, in.GetTestCasesConfig())
+	out.WebhookConfig = Environment_WebhookConfig_FromProto(mapCtx, in.GetWebhookConfig())
+	return out
+}
+
+func DialogflowCXEnvironmentSpec_ToProto(mapCtx *direct.MapContext, in *krm.DialogflowCXEnvironmentSpec) *pb.Environment {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Environment{}
+	// MISSING: Name
+	out.DisplayName = direct.ValueOf(in.DisplayName)
+	out.Description = direct.ValueOf(in.Description)
+	out.VersionConfigs = direct.Slice_ToProto(mapCtx, in.VersionConfigs, Environment_VersionConfig_ToProto)
+	out.TestCasesConfig = Environment_TestCasesConfig_ToProto(mapCtx, in.TestCasesConfig)
+	out.WebhookConfig = Environment_WebhookConfig_ToProto(mapCtx, in.WebhookConfig)
+	return out
+}
+
+func DialogflowCXGenerativeSettingSpec_FromProto(mapCtx *direct.MapContext, in *pb.GenerativeSettings) *krm.DialogflowCXGenerativeSettingSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.DialogflowCXGenerativeSettingSpec{}
+	// MISSING: Name
+	out.FallbackSettings = GenerativeSettings_FallbackSettings_FromProto(mapCtx, in.GetFallbackSettings())
+	out.GenerativeSafetySettings = SafetySettings_FromProto(mapCtx, in.GetGenerativeSafetySettings())
+	out.KnowledgeConnectorSettings = GenerativeSettings_KnowledgeConnectorSettings_FromProto(mapCtx, in.GetKnowledgeConnectorSettings())
+	out.LanguageCode = direct.LazyPtr(in.GetLanguageCode())
+	// MISSING: LlmModelSettings
+	return out
+}
+
+func DialogflowCXGenerativeSettingSpec_ToProto(mapCtx *direct.MapContext, in *krm.DialogflowCXGenerativeSettingSpec) *pb.GenerativeSettings {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GenerativeSettings{}
+	// MISSING: Name
+	out.FallbackSettings = GenerativeSettings_FallbackSettings_ToProto(mapCtx, in.FallbackSettings)
+	out.GenerativeSafetySettings = SafetySettings_ToProto(mapCtx, in.GenerativeSafetySettings)
+	out.KnowledgeConnectorSettings = GenerativeSettings_KnowledgeConnectorSettings_ToProto(mapCtx, in.KnowledgeConnectorSettings)
+	out.LanguageCode = direct.ValueOf(in.LanguageCode)
+	// MISSING: LlmModelSettings
+	return out
+}
+
 func DialogflowCXGeneratorSpec_FromProto(mapCtx *direct.MapContext, in *pb.Generator) *krm.DialogflowCXGeneratorSpec {
 	if in == nil {
 		return nil
@@ -111,9 +193,11 @@ func DialogflowCXGeneratorSpec_FromProto(mapCtx *direct.MapContext, in *pb.Gener
 	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
 	out.PromptText = Phrase_FromProto(mapCtx, in.GetPromptText())
 	out.Placeholders = direct.Slice_FromProto(mapCtx, in.Placeholders, Generator_Placeholder_FromProto)
+	// MISSING: LlmModelSettings
 	out.ModelParameter = Generator_ModelParameter_FromProto(mapCtx, in.GetModelParameter())
 	return out
 }
+
 func DialogflowCXGeneratorSpec_ToProto(mapCtx *direct.MapContext, in *krm.DialogflowCXGeneratorSpec) *pb.Generator {
 	if in == nil {
 		return nil
@@ -123,9 +207,11 @@ func DialogflowCXGeneratorSpec_ToProto(mapCtx *direct.MapContext, in *krm.Dialog
 	out.DisplayName = direct.ValueOf(in.DisplayName)
 	out.PromptText = Phrase_ToProto(mapCtx, in.PromptText)
 	out.Placeholders = direct.Slice_ToProto(mapCtx, in.Placeholders, Generator_Placeholder_ToProto)
+	// MISSING: LlmModelSettings
 	out.ModelParameter = Generator_ModelParameter_ToProto(mapCtx, in.ModelParameter)
 	return out
 }
+
 func DialogflowCXToolObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Tool) *krm.DialogflowCXToolObservedState {
 	if in == nil {
 		return nil
@@ -135,6 +221,7 @@ func DialogflowCXToolObservedState_FromProto(mapCtx *direct.MapContext, in *pb.T
 	out.ToolType = direct.Enum_FromProto(mapCtx, in.GetToolType())
 	return out
 }
+
 func DialogflowCXToolObservedState_ToProto(mapCtx *direct.MapContext, in *krm.DialogflowCXToolObservedState) *pb.Tool {
 	if in == nil {
 		return nil
@@ -144,6 +231,7 @@ func DialogflowCXToolObservedState_ToProto(mapCtx *direct.MapContext, in *krm.Di
 	out.ToolType = direct.Enum_ToProto[pb.Tool_ToolType](mapCtx, in.ToolType)
 	return out
 }
+
 func DialogflowCXToolSpec_FromProto(mapCtx *direct.MapContext, in *pb.Tool) *krm.DialogflowCXToolSpec {
 	if in == nil {
 		return nil
@@ -157,6 +245,7 @@ func DialogflowCXToolSpec_FromProto(mapCtx *direct.MapContext, in *pb.Tool) *krm
 	out.FunctionSpec = Tool_FunctionTool_FromProto(mapCtx, in.GetFunctionSpec())
 	return out
 }
+
 func DialogflowCXToolSpec_ToProto(mapCtx *direct.MapContext, in *krm.DialogflowCXToolSpec) *pb.Tool {
 	if in == nil {
 		return nil
@@ -176,6 +265,95 @@ func DialogflowCXToolSpec_ToProto(mapCtx *direct.MapContext, in *krm.DialogflowC
 	}
 	return out
 }
+
+func DialogflowCXTransitionRouteGroupObservedState_FromProto(mapCtx *direct.MapContext, in *pb.TransitionRouteGroup) *krm.DialogflowCXTransitionRouteGroupObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.DialogflowCXTransitionRouteGroupObservedState{}
+	// MISSING: Name
+	out.TransitionRoutes = direct.Slice_FromProto(mapCtx, in.TransitionRoutes, TransitionRouteObservedState_FromProto)
+	return out
+}
+
+func DialogflowCXTransitionRouteGroupObservedState_ToProto(mapCtx *direct.MapContext, in *krm.DialogflowCXTransitionRouteGroupObservedState) *pb.TransitionRouteGroup {
+	if in == nil {
+		return nil
+	}
+	out := &pb.TransitionRouteGroup{}
+	// MISSING: Name
+	out.TransitionRoutes = direct.Slice_ToProto(mapCtx, in.TransitionRoutes, TransitionRouteObservedState_ToProto)
+	return out
+}
+
+func DialogflowCXTransitionRouteGroupSpec_FromProto(mapCtx *direct.MapContext, in *pb.TransitionRouteGroup) *krm.DialogflowCXTransitionRouteGroupSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.DialogflowCXTransitionRouteGroupSpec{}
+	// MISSING: Name
+	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
+	out.TransitionRoutes = direct.Slice_FromProto(mapCtx, in.TransitionRoutes, TransitionRoute_FromProto)
+	return out
+}
+
+func DialogflowCXTransitionRouteGroupSpec_ToProto(mapCtx *direct.MapContext, in *krm.DialogflowCXTransitionRouteGroupSpec) *pb.TransitionRouteGroup {
+	if in == nil {
+		return nil
+	}
+	out := &pb.TransitionRouteGroup{}
+	// MISSING: Name
+	out.DisplayName = direct.ValueOf(in.DisplayName)
+	out.TransitionRoutes = direct.Slice_ToProto(mapCtx, in.TransitionRoutes, TransitionRoute_ToProto)
+	return out
+}
+
+func DialogflowCXVersionObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Version) *krm.DialogflowCXVersionObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.DialogflowCXVersionObservedState{}
+	// MISSING: Name
+	out.NluSettings = NluSettings_FromProto(mapCtx, in.GetNluSettings())
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
+	return out
+}
+
+func DialogflowCXVersionObservedState_ToProto(mapCtx *direct.MapContext, in *krm.DialogflowCXVersionObservedState) *pb.Version {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Version{}
+	// MISSING: Name
+	out.NluSettings = NluSettings_ToProto(mapCtx, in.NluSettings)
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.State = direct.Enum_ToProto[pb.Version_State](mapCtx, in.State)
+	return out
+}
+
+func DialogflowCXVersionSpec_FromProto(mapCtx *direct.MapContext, in *pb.Version) *krm.DialogflowCXVersionSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.DialogflowCXVersionSpec{}
+	// MISSING: Name
+	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
+	out.Description = direct.LazyPtr(in.GetDescription())
+	return out
+}
+
+func DialogflowCXVersionSpec_ToProto(mapCtx *direct.MapContext, in *krm.DialogflowCXVersionSpec) *pb.Version {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Version{}
+	// MISSING: Name
+	out.DisplayName = direct.ValueOf(in.DisplayName)
+	out.Description = direct.ValueOf(in.Description)
+	return out
+}
+
 func EntityType_Entity_FromProto(mapCtx *direct.MapContext, in *pb.EntityType_Entity) *krm.EntityType_Entity {
 	if in == nil {
 		return nil
@@ -185,6 +363,7 @@ func EntityType_Entity_FromProto(mapCtx *direct.MapContext, in *pb.EntityType_En
 	out.Synonyms = in.Synonyms
 	return out
 }
+
 func EntityType_Entity_ToProto(mapCtx *direct.MapContext, in *krm.EntityType_Entity) *pb.EntityType_Entity {
 	if in == nil {
 		return nil
@@ -194,6 +373,7 @@ func EntityType_Entity_ToProto(mapCtx *direct.MapContext, in *krm.EntityType_Ent
 	out.Synonyms = in.Synonyms
 	return out
 }
+
 func EntityType_ExcludedPhrase_FromProto(mapCtx *direct.MapContext, in *pb.EntityType_ExcludedPhrase) *krm.EntityType_ExcludedPhrase {
 	if in == nil {
 		return nil
@@ -202,6 +382,7 @@ func EntityType_ExcludedPhrase_FromProto(mapCtx *direct.MapContext, in *pb.Entit
 	out.Value = direct.LazyPtr(in.GetValue())
 	return out
 }
+
 func EntityType_ExcludedPhrase_ToProto(mapCtx *direct.MapContext, in *krm.EntityType_ExcludedPhrase) *pb.EntityType_ExcludedPhrase {
 	if in == nil {
 		return nil
@@ -210,6 +391,177 @@ func EntityType_ExcludedPhrase_ToProto(mapCtx *direct.MapContext, in *krm.Entity
 	out.Value = direct.ValueOf(in.Value)
 	return out
 }
+
+func Environment_TestCasesConfig_FromProto(mapCtx *direct.MapContext, in *pb.Environment_TestCasesConfig) *krm.Environment_TestCasesConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Environment_TestCasesConfig{}
+	out.TestCases = in.TestCases
+	out.EnableContinuousRun = direct.LazyPtr(in.GetEnableContinuousRun())
+	out.EnablePredeploymentRun = direct.LazyPtr(in.GetEnablePredeploymentRun())
+	return out
+}
+
+func Environment_TestCasesConfig_ToProto(mapCtx *direct.MapContext, in *krm.Environment_TestCasesConfig) *pb.Environment_TestCasesConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Environment_TestCasesConfig{}
+	out.TestCases = in.TestCases
+	out.EnableContinuousRun = direct.ValueOf(in.EnableContinuousRun)
+	out.EnablePredeploymentRun = direct.ValueOf(in.EnablePredeploymentRun)
+	return out
+}
+
+func Environment_VersionConfig_FromProto(mapCtx *direct.MapContext, in *pb.Environment_VersionConfig) *krm.Environment_VersionConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Environment_VersionConfig{}
+	out.Version = direct.LazyPtr(in.GetVersion())
+	return out
+}
+
+func Environment_VersionConfig_ToProto(mapCtx *direct.MapContext, in *krm.Environment_VersionConfig) *pb.Environment_VersionConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Environment_VersionConfig{}
+	out.Version = direct.ValueOf(in.Version)
+	return out
+}
+
+func Environment_WebhookConfig_FromProto(mapCtx *direct.MapContext, in *pb.Environment_WebhookConfig) *krm.Environment_WebhookConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Environment_WebhookConfig{}
+	out.WebhookOverrides = direct.Slice_FromProto(mapCtx, in.WebhookOverrides, Webhook_FromProto)
+	return out
+}
+
+func Environment_WebhookConfig_ToProto(mapCtx *direct.MapContext, in *krm.Environment_WebhookConfig) *pb.Environment_WebhookConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Environment_WebhookConfig{}
+	out.WebhookOverrides = direct.Slice_ToProto(mapCtx, in.WebhookOverrides, Webhook_ToProto)
+	return out
+}
+
+func Fulfillment_ConditionalCases_CaseObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Fulfillment_ConditionalCases_Case) *krm.Fulfillment_ConditionalCases_CaseObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Fulfillment_ConditionalCases_CaseObservedState{}
+	// MISSING: Condition
+	out.CaseContent = direct.Slice_FromProto(mapCtx, in.CaseContent, Fulfillment_ConditionalCases_Case_CaseContentObservedState_FromProto)
+	return out
+}
+
+func Fulfillment_ConditionalCases_CaseObservedState_ToProto(mapCtx *direct.MapContext, in *krm.Fulfillment_ConditionalCases_CaseObservedState) *pb.Fulfillment_ConditionalCases_Case {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Fulfillment_ConditionalCases_Case{}
+	// MISSING: Condition
+	out.CaseContent = direct.Slice_ToProto(mapCtx, in.CaseContent, Fulfillment_ConditionalCases_Case_CaseContentObservedState_ToProto)
+	return out
+}
+
+func Fulfillment_ConditionalCases_Case_CaseContentObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Fulfillment_ConditionalCases_Case_CaseContent) *krm.Fulfillment_ConditionalCases_Case_CaseContentObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Fulfillment_ConditionalCases_Case_CaseContentObservedState{}
+	out.Message = ResponseMessageObservedState_FromProto(mapCtx, in.GetMessage())
+	// MISSING: AdditionalCases
+	return out
+}
+
+func Fulfillment_ConditionalCases_Case_CaseContentObservedState_ToProto(mapCtx *direct.MapContext, in *krm.Fulfillment_ConditionalCases_Case_CaseContentObservedState) *pb.Fulfillment_ConditionalCases_Case_CaseContent {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Fulfillment_ConditionalCases_Case_CaseContent{}
+	if oneof := ResponseMessageObservedState_ToProto(mapCtx, in.Message); oneof != nil {
+		out.CasesOrMessage = &pb.Fulfillment_ConditionalCases_Case_CaseContent_Message{Message: oneof}
+	}
+	// MISSING: AdditionalCases
+	return out
+}
+
+func GenerativeSettings_FallbackSettings_FromProto(mapCtx *direct.MapContext, in *pb.GenerativeSettings_FallbackSettings) *krm.GenerativeSettings_FallbackSettings {
+	if in == nil {
+		return nil
+	}
+	out := &krm.GenerativeSettings_FallbackSettings{}
+	out.SelectedPrompt = direct.LazyPtr(in.GetSelectedPrompt())
+	out.PromptTemplates = direct.Slice_FromProto(mapCtx, in.PromptTemplates, GenerativeSettings_FallbackSettings_PromptTemplate_FromProto)
+	return out
+}
+
+func GenerativeSettings_FallbackSettings_ToProto(mapCtx *direct.MapContext, in *krm.GenerativeSettings_FallbackSettings) *pb.GenerativeSettings_FallbackSettings {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GenerativeSettings_FallbackSettings{}
+	out.SelectedPrompt = direct.ValueOf(in.SelectedPrompt)
+	out.PromptTemplates = direct.Slice_ToProto(mapCtx, in.PromptTemplates, GenerativeSettings_FallbackSettings_PromptTemplate_ToProto)
+	return out
+}
+
+func GenerativeSettings_FallbackSettings_PromptTemplate_FromProto(mapCtx *direct.MapContext, in *pb.GenerativeSettings_FallbackSettings_PromptTemplate) *krm.GenerativeSettings_FallbackSettings_PromptTemplate {
+	if in == nil {
+		return nil
+	}
+	out := &krm.GenerativeSettings_FallbackSettings_PromptTemplate{}
+	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
+	out.PromptText = direct.LazyPtr(in.GetPromptText())
+	out.Frozen = direct.LazyPtr(in.GetFrozen())
+	return out
+}
+
+func GenerativeSettings_FallbackSettings_PromptTemplate_ToProto(mapCtx *direct.MapContext, in *krm.GenerativeSettings_FallbackSettings_PromptTemplate) *pb.GenerativeSettings_FallbackSettings_PromptTemplate {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GenerativeSettings_FallbackSettings_PromptTemplate{}
+	out.DisplayName = direct.ValueOf(in.DisplayName)
+	out.PromptText = direct.ValueOf(in.PromptText)
+	out.Frozen = direct.ValueOf(in.Frozen)
+	return out
+}
+
+func GenerativeSettings_KnowledgeConnectorSettings_FromProto(mapCtx *direct.MapContext, in *pb.GenerativeSettings_KnowledgeConnectorSettings) *krm.GenerativeSettings_KnowledgeConnectorSettings {
+	if in == nil {
+		return nil
+	}
+	out := &krm.GenerativeSettings_KnowledgeConnectorSettings{}
+	out.Business = direct.LazyPtr(in.GetBusiness())
+	out.Agent = direct.LazyPtr(in.GetAgent())
+	out.AgentIdentity = direct.LazyPtr(in.GetAgentIdentity())
+	out.BusinessDescription = direct.LazyPtr(in.GetBusinessDescription())
+	out.AgentScope = direct.LazyPtr(in.GetAgentScope())
+	out.DisableDataStoreFallback = direct.LazyPtr(in.GetDisableDataStoreFallback())
+	return out
+}
+
+func GenerativeSettings_KnowledgeConnectorSettings_ToProto(mapCtx *direct.MapContext, in *krm.GenerativeSettings_KnowledgeConnectorSettings) *pb.GenerativeSettings_KnowledgeConnectorSettings {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GenerativeSettings_KnowledgeConnectorSettings{}
+	out.Business = direct.ValueOf(in.Business)
+	out.Agent = direct.ValueOf(in.Agent)
+	out.AgentIdentity = direct.ValueOf(in.AgentIdentity)
+	out.BusinessDescription = direct.ValueOf(in.BusinessDescription)
+	out.AgentScope = direct.ValueOf(in.AgentScope)
+	out.DisableDataStoreFallback = direct.ValueOf(in.DisableDataStoreFallback)
+	return out
+}
+
 func Generator_ModelParameter_FromProto(mapCtx *direct.MapContext, in *pb.Generator_ModelParameter) *krm.Generator_ModelParameter {
 	if in == nil {
 		return nil
@@ -221,6 +573,7 @@ func Generator_ModelParameter_FromProto(mapCtx *direct.MapContext, in *pb.Genera
 	out.TopK = in.TopK
 	return out
 }
+
 func Generator_ModelParameter_ToProto(mapCtx *direct.MapContext, in *krm.Generator_ModelParameter) *pb.Generator_ModelParameter {
 	if in == nil {
 		return nil
@@ -232,6 +585,7 @@ func Generator_ModelParameter_ToProto(mapCtx *direct.MapContext, in *krm.Generat
 	out.TopK = in.TopK
 	return out
 }
+
 func Generator_Placeholder_FromProto(mapCtx *direct.MapContext, in *pb.Generator_Placeholder) *krm.Generator_Placeholder {
 	if in == nil {
 		return nil
@@ -241,6 +595,7 @@ func Generator_Placeholder_FromProto(mapCtx *direct.MapContext, in *pb.Generator
 	out.Name = direct.LazyPtr(in.GetName())
 	return out
 }
+
 func Generator_Placeholder_ToProto(mapCtx *direct.MapContext, in *krm.Generator_Placeholder) *pb.Generator_Placeholder {
 	if in == nil {
 		return nil
@@ -250,6 +605,29 @@ func Generator_Placeholder_ToProto(mapCtx *direct.MapContext, in *krm.Generator_
 	out.Name = direct.ValueOf(in.Name)
 	return out
 }
+
+func NluSettings_FromProto(mapCtx *direct.MapContext, in *pb.NluSettings) *krm.NluSettings {
+	if in == nil {
+		return nil
+	}
+	out := &krm.NluSettings{}
+	out.ModelType = direct.Enum_FromProto(mapCtx, in.GetModelType())
+	out.ClassificationThreshold = direct.LazyPtr(in.GetClassificationThreshold())
+	out.ModelTrainingMode = direct.Enum_FromProto(mapCtx, in.GetModelTrainingMode())
+	return out
+}
+
+func NluSettings_ToProto(mapCtx *direct.MapContext, in *krm.NluSettings) *pb.NluSettings {
+	if in == nil {
+		return nil
+	}
+	out := &pb.NluSettings{}
+	out.ModelType = direct.Enum_ToProto[pb.NluSettings_ModelType](mapCtx, in.ModelType)
+	out.ClassificationThreshold = direct.ValueOf(in.ClassificationThreshold)
+	out.ModelTrainingMode = direct.Enum_ToProto[pb.NluSettings_ModelTrainingMode](mapCtx, in.ModelTrainingMode)
+	return out
+}
+
 func Phrase_FromProto(mapCtx *direct.MapContext, in *pb.Phrase) *krm.Phrase {
 	if in == nil {
 		return nil
@@ -258,6 +636,7 @@ func Phrase_FromProto(mapCtx *direct.MapContext, in *pb.Phrase) *krm.Phrase {
 	out.Text = direct.LazyPtr(in.GetText())
 	return out
 }
+
 func Phrase_ToProto(mapCtx *direct.MapContext, in *krm.Phrase) *pb.Phrase {
 	if in == nil {
 		return nil
@@ -266,6 +645,203 @@ func Phrase_ToProto(mapCtx *direct.MapContext, in *krm.Phrase) *pb.Phrase {
 	out.Text = direct.ValueOf(in.Text)
 	return out
 }
+
+func ResponseMessage_MixedAudio_SegmentObservedState_FromProto(mapCtx *direct.MapContext, in *pb.ResponseMessage_MixedAudio_Segment) *krm.ResponseMessage_MixedAudio_SegmentObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ResponseMessage_MixedAudio_SegmentObservedState{}
+	out.Audio = in.GetAudio()
+	out.URI = direct.LazyPtr(in.GetUri())
+	out.AllowPlaybackInterruption = direct.LazyPtr(in.GetAllowPlaybackInterruption())
+	return out
+}
+
+func ResponseMessage_MixedAudio_SegmentObservedState_ToProto(mapCtx *direct.MapContext, in *krm.ResponseMessage_MixedAudio_SegmentObservedState) *pb.ResponseMessage_MixedAudio_Segment {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ResponseMessage_MixedAudio_Segment{}
+	if oneof := ResponseMessage_MixedAudio_SegmentObservedState_Audio_ToProto(mapCtx, in.Audio); oneof != nil {
+		out.Content = oneof
+	}
+	if oneof := ResponseMessage_MixedAudio_SegmentObservedState_Uri_ToProto(mapCtx, in.URI); oneof != nil {
+		out.Content = oneof
+	}
+	out.AllowPlaybackInterruption = direct.ValueOf(in.AllowPlaybackInterruption)
+	return out
+}
+
+func SafetySettings_FromProto(mapCtx *direct.MapContext, in *pb.SafetySettings) *krm.SafetySettings {
+	if in == nil {
+		return nil
+	}
+	out := &krm.SafetySettings{}
+	// MISSING: DefaultBannedPhraseMatchStrategy
+	out.BannedPhrases = direct.Slice_FromProto(mapCtx, in.BannedPhrases, SafetySettings_Phrase_FromProto)
+	// MISSING: RaiSettings
+	// MISSING: DefaultRaiSettings
+	// MISSING: PromptSecuritySettings
+	return out
+}
+
+func SafetySettings_ToProto(mapCtx *direct.MapContext, in *krm.SafetySettings) *pb.SafetySettings {
+	if in == nil {
+		return nil
+	}
+	out := &pb.SafetySettings{}
+	// MISSING: DefaultBannedPhraseMatchStrategy
+	out.BannedPhrases = direct.Slice_ToProto(mapCtx, in.BannedPhrases, SafetySettings_Phrase_ToProto)
+	// MISSING: RaiSettings
+	// MISSING: DefaultRaiSettings
+	// MISSING: PromptSecuritySettings
+	return out
+}
+
+func SafetySettings_Phrase_FromProto(mapCtx *direct.MapContext, in *pb.SafetySettings_Phrase) *krm.SafetySettings_Phrase {
+	if in == nil {
+		return nil
+	}
+	out := &krm.SafetySettings_Phrase{}
+	out.Text = direct.LazyPtr(in.GetText())
+	out.LanguageCode = direct.LazyPtr(in.GetLanguageCode())
+	return out
+}
+
+func SafetySettings_Phrase_ToProto(mapCtx *direct.MapContext, in *krm.SafetySettings_Phrase) *pb.SafetySettings_Phrase {
+	if in == nil {
+		return nil
+	}
+	out := &pb.SafetySettings_Phrase{}
+	out.Text = direct.ValueOf(in.Text)
+	out.LanguageCode = direct.ValueOf(in.LanguageCode)
+	return out
+}
+
+func SafetySettings_PromptSecuritySettings_FromProto(mapCtx *direct.MapContext, in *pb.SafetySettings_PromptSecuritySettings) *krm.SafetySettings_PromptSecuritySettings {
+	if in == nil {
+		return nil
+	}
+	out := &krm.SafetySettings_PromptSecuritySettings{}
+	out.EnablePromptSecurity = direct.LazyPtr(in.GetEnablePromptSecurity())
+	return out
+}
+
+func SafetySettings_PromptSecuritySettings_ToProto(mapCtx *direct.MapContext, in *krm.SafetySettings_PromptSecuritySettings) *pb.SafetySettings_PromptSecuritySettings {
+	if in == nil {
+		return nil
+	}
+	out := &pb.SafetySettings_PromptSecuritySettings{}
+	out.EnablePromptSecurity = direct.ValueOf(in.EnablePromptSecurity)
+	return out
+}
+
+func SafetySettings_RaiSettings_FromProto(mapCtx *direct.MapContext, in *pb.SafetySettings_RaiSettings) *krm.SafetySettings_RaiSettings {
+	if in == nil {
+		return nil
+	}
+	out := &krm.SafetySettings_RaiSettings{}
+	out.CategoryFilters = direct.Slice_FromProto(mapCtx, in.CategoryFilters, SafetySettings_RaiSettings_CategoryFilter_FromProto)
+	return out
+}
+
+func SafetySettings_RaiSettings_ToProto(mapCtx *direct.MapContext, in *krm.SafetySettings_RaiSettings) *pb.SafetySettings_RaiSettings {
+	if in == nil {
+		return nil
+	}
+	out := &pb.SafetySettings_RaiSettings{}
+	out.CategoryFilters = direct.Slice_ToProto(mapCtx, in.CategoryFilters, SafetySettings_RaiSettings_CategoryFilter_ToProto)
+	return out
+}
+
+func SafetySettings_RaiSettings_CategoryFilter_FromProto(mapCtx *direct.MapContext, in *pb.SafetySettings_RaiSettings_CategoryFilter) *krm.SafetySettings_RaiSettings_CategoryFilter {
+	if in == nil {
+		return nil
+	}
+	out := &krm.SafetySettings_RaiSettings_CategoryFilter{}
+	out.Category = direct.Enum_FromProto(mapCtx, in.GetCategory())
+	out.FilterLevel = direct.Enum_FromProto(mapCtx, in.GetFilterLevel())
+	return out
+}
+
+func SafetySettings_RaiSettings_CategoryFilter_ToProto(mapCtx *direct.MapContext, in *krm.SafetySettings_RaiSettings_CategoryFilter) *pb.SafetySettings_RaiSettings_CategoryFilter {
+	if in == nil {
+		return nil
+	}
+	out := &pb.SafetySettings_RaiSettings_CategoryFilter{}
+	out.Category = direct.Enum_ToProto[pb.SafetySettings_RaiSettings_SafetyCategory](mapCtx, in.Category)
+	out.FilterLevel = direct.Enum_ToProto[pb.SafetySettings_RaiSettings_SafetyFilterLevel](mapCtx, in.FilterLevel)
+	return out
+}
+
+func SecuritySettings_AudioExportSettings_FromProto(mapCtx *direct.MapContext, in *pb.SecuritySettings_AudioExportSettings) *krm.SecuritySettings_AudioExportSettings {
+	if in == nil {
+		return nil
+	}
+	out := &krm.SecuritySettings_AudioExportSettings{}
+	out.GCSBucket = direct.LazyPtr(in.GetGcsBucket())
+	out.AudioExportPattern = direct.LazyPtr(in.GetAudioExportPattern())
+	out.EnableAudioRedaction = direct.LazyPtr(in.GetEnableAudioRedaction())
+	out.AudioFormat = direct.Enum_FromProto(mapCtx, in.GetAudioFormat())
+	out.StoreTtsAudio = direct.LazyPtr(in.GetStoreTtsAudio())
+	return out
+}
+
+func SecuritySettings_AudioExportSettings_ToProto(mapCtx *direct.MapContext, in *krm.SecuritySettings_AudioExportSettings) *pb.SecuritySettings_AudioExportSettings {
+	if in == nil {
+		return nil
+	}
+	out := &pb.SecuritySettings_AudioExportSettings{}
+	out.GcsBucket = direct.ValueOf(in.GCSBucket)
+	out.AudioExportPattern = direct.ValueOf(in.AudioExportPattern)
+	out.EnableAudioRedaction = direct.ValueOf(in.EnableAudioRedaction)
+	out.AudioFormat = direct.Enum_ToProto[pb.SecuritySettings_AudioExportSettings_AudioFormat](mapCtx, in.AudioFormat)
+	out.StoreTtsAudio = direct.ValueOf(in.StoreTtsAudio)
+	return out
+}
+
+func SecuritySettings_InsightsExportSettings_FromProto(mapCtx *direct.MapContext, in *pb.SecuritySettings_InsightsExportSettings) *krm.SecuritySettings_InsightsExportSettings {
+	if in == nil {
+		return nil
+	}
+	out := &krm.SecuritySettings_InsightsExportSettings{}
+	out.EnableInsightsExport = direct.LazyPtr(in.GetEnableInsightsExport())
+	return out
+}
+
+func SecuritySettings_InsightsExportSettings_ToProto(mapCtx *direct.MapContext, in *krm.SecuritySettings_InsightsExportSettings) *pb.SecuritySettings_InsightsExportSettings {
+	if in == nil {
+		return nil
+	}
+	out := &pb.SecuritySettings_InsightsExportSettings{}
+	out.EnableInsightsExport = direct.ValueOf(in.EnableInsightsExport)
+	return out
+}
+
+func ToolCall_FromProto(mapCtx *direct.MapContext, in *pb.ToolCall) *krm.ToolCall {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ToolCall{}
+	out.Tool = direct.LazyPtr(in.GetTool())
+	out.Action = direct.LazyPtr(in.GetAction())
+	if v := direct.Struct_FromProto(mapCtx, in.GetInputParameters()); v != nil {
+		out.InputParameters = *v
+	}
+	return out
+}
+
+func ToolCall_ToProto(mapCtx *direct.MapContext, in *krm.ToolCall) *pb.ToolCall {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ToolCall{}
+	out.Tool = direct.ValueOf(in.Tool)
+	out.Action = direct.ValueOf(in.Action)
+	out.InputParameters = direct.Struct_ToProto(mapCtx, &in.InputParameters)
+	return out
+}
+
 func Tool_Authentication_FromProto(mapCtx *direct.MapContext, in *pb.Tool_Authentication) *krm.Tool_Authentication {
 	if in == nil {
 		return nil
@@ -278,6 +854,7 @@ func Tool_Authentication_FromProto(mapCtx *direct.MapContext, in *pb.Tool_Authen
 	out.ServiceAccountAuthConfig = Tool_Authentication_ServiceAccountAuthConfig_FromProto(mapCtx, in.GetServiceAccountAuthConfig())
 	return out
 }
+
 func Tool_Authentication_ToProto(mapCtx *direct.MapContext, in *krm.Tool_Authentication) *pb.Tool_Authentication {
 	if in == nil {
 		return nil
@@ -300,6 +877,7 @@ func Tool_Authentication_ToProto(mapCtx *direct.MapContext, in *krm.Tool_Authent
 	}
 	return out
 }
+
 func Tool_Authentication_APIKeyConfig_FromProto(mapCtx *direct.MapContext, in *pb.Tool_Authentication_ApiKeyConfig) *krm.Tool_Authentication_APIKeyConfig {
 	if in == nil {
 		return nil
@@ -313,6 +891,7 @@ func Tool_Authentication_APIKeyConfig_FromProto(mapCtx *direct.MapContext, in *p
 	out.RequestLocation = direct.Enum_FromProto(mapCtx, in.GetRequestLocation())
 	return out
 }
+
 func Tool_Authentication_APIKeyConfig_ToProto(mapCtx *direct.MapContext, in *krm.Tool_Authentication_APIKeyConfig) *pb.Tool_Authentication_ApiKeyConfig {
 	if in == nil {
 		return nil
@@ -326,6 +905,7 @@ func Tool_Authentication_APIKeyConfig_ToProto(mapCtx *direct.MapContext, in *krm
 	out.RequestLocation = direct.Enum_ToProto[pb.Tool_Authentication_RequestLocation](mapCtx, in.RequestLocation)
 	return out
 }
+
 func Tool_Authentication_BearerTokenConfig_FromProto(mapCtx *direct.MapContext, in *pb.Tool_Authentication_BearerTokenConfig) *krm.Tool_Authentication_BearerTokenConfig {
 	if in == nil {
 		return nil
@@ -337,6 +917,7 @@ func Tool_Authentication_BearerTokenConfig_FromProto(mapCtx *direct.MapContext, 
 	}
 	return out
 }
+
 func Tool_Authentication_BearerTokenConfig_ToProto(mapCtx *direct.MapContext, in *krm.Tool_Authentication_BearerTokenConfig) *pb.Tool_Authentication_BearerTokenConfig {
 	if in == nil {
 		return nil
@@ -348,6 +929,7 @@ func Tool_Authentication_BearerTokenConfig_ToProto(mapCtx *direct.MapContext, in
 	}
 	return out
 }
+
 func Tool_Authentication_OAuthConfig_FromProto(mapCtx *direct.MapContext, in *pb.Tool_Authentication_OAuthConfig) *krm.Tool_Authentication_OAuthConfig {
 	if in == nil {
 		return nil
@@ -363,6 +945,7 @@ func Tool_Authentication_OAuthConfig_FromProto(mapCtx *direct.MapContext, in *pb
 	out.Scopes = in.Scopes
 	return out
 }
+
 func Tool_Authentication_OAuthConfig_ToProto(mapCtx *direct.MapContext, in *krm.Tool_Authentication_OAuthConfig) *pb.Tool_Authentication_OAuthConfig {
 	if in == nil {
 		return nil
@@ -378,6 +961,7 @@ func Tool_Authentication_OAuthConfig_ToProto(mapCtx *direct.MapContext, in *krm.
 	out.Scopes = in.Scopes
 	return out
 }
+
 func Tool_Authentication_ServiceAccountAuthConfig_FromProto(mapCtx *direct.MapContext, in *pb.Tool_Authentication_ServiceAccountAuthConfig) *krm.Tool_Authentication_ServiceAccountAuthConfig {
 	if in == nil {
 		return nil
@@ -388,6 +972,7 @@ func Tool_Authentication_ServiceAccountAuthConfig_FromProto(mapCtx *direct.MapCo
 	}
 	return out
 }
+
 func Tool_Authentication_ServiceAccountAuthConfig_ToProto(mapCtx *direct.MapContext, in *krm.Tool_Authentication_ServiceAccountAuthConfig) *pb.Tool_Authentication_ServiceAccountAuthConfig {
 	if in == nil {
 		return nil
@@ -398,6 +983,7 @@ func Tool_Authentication_ServiceAccountAuthConfig_ToProto(mapCtx *direct.MapCont
 	}
 	return out
 }
+
 func Tool_Authentication_ServiceAgentAuthConfig_FromProto(mapCtx *direct.MapContext, in *pb.Tool_Authentication_ServiceAgentAuthConfig) *krm.Tool_Authentication_ServiceAgentAuthConfig {
 	if in == nil {
 		return nil
@@ -406,6 +992,7 @@ func Tool_Authentication_ServiceAgentAuthConfig_FromProto(mapCtx *direct.MapCont
 	out.ServiceAgentAuth = direct.Enum_FromProto(mapCtx, in.GetServiceAgentAuth())
 	return out
 }
+
 func Tool_Authentication_ServiceAgentAuthConfig_ToProto(mapCtx *direct.MapContext, in *krm.Tool_Authentication_ServiceAgentAuthConfig) *pb.Tool_Authentication_ServiceAgentAuthConfig {
 	if in == nil {
 		return nil
@@ -414,6 +1001,7 @@ func Tool_Authentication_ServiceAgentAuthConfig_ToProto(mapCtx *direct.MapContex
 	out.ServiceAgentAuth = direct.Enum_ToProto[pb.Tool_Authentication_ServiceAgentAuthConfig_ServiceAgentAuth](mapCtx, in.ServiceAgentAuth)
 	return out
 }
+
 func Tool_DataStoreTool_FromProto(mapCtx *direct.MapContext, in *pb.Tool_DataStoreTool) *krm.Tool_DataStoreTool {
 	if in == nil {
 		return nil
@@ -423,6 +1011,7 @@ func Tool_DataStoreTool_FromProto(mapCtx *direct.MapContext, in *pb.Tool_DataSto
 	out.FallbackPrompt = Tool_DataStoreTool_FallbackPrompt_FromProto(mapCtx, in.GetFallbackPrompt())
 	return out
 }
+
 func Tool_DataStoreTool_ToProto(mapCtx *direct.MapContext, in *krm.Tool_DataStoreTool) *pb.Tool_DataStoreTool {
 	if in == nil {
 		return nil
@@ -432,6 +1021,7 @@ func Tool_DataStoreTool_ToProto(mapCtx *direct.MapContext, in *krm.Tool_DataStor
 	out.FallbackPrompt = Tool_DataStoreTool_FallbackPrompt_ToProto(mapCtx, in.FallbackPrompt)
 	return out
 }
+
 func Tool_DataStoreTool_FallbackPrompt_FromProto(mapCtx *direct.MapContext, in *pb.Tool_DataStoreTool_FallbackPrompt) *krm.Tool_DataStoreTool_FallbackPrompt {
 	if in == nil {
 		return nil
@@ -439,6 +1029,7 @@ func Tool_DataStoreTool_FallbackPrompt_FromProto(mapCtx *direct.MapContext, in *
 	out := &krm.Tool_DataStoreTool_FallbackPrompt{}
 	return out
 }
+
 func Tool_DataStoreTool_FallbackPrompt_ToProto(mapCtx *direct.MapContext, in *krm.Tool_DataStoreTool_FallbackPrompt) *pb.Tool_DataStoreTool_FallbackPrompt {
 	if in == nil {
 		return nil
@@ -446,6 +1037,7 @@ func Tool_DataStoreTool_FallbackPrompt_ToProto(mapCtx *direct.MapContext, in *kr
 	out := &pb.Tool_DataStoreTool_FallbackPrompt{}
 	return out
 }
+
 func Tool_FunctionTool_FromProto(mapCtx *direct.MapContext, in *pb.Tool_FunctionTool) *krm.Tool_FunctionTool {
 	if in == nil {
 		return nil
@@ -459,6 +1051,7 @@ func Tool_FunctionTool_FromProto(mapCtx *direct.MapContext, in *pb.Tool_Function
 	}
 	return out
 }
+
 func Tool_FunctionTool_ToProto(mapCtx *direct.MapContext, in *krm.Tool_FunctionTool) *pb.Tool_FunctionTool {
 	if in == nil {
 		return nil
@@ -468,6 +1061,7 @@ func Tool_FunctionTool_ToProto(mapCtx *direct.MapContext, in *krm.Tool_FunctionT
 	out.OutputSchema = direct.Struct_ToProto(mapCtx, &in.OutputSchema)
 	return out
 }
+
 func Tool_OpenAPITool_FromProto(mapCtx *direct.MapContext, in *pb.Tool_OpenApiTool) *krm.Tool_OpenAPITool {
 	if in == nil {
 		return nil
@@ -479,6 +1073,7 @@ func Tool_OpenAPITool_FromProto(mapCtx *direct.MapContext, in *pb.Tool_OpenApiTo
 	out.ServiceDirectoryConfig = Tool_ServiceDirectoryConfig_FromProto(mapCtx, in.GetServiceDirectoryConfig())
 	return out
 }
+
 func Tool_OpenAPITool_ToProto(mapCtx *direct.MapContext, in *krm.Tool_OpenAPITool) *pb.Tool_OpenApiTool {
 	if in == nil {
 		return nil
@@ -492,12 +1087,14 @@ func Tool_OpenAPITool_ToProto(mapCtx *direct.MapContext, in *krm.Tool_OpenAPIToo
 	out.ServiceDirectoryConfig = Tool_ServiceDirectoryConfig_ToProto(mapCtx, in.ServiceDirectoryConfig)
 	return out
 }
+
 func Tool_OpenAPITool_TextSchema_ToProto(mapCtx *direct.MapContext, in *string) *pb.Tool_OpenApiTool_TextSchema {
 	if in == nil {
 		return nil
 	}
 	return &pb.Tool_OpenApiTool_TextSchema{TextSchema: *in}
 }
+
 func Tool_ServiceDirectoryConfig_FromProto(mapCtx *direct.MapContext, in *pb.Tool_ServiceDirectoryConfig) *krm.Tool_ServiceDirectoryConfig {
 	if in == nil {
 		return nil
@@ -508,6 +1105,7 @@ func Tool_ServiceDirectoryConfig_FromProto(mapCtx *direct.MapContext, in *pb.Too
 	}
 	return out
 }
+
 func Tool_ServiceDirectoryConfig_ToProto(mapCtx *direct.MapContext, in *krm.Tool_ServiceDirectoryConfig) *pb.Tool_ServiceDirectoryConfig {
 	if in == nil {
 		return nil
@@ -518,6 +1116,7 @@ func Tool_ServiceDirectoryConfig_ToProto(mapCtx *direct.MapContext, in *krm.Tool
 	}
 	return out
 }
+
 func Tool_TLSConfig_FromProto(mapCtx *direct.MapContext, in *pb.Tool_TLSConfig) *krm.Tool_TLSConfig {
 	if in == nil {
 		return nil
@@ -526,6 +1125,7 @@ func Tool_TLSConfig_FromProto(mapCtx *direct.MapContext, in *pb.Tool_TLSConfig) 
 	out.CACerts = direct.Slice_FromProto(mapCtx, in.CaCerts, Tool_TLSConfig_CACert_FromProto)
 	return out
 }
+
 func Tool_TLSConfig_ToProto(mapCtx *direct.MapContext, in *krm.Tool_TLSConfig) *pb.Tool_TLSConfig {
 	if in == nil {
 		return nil
@@ -534,6 +1134,7 @@ func Tool_TLSConfig_ToProto(mapCtx *direct.MapContext, in *krm.Tool_TLSConfig) *
 	out.CaCerts = direct.Slice_ToProto(mapCtx, in.CACerts, Tool_TLSConfig_CACert_ToProto)
 	return out
 }
+
 func Tool_TLSConfig_CACert_FromProto(mapCtx *direct.MapContext, in *pb.Tool_TLSConfig_CACert) *krm.Tool_TLSConfig_CACert {
 	if in == nil {
 		return nil
@@ -543,6 +1144,7 @@ func Tool_TLSConfig_CACert_FromProto(mapCtx *direct.MapContext, in *pb.Tool_TLSC
 	out.Cert = in.GetCert()
 	return out
 }
+
 func Tool_TLSConfig_CACert_ToProto(mapCtx *direct.MapContext, in *krm.Tool_TLSConfig_CACert) *pb.Tool_TLSConfig_CACert {
 	if in == nil {
 		return nil
@@ -550,5 +1152,41 @@ func Tool_TLSConfig_CACert_ToProto(mapCtx *direct.MapContext, in *krm.Tool_TLSCo
 	out := &pb.Tool_TLSConfig_CACert{}
 	out.DisplayName = direct.ValueOf(in.DisplayName)
 	out.Cert = in.Cert
+	return out
+}
+
+func Webhook_GenericWebService_SecretVersionHeaderValue_FromProto(mapCtx *direct.MapContext, in *pb.Webhook_GenericWebService_SecretVersionHeaderValue) *krm.Webhook_GenericWebService_SecretVersionHeaderValue {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Webhook_GenericWebService_SecretVersionHeaderValue{}
+	out.SecretVersion = direct.LazyPtr(in.GetSecretVersion())
+	return out
+}
+
+func Webhook_GenericWebService_SecretVersionHeaderValue_ToProto(mapCtx *direct.MapContext, in *krm.Webhook_GenericWebService_SecretVersionHeaderValue) *pb.Webhook_GenericWebService_SecretVersionHeaderValue {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Webhook_GenericWebService_SecretVersionHeaderValue{}
+	out.SecretVersion = direct.ValueOf(in.SecretVersion)
+	return out
+}
+
+func Webhook_GenericWebService_ServiceAccountAuthConfig_FromProto(mapCtx *direct.MapContext, in *pb.Webhook_GenericWebService_ServiceAccountAuthConfig) *krm.Webhook_GenericWebService_ServiceAccountAuthConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Webhook_GenericWebService_ServiceAccountAuthConfig{}
+	out.ServiceAccount = direct.LazyPtr(in.GetServiceAccount())
+	return out
+}
+
+func Webhook_GenericWebService_ServiceAccountAuthConfig_ToProto(mapCtx *direct.MapContext, in *krm.Webhook_GenericWebService_ServiceAccountAuthConfig) *pb.Webhook_GenericWebService_ServiceAccountAuthConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Webhook_GenericWebService_ServiceAccountAuthConfig{}
+	out.ServiceAccount = direct.ValueOf(in.ServiceAccount)
 	return out
 }

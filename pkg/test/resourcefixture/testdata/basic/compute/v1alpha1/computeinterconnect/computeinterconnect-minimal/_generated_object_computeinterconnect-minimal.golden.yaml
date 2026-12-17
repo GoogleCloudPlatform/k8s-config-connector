@@ -1,0 +1,37 @@
+apiVersion: compute.cnrm.cloud.google.com/v1alpha1
+kind: ComputeInterconnect
+metadata:
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 1
+  labels:
+    cnrm-test: "true"
+  name: ${interconnectID}
+  namespace: ${uniqueId}
+spec:
+  customerName: Test Customer
+  interconnectType: DEDICATED
+  linkType: LINK_TYPE_ETHERNET_10G_LR
+  location: https://www.googleapis.com/compute/v1/projects/${projectId}/global/interconnectLocations/iad-zone1-1
+  projectRef:
+    external: projects/${projectId}
+  requestedLinkCount: 1
+status:
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  externalRef: projects/${projectId}/global/interconnects/${interconnectID}
+  observedGeneration: 1
+  observedState:
+    creationTimestamp: "1970-01-01T00:00:00Z"
+    googleReferenceID: "3837390276"
+    id: 1111111111111111
+    kind: compute#interconnect
+    labelFingerprint: 42WmSpB8rSM=
+    operationalStatus: OS_UNPROVISIONED
+    selfLink: https://www.googleapis.com/compute/v1/projects/${projectId}/global/interconnects/${interconnectID}
+    state: UNPROVISIONED

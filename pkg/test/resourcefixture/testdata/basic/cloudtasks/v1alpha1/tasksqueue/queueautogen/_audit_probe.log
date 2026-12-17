@@ -1,0 +1,21 @@
+GET https://cloudtasks.googleapis.com/v2/projects/${projectId}/locations/us-central1/queues/cloudtasksqueue${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "name": "projects/${projectId}/locations/us-central1/queues/cloudtasksqueue${uniqueId}",
+  "rateLimits": {
+    "maxBurstSize": 100,
+    "maxConcurrentDispatches": 500,
+    "maxDispatchesPerSecond": 500
+  },
+  "retryConfig": {
+    "maxAttempts": 100,
+    "maxBackoff": "3600s",
+    "maxDoublings": 16,
+    "minBackoff": "0.100s"
+  },
+  "state": 1
+}

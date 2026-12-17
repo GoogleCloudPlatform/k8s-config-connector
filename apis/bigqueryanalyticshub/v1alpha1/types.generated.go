@@ -18,6 +18,7 @@
 // krm.version: v1alpha1
 // proto.service: google.cloud.bigquery.analyticshub.v1
 // resource: BigQueryAnalyticsHubQueryTemplate:QueryTemplate
+// resource: BigQueryAnalyticsHubSubscription:Subscription
 
 package v1alpha1
 
@@ -29,6 +30,58 @@ type DataProvider struct {
 	// Optional. Email or URL of the data provider.
 	//  Max Length: 1000 bytes.
 	PrimaryContact *string `json:"primaryContact,omitempty"`
+}
+
+// +kcc:proto=google.cloud.bigquery.analyticshub.v1.DestinationDataset
+type DestinationDataset struct {
+	// Required. A reference that identifies the destination dataset.
+	// +kcc:proto:field=google.cloud.bigquery.analyticshub.v1.DestinationDataset.dataset_reference
+	// +required
+	DatasetReference *DestinationDatasetReference `json:"datasetReference,omitempty"`
+
+	// Optional. A descriptive name for the dataset.
+	// +kcc:proto:field=google.cloud.bigquery.analyticshub.v1.DestinationDataset.friendly_name
+	FriendlyName *string `json:"friendlyName,omitempty"`
+
+	// Optional. A user-friendly description of the dataset.
+	// +kcc:proto:field=google.cloud.bigquery.analyticshub.v1.DestinationDataset.description
+	Description *string `json:"description,omitempty"`
+
+	// Optional. The labels associated with this dataset. You can use these
+	//  to organize and group your datasets.
+	//  You can set this property when inserting or updating a dataset.
+	//  See https://cloud.google.com/resource-manager/docs/creating-managing-labels
+	//  for more information.
+	// +kcc:proto:field=google.cloud.bigquery.analyticshub.v1.DestinationDataset.labels
+	Labels map[string]string `json:"labels,omitempty"`
+
+	// Required. The geographic location where the dataset should reside. See
+	//  https://cloud.google.com/bigquery/docs/locations for supported
+	//  locations.
+	// +kcc:proto:field=google.cloud.bigquery.analyticshub.v1.DestinationDataset.location
+	// +required
+	Location *string `json:"location,omitempty"`
+
+	// Optional. The geographic locations where the dataset should be replicated.
+	//  See [BigQuery locations](https://cloud.google.com/bigquery/docs/locations)
+	//  for supported locations.
+	// +kcc:proto:field=google.cloud.bigquery.analyticshub.v1.DestinationDataset.replica_locations
+	ReplicaLocations []string `json:"replicaLocations,omitempty"`
+}
+
+// +kcc:proto=google.cloud.bigquery.analyticshub.v1.DestinationDatasetReference
+type DestinationDatasetReference struct {
+	// Required. A unique ID for this dataset, without the project name. The ID
+	//  must contain only letters (a-z, A-Z), numbers (0-9), or underscores (_).
+	//  The maximum length is 1,024 characters.
+	// +kcc:proto:field=google.cloud.bigquery.analyticshub.v1.DestinationDatasetReference.dataset_id
+	// +required
+	DatasetID *string `json:"datasetID,omitempty"`
+
+	// Required. The ID of the project containing this dataset.
+	// +kcc:proto:field=google.cloud.bigquery.analyticshub.v1.DestinationDatasetReference.project_id
+	// +required
+	ProjectID *string `json:"projectID,omitempty"`
 }
 
 /* unreachable type Listing_BigQueryDatasetSource
@@ -111,6 +164,25 @@ type SharingEnvironmentConfig_DcrExchangeConfig struct {
 	SingleLinkedDatasetPerCleanroom *bool `json:"singleLinkedDatasetPerCleanroom,omitempty"`
 }
 
+/* unreachable type Subscription_CommercialInfo
+// +kcc:proto=google.cloud.bigquery.analyticshub.v1.Subscription.CommercialInfo
+type Subscription_CommercialInfo struct {
+}
+*/
+
+// +kcc:proto=google.cloud.bigquery.analyticshub.v1.Subscription.CommercialInfo.GoogleCloudMarketplaceInfo
+type Subscription_CommercialInfo_GoogleCloudMarketplaceInfo struct {
+	// Resource name of the Marketplace Order.
+	// +kcc:proto:field=google.cloud.bigquery.analyticshub.v1.Subscription.CommercialInfo.GoogleCloudMarketplaceInfo.order
+	Order *string `json:"order,omitempty"`
+}
+
+/* unreachable type Subscription_LinkedResource
+// +kcc:proto=google.cloud.bigquery.analyticshub.v1.Subscription.LinkedResource
+type Subscription_LinkedResource struct {
+}
+*/
+
 /* unreachable type BoolValue
 // +kcc:proto=google.protobuf.BoolValue
 type BoolValue struct {
@@ -118,3 +190,28 @@ type BoolValue struct {
 	Value *bool `json:"value,omitempty"`
 }
 */
+
+// +kcc:observedstate:proto=google.cloud.bigquery.analyticshub.v1.Subscription.CommercialInfo
+type Subscription_CommercialInfoObservedState struct {
+	// Output only. This is set when the subscription is commercialised via
+	//  Cloud Marketplace.
+	// +kcc:proto:field=google.cloud.bigquery.analyticshub.v1.Subscription.CommercialInfo.cloud_marketplace
+	CloudMarketplace *Subscription_CommercialInfo_GoogleCloudMarketplaceInfo `json:"cloudMarketplace,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.bigquery.analyticshub.v1.Subscription.LinkedResource
+type Subscription_LinkedResourceObservedState struct {
+	// Output only. Name of the linked dataset, e.g.
+	//  projects/subscriberproject/datasets/linked_dataset
+	// +kcc:proto:field=google.cloud.bigquery.analyticshub.v1.Subscription.LinkedResource.linked_dataset
+	LinkedDataset *string `json:"linkedDataset,omitempty"`
+
+	// Output only. Name of the Pub/Sub subscription, e.g.
+	//  projects/subscriberproject/subscriptions/subscriptions/sub_id
+	// +kcc:proto:field=google.cloud.bigquery.analyticshub.v1.Subscription.LinkedResource.linked_pubsub_subscription
+	LinkedPubsubSubscription *string `json:"linkedPubsubSubscription,omitempty"`
+
+	// Output only. Listing for which linked resource is created.
+	// +kcc:proto:field=google.cloud.bigquery.analyticshub.v1.Subscription.LinkedResource.listing
+	Listing *string `json:"listing,omitempty"`
+}

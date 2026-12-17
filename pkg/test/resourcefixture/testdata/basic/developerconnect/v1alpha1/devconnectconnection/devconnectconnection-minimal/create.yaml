@@ -1,0 +1,10 @@
+apiVersion: developerconnect.cnrm.cloud.google.com/v1alpha1
+kind: DevConnectConnection
+metadata:
+  name: devconnectconnection-${uniqueId}
+spec:
+  projectRef:
+    external: projects/${projectId}
+  location: us-central1
+  githubConfig:
+    githubApp: DEVELOPER_CONNECT

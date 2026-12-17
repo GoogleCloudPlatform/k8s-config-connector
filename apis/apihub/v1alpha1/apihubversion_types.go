@@ -20,7 +20,6 @@
 package v1alpha1
 
 import (
-	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -31,15 +30,10 @@ var APIHubVersionGVK = GroupVersion.WithKind("APIHubVersion")
 // +kcc:spec:proto=google.cloud.apihub.v1.Version
 // +kcc:required-from-proto
 type APIHubVersionSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
-
-	// The location of this resource.
-	Location *string `json:"location"`
-
-	// A reference to the projects/{project}/locations/{location}/apis/{api} this resource belongs to.
-	// +kcc:guess
-	// APIRef *APIHubAPIRef `json:"apiRef,omitempty"`
+	// The APIHubAPI that this APIHubVersion belongs to.
+	// +required
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="parentRef is immutable"
+	ParentRef *APIHubAPIRef `json:"parentRef"`
 
 	// The APIHubVersion name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
@@ -62,7 +56,7 @@ type APIHubVersionSpec struct {
 	//  Format is
 	//  `projects/{project}/locations/{location}/deployments/{deployment}`
 	// +kcc:proto:field=google.cloud.apihub.v1.Version.deployments
-	Deployments []string `json:"deployments,omitempty"`
+	DeploymentRefs []APIHubDeploymentRef `json:"deploymentRefs,omitempty"`
 
 	// Optional. The lifecycle of the API version.
 	//  This maps to the following system defined attribute:
@@ -110,7 +104,7 @@ type APIHubVersionSpec struct {
 	//  Format is
 	//  `projects/{project}/locations/{location}/deployments/{deployment}`
 	// +kcc:proto:field=google.cloud.apihub.v1.Version.selected_deployment
-	SelectedDeployment *string `json:"selectedDeployment,omitempty"`
+	SelectedDeploymentRef *APIHubDeploymentRef `json:"selectedDeploymentRef,omitempty"`
 }
 
 // APIHubVersionStatus defines the config connector machine state of APIHubVersion

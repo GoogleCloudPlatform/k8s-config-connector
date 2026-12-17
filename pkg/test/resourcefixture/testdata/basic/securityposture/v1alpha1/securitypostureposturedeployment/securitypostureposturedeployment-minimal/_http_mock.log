@@ -1,0 +1,192 @@
+# Phase: CREATE
+GET https://securityposture.googleapis.com/v1/organizations/${organizationID}/locations/global/postureDeployments/posturedeployment-min-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=organizations%2F${organizationID}%2Flocations%2Fglobal%2FpostureDeployments%2Fposturedeployment-min-${uniqueId}
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "Resource 'organizations/${organizationID}/locations/global/postureDeployments/posturedeployment-min-${uniqueId}' was not found",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://securityposture.googleapis.com/v1/organizations/${organizationID}/locations/global/postureDeployments?%24alt=json%3Benum-encoding%3Dint&postureDeploymentId=posturedeployment-min-${uniqueId}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: parent=organizations%2F${organizationID}%2Flocations%2Fglobal
+
+{
+  "postureId": "organizations/${organizationID}/locations/global/postures/example-standard",
+  "postureRevisionId": "337f68a9",
+  "targetResource": "projects/${projectNumber}"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.securityposture.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "target": "organizations/${organizationID}/locations/global/postureDeployments/posturedeployment-min-${uniqueId}",
+    "verb": "create"
+  },
+  "name": "organizations/${organizationID}/locations/global/operations/${operationID}"
+}
+
+---
+
+GET https://securityposture.googleapis.com/v1/organizations/${organizationID}/locations/global/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=organizations%2F${organizationID}%2Flocations%2Fglobal%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.securityposture.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "target": "organizations/${organizationID}/locations/global/postureDeployments/posturedeployment-min-${uniqueId}",
+    "verb": "create"
+  },
+  "name": "organizations/${organizationID}/locations/global/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.cloud.securityposture.v1.PostureDeployment",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "desiredPostureId": "organizations/${organizationID}/locations/global/postures/example-standard",
+    "desiredPostureRevisionId": "337f68a9",
+    "etag": "abcdef0123A=",
+    "name": "organizations/${organizationID}/locations/global/postureDeployments/posturedeployment-min-${uniqueId}",
+    "postureId": "organizations/${organizationID}/locations/global/postures/example-standard",
+    "postureRevisionId": "337f68a9",
+    "state": "ACTIVE",
+    "targetResource": "projects/${projectNumber}",
+    "updateTime": "2024-04-01T12:34:56.123456Z"
+  }
+}
+
+---
+
+# Phase: DELETE
+GET https://securityposture.googleapis.com/v1/organizations/${organizationID}/locations/global/postureDeployments/posturedeployment-min-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=organizations%2F${organizationID}%2Flocations%2Fglobal%2FpostureDeployments%2Fposturedeployment-min-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "desiredPostureId": "organizations/${organizationID}/locations/global/postures/example-standard",
+  "desiredPostureRevisionId": "337f68a9",
+  "etag": "abcdef0123A=",
+  "name": "organizations/${organizationID}/locations/global/postureDeployments/posturedeployment-min-${uniqueId}",
+  "postureId": "organizations/${organizationID}/locations/global/postures/example-standard",
+  "postureRevisionId": "337f68a9",
+  "state": 4,
+  "targetResource": "projects/${projectNumber}",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+DELETE https://securityposture.googleapis.com/v1/organizations/${organizationID}/locations/global/postureDeployments/posturedeployment-min-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=organizations%2F${organizationID}%2Flocations%2Fglobal%2FpostureDeployments%2Fposturedeployment-min-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.securityposture.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "target": "organizations/${organizationID}/locations/global/postureDeployments/posturedeployment-min-${uniqueId}",
+    "verb": "delete"
+  },
+  "name": "organizations/${organizationID}/locations/global/operations/${operationID}"
+}
+
+---
+
+GET https://securityposture.googleapis.com/v1/organizations/${organizationID}/locations/global/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=organizations%2F${organizationID}%2Flocations%2Fglobal%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.securityposture.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "target": "organizations/${organizationID}/locations/global/postureDeployments/posturedeployment-min-${uniqueId}",
+    "verb": "delete"
+  },
+  "name": "organizations/${organizationID}/locations/global/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.protobuf.Empty"
+  }
+}

@@ -4,7 +4,7 @@
 - **Resource Name:** `dffolder-max-${uniqueId}`
 - **Source Log:** `_http.log` (6 total HTTP entries, 0 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:759f04828feb4d05`
+- **Integrity Hash:** `sha256:da961c2662c1e828`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 

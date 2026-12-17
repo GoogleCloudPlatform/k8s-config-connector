@@ -29,8 +29,21 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 
 	replacements.ReplacePath(".createTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".updateTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".submitTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".response.submitTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".endTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".response.endTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".metadata.createTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".metadata.updateTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".metadata.submitTime", mockgcpregistry.PlaceholderTimestamp)
+
+	replacements.TransformObject("", func(m map[string]any) {
+		if metadata, ok := m["metadata"].(map[string]any); ok {
+			if metadataType, ok := metadata["@type"].(string); ok && strings.Contains(metadataType, "UpdateGlossaryMetadata") {
+				delete(m, "done")
+			}
+		}
+	})
 }
 
 func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcpregistry.NormalizingVisitor) {

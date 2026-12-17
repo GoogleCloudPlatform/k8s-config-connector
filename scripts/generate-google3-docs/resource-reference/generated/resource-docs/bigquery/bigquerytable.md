@@ -140,6 +140,8 @@ externalDataConfiguration:
     fieldDelimiter: string
     quote: string
     skipLeadingRows: integer
+  decimalTargetTypes:
+  - string
   fileSetSpecType: string
   googleSheetsOptions:
     range: string
@@ -730,6 +732,51 @@ view:
  * skipLeadingRows = N > 0 - Autodetect skips N-1 rows and tries to detect
    headers in row N. If headers are not detected, row N is just skipped.
    Otherwise row N is used to extract column names for the detected schema.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>externalDataConfiguration.decimalTargetTypes</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">list (string)</code></p>
+            <p>Defines the list of possible SQL data types to which the source decimal
+ values are converted. This list and the precision and the scale parameters
+ of the decimal field determine the target type. In the order of NUMERIC,
+ BIGNUMERIC, and STRING, a
+ type is picked if it is in the specified list and if it supports the
+ precision and the scale. STRING supports all precision and scale values.
+ If none of the listed types supports the precision and the scale, the type
+ supporting the widest range in the specified list is picked, and if a value
+ exceeds the supported range when reading the data, an error will be thrown.
+
+ Example: Suppose the value of this field is ["NUMERIC", "BIGNUMERIC"].
+ If (precision,scale) is:
+
+ * (38,9) -> NUMERIC;
+ * (39,9) -> BIGNUMERIC (NUMERIC cannot hold 30 integer digits);
+ * (38,10) -> BIGNUMERIC (NUMERIC cannot hold 10 fractional digits);
+ * (76,38) -> BIGNUMERIC;
+ * (77,38) -> BIGNUMERIC (error if value exeeds supported range).
+
+ This field cannot contain duplicate types. The order of the types in this
+ field is ignored. For example, ["BIGNUMERIC", "NUMERIC"] is the same as
+ ["NUMERIC", "BIGNUMERIC"] and NUMERIC always takes precedence over
+ BIGNUMERIC.
+
+ Defaults to ["NUMERIC", "STRING"] for ORC and ["NUMERIC"] for the other
+ file formats.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>externalDataConfiguration.decimalTargetTypes[]</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p></p>
         </td>
     </tr>
     <tr>

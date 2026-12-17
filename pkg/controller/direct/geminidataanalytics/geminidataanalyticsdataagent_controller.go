@@ -35,7 +35,6 @@ import (
 	gcp "cloud.google.com/go/geminidataanalytics/apiv1"
 	geminidataanalyticspb "cloud.google.com/go/geminidataanalytics/apiv1/geminidataanalyticspb"
 	"cloud.google.com/go/iam/apiv1/iampb"
-	"google.golang.org/api/option"
 
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
@@ -78,7 +77,7 @@ func (m *modelDataAgent) AdapterForObject(ctx context.Context, op *directbase.Ad
 	}
 
 	// Get geminidataanalytics GCP client
-	gcpClient, err := m.client(ctx)
+	gcpClient, err := m.client(ctx, id.Location)
 	if err != nil {
 		return nil, err
 	}
@@ -97,7 +96,7 @@ func (m *modelDataAgent) AdapterForURL(ctx context.Context, url string) (directb
 	if err := id.FromExternal(url); err != nil {
 		return nil, nil
 	}
-	gcpClient, err := m.client(ctx)
+	gcpClient, err := m.client(ctx, id.Location)
 	if err != nil {
 		return nil, err
 	}
@@ -106,9 +105,8 @@ func (m *modelDataAgent) AdapterForURL(ctx context.Context, url string) (directb
 		gcpClient: gcpClient,
 	}, nil
 }
-func (m *modelDataAgent) client(ctx context.Context) (*gcp.DataAgentClient, error) {
-	var opts []option.ClientOption
-	opts, err := m.config.RESTClientOptions()
+func (m *modelDataAgent) client(ctx context.Context, location string) (*gcp.DataAgentClient, error) {
+	opts, err := restClientOptions(&m.config, location)
 	if err != nil {
 		return nil, err
 	}
@@ -116,7 +114,7 @@ func (m *modelDataAgent) client(ctx context.Context) (*gcp.DataAgentClient, erro
 	if err != nil {
 		return nil, fmt.Errorf("building DataAgent client: %w", err)
 	}
-	return gcpClient, err
+	return gcpClient, nil
 }
 
 type DataAgentAdapter struct {

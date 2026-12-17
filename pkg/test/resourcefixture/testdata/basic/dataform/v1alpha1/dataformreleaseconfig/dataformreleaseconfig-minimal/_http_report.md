@@ -4,7 +4,7 @@
 - **Resource Name:** `dataformreleaseconfig-${uniqueId}`
 - **Source Log:** `_http.log` (10 total HTTP entries, 4 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:37a8f27b589f38a5`
+- **Integrity Hash:** `sha256:9065423093ae2c7c`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 

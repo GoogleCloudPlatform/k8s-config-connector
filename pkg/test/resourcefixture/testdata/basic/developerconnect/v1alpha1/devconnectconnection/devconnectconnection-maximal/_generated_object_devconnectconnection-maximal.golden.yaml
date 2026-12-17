@@ -1,0 +1,45 @@
+apiVersion: developerconnect.cnrm.cloud.google.com/v1alpha1
+kind: DevConnectConnection
+metadata:
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 2
+  labels:
+    cnrm-test: "true"
+  name: devconnectconnection-${uniqueId}
+  namespace: ${uniqueId}
+spec:
+  annotations:
+    annotation-one: value-one-updated
+  disabled: true
+  gitProxyConfig:
+    enabled: false
+  githubConfig:
+    githubApp: DEVELOPER_CONNECT
+  labels:
+    label-one: value-one-updated
+  location: us-central1
+  projectRef:
+    external: projects/${projectId}
+status:
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  externalRef: projects/${projectId}/locations/us-central1/connections/devconnectconnection-${uniqueId}
+  observedGeneration: 2
+  observedState:
+    createTime: "1970-01-01T00:00:00Z"
+    githubConfig: {}
+    installationState:
+      actionURI: https://accounts.google.com/AccountChooser?continue=https%3A%2F%2Fconsole.cloud.google.com%2Fdeveloper-connect%2Ffinish-setup%3Fstate%3D%257B%2522connection%2522%253A%2B%2522projects%252F${projectId}%252Flocations%252Fus-central1%252Fconnections%252Fdevconnectconnection-${uniqueId}%2522%257D
+      message: Please log in to https://github.com using a robot account and then
+        follow this link to authorize Developer Connect to access that account. After
+        authorization, your GitHub authorization token will be stored in Cloud Secret
+        Manager.
+      stage: PENDING_USER_OAUTH
+    uid: 0123456789abcdef
+    updateTime: "1970-01-01T00:00:00Z"

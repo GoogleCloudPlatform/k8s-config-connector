@@ -7,7 +7,7 @@ metadata:
   generation: 1
   labels:
     cnrm-test: "true"
-  name: biglakecatalog-${uniqueId}
+  name: biglakecatalog${uniqueId}
   namespace: ${uniqueId}
 spec:
   location: us-central1
@@ -20,7 +20,7 @@ status:
     reason: UpToDate
     status: "True"
     type: Ready
-  externalRef: projects/${projectId}/locations/us-central1/catalogs/biglakecatalog-${uniqueId}
+  externalRef: projects/${projectId}/locations/us-central1/catalogs/biglakecatalog${uniqueId}
   observedGeneration: 1
   observedState:
     createTime: "1970-01-01T00:00:00Z"

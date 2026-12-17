@@ -18,13 +18,9 @@ X-Xss-Protection: 0
   "automatedBackupConfig": {
     "automatedBackupMode": "DISABLED"
   },
-  "availableMaintenanceVersions": [
-    "MEMORYSTORE_20260313_01_02",
-    "MEMORYSTORE_20260313_01_03"
-  ],
   "createTime": "2024-04-01T12:34:56.123456Z",
   "deletionProtectionEnabled": false,
-  "effectiveMaintenanceVersion": "MEMORYSTORE_20260313_01_02",
+  "effectiveMaintenanceVersion": "MEMORYSTORE_20260101_01_01",
   "encryptionInfo": {
     "encryptionType": "GOOGLE_DEFAULT_ENCRYPTION"
   },
@@ -85,6 +81,9 @@ X-Xss-Protection: 0
   "uid": "111111111111111111111",
   "updateTime": "2024-04-01T12:34:56.123456Z",
   "zoneDistributionConfig": {
+    "activeZones": [
+      "us-central1-a"
+    ],
     "mode": "SINGLE_ZONE",
     "zone": "us-central1-a"
   }
@@ -103,13 +102,9 @@ Content-Type: application/json
   "automatedBackupConfig": {
     "automatedBackupMode": "DISABLED"
   },
-  "availableMaintenanceVersions": [
-    "MEMORYSTORE_20260313_01_02",
-    "MEMORYSTORE_20260313_01_03"
-  ],
   "createTime": "2024-04-01T12:34:56.123456Z",
   "deletionProtectionEnabled": false,
-  "effectiveMaintenanceVersion": "MEMORYSTORE_20260313_01_02",
+  "effectiveMaintenanceVersion": "MEMORYSTORE_20260101_01_01",
   "encryptionInfo": {
     "encryptionType": "GOOGLE_DEFAULT_ENCRYPTION"
   },
@@ -164,6 +159,9 @@ Content-Type: application/json
   "uid": "111111111111111111111",
   "updateTime": "2024-04-01T12:34:56.123456Z",
   "zoneDistributionConfig": {
+    "activeZones": [
+      "us-central1-a"
+    ],
     "mode": "SINGLE_ZONE",
     "zone": "us-central1-a"
   }
@@ -224,13 +222,9 @@ X-Xss-Protection: 0
     "automatedBackupConfig": {
       "automatedBackupMode": "DISABLED"
     },
-    "availableMaintenanceVersions": [
-      "MEMORYSTORE_20260313_01_02",
-      "MEMORYSTORE_20260313_01_03"
-    ],
     "createTime": "2024-04-01T12:34:56.123456Z",
     "deletionProtectionEnabled": false,
-    "effectiveMaintenanceVersion": "MEMORYSTORE_20260313_01_02",
+    "effectiveMaintenanceVersion": "MEMORYSTORE_20260101_01_01",
     "encryptionInfo": {
       "encryptionType": "GOOGLE_DEFAULT_ENCRYPTION"
     },
@@ -321,6 +315,9 @@ X-Xss-Protection: 0
     "uid": "111111111111111111111",
     "updateTime": "2024-04-01T12:34:56.123456Z",
     "zoneDistributionConfig": {
+      "activeZones": [
+        "us-central1-a"
+      ],
       "mode": "SINGLE_ZONE",
       "zone": "us-central1-a"
     }
@@ -349,13 +346,9 @@ X-Xss-Protection: 0
   "automatedBackupConfig": {
     "automatedBackupMode": "DISABLED"
   },
-  "availableMaintenanceVersions": [
-    "MEMORYSTORE_20260313_01_02",
-    "MEMORYSTORE_20260313_01_03"
-  ],
   "createTime": "2024-04-01T12:34:56.123456Z",
   "deletionProtectionEnabled": false,
-  "effectiveMaintenanceVersion": "MEMORYSTORE_20260313_01_02",
+  "effectiveMaintenanceVersion": "MEMORYSTORE_20260101_01_01",
   "encryptionInfo": {
     "encryptionType": "GOOGLE_DEFAULT_ENCRYPTION"
   },
@@ -446,6 +439,9 @@ X-Xss-Protection: 0
   "uid": "111111111111111111111",
   "updateTime": "2024-04-01T12:34:56.123456Z",
   "zoneDistributionConfig": {
+    "activeZones": [
+      "us-central1-a"
+    ],
     "mode": "SINGLE_ZONE",
     "zone": "us-central1-a"
   }
@@ -464,13 +460,9 @@ Content-Type: application/json
   "automatedBackupConfig": {
     "automatedBackupMode": "DISABLED"
   },
-  "availableMaintenanceVersions": [
-    "MEMORYSTORE_20260313_01_02",
-    "MEMORYSTORE_20260313_01_03"
-  ],
   "createTime": "2024-04-01T12:34:56.123456Z",
   "deletionProtectionEnabled": false,
-  "effectiveMaintenanceVersion": "MEMORYSTORE_20260313_01_02",
+  "effectiveMaintenanceVersion": "MEMORYSTORE_20260101_01_01",
   "encryptionInfo": {
     "encryptionType": "GOOGLE_DEFAULT_ENCRYPTION"
   },
@@ -501,6 +493,9 @@ Content-Type: application/json
   "uid": "111111111111111111111",
   "updateTime": "2024-04-01T12:34:56.123456Z",
   "zoneDistributionConfig": {
+    "activeZones": [
+      "us-central1-a"
+    ],
     "mode": "SINGLE_ZONE",
     "zone": "us-central1-a"
   }
@@ -561,13 +556,9 @@ X-Xss-Protection: 0
     "automatedBackupConfig": {
       "automatedBackupMode": "DISABLED"
     },
-    "availableMaintenanceVersions": [
-      "MEMORYSTORE_20260313_01_02",
-      "MEMORYSTORE_20260313_01_03"
-    ],
     "createTime": "2024-04-01T12:34:56.123456Z",
     "deletionProtectionEnabled": false,
-    "effectiveMaintenanceVersion": "MEMORYSTORE_20260313_01_02",
+    "effectiveMaintenanceVersion": "MEMORYSTORE_20260101_01_01",
     "encryptionInfo": {
       "encryptionType": "GOOGLE_DEFAULT_ENCRYPTION"
     },
@@ -628,6 +619,9 @@ X-Xss-Protection: 0
     "uid": "111111111111111111111",
     "updateTime": "2024-04-01T12:34:56.123456Z",
     "zoneDistributionConfig": {
+      "activeZones": [
+        "us-central1-a"
+      ],
       "mode": "SINGLE_ZONE",
       "zone": "us-central1-a"
     }
@@ -656,13 +650,9 @@ X-Xss-Protection: 0
   "automatedBackupConfig": {
     "automatedBackupMode": "DISABLED"
   },
-  "availableMaintenanceVersions": [
-    "MEMORYSTORE_20260313_01_02",
-    "MEMORYSTORE_20260313_01_03"
-  ],
   "createTime": "2024-04-01T12:34:56.123456Z",
   "deletionProtectionEnabled": false,
-  "effectiveMaintenanceVersion": "MEMORYSTORE_20260313_01_02",
+  "effectiveMaintenanceVersion": "MEMORYSTORE_20260101_01_01",
   "encryptionInfo": {
     "encryptionType": "GOOGLE_DEFAULT_ENCRYPTION"
   },
@@ -723,6 +713,9 @@ X-Xss-Protection: 0
   "uid": "111111111111111111111",
   "updateTime": "2024-04-01T12:34:56.123456Z",
   "zoneDistributionConfig": {
+    "activeZones": [
+      "us-central1-a"
+    ],
     "mode": "SINGLE_ZONE",
     "zone": "us-central1-a"
   }

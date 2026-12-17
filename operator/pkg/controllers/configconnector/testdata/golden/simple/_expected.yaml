@@ -4100,6 +4100,18 @@ rules:
   - patch
   - delete
 - apiGroups:
+  - servicemanagement.cnrm.cloud.google.com
+  resources:
+  - '*'
+  verbs:
+  - get
+  - list
+  - watch
+  - create
+  - update
+  - patch
+  - delete
+- apiGroups:
   - servicenetworking.cnrm.cloud.google.com
   resources:
   - '*'
@@ -4221,18 +4233,6 @@ rules:
   - delete
 - apiGroups:
   - tags.cnrm.cloud.google.com
-  resources:
-  - '*'
-  verbs:
-  - get
-  - list
-  - watch
-  - create
-  - update
-  - patch
-  - delete
-- apiGroups:
-  - telcoautomation.cnrm.cloud.google.com
   resources:
   - '*'
   verbs:
@@ -4650,7 +4650,6 @@ metadata:
   labels:
     cnrm.cloud.google.com/system: "true"
     core.cnrm.cloud.google.com/configconnector: configconnector.core.cnrm.cloud.google.com
-    rbac.authorization.k8s.io/aggregate-to-view: "true"
   name: cnrm-viewer
 rules:
 - apiGroups:
@@ -5910,6 +5909,14 @@ rules:
   - list
   - watch
 - apiGroups:
+  - servicemanagement.cnrm.cloud.google.com
+  resources:
+  - '*'
+  verbs:
+  - get
+  - list
+  - watch
+- apiGroups:
   - servicenetworking.cnrm.cloud.google.com
   resources:
   - '*'
@@ -5991,14 +5998,6 @@ rules:
   - watch
 - apiGroups:
   - tags.cnrm.cloud.google.com
-  resources:
-  - '*'
-  verbs:
-  - get
-  - list
-  - watch
-- apiGroups:
-  - telcoautomation.cnrm.cloud.google.com
   resources:
   - '*'
   verbs:

@@ -1,0 +1,31 @@
+GET https://firebase.googleapis.com/v1beta1/projects/${projectId}?alt=json&prettyPrint=false
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "displayName": "${projectId}",
+  "etag": "abcdef0123A=",
+  "name": "projects/${projectId}",
+  "projectId": "${projectId}",
+  "projectNumber": "${projectNumber}",
+  "resources": {
+    "hostingSite": "${projectId}"
+  },
+  "state": "ACTIVE"
+}
+
+---
+
+GET https://firebasehosting.googleapis.com/v1beta1/projects/${projectId}/sites/site-${uniqueId}?alt=json&prettyPrint=false
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "defaultUrl": "https://site-${uniqueId}.web.app",
+  "name": "projects/${projectId}/sites/site-${uniqueId}",
+  "type": "USER_SITE"
+}

@@ -18,6 +18,8 @@
 // krm.version: v1alpha1
 // proto.service: google.cloud.memorystore.v1
 // resource: MemorystoreACLPolicy:AclPolicy
+// resource: MemorystoreTokenAuthUser:TokenAuthUser
+// resource: MemorystoreAuthToken:AuthToken
 
 package v1alpha1
 
@@ -57,9 +59,29 @@ type AclRule struct {
 	Rule *string `json:"rule,omitempty"`
 }
 
+/* found existing non-generated go type with proto tag "google.cloud.memorystore.v1.AuthToken", skipping
+
+// +kcc:proto=google.cloud.memorystore.v1.AuthToken
+type AuthToken struct {
+	// Identifier. Name of the auth token.
+	// +kcc:proto:field=google.cloud.memorystore.v1.AuthToken.name
+	Name *string `json:"name,omitempty"`
+}
+*/
+
 /* unreachable type InstanceAclPolicyAttachment
 // +kcc:proto=google.cloud.memorystore.v1.InstanceAclPolicyAttachment
 type InstanceAclPolicyAttachment struct {
+}
+*/
+
+/* found existing non-generated go type with proto tag "google.cloud.memorystore.v1.TokenAuthUser", skipping
+
+// +kcc:proto=google.cloud.memorystore.v1.TokenAuthUser
+type TokenAuthUser struct {
+	// Identifier. Token based auth user name.
+	// +kcc:proto:field=google.cloud.memorystore.v1.TokenAuthUser.name
+	Name *string `json:"name,omitempty"`
 }
 */
 
@@ -112,6 +134,24 @@ type AclPolicyRevisionStatusObservedState struct {
 	ErrorMessage *string `json:"errorMessage,omitempty"`
 }
 
+/* found existing non-generated go type with proto tag "google.cloud.memorystore.v1.AuthToken", skipping
+
+// +kcc:observedstate:proto=google.cloud.memorystore.v1.AuthToken
+type AuthTokenObservedState struct {
+	// Output only. The auth token.
+	// +kcc:proto:field=google.cloud.memorystore.v1.AuthToken.token
+	Token *string `json:"token,omitempty"`
+
+	// Output only. Create time of the auth token.
+	// +kcc:proto:field=google.cloud.memorystore.v1.AuthToken.create_time
+	CreateTime *string `json:"createTime,omitempty"`
+
+	// Output only. The state of the auth token.
+	// +kcc:proto:field=google.cloud.memorystore.v1.AuthToken.state
+	State *string `json:"state,omitempty"`
+}
+*/
+
 // +kcc:observedstate:proto=google.cloud.memorystore.v1.InstanceAclPolicyAttachment
 type InstanceAclPolicyAttachmentObservedState struct {
 	// Output only. The resource name of the attached instance.
@@ -125,3 +165,13 @@ type InstanceAclPolicyAttachmentObservedState struct {
 	// +kcc:proto:field=google.cloud.memorystore.v1.InstanceAclPolicyAttachment.acl_policy_revision_statuses
 	AclPolicyRevisionStatuses []AclPolicyRevisionStatusObservedState `json:"aclPolicyRevisionStatuses,omitempty"`
 }
+
+/* found existing non-generated go type with proto tag "google.cloud.memorystore.v1.TokenAuthUser", skipping
+
+// +kcc:observedstate:proto=google.cloud.memorystore.v1.TokenAuthUser
+type TokenAuthUserObservedState struct {
+	// Output only. The state of the token based auth user.
+	// +kcc:proto:field=google.cloud.memorystore.v1.TokenAuthUser.state
+	State *string `json:"state,omitempty"`
+}
+*/

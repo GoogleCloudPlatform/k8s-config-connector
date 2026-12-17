@@ -46,7 +46,7 @@ func (s *translationServiceServer) CreateDataset(ctx context.Context, req *pb.Cr
 	}
 
 	datasetID := "490e724afa41cdec"
-	if strings.Contains(req.GetDataset().GetDisplayName(), "max") {
+	if strings.HasPrefix(req.GetDataset().GetDisplayName(), "dsmax") || strings.Contains(req.GetDataset().GetDisplayName(), "-max-") {
 		datasetID = "44137ec33dbf6f80"
 	}
 

@@ -22,14 +22,13 @@ import (
 	"context"
 	"fmt"
 	"strings"
-	"time"
+	"sync"
 
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/durationpb"
 	"google.golang.org/protobuf/types/known/emptypb"
-	"k8s.io/klog/v2"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/common/projects"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/pkg/storage"
@@ -40,6 +39,7 @@ import (
 type subscriberService struct {
 	*MockService
 	pb.UnimplementedSubscriberServer
+	pendingVisible sync.Map
 }
 
 func (s *subscriberService) CreateSubscription(ctx context.Context, req *pb.Subscription) (*pb.Subscription, error) {
@@ -60,14 +60,13 @@ func (s *subscriberService) CreateSubscription(ctx context.Context, req *pb.Subs
 
 	s.populateDefaultsForSubscription(obj)
 
-	// Unlike many other APIs, creation is eventually consistent (not immediately visible in GET)
-	go func() {
-		ctx := context.Background()
-		time.Sleep(2 * time.Second)
-		if err := s.storage.Create(ctx, fqn, obj); err != nil {
-			klog.Errorf("error creaing pubsub Subscription: %v", err)
-		}
-	}()
+	// Persist synchronously so fast DeleteSubscription/UpdateSubscription calls never race
+	// with a background goroutine, while pendingVisible simulates eventual consistency on the
+	// first GetSubscription call after creation.
+	if err := s.storage.Create(ctx, fqn, obj); err != nil {
+		return nil, err
+	}
+	s.pendingVisible.Store(fqn, true)
 
 	ret := proto.CloneOf(obj)
 	// If the original subscription contains PushConfig then add the version attribute.
@@ -201,6 +200,9 @@ func (s *subscriberService) GetSubscription(ctx context.Context, req *pb.GetSubs
 		return nil, err
 	}
 	fqn := name.String()
+	if _, pending := s.pendingVisible.LoadAndDelete(fqn); pending {
+		return nil, status.Errorf(codes.NotFound, "Resource not found (resource=%s).", name.ID)
+	}
 	obj := &pb.Subscription{}
 	if err := s.storage.Get(ctx, fqn, obj); err != nil {
 		if status.Code(err) == codes.NotFound {
@@ -249,6 +251,7 @@ func (s *subscriberService) DeleteSubscription(ctx context.Context, req *pb.Dele
 		return nil, err
 	}
 	fqn := name.String()
+	s.pendingVisible.Delete(fqn)
 	deletedObj := &pb.Subscription{}
 	if err := s.storage.Delete(ctx, fqn, deletedObj); err != nil {
 		return nil, err

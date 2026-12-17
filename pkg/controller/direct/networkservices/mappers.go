@@ -16,6 +16,10 @@ package networkservices
 
 import (
 	pb "cloud.google.com/go/networkservices/apiv1/networkservicespb"
+	certificatemanagerv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/certificatemanager/v1beta1"
+	computerefs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/compute/refs"
+	computev1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/compute/v1beta1"
+	networksecurityv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/networksecurity/v1alpha1"
 	networksecurityv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/networksecurity/v1beta1"
 	krmnetworkservicesv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/networkservices/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
@@ -29,17 +33,41 @@ func NetworkServicesGatewaySpec_FromProto(mapCtx *direct.MapContext, in *pb.Gate
 	}
 	out := &krmnetworkservicesv1beta1.NetworkServicesGatewaySpec{}
 	out.Addresses = in.Addresses
+	if in.CertificateUrls != nil {
+		out.CertificateRefs = make([]certificatemanagerv1beta1.CertificateManagerCertificateRef, len(in.CertificateUrls))
+		for i, u := range in.CertificateUrls {
+			out.CertificateRefs[i] = certificatemanagerv1beta1.CertificateManagerCertificateRef{
+				External: u,
+			}
+		}
+	}
 	out.Description = direct.LazyPtr(in.GetDescription())
+	if in.GetGatewaySecurityPolicy() != "" {
+		out.GatewaySecurityPolicyRef = &networksecurityv1alpha1.NetworkSecurityGatewaySecurityPolicyRef{
+			External: in.GetGatewaySecurityPolicy(),
+		}
+	}
+	if in.GetNetwork() != "" {
+		out.NetworkRef = &computerefs.ComputeNetworkRef{
+			External: in.GetNetwork(),
+		}
+	}
 	if in.Ports != nil {
 		out.Ports = make([]int64, len(in.Ports))
 		for i, p := range in.Ports {
 			out.Ports[i] = int64(p)
 		}
 	}
+	out.RoutingMode = direct.Enum_FromProto(mapCtx, in.GetRoutingMode())
 	out.Scope = in.GetScope()
 	if in.GetServerTlsPolicy() != "" {
 		out.ServerTlsPolicyRef = &networksecurityv1beta1.NetworkSecurityServerTLSPolicyRef{
 			External: in.GetServerTlsPolicy(),
+		}
+	}
+	if in.GetSubnetwork() != "" {
+		out.SubnetworkRef = &computev1beta1.ComputeSubnetworkRef{
+			External: in.GetSubnetwork(),
 		}
 	}
 	out.Type = direct.Enum_FromProto(mapCtx, in.GetType())
@@ -54,16 +82,32 @@ func NetworkServicesGatewaySpec_ToProto(mapCtx *direct.MapContext, in *krmnetwor
 	}
 	out := &pb.Gateway{}
 	out.Addresses = in.Addresses
+	if in.CertificateRefs != nil {
+		out.CertificateUrls = make([]string, len(in.CertificateRefs))
+		for i, ref := range in.CertificateRefs {
+			out.CertificateUrls[i] = ref.External
+		}
+	}
 	out.Description = direct.ValueOf(in.Description)
+	if in.GatewaySecurityPolicyRef != nil {
+		out.GatewaySecurityPolicy = in.GatewaySecurityPolicyRef.External
+	}
+	if in.NetworkRef != nil {
+		out.Network = in.NetworkRef.External
+	}
 	if in.Ports != nil {
 		out.Ports = make([]int32, len(in.Ports))
 		for i, p := range in.Ports {
 			out.Ports[i] = int32(p)
 		}
 	}
+	out.RoutingMode = direct.Enum_ToProto[pb.Gateway_RoutingMode](mapCtx, in.RoutingMode)
 	out.Scope = in.Scope
 	if in.ServerTlsPolicyRef != nil {
 		out.ServerTlsPolicy = in.ServerTlsPolicyRef.External
+	}
+	if in.SubnetworkRef != nil {
+		out.Subnetwork = in.SubnetworkRef.External
 	}
 	out.Type = direct.Enum_ToProto[pb.Gateway_Type](mapCtx, in.Type)
 	return out

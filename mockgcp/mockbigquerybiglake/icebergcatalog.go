@@ -103,8 +103,8 @@ func (s *icebergCatalogService) CreateIcebergCatalog(ctx context.Context, req *b
 		obj.StorageRegions = []string{"us-central1"}
 	}
 	if obj.CredentialMode == biglakepb.IcebergCatalog_CREDENTIAL_MODE_VENDED_CREDENTIALS {
-		obj.BiglakeServiceAccount = fmt.Sprintf("blirc-%d-g8bvnavk@gcp-sa-biglakerestcatalog.iam.gserviceaccount.com", name.Project.Number)
-		obj.BiglakeServiceAccountUniqueId = "102362709148677022604"
+		obj.BiglakeServiceAccount = fmt.Sprintf("blirc-%d-00000000@gcp-sa-biglakerestcatalog.iam.gserviceaccount.com", name.Project.Number)
+		obj.BiglakeServiceAccountUniqueId = "111111111111111111111"
 	}
 
 	if err := s.storage.Create(ctx, fqn, obj); err != nil {
@@ -174,8 +174,8 @@ func (s *icebergCatalogService) UpdateIcebergCatalog(ctx context.Context, req *b
 		case "credential_mode", "credentialMode":
 			obj.CredentialMode = req.GetIcebergCatalog().GetCredentialMode()
 			if obj.CredentialMode == biglakepb.IcebergCatalog_CREDENTIAL_MODE_VENDED_CREDENTIALS {
-				obj.BiglakeServiceAccount = fmt.Sprintf("blirc-%d-g8bvnavk@gcp-sa-biglakerestcatalog.iam.gserviceaccount.com", name.Project.Number)
-				obj.BiglakeServiceAccountUniqueId = "102362709148677022604"
+				obj.BiglakeServiceAccount = fmt.Sprintf("blirc-%d-00000000@gcp-sa-biglakerestcatalog.iam.gserviceaccount.com", name.Project.Number)
+				obj.BiglakeServiceAccountUniqueId = "111111111111111111111"
 			}
 		case "default_location", "defaultLocation":
 			obj.DefaultLocation = req.GetIcebergCatalog().GetDefaultLocation()

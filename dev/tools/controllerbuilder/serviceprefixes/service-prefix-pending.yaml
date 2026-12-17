@@ -186,10 +186,6 @@ services:
     title: Result Store API
     servicePrefix: ResultStore
     reason: carried over from the prefix list formerly in hack/tools/greenfield/services_acronyms.json; needs approval
-  - api: servicemanagement
-    title: Service Management API
-    servicePrefix: ServiceManagement
-    reason: new API with no KCC Kinds yet
   - api: serviceusage
     title: Service Usage API
     servicePrefix: ServiceUsage

@@ -59,6 +59,15 @@ func (s *MockService) ExpectedHosts() []string {
 func (s *MockService) Register(grpcServer *grpc.Server) {
 	databasepb_v1.RegisterDatabaseAdminServer(grpcServer, s.databaseV1)
 	instancepb_v1.RegisterInstanceAdminServer(grpcServer, s.instanceV1)
+
+	// Register with canonical google service names for gRPC clients
+	dbAdminDesc := databasepb_v1.DatabaseAdmin_ServiceDesc
+	dbAdminDesc.ServiceName = "google.spanner.admin.database.v1.DatabaseAdmin"
+	grpcServer.RegisterService(&dbAdminDesc, s.databaseV1)
+
+	instanceAdminDesc := instancepb_v1.InstanceAdmin_ServiceDesc
+	instanceAdminDesc.ServiceName = "google.spanner.admin.instance.v1.InstanceAdmin"
+	grpcServer.RegisterService(&instanceAdminDesc, s.instanceV1)
 }
 
 func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (http.Handler, error) {

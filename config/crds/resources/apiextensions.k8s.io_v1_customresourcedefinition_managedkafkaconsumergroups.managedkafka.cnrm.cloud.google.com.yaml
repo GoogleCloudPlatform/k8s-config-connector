@@ -63,8 +63,9 @@ spec:
             description: ManagedKafkaConsumerGroupSpec defines the desired state of
               ManagedKafkaConsumerGroup
             properties:
-              clusterRef:
-                description: ClusterRef is a reference to a ManagedKafkaCluster.
+              parentRef:
+                description: The ManagedKafkaCluster this ManagedKafkaConsumerGroup
+                  is created under.
                 oneOf:
                 - not:
                     required:
@@ -91,47 +92,15 @@ spec:
                     description: The namespace of a ManagedKafkaCluster resource.
                     type: string
                 type: object
-              location:
-                type: string
-              projectRef:
-                description: The Project that this resource belongs to.
-                oneOf:
-                - not:
-                    required:
-                    - external
-                  required:
-                  - name
-                - not:
-                    anyOf:
-                    - required:
-                      - name
-                    - required:
-                      - namespace
-                  required:
-                  - external
-                properties:
-                  external:
-                    description: The `projectID` field of a project, when not managed
-                      by Config Connector.
-                    type: string
-                  kind:
-                    description: The kind of the Project resource; optional but must
-                      be `Project` if provided.
-                    type: string
-                  name:
-                    description: The `name` field of a `Project` resource.
-                    type: string
-                  namespace:
-                    description: The `namespace` field of a `Project` resource.
-                    type: string
-                type: object
+                x-kubernetes-validations:
+                - message: parentRef is immutable
+                  rule: self == oldSelf
               resourceID:
                 description: The ManagedKafkaConsumerGroup name. If not given, the
                   metadata.name will be used.
                 type: string
             required:
-            - clusterRef
-            - location
+            - parentRef
             type: object
           status:
             description: ManagedKafkaConsumerGroupStatus defines the config connector
@@ -183,15 +152,8 @@ spec:
                     additionalProperties:
                       properties:
                         partitions:
-                          description: Optional. Metadata for this consumer group
-                            and topic for all partition indexes it has metadata for.
-                          items:
+                          additionalProperties:
                             properties:
-                              key:
-                                description: Required. Key of the partition index
-                                  for topic metadata in this consumer group.
-                                format: int32
-                                type: integer
                               metadata:
                                 description: Optional. The associated metadata for
                                   this partition, or empty if it does not exist.
@@ -202,10 +164,12 @@ spec:
                                 format: int64
                                 type: integer
                             required:
-                            - key
                             - offset
                             type: object
-                          type: array
+                          description: Optional. Metadata for this consumer group
+                            and topic for all partitions it has metadata for. The
+                            key of the map is a partition ID.
+                          type: object
                       type: object
                     description: 'Optional. Metadata for this consumer group for all
                       topics it has metadata for. The key of the map is a topic name,

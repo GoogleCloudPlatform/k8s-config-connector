@@ -16,6 +16,10 @@ group "default" {
   targets = ["manager", "recorder", "webhook", "deletiondefender", "unmanageddetector", "config-connector", "operator", "multiclusterlease", "krmsyncer"]
 }
 
+group "smoketest" {
+  targets = ["manager", "recorder", "webhook", "deletiondefender", "unmanageddetector", "operator"]
+}
+
 variable "IMAGE_PREFIX" {
   default = ""
 }
@@ -32,6 +36,18 @@ variable "PLATFORM" {
   default = "linux/amd64"
 }
 
+variable "BUILD_ARCHES" {
+  default = "amd64 arm64"
+}
+
+variable "SKIP_EXTRA_BINS" {
+  default = "0"
+}
+
+variable "SKIP_LICENSES" {
+  default = "0"
+}
+
 // The upstream versions that the forks in third_party/github.com/gke-labs were copied
 // from, recorded as labels on the multiclusterlease and krmsyncer images.
 // dev/tasks/build-images reads them from go.mod.
@@ -46,6 +62,11 @@ variable "KRMSYNCER_VERSION" {
 target "builder" {
   dockerfile = "build/builder/Dockerfile"
   context    = "."
+  args = {
+    BUILD_ARCHES    = "${BUILD_ARCHES}"
+    SKIP_EXTRA_BINS = "${SKIP_EXTRA_BINS}"
+    SKIP_LICENSES   = "${SKIP_LICENSES}"
+  }
 }
 
 target "manager" {
@@ -139,6 +160,7 @@ target "operator" {
   tags       = ["${IMAGE_PREFIX}operator:${IMAGE_TAG}"]
   args = {
     GKE_DISTROLESS_IMG = "${GKE_DISTROLESS_IMG}"
+    SKIP_LICENSES      = "${SKIP_LICENSES}"
   }
 }
 

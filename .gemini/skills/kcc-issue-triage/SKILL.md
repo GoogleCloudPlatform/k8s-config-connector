@@ -7,9 +7,10 @@ description: Triage a general KCC issue (not a greenfield or brownfield workflow
 
 Look at one Config Connector (KCC) issue, work out what it is really asking
 for, and recommend what should happen to it next. This is the generic triage:
-greenfield issues (`workflow/greenfield`) and brownfield migration issues
-(`workflow/brownfield`, `workflow/migrate`, `direct-migration`) have their own
-skills (`kcc-greenfield-triage`, `kcc-brownfield-triage`).
+greenfield issues (`workflow/greenfield`), brownfield migration issues
+(`workflow/brownfield`, `workflow/migrate`, `direct-migration`), and Terraform
+field addition workflow issues (`workflow/tf-field`) have their own skills
+(`kcc-greenfield-triage`, `kcc-brownfield-triage`, `kcc-tf-field-triage`).
 
 Triage changes nothing: no files (but a result file you are asked to write),
 no git writes, nothing posted to GitHub, no cloud resources created, changed
@@ -92,23 +93,47 @@ resource) and the ask:
    does not or you cannot tell.
 4. **Field-level change** (add, change or remove a field, or change how one
    behaves):
-   1. **Still on a legacy controller?** If the kind (or a kind the change
-      touches) still defaults to Terraform or DCL in `static_config.go`, the
-      change belongs after a migration: recommend a **brownfield migration
-      first**, and say the field change follows it. When a migration issue
-      or graph for the kind already exists, the outcome is `blocked`
-      (`Blocked by #<n>`, that issue).
-   2. **Declarative?** If the change adds imperative or non-declarative side
+   1. **Declarative?** If the change adds imperative or non-declarative side
       effects (an action that runs once, a call outside the resource's own
       CRUD, behaviour that depends on order or on history rather than on the
       desired state), **hand to a person**.
-   3. **Alpha only?** Find the kind's versions: the CRD's `versions` in
-      `config/crds/resources/`, and `apis/<service>/v1alpha1/` vs
-      `apis/<service>/v1beta1/`.
+   2. **Which default controller?** Check `DefaultController` and
+      `SupportedControllers` in `pkg/controller/resourceconfig/static_config.go`:
+      - **Adding new optional/non-breaking GCP API field(s) to a single active (non-deprecated) Kind** — whether `DefaultController` is **`ReconcilerTypeTerraform`**, **`ReconcilerTypeDCL`**, OR **`ReconcilerTypeDirect`**:
+        - Recommend the **`field-change-graph`** outcome using the
+          **`kcc-tf-field`** grouped graph (start block below). The
+          `tf-field-triage` workflow validates field availability/allowlisting,
+          deprecation status, and critical-infra human review flagging before
+          running implementation (`update-terraform-fields`, `update-dcl-fields`,
+          or `add-missing-field`), real-GCP recording (`RECORD_AUDIT_PROBE=1`),
+          non-alpha upgrade backward-compatibility testing, and deterministic
+          assessment (`assess-tf-field`) in one PR.
+        - Exception — **explicitly Direct-only** addition on a dual-controller
+          (`DefaultController: Terraform` or `DCL`, `Direct` in
+          `SupportedControllers`) resource where the issue explicitly asks NOT
+          to patch TF/DCL: continue to step 3 (`plan`).
+        - If a migration PR or issue that changes the same kind's default
+          controller to Direct is actively in progress and would conflict,
+          check whether it blocks this change (`blocked`, `Blocked by #<n>`).
+      - **Other field-level changes** (widening validation/enums, documentation
+        fixes, alpha-only renames, or changing existing field behavior):
+        - If `DefaultController` is `ReconcilerTypeDirect` (or Direct-only on a
+          dual-controller kind): continue to step 3.
+        - If `DefaultController` is `ReconcilerTypeTerraform` or
+          `ReconcilerTypeDCL`:
+          - Clear, non-breaking doc fixes or validation/enum widenings:
+            recommend **`plan`** (using `update-terraform-fields` or
+            `update-dcl-fields`, reviewed with `reviewgen-tf-field`).
+          - Breaking changes on `v1beta1` or complex non-field behaviour:
+            **hand to a person**.
+   3. **Alpha only? (Non-addition Direct field changes / Direct-only opt-in)** Find the kind's versions:
+      the CRD's `versions` in `config/crds/resources/`, and
+      `apis/<service>/v1alpha1/` vs `apis/<service>/v1beta1/`.
       - **v1alpha1 only**: the change can go ahead, renames included in rare
         cases. Recommend **planning it**; the plan uses
         `.gemini/skills/add-missing-field/SKILL.md` and the other relevant
-        skills.
+        skills for implementation, and
+        `.gemini/skills/reviewgen-direct-new-field/SKILL.md` for PR review.
       - **v1beta1 exists**: check whether the change is **breaking** for beta
         users (go/kcc-breaking-changes): renaming or removing a field,
         changing a field's type or its JSON name, making an optional field
@@ -116,7 +141,8 @@ resource) and the ask:
         objects rely on, or changing what a reference points to.
         - **Not breaking** (a new optional field, a widened set of values, a
           documentation fix): recommend **planning it** (add-missing-field for
-          a new field, or a plain update).
+          a new field, or a plain update; reviewed with
+          `.gemini/skills/reviewgen-direct-new-field/SKILL.md`).
         - **Breaking**: **hand to a person**.
 5. **Any other resource-specific ask**: **hand to a person**.
 
@@ -141,10 +167,10 @@ it reproduces from the issue's description.
 
 | Outcome | When | Labels |
 |---|---|---|
-| `plan` | ready to be planned: a field change on an alpha resource, a non-breaking change on a beta resource, a clear bug fix, a qualifying promotion | `triaged/plan`, `overseer/plan` (starts planning) |
+| `plan` | ready to be planned: non-addition field changes (widening validation/enums, doc fixes, alpha-only renames, or explicitly Direct-only opt-in additions on TF/DCL kinds), a clear bug fix, a qualifying promotion | `triaged/plan`, `overseer/plan` (starts planning) |
 | `greenfield-graph` | a new resource KCC does not have | `triaged/greenfield-graph` |
 | `brownfield-graph` | an existing kind to migrate to direct, or a field change or bug that must wait for one | `triaged/brownfield-graph` |
-| `field-change-graph` | a field change too large for one PR | `triaged/field-change-graph` |
+| `field-change-graph` | a new optional field addition on an existing Terraform-, DCL-, or Direct-default resource (`kcc-tf-field`), or a field change too large for one PR | `triaged/field-change-graph` |
 | `blocked` | it cannot go ahead until another issue or PR lands (a migration the field change must follow, a parent kind not in KCC yet, a client library or proto bump, a design decision tracked elsewhere) | `triaged/blocked` (never `overseer/plan`) |
 | `human` | meta-level asks, non-declarative or breaking changes, unclear bugs, anything else | `triaged/human`, `overseer/needs-human` |
 | `close-obsolete` | already on master, already fixed, or no longer valid | `triaged/obsolete` |
@@ -168,6 +194,11 @@ someone.
   `triaged/plan`, and the overseer's plan rule writes the plan. Say in the
   report whether the author is external (not `OWNER`, `MEMBER` or
   `COLLABORATOR`): planning reads the issue's text, which is theirs.
+  For explicitly Direct-only opt-in additions on TF/DCL kinds and non-addition
+  Direct field changes, the plan specifies `.gemini/skills/add-missing-field/SKILL.md`
+  (when adding a field) or a plain update for implementation, and
+  `.gemini/skills/reviewgen-direct-new-field/SKILL.md` for PR review
+  (and sets `overseer/review`).
 - Graphs need a person: the report gives the start block. A close is done
   by the overseer's issue-triage rule from the triage result, with a comment
   inviting a reopen, so recommend `close-obsolete` or `close-duplicate` only
@@ -175,7 +206,8 @@ someone.
   A blocker that is an open issue is recorded as a GitHub "blocked by"
   dependency.
 - A graph's start block, for a maintainer to put in the issue body with
-  `overseer/graph`:
+  `overseer/graph` (or with `workflow/tf-field` + `overseer/triage` for
+  `kcc-tf-field`):
 
   ````markdown
   ```factory-graph
@@ -187,13 +219,29 @@ someone.
   ```
   ````
 
+  For a new field on an existing Terraform-, DCL-, or Direct-default resource
+  (`field-change-graph`), keep `grouped: true` with no `gates` so all steps
+  land in one PR:
+
+  ````markdown
+  ```factory-graph
+  graph: kcc-tf-field
+  grouped: true
+  params:
+    kind: "<Kind>"
+    fields: "<field_path>"
+  ```
+  ````
+
 ## 5. Report
 
 The report is the issue comment, in Markdown:
 
 1. **One line**: the outcome and the reason in a sentence
-   (for example "**Plan:** add the optional `spec.retention` field to the
-   alpha-only `StorageInsightsDatasetConfig`; not breaking.").
+   (for example "**Field-change graph:** add the optional `spec.retention` field
+   to `StorageInsightsDatasetConfig` via `kcc-tf-field`; not breaking." or
+   "**Plan:** widen allowed enum values on `spec.mode` of `StorageInsightsDatasetConfig`;
+   not breaking.").
 2. **Links**: one line for each related issue or PR, each on a line of its
    own, starting the line, in exactly these forms (GitHub links every number
    it sees both ways, so each one shows up on the other's timeline):

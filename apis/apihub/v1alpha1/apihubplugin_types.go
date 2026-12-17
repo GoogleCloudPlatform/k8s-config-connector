@@ -38,13 +38,43 @@ type APIHubPluginSpec struct {
 	// +kubebuilder:validation:Required
 	DisplayName *string `json:"displayName,omitempty"`
 
-	// Required. The type of the API.
-	// +kubebuilder:validation:Required
+	// Optional. The type of the API.
+	// +kubebuilder:validation:Optional
 	Type *AttributeValues `json:"type,omitempty"`
 
 	// Optional. The plugin description. Max length is 2000 characters (Unicode code points).
 	// +kubebuilder:validation:Optional
 	Description *string `json:"description,omitempty"`
+
+	// Optional. The category of the plugin, identifying its primary category or purpose.
+	// +kcc:proto:field=google.cloud.apihub.v1.Plugin.plugin_category
+	// +kubebuilder:validation:Optional
+	PluginCategory *string `json:"pluginCategory,omitempty"`
+
+	// Optional. The configuration of actions supported by the plugin.
+	// +kcc:proto:field=google.cloud.apihub.v1.Plugin.actions_config
+	// +kubebuilder:validation:Optional
+	ActionsConfig []PluginActionConfig `json:"actionsConfig,omitempty"`
+
+	// Optional. The information related to the service implemented by the plugin developer.
+	// +kcc:proto:field=google.cloud.apihub.v1.Plugin.hosting_service
+	// +kubebuilder:validation:Optional
+	HostingService *Plugin_HostingService `json:"hostingService,omitempty"`
+
+	// Optional. The documentation of the plugin.
+	// +kcc:proto:field=google.cloud.apihub.v1.Plugin.documentation
+	// +kubebuilder:validation:Optional
+	Documentation *Documentation `json:"documentation,omitempty"`
+
+	// Optional. The configuration template for the plugin.
+	// +kcc:proto:field=google.cloud.apihub.v1.Plugin.config_template
+	// +kubebuilder:validation:Optional
+	ConfigTemplate *Plugin_ConfigTemplate `json:"configTemplate,omitempty"`
+
+	// Optional. The type of the gateway.
+	// +kcc:proto:field=google.cloud.apihub.v1.Plugin.gateway_type
+	// +kubebuilder:validation:Optional
+	GatewayType *string `json:"gatewayType,omitempty"`
 }
 
 // APIHubPluginStatus defines the config connector machine state of APIHubPlugin
@@ -71,10 +101,25 @@ type APIHubPluginObservedState struct {
 	// +kubebuilder:validation:Optional
 	State *string `json:"state,omitempty"`
 
-	// Required. The type of the API.
+	// Output only. The type of the API.
 	// +kcc:proto:field=google.cloud.apihub.v1.Plugin.type
 	// +kubebuilder:validation:Optional
 	Type *AttributeValuesObservedState `json:"type,omitempty"`
+
+	// Output only. The type of the plugin, indicating whether it is 'SYSTEM_OWNED' or 'USER_OWNED'.
+	// +kcc:proto:field=google.cloud.apihub.v1.Plugin.ownership_type
+	// +kubebuilder:validation:Optional
+	OwnershipType *string `json:"ownershipType,omitempty"`
+
+	// Output only. Timestamp indicating when the plugin was created.
+	// +kcc:proto:field=google.cloud.apihub.v1.Plugin.create_time
+	// +kubebuilder:validation:Optional
+	CreateTime *string `json:"createTime,omitempty"`
+
+	// Output only. Timestamp indicating when the plugin was last updated.
+	// +kcc:proto:field=google.cloud.apihub.v1.Plugin.update_time
+	// +kubebuilder:validation:Optional
+	UpdateTime *string `json:"updateTime,omitempty"`
 }
 
 // +genclient

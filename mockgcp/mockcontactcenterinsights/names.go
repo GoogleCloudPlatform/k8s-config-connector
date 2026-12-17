@@ -263,3 +263,96 @@ func (s *MockService) parseQaQuestionName(name string) (*qaQuestionName, error) 
 		return nil, status.Errorf(codes.InvalidArgument, "name %q is not valid", name)
 	}
 }
+
+type settingsName struct {
+	Project  *projects.ProjectData
+	Location string
+}
+
+func (n *settingsName) String() string {
+	return "projects/" + strconv.FormatInt(n.Project.Number, 10) + "/locations/" + n.Location + "/settings"
+}
+
+// parseSettingsName parses a string into a settingsName.
+// The expected form is projects/<projectID>/locations/<location>/settings
+func (s *MockService) parseSettingsName(name string) (*settingsName, error) {
+	tokens := strings.Split(name, "/")
+
+	if len(tokens) == 5 && tokens[0] == "projects" && tokens[2] == "locations" && tokens[4] == "settings" {
+		project, err := s.Projects.GetProjectByIDOrNumber(tokens[1])
+		if err != nil {
+			return nil, err
+		}
+
+		return &settingsName{
+			Project:  project,
+			Location: tokens[3],
+		}, nil
+	} else {
+		return nil, status.Errorf(codes.InvalidArgument, "name %q is not valid", name)
+	}
+}
+
+type encryptionSpecName struct {
+	Project  *projects.ProjectData
+	Location string
+}
+
+func (n *encryptionSpecName) String() string {
+	return "projects/" + n.Project.ID + "/locations/" + n.Location + "/encryptionSpec"
+}
+
+func (n *encryptionSpecName) canonicalString() string {
+	return "projects/" + strconv.FormatInt(n.Project.Number, 10) + "/locations/" + n.Location + "/encryptionSpec"
+}
+
+// parseEncryptionSpecName parses a string into an encryptionSpecName.
+// The expected form is projects/<projectID>/locations/<location>/encryptionSpec
+func (s *MockService) parseEncryptionSpecName(name string) (*encryptionSpecName, error) {
+	tokens := strings.Split(name, "/")
+
+	if len(tokens) == 5 && tokens[0] == "projects" && tokens[2] == "locations" && tokens[4] == "encryptionSpec" {
+		project, err := s.Projects.GetProjectByIDOrNumber(tokens[1])
+		if err != nil {
+			return nil, err
+		}
+
+		return &encryptionSpecName{
+			Project:  project,
+			Location: tokens[3],
+		}, nil
+	} else {
+		return nil, status.Errorf(codes.InvalidArgument, "name %q is not valid", name)
+	}
+}
+
+type issueModelName struct {
+	Project    *projects.ProjectData
+	Location   string
+	IssueModel string
+}
+
+func (n *issueModelName) String() string {
+	return "projects/" + strconv.FormatInt(n.Project.Number, 10) + "/locations/" + n.Location + "/issueModels/" + n.IssueModel
+}
+
+// parseIssueModelName parses a string into an issueModelName.
+// The expected form is projects/<projectID>/locations/<location>/issueModels/<issueModel>
+func (s *MockService) parseIssueModelName(name string) (*issueModelName, error) {
+	tokens := strings.Split(name, "/")
+
+	if len(tokens) == 6 && tokens[0] == "projects" && tokens[2] == "locations" && tokens[4] == "issueModels" {
+		project, err := s.Projects.GetProjectByIDOrNumber(tokens[1])
+		if err != nil {
+			return nil, err
+		}
+
+		return &issueModelName{
+			Project:    project,
+			Location:   tokens[3],
+			IssueModel: tokens[5],
+		}, nil
+	} else {
+		return nil, status.Errorf(codes.InvalidArgument, "name %q is not valid", name)
+	}
+}

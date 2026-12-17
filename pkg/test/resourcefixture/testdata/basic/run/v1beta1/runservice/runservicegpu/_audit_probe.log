@@ -1,0 +1,107 @@
+GET https://run.googleapis.com/v2/projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}?alt=json
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "conditions": [
+    {
+      "lastTransitionTime": "2025-01-01T00:00:00Z",
+      "state": "CONDITION_SUCCEEDED",
+      "type": "RoutesReady"
+    },
+    {
+      "lastTransitionTime": "2025-01-01T00:00:00Z",
+      "state": "CONDITION_SUCCEEDED",
+      "type": "ConfigurationsReady"
+    }
+  ],
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "creator": "${creatorID}",
+  "etag": "abcdef0123A=",
+  "generation": "12345678901234",
+  "ingress": "INGRESS_TRAFFIC_ALL",
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "lastModifier": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
+  "latestCreatedRevision": "projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}/revisions/runservice-${uniqueId}-00002-abc",
+  "latestReadyRevision": "projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}/revisions/runservice-${uniqueId}-00002-abc",
+  "launchStage": "GA",
+  "name": "projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}",
+  "observedGeneration": "2",
+  "scaling": {
+    "maxInstanceCount": 3
+  },
+  "template": {
+    "containers": [
+      {
+        "env": [
+          {
+            "name": "TEST_ENV",
+            "value": "updated-val"
+          }
+        ],
+        "image": "gcr.io/cloudrun/hello",
+        "ports": [
+          {
+            "containerPort": 8080,
+            "name": "http1"
+          }
+        ],
+        "resources": {
+          "limits": {
+            "cpu": "4",
+            "memory": "16Gi",
+            "nvidia.com/gpu": "1"
+          }
+        },
+        "startupProbe": {
+          "failureThreshold": 1,
+          "periodSeconds": 240,
+          "tcpSocket": {
+            "port": 8080
+          },
+          "timeoutSeconds": 240
+        }
+      }
+    ],
+    "gpuZonalRedundancyDisabled": true,
+    "maxInstanceRequestConcurrency": 80,
+    "nodeSelector": {
+      "accelerator": "nvidia-l4"
+    },
+    "scaling": {
+      "maxInstanceCount": 3
+    },
+    "serviceAccount": "${projectNumber}-compute@developer.gserviceaccount.com",
+    "timeout": "300s"
+  },
+  "terminalCondition": {
+    "lastTransitionTime": "2025-01-01T00:00:00Z",
+    "state": "CONDITION_SUCCEEDED",
+    "type": "Ready"
+  },
+  "traffic": [
+    {
+      "percent": 100,
+      "type": "TRAFFIC_TARGET_ALLOCATION_TYPE_LATEST"
+    }
+  ],
+  "trafficStatuses": [
+    {
+      "percent": 100,
+      "revision": "runservice-${uniqueId}-00002-abc",
+      "type": "TRAFFIC_TARGET_ALLOCATION_TYPE_LATEST"
+    }
+  ],
+  "uid": "111111111111111111111",
+  "updateTime": "2024-04-01T12:34:56.123456Z",
+  "uri": "https://runservice-${uniqueId}-abcdef1234-uc.a.run.app",
+  "urls": [
+    "https://runservice-${uniqueId}-${projectNumber}.us-central1.run.app",
+    "https://runservice-${uniqueId}-abcdef1234-uc.a.run.app"
+  ]
+}

@@ -36,11 +36,6 @@ ${CONTROLLERBUILDER} generate-types \
   --service google.privacy.dlp.v2 \
   --api-version dlp.cnrm.cloud.google.com/v1alpha1 \
   --resource DLPDiscoveryConfig:DiscoveryConfig \
-  --include-skipped-output
-
-${CONTROLLERBUILDER} generate-types \
-  --service google.privacy.dlp.v2 \
-  --api-version dlp.cnrm.cloud.google.com/v1alpha1 \
   --resource DLPContentPolicy:ContentPolicy \
   --resource DLPConnection:Connection \
   --resource DLPJob:DlpJob \
@@ -51,10 +46,12 @@ ${CONTROLLERBUILDER} generate-types \
 ${CONTROLLERBUILDER} generate-identity \
   --service google.privacy.dlp.v2 \
   --api-version dlp.cnrm.cloud.google.com/v1alpha1 \
+  --resource DLPDiscoveryConfig:DiscoveryConfig \
   --resource DLPContentPolicy:ContentPolicy \
   --resource DLPConnection:Connection \
   --resource DLPJob:DlpJob \
   --pattern DLPConnection=projects/{project}/locations/{location}/connections/{connection} \
+  --pattern DLPDiscoveryConfig=projects/{project}/locations/{location}/discoveryConfigs/{discovery_config} \
   --pattern DLPJob=projects/{project}/locations/{location}/dlpJobs/{dlpJob}
 
 ${CONTROLLERBUILDER} generate-mapper \

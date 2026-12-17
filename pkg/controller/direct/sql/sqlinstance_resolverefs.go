@@ -54,7 +54,9 @@ func ResolveSQLInstanceRefs(ctx context.Context, kube client.Reader, obj *krm.SQ
 	if err := resolveFailoverDRReplicaRef(ctx, kube, obj); err != nil {
 		return err
 	}
-	if err := common.NormalizeReferences(ctx, kube, obj, nil); err != nil {
+	if err := common.NormalizeReferences(ctx, kube, obj, nil,
+		common.SkipPath(".Spec.MasterInstanceRef", ".Spec.CloneSource.SQLInstanceRef", ".Spec.ReplicationCluster.FailoverDRReplicaRef"),
+	); err != nil {
 		return err
 	}
 	return nil

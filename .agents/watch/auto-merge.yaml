@@ -16,20 +16,23 @@
 # people (overseer/ready-for-human: reviewed at its head with no changes
 # requested) and graded good, with green checks. One rule for every grader
 # that sets overseer/assessment/good: assess-controller (controller and release
-# steps), assess-types-judgement, validate-kind. A PR graded fair or poor never
-# merges; it carries overseer/needs-human (needs-human-on-poor) for a person.
-# Replaces merge-types-judgement, merge-controller, merge-release and
-# merge-validate-kind. A prepopulate-only PR, which is never graded, merges by
-# auto-merge-prepopulate instead.
+# steps), assess-types-judgement, assess-brownfield-* (types/identity/fuzzer,
+# mockgcp, controller, validate-promotion), and validate-kind. A PR graded fair
+# or poor never merges; it carries overseer/needs-human (needs-human-on-poor)
+# for a person. Replaces merge-types-judgement, merge-controller, merge-release
+# and merge-validate-kind. A prepopulate-only PR, which is never graded, merges
+# by auto-merge-prepopulate instead.
+#
+# Order 84: after all assessment rules (70-82) and needs-human-on-poor (83).
 name: auto-merge
 description: Merge a bot PR opted in, handed to people and graded good, with green checks
 on: pr
-order: 80
+order: 84
 when:
   author: pool
   labels:
     all: [overseer/auto-merge, overseer/ready-for-human, overseer/assessment/good]
-    none: [do-not-merge/hold, overseer/stop, overseer/needs-human]
+    none: [do-not-merge/hold, overseer/stop, overseer/needs-human, tf-field/critical-infra]
   checks: green
   mergeable: true
   draft: false

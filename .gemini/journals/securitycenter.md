@@ -36,4 +36,59 @@
   2. Added a normalizer in `mockgcp/mocksecuritycenter/normalize.go` to strip the `.cloudProvider` field from golden HTTP logs, ensuring they align with the current vendored protobuf schema.
 - **Impact**: Enables successful E2E recording and verification against real GCP for project-scoped SHA custom modules.
 
+### [2026-12-12] SecurityCenterResourceValueConfig Greenfield Step 1a Prepopulation
+- **Context**: Greenfield Step 1a prepopulation for `SecurityCenterResourceValueConfig` (`google.cloud.securitycenter.v1.ResourceValueConfig`).
+- **Problem**:
+  1. `generate-types` detected `BatchCreateResourceValueConfigs` in the proto service and flagged the resource as non-declarative, requiring `--allow-non-declarative`.
+  2. Prepopulating generated initial KRM types, identity, reference, deepcopy, CRD manifest, and an open `untriaged-bulk-generation` entry in `apis/securitycenter/judgement_queue.yaml` for Step 1b triage.
+- **Solution**:
+  - Configured `apis/securitycenter/generate.sh` with `generate-types` (using `--include-skipped-output`, `--allow-non-declarative`, and `--prepopulate-resource`), `generate-identity`, and `generate-mapper` (using `--include-skipped-output` and `--prepopulate-resource`).
+  - Added `SecurityCenterResourceValueConfig` in alphabetical order to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+  - Synchronized `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+- **Impact**: Established clean mechanical scaffolding and open judgement queue entry for `SecurityCenterResourceValueConfig` to be triaged in Step 1b.
+
+### [2026-12-12] SecurityCenterResourceValueConfig Greenfield Step 1b Types and Identity Finalization
+- **Context**: Triaging judgement queue and finalizing KRM types and identity for `SecurityCenterResourceValueConfig`.
+- **Problem**:
+  1. `ResourceValueConfig` uses server-generated IDs assigned by the Security Command Center service upon creation (`BatchCreateResourceValueConfigs`). The initial `ResourceID` comment did not indicate that it is server-generated, so `generate-identity` treated it as client-assigned and did not implement `ServerGeneratedIdentity`.
+  2. The parent pattern is strictly `organizations/{organization}/resourceValueConfigs/{resource_value_config}`, so it is an organization-level root parented resource (not a child resource of another GCP resource), correctly represented by `OrganizationRef`.
+- **Solution**:
+  1. Updated `ResourceID` comment in `apis/securitycenter/v1alpha1/securitycenterresourcevalueconfig_types.go` to explicitly document server-generated acquire-only semantics (`The SecurityCenterResourceValueConfig ID (which is server-generated). This field is acquire-only...`).
+  2. Re-ran `apis/securitycenter/generate.sh`, which deterministically updated `SecurityCenterResourceValueConfigIdentity` to implement `identity.ServerGeneratedIdentity` and updated conformance tests with `ExpectServerGenerated: true`.
+  3. Resolved `untriaged-bulk-generation` and `identity-server-generated-id` in `apis/securitycenter/judgement_queue.yaml`.
+- **Impact**: Cleanly finalized KRM types and identity for `SecurityCenterResourceValueConfig` ready for Step 2 controller implementation.
+
+### [2026-12-13] SecurityCenterResourceValueConfig Client-Specified Identity & TagsTagValueRef
+- **Context**: Real GCP recording on PR #18011 revealed `BatchCreateResourceValueConfigs` requires client-specified `name` and rejects omitted `name` with `HTTP 400 Bad Request`, and GCP validates tag value existence returning `500` for placeholder strings.
+- **Problem**:
+  1. `SecurityCenterResourceValueConfig` had been modeled as `ServerGeneratedIdentity` with acquire-only `spec.resourceID`.
+  2. `spec.tagValues` was modeled as `[]string`, preventing dynamic references to `TagsTagValue` resources created in test fixtures.
+- **Solution**:
+  1. Switched `spec.tagValues` to `[]tagsv1beta1.TagsTagValueRef` and implemented custom mappers `SecurityCenterResourceValueConfigSpec_TagValues_ToProto` and `SecurityCenterResourceValueConfigSpec_TagValues_FromProto`.
+  2. Converted `SecurityCenterResourceValueConfigIdentity` to handwritten `IdentityV2` defaulting `ResourceValueConfig` from `spec.resourceID` or `metadata.name`, and removed `--resource SecurityCenterResourceValueConfig:ResourceValueConfig` from `generate-identity` in `apis/securitycenter/generate.sh`.
+  3. Regenerated CRD and mappers, updated `apis/securitycenter/judgement_queue.yaml`, and synchronized `alpha-missingfields.txt`.
+- **Impact**: Unblocks authentic real-GCP E2E recording with dependent `TagsTagValue` resources.
+
+### [2026-12-13] SecurityCenterResourceValueConfig Greenfield Step 2 Controller, Fixtures, and Fuzzer
+- **Context**: Greenfield Step 2 direct controller, fuzzer, and E2E fixtures for `SecurityCenterResourceValueConfig` under `securitycenter.cnrm.cloud.google.com/v1alpha1`.
+- **Implementation**:
+  1. Generated direct controller (`pkg/controller/direct/securitycenter/securitycenterresourcevalueconfig_controller.go`) and round-trip fuzzer (`pkg/controller/direct/securitycenter/securitycenterresourcevalueconfig_fuzzer.generated.go`) using `controllerbuilder`.
+  2. Implemented `Create()` via GAPIC REST client calling `BatchCreateResourceValueConfigs`, setting `resource.Name = a.id.String()` with client-specified identity (`IdentityV2`).
+  3. Added `common.NormalizeGreenfieldReferences(ctx, reader, obj, nil)` in `AdapterForObject()` to resolve `spec.tagValues` (`TagsTagValueRef`).
+  4. Implemented `Export()` mapping `obj.Spec.OrganizationRef` and setting short KRM name `a.id.ResourceValueConfig`.
+  5. Updated `pkg/controller/resourceconfig/static_config.go` with direct reconciler configuration via `python3 dev/tasks/generate_static_config.py`.
+  6. Retained `SecurityCenterResourceValueConfig` in `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+  7. Created minimal and maximal test fixtures under `pkg/test/resourcefixture/testdata/basic/securitycenter/v1alpha1/securitycenterresourcevalueconfig/` with project-scoped `TagsTagKey` and `TagsTagValue` dependencies.
+  8. Verified 200-seed round-trip fuzzer (`FOCUS=SecurityCenterResourceValueConfig go test -v ./pkg/fuzztesting/fuzztests -run TestFocusedMappers -tags=fuzztests`) and all repository linter and apichecks tests.
+- **Real-GCP Execution**:
+  - Live execution against real GCP recorded with `RECORD_AUDIT_PROBE=1 ./hack/record-gcp` using project-scoped tag dependencies and `roles/securitycenter.resourceValueConfigsEditor`. Both fixtures passed all 7 validation checks in `_http_report.md`.
+
+### [2026-12-13] SecurityCenterResourceValueConfig Greenfield Step 3 MockGCP and Alignment
+- **Context**: Greenfield Step 3 MockGCP and Alignment for `SecurityCenterResourceValueConfig`.
+- **Implementation**:
+  1. Implemented `ResourceValueConfig` CRUD and batch create methods (`BatchCreateResourceValueConfigs`, `GetResourceValueConfig`, `UpdateResourceValueConfig`, `DeleteResourceValueConfig`, `ListResourceValueConfigs`) in `mockgcp/mocksecuritycenter/resourcevalueconfig.go`.
+  2. Registered `SecurityCenterResourceValueConfig` in `config/tests/samples/create/harness.go` under supported MockGCP GroupKinds.
+  3. Added timestamp normalizations for `.resourceValueConfigs[].createTime` and `.resourceValueConfigs[].updateTime` in `mockgcp/mocksecuritycenter/normalize.go`.
+  4. Executed `hack/compare-mock` to generate `_http_mock.log` files for both `securitycenterresourcevalueconfig-minimal` and `securitycenterresourcevalueconfig-maximal`.
+  5. Verified zero log discrepancies with `TestGoldenLogAlignment` and verified all 12 fixtures passed `./dev/ci/presubmits/tests-e2e-fixtures-suite securitycenter`.
 

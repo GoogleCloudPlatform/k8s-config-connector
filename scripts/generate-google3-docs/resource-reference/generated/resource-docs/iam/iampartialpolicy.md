@@ -165,6 +165,14 @@ resources using `IAMPolicy`, `IAMPartialPolicy`, and `IAMPolicyMember` since
         <td></td>
     </tr>
     <tr>
+        <td><code>DataCatalogPolicyTag</code></td>
+        <td></td>
+    </tr>
+    <tr>
+        <td><code>DataCatalogTaxonomy</code></td>
+        <td></td>
+    </tr>
+    <tr>
         <td><code>DataprocCluster</code></td>
         <td>Y</td>
     </tr>
@@ -189,6 +197,10 @@ resources using `IAMPolicy`, `IAMPartialPolicy`, and `IAMPolicyMember` since
         <td>Y</td>
     </tr>
     <tr>
+        <td><code>LoggingLogView</code></td>
+        <td></td>
+    </tr>
+    <tr>
         <td><code>NetworkSecurityAuthorizationPolicy</code></td>
         <td>Y</td>
     </tr>
@@ -203,6 +215,10 @@ resources using `IAMPolicy`, `IAMPartialPolicy`, and `IAMPolicyMember` since
     <tr>
         <td><code>Organization</code></td>
         <td>Y</td>
+    </tr>
+    <tr>
+        <td><code>PrivateCACAPool</code></td>
+        <td></td>
     </tr>
     <tr>
         <td><code>Project</code></td>
@@ -251,6 +267,14 @@ resources using `IAMPolicy`, `IAMPartialPolicy`, and `IAMPolicyMember` since
     <tr>
         <td><code>StorageBucket</code></td>
         <td>Y</td>
+    </tr>
+    <tr>
+        <td><code>TagsTagKey</code></td>
+        <td></td>
+    </tr>
+    <tr>
+        <td><code>TagsTagValue</code></td>
+        <td></td>
     </tr>
 </tbody>
 </table>
@@ -361,6 +385,18 @@ resources using `IAMPolicy`, `IAMPartialPolicy`, and `IAMPolicyMember` since
         </td>
     </tr>
     <tr>
+        <td><code>DataCatalogPolicyTag</code></td>
+        <td>
+            <p><code>{{name}}</code></p>
+        </td>
+    </tr>
+    <tr>
+        <td><code>DataCatalogTaxonomy</code></td>
+        <td>
+            <p><code>{{name}}</code></p>
+        </td>
+    </tr>
+    <tr>
         <td><code>DataprocCluster</code></td>
         <td>
             <p><code>projects/{{project}}/regions/{{location}}/clusters/{{name}}</code></p>
@@ -397,6 +433,14 @@ resources using `IAMPolicy`, `IAMPartialPolicy`, and `IAMPolicyMember` since
         </td>
     </tr>
     <tr>
+        <td><code>LoggingLogView</code></td>
+        <td>
+            <p><code>projects/{project}/locations/{location}/buckets/{bucket}/views/{view}</code></p>
+            <p><code>folders/{folder}/locations/{location}/buckets/{bucket}/views/{view}</code></p>
+            <p><code>organizations/{organization}/locations/{location}/buckets/{bucket}/views/{view}</code></p>
+        </td>
+    </tr>
+    <tr>
         <td><code>NetworkSecurityAuthorizationPolicy</code></td>
         <td>
             <p><code>projects/{{project}}/locations/{{location}}/authorizationPolicies/{{name}}</code></p>
@@ -418,6 +462,12 @@ resources using `IAMPolicy`, `IAMPartialPolicy`, and `IAMPolicyMember` since
         <td><code>Organization</code></td>
         <td>
             <p><code>{{org_id}}</code></p>
+        </td>
+    </tr>
+    <tr>
+        <td><code>PrivateCACAPool</code></td>
+        <td>
+            <p><code>projects/{project}/locations/{location}/caPools/{caPool}</code></p>
         </td>
     </tr>
     <tr>
@@ -490,6 +540,18 @@ resources using `IAMPolicy`, `IAMPartialPolicy`, and `IAMPolicyMember` since
         <td><code>StorageBucket</code></td>
         <td>
             <p><code>{{name}}</code></p>
+        </td>
+    </tr>
+    <tr>
+        <td><code>TagsTagKey</code></td>
+        <td>
+            <p><code>tagKeys/{{name}}</code></p>
+        </td>
+    </tr>
+    <tr>
+        <td><code>TagsTagValue</code></td>
+        <td>
+            <p><code>tagValues/{{name}}</code></p>
         </td>
     </tr>
 </tbody>

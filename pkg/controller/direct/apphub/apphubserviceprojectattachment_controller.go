@@ -19,6 +19,7 @@ import (
 	"fmt"
 
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/apphub/v1alpha1"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/projects"
 	refs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/config"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
@@ -95,11 +96,12 @@ func (m *serviceProjectAttachmentModel) AdapterForObject(ctx context.Context, op
 	}
 
 	return &ServiceProjectAttachmentAdapter{
-		id:        id,
-		inner:     obj,
-		gcpClient: gcpClient,
-		reader:    reader,
-		desired:   desired,
+		id:            id,
+		inner:         obj,
+		gcpClient:     gcpClient,
+		reader:        reader,
+		desired:       desired,
+		projectMapper: m.config.ProjectMapper,
 	}, nil
 }
 
@@ -109,10 +111,11 @@ func (m *serviceProjectAttachmentModel) AdapterForURL(ctx context.Context, url s
 }
 
 type ServiceProjectAttachmentAdapter struct {
-	id        *krm.AppHubServiceProjectAttachmentIdentity
-	inner     *krm.AppHubServiceProjectAttachment
-	gcpClient *gcp.Client
-	reader    client.Reader
+	id            *krm.AppHubServiceProjectAttachmentIdentity
+	inner         *krm.AppHubServiceProjectAttachment
+	gcpClient     *gcp.Client
+	reader        client.Reader
+	projectMapper *projects.ProjectMapper
 
 	desired *apphubpb.ServiceProjectAttachment
 	actual  *apphubpb.ServiceProjectAttachment
@@ -200,7 +203,7 @@ func (a *ServiceProjectAttachmentAdapter) Update(ctx context.Context, updateOp *
 	}
 	a.desired.ServiceProject = "projects/" + projectRef.ProjectID
 
-	diff, err := compareServiceProjectAttachment(ctx, a.actual, a.desired, a.reader, a.inner.Namespace)
+	diff, err := compareServiceProjectAttachment(ctx, a.actual, a.desired, a.reader, a.inner.Namespace, a.projectMapper)
 	if err != nil {
 		return err
 	}
@@ -282,9 +285,20 @@ func (a *ServiceProjectAttachmentAdapter) updateStatus(ctx context.Context, op d
 	return op.UpdateStatus(ctx, status, nil)
 }
 
-func compareServiceProjectAttachment(ctx context.Context, actual, desired *apphubpb.ServiceProjectAttachment, reader client.Reader, namespace string) (*structuredreporting.Diff, error) {
+func compareServiceProjectAttachment(ctx context.Context, actual, desired *apphubpb.ServiceProjectAttachment, reader client.Reader, namespace string, projectMapper *projects.ProjectMapper) (*structuredreporting.Diff, error) {
 	if actual.GetServiceProject() == desired.GetServiceProject() {
 		return &structuredreporting.Diff{}, nil
+	}
+
+	// Try resolving with projectMapper (maps project number to project ID or vice versa)
+	if projectMapper != nil {
+		actualNormalized, err := projectMapper.ReplaceProjectNumberWithIDInLink(ctx, actual.GetServiceProject())
+		if err == nil {
+			desiredNormalized, err := projectMapper.ReplaceProjectNumberWithIDInLink(ctx, desired.GetServiceProject())
+			if err == nil && actualNormalized == desiredNormalized {
+				return &structuredreporting.Diff{}, nil
+			}
+		}
 	}
 
 	// Since actual.ServiceProject might be projects/<number> and desired.ServiceProject might be projects/<id> (or vice versa),
@@ -301,8 +315,29 @@ func compareServiceProjectAttachment(ctx context.Context, actual, desired *apphu
 		return nil, fmt.Errorf("resolving actual project: %w", err)
 	}
 
-	if desiredProj != nil && actualProj != nil && desiredProj.ProjectID == actualProj.ProjectID {
-		return &structuredreporting.Diff{}, nil
+	if desiredProj != nil && actualProj != nil {
+		if desiredProj.ProjectID == actualProj.ProjectID {
+			return &structuredreporting.Diff{}, nil
+		}
+
+		// Try to match by project number if one is a number and the other is an ID
+		// We can get the project number from the K8s Project resource status
+		for _, projID := range []string{desiredProj.ProjectID, actualProj.ProjectID} {
+			// Try to find a Project resource with this ID
+			u := &unstructured.Unstructured{}
+			u.SetGroupVersionKind(refs.ProjectGVK)
+			// We don't know the name of the Project resource, but often it's the same as the ID
+			// Or we can list projects. But listing is expensive.
+			// Let's try to get it by name first.
+			if err := reader.Get(ctx, client.ObjectKey{Namespace: namespace, Name: projID}, u); err == nil {
+				projectNumber, _, _ := unstructured.NestedString(u.Object, "status", "number")
+				if projectNumber != "" {
+					if desiredProj.ProjectID == projectNumber || actualProj.ProjectID == projectNumber {
+						return &structuredreporting.Diff{}, nil
+					}
+				}
+			}
+		}
 	}
 
 	diff := &structuredreporting.Diff{}

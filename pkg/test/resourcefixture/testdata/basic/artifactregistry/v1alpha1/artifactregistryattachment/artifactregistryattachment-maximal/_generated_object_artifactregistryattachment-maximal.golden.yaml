@@ -1,0 +1,35 @@
+apiVersion: artifactregistry.cnrm.cloud.google.com/v1alpha1
+kind: ArtifactRegistryAttachment
+metadata:
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 1
+  labels:
+    cnrm-test: "true"
+  name: arattachment-maximal-${uniqueId}
+  namespace: ${uniqueId}
+spec:
+  annotations:
+    env: dev
+    purpose: kcc-e2e-testing
+  attachmentNamespace: custom-namespace
+  files:
+  - projects/${projectId}/locations/us-central1/repositories/fleet-packages/files/sha256:227a13874488f4cda0d3a23b91d0370508dd79a61f8cbe4ea22e30ce949ee9fb
+  parentRef:
+    external: projects/${projectId}/locations/us-central1/repositories/fleet-packages
+  target: projects/${projectId}/locations/us-central1/repositories/fleet-packages/packages/tempbundle/versions/sha256:8c4abae33225454ce978c63bdd0e29e49bf12d29e0b03760669fcc72977fc152
+  type: application/vnd.spdx+json
+status:
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  externalRef: projects/${projectId}/locations/us-central1/repositories/fleet-packages/attachments/arattachment-maximal-${uniqueId}
+  observedGeneration: 1
+  observedState:
+    createTime: "1970-01-01T00:00:00Z"
+    ociVersionName: projects/${projectId}/locations/us-central1/repositories/fleet-packages/packages/tempbundle/versions/sha256:1183fcb6de75e9079e902c00ee40cc5599e10e9358b3f6e0d7dfcd277eee74af
+    updateTime: "1970-01-01T00:00:00Z"

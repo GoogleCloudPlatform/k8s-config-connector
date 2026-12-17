@@ -161,36 +161,6 @@ func CustomConfig_ResourceSelector_ToProto(mapCtx *direct.MapContext, in *krm.Cu
 	out.ResourceTypes = in.ResourceTypes
 	return out
 }
-func CustomConstraint_FromProto(mapCtx *direct.MapContext, in *pb.CustomConstraint) *krm.CustomConstraint {
-	if in == nil {
-		return nil
-	}
-	out := &krm.CustomConstraint{}
-	// MISSING: Name
-	out.ResourceTypes = in.ResourceTypes
-	out.MethodTypes = direct.EnumSlice_FromProto(mapCtx, in.MethodTypes)
-	out.Condition = direct.LazyPtr(in.GetCondition())
-	out.ActionType = direct.Enum_FromProto(mapCtx, in.GetActionType())
-	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
-	out.Description = direct.LazyPtr(in.GetDescription())
-	// MISSING: UpdateTime
-	return out
-}
-func CustomConstraint_ToProto(mapCtx *direct.MapContext, in *krm.CustomConstraint) *pb.CustomConstraint {
-	if in == nil {
-		return nil
-	}
-	out := &pb.CustomConstraint{}
-	// MISSING: Name
-	out.ResourceTypes = in.ResourceTypes
-	out.MethodTypes = direct.EnumSlice_ToProto[pb.CustomConstraint_MethodType](mapCtx, in.MethodTypes)
-	out.Condition = direct.ValueOf(in.Condition)
-	out.ActionType = direct.Enum_ToProto[pb.CustomConstraint_ActionType](mapCtx, in.ActionType)
-	out.DisplayName = direct.ValueOf(in.DisplayName)
-	out.Description = direct.ValueOf(in.Description)
-	// MISSING: UpdateTime
-	return out
-}
 func CustomConstraintObservedState_FromProto(mapCtx *direct.MapContext, in *pb.CustomConstraint) *krm.CustomConstraintObservedState {
 	if in == nil {
 		return nil
@@ -514,8 +484,10 @@ func SecurityposturePostureDeploymentObservedState_FromProto(mapCtx *direct.MapC
 	out := &krm.SecurityposturePostureDeploymentObservedState{}
 	// MISSING: Name
 	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
+	// MISSING: PostureID
 	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
 	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
+	out.Etag = direct.LazyPtr(in.GetEtag())
 	out.Reconciling = direct.LazyPtr(in.GetReconciling())
 	out.DesiredPostureID = direct.LazyPtr(in.GetDesiredPostureId())
 	out.DesiredPostureRevisionID = direct.LazyPtr(in.GetDesiredPostureRevisionId())
@@ -529,40 +501,14 @@ func SecurityposturePostureDeploymentObservedState_ToProto(mapCtx *direct.MapCon
 	out := &pb.PostureDeployment{}
 	// MISSING: Name
 	out.State = direct.Enum_ToProto[pb.PostureDeployment_State](mapCtx, in.State)
+	// MISSING: PostureID
 	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
 	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
+	out.Etag = direct.ValueOf(in.Etag)
 	out.Reconciling = direct.ValueOf(in.Reconciling)
 	out.DesiredPostureId = direct.ValueOf(in.DesiredPostureID)
 	out.DesiredPostureRevisionId = direct.ValueOf(in.DesiredPostureRevisionID)
 	out.FailureMessage = direct.ValueOf(in.FailureMessage)
-	return out
-}
-func SecurityposturePostureDeploymentSpec_FromProto(mapCtx *direct.MapContext, in *pb.PostureDeployment) *krm.SecurityposturePostureDeploymentSpec {
-	if in == nil {
-		return nil
-	}
-	out := &krm.SecurityposturePostureDeploymentSpec{}
-	// MISSING: Name
-	out.TargetResource = direct.LazyPtr(in.GetTargetResource())
-	out.PostureID = direct.LazyPtr(in.GetPostureId())
-	out.PostureRevisionID = direct.LazyPtr(in.GetPostureRevisionId())
-	out.Description = direct.LazyPtr(in.GetDescription())
-	out.Etag = direct.LazyPtr(in.GetEtag())
-	out.Annotations = in.Annotations
-	return out
-}
-func SecurityposturePostureDeploymentSpec_ToProto(mapCtx *direct.MapContext, in *krm.SecurityposturePostureDeploymentSpec) *pb.PostureDeployment {
-	if in == nil {
-		return nil
-	}
-	out := &pb.PostureDeployment{}
-	// MISSING: Name
-	out.TargetResource = direct.ValueOf(in.TargetResource)
-	out.PostureId = direct.ValueOf(in.PostureID)
-	out.PostureRevisionId = direct.ValueOf(in.PostureRevisionID)
-	out.Description = direct.ValueOf(in.Description)
-	out.Etag = direct.ValueOf(in.Etag)
-	out.Annotations = in.Annotations
 	return out
 }
 func SecurityposturePostureObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Posture) *krm.SecurityposturePostureObservedState {

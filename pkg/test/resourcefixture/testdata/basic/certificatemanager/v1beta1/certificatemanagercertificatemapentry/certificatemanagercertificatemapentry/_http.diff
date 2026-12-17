@@ -1,55 +1,69 @@
-247c247
+267c267
 < GET https://certificatemanager.googleapis.com/v1/projects/${projectId}/locations/global/certificateMaps/certificatemanagercertificatemap${uniqueId}/certificateMapEntries/certificatemanagercertificatemapentry${uniqueId}?alt=json
 ---
 > GET https://certificatemanager.googleapis.com/v1/projects/${projectId}/locations/global/certificateMaps/certificatemanagercertificatemap${uniqueId}/certificateMapEntries/certificatemanagercertificatemapentry${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-270c270
+290c290
 < POST https://certificatemanager.googleapis.com/v1/projects/${projectId}/locations/global/certificateMaps/certificatemanagercertificatemap${uniqueId}/certificateMapEntries?alt=json&certificateMapEntryId=certificatemanagercertificatemapentry${uniqueId}
 ---
 > POST https://certificatemanager.googleapis.com/v1/projects/${projectId}/locations/global/certificateMaps/certificatemanagercertificatemap${uniqueId}/certificateMapEntries?%24alt=json%3Benum-encoding%3Dint&certificateMapEntryId=certificatemanagercertificatemapentry${uniqueId}
-282,283c282
+302,303c302
 <   "matcher": "PRIMARY",
 <   "name": "certificatemanagercertificatemapentry${uniqueId}"
 ---
 >   "matcher": 1
-309c308
+331c330
 < GET https://certificatemanager.googleapis.com/v1/projects/${projectId}/locations/global/operations/${operationID}?alt=json
 ---
 > GET https://certificatemanager.googleapis.com/v1/projects/${projectId}/locations/global/operations/${operationID}
-346c345
+376c375,376
 < GET https://certificatemanager.googleapis.com/v1/projects/${projectId}/locations/global/certificateMaps/certificatemanagercertificatemap${uniqueId}/certificateMapEntries/certificatemanagercertificatemapentry${uniqueId}?alt=json
 ---
+> # Phase: UPDATE
 > GET https://certificatemanager.googleapis.com/v1/projects/${projectId}/locations/global/certificateMaps/certificatemanagercertificatemap${uniqueId}/certificateMapEntries/certificatemanagercertificatemapentry${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-369c368
+399c399
 <   "matcher": "PRIMARY",
 ---
 >   "matcher": 1,
-375c374
+401c401
+<   "state": "PENDING",
+---
+>   "state": 2,
+407,408c407
+< # Phase: UPDATE
 < PATCH https://certificatemanager.googleapis.com/v1/projects/${projectId}/locations/global/certificateMaps/certificatemanagercertificatemap${uniqueId}/certificateMapEntries/certificatemanagercertificatemapentry${uniqueId}?alt=json&updateMask=description
 ---
 > PATCH https://certificatemanager.googleapis.com/v1/projects/${projectId}/locations/global/certificateMaps/certificatemanagercertificatemap${uniqueId}/certificateMapEntries/certificatemanagercertificatemapentry${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=description
-386c385,387
+413c412
+<     "projects/${projectNumber}/locations/global/certificates/certificatemanagercertificate${uniqueId}"
+---
+>     "projects/${projectId}/locations/global/certificates/certificatemanagercertificate${uniqueId}"
+419c418,420
 <   }
 ---
 >   },
 >   "matcher": 1,
 >   "name": "projects/${projectId}/locations/global/certificateMaps/certificatemanagercertificatemap${uniqueId}/certificateMapEntries/certificatemanagercertificatemapentry${uniqueId}"
-412c413
+447c448
 < GET https://certificatemanager.googleapis.com/v1/projects/${projectId}/locations/global/operations/${operationID}?alt=json
 ---
 > GET https://certificatemanager.googleapis.com/v1/projects/${projectId}/locations/global/operations/${operationID}
-449c450
+492c493
 < GET https://certificatemanager.googleapis.com/v1/projects/${projectId}/locations/global/certificateMaps/certificatemanagercertificatemap${uniqueId}/certificateMapEntries/certificatemanagercertificatemapentry${uniqueId}?alt=json
 ---
 > GET https://certificatemanager.googleapis.com/v1/projects/${projectId}/locations/global/certificateMaps/certificatemanagercertificatemap${uniqueId}/certificateMapEntries/certificatemanagercertificatemapentry${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-472c473
+515c516
 <   "matcher": "PRIMARY",
 ---
 >   "matcher": 1,
-478c479
+517c518
+<   "state": "PENDING",
+---
+>   "state": 2,
+524c525
 < DELETE https://certificatemanager.googleapis.com/v1/projects/${projectId}/locations/global/certificateMaps/certificatemanagercertificatemap${uniqueId}/certificateMapEntries/certificatemanagercertificatemapentry${uniqueId}?alt=json
 ---
 > DELETE https://certificatemanager.googleapis.com/v1/projects/${projectId}/locations/global/certificateMaps/certificatemanagercertificatemap${uniqueId}/certificateMapEntries/certificatemanagercertificatemapentry${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-504c505
+552c553
 < GET https://certificatemanager.googleapis.com/v1/projects/${projectId}/locations/global/operations/${operationID}?alt=json
 ---
 > GET https://certificatemanager.googleapis.com/v1/projects/${projectId}/locations/global/operations/${operationID}

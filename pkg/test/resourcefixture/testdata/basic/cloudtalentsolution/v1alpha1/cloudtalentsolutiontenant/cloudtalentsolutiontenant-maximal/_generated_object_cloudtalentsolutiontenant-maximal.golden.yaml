@@ -1,0 +1,24 @@
+apiVersion: cloudtalentsolution.cnrm.cloud.google.com/v1alpha1
+kind: CloudTalentSolutionTenant
+metadata:
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 2
+  labels:
+    cnrm-test: "true"
+  name: ctst-max-${uniqueId}
+  namespace: ${uniqueId}
+spec:
+  externalID: max-ext-id-updated-${uniqueId}
+  projectRef:
+    external: ${projectId}
+status:
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  externalRef: projects/${projectId}/tenants/fe055af2-97ee-42ee-9e63-b591527516cb
+  observedGeneration: 2

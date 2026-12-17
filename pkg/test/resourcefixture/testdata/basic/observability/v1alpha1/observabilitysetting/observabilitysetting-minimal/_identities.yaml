@@ -1,0 +1,6 @@
+- caisURL: //observability.googleapis.com/projects/${projectId}/locations/global/settings
+  group: observability.cnrm.cloud.google.com
+  kind: ObservabilitySetting
+  name: observabilitysetting-minimal-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1

@@ -756,6 +756,11 @@ func (in *SecurityposturePostureDeploymentObservedState) DeepCopyInto(out *Secur
 		*out = new(string)
 		**out = **in
 	}
+	if in.Etag != nil {
+		in, out := &in.Etag, &out.Etag
+		*out = new(string)
+		**out = **in
+	}
 	if in.Reconciling != nil {
 		in, out := &in.Reconciling, &out.Reconciling
 		*out = new(bool)
@@ -826,9 +831,9 @@ func (in *SecurityposturePostureDeploymentSpec) DeepCopyInto(out *Securitypostur
 		*out = new(string)
 		**out = **in
 	}
-	if in.PostureID != nil {
-		in, out := &in.PostureID, &out.PostureID
-		*out = new(string)
+	if in.PostureRef != nil {
+		in, out := &in.PostureRef, &out.PostureRef
+		*out = new(SecurityposturePostureRef)
 		**out = **in
 	}
 	if in.PostureRevisionID != nil {
@@ -838,11 +843,6 @@ func (in *SecurityposturePostureDeploymentSpec) DeepCopyInto(out *Securitypostur
 	}
 	if in.Description != nil {
 		in, out := &in.Description, &out.Description
-		*out = new(string)
-		**out = **in
-	}
-	if in.Etag != nil {
-		in, out := &in.Etag, &out.Etag
 		*out = new(string)
 		**out = **in
 	}

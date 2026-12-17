@@ -24,5 +24,4 @@ status:
     type: Ready
   externalRef: projects/${projectId}/locations/us-east4/config
   observedGeneration: 2
-  observedState:
-    internalMetadata: '{"unique_ccfe_id":"042467dc-b38c-4d18-8157-36a5d24909f9"}'
+  observedState: {}

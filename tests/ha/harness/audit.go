@@ -18,6 +18,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"sort"
 	"strings"
 	"testing"
 	"time"
@@ -76,49 +77,60 @@ func (w Write) creates() bool {
 }
 
 // writes returns the changes that Config Connector made to GCP since the given moment, from
-// the Admin Activity audit log. That log records every create, update and delete, also the
-// ones that fail. Config Connector runs as a different service account on each cluster, so
-// every change names its cluster.
+// the Admin Activity audit log across all participating projects. That log records every create,
+// update and delete, also the ones that fail. Config Connector runs as a different service account
+// on each cluster, so every change names its cluster.
 func (e *Env) writes(ctx context.Context, since time.Time) ([]Write, error) {
-	filter := fmt.Sprintf(`logName="projects/%s/logs/cloudaudit.googleapis.com%%2Factivity" AND protoPayload.authenticationInfo.principalEmail=("%s" OR "%s") AND timestamp>="%s"`,
-		e.cfg.project, e.clusters[0].GSA, e.clusters[1].GSA, since.UTC().Format(time.RFC3339))
-	res, err := e.gcloudCommand(ctx, command{
-		name:       "gcloud",
-		args:       []string{"logging", "read", filter, "--project=" + e.cfg.project, "--format=json", "--order=asc", "--limit=5000"},
-		omitOutput: true,
-	})
-	if err != nil {
-		return nil, err
+	var gsas []string
+	for _, c := range e.clusters {
+		gsas = append(gsas, c.GSA)
 	}
-	var entries []struct {
-		Timestamp time.Time `json:"timestamp"`
-		Operation struct {
-			Last bool `json:"last"`
-		} `json:"operation"`
-		ProtoPayload struct {
-			AuthenticationInfo struct {
-				PrincipalEmail string `json:"principalEmail"`
-			} `json:"authenticationInfo"`
-			MethodName   string `json:"methodName"`
-			ResourceName string `json:"resourceName"`
-		} `json:"protoPayload"`
-	}
-	if err := json.Unmarshal([]byte(res.Stdout), &entries); err != nil {
-		return nil, fmt.Errorf("reading the audit log: %w", err)
-	}
+	gsaFilter := `"` + strings.Join(gsas, `" OR "`) + `"`
+
 	var found []Write
-	for _, entry := range entries {
-		// A long-running operation is logged when it starts and when it ends. Count it once.
-		if entry.Operation.Last {
-			continue
-		}
-		found = append(found, Write{
-			at:        entry.Timestamp,
-			principal: entry.ProtoPayload.AuthenticationInfo.PrincipalEmail,
-			method:    entry.ProtoPayload.MethodName,
-			resource:  entry.ProtoPayload.ResourceName,
+	for _, proj := range e.Projects() {
+		filter := fmt.Sprintf(`logName="projects/%s/logs/cloudaudit.googleapis.com%%2Factivity" AND protoPayload.authenticationInfo.principalEmail=(%s) AND timestamp>="%s"`,
+			proj, gsaFilter, since.UTC().Format(time.RFC3339))
+		res, err := e.gcloudCommand(ctx, command{
+			name:       "gcloud",
+			args:       []string{"logging", "read", filter, "--project=" + proj, "--format=json", "--order=asc", "--limit=5000"},
+			omitOutput: true,
 		})
+		if err != nil {
+			return nil, err
+		}
+		var entries []struct {
+			Timestamp time.Time `json:"timestamp"`
+			Operation struct {
+				Last bool `json:"last"`
+			} `json:"operation"`
+			ProtoPayload struct {
+				AuthenticationInfo struct {
+					PrincipalEmail string `json:"principalEmail"`
+				} `json:"authenticationInfo"`
+				MethodName   string `json:"methodName"`
+				ResourceName string `json:"resourceName"`
+			} `json:"protoPayload"`
+		}
+		if err := json.Unmarshal([]byte(res.Stdout), &entries); err != nil {
+			return nil, fmt.Errorf("reading the audit log in %s: %w", proj, err)
+		}
+		for _, entry := range entries {
+			// A long-running operation is logged when it starts and when it ends. Count it once.
+			if entry.Operation.Last {
+				continue
+			}
+			found = append(found, Write{
+				at:        entry.Timestamp,
+				principal: entry.ProtoPayload.AuthenticationInfo.PrincipalEmail,
+				method:    entry.ProtoPayload.MethodName,
+				resource:  entry.ProtoPayload.ResourceName,
+			})
+		}
 	}
+	sort.Slice(found, func(i, j int) bool {
+		return found[i].at.Before(found[j].at)
+	})
 	return found, nil
 }
 

@@ -540,6 +540,11 @@ func (in *BigtableInstanceSpec) DeepCopyInto(out *BigtableInstanceSpec) {
 		*out = new(string)
 		**out = **in
 	}
+	if in.Edition != nil {
+		in, out := &in.Edition, &out.Edition
+		*out = new(string)
+		**out = **in
+	}
 	if in.Cluster != nil {
 		in, out := &in.Cluster, &out.Cluster
 		*out = make([]InstanceCluster, len(*in))

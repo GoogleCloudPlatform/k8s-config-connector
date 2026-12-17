@@ -19,5 +19,6 @@
 // proto.service: google.logging.v2
 // resource: LoggingLogScope:LogScope
 // resource: LoggingCMEKSetting:CmekSettings
+// resource: LoggingSetting:Settings
 
 package v1alpha1

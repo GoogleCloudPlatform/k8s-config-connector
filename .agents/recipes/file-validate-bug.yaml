@@ -31,6 +31,7 @@ label: File validation bugs
 on: [pr]
 as: reviewer
 credentials: clone
+ephemeral: true     # one-shot: its sandbox goes once the task completes
 
 context: |
   You read the result of a Config Connector (KCC) controller validation - a test that ran the

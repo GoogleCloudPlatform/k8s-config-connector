@@ -15,7 +15,7 @@
 apiVersion: bigquerybiglake.cnrm.cloud.google.com/v1alpha1
 kind: BigLakeCatalog
 metadata:
-  name: biglakecatalog-${uniqueId}
+  name: biglakecatalog${uniqueId}
 spec:
   projectRef:
     external: ${projectId}

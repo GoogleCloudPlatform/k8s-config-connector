@@ -26,5 +26,5 @@ spec:
     - GOOGLE_BEST_PRACTICES
   cloudControlDetails:
     - cloudControlRef:
-        external: "organizations/${TEST_ORG_ID}/locations/global/cloudControls/my-cloud-control"
+        name: csccontrol-${uniqueId}
       majorRevisionID: 1

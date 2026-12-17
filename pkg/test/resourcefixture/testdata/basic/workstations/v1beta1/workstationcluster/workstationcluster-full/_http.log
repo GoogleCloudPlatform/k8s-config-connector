@@ -1,3 +1,4 @@
+# Phase: CREATE
 GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}?alt=json
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
@@ -249,7 +250,9 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
+  "allowSubnetCidrRoutesOverlap": false,
   "creationTimestamp": "2024-04-01T12:34:56.123456Z",
+  "enableFlowLogs": false,
   "fingerprint": "abcdef0123A=",
   "gatewayAddress": "10.0.0.1",
   "id": "000000000000000000000",
@@ -265,8 +268,7 @@ X-Xss-Protection: 0
   "purpose": "PRIVATE",
   "region": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1",
   "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}",
-  "stackType": "IPV4_ONLY",
-  "state": "READY"
+  "stackType": "IPV4_ONLY"
 }
 
 ---
@@ -289,7 +291,7 @@ X-Xss-Protection: 0
 {
   "error": {
     "code": 404,
-    "message": "Requested entity was not found.",
+    "message": "Resource 'projects/${projectId}/locations/us-central1/workstationClusters/workstationcluster-${uniqueId}' was not found",
     "status": "NOT_FOUND"
   }
 }
@@ -330,10 +332,12 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
+  "done": false,
   "metadata": {
     "@type": "type.googleapis.com/google.cloud.workstations.v1.OperationMetadata",
     "apiVersion": "v1",
     "createTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
     "target": "projects/${projectId}/locations/us-central1/workstationClusters/workstationcluster-${uniqueId}",
     "verb": "create"
   },
@@ -364,6 +368,7 @@ X-Xss-Protection: 0
     "apiVersion": "v1",
     "createTime": "2024-04-01T12:34:56.123456Z",
     "endTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
     "target": "projects/${projectId}/locations/us-central1/workstationClusters/workstationcluster-${uniqueId}",
     "verb": "create"
   },
@@ -373,8 +378,15 @@ X-Xss-Protection: 0
     "annotations": {
       "a-key1": "a-value1"
     },
+    "conditions": [
+      {
+        "code": 9,
+        "message": "Further setup is needed for your private cluster: https://cloud.google.com/workstations/docs/configure-vpc-service-controls-private-clusters#enable_private_cluster_connectivity"
+      }
+    ],
     "controlPlaneIp": "10.0.0.2",
     "createTime": "2024-04-01T12:34:56.123456Z",
+    "degraded": true,
     "displayName": "workstationcluster-${uniqueId}-displayname",
     "etag": "abcdef0123A=",
     "labels": {
@@ -388,16 +400,18 @@ X-Xss-Protection: 0
       ],
       "clusterHostname": "cluster-abcdef.cloudworkstations.dev",
       "enablePrivateEndpoint": true,
-      "serviceAttachmentUri": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-west1/serviceAttachments/k8s1-sa-abcdef-cloudshell-gateway-abcdef"
+      "serviceAttachmentUri": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/serviceAttachments/k8s1-sa-abcdef-cloudshell-gateway-abcdef"
     },
     "subnetwork": "projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}",
     "uid": "111111111111111111111",
-    "updateTime": "2024-04-01T12:34:56.123456Z"
+    "updateTime": "2024-04-01T12:34:56.123456Z",
+    "workstationAuthorizationUrl": "https://workstations.cloud.google.com/ui/auth"
   }
 }
 
 ---
 
+# Phase: UPDATE
 GET https://workstations.googleapis.com/v1/projects/${projectId}/locations/us-central1/workstationClusters/workstationcluster-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
@@ -417,8 +431,15 @@ X-Xss-Protection: 0
   "annotations": {
     "a-key1": "a-value1"
   },
+  "conditions": [
+    {
+      "code": 9,
+      "message": "Further setup is needed for your private cluster: https://cloud.google.com/workstations/docs/configure-vpc-service-controls-private-clusters#enable_private_cluster_connectivity"
+    }
+  ],
   "controlPlaneIp": "10.0.0.2",
   "createTime": "2024-04-01T12:34:56.123456Z",
+  "degraded": true,
   "displayName": "workstationcluster-${uniqueId}-displayname",
   "etag": "abcdef0123A=",
   "labels": {
@@ -432,11 +453,12 @@ X-Xss-Protection: 0
     ],
     "clusterHostname": "cluster-abcdef.cloudworkstations.dev",
     "enablePrivateEndpoint": true,
-    "serviceAttachmentUri": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-west1/serviceAttachments/k8s1-sa-abcdef-cloudshell-gateway-abcdef"
+    "serviceAttachmentUri": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/serviceAttachments/k8s1-sa-abcdef-cloudshell-gateway-abcdef"
   },
   "subnetwork": "projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}",
   "uid": "111111111111111111111",
-  "updateTime": "2024-04-01T12:34:56.123456Z"
+  "updateTime": "2024-04-01T12:34:56.123456Z",
+  "workstationAuthorizationUrl": "https://workstations.cloud.google.com/ui/auth"
 }
 
 ---
@@ -478,40 +500,24 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "name": "projects/${projectId}/locations/us-central1/workstationClusters/workstationcluster-${uniqueId}/operations/${operationID}",
-  "response": {
-    "@type": "type.googleapis.com/google.cloud.workstations.v1.WorkstationCluster",
-    "annotations": {
-      "a-key1": "a-value1",
-      "a-key2": "a-value2"
-    },
+  "done": false,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.workstations.v1.OperationMetadata",
+    "apiVersion": "v1",
     "createTime": "2024-04-01T12:34:56.123456Z",
-    "displayName": "workstationcluster-${uniqueId}-displayname",
-    "etag": "abcdef0123A=",
-    "labels": {
-      "l-key1": "l-value1",
-      "l-key2": "l-value2"
-    },
-    "name": "projects/${projectId}/locations/us-central1/workstationClusters/workstationcluster-${uniqueId}",
-    "network": "projects/${projectId}/global/networks/${networkID}",
-    "privateClusterConfig": {
-      "allowedProjects": [
-        "${projectId}"
-      ],
-      "enablePrivateEndpoint": true
-    },
-    "subnetwork": "projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}",
-    "uid": "111111111111111111111",
-    "updateTime": "2024-04-01T12:34:56.123456Z"
-  }
+    "requestedCancellation": false,
+    "target": "projects/${projectId}/locations/us-central1/workstationClusters/workstationcluster-${uniqueId}",
+    "verb": "update"
+  },
+  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}"
 }
 
 ---
 
-GET https://workstations.googleapis.com/v1/projects/${projectId}/locations/us-central1/workstationClusters/workstationcluster-${uniqueId}/operations/${operationID}
+GET https://workstations.googleapis.com/v1/projects/${projectId}/locations/us-central1/operations/${operationID}
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
-X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FworkstationClusters%2Fworkstationcluster-${uniqueId}%2Foperations%2F${operationID}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Foperations%2F${operationID}
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -525,15 +531,31 @@ X-Xss-Protection: 0
 
 {
   "done": true,
-  "name": "projects/${projectId}/locations/us-central1/workstationClusters/workstationcluster-${uniqueId}/operations/${operationID}",
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.workstations.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
+    "target": "projects/${projectId}/locations/us-central1/workstationClusters/workstationcluster-${uniqueId}",
+    "verb": "update"
+  },
+  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}",
   "response": {
     "@type": "type.googleapis.com/google.cloud.workstations.v1.WorkstationCluster",
     "annotations": {
       "a-key1": "a-value1",
       "a-key2": "a-value2"
     },
+    "conditions": [
+      {
+        "code": 9,
+        "message": "Further setup is needed for your private cluster: https://cloud.google.com/workstations/docs/configure-vpc-service-controls-private-clusters#enable_private_cluster_connectivity"
+      }
+    ],
     "controlPlaneIp": "10.0.0.2",
     "createTime": "2024-04-01T12:34:56.123456Z",
+    "degraded": true,
     "displayName": "workstationcluster-${uniqueId}-displayname",
     "etag": "abcdef0123A=",
     "labels": {
@@ -548,16 +570,18 @@ X-Xss-Protection: 0
       ],
       "clusterHostname": "cluster-abcdef.cloudworkstations.dev",
       "enablePrivateEndpoint": true,
-      "serviceAttachmentUri": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-west1/serviceAttachments/k8s1-sa-abcdef-cloudshell-gateway-abcdef"
+      "serviceAttachmentUri": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/serviceAttachments/k8s1-sa-abcdef-cloudshell-gateway-abcdef"
     },
     "subnetwork": "projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}",
     "uid": "111111111111111111111",
-    "updateTime": "2024-04-01T12:34:56.123456Z"
+    "updateTime": "2024-04-01T12:34:56.123456Z",
+    "workstationAuthorizationUrl": "https://workstations.cloud.google.com/ui/auth"
   }
 }
 
 ---
 
+# Phase: DELETE
 GET https://workstations.googleapis.com/v1/projects/${projectId}/locations/us-central1/workstationClusters/workstationcluster-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
@@ -578,7 +602,15 @@ X-Xss-Protection: 0
     "a-key1": "a-value1",
     "a-key2": "a-value2"
   },
+  "conditions": [
+    {
+      "code": 9,
+      "message": "Further setup is needed for your private cluster: https://cloud.google.com/workstations/docs/configure-vpc-service-controls-private-clusters#enable_private_cluster_connectivity"
+    }
+  ],
+  "controlPlaneIp": "10.0.0.2",
   "createTime": "2024-04-01T12:34:56.123456Z",
+  "degraded": true,
   "displayName": "workstationcluster-${uniqueId}-displayname",
   "etag": "abcdef0123A=",
   "labels": {
@@ -591,11 +623,14 @@ X-Xss-Protection: 0
     "allowedProjects": [
       "${projectId}"
     ],
-    "enablePrivateEndpoint": true
+    "clusterHostname": "cluster-abcdef.cloudworkstations.dev",
+    "enablePrivateEndpoint": true,
+    "serviceAttachmentUri": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/serviceAttachments/k8s1-sa-abcdef-cloudshell-gateway-abcdef"
   },
   "subnetwork": "projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}",
   "uid": "111111111111111111111",
-  "updateTime": "2024-04-01T12:34:56.123456Z"
+  "updateTime": "2024-04-01T12:34:56.123456Z",
+  "workstationAuthorizationUrl": "https://workstations.cloud.google.com/ui/auth"
 }
 
 ---
@@ -616,10 +651,12 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
+  "done": false,
   "metadata": {
     "@type": "type.googleapis.com/google.cloud.workstations.v1.OperationMetadata",
     "apiVersion": "v1",
     "createTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
     "target": "projects/${projectId}/locations/us-central1/workstationClusters/workstationcluster-${uniqueId}",
     "verb": "delete"
   },
@@ -650,13 +687,11 @@ X-Xss-Protection: 0
     "apiVersion": "v1",
     "createTime": "2024-04-01T12:34:56.123456Z",
     "endTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
     "target": "projects/${projectId}/locations/us-central1/workstationClusters/workstationcluster-${uniqueId}",
     "verb": "delete"
   },
-  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}",
-  "response": {
-    "@type": "type.googleapis.com/google.cloud.workstations.v1.WorkstationCluster"
-  }
+  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}"
 }
 
 ---
@@ -676,7 +711,9 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
+  "allowSubnetCidrRoutesOverlap": false,
   "creationTimestamp": "2024-04-01T12:34:56.123456Z",
+  "enableFlowLogs": false,
   "fingerprint": "abcdef0123A=",
   "gatewayAddress": "10.0.0.1",
   "id": "000000000000000000000",
@@ -692,8 +729,7 @@ X-Xss-Protection: 0
   "purpose": "PRIVATE",
   "region": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1",
   "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}",
-  "stackType": "IPV4_ONLY",
-  "state": "READY"
+  "stackType": "IPV4_ONLY"
 }
 
 ---

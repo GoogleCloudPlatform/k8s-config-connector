@@ -83,7 +83,9 @@ func (m *modelWorkerPool) AdapterForObject(ctx context.Context, op *directbase.A
 	}
 	id := identity.(*krm.RunWorkerPoolIdentity)
 
-	if err := common.NormalizeReferences(ctx, reader, obj, nil); err != nil {
+	if err := common.NormalizeReferences(ctx, reader, obj, nil,
+		common.SkipPath(".Spec.Template.Volumes[].CloudSQLInstance.InstanceRefs[]"),
+	); err != nil {
 		return nil, fmt.Errorf("normalizing references: %w", err)
 	}
 	if err := ResolveRunWorkerPoolRefs(ctx, reader, obj); err != nil {

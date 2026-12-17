@@ -1,6 +1,7 @@
+# Phase: CREATE
 GET https://pubsub.googleapis.com/v1/projects/${projectId}/topics/pubsubtopic-${uniqueId}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 404 Not Found
 Content-Type: application/json; charset=UTF-8
@@ -24,7 +25,7 @@ X-Xss-Protection: 0
 
 PUT https://pubsub.googleapis.com/v1/projects/${projectId}/topics/pubsubtopic-${uniqueId}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 {
   "labels": {
@@ -55,7 +56,7 @@ X-Xss-Protection: 0
 
 GET https://pubsub.googleapis.com/v1/projects/${projectId}/topics/pubsubtopic-${uniqueId}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -79,7 +80,7 @@ X-Xss-Protection: 0
 
 GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -150,7 +151,7 @@ X-Xss-Protection: 0
 
 GET https://vpcaccess.googleapis.com/v1beta1/projects/${projectId}/locations/us-west2/connectors/c-1-${uniqueId}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 404 Not Found
 Content-Type: application/json; charset=UTF-8
@@ -174,7 +175,7 @@ X-Xss-Protection: 0
 
 POST https://vpcaccess.googleapis.com/v1beta1/projects/${projectId}/locations/us-west2/connectors?alt=json&connectorId=c-1-${uniqueId}
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 {
   "ipCidrRange": "10.1.0.0/28",
@@ -208,7 +209,7 @@ X-Xss-Protection: 0
 
 GET https://vpcaccess.googleapis.com/v1beta1/projects/${projectId}/locations/us-west2/operations/${operationID}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -248,7 +249,7 @@ X-Xss-Protection: 0
 
 GET https://vpcaccess.googleapis.com/v1beta1/projects/${projectId}/locations/us-west2/connectors/c-1-${uniqueId}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -276,7 +277,7 @@ X-Xss-Protection: 0
 
 GET https://vpcaccess.googleapis.com/v1beta1/projects/${projectId}/locations/us-west2/connectors/c-2-${uniqueId}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 404 Not Found
 Content-Type: application/json; charset=UTF-8
@@ -300,7 +301,7 @@ X-Xss-Protection: 0
 
 POST https://vpcaccess.googleapis.com/v1beta1/projects/${projectId}/locations/us-west2/connectors?alt=json&connectorId=c-2-${uniqueId}
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 {
   "ipCidrRange": "10.1.1.0/28",
@@ -334,7 +335,7 @@ X-Xss-Protection: 0
 
 GET https://vpcaccess.googleapis.com/v1beta1/projects/${projectId}/locations/us-west2/operations/${operationID}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -374,7 +375,7 @@ X-Xss-Protection: 0
 
 GET https://vpcaccess.googleapis.com/v1beta1/projects/${projectId}/locations/us-west2/connectors/c-2-${uniqueId}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -402,22 +403,38 @@ X-Xss-Protection: 0
 
 GET https://cloudfunctions.googleapis.com/v1/projects/${projectId}/locations/us-west2/functions/cloudfunctionsfunction-${uniqueId}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1 (mockgcp)
 
 404 Not Found
-Content-Type: application/json
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
 
 {
-  "code": 5,
-  "details": [],
-  "message": "cloudFunction \"projects/${projectId}/locations/us-west2/functions/cloudfunctionsfunction-${uniqueId}\" not found"
+  "error": {
+    "code": 404,
+    "errors": [
+      {
+        "domain": "global",
+        "message": "cloudFunction \"projects/${projectId}/locations/us-west2/functions/cloudfunctionsfunction-${uniqueId}\" not found",
+        "reason": "notFound"
+      }
+    ],
+    "message": "cloudFunction \"projects/${projectId}/locations/us-west2/functions/cloudfunctionsfunction-${uniqueId}\" not found",
+    "status": "NOT_FOUND"
+  }
 }
 
 ---
 
 POST https://cloudfunctions.googleapis.com/v1/projects/${projectId}/locations/us-west2/functions?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1 (mockgcp)
 
 {
   "availableMemoryMb": 128,
@@ -453,12 +470,17 @@ User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-confi
 }
 
 200 OK
-Content-Type: application/json
-Grpc-Metadata-Content-Type: application/grpc
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
 
 {
   "done": true,
-  "metadata": null,
   "name": "operations/${operationID}"
 }
 
@@ -466,22 +488,26 @@ Grpc-Metadata-Content-Type: application/grpc
 
 GET https://cloudfunctions.googleapis.com/v1/projects/${projectId}/locations/us-west2/functions/cloudfunctionsfunction-${uniqueId}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1 (mockgcp)
 
 200 OK
-Content-Type: application/json
-Grpc-Metadata-Content-Type: application/grpc
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
 
 {
+  "automaticUpdatePolicy": {},
   "availableMemoryMb": 128,
-  "buildEnvironmentVariables": {},
-  "buildId": "",
-  "buildName": "",
-  "buildServiceAccount": "",
-  "buildWorkerPool": "",
+  "buildId": "00000000-0000-0000-0000-000000000001",
+  "buildName": "projects/${projectNumber}/locations/us-west2/builds/00000000-0000-0000-0000-000000000001",
+  "buildServiceAccount": "projects/${projectId}/serviceAccounts/${projectNumber}-compute@developer.gserviceaccount.com",
   "description": "A sample cloud function with an event trigger",
-  "dockerRegistry": "DOCKER_REGISTRY_UNSPECIFIED",
-  "dockerRepository": "",
+  "dockerRegistry": "ARTIFACT_REGISTRY",
   "entryPoint": "helloGET",
   "environmentVariables": {
     "TEST_ENV_VARIABLE": "test-env-variable-value"
@@ -495,38 +521,32 @@ Grpc-Metadata-Content-Type: application/grpc
     "service": "pubsub.googleapis.com"
   },
   "ingressSettings": "ALLOW_INTERNAL_ONLY",
-  "kmsKeyName": "",
   "labels": {
     "cnrm-test": "true",
     "label-one": "value-one",
     "managed-by-cnrm": "true"
   },
   "maxInstances": 10,
-  "minInstances": 0,
   "name": "projects/${projectId}/locations/us-west2/functions/cloudfunctionsfunction-${uniqueId}",
-  "network": "",
   "runtime": "nodejs20",
-  "secretEnvironmentVariables": [],
-  "secretVolumes": [],
   "serviceAccountEmail": "${projectId}@appspot.gserviceaccount.com",
   "sourceRepository": {
-    "deployedUrl": "",
     "url": "https://source.developers.google.com/projects//repos/kcc-cloud-functions/moveable-aliases/main"
   },
-  "sourceToken": "",
-  "status": "CLOUD_FUNCTION_STATUS_UNSPECIFIED",
+  "status": "ACTIVE",
   "timeout": "60s",
-  "updateTime": null,
-  "versionId": "0",
+  "updateTime": "2024-04-01T12:34:56.123456Z",
+  "versionId": "1",
   "vpcConnector": "projects/${projectId}/locations/us-west2/connectors/c-1-${uniqueId}",
   "vpcConnectorEgressSettings": "PRIVATE_RANGES_ONLY"
 }
 
 ---
 
+# Phase: UPDATE
 PATCH https://cloudfunctions.googleapis.com/v1/projects/${projectId}/locations/us-west2/functions/cloudfunctionsfunction-${uniqueId}?alt=json&updateMask=availableMemoryMb%2Cdescription%2CenvironmentVariables%2CingressSettings%2Clabels%2CmaxInstances%2Ctimeout%2CvpcConnector%2CvpcConnectorEgressSettings
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1 (mockgcp)
 
 {
   "availableMemoryMb": 256,
@@ -550,12 +570,17 @@ User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-confi
 }
 
 200 OK
-Content-Type: application/json
-Grpc-Metadata-Content-Type: application/grpc
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
 
 {
   "done": true,
-  "metadata": null,
   "name": "operations/${operationID}"
 }
 
@@ -563,22 +588,26 @@ Grpc-Metadata-Content-Type: application/grpc
 
 GET https://cloudfunctions.googleapis.com/v1/projects/${projectId}/locations/us-west2/functions/cloudfunctionsfunction-${uniqueId}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1 (mockgcp)
 
 200 OK
-Content-Type: application/json
-Grpc-Metadata-Content-Type: application/grpc
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
 
 {
+  "automaticUpdatePolicy": {},
   "availableMemoryMb": 256,
-  "buildEnvironmentVariables": {},
-  "buildId": "",
-  "buildName": "",
-  "buildServiceAccount": "",
-  "buildWorkerPool": "",
+  "buildId": "00000000-0000-0000-0000-000000000001",
+  "buildName": "projects/${projectNumber}/locations/us-west2/builds/00000000-0000-0000-0000-000000000001",
+  "buildServiceAccount": "projects/${projectId}/serviceAccounts/${projectNumber}-compute@developer.gserviceaccount.com",
   "description": "An updated sample cloud function with an event trigger",
-  "dockerRegistry": "DOCKER_REGISTRY_UNSPECIFIED",
-  "dockerRepository": "",
+  "dockerRegistry": "ARTIFACT_REGISTRY",
   "entryPoint": "helloGET",
   "environmentVariables": {
     "NEW_TEST_ENV_VARIABLE": "new-test-env-variable-value",
@@ -593,7 +622,6 @@ Grpc-Metadata-Content-Type: application/grpc
     "service": "pubsub.googleapis.com"
   },
   "ingressSettings": "ALLOW_ALL",
-  "kmsKeyName": "",
   "labels": {
     "cnrm-test": "true",
     "label-one": "value-one",
@@ -601,39 +629,39 @@ Grpc-Metadata-Content-Type: application/grpc
     "managed-by-cnrm": "true"
   },
   "maxInstances": 7,
-  "minInstances": 0,
   "name": "projects/${projectId}/locations/us-west2/functions/cloudfunctionsfunction-${uniqueId}",
-  "network": "",
   "runtime": "nodejs20",
-  "secretEnvironmentVariables": [],
-  "secretVolumes": [],
   "serviceAccountEmail": "${projectId}@appspot.gserviceaccount.com",
   "sourceRepository": {
-    "deployedUrl": "",
     "url": "https://source.developers.google.com/projects//repos/kcc-cloud-functions/moveable-aliases/main"
   },
-  "sourceToken": "",
-  "status": "CLOUD_FUNCTION_STATUS_UNSPECIFIED",
+  "status": "ACTIVE",
   "timeout": "120s",
-  "updateTime": null,
-  "versionId": "0",
+  "updateTime": "2024-04-01T12:34:56.123456Z",
+  "versionId": "2",
   "vpcConnector": "projects/${projectId}/locations/us-west2/connectors/c-2-${uniqueId}",
   "vpcConnectorEgressSettings": "ALL_TRAFFIC"
 }
 
 ---
 
+# Phase: DELETE
 DELETE https://cloudfunctions.googleapis.com/v1/projects/${projectId}/locations/us-west2/functions/cloudfunctionsfunction-${uniqueId}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1 (mockgcp)
 
 200 OK
-Content-Type: application/json
-Grpc-Metadata-Content-Type: application/grpc
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
 
 {
   "done": true,
-  "metadata": null,
   "name": "operations/${operationID}"
 }
 
@@ -641,22 +669,38 @@ Grpc-Metadata-Content-Type: application/grpc
 
 GET https://cloudfunctions.googleapis.com/v1/projects/${projectId}/locations/us-west2/functions/cloudfunctionsfunction-${uniqueId}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1 (mockgcp)
 
 404 Not Found
-Content-Type: application/json
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
 
 {
-  "code": 5,
-  "details": [],
-  "message": "cloudFunction \"projects/${projectId}/locations/us-west2/functions/cloudfunctionsfunction-${uniqueId}\" not found"
+  "error": {
+    "code": 404,
+    "errors": [
+      {
+        "domain": "global",
+        "message": "cloudFunction \"projects/${projectId}/locations/us-west2/functions/cloudfunctionsfunction-${uniqueId}\" not found",
+        "reason": "notFound"
+      }
+    ],
+    "message": "cloudFunction \"projects/${projectId}/locations/us-west2/functions/cloudfunctionsfunction-${uniqueId}\" not found",
+    "status": "NOT_FOUND"
+  }
 }
 
 ---
 
 GET https://vpcaccess.googleapis.com/v1beta1/projects/${projectId}/locations/us-west2/connectors/c-2-${uniqueId}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -684,7 +728,7 @@ X-Xss-Protection: 0
 
 DELETE https://vpcaccess.googleapis.com/v1beta1/projects/${projectId}/locations/us-west2/connectors/c-2-${uniqueId}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -710,7 +754,7 @@ X-Xss-Protection: 0
 
 GET https://vpcaccess.googleapis.com/v1beta1/projects/${projectId}/locations/us-west2/operations/${operationID}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -741,7 +785,7 @@ X-Xss-Protection: 0
 
 GET https://vpcaccess.googleapis.com/v1beta1/projects/${projectId}/locations/us-west2/connectors/c-1-${uniqueId}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -769,7 +813,7 @@ X-Xss-Protection: 0
 
 DELETE https://vpcaccess.googleapis.com/v1beta1/projects/${projectId}/locations/us-west2/connectors/c-1-${uniqueId}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -795,7 +839,7 @@ X-Xss-Protection: 0
 
 GET https://vpcaccess.googleapis.com/v1beta1/projects/${projectId}/locations/us-west2/operations/${operationID}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -826,7 +870,7 @@ X-Xss-Protection: 0
 
 GET https://pubsub.googleapis.com/v1/projects/${projectId}/topics/pubsubtopic-${uniqueId}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -850,7 +894,7 @@ X-Xss-Protection: 0
 
 DELETE https://pubsub.googleapis.com/v1/projects/${projectId}/topics/pubsubtopic-${uniqueId}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8

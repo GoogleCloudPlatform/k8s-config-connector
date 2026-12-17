@@ -47,7 +47,6 @@ ${CONTROLLERBUILDER} generate-types \
   --api-version compute.cnrm.cloud.google.com/v1alpha1 \
   --resource ComputeNetworkEdgeSecurityService:NetworkEdgeSecurityService \
   --resource ComputeNetworkAttachment:NetworkAttachment \
-  --resource ComputeInterconnect:Interconnect \
   --resource ComputeFutureReservation:google.cloud.compute.v1beta.FutureReservation \
   --resource ComputeRegionPerInstanceConfig:PerInstanceConfig \
   --resource ComputeAutoscaler:Autoscaler \
@@ -188,6 +187,110 @@ ${CONTROLLERBUILDER} generate-identity \
   --api-version compute.cnrm.cloud.google.com/v1alpha1 \
   --resource ComputePublicAdvertisedPrefix:PublicAdvertisedPrefix \
   --pattern ComputePublicAdvertisedPrefix="projects/{project}/global/publicAdvertisedPrefixes/{publicAdvertisedPrefix}"
+
+${CONTROLLERBUILDER} generate-types \
+  --service google.cloud.compute.v1 \
+  --api-version compute.cnrm.cloud.google.com/v1alpha1 \
+  --resource ComputeRoutePolicy:RoutePolicy \
+  --include-skipped-output \
+  --prepopulate-resource
+
+${CONTROLLERBUILDER} generate-identity \
+  --service google.cloud.compute.v1 \
+  --api-version compute.cnrm.cloud.google.com/v1alpha1 \
+  --resource ComputeRoutePolicy:RoutePolicy \
+  --pattern ComputeRoutePolicy="projects/{project}/regions/{region}/routers/{router}/routePolicies/{routePolicy}"
+
+${CONTROLLERBUILDER} generate-types \
+  --service google.cloud.compute.v1 \
+  --api-version compute.cnrm.cloud.google.com/v1alpha1 \
+  --resource ComputeWireGroup:WireGroup \
+  --include-skipped-output \
+  --prepopulate-resource
+
+${CONTROLLERBUILDER} generate-identity \
+  --service google.cloud.compute.v1 \
+  --api-version compute.cnrm.cloud.google.com/v1alpha1 \
+  --resource ComputeWireGroup:WireGroup \
+  --pattern ComputeWireGroup="projects/{project}/global/crossSiteNetworks/{crossSiteNetwork}/wireGroups/{wireGroup}"
+
+${CONTROLLERBUILDER} generate-types \
+  --service google.cloud.compute.v1 \
+  --api-version compute.cnrm.cloud.google.com/v1alpha1 \
+  --resource ComputePreviewFeature:PreviewFeature \
+  --include-skipped-output \
+  --prepopulate-resource
+
+${CONTROLLERBUILDER} generate-identity \
+  --service google.cloud.compute.v1 \
+  --api-version compute.cnrm.cloud.google.com/v1alpha1 \
+  --resource ComputePreviewFeature:PreviewFeature \
+  --pattern ComputePreviewFeature="projects/{project}/global/previewFeatures/{previewFeature}"
+
+${CONTROLLERBUILDER} generate-types \
+  --service google.cloud.compute.v1 \
+  --api-version compute.cnrm.cloud.google.com/v1alpha1 \
+  --resource ComputeInstanceSetting:InstanceSettings \
+  --include-skipped-output \
+  --prepopulate-resource
+
+${CONTROLLERBUILDER} generate-identity \
+  --service google.cloud.compute.v1 \
+  --api-version compute.cnrm.cloud.google.com/v1alpha1 \
+  --resource ComputeInstanceSetting:InstanceSettings \
+  --pattern ComputeInstanceSetting="projects/{project}/zones/{zone}/instanceSettings"
+
+${CONTROLLERBUILDER} generate-types \
+  --service google.cloud.compute.v1 \
+  --api-version compute.cnrm.cloud.google.com/v1alpha1 \
+  --resource ComputeSnapshotSetting:SnapshotSettings \
+  --include-skipped-output \
+  --prepopulate-resource
+
+${CONTROLLERBUILDER} generate-identity \
+  --service google.cloud.compute.v1 \
+  --api-version compute.cnrm.cloud.google.com/v1alpha1 \
+  --resource ComputeSnapshotSetting:SnapshotSettings \
+  --pattern ComputeSnapshotSetting="projects/{project}/global/snapshotSettings"
+
+${CONTROLLERBUILDER} generate-types \
+  --service google.cloud.compute.v1 \
+  --api-version compute.cnrm.cloud.google.com/v1alpha1 \
+  --resource ComputeGlobalFrontendSetting:GlobalFrontendSettings \
+  --include-skipped-output \
+  --prepopulate-resource
+
+${CONTROLLERBUILDER} generate-identity \
+  --service google.cloud.compute.v1 \
+  --api-version compute.cnrm.cloud.google.com/v1alpha1 \
+  --resource ComputeGlobalFrontendSetting:GlobalFrontendSettings \
+  --pattern ComputeGlobalFrontendSetting="projects/{project}/global/globalFrontendSettings"
+
+${CONTROLLERBUILDER} generate-types \
+  --service google.cloud.compute.v1 \
+  --api-version compute.cnrm.cloud.google.com/v1alpha1 \
+  --resource ComputeNamedSet:NamedSet \
+  --include-skipped-output \
+  --prepopulate-resource
+
+${CONTROLLERBUILDER} generate-identity \
+  --service google.cloud.compute.v1 \
+  --api-version compute.cnrm.cloud.google.com/v1alpha1 \
+  --resource ComputeNamedSet:NamedSet \
+  --pattern ComputeNamedSet="projects/{project}/regions/{region}/routers/{router}/namedSets/{namedSet}"
+
+${CONTROLLERBUILDER} generate-types \
+  --service google.cloud.compute.v1 \
+  --api-version compute.cnrm.cloud.google.com/v1alpha1 \
+  --resource ComputeInterconnect:Interconnect \
+  --include-skipped-output \
+  --prepopulate-resource
+
+${CONTROLLERBUILDER} generate-identity \
+  --service google.cloud.compute.v1 \
+  --api-version compute.cnrm.cloud.google.com/v1alpha1 \
+  --resource ComputeInterconnect:Interconnect \
+  --pattern ComputeInterconnect="projects/{project}/global/interconnects/{interconnect}"
 # --- v1beta1 ---
 ${CONTROLLERBUILDER} generate-types \
   --service google.cloud.compute.v1 \
@@ -249,6 +352,7 @@ ${CONTROLLERBUILDER} generate-mapper \
   --api-version compute.cnrm.cloud.google.com/v1beta1 \
   --include-skipped-output \
   --prepopulate-resource \
+  --skip-proto GlobalFrontendSettings \
   --skip-proto GlobalVmExtensionPolicy \
   --skip-proto GlobalVmExtensionPolicyExtensionPolicy \
   --skip-proto GlobalVmExtensionPolicyInstanceSelector \

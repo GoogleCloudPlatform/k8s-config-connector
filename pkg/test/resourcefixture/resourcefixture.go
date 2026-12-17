@@ -34,15 +34,16 @@ import (
 type TestType string
 
 const (
-	Unknown                     TestType = "unknown"
-	Basic                       TestType = "basic"
-	Kompanion                   TestType = "kompanion"
-	ContainerAnnotations        TestType = "containerannotations"
-	Directives                  TestType = "directives"
-	ExternalRef                 TestType = "externalref"
-	SensitiveField              TestType = "sensitivefield"
-	IAMExternalOnlyRef          TestType = "iamexternalonlyref"
-	IAMMemberReferences         TestType = "iammemberreferences"
+	Unknown              TestType = "unknown"
+	Basic                TestType = "basic"
+	Kompanion            TestType = "kompanion"
+	ContainerAnnotations TestType = "containerannotations"
+	Directives           TestType = "directives"
+	ExternalRef          TestType = "externalref"
+	SensitiveField       TestType = "sensitivefield"
+	// IAM policy fixtures (testdata/iampolicies/): IAMPolicy, IAMPartialPolicy, IAMPolicyMember
+	// and IAMAuditConfig, including memberFrom and external-only references.
+	IAMPolicies                 TestType = "iampolicies"
 	ResourceID                  TestType = "resourceid"
 	StateAbsentInSpec           TestType = "stateabsentinspec"
 	ResourceOverrides           TestType = "resourceoverrides"
@@ -267,8 +268,8 @@ func readGroupVersionKind(t *testing.T, config []byte) (schema.GroupVersionKind,
 func parseTestTypeFromPath(t *testing.T, path string) TestType {
 	t.Helper()
 	switch parseTestDataSubdirFromPath(t, path) {
-	case "iam":
-		return "iam"
+	case "iampolicies":
+		return IAMPolicies
 	case "basic":
 		return Basic
 	case "kompanion":
@@ -281,10 +282,6 @@ func parseTestTypeFromPath(t *testing.T, path string) TestType {
 		return ExternalRef
 	case "sensitivefield":
 		return SensitiveField
-	case "iamexternalonlyref":
-		return IAMExternalOnlyRef
-	case "iammemberreferences":
-		return IAMMemberReferences
 	case "resourceid":
 		return ResourceID
 	case "stateabsentinspec":

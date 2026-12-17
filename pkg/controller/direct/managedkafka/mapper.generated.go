@@ -299,7 +299,6 @@ func ManagedKafkaClusterObservedState_v1alpha1_FromProto(mapCtx *direct.MapConte
 	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
 	// MISSING: SatisfiesPzi
 	// MISSING: SatisfiesPzs
-	// MISSING: TLSConfig
 	return out
 }
 func ManagedKafkaClusterObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmmanagedkafkav1alpha1.ManagedKafkaClusterObservedState) *pb.Cluster {
@@ -313,7 +312,6 @@ func ManagedKafkaClusterObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext
 	out.State = direct.Enum_ToProto[pb.Cluster_State](mapCtx, in.State)
 	// MISSING: SatisfiesPzi
 	// MISSING: SatisfiesPzs
-	// MISSING: TLSConfig
 	return out
 }
 func ManagedKafkaClusterObservedState_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Cluster) *krmmanagedkafkav1beta1.ManagedKafkaClusterObservedState {
@@ -327,7 +325,6 @@ func ManagedKafkaClusterObservedState_v1beta1_FromProto(mapCtx *direct.MapContex
 	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
 	// MISSING: SatisfiesPzi
 	// MISSING: SatisfiesPzs
-	// MISSING: TLSConfig
 	return out
 }
 func ManagedKafkaClusterObservedState_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmmanagedkafkav1beta1.ManagedKafkaClusterObservedState) *pb.Cluster {
@@ -341,7 +338,6 @@ func ManagedKafkaClusterObservedState_v1beta1_ToProto(mapCtx *direct.MapContext,
 	out.State = direct.Enum_ToProto[pb.Cluster_State](mapCtx, in.State)
 	// MISSING: SatisfiesPzi
 	// MISSING: SatisfiesPzs
-	// MISSING: TLSConfig
 	return out
 }
 func ManagedKafkaClusterSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Cluster) *krmmanagedkafkav1alpha1.ManagedKafkaClusterSpec {
@@ -356,7 +352,7 @@ func ManagedKafkaClusterSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *p
 	out.RebalanceConfig = RebalanceConfig_v1alpha1_FromProto(mapCtx, in.GetRebalanceConfig())
 	// MISSING: SatisfiesPzi
 	// MISSING: SatisfiesPzs
-	// MISSING: TLSConfig
+	out.TLSConfig = TLSConfig_v1alpha1_FromProto(mapCtx, in.GetTlsConfig())
 	return out
 }
 func ManagedKafkaClusterSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmmanagedkafkav1alpha1.ManagedKafkaClusterSpec) *pb.Cluster {
@@ -373,7 +369,7 @@ func ManagedKafkaClusterSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krm
 	out.RebalanceConfig = RebalanceConfig_v1alpha1_ToProto(mapCtx, in.RebalanceConfig)
 	// MISSING: SatisfiesPzi
 	// MISSING: SatisfiesPzs
-	// MISSING: TLSConfig
+	out.TlsConfig = TLSConfig_v1alpha1_ToProto(mapCtx, in.TLSConfig)
 	return out
 }
 func ManagedKafkaClusterSpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Cluster) *krmmanagedkafkav1beta1.ManagedKafkaClusterSpec {
@@ -388,7 +384,7 @@ func ManagedKafkaClusterSpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb
 	out.RebalanceConfig = RebalanceConfig_v1beta1_FromProto(mapCtx, in.GetRebalanceConfig())
 	// MISSING: SatisfiesPzi
 	// MISSING: SatisfiesPzs
-	// MISSING: TLSConfig
+	out.TLSConfig = TLSConfig_v1beta1_FromProto(mapCtx, in.GetTlsConfig())
 	return out
 }
 func ManagedKafkaClusterSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmmanagedkafkav1beta1.ManagedKafkaClusterSpec) *pb.Cluster {
@@ -405,7 +401,7 @@ func ManagedKafkaClusterSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmm
 	out.RebalanceConfig = RebalanceConfig_v1beta1_ToProto(mapCtx, in.RebalanceConfig)
 	// MISSING: SatisfiesPzi
 	// MISSING: SatisfiesPzs
-	// MISSING: TLSConfig
+	out.TlsConfig = TLSConfig_v1beta1_ToProto(mapCtx, in.TLSConfig)
 	return out
 }
 func ManagedKafkaConnectClusterObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ConnectCluster) *krmmanagedkafkav1alpha1.ManagedKafkaConnectClusterObservedState {
@@ -510,8 +506,6 @@ func ManagedKafkaConnectorSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *k
 	out.Configs = in.Configs
 	return out
 }
-
-/* found existing non-generated mapping function "ManagedKafkaConsumerGroupObservedState_v1alpha1_FromProto", skipping
 func ManagedKafkaConsumerGroupObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ConsumerGroup) *krmmanagedkafkav1alpha1.ManagedKafkaConsumerGroupObservedState {
 	if in == nil {
 		return nil
@@ -519,16 +513,15 @@ func ManagedKafkaConsumerGroupObservedState_v1alpha1_FromProto(mapCtx *direct.Ma
 	out := &krmmanagedkafkav1alpha1.ManagedKafkaConsumerGroupObservedState{}
 	// MISSING: Name
 	if in.Topics != nil {
-		out.Topics = make(map[string]*krmmanagedkafkav1alpha1.ConsumerTopicMetadata, len(in.Topics))
+		out.Topics = make(map[string]krmmanagedkafkav1alpha1.ConsumerTopicMetadata, len(in.Topics))
 		for k, v := range in.Topics {
-			out.Topics[k] = ConsumerTopicMetadata_v1alpha1_FromProto(mapCtx, v)
+			if c := ConsumerTopicMetadata_v1alpha1_FromProto(mapCtx, v); c != nil {
+				out.Topics[k] = *c
+			}
 		}
 	}
 	return out
 }
-*/
-
-/* found existing non-generated mapping function "ManagedKafkaConsumerGroupObservedState_v1alpha1_ToProto", skipping
 func ManagedKafkaConsumerGroupObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmmanagedkafkav1alpha1.ManagedKafkaConsumerGroupObservedState) *pb.ConsumerGroup {
 	if in == nil {
 		return nil
@@ -538,14 +531,11 @@ func ManagedKafkaConsumerGroupObservedState_v1alpha1_ToProto(mapCtx *direct.MapC
 	if in.Topics != nil {
 		out.Topics = make(map[string]*pb.ConsumerTopicMetadata, len(in.Topics))
 		for k, v := range in.Topics {
-			out.Topics[k] = ConsumerTopicMetadata_v1alpha1_ToProto(mapCtx, v)
+			out.Topics[k] = ConsumerTopicMetadata_v1alpha1_ToProto(mapCtx, &v)
 		}
 	}
 	return out
 }
-*/
-
-/* found existing non-generated mapping function "ManagedKafkaConsumerGroupSpec_v1alpha1_FromProto", skipping
 func ManagedKafkaConsumerGroupSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ConsumerGroup) *krmmanagedkafkav1alpha1.ManagedKafkaConsumerGroupSpec {
 	if in == nil {
 		return nil
@@ -554,20 +544,50 @@ func ManagedKafkaConsumerGroupSpec_v1alpha1_FromProto(mapCtx *direct.MapContext,
 	// MISSING: Name
 	return out
 }
-*/
-
-/*
-found existing non-generated mapping function "ManagedKafkaConsumerGroupSpec_v1alpha1_ToProto", skipping
-
-	func ManagedKafkaConsumerGroupSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmmanagedkafkav1alpha1.ManagedKafkaConsumerGroupSpec) *pb.ConsumerGroup {
-		if in == nil {
-			return nil
-		}
-		out := &pb.ConsumerGroup{}
-		// MISSING: Name
-		return out
+func ManagedKafkaConsumerGroupSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmmanagedkafkav1alpha1.ManagedKafkaConsumerGroupSpec) *pb.ConsumerGroup {
+	if in == nil {
+		return nil
 	}
-*/
+	out := &pb.ConsumerGroup{}
+	// MISSING: Name
+	return out
+}
+func ManagedKafkaSchemaConfigSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *schemaregistrypb.SchemaConfig) *krmmanagedkafkav1alpha1.ManagedKafkaSchemaConfigSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krmmanagedkafkav1alpha1.ManagedKafkaSchemaConfigSpec{}
+	out.Compatibility = direct.Enum_FromProto(mapCtx, in.GetCompatibility())
+	out.Normalize = in.Normalize
+	out.Alias = direct.LazyPtr(in.GetAlias())
+	return out
+}
+func ManagedKafkaSchemaConfigSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmmanagedkafkav1alpha1.ManagedKafkaSchemaConfigSpec) *schemaregistrypb.SchemaConfig {
+	if in == nil {
+		return nil
+	}
+	out := &schemaregistrypb.SchemaConfig{}
+	out.Compatibility = direct.EnumPtr_ToProto[schemaregistrypb.SchemaConfig_CompatibilityType](mapCtx, in.Compatibility)
+	out.Normalize = in.Normalize
+	out.Alias = direct.ValueOf(in.Alias)
+	return out
+}
+func ManagedKafkaSchemaModeSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *schemaregistrypb.SchemaMode) *krmmanagedkafkav1alpha1.ManagedKafkaSchemaModeSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krmmanagedkafkav1alpha1.ManagedKafkaSchemaModeSpec{}
+	out.Mode = direct.Enum_FromProto(mapCtx, in.GetMode())
+	return out
+}
+func ManagedKafkaSchemaModeSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmmanagedkafkav1alpha1.ManagedKafkaSchemaModeSpec) *schemaregistrypb.SchemaMode {
+	if in == nil {
+		return nil
+	}
+	out := &schemaregistrypb.SchemaMode{}
+	out.Mode = direct.Enum_ToProto[schemaregistrypb.SchemaMode_ModeType](mapCtx, in.Mode)
+	return out
+}
 func ManagedKafkaSchemaRegistryObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *schemaregistrypb.SchemaRegistry) *krmmanagedkafkav1alpha1.ManagedKafkaSchemaRegistryObservedState {
 	if in == nil {
 		return nil
@@ -726,6 +746,42 @@ func RebalanceConfig_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmmanagedka
 	out.Mode = direct.Enum_ToProto[pb.RebalanceConfig_Mode](mapCtx, in.Mode)
 	return out
 }
+func TLSConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.TlsConfig) *krmmanagedkafkav1alpha1.TLSConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krmmanagedkafkav1alpha1.TLSConfig{}
+	out.TrustConfig = TrustConfig_v1alpha1_FromProto(mapCtx, in.GetTrustConfig())
+	out.SSLPrincipalMappingRules = direct.LazyPtr(in.GetSslPrincipalMappingRules())
+	return out
+}
+func TLSConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmmanagedkafkav1alpha1.TLSConfig) *pb.TlsConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.TlsConfig{}
+	out.TrustConfig = TrustConfig_v1alpha1_ToProto(mapCtx, in.TrustConfig)
+	out.SslPrincipalMappingRules = direct.ValueOf(in.SSLPrincipalMappingRules)
+	return out
+}
+func TLSConfig_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.TlsConfig) *krmmanagedkafkav1beta1.TLSConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krmmanagedkafkav1beta1.TLSConfig{}
+	out.TrustConfig = TrustConfig_v1beta1_FromProto(mapCtx, in.GetTrustConfig())
+	out.SSLPrincipalMappingRules = direct.LazyPtr(in.GetSslPrincipalMappingRules())
+	return out
+}
+func TLSConfig_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmmanagedkafkav1beta1.TLSConfig) *pb.TlsConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.TlsConfig{}
+	out.TrustConfig = TrustConfig_v1beta1_ToProto(mapCtx, in.TrustConfig)
+	out.SslPrincipalMappingRules = direct.ValueOf(in.SSLPrincipalMappingRules)
+	return out
+}
 func TaskRetryPolicy_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.TaskRetryPolicy) *krmmanagedkafkav1alpha1.TaskRetryPolicy {
 	if in == nil {
 		return nil
@@ -744,3 +800,87 @@ func TaskRetryPolicy_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmmanagedk
 	out.MaximumBackoff = direct.StringDuration_ToProto(mapCtx, in.MaximumBackoff)
 	return out
 }
+func TrustConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.TrustConfig) *krmmanagedkafkav1alpha1.TrustConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krmmanagedkafkav1alpha1.TrustConfig{}
+	out.CasConfigs = direct.Slice_FromProto(mapCtx, in.CasConfigs, TrustConfig_CertificateAuthorityServiceConfig_v1alpha1_FromProto)
+	return out
+}
+func TrustConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmmanagedkafkav1alpha1.TrustConfig) *pb.TrustConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.TrustConfig{}
+	out.CasConfigs = direct.Slice_ToProto(mapCtx, in.CasConfigs, TrustConfig_CertificateAuthorityServiceConfig_v1alpha1_ToProto)
+	return out
+}
+func TrustConfig_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.TrustConfig) *krmmanagedkafkav1beta1.TrustConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krmmanagedkafkav1beta1.TrustConfig{}
+	out.CasConfigs = direct.Slice_FromProto(mapCtx, in.CasConfigs, TrustConfig_CertificateAuthorityServiceConfig_v1beta1_FromProto)
+	return out
+}
+func TrustConfig_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmmanagedkafkav1beta1.TrustConfig) *pb.TrustConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.TrustConfig{}
+	out.CasConfigs = direct.Slice_ToProto(mapCtx, in.CasConfigs, TrustConfig_CertificateAuthorityServiceConfig_v1beta1_ToProto)
+	return out
+}
+
+/* found existing non-generated mapping function "TrustConfig_CertificateAuthorityServiceConfig_v1alpha1_FromProto", skipping
+func TrustConfig_CertificateAuthorityServiceConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.TrustConfig_CertificateAuthorityServiceConfig) *krmmanagedkafkav1alpha1.TrustConfig_CertificateAuthorityServiceConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krmmanagedkafkav1alpha1.TrustConfig_CertificateAuthorityServiceConfig{}
+	if in.GetCaPool() != "" {
+		out.CAPoolRef = &krmprivatecaprivatecarefs.PrivateCACAPoolRef{External: in.GetCaPool()}
+	}
+	return out
+}
+*/
+
+/* found existing non-generated mapping function "TrustConfig_CertificateAuthorityServiceConfig_v1alpha1_ToProto", skipping
+func TrustConfig_CertificateAuthorityServiceConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmmanagedkafkav1alpha1.TrustConfig_CertificateAuthorityServiceConfig) *pb.TrustConfig_CertificateAuthorityServiceConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.TrustConfig_CertificateAuthorityServiceConfig{}
+	if in.CAPoolRef != nil {
+		out.CaPool = in.CAPoolRef.External
+	}
+	return out
+}
+*/
+
+/* found existing non-generated mapping function "TrustConfig_CertificateAuthorityServiceConfig_v1beta1_FromProto", skipping
+func TrustConfig_CertificateAuthorityServiceConfig_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.TrustConfig_CertificateAuthorityServiceConfig) *krmmanagedkafkav1beta1.TrustConfig_CertificateAuthorityServiceConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krmmanagedkafkav1beta1.TrustConfig_CertificateAuthorityServiceConfig{}
+	if in.GetCaPool() != "" {
+		out.CAPoolRef = &krmprivatecaprivatecarefs.PrivateCACAPoolRef{External: in.GetCaPool()}
+	}
+	return out
+}
+*/
+
+/* found existing non-generated mapping function "TrustConfig_CertificateAuthorityServiceConfig_v1beta1_ToProto", skipping
+func TrustConfig_CertificateAuthorityServiceConfig_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmmanagedkafkav1beta1.TrustConfig_CertificateAuthorityServiceConfig) *pb.TrustConfig_CertificateAuthorityServiceConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.TrustConfig_CertificateAuthorityServiceConfig{}
+	if in.CAPoolRef != nil {
+		out.CaPool = in.CAPoolRef.External
+	}
+	return out
+}
+*/

@@ -21,35 +21,445 @@
 # file does not have.
 
 entries:
+  - kind: DevConnectConnection
+    group: developerconnect.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: resolved
+    resolution: accepted
+    note: triaged all findings; inlined *parent.ProjectAndLocationRef, converted SecretVersion, ServiceDirectory, and CryptoKey references to typed refs, enforced required fields on config structs, and moved etag to observedState
+  - kind: DevConnectConnection
+    group: developerconnect.cnrm.cloud.google.com
+    reason: verify-resource-docs-link
+    detail: 'none of these loaded as a page ending in /v1/projects.locations.connections: https://docs.cloud.google.com/developer-connect/docs/overview/reference/rest/v1/projects.locations.connections, https://docs.cloud.google.com/developer-connect/docs/reference/rest/v1/projects.locations.connections'
+    status: resolved
+    resolution: edited
+    note: removed unverified resource-docs link and guess marker as no public REST reference page exists; service-docs points to valid documentation
+  - kind: DevConnectConnection
+    group: developerconnect.cnrm.cloud.google.com
+    field: .spec.bitbucketCloudConfig.authorizerCredential
+    reason: required-not-enforced
+    detail: The proto marks this field REQUIRED, but the CRD leaves it optional. To enforce it, change DevConnectConnectionSpec.BitbucketCloudConfig in devconnectconnection_types.go from BitbucketCloudConfig to BitbucketCloudConfigWithRequired and run generate.sh again. DevConnectConnection is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
+    status: resolved
+    resolution: edited
+    note: enforced required field with // +required on .spec.bitbucketCloudConfig.authorizerCredential
+  - kind: DevConnectConnection
+    group: developerconnect.cnrm.cloud.google.com
+    field: .spec.bitbucketCloudConfig.authorizerCredential.userTokenSecretVersion
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to secretmanager.googleapis.com/SecretVersion (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: edited
+    note: converted userTokenSecretVersion to UserTokenSecretVersionRef referencing SecretManagerSecretVersion
+  - kind: DevConnectConnection
+    group: developerconnect.cnrm.cloud.google.com
+    field: .spec.bitbucketCloudConfig.authorizerCredential.userTokenSecretVersion
+    reason: required-not-enforced
+    detail: The proto marks this field REQUIRED, but the CRD leaves it optional. To enforce it, change DevConnectConnectionSpec.BitbucketCloudConfig in devconnectconnection_types.go from BitbucketCloudConfig to BitbucketCloudConfigWithRequired and run generate.sh again. DevConnectConnection is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
+    status: resolved
+    resolution: edited
+    note: enforced required field with // +required on .spec.bitbucketCloudConfig.authorizerCredential.userTokenSecretVersion
+  - kind: DevConnectConnection
+    group: developerconnect.cnrm.cloud.google.com
+    field: .spec.bitbucketCloudConfig.readAuthorizerCredential
+    reason: required-not-enforced
+    detail: The proto marks this field REQUIRED, but the CRD leaves it optional. To enforce it, change DevConnectConnectionSpec.BitbucketCloudConfig in devconnectconnection_types.go from BitbucketCloudConfig to BitbucketCloudConfigWithRequired and run generate.sh again. DevConnectConnection is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
+    status: resolved
+    resolution: edited
+    note: enforced required field with // +required on .spec.bitbucketCloudConfig.readAuthorizerCredential
+  - kind: DevConnectConnection
+    group: developerconnect.cnrm.cloud.google.com
+    field: .spec.bitbucketCloudConfig.readAuthorizerCredential.userTokenSecretVersion
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to secretmanager.googleapis.com/SecretVersion (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: edited
+    note: converted userTokenSecretVersion to UserTokenSecretVersionRef referencing SecretManagerSecretVersion
+  - kind: DevConnectConnection
+    group: developerconnect.cnrm.cloud.google.com
+    field: .spec.bitbucketCloudConfig.readAuthorizerCredential.userTokenSecretVersion
+    reason: required-not-enforced
+    detail: The proto marks this field REQUIRED, but the CRD leaves it optional. To enforce it, change DevConnectConnectionSpec.BitbucketCloudConfig in devconnectconnection_types.go from BitbucketCloudConfig to BitbucketCloudConfigWithRequired and run generate.sh again. DevConnectConnection is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
+    status: resolved
+    resolution: edited
+    note: enforced required field with // +required on .spec.bitbucketCloudConfig.readAuthorizerCredential.userTokenSecretVersion
+  - kind: DevConnectConnection
+    group: developerconnect.cnrm.cloud.google.com
+    field: .spec.bitbucketCloudConfig.webhookSecretSecretVersion
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to secretmanager.googleapis.com/SecretVersion (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: edited
+    note: converted webhookSecretSecretVersion to WebhookSecretSecretVersionRef referencing SecretManagerSecretVersion
+  - kind: DevConnectConnection
+    group: developerconnect.cnrm.cloud.google.com
+    field: .spec.bitbucketCloudConfig.webhookSecretSecretVersion
+    reason: required-not-enforced
+    detail: The proto marks this field REQUIRED, but the CRD leaves it optional. To enforce it, change DevConnectConnectionSpec.BitbucketCloudConfig in devconnectconnection_types.go from BitbucketCloudConfig to BitbucketCloudConfigWithRequired and run generate.sh again. DevConnectConnection is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
+    status: resolved
+    resolution: edited
+    note: enforced required field with // +required on .spec.bitbucketCloudConfig.webhookSecretSecretVersion
+  - kind: DevConnectConnection
+    group: developerconnect.cnrm.cloud.google.com
+    field: .spec.bitbucketCloudConfig.workspace
+    reason: required-not-enforced
+    detail: The proto marks this field REQUIRED, but the CRD leaves it optional. To enforce it, change DevConnectConnectionSpec.BitbucketCloudConfig in devconnectconnection_types.go from BitbucketCloudConfig to BitbucketCloudConfigWithRequired and run generate.sh again. DevConnectConnection is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
+    status: resolved
+    resolution: edited
+    note: enforced required field with // +required on .spec.bitbucketCloudConfig.workspace
+  - kind: DevConnectConnection
+    group: developerconnect.cnrm.cloud.google.com
+    field: .spec.bitbucketDataCenterConfig.authorizerCredential
+    reason: required-not-enforced
+    detail: The proto marks this field REQUIRED, but the CRD leaves it optional. To enforce it, change DevConnectConnectionSpec.BitbucketDataCenterConfig in devconnectconnection_types.go from BitbucketDataCenterConfig to BitbucketDataCenterConfigWithRequired and run generate.sh again. DevConnectConnection is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
+    status: resolved
+    resolution: edited
+    note: enforced required field with // +required on .spec.bitbucketDataCenterConfig.authorizerCredential
+  - kind: DevConnectConnection
+    group: developerconnect.cnrm.cloud.google.com
+    field: .spec.bitbucketDataCenterConfig.authorizerCredential.userTokenSecretVersion
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to secretmanager.googleapis.com/SecretVersion (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: edited
+    note: converted userTokenSecretVersion to UserTokenSecretVersionRef referencing SecretManagerSecretVersion
+  - kind: DevConnectConnection
+    group: developerconnect.cnrm.cloud.google.com
+    field: .spec.bitbucketDataCenterConfig.authorizerCredential.userTokenSecretVersion
+    reason: required-not-enforced
+    detail: The proto marks this field REQUIRED, but the CRD leaves it optional. To enforce it, change DevConnectConnectionSpec.BitbucketDataCenterConfig in devconnectconnection_types.go from BitbucketDataCenterConfig to BitbucketDataCenterConfigWithRequired and run generate.sh again. DevConnectConnection is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
+    status: resolved
+    resolution: edited
+    note: enforced required field with // +required on .spec.bitbucketDataCenterConfig.authorizerCredential.userTokenSecretVersion
+  - kind: DevConnectConnection
+    group: developerconnect.cnrm.cloud.google.com
+    field: .spec.bitbucketDataCenterConfig.hostURI
+    reason: required-not-enforced
+    detail: The proto marks this field REQUIRED, but the CRD leaves it optional. To enforce it, change DevConnectConnectionSpec.BitbucketDataCenterConfig in devconnectconnection_types.go from BitbucketDataCenterConfig to BitbucketDataCenterConfigWithRequired and run generate.sh again. DevConnectConnection is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
+    status: resolved
+    resolution: edited
+    note: enforced required field with // +required on .spec.bitbucketDataCenterConfig.hostURI
+  - kind: DevConnectConnection
+    group: developerconnect.cnrm.cloud.google.com
+    field: .spec.bitbucketDataCenterConfig.readAuthorizerCredential
+    reason: required-not-enforced
+    detail: The proto marks this field REQUIRED, but the CRD leaves it optional. To enforce it, change DevConnectConnectionSpec.BitbucketDataCenterConfig in devconnectconnection_types.go from BitbucketDataCenterConfig to BitbucketDataCenterConfigWithRequired and run generate.sh again. DevConnectConnection is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
+    status: resolved
+    resolution: edited
+    note: enforced required field with // +required on .spec.bitbucketDataCenterConfig.readAuthorizerCredential
+  - kind: DevConnectConnection
+    group: developerconnect.cnrm.cloud.google.com
+    field: .spec.bitbucketDataCenterConfig.readAuthorizerCredential.userTokenSecretVersion
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to secretmanager.googleapis.com/SecretVersion (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: edited
+    note: converted userTokenSecretVersion to UserTokenSecretVersionRef referencing SecretManagerSecretVersion
+  - kind: DevConnectConnection
+    group: developerconnect.cnrm.cloud.google.com
+    field: .spec.bitbucketDataCenterConfig.readAuthorizerCredential.userTokenSecretVersion
+    reason: required-not-enforced
+    detail: The proto marks this field REQUIRED, but the CRD leaves it optional. To enforce it, change DevConnectConnectionSpec.BitbucketDataCenterConfig in devconnectconnection_types.go from BitbucketDataCenterConfig to BitbucketDataCenterConfigWithRequired and run generate.sh again. DevConnectConnection is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
+    status: resolved
+    resolution: edited
+    note: enforced required field with // +required on .spec.bitbucketDataCenterConfig.readAuthorizerCredential.userTokenSecretVersion
+  - kind: DevConnectConnection
+    group: developerconnect.cnrm.cloud.google.com
+    field: .spec.bitbucketDataCenterConfig.serviceDirectoryConfig.service
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to servicedirectory.googleapis.com/Service (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: edited
+    note: converted service to ServiceRef referencing ServiceDirectoryService
+  - kind: DevConnectConnection
+    group: developerconnect.cnrm.cloud.google.com
+    field: .spec.bitbucketDataCenterConfig.webhookSecretSecretVersion
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to secretmanager.googleapis.com/SecretVersion (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: edited
+    note: converted webhookSecretSecretVersion to WebhookSecretSecretVersionRef referencing SecretManagerSecretVersion
+  - kind: DevConnectConnection
+    group: developerconnect.cnrm.cloud.google.com
+    field: .spec.bitbucketDataCenterConfig.webhookSecretSecretVersion
+    reason: required-not-enforced
+    detail: The proto marks this field REQUIRED, but the CRD leaves it optional. To enforce it, change DevConnectConnectionSpec.BitbucketDataCenterConfig in devconnectconnection_types.go from BitbucketDataCenterConfig to BitbucketDataCenterConfigWithRequired and run generate.sh again. DevConnectConnection is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
+    status: resolved
+    resolution: edited
+    note: enforced required field with // +required on .spec.bitbucketDataCenterConfig.webhookSecretSecretVersion
+  - kind: DevConnectConnection
+    group: developerconnect.cnrm.cloud.google.com
+    field: .spec.cryptoKeyConfig.keyReference
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to cloudkms.googleapis.com/CryptoKey (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: edited
+    note: converted keyReference to KeyReferenceRef referencing KMSCryptoKey
+  - kind: DevConnectConnection
+    group: developerconnect.cnrm.cloud.google.com
+    field: .spec.cryptoKeyConfig.keyReference
+    reason: required-not-enforced
+    detail: The proto marks this field REQUIRED, but the CRD leaves it optional. To enforce it, change DevConnectConnectionSpec.CryptoKeyConfig in devconnectconnection_types.go from CryptoKeyConfig to CryptoKeyConfigWithRequired and run generate.sh again. DevConnectConnection is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
+    status: resolved
+    resolution: edited
+    note: enforced required field with // +required on .spec.cryptoKeyConfig.keyReference
+  - kind: DevConnectConnection
+    group: developerconnect.cnrm.cloud.google.com
+    field: .spec.etag
+    reason: etag-in-spec
+    detail: etag was generated in the Spec because the proto does not mark it OUTPUT_ONLY; confirm whether it belongs in status.observedState
+    status: resolved
+    resolution: edited
+    note: moved etag from Spec to ObservedState
+  - kind: DevConnectConnection
+    group: developerconnect.cnrm.cloud.google.com
+    field: .spec.githubConfig.authorizerCredential.oauthTokenSecretVersion
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to secretmanager.googleapis.com/SecretVersion (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: edited
+    note: converted oauthTokenSecretVersion to OauthTokenSecretVersionRef referencing SecretManagerSecretVersion
+  - kind: DevConnectConnection
+    group: developerconnect.cnrm.cloud.google.com
+    field: .spec.githubConfig.authorizerCredential.oauthTokenSecretVersion
+    reason: required-not-enforced
+    detail: The proto marks this field REQUIRED, but the CRD leaves it optional. To enforce it, change DevConnectConnectionSpec.GithubConfig in devconnectconnection_types.go from GitHubConfig to GitHubConfigWithRequired and run generate.sh again. DevConnectConnection is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
+    status: resolved
+    resolution: edited
+    note: enforced required field with // +required on .spec.githubConfig.authorizerCredential.oauthTokenSecretVersion
+  - kind: DevConnectConnection
+    group: developerconnect.cnrm.cloud.google.com
+    field: .spec.githubConfig.githubApp
+    reason: required-not-enforced
+    detail: The proto marks this field REQUIRED, but the CRD leaves it optional. To enforce it, change DevConnectConnectionSpec.GithubConfig in devconnectconnection_types.go from GitHubConfig to GitHubConfigWithRequired and run generate.sh again. DevConnectConnection is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
+    status: resolved
+    resolution: edited
+    note: enforced required field with // +required on .spec.githubConfig.githubApp
+  - kind: DevConnectConnection
+    group: developerconnect.cnrm.cloud.google.com
+    field: .spec.githubEnterpriseConfig.hostURI
+    reason: required-not-enforced
+    detail: The proto marks this field REQUIRED, but the CRD leaves it optional. To enforce it, change DevConnectConnectionSpec.GithubEnterpriseConfig in devconnectconnection_types.go from GitHubEnterpriseConfig to GitHubEnterpriseConfigWithRequired and run generate.sh again. DevConnectConnection is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
+    status: resolved
+    resolution: edited
+    note: enforced required field with // +required on .spec.githubEnterpriseConfig.hostURI
+  - kind: DevConnectConnection
+    group: developerconnect.cnrm.cloud.google.com
+    field: .spec.githubEnterpriseConfig.privateKeySecretVersion
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to secretmanager.googleapis.com/SecretVersion (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: edited
+    note: converted privateKeySecretVersion to PrivateKeySecretVersionRef referencing SecretManagerSecretVersion
+  - kind: DevConnectConnection
+    group: developerconnect.cnrm.cloud.google.com
+    field: .spec.githubEnterpriseConfig.serviceDirectoryConfig.service
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to servicedirectory.googleapis.com/Service (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: edited
+    note: converted service to ServiceRef referencing ServiceDirectoryService
+  - kind: DevConnectConnection
+    group: developerconnect.cnrm.cloud.google.com
+    field: .spec.githubEnterpriseConfig.webhookSecretSecretVersion
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to secretmanager.googleapis.com/SecretVersion (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: edited
+    note: converted webhookSecretSecretVersion to WebhookSecretSecretVersionRef referencing SecretManagerSecretVersion
+  - kind: DevConnectConnection
+    group: developerconnect.cnrm.cloud.google.com
+    field: .spec.gitlabConfig.authorizerCredential
+    reason: required-not-enforced
+    detail: The proto marks this field REQUIRED, but the CRD leaves it optional. To enforce it, change DevConnectConnectionSpec.GitlabConfig in devconnectconnection_types.go from GitLabConfig to GitLabConfigWithRequired and run generate.sh again. DevConnectConnection is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
+    status: resolved
+    resolution: edited
+    note: enforced required field with // +required on .spec.gitlabConfig.authorizerCredential
+  - kind: DevConnectConnection
+    group: developerconnect.cnrm.cloud.google.com
+    field: .spec.gitlabConfig.authorizerCredential.userTokenSecretVersion
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to secretmanager.googleapis.com/SecretVersion (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: edited
+    note: converted userTokenSecretVersion to UserTokenSecretVersionRef referencing SecretManagerSecretVersion
+  - kind: DevConnectConnection
+    group: developerconnect.cnrm.cloud.google.com
+    field: .spec.gitlabConfig.authorizerCredential.userTokenSecretVersion
+    reason: required-not-enforced
+    detail: The proto marks this field REQUIRED, but the CRD leaves it optional. To enforce it, change DevConnectConnectionSpec.GitlabConfig in devconnectconnection_types.go from GitLabConfig to GitLabConfigWithRequired and run generate.sh again. DevConnectConnection is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
+    status: resolved
+    resolution: edited
+    note: enforced required field with // +required on .spec.gitlabConfig.authorizerCredential.userTokenSecretVersion
+  - kind: DevConnectConnection
+    group: developerconnect.cnrm.cloud.google.com
+    field: .spec.gitlabConfig.readAuthorizerCredential
+    reason: required-not-enforced
+    detail: The proto marks this field REQUIRED, but the CRD leaves it optional. To enforce it, change DevConnectConnectionSpec.GitlabConfig in devconnectconnection_types.go from GitLabConfig to GitLabConfigWithRequired and run generate.sh again. DevConnectConnection is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
+    status: resolved
+    resolution: edited
+    note: enforced required field with // +required on .spec.gitlabConfig.readAuthorizerCredential
+  - kind: DevConnectConnection
+    group: developerconnect.cnrm.cloud.google.com
+    field: .spec.gitlabConfig.readAuthorizerCredential.userTokenSecretVersion
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to secretmanager.googleapis.com/SecretVersion (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: edited
+    note: converted userTokenSecretVersion to UserTokenSecretVersionRef referencing SecretManagerSecretVersion
+  - kind: DevConnectConnection
+    group: developerconnect.cnrm.cloud.google.com
+    field: .spec.gitlabConfig.readAuthorizerCredential.userTokenSecretVersion
+    reason: required-not-enforced
+    detail: The proto marks this field REQUIRED, but the CRD leaves it optional. To enforce it, change DevConnectConnectionSpec.GitlabConfig in devconnectconnection_types.go from GitLabConfig to GitLabConfigWithRequired and run generate.sh again. DevConnectConnection is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
+    status: resolved
+    resolution: edited
+    note: enforced required field with // +required on .spec.gitlabConfig.readAuthorizerCredential.userTokenSecretVersion
+  - kind: DevConnectConnection
+    group: developerconnect.cnrm.cloud.google.com
+    field: .spec.gitlabConfig.webhookSecretSecretVersion
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to secretmanager.googleapis.com/SecretVersion (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: edited
+    note: converted webhookSecretSecretVersion to WebhookSecretSecretVersionRef referencing SecretManagerSecretVersion
+  - kind: DevConnectConnection
+    group: developerconnect.cnrm.cloud.google.com
+    field: .spec.gitlabConfig.webhookSecretSecretVersion
+    reason: required-not-enforced
+    detail: The proto marks this field REQUIRED, but the CRD leaves it optional. To enforce it, change DevConnectConnectionSpec.GitlabConfig in devconnectconnection_types.go from GitLabConfig to GitLabConfigWithRequired and run generate.sh again. DevConnectConnection is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
+    status: resolved
+    resolution: edited
+    note: enforced required field with // +required on .spec.gitlabConfig.webhookSecretSecretVersion
+  - kind: DevConnectConnection
+    group: developerconnect.cnrm.cloud.google.com
+    field: .spec.gitlabEnterpriseConfig.authorizerCredential
+    reason: required-not-enforced
+    detail: The proto marks this field REQUIRED, but the CRD leaves it optional. To enforce it, change DevConnectConnectionSpec.GitlabEnterpriseConfig in devconnectconnection_types.go from GitLabEnterpriseConfig to GitLabEnterpriseConfigWithRequired and run generate.sh again. DevConnectConnection is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
+    status: resolved
+    resolution: edited
+    note: enforced required field with // +required on .spec.gitlabEnterpriseConfig.authorizerCredential
+  - kind: DevConnectConnection
+    group: developerconnect.cnrm.cloud.google.com
+    field: .spec.gitlabEnterpriseConfig.authorizerCredential.userTokenSecretVersion
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to secretmanager.googleapis.com/SecretVersion (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: edited
+    note: converted userTokenSecretVersion to UserTokenSecretVersionRef referencing SecretManagerSecretVersion
+  - kind: DevConnectConnection
+    group: developerconnect.cnrm.cloud.google.com
+    field: .spec.gitlabEnterpriseConfig.authorizerCredential.userTokenSecretVersion
+    reason: required-not-enforced
+    detail: The proto marks this field REQUIRED, but the CRD leaves it optional. To enforce it, change DevConnectConnectionSpec.GitlabEnterpriseConfig in devconnectconnection_types.go from GitLabEnterpriseConfig to GitLabEnterpriseConfigWithRequired and run generate.sh again. DevConnectConnection is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
+    status: resolved
+    resolution: edited
+    note: enforced required field with // +required on .spec.gitlabEnterpriseConfig.authorizerCredential.userTokenSecretVersion
+  - kind: DevConnectConnection
+    group: developerconnect.cnrm.cloud.google.com
+    field: .spec.gitlabEnterpriseConfig.hostURI
+    reason: required-not-enforced
+    detail: The proto marks this field REQUIRED, but the CRD leaves it optional. To enforce it, change DevConnectConnectionSpec.GitlabEnterpriseConfig in devconnectconnection_types.go from GitLabEnterpriseConfig to GitLabEnterpriseConfigWithRequired and run generate.sh again. DevConnectConnection is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
+    status: resolved
+    resolution: edited
+    note: enforced required field with // +required on .spec.gitlabEnterpriseConfig.hostURI
+  - kind: DevConnectConnection
+    group: developerconnect.cnrm.cloud.google.com
+    field: .spec.gitlabEnterpriseConfig.readAuthorizerCredential
+    reason: required-not-enforced
+    detail: The proto marks this field REQUIRED, but the CRD leaves it optional. To enforce it, change DevConnectConnectionSpec.GitlabEnterpriseConfig in devconnectconnection_types.go from GitLabEnterpriseConfig to GitLabEnterpriseConfigWithRequired and run generate.sh again. DevConnectConnection is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
+    status: resolved
+    resolution: edited
+    note: enforced required field with // +required on .spec.gitlabEnterpriseConfig.readAuthorizerCredential
+  - kind: DevConnectConnection
+    group: developerconnect.cnrm.cloud.google.com
+    field: .spec.gitlabEnterpriseConfig.readAuthorizerCredential.userTokenSecretVersion
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to secretmanager.googleapis.com/SecretVersion (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: edited
+    note: converted userTokenSecretVersion to UserTokenSecretVersionRef referencing SecretManagerSecretVersion
+  - kind: DevConnectConnection
+    group: developerconnect.cnrm.cloud.google.com
+    field: .spec.gitlabEnterpriseConfig.readAuthorizerCredential.userTokenSecretVersion
+    reason: required-not-enforced
+    detail: The proto marks this field REQUIRED, but the CRD leaves it optional. To enforce it, change DevConnectConnectionSpec.GitlabEnterpriseConfig in devconnectconnection_types.go from GitLabEnterpriseConfig to GitLabEnterpriseConfigWithRequired and run generate.sh again. DevConnectConnection is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
+    status: resolved
+    resolution: edited
+    note: enforced required field with // +required on .spec.gitlabEnterpriseConfig.readAuthorizerCredential.userTokenSecretVersion
+  - kind: DevConnectConnection
+    group: developerconnect.cnrm.cloud.google.com
+    field: .spec.gitlabEnterpriseConfig.serviceDirectoryConfig.service
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to servicedirectory.googleapis.com/Service (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: edited
+    note: converted service to ServiceRef referencing ServiceDirectoryService
+  - kind: DevConnectConnection
+    group: developerconnect.cnrm.cloud.google.com
+    field: .spec.gitlabEnterpriseConfig.webhookSecretSecretVersion
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to secretmanager.googleapis.com/SecretVersion (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: edited
+    note: converted webhookSecretSecretVersion to WebhookSecretSecretVersionRef referencing SecretManagerSecretVersion
+  - kind: DevConnectConnection
+    group: developerconnect.cnrm.cloud.google.com
+    field: .spec.gitlabEnterpriseConfig.webhookSecretSecretVersion
+    reason: required-not-enforced
+    detail: The proto marks this field REQUIRED, but the CRD leaves it optional. To enforce it, change DevConnectConnectionSpec.GitlabEnterpriseConfig in devconnectconnection_types.go from GitLabEnterpriseConfig to GitLabEnterpriseConfigWithRequired and run generate.sh again. DevConnectConnection is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
+    status: resolved
+    resolution: edited
+    note: enforced required field with // +required on .spec.gitlabEnterpriseConfig.webhookSecretSecretVersion
+  - kind: DevConnectConnection
+    group: developerconnect.cnrm.cloud.google.com
+    field: .spec.location
+    reason: location-or-parent-ref
+    detail: parent.ProjectAndLocationRef in apis/common/parent, inlined, could replace projectRef and location; the CRD keeps the same keys
+    status: resolved
+    resolution: edited
+    note: replaced ProjectRef and Location with inlined *parent.ProjectAndLocationRef
   - kind: DeveloperConnectGitRepositoryLink
     group: developerconnect.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
-    status: open
+    status: resolved
+    resolution: accepted
+    note: triaged all findings; modelled parent as spec.parentRef (*DevConnectConnectionRef), moved etag to observedState, and removed unverified resource-docs link
   - kind: DeveloperConnectGitRepositoryLink
     group: developerconnect.cnrm.cloud.google.com
     reason: identity-root-unknown
     detail: pattern "projects/{project}/locations/{location}/connections/{connection}/gitRepositoryLinks/{git_repository_link}" contains ancestor segment(s) connections/{connection} with no matching reference or field on DeveloperConnectGitRepositoryLinkSpec
-    status: open
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*DevConnectConnectionRef); removed ProjectRef and Location
   - kind: DeveloperConnectGitRepositoryLink
     group: developerconnect.cnrm.cloud.google.com
     reason: parent-ref-not-modelled
     detail: the parent is projects/{project}/locations/{location}/connections/{connection}, and no ConnectionRef type exists to point at; add the parent resource first, then model this as a reference
-    status: open
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*DevConnectConnectionRef); removed ProjectRef and Location
   - kind: DeveloperConnectGitRepositoryLink
     group: developerconnect.cnrm.cloud.google.com
     reason: verify-resource-docs-link
     detail: 'none of these loaded as a page ending in /v1/projects.locations.connections.gitRepositoryLinks: https://docs.cloud.google.com/developer-connect/docs/overview/reference/rest/v1/projects.locations.connections.gitRepositoryLinks, https://docs.cloud.google.com/developer-connect/docs/reference/rest/v1/projects.locations.connections.gitRepositoryLinks'
-    status: open
+    status: resolved
+    resolution: edited
+    note: removed unverified resource-docs link and guess marker as no public REST reference page exists; service-docs points to valid documentation
   - kind: DeveloperConnectGitRepositoryLink
     group: developerconnect.cnrm.cloud.google.com
     field: .spec.etag
     reason: etag-in-spec
     detail: etag was generated in the Spec because the proto does not mark it OUTPUT_ONLY; confirm whether it belongs in status.observedState
-    status: open
+    status: resolved
+    resolution: edited
+    note: moved etag from Spec to ObservedState
   - kind: DeveloperConnectGitRepositoryLink
     group: developerconnect.cnrm.cloud.google.com
     field: .spec.location
     reason: location-or-parent-ref
     detail: the parent is projects/{project}/locations/{location}/connections/{connection}, which already names the location; a reference to it could replace location and the root reference
-    status: open
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*DevConnectConnectionRef); removed ProjectRef and Location

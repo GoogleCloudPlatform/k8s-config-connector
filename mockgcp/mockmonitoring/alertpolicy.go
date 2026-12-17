@@ -147,6 +147,12 @@ func (s *AlertPolicyService) UpdateAlertPolicy(ctx context.Context, req *pb.Upda
 			updated.Enabled = req.GetAlertPolicy().GetEnabled()
 		case "conditions":
 			updated.Conditions = req.GetAlertPolicy().GetConditions()
+			for _, condition := range updated.GetConditions() {
+				if condition.GetName() == "" {
+					conditionID := fmt.Sprintf("%d", rand.Int63())
+					condition.Name = fmt.Sprintf("projects/%s/alertPolicies/%s/conditions/%s", name.Project.ID, name.AlertPolicyName, conditionID)
+				}
+			}
 		case "documentation":
 			updated.Documentation = req.GetAlertPolicy().GetDocumentation()
 		case "combiner":

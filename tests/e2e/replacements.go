@@ -145,6 +145,8 @@ func (r *Replacements) placeholderForGCPResource(resource string, name string) s
 		return "${cachedContentID}"
 	case "nasJobs":
 		return "${nasJobID}"
+	case "trainingPipelines":
+		return "${trainingPipelineID}"
 	case "schedules":
 		return "${scheduleID}"
 	case "datasets":

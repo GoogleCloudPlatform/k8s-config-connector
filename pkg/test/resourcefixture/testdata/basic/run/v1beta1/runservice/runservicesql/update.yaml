@@ -33,4 +33,4 @@ spec:
       - image: "us-docker.pkg.dev/cloudrun/container/hello"
         volumeMounts:
           - name: "cloudsql"
-            mountPath: "/cloudsql-new-path"
+            mountPath: "/cloudsql"

@@ -39,27 +39,29 @@ COPY third_party/ third_party/
 COPY version/ version/
 COPY scripts/generate-third-party-licenses scripts/generate-third-party-licenses
 COPY scripts/resource-autogen scripts/resource-autogen
+ARG BUILD_ARCHES="amd64 arm64"
+ARG SKIP_EXTRA_BINS=0
+ARG SKIP_LICENSES=0
+
+# Ensure output directories exist even when a target arch or license generation is skipped.
+RUN mkdir -p linux_amd64 linux_arm64 THIRD_PARTY_NOTICES MIRRORED_LIBRARY_SOURCE
+
 # Build the binaries from source in parallel. Note: the "-s -w" flags strip the tables
 # needed for debuggers, but not the line numbers for panics, and -trimpath reduces binary size.
 RUN --mount=type=cache,target=/root/.cache/go-build \
     --mount=type=cache,target=/go/pkg/mod \
-    CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -p 4 -ldflags "-s -w -buildid=" -o linux_amd64/ \
-      github.com/GoogleCloudPlatform/k8s-config-connector/cmd/deletiondefender \
+    set -eu; \
+    PKGS="github.com/GoogleCloudPlatform/k8s-config-connector/cmd/deletiondefender \
       github.com/GoogleCloudPlatform/k8s-config-connector/cmd/webhook \
       github.com/GoogleCloudPlatform/k8s-config-connector/cmd/recorder \
       github.com/GoogleCloudPlatform/k8s-config-connector/cmd/unmanageddetector \
-      github.com/GoogleCloudPlatform/k8s-config-connector/cmd/manager \
-      github.com/GoogleCloudPlatform/k8s-config-connector/cmd/config-connector
-
-RUN --mount=type=cache,target=/root/.cache/go-build \
-    --mount=type=cache,target=/go/pkg/mod \
-    CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -p 4 -ldflags "-s -w -buildid=" -o linux_arm64/ \
-      github.com/GoogleCloudPlatform/k8s-config-connector/cmd/deletiondefender \
-      github.com/GoogleCloudPlatform/k8s-config-connector/cmd/webhook \
-      github.com/GoogleCloudPlatform/k8s-config-connector/cmd/recorder \
-      github.com/GoogleCloudPlatform/k8s-config-connector/cmd/unmanageddetector \
-      github.com/GoogleCloudPlatform/k8s-config-connector/cmd/manager \
-      github.com/GoogleCloudPlatform/k8s-config-connector/cmd/config-connector
+      github.com/GoogleCloudPlatform/k8s-config-connector/cmd/manager"; \
+    if [ "${SKIP_EXTRA_BINS}" != "1" ]; then \
+      PKGS="${PKGS} github.com/GoogleCloudPlatform/k8s-config-connector/cmd/config-connector"; \
+    fi; \
+    for arch in ${BUILD_ARCHES}; do \
+      CGO_ENABLED=0 GOOS=linux GOARCH="${arch}" go build -trimpath -p 4 -ldflags "-s -w -buildid=" -o "linux_${arch}/" ${PKGS}; \
+    done
 
 # Build the MultiClusterLease controller and the KRM syncer, used for multi-cluster
 # leader election, from the forks in third_party/github.com/gke-labs. Each fork is
@@ -71,17 +73,22 @@ RUN --mount=type=cache,target=/root/.cache/go-build \
 # manager binary.
 RUN --mount=type=cache,target=/root/.cache/go-build \
     --mount=type=cache,target=/go/pkg/mod \
-    for arch in amd64 arm64; do \
-      GOWORK=off GOTOOLCHAIN=local CGO_ENABLED=0 GOOS=linux GOARCH=${arch} \
-        go build -C third_party/github.com/gke-labs/multicluster-leader-election \
-        -trimpath -ldflags "-s -w -buildid=" -o "${PWD}/linux_${arch}/multiclusterlease" ./cmd/manager && \
-      GOWORK=off GOTOOLCHAIN=local CGO_ENABLED=0 GOOS=linux GOARCH=${arch} \
-        go build -C third_party/github.com/gke-labs/kube-etl/syncer \
-        -trimpath -ldflags "-s -w -buildid=" -o "${PWD}/linux_${arch}/krmsyncer" . || exit 1; \
-    done
+    set -eu; \
+    if [ "${SKIP_EXTRA_BINS}" != "1" ]; then \
+      for arch in ${BUILD_ARCHES}; do \
+        GOWORK=off GOTOOLCHAIN=local CGO_ENABLED=0 GOOS=linux GOARCH="${arch}" \
+          go build -C third_party/github.com/gke-labs/multicluster-leader-election \
+          -trimpath -ldflags "-s -w -buildid=" -o "${PWD}/linux_${arch}/multiclusterlease" ./cmd/manager; \
+        GOWORK=off GOTOOLCHAIN=local CGO_ENABLED=0 GOOS=linux GOARCH="${arch}" \
+          go build -C third_party/github.com/gke-labs/kube-etl/syncer \
+          -trimpath -ldflags "-s -w -buildid=" -o "${PWD}/linux_${arch}/krmsyncer" .; \
+      done; \
+    fi
 
 RUN --mount=type=cache,target=/go/pkg/mod \
-    go run scripts/generate-third-party-licenses/main.go
+    if [ "${SKIP_LICENSES}" != "1" ]; then \
+      go run scripts/generate-third-party-licenses/main.go; \
+    fi
 
 FROM scratch AS artifacts
 COPY --from=builder /go/src/github.com/GoogleCloudPlatform/k8s-config-connector/linux_amd64 /go/src/github.com/GoogleCloudPlatform/k8s-config-connector/linux_amd64

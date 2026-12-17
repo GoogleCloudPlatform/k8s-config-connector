@@ -1,3 +1,4 @@
+# Phase: CREATE
 GET https://vmwareengine.googleapis.com/v1/projects/${projectId}/locations/global/vmwareEngineNetworks/vmwareenginenetwork-minimal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
@@ -94,15 +95,15 @@ X-Xss-Protection: 0
     "updateTime": "2024-04-01T12:34:56.123456Z",
     "vpcNetworks": [
       {
-        "network": "projects/b3e854f0b4bedfea6-tp/global/networks/${networkId}",
+        "network": "projects/${tenantProjectId}/global/networks/${networkId}",
         "type": "INTERNET"
       },
       {
-        "network": "projects/b3e854f0b4bedfea6-tp/global/networks/${networkId}",
+        "network": "projects/${tenantProjectId}/global/networks/${networkId}",
         "type": "INTRANET"
       },
       {
-        "network": "projects/b3e854f0b4bedfea6-tp/global/networks/${networkId}",
+        "network": "projects/${tenantProjectId}/global/networks/${networkId}",
         "type": "GOOGLE_CLOUD"
       }
     ]
@@ -591,6 +592,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: UPDATE
 GET https://vmwareengine.googleapis.com/v1/projects/${projectId}/locations/us-central1/networkPolicies/vmwareenginenetworkpolicy-minimal-${uniqueId}/externalAccessRules/vmwareengineexternalaccessrule-minimal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
@@ -746,6 +748,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: DELETE
 GET https://vmwareengine.googleapis.com/v1/projects/${projectId}/locations/us-central1/networkPolicies/vmwareenginenetworkpolicy-minimal-${uniqueId}/externalAccessRules/vmwareengineexternalaccessrule-minimal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
@@ -1209,15 +1212,15 @@ X-Xss-Protection: 0
   "updateTime": "2024-04-01T12:34:56.123456Z",
   "vpcNetworks": [
     {
-      "network": "projects/b3e854f0b4bedfea6-tp/global/networks/${networkId}",
+      "network": "projects/${tenantProjectId}/global/networks/${networkId}",
       "type": 2
     },
     {
-      "network": "projects/b3e854f0b4bedfea6-tp/global/networks/${networkId}",
+      "network": "projects/${tenantProjectId}/global/networks/${networkId}",
       "type": 1
     },
     {
-      "network": "projects/b3e854f0b4bedfea6-tp/global/networks/${networkId}",
+      "network": "projects/${tenantProjectId}/global/networks/${networkId}",
       "type": 3
     }
   ]

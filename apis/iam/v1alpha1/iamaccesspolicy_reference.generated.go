@@ -36,7 +36,7 @@ var _ refs.Ref = &IAMAccessPolicyRef{}
 // IAMAccessPolicyRef is a reference to a GCP IAMAccessPolicy resource.
 type IAMAccessPolicyRef struct {
 	// A reference to an externally managed IAMAccessPolicy resource.
-	// Should be in the format "organizations/{{organizationID}}/locations/{{location}}/accessPolicies/{{accessPolicyID}}".
+	// Should be in the format "projects/{{projectID}}/locations/{{location}}/accessPolicies/{{accessPolicyID}}".
 	External string `json:"external,omitempty"`
 
 	// The name of a IAMAccessPolicy resource.

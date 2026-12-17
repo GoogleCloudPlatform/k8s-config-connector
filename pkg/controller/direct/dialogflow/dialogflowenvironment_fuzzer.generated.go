@@ -19,13 +19,13 @@
 // +generated:fuzzer
 // krm.group: dialogflow.cnrm.cloud.google.com
 // krm.version: v1alpha1
-// proto.message: google.cloud.dialogflow.cx.v3.Environment
-// proto.service: google.cloud.dialogflow.cx.v3
+// proto.message: google.cloud.dialogflow.v2.Environment
+// proto.service: google.cloud.dialogflow.v2
 
 package dialogflow
 
 import (
-	pb "cloud.google.com/go/dialogflow/cx/apiv3/cxpb"
+	pb "cloud.google.com/go/dialogflow/apiv2/dialogflowpb"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/fuzztesting"
 )
 
@@ -40,27 +40,23 @@ func dialogflowEnvironmentFuzzer() fuzztesting.KRMFuzzer {
 	)
 
 	// Spec fields
+	f.SpecField(".agent_version")
 	f.SpecField(".description")
-	f.SpecField(".display_name")
-	f.SpecField(".test_cases_config")
-	f.SpecField(".version_configs")
-	f.SpecField(".webhook_config")
+	f.SpecField(".fulfillment")
+	f.SpecField(".text_to_speech_settings")
 
 	// Status fields
+	f.StatusField(".state")
 	f.StatusField(".update_time")
 
 	// Identity / Special fields
 	f.Unimplemented_Identity(".name")
 
 	// Unimplemented / Not Yet Triaged fields
-	f.Unimplemented_NotYetTriaged(".webhook_config.webhook_overrides[].generic_web_service.oauth_config.secret_version_for_client_secret")
-	f.Unimplemented_NotYetTriaged(".webhook_config.webhook_overrides[].generic_web_service.secret_version_for_username_password")
-	f.Unimplemented_NotYetTriaged(".webhook_config.webhook_overrides[].generic_web_service.secret_versions_for_request_headers")
-	f.Unimplemented_NotYetTriaged(".webhook_config.webhook_overrides[].generic_web_service.service_account_auth_config")
-	f.Unimplemented_NotYetTriaged(".webhook_config.webhook_overrides[].service_directory.generic_web_service.oauth_config.secret_version_for_client_secret")
-	f.Unimplemented_NotYetTriaged(".webhook_config.webhook_overrides[].service_directory.generic_web_service.secret_version_for_username_password")
-	f.Unimplemented_NotYetTriaged(".webhook_config.webhook_overrides[].service_directory.generic_web_service.secret_versions_for_request_headers")
-	f.Unimplemented_NotYetTriaged(".webhook_config.webhook_overrides[].service_directory.generic_web_service.service_account_auth_config")
+	f.Unimplemented_NotYetTriaged(".fulfillment.display_name")
+	f.Unimplemented_NotYetTriaged(".fulfillment.generic_web_service.is_cloud_function")
+	f.Unimplemented_NotYetTriaged(".fulfillment.name")
+	f.Unimplemented_NotYetTriaged(".text_to_speech_settings.synthesize_speech_configs")
 
 	return f
 }

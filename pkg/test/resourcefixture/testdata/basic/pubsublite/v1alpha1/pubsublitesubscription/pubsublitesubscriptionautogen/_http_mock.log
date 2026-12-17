@@ -1,6 +1,7 @@
+# Phase: CREATE
 GET https://us-central1-pubsublite.googleapis.com/v1/admin/projects/${projectId}/locations/us-central1-a/topics/pubsublitetopic${uniqueId}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 404 Not Found
 Content-Type: application/json; charset=UTF-8
@@ -24,7 +25,7 @@ X-Xss-Protection: 0
 
 POST https://us-central1-pubsublite.googleapis.com/v1/admin/projects/${projectId}/locations/us-central1-a/topics?alt=json&topicId=pubsublitetopic${uniqueId}
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 {
   "partitionConfig": {
@@ -67,7 +68,7 @@ X-Xss-Protection: 0
 
 GET https://us-central1-pubsublite.googleapis.com/v1/admin/projects/${projectId}/locations/us-central1-a/topics/pubsublitetopic${uniqueId}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -97,7 +98,7 @@ X-Xss-Protection: 0
 
 GET https://us-central1-pubsublite.googleapis.com/v1/admin/projects/${projectId}/locations/us-central1-a/subscriptions/pubsublitesubscription${uniqueId}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 404 Not Found
 Content-Type: application/json; charset=UTF-8
@@ -121,13 +122,13 @@ X-Xss-Protection: 0
 
 POST https://us-central1-pubsublite.googleapis.com/v1/admin/projects/${projectId}/locations/us-central1-a/subscriptions?alt=json&subscriptionId=pubsublitesubscription${uniqueId}
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 {
   "deliveryConfig": {
     "deliveryRequirement": "DELIVER_AFTER_STORED"
   },
-  "topic": "projects/${projectId}/locations/us-central1-a/topics/"
+  "topic": "projects/${projectId}/locations/us-central1-a/topics/pubsublitetopic${uniqueId}"
 }
 
 200 OK
@@ -145,14 +146,14 @@ X-Xss-Protection: 0
     "deliveryRequirement": "DELIVER_AFTER_STORED"
   },
   "name": "projects/${projectId}/locations/us-central1-a/subscriptions/pubsublitesubscription${uniqueId}",
-  "topic": "projects/${projectId}/locations/us-central1-a/topics/"
+  "topic": "projects/${projectId}/locations/us-central1-a/topics/pubsublitetopic${uniqueId}"
 }
 
 ---
 
 GET https://us-central1-pubsublite.googleapis.com/v1/admin/projects/${projectId}/locations/us-central1-a/subscriptions/pubsublitesubscription${uniqueId}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -169,14 +170,15 @@ X-Xss-Protection: 0
     "deliveryRequirement": "DELIVER_AFTER_STORED"
   },
   "name": "projects/${projectId}/locations/us-central1-a/subscriptions/pubsublitesubscription${uniqueId}",
-  "topic": "projects/${projectId}/locations/us-central1-a/topics/"
+  "topic": "projects/${projectId}/locations/us-central1-a/topics/pubsublitetopic${uniqueId}"
 }
 
 ---
 
+# Phase: DELETE
 DELETE https://us-central1-pubsublite.googleapis.com/v1/admin/projects/${projectId}/locations/us-central1-a/subscriptions/pubsublitesubscription${uniqueId}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -194,7 +196,7 @@ X-Xss-Protection: 0
 
 GET https://us-central1-pubsublite.googleapis.com/v1/admin/projects/${projectId}/locations/us-central1-a/topics/pubsublitetopic${uniqueId}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -224,7 +226,7 @@ X-Xss-Protection: 0
 
 DELETE https://us-central1-pubsublite.googleapis.com/v1/admin/projects/${projectId}/locations/us-central1-a/topics/pubsublitetopic${uniqueId}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8

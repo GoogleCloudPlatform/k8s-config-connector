@@ -1,0 +1,36 @@
+apiVersion: netapp.cnrm.cloud.google.com/v1alpha1
+kind: NetAppBackup
+metadata:
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 2
+  labels:
+    cnrm-test: "true"
+  name: netappbackup-maximal-${uniqueId}
+  namespace: ${uniqueId}
+spec:
+  description: Updated description for maximal NetAppBackup
+  labels:
+    backup-tier: premium
+    env: staging
+  parentRef:
+    name: netappbackup-dep-vault-${uniqueId}
+  sourceVolumeRef:
+    name: netappbackup-dep-vol-${uniqueId}
+status:
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  externalRef: projects/${projectId}/locations/us-central1/backupVaults/netappbackup-dep-vault-${uniqueId}/backups/netappbackup-maximal-${uniqueId}
+  observedGeneration: 2
+  observedState:
+    backupRegion: us-central1
+    backupType: MANUAL
+    createTime: "1970-01-01T00:00:00Z"
+    state: READY
+    volumeRegion: us-central1
+    volumeUsageBytes: 339968

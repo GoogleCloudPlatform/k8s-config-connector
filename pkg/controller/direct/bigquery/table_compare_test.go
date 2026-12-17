@@ -86,7 +86,6 @@ func TestPolicyTagsEqual(t *testing.T) {
 		})
 	}
 }
-
 func makeFullBigtableOptions() *bigquery.BigtableOptions {
 	return &bigquery.BigtableOptions{
 		IgnoreUnspecifiedColumnFamilies: true,
@@ -449,6 +448,77 @@ func TestBigtableOptionsEq(t *testing.T) {
 				}
 			} else if len(diff.Fields) != 0 {
 				t.Errorf("expected no diff fields when equal, got %+v", diff.Fields)
+			}
+		})
+	}
+}
+
+func TestExternalDataConfigurationEqual_DecimalTargetTypes(t *testing.T) {
+	tests := []struct {
+		name    string
+		actual  *bigquery.ExternalDataConfiguration
+		desired *bigquery.ExternalDataConfiguration
+		want    bool
+	}{
+		{
+			name:    "both nil",
+			actual:  nil,
+			desired: nil,
+			want:    true,
+		},
+		{
+			name:    "one nil, one non-nil",
+			actual:  &bigquery.ExternalDataConfiguration{DecimalTargetTypes: []string{"NUMERIC"}},
+			desired: nil,
+			want:    false,
+		},
+		{
+			name:    "both with nil DecimalTargetTypes",
+			actual:  &bigquery.ExternalDataConfiguration{DecimalTargetTypes: nil},
+			desired: &bigquery.ExternalDataConfiguration{DecimalTargetTypes: nil},
+			want:    true,
+		},
+		{
+			name:    "nil vs empty DecimalTargetTypes",
+			actual:  &bigquery.ExternalDataConfiguration{DecimalTargetTypes: nil},
+			desired: &bigquery.ExternalDataConfiguration{DecimalTargetTypes: []string{}},
+			want:    false,
+		},
+		{
+			name:    "both empty DecimalTargetTypes",
+			actual:  &bigquery.ExternalDataConfiguration{DecimalTargetTypes: []string{}},
+			desired: &bigquery.ExternalDataConfiguration{DecimalTargetTypes: []string{}},
+			want:    true,
+		},
+		{
+			name:    "identical DecimalTargetTypes",
+			actual:  &bigquery.ExternalDataConfiguration{DecimalTargetTypes: []string{"NUMERIC", "BIGNUMERIC"}},
+			desired: &bigquery.ExternalDataConfiguration{DecimalTargetTypes: []string{"NUMERIC", "BIGNUMERIC"}},
+			want:    true,
+		},
+		{
+			name:    "different DecimalTargetTypes values",
+			actual:  &bigquery.ExternalDataConfiguration{DecimalTargetTypes: []string{"NUMERIC"}},
+			desired: &bigquery.ExternalDataConfiguration{DecimalTargetTypes: []string{"NUMERIC", "BIGNUMERIC"}},
+			want:    false,
+		},
+		{
+			name:    "reordered DecimalTargetTypes",
+			actual:  &bigquery.ExternalDataConfiguration{DecimalTargetTypes: []string{"NUMERIC", "BIGNUMERIC"}},
+			desired: &bigquery.ExternalDataConfiguration{DecimalTargetTypes: []string{"BIGNUMERIC", "NUMERIC"}},
+			want:    false,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			diff := &structuredreporting.Diff{}
+			got, err := externalDataConfigurationEqual(tt.actual, tt.desired, "external_data_configuration", diff)
+			if err != nil {
+				t.Fatalf("unexpected error: %v", err)
+			}
+			if got != tt.want {
+				t.Errorf("externalDataConfigurationEqual() = %v, want %v", got, tt.want)
 			}
 		})
 	}

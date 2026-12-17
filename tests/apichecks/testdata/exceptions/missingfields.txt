@@ -69,6 +69,7 @@
 [missing_field] crd=alloydbinstances.alloydb.cnrm.cloud.google.com version=v1beta1: field ".spec.gceZone" is not set in unstructured objects
 [missing_field] crd=alloydbinstances.alloydb.cnrm.cloud.google.com version=v1beta1: field ".spec.instanceType" is not set in unstructured objects
 [missing_field] crd=alloydbusers.alloydb.cnrm.cloud.google.com version=v1beta1: field ".spec.password.valueFrom.secretKeyRef" is not set; neither 'external' nor 'name' are set
+[missing_field] crd=apigatewayapis.apigateway.cnrm.cloud.google.com version=v1beta1: field ".spec.managedService" is not set in unstructured objects
 [missing_field] crd=apigeeorganizations.apigee.cnrm.cloud.google.com version=v1beta1: field ".spec.addonsConfig.advancedApiOpsConfig.enabled" is not set in unstructured objects
 [missing_field] crd=apigeeorganizations.apigee.cnrm.cloud.google.com version=v1beta1: field ".spec.addonsConfig.monetizationConfig.enabled" is not set in unstructured objects
 [missing_field] crd=apigeeorganizations.apigee.cnrm.cloud.google.com version=v1beta1: field ".spec.runtimeDatabaseEncryptionKeyRef" is not set; neither 'external' nor 'name' are set
@@ -1402,6 +1403,25 @@
 [missing_field] crd=dataprocautoscalingpolicies.dataproc.cnrm.cloud.google.com version=v1beta1: field ".spec.secondaryWorkerConfig.weight" is not set in unstructured objects
 [missing_field] crd=dataprocautoscalingpolicies.dataproc.cnrm.cloud.google.com version=v1beta1: field ".spec.workerConfig.minInstances" is not set in unstructured objects
 [missing_field] crd=dataprocautoscalingpolicies.dataproc.cnrm.cloud.google.com version=v1beta1: field ".spec.workerConfig.weight" is not set in unstructured objects
+[missing_field] crd=dataprocclusters.dataproc.cnrm.cloud.google.com version=v1beta1: field ".spec.config.auxiliaryNodeGroups[].nodeGroup.labels" is not set in unstructured objects
+[missing_field] crd=dataprocclusters.dataproc.cnrm.cloud.google.com version=v1beta1: field ".spec.config.auxiliaryNodeGroups[].nodeGroup.name" is not set in unstructured objects
+[missing_field] crd=dataprocclusters.dataproc.cnrm.cloud.google.com version=v1beta1: field ".spec.config.auxiliaryNodeGroups[].nodeGroup.nodeGroupConfig.accelerators[].acceleratorCount" is not set in unstructured objects
+[missing_field] crd=dataprocclusters.dataproc.cnrm.cloud.google.com version=v1beta1: field ".spec.config.auxiliaryNodeGroups[].nodeGroup.nodeGroupConfig.accelerators[].acceleratorTypeURI" is not set in unstructured objects
+[missing_field] crd=dataprocclusters.dataproc.cnrm.cloud.google.com version=v1beta1: field ".spec.config.auxiliaryNodeGroups[].nodeGroup.nodeGroupConfig.diskConfig.bootDiskProvisionedIops" is not set in unstructured objects
+[missing_field] crd=dataprocclusters.dataproc.cnrm.cloud.google.com version=v1beta1: field ".spec.config.auxiliaryNodeGroups[].nodeGroup.nodeGroupConfig.diskConfig.bootDiskProvisionedThroughput" is not set in unstructured objects
+[missing_field] crd=dataprocclusters.dataproc.cnrm.cloud.google.com version=v1beta1: field ".spec.config.auxiliaryNodeGroups[].nodeGroup.nodeGroupConfig.diskConfig.bootDiskSizeGB" is not set in unstructured objects
+[missing_field] crd=dataprocclusters.dataproc.cnrm.cloud.google.com version=v1beta1: field ".spec.config.auxiliaryNodeGroups[].nodeGroup.nodeGroupConfig.diskConfig.localSsdInterface" is not set in unstructured objects
+[missing_field] crd=dataprocclusters.dataproc.cnrm.cloud.google.com version=v1beta1: field ".spec.config.auxiliaryNodeGroups[].nodeGroup.nodeGroupConfig.diskConfig.numLocalSsds" is not set in unstructured objects
+[missing_field] crd=dataprocclusters.dataproc.cnrm.cloud.google.com version=v1beta1: field ".spec.config.auxiliaryNodeGroups[].nodeGroup.nodeGroupConfig.imageURI" is not set in unstructured objects
+[missing_field] crd=dataprocclusters.dataproc.cnrm.cloud.google.com version=v1beta1: field ".spec.config.auxiliaryNodeGroups[].nodeGroup.nodeGroupConfig.instanceFlexibilityPolicy.instanceSelectionList[].machineTypes[]" is not set in unstructured objects
+[missing_field] crd=dataprocclusters.dataproc.cnrm.cloud.google.com version=v1beta1: field ".spec.config.auxiliaryNodeGroups[].nodeGroup.nodeGroupConfig.instanceFlexibilityPolicy.instanceSelectionList[].rank" is not set in unstructured objects
+[missing_field] crd=dataprocclusters.dataproc.cnrm.cloud.google.com version=v1beta1: field ".spec.config.auxiliaryNodeGroups[].nodeGroup.nodeGroupConfig.instanceFlexibilityPolicy.provisioningModelMix.standardCapacityBase" is not set in unstructured objects
+[missing_field] crd=dataprocclusters.dataproc.cnrm.cloud.google.com version=v1beta1: field ".spec.config.auxiliaryNodeGroups[].nodeGroup.nodeGroupConfig.instanceFlexibilityPolicy.provisioningModelMix.standardCapacityPercentAboveBase" is not set in unstructured objects
+[missing_field] crd=dataprocclusters.dataproc.cnrm.cloud.google.com version=v1beta1: field ".spec.config.auxiliaryNodeGroups[].nodeGroup.nodeGroupConfig.minCPUPlatform" is not set in unstructured objects
+[missing_field] crd=dataprocclusters.dataproc.cnrm.cloud.google.com version=v1beta1: field ".spec.config.auxiliaryNodeGroups[].nodeGroup.nodeGroupConfig.minNumInstances" is not set in unstructured objects
+[missing_field] crd=dataprocclusters.dataproc.cnrm.cloud.google.com version=v1beta1: field ".spec.config.auxiliaryNodeGroups[].nodeGroup.nodeGroupConfig.preemptibility" is not set in unstructured objects
+[missing_field] crd=dataprocclusters.dataproc.cnrm.cloud.google.com version=v1beta1: field ".spec.config.auxiliaryNodeGroups[].nodeGroup.nodeGroupConfig.startupConfig.requiredRegistrationFraction" is not set in unstructured objects
+[missing_field] crd=dataprocclusters.dataproc.cnrm.cloud.google.com version=v1beta1: field ".spec.config.auxiliaryNodeGroups[].nodeGroup.nodeGroupConfig.startupConfig.requiredRegistrationTimeout" is not set in unstructured objects
 [missing_field] crd=dataprocclusters.dataproc.cnrm.cloud.google.com version=v1beta1: field ".spec.config.dataprocMetricConfig.metrics[].metricOverrides[]" is not set in unstructured objects
 [missing_field] crd=dataprocclusters.dataproc.cnrm.cloud.google.com version=v1beta1: field ".spec.config.dataprocMetricConfig.metrics[].metricSource" is not set in unstructured objects
 [missing_field] crd=dataprocclusters.dataproc.cnrm.cloud.google.com version=v1beta1: field ".spec.config.encryptionConfig.gcePdKmsKeyRef" is not set; neither 'external' nor 'name' are set
@@ -3228,7 +3248,6 @@
 [missing_field] crd=runservices.run.cnrm.cloud.google.com version=v1beta1: field ".spec.template.containers[].livenessProbe.timeoutSeconds" is not set in unstructured objects
 [missing_field] crd=runservices.run.cnrm.cloud.google.com version=v1beta1: field ".spec.template.containers[].ports[].name" is not set in unstructured objects
 [missing_field] crd=runservices.run.cnrm.cloud.google.com version=v1beta1: field ".spec.template.containers[].resources.cpuIdle" is not set in unstructured objects
-[missing_field] crd=runservices.run.cnrm.cloud.google.com version=v1beta1: field ".spec.template.containers[].resources.limits" is not set in unstructured objects
 [missing_field] crd=runservices.run.cnrm.cloud.google.com version=v1beta1: field ".spec.template.containers[].resources.startupCpuBoost" is not set in unstructured objects
 [missing_field] crd=runservices.run.cnrm.cloud.google.com version=v1beta1: field ".spec.template.containers[].startupProbe.grpc.port" is not set in unstructured objects
 [missing_field] crd=runservices.run.cnrm.cloud.google.com version=v1beta1: field ".spec.template.containers[].startupProbe.grpc.service" is not set in unstructured objects
@@ -3237,7 +3256,6 @@
 [missing_field] crd=runservices.run.cnrm.cloud.google.com version=v1beta1: field ".spec.template.containers[].startupProbe.httpGet.path" is not set in unstructured objects
 [missing_field] crd=runservices.run.cnrm.cloud.google.com version=v1beta1: field ".spec.template.containers[].startupProbe.httpGet.port" is not set in unstructured objects
 [missing_field] crd=runservices.run.cnrm.cloud.google.com version=v1beta1: field ".spec.template.containers[].workingDir" is not set in unstructured objects
-[missing_field] crd=runservices.run.cnrm.cloud.google.com version=v1beta1: field ".spec.template.executionEnvironment" is not set in unstructured objects
 [missing_field] crd=runservices.run.cnrm.cloud.google.com version=v1beta1: field ".spec.template.labels" is not set in unstructured objects
 [missing_field] crd=runservices.run.cnrm.cloud.google.com version=v1beta1: field ".spec.template.maxInstanceRequestConcurrency" is not set in unstructured objects
 [missing_field] crd=runservices.run.cnrm.cloud.google.com version=v1beta1: field ".spec.template.revision" is not set in unstructured objects
@@ -3311,6 +3329,7 @@
 [missing_field] crd=storagebuckets.storage.cnrm.cloud.google.com version=v1beta1: field ".spec.requesterPays" is not set in unstructured objects
 [missing_field] crd=storagebuckets.storage.cnrm.cloud.google.com version=v1beta1: field ".spec.retentionPolicy.isLocked" is not set in unstructured objects
 [missing_field] crd=storagebuckets.storage.cnrm.cloud.google.com version=v1beta1: field ".spec.retentionPolicy.retentionPeriod" is not set in unstructured objects
+[missing_field] crd=storagebuckets.storage.cnrm.cloud.google.com version=v1beta1: field ".spec.storageClass" is not set in unstructured objects
 [missing_field] crd=storagebuckets.storage.cnrm.cloud.google.com version=v1beta1: field ".spec.website.mainPageSuffix" is not set in unstructured objects
 [missing_field] crd=storagebuckets.storage.cnrm.cloud.google.com version=v1beta1: field ".spec.website.notFoundPage" is not set in unstructured objects
 [missing_field] crd=storagedefaultobjectaccesscontrols.storage.cnrm.cloud.google.com version=v1beta1: field ".spec.object" is not set in unstructured objects

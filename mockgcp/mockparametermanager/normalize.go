@@ -15,12 +15,17 @@
 package mockparametermanager
 
 import (
+	"strings"
+
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockgcpregistry"
 )
 
 var _ mockgcpregistry.SupportsNormalization = &MockService{}
 
 func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.NormalizingVisitor) {
+	if !strings.Contains(url, "parametermanager.") {
+		return
+	}
 	// ParameterManagerParameter
 	replacements.ReplacePath(".policyMember.iamPolicyUidPrincipal", "principal://parametermanager.googleapis.com/projects/${projectNumber}/uid/locations/global/parameters/${uniqueId}")
 	replacements.ReplacePath(".status.observedState.policyMember.iamPolicyUidPrincipal", "principal://parametermanager.googleapis.com/projects/${projectNumber}/uid/locations/global/parameters/${uniqueId}")

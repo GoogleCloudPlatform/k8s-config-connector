@@ -1,0 +1,28 @@
+apiVersion: iam.cnrm.cloud.google.com/v1alpha1
+kind: IAMAccessPolicy
+metadata:
+  name: iamaccesspolicy-max-${uniqueId}
+spec:
+  projectRef:
+    external: projects/${projectId}
+  location: global
+  displayName: Updated Maximal Access Policy ${uniqueId}
+  annotations:
+    example.com/annotation: updated-annotation
+  details:
+    rules:
+      - description: Updated rule description ${uniqueId}
+        effect: DENY
+        principals:
+          - principalSet://goog/public:all
+        excludedPrincipals:
+          - principal://iam.googleapis.com/projects/-/serviceAccounts/iamsa2-${uniqueId}@${projectId}.iam.gserviceaccount.com
+        operation:
+          permissions:
+            - eventarc.googleapis.com/messageBuses.publish
+          excludedPermissions: []
+        conditions:
+          eventarc.googleapis.com:
+            expression: "!false"
+            title: Updated Message Bus Condition
+            description: Updated condition for message bus

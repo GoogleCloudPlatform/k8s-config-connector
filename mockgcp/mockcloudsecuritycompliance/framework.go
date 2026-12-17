@@ -56,6 +56,24 @@ func (s *configServer) CreateFramework(ctx context.Context, req *pb.CreateFramew
 
 	obj := proto.Clone(req.GetFramework()).(*pb.Framework)
 	obj.Name = fqn
+	obj.MajorRevisionId = 1
+	obj.Type = pb.Framework_CUSTOM
+	obj.SupportedCloudProviders = []pb.CloudProvider{pb.CloudProvider_GCP}
+	obj.SupportedTargetResourceTypes = []pb.TargetResourceType{
+		pb.TargetResourceType_TARGET_RESOURCE_CRM_TYPE_ORG,
+		pb.TargetResourceType_TARGET_RESOURCE_CRM_TYPE_PROJECT,
+		pb.TargetResourceType_TARGET_RESOURCE_CRM_TYPE_FOLDER,
+	}
+	hasCustomFramework := false
+	for _, c := range obj.Category {
+		if c == pb.FrameworkCategory_CUSTOM_FRAMEWORK {
+			hasCustomFramework = true
+			break
+		}
+	}
+	if !hasCustomFramework {
+		obj.Category = append(obj.Category, pb.FrameworkCategory_CUSTOM_FRAMEWORK)
+	}
 
 	if err := s.storage.Create(ctx, fqn, obj); err != nil {
 		return nil, err
@@ -78,10 +96,44 @@ func (s *configServer) UpdateFramework(ctx context.Context, req *pb.UpdateFramew
 		return nil, err
 	}
 
-	// Just update the storage with the new object
-	obj := proto.Clone(reqObj).(*pb.Framework)
+	obj := proto.Clone(existing).(*pb.Framework)
+	paths := req.GetUpdateMask().GetPaths()
+	if len(paths) == 0 {
+		obj = proto.Clone(reqObj).(*pb.Framework)
+		obj.Name = fqn
+	} else {
+		for _, path := range paths {
+			switch path {
+			case "displayName", "display_name":
+				obj.DisplayName = reqObj.GetDisplayName()
+			case "description":
+				obj.Description = reqObj.GetDescription()
+			case "category":
+				obj.Category = reqObj.GetCategory()
+			case "cloudControlDetails", "cloud_control_details":
+				obj.CloudControlDetails = reqObj.GetCloudControlDetails()
+			}
+		}
+	}
 
-	if err := s.storage.Update(ctx, fqn, obj); err != nil {
+	obj.MajorRevisionId = existing.GetMajorRevisionId() + 1
+	obj.Type = existing.GetType()
+	obj.SupportedCloudProviders = existing.GetSupportedCloudProviders()
+	obj.SupportedTargetResourceTypes = existing.GetSupportedTargetResourceTypes()
+
+	storedObj := proto.Clone(obj).(*pb.Framework)
+	hasCustomFramework := false
+	for _, c := range storedObj.Category {
+		if c == pb.FrameworkCategory_CUSTOM_FRAMEWORK {
+			hasCustomFramework = true
+			break
+		}
+	}
+	if !hasCustomFramework {
+		storedObj.Category = append(storedObj.Category, pb.FrameworkCategory_CUSTOM_FRAMEWORK)
+	}
+
+	if err := s.storage.Update(ctx, fqn, storedObj); err != nil {
 		return nil, err
 	}
 

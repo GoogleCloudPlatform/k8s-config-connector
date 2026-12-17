@@ -1,0 +1,12 @@
+- caisURL: //agentregistry.googleapis.com/projects/${projectId}/locations/global/skills/private-agentregistryskill-max-${uniqueId}
+  group: agentregistry.cnrm.cloud.google.com
+  kind: AgentRegistrySkill
+  name: agentregistryskill-max-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1
+- caisURL: //agentregistry.googleapis.com/projects/${projectId}/locations/global/skills/private-agentregistryskill-max-${uniqueId}/revisions/agentregistryskillrevision-maximal-${uniqueId}
+  group: agentregistry.cnrm.cloud.google.com
+  kind: AgentRegistrySkillRevision
+  name: agentregistryskillrevision-maximal-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1

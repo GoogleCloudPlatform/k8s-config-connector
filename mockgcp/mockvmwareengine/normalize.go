@@ -15,6 +15,7 @@
 package mockvmwareengine
 
 import (
+	"regexp"
 	"strings"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockgcpregistry"
@@ -22,10 +23,25 @@ import (
 
 var _ mockgcpregistry.SupportsNormalization = &MockService{}
 
+var (
+	reTenantProject         = regexp.MustCompile(`projects/([^/]+-tp)/global/networks/`)
+	reStateDetailsTimestamp = regexp.MustCompile(`^\[\d{4}-\d{2}-\d{2}T[^\]]+\]`)
+)
+
+func normalizeStateDetails(s string) string {
+	return reStateDetailsTimestamp.ReplaceAllString(s, "[2025-01-02T03:04:05.678-09:00]")
+}
+
 func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.NormalizingVisitor) {
 	if !strings.Contains(url, "vmwareengine.googleapis.com") {
 		return
 	}
+	replacements.TransformObject(".metadata", func(m map[string]any) {
+		if val, found := m["requestedCancellation"]; found && val == false {
+			delete(m, "requestedCancellation")
+		}
+	})
+
 	replacements.ReplacePath(".createTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".response.createTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".updateTime", mockgcpregistry.PlaceholderTimestamp)
@@ -42,7 +58,26 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 	// PrivateConnection peeringId
 	replacements.ReplacePath(".peeringId", "peering-55c50401-d392-4c50-94af-d4a1242f70ac")
 	replacements.ReplacePath(".response.peeringId", "peering-55c50401-d392-4c50-94af-d4a1242f70ac")
+
+	replacements.TransformString(".stateDetails", normalizeStateDetails)
+	replacements.TransformString(".response.stateDetails", normalizeStateDetails)
+	replacements.TransformString(".status.observedState.stateDetails", normalizeStateDetails)
 }
 
 func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcpregistry.NormalizingVisitor) {
+	if !strings.Contains(event.URL(), "vmwareengine.googleapis.com") {
+		return
+	}
+	event.VisitResponseStringValues(func(path string, value string) {
+		if strings.HasSuffix(path, ".vpcNetworks[].network") {
+			if match := reTenantProject.FindStringSubmatch(value); len(match) > 1 {
+				replacements.ReplaceStringValue(match[1], "${tenantProjectId}")
+			}
+		}
+		if path == ".stateDetails" || path == ".response.stateDetails" {
+			if match := reStateDetailsTimestamp.FindString(value); match != "" && match != "[2025-01-02T03:04:05.678-09:00]" {
+				replacements.ReplaceStringValue(match, "[2025-01-02T03:04:05.678-09:00]")
+			}
+		}
+	})
 }

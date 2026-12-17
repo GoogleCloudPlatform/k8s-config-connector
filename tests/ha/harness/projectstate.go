@@ -24,6 +24,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -66,6 +67,8 @@ var listings = []struct {
 	{"subnets", []string{"compute", "networks", "subnets", "list", "--format=value(name,region.basename())"}},
 	{"firewall rules", []string{"compute", "firewall-rules", "list", "--format=value(name)"}},
 	{"routers", []string{"compute", "routers", "list", "--format=value(name,region.basename())"}},
+	{"VPN gateways", []string{"compute", "vpn-gateways", "list", "--format=value(name,region.basename())"}},
+	{"VPN tunnels", []string{"compute", "vpn-tunnels", "list", "--format=value(name,region.basename())"}},
 	{"addresses", []string{"compute", "addresses", "list", "--format=value(name,region.basename())"}},
 	{"instances", []string{"compute", "instances", "list", "--format=value(name,zone.basename())"}},
 	{"disks", []string{"compute", "disks", "list", "--format=value(name,zone.basename())"}},
@@ -105,8 +108,12 @@ type monitoringObject struct {
 
 // listMonitoring returns the objects of one Monitoring collection.
 func (e *Env) listMonitoring(ctx context.Context, urlFormat, field string) ([]monitoringObject, error) {
+	return e.listMonitoringFor(ctx, e.cfg.project, urlFormat, field)
+}
+
+func (e *Env) listMonitoringFor(ctx context.Context, project, urlFormat, field string) ([]monitoringObject, error) {
 	var answer map[string]json.RawMessage
-	url := fmt.Sprintf(urlFormat, e.cfg.project)
+	url := fmt.Sprintf(urlFormat, project)
 	if _, err := e.api(ctx, "GET", url, nil, &answer); err != nil {
 		return nil, err
 	}
@@ -122,21 +129,45 @@ func (e *Env) listMonitoring(ctx context.Context, urlFormat, field string) ([]mo
 	return objects, nil
 }
 
-// readProjectState lists what exists in the project.
+// readProjectState lists what exists in the primary project.
 func (e *Env) readProjectState(ctx context.Context) (*projectState, error) {
+	return e.readProjectStateFor(ctx, e.cfg.project)
+}
+
+// readProjectStateFor lists what exists in the given project.
+func (e *Env) readProjectStateFor(ctx context.Context, project string) (*projectState, error) {
 	state := &projectState{TakenAt: time.Now().UTC(), Resources: map[string][]string{}, Bindings: map[string]binding{}}
 
 	for _, l := range listings {
-		res, err := e.gcloud(ctx, append(l.args, "--project="+e.cfg.project)...)
+		res, err := e.gcloud(ctx, append(l.args, "--project="+project)...)
 		if err != nil {
-			return nil, fmt.Errorf("listing %s: %w", l.category, err)
+			return nil, fmt.Errorf("listing %s in %s: %w", l.category, project, err)
 		}
 		state.Resources[l.category] = nonEmptyLines(res.Stdout)
 	}
+	if slices.Contains(e.cfg.extraAPIs, "bigqueryconnection.googleapis.com") {
+		url := fmt.Sprintf("https://bigqueryconnection.googleapis.com/v1/projects/%s/locations/us/connections?pageSize=1000", project)
+		var resp struct {
+			Connections []struct {
+				Name         string `json:"name"`
+				FriendlyName string `json:"friendlyName"`
+				Description  string `json:"description"`
+			} `json:"connections"`
+		}
+		status, err := e.api(ctx, "GET", url, nil, &resp)
+		if err != nil && status != 404 {
+			return nil, fmt.Errorf("listing BigQuery connections in %s: %w", project, err)
+		}
+		var names []string
+		for _, conn := range resp.Connections {
+			names = append(names, conn.Name+" "+conn.FriendlyName+" "+conn.Description)
+		}
+		state.Resources["BigQuery connections"] = names
+	}
 	for _, m := range monitoredKinds {
-		objects, err := e.listMonitoring(ctx, m.url, m.field)
+		objects, err := e.listMonitoringFor(ctx, project, m.url, m.field)
 		if err != nil {
-			return nil, fmt.Errorf("listing %s: %w", m.category, err)
+			return nil, fmt.Errorf("listing %s in %s: %w", m.category, project, err)
 		}
 		names := []string{}
 		for _, o := range objects {
@@ -150,11 +181,11 @@ func (e *Env) readProjectState(ctx context.Context) (*projectState, error) {
 	// and never stored or logged.
 	res, err := e.gcloudCommand(ctx, command{
 		name:       "gcloud",
-		args:       []string{"projects", "get-iam-policy", e.cfg.project, "--format=json"},
+		args:       []string{"projects", "get-iam-policy", project, "--format=json"},
 		omitOutput: true,
 	})
 	if err != nil {
-		return nil, fmt.Errorf("reading the project's IAM policy: %w", err)
+		return nil, fmt.Errorf("reading %s IAM policy: %w", project, err)
 	}
 	var policy struct {
 		Bindings []struct {
@@ -163,14 +194,14 @@ func (e *Env) readProjectState(ctx context.Context) (*projectState, error) {
 		} `json:"bindings"`
 	}
 	if err := json.Unmarshal([]byte(res.Stdout), &policy); err != nil {
-		return nil, fmt.Errorf("reading the project's IAM policy: %w", err)
+		return nil, fmt.Errorf("reading %s IAM policy: %w", project, err)
 	}
 	for _, b := range policy.Bindings {
 		for _, member := range b.Members {
 			sum := sha256.Sum256([]byte(b.Role + " " + member))
 			state.Bindings[hex.EncodeToString(sum[:])] = binding{
 				Role:         b.Role,
-				ServiceAgent: e.isServiceAgent(member),
+				ServiceAgent: e.isServiceAgent(member, project),
 				OfRun:        isRunMember(member),
 				Deleted:      strings.HasPrefix(member, "deleted:"),
 			}
@@ -180,11 +211,15 @@ func (e *Env) readProjectState(ctx context.Context) (*projectState, error) {
 }
 
 // isServiceAgent reports whether an IAM member is one of Google's service agents for the project.
-func (e *Env) isServiceAgent(member string) bool {
-	return e.projectNumber != "" && strings.HasPrefix(member, "serviceAccount:service-"+e.projectNumber+"@")
+func (e *Env) isServiceAgent(member string, project ...string) bool {
+	pNum := e.projectNumber
+	if len(project) > 0 && project[0] != "" {
+		pNum = e.ProjectNumberFor(project[0])
+	}
+	return pNum != "" && strings.HasPrefix(member, "serviceAccount:service-"+pNum+"@")
 }
 
-var runMemberPattern = regexp.MustCompile(`serviceAccount:(kcc-ha-[a-z0-9]+-[ab]|` + leaseControllerGSA + `|` + syncerGSA + `)@`)
+var runMemberPattern = regexp.MustCompile(`serviceAccount:(kcc-ha-[a-z0-9]+-(?:a|b|hub)|` + leaseControllerGSA + `|` + syncerGSA + `)@`)
 
 // isRunMember reports whether an IAM member is a service account that an HA run creates.
 func isRunMember(member string) bool {
@@ -258,10 +293,15 @@ func compareStates(before, after *projectState) (differences, notes []string) {
 
 // leftovers returns what in a state of the project carries the names of this run.
 func (e *Env) leftovers(state *projectState) []string {
+	return e.leftoversFor(state, e.cfg.project)
+}
+
+// leftoversFor returns what in a state of the specific project carries the names of this run.
+func (e *Env) leftoversFor(state *projectState, project string) []string {
 	var found []string
 	fixed := map[string]bool{
-		leaseControllerGSA + "@" + e.cfg.project + ".iam.gserviceaccount.com": true,
-		syncerGSA + "@" + e.cfg.project + ".iam.gserviceaccount.com":          true,
+		leaseControllerGSA + "@" + project + ".iam.gserviceaccount.com": true,
+		syncerGSA + "@" + project + ".iam.gserviceaccount.com":          true,
 	}
 	for _, category := range sortedKeys(state.Resources) {
 		for _, name := range state.Resources[category] {
@@ -282,22 +322,34 @@ func (e *Env) leftovers(state *projectState) []string {
 	return found
 }
 
-func (e *Env) stateFile() string {
-	return filepath.Join(e.cfg.artifacts, "project-state-before-"+e.cfg.runID+".json")
+func (e *Env) stateFile(project ...string) string {
+	proj := e.cfg.project
+	if len(project) > 0 && project[0] != "" {
+		proj = project[0]
+	}
+	return filepath.Join(e.cfg.artifacts, "project-state-before-"+proj+"-"+e.cfg.runID+".json")
 }
 
-// saveState stores the state from before the run, for a teardown in a later invocation.
-func (e *Env) saveState(state *projectState) error {
+// saveState stores the state from before the run for the given project.
+func (e *Env) saveState(state *projectState, project ...string) error {
+	proj := e.cfg.project
+	if len(project) > 0 && project[0] != "" {
+		proj = project[0]
+	}
 	encoded, err := json.MarshalIndent(state, "", " ")
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(e.stateFile(), encoded, 0o600)
+	return os.WriteFile(e.stateFile(proj), encoded, 0o600)
 }
 
-// loadState returns the state from before the run, or nil when none was stored.
-func (e *Env) loadState() (*projectState, error) {
-	encoded, err := os.ReadFile(e.stateFile())
+// loadState returns the state from before the run for the given project, or nil when none was stored.
+func (e *Env) loadState(project ...string) (*projectState, error) {
+	proj := e.cfg.project
+	if len(project) > 0 && project[0] != "" {
+		proj = project[0]
+	}
+	encoded, err := os.ReadFile(e.stateFile(proj))
 	if errors.Is(err, os.ErrNotExist) {
 		return nil, nil
 	}

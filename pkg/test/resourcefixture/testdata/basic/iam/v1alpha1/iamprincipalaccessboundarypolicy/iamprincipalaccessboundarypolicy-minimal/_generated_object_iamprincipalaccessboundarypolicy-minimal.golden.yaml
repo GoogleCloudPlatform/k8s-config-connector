@@ -1,0 +1,36 @@
+apiVersion: iam.cnrm.cloud.google.com/v1alpha1
+kind: IAMPrincipalAccessBoundaryPolicy
+metadata:
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 2
+  labels:
+    cnrm-test: "true"
+  name: iampabpolicy-min-${uniqueId}
+  namespace: ${uniqueId}
+spec:
+  details:
+    rules:
+    - description: Updated test rule
+      effect: ALLOW
+      resources:
+      - //cloudresourcemanager.googleapis.com/projects/${projectId}
+  displayName: Updated PAB Policy ${uniqueId}
+  location: global
+  organizationRef:
+    external: organizations/${organizationID}
+status:
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  externalRef: organizations/${organizationID}/locations/global/principalAccessBoundaryPolicies/iampabpolicy-min-${uniqueId}
+  observedGeneration: 2
+  observedState:
+    createTime: "1970-01-01T00:00:00Z"
+    etag: abcdef123456
+    uid: 0123456789abcdef
+    updateTime: "1970-01-01T00:00:00Z"

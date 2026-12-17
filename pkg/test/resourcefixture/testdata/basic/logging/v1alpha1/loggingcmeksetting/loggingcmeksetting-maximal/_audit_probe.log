@@ -1,0 +1,10 @@
+GET https://logging.googleapis.com/v2/projects/${projectId}/cmekSettings?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "name": "projects/${projectId}/cmekSettings",
+  "serviceAccountId": "service-${projectNumber}@gcp-sa-logging.iam.gserviceaccount.com"
+}

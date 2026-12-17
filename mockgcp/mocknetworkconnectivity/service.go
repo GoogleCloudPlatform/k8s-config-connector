@@ -77,6 +77,9 @@ func (s *MockService) Register(grpcServer *grpc.Server) {
 	tokensServer := &serviceConnectionTokensServer{MockService: s}
 	pb.RegisterProjectsLocationsServiceConnectionTokensServerServer(grpcServer, tokensServer)
 	networkconnectivitypb.RegisterCrossNetworkAutomationServiceServer(grpcServer, tokensServer)
+
+	groupsServer := &groupsServer{MockService: s}
+	networkconnectivitypb.RegisterHubServiceServer(grpcServer, groupsServer)
 }
 
 func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (http.Handler, error) {

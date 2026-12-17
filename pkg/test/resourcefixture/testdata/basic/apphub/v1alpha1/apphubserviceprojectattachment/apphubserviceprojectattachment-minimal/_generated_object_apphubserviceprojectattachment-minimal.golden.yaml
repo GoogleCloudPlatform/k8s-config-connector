@@ -7,14 +7,14 @@ metadata:
   generation: 1
   labels:
     cnrm-test: "true"
-  name: apphubserviceprojectattachment-${uniqueId}
+  name: ${projectId}
   namespace: ${uniqueId}
 spec:
   location: global
   projectRef:
     external: ${projectId}
   serviceProjectRef:
-    name: proj-${uniqueId}
+    external: projects/${projectId}
 status:
   conditions:
   - lastTransitionTime: "1970-01-01T00:00:00Z"
@@ -22,7 +22,7 @@ status:
     reason: UpToDate
     status: "True"
     type: Ready
-  externalRef: projects/${projectId}/locations/global/serviceProjectAttachments/apphubserviceprojectattachment-${uniqueId}
+  externalRef: projects/${projectId}/locations/global/serviceProjectAttachments/${projectId}
   observedGeneration: 1
   observedState:
     createTime: "1970-01-01T00:00:00Z"

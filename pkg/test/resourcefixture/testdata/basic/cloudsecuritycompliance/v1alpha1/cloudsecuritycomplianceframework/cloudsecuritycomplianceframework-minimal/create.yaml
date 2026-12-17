@@ -20,3 +20,8 @@ spec:
   organizationRef:
     external: "organizations/${TEST_ORG_ID}"
   location: global
+  displayName: "Test Framework Mini ${uniqueId}"
+  cloudControlDetails:
+    - cloudControlRef:
+        name: csccontrol-${uniqueId}
+      majorRevisionID: 1

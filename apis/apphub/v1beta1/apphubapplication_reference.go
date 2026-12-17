@@ -22,11 +22,13 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/k8s"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
+	"k8s.io/apimachinery/pkg/runtime/schema"
 	"k8s.io/apimachinery/pkg/types"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 )
 
 var _ refsv1beta1.ExternalNormalizer = &ApplicationRef{}
+var _ refsv1beta1.Ref = &ApplicationRef{}
 
 // ApplicationRef is a reference to an AppHubApplication.
 type ApplicationRef struct {
@@ -39,6 +41,41 @@ type ApplicationRef struct {
 
 	// The namespace of an AppHubApplication resource.
 	Namespace string `json:"namespace,omitempty"`
+}
+
+func init() {
+	refsv1beta1.Register(&ApplicationRef{}, &AppHubApplication{})
+}
+
+func (r *ApplicationRef) GetGVK() schema.GroupVersionKind {
+	return AppHubApplicationGVK
+}
+
+func (r *ApplicationRef) GetNamespacedName() types.NamespacedName {
+	return types.NamespacedName{
+		Name:      r.Name,
+		Namespace: r.Namespace,
+	}
+}
+
+func (r *ApplicationRef) GetExternal() string {
+	return r.External
+}
+
+func (r *ApplicationRef) SetExternal(ref string) {
+	r.External = ref
+	r.Name = ""
+	r.Namespace = ""
+}
+
+func (r *ApplicationRef) ValidateExternal(ref string) error {
+	_, _, err := ParseApplicationExternal(ref)
+	return err
+}
+
+func (r *ApplicationRef) Normalize(ctx context.Context, reader client.Reader, defaultNamespace string) error {
+	_, err := r.NormalizedExternal(ctx, reader, defaultNamespace)
+	return err
 }
 
 // NormalizedExternal provision the "External" value for other resource that depends on AppHubApplication.
@@ -77,6 +114,6 @@ func (r *ApplicationRef) NormalizedExternal(ctx context.Context, reader client.R
 	if actualExternalRef == "" {
 		return "", k8s.NewReferenceNotReadyError(u.GroupVersionKind(), key)
 	}
-	r.External = actualExternalRef
+	r.SetExternal(actualExternalRef)
 	return r.External, nil
 }

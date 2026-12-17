@@ -308,6 +308,10 @@ spec:
                         description: Size of the disk attached to each node, specified
                           in GB. The smallest allowed disk size is 10GB.
                         type: integer
+                      diskType:
+                        description: Type of the disk attached to each node (e.g.
+                          'pd-standard', 'pd-ssd' or 'pd-balanced').
+                        type: string
                       imageType:
                         description: The default image type used by NAP once a new
                           node pool is being created.
@@ -877,6 +881,10 @@ spec:
                         exclusionOptions:
                           description: Maintenance exclusion related options.
                           properties:
+                            endTimeBehavior:
+                              description: 'The behavior of the exclusion end time.
+                                Valid value: UNTIL_END_OF_SUPPORT.'
+                              type: string
                             scope:
                               description: The scope of automatic upgrades to restrict
                                 in the exclusion window.
@@ -887,7 +895,6 @@ spec:
                         startTime:
                           type: string
                       required:
-                      - endTime
                       - exclusionName
                       - startTime
                       type: object

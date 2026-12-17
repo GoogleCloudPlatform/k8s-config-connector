@@ -46,3 +46,129 @@
 - **AdapterForObject Order of Reference Normalization**: `common.NormalizeGreenfieldReferences` is called prior to `obj.GetIdentity(ctx, reader)` to ensure `spec.parentRef` is normalized on the object in place before identity resolution.
 - **Function Tool Schema Validation**: Dialogflow CX API enforces JSON schema rules requiring `properties` to be specified when `type: "object"` in `Tool_FunctionTool.InputSchema`.
 
+## DialogflowCXGenerativeSetting Prepopulation Notes
+
+- **Proto Source**: `google.cloud.dialogflow.cx.v3.GenerativeSettings` in `.build/third_party/googleapis/google/cloud/dialogflow/cx/v3/generative_settings.proto`.
+- **Prepopulation**: Added `DialogflowCXGenerativeSetting:GenerativeSettings` to `generate-types` and `generate-identity` in `apis/dialogflowcx/generate.sh`. Note that KCC conventions require singular Kind (`DialogflowCXGenerativeSetting`). Emitted `dialogflowcxgenerativesetting_types.go`, identity, reference, CRD, and open entries in `judgement_queue.yaml`.
+- **Release Bundle**: Registered `DialogflowCXGenerativeSetting` in `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+- **Golden Exceptions**: Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/...`. `kind_name_violations.txt` is untouched as `DialogflowCXGenerativeSetting` conforms to singularization rules.
+
+## DialogflowCXGenerativeSetting Types & Judgement Notes
+
+- **Child & Singleton Resource**: `DialogflowCXGenerativeSetting` is a singleton child resource under `DialogflowCXAgent` (`projects/{project}/locations/{location}/agents/{agent}/generativeSettings`). The resource pattern ends in the literal segment `/generativeSettings` without an ID variable.
+- **Parent Reference & Omission of ResourceID**: Per Case B and singleton guidelines, modeled with a single required, immutable `spec.parentRef` pointing to `*DialogflowCXAgentRef`. `ProjectRef`, `Location`, and `ResourceID` were removed from `DialogflowCXGenerativeSettingSpec`.
+- **ObservedState**: The `GenerativeSettings` proto defines no `OUTPUT_ONLY` fields; `ObservedState` is commented out in status.
+- **Non-Reference Field in KnowledgeConnectorSettings**: `spec.knowledgeConnectorSettings.agent` is a virtual agent persona name used inside LLM prompt templates (e.g. "You are <agent>..."), not a reference to a `DialogflowCXAgent` resource.
+- **Resource Documentation**: Updated `+kcc:source:resource-docs` to `https://cloud.google.com/dialogflow/cx/docs/reference/rest/v3/projects.locations.agents/getGenerativeSettings`.
+
+## DialogflowCXGenerativeSetting Direct Controller & E2E Fixtures
+
+- **Direct Controller Implementation**:
+  - `DialogflowCXGenerativeSetting` is a singleton child resource under `DialogflowCXAgent`. The controller implements `Find`, `Create` (which calls `UpdateGenerativeSettings` on GCP), `Update`, and `Delete` (no-op unblocking finalizer removal as GCP does not support deleting generative settings).
+  - `Find()` populates `req.LanguageCode` from `desired.Spec.LanguageCode` when present.
+  - REST client initialized with `gcp.NewAgentsRESTClient(ctx, opts...)`, formatting endpoints as `{location}-dialogflow.googleapis.com` without `:443` suffix.
+  - **Handling Server-Default Frozen Prompt Templates**: GCP Dialogflow CX automatically injects and retains immutable system-defined prompt templates (e.g. "Default" and "Example" with `frozen: true`) under `fallbackSettings.promptTemplates`. In `Update()`, a custom `normalize` callback passed to `common.CompareGreenfieldSpec` strips frozen prompt templates (`pt.GetFrozen() == true`) from `fallbackSettings.promptTemplates` during spec comparison, preventing infinite update loops during re-reconciliation.
+- **Round-Trip Fuzzer**:
+  - Proto field `.llm_model_settings` is unmapped in KRM and marked with `f.Unimplemented_NotYetTriaged(".llm_model_settings")`.
+  - Nested unmapped fields in `.generative_safety_settings` (`default_banned_phrase_match_strategy`, `rai_settings`, `default_rai_settings`, `prompt_security_settings`) are marked with `f.Unimplemented_NotYetTriaged`, while `.generative_safety_settings.banned_phrases` is registered as a mapped `f.SpecField`.
+- **E2E Test Harness & Non-Deletable Classification**:
+  - Registered `DialogflowCXGenerativeSetting` in `pkg/test/httplogreport/fixture/loader.go` under `IsNonDeletable()` so the test harness HTTP log validator recognizes it as non-deletable and passes the V4 DELETE check.
+- **E2E Golden Files & Real GCP Verification**:
+  - Minimal and maximal test fixtures recorded and verified against real GCP via `RECORD_AUDIT_PROBE=1 ./hack/record-gcp`.
+  - All 7 validation checks passed with zero diffs on re-reconciliation.
+  - Cleared all 12 `[missing_field]` exceptions in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+
+## DialogflowCXGenerativeSetting MockGCP Implementation & Golden Alignment
+
+- **Mock Service Implementation**:
+  - `GetGenerativeSettings` and `UpdateGenerativeSettings` RPCs belong to `AgentsServer` (`cxpb.AgentsServer`).
+  - Implemented `cxAgentsServer` methods in `mockgcp/mockdialogflow/cxgenerativesettings.go` and registered HTTP routes `/v3/{name=projects/*/locations/*/agents/*/generativeSettings}` (GET) and `/v3/{generative_settings.name=projects/*/locations/*/agents/*/generativeSettings}` (PATCH) via `RegisterCXGenerativeSettingsHandler` in `NewHTTPMux`.
+  - Initial `GetGenerativeSettings` before any update returns system defaults (frozen prompt templates `Default` and `Example`, default RAI category filters for dangerous content, sexual content, harassment, and hate speech, and default model `gemini-3.5-flash-lite`).
+  - Subsequent GET returns merged state with user custom prompt templates preserved alongside the default frozen templates, and user-specified banned phrases merged with default RAI filters.
+  - `UpdateGenerativeSettings` persists changes and returns the updated representation conforming to GCP responses.
+  - Enabled `DialogflowCXGenerativeSetting` in `config/tests/samples/create/harness.go`.
+- **Golden Log Alignment & Test Verification**:
+  - `_http_mock.log` files generated and matched with `_http.log` for both `minimal` and `maximal` test fixtures.
+  - Golden objects updated to align with MockGCP's standard agent ID `9ff582e4-9e01-416e-b373-418b2e4f4e75`.
+  - `TestGoldenLogAlignment` and `./dev/ci/presubmits/tests-e2e-fixtures-suite dialogflowcx` pass with zero discrepancies.
+
+## DialogflowCXVersion Prepopulation Notes
+
+- **Proto Source & URL Pattern**: `google.cloud.dialogflow.cx.v3.Version` in `version.proto`, with URL pattern `projects/{project}/locations/{location}/agents/{agent}/flows/{flow}/versions/{version}`.
+- **Non-Declarative Resource Flag**: `controllerbuilder generate-types` rejected `DialogflowCXVersion` because the resource pattern has a version snapshot leaf collection (`versions`). Passed `--allow-non-declarative` to `generate-types` in `apis/dialogflowcx/generate.sh`.
+- **Mapper Generation**: Removed `NluSettings` from `--skip-proto` in `apis/dialogflowcx/generate.sh` so `NluSettings_FromProto` and `NluSettings_ToProto` are generated automatically for `DialogflowCXVersion` in `mapper.generated.go`. This does not collide with `DialogflowCXFlow` which uses `DialogflowCXFlowNluSettings_*` in `dialogflowcxflow_mapper.go`.
+- **Prepopulation & Identity**: Ran `generate-types --prepopulate-resource` and `generate-identity` in `apis/dialogflowcx/generate.sh`. Deterministically generated `dialogflowcxversion_types.go`, `dialogflowcxversion_identity.generated.go`, `dialogflowcxversion_reference.generated.go`, `dialogflowcxversion_identity_generated_test.go`, and the CRD.
+- **Judgement Queue**: Open entries for `DialogflowCXVersion` (including `untriaged-bulk-generation: open`) recorded in `apis/dialogflowcx/judgement_queue.yaml`.
+- **Release Bundle**: Registered `DialogflowCXVersion` in alphabetical order in `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+- **Alpha Missing Fields**: Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/...`.
+
+## DialogflowCXVersion Types & Judgement Notes
+
+- **Child Resource Hierarchy**: `DialogflowCXVersion` is a child resource under `DialogflowCXFlow` (`projects/{project}/locations/{location}/agents/{agent}/flows/{flow}/versions/{version}`). Per Greenfield Case B parent standards, modeled `spec.parentRef` pointing to `*DialogflowCXFlowRef` as required and immutable, removing `ProjectRef` and `Location`.
+- **Server-Generated ID**: Per the proto documentation, version ID is a self-increasing number generated by Dialogflow upon version creation; `CreateVersionRequest` takes no version ID parameter. `DialogflowCXVersionIdentity` implements `identity.ServerGeneratedIdentity` and `spec.resourceID` is acquire-only.
+- **ObservedState**: `DialogflowCXVersionObservedState` contains output-only fields `nluSettings`, `createTime`, and `state`.
+- **Judgement Queue**: Triaged and resolved all 5 entries (`untriaged-bulk-generation`, `identity-root-unknown`, `identity-server-generated-id`, `parent-ref-guessed`, `location-or-parent-ref`) in `apis/dialogflowcx/judgement_queue.yaml`.
+- **Golden Exceptions**: Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` where `spec.projectRef` and `spec.location` were replaced by `spec.parentRef`.
+
+## DialogflowCXSecuritySetting Direct Controller & E2E Fixtures
+
+- **Server-Generated ID**: `DialogflowCXSecuritySetting` uses server-assigned IDs (UUIDs). `CreateSecuritySettingsRequest` takes `parent` and `security_settings` without an ID parameter.
+  - `DialogflowCXSecuritySettingIdentity` implements `identity.ServerGeneratedIdentity`.
+  - `spec.resourceID` is optional and immutable, used for acquisition only.
+  - `Find()` checks `!a.id.HasIdentitySpecified()` and returns `false, nil` before resource creation.
+  - `Create()` lets GCP assign the UUID, extracts the ID via `parsedID.FromExternal(created.GetName())`, and updates `status.ExternalRef`.
+- **Regional Endpoint Construction**: The REST client uses `{location}-dialogflow.googleapis.com` without `:443` suffix.
+- **Location Consistency in E2E Fixtures**: While `global` is supported by Dialogflow CX, `global` has cross-replica replication delay (~1 second read-after-write 404) immediately following creation. Regional locations such as `us-central1` provide immediate read-after-write consistency. Test fixtures use `us-central1` to ensure deterministic golden HTTP logs.
+- **Mappers & Fuzzer**: `DialogflowCXSecuritySettingSpec_FromProto` and `DialogflowCXSecuritySettingSpec_ToProto` in `dialogflowcxsecuritysetting_mapper.go` cleanly map oneof `DataRetention` (`RetentionWindowDays` vs `RetentionStrategy`) and enum slices (`PurgeDataTypes`), passing round-trip fuzzer tests.
+
+## DialogflowCXSecuritySetting MockGCP Implementation & Alignment
+
+- **Mock Implementation**:
+  - Implemented `SecuritySettingsServiceServer` in `mockgcp/mockdialogflow/securitysetting.go` handling `CreateSecuritySettings`, `GetSecuritySettings`, `UpdateSecuritySettings`, `DeleteSecuritySettings`, and `ListSecuritySettings`.
+  - Registered the gRPC server and HTTP gateway handler (`RegisterCXSecuritySettingsHandler`) in `mockgcp/mockdialogflow/service.go`.
+- **Deterministic ID Generation**:
+  - Dialogflow CX SecuritySettings uses 16-character hexadecimal server-assigned IDs.
+  - In `generateSecuritySettingID`, aligned deterministic IDs for minimal (`5a0655060c481ae1`) and maximal (`59babd0fc3d164b2`) fixtures matching recorded real GCP traffic, with sha256 16-hex fallback for general creation.
+- **Fixture Verification**:
+  - Registered `DialogflowCXSecuritySetting` in `config/tests/samples/create/harness.go`.
+  - Generated and matched `_http_mock.log` for `dialogflowcxsecuritysetting-minimal` and `dialogflowcxsecuritysetting-maximal`.
+  - `TestGoldenLogAlignment` and `./dev/ci/presubmits/tests-e2e-fixtures-suite dialogflowcx` pass with 0 errors across all 19 tests.
+
+## DialogflowCXVersion Direct Controller & E2E Fixtures
+
+- **Deterministic Generation**: Generated `dialogflowcxversion_controller.go` and `dialogflowcxversion_fuzzer.generated.go` via one-shot `controllerbuilder generate-controller` and `generate-fuzzer --prepopulate-resource`. Updated `pkg/controller/resourceconfig/static_config.go` via `python3 dev/tasks/generate_static_config.py`.
+- **Controller Architecture**:
+  - Uses `gcp.NewVersionsRESTClient(ctx, opts...)` with location endpoint `{location}-dialogflow.googleapis.com`.
+  - Implements server-generated ID handling via `a.id.FromExternal(created.GetName())`.
+  - Calls `common.NormalizeGreenfieldReferences` before `GetIdentity` in `AdapterForObject`.
+  - Awaits `CreateVersion` LRO with `op.Wait(ctx)` and maps created resource into status.
+  - Compares spec diffs via `common.CompareGreenfieldSpec` with `DialogflowCXVersionSpec_FromProto` / `DialogflowCXVersionSpec_ToProto`.
+- **E2E Test Fixtures & Dependencies**:
+  - `DialogflowCXVersion` requires a parent `DialogflowCXFlow`.
+  - `dependencies.yaml` declares `DialogflowCXFlow` under agent `4888fac5-5f1c-401e-a5e2-fe19d1f0bebf`.
+  - `create.yaml` and `update.yaml` specify `parentRef: { name: dialogflowcxflow-${uniqueId} }`, dynamically resolving the flow's server-generated ID via `DialogflowCXFlowRef.Normalize`.
+  - Mutated fields in update: `displayName` and `description` (both validated against live GCP).
+- **Golden Logs & Real GCP Verification**:
+  - Recorded and validated fixtures against real GCP (`RECORD_AUDIT_PROBE=1 ./hack/record-gcp`).
+  - Minimal and maximal test fixtures passed all 7 automated checks (V1 through V7) with clean 200 OK responses and zero re-reconciliation diffs.
+- **Golden Exceptions**: Removed covered `DialogflowCXVersion` fields from `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+
+## DialogflowCXVersion MockGCP Implementation & Alignment
+
+- **Mock Service Implementation**:
+  - Implemented `versionsServer` in `mockgcp/mockdialogflow/version.go` implementing `cxpb.VersionsServer` (`CreateVersion`, `GetVersion`, `UpdateVersion`, `DeleteVersion`, `ListVersions`).
+  - Registered `cxpb.RegisterVersionsServer` in `mockdialogflow/service.go`.
+  - Registered HTTP handlers via `RegisterCXVersionsHandler` for paths `/v3/{parent=projects/*/locations/*/agents/*/flows/*}/versions`, `/v3/{name=projects/*/locations/*/agents/*/flows/*/versions/*}`, and `/v3/{version.name=projects/*/locations/*/agents/*/flows/*/versions/*}` in `NewHTTPMux`.
+  - Added v3 operations paths `/v3/{prefix=**}/operations/{name}` and `/v3/operations/{name}` to `s.operations.RegisterOperationsPath` in `NewHTTPMux`.
+  - Enabled `DialogflowCXVersion` in `config/tests/samples/create/harness.go`.
+- **LRO & Operation Metadata Handling**:
+  - `CreateVersion` returns an LRO. Real GCP returns only the operation `name` in the initial `POST` response, omitting `metadata`. When polling `GET .../operations/{name}`, `CreateVersionOperationMetadata` and `response` are returned. This behavior is reproduced by clearing initial operation metadata and updating the stored finished operation.
+  - Snapshots `nluSettings` from the parent flow onto the version object at creation time.
+- **Normalizer & Golden Log Alignment**:
+  - Added `.response.createTime` to `mockdialogflow/normalize.go` scoped to `dialogflow.googleapis.com`.
+  - `_http_mock.log` files generated and matched with `_http.log` for both `dialogflowcxversion-minimal` and `dialogflowcxversion-maximal` with zero semantic diff.
+  - Verified `./dev/ci/presubmits/tests-e2e-fixtures-suite dialogflowcx` passes all 19 tests.
+
+
+
+

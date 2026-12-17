@@ -1,6 +1,7 @@
+# Phase: CREATE
 POST https://cloudresourcemanager.googleapis.com/v1/projects/${projectId}:getIamPolicy?alt=json&prettyPrint=false
 Content-Type: application/json
-User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 {
   "options": {
@@ -26,7 +27,7 @@ X-Xss-Protection: 0
 
 POST https://cloudresourcemanager.googleapis.com/v1/projects/${projectId}:getIamPolicy?alt=json&prettyPrint=false
 Content-Type: application/json
-User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 {
   "options": {
@@ -50,9 +51,821 @@ X-Xss-Protection: 0
 
 ---
 
+GET https://cloudkms.googleapis.com/v1/projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "KeyRing projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId} not found.",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://cloudkms.googleapis.com/v1/projects/${projectId}/locations/us-central1/keyRings?alt=json&keyRingId=kmskeyring-${uniqueId}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "name": "projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}"
+}
+
+---
+
+GET https://cloudkms.googleapis.com/v1/projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "name": "projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}"
+}
+
+---
+
+GET https://cloudkms.googleapis.com/v1/projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-1-${uniqueId}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "CryptoKey projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-1-${uniqueId} not found.",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+GET https://cloudkms.googleapis.com/v1/projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-2-${uniqueId}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "CryptoKey projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-2-${uniqueId} not found.",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://cloudkms.googleapis.com/v1/projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys?alt=json&cryptoKeyId=kmscryptokey-1-${uniqueId}&skipInitialVersionCreation=false
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+{
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "purpose": "ENCRYPT_DECRYPT"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "destroyScheduledDuration": "2592000s",
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "name": "projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-1-${uniqueId}",
+  "primary": {
+    "algorithm": "GOOGLE_SYMMETRIC_ENCRYPTION",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "generateTime": "2024-04-01T12:34:56.123456Z",
+    "name": "projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-1-${uniqueId}/cryptoKeyVersions/1",
+    "protectionLevel": "SOFTWARE",
+    "state": "ENABLED"
+  },
+  "purpose": "ENCRYPT_DECRYPT",
+  "versionTemplate": {
+    "algorithm": "GOOGLE_SYMMETRIC_ENCRYPTION",
+    "protectionLevel": "SOFTWARE"
+  }
+}
+
+---
+
+GET https://cloudkms.googleapis.com/v1/projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-1-${uniqueId}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "destroyScheduledDuration": "2592000s",
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "name": "projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-1-${uniqueId}",
+  "primary": {
+    "algorithm": "GOOGLE_SYMMETRIC_ENCRYPTION",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "generateTime": "2024-04-01T12:34:56.123456Z",
+    "name": "projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-1-${uniqueId}/cryptoKeyVersions/1",
+    "protectionLevel": "SOFTWARE",
+    "state": "ENABLED"
+  },
+  "purpose": "ENCRYPT_DECRYPT",
+  "versionTemplate": {
+    "algorithm": "GOOGLE_SYMMETRIC_ENCRYPTION",
+    "protectionLevel": "SOFTWARE"
+  }
+}
+
+---
+
+POST https://cloudkms.googleapis.com/v1/projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys?alt=json&cryptoKeyId=kmscryptokey-2-${uniqueId}&skipInitialVersionCreation=false
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+{
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "purpose": "ENCRYPT_DECRYPT"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "destroyScheduledDuration": "2592000s",
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "name": "projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-2-${uniqueId}",
+  "primary": {
+    "algorithm": "GOOGLE_SYMMETRIC_ENCRYPTION",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "generateTime": "2024-04-01T12:34:56.123456Z",
+    "name": "projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-2-${uniqueId}/cryptoKeyVersions/1",
+    "protectionLevel": "SOFTWARE",
+    "state": "ENABLED"
+  },
+  "purpose": "ENCRYPT_DECRYPT",
+  "versionTemplate": {
+    "algorithm": "GOOGLE_SYMMETRIC_ENCRYPTION",
+    "protectionLevel": "SOFTWARE"
+  }
+}
+
+---
+
+GET https://cloudkms.googleapis.com/v1/projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-2-${uniqueId}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "destroyScheduledDuration": "2592000s",
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "name": "projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-2-${uniqueId}",
+  "primary": {
+    "algorithm": "GOOGLE_SYMMETRIC_ENCRYPTION",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "generateTime": "2024-04-01T12:34:56.123456Z",
+    "name": "projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-2-${uniqueId}/cryptoKeyVersions/1",
+    "protectionLevel": "SOFTWARE",
+    "state": "ENABLED"
+  },
+  "purpose": "ENCRYPT_DECRYPT",
+  "versionTemplate": {
+    "algorithm": "GOOGLE_SYMMETRIC_ENCRYPTION",
+    "protectionLevel": "SOFTWARE"
+  }
+}
+
+---
+
+GET https://cloudkms.googleapis.com/v1/projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-1-${uniqueId}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "destroyScheduledDuration": "2592000s",
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "name": "projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-1-${uniqueId}",
+  "primary": {
+    "algorithm": "GOOGLE_SYMMETRIC_ENCRYPTION",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "generateTime": "2024-04-01T12:34:56.123456Z",
+    "name": "projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-1-${uniqueId}/cryptoKeyVersions/1",
+    "protectionLevel": "SOFTWARE",
+    "state": "ENABLED"
+  },
+  "purpose": "ENCRYPT_DECRYPT",
+  "versionTemplate": {
+    "algorithm": "GOOGLE_SYMMETRIC_ENCRYPTION",
+    "protectionLevel": "SOFTWARE"
+  }
+}
+
+---
+
+GET https://cloudkms.googleapis.com/v1/projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-2-${uniqueId}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "destroyScheduledDuration": "2592000s",
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "name": "projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-2-${uniqueId}",
+  "primary": {
+    "algorithm": "GOOGLE_SYMMETRIC_ENCRYPTION",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "generateTime": "2024-04-01T12:34:56.123456Z",
+    "name": "projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-2-${uniqueId}/cryptoKeyVersions/1",
+    "protectionLevel": "SOFTWARE",
+    "state": "ENABLED"
+  },
+  "purpose": "ENCRYPT_DECRYPT",
+  "versionTemplate": {
+    "algorithm": "GOOGLE_SYMMETRIC_ENCRYPTION",
+    "protectionLevel": "SOFTWARE"
+  }
+}
+
+---
+
+GET https://run.googleapis.com/v2/projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "service \"projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}\" not found",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://run.googleapis.com/v2/projects/${projectId}/locations/us-central1/services?alt=json&serviceId=runservice-${uniqueId}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+{
+  "ingress": "INGRESS_TRAFFIC_ALL",
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "launchStage": "GA",
+  "template": {
+    "containers": [
+      {
+        "image": "gcr.io/cloudrun/hello"
+      }
+    ],
+    "encryptionKey": "projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-1-${uniqueId}"
+  }
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.run.v2.Service",
+    "conditions": [
+      {
+        "lastTransitionTime": "2025-01-01T00:00:00Z",
+        "state": "CONDITION_SUCCEEDED",
+        "type": "ConfigurationsReady"
+      },
+      {
+        "lastTransitionTime": "2025-01-01T00:00:00Z",
+        "state": "CONDITION_SUCCEEDED",
+        "type": "RoutesReady"
+      }
+    ],
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "creator": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
+    "etag": "abcdef0123A=",
+    "generation": "1",
+    "ingress": "INGRESS_TRAFFIC_ALL",
+    "labels": {
+      "cnrm-test": "true",
+      "managed-by-cnrm": "true"
+    },
+    "lastModifier": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
+    "latestCreatedRevision": "projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}/revisions/runservice-${uniqueId}-00001-abc",
+    "latestReadyRevision": "projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}/revisions/runservice-${uniqueId}-00001-abc",
+    "launchStage": "GA",
+    "name": "projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}",
+    "observedGeneration": "1",
+    "template": {
+      "containers": [
+        {
+          "image": "gcr.io/cloudrun/hello",
+          "ports": [
+            {
+              "containerPort": 8080,
+              "name": "http1"
+            }
+          ],
+          "resources": {
+            "cpuIdle": true,
+            "limits": {
+              "cpu": "1000m",
+              "memory": "512Mi"
+            }
+          },
+          "startupProbe": {
+            "failureThreshold": 1,
+            "periodSeconds": 240,
+            "tcpSocket": {
+              "port": 8080
+            },
+            "timeoutSeconds": 240
+          }
+        }
+      ],
+      "encryptionKey": "projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-1-${uniqueId}",
+      "encryptionKeyRevocationAction": "SHUTDOWN",
+      "maxInstanceRequestConcurrency": 80,
+      "serviceAccount": "${projectNumber}-compute@developer.gserviceaccount.com",
+      "timeout": "300s"
+    },
+    "terminalCondition": {
+      "lastTransitionTime": "2025-01-01T00:00:00Z",
+      "state": "CONDITION_SUCCEEDED",
+      "type": "Ready"
+    },
+    "traffic": [
+      {
+        "percent": 100,
+        "type": "TRAFFIC_TARGET_ALLOCATION_TYPE_LATEST"
+      }
+    ],
+    "trafficStatuses": [
+      {
+        "percent": 100,
+        "revision": "runservice-${uniqueId}-00001-abc",
+        "type": "TRAFFIC_TARGET_ALLOCATION_TYPE_LATEST"
+      }
+    ],
+    "updateTime": "2024-04-01T12:34:56.123456Z",
+    "uri": "https://runservice-${uniqueId}-abcdef1234-uc.a.run.app",
+    "urls": [
+      "https://runservice-${uniqueId}-${projectNumber}.us-central1.run.app",
+      "https://runservice-${uniqueId}-abcdef1234-uc.a.run.app"
+    ]
+  },
+  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}"
+}
+
+---
+
+GET https://run.googleapis.com/v2/projects/${projectId}/locations/us-central1/operations/${operationID}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.run.v2.Service",
+    "conditions": [
+      {
+        "lastTransitionTime": "2025-01-01T00:00:00Z",
+        "state": "CONDITION_SUCCEEDED",
+        "type": "ConfigurationsReady"
+      },
+      {
+        "lastTransitionTime": "2025-01-01T00:00:00Z",
+        "state": "CONDITION_SUCCEEDED",
+        "type": "RoutesReady"
+      }
+    ],
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "creator": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
+    "etag": "abcdef0123A=",
+    "generation": "1",
+    "ingress": "INGRESS_TRAFFIC_ALL",
+    "labels": {
+      "cnrm-test": "true",
+      "managed-by-cnrm": "true"
+    },
+    "lastModifier": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
+    "latestCreatedRevision": "projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}/revisions/runservice-${uniqueId}-00001-abc",
+    "latestReadyRevision": "projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}/revisions/runservice-${uniqueId}-00001-abc",
+    "launchStage": "GA",
+    "name": "projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}",
+    "observedGeneration": "1",
+    "template": {
+      "containers": [
+        {
+          "image": "gcr.io/cloudrun/hello",
+          "ports": [
+            {
+              "containerPort": 8080,
+              "name": "http1"
+            }
+          ],
+          "resources": {
+            "cpuIdle": true,
+            "limits": {
+              "cpu": "1000m",
+              "memory": "512Mi"
+            }
+          },
+          "startupProbe": {
+            "failureThreshold": 1,
+            "periodSeconds": 240,
+            "tcpSocket": {
+              "port": 8080
+            },
+            "timeoutSeconds": 240
+          }
+        }
+      ],
+      "encryptionKey": "projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-1-${uniqueId}",
+      "encryptionKeyRevocationAction": "SHUTDOWN",
+      "maxInstanceRequestConcurrency": 80,
+      "serviceAccount": "${projectNumber}-compute@developer.gserviceaccount.com",
+      "timeout": "300s"
+    },
+    "terminalCondition": {
+      "lastTransitionTime": "2025-01-01T00:00:00Z",
+      "state": "CONDITION_SUCCEEDED",
+      "type": "Ready"
+    },
+    "traffic": [
+      {
+        "percent": 100,
+        "type": "TRAFFIC_TARGET_ALLOCATION_TYPE_LATEST"
+      }
+    ],
+    "trafficStatuses": [
+      {
+        "percent": 100,
+        "revision": "runservice-${uniqueId}-00001-abc",
+        "type": "TRAFFIC_TARGET_ALLOCATION_TYPE_LATEST"
+      }
+    ],
+    "updateTime": "2024-04-01T12:34:56.123456Z",
+    "uri": "https://runservice-${uniqueId}-abcdef1234-uc.a.run.app",
+    "urls": [
+      "https://runservice-${uniqueId}-${projectNumber}.us-central1.run.app",
+      "https://runservice-${uniqueId}-abcdef1234-uc.a.run.app"
+    ]
+  },
+  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.cloud.run.v2.Service",
+    "conditions": [
+      {
+        "lastTransitionTime": "2025-01-01T00:00:00Z",
+        "state": "CONDITION_SUCCEEDED",
+        "type": "ConfigurationsReady"
+      },
+      {
+        "lastTransitionTime": "2025-01-01T00:00:00Z",
+        "state": "CONDITION_SUCCEEDED",
+        "type": "RoutesReady"
+      }
+    ],
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "creator": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
+    "etag": "abcdef0123A=",
+    "generation": "1",
+    "ingress": "INGRESS_TRAFFIC_ALL",
+    "labels": {
+      "cnrm-test": "true",
+      "managed-by-cnrm": "true"
+    },
+    "lastModifier": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
+    "latestCreatedRevision": "projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}/revisions/runservice-${uniqueId}-00001-abc",
+    "latestReadyRevision": "projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}/revisions/runservice-${uniqueId}-00001-abc",
+    "launchStage": "GA",
+    "name": "projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}",
+    "observedGeneration": "1",
+    "template": {
+      "containers": [
+        {
+          "image": "gcr.io/cloudrun/hello",
+          "ports": [
+            {
+              "containerPort": 8080,
+              "name": "http1"
+            }
+          ],
+          "resources": {
+            "cpuIdle": true,
+            "limits": {
+              "cpu": "1000m",
+              "memory": "512Mi"
+            }
+          },
+          "startupProbe": {
+            "failureThreshold": 1,
+            "periodSeconds": 240,
+            "tcpSocket": {
+              "port": 8080
+            },
+            "timeoutSeconds": 240
+          }
+        }
+      ],
+      "encryptionKey": "projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-1-${uniqueId}",
+      "encryptionKeyRevocationAction": "SHUTDOWN",
+      "maxInstanceRequestConcurrency": 80,
+      "serviceAccount": "${projectNumber}-compute@developer.gserviceaccount.com",
+      "timeout": "300s"
+    },
+    "terminalCondition": {
+      "lastTransitionTime": "2025-01-01T00:00:00Z",
+      "state": "CONDITION_SUCCEEDED",
+      "type": "Ready"
+    },
+    "traffic": [
+      {
+        "percent": 100,
+        "type": "TRAFFIC_TARGET_ALLOCATION_TYPE_LATEST"
+      }
+    ],
+    "trafficStatuses": [
+      {
+        "percent": 100,
+        "revision": "runservice-${uniqueId}-00001-abc",
+        "type": "TRAFFIC_TARGET_ALLOCATION_TYPE_LATEST"
+      }
+    ],
+    "uid": "111111111111111111111",
+    "updateTime": "2024-04-01T12:34:56.123456Z",
+    "uri": "https://runservice-${uniqueId}-abcdef1234-uc.a.run.app",
+    "urls": [
+      "https://runservice-${uniqueId}-${projectNumber}.us-central1.run.app",
+      "https://runservice-${uniqueId}-abcdef1234-uc.a.run.app"
+    ]
+  }
+}
+
+---
+
+GET https://run.googleapis.com/v2/projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "conditions": [
+    {
+      "lastTransitionTime": "2025-01-01T00:00:00Z",
+      "state": "CONDITION_SUCCEEDED",
+      "type": "ConfigurationsReady"
+    },
+    {
+      "lastTransitionTime": "2025-01-01T00:00:00Z",
+      "state": "CONDITION_SUCCEEDED",
+      "type": "RoutesReady"
+    }
+  ],
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "creator": "${creatorID}",
+  "etag": "abcdef0123A=",
+  "generation": "12345678901234",
+  "ingress": "INGRESS_TRAFFIC_ALL",
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "lastModifier": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
+  "latestCreatedRevision": "projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}/revisions/runservice-${uniqueId}-00001-abc",
+  "latestReadyRevision": "projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}/revisions/runservice-${uniqueId}-00001-abc",
+  "launchStage": "GA",
+  "name": "projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}",
+  "observedGeneration": "1",
+  "template": {
+    "containers": [
+      {
+        "image": "gcr.io/cloudrun/hello",
+        "ports": [
+          {
+            "containerPort": 8080,
+            "name": "http1"
+          }
+        ],
+        "resources": {
+          "cpuIdle": true,
+          "limits": {
+            "cpu": "1000m",
+            "memory": "512Mi"
+          }
+        },
+        "startupProbe": {
+          "failureThreshold": 1,
+          "periodSeconds": 240,
+          "tcpSocket": {
+            "port": 8080
+          },
+          "timeoutSeconds": 240
+        }
+      }
+    ],
+    "encryptionKey": "projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-1-${uniqueId}",
+    "encryptionKeyRevocationAction": "SHUTDOWN",
+    "maxInstanceRequestConcurrency": 80,
+    "serviceAccount": "${projectNumber}-compute@developer.gserviceaccount.com",
+    "timeout": "300s"
+  },
+  "terminalCondition": {
+    "lastTransitionTime": "2025-01-01T00:00:00Z",
+    "state": "CONDITION_SUCCEEDED",
+    "type": "Ready"
+  },
+  "traffic": [
+    {
+      "percent": 100,
+      "type": "TRAFFIC_TARGET_ALLOCATION_TYPE_LATEST"
+    }
+  ],
+  "trafficStatuses": [
+    {
+      "percent": 100,
+      "revision": "runservice-${uniqueId}-00001-abc",
+      "type": "TRAFFIC_TARGET_ALLOCATION_TYPE_LATEST"
+    }
+  ],
+  "uid": "111111111111111111111",
+  "updateTime": "2024-04-01T12:34:56.123456Z",
+  "uri": "https://runservice-${uniqueId}-abcdef1234-uc.a.run.app",
+  "urls": [
+    "https://runservice-${uniqueId}-${projectNumber}.us-central1.run.app",
+    "https://runservice-${uniqueId}-abcdef1234-uc.a.run.app"
+  ]
+}
+
+---
+
 POST https://cloudresourcemanager.googleapis.com/v1/projects/${projectId}:getIamPolicy?alt=json&prettyPrint=false
 Content-Type: application/json
-User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 {
   "options": {
@@ -78,7 +891,7 @@ X-Xss-Protection: 0
 
 POST https://cloudresourcemanager.googleapis.com/v1/projects/${projectId}:setIamPolicy?alt=json&prettyPrint=false
 Content-Type: application/json
-User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 {
   "policy": {
@@ -123,7 +936,7 @@ X-Xss-Protection: 0
 
 POST https://cloudresourcemanager.googleapis.com/v1/projects/${projectId}:getIamPolicy?alt=json&prettyPrint=false
 Content-Type: application/json
-User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 {
   "options": {
@@ -158,7 +971,7 @@ X-Xss-Protection: 0
 
 POST https://cloudresourcemanager.googleapis.com/v1/projects/${projectId}:getIamPolicy?alt=json&prettyPrint=false
 Content-Type: application/json
-User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 {
   "options": {
@@ -193,7 +1006,7 @@ X-Xss-Protection: 0
 
 POST https://cloudresourcemanager.googleapis.com/v1/projects/${projectId}:getIamPolicy?alt=json&prettyPrint=false
 Content-Type: application/json
-User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 {
   "options": {
@@ -228,7 +1041,7 @@ X-Xss-Protection: 0
 
 POST https://cloudresourcemanager.googleapis.com/v1/projects/${projectId}:getIamPolicy?alt=json&prettyPrint=false
 Content-Type: application/json
-User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 {
   "options": {
@@ -261,336 +1074,10 @@ X-Xss-Protection: 0
 
 ---
 
-GET https://cloudkms.googleapis.com/v1/projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}?alt=json
-Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
-
-404 Not Found
-Content-Type: application/json; charset=UTF-8
-Server: ESF
-Vary: Origin
-Vary: X-Origin
-Vary: Referer
-X-Content-Type-Options: nosniff
-X-Frame-Options: SAMEORIGIN
-X-Xss-Protection: 0
-
-{
-  "error": {
-    "code": 404,
-    "message": "KeyRing projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId} not found.",
-    "status": "NOT_FOUND"
-  }
-}
-
----
-
-POST https://cloudkms.googleapis.com/v1/projects/${projectId}/locations/us-central1/keyRings?alt=json&keyRingId=kmskeyring-${uniqueId}
-Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
-
-200 OK
-Content-Type: application/json; charset=UTF-8
-Server: ESF
-Vary: Origin
-Vary: X-Origin
-Vary: Referer
-X-Content-Type-Options: nosniff
-X-Frame-Options: SAMEORIGIN
-X-Xss-Protection: 0
-
-{
-  "createTime": "2024-04-01T12:34:56.123456Z",
-  "name": "projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}"
-}
-
----
-
-GET https://cloudkms.googleapis.com/v1/projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}?alt=json
-Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
-
-200 OK
-Content-Type: application/json; charset=UTF-8
-Server: ESF
-Vary: Origin
-Vary: X-Origin
-Vary: Referer
-X-Content-Type-Options: nosniff
-X-Frame-Options: SAMEORIGIN
-X-Xss-Protection: 0
-
-{
-  "createTime": "2024-04-01T12:34:56.123456Z",
-  "name": "projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}"
-}
-
----
-
-GET https://cloudkms.googleapis.com/v1/projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-1-${uniqueId}?alt=json
-Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
-
-404 Not Found
-Content-Type: application/json; charset=UTF-8
-Server: ESF
-Vary: Origin
-Vary: X-Origin
-Vary: Referer
-X-Content-Type-Options: nosniff
-X-Frame-Options: SAMEORIGIN
-X-Xss-Protection: 0
-
-{
-  "error": {
-    "code": 404,
-    "message": "CryptoKey projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-1-${uniqueId} not found.",
-    "status": "NOT_FOUND"
-  }
-}
-
----
-
-POST https://cloudkms.googleapis.com/v1/projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys?alt=json&cryptoKeyId=kmscryptokey-1-${uniqueId}&skipInitialVersionCreation=false
-Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
-
-{
-  "labels": {
-    "cnrm-test": "true",
-    "managed-by-cnrm": "true"
-  },
-  "purpose": "ENCRYPT_DECRYPT"
-}
-
-200 OK
-Content-Type: application/json; charset=UTF-8
-Server: ESF
-Vary: Origin
-Vary: X-Origin
-Vary: Referer
-X-Content-Type-Options: nosniff
-X-Frame-Options: SAMEORIGIN
-X-Xss-Protection: 0
-
-{
-  "createTime": "2024-04-01T12:34:56.123456Z",
-  "destroyScheduledDuration": "2592000s",
-  "labels": {
-    "cnrm-test": "true",
-    "managed-by-cnrm": "true"
-  },
-  "name": "projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-1-${uniqueId}",
-  "primary": {
-    "algorithm": "GOOGLE_SYMMETRIC_ENCRYPTION",
-    "createTime": "2024-04-01T12:34:56.123456Z",
-    "generateTime": "2024-04-01T12:34:56.123456Z",
-    "name": "projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-1-${uniqueId}/cryptoKeyVersions/1",
-    "protectionLevel": "SOFTWARE",
-    "state": "ENABLED"
-  },
-  "purpose": "ENCRYPT_DECRYPT",
-  "versionTemplate": {
-    "algorithm": "GOOGLE_SYMMETRIC_ENCRYPTION",
-    "protectionLevel": "SOFTWARE"
-  }
-}
-
----
-
-GET https://cloudkms.googleapis.com/v1/projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-1-${uniqueId}?alt=json
-Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
-
-200 OK
-Content-Type: application/json; charset=UTF-8
-Server: ESF
-Vary: Origin
-Vary: X-Origin
-Vary: Referer
-X-Content-Type-Options: nosniff
-X-Frame-Options: SAMEORIGIN
-X-Xss-Protection: 0
-
-{
-  "createTime": "2024-04-01T12:34:56.123456Z",
-  "destroyScheduledDuration": "2592000s",
-  "labels": {
-    "cnrm-test": "true",
-    "managed-by-cnrm": "true"
-  },
-  "name": "projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-1-${uniqueId}",
-  "primary": {
-    "algorithm": "GOOGLE_SYMMETRIC_ENCRYPTION",
-    "createTime": "2024-04-01T12:34:56.123456Z",
-    "generateTime": "2024-04-01T12:34:56.123456Z",
-    "name": "projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-1-${uniqueId}/cryptoKeyVersions/1",
-    "protectionLevel": "SOFTWARE",
-    "state": "ENABLED"
-  },
-  "purpose": "ENCRYPT_DECRYPT",
-  "versionTemplate": {
-    "algorithm": "GOOGLE_SYMMETRIC_ENCRYPTION",
-    "protectionLevel": "SOFTWARE"
-  }
-}
-
----
-
-GET https://cloudkms.googleapis.com/v1/projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-2-${uniqueId}?alt=json
-Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
-
-404 Not Found
-Content-Type: application/json; charset=UTF-8
-Server: ESF
-Vary: Origin
-Vary: X-Origin
-Vary: Referer
-X-Content-Type-Options: nosniff
-X-Frame-Options: SAMEORIGIN
-X-Xss-Protection: 0
-
-{
-  "error": {
-    "code": 404,
-    "message": "CryptoKey projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-2-${uniqueId} not found.",
-    "status": "NOT_FOUND"
-  }
-}
-
----
-
-POST https://cloudkms.googleapis.com/v1/projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys?alt=json&cryptoKeyId=kmscryptokey-2-${uniqueId}&skipInitialVersionCreation=false
-Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
-
-{
-  "labels": {
-    "cnrm-test": "true",
-    "managed-by-cnrm": "true"
-  },
-  "purpose": "ENCRYPT_DECRYPT"
-}
-
-200 OK
-Content-Type: application/json; charset=UTF-8
-Server: ESF
-Vary: Origin
-Vary: X-Origin
-Vary: Referer
-X-Content-Type-Options: nosniff
-X-Frame-Options: SAMEORIGIN
-X-Xss-Protection: 0
-
-{
-  "createTime": "2024-04-01T12:34:56.123456Z",
-  "destroyScheduledDuration": "2592000s",
-  "labels": {
-    "cnrm-test": "true",
-    "managed-by-cnrm": "true"
-  },
-  "name": "projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-2-${uniqueId}",
-  "primary": {
-    "algorithm": "GOOGLE_SYMMETRIC_ENCRYPTION",
-    "createTime": "2024-04-01T12:34:56.123456Z",
-    "generateTime": "2024-04-01T12:34:56.123456Z",
-    "name": "projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-2-${uniqueId}/cryptoKeyVersions/1",
-    "protectionLevel": "SOFTWARE",
-    "state": "ENABLED"
-  },
-  "purpose": "ENCRYPT_DECRYPT",
-  "versionTemplate": {
-    "algorithm": "GOOGLE_SYMMETRIC_ENCRYPTION",
-    "protectionLevel": "SOFTWARE"
-  }
-}
-
----
-
-GET https://cloudkms.googleapis.com/v1/projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-2-${uniqueId}?alt=json
-Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
-
-200 OK
-Content-Type: application/json; charset=UTF-8
-Server: ESF
-Vary: Origin
-Vary: X-Origin
-Vary: Referer
-X-Content-Type-Options: nosniff
-X-Frame-Options: SAMEORIGIN
-X-Xss-Protection: 0
-
-{
-  "createTime": "2024-04-01T12:34:56.123456Z",
-  "destroyScheduledDuration": "2592000s",
-  "labels": {
-    "cnrm-test": "true",
-    "managed-by-cnrm": "true"
-  },
-  "name": "projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-2-${uniqueId}",
-  "primary": {
-    "algorithm": "GOOGLE_SYMMETRIC_ENCRYPTION",
-    "createTime": "2024-04-01T12:34:56.123456Z",
-    "generateTime": "2024-04-01T12:34:56.123456Z",
-    "name": "projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-2-${uniqueId}/cryptoKeyVersions/1",
-    "protectionLevel": "SOFTWARE",
-    "state": "ENABLED"
-  },
-  "purpose": "ENCRYPT_DECRYPT",
-  "versionTemplate": {
-    "algorithm": "GOOGLE_SYMMETRIC_ENCRYPTION",
-    "protectionLevel": "SOFTWARE"
-  }
-}
-
----
-
+# Phase: UPDATE
 GET https://run.googleapis.com/v2/projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
-
-404 Not Found
-Content-Type: application/json; charset=UTF-8
-Server: ESF
-Vary: Origin
-Vary: X-Origin
-Vary: Referer
-X-Content-Type-Options: nosniff
-X-Frame-Options: SAMEORIGIN
-X-Xss-Protection: 0
-
-{
-  "error": {
-    "code": 404,
-    "message": "service \"projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}\" not found",
-    "status": "NOT_FOUND"
-  }
-}
-
----
-
-POST https://run.googleapis.com/v2/projects/${projectId}/locations/us-central1/services?alt=json&serviceId=runservice-${uniqueId}
-Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
-
-{
-  "ingress": "INGRESS_TRAFFIC_ALL",
-  "labels": {
-    "cnrm-test": "true",
-    "managed-by-cnrm": "true"
-  },
-  "launchStage": "GA",
-  "template": {
-    "containers": [
-      {
-        "image": "gcr.io/cloudrun/hello"
-      }
-    ],
-    "encryptionKey": "projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-1-${uniqueId}"
-  }
-}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -603,165 +1090,18 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "metadata": {
-    "@type": "type.googleapis.com/google.cloud.run.v2.Service",
-    "createTime": "2024-04-01T12:34:56.123456Z",
-    "creator": "test@google.com",
-    "etag": "abcdef0123A=",
-    "generation": "1",
-    "ingress": "INGRESS_TRAFFIC_ALL",
-    "labels": {
-      "cnrm-test": "true",
-      "managed-by-cnrm": "true"
-    },
-    "lastModifier": "test@google.com",
-    "launchStage": "GA",
-    "name": "projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}",
-    "template": {
-      "containers": [
-        {
-          "image": "gcr.io/cloudrun/hello",
-          "resources": {
-            "limits": {
-              "cpu": "1000m",
-              "memory": "512Mi"
-            }
-          }
-        }
-      ],
-      "encryptionKey": "projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-1-${uniqueId}",
-      "executionEnvironment": "EXECUTION_ENVIRONMENT_GEN2",
-      "maxInstanceRequestConcurrency": 80,
-      "serviceAccount": "${projectNumber}-compute@developer.gserviceaccount.com",
-      "timeout": "300s"
-    },
-    "terminalCondition": {
+  "conditions": [
+    {
       "lastTransitionTime": "2025-01-01T00:00:00Z",
       "state": "CONDITION_SUCCEEDED",
-      "type": "Ready"
+      "type": "ConfigurationsReady"
     },
-    "updateTime": "2024-04-01T12:34:56.123456Z"
-  },
-  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}"
-}
-
----
-
-GET https://run.googleapis.com/v2/projects/${projectId}/locations/us-central1/operations/${operationID}?alt=json
-Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
-
-200 OK
-Content-Type: application/json; charset=UTF-8
-Server: ESF
-Vary: Origin
-Vary: X-Origin
-Vary: Referer
-X-Content-Type-Options: nosniff
-X-Frame-Options: SAMEORIGIN
-X-Xss-Protection: 0
-
-{
-  "done": true,
-  "metadata": {
-    "@type": "type.googleapis.com/google.cloud.run.v2.Service",
-    "createTime": "2024-04-01T12:34:56.123456Z",
-    "creator": "test@google.com",
-    "etag": "abcdef0123A=",
-    "generation": "1",
-    "ingress": "INGRESS_TRAFFIC_ALL",
-    "labels": {
-      "cnrm-test": "true",
-      "managed-by-cnrm": "true"
-    },
-    "lastModifier": "test@google.com",
-    "launchStage": "GA",
-    "name": "projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}",
-    "template": {
-      "containers": [
-        {
-          "image": "gcr.io/cloudrun/hello",
-          "resources": {
-            "limits": {
-              "cpu": "1000m",
-              "memory": "512Mi"
-            }
-          }
-        }
-      ],
-      "encryptionKey": "projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-1-${uniqueId}",
-      "executionEnvironment": "EXECUTION_ENVIRONMENT_GEN2",
-      "maxInstanceRequestConcurrency": 80,
-      "serviceAccount": "${projectNumber}-compute@developer.gserviceaccount.com",
-      "timeout": "300s"
-    },
-    "terminalCondition": {
+    {
       "lastTransitionTime": "2025-01-01T00:00:00Z",
       "state": "CONDITION_SUCCEEDED",
-      "type": "Ready"
-    },
-    "updateTime": "2024-04-01T12:34:56.123456Z"
-  },
-  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}",
-  "response": {
-    "@type": "type.googleapis.com/google.cloud.run.v2.Service",
-    "createTime": "2024-04-01T12:34:56.123456Z",
-    "creator": "test@google.com",
-    "etag": "abcdef0123A=",
-    "generation": "1",
-    "ingress": "INGRESS_TRAFFIC_ALL",
-    "labels": {
-      "cnrm-test": "true",
-      "managed-by-cnrm": "true"
-    },
-    "lastModifier": "test@google.com",
-    "launchStage": "GA",
-    "name": "projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}",
-    "template": {
-      "containers": [
-        {
-          "image": "gcr.io/cloudrun/hello",
-          "resources": {
-            "limits": {
-              "cpu": "1000m",
-              "memory": "512Mi"
-            }
-          }
-        }
-      ],
-      "encryptionKey": "projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-1-${uniqueId}",
-      "executionEnvironment": "EXECUTION_ENVIRONMENT_GEN2",
-      "maxInstanceRequestConcurrency": 80,
-      "serviceAccount": "${projectNumber}-compute@developer.gserviceaccount.com",
-      "timeout": "300s"
-    },
-    "terminalCondition": {
-      "lastTransitionTime": "2025-01-01T00:00:00Z",
-      "state": "CONDITION_SUCCEEDED",
-      "type": "Ready"
-    },
-    "uid": "111111111111111111111",
-    "updateTime": "2024-04-01T12:34:56.123456Z"
-  }
-}
-
----
-
-GET https://run.googleapis.com/v2/projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}?alt=json
-Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
-
-200 OK
-Content-Type: application/json; charset=UTF-8
-Server: ESF
-Vary: Origin
-Vary: X-Origin
-Vary: Referer
-X-Content-Type-Options: nosniff
-X-Frame-Options: SAMEORIGIN
-X-Xss-Protection: 0
-
-{
+      "type": "RoutesReady"
+    }
+  ],
   "createTime": "2024-04-01T12:34:56.123456Z",
   "creator": "${creatorID}",
   "etag": "abcdef0123A=",
@@ -771,23 +1111,41 @@ X-Xss-Protection: 0
     "cnrm-test": "true",
     "managed-by-cnrm": "true"
   },
-  "lastModifier": "test@google.com",
+  "lastModifier": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
+  "latestCreatedRevision": "projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}/revisions/runservice-${uniqueId}-00001-abc",
+  "latestReadyRevision": "projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}/revisions/runservice-${uniqueId}-00001-abc",
   "launchStage": "GA",
   "name": "projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}",
+  "observedGeneration": "1",
   "template": {
     "containers": [
       {
         "image": "gcr.io/cloudrun/hello",
+        "ports": [
+          {
+            "containerPort": 8080,
+            "name": "http1"
+          }
+        ],
         "resources": {
+          "cpuIdle": true,
           "limits": {
             "cpu": "1000m",
             "memory": "512Mi"
           }
+        },
+        "startupProbe": {
+          "failureThreshold": 1,
+          "periodSeconds": 240,
+          "tcpSocket": {
+            "port": 8080
+          },
+          "timeoutSeconds": 240
         }
       }
     ],
     "encryptionKey": "projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-1-${uniqueId}",
-    "executionEnvironment": "EXECUTION_ENVIRONMENT_GEN2",
+    "encryptionKeyRevocationAction": "SHUTDOWN",
     "maxInstanceRequestConcurrency": 80,
     "serviceAccount": "${projectNumber}-compute@developer.gserviceaccount.com",
     "timeout": "300s"
@@ -797,15 +1155,33 @@ X-Xss-Protection: 0
     "state": "CONDITION_SUCCEEDED",
     "type": "Ready"
   },
+  "traffic": [
+    {
+      "percent": 100,
+      "type": "TRAFFIC_TARGET_ALLOCATION_TYPE_LATEST"
+    }
+  ],
+  "trafficStatuses": [
+    {
+      "percent": 100,
+      "revision": "runservice-${uniqueId}-00001-abc",
+      "type": "TRAFFIC_TARGET_ALLOCATION_TYPE_LATEST"
+    }
+  ],
   "uid": "111111111111111111111",
-  "updateTime": "2024-04-01T12:34:56.123456Z"
+  "updateTime": "2024-04-01T12:34:56.123456Z",
+  "uri": "https://runservice-${uniqueId}-abcdef1234-uc.a.run.app",
+  "urls": [
+    "https://runservice-${uniqueId}-${projectNumber}.us-central1.run.app",
+    "https://runservice-${uniqueId}-abcdef1234-uc.a.run.app"
+  ]
 }
 
 ---
 
 PATCH https://run.googleapis.com/v2/projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 {
   "ingress": "INGRESS_TRAFFIC_ALL",
@@ -818,20 +1194,42 @@ User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-confi
     "containers": [
       {
         "image": "gcr.io/cloudrun/hello",
+        "ports": [
+          {
+            "containerPort": 8080,
+            "name": "http1"
+          }
+        ],
         "resources": {
+          "cpuIdle": true,
           "limits": {
             "cpu": "1000m",
             "memory": "512Mi"
           }
+        },
+        "startupProbe": {
+          "failureThreshold": 1,
+          "grpc": null,
+          "httpGet": null,
+          "periodSeconds": 240,
+          "tcpSocket": {
+            "port": 8080
+          },
+          "timeoutSeconds": 240
         }
       }
     ],
     "encryptionKey": "projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-2-${uniqueId}",
-    "executionEnvironment": "EXECUTION_ENVIRONMENT_GEN2",
     "maxInstanceRequestConcurrency": 80,
     "serviceAccount": "${projectNumber}-compute@developer.gserviceaccount.com",
     "timeout": "300s"
-  }
+  },
+  "traffic": [
+    {
+      "percent": 100,
+      "type": "TRAFFIC_TARGET_ALLOCATION_TYPE_LATEST"
+    }
+  ]
 }
 
 200 OK
@@ -847,32 +1245,62 @@ X-Xss-Protection: 0
 {
   "metadata": {
     "@type": "type.googleapis.com/google.cloud.run.v2.Service",
+    "conditions": [
+      {
+        "lastTransitionTime": "2025-01-01T00:00:00Z",
+        "state": "CONDITION_SUCCEEDED",
+        "type": "ConfigurationsReady"
+      },
+      {
+        "lastTransitionTime": "2025-01-01T00:00:00Z",
+        "state": "CONDITION_SUCCEEDED",
+        "type": "RoutesReady"
+      }
+    ],
     "createTime": "2024-04-01T12:34:56.123456Z",
-    "creator": "test@google.com",
+    "creator": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
     "etag": "abcdef0123A=",
-    "generation": "1",
+    "generation": "2",
     "ingress": "INGRESS_TRAFFIC_ALL",
     "labels": {
       "cnrm-test": "true",
       "managed-by-cnrm": "true"
     },
-    "lastModifier": "test@google.com",
+    "lastModifier": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
+    "latestCreatedRevision": "projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}/revisions/runservice-${uniqueId}-00002-abc",
+    "latestReadyRevision": "projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}/revisions/runservice-${uniqueId}-00002-abc",
     "launchStage": "GA",
     "name": "projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}",
+    "observedGeneration": "2",
     "template": {
       "containers": [
         {
           "image": "gcr.io/cloudrun/hello",
+          "ports": [
+            {
+              "containerPort": 8080,
+              "name": "http1"
+            }
+          ],
           "resources": {
+            "cpuIdle": true,
             "limits": {
               "cpu": "1000m",
               "memory": "512Mi"
             }
+          },
+          "startupProbe": {
+            "failureThreshold": 1,
+            "periodSeconds": 240,
+            "tcpSocket": {
+              "port": 8080
+            },
+            "timeoutSeconds": 240
           }
         }
       ],
       "encryptionKey": "projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-2-${uniqueId}",
-      "executionEnvironment": "EXECUTION_ENVIRONMENT_GEN2",
+      "encryptionKeyRevocationAction": "SHUTDOWN",
       "maxInstanceRequestConcurrency": 80,
       "serviceAccount": "${projectNumber}-compute@developer.gserviceaccount.com",
       "timeout": "300s"
@@ -882,7 +1310,25 @@ X-Xss-Protection: 0
       "state": "CONDITION_SUCCEEDED",
       "type": "Ready"
     },
-    "updateTime": "2024-04-01T12:34:56.123456Z"
+    "traffic": [
+      {
+        "percent": 100,
+        "type": "TRAFFIC_TARGET_ALLOCATION_TYPE_LATEST"
+      }
+    ],
+    "trafficStatuses": [
+      {
+        "percent": 100,
+        "revision": "runservice-${uniqueId}-00002-abc",
+        "type": "TRAFFIC_TARGET_ALLOCATION_TYPE_LATEST"
+      }
+    ],
+    "updateTime": "2024-04-01T12:34:56.123456Z",
+    "uri": "https://runservice-${uniqueId}-abcdef1234-uc.a.run.app",
+    "urls": [
+      "https://runservice-${uniqueId}-${projectNumber}.us-central1.run.app",
+      "https://runservice-${uniqueId}-abcdef1234-uc.a.run.app"
+    ]
   },
   "name": "projects/${projectId}/locations/us-central1/operations/${operationID}"
 }
@@ -891,7 +1337,7 @@ X-Xss-Protection: 0
 
 GET https://run.googleapis.com/v2/projects/${projectId}/locations/us-central1/operations/${operationID}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -907,32 +1353,62 @@ X-Xss-Protection: 0
   "done": true,
   "metadata": {
     "@type": "type.googleapis.com/google.cloud.run.v2.Service",
+    "conditions": [
+      {
+        "lastTransitionTime": "2025-01-01T00:00:00Z",
+        "state": "CONDITION_SUCCEEDED",
+        "type": "ConfigurationsReady"
+      },
+      {
+        "lastTransitionTime": "2025-01-01T00:00:00Z",
+        "state": "CONDITION_SUCCEEDED",
+        "type": "RoutesReady"
+      }
+    ],
     "createTime": "2024-04-01T12:34:56.123456Z",
-    "creator": "test@google.com",
+    "creator": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
     "etag": "abcdef0123A=",
-    "generation": "1",
+    "generation": "2",
     "ingress": "INGRESS_TRAFFIC_ALL",
     "labels": {
       "cnrm-test": "true",
       "managed-by-cnrm": "true"
     },
-    "lastModifier": "test@google.com",
+    "lastModifier": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
+    "latestCreatedRevision": "projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}/revisions/runservice-${uniqueId}-00002-abc",
+    "latestReadyRevision": "projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}/revisions/runservice-${uniqueId}-00002-abc",
     "launchStage": "GA",
     "name": "projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}",
+    "observedGeneration": "2",
     "template": {
       "containers": [
         {
           "image": "gcr.io/cloudrun/hello",
+          "ports": [
+            {
+              "containerPort": 8080,
+              "name": "http1"
+            }
+          ],
           "resources": {
+            "cpuIdle": true,
             "limits": {
               "cpu": "1000m",
               "memory": "512Mi"
             }
+          },
+          "startupProbe": {
+            "failureThreshold": 1,
+            "periodSeconds": 240,
+            "tcpSocket": {
+              "port": 8080
+            },
+            "timeoutSeconds": 240
           }
         }
       ],
       "encryptionKey": "projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-2-${uniqueId}",
-      "executionEnvironment": "EXECUTION_ENVIRONMENT_GEN2",
+      "encryptionKeyRevocationAction": "SHUTDOWN",
       "maxInstanceRequestConcurrency": 80,
       "serviceAccount": "${projectNumber}-compute@developer.gserviceaccount.com",
       "timeout": "300s"
@@ -942,37 +1418,85 @@ X-Xss-Protection: 0
       "state": "CONDITION_SUCCEEDED",
       "type": "Ready"
     },
-    "updateTime": "2024-04-01T12:34:56.123456Z"
+    "traffic": [
+      {
+        "percent": 100,
+        "type": "TRAFFIC_TARGET_ALLOCATION_TYPE_LATEST"
+      }
+    ],
+    "trafficStatuses": [
+      {
+        "percent": 100,
+        "revision": "runservice-${uniqueId}-00002-abc",
+        "type": "TRAFFIC_TARGET_ALLOCATION_TYPE_LATEST"
+      }
+    ],
+    "updateTime": "2024-04-01T12:34:56.123456Z",
+    "uri": "https://runservice-${uniqueId}-abcdef1234-uc.a.run.app",
+    "urls": [
+      "https://runservice-${uniqueId}-${projectNumber}.us-central1.run.app",
+      "https://runservice-${uniqueId}-abcdef1234-uc.a.run.app"
+    ]
   },
   "name": "projects/${projectId}/locations/us-central1/operations/${operationID}",
   "response": {
     "@type": "type.googleapis.com/google.cloud.run.v2.Service",
+    "conditions": [
+      {
+        "lastTransitionTime": "2025-01-01T00:00:00Z",
+        "state": "CONDITION_SUCCEEDED",
+        "type": "ConfigurationsReady"
+      },
+      {
+        "lastTransitionTime": "2025-01-01T00:00:00Z",
+        "state": "CONDITION_SUCCEEDED",
+        "type": "RoutesReady"
+      }
+    ],
     "createTime": "2024-04-01T12:34:56.123456Z",
-    "creator": "test@google.com",
+    "creator": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
     "etag": "abcdef0123A=",
-    "generation": "1",
+    "generation": "2",
     "ingress": "INGRESS_TRAFFIC_ALL",
     "labels": {
       "cnrm-test": "true",
       "managed-by-cnrm": "true"
     },
-    "lastModifier": "test@google.com",
+    "lastModifier": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
+    "latestCreatedRevision": "projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}/revisions/runservice-${uniqueId}-00002-abc",
+    "latestReadyRevision": "projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}/revisions/runservice-${uniqueId}-00002-abc",
     "launchStage": "GA",
     "name": "projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}",
+    "observedGeneration": "2",
     "template": {
       "containers": [
         {
           "image": "gcr.io/cloudrun/hello",
+          "ports": [
+            {
+              "containerPort": 8080,
+              "name": "http1"
+            }
+          ],
           "resources": {
+            "cpuIdle": true,
             "limits": {
               "cpu": "1000m",
               "memory": "512Mi"
             }
+          },
+          "startupProbe": {
+            "failureThreshold": 1,
+            "periodSeconds": 240,
+            "tcpSocket": {
+              "port": 8080
+            },
+            "timeoutSeconds": 240
           }
         }
       ],
       "encryptionKey": "projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-2-${uniqueId}",
-      "executionEnvironment": "EXECUTION_ENVIRONMENT_GEN2",
+      "encryptionKeyRevocationAction": "SHUTDOWN",
       "maxInstanceRequestConcurrency": 80,
       "serviceAccount": "${projectNumber}-compute@developer.gserviceaccount.com",
       "timeout": "300s"
@@ -982,8 +1506,26 @@ X-Xss-Protection: 0
       "state": "CONDITION_SUCCEEDED",
       "type": "Ready"
     },
+    "traffic": [
+      {
+        "percent": 100,
+        "type": "TRAFFIC_TARGET_ALLOCATION_TYPE_LATEST"
+      }
+    ],
+    "trafficStatuses": [
+      {
+        "percent": 100,
+        "revision": "runservice-${uniqueId}-00002-abc",
+        "type": "TRAFFIC_TARGET_ALLOCATION_TYPE_LATEST"
+      }
+    ],
     "uid": "111111111111111111111",
-    "updateTime": "2024-04-01T12:34:56.123456Z"
+    "updateTime": "2024-04-01T12:34:56.123456Z",
+    "uri": "https://runservice-${uniqueId}-abcdef1234-uc.a.run.app",
+    "urls": [
+      "https://runservice-${uniqueId}-${projectNumber}.us-central1.run.app",
+      "https://runservice-${uniqueId}-abcdef1234-uc.a.run.app"
+    ]
   }
 }
 
@@ -991,7 +1533,7 @@ X-Xss-Protection: 0
 
 GET https://run.googleapis.com/v2/projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -1004,6 +1546,18 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
+  "conditions": [
+    {
+      "lastTransitionTime": "2025-01-01T00:00:00Z",
+      "state": "CONDITION_SUCCEEDED",
+      "type": "ConfigurationsReady"
+    },
+    {
+      "lastTransitionTime": "2025-01-01T00:00:00Z",
+      "state": "CONDITION_SUCCEEDED",
+      "type": "RoutesReady"
+    }
+  ],
   "createTime": "2024-04-01T12:34:56.123456Z",
   "creator": "${creatorID}",
   "etag": "abcdef0123A=",
@@ -1013,23 +1567,41 @@ X-Xss-Protection: 0
     "cnrm-test": "true",
     "managed-by-cnrm": "true"
   },
-  "lastModifier": "test@google.com",
+  "lastModifier": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
+  "latestCreatedRevision": "projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}/revisions/runservice-${uniqueId}-00002-abc",
+  "latestReadyRevision": "projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}/revisions/runservice-${uniqueId}-00002-abc",
   "launchStage": "GA",
   "name": "projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}",
+  "observedGeneration": "2",
   "template": {
     "containers": [
       {
         "image": "gcr.io/cloudrun/hello",
+        "ports": [
+          {
+            "containerPort": 8080,
+            "name": "http1"
+          }
+        ],
         "resources": {
+          "cpuIdle": true,
           "limits": {
             "cpu": "1000m",
             "memory": "512Mi"
           }
+        },
+        "startupProbe": {
+          "failureThreshold": 1,
+          "periodSeconds": 240,
+          "tcpSocket": {
+            "port": 8080
+          },
+          "timeoutSeconds": 240
         }
       }
     ],
     "encryptionKey": "projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-2-${uniqueId}",
-    "executionEnvironment": "EXECUTION_ENVIRONMENT_GEN2",
+    "encryptionKeyRevocationAction": "SHUTDOWN",
     "maxInstanceRequestConcurrency": 80,
     "serviceAccount": "${projectNumber}-compute@developer.gserviceaccount.com",
     "timeout": "300s"
@@ -1039,174 +1611,34 @@ X-Xss-Protection: 0
     "state": "CONDITION_SUCCEEDED",
     "type": "Ready"
   },
+  "traffic": [
+    {
+      "percent": 100,
+      "type": "TRAFFIC_TARGET_ALLOCATION_TYPE_LATEST"
+    }
+  ],
+  "trafficStatuses": [
+    {
+      "percent": 100,
+      "revision": "runservice-${uniqueId}-00002-abc",
+      "type": "TRAFFIC_TARGET_ALLOCATION_TYPE_LATEST"
+    }
+  ],
   "uid": "111111111111111111111",
-  "updateTime": "2024-04-01T12:34:56.123456Z"
+  "updateTime": "2024-04-01T12:34:56.123456Z",
+  "uri": "https://runservice-${uniqueId}-abcdef1234-uc.a.run.app",
+  "urls": [
+    "https://runservice-${uniqueId}-${projectNumber}.us-central1.run.app",
+    "https://runservice-${uniqueId}-abcdef1234-uc.a.run.app"
+  ]
 }
 
 ---
 
-DELETE https://run.googleapis.com/v2/projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}?alt=json
-Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
-
-200 OK
-Content-Type: application/json; charset=UTF-8
-Server: ESF
-Vary: Origin
-Vary: X-Origin
-Vary: Referer
-X-Content-Type-Options: nosniff
-X-Frame-Options: SAMEORIGIN
-X-Xss-Protection: 0
-
-{
-  "metadata": {
-    "@type": "type.googleapis.com/google.cloud.run.v2.Service",
-    "createTime": "2024-04-01T12:34:56.123456Z",
-    "creator": "test@google.com",
-    "etag": "abcdef0123A=",
-    "generation": "1",
-    "ingress": "INGRESS_TRAFFIC_ALL",
-    "labels": {
-      "cnrm-test": "true",
-      "managed-by-cnrm": "true"
-    },
-    "lastModifier": "test@google.com",
-    "launchStage": "GA",
-    "name": "projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}",
-    "template": {
-      "containers": [
-        {
-          "image": "gcr.io/cloudrun/hello",
-          "resources": {
-            "limits": {
-              "cpu": "1000m",
-              "memory": "512Mi"
-            }
-          }
-        }
-      ],
-      "encryptionKey": "projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-2-${uniqueId}",
-      "executionEnvironment": "EXECUTION_ENVIRONMENT_GEN2",
-      "maxInstanceRequestConcurrency": 80,
-      "serviceAccount": "${projectNumber}-compute@developer.gserviceaccount.com",
-      "timeout": "300s"
-    },
-    "terminalCondition": {
-      "lastTransitionTime": "2025-01-01T00:00:00Z",
-      "state": "CONDITION_SUCCEEDED",
-      "type": "Ready"
-    },
-    "updateTime": "2024-04-01T12:34:56.123456Z"
-  },
-  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}"
-}
-
----
-
-GET https://run.googleapis.com/v2/projects/${projectId}/locations/us-central1/operations/${operationID}?alt=json
-Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
-
-200 OK
-Content-Type: application/json; charset=UTF-8
-Server: ESF
-Vary: Origin
-Vary: X-Origin
-Vary: Referer
-X-Content-Type-Options: nosniff
-X-Frame-Options: SAMEORIGIN
-X-Xss-Protection: 0
-
-{
-  "done": true,
-  "metadata": {
-    "@type": "type.googleapis.com/google.cloud.run.v2.Service",
-    "createTime": "2024-04-01T12:34:56.123456Z",
-    "creator": "test@google.com",
-    "etag": "abcdef0123A=",
-    "generation": "1",
-    "ingress": "INGRESS_TRAFFIC_ALL",
-    "labels": {
-      "cnrm-test": "true",
-      "managed-by-cnrm": "true"
-    },
-    "lastModifier": "test@google.com",
-    "launchStage": "GA",
-    "name": "projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}",
-    "template": {
-      "containers": [
-        {
-          "image": "gcr.io/cloudrun/hello",
-          "resources": {
-            "limits": {
-              "cpu": "1000m",
-              "memory": "512Mi"
-            }
-          }
-        }
-      ],
-      "encryptionKey": "projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-2-${uniqueId}",
-      "executionEnvironment": "EXECUTION_ENVIRONMENT_GEN2",
-      "maxInstanceRequestConcurrency": 80,
-      "serviceAccount": "${projectNumber}-compute@developer.gserviceaccount.com",
-      "timeout": "300s"
-    },
-    "terminalCondition": {
-      "lastTransitionTime": "2025-01-01T00:00:00Z",
-      "state": "CONDITION_SUCCEEDED",
-      "type": "Ready"
-    },
-    "updateTime": "2024-04-01T12:34:56.123456Z"
-  },
-  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}",
-  "response": {
-    "@type": "type.googleapis.com/google.cloud.run.v2.Service",
-    "createTime": "2024-04-01T12:34:56.123456Z",
-    "creator": "test@google.com",
-    "etag": "abcdef0123A=",
-    "generation": "1",
-    "ingress": "INGRESS_TRAFFIC_ALL",
-    "labels": {
-      "cnrm-test": "true",
-      "managed-by-cnrm": "true"
-    },
-    "lastModifier": "test@google.com",
-    "launchStage": "GA",
-    "name": "projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}",
-    "template": {
-      "containers": [
-        {
-          "image": "gcr.io/cloudrun/hello",
-          "resources": {
-            "limits": {
-              "cpu": "1000m",
-              "memory": "512Mi"
-            }
-          }
-        }
-      ],
-      "encryptionKey": "projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-2-${uniqueId}",
-      "executionEnvironment": "EXECUTION_ENVIRONMENT_GEN2",
-      "maxInstanceRequestConcurrency": 80,
-      "serviceAccount": "${projectNumber}-compute@developer.gserviceaccount.com",
-      "timeout": "300s"
-    },
-    "terminalCondition": {
-      "lastTransitionTime": "2025-01-01T00:00:00Z",
-      "state": "CONDITION_SUCCEEDED",
-      "type": "Ready"
-    },
-    "uid": "111111111111111111111",
-    "updateTime": "2024-04-01T12:34:56.123456Z"
-  }
-}
-
----
-
+# Phase: DELETE
 GET https://cloudkms.googleapis.com/v1/projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-2-${uniqueId}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -1244,7 +1676,7 @@ X-Xss-Protection: 0
 ---
 
 GET https://cloudkms.googleapis.com/v1/projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-2-${uniqueId}/cryptoKeyVersions?alt=json&prettyPrint=false
-User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -1274,7 +1706,7 @@ X-Xss-Protection: 0
 
 POST https://cloudkms.googleapis.com/v1/projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-2-${uniqueId}/cryptoKeyVersions/1:destroy?alt=json&prettyPrint=false
 Content-Type: application/json
-User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 {}
 
@@ -1300,9 +1732,44 @@ X-Xss-Protection: 0
 
 ---
 
+POST https://cloudresourcemanager.googleapis.com/v1/projects/${projectId}:getIamPolicy?alt=json&prettyPrint=false
+Content-Type: application/json
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+{
+  "options": {
+    "requestedPolicyVersion": 3
+  }
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "bindings": [
+    {
+      "members": [
+        "serviceAccount:service-${projectNumber}@serverless-robot-prod.iam.gserviceaccount.com"
+      ],
+      "role": "roles/cloudkms.cryptoKeyEncrypterDecrypter"
+    }
+  ],
+  "etag": "abcdef0123A=",
+  "version": 1
+}
+
+---
+
 GET https://cloudkms.googleapis.com/v1/projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-1-${uniqueId}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -1340,7 +1807,7 @@ X-Xss-Protection: 0
 ---
 
 GET https://cloudkms.googleapis.com/v1/projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-1-${uniqueId}/cryptoKeyVersions?alt=json&prettyPrint=false
-User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -1368,9 +1835,30 @@ X-Xss-Protection: 0
 
 ---
 
+GET https://cloudkms.googleapis.com/v1/projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "name": "projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}"
+}
+
+---
+
 POST https://cloudkms.googleapis.com/v1/projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-1-${uniqueId}/cryptoKeyVersions/1:destroy?alt=json&prettyPrint=false
 Content-Type: application/json
-User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 {}
 
@@ -1396,9 +1884,9 @@ X-Xss-Protection: 0
 
 ---
 
-GET https://cloudkms.googleapis.com/v1/projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}?alt=json
+GET https://run.googleapis.com/v2/projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -1411,50 +1899,401 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
+  "conditions": [
+    {
+      "lastTransitionTime": "2025-01-01T00:00:00Z",
+      "state": "CONDITION_SUCCEEDED",
+      "type": "ConfigurationsReady"
+    },
+    {
+      "lastTransitionTime": "2025-01-01T00:00:00Z",
+      "state": "CONDITION_SUCCEEDED",
+      "type": "RoutesReady"
+    }
+  ],
   "createTime": "2024-04-01T12:34:56.123456Z",
-  "name": "projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}"
+  "creator": "${creatorID}",
+  "etag": "abcdef0123A=",
+  "generation": "12345678901234",
+  "ingress": "INGRESS_TRAFFIC_ALL",
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "lastModifier": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
+  "latestCreatedRevision": "projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}/revisions/runservice-${uniqueId}-00002-abc",
+  "latestReadyRevision": "projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}/revisions/runservice-${uniqueId}-00002-abc",
+  "launchStage": "GA",
+  "name": "projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}",
+  "observedGeneration": "2",
+  "template": {
+    "containers": [
+      {
+        "image": "gcr.io/cloudrun/hello",
+        "ports": [
+          {
+            "containerPort": 8080,
+            "name": "http1"
+          }
+        ],
+        "resources": {
+          "cpuIdle": true,
+          "limits": {
+            "cpu": "1000m",
+            "memory": "512Mi"
+          }
+        },
+        "startupProbe": {
+          "failureThreshold": 1,
+          "periodSeconds": 240,
+          "tcpSocket": {
+            "port": 8080
+          },
+          "timeoutSeconds": 240
+        }
+      }
+    ],
+    "encryptionKey": "projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-2-${uniqueId}",
+    "encryptionKeyRevocationAction": "SHUTDOWN",
+    "maxInstanceRequestConcurrency": 80,
+    "serviceAccount": "${projectNumber}-compute@developer.gserviceaccount.com",
+    "timeout": "300s"
+  },
+  "terminalCondition": {
+    "lastTransitionTime": "2025-01-01T00:00:00Z",
+    "state": "CONDITION_SUCCEEDED",
+    "type": "Ready"
+  },
+  "traffic": [
+    {
+      "percent": 100,
+      "type": "TRAFFIC_TARGET_ALLOCATION_TYPE_LATEST"
+    }
+  ],
+  "trafficStatuses": [
+    {
+      "percent": 100,
+      "revision": "runservice-${uniqueId}-00002-abc",
+      "type": "TRAFFIC_TARGET_ALLOCATION_TYPE_LATEST"
+    }
+  ],
+  "uid": "111111111111111111111",
+  "updateTime": "2024-04-01T12:34:56.123456Z",
+  "uri": "https://runservice-${uniqueId}-abcdef1234-uc.a.run.app",
+  "urls": [
+    "https://runservice-${uniqueId}-${projectNumber}.us-central1.run.app",
+    "https://runservice-${uniqueId}-abcdef1234-uc.a.run.app"
+  ]
 }
 
 ---
 
-POST https://cloudresourcemanager.googleapis.com/v1/projects/${projectId}:getIamPolicy?alt=json&prettyPrint=false
+DELETE https://run.googleapis.com/v2/projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}?alt=json
 Content-Type: application/json
-User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
 
 {
-  "options": {
-    "requestedPolicyVersion": 3
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.run.v2.Service",
+    "conditions": [
+      {
+        "lastTransitionTime": "2025-01-01T00:00:00Z",
+        "state": "CONDITION_SUCCEEDED",
+        "type": "ConfigurationsReady"
+      },
+      {
+        "lastTransitionTime": "2025-01-01T00:00:00Z",
+        "state": "CONDITION_SUCCEEDED",
+        "type": "RoutesReady"
+      }
+    ],
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "creator": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
+    "etag": "abcdef0123A=",
+    "generation": "2",
+    "ingress": "INGRESS_TRAFFIC_ALL",
+    "labels": {
+      "cnrm-test": "true",
+      "managed-by-cnrm": "true"
+    },
+    "lastModifier": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
+    "latestCreatedRevision": "projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}/revisions/runservice-${uniqueId}-00002-abc",
+    "latestReadyRevision": "projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}/revisions/runservice-${uniqueId}-00002-abc",
+    "launchStage": "GA",
+    "name": "projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}",
+    "observedGeneration": "2",
+    "template": {
+      "containers": [
+        {
+          "image": "gcr.io/cloudrun/hello",
+          "ports": [
+            {
+              "containerPort": 8080,
+              "name": "http1"
+            }
+          ],
+          "resources": {
+            "cpuIdle": true,
+            "limits": {
+              "cpu": "1000m",
+              "memory": "512Mi"
+            }
+          },
+          "startupProbe": {
+            "failureThreshold": 1,
+            "periodSeconds": 240,
+            "tcpSocket": {
+              "port": 8080
+            },
+            "timeoutSeconds": 240
+          }
+        }
+      ],
+      "encryptionKey": "projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-2-${uniqueId}",
+      "encryptionKeyRevocationAction": "SHUTDOWN",
+      "maxInstanceRequestConcurrency": 80,
+      "serviceAccount": "${projectNumber}-compute@developer.gserviceaccount.com",
+      "timeout": "300s"
+    },
+    "terminalCondition": {
+      "lastTransitionTime": "2025-01-01T00:00:00Z",
+      "state": "CONDITION_SUCCEEDED",
+      "type": "Ready"
+    },
+    "traffic": [
+      {
+        "percent": 100,
+        "type": "TRAFFIC_TARGET_ALLOCATION_TYPE_LATEST"
+      }
+    ],
+    "trafficStatuses": [
+      {
+        "percent": 100,
+        "revision": "runservice-${uniqueId}-00002-abc",
+        "type": "TRAFFIC_TARGET_ALLOCATION_TYPE_LATEST"
+      }
+    ],
+    "updateTime": "2024-04-01T12:34:56.123456Z",
+    "uri": "https://runservice-${uniqueId}-abcdef1234-uc.a.run.app",
+    "urls": [
+      "https://runservice-${uniqueId}-${projectNumber}.us-central1.run.app",
+      "https://runservice-${uniqueId}-abcdef1234-uc.a.run.app"
+    ]
+  },
+  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}"
+}
+
+---
+
+GET https://run.googleapis.com/v2/projects/${projectId}/locations/us-central1/operations/${operationID}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.run.v2.Service",
+    "conditions": [
+      {
+        "lastTransitionTime": "2025-01-01T00:00:00Z",
+        "state": "CONDITION_SUCCEEDED",
+        "type": "ConfigurationsReady"
+      },
+      {
+        "lastTransitionTime": "2025-01-01T00:00:00Z",
+        "state": "CONDITION_SUCCEEDED",
+        "type": "RoutesReady"
+      }
+    ],
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "creator": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
+    "etag": "abcdef0123A=",
+    "generation": "2",
+    "ingress": "INGRESS_TRAFFIC_ALL",
+    "labels": {
+      "cnrm-test": "true",
+      "managed-by-cnrm": "true"
+    },
+    "lastModifier": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
+    "latestCreatedRevision": "projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}/revisions/runservice-${uniqueId}-00002-abc",
+    "latestReadyRevision": "projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}/revisions/runservice-${uniqueId}-00002-abc",
+    "launchStage": "GA",
+    "name": "projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}",
+    "observedGeneration": "2",
+    "template": {
+      "containers": [
+        {
+          "image": "gcr.io/cloudrun/hello",
+          "ports": [
+            {
+              "containerPort": 8080,
+              "name": "http1"
+            }
+          ],
+          "resources": {
+            "cpuIdle": true,
+            "limits": {
+              "cpu": "1000m",
+              "memory": "512Mi"
+            }
+          },
+          "startupProbe": {
+            "failureThreshold": 1,
+            "periodSeconds": 240,
+            "tcpSocket": {
+              "port": 8080
+            },
+            "timeoutSeconds": 240
+          }
+        }
+      ],
+      "encryptionKey": "projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-2-${uniqueId}",
+      "encryptionKeyRevocationAction": "SHUTDOWN",
+      "maxInstanceRequestConcurrency": 80,
+      "serviceAccount": "${projectNumber}-compute@developer.gserviceaccount.com",
+      "timeout": "300s"
+    },
+    "terminalCondition": {
+      "lastTransitionTime": "2025-01-01T00:00:00Z",
+      "state": "CONDITION_SUCCEEDED",
+      "type": "Ready"
+    },
+    "traffic": [
+      {
+        "percent": 100,
+        "type": "TRAFFIC_TARGET_ALLOCATION_TYPE_LATEST"
+      }
+    ],
+    "trafficStatuses": [
+      {
+        "percent": 100,
+        "revision": "runservice-${uniqueId}-00002-abc",
+        "type": "TRAFFIC_TARGET_ALLOCATION_TYPE_LATEST"
+      }
+    ],
+    "updateTime": "2024-04-01T12:34:56.123456Z",
+    "uri": "https://runservice-${uniqueId}-abcdef1234-uc.a.run.app",
+    "urls": [
+      "https://runservice-${uniqueId}-${projectNumber}.us-central1.run.app",
+      "https://runservice-${uniqueId}-abcdef1234-uc.a.run.app"
+    ]
+  },
+  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.cloud.run.v2.Service",
+    "conditions": [
+      {
+        "lastTransitionTime": "2025-01-01T00:00:00Z",
+        "state": "CONDITION_SUCCEEDED",
+        "type": "ConfigurationsReady"
+      },
+      {
+        "lastTransitionTime": "2025-01-01T00:00:00Z",
+        "state": "CONDITION_SUCCEEDED",
+        "type": "RoutesReady"
+      }
+    ],
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "creator": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
+    "etag": "abcdef0123A=",
+    "generation": "2",
+    "ingress": "INGRESS_TRAFFIC_ALL",
+    "labels": {
+      "cnrm-test": "true",
+      "managed-by-cnrm": "true"
+    },
+    "lastModifier": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
+    "latestCreatedRevision": "projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}/revisions/runservice-${uniqueId}-00002-abc",
+    "latestReadyRevision": "projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}/revisions/runservice-${uniqueId}-00002-abc",
+    "launchStage": "GA",
+    "name": "projects/${projectId}/locations/us-central1/services/runservice-${uniqueId}",
+    "observedGeneration": "2",
+    "template": {
+      "containers": [
+        {
+          "image": "gcr.io/cloudrun/hello",
+          "ports": [
+            {
+              "containerPort": 8080,
+              "name": "http1"
+            }
+          ],
+          "resources": {
+            "cpuIdle": true,
+            "limits": {
+              "cpu": "1000m",
+              "memory": "512Mi"
+            }
+          },
+          "startupProbe": {
+            "failureThreshold": 1,
+            "periodSeconds": 240,
+            "tcpSocket": {
+              "port": 8080
+            },
+            "timeoutSeconds": 240
+          }
+        }
+      ],
+      "encryptionKey": "projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-2-${uniqueId}",
+      "encryptionKeyRevocationAction": "SHUTDOWN",
+      "maxInstanceRequestConcurrency": 80,
+      "serviceAccount": "${projectNumber}-compute@developer.gserviceaccount.com",
+      "timeout": "300s"
+    },
+    "terminalCondition": {
+      "lastTransitionTime": "2025-01-01T00:00:00Z",
+      "state": "CONDITION_SUCCEEDED",
+      "type": "Ready"
+    },
+    "traffic": [
+      {
+        "percent": 100,
+        "type": "TRAFFIC_TARGET_ALLOCATION_TYPE_LATEST"
+      }
+    ],
+    "trafficStatuses": [
+      {
+        "percent": 100,
+        "revision": "runservice-${uniqueId}-00002-abc",
+        "type": "TRAFFIC_TARGET_ALLOCATION_TYPE_LATEST"
+      }
+    ],
+    "uid": "111111111111111111111",
+    "updateTime": "2024-04-01T12:34:56.123456Z",
+    "uri": "https://runservice-${uniqueId}-abcdef1234-uc.a.run.app",
+    "urls": [
+      "https://runservice-${uniqueId}-${projectNumber}.us-central1.run.app",
+      "https://runservice-${uniqueId}-abcdef1234-uc.a.run.app"
+    ]
   }
 }
 
-200 OK
-Content-Type: application/json; charset=UTF-8
-Server: ESF
-Vary: Origin
-Vary: X-Origin
-Vary: Referer
-X-Content-Type-Options: nosniff
-X-Frame-Options: SAMEORIGIN
-X-Xss-Protection: 0
-
-{
-  "bindings": [
-    {
-      "members": [
-        "serviceAccount:service-${projectNumber}@serverless-robot-prod.iam.gserviceaccount.com"
-      ],
-      "role": "roles/cloudkms.cryptoKeyEncrypterDecrypter"
-    }
-  ],
-  "etag": "abcdef0123A=",
-  "version": 1
-}
-
 ---
 
 POST https://cloudresourcemanager.googleapis.com/v1/projects/${projectId}:getIamPolicy?alt=json&prettyPrint=false
 Content-Type: application/json
-User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 {
   "options": {
@@ -1489,7 +2328,7 @@ X-Xss-Protection: 0
 
 POST https://cloudresourcemanager.googleapis.com/v1/projects/${projectId}:setIamPolicy?alt=json&prettyPrint=false
 Content-Type: application/json
-User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 {
   "policy": {
@@ -1518,7 +2357,7 @@ X-Xss-Protection: 0
 
 POST https://cloudresourcemanager.googleapis.com/v1/projects/${projectId}:getIamPolicy?alt=json&prettyPrint=false
 Content-Type: application/json
-User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 {
   "options": {
@@ -1545,7 +2384,7 @@ X-Xss-Protection: 0
 
 POST https://cloudresourcemanager.googleapis.com/v1/projects/${projectId}:getIamPolicy?alt=json&prettyPrint=false
 Content-Type: application/json
-User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 {
   "options": {
@@ -1572,7 +2411,7 @@ X-Xss-Protection: 0
 
 POST https://cloudresourcemanager.googleapis.com/v1/projects/${projectId}:getIamPolicy?alt=json&prettyPrint=false
 Content-Type: application/json
-User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 {
   "options": {
@@ -1599,7 +2438,7 @@ X-Xss-Protection: 0
 
 POST https://cloudresourcemanager.googleapis.com/v1/projects/${projectId}:getIamPolicy?alt=json&prettyPrint=false
 Content-Type: application/json
-User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 {
   "options": {

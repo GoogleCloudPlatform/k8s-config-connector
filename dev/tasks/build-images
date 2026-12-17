@@ -72,6 +72,12 @@ docker buildx create --name container-builder --driver docker-container --use 2>
 PLATFORM="${PLATFORM:-linux/amd64}"
 export PLATFORM
 
+BAKE_TARGET="${BAKE_TARGET:-default}"
+BUILD_ARCHES="${BUILD_ARCHES:-amd64 arm64}"
+SKIP_EXTRA_BINS="${SKIP_EXTRA_BINS:-0}"
+SKIP_LICENSES="${SKIP_LICENSES:-0}"
+export BUILD_ARCHES SKIP_EXTRA_BINS SKIP_LICENSES
+
 if [[ "$PLATFORM" == *","* ]]; then
   # Multi-platform build: use type=image, cannot load to local docker daemon
   OUTPUT_FLAG="--set *.output=type=image"
@@ -80,8 +86,20 @@ else
   OUTPUT_FLAG="--load"
 fi
 
-echo "===> [$(date -u +'%Y-%m-%dT%H:%M:%SZ')] Starting core image builds (docker buildx bake)..."
-IMAGE_PREFIX="${IMAGE_PREFIX}" IMAGE_TAG="${IMAGE_TAG}" PLATFORM="${PLATFORM}" docker buildx bake ${OUTPUT_FLAG} --set *.cache-from=type=gha,scope=kcc --set *.cache-to=type=gha,mode=max,scope=kcc
+CACHE_FLAGS=(--set '*.cache-from=type=gha,scope=kcc')
+# Only push BuildKit layers to the GitHub Actions cache on master/release pushes (and when not
+# explicitly disabled) so PR and merge-queue smoketests do not spend time uploading multi-GB
+# layers or evicting shared Go caches from the 10 GB repo cache budget.
+if [[ "${DOCKER_NO_CACHE_TO:-0}" != "1" ]]; then
+  if [[ "${GITHUB_ACTIONS:-}" != "true" || "${GITHUB_REF:-}" == "refs/heads/master" || "${GITHUB_REF:-}" == refs/heads/release-* ]]; then
+    CACHE_FLAGS+=(--set '*.cache-to=type=gha,mode=max,scope=kcc')
+  fi
+fi
+
+echo "===> [$(date -u +'%Y-%m-%dT%H:%M:%SZ')] Starting core image builds (docker buildx bake ${BAKE_TARGET})..."
+IMAGE_PREFIX="${IMAGE_PREFIX}" IMAGE_TAG="${IMAGE_TAG}" PLATFORM="${PLATFORM}" \
+  BUILD_ARCHES="${BUILD_ARCHES}" SKIP_EXTRA_BINS="${SKIP_EXTRA_BINS}" SKIP_LICENSES="${SKIP_LICENSES}" \
+  docker buildx bake ${OUTPUT_FLAG} "${CACHE_FLAGS[@]}" "${BAKE_TARGET}"
 echo "===> [$(date -u +'%Y-%m-%dT%H:%M:%SZ')] Completed core image builds."
 
 cp config/installbundle/components/manager/base/manager_image_patch_template.yaml config/installbundle/components/manager/base/manager_image_patch.yaml

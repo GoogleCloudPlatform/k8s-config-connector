@@ -56,6 +56,8 @@ func computeFirewallPolicyRuleFuzzer() fuzztesting.KRMFuzzer {
 	f.Unimplemented_NotYetTriaged(".match.dest_network_type")
 	f.Unimplemented_NotYetTriaged(".match.dest_network_context")
 	f.Unimplemented_NotYetTriaged(".match.src_network_context")
+	f.Unimplemented_NotYetTriaged(".target_forwarding_rules")
+	f.Unimplemented_NotYetTriaged(".target_type")
 
 	return f
 }

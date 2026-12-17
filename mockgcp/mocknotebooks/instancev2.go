@@ -66,8 +66,8 @@ func (s *NotebookServiceV2) CreateInstance(ctx context.Context, req *pb_v2.Creat
 	obj.UpdateTime = timestamppb.New(time.Now())
 	obj.State = pb_v2.State_PROVISIONING
 	obj.HealthState = pb_v2.HealthState_HEALTH_STATE_UNSPECIFIED
-	obj.Creator = "someone@somewhere.com"
-	obj.ProxyUri = fmt.Sprintf("https://%s-dot-us-central1.notebooks.googleusercontent.com", req.InstanceId)
+	obj.Creator = "user@example.com"
+	obj.ProxyUri = "https://proxy.example.com"
 
 	if obj.GetGceSetup() == nil {
 		obj.Infrastructure = &pb_v2.Instance_GceSetup{

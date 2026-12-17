@@ -197,6 +197,8 @@ func (x *Normalizer) Render(events test.LogEntries) string {
 
 	addReplacement("createTime", "2024-04-01T12:34:56.123456Z")
 	addReplacement("response.createTime", "2024-04-01T12:34:56.123456Z")
+	addReplacement("sourceSecretCreateTime", "2024-04-01T12:34:56.123456Z")
+	addReplacement("response.sourceSecretCreateTime", "2024-04-01T12:34:56.123456Z")
 	addReplacement("creationTimestamp", "2024-04-01T12:34:56.123456Z")
 	addReplacement("metadata.createTime", "2024-04-01T12:34:56.123456Z")
 	addReplacement("metadata.genericMetadata.createTime", "2024-04-01T12:34:56.123456Z")
@@ -277,6 +279,18 @@ func (x *Normalizer) Render(events test.LogEntries) string {
 	addSetStringReplacement(".nextBillingInfo.startTime", "2024-04-01T12:34:56.123456Z")
 	addSetStringReplacement(".response.currentBillingInfo.startTime", "2024-04-01T12:34:56.123456Z")
 	addSetStringReplacement(".response.nextBillingInfo.startTime", "2024-04-01T12:34:56.123456Z")
+
+	// Specific to Memorystore
+	addSetStringReplacement(".authTokens[].createTime", "2024-04-01T12:34:56.123456Z")
+	addSetStringReplacement(".authTokens[].token", "00000000-0000-0000-0000-000000000001")
+
+	jsonMutators = append(jsonMutators, func(requestURL string, obj map[string]any) {
+		if strings.Contains(requestURL, "memorystore.googleapis.com") && strings.Contains(requestURL, "/authTokens") {
+			if _, found := obj["token"]; found {
+				obj["token"] = "00000000-0000-0000-0000-000000000001"
+			}
+		}
+	})
 
 	// Replace any empty values in LROs; this is surprisingly difficult to fix in mockgcp
 	//

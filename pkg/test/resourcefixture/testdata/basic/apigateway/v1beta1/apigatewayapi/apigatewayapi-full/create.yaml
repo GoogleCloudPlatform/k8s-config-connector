@@ -13,4 +13,3 @@ spec:
   displayName: "My APIGateway API full example"
   projectRef:
     external: ${projectId}
-  managedService: "apigatewayapi-full-${uniqueId}-{generatedId}.apigateway.${projectId}.cloud.goog"

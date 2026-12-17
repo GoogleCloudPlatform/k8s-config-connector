@@ -1,0 +1,294 @@
+# Phase: CREATE
+POST https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fglobal
+
+{
+  "defaultLanguageCode": "en",
+  "displayName": "agent-${uniqueId}",
+  "timeZone": "America/New_York"
+}
+
+200 OK
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "advancedSettings": {
+    "loggingSettings": {}
+  },
+  "defaultLanguageCode": "en",
+  "displayName": "agent-${uniqueId}",
+  "name": "projects/${projectId}/locations/global/agents/c2c6d5d1-1141-452e-99be-30bffa839d19",
+  "startFlow": "projects/${projectId}/locations/global/agents/c2c6d5d1-1141-452e-99be-30bffa839d19/flows/00000000-0000-0000-0000-000000000000",
+  "timeZone": "America/New_York"
+}
+
+---
+
+POST https://dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/c2c6d5d1-1141-452e-99be-30bffa839d19/transitionRouteGroups?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fglobal%2Fagents%2Fc2c6d5d1-1141-452e-99be-30bffa839d19
+
+{
+  "displayName": "trg-max-${uniqueId}",
+  "transitionRoutes": [
+    {
+      "condition": "$session.params.user_type = \"regular\"",
+      "description": "Route for regular users",
+      "triggerFulfillment": {
+        "messages": [
+          {
+            "text": {
+              "text": [
+                "Hello, standard user!"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
+
+200 OK
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "displayName": "trg-max-${uniqueId}",
+  "name": "projects/${projectId}/locations/global/agents/c2c6d5d1-1141-452e-99be-30bffa839d19/transitionRouteGroups/12795d74-5731-45dc-9e14-bd3830f85401",
+  "transitionRoutes": [
+    {
+      "condition": "$session.params.user_type = \"regular\"",
+      "description": "Route for regular users",
+      "name": "c06b1fe8-99dc-4d02-95a4-6fa32e07e505",
+      "triggerFulfillment": {
+        "messages": [
+          {
+            "text": {
+              "text": [
+                "Hello, standard user!"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
+
+---
+
+# Phase: UPDATE
+GET https://dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/c2c6d5d1-1141-452e-99be-30bffa839d19/transitionRouteGroups/12795d74-5731-45dc-9e14-bd3830f85401?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Fagents%2Fc2c6d5d1-1141-452e-99be-30bffa839d19%2FtransitionRouteGroups%2F12795d74-5731-45dc-9e14-bd3830f85401
+
+200 OK
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "displayName": "trg-max-${uniqueId}",
+  "name": "projects/${projectId}/locations/global/agents/c2c6d5d1-1141-452e-99be-30bffa839d19/transitionRouteGroups/12795d74-5731-45dc-9e14-bd3830f85401",
+  "transitionRoutes": [
+    {
+      "condition": "$session.params.user_type = \"regular\"",
+      "description": "Route for regular users",
+      "name": "c06b1fe8-99dc-4d02-95a4-6fa32e07e505",
+      "triggerFulfillment": {
+        "messages": [
+          {
+            "text": {
+              "text": [
+                "Hello, standard user!"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
+
+---
+
+PATCH https://dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/c2c6d5d1-1141-452e-99be-30bffa839d19/transitionRouteGroups/12795d74-5731-45dc-9e14-bd3830f85401?%24alt=json%3Benum-encoding%3Dint&updateMask=displayName%2CtransitionRoutes
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: transition_route_group.name=projects%2F${projectId}%2Flocations%2Fglobal%2Fagents%2Fc2c6d5d1-1141-452e-99be-30bffa839d19%2FtransitionRouteGroups%2F12795d74-5731-45dc-9e14-bd3830f85401
+
+{
+  "displayName": "trg-maxupd-${uniqueId}",
+  "name": "projects/${projectId}/locations/global/agents/c2c6d5d1-1141-452e-99be-30bffa839d19/transitionRouteGroups/12795d74-5731-45dc-9e14-bd3830f85401",
+  "transitionRoutes": [
+    {
+      "condition": "$session.params.user_type = \"admin\"",
+      "description": "Updated route for admin users",
+      "triggerFulfillment": {
+        "messages": [
+          {
+            "text": {
+              "text": [
+                "Hello, updated admin user!"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
+
+200 OK
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "displayName": "trg-maxupd-${uniqueId}",
+  "name": "projects/${projectId}/locations/global/agents/c2c6d5d1-1141-452e-99be-30bffa839d19/transitionRouteGroups/12795d74-5731-45dc-9e14-bd3830f85401",
+  "transitionRoutes": [
+    {
+      "condition": "$session.params.user_type = \"admin\"",
+      "description": "Updated route for admin users",
+      "triggerFulfillment": {
+        "messages": [
+          {
+            "text": {
+              "text": [
+                "Hello, updated admin user!"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
+
+---
+
+# Phase: DELETE
+GET https://dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/c2c6d5d1-1141-452e-99be-30bffa839d19/transitionRouteGroups/12795d74-5731-45dc-9e14-bd3830f85401?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Fagents%2Fc2c6d5d1-1141-452e-99be-30bffa839d19%2FtransitionRouteGroups%2F12795d74-5731-45dc-9e14-bd3830f85401
+
+200 OK
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "displayName": "trg-maxupd-${uniqueId}",
+  "name": "projects/${projectId}/locations/global/agents/c2c6d5d1-1141-452e-99be-30bffa839d19/transitionRouteGroups/12795d74-5731-45dc-9e14-bd3830f85401",
+  "transitionRoutes": [
+    {
+      "condition": "$session.params.user_type = \"admin\"",
+      "description": "Updated route for admin users",
+      "name": "251e948c-e246-41cb-82b8-176d2a3e6fa3",
+      "triggerFulfillment": {
+        "messages": [
+          {
+            "text": {
+              "text": [
+                "Hello, updated admin user!"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
+
+---
+
+DELETE https://dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/c2c6d5d1-1141-452e-99be-30bffa839d19/transitionRouteGroups/12795d74-5731-45dc-9e14-bd3830f85401?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Fagents%2Fc2c6d5d1-1141-452e-99be-30bffa839d19%2FtransitionRouteGroups%2F12795d74-5731-45dc-9e14-bd3830f85401
+
+200 OK
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{}
+
+---
+
+GET https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/c2c6d5d1-1141-452e-99be-30bffa839d19?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Fagents%2Fc2c6d5d1-1141-452e-99be-30bffa839d19
+
+200 OK
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "advancedSettings": {
+    "loggingSettings": {}
+  },
+  "defaultLanguageCode": "en",
+  "displayName": "agent-${uniqueId}",
+  "name": "projects/${projectId}/locations/global/agents/c2c6d5d1-1141-452e-99be-30bffa839d19",
+  "startFlow": "projects/${projectId}/locations/global/agents/c2c6d5d1-1141-452e-99be-30bffa839d19/flows/00000000-0000-0000-0000-000000000000",
+  "timeZone": "America/New_York"
+}
+
+---
+
+DELETE https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/c2c6d5d1-1141-452e-99be-30bffa839d19?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Fagents%2Fc2c6d5d1-1141-452e-99be-30bffa839d19
+
+200 OK
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{}

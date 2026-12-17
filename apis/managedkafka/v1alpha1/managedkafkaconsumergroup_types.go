@@ -1,4 +1,4 @@
-// Copyright 2025 Google LLC
+// Copyright 2026 Google LLC
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -12,10 +12,14 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+// API sources for ManagedKafkaConsumerGroup, recorded by generate-types:
+// +kcc:source:proto=https://github.com/googleapis/googleapis/blob/1765b559c42386788ff0c6412491277b4791107a/google/cloud/managedkafka/v1/resources.proto
+// +kcc:source:service-docs=https://cloud.google.com/managed-service-for-apache-kafka/docs
+// +kcc:source:resource-docs=https://docs.cloud.google.com/managed-service-for-apache-kafka/docs/reference/rest/v1/projects.locations.clusters.consumerGroups
+
 package v1alpha1
 
 import (
-	refv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -24,45 +28,15 @@ var ManagedKafkaConsumerGroupGVK = GroupVersion.WithKind("ManagedKafkaConsumerGr
 
 // ManagedKafkaConsumerGroupSpec defines the desired state of ManagedKafkaConsumerGroup
 // +kcc:spec:proto=google.cloud.managedkafka.v1.ConsumerGroup
+// +kcc:required-from-proto
 type ManagedKafkaConsumerGroupSpec struct {
-	*Parent `json:",inline"`
+	// The ManagedKafkaCluster this ManagedKafkaConsumerGroup is created under.
+	// +required
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="parentRef is immutable"
+	ParentRef *ClusterRef `json:"parentRef"`
 
 	// The ManagedKafkaConsumerGroup name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
-}
-
-// +kcc:proto=google.cloud.managedkafka.v1.ConsumerPartitionMetadata
-type ConsumerPartitionMetadata struct {
-	// Required. The current offset for this partition, or 0 if no offset has been
-	//  committed.
-	//+required
-	// +kcc:proto:field=google.cloud.managedkafka.v1.ConsumerPartitionMetadata.offset
-	Offset *int64 `json:"offset,omitempty"`
-
-	// Optional. The associated metadata for this partition, or empty if it does
-	//  not exist.
-	// +kcc:proto:field=google.cloud.managedkafka.v1.ConsumerPartitionMetadata.metadata
-	Metadata *string `json:"metadata,omitempty"`
-
-	// Required. Key of the partition index for topic metadata in this consumer group.
-	//+required
-	Key *int32 `json:"key,omitempty"`
-}
-
-// +kcc:proto=google.cloud.managedkafka.v1.ConsumerTopicMetadata
-type ConsumerTopicMetadata struct {
-	// Optional. Metadata for this consumer group and topic for all partition
-	// indexes it has metadata for.
-	Partitions []*ConsumerPartitionMetadata `json:"partitions,omitempty"`
-}
-
-type Parent struct {
-	// +required
-	Location string `json:"location"`
-	// +required
-	ClusterRef *ClusterRef `json:"clusterRef"`
-	// +optional
-	ProjectRef *refv1beta1.ProjectRef `json:"projectRef,omitempty"`
 }
 
 // ManagedKafkaConsumerGroupStatus defines the config connector machine state of ManagedKafkaConsumerGroup
@@ -84,14 +58,37 @@ type ManagedKafkaConsumerGroupStatus struct {
 // ManagedKafkaConsumerGroupObservedState is the state of the ManagedKafkaConsumerGroup resource as most recently observed in GCP.
 // +kcc:observedstate:proto=google.cloud.managedkafka.v1.ConsumerGroup
 type ManagedKafkaConsumerGroupObservedState struct {
-	// Optional. Metadata for this consumer group for all topics it has metadata for.
-	// The key of the map is a topic name, structured like: projects/{project}/locations/{location}/clusters/{cluster}/topics/{topic}
-	Topics map[string]*ConsumerTopicMetadata `json:"topics,omitempty"`
+	// Optional. Metadata for this consumer group for all topics it has metadata
+	//  for. The key of the map is a topic name, structured like:
+	//  projects/{project}/locations/{location}/clusters/{cluster}/topics/{topic}
+	// +kcc:proto:field=google.cloud.managedkafka.v1.ConsumerGroup.topics
+	Topics map[string]ConsumerTopicMetadata `json:"topics,omitempty"`
+}
+
+// +kcc:proto=google.cloud.managedkafka.v1.ConsumerTopicMetadata
+type ConsumerTopicMetadata struct {
+	// Optional. Metadata for this consumer group and topic for all partitions it
+	//  has metadata for. The key of the map is a partition ID.
+	// +kcc:proto:field=google.cloud.managedkafka.v1.ConsumerTopicMetadata.partitions
+	Partitions map[string]ConsumerPartitionMetadata `json:"partitions,omitempty"`
+}
+
+// +kcc:proto=google.cloud.managedkafka.v1.ConsumerPartitionMetadata
+type ConsumerPartitionMetadata struct {
+	// Required. The current offset for this partition, or 0 if no offset has been
+	//  committed.
+	// +kcc:proto:field=google.cloud.managedkafka.v1.ConsumerPartitionMetadata.offset
+	// +required
+	Offset *int64 `json:"offset,omitempty"`
+
+	// Optional. The associated metadata for this partition, or empty if it does
+	//  not exist.
+	// +kcc:proto:field=google.cloud.managedkafka.v1.ConsumerPartitionMetadata.metadata
+	Metadata *string `json:"metadata,omitempty"`
 }
 
 // +genclient
 // +k8s:deepcopy-gen:interfaces=k8s.io/apimachinery/pkg/runtime.Object
-// TODO(user): make sure the pluralizaiton below is correct
 // +kubebuilder:resource:categories=gcp,shortName=gcpmanagedkafkaconsumergroup;gcpmanagedkafkaconsumergroups
 // +kubebuilder:subresource:status
 // +kubebuilder:metadata:labels="cnrm.cloud.google.com/managed-by-kcc=true"

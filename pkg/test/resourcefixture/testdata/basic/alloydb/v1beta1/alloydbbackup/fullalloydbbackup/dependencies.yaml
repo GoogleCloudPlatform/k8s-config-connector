@@ -21,35 +21,6 @@ metadata:
 spec:
   autoCreateSubnetworks: false
 ---
-apiVersion: serviceusage.cnrm.cloud.google.com/v1beta1
-kind: ServiceIdentity
-metadata:
-  name: serviceidentity-${uniqueId}
-  annotations:
-    cnrm.cloud.google.com/reconcile-interval-in-seconds: "0"
-    cnrm.cloud.google.com/deletion-policy: "abandon"
-spec:
-  projectRef:
-    external: ${projectId}
-  resourceID: alloydb.googleapis.com
----
-apiVersion: alloydb.cnrm.cloud.google.com/v1beta1
-kind: AlloyDBCluster
-metadata:
-  annotations:
-    cnrm.cloud.google.com/reconcile-interval-in-seconds: "0"
-  name: alloydbcluster-${uniqueId}
-spec:
-  initialUser:
-    password:
-      value: alloydb-pg
-  location: europe-west10
-  networkRef:
-    external: projects/${projectId}/global/networks/computenetwork-${uniqueId}
-  projectRef:
-    external: ${projectId}
-  resourceID: alloydbcluster${uniqueId}
----
 apiVersion: compute.cnrm.cloud.google.com/v1beta1
 kind: ComputeAddress
 metadata:
@@ -78,20 +49,17 @@ spec:
   - name: computeaddress-${uniqueId}
   service: servicenetworking.googleapis.com
 ---
-apiVersion: alloydb.cnrm.cloud.google.com/v1beta1
-kind: AlloyDBInstance
+apiVersion: serviceusage.cnrm.cloud.google.com/v1beta1
+kind: ServiceIdentity
 metadata:
+  name: serviceidentity-${uniqueId}
   annotations:
     cnrm.cloud.google.com/reconcile-interval-in-seconds: "0"
-  name: alloydbinstance-${uniqueId}
+    cnrm.cloud.google.com/deletion-policy: "abandon"
 spec:
-  clusterRef: 
-    name: alloydbcluster-${uniqueId}
-  instanceTypeRef:
-    name: alloydbcluster-${uniqueId}
-  machineConfig:
-    cpuCount: 2
-  resourceID: alloydbinstance${uniqueId}
+  projectRef:
+    external: ${projectId}
+  resourceID: alloydb.googleapis.com
 ---
 apiVersion: kms.cnrm.cloud.google.com/v1beta1
 kind: KMSKeyRing
@@ -132,3 +100,35 @@ spec:
     - role: roles/cloudkms.cryptoKeyEncrypterDecrypter
       members:
         - serviceAccount:service-${projectNumber}@gcp-sa-alloydb.iam.gserviceaccount.com
+---
+apiVersion: alloydb.cnrm.cloud.google.com/v1beta1
+kind: AlloyDBCluster
+metadata:
+  annotations:
+    cnrm.cloud.google.com/reconcile-interval-in-seconds: "0"
+  name: alloydbcluster-${uniqueId}
+spec:
+  initialUser:
+    password:
+      value: alloydb-pg
+  location: europe-west10
+  networkRef:
+    external: projects/${projectId}/global/networks/computenetwork-${uniqueId}
+  projectRef:
+    external: ${projectId}
+  resourceID: alloydbcluster${uniqueId}
+---
+apiVersion: alloydb.cnrm.cloud.google.com/v1beta1
+kind: AlloyDBInstance
+metadata:
+  annotations:
+    cnrm.cloud.google.com/reconcile-interval-in-seconds: "0"
+  name: alloydbinstance-${uniqueId}
+spec:
+  clusterRef: 
+    name: alloydbcluster-${uniqueId}
+  instanceTypeRef:
+    name: alloydbcluster-${uniqueId}
+  machineConfig:
+    cpuCount: 2
+  resourceID: alloydbinstance${uniqueId}

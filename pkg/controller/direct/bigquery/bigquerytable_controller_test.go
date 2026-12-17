@@ -221,7 +221,6 @@ func TestBigQueryTable_NormalizeReferences(t *testing.T) {
 		}
 	})
 }
-
 func TestAdapter_Update_ExternalTableNilActualSchema(t *testing.T) {
 	ctx := context.Background()
 
@@ -391,4 +390,86 @@ func TestAdapter_Update_ExternalTableNilActualSchema(t *testing.T) {
 			t.Errorf("PUT column[0].onlyReadLatest = (%v, ok=%v), want (false, true)", val, ok)
 		}
 	})
+}
+
+func TestBigQueryTable_PreserveInheritedEncryptionOnUpdate(t *testing.T) {
+	kmsKey := "projects/test-project/locations/us-central1/keyRings/test-ring/cryptoKeys/test-key"
+	newKmsKey := "projects/test-project/locations/us-central1/keyRings/test-ring/cryptoKeys/new-key"
+
+	tests := []struct {
+		name       string
+		desired    *krm.BigQueryTable
+		actual     *bigquery.Table
+		wantKmsKey string
+	}{
+		{
+			name: "preserves inherited encryption when spec has no encryptionConfiguration",
+			desired: &krm.BigQueryTable{
+				Spec: krm.BigQueryTableSpec{
+					Description: direct.PtrTo("updated description"),
+				},
+			},
+			actual: &bigquery.Table{
+				Description: "initial description",
+				EncryptionConfiguration: &bigquery.EncryptionConfiguration{
+					KmsKeyName: kmsKey,
+				},
+			},
+			wantKmsKey: kmsKey,
+		},
+		{
+			name: "does not override when spec specifies its own encryptionConfiguration",
+			desired: &krm.BigQueryTable{
+				Spec: krm.BigQueryTableSpec{
+					Description: direct.PtrTo("updated description"),
+					EncryptionConfiguration: &krm.TableEncryptionConfiguration{
+						KmsKeyRef: &kmsv1beta1.KMSCryptoKeyRef{
+							External: newKmsKey,
+						},
+					},
+				},
+			},
+			actual: &bigquery.Table{
+				Description: "initial description",
+				EncryptionConfiguration: &bigquery.EncryptionConfiguration{
+					KmsKeyName: kmsKey,
+				},
+			},
+			wantKmsKey: newKmsKey,
+		},
+		{
+			name: "leaves encryptionConfiguration nil when neither spec nor actual has it",
+			desired: &krm.BigQueryTable{
+				Spec: krm.BigQueryTableSpec{
+					Description: direct.PtrTo("updated description"),
+				},
+			},
+			actual: &bigquery.Table{
+				Description: "initial description",
+			},
+			wantKmsKey: "",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			mapCtx := &direct.MapContext{}
+			table := BigQueryTableSpec_ToProto(mapCtx, &tt.desired.Spec)
+			if mapCtx.Err() != nil {
+				t.Fatalf("BigQueryTableSpec_ToProto unexpected error: %v", mapCtx.Err())
+			}
+
+			preserveInheritedEncryption(table, tt.actual)
+
+			if tt.wantKmsKey == "" {
+				if table.EncryptionConfiguration != nil && table.EncryptionConfiguration.KmsKeyName != "" {
+					t.Errorf("table.EncryptionConfiguration.KmsKeyName = %q, want empty", table.EncryptionConfiguration.KmsKeyName)
+				}
+			} else {
+				if table.EncryptionConfiguration == nil || table.EncryptionConfiguration.KmsKeyName != tt.wantKmsKey {
+					t.Errorf("table.EncryptionConfiguration.KmsKeyName = %v, want %q", table.EncryptionConfiguration, tt.wantKmsKey)
+				}
+			}
+		})
+	}
 }

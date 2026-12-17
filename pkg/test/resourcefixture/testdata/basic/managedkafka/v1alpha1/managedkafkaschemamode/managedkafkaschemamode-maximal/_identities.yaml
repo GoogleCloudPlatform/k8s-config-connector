@@ -1,0 +1,12 @@
+- caisURL: //managedkafka.googleapis.com/projects/${projectId}/locations/us-central1/schemaRegistries/managedkafkaschemaregistry${uniqueId}
+  group: managedkafka.cnrm.cloud.google.com
+  kind: ManagedKafkaSchemaRegistry
+  name: managedkafkaschemaregistry${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1
+- caisURL: //managedkafka.googleapis.com/projects/${projectId}/locations/us-central1/schemaRegistries/managedkafkaschemaregistry${uniqueId}/mode/managedkafkaschemamode-${uniqueId}
+  group: managedkafka.cnrm.cloud.google.com
+  kind: ManagedKafkaSchemaMode
+  name: managedkafkaschemamode-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1

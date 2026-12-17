@@ -15,6 +15,7 @@
 package mockapihub
 
 import (
+	"fmt"
 	"strings"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/common/projects"
@@ -171,6 +172,204 @@ func (s *MockService) parseDependencyName(name string) (*dependencyName, error) 
 			Project:        project,
 			Location:       tokens[3],
 			DependencyName: tokens[5],
+		}, nil
+	} else {
+		return nil, status.Errorf(codes.InvalidArgument, "name %q is not valid", name)
+	}
+}
+
+type versionName struct {
+	Project     *projects.ProjectData
+	Location    string
+	ApiName     string
+	VersionName string
+}
+
+func (n *versionName) String() string {
+	return "projects/" + n.Project.ID + "/locations/" + n.Location + "/apis/" + n.ApiName + "/versions/" + n.VersionName
+}
+
+// parseVersionName parses a string into a versionName.
+// The expected form is projects/<projectID>/locations/<location>/apis/<apiName>/versions/<versionName>
+func (s *MockService) parseVersionName(name string) (*versionName, error) {
+	tokens := strings.Split(name, "/")
+
+	if len(tokens) == 8 && tokens[0] == "projects" && tokens[2] == "locations" && tokens[4] == "apis" && tokens[6] == "versions" {
+		project, err := s.Projects.GetProjectByID(tokens[1])
+		if err != nil {
+			return nil, err
+		}
+
+		return &versionName{
+			Project:     project,
+			Location:    tokens[3],
+			ApiName:     tokens[5],
+			VersionName: tokens[7],
+		}, nil
+	} else {
+		return nil, status.Errorf(codes.InvalidArgument, "name %q is not valid", name)
+	}
+}
+
+type pluginName struct {
+	Project    *projects.ProjectData
+	Location   string
+	PluginName string
+}
+
+func (n *pluginName) String() string {
+	return "projects/" + n.Project.ID + "/locations/" + n.Location + "/plugins/" + n.PluginName
+}
+
+// parsePluginName parses a string into a pluginName.
+// The expected form is projects/<projectID>/locations/<location>/plugins/<pluginName>
+func (s *MockService) parsePluginName(name string) (*pluginName, error) {
+	tokens := strings.Split(name, "/")
+
+	if len(tokens) == 6 && tokens[0] == "projects" && tokens[2] == "locations" && tokens[4] == "plugins" {
+		project, err := s.Projects.GetProjectByID(tokens[1])
+		if err != nil {
+			return nil, err
+		}
+
+		return &pluginName{
+			Project:    project,
+			Location:   tokens[3],
+			PluginName: tokens[5],
+		}, nil
+	} else {
+		return nil, status.Errorf(codes.InvalidArgument, "name %q is not valid", name)
+	}
+}
+
+type pluginInstanceName struct {
+	Project            *projects.ProjectData
+	Location           string
+	PluginName         string
+	PluginInstanceName string
+}
+
+func (n *pluginInstanceName) String() string {
+	return "projects/" + n.Project.ID + "/locations/" + n.Location + "/plugins/" + n.PluginName + "/instances/" + n.PluginInstanceName
+}
+
+// parsePluginInstanceName parses a string into a pluginInstanceName.
+// The expected form is projects/<projectID>/locations/<location>/plugins/<pluginName>/instances/<instanceName>
+func (s *MockService) parsePluginInstanceName(name string) (*pluginInstanceName, error) {
+	tokens := strings.Split(name, "/")
+
+	if len(tokens) == 8 && tokens[0] == "projects" && tokens[2] == "locations" && tokens[4] == "plugins" && tokens[6] == "instances" {
+		project, err := s.Projects.GetProjectByID(tokens[1])
+		if err != nil {
+			return nil, err
+		}
+
+		return &pluginInstanceName{
+			Project:            project,
+			Location:           tokens[3],
+			PluginName:         tokens[5],
+			PluginInstanceName: tokens[7],
+		}, nil
+	} else {
+		return nil, status.Errorf(codes.InvalidArgument, "name %q is not valid", name)
+	}
+}
+
+type specName struct {
+	Project     *projects.ProjectData
+	Location    string
+	ApiName     string
+	VersionName string
+	SpecName    string
+}
+
+func (n *specName) String() string {
+	return "projects/" + n.Project.ID + "/locations/" + n.Location + "/apis/" + n.ApiName + "/versions/" + n.VersionName + "/specs/" + n.SpecName
+}
+
+// parseSpecName parses a string into a specName.
+// The expected form is projects/<projectID>/locations/<location>/apis/<apiName>/versions/<versionName>/specs/<specName>
+func (s *MockService) parseSpecName(name string) (*specName, error) {
+	tokens := strings.Split(name, "/")
+
+	if len(tokens) == 10 && tokens[0] == "projects" && tokens[2] == "locations" && tokens[4] == "apis" && tokens[6] == "versions" && tokens[8] == "specs" {
+		project, err := s.Projects.GetProjectByID(tokens[1])
+		if err != nil {
+			return nil, err
+		}
+
+		return &specName{
+			Project:     project,
+			Location:    tokens[3],
+			ApiName:     tokens[5],
+			VersionName: tokens[7],
+			SpecName:    tokens[9],
+		}, nil
+	} else {
+		return nil, status.Errorf(codes.InvalidArgument, "name %q is not valid", name)
+	}
+}
+
+type apiHubInstanceName struct {
+	Project            *projects.ProjectData
+	Location           string
+	ApiHubInstanceName string
+}
+
+func (n *apiHubInstanceName) String() string {
+	return "projects/" + n.Project.ID + "/locations/" + n.Location + "/apiHubInstances/" + n.ApiHubInstanceName
+}
+
+// parseApiHubInstanceName parses a string into an apiHubInstanceName.
+// The expected form is projects/<projectID>/locations/<location>/apiHubInstances/<apiHubInstanceName>
+func (s *MockService) parseApiHubInstanceName(name string) (*apiHubInstanceName, error) {
+	tokens := strings.Split(name, "/")
+
+	if len(tokens) == 6 && tokens[0] == "projects" && tokens[2] == "locations" && tokens[4] == "apiHubInstances" {
+		project, err := s.Projects.GetProjectByID(tokens[1])
+		if err != nil {
+			return nil, err
+		}
+
+		return &apiHubInstanceName{
+			Project:            project,
+			Location:           tokens[3],
+			ApiHubInstanceName: tokens[5],
+		}, nil
+	} else {
+		return nil, status.Errorf(codes.InvalidArgument, "name %q is not valid", name)
+	}
+}
+
+type runtimeProjectAttachmentName struct {
+	Project                      *projects.ProjectData
+	Location                     string
+	RuntimeProjectAttachmentName string
+}
+
+func (n *runtimeProjectAttachmentName) String() string {
+	return "projects/" + n.Project.ID + "/locations/" + n.Location + "/runtimeProjectAttachments/" + n.RuntimeProjectAttachmentName
+}
+
+func (n *runtimeProjectAttachmentName) StringWithProjectNumber() string {
+	return fmt.Sprintf("projects/%d/locations/%s/runtimeProjectAttachments/%s", n.Project.Number, n.Location, n.RuntimeProjectAttachmentName)
+}
+
+// parseRuntimeProjectAttachmentName parses a string into a runtimeProjectAttachmentName.
+// The expected form is projects/<projectIDOrNumber>/locations/<location>/runtimeProjectAttachments/<attachmentName>
+func (s *MockService) parseRuntimeProjectAttachmentName(name string) (*runtimeProjectAttachmentName, error) {
+	tokens := strings.Split(name, "/")
+
+	if len(tokens) == 6 && tokens[0] == "projects" && tokens[2] == "locations" && tokens[4] == "runtimeProjectAttachments" {
+		project, err := s.Projects.GetProjectByIDOrNumber(tokens[1])
+		if err != nil {
+			return nil, err
+		}
+
+		return &runtimeProjectAttachmentName{
+			Project:                      project,
+			Location:                     tokens[3],
+			RuntimeProjectAttachmentName: tokens[5],
 		}, nil
 	} else {
 		return nil, status.Errorf(codes.InvalidArgument, "name %q is not valid", name)

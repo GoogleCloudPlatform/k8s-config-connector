@@ -1,0 +1,295 @@
+# Phase: CREATE
+POST https://us-central1-contactcenterinsights.googleapis.com:443/v1/projects/${projectId}/locations/us-central1/issueModels?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fus-central1
+
+{
+  "displayName": "Maximal Issue Model ${uniqueId}",
+  "inputDataConfig": {
+    "filter": "medium=\"CHAT\"",
+    "medium": 2
+  },
+  "languageCode": "en",
+  "modelType": 2
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: scaffolding on HTTPServer2
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.contactcenterinsights.v1main.CreateIssueModelMetadata",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "request": {
+      "issueModel": {
+        "displayName": "Maximal Issue Model ${uniqueId}",
+        "inputDataConfig": {
+          "filter": "medium=\"CHAT\"",
+          "trainingConversationsCount": "301"
+        },
+        "languageCode": "en",
+        "modelType": 2
+      },
+      "parent": "projects/${projectNumber}/locations/us-central1"
+    }
+  },
+  "name": "projects/${projectNumber}/locations/us-central1/operations/${operationID}"
+}
+
+---
+
+GET https://us-central1-contactcenterinsights.googleapis.com:443/v1/projects/${projectNumber}/locations/us-central1/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectNumber}%2Flocations%2Fus-central1%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: scaffolding on HTTPServer2
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.contactcenterinsights.v1.CreateIssueModelMetadata",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "request": {
+      "issueModel": {
+        "displayName": "Maximal Issue Model ${uniqueId}",
+        "inputDataConfig": {
+          "filter": "medium=\"CHAT\"",
+          "trainingConversationsCount": "301"
+        },
+        "modelType": "TYPE_V2"
+      },
+      "parent": "projects/${projectNumber}/locations/us-central1"
+    }
+  },
+  "name": "projects/${projectNumber}/locations/us-central1/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.cloud.contactcenterinsights.v1.IssueModel",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "displayName": "Maximal Issue Model ${uniqueId}",
+    "inputDataConfig": {
+      "filter": "medium=\"CHAT\"",
+      "trainingConversationsCount": "301"
+    },
+    "name": "projects/${projectNumber}/locations/us-central1/issueModels/${issueModelId}",
+    "state": "UNDEPLOYED",
+    "trainingStats": {
+      "issueStats": {
+        "projects/${projectNumber}/locations/us-central1/issueModels/${issueModelId}/issues/12758077337289786163": {
+          "issue": "projects/${projectNumber}/locations/us-central1/issueModels/${issueModelId}/issues/12758077337289786163",
+          "labeledConversationsCount": "259"
+        }
+      }
+    },
+    "updateTime": "2024-04-01T12:34:56.123456Z"
+  }
+}
+
+---
+
+# Phase: UPDATE
+GET https://us-central1-contactcenterinsights.googleapis.com:443/v1/projects/${projectId}/locations/us-central1/issueModels/${issueModelId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FissueModels%2F${issueModelId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: scaffolding on HTTPServer2
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "displayName": "Maximal Issue Model ${uniqueId}",
+  "inputDataConfig": {
+    "filter": "medium=\"CHAT\"",
+    "trainingConversationsCount": "301"
+  },
+  "issueCount": "1",
+  "languageCode": "en",
+  "modelType": 2,
+  "name": "projects/${projectNumber}/locations/us-central1/issueModels/${issueModelId}",
+  "state": 1,
+  "trainingStats": {
+    "issueStats": {
+      "projects/${projectNumber}/locations/us-central1/issueModels/${issueModelId}/issues/12758077337289786163": {
+        "displayName": "calling recent invoice",
+        "issue": "projects/${projectNumber}/locations/us-central1/issueModels/${issueModelId}/issues/12758077337289786163",
+        "labeledConversationsCount": "259"
+      }
+    }
+  },
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+PATCH https://us-central1-contactcenterinsights.googleapis.com:443/v1/projects/${projectId}/locations/us-central1/issueModels/${issueModelId}?%24alt=json%3Benum-encoding%3Dint&updateMask=displayName
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: issue_model.name=projects%2F${projectId}%2Flocations%2Fus-central1%2FissueModels%2F${issueModelId}
+
+{
+  "displayName": "Updated Maximal Issue Model ${uniqueId}",
+  "inputDataConfig": {
+    "filter": "medium=\"CHAT\"",
+    "medium": 2
+  },
+  "languageCode": "en",
+  "modelType": 2,
+  "name": "projects/${projectId}/locations/us-central1/issueModels/${issueModelId}"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: scaffolding on HTTPServer2
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "displayName": "Updated Maximal Issue Model ${uniqueId}",
+  "inputDataConfig": {
+    "filter": "medium=\"CHAT\"",
+    "trainingConversationsCount": "301"
+  },
+  "modelType": 2,
+  "name": "projects/${projectNumber}/locations/us-central1/issueModels/${issueModelId}",
+  "state": 1,
+  "trainingStats": {
+    "issueStats": {
+      "projects/${projectNumber}/locations/us-central1/issueModels/${issueModelId}/issues/12758077337289786163": {
+        "displayName": "calling recent invoice",
+        "issue": "projects/${projectNumber}/locations/us-central1/issueModels/${issueModelId}/issues/12758077337289786163",
+        "labeledConversationsCount": "259"
+      }
+    }
+  },
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+# Phase: DELETE
+GET https://us-central1-contactcenterinsights.googleapis.com:443/v1/projects/${projectId}/locations/us-central1/issueModels/${issueModelId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FissueModels%2F${issueModelId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: scaffolding on HTTPServer2
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "displayName": "Updated Maximal Issue Model ${uniqueId}",
+  "inputDataConfig": {
+    "filter": "medium=\"CHAT\"",
+    "trainingConversationsCount": "301"
+  },
+  "issueCount": "1",
+  "languageCode": "en",
+  "modelType": 2,
+  "name": "projects/${projectNumber}/locations/us-central1/issueModels/${issueModelId}",
+  "state": 1,
+  "trainingStats": {
+    "issueStats": {
+      "projects/${projectNumber}/locations/us-central1/issueModels/${issueModelId}/issues/12758077337289786163": {
+        "displayName": "calling recent invoice",
+        "issue": "projects/${projectNumber}/locations/us-central1/issueModels/${issueModelId}/issues/12758077337289786163",
+        "labeledConversationsCount": "259"
+      }
+    }
+  },
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+DELETE https://us-central1-contactcenterinsights.googleapis.com:443/v1/projects/${projectId}/locations/us-central1/issueModels/${issueModelId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FissueModels%2F${issueModelId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: scaffolding on HTTPServer2
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.contactcenterinsights.v1.DeleteIssueModelMetadata",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "request": {
+      "name": "projects/${projectNumber}/locations/us-central1/issueModels/${issueModelId}"
+    }
+  },
+  "name": "projects/${projectNumber}/locations/us-central1/operations/${operationID}"
+}
+
+---
+
+GET https://us-central1-contactcenterinsights.googleapis.com:443/v1/projects/${projectNumber}/locations/us-central1/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectNumber}%2Flocations%2Fus-central1%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: scaffolding on HTTPServer2
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.contactcenterinsights.v1.DeleteIssueModelMetadata",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "request": {
+      "name": "projects/${projectNumber}/locations/us-central1/issueModels/${issueModelId}"
+    }
+  },
+  "name": "projects/${projectNumber}/locations/us-central1/operations/${operationID}"
+}

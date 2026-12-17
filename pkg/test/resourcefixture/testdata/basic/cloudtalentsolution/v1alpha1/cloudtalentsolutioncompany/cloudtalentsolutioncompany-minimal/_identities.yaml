@@ -1,4 +1,10 @@
-- caisURL: //jobs.googleapis.com/projects/${projectId}/tenants/default/companies/ctsco-min-${uniqueId}
+- caisURL: //jobs.googleapis.com/projects/${projectId}/tenants/638c70f1-df4f-4661-8a82-fb2449ead25c
+  group: cloudtalentsolution.cnrm.cloud.google.com
+  kind: CloudTalentSolutionTenant
+  name: ctst-min-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1
+- caisURL: //jobs.googleapis.com/projects/${projectId}/tenants/638c70f1-df4f-4661-8a82-fb2449ead25c/companies/f8251ea3-fb88-426f-a91c-f73b2946e766
   group: cloudtalentsolution.cnrm.cloud.google.com
   kind: CloudTalentSolutionCompany
   name: ctsco-min-${uniqueId}

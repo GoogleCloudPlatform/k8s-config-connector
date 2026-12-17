@@ -42,7 +42,6 @@ func cloudSecurityComplianceFrameworkDeploymentFuzzer() fuzztesting.KRMFuzzer {
 	// Spec fields
 	f.SpecField(".cloud_control_metadata")
 	f.SpecField(".description")
-	f.SpecField(".etag")
 	f.SpecField(".framework")
 	f.SpecField(".target_resource_config")
 
@@ -51,6 +50,7 @@ func cloudSecurityComplianceFrameworkDeploymentFuzzer() fuzztesting.KRMFuzzer {
 	f.StatusField(".computed_target_resource")
 	f.StatusField(".create_time")
 	f.StatusField(".deployment_state")
+	f.StatusField(".etag")
 	f.StatusField(".target_resource_display_name")
 	f.StatusField(".update_time")
 
@@ -58,6 +58,8 @@ func cloudSecurityComplianceFrameworkDeploymentFuzzer() fuzztesting.KRMFuzzer {
 	f.Unimplemented_Identity(".name")
 
 	// Unimplemented / Not Yet Triaged fields
+	f.Unimplemented_NotYetTriaged(".cc_deployments")
+	f.Unimplemented_NotYetTriaged(".cc_group_deployments")
 	f.Unimplemented_NotYetTriaged(".cloud_control_metadata[].cloud_control_details.name")
 	f.Unimplemented_NotYetTriaged(".cloud_control_metadata[].cloud_control_details.parameters[].parameter_value.bool_value")
 	f.Unimplemented_NotYetTriaged(".cloud_control_metadata[].cloud_control_details.parameters[].parameter_value.number_value")

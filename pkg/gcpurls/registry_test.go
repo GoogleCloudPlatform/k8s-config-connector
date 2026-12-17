@@ -109,11 +109,12 @@ func TestRegisteredTemplatesMatchCAI(t *testing.T) {
 		// Cloud Number Registry
 
 		// Cloud Security Compliance
-		"//cloudsecuritycompliance.googleapis.com/organizations/{}/locations/{}/cloudControls/{}":      true,
-		"//cloudsecuritycompliance.googleapis.com/organizations/{}/locations/{}/cloudControlGroups/{}": true,
-		"//cloudsecuritycompliance.googleapis.com/organizations/{}/locations/{}/controls/{}":           true,
-		"//cloudsecuritycompliance.googleapis.com/projects/{}/locations/{}/frameworks/{}":              true,
-		"//cloudsecuritycompliance.googleapis.com/organizations/{}/locations/{}/frameworks/{}":         true,
+		"//cloudsecuritycompliance.googleapis.com/organizations/{}/locations/{}/cloudControls/{}":        true,
+		"//cloudsecuritycompliance.googleapis.com/organizations/{}/locations/{}/cloudControlGroups/{}":   true,
+		"//cloudsecuritycompliance.googleapis.com/organizations/{}/locations/{}/controls/{}":             true,
+		"//cloudsecuritycompliance.googleapis.com/projects/{}/locations/{}/frameworks/{}":                true,
+		"//cloudsecuritycompliance.googleapis.com/organizations/{}/locations/{}/frameworks/{}":           true,
+		"//cloudsecuritycompliance.googleapis.com/organizations/{}/locations/{}/frameworkDeployments/{}": true,
 
 		// Compute
 		"//compute.googleapis.com/global/publicDelegatedPrefixes/{}":                      true,
@@ -121,6 +122,7 @@ func TestRegisteredTemplatesMatchCAI(t *testing.T) {
 		"//compute.googleapis.com/locations/global/securityPolicies/{}/rules/{}":          true,
 		"//compute.googleapis.com/projects/{}/global/backendServices/{}/signedUrlKeys/{}": true,
 		"//compute.googleapis.com/projects/{}/global/interconnectAttachmentGroups/{}":     true,
+		"//compute.googleapis.com/projects/{}/global/snapshotSettings":                    true,
 		"//compute.googleapis.com/projects/{}/regions/{}/instanceGroupManagers/{}/{}":     true,
 		"//compute.googleapis.com/projects/{}/zones/{}/disks/{}/{}":                       true,
 		"//compute.googleapis.com/regions/{}/publicDelegatedPrefixes/{}":                  true,
@@ -144,7 +146,8 @@ func TestRegisteredTemplatesMatchCAI(t *testing.T) {
 		"//datalabeling.googleapis.com/projects/{}/instructions/{}":       true,
 
 		// Dataproc
-		"//dataproc.googleapis.com/v1/projects/{}/regions/{}/clusters/{}": true,
+		"//dataproc.googleapis.com/v1/projects/{}/regions/{}/clusters/{}":               true,
+		"//dataproc.googleapis.com/v1/projects/{}/regions/{}/clusters/{}/nodeGroups/{}": true,
 
 		// Device Streaming
 		"//devicestreaming.googleapis.com/projects/{}/deviceSessions/{}": true,
@@ -186,6 +189,9 @@ func TestRegisteredTemplatesMatchCAI(t *testing.T) {
 		"//modelarmor.googleapis.com/folders/{}/locations/{}/floorSetting":       true,
 		"//modelarmor.googleapis.com/organizations/{}/locations/{}/floorSetting": true,
 
+		// Network Connectivity
+		"//networkconnectivity.googleapis.com/projects/{}/locations/{}/serviceConnectionMaps/{}": true,
+
 		// Network Security
 
 		// Network Services
@@ -207,6 +213,7 @@ func TestRegisteredTemplatesMatchCAI(t *testing.T) {
 
 		// Translate
 		"//translate.googleapis.com/projects/{}/locations/{}/adaptiveMtDatasets/{}": true,
+		"//translate.googleapis.com/projects/{}/locations/{}/glossaries/{}":         true,
 
 		// Vision AI
 		"//visionai.googleapis.com/projects/{}/locations/{}/applications/{}": true,

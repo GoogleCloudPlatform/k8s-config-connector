@@ -69,6 +69,7 @@ func computeNetworkFuzzer() fuzztesting.KRMFuzzer {
 	f.Unimplemented_NotYetTriaged(".routing_config.bgp_inter_region_cost")
 	f.Unimplemented_NotYetTriaged(".routing_config.effective_bgp_always_compare_med")
 	f.Unimplemented_NotYetTriaged(".routing_config.effective_bgp_inter_region_cost")
+	f.Unimplemented_NotYetTriaged(".additional_tags")
 
 	f.FilterSpec = func(in *pb.Network) {
 		if in.RoutingConfig != nil && in.RoutingConfig.RoutingMode == nil {

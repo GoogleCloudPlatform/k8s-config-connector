@@ -22,5 +22,4 @@ status:
     type: Ready
   externalRef: projects/${projectId}/locations/us-central1/config
   observedGeneration: 1
-  observedState:
-    internalMetadata: '{}'
+  observedState: {}

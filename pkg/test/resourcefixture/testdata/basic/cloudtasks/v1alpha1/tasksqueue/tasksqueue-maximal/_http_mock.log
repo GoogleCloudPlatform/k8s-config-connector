@@ -1,6 +1,7 @@
+# Phase: CREATE
 GET https://cloudtasks.googleapis.com/v2/projects/${projectId}/locations/us-central1/queues/tasksqueue-max-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Fqueues%2Ftasksqueue-max-${uniqueId}
 
 404 Not Found
@@ -32,7 +33,7 @@ X-Xss-Protection: 0
 
 POST https://cloudtasks.googleapis.com/v2/projects/${projectId}/locations/us-central1/queues?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fus-central1
 
 {
@@ -92,14 +93,16 @@ X-Xss-Protection: 0
   },
   "stackdriverLoggingConfig": {
     "samplingRatio": 0.5
-  }
+  },
+  "state": 1
 }
 
 ---
 
+# Phase: UPDATE
 GET https://cloudtasks.googleapis.com/v2/projects/${projectId}/locations/us-central1/queues/tasksqueue-max-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Fqueues%2Ftasksqueue-max-${uniqueId}
 
 200 OK
@@ -142,7 +145,7 @@ X-Xss-Protection: 0
 
 PATCH https://cloudtasks.googleapis.com/v2/projects/${projectId}/locations/us-central1/queues/tasksqueue-max-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=rateLimits.maxBurstSize%2CrateLimits.maxConcurrentDispatches%2CrateLimits.maxDispatchesPerSecond%2CretryConfig.maxAttempts%2CretryConfig.maxBackoff%2CretryConfig.maxDoublings%2CretryConfig.minBackoff
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 X-Goog-Request-Params: queue.name=projects%2F${projectId}%2Flocations%2Fus-central1%2Fqueues%2Ftasksqueue-max-${uniqueId}
 
 {
@@ -202,14 +205,16 @@ X-Xss-Protection: 0
   },
   "stackdriverLoggingConfig": {
     "samplingRatio": 0.5
-  }
+  },
+  "state": 1
 }
 
 ---
 
+# Phase: DELETE
 GET https://cloudtasks.googleapis.com/v2/projects/${projectId}/locations/us-central1/queues/tasksqueue-max-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Fqueues%2Ftasksqueue-max-${uniqueId}
 
 200 OK
@@ -252,7 +257,7 @@ X-Xss-Protection: 0
 
 DELETE https://cloudtasks.googleapis.com/v2/projects/${projectId}/locations/us-central1/queues/tasksqueue-max-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Fqueues%2Ftasksqueue-max-${uniqueId}
 
 200 OK

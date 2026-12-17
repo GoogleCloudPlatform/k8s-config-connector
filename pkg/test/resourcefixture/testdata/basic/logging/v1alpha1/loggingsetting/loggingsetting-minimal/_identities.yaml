@@ -1,0 +1,6 @@
+- caisURL: //logging.googleapis.com/projects/${projectId}/settings
+  group: logging.cnrm.cloud.google.com
+  kind: LoggingSetting
+  name: loggingsetting-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1

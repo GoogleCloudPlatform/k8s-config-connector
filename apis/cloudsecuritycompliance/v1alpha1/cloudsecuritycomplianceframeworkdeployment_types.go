@@ -15,12 +15,11 @@
 // API sources for CloudSecurityComplianceFrameworkDeployment, recorded by generate-types:
 // +kcc:source:proto=https://github.com/googleapis/googleapis/blob/1765b559c42386788ff0c6412491277b4791107a/google/cloud/cloudsecuritycompliance/v1/deployment.proto
 // +kcc:source:service-docs=https://cloud.google.com/security-command-center/docs/compliance-manager-overview
-// +kcc:guess=source-link reason=verify-resource-docs-link
-// +kcc:source:resource-docs=https://docs.cloud.google.com/security-command-center/docs/reference/rest/v1/organizations.locations.frameworkDeployments
 
 package v1alpha1
 
 import (
+	billingv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/billing/v1alpha1"
 	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -60,14 +59,6 @@ type CloudSecurityComplianceFrameworkDeploymentSpec struct {
 	// +kcc:proto:field=google.cloud.cloudsecuritycompliance.v1.FrameworkDeployment.cloud_control_metadata
 	// +required
 	CloudControlMetadata []CloudControlMetadata `json:"cloudControlMetadata,omitempty"`
-
-	// Optional. To prevent concurrent updates from overwriting each other, always
-	//  provide the `etag` when you update a CustomComplianceFramework. You can
-	//  also provide the `etag` when you delete a CustomComplianceFramework, to
-	//  help ensure that you're deleting the intended version of the
-	//  CustomComplianceFramework.
-	// +kcc:proto:field=google.cloud.cloudsecuritycompliance.v1.FrameworkDeployment.etag
-	Etag *string `json:"etag,omitempty"`
 }
 
 // CloudSecurityComplianceFrameworkDeploymentStatus defines the config connector machine state of CloudSecurityComplianceFrameworkDeployment
@@ -138,6 +129,14 @@ type CloudSecurityComplianceFrameworkDeploymentObservedState struct {
 	//   }
 	// +kcc:proto:field=google.cloud.cloudsecuritycompliance.v1.FrameworkDeployment.cloud_control_deployment_references
 	CloudControlDeploymentReferences []CloudControlDeploymentReferenceObservedState `json:"cloudControlDeploymentReferences,omitempty"`
+
+	// Optional. To prevent concurrent updates from overwriting each other, always
+	//  provide the `etag` when you update a FrameworkDeployment. You can
+	//  also provide the `etag` when you delete a FrameworkDeployment, to
+	//  help ensure that you're deleting the intended version of the
+	//  FrameworkDeployment.
+	// +kcc:proto:field=google.cloud.cloudsecuritycompliance.v1.FrameworkDeployment.etag
+	Etag *string `json:"etag,omitempty"`
 }
 
 // +genclient
@@ -172,6 +171,52 @@ type CloudSecurityComplianceFrameworkDeploymentList struct {
 
 func init() {
 	SchemeBuilder.Register(&CloudSecurityComplianceFrameworkDeployment{}, &CloudSecurityComplianceFrameworkDeploymentList{})
+}
+
+// +kcc:proto=google.cloud.cloudsecuritycompliance.v1.FrameworkReference
+type FrameworkReference struct {
+	// Required. In the format:
+	//  organizations/{org}/locations/{location}/frameworks/{framework}
+	// +kcc:proto:field=google.cloud.cloudsecuritycompliance.v1.FrameworkReference.framework
+	// +required
+	FrameworkRef *CloudSecurityComplianceFrameworkRef `json:"frameworkRef,omitempty"`
+
+	// Optional. Major revision id of the framework. If not specified, corresponds
+	//  to the latest revision of the framework.
+	// +kcc:proto:field=google.cloud.cloudsecuritycompliance.v1.FrameworkReference.major_revision_id
+	MajorRevisionID *int64 `json:"majorRevisionID,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.cloudsecuritycompliance.v1.FrameworkDeploymentReference
+type FrameworkDeploymentReferenceObservedState struct {
+	// Output only. The name of the framework. The format is:
+	//  organizations/{org}/locations/{location}/frameworkDeployments/{framework_deployment_id}
+	// +kcc:proto:field=google.cloud.cloudsecuritycompliance.v1.FrameworkDeploymentReference.framework_deployment
+	FrameworkDeployment *string `json:"frameworkDeployment,omitempty"`
+
+	// Optional. The reference to the framework that this deployment is for.
+	//  Example: {
+	//    framework:
+	//    "organizations/{org}/locations/{location}/frameworks/{framework}",
+	//    major_revision_id: 1
+	//  }
+	// +kcc:proto:field=google.cloud.cloudsecuritycompliance.v1.FrameworkDeploymentReference.framework_reference
+	FrameworkReference *FrameworkReferenceObservedState `json:"frameworkReference,omitempty"`
+
+	// Optional. The display name of the framework.
+	// +kcc:proto:field=google.cloud.cloudsecuritycompliance.v1.FrameworkDeploymentReference.framework_display_name
+	FrameworkDisplayName *string `json:"frameworkDisplayName,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.cloudsecuritycompliance.v1.TargetResourceCreationConfig
+type TargetResourceCreationConfigObservedState struct {
+	// Optional. Config to create a new folder
+	// +kcc:proto:field=google.cloud.cloudsecuritycompliance.v1.TargetResourceCreationConfig.folder_creation_config
+	FolderCreationConfig *FolderCreationConfigObservedState `json:"folderCreationConfig,omitempty"`
+
+	// Optional. Config to create a new project
+	// +kcc:proto:field=google.cloud.cloudsecuritycompliance.v1.TargetResourceCreationConfig.project_creation_config
+	ProjectCreationConfig *ProjectCreationConfigObservedState `json:"projectCreationConfig,omitempty"`
 }
 
 // +kcc:observedstate:proto=google.cloud.cloudsecuritycompliance.v1.ParamValue
@@ -252,4 +297,103 @@ type ParameterSpecObservedState struct {
 	// Optional. The allowed set of values for the parameter.
 	// +kcc:proto:field=google.cloud.cloudsecuritycompliance.v1.ParameterSpec.validation
 	Validation *ValidationObservedState `json:"validation,omitempty"`
+}
+
+// +kcc:proto=google.cloud.cloudsecuritycompliance.v1.CloudControlMetadata
+type CloudControlMetadata struct {
+	// Required. Cloud control details
+	// +kcc:proto:field=google.cloud.cloudsecuritycompliance.v1.CloudControlMetadata.cloud_control_details
+	// +required
+	CloudControlDetails *CloudControlDetailsWithRequired `json:"cloudControlDetails,omitempty"`
+
+	// Required. Enforcement mode of the cloud control
+	// +kcc:proto:field=google.cloud.cloudsecuritycompliance.v1.CloudControlMetadata.enforcement_mode
+	// +required
+	EnforcementMode *string `json:"enforcementMode,omitempty"`
+}
+
+// +kcc:proto=google.cloud.cloudsecuritycompliance.v1.CloudControlDetails
+type CloudControlDetailsWithRequired struct {
+	// Required. The name of the CloudControl in the format:
+	//  “organizations/{organization}/locations/{location}/
+	//  cloudControls/{cloud-control}”
+	// +kcc:proto:field=google.cloud.cloudsecuritycompliance.v1.CloudControlDetails.name
+	// +required
+	CloudControlRef *CloudSecurityComplianceCloudControlRef `json:"cloudControlRef,omitempty"`
+
+	// Required. Major revision of cloudcontrol
+	// +kcc:proto:field=google.cloud.cloudsecuritycompliance.v1.CloudControlDetails.major_revision_id
+	// +required
+	MajorRevisionID *int64 `json:"majorRevisionID,omitempty"`
+
+	// Optional. Parameters is a key-value pair that is required by the
+	//  CloudControl. The specification of these parameters will be present in
+	//  cloudcontrol.Eg: { "name": "location","value": "us-west-1"}.
+	// +kcc:proto:field=google.cloud.cloudsecuritycompliance.v1.CloudControlDetails.parameters
+	Parameters []ParameterWithRequired `json:"parameters,omitempty"`
+}
+
+// +kcc:proto=google.cloud.cloudsecuritycompliance.v1.Parameter
+type ParameterWithRequired struct {
+	// Required. The name of the parameter.
+	// +kcc:proto:field=google.cloud.cloudsecuritycompliance.v1.Parameter.name
+	// +required
+	Name *string `json:"name,omitempty"`
+
+	// Required. The value of the parameter
+	// +kcc:proto:field=google.cloud.cloudsecuritycompliance.v1.Parameter.parameter_value
+	// +kubebuilder:validation:Schemaless
+	// +kubebuilder:pruning:PreserveUnknownFields
+	// +kubebuilder:validation:Type=object
+	// +required
+	ParameterValue *ParamValueWithRequired `json:"parameterValue,omitempty"`
+}
+
+// +kcc:proto=google.cloud.cloudsecuritycompliance.v1.ParamValue
+type ParamValueWithRequired struct {
+	// Represents a string value.
+	// +kcc:proto:field=google.cloud.cloudsecuritycompliance.v1.ParamValue.string_value
+	StringValue *string `json:"stringValue,omitempty"`
+
+	// Represents a boolean value.
+	// +kcc:proto:field=google.cloud.cloudsecuritycompliance.v1.ParamValue.bool_value
+	BoolValue *bool `json:"boolValue,omitempty"`
+
+	// Represents a repeated string.
+	// +kcc:proto:field=google.cloud.cloudsecuritycompliance.v1.ParamValue.string_list_value
+	StringListValue *StringListWithRequired `json:"stringListValue,omitempty"`
+
+	// Represents a double value.
+	// +kcc:proto:field=google.cloud.cloudsecuritycompliance.v1.ParamValue.number_value
+	NumberValue *float64 `json:"numberValue,omitempty"`
+
+	// Represents sub-parameter values.
+	// +kcc:proto:field=google.cloud.cloudsecuritycompliance.v1.ParamValue.oneof_value
+	OneofValue *ParameterWithRequired `json:"oneofValue,omitempty"`
+}
+
+// +kcc:proto=google.cloud.cloudsecuritycompliance.v1.StringList
+type StringListWithRequired struct {
+	// Required. The strings in the list.
+	// +kcc:proto:field=google.cloud.cloudsecuritycompliance.v1.StringList.values
+	// +required
+	Values []string `json:"values,omitempty"`
+}
+
+// +kcc:proto=google.cloud.cloudsecuritycompliance.v1.ProjectCreationConfig
+type ProjectCreationConfig struct {
+	// Required. organizations/{org} or folders/{folder}
+	// +kcc:proto:field=google.cloud.cloudsecuritycompliance.v1.ProjectCreationConfig.parent
+	// +required
+	Parent *string `json:"parent,omitempty"`
+
+	// Required. Display name of the project to be created
+	// +kcc:proto:field=google.cloud.cloudsecuritycompliance.v1.ProjectCreationConfig.project_display_name
+	// +required
+	ProjectDisplayName *string `json:"projectDisplayName,omitempty"`
+
+	// Required. Billing account to be used for the project
+	// +kcc:proto:field=google.cloud.cloudsecuritycompliance.v1.ProjectCreationConfig.billing_account_id
+	// +required
+	BillingAccountRef *billingv1alpha1.BillingAccountRef `json:"billingAccountRef,omitempty"`
 }

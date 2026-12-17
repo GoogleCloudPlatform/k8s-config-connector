@@ -34,7 +34,6 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/common"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/directbase"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/registry"
-	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/mappers"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/structuredreporting"
 )
 
@@ -87,32 +86,6 @@ func (m *model) AdapterForObject(ctx context.Context, op *directbase.AdapterForO
 		return nil, err
 	}
 
-	if id.Tenant == "default" {
-		var opts []option.ClientOption
-		opts, err = m.config.RESTClientOptions()
-		if err != nil {
-			return nil, err
-		}
-		tenantClient, err := talent.NewTenantRESTClient(ctx, opts...)
-		if err != nil {
-			return nil, fmt.Errorf("building tenant client: %w", err)
-		}
-		defer tenantClient.Close()
-
-		it := tenantClient.ListTenants(ctx, &pb.ListTenantsRequest{
-			Parent: fmt.Sprintf("projects/%s", id.Project),
-		})
-		tenant, err := it.Next()
-		if err != nil {
-			return nil, fmt.Errorf("listing tenants to find default tenant: %w", err)
-		}
-		parts := strings.Split(tenant.GetName(), "/")
-		if len(parts) < 4 {
-			return nil, fmt.Errorf("unexpected tenant name format: %q", tenant.GetName())
-		}
-		id.Tenant = parts[3]
-	}
-
 	mapCtx := &direct.MapContext{}
 	desired := CloudTalentSolutionCompanySpec_ToProto(mapCtx, &obj.Spec)
 	if mapCtx.Err() != nil {
@@ -121,10 +94,11 @@ func (m *model) AdapterForObject(ctx context.Context, op *directbase.AdapterForO
 	desired.Name = id.String()
 
 	return &adapter{
-		gcpClient: gcpClient,
-		id:        id,
-		desired:   desired,
-		reader:    reader,
+		gcpClient:  gcpClient,
+		id:         id,
+		desired:    desired,
+		desiredKRM: obj,
+		reader:     reader,
 	}, nil
 }
 
@@ -134,11 +108,12 @@ func (m *model) AdapterForURL(ctx context.Context, url string) (directbase.Adapt
 }
 
 type adapter struct {
-	gcpClient *talent.CompanyClient
-	id        *krm.CloudTalentSolutionCompanyIdentity
-	desired   *pb.Company
-	actual    *pb.Company
-	reader    client.Reader
+	gcpClient  *talent.CompanyClient
+	id         *krm.CloudTalentSolutionCompanyIdentity
+	desired    *pb.Company
+	desiredKRM *krm.CloudTalentSolutionCompany
+	actual     *pb.Company
+	reader     client.Reader
 }
 
 var _ directbase.Adapter = &adapter{}
@@ -169,9 +144,12 @@ func (a *adapter) Create(ctx context.Context, createOp *directbase.CreateOperati
 	log := klog.FromContext(ctx)
 	log.V(2).Info("creating cloudtalentsolution company", "name", a.id)
 
+	toCreate := proto.Clone(a.desired).(*pb.Company)
+	toCreate.Name = ""
+
 	req := &pb.CreateCompanyRequest{
 		Parent:  a.id.ParentString(),
-		Company: a.desired,
+		Company: toCreate,
 	}
 	created, err := a.gcpClient.CreateCompany(ctx, req)
 	if err != nil {
@@ -192,26 +170,31 @@ func (a *adapter) Update(ctx context.Context, updateOp *directbase.UpdateOperati
 	log := klog.FromContext(ctx)
 	log.V(2).Info("updating cloudtalentsolution company", "name", a.id)
 
-	maskedActual, err := mappers.OnlySpecFields(a.actual, CloudTalentSolutionCompanySpec_FromProto, CloudTalentSolutionCompanySpec_ToProto)
-	if err != nil {
-		return err
-	}
-
-	clonedDesired := proto.Clone(a.desired).(*pb.Company)
-	maskedActual.Name = clonedDesired.Name
-
-	diffs, updateMask, err := common.DiffForTopLevelFields(ctx, clonedDesired.ProtoReflect(), maskedActual.ProtoReflect())
+	resource, diffs, updateMask, err := common.CompareGreenfieldSpec(
+		ctx,
+		&a.desiredKRM.Spec,
+		a.actual,
+		CloudTalentSolutionCompanySpec_FromProto,
+		CloudTalentSolutionCompanySpec_ToProto,
+		func(ctx context.Context, p *pb.Company) error {
+			common.SortRepeatedFields(p.ProtoReflect())
+			return nil
+		},
+	)
 	if err != nil {
 		return err
 	}
 
 	latest := a.actual
-	if diffs.HasDiff() {
+	if !diffs.HasDiff() {
+		log.V(2).Info("no field needs update", "name", a.id)
+	} else {
 		diffs.Object = updateOp.GetUnstructured()
 		structuredreporting.ReportDiff(ctx, diffs)
 
+		resource.Name = a.id.String()
 		req := &pb.UpdateCompanyRequest{
-			Company:    a.desired,
+			Company:    resource,
 			UpdateMask: updateMask,
 		}
 		updated, err := a.gcpClient.UpdateCompany(ctx, req)

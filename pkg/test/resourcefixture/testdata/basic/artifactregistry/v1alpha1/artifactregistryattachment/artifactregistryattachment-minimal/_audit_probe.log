@@ -1,0 +1,17 @@
+GET https://artifactregistry.googleapis.com/v1/projects/${projectId}/locations/us-central1/repositories/fleet-packages/attachments/arattachment-minimal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "files": [
+    "projects/${projectId}/locations/us-central1/repositories/fleet-packages/files/sha256:227a13874488f4cda0d3a23b91d0370508dd79a61f8cbe4ea22e30ce949ee9fb"
+  ],
+  "name": "projects/${projectId}/locations/us-central1/repositories/fleet-packages/attachments/arattachment-minimal-${uniqueId}",
+  "ociVersionName": "projects/${projectId}/locations/us-central1/repositories/fleet-packages/packages/tempbundle/versions/sha256:e2e301a2c765681f8febfe88a96471baff86b8a42a94e6e9b1a1f6d15826973d",
+  "target": "projects/${projectId}/locations/us-central1/repositories/fleet-packages/packages/tempbundle/versions/sha256:8c4abae33225454ce978c63bdd0e29e49bf12d29e0b03760669fcc72977fc152",
+  "type": "application/vnd.spdx+json",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}

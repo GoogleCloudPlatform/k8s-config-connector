@@ -484,11 +484,11 @@ X-Xss-Protection: 0
       },
       "state": 4,
       "target": {
-        "connection": "${projectId}:us-central1:sqlinstance-maximal-${uniqueId}-green-1c7f532d",
-        "instance": "sqlinstance-maximal-${uniqueId}-green-1c7f532d",
+        "connection": "${projectId}:us-central1:sqlinstance-maximal-${uniqueId}-green-00000000",
+        "instance": "sqlinstance-maximal-${uniqueId}-green-00000000",
         "ipMappings": [
           {
-            "ipAddress": "34.70.50.87"
+            "ipAddress": "10.10.10.20"
           }
         ]
       }
@@ -513,7 +513,7 @@ X-Xss-Protection: 0
   },
   "sourceInstance": "sqlinstance-maximal-${uniqueId}",
   "state": 2,
-  "switchoverTargetInstance": "sqlinstance-maximal-${uniqueId}-green-1c7f532d"
+  "switchoverTargetInstance": "sqlinstance-maximal-${uniqueId}-green-00000000"
 }
 
 ---

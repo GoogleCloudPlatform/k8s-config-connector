@@ -26,4 +26,38 @@
   - Successfully recorded both minimal and maximal fixtures against real GCP using `RECORD_AUDIT_PROBE=1 ./hack/record-gcp`.
   - In `Update`, fetched the fully-populated resource via `GetSecurityHealthAnalyticsCustomModule` after PATCH to ensure status `ObservedState` is complete and the HTTP log captures the updated end-state (`customConfig`), as GCP's `UpdateSecurityHealthAnalyticsCustomModule` PATCH response returns a partial message omitting `customConfig`.
 
+### [2026-12-11] SecurityCenterManagementSecurityCenterService Prepopulate Scaffolding
+- **Context**: Prepopulating direct KRM types, identity, and judgement queue for `SecurityCenterManagementSecurityCenterService` as Greenfield Step 1a.
+- **Learnings & Decisions**:
+  - The resource `SecurityCenterService` is defined in proto `google.cloud.securitycentermanagement.v1.SecurityCenterService`.
+  - Added `generate-types` (with `--include-skipped-output` and `--prepopulate-resource`) and `generate-identity` for `SecurityCenterManagementSecurityCenterService:SecurityCenterService` to `apis/securitycentermanagement/generate.sh`.
+  - Pure mechanical scaffolding generated `securitycentermanagementsecuritycenterservice_types.go`, identity, reference, conformance tests, and CRD without any manual modifications.
+  - Proto defines multiple name patterns across projects, folders, and organizations (`projects/{project}/locations/{location}/securityCenterServices/{service}`, etc.). Defaulted to project-level pattern in identity generation; flagged in `judgement_queue.yaml` with `identity-multi-pattern` for Step 1b triage.
+  - Added `SecurityCenterManagementSecurityCenterService` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+  - Synchronized `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+
+### [2026-12-11] SecurityCenterManagementSecurityCenterService Types Judgement Triage
+- **Context**: Triaging judgement queue and finalizing direct KRM types and identity for `SecurityCenterManagementSecurityCenterService`.
+- **Learnings & Decisions**:
+  - Replaced separate `ProjectRef` and `Location` fields with inlined `*parent.ProjectAndLocationRef` in `SecurityCenterManagementSecurityCenterServiceSpec` (resolving `location-or-parent-ref`), enforcing location immutability in the CRD while preserving field keys.
+  - Locked in the canonical project-level pattern `projects/{project}/locations/{location}/securityCenterServices/{service}` via `--pattern` flag on `generate-identity` in `apis/securitycentermanagement/generate.sh` (resolving `identity-multi-pattern`).
+  - Corrected the REST resource docs URL to `https://cloud.google.com/security-command-center/docs/reference/security-center-management/rest/v1/projects.locations.securityCenterServices` and removed the guess marker (resolving `verify-resource-docs-link`).
+  - Verified `spec.modules` (`map[string]SecurityCenterService_ModuleSettings`) compiles and generates correct protobuf mappings (resolving `message-map-derived`).
+  - Added unit tests in `securitycentermanagementsecuritycenterservice_identity_test.go` verifying `FromExternal`, `String`, `ParentString`, and `GetIdentity` (including fallback to metadata name, annotation resolution, and status cross-check drift detection).
+
+### [2026-12-11] SecurityCenterManagementSecurityCenterService Controller, Fuzzer, and E2E Fixtures
+- **Context**: Implementing Greenfield Step 2 direct controller, round-trip fuzzer, and minimal/maximal E2E fixtures for `SecurityCenterManagementSecurityCenterService`.
+- **Learnings & Decisions**:
+  - `SecurityCenterService` is a singleton / pre-existing resource in GCP (e.g. `container-threat-detection`, `event-threat-detection`, etc.) that cannot be deleted from GCP. Added `SecurityCenterManagementSecurityCenterService` to `IsNonDeletable()` in `pkg/test/httplogreport/fixture/loader.go` and unit test in `loader_test.go`.
+  - In `AdapterForObject`, invoked `common.NormalizeGreenfieldReferences(ctx, reader, obj, nil)`.
+  - In `Export`, used `u.SetName(a.id.Service)` instead of `a.id.String()` to produce a valid Kubernetes resource name.
+  - In `Update`, GCP returns all ~160 built-in detector modules in `GET` responses. Added a `normalize` hook in `CompareGreenfieldSpec` to ignore modules not explicitly configured in `spec.modules`, preventing false diffs and update loops on re-reconciliation.
+  - In fuzzer, configured `f.FilterSpec` to clear output-only `EffectiveEnablementState` on modules during round-trip fuzzing, enabling full fuzz coverage of `.modules` as a `SpecField`.
+  - Minimal fixture tests `container-threat-detection` toggling `intendedEnablementState` between `ENABLED` and `INHERITED`.
+  - Maximal fixture tests `event-threat-detection` with `modules.CONFIGURABLE_CUSTOM_ROLE_WITH_PROHIBITED_PERMISSION` toggled between `ENABLED` and `DISABLED`.
+  - Both fixtures recorded against real GCP (`cnrm-barni-4`), passing all 7/7 automated validation checks.
+
+
+
+
 

@@ -4,7 +4,7 @@
 - **Resource Name:** `dfworkspace-max-${uniqueId}`
 - **Source Log:** `_http.log` (8 total HTTP entries, 4 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:5eb8b7f7a0ba489e`
+- **Integrity Hash:** `sha256:5f9dfe4f9dee57f8`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 

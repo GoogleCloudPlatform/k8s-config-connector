@@ -362,7 +362,13 @@ func (c *Classifier) matchDependencyFromList(e *logparser.Entry, uPath string, p
 }
 
 func matchesPrimaryResourceDirectly(e *logparser.Entry, primary *fixture.KRMResource, deps []*fixture.KRMResource) bool {
+	if strings.HasPrefix(primary.Kind, "IAM") && (strings.Contains(e.Request.URL, ":setIamPolicy") || strings.Contains(e.Request.URL, ":getIamPolicy") || strings.Contains(e.Request.URL, ":testIamPermissions")) {
+		return true
+	}
 	uPath := e.CleanURLPath()
+	if primary.Kind == "KMSSecretCiphertext" && strings.HasSuffix(uPath, ":encrypt") {
+		return true
+	}
 	if urlTargetsKindCollection(uPath, primary.Kind, primary.Group) {
 		sharedCol := false
 		primCol := kindToCollectionName(primary.Kind, primary.Group)
@@ -385,7 +391,14 @@ func matchesPrimaryResourceDirectly(e *logparser.Entry, primary *fixture.KRMReso
 		primaryTokens = append(primaryTokens, primary.ResourceID)
 	}
 	if primary.ExternalRef != "" {
-		primaryTokens = append(primaryTokens, strings.TrimPrefix(primary.ExternalRef, "/"))
+		trimmedExtRef := strings.TrimLeft(primary.ExternalRef, "/")
+		primaryTokens = append(primaryTokens, trimmedExtRef)
+		if slashIdx := strings.Index(trimmedExtRef, "/"); slashIdx != -1 && strings.Contains(trimmedExtRef[:slashIdx], ".") {
+			relRef := trimmedExtRef[slashIdx+1:]
+			if len(relRef) >= 3 {
+				primaryTokens = append(primaryTokens, relRef)
+			}
+		}
 	}
 
 	paths := []string{uPath}
@@ -416,7 +429,32 @@ func matchesPrimaryResourceDirectly(e *logparser.Entry, primary *fixture.KRMReso
 			return true
 		}
 		if e.IsMutation() && e.Request.Body != "" && strings.Contains(e.Request.Body, tok) {
-			return true
+			targetsDepCol := false
+			if !strings.Contains(uPath, ":") {
+				for _, d := range deps {
+					if matchesDepCollection(uPath, d, primary) {
+						targetsDepCol = true
+						break
+					}
+				}
+			}
+			if !targetsDepCol {
+				return true
+			}
+		}
+		if e.IsMutation() && e.Response.Body != "" && (strings.Contains(e.Response.Body, tok) || strings.Contains(strings.ToLower(e.Response.Body), strings.ToLower(tok))) {
+			targetsDepCol := false
+			if !strings.Contains(uPath, ":") {
+				for _, d := range deps {
+					if matchesDepCollection(uPath, d, primary) {
+						targetsDepCol = true
+						break
+					}
+				}
+			}
+			if !targetsDepCol {
+				return true
+			}
 		}
 	}
 	return false
@@ -456,9 +494,11 @@ func matchesDepTokenInURLOrBody(e *logparser.Entry, uPath, depName string, dep, 
 				rpcMethod := parts[len(parts)-1]
 				shortDep := trimKindServicePrefix(depKind, depGroup)
 				shortPrim := trimKindServicePrefix(primaryKind, primaryGroup)
-				if strings.Contains(rpcMethod, shortDep) && !strings.Contains(rpcMethod, shortPrim) &&
-					(strings.Contains(e.Request.Body, depName) || strings.Contains(e.Response.Body, depName)) {
-					return true
+				if strings.Contains(strings.ToLower(rpcMethod), strings.ToLower(shortDep)) && !strings.Contains(strings.ToLower(rpcMethod), strings.ToLower(shortPrim)) {
+					if !strings.HasPrefix(strings.ToLower(rpcMethod), "list") ||
+						(strings.Contains(e.Request.Body, depName) || strings.Contains(e.Response.Body, depName)) {
+						return true
+					}
 				}
 			}
 		}
@@ -475,6 +515,9 @@ func matchesDepTokenInURLOrBody(e *logparser.Entry, uPath, depName string, dep, 
 	suffix := uPath[idx+len(depName):]
 	if strings.HasPrefix(suffix, ":") {
 		rawVerb := strings.TrimPrefix(suffix, ":")
+		if isIAMPrimary && (rawVerb == "setIamPolicy" || rawVerb == "getIamPolicy" || rawVerb == "testIamPermissions") {
+			return false
+		}
 		if actionVerbTargetsChildPrimary(rawVerb, primaryKind, primaryGroup, depKind, depGroup) {
 			return false
 		}

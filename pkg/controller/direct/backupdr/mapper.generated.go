@@ -47,6 +47,7 @@ func BackupApplianceBackupConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, i
 	out.SlpName = direct.LazyPtr(in.GetSlpName())
 	return out
 }
+
 func BackupApplianceBackupConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1alpha1.BackupApplianceBackupConfig) *pb.BackupApplianceBackupConfig {
 	if in == nil {
 		return nil
@@ -61,6 +62,7 @@ func BackupApplianceBackupConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in 
 	out.SlpName = direct.ValueOf(in.SlpName)
 	return out
 }
+
 func BackupConfigInfoObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.BackupConfigInfo) *krmbackupdrv1alpha1.BackupConfigInfoObservedState {
 	if in == nil {
 		return nil
@@ -73,6 +75,7 @@ func BackupConfigInfoObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext,
 	out.BackupApplianceBackupConfig = BackupApplianceBackupConfig_v1alpha1_FromProto(mapCtx, in.GetBackupApplianceBackupConfig())
 	return out
 }
+
 func BackupConfigInfoObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1alpha1.BackupConfigInfoObservedState) *pb.BackupConfigInfo {
 	if in == nil {
 		return nil
@@ -89,6 +92,7 @@ func BackupConfigInfoObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, i
 	}
 	return out
 }
+
 func BackupDRAutoProtectionPolicyObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.AutoProtectionPolicy) *krmbackupdrv1alpha1.BackupDRAutoProtectionPolicyObservedState {
 	if in == nil {
 		return nil
@@ -103,6 +107,7 @@ func BackupDRAutoProtectionPolicyObservedState_v1alpha1_FromProto(mapCtx *direct
 	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
 	return out
 }
+
 func BackupDRAutoProtectionPolicyObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1alpha1.BackupDRAutoProtectionPolicyObservedState) *pb.AutoProtectionPolicy {
 	if in == nil {
 		return nil
@@ -117,6 +122,7 @@ func BackupDRAutoProtectionPolicyObservedState_v1alpha1_ToProto(mapCtx *direct.M
 	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
 	return out
 }
+
 func BackupDRAutoProtectionPolicySpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.AutoProtectionPolicy) *krmbackupdrv1alpha1.BackupDRAutoProtectionPolicySpec {
 	if in == nil {
 		return nil
@@ -128,6 +134,7 @@ func BackupDRAutoProtectionPolicySpec_v1alpha1_FromProto(mapCtx *direct.MapConte
 	out.Criteria = Criteria_v1alpha1_FromProto(mapCtx, in.GetCriteria())
 	return out
 }
+
 func BackupDRAutoProtectionPolicySpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1alpha1.BackupDRAutoProtectionPolicySpec) *pb.AutoProtectionPolicy {
 	if in == nil {
 		return nil
@@ -139,6 +146,7 @@ func BackupDRAutoProtectionPolicySpec_v1alpha1_ToProto(mapCtx *direct.MapContext
 	out.Criteria = Criteria_v1alpha1_ToProto(mapCtx, in.Criteria)
 	return out
 }
+
 func BackupDRBackupPlanAssociationObservedState_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.BackupPlanAssociation) *krmbackupdrv1beta1.BackupDRBackupPlanAssociationObservedState {
 	if in == nil {
 		return nil
@@ -155,6 +163,7 @@ func BackupDRBackupPlanAssociationObservedState_v1beta1_FromProto(mapCtx *direct
 	// MISSING: BackupPlanRevisionName
 	return out
 }
+
 func BackupDRBackupPlanAssociationObservedState_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1beta1.BackupDRBackupPlanAssociationObservedState) *pb.BackupPlanAssociation {
 	if in == nil {
 		return nil
@@ -191,26 +200,25 @@ func BackupDRBackupPlanAssociationSpec_v1beta1_FromProto(mapCtx *direct.MapConte
 }
 */
 
-/*
-found existing non-generated mapping function "BackupDRBackupPlanAssociationSpec_v1beta1_ToProto", skipping
-
-	func BackupDRBackupPlanAssociationSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1beta1.BackupDRBackupPlanAssociationSpec) *pb.BackupPlanAssociation {
-		if in == nil {
-			return nil
-		}
-		out := &pb.BackupPlanAssociation{}
-		// MISSING: Name
-		out.ResourceType = direct.ValueOf(in.ResourceType)
-		out.Resource = BackupDRBackupPlanAssociationSpec_Resource_ToProto(mapCtx, in.Resource)
-		if in.BackupPlanRef != nil {
-			out.BackupPlan = in.BackupPlanRef.External
-		}
-		// MISSING: CloudSQLInstanceBackupPlanAssociationProperties
-		// MISSING: BackupPlanRevisionID
-		// MISSING: BackupPlanRevisionName
-		return out
+/* found existing non-generated mapping function "BackupDRBackupPlanAssociationSpec_v1beta1_ToProto", skipping
+func BackupDRBackupPlanAssociationSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1beta1.BackupDRBackupPlanAssociationSpec) *pb.BackupPlanAssociation {
+	if in == nil {
+		return nil
 	}
+	out := &pb.BackupPlanAssociation{}
+	// MISSING: Name
+	out.ResourceType = direct.ValueOf(in.ResourceType)
+	out.Resource = BackupDRBackupPlanAssociationSpec_Resource_ToProto(mapCtx, in.Resource)
+	if in.BackupPlanRef != nil {
+		out.BackupPlan = in.BackupPlanRef.External
+	}
+	// MISSING: CloudSQLInstanceBackupPlanAssociationProperties
+	// MISSING: BackupPlanRevisionID
+	// MISSING: BackupPlanRevisionName
+	return out
+}
 */
+
 func BackupDRBackupPlanObservedState_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.BackupPlan) *krmbackupdrv1beta1.BackupDRBackupPlanObservedState {
 	if in == nil {
 		return nil
@@ -229,6 +237,7 @@ func BackupDRBackupPlanObservedState_v1beta1_FromProto(mapCtx *direct.MapContext
 	// MISSING: RevisionName
 	return out
 }
+
 func BackupDRBackupPlanObservedState_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1beta1.BackupDRBackupPlanObservedState) *pb.BackupPlan {
 	if in == nil {
 		return nil
@@ -316,29 +325,28 @@ func BackupDRBackupVaultObservedState_v1beta1_FromProto(mapCtx *direct.MapContex
 }
 */
 
-/*
-found existing non-generated mapping function "BackupDRBackupVaultObservedState_v1beta1_ToProto", skipping
-
-	func BackupDRBackupVaultObservedState_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1beta1.BackupDRBackupVaultObservedState) *pb.BackupVault {
-		if in == nil {
-			return nil
-		}
-		out := &pb.BackupVault{}
-		// MISSING: Name
-		// MISSING: Labels
-		out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
-		out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
-		out.Deletable = in.Deletable
-		out.Etag = in.Etag
-		out.State = direct.Enum_ToProto[pb.BackupVault_State](mapCtx, in.State)
-		out.BackupCount = direct.ValueOf(in.BackupCount)
-		out.ServiceAccount = direct.ValueOf(in.ServiceAccount)
-		out.TotalStoredBytes = direct.ValueOf(in.TotalStoredBytes)
-		// MISSING: Uid
-		// (near miss): "Uid" vs "UID"
-		return out
+/* found existing non-generated mapping function "BackupDRBackupVaultObservedState_v1beta1_ToProto", skipping
+func BackupDRBackupVaultObservedState_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1beta1.BackupDRBackupVaultObservedState) *pb.BackupVault {
+	if in == nil {
+		return nil
 	}
+	out := &pb.BackupVault{}
+	// MISSING: Name
+	// MISSING: Labels
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
+	out.Deletable = in.Deletable
+	out.Etag = in.Etag
+	out.State = direct.Enum_ToProto[pb.BackupVault_State](mapCtx, in.State)
+	out.BackupCount = direct.ValueOf(in.BackupCount)
+	out.ServiceAccount = direct.ValueOf(in.ServiceAccount)
+	out.TotalStoredBytes = direct.ValueOf(in.TotalStoredBytes)
+	// MISSING: Uid
+	// (near miss): "Uid" vs "UID"
+	return out
+}
 */
+
 func BackupDRBackupVaultSpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.BackupVault) *krmbackupdrv1beta1.BackupDRBackupVaultSpec {
 	if in == nil {
 		return nil
@@ -355,25 +363,24 @@ func BackupDRBackupVaultSpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb
 	return out
 }
 
-/*
-found existing non-generated mapping function "BackupDRBackupVaultSpec_v1beta1_ToProto", skipping
-
-	func BackupDRBackupVaultSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1beta1.BackupDRBackupVaultSpec) *pb.BackupVault {
-		if in == nil {
-			return nil
-		}
-		out := &pb.BackupVault{}
-		// MISSING: Name
-		out.Description = in.Description
-		// MISSING: Labels
-		out.BackupMinimumEnforcedRetentionDuration = direct.StringDuration_ToProto(mapCtx, in.BackupMinimumEnforcedRetentionDuration)
-		out.EffectiveTime = direct.StringTimestamp_ToProto(mapCtx, in.EffectiveTime)
-		// MISSING: Uid
-		out.Annotations = in.Annotations
-		out.AccessRestriction = direct.Enum_ToProto[pb.BackupVault_AccessRestriction](mapCtx, in.AccessRestriction)
-		return out
+/* found existing non-generated mapping function "BackupDRBackupVaultSpec_v1beta1_ToProto", skipping
+func BackupDRBackupVaultSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1beta1.BackupDRBackupVaultSpec) *pb.BackupVault {
+	if in == nil {
+		return nil
 	}
+	out := &pb.BackupVault{}
+	// MISSING: Name
+	out.Description = in.Description
+	// MISSING: Labels
+	out.BackupMinimumEnforcedRetentionDuration = direct.StringDuration_ToProto(mapCtx, in.BackupMinimumEnforcedRetentionDuration)
+	out.EffectiveTime = direct.StringTimestamp_ToProto(mapCtx, in.EffectiveTime)
+	// MISSING: Uid
+	out.Annotations = in.Annotations
+	out.AccessRestriction = direct.Enum_ToProto[pb.BackupVault_AccessRestriction](mapCtx, in.AccessRestriction)
+	return out
+}
 */
+
 func BackupDRDataSourceObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DataSource) *krmbackupdrv1alpha1.BackupDRDataSourceObservedState {
 	if in == nil {
 		return nil
@@ -390,6 +397,7 @@ func BackupDRDataSourceObservedState_v1alpha1_FromProto(mapCtx *direct.MapContex
 	out.BackupBlockedByVaultAccessRestriction = direct.LazyPtr(in.GetBackupBlockedByVaultAccessRestriction())
 	return out
 }
+
 func BackupDRDataSourceObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1alpha1.BackupDRDataSourceObservedState) *pb.DataSource {
 	if in == nil {
 		return nil
@@ -408,6 +416,7 @@ func BackupDRDataSourceObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext,
 	out.BackupBlockedByVaultAccessRestriction = direct.ValueOf(in.BackupBlockedByVaultAccessRestriction)
 	return out
 }
+
 func BackupDRDataSourceSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DataSource) *krmbackupdrv1alpha1.BackupDRDataSourceSpec {
 	if in == nil {
 		return nil
@@ -421,6 +430,7 @@ func BackupDRDataSourceSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb
 	out.DataSourceBackupApplianceApplication = DataSourceBackupApplianceApplication_v1alpha1_FromProto(mapCtx, in.GetDataSourceBackupApplianceApplication())
 	return out
 }
+
 func BackupDRDataSourceSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1alpha1.BackupDRDataSourceSpec) *pb.DataSource {
 	if in == nil {
 		return nil
@@ -463,31 +473,30 @@ func BackupDRManagementServerObservedState_v1alpha1_FromProto(mapCtx *direct.Map
 }
 */
 
-/*
-found existing non-generated mapping function "BackupDRManagementServerObservedState_v1alpha1_ToProto", skipping
-
-	func BackupDRManagementServerObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1alpha1.BackupDRManagementServerObservedState) *pb.ManagementServer {
-		if in == nil {
-			return nil
-		}
-		out := &pb.ManagementServer{}
-		// MISSING: Name
-		out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
-		out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
-		out.ManagementUri = ManagementURIObservedState_v1alpha1_ToProto(mapCtx, in.ManagementURI)
-		out.WorkforceIdentityBasedManagementUri = WorkforceIdentityBasedManagementURIObservedState_v1alpha1_ToProto(mapCtx, in.WorkforceIdentityBasedManagementURI)
-		out.State = direct.Enum_ToProto[pb.ManagementServer_InstanceState](mapCtx, in.State)
-		// MISSING: Etag
-		// MISSING: OAUTH2ClientID
-		// (near miss): "OAUTH2ClientID" vs "OAuth2ClientID"
-		// MISSING: WorkforceIdentityBasedOAUTH2ClientID
-		// (near miss): "WorkforceIdentityBasedOAUTH2ClientID" vs "WorkforceIdentityBasedOAuth2ClientID"
-		// MISSING: BaProxyURI
-		// MISSING: SatisfiesPzs
-		// MISSING: SatisfiesPzi
-		return out
+/* found existing non-generated mapping function "BackupDRManagementServerObservedState_v1alpha1_ToProto", skipping
+func BackupDRManagementServerObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1alpha1.BackupDRManagementServerObservedState) *pb.ManagementServer {
+	if in == nil {
+		return nil
 	}
+	out := &pb.ManagementServer{}
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
+	out.ManagementUri = ManagementURIObservedState_v1alpha1_ToProto(mapCtx, in.ManagementURI)
+	out.WorkforceIdentityBasedManagementUri = WorkforceIdentityBasedManagementURIObservedState_v1alpha1_ToProto(mapCtx, in.WorkforceIdentityBasedManagementURI)
+	out.State = direct.Enum_ToProto[pb.ManagementServer_InstanceState](mapCtx, in.State)
+	// MISSING: Etag
+	// MISSING: OAUTH2ClientID
+	// (near miss): "OAUTH2ClientID" vs "OAuth2ClientID"
+	// MISSING: WorkforceIdentityBasedOAUTH2ClientID
+	// (near miss): "WorkforceIdentityBasedOAUTH2ClientID" vs "WorkforceIdentityBasedOAuth2ClientID"
+	// MISSING: BaProxyURI
+	// MISSING: SatisfiesPzs
+	// MISSING: SatisfiesPzi
+	return out
+}
 */
+
 func BackupDRManagementServerSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ManagementServer) *krmbackupdrv1alpha1.BackupDRManagementServerSpec {
 	if in == nil {
 		return nil
@@ -506,6 +515,7 @@ func BackupDRManagementServerSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, 
 	// MISSING: SatisfiesPzi
 	return out
 }
+
 func BackupDRManagementServerSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1alpha1.BackupDRManagementServerSpec) *pb.ManagementServer {
 	if in == nil {
 		return nil
@@ -524,6 +534,7 @@ func BackupDRManagementServerSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in
 	// MISSING: SatisfiesPzi
 	return out
 }
+
 func BackupDRRestoreTemplateObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.RestoreTemplate) *krmbackupdrv1alpha1.BackupDRRestoreTemplateObservedState {
 	if in == nil {
 		return nil
@@ -537,6 +548,7 @@ func BackupDRRestoreTemplateObservedState_v1alpha1_FromProto(mapCtx *direct.MapC
 	out.Etag = direct.LazyPtr(in.GetEtag())
 	return out
 }
+
 func BackupDRRestoreTemplateObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1alpha1.BackupDRRestoreTemplateObservedState) *pb.RestoreTemplate {
 	if in == nil {
 		return nil
@@ -550,6 +562,7 @@ func BackupDRRestoreTemplateObservedState_v1alpha1_ToProto(mapCtx *direct.MapCon
 	out.Etag = direct.ValueOf(in.Etag)
 	return out
 }
+
 func BackupDRRestoreTemplateSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.RestoreTemplate) *krmbackupdrv1alpha1.BackupDRRestoreTemplateSpec {
 	if in == nil {
 		return nil
@@ -568,6 +581,7 @@ func BackupDRRestoreTemplateSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, i
 	}
 	return out
 }
+
 func BackupDRRestoreTemplateSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1alpha1.BackupDRRestoreTemplateSpec) *pb.RestoreTemplate {
 	if in == nil {
 		return nil
@@ -584,6 +598,7 @@ func BackupDRRestoreTemplateSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in 
 	out.RestoreProperties = direct.Struct_ToProto(mapCtx, &in.RestoreProperties)
 	return out
 }
+
 func BackupDRRestoreVerificationPlanAssociationObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.RestoreVerificationPlanAssociation) *krmbackupdrv1alpha1.BackupDRRestoreVerificationPlanAssociationObservedState {
 	if in == nil {
 		return nil
@@ -596,6 +611,7 @@ func BackupDRRestoreVerificationPlanAssociationObservedState_v1alpha1_FromProto(
 	out.TriggerSummary = TriggerSummaryObservedState_v1alpha1_FromProto(mapCtx, in.GetTriggerSummary())
 	return out
 }
+
 func BackupDRRestoreVerificationPlanAssociationObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1alpha1.BackupDRRestoreVerificationPlanAssociationObservedState) *pb.RestoreVerificationPlanAssociation {
 	if in == nil {
 		return nil
@@ -608,6 +624,7 @@ func BackupDRRestoreVerificationPlanAssociationObservedState_v1alpha1_ToProto(ma
 	out.TriggerSummary = TriggerSummaryObservedState_v1alpha1_ToProto(mapCtx, in.TriggerSummary)
 	return out
 }
+
 func BackupDRRestoreVerificationPlanAssociationSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.RestoreVerificationPlanAssociation) *krmbackupdrv1alpha1.BackupDRRestoreVerificationPlanAssociationSpec {
 	if in == nil {
 		return nil
@@ -616,10 +633,14 @@ func BackupDRRestoreVerificationPlanAssociationSpec_v1alpha1_FromProto(mapCtx *d
 	// MISSING: Name
 	out.Description = direct.LazyPtr(in.GetDescription())
 	out.ResourceType = direct.LazyPtr(in.GetResourceType())
-	out.RestoreTemplate = direct.LazyPtr(in.GetRestoreTemplate())
+	if in.GetRestoreTemplate() != "" {
+		out.RestoreTemplateRef = &krmbackupdrv1alpha1.BackupDRRestoreTemplateRef{External: in.GetRestoreTemplate()}
+	}
 	out.Labels = in.Labels
 	return out
 }
+
+/* found existing non-generated mapping function "BackupDRRestoreVerificationPlanAssociationSpec_v1alpha1_ToProto", skipping
 func BackupDRRestoreVerificationPlanAssociationSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1alpha1.BackupDRRestoreVerificationPlanAssociationSpec) *pb.RestoreVerificationPlanAssociation {
 	if in == nil {
 		return nil
@@ -628,18 +649,21 @@ func BackupDRRestoreVerificationPlanAssociationSpec_v1alpha1_ToProto(mapCtx *dir
 	// MISSING: Name
 	out.Description = direct.ValueOf(in.Description)
 	out.ResourceType = direct.ValueOf(in.ResourceType)
-	if oneof := BackupDRRestoreVerificationPlanAssociationSpec_RestoreTemplate_ToProto(mapCtx, in.RestoreTemplate); oneof != nil {
-		out.Association = oneof
+	if in.RestoreTemplateRef != nil {
+		out.RestoreTemplate = in.RestoreTemplateRef.External
 	}
 	out.Labels = in.Labels
 	return out
 }
+*/
+
 func BackupDRRestoreVerificationPlanAssociationSpec_RestoreTemplate_ToProto(mapCtx *direct.MapContext, in *string) *pb.RestoreVerificationPlanAssociation_RestoreTemplate {
 	if in == nil {
 		return nil
 	}
 	return &pb.RestoreVerificationPlanAssociation_RestoreTemplate{RestoreTemplate: *in}
 }
+
 func BackupDRRestoreVerificationPlanObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.RestoreVerificationPlan) *krmbackupdrv1alpha1.BackupDRRestoreVerificationPlanObservedState {
 	if in == nil {
 		return nil
@@ -652,6 +676,7 @@ func BackupDRRestoreVerificationPlanObservedState_v1alpha1_FromProto(mapCtx *dir
 	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
 	return out
 }
+
 func BackupDRRestoreVerificationPlanObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1alpha1.BackupDRRestoreVerificationPlanObservedState) *pb.RestoreVerificationPlan {
 	if in == nil {
 		return nil
@@ -664,6 +689,7 @@ func BackupDRRestoreVerificationPlanObservedState_v1alpha1_ToProto(mapCtx *direc
 	out.State = direct.Enum_ToProto[pb.RestoreVerificationPlan_State](mapCtx, in.State)
 	return out
 }
+
 func BackupDRRestoreVerificationPlanSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.RestoreVerificationPlan) *krmbackupdrv1alpha1.BackupDRRestoreVerificationPlanSpec {
 	if in == nil {
 		return nil
@@ -678,6 +704,7 @@ func BackupDRRestoreVerificationPlanSpec_v1alpha1_FromProto(mapCtx *direct.MapCo
 	out.FailureCleanupRule = RestoreVerificationCleanupRule_v1alpha1_FromProto(mapCtx, in.GetFailureCleanupRule())
 	return out
 }
+
 func BackupDRRestoreVerificationPlanSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1alpha1.BackupDRRestoreVerificationPlanSpec) *pb.RestoreVerificationPlan {
 	if in == nil {
 		return nil
@@ -692,6 +719,7 @@ func BackupDRRestoreVerificationPlanSpec_v1alpha1_ToProto(mapCtx *direct.MapCont
 	out.FailureCleanupRule = RestoreVerificationCleanupRule_v1alpha1_ToProto(mapCtx, in.FailureCleanupRule)
 	return out
 }
+
 func BackupPlanDetail_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.BackupPlanDetail) *krmbackupdrv1alpha1.BackupPlanDetail {
 	if in == nil {
 		return nil
@@ -703,6 +731,7 @@ func BackupPlanDetail_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Backu
 	}
 	return out
 }
+
 func BackupPlanDetail_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1alpha1.BackupPlanDetail) *pb.BackupPlanDetail {
 	if in == nil {
 		return nil
@@ -714,6 +743,7 @@ func BackupPlanDetail_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbackupd
 	}
 	return out
 }
+
 func BackupRule_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.BackupRule) *krmbackupdrv1beta1.BackupRule {
 	if in == nil {
 		return nil
@@ -724,6 +754,7 @@ func BackupRule_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.BackupRule) 
 	out.StandardSchedule = StandardSchedule_v1beta1_FromProto(mapCtx, in.GetStandardSchedule())
 	return out
 }
+
 func BackupRule_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1beta1.BackupRule) *pb.BackupRule {
 	if in == nil {
 		return nil
@@ -736,6 +767,7 @@ func BackupRule_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1beta
 	}
 	return out
 }
+
 func BackupSelectionConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.BackupSelectionConfig) *krmbackupdrv1alpha1.BackupSelectionConfig {
 	if in == nil {
 		return nil
@@ -747,20 +779,19 @@ func BackupSelectionConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.
 	return out
 }
 
-/*
-found existing non-generated mapping function "BackupSelectionConfig_v1alpha1_ToProto", skipping
-
-	func BackupSelectionConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1alpha1.BackupSelectionConfig) *pb.BackupSelectionConfig {
-		if in == nil {
-			return nil
-		}
-		out := &pb.BackupSelectionConfig{}
-		if in.DataSourceRef != nil {
-			out.DataSource = in.DataSourceRef.External
-		}
-		return out
+/* found existing non-generated mapping function "BackupSelectionConfig_v1alpha1_ToProto", skipping
+func BackupSelectionConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1alpha1.BackupSelectionConfig) *pb.BackupSelectionConfig {
+	if in == nil {
+		return nil
 	}
+	out := &pb.BackupSelectionConfig{}
+	if in.DataSourceRef != nil {
+		out.DataSource = in.DataSourceRef.External
+	}
+	return out
+}
 */
+
 func BackupWindow_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.BackupWindow) *krmbackupdrv1beta1.BackupWindow {
 	if in == nil {
 		return nil
@@ -770,6 +801,7 @@ func BackupWindow_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.BackupWind
 	out.EndHourOfDay = direct.LazyPtr(in.GetEndHourOfDay())
 	return out
 }
+
 func BackupWindow_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1beta1.BackupWindow) *pb.BackupWindow {
 	if in == nil {
 		return nil
@@ -779,6 +811,7 @@ func BackupWindow_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1be
 	out.EndHourOfDay = direct.ValueOf(in.EndHourOfDay)
 	return out
 }
+
 func BindingSummaryObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.BindingSummary) *krmbackupdrv1alpha1.BindingSummaryObservedState {
 	if in == nil {
 		return nil
@@ -787,6 +820,7 @@ func BindingSummaryObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, i
 	out.ProjectCount = direct.LazyPtr(in.GetProjectCount())
 	return out
 }
+
 func BindingSummaryObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1alpha1.BindingSummaryObservedState) *pb.BindingSummary {
 	if in == nil {
 		return nil
@@ -795,6 +829,7 @@ func BindingSummaryObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in 
 	out.ProjectCount = direct.ValueOf(in.ProjectCount)
 	return out
 }
+
 func CloudSQLInstanceDataSourcePropertiesObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.CloudSqlInstanceDataSourceProperties) *krmbackupdrv1alpha1.CloudSQLInstanceDataSourcePropertiesObservedState {
 	if in == nil {
 		return nil
@@ -806,6 +841,7 @@ func CloudSQLInstanceDataSourcePropertiesObservedState_v1alpha1_FromProto(mapCtx
 	out.InstanceTier = direct.LazyPtr(in.GetInstanceTier())
 	return out
 }
+
 func CloudSQLInstanceDataSourcePropertiesObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1alpha1.CloudSQLInstanceDataSourcePropertiesObservedState) *pb.CloudSqlInstanceDataSourceProperties {
 	if in == nil {
 		return nil
@@ -817,6 +853,7 @@ func CloudSQLInstanceDataSourcePropertiesObservedState_v1alpha1_ToProto(mapCtx *
 	out.InstanceTier = direct.ValueOf(in.InstanceTier)
 	return out
 }
+
 func ComputeInstanceDataSourceProperties_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ComputeInstanceDataSourceProperties) *krmbackupdrv1alpha1.ComputeInstanceDataSourceProperties {
 	if in == nil {
 		return nil
@@ -829,6 +866,7 @@ func ComputeInstanceDataSourceProperties_v1alpha1_FromProto(mapCtx *direct.MapCo
 	out.TotalDiskSizeGB = direct.LazyPtr(in.GetTotalDiskSizeGb())
 	return out
 }
+
 func ComputeInstanceDataSourceProperties_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1alpha1.ComputeInstanceDataSourceProperties) *pb.ComputeInstanceDataSourceProperties {
 	if in == nil {
 		return nil
@@ -841,6 +879,7 @@ func ComputeInstanceDataSourceProperties_v1alpha1_ToProto(mapCtx *direct.MapCont
 	out.TotalDiskSizeGb = direct.ValueOf(in.TotalDiskSizeGB)
 	return out
 }
+
 func Criteria_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Criteria) *krmbackupdrv1alpha1.Criteria {
 	if in == nil {
 		return nil
@@ -849,6 +888,7 @@ func Criteria_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Criteria) *kr
 	out.MatchingConditions = direct.Slice_FromProto(mapCtx, in.MatchingConditions, MatchingCondition_v1alpha1_FromProto)
 	return out
 }
+
 func Criteria_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1alpha1.Criteria) *pb.Criteria {
 	if in == nil {
 		return nil
@@ -857,6 +897,7 @@ func Criteria_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1alpha
 	out.MatchingConditions = direct.Slice_ToProto(mapCtx, in.MatchingConditions, MatchingCondition_v1alpha1_ToProto)
 	return out
 }
+
 func DataSourceBackupApplianceApplication_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DataSourceBackupApplianceApplication) *krmbackupdrv1alpha1.DataSourceBackupApplianceApplication {
 	if in == nil {
 		return nil
@@ -871,6 +912,7 @@ func DataSourceBackupApplianceApplication_v1alpha1_FromProto(mapCtx *direct.MapC
 	out.HostID = direct.LazyPtr(in.GetHostId())
 	return out
 }
+
 func DataSourceBackupApplianceApplication_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1alpha1.DataSourceBackupApplianceApplication) *pb.DataSourceBackupApplianceApplication {
 	if in == nil {
 		return nil
@@ -885,6 +927,7 @@ func DataSourceBackupApplianceApplication_v1alpha1_ToProto(mapCtx *direct.MapCon
 	out.HostId = direct.ValueOf(in.HostID)
 	return out
 }
+
 func DataSourceGcpResource_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DataSourceGcpResource) *krmbackupdrv1alpha1.DataSourceGcpResource {
 	if in == nil {
 		return nil
@@ -898,6 +941,7 @@ func DataSourceGcpResource_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.
 	out.DiskDatasourceProperties = DiskDataSourceProperties_v1alpha1_FromProto(mapCtx, in.GetDiskDatasourceProperties())
 	return out
 }
+
 func DataSourceGcpResource_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1alpha1.DataSourceGcpResource) *pb.DataSourceGcpResource {
 	if in == nil {
 		return nil
@@ -915,6 +959,7 @@ func DataSourceGcpResource_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmba
 	}
 	return out
 }
+
 func DataSourceGcpResourceObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DataSourceGcpResource) *krmbackupdrv1alpha1.DataSourceGcpResourceObservedState {
 	if in == nil {
 		return nil
@@ -928,6 +973,7 @@ func DataSourceGcpResourceObservedState_v1alpha1_FromProto(mapCtx *direct.MapCon
 	// MISSING: DiskDatasourceProperties
 	return out
 }
+
 func DataSourceGcpResourceObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1alpha1.DataSourceGcpResourceObservedState) *pb.DataSourceGcpResource {
 	if in == nil {
 		return nil
@@ -943,6 +989,7 @@ func DataSourceGcpResourceObservedState_v1alpha1_ToProto(mapCtx *direct.MapConte
 	// MISSING: DiskDatasourceProperties
 	return out
 }
+
 func DiskDataSourceProperties_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DiskDataSourceProperties) *krmbackupdrv1alpha1.DiskDataSourceProperties {
 	if in == nil {
 		return nil
@@ -954,6 +1001,7 @@ func DiskDataSourceProperties_v1alpha1_FromProto(mapCtx *direct.MapContext, in *
 	out.SizeGB = direct.LazyPtr(in.GetSizeGb())
 	return out
 }
+
 func DiskDataSourceProperties_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1alpha1.DiskDataSourceProperties) *pb.DiskDataSourceProperties {
 	if in == nil {
 		return nil
@@ -965,6 +1013,7 @@ func DiskDataSourceProperties_v1alpha1_ToProto(mapCtx *direct.MapContext, in *kr
 	out.SizeGb = direct.ValueOf(in.SizeGB)
 	return out
 }
+
 func ExecutionSummaryObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ExecutionSummary) *krmbackupdrv1alpha1.ExecutionSummaryObservedState {
 	if in == nil {
 		return nil
@@ -974,6 +1023,7 @@ func ExecutionSummaryObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext,
 	out.LastExecutionState = direct.Enum_FromProto(mapCtx, in.GetLastExecutionState())
 	return out
 }
+
 func ExecutionSummaryObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1alpha1.ExecutionSummaryObservedState) *pb.ExecutionSummary {
 	if in == nil {
 		return nil
@@ -983,6 +1033,7 @@ func ExecutionSummaryObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, i
 	out.LastExecutionState = direct.Enum_ToProto[pb.RestoreTemplateExecution_ExecutionState](mapCtx, in.LastExecutionState)
 	return out
 }
+
 func GcpBackupConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.GcpBackupConfig) *krmbackupdrv1alpha1.GcpBackupConfig {
 	if in == nil {
 		return nil
@@ -996,6 +1047,7 @@ func GcpBackupConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.GcpBac
 	out.BackupPlanRevisionID = direct.LazyPtr(in.GetBackupPlanRevisionId())
 	return out
 }
+
 func GcpBackupConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1alpha1.GcpBackupConfig) *pb.GcpBackupConfig {
 	if in == nil {
 		return nil
@@ -1009,6 +1061,7 @@ func GcpBackupConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbackupdr
 	out.BackupPlanRevisionId = direct.ValueOf(in.BackupPlanRevisionID)
 	return out
 }
+
 func KeyValuePair_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.KeyValuePair) *krmbackupdrv1alpha1.KeyValuePair {
 	if in == nil {
 		return nil
@@ -1018,6 +1071,7 @@ func KeyValuePair_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.KeyValueP
 	out.Values = in.Values
 	return out
 }
+
 func KeyValuePair_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1alpha1.KeyValuePair) *pb.KeyValuePair {
 	if in == nil {
 		return nil
@@ -1041,20 +1095,19 @@ func ManagementURIObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in
 }
 */
 
-/*
-found existing non-generated mapping function "ManagementURIObservedState_v1alpha1_ToProto", skipping
-
-	func ManagementURIObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1alpha1.ManagementURIObservedState) *pb.ManagementURI {
-		if in == nil {
-			return nil
-		}
-		out := &pb.ManagementURI{}
-		// MISSING: WebUi
-		// (near miss): "WebUi" vs "WebUI"
-		out.Api = direct.ValueOf(in.API)
-		return out
+/* found existing non-generated mapping function "ManagementURIObservedState_v1alpha1_ToProto", skipping
+func ManagementURIObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1alpha1.ManagementURIObservedState) *pb.ManagementURI {
+	if in == nil {
+		return nil
 	}
+	out := &pb.ManagementURI{}
+	// MISSING: WebUi
+	// (near miss): "WebUi" vs "WebUI"
+	out.Api = direct.ValueOf(in.API)
+	return out
+}
 */
+
 func MatchingCondition_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.MatchingCondition) *krmbackupdrv1alpha1.MatchingCondition {
 	if in == nil {
 		return nil
@@ -1063,6 +1116,7 @@ func MatchingCondition_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Matc
 	out.LabelCondition = KeyValuePair_v1alpha1_FromProto(mapCtx, in.GetLabelCondition())
 	return out
 }
+
 func MatchingCondition_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1alpha1.MatchingCondition) *pb.MatchingCondition {
 	if in == nil {
 		return nil
@@ -1074,21 +1128,20 @@ func MatchingCondition_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbackup
 	return out
 }
 
-/*
-found existing non-generated mapping function "NetworkConfig_v1alpha1_FromProto", skipping
-
-	func NetworkConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.NetworkConfig) *krmbackupdrv1alpha1.NetworkConfig {
-		if in == nil {
-			return nil
-		}
-		out := &krmbackupdrv1alpha1.NetworkConfig{}
-		if in.GetNetwork() != "" {
-			out.NetworkRef = &krmcomputerefs.ComputeNetworkRef{External: in.GetNetwork()}
-		}
-		out.PeeringMode = direct.Enum_FromProto(mapCtx, in.GetPeeringMode())
-		return out
+/* found existing non-generated mapping function "NetworkConfig_v1alpha1_FromProto", skipping
+func NetworkConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.NetworkConfig) *krmbackupdrv1alpha1.NetworkConfig {
+	if in == nil {
+		return nil
 	}
+	out := &krmbackupdrv1alpha1.NetworkConfig{}
+	if in.GetNetwork() != "" {
+		out.NetworkRef = &krmcomputerefs.ComputeNetworkRef{External: in.GetNetwork()}
+	}
+	out.PeeringMode = direct.Enum_FromProto(mapCtx, in.GetPeeringMode())
+	return out
+}
 */
+
 func NetworkConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1alpha1.NetworkConfig) *pb.NetworkConfig {
 	if in == nil {
 		return nil
@@ -1100,6 +1153,7 @@ func NetworkConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1
 	out.PeeringMode = direct.Enum_ToProto[pb.NetworkConfig_PeeringMode](mapCtx, in.PeeringMode)
 	return out
 }
+
 func PolicyEvaluationSummaryObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.PolicyEvaluationSummary) *krmbackupdrv1alpha1.PolicyEvaluationSummaryObservedState {
 	if in == nil {
 		return nil
@@ -1110,6 +1164,7 @@ func PolicyEvaluationSummaryObservedState_v1alpha1_FromProto(mapCtx *direct.MapC
 	out.FailedResourceCount = direct.LazyPtr(in.GetFailedResourceCount())
 	return out
 }
+
 func PolicyEvaluationSummaryObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1alpha1.PolicyEvaluationSummaryObservedState) *pb.PolicyEvaluationSummary {
 	if in == nil {
 		return nil
@@ -1120,6 +1175,7 @@ func PolicyEvaluationSummaryObservedState_v1alpha1_ToProto(mapCtx *direct.MapCon
 	out.FailedResourceCount = direct.ValueOf(in.FailedResourceCount)
 	return out
 }
+
 func PostRestoreConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.PostRestoreConfig) *krmbackupdrv1alpha1.PostRestoreConfig {
 	if in == nil {
 		return nil
@@ -1132,21 +1188,20 @@ func PostRestoreConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Post
 	return out
 }
 
-/*
-found existing non-generated mapping function "PostRestoreConfig_v1alpha1_ToProto", skipping
-
-	func PostRestoreConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1alpha1.PostRestoreConfig) *pb.PostRestoreConfig {
-		if in == nil {
-			return nil
-		}
-		out := &pb.PostRestoreConfig{}
-		out.Timeout = direct.StringDuration_ToProto(mapCtx, in.Timeout)
-		if in.CloudRunJobRef != nil {
-			out.CloudRunJob = in.CloudRunJobRef.External
-		}
-		return out
+/* found existing non-generated mapping function "PostRestoreConfig_v1alpha1_ToProto", skipping
+func PostRestoreConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1alpha1.PostRestoreConfig) *pb.PostRestoreConfig {
+	if in == nil {
+		return nil
 	}
+	out := &pb.PostRestoreConfig{}
+	out.Timeout = direct.StringDuration_ToProto(mapCtx, in.Timeout)
+	if in.CloudRunJobRef != nil {
+		out.CloudRunJob = in.CloudRunJobRef.External
+	}
+	return out
+}
 */
+
 func PreRestoreConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.PreRestoreConfig) *krmbackupdrv1alpha1.PreRestoreConfig {
 	if in == nil {
 		return nil
@@ -1159,21 +1214,20 @@ func PreRestoreConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.PreRe
 	return out
 }
 
-/*
-found existing non-generated mapping function "PreRestoreConfig_v1alpha1_ToProto", skipping
-
-	func PreRestoreConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1alpha1.PreRestoreConfig) *pb.PreRestoreConfig {
-		if in == nil {
-			return nil
-		}
-		out := &pb.PreRestoreConfig{}
-		out.Timeout = direct.StringDuration_ToProto(mapCtx, in.Timeout)
-		if in.CloudRunJobRef != nil {
-			out.CloudRunJob = in.CloudRunJobRef.External
-		}
-		return out
+/* found existing non-generated mapping function "PreRestoreConfig_v1alpha1_ToProto", skipping
+func PreRestoreConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1alpha1.PreRestoreConfig) *pb.PreRestoreConfig {
+	if in == nil {
+		return nil
 	}
+	out := &pb.PreRestoreConfig{}
+	out.Timeout = direct.StringDuration_ToProto(mapCtx, in.Timeout)
+	if in.CloudRunJobRef != nil {
+		out.CloudRunJob = in.CloudRunJobRef.External
+	}
+	return out
+}
 */
+
 func RestoreVerificationCleanupRule_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.RestoreVerificationCleanupRule) *krmbackupdrv1alpha1.RestoreVerificationCleanupRule {
 	if in == nil {
 		return nil
@@ -1183,6 +1237,7 @@ func RestoreVerificationCleanupRule_v1alpha1_FromProto(mapCtx *direct.MapContext
 	out.SkipCleanup = in.SkipCleanup
 	return out
 }
+
 func RestoreVerificationCleanupRule_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1alpha1.RestoreVerificationCleanupRule) *pb.RestoreVerificationCleanupRule {
 	if in == nil {
 		return nil
@@ -1207,21 +1262,20 @@ func RuleConfigInfoObservedState_v1beta1_FromProto(mapCtx *direct.MapContext, in
 }
 */
 
-/*
-found existing non-generated mapping function "RuleConfigInfoObservedState_v1beta1_ToProto", skipping
-
-	func RuleConfigInfoObservedState_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1beta1.RuleConfigInfoObservedState) *pb.RuleConfigInfo {
-		if in == nil {
-			return nil
-		}
-		out := &pb.RuleConfigInfo{}
-		out.RuleId = direct.ValueOf(in.RuleID)
-		out.LastBackupState = direct.Enum_ToProto[pb.RuleConfigInfo_LastBackupState](mapCtx, in.LastBackupState)
-		out.LastBackupError = direct.Status_ToProto(mapCtx, in.LastBackupError)
-		out.LastSuccessfulBackupConsistencyTime = direct.StringTimestamp_ToProto(mapCtx, in.LastSuccessfulBackupConsistencyTime)
-		return out
+/* found existing non-generated mapping function "RuleConfigInfoObservedState_v1beta1_ToProto", skipping
+func RuleConfigInfoObservedState_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1beta1.RuleConfigInfoObservedState) *pb.RuleConfigInfo {
+	if in == nil {
+		return nil
 	}
+	out := &pb.RuleConfigInfo{}
+	out.RuleId = direct.ValueOf(in.RuleID)
+	out.LastBackupState = direct.Enum_ToProto[pb.RuleConfigInfo_LastBackupState](mapCtx, in.LastBackupState)
+	out.LastBackupError = direct.Status_ToProto(mapCtx, in.LastBackupError)
+	out.LastSuccessfulBackupConsistencyTime = direct.StringTimestamp_ToProto(mapCtx, in.LastSuccessfulBackupConsistencyTime)
+	return out
+}
 */
+
 func StandardSchedule_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.StandardSchedule) *krmbackupdrv1beta1.StandardSchedule {
 	if in == nil {
 		return nil
@@ -1237,6 +1291,7 @@ func StandardSchedule_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Standa
 	out.TimeZone = direct.LazyPtr(in.GetTimeZone())
 	return out
 }
+
 func StandardSchedule_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1beta1.StandardSchedule) *pb.StandardSchedule {
 	if in == nil {
 		return nil
@@ -1252,6 +1307,7 @@ func StandardSchedule_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmbackupdr
 	out.TimeZone = direct.ValueOf(in.TimeZone)
 	return out
 }
+
 func TriggerSummaryObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.TriggerSummary) *krmbackupdrv1alpha1.TriggerSummaryObservedState {
 	if in == nil {
 		return nil
@@ -1263,6 +1319,7 @@ func TriggerSummaryObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, i
 	out.LastVerificationExecution = direct.LazyPtr(in.GetLastVerificationExecution())
 	return out
 }
+
 func TriggerSummaryObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1alpha1.TriggerSummaryObservedState) *pb.TriggerSummary {
 	if in == nil {
 		return nil
@@ -1274,6 +1331,7 @@ func TriggerSummaryObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in 
 	out.LastVerificationExecution = direct.ValueOf(in.LastVerificationExecution)
 	return out
 }
+
 func VerificationConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.VerificationConfig) *krmbackupdrv1alpha1.VerificationConfig {
 	if in == nil {
 		return nil
@@ -1286,21 +1344,20 @@ func VerificationConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Ver
 	return out
 }
 
-/*
-found existing non-generated mapping function "VerificationConfig_v1alpha1_ToProto", skipping
-
-	func VerificationConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1alpha1.VerificationConfig) *pb.VerificationConfig {
-		if in == nil {
-			return nil
-		}
-		out := &pb.VerificationConfig{}
-		out.Timeout = direct.StringDuration_ToProto(mapCtx, in.Timeout)
-		if in.CloudRunJobRef != nil {
-			out.CloudRunJob = in.CloudRunJobRef.External
-		}
-		return out
+/* found existing non-generated mapping function "VerificationConfig_v1alpha1_ToProto", skipping
+func VerificationConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1alpha1.VerificationConfig) *pb.VerificationConfig {
+	if in == nil {
+		return nil
 	}
+	out := &pb.VerificationConfig{}
+	out.Timeout = direct.StringDuration_ToProto(mapCtx, in.Timeout)
+	if in.CloudRunJobRef != nil {
+		out.CloudRunJob = in.CloudRunJobRef.External
+	}
+	return out
+}
 */
+
 func WeekDayOfMonth_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.WeekDayOfMonth) *krmbackupdrv1beta1.WeekDayOfMonth {
 	if in == nil {
 		return nil
@@ -1310,6 +1367,7 @@ func WeekDayOfMonth_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.WeekDayO
 	out.DayOfWeek = direct.Enum_FromProto(mapCtx, in.GetDayOfWeek())
 	return out
 }
+
 func WeekDayOfMonth_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1beta1.WeekDayOfMonth) *pb.WeekDayOfMonth {
 	if in == nil {
 		return nil
@@ -1319,6 +1377,7 @@ func WeekDayOfMonth_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1
 	out.DayOfWeek = direct.Enum_ToProto[dayofweekpb.DayOfWeek](mapCtx, in.DayOfWeek)
 	return out
 }
+
 func WorkforceIdentityBasedManagementURIObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.WorkforceIdentityBasedManagementURI) *krmbackupdrv1alpha1.WorkforceIdentityBasedManagementURIObservedState {
 	if in == nil {
 		return nil
@@ -1328,6 +1387,7 @@ func WorkforceIdentityBasedManagementURIObservedState_v1alpha1_FromProto(mapCtx 
 	out.ThirdPartyManagementURI = direct.LazyPtr(in.GetThirdPartyManagementUri())
 	return out
 }
+
 func WorkforceIdentityBasedManagementURIObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbackupdrv1alpha1.WorkforceIdentityBasedManagementURIObservedState) *pb.WorkforceIdentityBasedManagementURI {
 	if in == nil {
 		return nil

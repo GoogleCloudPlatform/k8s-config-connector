@@ -1,0 +1,258 @@
+# Phase: CREATE
+GET https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "catalogs": [
+    {
+      "displayName": "Product Catalog",
+      "name": "projects/${projectNumber}/locations/global/catalogs/default_catalog",
+      "productLevelConfig": {
+        "ingestionProductType": "primary",
+        "merchantCenterProductIdField": "offerId"
+      }
+    }
+  ]
+}
+
+---
+
+GET https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs/default_catalog/models/retailmodel-maximal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Fcatalogs%2Fdefault_catalog%2Fmodels%2Fretailmodel-maximal-${uniqueId}
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "Unable to find Model metadata for resource: projects/${projectNumber}/locations/global/catalogs/default_catalog/models/retailmodel-maximal-${uniqueId}. Please validate that this Model exists.",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs/default_catalog/models?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fglobal%2Fcatalogs%2Fdefault_catalog
+
+{
+  "displayName": "Maximal Model",
+  "filteringOption": 1,
+  "modelFeaturesConfig": {
+    "frequentlyBoughtTogetherConfig": {
+      "contextProductsType": 2
+    }
+  },
+  "name": "projects/${projectId}/locations/global/catalogs/default_catalog/models/retailmodel-maximal-${uniqueId}",
+  "optimizationObjective": "revenue-per-order",
+  "periodicTuningState": 2,
+  "trainingState": 1,
+  "type": "frequently-bought-together"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "name": "projects/${projectNumber}/locations/global/catalogs/default_catalog/models/retailmodel-maximal-${uniqueId}"
+}
+
+---
+
+GET https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs/default_catalog/models/retailmodel-maximal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Fcatalogs%2Fdefault_catalog%2Fmodels%2Fretailmodel-maximal-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "dataState": 1,
+  "displayName": "Maximal Model",
+  "filteringOption": 1,
+  "modelFeaturesConfig": {
+    "frequentlyBoughtTogetherConfig": {
+      "contextProductsType": 2
+    }
+  },
+  "name": "projects/${projectNumber}/locations/global/catalogs/default_catalog/models/retailmodel-maximal-${uniqueId}",
+  "optimizationObjective": "revenue-per-order",
+  "periodicTuningState": 2,
+  "servingState": 1,
+  "trainingState": 1,
+  "type": "frequently-bought-together"
+}
+
+---
+
+# Phase: UPDATE
+PATCH https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs/default_catalog/models/retailmodel-maximal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=filteringOption%2CperiodicTuningState
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: model.name=projects%2F${projectId}%2Flocations%2Fglobal%2Fcatalogs%2Fdefault_catalog%2Fmodels%2Fretailmodel-maximal-${uniqueId}
+
+{
+  "displayName": "Maximal Model",
+  "filteringOption": 3,
+  "modelFeaturesConfig": {
+    "frequentlyBoughtTogetherConfig": {
+      "contextProductsType": 2
+    }
+  },
+  "name": "projects/${projectId}/locations/global/catalogs/default_catalog/models/retailmodel-maximal-${uniqueId}",
+  "optimizationObjective": "revenue-per-order",
+  "periodicTuningState": 1,
+  "trainingState": 1,
+  "type": "frequently-bought-together"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "dataState": 1,
+  "displayName": "Maximal Model",
+  "filteringOption": 3,
+  "modelFeaturesConfig": {
+    "frequentlyBoughtTogetherConfig": {
+      "contextProductsType": 2
+    }
+  },
+  "name": "projects/${projectNumber}/locations/global/catalogs/default_catalog/models/retailmodel-maximal-${uniqueId}",
+  "optimizationObjective": "revenue-per-order",
+  "periodicTuningState": 1,
+  "servingState": 1,
+  "trainingState": 1,
+  "type": "frequently-bought-together"
+}
+
+---
+
+# Phase: DELETE
+GET https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs/default_catalog/models/retailmodel-maximal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Fcatalogs%2Fdefault_catalog%2Fmodels%2Fretailmodel-maximal-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "dataState": 1,
+  "displayName": "Maximal Model",
+  "filteringOption": 3,
+  "modelFeaturesConfig": {
+    "frequentlyBoughtTogetherConfig": {
+      "contextProductsType": 2
+    }
+  },
+  "name": "projects/${projectNumber}/locations/global/catalogs/default_catalog/models/retailmodel-maximal-${uniqueId}",
+  "optimizationObjective": "revenue-per-order",
+  "periodicTuningState": 1,
+  "servingState": 1,
+  "trainingState": 1,
+  "type": "frequently-bought-together"
+}
+
+---
+
+DELETE https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs/default_catalog/models/retailmodel-maximal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Fcatalogs%2Fdefault_catalog%2Fmodels%2Fretailmodel-maximal-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{}
+
+---
+
+GET https://retail.googleapis.com/v2/projects/${projectId}/locations/global/catalogs?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "catalogs": [
+    {
+      "displayName": "Product Catalog",
+      "name": "projects/${projectNumber}/locations/global/catalogs/default_catalog",
+      "productLevelConfig": {
+        "ingestionProductType": "primary",
+        "merchantCenterProductIdField": "offerId"
+      }
+    }
+  ]
+}

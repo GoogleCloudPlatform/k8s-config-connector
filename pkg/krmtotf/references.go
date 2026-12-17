@@ -217,11 +217,15 @@ func resolveTargetFieldValue(r *Resource, tc corekccv1alpha1.TypeConfig) (interf
 			return val, nil
 		}
 		if val, exists, _ := unstructured.NestedString(r.GetStatusOrObservedState(), strings.Split(key, ".")...); exists {
-			return val, nil
+			if key != "selfLink" || val != "" {
+				return val, nil
+			}
 		}
 		// Check 'status.observedState' for the observed, optional 'spec' fields.
 		if val, exists, _ := unstructured.NestedString(getObservedStateFromStatus(r.Status), strings.Split(key, ".")...); exists {
-			return val, nil
+			if key != "selfLink" || val != "" {
+				return val, nil
+			}
 		}
 		if key == "selfLink" {
 			if val, exists, _ := unstructured.NestedString(r.Status, "externalRef"); exists && val != "" {

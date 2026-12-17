@@ -1,0 +1,10 @@
+GET https://dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/a6b2e137-05b8-458a-b89b-6dabef21da5c/transitionRouteGroups/fa2f91ab-3d71-48db-a526-88857a9bfabd?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "displayName": "trg-minupd-${uniqueId}",
+  "name": "projects/${projectId}/locations/global/agents/a6b2e137-05b8-458a-b89b-6dabef21da5c/transitionRouteGroups/fa2f91ab-3d71-48db-a526-88857a9bfabd"
+}

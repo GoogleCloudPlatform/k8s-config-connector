@@ -1,0 +1,203 @@
+# Phase: CREATE
+GET https://dialogflow.googleapis.com/v2/projects/${projectId}/locations/global/tools/dialogflowtool-maximal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Ftools%2Fdialogflowtool-maximal-${uniqueId}
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "Tool with ID dialogflowtool-maximal-${uniqueId} not found in projects/${projectId}.",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://dialogflow.googleapis.com/v2/projects/${projectId}/locations/global/tools?%24alt=json%3Benum-encoding%3Dint&toolId=dialogflowtool-maximal-${uniqueId}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fglobal
+
+{
+  "actionConfirmationRequirement": {
+    "": 2,
+    "/test:get": 1
+  },
+  "description": "Maximal dialogflow tool test",
+  "displayName": "tool-max-${uniqueId}",
+  "openApiSpec": {
+    "textSchema": "openapi: 3.0.0\ninfo:\n  title: tool_max_${uniqueId}\n  version: 1.0.0\npaths:\n  /test:\n    get:\n      summary: Test endpoint\n      responses:\n        '200':\n          description: OK\n"
+  },
+  "toolKey": "tool_max_${uniqueId}"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "actionConfirmationRequirement": {
+    "": 2,
+    "/test:get": 1
+  },
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "description": "Maximal dialogflow tool test",
+  "displayName": "tool-max-${uniqueId}",
+  "name": "projects/${projectId}/locations/global/tools/dialogflowtool-maximal-${uniqueId}",
+  "openApiSpec": {
+    "textSchema": "openapi: 3.0.0\ninfo:\n  title: tool_max_${uniqueId}\n  version: 1.0.0\npaths:\n  /test:\n    get:\n      summary: Test endpoint\n      responses:\n        '200':\n          description: OK\n"
+  },
+  "toolKey": "tool_max_${uniqueId}",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+# Phase: UPDATE
+GET https://dialogflow.googleapis.com/v2/projects/${projectId}/locations/global/tools/dialogflowtool-maximal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Ftools%2Fdialogflowtool-maximal-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "actionConfirmationRequirement": {
+    "": 2,
+    "/test:get": 1
+  },
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "description": "Maximal dialogflow tool test",
+  "displayName": "tool-max-${uniqueId}",
+  "name": "projects/${projectId}/locations/global/tools/dialogflowtool-maximal-${uniqueId}",
+  "openApiSpec": {
+    "textSchema": "openapi: 3.0.0\ninfo:\n  title: tool_max_${uniqueId}\n  version: 1.0.0\npaths:\n  /test:\n    get:\n      summary: Test endpoint\n      responses:\n        '200':\n          description: OK\n"
+  },
+  "toolKey": "tool_max_${uniqueId}",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+PATCH https://dialogflow.googleapis.com/v2/projects/${projectId}/locations/global/tools/dialogflowtool-maximal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=description%2CdisplayName%2CopenApiSpec
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: tool.name=projects%2F${projectId}%2Flocations%2Fglobal%2Ftools%2Fdialogflowtool-maximal-${uniqueId}
+
+{
+  "actionConfirmationRequirement": {
+    "": 2,
+    "/test:get": 1
+  },
+  "description": "Maximal dialogflow tool test updated",
+  "displayName": "tool-max-updated-${uniqueId}",
+  "name": "projects/${projectId}/locations/global/tools/dialogflowtool-maximal-${uniqueId}",
+  "openApiSpec": {
+    "textSchema": "openapi: 3.0.0\ninfo:\n  title: tool_max_${uniqueId}\n  version: 1.0.1\npaths:\n  /test:\n    get:\n      summary: Test endpoint updated\n      responses:\n        '200':\n          description: OK\n"
+  },
+  "toolKey": "tool_max_${uniqueId}"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "actionConfirmationRequirement": {
+    "": 2,
+    "/test:get": 1
+  },
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "description": "Maximal dialogflow tool test updated",
+  "displayName": "tool-max-updated-${uniqueId}",
+  "name": "projects/${projectId}/locations/global/tools/dialogflowtool-maximal-${uniqueId}",
+  "openApiSpec": {
+    "textSchema": "openapi: 3.0.0\ninfo:\n  title: tool_max_${uniqueId}\n  version: 1.0.1\npaths:\n  /test:\n    get:\n      summary: Test endpoint updated\n      responses:\n        '200':\n          description: OK\n"
+  },
+  "toolKey": "tool_max_${uniqueId}",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+# Phase: DELETE
+GET https://dialogflow.googleapis.com/v2/projects/${projectId}/locations/global/tools/dialogflowtool-maximal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Ftools%2Fdialogflowtool-maximal-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "actionConfirmationRequirement": {
+    "": 2,
+    "/test:get": 1
+  },
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "description": "Maximal dialogflow tool test updated",
+  "displayName": "tool-max-updated-${uniqueId}",
+  "name": "projects/${projectId}/locations/global/tools/dialogflowtool-maximal-${uniqueId}",
+  "openApiSpec": {
+    "textSchema": "openapi: 3.0.0\ninfo:\n  title: tool_max_${uniqueId}\n  version: 1.0.1\npaths:\n  /test:\n    get:\n      summary: Test endpoint updated\n      responses:\n        '200':\n          description: OK\n"
+  },
+  "toolKey": "tool_max_${uniqueId}",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+DELETE https://dialogflow.googleapis.com/v2/projects/${projectId}/locations/global/tools/dialogflowtool-maximal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Ftools%2Fdialogflowtool-maximal-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{}

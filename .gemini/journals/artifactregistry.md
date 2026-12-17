@@ -36,6 +36,39 @@
   - Minimal and maximal E2E fixtures were recorded against real GCP project `cnrm-barni-4` with authentic golden logs (`_http.log`, `_audit_probe.log`, golden objects, and CAIS identities), passing all 7 validation checks (V1-V7).
 - **Impact**: Controller, mappers, fuzzer, and verified golden fixtures are ready for MockGCP implementation in Step 3.
 
+### [2026-12-11] Triaged judgement queue and finalized direct KRM types for ArtifactRegistryAttachment
+- **Context**: Greenfield Step 1b (types judgement) for `ArtifactRegistryAttachment:Attachment` (`artifactregistry.cnrm.cloud.google.com/v1alpha1`).
+- **Details**:
+  - `Attachment` is a child resource under `projects/{project}/locations/{location}/repositories/{repository}/attachments/{attachment}`.
+  - Per `go/kcc-oneparent` (Case B), replaced `ProjectRef` and `Location` in `ArtifactRegistryAttachmentSpec` with `ParentRef *v1beta1.ArtifactRegistryRepositoryRef` (`json:"parentRef"`), marked `+required` and immutable.
+  - `files` (`authoritative-proto-reference`) refers to data-plane artifact file objects (`projects/{project}/locations/{location}/repositories/{repository}/files/{file}`) uploaded within the repository, which are not managed by KCC. Marked `status: resolved`, `resolution: not-applicable`.
+  - Regenerated identity, controller, fuzzer, CRD, and updated `alpha-missingfields.txt` golden exception list.
+  - Verified with `go test` across `apis/artifactregistry/...`, `pkg/controller/direct/artifactregistry/...`, fuzzer, and `tests/apichecks/...`.
+- **Impact**: KRM types, CRD, and identity are finalized for `ArtifactRegistryAttachment`.
+
+### [2026-12-11] Greenfield Step 2: Direct controller, E2E fixtures, and fuzzer for ArtifactRegistryAttachment
+- **Context**: Greenfield Step 2 (controller, fuzzer, and real-GCP E2E fixtures) for `ArtifactRegistryAttachment:Attachment` (`artifactregistry.cnrm.cloud.google.com/v1alpha1`).
+- **Details**:
+  - `ArtifactRegistryAttachment` represents metadata attachments (such as SBOMs or vulnerability attestations) associated with package versions in Artifact Registry.
+  - Controller CRUD operates via `CreateAttachment` LRO, `GetAttachment` unary RPC, and `DeleteAttachment` LRO. The resource is immutable in GCP (PATCH is not supported by the API; `Update` verifies immutability via `common.CompareGreenfieldSpec`).
+  - In `Export()`, updated `u.SetName(a.id.Attachment)` to set the leaf resource ID instead of the full resource path string, and populated `obj.Spec.ParentRef = &v1beta1.ArtifactRegistryRepositoryRef{External: a.id.ParentString()}` so exported resources include the required parent reference.
+  - Created minimal (`target`, `type`, `files`) and maximal (`attachmentNamespace`, `annotations`) test fixtures under `pkg/test/resourcefixture/testdata/basic/artifactregistry/v1alpha1/artifactregistryattachment/`.
+  - Recorded live GCP execution against project `cnrm-barni-4` with `RECORD_AUDIT_PROBE=1 ./hack/record-gcp`. Both minimal and maximal fixtures passed all 7 automated lifecycle validation checks (V1-V7) with authentic `_http.log`, `_audit_probe.log`, and golden objects. Generated `_http_mock.log` baseline for Step 3 MockGCP alignment.
+  - Mapper and round-trip fuzz tests passed (`FOCUS=ArtifactRegistryAttachment go test ./pkg/fuzztesting/fuzztests -run TestFocusedMappers`).
+- **Impact**: Controller, fuzzer, and verified golden fixtures are ready for Step 3 MockGCP implementation.
+
+### [2026-12-11] Direct controller, E2E fixtures, and fuzzer for ArtifactRegistryVPCSCConfig
+- **Context**: Greenfield Step 2 (direct controller, fuzzer, and E2E fixtures) for `ArtifactRegistryVPCSCConfig:VPCSCConfig` (#17777).
+- **Details**:
+  - `VPCSCConfig` is a project/location singleton resource with unary `GetVPCSCConfig` and `UpdateVPCSCConfig` RPCs (no GCP Create or Delete RPC).
+  - Aligned direct controller `artifactregistryvpcscconfig_controller.go` to Greenfield invariants: `common.NormalizeGreenfieldReferences` in `AdapterForObject`, singleton reconciliation in `Create` and `Update` via `common.CompareGreenfieldSpec` and `structuredreporting.ReportDiff`, and no-op `Delete` acknowledging deletion is unsupported on GCP and removing finalizers cleanly.
+  - Generated round-trip fuzzer `artifactregistryvpcscconfig_fuzzer.generated.go` via `controllerbuilder generate-fuzzer --prepopulate-resource`, passing 200-seed round-trip fuzz testing.
+  - Registered `ArtifactRegistryVPCSCConfig` in `pkg/test/httplogreport/fixture/loader.go` and `loader_test.go` under non-deletable kinds.
+  - Created minimal and maximal E2E fixtures covering `projectRef`, `location`, and `vpcscPolicy` create/update lifecycles, and updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+  - In real GCP, `GetVPCSCConfig` / `UpdateVPCSCConfig` requires organization-level access policy read permissions (`accesscontextmanager.accessPolicies.list` on `organizations/<orgID>`) because the Artifact Registry service queries Access Context Manager to determine whether the project is within a VPC Service Controls perimeter.
+- **Impact**: Controller, fuzzer, and fixtures are verified and ready for MockGCP implementation in Step 3.
+
+
 
 
 

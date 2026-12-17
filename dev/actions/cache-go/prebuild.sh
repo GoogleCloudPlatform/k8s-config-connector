@@ -20,6 +20,25 @@ cd "${REPO_ROOT}"
 
 echo "Starting Go dependency pre-building..."
 
+retry_cmd() {
+  local max_attempts=3
+  local delay=5
+  local attempt=1
+  while true; do
+    if "$@"; then
+      return 0
+    fi
+    if [[ "${attempt}" -ge "${max_attempts}" ]]; then
+      echo "Command failed after ${max_attempts} attempts: $*" >&2
+      return 1
+    fi
+    echo "Attempt ${attempt}/${max_attempts} failed for: $*; retrying in ${delay}s..." >&2
+    sleep "${delay}"
+    delay=$((delay * 3))
+    attempt=$((attempt + 1))
+  done
+}
+
 # Find all directories with a go.mod file, excluding vendor
 MODULE_DIRS=$(find . -name "go.mod" -not -path "*/vendor/*" -exec dirname {} \; | sort)
 
@@ -28,7 +47,7 @@ for dir in ${MODULE_DIRS}; do
   pushd "${dir}" > /dev/null
 
   echo "Downloading modules..."
-  GOWORK=off go mod download || true
+  retry_cmd env GOWORK=off go mod download || true
 
   # Only prebuild the e2e tests for the root module to avoid compiling the entire codebase
   # and bloating the cache (since compiling everything results in >10GB cache).
@@ -41,7 +60,7 @@ for dir in ${MODULE_DIRS}; do
 done
 
 echo "Pre-downloading envtest assets and prebuilding setup-envtest..."
-./dev/tasks/setup-envtest || true
+retry_cmd ./dev/tasks/setup-envtest || true
 
 echo "=== Cache Statistics ==="
 echo "Total size of ~/.cache:"

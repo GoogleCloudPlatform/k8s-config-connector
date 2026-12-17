@@ -39,10 +39,11 @@ type SecurityposturePostureDeploymentSpec struct {
 
 	// The SecurityposturePostureDeployment name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
-	// Required. Target resource where the Posture will be deployed. Currently
+	// Required. Immutable. Target resource where the Posture will be deployed. Currently
 	//  supported resources are of types: projects/projectNumber,
 	//  folders/folderNumber, organizations/organizationNumber.
 	// +kcc:proto:field=google.cloud.securityposture.v1.PostureDeployment.target_resource
+	// +kcc:proto:immutable
 	// +required
 	TargetResource *string `json:"targetResource,omitempty"`
 
@@ -53,7 +54,7 @@ type SecurityposturePostureDeploymentSpec struct {
 	//  organizations/99/locations/global/postures/les-miserables.
 	// +kcc:proto:field=google.cloud.securityposture.v1.PostureDeployment.posture_id
 	// +required
-	PostureID *string `json:"postureID,omitempty"`
+	PostureRef *SecurityposturePostureRef `json:"postureRef"`
 
 	// Required. Revision_id of the Posture that is to be deployed.
 	// +kcc:proto:field=google.cloud.securityposture.v1.PostureDeployment.posture_revision_id
@@ -64,24 +65,11 @@ type SecurityposturePostureDeploymentSpec struct {
 	// +kcc:proto:field=google.cloud.securityposture.v1.PostureDeployment.description
 	Description *string `json:"description,omitempty"`
 
-	// Optional. An opaque tag indicating the current version of the
-	//  PostureDeployment, used for concurrency control. When the
-	//  `PostureDeployment` is returned from either a `GetPostureDeployment` or a
-	//  `ListPostureDeployments` request, this `etag` indicates the version of the
-	//  current `PostureDeployment` to use when executing a read-modify-write loop.
-	//
-	//  When the `PostureDeployment` is used in a `UpdatePostureDeployment` method,
-	//  use the `etag` value that was returned from a `GetPostureDeployment`
-	//  request as part of a read-modify-write loop for concurrency control. Not
-	//  setting the `etag` in a `UpdatePostureDeployment` request will result in an
-	//  unconditional write of the `PostureDeployment`.
-	// +kcc:proto:field=google.cloud.securityposture.v1.PostureDeployment.etag
-	Etag *string `json:"etag,omitempty"`
-
-	// Optional. User annotations. These attributes can only be set and used by
+	// Optional. Immutable. User annotations. These attributes can only be set and used by
 	//  the user, and not by Google Security Postures.
 	//  .
 	// +kcc:proto:field=google.cloud.securityposture.v1.PostureDeployment.annotations
+	// +kcc:proto:immutable
 	Annotations map[string]string `json:"annotations,omitempty"`
 }
 
@@ -115,6 +103,10 @@ type SecurityposturePostureDeploymentObservedState struct {
 	// Output only. The timestamp that the PostureDeployment was updated.
 	// +kcc:proto:field=google.cloud.securityposture.v1.PostureDeployment.update_time
 	UpdateTime *string `json:"updateTime,omitempty"`
+
+	// Optional. An opaque tag indicating the current version of the PostureDeployment.
+	// +kcc:proto:field=google.cloud.securityposture.v1.PostureDeployment.etag
+	Etag *string `json:"etag,omitempty"`
 
 	// Output only. Whether or not this Posture is in the process of being
 	//  updated.

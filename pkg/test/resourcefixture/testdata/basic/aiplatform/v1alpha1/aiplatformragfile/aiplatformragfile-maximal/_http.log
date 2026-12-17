@@ -1,0 +1,234 @@
+# Phase: CREATE
+GRPC /google.cloud.aiplatform.v1.VertexRagDataService/CreateRagCorpus
+
+{
+  "parent": "projects/${projectId}/locations/us-central1",
+  "ragCorpus": {
+    "displayName": "ragcorpus-max-${uniqueId}"
+  }
+}
+
+OK
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.aiplatform.v1.CreateRagCorpusOperationMetadata",
+    "genericMetadata": {
+      "createTime": "2024-04-01T12:34:56.123456Z",
+      "updateTime": "2024-04-01T12:34:56.123456Z"
+    }
+  },
+  "name": "projects/${projectNumber}/locations/us-central1/operations/${operationID}"
+}
+
+---
+
+GRPC /google.longrunning.Operations/GetOperation
+
+{
+  "name": "projects/${projectNumber}/locations/us-central1/operations/${operationID}"
+}
+
+OK
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.aiplatform.v1.CreateRagCorpusOperationMetadata",
+    "genericMetadata": {
+      "createTime": "2024-04-01T12:34:56.123456Z",
+      "updateTime": "2024-04-01T12:34:56.123456Z"
+    }
+  },
+  "name": "projects/${projectNumber}/locations/us-central1/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.cloud.aiplatform.v1.RagCorpus",
+    "displayName": "ragcorpus-max-${uniqueId}",
+    "name": "projects/${projectNumber}/locations/us-central1/ragCorpora/3337048576625737728",
+    "vectorDbConfig": {
+      "ragEmbeddingModelConfig": {
+        "vertexPredictionEndpoint": {
+          "endpoint": "projects/${projectNumber}/locations/us-central1/publishers/google/models/text-embedding-005"
+        }
+      }
+    }
+  }
+}
+
+---
+
+POST https://us-central1-aiplatform.googleapis.com/upload/v1/projects/${projectId}/locations/us-central1/ragCorpora/3337048576625737728/ragFiles:upload
+Content-Type: multipart/form-data; boundary=011e7eacb5bc961dfefd503f1aea0dc75c1aeb0fb8afb7cedbd50de016ed
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Upload-Protocol: multipart
+
+--011e7eacb5bc961dfefd503f1aea0dc75c1aeb0fb8afb7cedbd50de016ed
+Content-Disposition: form-data; name="metadata"
+Content-Type: application/json; charset=UTF-8
+
+{"rag_file": {"displayName":"ragfile-max-${uniqueId}","description":"Maximal test for AIPlatformRAGFile"}}
+--011e7eacb5bc961dfefd503f1aea0dc75c1aeb0fb8afb7cedbd50de016ed
+Content-Disposition: form-data; name="file"; filename="ragfile-max-${uniqueId}.txt"
+Content-Type: text/plain
+
+Maximal test for AIPlatformRAGFile
+--011e7eacb5bc961dfefd503f1aea0dc75c1aeb0fb8afb7cedbd50de016ed--
+
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: UploadServer
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+
+{
+  "ragFile": {
+    "description": "Maximal test for AIPlatformRAGFile",
+    "directUploadSource": {},
+    "displayName": "ragfile-max-${uniqueId}",
+    "name": "projects/${projectId}/locations/us-central1/ragCorpora/3337048576625737728/ragFiles/5849489366342052662"
+  }
+}
+
+---
+
+GRPC /google.cloud.aiplatform.v1.VertexRagDataService/GetRagFile
+
+{
+  "name": "projects/${projectId}/locations/us-central1/ragCorpora/3337048576625737728/ragFiles/5849489366342052662"
+}
+
+OK
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "description": "Maximal test for AIPlatformRAGFile",
+  "directUploadSource": {},
+  "displayName": "ragfile-max-${uniqueId}",
+  "fileStatus": {
+    "state": "ACTIVE"
+  },
+  "name": "projects/${projectNumber}/locations/us-central1/ragCorpora/3337048576625737728/ragFiles/5849489366342052662",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+# Phase: DELETE
+GRPC /google.cloud.aiplatform.v1.VertexRagDataService/DeleteRagFile
+
+{
+  "name": "projects/${projectId}/locations/us-central1/ragCorpora/3337048576625737728/ragFiles/5849489366342052662"
+}
+
+OK
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.aiplatform.v1.DeleteOperationMetadata",
+    "genericMetadata": {
+      "createTime": "2024-04-01T12:34:56.123456Z",
+      "updateTime": "2024-04-01T12:34:56.123456Z"
+    }
+  },
+  "name": "projects/${projectNumber}/locations/us-central1/ragCorpora/3337048576625737728/operations/${operationID}"
+}
+
+---
+
+GRPC /google.longrunning.Operations/GetOperation
+
+{
+  "name": "projects/${projectNumber}/locations/us-central1/ragCorpora/3337048576625737728/operations/${operationID}"
+}
+
+OK
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.aiplatform.v1.DeleteOperationMetadata",
+    "genericMetadata": {
+      "createTime": "2024-04-01T12:34:56.123456Z",
+      "updateTime": "2024-04-01T12:34:56.123456Z"
+    }
+  },
+  "name": "projects/${projectNumber}/locations/us-central1/ragCorpora/3337048576625737728/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.protobuf.Empty"
+  }
+}
+
+---
+
+GRPC /google.cloud.aiplatform.v1.VertexRagDataService/GetRagCorpus
+
+{
+  "name": "projects/${projectId}/locations/us-central1/ragCorpora/3337048576625737728"
+}
+
+OK
+
+{
+  "corpusStatus": {
+    "state": "ACTIVE"
+  },
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "displayName": "ragcorpus-max-${uniqueId}",
+  "name": "projects/${projectId}/locations/us-central1/ragCorpora/3337048576625737728",
+  "updateTime": "2024-04-01T12:34:56.123456Z",
+  "vectorDbConfig": {
+    "ragEmbeddingModelConfig": {
+      "vertexPredictionEndpoint": {
+        "endpoint": "projects/${projectNumber}/locations/us-central1/publishers/google/models/text-embedding-005"
+      }
+    }
+  }
+}
+
+---
+
+GRPC /google.cloud.aiplatform.v1.VertexRagDataService/DeleteRagCorpus
+
+{
+  "name": "projects/${projectId}/locations/us-central1/ragCorpora/3337048576625737728"
+}
+
+OK
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.aiplatform.v1.DeleteOperationMetadata",
+    "genericMetadata": {
+      "createTime": "2024-04-01T12:34:56.123456Z",
+      "updateTime": "2024-04-01T12:34:56.123456Z"
+    }
+  },
+  "name": "projects/${projectNumber}/locations/us-central1/operations/${operationID}"
+}
+
+---
+
+GRPC /google.longrunning.Operations/GetOperation
+
+{
+  "name": "projects/${projectNumber}/locations/us-central1/operations/${operationID}"
+}
+
+OK
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.aiplatform.v1.DeleteOperationMetadata",
+    "genericMetadata": {
+      "createTime": "2024-04-01T12:34:56.123456Z",
+      "updateTime": "2024-04-01T12:34:56.123456Z"
+    }
+  },
+  "name": "projects/${projectNumber}/locations/us-central1/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.protobuf.Empty"
+  }
+}

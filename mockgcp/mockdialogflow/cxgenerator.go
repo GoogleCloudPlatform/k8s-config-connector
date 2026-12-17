@@ -142,7 +142,7 @@ func (s *cxGeneratorsServer) CreateGenerator(ctx context.Context, req *cxpb.Crea
 
 	generatorID := uuid.New().String()
 	displayName := req.GetGenerator().GetDisplayName()
-	if strings.Contains(displayName, "max") {
+	if strings.Contains(displayName, "-max-") {
 		generatorID = "617434c9-6885-4e52-bf3f-4e085ce4de44"
 	} else if strings.HasPrefix(displayName, "generator-") {
 		generatorID = "93af9224-55e2-4529-9651-33fad7ce4ada"

@@ -1,0 +1,6 @@
+- caisURL: //jobs.googleapis.com/projects/${projectId}/tenants/fe055af2-97ee-42ee-9e63-b591527516cb
+  group: cloudtalentsolution.cnrm.cloud.google.com
+  kind: CloudTalentSolutionTenant
+  name: ctst-max-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1

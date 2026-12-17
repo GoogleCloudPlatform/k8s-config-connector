@@ -72,6 +72,7 @@ func (s *RunV2) CreateJob(ctx context.Context, req *pb.CreateJobRequest) (*longr
 
 	obj.LastModifier = "test@google.com"
 	obj.Generation = 1
+	obj.ObservedGeneration = obj.Generation
 	if obj.LatestCreatedExecution == nil {
 		obj.LatestCreatedExecution = &pb.ExecutionReference{}
 	}
@@ -112,10 +113,28 @@ func (s *RunV2) CreateJob(ctx context.Context, req *pb.CreateJobRequest) (*longr
 			if container.StartupProbe.TimeoutSeconds == 0 {
 				container.StartupProbe.TimeoutSeconds = 1
 			}
+			if httpGet := container.StartupProbe.GetHttpGet(); httpGet != nil {
+				if httpGet.Port == 0 {
+					httpGet.Port = 8080
+				}
+			}
+		}
+		if container.LivenessProbe != nil {
+			if httpGet := container.LivenessProbe.GetHttpGet(); httpGet != nil {
+				if httpGet.Port == 0 {
+					httpGet.Port = 8080
+				}
+			}
 		}
 	}
 	if obj.Template.Template.Retries == nil {
 		obj.Template.Template.Retries = &pb.TaskTemplate_MaxRetries{MaxRetries: 3}
+	}
+
+	if obj.BinaryAuthorization != nil {
+		if !obj.BinaryAuthorization.GetUseDefault() && obj.BinaryAuthorization.GetPolicy() == "" {
+			obj.BinaryAuthorization = nil
+		}
 	}
 
 	if obj.TerminalCondition == nil {
@@ -156,6 +175,13 @@ func (s *RunV2) UpdateJob(ctx context.Context, req *pb.UpdateJobRequest) (*longr
 	// Update logic from request
 	updatedJob := req.GetJob()
 	obj.Template = updatedJob.GetTemplate()
+	if updatedJob.BinaryAuthorization != nil {
+		if !updatedJob.BinaryAuthorization.GetUseDefault() && updatedJob.BinaryAuthorization.GetPolicy() == "" {
+			obj.BinaryAuthorization = nil
+		} else {
+			obj.BinaryAuthorization = proto.CloneOf(updatedJob.BinaryAuthorization)
+		}
+	}
 
 	// Defaulting logic from CreateJob
 	if obj.Template == nil {
@@ -195,12 +221,26 @@ func (s *RunV2) UpdateJob(ctx context.Context, req *pb.UpdateJobRequest) (*longr
 			if container.StartupProbe.TimeoutSeconds == 0 {
 				container.StartupProbe.TimeoutSeconds = 1
 			}
+			if httpGet := container.StartupProbe.GetHttpGet(); httpGet != nil {
+				if httpGet.Port == 0 {
+					httpGet.Port = 8080
+				}
+			}
+		}
+		if container.LivenessProbe != nil {
+			if httpGet := container.LivenessProbe.GetHttpGet(); httpGet != nil {
+				if httpGet.Port == 0 {
+					httpGet.Port = 8080
+				}
+			}
 		}
 	}
 	if obj.Template.Template.Retries == nil {
 		obj.Template.Template.Retries = &pb.TaskTemplate_MaxRetries{MaxRetries: 3}
 	}
 
+	obj.Generation++
+	obj.ObservedGeneration = obj.Generation
 	obj.UpdateTime = timestamppb.Now()
 
 	if err := s.storage.Update(ctx, fqn, obj); err != nil {

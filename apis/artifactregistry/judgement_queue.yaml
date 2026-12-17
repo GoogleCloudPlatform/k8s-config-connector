@@ -25,29 +25,39 @@ entries:
     group: artifactregistry.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
-    status: open
+    status: resolved
+    resolution: edited
+    note: triaged queue entries; modelled parent as spec.parentRef (*ArtifactRegistryRepositoryRef) removing ProjectRef and Location, verified files refers to data-plane artifact files, and verified identity and status fields
   - kind: ArtifactRegistryAttachment
     group: artifactregistry.cnrm.cloud.google.com
     reason: identity-root-unknown
     detail: pattern "projects/{project}/locations/{location}/repositories/{repository}/attachments/{attachment}" contains ancestor segment(s) repositories/{repository} with no matching reference or field on ArtifactRegistryAttachmentSpec
-    status: open
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*ArtifactRegistryRepositoryRef); removed ProjectRef and Location
   - kind: ArtifactRegistryAttachment
     group: artifactregistry.cnrm.cloud.google.com
     reason: parent-ref-not-modelled
     detail: the parent is projects/{project}/locations/{location}/repositories/{repository}, and no RepositoryRef type exists to point at; add the parent resource first, then model this as a reference
-    status: open
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*ArtifactRegistryRepositoryRef); removed ProjectRef and Location
   - kind: ArtifactRegistryAttachment
     group: artifactregistry.cnrm.cloud.google.com
     field: .spec.files
     reason: authoritative-proto-reference
     detail: the proto marks this field as a reference to artifactregistry.googleapis.com/File (google.api.resource_reference); confirm whether it should be a KCC reference
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: artifact registry file resource paths identifying uploaded package artifact files within a repository (data-plane objects not managed by KCC)
   - kind: ArtifactRegistryAttachment
     group: artifactregistry.cnrm.cloud.google.com
     field: .spec.location
     reason: location-or-parent-ref
     detail: the parent is projects/{project}/locations/{location}/repositories/{repository}, which already names the location; a reference to it could replace location and the root reference
-    status: open
+    status: resolved
+    resolution: edited
+    note: replaced by spec.parentRef (*ArtifactRegistryRepositoryRef)
   - kind: ArtifactRegistryProjectSettings
     group: artifactregistry.cnrm.cloud.google.com
     reason: untriaged-bulk-generation

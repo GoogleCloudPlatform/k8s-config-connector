@@ -1,0 +1,69 @@
+GET https://apphub.googleapis.com/v1/projects/${projectId}/locations/us-central1/applications/apphubapplication-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "name": "projects/${projectId}/locations/us-central1/applications/apphubapplication-${uniqueId}",
+  "scope": {
+    "type": 1
+  },
+  "state": 2,
+  "uid": "111111111111111111111",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+GET https://apphub.googleapis.com/v1/projects/${projectId}/locations/us-central1/applications/apphubapplication-${uniqueId}/workloads/${workloadID}?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "attributes": {
+    "businessOwners": [
+      {
+        "displayName": "Updated Business Owner",
+        "email": "updated-business@example.com"
+      }
+    ],
+    "criticality": {
+      "type": 2
+    },
+    "developerOwners": [
+      {
+        "displayName": "Updated Developer Owner",
+        "email": "updated-dev@example.com"
+      }
+    ],
+    "environment": {
+      "type": 2
+    },
+    "operatorOwners": [
+      {
+        "displayName": "Updated Operator Owner",
+        "email": "updated-ops@example.com"
+      }
+    ]
+  },
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "description": "An updated test workload with maximal configuration",
+  "discoveredWorkload": "projects/${projectNumber}/locations/us-central1/discoveredWorkloads/apphub-00000000-0000-0000-c782-c499fad7f93c",
+  "displayName": "Updated Maximal Workload",
+  "name": "projects/${projectId}/locations/us-central1/applications/apphubapplication-${uniqueId}/workloads/apphubworkload-maximal-${uniqueId}",
+  "state": 2,
+  "uid": "111111111111111111111",
+  "updateTime": "2024-04-01T12:34:56.123456Z",
+  "workloadProperties": {
+    "gcpProject": "projects/${projectId}",
+    "location": "us-central1",
+    "zone": "us-central1-a"
+  },
+  "workloadReference": {
+    "uri": "//compute.googleapis.com/projects/${projectNumber}/zones/us-central1-a/instanceGroups/computeinstancegroupmanager-tybo4yrb6ivpivy"
+  }
+}

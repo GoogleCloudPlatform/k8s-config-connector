@@ -62,6 +62,9 @@ func (m *modelGlossary) AdapterForObject(ctx context.Context, op *directbase.Ada
 	if err := runtime.DefaultUnstructuredConverter.FromUnstructured(u.Object, &obj); err != nil {
 		return nil, fmt.Errorf("error converting to %T: %w", obj, err)
 	}
+	if err := common.NormalizeGreenfieldReferences(ctx, reader, obj, nil); err != nil {
+		return nil, fmt.Errorf("normalizing references: %w", err)
+	}
 	i, err := obj.GetIdentity(ctx, reader)
 	if err != nil {
 		return nil, err
@@ -126,9 +129,6 @@ var _ directbase.Adapter = &GlossaryAdapter{}
 func (a *GlossaryAdapter) Find(ctx context.Context) (bool, error) {
 	log := klog.FromContext(ctx)
 	log.V(2).Info("getting Glossary", "name", a.id)
-	if !a.id.HasIdentitySpecified() {
-		return false, nil
-	}
 
 	req := &translatepb.GetGlossaryRequest{
 		Name: a.id.String(),
@@ -156,6 +156,7 @@ func (a *GlossaryAdapter) Create(ctx context.Context, createOp *directbase.Creat
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
+	resource.Name = a.id.String()
 
 	req := &translatepb.CreateGlossaryRequest{
 		Parent:   a.id.ParentString(),
@@ -176,11 +177,6 @@ func (a *GlossaryAdapter) Create(ctx context.Context, createOp *directbase.Creat
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
-	parsedID := &krm.TranslateGlossaryIdentity{}
-	if err := parsedID.FromExternal(created.Name); err != nil {
-		return err
-	}
-	a.id.Glossary = parsedID.Glossary
 	status.ExternalRef = direct.LazyPtr(a.id.String())
 	return createOp.UpdateStatus(ctx, status, nil)
 }

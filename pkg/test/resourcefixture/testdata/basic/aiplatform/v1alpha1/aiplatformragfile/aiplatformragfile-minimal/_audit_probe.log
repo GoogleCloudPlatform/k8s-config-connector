@@ -1,0 +1,16 @@
+GET https://us-central1-aiplatform.googleapis.com/v1/projects/${projectId}/locations/us-central1/ragCorpora/1934177292699828224/ragFiles/5849487943480209011
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "directUploadSource": {},
+  "displayName": "ragfile-min-${uniqueId}",
+  "fileStatus": {
+    "state": "ACTIVE"
+  },
+  "name": "projects/${projectNumber}/locations/us-central1/ragCorpora/1934177292699828224/ragFiles/5849487943480209011",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}

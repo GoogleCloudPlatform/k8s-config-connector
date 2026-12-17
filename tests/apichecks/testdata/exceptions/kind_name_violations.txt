@@ -23,11 +23,6 @@
 [kind-name-violation] kind=DatamigrationConnectionProfile api=datamigration message=ConnectionProfile: expected kind name is CloudDMSConnectionProfile
 [kind-name-violation] kind=DeveloperConnectGitRepositoryLink api=developerconnect message=GitRepositoryLink: expected kind name is DevConnectGitRepositoryLink
 [kind-name-violation] kind=DeviceStreamingSession api=devicestreaming message=DeviceSession: expected kind name is DeviceStreamingDeviceSession
-[kind-name-violation] kind=DialogflowEnvironment api=dialogflow message=Environment: expected kind name is DialogflowCXEnvironment
-[kind-name-violation] kind=DialogflowFlow api=dialogflow message=Flow: expected kind name is DialogflowCXFlow
-[kind-name-violation] kind=DialogflowPage api=dialogflow message=Page: expected kind name is DialogflowCXPage
-[kind-name-violation] kind=DialogflowPlaybook api=dialogflow message=Playbook: expected kind name is DialogflowCXPlaybook
-[kind-name-violation] kind=DialogflowTransitionRouteGroup api=dialogflow message=TransitionRouteGroup: expected kind name is DialogflowCXTransitionRouteGroup
 [kind-name-violation] kind=DiscoveryEngineDataStoreTargetSite api=discoveryengine message=TargetSite: expected kind name is DiscoveryEngineTargetSite
 [kind-name-violation] kind=EdgenetworkRouter api=edgenetwork message=Router: expected kind name is EdgeNetworkRouter
 [kind-name-violation] kind=GKEHubFeatureMembership api=gkehub message=MembershipFeatureSpec: expected kind name is GKEHubMembershipFeatureSpec
@@ -45,6 +40,7 @@
 [kind-name-violation] kind=NotebookInstanceV2 api=notebooks message=Instance: expected kind name is NotebooksInstance
 [kind-name-violation] kind=RecaptchaEnterpriseKey api=recaptchaenterprise message=Key: expected kind name is ReCAPTCHAEnterpriseKey
 [kind-name-violation] kind=SQLAdminBackup api=sqladmin message=BackupRun: the service prefix of API sqladmin (SQLAdmin) is pending approval in service-prefix-pending.yaml
+[kind-name-violation] kind=SQLAdminCustomerManagedCertificateConfig api=sqladmin message=CustomerManagedCertificateConfig: the service prefix of API sqladmin (SQLAdmin) is pending approval in service-prefix-pending.yaml
 [kind-name-violation] kind=SQLBlueGreenDeployment api=sqladmin message=BlueGreenDeployment: the service prefix of API sqladmin (SQLAdmin) is pending approval in service-prefix-pending.yaml
 [kind-name-violation] kind=SQLInstance api=sqladmin message=DatabaseInstance: the service prefix of API sqladmin (SQLAdmin) is pending approval in service-prefix-pending.yaml
 [kind-name-violation] kind=SQLSSLCert api=sqladmin message=SslCert: the service prefix of API sqladmin (SQLAdmin) is pending approval in service-prefix-pending.yaml

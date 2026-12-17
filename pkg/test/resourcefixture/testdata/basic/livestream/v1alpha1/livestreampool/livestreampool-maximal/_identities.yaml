@@ -1,0 +1,6 @@
+- caisURL: //livestream.googleapis.com/projects/${projectId}/locations/us-east1/pools/default
+  group: livestream.cnrm.cloud.google.com
+  kind: LiveStreamPool
+  name: livestreampool-maximal-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1

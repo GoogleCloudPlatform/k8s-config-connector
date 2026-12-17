@@ -16,7 +16,6 @@ metadata:
   namespace: ${uniqueId}
 spec:
   displayName: My APIGateway API full example
-  managedService: apigatewayapi-full-${uniqueId}-{generatedId}.apigateway.${projectId}.cloud.goog
   projectRef:
     external: ${projectId}
   resourceID: apigatewayapi-${uniqueId}

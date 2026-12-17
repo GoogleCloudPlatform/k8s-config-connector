@@ -1,0 +1,32 @@
+GET https://dialogflow.googleapis.com/v2/projects/${projectId}/agent?alt=json
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "apiVersion": "API_VERSION_V2",
+  "defaultLanguageCode": "en",
+  "displayName": "example_agent",
+  "parent": "projects/${projectId}",
+  "tier": "TIER_STANDARD",
+  "timeZone": "America/New_York"
+}
+
+---
+
+GET https://dialogflow.googleapis.com/v2/projects/${projectId}/agent/environments/dfenv-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "agentVersion": "projects/${projectId}/agent/versions/1",
+  "description": "Updated description for minimal environment",
+  "fulfillment": {},
+  "name": "projects/${projectId}/agent/environments/dfenv-${uniqueId}",
+  "state": 2,
+  "textToSpeechSettings": {},
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}

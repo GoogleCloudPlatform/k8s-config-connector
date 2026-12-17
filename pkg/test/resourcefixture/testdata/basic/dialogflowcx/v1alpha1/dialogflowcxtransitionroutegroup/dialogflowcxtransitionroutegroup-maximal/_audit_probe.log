@@ -1,0 +1,28 @@
+GET https://dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/c2c6d5d1-1141-452e-99be-30bffa839d19/transitionRouteGroups/12795d74-5731-45dc-9e14-bd3830f85401?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "displayName": "trg-maxupd-${uniqueId}",
+  "name": "projects/${projectId}/locations/global/agents/c2c6d5d1-1141-452e-99be-30bffa839d19/transitionRouteGroups/12795d74-5731-45dc-9e14-bd3830f85401",
+  "transitionRoutes": [
+    {
+      "condition": "$session.params.user_type = \"admin\"",
+      "description": "Updated route for admin users",
+      "name": "251e948c-e246-41cb-82b8-176d2a3e6fa3",
+      "triggerFulfillment": {
+        "messages": [
+          {
+            "text": {
+              "text": [
+                "Hello, updated admin user!"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

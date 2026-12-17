@@ -1,0 +1,51 @@
+GET https://networkconnectivity.googleapis.com/v1/projects/${projectId}/locations/global/hubs/networkconnectivityhub-${uniqueId}?alt=json
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "description": "A sample hub for NetworkConnectivityGroup test",
+  "exportPsc": false,
+  "exportPscConfig": {
+    "globalGoogleApis": false,
+    "publishedServicesAndRegionalGoogleApis": false
+  },
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "name": "projects/${projectId}/locations/global/hubs/networkconnectivityhub-${uniqueId}",
+  "policyMode": "PRESET",
+  "presetTopology": "MESH",
+  "routeTables": [
+    "projects/${projectId}/locations/global/hubs/networkconnectivityhub-${uniqueId}/routeTables/${groupID}"
+  ],
+  "state": "ACTIVE",
+  "uniqueId": "111111111111111111111",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+GET https://networkconnectivity.googleapis.com/v1/projects/${projectId}/locations/global/hubs/networkconnectivityhub-${uniqueId}/groups/${groupID}
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "autoAccept": {
+    "autoAcceptProjects": [
+      "${projectId}"
+    ]
+  },
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "description": "Updated minimal description",
+  "name": "projects/${projectId}/locations/global/hubs/networkconnectivityhub-${uniqueId}/groups/${groupID}",
+  "routeTable": "projects/${projectId}/locations/global/hubs/networkconnectivityhub-${uniqueId}/routeTables/${groupID}",
+  "state": "ACTIVE",
+  "uid": "111111111111111111111",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}

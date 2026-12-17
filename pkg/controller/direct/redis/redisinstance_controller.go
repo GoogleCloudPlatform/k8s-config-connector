@@ -34,6 +34,7 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/common"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/directbase"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/registry"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/label"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/structuredreporting"
 )
 
@@ -107,6 +108,7 @@ func (m *redisInstanceModel) AdapterForObject(ctx context.Context, op *directbas
 	if mapCtx.Err() != nil {
 		return nil, mapCtx.Err()
 	}
+	desired.Labels = label.GCPLabels(u)
 
 	return &redisInstanceAdapter{
 		id:      id.(*krm.RedisInstanceIdentity),
@@ -378,6 +380,7 @@ func compareRedisInstance(ctx context.Context, actual, desired *redispb.Instance
 	}
 
 	maskedActual = populateInstanceDefaults(maskedActual, nil)
+	maskedActual.Labels = actual.Labels
 	desired = populateInstanceDefaults(proto.CloneOf(desired), maskedActual)
 
 	diffs, _, err := common.DiffForTopLevelFields(ctx, desired.ProtoReflect(), maskedActual.ProtoReflect())

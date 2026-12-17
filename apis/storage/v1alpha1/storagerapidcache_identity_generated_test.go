@@ -29,13 +29,14 @@ import (
 
 func TestStorageRapidCacheIdentity_Conformance(t *testing.T) {
 	identity.AssertConformance(t, identity.ConformanceCase[StorageRapidCacheIdentity]{
-		SampleExternal:        "b/my-bucket/rapidCaches/my-rapidcacheid",
+		SampleExternal:        "projects/my-project/buckets/my-bucket/rapidCaches/my-rapidcache",
 		WantHost:              "storage.googleapis.com",
-		WantParent:            "b/my-bucket",
+		WantParent:            "projects/my-project/buckets/my-bucket",
 		ExpectServerGenerated: true,
 		WantIdentity: &StorageRapidCacheIdentity{
-			Bucket:       "my-bucket",
-			Rapidcacheid: "my-rapidcacheid",
+			Project:    "my-project",
+			Bucket:     "my-bucket",
+			RapidCache: "my-rapidcache",
 		},
 		Ref: &StorageRapidCacheRef{},
 	})

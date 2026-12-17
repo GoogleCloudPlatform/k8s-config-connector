@@ -1,3 +1,4 @@
+# Phase: CREATE
 GRPC /google.cloud.notebooks.v2.NotebookService/GetInstance
 
 {
@@ -68,7 +69,7 @@ OK
   "response": {
     "@type": "type.googleapis.com/google.cloud.notebooks.v2.Instance",
     "createTime": "2024-04-01T12:34:56.123456Z",
-    "creator": "someone@somewhere.com",
+    "creator": "user@example.com",
     "gceSetup": {
       "bootDisk": {
         "diskEncryption": "GMEK",
@@ -146,7 +147,7 @@ OK
       "resource-name": "ni2-container-${uniqueId}"
     },
     "name": "projects/${projectId}/locations/us-central1-a/instances/ni2-container-${uniqueId}",
-    "proxyUri": "https://ni2-container-${uniqueId}-dot-us-central1.notebooks.googleusercontent.com",
+    "proxyUri": "https://proxy.example.com",
     "state": "ACTIVE",
     "updateTime": "2024-04-01T12:34:56.123456Z"
   }
@@ -154,6 +155,7 @@ OK
 
 ---
 
+# Phase: UPDATE
 GRPC /google.cloud.notebooks.v2.NotebookService/GetInstance
 
 {
@@ -241,7 +243,7 @@ OK
     "resource-name": "ni2-container-${uniqueId}"
   },
   "name": "projects/${projectId}/locations/us-central1-a/instances/ni2-container-${uniqueId}",
-  "proxyUri": "https://ni2-container-${uniqueId}-dot-us-central1.notebooks.googleusercontent.com",
+  "proxyUri": "https://proxy.example.com",
   "state": "PROVISIONING",
   "updateTime": "2024-04-01T12:34:56.123456Z"
 }
@@ -344,7 +346,7 @@ OK
   "response": {
     "@type": "type.googleapis.com/google.cloud.notebooks.v2.Instance",
     "createTime": "2024-04-01T12:34:56.123456Z",
-    "creator": "someone@somewhere.com",
+    "creator": "user@example.com",
     "gceSetup": {
       "bootDisk": {
         "diskEncryption": "GMEK",
@@ -422,7 +424,7 @@ OK
       "resource-name": "ni2-container-${uniqueId}"
     },
     "name": "projects/${projectId}/locations/us-central1-a/instances/ni2-container-${uniqueId}",
-    "proxyUri": "https://ni2-container-${uniqueId}-dot-us-central1.notebooks.googleusercontent.com",
+    "proxyUri": "https://proxy.example.com",
     "state": "PROVISIONING",
     "updateTime": "2024-04-01T12:34:56.123456Z"
   }
@@ -430,6 +432,7 @@ OK
 
 ---
 
+# Phase: DELETE
 GRPC /google.cloud.notebooks.v2.NotebookService/GetInstance
 
 {
@@ -518,7 +521,7 @@ OK
     "resource-name": "ni2-container-${uniqueId}"
   },
   "name": "projects/${projectId}/locations/us-central1-a/instances/ni2-container-${uniqueId}",
-  "proxyUri": "https://ni2-container-${uniqueId}-dot-us-central1.notebooks.googleusercontent.com",
+  "proxyUri": "https://proxy.example.com",
   "state": "PROVISIONING",
   "updateTime": "2024-04-01T12:34:56.123456Z"
 }

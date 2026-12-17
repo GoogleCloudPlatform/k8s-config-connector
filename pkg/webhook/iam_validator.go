@@ -23,6 +23,7 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/core/v1alpha1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/registry"
 	kcciamclient "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/iam/iamclient"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/iam/iamsupport"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/dcl/extension"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/dcl/metadata"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/dcl/schema/dclschemaloader"
@@ -257,8 +258,12 @@ func (a *iamValidatorHandler) dclValidateIAMPolicy(policy *v1beta1.IAMPolicy) ad
 	if !supportsIAM {
 		return admission.Errored(http.StatusForbidden, fmt.Errorf("GroupVersionKind %v does not support IAM Policy", resourceRef.GroupVersionKind()))
 	}
-	// Currently, DCL-based resources that have IAMPolicy also support IAMConditions
-	// and we don't need to check for conditions.
+	// DCL-based resources that have IAMPolicy also support IAM conditions,
+	// except the few listed in iamsupport.
+	if doesIAMPolicyHaveConditions(policy) && !iamsupport.DCLSupportsConditions(resourceRef.GroupVersionKind().GroupKind()) {
+		return admission.Errored(http.StatusForbidden,
+			fmt.Errorf("GroupVersionKind %v does not support IAM Conditions", resourceRef.GroupVersionKind()))
+	}
 	// TODO: (b/182505291) DCL-based resources do not currently support IAMAuditConfigs
 	if len(policy.Spec.AuditConfigs) > 0 {
 		return admission.Errored(http.StatusForbidden, fmt.Errorf("GroupVersionKind %v does not support IAM Audit Configs", resourceRef.GroupVersionKind()))
@@ -292,6 +297,10 @@ func (a *iamValidatorHandler) dclValidateIAMPartialPolicy(partialPolicy *v1beta1
 	}
 	if !supportsIAM {
 		return admission.Errored(http.StatusForbidden, fmt.Errorf("GroupVersionKind %v does not support IAM Partial Policy", resourceRef.GroupVersionKind()))
+	}
+	if doesIAMPartialPolicyHaveConditions(partialPolicy) && !iamsupport.DCLSupportsConditions(resourceRef.GroupVersionKind().GroupKind()) {
+		return admission.Errored(http.StatusForbidden,
+			fmt.Errorf("GroupVersionKind %v does not support IAM Conditions", resourceRef.GroupVersionKind()))
 	}
 	return allowedResponse
 }
@@ -347,10 +356,19 @@ func (a *iamValidatorHandler) directValidateIAMPolicy(policy *v1beta1.IAMPolicy)
 	if len(policy.Spec.AuditConfigs) > 0 {
 		return admission.Errored(http.StatusForbidden, fmt.Errorf("GroupVersionKind %v does not support IAM Audit Configs", resourceRef.GroupVersionKind()))
 	}
+	// TODO: Add support for IAM Conditions for Direct resources.
+	if doesIAMPolicyHaveConditions(policy) {
+		return admission.Errored(http.StatusForbidden, fmt.Errorf("GroupVersionKind %v does not support IAM Conditions", resourceRef.GroupVersionKind()))
+	}
 	return allowedResponse
 }
 
 func (a *iamValidatorHandler) directValidateIAMPartialPolicy(partialPolicy *v1beta1.IAMPartialPolicy) admission.Response {
+	resourceRef := partialPolicy.Spec.ResourceReference
+	// TODO: Add support for IAM Conditions for Direct resources.
+	if doesIAMPartialPolicyHaveConditions(partialPolicy) {
+		return admission.Errored(http.StatusForbidden, fmt.Errorf("GroupVersionKind %v does not support IAM Conditions", resourceRef.GroupVersionKind()))
+	}
 	return allowedResponse
 }
 

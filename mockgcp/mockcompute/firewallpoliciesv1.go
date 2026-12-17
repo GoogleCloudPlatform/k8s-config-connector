@@ -112,7 +112,15 @@ func (s *FirewallPoliciesV1) Patch(ctx context.Context, req *pb.PatchFirewallPol
 		return nil, err
 	}
 
+	fp := req.GetFirewallPolicyResource().GetFingerprint()
+	if fp == "" || fp != obj.GetFingerprint() {
+		return nil, status.Errorf(codes.FailedPrecondition, "Condition Not Met: fingerprint mismatch")
+	}
+
 	proto.Merge(obj, req.GetFirewallPolicyResource())
+
+	obj.Fingerprint = nil
+	obj.Fingerprint = PtrTo(computeFingerprint(obj))
 
 	if err := s.storage.Update(ctx, fqn, obj); err != nil {
 		return nil, err

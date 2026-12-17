@@ -264,6 +264,10 @@
     {
       "pattern": "^gdchardwaremanagement\\.googleapis\\.com/Site$",
       "reason": "Private Cloud"
+    },
+    {
+      "pattern": "^networkconnectivity\\.googleapis\\.com/ServiceClass$",
+      "reason": "ServiceClass is not intended for public external customer management (and UpdateServiceClass is a no-op)"
     }
   ]
 }

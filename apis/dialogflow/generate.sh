@@ -47,13 +47,6 @@ ${CONTROLLERBUILDER} generate-types \
   --resource DialogflowFulfillment:Fulfillment
 
 ${CONTROLLERBUILDER} generate-types \
-  --service google.cloud.dialogflow.cx.v3 \
-  --api-version dialogflow.cnrm.cloud.google.com/v1alpha1 \
-  --include-skipped-output \
-  --resource DialogflowCXSecuritySetting:SecuritySettings
-mv ${REPO_ROOT}/apis/dialogflow/v1alpha1/types.generated.go ${REPO_ROOT}/apis/dialogflow/v1alpha1/securitysettings_types.generated.go
-
-${CONTROLLERBUILDER} generate-types \
   --proto-source-path ${PROTO_OUT} \
   --service google.cloud.dialogflow.v2beta1 \
   --api-version dialogflow.cnrm.cloud.google.com/v1alpha1 \
@@ -85,6 +78,18 @@ ${CONTROLLERBUILDER} generate-identity \
 ${CONTROLLERBUILDER} generate-types \
   --service google.cloud.dialogflow.v2 \
   --api-version dialogflow.cnrm.cloud.google.com/v1alpha1 \
+  --allow-non-declarative \
+  --prepopulate-resource \
+  --resource DialogflowEncryptionSpec:EncryptionSpec
+
+${CONTROLLERBUILDER} generate-identity \
+  --service google.cloud.dialogflow.v2 \
+  --api-version dialogflow.cnrm.cloud.google.com/v1alpha1 \
+  --resource DialogflowEncryptionSpec:EncryptionSpec
+
+${CONTROLLERBUILDER} generate-types \
+  --service google.cloud.dialogflow.v2 \
+  --api-version dialogflow.cnrm.cloud.google.com/v1alpha1 \
   --prepopulate-resource \
   --resource DialogflowConversationModel:ConversationModel \
   --resource DialogflowConversationProfile:ConversationProfile
@@ -94,6 +99,7 @@ ${CONTROLLERBUILDER} generate-identity \
   --api-version dialogflow.cnrm.cloud.google.com/v1alpha1 \
   --resource DialogflowConversationModel:ConversationModel \
   --resource DialogflowConversationProfile:ConversationProfile \
+  --pattern DialogflowConversationModel=projects/{project}/locations/{location}/conversationModels/{conversationModel} \
   --pattern DialogflowConversationProfile=projects/{project}/locations/{location}/conversationProfiles/{conversationProfile}
 
 ${CONTROLLERBUILDER} generate-types \
@@ -113,30 +119,17 @@ ${CONTROLLERBUILDER} generate-identity \
 
 ${CONTROLLERBUILDER} generate-types \
   --proto-source-path ${PROTO_OUT} \
-  --service google.cloud.dialogflow.cx.v3 \
+  --service google.cloud.dialogflow.v2 \
   --api-version dialogflow.cnrm.cloud.google.com/v1alpha1 \
   --prepopulate-resource \
   --resource DialogflowEnvironment:Environment \
-  --resource DialogflowPlaybook:Playbook \
-  --resource DialogflowTransitionRouteGroup:TransitionRouteGroup \
-  --resource DialogflowFlow:Flow \
-  --resource DialogflowPage:Page
+  --resource DialogflowTool:Tool
 
 ${CONTROLLERBUILDER} generate-identity \
   --proto-source-path ${PROTO_OUT} \
-  --service google.cloud.dialogflow.cx.v3 \
+  --service google.cloud.dialogflow.v2 \
   --api-version dialogflow.cnrm.cloud.google.com/v1alpha1 \
-  --resource DialogflowEnvironment:Environment \
-  --resource DialogflowPlaybook:Playbook \
-  --resource DialogflowTransitionRouteGroup:TransitionRouteGroup \
-  --resource DialogflowFlow:Flow \
-  --resource DialogflowPage:Page
-
-${CONTROLLERBUILDER} generate-mapper \
-  --service google.cloud.dialogflow.cx.v3 \
-  --api-version dialogflow.cnrm.cloud.google.com/v1alpha1 \
-  --include-skipped-output \
-  --prepopulate-resource
+  --resource DialogflowTool:Tool
 
 ${CONTROLLERBUILDER} generate-mapper \
   --proto-source-path ${PROTO_OUT} \
@@ -153,7 +146,7 @@ sed 's/package generator/package dialogflow/g' "${REPO_ROOT}/pkg/controller/dire
 ${CONTROLLERBUILDER} generate-mapper \
   --service google.cloud.dialogflow.v2 \
   --api-version dialogflow.cnrm.cloud.google.com/v1alpha1 \
-  --skip-proto Agent,EntityType,Entity,GeneratorEvaluation,GeneratorEvaluationConfig,SummarizationEvaluationMetrics,EvaluationStatus,SummarySection,SummarizationContext,FewShotExample,GeneratorSuggestion,FreeFormSuggestion,SummarySuggestion,Generator,Fulfillment,Feature,GenericWebService \
+  --skip-proto Agent,EntityType,Entity,GeneratorEvaluation,GeneratorEvaluationConfig,SummarizationEvaluationMetrics,EvaluationStatus,SummarySection,SummarizationContext,FewShotExample,GeneratorSuggestion,FreeFormSuggestion,SummarySuggestion,Generator,Fulfillment,Feature,GenericWebService,Environment,TextToSpeechSettings \
   --output-dir "${REPO_ROOT}/pkg/controller/direct/dialogflow/generator"
 mv "${REPO_ROOT}/pkg/controller/direct/dialogflow/generator/dialogflow/mapper.generated.go" "${REPO_ROOT}/pkg/controller/direct/dialogflow/generator/mapper.generated.go" || true
 rmdir "${REPO_ROOT}/pkg/controller/direct/dialogflow/generator/dialogflow/" || true
@@ -165,7 +158,7 @@ sed 's/package conversationdataset/package dialogflow/g' "${REPO_ROOT}/pkg/contr
 ${CONTROLLERBUILDER} generate-mapper \
   --service google.cloud.dialogflow.v2 \
   --api-version dialogflow.cnrm.cloud.google.com/v1alpha1 \
-  --skip-proto Agent,EntityType,Entity,GeneratorEvaluation,GeneratorEvaluationConfig,SummarizationEvaluationMetrics,EvaluationStatus,SummarySection,SummarizationContext,FewShotExample,GeneratorSuggestion,FreeFormSuggestion,SummarySuggestion,Generator,Fulfillment,Feature,GenericWebService \
+  --skip-proto Agent,EntityType,Entity,GeneratorEvaluation,GeneratorEvaluationConfig,SummarizationEvaluationMetrics,EvaluationStatus,SummarySection,SummarizationContext,FewShotExample,GeneratorSuggestion,FreeFormSuggestion,SummarySuggestion,Generator,Fulfillment,Feature,GenericWebService,Environment,TextToSpeechSettings \
   --output-dir "${REPO_ROOT}/pkg/controller/direct/dialogflow/conversationdataset"
 mv "${REPO_ROOT}/pkg/controller/direct/dialogflow/conversationdataset/dialogflow/mapper.generated.go" "${REPO_ROOT}/pkg/controller/direct/dialogflow/conversationdataset/mapper.generated.go" || true
 rmdir "${REPO_ROOT}/pkg/controller/direct/dialogflow/conversationdataset/dialogflow/" || true

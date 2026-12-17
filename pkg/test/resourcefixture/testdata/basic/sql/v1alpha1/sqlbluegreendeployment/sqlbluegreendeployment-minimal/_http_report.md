@@ -2,9 +2,9 @@
 
 - **Primary Resource:** `SQLBlueGreenDeployment` (`sql.cnrm.cloud.google.com/v1alpha1`)
 - **Resource Name:** `sqlbgd-minimal-${uniqueId}`
-- **Source Log:** `_http.log` (14 total HTTP entries, 10 dependency entries)
+- **Source Log:** `_http.log` (13 total HTTP entries, 9 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:ce61e8d2aecad948`
+- **Integrity Hash:** `sha256:e900acc5cc1d4e3b`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
@@ -14,7 +14,7 @@ _No `update.yaml` in this fixture._
 
 | Dependency Kind | Total RPCs | Phases |
 | :--- | :--- | :--- |
-| `SQLInstance` | 10 | `CREATE`, `DELETE` |
+| `SQLInstance` | 9 | `CREATE`, `DELETE` |
 
 ## 2. Primary Resource RPC Summary
 

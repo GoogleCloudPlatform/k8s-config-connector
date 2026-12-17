@@ -133,6 +133,7 @@ clusterAutoscaling:
       name: string
       namespace: string
     diskSize: integer
+    diskType: string
     imageType: string
     management:
       autoRepair: boolean
@@ -247,6 +248,7 @@ maintenancePolicy:
   - endTime: string
     exclusionName: string
     exclusionOptions:
+      endTimeBehavior: string
       scope: string
     startTime: string
   recurringWindow:
@@ -1000,6 +1002,16 @@ workloadIdentityConfig:
         <td>
             <p><code class="apitype">integer</code></p>
             <p>Size of the disk attached to each node, specified in GB. The smallest allowed disk size is 10GB.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>clusterAutoscaling.autoProvisioningDefaults.diskType</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Type of the disk attached to each node (e.g. 'pd-standard', 'pd-ssd' or 'pd-balanced').</p>
         </td>
     </tr>
     <tr>
@@ -2157,7 +2169,7 @@ A duration in seconds with up to nine fractional digits, ending with 's'. Exampl
     <tr>
         <td>
             <p><code>maintenancePolicy.maintenanceExclusion[].endTime</code></p>
-            <p><i>Required*</i></p>
+            <p><i>Optional</i></p>
         </td>
         <td>
             <p><code class="apitype">string</code></p>
@@ -2182,6 +2194,16 @@ A duration in seconds with up to nine fractional digits, ending with 's'. Exampl
         <td>
             <p><code class="apitype">object</code></p>
             <p>Maintenance exclusion related options.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>maintenancePolicy.maintenanceExclusion[].exclusionOptions.endTimeBehavior</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>The behavior of the exclusion end time. Valid value: UNTIL_END_OF_SUPPORT.</p>
         </td>
     </tr>
     <tr>

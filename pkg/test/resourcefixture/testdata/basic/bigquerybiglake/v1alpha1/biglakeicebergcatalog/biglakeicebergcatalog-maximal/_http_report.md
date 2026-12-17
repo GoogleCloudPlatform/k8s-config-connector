@@ -4,7 +4,7 @@
 - **Resource Name:** `biglakeicebergcatalog-max-${uniqueId}`
 - **Source Log:** `_http.log` (18 total HTTP entries, 12 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:929d4b3df59bb967`
+- **Integrity Hash:** `sha256:453c7203bd5356f2`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 

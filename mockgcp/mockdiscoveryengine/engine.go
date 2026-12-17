@@ -73,6 +73,17 @@ func (s *engineService) CreateEngine(ctx context.Context, req *pb.CreateEngineRe
 		return nil, err
 	}
 
+	for _, dataStoreId := range obj.GetDataStoreIds() {
+		dsName := fmt.Sprintf("projects/%d/locations/%s/collections/%s/dataStores/%s", name.Project.Number, name.Location, name.Collection, dataStoreId)
+		ds := &pb.DataStore{}
+		if err := s.storage.Get(ctx, dsName, ds); err == nil {
+			if len(ds.SolutionTypes) == 0 && obj.SolutionType != pb.SolutionType_SOLUTION_TYPE_UNSPECIFIED {
+				ds.SolutionTypes = []pb.SolutionType{obj.SolutionType}
+				_ = s.storage.Update(ctx, dsName, ds)
+			}
+		}
+	}
+
 	prefix := fmt.Sprintf("projects/%d/locations/%s/collections/%s", name.Project.Number, name.Location, name.Collection)
 	return s.operations.DoneLRO(ctx, prefix, nil, obj)
 }

@@ -46,14 +46,19 @@ func (s *deploymentResourcePoolService) GetDeploymentResourcePool(ctx context.Co
 		return nil, err
 	}
 
-	fqn := name.String()
+	fqn := name.StorageKey()
 
 	obj := &pb.DeploymentResourcePool{}
 	if err := s.storage.Get(ctx, fqn, obj); err != nil {
+		if status.Code(err) == codes.NotFound {
+			return nil, status.Errorf(codes.NotFound, "DeploymentResourcePool %s does not exist.", req.Name)
+		}
 		return nil, err
 	}
 
-	return obj, nil
+	result := proto.Clone(obj).(*pb.DeploymentResourcePool)
+	result.Name = name.StringWithProjectNumber()
+	return result, nil
 }
 
 func (s *deploymentResourcePoolService) CreateDeploymentResourcePool(ctx context.Context, req *pb.CreateDeploymentResourcePoolRequest) (*longrunning.Operation, error) {
@@ -64,22 +69,23 @@ func (s *deploymentResourcePoolService) CreateDeploymentResourcePool(ctx context
 	}
 
 	fqn := fmt.Sprintf("%s/deploymentResourcePools/%s", parent, id)
-	_, err := s.parseDeploymentResourcePoolName(fqn)
+	name, err := s.parseDeploymentResourcePoolName(fqn)
 	if err != nil {
 		return nil, err
 	}
 
+	storageKey := name.StorageKey()
 	now := time.Now()
 
 	obj := proto.Clone(req.DeploymentResourcePool).(*pb.DeploymentResourcePool)
-	obj.Name = fqn
-
+	obj.Name = name.StringWithProjectNumber()
 	obj.CreateTime = timestamppb.New(now)
-	// Some fields are set by the API
-	obj.SatisfiesPzi = true
-	obj.SatisfiesPzs = true
 
-	if err := s.storage.Create(ctx, fqn, obj); err != nil {
+	if obj.DedicatedResources != nil && obj.DedicatedResources.MaxReplicaCount == 0 {
+		obj.DedicatedResources.MaxReplicaCount = obj.DedicatedResources.MinReplicaCount
+	}
+
+	if err := s.storage.Create(ctx, storageKey, obj); err != nil {
 		return nil, err
 	}
 
@@ -89,9 +95,9 @@ func (s *deploymentResourcePoolService) CreateDeploymentResourcePool(ctx context
 		CreateTime: timestamppb.New(now),
 		UpdateTime: timestamppb.New(now),
 	}
-	opPrefix := fqn
+	opPrefix := name.StringWithProjectNumber()
 	return s.operations.StartLRO(ctx, opPrefix, op, func() (proto.Message, error) {
-		return obj, nil
+		return &pb.DeploymentResourcePool{Name: name.StringWithProjectNumber()}, nil
 	})
 }
 
@@ -102,11 +108,11 @@ func (s *deploymentResourcePoolService) UpdateDeploymentResourcePool(ctx context
 		return nil, err
 	}
 
-	fqn := name.String()
+	storageKey := name.StorageKey()
 	now := time.Now()
 
 	obj := &pb.DeploymentResourcePool{}
-	if err := s.storage.Get(ctx, fqn, obj); err != nil {
+	if err := s.storage.Get(ctx, storageKey, obj); err != nil {
 		return nil, err
 	}
 
@@ -119,13 +125,23 @@ func (s *deploymentResourcePoolService) UpdateDeploymentResourcePool(ctx context
 			switch path {
 			case "dedicated_resources", "dedicatedResources":
 				obj.DedicatedResources = req.DeploymentResourcePool.DedicatedResources
+			case "dedicated_resources.min_replica_count", "dedicatedResources.minReplicaCount":
+				if obj.DedicatedResources == nil {
+					obj.DedicatedResources = &pb.DedicatedResources{}
+				}
+				obj.DedicatedResources.MinReplicaCount = req.DeploymentResourcePool.GetDedicatedResources().GetMinReplicaCount()
+			case "dedicated_resources.max_replica_count", "dedicatedResources.maxReplicaCount":
+				if obj.DedicatedResources == nil {
+					obj.DedicatedResources = &pb.DedicatedResources{}
+				}
+				obj.DedicatedResources.MaxReplicaCount = req.DeploymentResourcePool.GetDedicatedResources().GetMaxReplicaCount()
 			case "disable_container_logging", "disableContainerLogging":
 				obj.DisableContainerLogging = req.DeploymentResourcePool.DisableContainerLogging
 			}
 		}
 	}
 
-	if err := s.storage.Update(ctx, fqn, obj); err != nil {
+	if err := s.storage.Update(ctx, storageKey, obj); err != nil {
 		return nil, err
 	}
 
@@ -134,9 +150,9 @@ func (s *deploymentResourcePoolService) UpdateDeploymentResourcePool(ctx context
 		CreateTime: timestamppb.New(now),
 		UpdateTime: timestamppb.New(now),
 	}
-	opPrefix := fqn
+	opPrefix := name.StringWithProjectNumber()
 	return s.operations.StartLRO(ctx, opPrefix, op, func() (proto.Message, error) {
-		return obj, nil
+		return &pb.DeploymentResourcePool{Name: name.StringWithProjectNumber()}, nil
 	})
 }
 
@@ -146,11 +162,11 @@ func (s *deploymentResourcePoolService) DeleteDeploymentResourcePool(ctx context
 		return nil, err
 	}
 
-	fqn := name.String()
+	storageKey := name.StorageKey()
 	now := time.Now()
 
 	deleted := &pb.DeploymentResourcePool{}
-	if err := s.storage.Delete(ctx, fqn, deleted); err != nil {
+	if err := s.storage.Delete(ctx, storageKey, deleted); err != nil {
 		return nil, err
 	}
 
@@ -159,7 +175,7 @@ func (s *deploymentResourcePoolService) DeleteDeploymentResourcePool(ctx context
 		CreateTime: timestamppb.New(now),
 		UpdateTime: timestamppb.New(now),
 	}
-	opPrefix := fqn
+	opPrefix := fmt.Sprintf("projects/%d/locations/%s", name.Project.Number, name.Location)
 	return s.operations.DoneLRO(ctx, opPrefix, op, &emptypb.Empty{})
 }
 
@@ -172,7 +188,7 @@ type DeploymentResourcePoolName struct {
 func (s *deploymentResourcePoolService) parseDeploymentResourcePoolName(name string) (*DeploymentResourcePoolName, error) {
 	tokens := strings.Split(name, "/")
 	if len(tokens) == 6 && tokens[0] == "projects" && tokens[2] == "locations" && tokens[4] == "deploymentResourcePools" {
-		project, err := s.Projects.GetProjectByID(tokens[1])
+		project, err := s.Projects.GetProjectByIDOrNumber(tokens[1])
 		if err != nil {
 			return nil, err
 		}
@@ -187,4 +203,12 @@ func (s *deploymentResourcePoolService) parseDeploymentResourcePoolName(name str
 
 func (n *DeploymentResourcePoolName) String() string {
 	return fmt.Sprintf("projects/%s/locations/%s/deploymentResourcePools/%s", n.Project.ID, n.Location, n.DeploymentResourcePoolId)
+}
+
+func (n *DeploymentResourcePoolName) StringWithProjectNumber() string {
+	return fmt.Sprintf("projects/%d/locations/%s/deploymentResourcePools/%s", n.Project.Number, n.Location, n.DeploymentResourcePoolId)
+}
+
+func (n *DeploymentResourcePoolName) StorageKey() string {
+	return fmt.Sprintf("projects/%d/locations/%s/deploymentResourcePools/%s", n.Project.Number, n.Location, n.DeploymentResourcePoolId)
 }

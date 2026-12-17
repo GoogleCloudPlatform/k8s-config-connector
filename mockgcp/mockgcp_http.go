@@ -165,6 +165,12 @@ func (m *mockRoundTripper) prefilterRequest(req *http.Request) error {
 			return fmt.Errorf("error reading request body: %w", err)
 		}
 
+		contentType := req.Header.Get("Content-Type")
+		if strings.HasPrefix(contentType, "multipart/") {
+			req.Body = io.NopCloser(&requestBody)
+			return nil
+		}
+
 		if requestBody.Len() != 0 {
 			o := make(map[string]any)
 			if err := json.Unmarshal(requestBody.Bytes(), &o); err != nil {

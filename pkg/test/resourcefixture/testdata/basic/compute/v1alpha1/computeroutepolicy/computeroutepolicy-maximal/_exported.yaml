@@ -1,0 +1,29 @@
+apiVersion: compute.cnrm.cloud.google.com/v1alpha1
+kind: ComputeRoutePolicy
+metadata:
+  name: computeroutepolicy-${uniqueId}
+spec:
+  description: Updated maximal route policy description
+  fingerprint: iSoVa7nTAio=
+  parentRef:
+    external: projects/${projectId}/regions/us-central1/routers/${routerID}
+  terms:
+  - actions:
+    - description: Accept route updated
+      expression: accept()
+      title: Accept action updated
+    match:
+      description: Match private RFC1918 10/8 network updated
+      expression: destination == '10.0.0.0/8'
+      title: Match 10.0.0.0/8 updated
+    priority: 10
+  - actions:
+    - description: Drop route updated
+      expression: drop()
+      title: Drop action updated
+    match:
+      description: Match private RFC1918 172.16/12 network
+      expression: destination == '172.16.0.0/12'
+      title: Match 172.16.0.0/12
+    priority: 20
+  type: ROUTE_POLICY_TYPE_EXPORT

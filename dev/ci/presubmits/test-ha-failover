@@ -1,0 +1,35 @@
+#!/bin/bash
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+set -o errexit
+set -o nounset
+set -o pipefail
+
+function on_error() {
+  echo "<hint_for_agent>Run 'dev/ci/presubmits/test-ha-failover' to fix.</hint_for_agent>"
+}
+trap on_error ERR
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+cd ${REPO_ROOT}
+
+. ${REPO_ROOT}/dev/tasks/setup-envtest
+
+# Two envtest API servers play two clusters of a multi-cluster HA group, and mockgcp plays
+# GCP. The test moves the lease from one cluster to the other and checks that the new leader
+# only reads from GCP. No cloud is involved.
+echo "Running the multi-cluster HA failover test against mockgcp..."
+E2E_KUBE_TARGET=envtest \
+	RUN_E2E=1 E2E_GCP_TARGET=mock \
+	go test -test.count=1 -timeout 20m -v ./tests/e2e -run '^TestHAFailover$' 2>&1

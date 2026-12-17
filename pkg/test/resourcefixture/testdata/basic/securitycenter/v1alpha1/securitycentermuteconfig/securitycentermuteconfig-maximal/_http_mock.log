@@ -1,3 +1,4 @@
+# Phase: CREATE
 GET https://securitycenter.googleapis.com/v1/organizations/${organizationID}/muteConfigs/scmuteconfig-max-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
@@ -55,7 +56,7 @@ X-Xss-Protection: 0
   "createTime": "2024-04-01T12:34:56.123456Z",
   "description": "Maximal SecurityCenterMuteConfig description",
   "filter": "category = \"VULNERABILITY\" AND severity = \"LOW\"",
-  "mostRecentEditor": "mock-editor@gcp-mock.iam.gserviceaccount.com",
+  "mostRecentEditor": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
   "name": "organizations/${organizationID}/muteConfigs/scmuteconfig-max-${uniqueId}",
   "type": 1,
   "updateTime": "2024-04-01T12:34:56.123456Z"
@@ -63,6 +64,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: UPDATE
 GET https://securitycenter.googleapis.com/v1/organizations/${organizationID}/muteConfigs/scmuteconfig-max-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
@@ -82,7 +84,7 @@ X-Xss-Protection: 0
   "createTime": "2024-04-01T12:34:56.123456Z",
   "description": "Maximal SecurityCenterMuteConfig description",
   "filter": "category = \"VULNERABILITY\" AND severity = \"LOW\"",
-  "mostRecentEditor": "mock-editor@gcp-mock.iam.gserviceaccount.com",
+  "mostRecentEditor": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
   "name": "organizations/${organizationID}/muteConfigs/scmuteconfig-max-${uniqueId}",
   "type": 1,
   "updateTime": "2024-04-01T12:34:56.123456Z"
@@ -116,7 +118,7 @@ X-Xss-Protection: 0
   "createTime": "2024-04-01T12:34:56.123456Z",
   "description": "Updated Maximal SecurityCenterMuteConfig description",
   "filter": "category = \"VULNERABILITY\" AND severity = \"MEDIUM\"",
-  "mostRecentEditor": "mock-editor@gcp-mock.iam.gserviceaccount.com",
+  "mostRecentEditor": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
   "name": "organizations/${organizationID}/muteConfigs/scmuteconfig-max-${uniqueId}",
   "type": 1,
   "updateTime": "2024-04-01T12:34:56.123456Z"
@@ -124,6 +126,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: DELETE
 GET https://securitycenter.googleapis.com/v1/organizations/${organizationID}/muteConfigs/scmuteconfig-max-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
@@ -143,7 +146,7 @@ X-Xss-Protection: 0
   "createTime": "2024-04-01T12:34:56.123456Z",
   "description": "Updated Maximal SecurityCenterMuteConfig description",
   "filter": "category = \"VULNERABILITY\" AND severity = \"MEDIUM\"",
-  "mostRecentEditor": "mock-editor@gcp-mock.iam.gserviceaccount.com",
+  "mostRecentEditor": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
   "name": "organizations/${organizationID}/muteConfigs/scmuteconfig-max-${uniqueId}",
   "type": 1,
   "updateTime": "2024-04-01T12:34:56.123456Z"

@@ -22,5 +22,4 @@ status:
     type: Ready
   externalRef: projects/${projectId}/locations/us-central1/repositories/dataformrepository-${uniqueId}/releaseConfigs/dataformreleaseconfig-${uniqueId}
   observedGeneration: 2
-  observedState:
-    internalMetadata: '{"authentication":{"authServiceAccountName":"service-${projectNumber}@gcp-sa-dataform.iam.gserviceaccount.com"},"db_metadata_insert_time":"2026-11-03T21:31:20.537507Z","db_metadata_update_time":"2026-11-03T21:31:21.612982Z","unique_ccfe_id":"0aaaa3be-6adb-47ee-b4a4-d7392a824f47"}'
+  observedState: {}

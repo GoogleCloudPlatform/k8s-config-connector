@@ -1,0 +1,33 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+apiVersion: compute.cnrm.cloud.google.com/v1alpha1
+kind: ComputeNamedSet
+metadata:
+  name: computenamedset-${uniqueId}
+spec:
+  parentRef:
+    name: computerouter-${uniqueId}
+  description: "Updated maximal compute named set for prefix filtering"
+  type: NAMED_SET_TYPE_PREFIX
+  elements:
+    - expression: "'10.0.0.0/8'"
+      title: "Updated Private Class A"
+      description: "Updated description for 10.0.0.0/8 subnet"
+    - expression: "'172.16.0.0/12'"
+      title: "Private Class B"
+      description: "Matches 172.16.0.0/12 subnet"
+    - expression: "prefix('192.168.0.0/16').orLonger()"
+      title: "Private Class C and longer"
+      description: "Matches 192.168.0.0/16 or longer"

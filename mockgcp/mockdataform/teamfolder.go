@@ -62,7 +62,7 @@ func (r *DataformV1) CreateTeamFolder(ctx context.Context, request *gw_v1.Create
 
 	obj := proto.Clone(request.TeamFolder).(*gw_v1.TeamFolder)
 	obj.Name = fqn
-	obj.CreatorIamPrincipal = proto.String("user:overseer-kcc-tester@" + name.Project.ID + ".iam.gserviceaccount.com")
+	obj.CreatorIamPrincipal = proto.String("user:user@example.com")
 	obj.InternalMetadata = proto.String(`{"db_metadata_insert_time":"2026-07-23T06:37:50.505637Z","db_metadata_update_time":"2026-07-23T06:37:50.505637Z","last_modified_time":"2026-07-23T06:37:50.482804Z","path_to_root":"teamFolder_00000000-0000-0000-0000-000000000001","state":"STATE_ACTIVE"}`)
 	now := time.Now()
 	obj.CreateTime = timestamppb.New(now)

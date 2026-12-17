@@ -212,6 +212,7 @@ var knownKindNames = []struct {
 	{ServicePrefix: "CloudResourceManager", Message: "Folder", Want: "Folder"},
 	{ServicePrefix: "CloudResourceManager", Message: "Project", Want: "Project"},
 	{ServicePrefix: "CloudResourceManager", Message: "TagHold", Want: "ResourceManagerTagHold"},
+	{ServicePrefix: "Firestore", Message: "UserCreds", Want: "FirestoreUserCred"},
 }
 
 // isKnownKindName reports whether knownKindNames allows kind for a message of

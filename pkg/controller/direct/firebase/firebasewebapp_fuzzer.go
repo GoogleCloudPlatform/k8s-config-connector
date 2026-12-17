@@ -70,6 +70,7 @@ func firebaseWebAppFuzzer() fuzztesting.KRMFuzzer_NoProto {
 	// Untriaged / unimplemented API fields
 	f.Unimplemented_NotYetTriaged(".Etag")
 	f.Unimplemented_NotYetTriaged(".ExpireTime")
+	f.Unimplemented_NotYetTriaged(".Labels")
 	f.Unimplemented_NotYetTriaged(".State")
 	f.Unimplemented_NotYetTriaged(".WebId")
 

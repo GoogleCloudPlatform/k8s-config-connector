@@ -23,7 +23,7 @@ spec:
   rules:
     - description: "Updated AB rule"
       accessBoundaryRule:
-        availableResource: "*"
+        availableResource: "//cloudresourcemanager.googleapis.com/projects/${projectId}"
         availablePermissions:
           - "*"
         availabilityCondition:

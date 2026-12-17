@@ -473,7 +473,7 @@ func (s *ClusterManagerV1) SetLabels(ctx context.Context, req *pb.SetLabelsReque
 
 	op := &pb.Operation{
 		Zone:          name.Location,
-		OperationType: pb.Operation_SET_LABELS,
+		OperationType: pb.Operation_UPDATE_CLUSTER,
 		TargetLink:    existing.SelfLink,
 	}
 	return s.startLRO(ctx, name.Project, op, func() (proto.Message, error) {

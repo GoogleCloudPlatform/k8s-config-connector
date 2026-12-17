@@ -115,6 +115,8 @@ func computeOrganizationSecurityPolicyRuleFuzzer() fuzztesting.KRMFuzzer {
 	f.Unimplemented_NotYetTriaged(".match.src_region_codes")
 	f.Unimplemented_NotYetTriaged(".match.src_secure_tags")
 	f.Unimplemented_NotYetTriaged(".match.src_threat_intelligences")
+	f.Unimplemented_NotYetTriaged(".target_forwarding_rules")
+	f.Unimplemented_NotYetTriaged(".target_type")
 
 	f.FilterSpec = func(in *pb.FirewallPolicyRule) {
 		if in.Action != nil && *in.Action == "" {

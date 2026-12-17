@@ -37,7 +37,6 @@ ${CONTROLLERBUILDER} generate-types \
   --include-skipped-output \
   --resource ManagedKafkaCluster:Cluster \
   --resource ManagedKafkaConnectCluster:ConnectCluster \
-  --resource ManagedKafkaConsumerGroup:ConsumerGroup \
   --resource ManagedKafkaTopic:Topic
 
 ${CONTROLLERBUILDER} generate-types \
@@ -53,26 +52,34 @@ ${CONTROLLERBUILDER} generate-types \
   --include-skipped-output \
   --prepopulate-resource \
   --resource ManagedKafkaACL:Acl \
-  --resource ManagedKafkaConnector:Connector
+  --resource ManagedKafkaConnector:Connector \
+  --resource ManagedKafkaConsumerGroup:ConsumerGroup
 
 ${CONTROLLERBUILDER} generate-identity \
   --service google.cloud.managedkafka.v1 \
   --api-version managedkafka.cnrm.cloud.google.com/v1alpha1 \
   --resource ManagedKafkaConnectCluster:ConnectCluster \
   --resource ManagedKafkaACL:Acl \
-  --resource ManagedKafkaConnector:Connector
+  --resource ManagedKafkaConnector:Connector \
+  --resource ManagedKafkaConsumerGroup:ConsumerGroup
 
 ${CONTROLLERBUILDER} generate-types \
   --service google.cloud.managedkafka.schemaregistry.v1 \
   --api-version managedkafka.cnrm.cloud.google.com/v1alpha1 \
   --include-skipped-output \
   --prepopulate-resource \
-  --resource ManagedKafkaSchemaRegistry:SchemaRegistry
+  --resource ManagedKafkaSchemaRegistry:SchemaRegistry \
+  --resource ManagedKafkaSchemaConfig:SchemaConfig \
+  --resource ManagedKafkaSchemaMode:SchemaMode
 
 ${CONTROLLERBUILDER} generate-identity \
   --service google.cloud.managedkafka.schemaregistry.v1 \
   --api-version managedkafka.cnrm.cloud.google.com/v1alpha1 \
-  --resource ManagedKafkaSchemaRegistry:SchemaRegistry
+  --pattern "ManagedKafkaSchemaConfig=projects/{project}/locations/{location}/schemaRegistries/{schema_registry}/config/{subject}" \
+  --pattern "ManagedKafkaSchemaMode=projects/{project}/locations/{location}/schemaRegistries/{schema_registry}/mode/{subject}" \
+  --resource ManagedKafkaSchemaRegistry:SchemaRegistry \
+  --resource ManagedKafkaSchemaConfig:SchemaConfig \
+  --resource ManagedKafkaSchemaMode:SchemaMode
 
 ${CONTROLLERBUILDER} generate-mapper \
   --service google.cloud.managedkafka.v1,google.cloud.managedkafka.schemaregistry.v1 \

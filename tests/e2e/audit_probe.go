@@ -21,8 +21,10 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 	"time"
@@ -110,6 +112,29 @@ func runAutoRESTProbe(ctx context.Context, t *testing.T, h *create.Harness, fixt
 		}
 		respBytes, _ := io.ReadAll(resp.Body)
 		resp.Body.Close()
+
+		if resp.StatusCode != http.StatusOK {
+			// Some services (e.g. Model Armor templates) require regional endpoints
+			// ({service}.{location}.rep.googleapis.com) for resource inspection, while
+			// the protobuf default_host points to {service}.googleapis.com which answers 403.
+			if fallbackURL := regionalEndpointFallbackURL(u); fallbackURL != "" {
+				fbReq, fbErr := http.NewRequestWithContext(ctx, "GET", fallbackURL, nil)
+				if fbErr == nil {
+					if project.ProjectID != "" {
+						fbReq.Header.Set("X-Goog-User-Project", project.ProjectID)
+					}
+					if fbResp, fbDoErr := probeClient.Do(fbReq); fbDoErr == nil {
+						fbBytes, _ := io.ReadAll(fbResp.Body)
+						fbResp.Body.Close()
+						if fbResp.StatusCode == http.StatusOK {
+							resp = fbResp
+							respBytes = fbBytes
+							u = fallbackURL
+						}
+					}
+				}
+			}
+		}
 
 		if resp.StatusCode != http.StatusOK {
 			continue
@@ -201,7 +226,31 @@ func grpcEventToRESTProbeURL(e *test.LogEntry) (string, bool) {
 		return "", false
 	}
 	serviceFullName, methodName, ok := strings.Cut(strings.TrimPrefix(e.Request.URL, "/"), "/")
-	if !ok || serviceFullName == "" || !strings.HasPrefix(methodName, "Get") {
+	if !ok || serviceFullName == "" {
+		return "", false
+	}
+	if serviceFullName == "google.bigtable.admin.v2.BigtableInstanceAdmin" {
+		if reqBody := e.Request.ParseBody(); reqBody != nil {
+			var instanceName string
+			if inst, ok := reqBody["instance"].(map[string]any); ok {
+				if n, ok := inst["name"].(string); ok && n != "" {
+					instanceName = n
+				}
+			}
+			if instanceName == "" {
+				if parent, ok := reqBody["parent"].(string); ok && strings.Contains(parent, "/instances/") {
+					instanceName = parent
+				}
+			}
+			if instanceName != "" {
+				u := "https://bigtableadmin.googleapis.com/v2/" + instanceName
+				if shouldProbeURL(u) {
+					return u, true
+				}
+			}
+		}
+	}
+	if !strings.HasPrefix(methodName, "Get") {
 		return "", false
 	}
 	if serviceFullName == "google.cloud.aiplatform.v1beta1.OnlineEvaluatorService" {
@@ -256,7 +305,18 @@ func grpcEventToRESTProbeURL(e *test.LogEntry) (string, bool) {
 	if !matched {
 		return "", false
 	}
-	u := "https://" + defaultHost + path
+	host := defaultHost
+	if defaultHost == "aiplatform.googleapis.com" {
+		// Vertex AI resources are served by regional endpoints: {location}-aiplatform.googleapis.com
+		parts := strings.Split(path, "/")
+		for i, part := range parts {
+			if part == "locations" && i+1 < len(parts) && parts[i+1] != "" && parts[i+1] != "global" {
+				host = parts[i+1] + "-" + defaultHost
+				break
+			}
+		}
+	}
+	u := "https://" + host + path
 	if !shouldProbeURL(u) || isListOrOperationResponse(e.Response.ParseBody()) {
 		return "", false
 	}
@@ -314,6 +374,31 @@ func shouldProbeURL(u string) bool {
 		}
 	}
 	return true
+}
+
+var locationInPathRegex = regexp.MustCompile(`/locations/([^/]+)/`)
+
+// regionalEndpointFallbackURL derives a regional endpoint URL ({service}.{location}.rep.googleapis.com)
+// for URLs using {service}.googleapis.com with a non-global location in their path.
+func regionalEndpointFallbackURL(rawURL string) string {
+	parsed, err := url.Parse(rawURL)
+	if err != nil {
+		return ""
+	}
+	parts := strings.Split(parsed.Host, ".")
+	if len(parts) != 3 || parts[1] != "googleapis" || parts[2] != "com" {
+		return ""
+	}
+	matches := locationInPathRegex.FindStringSubmatch(parsed.Path)
+	if len(matches) < 2 {
+		return ""
+	}
+	loc := matches[1]
+	if loc == "" || loc == "global" {
+		return ""
+	}
+	parsed.Host = fmt.Sprintf("%s.%s.rep.googleapis.com", parts[0], loc)
+	return parsed.String()
 }
 
 func emitCloudLoggingAuditMarker(ctx context.Context, t *testing.T, client *http.Client, project testgcp.GCPProject, fixture resourcefixture.ResourceFixture, primaryResource *unstructured.Unstructured, urls []string, traceIds []string) {

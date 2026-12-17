@@ -56,11 +56,90 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 
 	replacements.ReplacePath(".tagHolds[].createTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".response.tagHolds[].createTime", mockgcpregistry.PlaceholderTimestamp)
+
+	if strings.Contains(url, ":getIamPolicy") || strings.Contains(url, ":setIamPolicy") {
+		replacements.ReplacePath(".policy.etag", "abcdef0123A=")
+		if strings.Contains(url, "/v1/projects/") {
+			replacements.TransformObject("", func(m map[string]any) {
+				policy := m
+				if p, ok := m["policy"].(map[string]any); ok {
+					policy = p
+				}
+				if bindingsRaw, ok := policy["bindings"].([]any); ok {
+					var keptBindings []any
+					for _, bRaw := range bindingsRaw {
+						b, ok := bRaw.(map[string]any)
+						if !ok {
+							continue
+						}
+						role, _ := b["role"].(string)
+						membersRaw, ok := b["members"].([]any)
+						if !ok {
+							continue
+						}
+						var keptMembers []any
+						for _, mRaw := range membersRaw {
+							member, ok := mRaw.(string)
+							if !ok {
+								continue
+							}
+							// Strip real user and group identities
+							if strings.HasPrefix(member, "user:") || strings.HasPrefix(member, "group:") {
+								continue
+							}
+							// Strip shared test runner service accounts
+							if strings.HasPrefix(member, "serviceAccount:overseer-kcc-tester@") {
+								continue
+							}
+							// Filter out baseline bindings that existed on the shared project before the test
+							if s.baselineBindings != nil && s.baselineBindings[role+":"+member] {
+								continue
+							}
+							keptMembers = append(keptMembers, member)
+						}
+						if len(keptMembers) > 0 {
+							b["members"] = keptMembers
+							keptBindings = append(keptBindings, b)
+						}
+					}
+					if len(keptBindings) > 0 {
+						policy["bindings"] = keptBindings
+					} else {
+						delete(policy, "bindings")
+					}
+				}
+			})
+		}
+	}
 }
 
 func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcpregistry.NormalizingVisitor) {
 	if !isCloudResourceManagerAPI(event) {
 		return
+	}
+
+	u := event.URL()
+	if strings.Contains(u, "/v1/projects/") {
+		if strings.Contains(u, ":setIamPolicy") {
+			s.seenSetIamPolicy = true
+		} else if strings.Contains(u, ":getIamPolicy") && !s.seenSetIamPolicy {
+			var resp struct {
+				Bindings []struct {
+					Role    string   `json:"role"`
+					Members []string `json:"members"`
+				} `json:"bindings"`
+			}
+			if event.ParseResponseInto(&resp) {
+				if s.baselineBindings == nil {
+					s.baselineBindings = make(map[string]bool)
+				}
+				for _, b := range resp.Bindings {
+					for _, m := range b.Members {
+						s.baselineBindings[b.Role+":"+m] = true
+					}
+				}
+			}
+		}
 	}
 
 	name := ""

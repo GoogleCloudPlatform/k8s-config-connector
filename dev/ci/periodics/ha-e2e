@@ -21,17 +21,22 @@
 # everything it created. See tests/ha/README.md.
 #
 # Usage:
-#   HA_E2E_PROJECT=<project> dev/ci/periodics/ha-e2e <suite>
+#   HA_E2E_PROJECT=<project> [HA_E2E_SECONDARY_PROJECT=<secondary-project>] dev/ci/periodics/ha-e2e <suite>
 #   PARENT_FOLDER_ID=<folder> BILLING_ACCOUNT_ID=<billing> dev/ci/periodics/ha-e2e <suite>
 #
 # Modes:
 #   Static project:    Pass HA_E2E_PROJECT to run in an existing project. The project
-#                      is preserved after the run.
+#                      is preserved after the run. Two-project suites (namespaced) require
+#                      HA_E2E_SECONDARY_PROJECT distinct from HA_E2E_PROJECT.
 #   Ephemeral project: Pass PARENT_FOLDER_ID and BILLING_ACCOUNT_ID (with HA_E2E_PROJECT unset)
-#                      to create a fresh kcctest-* project and delete it on exit.
+#                      to create fresh kcctest-* project(s) and delete on exit.
 #
 # Suites:
-#   cluster   cluster mode, one project, two clusters in two regions
+#   cluster        cluster mode, one project, two clusters in two regions
+#   namespaced     namespaced mode, two projects, two private clusters in unpeered VPCs (DNS endpoint)
+#   gitops         namespaced mode, shared VPC, two private clusters + hub cluster (PrivateIP endpoint)
+#   disaster       cluster mode, regional clusters, disaster recovery and active cluster deletion
+#   privateip-xvpc namespaced mode, two VPCs joined by Cloud HA VPN (PrivateIP endpoint)
 #
 # Output:
 #   ${ARTIFACTS}/junit_ha_<suite>.xml   one test case per check, for TestGrid
@@ -43,21 +48,41 @@ set -o pipefail
 
 usage() {
   echo "Usage:" >&2
-  echo "  HA_E2E_PROJECT=<project> $0 <suite>" >&2
+  echo "  HA_E2E_PROJECT=<project> [HA_E2E_SECONDARY_PROJECT=<secondary-project>] $0 <suite>" >&2
   echo "  PARENT_FOLDER_ID=<folder> BILLING_ACCOUNT_ID=<billing> $0 <suite>" >&2
-  echo "Suites: cluster" >&2
+  echo "Suites: cluster, namespaced, gitops, disaster, privateip-xvpc" >&2
   exit 1
 }
+
+if [[ -n "${HA_E2E_SECONDARY_PROJECT:-}" && -z "${HA_E2E_PROJECT:-}" ]]; then
+  echo "ERROR: HA_E2E_SECONDARY_PROJECT cannot be set without HA_E2E_PROJECT" >&2
+  exit 1
+fi
 
 SUITE="${1:-}"
 case "${SUITE}" in
   cluster) TEST_NAME="TestCluster" ;;
+  namespaced) TEST_NAME="TestNamespaced" ;;
+  gitops) TEST_NAME="TestGitOps" ;;
+  disaster) TEST_NAME="TestDisaster" ;;
+  privateip-xvpc) TEST_NAME="TestPrivateIPXVPC" ;;
   *)
     usage
     ;;
 esac
 
-if [[ -z "${HA_E2E_PROJECT:-}" ]]; then
+if [[ -n "${HA_E2E_PROJECT:-}" ]]; then
+  if [[ "${SUITE}" == "namespaced" ]]; then
+    if [[ -z "${HA_E2E_SECONDARY_PROJECT:-}" ]]; then
+      echo "ERROR: namespaced suite requires HA_E2E_SECONDARY_PROJECT in static mode" >&2
+      exit 1
+    fi
+    if [[ "${HA_E2E_SECONDARY_PROJECT}" == "${HA_E2E_PROJECT}" ]]; then
+      echo "ERROR: HA_E2E_SECONDARY_PROJECT must be distinct from HA_E2E_PROJECT" >&2
+      exit 1
+    fi
+  fi
+else
   if [[ -z "${PARENT_FOLDER_ID:-}" || -z "${BILLING_ACCOUNT_ID:-}" ]]; then
     usage
   fi
@@ -76,12 +101,31 @@ echo "Using ARTIFACTS: ${ARTIFACTS}"
 
 WORK_DIR="$(mktemp -d)"
 JUNIT_TMP="$(mktemp "${ARTIFACTS}/.junit_ha_${SUITE}.xml.XXXXXX")"
-CREATED_EPHEMERAL_PROJECT=0
+EPHEMERAL_MODE=0
+CREATED_EPHEMERAL_PROJECTS=()
 
 cleanup() {
-  if [[ "${CREATED_EPHEMERAL_PROJECT:-0}" -eq 1 ]]; then
-    "${REPO_ROOT}/dev/tasks/cleanup-test-resources" || true
+  if [[ "${EPHEMERAL_MODE:-0}" -eq 1 ]]; then
+    current_proj="$(gcloud config get-value project 2>/dev/null || true)"
+    if [[ -n "${current_proj}" && "${current_proj}" != "(unset)" && "${current_proj}" =~ ^kcctest- ]]; then
+      already_tracked=0
+      for p in "${CREATED_EPHEMERAL_PROJECTS[@]}"; do
+        if [[ "${p}" == "${current_proj}" ]]; then
+          already_tracked=1
+          break
+        fi
+      done
+      if [[ "${already_tracked}" -eq 0 ]]; then
+        CREATED_EPHEMERAL_PROJECTS+=("${current_proj}")
+      fi
+    fi
   fi
+  for proj in "${CREATED_EPHEMERAL_PROJECTS[@]}"; do
+    if [[ "${proj}" =~ ^kcctest- ]]; then
+      echo "Deleting ephemeral GCP project ${proj}"
+      gcloud projects delete "${proj}" --quiet || true
+    fi
+  done
   rm -rf "${WORK_DIR}" "${JUNIT_TMP}"
 }
 trap cleanup EXIT
@@ -120,16 +164,19 @@ if [[ -n "${GOOGLE_APPLICATION_CREDENTIALS:-}" ]]; then
   gcloud auth activate-service-account --key-file="${GOOGLE_APPLICATION_CREDENTIALS}"
 fi
 
-# Provision ephemeral test project if HA_E2E_PROJECT was not provided.
+# Provision ephemeral test project(s) if HA_E2E_PROJECT was not provided.
 if [[ -z "${HA_E2E_PROJECT:-}" ]]; then
+  EPHEMERAL_MODE=1
   extra_services="cloudresourcemanager.googleapis.com iamcredentials.googleapis.com storage.googleapis.com"
+  if [[ "${SUITE}" == "gitops" ]]; then
+    extra_services="${extra_services} bigqueryconnection.googleapis.com"
+  fi
   if [[ -n "${EXTRA_GCP_SERVICES:-}" ]]; then
     export EXTRA_GCP_SERVICES="${EXTRA_GCP_SERVICES} ${extra_services}"
   else
     export EXTRA_GCP_SERVICES="${extra_services}"
   fi
 
-  CREATED_EPHEMERAL_PROJECT=1
   "${REPO_ROOT}/dev/tasks/create-test-project"
 
   HA_E2E_PROJECT="$(gcloud config get-value project 2>/dev/null)"
@@ -137,7 +184,23 @@ if [[ -z "${HA_E2E_PROJECT:-}" ]]; then
     echo "ERROR: Failed to determine project ID after create-test-project" >&2
     exit 1
   fi
+  CREATED_EPHEMERAL_PROJECTS+=("${HA_E2E_PROJECT}")
   export HA_E2E_PROJECT
+
+  if [[ "${SUITE}" == "namespaced" ]]; then
+    "${REPO_ROOT}/dev/tasks/create-test-project"
+    HA_E2E_SECONDARY_PROJECT="$(gcloud config get-value project 2>/dev/null)"
+    if [[ -z "${HA_E2E_SECONDARY_PROJECT}" || "${HA_E2E_SECONDARY_PROJECT}" == "(unset)" ]]; then
+      echo "ERROR: Failed to determine secondary project ID after create-test-project" >&2
+      exit 1
+    fi
+    CREATED_EPHEMERAL_PROJECTS+=("${HA_E2E_SECONDARY_PROJECT}")
+    export HA_E2E_SECONDARY_PROJECT
+
+    # Keep gcloud's default/quota project pointed at HA_E2E_PROJECT
+    gcloud config set project "${HA_E2E_PROJECT}"
+    gcloud config set billing/quota_project "${HA_E2E_PROJECT}"
+  fi
 fi
 
 # The tests run the binary that users run, built from this checkout.

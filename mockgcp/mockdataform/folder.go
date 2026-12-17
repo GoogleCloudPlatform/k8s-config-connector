@@ -61,7 +61,7 @@ func (r *RepositoryV1Beta1) CreateFolder(ctx context.Context, request *pb.Create
 
 	obj := proto.Clone(request.Folder).(*pb.Folder)
 	obj.Name = fqn
-	obj.CreatorIamPrincipal = proto.String("user:overseer-kcc-tester@" + name.Project.ID + ".iam.gserviceaccount.com")
+	obj.CreatorIamPrincipal = proto.String("user:user@example.com")
 	now := time.Now()
 	obj.CreateTime = timestamppb.New(now)
 	obj.UpdateTime = timestamppb.New(now)

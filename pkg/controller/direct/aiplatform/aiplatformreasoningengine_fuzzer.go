@@ -39,6 +39,8 @@ func aiplatformReasoningEngineFuzzer() fuzztesting.KRMFuzzer {
 	f.Unimplemented_NotYetTriaged(".spec.class_methods")
 	f.Unimplemented_NotYetTriaged(".spec.source_code_spec")
 	f.Unimplemented_NotYetTriaged(".spec.container_spec")
+	f.Unimplemented_NotYetTriaged(".spec.identity_type")
+	f.Unimplemented_NotYetTriaged(".spec.build_spec")
 
 	// Spec fields
 	f.SpecField(".display_name")

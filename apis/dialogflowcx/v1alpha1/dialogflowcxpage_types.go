@@ -309,6 +309,11 @@ type Form_Parameter_FillBehavior struct {
 
 // +kcc:proto=google.cloud.dialogflow.cx.v3.TransitionRoute
 type TransitionRoute struct {
+	// Optional. The description of the transition route. The maximum length is 500 characters.
+	// +kcc:proto:field=google.cloud.dialogflow.cx.v3.TransitionRoute.description
+	// +optional
+	Description *string `json:"description,omitempty"`
+
 	// The condition to evaluate against form parameters or session parameters.
 	// At least one of intent or condition must be specified. When both intent and condition are specified, the transition can only happen when both are fulfilled.
 	// +optional

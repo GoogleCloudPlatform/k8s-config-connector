@@ -1,5 +1,6 @@
+# Phase: CREATE
 GET https://iam.googleapis.com/v1/projects/${projectId}/serviceAccounts/gsa-${uniqueId}@${projectId}.iam.gserviceaccount.com?alt=json&prettyPrint=false
-User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 404 Not Found
 Content-Type: application/json; charset=UTF-8
@@ -30,7 +31,7 @@ X-Xss-Protection: 0
 
 POST https://iam.googleapis.com/v1/projects/${projectId}/serviceAccounts?alt=json&prettyPrint=false
 Content-Type: application/json
-User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 {
   "accountId": "gsa-${uniqueId}",
@@ -62,7 +63,7 @@ X-Xss-Protection: 0
 ---
 
 GET https://iam.googleapis.com/v1/projects/${projectId}/serviceAccounts/gsa-${uniqueId}@${projectId}.iam.gserviceaccount.com?alt=json&prettyPrint=false
-User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -88,7 +89,7 @@ X-Xss-Protection: 0
 
 POST https://iam.googleapis.com/v1/projects/-/serviceAccounts/gsa-${uniqueId}@${projectId}.iam.gserviceaccount.com/keys?alt=json&prettyPrint=false
 Content-Type: application/json
-User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 {
   "keyAlgorithm": "KEY_ALG_RSA_2048",
@@ -119,7 +120,7 @@ X-Xss-Protection: 0
 ---
 
 GET https://iam.googleapis.com/v1/projects/${projectId}/serviceAccounts/gsa-${uniqueId}@${projectId}.iam.gserviceaccount.com/keys/${serviceAccountKeyID}?alt=json&prettyPrint=false&publicKeyType=TYPE_X509_PEM_FILE
-User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -136,14 +137,16 @@ X-Xss-Protection: 0
   "keyOrigin": "GOOGLE_PROVIDED",
   "keyType": "USER_MANAGED",
   "name": "projects/${projectId}/serviceAccounts/gsa-${uniqueId}@${projectId}.iam.gserviceaccount.com/keys/${serviceAccountKeyID}",
+  "publicKeyData": "LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUM5ekNDQWQrZ0F3SUJBZ0lJRDJ0MXF5dkVjY2N3RFFZSktvWklodmNOQVFFTEJRQXdJREVlTUJ3R0ExVUUKQXhNVk1URXhNVEV4TVRFeE1URXhNVEV4TVRFeE1URXhNQjRYRFRJME1EUXdNVEV5TXpRMU5sb1hEVE0yTURRdwpNVEV5TXpRMU5sb3dJREVlTUJ3R0ExVUVBeE1WTVRFeE1URXhNVEV4TVRFeE1URXhNVEV4TVRFeE1JSUJJakFOCkJna3Foa2lHOXcwQkFRRUZBQU9DQVE4QU1JSUJDZ0tDQVFFQXV6dmRsN0xNUGpualhIYzlDU1RERURXblZ4a1IKUHJndDFGQ1ZXZ2VRUW1aOVRxMnh1VzBsbVVmL0Z5WUc5N2ZhcEN5YUZXeHZJNlFidGk3bTdnSytZeXVFWnBHcgpVMWdNMytxZ1FPazdXamdJYWRza0NqdDFTYmYxTTZFc2NRVlB4d2FOaXFNYVlpbEErdEVaeUtRZGE1bVIwODJoClNxbjJqOUdEbDRIbU1NNDlKVEV4OHU2QThaUXNaZE1CWWpLUGNNTkdVWTN5ZGdWNklMd3BFZE5iSE5PUHEvZlIKS3dReXBGVjJKTXJYVjRYWnBSdGZXMVVZbytCL2g2RjFNRlovd2MyYTFQZzZRalJETjhoTnBsQk9YRkFNU05VLwpwaThKdDM4d3N3THVvM2dqV2VDekcra290LzNCMVV6QVhiNGMvbFp5RmYrNWxqQlQ1MWVSalF3Vlh3SURBUUFCCm96VXdNekFPQmdOVkhROEJBZjhFQkFNQ0I0QXdFd1lEVlIwbEJBd3dDZ1lJS3dZQkJRVUhBd0l3REFZRFZSMFQKQVFIL0JBSXdBREFOQmdrcWhraUc5dzBCQVFzRkFBT0NBUUVBY3dsKzhyKzViUW5LdEczVmRwVWxOZjVlTWl5NgpMUi9BRFNveS9rdEo4L2Rsd1IzeXpCTkdRWnVzR0Q1cTZVOVZ5ZnBRWmV1d2dJYnU2WEt5bjJvUUd0b1JOZGJjClJ6Mi91QnRYN1lTREVCMFBhQlVJcjlhWGJESWloMHY3NXRqUFd4MnVJZGJwZmZ2WmI1bUlzUXhleXdWOW05dm0Ka25MOCtKSmV2aUlBUGxQUG1Jc1h1S255ZDkzZnAwT05XM2VZSGRHOTY2MVpiakVVMmdOYUtmbHphbnhxS0d6NwoxaXZGTmp4TEl4Y3BFay9LT3hGZm9WdGlHcEhIM3hvaVB1RjlBeFpVT1NabDNaQlk0bUg0YmE2cW0vdGhxVlgvCjdHWklhejJYOVRMSnZ0M0NLMkI0djV2V0R1Z2NSRkJ2Q09OUWZVNlNYL0M3VXpydVNHVlg4czR0Mmc9PQotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg==",
   "validAfterTime": "2024-04-01T12:34:56Z",
   "validBeforeTime": "9999-12-31T23:59:59Z"
 }
 
 ---
 
+# Phase: DELETE
 DELETE https://iam.googleapis.com/v1/projects/${projectId}/serviceAccounts/gsa-${uniqueId}@${projectId}.iam.gserviceaccount.com/keys/${serviceAccountKeyID}?alt=json&prettyPrint=false
-User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -160,7 +163,7 @@ X-Xss-Protection: 0
 ---
 
 GET https://iam.googleapis.com/v1/projects/${projectId}/serviceAccounts/gsa-${uniqueId}@${projectId}.iam.gserviceaccount.com?alt=json&prettyPrint=false
-User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -185,7 +188,7 @@ X-Xss-Protection: 0
 ---
 
 DELETE https://iam.googleapis.com/v1/projects/${projectId}/serviceAccounts/gsa-${uniqueId}@${projectId}.iam.gserviceaccount.com?alt=json&prettyPrint=false
-User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8

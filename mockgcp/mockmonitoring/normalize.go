@@ -15,6 +15,7 @@
 package mockmonitoring
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockgcpregistry"
@@ -27,7 +28,38 @@ const (
 	timePlaceholder  = mockgcpregistry.PlaceholderTimestamp
 )
 
+var placeholderMonitoredResourceTypes = []any{
+	"aws_ec2_instance",
+	"aws_lambda_function",
+	"aws_sqs_queue",
+	"baremetalsolution.googleapis.com/Instance",
+	"cloud_composer_environment",
+	"cloud_composer_workflow",
+	"cloud_dataproc_batch",
+	"dataflow_job",
+	"gae_instance",
+	"gce_instance",
+	"generic_node",
+	"generic_task",
+	"gke_container",
+	"global",
+	"k8s_cluster",
+	"k8s_container",
+	"k8s_node",
+	"k8s_pod",
+	"k8s_service",
+	"prometheus_target",
+}
+
+func isMonitoringAPI(url string) bool {
+	return strings.Contains(url, "monitoring.googleapis.com") || strings.Contains(url, "google.monitoring.")
+}
+
 func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.NormalizingVisitor) {
+	if !isMonitoringAPI(url) {
+		return
+	}
+
 	replacements.ReplacePath(".creationRecord.mutateTime", timePlaceholder)
 	replacements.ReplacePath(".notificationChannels[].creationRecord.mutateTime", timePlaceholder)
 	replacements.ReplacePath(".alertPolicies[].creationRecord.mutateTime", timePlaceholder)
@@ -46,9 +78,18 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 	replacements.ReplacePath(".alertPolicies[].creationRecord.mutatedBy", emailPlaceholder)
 	replacements.ReplacePath(".alertPolicies[].mutationRecord.mutatedBy", emailPlaceholder)
 	replacements.ReplacePath(".alertPolicies[].mutationRecords[].mutatedBy", emailPlaceholder)
+
+	// MetricDescriptor
+	replacements.ReplacePath(".monitoredResourceTypes", slices.Clone(placeholderMonitoredResourceTypes))
+	replacements.ReplacePath(".status.monitoredResourceTypes", slices.Clone(placeholderMonitoredResourceTypes))
+	replacements.ReplacePath(".metricDescriptors[].monitoredResourceTypes", slices.Clone(placeholderMonitoredResourceTypes))
 }
 
 func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcpregistry.NormalizingVisitor) {
+	if !isMonitoringAPI(event.URL()) {
+		return
+	}
+
 	visitLink := func(name string) {
 		tokens := strings.Split(name, "/")
 		n := len(tokens)

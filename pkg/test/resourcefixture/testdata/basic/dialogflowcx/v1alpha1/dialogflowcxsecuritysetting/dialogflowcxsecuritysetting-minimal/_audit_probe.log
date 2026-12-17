@@ -1,0 +1,10 @@
+GET https://us-central1-dialogflow.googleapis.com/v3/projects/${projectId}/locations/us-central1/securitySettings/5a0655060c481ae1?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "displayName": "updated-securitysetting-${uniqueId}",
+  "name": "projects/${projectId}/locations/us-central1/securitySettings/5a0655060c481ae1"
+}

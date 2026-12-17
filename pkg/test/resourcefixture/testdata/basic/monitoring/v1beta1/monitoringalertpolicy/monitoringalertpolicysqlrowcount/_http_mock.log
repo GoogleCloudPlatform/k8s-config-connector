@@ -329,7 +329,8 @@ OK
           "threshold": "20"
         }
       },
-      "displayName": "SQL Log Alert Condition"
+      "displayName": "SQL Log Alert Condition",
+      "name": "projects/${projectId}/alertPolicies/${alertPolicyID}/conditions/${conditionID}"
     }
   ],
   "creationRecord": {
@@ -373,7 +374,8 @@ OK
           "threshold": "20"
         }
       },
-      "displayName": "SQL Log Alert Condition"
+      "displayName": "SQL Log Alert Condition",
+      "name": "projects/${projectId}/alertPolicies/${alertPolicyID}/conditions/${conditionID}"
     }
   ],
   "creationRecord": {

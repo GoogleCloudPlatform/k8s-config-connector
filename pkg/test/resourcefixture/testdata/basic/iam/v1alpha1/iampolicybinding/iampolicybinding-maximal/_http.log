@@ -1,0 +1,945 @@
+# Phase: CREATE
+GET https://iam.googleapis.com/v1/projects/${projectId}/locations/global/workloadIdentityPools/iamwip-max-${uniqueId}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "Requested entity was not found.",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://iam.googleapis.com/v1/projects/${projectId}/locations/global/workloadIdentityPools?alt=json&workloadIdentityPoolId=iamwip-max-${uniqueId}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
+
+{
+  "description": "Workload Identity Pool for IAMPolicyBinding maximal tests",
+  "disabled": false,
+  "displayName": "wip-max-${uniqueId}",
+  "name": "projects/${projectId}/locations/global/workloadIdentityPools/iamwip-max-${uniqueId}"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "name": "projects/${projectNumber}/locations/global/workloadIdentityPools/iamwip-max-${uniqueId}/operations/${operationID}"
+}
+
+---
+
+GET https://iam.googleapis.com/v1/projects/${projectNumber}/locations/global/workloadIdentityPools/iamwip-max-${uniqueId}/operations/${operationID}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "name": "projects/${projectNumber}/locations/global/workloadIdentityPools/iamwip-max-${uniqueId}/operations/${operationID}",
+  "response": {}
+}
+
+---
+
+GET https://iam.googleapis.com/v1/projects/${projectId}/locations/global/workloadIdentityPools/iamwip-max-${uniqueId}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "description": "Workload Identity Pool for IAMPolicyBinding maximal tests",
+  "displayName": "wip-max-${uniqueId}",
+  "name": "projects/${projectNumber}/locations/global/workloadIdentityPools/iamwip-max-${uniqueId}",
+  "state": "ACTIVE"
+}
+
+---
+
+GET https://iam.googleapis.com/v3/organizations/${organizationID}/locations/global/principalAccessBoundaryPolicies/iampabpolicy-max-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=organizations%2F${organizationID}%2Flocations%2Fglobal%2FprincipalAccessBoundaryPolicies%2Fiampabpolicy-max-${uniqueId}
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "Resource 'organizations/${organizationID}/locations/global/principalAccessBoundaryPolicies/iampabpolicy-max-${uniqueId}' was not found",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://iam.googleapis.com/v3/organizations/${organizationID}/locations/global/principalAccessBoundaryPolicies?%24alt=json%3Benum-encoding%3Dint&principalAccessBoundaryPolicyId=iampabpolicy-max-${uniqueId}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: parent=organizations%2F${organizationID}%2Flocations%2Fglobal
+
+{
+  "details": {
+    "rules": [
+      {
+        "description": "Maximal test rule",
+        "effect": 1,
+        "resources": [
+          "//cloudresourcemanager.googleapis.com/projects/${projectId}",
+          "//cloudresourcemanager.googleapis.com/organizations/${organizationID}"
+        ]
+      }
+    ]
+  }
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": false,
+  "metadata": {
+    "@type": "type.googleapis.com/google.iam.v3.OperationMetadata",
+    "apiVersion": "v3",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
+    "target": "organizations/${organizationID}/locations/global/principalAccessBoundaryPolicies/iampabpolicy-max-${uniqueId}",
+    "verb": "create"
+  },
+  "name": "organizations/${organizationID}/locations/global/operations/${operationID}"
+}
+
+---
+
+GET https://iam.googleapis.com/v3/organizations/${organizationID}/locations/global/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=organizations%2F${organizationID}%2Flocations%2Fglobal%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.iam.v3.OperationMetadata",
+    "apiVersion": "v3",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
+    "target": "organizations/${organizationID}/locations/global/principalAccessBoundaryPolicies/iampabpolicy-max-${uniqueId}",
+    "verb": "create"
+  },
+  "name": "organizations/${organizationID}/locations/global/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.iam.v3.PrincipalAccessBoundaryPolicy",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "details": {
+      "enforcementVersion": "4",
+      "rules": [
+        {
+          "description": "Maximal test rule",
+          "effect": "ALLOW",
+          "resources": [
+            "//cloudresourcemanager.googleapis.com/projects/${projectId}",
+            "//cloudresourcemanager.googleapis.com/organizations/${organizationID}"
+          ]
+        }
+      ]
+    },
+    "etag": "abcdef0123A=",
+    "name": "organizations/${organizationID}/locations/global/principalAccessBoundaryPolicies/iampabpolicy-max-${uniqueId}",
+    "uid": "111111111111111111111",
+    "updateTime": "2024-04-01T12:34:56.123456Z"
+  }
+}
+
+---
+
+GET https://iam.googleapis.com/v3/projects/${projectId}/locations/global/policyBindings/iampolicybinding-max-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2FpolicyBindings%2Fiampolicybinding-max-${uniqueId}
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "Resource 'projects/${projectId}/locations/global/policyBindings/iampolicybinding-max-${uniqueId}' was not found",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://iam.googleapis.com/v3/projects/${projectId}/locations/global/policyBindings?%24alt=json%3Benum-encoding%3Dint&policyBindingId=iampolicybinding-max-${uniqueId}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fglobal
+
+{
+  "annotations": {
+    "foo": "bar"
+  },
+  "condition": {
+    "description": "Restrict to service accounts",
+    "expression": "principal.type == 'iam.googleapis.com/ServiceAccount'",
+    "title": "Service Account Only"
+  },
+  "displayName": "Maximal IAM Policy Binding ${uniqueId}",
+  "policy": "organizations/${organizationID}/locations/global/principalAccessBoundaryPolicies/iampabpolicy-max-${uniqueId}",
+  "policyKind": 1,
+  "target": {
+    "principalSet": "//iam.googleapis.com/projects/${projectNumber}/locations/global/workloadIdentityPools/iamwip-max-${uniqueId}"
+  }
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": false,
+  "metadata": {
+    "@type": "type.googleapis.com/google.iam.v3.OperationMetadata",
+    "apiVersion": "v3",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
+    "target": "projects/${projectId}/locations/global/policyBindings/iampolicybinding-max-${uniqueId}",
+    "verb": "create"
+  },
+  "name": "projects/${projectId}/locations/global/operations/${operationID}"
+}
+
+---
+
+GET https://iam.googleapis.com/v3/projects/${projectId}/locations/global/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "error": {
+    "code": 5,
+    "message": "Policy 'organizations/${organizationID}/locations/global/principalAccessBoundaryPolicies/iampabpolicy-max-${uniqueId}' referenced in binding does not exist, or was recently created and is not yet available."
+  },
+  "metadata": {
+    "@type": "type.googleapis.com/google.iam.v3.OperationMetadata",
+    "apiVersion": "v3",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
+    "target": "projects/${projectId}/locations/global/policyBindings/iampolicybinding-max-${uniqueId}",
+    "verb": "create"
+  },
+  "name": "projects/${projectId}/locations/global/operations/${operationID}"
+}
+
+---
+
+GET https://iam.googleapis.com/v3/projects/${projectId}/locations/global/policyBindings/iampolicybinding-max-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2FpolicyBindings%2Fiampolicybinding-max-${uniqueId}
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "Resource 'projects/${projectId}/locations/global/policyBindings/iampolicybinding-max-${uniqueId}' was not found",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://iam.googleapis.com/v3/projects/${projectId}/locations/global/policyBindings?%24alt=json%3Benum-encoding%3Dint&policyBindingId=iampolicybinding-max-${uniqueId}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fglobal
+
+{
+  "annotations": {
+    "foo": "bar"
+  },
+  "condition": {
+    "description": "Restrict to service accounts",
+    "expression": "principal.type == 'iam.googleapis.com/ServiceAccount'",
+    "title": "Service Account Only"
+  },
+  "displayName": "Maximal IAM Policy Binding ${uniqueId}",
+  "policy": "organizations/${organizationID}/locations/global/principalAccessBoundaryPolicies/iampabpolicy-max-${uniqueId}",
+  "policyKind": 1,
+  "target": {
+    "principalSet": "//iam.googleapis.com/projects/${projectNumber}/locations/global/workloadIdentityPools/iamwip-max-${uniqueId}"
+  }
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": false,
+  "metadata": {
+    "@type": "type.googleapis.com/google.iam.v3.OperationMetadata",
+    "apiVersion": "v3",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
+    "target": "projects/${projectId}/locations/global/policyBindings/iampolicybinding-max-${uniqueId}",
+    "verb": "create"
+  },
+  "name": "projects/${projectId}/locations/global/operations/${operationID}"
+}
+
+---
+
+GET https://iam.googleapis.com/v3/projects/${projectId}/locations/global/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.iam.v3.OperationMetadata",
+    "apiVersion": "v3",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
+    "target": "projects/${projectId}/locations/global/policyBindings/iampolicybinding-max-${uniqueId}",
+    "verb": "create"
+  },
+  "name": "projects/${projectId}/locations/global/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.iam.v3.PolicyBinding",
+    "annotations": {
+      "foo": "bar"
+    },
+    "condition": {
+      "description": "Restrict to service accounts",
+      "expression": "principal.type == 'iam.googleapis.com/ServiceAccount'",
+      "title": "Service Account Only"
+    },
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "displayName": "Maximal IAM Policy Binding ${uniqueId}",
+    "etag": "abcdef0123A=",
+    "name": "projects/${projectId}/locations/global/policyBindings/iampolicybinding-max-${uniqueId}",
+    "policy": "organizations/${organizationID}/locations/global/principalAccessBoundaryPolicies/iampabpolicy-max-${uniqueId}",
+    "policyKind": "PRINCIPAL_ACCESS_BOUNDARY",
+    "policyUid": "puid_1881962035252559873",
+    "target": {
+      "principalSet": "//iam.googleapis.com/projects/${projectNumber}/locations/global/workloadIdentityPools/iamwip-max-${uniqueId}"
+    },
+    "uid": "111111111111111111111",
+    "updateTime": "2024-04-01T12:34:56.123456Z"
+  }
+}
+
+---
+
+# Phase: UPDATE
+GET https://iam.googleapis.com/v3/projects/${projectId}/locations/global/policyBindings/iampolicybinding-max-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2FpolicyBindings%2Fiampolicybinding-max-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "annotations": {
+    "foo": "bar"
+  },
+  "condition": {
+    "description": "Restrict to service accounts",
+    "expression": "principal.type == 'iam.googleapis.com/ServiceAccount'",
+    "title": "Service Account Only"
+  },
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "displayName": "Maximal IAM Policy Binding ${uniqueId}",
+  "etag": "abcdef0123A=",
+  "name": "projects/${projectId}/locations/global/policyBindings/iampolicybinding-max-${uniqueId}",
+  "policy": "organizations/${organizationID}/locations/global/principalAccessBoundaryPolicies/iampabpolicy-max-${uniqueId}",
+  "policyKind": 1,
+  "policyUid": "puid_1881962035252559873",
+  "target": {
+    "principalSet": "//iam.googleapis.com/projects/${projectNumber}/locations/global/workloadIdentityPools/iamwip-max-${uniqueId}"
+  },
+  "uid": "111111111111111111111",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+PATCH https://iam.googleapis.com/v3/projects/${projectId}/locations/global/policyBindings/iampolicybinding-max-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=annotations%2Ccondition%2CdisplayName
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: policy_binding.name=projects%2F${projectId}%2Flocations%2Fglobal%2FpolicyBindings%2Fiampolicybinding-max-${uniqueId}
+
+{
+  "annotations": {
+    "foo": "baz"
+  },
+  "condition": {
+    "description": "Updated description for condition",
+    "expression": "principal.type == 'iam.googleapis.com/ServiceAccount'",
+    "title": "Updated Title"
+  },
+  "displayName": "Updated Maximal IAM Policy Binding ${uniqueId}",
+  "name": "projects/${projectId}/locations/global/policyBindings/iampolicybinding-max-${uniqueId}",
+  "policy": "organizations/${organizationID}/locations/global/principalAccessBoundaryPolicies/iampabpolicy-max-${uniqueId}",
+  "policyKind": 1,
+  "target": {
+    "principalSet": "//iam.googleapis.com/projects/${projectNumber}/locations/global/workloadIdentityPools/iamwip-max-${uniqueId}"
+  }
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": false,
+  "metadata": {
+    "@type": "type.googleapis.com/google.iam.v3.OperationMetadata",
+    "apiVersion": "v3",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
+    "target": "projects/${projectId}/locations/global/policyBindings/iampolicybinding-max-${uniqueId}",
+    "verb": "update"
+  },
+  "name": "projects/${projectId}/locations/global/operations/${operationID}"
+}
+
+---
+
+GET https://iam.googleapis.com/v3/projects/${projectId}/locations/global/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.iam.v3.OperationMetadata",
+    "apiVersion": "v3",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
+    "target": "projects/${projectId}/locations/global/policyBindings/iampolicybinding-max-${uniqueId}",
+    "verb": "update"
+  },
+  "name": "projects/${projectId}/locations/global/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.iam.v3.PolicyBinding",
+    "annotations": {
+      "foo": "baz"
+    },
+    "condition": {
+      "description": "Updated description for condition",
+      "expression": "principal.type == 'iam.googleapis.com/ServiceAccount'",
+      "title": "Updated Title"
+    },
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "displayName": "Updated Maximal IAM Policy Binding ${uniqueId}",
+    "etag": "abcdef0123A=",
+    "name": "projects/${projectId}/locations/global/policyBindings/iampolicybinding-max-${uniqueId}",
+    "policy": "organizations/${organizationID}/locations/global/principalAccessBoundaryPolicies/iampabpolicy-max-${uniqueId}",
+    "policyKind": "PRINCIPAL_ACCESS_BOUNDARY",
+    "policyUid": "puid_1881962035252559873",
+    "target": {
+      "principalSet": "//iam.googleapis.com/projects/${projectNumber}/locations/global/workloadIdentityPools/iamwip-max-${uniqueId}"
+    },
+    "uid": "111111111111111111111",
+    "updateTime": "2024-04-01T12:34:56.123456Z"
+  }
+}
+
+---
+
+# Phase: DELETE
+GET https://iam.googleapis.com/v3/projects/${projectId}/locations/global/policyBindings/iampolicybinding-max-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2FpolicyBindings%2Fiampolicybinding-max-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "annotations": {
+    "foo": "baz"
+  },
+  "condition": {
+    "description": "Updated description for condition",
+    "expression": "principal.type == 'iam.googleapis.com/ServiceAccount'",
+    "title": "Updated Title"
+  },
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "displayName": "Updated Maximal IAM Policy Binding ${uniqueId}",
+  "etag": "abcdef0123A=",
+  "name": "projects/${projectId}/locations/global/policyBindings/iampolicybinding-max-${uniqueId}",
+  "policy": "organizations/${organizationID}/locations/global/principalAccessBoundaryPolicies/iampabpolicy-max-${uniqueId}",
+  "policyKind": 1,
+  "policyUid": "puid_1881962035252559873",
+  "target": {
+    "principalSet": "//iam.googleapis.com/projects/${projectNumber}/locations/global/workloadIdentityPools/iamwip-max-${uniqueId}"
+  },
+  "uid": "111111111111111111111",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+DELETE https://iam.googleapis.com/v3/projects/${projectId}/locations/global/policyBindings/iampolicybinding-max-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2FpolicyBindings%2Fiampolicybinding-max-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": false,
+  "metadata": {
+    "@type": "type.googleapis.com/google.iam.v3.OperationMetadata",
+    "apiVersion": "v3",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
+    "target": "projects/${projectId}/locations/global/policyBindings/iampolicybinding-max-${uniqueId}",
+    "verb": "delete"
+  },
+  "name": "projects/${projectId}/locations/global/operations/${operationID}"
+}
+
+---
+
+GET https://iam.googleapis.com/v3/projects/${projectId}/locations/global/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.iam.v3.OperationMetadata",
+    "apiVersion": "v3",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
+    "target": "projects/${projectId}/locations/global/policyBindings/iampolicybinding-max-${uniqueId}",
+    "verb": "delete"
+  },
+  "name": "projects/${projectId}/locations/global/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.protobuf.Empty"
+  }
+}
+
+---
+
+GET https://iam.googleapis.com/v3/organizations/${organizationID}/locations/global/principalAccessBoundaryPolicies/iampabpolicy-max-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=organizations%2F${organizationID}%2Flocations%2Fglobal%2FprincipalAccessBoundaryPolicies%2Fiampabpolicy-max-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "details": {
+    "enforcementVersion": "4",
+    "rules": [
+      {
+        "description": "Maximal test rule",
+        "effect": 1,
+        "resources": [
+          "//cloudresourcemanager.googleapis.com/projects/${projectId}",
+          "//cloudresourcemanager.googleapis.com/organizations/${organizationID}"
+        ]
+      }
+    ]
+  },
+  "etag": "abcdef0123A=",
+  "name": "organizations/${organizationID}/locations/global/principalAccessBoundaryPolicies/iampabpolicy-max-${uniqueId}",
+  "uid": "111111111111111111111",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+DELETE https://iam.googleapis.com/v3/organizations/${organizationID}/locations/global/principalAccessBoundaryPolicies/iampabpolicy-max-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=organizations%2F${organizationID}%2Flocations%2Fglobal%2FprincipalAccessBoundaryPolicies%2Fiampabpolicy-max-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": false,
+  "metadata": {
+    "@type": "type.googleapis.com/google.iam.v3.OperationMetadata",
+    "apiVersion": "v3",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
+    "target": "organizations/${organizationID}/locations/global/principalAccessBoundaryPolicies/iampabpolicy-max-${uniqueId}",
+    "verb": "delete"
+  },
+  "name": "organizations/${organizationID}/locations/global/operations/${operationID}"
+}
+
+---
+
+GET https://iam.googleapis.com/v3/organizations/${organizationID}/locations/global/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=organizations%2F${organizationID}%2Flocations%2Fglobal%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "error": {
+    "code": 9,
+    "message": "Policy has bindings attached to it, or a recent deletion is not yet available."
+  },
+  "metadata": {
+    "@type": "type.googleapis.com/google.iam.v3.OperationMetadata",
+    "apiVersion": "v3",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
+    "target": "organizations/${organizationID}/locations/global/principalAccessBoundaryPolicies/iampabpolicy-max-${uniqueId}",
+    "verb": "delete"
+  },
+  "name": "organizations/${organizationID}/locations/global/operations/${operationID}"
+}
+
+---
+
+GET https://iam.googleapis.com/v3/organizations/${organizationID}/locations/global/principalAccessBoundaryPolicies/iampabpolicy-max-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=organizations%2F${organizationID}%2Flocations%2Fglobal%2FprincipalAccessBoundaryPolicies%2Fiampabpolicy-max-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "details": {
+    "enforcementVersion": "4",
+    "rules": [
+      {
+        "description": "Maximal test rule",
+        "effect": 1,
+        "resources": [
+          "//cloudresourcemanager.googleapis.com/projects/${projectId}",
+          "//cloudresourcemanager.googleapis.com/organizations/${organizationID}"
+        ]
+      }
+    ]
+  },
+  "etag": "abcdef0123A=",
+  "name": "organizations/${organizationID}/locations/global/principalAccessBoundaryPolicies/iampabpolicy-max-${uniqueId}",
+  "uid": "111111111111111111111",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+DELETE https://iam.googleapis.com/v3/organizations/${organizationID}/locations/global/principalAccessBoundaryPolicies/iampabpolicy-max-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=organizations%2F${organizationID}%2Flocations%2Fglobal%2FprincipalAccessBoundaryPolicies%2Fiampabpolicy-max-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": false,
+  "metadata": {
+    "@type": "type.googleapis.com/google.iam.v3.OperationMetadata",
+    "apiVersion": "v3",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
+    "target": "organizations/${organizationID}/locations/global/principalAccessBoundaryPolicies/iampabpolicy-max-${uniqueId}",
+    "verb": "delete"
+  },
+  "name": "organizations/${organizationID}/locations/global/operations/${operationID}"
+}
+
+---
+
+GET https://iam.googleapis.com/v3/organizations/${organizationID}/locations/global/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=organizations%2F${organizationID}%2Flocations%2Fglobal%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.iam.v3.OperationMetadata",
+    "apiVersion": "v3",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
+    "target": "organizations/${organizationID}/locations/global/principalAccessBoundaryPolicies/iampabpolicy-max-${uniqueId}",
+    "verb": "delete"
+  },
+  "name": "organizations/${organizationID}/locations/global/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.protobuf.Empty"
+  }
+}
+
+---
+
+GET https://iam.googleapis.com/v1/projects/${projectId}/locations/global/workloadIdentityPools/iamwip-max-${uniqueId}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "description": "Workload Identity Pool for IAMPolicyBinding maximal tests",
+  "displayName": "wip-max-${uniqueId}",
+  "name": "projects/${projectNumber}/locations/global/workloadIdentityPools/iamwip-max-${uniqueId}",
+  "state": "ACTIVE"
+}
+
+---
+
+DELETE https://iam.googleapis.com/v1/projects/${projectId}/locations/global/workloadIdentityPools/iamwip-max-${uniqueId}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "name": "projects/${projectNumber}/locations/global/workloadIdentityPools/iamwip-max-${uniqueId}/operations/${operationID}"
+}

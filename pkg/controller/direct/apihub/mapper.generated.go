@@ -308,15 +308,9 @@ func APIHubPluginObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Plugi
 	// MISSING: Name
 	out.Type = AttributeValuesObservedState_FromProto(mapCtx, in.GetType())
 	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
-	// MISSING: OwnershipType
-	// MISSING: HostingService
-	// MISSING: ActionsConfig
-	// MISSING: Documentation
-	// MISSING: PluginCategory
-	// MISSING: ConfigTemplate
-	// MISSING: CreateTime
-	// MISSING: UpdateTime
-	// MISSING: GatewayType
+	out.OwnershipType = direct.Enum_FromProto(mapCtx, in.GetOwnershipType())
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
 	return out
 }
 func APIHubPluginObservedState_ToProto(mapCtx *direct.MapContext, in *krm.APIHubPluginObservedState) *pb.Plugin {
@@ -327,15 +321,9 @@ func APIHubPluginObservedState_ToProto(mapCtx *direct.MapContext, in *krm.APIHub
 	// MISSING: Name
 	out.Type = AttributeValuesObservedState_ToProto(mapCtx, in.Type)
 	out.State = direct.Enum_ToProto[pb.Plugin_State](mapCtx, in.State)
-	// MISSING: OwnershipType
-	// MISSING: HostingService
-	// MISSING: ActionsConfig
-	// MISSING: Documentation
-	// MISSING: PluginCategory
-	// MISSING: ConfigTemplate
-	// MISSING: CreateTime
-	// MISSING: UpdateTime
-	// MISSING: GatewayType
+	out.OwnershipType = direct.Enum_ToProto[pb.Plugin_OwnershipType](mapCtx, in.OwnershipType)
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
 	return out
 }
 func APIHubPluginSpec_FromProto(mapCtx *direct.MapContext, in *pb.Plugin) *krm.APIHubPluginSpec {
@@ -347,15 +335,12 @@ func APIHubPluginSpec_FromProto(mapCtx *direct.MapContext, in *pb.Plugin) *krm.A
 	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
 	out.Type = AttributeValues_FromProto(mapCtx, in.GetType())
 	out.Description = direct.LazyPtr(in.GetDescription())
-	// MISSING: OwnershipType
-	// MISSING: HostingService
-	// MISSING: ActionsConfig
-	// MISSING: Documentation
-	// MISSING: PluginCategory
-	// MISSING: ConfigTemplate
-	// MISSING: CreateTime
-	// MISSING: UpdateTime
-	// MISSING: GatewayType
+	out.HostingService = Plugin_HostingService_FromProto(mapCtx, in.GetHostingService())
+	out.ActionsConfig = direct.Slice_FromProto(mapCtx, in.ActionsConfig, PluginActionConfig_FromProto)
+	out.Documentation = Documentation_FromProto(mapCtx, in.GetDocumentation())
+	out.PluginCategory = direct.Enum_FromProto(mapCtx, in.GetPluginCategory())
+	out.ConfigTemplate = Plugin_ConfigTemplate_FromProto(mapCtx, in.GetConfigTemplate())
+	out.GatewayType = direct.Enum_FromProto(mapCtx, in.GetGatewayType())
 	return out
 }
 func APIHubPluginSpec_ToProto(mapCtx *direct.MapContext, in *krm.APIHubPluginSpec) *pb.Plugin {
@@ -367,15 +352,12 @@ func APIHubPluginSpec_ToProto(mapCtx *direct.MapContext, in *krm.APIHubPluginSpe
 	out.DisplayName = direct.ValueOf(in.DisplayName)
 	out.Type = AttributeValues_ToProto(mapCtx, in.Type)
 	out.Description = direct.ValueOf(in.Description)
-	// MISSING: OwnershipType
-	// MISSING: HostingService
-	// MISSING: ActionsConfig
-	// MISSING: Documentation
-	// MISSING: PluginCategory
-	// MISSING: ConfigTemplate
-	// MISSING: CreateTime
-	// MISSING: UpdateTime
-	// MISSING: GatewayType
+	out.HostingService = Plugin_HostingService_ToProto(mapCtx, in.HostingService)
+	out.ActionsConfig = direct.Slice_ToProto(mapCtx, in.ActionsConfig, PluginActionConfig_ToProto)
+	out.Documentation = Documentation_ToProto(mapCtx, in.Documentation)
+	out.PluginCategory = direct.Enum_ToProto[pb.PluginCategory](mapCtx, in.PluginCategory)
+	out.ConfigTemplate = Plugin_ConfigTemplate_ToProto(mapCtx, in.ConfigTemplate)
+	out.GatewayType = direct.Enum_ToProto[pb.GatewayType](mapCtx, in.GatewayType)
 	return out
 }
 func APIHubRuntimeProjectAttachmentObservedState_FromProto(mapCtx *direct.MapContext, in *pb.RuntimeProjectAttachment) *krm.APIHubRuntimeProjectAttachmentObservedState {
@@ -427,6 +409,7 @@ func APIHubVersionObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Vers
 	out.Specs = in.Specs
 	out.APIOperations = in.ApiOperations
 	out.Definitions = in.Definitions
+	// MISSING: Deployments
 	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
 	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
 	out.Lifecycle = AttributeValuesObservedState_FromProto(mapCtx, in.GetLifecycle())
@@ -444,6 +427,7 @@ func APIHubVersionObservedState_ToProto(mapCtx *direct.MapContext, in *krm.APIHu
 	out.Specs = in.Specs
 	out.ApiOperations = in.APIOperations
 	out.Definitions = in.Definitions
+	// MISSING: Deployments
 	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
 	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
 	out.Lifecycle = AttributeValuesObservedState_ToProto(mapCtx, in.Lifecycle)
@@ -461,7 +445,13 @@ func APIHubVersionSpec_FromProto(mapCtx *direct.MapContext, in *pb.Version) *krm
 	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
 	out.Description = direct.LazyPtr(in.GetDescription())
 	out.Documentation = Documentation_FromProto(mapCtx, in.GetDocumentation())
-	out.Deployments = in.Deployments
+
+	if v := in.GetDeployments(); len(v) != 0 {
+		for i := range v {
+			out.DeploymentRefs = append(out.DeploymentRefs, krm.APIHubDeploymentRef{External: v[i]})
+		}
+	}
+
 	out.Lifecycle = AttributeValuesWithRequired_FromProto(mapCtx, in.GetLifecycle())
 	out.Compliance = AttributeValuesWithRequired_FromProto(mapCtx, in.GetCompliance())
 	out.Accreditation = AttributeValuesWithRequired_FromProto(mapCtx, in.GetAccreditation())
@@ -473,7 +463,9 @@ func APIHubVersionSpec_FromProto(mapCtx *direct.MapContext, in *pb.Version) *krm
 			}
 		}
 	}
-	out.SelectedDeployment = direct.LazyPtr(in.GetSelectedDeployment())
+	if in.GetSelectedDeployment() != "" {
+		out.SelectedDeploymentRef = &krm.APIHubDeploymentRef{External: in.GetSelectedDeployment()}
+	}
 	return out
 }
 func APIHubVersionSpec_ToProto(mapCtx *direct.MapContext, in *krm.APIHubVersionSpec) *pb.Version {
@@ -485,7 +477,13 @@ func APIHubVersionSpec_ToProto(mapCtx *direct.MapContext, in *krm.APIHubVersionS
 	out.DisplayName = direct.ValueOf(in.DisplayName)
 	out.Description = direct.ValueOf(in.Description)
 	out.Documentation = Documentation_ToProto(mapCtx, in.Documentation)
-	out.Deployments = in.Deployments
+
+	if v := in.DeploymentRefs; len(v) != 0 {
+		for i := range v {
+			out.Deployments = append(out.Deployments, v[i].External)
+		}
+	}
+
 	out.Lifecycle = AttributeValuesWithRequired_ToProto(mapCtx, in.Lifecycle)
 	out.Compliance = AttributeValuesWithRequired_ToProto(mapCtx, in.Compliance)
 	out.Accreditation = AttributeValuesWithRequired_ToProto(mapCtx, in.Accreditation)
@@ -495,7 +493,9 @@ func APIHubVersionSpec_ToProto(mapCtx *direct.MapContext, in *krm.APIHubVersionS
 			out.Attributes[k] = AttributeValuesWithRequired_ToProto(mapCtx, &v)
 		}
 	}
-	out.SelectedDeployment = direct.ValueOf(in.SelectedDeployment)
+	if in.SelectedDeploymentRef != nil {
+		out.SelectedDeployment = in.SelectedDeploymentRef.External
+	}
 	return out
 }
 func ApihubSpecObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Spec) *krm.ApihubSpecObservedState {

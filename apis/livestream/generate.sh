@@ -43,13 +43,15 @@ ${CONTROLLERBUILDER} generate-types \
   --service google.cloud.video.livestream.v1 \
   --api-version livestream.cnrm.cloud.google.com/v1alpha1 \
   --resource LiveStreamClip:Clip \
+  --resource LiveStreamPool:Pool \
   --prepopulate-resource
 
 ${CONTROLLERBUILDER} generate-identity \
   --service google.cloud.video.livestream.v1 \
   --api-version livestream.cnrm.cloud.google.com/v1alpha1 \
   --resource LiveStreamDVRSession:DvrSession \
-  --resource LiveStreamClip:Clip
+  --resource LiveStreamClip:Clip \
+  --resource LiveStreamPool:Pool
 
 ${CONTROLLERBUILDER} generate-mapper \
   --service google.cloud.video.livestream.v1 \

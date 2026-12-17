@@ -1,0 +1,37 @@
+GET https://cloudsecuritycompliance.googleapis.com/v1/organizations/${organizationID}/locations/global/cloudControls/cloudsecuritycompliancecloudcontrol-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "description": "Test description updated",
+  "displayName": "Test Control ${uniqueId} Updated",
+  "findingCategory": "Test Control ${uniqueId}",
+  "majorRevisionId": "2",
+  "name": "organizations/${organizationID}/locations/global/cloudControls/cloudsecuritycompliancecloudcontrol-${uniqueId}",
+  "rules": [
+    {
+      "celExpression": {
+        "expression": "resource.canIpForward == false",
+        "resourceTypesValues": {
+          "values": [
+            "compute.googleapis.com/Instance"
+          ]
+        }
+      },
+      "description": "VM IP forwarding check updated",
+      "ruleActionTypes": [
+        2
+      ]
+    }
+  ],
+  "severity": 2,
+  "supportedCloudProviders": [
+    3
+  ],
+  "supportedEnforcementModes": [
+    2
+  ]
+}

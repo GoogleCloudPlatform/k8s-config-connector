@@ -221,7 +221,7 @@ func (s *MockService) setNetworkPeeringFields(obj *pb.NetworkPeering) {
 		obj.ImportCustomRoutesWithPublicIp = proto.Bool(true)
 	}
 	if obj.PeerMtu == 0 {
-		obj.PeerMtu = 1500
+		obj.PeerMtu = 8896
 	}
 	obj.StateDetails = "[2025-01-02T03:04:05.678-09:00]: Connected."
 	obj.Uid = "111111111111111111111"

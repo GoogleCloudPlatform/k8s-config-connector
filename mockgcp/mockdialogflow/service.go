@@ -70,9 +70,13 @@ func (s *MockService) Register(grpcServer *grpc.Server) {
 	pb.RegisterSipTrunksServer(grpcServer, &sipTrunksServer{MockService: s})
 	pb.RegisterGeneratorsServer(grpcServer, &generatorsServer{MockService: s})
 	pb.RegisterKnowledgeBasesServer(grpcServer, &knowledgeBasesServer{MockService: s})
+	pb.RegisterEncryptionSpecServiceServer(grpcServer, &encryptionSpecServer{MockService: s})
+	pb.RegisterEnvironmentsServer(grpcServer, &environmentsServer{MockService: s})
+	pb.RegisterAgentsServer(grpcServer, &agentsServer{MockService: s})
 	pb_v2.RegisterConversationDatasetsServer(grpcServer, &conversationDatasetsServer{MockService: s})
 	pb_v2.RegisterCompanionAgentsServer(grpcServer, &companionAgentsServer{MockService: s})
 	pb_v2.RegisterGeneratorEvaluationsServer(grpcServer, &generatorEvaluationsServer{MockService: s})
+	pb_v2.RegisterToolsServer(grpcServer, &dialogflowToolsServer{MockService: s})
 	cxpb.RegisterWebhooksServer(grpcServer, &webhooksServer{MockService: s})
 	cxpb.RegisterAgentsServer(grpcServer, &cxAgentsServer{MockService: s})
 	cxpb.RegisterPlaybooksServer(grpcServer, &playbooksServer{MockService: s})
@@ -80,6 +84,9 @@ func (s *MockService) Register(grpcServer *grpc.Server) {
 	cxpb.RegisterGeneratorsServer(grpcServer, &cxGeneratorsServer{MockService: s})
 	cxpb.RegisterToolsServer(grpcServer, &toolsServer{MockService: s})
 	cxpb.RegisterEntityTypesServer(grpcServer, &entityTypesServer{MockService: s})
+	cxpb.RegisterTransitionRouteGroupsServer(grpcServer, &transitionRouteGroupsServer{MockService: s})
+	cxpb.RegisterSecuritySettingsServiceServer(grpcServer, &securitySettingsServer{MockService: s})
+	cxpb.RegisterVersionsServer(grpcServer, &versionsServer{MockService: s})
 }
 
 func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (http.Handler, error) {
@@ -88,9 +95,13 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 		grpcpb.RegisterSipTrunksHandler,
 		grpcpb.RegisterGeneratorsHandler,
 		grpcpb.RegisterKnowledgeBasesHandler,
+		grpcpb.RegisterEncryptionSpecServiceHandler,
+		grpcpb.RegisterEnvironmentsHandler,
+		grpcpb.RegisterAgentsHandler,
 		RegisterConversationDatasetsHandler,
 		RegisterCompanionAgentsHandler,
 		RegisterGeneratorEvaluationsHandler,
+		RegisterDialogflowToolsHandler,
 		RegisterWebhooksHandler,
 		RegisterCXAgentsHandler,
 		RegisterCXPlaybooksHandler,
@@ -98,6 +109,12 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 		RegisterCXGeneratorsHandler,
 		RegisterCXToolsHandler,
 		RegisterCXEntityTypesHandler,
+		RegisterCXGenerativeSettingsHandler,
+		RegisterCXTransitionRouteGroupsHandler,
+		RegisterCXSecuritySettingsHandler,
+		RegisterCXVersionsHandler,
+		s.operations.RegisterOperationsPath("/v3/{prefix=**}/operations/{name}"),
+		s.operations.RegisterOperationsPath("/v3/operations/{name}"),
 		s.operations.RegisterOperationsPath("/v2/{prefix=**}/operations/{name}"),
 		s.operations.RegisterOperationsPath("/v2beta1/{prefix=**}/operations/{name}"),
 		s.operations.RegisterOperationsPath("/v2/operations/{name}"),

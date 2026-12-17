@@ -13,7 +13,7 @@ spec:
   location: us-central1
   projectRef:
     external: ${projectId}
-  unitKind: projects/${projectId}/locations/us-central1/unitKinds/kcc-test-unit-kind
+  unitKind: projects/${projectId}/locations/us-central1/unitKinds/saasservicemgmtunitkind-${uniqueId}
 status:
   conditions:
   - lastTransitionTime: "1970-01-01T00:00:00Z"

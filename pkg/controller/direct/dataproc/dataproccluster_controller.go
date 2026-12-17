@@ -275,6 +275,12 @@ func (a *dataprocClusterAdapter) Update(ctx context.Context, updateOp *directbas
 		} else if cluster.Config.SecurityConfig.IdentityConfig == nil {
 			cluster.Config.SecurityConfig.IdentityConfig = a.actual.Config.SecurityConfig.IdentityConfig
 		}
+
+		var zoneUri string
+		if a.actual.Config.GceClusterConfig != nil {
+			zoneUri = a.actual.Config.GceClusterConfig.ZoneUri
+		}
+		cluster.Config.AuxiliaryNodeGroups = alignAuxiliaryNodeGroups(cluster.Config.AuxiliaryNodeGroups, a.actual.Config.AuxiliaryNodeGroups, zoneUri)
 	}
 
 	// Align output-only fields of the top-level pb.Cluster
@@ -421,21 +427,64 @@ func (a *dataprocClusterAdapter) updateStatus(ctx context.Context, op directbase
 	return op.UpdateStatus(ctx, status, nil)
 }
 
+func alignAuxiliaryNodeGroups(desired, actual []*pb.AuxiliaryNodeGroup, zoneUri string) []*pb.AuxiliaryNodeGroup {
+	if desired == nil {
+		return actual
+	}
+	actualByID := make(map[string]*pb.AuxiliaryNodeGroup)
+	for _, act := range actual {
+		if act.NodeGroupId != "" {
+			actualByID[act.NodeGroupId] = act
+		}
+	}
+
+	for i, des := range desired {
+		var act *pb.AuxiliaryNodeGroup
+		if des.NodeGroupId != "" {
+			act = actualByID[des.NodeGroupId]
+		} else if i < len(actual) {
+			act = actual[i]
+			des.NodeGroupId = act.NodeGroupId
+		}
+		if act == nil {
+			continue
+		}
+		if des.NodeGroup == nil {
+			des.NodeGroup = act.NodeGroup
+			continue
+		}
+		if act.NodeGroup == nil {
+			continue
+		}
+		if des.NodeGroup.Name == "" {
+			des.NodeGroup.Name = act.NodeGroup.Name
+		}
+		if des.NodeGroup.Labels == nil {
+			des.NodeGroup.Labels = act.NodeGroup.Labels
+		}
+		des.NodeGroup.NodeGroupConfig = alignInstanceGroupConfig(des.NodeGroup.NodeGroupConfig, act.NodeGroup.NodeGroupConfig, zoneUri)
+	}
+	return desired
+}
+
 func alignInstanceGroupConfig(desired, actual *pb.InstanceGroupConfig, zoneUri string) *pb.InstanceGroupConfig {
 	if desired == nil {
 		return actual
+	}
+	if actual == nil {
+		return desired
 	}
 	if desired.ImageUri == "" {
 		desired.ImageUri = actual.ImageUri
 	}
 	if desired.MachineTypeUri == "" {
 		desired.MachineTypeUri = actual.MachineTypeUri
-	} else if !strings.HasPrefix(desired.MachineTypeUri, "https://") {
+	} else if !strings.HasPrefix(desired.MachineTypeUri, "https://") && zoneUri != "" {
 		desired.MachineTypeUri = fmt.Sprintf("%s/machineTypes/%s", zoneUri, desired.MachineTypeUri)
 	}
 	if desired.DiskConfig == nil {
 		desired.DiskConfig = actual.DiskConfig
-	} else {
+	} else if actual.DiskConfig != nil {
 		if desired.DiskConfig.BootDiskSizeGb == 0 {
 			desired.DiskConfig.BootDiskSizeGb = actual.DiskConfig.BootDiskSizeGb
 		}
@@ -457,6 +506,12 @@ func alignInstanceGroupConfig(desired, actual *pb.InstanceGroupConfig, zoneUri s
 	}
 	if desired.StartupConfig == nil {
 		desired.StartupConfig = actual.StartupConfig
+	}
+	if desired.ManagedGroupConfig == nil {
+		desired.ManagedGroupConfig = actual.ManagedGroupConfig
+	}
+	if desired.InstanceReferences == nil {
+		desired.InstanceReferences = actual.InstanceReferences
 	}
 	return desired
 }

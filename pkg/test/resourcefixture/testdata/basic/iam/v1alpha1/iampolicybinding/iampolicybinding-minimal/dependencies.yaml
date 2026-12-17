@@ -1,0 +1,27 @@
+apiVersion: iam.cnrm.cloud.google.com/v1beta1
+kind: IAMWorkloadIdentityPool
+metadata:
+  name: iamwip-${uniqueId}
+spec:
+  location: global
+  displayName: wip-${uniqueId}
+  description: Workload Identity Pool for IAMPolicyBinding tests
+  disabled: false
+  projectRef:
+    external: projects/${projectId}
+---
+apiVersion: iam.cnrm.cloud.google.com/v1alpha1
+kind: IAMPrincipalAccessBoundaryPolicy
+metadata:
+  name: iampabpolicy-${uniqueId}
+spec:
+  organizationRef:
+    external: organizations/${TEST_ORG_ID}
+  location: global
+  details:
+    rules:
+      - description: "Test rule"
+        resources:
+          - "//cloudresourcemanager.googleapis.com/projects/${projectId}"
+          - "//cloudresourcemanager.googleapis.com/organizations/${TEST_ORG_ID}"
+        effect: ALLOW

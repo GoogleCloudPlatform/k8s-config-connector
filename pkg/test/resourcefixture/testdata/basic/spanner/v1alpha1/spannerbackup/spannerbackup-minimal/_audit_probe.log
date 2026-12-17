@@ -1,0 +1,91 @@
+GET https://spanner.googleapis.com/v1/projects/${projectId}/instances/spannerinstance-sample-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "config": "projects/${projectId}/instanceConfigs/regional-us-west1",
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "defaultBackupScheduleType": 2,
+  "displayName": "Spanner Instance Sample",
+  "edition": 1,
+  "instanceType": 1,
+  "labels": {
+    "cnrm-test": "true",
+    "label-one": "value-one",
+    "managed-by-cnrm": "true"
+  },
+  "name": "projects/${projectId}/instances/spannerinstance-sample-${uniqueId}",
+  "nodeCount": 1,
+  "processingUnits": 1000,
+  "replicaComputeCapacity": [
+    {
+      "nodeCount": 1,
+      "replicaSelection": {
+        "location": "us-west1",
+        "replicaType": 1
+      }
+    }
+  ],
+  "resourceLocation": "us-west1",
+  "state": 2,
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+GET https://spanner.googleapis.com/v1/projects/${projectId}/instances/spannerinstance-sample-${uniqueId}/databases/spannerdb-${uniqueId}?alt=json
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "databaseDialect": "GOOGLE_STANDARD_SQL",
+  "earliestVersionTime": "2024-04-01T12:34:56.123456Z",
+  "encryptionInfo": [
+    {
+      "encryptionType": "GOOGLE_DEFAULT_ENCRYPTION"
+    }
+  ],
+  "name": "projects/${projectId}/instances/spannerinstance-sample-${uniqueId}/databases/spannerdb-${uniqueId}",
+  "state": "READY",
+  "versionRetentionPeriod": "1h"
+}
+
+---
+
+GET https://spanner.googleapis.com/v1/projects/${projectId}/instances/spannerinstance-sample-${uniqueId}/backups/spannerbackup-minimal-${uniqueId}
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "database": "projects/${projectId}/instances/spannerinstance-sample-${uniqueId}/databases/spannerdb-${uniqueId}",
+  "databaseDialect": "GOOGLE_STANDARD_SQL",
+  "encryptionInfo": {
+    "encryptionType": "GOOGLE_DEFAULT_ENCRYPTION"
+  },
+  "encryptionInformation": [
+    {
+      "encryptionType": "GOOGLE_DEFAULT_ENCRYPTION"
+    }
+  ],
+  "expireTime": "2024-04-01T12:34:56.123456Z",
+  "instancePartitions": [
+    {
+      "instanceConfig": "projects/${projectId}/instanceConfigs/regional-us-west1",
+      "instancePartition": "projects/${projectId}/instances/spannerinstance-sample-${uniqueId}/instancePartitions/default"
+    }
+  ],
+  "maxExpireTime": "2027-12-12T18:17:03.184668Z",
+  "minimumRestorableEdition": "STANDARD",
+  "name": "projects/${projectId}/instances/spannerinstance-sample-${uniqueId}/backups/spannerbackup-minimal-${uniqueId}",
+  "oldestVersionTime": "2026-12-11T18:17:03.184668Z",
+  "state": "READY",
+  "versionTime": "2026-12-11T18:17:03.184668Z"
+}

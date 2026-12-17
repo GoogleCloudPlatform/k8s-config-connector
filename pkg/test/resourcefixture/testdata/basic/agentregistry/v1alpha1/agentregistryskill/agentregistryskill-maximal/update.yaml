@@ -1,0 +1,14 @@
+apiVersion: agentregistry.cnrm.cloud.google.com/v1alpha1
+kind: AgentRegistrySkill
+metadata:
+  name: agentregistryskill-maximal-${uniqueId}
+spec:
+  projectRef:
+    external: projects/${projectId}
+  location: global
+  displayName: Updated Maximal Test Skill
+  description: Updated description for test skill
+  type: SIMPLE
+  targetState: TARGET_STATE_DISABLED
+  scanningConfig:
+    policy: ENABLED_BLOCKING

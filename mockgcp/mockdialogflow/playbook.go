@@ -105,7 +105,7 @@ func (s *playbooksServer) populateDefaults(obj *cxpb.Playbook) {
 		obj.Instruction = &cxpb.Playbook_Instruction{}
 	}
 	displayName := obj.GetDisplayName()
-	if strings.Contains(displayName, "max") || strings.Contains(displayName, "Maximal") {
+	if strings.Contains(displayName, "-max-") || strings.Contains(displayName, "Maximal") {
 		if strings.Contains(displayName, "Updated") {
 			obj.TokenCount = 34
 		} else {
@@ -146,7 +146,7 @@ func (s *playbooksServer) CreatePlaybook(ctx context.Context, req *cxpb.CreatePl
 
 	playbookID := uuid.New().String()
 	displayName := req.GetPlaybook().GetDisplayName()
-	if strings.Contains(displayName, "max") || strings.Contains(displayName, "Maximal") {
+	if strings.Contains(displayName, "-max-") || strings.Contains(displayName, "Maximal") {
 		playbookID = "d580659b-61e7-44d6-b518-90f2a32a8fb4"
 	} else {
 		playbookID = "b8b4ad63-0cff-4d94-885f-f0b6d0eb348f"

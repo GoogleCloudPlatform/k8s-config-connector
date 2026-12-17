@@ -235,6 +235,7 @@ func setupSmoketestCluster(t *testing.T, clusterPrefix string) (context.Context,
 		buildCmd.Env = append(os.Environ(),
 			"IMAGE_TAG="+imageTag,
 			"IMAGE_PREFIX="+imagePrefix,
+			"SKIP_LICENSES=1",
 		)
 		buildCmd.Stdout = os.Stdout
 		buildCmd.Stderr = os.Stderr
@@ -256,6 +257,11 @@ func setupSmoketestCluster(t *testing.T, clusterPrefix string) (context.Context,
 			"IMAGE_TAG="+imageTag,
 			"IMAGE_PREFIX="+imagePrefix,
 			fmt.Sprintf("PLATFORM=linux/%s", runtime.GOARCH),
+			"BAKE_TARGET=smoketest",
+			"BUILD_ARCHES="+runtime.GOARCH,
+			"SKIP_EXTRA_BINS=1",
+			"SKIP_LICENSES=1",
+			"DOCKER_NO_CACHE_TO=1",
 			"OUTPUT_TYPE=type=docker",
 		)
 		buildCmd.Stdout = os.Stdout

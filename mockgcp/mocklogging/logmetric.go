@@ -110,7 +110,7 @@ func (s *metricsServiceV2) populateDefaultsForLogMetric(name *logMetricName, obj
 		if obj.MetricDescriptor.ValueType == metricpb.MetricDescriptor_VALUE_TYPE_UNSPECIFIED {
 			obj.MetricDescriptor.ValueType = metricpb.MetricDescriptor_INT64
 		}
-		if obj.MetricDescriptor.Unit == "" {
+		if obj.MetricDescriptor.Unit == "" && obj.MetricDescriptor.ValueType != metricpb.MetricDescriptor_DISTRIBUTION {
 			obj.MetricDescriptor.Unit = "1"
 		}
 		if obj.MetricDescriptor.MetricKind == metricpb.MetricDescriptor_METRIC_KIND_UNSPECIFIED {

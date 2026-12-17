@@ -17,6 +17,7 @@ package mockaiplatform
 import (
 	"context"
 	"net/http"
+	"strings"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/common"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/common/httptogrpc"
@@ -27,7 +28,6 @@ import (
 	pbv1 "cloud.google.com/go/aiplatform/apiv1/aiplatformpb"
 	pb "cloud.google.com/go/aiplatform/apiv1beta1/aiplatformpb"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockgcpregistry"
-	directpb "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/aiplatform/pb"
 )
 
 func init() {
@@ -80,9 +80,8 @@ func (s *MockService) Register(grpcServer *grpc.Server) {
 	pbv1.RegisterVertexRagDataServiceServer(grpcServer, &ragCorpusService{MockService: s})
 	pbv1.RegisterNotebookServiceServer(grpcServer, &notebookServiceV1{MockService: s})
 	pbv1.RegisterVizierServiceServer(grpcServer, &vizierService{MockService: s})
-	descOnlineEvaluator := directpb.OnlineEvaluatorService_ServiceDesc
-	descOnlineEvaluator.ServiceName = "google.cloud.aiplatform.v1beta1.OnlineEvaluatorService"
-	grpcServer.RegisterService(&descOnlineEvaluator, &onlineEvaluatorService{MockService: s})
+	pb.RegisterOnlineEvaluatorServiceServer(grpcServer, &onlineEvaluatorService{MockService: s})
+	pbv1.RegisterAgentAnomalyDetectionServiceServer(grpcServer, &agentAnomalyDetectionService{MockService: s})
 
 	// Also register under v1 name so that v1 gRPC clients can call it
 	desc := pb.FeatureOnlineStoreAdminService_ServiceDesc
@@ -141,11 +140,28 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 	mux.AddService(pbv1.NewGenAiCacheServiceClient(conn))
 	mux.AddService(pbv1.NewVertexRagDataServiceClient(conn))
 	mux.AddService(pbv1.NewNotebookServiceClient(conn))
-	mux.AddService(directpb.NewOnlineEvaluatorServiceClient(conn))
+	mux.AddService(pb.NewOnlineEvaluatorServiceClient(conn))
+	mux.AddService(pbv1.NewAgentAnomalyDetectionServiceClient(conn))
 
 	mux.AddOperationsPath("/v1/{prefix=**}/operations/{name}", conn)
 	mux.AddOperationsPath("/v1beta1/{prefix=**}/operations/{name}", conn)
 	mux.AddOperationsPath("/ui/{prefix=**}/operations/{name}", conn)
 
-	return mux, nil
+	return &aiplatformHandler{
+		mux: mux,
+		s:   s,
+	}, nil
+}
+
+type aiplatformHandler struct {
+	mux http.Handler
+	s   *MockService
+}
+
+func (h *aiplatformHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	if strings.HasPrefix(r.URL.Path, "/upload/v1/") && strings.HasSuffix(r.URL.Path, "/ragFiles:upload") && r.Method == http.MethodPost {
+		h.s.handleUploadRagFile(w, r)
+		return
+	}
+	h.mux.ServeHTTP(w, r)
 }

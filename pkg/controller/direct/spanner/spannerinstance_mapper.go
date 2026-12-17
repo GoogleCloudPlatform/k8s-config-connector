@@ -81,6 +81,7 @@ func SpannerInstanceSpec_FromProto(mapCtx *direct.MapContext, in *pb.Instance, c
 	out.ProcessingUnits = direct.LazyPtr(in.GetProcessingUnits())
 	out.NumNodes = direct.LazyPtr(in.GetNodeCount())
 	out.Edition = direct.LazyPtr(in.Edition.String())
+	out.InstanceType = direct.Enum_FromProto(mapCtx, in.GetInstanceType())
 	out.DefaultBackupScheduleType = direct.LazyPtr(in.GetDefaultBackupScheduleType().String())
 	out.AutoscalingConfig = AutoscalingConfig_FromProto(mapCtx, in.GetAutoscalingConfig())
 	return out
@@ -98,6 +99,9 @@ func SpannerInstanceSpec_ToProto(mapCtx *direct.MapContext, in *krm.SpannerInsta
 	out.Labels = in.Labels
 	if in.Edition != nil {
 		out.Edition = direct.Enum_ToProto[pb.Instance_Edition](mapCtx, in.Edition)
+	}
+	if in.InstanceType != nil {
+		out.InstanceType = direct.Enum_ToProto[pb.Instance_InstanceType](mapCtx, in.InstanceType)
 	}
 	if in.DefaultBackupScheduleType != nil {
 		out.DefaultBackupScheduleType = direct.Enum_ToProto[pb.Instance_DefaultBackupScheduleType](mapCtx, in.DefaultBackupScheduleType)

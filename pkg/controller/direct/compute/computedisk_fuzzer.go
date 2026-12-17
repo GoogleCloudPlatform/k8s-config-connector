@@ -114,6 +114,10 @@ func computeDiskFuzzer() fuzztesting.KRMFuzzer {
 	f.Unimplemented_NotYetTriaged(".source_instant_snapshot_id")
 	f.Unimplemented_NotYetTriaged(".source_image_encryption_key.rsa_encrypted_key")
 	f.Unimplemented_NotYetTriaged(".source_snapshot_encryption_key.rsa_encrypted_key")
+	f.Unimplemented_NotYetTriaged(".source_machine_image")
+	f.Unimplemented_NotYetTriaged(".source_machine_image_disk_device_name")
+	f.Unimplemented_NotYetTriaged(".source_machine_image_encryption_key")
+	f.Unimplemented_NotYetTriaged(".source_machine_image_id")
 
 	return f
 }

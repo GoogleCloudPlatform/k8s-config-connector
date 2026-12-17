@@ -1,0 +1,39 @@
+apiVersion: apihub.cnrm.cloud.google.com/v1alpha1
+kind: APIHubPlugin
+metadata:
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 1
+  labels:
+    cnrm-test: "true"
+  name: apihubplugin-maximal-${uniqueId}
+  namespace: ${uniqueId}
+spec:
+  actionsConfig:
+  - description: Action to sync metadata from AWS Bedrock AgentCore
+    displayName: Sync Metadata
+    id: sync-metadata
+    triggerMode: API_HUB_SCHEDULE_TRIGGER
+  description: A description of the maximal plugin
+  displayName: Maximal Plugin
+  documentation:
+    externalURI: https://cloud.google.com/apigee/docs/api-hub
+  hostingService: {}
+  location: us-central1
+  pluginCategory: API_GATEWAY
+  projectRef:
+    external: ${projectId}
+status:
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  externalRef: projects/${projectId}/locations/us-central1/plugins/apihubplugin-maximal-${uniqueId}
+  observedGeneration: 1
+  observedState:
+    createTime: "1970-01-01T00:00:00Z"
+    ownershipType: USER_OWNED
+    updateTime: "1970-01-01T00:00:00Z"

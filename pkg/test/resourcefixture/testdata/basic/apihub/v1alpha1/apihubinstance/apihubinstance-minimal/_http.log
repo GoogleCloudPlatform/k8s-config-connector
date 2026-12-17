@@ -1,0 +1,26 @@
+# Phase: CREATE
+GET https://apihub.googleapis.com/v1/projects/${projectId}/locations/us-central1/apiHubInstances/apihub-instance-1?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FapiHubInstances%2Fapihub-instance-1
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "config": {
+    "encryptionType": 1,
+    "vertexLocation": "us"
+  },
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "name": "projects/${projectId}/locations/us-central1/apiHubInstances/apihub-instance-1",
+  "state": 3,
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}

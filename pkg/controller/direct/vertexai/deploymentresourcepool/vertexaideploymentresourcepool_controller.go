@@ -25,7 +25,6 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/common"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/directbase"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/registry"
-	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/mappers"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/structuredreporting"
 
 	gcp "cloud.google.com/go/aiplatform/apiv1beta1"
@@ -107,10 +106,11 @@ func (m *model) AdapterForObject(ctx context.Context, op *directbase.AdapterForO
 	}
 
 	return &Adapter{
-		id:        id,
-		gcpClient: gcpClient,
-		desired:   desired,
-		reader:    reader,
+		id:         id,
+		gcpClient:  gcpClient,
+		desired:    desired,
+		desiredKRM: obj,
+		reader:     reader,
 	}, nil
 }
 
@@ -120,11 +120,12 @@ func (m *model) AdapterForURL(ctx context.Context, url string) (directbase.Adapt
 }
 
 type Adapter struct {
-	id        *krm.VertexAIDeploymentResourcePoolIdentity
-	gcpClient *gcp.DeploymentResourcePoolClient
-	desired   *pb.DeploymentResourcePool
-	actual    *pb.DeploymentResourcePool
-	reader    client.Reader
+	id         *krm.VertexAIDeploymentResourcePoolIdentity
+	gcpClient  *gcp.DeploymentResourcePoolClient
+	desired    *pb.DeploymentResourcePool
+	desiredKRM *krm.VertexAIDeploymentResourcePool
+	actual     *pb.DeploymentResourcePool
+	reader     client.Reader
 }
 
 var _ directbase.Adapter = &Adapter{}
@@ -160,7 +161,7 @@ func (a *Adapter) Create(ctx context.Context, createOp *directbase.CreateOperati
 	if err != nil {
 		return fmt.Errorf("creating VertexAIDeploymentResourcePool %s: %w", a.id, err)
 	}
-	created, err := op.Wait(ctx)
+	_, err = op.Wait(ctx)
 	if err != nil {
 		return fmt.Errorf("waiting VertexAIDeploymentResourcePool %s creation: %w", a.id, err)
 	}
@@ -172,66 +173,95 @@ func (a *Adapter) Create(ctx context.Context, createOp *directbase.CreateOperati
 		return fmt.Errorf("getting VertexAIDeploymentResourcePool %s after creation: %w", a.id, err)
 	}
 
-	created.SatisfiesPzi = latest.SatisfiesPzi
-	created.SatisfiesPzs = latest.SatisfiesPzs
-
-	return a.updateStatus(ctx, createOp, created)
+	return a.updateStatus(ctx, createOp, latest)
 }
 
 func (a *Adapter) Update(ctx context.Context, updateOp *directbase.UpdateOperation) error {
 	log := klog.FromContext(ctx)
 	log.V(2).Info("updating VertexAIDeploymentResourcePool", "name", a.id)
 
-	diffs, updateMask, err := a.compare(ctx, a.actual, a.desired)
+	normalize := func(ctx context.Context, p *pb.DeploymentResourcePool) error {
+		// GCP defaults maxReplicaCount to minReplicaCount if unspecified.
+		if a.desiredKRM.Spec.DedicatedResources != nil && a.desiredKRM.Spec.DedicatedResources.MaxReplicaCount == nil {
+			if p.GetDedicatedResources() != nil && p.GetDedicatedResources().GetMaxReplicaCount() == p.GetDedicatedResources().GetMinReplicaCount() {
+				p.DedicatedResources.MaxReplicaCount = 0
+			}
+		}
+		return nil
+	}
+
+	_, report, topLevelMask, err := common.CompareGreenfieldSpec(
+		ctx,
+		&a.desiredKRM.Spec,
+		a.actual,
+		VertexAIDeploymentResourcePoolSpec_FromProto,
+		VertexAIDeploymentResourcePoolSpec_ToProto,
+		normalize,
+	)
 	if err != nil {
 		return err
 	}
 
 	latest := a.actual
-	if diffs.HasDiff() {
-		diffs.Object = updateOp.GetUnstructured()
-		structuredreporting.ReportDiff(ctx, diffs)
+	if report.HasDiff() {
+		updateMask := &fieldmaskpb.FieldMask{}
+		for _, path := range topLevelMask.Paths {
+			switch path {
+			case "dedicated_resources":
+				desiredRes := a.desired.GetDedicatedResources()
+				actualRes := a.actual.GetDedicatedResources()
+				if desiredRes != nil && actualRes != nil {
+					if !proto.Equal(desiredRes.GetMachineSpec(), actualRes.GetMachineSpec()) {
+						return fmt.Errorf("dedicatedResources.machineSpec is immutable and cannot be updated")
+					}
+					if desiredRes.GetSpot() != actualRes.GetSpot() {
+						return fmt.Errorf("dedicatedResources.spot is immutable and cannot be updated")
+					}
+					if desiredRes.GetFlexStart() != actualRes.GetFlexStart() {
+						return fmt.Errorf("dedicatedResources.flexStart is immutable and cannot be updated")
+					}
+					if desiredRes.GetMinReplicaCount() != actualRes.GetMinReplicaCount() {
+						updateMask.Paths = append(updateMask.Paths, "dedicated_resources.min_replica_count")
+					}
+					if desiredRes.GetMaxReplicaCount() != actualRes.GetMaxReplicaCount() {
+						updateMask.Paths = append(updateMask.Paths, "dedicated_resources.max_replica_count")
+					}
+				}
+			default:
+				return fmt.Errorf("field %q is immutable and cannot be updated", path)
+			}
+		}
 
-		desired := proto.Clone(a.desired).(*pb.DeploymentResourcePool)
-		desired.Name = a.id.String()
+		if len(updateMask.Paths) > 0 {
+			report.Object = updateOp.GetUnstructured()
+			structuredreporting.ReportDiff(ctx, report)
 
-		req := &pb.UpdateDeploymentResourcePoolRequest{
-			DeploymentResourcePool: desired,
-			UpdateMask:             updateMask,
-		}
-		op, err := a.gcpClient.UpdateDeploymentResourcePool(ctx, req)
-		if err != nil {
-			return fmt.Errorf("updating VertexAIDeploymentResourcePool %s: %w", a.id, err)
-		}
-		updated, err := op.Wait(ctx)
-		if err != nil {
-			return fmt.Errorf("waiting VertexAIDeploymentResourcePool %s update: %w", a.id, err)
-		}
-		log.V(2).Info("successfully updated VertexAIDeploymentResourcePool", "name", a.id)
+			desired := proto.Clone(a.desired).(*pb.DeploymentResourcePool)
+			desired.Name = a.id.String()
 
-		// Fetch fully-populated resource after update
-		latest, err = a.gcpClient.GetDeploymentResourcePool(ctx, &pb.GetDeploymentResourcePoolRequest{Name: a.id.String()})
-		if err != nil {
-			return fmt.Errorf("getting VertexAIDeploymentResourcePool %s after update: %w", a.id, err)
+			req := &pb.UpdateDeploymentResourcePoolRequest{
+				DeploymentResourcePool: desired,
+				UpdateMask:             updateMask,
+			}
+			op, err := a.gcpClient.UpdateDeploymentResourcePool(ctx, req)
+			if err != nil {
+				return fmt.Errorf("updating VertexAIDeploymentResourcePool %s: %w", a.id, err)
+			}
+			_, err = op.Wait(ctx)
+			if err != nil {
+				return fmt.Errorf("waiting VertexAIDeploymentResourcePool %s update: %w", a.id, err)
+			}
+			log.V(2).Info("successfully updated VertexAIDeploymentResourcePool", "name", a.id)
+
+			// Fetch fully-populated resource after update
+			latest, err = a.gcpClient.GetDeploymentResourcePool(ctx, &pb.GetDeploymentResourcePoolRequest{Name: a.id.String()})
+			if err != nil {
+				return fmt.Errorf("getting VertexAIDeploymentResourcePool %s after update: %w", a.id, err)
+			}
 		}
-		updated.SatisfiesPzi = latest.SatisfiesPzi
-		updated.SatisfiesPzs = latest.SatisfiesPzs
-		latest = updated
 	}
 
 	return a.updateStatus(ctx, updateOp, latest)
-}
-
-func (a *Adapter) compare(ctx context.Context, actual, desired *pb.DeploymentResourcePool) (*structuredreporting.Diff, *fieldmaskpb.FieldMask, error) {
-	maskedActual, err := mappers.OnlySpecFields(actual, VertexAIDeploymentResourcePoolSpec_FromProto, VertexAIDeploymentResourcePoolSpec_ToProto)
-	if err != nil {
-		return nil, nil, err
-	}
-	diffs, updateMask, err := common.DiffForTopLevelFields(ctx, desired.ProtoReflect(), maskedActual.ProtoReflect())
-	if err != nil {
-		return nil, nil, err
-	}
-	return diffs, updateMask, nil
 }
 
 func (a *Adapter) updateStatus(ctx context.Context, op directbase.Operation, latest *pb.DeploymentResourcePool) error {

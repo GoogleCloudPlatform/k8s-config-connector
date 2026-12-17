@@ -1,0 +1,17 @@
+GET https://asia-northeast1-aiplatform.googleapis.com/v1/projects/${projectId}/locations/asia-northeast1/cachedContents/${cachedContentID}
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "displayName": "cachedcontent-${uniqueId}",
+  "expireTime": "2024-04-01T12:34:56.123456Z",
+  "model": "projects/${projectId}/locations/asia-northeast1/publishers/google/models/gemini-3.5-flash",
+  "name": "projects/${projectId}/locations/asia-northeast1/cachedContents/${cachedContentID}",
+  "updateTime": "2024-04-01T12:34:56.123456Z",
+  "usageMetadata": {
+    "totalTokenCount": 5201
+  }
+}

@@ -148,7 +148,7 @@ func (g *FuzzerGenerator) Generate(kind string, msg protoreflect.MessageDescript
 	if err != nil {
 		return nil, err
 	}
-	if err := os.WriteFile(result.Path, src, 0644); err != nil {
+	if err := WriteFileAtomicallyIfChanged(result.Path, src, 0644); err != nil {
 		return nil, fmt.Errorf("writing %q: %w", result.Path, err)
 	}
 	return result, nil

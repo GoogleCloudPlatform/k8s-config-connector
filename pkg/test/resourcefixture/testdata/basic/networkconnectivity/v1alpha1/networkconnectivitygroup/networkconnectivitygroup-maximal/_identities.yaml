@@ -1,0 +1,12 @@
+- caisURL: unknown
+  group: networkconnectivity.cnrm.cloud.google.com
+  kind: NetworkConnectivityHub
+  name: networkconnectivityhub-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1beta1
+- caisURL: //networkconnectivity.googleapis.com/projects/${projectId}/locations/global/hubs/networkconnectivityhub-${uniqueId}/groups/default
+  group: networkconnectivity.cnrm.cloud.google.com
+  kind: NetworkConnectivityGroup
+  name: networkconnectivitygroup-maximal-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1

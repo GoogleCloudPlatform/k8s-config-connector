@@ -1,3 +1,4 @@
+# Phase: CREATE
 GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}?alt=json
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
@@ -33,7 +34,7 @@ Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
 {
-  "autoCreateSubnetworks": true,
+  "autoCreateSubnetworks": false,
   "description": "A test network for dns E2E",
   "name": "${networkID}",
   "networkFirewallPolicyEnforcementOrder": "AFTER_CLASSIC_FIREWALL"
@@ -112,7 +113,7 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "autoCreateSubnetworks": true,
+  "autoCreateSubnetworks": false,
   "creationTimestamp": "2024-04-01T12:34:56.123456Z",
   "description": "A test network for dns E2E",
   "id": "000000000000000000000",
@@ -120,50 +121,7 @@ X-Xss-Protection: 0
   "name": "${networkID}",
   "networkFirewallPolicyEnforcementOrder": "AFTER_CLASSIC_FIREWALL",
   "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
-  "selfLinkWithId": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
-  "subnetworks": [
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/africa-south1/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/asia-east1/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/asia-east2/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/asia-northeast1/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/asia-northeast2/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/asia-northeast3/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/asia-south1/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/asia-south2/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/asia-southeast1/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/asia-southeast2/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/australia-southeast1/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/australia-southeast2/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/europe-central2/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/europe-north1/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/europe-north2/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/europe-southwest1/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/europe-west1/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/europe-west10/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/europe-west12/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/europe-west2/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/europe-west3/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/europe-west4/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/europe-west6/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/europe-west8/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/europe-west9/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/me-central1/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/me-west1/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/northamerica-northeast1/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/northamerica-northeast2/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/northamerica-south1/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/southamerica-east1/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/southamerica-west1/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-east1/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-east4/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-east5/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-south1/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-west1/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-west2/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-west3/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-west4/subnetworks/${networkID}"
-  ]
+  "selfLinkWithId": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}"
 }
 
 ---
@@ -287,7 +245,9 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
+  "allowSubnetCidrRoutesOverlap": false,
   "creationTimestamp": "2024-04-01T12:34:56.123456Z",
+  "enableFlowLogs": false,
   "fingerprint": "abcdef0123A=",
   "gatewayAddress": "10.0.0.1",
   "id": "000000000000000000000",
@@ -303,8 +263,7 @@ X-Xss-Protection: 0
   "purpose": "PRIVATE",
   "region": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1",
   "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}",
-  "stackType": "IPV4_ONLY",
-  "state": "READY"
+  "stackType": "IPV4_ONLY"
 }
 
 ---
@@ -428,6 +387,7 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
+  "allowSubnetCidrRoutesOverlap": false,
   "creationTimestamp": "2024-04-01T12:34:56.123456Z",
   "fingerprint": "abcdef0123A=",
   "gatewayAddress": "10.0.0.1",
@@ -442,7 +402,6 @@ X-Xss-Protection: 0
   "region": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1",
   "role": "ACTIVE",
   "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}",
-  "stackType": "IPV4_ONLY",
   "state": "READY"
 }
 
@@ -576,17 +535,13 @@ X-Xss-Protection: 0
   "id": "000000000000000000000",
   "kind": "compute#address",
   "labelFingerprint": "abcdef0123A=",
-  "labels": {
-    "cnrm-test": "true",
-    "managed-by-cnrm": "true"
-  },
   "name": "${addressID}",
   "networkTier": "PREMIUM",
   "purpose": "SHARED_LOADBALANCER_VIP",
   "region": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1",
   "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/addresses/${addressID}",
   "status": "RESERVED",
-  "subnetwork": "projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}"
+  "subnetwork": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}"
 }
 
 ---
@@ -614,14 +569,20 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
+  "endTime": "2024-04-01T12:34:56.123456Z",
   "id": "000000000000000000000",
   "insertTime": "2024-04-01T12:34:56.123456Z",
   "kind": "compute#operation",
   "name": "${operationID}",
-  "progress": 0,
-  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}",
+  "operationType": "setLabels",
+  "progress": 100,
+  "region": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1",
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/operations/${operationID}",
   "startTime": "2024-04-01T12:34:56.123456Z",
-  "status": "DONE"
+  "status": "DONE",
+  "targetId": "${addressID}",
+  "targetLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/addresses/${addressID}",
+  "user": "user@example.com"
 }
 
 ---
@@ -658,7 +619,7 @@ X-Xss-Protection: 0
   "region": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1",
   "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/addresses/${addressID}",
   "status": "RESERVED",
-  "subnetwork": "projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}"
+  "subnetwork": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}"
 }
 
 ---
@@ -856,7 +817,7 @@ X-Xss-Protection: 0
   "insertTime": "2024-04-01T12:34:56.123456Z",
   "kind": "compute#operation",
   "name": "${operationID}",
-  "operationType": "insert",
+  "operationType": "compute.instanceGroups.insert",
   "progress": 0,
   "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/operations/${operationID}",
   "startTime": "2024-04-01T12:34:56.123456Z",
@@ -888,7 +849,7 @@ X-Xss-Protection: 0
   "insertTime": "2024-04-01T12:34:56.123456Z",
   "kind": "compute#operation",
   "name": "${operationID}",
-  "operationType": "insert",
+  "operationType": "compute.instanceGroups.insert",
   "progress": 100,
   "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/operations/${operationID}",
   "startTime": "2024-04-01T12:34:56.123456Z",
@@ -916,6 +877,7 @@ X-Xss-Protection: 0
 
 {
   "creationTimestamp": "2024-04-01T12:34:56.123456Z",
+  "description": "",
   "fingerprint": "abcdef0123A=",
   "id": "000000000000000000000",
   "kind": "compute#instanceGroup",
@@ -947,7 +909,6 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "id": "000000000000000000000",
   "kind": "compute#instanceGroupsListInstances"
 }
 
@@ -968,6 +929,7 @@ X-Xss-Protection: 0
 
 {
   "creationTimestamp": "2024-04-01T12:34:56.123456Z",
+  "description": "",
   "fingerprint": "abcdef0123A=",
   "id": "000000000000000000000",
   "kind": "compute#instanceGroup",
@@ -999,7 +961,6 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "id": "000000000000000000000",
   "kind": "compute#instanceGroupsListInstances"
 }
 
@@ -1192,11 +1153,11 @@ X-Xss-Protection: 0
     "errors": [
       {
         "domain": "global",
-        "message": "The resource 'projects/${projectId}/global/urlMaps/computeurlmap-${uniqueId}' was not found",
+        "message": "The resource 'projects/${projectId}/global/urlMaps/${urlMapID}' was not found",
         "reason": "notFound"
       }
     ],
-    "message": "The resource 'projects/${projectId}/global/urlMaps/computeurlmap-${uniqueId}' was not found"
+    "message": "The resource 'projects/${projectId}/global/urlMaps/${urlMapID}' was not found"
   }
 }
 
@@ -1208,7 +1169,7 @@ User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-confi
 
 {
   "defaultService": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/backendServices/${backendServiceID}",
-  "name": "computeurlmap-${uniqueId}"
+  "name": "${urlMapID}"
 }
 
 200 OK
@@ -1226,10 +1187,45 @@ X-Xss-Protection: 0
   "insertTime": "2024-04-01T12:34:56.123456Z",
   "kind": "compute#operation",
   "name": "${operationID}",
+  "operationType": "insert",
   "progress": 0,
   "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}",
   "startTime": "2024-04-01T12:34:56.123456Z",
-  "status": "DONE"
+  "status": "RUNNING",
+  "targetId": "${urlMapID}",
+  "targetLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/urlMaps/${urlMapID}",
+  "user": "user@example.com"
+}
+
+---
+
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}?alt=json&prettyPrint=false
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "endTime": "2024-04-01T12:34:56.123456Z",
+  "id": "000000000000000000000",
+  "insertTime": "2024-04-01T12:34:56.123456Z",
+  "kind": "compute#operation",
+  "name": "${operationID}",
+  "operationType": "insert",
+  "progress": 100,
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}",
+  "startTime": "2024-04-01T12:34:56.123456Z",
+  "status": "DONE",
+  "targetId": "${urlMapID}",
+  "targetLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/urlMaps/${urlMapID}",
+  "user": "user@example.com"
 }
 
 ---
@@ -1251,15 +1247,16 @@ X-Xss-Protection: 0
 {
   "creationTimestamp": "2024-04-01T12:34:56.123456Z",
   "defaultService": "https://www.googleapis.com/compute/beta/projects/${projectId}/global/backendServices/${backendServiceID}",
+  "fingerprint": "abcdef0123A=",
   "id": "000000000000000000000",
   "kind": "compute#urlMap",
-  "name": "computeurlmap-${uniqueId}",
-  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/urlMaps/computeurlmap-${uniqueId}"
+  "name": "${urlMapID}",
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/urlMaps/${urlMapID}"
 }
 
 ---
 
-GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/targetHttpProxies/computetargethttpproxy-${uniqueId}?alt=json
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/targetHttpProxies/${targetHttpProxyID}?alt=json
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
@@ -1279,11 +1276,11 @@ X-Xss-Protection: 0
     "errors": [
       {
         "domain": "global",
-        "message": "targetHttpProxy \"projects/${projectId}/global/targetHttpProxies/computetargethttpproxy-${uniqueId}\" not found",
+        "message": "The resource 'projects/${projectId}/global/targetHttpProxies/${targetHttpProxyID}' was not found",
         "reason": "notFound"
       }
     ],
-    "message": "targetHttpProxy \"projects/${projectId}/global/targetHttpProxies/computetargethttpproxy-${uniqueId}\" not found"
+    "message": "The resource 'projects/${projectId}/global/targetHttpProxies/${targetHttpProxyID}' was not found"
   }
 }
 
@@ -1294,8 +1291,8 @@ Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
 {
-  "name": "computetargethttpproxy-${uniqueId}",
-  "urlMap": "projects/${projectId}/global/urlMaps/computeurlmap-${uniqueId}"
+  "name": "${targetHttpProxyID}",
+  "urlMap": "projects/${projectId}/global/urlMaps/${urlMapID}"
 }
 
 200 OK
@@ -1313,15 +1310,50 @@ X-Xss-Protection: 0
   "insertTime": "2024-04-01T12:34:56.123456Z",
   "kind": "compute#operation",
   "name": "${operationID}",
+  "operationType": "insert",
   "progress": 0,
   "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}",
   "startTime": "2024-04-01T12:34:56.123456Z",
-  "status": "DONE"
+  "status": "RUNNING",
+  "targetId": "${targetHttpProxyID}",
+  "targetLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/targetHttpProxies/${targetHttpProxyID}",
+  "user": "user@example.com"
 }
 
 ---
 
-GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/targetHttpProxies/computetargethttpproxy-${uniqueId}?alt=json
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}?alt=json&prettyPrint=false
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "endTime": "2024-04-01T12:34:56.123456Z",
+  "id": "000000000000000000000",
+  "insertTime": "2024-04-01T12:34:56.123456Z",
+  "kind": "compute#operation",
+  "name": "${operationID}",
+  "operationType": "insert",
+  "progress": 100,
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}",
+  "startTime": "2024-04-01T12:34:56.123456Z",
+  "status": "DONE",
+  "targetId": "${targetHttpProxyID}",
+  "targetLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/targetHttpProxies/${targetHttpProxyID}",
+  "user": "user@example.com"
+}
+
+---
+
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/targetHttpProxies/${targetHttpProxyID}?alt=json
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
@@ -1337,11 +1369,12 @@ X-Xss-Protection: 0
 
 {
   "creationTimestamp": "2024-04-01T12:34:56.123456Z",
+  "fingerprint": "abcdef0123A=",
   "id": "000000000000000000000",
   "kind": "compute#targetHttpProxy",
-  "name": "computetargethttpproxy-${uniqueId}",
-  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/targetHttpProxies/computetargethttpproxy-${uniqueId}",
-  "urlMap": "projects/${projectId}/global/urlMaps/computeurlmap-${uniqueId}"
+  "name": "${targetHttpProxyID}",
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/targetHttpProxies/${targetHttpProxyID}",
+  "urlMap": "https://www.googleapis.com/compute/beta/projects/${projectId}/global/urlMaps/${urlMapID}"
 }
 
 ---
@@ -1392,7 +1425,7 @@ User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-confi
   "network": "projects/${projectId}/global/networks/${networkID}",
   "portRange": "80-80",
   "subnetwork": "projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}",
-  "target": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/targetHttpProxies/computetargethttpproxy-${uniqueId}"
+  "target": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/targetHttpProxies/${targetHttpProxyID}"
 }
 
 200 OK
@@ -1470,7 +1503,9 @@ X-Xss-Protection: 0
 {
   "IPAddress": "8.8.8.8",
   "IPProtocol": "TCP",
+  "attachedExtensions": [],
   "creationTimestamp": "2024-04-01T12:34:56.123456Z",
+  "description": "",
   "fingerprint": "abcdef0123A=",
   "id": "000000000000000000000",
   "kind": "compute#forwardingRule",
@@ -1481,8 +1516,9 @@ X-Xss-Protection: 0
   "networkTier": "PREMIUM",
   "portRange": "80-80",
   "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/forwardingRules/${forwardingRuleID}",
+  "selfLinkWithId": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/forwardingRules/${forwardingRuleID}",
   "subnetwork": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}",
-  "target": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/targetHttpProxies/computetargethttpproxy-${uniqueId}"
+  "target": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/targetHttpProxies/${targetHttpProxyID}"
 }
 
 ---
@@ -1544,7 +1580,9 @@ X-Xss-Protection: 0
 {
   "IPAddress": "8.8.8.8",
   "IPProtocol": "TCP",
+  "attachedExtensions": [],
   "creationTimestamp": "2024-04-01T12:34:56.123456Z",
+  "description": "",
   "fingerprint": "abcdef0123A=",
   "id": "000000000000000000000",
   "kind": "compute#forwardingRule",
@@ -1559,8 +1597,9 @@ X-Xss-Protection: 0
   "networkTier": "PREMIUM",
   "portRange": "80-80",
   "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/forwardingRules/${forwardingRuleID}",
+  "selfLinkWithId": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/forwardingRules/${forwardingRuleID}",
   "subnetwork": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}",
-  "target": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/targetHttpProxies/computetargethttpproxy-${uniqueId}"
+  "target": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/targetHttpProxies/${targetHttpProxyID}"
 }
 
 ---
@@ -1585,12 +1624,11 @@ X-Xss-Protection: 0
     "errors": [
       {
         "domain": "global",
-        "message": "managedZone \"projects/${projectId}/managedZones/dnsmanagedzone-${uniqueId}\" not found",
+        "message": "The 'parameters.managedZone' resource named 'dnsmanagedzone-${uniqueId}' does not exist.",
         "reason": "notFound"
       }
     ],
-    "message": "managedZone \"projects/${projectId}/managedZones/dnsmanagedzone-${uniqueId}\" not found",
-    "status": "NOT_FOUND"
+    "message": "The 'parameters.managedZone' resource named 'dnsmanagedzone-${uniqueId}' does not exist."
   }
 }
 
@@ -1649,8 +1687,11 @@ X-Xss-Protection: 0
     "ns-cloud-a4.googledomains.com."
   ],
   "privateVisibilityConfig": {
+    "gkeClusters": [],
+    "kind": "dns#managedZonePrivateVisibilityConfig",
     "networks": [
       {
+        "kind": "dns#managedZonePrivateVisibilityConfigNetwork",
         "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}"
       }
     ]
@@ -1695,8 +1736,11 @@ X-Xss-Protection: 0
     "ns-cloud-a4.googledomains.com."
   ],
   "privateVisibilityConfig": {
+    "gkeClusters": [],
+    "kind": "dns#managedZonePrivateVisibilityConfig",
     "networks": [
       {
+        "kind": "dns#managedZonePrivateVisibilityConfigNetwork",
         "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}"
       }
     ]
@@ -1720,7 +1764,8 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "kind": "dns#resourceRecordSetsListResponse"
+  "kind": "dns#resourceRecordSetsListResponse",
+  "rrsets": []
 }
 
 ---
@@ -1745,11 +1790,9 @@ X-Xss-Protection: 0
       "kind": "dns#resourceRecordSet",
       "name": "cnrm-dns-example-${uniqueId}.com.",
       "rrdatas": [
-        "ns-cloud-c1.googledomains.com.",
-        "ns-cloud-c2.googledomains.com.",
-        "ns-cloud-c3.googledomains.com.",
-        "ns-cloud-c4.googledomains.com."
+        "ns-gcp-private.googledomains.com."
       ],
+      "signatureRrdatas": [],
       "ttl": 21600,
       "type": "NS"
     },
@@ -1757,8 +1800,9 @@ X-Xss-Protection: 0
       "kind": "dns#resourceRecordSet",
       "name": "cnrm-dns-example-${uniqueId}.com.",
       "rrdatas": [
-        "ns-cloud-c1.googledomains.com. cloud-dns-hostmaster.google.com. 1 21600 3600 259200 300"
+        "ns-gcp-private.googledomains.com. cloud-dns-hostmaster.google.com. 1 21600 3600 259200 300"
       ],
+      "signatureRrdatas": [],
       "ttl": 21600,
       "type": "SOA"
     }
@@ -1798,7 +1842,7 @@ User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/Goog
           "primaryTargets": {
             "internalLoadBalancers": [
               {
-                "ipAddress": "8.8.8.8",
+                "ipAddress": "10.128.0.2",
                 "ipProtocol": "tcp",
                 "loadBalancerType": "globalL7ilb",
                 "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
@@ -1828,49 +1872,64 @@ X-Xss-Protection: 0
 {
   "additions": [
     {
+      "kind": "dns#resourceRecordSet",
       "name": "cnrm-dns-example-${uniqueId}.com.",
       "routingPolicy": {
+        "kind": "dns#rRSetRoutingPolicy",
         "primaryBackup": {
           "backupGeoTargets": {
+            "enableFencing": false,
             "items": [
               {
+                "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
                 "location": "us-central1",
                 "rrdatas": [
                   "1.2.3.4",
                   "1.2.3.5"
-                ]
+                ],
+                "signatureRrdatas": []
               },
               {
+                "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
                 "location": "us-west1",
                 "rrdatas": [
                   "2.3.4.5",
                   "2.3.4.6"
-                ]
+                ],
+                "signatureRrdatas": []
               }
-            ]
+            ],
+            "kind": "dns#rRSetRoutingPolicyGeoPolicy"
           },
+          "kind": "dns#rRSetRoutingPolicyPrimaryBackupPolicy",
           "primaryTargets": {
+            "externalEndpoints": [],
             "internalLoadBalancers": [
               {
-                "ipAddress": "8.8.8.8",
+                "ipAddress": "10.128.0.2",
                 "ipProtocol": "tcp",
+                "kind": "dns#rRSetRoutingPolicyLoadBalancerTarget",
                 "loadBalancerType": "globalL7ilb",
                 "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
                 "port": "80",
                 "project": "${projectId}"
               }
             ]
-          }
+          },
+          "trickleTraffic": 0
         }
       },
+      "rrdatas": [],
+      "signatureRrdatas": [],
       "ttl": 300,
       "type": "A"
     }
   ],
+  "deletions": [],
   "id": "000000000000000000000",
   "kind": "dns#change",
   "startTime": "2024-04-01T12:34:56.123456Z",
-  "status": "done"
+  "status": "pending"
 }
 
 ---
@@ -1890,6 +1949,269 @@ X-Xss-Protection: 0
 
 {
   "additions": [
+    {
+      "kind": "dns#resourceRecordSet",
+      "name": "cnrm-dns-example-${uniqueId}.com.",
+      "routingPolicy": {
+        "kind": "dns#rRSetRoutingPolicy",
+        "primaryBackup": {
+          "backupGeoTargets": {
+            "enableFencing": false,
+            "items": [
+              {
+                "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
+                "location": "us-central1",
+                "rrdatas": [
+                  "1.2.3.4",
+                  "1.2.3.5"
+                ],
+                "signatureRrdatas": []
+              },
+              {
+                "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
+                "location": "us-west1",
+                "rrdatas": [
+                  "2.3.4.5",
+                  "2.3.4.6"
+                ],
+                "signatureRrdatas": []
+              }
+            ],
+            "kind": "dns#rRSetRoutingPolicyGeoPolicy"
+          },
+          "kind": "dns#rRSetRoutingPolicyPrimaryBackupPolicy",
+          "primaryTargets": {
+            "externalEndpoints": [],
+            "internalLoadBalancers": [
+              {
+                "ipAddress": "10.128.0.2",
+                "ipProtocol": "tcp",
+                "kind": "dns#rRSetRoutingPolicyLoadBalancerTarget",
+                "loadBalancerType": "globalL7ilb",
+                "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
+                "port": "80",
+                "project": "${projectId}"
+              }
+            ]
+          },
+          "trickleTraffic": 0
+        }
+      },
+      "rrdatas": [],
+      "signatureRrdatas": [],
+      "ttl": 300,
+      "type": "A"
+    }
+  ],
+  "deletions": [],
+  "id": "000000000000000000000",
+  "kind": "dns#change",
+  "startTime": "2024-04-01T12:34:56.123456Z",
+  "status": "pending"
+}
+
+---
+
+GET https://dns.googleapis.com/dns/v1/projects/${projectId}/managedZones/dnsmanagedzone-${uniqueId}/changes/${changeId}?alt=json&prettyPrint=false
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "additions": [
+    {
+      "kind": "dns#resourceRecordSet",
+      "name": "cnrm-dns-example-${uniqueId}.com.",
+      "routingPolicy": {
+        "kind": "dns#rRSetRoutingPolicy",
+        "primaryBackup": {
+          "backupGeoTargets": {
+            "enableFencing": false,
+            "items": [
+              {
+                "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
+                "location": "us-central1",
+                "rrdatas": [
+                  "1.2.3.4",
+                  "1.2.3.5"
+                ],
+                "signatureRrdatas": []
+              },
+              {
+                "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
+                "location": "us-west1",
+                "rrdatas": [
+                  "2.3.4.5",
+                  "2.3.4.6"
+                ],
+                "signatureRrdatas": []
+              }
+            ],
+            "kind": "dns#rRSetRoutingPolicyGeoPolicy"
+          },
+          "kind": "dns#rRSetRoutingPolicyPrimaryBackupPolicy",
+          "primaryTargets": {
+            "externalEndpoints": [],
+            "internalLoadBalancers": [
+              {
+                "ipAddress": "10.128.0.2",
+                "ipProtocol": "tcp",
+                "kind": "dns#rRSetRoutingPolicyLoadBalancerTarget",
+                "loadBalancerType": "globalL7ilb",
+                "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
+                "port": "80",
+                "project": "${projectId}"
+              }
+            ]
+          },
+          "trickleTraffic": 0
+        }
+      },
+      "rrdatas": [],
+      "signatureRrdatas": [],
+      "ttl": 300,
+      "type": "A"
+    }
+  ],
+  "deletions": [],
+  "id": "000000000000000000000",
+  "kind": "dns#change",
+  "startTime": "2024-04-01T12:34:56.123456Z",
+  "status": "done"
+}
+
+---
+
+GET https://dns.googleapis.com/dns/v1/projects/${projectId}/managedZones/dnsmanagedzone-${uniqueId}/rrsets?alt=json&name=cnrm-dns-example-${uniqueId}.com.&prettyPrint=false&type=A
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "kind": "dns#resourceRecordSetsListResponse",
+  "rrsets": [
+    {
+      "kind": "dns#resourceRecordSet",
+      "name": "cnrm-dns-example-${uniqueId}.com.",
+      "routingPolicy": {
+        "kind": "dns#rRSetRoutingPolicy",
+        "primaryBackup": {
+          "backupGeoTargets": {
+            "enableFencing": false,
+            "items": [
+              {
+                "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
+                "location": "us-central1",
+                "rrdatas": [
+                  "1.2.3.4",
+                  "1.2.3.5"
+                ],
+                "signatureRrdatas": []
+              },
+              {
+                "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
+                "location": "us-west1",
+                "rrdatas": [
+                  "2.3.4.5",
+                  "2.3.4.6"
+                ],
+                "signatureRrdatas": []
+              }
+            ],
+            "kind": "dns#rRSetRoutingPolicyGeoPolicy"
+          },
+          "kind": "dns#rRSetRoutingPolicyPrimaryBackupPolicy",
+          "primaryTargets": {
+            "externalEndpoints": [],
+            "internalLoadBalancers": [
+              {
+                "ipAddress": "10.128.0.2",
+                "ipProtocol": "tcp",
+                "kind": "dns#rRSetRoutingPolicyLoadBalancerTarget",
+                "loadBalancerType": "globalL7ilb",
+                "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
+                "port": "80",
+                "project": "${projectId}"
+              }
+            ]
+          },
+          "trickleTraffic": 0
+        }
+      },
+      "rrdatas": [],
+      "signatureRrdatas": [],
+      "ttl": 300,
+      "type": "A"
+    }
+  ]
+}
+
+---
+
+# Phase: UPDATE
+POST https://dns.googleapis.com/dns/v1/projects/${projectId}/managedZones/dnsmanagedzone-${uniqueId}/changes?alt=json&prettyPrint=false
+Content-Type: application/json
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+{
+  "additions": [
+    {
+      "name": "cnrm-dns-example-${uniqueId}.com.",
+      "routingPolicy": {
+        "primaryBackup": {
+          "backupGeoTargets": {
+            "items": [
+              {
+                "location": "us-central1",
+                "rrdatas": [
+                  "1.2.3.6",
+                  "1.2.3.7"
+                ]
+              },
+              {
+                "location": "us-west1",
+                "rrdatas": [
+                  "2.3.4.7",
+                  "2.3.4.8"
+                ]
+              }
+            ]
+          },
+          "primaryTargets": {
+            "internalLoadBalancers": [
+              {
+                "ipAddress": "10.128.0.2",
+                "ipProtocol": "tcp",
+                "loadBalancerType": "globalL7ilb",
+                "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
+                "port": "80",
+                "project": "${projectId}"
+              }
+            ]
+          }
+        }
+      },
+      "ttl": 300,
+      "type": "A"
+    }
+  ],
+  "deletions": [
     {
       "name": "cnrm-dns-example-${uniqueId}.com.",
       "routingPolicy": {
@@ -1915,7 +2237,7 @@ X-Xss-Protection: 0
           "primaryTargets": {
             "internalLoadBalancers": [
               {
-                "ipAddress": "8.8.8.8",
+                "ipAddress": "10.128.0.2",
                 "ipProtocol": "tcp",
                 "loadBalancerType": "globalL7ilb",
                 "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
@@ -1926,6 +2248,393 @@ X-Xss-Protection: 0
           }
         }
       },
+      "ttl": 300,
+      "type": "A"
+    }
+  ]
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "additions": [
+    {
+      "kind": "dns#resourceRecordSet",
+      "name": "cnrm-dns-example-${uniqueId}.com.",
+      "routingPolicy": {
+        "kind": "dns#rRSetRoutingPolicy",
+        "primaryBackup": {
+          "backupGeoTargets": {
+            "enableFencing": false,
+            "items": [
+              {
+                "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
+                "location": "us-central1",
+                "rrdatas": [
+                  "1.2.3.6",
+                  "1.2.3.7"
+                ],
+                "signatureRrdatas": []
+              },
+              {
+                "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
+                "location": "us-west1",
+                "rrdatas": [
+                  "2.3.4.7",
+                  "2.3.4.8"
+                ],
+                "signatureRrdatas": []
+              }
+            ],
+            "kind": "dns#rRSetRoutingPolicyGeoPolicy"
+          },
+          "kind": "dns#rRSetRoutingPolicyPrimaryBackupPolicy",
+          "primaryTargets": {
+            "externalEndpoints": [],
+            "internalLoadBalancers": [
+              {
+                "ipAddress": "10.128.0.2",
+                "ipProtocol": "tcp",
+                "kind": "dns#rRSetRoutingPolicyLoadBalancerTarget",
+                "loadBalancerType": "globalL7ilb",
+                "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
+                "port": "80",
+                "project": "${projectId}"
+              }
+            ]
+          },
+          "trickleTraffic": 0
+        }
+      },
+      "rrdatas": [],
+      "signatureRrdatas": [],
+      "ttl": 300,
+      "type": "A"
+    }
+  ],
+  "deletions": [
+    {
+      "kind": "dns#resourceRecordSet",
+      "name": "cnrm-dns-example-${uniqueId}.com.",
+      "routingPolicy": {
+        "kind": "dns#rRSetRoutingPolicy",
+        "primaryBackup": {
+          "backupGeoTargets": {
+            "enableFencing": false,
+            "items": [
+              {
+                "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
+                "location": "us-central1",
+                "rrdatas": [
+                  "1.2.3.4",
+                  "1.2.3.5"
+                ],
+                "signatureRrdatas": []
+              },
+              {
+                "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
+                "location": "us-west1",
+                "rrdatas": [
+                  "2.3.4.5",
+                  "2.3.4.6"
+                ],
+                "signatureRrdatas": []
+              }
+            ],
+            "kind": "dns#rRSetRoutingPolicyGeoPolicy"
+          },
+          "kind": "dns#rRSetRoutingPolicyPrimaryBackupPolicy",
+          "primaryTargets": {
+            "externalEndpoints": [],
+            "internalLoadBalancers": [
+              {
+                "ipAddress": "10.128.0.2",
+                "ipProtocol": "tcp",
+                "kind": "dns#rRSetRoutingPolicyLoadBalancerTarget",
+                "loadBalancerType": "globalL7ilb",
+                "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
+                "port": "80",
+                "project": "${projectId}"
+              }
+            ]
+          },
+          "trickleTraffic": 0
+        }
+      },
+      "rrdatas": [],
+      "signatureRrdatas": [],
+      "ttl": 300,
+      "type": "A"
+    }
+  ],
+  "id": "000000000000000000000",
+  "kind": "dns#change",
+  "startTime": "2024-04-01T12:34:56.123456Z",
+  "status": "pending"
+}
+
+---
+
+GET https://dns.googleapis.com/dns/v1/projects/${projectId}/managedZones/dnsmanagedzone-${uniqueId}/changes/${changeId}?alt=json&prettyPrint=false
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "additions": [
+    {
+      "kind": "dns#resourceRecordSet",
+      "name": "cnrm-dns-example-${uniqueId}.com.",
+      "routingPolicy": {
+        "kind": "dns#rRSetRoutingPolicy",
+        "primaryBackup": {
+          "backupGeoTargets": {
+            "enableFencing": false,
+            "items": [
+              {
+                "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
+                "location": "us-central1",
+                "rrdatas": [
+                  "1.2.3.6",
+                  "1.2.3.7"
+                ],
+                "signatureRrdatas": []
+              },
+              {
+                "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
+                "location": "us-west1",
+                "rrdatas": [
+                  "2.3.4.7",
+                  "2.3.4.8"
+                ],
+                "signatureRrdatas": []
+              }
+            ],
+            "kind": "dns#rRSetRoutingPolicyGeoPolicy"
+          },
+          "kind": "dns#rRSetRoutingPolicyPrimaryBackupPolicy",
+          "primaryTargets": {
+            "externalEndpoints": [],
+            "internalLoadBalancers": [
+              {
+                "ipAddress": "10.128.0.2",
+                "ipProtocol": "tcp",
+                "kind": "dns#rRSetRoutingPolicyLoadBalancerTarget",
+                "loadBalancerType": "globalL7ilb",
+                "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
+                "port": "80",
+                "project": "${projectId}"
+              }
+            ]
+          },
+          "trickleTraffic": 0
+        }
+      },
+      "rrdatas": [],
+      "signatureRrdatas": [],
+      "ttl": 300,
+      "type": "A"
+    }
+  ],
+  "deletions": [
+    {
+      "kind": "dns#resourceRecordSet",
+      "name": "cnrm-dns-example-${uniqueId}.com.",
+      "routingPolicy": {
+        "kind": "dns#rRSetRoutingPolicy",
+        "primaryBackup": {
+          "backupGeoTargets": {
+            "enableFencing": false,
+            "items": [
+              {
+                "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
+                "location": "us-central1",
+                "rrdatas": [
+                  "1.2.3.4",
+                  "1.2.3.5"
+                ],
+                "signatureRrdatas": []
+              },
+              {
+                "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
+                "location": "us-west1",
+                "rrdatas": [
+                  "2.3.4.5",
+                  "2.3.4.6"
+                ],
+                "signatureRrdatas": []
+              }
+            ],
+            "kind": "dns#rRSetRoutingPolicyGeoPolicy"
+          },
+          "kind": "dns#rRSetRoutingPolicyPrimaryBackupPolicy",
+          "primaryTargets": {
+            "externalEndpoints": [],
+            "internalLoadBalancers": [
+              {
+                "ipAddress": "10.128.0.2",
+                "ipProtocol": "tcp",
+                "kind": "dns#rRSetRoutingPolicyLoadBalancerTarget",
+                "loadBalancerType": "globalL7ilb",
+                "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
+                "port": "80",
+                "project": "${projectId}"
+              }
+            ]
+          },
+          "trickleTraffic": 0
+        }
+      },
+      "rrdatas": [],
+      "signatureRrdatas": [],
+      "ttl": 300,
+      "type": "A"
+    }
+  ],
+  "id": "000000000000000000000",
+  "kind": "dns#change",
+  "startTime": "2024-04-01T12:34:56.123456Z",
+  "status": "pending"
+}
+
+---
+
+GET https://dns.googleapis.com/dns/v1/projects/${projectId}/managedZones/dnsmanagedzone-${uniqueId}/changes/${changeId}?alt=json&prettyPrint=false
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "additions": [
+    {
+      "kind": "dns#resourceRecordSet",
+      "name": "cnrm-dns-example-${uniqueId}.com.",
+      "routingPolicy": {
+        "kind": "dns#rRSetRoutingPolicy",
+        "primaryBackup": {
+          "backupGeoTargets": {
+            "enableFencing": false,
+            "items": [
+              {
+                "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
+                "location": "us-central1",
+                "rrdatas": [
+                  "1.2.3.6",
+                  "1.2.3.7"
+                ],
+                "signatureRrdatas": []
+              },
+              {
+                "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
+                "location": "us-west1",
+                "rrdatas": [
+                  "2.3.4.7",
+                  "2.3.4.8"
+                ],
+                "signatureRrdatas": []
+              }
+            ],
+            "kind": "dns#rRSetRoutingPolicyGeoPolicy"
+          },
+          "kind": "dns#rRSetRoutingPolicyPrimaryBackupPolicy",
+          "primaryTargets": {
+            "externalEndpoints": [],
+            "internalLoadBalancers": [
+              {
+                "ipAddress": "10.128.0.2",
+                "ipProtocol": "tcp",
+                "kind": "dns#rRSetRoutingPolicyLoadBalancerTarget",
+                "loadBalancerType": "globalL7ilb",
+                "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
+                "port": "80",
+                "project": "${projectId}"
+              }
+            ]
+          },
+          "trickleTraffic": 0
+        }
+      },
+      "rrdatas": [],
+      "signatureRrdatas": [],
+      "ttl": 300,
+      "type": "A"
+    }
+  ],
+  "deletions": [
+    {
+      "kind": "dns#resourceRecordSet",
+      "name": "cnrm-dns-example-${uniqueId}.com.",
+      "routingPolicy": {
+        "kind": "dns#rRSetRoutingPolicy",
+        "primaryBackup": {
+          "backupGeoTargets": {
+            "enableFencing": false,
+            "items": [
+              {
+                "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
+                "location": "us-central1",
+                "rrdatas": [
+                  "1.2.3.4",
+                  "1.2.3.5"
+                ],
+                "signatureRrdatas": []
+              },
+              {
+                "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
+                "location": "us-west1",
+                "rrdatas": [
+                  "2.3.4.5",
+                  "2.3.4.6"
+                ],
+                "signatureRrdatas": []
+              }
+            ],
+            "kind": "dns#rRSetRoutingPolicyGeoPolicy"
+          },
+          "kind": "dns#rRSetRoutingPolicyPrimaryBackupPolicy",
+          "primaryTargets": {
+            "externalEndpoints": [],
+            "internalLoadBalancers": [
+              {
+                "ipAddress": "10.128.0.2",
+                "ipProtocol": "tcp",
+                "kind": "dns#rRSetRoutingPolicyLoadBalancerTarget",
+                "loadBalancerType": "globalL7ilb",
+                "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
+                "port": "80",
+                "project": "${projectId}"
+              }
+            ]
+          },
+          "trickleTraffic": 0
+        }
+      },
+      "rrdatas": [],
+      "signatureRrdatas": [],
       "ttl": 300,
       "type": "A"
     }
@@ -1958,39 +2667,52 @@ X-Xss-Protection: 0
       "kind": "dns#resourceRecordSet",
       "name": "cnrm-dns-example-${uniqueId}.com.",
       "routingPolicy": {
+        "kind": "dns#rRSetRoutingPolicy",
         "primaryBackup": {
           "backupGeoTargets": {
+            "enableFencing": false,
             "items": [
               {
+                "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
                 "location": "us-central1",
                 "rrdatas": [
-                  "1.2.3.4",
-                  "1.2.3.5"
-                ]
+                  "1.2.3.6",
+                  "1.2.3.7"
+                ],
+                "signatureRrdatas": []
               },
               {
+                "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
                 "location": "us-west1",
                 "rrdatas": [
-                  "2.3.4.5",
-                  "2.3.4.6"
-                ]
+                  "2.3.4.7",
+                  "2.3.4.8"
+                ],
+                "signatureRrdatas": []
               }
-            ]
+            ],
+            "kind": "dns#rRSetRoutingPolicyGeoPolicy"
           },
+          "kind": "dns#rRSetRoutingPolicyPrimaryBackupPolicy",
           "primaryTargets": {
+            "externalEndpoints": [],
             "internalLoadBalancers": [
               {
-                "ipAddress": "8.8.8.8",
+                "ipAddress": "10.128.0.2",
                 "ipProtocol": "tcp",
+                "kind": "dns#rRSetRoutingPolicyLoadBalancerTarget",
                 "loadBalancerType": "globalL7ilb",
                 "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
                 "port": "80",
                 "project": "${projectId}"
               }
             ]
-          }
+          },
+          "trickleTraffic": 0
         }
       },
+      "rrdatas": [],
+      "signatureRrdatas": [],
       "ttl": 300,
       "type": "A"
     }
@@ -1999,12 +2721,13 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: DELETE
 POST https://dns.googleapis.com/dns/v1/projects/${projectId}/managedZones/dnsmanagedzone-${uniqueId}/changes?alt=json&prettyPrint=false
 Content-Type: application/json
 User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
 {
-  "additions": [
+  "deletions": [
     {
       "name": "cnrm-dns-example-${uniqueId}.com.",
       "routingPolicy": {
@@ -2030,48 +2753,7 @@ User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/Goog
           "primaryTargets": {
             "internalLoadBalancers": [
               {
-                "ipAddress": "8.8.8.8",
-                "ipProtocol": "tcp",
-                "loadBalancerType": "globalL7ilb",
-                "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
-                "port": "80",
-                "project": "${projectId}"
-              }
-            ]
-          }
-        }
-      },
-      "ttl": 300,
-      "type": "A"
-    }
-  ],
-  "deletions": [
-    {
-      "name": "cnrm-dns-example-${uniqueId}.com.",
-      "routingPolicy": {
-        "primaryBackup": {
-          "backupGeoTargets": {
-            "items": [
-              {
-                "location": "us-central1",
-                "rrdatas": [
-                  "1.2.3.4",
-                  "1.2.3.5"
-                ]
-              },
-              {
-                "location": "us-west1",
-                "rrdatas": [
-                  "2.3.4.5",
-                  "2.3.4.6"
-                ]
-              }
-            ]
-          },
-          "primaryTargets": {
-            "internalLoadBalancers": [
-              {
-                "ipAddress": "8.8.8.8",
+                "ipAddress": "10.128.0.2",
                 "ipProtocol": "tcp",
                 "loadBalancerType": "globalL7ilb",
                 "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
@@ -2099,357 +2781,58 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "additions": [
-    {
-      "name": "cnrm-dns-example-${uniqueId}.com.",
-      "routingPolicy": {
-        "primaryBackup": {
-          "backupGeoTargets": {
-            "items": [
-              {
-                "location": "us-central1",
-                "rrdatas": [
-                  "1.2.3.6",
-                  "1.2.3.7"
-                ]
-              },
-              {
-                "location": "us-west1",
-                "rrdatas": [
-                  "2.3.4.7",
-                  "2.3.4.8"
-                ]
-              }
-            ]
-          },
-          "primaryTargets": {
-            "internalLoadBalancers": [
-              {
-                "ipAddress": "8.8.8.8",
-                "ipProtocol": "tcp",
-                "loadBalancerType": "globalL7ilb",
-                "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
-                "port": "80",
-                "project": "${projectId}"
-              }
-            ]
-          }
-        }
-      },
-      "ttl": 300,
-      "type": "A"
-    }
-  ],
+  "additions": [],
   "deletions": [
-    {
-      "name": "cnrm-dns-example-${uniqueId}.com.",
-      "routingPolicy": {
-        "primaryBackup": {
-          "backupGeoTargets": {
-            "items": [
-              {
-                "location": "us-central1",
-                "rrdatas": [
-                  "1.2.3.4",
-                  "1.2.3.5"
-                ]
-              },
-              {
-                "location": "us-west1",
-                "rrdatas": [
-                  "2.3.4.5",
-                  "2.3.4.6"
-                ]
-              }
-            ]
-          },
-          "primaryTargets": {
-            "internalLoadBalancers": [
-              {
-                "ipAddress": "8.8.8.8",
-                "ipProtocol": "tcp",
-                "loadBalancerType": "globalL7ilb",
-                "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
-                "port": "80",
-                "project": "${projectId}"
-              }
-            ]
-          }
-        }
-      },
-      "ttl": 300,
-      "type": "A"
-    }
-  ],
-  "id": "000000000000000000000",
-  "kind": "dns#change",
-  "startTime": "2024-04-01T12:34:56.123456Z",
-  "status": "done"
-}
-
----
-
-GET https://dns.googleapis.com/dns/v1/projects/${projectId}/managedZones/dnsmanagedzone-${uniqueId}/changes/${changeId}?alt=json&prettyPrint=false
-User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
-
-200 OK
-Content-Type: application/json; charset=UTF-8
-Server: ESF
-Vary: Origin
-Vary: X-Origin
-Vary: Referer
-X-Content-Type-Options: nosniff
-X-Frame-Options: SAMEORIGIN
-X-Xss-Protection: 0
-
-{
-  "additions": [
-    {
-      "name": "cnrm-dns-example-${uniqueId}.com.",
-      "routingPolicy": {
-        "primaryBackup": {
-          "backupGeoTargets": {
-            "items": [
-              {
-                "location": "us-central1",
-                "rrdatas": [
-                  "1.2.3.6",
-                  "1.2.3.7"
-                ]
-              },
-              {
-                "location": "us-west1",
-                "rrdatas": [
-                  "2.3.4.7",
-                  "2.3.4.8"
-                ]
-              }
-            ]
-          },
-          "primaryTargets": {
-            "internalLoadBalancers": [
-              {
-                "ipAddress": "8.8.8.8",
-                "ipProtocol": "tcp",
-                "loadBalancerType": "globalL7ilb",
-                "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
-                "port": "80",
-                "project": "${projectId}"
-              }
-            ]
-          }
-        }
-      },
-      "ttl": 300,
-      "type": "A"
-    }
-  ],
-  "deletions": [
-    {
-      "name": "cnrm-dns-example-${uniqueId}.com.",
-      "routingPolicy": {
-        "primaryBackup": {
-          "backupGeoTargets": {
-            "items": [
-              {
-                "location": "us-central1",
-                "rrdatas": [
-                  "1.2.3.4",
-                  "1.2.3.5"
-                ]
-              },
-              {
-                "location": "us-west1",
-                "rrdatas": [
-                  "2.3.4.5",
-                  "2.3.4.6"
-                ]
-              }
-            ]
-          },
-          "primaryTargets": {
-            "internalLoadBalancers": [
-              {
-                "ipAddress": "8.8.8.8",
-                "ipProtocol": "tcp",
-                "loadBalancerType": "globalL7ilb",
-                "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
-                "port": "80",
-                "project": "${projectId}"
-              }
-            ]
-          }
-        }
-      },
-      "ttl": 300,
-      "type": "A"
-    }
-  ],
-  "id": "000000000000000000000",
-  "kind": "dns#change",
-  "startTime": "2024-04-01T12:34:56.123456Z",
-  "status": "done"
-}
-
----
-
-GET https://dns.googleapis.com/dns/v1/projects/${projectId}/managedZones/dnsmanagedzone-${uniqueId}/rrsets?alt=json&name=cnrm-dns-example-${uniqueId}.com.&prettyPrint=false&type=A
-User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
-
-200 OK
-Content-Type: application/json; charset=UTF-8
-Server: ESF
-Vary: Origin
-Vary: X-Origin
-Vary: Referer
-X-Content-Type-Options: nosniff
-X-Frame-Options: SAMEORIGIN
-X-Xss-Protection: 0
-
-{
-  "kind": "dns#resourceRecordSetsListResponse",
-  "rrsets": [
     {
       "kind": "dns#resourceRecordSet",
       "name": "cnrm-dns-example-${uniqueId}.com.",
       "routingPolicy": {
+        "kind": "dns#rRSetRoutingPolicy",
         "primaryBackup": {
           "backupGeoTargets": {
+            "enableFencing": false,
             "items": [
               {
+                "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
                 "location": "us-central1",
                 "rrdatas": [
                   "1.2.3.6",
                   "1.2.3.7"
-                ]
+                ],
+                "signatureRrdatas": []
               },
               {
+                "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
                 "location": "us-west1",
                 "rrdatas": [
                   "2.3.4.7",
                   "2.3.4.8"
-                ]
+                ],
+                "signatureRrdatas": []
               }
-            ]
+            ],
+            "kind": "dns#rRSetRoutingPolicyGeoPolicy"
           },
+          "kind": "dns#rRSetRoutingPolicyPrimaryBackupPolicy",
           "primaryTargets": {
+            "externalEndpoints": [],
             "internalLoadBalancers": [
               {
-                "ipAddress": "8.8.8.8",
+                "ipAddress": "10.128.0.2",
                 "ipProtocol": "tcp",
+                "kind": "dns#rRSetRoutingPolicyLoadBalancerTarget",
                 "loadBalancerType": "globalL7ilb",
                 "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
                 "port": "80",
                 "project": "${projectId}"
               }
             ]
-          }
-        }
-      },
-      "ttl": 300,
-      "type": "A"
-    }
-  ]
-}
-
----
-
-POST https://dns.googleapis.com/dns/v1/projects/${projectId}/managedZones/dnsmanagedzone-${uniqueId}/changes?alt=json&prettyPrint=false
-Content-Type: application/json
-User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
-
-{
-  "deletions": [
-    {
-      "name": "cnrm-dns-example-${uniqueId}.com.",
-      "routingPolicy": {
-        "primaryBackup": {
-          "backupGeoTargets": {
-            "items": [
-              {
-                "location": "us-central1",
-                "rrdatas": [
-                  "1.2.3.6",
-                  "1.2.3.7"
-                ]
-              },
-              {
-                "location": "us-west1",
-                "rrdatas": [
-                  "2.3.4.7",
-                  "2.3.4.8"
-                ]
-              }
-            ]
           },
-          "primaryTargets": {
-            "internalLoadBalancers": [
-              {
-                "ipAddress": "8.8.8.8",
-                "ipProtocol": "tcp",
-                "loadBalancerType": "globalL7ilb",
-                "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
-                "port": "80",
-                "project": "${projectId}"
-              }
-            ]
-          }
+          "trickleTraffic": 0
         }
       },
-      "ttl": 300,
-      "type": "A"
-    }
-  ]
-}
-
-200 OK
-Content-Type: application/json; charset=UTF-8
-Server: ESF
-Vary: Origin
-Vary: X-Origin
-Vary: Referer
-X-Content-Type-Options: nosniff
-X-Frame-Options: SAMEORIGIN
-X-Xss-Protection: 0
-
-{
-  "deletions": [
-    {
-      "name": "cnrm-dns-example-${uniqueId}.com.",
-      "routingPolicy": {
-        "primaryBackup": {
-          "backupGeoTargets": {
-            "items": [
-              {
-                "location": "us-central1",
-                "rrdatas": [
-                  "1.2.3.6",
-                  "1.2.3.7"
-                ]
-              },
-              {
-                "location": "us-west1",
-                "rrdatas": [
-                  "2.3.4.7",
-                  "2.3.4.8"
-                ]
-              }
-            ]
-          },
-          "primaryTargets": {
-            "internalLoadBalancers": [
-              {
-                "ipAddress": "8.8.8.8",
-                "ipProtocol": "tcp",
-                "loadBalancerType": "globalL7ilb",
-                "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
-                "port": "80",
-                "project": "${projectId}"
-              }
-            ]
-          }
-        }
-      },
+      "rrdatas": [],
+      "signatureRrdatas": [],
       "ttl": 300,
       "type": "A"
     }
@@ -2457,7 +2840,7 @@ X-Xss-Protection: 0
   "id": "000000000000000000000",
   "kind": "dns#change",
   "startTime": "2024-04-01T12:34:56.123456Z",
-  "status": "done"
+  "status": "pending"
 }
 
 ---
@@ -2476,43 +2859,136 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
+  "additions": [],
   "deletions": [
     {
+      "kind": "dns#resourceRecordSet",
       "name": "cnrm-dns-example-${uniqueId}.com.",
       "routingPolicy": {
+        "kind": "dns#rRSetRoutingPolicy",
         "primaryBackup": {
           "backupGeoTargets": {
+            "enableFencing": false,
             "items": [
               {
+                "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
                 "location": "us-central1",
                 "rrdatas": [
                   "1.2.3.6",
                   "1.2.3.7"
-                ]
+                ],
+                "signatureRrdatas": []
               },
               {
+                "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
                 "location": "us-west1",
                 "rrdatas": [
                   "2.3.4.7",
                   "2.3.4.8"
-                ]
+                ],
+                "signatureRrdatas": []
               }
-            ]
+            ],
+            "kind": "dns#rRSetRoutingPolicyGeoPolicy"
           },
+          "kind": "dns#rRSetRoutingPolicyPrimaryBackupPolicy",
           "primaryTargets": {
+            "externalEndpoints": [],
             "internalLoadBalancers": [
               {
-                "ipAddress": "8.8.8.8",
+                "ipAddress": "10.128.0.2",
                 "ipProtocol": "tcp",
+                "kind": "dns#rRSetRoutingPolicyLoadBalancerTarget",
                 "loadBalancerType": "globalL7ilb",
                 "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
                 "port": "80",
                 "project": "${projectId}"
               }
             ]
-          }
+          },
+          "trickleTraffic": 0
         }
       },
+      "rrdatas": [],
+      "signatureRrdatas": [],
+      "ttl": 300,
+      "type": "A"
+    }
+  ],
+  "id": "000000000000000000000",
+  "kind": "dns#change",
+  "startTime": "2024-04-01T12:34:56.123456Z",
+  "status": "pending"
+}
+
+---
+
+GET https://dns.googleapis.com/dns/v1/projects/${projectId}/managedZones/dnsmanagedzone-${uniqueId}/changes/${changeId}?alt=json&prettyPrint=false
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "additions": [],
+  "deletions": [
+    {
+      "kind": "dns#resourceRecordSet",
+      "name": "cnrm-dns-example-${uniqueId}.com.",
+      "routingPolicy": {
+        "kind": "dns#rRSetRoutingPolicy",
+        "primaryBackup": {
+          "backupGeoTargets": {
+            "enableFencing": false,
+            "items": [
+              {
+                "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
+                "location": "us-central1",
+                "rrdatas": [
+                  "1.2.3.6",
+                  "1.2.3.7"
+                ],
+                "signatureRrdatas": []
+              },
+              {
+                "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
+                "location": "us-west1",
+                "rrdatas": [
+                  "2.3.4.7",
+                  "2.3.4.8"
+                ],
+                "signatureRrdatas": []
+              }
+            ],
+            "kind": "dns#rRSetRoutingPolicyGeoPolicy"
+          },
+          "kind": "dns#rRSetRoutingPolicyPrimaryBackupPolicy",
+          "primaryTargets": {
+            "externalEndpoints": [],
+            "internalLoadBalancers": [
+              {
+                "ipAddress": "10.128.0.2",
+                "ipProtocol": "tcp",
+                "kind": "dns#rRSetRoutingPolicyLoadBalancerTarget",
+                "loadBalancerType": "globalL7ilb",
+                "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
+                "port": "80",
+                "project": "${projectId}"
+              }
+            ]
+          },
+          "trickleTraffic": 0
+        }
+      },
+      "rrdatas": [],
+      "signatureRrdatas": [],
       "ttl": 300,
       "type": "A"
     }
@@ -2560,8 +3036,11 @@ X-Xss-Protection: 0
     "ns-cloud-a4.googledomains.com."
   ],
   "privateVisibilityConfig": {
+    "gkeClusters": [],
+    "kind": "dns#managedZonePrivateVisibilityConfig",
     "networks": [
       {
+        "kind": "dns#managedZonePrivateVisibilityConfigNetwork",
         "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}"
       }
     ]
@@ -2606,7 +3085,9 @@ X-Xss-Protection: 0
 {
   "IPAddress": "8.8.8.8",
   "IPProtocol": "TCP",
+  "attachedExtensions": [],
   "creationTimestamp": "2024-04-01T12:34:56.123456Z",
+  "description": "",
   "fingerprint": "abcdef0123A=",
   "id": "000000000000000000000",
   "kind": "compute#forwardingRule",
@@ -2621,8 +3102,9 @@ X-Xss-Protection: 0
   "networkTier": "PREMIUM",
   "portRange": "80-80",
   "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/forwardingRules/${forwardingRuleID}",
+  "selfLinkWithId": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/forwardingRules/${forwardingRuleID}",
   "subnetwork": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}",
-  "target": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/targetHttpProxies/computetargethttpproxy-${uniqueId}"
+  "target": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/targetHttpProxies/${targetHttpProxyID}"
 }
 
 ---
@@ -2689,7 +3171,7 @@ X-Xss-Protection: 0
 
 ---
 
-GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/targetHttpProxies/computetargethttpproxy-${uniqueId}?alt=json
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/targetHttpProxies/${targetHttpProxyID}?alt=json
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
@@ -2705,16 +3187,17 @@ X-Xss-Protection: 0
 
 {
   "creationTimestamp": "2024-04-01T12:34:56.123456Z",
+  "fingerprint": "abcdef0123A=",
   "id": "000000000000000000000",
   "kind": "compute#targetHttpProxy",
-  "name": "computetargethttpproxy-${uniqueId}",
-  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/targetHttpProxies/computetargethttpproxy-${uniqueId}",
-  "urlMap": "projects/${projectId}/global/urlMaps/computeurlmap-${uniqueId}"
+  "name": "${targetHttpProxyID}",
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/targetHttpProxies/${targetHttpProxyID}",
+  "urlMap": "https://www.googleapis.com/compute/beta/projects/${projectId}/global/urlMaps/${urlMapID}"
 }
 
 ---
 
-DELETE https://compute.googleapis.com/compute/v1/projects/${projectId}/global/targetHttpProxies/computetargethttpproxy-${uniqueId}?alt=json
+DELETE https://compute.googleapis.com/compute/v1/projects/${projectId}/global/targetHttpProxies/${targetHttpProxyID}?alt=json
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
@@ -2733,10 +3216,45 @@ X-Xss-Protection: 0
   "insertTime": "2024-04-01T12:34:56.123456Z",
   "kind": "compute#operation",
   "name": "${operationID}",
+  "operationType": "delete",
   "progress": 0,
   "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}",
   "startTime": "2024-04-01T12:34:56.123456Z",
-  "status": "DONE"
+  "status": "RUNNING",
+  "targetId": "${targetHttpProxyID}",
+  "targetLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/targetHttpProxies/${targetHttpProxyID}",
+  "user": "user@example.com"
+}
+
+---
+
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}?alt=json&prettyPrint=false
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "endTime": "2024-04-01T12:34:56.123456Z",
+  "id": "000000000000000000000",
+  "insertTime": "2024-04-01T12:34:56.123456Z",
+  "kind": "compute#operation",
+  "name": "${operationID}",
+  "operationType": "delete",
+  "progress": 100,
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}",
+  "startTime": "2024-04-01T12:34:56.123456Z",
+  "status": "DONE",
+  "targetId": "${targetHttpProxyID}",
+  "targetLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/targetHttpProxies/${targetHttpProxyID}",
+  "user": "user@example.com"
 }
 
 ---
@@ -2758,10 +3276,11 @@ X-Xss-Protection: 0
 {
   "creationTimestamp": "2024-04-01T12:34:56.123456Z",
   "defaultService": "https://www.googleapis.com/compute/beta/projects/${projectId}/global/backendServices/${backendServiceID}",
+  "fingerprint": "abcdef0123A=",
   "id": "000000000000000000000",
   "kind": "compute#urlMap",
-  "name": "computeurlmap-${uniqueId}",
-  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/urlMaps/computeurlmap-${uniqueId}"
+  "name": "${urlMapID}",
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/urlMaps/${urlMapID}"
 }
 
 ---
@@ -2785,10 +3304,45 @@ X-Xss-Protection: 0
   "insertTime": "2024-04-01T12:34:56.123456Z",
   "kind": "compute#operation",
   "name": "${operationID}",
+  "operationType": "delete",
   "progress": 0,
   "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}",
   "startTime": "2024-04-01T12:34:56.123456Z",
-  "status": "DONE"
+  "status": "RUNNING",
+  "targetId": "${urlMapID}",
+  "targetLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/urlMaps/${urlMapID}",
+  "user": "user@example.com"
+}
+
+---
+
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}?alt=json&prettyPrint=false
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "endTime": "2024-04-01T12:34:56.123456Z",
+  "id": "000000000000000000000",
+  "insertTime": "2024-04-01T12:34:56.123456Z",
+  "kind": "compute#operation",
+  "name": "${operationID}",
+  "operationType": "delete",
+  "progress": 100,
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}",
+  "startTime": "2024-04-01T12:34:56.123456Z",
+  "status": "DONE",
+  "targetId": "${urlMapID}",
+  "targetLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/urlMaps/${urlMapID}",
+  "user": "user@example.com"
 }
 
 ---
@@ -2921,6 +3475,7 @@ X-Xss-Protection: 0
 
 {
   "creationTimestamp": "2024-04-01T12:34:56.123456Z",
+  "description": "",
   "fingerprint": "abcdef0123A=",
   "id": "000000000000000000000",
   "kind": "compute#instanceGroup",
@@ -2952,7 +3507,6 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "id": "000000000000000000000",
   "kind": "compute#instanceGroupsListInstances"
 }
 
@@ -2976,7 +3530,7 @@ X-Xss-Protection: 0
   "insertTime": "2024-04-01T12:34:56.123456Z",
   "kind": "compute#operation",
   "name": "${operationID}",
-  "operationType": "delete",
+  "operationType": "compute.instanceGroups.delete",
   "progress": 0,
   "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/operations/${operationID}",
   "startTime": "2024-04-01T12:34:56.123456Z",
@@ -3008,7 +3562,7 @@ X-Xss-Protection: 0
   "insertTime": "2024-04-01T12:34:56.123456Z",
   "kind": "compute#operation",
   "name": "${operationID}",
-  "operationType": "delete",
+  "operationType": "compute.instanceGroups.delete",
   "progress": 100,
   "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/operations/${operationID}",
   "startTime": "2024-04-01T12:34:56.123456Z",
@@ -3149,7 +3703,7 @@ X-Xss-Protection: 0
   "region": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1",
   "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/addresses/${addressID}",
   "status": "RESERVED",
-  "subnetwork": "projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}"
+  "subnetwork": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}"
 }
 
 ---
@@ -3233,6 +3787,7 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
+  "allowSubnetCidrRoutesOverlap": false,
   "creationTimestamp": "2024-04-01T12:34:56.123456Z",
   "fingerprint": "abcdef0123A=",
   "gatewayAddress": "10.0.0.1",
@@ -3247,7 +3802,6 @@ X-Xss-Protection: 0
   "region": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1",
   "role": "ACTIVE",
   "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}",
-  "stackType": "IPV4_ONLY",
   "state": "READY"
 }
 
@@ -3332,7 +3886,9 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
+  "allowSubnetCidrRoutesOverlap": false,
   "creationTimestamp": "2024-04-01T12:34:56.123456Z",
+  "enableFlowLogs": false,
   "fingerprint": "abcdef0123A=",
   "gatewayAddress": "10.0.0.1",
   "id": "000000000000000000000",
@@ -3348,8 +3904,7 @@ X-Xss-Protection: 0
   "purpose": "PRIVATE",
   "region": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1",
   "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}",
-  "stackType": "IPV4_ONLY",
-  "state": "READY"
+  "stackType": "IPV4_ONLY"
 }
 
 ---
@@ -3433,7 +3988,7 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "autoCreateSubnetworks": true,
+  "autoCreateSubnetworks": false,
   "creationTimestamp": "2024-04-01T12:34:56.123456Z",
   "description": "A test network for dns E2E",
   "id": "000000000000000000000",
@@ -3441,50 +3996,7 @@ X-Xss-Protection: 0
   "name": "${networkID}",
   "networkFirewallPolicyEnforcementOrder": "AFTER_CLASSIC_FIREWALL",
   "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
-  "selfLinkWithId": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
-  "subnetworks": [
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/africa-south1/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/asia-east1/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/asia-east2/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/asia-northeast1/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/asia-northeast2/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/asia-northeast3/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/asia-south1/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/asia-south2/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/asia-southeast1/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/asia-southeast2/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/australia-southeast1/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/australia-southeast2/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/europe-central2/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/europe-north1/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/europe-north2/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/europe-southwest1/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/europe-west1/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/europe-west10/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/europe-west12/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/europe-west2/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/europe-west3/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/europe-west4/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/europe-west6/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/europe-west8/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/europe-west9/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/me-central1/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/me-west1/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/northamerica-northeast1/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/northamerica-northeast2/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/northamerica-south1/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/southamerica-east1/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/southamerica-west1/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-east1/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-east4/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-east5/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-south1/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-west1/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-west2/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-west3/subnetworks/${networkID}",
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-west4/subnetworks/${networkID}"
-  ]
+  "selfLinkWithId": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}"
 }
 
 ---

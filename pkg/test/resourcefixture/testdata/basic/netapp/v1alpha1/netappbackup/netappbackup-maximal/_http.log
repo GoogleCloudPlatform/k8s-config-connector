@@ -1,0 +1,1178 @@
+# Phase: CREATE
+GET https://netapp.googleapis.com/v1/projects/${projectId}/locations/us-central1/backupVaults/netappbackup-dep-vault-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FbackupVaults%2Fnetappbackup-dep-vault-${uniqueId}
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "Resource 'projects/${projectId}/locations/us-central1/backupVaults/netappbackup-dep-vault-${uniqueId}' was not found",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://netapp.googleapis.com/v1/projects/${projectId}/locations/us-central1/backupVaults?%24alt=json%3Benum-encoding%3Dint&backupVaultId=netappbackup-dep-vault-${uniqueId}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fus-central1
+
+{}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": false,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.netapp.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
+    "target": "projects/${projectId}/locations/us-central1/backupVaults/netappbackup-dep-vault-${uniqueId}",
+    "verb": "create"
+  },
+  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}"
+}
+
+---
+
+GET https://netapp.googleapis.com/v1/projects/${projectId}/locations/us-central1/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.netapp.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
+    "target": "projects/${projectId}/locations/us-central1/backupVaults/netappbackup-dep-vault-${uniqueId}",
+    "verb": "create"
+  },
+  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.cloud.netapp.v1.BackupVault",
+    "backupRetentionPolicy": {},
+    "backupVaultType": "IN_REGION",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "name": "projects/${projectId}/locations/us-central1/backupVaults/netappbackup-dep-vault-${uniqueId}",
+    "state": "READY"
+  }
+}
+
+---
+
+GET https://netapp.googleapis.com/v1/projects/${projectId}/locations/us-central1/backupVaults/netappbackup-dep-vault-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FbackupVaults%2Fnetappbackup-dep-vault-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "backupRetentionPolicy": {},
+  "backupVaultType": 1,
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "name": "projects/${projectId}/locations/us-central1/backupVaults/netappbackup-dep-vault-${uniqueId}",
+  "state": 2
+}
+
+---
+
+GET https://netapp.googleapis.com/v1/projects/${projectId}/locations/us-central1/storagePools/netappbackup-dep-pool-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FstoragePools%2Fnetappbackup-dep-pool-${uniqueId}
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "Resource 'projects/${projectId}/locations/us-central1/storagePools/netappbackup-dep-pool-${uniqueId}' was not found",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://netapp.googleapis.com/v1/projects/${projectId}/locations/us-central1/storagePools?%24alt=json%3Benum-encoding%3Dint&storagePoolId=netappbackup-dep-pool-${uniqueId}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fus-central1
+
+{
+  "capacityGib": "2048",
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "network": "projects/${projectId}/global/networks/default",
+  "serviceLevel": 3
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": false,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.netapp.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
+    "target": "projects/${projectId}/locations/us-central1/storagePools/netappbackup-dep-pool-${uniqueId}",
+    "verb": "create"
+  },
+  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}"
+}
+
+---
+
+GET https://netapp.googleapis.com/v1/projects/${projectId}/locations/us-central1/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.netapp.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
+    "target": "projects/${projectId}/locations/us-central1/storagePools/netappbackup-dep-pool-${uniqueId}",
+    "verb": "create"
+  },
+  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.cloud.netapp.v1.StoragePool",
+    "availableThroughputMibps": 32,
+    "capacityGib": "2048",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "encryptionType": "SERVICE_MANAGED",
+    "labels": {
+      "cnrm-test": "true",
+      "managed-by-cnrm": "true"
+    },
+    "mode": "MODE_UNSPECIFIED",
+    "name": "projects/${projectId}/locations/us-central1/storagePools/netappbackup-dep-pool-${uniqueId}",
+    "network": "projects/${projectNumber}/global/networks/default",
+    "qosType": "AUTO",
+    "serviceLevel": "STANDARD",
+    "state": "READY",
+    "totalThroughputMibps": "32",
+    "type": "FILE"
+  }
+}
+
+---
+
+GET https://netapp.googleapis.com/v1/projects/${projectId}/locations/us-central1/volumes/netappbackup-dep-vol-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Fvolumes%2Fnetappbackup-dep-vol-${uniqueId}
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "Resource 'projects/${projectId}/locations/us-central1/volumes/netappbackup-dep-vol-${uniqueId}' was not found",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://netapp.googleapis.com/v1/projects/${projectId}/locations/us-central1/volumes?%24alt=json%3Benum-encoding%3Dint&volumeId=netappbackup-dep-vol-${uniqueId}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fus-central1
+
+{
+  "backupConfig": {
+    "backupVault": "projects/${projectId}/locations/us-central1/backupVaults/netappbackup-dep-vault-${uniqueId}"
+  },
+  "capacityGib": "100",
+  "protocols": [
+    1
+  ],
+  "shareName": "share${uniqueId}",
+  "storagePool": "netappbackup-dep-pool-${uniqueId}"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": false,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.netapp.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
+    "target": "projects/${projectId}/locations/us-central1/volumes/netappbackup-dep-vol-${uniqueId}",
+    "verb": "create"
+  },
+  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}"
+}
+
+---
+
+GET https://netapp.googleapis.com/v1/projects/${projectId}/locations/us-central1/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.netapp.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
+    "target": "projects/${projectId}/locations/us-central1/volumes/netappbackup-dep-vol-${uniqueId}",
+    "verb": "create"
+  },
+  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.cloud.netapp.v1.Volume",
+    "backupConfig": {
+      "backupChainBytes": "0",
+      "backupVault": "projects/${projectId}/locations/us-central1/backupVaults/netappbackup-dep-vault-${uniqueId}"
+    },
+    "capacityGib": "100",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "encryptionType": "SERVICE_MANAGED",
+    "exportPolicy": {},
+    "mountOptions": [
+      {
+        "export": "/share${uniqueId}",
+        "exportFull": "192.168.110.20:/share${uniqueId}",
+        "instructions": "Setting up your instance\nOpen an SSH client and connect to your instance.\nInstall the nfs client on your instance.\nOn Red Hat Enterprise Linux or SuSE Linux instance:\nsudo yum install -y nfs-utils\nOn an Ubuntu or Debian instance:\nsudo apt-get install nfs-common\n\nMounting your volume\nCreate a new directory on your instance, such as \"/share${uniqueId}\":\nsudo mkdir /share${uniqueId}\nMount your volume using the example command below:\nsudo mount -t nfs -o rw,hard,rsize=65536,wsize=65536,vers=3,tcp 192.168.110.20:/share${uniqueId} /share${uniqueId}\nNote. Please use mount options appropriate for your specific workloads when known.",
+        "ipAddress": "192.168.110.20",
+        "protocol": "NFSV3"
+      }
+    ],
+    "name": "projects/${projectId}/locations/us-central1/volumes/netappbackup-dep-vol-${uniqueId}",
+    "network": "projects/${projectNumber}/global/networks/default",
+    "protocols": [
+      "NFSV3"
+    ],
+    "securityStyle": "UNIX",
+    "serviceLevel": "STANDARD",
+    "shareName": "share${uniqueId}",
+    "state": "READY",
+    "stateDetails": "Available for use",
+    "storagePool": "netappbackup-dep-pool-${uniqueId}",
+    "throughputMibps": 1.562,
+    "unixPermissions": "0770"
+  }
+}
+
+---
+
+GET https://netapp.googleapis.com/v1/projects/${projectId}/locations/us-central1/backupVaults/netappbackup-dep-vault-${uniqueId}/backups/netappbackup-maximal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FbackupVaults%2Fnetappbackup-dep-vault-${uniqueId}%2Fbackups%2Fnetappbackup-maximal-${uniqueId}
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "Resource 'projects/${projectId}/locations/us-central1/backupVaults/netappbackup-dep-vault-${uniqueId}/backups/netappbackup-maximal-${uniqueId}' was not found",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://netapp.googleapis.com/v1/projects/${projectId}/locations/us-central1/backupVaults/netappbackup-dep-vault-${uniqueId}/backups?%24alt=json%3Benum-encoding%3Dint&backupId=netappbackup-maximal-${uniqueId}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fus-central1%2FbackupVaults%2Fnetappbackup-dep-vault-${uniqueId}
+
+{
+  "description": "Initial description for maximal NetAppBackup",
+  "labels": {
+    "backup-tier": "standard",
+    "env": "test"
+  },
+  "sourceVolume": "projects/${projectId}/locations/us-central1/volumes/netappbackup-dep-vol-${uniqueId}"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": false,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.netapp.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
+    "target": "projects/${projectId}/locations/us-central1/backupVaults/netappbackup-dep-vault-${uniqueId}/backups/netappbackup-maximal-${uniqueId}",
+    "verb": "create"
+  },
+  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}"
+}
+
+---
+
+GET https://netapp.googleapis.com/v1/projects/${projectId}/locations/us-central1/volumes/netappbackup-dep-vol-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Fvolumes%2Fnetappbackup-dep-vol-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "backupConfig": {
+    "backupChainBytes": "0",
+    "backupVault": "projects/${projectId}/locations/us-central1/backupVaults/netappbackup-dep-vault-${uniqueId}"
+  },
+  "capacityGib": "100",
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "encryptionType": 1,
+  "exportPolicy": {},
+  "mountOptions": [
+    {
+      "export": "/share${uniqueId}",
+      "exportFull": "192.168.110.20:/share${uniqueId}",
+      "instructions": "Setting up your instance\nOpen an SSH client and connect to your instance.\nInstall the nfs client on your instance.\nOn Red Hat Enterprise Linux or SuSE Linux instance:\nsudo yum install -y nfs-utils\nOn an Ubuntu or Debian instance:\nsudo apt-get install nfs-common\n\nMounting your volume\nCreate a new directory on your instance, such as \"/share${uniqueId}\":\nsudo mkdir /share${uniqueId}\nMount your volume using the example command below:\nsudo mount -t nfs -o rw,hard,rsize=65536,wsize=65536,vers=3,tcp 192.168.110.20:/share${uniqueId} /share${uniqueId}\nNote. Please use mount options appropriate for your specific workloads when known.",
+      "ipAddress": "192.168.110.20",
+      "protocol": 1
+    }
+  ],
+  "name": "projects/${projectId}/locations/us-central1/volumes/netappbackup-dep-vol-${uniqueId}",
+  "network": "projects/${projectNumber}/global/networks/default",
+  "protocols": [
+    1
+  ],
+  "securityStyle": 2,
+  "serviceLevel": 3,
+  "shareName": "share${uniqueId}",
+  "state": 1,
+  "stateDetails": "Available for use",
+  "storagePool": "netappbackup-dep-pool-${uniqueId}",
+  "throughputMibps": 1.562,
+  "unixPermissions": "0770"
+}
+
+---
+
+GET https://netapp.googleapis.com/v1/projects/${projectId}/locations/us-central1/backupVaults/netappbackup-dep-vault-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FbackupVaults%2Fnetappbackup-dep-vault-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "backupRetentionPolicy": {},
+  "backupVaultType": 1,
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "name": "projects/${projectId}/locations/us-central1/backupVaults/netappbackup-dep-vault-${uniqueId}",
+  "state": 2
+}
+
+---
+
+GET https://netapp.googleapis.com/v1/projects/${projectId}/locations/us-central1/storagePools/netappbackup-dep-pool-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FstoragePools%2Fnetappbackup-dep-pool-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "availableThroughputMibps": 30.438,
+  "capacityGib": "2048",
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "encryptionType": 1,
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "mode": 0,
+  "name": "projects/${projectId}/locations/us-central1/storagePools/netappbackup-dep-pool-${uniqueId}",
+  "network": "projects/${projectNumber}/global/networks/default",
+  "qosType": 1,
+  "serviceLevel": 3,
+  "state": 1,
+  "totalThroughputMibps": "32",
+  "type": 1,
+  "volumeCapacityGib": "100",
+  "volumeCount": 1
+}
+
+---
+
+GET https://netapp.googleapis.com/v1/projects/${projectId}/locations/us-central1/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.netapp.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
+    "target": "projects/${projectId}/locations/us-central1/backupVaults/netappbackup-dep-vault-${uniqueId}/backups/netappbackup-maximal-${uniqueId}",
+    "verb": "create"
+  },
+  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.cloud.netapp.v1.Backup",
+    "backupRegion": "us-central1",
+    "backupType": "MANUAL",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "description": "Initial description for maximal NetAppBackup",
+    "labels": {
+      "backup-tier": "standard",
+      "env": "test"
+    },
+    "name": "projects/${projectId}/locations/us-central1/backupVaults/netappbackup-dep-vault-${uniqueId}/backups/netappbackup-maximal-${uniqueId}",
+    "sourceSnapshot": "",
+    "sourceVolume": "projects/${projectNumber}/locations/us-central1/volumes/netappbackup-dep-vol-${uniqueId}",
+    "state": "READY",
+    "volumeRegion": "us-central1",
+    "volumeUsageBytes": "339968"
+  }
+}
+
+---
+
+# Phase: UPDATE
+GET https://netapp.googleapis.com/v1/projects/${projectId}/locations/us-central1/backupVaults/netappbackup-dep-vault-${uniqueId}/backups/netappbackup-maximal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FbackupVaults%2Fnetappbackup-dep-vault-${uniqueId}%2Fbackups%2Fnetappbackup-maximal-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "backupRegion": "us-central1",
+  "backupType": 1,
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "description": "Initial description for maximal NetAppBackup",
+  "labels": {
+    "backup-tier": "standard",
+    "env": "test"
+  },
+  "name": "projects/${projectId}/locations/us-central1/backupVaults/netappbackup-dep-vault-${uniqueId}/backups/netappbackup-maximal-${uniqueId}",
+  "sourceSnapshot": "",
+  "sourceVolume": "projects/${projectNumber}/locations/us-central1/volumes/netappbackup-dep-vol-${uniqueId}",
+  "state": 3,
+  "volumeRegion": "us-central1",
+  "volumeUsageBytes": "339968"
+}
+
+---
+
+PATCH https://netapp.googleapis.com/v1/projects/${projectId}/locations/us-central1/backupVaults/netappbackup-dep-vault-${uniqueId}/backups/netappbackup-maximal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=description%2Clabels
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: backup.name=projects%2F${projectId}%2Flocations%2Fus-central1%2FbackupVaults%2Fnetappbackup-dep-vault-${uniqueId}%2Fbackups%2Fnetappbackup-maximal-${uniqueId}
+
+{
+  "description": "Updated description for maximal NetAppBackup",
+  "labels": {
+    "backup-tier": "premium",
+    "env": "staging"
+  },
+  "name": "projects/${projectId}/locations/us-central1/backupVaults/netappbackup-dep-vault-${uniqueId}/backups/netappbackup-maximal-${uniqueId}",
+  "sourceVolume": "projects/${projectId}/locations/us-central1/volumes/netappbackup-dep-vol-${uniqueId}"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": false,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.netapp.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
+    "target": "projects/${projectId}/locations/us-central1/backupVaults/netappbackup-dep-vault-${uniqueId}/backups/netappbackup-maximal-${uniqueId}",
+    "verb": "update"
+  },
+  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}"
+}
+
+---
+
+GET https://netapp.googleapis.com/v1/projects/${projectId}/locations/us-central1/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.netapp.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
+    "target": "projects/${projectId}/locations/us-central1/backupVaults/netappbackup-dep-vault-${uniqueId}/backups/netappbackup-maximal-${uniqueId}",
+    "verb": "update"
+  },
+  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.cloud.netapp.v1.Backup",
+    "backupRegion": "us-central1",
+    "backupType": "MANUAL",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "description": "Updated description for maximal NetAppBackup",
+    "labels": {
+      "backup-tier": "premium",
+      "env": "staging"
+    },
+    "name": "projects/${projectId}/locations/us-central1/backupVaults/netappbackup-dep-vault-${uniqueId}/backups/netappbackup-maximal-${uniqueId}",
+    "sourceSnapshot": "",
+    "sourceVolume": "projects/${projectNumber}/locations/us-central1/volumes/netappbackup-dep-vol-${uniqueId}",
+    "state": "READY",
+    "volumeRegion": "us-central1",
+    "volumeUsageBytes": "339968"
+  }
+}
+
+---
+
+# Phase: DELETE
+GET https://netapp.googleapis.com/v1/projects/${projectId}/locations/us-central1/backupVaults/netappbackup-dep-vault-${uniqueId}/backups/netappbackup-maximal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FbackupVaults%2Fnetappbackup-dep-vault-${uniqueId}%2Fbackups%2Fnetappbackup-maximal-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "backupRegion": "us-central1",
+  "backupType": 1,
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "description": "Updated description for maximal NetAppBackup",
+  "labels": {
+    "backup-tier": "premium",
+    "env": "staging"
+  },
+  "name": "projects/${projectId}/locations/us-central1/backupVaults/netappbackup-dep-vault-${uniqueId}/backups/netappbackup-maximal-${uniqueId}",
+  "sourceSnapshot": "",
+  "sourceVolume": "projects/${projectNumber}/locations/us-central1/volumes/netappbackup-dep-vol-${uniqueId}",
+  "state": 3,
+  "volumeRegion": "us-central1",
+  "volumeUsageBytes": "339968"
+}
+
+---
+
+DELETE https://netapp.googleapis.com/v1/projects/${projectId}/locations/us-central1/backupVaults/netappbackup-dep-vault-${uniqueId}/backups/netappbackup-maximal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FbackupVaults%2Fnetappbackup-dep-vault-${uniqueId}%2Fbackups%2Fnetappbackup-maximal-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": false,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.netapp.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
+    "target": "projects/${projectId}/locations/us-central1/backupVaults/netappbackup-dep-vault-${uniqueId}/backups/netappbackup-maximal-${uniqueId}",
+    "verb": "delete"
+  },
+  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}"
+}
+
+---
+
+GET https://netapp.googleapis.com/v1/projects/${projectId}/locations/us-central1/backupVaults/netappbackup-dep-vault-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FbackupVaults%2Fnetappbackup-dep-vault-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "backupRetentionPolicy": {},
+  "backupVaultType": 1,
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "name": "projects/${projectId}/locations/us-central1/backupVaults/netappbackup-dep-vault-${uniqueId}",
+  "state": 2
+}
+
+---
+
+GET https://netapp.googleapis.com/v1/projects/${projectId}/locations/us-central1/storagePools/netappbackup-dep-pool-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FstoragePools%2Fnetappbackup-dep-pool-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "availableThroughputMibps": 30.438,
+  "capacityGib": "2048",
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "encryptionType": 1,
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "mode": 0,
+  "name": "projects/${projectId}/locations/us-central1/storagePools/netappbackup-dep-pool-${uniqueId}",
+  "network": "projects/${projectNumber}/global/networks/default",
+  "qosType": 1,
+  "serviceLevel": 3,
+  "state": 1,
+  "totalThroughputMibps": "32",
+  "type": 1,
+  "volumeCapacityGib": "100",
+  "volumeCount": 1
+}
+
+---
+
+GET https://netapp.googleapis.com/v1/projects/${projectId}/locations/us-central1/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.netapp.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
+    "target": "projects/${projectId}/locations/us-central1/backupVaults/netappbackup-dep-vault-${uniqueId}/backups/netappbackup-maximal-${uniqueId}",
+    "verb": "delete"
+  },
+  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.protobuf.Empty"
+  }
+}
+
+---
+
+GET https://netapp.googleapis.com/v1/projects/${projectId}/locations/us-central1/volumes/netappbackup-dep-vol-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Fvolumes%2Fnetappbackup-dep-vol-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "backupConfig": {
+    "backupChainBytes": "0",
+    "backupVault": "projects/${projectId}/locations/us-central1/backupVaults/netappbackup-dep-vault-${uniqueId}"
+  },
+  "capacityGib": "100",
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "encryptionType": 1,
+  "exportPolicy": {},
+  "mountOptions": [
+    {
+      "export": "/share${uniqueId}",
+      "exportFull": "192.168.110.20:/share${uniqueId}",
+      "instructions": "Setting up your instance\nOpen an SSH client and connect to your instance.\nInstall the nfs client on your instance.\nOn Red Hat Enterprise Linux or SuSE Linux instance:\nsudo yum install -y nfs-utils\nOn an Ubuntu or Debian instance:\nsudo apt-get install nfs-common\n\nMounting your volume\nCreate a new directory on your instance, such as \"/share${uniqueId}\":\nsudo mkdir /share${uniqueId}\nMount your volume using the example command below:\nsudo mount -t nfs -o rw,hard,rsize=65536,wsize=65536,vers=3,tcp 192.168.110.20:/share${uniqueId} /share${uniqueId}\nNote. Please use mount options appropriate for your specific workloads when known.",
+      "ipAddress": "192.168.110.20",
+      "protocol": 1
+    }
+  ],
+  "name": "projects/${projectId}/locations/us-central1/volumes/netappbackup-dep-vol-${uniqueId}",
+  "network": "projects/${projectNumber}/global/networks/default",
+  "protocols": [
+    1
+  ],
+  "securityStyle": 2,
+  "serviceLevel": 3,
+  "shareName": "share${uniqueId}",
+  "state": 1,
+  "stateDetails": "Available for use",
+  "storagePool": "netappbackup-dep-pool-${uniqueId}",
+  "throughputMibps": 1.562,
+  "unixPermissions": "0770"
+}
+
+---
+
+DELETE https://netapp.googleapis.com/v1/projects/${projectId}/locations/us-central1/volumes/netappbackup-dep-vol-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&force=true
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Fvolumes%2Fnetappbackup-dep-vol-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": false,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.netapp.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
+    "target": "projects/${projectId}/locations/us-central1/volumes/netappbackup-dep-vol-${uniqueId}",
+    "verb": "delete"
+  },
+  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}"
+}
+
+---
+
+GET https://netapp.googleapis.com/v1/projects/${projectId}/locations/us-central1/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.netapp.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
+    "target": "projects/${projectId}/locations/us-central1/volumes/netappbackup-dep-vol-${uniqueId}",
+    "verb": "delete"
+  },
+  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.protobuf.Empty"
+  }
+}
+
+---
+
+GET https://netapp.googleapis.com/v1/projects/${projectId}/locations/us-central1/storagePools/netappbackup-dep-pool-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FstoragePools%2Fnetappbackup-dep-pool-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "availableThroughputMibps": 32,
+  "capacityGib": "2048",
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "encryptionType": 1,
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "mode": 0,
+  "name": "projects/${projectId}/locations/us-central1/storagePools/netappbackup-dep-pool-${uniqueId}",
+  "network": "projects/${projectNumber}/global/networks/default",
+  "qosType": 1,
+  "serviceLevel": 3,
+  "state": 1,
+  "totalThroughputMibps": "32",
+  "type": 1
+}
+
+---
+
+DELETE https://netapp.googleapis.com/v1/projects/${projectId}/locations/us-central1/storagePools/netappbackup-dep-pool-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FstoragePools%2Fnetappbackup-dep-pool-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": false,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.netapp.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
+    "target": "projects/${projectId}/locations/us-central1/storagePools/netappbackup-dep-pool-${uniqueId}",
+    "verb": "delete"
+  },
+  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}"
+}
+
+---
+
+GET https://netapp.googleapis.com/v1/projects/${projectId}/locations/us-central1/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.netapp.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
+    "target": "projects/${projectId}/locations/us-central1/storagePools/netappbackup-dep-pool-${uniqueId}",
+    "verb": "delete"
+  },
+  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.protobuf.Empty"
+  }
+}
+
+---
+
+GET https://netapp.googleapis.com/v1/projects/${projectId}/locations/us-central1/backupVaults/netappbackup-dep-vault-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FbackupVaults%2Fnetappbackup-dep-vault-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "backupRetentionPolicy": {},
+  "backupVaultType": 1,
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "name": "projects/${projectId}/locations/us-central1/backupVaults/netappbackup-dep-vault-${uniqueId}",
+  "state": 2
+}
+
+---
+
+DELETE https://netapp.googleapis.com/v1/projects/${projectId}/locations/us-central1/backupVaults/netappbackup-dep-vault-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FbackupVaults%2Fnetappbackup-dep-vault-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": false,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.netapp.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
+    "target": "projects/${projectId}/locations/us-central1/backupVaults/netappbackup-dep-vault-${uniqueId}",
+    "verb": "delete"
+  },
+  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}"
+}
+
+---
+
+GET https://netapp.googleapis.com/v1/projects/${projectId}/locations/us-central1/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.netapp.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
+    "target": "projects/${projectId}/locations/us-central1/backupVaults/netappbackup-dep-vault-${uniqueId}",
+    "verb": "delete"
+  },
+  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.protobuf.Empty"
+  }
+}

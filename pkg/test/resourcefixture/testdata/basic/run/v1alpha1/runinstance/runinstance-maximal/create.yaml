@@ -1,0 +1,31 @@
+apiVersion: run.cnrm.cloud.google.com/v1alpha1
+kind: RunInstance
+metadata:
+  name: runinstance-${uniqueId}
+spec:
+  location: "us-east4"
+  projectRef:
+    external: "${projectId}"
+  description: "Maximal RunInstance description"
+  labels:
+    env: "test"
+  annotations:
+    custom-annotation: "val"
+  client: "kcc"
+  clientVersion: "1.0.0"
+  launchStage: "GA"
+  sshEnabled: true
+  restartPolicy: "ON_FAILURE"
+  containers:
+  - name: "hello"
+    image: "us-docker.pkg.dev/cloudrun/container/hello"
+    env:
+    - name: "TEST_ENV"
+      value: "hello-world"
+    resources:
+      limits:
+        cpu: "2000m"
+        memory: "2048Mi"
+    ports:
+    - name: "http1"
+      containerPort: 8080

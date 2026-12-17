@@ -79,75 +79,10 @@ spec:
                       to create webhooks. It's recommended to use a system account
                       to generate these credentials.
                     properties:
-                      userTokenSecretVersion:
+                      userTokenSecretVersionRef:
                         description: 'Required. A SecretManager resource containing
                           the user token that authorizes the Developer Connect connection.
                           Format: `projects/*/secrets/*/versions/*`.'
-                        type: string
-                    type: object
-                  readAuthorizerCredential:
-                    description: Required. An access token with the minimum `repository`
-                      access. It can either be a workspace, project or repository
-                      access token. It's recommended to use a system account to generate
-                      the credentials.
-                    properties:
-                      userTokenSecretVersion:
-                        description: 'Required. A SecretManager resource containing
-                          the user token that authorizes the Developer Connect connection.
-                          Format: `projects/*/secrets/*/versions/*`.'
-                        type: string
-                    type: object
-                  webhookSecretSecretVersion:
-                    description: Required. Immutable. SecretManager resource containing
-                      the webhook secret used to verify webhook events, formatted
-                      as `projects/*/secrets/*/versions/*`. This is used to validate
-                      and create webhooks.
-                    type: string
-                  workspace:
-                    description: Required. The Bitbucket Cloud Workspace ID to be
-                      connected to Google Cloud Platform.
-                    type: string
-                type: object
-              bitbucketDataCenterConfig:
-                description: Configuration for connections to an instance of Bitbucket
-                  Data Center.
-                properties:
-                  authorizerCredential:
-                    description: Required. An http access token with the minimum `Repository
-                      admin` scope access. This is needed to create webhooks. It's
-                      recommended to use a system account to generate these credentials.
-                    properties:
-                      userTokenSecretVersion:
-                        description: 'Required. A SecretManager resource containing
-                          the user token that authorizes the Developer Connect connection.
-                          Format: `projects/*/secrets/*/versions/*`.'
-                        type: string
-                    type: object
-                  hostURI:
-                    description: Required. The URI of the Bitbucket Data Center host
-                      this connection is for.
-                    type: string
-                  readAuthorizerCredential:
-                    description: Required. An http access token with the minimum `Repository
-                      read` access. It's recommended to use a system account to generate
-                      the credentials.
-                    properties:
-                      userTokenSecretVersion:
-                        description: 'Required. A SecretManager resource containing
-                          the user token that authorizes the Developer Connect connection.
-                          Format: `projects/*/secrets/*/versions/*`.'
-                        type: string
-                    type: object
-                  serviceDirectoryConfig:
-                    description: Optional. Configuration for using Service Directory
-                      to privately connect to a Bitbucket Data Center instance. This
-                      should only be set if the Bitbucket Data Center is hosted on-premises
-                      and not reachable by public internet. If this field is left
-                      empty, calls to the Bitbucket Data Center will be made over
-                      the public internet.
-                    properties:
-                      serviceRef:
-                        description: The Service Directory service.
                         oneOf:
                         - not:
                             required:
@@ -164,37 +99,307 @@ spec:
                           - external
                         properties:
                           external:
-                            description: A reference to an externally managed DataprocJob
-                              resource. Should be in the format "/projects/*/locations/*/namespaces/*/services/*".
+                            description: ' If provided must be in the format `projects/*/secrets/*/versions/*`.'
                             type: string
                           name:
-                            description: The name of a DataprocJob resource.
+                            description: The `name` field of a `SecretManagerSecretVersion`
+                              resource.
                             type: string
                           namespace:
-                            description: The namespace of a DataprocJob resource.
+                            description: The `metadata.namespace` field of a `SecretManagerSecretVersion`
+                              resource.
                             type: string
                         type: object
+                    required:
+                    - userTokenSecretVersionRef
+                    type: object
+                  readAuthorizerCredential:
+                    description: Required. An access token with the minimum `repository`
+                      access. It can either be a workspace, project or repository
+                      access token. It's recommended to use a system account to generate
+                      the credentials.
+                    properties:
+                      userTokenSecretVersionRef:
+                        description: 'Required. A SecretManager resource containing
+                          the user token that authorizes the Developer Connect connection.
+                          Format: `projects/*/secrets/*/versions/*`.'
+                        oneOf:
+                        - not:
+                            required:
+                            - external
+                          required:
+                          - name
+                        - not:
+                            anyOf:
+                            - required:
+                              - name
+                            - required:
+                              - namespace
+                          required:
+                          - external
+                        properties:
+                          external:
+                            description: ' If provided must be in the format `projects/*/secrets/*/versions/*`.'
+                            type: string
+                          name:
+                            description: The `name` field of a `SecretManagerSecretVersion`
+                              resource.
+                            type: string
+                          namespace:
+                            description: The `metadata.namespace` field of a `SecretManagerSecretVersion`
+                              resource.
+                            type: string
+                        type: object
+                    required:
+                    - userTokenSecretVersionRef
+                    type: object
+                  webhookSecretSecretVersionRef:
+                    description: Required. Immutable. SecretManager resource containing
+                      the webhook secret used to verify webhook events, formatted
+                      as `projects/*/secrets/*/versions/*`. This is used to validate
+                      and create webhooks.
+                    oneOf:
+                    - not:
+                        required:
+                        - external
+                      required:
+                      - name
+                    - not:
+                        anyOf:
+                        - required:
+                          - name
+                        - required:
+                          - namespace
+                      required:
+                      - external
+                    properties:
+                      external:
+                        description: ' If provided must be in the format `projects/*/secrets/*/versions/*`.'
+                        type: string
+                      name:
+                        description: The `name` field of a `SecretManagerSecretVersion`
+                          resource.
+                        type: string
+                      namespace:
+                        description: The `metadata.namespace` field of a `SecretManagerSecretVersion`
+                          resource.
+                        type: string
+                    type: object
+                  workspace:
+                    description: Required. The Bitbucket Cloud Workspace ID to be
+                      connected to Google Cloud Platform.
+                    type: string
+                required:
+                - authorizerCredential
+                - readAuthorizerCredential
+                - webhookSecretSecretVersionRef
+                - workspace
+                type: object
+              bitbucketDataCenterConfig:
+                description: Configuration for connections to an instance of Bitbucket
+                  Data Center.
+                properties:
+                  authorizerCredential:
+                    description: Required. An http access token with the minimum `Repository
+                      admin` scope access. This is needed to create webhooks. It's
+                      recommended to use a system account to generate these credentials.
+                    properties:
+                      userTokenSecretVersionRef:
+                        description: 'Required. A SecretManager resource containing
+                          the user token that authorizes the Developer Connect connection.
+                          Format: `projects/*/secrets/*/versions/*`.'
+                        oneOf:
+                        - not:
+                            required:
+                            - external
+                          required:
+                          - name
+                        - not:
+                            anyOf:
+                            - required:
+                              - name
+                            - required:
+                              - namespace
+                          required:
+                          - external
+                        properties:
+                          external:
+                            description: ' If provided must be in the format `projects/*/secrets/*/versions/*`.'
+                            type: string
+                          name:
+                            description: The `name` field of a `SecretManagerSecretVersion`
+                              resource.
+                            type: string
+                          namespace:
+                            description: The `metadata.namespace` field of a `SecretManagerSecretVersion`
+                              resource.
+                            type: string
+                        type: object
+                    required:
+                    - userTokenSecretVersionRef
+                    type: object
+                  hostURI:
+                    description: Required. The URI of the Bitbucket Data Center host
+                      this connection is for.
+                    type: string
+                  readAuthorizerCredential:
+                    description: Required. An http access token with the minimum `Repository
+                      read` access. It's recommended to use a system account to generate
+                      the credentials.
+                    properties:
+                      userTokenSecretVersionRef:
+                        description: 'Required. A SecretManager resource containing
+                          the user token that authorizes the Developer Connect connection.
+                          Format: `projects/*/secrets/*/versions/*`.'
+                        oneOf:
+                        - not:
+                            required:
+                            - external
+                          required:
+                          - name
+                        - not:
+                            anyOf:
+                            - required:
+                              - name
+                            - required:
+                              - namespace
+                          required:
+                          - external
+                        properties:
+                          external:
+                            description: ' If provided must be in the format `projects/*/secrets/*/versions/*`.'
+                            type: string
+                          name:
+                            description: The `name` field of a `SecretManagerSecretVersion`
+                              resource.
+                            type: string
+                          namespace:
+                            description: The `metadata.namespace` field of a `SecretManagerSecretVersion`
+                              resource.
+                            type: string
+                        type: object
+                    required:
+                    - userTokenSecretVersionRef
+                    type: object
+                  serviceDirectoryConfig:
+                    description: Optional. Configuration for using Service Directory
+                      to privately connect to a Bitbucket Data Center instance. This
+                      should only be set if the Bitbucket Data Center is hosted on-premises
+                      and not reachable by public internet. If this field is left
+                      empty, calls to the Bitbucket Data Center will be made over
+                      the public internet.
+                    properties:
+                      serviceRef:
+                        description: 'Required. The Service Directory service name.
+                          Format: projects/{project}/locations/{location}/namespaces/{namespace}/services/{service}.'
+                        oneOf:
+                        - not:
+                            required:
+                            - external
+                          required:
+                          - name
+                        - not:
+                            anyOf:
+                            - required:
+                              - name
+                            - required:
+                              - namespace
+                          required:
+                          - external
+                        properties:
+                          external:
+                            description: A reference to an externally managed ServiceDirectoryService
+                              resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/namespaces/{{namespaceID}}/services/{{serviceID}}".
+                            type: string
+                          name:
+                            description: The name of a ServiceDirectoryService resource.
+                            type: string
+                          namespace:
+                            description: The namespace of a ServiceDirectoryService
+                              resource.
+                            type: string
+                        type: object
+                    required:
+                    - serviceRef
                     type: object
                   sslCACertificate:
                     description: Optional. SSL certificate authority to trust when
                       making requests to Bitbucket Data Center.
                     type: string
-                  webhookSecretSecretVersion:
+                  webhookSecretSecretVersionRef:
                     description: Required. Immutable. SecretManager resource containing
                       the webhook secret used to verify webhook events, formatted
                       as `projects/*/secrets/*/versions/*`. This is used to validate
                       webhooks.
-                    type: string
+                    oneOf:
+                    - not:
+                        required:
+                        - external
+                      required:
+                      - name
+                    - not:
+                        anyOf:
+                        - required:
+                          - name
+                        - required:
+                          - namespace
+                      required:
+                      - external
+                    properties:
+                      external:
+                        description: ' If provided must be in the format `projects/*/secrets/*/versions/*`.'
+                        type: string
+                      name:
+                        description: The `name` field of a `SecretManagerSecretVersion`
+                          resource.
+                        type: string
+                      namespace:
+                        description: The `metadata.namespace` field of a `SecretManagerSecretVersion`
+                          resource.
+                        type: string
+                    type: object
+                required:
+                - authorizerCredential
+                - hostURI
+                - readAuthorizerCredential
+                - webhookSecretSecretVersionRef
                 type: object
               cryptoKeyConfig:
                 description: Optional. The crypto key configuration. This field is
                   used by the Customer-Managed Encryption Keys (CMEK) feature.
                 properties:
-                  keyReference:
+                  keyReferenceRef:
                     description: Required. The name of the key which is used to encrypt/decrypt
                       customer data. For key in Cloud KMS, the key should be in the
                       format of `projects/*/locations/*/keyRings/*/cryptoKeys/*`.
-                    type: string
+                    oneOf:
+                    - not:
+                        required:
+                        - external
+                      required:
+                      - name
+                    - not:
+                        anyOf:
+                        - required:
+                          - name
+                        - required:
+                          - namespace
+                      required:
+                      - external
+                    properties:
+                      external:
+                        description: A reference to an externally managed KMSCryptoKey
+                          resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/keyRings/{{keyring}}/cryptoKeys/{{cryptokey}}".
+                        type: string
+                      name:
+                        description: The name of a KMSCryptoKey resource.
+                        type: string
+                      namespace:
+                        description: The namespace of a KMSCryptoKey resource.
+                        type: string
+                    type: object
+                required:
+                - keyReferenceRef
                 type: object
               disabled:
                 description: Optional. If disabled is set to true, functionality is
@@ -225,16 +430,46 @@ spec:
                       of a human user account. The OAuth token must be tied to the
                       GitHub App of this config.
                     properties:
-                      oauthTokenSecretVersion:
+                      oauthTokenSecretVersionRef:
                         description: 'Required. A SecretManager resource containing
                           the OAuth token that authorizes the connection. Format:
                           `projects/*/secrets/*/versions/*`.'
-                        type: string
+                        oneOf:
+                        - not:
+                            required:
+                            - external
+                          required:
+                          - name
+                        - not:
+                            anyOf:
+                            - required:
+                              - name
+                            - required:
+                              - namespace
+                          required:
+                          - external
+                        properties:
+                          external:
+                            description: ' If provided must be in the format `projects/*/secrets/*/versions/*`.'
+                            type: string
+                          name:
+                            description: The `name` field of a `SecretManagerSecretVersion`
+                              resource.
+                            type: string
+                          namespace:
+                            description: The `metadata.namespace` field of a `SecretManagerSecretVersion`
+                              resource.
+                            type: string
+                        type: object
+                    required:
+                    - oauthTokenSecretVersionRef
                     type: object
                   githubApp:
                     description: Required. Immutable. The GitHub Application that
                       was installed to the GitHub user or organization.
                     type: string
+                required:
+                - githubApp
                 type: object
               githubEnterpriseConfig:
                 description: Configuration for connections to an instance of GitHub
@@ -252,10 +487,36 @@ spec:
                     description: Required. The URI of the GitHub Enterprise host this
                       connection is for.
                     type: string
-                  privateKeySecretVersion:
+                  privateKeySecretVersionRef:
                     description: Optional. SecretManager resource containing the private
                       key of the GitHub App, formatted as `projects/*/secrets/*/versions/*`.
-                    type: string
+                    oneOf:
+                    - not:
+                        required:
+                        - external
+                      required:
+                      - name
+                    - not:
+                        anyOf:
+                        - required:
+                          - name
+                        - required:
+                          - namespace
+                      required:
+                      - external
+                    properties:
+                      external:
+                        description: ' If provided must be in the format `projects/*/secrets/*/versions/*`.'
+                        type: string
+                      name:
+                        description: The `name` field of a `SecretManagerSecretVersion`
+                          resource.
+                        type: string
+                      namespace:
+                        description: The `metadata.namespace` field of a `SecretManagerSecretVersion`
+                          resource.
+                        type: string
+                    type: object
                   serviceDirectoryConfig:
                     description: Optional. Configuration for using Service Directory
                       to privately connect to a GitHub Enterprise server. This should
@@ -265,7 +526,8 @@ spec:
                       the public internet.
                     properties:
                       serviceRef:
-                        description: The Service Directory service.
+                        description: 'Required. The Service Directory service name.
+                          Format: projects/{project}/locations/{location}/namespaces/{namespace}/services/{service}.'
                         oneOf:
                         - not:
                             required:
@@ -282,25 +544,56 @@ spec:
                           - external
                         properties:
                           external:
-                            description: A reference to an externally managed DataprocJob
-                              resource. Should be in the format "/projects/*/locations/*/namespaces/*/services/*".
+                            description: A reference to an externally managed ServiceDirectoryService
+                              resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/namespaces/{{namespaceID}}/services/{{serviceID}}".
                             type: string
                           name:
-                            description: The name of a DataprocJob resource.
+                            description: The name of a ServiceDirectoryService resource.
                             type: string
                           namespace:
-                            description: The namespace of a DataprocJob resource.
+                            description: The namespace of a ServiceDirectoryService
+                              resource.
                             type: string
                         type: object
+                    required:
+                    - serviceRef
                     type: object
                   sslCACertificate:
                     description: Optional. SSL certificate to use for requests to
                       GitHub Enterprise.
                     type: string
-                  webhookSecretSecretVersion:
+                  webhookSecretSecretVersionRef:
                     description: Optional. SecretManager resource containing the webhook
                       secret of the GitHub App, formatted as `projects/*/secrets/*/versions/*`.
-                    type: string
+                    oneOf:
+                    - not:
+                        required:
+                        - external
+                      required:
+                      - name
+                    - not:
+                        anyOf:
+                        - required:
+                          - name
+                        - required:
+                          - namespace
+                      required:
+                      - external
+                    properties:
+                      external:
+                        description: ' If provided must be in the format `projects/*/secrets/*/versions/*`.'
+                        type: string
+                      name:
+                        description: The `name` field of a `SecretManagerSecretVersion`
+                          resource.
+                        type: string
+                      namespace:
+                        description: The `metadata.namespace` field of a `SecretManagerSecretVersion`
+                          resource.
+                        type: string
+                    type: object
+                required:
+                - hostURI
                 type: object
               gitlabConfig:
                 description: Configuration for connections to gitlab.com.
@@ -311,11 +604,39 @@ spec:
                       The GitLab Projects visible to this Personal Access Token will
                       control which Projects Developer Connect has access to.
                     properties:
-                      userTokenSecretVersion:
+                      userTokenSecretVersionRef:
                         description: 'Required. A SecretManager resource containing
                           the user token that authorizes the Developer Connect connection.
                           Format: `projects/*/secrets/*/versions/*`.'
-                        type: string
+                        oneOf:
+                        - not:
+                            required:
+                            - external
+                          required:
+                          - name
+                        - not:
+                            anyOf:
+                            - required:
+                              - name
+                            - required:
+                              - namespace
+                          required:
+                          - external
+                        properties:
+                          external:
+                            description: ' If provided must be in the format `projects/*/secrets/*/versions/*`.'
+                            type: string
+                          name:
+                            description: The `name` field of a `SecretManagerSecretVersion`
+                              resource.
+                            type: string
+                          namespace:
+                            description: The `metadata.namespace` field of a `SecretManagerSecretVersion`
+                              resource.
+                            type: string
+                        type: object
+                    required:
+                    - userTokenSecretVersionRef
                     type: object
                   readAuthorizerCredential:
                     description: Required. A GitLab personal access token with the
@@ -323,17 +644,75 @@ spec:
                       The GitLab Projects visible to this Personal Access Token will
                       control which Projects Developer Connect has access to.
                     properties:
-                      userTokenSecretVersion:
+                      userTokenSecretVersionRef:
                         description: 'Required. A SecretManager resource containing
                           the user token that authorizes the Developer Connect connection.
                           Format: `projects/*/secrets/*/versions/*`.'
-                        type: string
+                        oneOf:
+                        - not:
+                            required:
+                            - external
+                          required:
+                          - name
+                        - not:
+                            anyOf:
+                            - required:
+                              - name
+                            - required:
+                              - namespace
+                          required:
+                          - external
+                        properties:
+                          external:
+                            description: ' If provided must be in the format `projects/*/secrets/*/versions/*`.'
+                            type: string
+                          name:
+                            description: The `name` field of a `SecretManagerSecretVersion`
+                              resource.
+                            type: string
+                          namespace:
+                            description: The `metadata.namespace` field of a `SecretManagerSecretVersion`
+                              resource.
+                            type: string
+                        type: object
+                    required:
+                    - userTokenSecretVersionRef
                     type: object
-                  webhookSecretSecretVersion:
+                  webhookSecretSecretVersionRef:
                     description: Required. Immutable. SecretManager resource containing
                       the webhook secret of a GitLab project, formatted as `projects/*/secrets/*/versions/*`.
                       This is used to validate webhooks.
-                    type: string
+                    oneOf:
+                    - not:
+                        required:
+                        - external
+                      required:
+                      - name
+                    - not:
+                        anyOf:
+                        - required:
+                          - name
+                        - required:
+                          - namespace
+                      required:
+                      - external
+                    properties:
+                      external:
+                        description: ' If provided must be in the format `projects/*/secrets/*/versions/*`.'
+                        type: string
+                      name:
+                        description: The `name` field of a `SecretManagerSecretVersion`
+                          resource.
+                        type: string
+                      namespace:
+                        description: The `metadata.namespace` field of a `SecretManagerSecretVersion`
+                          resource.
+                        type: string
+                    type: object
+                required:
+                - authorizerCredential
+                - readAuthorizerCredential
+                - webhookSecretSecretVersionRef
                 type: object
               gitlabEnterpriseConfig:
                 description: Configuration for connections to an instance of GitLab
@@ -345,38 +724,10 @@ spec:
                       The GitLab Projects visible to this Personal Access Token will
                       control which Projects Developer Connect has access to.
                     properties:
-                      userTokenSecretVersion:
+                      userTokenSecretVersionRef:
                         description: 'Required. A SecretManager resource containing
                           the user token that authorizes the Developer Connect connection.
                           Format: `projects/*/secrets/*/versions/*`.'
-                        type: string
-                    type: object
-                  hostURI:
-                    description: Required. The URI of the GitLab Enterprise host this
-                      connection is for.
-                    type: string
-                  readAuthorizerCredential:
-                    description: Required. A GitLab personal access token with the
-                      minimum `read_api` scope access and a minimum role of `reporter`.
-                      The GitLab Projects visible to this Personal Access Token will
-                      control which Projects Developer Connect has access to.
-                    properties:
-                      userTokenSecretVersion:
-                        description: 'Required. A SecretManager resource containing
-                          the user token that authorizes the Developer Connect connection.
-                          Format: `projects/*/secrets/*/versions/*`.'
-                        type: string
-                    type: object
-                  serviceDirectoryConfig:
-                    description: Optional. Configuration for using Service Directory
-                      to privately connect to a GitLab Enterprise instance. This should
-                      only be set if the GitLab Enterprise server is hosted on-premises
-                      and not reachable by public internet. If this field is left
-                      empty, calls to the GitLab Enterprise server will be made over
-                      the public internet.
-                    properties:
-                      serviceRef:
-                        description: The Service Directory service.
                         oneOf:
                         - not:
                             required:
@@ -393,32 +744,159 @@ spec:
                           - external
                         properties:
                           external:
-                            description: A reference to an externally managed DataprocJob
-                              resource. Should be in the format "/projects/*/locations/*/namespaces/*/services/*".
+                            description: ' If provided must be in the format `projects/*/secrets/*/versions/*`.'
                             type: string
                           name:
-                            description: The name of a DataprocJob resource.
+                            description: The `name` field of a `SecretManagerSecretVersion`
+                              resource.
                             type: string
                           namespace:
-                            description: The namespace of a DataprocJob resource.
+                            description: The `metadata.namespace` field of a `SecretManagerSecretVersion`
+                              resource.
                             type: string
                         type: object
+                    required:
+                    - userTokenSecretVersionRef
+                    type: object
+                  hostURI:
+                    description: Required. The URI of the GitLab Enterprise host this
+                      connection is for.
+                    type: string
+                  readAuthorizerCredential:
+                    description: Required. A GitLab personal access token with the
+                      minimum `read_api` scope access and a minimum role of `reporter`.
+                      The GitLab Projects visible to this Personal Access Token will
+                      control which Projects Developer Connect has access to.
+                    properties:
+                      userTokenSecretVersionRef:
+                        description: 'Required. A SecretManager resource containing
+                          the user token that authorizes the Developer Connect connection.
+                          Format: `projects/*/secrets/*/versions/*`.'
+                        oneOf:
+                        - not:
+                            required:
+                            - external
+                          required:
+                          - name
+                        - not:
+                            anyOf:
+                            - required:
+                              - name
+                            - required:
+                              - namespace
+                          required:
+                          - external
+                        properties:
+                          external:
+                            description: ' If provided must be in the format `projects/*/secrets/*/versions/*`.'
+                            type: string
+                          name:
+                            description: The `name` field of a `SecretManagerSecretVersion`
+                              resource.
+                            type: string
+                          namespace:
+                            description: The `metadata.namespace` field of a `SecretManagerSecretVersion`
+                              resource.
+                            type: string
+                        type: object
+                    required:
+                    - userTokenSecretVersionRef
+                    type: object
+                  serviceDirectoryConfig:
+                    description: Optional. Configuration for using Service Directory
+                      to privately connect to a GitLab Enterprise instance. This should
+                      only be set if the GitLab Enterprise server is hosted on-premises
+                      and not reachable by public internet. If this field is left
+                      empty, calls to the GitLab Enterprise server will be made over
+                      the public internet.
+                    properties:
+                      serviceRef:
+                        description: 'Required. The Service Directory service name.
+                          Format: projects/{project}/locations/{location}/namespaces/{namespace}/services/{service}.'
+                        oneOf:
+                        - not:
+                            required:
+                            - external
+                          required:
+                          - name
+                        - not:
+                            anyOf:
+                            - required:
+                              - name
+                            - required:
+                              - namespace
+                          required:
+                          - external
+                        properties:
+                          external:
+                            description: A reference to an externally managed ServiceDirectoryService
+                              resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/namespaces/{{namespaceID}}/services/{{serviceID}}".
+                            type: string
+                          name:
+                            description: The name of a ServiceDirectoryService resource.
+                            type: string
+                          namespace:
+                            description: The namespace of a ServiceDirectoryService
+                              resource.
+                            type: string
+                        type: object
+                    required:
+                    - serviceRef
                     type: object
                   sslCACertificate:
                     description: Optional. SSL Certificate Authority certificate to
                       use for requests to GitLab Enterprise instance.
                     type: string
-                  webhookSecretSecretVersion:
+                  webhookSecretSecretVersionRef:
                     description: Required. Immutable. SecretManager resource containing
                       the webhook secret of a GitLab project, formatted as `projects/*/secrets/*/versions/*`.
                       This is used to validate webhooks.
-                    type: string
+                    oneOf:
+                    - not:
+                        required:
+                        - external
+                      required:
+                      - name
+                    - not:
+                        anyOf:
+                        - required:
+                          - name
+                        - required:
+                          - namespace
+                      required:
+                      - external
+                    properties:
+                      external:
+                        description: ' If provided must be in the format `projects/*/secrets/*/versions/*`.'
+                        type: string
+                      name:
+                        description: The `name` field of a `SecretManagerSecretVersion`
+                          resource.
+                        type: string
+                      namespace:
+                        description: The `metadata.namespace` field of a `SecretManagerSecretVersion`
+                          resource.
+                        type: string
+                    type: object
+                required:
+                - authorizerCredential
+                - hostURI
+                - readAuthorizerCredential
+                - webhookSecretSecretVersionRef
+                type: object
+              labels:
+                additionalProperties:
+                  type: string
+                description: Optional. Labels as key value pairs
                 type: object
               location:
-                description: The location of this resource.
+                description: The location that this resource belongs to.
                 type: string
+                x-kubernetes-validations:
+                - message: Location is immutable.
+                  rule: self == oldSelf
               projectRef:
-                description: The project that this resource belongs to.
+                description: The Project that this resource belongs to.
                 oneOf:
                 - not:
                     required:
@@ -503,12 +981,173 @@ spec:
                 description: ObservedState is the state of the resource as most recently
                   observed in GCP.
                 properties:
+                  bitbucketCloudConfig:
+                    description: Configuration for connections to an instance of Bitbucket
+                      Clouds.
+                    properties:
+                      authorizerCredential:
+                        description: Required. An access token with the minimum `repository`,
+                          `pullrequest` and `webhook` scope access. It can either
+                          be a workspace, project or repository access token. This
+                          is needed to create webhooks. It's recommended to use a
+                          system account to generate these credentials.
+                        properties:
+                          username:
+                            description: Output only. The username associated with
+                              this token.
+                            type: string
+                        type: object
+                      readAuthorizerCredential:
+                        description: Required. An access token with the minimum `repository`
+                          access. It can either be a workspace, project or repository
+                          access token. It's recommended to use a system account to
+                          generate the credentials.
+                        properties:
+                          username:
+                            description: Output only. The username associated with
+                              this token.
+                            type: string
+                        type: object
+                    type: object
+                  bitbucketDataCenterConfig:
+                    description: Configuration for connections to an instance of Bitbucket
+                      Data Center.
+                    properties:
+                      authorizerCredential:
+                        description: Required. An http access token with the minimum
+                          `Repository admin` scope access. This is needed to create
+                          webhooks. It's recommended to use a system account to generate
+                          these credentials.
+                        properties:
+                          username:
+                            description: Output only. The username associated with
+                              this token.
+                            type: string
+                        type: object
+                      readAuthorizerCredential:
+                        description: Required. An http access token with the minimum
+                          `Repository read` access. It's recommended to use a system
+                          account to generate the credentials.
+                        properties:
+                          username:
+                            description: Output only. The username associated with
+                              this token.
+                            type: string
+                        type: object
+                      serverVersion:
+                        description: Output only. Version of the Bitbucket Data Center
+                          server running on the `host_uri`.
+                        type: string
+                    type: object
                   createTime:
                     description: Output only. [Output only] Create timestamp
                     type: string
                   deleteTime:
                     description: Output only. [Output only] Delete timestamp
                     type: string
+                  etag:
+                    description: Optional. This checksum is computed by the server
+                      based on the value of other fields, and may be sent on update
+                      and delete requests to ensure the client has an up-to-date value
+                      before proceeding.
+                    type: string
+                  githubConfig:
+                    description: Configuration for connections to github.com.
+                    properties:
+                      authorizerCredential:
+                        description: Optional. OAuth credential of the account that
+                          authorized the GitHub App. It is recommended to use a robot
+                          account instead of a human user account. The OAuth token
+                          must be tied to the GitHub App of this config.
+                        properties:
+                          username:
+                            description: Output only. The username associated with
+                              this token.
+                            type: string
+                        type: object
+                      installationURI:
+                        description: Output only. The URI to navigate to in order
+                          to manage the installation associated with this GitHubConfig.
+                        type: string
+                    type: object
+                  githubEnterpriseConfig:
+                    description: Configuration for connections to an instance of GitHub
+                      Enterprise.
+                    properties:
+                      appSlug:
+                        description: Output only. The URL-friendly name of the GitHub
+                          App.
+                        type: string
+                      installationURI:
+                        description: Output only. The URI to navigate to in order
+                          to manage the installation associated with this GitHubEnterpriseConfig.
+                        type: string
+                      serverVersion:
+                        description: Output only. GitHub Enterprise version installed
+                          at the host_uri.
+                        type: string
+                    type: object
+                  gitlabConfig:
+                    description: Configuration for connections to gitlab.com.
+                    properties:
+                      authorizerCredential:
+                        description: Required. A GitLab personal access token with
+                          the minimum `api` scope access and a minimum role of `maintainer`.
+                          The GitLab Projects visible to this Personal Access Token
+                          will control which Projects Developer Connect has access
+                          to.
+                        properties:
+                          username:
+                            description: Output only. The username associated with
+                              this token.
+                            type: string
+                        type: object
+                      readAuthorizerCredential:
+                        description: Required. A GitLab personal access token with
+                          the minimum `read_api` scope access and a minimum role of
+                          `reporter`. The GitLab Projects visible to this Personal
+                          Access Token will control which Projects Developer Connect
+                          has access to.
+                        properties:
+                          username:
+                            description: Output only. The username associated with
+                              this token.
+                            type: string
+                        type: object
+                    type: object
+                  gitlabEnterpriseConfig:
+                    description: Configuration for connections to an instance of GitLab
+                      Enterprise.
+                    properties:
+                      authorizerCredential:
+                        description: Required. A GitLab personal access token with
+                          the minimum `api` scope access and a minimum role of `maintainer`.
+                          The GitLab Projects visible to this Personal Access Token
+                          will control which Projects Developer Connect has access
+                          to.
+                        properties:
+                          username:
+                            description: Output only. The username associated with
+                              this token.
+                            type: string
+                        type: object
+                      readAuthorizerCredential:
+                        description: Required. A GitLab personal access token with
+                          the minimum `read_api` scope access and a minimum role of
+                          `reporter`. The GitLab Projects visible to this Personal
+                          Access Token will control which Projects Developer Connect
+                          has access to.
+                        properties:
+                          username:
+                            description: Output only. The username associated with
+                              this token.
+                            type: string
+                        type: object
+                      serverVersion:
+                        description: Output only. Version of the GitLab Enterprise
+                          server running on the `host_uri`.
+                        type: string
+                    type: object
                   installationState:
                     description: Output only. Installation state of the Connection.
                     properties:

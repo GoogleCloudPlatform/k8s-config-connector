@@ -117,6 +117,11 @@ func computeForwardingRuleFuzzer() fuzztesting.KRMFuzzer {
 	f.Unimplemented_NotYetTriaged(".external_managed_backend_bucket_migration_testing_percentage")
 	f.Unimplemented_NotYetTriaged(".self_link_with_id")
 	f.Unimplemented_NotYetTriaged(".external_managed_backend_bucket_migration_state")
+	f.Unimplemented_NotYetTriaged(".I_p_addresses")
+	f.Unimplemented_NotYetTriaged(".attached_extensions")
+	f.Unimplemented_NotYetTriaged(".child_forwarding_rules")
+	f.Unimplemented_NotYetTriaged(".availability_group")
+	f.Unimplemented_NotYetTriaged(".parent_forwarding_rule")
 
 	// Fuzzer filters for non-trivial fields
 	f.FilterSpec = func(in *pb.ForwardingRule) {

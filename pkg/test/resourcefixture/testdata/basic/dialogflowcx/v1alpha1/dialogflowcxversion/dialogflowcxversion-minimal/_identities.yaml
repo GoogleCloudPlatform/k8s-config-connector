@@ -1,0 +1,12 @@
+- caisURL: unknown
+  group: dialogflowcx.cnrm.cloud.google.com
+  kind: DialogflowCXFlow
+  name: dialogflowcxflow-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1
+- caisURL: unknown
+  group: dialogflowcx.cnrm.cloud.google.com
+  kind: DialogflowCXVersion
+  name: dialogflowcxversion-minimal-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1

@@ -1,0 +1,27 @@
+apiVersion: netapp.cnrm.cloud.google.com/v1alpha1
+kind: NetAppStoragePool
+metadata:
+  name: netappsnapshot-dep-pool-${uniqueId}
+spec:
+  projectRef:
+    external: projects/${projectId}
+  location: us-central1
+  serviceLevel: STANDARD
+  capacityGib: 2048
+  networkRef:
+    external: projects/${projectId}/global/networks/default
+---
+apiVersion: netapp.cnrm.cloud.google.com/v1alpha1
+kind: NetAppVolume
+metadata:
+  name: netappsnapshot-dep-vol-${uniqueId}
+spec:
+  projectRef:
+    external: projects/${projectId}
+  location: us-central1
+  storagePoolRef:
+    name: netappsnapshot-dep-pool-${uniqueId}
+  shareName: share${uniqueId}
+  capacityGib: 100
+  protocols:
+    - NFSV3

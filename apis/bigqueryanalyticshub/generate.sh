@@ -39,11 +39,25 @@ ${CONTROLLERBUILDER} generate-types \
   --prepopulate-resource \
   --resource BigQueryAnalyticsHubQueryTemplate:QueryTemplate
 
+${CONTROLLERBUILDER} generate-types \
+  --proto-source-path ${PROTO_OUT} \
+  --service google.cloud.bigquery.analyticshub.v1 \
+  --api-version bigqueryanalyticshub.cnrm.cloud.google.com/v1alpha1 \
+  --prepopulate-resource \
+  --allow-non-declarative \
+  --resource BigQueryAnalyticsHubSubscription:Subscription
+
 ${CONTROLLERBUILDER} generate-identity \
   --proto-source-path ${PROTO_OUT} \
   --service google.cloud.bigquery.analyticshub.v1 \
   --api-version bigqueryanalyticshub.cnrm.cloud.google.com/v1alpha1 \
   --resource BigQueryAnalyticsHubQueryTemplate:QueryTemplate
+
+${CONTROLLERBUILDER} generate-identity \
+  --proto-source-path ${PROTO_OUT} \
+  --service google.cloud.bigquery.analyticshub.v1 \
+  --api-version bigqueryanalyticshub.cnrm.cloud.google.com/v1alpha1 \
+  --resource BigQueryAnalyticsHubSubscription:Subscription
 
 cd ${REPO_ROOT}
 if [[ -z "${SKIP_GENERATE_CRDS:-}" ]]; then

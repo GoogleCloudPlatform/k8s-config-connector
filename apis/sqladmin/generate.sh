@@ -29,16 +29,38 @@ if [[ -z "${CONTROLLERBUILDER}" ]]; then
 fi
 source "${REPO_ROOT}/dev/tools/goimports.sh"
 cd ${REPO_ROOT}/dev/tools/controllerbuilder
-./generate-proto.sh
+PROTO_SHA="0e66c1130c431fd5a28e8d2e7f2dee012b1e76b6"
+PROTO_OUT="${REPO_ROOT}/.build/googleapis-${PROTO_SHA}.pb"
+
+./generate-proto.sh ${PROTO_SHA} ${PROTO_OUT}
 
 ${CONTROLLERBUILDER} generate-types \
+  --proto-source-path ${PROTO_OUT} \
   --service google.cloud.sql.v1 \
   --api-version sqladmin.cnrm.cloud.google.com/v1alpha1 \
   --resource SQLAdminBackup:BackupRun
 
-${CONTROLLERBUILDER} generate-mapper \
+${CONTROLLERBUILDER} generate-types \
+  --proto-source-path ${PROTO_OUT} \
   --service google.cloud.sql.v1 \
-  --api-version sqladmin.cnrm.cloud.google.com/v1alpha1
+  --api-version sqladmin.cnrm.cloud.google.com/v1alpha1 \
+  --include-skipped-output \
+  --prepopulate-resource \
+  --resource SQLAdminCustomerManagedCertificateConfig:CustomerManagedCertificateConfig
+
+${CONTROLLERBUILDER} generate-identity \
+  --proto-source-path ${PROTO_OUT} \
+  --service google.cloud.sql.v1 \
+  --api-version sqladmin.cnrm.cloud.google.com/v1alpha1 \
+  --resource SQLAdminCustomerManagedCertificateConfig:CustomerManagedCertificateConfig \
+  --pattern SQLAdminCustomerManagedCertificateConfig=projects/{project}/instances/{instance}/customerManagedCertificates/{customerManagedCertificate}
+
+${CONTROLLERBUILDER} generate-mapper \
+  --proto-source-path ${PROTO_OUT} \
+  --service google.cloud.sql.v1 \
+  --api-version sqladmin.cnrm.cloud.google.com/v1alpha1 \
+  --include-skipped-output \
+  --prepopulate-resource
 
 cd ${REPO_ROOT}
 dev/tasks/generate-crds

@@ -177,6 +177,62 @@ func SecurityCenterManagementEventThreatDetectionCustomModuleSpec_ToProto(mapCtx
 	out.Description = direct.ValueOf(in.Description)
 	return out
 }
+func SecurityCenterManagementSecurityCenterServiceObservedState_FromProto(mapCtx *direct.MapContext, in *pb.SecurityCenterService) *krm.SecurityCenterManagementSecurityCenterServiceObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.SecurityCenterManagementSecurityCenterServiceObservedState{}
+	// MISSING: Name
+	out.EffectiveEnablementState = direct.Enum_FromProto(mapCtx, in.GetEffectiveEnablementState())
+	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
+	return out
+}
+func SecurityCenterManagementSecurityCenterServiceObservedState_ToProto(mapCtx *direct.MapContext, in *krm.SecurityCenterManagementSecurityCenterServiceObservedState) *pb.SecurityCenterService {
+	if in == nil {
+		return nil
+	}
+	out := &pb.SecurityCenterService{}
+	// MISSING: Name
+	out.EffectiveEnablementState = direct.Enum_ToProto[pb.SecurityCenterService_EnablementState](mapCtx, in.EffectiveEnablementState)
+	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
+	return out
+}
+func SecurityCenterManagementSecurityCenterServiceSpec_FromProto(mapCtx *direct.MapContext, in *pb.SecurityCenterService) *krm.SecurityCenterManagementSecurityCenterServiceSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.SecurityCenterManagementSecurityCenterServiceSpec{}
+	// MISSING: Name
+	out.IntendedEnablementState = direct.Enum_FromProto(mapCtx, in.GetIntendedEnablementState())
+	if in.Modules != nil {
+		out.Modules = make(map[string]krm.SecurityCenterService_ModuleSettings, len(in.Modules))
+		for k, v := range in.Modules {
+			if c := SecurityCenterService_ModuleSettings_FromProto(mapCtx, v); c != nil {
+				out.Modules[k] = *c
+			}
+		}
+	}
+	if v := direct.Struct_FromProto(mapCtx, in.GetServiceConfig()); v != nil {
+		out.ServiceConfig = *v
+	}
+	return out
+}
+func SecurityCenterManagementSecurityCenterServiceSpec_ToProto(mapCtx *direct.MapContext, in *krm.SecurityCenterManagementSecurityCenterServiceSpec) *pb.SecurityCenterService {
+	if in == nil {
+		return nil
+	}
+	out := &pb.SecurityCenterService{}
+	// MISSING: Name
+	out.IntendedEnablementState = direct.Enum_ToProto[pb.SecurityCenterService_EnablementState](mapCtx, in.IntendedEnablementState)
+	if in.Modules != nil {
+		out.Modules = make(map[string]*pb.SecurityCenterService_ModuleSettings, len(in.Modules))
+		for k, v := range in.Modules {
+			out.Modules[k] = SecurityCenterService_ModuleSettings_ToProto(mapCtx, &v)
+		}
+	}
+	out.ServiceConfig = direct.Struct_ToProto(mapCtx, &in.ServiceConfig)
+	return out
+}
 func SecurityCenterManagementSecurityHealthAnalyticsCustomModuleObservedState_FromProto(mapCtx *direct.MapContext, in *pb.SecurityHealthAnalyticsCustomModule) *krm.SecurityCenterManagementSecurityHealthAnalyticsCustomModuleObservedState {
 	if in == nil {
 		return nil
@@ -219,5 +275,23 @@ func SecurityCenterManagementSecurityHealthAnalyticsCustomModuleSpec_ToProto(map
 	out.DisplayName = direct.ValueOf(in.DisplayName)
 	out.EnablementState = direct.Enum_ToProto[pb.SecurityHealthAnalyticsCustomModule_EnablementState](mapCtx, in.EnablementState)
 	out.CustomConfig = CustomConfig_ToProto(mapCtx, in.CustomConfig)
+	return out
+}
+func SecurityCenterService_ModuleSettings_FromProto(mapCtx *direct.MapContext, in *pb.SecurityCenterService_ModuleSettings) *krm.SecurityCenterService_ModuleSettings {
+	if in == nil {
+		return nil
+	}
+	out := &krm.SecurityCenterService_ModuleSettings{}
+	out.IntendedEnablementState = direct.Enum_FromProto(mapCtx, in.GetIntendedEnablementState())
+	// MISSING: EffectiveEnablementState
+	return out
+}
+func SecurityCenterService_ModuleSettings_ToProto(mapCtx *direct.MapContext, in *krm.SecurityCenterService_ModuleSettings) *pb.SecurityCenterService_ModuleSettings {
+	if in == nil {
+		return nil
+	}
+	out := &pb.SecurityCenterService_ModuleSettings{}
+	out.IntendedEnablementState = direct.Enum_ToProto[pb.SecurityCenterService_EnablementState](mapCtx, in.IntendedEnablementState)
+	// MISSING: EffectiveEnablementState
 	return out
 }

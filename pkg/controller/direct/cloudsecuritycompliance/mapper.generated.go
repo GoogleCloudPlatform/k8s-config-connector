@@ -171,6 +171,8 @@ func CloudControlDeploymentReferenceObservedState_ToProto(mapCtx *direct.MapCont
 	out.CloudControlDeployment = direct.ValueOf(in.CloudControlDeployment)
 	return out
 }
+
+/* found existing non-generated mapping function "CloudControlDetails_FromProto", skipping
 func CloudControlDetails_FromProto(mapCtx *direct.MapContext, in *pb.CloudControlDetails) *krm.CloudControlDetails {
 	if in == nil {
 		return nil
@@ -181,16 +183,22 @@ func CloudControlDetails_FromProto(mapCtx *direct.MapContext, in *pb.CloudContro
 	out.Parameters = direct.Slice_FromProto(mapCtx, in.Parameters, Parameter_FromProto)
 	return out
 }
-func CloudControlDetails_ToProto(mapCtx *direct.MapContext, in *krm.CloudControlDetails) *pb.CloudControlDetails {
-	if in == nil {
-		return nil
+*/
+
+/*
+found existing non-generated mapping function "CloudControlDetails_ToProto", skipping
+
+	func CloudControlDetails_ToProto(mapCtx *direct.MapContext, in *krm.CloudControlDetails) *pb.CloudControlDetails {
+		if in == nil {
+			return nil
+		}
+		out := &pb.CloudControlDetails{}
+		// MISSING: Name
+		out.MajorRevisionId = direct.ValueOf(in.MajorRevisionID)
+		out.Parameters = direct.Slice_ToProto(mapCtx, in.Parameters, Parameter_ToProto)
+		return out
 	}
-	out := &pb.CloudControlDetails{}
-	// MISSING: Name
-	out.MajorRevisionId = direct.ValueOf(in.MajorRevisionID)
-	out.Parameters = direct.Slice_ToProto(mapCtx, in.Parameters, Parameter_ToProto)
-	return out
-}
+*/
 func CloudControlDetailsObservedState_FromProto(mapCtx *direct.MapContext, in *pb.CloudControlDetails) *krm.CloudControlDetailsObservedState {
 	if in == nil {
 		return nil
@@ -211,6 +219,32 @@ func CloudControlDetailsObservedState_ToProto(mapCtx *direct.MapContext, in *krm
 	out.Parameters = direct.Slice_ToProto(mapCtx, in.Parameters, ParameterObservedState_ToProto)
 	return out
 }
+
+/* found existing non-generated mapping function "CloudControlDetailsWithRequired_FromProto", skipping
+func CloudControlDetailsWithRequired_FromProto(mapCtx *direct.MapContext, in *pb.CloudControlDetails) *krm.CloudControlDetailsWithRequired {
+	if in == nil {
+		return nil
+	}
+	out := &krm.CloudControlDetailsWithRequired{}
+	// MISSING: Name
+	out.MajorRevisionID = direct.LazyPtr(in.GetMajorRevisionId())
+	out.Parameters = direct.Slice_FromProto(mapCtx, in.Parameters, ParameterWithRequired_FromProto)
+	return out
+}
+*/
+
+/* found existing non-generated mapping function "CloudControlDetailsWithRequired_ToProto", skipping
+func CloudControlDetailsWithRequired_ToProto(mapCtx *direct.MapContext, in *krm.CloudControlDetailsWithRequired) *pb.CloudControlDetails {
+	if in == nil {
+		return nil
+	}
+	out := &pb.CloudControlDetails{}
+	// MISSING: Name
+	out.MajorRevisionId = direct.ValueOf(in.MajorRevisionID)
+	out.Parameters = direct.Slice_ToProto(mapCtx, in.Parameters, ParameterWithRequired_ToProto)
+	return out
+}
+*/
 
 /* found existing non-generated mapping function "CloudControlGroupDeploymentObservedState_FromProto", skipping
 func CloudControlGroupDeploymentObservedState_FromProto(mapCtx *direct.MapContext, in *pb.CloudControlGroupDeployment) *krm.CloudControlGroupDeploymentObservedState {
@@ -356,6 +390,7 @@ func CloudSecurityComplianceFrameworkDeploymentObservedState_FromProto(mapCtx *d
 	out.CcDeployments = direct.Slice_FromProto(mapCtx, in.CcDeployments, CloudControlDeploymentObservedState_FromProto)
 	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
 	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
+	out.Etag = direct.LazyPtr(in.GetEtag())
 	out.CcGroupDeployments = direct.Slice_FromProto(mapCtx, in.CcGroupDeployments, CloudControlGroupDeploymentObservedState_FromProto)
 	out.TargetResourceDisplayName = direct.LazyPtr(in.GetTargetResourceDisplayName())
 	out.CloudControlDeploymentReferences = direct.Slice_FromProto(mapCtx, in.CloudControlDeploymentReferences, CloudControlDeploymentReferenceObservedState_FromProto)
@@ -377,6 +412,7 @@ found existing non-generated mapping function "CloudSecurityComplianceFrameworkD
 		out.CcDeployments = direct.Slice_ToProto(mapCtx, in.CcDeployments, CloudControlDeploymentObservedState_ToProto)
 		out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
 		out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
+		out.Etag = direct.ValueOf(in.Etag)
 		out.CcGroupDeployments = direct.Slice_ToProto(mapCtx, in.CcGroupDeployments, CloudControlGroupDeploymentObservedState_ToProto)
 		out.TargetResourceDisplayName = direct.ValueOf(in.TargetResourceDisplayName)
 		out.CloudControlDeploymentReferences = direct.Slice_ToProto(mapCtx, in.CloudControlDeploymentReferences, CloudControlDeploymentReferenceObservedState_ToProto)
@@ -393,7 +429,6 @@ func CloudSecurityComplianceFrameworkDeploymentSpec_FromProto(mapCtx *direct.Map
 	out.Framework = FrameworkReference_FromProto(mapCtx, in.GetFramework())
 	out.Description = direct.LazyPtr(in.GetDescription())
 	out.CloudControlMetadata = direct.Slice_FromProto(mapCtx, in.CloudControlMetadata, CloudControlMetadata_FromProto)
-	out.Etag = direct.LazyPtr(in.GetEtag())
 	return out
 }
 func CloudSecurityComplianceFrameworkDeploymentSpec_ToProto(mapCtx *direct.MapContext, in *krm.CloudSecurityComplianceFrameworkDeploymentSpec) *pb.FrameworkDeployment {
@@ -406,7 +441,6 @@ func CloudSecurityComplianceFrameworkDeploymentSpec_ToProto(mapCtx *direct.MapCo
 	out.Framework = FrameworkReference_ToProto(mapCtx, in.Framework)
 	out.Description = direct.ValueOf(in.Description)
 	out.CloudControlMetadata = direct.Slice_ToProto(mapCtx, in.CloudControlMetadata, CloudControlMetadata_ToProto)
-	out.Etag = direct.ValueOf(in.Etag)
 	return out
 }
 
@@ -536,7 +570,9 @@ func FrameworkReference_FromProto(mapCtx *direct.MapContext, in *pb.FrameworkRef
 		return nil
 	}
 	out := &krm.FrameworkReference{}
-	out.Framework = direct.LazyPtr(in.GetFramework())
+	if in.GetFramework() != "" {
+		out.FrameworkRef = &krm.CloudSecurityComplianceFrameworkRef{External: in.GetFramework()}
+	}
 	out.MajorRevisionID = in.MajorRevisionId
 	return out
 }
@@ -545,7 +581,9 @@ func FrameworkReference_ToProto(mapCtx *direct.MapContext, in *krm.FrameworkRefe
 		return nil
 	}
 	out := &pb.FrameworkReference{}
-	out.Framework = direct.ValueOf(in.Framework)
+	if in.FrameworkRef != nil {
+		out.Framework = in.FrameworkRef.External
+	}
 	out.MajorRevisionId = in.MajorRevisionID
 	return out
 }
@@ -757,6 +795,58 @@ func ParamValueObservedState_NumberValue_ToProto(mapCtx *direct.MapContext, in *
 	}
 	return &pb.ParamValue_NumberValue{NumberValue: *in}
 }
+func ParamValueWithRequired_FromProto(mapCtx *direct.MapContext, in *pb.ParamValue) *krm.ParamValueWithRequired {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ParamValueWithRequired{}
+	out.StringValue = direct.LazyPtr(in.GetStringValue())
+	out.BoolValue = direct.LazyPtr(in.GetBoolValue())
+	out.StringListValue = StringListWithRequired_FromProto(mapCtx, in.GetStringListValue())
+	out.NumberValue = direct.LazyPtr(in.GetNumberValue())
+	out.OneofValue = ParameterWithRequired_FromProto(mapCtx, in.GetOneofValue())
+	return out
+}
+func ParamValueWithRequired_ToProto(mapCtx *direct.MapContext, in *krm.ParamValueWithRequired) *pb.ParamValue {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ParamValue{}
+	if oneof := ParamValueWithRequired_StringValue_ToProto(mapCtx, in.StringValue); oneof != nil {
+		out.Kind = oneof
+	}
+	if oneof := ParamValueWithRequired_BoolValue_ToProto(mapCtx, in.BoolValue); oneof != nil {
+		out.Kind = oneof
+	}
+	if oneof := StringListWithRequired_ToProto(mapCtx, in.StringListValue); oneof != nil {
+		out.Kind = &pb.ParamValue_StringListValue{StringListValue: oneof}
+	}
+	if oneof := ParamValueWithRequired_NumberValue_ToProto(mapCtx, in.NumberValue); oneof != nil {
+		out.Kind = oneof
+	}
+	if oneof := ParameterWithRequired_ToProto(mapCtx, in.OneofValue); oneof != nil {
+		out.Kind = &pb.ParamValue_OneofValue{OneofValue: oneof}
+	}
+	return out
+}
+func ParamValueWithRequired_StringValue_ToProto(mapCtx *direct.MapContext, in *string) *pb.ParamValue_StringValue {
+	if in == nil {
+		return nil
+	}
+	return &pb.ParamValue_StringValue{StringValue: *in}
+}
+func ParamValueWithRequired_BoolValue_ToProto(mapCtx *direct.MapContext, in *bool) *pb.ParamValue_BoolValue {
+	if in == nil {
+		return nil
+	}
+	return &pb.ParamValue_BoolValue{BoolValue: *in}
+}
+func ParamValueWithRequired_NumberValue_ToProto(mapCtx *direct.MapContext, in *float64) *pb.ParamValue_NumberValue {
+	if in == nil {
+		return nil
+	}
+	return &pb.ParamValue_NumberValue{NumberValue: *in}
+}
 func Parameter_FromProto(mapCtx *direct.MapContext, in *pb.Parameter) *krm.Parameter {
 	if in == nil {
 		return nil
@@ -879,6 +969,24 @@ func ParameterSubstitutionRule_ToProto(mapCtx *direct.MapContext, in *krm.Parame
 	}
 	return out
 }
+func ParameterWithRequired_FromProto(mapCtx *direct.MapContext, in *pb.Parameter) *krm.ParameterWithRequired {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ParameterWithRequired{}
+	out.Name = direct.LazyPtr(in.GetName())
+	out.ParameterValue = ParamValueWithRequired_FromProto(mapCtx, in.GetParameterValue())
+	return out
+}
+func ParameterWithRequired_ToProto(mapCtx *direct.MapContext, in *krm.ParameterWithRequired) *pb.Parameter {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Parameter{}
+	out.Name = direct.ValueOf(in.Name)
+	out.ParameterValue = ParamValueWithRequired_ToProto(mapCtx, in.ParameterValue)
+	return out
+}
 func PlaceholderSubstitutionRule_FromProto(mapCtx *direct.MapContext, in *pb.PlaceholderSubstitutionRule) *krm.PlaceholderSubstitutionRule {
 	if in == nil {
 		return nil
@@ -895,6 +1003,8 @@ func PlaceholderSubstitutionRule_ToProto(mapCtx *direct.MapContext, in *krm.Plac
 	out.Attribute = direct.ValueOf(in.Attribute)
 	return out
 }
+
+/* found existing non-generated mapping function "ProjectCreationConfig_FromProto", skipping
 func ProjectCreationConfig_FromProto(mapCtx *direct.MapContext, in *pb.ProjectCreationConfig) *krm.ProjectCreationConfig {
 	if in == nil {
 		return nil
@@ -902,19 +1012,25 @@ func ProjectCreationConfig_FromProto(mapCtx *direct.MapContext, in *pb.ProjectCr
 	out := &krm.ProjectCreationConfig{}
 	out.Parent = direct.LazyPtr(in.GetParent())
 	out.ProjectDisplayName = direct.LazyPtr(in.GetProjectDisplayName())
-	out.BillingAccountID = direct.LazyPtr(in.GetBillingAccountId())
+	// MISSING: BillingAccountID
 	return out
 }
-func ProjectCreationConfig_ToProto(mapCtx *direct.MapContext, in *krm.ProjectCreationConfig) *pb.ProjectCreationConfig {
-	if in == nil {
-		return nil
+*/
+
+/*
+found existing non-generated mapping function "ProjectCreationConfig_ToProto", skipping
+
+	func ProjectCreationConfig_ToProto(mapCtx *direct.MapContext, in *krm.ProjectCreationConfig) *pb.ProjectCreationConfig {
+		if in == nil {
+			return nil
+		}
+		out := &pb.ProjectCreationConfig{}
+		out.Parent = direct.ValueOf(in.Parent)
+		out.ProjectDisplayName = direct.ValueOf(in.ProjectDisplayName)
+		// MISSING: BillingAccountID
+		return out
 	}
-	out := &pb.ProjectCreationConfig{}
-	out.Parent = direct.ValueOf(in.Parent)
-	out.ProjectDisplayName = direct.ValueOf(in.ProjectDisplayName)
-	out.BillingAccountId = direct.ValueOf(in.BillingAccountID)
-	return out
-}
+*/
 func ProjectCreationConfigObservedState_FromProto(mapCtx *direct.MapContext, in *pb.ProjectCreationConfig) *krm.ProjectCreationConfigObservedState {
 	if in == nil {
 		return nil
@@ -1036,6 +1152,22 @@ func StringListObservedState_FromProto(mapCtx *direct.MapContext, in *pb.StringL
 	return out
 }
 func StringListObservedState_ToProto(mapCtx *direct.MapContext, in *krm.StringListObservedState) *pb.StringList {
+	if in == nil {
+		return nil
+	}
+	out := &pb.StringList{}
+	out.Values = in.Values
+	return out
+}
+func StringListWithRequired_FromProto(mapCtx *direct.MapContext, in *pb.StringList) *krm.StringListWithRequired {
+	if in == nil {
+		return nil
+	}
+	out := &krm.StringListWithRequired{}
+	out.Values = in.Values
+	return out
+}
+func StringListWithRequired_ToProto(mapCtx *direct.MapContext, in *krm.StringListWithRequired) *pb.StringList {
 	if in == nil {
 		return nil
 	}

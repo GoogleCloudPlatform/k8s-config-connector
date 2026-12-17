@@ -120,7 +120,7 @@ func (s *sessionControllerServer) CreateSession(ctx context.Context, req *pb.Cre
 		obj.RuntimeConfig = &pb.RuntimeConfig{}
 	}
 	if obj.RuntimeConfig.Version == "" {
-		obj.RuntimeConfig.Version = "2.2.82"
+		obj.RuntimeConfig.Version = "2.2.0"
 	}
 	if obj.RuntimeConfig.Properties == nil {
 		obj.RuntimeConfig.Properties = map[string]string{

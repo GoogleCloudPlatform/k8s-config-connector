@@ -1,3 +1,4 @@
+# Phase: CREATE
 GRPC /google.bigtable.admin.v2.BigtableInstanceAdmin/ListInstances
 
 {
@@ -35,6 +36,7 @@ GRPC /google.bigtable.admin.v2.BigtableInstanceAdmin/CreateInstance
   },
   "instance": {
     "displayName": "BigtableSample",
+    "edition": "ENTERPRISE",
     "labels": {
       "cnrm-test": "true",
       "managed-by-cnrm": "true"
@@ -70,6 +72,7 @@ OK
       },
       "instance": {
         "displayName": "BigtableSample",
+        "edition": "ENTERPRISE",
         "labels": {
           "cnrm-test": "true",
           "managed-by-cnrm": "true"
@@ -119,6 +122,7 @@ OK
       },
       "instance": {
         "displayName": "BigtableSample",
+        "edition": "ENTERPRISE",
         "labels": {
           "cnrm-test": "true",
           "managed-by-cnrm": "true"
@@ -134,6 +138,7 @@ OK
   "response": {
     "@type": "type.googleapis.com/google.bigtable.admin.v2.Instance",
     "displayName": "BigtableSample",
+    "edition": "ENTERPRISE",
     "labels": {
       "cnrm-test": "true",
       "managed-by-cnrm": "true"
@@ -159,6 +164,7 @@ OK
     {
       "createTime": "2024-04-01T12:34:56.123456Z",
       "displayName": "BigtableSample",
+      "edition": "ENTERPRISE",
       "labels": {
         "cnrm-test": "true",
         "managed-by-cnrm": "true"
@@ -221,6 +227,7 @@ OK
     {
       "createTime": "2024-04-01T12:34:56.123456Z",
       "displayName": "BigtableSample",
+      "edition": "ENTERPRISE",
       "labels": {
         "cnrm-test": "true",
         "managed-by-cnrm": "true"
@@ -270,6 +277,7 @@ OK
 
 ---
 
+# Phase: UPDATE
 GRPC /google.bigtable.admin.v2.BigtableInstanceAdmin/ListInstances
 
 {
@@ -283,6 +291,7 @@ OK
     {
       "createTime": "2024-04-01T12:34:56.123456Z",
       "displayName": "BigtableSample",
+      "edition": "ENTERPRISE",
       "labels": {
         "cnrm-test": "true",
         "managed-by-cnrm": "true"
@@ -373,36 +382,11 @@ GRPC /google.bigtable.admin.v2.BigtableInstanceAdmin/PartialUpdateInstance
 {
   "instance": {
     "displayName": "BigtableSample",
+    "edition": "ENTERPRISE_PLUS",
     "name": "projects/${projectId}/instances/btinstance-${uniqueId}",
     "type": "PRODUCTION"
   },
-  "updateMask": "displayName,type"
-}
-
-OK
-
-{
-  "metadata": {
-    "@type": "type.googleapis.com/google.bigtable.admin.v2.UpdateInstanceMetadata",
-    "originalRequest": {
-      "instance": {
-        "displayName": "BigtableSample",
-        "name": "projects/${projectId}/instances/btinstance-${uniqueId}",
-        "type": "PRODUCTION"
-      },
-      "updateMask": "displayName,type"
-    },
-    "requestTime": "2024-04-01T12:34:56.123456Z"
-  },
-  "name": "operations/projects/${projectId}/instances/btinstance-${uniqueId}/locations/us-central1-a/operations/${operationID}"
-}
-
----
-
-GRPC /google.longrunning.Operations/GetOperation
-
-{
-  "name": "operations/projects/${projectId}/instances/btinstance-${uniqueId}/locations/us-central1-a/operations/${operationID}"
+  "updateMask": "displayName,type,edition"
 }
 
 OK
@@ -415,10 +399,11 @@ OK
     "originalRequest": {
       "instance": {
         "displayName": "BigtableSample",
+        "edition": "ENTERPRISE_PLUS",
         "name": "projects/${projectId}/instances/btinstance-${uniqueId}",
         "type": "PRODUCTION"
       },
-      "updateMask": "displayName,type"
+      "updateMask": "displayName,type,edition"
     },
     "requestTime": "2024-04-01T12:34:56.123456Z"
   },
@@ -427,12 +412,12 @@ OK
     "@type": "type.googleapis.com/google.bigtable.admin.v2.Instance",
     "createTime": "2024-04-01T12:34:56.123456Z",
     "displayName": "BigtableSample",
+    "edition": "ENTERPRISE_PLUS",
     "labels": {
       "cnrm-test": "true",
       "managed-by-cnrm": "true"
     },
     "name": "projects/${projectId}/instances/btinstance-${uniqueId}",
-    "state": "READY",
     "type": "PRODUCTION"
   }
 }
@@ -444,7 +429,7 @@ GRPC /google.bigtable.admin.v2.BigtableInstanceAdmin/PartialUpdateCluster
 {
   "cluster": {
     "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-1-${uniqueId}",
-    "serveNodes": 3
+    "serveNodes": 1
   },
   "updateMask": "serveNodes,clusterConfig.clusterAutoscalingConfig"
 }
@@ -457,7 +442,7 @@ OK
     "originalRequest": {
       "cluster": {
         "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-1-${uniqueId}",
-        "serveNodes": 3
+        "serveNodes": 1
       },
       "updateMask": "serveNodes,clusterConfig.clusterAutoscalingConfig"
     },
@@ -484,7 +469,7 @@ OK
     "originalRequest": {
       "cluster": {
         "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-1-${uniqueId}",
-        "serveNodes": 3
+        "serveNodes": 1
       },
       "updateMask": "serveNodes,clusterConfig.clusterAutoscalingConfig"
     },
@@ -496,7 +481,7 @@ OK
     "defaultStorageType": "SSD",
     "location": "projects/${projectId}/locations/us-central1-a",
     "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-1-${uniqueId}",
-    "serveNodes": 3,
+    "serveNodes": 1,
     "state": "READY"
   }
 }
@@ -572,7 +557,7 @@ GRPC /google.bigtable.admin.v2.BigtableInstanceAdmin/PartialUpdateCluster
 {
   "cluster": {
     "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-3-${uniqueId}",
-    "serveNodes": 1
+    "serveNodes": 3
   },
   "updateMask": "serveNodes,clusterConfig.clusterAutoscalingConfig"
 }
@@ -585,7 +570,7 @@ OK
     "originalRequest": {
       "cluster": {
         "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-3-${uniqueId}",
-        "serveNodes": 1
+        "serveNodes": 3
       },
       "updateMask": "serveNodes,clusterConfig.clusterAutoscalingConfig"
     },
@@ -612,7 +597,7 @@ OK
     "originalRequest": {
       "cluster": {
         "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-3-${uniqueId}",
-        "serveNodes": 1
+        "serveNodes": 3
       },
       "updateMask": "serveNodes,clusterConfig.clusterAutoscalingConfig"
     },
@@ -624,7 +609,7 @@ OK
     "defaultStorageType": "SSD",
     "location": "projects/${projectId}/locations/us-east1-d",
     "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-3-${uniqueId}",
-    "serveNodes": 1,
+    "serveNodes": 3,
     "state": "READY"
   }
 }
@@ -644,6 +629,7 @@ OK
     {
       "createTime": "2024-04-01T12:34:56.123456Z",
       "displayName": "BigtableSample",
+      "edition": "ENTERPRISE_PLUS",
       "labels": {
         "cnrm-test": "true",
         "managed-by-cnrm": "true"
@@ -671,7 +657,7 @@ OK
       "defaultStorageType": "SSD",
       "location": "projects/${projectId}/locations/us-central1-a",
       "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-1-${uniqueId}",
-      "serveNodes": 3,
+      "serveNodes": 1,
       "state": "READY"
     },
     {
@@ -685,7 +671,7 @@ OK
       "defaultStorageType": "SSD",
       "location": "projects/${projectId}/locations/us-east1-d",
       "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-3-${uniqueId}",
-      "serveNodes": 1,
+      "serveNodes": 3,
       "state": "READY"
     }
   ]
@@ -693,6 +679,7 @@ OK
 
 ---
 
+# Phase: DELETE
 GRPC /google.bigtable.admin.v2.BigtableInstanceAdmin/ListInstances
 
 {
@@ -706,6 +693,7 @@ OK
     {
       "createTime": "2024-04-01T12:34:56.123456Z",
       "displayName": "BigtableSample",
+      "edition": "ENTERPRISE_PLUS",
       "labels": {
         "cnrm-test": "true",
         "managed-by-cnrm": "true"
@@ -733,7 +721,7 @@ OK
       "defaultStorageType": "SSD",
       "location": "projects/${projectId}/locations/us-central1-a",
       "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-1-${uniqueId}",
-      "serveNodes": 3,
+      "serveNodes": 1,
       "state": "READY"
     },
     {
@@ -747,7 +735,7 @@ OK
       "defaultStorageType": "SSD",
       "location": "projects/${projectId}/locations/us-east1-d",
       "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-3-${uniqueId}",
-      "serveNodes": 1,
+      "serveNodes": 3,
       "state": "READY"
     }
   ]

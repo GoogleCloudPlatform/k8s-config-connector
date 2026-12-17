@@ -25,6 +25,7 @@ body:
 
       Replace `<Kind>` in the title and in the `factory-graph` block below with the CamelCase KCC Kind (for example `ComputeURLMap`).
 
+      For fewer PRs, add `grouped: true` to the block: consecutive steps then share one pull request, split at the steps marked `group-gate` in the graph.
       To pause the graph, add the `overseer/stop` label to this issue.
 - id: 'workflow-desc'
   type: 'textarea'

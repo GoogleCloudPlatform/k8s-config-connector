@@ -38,7 +38,6 @@ ${CONTROLLERBUILDER} generate-types \
   --include-skipped-output \
   --resource CCInsightsView:View \
   --resource CCInsightsPhraseMatcher:PhraseMatcher \
-  --resource CCInsightsIssueModel:IssueModel \
   --resource CCInsightsConversation:Conversation \
   --resource CCInsightsQAScorecard:QaScorecard \
   --resource CCInsightsAnalysisRule:AnalysisRule \
@@ -49,19 +48,28 @@ ${CONTROLLERBUILDER} generate-types \
   --api-version contactcenterinsights.cnrm.cloud.google.com/v1alpha1 \
   --include-skipped-output \
   --prepopulate-resource \
+  --allow-non-declarative \
+  --resource CCInsightsEncryptionSpec:EncryptionSpec \
+  --resource CCInsightsIssueModel:IssueModel \
   --resource CCInsightsQaQuestion:QaQuestion \
   --resource CCInsightsQAScorecardRevision:QaScorecardRevision \
+  --resource CCInsightsSetting:Settings \
   --prune-unused-types=false
 
 ${CONTROLLERBUILDER} generate-identity \
   --service google.cloud.contactcenterinsights.v1 \
   --api-version contactcenterinsights.cnrm.cloud.google.com/v1alpha1 \
+  --resource CCInsightsEncryptionSpec:EncryptionSpec \
+  --resource CCInsightsIssueModel:IssueModel \
+  --resource CCInsightsPhraseMatcher:PhraseMatcher \
   --resource CCInsightsQaQuestion:QaQuestion \
-  --resource CCInsightsQAScorecardRevision:QaScorecardRevision
+  --resource CCInsightsQAScorecardRevision:QaScorecardRevision \
+  --resource CCInsightsSetting:Settings
 
 ${CONTROLLERBUILDER} generate-mapper \
   --service google.cloud.contactcenterinsights.v1 \
-  --api-version contactcenterinsights.cnrm.cloud.google.com/v1alpha1
+  --api-version contactcenterinsights.cnrm.cloud.google.com/v1alpha1 \
+  --prepopulate-resource
 
 cd ${REPO_ROOT}
 dev/tasks/generate-crds

@@ -1,0 +1,23 @@
+GET https://securitycentermanagement.googleapis.com/v1/organizations/${organizationID}/locations/global/eventThreatDetectionCustomModules/15584724574119576991?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "config": {
+    "ips": [
+      "1.2.3.4"
+    ],
+    "metadata": {
+      "description": "My updated custom configurable bad IP module",
+      "severity": "HIGH"
+    }
+  },
+  "description": "An updated custom module for Event Threat Detection",
+  "displayName": "Updated Maximal Event Threat Detection Custom Module",
+  "enablementState": 2,
+  "name": "organizations/${organizationID}/locations/global/eventThreatDetectionCustomModules/15584724574119576991",
+  "type": "CONFIGURABLE_BAD_IP",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}

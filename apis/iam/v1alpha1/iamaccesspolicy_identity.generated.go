@@ -37,39 +37,66 @@ var (
 	_ identity.Resource   = &IAMAccessPolicy{}
 )
 
-var IAMAccessPolicyIdentityFormat = gcpurls.Template[IAMAccessPolicyIdentity]("iam.googleapis.com", "organizations/{organization}/locations/{location}/accessPolicies/{accessPolicy}")
+var (
+	ProjectIAMAccessPolicyIdentityFormat      = gcpurls.Template[IAMAccessPolicyIdentity]("iam.googleapis.com", "projects/{project}/locations/{location}/accessPolicies/{accessPolicy}")
+	FolderIAMAccessPolicyIdentityFormat       = gcpurls.Template[IAMAccessPolicyIdentity]("iam.googleapis.com", "folders/{folder}/locations/{location}/accessPolicies/{accessPolicy}")
+	OrganizationIAMAccessPolicyIdentityFormat = gcpurls.Template[IAMAccessPolicyIdentity]("iam.googleapis.com", "organizations/{organization}/locations/{location}/accessPolicies/{accessPolicy}")
+)
 
 // IAMAccessPolicyIdentity is the identity of a GCP IAMAccessPolicy resource.
 // +k8s:deepcopy-gen=false
 type IAMAccessPolicyIdentity struct {
+	Project      string
+	Folder       string
 	Organization string
 	Location     string
 	AccessPolicy string
 }
 
 func (i *IAMAccessPolicyIdentity) String() string {
-	return IAMAccessPolicyIdentityFormat.ToString(*i)
+	if i.Project != "" {
+		return ProjectIAMAccessPolicyIdentityFormat.ToString(*i)
+	}
+	if i.Folder != "" {
+		return FolderIAMAccessPolicyIdentityFormat.ToString(*i)
+	}
+	if i.Organization != "" {
+		return OrganizationIAMAccessPolicyIdentityFormat.ToString(*i)
+	}
+	return ""
 }
 
 func (i *IAMAccessPolicyIdentity) FromExternal(ref string) error {
-	parsed, match, err := IAMAccessPolicyIdentityFormat.Parse(ref)
-	if err != nil {
-		return fmt.Errorf("format of IAMAccessPolicy external=%q was not known (use %s): %w", ref, IAMAccessPolicyIdentityFormat.CanonicalForm(), err)
+	if parsed, match, _ := ProjectIAMAccessPolicyIdentityFormat.Parse(ref); match {
+		*i = *parsed
+		return nil
 	}
-	if !match {
-		return fmt.Errorf("format of IAMAccessPolicy external=%q was not known (use %s)", ref, IAMAccessPolicyIdentityFormat.CanonicalForm())
+	if parsed, match, _ := FolderIAMAccessPolicyIdentityFormat.Parse(ref); match {
+		*i = *parsed
+		return nil
 	}
-
-	*i = *parsed
-	return nil
+	if parsed, match, _ := OrganizationIAMAccessPolicyIdentityFormat.Parse(ref); match {
+		*i = *parsed
+		return nil
+	}
+	return fmt.Errorf("format of IAMAccessPolicy external=%q was not known (use %s)", ref, ProjectIAMAccessPolicyIdentityFormat.CanonicalForm())
 }
 
 func (i *IAMAccessPolicyIdentity) Host() string {
-	return IAMAccessPolicyIdentityFormat.Host()
+	return ProjectIAMAccessPolicyIdentityFormat.Host()
 }
 
 func (i *IAMAccessPolicyIdentity) ParentString() string {
-	return "organizations/" + i.Organization + "/locations/" + i.Location
+	if i.Project != "" {
+		return "projects/" + i.Project + "/locations/" + i.Location
+	}
+	if i.Folder != "" {
+		return "folders/" + i.Folder + "/locations/" + i.Location
+	}
+	if i.Organization != "" {
+		return "organizations/" + i.Organization + "/locations/" + i.Location
+	}
+	return ""
 }
 
 func getIdentityFromIAMAccessPolicySpec(ctx context.Context, reader client.Reader, obj *IAMAccessPolicy) (*IAMAccessPolicyIdentity, error) {
@@ -78,31 +105,57 @@ func getIdentityFromIAMAccessPolicySpec(ctx context.Context, reader client.Reade
 		return nil, fmt.Errorf("cannot resolve resource ID: %w", err)
 	}
 
-	var organizationID string
-	if obj.Spec.OrganizationRef != nil {
-		org, err := refs.ResolveOrganization(ctx, reader, obj, obj.Spec.OrganizationRef)
-		if err != nil {
-			return nil, fmt.Errorf("cannot resolve organization: %w", err)
-		}
-		organizationID = org.OrganizationID
-	} else {
-		org, err := refs.ResolveOrganizationFromAnnotation(ctx, reader, obj)
-		if err != nil {
-			return nil, fmt.Errorf("cannot resolve organization: %w", err)
-		}
-		organizationID = org.OrganizationID
-	}
-
 	location, err := refs.GetLocation(obj)
 	if err != nil {
 		return nil, fmt.Errorf("cannot resolve location: %w", err)
 	}
 
-	return &IAMAccessPolicyIdentity{
-		Organization: organizationID,
+	specIdentity := &IAMAccessPolicyIdentity{
 		Location:     location,
 		AccessPolicy: resourceID,
-	}, nil
+	}
+
+	parentCount := 0
+	if obj.Spec.ProjectRef != nil {
+		parentCount++
+	}
+	if obj.Spec.FolderRef != nil {
+		parentCount++
+	}
+	if obj.Spec.OrganizationRef != nil {
+		parentCount++
+	}
+	if parentCount > 1 {
+		return nil, fmt.Errorf("at most one of spec.projectRef, spec.folderRef, spec.organizationRef can be set")
+	}
+
+	if obj.Spec.ProjectRef != nil {
+		projectID, err := refs.ResolveProjectID(ctx, reader, obj)
+		if err != nil {
+			return nil, fmt.Errorf("cannot resolve project: %w", err)
+		}
+		specIdentity.Project = projectID
+	} else if obj.Spec.FolderRef != nil {
+		folder, err := refs.ResolveFolder(ctx, reader, obj, obj.Spec.FolderRef)
+		if err != nil {
+			return nil, fmt.Errorf("cannot resolve folder: %w", err)
+		}
+		specIdentity.Folder = folder.FolderID
+	} else if obj.Spec.OrganizationRef != nil {
+		org, err := refs.ResolveOrganization(ctx, reader, obj, obj.Spec.OrganizationRef)
+		if err != nil {
+			return nil, fmt.Errorf("cannot resolve organization: %w", err)
+		}
+		specIdentity.Organization = org.OrganizationID
+	} else {
+		projectID, err := refs.ResolveProjectID(ctx, reader, obj)
+		if err != nil {
+			return nil, fmt.Errorf("cannot resolve project: %w", err)
+		}
+		specIdentity.Project = projectID
+	}
+
+	return specIdentity, nil
 }
 
 func (obj *IAMAccessPolicy) GetIdentity(ctx context.Context, reader client.Reader) (identity.Identity, error) {

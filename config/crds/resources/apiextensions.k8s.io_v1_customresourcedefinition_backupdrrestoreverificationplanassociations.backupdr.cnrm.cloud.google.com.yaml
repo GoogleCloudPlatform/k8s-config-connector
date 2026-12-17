@@ -72,11 +72,9 @@ spec:
                   type: string
                 description: Optional. User-defined labels.
                 type: object
-              location:
-                description: The location of this resource.
-                type: string
-              projectRef:
-                description: The project that this resource belongs to.
+              parentRef:
+                description: The BackupDRRestoreVerificationPlan this BackupDRRestoreVerificationPlanAssociation
+                  is created under.
                 oneOf:
                 - not:
                     required:
@@ -93,20 +91,20 @@ spec:
                   - external
                 properties:
                   external:
-                    description: The `projectID` field of a project, when not managed
-                      by Config Connector.
-                    type: string
-                  kind:
-                    description: The kind of the Project resource; optional but must
-                      be `Project` if provided.
+                    description: A reference to an externally managed BackupDRRestoreVerificationPlan
+                      resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/restoreVerificationPlans/{{restoreVerificationPlanID}}".
                     type: string
                   name:
-                    description: The `name` field of a `Project` resource.
+                    description: The name of a BackupDRRestoreVerificationPlan resource.
                     type: string
                   namespace:
-                    description: The `namespace` field of a `Project` resource.
+                    description: The namespace of a BackupDRRestoreVerificationPlan
+                      resource.
                     type: string
                 type: object
+                x-kubernetes-validations:
+                - message: parentRef is immutable
+                  rule: self == oldSelf
               resourceID:
                 description: The BackupDRRestoreVerificationPlanAssociation name.
                   If not given, the metadata.name will be used.
@@ -115,15 +113,39 @@ spec:
                 description: Required. Immutable. The type of the Google Cloud resource
                   (e.g., `compute.googleapis.com/Instance`, `sqladmin.googleapis.com/Instance`).
                 type: string
-              restoreTemplate:
+              restoreTemplateRef:
                 description: Required. Immutable. The canonical name of the RestoreTemplate
                   to trigger.
-                type: string
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: A reference to an externally managed BackupDRRestoreTemplate
+                      resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/restoreTemplates/{{restoreTemplateID}}".
+                    type: string
+                  name:
+                    description: The name of a BackupDRRestoreTemplate resource.
+                    type: string
+                  namespace:
+                    description: The namespace of a BackupDRRestoreTemplate resource.
+                    type: string
+                type: object
             required:
-            - location
-            - projectRef
+            - parentRef
             - resourceType
-            - restoreTemplate
+            - restoreTemplateRef
             type: object
           status:
             description: BackupDRRestoreVerificationPlanAssociationStatus defines

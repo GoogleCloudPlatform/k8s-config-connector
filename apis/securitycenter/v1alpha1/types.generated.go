@@ -17,10 +17,64 @@
 // krm.group: securitycenter.cnrm.cloud.google.com
 // krm.version: v1alpha1
 // proto.service: google.cloud.securitycenter.v1
+// proto.service: google.cloud.securitycenter.v2
 // resource: SecuritycenterEventThreatDetectionCustomModule:EventThreatDetectionCustomModule
 // resource: SecuritycenterSecurityHealthAnalyticsCustomModule:SecurityHealthAnalyticsCustomModule
+// resource: SecurityCenterResourceValueConfig:ResourceValueConfig
+// resource: SecurityCenterMuteConfig:MuteConfig
+// resource: SecurityCenterBigQueryExport:BigQueryExport
 
 package v1alpha1
+
+/* unreachable type BigQueryExport
+// +kcc:proto=google.cloud.securitycenter.v1.BigQueryExport
+type BigQueryExport struct {
+	// The relative resource name of this export. See:
+	//  https://cloud.google.com/apis/design/resource_names#relative_resource_name.
+	//  Example format:
+	//  "organizations/{organization_id}/bigQueryExports/{export_id}" Example
+	//  format: "folders/{folder_id}/bigQueryExports/{export_id}" Example format:
+	//  "projects/{project_id}/bigQueryExports/{export_id}"
+	//  This field is provided in responses, and is ignored when provided in create
+	//  requests.
+	// +kcc:proto:field=google.cloud.securitycenter.v1.BigQueryExport.name
+	Name *string `json:"name,omitempty"`
+
+	// The description of the export (max of 1024 characters).
+	// +kcc:proto:field=google.cloud.securitycenter.v1.BigQueryExport.description
+	Description *string `json:"description,omitempty"`
+
+	// Expression that defines the filter to apply across create/update events
+	//  of findings. The expression is a list of zero or more restrictions combined
+	//  via logical operators `AND` and `OR`. Parentheses are supported, and `OR`
+	//  has higher precedence than `AND`.
+	//
+	//  Restrictions have the form `<field> <operator> <value>` and may have a
+	//  `-` character in front of them to indicate negation. The fields map to
+	//  those defined in the corresponding resource.
+	//
+	//  The supported operators are:
+	//
+	//  * `=` for all value types.
+	//  * `>`, `<`, `>=`, `<=` for integer values.
+	//  * `:`, meaning substring matching, for strings.
+	//
+	//  The supported value types are:
+	//
+	//  * string literals in quotes.
+	//  * integer literals without quotes.
+	//  * boolean literals `true` and `false` without quotes.
+	// +kcc:proto:field=google.cloud.securitycenter.v1.BigQueryExport.filter
+	Filter *string `json:"filter,omitempty"`
+
+	// The dataset to write findings' updates to. Its format is
+	//  "projects/[project_id]/datasets/[bigquery_dataset_id]".
+	//  BigQuery Dataset unique ID  must contain only letters (a-z, A-Z), numbers
+	//  (0-9), or underscores (_).
+	// +kcc:proto:field=google.cloud.securitycenter.v1.BigQueryExport.dataset
+	Dataset *string `json:"dataset,omitempty"`
+}
+*/
 
 // +kcc:proto=google.cloud.securitycenter.v1.CustomConfig
 type CustomConfig struct {
@@ -83,6 +137,77 @@ type CustomConfig_ResourceSelector struct {
 	ResourceTypes []string `json:"resourceTypes,omitempty"`
 }
 
+/* found existing non-generated go type with proto tag "google.cloud.securitycenter.v1.ResourceValueConfig", skipping
+
+// +kcc:proto=google.cloud.securitycenter.v1.ResourceValueConfig
+type ResourceValueConfig struct {
+	// Name for the resource value configuration
+	// +kcc:proto:field=google.cloud.securitycenter.v1.ResourceValueConfig.name
+	Name *string `json:"name,omitempty"`
+
+	// Required. Resource value level this expression represents
+	// +kcc:proto:field=google.cloud.securitycenter.v1.ResourceValueConfig.resource_value
+	ResourceValue *string `json:"resourceValue,omitempty"`
+
+	// Required. Tag values combined with `AND` to check against.
+	//  Values in the form "tagValues/123"
+	//  Example: `[ "tagValues/123", "tagValues/456", "tagValues/789" ]`
+	//  https://cloud.google.com/resource-manager/docs/tags/tags-creating-and-managing
+	// +kcc:proto:field=google.cloud.securitycenter.v1.ResourceValueConfig.tag_values
+	TagValues []string `json:"tagValues,omitempty"`
+
+	// Apply resource_value only to resources that match resource_type.
+	//  resource_type will be checked with `AND` of other resources.
+	//  For example, "storage.googleapis.com/Bucket" with resource_value "HIGH"
+	//  will apply "HIGH" value only to "storage.googleapis.com/Bucket" resources.
+	// +kcc:proto:field=google.cloud.securitycenter.v1.ResourceValueConfig.resource_type
+	ResourceType *string `json:"resourceType,omitempty"`
+
+	// Project or folder to scope this configuration to.
+	//  For example, "project/456" would apply this configuration only to resources
+	//  in "project/456" scope will be checked with `AND` of other
+	//  resources.
+	// +kcc:proto:field=google.cloud.securitycenter.v1.ResourceValueConfig.scope
+	Scope *string `json:"scope,omitempty"`
+
+	// List of resource labels to search for, evaluated with `AND`.
+	//  For example, `"resource_labels_selector": {"key": "value", "env": "prod"}`
+	//  will match resources with labels "key": "value" `AND` "env":
+	//  "prod"
+	//  https://cloud.google.com/resource-manager/docs/creating-managing-labels
+	// +kcc:proto:field=google.cloud.securitycenter.v1.ResourceValueConfig.resource_labels_selector
+	ResourceLabelsSelector map[string]string `json:"resourceLabelsSelector,omitempty"`
+
+	// Description of the resource value configuration.
+	// +kcc:proto:field=google.cloud.securitycenter.v1.ResourceValueConfig.description
+	Description *string `json:"description,omitempty"`
+
+	// Cloud provider this configuration applies to
+	// +kcc:proto:field=google.cloud.securitycenter.v1.ResourceValueConfig.cloud_provider
+	CloudProvider *string `json:"cloudProvider,omitempty"`
+
+	// A mapping of the sensitivity on Sensitive Data Protection finding to
+	//  resource values. This mapping can only be used in combination with a
+	//  resource_type that is related to BigQuery, e.g.
+	//  "bigquery.googleapis.com/Dataset".
+	// +kcc:proto:field=google.cloud.securitycenter.v1.ResourceValueConfig.sensitive_data_protection_mapping
+	SensitiveDataProtectionMapping *ResourceValueConfig_SensitiveDataProtectionMapping `json:"sensitiveDataProtectionMapping,omitempty"`
+}
+*/
+
+// +kcc:proto=google.cloud.securitycenter.v1.ResourceValueConfig.SensitiveDataProtectionMapping
+type ResourceValueConfig_SensitiveDataProtectionMapping struct {
+	// Resource value mapping for high-sensitivity Sensitive Data Protection
+	//  findings
+	// +kcc:proto:field=google.cloud.securitycenter.v1.ResourceValueConfig.SensitiveDataProtectionMapping.high_sensitivity_mapping
+	HighSensitivityMapping *string `json:"highSensitivityMapping,omitempty"`
+
+	// Resource value mapping for medium-sensitivity Sensitive Data Protection
+	//  findings
+	// +kcc:proto:field=google.cloud.securitycenter.v1.ResourceValueConfig.SensitiveDataProtectionMapping.medium_sensitivity_mapping
+	MediumSensitivityMapping *string `json:"mediumSensitivityMapping,omitempty"`
+}
+
 // +kcc:proto=google.type.Expr
 type Expr struct {
 	// Textual representation of an expression in Common Expression Language
@@ -106,3 +231,45 @@ type Expr struct {
 	// +kcc:proto:field=google.type.Expr.location
 	Location *string `json:"location,omitempty"`
 }
+
+/* unreachable type BigQueryExportObservedState
+// +kcc:observedstate:proto=google.cloud.securitycenter.v1.BigQueryExport
+type BigQueryExportObservedState struct {
+	// Output only. The time at which the BigQuery export was created.
+	//  This field is set by the server and will be ignored if provided on export
+	//  on creation.
+	// +kcc:proto:field=google.cloud.securitycenter.v1.BigQueryExport.create_time
+	CreateTime *string `json:"createTime,omitempty"`
+
+	// Output only. The most recent time at which the BigQuery export was updated.
+	//  This field is set by the server and will be ignored if provided on export
+	//  creation or update.
+	// +kcc:proto:field=google.cloud.securitycenter.v1.BigQueryExport.update_time
+	UpdateTime *string `json:"updateTime,omitempty"`
+
+	// Output only. Email address of the user who last edited the BigQuery export.
+	//  This field is set by the server and will be ignored if provided on export
+	//  creation or update.
+	// +kcc:proto:field=google.cloud.securitycenter.v1.BigQueryExport.most_recent_editor
+	MostRecentEditor *string `json:"mostRecentEditor,omitempty"`
+
+	// Output only. The service account that needs permission to create table and
+	//  upload data to the BigQuery dataset.
+	// +kcc:proto:field=google.cloud.securitycenter.v1.BigQueryExport.principal
+	Principal *string `json:"principal,omitempty"`
+}
+*/
+
+/* found existing non-generated go type with proto tag "google.cloud.securitycenter.v1.ResourceValueConfig", skipping
+
+// +kcc:observedstate:proto=google.cloud.securitycenter.v1.ResourceValueConfig
+type ResourceValueConfigObservedState struct {
+	// Output only. Timestamp this resource value configuration was created.
+	// +kcc:proto:field=google.cloud.securitycenter.v1.ResourceValueConfig.create_time
+	CreateTime *string `json:"createTime,omitempty"`
+
+	// Output only. Timestamp this resource value configuration was last updated.
+	// +kcc:proto:field=google.cloud.securitycenter.v1.ResourceValueConfig.update_time
+	UpdateTime *string `json:"updateTime,omitempty"`
+}
+*/

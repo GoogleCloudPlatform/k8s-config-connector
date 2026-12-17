@@ -1,0 +1,85 @@
+GET https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/eeacd85f-f501-4150-91bd-12edaf8920c7/generativeSettings?%24alt=json%3Benum-encoding%3Dint&languageCode=en
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "fallbackSettings": {
+    "promptTemplates": [
+      {
+        "displayName": "custom-prompt-updated",
+        "promptText": "Updated conversation prompt: $conversation"
+      },
+      {
+        "displayName": "Default",
+        "frozen": true
+      },
+      {
+        "displayName": "Example",
+        "frozen": true,
+        "promptText": "You are a friendly AI assistant that helps humans with $flow-description.\n\nIn particular, you can $route-descriptions.\n\nThe conversation between the human and you so far was:\n${conversation USER:\"Human:\" AGENT:\"AI\"}\n\nThen, the human asked:\n$last-user-utterance\n\nYou say:\n\n"
+      }
+    ],
+    "selectedPrompt": "custom-prompt-updated"
+  },
+  "generativeSafetySettings": {
+    "bannedPhrases": [
+      {
+        "languageCode": "en",
+        "text": "updated forbidden phrase"
+      }
+    ],
+    "defaultRaiSettings": {
+      "categoryFilters": [
+        {
+          "category": 1,
+          "filterLevel": 2
+        },
+        {
+          "category": 4,
+          "filterLevel": 3
+        },
+        {
+          "category": 3,
+          "filterLevel": 3
+        },
+        {
+          "category": 2,
+          "filterLevel": 3
+        }
+      ]
+    },
+    "promptSecuritySettings": {},
+    "raiSettings": {
+      "categoryFilters": [
+        {
+          "category": 1,
+          "filterLevel": 2
+        },
+        {
+          "category": 4,
+          "filterLevel": 3
+        },
+        {
+          "category": 3,
+          "filterLevel": 3
+        },
+        {
+          "category": 2,
+          "filterLevel": 3
+        }
+      ]
+    }
+  },
+  "knowledgeConnectorSettings": {
+    "agent": "Assistant Updated",
+    "agentIdentity": "automated assistant",
+    "agentScope": "Updated documentation",
+    "business": "Config Connector Inc Updated",
+    "businessDescription": "Updated infrastructure automation provider"
+  },
+  "languageCode": "en",
+  "llmModelSettings": {},
+  "name": "projects/${projectId}/locations/global/agents/eeacd85f-f501-4150-91bd-12edaf8920c7/generativeSettings"
+}

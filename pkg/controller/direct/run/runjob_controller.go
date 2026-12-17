@@ -75,7 +75,9 @@ func (m *modelJob) AdapterForObject(ctx context.Context, op *directbase.AdapterF
 		return nil, fmt.Errorf("error converting to %T: %w", obj, err)
 	}
 
-	if err := common.NormalizeReferences(ctx, reader, obj, nil); err != nil {
+	if err := common.NormalizeReferences(ctx, reader, obj, nil,
+		common.SkipPath(".Spec.Template.Template.Volumes[].CloudSQLInstance.InstanceRefs[]"),
+	); err != nil {
 		return nil, fmt.Errorf("normalizing references: %w", err)
 	}
 

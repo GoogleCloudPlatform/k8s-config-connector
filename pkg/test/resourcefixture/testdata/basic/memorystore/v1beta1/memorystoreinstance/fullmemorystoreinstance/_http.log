@@ -1,3 +1,4 @@
+# Phase: CREATE
 GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}?alt=json
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
@@ -248,7 +249,9 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
+  "allowSubnetCidrRoutesOverlap": false,
   "creationTimestamp": "2024-04-01T12:34:56.123456Z",
+  "enableFlowLogs": false,
   "fingerprint": "abcdef0123A=",
   "gatewayAddress": "10.0.0.1",
   "id": "000000000000000000000",
@@ -264,8 +267,7 @@ X-Xss-Protection: 0
   "purpose": "PRIVATE",
   "region": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1",
   "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}",
-  "stackType": "IPV4_ONLY",
-  "state": "READY"
+  "stackType": "IPV4_ONLY"
 }
 
 ---
@@ -870,10 +872,12 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
+  "done": false,
   "metadata": {
     "@type": "type.googleapis.com/google.cloud.memorystore.v1.OperationMetadata",
     "apiVersion": "v1",
     "createTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
     "target": "projects/${projectId}/locations/us-central1/instances/memorystore-${uniqueId}",
     "verb": "create"
   },
@@ -904,6 +908,7 @@ X-Xss-Protection: 0
     "apiVersion": "v1",
     "createTime": "2024-04-01T12:34:56.123456Z",
     "endTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
     "target": "projects/${projectId}/locations/us-central1/instances/memorystore-${uniqueId}",
     "verb": "create"
   },
@@ -920,19 +925,16 @@ X-Xss-Protection: 0
       },
       "retention": "345600s"
     },
-    "availableMaintenanceVersions": [
-      "MEMORYSTORE_20260313_01_02",
-      "MEMORYSTORE_20260313_01_03"
-    ],
     "createTime": "2024-04-01T12:34:56.123456Z",
     "deletionProtectionEnabled": true,
-    "effectiveMaintenanceVersion": "MEMORYSTORE_20260313_01_02",
+    "effectiveMaintenanceVersion": "MEMORYSTORE_20260101_01_01",
     "encryptionInfo": {
       "encryptionType": "CUSTOMER_MANAGED_ENCRYPTION",
       "kmsKeyPrimaryState": "ENABLED",
       "kmsKeyVersions": [
         "projects/${projectId}/locations/us-central1/keyRings/keyring-${uniqueId}/cryptoKeys/key-${uniqueId}/cryptoKeyVersions/1"
-      ]
+      ],
+      "lastUpdateTime": "2024-04-01T12:34:56.123456Z"
     },
     "endpoints": [
       {
@@ -942,6 +944,7 @@ X-Xss-Protection: 0
               "connectionType": "CONNECTION_TYPE_DISCOVERY",
               "forwardingRule": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/forwardingRules/${forwardingRule}",
               "ipAddress": "${ipAddress}",
+              "ipVersion": "IPV4",
               "network": "projects/${projectId}/global/networks/${networkID}",
               "port": 6379,
               "projectId": "${projectId}",
@@ -953,6 +956,7 @@ X-Xss-Protection: 0
             "pscAutoConnection": {
               "forwardingRule": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/forwardingRules/${forwardingRule}",
               "ipAddress": "${ipAddress}-2",
+              "ipVersion": "IPV4",
               "network": "projects/${projectId}/global/networks/${networkID}",
               "projectId": "${projectId}",
               "pscConnectionId": "${pscConnectionId}",
@@ -967,10 +971,6 @@ X-Xss-Protection: 0
     },
     "engineVersion": "VALKEY_7_2",
     "kmsKey": "projects/${projectId}/locations/us-central1/keyRings/keyring-${uniqueId}/cryptoKeys/key-${uniqueId}",
-    "labels": {
-      "key1": "val1",
-      "key2": "val2"
-    },
     "maintenancePolicy": {
       "weeklyMaintenanceWindow": [
         {
@@ -981,7 +981,6 @@ X-Xss-Protection: 0
         }
       ]
     },
-    "maintenanceVersion": "MEMORYSTORE_20260313_01_02",
     "mode": "CLUSTER",
     "name": "projects/${projectId}/locations/us-central1/instances/memorystore-${uniqueId}",
     "nodeConfig": {
@@ -1004,12 +1003,17 @@ X-Xss-Protection: 0
       }
     ],
     "replicaCount": 2,
+    "satisfiesPzi": true,
+    "serverCaMode": "GOOGLE_MANAGED_PER_INSTANCE_CA",
     "shardCount": 6,
     "state": "ACTIVE",
     "transitEncryptionMode": "SERVER_AUTHENTICATION",
     "uid": "111111111111111111111",
     "updateTime": "2024-04-01T12:34:56.123456Z",
     "zoneDistributionConfig": {
+      "activeZones": [
+        "us-central1-b"
+      ],
       "mode": "SINGLE_ZONE",
       "zone": "us-central1-b"
     }
@@ -1018,6 +1022,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: UPDATE
 GET https://memorystore.googleapis.com/v1/projects/${projectId}/locations/us-central1/instances/memorystore-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
@@ -1044,19 +1049,16 @@ X-Xss-Protection: 0
     },
     "retention": "345600s"
   },
-  "availableMaintenanceVersions": [
-    "MEMORYSTORE_20260313_01_02",
-    "MEMORYSTORE_20260313_01_03"
-  ],
   "createTime": "2024-04-01T12:34:56.123456Z",
   "deletionProtectionEnabled": true,
-  "effectiveMaintenanceVersion": "MEMORYSTORE_20260313_01_02",
+  "effectiveMaintenanceVersion": "MEMORYSTORE_20260101_01_01",
   "encryptionInfo": {
     "encryptionType": 2,
     "kmsKeyPrimaryState": 1,
     "kmsKeyVersions": [
       "projects/${projectId}/locations/us-central1/keyRings/keyring-${uniqueId}/cryptoKeys/key-${uniqueId}/cryptoKeyVersions/1"
-    ]
+    ],
+    "lastUpdateTime": "2024-04-01T12:34:56.123456Z"
   },
   "endpoints": [
     {
@@ -1107,7 +1109,6 @@ X-Xss-Protection: 0
       }
     ]
   },
-  "maintenanceVersion": "MEMORYSTORE_20260313_01_02",
   "mode": 2,
   "name": "projects/${projectId}/locations/us-central1/instances/memorystore-${uniqueId}",
   "nodeConfig": {
@@ -1130,12 +1131,17 @@ X-Xss-Protection: 0
     }
   ],
   "replicaCount": 2,
+  "satisfiesPzi": true,
+  "serverCaMode": 1,
   "shardCount": 6,
   "state": 2,
   "transitEncryptionMode": 2,
   "uid": "111111111111111111111",
   "updateTime": "2024-04-01T12:34:56.123456Z",
   "zoneDistributionConfig": {
+    "activeZones": [
+      "us-central1-b"
+    ],
     "mode": 2,
     "zone": "us-central1-b"
   }
@@ -1222,10 +1228,12 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
+  "done": false,
   "metadata": {
     "@type": "type.googleapis.com/google.cloud.memorystore.v1.OperationMetadata",
     "apiVersion": "v1",
     "createTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
     "target": "projects/${projectId}/locations/us-central1/instances/memorystore-${uniqueId}",
     "verb": "update"
   },
@@ -1256,6 +1264,7 @@ X-Xss-Protection: 0
     "apiVersion": "v1",
     "createTime": "2024-04-01T12:34:56.123456Z",
     "endTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
     "target": "projects/${projectId}/locations/us-central1/instances/memorystore-${uniqueId}",
     "verb": "update"
   },
@@ -1272,19 +1281,16 @@ X-Xss-Protection: 0
       },
       "retention": "432000s"
     },
-    "availableMaintenanceVersions": [
-      "MEMORYSTORE_20260313_01_02",
-      "MEMORYSTORE_20260313_01_03"
-    ],
     "createTime": "2024-04-01T12:34:56.123456Z",
     "deletionProtectionEnabled": true,
-    "effectiveMaintenanceVersion": "MEMORYSTORE_20260313_01_02",
+    "effectiveMaintenanceVersion": "MEMORYSTORE_20260101_01_01",
     "encryptionInfo": {
       "encryptionType": "CUSTOMER_MANAGED_ENCRYPTION",
       "kmsKeyPrimaryState": "ENABLED",
       "kmsKeyVersions": [
         "projects/${projectId}/locations/us-central1/keyRings/keyring-${uniqueId}/cryptoKeys/key-${uniqueId}/cryptoKeyVersions/1"
-      ]
+      ],
+      "lastUpdateTime": "2024-04-01T12:34:56.123456Z"
     },
     "endpoints": [
       {
@@ -1294,6 +1300,7 @@ X-Xss-Protection: 0
               "connectionType": "CONNECTION_TYPE_DISCOVERY",
               "forwardingRule": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/forwardingRules/${forwardingRule}",
               "ipAddress": "${ipAddress}",
+              "ipVersion": "IPV4",
               "network": "projects/${projectId}/global/networks/${networkID}",
               "port": 6379,
               "projectId": "${projectId}",
@@ -1305,6 +1312,7 @@ X-Xss-Protection: 0
             "pscAutoConnection": {
               "forwardingRule": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/forwardingRules/${forwardingRule}",
               "ipAddress": "${ipAddress}-2",
+              "ipVersion": "IPV4",
               "network": "projects/${projectId}/global/networks/${networkID}",
               "projectId": "${projectId}",
               "pscConnectionId": "${pscConnectionId}",
@@ -1319,10 +1327,6 @@ X-Xss-Protection: 0
     },
     "engineVersion": "VALKEY_7_2",
     "kmsKey": "projects/${projectId}/locations/us-central1/keyRings/keyring-${uniqueId}/cryptoKeys/key-${uniqueId}",
-    "labels": {
-      "key1": "val1",
-      "key2": "val2"
-    },
     "maintenancePolicy": {
       "weeklyMaintenanceWindow": [
         {
@@ -1333,7 +1337,6 @@ X-Xss-Protection: 0
         }
       ]
     },
-    "maintenanceVersion": "MEMORYSTORE_20260313_01_02",
     "mode": "CLUSTER",
     "name": "projects/${projectId}/locations/us-central1/instances/memorystore-${uniqueId}",
     "nodeConfig": {
@@ -1356,12 +1359,17 @@ X-Xss-Protection: 0
       }
     ],
     "replicaCount": 2,
+    "satisfiesPzi": true,
+    "serverCaMode": "GOOGLE_MANAGED_PER_INSTANCE_CA",
     "shardCount": 6,
     "state": "ACTIVE",
     "transitEncryptionMode": "SERVER_AUTHENTICATION",
     "uid": "111111111111111111111",
     "updateTime": "2024-04-01T12:34:56.123456Z",
     "zoneDistributionConfig": {
+      "activeZones": [
+        "us-central1-b"
+      ],
       "mode": "SINGLE_ZONE",
       "zone": "us-central1-b"
     }
@@ -1449,10 +1457,12 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
+  "done": false,
   "metadata": {
     "@type": "type.googleapis.com/google.cloud.memorystore.v1.OperationMetadata",
     "apiVersion": "v1",
     "createTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
     "target": "projects/${projectId}/locations/us-central1/instances/memorystore-${uniqueId}",
     "verb": "update"
   },
@@ -1483,6 +1493,7 @@ X-Xss-Protection: 0
     "apiVersion": "v1",
     "createTime": "2024-04-01T12:34:56.123456Z",
     "endTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
     "target": "projects/${projectId}/locations/us-central1/instances/memorystore-${uniqueId}",
     "verb": "update"
   },
@@ -1499,19 +1510,16 @@ X-Xss-Protection: 0
       },
       "retention": "432000s"
     },
-    "availableMaintenanceVersions": [
-      "MEMORYSTORE_20260313_01_02",
-      "MEMORYSTORE_20260313_01_03"
-    ],
     "createTime": "2024-04-01T12:34:56.123456Z",
     "deletionProtectionEnabled": false,
-    "effectiveMaintenanceVersion": "MEMORYSTORE_20260313_01_02",
+    "effectiveMaintenanceVersion": "MEMORYSTORE_20260101_01_01",
     "encryptionInfo": {
       "encryptionType": "CUSTOMER_MANAGED_ENCRYPTION",
       "kmsKeyPrimaryState": "ENABLED",
       "kmsKeyVersions": [
         "projects/${projectId}/locations/us-central1/keyRings/keyring-${uniqueId}/cryptoKeys/key-${uniqueId}/cryptoKeyVersions/1"
-      ]
+      ],
+      "lastUpdateTime": "2024-04-01T12:34:56.123456Z"
     },
     "endpoints": [
       {
@@ -1521,6 +1529,7 @@ X-Xss-Protection: 0
               "connectionType": "CONNECTION_TYPE_DISCOVERY",
               "forwardingRule": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/forwardingRules/${forwardingRule}",
               "ipAddress": "${ipAddress}",
+              "ipVersion": "IPV4",
               "network": "projects/${projectId}/global/networks/${networkID}",
               "port": 6379,
               "projectId": "${projectId}",
@@ -1532,6 +1541,7 @@ X-Xss-Protection: 0
             "pscAutoConnection": {
               "forwardingRule": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/forwardingRules/${forwardingRule}",
               "ipAddress": "${ipAddress}-2",
+              "ipVersion": "IPV4",
               "network": "projects/${projectId}/global/networks/${networkID}",
               "projectId": "${projectId}",
               "pscConnectionId": "${pscConnectionId}",
@@ -1546,10 +1556,6 @@ X-Xss-Protection: 0
     },
     "engineVersion": "VALKEY_7_2",
     "kmsKey": "projects/${projectId}/locations/us-central1/keyRings/keyring-${uniqueId}/cryptoKeys/key-${uniqueId}",
-    "labels": {
-      "key1": "val1",
-      "key2": "val2"
-    },
     "maintenancePolicy": {
       "weeklyMaintenanceWindow": [
         {
@@ -1560,7 +1566,6 @@ X-Xss-Protection: 0
         }
       ]
     },
-    "maintenanceVersion": "MEMORYSTORE_20260313_01_02",
     "mode": "CLUSTER",
     "name": "projects/${projectId}/locations/us-central1/instances/memorystore-${uniqueId}",
     "nodeConfig": {
@@ -1583,12 +1588,17 @@ X-Xss-Protection: 0
       }
     ],
     "replicaCount": 2,
+    "satisfiesPzi": true,
+    "serverCaMode": "GOOGLE_MANAGED_PER_INSTANCE_CA",
     "shardCount": 6,
     "state": "ACTIVE",
     "transitEncryptionMode": "SERVER_AUTHENTICATION",
     "uid": "111111111111111111111",
     "updateTime": "2024-04-01T12:34:56.123456Z",
     "zoneDistributionConfig": {
+      "activeZones": [
+        "us-central1-b"
+      ],
       "mode": "SINGLE_ZONE",
       "zone": "us-central1-b"
     }
@@ -1676,10 +1686,12 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
+  "done": false,
   "metadata": {
     "@type": "type.googleapis.com/google.cloud.memorystore.v1.OperationMetadata",
     "apiVersion": "v1",
     "createTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
     "target": "projects/${projectId}/locations/us-central1/instances/memorystore-${uniqueId}",
     "verb": "update"
   },
@@ -1710,6 +1722,7 @@ X-Xss-Protection: 0
     "apiVersion": "v1",
     "createTime": "2024-04-01T12:34:56.123456Z",
     "endTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
     "target": "projects/${projectId}/locations/us-central1/instances/memorystore-${uniqueId}",
     "verb": "update"
   },
@@ -1726,19 +1739,16 @@ X-Xss-Protection: 0
       },
       "retention": "432000s"
     },
-    "availableMaintenanceVersions": [
-      "MEMORYSTORE_20260313_01_02",
-      "MEMORYSTORE_20260313_01_03"
-    ],
     "createTime": "2024-04-01T12:34:56.123456Z",
     "deletionProtectionEnabled": false,
-    "effectiveMaintenanceVersion": "MEMORYSTORE_20260313_01_02",
+    "effectiveMaintenanceVersion": "MEMORYSTORE_20260101_01_01",
     "encryptionInfo": {
       "encryptionType": "CUSTOMER_MANAGED_ENCRYPTION",
       "kmsKeyPrimaryState": "ENABLED",
       "kmsKeyVersions": [
         "projects/${projectId}/locations/us-central1/keyRings/keyring-${uniqueId}/cryptoKeys/key-${uniqueId}/cryptoKeyVersions/1"
-      ]
+      ],
+      "lastUpdateTime": "2024-04-01T12:34:56.123456Z"
     },
     "endpoints": [
       {
@@ -1748,6 +1758,7 @@ X-Xss-Protection: 0
               "connectionType": "CONNECTION_TYPE_DISCOVERY",
               "forwardingRule": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/forwardingRules/${forwardingRule}",
               "ipAddress": "${ipAddress}",
+              "ipVersion": "IPV4",
               "network": "projects/${projectId}/global/networks/${networkID}",
               "port": 6379,
               "projectId": "${projectId}",
@@ -1759,6 +1770,7 @@ X-Xss-Protection: 0
             "pscAutoConnection": {
               "forwardingRule": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/forwardingRules/${forwardingRule}",
               "ipAddress": "${ipAddress}-2",
+              "ipVersion": "IPV4",
               "network": "projects/${projectId}/global/networks/${networkID}",
               "projectId": "${projectId}",
               "pscConnectionId": "${pscConnectionId}",
@@ -1774,10 +1786,6 @@ X-Xss-Protection: 0
     },
     "engineVersion": "VALKEY_7_2",
     "kmsKey": "projects/${projectId}/locations/us-central1/keyRings/keyring-${uniqueId}/cryptoKeys/key-${uniqueId}",
-    "labels": {
-      "key1": "val1",
-      "key2": "val2"
-    },
     "maintenancePolicy": {
       "weeklyMaintenanceWindow": [
         {
@@ -1788,7 +1796,6 @@ X-Xss-Protection: 0
         }
       ]
     },
-    "maintenanceVersion": "MEMORYSTORE_20260313_01_02",
     "mode": "CLUSTER",
     "name": "projects/${projectId}/locations/us-central1/instances/memorystore-${uniqueId}",
     "nodeConfig": {
@@ -1811,12 +1818,17 @@ X-Xss-Protection: 0
       }
     ],
     "replicaCount": 2,
+    "satisfiesPzi": true,
+    "serverCaMode": "GOOGLE_MANAGED_PER_INSTANCE_CA",
     "shardCount": 6,
     "state": "ACTIVE",
     "transitEncryptionMode": "SERVER_AUTHENTICATION",
     "uid": "111111111111111111111",
     "updateTime": "2024-04-01T12:34:56.123456Z",
     "zoneDistributionConfig": {
+      "activeZones": [
+        "us-central1-b"
+      ],
       "mode": "SINGLE_ZONE",
       "zone": "us-central1-b"
     }
@@ -1904,10 +1916,12 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
+  "done": false,
   "metadata": {
     "@type": "type.googleapis.com/google.cloud.memorystore.v1.OperationMetadata",
     "apiVersion": "v1",
     "createTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
     "target": "projects/${projectId}/locations/us-central1/instances/memorystore-${uniqueId}",
     "verb": "update"
   },
@@ -1938,6 +1952,7 @@ X-Xss-Protection: 0
     "apiVersion": "v1",
     "createTime": "2024-04-01T12:34:56.123456Z",
     "endTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
     "target": "projects/${projectId}/locations/us-central1/instances/memorystore-${uniqueId}",
     "verb": "update"
   },
@@ -1954,19 +1969,16 @@ X-Xss-Protection: 0
       },
       "retention": "432000s"
     },
-    "availableMaintenanceVersions": [
-      "MEMORYSTORE_20260313_01_02",
-      "MEMORYSTORE_20260313_01_03"
-    ],
     "createTime": "2024-04-01T12:34:56.123456Z",
     "deletionProtectionEnabled": false,
-    "effectiveMaintenanceVersion": "MEMORYSTORE_20260313_01_02",
+    "effectiveMaintenanceVersion": "MEMORYSTORE_20260101_01_01",
     "encryptionInfo": {
       "encryptionType": "CUSTOMER_MANAGED_ENCRYPTION",
       "kmsKeyPrimaryState": "ENABLED",
       "kmsKeyVersions": [
         "projects/${projectId}/locations/us-central1/keyRings/keyring-${uniqueId}/cryptoKeys/key-${uniqueId}/cryptoKeyVersions/1"
-      ]
+      ],
+      "lastUpdateTime": "2024-04-01T12:34:56.123456Z"
     },
     "endpoints": [
       {
@@ -1976,6 +1988,7 @@ X-Xss-Protection: 0
               "connectionType": "CONNECTION_TYPE_DISCOVERY",
               "forwardingRule": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/forwardingRules/${forwardingRule}",
               "ipAddress": "${ipAddress}",
+              "ipVersion": "IPV4",
               "network": "projects/${projectId}/global/networks/${networkID}",
               "port": 6379,
               "projectId": "${projectId}",
@@ -1987,6 +2000,7 @@ X-Xss-Protection: 0
             "pscAutoConnection": {
               "forwardingRule": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/forwardingRules/${forwardingRule}",
               "ipAddress": "${ipAddress}-2",
+              "ipVersion": "IPV4",
               "network": "projects/${projectId}/global/networks/${networkID}",
               "projectId": "${projectId}",
               "pscConnectionId": "${pscConnectionId}",
@@ -2002,9 +2016,6 @@ X-Xss-Protection: 0
     },
     "engineVersion": "VALKEY_7_2",
     "kmsKey": "projects/${projectId}/locations/us-central1/keyRings/keyring-${uniqueId}/cryptoKeys/key-${uniqueId}",
-    "labels": {
-      "keyx": "valx"
-    },
     "maintenancePolicy": {
       "weeklyMaintenanceWindow": [
         {
@@ -2015,7 +2026,6 @@ X-Xss-Protection: 0
         }
       ]
     },
-    "maintenanceVersion": "MEMORYSTORE_20260313_01_02",
     "mode": "CLUSTER",
     "name": "projects/${projectId}/locations/us-central1/instances/memorystore-${uniqueId}",
     "nodeConfig": {
@@ -2038,12 +2048,17 @@ X-Xss-Protection: 0
       }
     ],
     "replicaCount": 2,
+    "satisfiesPzi": true,
+    "serverCaMode": "GOOGLE_MANAGED_PER_INSTANCE_CA",
     "shardCount": 6,
     "state": "ACTIVE",
     "transitEncryptionMode": "SERVER_AUTHENTICATION",
     "uid": "111111111111111111111",
     "updateTime": "2024-04-01T12:34:56.123456Z",
     "zoneDistributionConfig": {
+      "activeZones": [
+        "us-central1-b"
+      ],
       "mode": "SINGLE_ZONE",
       "zone": "us-central1-b"
     }
@@ -2131,10 +2146,12 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
+  "done": false,
   "metadata": {
     "@type": "type.googleapis.com/google.cloud.memorystore.v1.OperationMetadata",
     "apiVersion": "v1",
     "createTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
     "target": "projects/${projectId}/locations/us-central1/instances/memorystore-${uniqueId}",
     "verb": "update"
   },
@@ -2165,6 +2182,7 @@ X-Xss-Protection: 0
     "apiVersion": "v1",
     "createTime": "2024-04-01T12:34:56.123456Z",
     "endTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
     "target": "projects/${projectId}/locations/us-central1/instances/memorystore-${uniqueId}",
     "verb": "update"
   },
@@ -2181,19 +2199,16 @@ X-Xss-Protection: 0
       },
       "retention": "432000s"
     },
-    "availableMaintenanceVersions": [
-      "MEMORYSTORE_20260313_01_02",
-      "MEMORYSTORE_20260313_01_03"
-    ],
     "createTime": "2024-04-01T12:34:56.123456Z",
     "deletionProtectionEnabled": false,
-    "effectiveMaintenanceVersion": "MEMORYSTORE_20260313_01_02",
+    "effectiveMaintenanceVersion": "MEMORYSTORE_20260101_01_01",
     "encryptionInfo": {
       "encryptionType": "CUSTOMER_MANAGED_ENCRYPTION",
       "kmsKeyPrimaryState": "ENABLED",
       "kmsKeyVersions": [
         "projects/${projectId}/locations/us-central1/keyRings/keyring-${uniqueId}/cryptoKeys/key-${uniqueId}/cryptoKeyVersions/1"
-      ]
+      ],
+      "lastUpdateTime": "2024-04-01T12:34:56.123456Z"
     },
     "endpoints": [
       {
@@ -2203,6 +2218,7 @@ X-Xss-Protection: 0
               "connectionType": "CONNECTION_TYPE_DISCOVERY",
               "forwardingRule": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/forwardingRules/${forwardingRule}",
               "ipAddress": "${ipAddress}",
+              "ipVersion": "IPV4",
               "network": "projects/${projectId}/global/networks/${networkID}",
               "port": 6379,
               "projectId": "${projectId}",
@@ -2214,6 +2230,7 @@ X-Xss-Protection: 0
             "pscAutoConnection": {
               "forwardingRule": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/forwardingRules/${forwardingRule}",
               "ipAddress": "${ipAddress}-2",
+              "ipVersion": "IPV4",
               "network": "projects/${projectId}/global/networks/${networkID}",
               "projectId": "${projectId}",
               "pscConnectionId": "${pscConnectionId}",
@@ -2229,9 +2246,6 @@ X-Xss-Protection: 0
     },
     "engineVersion": "VALKEY_7_2",
     "kmsKey": "projects/${projectId}/locations/us-central1/keyRings/keyring-${uniqueId}/cryptoKeys/key-${uniqueId}",
-    "labels": {
-      "keyx": "valx"
-    },
     "maintenancePolicy": {
       "weeklyMaintenanceWindow": [
         {
@@ -2242,7 +2256,6 @@ X-Xss-Protection: 0
         }
       ]
     },
-    "maintenanceVersion": "MEMORYSTORE_20260313_01_02",
     "mode": "CLUSTER",
     "name": "projects/${projectId}/locations/us-central1/instances/memorystore-${uniqueId}",
     "nodeConfig": {
@@ -2265,12 +2278,17 @@ X-Xss-Protection: 0
       }
     ],
     "replicaCount": 2,
+    "satisfiesPzi": true,
+    "serverCaMode": "GOOGLE_MANAGED_PER_INSTANCE_CA",
     "shardCount": 6,
     "state": "ACTIVE",
     "transitEncryptionMode": "SERVER_AUTHENTICATION",
     "uid": "111111111111111111111",
     "updateTime": "2024-04-01T12:34:56.123456Z",
     "zoneDistributionConfig": {
+      "activeZones": [
+        "us-central1-b"
+      ],
       "mode": "SINGLE_ZONE",
       "zone": "us-central1-b"
     }
@@ -2358,10 +2376,12 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
+  "done": false,
   "metadata": {
     "@type": "type.googleapis.com/google.cloud.memorystore.v1.OperationMetadata",
     "apiVersion": "v1",
     "createTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
     "target": "projects/${projectId}/locations/us-central1/instances/memorystore-${uniqueId}",
     "verb": "update"
   },
@@ -2392,6 +2412,7 @@ X-Xss-Protection: 0
     "apiVersion": "v1",
     "createTime": "2024-04-01T12:34:56.123456Z",
     "endTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
     "target": "projects/${projectId}/locations/us-central1/instances/memorystore-${uniqueId}",
     "verb": "update"
   },
@@ -2408,19 +2429,16 @@ X-Xss-Protection: 0
       },
       "retention": "432000s"
     },
-    "availableMaintenanceVersions": [
-      "MEMORYSTORE_20260313_01_02",
-      "MEMORYSTORE_20260313_01_03"
-    ],
     "createTime": "2024-04-01T12:34:56.123456Z",
     "deletionProtectionEnabled": false,
-    "effectiveMaintenanceVersion": "MEMORYSTORE_20260313_01_02",
+    "effectiveMaintenanceVersion": "MEMORYSTORE_20260101_01_01",
     "encryptionInfo": {
       "encryptionType": "CUSTOMER_MANAGED_ENCRYPTION",
       "kmsKeyPrimaryState": "ENABLED",
       "kmsKeyVersions": [
         "projects/${projectId}/locations/us-central1/keyRings/keyring-${uniqueId}/cryptoKeys/key-${uniqueId}/cryptoKeyVersions/1"
-      ]
+      ],
+      "lastUpdateTime": "2024-04-01T12:34:56.123456Z"
     },
     "endpoints": [
       {
@@ -2430,6 +2448,7 @@ X-Xss-Protection: 0
               "connectionType": "CONNECTION_TYPE_DISCOVERY",
               "forwardingRule": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/forwardingRules/${forwardingRule}",
               "ipAddress": "${ipAddress}",
+              "ipVersion": "IPV4",
               "network": "projects/${projectId}/global/networks/${networkID}",
               "port": 6379,
               "projectId": "${projectId}",
@@ -2441,6 +2460,7 @@ X-Xss-Protection: 0
             "pscAutoConnection": {
               "forwardingRule": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/forwardingRules/${forwardingRule}",
               "ipAddress": "${ipAddress}-2",
+              "ipVersion": "IPV4",
               "network": "projects/${projectId}/global/networks/${networkID}",
               "projectId": "${projectId}",
               "pscConnectionId": "${pscConnectionId}",
@@ -2456,9 +2476,6 @@ X-Xss-Protection: 0
     },
     "engineVersion": "VALKEY_7_2",
     "kmsKey": "projects/${projectId}/locations/us-central1/keyRings/keyring-${uniqueId}/cryptoKeys/key-${uniqueId}",
-    "labels": {
-      "keyx": "valx"
-    },
     "maintenancePolicy": {
       "weeklyMaintenanceWindow": [
         {
@@ -2469,7 +2486,6 @@ X-Xss-Protection: 0
         }
       ]
     },
-    "maintenanceVersion": "MEMORYSTORE_20260313_01_02",
     "mode": "CLUSTER",
     "name": "projects/${projectId}/locations/us-central1/instances/memorystore-${uniqueId}",
     "nodeConfig": {
@@ -2493,12 +2509,17 @@ X-Xss-Protection: 0
       }
     ],
     "replicaCount": 2,
+    "satisfiesPzi": true,
+    "serverCaMode": "GOOGLE_MANAGED_PER_INSTANCE_CA",
     "shardCount": 6,
     "state": "ACTIVE",
     "transitEncryptionMode": "SERVER_AUTHENTICATION",
     "uid": "111111111111111111111",
     "updateTime": "2024-04-01T12:34:56.123456Z",
     "zoneDistributionConfig": {
+      "activeZones": [
+        "us-central1-b"
+      ],
       "mode": "SINGLE_ZONE",
       "zone": "us-central1-b"
     }
@@ -2586,10 +2607,12 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
+  "done": false,
   "metadata": {
     "@type": "type.googleapis.com/google.cloud.memorystore.v1.OperationMetadata",
     "apiVersion": "v1",
     "createTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
     "target": "projects/${projectId}/locations/us-central1/instances/memorystore-${uniqueId}",
     "verb": "update"
   },
@@ -2620,6 +2643,7 @@ X-Xss-Protection: 0
     "apiVersion": "v1",
     "createTime": "2024-04-01T12:34:56.123456Z",
     "endTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
     "target": "projects/${projectId}/locations/us-central1/instances/memorystore-${uniqueId}",
     "verb": "update"
   },
@@ -2636,19 +2660,16 @@ X-Xss-Protection: 0
       },
       "retention": "432000s"
     },
-    "availableMaintenanceVersions": [
-      "MEMORYSTORE_20260313_01_02",
-      "MEMORYSTORE_20260313_01_03"
-    ],
     "createTime": "2024-04-01T12:34:56.123456Z",
     "deletionProtectionEnabled": false,
-    "effectiveMaintenanceVersion": "MEMORYSTORE_20260313_01_02",
+    "effectiveMaintenanceVersion": "MEMORYSTORE_20260101_01_01",
     "encryptionInfo": {
       "encryptionType": "CUSTOMER_MANAGED_ENCRYPTION",
       "kmsKeyPrimaryState": "ENABLED",
       "kmsKeyVersions": [
         "projects/${projectId}/locations/us-central1/keyRings/keyring-${uniqueId}/cryptoKeys/key-${uniqueId}/cryptoKeyVersions/1"
-      ]
+      ],
+      "lastUpdateTime": "2024-04-01T12:34:56.123456Z"
     },
     "endpoints": [
       {
@@ -2658,6 +2679,7 @@ X-Xss-Protection: 0
               "connectionType": "CONNECTION_TYPE_DISCOVERY",
               "forwardingRule": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/forwardingRules/${forwardingRule}",
               "ipAddress": "${ipAddress}",
+              "ipVersion": "IPV4",
               "network": "projects/${projectId}/global/networks/${networkID}",
               "port": 6379,
               "projectId": "${projectId}",
@@ -2669,6 +2691,7 @@ X-Xss-Protection: 0
             "pscAutoConnection": {
               "forwardingRule": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/forwardingRules/${forwardingRule}",
               "ipAddress": "${ipAddress}-2",
+              "ipVersion": "IPV4",
               "network": "projects/${projectId}/global/networks/${networkID}",
               "projectId": "${projectId}",
               "pscConnectionId": "${pscConnectionId}",
@@ -2684,9 +2707,6 @@ X-Xss-Protection: 0
     },
     "engineVersion": "VALKEY_7_2",
     "kmsKey": "projects/${projectId}/locations/us-central1/keyRings/keyring-${uniqueId}/cryptoKeys/key-${uniqueId}",
-    "labels": {
-      "keyx": "valx"
-    },
     "maintenancePolicy": {
       "weeklyMaintenanceWindow": [
         {
@@ -2697,7 +2717,6 @@ X-Xss-Protection: 0
         }
       ]
     },
-    "maintenanceVersion": "MEMORYSTORE_20260313_01_02",
     "mode": "CLUSTER",
     "name": "projects/${projectId}/locations/us-central1/instances/memorystore-${uniqueId}",
     "nodeConfig": {
@@ -2721,12 +2740,17 @@ X-Xss-Protection: 0
       }
     ],
     "replicaCount": 1,
+    "satisfiesPzi": true,
+    "serverCaMode": "GOOGLE_MANAGED_PER_INSTANCE_CA",
     "shardCount": 6,
     "state": "ACTIVE",
     "transitEncryptionMode": "SERVER_AUTHENTICATION",
     "uid": "111111111111111111111",
     "updateTime": "2024-04-01T12:34:56.123456Z",
     "zoneDistributionConfig": {
+      "activeZones": [
+        "us-central1-b"
+      ],
       "mode": "SINGLE_ZONE",
       "zone": "us-central1-b"
     }
@@ -2814,10 +2838,12 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
+  "done": false,
   "metadata": {
     "@type": "type.googleapis.com/google.cloud.memorystore.v1.OperationMetadata",
     "apiVersion": "v1",
     "createTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
     "target": "projects/${projectId}/locations/us-central1/instances/memorystore-${uniqueId}",
     "verb": "update"
   },
@@ -2848,6 +2874,7 @@ X-Xss-Protection: 0
     "apiVersion": "v1",
     "createTime": "2024-04-01T12:34:56.123456Z",
     "endTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
     "target": "projects/${projectId}/locations/us-central1/instances/memorystore-${uniqueId}",
     "verb": "update"
   },
@@ -2864,19 +2891,16 @@ X-Xss-Protection: 0
       },
       "retention": "432000s"
     },
-    "availableMaintenanceVersions": [
-      "MEMORYSTORE_20260313_01_02",
-      "MEMORYSTORE_20260313_01_03"
-    ],
     "createTime": "2024-04-01T12:34:56.123456Z",
     "deletionProtectionEnabled": false,
-    "effectiveMaintenanceVersion": "MEMORYSTORE_20260313_01_02",
+    "effectiveMaintenanceVersion": "MEMORYSTORE_20260101_01_01",
     "encryptionInfo": {
       "encryptionType": "CUSTOMER_MANAGED_ENCRYPTION",
       "kmsKeyPrimaryState": "ENABLED",
       "kmsKeyVersions": [
         "projects/${projectId}/locations/us-central1/keyRings/keyring-${uniqueId}/cryptoKeys/key-${uniqueId}/cryptoKeyVersions/1"
-      ]
+      ],
+      "lastUpdateTime": "2024-04-01T12:34:56.123456Z"
     },
     "endpoints": [
       {
@@ -2886,6 +2910,7 @@ X-Xss-Protection: 0
               "connectionType": "CONNECTION_TYPE_DISCOVERY",
               "forwardingRule": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/forwardingRules/${forwardingRule}",
               "ipAddress": "${ipAddress}",
+              "ipVersion": "IPV4",
               "network": "projects/${projectId}/global/networks/${networkID}",
               "port": 6379,
               "projectId": "${projectId}",
@@ -2897,6 +2922,7 @@ X-Xss-Protection: 0
             "pscAutoConnection": {
               "forwardingRule": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/forwardingRules/${forwardingRule}",
               "ipAddress": "${ipAddress}-2",
+              "ipVersion": "IPV4",
               "network": "projects/${projectId}/global/networks/${networkID}",
               "projectId": "${projectId}",
               "pscConnectionId": "${pscConnectionId}",
@@ -2912,9 +2938,6 @@ X-Xss-Protection: 0
     },
     "engineVersion": "VALKEY_7_2",
     "kmsKey": "projects/${projectId}/locations/us-central1/keyRings/keyring-${uniqueId}/cryptoKeys/key-${uniqueId}",
-    "labels": {
-      "keyx": "valx"
-    },
     "maintenancePolicy": {
       "weeklyMaintenanceWindow": [
         {
@@ -2925,7 +2948,6 @@ X-Xss-Protection: 0
         }
       ]
     },
-    "maintenanceVersion": "MEMORYSTORE_20260313_01_02",
     "mode": "CLUSTER",
     "name": "projects/${projectId}/locations/us-central1/instances/memorystore-${uniqueId}",
     "nodeConfig": {
@@ -2949,12 +2971,17 @@ X-Xss-Protection: 0
       }
     ],
     "replicaCount": 1,
+    "satisfiesPzi": true,
+    "serverCaMode": "GOOGLE_MANAGED_PER_INSTANCE_CA",
     "shardCount": 12,
     "state": "ACTIVE",
     "transitEncryptionMode": "SERVER_AUTHENTICATION",
     "uid": "111111111111111111111",
     "updateTime": "2024-04-01T12:34:56.123456Z",
     "zoneDistributionConfig": {
+      "activeZones": [
+        "us-central1-b"
+      ],
       "mode": "SINGLE_ZONE",
       "zone": "us-central1-b"
     }
@@ -2963,6 +2990,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: DELETE
 GET https://memorystore.googleapis.com/v1/projects/${projectId}/locations/us-central1/instances/memorystore-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
@@ -2989,19 +3017,16 @@ X-Xss-Protection: 0
     },
     "retention": "432000s"
   },
-  "availableMaintenanceVersions": [
-    "MEMORYSTORE_20260313_01_02",
-    "MEMORYSTORE_20260313_01_03"
-  ],
   "createTime": "2024-04-01T12:34:56.123456Z",
   "deletionProtectionEnabled": false,
-  "effectiveMaintenanceVersion": "MEMORYSTORE_20260313_01_02",
+  "effectiveMaintenanceVersion": "MEMORYSTORE_20260101_01_01",
   "encryptionInfo": {
     "encryptionType": 2,
     "kmsKeyPrimaryState": 1,
     "kmsKeyVersions": [
       "projects/${projectId}/locations/us-central1/keyRings/keyring-${uniqueId}/cryptoKeys/key-${uniqueId}/cryptoKeyVersions/1"
-    ]
+    ],
+    "lastUpdateTime": "2024-04-01T12:34:56.123456Z"
   },
   "endpoints": [
     {
@@ -3052,7 +3077,6 @@ X-Xss-Protection: 0
       }
     ]
   },
-  "maintenanceVersion": "MEMORYSTORE_20260313_01_02",
   "mode": 2,
   "name": "projects/${projectId}/locations/us-central1/instances/memorystore-${uniqueId}",
   "nodeConfig": {
@@ -3076,12 +3100,17 @@ X-Xss-Protection: 0
     }
   ],
   "replicaCount": 1,
+  "satisfiesPzi": true,
+  "serverCaMode": 1,
   "shardCount": 12,
   "state": 2,
   "transitEncryptionMode": 2,
   "uid": "111111111111111111111",
   "updateTime": "2024-04-01T12:34:56.123456Z",
   "zoneDistributionConfig": {
+    "activeZones": [
+      "us-central1-b"
+    ],
     "mode": 2,
     "zone": "us-central1-b"
   }
@@ -3105,10 +3134,12 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
+  "done": false,
   "metadata": {
     "@type": "type.googleapis.com/google.cloud.memorystore.v1.OperationMetadata",
     "apiVersion": "v1",
     "createTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
     "target": "projects/${projectId}/locations/us-central1/instances/memorystore-${uniqueId}",
     "verb": "delete"
   },
@@ -3139,6 +3170,7 @@ X-Xss-Protection: 0
     "apiVersion": "v1",
     "createTime": "2024-04-01T12:34:56.123456Z",
     "endTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
     "target": "projects/${projectId}/locations/us-central1/instances/memorystore-${uniqueId}",
     "verb": "delete"
   },
@@ -3426,7 +3458,9 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
+  "allowSubnetCidrRoutesOverlap": false,
   "creationTimestamp": "2024-04-01T12:34:56.123456Z",
+  "enableFlowLogs": false,
   "fingerprint": "abcdef0123A=",
   "gatewayAddress": "10.0.0.1",
   "id": "000000000000000000000",
@@ -3442,8 +3476,7 @@ X-Xss-Protection: 0
   "purpose": "PRIVATE",
   "region": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1",
   "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}",
-  "stackType": "IPV4_ONLY",
-  "state": "READY"
+  "stackType": "IPV4_ONLY"
 }
 
 ---

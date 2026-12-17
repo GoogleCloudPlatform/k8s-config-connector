@@ -22,7 +22,6 @@ spec:
     name: "iamworkforcepool-${uniqueId}"
   displayName: "Display name"
   description: "A sample SAML workforce pool provider."
-  state: "ACTIVE"
   disabled: false
   attributeMapping:
     google.subject: "assertion.sub"

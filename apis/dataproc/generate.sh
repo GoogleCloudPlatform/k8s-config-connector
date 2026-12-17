@@ -40,7 +40,14 @@ ${CONTROLLERBUILDER} generate-types \
   --resource DataprocNodeGroup:NodeGroup \
   --resource DataprocSession:Session \
   --resource DataprocSessionTemplate:SessionTemplate \
-  --include-skipped-output
+  --include-skipped-output \
+  --allow-non-declarative \
+  --prepopulate-resource
+
+${CONTROLLERBUILDER} generate-identity \
+  --service google.cloud.dataproc.v1 \
+  --api-version dataproc.cnrm.cloud.google.com/v1alpha1 \
+  --resource DataprocNodeGroup:NodeGroup
 
 # --- v1beta1 ---
 ${CONTROLLERBUILDER} generate-types \
@@ -54,7 +61,8 @@ ${CONTROLLERBUILDER} generate-mapper \
   --service google.cloud.dataproc.v1 \
   --api-version dataproc.cnrm.cloud.google.com/v1beta1 \
   --multiversion \
-  --include-skipped-output
+  --include-skipped-output \
+  --prepopulate-resource
 
 cd ${REPO_ROOT}
 dev/tasks/generate-crds

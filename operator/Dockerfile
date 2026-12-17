@@ -59,9 +59,14 @@ RUN --mount=type=cache,target=/root/.cache/go-build \
     CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} go build -trimpath -p 4 -ldflags "-s -w -buildid=" -a -o gke_addon_poststart github.com/GoogleCloudPlatform/k8s-config-connector/operator/cmd/gke_addon_poststart
 
 # Generate licenses
-RUN go mod vendor -o temp-vendor # So we can load license files
-RUN go run scripts/generate-third-party-licenses/main.go
-RUN rm -rf temp-vendor
+ARG SKIP_LICENSES=0
+RUN --mount=type=cache,target=/go/pkg/mod \
+    mkdir -p THIRD_PARTY_NOTICES MIRRORED_LIBRARY_SOURCE && \
+    if [ "${SKIP_LICENSES}" != "1" ]; then \
+      go mod vendor -o temp-vendor && \
+      go run scripts/generate-third-party-licenses/main.go && \
+      rm -rf temp-vendor; \
+    fi
 
 # Prepare a directory containing the binaries and other artifacts, and
 # configure any required permissions

@@ -80,6 +80,7 @@ func computeSecurityPolicyFuzzer() fuzztesting.KRMFuzzer {
 	f.Unimplemented_NotYetTriaged(".rules[].match.expr.description")
 	f.Unimplemented_NotYetTriaged(".rules[].match.expr.location")
 	f.Unimplemented_NotYetTriaged(".rules[].match.expr.title")
+	f.Unimplemented_NotYetTriaged(".rules[].preconfigured_waf_config.exclusions[].request_bodies_to_exclude")
 
 	// ThresholdConfig subfields that are not mapped
 	f.Unimplemented_NotYetTriaged(".adaptive_protection_config.layer7_ddos_defense_config.threshold_configs[].name")

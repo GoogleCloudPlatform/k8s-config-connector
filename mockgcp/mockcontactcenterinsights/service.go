@@ -66,6 +66,8 @@ func (s *MockService) ExpectedHosts() []string {
 		"contactcenterinsights.{location}.rep.googleapis.com:443",
 		"contactcenterinsights.{location}.googleapis.com",
 		"contactcenterinsights.{location}.googleapis.com:443",
+		"{location}-contactcenterinsights.googleapis.com",
+		"{location}-contactcenterinsights.googleapis.com:443",
 	}
 }
 

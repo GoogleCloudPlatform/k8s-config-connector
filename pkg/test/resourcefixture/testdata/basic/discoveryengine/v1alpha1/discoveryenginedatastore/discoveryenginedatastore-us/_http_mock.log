@@ -89,10 +89,7 @@ X-Xss-Protection: 0
   "name": "projects/${projectNumber}/locations/us/collections/default_collection/dataStores/datastore-${uniqueId}",
   "naturalLanguageQueryUnderstandingConfig": {
     "mode": 2
-  },
-  "solutionTypes": [
-    2
-  ]
+  }
 }
 
 ---
@@ -127,10 +124,7 @@ X-Xss-Protection: 0
   "name": "projects/${projectId}/locations/us/collections/default_collection/dataStores/datastore-${uniqueId}",
   "naturalLanguageQueryUnderstandingConfig": {
     "mode": 2
-  },
-  "solutionTypes": [
-    2
-  ]
+  }
 }
 
 ---
@@ -159,10 +153,7 @@ X-Xss-Protection: 0
   "name": "projects/${projectId}/locations/us/collections/default_collection/dataStores/datastore-${uniqueId}",
   "naturalLanguageQueryUnderstandingConfig": {
     "mode": 2
-  },
-  "solutionTypes": [
-    2
-  ]
+  }
 }
 
 ---

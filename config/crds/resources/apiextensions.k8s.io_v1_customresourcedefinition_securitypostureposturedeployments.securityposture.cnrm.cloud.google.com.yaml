@@ -66,26 +66,12 @@ spec:
               annotations:
                 additionalProperties:
                   type: string
-                description: Optional. User annotations. These attributes can only
-                  be set and used by the user, and not by Google Security Postures.
-                  .
+                description: Optional. Immutable. User annotations. These attributes
+                  can only be set and used by the user, and not by Google Security
+                  Postures. .
                 type: object
               description:
                 description: Optional. User provided description of the PostureDeployment.
-                type: string
-              etag:
-                description: |-
-                  Optional. An opaque tag indicating the current version of the
-                   PostureDeployment, used for concurrency control. When the
-                   `PostureDeployment` is returned from either a `GetPostureDeployment` or a
-                   `ListPostureDeployments` request, this `etag` indicates the version of the
-                   current `PostureDeployment` to use when executing a read-modify-write loop.
-
-                   When the `PostureDeployment` is used in a `UpdatePostureDeployment` method,
-                   use the `etag` value that was returned from a `GetPostureDeployment`
-                   request as part of a read-modify-write loop for concurrency control. Not
-                   setting the `etag` in a `UpdatePostureDeployment` request will result in an
-                   unconditional write of the `PostureDeployment`.
                 type: string
               location:
                 description: The location of this resource.
@@ -100,11 +86,36 @@ spec:
                 required:
                 - external
                 type: object
-              postureID:
+              postureRef:
                 description: 'Required. Posture that needs to be deployed. Format:
                   organizations/{org_id}/locations/{location_id}/postures/<posture>
                   Example: organizations/99/locations/global/postures/les-miserables.'
-                type: string
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: A reference to an externally managed SecurityposturePosture
+                      resource. Should be in the format "organizations/{{organizationID}}/locations/{{location}}/postures/{{postureID}}".
+                    type: string
+                  name:
+                    description: The name of a SecurityposturePosture resource.
+                    type: string
+                  namespace:
+                    description: The namespace of a SecurityposturePosture resource.
+                    type: string
+                type: object
               postureRevisionID:
                 description: Required. Revision_id of the Posture that is to be deployed.
                 type: string
@@ -113,14 +124,14 @@ spec:
                   the metadata.name will be used.
                 type: string
               targetResource:
-                description: 'Required. Target resource where the Posture will be
-                  deployed. Currently supported resources are of types: projects/projectNumber,
+                description: 'Required. Immutable. Target resource where the Posture
+                  will be deployed. Currently supported resources are of types: projects/projectNumber,
                   folders/folderNumber, organizations/organizationNumber.'
                 type: string
             required:
             - location
             - organizationRef
-            - postureID
+            - postureRef
             - postureRevisionID
             - targetResource
             type: object
@@ -183,6 +194,10 @@ spec:
                   desiredPostureRevisionID:
                     description: Output only. Output only optional field which provides
                       revision_id of the desired_posture_id.
+                    type: string
+                  etag:
+                    description: Optional. An opaque tag indicating the current version
+                      of the PostureDeployment.
                     type: string
                   failureMessage:
                     description: Output only. This is a output only optional field

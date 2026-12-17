@@ -50,16 +50,21 @@ func firestoreFieldFuzzer() fuzztesting.KRMFuzzer {
 				}
 			}
 		}
+
+		if ttl := in.GetTtlConfig(); ttl != nil && ttl.GetExpirationOffset() != nil {
+			dur := ttl.GetExpirationOffset()
+			if dur.Seconds == 0 && dur.Nanos == 0 {
+				ttl.ExpirationOffset = nil
+			}
+		}
 	}
 
 	f.IdentityField(".name")
 
 	f.SpecField(".index_config")
 	f.SpecField(".ttl_config")
+	f.SpecField(".ttl_config.expiration_offset")
 
-	f.Unimplemented_NotYetTriaged(".ttl_config.expiration_offset")
-	f.Unimplemented_NotYetTriaged(".ttl_config.expiration_offset.nanos")
-	f.Unimplemented_NotYetTriaged(".ttl_config.expiration_offset.seconds")
 	f.Unimplemented_NotYetTriaged(".index_config.indexes[].unique")
 	f.Unimplemented_NotYetTriaged(".index_config.indexes[].search_index_options")
 	f.Unimplemented_NotYetTriaged(".index_config.indexes[].fields[].search_config")

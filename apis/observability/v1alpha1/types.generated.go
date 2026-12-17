@@ -17,9 +17,54 @@
 // krm.group: observability.cnrm.cloud.google.com
 // krm.version: v1alpha1
 // proto.service: google.cloud.observability.v1
+// resource: ObservabilityBucket:Bucket
+// resource: ObservabilityTraceScope:TraceScope
 // resource: ObservabilityLink:Link
+// resource: ObservabilityScope:Scope
+// resource: ObservabilitySetting:Settings
 
 package v1alpha1
+
+/* found existing non-generated go type with proto tag "google.cloud.observability.v1.Bucket", skipping
+
+// +kcc:proto=google.cloud.observability.v1.Bucket
+type Bucket struct {
+	// Identifier. Name of the bucket. The format is:
+	//
+	//      projects/[PROJECT_ID]/locations/[LOCATION]/buckets/[BUCKET_ID]
+	// +kcc:proto:field=google.cloud.observability.v1.Bucket.name
+	Name *string `json:"name,omitempty"`
+
+	// Optional. User friendly display name.
+	// +kcc:proto:field=google.cloud.observability.v1.Bucket.display_name
+	DisplayName *string `json:"displayName,omitempty"`
+
+	// Optional. Description of the bucket.
+	// +kcc:proto:field=google.cloud.observability.v1.Bucket.description
+	Description *string `json:"description,omitempty"`
+
+	// Optional. Settings for configuring CMEK on a bucket.
+	// +kcc:proto:field=google.cloud.observability.v1.Bucket.cmek_settings
+	CmekSettings *CmekSettings `json:"cmekSettings,omitempty"`
+}
+*/
+
+/* found existing non-generated go type "CmekSettings", skipping
+
+// +kcc:proto=google.cloud.observability.v1.CmekSettings
+type CmekSettings struct {
+	// Optional. The resource name for the configured Cloud KMS key. The format
+	//  is:
+	//
+	//      projects/[PROJECT_ID]/locations/[LOCATION]/keyRings/[KEYRING]/cryptoKeys/[KEY]
+	//
+	//  For example:
+	//
+	//      projects/my-project/locations/us-central1/keyRings/my-ring/cryptoKeys/my-key
+	// +kcc:proto:field=google.cloud.observability.v1.CmekSettings.kms_key
+	KMSKey *string `json:"kmsKey,omitempty"`
+}
+*/
 
 /* found existing non-generated go type with proto tag "google.cloud.observability.v1.Link", skipping
 
@@ -41,6 +86,138 @@ type Link struct {
 }
 */
 
+/* found existing non-generated go type with proto tag "google.cloud.observability.v1.Scope", skipping
+
+// +kcc:proto=google.cloud.observability.v1.Scope
+type Scope struct {
+	// Identifier. Name of the resource. The format is:
+	//
+	//      projects/{project}/locations/{location}/scopes/{scope}
+	//
+	//  The `{location}` field must be set to `global`. The `{scope}` field must
+	//  be set to `_Default`.
+	// +kcc:proto:field=google.cloud.observability.v1.Scope.name
+	Name *string `json:"name,omitempty"`
+
+	// Required. The full resource name of the `logging.googleapis.com/LogScope`.
+	//  For example:
+	//
+	//      //logging.googleapis.com/projects/myproject/locations/global/logScopes/my-log-scope
+	// +kcc:proto:field=google.cloud.observability.v1.Scope.log_scope
+	LogScope *string `json:"logScope,omitempty"`
+
+	// Required. The unqualified resource name of the
+	//  `cloudtrace.googleapis.com/TraceScope`. For example:
+	//
+	//      projects/myproject/locations/global/traceScopes/my-trace-scope
+	// +kcc:proto:field=google.cloud.observability.v1.Scope.trace_scope
+	TraceScope *string `json:"traceScope,omitempty"`
+}
+*/
+
+/* found existing non-generated go type with proto tag "google.cloud.observability.v1.Settings", skipping
+
+// +kcc:proto=google.cloud.observability.v1.Settings
+type Settings struct {
+	// Identifier. The resource name of the settings.
+	// +kcc:proto:field=google.cloud.observability.v1.Settings.name
+	Name *string `json:"name,omitempty"`
+
+	// Optional. The location which should be used when any regional resources are
+	//  provisioned by Google Cloud.
+	// +kcc:proto:field=google.cloud.observability.v1.Settings.default_storage_location
+	DefaultStorageLocation *string `json:"defaultStorageLocation,omitempty"`
+
+	// Optional. The resource name for the configured Cloud KMS key.
+	//
+	//  KMS key name format:
+	//
+	//      "projects/[PROJECT_ID]/locations/[LOCATION]/keyRings/[KEYRING]/cryptoKeys/[KEY]"
+	//
+	//  For example:
+	//
+	//    `"projects/my-project/locations/us-central1/keyRings/my-ring/cryptoKeys/my-key"`
+	// +kcc:proto:field=google.cloud.observability.v1.Settings.kms_key_name
+	KMSKeyName *string `json:"kmsKeyName,omitempty"`
+}
+*/
+
+/* found existing non-generated go type with proto tag "google.cloud.observability.v1.TraceScope", skipping
+
+// +kcc:proto=google.cloud.observability.v1.TraceScope
+type TraceScope struct {
+	// Identifier. The resource name of the trace scope.
+	//
+	//  For example:
+	//
+	//      projects/my-project/locations/global/traceScopes/my-trace-scope
+	// +kcc:proto:field=google.cloud.observability.v1.TraceScope.name
+	Name *string `json:"name,omitempty"`
+
+	// Required. Names of the projects that are included in this trace scope.
+	//
+	//  *  `projects/[PROJECT_ID]`
+	//
+	//  A trace scope can include a maximum of 20 projects.
+	// +kcc:proto:field=google.cloud.observability.v1.TraceScope.resource_names
+	ResourceNames []string `json:"resourceNames,omitempty"`
+
+	// Optional. Describes this trace scope.
+	//
+	//  The maximum length of the description is 8000 characters.
+	// +kcc:proto:field=google.cloud.observability.v1.TraceScope.description
+	Description *string `json:"description,omitempty"`
+}
+*/
+
+/* found existing non-generated go type with proto tag "google.cloud.observability.v1.Bucket", skipping
+
+// +kcc:observedstate:proto=google.cloud.observability.v1.Bucket
+type BucketObservedState struct {
+	// Output only. Create timestamp.
+	// +kcc:proto:field=google.cloud.observability.v1.Bucket.create_time
+	CreateTime *string `json:"createTime,omitempty"`
+
+	// Output only. Update timestamp.
+	// +kcc:proto:field=google.cloud.observability.v1.Bucket.update_time
+	UpdateTime *string `json:"updateTime,omitempty"`
+
+	// Output only. Delete timestamp.
+	// +kcc:proto:field=google.cloud.observability.v1.Bucket.delete_time
+	DeleteTime *string `json:"deleteTime,omitempty"`
+
+	// Output only. Timestamp when the bucket in soft-deleted state is purged.
+	// +kcc:proto:field=google.cloud.observability.v1.Bucket.purge_time
+	PurgeTime *string `json:"purgeTime,omitempty"`
+
+	// Optional. Settings for configuring CMEK on a bucket.
+	// +kcc:proto:field=google.cloud.observability.v1.Bucket.cmek_settings
+	CmekSettings *CmekSettingsObservedState `json:"cmekSettings,omitempty"`
+}
+*/
+
+// +kcc:observedstate:proto=google.cloud.observability.v1.CmekSettings
+type CmekSettingsObservedState struct {
+	// Output only. The CryptoKeyVersion resource name for the configured Cloud
+	//  KMS key. The format is:
+	//
+	//      projects/[PROJECT_ID]/locations/[LOCATION]/keyRings/[KEYRING]/cryptoKeys/[KEY]/cryptoKeyVersions/[VERSION]
+	//
+	//  For example:
+	//
+	//      projects/my-project/locations/us-central1/keyRings/my-ring/cryptoKeys/my-key/cryptoKeyVersions/1
+	//
+	//  This read-only field is used to convey the specific configured
+	//  CryptoKeyVersion of the `kms_key` that has been configured. It is
+	//  populated when the CMEK settings are bound to a single key version.
+	// +kcc:proto:field=google.cloud.observability.v1.CmekSettings.kms_key_version
+	KMSKeyVersion *string `json:"kmsKeyVersion,omitempty"`
+
+	// Output only. The service account used to access the key.
+	// +kcc:proto:field=google.cloud.observability.v1.CmekSettings.service_account_id
+	ServiceAccountID *string `json:"serviceAccountID,omitempty"`
+}
+
 /* found existing non-generated go type with proto tag "google.cloud.observability.v1.Link", skipping
 
 // +kcc:observedstate:proto=google.cloud.observability.v1.Link
@@ -48,5 +225,44 @@ type LinkObservedState struct {
 	// Output only. Create timestamp.
 	// +kcc:proto:field=google.cloud.observability.v1.Link.create_time
 	CreateTime *string `json:"createTime,omitempty"`
+}
+*/
+
+/* found existing non-generated go type with proto tag "google.cloud.observability.v1.Scope", skipping
+
+// +kcc:observedstate:proto=google.cloud.observability.v1.Scope
+type ScopeObservedState struct {
+	// Output only. Update timestamp.
+	//  Note: The Update timestamp for the default scope is initially unset.
+	// +kcc:proto:field=google.cloud.observability.v1.Scope.update_time
+	UpdateTime *string `json:"updateTime,omitempty"`
+}
+*/
+
+/* found existing non-generated go type with proto tag "google.cloud.observability.v1.Settings", skipping
+
+// +kcc:observedstate:proto=google.cloud.observability.v1.Settings
+type SettingsObservedState struct {
+	// Output only. The service account for the given resource container, such as
+	//  project or folder. This will be used by Cloud Observability to perform
+	//  actions in the container's project like access KMS keys or create Links.
+	//  Always the same service account per resource container regardless of
+	//  region.
+	// +kcc:proto:field=google.cloud.observability.v1.Settings.service_account_id
+	ServiceAccountID *string `json:"serviceAccountID,omitempty"`
+}
+*/
+
+/* found existing non-generated go type with proto tag "google.cloud.observability.v1.TraceScope", skipping
+
+// +kcc:observedstate:proto=google.cloud.observability.v1.TraceScope
+type TraceScopeObservedState struct {
+	// Output only. The creation timestamp of the trace scope.
+	// +kcc:proto:field=google.cloud.observability.v1.TraceScope.create_time
+	CreateTime *string `json:"createTime,omitempty"`
+
+	// Output only. The last update timestamp of the trace scope.
+	// +kcc:proto:field=google.cloud.observability.v1.TraceScope.update_time
+	UpdateTime *string `json:"updateTime,omitempty"`
 }
 */

@@ -1,0 +1,32 @@
+apiVersion: bigquery.cnrm.cloud.google.com/v1beta1
+kind: BigQueryDataset
+metadata:
+  name: bigquerydataset${uniqueId}
+spec:
+  location: US
+---
+apiVersion: bigqueryanalyticshub.cnrm.cloud.google.com/v1beta1
+kind: BigQueryAnalyticsHubDataExchange
+metadata:
+  name: bigqueryanalyticshubdataexchange${uniqueId}
+spec:
+  displayName: my_data_exchange
+  location: US
+  projectRef:
+    external: ${projectId}
+---
+apiVersion: bigqueryanalyticshub.cnrm.cloud.google.com/v1beta1
+kind: BigQueryAnalyticsHubListing
+metadata:
+  name: bigqueryanalyticshublisting${uniqueId}
+spec:
+  displayName: my_listing
+  location: US
+  source:
+    bigQueryDatasetSource:
+      datasetRef:
+        name: bigquerydataset${uniqueId}
+  dataExchangeRef:
+    name: bigqueryanalyticshubdataexchange${uniqueId}
+  projectRef:
+    external: ${projectId}

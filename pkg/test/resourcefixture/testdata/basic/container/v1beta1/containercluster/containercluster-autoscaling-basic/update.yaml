@@ -29,6 +29,7 @@ spec:
       - resourceType: "memory"
         maximum: 2048 # In MiB
     autoProvisioningDefaults:
+      diskType: pd-ssd
       management:
         autoUpgrade: true
         autoRepair: true

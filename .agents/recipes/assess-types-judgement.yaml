@@ -32,6 +32,7 @@ label: Assess (types-judgement)
 on: [pr]
 as: reviewer
 credentials: clone
+ephemeral: true     # one-shot: its sandbox goes once the task completes
 
 context: |
   You assess a Config Connector (KCC) greenfield Step 1b pull request: the

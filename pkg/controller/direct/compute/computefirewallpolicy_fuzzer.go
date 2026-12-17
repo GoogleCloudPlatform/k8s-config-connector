@@ -64,6 +64,7 @@ func computeFirewallPolicyFuzzer() fuzztesting.KRMFuzzer {
 	f.Unimplemented_NotYetTriaged(".rules")
 	f.Unimplemented_NotYetTriaged(".region")
 	f.Unimplemented_NotYetTriaged(".policy_type")
+	f.Unimplemented_NotYetTriaged(".policy_source")
 
 	return f
 }

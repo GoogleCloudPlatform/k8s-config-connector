@@ -29,19 +29,25 @@ if [[ -z "${CONTROLLERBUILDER}" ]]; then
 fi
 source "${REPO_ROOT}/dev/tools/goimports.sh"
 cd ${REPO_ROOT}/dev/tools/controllerbuilder
-./generate-proto.sh
+
+PROTO_SHA="e7513c828b8db536fa12fc5493d541f323aedf90"
+PROTO_OUT="${REPO_ROOT}/.build/googleapis-${PROTO_SHA}.pb"
+./generate-proto.sh ${PROTO_SHA} ${PROTO_OUT}
 
 ${CONTROLLERBUILDER} generate-types \
+  --proto-source-path ${PROTO_OUT} \
   --service google.cloud.dialogflow.cx.v3 \
   --api-version dialogflowcx.cnrm.cloud.google.com/v1alpha1 \
   --resource DialogflowCXAgent:Agent
 
 ${CONTROLLERBUILDER} generate-identity \
+  --proto-source-path ${PROTO_OUT} \
   --service google.cloud.dialogflow.cx.v3 \
   --api-version dialogflowcx.cnrm.cloud.google.com/v1alpha1 \
   --resource DialogflowCXAgent:Agent
 
 ${CONTROLLERBUILDER} generate-types \
+  --proto-source-path ${PROTO_OUT} \
   --service google.cloud.dialogflow.cx.v3 \
   --api-version dialogflowcx.cnrm.cloud.google.com/v1alpha1 \
   --include-skipped-output \
@@ -52,9 +58,17 @@ ${CONTROLLERBUILDER} generate-types \
   --resource DialogflowCXIntent:Intent \
   --resource DialogflowCXGenerator:Generator \
   --resource DialogflowCXTool:Tool \
+  --resource DialogflowCXGenerativeSetting:GenerativeSettings \
+  --resource DialogflowCXEnvironment:Environment \
+  --resource DialogflowCXTransitionRouteGroup:TransitionRouteGroup \
+  --resource DialogflowCXSecuritySetting:SecuritySettings \
+  --resource DialogflowCXPlaybook:Playbook \
+  --resource DialogflowCXVersion:Version \
+  --allow-non-declarative \
   --prepopulate-resource
 
 ${CONTROLLERBUILDER} generate-identity \
+  --proto-source-path ${PROTO_OUT} \
   --service google.cloud.dialogflow.cx.v3 \
   --api-version dialogflowcx.cnrm.cloud.google.com/v1alpha1 \
   --resource DialogflowCXEntityType:EntityType \
@@ -63,12 +77,17 @@ ${CONTROLLERBUILDER} generate-identity \
   --resource DialogflowCXPage:Page \
   --resource DialogflowCXWebhook:Webhook \
   --resource DialogflowCXGenerator:Generator \
-  --resource DialogflowCXTool:Tool
+  --resource DialogflowCXTool:Tool \
+  --resource DialogflowCXGenerativeSetting:GenerativeSettings \
+  --resource DialogflowCXEnvironment:Environment \
+  --resource DialogflowCXPlaybook:Playbook \
+  --resource DialogflowCXVersion:Version
 
 ${CONTROLLERBUILDER} generate-mapper \
+  --proto-source-path ${PROTO_OUT} \
   --service google.cloud.dialogflow.cx.v3 \
   --api-version dialogflowcx.cnrm.cloud.google.com/v1alpha1 \
-  --skip-proto Flow,Fulfillment,EventHandler,ResponseMessage,NluSettings,TransitionRoute,ConditionalCases,SetParameterAction,ConversationSuccess,LiveAgentHandoff,OutputAudioText,PlayAudio,TelephonyTransferCall,Text,Agent,SpeechToTextSettings,Page,Form,Parameter,FillBehavior,Webhook,GenericWebService,Intent,TrainingPhrase,Part \
+  --skip-proto Flow,Fulfillment,EventHandler,ResponseMessage,TransitionRoute,ConditionalCases,SetParameterAction,ConversationSuccess,LiveAgentHandoff,OutputAudioText,PlayAudio,TelephonyTransferCall,Text,Agent,SpeechToTextSettings,Page,Form,Parameter,FillBehavior,Webhook,GenericWebService,Intent,TrainingPhrase,Part,Playbook,SecuritySettings,google.cloud.dialogflow.cx.v3.ResponseMessage.MixedAudio.Segment \
   --prepopulate-resource
 
 cd ${REPO_ROOT}

@@ -1,0 +1,70 @@
+GET https://storage.googleapis.com/storage/v1/b/livestreamclip-min-${uniqueId}?alt=json&prettyPrint=false
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: UploadServer
+
+{
+  "etag": "abcdef0123A=",
+  "generation": "12345678901234",
+  "iamConfiguration": {
+    "bucketPolicyOnly": {
+      "enabled": false
+    },
+    "publicAccessPrevention": "inherited",
+    "uniformBucketLevelAccess": {
+      "enabled": false
+    }
+  },
+  "id": "000000000000000000000",
+  "kind": "storage#bucket",
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "location": "US-EAST1",
+  "locationType": "region",
+  "metageneration": "1",
+  "name": "livestreamclip-min-${uniqueId}",
+  "projectNumber": "${projectNumber}",
+  "satisfiesPZI": true,
+  "selfLink": "https://www.googleapis.com/storage/v1/b/livestreamclip-min-${uniqueId}",
+  "softDeletePolicy": {
+    "effectiveTime": "2024-04-01T12:34:56.123456Z",
+    "retentionDurationSeconds": "604800"
+  },
+  "storageClass": "STANDARD",
+  "timeCreated": "2024-04-01T12:34:56.123456Z",
+  "updated": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+GET https://livestream.googleapis.com/v1/projects/${projectId}/locations/us-east1/channels/kcc-e2e-clip-channel/clips/livestreamclip-minimal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "clipManifests": [
+    {
+      "manifestKey": "manifest-hls",
+      "outputUri": "gs://livestreamclip-min-${uniqueId}/clip-output/manifest.m3u8"
+    }
+  ],
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "name": "projects/${projectId}/locations/us-east1/channels/kcc-e2e-clip-channel/clips/livestreamclip-minimal-${uniqueId}",
+  "outputUri": "gs://livestreamclip-min-${uniqueId}/clip-output",
+  "slices": [
+    {
+      "timeSlice": {
+        "markinTime": "2026-12-16T17:41:40Z",
+        "markoutTime": "2026-12-16T17:41:50Z"
+      }
+    }
+  ],
+  "startTime": "2024-04-01T12:34:56.123456Z",
+  "state": 3,
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}

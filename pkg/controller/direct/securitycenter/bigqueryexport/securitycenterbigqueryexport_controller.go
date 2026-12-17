@@ -18,8 +18,8 @@ import (
 	"context"
 	"fmt"
 
-	gcp "cloud.google.com/go/securitycenter/apiv1"
-	pb "cloud.google.com/go/securitycenter/apiv1/securitycenterpb"
+	gcp "cloud.google.com/go/securitycenter/apiv2"
+	pb "cloud.google.com/go/securitycenter/apiv2/securitycenterpb"
 	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/securitycenter/v1alpha1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/config"
@@ -27,7 +27,6 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/common"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/directbase"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/registry"
-	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/securitycenter"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/structuredreporting"
 	"google.golang.org/api/option"
 	"google.golang.org/protobuf/types/known/fieldmaskpb"
@@ -75,6 +74,10 @@ func (m *model) AdapterForObject(ctx context.Context, op *directbase.AdapterForO
 	obj := &krm.SecurityCenterBigQueryExport{}
 	if err := runtime.DefaultUnstructuredConverter.FromUnstructured(u.Object, &obj); err != nil {
 		return nil, fmt.Errorf("error converting to %T: %w", obj, err)
+	}
+
+	if err := common.NormalizeReferences(ctx, reader, obj, nil); err != nil {
+		return nil, fmt.Errorf("normalizing references: %w", err)
 	}
 
 	idBase, err := obj.GetIdentity(ctx, reader)
@@ -130,7 +133,7 @@ func (a *Adapter) Create(ctx context.Context, createOp *directbase.CreateOperati
 	mapCtx := &direct.MapContext{}
 
 	desired := a.desired.DeepCopy()
-	resource := securitycenter.SecurityCenterBigQueryExportSpec_ToProto(mapCtx, &desired.Spec)
+	resource := SecurityCenterBigQueryExportSpec_ToProto(mapCtx, &desired.Spec)
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
@@ -151,7 +154,7 @@ func (a *Adapter) Create(ctx context.Context, createOp *directbase.CreateOperati
 	log.V(2).Info("successfully created SecurityCenterBigQueryExport", "name", a.fullyQualifiedName())
 
 	status := &krm.SecurityCenterBigQueryExportStatus{}
-	status.ObservedState = securitycenter.SecurityCenterBigQueryExportObservedState_FromProto(mapCtx, created)
+	status.ObservedState = SecurityCenterBigQueryExportObservedState_FromProto(mapCtx, created)
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
@@ -165,7 +168,7 @@ func (a *Adapter) Update(ctx context.Context, updateOp *directbase.UpdateOperati
 	log.V(2).Info("updating SecurityCenterBigQueryExport", "name", a.fullyQualifiedName())
 	mapCtx := &direct.MapContext{}
 
-	resource := securitycenter.SecurityCenterBigQueryExportSpec_ToProto(mapCtx, &a.desired.DeepCopy().Spec)
+	resource := SecurityCenterBigQueryExportSpec_ToProto(mapCtx, &a.desired.DeepCopy().Spec)
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
@@ -194,7 +197,7 @@ func (a *Adapter) Update(ctx context.Context, updateOp *directbase.UpdateOperati
 	}
 
 	status := &krm.SecurityCenterBigQueryExportStatus{}
-	status.ObservedState = securitycenter.SecurityCenterBigQueryExportObservedState_FromProto(mapCtx, updated)
+	status.ObservedState = SecurityCenterBigQueryExportObservedState_FromProto(mapCtx, updated)
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
@@ -211,7 +214,7 @@ func (a *Adapter) Export(ctx context.Context) (*unstructured.Unstructured, error
 
 	obj := &krm.SecurityCenterBigQueryExport{}
 	mapCtx := &direct.MapContext{}
-	obj.Spec = direct.ValueOf(securitycenter.SecurityCenterBigQueryExportSpec_FromProto(mapCtx, a.actual))
+	obj.Spec = direct.ValueOf(SecurityCenterBigQueryExportSpec_FromProto(mapCtx, a.actual))
 	if mapCtx.Err() != nil {
 		return nil, mapCtx.Err()
 	}

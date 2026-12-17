@@ -184,6 +184,10 @@ func externalDataConfigurationEqual(actual, desired *bigquery.ExternalDataConfig
 		diff.AddField(prefix+".csv_options", actual.CsvOptions, desired.CsvOptions)
 		return false, nil
 	}
+	if !reflect.DeepEqual(actual.DecimalTargetTypes, desired.DecimalTargetTypes) {
+		diff.AddField(prefix+".decimal_target_types", actual.DecimalTargetTypes, desired.DecimalTargetTypes)
+		return false, nil
+	}
 	if !reflect.DeepEqual(actual.GoogleSheetsOptions, desired.GoogleSheetsOptions) {
 		diff.AddField(prefix+".google_sheets_options", actual.GoogleSheetsOptions, desired.GoogleSheetsOptions)
 		return false, nil

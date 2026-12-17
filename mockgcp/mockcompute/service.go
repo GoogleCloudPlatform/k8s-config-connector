@@ -66,6 +66,7 @@ func (s *MockService) Register(grpcServer *grpc.Server) {
 
 	pb.RegisterBackendBucketsServer(grpcServer, &backendBuckets{MockService: s})
 	pb.RegisterCrossSiteNetworksServer(grpcServer, &crossSiteNetworks{MockService: s})
+	pb.RegisterWireGroupsServer(grpcServer, &wireGroups{MockService: s})
 
 	pb.RegisterExternalVpnGatewaysServer(grpcServer, &externalVPNGateways{MockService: s})
 
@@ -155,10 +156,14 @@ func (s *MockService) Register(grpcServer *grpc.Server) {
 
 	pb.RegisterInstantSnapshotsServer(grpcServer, &InstantSnapshotsV1{MockService: s})
 	pb.RegisterRegionInstantSnapshotsServer(grpcServer, &RegionInstantSnapshotsV1{MockService: s})
+	pb.RegisterInterconnectsServer(grpcServer, &InterconnectsV1{MockService: s})
 	pb.RegisterInterconnectGroupsServer(grpcServer, &InterconnectGroupsV1{MockService: s})
 	pb.RegisterStoragePoolsServer(grpcServer, &StoragePoolsV1{MockService: s})
 	pb.RegisterInterconnectAttachmentGroupsServer(grpcServer, &InterconnectAttachmentGroupsV1{MockService: s})
 	pb.RegisterLicensesServer(grpcServer, &LicensesV1{MockService: s})
+	pb.RegisterInstanceSettingsServiceServer(grpcServer, &instanceSettingsV1{MockService: s})
+	pb.RegisterSnapshotSettingsServiceServer(grpcServer, &SnapshotSettingsV1{MockService: s})
+	pb.RegisterPreviewFeaturesServer(grpcServer, &PreviewFeaturesV1{MockService: s})
 }
 
 func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (http.Handler, error) {
@@ -192,6 +197,9 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 		return nil, err
 	}
 	if err := pb.RegisterCrossSiteNetworksHandler(ctx, mux.ServeMux, conn); err != nil {
+		return nil, err
+	}
+	if err := pb.RegisterWireGroupsHandler(ctx, mux.ServeMux, conn); err != nil {
 		return nil, err
 	}
 
@@ -402,6 +410,9 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 	if err := pb.RegisterRegionInstantSnapshotsHandler(ctx, mux.ServeMux, conn); err != nil {
 		return nil, err
 	}
+	if err := pb.RegisterInterconnectsHandler(ctx, mux.ServeMux, conn); err != nil {
+		return nil, err
+	}
 	if err := pb.RegisterInterconnectGroupsHandler(ctx, mux.ServeMux, conn); err != nil {
 		return nil, err
 	}
@@ -412,6 +423,15 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 		return nil, err
 	}
 	if err := pb.RegisterLicensesHandler(ctx, mux.ServeMux, conn); err != nil {
+		return nil, err
+	}
+	if err := pb.RegisterInstanceSettingsServiceHandler(ctx, mux.ServeMux, conn); err != nil {
+		return nil, err
+	}
+	if err := pb.RegisterSnapshotSettingsServiceHandler(ctx, mux.ServeMux, conn); err != nil {
+		return nil, err
+	}
+	if err := pb.RegisterPreviewFeaturesHandler(ctx, mux.ServeMux, conn); err != nil {
 		return nil, err
 	}
 	if err := RegisterZoneVmExtensionPoliciesHandler(ctx, mux.ServeMux, &ZoneVmExtensionPoliciesV1{MockService: s}); err != nil {
@@ -427,6 +447,9 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 		return nil, err
 	}
 	if err := RegisterGlobalRolloutPlansHandler(ctx, mux.ServeMux, &GlobalRolloutPlansV1{MockService: s}); err != nil {
+		return nil, err
+	}
+	if err := RegisterNamedSetsHandler(ctx, mux.ServeMux, s); err != nil {
 		return nil, err
 	}
 
@@ -595,11 +618,12 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 
 		isRouter := strings.Contains(r.URL.Path, "/routers")
 		isNetworkFirewallPolicy := strings.Contains(r.URL.Path, "/global/firewallPolicies") && !strings.Contains(r.URL.Path, "/locations/")
+		isSnapshotSettings := strings.Contains(r.URL.Path, "/global/snapshotSettings")
 		isGET := r.Method == http.MethodGet
 
 		var captured *responseCapture
 		var originalWriter http.ResponseWriter = w
-		if isLegacyHealthCheck || isRouter || (isNetworkFirewallPolicy && isGET) {
+		if isLegacyHealthCheck || isRouter || (isNetworkFirewallPolicy && isGET) || (isSnapshotSettings && isGET) {
 			captured = &responseCapture{ResponseWriter: w}
 			w = captured
 		}
@@ -636,6 +660,20 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 				if len(bodyBytes) > 0 && captured.code < 400 {
 					if rewritten, err := rewriteFirewallPolicyResponse(bodyBytes, r.URL.Path); err == nil {
 						bodyBytes = rewritten
+					}
+				}
+			}
+
+			if isSnapshotSettings && isGET {
+				if len(bodyBytes) > 0 && captured.code < 400 {
+					var data map[string]any
+					if err := json.Unmarshal(bodyBytes, &data); err == nil {
+						if _, ok := data["accessLocation"]; !ok {
+							data["accessLocation"] = map[string]any{}
+							if rewritten, err := json.Marshal(data); err == nil {
+								bodyBytes = rewritten
+							}
+						}
 					}
 				}
 			}

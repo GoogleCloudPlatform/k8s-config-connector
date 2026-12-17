@@ -462,6 +462,7 @@ OK
     "createTime": "2024-04-01T12:34:56.123456Z",
     "cronSchedule": "0 0 * * *",
     "description": "A test schedule with many fields set",
+    "displayName": "n-sch-full-${uniqueId}",
     "executionTemplate": {
       "containerImageUri": "gcr.io/deeplearning-platform-release/base-cpu",
       "jobType": "VERTEX_AI",
@@ -493,6 +494,7 @@ OK
   "createTime": "2024-04-01T12:34:56.123456Z",
   "cronSchedule": "0 0 * * *",
   "description": "A test schedule with many fields set",
+  "displayName": "n-sch-full-${uniqueId}",
   "executionTemplate": {
     "containerImageUri": "gcr.io/deeplearning-platform-release/base-cpu",
     "jobType": "VERTEX_AI",

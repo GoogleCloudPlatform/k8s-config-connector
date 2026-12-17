@@ -334,12 +334,39 @@ spec:
                     - values
                     type: object
                 type: object
-              deployments:
+              deploymentRefs:
                 description: 'Optional. The deployments linked to this API version.
                   Note: A particular API version could be deployed to multiple deployments
                   (for dev deployment, UAT deployment, etc) Format is `projects/{project}/locations/{location}/deployments/{deployment}`'
                 items:
-                  type: string
+                  description: APIHubDeploymentRef is a reference to a GCP APIHubDeployment
+                    resource.
+                  oneOf:
+                  - not:
+                      required:
+                      - external
+                    required:
+                    - name
+                  - not:
+                      anyOf:
+                      - required:
+                        - name
+                      - required:
+                        - namespace
+                    required:
+                    - external
+                  properties:
+                    external:
+                      description: A reference to an externally managed APIHubDeployment
+                        resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/deployments/{{deploymentID}}".
+                      type: string
+                    name:
+                      description: The name of a APIHubDeployment resource.
+                      type: string
+                    namespace:
+                      description: The namespace of a APIHubDeployment resource.
+                      type: string
+                  type: object
                 type: array
               description:
                 description: Optional. The description of the version.
@@ -445,11 +472,8 @@ spec:
                     - values
                     type: object
                 type: object
-              location:
-                description: The location of this resource.
-                type: string
-              projectRef:
-                description: The project that this resource belongs to.
+              parentRef:
+                description: The APIHubAPI that this APIHubVersion belongs to.
                 oneOf:
                 - not:
                     required:
@@ -466,33 +490,56 @@ spec:
                   - external
                 properties:
                   external:
-                    description: The `projectID` field of a project, when not managed
-                      by Config Connector.
-                    type: string
-                  kind:
-                    description: The kind of the Project resource; optional but must
-                      be `Project` if provided.
+                    description: A reference to an externally managed APIHubAPI resource.
+                      Should be in the format "projects/{{projectID}}/locations/{{location}}/apis/{{api}}"
                     type: string
                   name:
-                    description: The `name` field of a `Project` resource.
+                    description: The name of an APIHubAPI resource.
                     type: string
                   namespace:
-                    description: The `namespace` field of a `Project` resource.
+                    description: The namespace of an APIHubAPI resource.
                     type: string
                 type: object
+                x-kubernetes-validations:
+                - message: parentRef is immutable
+                  rule: self == oldSelf
               resourceID:
                 description: The APIHubVersion name. If not given, the metadata.name
                   will be used.
                 type: string
-              selectedDeployment:
+              selectedDeploymentRef:
                 description: Optional. The selected deployment for a Version resource.
                   This can be used when special handling is needed on client side
                   for a particular deployment linked to the version. Format is `projects/{project}/locations/{location}/deployments/{deployment}`
-                type: string
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: A reference to an externally managed APIHubDeployment
+                      resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/deployments/{{deploymentID}}".
+                    type: string
+                  name:
+                    description: The name of a APIHubDeployment resource.
+                    type: string
+                  namespace:
+                    description: The namespace of a APIHubDeployment resource.
+                    type: string
+                type: object
             required:
             - displayName
-            - location
-            - projectRef
+            - parentRef
             type: object
           status:
             description: APIHubVersionStatus defines the config connector machine

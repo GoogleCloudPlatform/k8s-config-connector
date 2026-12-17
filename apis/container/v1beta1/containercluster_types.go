@@ -144,6 +144,10 @@ type ClusterAutoscaling_AutoProvisioningDefaults struct {
 	// +kcc:proto:field=google.container.v1.AutoprovisioningNodePoolDefaults.disk_size_gb
 	DiskSize *int `json:"diskSize,omitempty"`
 
+	/* Type of the disk attached to each node (e.g. 'pd-standard', 'pd-ssd' or 'pd-balanced'). */
+	// +kcc:proto:field=google.container.v1.AutoprovisioningNodePoolDefaults.disk_type
+	DiskType *string `json:"diskType,omitempty"`
+
 	/* The default image type used by NAP once a new node pool is being created. */
 	// +kcc:proto:field=google.container.v1.AutoprovisioningNodePoolDefaults.image_type
 	ImageType *string `json:"imageType,omitempty"`
@@ -407,6 +411,11 @@ type MaintenanceExclusionOptions struct {
 	// +required
 	// +kcc:proto:field=google.container.v1.MaintenancePolicy.MaintenanceExclusion.MaintenanceExclusionOptions.scope
 	Scope *string `json:"scope,omitempty"`
+
+	/* The behavior of the exclusion end time. Valid value: UNTIL_END_OF_SUPPORT. */
+	// +optional
+	// +kcc:proto:field=google.container.v1.MaintenancePolicy.MaintenanceExclusion.MaintenanceExclusionOptions.end_time_behavior
+	EndTimeBehavior *string `json:"endTimeBehavior,omitempty"`
 }
 
 // +kcc:proto=google.container.v1.FastSocket
@@ -763,8 +772,8 @@ type LoggingConfig struct {
 
 // +kcc:proto=google.container.v1.MaintenancePolicy.MaintenanceExclusion
 type MaintenanceExclusion struct {
+	// +optional
 	// +kcc:proto:field=google.container.v1.MaintenancePolicy.MaintenanceExclusion.end_time
-	// +required
 	EndTime *string `json:"endTime,omitempty"`
 
 	// +kcc:proto:field=google.container.v1.MaintenancePolicy.MaintenanceExclusion.exclusion_name

@@ -1,3 +1,4 @@
+# Phase: CREATE
 GET https://privateca.googleapis.com/v1/projects/${projectId}/locations/us-central1/caPools/privatecacapool-${uniqueId}?alt=json
 Content-Type: application/json
 
@@ -703,6 +704,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: UPDATE
 PATCH https://privateca.googleapis.com/v1/projects/${projectId}/locations/us-central1/caPools/privatecacapool-${uniqueId}/certificateAuthorities/privatecacertificateauthority-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=labels
 Content-Type: application/json
 
@@ -851,7 +853,6 @@ X-Xss-Protection: 0
         },
         "subjectAltName": {
           "dnsNames": [
-            "example.com",
             "example.com"
           ]
         }
@@ -964,7 +965,6 @@ X-Xss-Protection: 0
       },
       "subjectAltName": {
         "dnsNames": [
-          "example.com",
           "example.com"
         ]
       }
@@ -1008,6 +1008,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: DELETE
 DELETE https://privateca.googleapis.com/v1/projects/${projectId}/locations/us-central1/caPools/privatecacapool-${uniqueId}/certificateAuthorities/privatecacertificateauthority-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&ignoreActiveCertificates=true
 Content-Type: application/json
 
@@ -1114,7 +1115,6 @@ X-Xss-Protection: 0
         },
         "subjectAltName": {
           "dnsNames": [
-            "example.com",
             "example.com"
           ]
         }

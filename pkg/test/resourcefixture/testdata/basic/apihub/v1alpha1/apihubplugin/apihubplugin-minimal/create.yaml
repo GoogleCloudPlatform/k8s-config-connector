@@ -7,7 +7,9 @@ spec:
     external: ${projectId}
   location: us-central1
   displayName: "Minimal Plugin"
-  type:
-    enumValues:
-      values:
-        - id: system-plugin-type
+  pluginCategory: API_GATEWAY
+  actionsConfig:
+    - id: sync-metadata
+      displayName: Sync
+      description: Sync metadata
+      triggerMode: API_HUB_SCHEDULE_TRIGGER

@@ -1,3 +1,4 @@
+# Phase: CREATE
 GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}?alt=json
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
@@ -1079,7 +1080,7 @@ OK
   "response": {
     "@type": "type.googleapis.com/google.cloud.notebooks.v2.Instance",
     "createTime": "2024-04-01T12:34:56.123456Z",
-    "creator": "someone@somewhere.com",
+    "creator": "user@example.com",
     "gceSetup": {
       "acceleratorConfigs": [
         {
@@ -1170,7 +1171,7 @@ OK
       "test": "full-gce"
     },
     "name": "projects/${projectId}/locations/us-central1-a/instances/ni2-full-${uniqueId}",
-    "proxyUri": "https://ni2-full-${uniqueId}-dot-us-central1.notebooks.googleusercontent.com",
+    "proxyUri": "https://proxy.example.com",
     "state": "ACTIVE",
     "updateTime": "2024-04-01T12:34:56.123456Z"
   }
@@ -1178,6 +1179,7 @@ OK
 
 ---
 
+# Phase: UPDATE
 GRPC /google.cloud.notebooks.v2.NotebookService/GetInstance
 
 {
@@ -1278,7 +1280,7 @@ OK
     "test": "full-gce"
   },
   "name": "projects/${projectId}/locations/us-central1-a/instances/ni2-full-${uniqueId}",
-  "proxyUri": "https://ni2-full-${uniqueId}-dot-us-central1.notebooks.googleusercontent.com",
+  "proxyUri": "https://proxy.example.com",
   "state": "PROVISIONING",
   "updateTime": "2024-04-01T12:34:56.123456Z"
 }
@@ -1400,7 +1402,7 @@ OK
   "response": {
     "@type": "type.googleapis.com/google.cloud.notebooks.v2.Instance",
     "createTime": "2024-04-01T12:34:56.123456Z",
-    "creator": "someone@somewhere.com",
+    "creator": "user@example.com",
     "gceSetup": {
       "acceleratorConfigs": [
         {
@@ -1493,7 +1495,7 @@ OK
       "updated": "true"
     },
     "name": "projects/${projectId}/locations/us-central1-a/instances/ni2-full-${uniqueId}",
-    "proxyUri": "https://ni2-full-${uniqueId}-dot-us-central1.notebooks.googleusercontent.com",
+    "proxyUri": "https://proxy.example.com",
     "state": "PROVISIONING",
     "updateTime": "2024-04-01T12:34:56.123456Z"
   }
@@ -1501,6 +1503,7 @@ OK
 
 ---
 
+# Phase: DELETE
 GRPC /google.cloud.notebooks.v2.NotebookService/GetInstance
 
 {
@@ -1604,7 +1607,7 @@ OK
     "updated": "true"
   },
   "name": "projects/${projectId}/locations/us-central1-a/instances/ni2-full-${uniqueId}",
-  "proxyUri": "https://ni2-full-${uniqueId}-dot-us-central1.notebooks.googleusercontent.com",
+  "proxyUri": "https://proxy.example.com",
   "state": "PROVISIONING",
   "updateTime": "2024-04-01T12:34:56.123456Z"
 }

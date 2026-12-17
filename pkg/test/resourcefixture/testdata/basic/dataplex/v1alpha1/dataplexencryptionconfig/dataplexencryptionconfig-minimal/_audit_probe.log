@@ -1,0 +1,84 @@
+GET https://cloudkms.googleapis.com/v1/projects/${projectId}/locations/us-west1/keyRings/kmskeyring-min-${uniqueId}?alt=json
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "name": "projects/${projectId}/locations/us-west1/keyRings/kmskeyring-min-${uniqueId}"
+}
+
+---
+
+GET https://cloudkms.googleapis.com/v1/projects/${projectId}/locations/us-west1/keyRings/kmskeyring-min-${uniqueId}/cryptoKeys/kmscryptokey-min-${uniqueId}?alt=json
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "destroyScheduledDuration": "2592000s",
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "name": "projects/${projectId}/locations/us-west1/keyRings/kmskeyring-min-${uniqueId}/cryptoKeys/kmscryptokey-min-${uniqueId}",
+  "primary": {
+    "algorithm": "GOOGLE_SYMMETRIC_ENCRYPTION",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "generateTime": "2024-04-01T12:34:56.123456Z",
+    "name": "projects/${projectId}/locations/us-west1/keyRings/kmskeyring-min-${uniqueId}/cryptoKeys/kmscryptokey-min-${uniqueId}/cryptoKeyVersions/1",
+    "protectionLevel": "SOFTWARE",
+    "state": "ENABLED"
+  },
+  "purpose": "ENCRYPT_DECRYPT",
+  "versionTemplate": {
+    "algorithm": "GOOGLE_SYMMETRIC_ENCRYPTION",
+    "protectionLevel": "SOFTWARE"
+  }
+}
+
+---
+
+GET https://cloudkms.googleapis.com/v1/projects/${projectId}/locations/us-west1/keyRings/kmskeyring-min-${uniqueId}/cryptoKeys/kmscryptokey-min-${uniqueId}:getIamPolicy?alt=json&options.requestedPolicyVersion=3&prettyPrint=false
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "bindings": [
+    {
+      "members": [
+        "serviceAccount:service-${projectNumber}@gcp-sa-dataplex.iam.gserviceaccount.com"
+      ],
+      "role": "roles/cloudkms.cryptoKeyEncrypterDecrypter"
+    }
+  ],
+  "etag": "abcdef0123A=",
+  "version": 1
+}
+
+---
+
+GET https://dataplex.us-west1.rep.googleapis.com/v1/organizations/${organizationID}/locations/us-west1/encryptionConfigs/default?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: envoy
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "enableMetastoreEncryption": true,
+  "encryptionState": 1,
+  "etag": "abcdef0123A=",
+  "failureDetails": {
+    "errorCode": 2,
+    "errorMessage": "Please check your KMS key and VPC-SC perimeter. Check VPC-SC ingress rules and ensure that Dataplex CMEK service account has access to the key. Issue: Please make sure the P4SA service-org-${organizationID}@gcp-sa-dataplex.iam.gserviceaccount.com is created and has the necessary permissions..\n Note: The system will automatically re-attempt after few hours."
+  },
+  "key": "projects/${projectId}/locations/us-west1/keyRings/kmskeyring-min-${uniqueId}/cryptoKeys/kmscryptokey-min-${uniqueId}",
+  "name": "organizations/${organizationID}/locations/us-west1/encryptionConfigs/default",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}

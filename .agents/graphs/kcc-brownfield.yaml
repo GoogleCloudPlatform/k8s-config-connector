@@ -30,6 +30,23 @@
 #     kind: ComputeURLMap
 #   ```
 #
+# Fewer PRs: add `grouped: true` to the block, and consecutive steps share
+# one pull request (and one sandbox) instead of one each, every step
+# starting once the one before has pushed to it and it is green (and
+# reviewed, when the step sets `review`). `group-gate: true` below marks
+# where the shared PR ends and must merge before anything after it starts:
+# grouped, the steps are two PRs - types + identity + fuzzer, then mockgcp +
+# controller + validate-promotion - instead of six. A parent can name its
+# own gates instead (`gates: [...]` in its block). See "Grouped steps" in
+# issue-graph.md.
+#
+#   ```factory-graph
+#   graph: kcc-brownfield
+#   grouped: true
+#   params:
+#     kind: ComputeURLMap
+#   ```
+#
 # Validate changes with: factory graph validate .agents/graphs/kcc-brownfield.yaml
 apiVersion: factory.gemini.google.com/v1alpha1
 kind: IssueGraph
@@ -56,17 +73,24 @@ spec:
   # reconciler; defaults.labels goes on every step's child, and a step's
   # `review` adds overseer/review.
 
+  # Labelling this graph's parent overseer/auto-merge puts the label on the
+  # open PRs carrying its steps' work, which opts them in to the merge rule
+  # (.agents/watch/auto-merge.yaml); taking it off the parent takes it off
+  # the PRs the graph labelled. Children are not labelled.
+  pr-labels-from-parent: [overseer/auto-merge]
+
   steps:
     # Step 1. Kinds that already have direct types and generate.sh need no
-    # PR here: the issue is closed as not planned, which the graph treats as
-    # Skipped.
+    # PR here: the fix makes no commit and says so, which closes this step's
+    # issue and moves on.
     - id: types
+      no-change: ok
       title: 'Implement direct KRM types and generate.sh for {{ .Params.kind }}'
       labels: [step/types]
       review: |
         Use .gemini/skills/reviewgen-brownfield-new-types/SKILL.md to conduct the review.
       body: |
-        **First, check whether {{ .Params.kind }} already has direct KRM types**: a `_types.go` for {{ .Params.kind }} under `apis/<service>/<version>/`, and a `generate.sh` in the resource's service directory configured for it. If it does, do not open a PR: comment that {{ .Params.kind }} already has direct types (naming the files), and close this issue as **not planned**. The next step will pick it up from there.
+        **First, check whether {{ .Params.kind }} already has direct KRM types**: a `_types.go` for {{ .Params.kind }} under `apis/<service>/<version>/`, and a `generate.sh` in the resource's service directory configured for it. If it does, don't change anything: make no commit, and say that {{ .Params.kind }} already has direct types (naming the files); that closes this issue, and the graph moves on.
 
         Otherwise:
 
@@ -79,15 +103,17 @@ spec:
         If you find any shortcomings in the skill (that likely apply to other resources), you may update SKILL.md. Also keep a journal of any less general observations etc. To avoid git merge conflicts, use a file under .gemini/skills/crd-mapper-fuzzer-existing-type/journal/, named after the kind or a similarly unique name. You may grep journal entries to identify learnings from other resources; if you find an important pattern by doing that you may also update the SKILL.md itself.
 
     # Step 2. Kinds that already follow the identity and refs pattern need no
-    # PR here: the issue is closed as not planned (Skipped).
+    # PR here: the fix makes no commit and says so, which closes this step's
+    # issue and moves on.
     - id: identity
       after: [types]
+      no-change: ok
       title: 'Move {{ .Params.kind }} to identity and refs pattern'
       labels: [step/identity]
       review: |
         Use .gemini/skills/reviewgen-brownfield-new-types/SKILL.md to conduct the review.
       body: |
-        **First, check whether {{ .Params.kind }} already follows the identity and refs pattern**: it has `_identity.go` and `_reference.go` implementing `identity.IdentityV2` and `refs.Ref` using `gcpurls.Template`. If it does, do not open a PR: comment that {{ .Params.kind }} already follows the pattern (naming the files), and close this issue as **not planned**. The next step will pick it up from there.
+        **First, check whether {{ .Params.kind }} already follows the identity and refs pattern**: it has `_identity.go` and `_reference.go` implementing `identity.IdentityV2` and `refs.Ref` using `gcpurls.Template`. If it does, don't change anything: make no commit, and say that {{ .Params.kind }} already follows the pattern (naming the files); that closes this issue, and the graph moves on.
 
         Otherwise:
 
@@ -98,6 +124,9 @@ spec:
     # Step 3. No automated review, as in the workflow.
     - id: fuzzer
       after: [identity]
+      # Grouped (grouped: true): types, identity, and fuzzer are assessed and
+      # merged together before mockgcp, controller, and validate-promotion run.
+      group-gate: true
       title: 'Implement round-trip KRM fuzzer for {{ .Params.kind }}'
       labels: [step/fuzzer]
       body: |
@@ -133,11 +162,19 @@ spec:
 
         If you find any shortcomings in these skills (that likely apply to other resources), you may update them. Also keep a journal of any less general observations etc. To avoid git merge conflicts, use a file under .gemini/skills/add-new-mockgcp-resource/journal/, named after the kind or a similarly unique name.
 
-    # Step 5. No automated review, as in the workflow.
+    # Step 5.
     - id: controller
       after: [mockgcp]
+      # Wait for the mockgcp step's assessment (assess-brownfield-mockgcp-step
+      # adds one of these once the mockgcp step is green), so the direct
+      # controller is built only on a baseline graded good or fair.
+      requires:
+        labels:
+          any: [overseer/assessment/good, overseer/assessment/fair]
       title: 'Implement direct controller and test fixtures for {{ .Params.kind }}'
       labels: [step/controller]
+      review: |
+        Use .gemini/skills/reviewgen-brownfield-controller/SKILL.md to conduct the review.
       body: |
         Please follow the skills:
         - .gemini/skills/kcc-direct-controller-implementer/SKILL.md
@@ -146,11 +183,23 @@ spec:
 
         MockGCP for {{ .Params.kind }} was aligned with real GCP in #{{ (step "mockgcp").Issue }}.
 
+        CRITICAL: You MUST run `hack/record-gcp` against real GCP to verify the direct controller and record fresh `_http.log` / `_audit_probe.log` evidence (with `ReconcilerTypeDirect` in `SupportedControllers`, `TestAllInSeries` runs the direct controller automatically), in addition to verifying against MockGCP (`hack/compare-mock`) and generating the side-by-side `.diff` files. Do NOT rely solely on MockGCP.
+
+        GCP RECORDING PR REPORTING REQUIREMENT:
+        In the created PR description (or a PR comment if pushing to a grouped PR), you MUST explicitly document whether `hack/record-gcp` was successfully run against real GCP for the controller step. If it was run, state the GCP project used and the exact command(s) run. If it was not run (e.g., due to disabled APIs, missing permissions, or rate limits), document the specific command run and the full error message encountered.
+
         If you find any shortcomings in these skills (that likely apply to other resources), you may update them. Also keep a journal of any less general observations etc. To avoid git merge conflicts, use a file under their respective journal/ folders, named after the kind or a similarly unique name.
 
     # Step 6. No automated review, as in the workflow.
     - id: validate-promotion
       after: [controller]
+      # Wait for the controller step's assessment
+      # (assess-brownfield-controller-step adds one of these once the
+      # controller step is green and reviewed at its head), so promotion
+      # validation runs only on a controller graded good or fair.
+      requires:
+        labels:
+          any: [overseer/assessment/good, overseer/assessment/fair]
       title: 'Validate direct promotion for {{ .Params.kind }}'
       labels: [step/validate-promotion]
       body: |

@@ -1,3 +1,4 @@
+# Phase: CREATE
 GET https://securitycenter.googleapis.com/v1/organizations/${organizationID}/muteConfigs/scmuteconfig-min-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
@@ -52,7 +53,7 @@ X-Xss-Protection: 0
 {
   "createTime": "2024-04-01T12:34:56.123456Z",
   "filter": "category = \"VULNERABILITY\"",
-  "mostRecentEditor": "mock-editor@gcp-mock.iam.gserviceaccount.com",
+  "mostRecentEditor": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
   "name": "organizations/${organizationID}/muteConfigs/scmuteconfig-min-${uniqueId}",
   "type": 1,
   "updateTime": "2024-04-01T12:34:56.123456Z"
@@ -60,6 +61,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: DELETE
 GET https://securitycenter.googleapis.com/v1/organizations/${organizationID}/muteConfigs/scmuteconfig-min-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
@@ -78,7 +80,7 @@ X-Xss-Protection: 0
 {
   "createTime": "2024-04-01T12:34:56.123456Z",
   "filter": "category = \"VULNERABILITY\"",
-  "mostRecentEditor": "mock-editor@gcp-mock.iam.gserviceaccount.com",
+  "mostRecentEditor": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
   "name": "organizations/${organizationID}/muteConfigs/scmuteconfig-min-${uniqueId}",
   "type": 1,
   "updateTime": "2024-04-01T12:34:56.123456Z"

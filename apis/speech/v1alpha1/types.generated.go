@@ -20,12 +20,29 @@
 // resource: SpeechRecognizer:Recognizer
 // resource: SpeechCustomClass:CustomClass
 // resource: SpeechPhraseSet:PhraseSet
+// resource: SpeechConfig:Config
 
 package v1alpha1
 
 /* unreachable type AutoDetectDecodingConfig
 // +kcc:proto=google.cloud.speech.v2.AutoDetectDecodingConfig
 type AutoDetectDecodingConfig struct {
+}
+*/
+
+/* found existing non-generated go type with proto tag "google.cloud.speech.v2.Config", skipping
+
+// +kcc:proto=google.cloud.speech.v2.Config
+type Config struct {
+
+	// Optional. An optional [KMS key
+	//  name](https://cloud.google.com/kms/docs/resource-hierarchy#keys) that if
+	//  present, will be used to encrypt Speech-to-Text resources at-rest. Updating
+	//  this key will not encrypt existing resources using this key; only new
+	//  resources will be encrypted using this key. The expected format is
+	//  `projects/{project}/locations/{location}/keyRings/{key_ring}/cryptoKeys/{crypto_key}`.
+	// +kcc:proto:field=google.cloud.speech.v2.Config.kms_key_name
+	KMSKeyName *string `json:"kmsKeyName,omitempty"`
 }
 */
 
@@ -147,5 +164,21 @@ type TranscriptNormalization_Entry struct {
 	// Whether the search is case sensitive.
 	// +kcc:proto:field=google.cloud.speech.v2.TranscriptNormalization.Entry.case_sensitive
 	CaseSensitive *bool `json:"caseSensitive,omitempty"`
+}
+*/
+
+/* found existing non-generated go type with proto tag "google.cloud.speech.v2.Config", skipping
+
+// +kcc:observedstate:proto=google.cloud.speech.v2.Config
+type ConfigObservedState struct {
+	// Output only. Identifier. The name of the config resource. There is exactly
+	//  one config resource per project per location. The expected format is
+	//  `projects/{project}/locations/{location}/config`.
+	// +kcc:proto:field=google.cloud.speech.v2.Config.name
+	Name *string `json:"name,omitempty"`
+
+	// Output only. The most recent time this resource was modified.
+	// +kcc:proto:field=google.cloud.speech.v2.Config.update_time
+	UpdateTime *string `json:"updateTime,omitempty"`
 }
 */

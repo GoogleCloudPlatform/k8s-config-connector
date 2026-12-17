@@ -44,6 +44,12 @@ ${CONTROLLERBUILDER} generate-types \
   --resource BigQueryRowAccessPolicy:RowAccessPolicy \
   --prepopulate-resource
 
+${CONTROLLERBUILDER} generate-types \
+  --service google.cloud.bigquery.v2 \
+  --api-version bigquery.cnrm.cloud.google.com/v1alpha1 \
+  --resource BigQueryModel:Model \
+  --prepopulate-resource
+
 ${CONTROLLERBUILDER} generate-identity \
   --service google.cloud.bigquery.v2 \
   --api-version bigquery.cnrm.cloud.google.com/v1alpha1 \
@@ -55,6 +61,12 @@ ${CONTROLLERBUILDER} generate-identity \
   --api-version bigquery.cnrm.cloud.google.com/v1alpha1 \
   --resource BigQueryRowAccessPolicy:RowAccessPolicy \
   --pattern BigQueryRowAccessPolicy=projects/{project}/datasets/{dataset}/tables/{table}/rowAccessPolicies/{rowAccessPolicy}
+
+${CONTROLLERBUILDER} generate-identity \
+  --service google.cloud.bigquery.v2 \
+  --api-version bigquery.cnrm.cloud.google.com/v1alpha1 \
+  --resource BigQueryModel:Model \
+  --pattern BigQueryModel=projects/{project}/datasets/{dataset}/models/{model}
 
 cd ${REPO_ROOT}
 dev/tasks/generate-crds

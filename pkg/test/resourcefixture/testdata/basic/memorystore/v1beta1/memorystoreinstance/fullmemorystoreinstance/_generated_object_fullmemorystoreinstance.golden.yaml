@@ -73,16 +73,14 @@ status:
   externalRef: projects/${projectId}/locations/us-central1/instances/memorystore-${uniqueId}
   observedGeneration: 2
   observedState:
-    availableMaintenanceVersions:
-    - MEMORYSTORE_20260313_01_02
-    - MEMORYSTORE_20260313_01_03
     createTime: "1970-01-01T00:00:00Z"
-    effectiveMaintenanceVersion: MEMORYSTORE_20260313_01_02
+    effectiveMaintenanceVersion: MEMORYSTORE_20260101_01_01
     encryptionInfo:
       encryptionType: CUSTOMER_MANAGED_ENCRYPTION
       kmsKeyPrimaryState: ENABLED
       kmsKeyVersions:
       - projects/${projectId}/locations/us-central1/keyRings/keyring-${uniqueId}/cryptoKeys/key-${uniqueId}/cryptoKeyVersions/1
+      lastUpdateTime: "2024-04-01T12:34:56.123456Z"
     endpoints:
     - connections:
       - pscAutoConnection:
@@ -109,4 +107,6 @@ status:
     state: ACTIVE
     uid: 0123456789abcdef
     updateTime: "1970-01-01T00:00:00Z"
-    zoneDistributionConfig: {}
+    zoneDistributionConfig:
+      activeZones:
+      - us-central1-b

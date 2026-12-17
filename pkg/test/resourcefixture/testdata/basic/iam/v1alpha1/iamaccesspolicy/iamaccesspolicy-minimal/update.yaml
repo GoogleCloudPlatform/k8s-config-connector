@@ -1,0 +1,18 @@
+apiVersion: iam.cnrm.cloud.google.com/v1alpha1
+kind: IAMAccessPolicy
+metadata:
+  name: iamaccesspolicy-mini-${uniqueId}
+spec:
+  projectRef:
+    external: projects/${projectId}
+  location: global
+  displayName: Updated Display Name ${uniqueId}
+  details:
+    rules:
+      - description: Updated rule description ${uniqueId}
+        effect: ALLOW
+        principals:
+          - principal://iam.googleapis.com/projects/-/serviceAccounts/iamsa-${uniqueId}@${projectId}.iam.gserviceaccount.com
+        operation:
+          permissions:
+            - eventarc.googleapis.com/messageBuses.publish

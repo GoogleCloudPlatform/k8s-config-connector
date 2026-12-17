@@ -62,6 +62,10 @@ func (m *modelPostureDeployment) AdapterForObject(ctx context.Context, op *direc
 	if err := runtime.DefaultUnstructuredConverter.FromUnstructured(u.Object, &obj); err != nil {
 		return nil, fmt.Errorf("error converting to %T: %w", obj, err)
 	}
+	if err := common.NormalizeGreenfieldReferences(ctx, reader, obj, nil); err != nil {
+		return nil, fmt.Errorf("normalizing references: %w", err)
+	}
+
 	i, err := obj.GetIdentity(ctx, reader)
 	if err != nil {
 		return nil, err
@@ -200,7 +204,19 @@ func (a *PostureDeploymentAdapter) Update(ctx context.Context, updateOp *directb
 	} else {
 		report.Object = updateOp.GetUnstructured()
 		structuredreporting.ReportDiff(ctx, report)
+
+		// Validate that only fields supported by GCP UpdatePostureDeployment API are being updated
+		for _, p := range updateMask.GetPaths() {
+			switch p {
+			case "description", "posture_id", "posture_revision_id":
+				// supported updatable fields
+			default:
+				return fmt.Errorf("field %q is immutable and cannot be updated", p)
+			}
+		}
+
 		resource.Name = a.id.String()
+		resource.Etag = a.actual.GetEtag()
 		req := &securityposturepb.UpdatePostureDeploymentRequest{
 			UpdateMask:        updateMask,
 			PostureDeployment: resource,

@@ -482,6 +482,76 @@ Content-Type: application/json
 				"ComputeNetworkPeering",
 			},
 		},
+		{
+			name: "dependency collection mutation referencing primary token stays dependency",
+			fix: &fixture.Data{
+				PrimaryCreate: &fixture.KRMResource{
+					Kind:  "BigQueryModel",
+					Group: "bigquery.cnrm.cloud.google.com",
+					Name:  "model-1",
+				},
+				Dependencies: []*fixture.KRMResource{
+					{
+						Kind:  "BigQueryJob",
+						Group: "bigquery.cnrm.cloud.google.com",
+						Name:  "job-1",
+					},
+				},
+			},
+			rawLog: `POST https://bigquery.googleapis.com/bigquery/v2/projects/p/jobs?alt=json
+Content-Type: application/json
+
+{"configuration": {"query": {"query": "CREATE MODEL ` + "`ds.model-1`" + `"}}, "jobReference": {"jobId": "job-1"}}
+
+200 OK
+
+{"jobReference": {"jobId": "job-1"}}
+`,
+			wantPhases: []string{
+				logparser.PhaseCreate,
+			},
+			wantRoles: []string{
+				RoleDependency,
+			},
+			wantKinds: []string{
+				"BigQueryJob",
+			},
+		},
+		{
+			name: "parent custom method with colon action creating child resource stays primary",
+			fix: &fixture.Data{
+				PrimaryCreate: &fixture.KRMResource{
+					Kind:  "MemorystoreTokenAuthUser",
+					Group: "memorystore.cnrm.cloud.google.com",
+					Name:  "user-1",
+				},
+				Dependencies: []*fixture.KRMResource{
+					{
+						Kind:  "MemorystoreInstance",
+						Group: "memorystore.cnrm.cloud.google.com",
+						Name:  "instance-1",
+					},
+				},
+			},
+			rawLog: `POST https://memorystore.googleapis.com/v1/projects/p/locations/l/instances/instance-1:addTokenAuthUser
+Content-Type: application/json
+
+{"tokenAuthUser": {"name": "user-1"}}
+
+200 OK
+
+{}
+`,
+			wantPhases: []string{
+				logparser.PhaseCreate,
+			},
+			wantRoles: []string{
+				RolePrimary,
+			},
+			wantKinds: []string{
+				"MemorystoreTokenAuthUser",
+			},
+		},
 	}
 
 	for _, tc := range tests {

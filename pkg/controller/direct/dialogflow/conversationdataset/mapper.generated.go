@@ -26,6 +26,8 @@ package conversationdataset
 import (
 	pb "cloud.google.com/go/dialogflow/apiv2/dialogflowpb"
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/dialogflow/v1alpha1"
+	krmdialogflowcxv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/dialogflowcx/v1alpha1"
+	krmkmsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/kms/v1beta1"
 	krmpubsubv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/pubsub/v1beta1"
 	krmspeechv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/speech/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
@@ -237,7 +239,7 @@ func DialogflowConversationProfileSpec_FromProto(mapCtx *direct.MapContext, in *
 	out.LanguageCode = direct.LazyPtr(in.GetLanguageCode())
 	out.TimeZone = direct.LazyPtr(in.GetTimeZone())
 	if in.GetSecuritySettings() != "" {
-		out.SecuritySettingsRef = &krm.DialogflowCXSecuritySettingRef{External: in.GetSecuritySettings()}
+		out.SecuritySettingsRef = &krmdialogflowcxv1alpha1.DialogflowCXSecuritySettingRef{External: in.GetSecuritySettings()}
 	}
 	out.TtsConfig = SynthesizeSpeechConfig_FromProto(mapCtx, in.GetTtsConfig())
 	return out
@@ -264,6 +266,30 @@ func DialogflowConversationProfileSpec_ToProto(mapCtx *direct.MapContext, in *kr
 		out.SecuritySettings = in.SecuritySettingsRef.External
 	}
 	out.TtsConfig = SynthesizeSpeechConfig_ToProto(mapCtx, in.TtsConfig)
+	return out
+}
+
+func DialogflowEncryptionSpecSpec_FromProto(mapCtx *direct.MapContext, in *pb.EncryptionSpec) *krm.DialogflowEncryptionSpecSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.DialogflowEncryptionSpecSpec{}
+	// MISSING: Name
+	if in.GetKmsKey() != "" {
+		out.KMSKeyRef = &krmkmsv1beta1.KMSCryptoKeyRef{External: in.GetKmsKey()}
+	}
+	return out
+}
+
+func DialogflowEncryptionSpecSpec_ToProto(mapCtx *direct.MapContext, in *krm.DialogflowEncryptionSpecSpec) *pb.EncryptionSpec {
+	if in == nil {
+		return nil
+	}
+	out := &pb.EncryptionSpec{}
+	// MISSING: Name
+	if in.KMSKeyRef != nil {
+		out.KmsKey = in.KMSKeyRef.External
+	}
 	return out
 }
 
@@ -931,7 +957,9 @@ func InputDataset_FromProto(mapCtx *direct.MapContext, in *pb.InputDataset) *krm
 		return nil
 	}
 	out := &krm.InputDataset{}
-	out.Dataset = direct.LazyPtr(in.GetDataset())
+	if in.GetDataset() != "" {
+		out.DatasetRef = &krm.DialogflowConversationDatasetRef{External: in.GetDataset()}
+	}
 	return out
 }
 
@@ -940,7 +968,9 @@ func InputDataset_ToProto(mapCtx *direct.MapContext, in *krm.InputDataset) *pb.I
 		return nil
 	}
 	out := &pb.InputDataset{}
-	out.Dataset = direct.ValueOf(in.Dataset)
+	if in.DatasetRef != nil {
+		out.Dataset = in.DatasetRef.External
+	}
 	return out
 }
 

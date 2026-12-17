@@ -81,6 +81,13 @@ type SpannerInstanceSpec struct {
 	// +optional
 	Edition *string `json:"edition,omitempty"`
 
+	// Optional. The `InstanceType` of the current instance.
+	// Currently accepted values are PROVISIONED or FREE_INSTANCE.
+	// Free instances are limited to 1 per project.
+	// Free instances can be upgraded to PROVISIONED instances, but PROVISIONED instances cannot be downgraded to free.
+	// +optional
+	InstanceType *string `json:"instanceType,omitempty"`
+
 	// Optional. Controls the default backup schedule behavior for new databases
 	// within the instance. By default, a backup schedule is created automatically
 	// when a new database is created in a new instance.

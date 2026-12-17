@@ -1,0 +1,6 @@
+- caisURL: //iam.googleapis.com/organizations/${TEST_ORG_ID}/locations/global/principalAccessBoundaryPolicies/iampabpolicy-max-${uniqueId}
+  group: iam.cnrm.cloud.google.com
+  kind: IAMPrincipalAccessBoundaryPolicy
+  name: iampabpolicy-max-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1

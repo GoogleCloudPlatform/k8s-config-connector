@@ -22,6 +22,6 @@ spec:
   projectRef:
     external: ${projectId}
   resourceID: pubsublitesubscription${uniqueId}
-  topic: ""
+  topic: pubsublitetopic${uniqueId}
   # TODO: Should be region?
   zone: us-central1-a

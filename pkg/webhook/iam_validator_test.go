@@ -15,17 +15,26 @@
 package webhook
 
 import (
+	"context"
+	"encoding/json"
 	"testing"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/iam/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/core/v1alpha1"
+	_ "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/register"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/registry"
 	kcciamclient "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/iam/iamclient"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/iam/iamsupport"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/crd/crdloader"
 	dclmetadata "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/dcl/metadata"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/dcl/schema/dclschemaloader"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/servicemapping/servicemappingloader"
 	testservicemappingloader "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/test/servicemappingloader"
 	"sigs.k8s.io/controller-runtime/pkg/webhook/admission"
 
+	admissionv1 "k8s.io/api/admission/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 )
 
@@ -741,6 +750,52 @@ func TestValidateDirectIAM(t *testing.T) {
 		}
 	})
 
+	t.Run("IAMPolicy with conditions is forbidden", func(t *testing.T) {
+		policy := &v1beta1.IAMPolicy{
+			TypeMeta: metav1.TypeMeta{
+				Kind:       v1beta1.IAMPolicyGVK.Kind,
+				APIVersion: v1beta1.IAMPolicyGVK.GroupVersion().String(),
+			},
+			Spec: v1beta1.IAMPolicySpec{
+				ResourceReference: refGKEHubScope,
+				Bindings: []v1beta1.IAMPolicyBinding{
+					{
+						Role:      "roles/viewer",
+						Members:   []v1beta1.Member{"user:test@google.com"},
+						Condition: &v1beta1.IAMCondition{Title: "always-true", Expression: "true"},
+					},
+				},
+			},
+		}
+		response := a.validateIAMPolicy(policy, false)
+		if response.Allowed {
+			t.Errorf("expected forbidden, got allowed")
+		}
+	})
+
+	t.Run("IAMPartialPolicy with conditions is forbidden", func(t *testing.T) {
+		partialPolicy := &v1beta1.IAMPartialPolicy{
+			TypeMeta: metav1.TypeMeta{
+				Kind:       v1beta1.IAMPartialPolicyGVK.Kind,
+				APIVersion: v1beta1.IAMPartialPolicyGVK.GroupVersion().String(),
+			},
+			Spec: v1beta1.IAMPartialPolicySpec{
+				ResourceReference: refGKEHubScope,
+				Bindings: []v1beta1.IAMPartialPolicyBinding{
+					{
+						Role:      "roles/viewer",
+						Members:   []v1beta1.IAMPartialPolicyMember{{Member: "user:test@google.com"}},
+						Condition: &v1beta1.IAMCondition{Title: "always-true", Expression: "true"},
+					},
+				},
+			},
+		}
+		response := a.validateIAMPartialPolicy(partialPolicy, false)
+		if response.Allowed {
+			t.Errorf("expected forbidden, got allowed")
+		}
+	})
+
 	t.Run("IAMPolicyMember without conditions is allowed", func(t *testing.T) {
 		policyMember := &v1beta1.IAMPolicyMember{
 			TypeMeta: metav1.TypeMeta{
@@ -780,4 +835,179 @@ func TestValidateDirectIAM(t *testing.T) {
 			t.Errorf("expected forbidden, got allowed")
 		}
 	})
+}
+
+// TestIAMValidatorMatchesIAMSupport checks that the IAM webhook accepts or
+// rejects each IAM kind exactly as iamsupport (the source of truth used by the
+// docs) says, for every kind that IAM kinds can reference and for every other
+// CRD kind:
+//   - IAMPolicy, IAMPartialPolicy and IAMPolicyMember, with and without an
+//     IAM condition
+//   - IAMPolicy with auditConfigs, and IAMAuditConfig
+func TestIAMValidatorMatchesIAMSupport(t *testing.T) {
+	smLoader := testservicemappingloader.New(t)
+	serviceMetadataLoader := dclmetadata.New()
+	dclSchemaLoader, err := dclschemaloader.New()
+	if err != nil {
+		t.Fatalf("error creating a new DCL schema loader: %v", err)
+	}
+	all, err := iamsupport.All(iamsupport.Loaders{
+		ServiceMappingLoader:  smLoader,
+		ServiceMetadataLoader: serviceMetadataLoader,
+		DCLSchemaLoader:       dclSchemaLoader,
+	})
+	if err != nil {
+		t.Fatalf("error computing IAM support: %v", err)
+	}
+	handler := &iamValidatorHandler{
+		smLoader:              smLoader,
+		serviceMetadataLoader: serviceMetadataLoader,
+		schemaLoader:          dclSchemaLoader,
+	}
+
+	// Every kind iamsupport knows about, plus every other CRD kind (which no
+	// IAM kind may reference).
+	targets := map[schema.GroupKind]schema.GroupVersionKind{}
+	for _, s := range all {
+		targets[s.GVK.GroupKind()] = s.GVK
+	}
+	crds, err := crdloader.LoadAllCRDs()
+	if err != nil {
+		t.Fatalf("error loading CRDs: %v", err)
+	}
+	for _, crd := range crds {
+		gvk := schema.GroupVersionKind{Group: crd.Spec.Group, Version: crd.Spec.Versions[0].Name, Kind: crd.Spec.Names.Kind}
+		if v1beta1.IsHandwrittenIAM(gvk) {
+			continue
+		}
+		if _, ok := targets[gvk.GroupKind()]; !ok {
+			targets[gvk.GroupKind()] = gvk
+		}
+	}
+
+	condition := &v1beta1.IAMCondition{Title: "test", Expression: "request.time < timestamp(\"2030-01-01T00:00:00Z\")"}
+	auditConfigs := []v1beta1.IAMPolicyAuditConfig{{
+		Service:         "allServices",
+		AuditLogConfigs: []v1beta1.AuditLogConfig{{LogType: "DATA_READ"}},
+	}}
+
+	for gk, gvk := range targets {
+		support, supported := iamsupport.ForGroupKind(all, gk)
+		if !supported && isTerraformKind(smLoader, serviceMetadataLoader, gvk) {
+			// The webhook's Terraform path only checks IAM conditions and audit
+			// configs; it does not reject IAM kinds on Terraform kinds without
+			// IAM support (they fail at reconcile time instead). This is left
+			// as is on purpose while Terraform resources migrate to direct.
+			continue
+		}
+		ref := v1beta1.ResourceReference{APIVersion: gvk.GroupVersion().String(), Kind: gvk.Kind, Name: "test"}
+
+		cases := []struct {
+			name      string
+			obj       interface{}
+			wantAllow bool
+		}{
+			{
+				name: "IAMPolicy",
+				obj: &v1beta1.IAMPolicy{
+					TypeMeta: metav1.TypeMeta{APIVersion: v1beta1.IAMPolicyGVK.GroupVersion().String(), Kind: v1beta1.IAMPolicyGVK.Kind},
+					Spec: v1beta1.IAMPolicySpec{ResourceReference: ref, Bindings: []v1beta1.IAMPolicyBinding{
+						{Role: "roles/viewer", Members: []v1beta1.Member{"user:test@example.com"}},
+					}},
+				},
+				wantAllow: supported && support.IAMPolicy.Supported,
+			},
+			{
+				name: "IAMPolicy with condition",
+				obj: &v1beta1.IAMPolicy{
+					TypeMeta: metav1.TypeMeta{APIVersion: v1beta1.IAMPolicyGVK.GroupVersion().String(), Kind: v1beta1.IAMPolicyGVK.Kind},
+					Spec: v1beta1.IAMPolicySpec{ResourceReference: ref, Bindings: []v1beta1.IAMPolicyBinding{
+						{Role: "roles/viewer", Members: []v1beta1.Member{"user:test@example.com"}, Condition: condition},
+					}},
+				},
+				wantAllow: supported && support.IAMPolicy.Supported && support.IAMPolicy.SupportsConditions,
+			},
+			{
+				name: "IAMPolicy with auditConfigs",
+				obj: &v1beta1.IAMPolicy{
+					TypeMeta: metav1.TypeMeta{APIVersion: v1beta1.IAMPolicyGVK.GroupVersion().String(), Kind: v1beta1.IAMPolicyGVK.Kind},
+					Spec:     v1beta1.IAMPolicySpec{ResourceReference: ref, AuditConfigs: auditConfigs},
+				},
+				wantAllow: supported && support.IAMPolicy.Supported && support.IAMAuditConfig,
+			},
+			{
+				name: "IAMPartialPolicy",
+				obj: &v1beta1.IAMPartialPolicy{
+					TypeMeta: metav1.TypeMeta{APIVersion: v1beta1.IAMPartialPolicyGVK.GroupVersion().String(), Kind: v1beta1.IAMPartialPolicyGVK.Kind},
+					Spec: v1beta1.IAMPartialPolicySpec{ResourceReference: ref, Bindings: []v1beta1.IAMPartialPolicyBinding{
+						{Role: "roles/viewer", Members: []v1beta1.IAMPartialPolicyMember{{Member: "user:test@example.com"}}},
+					}},
+				},
+				wantAllow: supported && support.IAMPartialPolicy.Supported,
+			},
+			{
+				name: "IAMPartialPolicy with condition",
+				obj: &v1beta1.IAMPartialPolicy{
+					TypeMeta: metav1.TypeMeta{APIVersion: v1beta1.IAMPartialPolicyGVK.GroupVersion().String(), Kind: v1beta1.IAMPartialPolicyGVK.Kind},
+					Spec: v1beta1.IAMPartialPolicySpec{ResourceReference: ref, Bindings: []v1beta1.IAMPartialPolicyBinding{
+						{Role: "roles/viewer", Members: []v1beta1.IAMPartialPolicyMember{{Member: "user:test@example.com"}}, Condition: condition},
+					}},
+				},
+				wantAllow: supported && support.IAMPartialPolicy.Supported && support.IAMPartialPolicy.SupportsConditions,
+			},
+			{
+				name: "IAMPolicyMember",
+				obj: &v1beta1.IAMPolicyMember{
+					TypeMeta: metav1.TypeMeta{APIVersion: v1beta1.IAMPolicyMemberGVK.GroupVersion().String(), Kind: v1beta1.IAMPolicyMemberGVK.Kind},
+					Spec:     v1beta1.IAMPolicyMemberSpec{ResourceReference: ref, Role: "roles/viewer", Member: "user:test@example.com"},
+				},
+				wantAllow: supported && support.IAMPolicyMember.Supported,
+			},
+			{
+				name: "IAMPolicyMember with condition",
+				obj: &v1beta1.IAMPolicyMember{
+					TypeMeta: metav1.TypeMeta{APIVersion: v1beta1.IAMPolicyMemberGVK.GroupVersion().String(), Kind: v1beta1.IAMPolicyMemberGVK.Kind},
+					Spec:     v1beta1.IAMPolicyMemberSpec{ResourceReference: ref, Role: "roles/viewer", Member: "user:test@example.com", Condition: condition},
+				},
+				wantAllow: supported && support.IAMPolicyMember.Supported && support.IAMPolicyMember.SupportsConditions,
+			},
+			{
+				name: "IAMAuditConfig",
+				obj: &v1beta1.IAMAuditConfig{
+					TypeMeta: metav1.TypeMeta{APIVersion: v1beta1.IAMAuditConfigGVK.GroupVersion().String(), Kind: v1beta1.IAMAuditConfigGVK.Kind},
+					Spec: v1beta1.IAMAuditConfigSpec{ResourceReference: ref, Service: "allServices",
+						AuditLogConfigs: []v1beta1.AuditLogConfig{{LogType: "DATA_READ"}}},
+				},
+				wantAllow: supported && support.IAMAuditConfig,
+			},
+		}
+		for _, tc := range cases {
+			raw, err := json.Marshal(tc.obj)
+			if err != nil {
+				t.Fatalf("error marshalling %s: %v", tc.name, err)
+			}
+			resp := handler.Handle(context.Background(), admission.Request{AdmissionRequest: admissionv1.AdmissionRequest{
+				Object: runtime.RawExtension{Raw: raw},
+			}})
+			if resp.Allowed != tc.wantAllow {
+				msg := ""
+				if resp.Result != nil {
+					msg = resp.Result.Message
+				}
+				t.Errorf("%s on %v: webhook allowed=%v, iamsupport says %v (path %q); webhook message: %s",
+					tc.name, gk, resp.Allowed, tc.wantAllow, support.Path, msg)
+			}
+		}
+	}
+}
+
+// isTerraformKind reports whether the webhook handles gvk on its Terraform
+// path: it has a ServiceMapping ResourceConfig and is neither DCL-based nor a
+// direct IAM kind.
+func isTerraformKind(smLoader *servicemappingloader.ServiceMappingLoader, serviceMetadataLoader dclmetadata.ServiceMetadataLoader, gvk schema.GroupVersionKind) bool {
+	if dclmetadata.IsDCLBasedResourceKind(gvk, serviceMetadataLoader) || registry.IsIAMDirect(gvk.GroupKind()) {
+		return false
+	}
+	rcs, err := smLoader.GetResourceConfigs(gvk)
+	return err == nil && len(rcs) > 0
 }

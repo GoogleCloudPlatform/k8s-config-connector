@@ -1,0 +1,161 @@
+# Phase: CREATE
+POST https://jobs.googleapis.com/v4/projects/${projectId}/tenants?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: parent=projects%2F${projectId}
+
+{
+  "externalId": "co-min-ext-id-${uniqueId}"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "externalId": "co-min-ext-id-${uniqueId}",
+  "name": "projects/${projectId}/tenants/638c70f1-df4f-4661-8a82-fb2449ead25c"
+}
+
+---
+
+GET https://jobs.googleapis.com/v4/projects/${projectId}/tenants/638c70f1-df4f-4661-8a82-fb2449ead25c/companies/ctsco-min-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Ftenants%2F638c70f1-df4f-4661-8a82-fb2449ead25c%2Fcompanies%2Fctsco-min-${uniqueId}
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "Company with name projects/${projectId}/tenants/638c70f1-df4f-4661-8a82-fb2449ead25c/companies/ctsco-min-${uniqueId} not found. Request ID for tracking: b0ee19c9-dd7f-471d-9613-8a249663df6d:APAb7ISczJJnaA5DUBH4MmeeOwFqWyS0wA==",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://jobs.googleapis.com/v4/projects/${projectId}/tenants/638c70f1-df4f-4661-8a82-fb2449ead25c/companies?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: parent=projects%2F${projectId}%2Ftenants%2F638c70f1-df4f-4661-8a82-fb2449ead25c
+
+{
+  "displayName": "Minimal Test Company",
+  "externalId": "min-ext-id-${uniqueId}"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "displayName": "Minimal Test Company",
+  "externalId": "min-ext-id-${uniqueId}",
+  "name": "projects/${projectId}/tenants/638c70f1-df4f-4661-8a82-fb2449ead25c/companies/f8251ea3-fb88-426f-a91c-f73b2946e766"
+}
+
+---
+
+# Phase: DELETE
+GET https://jobs.googleapis.com/v4/projects/${projectId}/tenants/638c70f1-df4f-4661-8a82-fb2449ead25c/companies/f8251ea3-fb88-426f-a91c-f73b2946e766?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Ftenants%2F638c70f1-df4f-4661-8a82-fb2449ead25c%2Fcompanies%2Ff8251ea3-fb88-426f-a91c-f73b2946e766
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "displayName": "Minimal Test Company",
+  "externalId": "min-ext-id-${uniqueId}",
+  "name": "projects/${projectId}/tenants/638c70f1-df4f-4661-8a82-fb2449ead25c/companies/f8251ea3-fb88-426f-a91c-f73b2946e766"
+}
+
+---
+
+DELETE https://jobs.googleapis.com/v4/projects/${projectId}/tenants/638c70f1-df4f-4661-8a82-fb2449ead25c/companies/f8251ea3-fb88-426f-a91c-f73b2946e766?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Ftenants%2F638c70f1-df4f-4661-8a82-fb2449ead25c%2Fcompanies%2Ff8251ea3-fb88-426f-a91c-f73b2946e766
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{}
+
+---
+
+GET https://jobs.googleapis.com/v4/projects/${projectId}/tenants/638c70f1-df4f-4661-8a82-fb2449ead25c?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Ftenants%2F638c70f1-df4f-4661-8a82-fb2449ead25c
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "externalId": "co-min-ext-id-${uniqueId}",
+  "name": "projects/${projectId}/tenants/638c70f1-df4f-4661-8a82-fb2449ead25c"
+}
+
+---
+
+DELETE https://jobs.googleapis.com/v4/projects/${projectId}/tenants/638c70f1-df4f-4661-8a82-fb2449ead25c?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Ftenants%2F638c70f1-df4f-4661-8a82-fb2449ead25c
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{}

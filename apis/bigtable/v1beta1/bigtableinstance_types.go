@@ -47,6 +47,11 @@ type BigtableInstanceSpec struct {
 	// +optional
 	InstanceType *string `json:"instanceType,omitempty"`
 
+	// The edition of the instance. One of "ENTERPRISE" or "ENTERPRISE_PLUS". Defaults to "ENTERPRISE".
+	// +optional
+	// +kcc:proto:field=google.bigtable.admin.v2.Instance.edition
+	Edition *string `json:"edition,omitempty"`
+
 	/*NOTYET
 	// Labels are a flexible and lightweight mechanism for organizing cloud
 	//  resources into groups that reflect a customer's organizational needs and

@@ -1,0 +1,13 @@
+apiVersion: iam.cnrm.cloud.google.com/v1alpha1
+kind: IAMPolicyBinding
+metadata:
+  name: iampolicybinding-mini-${uniqueId}
+spec:
+  projectRef:
+    external: projects/${projectId}
+  location: global
+  target:
+    principalSet: //iam.googleapis.com/projects/${projectNumber}/locations/global/workloadIdentityPools/iamwip-${uniqueId}
+  policyKind: PRINCIPAL_ACCESS_BOUNDARY
+  policy: organizations/${TEST_ORG_ID}/locations/global/principalAccessBoundaryPolicies/iampabpolicy-${uniqueId}
+  displayName: Updated Display Name ${uniqueId}

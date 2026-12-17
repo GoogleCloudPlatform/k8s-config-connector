@@ -1,0 +1,13 @@
+apiVersion: iam.cnrm.cloud.google.com/v1beta1
+kind: IAMServiceAccount
+metadata:
+  name: iamsa-${uniqueId}
+spec:
+  displayName: Test SA for IAMAccessPolicy
+---
+apiVersion: iam.cnrm.cloud.google.com/v1beta1
+kind: IAMServiceAccount
+metadata:
+  name: iamsa2-${uniqueId}
+spec:
+  displayName: Test SA 2 for IAMAccessPolicy

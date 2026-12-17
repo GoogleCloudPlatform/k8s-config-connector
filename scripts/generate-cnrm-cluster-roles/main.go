@@ -84,9 +84,6 @@ func viewerRole(apiGroupList []string) *rbacv1.ClusterRole {
 		},
 		ObjectMeta: v1.ObjectMeta{
 			Name: "viewer",
-			Labels: map[string]string{
-				"rbac.authorization.k8s.io/aggregate-to-view": "true",
-			},
 		},
 	}
 	for _, api := range apiGroupList {

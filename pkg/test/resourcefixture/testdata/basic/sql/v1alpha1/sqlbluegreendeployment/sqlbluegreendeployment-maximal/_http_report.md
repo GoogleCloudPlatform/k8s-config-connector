@@ -2,9 +2,9 @@
 
 - **Primary Resource:** `SQLBlueGreenDeployment` (`sql.cnrm.cloud.google.com/v1alpha1`)
 - **Resource Name:** `sqlbgd-maximal-${uniqueId}`
-- **Source Log:** `_http.log` (14 total HTTP entries, 10 dependency entries)
+- **Source Log:** `_http.log` (13 total HTTP entries, 9 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:6b2aa9c1eb65148a`
+- **Integrity Hash:** `sha256:1c60bdd9df328040`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
@@ -14,7 +14,7 @@ _No `update.yaml` in this fixture._
 
 | Dependency Kind | Total RPCs | Phases |
 | :--- | :--- | :--- |
-| `SQLInstance` | 10 | `CREATE`, `DELETE` |
+| `SQLInstance` | 9 | `CREATE`, `DELETE` |
 
 ## 2. Primary Resource RPC Summary
 
@@ -22,8 +22,8 @@ _No `update.yaml` in this fixture._
 | :--- | :--- | :--- | :--- | :--- |
 | 7 | `CREATE` | `GET` `404` | `.../locations/us-central1/blueGreenDeployments/`<br>`sqlbgd-maximal-${uniqueId}` | Pre-create existence check |
 | 8 | `CREATE` | `POST` `200` | `.../locations/us-central1/`<br>`blueGreenDeployments`<br>`?blueGreenDeploymentId=sqlbgd-maximal-${uniqueId}` | LRO: create -> pending (sync)<br>Created resource |
-| 10 | `CREATE` | `GET` `200` | `.../locations/us-central1/blueGreenDeployments/`<br>`sqlbgd-maximal-${uniqueId}` | Post-create read (matches `create.yaml`) |
-| 11 | `DELETE` | `DELETE` `200` | `.../locations/us-central1/blueGreenDeployments/`<br>`sqlbgd-maximal-${uniqueId}` | LRO: delete -> pending (sync)<br>Deleted resource |
+| 9 | `CREATE` | `GET` `200` | `.../locations/us-central1/blueGreenDeployments/`<br>`sqlbgd-maximal-${uniqueId}` | Post-create read (matches `create.yaml`) |
+| 10 | `DELETE` | `DELETE` `200` | `.../locations/us-central1/blueGreenDeployments/`<br>`sqlbgd-maximal-${uniqueId}` | LRO: delete -> pending (sync)<br>Deleted resource |
 
 ## 3. Automated Validation Checks
 

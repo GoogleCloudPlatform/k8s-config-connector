@@ -34,6 +34,7 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/dev/tools/controllerbuilder/pkg/refs"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/register"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/registry"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/iam/iamsupport"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/crd/crdloader"
 	dclmetadata "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/dcl/metadata"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/dcl/schema/dclschemaloader"
@@ -1129,13 +1130,11 @@ func TestCRDObjectTypes(t *testing.T) {
 		"cloudchannelcustomerrepricingconfigs.cloudchannel.cnrm.cloud.google.com":       true, // GCP known pattern: Empty oneof option (spec.repricingConfig.channelPartnerGranularity)
 		"clouddmsconnectionprofiles.clouddms.cnrm.cloud.google.com":                     true, // GCP known pattern: Empty oneof option (spec.oracle.staticServiceIPConnectivity)
 		"datamigrationconnectionprofiles.datamigration.cnrm.cloud.google.com":           true, // GCP known pattern: Empty oneof option (spec.oracle.staticServiceIPConnectivity)
-		"dialogflowplaybooks.dialogflow.cnrm.cloud.google.com":                          true, // GCP known pattern: Empty oneof option (spec.handlers[].lifecycleHandler.fulfillment.messages[].knowledgeInfoCard)
-		"dialogflowtransitionroutegroups.dialogflow.cnrm.cloud.google.com":              true, // GCP known pattern: Empty oneof option (spec.transitionRoutes[].triggerFulfillment.messages[].knowledgeInfoCard)
+		"dialogflowcxplaybooks.dialogflowcx.cnrm.cloud.google.com":                      true, // GCP known pattern: Empty oneof option (spec.handlers[].lifecycleHandler.fulfillment.messages[].knowledgeInfoCard)
+		"dialogflowcxtransitionroutegroups.dialogflowcx.cnrm.cloud.google.com":          true, // GCP known pattern: Empty oneof option (spec.transitionRoutes[].triggerFulfillment.messages[].knowledgeInfoCard)
 		"notebooksruntimes.notebooks.cnrm.cloud.google.com":                             true, // GCP known pattern: Empty oneof option (spec.virtualMachine.virtualMachineConfig.bootImage)
 		"datamigrationmappingrules.datamigration.cnrm.cloud.google.com":                 true, // GCP known pattern: Empty oneof option (spec.conditionalColumnSetValue.valueTransformation.applyHash.uuidFromBytes)
-		"dialogflowflows.dialogflow.cnrm.cloud.google.com":                              true, // GCP known pattern: Empty oneof option (spec.transitionRoutes[].triggerFulfillment.conditionalCases[].cases[].caseContent[].message.knowledgeInfoCard)
 		"dialogflowcompanionagents.dialogflow.cnrm.cloud.google.com":                    true, // spec.skillConfigs[].guidanceSkillConfig.knowledgeSource is an empty object
-		"dialogflowpages.dialogflow.cnrm.cloud.google.com":                              true, // GCP known pattern: Empty oneof option (spec.transitionRoutes[].triggerFulfillment.conditionalCases[].cases[].caseContent[].message.knowledgeInfoCard)
 		"gsuiteaddonsdeployments.gsuiteaddons.cnrm.cloud.google.com":                    true, // GCP known pattern: Empty oneof option (spec.addOns.gmail.contextualTriggers[].unconditional)
 		"retailcontrols.retail.cnrm.cloud.google.com":                                   true, // GCP known pattern: Empty oneof option (spec.rule.pinAction)
 		"tpuqueuedresources.tpu.cnrm.cloud.google.com":                                  true, // GCP known pattern: Empty oneof option (spec.spot)
@@ -1152,6 +1151,9 @@ func TestCRDObjectTypes(t *testing.T) {
 		"aiplatformragengineconfigs.aiplatform.cnrm.cloud.google.com":                   true, // GCP known pattern: Empty oneof option (spec.ragManagedDbConfig.basic)
 		"aiplatformragfiles.aiplatform.cnrm.cloud.google.com":                           true, // GCP known pattern: Empty oneof option (status.observedState.directUploadSource)
 		"recaptchaenterprisepolicies.recaptchaenterprise.cnrm.cloud.google.com":         true, // GCP known pattern: Empty oneof option (spec.challengeRuleGroups[].challengeRules[].noChallenge)
+		"testingtestmatrices.testing.cnrm.cloud.google.com":                             true, // GCP known pattern: Empty oneof option (spec.testSpecification.androidRoboTest.startingIntents[].launcherActivity)
+		"servicemanagementrollouts.servicemanagement.cnrm.cloud.google.com":             true, // GCP known pattern: Empty oneof option (status.observedState.deleteServiceStrategy)
+		"computeinterconnects.compute.cnrm.cloud.google.com":                            true, // GCP known pattern: Empty oneof option (spec.applicationAwareInterconnect.strictPriorityPolicy)
 	}
 
 	crds, err := crdloader.LoadAllCRDs()
@@ -1252,6 +1254,16 @@ func TestIAMSupport(t *testing.T) {
 	if err != nil {
 		t.Fatalf("error loading dcl schemas: %v", err)
 	}
+	// iamsupport is the source of truth for which kinds KCC's IAM kinds can
+	// reference, across the Terraform, DCL, direct and external-only paths.
+	allIAMSupport, err := iamsupport.All(iamsupport.Loaders{
+		ServiceMappingLoader:  smLoader,
+		ServiceMetadataLoader: dclLoader,
+		DCLSchemaLoader:       dclSchemaLoader,
+	})
+	if err != nil {
+		t.Fatalf("error computing IAM support: %v", err)
+	}
 
 	crds, err := crdloader.LoadAllCRDs()
 	if err != nil {
@@ -1275,10 +1287,15 @@ func TestIAMSupport(t *testing.T) {
 		}
 
 		discovered := supportedgvks.SupportsIAMByGVK(gvk)
-		actual := isIAMSupportedInKCC(gvk, smLoader, dclLoader, dclSchemaLoader)
+		_, actual := iamsupport.ForGroupKind(allIAMSupport, gvk.GroupKind())
 
-		if discovered && !actual {
-			errs = append(errs, fmt.Sprintf("[iam_gap_direct] crd=%s: supports IAM in REST but not in KCC direct", crd.Name))
+		switch {
+		case discovered && !actual && registry.IsDirectByGK(gvk.GroupKind()):
+			// The kind has a direct controller but no IAM support in KCC, add it with registry.WithIAM.
+			errs = append(errs, fmt.Sprintf("[iam_gap_direct] crd=%s: supports IAM in REST and has a direct controller, but does not register direct IAM (registry.WithIAM)", crd.Name))
+		case discovered && !actual:
+			// The kind has no IAM support in KCC, migrate to direct controller and add it with registry.WithIAM.
+			errs = append(errs, fmt.Sprintf("[iam_gap] crd=%s: supports IAM in REST but not in KCC", crd.Name))
 		}
 		if !discovered && actual {
 			// Report resources that support IAM in KCC but REST discovery didn't find it.
@@ -1292,34 +1309,6 @@ func TestIAMSupport(t *testing.T) {
 	want := strings.Join(errs, "\n")
 
 	test.CompareGoldenFile(t, "testdata/exceptions/iamsupport.txt", want)
-}
-
-func isIAMSupportedInKCC(gvk schema.GroupVersionKind, _ *servicemappingloader.ServiceMappingLoader, _ dclmetadata.ServiceMetadataLoader, _ dclschemaloader.DCLSchemaLoader) bool {
-	// 1. Check Direct
-	if registry.IsDirectByGK(gvk.GroupKind()) {
-		return registry.IsIAMDirect(gvk.GroupKind())
-	}
-
-	// // 2. Check TF
-	// sm, _ := smLoader.GetServiceMapping(gvk.Group)
-	// if sm != nil {
-	// 	for _, rc := range sm.Spec.Resources {
-	// 		if rc.Kind == gvk.Kind {
-	// 			return rc.IAMConfig.PolicyName != "" || rc.IAMConfig.PolicyMemberName != ""
-	// 		}
-	// 	}
-	// }
-
-	// // 3. Check DCL
-	// if _, ok := dclLoader.GetResourceWithGVK(gvk); ok {
-	// 	dclSchema, err := dclschemaloader.GetDCLSchemaForGVK(gvk, dclLoader, dclSchemaLoader)
-	// 	if err == nil && dclSchema != nil {
-	// 		supportsIAM, _ := extension.HasIam(dclSchema)
-	// 		return supportsIAM
-	// 	}
-	// }
-
-	return false
 }
 
 // normalizeStringsJoin processes strings.Join blocks in the diff and folds them

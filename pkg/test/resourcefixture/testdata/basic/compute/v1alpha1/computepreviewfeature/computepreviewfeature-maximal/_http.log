@@ -1,0 +1,106 @@
+# Phase: CREATE
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/previewFeatures/ai-zones-visibility
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: project=${projectId}&preview_feature=ai-zones-visibility
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "activationStatus": "ENABLED",
+  "creationTimestamp": "2024-04-01T12:34:56.123456Z",
+  "description": "",
+  "id": "000000000000000000000",
+  "kind": "compute#previewFeature",
+  "name": "ai-zones-visibility",
+  "status": {
+    "description": "Enables visibility of AI zones in the GCE APIs.",
+    "helpLink": "https://cloud.google.com/compute/docs/regions-zones/ai-zones",
+    "releaseStatus": {
+      "stage": "GA",
+      "updateDate": {
+        "day": 1,
+        "month": 3,
+        "year": 2026
+      }
+    }
+  }
+}
+
+---
+
+# Phase: UPDATE
+PATCH https://compute.googleapis.com/compute/v1/projects/${projectId}/global/previewFeatures/ai-zones-visibility
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: project=${projectId}&preview_feature=ai-zones-visibility
+
+{
+  "activationStatus": "ACTIVATION_STATE_UNSPECIFIED",
+  "rolloutOperation": {
+    "rolloutInput": {
+      "predefinedRolloutPlan": "ROLLOUT_PLAN_FAST_ROLLOUT"
+    }
+  }
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "kind": "compute#operation",
+  "status": "DONE"
+}
+
+---
+
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/previewFeatures/ai-zones-visibility
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: project=${projectId}&preview_feature=ai-zones-visibility
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "activationStatus": "ACTIVATION_STATE_UNSPECIFIED",
+  "creationTimestamp": "2024-04-01T12:34:56.123456Z",
+  "description": "",
+  "id": "000000000000000000000",
+  "kind": "compute#previewFeature",
+  "name": "ai-zones-visibility",
+  "status": {
+    "description": "Enables visibility of AI zones in the GCE APIs.",
+    "helpLink": "https://cloud.google.com/compute/docs/regions-zones/ai-zones",
+    "releaseStatus": {
+      "stage": "GA",
+      "updateDate": {
+        "day": 1,
+        "month": 3,
+        "year": 2026
+      }
+    }
+  }
+}

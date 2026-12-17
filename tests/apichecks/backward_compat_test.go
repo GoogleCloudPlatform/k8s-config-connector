@@ -102,6 +102,18 @@ func checkCRDFileBackwardCompatibility(repoRoot, baseRev, relCRDPath string) str
 	return checkCRDFileBackwardCompatibilityWithState(repoRoot, baseRev, relCRDPath, loadBaseReleaseState(repoRoot, baseRev))
 }
 
+// allowedBreakingV1Alpha1Renames contains alpha-only kinds whose CRD was
+// intentionally renamed or moved before being released in a release bundle,
+// or whose required fields were corrected in v1alpha1.
+var allowedBreakingV1Alpha1Renames = map[schema.GroupKind]bool{
+	{Group: "dialogflow.cnrm.cloud.google.com", Kind: "DialogflowPlaybook"}:                true,
+	{Group: "aiplatform.cnrm.cloud.google.com", Kind: "AIPlatformCachedContent"}:           true,
+	{Group: "aiplatform.cnrm.cloud.google.com", Kind: "AIPlatformHyperparameterTuningJob"}: true,
+	{Group: "aiplatform.cnrm.cloud.google.com", Kind: "AIPlatformModelMonitor"}:            true,
+	{Group: "aiplatform.cnrm.cloud.google.com", Kind: "AIPlatformNotebookExecutionJob"}:    true,
+	{Group: "aiplatform.cnrm.cloud.google.com", Kind: "AIPlatformRAGCorpus"}:               true,
+}
+
 func checkCRDFileBackwardCompatibilityWithState(repoRoot, baseRev, relCRDPath string, baseState baseReleaseState) string {
 	oldBytes, isNew, err := gitShowFile(repoRoot, baseRev, relCRDPath)
 	if err != nil {
@@ -118,7 +130,7 @@ func checkCRDFileBackwardCompatibilityWithState(repoRoot, baseRev, relCRDPath st
 
 	kind := oldCRD.Spec.Names.Kind
 	group := oldCRD.Spec.Group
-	if isAlphaOnlyCRD(oldCRD) && isUnreleasedAtBase(kind, group, baseState) {
+	if isAlphaOnlyCRD(oldCRD) && (isUnreleasedAtBase(kind, group, baseState) || allowedBreakingV1Alpha1Renames[schema.GroupKind{Group: group, Kind: kind}]) {
 		return ""
 	}
 	baseQueue := loadServiceQueueAtRef(repoRoot, baseRev, group)

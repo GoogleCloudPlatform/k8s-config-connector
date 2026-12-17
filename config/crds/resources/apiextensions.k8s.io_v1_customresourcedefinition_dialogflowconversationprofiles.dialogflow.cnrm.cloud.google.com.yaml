@@ -1249,6 +1249,25 @@ spec:
                       20 means increase 20 semitones from the original pitch. -20
                       means decrease 20 semitones from the original pitch.
                     type: number
+                  pronunciations:
+                    description: Optional. The custom pronunciations for the synthesized
+                      audio.
+                    items:
+                      properties:
+                        phoneticEncoding:
+                          description: The phonetic encoding of the phrase.
+                          type: string
+                        phrase:
+                          description: The phrase to which the customization is applied.
+                            The phrase can be multiple words, such as proper nouns,
+                            but shouldn't span the length of the sentence.
+                          type: string
+                        pronunciation:
+                          description: The pronunciation of the phrase. This must
+                            be in the phonetic encoding specified above.
+                          type: string
+                      type: object
+                    type: array
                   speakingRate:
                     description: Optional. Speaking rate/speed, in the range [0.25,
                       4.0]. 1.0 is the normal native speed supported by the specific

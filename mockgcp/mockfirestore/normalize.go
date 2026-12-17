@@ -28,6 +28,10 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 	// Database
 	replacements.ReplacePath(".response.earliestVersionTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".earliestVersionTime", mockgcpregistry.PlaceholderTimestamp)
+	if strings.Contains(url, "firestore.googleapis.com") {
+		replacements.ReplacePath(".response.deleteTime", mockgcpregistry.PlaceholderTimestamp)
+		replacements.ReplacePath(".deleteTime", mockgcpregistry.PlaceholderTimestamp)
+	}
 
 	// freeTier cannot be set (the first database is always freeTier=true)
 	replacements.ReplacePath(".freeTier", true)
@@ -46,6 +50,9 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 	replacements.ReplacePath(".createTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".updateTime", mockgcpregistry.PlaceholderTimestamp)
 
+	// UserCreds
+	replacements.ReplacePath(".securePassword", "mockSecurePasswordPlaceholder")
+	replacements.ReplacePath(".response.securePassword", "mockSecurePasswordPlaceholder")
 }
 
 func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcpregistry.NormalizingVisitor) {

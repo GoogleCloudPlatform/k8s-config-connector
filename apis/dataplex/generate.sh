@@ -52,7 +52,8 @@ ${CONTROLLERBUILDER} generate-types \
   --proto-source-path ${PROTO_OUT} \
   --service google.cloud.dataplex.v1 \
   --api-version dataplex.cnrm.cloud.google.com/v1alpha1 \
-  --resource DataplexGlossary:Glossary
+  --resource DataplexGlossary:Glossary \
+  --resource DataplexEncryptionConfig:EncryptionConfig
 
 ${CONTROLLERBUILDER} generate-types \
   --proto-source-path ${PROTO_OUT} \
@@ -61,7 +62,6 @@ ${CONTROLLERBUILDER} generate-types \
   --prepopulate-resource \
   --resource DataplexAsset:Asset \
   --resource DataplexDataAsset:DataAsset \
-  --resource DataplexEncryptionConfig:EncryptionConfig \
   --resource DataplexEntity:Entity \
   --resource DataplexEntry:Entry \
   --resource DataplexEntryLink:EntryLink \

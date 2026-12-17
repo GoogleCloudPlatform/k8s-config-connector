@@ -25,207 +25,277 @@ entries:
     group: run.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
-    status: open
+    status: resolved
+    resolution: edited
+    note: triaged all findings; inlined *parent.ProjectAndLocationRef, converted serviceAccount and encryptionKey to typed refs, moved etag to observedState, retained spec.labels for greenfield direct resource, and verified shared structs and identity
   - kind: RunInstance
     group: run.cnrm.cloud.google.com
     reason: identity-multi-pattern
     detail: proto message google.cloud.run.v2.Instance declares 2 resource name patterns (projects/{project}/locations/{location}/instances/{instance}, apis/run.googleapis.com/v1/namespaces/{namespacesid}/instances/{instancesid}); generated identity uses "projects/{project}/locations/{location}/instances/{instance}" (pass --pattern RunInstance=<pattern> to override)
-    status: open
+    status: resolved
+    resolution: accepted
+    note: using standard v2 pattern projects/{project}/locations/{location}/instances/{instance}
   - kind: RunInstance
     group: run.cnrm.cloud.google.com
     field: .spec.binaryAuthorization.policy
     reason: authoritative-proto-reference
     detail: the proto marks this field as a reference to binaryauthorization.googleapis.com/Policy (google.api.resource_reference); confirm whether it should be a KCC reference
-    status: open
+    status: resolved
+    resolution: edited
+    note: modeled as policyRef (*binaryauthorizationv1alpha1.BinaryAuthorizationPlatformPolicyRef) in RunInstance_BinaryAuthorization
   - kind: RunInstance
     group: run.cnrm.cloud.google.com
     field: .spec.containers[].env[].name
     reason: required-not-enforced
     detail: The proto marks this field REQUIRED, but the CRD leaves it optional. EnvVar in runworkerpool_types.go is also used by RunWorkerPool. +required on EnvVar.Name would apply there too. To enforce it for RunInstance only, give RunInstance its own copy of EnvVar. RunInstance is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
-    status: open
+    status: resolved
+    resolution: edited
+    note: enforced +required on name using EnvVarWithRequired
   - kind: RunInstance
     group: run.cnrm.cloud.google.com
     field: .spec.containers[].env[].valueSource.secretKeyRef.secret
     reason: authoritative-proto-reference
     detail: the proto marks this field as a reference to secretmanager.googleapis.com/Secret (google.api.resource_reference); confirm whether it should be a KCC reference
-    status: open
+    status: resolved
+    resolution: accepted
+    note: already modeled as secretRef (*secretmanagerv1beta1.SecretRef) in shared SecretKeySelector
   - kind: RunInstance
     group: run.cnrm.cloud.google.com
     field: .spec.containers[].env[].valueSource.secretKeyRef.secretRef
     reason: required-not-enforced
     detail: The proto marks this field REQUIRED, but the CRD leaves it optional. SecretKeySelector in runworkerpool_types.go is also used by RunWorkerPool. +required on SecretKeySelector.SecretRef would apply there too. To enforce it for RunInstance only, give RunInstance its own copy of SecretKeySelector. RunInstance is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
-    status: open
+    status: resolved
+    resolution: edited
+    note: enforced +required on secretRef using SecretKeySelectorWithRequired
   - kind: RunInstance
     group: run.cnrm.cloud.google.com
     field: .spec.containers[].env[].valueSource.secretKeyRef.version
     reason: authoritative-proto-reference
     detail: the proto marks this field as a reference to secretmanager.googleapis.com/SecretVersion (google.api.resource_reference); confirm whether it should be a KCC reference
-    status: open
+    status: resolved
+    resolution: accepted
+    note: already modeled as versionRef (*secretmanagerv1beta1.SecretVersionRef) in shared SecretKeySelector
   - kind: RunInstance
     group: run.cnrm.cloud.google.com
     field: .spec.containers[].image
     reason: required-not-enforced
     detail: The proto marks this field REQUIRED, but the CRD leaves it optional. Container in runworkerpool_types.go is also used by RunWorkerPool. +required on Container.Image would apply there too. To enforce it for RunInstance only, give RunInstance its own copy of Container. RunInstance is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
-    status: open
+    status: resolved
+    resolution: edited
+    note: enforced +required on image using ContainerWithRequired
   - kind: RunInstance
     group: run.cnrm.cloud.google.com
     field: .spec.containers[].livenessProbe.httpGet.httpHeaders[].name
     reason: required-not-enforced
     detail: The proto marks this field REQUIRED, but the CRD leaves it optional. Container in runworkerpool_types.go is also used by RunWorkerPool. To enforce it for RunInstance only, give RunInstance its own copy of Container whose LivenessProbe field holds ProbeWithRequired, and run generate.sh again. RunInstance is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
-    status: open
+    status: resolved
+    resolution: edited
+    note: enforced +required on httpHeaders[].name using ProbeWithRequired and HTTPGetActionWithRequired
   - kind: RunInstance
     group: run.cnrm.cloud.google.com
     field: .spec.containers[].sourceCode.cloudStorageSource.bucket
     reason: possible-reference-by-description
     detail: the field name has bucket and the description mentions Cloud Storage
-    status: open
+    status: resolved
+    resolution: accepted
+    note: field is omitted from Container in runworkerpool_types.go
   - kind: RunInstance
     group: run.cnrm.cloud.google.com
     field: .spec.containers[].startupProbe.httpGet.httpHeaders[].name
     reason: required-not-enforced
     detail: The proto marks this field REQUIRED, but the CRD leaves it optional. Container in runworkerpool_types.go is also used by RunWorkerPool. To enforce it for RunInstance only, give RunInstance its own copy of Container whose StartupProbe field holds ProbeWithRequired, and run generate.sh again. RunInstance is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
-    status: open
+    status: resolved
+    resolution: edited
+    note: enforced +required on httpHeaders[].name using ProbeWithRequired and HTTPGetActionWithRequired
   - kind: RunInstance
     group: run.cnrm.cloud.google.com
     field: .spec.containers[].volumeMounts[].mountPath
     reason: required-not-enforced
     detail: The proto marks this field REQUIRED, but the CRD leaves it optional. Container in runworkerpool_types.go is also used by RunWorkerPool. To enforce it for RunInstance only, give RunInstance its own copy of Container whose VolumeMounts field holds VolumeMountWithRequired, and run generate.sh again. RunInstance is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
-    status: open
+    status: resolved
+    resolution: edited
+    note: enforced +required on mountPath using VolumeMountWithRequired
   - kind: RunInstance
     group: run.cnrm.cloud.google.com
     field: .spec.containers[].volumeMounts[].name
     reason: required-not-enforced
     detail: The proto marks this field REQUIRED, but the CRD leaves it optional. Container in runworkerpool_types.go is also used by RunWorkerPool. To enforce it for RunInstance only, give RunInstance its own copy of Container whose VolumeMounts field holds VolumeMountWithRequired, and run generate.sh again. RunInstance is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
-    status: open
+    status: resolved
+    resolution: edited
+    note: enforced +required on name using VolumeMountWithRequired
   - kind: RunInstance
     group: run.cnrm.cloud.google.com
     field: .spec.encryptionKey
     reason: authoritative-proto-reference
     detail: the proto marks this field as a reference to cloudkms.googleapis.com/CryptoKey (google.api.resource_reference); confirm whether it should be a KCC reference
-    status: open
+    status: resolved
+    resolution: edited
+    note: converted to encryptionKeyRef (*kmsv1beta1.KMSCryptoKeyRef)
   - kind: RunInstance
     group: run.cnrm.cloud.google.com
     field: .spec.etag
     reason: etag-in-spec
     detail: etag was generated in the Spec because the proto does not mark it OUTPUT_ONLY; confirm whether it belongs in status.observedState
-    status: open
+    status: resolved
+    resolution: edited
+    note: removed etag from Spec and added to ObservedState
   - kind: RunInstance
     group: run.cnrm.cloud.google.com
     field: .spec.location
     reason: location-or-parent-ref
     detail: parent.ProjectAndLocationRef in apis/common/parent, inlined, could replace projectRef and location; the CRD keeps the same keys
-    status: open
+    status: resolved
+    resolution: edited
+    note: replaced ProjectRef and Location with inlined *parent.ProjectAndLocationRef
   - kind: RunInstance
     group: run.cnrm.cloud.google.com
     field: .spec.sandboxes.templates
     reason: required-not-enforced
     detail: The proto marks this field REQUIRED, but the CRD leaves it optional. To enforce it, change RunInstanceSpec.Sandboxes in runinstance_types.go from SandboxConfiguration to SandboxConfigurationWithRequired and run generate.sh again. RunInstance is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
-    status: open
+    status: resolved
+    resolution: edited
+    note: enforced +required on templates by using SandboxConfigurationWithRequired
   - kind: RunInstance
     group: run.cnrm.cloud.google.com
     field: .spec.sandboxes.templates[].env[].name
     reason: required-not-enforced
     detail: The proto marks this field REQUIRED, but the CRD leaves it optional. EnvVar in runworkerpool_types.go is also used by RunWorkerPool. +required on EnvVar.Name would apply there too. To enforce it for RunInstance only, give RunInstance its own copy of EnvVar. RunInstance is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
-    status: open
+    status: resolved
+    resolution: edited
+    note: enforced +required on env[].name using EnvVarWithRequired
   - kind: RunInstance
     group: run.cnrm.cloud.google.com
     field: .spec.sandboxes.templates[].env[].valueSource.secretKeyRef.secret
     reason: authoritative-proto-reference
     detail: the proto marks this field as a reference to secretmanager.googleapis.com/Secret (google.api.resource_reference); confirm whether it should be a KCC reference
-    status: open
+    status: resolved
+    resolution: accepted
+    note: already modeled as secretRef (*secretmanagerv1beta1.SecretRef) in shared SecretKeySelector
   - kind: RunInstance
     group: run.cnrm.cloud.google.com
     field: .spec.sandboxes.templates[].env[].valueSource.secretKeyRef.secretRef
     reason: required-not-enforced
     detail: The proto marks this field REQUIRED, but the CRD leaves it optional. SecretKeySelector in runworkerpool_types.go is also used by RunWorkerPool. +required on SecretKeySelector.SecretRef would apply there too. To enforce it for RunInstance only, give RunInstance its own copy of SecretKeySelector. RunInstance is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
-    status: open
+    status: resolved
+    resolution: edited
+    note: enforced +required on secretRef using SecretKeySelectorWithRequired
   - kind: RunInstance
     group: run.cnrm.cloud.google.com
     field: .spec.sandboxes.templates[].env[].valueSource.secretKeyRef.version
     reason: authoritative-proto-reference
     detail: the proto marks this field as a reference to secretmanager.googleapis.com/SecretVersion (google.api.resource_reference); confirm whether it should be a KCC reference
-    status: open
+    status: resolved
+    resolution: accepted
+    note: already modeled as versionRef (*secretmanagerv1beta1.SecretVersionRef) in shared SecretKeySelector
   - kind: RunInstance
     group: run.cnrm.cloud.google.com
     field: .spec.sandboxes.templates[].image
     reason: required-not-enforced
     detail: The proto marks this field REQUIRED, but the CRD leaves it optional. To enforce it, change RunInstanceSpec.Sandboxes in runinstance_types.go from SandboxConfiguration to SandboxConfigurationWithRequired and run generate.sh again. RunInstance is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
-    status: open
+    status: resolved
+    resolution: edited
+    note: enforced +required on image in unshared SandboxTemplate
   - kind: RunInstance
     group: run.cnrm.cloud.google.com
     field: .spec.sandboxes.templates[].name
     reason: required-not-enforced
     detail: The proto marks this field REQUIRED, but the CRD leaves it optional. To enforce it, change RunInstanceSpec.Sandboxes in runinstance_types.go from SandboxConfiguration to SandboxConfigurationWithRequired and run generate.sh again. RunInstance is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
-    status: open
+    status: resolved
+    resolution: edited
+    note: enforced +required on name in unshared SandboxTemplate
   - kind: RunInstance
     group: run.cnrm.cloud.google.com
     field: .spec.sandboxes.templates[].volumeMounts[].mountPath
     reason: required-not-enforced
     detail: The proto marks this field REQUIRED, but the CRD leaves it optional. To enforce it, change RunInstanceSpec.Sandboxes in runinstance_types.go from SandboxConfiguration to SandboxConfigurationWithRequired and run generate.sh again. RunInstance is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
-    status: open
+    status: resolved
+    resolution: edited
+    note: enforced +required on volumeMounts[].mountPath in unshared SandboxTemplate using VolumeMountWithRequired
   - kind: RunInstance
     group: run.cnrm.cloud.google.com
     field: .spec.sandboxes.templates[].volumeMounts[].name
     reason: required-not-enforced
     detail: The proto marks this field REQUIRED, but the CRD leaves it optional. To enforce it, change RunInstanceSpec.Sandboxes in runinstance_types.go from SandboxConfiguration to SandboxConfigurationWithRequired and run generate.sh again. RunInstance is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
-    status: open
+    status: resolved
+    resolution: edited
+    note: enforced +required on volumeMounts[].name in unshared SandboxTemplate using VolumeMountWithRequired
   - kind: RunInstance
     group: run.cnrm.cloud.google.com
     field: .spec.serviceAccount
     reason: possible-reference-by-description
     detail: the field name ends in serviceAccount
-    status: open
+    status: resolved
+    resolution: edited
+    note: converted to serviceAccountRef (*refsv1beta1.IAMServiceAccountRef)
   - kind: RunInstance
     group: run.cnrm.cloud.google.com
     field: .spec.volumes[].cloudSQLInstance.instances
     reason: possible-reference-by-sibling
     detail: the name matches RunInstance, a resource this service declares; confirm whether it should be a reference
-    status: open
+    status: resolved
+    resolution: accepted
+    note: already modeled as instanceRefs ([]*refs.SQLInstanceRef) in shared CloudSQLInstance
   - kind: RunInstance
     group: run.cnrm.cloud.google.com
     field: .spec.volumes[].gcs.bucket
     reason: possible-reference-by-description
     detail: the field name has bucket and the description mentions Cloud Storage
-    status: open
+    status: resolved
+    resolution: accepted
+    note: already modeled as bucketRef (*storagev1beta1.StorageBucketRef) in shared GCSVolumeSource
   - kind: RunInstance
     group: run.cnrm.cloud.google.com
     field: .spec.volumes[].name
     reason: required-not-enforced
     detail: The proto marks this field REQUIRED, but the CRD leaves it optional. Volume in runworkerpool_types.go is also used by RunWorkerPool. +required on Volume.Name would apply there too. To enforce it for RunInstance only, give RunInstance its own copy of Volume. RunInstance is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
-    status: open
+    status: resolved
+    resolution: edited
+    note: enforced +required on name using VolumeWithRequired
   - kind: RunInstance
     group: run.cnrm.cloud.google.com
     field: .spec.volumes[].secret
     reason: possible-reference-by-name
     detail: SecretManagerSecretVersionRef
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: handled via secretRef in SecretVolumeSource
   - kind: RunInstance
     group: run.cnrm.cloud.google.com
     field: .spec.volumes[].secret.items[].path
     reason: required-not-enforced
     detail: The proto marks this field REQUIRED, but the CRD leaves it optional. VersionToPath in runworkerpool_types.go is also used by RunWorkerPool. +required on VersionToPath.Path would apply there too. To enforce it for RunInstance only, give RunInstance its own copy of VersionToPath. RunInstance is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
-    status: open
+    status: resolved
+    resolution: edited
+    note: enforced +required on path using VersionToPathWithRequired
   - kind: RunInstance
     group: run.cnrm.cloud.google.com
     field: .spec.volumes[].secret.secret
     reason: possible-reference-by-description
     detail: the description has the resource-name template "projects/{project}/secrets/{secret}"
-    status: open
+    status: resolved
+    resolution: accepted
+    note: already modeled as secretRef (*secretmanagerv1beta1.SecretRef) in shared SecretVolumeSource
   - kind: RunInstance
     group: run.cnrm.cloud.google.com
     field: .spec.volumes[].secret.secretRef
     reason: required-not-enforced
     detail: The proto marks this field REQUIRED, but the CRD leaves it optional. SecretVolumeSource in runworkerpool_types.go is also used by RunWorkerPool. +required on SecretVolumeSource.SecretRef would apply there too. To enforce it for RunInstance only, give RunInstance its own copy of SecretVolumeSource. RunInstance is alpha, so it may be enforced, but that breaks objects that leave the field out if the Kind has shipped.
-    status: open
+    status: resolved
+    resolution: edited
+    note: enforced +required on secretRef using SecretVolumeSourceWithRequired
   - kind: RunInstance
     group: run.cnrm.cloud.google.com
     field: .spec.vpcAccess.connector
     reason: authoritative-proto-reference
     detail: the proto marks this field as a reference to vpcaccess.googleapis.com/Connector (google.api.resource_reference); confirm whether it should be a KCC reference
-    status: open
+    status: resolved
+    resolution: accepted
+    note: already modeled as connectorRef (*vpcaccessv1beta1.VPCAccessConnectorRef) in shared VPCAccess
   - kind: RunInstance
     group: run.cnrm.cloud.google.com
     field: .spec.vpcAccess.networkInterfaces[].network
     reason: possible-reference-by-name
     detail: ComputeNetworkRef
-    status: open
+    status: resolved
+    resolution: accepted
+    note: already modeled as networkRef (*computev1beta1.ComputeNetworkRef) in shared VPCAccess_NetworkInterface

@@ -1,3 +1,4 @@
+# Phase: CREATE
 GET https://iam.googleapis.com/v1/projects/${projectId}/serviceAccounts/gsa-1-${uniqueId}@${projectId}.iam.gserviceaccount.com?alt=json&prettyPrint=false
 
 404 Not Found
@@ -230,6 +231,7 @@ X-Xss-Protection: 0
     "latestCreatedExecution": {},
     "launchStage": "GA",
     "name": "projects/${projectId}/locations/us-central1/jobs/runjob-${uniqueId}",
+    "observedGeneration": "1",
     "template": {
       "taskCount": 1,
       "template": {
@@ -287,6 +289,7 @@ X-Xss-Protection: 0
     "latestCreatedExecution": {},
     "launchStage": "GA",
     "name": "projects/${projectId}/locations/us-central1/jobs/runjob-${uniqueId}",
+    "observedGeneration": "1",
     "template": {
       "taskCount": 1,
       "template": {
@@ -325,6 +328,7 @@ X-Xss-Protection: 0
     "latestCreatedExecution": {},
     "launchStage": "GA",
     "name": "projects/${projectId}/locations/us-central1/jobs/runjob-${uniqueId}",
+    "observedGeneration": "1",
     "template": {
       "taskCount": 1,
       "template": {
@@ -379,6 +383,7 @@ X-Xss-Protection: 0
   "latestCreatedExecution": {},
   "launchStage": "GA",
   "name": "projects/${projectId}/locations/us-central1/jobs/runjob-${uniqueId}",
+  "observedGeneration": "1",
   "template": {
     "taskCount": 1,
     "template": {
@@ -410,6 +415,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: UPDATE
 GET https://run.googleapis.com/v2/projects/${projectId}/locations/us-central1/jobs/${jobID}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 
@@ -432,6 +438,7 @@ X-Xss-Protection: 0
   "latestCreatedExecution": {},
   "launchStage": 4,
   "name": "projects/${projectId}/locations/us-central1/jobs/runjob-${uniqueId}",
+  "observedGeneration": "1",
   "template": {
     "taskCount": 1,
     "template": {
@@ -501,11 +508,12 @@ X-Xss-Protection: 0
     "createTime": "2024-04-01T12:34:56.123456Z",
     "creator": "test@google.com",
     "etag": "abcdef0123A=",
-    "generation": "1",
+    "generation": "2",
     "lastModifier": "test@google.com",
     "latestCreatedExecution": {},
     "launchStage": 4,
     "name": "projects/${projectId}/locations/us-central1/jobs/runjob-${uniqueId}",
+    "observedGeneration": "2",
     "template": {
       "taskCount": 1,
       "template": {
@@ -558,11 +566,12 @@ X-Xss-Protection: 0
     "createTime": "2024-04-01T12:34:56.123456Z",
     "creator": "test@google.com",
     "etag": "abcdef0123A=",
-    "generation": "1",
+    "generation": "2",
     "lastModifier": "test@google.com",
     "latestCreatedExecution": {},
     "launchStage": "GA",
     "name": "projects/${projectId}/locations/us-central1/jobs/runjob-${uniqueId}",
+    "observedGeneration": "2",
     "template": {
       "taskCount": 1,
       "template": {
@@ -596,11 +605,12 @@ X-Xss-Protection: 0
     "createTime": "2024-04-01T12:34:56.123456Z",
     "creator": "test@google.com",
     "etag": "abcdef0123A=",
-    "generation": "1",
+    "generation": "2",
     "lastModifier": "test@google.com",
     "latestCreatedExecution": {},
     "launchStage": "GA",
     "name": "projects/${projectId}/locations/us-central1/jobs/runjob-${uniqueId}",
+    "observedGeneration": "2",
     "template": {
       "taskCount": 1,
       "template": {
@@ -633,6 +643,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: DELETE
 GET https://run.googleapis.com/v2/projects/${projectId}/locations/us-central1/jobs/${jobID}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 
@@ -655,6 +666,7 @@ X-Xss-Protection: 0
   "latestCreatedExecution": {},
   "launchStage": 4,
   "name": "projects/${projectId}/locations/us-central1/jobs/runjob-${uniqueId}",
+  "observedGeneration": "2",
   "template": {
     "taskCount": 1,
     "template": {
@@ -705,11 +717,12 @@ X-Xss-Protection: 0
     "createTime": "2024-04-01T12:34:56.123456Z",
     "creator": "test@google.com",
     "etag": "abcdef0123A=",
-    "generation": "1",
+    "generation": "2",
     "lastModifier": "test@google.com",
     "latestCreatedExecution": {},
     "launchStage": 4,
     "name": "projects/${projectId}/locations/us-central1/jobs/runjob-${uniqueId}",
+    "observedGeneration": "2",
     "template": {
       "taskCount": 1,
       "template": {
@@ -762,11 +775,12 @@ X-Xss-Protection: 0
     "createTime": "2024-04-01T12:34:56.123456Z",
     "creator": "test@google.com",
     "etag": "abcdef0123A=",
-    "generation": "1",
+    "generation": "2",
     "lastModifier": "test@google.com",
     "latestCreatedExecution": {},
     "launchStage": "GA",
     "name": "projects/${projectId}/locations/us-central1/jobs/runjob-${uniqueId}",
+    "observedGeneration": "2",
     "template": {
       "taskCount": 1,
       "template": {
@@ -800,11 +814,12 @@ X-Xss-Protection: 0
     "createTime": "2024-04-01T12:34:56.123456Z",
     "creator": "test@google.com",
     "etag": "abcdef0123A=",
-    "generation": "1",
+    "generation": "2",
     "lastModifier": "test@google.com",
     "latestCreatedExecution": {},
     "launchStage": "GA",
     "name": "projects/${projectId}/locations/us-central1/jobs/runjob-${uniqueId}",
+    "observedGeneration": "2",
     "template": {
       "taskCount": 1,
       "template": {

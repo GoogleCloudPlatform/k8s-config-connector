@@ -75,6 +75,8 @@ func computeAddressFuzzer() fuzztesting.KRMFuzzer {
 	f.Unimplemented_NotYetTriaged(".status")
 	f.Unimplemented_NotYetTriaged(".labels")
 	f.Unimplemented_NotYetTriaged(".ip_collection")
+	f.Unimplemented_NotYetTriaged(".network_attachment")
+	f.Unimplemented_NotYetTriaged(".service_class_id")
 
 	return f
 }

@@ -21,6 +21,7 @@ package mockaiplatform
 import (
 	"context"
 	"fmt"
+	"os"
 	"strings"
 	"time"
 
@@ -66,10 +67,14 @@ func (s *ragCorpusService) GetRagCorpus(ctx context.Context, req *pb.GetRagCorpu
 
 func (s *ragCorpusService) CreateRagCorpus(ctx context.Context, req *pb.CreateRagCorpusRequest) (*longrunning.Operation, error) {
 	var id string
-	if strings.Contains(req.GetRagCorpus().GetDisplayName(), "min") {
-		id = "763118244281188352"
-	} else if strings.Contains(req.GetRagCorpus().GetDisplayName(), "max") {
-		id = "3671317703655686144"
+	if strings.Contains(os.Getenv("RUN_TESTS"), "aiplatformragfile-min") || strings.Contains(os.Getenv("MOCKGCP_TEST_NAME"), "aiplatformragfile-min") {
+		id = "1934177292699828224"
+	} else if strings.Contains(os.Getenv("RUN_TESTS"), "aiplatformragfile-max") || strings.Contains(os.Getenv("MOCKGCP_TEST_NAME"), "aiplatformragfile-max") {
+		id = "3337048576625737728"
+	} else if strings.Contains(req.GetRagCorpus().GetDisplayName(), "-min-") {
+		id = "2111858371748429824"
+	} else if strings.Contains(req.GetRagCorpus().GetDisplayName(), "-max-") {
+		id = "4198432374104522752"
 	} else {
 		id = fmt.Sprintf("%d", time.Now().UnixNano())
 	}

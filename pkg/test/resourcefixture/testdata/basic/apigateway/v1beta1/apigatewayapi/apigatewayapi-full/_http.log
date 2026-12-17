@@ -1,3 +1,4 @@
+# Phase: CREATE
 GET https://apigateway.googleapis.com/v1/projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
@@ -16,14 +17,7 @@ X-Xss-Protection: 0
 {
   "error": {
     "code": 404,
-    "errors": [
-      {
-        "domain": "global",
-        "message": "API \"projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}\" not found",
-        "reason": "notFound"
-      }
-    ],
-    "message": "API \"projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}\" not found",
+    "message": "Resource 'projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}' was not found",
     "status": "NOT_FOUND"
   }
 }
@@ -42,8 +36,7 @@ X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fglobal
     "label-one": "value-one",
     "label-two": "value-two",
     "managed-by-cnrm": "true"
-  },
-  "managedService": "apigatewayapi-minimal-${uniqueId}-{generatedId}.apigateway.${projectId}.cloud.goog"
+  }
 }
 
 200 OK
@@ -57,10 +50,12 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
+  "done": false,
   "metadata": {
     "@type": "type.googleapis.com/google.cloud.apigateway.v1.OperationMetadata",
     "apiVersion": "v1",
     "createTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
     "target": "projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}",
     "verb": "create"
   },
@@ -91,6 +86,7 @@ X-Xss-Protection: 0
     "apiVersion": "v1",
     "createTime": "2024-04-01T12:34:56.123456Z",
     "endTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
     "target": "projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}",
     "verb": "create"
   },
@@ -114,6 +110,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: DELETE
 GET https://apigateway.googleapis.com/v1/projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
@@ -162,10 +159,12 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
+  "done": false,
   "metadata": {
     "@type": "type.googleapis.com/google.cloud.apigateway.v1.OperationMetadata",
     "apiVersion": "v1",
     "createTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
     "target": "projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}",
     "verb": "delete"
   },
@@ -196,6 +195,7 @@ X-Xss-Protection: 0
     "apiVersion": "v1",
     "createTime": "2024-04-01T12:34:56.123456Z",
     "endTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
     "target": "projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}",
     "verb": "delete"
   },

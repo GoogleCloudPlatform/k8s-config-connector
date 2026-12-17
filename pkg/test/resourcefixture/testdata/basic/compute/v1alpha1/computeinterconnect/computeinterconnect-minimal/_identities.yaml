@@ -1,0 +1,6 @@
+- caisURL: //compute.googleapis.com/projects/${projectId}/global/interconnects/computeinterconnect-minimal-${uniqueId}
+  group: compute.cnrm.cloud.google.com
+  kind: ComputeInterconnect
+  name: computeinterconnect-minimal-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1

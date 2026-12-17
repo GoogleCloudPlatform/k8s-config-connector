@@ -1,4 +1,4 @@
-// Copyright 2025 Google LLC
+// Copyright 2026 Google LLC
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -32,8 +32,8 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/registry"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/structuredreporting"
 
-	gcp "cloud.google.com/go/dialogflow/cx/apiv3"
-	cxpb "cloud.google.com/go/dialogflow/cx/apiv3/cxpb"
+	gcp "cloud.google.com/go/dialogflow/apiv2"
+	dialogflowpb "cloud.google.com/go/dialogflow/apiv2/dialogflowpb"
 	"google.golang.org/api/option"
 
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
@@ -62,6 +62,11 @@ func (m *modelEnvironment) AdapterForObject(ctx context.Context, op *directbase.
 	if err := runtime.DefaultUnstructuredConverter.FromUnstructured(u.Object, &obj); err != nil {
 		return nil, fmt.Errorf("error converting to %T: %w", obj, err)
 	}
+
+	if err := common.NormalizeGreenfieldReferences(ctx, reader, obj, nil); err != nil {
+		return nil, fmt.Errorf("normalizing references: %w", err)
+	}
+
 	i, err := obj.GetIdentity(ctx, reader)
 	if err != nil {
 		return nil, err
@@ -114,7 +119,7 @@ type EnvironmentAdapter struct {
 	id        *krm.DialogflowEnvironmentIdentity
 	gcpClient *gcp.EnvironmentsClient
 	desired   *krm.DialogflowEnvironment
-	actual    *cxpb.Environment
+	actual    *dialogflowpb.Environment
 }
 
 var _ directbase.Adapter = &EnvironmentAdapter{}
@@ -126,11 +131,8 @@ var _ directbase.Adapter = &EnvironmentAdapter{}
 func (a *EnvironmentAdapter) Find(ctx context.Context) (bool, error) {
 	log := klog.FromContext(ctx)
 	log.V(2).Info("getting Environment", "name", a.id)
-	if !a.id.HasIdentitySpecified() {
-		return false, nil
-	}
 
-	req := &cxpb.GetEnvironmentRequest{
+	req := &dialogflowpb.GetEnvironmentRequest{
 		Name: a.id.String(),
 	}
 	environmentpb, err := a.gcpClient.GetEnvironment(ctx, req)
@@ -157,31 +159,23 @@ func (a *EnvironmentAdapter) Create(ctx context.Context, createOp *directbase.Cr
 		return mapCtx.Err()
 	}
 
-	req := &cxpb.CreateEnvironmentRequest{
-		Parent:      a.id.ParentString(),
-		Environment: resource,
+	req := &dialogflowpb.CreateEnvironmentRequest{
+		Parent:        a.id.ParentString(),
+		EnvironmentId: a.id.Environment,
+		Environment:   resource,
 	}
-	op, err := a.gcpClient.CreateEnvironment(ctx, req)
+	created, err := a.gcpClient.CreateEnvironment(ctx, req)
 	if err != nil {
 		return fmt.Errorf("creating Environment %s: %w", a.id, err)
-	}
-	created, err := op.Wait(ctx)
-	if err != nil {
-		return fmt.Errorf("Environment %s waiting creation: %w", a.id, err)
 	}
 	log.V(2).Info("successfully created Environment", "name", a.id)
 
 	status := &krm.DialogflowEnvironmentStatus{}
+	status.ExternalRef = direct.LazyPtr(a.id.String())
 	status.ObservedState = DialogflowEnvironmentObservedState_FromProto(mapCtx, created)
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
-	parsedID := &krm.DialogflowEnvironmentIdentity{}
-	if err := parsedID.FromExternal(created.Name); err != nil {
-		return err
-	}
-	a.id.Environment = parsedID.Environment
-	status.ExternalRef = direct.LazyPtr(a.id.String())
 	return createOp.UpdateStatus(ctx, status, nil)
 }
 
@@ -201,35 +195,32 @@ func (a *EnvironmentAdapter) Update(ctx context.Context, updateOp *directbase.Up
 	if err != nil {
 		return err
 	}
-	updated := a.actual
+	latest := a.actual
 	if !report.HasDiff() {
 		log.V(2).Info("no field needs update", "name", a.id)
 	} else {
 		report.Object = updateOp.GetUnstructured()
 		structuredreporting.ReportDiff(ctx, report)
 		resource.Name = a.id.String()
-		req := &cxpb.UpdateEnvironmentRequest{
+		req := &dialogflowpb.UpdateEnvironmentRequest{
 			UpdateMask:  updateMask,
 			Environment: resource,
 		}
-		op, err := a.gcpClient.UpdateEnvironment(ctx, req)
+		updated, err := a.gcpClient.UpdateEnvironment(ctx, req)
 		if err != nil {
 			return fmt.Errorf("updating Environment %s: %w", a.id, err)
 		}
-		updated, err = op.Wait(ctx)
-		if err != nil {
-			return fmt.Errorf("Environment %s waiting update: %w", a.id, err)
-		}
 		log.V(2).Info("successfully updated Environment", "name", a.id)
+		latest = updated
 	}
 
 	status := &krm.DialogflowEnvironmentStatus{}
+	status.ExternalRef = direct.LazyPtr(a.id.String())
 	mapCtx := &direct.MapContext{}
-	status.ObservedState = DialogflowEnvironmentObservedState_FromProto(mapCtx, updated)
+	status.ObservedState = DialogflowEnvironmentObservedState_FromProto(mapCtx, latest)
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
-	status.ExternalRef = direct.LazyPtr(a.id.String())
 	return updateOp.UpdateStatus(ctx, status, nil)
 }
 
@@ -263,7 +254,7 @@ func (a *EnvironmentAdapter) Delete(ctx context.Context, deleteOp *directbase.De
 	log := klog.FromContext(ctx)
 	log.V(2).Info("deleting Environment", "name", a.id)
 
-	req := &cxpb.DeleteEnvironmentRequest{
+	req := &dialogflowpb.DeleteEnvironmentRequest{
 		Name: a.id.String(),
 	}
 	err := a.gcpClient.DeleteEnvironment(ctx, req)

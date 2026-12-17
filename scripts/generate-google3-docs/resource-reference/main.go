@@ -30,14 +30,12 @@ import (
 	// as such its not a yaml injection vulnerability.
 	"text/template" // NOLINT
 
-	iamapi "github.com/GoogleCloudPlatform/k8s-config-connector/apis/iam/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/core/v1alpha1"
-	kcciamclient "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/iam/iamclient"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/iam/iamsupport"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/reconciliationinterval"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/crd/crdloader"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/crd/fielddesc"
 	crdtemplate "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/crd/template"
-	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/dcl/extension"
 	dclcontainer "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/dcl/extension/container"
 	dclmetadata "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/dcl/metadata"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/dcl/schema/dclschemaloader"
@@ -52,7 +50,6 @@ import (
 
 	// Ensure built-in types are registered.
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/register"
-	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/registry"
 
 	apiextensions "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
 	"k8s.io/apimachinery/pkg/runtime/schema"
@@ -69,11 +66,25 @@ type HumanReadableFieldDescription struct {
 	Description      string
 }
 
+// IAM holds the IAM rows shown at the top of a resource's own reference page.
+// All values come from iamsupport, the same source as the IAM reference tables.
 type IAM struct {
-	IsDCLBased               bool
-	SupportsConditions       bool
-	SupportsAuditConfigs     bool
-	ExternalReferenceFormats []string
+	// IsDCLBased selects the layout that shows IAMPolicy and IAMPolicyMember
+	// condition support on separate rows.
+	IsDCLBased bool
+	// SupportsIAMPolicy is true if IAMPolicy and IAMPartialPolicy can reference
+	// the resource.
+	SupportsIAMPolicy bool
+	// SupportsIAMPolicyMember is true if IAMPolicyMember can reference the
+	// resource.
+	SupportsIAMPolicyMember bool
+	// SupportsConditions is the IAMPolicy/IAMPartialPolicy condition support,
+	// or the IAMPolicyMember one when IAMPolicy is not supported.
+	SupportsConditions bool
+	// SupportsPolicyMemberConditions is the IAMPolicyMember condition support.
+	SupportsPolicyMemberConditions bool
+	SupportsAuditConfigs           bool
+	ExternalReferenceFormats       []string
 }
 
 type iamPolicyReference struct {
@@ -199,25 +210,35 @@ func main() {
 
 	directGVKs := supportedgvks.DirectResources()
 
+	betaGroupKinds := make(map[schema.GroupKind]bool)
+	for _, gvk := range allResources {
+		if !isOperatorResource(gvk) && !isAlphaResource(gvk) {
+			betaGroupKinds[gvk.GroupKind()] = true
+		}
+	}
+
+	iamSupport, err := iamsupport.All(iamsupport.Loaders{
+		ServiceMappingLoader:  smLoader,
+		ServiceMetadataLoader: serviceMetadataLoader,
+		DCLSchemaLoader:       dclSchemaLoader,
+	})
+	if err != nil {
+		log.Fatal(fmt.Errorf("error computing IAM support: %w", err))
+	}
+
 	docGenerator := &DocGenerator{
 		smLoader:              smLoader,
 		serviceMetadataLoader: serviceMetadataLoader,
 		directGVKs:            directGVKs,
+		iamSupport:            iamSupport,
+		betaGroupKinds:        betaGroupKinds,
 	}
 	for _, gvk := range allResources {
-		// Skip operator CRDs
-		if gvk.Group == "core.cnrm.cloud.google.com" ||
-			gvk.Group == "addon.cnrm.cloud.google.com" ||
-			gvk.Group == "customize.core.cnrm.cloud.google.com" {
+		if isOperatorResource(gvk) {
 			klog.Infof("skipping operator resource %v", gvk)
 			continue
 		}
-
-		// TODO: Identify highest supported version for direct resource.
-		if strings.HasPrefix(gvk.Version, "v1alpha") &&
-			!(gvk.Kind == "BigQueryAnalyticsHubDataExchange" ||
-				gvk.Kind == "BigQueryAnalyticsHubListing" ||
-				gvk.Kind == "RedisCluster") {
+		if isAlphaResource(gvk) {
 			klog.Infof("skipping alpha resource %v", gvk)
 			continue
 		}
@@ -228,10 +249,31 @@ func main() {
 	}
 }
 
+// isOperatorResource reports whether gvk is an operator CRD, which has no
+// reference page.
+func isOperatorResource(gvk schema.GroupVersionKind) bool {
+	return gvk.Group == "core.cnrm.cloud.google.com" ||
+		gvk.Group == "addon.cnrm.cloud.google.com" ||
+		gvk.Group == "customize.core.cnrm.cloud.google.com"
+}
+
+// isAlphaResource reports whether gvk is an alpha resource, where gvk carries
+// the highest version served by the resource's CRD. Alpha resources get no
+// reference page and are not listed in the IAM reference tables.
+func isAlphaResource(gvk schema.GroupVersionKind) bool {
+	return strings.HasPrefix(gvk.Version, "v1alpha")
+}
+
 type DocGenerator struct {
 	smLoader              *servicemappingloader.ServiceMappingLoader
 	serviceMetadataLoader dclmetadata.ServiceMetadataLoader
 	directGVKs            map[schema.GroupVersionKind]bool
+	// iamSupport is the single source of truth for which kinds the IAM kinds
+	// can reference, and what they support.
+	iamSupport []iamsupport.Support
+	// betaGroupKinds are the non-alpha resource kinds (the ones that get a
+	// reference page).
+	betaGroupKinds map[schema.GroupKind]bool
 }
 
 func (d *DocGenerator) generateDocForGVK(gvk schema.GroupVersionKind, crd *apiextensions.CustomResourceDefinition) error {
@@ -307,21 +349,11 @@ func (d *DocGenerator) templateDataForGVK(gvk schema.GroupVersionKind, crd *apie
 		}
 		return &iamPolicyResource{*resource, supportedReferences}, nil
 	case "IAMPartialPolicy":
-		// IAMPartialPolicy has the same resource supports as IAMPolicy
-		supportedReferences, err := d.referencesSupportedByIAMPolicy()
+		supportedReferences, err := d.referencesSupportedByIAMPartialPolicy()
 		if err != nil {
-			return nil, fmt.Errorf("error determining references supported by IAMPolicy: %w", err)
+			return nil, fmt.Errorf("error determining references supported by IAMPartialPolicy: %w", err)
 		}
-		references := make([]iamPolicyPartialReference, 0)
-		for _, sr := range supportedReferences {
-			r := iamPolicyPartialReference{
-				Kind:                     sr.Kind,
-				SupportsConditions:       sr.SupportsConditions,
-				ExternalReferenceFormats: sr.ExternalReferenceFormats,
-			}
-			references = append(references, r)
-		}
-		return &iamPartialPolicyResource{*resource, references}, nil
+		return &iamPartialPolicyResource{*resource, supportedReferences}, nil
 	case "IAMPolicyMember":
 		supportedReferences, err := d.referencesSupportedByIAMPolicyMember()
 		if err != nil {
@@ -372,29 +404,21 @@ func (d *DocGenerator) constructResourceForGVK(gvk schema.GroupVersionKind, crd 
 			return nil, fmt.Errorf("error finding the DCL based resource %v", gvk)
 		}
 		r.IsAlphaResource = resourceMetadata.DCLVersion == "alpha"
-		if err := d.handleAnnotationsAndIAMSettingsForDCLBasedResource(r, gvk); err != nil {
+		if err := d.handleAnnotationsForDCLBasedResource(r, gvk); err != nil {
 			return nil, fmt.Errorf("error processing the DCL based resource %v: %w", gvk, err)
 		}
-		if registry.IsIAMDirect(gvk.GroupKind()) {
-			if err := d.handleAnnotationsAndIAMSettingsForDirectResource(r, gvk); err != nil {
-				return nil, fmt.Errorf("error processing direct IAM for resource %v: %w", gvk, err)
-			}
-		}
 	} else {
-		if err := d.handleAnnotationsAndIAMSettingsForTFBasedResource(r, gvk); err != nil {
+		if err := d.handleAnnotationsForTFBasedResource(r, gvk); err != nil {
 			if strings.Contains(err.Error(), fmt.Sprintf("unable to get service mapping: no mapping with name '%s' found", gvk.Group)) {
-				if d.directGVKs[gvk] {
-					if err := d.handleAnnotationsAndIAMSettingsForDirectResource(r, gvk); err != nil {
-						return nil, fmt.Errorf("error processing direct resource %v: %w", gvk, err)
-					}
-				} else {
-					log.Printf("reference doc for GK '%v' doesn't cover annotations and IAM settings", gvk.GroupKind().String())
+				if !d.directGVKs[gvk] {
+					log.Printf("reference doc for GK '%v' doesn't cover annotations", gvk.GroupKind().String())
 				}
 			} else {
 				return nil, fmt.Errorf("error processing the TF based resource %v: %w", gvk, err)
 			}
 		}
 	}
+	r.IAM = d.iamSettingsFor(gvk)
 
 	r.SampleYamls, err = d.buildSamples(r.Kind, sampleDirPathForGVK(gvk))
 	if err != nil {
@@ -408,7 +432,7 @@ func (d *DocGenerator) constructResourceForGVK(gvk schema.GroupVersionKind, crd 
 	return r, nil
 }
 
-func (d *DocGenerator) handleAnnotationsAndIAMSettingsForDCLBasedResource(r *resource, gvk schema.GroupVersionKind) error {
+func (d *DocGenerator) handleAnnotationsForDCLBasedResource(r *resource, gvk schema.GroupVersionKind) error {
 	annotationSet := sets.NewString()
 	resourceMetadata, found := d.serviceMetadataLoader.GetResourceWithGVK(gvk)
 	if !found {
@@ -426,31 +450,10 @@ func (d *DocGenerator) handleAnnotationsAndIAMSettingsForDCLBasedResource(r *res
 		}
 	}
 	setAnnotations(r, annotationSet)
-	externalReferenceFormat, err := d.getDCLExternalReferenceFormatIfSupportsIAM(gvk)
-	if err != nil {
-		return err
-	}
-	if externalReferenceFormat == "" { // Resource does not support IAM.
-		return nil
-	}
-	r.IAM = &IAM{
-		IsDCLBased: true,
-		// DCL-based resources support conditions on IAMPolicy but do not support it
-		// on IAMPolicyMember. The IAM template is updated to clarify that Conditions
-		// are supported for IAMPolicy and IAMPartialPolicy but not IAMPolicyMember.
-		SupportsConditions:       true,
-		SupportsAuditConfigs:     false, // No DCL-based resources support AuditConfigs.
-		ExternalReferenceFormats: []string{externalReferenceFormat},
-	}
-	// Apigee Environment does not support conditional IAM permissions
-	// Ref: https://b.corp.google.com/issues/378594862#comment6
-	if gvk.Group == "apigee.cnrm.cloud.google.com" && gvk.Kind == "ApigeeEnvironment" {
-		r.IAM.SupportsConditions = false
-	}
 	return nil
 }
 
-func (d *DocGenerator) handleAnnotationsAndIAMSettingsForTFBasedResource(r *resource, gvk schema.GroupVersionKind) error {
+func (d *DocGenerator) handleAnnotationsForTFBasedResource(r *resource, gvk schema.GroupVersionKind) error {
 	annotationSet := sets.NewString()
 	rcs, err := d.smLoader.GetResourceConfigs(gvk)
 	if err != nil {
@@ -476,20 +479,6 @@ func (d *DocGenerator) handleAnnotationsAndIAMSettingsForTFBasedResource(r *reso
 		}
 	}
 	setAnnotations(r, annotationSet)
-	if !iamapi.IsHandwrittenIAM(gvk) && resourceSupportsIAMPolicyAndPolicyMember(rcs[0]) {
-		externalReferenceFormats, err := iamExternalReferenceFormatsFor(gvk, rcs)
-		if err != nil {
-			return fmt.Errorf("error determining IAM external reference formats for GVK %v: %w", gvk, err)
-		}
-		r.IAM = &IAM{
-			ExternalReferenceFormats: externalReferenceFormats,
-
-			// All ResourceConfigs of a given kind are assumed to have the same value for SupportsConditions
-			SupportsConditions: rcs[0].IAMConfig.SupportsConditions,
-
-			SupportsAuditConfigs: resourceSupportsIAMAuditConfig(rcs[0]),
-		}
-	}
 	return nil
 }
 
@@ -500,63 +489,6 @@ func setAnnotations(r *resource, annotationSet sets.String) {
 		sort.Strings(annotations) // Should already be sorted, but for clarity
 		r.Annotations = annotations
 	}
-}
-
-func iamExternalReferenceFormatsFor(gvk schema.GroupVersionKind, rcs []*v1alpha1.ResourceConfig) ([]string, error) {
-	switch gvk.Kind {
-	default:
-		formatSet := make(map[string]struct{})
-		for _, rc := range rcs {
-			if rc.IDTemplate != "" {
-				formatSet[rc.IDTemplate] = struct{}{}
-			} else if krmtotf.SupportsServerGeneratedIDField(rc) {
-				formatSet[krmtotf.ServerGeneratedIDToTemplate(rc)] = struct{}{}
-			}
-		}
-		formatList := make([]string, 0)
-		for f, _ := range formatSet {
-			formatList = append(formatList, f)
-		}
-		if len(formatList) == 0 {
-			return nil, fmt.Errorf("no IAM external reference formats found for GVK %v", gvk)
-		}
-		sort.Strings(formatList)
-		return formatList, nil
-	case "Folder":
-		// TODO(kcc-eng): Add an IDTemplate for Folder of the form "folders/{{folder_id}}".
-		// This would require adding a "folder_id" field to the google_folder TF resource.
-		return []string{"folders/{{folder_id}}"}, nil
-	case "KMSCryptoKey":
-		// The IDTemplate for KMSCryptoKey is "{{key_ring}}/cryptoKeys/{{name}}" where {{key_ring}} refers to the relative resource name of the key ring.
-		// The ID value will be expanded to "projects/{{project}}/locations/{{location}}/keyRings/{{key_ring_id}}/cryptoKeys/{{name}}".
-		// To reduce confusion, we want to state an explicit format in resource reference docs.
-		return []string{"projects/{{project}}/locations/{{location}}/keyRings/{{key_ring_id}}/cryptoKeys/{{name}}"}, nil
-	case "IAMServiceAccount":
-		if len(rcs) != 1 || rcs[0].IDTemplate != "projects/{{project}}/serviceAccounts/[{{account_id}}@{{project}}.iam.gserviceaccount.com|{{unique_id}}]" {
-			return nil, fmt.Errorf("Assumptions about the format of the IAMSeviceAccount IDTemplate no longer hold true. Modify the above if statement and carefully review this code block for other necessary changes.")
-		}
-		return []string{"projects/{{project}}/serviceAccounts/{{account_id}}@{{project}}.iam.gserviceaccount.com"}, nil
-	}
-}
-
-func (d *DocGenerator) getDCLExternalReferenceFormatIfSupportsIAM(gvk schema.GroupVersionKind) (string, error) {
-	dclSchema, err := dclschemaloader.GetDCLSchemaForGVK(gvk, d.serviceMetadataLoader, dclSchemaLoader)
-	if err != nil {
-		return "", err
-	}
-	supportsIAM, err := extension.HasIam(dclSchema)
-	if err != nil {
-		return "", err
-	}
-	if !supportsIAM {
-		return "", nil
-	}
-	// DCL-based resources all have only one x-dcl-id
-	externalReferenceFormat, err := extension.GetNameValueTemplate(dclSchema)
-	if err != nil {
-		return "", fmt.Errorf("error determining IAM external reference formats for GVK %v: %w", gvk, err)
-	}
-	return externalReferenceFormat, nil
 }
 
 func (d *DocGenerator) buildSamples(kind, sampleDirPath string) (map[string]string, error) {
@@ -718,181 +650,100 @@ func atLeastOneFieldHasRequiredWhenParentPresentRequirementLevel(desc fielddesc.
 	return false
 }
 
+// iamSettingsFor returns the IAM rows shown at the top of a resource's own
+// reference page, or nil if no IAM kind can reference it.
+func (d *DocGenerator) iamSettingsFor(gvk schema.GroupVersionKind) *IAM {
+	s, ok := iamsupport.ForGroupKind(d.iamSupport, gvk.GroupKind())
+	if !ok {
+		return nil
+	}
+	conditions := s.IAMPolicy.SupportsConditions
+	if !s.IAMPolicy.Supported {
+		conditions = s.IAMPolicyMember.SupportsConditions
+	}
+	return &IAM{
+		IsDCLBased:                     s.Path == iamsupport.PathDCL,
+		SupportsIAMPolicy:              s.IAMPolicy.Supported,
+		SupportsIAMPolicyMember:        s.IAMPolicyMember.Supported,
+		SupportsConditions:             conditions,
+		SupportsPolicyMemberConditions: s.IAMPolicyMember.SupportsConditions,
+		SupportsAuditConfigs:           s.IAMAuditConfig,
+		ExternalReferenceFormats:       s.ExternalReferenceFormats,
+	}
+}
+
+// documentedIAMSupport returns the IAM support entries to list in the IAM
+// reference tables: beta resources (alpha resources have no reference page,
+// see isAlphaResource), plus external-only kinds such as Organization and
+// BillingAccount.
+func (d *DocGenerator) documentedIAMSupport() []iamsupport.Support {
+	var out []iamsupport.Support
+	for _, s := range d.iamSupport {
+		if s.Path == iamsupport.PathExternalOnly || d.betaGroupKinds[s.GVK.GroupKind()] {
+			out = append(out, s)
+		}
+	}
+	return out
+}
+
 func (d *DocGenerator) referencesSupportedByIAMPolicy() ([]iamPolicyReference, error) {
 	refs := make([]iamPolicyReference, 0)
-	for _, gvk := range supportedgvks.BasedOnManualServiceMappings(d.smLoader) {
-		rcs, err := d.smLoader.GetResourceConfigs(gvk)
-		if err != nil {
-			return nil, fmt.Errorf("error getting resource configs for GVK %v: %w", gvk, err)
-		}
-		if !resourceSupportsIAMPolicyAndPolicyMember(rcs[0]) {
+	for _, s := range d.documentedIAMSupport() {
+		if !s.IAMPolicy.Supported {
 			continue
 		}
-		externalReferenceFormats, err := iamExternalReferenceFormatsFor(gvk, rcs)
-		if err != nil {
-			return nil, fmt.Errorf("error determining IAM external reference formats for GVK %v: %w", gvk, err)
-		}
 		refs = append(refs, iamPolicyReference{
-			Kind:                     gvk.Kind,
-			SupportsConditions:       rcs[0].IAMConfig.SupportsConditions,
-			SupportsAuditConfigs:     resourceSupportsIAMAuditConfig(rcs[0]),
-			ExternalReferenceFormats: externalReferenceFormats,
+			Kind:                     s.GVK.Kind,
+			IsDCLBased:               s.Path == iamsupport.PathDCL,
+			SupportsConditions:       s.IAMPolicy.SupportsConditions,
+			SupportsAuditConfigs:     s.IAMAuditConfig,
+			ExternalReferenceFormats: s.ExternalReferenceFormats,
 		})
 	}
-	for _, gvk := range supportedgvks.BasedOnDCL(d.serviceMetadataLoader) {
-		externalReferenceFormat, err := d.getDCLExternalReferenceFormatIfSupportsIAM(gvk)
-		if err != nil {
-			return nil, err
-		}
-		if externalReferenceFormat == "" { // Resource does not support IAM.
+	return refs, nil
+}
+
+func (d *DocGenerator) referencesSupportedByIAMPartialPolicy() ([]iamPolicyPartialReference, error) {
+	refs := make([]iamPolicyPartialReference, 0)
+	for _, s := range d.documentedIAMSupport() {
+		if !s.IAMPartialPolicy.Supported {
 			continue
 		}
-		r := iamPolicyReference{
-			Kind:       gvk.Kind,
-			IsDCLBased: true,
-			// DCL-based resources support conditions on IAMPolicy but do not support it
-			// on IAMPolicyMember. The IAM template is updated to clarify that Conditions
-			// are supported for IAMPolicy and IAMPartialPolicy but not IAMPolicyMember.
-			SupportsConditions:       true,
-			SupportsAuditConfigs:     false, // No DCL-based resources support AuditConfigs.
-			ExternalReferenceFormats: []string{externalReferenceFormat},
-		}
-		// Apigee Environment does not support conditional IAM permissions
-		// Ref: https://b.corp.google.com/issues/378594862#comment6
-		if gvk.Group == "apigee.cnrm.cloud.google.com" && gvk.Kind == "ApigeeEnvironment" {
-			r.SupportsConditions = false
-		}
-		refs = append(refs, r)
-	}
-	for gvk, extOnlyType := range kcciamclient.ExternalOnlyTypes {
-		refs = append(refs, iamPolicyReference{
-			Kind:                     gvk.Kind,
-			SupportsConditions:       extOnlyType.ResourceConfig.IAMConfig.SupportsConditions,
-			SupportsAuditConfigs:     resourceSupportsIAMAuditConfig(extOnlyType.ResourceConfig),
-			ExternalReferenceFormats: []string{extOnlyType.ExternalFormat},
+		refs = append(refs, iamPolicyPartialReference{
+			Kind:                     s.GVK.Kind,
+			SupportsConditions:       s.IAMPartialPolicy.SupportsConditions,
+			ExternalReferenceFormats: s.ExternalReferenceFormats,
 		})
 	}
-	sort.Slice(refs, func(i, j int) bool {
-		return refs[i].Kind < refs[j].Kind
-	})
 	return refs, nil
 }
 
 func (d *DocGenerator) referencesSupportedByIAMPolicyMember() ([]iamPolicyMemberReference, error) {
 	refs := make([]iamPolicyMemberReference, 0)
-	for _, gvk := range supportedgvks.BasedOnManualServiceMappings(d.smLoader) {
-		rcs, err := d.smLoader.GetResourceConfigs(gvk)
-		if err != nil {
-			return nil, fmt.Errorf("error getting resource configs for GVK %v: %w", gvk, err)
-		}
-		if !resourceSupportsIAMPolicyAndPolicyMember(rcs[0]) {
-			continue
-		}
-		externalReferenceFormats, err := iamExternalReferenceFormatsFor(gvk, rcs)
-		if err != nil {
-			return nil, fmt.Errorf("error determining IAM external reference formats for GVK %v: %w", gvk, err)
-		}
-		refs = append(refs, iamPolicyMemberReference{
-			Kind:                     gvk.Kind,
-			SupportsConditions:       rcs[0].IAMConfig.SupportsConditions,
-			ExternalReferenceFormats: externalReferenceFormats,
-		})
-	}
-	for _, gvk := range supportedgvks.BasedOnDCL(d.serviceMetadataLoader) {
-		externalReferenceFormat, err := d.getDCLExternalReferenceFormatIfSupportsIAM(gvk)
-		if err != nil {
-			return nil, err
-		}
-		if externalReferenceFormat == "" { // Resource does not support IAM.
+	for _, s := range d.documentedIAMSupport() {
+		if !s.IAMPolicyMember.Supported {
 			continue
 		}
 		refs = append(refs, iamPolicyMemberReference{
-			Kind: gvk.Kind,
-			// DCL-based resources do not support conditions on IAMPolicyMember.
-			SupportsConditions:       false,
-			ExternalReferenceFormats: []string{externalReferenceFormat},
+			Kind:                     s.GVK.Kind,
+			SupportsConditions:       s.IAMPolicyMember.SupportsConditions,
+			ExternalReferenceFormats: s.ExternalReferenceFormats,
 		})
 	}
-	for gvk, extOnlyType := range kcciamclient.ExternalOnlyTypes {
-		refs = append(refs, iamPolicyMemberReference{
-			Kind:                     gvk.Kind,
-			SupportsConditions:       extOnlyType.ResourceConfig.IAMConfig.SupportsConditions,
-			ExternalReferenceFormats: []string{extOnlyType.ExternalFormat},
-		})
-	}
-	for gvk := range registry.AllDirectGVKs() {
-		if registry.IsIAMDirect(gvk.GroupKind()) {
-			formats, err := iamExternalReferenceFormatsForDirect(gvk)
-			if err != nil {
-				return nil, err
-			}
-			refs = append(refs, iamPolicyMemberReference{
-				Kind:                     gvk.Kind,
-				SupportsConditions:       true,
-				ExternalReferenceFormats: formats,
-			})
-		}
-	}
-	sort.Slice(refs, func(i, j int) bool {
-		return refs[i].Kind < refs[j].Kind
-	})
 	return refs, nil
-}
-
-func (d *DocGenerator) handleAnnotationsAndIAMSettingsForDirectResource(r *resource, gvk schema.GroupVersionKind) error {
-	if registry.IsIAMDirect(gvk.GroupKind()) {
-		formats, err := iamExternalReferenceFormatsForDirect(gvk)
-		if err != nil {
-			return err
-		}
-		r.IAM = &IAM{
-			SupportsConditions:       true,
-			SupportsAuditConfigs:     false,
-			ExternalReferenceFormats: formats,
-		}
-	}
-	return nil
-}
-
-func iamExternalReferenceFormatsForDirect(gvk schema.GroupVersionKind) ([]string, error) {
-	formats, ok := registry.IAMExternalReferenceFormats(gvk.GroupKind())
-	if !ok || len(formats) == 0 {
-		return nil, fmt.Errorf("no IAM external reference formats registered for direct resource %v", gvk)
-	}
-	return formats, nil
 }
 
 func (d *DocGenerator) referencesSupportedByIAMAuditConfig() ([]iamAuditConfigReference, error) {
 	refs := make([]iamAuditConfigReference, 0)
-	for _, gvk := range supportedgvks.BasedOnManualServiceMappings(d.smLoader) {
-		rcs, err := d.smLoader.GetResourceConfigs(gvk)
-		if err != nil {
-			return nil, fmt.Errorf("error getting resource configs for GVK %v: %w", gvk, err)
-		}
-		if !resourceSupportsIAMAuditConfig(rcs[0]) {
-			continue
-		}
-		externalReferenceFormats, err := iamExternalReferenceFormatsFor(gvk, rcs)
-		if err != nil {
-			return nil, fmt.Errorf("error determining IAM external reference formats for GVK %v: %w", gvk, err)
-		}
-		refs = append(refs, iamAuditConfigReference{
-			Kind:                     gvk.Kind,
-			ExternalReferenceFormats: externalReferenceFormats,
-		})
-	}
-	for gvk, extOnlyType := range kcciamclient.ExternalOnlyTypes {
-		if !resourceSupportsIAMAuditConfig(extOnlyType.ResourceConfig) {
+	for _, s := range d.documentedIAMSupport() {
+		if !s.IAMAuditConfig {
 			continue
 		}
 		refs = append(refs, iamAuditConfigReference{
-			Kind:                     gvk.Kind,
-			ExternalReferenceFormats: []string{extOnlyType.ExternalFormat},
+			Kind:                     s.GVK.Kind,
+			ExternalReferenceFormats: s.ExternalReferenceFormats,
 		})
 	}
-	sort.Slice(refs, func(i, j int) bool {
-		return refs[i].Kind < refs[j].Kind
-	})
 	return refs, nil
 }
 
@@ -930,14 +781,6 @@ func (d *DocGenerator) titleForSample(dir fs.FileInfo) (string, error) {
 		words = append(words, word)
 	}
 	return strings.Join(words, " "), nil
-}
-
-func resourceSupportsIAMPolicyAndPolicyMember(rc *v1alpha1.ResourceConfig) bool {
-	return rc.IAMConfig.PolicyName != "" && rc.IAMConfig.PolicyMemberName != ""
-}
-
-func resourceSupportsIAMAuditConfig(rc *v1alpha1.ResourceConfig) bool {
-	return rc.IAMConfig.AuditConfigName != ""
 }
 
 func clearGeneratedDocsDir() error {

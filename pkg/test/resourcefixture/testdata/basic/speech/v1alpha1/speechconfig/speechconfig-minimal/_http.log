@@ -1,0 +1,22 @@
+# Phase: CREATE
+GET https://speech.googleapis.com/v2/projects/${projectId}/locations/global/config?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Fconfig
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: scaffolding on HTTPServer2
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Goog-Ext-27651507-Bin: DaRWTz4VAAAgQA==
+X-Goog-Ext-9650773-Bin: DbD7oUE=
+X-Xss-Protection: 0
+
+{
+  "name": "projects/${projectNumber}/locations/global/config",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}

@@ -1,3 +1,4 @@
+# Phase: CREATE
 GET https://monitoring.googleapis.com/v3/projects/${projectId}/metricDescriptors/custom.googleapis.com/market/measurements/volume?alt=json
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
@@ -173,6 +174,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: DELETE
 DELETE https://monitoring.googleapis.com/v3/projects/${projectId}/metricDescriptors/custom.googleapis.com/market/measurements/volume?alt=json
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1

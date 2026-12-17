@@ -1,0 +1,9 @@
+apiVersion: agentregistry.cnrm.cloud.google.com/v1alpha1
+kind: AgentRegistrySkillRevision
+metadata:
+  name: agentregistryskillrevision-minimal-${uniqueId}
+spec:
+  parentRef:
+    name: agentregistryskill-${uniqueId}
+  archiveUploadSource:
+    archiveContent: UEsDBBQAAAAIACevjF0Oc3jTQwAAAFQAAAAIAAAAU0tJTEwubWTT1dXlykvMTbVSyM3My8xNzNEtzs7MyeFKSS1OLsosKMnMz7NS8IVIKZSkFpcogOUVChKTsxPTU7l0gfqV4QqCwXoBUEsBAhQDFAAAAAgAJ6+MXQ5zeNNDAAAAVAAAAAgAAAAAAAAAAAAAAIABAAAAAFNLSUxMLm1kUEsFBgAAAAABAAEANgAAAGkAAAAAAA==

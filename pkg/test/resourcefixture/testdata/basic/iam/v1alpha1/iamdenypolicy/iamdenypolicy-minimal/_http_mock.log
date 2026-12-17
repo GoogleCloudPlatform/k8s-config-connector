@@ -1,5 +1,6 @@
-GET https://cloudresourcemanager.googleapis.com/v3/folders:search?alt=json&pageToken=&prettyPrint=false&query=state%3DACTIVE+AND+parent%3Dfolders%2F${folderID}+AND+displayName%3D%22IAM+Deny+Policy+Test+${uniqueId}%22
-User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+# Phase: CREATE
+GET https://cloudresourcemanager.googleapis.com/v3/folders:search?alt=json&pageToken=&prettyPrint=false&query=state%3DACTIVE+AND+parent%3Dfolders%2F${folderID}+AND+displayName%3D%22IAM+Deny+${uniqueId}%22
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -17,10 +18,10 @@ X-Xss-Protection: 0
 
 POST https://cloudresourcemanager.googleapis.com/v3/folders?alt=json&prettyPrint=false
 Content-Type: application/json
-User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 {
-  "displayName": "IAM Deny Policy Test ${uniqueId}",
+  "displayName": "IAM Deny ${uniqueId}",
   "parent": "folders/${folderID}"
 }
 
@@ -42,7 +43,7 @@ X-Xss-Protection: 0
 
 GET https://cloudresourcemanager.googleapis.com/v1/operations/${operationID}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -60,7 +61,7 @@ X-Xss-Protection: 0
   "response": {
     "@type": "type.googleapis.com/google.cloud.resourcemanager.v3.Folder",
     "createTime": "2024-04-01T12:34:56.123456Z",
-    "displayName": "IAM Deny Policy Test ${uniqueId}",
+    "displayName": "IAM Deny ${uniqueId}",
     "etag": "abcdef0123A=",
     "name": "folders/${folderID}",
     "parent": "folders/${folderID}",
@@ -72,7 +73,7 @@ X-Xss-Protection: 0
 ---
 
 GET https://cloudresourcemanager.googleapis.com/v1/operations/${operationID}?alt=json&prettyPrint=false
-User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -90,7 +91,7 @@ X-Xss-Protection: 0
   "response": {
     "@type": "type.googleapis.com/google.cloud.resourcemanager.v3.Folder",
     "createTime": "2024-04-01T12:34:56.123456Z",
-    "displayName": "IAM Deny Policy Test ${uniqueId}",
+    "displayName": "IAM Deny ${uniqueId}",
     "etag": "abcdef0123A=",
     "name": "folders/${folderID}",
     "parent": "folders/${folderID}",
@@ -102,7 +103,7 @@ X-Xss-Protection: 0
 ---
 
 GET https://cloudresourcemanager.googleapis.com/v3/folders/${folderID}?alt=json&prettyPrint=false
-User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -116,7 +117,7 @@ X-Xss-Protection: 0
 
 {
   "createTime": "2024-04-01T12:34:56.123456Z",
-  "displayName": "IAM Deny Policy Test ${uniqueId}",
+  "displayName": "IAM Deny ${uniqueId}",
   "etag": "abcdef0123A=",
   "name": "folders/${folderID}",
   "parent": "folders/${folderID}",
@@ -128,7 +129,7 @@ X-Xss-Protection: 0
 
 GET https://iam.googleapis.com/v2/policies/cloudresourcemanager.googleapis.com%252Ffolders%252F${folderID}/denypolicies/iamdenypolicy-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 X-Goog-Request-Params: name=policies%2Fcloudresourcemanager.googleapis.com%252Ffolders%252F${folderID}%2Fdenypolicies%2Fiamdenypolicy-${uniqueId}
 
 404 Not Found
@@ -160,7 +161,7 @@ X-Xss-Protection: 0
 
 POST https://iam.googleapis.com/v2/policies/cloudresourcemanager.googleapis.com%252Ffolders%252F${folderID}/denypolicies?%24alt=json%3Benum-encoding%3Dint&policyId=iamdenypolicy-${uniqueId}
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 X-Goog-Request-Params: parent=policies%2Fcloudresourcemanager.googleapis.com%252Ffolders%252F${folderID}%2Fdenypolicies
 
 {
@@ -220,9 +221,10 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: DELETE
 GET https://iam.googleapis.com/v2/policies/cloudresourcemanager.googleapis.com%252Ffolders%252F${folderID}/denypolicies/iamdenypolicy-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 X-Goog-Request-Params: name=policies%2Fcloudresourcemanager.googleapis.com%252Ffolders%252F${folderID}%2Fdenypolicies%2Fiamdenypolicy-${uniqueId}
 
 200 OK
@@ -260,7 +262,7 @@ X-Xss-Protection: 0
 
 DELETE https://iam.googleapis.com/v2/policies/cloudresourcemanager.googleapis.com%252Ffolders%252F${folderID}/denypolicies/iamdenypolicy-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 X-Goog-Request-Params: name=policies%2Fcloudresourcemanager.googleapis.com%252Ffolders%252F${folderID}%2Fdenypolicies%2Fiamdenypolicy-${uniqueId}
 
 200 OK
@@ -307,7 +309,7 @@ X-Xss-Protection: 0
 ---
 
 GET https://cloudresourcemanager.googleapis.com/v3/folders/${folderID}?alt=json&prettyPrint=false
-User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -321,7 +323,7 @@ X-Xss-Protection: 0
 
 {
   "createTime": "2024-04-01T12:34:56.123456Z",
-  "displayName": "IAM Deny Policy Test ${uniqueId}",
+  "displayName": "IAM Deny ${uniqueId}",
   "etag": "abcdef0123A=",
   "name": "folders/${folderID}",
   "parent": "folders/${folderID}",
@@ -332,7 +334,7 @@ X-Xss-Protection: 0
 ---
 
 DELETE https://cloudresourcemanager.googleapis.com/v3/folders/${folderID}?alt=json&prettyPrint=false
-User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -349,7 +351,7 @@ X-Xss-Protection: 0
   "response": {
     "@type": "type.googleapis.com/google.cloud.resourcemanager.v3.Folder",
     "createTime": "2024-04-01T12:34:56.123456Z",
-    "displayName": "IAM Deny Policy Test ${uniqueId}",
+    "displayName": "IAM Deny ${uniqueId}",
     "etag": "abcdef0123A=",
     "name": "folders/${folderID}",
     "parent": "folders/${folderID}",

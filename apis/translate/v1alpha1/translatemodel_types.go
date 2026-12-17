@@ -15,13 +15,12 @@
 // API sources for TranslateModel, recorded by generate-types:
 // +kcc:source:proto=https://github.com/googleapis/googleapis/blob/1765b559c42386788ff0c6412491277b4791107a/google/cloud/translate/v3/automl_translation.proto
 // +kcc:source:service-docs=https://cloud.google.com/translate/docs/quickstarts
-// +kcc:guess=source-link reason=verify-resource-docs-link
-// +kcc:source:resource-docs=https://docs.cloud.google.com/translate/docs/quickstarts/reference/rest/v3/projects.locations.models
+// +kcc:source:resource-docs=https://cloud.google.com/translate/docs/reference/rest/v3/projects.locations.models
 
 package v1alpha1
 
 import (
-	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
+	parent "github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/parent"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -32,14 +31,11 @@ var TranslateModelGVK = GroupVersion.WithKind("TranslateModel")
 // +kcc:spec:proto=google.cloud.translation.v3.Model
 // +kcc:required-from-proto
 type TranslateModelSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
+	*parent.ProjectAndLocationRef `json:",inline"`
 
-	// The location of this resource.
-	Location *string `json:"location"`
-
-	// The TranslateModel name. If not given, the metadata.name will be used.
+	// Immutable. Optional. The service-generated name of the resource. Used for acquisition only. Leave unset to create a new resource.
 	ResourceID *string `json:"resourceID,omitempty"`
+
 	// The name of the model to show in the interface. The name can be
 	//  up to 32 characters long and can consist only of ASCII Latin letters A-Z
 	//  and a-z, underscores (_), and ASCII digits 0-9.
@@ -48,9 +44,8 @@ type TranslateModelSpec struct {
 
 	// The dataset from which the model is trained, in form of
 	//  `projects/{project-number-or-id}/locations/{location_id}/datasets/{dataset_id}`
-	// +kcc:guess=possible-reference target=TranslateDataset
 	// +kcc:proto:field=google.cloud.translation.v3.Model.dataset
-	Dataset *string `json:"dataset,omitempty"`
+	DatasetRef *TranslateDatasetRef `json:"datasetRef,omitempty"`
 }
 
 // TranslateModelStatus defines the config connector machine state of TranslateModel

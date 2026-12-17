@@ -17,6 +17,81 @@
 // krm.group: sqladmin.cnrm.cloud.google.com
 // krm.version: v1alpha1
 // proto.service: google.cloud.sql.v1
-// resource: SQLAdminBackup:BackupRun
+// resource: SQLAdminCustomerManagedCertificateConfig:CustomerManagedCertificateConfig
 
 package v1alpha1
+
+// +kcc:proto=google.cloud.sql.v1.CustomerManagedCertificate
+type CustomerManagedCertificate struct {
+	// Required. The certificate type.
+	// +kcc:proto:field=google.cloud.sql.v1.CustomerManagedCertificate.certificate_type
+	// +required
+	CertificateType *string `json:"certificateType,omitempty"`
+
+	// Required. Input only. The PEM-encoded certificate or key content in base64
+	//  format.
+	// +kcc:proto:field=google.cloud.sql.v1.CustomerManagedCertificate.content
+	// +required
+	Content []byte `json:"content,omitempty"`
+}
+
+/* found existing non-generated go type with proto tag "google.cloud.sql.v1.CustomerManagedCertificateConfig", skipping
+
+// +kcc:proto=google.cloud.sql.v1.CustomerManagedCertificateConfig
+type CustomerManagedCertificateConfig struct {
+
+	// Required. The intent for this customer managed certificate configuration.
+	// +kcc:proto:field=google.cloud.sql.v1.CustomerManagedCertificateConfig.intent
+	Intent *string `json:"intent,omitempty"`
+
+	// DNS name associated with the primary instance in a replication topology.
+	//  This is needed to insert a DNS entry in a replica VM.
+	// +kcc:proto:field=google.cloud.sql.v1.CustomerManagedCertificateConfig.primary_dns_record
+	PrimaryDNSRecord *DNSEntry `json:"primaryDNSRecord,omitempty"`
+
+	// Required. The server CA certificate, client key and client certificate. You
+	//  can specify up to 3 certificates in a bundle.
+	// +kcc:proto:field=google.cloud.sql.v1.CustomerManagedCertificateConfig.customer_managed_certificates
+	CustomerManagedCertificates []CustomerManagedCertificate `json:"customerManagedCertificates,omitempty"`
+}
+*/
+
+// +kcc:proto=google.cloud.sql.v1.DNSEntry
+type DNSEntry struct {
+	// Required. The DNS name.
+	// +kcc:proto:field=google.cloud.sql.v1.DNSEntry.dns
+	// +required
+	DNS *string `json:"dns,omitempty"`
+
+	// Required. The IP address.
+	// +kcc:proto:field=google.cloud.sql.v1.DNSEntry.ipv4_address
+	// +required
+	IPV4Address *string `json:"ipv4Address,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.sql.v1.CustomerManagedCertificate
+type CustomerManagedCertificateObservedState struct {
+	// Output only. File path of the PEM-encoded certificate or key content on the
+	//  database virtual machine. This path can be used by database extensions or
+	//  plugins (for example, to configure `pglogical` in PostgreSQL) that need to
+	//  reference the certificate or key file directly on the VM's filesystem, ex:
+	//  certs/c1/server-ca.pem
+	// +kcc:proto:field=google.cloud.sql.v1.CustomerManagedCertificate.file_path
+	FilePath *string `json:"filePath,omitempty"`
+}
+
+/* found existing non-generated go type with proto tag "google.cloud.sql.v1.CustomerManagedCertificateConfig", skipping
+
+// +kcc:observedstate:proto=google.cloud.sql.v1.CustomerManagedCertificateConfig
+type CustomerManagedCertificateConfigObservedState struct {
+	// Output only. The name of the customer managed certificate configuration.
+	//  This name will be used to identify a certificate bundle.
+	// +kcc:proto:field=google.cloud.sql.v1.CustomerManagedCertificateConfig.bundle
+	Bundle *string `json:"bundle,omitempty"`
+
+	// Required. The server CA certificate, client key and client certificate. You
+	//  can specify up to 3 certificates in a bundle.
+	// +kcc:proto:field=google.cloud.sql.v1.CustomerManagedCertificateConfig.customer_managed_certificates
+	CustomerManagedCertificates []CustomerManagedCertificateObservedState `json:"customerManagedCertificates,omitempty"`
+}
+*/

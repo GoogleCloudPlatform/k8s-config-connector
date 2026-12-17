@@ -98,6 +98,21 @@
   - Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via golden recording.
   - Verified `generate.sh` produces zero diff, and all tests in `apis/contactcenterinsights/...`, `pkg/controller/direct/contactcenterinsights/...`, and `tests/apichecks/...` pass cleanly.
 
+### [2026-11-19] CCInsightsIssueModel Greenfield Types Judgement Triage (Step 1b)
+- **Context**: Triaged `judgement_queue.yaml` entries and finalized direct KRM types and identity for `CCInsightsIssueModel` (`google.cloud.contactcenterinsights.v1.IssueModel`).
+- **Parent & Identity Resolution**:
+  - Pattern is `projects/{project}/locations/{location}/issueModels/{issue_model}`.
+  - Replaced separate `projectRef` and `location` fields on `CCInsightsIssueModelSpec` with inlined `*parent.ProjectAndLocationRef`.
+  - Confirmed server-generated identity: `CreateIssueModelRequest` does not accept an `issue_model_id` parameter and `IssueModel.name` is assigned by the server; confirmed `identity.ServerGeneratedIdentity`. Updated doc comment on `ResourceID`.
+- **Field & Mapping Review**:
+  - `deprecated-field` on `.spec.inputDataConfig.medium`: retained `Medium` in `IssueModel_InputDataConfig` to maintain CRD backward compatibility with the existing CRD schema on `master`.
+  - `message-map-derived` on `.status.observedState.trainingStats.issueStats`: verified generated `map[string]IssueModelLabelStats_IssueStats` Go type and mapping.
+- **Queue Triage & Verification**:
+  - Resolved all 5 `judgement_queue.yaml` entries (`untriaged-bulk-generation`, `identity-server-generated-id`, `deprecated-field`, `location-or-parent-ref`, and `message-map-derived`).
+  - Regenerated CRD and deepcopy via `apis/contactcenterinsights/generate.sh`.
+  - Verified `tests/apichecks/...`, `apis/contactcenterinsights/...`, and `pkg/controller/direct/contactcenterinsights/...` pass cleanly.
+
+
 ### [2026-11-14] CCInsightsQAScorecardRevision Greenfield Direct Controller & E2E Fixtures (Step 2)
 - **Context**: Implementing Phase 2 (direct controller, fuzzer, and E2E fixtures recorded against RealGCP) for `CCInsightsQAScorecardRevision`.
 - **GCP API Nuances & Architecture**:
@@ -111,6 +126,17 @@
 - **Verification**:
   - `FOCUS=CCInsightsQAScorecardRevision go test -v ./pkg/fuzztesting/fuzztests -run TestFocusedMappers` passes 200-seed round-trip.
   - Both `ccinsightsqascorecardrevision-minimal` and `ccinsightsqascorecardrevision-maximal` passed all 7/7 automated validation checks in `unified_test.go` (`hack/record-gcp`) against real GCP (`cnrm-barni-4`) with genuine `_http.log` and `_audit_probe.log` recorded.
+
+### [2026-11-19] CCInsightsIssueModel Greenfield Prepopulate (Step 1a)
+- **Context**: Mechanically prepopulating direct KRM types, IdentityV2, reference, CRD, and `judgement_queue.yaml` for `CCInsightsIssueModel` (`google.cloud.contactcenterinsights.v1.IssueModel`).
+- **Implementation**:
+  - Configured `apis/contactcenterinsights/generate.sh` with `--prepopulate-resource` for `CCInsightsIssueModel:IssueModel` in `generate-types`, `generate-identity`, and `generate-mapper`.
+  - Replaced legacy handwritten types/identity/reference with canonical `controllerbuilder` generated types, IdentityV2 conforming to `identity.IdentityV2` / `identity.ServerGeneratedIdentity`, and reference types.
+  - Retained `CCInsightsIssueModel` in `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+  - Added untriaged findings for `CCInsightsIssueModel` into `apis/contactcenterinsights/judgement_queue.yaml` (`untriaged-bulk-generation`, `identity-server-generated-id`, `deprecated-field`, `location-or-parent-ref`, and `message-map-derived`) with `status: open` for triage in Step 1b.
+- **Verification**:
+  - Verified `generate.sh` runs idempotently with zero uncommitted diff.
+  - Verified `apis/contactcenterinsights/...`, `pkg/controller/direct/contactcenterinsights/...`, and `tests/apichecks/...` pass cleanly.
 
 ### [2026-11-29] CCInsightsQaQuestion Greenfield Types Judgement Triage (Step 1b)
 - **Context**: Triaging `apis/contactcenterinsights/judgement_queue.yaml` entries and finalizing direct KRM types, identity, and controller/fuzzer for `CCInsightsQaQuestion` (`google.cloud.contactcenterinsights.v1.QaQuestion`).
@@ -142,8 +168,143 @@
   - `FOCUS=CCInsightsQaQuestion go test -v ./pkg/fuzztesting/fuzztests -run TestFocusedMappers -count=1` PASSED.
   - Minimal and maximal E2E fixtures passed against real GCP with all 7/7 automated validation checks satisfied.
 
+### [2026-12-10] CCInsightsSetting Step 1a Prepopulate
+- **Context**: Prepopulating direct KRM types, identity, reference, and `judgement_queue.yaml` for `CCInsightsSetting` (proto `google.cloud.contactcenterinsights.v1.Settings`) under Issue #17595.
+- **Problem**: KRM singularization conventions require trailing `*Settings` proto resources to have a singular Kind name `CCInsightsSetting` (similar to `LoggingCMEKSetting` and `MigrationCenterSetting`), otherwise `TestKindNamesFollowServicePrefixes` rejects `CCInsightsSettings`.
+- **Solution**: Configured `apis/contactcenterinsights/generate.sh` mapping `CCInsightsSetting:Settings` with `--prepopulate-resource` for `generate-types` and `generate-identity`. Added `CCInsightsSetting` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`. Kept all judgement queue items with `status: open`. Updated missing field exceptions for alpha CRD tests.
+- **Impact**: Successfully completes Greenfield Step 1a scaffolding for `CCInsightsSetting`.
 
+### [2026-12-10] CCInsightsSetting Greenfield Types Judgement Triage (Step 1b)
+- **Context**: Triaging `judgement_queue.yaml` entries and finalizing direct KRM types and identity for `CCInsightsSetting` (proto `google.cloud.contactcenterinsights.v1.Settings`, Issue #17634).
+- **Parent & Identity Resolution**:
+  - `CCInsightsSetting` is a regional singleton resource with pattern `projects/{project}/locations/{location}/settings`.
+  - Replaced separate `ProjectRef` and `Location` fields on `CCInsightsSettingSpec` with inlined `*parent.ProjectAndLocationRef json:",inline"`. Removed unneeded `ResourceID` since it is a fixed singleton resource.
+- **Shared Struct Isolation & Reference Conversion**:
+  - `AnnotatorSelector` is shared with released CRD `CCInsightsAnalysisRule`. To avoid breaking backward compatibility with existing CRDs, forked the customized `AnnotatorSelector` and its sub-structs in `ccinsightssetting_types.go` under `CCInsightsSetting_AnnotatorSelector` and sub-types with `// +kcc:proto=` annotations.
+  - Converted `issue_models` to `IssueModelRefs []CCInsightsIssueModelRef`, `phrase_matchers` to `PhraseMatcherRefs []CCInsightsPhraseMatcherRef`, `qa_scorecard_revisions` to `QaScorecardRevisionRefs []CCInsightsQAScorecardRevisionRef`, and `conversation_profile` to `ConversationProfileRef *dialogflowv1alpha1.DialogflowConversationProfileRef`.
+  - Added `CCInsightsPhraseMatcher:PhraseMatcher` to `generate-identity` in `generate.sh` to generate `CCInsightsPhraseMatcherRef`.
+  - Converted `redactionConfig.deidentifyTemplate` to `DeidentifyTemplateRef *dlpv1alpha1.DLPDeidentifyTemplateRef` and `inspectTemplate` to `InspectTemplateRef *dlpv1alpha1.DLPInspectTemplateRef`.
+  - Converted `speechConfig.speechRecognizer` to `SpeechRecognizerRef *speechv1beta1.RecognizerRef`.
+  - Resolved `pubsubNotificationSettings` as `deferred` (`map[string]string` mapping trigger keys to Pub/Sub topic string values; not representable as a KCC reference) and recorded in `refs_deferred.txt`.
+- **Mapper Helpers**:
+  - Implemented custom oneof mapping function `CCInsightsSetting_AnnotatorSelector_SummarizationConfig_ToProto` in `pkg/controller/direct/contactcenterinsights/mapper_helpers.go` to wrap `conversationProfileRef` into `out.ModelSource = &pb.AnnotatorSelector_SummarizationConfig_ConversationProfile{...}`. `generate-mapper` detects this existing function and skips generating it in `mapper.generated.go`.
+- **Verification**:
+  - `generate.sh` and `dev/tasks/generate-crds` produce clean output.
+  - Unit tests in `apis/contactcenterinsights/...`, `pkg/controller/direct/contactcenterinsights/...`, and `tests/apichecks/...` pass cleanly.
 
+### [2026-12-10] CCInsightsSetting Greenfield Direct Controller, Fuzzer, and E2E Fixtures (Step 2)
+- **Context**: Implementing direct controller, round-trip fuzzer, and recording/verifying E2E fixtures against real GCP for `CCInsightsSetting` (`google.cloud.contactcenterinsights.v1.Settings`, Issue #17673).
+- **Singleton Lifecycle & HTTP Semantics**:
+  - `CCInsightsSetting` represents a singleton settings object per project/location (`projects/{project}/locations/{location}/settings`).
+  - Contact Center Insights returns `200 OK` on `GetSettings` even for default settings; hence `Find` finds the resource and calls `Update` via PATCH.
+  - In `Create` (if invoked when not yet existing), GCP's `UpdateSettings` REST PATCH requires `updateMask` parameter (fails with `400 INVALID_ARGUMENT` if missing). Updated `Create` to compute `updateMask` via `common.CompareGreenfieldSpec` against an empty proto.
+  - Deletion is not supported by GCP for singleton settings; deletion removes the finalizer without issuing a delete RPC.
+  - Registered `CCInsightsSetting` in `pkg/test/httplogreport/fixture/loader.go` (`IsNonDeletable()`) so the E2E lifecycle validator recognizes that no `DELETE` RPC is expected in the delete phase.
+- **E2E Golden Fixtures Recorded Against Real GCP**:
+  - `ccinsightssetting-minimal`: exercises `languageCode`.
+  - `ccinsightssetting-maximal`: exercises all 14 mutable fields across `languageCode`, `conversationTTL`, `pubsubNotificationSettings`, `analysisConfig` (including annotator selector booleans and `summarizationModel`), `redactionConfig`, and `speechConfig`.
+  - Recorded against real GCP project `cnrm-barni-4` using `RECORD_AUDIT_PROBE=1 ./hack/record-gcp`. Both minimal and maximal fixtures pass all 7 automated HTTP validation checks (PASS 7/7).
+  - Cleared 20 covered fields from `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+
+### [2026-12-10] CCInsightsSetting MockGCP Implementation and Golden Log Alignment
+- **Context**: Implementing MockGCP support and golden log alignment for `CCInsightsSetting` (`google.cloud.contactcenterinsights.v1.Settings`, Issue #17689).
+- **Mock Service Implementation**:
+  - Implemented `GetSettings` and `UpdateSettings` on `ContactCenterInsightsServer` in `mockgcp/mockcontactcenterinsights/ccinsightssetting.go`.
+  - Implemented `settingsName` and `parseSettingsName` in `mockgcp/mockcontactcenterinsights/names.go` matching the pattern `projects/{project}/locations/{location}/settings`.
+  - Initialized default `Settings` on initial `GetSettings` retrieval matching real GCP default values: `languageCode: "en-GB"`, `conversationTtl: 86400s`, `pubsubNotificationSettings`, `redactionConfig`, `speechConfig`, and `analysisConfig` with `summarizationModel: BASELINE_MODEL`.
+  - Applied field updates via `fields.UpdateByFieldMask` in `UpdateSettings`, preserving server-assigned creation timestamp and formatting resource name with project number.
+  - Enabled `CCInsightsSetting` in `config/tests/samples/create/harness.go`.
+- **Golden Log Alignment & Verification**:
+  - Generated `_http_mock.log` files for both `ccinsightssetting-minimal` and `ccinsightssetting-maximal` fixtures matching real GCP authentic logs with zero discrepancies.
+  - Verified `TestGoldenLogAlignment` passes with zero errors.
+  - Verified full contactcenterinsights presubmit test suite `./dev/ci/presubmits/tests-e2e-fixtures-suite contactcenterinsights` passes (16/16 tests passing).
+
+### [2026-12-11] CCInsightsEncryptionSpec Greenfield Types Prepopulation (Step 1a)
+- **Context**: Prepopulating direct KRM types, identity, reference, and `judgement_queue.yaml` for `CCInsightsEncryptionSpec` (proto `google.cloud.contactcenterinsights.v1.EncryptionSpec`, Issue #17872).
+- **Generator Flags & Non-Declarative Rejection**:
+  - Added `CCInsightsEncryptionSpec:EncryptionSpec` to `generate-types` and `generate-identity` in `apis/contactcenterinsights/generate.sh`.
+  - The proto service defines `InitializeEncryptionSpec` and `GetEncryptionSpec` instead of standard `Create`/`Update` RPCs, which caused `generate-types` to flag it as non-declarative. Passed `--allow-non-declarative` to `generate-types` in `apis/contactcenterinsights/generate.sh`.
+- **Scaffolding & Blocklist Registration**:
+  - Ran `generate.sh`, mechanically scaffolding `ccinsightsencryptionspec_types.go`, identity, reference, CRD, and entries in `apis/contactcenterinsights/judgement_queue.yaml`.
+  - Added `"CCInsightsEncryptionSpec"` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle` in strict alphabetical order.
+  - Recorded untriaged fields in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+- **Verification**:
+  - `generate.sh` runs cleanly and idempotently with zero drift.
+  - Unit tests in `apis/contactcenterinsights/...`, `pkg/controller/direct/contactcenterinsights/...`, and `tests/apichecks/...` pass cleanly.
+
+### [2026-12-12] CCInsightsEncryptionSpec Greenfield Types Judgement Triage (Step 1b)
+- **Context**: Triaged and resolved all `judgement_queue.yaml` entries for `CCInsightsEncryptionSpec` (Issue #17943).
+- **Parent & Identity**:
+  - `CCInsightsEncryptionSpec` is a singleton per location with resource pattern `projects/{project}/locations/{location}/encryptionSpec`.
+  - Inlined `*parent.ProjectAndLocationRef` in `CCInsightsEncryptionSpecSpec` per standard project-and-location parent pattern, removing the separate `ProjectRef` and `Location` fields while keeping YAML field names unchanged.
+  - Removed `ResourceID` since this is a singleton resource whose name segment in the URL is fixed (`encryptionSpec`).
+  - Marked `untriaged-bulk-generation` and `location-or-parent-ref` as resolved (`edited`).
+- **Field References**:
+  - Converted `spec.kmsKey` (`*string`) to `spec.kmsKeyRef` (`*kmsv1beta1.KMSCryptoKeyRef`) with `+required` validation marker and json tag `kmsKeyRef`.
+  - Marked `possible-reference-by-description` as resolved (`edited`).
+- **Status & ObservedState**:
+  - The underlying proto `google.cloud.contactcenterinsights.v1.EncryptionSpec` contains only `name` and `kms_key`. There are no output-only fields, so `ObservedState` is empty.
+  - Marked `empty-observedstate` as resolved (`accepted`).
+- **Resource Documentation**:
+  - Updated resource doc URL to `https://docs.cloud.google.com/gemini-enterprise-cx/insights/reference/rest/v1/projects.locations/getEncryptionSpec` because Google documentation for Contact Center Insights API migrated to Gemini Enterprise CX.
+- **Verification**:
+  - Regenerated types, deepcopy, CRDs, and mappers via `apis/contactcenterinsights/generate.sh`.
+  - Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/... -run TestCRDFieldPresenceInTestsForAlpha`.
+  - All unit tests across `apis/contactcenterinsights/...`, `pkg/controller/direct/contactcenterinsights/...`, `tests/apichecks/...`, and `pkg/gcpurls` pass cleanly.
+
+### [2026-12-12] CCInsightsEncryptionSpec Greenfield Direct Controller, Fuzzer, and E2E Fixtures (Step 2)
+- **Context**: Implementing direct controller, round-trip fuzzer, and recording/verifying E2E fixtures against real GCP for `CCInsightsEncryptionSpec` (`google.cloud.contactcenterinsights.v1.EncryptionSpec`, Issue #17985).
+- **GCP API Nuances & Architecture**:
+  1. **Regional Endpoints for CMEK**: Contact Center Insights requires regional endpoints (`https://{location}-contactcenterinsights.googleapis.com`) for CMEK operations; calling the global endpoint returns `400 INVALID_ARGUMENT: CMEK is not supported in 'us-central1'`. In `m.client()`, configured `option.WithEndpoint(fmt.Sprintf("https://%s-contactcenterinsights.googleapis.com", location))`. Note: The `https://` scheme is mandatory so that internal operations clients (`lroauto.NewOperationsRESTClient`) correctly parse the host without misinterpreting the port as the scheme.
+  2. **Initialization & Immutability**: The proto service defines `InitializeEncryptionSpec` (LRO) instead of a standard `Create` method. Once an encryption spec is initialized at a location, it is immutable in GCP (there is no `UpdateEncryptionSpec` RPC). Attempting to update `kmsKeyRef` returns an error in `Update()`.
+  3. **LRO Metadata Any Unmarshaling (`v1main` Alias)**: Real GCP returns `@type: "type.googleapis.com/google.cloud.contactcenterinsights.v1main.InitializeEncryptionSpecMetadata"` in the LRO metadata Any field. Because the Go client library registers `google.cloud.contactcenterinsights.v1.InitializeEncryptionSpecMetadata`, protojson unmarshaling fails with "not found" unless an alias for `v1main` is registered in `protoregistry.GlobalTypes`. Registered this alias in `init()`.
+  4. **Non-Deletable Singleton**: GCP provides no delete method for `EncryptionSpec`. The controller's `Delete` method logs and removes the finalizer without issuing a delete RPC. Registered `CCInsightsEncryptionSpec` in `pkg/test/httplogreport/fixture/loader.go` under `IsNonDeletable()`.
+  5. **Location Precondition & Test Partitioning**: `InitializeEncryptionSpec` fails if any Contact Center Insights resources already exist at that location. Because `us-central1` contains existing resources in test project `cnrm-barni-4`, `ccinsightsencryptionspec-minimal` was recorded in `europe-west4` and `ccinsightsencryptionspec-maximal` was recorded in `asia-northeast1`.
+- **E2E Golden Fixtures Recorded Against Real GCP**:
+  - `ccinsightsencryptionspec-minimal`: exercises `location: europe-west4` and `kmsKeyRef`.
+  - `ccinsightsencryptionspec-maximal`: exercises `location: asia-northeast1` and `kmsKeyRef`.
+  - Both fixtures passed all 7/7 automated validation checks in `unified_test.go` (`hack/record-gcp`) against real GCP project `cnrm-barni-4`, with clean single-cycle LRO polling and zero retries.
+  - Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/... -run TestCRDFieldPresenceInTestsForAlpha`, clearing all missing field exceptions for `ccinsightsencryptionspecs`.
+- **Verification**:
+  - `FOCUS=CCInsightsEncryptionSpec go test -v ./pkg/fuzztesting/fuzztests -run TestFocusedMappers` passed.
+  - Unit tests across `apis/contactcenterinsights/...`, `pkg/controller/direct/contactcenterinsights/...`, `pkg/test/httplogreport/...`, `tests/apichecks/...`, and `pkg/gcpurls/...` all pass cleanly.
+
+### [2026-12-15] CCInsightsIssueModel Greenfield Direct Controller, Fuzzer, and E2E Fixtures (Step 2)
+- **Context**: Implementing direct controller, round-trip fuzzer, and recording/verifying E2E fixtures against real GCP for `CCInsightsIssueModel` (`contactcenterinsights.cnrm.cloud.google.com/v1alpha1`, proto `google.cloud.contactcenterinsights.v1.IssueModel`, Issue #18431).
+- **GCP API Nuances & Architecture**:
+  1. **Server-Generated Identity**: `IssueModel.name` is assigned by the server (`projects/{project}/locations/{location}/issueModels/{issue_model}`) and `CreateIssueModelRequest` does not accept a user-specified ID. The controller captures the server-assigned ID from the LRO response and sets `status.externalRef`.
+  2. **ModelType Requirement**: GCP Contact Center Insights has deprecated V1 models (`400: V1 models are deprecated`). `modelType: TYPE_V2` is required when creating a new issue model.
+  3. **Immutability of InputDataConfig, ModelType, and LanguageCode**: Only `displayName` can be updated via `UpdateIssueModel`. Passing `input_data_config` in `updateMask` returns `400: Invalid field mask. Field input_data_config is not allowed`. Additionally, GCP does not echo back `filter` or `medium` on `GET` (it only returns observed `training_conversations_count`). In `Update()`, a `normalize` callback clears `InputDataConfig`, `ModelType`, and `LanguageCode` during `CompareGreenfieldSpec` to prevent false diffs and ensure only `displayName` is included in `updateMask`.
+  4. **LRO Metadata Any Unmarshaling (`v1main` Alias)**: Real GCP returns `@type: "type.googleapis.com/google.cloud.contactcenterinsights.v1main.CreateIssueModelMetadata"` in the LRO metadata Any field. Registered `google.cloud.contactcenterinsights.v1main.CreateIssueModelMetadata` as an alias descriptor in `protoregistry.GlobalTypes` in `init()` to ensure seamless unmarshaling.
+  5. **Delete LRO Result Type**: `DeleteIssueModelOperation.Wait` can return `unsupported result type <nil>` upon successful completion of the delete LRO. Handled in `Delete()` alongside `IsNotFound` and `missing "value" field` to return success cleanly.
+  6. **Quota Limits**: Real GCP enforces a quota of 1 concurrent issue model creation operation per region, and a maximum of 10 issue models per region.
+- **Normalizers & Golden Files**:
+  - Added regex `/issueModels/(\d+)` to `tests/e2e/normalize.go` for `/ccinsightsissuemodel` to normalize dynamic numeric issue model IDs to `${issueModelId}` across URLs and response bodies.
+  - Recorded authentic E2E fixtures against real GCP project `cnrm-barni-4` in `us-central1`:
+    - `ccinsightsissuemodel-minimal`: Minimal spec with `displayName` and `modelType: TYPE_V2`, verified create, update (`displayName`), and delete.
+    - `ccinsightsissuemodel-maximal`: Maximal spec populating all fields (`displayName`, `modelType`, `languageCode`, `inputDataConfig.filter`, `inputDataConfig.medium`), verified create, update, and delete.
+    - Both fixtures passed all 7/7 automated validation checks in `unified_test.go` (`hack/record-gcp`) and clean re-reconciliation without spurious mutation RPCs.
+  - Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/... -run TestCRDFieldPresenceInTestsForAlpha`, clearing all 7 missing-field exceptions for `ccinsightsissuemodels`.
+- **Verification**:
+  - `FOCUS=CCInsightsIssueModel go test -v ./pkg/fuzztesting/fuzztests -run TestFocusedMappers` passed cleanly.
+  - `go test -v ./tests/apichecks -run "TestGenerateScripts|TestDirectResourceFileNaming"` passed cleanly.
+  - `go test ./pkg/controller/direct/contactcenterinsights/...` passed cleanly.
+
+### [2026-12-15] CCInsightsIssueModel Greenfield MockGCP and Alignment (Step 3)
+- **Context**: Implementing MockGCP service and golden log alignment for `CCInsightsIssueModel` (`contactcenterinsights.cnrm.cloud.google.com/v1alpha1`, proto `google.cloud.contactcenterinsights.v1.IssueModel`, Issue #18456).
+- **Implementation**:
+  - Implemented CRUD operations (`CreateIssueModel`, `GetIssueModel`, `UpdateIssueModel`, `DeleteIssueModel`, `ListIssueModels`) on `ContactCenterInsightsServer` in `mockgcp/mockcontactcenterinsights/ccinsightsissuemodel.go`.
+  - Added `issueModelName` and `parseIssueModelName` in `mockgcp/mockcontactcenterinsights/names.go`.
+  - Emulated LRO creation behavior: StartLRO returns initial `CreateIssueModelMetadata` with `languageCode: "en"`, clearing it on completion, and returning `lroObj` without `displayName` in `issueStats` to match real GCP output.
+  - In `GetIssueModel`, populated `issueCount: 1`, `languageCode: "en"`, and issue `displayName` on return, matching real GCP GET responses.
+  - In `UpdateIssueModel`, updated `displayName` and `updateTime` while excluding output-only `issueCount` and `languageCode` to match real GCP PATCH responses.
+  - In `DeleteIssueModel`, implemented LRO deletion completing with nil response.
+  - Handled `v1main.CreateIssueModelMetadata` replacement and normalized `trainingStats.issueStats` map keys using `TransformObject` in `mockgcp/mockcontactcenterinsights/normalize.go`.
+  - Registered `CCInsightsIssueModel` under `contactcenterinsights.cnrm.cloud.google.com` in `config/tests/samples/create/harness.go`.
+- **Verification**:
+  - Generated and aligned `_http_mock.log` for both `ccinsightsissuemodel-minimal` and `ccinsightsissuemodel-maximal` fixtures.
+  - Verified `TestGoldenLogAlignment` passes with zero discrepancies across all fixtures.
+  - Verified `./dev/ci/presubmits/tests-e2e-fixtures-suite contactcenterinsights` passes with all 20 fixtures green.
 
 
 

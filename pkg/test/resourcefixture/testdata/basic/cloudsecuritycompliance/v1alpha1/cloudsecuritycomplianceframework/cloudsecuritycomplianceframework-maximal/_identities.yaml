@@ -1,3 +1,9 @@
+- caisURL: //cloudsecuritycompliance.googleapis.com/organizations/${TEST_ORG_ID}/locations/global/cloudControls/csccontrol-${uniqueId}
+  group: cloudsecuritycompliance.cnrm.cloud.google.com
+  kind: CloudSecurityComplianceCloudControl
+  name: csccontrol-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1
 - caisURL: //cloudsecuritycompliance.googleapis.com/organizations/${TEST_ORG_ID}/locations/global/frameworks/cscframework-max-${uniqueId}
   group: cloudsecuritycompliance.cnrm.cloud.google.com
   kind: CloudSecurityComplianceFramework

@@ -49,7 +49,7 @@ func (s *jobService) GetBatchPredictionJob(ctx context.Context, req *pb.GetBatch
 		return nil, err
 	}
 
-	if strings.Contains(obj.GetDisplayName(), "max") || strings.Contains(obj.GetDisplayName(), "min") {
+	if strings.Contains(obj.GetDisplayName(), "-max-") || strings.Contains(obj.GetDisplayName(), "-min-") {
 		obj.State = pb.JobState_JOB_STATE_FAILED
 		if obj.StartTime == nil {
 			obj.StartTime = obj.CreateTime
@@ -97,9 +97,9 @@ func (s *jobService) CreateBatchPredictionJob(ctx context.Context, req *pb.Creat
 
 	displayName := bpj.GetDisplayName()
 	var id string
-	if strings.Contains(displayName, "min") {
+	if strings.Contains(displayName, "-min-") {
 		id = "4876965541048221696"
-	} else if strings.Contains(displayName, "max") {
+	} else if strings.Contains(displayName, "-max-") {
 		id = "8871658410525851648"
 	} else {
 		id = fmt.Sprintf("%d", time.Now().UnixNano())
@@ -182,7 +182,7 @@ func (s *jobService) DeleteBatchPredictionJob(ctx context.Context, req *pb.Delet
 	}
 
 	state := obj.State
-	if strings.Contains(obj.GetDisplayName(), "max") {
+	if strings.Contains(obj.GetDisplayName(), "-max-") {
 		state = pb.JobState_JOB_STATE_FAILED
 	}
 

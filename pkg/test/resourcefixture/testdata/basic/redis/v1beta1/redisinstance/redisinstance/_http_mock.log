@@ -1,3 +1,4 @@
+# Phase: CREATE
 GET https://redis.googleapis.com/v1/projects/${projectId}/locations/us-central1/instances/redisinstances-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 
@@ -26,6 +27,11 @@ Content-Type: application/json
 
 {
   "displayName": "Sample Redis Instance",
+  "labels": {
+    "cnrm-test": "true",
+    "label-one": "value-one",
+    "managed-by-cnrm": "true"
+  },
   "memorySizeGb": 16,
   "tier": 1
 }
@@ -85,6 +91,11 @@ X-Xss-Protection: 0
     "currentLocationId": "us-central1-a",
     "displayName": "Sample Redis Instance",
     "host": "10.1.2.3",
+    "labels": {
+      "cnrm-test": "true",
+      "label-one": "value-one",
+      "managed-by-cnrm": "true"
+    },
     "locationId": "us-central1-a",
     "memorySizeGb": 16,
     "name": "projects/${projectId}/locations/us-central1/instances/redisinstances-${uniqueId}",
@@ -110,6 +121,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: UPDATE
 GET https://redis.googleapis.com/v1/projects/${projectId}/locations/us-central1/instances/redisinstances-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 
@@ -130,6 +142,11 @@ X-Xss-Protection: 0
   "currentLocationId": "us-central1-a",
   "displayName": "Sample Redis Instance",
   "host": "10.1.2.3",
+  "labels": {
+    "cnrm-test": "true",
+    "label-one": "value-one",
+    "managed-by-cnrm": "true"
+  },
   "locationId": "us-central1-a",
   "memorySizeGb": 16,
   "name": "projects/${projectId}/locations/us-central1/instances/redisinstances-${uniqueId}",
@@ -159,6 +176,12 @@ Content-Type: application/json
 
 {
   "displayName": "newDisplayName",
+  "labels": {
+    "cnrm-test": "true",
+    "label-one": "value-one",
+    "managed-by-cnrm": "true",
+    "newkey": "newval"
+  },
   "memorySizeGb": 20,
   "name": "projects/${projectId}/locations/us-central1/instances/redisinstances-${uniqueId}",
   "tier": 1
@@ -219,6 +242,113 @@ X-Xss-Protection: 0
     "currentLocationId": "us-central1-a",
     "displayName": "newDisplayName",
     "host": "10.1.2.3",
+    "labels": {
+      "cnrm-test": "true",
+      "label-one": "value-one",
+      "managed-by-cnrm": "true"
+    },
+    "locationId": "us-central1-a",
+    "memorySizeGb": 16,
+    "name": "projects/${projectId}/locations/us-central1/instances/redisinstances-${uniqueId}",
+    "nodes": [
+      {
+        "id": "node-0",
+        "zone": "us-central1-a"
+      }
+    ],
+    "persistenceConfig": {
+      "persistenceMode": "DISABLED"
+    },
+    "persistenceIamIdentity": "serviceAccount:service-${projectNumber}@cloud-redis.iam.gserviceaccount.com",
+    "port": 6379,
+    "readReplicasMode": "READ_REPLICAS_DISABLED",
+    "redisVersion": "REDIS_7_0",
+    "reservedIpRange": "10.1.2.0/24",
+    "state": "READY",
+    "tier": "BASIC",
+    "transitEncryptionMode": "DISABLED"
+  }
+}
+
+---
+
+PATCH https://redis.googleapis.com/v1/projects/${projectId}/locations/us-central1/instances/redisinstances-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=labels
+Content-Type: application/json
+
+{
+  "displayName": "newDisplayName",
+  "labels": {
+    "cnrm-test": "true",
+    "label-one": "value-one",
+    "managed-by-cnrm": "true",
+    "newkey": "newval"
+  },
+  "memorySizeGb": 20,
+  "name": "projects/${projectId}/locations/us-central1/instances/redisinstances-${uniqueId}",
+  "tier": 1
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.redis.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-central1/instances/redisinstances-${uniqueId}",
+    "verb": "update"
+  },
+  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}"
+}
+
+---
+
+GET https://redis.googleapis.com/v1/projects/${projectId}/locations/us-central1/operations/${operationID}
+Content-Type: application/json
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.redis.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-central1/instances/redisinstances-${uniqueId}",
+    "verb": "update"
+  },
+  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.cloud.redis.v1.Instance",
+    "authorizedNetwork": "projects/${projectId}/global/networks/default",
+    "connectMode": "DIRECT_PEERING",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "currentLocationId": "us-central1-a",
+    "displayName": "newDisplayName",
+    "host": "10.1.2.3",
+    "labels": {
+      "cnrm-test": "true",
+      "label-one": "value-one",
+      "managed-by-cnrm": "true",
+      "newkey": "newval"
+    },
     "locationId": "us-central1-a",
     "memorySizeGb": 16,
     "name": "projects/${projectId}/locations/us-central1/instances/redisinstances-${uniqueId}",
@@ -249,6 +379,12 @@ Content-Type: application/json
 
 {
   "displayName": "newDisplayName",
+  "labels": {
+    "cnrm-test": "true",
+    "label-one": "value-one",
+    "managed-by-cnrm": "true",
+    "newkey": "newval"
+  },
   "memorySizeGb": 20,
   "name": "projects/${projectId}/locations/us-central1/instances/redisinstances-${uniqueId}",
   "tier": 1
@@ -309,6 +445,12 @@ X-Xss-Protection: 0
     "currentLocationId": "us-central1-a",
     "displayName": "newDisplayName",
     "host": "10.1.2.3",
+    "labels": {
+      "cnrm-test": "true",
+      "label-one": "value-one",
+      "managed-by-cnrm": "true",
+      "newkey": "newval"
+    },
     "locationId": "us-central1-a",
     "memorySizeGb": 20,
     "name": "projects/${projectId}/locations/us-central1/instances/redisinstances-${uniqueId}",
@@ -334,6 +476,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: DELETE
 GET https://redis.googleapis.com/v1/projects/${projectId}/locations/us-central1/instances/redisinstances-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 
@@ -354,6 +497,12 @@ X-Xss-Protection: 0
   "currentLocationId": "us-central1-a",
   "displayName": "newDisplayName",
   "host": "10.1.2.3",
+  "labels": {
+    "cnrm-test": "true",
+    "label-one": "value-one",
+    "managed-by-cnrm": "true",
+    "newkey": "newval"
+  },
   "locationId": "us-central1-a",
   "memorySizeGb": 20,
   "name": "projects/${projectId}/locations/us-central1/instances/redisinstances-${uniqueId}",

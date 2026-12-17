@@ -85,9 +85,9 @@ func (s *MockService) registerLocationBigQueryExportHandlers(ctx context.Context
 	client := pb.NewSecurityCenterClient(conn)
 
 	patternsCreate := []runtime.Pattern{
-		runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 2, 2, 1, 0, 4, 4, 5, 3, 2, 4}, []string{"v1", "organizations", "locations", "parent", "bigQueryExports"}, "")),
-		runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 2, 2, 1, 0, 4, 4, 5, 3, 2, 4}, []string{"v1", "folders", "locations", "parent", "bigQueryExports"}, "")),
-		runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 2, 2, 1, 0, 4, 4, 5, 3, 2, 4}, []string{"v1", "projects", "locations", "parent", "bigQueryExports"}, "")),
+		runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 2, 2, 1, 0, 4, 4, 5, 3, 2, 4}, []string{"v2", "organizations", "locations", "parent", "bigQueryExports"}, "")),
+		runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 2, 2, 1, 0, 4, 4, 5, 3, 2, 4}, []string{"v2", "folders", "locations", "parent", "bigQueryExports"}, "")),
+		runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 2, 2, 1, 0, 4, 4, 5, 3, 2, 4}, []string{"v2", "projects", "locations", "parent", "bigQueryExports"}, "")),
 	}
 	for _, pattern := range patternsCreate {
 		mux.Handle("POST", pattern, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
@@ -113,9 +113,9 @@ func (s *MockService) registerLocationBigQueryExportHandlers(ctx context.Context
 	}
 
 	patternsGet := []runtime.Pattern{
-		runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 2, 2, 1, 0, 2, 3, 1, 0, 4, 6, 5, 4}, []string{"v1", "organizations", "locations", "bigQueryExports", "name"}, "")),
-		runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 2, 2, 1, 0, 2, 3, 1, 0, 4, 6, 5, 4}, []string{"v1", "folders", "locations", "bigQueryExports", "name"}, "")),
-		runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 2, 2, 1, 0, 2, 3, 1, 0, 4, 6, 5, 4}, []string{"v1", "projects", "locations", "bigQueryExports", "name"}, "")),
+		runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 2, 2, 1, 0, 2, 3, 1, 0, 4, 6, 5, 4}, []string{"v2", "organizations", "locations", "bigQueryExports", "name"}, "")),
+		runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 2, 2, 1, 0, 2, 3, 1, 0, 4, 6, 5, 4}, []string{"v2", "folders", "locations", "bigQueryExports", "name"}, "")),
+		runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 2, 2, 1, 0, 2, 3, 1, 0, 4, 6, 5, 4}, []string{"v2", "projects", "locations", "bigQueryExports", "name"}, "")),
 	}
 	for _, pattern := range patternsGet {
 		mux.Handle("GET", pattern, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
@@ -136,9 +136,9 @@ func (s *MockService) registerLocationBigQueryExportHandlers(ctx context.Context
 	}
 
 	patternsDelete := []runtime.Pattern{
-		runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 2, 2, 1, 0, 2, 3, 1, 0, 4, 6, 5, 4}, []string{"v1", "organizations", "locations", "bigQueryExports", "name"}, "")),
-		runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 2, 2, 1, 0, 2, 3, 1, 0, 4, 6, 5, 4}, []string{"v1", "folders", "locations", "bigQueryExports", "name"}, "")),
-		runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 2, 2, 1, 0, 2, 3, 1, 0, 4, 6, 5, 4}, []string{"v1", "projects", "locations", "bigQueryExports", "name"}, "")),
+		runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 2, 2, 1, 0, 2, 3, 1, 0, 4, 6, 5, 4}, []string{"v2", "organizations", "locations", "bigQueryExports", "name"}, "")),
+		runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 2, 2, 1, 0, 2, 3, 1, 0, 4, 6, 5, 4}, []string{"v2", "folders", "locations", "bigQueryExports", "name"}, "")),
+		runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 2, 2, 1, 0, 2, 3, 1, 0, 4, 6, 5, 4}, []string{"v2", "projects", "locations", "bigQueryExports", "name"}, "")),
 	}
 	for _, pattern := range patternsDelete {
 		mux.Handle("DELETE", pattern, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
@@ -159,9 +159,9 @@ func (s *MockService) registerLocationBigQueryExportHandlers(ctx context.Context
 	}
 
 	patternsUpdate := []runtime.Pattern{
-		runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 2, 2, 1, 0, 2, 3, 1, 0, 4, 6, 5, 4}, []string{"v1", "organizations", "locations", "bigQueryExports", "big_query_export.name"}, "")),
-		runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 2, 2, 1, 0, 2, 3, 1, 0, 4, 6, 5, 4}, []string{"v1", "folders", "locations", "bigQueryExports", "big_query_export.name"}, "")),
-		runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 2, 2, 1, 0, 2, 3, 1, 0, 4, 6, 5, 4}, []string{"v1", "projects", "locations", "bigQueryExports", "big_query_export.name"}, "")),
+		runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 2, 2, 1, 0, 2, 3, 1, 0, 4, 6, 5, 4}, []string{"v2", "organizations", "locations", "bigQueryExports", "big_query_export.name"}, "")),
+		runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 2, 2, 1, 0, 2, 3, 1, 0, 4, 6, 5, 4}, []string{"v2", "folders", "locations", "bigQueryExports", "big_query_export.name"}, "")),
+		runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 2, 2, 1, 0, 2, 3, 1, 0, 4, 6, 5, 4}, []string{"v2", "projects", "locations", "bigQueryExports", "big_query_export.name"}, "")),
 	}
 	for _, pattern := range patternsUpdate {
 		mux.Handle("PATCH", pattern, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
@@ -189,9 +189,9 @@ func (s *MockService) registerLocationBigQueryExportHandlers(ctx context.Context
 	}
 
 	patternsList := []runtime.Pattern{
-		runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 2, 2, 1, 0, 2, 3, 4, 5, 5, 4}, []string{"v1", "organizations", "locations", "bigQueryExports", "parent"}, "")),
-		runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 2, 2, 1, 0, 2, 3, 4, 5, 5, 4}, []string{"v1", "folders", "locations", "bigQueryExports", "parent"}, "")),
-		runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 2, 2, 1, 0, 2, 3, 4, 5, 5, 4}, []string{"v1", "projects", "locations", "bigQueryExports", "parent"}, "")),
+		runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 2, 2, 1, 0, 2, 3, 4, 5, 5, 4}, []string{"v2", "organizations", "locations", "bigQueryExports", "parent"}, "")),
+		runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 2, 2, 1, 0, 2, 3, 4, 5, 5, 4}, []string{"v2", "folders", "locations", "bigQueryExports", "parent"}, "")),
+		runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 2, 2, 1, 0, 2, 3, 4, 5, 5, 4}, []string{"v2", "projects", "locations", "bigQueryExports", "parent"}, "")),
 	}
 	for _, pattern := range patternsList {
 		mux.Handle("GET", pattern, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {

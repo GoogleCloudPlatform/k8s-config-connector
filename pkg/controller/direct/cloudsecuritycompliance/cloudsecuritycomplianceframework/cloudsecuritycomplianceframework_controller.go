@@ -194,6 +194,25 @@ func (a *Adapter) compare(ctx context.Context, actual, desired *pb.Framework) (*
 	clonedDesired := proto.Clone(desired).(*pb.Framework)
 	maskedActual.Name = clonedDesired.Name
 
+	// GCP automatically appends CUSTOM_FRAMEWORK to category for custom frameworks.
+	// If desired does not explicitly specify CUSTOM_FRAMEWORK, omit it from maskedActual to avoid false diffs.
+	hasCustomFramework := false
+	for _, cat := range clonedDesired.Category {
+		if cat == pb.FrameworkCategory_CUSTOM_FRAMEWORK {
+			hasCustomFramework = true
+			break
+		}
+	}
+	if !hasCustomFramework {
+		var filteredCategories []pb.FrameworkCategory
+		for _, cat := range maskedActual.Category {
+			if cat != pb.FrameworkCategory_CUSTOM_FRAMEWORK {
+				filteredCategories = append(filteredCategories, cat)
+			}
+		}
+		maskedActual.Category = filteredCategories
+	}
+
 	diffs, updateMask, err := common.DiffForTopLevelFields(ctx, clonedDesired.ProtoReflect(), maskedActual.ProtoReflect())
 	if err != nil {
 		return nil, nil, err

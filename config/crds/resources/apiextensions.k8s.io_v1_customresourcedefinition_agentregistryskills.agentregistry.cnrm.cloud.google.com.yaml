@@ -65,10 +65,30 @@ spec:
               defaultRevisionRef:
                 description: Optional. The revision currently served by default (floating
                   track).
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
                 properties:
                   external:
                     description: A reference to an externally managed AgentRegistrySkillRevision
                       resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/skills/{{skillID}}/revisions/{{revisionID}}".
+                    type: string
+                  name:
+                    description: The name of a AgentRegistrySkillRevision resource.
+                    type: string
+                  namespace:
+                    description: The namespace of a AgentRegistrySkillRevision resource.
                     type: string
                 type: object
               description:

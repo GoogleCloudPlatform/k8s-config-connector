@@ -21,6 +21,7 @@
 // resource: AgentRegistrySkill:Skill
 // resource: AgentRegistryBinding:Binding
 // resource: AgentRegistrySkillEncryptionSpec:SkillEncryptionSpec
+// resource: AgentRegistrySkillRevision:SkillRevision
 
 package v1alpha1
 
@@ -387,7 +388,8 @@ type SkillEncryptionSpecObservedState struct {
 }
 */
 
-/* unreachable type SkillRevisionObservedState
+/* found existing non-generated go type with proto tag "google.cloud.agentregistry.v1.SkillRevision", skipping
+
 // +kcc:observedstate:proto=google.cloud.agentregistry.v1.SkillRevision
 type SkillRevisionObservedState struct {
 	// Output only. The system-managed lifecycle state of this revision.
@@ -422,7 +424,6 @@ type SkillRevisionObservedState struct {
 }
 */
 
-/* unreachable type SkillRevision_ScanResultObservedState
 // +kcc:observedstate:proto=google.cloud.agentregistry.v1.SkillRevision.ScanResult
 type SkillRevision_ScanResultObservedState struct {
 	// Output only. The state of the vulnerability check.
@@ -441,4 +442,3 @@ type SkillRevision_ScanResultObservedState struct {
 	// +kcc:proto:field=google.cloud.agentregistry.v1.SkillRevision.ScanResult.findings
 	Findings []string `json:"findings,omitempty"`
 }
-*/

@@ -106,3 +106,43 @@
   6. Added `allow_limited_availability_info_types` to `dlpjob_fuzzer.generated.go` `Unimplemented_NotYetTriaged` list, achieving 100% pass rate on 200-seed focused round-trip fuzzer test (`TestFocusedMappers/DLPJob`).
   7. Recorded authentic golden logs and generated objects for `dlpjob-minimal` and `dlpjob-maximal` fixtures against real GCP, passing 7/7 HTTP lifecycle report validation checks.
 - **Impact**: Completes Greenfield Step 2 for `DLPJob` with direct reconciliation, round-trip fuzzing, and authentic real GCP test fixtures.
+
+### [2026-12-13] DLPDiscoveryConfig Prepopulate Types, Identity, and Judgement Queue
+- **Context**: Prepopulating direct KRM types, IdentityV2, and judgement queue for `DLPDiscoveryConfig` under `dlp.cnrm.cloud.google.com/v1alpha1` following Greenfield Step 1a (`prepopulate/SKILL.md`).
+- **Findings & Actions**:
+  1. Updated `apis/dlp/generate.sh` to include `DLPDiscoveryConfig:DiscoveryConfig` in `generate-types` with `--prepopulate-resource` and `generate-identity`.
+  2. Regenerated `dlpdiscoveryconfig_types.go` with `+kcc:required-from-proto` and source annotations, replacing the legacy non-prepopulated types and handwritten identity.
+  3. Deterministically generated `dlpdiscoveryconfig_identity.generated.go`, `dlpdiscoveryconfig_reference.generated.go`, and conformance test `dlpdiscoveryconfig_identity_generated_test.go`.
+  4. Prepopulated 38 open entries in `apis/dlp/judgement_queue.yaml` (`untriaged-bulk-generation`, `identity-multi-pattern`, `location-or-parent-ref`, `possible-reference-*`, and `required-not-enforced`) with `status: open` for Step 1b triage.
+  5. Verified `DLPDiscoveryConfig` is already present in `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+  6. Synchronized `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` and verified all unit tests in `apis/dlp/...`, `pkg/controller/direct/dlp/...`, and `tests/apichecks/...` pass cleanly.
+- **Impact**: Establishes initial mechanical types, IdentityV2, and open judgement queue for `DLPDiscoveryConfig` ready for Step 1b triage.
+
+### [2026-12-13] DLPDiscoveryConfig Judgement Queue Triage and Type Finalization
+- **Context**: Triaging `apis/dlp/judgement_queue.yaml` and finalizing direct KRM types, identity, and references for `DLPDiscoveryConfig` under `apis/dlp/v1alpha1` following Greenfield Step 1b (`judgement/SKILL.md`).
+- **Findings & Actions**:
+  1. Parent & Location (`location-or-parent-ref`): Inlined `*parent.ProjectAndLocationRef` in `DLPDiscoveryConfigSpec`, replacing separate `ProjectRef` and `Location` fields while preserving CRD field names and enforcing immutability on `location`.
+  2. Identity Pattern (`identity-multi-pattern`): Locked in canonical pattern `projects/{project}/locations/{location}/discoveryConfigs/{discovery_config}` via `--pattern` flag to `generate-identity` in `apis/dlp/generate.sh`.
+  3. Resource References: Moved `DataProfileAction_PubSubNotification` to `dlpdiscoveryconfig_types.go` and converted `Topic` to `TopicRef *pubsubv1beta1.PubSubTopicRef` (`json:"topicRef,omitempty"`). Moved `DiscoveryConfig_OrgConfig` to `dlpdiscoveryconfig_types.go` and converted `ProjectID` to `ProjectRef *refsv1beta1.ProjectRef` (`json:"projectRef,omitempty"`), with custom mapping functions added in `pkg/controller/direct/dlp/mappings.go`. Converted `InspectTemplates` to `InspectTemplateRefs []DLPInspectTemplateRef` (`json:"inspectTemplateRefs,omitempty"`), with slice mapping generated automatically.
+  4. Non-GCP References: Triaged `otherCloudStartingLocation.awsLocation.accountID` and `otherCloudTarget...awsAccount.accountID` as AWS 12-digit account identifiers (`resolution: not-applicable`).
+  5. Flat String Structs: Kept `BigQueryTable` fields (`datasetID`, `projectID`, `tableID`), `DatabaseResourceReference.projectID`, and `CloudStorageResourceReference.projectID` as plain string fields matching existing DLP package conventions.
+  6. Required Fields in OneOfs (`required-not-enforced`): Marked target filter fields inside oneof variants as optional in KRM (`resolution: accepted`), matching controllerbuilder behavior and existing DLP patterns.
+  7. Queue Resolution: Resolved all 37 judgement queue entries for `DLPDiscoveryConfig` in `apis/dlp/judgement_queue.yaml`.
+- **Impact**: Fully finalizes direct KRM types, IdentityV2, and CRD schema for `DLPDiscoveryConfig`, leaving 0 open judgement queue entries and preparing the resource for Step 2 controller and E2E fixture implementation.
+
+### [2026-12-13] DLPDiscoveryConfig Direct Controller, Fuzzer, and E2E Fixtures
+- **Context**: Implementing direct controller, round-trip fuzzer, and recording authentic E2E fixtures for `DLPDiscoveryConfig` under `dlp.cnrm.cloud.google.com/v1alpha1` following Greenfield Step 2 (`generated/SKILL.md`).
+- **Findings & Actions**:
+  1. Removed obsolete legacy placeholder `pkg/controller/direct/dlp/dlp_controller.go` (which registered a dummy `DLPDiscoveryConfigGVK` stub and prevented `generate-controller` from running).
+  2. Generated direct controller (`dlpdiscoveryconfig_controller.go`) and round-trip fuzzer (`dlpdiscoveryconfig_fuzzer.generated.go`) using `controllerbuilder` one-shot generation flags with `--prepopulate-resource`.
+  3. Regenerated `pkg/controller/resourceconfig/static_config.go` and removed `dlp_controller.go` exception from `tests/apichecks/testdata/exceptions/naming_violations.txt`.
+  4. Implemented `refs.Ref` interface and `Normalize` method for `DLPInspectTemplateRef` in `apis/dlp/v1alpha1/dlprefs.go` with fallback to `spec.resourceID` (and status fields) to resolve service-generated template names from DCL-managed `DLPInspectTemplate` dependencies.
+  5. In `dlpdiscoveryconfig_fuzzer.generated.go`, marked `.processing_location.document_fallback_location` and `.targets[].cloud_storage_target.filter.collection.include_tags` as `Unimplemented_NotYetTriaged` since they are unmapped proto fields not modeled in KRM.
+  6. Empirically determined on real GCP (`cnrm-barni-4`):
+     - `CreateDiscoveryConfig` requires at least one `inspect_templates` entry (fails with 400 `List 'inspect_templates' cannot be empty.` if omitted).
+     - Each `DiscoveryConfig` only permits targets of a single target type (fails with 400 `DiscoveryConfig must have only one target type. Found: [...]` if multiple types are mixed).
+     - Updated minimal and maximal fixtures to reference `DLPInspectTemplate` dependencies and include single-target-type configurations.
+  7. Recorded authentic `_http.log` and `_generated_object_*.golden.yaml` on real GCP for `dlpdiscoveryconfig-minimal` and `dlpdiscoveryconfig-maximal`, passing 7/7 HTTP lifecycle report validation checks and 100% round-trip fuzzer tests (`TestFocusedMappers`).
+- **Impact**: Fully implements the direct controller, round-trip fuzzer, and verified authentic E2E fixtures for `DLPDiscoveryConfig`.
+
+

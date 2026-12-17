@@ -317,6 +317,7 @@ OK
     "createTime": "2024-04-01T12:34:56.123456Z",
     "cronSchedule": "0 0 * * WED",
     "description": "A maximal NotebooksSchedule test fixture",
+    "displayName": "notebooksschedule-maximal-${uniqueId}",
     "executionTemplate": {
       "acceleratorConfig": {
         "coreCount": "1",
@@ -363,6 +364,7 @@ OK
   "createTime": "2024-04-01T12:34:56.123456Z",
   "cronSchedule": "0 0 * * WED",
   "description": "A maximal NotebooksSchedule test fixture",
+  "displayName": "notebooksschedule-maximal-${uniqueId}",
   "executionTemplate": {
     "acceleratorConfig": {
       "coreCount": "1",

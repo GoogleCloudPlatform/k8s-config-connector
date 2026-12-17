@@ -39,6 +39,7 @@ type MockService struct {
 	v2          *RunV2
 	servicesV2  *ServicesV2
 	workerPools *workerPools
+	instances   *instancesServer
 }
 
 // New creates a MockService.
@@ -51,6 +52,7 @@ func New(env *common.MockEnvironment, storage storage.Storage) mockgcpregistry.M
 	s.v2 = &RunV2{MockService: s}
 	s.servicesV2 = &ServicesV2{MockService: s}
 	s.workerPools = &workerPools{MockService: s}
+	s.instances = &instancesServer{MockService: s}
 	return s
 }
 
@@ -63,6 +65,7 @@ func (s *MockService) Register(grpcServer *grpc.Server) {
 	pb.RegisterJobsServer(grpcServer, s.v2)
 	pb.RegisterServicesServer(grpcServer, s.servicesV2)
 	pb.RegisterWorkerPoolsServer(grpcServer, s.workerPools)
+	pb.RegisterInstancesServer(grpcServer, s.instances)
 }
 
 func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (http.Handler, error) {
@@ -70,6 +73,7 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 		pb.RegisterJobsHandler,
 		pb.RegisterServicesHandler,
 		pb.RegisterWorkerPoolsHandler,
+		pb.RegisterInstancesHandler,
 		s.operations.RegisterOperationsPath("/v2/{prefix=**}/operations/{name}"))
 	if err != nil {
 		return nil, err

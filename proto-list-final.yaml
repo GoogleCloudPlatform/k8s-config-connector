@@ -6550,48 +6550,6 @@ kind: TasksTask
 protopath: google.cloud.tasks.v2beta3.Task
 validated: null
 ---
-service: telcoautomation
-package: google.cloud.telcoautomation.v1
-proto: OrchestrationCluster
-kind: TelcoautomationOrchestrationCluster
-protopath: google.cloud.telcoautomation.v1.OrchestrationCluster
-validated: null
----
-service: telcoautomation
-package: google.cloud.telcoautomation.v1
-proto: EdgeSlm
-kind: TelcoautomationEdgeSlm
-protopath: google.cloud.telcoautomation.v1.EdgeSlm
-validated: null
----
-service: telcoautomation
-package: google.cloud.telcoautomation.v1
-proto: Blueprint
-kind: TelcoautomationBlueprint
-protopath: google.cloud.telcoautomation.v1.Blueprint
-validated: null
----
-service: telcoautomation
-package: google.cloud.telcoautomation.v1
-proto: PublicBlueprint
-kind: TelcoautomationPublicBlueprint
-protopath: google.cloud.telcoautomation.v1.PublicBlueprint
-validated: null
----
-service: telcoautomation
-package: google.cloud.telcoautomation.v1
-proto: Deployment
-kind: TelcoautomationDeployment
-protopath: google.cloud.telcoautomation.v1.Deployment
-validated: null
----
-service: telcoautomation
-package: google.cloud.telcoautomation.v1
-proto: HydratedDeployment
-kind: TelcoautomationHydratedDeployment
-protopath: google.cloud.telcoautomation.v1.HydratedDeployment
-validated: null
----
 service: timeseriesinsights
 package: google.cloud.timeseriesinsights.v1
 proto: DataSet

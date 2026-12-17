@@ -17,6 +17,7 @@ package v1alpha1
 import (
 	computev1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/compute/v1beta1"
 	kmsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/kms/v1beta1"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/privateca/privatecarefs"
 	commonv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/common/v1alpha1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 
@@ -108,6 +109,22 @@ type ManagedKafkaClusterSpec struct {
 	// Optional. Rebalance configuration for the Kafka cluster.
 	// +kcc:proto:field=google.cloud.managedkafka.v1.Cluster.rebalance_config
 	RebalanceConfig *RebalanceConfig `json:"rebalanceConfig,omitempty"`
+
+	// Optional. TLS configuration for the Kafka cluster.
+	// +kcc:proto:field=google.cloud.managedkafka.v1.Cluster.tls_config
+	TLSConfig *TLSConfig `json:"tlsConfig,omitempty"`
+}
+
+// +kcc:proto=google.cloud.managedkafka.v1.TrustConfig.CertificateAuthorityServiceConfig
+type TrustConfig_CertificateAuthorityServiceConfig struct {
+	// Required. The name of the CA pool to pull CA certificates from.
+	//  Structured like:
+	//  projects/{project}/locations/{location}/caPools/{ca_pool}.
+	//  The CA pool does not need to be in the same project or location as the
+	//  Kafka cluster.
+	// +required
+	// +kcc:proto:field=google.cloud.managedkafka.v1.TrustConfig.CertificateAuthorityServiceConfig.ca_pool
+	CAPoolRef *privatecarefs.PrivateCACAPoolRef `json:"caPoolRef,omitempty"`
 }
 
 // +kcc:proto=google.cloud.managedkafka.v1.RebalanceConfig

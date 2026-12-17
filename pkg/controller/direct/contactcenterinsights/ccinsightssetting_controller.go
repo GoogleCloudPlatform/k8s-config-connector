@@ -1,0 +1,261 @@
+// Copyright 2026 Google LLC
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//      http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+// +generated:controller
+// krm.group: contactcenterinsights.cnrm.cloud.google.com
+// krm.version: v1alpha1
+// krm.kind: CCInsightsSetting
+
+package contactcenterinsights
+
+import (
+	"context"
+	"fmt"
+	"strings"
+
+	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/contactcenterinsights/v1alpha1"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/config"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/common"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/directbase"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/registry"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/structuredreporting"
+
+	gcp "cloud.google.com/go/contactcenterinsights/apiv1"
+	contactcenterinsightspb "cloud.google.com/go/contactcenterinsights/apiv1/contactcenterinsightspb"
+	"google.golang.org/api/option"
+
+	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
+	"k8s.io/apimachinery/pkg/runtime"
+	"k8s.io/klog/v2"
+)
+
+func init() {
+	registry.RegisterModel(krm.CCInsightsSettingGVK, NewSettingsModel)
+}
+
+func NewSettingsModel(ctx context.Context, config *config.ControllerConfig) (directbase.Model, error) {
+	return &modelSettings{config: *config}, nil
+}
+
+var _ directbase.Model = &modelSettings{}
+
+type modelSettings struct {
+	config config.ControllerConfig
+}
+
+func (m *modelSettings) AdapterForObject(ctx context.Context, op *directbase.AdapterForObjectOperation) (directbase.Adapter, error) {
+	u := op.GetUnstructured()
+	reader := op.Reader
+	obj := &krm.CCInsightsSetting{}
+	if err := runtime.DefaultUnstructuredConverter.FromUnstructured(u.Object, &obj); err != nil {
+		return nil, fmt.Errorf("error converting to %T: %w", obj, err)
+	}
+	i, err := obj.GetIdentity(ctx, reader)
+	if err != nil {
+		return nil, err
+	}
+	id := i.(*krm.CCInsightsSettingIdentity)
+
+	if err := common.NormalizeGreenfieldReferences(ctx, reader, obj, nil); err != nil {
+		return nil, fmt.Errorf("normalizing references: %w", err)
+	}
+
+	// Get contactcenterinsights GCP client
+	gcpClient, err := m.client(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return &SettingsAdapter{
+		id:        id,
+		gcpClient: gcpClient,
+		desired:   obj,
+	}, nil
+}
+
+func (m *modelSettings) AdapterForURL(ctx context.Context, url string) (directbase.Adapter, error) {
+	if !strings.HasPrefix(url, "//contactcenterinsights.googleapis.com/") {
+		return nil, nil
+	}
+	id := &krm.CCInsightsSettingIdentity{}
+	if err := id.FromExternal(url); err != nil {
+		return nil, nil
+	}
+	gcpClient, err := m.client(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return &SettingsAdapter{
+		id:        id,
+		gcpClient: gcpClient,
+	}, nil
+}
+func (m *modelSettings) client(ctx context.Context) (*gcp.Client, error) {
+	var opts []option.ClientOption
+	opts, err := m.config.RESTClientOptions()
+	if err != nil {
+		return nil, err
+	}
+	gcpClient, err := gcp.NewRESTClient(ctx, opts...)
+	if err != nil {
+		return nil, fmt.Errorf("building Settings client: %w", err)
+	}
+	return gcpClient, err
+}
+
+type SettingsAdapter struct {
+	id        *krm.CCInsightsSettingIdentity
+	gcpClient *gcp.Client
+	desired   *krm.CCInsightsSetting
+	actual    *contactcenterinsightspb.Settings
+}
+
+var _ directbase.Adapter = &SettingsAdapter{}
+
+// Find retrieves the GCP resource.
+// Return true means the object is found. This triggers Adapter `Update` call.
+// Return false means the object is not found. This triggers Adapter `Create` call.
+// Return a non-nil error requeues the requests.
+func (a *SettingsAdapter) Find(ctx context.Context) (bool, error) {
+	log := klog.FromContext(ctx)
+	log.V(2).Info("getting Settings", "name", a.id)
+
+	req := &contactcenterinsightspb.GetSettingsRequest{
+		Name: a.id.String(),
+	}
+	settingspb, err := a.gcpClient.GetSettings(ctx, req)
+	if err != nil {
+		if direct.IsNotFound(err) {
+			return false, nil
+		}
+		return false, fmt.Errorf("getting Settings %q: %w", a.id, err)
+	}
+
+	a.actual = settingspb
+	return true, nil
+}
+
+// Create creates the resource in GCP based on `spec` and update the Config Connector object `status` based on the GCP response.
+func (a *SettingsAdapter) Create(ctx context.Context, createOp *directbase.CreateOperation) error {
+	log := klog.FromContext(ctx)
+	log.V(2).Info("creating (updating singleton) Settings", "name", a.id)
+
+	resource, _, updateMask, err := common.CompareGreenfieldSpec(
+		ctx,
+		&a.desired.Spec,
+		&contactcenterinsightspb.Settings{},
+		CCInsightsSettingSpec_FromProto,
+		CCInsightsSettingSpec_ToProto,
+		nil,
+	)
+	if err != nil {
+		return err
+	}
+	resource.Name = a.id.String()
+
+	req := &contactcenterinsightspb.UpdateSettingsRequest{
+		UpdateMask: updateMask,
+		Settings:   resource,
+	}
+	created, err := a.gcpClient.UpdateSettings(ctx, req)
+	if err != nil {
+		return fmt.Errorf("creating Settings %s: %w", a.id, err)
+	}
+	log.V(2).Info("successfully created Settings", "name", a.id)
+
+	status := &krm.CCInsightsSettingStatus{}
+	mapCtx := &direct.MapContext{}
+	status.ObservedState = CCInsightsSettingObservedState_FromProto(mapCtx, created)
+	if mapCtx.Err() != nil {
+		return mapCtx.Err()
+	}
+	status.ExternalRef = direct.LazyPtr(a.id.String())
+	return createOp.UpdateStatus(ctx, status, nil)
+}
+
+// Update updates the resource in GCP based on `spec` and update the Config Connector object `status` based on the GCP response.
+func (a *SettingsAdapter) Update(ctx context.Context, updateOp *directbase.UpdateOperation) error {
+	log := klog.FromContext(ctx)
+	log.V(2).Info("updating Settings", "name", a.id)
+
+	resource, report, updateMask, err := common.CompareGreenfieldSpec(
+		ctx,
+		&a.desired.Spec,
+		a.actual,
+		CCInsightsSettingSpec_FromProto,
+		CCInsightsSettingSpec_ToProto,
+		nil,
+	)
+	if err != nil {
+		return err
+	}
+	updated := a.actual
+	if !report.HasDiff() {
+		log.V(2).Info("no field needs update", "name", a.id)
+	} else {
+		report.Object = updateOp.GetUnstructured()
+		structuredreporting.ReportDiff(ctx, report)
+		resource.Name = a.id.String()
+		req := &contactcenterinsightspb.UpdateSettingsRequest{
+			UpdateMask: updateMask,
+			Settings:   resource,
+		}
+		updated, err = a.gcpClient.UpdateSettings(ctx, req)
+		if err != nil {
+			return fmt.Errorf("updating Settings %s: %w", a.id, err)
+		}
+		log.V(2).Info("successfully updated Settings", "name", a.id)
+	}
+
+	status := &krm.CCInsightsSettingStatus{}
+	mapCtx := &direct.MapContext{}
+	status.ObservedState = CCInsightsSettingObservedState_FromProto(mapCtx, updated)
+	if mapCtx.Err() != nil {
+		return mapCtx.Err()
+	}
+	status.ExternalRef = direct.LazyPtr(a.id.String())
+	return updateOp.UpdateStatus(ctx, status, nil)
+}
+
+// Export maps the GCP object to a Config Connector resource `spec`.
+func (a *SettingsAdapter) Export(ctx context.Context) (*unstructured.Unstructured, error) {
+	if a.actual == nil {
+		return nil, fmt.Errorf("Find() not called")
+	}
+	u := &unstructured.Unstructured{}
+
+	obj := &krm.CCInsightsSetting{}
+	mapCtx := &direct.MapContext{}
+	obj.Spec = direct.ValueOf(CCInsightsSettingSpec_FromProto(mapCtx, a.actual))
+	if mapCtx.Err() != nil {
+		return nil, mapCtx.Err()
+	}
+	uObj, err := runtime.DefaultUnstructuredConverter.ToUnstructured(obj)
+	if err != nil {
+		return nil, err
+	}
+
+	u.Object = uObj
+	u.SetName(a.id.String())
+	u.SetGroupVersionKind(krm.CCInsightsSettingGVK)
+
+	return u, nil
+}
+
+// Delete the resource from GCP service when the corresponding Config Connector resource is deleted.
+func (a *SettingsAdapter) Delete(ctx context.Context, deleteOp *directbase.DeleteOperation) (bool, error) {
+	log := klog.FromContext(ctx)
+	log.V(2).Info("deletion not supported for Settings, removing finalizer without deleting GCP resource", "name", a.id)
+	return true, nil
+}

@@ -214,7 +214,9 @@ func TestCreateNoChangeUpdateDelete(t *testing.T) {
 	t.Parallel()
 	shouldRun := func(fixture resourcefixture.ResourceFixture, mgr manager.Manager) bool {
 		switch fixture.Type {
-		case resourcefixture.IAMExternalOnlyRef, resourcefixture.IAMMemberReferences:
+		// IAM kinds (IAMPolicy, IAMPolicyMember, ...) are not reconciled by the
+		// dynamic controller.
+		case resourcefixture.IAMPolicies:
 			return false
 		}
 

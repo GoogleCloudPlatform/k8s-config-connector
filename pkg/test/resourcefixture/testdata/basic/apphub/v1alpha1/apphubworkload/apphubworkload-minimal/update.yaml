@@ -1,0 +1,11 @@
+apiVersion: apphub.cnrm.cloud.google.com/v1alpha1
+kind: AppHubWorkload
+metadata:
+  name: apphubworkload-minimal-${uniqueId}
+spec:
+  parentRef:
+    name: apphubapplication-${uniqueId}
+  discoveredWorkloadRef:
+    external: projects/${projectId}/locations/us-central1/discoveredWorkloads/apphub-00000000-0000-0000-ad34-35c146a705ca
+  displayName: "Updated Minimal Workload"
+  description: "Updated description for minimal workload"

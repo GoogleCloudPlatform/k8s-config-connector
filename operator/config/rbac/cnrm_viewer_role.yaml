@@ -6,7 +6,6 @@ metadata:
   creationTimestamp: null
   labels:
     cnrm.cloud.google.com/system: "true"
-    rbac.authorization.k8s.io/aggregate-to-view: "true"
   name: cnrm-viewer
 rules:
 - apiGroups:

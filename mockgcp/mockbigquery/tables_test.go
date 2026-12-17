@@ -71,7 +71,7 @@ func TestTablesServer_BigtableOptionsCRUDAndPatch(t *testing.T) {
 			},
 		},
 	}
-	svc := New(env, store)
+	svc := New(env, store).(*MockService)
 	datasets := &datasetsServer{MockService: svc}
 	tables := &tablesServer{MockService: svc}
 

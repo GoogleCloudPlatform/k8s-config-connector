@@ -1,0 +1,38 @@
+apiVersion: networkconnectivity.cnrm.cloud.google.com/v1alpha1
+kind: NetworkConnectivityGroup
+metadata:
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 2
+  labels:
+    cnrm-test: "true"
+  name: networkconnectivitygroup-maximal-${uniqueId}
+  namespace: ${uniqueId}
+spec:
+  autoAccept:
+    autoAcceptProjects:
+    - ${projectId}
+    - project-two-${uniqueId}
+  description: Updated maximal group description
+  labels:
+    env: staging
+    tier: two
+  parentRef:
+    name: networkconnectivityhub-${uniqueId}
+  resourceID: ${groupID}
+status:
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  externalRef: projects/${projectId}/locations/global/hubs/networkconnectivityhub-${uniqueId}/groups/${groupID}
+  observedGeneration: 2
+  observedState:
+    createTime: "1970-01-01T00:00:00Z"
+    routeTable: projects/${projectNumber}/locations/global/hubs/networkconnectivityhub-${uniqueId}/routeTables/${groupID}
+    state: ACTIVE
+    uid: 0123456789abcdef
+    updateTime: "1970-01-01T00:00:00Z"

@@ -1,0 +1,21 @@
+GET https://securityposture.googleapis.com/v1/organizations/${organizationID}/locations/global/postureDeployments/posturedeployment-min-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "categories": [
+    3
+  ],
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "desiredPostureId": "organizations/${organizationID}/locations/global/postures/example-standard",
+  "desiredPostureRevisionId": "337f68a9",
+  "etag": "abcdef0123A=",
+  "name": "organizations/${organizationID}/locations/global/postureDeployments/posturedeployment-min-${uniqueId}",
+  "postureId": "organizations/${organizationID}/locations/global/postures/example-standard",
+  "postureRevisionId": "337f68a9",
+  "state": 4,
+  "targetResource": "projects/${projectNumber}",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}

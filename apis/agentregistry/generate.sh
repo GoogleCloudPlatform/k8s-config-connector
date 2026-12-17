@@ -72,12 +72,6 @@ ${CONTROLLERBUILDER} generate-types \
   --resource AgentRegistrySkill:Skill \
   --prepopulate-resource
 
-${CONTROLLERBUILDER} generate-identity \
-  --proto-source-path ${PROTO_OUT} \
-  --service google.cloud.agentregistry.v1 \
-  --api-version agentregistry.cnrm.cloud.google.com/v1alpha1 \
-  --resource AgentRegistrySkill:Skill
-
 ${CONTROLLERBUILDER} generate-types \
   --proto-source-path ${PROTO_OUT} \
   --service google.cloud.agentregistry.v1 \
@@ -92,12 +86,26 @@ ${CONTROLLERBUILDER} generate-identity \
   --api-version agentregistry.cnrm.cloud.google.com/v1alpha1 \
   --resource AgentRegistrySkillEncryptionSpec:SkillEncryptionSpec
 
+${CONTROLLERBUILDER} generate-types \
+  --proto-source-path ${PROTO_OUT} \
+  --service google.cloud.agentregistry.v1 \
+  --api-version agentregistry.cnrm.cloud.google.com/v1alpha1 \
+  --include-skipped-output \
+  --resource AgentRegistrySkillRevision:SkillRevision \
+  --prepopulate-resource
+
+${CONTROLLERBUILDER} generate-identity \
+  --proto-source-path ${PROTO_OUT} \
+  --service google.cloud.agentregistry.v1 \
+  --api-version agentregistry.cnrm.cloud.google.com/v1alpha1 \
+  --resource AgentRegistrySkillRevision:SkillRevision
+
 ${CONTROLLERBUILDER} generate-mapper \
   --proto-source-path ${PROTO_OUT} \
   --service google.cloud.agentregistry.v1 \
   --api-version agentregistry.cnrm.cloud.google.com/v1alpha1 \
   --include-skipped-output \
-  --skip-proto Skill,ScanningConfig,Frontmatter,ArchiveUploadSource,SkillRevision,ScanResult,GcsSource,Publisher,SkillEncryptionSpec \
+  --skip-proto SkillEncryptionSpec \
   --prepopulate-resource
 
 cd ${REPO_ROOT}

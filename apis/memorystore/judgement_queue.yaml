@@ -43,3 +43,83 @@ entries:
     status: resolved
     resolution: edited
     note: replaced ProjectRef and Location with inlined *parent.ProjectAndLocationRef
+  - kind: MemorystoreAuthToken
+    group: memorystore.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: resolved
+    resolution: edited
+    note: modelled parent as required immutable spec.parentRef (*MemorystoreTokenAuthUserRef); verified types and identity
+  - kind: MemorystoreAuthToken
+    group: memorystore.cnrm.cloud.google.com
+    reason: identity-not-in-cai
+    detail: template "//memorystore.googleapis.com/projects/{project}/locations/{location}/instances/{instance}/tokenAuthUsers/{token_auth_user}/authTokens/{auth_token}" is not listed in docs/ai/metadata/cloudassetinventory_names.jsonl; verify the URL format or add an exception in pkg/gcpurls/registry_test.go
+    status: resolved
+    resolution: accepted
+    note: verified template against proto google.api.resource pattern
+  - kind: MemorystoreAuthToken
+    group: memorystore.cnrm.cloud.google.com
+    reason: identity-root-unknown
+    detail: pattern "projects/{project}/locations/{location}/instances/{instance}/tokenAuthUsers/{token_auth_user}/authTokens/{auth_token}" contains ancestor segment(s) instances/{instance}, tokenAuthUsers/{token_auth_user} with no matching reference or field on MemorystoreAuthTokenSpec
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*MemorystoreTokenAuthUserRef); removed ProjectRef and Location
+  - kind: MemorystoreAuthToken
+    group: memorystore.cnrm.cloud.google.com
+    reason: identity-server-generated-id
+    detail: generated MemorystoreAuthTokenIdentity implements identity.ServerGeneratedIdentity because the Create RPC has no *_id parameter; confirm whether the resource ID is truly server-generated or client-specified in .name
+    status: resolved
+    resolution: accepted
+    note: confirmed server-generated ID; AddAuthTokenRequest takes no auth_token_id parameter and AuthToken.name is server-generated
+  - kind: MemorystoreAuthToken
+    group: memorystore.cnrm.cloud.google.com
+    field: .spec.location
+    reason: location-or-parent-ref
+    detail: the parent is projects/{project}/locations/{location}/instances/{instance}/tokenAuthUsers/{token_auth_user}, which already names the location; a reference to it could replace location and the root reference
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*MemorystoreTokenAuthUserRef); removed ProjectRef and Location
+  - kind: MemorystoreAuthToken
+    group: memorystore.cnrm.cloud.google.com
+    field: .spec.tokenAuthUserRef
+    reason: parent-ref-guessed
+    detail: emitted as a reference to MemorystoreTokenAuthUserRef, read from the tokenAuthUsers segment of projects/{project}/locations/{location}/instances/{instance}/tokenAuthUsers/{token_auth_user}/authTokens/{auth_token}; the field name comes from the pattern rather than the proto, so confirm both the name and the target
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*MemorystoreTokenAuthUserRef); removed ProjectRef and Location
+  - kind: MemorystoreTokenAuthUser
+    group: memorystore.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: resolved
+    resolution: edited
+    note: modelled parent as required immutable spec.parentRef (*refs.MemorystoreInstanceRef); verified types and identity
+  - kind: MemorystoreTokenAuthUser
+    group: memorystore.cnrm.cloud.google.com
+    reason: identity-not-in-cai
+    detail: template "//memorystore.googleapis.com/projects/{project}/locations/{location}/instances/{instance}/tokenAuthUsers/{token_auth_user}" is not listed in docs/ai/metadata/cloudassetinventory_names.jsonl; verify the URL format or add an exception in pkg/gcpurls/registry_test.go
+    status: resolved
+    resolution: accepted
+    note: verified template against proto google.api.resource pattern
+  - kind: MemorystoreTokenAuthUser
+    group: memorystore.cnrm.cloud.google.com
+    reason: identity-root-unknown
+    detail: pattern "projects/{project}/locations/{location}/instances/{instance}/tokenAuthUsers/{token_auth_user}" contains ancestor segment(s) instances/{instance} with no matching reference or field on MemorystoreTokenAuthUserSpec
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*refs.MemorystoreInstanceRef); removed ProjectRef and Location
+  - kind: MemorystoreTokenAuthUser
+    group: memorystore.cnrm.cloud.google.com
+    reason: parent-ref-not-modelled
+    detail: the parent is projects/{project}/locations/{location}/instances/{instance}, and no InstanceRef type exists to point at; add the parent resource first, then model this as a reference
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*refs.MemorystoreInstanceRef); removed ProjectRef and Location
+  - kind: MemorystoreTokenAuthUser
+    group: memorystore.cnrm.cloud.google.com
+    field: .spec.location
+    reason: location-or-parent-ref
+    detail: the parent is projects/{project}/locations/{location}/instances/{instance}, which already names the location; a reference to it could replace location and the root reference
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*refs.MemorystoreInstanceRef); removed ProjectRef and Location

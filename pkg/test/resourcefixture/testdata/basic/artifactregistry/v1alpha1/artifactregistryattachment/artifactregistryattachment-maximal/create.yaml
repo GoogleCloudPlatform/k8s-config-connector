@@ -1,0 +1,15 @@
+apiVersion: artifactregistry.cnrm.cloud.google.com/v1alpha1
+kind: ArtifactRegistryAttachment
+metadata:
+  name: arattachment-maximal-${uniqueId}
+spec:
+  parentRef:
+    external: projects/${projectId}/locations/us-central1/repositories/fleet-packages
+  target: projects/${projectId}/locations/us-central1/repositories/fleet-packages/packages/tempbundle/versions/sha256:8c4abae33225454ce978c63bdd0e29e49bf12d29e0b03760669fcc72977fc152
+  type: application/vnd.spdx+json
+  attachmentNamespace: custom-namespace
+  annotations:
+    purpose: kcc-e2e-testing
+    env: dev
+  files:
+    - projects/${projectId}/locations/us-central1/repositories/fleet-packages/files/sha256:227a13874488f4cda0d3a23b91d0370508dd79a61f8cbe4ea22e30ce949ee9fb

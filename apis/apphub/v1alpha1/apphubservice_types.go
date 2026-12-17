@@ -20,7 +20,7 @@
 package v1alpha1
 
 import (
-	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
+	apphubv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/apphub/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -31,11 +31,10 @@ var AppHubServiceGVK = GroupVersion.WithKind("AppHubService")
 // +kcc:spec:proto=google.cloud.apphub.v1.Service
 // +kcc:required-from-proto
 type AppHubServiceSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
-
-	// The location of this resource.
-	Location *string `json:"location"`
+	// The AppHubApplication that this service belongs to.
+	// +required
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="parentRef is immutable"
+	ParentRef *apphubv1beta1.ApplicationRef `json:"parentRef"`
 
 	// The AppHubService name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
@@ -56,7 +55,8 @@ type AppHubServiceSpec struct {
 	// Required. Immutable. The resource name of the original discovered service.
 	// +kcc:proto:field=google.cloud.apphub.v1.Service.discovered_service
 	// +required
-	DiscoveredService *string `json:"discoveredService,omitempty"`
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="discoveredServiceRef is immutable"
+	DiscoveredServiceRef *DiscoveredServiceRef `json:"discoveredServiceRef"`
 }
 
 // AppHubServiceStatus defines the config connector machine state of AppHubService

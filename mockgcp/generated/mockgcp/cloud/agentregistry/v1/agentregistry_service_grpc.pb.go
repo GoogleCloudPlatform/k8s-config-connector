@@ -61,6 +61,33 @@ type AgentRegistryClient interface {
 	DeleteBinding(ctx context.Context, in *DeleteBindingRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
 	// Fetches available Bindings.
 	FetchAvailableBindings(ctx context.Context, in *FetchAvailableBindingsRequest, opts ...grpc.CallOption) (*FetchAvailableBindingsResponse, error)
+	// Gets the customer-managed encryption key (CMEK) configuration for Skills in
+	// a specific project and location.
+	GetSkillEncryptionSpec(ctx context.Context, in *GetSkillEncryptionSpecRequest, opts ...grpc.CallOption) (*SkillEncryptionSpec, error)
+	// Updates the customer-managed encryption key (CMEK) configuration for Skills
+	// in a specific project and location.
+	UpdateSkillEncryptionSpec(ctx context.Context, in *UpdateSkillEncryptionSpecRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
+	// Creates a Skill resource container, optionally publishing the initial
+	// SkillRevision inline in a single, atomic CRUD roundtrip.
+	CreateSkill(ctx context.Context, in *CreateSkillRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
+	// Fetches the active configuration and metadata of a Skill.
+	GetSkill(ctx context.Context, in *GetSkillRequest, opts ...grpc.CallOption) (*Skill, error)
+	// Updates Skill metadata or overrides active pointers/state using REST
+	// standard PATCH.
+	UpdateSkill(ctx context.Context, in *UpdateSkillRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
+	// Deletes a Skill container along with all its revisions.
+	DeleteSkill(ctx context.Context, in *DeleteSkillRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
+	// Lists logical Skills available in a project.
+	ListSkills(ctx context.Context, in *ListSkillsRequest, opts ...grpc.CallOption) (*ListSkillsResponse, error)
+	// Creates a new immutable revision and triggers validation pipelines.
+	CreateSkillRevision(ctx context.Context, in *CreateSkillRevisionRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
+	// Gets details of a single immutable Revision.
+	GetSkillRevision(ctx context.Context, in *GetSkillRevisionRequest, opts ...grpc.CallOption) (*SkillRevision, error)
+	// Deletes a specific revision (restricted to admins to purge accidentally
+	// committed secrets).
+	DeleteSkillRevision(ctx context.Context, in *DeleteSkillRevisionRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
+	// Lists revisions under a parent skill container.
+	ListSkillRevisions(ctx context.Context, in *ListSkillRevisionsRequest, opts ...grpc.CallOption) (*ListSkillRevisionsResponse, error)
 }
 
 type agentRegistryClient struct {
@@ -242,6 +269,105 @@ func (c *agentRegistryClient) FetchAvailableBindings(ctx context.Context, in *Fe
 	return out, nil
 }
 
+func (c *agentRegistryClient) GetSkillEncryptionSpec(ctx context.Context, in *GetSkillEncryptionSpecRequest, opts ...grpc.CallOption) (*SkillEncryptionSpec, error) {
+	out := new(SkillEncryptionSpec)
+	err := c.cc.Invoke(ctx, "/mockgcp.cloud.agentregistry.v1.AgentRegistry/GetSkillEncryptionSpec", in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *agentRegistryClient) UpdateSkillEncryptionSpec(ctx context.Context, in *UpdateSkillEncryptionSpecRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error) {
+	out := new(longrunningpb.Operation)
+	err := c.cc.Invoke(ctx, "/mockgcp.cloud.agentregistry.v1.AgentRegistry/UpdateSkillEncryptionSpec", in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *agentRegistryClient) CreateSkill(ctx context.Context, in *CreateSkillRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error) {
+	out := new(longrunningpb.Operation)
+	err := c.cc.Invoke(ctx, "/mockgcp.cloud.agentregistry.v1.AgentRegistry/CreateSkill", in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *agentRegistryClient) GetSkill(ctx context.Context, in *GetSkillRequest, opts ...grpc.CallOption) (*Skill, error) {
+	out := new(Skill)
+	err := c.cc.Invoke(ctx, "/mockgcp.cloud.agentregistry.v1.AgentRegistry/GetSkill", in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *agentRegistryClient) UpdateSkill(ctx context.Context, in *UpdateSkillRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error) {
+	out := new(longrunningpb.Operation)
+	err := c.cc.Invoke(ctx, "/mockgcp.cloud.agentregistry.v1.AgentRegistry/UpdateSkill", in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *agentRegistryClient) DeleteSkill(ctx context.Context, in *DeleteSkillRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error) {
+	out := new(longrunningpb.Operation)
+	err := c.cc.Invoke(ctx, "/mockgcp.cloud.agentregistry.v1.AgentRegistry/DeleteSkill", in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *agentRegistryClient) ListSkills(ctx context.Context, in *ListSkillsRequest, opts ...grpc.CallOption) (*ListSkillsResponse, error) {
+	out := new(ListSkillsResponse)
+	err := c.cc.Invoke(ctx, "/mockgcp.cloud.agentregistry.v1.AgentRegistry/ListSkills", in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *agentRegistryClient) CreateSkillRevision(ctx context.Context, in *CreateSkillRevisionRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error) {
+	out := new(longrunningpb.Operation)
+	err := c.cc.Invoke(ctx, "/mockgcp.cloud.agentregistry.v1.AgentRegistry/CreateSkillRevision", in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *agentRegistryClient) GetSkillRevision(ctx context.Context, in *GetSkillRevisionRequest, opts ...grpc.CallOption) (*SkillRevision, error) {
+	out := new(SkillRevision)
+	err := c.cc.Invoke(ctx, "/mockgcp.cloud.agentregistry.v1.AgentRegistry/GetSkillRevision", in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *agentRegistryClient) DeleteSkillRevision(ctx context.Context, in *DeleteSkillRevisionRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error) {
+	out := new(longrunningpb.Operation)
+	err := c.cc.Invoke(ctx, "/mockgcp.cloud.agentregistry.v1.AgentRegistry/DeleteSkillRevision", in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *agentRegistryClient) ListSkillRevisions(ctx context.Context, in *ListSkillRevisionsRequest, opts ...grpc.CallOption) (*ListSkillRevisionsResponse, error) {
+	out := new(ListSkillRevisionsResponse)
+	err := c.cc.Invoke(ctx, "/mockgcp.cloud.agentregistry.v1.AgentRegistry/ListSkillRevisions", in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // AgentRegistryServer is the server API for AgentRegistry service.
 // All implementations must embed UnimplementedAgentRegistryServer
 // for forward compatibility
@@ -284,6 +410,33 @@ type AgentRegistryServer interface {
 	DeleteBinding(context.Context, *DeleteBindingRequest) (*longrunningpb.Operation, error)
 	// Fetches available Bindings.
 	FetchAvailableBindings(context.Context, *FetchAvailableBindingsRequest) (*FetchAvailableBindingsResponse, error)
+	// Gets the customer-managed encryption key (CMEK) configuration for Skills in
+	// a specific project and location.
+	GetSkillEncryptionSpec(context.Context, *GetSkillEncryptionSpecRequest) (*SkillEncryptionSpec, error)
+	// Updates the customer-managed encryption key (CMEK) configuration for Skills
+	// in a specific project and location.
+	UpdateSkillEncryptionSpec(context.Context, *UpdateSkillEncryptionSpecRequest) (*longrunningpb.Operation, error)
+	// Creates a Skill resource container, optionally publishing the initial
+	// SkillRevision inline in a single, atomic CRUD roundtrip.
+	CreateSkill(context.Context, *CreateSkillRequest) (*longrunningpb.Operation, error)
+	// Fetches the active configuration and metadata of a Skill.
+	GetSkill(context.Context, *GetSkillRequest) (*Skill, error)
+	// Updates Skill metadata or overrides active pointers/state using REST
+	// standard PATCH.
+	UpdateSkill(context.Context, *UpdateSkillRequest) (*longrunningpb.Operation, error)
+	// Deletes a Skill container along with all its revisions.
+	DeleteSkill(context.Context, *DeleteSkillRequest) (*longrunningpb.Operation, error)
+	// Lists logical Skills available in a project.
+	ListSkills(context.Context, *ListSkillsRequest) (*ListSkillsResponse, error)
+	// Creates a new immutable revision and triggers validation pipelines.
+	CreateSkillRevision(context.Context, *CreateSkillRevisionRequest) (*longrunningpb.Operation, error)
+	// Gets details of a single immutable Revision.
+	GetSkillRevision(context.Context, *GetSkillRevisionRequest) (*SkillRevision, error)
+	// Deletes a specific revision (restricted to admins to purge accidentally
+	// committed secrets).
+	DeleteSkillRevision(context.Context, *DeleteSkillRevisionRequest) (*longrunningpb.Operation, error)
+	// Lists revisions under a parent skill container.
+	ListSkillRevisions(context.Context, *ListSkillRevisionsRequest) (*ListSkillRevisionsResponse, error)
 	mustEmbedUnimplementedAgentRegistryServer()
 }
 
@@ -347,6 +500,39 @@ func (UnimplementedAgentRegistryServer) DeleteBinding(context.Context, *DeleteBi
 }
 func (UnimplementedAgentRegistryServer) FetchAvailableBindings(context.Context, *FetchAvailableBindingsRequest) (*FetchAvailableBindingsResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method FetchAvailableBindings not implemented")
+}
+func (UnimplementedAgentRegistryServer) GetSkillEncryptionSpec(context.Context, *GetSkillEncryptionSpecRequest) (*SkillEncryptionSpec, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetSkillEncryptionSpec not implemented")
+}
+func (UnimplementedAgentRegistryServer) UpdateSkillEncryptionSpec(context.Context, *UpdateSkillEncryptionSpecRequest) (*longrunningpb.Operation, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method UpdateSkillEncryptionSpec not implemented")
+}
+func (UnimplementedAgentRegistryServer) CreateSkill(context.Context, *CreateSkillRequest) (*longrunningpb.Operation, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method CreateSkill not implemented")
+}
+func (UnimplementedAgentRegistryServer) GetSkill(context.Context, *GetSkillRequest) (*Skill, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetSkill not implemented")
+}
+func (UnimplementedAgentRegistryServer) UpdateSkill(context.Context, *UpdateSkillRequest) (*longrunningpb.Operation, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method UpdateSkill not implemented")
+}
+func (UnimplementedAgentRegistryServer) DeleteSkill(context.Context, *DeleteSkillRequest) (*longrunningpb.Operation, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method DeleteSkill not implemented")
+}
+func (UnimplementedAgentRegistryServer) ListSkills(context.Context, *ListSkillsRequest) (*ListSkillsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ListSkills not implemented")
+}
+func (UnimplementedAgentRegistryServer) CreateSkillRevision(context.Context, *CreateSkillRevisionRequest) (*longrunningpb.Operation, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method CreateSkillRevision not implemented")
+}
+func (UnimplementedAgentRegistryServer) GetSkillRevision(context.Context, *GetSkillRevisionRequest) (*SkillRevision, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetSkillRevision not implemented")
+}
+func (UnimplementedAgentRegistryServer) DeleteSkillRevision(context.Context, *DeleteSkillRevisionRequest) (*longrunningpb.Operation, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method DeleteSkillRevision not implemented")
+}
+func (UnimplementedAgentRegistryServer) ListSkillRevisions(context.Context, *ListSkillRevisionsRequest) (*ListSkillRevisionsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ListSkillRevisions not implemented")
 }
 func (UnimplementedAgentRegistryServer) mustEmbedUnimplementedAgentRegistryServer() {}
 
@@ -703,6 +889,204 @@ func _AgentRegistry_FetchAvailableBindings_Handler(srv interface{}, ctx context.
 	return interceptor(ctx, in, info, handler)
 }
 
+func _AgentRegistry_GetSkillEncryptionSpec_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetSkillEncryptionSpecRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AgentRegistryServer).GetSkillEncryptionSpec(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: "/mockgcp.cloud.agentregistry.v1.AgentRegistry/GetSkillEncryptionSpec",
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AgentRegistryServer).GetSkillEncryptionSpec(ctx, req.(*GetSkillEncryptionSpecRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AgentRegistry_UpdateSkillEncryptionSpec_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateSkillEncryptionSpecRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AgentRegistryServer).UpdateSkillEncryptionSpec(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: "/mockgcp.cloud.agentregistry.v1.AgentRegistry/UpdateSkillEncryptionSpec",
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AgentRegistryServer).UpdateSkillEncryptionSpec(ctx, req.(*UpdateSkillEncryptionSpecRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AgentRegistry_CreateSkill_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateSkillRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AgentRegistryServer).CreateSkill(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: "/mockgcp.cloud.agentregistry.v1.AgentRegistry/CreateSkill",
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AgentRegistryServer).CreateSkill(ctx, req.(*CreateSkillRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AgentRegistry_GetSkill_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetSkillRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AgentRegistryServer).GetSkill(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: "/mockgcp.cloud.agentregistry.v1.AgentRegistry/GetSkill",
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AgentRegistryServer).GetSkill(ctx, req.(*GetSkillRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AgentRegistry_UpdateSkill_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateSkillRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AgentRegistryServer).UpdateSkill(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: "/mockgcp.cloud.agentregistry.v1.AgentRegistry/UpdateSkill",
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AgentRegistryServer).UpdateSkill(ctx, req.(*UpdateSkillRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AgentRegistry_DeleteSkill_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteSkillRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AgentRegistryServer).DeleteSkill(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: "/mockgcp.cloud.agentregistry.v1.AgentRegistry/DeleteSkill",
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AgentRegistryServer).DeleteSkill(ctx, req.(*DeleteSkillRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AgentRegistry_ListSkills_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListSkillsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AgentRegistryServer).ListSkills(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: "/mockgcp.cloud.agentregistry.v1.AgentRegistry/ListSkills",
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AgentRegistryServer).ListSkills(ctx, req.(*ListSkillsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AgentRegistry_CreateSkillRevision_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateSkillRevisionRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AgentRegistryServer).CreateSkillRevision(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: "/mockgcp.cloud.agentregistry.v1.AgentRegistry/CreateSkillRevision",
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AgentRegistryServer).CreateSkillRevision(ctx, req.(*CreateSkillRevisionRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AgentRegistry_GetSkillRevision_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetSkillRevisionRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AgentRegistryServer).GetSkillRevision(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: "/mockgcp.cloud.agentregistry.v1.AgentRegistry/GetSkillRevision",
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AgentRegistryServer).GetSkillRevision(ctx, req.(*GetSkillRevisionRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AgentRegistry_DeleteSkillRevision_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteSkillRevisionRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AgentRegistryServer).DeleteSkillRevision(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: "/mockgcp.cloud.agentregistry.v1.AgentRegistry/DeleteSkillRevision",
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AgentRegistryServer).DeleteSkillRevision(ctx, req.(*DeleteSkillRevisionRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AgentRegistry_ListSkillRevisions_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListSkillRevisionsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AgentRegistryServer).ListSkillRevisions(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: "/mockgcp.cloud.agentregistry.v1.AgentRegistry/ListSkillRevisions",
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AgentRegistryServer).ListSkillRevisions(ctx, req.(*ListSkillRevisionsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // AgentRegistry_ServiceDesc is the grpc.ServiceDesc for AgentRegistry service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -785,6 +1169,50 @@ var AgentRegistry_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "FetchAvailableBindings",
 			Handler:    _AgentRegistry_FetchAvailableBindings_Handler,
+		},
+		{
+			MethodName: "GetSkillEncryptionSpec",
+			Handler:    _AgentRegistry_GetSkillEncryptionSpec_Handler,
+		},
+		{
+			MethodName: "UpdateSkillEncryptionSpec",
+			Handler:    _AgentRegistry_UpdateSkillEncryptionSpec_Handler,
+		},
+		{
+			MethodName: "CreateSkill",
+			Handler:    _AgentRegistry_CreateSkill_Handler,
+		},
+		{
+			MethodName: "GetSkill",
+			Handler:    _AgentRegistry_GetSkill_Handler,
+		},
+		{
+			MethodName: "UpdateSkill",
+			Handler:    _AgentRegistry_UpdateSkill_Handler,
+		},
+		{
+			MethodName: "DeleteSkill",
+			Handler:    _AgentRegistry_DeleteSkill_Handler,
+		},
+		{
+			MethodName: "ListSkills",
+			Handler:    _AgentRegistry_ListSkills_Handler,
+		},
+		{
+			MethodName: "CreateSkillRevision",
+			Handler:    _AgentRegistry_CreateSkillRevision_Handler,
+		},
+		{
+			MethodName: "GetSkillRevision",
+			Handler:    _AgentRegistry_GetSkillRevision_Handler,
+		},
+		{
+			MethodName: "DeleteSkillRevision",
+			Handler:    _AgentRegistry_DeleteSkillRevision_Handler,
+		},
+		{
+			MethodName: "ListSkillRevisions",
+			Handler:    _AgentRegistry_ListSkillRevisions_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

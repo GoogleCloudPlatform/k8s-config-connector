@@ -1,0 +1,35 @@
+apiVersion: backupdr.cnrm.cloud.google.com/v1alpha1
+kind: BackupDRRestoreVerificationPlanAssociation
+metadata:
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 1
+  labels:
+    cnrm-test: "true"
+  name: rvp-assoc-max-${uniqueId}
+  namespace: ${uniqueId}
+spec:
+  description: A maximal test restore verification plan association
+  labels:
+    test-label: label-${uniqueId}
+  parentRef:
+    name: backupdrrestoreverificationplan-max-${uniqueId}
+  resourceType: compute.googleapis.com/Instance
+  restoreTemplateRef:
+    name: backupdrrestoretemplate-max-${uniqueId}
+status:
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  externalRef: projects/${projectId}/locations/us-central1/restoreVerificationPlans/backupdrrestoreverificationplan-max-${uniqueId}/associations/rvp-assoc-max-${uniqueId}
+  observedGeneration: 1
+  observedState:
+    createTime: "1970-01-01T00:00:00Z"
+    state: ACTIVE
+    triggerSummary:
+      nextTriggerTime: "2026-12-11T12:00:00Z"
+    updateTime: "1970-01-01T00:00:00Z"

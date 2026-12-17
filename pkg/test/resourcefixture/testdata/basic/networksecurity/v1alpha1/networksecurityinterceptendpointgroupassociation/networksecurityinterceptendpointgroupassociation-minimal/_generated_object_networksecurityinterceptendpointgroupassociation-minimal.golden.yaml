@@ -11,7 +11,7 @@ metadata:
   namespace: ${uniqueId}
 spec:
   interceptEndpointGroupRef:
-    external: projects/${projectId}/locations/global/interceptEndpointGroups/shared-eg
+    name: intercepteg-min-${uniqueId}
   location: global
   networkRef:
     name: ${networkID}

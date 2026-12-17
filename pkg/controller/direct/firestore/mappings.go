@@ -45,13 +45,18 @@ func Field_TTLConfig_Spec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krm.Fi
 		return nil
 	}
 
-	enabled := direct.ValueOf(in.Enabled)
-	if enabled {
-		return &pb.Field_TtlConfig{}
-	} else {
-		// This is an unusual API: the absence of the TTLConfig indicates that TTL is disabled.
+	// This is an unusual API: the absence of the TTLConfig indicates that TTL is disabled.
+	// Its presence in spec indicates TTL is enabled unless explicitly set to false (enabled: false).
+	if in.Enabled != nil && !*in.Enabled {
 		return nil
 	}
+
+	out := &pb.Field_TtlConfig{}
+	dur := direct.StringDuration_ToProto(mapCtx, in.ExpirationOffset)
+	if dur != nil && (dur.Seconds != 0 || dur.Nanos != 0) {
+		out.ExpirationOffset = dur
+	}
+	return out
 }
 
 func Field_TTLConfig_Spec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Field_TtlConfig) *krm.Field_TTLConfig_Spec {
@@ -60,7 +65,11 @@ func Field_TTLConfig_Spec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.F
 	}
 
 	// The presence of the TTLConfig indicates that TTL is enabled.
-	return &krm.Field_TTLConfig_Spec{
+	out := &krm.Field_TTLConfig_Spec{
 		Enabled: direct.PtrTo(true),
 	}
+	if in.ExpirationOffset != nil && (in.ExpirationOffset.Seconds != 0 || in.ExpirationOffset.Nanos != 0) {
+		out.ExpirationOffset = direct.StringDuration_FromProto(mapCtx, in.ExpirationOffset)
+	}
+	return out
 }

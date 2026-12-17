@@ -48,13 +48,15 @@ ${CONTROLLERBUILDER} generate-types \
   --api-version "logging.cnrm.cloud.google.com/v1alpha1" \
   --prepopulate-resource \
   --resource LoggingLogScope:LogScope \
-  --resource LoggingCMEKSetting:CmekSettings
+  --resource LoggingCMEKSetting:CmekSettings \
+  --resource LoggingSetting:Settings
 
 ${CONTROLLERBUILDER} generate-identity \
   --service google.logging.v2 \
   --api-version "logging.cnrm.cloud.google.com/v1alpha1" \
   --resource LoggingLogScope:LogScope \
-  --resource LoggingCMEKSetting:CmekSettings
+  --resource LoggingCMEKSetting:CmekSettings \
+  --resource LoggingSetting:Settings
 
 ${CONTROLLERBUILDER} generate-mapper \
     --service google.logging.v2 \

@@ -21,6 +21,36 @@
 # file does not have.
 
 entries:
+  - kind: ObservabilityBucket
+    group: observability.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: resolved
+    resolution: edited
+    note: triaged all entries; inlined *parent.ProjectAndLocationRef, converted cmekSettings.kmsKey to kmsKeyRef (*kmsv1beta1.KMSCryptoKeyRef), updated resource-docs link, and verified identity and reference
+  - kind: ObservabilityBucket
+    group: observability.cnrm.cloud.google.com
+    reason: verify-resource-docs-link
+    detail: 'none of these loaded as a page ending in /v1/projects.locations.buckets: https://docs.cloud.google.com/stackdriver/docs/reference/rest/v1/projects.locations.buckets'
+    status: resolved
+    resolution: edited
+    note: updated to valid resource docs url (https://docs.cloud.google.com/stackdriver/docs/reference/observability/api/rest/v1/projects.locations.buckets)
+  - kind: ObservabilityBucket
+    group: observability.cnrm.cloud.google.com
+    field: .spec.cmekSettings.kmsKey
+    reason: possible-reference-by-description
+    detail: the description has the resource-name template "projects/[PROJECT_ID]/locations/[LOCATION]/keyRings/[KEYRING]/cryptoKeys/[KEY]"
+    status: resolved
+    resolution: edited
+    note: converted to kmsKeyRef (*kmsv1beta1.KMSCryptoKeyRef)
+  - kind: ObservabilityBucket
+    group: observability.cnrm.cloud.google.com
+    field: .spec.location
+    reason: location-or-parent-ref
+    detail: parent.ProjectAndLocationRef in apis/common/parent, inlined, could replace projectRef and location; the CRD keeps the same keys
+    status: resolved
+    resolution: edited
+    note: replaced ProjectRef and Location with inlined *parent.ProjectAndLocationRef
   - kind: ObservabilityLink
     group: observability.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
@@ -57,6 +87,80 @@ entries:
     status: resolved
     resolution: edited
     note: removed spec.location and spec.projectRef in favor of spec.parentRef
+  - kind: ObservabilityScope
+    group: observability.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: resolved
+    resolution: edited
+    note: triaged fields; replaced ProjectRef and Location with inlined parent.ProjectAndLocationRef; converted logScope and traceScope to typed references
+  - kind: ObservabilityScope
+    group: observability.cnrm.cloud.google.com
+    reason: verify-resource-docs-link
+    detail: 'none of these loaded as a page ending in /v1/projects.locations.scopes: https://docs.cloud.google.com/stackdriver/docs/reference/rest/v1/projects.locations.scopes'
+    status: resolved
+    resolution: edited
+    note: updated resource docs URL to https://docs.cloud.google.com/stackdriver/docs/reference/observability/api/rest/v1/projects.locations.scopes
+  - kind: ObservabilityScope
+    group: observability.cnrm.cloud.google.com
+    field: .spec.location
+    reason: location-or-parent-ref
+    detail: parent.ProjectAndLocationRef in apis/common/parent, inlined, could replace projectRef and location; the CRD keeps the same keys
+    status: resolved
+    resolution: edited
+    note: replaced ProjectRef and Location with inlined *parent.ProjectAndLocationRef
+  - kind: ObservabilityScope
+    group: observability.cnrm.cloud.google.com
+    field: .spec.logScope
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to * (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: edited
+    note: converted to logScopeRef (*loggingv1alpha1.LoggingLogScopeRef)
+  - kind: ObservabilityScope
+    group: observability.cnrm.cloud.google.com
+    field: .spec.traceScope
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to * (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: edited
+    note: converted to traceScopeRef (*ObservabilityTraceScopeRef)
+  - kind: ObservabilitySetting
+    group: observability.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: resolved
+    resolution: edited
+    note: triaged all queue entries; modeled multi-parent references (projectRef, folderRef, organizationRef) with CEL validation, retained location, converted kmsKeyName to kmsKeyRef (*kmsv1beta1.KMSCryptoKeyRef), removed inapplicable ResourceID, and removed unverified docs link
+  - kind: ObservabilitySetting
+    group: observability.cnrm.cloud.google.com
+    reason: identity-multi-pattern
+    detail: proto message google.cloud.observability.v1.Settings declares 3 resource name patterns (projects/{project}/locations/{location}/settings, organizations/{organization}/locations/{location}/settings, folders/{folder}/locations/{location}/settings); generated identity uses "projects/{project}/locations/{location}/settings" (pass --pattern ObservabilitySetting=<pattern> to override)
+    status: resolved
+    resolution: edited
+    note: modeled optional projectRef, folderRef, and organizationRef on Spec with CEL validation and generated multi-parent identity supporting project, folder, and organization scopes
+  - kind: ObservabilitySetting
+    group: observability.cnrm.cloud.google.com
+    reason: verify-resource-docs-link
+    detail: 'none of these loaded as a page ending in /v1/projects.locations.settings: https://docs.cloud.google.com/stackdriver/docs/reference/rest/v1/projects.locations.settings'
+    status: resolved
+    resolution: edited
+    note: removed unverified resource docs link since no public REST documentation page exists for Observability settings
+  - kind: ObservabilitySetting
+    group: observability.cnrm.cloud.google.com
+    field: .spec.kmsKeyName
+    reason: possible-reference-by-description-loose
+    status: resolved
+    resolution: edited
+    note: converted to kmsKeyRef (*kmsv1beta1.KMSCryptoKeyRef)
+  - kind: ObservabilitySetting
+    group: observability.cnrm.cloud.google.com
+    field: .spec.location
+    reason: location-or-parent-ref
+    detail: parent.ProjectAndLocationRef in apis/common/parent, inlined, could replace projectRef and location; the CRD keeps the same keys
+    status: resolved
+    resolution: accepted
+    note: kept separate location and parent references (projectRef, folderRef, organizationRef) because ObservabilitySetting supports multiple root parent scopes and cannot embed ProjectAndLocationRef
   - kind: ObservabilityTraceScope
     group: observability.cnrm.cloud.google.com
     reason: untriaged-bulk-generation

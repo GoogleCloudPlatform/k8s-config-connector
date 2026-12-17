@@ -309,7 +309,9 @@ func AppHubServiceSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Serv
 	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
 	out.Description = direct.LazyPtr(in.GetDescription())
 	out.Attributes = Attributes_v1alpha1_FromProto(mapCtx, in.GetAttributes())
-	out.DiscoveredService = direct.LazyPtr(in.GetDiscoveredService())
+	if in.GetDiscoveredService() != "" {
+		out.DiscoveredServiceRef = &krmapphubv1alpha1.DiscoveredServiceRef{External: in.GetDiscoveredService()}
+	}
 	return out
 }
 
@@ -322,7 +324,9 @@ func AppHubServiceSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmapphub
 	out.DisplayName = direct.ValueOf(in.DisplayName)
 	out.Description = direct.ValueOf(in.Description)
 	out.Attributes = Attributes_v1alpha1_ToProto(mapCtx, in.Attributes)
-	out.DiscoveredService = direct.ValueOf(in.DiscoveredService)
+	if in.DiscoveredServiceRef != nil {
+		out.DiscoveredService = in.DiscoveredServiceRef.External
+	}
 	return out
 }
 
@@ -364,7 +368,9 @@ func AppHubWorkloadSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Wor
 	// MISSING: Name
 	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
 	out.Description = direct.LazyPtr(in.GetDescription())
-	out.DiscoveredWorkload = direct.LazyPtr(in.GetDiscoveredWorkload())
+	if in.GetDiscoveredWorkload() != "" {
+		out.DiscoveredWorkloadRef = &krmapphubv1alpha1.DiscoveredWorkloadRef{External: in.GetDiscoveredWorkload()}
+	}
 	out.Attributes = Attributes_v1alpha1_FromProto(mapCtx, in.GetAttributes())
 	return out
 }
@@ -377,7 +383,9 @@ func AppHubWorkloadSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmapphu
 	// MISSING: Name
 	out.DisplayName = direct.ValueOf(in.DisplayName)
 	out.Description = direct.ValueOf(in.Description)
-	out.DiscoveredWorkload = direct.ValueOf(in.DiscoveredWorkload)
+	if in.DiscoveredWorkloadRef != nil {
+		out.DiscoveredWorkload = in.DiscoveredWorkloadRef.External
+	}
 	out.Attributes = Attributes_v1alpha1_ToProto(mapCtx, in.Attributes)
 	return out
 }
