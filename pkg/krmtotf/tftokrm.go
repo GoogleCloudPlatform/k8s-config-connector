@@ -799,10 +799,14 @@ func convertTFSetToKCCSet(stateVal, prevSpecVal interface{}, schema *tfschema.Sc
 		retObjList = append(retObjList,
 			convertTFElemToKCCElem(schema.Elem, stateElem, prevElem, rc, prefix, ignoreOutputOnlySpecFields))
 	}
-	// append any new elements in the list to the end
-	for _, newElem := range stateHashMap {
-		retObjList = append(retObjList,
-			convertTFElemToKCCElem(schema.Elem, newElem, nil, rc, prefix, ignoreOutputOnlySpecFields))
+	// append any new elements in the list to the end in deterministic order
+	for _, elem := range list {
+		hash := hashFunc(asHashable(elem, schema.Elem))
+		if newElem, ok := stateHashMap[hash]; ok {
+			retObjList = append(retObjList,
+				convertTFElemToKCCElem(schema.Elem, newElem, nil, rc, prefix, ignoreOutputOnlySpecFields))
+			delete(stateHashMap, hash)
+		}
 	}
 	if len(retObjList) == 0 {
 		return nil

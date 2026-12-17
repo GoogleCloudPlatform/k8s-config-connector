@@ -62,21 +62,16 @@ func validateDefaultTableExpirationMs(v interface{}, k string) (ws []string, err
 	return
 }
 
-// resourceBigqueryDatasetReplicasHash normalizes the 'location' field to lowercase
-// before hashing so case-insensitive BigQuery locations (e.g. "us" vs "US") hash identically.
+// resourceBigqueryDatasetReplicasHash normalizes replica identity by id and lowercase location
+// so elements in config and live state match regardless of computed timestamps or write-only options.
 func resourceBigqueryDatasetReplicasHash(v interface{}) int {
 	m, ok := v.(map[string]interface{})
 	if !ok {
 		return 0
 	}
-	normalized := make(map[string]interface{}, len(m))
-	for k, val := range m {
-		normalized[k] = val
-	}
-	if loc, ok := normalized["location"].(string); ok && loc != "" {
-		normalized["location"] = strings.ToLower(loc)
-	}
-	return schema.HashResource(bigqueryDatasetReplicasSchema())(normalized)
+	id, _ := m["id"].(string)
+	loc, _ := m["location"].(string)
+	return tpgresource.Hashcode(fmt.Sprintf("%s-%s", id, strings.ToLower(loc)))
 }
 
 type bigQueryDatasetReplicaIdentity struct {
@@ -835,6 +830,7 @@ See [Dataset locations](https://cloud.google.com/bigquery/docs/locations) for mo
 			"replica_options": {
 				Type:     schema.TypeList,
 				Optional: true,
+				Computed: true,
 				Description: `Contains modification options for the replica when creating or adding the replica,
 such as setting a Cloud KMS encryption key. These options are write-only in the
 BigQuery API (not populated on 'terraform import' or 'google_bigquery_dataset'
@@ -1021,9 +1017,9 @@ expiration time indicated by this property.`,
 				Optional:    true,
 				Description: `A descriptive name for the dataset`,
 			},
-						"failover_reservation_id": {
+			"failover_reservation_id": {
 				Type:     schema.TypeString,
-				Optional: true,
+				Computed: true,
 				Description: `The failover reservation associated with the dataset, in regionless format.
 For example, '{admin_project}.{failover_reservation}'.
 See [Failover reservations](https://cloud.google.com/bigquery/docs/disaster-recovery-failover#failover_reservations)
@@ -1437,7 +1433,7 @@ func resourceBigQueryDatasetCreate(d *schema.ResourceData, meta interface{}) err
 		}
 	}
 	if d.HasChange("failover_reservation_id") {
-		newFailover, _ := d.GetChange("failover_reservation_id")
+		_, newFailover := d.GetChange("failover_reservation_id")
 		if newFailoverStr, ok := newFailover.(string); ok && newFailoverStr != "" {
 			if err := patchBigQueryDatasetFailoverReservation(d, config, billingProject, userAgent, newFailoverStr, d.Timeout(schema.TimeoutUpdate)); err != nil {
 				return err
@@ -1736,7 +1732,7 @@ func resourceBigQueryDatasetUpdate(d *schema.ResourceData, meta interface{}) err
 		}
 	}
 	if d.HasChange("failover_reservation_id") {
-		newFailover, _ := d.GetChange("failover_reservation_id")
+		_, newFailover := d.GetChange("failover_reservation_id")
 		if newFailoverStr, ok := newFailover.(string); ok && newFailoverStr != "" {
 			if err := patchBigQueryDatasetFailoverReservation(d, config, billingProject, userAgent, newFailoverStr, d.Timeout(schema.TimeoutUpdate)); err != nil {
 				return err

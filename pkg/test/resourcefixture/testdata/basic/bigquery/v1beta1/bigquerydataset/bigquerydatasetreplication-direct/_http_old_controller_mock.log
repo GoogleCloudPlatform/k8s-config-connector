@@ -795,7 +795,8 @@ X-Xss-Protection: 0
 
 ---
 
-GET https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/${datasetID}?alt=json&datasetView=BASIC_REPLICA_METADATA_VIEW&prettyPrint=false
+GET https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/${datasetID}?accessPolicyVersion=3&alt=json&datasetView=BASIC_REPLICA_METADATA_VIEW
+Content-Type: application/json
 
 404 Not Found
 Content-Type: application/json; charset=UTF-8
@@ -824,7 +825,7 @@ X-Xss-Protection: 0
 
 ---
 
-POST https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets?alt=json&prettyPrint=false
+POST https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets?alt=json
 Content-Type: application/json
 
 {
@@ -909,7 +910,6 @@ X-Xss-Protection: 0
   "location": "US",
   "replicas": [
     {
-      "backfillCompletionTime": "2024-04-01T12:34:56.123456Z",
       "creationTime": "2024-04-01T12:34:56.123456Z",
       "id": "us-replica",
       "location": "US",
@@ -918,7 +918,6 @@ X-Xss-Protection: 0
       "replicaState": "PRIMARY"
     },
     {
-      "backfillCompletionTime": "2024-04-01T12:34:56.123456Z",
       "creationTime": "2024-04-01T12:34:56.123456Z",
       "id": "eu-replica",
       "location": "EU",
@@ -931,7 +930,8 @@ X-Xss-Protection: 0
 
 ---
 
-GET https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/${datasetID}?alt=json&datasetView=BASIC_REPLICA_METADATA_VIEW&prettyPrint=false
+GET https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/${datasetID}?accessPolicyVersion=3&alt=json&datasetView=BASIC_REPLICA_METADATA_VIEW
+Content-Type: application/json
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -984,7 +984,6 @@ X-Xss-Protection: 0
   "maxTimeTravelHours": "168",
   "replicas": [
     {
-      "backfillCompletionTime": "2024-04-01T12:34:56.123456Z",
       "creationTime": "2024-04-01T12:34:56.123456Z",
       "id": "us-replica",
       "location": "US",
@@ -993,7 +992,6 @@ X-Xss-Protection: 0
       "replicaState": "PRIMARY"
     },
     {
-      "backfillCompletionTime": "2024-04-01T12:34:56.123456Z",
       "creationTime": "2024-04-01T12:34:56.123456Z",
       "id": "eu-replica",
       "location": "EU",
@@ -1007,23 +1005,43 @@ X-Xss-Protection: 0
 ---
 
 # Phase: UPDATE
-PATCH https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/${datasetID}?alt=json&prettyPrint=false
+PUT https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/${datasetID}?accessPolicyVersion=3&alt=json&datasetView=BASIC_REPLICA_METADATA_VIEW
 Content-Type: application/json
 
 {
+  "access": [
+    {
+      "role": "OWNER",
+      "specialGroup": "projectOwners"
+    },
+    {
+      "role": "OWNER",
+      "userByEmail": "user@google.com"
+    },
+    {
+      "role": "READER",
+      "specialGroup": "projectReaders"
+    },
+    {
+      "role": "WRITER",
+      "specialGroup": "projectWriters"
+    }
+  ],
+  "datasetReference": {
+    "datasetId": "bigquerydatasetcrr${uniqueId}"
+  },
   "defaultEncryptionConfiguration": {
     "kmsKeyName": "projects/${projectId}/locations/us/keyRings/kmskeyring-us-${uniqueId}/cryptoKeys/kmscryptokey-us-${uniqueId}"
   },
   "description": "Cross-region replicated BigQuery dataset updated",
   "friendlyName": "bigquerydataset-replicated-updated",
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "location": "US",
+  "maxTimeTravelHours": "168",
   "replicas": [
-    {
-      "id": "us-replica",
-      "location": "US",
-      "replicaOptions": {
-        "defaultKmsKeyName": "projects/${projectId}/locations/us/keyRings/kmskeyring-us-${uniqueId}/cryptoKeys/kmscryptokey-us-${uniqueId}"
-      }
-    },
     {
       "id": "east4-replica",
       "location": "us-east4",
@@ -1036,6 +1054,13 @@ Content-Type: application/json
       "location": "EU",
       "replicaOptions": {
         "defaultKmsKeyName": "projects/${projectId}/locations/europe/keyRings/kmskeyring-eu-${uniqueId}/cryptoKeys/kmscryptokey-eu-${uniqueId}"
+      }
+    },
+    {
+      "id": "us-replica",
+      "location": "US",
+      "replicaOptions": {
+        "defaultKmsKeyName": "projects/${projectId}/locations/us/keyRings/kmskeyring-us-${uniqueId}/cryptoKeys/kmscryptokey-us-${uniqueId}"
       }
     }
   ]
@@ -1092,7 +1117,6 @@ X-Xss-Protection: 0
   "maxTimeTravelHours": "168",
   "replicas": [
     {
-      "backfillCompletionTime": "2024-04-01T12:34:56.123456Z",
       "creationTime": "2024-04-01T12:34:56.123456Z",
       "id": "us-replica",
       "location": "US",
@@ -1101,17 +1125,15 @@ X-Xss-Protection: 0
       "replicaState": "PRIMARY"
     },
     {
-      "backfillCompletionTime": "2024-04-01T12:34:56.123456Z",
-      "creationTime": "2024-04-01T12:34:56.123456Z",
-      "id": "east4-replica",
-      "location": "us-east4",
-      "replicaState": "SECONDARY"
-    },
-    {
-      "backfillCompletionTime": "2024-04-01T12:34:56.123456Z",
       "creationTime": "2024-04-01T12:34:56.123456Z",
       "id": "eu-replica",
       "location": "EU",
+      "replicaState": "SECONDARY"
+    },
+    {
+      "creationTime": "2024-04-01T12:34:56.123456Z",
+      "id": "east4-replica",
+      "location": "us-east4",
       "replicaState": "SECONDARY"
     }
   ],
@@ -1175,7 +1197,6 @@ X-Xss-Protection: 0
   "maxTimeTravelHours": "168",
   "replicas": [
     {
-      "backfillCompletionTime": "2024-04-01T12:34:56.123456Z",
       "creationTime": "2024-04-01T12:34:56.123456Z",
       "id": "us-replica",
       "location": "US",
@@ -1184,17 +1205,15 @@ X-Xss-Protection: 0
       "replicaState": "PRIMARY"
     },
     {
-      "backfillCompletionTime": "2024-04-01T12:34:56.123456Z",
-      "creationTime": "2024-04-01T12:34:56.123456Z",
-      "id": "east4-replica",
-      "location": "us-east4",
-      "replicaState": "SECONDARY"
-    },
-    {
-      "backfillCompletionTime": "2024-04-01T12:34:56.123456Z",
       "creationTime": "2024-04-01T12:34:56.123456Z",
       "id": "eu-replica",
       "location": "EU",
+      "replicaState": "SECONDARY"
+    },
+    {
+      "creationTime": "2024-04-01T12:34:56.123456Z",
+      "id": "east4-replica",
+      "location": "us-east4",
       "replicaState": "SECONDARY"
     }
   ],
@@ -1205,89 +1224,8 @@ X-Xss-Protection: 0
 ---
 
 # Phase: DELETE
-GET https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/${datasetID}?alt=json&datasetView=BASIC_REPLICA_METADATA_VIEW&prettyPrint=false
-
-200 OK
-Content-Type: application/json; charset=UTF-8
-Server: ESF
-Vary: Origin
-Vary: X-Origin
-Vary: Referer
-X-Content-Type-Options: nosniff
-X-Frame-Options: SAMEORIGIN
-X-Xss-Protection: 0
-
-{
-  "access": [
-    {
-      "role": "OWNER",
-      "specialGroup": "projectOwners"
-    },
-    {
-      "role": "OWNER",
-      "userByEmail": "user@google.com"
-    },
-    {
-      "role": "READER",
-      "specialGroup": "projectReaders"
-    },
-    {
-      "role": "WRITER",
-      "specialGroup": "projectWriters"
-    }
-  ],
-  "creationTime": "123456789",
-  "datasetReference": {
-    "datasetId": "bigquerydatasetcrr${uniqueId}",
-    "projectId": "${projectId}"
-  },
-  "defaultEncryptionConfiguration": {
-    "kmsKeyName": "projects/${projectId}/locations/us/keyRings/kmskeyring-us-${uniqueId}/cryptoKeys/kmscryptokey-us-${uniqueId}"
-  },
-  "description": "Cross-region replicated BigQuery dataset updated",
-  "etag": "abcdef0123A=",
-  "friendlyName": "bigquerydataset-replicated-updated",
-  "id": "000000000000000000000",
-  "kind": "bigquery#dataset",
-  "labels": {
-    "cnrm-test": "true",
-    "managed-by-cnrm": "true"
-  },
-  "lastModifiedTime": "123456789",
-  "location": "US",
-  "maxTimeTravelHours": "168",
-  "replicas": [
-    {
-      "backfillCompletionTime": "2024-04-01T12:34:56.123456Z",
-      "creationTime": "2024-04-01T12:34:56.123456Z",
-      "id": "us-replica",
-      "location": "US",
-      "primaryAssignmentCompletionTime": "2024-04-01T12:34:56.123456Z",
-      "primaryAssignmentTime": "2024-04-01T12:34:56.123456Z",
-      "replicaState": "PRIMARY"
-    },
-    {
-      "backfillCompletionTime": "2024-04-01T12:34:56.123456Z",
-      "creationTime": "2024-04-01T12:34:56.123456Z",
-      "id": "east4-replica",
-      "location": "us-east4",
-      "replicaState": "SECONDARY"
-    },
-    {
-      "backfillCompletionTime": "2024-04-01T12:34:56.123456Z",
-      "creationTime": "2024-04-01T12:34:56.123456Z",
-      "id": "eu-replica",
-      "location": "EU",
-      "replicaState": "SECONDARY"
-    }
-  ],
-  "selfLink": "https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/bigquerydatasetcrr${uniqueId}",
-  "type": "DEFAULT"
-}
-
----
-
-GET https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/${datasetID}/tables?alt=json&maxResults=1&prettyPrint=false
+GET https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/${datasetID}/tables?alt=json&maxResults=1
+Content-Type: application/json
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -1307,7 +1245,8 @@ X-Xss-Protection: 0
 
 ---
 
-GET https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/${datasetID}/routines?alt=json&maxResults=1&prettyPrint=false
+GET https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/${datasetID}/routines?alt=json&maxResults=1
+Content-Type: application/json
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -1323,7 +1262,8 @@ X-Xss-Protection: 0
 
 ---
 
-GET https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/${datasetID}/models?alt=json&maxResults=1&prettyPrint=false
+GET https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/${datasetID}/models?alt=json&maxResults=1
+Content-Type: application/json
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -1339,7 +1279,7 @@ X-Xss-Protection: 0
 
 ---
 
-PATCH https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/${datasetID}?alt=json&prettyPrint=false
+PATCH https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/${datasetID}?accessPolicyVersion=3&alt=json
 Content-Type: application/json
 
 {
@@ -1402,7 +1342,6 @@ X-Xss-Protection: 0
   "maxTimeTravelHours": "168",
   "replicas": [
     {
-      "backfillCompletionTime": "2024-04-01T12:34:56.123456Z",
       "creationTime": "2024-04-01T12:34:56.123456Z",
       "id": "us-replica",
       "location": "US",
@@ -1417,7 +1356,8 @@ X-Xss-Protection: 0
 
 ---
 
-DELETE https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/${datasetID}?alt=json&deleteContents=false&prettyPrint=false
+DELETE https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/${datasetID}?alt=json&deleteContents=false
+Content-Type: application/json
 
 204 No Content
 Content-Type: application/json; charset=UTF-8

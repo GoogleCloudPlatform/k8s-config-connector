@@ -907,7 +907,6 @@ X-Xss-Protection: 0
   "location": "US",
   "replicas": [
     {
-      "backfillCompletionTime": "2024-04-01T12:34:56.123456Z",
       "creationTime": "2024-04-01T12:34:56.123456Z",
       "id": "us-replica",
       "location": "US",
@@ -919,7 +918,7 @@ X-Xss-Protection: 0
       "creationTime": "2024-04-01T12:34:56.123456Z",
       "id": "eu-replica",
       "location": "EU",
-      "replicaState": "BACKFILLING"
+      "replicaState": "SECONDARY"
     }
   ],
   "selfLink": "https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/bigquerydatasetcrr${uniqueId}",
@@ -981,7 +980,6 @@ X-Xss-Protection: 0
   "maxTimeTravelHours": "168",
   "replicas": [
     {
-      "backfillCompletionTime": "2024-04-01T12:34:56.123456Z",
       "creationTime": "2024-04-01T12:34:56.123456Z",
       "id": "us-replica",
       "location": "US",
@@ -990,81 +988,6 @@ X-Xss-Protection: 0
       "replicaState": "PRIMARY"
     },
     {
-      "creationTime": "2024-04-01T12:34:56.123456Z",
-      "id": "eu-replica",
-      "location": "EU",
-      "replicaState": "BACKFILLING"
-    }
-  ],
-  "selfLink": "https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/bigquerydatasetcrr${uniqueId}",
-  "type": "DEFAULT"
-}
-
----
-
-GET https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/${datasetID}?alt=json&datasetView=BASIC_REPLICA_METADATA_VIEW&prettyPrint=false
-
-200 OK
-Content-Type: application/json; charset=UTF-8
-Server: ESF
-Vary: Origin
-Vary: X-Origin
-Vary: Referer
-X-Content-Type-Options: nosniff
-X-Frame-Options: SAMEORIGIN
-X-Xss-Protection: 0
-
-{
-  "access": [
-    {
-      "role": "OWNER",
-      "specialGroup": "projectOwners"
-    },
-    {
-      "role": "OWNER",
-      "userByEmail": "user@google.com"
-    },
-    {
-      "role": "READER",
-      "specialGroup": "projectReaders"
-    },
-    {
-      "role": "WRITER",
-      "specialGroup": "projectWriters"
-    }
-  ],
-  "creationTime": "123456789",
-  "datasetReference": {
-    "datasetId": "bigquerydatasetcrr${uniqueId}",
-    "projectId": "${projectId}"
-  },
-  "defaultEncryptionConfiguration": {
-    "kmsKeyName": "projects/${projectId}/locations/us/keyRings/kmskeyring-us-${uniqueId}/cryptoKeys/kmscryptokey-us-${uniqueId}"
-  },
-  "description": "Cross-region replicated BigQuery dataset",
-  "etag": "abcdef0123A=",
-  "friendlyName": "bigquerydataset-replicated",
-  "id": "000000000000000000000",
-  "kind": "bigquery#dataset",
-  "labels": {
-    "cnrm-test": "true",
-    "managed-by-cnrm": "true"
-  },
-  "lastModifiedTime": "123456789",
-  "location": "US",
-  "maxTimeTravelHours": "168",
-  "replicas": [
-    {
-      "backfillCompletionTime": "2024-04-01T12:34:56.123456Z",
-      "creationTime": "2024-04-01T12:34:56.123456Z",
-      "id": "us-replica",
-      "location": "US",
-      "primaryAssignmentCompletionTime": "2024-04-01T12:34:56.123456Z",
-      "primaryAssignmentTime": "2024-04-01T12:34:56.123456Z",
-      "replicaState": "PRIMARY"
-    },
-    {
-      "backfillCompletionTime": "2024-04-01T12:34:56.123456Z",
       "creationTime": "2024-04-01T12:34:56.123456Z",
       "id": "eu-replica",
       "location": "EU",
@@ -1163,7 +1086,6 @@ X-Xss-Protection: 0
   "maxTimeTravelHours": "168",
   "replicas": [
     {
-      "backfillCompletionTime": "2024-04-01T12:34:56.123456Z",
       "creationTime": "2024-04-01T12:34:56.123456Z",
       "id": "us-replica",
       "location": "US",
@@ -1172,7 +1094,6 @@ X-Xss-Protection: 0
       "replicaState": "PRIMARY"
     },
     {
-      "backfillCompletionTime": "2024-04-01T12:34:56.123456Z",
       "creationTime": "2024-04-01T12:34:56.123456Z",
       "id": "eu-replica",
       "location": "EU",
@@ -1182,7 +1103,7 @@ X-Xss-Protection: 0
       "creationTime": "2024-04-01T12:34:56.123456Z",
       "id": "east4-replica",
       "location": "us-east4",
-      "replicaState": "BACKFILLING"
+      "replicaState": "SECONDARY"
     }
   ],
   "selfLink": "https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/bigquerydatasetcrr${uniqueId}",
@@ -1244,7 +1165,6 @@ X-Xss-Protection: 0
   "maxTimeTravelHours": "168",
   "replicas": [
     {
-      "backfillCompletionTime": "2024-04-01T12:34:56.123456Z",
       "creationTime": "2024-04-01T12:34:56.123456Z",
       "id": "us-replica",
       "location": "US",
@@ -1253,95 +1173,12 @@ X-Xss-Protection: 0
       "replicaState": "PRIMARY"
     },
     {
-      "backfillCompletionTime": "2024-04-01T12:34:56.123456Z",
       "creationTime": "2024-04-01T12:34:56.123456Z",
       "id": "eu-replica",
       "location": "EU",
       "replicaState": "SECONDARY"
     },
     {
-      "creationTime": "2024-04-01T12:34:56.123456Z",
-      "id": "east4-replica",
-      "location": "us-east4",
-      "replicaState": "BACKFILLING"
-    }
-  ],
-  "selfLink": "https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/bigquerydatasetcrr${uniqueId}",
-  "type": "DEFAULT"
-}
-
----
-
-GET https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/${datasetID}?alt=json&datasetView=BASIC_REPLICA_METADATA_VIEW&prettyPrint=false
-
-200 OK
-Content-Type: application/json; charset=UTF-8
-Server: ESF
-Vary: Origin
-Vary: X-Origin
-Vary: Referer
-X-Content-Type-Options: nosniff
-X-Frame-Options: SAMEORIGIN
-X-Xss-Protection: 0
-
-{
-  "access": [
-    {
-      "role": "OWNER",
-      "specialGroup": "projectOwners"
-    },
-    {
-      "role": "OWNER",
-      "userByEmail": "user@google.com"
-    },
-    {
-      "role": "READER",
-      "specialGroup": "projectReaders"
-    },
-    {
-      "role": "WRITER",
-      "specialGroup": "projectWriters"
-    }
-  ],
-  "creationTime": "123456789",
-  "datasetReference": {
-    "datasetId": "bigquerydatasetcrr${uniqueId}",
-    "projectId": "${projectId}"
-  },
-  "defaultEncryptionConfiguration": {
-    "kmsKeyName": "projects/${projectId}/locations/us/keyRings/kmskeyring-us-${uniqueId}/cryptoKeys/kmscryptokey-us-${uniqueId}"
-  },
-  "description": "Cross-region replicated BigQuery dataset updated",
-  "etag": "abcdef0123A=",
-  "friendlyName": "bigquerydataset-replicated-updated",
-  "id": "000000000000000000000",
-  "kind": "bigquery#dataset",
-  "labels": {
-    "cnrm-test": "true",
-    "managed-by-cnrm": "true"
-  },
-  "lastModifiedTime": "123456789",
-  "location": "US",
-  "maxTimeTravelHours": "168",
-  "replicas": [
-    {
-      "backfillCompletionTime": "2024-04-01T12:34:56.123456Z",
-      "creationTime": "2024-04-01T12:34:56.123456Z",
-      "id": "us-replica",
-      "location": "US",
-      "primaryAssignmentCompletionTime": "2024-04-01T12:34:56.123456Z",
-      "primaryAssignmentTime": "2024-04-01T12:34:56.123456Z",
-      "replicaState": "PRIMARY"
-    },
-    {
-      "backfillCompletionTime": "2024-04-01T12:34:56.123456Z",
-      "creationTime": "2024-04-01T12:34:56.123456Z",
-      "id": "eu-replica",
-      "location": "EU",
-      "replicaState": "SECONDARY"
-    },
-    {
-      "backfillCompletionTime": "2024-04-01T12:34:56.123456Z",
       "creationTime": "2024-04-01T12:34:56.123456Z",
       "id": "east4-replica",
       "location": "us-east4",
@@ -1408,7 +1245,6 @@ X-Xss-Protection: 0
   "maxTimeTravelHours": "168",
   "replicas": [
     {
-      "backfillCompletionTime": "2024-04-01T12:34:56.123456Z",
       "creationTime": "2024-04-01T12:34:56.123456Z",
       "id": "us-replica",
       "location": "US",
@@ -1417,14 +1253,12 @@ X-Xss-Protection: 0
       "replicaState": "PRIMARY"
     },
     {
-      "backfillCompletionTime": "2024-04-01T12:34:56.123456Z",
       "creationTime": "2024-04-01T12:34:56.123456Z",
       "id": "eu-replica",
       "location": "EU",
       "replicaState": "SECONDARY"
     },
     {
-      "backfillCompletionTime": "2024-04-01T12:34:56.123456Z",
       "creationTime": "2024-04-01T12:34:56.123456Z",
       "id": "east4-replica",
       "location": "us-east4",
@@ -1491,7 +1325,6 @@ X-Xss-Protection: 0
   "maxTimeTravelHours": "168",
   "replicas": [
     {
-      "backfillCompletionTime": "2024-04-01T12:34:56.123456Z",
       "creationTime": "2024-04-01T12:34:56.123456Z",
       "id": "us-replica",
       "location": "US",
@@ -1500,14 +1333,12 @@ X-Xss-Protection: 0
       "replicaState": "PRIMARY"
     },
     {
-      "backfillCompletionTime": "2024-04-01T12:34:56.123456Z",
       "creationTime": "2024-04-01T12:34:56.123456Z",
       "id": "eu-replica",
       "location": "EU",
       "replicaState": "SECONDARY"
     },
     {
-      "backfillCompletionTime": "2024-04-01T12:34:56.123456Z",
       "creationTime": "2024-04-01T12:34:56.123456Z",
       "id": "east4-replica",
       "location": "us-east4",
@@ -1635,7 +1466,6 @@ X-Xss-Protection: 0
   "maxTimeTravelHours": "168",
   "replicas": [
     {
-      "backfillCompletionTime": "2024-04-01T12:34:56.123456Z",
       "creationTime": "2024-04-01T12:34:56.123456Z",
       "id": "us-replica",
       "location": "US",

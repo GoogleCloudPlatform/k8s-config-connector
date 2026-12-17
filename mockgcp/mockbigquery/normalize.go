@@ -23,19 +23,16 @@ import (
 var _ mockgcpregistry.SupportsNormalization = &MockService{}
 
 func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.NormalizingVisitor) {
+	if !strings.Contains(url, "bigquery.googleapis.com") {
+		return
+	}
+
 	// BigQuery Dataset Replica KRM ObservedState timestamps.
 	replacements.ReplacePath(".status.observedState.replicas[].creationTime", mockgcpregistry.PlaceholderTime)
 	replacements.ReplacePath(".status.observedState.replicas[].backfillCompletionTime", mockgcpregistry.PlaceholderTime)
 	replacements.ReplacePath(".status.observedState.replicas[].primaryAssignmentTime", mockgcpregistry.PlaceholderTime)
 	replacements.ReplacePath(".status.observedState.replicas[].primaryAssignmentCompletionTime", mockgcpregistry.PlaceholderTime)
-	replacements.ReplacePath(".spec.replicas[].creationTime", mockgcpregistry.PlaceholderTime)
-	replacements.ReplacePath(".spec.replicas[].backfillCompletionTime", mockgcpregistry.PlaceholderTime)
-	replacements.ReplacePath(".spec.replicas[].primaryAssignmentTime", mockgcpregistry.PlaceholderTime)
-	replacements.ReplacePath(".spec.replicas[].primaryAssignmentCompletionTime", mockgcpregistry.PlaceholderTime)
 
-	if !strings.Contains(url, "bigquery.googleapis.com") {
-		return
-	}
 	replacements.ReplacePath(".policyMember.iamPolicyUidPrincipal", "principal://bigquery.googleapis.com/projects/${projectNumber}/locations/us-central1/tables/${uniqueId}")
 	replacements.ReplacePath(".statistics.creationTime", "123456789")
 	replacements.ReplacePath(".statistics.startTime", "123456789")
@@ -48,6 +45,21 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 	replacements.ReplacePath(".replicas[].backfillCompletionTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".replicas[].primaryAssignmentTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".replicas[].primaryAssignmentCompletionTime", mockgcpregistry.PlaceholderTimestamp)
+
+	// BigQuery Dataset: backfillCompletionTime and intermediate BACKFILLING state on replicas are timing-dependent fields updated asynchronously by BigQuery
+	replacements.RemovePath(".replicas[].backfillCompletionTime")
+	replacements.TransformObject("", func(m map[string]any) {
+		if reps, ok := m["replicas"].([]any); ok {
+			for _, rep := range reps {
+				if rm, ok := rep.(map[string]any); ok {
+					delete(rm, "backfillCompletionTime")
+					if rm["replicaState"] == "BACKFILLING" {
+						rm["replicaState"] = "SECONDARY"
+					}
+				}
+			}
+		}
+	})
 }
 
 func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcpregistry.NormalizingVisitor) {

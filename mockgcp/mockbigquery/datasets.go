@@ -459,7 +459,15 @@ func sortReplicas(replicas []*pb.Replica) {
 		if iPrimary != jPrimary {
 			return iPrimary
 		}
-		return false
+		if li.GetCreationTime() != nil && lj.GetCreationTime() != nil {
+			if li.GetCreationTime().AsTime().Before(lj.GetCreationTime().AsTime()) {
+				return true
+			}
+			if li.GetCreationTime().AsTime().After(lj.GetCreationTime().AsTime()) {
+				return false
+			}
+		}
+		return li.GetId() < lj.GetId()
 	})
 }
 

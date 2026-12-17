@@ -16,8 +16,6 @@ apiVersion: bigquery.cnrm.cloud.google.com/v1beta1
 kind: BigQueryDataset
 metadata:
   name: bigquerydatasetcrr${uniqueId}
-  annotations:
-    alpha.cnrm.cloud.google.com/reconciler: "direct"
 spec:
   description: "Cross-region replicated BigQuery dataset updated"
   friendlyName: bigquerydataset-replicated-updated

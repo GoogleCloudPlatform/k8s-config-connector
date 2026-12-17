@@ -444,6 +444,56 @@ func TestConvertTFObjToKCCObj(t *testing.T) {
 			},
 		},
 		{
+			name: "primitive set ordering is deterministic when prevSpec is nil",
+			state: map[string]interface{}{
+				"primitive_set_key": []interface{}{
+					"d",
+					"b",
+					"a",
+					"c",
+				},
+			},
+			prevSpec: nil,
+			expected: map[string]interface{}{
+				"primitiveSetKey": []interface{}{
+					"d",
+					"b",
+					"a",
+					"c",
+				},
+			},
+		},
+		{
+			name: "object set ordering is deterministic when prevSpec is nil",
+			state: map[string]interface{}{
+				"object_set_key": []interface{}{
+					map[string]interface{}{
+						"index": float64(1),
+					},
+					map[string]interface{}{
+						"index": float64(2),
+					},
+					map[string]interface{}{
+						"index": float64(3),
+					},
+				},
+			},
+			prevSpec: nil,
+			expected: map[string]interface{}{
+				"objectSetKey": []interface{}{
+					map[string]interface{}{
+						"index": float64(1),
+					},
+					map[string]interface{}{
+						"index": float64(2),
+					},
+					map[string]interface{}{
+						"index": float64(3),
+					},
+				},
+			},
+		},
+		{
 			name: "defaulting is applied to the correct object in the set",
 			state: map[string]interface{}{
 				"object_set_key": []interface{}{

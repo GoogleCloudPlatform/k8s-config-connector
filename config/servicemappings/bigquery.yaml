@@ -40,6 +40,8 @@ spec:
           key: projectRef
       directives:
         - delete_contents_on_destroy
+      ignoredFields:
+        - failover_reservation_id
       ignoredOutputOnlySpecFields:
         - replicas.replica_state
         - replicas.creation_time

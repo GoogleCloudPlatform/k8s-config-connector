@@ -2,17 +2,17 @@
 
 - **Primary Resource:** `BigQueryDataset` (`bigquery.cnrm.cloud.google.com/v1beta1`)
 - **Resource Name:** `bigquerydatasetcrr${uniqueId}`
-- **Source Log:** `_http.log` (60 total HTTP entries, 46 dependency entries)
+- **Source Log:** `_http.log` (58 total HTTP entries, 46 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:71a36216044d10c2`
+- **Integrity Hash:** `sha256:f49e9ae23704661d`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
 | Field | Change (`create` -> `update`) | Sent in Update? | Final GCP State |
 | :--- | :--- | :--- | :--- |
-| `spec.description` | **from:** `"Cross-region replicated BigQuery dataset"`<br>**to:** `"Cross-region replicated BigQuery dataset updated"` | Yes (#33 `PATCH`) | Yes |
-| `spec.friendlyName` | **from:** `"bigquerydataset-replicated"`<br>**to:** `"bigquerydataset-replicated-updated"` | Yes (#33 `PATCH`) | Yes |
-| `spec.replicas` | **from:** `[{"id": "us-replica", "location": "US", "replicaOptions": {"d...`<br>**to:** `[{"id": "us-replica", "location": "US", "replicaOptions": {"d...` | Yes (#33 `PATCH`) | Yes |
+| `spec.description` | **from:** `"Cross-region replicated BigQuery dataset"`<br>**to:** `"Cross-region replicated BigQuery dataset updated"` | Yes (#32 `PATCH`) | Yes |
+| `spec.friendlyName` | **from:** `"bigquerydataset-replicated"`<br>**to:** `"bigquerydataset-replicated-updated"` | Yes (#32 `PATCH`) | Yes |
+| `spec.replicas` | **from:** `[{"id": "us-replica", "location": "US", "replicaOptions": {"d...`<br>**to:** `[{"id": "us-replica", "location": "US", "replicaOptions": {"d...` | Yes (#32 `PATCH`) | Yes |
 
 ## Dependency Traffic Summary
 
@@ -29,17 +29,15 @@
 | 29 | `CREATE` | `GET` `404` | `.../datasets/${datasetID}`<br>`?datasetView=BASIC_REPLICA_METADATA_VIEW` | Pre-create existence check |
 | 30 | `CREATE` | `POST` `200` | `.../datasets` | Created resource |
 | 31 | `CREATE` | `GET` `200` | `.../datasets/${datasetID}`<br>`?datasetView=BASIC_REPLICA_METADATA_VIEW` | Post-create read (matches `create.yaml`) |
-| 32 | `CREATE` | `GET` `200` | `.../datasets/${datasetID}`<br>`?datasetView=BASIC_REPLICA_METADATA_VIEW` | Post-create read (matches `create.yaml`) |
-| 33 | `UPDATE` | `PATCH` `200` | `.../datasets/${datasetID}` | Updated resource (`PATCH`) |
-| 34 | `UPDATE` | `GET` `200` | `.../datasets/${datasetID}`<br>`?datasetView=BASIC_REPLICA_METADATA_VIEW` | Post-update read (matches `update.yaml`) |
-| 35 | `UPDATE` | `GET` `200` | `.../datasets/${datasetID}`<br>`?datasetView=BASIC_REPLICA_METADATA_VIEW` | Post-update read (matches `update.yaml`) |
-| 36 | `UPDATE` | `GET` `200` | `.../datasets/${datasetID}`<br>`?accessPolicyVersion=3&datasetView=BASIC_REPLICA_METADATA_VIEW` | Post-update read (matches `update.yaml`) |
-| 37 | `DELETE` | `GET` `200` | `.../datasets/${datasetID}`<br>`?datasetView=BASIC_REPLICA_METADATA_VIEW` | Pre-delete read |
-| 38 | `DELETE` | `GET` `200` | `.../datasets/${datasetID}/tables`<br>`?maxResults=1` | Pre-delete read |
-| 39 | `DELETE` | `GET` `200` | `.../datasets/${datasetID}/routines`<br>`?maxResults=1` | Pre-delete read |
-| 40 | `DELETE` | `GET` `200` | `.../datasets/${datasetID}/models`<br>`?maxResults=1` | Pre-delete read |
-| 41 | `DELETE` | `PATCH` `200` | `.../datasets/${datasetID}` | Teardown (`PATCH`) |
-| 42 | `DELETE` | `DELETE` `204` | `.../datasets/${datasetID}`<br>`?deleteContents=false` | Deleted resource |
+| 32 | `UPDATE` | `PATCH` `200` | `.../datasets/${datasetID}` | Updated resource (`PATCH`) |
+| 33 | `UPDATE` | `GET` `200` | `.../datasets/${datasetID}`<br>`?datasetView=BASIC_REPLICA_METADATA_VIEW` | Post-update read (matches `update.yaml`) |
+| 34 | `UPDATE` | `GET` `200` | `.../datasets/${datasetID}`<br>`?accessPolicyVersion=3&datasetView=BASIC_REPLICA_METADATA_VIEW` | Post-update read (matches `update.yaml`) |
+| 35 | `DELETE` | `GET` `200` | `.../datasets/${datasetID}`<br>`?datasetView=BASIC_REPLICA_METADATA_VIEW` | Pre-delete read |
+| 36 | `DELETE` | `GET` `200` | `.../datasets/${datasetID}/tables`<br>`?maxResults=1` | Pre-delete read |
+| 37 | `DELETE` | `GET` `200` | `.../datasets/${datasetID}/routines`<br>`?maxResults=1` | Pre-delete read |
+| 38 | `DELETE` | `GET` `200` | `.../datasets/${datasetID}/models`<br>`?maxResults=1` | Pre-delete read |
+| 39 | `DELETE` | `PATCH` `200` | `.../datasets/${datasetID}` | Teardown (`PATCH`) |
+| 40 | `DELETE` | `DELETE` `204` | `.../datasets/${datasetID}`<br>`?deleteContents=false` | Deleted resource |
 
 ## 3. Automated Validation Checks
 

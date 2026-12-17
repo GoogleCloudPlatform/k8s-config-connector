@@ -43,10 +43,20 @@ import (
 const targetURLHeader = "X-Compat-Target-URL"
 
 func main() {
-	kubeconfigPath := flag.String("kubeconfig", "", "optional kubeconfig path for MockGCP services that read Kubernetes objects")
+	var kubeconfigFlag *string
+	if flag.CommandLine.Lookup("kubeconfig") == nil {
+		kubeconfigFlag = flag.String("kubeconfig", "", "optional kubeconfig path for MockGCP services that read Kubernetes objects")
+	}
 	envOutPath := flag.String("env-out", "", "path to write MockGCP connection env vars (required)")
 	readyFile := flag.String("ready-file", "", "optional path written once MockGCP server is ready")
 	flag.Parse()
+
+	var kubeconfigPath string
+	if kubeconfigFlag != nil {
+		kubeconfigPath = *kubeconfigFlag
+	} else if f := flag.CommandLine.Lookup("kubeconfig"); f != nil {
+		kubeconfigPath = f.Value.String()
+	}
 
 	if *envOutPath == "" {
 		log.Fatal("--env-out is required")
@@ -58,10 +68,10 @@ func main() {
 	defer cancel()
 
 	var k8sClient client.Client
-	if *kubeconfigPath != "" {
-		restCfg, err := clientcmd.BuildConfigFromFlags("", *kubeconfigPath)
+	if kubeconfigPath != "" {
+		restCfg, err := clientcmd.BuildConfigFromFlags("", kubeconfigPath)
 		if err != nil {
-			stdlog.Fatalf("loading kubeconfig %s: %v", *kubeconfigPath, err)
+			stdlog.Fatalf("loading kubeconfig %s: %v", kubeconfigPath, err)
 		}
 		k8sClient, err = client.New(restCfg, client.Options{})
 		if err != nil {
