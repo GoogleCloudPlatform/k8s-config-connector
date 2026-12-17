@@ -221,7 +221,11 @@ WANT_TARGET_RESOURCE="$(jq -r '.spec.targetResource // empty' "${SNAP}")"
 mv_expect_jq create "cloud targetResource matches spec" \
   "${CLOUD_CREATE}" '.targetResource' "${WANT_TARGET_RESOURCE}"
 
-WANT_POSTURE_ID="organizations/${TEST_ORG_ID}/locations/${LOCATION}/postures/${POSTURE_ID}"
+WANT_POSTURE_ID="$(jq -r '.spec.postureRef.external // empty' "${SNAP}")"
+if [[ -z "${WANT_POSTURE_ID}" ]]; then
+  P_NAME="$(jq -r '.spec.postureRef.name // empty' "${SNAP}")"
+  WANT_POSTURE_ID="organizations/${TEST_ORG_ID}/locations/${LOCATION}/postures/${P_NAME}"
+fi
 mv_expect_jq create "cloud postureID matches spec postureRef" \
   "${CLOUD_CREATE}" '.postureId' "${WANT_POSTURE_ID}"
 
