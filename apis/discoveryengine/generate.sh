@@ -55,7 +55,6 @@ ${CONTROLLERBUILDER} generate-types \
   --resource DiscoveryEngineControl:Control \
   --resource DiscoveryEngineDataStore:DataStore \
   --resource DiscoveryEngineEngine:Engine \
-  --resource DiscoveryEngineIdentityMappingStore:IdentityMappingStore \
   --resource DiscoveryEngineDataStoreTargetSite:TargetSite \
   --resource DiscoveryEngineConversation:Conversation \
   --resource DiscoveryEngineSession:Session \
@@ -84,7 +83,8 @@ ${CONTROLLERBUILDER} generate-types \
   --resource DiscoveryEngineACLConfig:AclConfig \
   --resource DiscoveryEngineAssistant:Assistant \
   --resource DiscoveryEngineCMEKConfig:CmekConfig \
-  --resource DiscoveryEngineDataConnector:DataConnector
+  --resource DiscoveryEngineDataConnector:DataConnector \
+  --resource DiscoveryEngineIdentityMappingStore:IdentityMappingStore
 
 ${CONTROLLERBUILDER} generate-identity \
   --proto-source-path ${NEW_PROTO_OUT} \
@@ -96,6 +96,7 @@ ${CONTROLLERBUILDER} generate-identity \
   --resource DiscoveryEngineAssistant:Assistant \
   --resource DiscoveryEngineCMEKConfig:CmekConfig \
   --resource DiscoveryEngineDataConnector:DataConnector \
+  --resource DiscoveryEngineIdentityMappingStore:IdentityMappingStore \
   --pattern DiscoveryEngineWidgetConfig="projects/{project}/locations/{location}/collections/{collection}/dataStores/{dataStore}/widgetConfigs/{widgetConfig}" \
   --pattern DiscoveryEngineCMEKConfig="projects/{project}/locations/{location}/cmekConfigs/{cmek_config}"
 

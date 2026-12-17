@@ -308,6 +308,23 @@ entries:
     status: resolved
     resolution: edited
     note: converted to realtimeSyncSecretRef (*refsv1beta1.SecretManagerSecretRef) in DataConnector_RealtimeSyncConfig under dataConnector
+  - kind: DiscoveryEngineIdentityMappingStore
+    group: discoveryengine.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: open
+  - kind: DiscoveryEngineIdentityMappingStore
+    group: discoveryengine.cnrm.cloud.google.com
+    field: .spec.kmsKeyName
+    reason: possible-reference-by-name
+    detail: KMSCryptoKeyRef
+    status: open
+  - kind: DiscoveryEngineIdentityMappingStore
+    group: discoveryengine.cnrm.cloud.google.com
+    field: .spec.location
+    reason: location-or-parent-ref
+    detail: parent.ProjectAndLocationRef in apis/common/parent, inlined, could replace projectRef and location; the CRD keeps the same keys
+    status: open
   - kind: DiscoveryEngineWidgetConfig
     group: discoveryengine.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
