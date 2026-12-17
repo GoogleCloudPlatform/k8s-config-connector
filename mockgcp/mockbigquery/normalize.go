@@ -23,6 +23,16 @@ import (
 var _ mockgcpregistry.SupportsNormalization = &MockService{}
 
 func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.NormalizingVisitor) {
+	// BigQuery Dataset Replica KRM ObservedState timestamps.
+	replacements.ReplacePath(".status.observedState.replicas[].creationTime", mockgcpregistry.PlaceholderTime)
+	replacements.ReplacePath(".status.observedState.replicas[].backfillCompletionTime", mockgcpregistry.PlaceholderTime)
+	replacements.ReplacePath(".status.observedState.replicas[].primaryAssignmentTime", mockgcpregistry.PlaceholderTime)
+	replacements.ReplacePath(".status.observedState.replicas[].primaryAssignmentCompletionTime", mockgcpregistry.PlaceholderTime)
+	replacements.ReplacePath(".spec.replicas[].creationTime", mockgcpregistry.PlaceholderTime)
+	replacements.ReplacePath(".spec.replicas[].backfillCompletionTime", mockgcpregistry.PlaceholderTime)
+	replacements.ReplacePath(".spec.replicas[].primaryAssignmentTime", mockgcpregistry.PlaceholderTime)
+	replacements.ReplacePath(".spec.replicas[].primaryAssignmentCompletionTime", mockgcpregistry.PlaceholderTime)
+
 	if !strings.Contains(url, "bigquery.googleapis.com") {
 		return
 	}
@@ -32,6 +42,12 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 	replacements.ReplacePath(".statistics.endTime", "123456789")
 	replacements.ReplacePath(".user_email", "user@google.com")
 	replacements.ReplacePath(".principal_subject", "user:user@google.com")
+
+	// BigQuery Dataset Replica API timestamps (RFC3339 strings).
+	replacements.ReplacePath(".replicas[].creationTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".replicas[].backfillCompletionTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".replicas[].primaryAssignmentTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".replicas[].primaryAssignmentCompletionTime", mockgcpregistry.PlaceholderTimestamp)
 }
 
 func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcpregistry.NormalizingVisitor) {
