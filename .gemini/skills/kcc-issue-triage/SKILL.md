@@ -107,7 +107,7 @@ resource) and the ask:
           running implementation (`update-terraform-fields`, `update-dcl-fields`,
           or `add-missing-field`), real-GCP recording (`RECORD_AUDIT_PROBE=1`),
           non-alpha upgrade backward-compatibility testing, and deterministic
-          assessment (`assess-tf-field`) in one PR.
+          assessment (the graph's verify-direct `assess`: `assess-controller` in tf-field mode) in one PR.
         - Exception — **explicitly Direct-only** addition on a dual-controller
           (`DefaultController: Terraform` or `DCL`, `Direct` in
           `SupportedControllers`) resource where the issue explicitly asks NOT
