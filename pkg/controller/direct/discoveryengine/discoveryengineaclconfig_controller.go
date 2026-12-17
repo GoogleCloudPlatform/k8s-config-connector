@@ -36,7 +36,6 @@ import (
 
 	gcp "cloud.google.com/go/discoveryengine/apiv1"
 	discoveryenginepb "cloud.google.com/go/discoveryengine/apiv1/discoveryenginepb"
-	"google.golang.org/api/option"
 
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
@@ -76,7 +75,7 @@ func (m *modelAclConfig) AdapterForObject(ctx context.Context, op *directbase.Ad
 	id := i.(*krm.DiscoveryEngineACLConfigIdentity)
 
 	// Get discoveryengine GCP client
-	gcpClient, err := m.client(ctx)
+	gcpClient, err := m.client(ctx, id.Project, id.Location)
 	if err != nil {
 		return nil, err
 	}
@@ -95,7 +94,7 @@ func (m *modelAclConfig) AdapterForURL(ctx context.Context, url string) (directb
 	if err := id.FromExternal(url); err != nil {
 		return nil, nil
 	}
-	gcpClient, err := m.client(ctx)
+	gcpClient, err := m.client(ctx, id.Project, id.Location)
 	if err != nil {
 		return nil, err
 	}
@@ -104,9 +103,8 @@ func (m *modelAclConfig) AdapterForURL(ctx context.Context, url string) (directb
 		gcpClient: gcpClient,
 	}, nil
 }
-func (m *modelAclConfig) client(ctx context.Context) (*gcp.AclConfigClient, error) {
-	var opts []option.ClientOption
-	opts, err := m.config.RESTClientOptions()
+func (m *modelAclConfig) client(ctx context.Context, projectID, location string) (*gcp.AclConfigClient, error) {
+	opts, err := restClientOptions(m.config, projectID, location)
 	if err != nil {
 		return nil, err
 	}
