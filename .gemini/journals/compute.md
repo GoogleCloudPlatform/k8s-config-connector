@@ -1,5 +1,20 @@
 # Compute Service Journals
 
+### [2026-12-17] TF Field: Add stackType: IPV6_ONLY to ComputeSubnetwork
+- **Context**: Added support for `spec.stackType: IPV6_ONLY` on `ComputeSubnetwork` (issue #18720) following `update-terraform-fields` and `test-terraform-fields`.
+- **TF Provider Patch & CRD**:
+  - In `third_party/github.com/hashicorp/terraform-provider-google-beta/google-beta/services/compute/resource_compute_subnetwork.go`, updated `ValidateEnum` for `stack_type` to allow `IPV6_ONLY`. Added unit test in `resource_compute_subnetwork_test.go`.
+  - Updated `apis/compute/v1beta1/computesubnetwork_types.go`, regenerated CRD, generated Go client types, and documentation (`make resource-docs`).
+  - Removed `ComputeSubnetwork` from `ShouldTestRereconiliation` exclusions in `tests/e2e/ratcheting.go`.
+- **Real-GCP Validation & MockGCP Alignment**:
+  - Recorded real GCP golden traffic with `RECORD_AUDIT_PROBE=1 hack/record-gcp` for fixture `computesubnetwork-ipv6only` against project `cnrm-barni-4` (UTC 2026-12-17T01:44:54Z to 2026-12-17T01:53:08Z).
+  - Added `google.cloud.compute.v1.Subnetwork` to `unmarshalDynamicJSON` in `pkg/test/httplogreport/validator/protovalidate.go` to ignore beta/unmodeled fields like `allowSubnetCidrRoutesOverlap`.
+  - For `IPV6_ONLY`, real GCP returns `gatewayAddress: "10.0.0.1"`, `ipCidrRange: ""`, `ipv6GceEndpoint: "VM_AND_FR"`, `ipv6NetworkTier: "PREMIUM"`, and `systemReservedExternalIpv6Ranges` derived from external prefix `2600:1900:4001:293:0:0:0:0/64`.
+  - Aligned `mockcompute` in `subnetsv1.go` and added HTTP response rewrite in `mockcompute/service.go` for `ipv6NetworkTier: PREMIUM`.
+  - All fixtures (`computesubnetwork`, `computesubnetwork-ipv6only`, `computesubnetwork-reservedinternalrange`) passed with zero diffs and clean 0-write re-reconciliation.
+- **Unset Behavior**:
+  - `stack_type` is marked `Computed: true, Optional: true` in the Terraform provider schema, and in GCP Compute API, subnetworks cannot transition from `IPV6_ONLY` to other stack types once created. Removing `spec.stackType` from KRM configuration is a no-op preserving live state.
+
 ### [2026-12-13] Greenfield Step 2: Implement direct controller, E2E fixtures, and fuzzer for ComputeInterconnect
 - **Context**: Implemented direct controller, round-trip fuzzer, and real-GCP recorded E2E fixtures for `ComputeInterconnect` (issue #18253) under `compute.cnrm.cloud.google.com/v1alpha1` following Greenfield Step 2 (`generated/SKILL.md`).
 - **GCP API Details & Controller Design**:
