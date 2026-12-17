@@ -159,8 +159,6 @@ func (r *internalRanges) PatchProjectsLocationsInternalRange(ctx context.Context
 				obj.TargetCidrRange = patch.TargetCidrRange
 			case "usage":
 				obj.Usage = patch.Usage
-			case "allocation_options", "allocationOptions":
-				obj.AllocationOptions = patch.AllocationOptions
 			case "overlaps":
 				obj.Overlaps = patch.Overlaps
 			default:
