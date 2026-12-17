@@ -473,6 +473,10 @@ type RunServiceSpec struct {
 	// +optional
 	Description *string `json:"description,omitempty"`
 
+	/* Used to enable/disable IAP for the cloud-run service. */
+	// +optional
+	IapEnabled *bool `json:"iapEnabled,omitempty"`
+
 	/* Provides the ingress settings for this Service. On output, returns the currently observed ingress settings, or INGRESS_TRAFFIC_UNSPECIFIED if no revision is active. Possible values: ["INGRESS_TRAFFIC_ALL", "INGRESS_TRAFFIC_INTERNAL_ONLY", "INGRESS_TRAFFIC_INTERNAL_LOAD_BALANCER"]. */
 	// +optional
 	Ingress *string `json:"ingress,omitempty"`
