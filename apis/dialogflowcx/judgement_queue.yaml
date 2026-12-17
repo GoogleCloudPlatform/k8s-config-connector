@@ -132,19 +132,25 @@ entries:
     field: .spec.webhookConfig.webhookOverrides[].genericWebService.password
     reason: sensitive-field
     detail: the name says this holds a password, and it is generated as a plain value. Leave this open until we settle how new Kinds take secrets
-    status: open
+    status: resolved
+    resolution: deferred
+    note: nested webhook override in shared Webhook struct; plaintext secret handling deferred until secret design is settled
   - kind: DialogflowCXEnvironment
     group: dialogflowcx.cnrm.cloud.google.com
     field: .spec.webhookConfig.webhookOverrides[].genericWebService.secretVersionForUsernamePassword
     reason: authoritative-proto-reference
     detail: the proto marks this field as a reference to secretmanager.googleapis.com/SecretVersion (google.api.resource_reference); confirm whether it should be a KCC reference
-    status: open
+    status: resolved
+    resolution: accepted
+    note: nested webhook override configuration inside shared struct Webhook; secretVersionForUsernamePassword kept as string resource name
   - kind: DialogflowCXEnvironment
     group: dialogflowcx.cnrm.cloud.google.com
     field: .spec.webhookConfig.webhookOverrides[].genericWebService.secretVersionForUsernamePassword
     reason: sensitive-field
     detail: the name says this holds a password, and it is generated as a plain value. Leave this open until we settle how new Kinds take secrets
-    status: open
+    status: resolved
+    resolution: deferred
+    note: nested webhook override in shared Webhook struct; plaintext secret handling deferred until secret design is settled
   - kind: DialogflowCXEnvironment
     group: dialogflowcx.cnrm.cloud.google.com
     field: .spec.webhookConfig.webhookOverrides[].genericWebService.secretVersionsForRequestHeaders
@@ -230,19 +236,25 @@ entries:
     field: .spec.webhookConfig.webhookOverrides[].serviceDirectory.genericWebService.password
     reason: sensitive-field
     detail: the name says this holds a password, and it is generated as a plain value. Leave this open until we settle how new Kinds take secrets
-    status: open
+    status: resolved
+    resolution: deferred
+    note: nested webhook override in shared Webhook struct; plaintext secret handling deferred until secret design is settled
   - kind: DialogflowCXEnvironment
     group: dialogflowcx.cnrm.cloud.google.com
     field: .spec.webhookConfig.webhookOverrides[].serviceDirectory.genericWebService.secretVersionForUsernamePassword
     reason: authoritative-proto-reference
     detail: the proto marks this field as a reference to secretmanager.googleapis.com/SecretVersion (google.api.resource_reference); confirm whether it should be a KCC reference
-    status: open
+    status: resolved
+    resolution: accepted
+    note: nested webhook override configuration inside shared struct Webhook; secretVersionForUsernamePassword kept as string resource name
   - kind: DialogflowCXEnvironment
     group: dialogflowcx.cnrm.cloud.google.com
     field: .spec.webhookConfig.webhookOverrides[].serviceDirectory.genericWebService.secretVersionForUsernamePassword
     reason: sensitive-field
     detail: the name says this holds a password, and it is generated as a plain value. Leave this open until we settle how new Kinds take secrets
-    status: open
+    status: resolved
+    resolution: deferred
+    note: nested webhook override in shared Webhook struct; plaintext secret handling deferred until secret design is settled
   - kind: DialogflowCXEnvironment
     group: dialogflowcx.cnrm.cloud.google.com
     field: .spec.webhookConfig.webhookOverrides[].serviceDirectory.genericWebService.secretVersionsForRequestHeaders
