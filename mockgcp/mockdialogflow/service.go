@@ -76,6 +76,7 @@ func (s *MockService) Register(grpcServer *grpc.Server) {
 	pb_v2.RegisterConversationDatasetsServer(grpcServer, &conversationDatasetsServer{MockService: s})
 	pb_v2.RegisterCompanionAgentsServer(grpcServer, &companionAgentsServer{MockService: s})
 	pb_v2.RegisterGeneratorEvaluationsServer(grpcServer, &generatorEvaluationsServer{MockService: s})
+	pb_v2.RegisterToolsServer(grpcServer, &dialogflowToolsServer{MockService: s})
 	cxpb.RegisterWebhooksServer(grpcServer, &webhooksServer{MockService: s})
 	cxpb.RegisterAgentsServer(grpcServer, &cxAgentsServer{MockService: s})
 	cxpb.RegisterPlaybooksServer(grpcServer, &playbooksServer{MockService: s})
@@ -100,6 +101,7 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 		RegisterConversationDatasetsHandler,
 		RegisterCompanionAgentsHandler,
 		RegisterGeneratorEvaluationsHandler,
+		RegisterDialogflowToolsHandler,
 		RegisterWebhooksHandler,
 		RegisterCXAgentsHandler,
 		RegisterCXPlaybooksHandler,
