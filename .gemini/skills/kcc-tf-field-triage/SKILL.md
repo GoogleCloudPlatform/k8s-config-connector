@@ -71,7 +71,7 @@ If the resource or service is deprecated, sunset, or shut down: **STOP (`blocked
 
 ### 5. Critical Data or Infrastructure Classification (Flag for Human Review)
 
-Determine whether `<Kind>` manages **critical data** or **critical infrastructure** where a subtle diff, `ForceNew` recreation, or unset bug could cause data loss, production outage, or security regression.
+Determine whether `<Kind>` manages **critical data** or **critical infrastructure** where a subtle diff or `ForceNew` recreation could cause data loss, production outage, or security regression.
 
 Resources are **critical data or infrastructure** if they fall into any of these categories:
 - **Stateful / Critical Data**: databases, storage, and key/secret material — e.g., `SQLInstance`, `SQLDatabase`, `SQLUser`, `SpannerInstance`, `SpannerDatabase`, `BigtableInstance`, `BigtableTable`, `AlloyDBCluster`, `AlloyDBInstance`, `AlloyDBBackup`, `FirestoreDatabase`, `RedisInstance`, `RedisCluster`, `StorageBucket`, `BigQueryDataset`, `BigQueryTable`, `KMSCryptoKey`, `KMSKeyRing`, `SecretManagerSecret`, `SecretManagerSecretVersion`, `PubSubTopic`, `PubSubSubscription`.
@@ -118,7 +118,7 @@ If the start block is missing, malformed, or lacks `grouped: true`, decide **uns
   - Starts the grouped graph; PR requires backward-compatibility verification and human review/merge (no `overseer/auto-merge`).
 - **ready (critical data or infrastructure — whether alpha OR non-alpha)**:
   - Labels: `[overseer/graph, tf-field/critical-infra]`
-  - Starts the grouped graph, disables auto-merge, and propagates `tf-field/critical-infra` onto the PR via `pr-labels-from-parent` (explicitly blocked from `auto-merge.yaml` and preserved across re-assessments) so a human carefully reviews `ForceNew`, unset behavior, and backward compatibility.
+  - Starts the grouped graph, disables auto-merge, and propagates `tf-field/critical-infra` onto the PR via `pr-labels-from-parent` (explicitly blocked from `auto-merge.yaml` and preserved across re-assessments) so a human carefully reviews `ForceNew`, default/diff behavior, and backward compatibility. (Under KCC's default contract, omitted/removed optional fields remain unmanaged; if the issue specifically asks for explicit unset/clearing semantics, note that it needs separate human design.)
 - **blocked** (resource not found / no CRD, invalid/already-present/breaking field, deprecated/shut-down resource, or conflicting active PR):
   - Labels: `[overseer/stop]`
 - **unsure** (cannot confirm API validity, deprecation status, ignored-field rationale, or missing/malformed `factory-graph` start block):
@@ -144,6 +144,6 @@ Then include one bullet per check, quoting concrete evidence (file paths, `stati
 - **Start block**
 
 End with:
-- When **ready**: state the labels applied and (if critical data/infrastructure) call out the specific review risks (`ForceNew`, default/diff behavior, unset behavior, backward compatibility).
+- When **ready**: state the labels applied and (if critical data/infrastructure) call out the specific review risks (`ForceNew`, default/diff behavior, backward compatibility; and flag for separate human design if the issue specifically requests explicit unset semantics).
 - When **blocked**: `To unblock:` (or why to close/redirect to Direct or `kcc-brownfield`).
 - When **unsure**: `To check:` with exact questions or the corrected `factory-graph` block for a maintainer to add.

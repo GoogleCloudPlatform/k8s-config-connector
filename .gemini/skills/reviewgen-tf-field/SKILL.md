@@ -1,6 +1,6 @@
 ---
 name: reviewgen-tf-field
-description: Tailored review criteria for PRs adding new GCP API fields to existing Terraform- or DCL-default KCC resources (TF/DCL patch correctness, CRD/Go types and backward compatibility, unset behavior flagging, E2E and MockGCP coverage, audit-probe evidence, and non-alpha upgrade backward-compatibility verification).
+description: Tailored review criteria for PRs adding new GCP API fields to existing Terraform- or DCL-default KCC resources (TF/DCL patch correctness, CRD/Go types and backward compatibility, omitted/unset-field contract, E2E and MockGCP coverage, audit-probe evidence, and non-alpha upgrade backward-compatibility verification).
 ---
 
 # Review Guide: Adding New Field(s) to a Terraform- or DCL-Default KCC Resource
@@ -79,17 +79,15 @@ Determine whether the resource is **Case A** (`tf2crd`/`dcl2crd`-generated, no `
 
 ---
 
-## 4. Unset Behavior Check & Flagging (Mandatory)
+## 4. Omitted / Unset Field Contract
 
-Verify the PR explicitly evaluates and documents **unset behavior** (removing the newly added field from `spec` after it was set) in a `### Unset Behavior` section of the PR description:
-- Inspect the TF/DCL schema and expander for the four causes of non-working unset behavior:
-  1. TF `Optional: true, Computed: true` or DCL `ServerDefault: true` / `x-dcl-server-default: true` (omitting the field preserves live GCP state — silent no-op).
-  2. TF `ForceNew: true` or DCL `x-kubernetes-immutable: true` / `Immutable: true` (removing the field is rejected as an immutable mutation).
-  3. Expander / `Update` omits zero/empty values from `updateMask` / `ForceSendFields` / `NullFields` (or missing DCL `x-dcl-send-empty: true`).
-  4. Underlying GCP API does not support clearing the field once set.
+Apply KCC's agreed contract for omitted or removed optional `spec` fields:
+- **Default contract (unmanaged)**: If an optional field is omitted (or removed) from `spec`, the user does not care about it — KCC leaves it unmanaged and preserving the live GCP value is expected (**not** a bug or "silent no-op").
+- **Explicit unset requires human design**: Not every field supports explicit unset/clearing semantics. If the PR or issue specifically requires explicit unset/clearing semantics, that must be handled separately by a human because it requires special design.
 - **Review Action**:
-  - If unsetting will NOT work and the PR did **not** flag it clearly in the PR description: **Request Changes** asking the author to flag it (and fix the expander/`NullFields`/`ForceSendFields`/`x-dcl-send-empty` if the limitation is an avoidable bug in the TF/DCL patch rather than a GCP API or server-default constraint).
-  - If unsetting will not work due to a genuine GCP API or TF `Optional+Computed`/DCL `ServerDefault`/`ForceNew`/immutable constraint AND it is clearly flagged in the PR description, note the warning prominently in your review summary so human reviewers see it.
+  - Do **not** **Request Changes** or ask the author to modify the expander, `NullFields`, `ForceSendFields`, or `x-dcl-send-empty` merely because omitting the field preserves the live GCP value.
+  - If the PR/issue specifically requires explicit unset semantics, escalate to a human for separate design rather than implementing ad-hoc clearing hacks in a standard field-addition PR.
+  - If the PR description *does* make claims about unset behavior (e.g., in a `### Unset Behavior` section), verify those claims match the actual TF/DCL schema, expander, and GCP API behavior (including `ForceNew` / immutable errors on removal). Flag inaccurate claims.
 
 ---
 
@@ -132,7 +130,7 @@ Inspect `spec.versions[].name` in the Kind's CRD under `config/crds/resources/`:
 If the Kind manages critical data, stateful storage, core networking, compute clusters, or IAM/security (or carries `tf-field/critical-infra`), explicitly double-check and call out in the review summary:
 - Any `ForceNew: true` attribute that could reject updates or cause diff failures on existing clusters.
 - Any `Default:` or flattener edge case that could trigger an unexpected API mutation on upgrade.
-- Unset behavior implications for production users.
+- Whether the issue/PR specifically requests explicit unset semantics (escalate to a human for separate design) or makes inaccurate claims about omitted/unset behavior.
 
 ---
 
@@ -164,7 +162,7 @@ Verify the PR description includes a `release-note` block matching:
 * **Controller Mode (`static_config.go`)**: [Pass/Fail] - (`DefaultController: Terraform|DCL`; dual-controller: [Yes/No])
 * **TF/DCL Patch & Backward-Compat Safety**: [Pass/Fail] - (Schema, expanders, flatteners, empty-block/struct handling, no mismatched `Default:`, DCL `unstructured` & multi-version coverage)
 * **CRD / Go Types / Service Mapping / Docs**: [Pass/Fail] - (No breaking CRD changes, pointers/refs/acronyms/resource-docs verified)
-* **Unset Behavior**: [Supported / Flagged ⚠️ / Missing Flag ❌] - (Details on whether removing the field clears it in GCP)
+* **Omitted / Unset Field Contract**: [Pass / Needs Human Design / Fail] - (Defaults to unmanaged; no inaccurate unset claims or unrequested clearing hacks)
 * **Test Coverage & Real/Mock Alignment**: [Pass/Fail] - (`create.yaml` / `update.yaml`, `_audit_probe.log`, `_http.log` vs `_http_mock.log`, ratcheting)
 * **Upgrade Backward Compatibility (Non-Alpha)**: [Pass / Pending `step/tf-field-compat` / Fail / N/A (alpha-only)] - (Zero Update/Patch on old→new controller upgrade)
 * **Dual-Controller Alignment**: [Pass / Fail / N/A]
