@@ -1,0 +1,71 @@
+GET https://backupdr.googleapis.com/v1/projects/${projectId}/locations/us-central1/backupVaults/backupdrbackupvault-sql-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "accessRestriction": 2,
+  "backupMinimumEnforcedRetentionDuration": "86400s",
+  "backupRetentionInheritance": 1,
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "deletable": true,
+  "description": "",
+  "encryptionConfig": {
+    "kmsKeyName": ""
+  },
+  "etag": "abcdef0123A=",
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "name": "projects/${projectId}/locations/us-central1/backupVaults/backupdrbackupvault-sql-${uniqueId}",
+  "serviceAccount": "vault-${projectNumber}-12345@gcp-sa-backupdr-pr.iam.gserviceaccount.com",
+  "state": 2,
+  "uid": "111111111111111111111",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+GET https://backupdr.googleapis.com/v1/projects/${projectId}/locations/us-central1/backupPlans/backupdrbackupplan-sql-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "backupRules": [
+    {
+      "backupRetentionDays": 10,
+      "ruleId": "daily-rule",
+      "standardSchedule": {
+        "backupWindow": {
+          "endHourOfDay": 14,
+          "startHourOfDay": 6
+        },
+        "recurrenceType": 2,
+        "timeZone": "America/New_York"
+      }
+    }
+  ],
+  "backupVault": "projects/${projectNumber}/locations/us-central1/backupVaults/backupdrbackupvault-sql-${uniqueId}",
+  "backupVaultServiceAccount": "vault-${projectNumber}-12345@gcp-sa-backupdr-pr.iam.gserviceaccount.com",
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "description": "A backup plan for Cloud SQL testing logRetentionDays.",
+  "etag": "abcdef0123A=",
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "logRetentionDays": "7",
+  "name": "projects/${projectId}/locations/us-central1/backupPlans/backupdrbackupplan-sql-${uniqueId}",
+  "resourceType": "sqladmin.googleapis.com/Instance",
+  "revisionId": "revision-id-placeholder",
+  "revisionName": "projects/${projectNumber}/locations/us-central1/backupPlans/backupdrbackupplan-sql-${uniqueId}/revisions/00000000",
+  "state": 2,
+  "supportedResourceTypes": [
+    "sqladmin.googleapis.com/Instance"
+  ],
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
