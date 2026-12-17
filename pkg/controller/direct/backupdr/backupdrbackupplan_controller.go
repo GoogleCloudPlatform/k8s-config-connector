@@ -37,6 +37,7 @@ import (
 
 	gcp "cloud.google.com/go/backupdr/apiv1"
 	pb "cloud.google.com/go/backupdr/apiv1/backupdrpb"
+	"google.golang.org/protobuf/proto"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/klog/v2"
@@ -194,19 +195,19 @@ func (a *BackupPlanAdapter) Update(ctx context.Context, updateOp *directbase.Upd
 	report := &structuredreporting.Diff{Object: updateOp.GetUnstructured()}
 
 	paths := []string{}
-	if !reflect.DeepEqual(a.desired.Description, a.actual.Description) {
+	if a.desired.Description != a.actual.Description {
 		report.AddField("description", a.actual.Description, a.desired.Description)
 		paths = append(paths, "description")
 	}
-	if !reflect.DeepEqual(a.desired.BackupRules, a.actual.BackupRules) {
+	if !backupRulesEqual(a.desired.BackupRules, a.actual.BackupRules) {
 		report.AddField("backup_rules", a.actual.BackupRules, a.desired.BackupRules)
 		paths = append(paths, "backup_rules")
 	}
-	if !reflect.DeepEqual(a.desired.ResourceType, a.actual.ResourceType) {
+	if a.desired.ResourceType != a.actual.ResourceType {
 		report.AddField("resource_type", a.actual.ResourceType, a.desired.ResourceType)
 		paths = append(paths, "resource_type")
 	}
-	if !reflect.DeepEqual(a.desired.Labels, a.actual.Labels) {
+	if !labelsEqual(a.desired.Labels, a.actual.Labels) {
 		report.AddField("labels", a.actual.Labels, a.desired.Labels)
 		paths = append(paths, "labels")
 	}
@@ -285,4 +286,25 @@ func (a *BackupPlanAdapter) Delete(ctx context.Context, deleteOp *directbase.Del
 		return false, fmt.Errorf("waiting delete BackupPlan %s: %w", a.id, err)
 	}
 	return true, nil
+}
+
+func backupRulesEqual(desired, actual []*pb.BackupRule) bool {
+	if len(desired) != len(actual) {
+		return false
+	}
+	for i := range desired {
+		mapCtx := &direct.MapContext{}
+		actualMapped := BackupRule_v1beta1_ToProto(mapCtx, BackupRule_v1beta1_FromProto(mapCtx, actual[i]))
+		if !proto.Equal(desired[i], actualMapped) {
+			return false
+		}
+	}
+	return true
+}
+
+func labelsEqual(a, b map[string]string) bool {
+	if len(a) == 0 && len(b) == 0 {
+		return true
+	}
+	return reflect.DeepEqual(a, b)
 }
