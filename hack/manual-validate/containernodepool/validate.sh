@@ -19,17 +19,13 @@
 #
 # Optional env:
 #   FIXTURE_DIR      fixture folder with dependencies.yaml/create.yaml/update.yaml
-#                    (default: fixtures/resourcelabels)
 #   KEEP_ENV=1       leave envtest + manager running at the end (prints KUBECONFIG)
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=../lib.sh
 . "${HERE}/../lib.sh"
 
-DEFAULT_FIXTURE="${HERE}/fixtures/resourcelabels"
-if [[ ! -d "${DEFAULT_FIXTURE}" ]]; then
-  DEFAULT_FIXTURE="${MV_REPO_ROOT}/pkg/test/resourcefixture/testdata/basic/container/v1beta1/containernodepool/containernodepool"
-fi
+DEFAULT_FIXTURE="pkg/test/resourcefixture/testdata/basic/container/v1beta1/containernodepool/containernodepool-maintenancepolicy"
 FIXTURE_DIR="${FIXTURE_DIR:-${DEFAULT_FIXTURE}}"
 if [[ "${FIXTURE_DIR}" != /* ]]; then
   RECORDED_FIXTURE_DIR="${FIXTURE_DIR}"
@@ -67,7 +63,7 @@ NODEPOOL_ID="${RESOURCE_ID:-${NODEPOOL_K8S}}"
 
 CLUSTER_K8S=""
 if [[ -n "${DEPS}" ]]; then
-  CLUSTER_K8S="$(grep -A 5 'kind:[[:space:]]*ContainerCluster' "${DEPS}" | grep -m1 '^[[:space:]]*name:[[:space:]]*' | awk '{print $2}' | tr -d "\"'" || true)"
+  CLUSTER_K8S="$(grep -A 10 'kind:[[:space:]]*ContainerCluster' "${DEPS}" | grep -m1 '^[[:space:]]*name:[[:space:]]*' | awk '{print $2}' | tr -d "\"'" || true)"
 fi
 if [[ -z "${CLUSTER_K8S}" ]]; then
   CLUSTER_K8S="$(grep -A 2 'clusterRef:' "${CREATE}" | grep -m1 '^[[:space:]]*name:[[:space:]]*' | awk '{print $2}' | tr -d "\"'" || true)"
@@ -164,7 +160,7 @@ if [[ -n "${WANT_MAX_NODE_COUNT}" ]]; then
 fi
 
 AUTOSCALING_ENABLED="$(jq -r 'if .spec.autoscaling then "true" else "false" end' "${SNAP_CREATE}")"
-mv_expect_jq create "cloud autoscaling enabled matches spec" "${MV_RUN_DIR}/cloud/create-nodepool.json" '(.autoscaling.enabled | tostring)' "${AUTOSCALING_ENABLED}"
+mv_expect_jq create "cloud autoscaling enabled matches spec" "${MV_RUN_DIR}/cloud/create-nodepool.json" '(.autoscaling.enabled // false | tostring)' "${AUTOSCALING_ENABLED}"
 
 WANT_TAINT_KEY="$(jq -r '.spec.nodeConfig.taint[0].key // empty' "${SNAP_CREATE}")"
 if [[ -n "${WANT_TAINT_KEY}" ]]; then
@@ -360,11 +356,36 @@ fi
 mv_delete delete ContainerNodePool "${NODEPOOL_K8S}" 600
 mv_wait_http delete "nodepool-gone" "${NODEPOOL_REST_URL}" 404 300
 
-if [[ -n "${UPDATE}" ]]; then
-  mv_expect_audit delete "audit-nodepool" "clusters/${CLUSTER_ID}/nodePools/${NODEPOOL_ID}" "CreateNodePool,UpdateCluster,UpdateNodePool,DeleteNodePool" 300
-else
-  mv_expect_audit delete "audit-nodepool" "clusters/${CLUSTER_ID}/nodePools/${NODEPOOL_ID}" "CreateNodePool,DeleteNodePool" 300
+AUDIT_METHODS=("CreateNodePool")
+if [[ -n "${UPDATE}" && -n "${SNAP_CREATE:-}" && -n "${SNAP_UPDATE:-}" ]]; then
+  AUTOSCALE_CREATE="$(jq -c -S '.spec.autoscaling // empty' "${SNAP_CREATE}")"
+  AUTOSCALE_UPDATE="$(jq -c -S '.spec.autoscaling // empty' "${SNAP_UPDATE}")"
+  if [[ "${AUTOSCALE_CREATE}" != "${AUTOSCALE_UPDATE}" ]]; then
+    AUDIT_METHODS+=("UpdateCluster")
+  fi
+
+  TAINT_CREATE="$(jq -c -S '.spec.nodeConfig.taint // empty' "${SNAP_CREATE}")"
+  TAINT_UPDATE="$(jq -c -S '.spec.nodeConfig.taint // empty' "${SNAP_UPDATE}")"
+  if [[ "${TAINT_CREATE}" != "${TAINT_UPDATE}" ]]; then
+    AUDIT_METHODS+=("UpdateNodePool")
+  fi
+
+  LABELS_CREATE="$(jq -c -S '.spec.nodeConfig.resourceLabels // empty' "${SNAP_CREATE}")"
+  LABELS_UPDATE="$(jq -c -S '.spec.nodeConfig.resourceLabels // empty' "${SNAP_UPDATE}")"
+  if [[ "${LABELS_CREATE}" != "${LABELS_UPDATE}" ]]; then
+    AUDIT_METHODS+=("UpdateNodePool")
+  fi
+
+  MAINTENANCE_CREATE="$(jq -c -S '.spec.maintenancePolicy // empty' "${SNAP_CREATE}")"
+  MAINTENANCE_UPDATE="$(jq -c -S '.spec.maintenancePolicy // empty' "${SNAP_UPDATE}")"
+  if [[ "${MAINTENANCE_CREATE}" != "${MAINTENANCE_UPDATE}" ]]; then
+    AUDIT_METHODS+=("UpdateNodePool")
+  fi
 fi
+AUDIT_METHODS+=("DeleteNodePool")
+
+EXPECTED_AUDIT_METHODS="$(IFS=,; echo "${AUDIT_METHODS[*]}")"
+mv_expect_audit delete "audit-nodepool" "clusters/${CLUSTER_ID}/nodePools/${NODEPOOL_ID}" "${EXPECTED_AUDIT_METHODS}" 300
 
 if mv_cli delete gcloud-nodepool-list -- gcloud container node-pools list --cluster="${CLUSTER_ID}" --zone="${ZONE}" --project="${GCP_PROJECT_ID}" --format=json; then
   mv_strip_cli_json "${MV_RUN_DIR}/cloud/delete-gcloud-nodepool-list.txt" "${MV_RUN_DIR}/cloud/delete-gcloud-nodepool-list.json"
