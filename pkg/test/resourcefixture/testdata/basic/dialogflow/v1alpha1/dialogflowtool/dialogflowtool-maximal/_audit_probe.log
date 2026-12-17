@@ -1,0 +1,21 @@
+GET https://dialogflow.googleapis.com/v2/projects/${projectId}/locations/global/tools/dialogflowtool-maximal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "actionConfirmationRequirement": {
+    "": 2,
+    "/test:get": 1
+  },
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "description": "Maximal dialogflow tool test updated",
+  "displayName": "tool-max-updated-${uniqueId}",
+  "name": "projects/${projectId}/locations/global/tools/dialogflowtool-maximal-${uniqueId}",
+  "openApiSpec": {
+    "textSchema": "openapi: 3.0.0\ninfo:\n  title: tool_max_${uniqueId}\n  version: 1.0.1\npaths:\n  /test:\n    get:\n      summary: Test endpoint updated\n      responses:\n        '200':\n          description: OK\n"
+  },
+  "toolKey": "tool_max_${uniqueId}",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}

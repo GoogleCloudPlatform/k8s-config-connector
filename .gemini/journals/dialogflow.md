@@ -330,3 +330,16 @@
   6. Implemented minimal and maximal test fixtures under `pkg/test/resourcefixture/testdata/basic/dialogflow/v1alpha1/dialogflowenvironment/` and recorded authentic golden HTTP logs, reports, and object representations against real GCP (`cnrm-barni-4`) using `hack/record-gcp`, passing all 7/7 automated validation checks.
   7. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` to remove all 13 covered spec fields.
 - **Impact**: Fully enables direct controller reconciliation, fuzzer round-tripping, and authentic E2E test verification for `DialogflowEnvironment`.
+
+### [2026-12-17] DialogflowTool Direct Controller Implementation (Phase 2)
+- **Context**: Implementing direct controller, E2E fixtures, and fuzzer for `DialogflowTool` under `dialogflow.cnrm.cloud.google.com/v1alpha1` backing `google.cloud.dialogflow.v2.Tool` (Issue #18602).
+- **Details**:
+  1. Generated direct controller (`pkg/controller/direct/dialogflow/dialogflowtool_controller.go`) using `controllerbuilder generate-controller --prepopulate-resource`.
+  2. Isolated `DialogflowTool` mappers in `pkg/controller/direct/dialogflow/dialogflowtool_mapper.go` to maintain package isolation and avoid clobbering shared files, implementing conversion for `ActionConfirmationRequirement` and typed references (`ConnectionRef`, `SecretVersionFor...Ref`, `ServiceRef`).
+  3. Generated deterministic fuzzer in `pkg/controller/direct/dialogflow/dialogflowtool_fuzzer.generated.go` via `controllerbuilder generate-fuzzer --prepopulate-resource`, achieving 100% round-trip fuzz test pass on Spec and Status.
+  4. Registered `DialogflowTool` as direct in `pkg/controller/resourceconfig/static_config.go`.
+  5. Populated `status.ObservedState` in `Create` and `Update` from the GCP response (`Tool` proto).
+  6. Created minimal and maximal E2E fixtures (`dialogflowtool-minimal` and `dialogflowtool-maximal`) in `pkg/test/resourcefixture/testdata/basic/dialogflow/v1alpha1/dialogflowtool/`. Note that `functionSpec` requires both `inputSchema` and `outputSchema` on real GCP, and `actionConfirmationRequirement` uses enum names `REQUIRED` / `NOT_REQUIRED`.
+  7. Recorded authentic golden logs against real GCP (`cnrm-barni-4`) with `RECORD_AUDIT_PROBE=1 ./hack/record-gcp`, passing all 7/7 validation checks and capturing `kcc-e2e-actuation-audit` markers for both fixtures.
+  8. Synchronized `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+- **Impact**: Fully enables direct reconciliation, fuzzer round-tripping, and authentic E2E test verification for `DialogflowTool`.
