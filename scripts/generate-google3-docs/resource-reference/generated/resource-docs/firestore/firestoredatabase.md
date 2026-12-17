@@ -58,14 +58,18 @@ title: "FirestoreDatabase"
 ```yaml
 appEngineIntegrationMode: string
 concurrencyMode: string
+databaseEdition: string
 deleteProtectionState: string
+firestoreDataAccessMode: string
 locationID: string
+mongodbCompatibleDataAccessMode: string
 pointInTimeRecoveryEnablement: string
 projectRef:
   external: string
   kind: string
   name: string
   namespace: string
+realtimeUpdatesMode: string
 resourceID: string
 type: string
 ```
@@ -99,6 +103,16 @@ type: string
     </tr>
     <tr>
         <td>
+            <p><code>databaseEdition</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Immutable. The edition of the database.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
             <p><code>deleteProtectionState</code></p>
             <p><i>Optional</i></p>
         </td>
@@ -109,12 +123,32 @@ type: string
     </tr>
     <tr>
         <td>
+            <p><code>firestoreDataAccessMode</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>The Firestore data access mode to use for this database.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
             <p><code>locationID</code></p>
             <p><i>Optional</i></p>
         </td>
         <td>
             <p><code class="apitype">string</code></p>
             <p>The location of the database. Available locations are listed at https://cloud.google.com/firestore/docs/locations.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>mongodbCompatibleDataAccessMode</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>The MongoDB compatible data access mode to use for this database.</p>
         </td>
     </tr>
     <tr>
@@ -175,6 +209,16 @@ type: string
         <td>
             <p><code class="apitype">string</code></p>
             <p>The `namespace` field of a `Project` resource.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>realtimeUpdatesMode</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Immutable. The mode to use for realtime updates.</p>
         </td>
     </tr>
     <tr>

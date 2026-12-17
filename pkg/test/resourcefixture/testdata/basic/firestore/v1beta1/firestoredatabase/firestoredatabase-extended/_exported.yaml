@@ -1,0 +1,17 @@
+apiVersion: firestore.cnrm.cloud.google.com/v1beta1
+kind: FirestoreDatabase
+metadata:
+  name: firestoredatabase-${uniqueId}
+spec:
+  appEngineIntegrationMode: DISABLED
+  concurrencyMode: OPTIMISTIC
+  databaseEdition: ENTERPRISE
+  deleteProtectionState: DELETE_PROTECTION_DISABLED
+  firestoreDataAccessMode: DATA_ACCESS_MODE_ENABLED
+  locationID: us-west2
+  mongodbCompatibleDataAccessMode: DATA_ACCESS_MODE_DISABLED
+  pointInTimeRecoveryEnablement: POINT_IN_TIME_RECOVERY_ENABLED
+  projectRef:
+    external: projects/${projectId}
+  realtimeUpdatesMode: REALTIME_UPDATES_MODE_DISABLED
+  type: FIRESTORE_NATIVE
