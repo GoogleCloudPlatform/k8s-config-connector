@@ -122,9 +122,6 @@
 [missing_iampolicymember] kind=AccessContextManagerAccessPolicy
 [missing_iampolicymember] kind=ApigeeEnvironment
 [missing_iampolicymember] kind=ArtifactRegistryRepository
-[missing_iampolicymember] kind=BigQueryTable
-[missing_iampolicymember] kind=BigtableInstance
-[missing_iampolicymember] kind=BigtableTable
 [missing_iampolicymember] kind=BillingAccount
 [missing_iampolicymember] kind=BinaryAuthorizationPolicy
 [missing_iampolicymember] kind=CloudFunctionsFunction
@@ -148,8 +145,6 @@
 [missing_iampolicymember] kind=NetworkSecurityServerTLSPolicy
 [missing_iampolicymember] kind=Organization
 [missing_iampolicymember] kind=Project
-[missing_iampolicymember] kind=PubSubSubscription
-[missing_iampolicymember] kind=PubSubTopic
 [missing_iampolicymember] kind=RunJob
 [missing_iampolicymember] kind=RunService
 [missing_iampolicymember] kind=SecretManagerSecret
