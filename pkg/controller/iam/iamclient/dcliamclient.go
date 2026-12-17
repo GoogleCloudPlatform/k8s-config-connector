@@ -137,6 +137,12 @@ func (d *DCLIAMClient) SetPolicy(ctx context.Context, policy *v1beta1.IAMPolicy)
 		return nil, fmt.Errorf("error getting IAMPolicy for resource %v: %w", nn, err)
 	}
 	// Check if resource's live state matches the desired state.
+	// KRM IAM policy doesn't specify a version, but live DCL policy may contain the version returned by GCP.
+	if _, ok := dclPolicyResource.Object["version"]; !ok {
+		if v, ok := liveDCLResource.Object["version"]; ok {
+			dclPolicyResource.Object["version"] = v
+		}
+	}
 	if reflect.DeepEqual(dclPolicyResource, liveDCLResource) {
 		logger.Info("underlying resource is already up to date", "resource", k8s.GetNamespacedName(policy))
 		return newIAMPolicyFromDCLResource(liveDCLResource, policy)
