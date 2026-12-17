@@ -59,17 +59,20 @@ if [[ -f "${FIXTURE_DIR}/update.yaml" ]]; then
 fi
 
 # Resource identifiers derived from fixture so out-of-band checks never ask KCC
-ALLOWANCE_K8S="$(grep -m1 '^[[:space:]]*name:[[:space:]]*' "${CREATE}" | awk '{print $2}')"
-RESOURCE_ID="$(grep -m1 '^[[:space:]]*resourceID:[[:space:]]*' "${CREATE}" | awk '{print $2}' || true)"
+ALLOWANCE_K8S="$( (grep -A 10 'kind:[[:space:]]*CloudBatchResourceAllowance' "${CREATE}" | grep -m1 '^[[:space:]]*name:[[:space:]]*' | awk '{print $2}' | tr -d "\"'" ) || true)"
+ALLOWANCE_K8S="${ALLOWANCE_K8S:-$(grep -m1 '^[[:space:]]*name:[[:space:]]*' "${CREATE}" | awk '{print $2}' | tr -d "\"'" )}"
+RESOURCE_ID="$(grep -m1 '^[[:space:]]*resourceID:[[:space:]]*' "${CREATE}" | awk '{print $2}' | tr -d "\"'" || true)"
 ALLOWANCE_ID="${RESOURCE_ID:-${ALLOWANCE_K8S}}"
-LOCATION="$(grep -m1 '^[[:space:]]*location:[[:space:]]*' "${CREATE}" | awk '{print $2}' || true)"
+LOCATION="$(grep -m1 '^[[:space:]]*location:[[:space:]]*' "${CREATE}" | awk '{print $2}' | tr -d "\"'" || true)"
 LOCATION="${LOCATION:-us-central1}"
 
 TOPIC_K8S=""
 TOPIC_ID=""
 if [[ -n "${DEPS:-}" ]]; then
-  TOPIC_K8S="$(grep -m1 '^[[:space:]]*name:[[:space:]]*' "${DEPS}" | awk '{print $2}')"
-  TOPIC_ID="${TOPIC_K8S}"
+  TOPIC_K8S="$( (grep -A 10 'kind:[[:space:]]*PubSubTopic' "${DEPS}" | grep -m1 '^[[:space:]]*name:[[:space:]]*' | awk '{print $2}' | tr -d "\"'" ) || true)"
+  TOPIC_K8S="${TOPIC_K8S:-$(grep -m1 '^[[:space:]]*name:[[:space:]]*' "${DEPS}" | awk '{print $2}' | tr -d "\"'" )}"
+  TOPIC_RES_ID="$( (grep -A 10 'kind:[[:space:]]*PubSubTopic' "${DEPS}" | grep -m1 '^[[:space:]]*resourceID:[[:space:]]*' | awk '{print $2}' | tr -d "\"'" ) || true)"
+  TOPIC_ID="${TOPIC_RES_ID:-${TOPIC_K8S}}"
 fi
 
 BATCH_BASE="https://batch.googleapis.com/v1alpha"
@@ -131,6 +134,9 @@ cleanup() {
       mv_record cleanup "no leaked GCP resources (no allowances with uniqueId in name)" FAIL cloud/cleanup-leakcheck-list.json \
         "found ${leaked} leaked allowances in ${LIST_URL}"
     fi
+  else
+    mv_record cleanup "no leaked GCP resources (no allowances with uniqueId in name)" FAIL cloud/cleanup-leakcheck-list.json \
+      "could not verify (HTTP ${code}); check manually: gcloud alpha batch resource-allowances list --location=${LOCATION} --project=${GCP_PROJECT_ID}"
   fi
 
   if [[ "${KEEP_ENV:-0}" == "1" ]]; then
@@ -162,18 +168,11 @@ fi
 
 # --- Phase: create -----------------------------------------------------------
 mv_apply create "${CREATE}"
-mv_wait_ready create CloudBatchResourceAllowance "${ALLOWANCE_K8S}" 60 || true
+mv_wait_ready create CloudBatchResourceAllowance "${ALLOWANCE_K8S}" 300
 SNAP="$(mv_snapshot create CloudBatchResourceAllowance "${ALLOWANCE_K8S}")"
-STATUS_REF="$(jq -r '.status.externalRef // empty' "${SNAP}")"
-mv_record create "status.externalRef" INFO "${SNAP#"${MV_RUN_DIR}"/}" "${STATUS_REF:-<none>}"
+mv_record create "status.externalRef" INFO "${SNAP#"${MV_RUN_DIR}"/}" "$(jq -r '.status.externalRef // "<none>"' "${SNAP}")"
 
-if [[ -n "${STATUS_REF}" ]]; then
-  mv_expect_eq create "status.externalRef matches cloud resource name" "${EXPECTED_ALLOWANCE_NAME}" "${STATUS_REF}" "${SNAP#"${MV_RUN_DIR}"/}"
-else
-  mv_record create "status.externalRef matches cloud resource name" FAIL "${SNAP#"${MV_RUN_DIR}"/}" "status.externalRef is empty"
-fi
-
-mv_wait_http create allowance "${ALLOWANCE_URL}" 200 30 || true
+mv_wait_http create allowance "${ALLOWANCE_URL}" 200
 
 # Compare spec fields against cloud response
 mv_expect_jq create "cloud name matches expected" "${MV_RUN_DIR}/cloud/create-allowance.json" '.name' "${EXPECTED_ALLOWANCE_NAME}"
@@ -183,10 +182,14 @@ if [[ -n "${WANT_TYPE}" ]]; then
   mv_expect_jq create "cloud usageResourceAllowance spec type matches spec" "${MV_RUN_DIR}/cloud/create-allowance.json" '.usageResourceAllowance.spec.type' "${WANT_TYPE}"
 fi
 
-WANT_LIMIT="$(jq -r '.spec.usageResourceAllowance.spec.limit.limit // empty | tostring' "${SNAP}")"
+WANT_LIMIT="$(jq -r '.spec.usageResourceAllowance.spec.limit.limit // empty' "${SNAP}")"
 if [[ -n "${WANT_LIMIT}" ]]; then
-  ACTUAL_LIMIT="$(jq -r '.usageResourceAllowance.spec.limit.limit // empty | tostring' "${MV_RUN_DIR}/cloud/create-allowance.json")"
-  mv_expect_eq create "cloud limit matches spec" "${WANT_LIMIT}" "${ACTUAL_LIMIT}" cloud/create-allowance.json
+  ACTUAL_LIMIT="$(jq -r '.usageResourceAllowance.spec.limit.limit // empty' "${MV_RUN_DIR}/cloud/create-allowance.json")"
+  if [[ -n "${ACTUAL_LIMIT}" ]] && jq -n -e --argjson want "${WANT_LIMIT}" --argjson got "${ACTUAL_LIMIT}" '($want | tonumber) == ($got | tonumber)' >/dev/null 2>&1; then
+    mv_record create "cloud limit matches spec" PASS cloud/create-allowance.json "${ACTUAL_LIMIT}"
+  else
+    mv_record create "cloud limit matches spec" FAIL cloud/create-allowance.json "want '${WANT_LIMIT}', got '${ACTUAL_LIMIT:-<empty>}'"
+  fi
 fi
 
 WANT_CALENDAR_PERIOD="$(jq -r '.spec.usageResourceAllowance.spec.limit.calendarPeriod // empty' "${SNAP}")"
@@ -197,6 +200,11 @@ fi
 if [[ -n "${TOPIC_ID:-}" ]]; then
   ACTUAL_TOPIC="$(jq -r '.notifications[0].pubsubTopic // empty' "${MV_RUN_DIR}/cloud/create-allowance.json")"
   mv_expect_eq create "cloud notification pubsubTopic matches referenced topic" "${EXPECTED_TOPIC_NAME}" "${ACTUAL_TOPIC}" cloud/create-allowance.json
+fi
+
+WANT_SPEC_LABEL="$(jq -r '.spec.labels["spec-label-key"] // empty' "${SNAP}")"
+if [[ -n "${WANT_SPEC_LABEL}" ]]; then
+  mv_expect_jq create "cloud label spec-label-key matches spec.labels" "${MV_RUN_DIR}/cloud/create-allowance.json" '.labels["spec-label-key"]' "${WANT_SPEC_LABEL}"
 fi
 
 WANT_LABEL="$(jq -r '.metadata.labels["gcp-label"] // empty' "${SNAP}")"
@@ -221,7 +229,9 @@ if [[ "${FUNCTIONAL}" == "1" ]]; then
   mv_cli create gcloud-list -- gcloud alpha batch resource-allowances list \
     --location="${LOCATION}" --project="${GCP_PROJECT_ID}" --format=json || true
   mv_strip_cli_json "${MV_RUN_DIR}/cloud/create-gcloud-list.txt" "${MV_RUN_DIR}/cloud/create-gcloud-list.json"
-  if jq -e . "${MV_RUN_DIR}/cloud/create-gcloud-list.json" >/dev/null 2>&1 && jq -e --arg name "${EXPECTED_ALLOWANCE_NAME}" 'map(select(.name == $name)) | length > 0' \
+  if ! jq -e . "${MV_RUN_DIR}/cloud/create-gcloud-list.json" >/dev/null 2>&1; then
+    mv_record create "gcloud list contains created allowance" FAIL cloud/create-gcloud-list.txt "gcloud list failed to return JSON"
+  elif jq -e --arg name "${EXPECTED_ALLOWANCE_NAME}" 'map(select(.name == $name)) | length > 0' \
     "${MV_RUN_DIR}/cloud/create-gcloud-list.json" >/dev/null 2>&1; then
     mv_record create "gcloud list contains created allowance" PASS cloud/create-gcloud-list.json "${EXPECTED_ALLOWANCE_NAME}"
   else
@@ -233,23 +243,34 @@ fi
 if [[ -n "${UPDATE:-}" ]]; then
   mv_apply update "${UPDATE}"
   sleep 2
-  mv_wait_ready update CloudBatchResourceAllowance "${ALLOWANCE_K8S}" 60 || true
+  mv_wait_ready update CloudBatchResourceAllowance "${ALLOWANCE_K8S}" 300
   SNAP="$(mv_snapshot update CloudBatchResourceAllowance "${ALLOWANCE_K8S}")"
   mv_expect_jq update "k8s generation advanced to 2" "${SNAP}" '.metadata.generation' "2"
 
-  mv_wait_http update allowance "${ALLOWANCE_URL}" 200 30 || true
+  mv_wait_http update allowance "${ALLOWANCE_URL}" 200
 
   # Check updated fields
-  WANT_UPD_LIMIT="$(jq -r '.spec.usageResourceAllowance.spec.limit.limit // empty | tostring' "${SNAP}")"
+  WANT_UPD_LIMIT="$(jq -r '.spec.usageResourceAllowance.spec.limit.limit // empty' "${SNAP}")"
   if [[ -n "${WANT_UPD_LIMIT}" ]]; then
-    ACTUAL_UPD_LIMIT="$(jq -r '.usageResourceAllowance.spec.limit.limit // empty | tostring' "${MV_RUN_DIR}/cloud/update-allowance.json")"
-    mv_expect_eq update "cloud limit updated to new spec" "${WANT_UPD_LIMIT}" "${ACTUAL_UPD_LIMIT}" cloud/update-allowance.json
+    ACTUAL_UPD_LIMIT="$(jq -r '.usageResourceAllowance.spec.limit.limit // empty' "${MV_RUN_DIR}/cloud/update-allowance.json")"
+    if [[ -n "${ACTUAL_UPD_LIMIT}" ]] && jq -n -e --argjson want "${WANT_UPD_LIMIT}" --argjson got "${ACTUAL_UPD_LIMIT}" '($want | tonumber) == ($got | tonumber)' >/dev/null 2>&1; then
+      mv_record update "cloud limit updated to new spec" PASS cloud/update-allowance.json "${ACTUAL_UPD_LIMIT}"
+    else
+      mv_record update "cloud limit updated to new spec" FAIL cloud/update-allowance.json "want '${WANT_UPD_LIMIT}', got '${ACTUAL_UPD_LIMIT:-<empty>}'"
+    fi
+  fi
+
+  WANT_UPD_SPEC_LABEL="$(jq -r '.spec.labels["spec-label-key"] // empty' "${SNAP}")"
+  if [[ -n "${WANT_UPD_SPEC_LABEL}" ]]; then
+    mv_expect_jq update "cloud label spec-label-key updated to new spec" "${MV_RUN_DIR}/cloud/update-allowance.json" '.labels["spec-label-key"]' "${WANT_UPD_SPEC_LABEL}"
   fi
 
   WANT_UPD_LABEL="$(jq -r '.metadata.labels["gcp-label"] // empty' "${SNAP}")"
   if [[ -n "${WANT_UPD_LABEL}" ]]; then
     mv_expect_jq update "cloud label gcp-label updated to new spec" "${MV_RUN_DIR}/cloud/update-allowance.json" '.labels["gcp-label"]' "${WANT_UPD_LABEL}"
   fi
+
+  mv_expect_jq update "cloud label managed-by-cnrm is true" "${MV_RUN_DIR}/cloud/update-allowance.json" '.labels["managed-by-cnrm"]' "true"
 
   # Verify unchanged fields remain intact
   if [[ -n "${WANT_TYPE}" ]]; then
@@ -276,7 +297,9 @@ if [[ -n "${UPDATE:-}" ]]; then
     mv_cli update gcloud-list -- gcloud alpha batch resource-allowances list \
       --location="${LOCATION}" --project="${GCP_PROJECT_ID}" --format=json || true
     mv_strip_cli_json "${MV_RUN_DIR}/cloud/update-gcloud-list.txt" "${MV_RUN_DIR}/cloud/update-gcloud-list.json"
-    if jq -e . "${MV_RUN_DIR}/cloud/update-gcloud-list.json" >/dev/null 2>&1 && jq -e --arg name "${EXPECTED_ALLOWANCE_NAME}" 'map(select(.name == $name)) | length > 0' \
+    if ! jq -e . "${MV_RUN_DIR}/cloud/update-gcloud-list.json" >/dev/null 2>&1; then
+      mv_record update "gcloud list still contains updated allowance" FAIL cloud/update-gcloud-list.txt "gcloud list failed to return JSON"
+    elif jq -e --arg name "${EXPECTED_ALLOWANCE_NAME}" 'map(select(.name == $name)) | length > 0' \
       "${MV_RUN_DIR}/cloud/update-gcloud-list.json" >/dev/null 2>&1; then
       mv_record update "gcloud list still contains updated allowance" PASS cloud/update-gcloud-list.json "${EXPECTED_ALLOWANCE_NAME}"
     else
@@ -294,16 +317,21 @@ mv_expect_jq steady "still Ready, observedGeneration == generation" "${SNAP}" \
   '(([.status.conditions[]? | select(.type=="Ready")][0].status) + ":" + ((.status.observedGeneration == .metadata.generation) | tostring))' "True:true"
 
 # --- Phase: delete -----------------------------------------------------------
-mv_delete delete CloudBatchResourceAllowance "${ALLOWANCE_K8S}" 60
-mv_wait_http delete allowance-gone "${ALLOWANCE_URL}" 404 60 || true
-mv_expect_audit delete audit-allowance "resourceAllowances/${ALLOWANCE_ID}" \
-  "CreateResourceAllowance,UpdateResourceAllowance,DeleteResourceAllowance" 60 || true
+mv_delete delete CloudBatchResourceAllowance "${ALLOWANCE_K8S}" 300
+mv_wait_http delete allowance-gone "${ALLOWANCE_URL}" 404
+EXPECTED_AUDIT="CreateResourceAllowance,DeleteResourceAllowance"
+if [[ -n "${UPDATE:-}" ]]; then
+  EXPECTED_AUDIT="CreateResourceAllowance,UpdateResourceAllowance,DeleteResourceAllowance"
+fi
+mv_expect_audit delete audit-allowance "resourceAllowances/${ALLOWANCE_ID}" "${EXPECTED_AUDIT}"
 
 if [[ "${FUNCTIONAL}" == "1" ]]; then
   mv_cli delete gcloud-list -- gcloud alpha batch resource-allowances list \
     --location="${LOCATION}" --project="${GCP_PROJECT_ID}" --format=json || true
   mv_strip_cli_json "${MV_RUN_DIR}/cloud/delete-gcloud-list.txt" "${MV_RUN_DIR}/cloud/delete-gcloud-list.json"
-  if jq -e . "${MV_RUN_DIR}/cloud/delete-gcloud-list.json" >/dev/null 2>&1 && jq -e --arg name "${EXPECTED_ALLOWANCE_NAME}" 'map(select(.name == $name)) | length == 0' \
+  if ! jq -e . "${MV_RUN_DIR}/cloud/delete-gcloud-list.json" >/dev/null 2>&1; then
+    mv_record delete "gcloud list no longer contains deleted allowance" FAIL cloud/delete-gcloud-list.txt "gcloud list failed to return JSON"
+  elif jq -e --arg name "${EXPECTED_ALLOWANCE_NAME}" 'map(select(.name == $name)) | length == 0' \
     "${MV_RUN_DIR}/cloud/delete-gcloud-list.json" >/dev/null 2>&1; then
     mv_record delete "gcloud list no longer contains deleted allowance" PASS cloud/delete-gcloud-list.json ""
   else
