@@ -191,7 +191,6 @@ func FirestoreDatabaseObservedState_v1beta1_FromProto(mapCtx *direct.MapContext,
 	// MISSING: DeleteTime
 	out.VersionRetentionPeriod = direct.StringDuration_FromProto(mapCtx, in.GetVersionRetentionPeriod())
 	out.EarliestVersionTime = direct.StringTimestamp_FromProto(mapCtx, in.GetEarliestVersionTime())
-	// MISSING: AppEngineIntegrationMode
 	out.KeyPrefix = direct.LazyPtr(in.GetKeyPrefix())
 	// MISSING: CmekConfig
 	// MISSING: PreviousID
@@ -214,7 +213,6 @@ func FirestoreDatabaseObservedState_v1beta1_ToProto(mapCtx *direct.MapContext, i
 	// MISSING: DeleteTime
 	out.VersionRetentionPeriod = direct.StringDuration_ToProto(mapCtx, in.VersionRetentionPeriod)
 	out.EarliestVersionTime = direct.StringTimestamp_ToProto(mapCtx, in.EarliestVersionTime)
-	// MISSING: AppEngineIntegrationMode
 	out.KeyPrefix = direct.ValueOf(in.KeyPrefix)
 	// MISSING: CmekConfig
 	// MISSING: PreviousID
@@ -236,7 +234,7 @@ func FirestoreDatabaseSpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.D
 	out.Type = direct.Enum_FromProto(mapCtx, in.GetType())
 	out.ConcurrencyMode = direct.Enum_FromProto(mapCtx, in.GetConcurrencyMode())
 	out.PointInTimeRecoveryEnablement = direct.Enum_FromProto(mapCtx, in.GetPointInTimeRecoveryEnablement())
-	// MISSING: AppEngineIntegrationMode
+	out.AppEngineIntegrationMode = direct.Enum_FromProto(mapCtx, in.GetAppEngineIntegrationMode())
 	out.DeleteProtectionState = direct.Enum_FromProto(mapCtx, in.GetDeleteProtectionState())
 	// MISSING: CmekConfig
 	// MISSING: PreviousID
@@ -257,7 +255,7 @@ func FirestoreDatabaseSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmfir
 	out.Type = direct.Enum_ToProto[pb.Database_DatabaseType](mapCtx, in.Type)
 	out.ConcurrencyMode = direct.Enum_ToProto[pb.Database_ConcurrencyMode](mapCtx, in.ConcurrencyMode)
 	out.PointInTimeRecoveryEnablement = direct.Enum_ToProto[pb.Database_PointInTimeRecoveryEnablement](mapCtx, in.PointInTimeRecoveryEnablement)
-	// MISSING: AppEngineIntegrationMode
+	out.AppEngineIntegrationMode = direct.Enum_ToProto[pb.Database_AppEngineIntegrationMode](mapCtx, in.AppEngineIntegrationMode)
 	out.DeleteProtectionState = direct.Enum_ToProto[pb.Database_DeleteProtectionState](mapCtx, in.DeleteProtectionState)
 	// MISSING: CmekConfig
 	// MISSING: PreviousID

@@ -3,6 +3,7 @@ kind: FirestoreDatabase
 metadata:
   name: firestoredatabase-${uniqueId}
 spec:
+  appEngineIntegrationMode: DISABLED
   concurrencyMode: OPTIMISTIC
   deleteProtectionState: DELETE_PROTECTION_DISABLED
   locationID: us-west2
