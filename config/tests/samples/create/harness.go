@@ -2022,6 +2022,9 @@ func MaybeSkip(t *testing.T, testKey string, resources []*unstructured.Unstructu
 		}
 	}
 	if gcpTarget == "real" {
+		if strings.Contains(testKey, "containercluster-databaseencryption-all") {
+			t.Skip("skipping containercluster-databaseencryption-all on real GCP: All objects encryption is not supported in current GKE versions")
+		}
 		for _, resource := range resources {
 			gvk := resource.GroupVersionKind()
 			switch gvk.GroupKind() {

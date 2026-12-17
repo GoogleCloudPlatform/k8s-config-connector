@@ -23,8 +23,6 @@ spec:
   enableCiliumClusterwideNetworkPolicy: false
   location: us-central1-a
   initialNodeCount: 1
-  loggingService: none
-  monitoringService: none
   networkRef:
     name: computenetwork-${uniqueId}
   subnetworkRef:
@@ -42,3 +40,18 @@ spec:
     - "APISERVER"
     managedPrometheus:
       enabled: true
+  clusterAutoscaling:
+    enabled: true
+    autoscalingProfile: BALANCED
+    resourceLimits:
+      - resourceType: cpu
+        maximum: 100
+        minimum: 10
+      - resourceType: memory
+        maximum: 1000
+        minimum: 100
+  nodeConfig:
+    linuxNodeConfig:
+      sysctls:
+        net.core.somaxconn: "4096"
+      cgroupMode: "CGROUP_MODE_UNSPECIFIED"
