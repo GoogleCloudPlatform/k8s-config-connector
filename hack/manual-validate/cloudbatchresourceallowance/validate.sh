@@ -161,7 +161,11 @@ if [[ -n "${DEPS:-}" ]]; then
   mv_wait_http deps topic "${TOPIC_URL}" 200
   mv_cli deps gcloud-topic-describe -- gcloud pubsub topics describe "${TOPIC_ID}" --project="${GCP_PROJECT_ID}" --format=json || true
   mv_strip_cli_json "${MV_RUN_DIR}/cloud/deps-gcloud-topic-describe.txt" "${MV_RUN_DIR}/cloud/deps-gcloud-topic-describe.json"
-  mv_expect_jq deps "gcloud describe topic name matches expected" "${MV_RUN_DIR}/cloud/deps-gcloud-topic-describe.json" '.name' "${EXPECTED_TOPIC_NAME}"
+  if jq -e . "${MV_RUN_DIR}/cloud/deps-gcloud-topic-describe.json" >/dev/null 2>&1; then
+    mv_expect_jq deps "gcloud describe topic name matches expected" "${MV_RUN_DIR}/cloud/deps-gcloud-topic-describe.json" '.name' "${EXPECTED_TOPIC_NAME}"
+  else
+    mv_record deps "gcloud describe topic name matches expected" FAIL cloud/deps-gcloud-topic-describe.txt "gcloud describe failed to return JSON"
+  fi
 else
   mv_record deps "dependencies" INFO "" "none required for CloudBatchResourceAllowance"
 fi
