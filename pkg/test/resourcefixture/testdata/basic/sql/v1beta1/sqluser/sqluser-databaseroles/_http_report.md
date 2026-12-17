@@ -1,4 +1,4 @@
-# HTTP Lifecycle Report: `sqluser-postgres`
+# HTTP Lifecycle Report: `sqluser-databaseroles`
 
 - **Primary Resource:** `SQLUser` (`sql.cnrm.cloud.google.com/v1beta1`)
 - **Resource Name:** `sqluser-${uniqueId}`
@@ -41,7 +41,7 @@
 
 - [x] **V1 (Create):** Primary resource created and post-create state matches `create.yaml`.
 - [x] **V2 (Update):** 1/1 mutated fields from `update.yaml` sent in `UPDATE` phase (`PUT`).
-- [x] **V3 (End-State):** Final GCP response and `_generated_object_sqluser-postgres.golden.yaml` match `update.yaml`.
+- [x] **V3 (End-State):** Final GCP response and `_generated_object_sqluser-databaseroles.golden.yaml` match `update.yaml`.
 - [x] **V4 (Delete):** Primary resource deleted cleanly (`200 OK`, LRO `done: true`).
 - [x] **V5 (Idempotency):** No unexpected `4xx`/`5xx` errors or duplicate mutation loops.
 - [x] **V6 (Normalization):** No unnormalized project IDs, numbers, or timestamps detected.
