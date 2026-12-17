@@ -17,20 +17,20 @@ kind: ContainerNodePool
 metadata:
   labels:
     label-one: "value-one"
-  name: nodepool-${uniqueId}
+  name: nodepool-sample-${uniqueId}
 spec:
   location: us-central1-a
+  initialNodeCount: 1
   autoscaling:
     minNodeCount: 1
     maxNodeCount: 5
   nodeConfig:
-    machineType: e2-medium
-    resourceLabels:
-      env: prod
-      team: eng
     taint:
     - effect: NO_SCHEDULE
       key: newKey
       value: newValue
+    resourceLabels:
+      service_name: my-service-updated
+      env: test
   clusterRef:
-    name: cluster-${uniqueId}
+    name: cluster-sample-${uniqueId}
