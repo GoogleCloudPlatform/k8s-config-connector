@@ -1570,6 +1570,11 @@ func (in *ComputeBackendServiceSpec) DeepCopyInto(out *ComputeBackendServiceSpec
 		*out = new(BackendserviceSecuritySettings)
 		(*in).DeepCopyInto(*out)
 	}
+	if in.ServiceLbPolicyRef != nil {
+		in, out := &in.ServiceLbPolicyRef, &out.ServiceLbPolicyRef
+		*out = new(v1alpha1.ResourceRef)
+		**out = **in
+	}
 	if in.SessionAffinity != nil {
 		in, out := &in.SessionAffinity, &out.SessionAffinity
 		*out = new(string)
