@@ -152,6 +152,9 @@ func (r *Replacements) placeholderForGCPResource(resource string, name string) s
 	case "datasets":
 		return "${datasetID}"
 	case "networks":
+		if strings.HasPrefix(name, "notebookinstance-dep") {
+			return ""
+		}
 		return "${networkID}"
 	case "subnetworks":
 		return "${subnetworkID}"
