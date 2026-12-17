@@ -68,6 +68,8 @@ func (s *firestoreAdminServer) CreateDatabase(ctx context.Context, req *pb.Creat
 	fqn := name.String()
 
 	obj := proto.CloneOf(req.Database)
+	// tags is INPUT_ONLY in the Firestore Admin API and is not returned in responses.
+	obj.Tags = nil
 	populateDefaultsForDatabase(obj)
 	t := timestamppb.New(time.Now())
 	obj.CreateTime = t

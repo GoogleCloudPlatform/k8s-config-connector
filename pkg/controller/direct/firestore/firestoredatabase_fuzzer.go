@@ -51,6 +51,7 @@ func firestoreDatabaseFuzzer() fuzztesting.KRMFuzzer {
 	f.SpecField(".realtime_updates_mode")
 	f.SpecField(".firestore_data_access_mode")
 	f.SpecField(".mongodb_compatible_data_access_mode")
+	f.SpecField(".tags")
 
 	f.StatusField(".uid")
 	f.StatusField(".create_time")
@@ -60,7 +61,6 @@ func firestoreDatabaseFuzzer() fuzztesting.KRMFuzzer {
 	f.StatusField(".etag")
 
 	f.Unimplemented_NotYetTriaged(".free_tier")
-	f.Unimplemented_NotYetTriaged(".tags")
 
 	return f
 }

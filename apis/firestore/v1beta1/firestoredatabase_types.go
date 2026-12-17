@@ -58,6 +58,11 @@ type FirestoreDatabaseSpec struct {
 	// +optional
 	Type *string `json:"type,omitempty"`
 
+	// Input only. Immutable. Tag keys/values directly bound to this resource. Each key must be in the format `tagKeys/{tag_key_id}`, and each value in the format `tagValues/{tag_value_id}`.
+	// +kcc:proto:field=google.firestore.admin.v1.Database.tags
+	// +optional
+	Tags map[string]string `json:"tags,omitempty"`
+
 	// // The concurrency control mode to use for this database.
 	// // +kcc:proto:field=google.firestore.admin.v1.Database.concurrency_mode
 	// ConcurrencyMode *string `json:"concurrencyMode,omitempty"`
@@ -69,13 +74,6 @@ type FirestoreDatabaseSpec struct {
 	// // Optional. Presence indicates CMEK is enabled for this database.
 	// // +kcc:proto:field=google.firestore.admin.v1.Database.cmek_config
 	// CmekConfig *Database_CmekConfig `json:"cmekConfig,omitempty"`
-
-	// // Optional. Input only. Immutable. Tag keys/values directly bound to this
-	// //  resource. For example:
-	// //    "123/environment": "production",
-	// //    "123/costCenter": "marketing"
-	// // +kcc:proto:field=google.firestore.admin.v1.Database.tags
-	// Tags map[string]string `json:"tags,omitempty"`
 
 	// // This checksum is computed by the server based on the value of other
 	// //  fields, and may be sent on update and delete requests to ensure the

@@ -1,0 +1,14 @@
+apiVersion: firestore.cnrm.cloud.google.com/v1beta1
+kind: FirestoreDatabase
+metadata:
+  name: firestoredatabase-tags-${uniqueId}
+spec:
+  appEngineIntegrationMode: DISABLED
+  concurrencyMode: PESSIMISTIC
+  databaseEdition: STANDARD
+  deleteProtectionState: DELETE_PROTECTION_DISABLED
+  locationID: nam5
+  pointInTimeRecoveryEnablement: POINT_IN_TIME_RECOVERY_DISABLED
+  projectRef:
+    external: projects/${projectId}
+  type: FIRESTORE_NATIVE

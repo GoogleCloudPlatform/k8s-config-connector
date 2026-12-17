@@ -71,6 +71,8 @@ projectRef:
   namespace: string
 realtimeUpdatesMode: string
 resourceID: string
+tags:
+  string: string
 type: string
 ```
 
@@ -229,6 +231,16 @@ type: string
         <td>
             <p><code class="apitype">string</code></p>
             <p>The FirestoreDatabase name. If not given, the metadata.name will be used.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>tags</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">map (key: string, value: string)</code></p>
+            <p>Input only. Immutable. Tag keys/values directly bound to this resource. Each key must be in the format `tagKeys/{tag_key_id}`, and each value in the format `tagValues/{tag_value_id}`.</p>
         </td>
     </tr>
     <tr>
