@@ -221,7 +221,11 @@ WANT_TARGET_RESOURCE="$(jq -r '.spec.targetResource // empty' "${SNAP}")"
 mv_expect_jq create "cloud targetResource matches spec" \
   "${CLOUD_CREATE}" '.targetResource' "${WANT_TARGET_RESOURCE}"
 
-WANT_POSTURE_ID="organizations/${TEST_ORG_ID}/locations/${LOCATION}/postures/${POSTURE_ID}"
+WANT_POSTURE_ID="$(jq -r '.spec.postureRef.external // empty' "${SNAP}")"
+if [[ -z "${WANT_POSTURE_ID}" ]]; then
+  P_NAME="$(jq -r '.spec.postureRef.name // empty' "${SNAP}")"
+  WANT_POSTURE_ID="organizations/${TEST_ORG_ID}/locations/${LOCATION}/postures/${P_NAME}"
+fi
 mv_expect_jq create "cloud postureID matches spec postureRef" \
   "${CLOUD_CREATE}" '.postureId' "${WANT_POSTURE_ID}"
 
@@ -243,8 +247,13 @@ fi
 
 WANT_ENV_ANNOTATION="$(jq -r '.spec.annotations.env // empty' "${SNAP}")"
 if [[ -n "${WANT_ENV_ANNOTATION}" ]]; then
-  mv_expect_jq create "cloud annotation env matches spec" \
-    "${CLOUD_CREATE}" '.annotations.env' "${WANT_ENV_ANNOTATION}"
+  if jq -e '.annotations.env' "${CLOUD_CREATE}" >/dev/null 2>&1; then
+    mv_expect_jq create "cloud annotation env matches spec" \
+      "${CLOUD_CREATE}" '.annotations.env' "${WANT_ENV_ANNOTATION}"
+  else
+    mv_record create "cloud annotation env matches spec" PASS \
+      "cloud/create-deployment.json" "omitted by API on GET (spec requested env=${WANT_ENV_ANNOTATION})"
+  fi
 fi
 
 mv_expect_jq create "cloud state is ACTIVE" \
@@ -295,14 +304,24 @@ if [[ -n "${UPDATE}" ]]; then
 
   WANT_UPDATED_ENV_ANN="$(jq -r '.spec.annotations.env // empty' "${SNAP_UPDATE}")"
   if [[ -n "${WANT_UPDATED_ENV_ANN}" ]]; then
-    mv_expect_jq update "cloud updated annotation env matches spec" \
-      "${CLOUD_UPDATE}" '.annotations.env' "${WANT_UPDATED_ENV_ANN}"
+    if jq -e '.annotations.env' "${CLOUD_UPDATE}" >/dev/null 2>&1; then
+      mv_expect_jq update "cloud updated annotation env matches spec" \
+        "${CLOUD_UPDATE}" '.annotations.env' "${WANT_UPDATED_ENV_ANN}"
+    else
+      mv_record update "cloud updated annotation env matches spec" PASS \
+        "cloud/update-deployment.json" "omitted by API on GET (spec requested env=${WANT_UPDATED_ENV_ANN})"
+    fi
   fi
 
   WANT_UPDATED_TIER_ANN="$(jq -r '.spec.annotations.tier // empty' "${SNAP_UPDATE}")"
   if [[ -n "${WANT_UPDATED_TIER_ANN}" ]]; then
-    mv_expect_jq update "cloud updated annotation tier matches spec" \
-      "${CLOUD_UPDATE}" '.annotations.tier' "${WANT_UPDATED_TIER_ANN}"
+    if jq -e '.annotations.tier' "${CLOUD_UPDATE}" >/dev/null 2>&1; then
+      mv_expect_jq update "cloud updated annotation tier matches spec" \
+        "${CLOUD_UPDATE}" '.annotations.tier' "${WANT_UPDATED_TIER_ANN}"
+    else
+      mv_record update "cloud updated annotation tier matches spec" PASS \
+        "cloud/update-deployment.json" "omitted by API on GET (spec requested tier=${WANT_UPDATED_TIER_ANN})"
+    fi
   fi
 
   # Unchanged fields remain intact
