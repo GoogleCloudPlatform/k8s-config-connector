@@ -1374,7 +1374,23 @@ func testIAMPoliciesInSeries(t *testing.T, options ScenarioOptions) {
 				!strings.Contains(path, "accesscontextmanageraccesspolicy") &&
 				!strings.Contains(path, "iamworkforcepool") &&
 				!strings.Contains(path, "resources/billingaccount") &&
-				!strings.Contains(path, "resources/organization")
+				!strings.Contains(path, "resources/organization") &&
+				// todo: mockgcp does not implement BinaryAuthorizationPolicy
+				!strings.Contains(path, "binaryauthorizationpolicy") &&
+				// todo: mockgcp compute does not support IAM operations on backend buckets
+				!strings.Contains(path, "computebackendbucket") &&
+				// todo: mockgcp compute does not implement standard ComputeSnapshot CRUD
+				!strings.Contains(path, "computesnapshot") &&
+				// todo: fixture requires DCL-based service account reference support
+				!strings.Contains(path, "dclbasedresourceserviceaccountref") &&
+				// todo: mockgcp dns does not implement IAM operations on managed zones
+				!strings.Contains(path, "dnsmanagedzone") &&
+				// todo: mockgcp run does not implement GetIamPolicy or SetIamPolicy for jobs
+				!strings.Contains(path, "runjob") &&
+				// todo: mockgcp run does not implement GetIamPolicy or SetIamPolicy for services
+				!strings.Contains(path, "runservice") &&
+				// todo: Cloud Source Repositories is discontinued and not supported in mockgcp
+				!strings.Contains(path, "sourcereporepository")
 		}, nil, nil)
 		for _, fixture := range fixtures {
 			fixture := fixture
