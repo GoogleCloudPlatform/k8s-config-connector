@@ -4,7 +4,7 @@
 - **Resource Name:** `sqlinstance-encryptionkey-direct-${uniqueId}`
 - **Source Log:** `_http.log` (66 total HTTP entries, 54 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:b79010630f7df71b`
+- **Integrity Hash:** `sha256:cd87bfd100be636f`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 

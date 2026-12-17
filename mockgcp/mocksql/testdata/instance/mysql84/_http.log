@@ -3,6 +3,7 @@ Accept: application/json
 Authorization: (removed)
 Connection: keep-alive
 Content-Type: application/json
+X-Goog-Request-Params: region=us-central1
 
 {
   "databaseVersion": "MYSQL_8_4",
@@ -154,6 +155,7 @@ X-Xss-Protection: 0
     "ipConfiguration": {
       "ipv4Enabled": true,
       "requireSsl": false,
+      "serverCaMode": "GOOGLE_MANAGED_INTERNAL_CA",
       "sslMode": "ALLOW_UNENCRYPTED_AND_ENCRYPTED"
     },
     "kind": "sql#settings",
@@ -288,6 +290,7 @@ X-Xss-Protection: 0
     "ipConfiguration": {
       "ipv4Enabled": true,
       "requireSsl": false,
+      "serverCaMode": "GOOGLE_MANAGED_INTERNAL_CA",
       "sslMode": "ALLOW_UNENCRYPTED_AND_ENCRYPTED"
     },
     "kind": "sql#settings",

@@ -593,6 +593,8 @@ func (m *sqlInstanceModel) AdapterForObject(ctx context.Context, op *directbase.
 	if err := runtime.DefaultUnstructuredConverter.FromUnstructured(u.Object, &obj); err != nil {
 		return nil, fmt.Errorf("converting to %T failed: %w", obj, err)
 	}
+	obj.SetNamespace(u.GetNamespace())
+	obj.SetName(u.GetName())
 
 	if err := common.NormalizeReferences(ctx, kube, obj, nil,
 		common.SkipPath(".Spec.MasterInstanceRef", ".Spec.CloneSource.SQLInstanceRef", ".Spec.ReplicationCluster.FailoverDRReplicaRef"),
