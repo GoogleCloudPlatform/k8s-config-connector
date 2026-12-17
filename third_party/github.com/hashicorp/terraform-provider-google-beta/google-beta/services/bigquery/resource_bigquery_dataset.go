@@ -1425,9 +1425,9 @@ func resourceBigQueryDatasetCreate(d *schema.ResourceData, meta interface{}) err
 
 	log.Printf("[DEBUG] Finished creating Dataset %q: %#v", d.Id(), res)
 
-		if hasBigQueryDatasetReplicasChange(d) {
+	if hasBigQueryDatasetReplicasChange(d) {
 		if len(bigQueryDatasetConfiguredReplicas(d)) > 1 {
-			if err := waitForBigQueryDatasetReplicasReady(d, config, billingProject, userAgent, "Updating Dataset replicas", d.Timeout(schema.TimeoutUpdate)); err != nil {
+			if err := waitForBigQueryDatasetReplicasReady(d, config, billingProject, userAgent, "Creating Dataset replicas", d.Timeout(schema.TimeoutCreate)); err != nil {
 				return err
 			}
 		}
@@ -1435,7 +1435,7 @@ func resourceBigQueryDatasetCreate(d *schema.ResourceData, meta interface{}) err
 	if d.HasChange("failover_reservation_id") {
 		_, newFailover := d.GetChange("failover_reservation_id")
 		if newFailoverStr, ok := newFailover.(string); ok && newFailoverStr != "" {
-			if err := patchBigQueryDatasetFailoverReservation(d, config, billingProject, userAgent, newFailoverStr, d.Timeout(schema.TimeoutUpdate)); err != nil {
+			if err := patchBigQueryDatasetFailoverReservation(d, config, billingProject, userAgent, newFailoverStr, d.Timeout(schema.TimeoutCreate)); err != nil {
 				return err
 			}
 		}
@@ -1724,7 +1724,7 @@ func resourceBigQueryDatasetUpdate(d *schema.ResourceData, meta interface{}) err
 		log.Printf("[DEBUG] Finished updating Dataset %q: %#v", d.Id(), res)
 	}
 
-		if hasBigQueryDatasetReplicasChange(d) {
+	if hasBigQueryDatasetReplicasChange(d) {
 		if len(bigQueryDatasetConfiguredReplicas(d)) > 1 {
 			if err := waitForBigQueryDatasetReplicasReady(d, config, billingProject, userAgent, "Updating Dataset replicas", d.Timeout(schema.TimeoutUpdate)); err != nil {
 				return err
