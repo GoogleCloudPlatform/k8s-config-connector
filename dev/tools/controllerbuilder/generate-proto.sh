@@ -177,7 +177,7 @@ cp ${REPO_ROOT}/mockgcp/apis/google/cloud/apphub/v1/* google/cloud/apphub/v1/
 mkdir -p google/cloud/secretmanager/v1
 cp ${REPO_ROOT}/mockgcp/apis/google/cloud/secretmanager/v1/* google/cloud/secretmanager/v1/
 
-# Overwrite firestore admin v1 protos with the updated version that has expiration_offset
+# Overwrite firestore admin v1 protos with the updated version that has expiration_offset, DataAccessMode, and RealtimeUpdatesMode
 mkdir -p google/firestore/admin/v1
 cp ${REPO_ROOT}/mockgcp/apis/google/firestore/admin/v1/* google/firestore/admin/v1/
 

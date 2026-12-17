@@ -69,12 +69,22 @@ spec:
                   See https://cloud.google.com/firestore/docs/reference/rest/v1/projects.databases#concurrencymode
                   for more info.
                 type: string
+              databaseEdition:
+                description: Immutable. The edition of the database.
+                type: string
               deleteProtectionState:
                 description: State of delete protection for the database.
+                type: string
+              firestoreDataAccessMode:
+                description: The Firestore data access mode to use for this database.
                 type: string
               locationID:
                 description: The location of the database. Available locations are
                   listed at https://cloud.google.com/firestore/docs/locations.
+                type: string
+              mongodbCompatibleDataAccessMode:
+                description: The MongoDB compatible data access mode to use for this
+                  database.
                 type: string
               pointInTimeRecoveryEnablement:
                 description: Whether to enable the PITR feature on this database.
@@ -113,6 +123,9 @@ spec:
                     description: The `namespace` field of a `Project` resource.
                     type: string
                 type: object
+              realtimeUpdatesMode:
+                description: Immutable. The mode to use for realtime updates.
+                type: string
               resourceID:
                 description: The FirestoreDatabase name. If not given, the metadata.name
                   will be used.
@@ -274,12 +287,22 @@ spec:
                   See https://cloud.google.com/firestore/docs/reference/rest/v1/projects.databases#concurrencymode
                   for more info.
                 type: string
+              databaseEdition:
+                description: Immutable. The edition of the database.
+                type: string
               deleteProtectionState:
                 description: State of delete protection for the database.
+                type: string
+              firestoreDataAccessMode:
+                description: The Firestore data access mode to use for this database.
                 type: string
               locationID:
                 description: The location of the database. Available locations are
                   listed at https://cloud.google.com/firestore/docs/locations.
+                type: string
+              mongodbCompatibleDataAccessMode:
+                description: The MongoDB compatible data access mode to use for this
+                  database.
                 type: string
               pointInTimeRecoveryEnablement:
                 description: Whether to enable the PITR feature on this database.
@@ -318,6 +341,9 @@ spec:
                     description: The `namespace` field of a `Project` resource.
                     type: string
                 type: object
+              realtimeUpdatesMode:
+                description: Immutable. The mode to use for realtime updates.
+                type: string
               resourceID:
                 description: The FirestoreDatabase name. If not given, the metadata.name
                   will be used.

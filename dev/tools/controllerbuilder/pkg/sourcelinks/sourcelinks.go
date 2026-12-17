@@ -210,8 +210,10 @@ var kccProtoOverrides = map[string]bool{
 	"google/cloud/tasks/v2/queue.proto":                                    true,
 	"google/cloud/tasks/v2/target.proto":                                   true,
 	"google/cloud/tasks/v2/task.proto":                                     true,
+	"google/firestore/admin/v1/database.proto":                             true,
 	"google/firestore/admin/v1/field.proto":                                true,
 	"google/firestore/admin/v1/operation.proto":                            true,
+	"google/firestore/admin/v1/realtime_updates.proto":                     true,
 	"google/logging/v2/logging_config.proto":                               true,
 	"google/privacy/dlp/v2/dlp.proto":                                      true,
 }
