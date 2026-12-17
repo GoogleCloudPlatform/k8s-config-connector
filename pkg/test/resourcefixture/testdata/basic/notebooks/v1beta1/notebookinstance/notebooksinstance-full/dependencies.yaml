@@ -17,7 +17,7 @@ kind: KMSKeyRing
 metadata:
   annotations:
     cnrm.cloud.google.com/reconcile-interval-in-seconds: "0"
-  name: notebookinstance-dep
+  name: kmskeyring-${uniqueId}
 spec:
   location: us-central1
 ---
@@ -28,29 +28,29 @@ metadata:
     cnrm.cloud.google.com/reconcile-interval-in-seconds: "0"
   labels:
     source: kcc-notebookinstance-sample
-  name: notebookinstance-dep
+  name: kmscryptokey-${uniqueId}
 spec:
   keyRingRef:
-    name: notebookinstance-dep
+    name: kmskeyring-${uniqueId}
 ---
 apiVersion: iam.cnrm.cloud.google.com/v1beta1
 kind: IAMServiceAccount
 metadata:
   annotations:
     cnrm.cloud.google.com/reconcile-interval-in-seconds: "0"
-  name: notebookinstance-dep
+  name: iamsa-${uniqueId}
 ---
 apiVersion: iam.cnrm.cloud.google.com/v1beta1
 kind: IAMPartialPolicy
 metadata:
   annotations:
     cnrm.cloud.google.com/reconcile-interval-in-seconds: "0"
-  name: notebookinstance-dep
+  name: iampartialpolicy-${uniqueId}
 spec:
   resourceRef:
     apiVersion: kms.cnrm.cloud.google.com/v1beta1
     kind: KMSCryptoKey
-    name: notebookinstance-dep
+    name: kmscryptokey-${uniqueId}
   bindings:
     - role: roles/cloudkms.cryptoKeyEncrypterDecrypter
       members:
@@ -61,13 +61,13 @@ kind: ComputeNetwork
 metadata:
   annotations:
     cnrm.cloud.google.com/reconcile-interval-in-seconds: "0"
-  name: notebookinstance-dep
+  name: computenetwork-${uniqueId}
 spec: {}
 ---
 apiVersion: compute.cnrm.cloud.google.com/v1beta1
 kind: ComputeSubnetwork
 metadata:
-  name: notebookinstance-dep1
+  name: computesubnetwork-${uniqueId}
   annotations:
     cnrm.cloud.google.com/reconcile-interval-in-seconds: "0"
     cnrm.cloud.google.com/project-id: ${projectId}
@@ -75,4 +75,4 @@ spec:
   ipCidrRange: 10.0.0.0/16
   region: us-west3
   networkRef:
-    name: notebookinstance-dep
+    name: computenetwork-${uniqueId}

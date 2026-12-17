@@ -346,7 +346,7 @@ transformNameMapping: {}
         </td>
         <td>
             <p><code class="apitype">string</code></p>
-            <p>The `email` field of an `IAMServiceAccount` resource.</p>
+            <p>A reference to an externally managed IAMServiceAccount resource. Should be in the format "{{serviceAccountID}}@{{projectID}}.iam.gserviceaccount.com".</p>
         </td>
     </tr>
     <tr>
@@ -356,7 +356,7 @@ transformNameMapping: {}
         </td>
         <td>
             <p><code class="apitype">string</code></p>
-            <p>Name of the referent. More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#names</p>
+            <p>The name of an IAMServiceAccount resource.</p>
         </td>
     </tr>
     <tr>
@@ -366,7 +366,7 @@ transformNameMapping: {}
         </td>
         <td>
             <p><code class="apitype">string</code></p>
-            <p>Namespace of the referent. More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces/</p>
+            <p>The namespace of an IAMServiceAccount resource.</p>
         </td>
     </tr>
     <tr>

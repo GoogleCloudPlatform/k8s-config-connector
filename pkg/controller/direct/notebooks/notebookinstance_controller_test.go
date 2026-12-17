@@ -19,6 +19,7 @@ import (
 	"math/rand"
 	"testing"
 
+	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/iam/iamrefs"
 	kmsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/kms/v1beta1"
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/notebooks/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
@@ -41,10 +42,19 @@ func TestNotebookInstance_NormalizeReferences(t *testing.T) {
 		t.Fatalf("failed to set status.selfLink: %v", err)
 	}
 
-	scheme := runtime.NewScheme()
-	reader := fake.NewClientBuilder().WithScheme(scheme).WithObjects(readyKey).Build()
+	readySA := &unstructured.Unstructured{}
+	readySA.SetGroupVersionKind(iamrefs.IAMServiceAccountGVK)
+	readySA.SetName("test-sa")
+	readySA.SetNamespace("test-ns")
+	saEmail := "test-sa@test-project.iam.gserviceaccount.com"
+	if err := unstructured.SetNestedField(readySA.Object, saEmail, "status", "email"); err != nil {
+		t.Fatalf("failed to set status.email: %v", err)
+	}
 
-	t.Run("resolves KMSKeyRef by name", func(t *testing.T) {
+	scheme := runtime.NewScheme()
+	reader := fake.NewClientBuilder().WithScheme(scheme).WithObjects(readyKey, readySA).Build()
+
+	t.Run("resolves KMSKeyRef and ServiceAccountRef by name", func(t *testing.T) {
 		obj := &krm.NotebookInstance{
 			ObjectMeta: metav1.ObjectMeta{
 				Name:      "test-instance",
@@ -54,6 +64,9 @@ func TestNotebookInstance_NormalizeReferences(t *testing.T) {
 				KMSKeyRef: &kmsv1beta1.KMSCryptoKeyRef{
 					Name: "test-key",
 				},
+				ServiceAccountRef: &iamrefs.IAMServiceAccountRef{
+					Name: "test-sa",
+				},
 			},
 		}
 
@@ -62,7 +75,10 @@ func TestNotebookInstance_NormalizeReferences(t *testing.T) {
 		}
 
 		if obj.Spec.KMSKeyRef.External != selfLink {
-			t.Errorf("NormalizeReferences() External = %q, want %q", obj.Spec.KMSKeyRef.External, selfLink)
+			t.Errorf("NormalizeReferences() KMSKeyRef.External = %q, want %q", obj.Spec.KMSKeyRef.External, selfLink)
+		}
+		if obj.Spec.ServiceAccountRef.External != saEmail {
+			t.Errorf("NormalizeReferences() ServiceAccountRef.External = %q, want %q", obj.Spec.ServiceAccountRef.External, saEmail)
 		}
 
 		mapCtx := &direct.MapContext{}
@@ -73,6 +89,9 @@ func TestNotebookInstance_NormalizeReferences(t *testing.T) {
 		if protoObj.GetKmsKey() != selfLink {
 			t.Errorf("protoObj KmsKey = %q, want %q", protoObj.GetKmsKey(), selfLink)
 		}
+		if protoObj.GetServiceAccount() != saEmail {
+			t.Errorf("protoObj ServiceAccount = %q, want %q", protoObj.GetServiceAccount(), saEmail)
+		}
 
 		fromProto := NotebookInstanceSpec_v1beta1_FromProto(mapCtx, protoObj)
 		if mapCtx.Err() != nil {
@@ -81,10 +100,14 @@ func TestNotebookInstance_NormalizeReferences(t *testing.T) {
 		if fromProto.KMSKeyRef == nil || fromProto.KMSKeyRef.External != selfLink {
 			t.Errorf("fromProto KMSKeyRef.External = %v, want %q", fromProto.KMSKeyRef, selfLink)
 		}
+		if fromProto.ServiceAccountRef == nil || fromProto.ServiceAccountRef.External != saEmail {
+			t.Errorf("fromProto ServiceAccountRef.External = %v, want %q", fromProto.ServiceAccountRef, saEmail)
+		}
 	})
 
-	t.Run("handles external KMSKeyRef directly", func(t *testing.T) {
+	t.Run("handles external KMSKeyRef and ServiceAccountRef directly", func(t *testing.T) {
 		externalKey := "projects/test-project/locations/us-central1/keyRings/test-keyring/cryptoKeys/external-key"
+		externalSA := "external-sa@test-project.iam.gserviceaccount.com"
 		obj := &krm.NotebookInstance{
 			ObjectMeta: metav1.ObjectMeta{
 				Name:      "test-instance",
@@ -94,6 +117,9 @@ func TestNotebookInstance_NormalizeReferences(t *testing.T) {
 				KMSKeyRef: &kmsv1beta1.KMSCryptoKeyRef{
 					External: externalKey,
 				},
+				ServiceAccountRef: &iamrefs.IAMServiceAccountRef{
+					External: externalSA,
+				},
 			},
 		}
 
@@ -102,7 +128,10 @@ func TestNotebookInstance_NormalizeReferences(t *testing.T) {
 		}
 
 		if obj.Spec.KMSKeyRef.External != externalKey {
-			t.Errorf("NormalizeReferences() External = %q, want %q", obj.Spec.KMSKeyRef.External, externalKey)
+			t.Errorf("NormalizeReferences() KMSKeyRef.External = %q, want %q", obj.Spec.KMSKeyRef.External, externalKey)
+		}
+		if obj.Spec.ServiceAccountRef.External != externalSA {
+			t.Errorf("NormalizeReferences() ServiceAccountRef.External = %q, want %q", obj.Spec.ServiceAccountRef.External, externalSA)
 		}
 
 		mapCtx := &direct.MapContext{}
@@ -112,6 +141,9 @@ func TestNotebookInstance_NormalizeReferences(t *testing.T) {
 		}
 		if protoObj.GetKmsKey() != externalKey {
 			t.Errorf("protoObj KmsKey = %q, want %q", protoObj.GetKmsKey(), externalKey)
+		}
+		if protoObj.GetServiceAccount() != externalSA {
+			t.Errorf("protoObj ServiceAccount = %q, want %q", protoObj.GetServiceAccount(), externalSA)
 		}
 	})
 
