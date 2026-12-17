@@ -1,0 +1,13 @@
+apiVersion: iam.cnrm.cloud.google.com/v1beta1
+kind: IAMPartialPolicy
+metadata:
+  name: iampartialpolicy-${uniqueId}
+spec:
+  resourceRef:
+    apiVersion: tags.cnrm.cloud.google.com/v1beta1
+    kind: TagsTagKey
+    name: tagstagkey-${uniqueId}
+  bindings:
+    - role: roles/resourcemanager.tagViewer
+      members:
+        - member: serviceAccount:sa-${uniqueId}@${projectId}.iam.gserviceaccount.com

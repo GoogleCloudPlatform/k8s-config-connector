@@ -1,0 +1,35 @@
+apiVersion: iam.cnrm.cloud.google.com/v1beta1
+kind: IAMServiceAccount
+metadata:
+  annotations:
+    cnrm.cloud.google.com/reconcile-interval-in-seconds: "0"
+  name: sa-${uniqueId}
+spec:
+  displayName: SA for DataCatalogPolicyTag IAM test
+---
+apiVersion: datacatalog.cnrm.cloud.google.com/v1beta1
+kind: DataCatalogTaxonomy
+metadata:
+  annotations:
+    cnrm.cloud.google.com/reconcile-interval-in-seconds: "0"
+  name: datacatalogtaxonomy-${uniqueId}
+spec:
+  activatedPolicyTypes:
+  - FINE_GRAINED_ACCESS_CONTROL
+  description: A collection of policy tags
+  displayName: tax-${uniqueId}
+  projectRef:
+    external: ${projectId}
+  region: us
+---
+apiVersion: datacatalog.cnrm.cloud.google.com/v1beta1
+kind: DataCatalogPolicyTag
+metadata:
+  annotations:
+    cnrm.cloud.google.com/reconcile-interval-in-seconds: "0"
+  name: datacatalogpolicytag-${uniqueId}
+spec:
+  description: A policy tag normally associated with low security items
+  displayName: ptag-${uniqueId}
+  taxonomyRef:
+    name: datacatalogtaxonomy-${uniqueId}
