@@ -21,9 +21,6 @@ OK
   "mutationRecords": [
     {
       "mutateTime": "2024-04-01T12:34:56.123456Z"
-    },
-    {
-      "mutateTime": "2024-04-01T12:34:56.123456Z"
     }
   ],
   "name": "projects/${projectId}/notificationChannels/${notificationChannelID}",

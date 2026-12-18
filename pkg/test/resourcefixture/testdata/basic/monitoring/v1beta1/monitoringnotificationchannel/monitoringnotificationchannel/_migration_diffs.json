@@ -1,24 +1,5 @@
 [
   {
-    "controller": "direct",
-    "isNewObject": false,
-    "resource": "MonitoringNotificationChannel/monitoringnotificationchannel-${uniqueId}",
-    "fields": [
-      {
-        "id": "labels",
-        "old": {
-          "password": "*********",
-          "url": "http://hooks.example.com/notifications",
-          "username": "admin"
-        },
-        "new": {
-          "url": "http://hooks.example.com/notifications",
-          "username": "admin"
-        }
-      }
-    ]
-  },
-  {
     "controller": "tf",
     "isNewObject": true,
     "resource": "MonitoringNotificationChannel/monitoringnotificationchannel-${uniqueId}",

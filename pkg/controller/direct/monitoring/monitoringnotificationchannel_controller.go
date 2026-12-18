@@ -18,6 +18,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"fmt"
+	"reflect"
 	"sort"
 	"strings"
 
@@ -36,6 +37,7 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/directbase"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/registry"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/export"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/k8s"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/label"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/structuredreporting"
 )
@@ -201,6 +203,27 @@ func (a *notificationChannelAdapter) Update(ctx context.Context, updateOp *direc
 	sensitiveLabelsMatch, err := updateOp.CompareMBUR(a.computeMBUR(ctx))
 	if err != nil {
 		return err
+	}
+	if !sensitiveLabelsMatch && a.desired.Spec.SensitiveLabels != nil {
+		// During direct takeover from the legacy controller, the resource does not yet have
+		// the mutable-but-unreadable-fields-hash annotation, but may have the legacy
+		// mutable-but-unreadable-fields annotation. If so, verify whether the spec matches
+		// the legacy annotation to avoid spurious update during initial direct adoption.
+		annotations := u.GetAnnotations()
+		if _, hasHash := annotations[k8s.MutableButUnreadableFieldsHashAnnotation]; !hasHash {
+			if legacyMBUR, hasLegacy := annotations[k8s.MutableButUnreadableFieldsAnnotation]; hasLegacy && legacyMBUR != "" {
+				k8sResource, err := k8s.NewResource(u)
+				if err == nil {
+					savedMBUR, err := k8s.GetMutableButUnreadableFieldsFromAnnotations(k8sResource, [][]string{{"sensitiveLabels"}})
+					if err == nil {
+						currentMBUR, err := k8s.GenerateMutableButUnreadableFieldsState(k8sResource, [][]string{{"sensitiveLabels"}})
+						if err == nil && reflect.DeepEqual(savedMBUR, currentMBUR) {
+							sensitiveLabelsMatch = true
+						}
+					}
+				}
+			}
+		}
 	}
 
 	normalize := func(ctx context.Context, p *pb.NotificationChannel) error {
