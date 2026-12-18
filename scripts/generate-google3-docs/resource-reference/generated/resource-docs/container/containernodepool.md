@@ -82,6 +82,9 @@ clusterRef:
   namespace: string
 initialNodeCount: integer
 location: string
+maintenancePolicy:
+  exclusionUntilEndOfSupport:
+    enabled: boolean
 management:
   autoRepair: boolean
   autoUpgrade: boolean
@@ -420,6 +423,36 @@ version: string
         <td>
             <p><code class="apitype">string</code></p>
             <p>Immutable. The location (region or zone) of the cluster.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>maintenancePolicy</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>Maintenance policy for this NodePool.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>maintenancePolicy.exclusionUntilEndOfSupport</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>Maintenance exclusion until the end of support.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>maintenancePolicy.exclusionUntilEndOfSupport.enabled</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">boolean</code></p>
+            <p>Whether to enable the maintenance exclusion until the end of support for this NodePool.</p>
         </td>
     </tr>
     <tr>

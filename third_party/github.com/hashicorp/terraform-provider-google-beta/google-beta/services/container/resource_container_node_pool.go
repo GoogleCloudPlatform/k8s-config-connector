@@ -465,6 +465,41 @@ var schemaNodePool = map[string]*schema.Schema{
 			},
 		},
 	},
+	"maintenance_policy": {
+		Type:        schema.TypeList,
+		Optional:    true,
+		MaxItems:    1,
+		Description: `Maintenance policy for this NodePool.`,
+		Elem: &schema.Resource{
+			Schema: map[string]*schema.Schema{
+				"exclusion_until_end_of_support": {
+					Type:        schema.TypeList,
+					Optional:    true,
+					MaxItems:    1,
+					Description: `Maintenance exclusion until the end of support.`,
+					Elem: &schema.Resource{
+						Schema: map[string]*schema.Schema{
+							"enabled": {
+								Type:        schema.TypeBool,
+								Optional:    true,
+								Description: `Whether to enable the maintenance exclusion until the end of support for this NodePool.`,
+							},
+							"start_time": {
+								Type:        schema.TypeString,
+								Computed:    true,
+								Description: `Start time of the maintenance exclusion.`,
+							},
+							"end_time": {
+								Type:        schema.TypeString,
+								Computed:    true,
+								Description: `End time of the maintenance exclusion.`,
+							},
+						},
+					},
+				},
+			},
+		},
+	},
 }
 
 type NodePoolInformation struct {
@@ -925,6 +960,7 @@ func expandNodePool(d *schema.ResourceData, prefix string) (*container.NodePool,
 		Version:            d.Get(prefix + "version").(string),
 		NetworkConfig:      expandNodeNetworkConfig(d.Get(prefix + "network_config")),
 		QueuedProvisioning: expandNodePoolQueuedProvisioning(d.Get(prefix + "queued_provisioning")),
+		MaintenancePolicy:  expandNodePoolMaintenancePolicy(d.Get(prefix + "maintenance_policy")),
 	}
 
 	if v, ok := d.GetOk(prefix + "autoscaling"); ok {
@@ -1093,6 +1129,50 @@ func flattenNodePoolQueuedProvisioning(qp *container.QueuedProvisioning) []map[s
 	}
 }
 
+func expandNodePoolMaintenancePolicy(v interface{}) *container.NodePoolMaintenancePolicy {
+	l, ok := v.([]interface{})
+	if !ok || len(l) == 0 || l[0] == nil {
+		return nil
+	}
+	maintenancePolicy := l[0].(map[string]interface{})
+	if v, ok := maintenancePolicy["exclusion_until_end_of_support"]; ok {
+		if l, ok := v.([]interface{}); ok && len(l) > 0 && l[0] != nil {
+			exclusionUntilEndOfSupport := l[0].(map[string]interface{})
+			res := &container.NodePoolMaintenancePolicy{
+				ExclusionUntilEndOfSupport: &container.ExclusionUntilEndOfSupport{},
+			}
+			if v, ok := exclusionUntilEndOfSupport["enabled"]; ok && v != nil {
+				res.ExclusionUntilEndOfSupport.Enabled = v.(bool)
+			}
+			return res
+		}
+	}
+	return nil
+}
+
+func flattenExclusionUntilEndOfSupport(ex *container.ExclusionUntilEndOfSupport) []map[string]interface{} {
+	if ex == nil {
+		return nil
+	}
+	return []map[string]interface{}{
+		{
+			"enabled":    ex.Enabled,
+			"start_time": ex.StartTime,
+			"end_time":   ex.EndTime,
+		},
+	}
+}
+
+func flattenNodePoolMaintenancePolicy(mp *container.NodePoolMaintenancePolicy) []map[string]interface{} {
+	if mp == nil || mp.ExclusionUntilEndOfSupport == nil {
+		return nil
+	}
+
+	maintenancePolicy := make(map[string]interface{})
+	maintenancePolicy["exclusion_until_end_of_support"] = flattenExclusionUntilEndOfSupport(mp.ExclusionUntilEndOfSupport)
+	return []map[string]interface{}{maintenancePolicy}
+}
+
 func flattenNodePool(d *schema.ResourceData, config *transport_tpg.Config, np *container.NodePool, prefix string) (map[string]interface{}, error) {
 	userAgent, err := tpgresource.GenerateUserAgentString(d, config.UserAgent)
 	if err != nil {
@@ -1143,6 +1223,7 @@ func flattenNodePool(d *schema.ResourceData, config *transport_tpg.Config, np *c
 		"version":                     np.Version,
 		"network_config":              flattenNodeNetworkConfig(np.NetworkConfig, d, prefix),
 		"queued_provisioning":         flattenNodePoolQueuedProvisioning(np.QueuedProvisioning),
+		"maintenance_policy":          flattenNodePoolMaintenancePolicy(np.MaintenancePolicy),
 	}
 
 	if np.Autoscaling != nil {
@@ -2070,6 +2151,42 @@ func nodePoolUpdate(d *schema.ResourceData, meta interface{}, nodePoolInfo *Node
 			}
 
 			log.Printf("[INFO] Updated workload_metadata_config for node pool %s", name)
+		}
+	}
+
+	if d.HasChange(prefix + "maintenance_policy") {
+		if v, ok := d.GetOk(prefix + "maintenance_policy"); ok && len(v.([]interface{})) > 0 && v.([]interface{})[0] != nil {
+			req := &container.UpdateNodePoolRequest{
+				NodePoolId: name,
+			}
+			req.MaintenancePolicy = expandNodePoolMaintenancePolicy(v)
+			if req.MaintenancePolicy != nil && req.MaintenancePolicy.ExclusionUntilEndOfSupport != nil {
+				req.MaintenancePolicy.ExclusionUntilEndOfSupport.ForceSendFields = []string{"Enabled"}
+			}
+
+			updateF := func() error {
+				clusterNodePoolsUpdateCall := config.NewContainerClient(userAgent).Projects.Locations.Clusters.NodePools.Update(nodePoolInfo.fullyQualifiedName(name), req)
+				if config.UserProjectOverride {
+					clusterNodePoolsUpdateCall.Header().Add("X-Goog-User-Project", nodePoolInfo.project)
+				}
+				op, err := clusterNodePoolsUpdateCall.Do()
+				if err != nil {
+					return err
+				}
+
+				// Wait until it's updated
+				return ContainerOperationWait(config, op,
+					nodePoolInfo.project,
+					nodePoolInfo.location,
+					"updating GKE node pool maintenance policy", userAgent,
+					timeout)
+			}
+
+			if err := retryWhileIncompatibleOperation(timeout, npLockKey, updateF); err != nil {
+				return err
+			}
+
+			log.Printf("[INFO] Updated maintenance_policy for node pool %s", name)
 		}
 	}
 

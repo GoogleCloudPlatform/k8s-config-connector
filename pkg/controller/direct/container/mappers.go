@@ -296,6 +296,7 @@ func ContainerNodePoolSpec_FromProto(mapCtx *direct.MapContext, in *pb.NodePool)
 	out.NodeLocations = in.GetLocations()
 	out.PlacementPolicy = NodePool_PlacementPolicy_FromProto(mapCtx, in.GetPlacementPolicy())
 	out.QueuedProvisioning = NodePoolQueuedProvisioning_FromProto(mapCtx, in.GetQueuedProvisioning())
+	out.MaintenancePolicy = NodePoolMaintenancePolicy_FromProto(mapCtx, in.GetMaintenancePolicy())
 	out.UpgradeSettings = NodePoolUpgradeSettings_FromProto(mapCtx, in.GetUpgradeSettings())
 	out.Version = direct.LazyPtr(in.GetVersion())
 	return out
@@ -322,8 +323,45 @@ func ContainerNodePoolSpec_ToProto(mapCtx *direct.MapContext, in *krm.ContainerN
 	out.Locations = in.NodeLocations
 	out.PlacementPolicy = NodePool_PlacementPolicy_ToProto(mapCtx, in.PlacementPolicy)
 	out.QueuedProvisioning = NodePoolQueuedProvisioning_ToProto(mapCtx, in.QueuedProvisioning)
+	out.MaintenancePolicy = NodePoolMaintenancePolicy_ToProto(mapCtx, in.MaintenancePolicy)
 	out.UpgradeSettings = NodePoolUpgradeSettings_ToProto(mapCtx, in.UpgradeSettings)
 	out.Version = direct.ValueOf(in.Version)
+	return out
+}
+
+func NodePoolMaintenancePolicy_FromProto(mapCtx *direct.MapContext, in *pb.NodePool_NodePoolMaintenancePolicy) *krm.NodePoolMaintenancePolicy {
+	if in == nil {
+		return nil
+	}
+	out := &krm.NodePoolMaintenancePolicy{}
+	out.ExclusionUntilEndOfSupport = NodePoolExclusionUntilEndOfSupport_FromProto(mapCtx, in.GetExclusionUntilEndOfSupport())
+	return out
+}
+
+func NodePoolMaintenancePolicy_ToProto(mapCtx *direct.MapContext, in *krm.NodePoolMaintenancePolicy) *pb.NodePool_NodePoolMaintenancePolicy {
+	if in == nil {
+		return nil
+	}
+	out := &pb.NodePool_NodePoolMaintenancePolicy{}
+	out.ExclusionUntilEndOfSupport = NodePoolExclusionUntilEndOfSupport_ToProto(mapCtx, in.ExclusionUntilEndOfSupport)
+	return out
+}
+
+func NodePoolExclusionUntilEndOfSupport_FromProto(mapCtx *direct.MapContext, in *pb.NodePool_ExclusionUntilEndOfSupport) *krm.NodePoolExclusionUntilEndOfSupport {
+	if in == nil {
+		return nil
+	}
+	out := &krm.NodePoolExclusionUntilEndOfSupport{}
+	out.Enabled = direct.LazyPtr(in.GetEnabled())
+	return out
+}
+
+func NodePoolExclusionUntilEndOfSupport_ToProto(mapCtx *direct.MapContext, in *krm.NodePoolExclusionUntilEndOfSupport) *pb.NodePool_ExclusionUntilEndOfSupport {
+	if in == nil {
+		return nil
+	}
+	out := &pb.NodePool_ExclusionUntilEndOfSupport{}
+	out.Enabled = direct.ValueOf(in.Enabled)
 	return out
 }
 

@@ -136,6 +136,18 @@ spec:
               location:
                 description: Immutable. The location (region or zone) of the cluster.
                 type: string
+              maintenancePolicy:
+                description: Maintenance policy for this NodePool.
+                properties:
+                  exclusionUntilEndOfSupport:
+                    description: Maintenance exclusion until the end of support.
+                    properties:
+                      enabled:
+                        description: Whether to enable the maintenance exclusion until
+                          the end of support for this NodePool.
+                        type: boolean
+                    type: object
+                type: object
               management:
                 description: NodeManagement configuration for this NodePool.
                 properties:

@@ -171,6 +171,9 @@ spec:
         name: name
       resourceID:
         targetField: name
+      ignoredOutputOnlySpecFields:
+        - maintenance_policy.exclusion_until_end_of_support.start_time
+        - maintenance_policy.exclusion_until_end_of_support.end_time
       observedFields:
         - version
         - node_config.taint
