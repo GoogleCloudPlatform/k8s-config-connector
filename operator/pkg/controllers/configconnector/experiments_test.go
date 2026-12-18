@@ -23,7 +23,9 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/operator/pkg/controllers"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/operator/pkg/k8s"
 	testcontroller "github.com/GoogleCloudPlatform/k8s-config-connector/operator/pkg/test/controller"
+	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
+	"k8s.io/apimachinery/pkg/util/intstr"
 	"k8s.io/utils/ptr"
 	"sigs.k8s.io/kubebuilder-declarative-pattern/pkg/patterns/declarative/pkg/manifest"
 )
@@ -312,5 +314,72 @@ func TestApplyMultiClusterLeaseLeaderEndpointTypeConfigHash(t *testing.T) {
 				t.Errorf("expected pod template annotation %s to be removed when MultiClusterLease is nil", k8s.CCConfigHashAnnotation)
 			}
 		}
+	}
+}
+
+func TestApplyExperiments_RolloutStrategyValidation(t *testing.T) {
+	ctx := context.Background()
+	r := &Reconciler{}
+
+	validClusterCC := &corev1beta1.ConfigConnector{
+		Spec: corev1beta1.ConfigConnectorSpec{
+			Mode: k8s.ClusterMode,
+			Experiments: &corev1beta1.CCExperiments{
+				RolloutStrategy: &corev1beta1.RolloutStrategy{
+					MaxUnavailable: ptr.To(intstr.FromString("25%")),
+				},
+			},
+		},
+	}
+	mValid := testcontroller.ParseObjects(ctx, t, testcontroller.ClusterModeComponents)
+	if err := r.applyExperiments(ctx, validClusterCC, mValid); err != nil {
+		t.Fatalf("expected valid rolloutStrategy in cluster mode to succeed, got error: %v", err)
+	}
+	for _, item := range mValid.Items {
+		if IsControllerManagerStatefulSet(item) {
+			templateAnnotations, _, _ := unstructured.NestedStringMap(item.UnstructuredObject().Object, "spec", "template", "metadata", "annotations")
+			if _, exists := templateAnnotations[k8s.CCConfigHashAnnotation]; exists {
+				t.Errorf("expected rolloutStrategy alone not to set %s annotation", k8s.CCConfigHashAnnotation)
+			}
+		}
+	}
+
+	invalidClusterCC := &corev1beta1.ConfigConnector{
+		Spec: corev1beta1.ConfigConnectorSpec{
+			Mode: k8s.ClusterMode,
+			Experiments: &corev1beta1.CCExperiments{
+				RolloutStrategy: &corev1beta1.RolloutStrategy{
+					MaxUnavailable: ptr.To(intstr.FromInt32(0)),
+				},
+			},
+		},
+	}
+	mInvalid := testcontroller.ParseObjects(ctx, t, testcontroller.ClusterModeComponents)
+	if err := r.applyExperiments(ctx, invalidClusterCC, mInvalid); err == nil {
+		t.Fatalf("expected invalid rolloutStrategy (maxUnavailable=0) in cluster mode to fail, got nil")
+	}
+
+	invalidNamespacedCC := &corev1beta1.ConfigConnector{
+		Spec: corev1beta1.ConfigConnectorSpec{
+			Mode: k8s.NamespacedMode,
+			Experiments: &corev1beta1.CCExperiments{
+				RolloutStrategy: &corev1beta1.RolloutStrategy{
+					MaxUnavailable: ptr.To(intstr.FromString("101%")),
+				},
+			},
+		},
+	}
+	mInvalidNamespaced := testcontroller.ParseObjects(ctx, t, testcontroller.ClusterModeComponents)
+	if err := r.applyExperiments(ctx, invalidNamespacedCC, mInvalidNamespaced); err == nil {
+		t.Fatalf("expected invalid rolloutStrategy (maxUnavailable=101%%) in namespaced mode to fail, got nil")
+	}
+
+	// During deletion, skip RolloutStrategy validation so uninstall is never blocked.
+	now := metav1.Now()
+	deletingInvalidCC := invalidNamespacedCC.DeepCopy()
+	deletingInvalidCC.DeletionTimestamp = &now
+	mDeleting := testcontroller.ParseObjects(ctx, t, testcontroller.ClusterModeComponents)
+	if err := r.applyExperiments(ctx, deletingInvalidCC, mDeleting); err != nil {
+		t.Fatalf("expected deleting ConfigConnector to skip rolloutStrategy validation, got error: %v", err)
 	}
 }

@@ -42,6 +42,7 @@ const (
 	UpToDate                           = "UpToDate"
 	UpToDateMessage                    = "ConfigConnector is up to date"
 	UpdateFailed                       = "UpdateFailed"
+	RolloutDeferred                    = "RolloutDeferred"
 	ControllerManagerService           = "cnrm-manager"
 	NamespacedManagerServicePrefix     = "cnrm-manager-"
 	NamespacedManagerServiceTmpl       = "cnrm-manager-${NAMESPACE?}"

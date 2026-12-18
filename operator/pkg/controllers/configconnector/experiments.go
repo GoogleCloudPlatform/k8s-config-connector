@@ -44,6 +44,12 @@ func (r *Reconciler) transformForExperiments() declarative.ObjectTransform {
 }
 
 func (r *Reconciler) applyExperiments(ctx context.Context, cc *corev1beta1.ConfigConnector, m *manifest.Objects) error {
+	if cc.GetDeletionTimestamp().IsZero() && cc.Spec.Experiments != nil {
+		if err := controllers.ValidateRolloutStrategy(cc.Spec.Experiments.RolloutStrategy); err != nil {
+			return err
+		}
+	}
+
 	if err := r.applyConfigConnectorConfigHash(cc, m); err != nil {
 		return err
 	}

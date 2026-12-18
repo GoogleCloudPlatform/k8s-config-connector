@@ -234,8 +234,10 @@ func handleControllerManagerStatefulSet(ctx context.Context, c client.Client, cc
 		}
 	}
 
-	if err := removeStaleControllerManagerStatefulSet(ctx, c, ccc.Namespace, u.GetName(), false); err != nil {
-		return nil, fmt.Errorf("error deleting stale StatefulSet for watched namespace %v: %w", ccc.Namespace, err)
+	if lease := getRolloutLease(ctx); lease == nil || !lease.deferred {
+		if err := removeStaleControllerManagerStatefulSet(ctx, c, ccc.Namespace, u.GetName(), false); err != nil {
+			return nil, fmt.Errorf("error deleting stale StatefulSet for watched namespace %v: %w", ccc.Namespace, err)
+		}
 	}
 
 	if err := applyConfigConnectorExperiments(ctx, c, ccc, u); err != nil {
@@ -253,8 +255,10 @@ func handleControllerManagerStatefulSetPerNamespace(ctx context.Context, c clien
 	u.SetNamespace(ccc.Spec.ManagerNamespace)
 	updatePerNamespaceLabels(u, ccc)
 
-	if err := removeStaleControllerManagerStatefulSet(ctx, c, ccc.Namespace, u.GetName(), true); err != nil {
-		return nil, fmt.Errorf("error deleting stale StatefulSet for watched namespace %v: %w", ccc.Namespace, err)
+	if lease := getRolloutLease(ctx); lease == nil || !lease.deferred {
+		if err := removeStaleControllerManagerStatefulSet(ctx, c, ccc.Namespace, u.GetName(), true); err != nil {
+			return nil, fmt.Errorf("error deleting stale StatefulSet for watched namespace %v: %w", ccc.Namespace, err)
+		}
 	}
 
 	if err := applyConfigConnectorExperiments(ctx, c, ccc, u); err != nil {

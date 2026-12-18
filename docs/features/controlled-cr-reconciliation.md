@@ -25,9 +25,40 @@ Selective controller registration and initialization take place when the control
 
 * **Global changes (`ConfigConnector` object)**:
   * In **cluster mode**: Automatically rolls out the central `cnrm-controller-manager` `StatefulSet` in the `cnrm-system` namespace.
-  * In **namespaced mode**: Automatically updates `cnrm.cloud.google.com/cc-config-hash` and rolls out **all** per-namespace `cnrm-controller-manager` `StatefulSet`s across all active namespaces.
+  * In **namespaced mode**: Gradually updates `cnrm.cloud.google.com/cc-config-hash` and rolls out per-namespace `cnrm-controller-manager` `StatefulSet`s across active namespaces, bounding the number of simultaneously rolling/unavailable controller-manager `StatefulSet`s according to `spec.experiments.rolloutStrategy.maxUnavailable` (default: `"10%"`, minimum `1`). As each updated `StatefulSet` completes its rollout and becomes ready, the operator proceeds to the next namespace.
 * **Namespace changes (`ConfigConnectorContext` object)**:
   * Automatically updates `cnrm.cloud.google.com/ccc-config-hash` and rolls out **only** the `cnrm-controller-manager` `StatefulSet` managing that specific namespace.
+
+#### Configuring Gradual Rollouts in Namespaced Mode
+
+You can tune the concurrency of global configuration rollouts in namespaced mode using `spec.experiments.rolloutStrategy.maxUnavailable` on the cluster-wide `ConfigConnector` object:
+
+```yaml
+apiVersion: core.cnrm.cloud.google.com/v1beta1
+kind: ConfigConnector
+metadata:
+  name: configconnector.core.cnrm.cloud.google.com
+spec:
+  mode: namespaced
+  experiments:
+    rolloutStrategy:
+      # Positive integer (e.g. 5) or percentage between 1% and 100% (e.g. "10%").
+      # Percentage values round down with a minimum of 1. Defaults to "10%".
+      # Set to "100%" to update all namespaces immediately without throttling.
+      maxUnavailable: "10%"
+    resourceSettings:
+      mode: exclude
+      resources:
+        - group: pubsub.cnrm.cloud.google.com
+```
+
+Modifying `spec.experiments.rolloutStrategy` does not alter `cnrm.cloud.google.com/cc-config-hash` and does not trigger controller-manager restarts on its own. If you adjust `maxUnavailable` while a global rollout is already in progress, deferred namespaces pick up the new limit on their next requeue.
+
+During a gradual rollout:
+* **Status and events**: Deferred `ConfigConnectorContext` objects keep `status.healthy: true` and emit a `Normal` `RolloutDeferred` Kubernetes event (rate-limited while waiting) instead of failing reconciliation.
+* **Local changes while deferred**: Non-`StatefulSet` local `ConfigConnectorContext` updates (such as `googleServiceAccount` updates on the per-namespace `ServiceAccount`) apply immediately, while `StatefulSet`-level updates (including `NamespacedControllerResource` and `NamespacedControllerReconciler` customizations) wait until the namespace acquires a rollout slot.
+* **Recovery without deadlock**: If an existing per-namespace `StatefulSet` is already unavailable (for example, stalled on an unhealthy configuration), it proceeds immediately to allow roll-forward or rollback recovery without waiting for additional rollout budget.
+* **Unaffected cases**: Cluster mode, initial `ConfigConnectorContext` installations, scaled-to-zero `StatefulSet`s, and `ConfigConnectorContext` deletions are not throttled by `rolloutStrategy`.
 
 ## Configuration Options
 
