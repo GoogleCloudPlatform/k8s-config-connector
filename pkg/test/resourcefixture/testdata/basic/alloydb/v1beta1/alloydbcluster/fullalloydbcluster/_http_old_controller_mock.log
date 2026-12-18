@@ -1158,9 +1158,6 @@ Content-Type: application/json
     "recoveryWindowDays": 7
   },
   "databaseVersion": 6,
-  "dataplexConfig": {
-    "enabled": true
-  },
   "displayName": "A test alloyDB cluster with updated display name",
   "encryptionConfig": {
     "kmsKeyName": "projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-1-${uniqueId}"

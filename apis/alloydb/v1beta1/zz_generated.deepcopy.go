@@ -412,15 +412,15 @@ func (in *AlloyDBClusterSpec) DeepCopyInto(out *AlloyDBClusterSpec) {
 		*out = new(MaintenanceUpdatePolicy)
 		(*in).DeepCopyInto(*out)
 	}
-	if in.SubscriptionType != nil {
-		in, out := &in.SubscriptionType, &out.SubscriptionType
-		*out = new(string)
-		**out = **in
-	}
 	if in.DataplexConfig != nil {
 		in, out := &in.DataplexConfig, &out.DataplexConfig
 		*out = new(Cluster_DataplexConfig)
 		(*in).DeepCopyInto(*out)
+	}
+	if in.SubscriptionType != nil {
+		in, out := &in.SubscriptionType, &out.SubscriptionType
+		*out = new(string)
+		**out = **in
 	}
 }
 

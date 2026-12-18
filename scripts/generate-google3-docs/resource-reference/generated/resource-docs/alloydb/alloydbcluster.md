@@ -527,7 +527,7 @@ subscriptionType: string
         </td>
         <td>
             <p><code class="apitype">boolean</code></p>
-            <p>Dataplex is enabled by default for resources such as clusters and instances. This flag controls the integration of AlloyDB PG resources (like databases, schemas, and tables) with Dataplex."</p>
+            <p>Dataplex is enabled by default for resources such as clusters and instances. This flag controls the integration of AlloyDB PG resources (like databases, schemas, and tables) with Dataplex.</p>
         </td>
     </tr>
     <tr>

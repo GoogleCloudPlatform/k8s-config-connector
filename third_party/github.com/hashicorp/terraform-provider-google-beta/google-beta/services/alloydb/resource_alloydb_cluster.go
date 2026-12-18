@@ -1444,23 +1444,12 @@ func flattenAlloydbClusterDatabaseVersion(v interface{}, d *schema.ResourceData,
 
 func flattenAlloydbClusterDataplexConfig(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
 	if v == nil {
-		// The API omits the block when the underlying boolean is its zero-value (false).
-		return []interface{}{
-			map[string]interface{}{
-				"enabled": false,
-			},
-		}
+		return nil
 	}
 
 	original, ok := v.(map[string]interface{})
 	if !ok {
-		// If the API returns an unexpected type, fallback to the zero-value (false)
-		// to remain consistent with the nil handling.
-		return []interface{}{
-			map[string]interface{}{
-				"enabled": false,
-			},
-		}
+		return nil
 	}
 
 	transformed := make(map[string]interface{})

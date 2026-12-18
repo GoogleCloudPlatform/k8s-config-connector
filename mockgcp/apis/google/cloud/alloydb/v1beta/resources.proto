@@ -565,7 +565,7 @@ message Cluster {
   message DataplexConfig {
     // Dataplex is enabled by default for resources such as clusters and
     // instances. This flag controls the integration of AlloyDB PG
-    // resources (like databases, schemas, and tables) with Dataplex."
+    // resources (like databases, schemas, and tables) with Dataplex.
     bool enabled = 1;
   }
 

@@ -268,7 +268,7 @@ spec:
                     description: Dataplex is enabled by default for resources such
                       as clusters and instances. This flag controls the integration
                       of AlloyDB PG resources (like databases, schemas, and tables)
-                      with Dataplex."
+                      with Dataplex.
                     type: boolean
                 type: object
               deletionPolicy:
@@ -1059,7 +1059,7 @@ spec:
                     description: Dataplex is enabled by default for resources such
                       as clusters and instances. This flag controls the integration
                       of AlloyDB PG resources (like databases, schemas, and tables)
-                      with Dataplex."
+                      with Dataplex.
                     type: boolean
                 type: object
               deletionPolicy:
