@@ -36,7 +36,6 @@ X-Xss-Protection: 0
 
 ---
 
-# Phase: UPDATE
 GET https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/9fc1dd9f-b1a2-4c57-9d91-f9d7a7b263d9/webhooks/4150c119-76bc-4592-b12d-8d65e0b22606?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 
@@ -63,6 +62,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: UPDATE
 PATCH https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/9fc1dd9f-b1a2-4c57-9d91-f9d7a7b263d9/webhooks/4150c119-76bc-4592-b12d-8d65e0b22606?%24alt=json%3Benum-encoding%3Dint&updateMask=disabled%2CdisplayName%2CgenericWebService%2Ctimeout
 Content-Type: application/json
 
