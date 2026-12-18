@@ -60,11 +60,17 @@ func (i *MonitoringNotificationChannelIdentity) Host() string {
 	return MonitoringNotificationChannelIdentityFormat.Host()
 }
 
+func (i *MonitoringNotificationChannelIdentity) Parent() string {
+	return fmt.Sprintf("projects/%s", i.Project)
+}
+
+func (i *MonitoringNotificationChannelIdentity) FullyQualifiedName() string {
+	return fmt.Sprintf("projects/%s/notificationChannels/%s", i.Project, i.NotificationChannel)
+}
+
 func getIdentityFromMonitoringNotificationChannelSpec(ctx context.Context, reader client.Reader, obj *MonitoringNotificationChannel) (*MonitoringNotificationChannelIdentity, error) {
-	resourceID, err := refs.GetResourceID(obj)
-	if err != nil {
-		return nil, fmt.Errorf("cannot resolve resource ID")
-	}
+	// For service-generated IDs, do not fall back to metadata.name
+	resourceID := common.ValueOf(obj.Spec.ResourceID)
 
 	projectID, err := refs.ResolveProjectID(ctx, reader, obj)
 	if err != nil {
@@ -91,6 +97,10 @@ func (obj *MonitoringNotificationChannel) GetIdentity(ctx context.Context, reade
 		statusIdentity := &MonitoringNotificationChannelIdentity{}
 		if err := statusIdentity.FromExternal(externalRef); err != nil {
 			return nil, err
+		}
+
+		if specIdentity.NotificationChannel == "" {
+			specIdentity.NotificationChannel = statusIdentity.NotificationChannel
 		}
 
 		if statusIdentity.String() != specIdentity.String() {
