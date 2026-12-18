@@ -24,7 +24,9 @@ Any combination of these three flags can be passed together to write all request
 
 ```bash
 python3 hack/tools/greenfield/calculate_coverage.py <googleapis_sha> <kcc_sha> [k] [--update-gap] [--resources-list] \
-    [--manageability] [--googleapis] [--googleapis-gcp-only] [--googleapis-repo PATH] [--kcc-repo PATH] [--use-local-rules] [--output-dir DIR] [--no-fetch-pins]
+    [--manageability] [--googleapis] [--googleapis-gcp-only] [--tracker] \
+    [--baseline-data-sha SHA] [--baseline-script-sha SHA] [--historical-script-shas SHAS] \
+    [--googleapis-repo PATH] [--kcc-repo PATH] [--use-local-rules] [--output-dir DIR] [--no-fetch-pins]
 ```
 
 ### Parameters
@@ -43,7 +45,11 @@ python3 hack/tools/greenfield/calculate_coverage.py <googleapis_sha> <kcc_sha> [
 - `--googleapis-repo PATH`: (Optional) Use an existing local googleapis clone (for example `.build/third_party/googleapis`) instead of cloning into `$TMPDIR/kcc_coverage`. The protos are exported with `git archive`, so the clone's checkout isn't modified. The commit must already be fetched.
 - `--kcc-repo PATH`: (Optional) Use an existing local `k8s-config-connector` clone (for example `.`) when `<kcc_sha>` is not `LOCAL`. Exports `<kcc_sha>` into `$TMPDIR/kcc_coverage` with `git archive`, so your checkout and `.git` directory aren't modified. The commit must already be fetched.
 - `--use-local-rules`: (Optional) Read rule JSONs (`deprecated_services.json`, `cp_resources_list.json`, `saas_exclusions.json`, `manual_setup.json`, `blocked_on_v1beta1_feature_gap.json`, `non_blocking_test_requirements.json`), controllerbuilder rules (`nondeclarative.go`, `deprecated.go`), and `serviceprefixes` from this script's local checkout instead of the analyzed KCC tree. Use this when evaluating an older `<kcc_sha>` against your local rules while still reading KCC inventory (CRDs, controllers, `static_config.go`, `BLOCKED_KINDS`) from `<kcc_sha>`.
-- `--output-dir DIR`: (Optional) Directory to write the `--manageability`, `--googleapis`, or `--googleapis-gcp-only` JSON/CSV files. Defaults to this script's directory.
+- `--output-dir DIR`: (Optional) Directory to write the `--manageability`, `--googleapis`, `--googleapis-gcp-only`, or `--tracker` JSON/CSV files. Defaults to this script's directory.
+- `--tracker`: (Optional) Generates or incrementally updates `gcp_resources_tracker.csv` (`service`, `kind`, `category`, `released date`, `change log`) and `gcp_resources_tracker.json`, tracking all resources that were unreleased (`In-Scope (Tier 1)`, `In-Scope (Tier 2)`, or `Dropped`) at `--baseline-data-sha` / `--baseline-script-sha` (excluding already-released resources). Non-resource messages excluded by later script changes (e.g. `SYNTH_SKIP_TYPES`) remain in the cohort and transition to `non-resource`, and active rows use the latest KCC `kind` name.
+- `--baseline-data-sha SHA`: (Optional; required when initializing `--tracker` with no existing tracker JSON) Baseline KCC commit whose unreleased resources (`Tier 1`, `Tier 2`, `Dropped`) seed the cohort.
+- `--baseline-script-sha SHA`: (Optional) Baseline script+rules commit paired with `--baseline-data-sha` (defaults to `--baseline-data-sha`).
+- `--historical-script-shas SHAS`: (Optional) Comma/space-separated historical script+rules SHAs (or `auto`, the default on baseline initialization) to replay in order so every `tier 1` / `tier 2` / `dropped (<reason>)` change is recorded in `change log`.
 - `--no-fetch-pins`: (Optional) Don't fetch missing googleapis pin commits. The output is then incomplete for the pin columns, and the skipped pins are listed in the JSON `meta`.
 
 ### Frequently Used Commands
@@ -59,6 +65,19 @@ python3 hack/tools/greenfield/calculate_coverage.py <googleapis_sha> LOCAL 20 --
 python3 hack/tools/greenfield/calculate_coverage.py <googleapis_sha> <old_kcc_sha> 20 --gcp-only \
     --googleapis-repo .build/third_party/googleapis --kcc-repo . --use-local-rules \
     --output-dir /tmp/greenfield-old
+```
+
+3. Generate or incrementally update the cohort tracker CSV (`gcp_resources_tracker.csv`, generated locally from the checked-in `gcp_resources_tracker.json`):
+```bash
+# Generate / update gcp_resources_tracker.csv from the committed tracker snapshot:
+git -C .build/third_party/googleapis fetch --depth 1 origin 9c0bfc06db6841da058b88c7054153ac22fc2465
+python3 hack/tools/greenfield/calculate_coverage.py 9c0bfc06db6841da058b88c7054153ac22fc2465 LOCAL --tracker \
+    --googleapis-repo .build/third_party/googleapis --kcc-repo .
+
+# Full backfill from the Dec 8 baseline (687cf68004 on master; 4bdedfe50e is the Dec 9 local rule commit for historical replay):
+python3 hack/tools/greenfield/calculate_coverage.py 9c0bfc06db6841da058b88c7054153ac22fc2465 LOCAL --tracker \
+    --baseline-data-sha 687cf68004 --baseline-script-sha 4bdedfe50e --historical-script-shas auto \
+    --googleapis-repo .build/third_party/googleapis --kcc-repo .
 ```
 
 ## Metric Definitions
@@ -248,7 +267,7 @@ git status --short hack/tools/greenfield
 
 The run is idempotent: `git status` prints nothing when the list is up to date with the checkout, however often it runs. A change to the script or to a KCC input shows up as a diff of the list.
 
-A change to the script and the list it regenerates can go in one commit. Only the JSON files are checked in: the companion `.csv` files (`gcp_resources_all.csv`, `gcp_resources_unsupported.csv`, `manageability_list.csv`) have the same rows and are not checked in (`manageability_list.csv` is ignored by git).
+A change to the script and the list it regenerates can go in one commit. Only the JSON files (`gcp_resources_all.json`, `gcp_resources_unsupported.json`, `gcp_resources_tracker.json`) are checked in: the companion `.csv` files (`gcp_resources_all.csv`, `gcp_resources_unsupported.csv`, `manageability_list.csv`, `gcp_resources_tracker.csv`) are not checked in (`manageability_list.csv` is ignored by git) and can be regenerated locally with the commands above.
 
 ## Manageability Mode (`--manageability`)
 
