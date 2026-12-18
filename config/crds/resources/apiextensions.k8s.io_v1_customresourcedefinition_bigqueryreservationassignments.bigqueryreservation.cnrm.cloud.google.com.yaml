@@ -153,7 +153,10 @@ spec:
                 - message: assignee field is immutable
                   rule: self == oldSelf
               jobType:
-                description: Immutable. Which type of jobs will use the reservation.
+                description: 'Immutable. Which type of jobs will use the reservation.
+                  Valid values are: PIPELINE, QUERY, ML_EXTERNAL, BACKGROUND, CONTINUOUS,
+                  BACKGROUND_CHANGE_DATA_CAPTURE, BACKGROUND_COLUMN_METADATA_INDEX,
+                  BACKGROUND_SEARCH_INDEX_REFRESH, AUTOMATIC_MATERIALIZED_VIEW_REFRESH.'
                 type: string
                 x-kubernetes-validations:
                 - message: jobType field is immutable
@@ -401,7 +404,10 @@ spec:
                 - message: assignee field is immutable
                   rule: self == oldSelf
               jobType:
-                description: Immutable. Which type of jobs will use the reservation.
+                description: 'Immutable. Which type of jobs will use the reservation.
+                  Valid values are: PIPELINE, QUERY, ML_EXTERNAL, BACKGROUND, CONTINUOUS,
+                  BACKGROUND_CHANGE_DATA_CAPTURE, BACKGROUND_COLUMN_METADATA_INDEX,
+                  BACKGROUND_SEARCH_INDEX_REFRESH, AUTOMATIC_MATERIALIZED_VIEW_REFRESH.'
                 type: string
                 x-kubernetes-validations:
                 - message: jobType field is immutable
