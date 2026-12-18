@@ -312,19 +312,25 @@ entries:
     group: discoveryengine.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
-    status: open
+    status: resolved
+    resolution: edited
+    note: triaged judgement queue, replaced ProjectRef and Location with inlined *parent.ProjectAndLocationRef, converted kmsKeyName to KMSKeyRef (*kmsv1beta1.KMSCryptoKeyRef)
   - kind: DiscoveryEngineIdentityMappingStore
     group: discoveryengine.cnrm.cloud.google.com
     field: .spec.kmsKeyName
     reason: possible-reference-by-name
     detail: KMSCryptoKeyRef
-    status: open
+    status: resolved
+    resolution: edited
+    note: converted to KMSKeyRef (*kmsv1beta1.KMSCryptoKeyRef)
   - kind: DiscoveryEngineIdentityMappingStore
     group: discoveryengine.cnrm.cloud.google.com
     field: .spec.location
     reason: location-or-parent-ref
     detail: parent.ProjectAndLocationRef in apis/common/parent, inlined, could replace projectRef and location; the CRD keeps the same keys
-    status: open
+    status: resolved
+    resolution: edited
+    note: replaced ProjectRef and Location with inlined *parent.ProjectAndLocationRef per "one parent" design
   - kind: DiscoveryEngineWidgetConfig
     group: discoveryengine.cnrm.cloud.google.com
     reason: untriaged-bulk-generation

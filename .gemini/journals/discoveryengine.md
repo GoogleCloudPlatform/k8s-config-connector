@@ -313,6 +313,20 @@
      - Unit tests in `apis/discoveryengine/v1alpha1` and `pkg/controller/direct/discoveryengine` passed, including all conformance test cases.
      - `go test ./tests/apichecks/...` passed with no violations.
 
+### [2026-12-18] DiscoveryEngineIdentityMappingStore Judgement Queue Triage and Types Finalization
+- **Context**: Greenfield Step 1b triage and finalization for `DiscoveryEngineIdentityMappingStore` (Issue #18877).
+- **Details & Learnings**:
+  1. **Judgement Queue Resolution**:
+     - `location-or-parent-ref`: Inlined `*parent.ProjectAndLocationRef` in `DiscoveryEngineIdentityMappingStoreSpec`, removing separate `ProjectRef` and `Location` fields per the "one parent" design.
+     - `possible-reference-by-name`: Converted `KMSKeyName *string` to `KMSKeyRef *kmsv1beta1.KMSCryptoKeyRef` with `json:"kmsKeyRef,omitempty"` and mapped to proto field `google.cloud.discoveryengine.v1.IdentityMappingStore.kms_key_name`.
+     - `untriaged-bulk-generation`: Marked resolved after verifying that `IdentityMappingStore` has no additional fields in proto (only `name`, `kms_key_name`, and output-only `cmek_config` which is already in `ObservedState`).
+  2. **Regeneration & Validation**:
+     - Ran `./apis/discoveryengine/generate.sh` to regenerate identity, deepcopy, mapper, and CRD files.
+     - Re-recorded `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` for `spec.kmsKeyRef`.
+     - Confirmed all conformance, apichecks, gcpurls, and discoveryengine tests pass without errors.
+- **Impact**: Resolves all judgement queue entries for `DiscoveryEngineIdentityMappingStore`, finalizing its KRM types, identity, and CRDs.
+
+
 
 
 

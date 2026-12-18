@@ -20,7 +20,8 @@
 package v1alpha1
 
 import (
-	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
+	parent "github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/parent"
+	kmsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/kms/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -31,14 +32,11 @@ var DiscoveryEngineIdentityMappingStoreGVK = GroupVersion.WithKind("DiscoveryEng
 // +kcc:spec:proto=google.cloud.discoveryengine.v1.IdentityMappingStore
 // +kcc:required-from-proto
 type DiscoveryEngineIdentityMappingStoreSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
-
-	// The location of this resource.
-	Location *string `json:"location"`
+	*parent.ProjectAndLocationRef `json:",inline"`
 
 	// The DiscoveryEngineIdentityMappingStore name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
+
 	// Input only. The KMS key to be used to protect this Identity Mapping Store
 	//  at creation time.
 	//
@@ -48,7 +46,7 @@ type DiscoveryEngineIdentityMappingStoreSpec struct {
 	//  If this field is set and processed successfully, the Identity Mapping Store
 	//  will be protected by the KMS key, as indicated in the cmek_config field.
 	// +kcc:proto:field=google.cloud.discoveryengine.v1.IdentityMappingStore.kms_key_name
-	KMSKeyName *string `json:"kmsKeyName,omitempty"`
+	KMSKeyRef *kmsv1beta1.KMSCryptoKeyRef `json:"kmsKeyRef,omitempty"`
 }
 
 // DiscoveryEngineIdentityMappingStoreStatus defines the config connector machine state of DiscoveryEngineIdentityMappingStore
