@@ -2088,6 +2088,7 @@ func DiscoveryEngineIdentityMappingStoreObservedState_v1alpha1_FromProto(mapCtx 
 	}
 	out := &krmdiscoveryenginev1alpha1.DiscoveryEngineIdentityMappingStoreObservedState{}
 	// MISSING: Name
+	// MISSING: KMSKeyName
 	out.CmekConfig = CmekConfigObservedState_v1alpha1_FromProto(mapCtx, in.GetCmekConfig())
 	return out
 }
@@ -2098,6 +2099,7 @@ func DiscoveryEngineIdentityMappingStoreObservedState_v1alpha1_ToProto(mapCtx *d
 	}
 	out := &pb.IdentityMappingStore{}
 	// MISSING: Name
+	// MISSING: KMSKeyName
 	out.CmekConfig = CmekConfigObservedState_v1alpha1_ToProto(mapCtx, in.CmekConfig)
 	return out
 }
@@ -2108,7 +2110,7 @@ func DiscoveryEngineIdentityMappingStoreSpec_v1alpha1_FromProto(mapCtx *direct.M
 	}
 	out := &krmdiscoveryenginev1alpha1.DiscoveryEngineIdentityMappingStoreSpec{}
 	// MISSING: Name
-	out.KMSKeyName = direct.LazyPtr(in.GetKmsKeyName())
+	// MISSING: KMSKeyName
 	return out
 }
 
@@ -2118,7 +2120,7 @@ func DiscoveryEngineIdentityMappingStoreSpec_v1alpha1_ToProto(mapCtx *direct.Map
 	}
 	out := &pb.IdentityMappingStore{}
 	// MISSING: Name
-	out.KmsKeyName = direct.ValueOf(in.KMSKeyName)
+	// MISSING: KMSKeyName
 	return out
 }
 
