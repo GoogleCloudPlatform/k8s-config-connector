@@ -39,6 +39,7 @@ func AppProfile_DataBoostIsolationReadOnly_v1beta1_FromProto(mapCtx *direct.MapC
 	out.ComputeBillingOwner = direct.Enum_FromProto(mapCtx, in.GetComputeBillingOwner())
 	return out
 }
+
 func AppProfile_DataBoostIsolationReadOnly_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1beta1.AppProfile_DataBoostIsolationReadOnly) *pb.AppProfile_DataBoostIsolationReadOnly {
 	if in == nil {
 		return nil
@@ -47,6 +48,7 @@ func AppProfile_DataBoostIsolationReadOnly_v1beta1_ToProto(mapCtx *direct.MapCon
 	out.ComputeBillingOwner = direct.EnumPtr_ToProto[pb.AppProfile_DataBoostIsolationReadOnly_ComputeBillingOwner](mapCtx, in.ComputeBillingOwner)
 	return out
 }
+
 func AppProfile_SingleClusterRouting_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.AppProfile_SingleClusterRouting) *krmbigtablev1beta1.AppProfile_SingleClusterRouting {
 	if in == nil {
 		return nil
@@ -56,6 +58,7 @@ func AppProfile_SingleClusterRouting_v1beta1_FromProto(mapCtx *direct.MapContext
 	out.AllowTransactionalWrites = direct.LazyPtr(in.GetAllowTransactionalWrites())
 	return out
 }
+
 func AppProfile_SingleClusterRouting_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1beta1.AppProfile_SingleClusterRouting) *pb.AppProfile_SingleClusterRouting {
 	if in == nil {
 		return nil
@@ -65,6 +68,7 @@ func AppProfile_SingleClusterRouting_v1beta1_ToProto(mapCtx *direct.MapContext, 
 	out.AllowTransactionalWrites = direct.ValueOf(in.AllowTransactionalWrites)
 	return out
 }
+
 func AppProfile_StandardIsolation_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.AppProfile_StandardIsolation) *krmbigtablev1beta1.AppProfile_StandardIsolation {
 	if in == nil {
 		return nil
@@ -74,6 +78,7 @@ func AppProfile_StandardIsolation_v1beta1_FromProto(mapCtx *direct.MapContext, i
 	// MISSING: MemoryConfig
 	return out
 }
+
 func AppProfile_StandardIsolation_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1beta1.AppProfile_StandardIsolation) *pb.AppProfile_StandardIsolation {
 	if in == nil {
 		return nil
@@ -83,6 +88,7 @@ func AppProfile_StandardIsolation_v1beta1_ToProto(mapCtx *direct.MapContext, in 
 	// MISSING: MemoryConfig
 	return out
 }
+
 func AppProfile_StandardIsolation_MemoryConfig_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.AppProfile_StandardIsolation_MemoryConfig) *krmbigtablev1beta1.AppProfile_StandardIsolation_MemoryConfig {
 	if in == nil {
 		return nil
@@ -90,6 +96,7 @@ func AppProfile_StandardIsolation_MemoryConfig_v1beta1_FromProto(mapCtx *direct.
 	out := &krmbigtablev1beta1.AppProfile_StandardIsolation_MemoryConfig{}
 	return out
 }
+
 func AppProfile_StandardIsolation_MemoryConfig_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1beta1.AppProfile_StandardIsolation_MemoryConfig) *pb.AppProfile_StandardIsolation_MemoryConfig {
 	if in == nil {
 		return nil
@@ -97,6 +104,7 @@ func AppProfile_StandardIsolation_MemoryConfig_v1beta1_ToProto(mapCtx *direct.Ma
 	out := &pb.AppProfile_StandardIsolation_MemoryConfig{}
 	return out
 }
+
 func AuthorizedView_SubsetView_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.AuthorizedView_SubsetView) *krmbigtablev1alpha1.AuthorizedView_SubsetView {
 	if in == nil {
 		return nil
@@ -106,6 +114,7 @@ func AuthorizedView_SubsetView_v1alpha1_FromProto(mapCtx *direct.MapContext, in 
 	// MISSING: FamilySubsets
 	return out
 }
+
 func AuthorizedView_SubsetView_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.AuthorizedView_SubsetView) *pb.AuthorizedView_SubsetView {
 	if in == nil {
 		return nil
@@ -115,6 +124,7 @@ func AuthorizedView_SubsetView_v1alpha1_ToProto(mapCtx *direct.MapContext, in *k
 	// MISSING: FamilySubsets
 	return out
 }
+
 func AutoscalingLimits_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.AutoscalingLimits) *krmbigtablev1alpha1.AutoscalingLimits {
 	if in == nil {
 		return nil
@@ -124,6 +134,7 @@ func AutoscalingLimits_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Auto
 	out.MaxServeNodes = direct.LazyPtr(in.GetMaxServeNodes())
 	return out
 }
+
 func AutoscalingLimits_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.AutoscalingLimits) *pb.AutoscalingLimits {
 	if in == nil {
 		return nil
@@ -133,6 +144,7 @@ func AutoscalingLimits_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtab
 	out.MaxServeNodes = direct.ValueOf(in.MaxServeNodes)
 	return out
 }
+
 func AutoscalingTargets_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.AutoscalingTargets) *krmbigtablev1alpha1.AutoscalingTargets {
 	if in == nil {
 		return nil
@@ -143,6 +155,7 @@ func AutoscalingTargets_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Aut
 	// (near miss): "StorageUtilizationGibPerNode" vs "StorageUtilizationGiBPerNode"
 	return out
 }
+
 func AutoscalingTargets_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.AutoscalingTargets) *pb.AutoscalingTargets {
 	if in == nil {
 		return nil
@@ -153,6 +166,7 @@ func AutoscalingTargets_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigta
 	// (near miss): "StorageUtilizationGibPerNode" vs "StorageUtilizationGiBPerNode"
 	return out
 }
+
 func BackupInfo_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.BackupInfo) *krmbigtablev1beta1.BackupInfo {
 	if in == nil {
 		return nil
@@ -165,6 +179,7 @@ func BackupInfo_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.BackupInfo) 
 	// MISSING: SourceBackup
 	return out
 }
+
 func BackupInfo_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1beta1.BackupInfo) *pb.BackupInfo {
 	if in == nil {
 		return nil
@@ -177,6 +192,7 @@ func BackupInfo_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1beta
 	// MISSING: SourceBackup
 	return out
 }
+
 func BackupInfoObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.BackupInfo) *krmbigtablev1alpha1.BackupInfoObservedState {
 	if in == nil {
 		return nil
@@ -189,6 +205,7 @@ func BackupInfoObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *p
 	out.SourceBackup = direct.LazyPtr(in.GetSourceBackup())
 	return out
 }
+
 func BackupInfoObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.BackupInfoObservedState) *pb.BackupInfo {
 	if in == nil {
 		return nil
@@ -201,6 +218,7 @@ func BackupInfoObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krm
 	out.SourceBackup = direct.ValueOf(in.SourceBackup)
 	return out
 }
+
 func BigtableAppProfileObservedState_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.AppProfile) *krmbigtablev1beta1.BigtableAppProfileObservedState {
 	if in == nil {
 		return nil
@@ -211,6 +229,7 @@ func BigtableAppProfileObservedState_v1beta1_FromProto(mapCtx *direct.MapContext
 	// MISSING: Priority
 	return out
 }
+
 func BigtableAppProfileObservedState_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1beta1.BigtableAppProfileObservedState) *pb.AppProfile {
 	if in == nil {
 		return nil
@@ -240,33 +259,32 @@ func BigtableAppProfileSpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.
 }
 */
 
-/*
-found existing non-generated mapping function "BigtableAppProfileSpec_v1beta1_ToProto", skipping
-
-	func BigtableAppProfileSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1beta1.BigtableAppProfileSpec) *pb.AppProfile {
-		if in == nil {
-			return nil
-		}
-		out := &pb.AppProfile{}
-		// MISSING: Name
-		// MISSING: Etag
-		out.Description = direct.ValueOf(in.Description)
-		if oneof := bool_v1beta1_ToProto(mapCtx, in.MultiClusterRoutingUseAny); oneof != nil {
-			out.RoutingPolicy = &pb.AppProfile_MultiClusterRoutingUseAny_{MultiClusterRoutingUseAny: oneof}
-		}
-		if oneof := AppProfile_SingleClusterRouting_v1beta1_ToProto(mapCtx, in.SingleClusterRouting); oneof != nil {
-			out.RoutingPolicy = &pb.AppProfile_SingleClusterRouting_{SingleClusterRouting: oneof}
-		}
-		// MISSING: Priority
-		if oneof := AppProfile_StandardIsolation_v1beta1_ToProto(mapCtx, in.StandardIsolation); oneof != nil {
-			out.Isolation = &pb.AppProfile_StandardIsolation_{StandardIsolation: oneof}
-		}
-		if oneof := AppProfile_DataBoostIsolationReadOnly_v1beta1_ToProto(mapCtx, in.DataBoostIsolationReadOnly); oneof != nil {
-			out.Isolation = &pb.AppProfile_DataBoostIsolationReadOnly_{DataBoostIsolationReadOnly: oneof}
-		}
-		return out
+/* found existing non-generated mapping function "BigtableAppProfileSpec_v1beta1_ToProto", skipping
+func BigtableAppProfileSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1beta1.BigtableAppProfileSpec) *pb.AppProfile {
+	if in == nil {
+		return nil
 	}
+	out := &pb.AppProfile{}
+	// MISSING: Name
+	// MISSING: Etag
+	out.Description = direct.ValueOf(in.Description)
+	if oneof := bool_v1beta1_ToProto(mapCtx, in.MultiClusterRoutingUseAny); oneof != nil {
+		out.RoutingPolicy = &pb.AppProfile_MultiClusterRoutingUseAny_{MultiClusterRoutingUseAny: oneof}
+	}
+	if oneof := AppProfile_SingleClusterRouting_v1beta1_ToProto(mapCtx, in.SingleClusterRouting); oneof != nil {
+		out.RoutingPolicy = &pb.AppProfile_SingleClusterRouting_{SingleClusterRouting: oneof}
+	}
+	// MISSING: Priority
+	if oneof := AppProfile_StandardIsolation_v1beta1_ToProto(mapCtx, in.StandardIsolation); oneof != nil {
+		out.Isolation = &pb.AppProfile_StandardIsolation_{StandardIsolation: oneof}
+	}
+	if oneof := AppProfile_DataBoostIsolationReadOnly_v1beta1_ToProto(mapCtx, in.DataBoostIsolationReadOnly); oneof != nil {
+		out.Isolation = &pb.AppProfile_DataBoostIsolationReadOnly_{DataBoostIsolationReadOnly: oneof}
+	}
+	return out
+}
 */
+
 func BigtableAuthorizedViewSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.AuthorizedView) *krmbigtablev1alpha1.BigtableAuthorizedViewSpec {
 	if in == nil {
 		return nil
@@ -278,6 +296,7 @@ func BigtableAuthorizedViewSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in
 	out.DeletionProtection = direct.LazyPtr(in.GetDeletionProtection())
 	return out
 }
+
 func BigtableAuthorizedViewSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.BigtableAuthorizedViewSpec) *pb.AuthorizedView {
 	if in == nil {
 		return nil
@@ -291,6 +310,7 @@ func BigtableAuthorizedViewSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *
 	out.DeletionProtection = direct.ValueOf(in.DeletionProtection)
 	return out
 }
+
 func BigtableBackupObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Backup) *krmbigtablev1alpha1.BigtableBackupObservedState {
 	if in == nil {
 		return nil
@@ -305,6 +325,7 @@ func BigtableBackupObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, i
 	out.EncryptionInfo = EncryptionInfoObservedState_v1alpha1_FromProto(mapCtx, in.GetEncryptionInfo())
 	return out
 }
+
 func BigtableBackupObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.BigtableBackupObservedState) *pb.Backup {
 	if in == nil {
 		return nil
@@ -319,6 +340,7 @@ func BigtableBackupObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in 
 	out.EncryptionInfo = EncryptionInfoObservedState_v1alpha1_ToProto(mapCtx, in.EncryptionInfo)
 	return out
 }
+
 func BigtableBackupSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Backup) *krmbigtablev1alpha1.BigtableBackupSpec {
 	if in == nil {
 		return nil
@@ -333,6 +355,7 @@ func BigtableBackupSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Bac
 	out.HotToStandardTime = direct.StringTimestamp_FromProto(mapCtx, in.GetHotToStandardTime())
 	return out
 }
+
 func BigtableBackupSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.BigtableBackupSpec) *pb.Backup {
 	if in == nil {
 		return nil
@@ -347,6 +370,7 @@ func BigtableBackupSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigta
 	out.HotToStandardTime = direct.StringTimestamp_ToProto(mapCtx, in.HotToStandardTime)
 	return out
 }
+
 func BigtableClusterObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Cluster) *krmbigtablev1alpha1.BigtableClusterObservedState {
 	if in == nil {
 		return nil
@@ -356,6 +380,7 @@ func BigtableClusterObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, 
 	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
 	return out
 }
+
 func BigtableClusterObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.BigtableClusterObservedState) *pb.Cluster {
 	if in == nil {
 		return nil
@@ -365,6 +390,7 @@ func BigtableClusterObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in
 	out.State = direct.Enum_ToProto[pb.Cluster_State](mapCtx, in.State)
 	return out
 }
+
 func BigtableClusterSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Cluster) *krmbigtablev1alpha1.BigtableClusterSpec {
 	if in == nil {
 		return nil
@@ -379,6 +405,7 @@ func BigtableClusterSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Cl
 	out.EncryptionConfig = Cluster_EncryptionConfig_v1alpha1_FromProto(mapCtx, in.GetEncryptionConfig())
 	return out
 }
+
 func BigtableClusterSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.BigtableClusterSpec) *pb.Cluster {
 	if in == nil {
 		return nil
@@ -412,23 +439,22 @@ func BigtableGCPolicySpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Gc
 }
 */
 
-/*
-found existing non-generated mapping function "BigtableGCPolicySpec_v1beta1_ToProto", skipping
-
-	func BigtableGCPolicySpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1beta1.BigtableGCPolicySpec) *pb.GcRule {
-		if in == nil {
-			return nil
-		}
-		out := &pb.GcRule{}
-		// MISSING: MaxNumVersions
-		if len(in.MaxAge) > 0 && in.MaxAge[0] != nil {
-			out.MaxAge = direct.StringDuration_ToProto(mapCtx, in.MaxAge[0])
-		}
-		// MISSING: Intersection
-		// MISSING: Union
-		return out
+/* found existing non-generated mapping function "BigtableGCPolicySpec_v1beta1_ToProto", skipping
+func BigtableGCPolicySpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1beta1.BigtableGCPolicySpec) *pb.GcRule {
+	if in == nil {
+		return nil
 	}
+	out := &pb.GcRule{}
+	// MISSING: MaxNumVersions
+	if len(in.MaxAge) > 0 && in.MaxAge[0] != nil {
+		out.MaxAge = direct.StringDuration_ToProto(mapCtx, in.MaxAge[0])
+	}
+	// MISSING: Intersection
+	// MISSING: Union
+	return out
+}
 */
+
 func BigtableInstanceSpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Instance) *krmbigtablev1beta1.BigtableInstanceSpec {
 	if in == nil {
 		return nil
@@ -438,7 +464,7 @@ func BigtableInstanceSpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.In
 	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
 	// MISSING: State
 	// MISSING: Type
-	// MISSING: Edition
+	out.Edition = direct.Enum_FromProto(mapCtx, in.GetEdition())
 	// MISSING: Labels
 	// MISSING: CreateTime
 	// MISSING: SatisfiesPzs
@@ -446,6 +472,7 @@ func BigtableInstanceSpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.In
 	// MISSING: Tags
 	return out
 }
+
 func BigtableInstanceSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1beta1.BigtableInstanceSpec) *pb.Instance {
 	if in == nil {
 		return nil
@@ -455,7 +482,7 @@ func BigtableInstanceSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmbigt
 	out.DisplayName = direct.ValueOf(in.DisplayName)
 	// MISSING: State
 	// MISSING: Type
-	// MISSING: Edition
+	out.Edition = direct.Enum_ToProto[pb.Instance_Edition](mapCtx, in.Edition)
 	// MISSING: Labels
 	// MISSING: CreateTime
 	// MISSING: SatisfiesPzs
@@ -463,6 +490,7 @@ func BigtableInstanceSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmbigt
 	// MISSING: Tags
 	return out
 }
+
 func BigtableLogicalViewSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.LogicalView) *krmbigtablev1alpha1.BigtableLogicalViewSpec {
 	if in == nil {
 		return nil
@@ -474,6 +502,7 @@ func BigtableLogicalViewSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *p
 	out.DeletionProtection = direct.LazyPtr(in.GetDeletionProtection())
 	return out
 }
+
 func BigtableLogicalViewSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.BigtableLogicalViewSpec) *pb.LogicalView {
 	if in == nil {
 		return nil
@@ -485,6 +514,7 @@ func BigtableLogicalViewSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krm
 	out.DeletionProtection = direct.ValueOf(in.DeletionProtection)
 	return out
 }
+
 func BigtableMaterializedViewSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.MaterializedView) *krmbigtablev1alpha1.BigtableMaterializedViewSpec {
 	if in == nil {
 		return nil
@@ -496,6 +526,7 @@ func BigtableMaterializedViewSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, 
 	out.DeletionProtection = direct.LazyPtr(in.GetDeletionProtection())
 	return out
 }
+
 func BigtableMaterializedViewSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.BigtableMaterializedViewSpec) *pb.MaterializedView {
 	if in == nil {
 		return nil
@@ -548,19 +579,18 @@ func BigtableMemoryLayerSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *p
 }
 */
 
-/*
-found existing non-generated mapping function "BigtableMemoryLayerSpec_v1alpha1_ToProto", skipping
-
-	func BigtableMemoryLayerSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.BigtableMemoryLayerSpec) *pb.MemoryLayer {
-		if in == nil {
-			return nil
-		}
-		out := &pb.MemoryLayer{}
-		// MISSING: Name
-		// MISSING: Etag
-		return out
+/* found existing non-generated mapping function "BigtableMemoryLayerSpec_v1alpha1_ToProto", skipping
+func BigtableMemoryLayerSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.BigtableMemoryLayerSpec) *pb.MemoryLayer {
+	if in == nil {
+		return nil
 	}
+	out := &pb.MemoryLayer{}
+	// MISSING: Name
+	// MISSING: Etag
+	return out
+}
 */
+
 func BigtableSchemaBundleSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.SchemaBundle) *krmbigtablev1alpha1.BigtableSchemaBundleSpec {
 	if in == nil {
 		return nil
@@ -572,6 +602,7 @@ func BigtableSchemaBundleSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *
 	// MISSING: Etag
 	return out
 }
+
 func BigtableSchemaBundleSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.BigtableSchemaBundleSpec) *pb.SchemaBundle {
 	if in == nil {
 		return nil
@@ -583,50 +614,6 @@ func BigtableSchemaBundleSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *kr
 	}
 	// MISSING: AvroSchema
 	// MISSING: Etag
-	return out
-}
-func BigtableSnapshotObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Snapshot) *krmbigtablev1alpha1.BigtableSnapshotObservedState {
-	if in == nil {
-		return nil
-	}
-	out := &krmbigtablev1alpha1.BigtableSnapshotObservedState{}
-	// MISSING: Name
-	out.SourceTable = TableObservedState_v1alpha1_FromProto(mapCtx, in.GetSourceTable())
-	out.DataSizeBytes = direct.LazyPtr(in.GetDataSizeBytes())
-	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
-	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
-	return out
-}
-func BigtableSnapshotObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.BigtableSnapshotObservedState) *pb.Snapshot {
-	if in == nil {
-		return nil
-	}
-	out := &pb.Snapshot{}
-	// MISSING: Name
-	out.SourceTable = TableObservedState_v1alpha1_ToProto(mapCtx, in.SourceTable)
-	out.DataSizeBytes = direct.ValueOf(in.DataSizeBytes)
-	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
-	out.State = direct.Enum_ToProto[pb.Snapshot_State](mapCtx, in.State)
-	return out
-}
-func BigtableSnapshotSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Snapshot) *krmbigtablev1alpha1.BigtableSnapshotSpec {
-	if in == nil {
-		return nil
-	}
-	out := &krmbigtablev1alpha1.BigtableSnapshotSpec{}
-	// MISSING: Name
-	out.DeleteTime = direct.StringTimestamp_FromProto(mapCtx, in.GetDeleteTime())
-	out.Description = direct.LazyPtr(in.GetDescription())
-	return out
-}
-func BigtableSnapshotSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.BigtableSnapshotSpec) *pb.Snapshot {
-	if in == nil {
-		return nil
-	}
-	out := &pb.Snapshot{}
-	// MISSING: Name
-	out.DeleteTime = direct.StringTimestamp_ToProto(mapCtx, in.DeleteTime)
-	out.Description = direct.ValueOf(in.Description)
 	return out
 }
 
@@ -695,26 +682,25 @@ func BigtableTableSpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Table
 }
 */
 
-/*
-found existing non-generated mapping function "BigtableTableSpec_v1beta1_ToProto", skipping
-
-	func BigtableTableSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1beta1.BigtableTableSpec) *pb.Table {
-		if in == nil {
-			return nil
-		}
-		out := &pb.Table{}
-		// MISSING: ColumnFamilies
-		// MISSING: Granularity
-		// MISSING: ChangeStreamConfig
-		out.DeletionProtection = direct.ValueOf(in.DeletionProtection)
-		if oneof := Table_AutomatedBackupPolicy_v1beta1_ToProto(mapCtx, in.AutomatedBackupPolicy); oneof != nil {
-			out.AutomatedBackupConfig = &pb.Table_AutomatedBackupPolicy_{AutomatedBackupPolicy: oneof}
-		}
-		// MISSING: TieredStorageConfig
-		// MISSING: RowKeySchema
-		return out
+/* found existing non-generated mapping function "BigtableTableSpec_v1beta1_ToProto", skipping
+func BigtableTableSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1beta1.BigtableTableSpec) *pb.Table {
+	if in == nil {
+		return nil
 	}
+	out := &pb.Table{}
+	// MISSING: ColumnFamilies
+	// MISSING: Granularity
+	// MISSING: ChangeStreamConfig
+	out.DeletionProtection = direct.ValueOf(in.DeletionProtection)
+	if oneof := Table_AutomatedBackupPolicy_v1beta1_ToProto(mapCtx, in.AutomatedBackupPolicy); oneof != nil {
+		out.AutomatedBackupConfig = &pb.Table_AutomatedBackupPolicy_{AutomatedBackupPolicy: oneof}
+	}
+	// MISSING: TieredStorageConfig
+	// MISSING: RowKeySchema
+	return out
+}
 */
+
 func ChangeStreamConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ChangeStreamConfig) *krmbigtablev1alpha1.ChangeStreamConfig {
 	if in == nil {
 		return nil
@@ -723,6 +709,7 @@ func ChangeStreamConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Cha
 	out.RetentionPeriod = direct.StringDuration_FromProto(mapCtx, in.GetRetentionPeriod())
 	return out
 }
+
 func ChangeStreamConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.ChangeStreamConfig) *pb.ChangeStreamConfig {
 	if in == nil {
 		return nil
@@ -731,6 +718,7 @@ func ChangeStreamConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigta
 	out.RetentionPeriod = direct.StringDuration_ToProto(mapCtx, in.RetentionPeriod)
 	return out
 }
+
 func ChangeStreamConfig_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.ChangeStreamConfig) *krmbigtablev1beta1.ChangeStreamConfig {
 	if in == nil {
 		return nil
@@ -739,6 +727,7 @@ func ChangeStreamConfig_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Chan
 	out.RetentionPeriod = direct.StringDuration_FromProto(mapCtx, in.GetRetentionPeriod())
 	return out
 }
+
 func ChangeStreamConfig_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1beta1.ChangeStreamConfig) *pb.ChangeStreamConfig {
 	if in == nil {
 		return nil
@@ -747,6 +736,7 @@ func ChangeStreamConfig_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmbigtab
 	out.RetentionPeriod = direct.StringDuration_ToProto(mapCtx, in.RetentionPeriod)
 	return out
 }
+
 func Cluster_ClusterAutoscalingConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Cluster_ClusterAutoscalingConfig) *krmbigtablev1alpha1.Cluster_ClusterAutoscalingConfig {
 	if in == nil {
 		return nil
@@ -756,6 +746,7 @@ func Cluster_ClusterAutoscalingConfig_v1alpha1_FromProto(mapCtx *direct.MapConte
 	out.AutoscalingTargets = AutoscalingTargets_v1alpha1_FromProto(mapCtx, in.GetAutoscalingTargets())
 	return out
 }
+
 func Cluster_ClusterAutoscalingConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Cluster_ClusterAutoscalingConfig) *pb.Cluster_ClusterAutoscalingConfig {
 	if in == nil {
 		return nil
@@ -765,6 +756,7 @@ func Cluster_ClusterAutoscalingConfig_v1alpha1_ToProto(mapCtx *direct.MapContext
 	out.AutoscalingTargets = AutoscalingTargets_v1alpha1_ToProto(mapCtx, in.AutoscalingTargets)
 	return out
 }
+
 func Cluster_ClusterConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Cluster_ClusterConfig) *krmbigtablev1alpha1.Cluster_ClusterConfig {
 	if in == nil {
 		return nil
@@ -773,6 +765,7 @@ func Cluster_ClusterConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.
 	out.ClusterAutoscalingConfig = Cluster_ClusterAutoscalingConfig_v1alpha1_FromProto(mapCtx, in.GetClusterAutoscalingConfig())
 	return out
 }
+
 func Cluster_ClusterConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Cluster_ClusterConfig) *pb.Cluster_ClusterConfig {
 	if in == nil {
 		return nil
@@ -781,6 +774,7 @@ func Cluster_ClusterConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbi
 	out.ClusterAutoscalingConfig = Cluster_ClusterAutoscalingConfig_v1alpha1_ToProto(mapCtx, in.ClusterAutoscalingConfig)
 	return out
 }
+
 func Cluster_ClusterConfigWithRequired_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Cluster_ClusterConfig) *krmbigtablev1alpha1.Cluster_ClusterConfigWithRequired {
 	if in == nil {
 		return nil
@@ -789,6 +783,7 @@ func Cluster_ClusterConfigWithRequired_v1alpha1_FromProto(mapCtx *direct.MapCont
 	out.ClusterAutoscalingConfig = Cluster_ClusterAutoscalingConfig_v1alpha1_FromProto(mapCtx, in.GetClusterAutoscalingConfig())
 	return out
 }
+
 func Cluster_ClusterConfigWithRequired_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Cluster_ClusterConfigWithRequired) *pb.Cluster_ClusterConfig {
 	if in == nil {
 		return nil
@@ -797,6 +792,7 @@ func Cluster_ClusterConfigWithRequired_v1alpha1_ToProto(mapCtx *direct.MapContex
 	out.ClusterAutoscalingConfig = Cluster_ClusterAutoscalingConfig_v1alpha1_ToProto(mapCtx, in.ClusterAutoscalingConfig)
 	return out
 }
+
 func Cluster_EncryptionConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Cluster_EncryptionConfig) *krmbigtablev1alpha1.Cluster_EncryptionConfig {
 	if in == nil {
 		return nil
@@ -807,6 +803,7 @@ func Cluster_EncryptionConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *
 	}
 	return out
 }
+
 func Cluster_EncryptionConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Cluster_EncryptionConfig) *pb.Cluster_EncryptionConfig {
 	if in == nil {
 		return nil
@@ -817,6 +814,7 @@ func Cluster_EncryptionConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *kr
 	}
 	return out
 }
+
 func ColumnFamily_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ColumnFamily) *krmbigtablev1alpha1.ColumnFamily {
 	if in == nil {
 		return nil
@@ -826,6 +824,7 @@ func ColumnFamily_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ColumnFam
 	out.ValueType = Type_v1alpha1_FromProto(mapCtx, in.GetValueType())
 	return out
 }
+
 func ColumnFamily_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.ColumnFamily) *pb.ColumnFamily {
 	if in == nil {
 		return nil
@@ -835,6 +834,7 @@ func ColumnFamily_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1a
 	out.ValueType = Type_v1alpha1_ToProto(mapCtx, in.ValueType)
 	return out
 }
+
 func EncryptionInfo_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.EncryptionInfo) *krmbigtablev1beta1.EncryptionInfo {
 	if in == nil {
 		return nil
@@ -846,6 +846,7 @@ func EncryptionInfo_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Encrypti
 	// (near miss): "KMSKeyVersion" vs "KmsKeyVersion"
 	return out
 }
+
 func EncryptionInfo_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1beta1.EncryptionInfo) *pb.EncryptionInfo {
 	if in == nil {
 		return nil
@@ -871,20 +872,19 @@ func EncryptionInfoObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, i
 }
 */
 
-/*
-found existing non-generated mapping function "EncryptionInfoObservedState_v1alpha1_ToProto", skipping
-
-	func EncryptionInfoObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.EncryptionInfoObservedState) *pb.EncryptionInfo {
-		if in == nil {
-			return nil
-		}
-		out := &pb.EncryptionInfo{}
-		out.EncryptionType = direct.Enum_ToProto[pb.EncryptionInfo_EncryptionType](mapCtx, in.EncryptionType)
-		out.EncryptionStatus = direct.Status_ToProto(mapCtx, in.EncryptionStatus)
-		out.KmsKeyVersion = direct.ValueOf(in.KMSKeyVersion)
-		return out
+/* found existing non-generated mapping function "EncryptionInfoObservedState_v1alpha1_ToProto", skipping
+func EncryptionInfoObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.EncryptionInfoObservedState) *pb.EncryptionInfo {
+	if in == nil {
+		return nil
 	}
+	out := &pb.EncryptionInfo{}
+	out.EncryptionType = direct.Enum_ToProto[pb.EncryptionInfo_EncryptionType](mapCtx, in.EncryptionType)
+	out.EncryptionStatus = direct.Status_ToProto(mapCtx, in.EncryptionStatus)
+	out.KmsKeyVersion = direct.ValueOf(in.KMSKeyVersion)
+	return out
+}
 */
+
 func GcRule_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.GcRule) *krmbigtablev1alpha1.GcRule {
 	if in == nil {
 		return nil
@@ -896,6 +896,7 @@ func GcRule_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.GcRule) *krmbig
 	out.Union = GcRule_Union_v1alpha1_FromProto(mapCtx, in.GetUnion())
 	return out
 }
+
 func GcRule_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.GcRule) *pb.GcRule {
 	if in == nil {
 		return nil
@@ -915,12 +916,14 @@ func GcRule_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.
 	}
 	return out
 }
+
 func GcRule_MaxNumVersions_ToProto(mapCtx *direct.MapContext, in *int32) *pb.GcRule_MaxNumVersions {
 	if in == nil {
 		return nil
 	}
 	return &pb.GcRule_MaxNumVersions{MaxNumVersions: *in}
 }
+
 func GcRule_Intersection_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.GcRule_Intersection) *krmbigtablev1alpha1.GcRule_Intersection {
 	if in == nil {
 		return nil
@@ -929,6 +932,7 @@ func GcRule_Intersection_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Gc
 	out.Rules = direct.Slice_FromProto(mapCtx, in.Rules, GcRule_v1alpha1_FromProto)
 	return out
 }
+
 func GcRule_Intersection_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.GcRule_Intersection) *pb.GcRule_Intersection {
 	if in == nil {
 		return nil
@@ -937,6 +941,7 @@ func GcRule_Intersection_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigt
 	out.Rules = direct.Slice_ToProto(mapCtx, in.Rules, GcRule_v1alpha1_ToProto)
 	return out
 }
+
 func GcRule_Union_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.GcRule_Union) *krmbigtablev1alpha1.GcRule_Union {
 	if in == nil {
 		return nil
@@ -945,6 +950,7 @@ func GcRule_Union_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.GcRule_Un
 	out.Rules = direct.Slice_FromProto(mapCtx, in.Rules, GcRule_v1alpha1_FromProto)
 	return out
 }
+
 func GcRule_Union_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.GcRule_Union) *pb.GcRule_Union {
 	if in == nil {
 		return nil
@@ -960,23 +966,20 @@ func MemoryLayer_MemoryConfigObservedState_v1alpha1_FromProto(mapCtx *direct.Map
 		return nil
 	}
 	out := &krmbigtablev1alpha1.MemoryLayer_MemoryConfigObservedState{}
-	out.StorageSizeGib = direct.LazyPtr(in.GetStorageSizeGib())
 	return out
 }
 */
 
-/*
-found existing non-generated mapping function "MemoryLayer_MemoryConfigObservedState_v1alpha1_ToProto", skipping
-
-	func MemoryLayer_MemoryConfigObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.MemoryLayer_MemoryConfigObservedState) *pb.MemoryLayer_MemoryConfig {
-		if in == nil {
-			return nil
-		}
-		out := &pb.MemoryLayer_MemoryConfig{}
-		out.StorageSizeGib = direct.ValueOf(in.StorageSizeGib)
-		return out
+/* found existing non-generated mapping function "MemoryLayer_MemoryConfigObservedState_v1alpha1_ToProto", skipping
+func MemoryLayer_MemoryConfigObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.MemoryLayer_MemoryConfigObservedState) *pb.MemoryLayer_MemoryConfig {
+	if in == nil {
+		return nil
 	}
+	out := &pb.MemoryLayer_MemoryConfig{}
+	return out
+}
 */
+
 func ProtoSchema_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ProtoSchema) *krmbigtablev1alpha1.ProtoSchema {
 	if in == nil {
 		return nil
@@ -985,6 +988,7 @@ func ProtoSchema_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ProtoSchem
 	out.ProtoDescriptors = in.GetProtoDescriptors()
 	return out
 }
+
 func ProtoSchema_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.ProtoSchema) *pb.ProtoSchema {
 	if in == nil {
 		return nil
@@ -993,6 +997,7 @@ func ProtoSchema_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1al
 	out.ProtoDescriptors = in.ProtoDescriptors
 	return out
 }
+
 func RestoreInfo_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.RestoreInfo) *krmbigtablev1beta1.RestoreInfo {
 	if in == nil {
 		return nil
@@ -1002,6 +1007,7 @@ func RestoreInfo_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.RestoreInfo
 	out.BackupInfo = BackupInfo_v1beta1_FromProto(mapCtx, in.GetBackupInfo())
 	return out
 }
+
 func RestoreInfo_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1beta1.RestoreInfo) *pb.RestoreInfo {
 	if in == nil {
 		return nil
@@ -1013,6 +1019,7 @@ func RestoreInfo_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1bet
 	}
 	return out
 }
+
 func RestoreInfoObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.RestoreInfo) *krmbigtablev1alpha1.RestoreInfoObservedState {
 	if in == nil {
 		return nil
@@ -1022,6 +1029,7 @@ func RestoreInfoObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *
 	out.BackupInfo = BackupInfoObservedState_v1alpha1_FromProto(mapCtx, in.GetBackupInfo())
 	return out
 }
+
 func RestoreInfoObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.RestoreInfoObservedState) *pb.RestoreInfo {
 	if in == nil {
 		return nil
@@ -1033,6 +1041,7 @@ func RestoreInfoObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *kr
 	}
 	return out
 }
+
 func TableColumnFamily_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.ColumnFamily) *krmbigtablev1beta1.TableColumnFamily {
 	if in == nil {
 		return nil
@@ -1042,6 +1051,7 @@ func TableColumnFamily_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Colum
 	// MISSING: ValueType
 	return out
 }
+
 func TableColumnFamily_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1beta1.TableColumnFamily) *pb.ColumnFamily {
 	if in == nil {
 		return nil
@@ -1051,6 +1061,7 @@ func TableColumnFamily_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmbigtabl
 	// MISSING: ValueType
 	return out
 }
+
 func TableObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Table) *krmbigtablev1alpha1.TableObservedState {
 	if in == nil {
 		return nil
@@ -1082,6 +1093,7 @@ func TableObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Tab
 	out.RowKeySchema = Type_StructObservedState_v1alpha1_FromProto(mapCtx, in.GetRowKeySchema())
 	return out
 }
+
 func TableObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.TableObservedState) *pb.Table {
 	if in == nil {
 		return nil
@@ -1111,6 +1123,7 @@ func TableObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigta
 	out.RowKeySchema = Type_StructObservedState_v1alpha1_ToProto(mapCtx, in.RowKeySchema)
 	return out
 }
+
 func Table_AutomatedBackupPolicy_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Table_AutomatedBackupPolicy) *krmbigtablev1beta1.Table_AutomatedBackupPolicy {
 	if in == nil {
 		return nil
@@ -1121,6 +1134,7 @@ func Table_AutomatedBackupPolicy_v1beta1_FromProto(mapCtx *direct.MapContext, in
 	out.Locations = in.Locations
 	return out
 }
+
 func Table_AutomatedBackupPolicy_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1beta1.Table_AutomatedBackupPolicy) *pb.Table_AutomatedBackupPolicy {
 	if in == nil {
 		return nil
@@ -1131,6 +1145,7 @@ func Table_AutomatedBackupPolicy_v1beta1_ToProto(mapCtx *direct.MapContext, in *
 	out.Locations = in.Locations
 	return out
 }
+
 func Table_AutomatedBackupPolicyObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Table_AutomatedBackupPolicy) *krmbigtablev1alpha1.Table_AutomatedBackupPolicyObservedState {
 	if in == nil {
 		return nil
@@ -1141,6 +1156,7 @@ func Table_AutomatedBackupPolicyObservedState_v1alpha1_FromProto(mapCtx *direct.
 	out.Locations = in.Locations
 	return out
 }
+
 func Table_AutomatedBackupPolicyObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Table_AutomatedBackupPolicyObservedState) *pb.Table_AutomatedBackupPolicy {
 	if in == nil {
 		return nil
@@ -1151,6 +1167,7 @@ func Table_AutomatedBackupPolicyObservedState_v1alpha1_ToProto(mapCtx *direct.Ma
 	out.Locations = in.Locations
 	return out
 }
+
 func Table_ClusterState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Table_ClusterState) *krmbigtablev1alpha1.Table_ClusterState {
 	if in == nil {
 		return nil
@@ -1160,6 +1177,7 @@ func Table_ClusterState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Tab
 	// MISSING: EncryptionInfo
 	return out
 }
+
 func Table_ClusterState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Table_ClusterState) *pb.Table_ClusterState {
 	if in == nil {
 		return nil
@@ -1169,6 +1187,7 @@ func Table_ClusterState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigta
 	// MISSING: EncryptionInfo
 	return out
 }
+
 func Table_ClusterState_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Table_ClusterState) *krmbigtablev1beta1.Table_ClusterState {
 	if in == nil {
 		return nil
@@ -1178,6 +1197,7 @@ func Table_ClusterState_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Tabl
 	// MISSING: EncryptionInfo
 	return out
 }
+
 func Table_ClusterState_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1beta1.Table_ClusterState) *pb.Table_ClusterState {
 	if in == nil {
 		return nil
@@ -1187,6 +1207,7 @@ func Table_ClusterState_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmbigtab
 	// MISSING: EncryptionInfo
 	return out
 }
+
 func TieredStorageConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.TieredStorageConfig) *krmbigtablev1alpha1.TieredStorageConfig {
 	if in == nil {
 		return nil
@@ -1195,6 +1216,7 @@ func TieredStorageConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Ti
 	out.InfrequentAccess = TieredStorageRule_v1alpha1_FromProto(mapCtx, in.GetInfrequentAccess())
 	return out
 }
+
 func TieredStorageConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.TieredStorageConfig) *pb.TieredStorageConfig {
 	if in == nil {
 		return nil
@@ -1203,6 +1225,7 @@ func TieredStorageConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigt
 	out.InfrequentAccess = TieredStorageRule_v1alpha1_ToProto(mapCtx, in.InfrequentAccess)
 	return out
 }
+
 func TieredStorageRule_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.TieredStorageRule) *krmbigtablev1alpha1.TieredStorageRule {
 	if in == nil {
 		return nil
@@ -1211,6 +1234,7 @@ func TieredStorageRule_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Tier
 	out.IncludeIfOlderThan = direct.StringDuration_FromProto(mapCtx, in.GetIncludeIfOlderThan())
 	return out
 }
+
 func TieredStorageRule_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.TieredStorageRule) *pb.TieredStorageRule {
 	if in == nil {
 		return nil
@@ -1221,6 +1245,7 @@ func TieredStorageRule_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtab
 	}
 	return out
 }
+
 func Type_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type) *krmbigtablev1alpha1.Type {
 	if in == nil {
 		return nil
@@ -1242,6 +1267,7 @@ func Type_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type) *krmbigtabl
 	out.EnumType = Type_Enum_v1alpha1_FromProto(mapCtx, in.GetEnumType())
 	return out
 }
+
 func Type_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type) *pb.Type {
 	if in == nil {
 		return nil
@@ -1291,6 +1317,7 @@ func Type_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Ty
 	}
 	return out
 }
+
 func TypeObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type) *krmbigtablev1alpha1.TypeObservedState {
 	if in == nil {
 		return nil
@@ -1312,6 +1339,7 @@ func TypeObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type
 	out.EnumType = Type_Enum_v1alpha1_FromProto(mapCtx, in.GetEnumType())
 	return out
 }
+
 func TypeObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.TypeObservedState) *pb.Type {
 	if in == nil {
 		return nil
@@ -1361,6 +1389,7 @@ func TypeObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtab
 	}
 	return out
 }
+
 func Type_Aggregate_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Aggregate) *krmbigtablev1alpha1.Type_Aggregate {
 	if in == nil {
 		return nil
@@ -1374,6 +1403,7 @@ func Type_Aggregate_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Ag
 	out.Min = Type_Aggregate_Min_v1alpha1_FromProto(mapCtx, in.GetMin())
 	return out
 }
+
 func Type_Aggregate_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type_Aggregate) *pb.Type_Aggregate {
 	if in == nil {
 		return nil
@@ -1395,6 +1425,7 @@ func Type_Aggregate_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev
 	}
 	return out
 }
+
 func Type_AggregateObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Aggregate) *krmbigtablev1alpha1.Type_AggregateObservedState {
 	if in == nil {
 		return nil
@@ -1408,6 +1439,7 @@ func Type_AggregateObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, i
 	out.Min = Type_Aggregate_Min_v1alpha1_FromProto(mapCtx, in.GetMin())
 	return out
 }
+
 func Type_AggregateObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type_AggregateObservedState) *pb.Type_Aggregate {
 	if in == nil {
 		return nil
@@ -1429,6 +1461,7 @@ func Type_AggregateObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in 
 	}
 	return out
 }
+
 func Type_Aggregate_HyperLogLogPlusPlusUniqueCount_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Aggregate_HyperLogLogPlusPlusUniqueCount) *krmbigtablev1alpha1.Type_Aggregate_HyperLogLogPlusPlusUniqueCount {
 	if in == nil {
 		return nil
@@ -1436,6 +1469,7 @@ func Type_Aggregate_HyperLogLogPlusPlusUniqueCount_v1alpha1_FromProto(mapCtx *di
 	out := &krmbigtablev1alpha1.Type_Aggregate_HyperLogLogPlusPlusUniqueCount{}
 	return out
 }
+
 func Type_Aggregate_HyperLogLogPlusPlusUniqueCount_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type_Aggregate_HyperLogLogPlusPlusUniqueCount) *pb.Type_Aggregate_HyperLogLogPlusPlusUniqueCount {
 	if in == nil {
 		return nil
@@ -1443,6 +1477,7 @@ func Type_Aggregate_HyperLogLogPlusPlusUniqueCount_v1alpha1_ToProto(mapCtx *dire
 	out := &pb.Type_Aggregate_HyperLogLogPlusPlusUniqueCount{}
 	return out
 }
+
 func Type_Aggregate_Max_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Aggregate_Max) *krmbigtablev1alpha1.Type_Aggregate_Max {
 	if in == nil {
 		return nil
@@ -1450,6 +1485,7 @@ func Type_Aggregate_Max_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Typ
 	out := &krmbigtablev1alpha1.Type_Aggregate_Max{}
 	return out
 }
+
 func Type_Aggregate_Max_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type_Aggregate_Max) *pb.Type_Aggregate_Max {
 	if in == nil {
 		return nil
@@ -1457,6 +1493,7 @@ func Type_Aggregate_Max_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigta
 	out := &pb.Type_Aggregate_Max{}
 	return out
 }
+
 func Type_Aggregate_Min_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Aggregate_Min) *krmbigtablev1alpha1.Type_Aggregate_Min {
 	if in == nil {
 		return nil
@@ -1464,6 +1501,7 @@ func Type_Aggregate_Min_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Typ
 	out := &krmbigtablev1alpha1.Type_Aggregate_Min{}
 	return out
 }
+
 func Type_Aggregate_Min_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type_Aggregate_Min) *pb.Type_Aggregate_Min {
 	if in == nil {
 		return nil
@@ -1471,6 +1509,7 @@ func Type_Aggregate_Min_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigta
 	out := &pb.Type_Aggregate_Min{}
 	return out
 }
+
 func Type_Aggregate_Sum_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Aggregate_Sum) *krmbigtablev1alpha1.Type_Aggregate_Sum {
 	if in == nil {
 		return nil
@@ -1478,6 +1517,7 @@ func Type_Aggregate_Sum_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Typ
 	out := &krmbigtablev1alpha1.Type_Aggregate_Sum{}
 	return out
 }
+
 func Type_Aggregate_Sum_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type_Aggregate_Sum) *pb.Type_Aggregate_Sum {
 	if in == nil {
 		return nil
@@ -1485,6 +1525,7 @@ func Type_Aggregate_Sum_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigta
 	out := &pb.Type_Aggregate_Sum{}
 	return out
 }
+
 func Type_Array_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Array) *krmbigtablev1alpha1.Type_Array {
 	if in == nil {
 		return nil
@@ -1493,6 +1534,7 @@ func Type_Array_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Array)
 	out.ElementType = Type_v1alpha1_FromProto(mapCtx, in.GetElementType())
 	return out
 }
+
 func Type_Array_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type_Array) *pb.Type_Array {
 	if in == nil {
 		return nil
@@ -1501,6 +1543,7 @@ func Type_Array_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alp
 	out.ElementType = Type_v1alpha1_ToProto(mapCtx, in.ElementType)
 	return out
 }
+
 func Type_ArrayObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Array) *krmbigtablev1alpha1.Type_ArrayObservedState {
 	if in == nil {
 		return nil
@@ -1509,6 +1552,7 @@ func Type_ArrayObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *p
 	out.ElementType = TypeObservedState_v1alpha1_FromProto(mapCtx, in.GetElementType())
 	return out
 }
+
 func Type_ArrayObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type_ArrayObservedState) *pb.Type_Array {
 	if in == nil {
 		return nil
@@ -1517,6 +1561,7 @@ func Type_ArrayObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krm
 	out.ElementType = TypeObservedState_v1alpha1_ToProto(mapCtx, in.ElementType)
 	return out
 }
+
 func Type_Bool_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Bool) *krmbigtablev1alpha1.Type_Bool {
 	if in == nil {
 		return nil
@@ -1524,6 +1569,7 @@ func Type_Bool_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Bool) *
 	out := &krmbigtablev1alpha1.Type_Bool{}
 	return out
 }
+
 func Type_Bool_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type_Bool) *pb.Type_Bool {
 	if in == nil {
 		return nil
@@ -1531,6 +1577,7 @@ func Type_Bool_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alph
 	out := &pb.Type_Bool{}
 	return out
 }
+
 func Type_Bytes_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Bytes) *krmbigtablev1alpha1.Type_Bytes {
 	if in == nil {
 		return nil
@@ -1539,6 +1586,7 @@ func Type_Bytes_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Bytes)
 	out.Encoding = Type_Bytes_Encoding_v1alpha1_FromProto(mapCtx, in.GetEncoding())
 	return out
 }
+
 func Type_Bytes_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type_Bytes) *pb.Type_Bytes {
 	if in == nil {
 		return nil
@@ -1547,6 +1595,7 @@ func Type_Bytes_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alp
 	out.Encoding = Type_Bytes_Encoding_v1alpha1_ToProto(mapCtx, in.Encoding)
 	return out
 }
+
 func Type_Bytes_Encoding_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Bytes_Encoding) *krmbigtablev1alpha1.Type_Bytes_Encoding {
 	if in == nil {
 		return nil
@@ -1555,6 +1604,7 @@ func Type_Bytes_Encoding_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Ty
 	out.Raw = Type_Bytes_Encoding_Raw_v1alpha1_FromProto(mapCtx, in.GetRaw())
 	return out
 }
+
 func Type_Bytes_Encoding_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type_Bytes_Encoding) *pb.Type_Bytes_Encoding {
 	if in == nil {
 		return nil
@@ -1565,6 +1615,7 @@ func Type_Bytes_Encoding_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigt
 	}
 	return out
 }
+
 func Type_Bytes_Encoding_Raw_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Bytes_Encoding_Raw) *krmbigtablev1alpha1.Type_Bytes_Encoding_Raw {
 	if in == nil {
 		return nil
@@ -1572,6 +1623,7 @@ func Type_Bytes_Encoding_Raw_v1alpha1_FromProto(mapCtx *direct.MapContext, in *p
 	out := &krmbigtablev1alpha1.Type_Bytes_Encoding_Raw{}
 	return out
 }
+
 func Type_Bytes_Encoding_Raw_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type_Bytes_Encoding_Raw) *pb.Type_Bytes_Encoding_Raw {
 	if in == nil {
 		return nil
@@ -1579,6 +1631,7 @@ func Type_Bytes_Encoding_Raw_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krm
 	out := &pb.Type_Bytes_Encoding_Raw{}
 	return out
 }
+
 func Type_Date_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Date) *krmbigtablev1alpha1.Type_Date {
 	if in == nil {
 		return nil
@@ -1586,6 +1639,7 @@ func Type_Date_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Date) *
 	out := &krmbigtablev1alpha1.Type_Date{}
 	return out
 }
+
 func Type_Date_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type_Date) *pb.Type_Date {
 	if in == nil {
 		return nil
@@ -1593,6 +1647,7 @@ func Type_Date_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alph
 	out := &pb.Type_Date{}
 	return out
 }
+
 func Type_Enum_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Enum) *krmbigtablev1alpha1.Type_Enum {
 	if in == nil {
 		return nil
@@ -1602,6 +1657,7 @@ func Type_Enum_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Enum) *
 	out.EnumName = direct.LazyPtr(in.GetEnumName())
 	return out
 }
+
 func Type_Enum_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type_Enum) *pb.Type_Enum {
 	if in == nil {
 		return nil
@@ -1611,6 +1667,7 @@ func Type_Enum_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alph
 	out.EnumName = direct.ValueOf(in.EnumName)
 	return out
 }
+
 func Type_Float32_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Float32) *krmbigtablev1alpha1.Type_Float32 {
 	if in == nil {
 		return nil
@@ -1618,6 +1675,7 @@ func Type_Float32_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Floa
 	out := &krmbigtablev1alpha1.Type_Float32{}
 	return out
 }
+
 func Type_Float32_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type_Float32) *pb.Type_Float32 {
 	if in == nil {
 		return nil
@@ -1625,6 +1683,7 @@ func Type_Float32_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1a
 	out := &pb.Type_Float32{}
 	return out
 }
+
 func Type_Float64_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Float64) *krmbigtablev1alpha1.Type_Float64 {
 	if in == nil {
 		return nil
@@ -1632,6 +1691,7 @@ func Type_Float64_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Floa
 	out := &krmbigtablev1alpha1.Type_Float64{}
 	return out
 }
+
 func Type_Float64_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type_Float64) *pb.Type_Float64 {
 	if in == nil {
 		return nil
@@ -1639,6 +1699,7 @@ func Type_Float64_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1a
 	out := &pb.Type_Float64{}
 	return out
 }
+
 func Type_Int64_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Int64) *krmbigtablev1alpha1.Type_Int64 {
 	if in == nil {
 		return nil
@@ -1647,6 +1708,7 @@ func Type_Int64_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Int64)
 	out.Encoding = Type_Int64_Encoding_v1alpha1_FromProto(mapCtx, in.GetEncoding())
 	return out
 }
+
 func Type_Int64_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type_Int64) *pb.Type_Int64 {
 	if in == nil {
 		return nil
@@ -1655,6 +1717,7 @@ func Type_Int64_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alp
 	out.Encoding = Type_Int64_Encoding_v1alpha1_ToProto(mapCtx, in.Encoding)
 	return out
 }
+
 func Type_Int64_Encoding_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Int64_Encoding) *krmbigtablev1alpha1.Type_Int64_Encoding {
 	if in == nil {
 		return nil
@@ -1664,6 +1727,7 @@ func Type_Int64_Encoding_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Ty
 	out.OrderedCodeBytes = Type_Int64_Encoding_OrderedCodeBytes_v1alpha1_FromProto(mapCtx, in.GetOrderedCodeBytes())
 	return out
 }
+
 func Type_Int64_Encoding_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type_Int64_Encoding) *pb.Type_Int64_Encoding {
 	if in == nil {
 		return nil
@@ -1677,6 +1741,7 @@ func Type_Int64_Encoding_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigt
 	}
 	return out
 }
+
 func Type_Int64_Encoding_BigEndianBytes_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Int64_Encoding_BigEndianBytes) *krmbigtablev1alpha1.Type_Int64_Encoding_BigEndianBytes {
 	if in == nil {
 		return nil
@@ -1685,6 +1750,7 @@ func Type_Int64_Encoding_BigEndianBytes_v1alpha1_FromProto(mapCtx *direct.MapCon
 	out.BytesType = Type_Bytes_v1alpha1_FromProto(mapCtx, in.GetBytesType())
 	return out
 }
+
 func Type_Int64_Encoding_BigEndianBytes_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type_Int64_Encoding_BigEndianBytes) *pb.Type_Int64_Encoding_BigEndianBytes {
 	if in == nil {
 		return nil
@@ -1693,6 +1759,7 @@ func Type_Int64_Encoding_BigEndianBytes_v1alpha1_ToProto(mapCtx *direct.MapConte
 	out.BytesType = Type_Bytes_v1alpha1_ToProto(mapCtx, in.BytesType)
 	return out
 }
+
 func Type_Int64_Encoding_OrderedCodeBytes_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Int64_Encoding_OrderedCodeBytes) *krmbigtablev1alpha1.Type_Int64_Encoding_OrderedCodeBytes {
 	if in == nil {
 		return nil
@@ -1700,6 +1767,7 @@ func Type_Int64_Encoding_OrderedCodeBytes_v1alpha1_FromProto(mapCtx *direct.MapC
 	out := &krmbigtablev1alpha1.Type_Int64_Encoding_OrderedCodeBytes{}
 	return out
 }
+
 func Type_Int64_Encoding_OrderedCodeBytes_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type_Int64_Encoding_OrderedCodeBytes) *pb.Type_Int64_Encoding_OrderedCodeBytes {
 	if in == nil {
 		return nil
@@ -1707,6 +1775,7 @@ func Type_Int64_Encoding_OrderedCodeBytes_v1alpha1_ToProto(mapCtx *direct.MapCon
 	out := &pb.Type_Int64_Encoding_OrderedCodeBytes{}
 	return out
 }
+
 func Type_Map_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Map) *krmbigtablev1alpha1.Type_Map {
 	if in == nil {
 		return nil
@@ -1716,6 +1785,7 @@ func Type_Map_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Map) *kr
 	out.ValueType = Type_v1alpha1_FromProto(mapCtx, in.GetValueType())
 	return out
 }
+
 func Type_Map_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type_Map) *pb.Type_Map {
 	if in == nil {
 		return nil
@@ -1725,6 +1795,7 @@ func Type_Map_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha
 	out.ValueType = Type_v1alpha1_ToProto(mapCtx, in.ValueType)
 	return out
 }
+
 func Type_MapObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Map) *krmbigtablev1alpha1.Type_MapObservedState {
 	if in == nil {
 		return nil
@@ -1734,6 +1805,7 @@ func Type_MapObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.
 	out.ValueType = TypeObservedState_v1alpha1_FromProto(mapCtx, in.GetValueType())
 	return out
 }
+
 func Type_MapObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type_MapObservedState) *pb.Type_Map {
 	if in == nil {
 		return nil
@@ -1743,6 +1815,7 @@ func Type_MapObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbi
 	out.ValueType = TypeObservedState_v1alpha1_ToProto(mapCtx, in.ValueType)
 	return out
 }
+
 func Type_Proto_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Proto) *krmbigtablev1alpha1.Type_Proto {
 	if in == nil {
 		return nil
@@ -1752,6 +1825,7 @@ func Type_Proto_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Proto)
 	out.MessageName = direct.LazyPtr(in.GetMessageName())
 	return out
 }
+
 func Type_Proto_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type_Proto) *pb.Type_Proto {
 	if in == nil {
 		return nil
@@ -1761,6 +1835,7 @@ func Type_Proto_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alp
 	out.MessageName = direct.ValueOf(in.MessageName)
 	return out
 }
+
 func Type_String_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_String) *krmbigtablev1alpha1.Type_String {
 	if in == nil {
 		return nil
@@ -1769,6 +1844,7 @@ func Type_String_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Strin
 	out.Encoding = Type_String_Encoding_v1alpha1_FromProto(mapCtx, in.GetEncoding())
 	return out
 }
+
 func Type_String_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type_String) *pb.Type_String {
 	if in == nil {
 		return nil
@@ -1777,6 +1853,7 @@ func Type_String_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1al
 	out.Encoding = Type_String_Encoding_v1alpha1_ToProto(mapCtx, in.Encoding)
 	return out
 }
+
 func Type_String_Encoding_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_String_Encoding) *krmbigtablev1alpha1.Type_String_Encoding {
 	if in == nil {
 		return nil
@@ -1786,6 +1863,7 @@ func Type_String_Encoding_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.T
 	out.Utf8Bytes = Type_String_Encoding_Utf8Bytes_v1alpha1_FromProto(mapCtx, in.GetUtf8Bytes())
 	return out
 }
+
 func Type_String_Encoding_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type_String_Encoding) *pb.Type_String_Encoding {
 	if in == nil {
 		return nil
@@ -1799,6 +1877,7 @@ func Type_String_Encoding_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbig
 	}
 	return out
 }
+
 func Type_String_Encoding_Utf8Bytes_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_String_Encoding_Utf8Bytes) *krmbigtablev1alpha1.Type_String_Encoding_Utf8Bytes {
 	if in == nil {
 		return nil
@@ -1806,6 +1885,7 @@ func Type_String_Encoding_Utf8Bytes_v1alpha1_FromProto(mapCtx *direct.MapContext
 	out := &krmbigtablev1alpha1.Type_String_Encoding_Utf8Bytes{}
 	return out
 }
+
 func Type_String_Encoding_Utf8Bytes_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type_String_Encoding_Utf8Bytes) *pb.Type_String_Encoding_Utf8Bytes {
 	if in == nil {
 		return nil
@@ -1813,6 +1893,7 @@ func Type_String_Encoding_Utf8Bytes_v1alpha1_ToProto(mapCtx *direct.MapContext, 
 	out := &pb.Type_String_Encoding_Utf8Bytes{}
 	return out
 }
+
 func Type_String_Encoding_Utf8Raw_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_String_Encoding_Utf8Raw) *krmbigtablev1alpha1.Type_String_Encoding_Utf8Raw {
 	if in == nil {
 		return nil
@@ -1820,6 +1901,7 @@ func Type_String_Encoding_Utf8Raw_v1alpha1_FromProto(mapCtx *direct.MapContext, 
 	out := &krmbigtablev1alpha1.Type_String_Encoding_Utf8Raw{}
 	return out
 }
+
 func Type_String_Encoding_Utf8Raw_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type_String_Encoding_Utf8Raw) *pb.Type_String_Encoding_Utf8Raw {
 	if in == nil {
 		return nil
@@ -1827,6 +1909,7 @@ func Type_String_Encoding_Utf8Raw_v1alpha1_ToProto(mapCtx *direct.MapContext, in
 	out := &pb.Type_String_Encoding_Utf8Raw{}
 	return out
 }
+
 func Type_Struct_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Struct) *krmbigtablev1alpha1.Type_Struct {
 	if in == nil {
 		return nil
@@ -1836,6 +1919,7 @@ func Type_Struct_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Struc
 	out.Encoding = Type_Struct_Encoding_v1alpha1_FromProto(mapCtx, in.GetEncoding())
 	return out
 }
+
 func Type_Struct_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type_Struct) *pb.Type_Struct {
 	if in == nil {
 		return nil
@@ -1845,6 +1929,7 @@ func Type_Struct_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1al
 	out.Encoding = Type_Struct_Encoding_v1alpha1_ToProto(mapCtx, in.Encoding)
 	return out
 }
+
 func Type_StructObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Struct) *krmbigtablev1alpha1.Type_StructObservedState {
 	if in == nil {
 		return nil
@@ -1854,6 +1939,7 @@ func Type_StructObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *
 	out.Encoding = Type_Struct_Encoding_v1alpha1_FromProto(mapCtx, in.GetEncoding())
 	return out
 }
+
 func Type_StructObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type_StructObservedState) *pb.Type_Struct {
 	if in == nil {
 		return nil
@@ -1863,6 +1949,7 @@ func Type_StructObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *kr
 	out.Encoding = Type_Struct_Encoding_v1alpha1_ToProto(mapCtx, in.Encoding)
 	return out
 }
+
 func Type_Struct_Encoding_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Struct_Encoding) *krmbigtablev1alpha1.Type_Struct_Encoding {
 	if in == nil {
 		return nil
@@ -1873,6 +1960,7 @@ func Type_Struct_Encoding_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.T
 	out.OrderedCodeBytes = Type_Struct_Encoding_OrderedCodeBytes_v1alpha1_FromProto(mapCtx, in.GetOrderedCodeBytes())
 	return out
 }
+
 func Type_Struct_Encoding_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type_Struct_Encoding) *pb.Type_Struct_Encoding {
 	if in == nil {
 		return nil
@@ -1889,6 +1977,7 @@ func Type_Struct_Encoding_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbig
 	}
 	return out
 }
+
 func Type_Struct_Encoding_DelimitedBytes_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Struct_Encoding_DelimitedBytes) *krmbigtablev1alpha1.Type_Struct_Encoding_DelimitedBytes {
 	if in == nil {
 		return nil
@@ -1897,6 +1986,7 @@ func Type_Struct_Encoding_DelimitedBytes_v1alpha1_FromProto(mapCtx *direct.MapCo
 	out.Delimiter = in.GetDelimiter()
 	return out
 }
+
 func Type_Struct_Encoding_DelimitedBytes_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type_Struct_Encoding_DelimitedBytes) *pb.Type_Struct_Encoding_DelimitedBytes {
 	if in == nil {
 		return nil
@@ -1905,6 +1995,7 @@ func Type_Struct_Encoding_DelimitedBytes_v1alpha1_ToProto(mapCtx *direct.MapCont
 	out.Delimiter = in.Delimiter
 	return out
 }
+
 func Type_Struct_Encoding_OrderedCodeBytes_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Struct_Encoding_OrderedCodeBytes) *krmbigtablev1alpha1.Type_Struct_Encoding_OrderedCodeBytes {
 	if in == nil {
 		return nil
@@ -1912,6 +2003,7 @@ func Type_Struct_Encoding_OrderedCodeBytes_v1alpha1_FromProto(mapCtx *direct.Map
 	out := &krmbigtablev1alpha1.Type_Struct_Encoding_OrderedCodeBytes{}
 	return out
 }
+
 func Type_Struct_Encoding_OrderedCodeBytes_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type_Struct_Encoding_OrderedCodeBytes) *pb.Type_Struct_Encoding_OrderedCodeBytes {
 	if in == nil {
 		return nil
@@ -1919,6 +2011,7 @@ func Type_Struct_Encoding_OrderedCodeBytes_v1alpha1_ToProto(mapCtx *direct.MapCo
 	out := &pb.Type_Struct_Encoding_OrderedCodeBytes{}
 	return out
 }
+
 func Type_Struct_Encoding_Singleton_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Struct_Encoding_Singleton) *krmbigtablev1alpha1.Type_Struct_Encoding_Singleton {
 	if in == nil {
 		return nil
@@ -1926,6 +2019,7 @@ func Type_Struct_Encoding_Singleton_v1alpha1_FromProto(mapCtx *direct.MapContext
 	out := &krmbigtablev1alpha1.Type_Struct_Encoding_Singleton{}
 	return out
 }
+
 func Type_Struct_Encoding_Singleton_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type_Struct_Encoding_Singleton) *pb.Type_Struct_Encoding_Singleton {
 	if in == nil {
 		return nil
@@ -1933,6 +2027,7 @@ func Type_Struct_Encoding_Singleton_v1alpha1_ToProto(mapCtx *direct.MapContext, 
 	out := &pb.Type_Struct_Encoding_Singleton{}
 	return out
 }
+
 func Type_Struct_Field_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Struct_Field) *krmbigtablev1alpha1.Type_Struct_Field {
 	if in == nil {
 		return nil
@@ -1942,6 +2037,7 @@ func Type_Struct_Field_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type
 	out.Type = Type_v1alpha1_FromProto(mapCtx, in.GetType())
 	return out
 }
+
 func Type_Struct_Field_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type_Struct_Field) *pb.Type_Struct_Field {
 	if in == nil {
 		return nil
@@ -1951,6 +2047,7 @@ func Type_Struct_Field_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtab
 	out.Type = Type_v1alpha1_ToProto(mapCtx, in.Type)
 	return out
 }
+
 func Type_Struct_FieldObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Struct_Field) *krmbigtablev1alpha1.Type_Struct_FieldObservedState {
 	if in == nil {
 		return nil
@@ -1960,6 +2057,7 @@ func Type_Struct_FieldObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext
 	out.Type = TypeObservedState_v1alpha1_FromProto(mapCtx, in.GetType())
 	return out
 }
+
 func Type_Struct_FieldObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type_Struct_FieldObservedState) *pb.Type_Struct_Field {
 	if in == nil {
 		return nil
@@ -1969,6 +2067,7 @@ func Type_Struct_FieldObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, 
 	out.Type = TypeObservedState_v1alpha1_ToProto(mapCtx, in.Type)
 	return out
 }
+
 func Type_Timestamp_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Timestamp) *krmbigtablev1alpha1.Type_Timestamp {
 	if in == nil {
 		return nil
@@ -1977,6 +2076,7 @@ func Type_Timestamp_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Ti
 	out.Encoding = Type_Timestamp_Encoding_v1alpha1_FromProto(mapCtx, in.GetEncoding())
 	return out
 }
+
 func Type_Timestamp_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type_Timestamp) *pb.Type_Timestamp {
 	if in == nil {
 		return nil
@@ -1985,6 +2085,7 @@ func Type_Timestamp_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev
 	out.Encoding = Type_Timestamp_Encoding_v1alpha1_ToProto(mapCtx, in.Encoding)
 	return out
 }
+
 func Type_Timestamp_Encoding_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Type_Timestamp_Encoding) *krmbigtablev1alpha1.Type_Timestamp_Encoding {
 	if in == nil {
 		return nil
@@ -1993,6 +2094,7 @@ func Type_Timestamp_Encoding_v1alpha1_FromProto(mapCtx *direct.MapContext, in *p
 	out.UnixMicrosInt64 = Type_Int64_Encoding_v1alpha1_FromProto(mapCtx, in.GetUnixMicrosInt64())
 	return out
 }
+
 func Type_Timestamp_Encoding_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmbigtablev1alpha1.Type_Timestamp_Encoding) *pb.Type_Timestamp_Encoding {
 	if in == nil {
 		return nil

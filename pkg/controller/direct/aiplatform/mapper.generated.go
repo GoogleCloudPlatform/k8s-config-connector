@@ -1701,52 +1701,6 @@ func AIPlatformScheduleSpec_Cron_ToProto(mapCtx *direct.MapContext, in *string) 
 	return &pb.Schedule_Cron{Cron: *in}
 }
 
-func AIPlatformSpecialistPoolObservedState_FromProto(mapCtx *direct.MapContext, in *pb.SpecialistPool) *krm.AIPlatformSpecialistPoolObservedState {
-	if in == nil {
-		return nil
-	}
-	out := &krm.AIPlatformSpecialistPoolObservedState{}
-	// MISSING: Name
-	out.SpecialistManagersCount = direct.LazyPtr(in.GetSpecialistManagersCount())
-	out.PendingDataLabelingJobs = in.PendingDataLabelingJobs
-	return out
-}
-
-func AIPlatformSpecialistPoolObservedState_ToProto(mapCtx *direct.MapContext, in *krm.AIPlatformSpecialistPoolObservedState) *pb.SpecialistPool {
-	if in == nil {
-		return nil
-	}
-	out := &pb.SpecialistPool{}
-	// MISSING: Name
-	out.SpecialistManagersCount = direct.ValueOf(in.SpecialistManagersCount)
-	out.PendingDataLabelingJobs = in.PendingDataLabelingJobs
-	return out
-}
-
-func AIPlatformSpecialistPoolSpec_FromProto(mapCtx *direct.MapContext, in *pb.SpecialistPool) *krm.AIPlatformSpecialistPoolSpec {
-	if in == nil {
-		return nil
-	}
-	out := &krm.AIPlatformSpecialistPoolSpec{}
-	// MISSING: Name
-	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
-	out.SpecialistManagerEmails = in.SpecialistManagerEmails
-	out.SpecialistWorkerEmails = in.SpecialistWorkerEmails
-	return out
-}
-
-func AIPlatformSpecialistPoolSpec_ToProto(mapCtx *direct.MapContext, in *krm.AIPlatformSpecialistPoolSpec) *pb.SpecialistPool {
-	if in == nil {
-		return nil
-	}
-	out := &pb.SpecialistPool{}
-	// MISSING: Name
-	out.DisplayName = direct.ValueOf(in.DisplayName)
-	out.SpecialistManagerEmails = in.SpecialistManagerEmails
-	out.SpecialistWorkerEmails = in.SpecialistWorkerEmails
-	return out
-}
-
 func APIAuth_FromProto(mapCtx *direct.MapContext, in *pb.ApiAuth) *krm.APIAuth {
 	if in == nil {
 		return nil

@@ -1,11 +1,11 @@
 ### 2026-06-24 Managing Shared Protobuf Types and Acronym Capitalization in aiplatform Package
 - **Context**: Implementing direct types for `VertexAITuningJob` under `apis/aiplatform/v1alpha1/`.
 - **Problem**: 
-  1. The existing `apis/aiplatform/v1alpha1/generate.sh` script ran `generate-types` only for `VertexAISpecialistPool` and then ran `git checkout HEAD -- types.generated.go`. This discarded any generated/uncommented helper types required by other resources or newly added resources (like `VertexAITuningJobSpec`'s `SupervisedTuningSpec`).
+  1. The existing `apis/aiplatform/v1alpha1/generate.sh` script previously ran `generate-types` for an isolated resource and then ran `git checkout HEAD -- types.generated.go`. This discarded any generated/uncommented helper types required by other resources or newly added resources (like `VertexAITuningJobSpec`'s `SupervisedTuningSpec`).
   2. Running `generate-types` on a single resource would cause the generator to deem types used by other resources as "unreachable" and comment them out, causing extensive compilation failures.
   3. The `ListValue` and `ListTypeValue` structures were commented out in `model_types.go`, but regenerated references to them were added in `types.generated.go`.
 - **Solution**:
-  1. Updated `generate.sh` to include all 4 active package resources (`VertexAISpecialistPool`, `AIPlatformModel`, `VertexAIFeatureOnlineStore`, and `VertexAITuningJob`) in the `generate-types` run, and removed the `git checkout types.generated.go` step.
+  1. Updated `generate.sh` to include active package resources in the `generate-types` run, and removed the `git checkout types.generated.go` step.
   2. Restored and uncommented a standard `ListValue` structure in `model_types.go` matching the convention in other packages.
   3. Ran `make fmt` and updated the generated CRD manifests for both `VertexAITuningJob` and `AIPlatformModel` cleanly.
 - **Impact**: Ensures that any future direct resources added to the `aiplatform` package can be generated and compiled safely without breaking existing resources or generating out-of-date/pruned structures in `types.generated.go`.
@@ -53,17 +53,6 @@
   2. Updated `mockgcp/mockaiplatform/normalize.go` and `pkg/cais/caistesting/testing.go` to normalize reasoning engine dynamic IDs with `${reasoningEngineID}` for both gRPC and CAIS logs.
   3. Recorded and verified both minimal and maximal fixtures against real GCP.
 - **Impact**: Cleanly reconciles `AIPlatformReasoningEngine` with service-generated IDs, and enables reliable, reproducible E2E tests against real GCP.
-
-### 2026-10-03 Implementing AIPlatformSpecialistPool Greenfield Direct Controller, Fuzzer, and E2E Fixtures
-- **Context**: Implementing the direct controller, E2E fixtures, and fuzzer for `AIPlatformSpecialistPool` (Issue #13683).
-- **Implementation**:
-  1. Implemented direct controller `pkg/controller/direct/aiplatform/aiplatformspecialistpool_controller.go` adhering to the 4 rules for service-generated resource IDs.
-  2. Registered `AIPlatformSpecialistPool` with direct reconciler in `pkg/controller/resourceconfig/static_config.go`.
-  3. Configured KRM fuzzer with fluent syntax in `pkg/controller/direct/aiplatform/aiplatformspecialistpool_fuzzer.go`.
-  4. Scaffolded minimal and maximal E2E test fixtures under `pkg/test/resourcefixture/testdata/basic/aiplatform/v1alpha1/aiplatformspecialistpool/`.
-- **Finding & Real GCP Observation**:
-  During live execution against real GCP (`./hack/record-gcp`), the Vertex AI `CreateSpecialistPool` API returned `rpc error: code = FailedPrecondition desc = Data labeling service is shutdown` (audited via Cloud Audit Logs `SpecialistPoolService.CreateSpecialistPool`). Google Cloud deprecated and shut down the Vertex AI Data Labeling Service (and its associated human labeling SpecialistPool backend) on July 1, 2024.
-- **Impact**: Controller implementation and CRD structures are complete, idiomatic, and verified with unit tests and fuzzer roundtripping.
 
 ### [2026-10-29] Triaging Judgement Queue and Modelling Child Hierarchy for AIPlatformFeatureView
 - **Context**: Triaging judgement queue and finalizing types/identity for `AIPlatformFeatureView` (Issue #14600).

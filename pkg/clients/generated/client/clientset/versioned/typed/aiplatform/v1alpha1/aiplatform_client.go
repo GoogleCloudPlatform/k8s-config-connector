@@ -33,7 +33,6 @@ type AiplatformV1alpha1Interface interface {
 	RESTClient() rest.Interface
 	AIPlatformModelsGetter
 	AIPlatformSchedulesGetter
-	AIPlatformSpecialistPoolsGetter
 	VertexAIFeatureOnlineStoresGetter
 	VertexAIPipelineJobsGetter
 	VertexAIStudiesGetter
@@ -52,10 +51,6 @@ func (c *AiplatformV1alpha1Client) AIPlatformModels(namespace string) AIPlatform
 
 func (c *AiplatformV1alpha1Client) AIPlatformSchedules(namespace string) AIPlatformScheduleInterface {
 	return newAIPlatformSchedules(c, namespace)
-}
-
-func (c *AiplatformV1alpha1Client) AIPlatformSpecialistPools(namespace string) AIPlatformSpecialistPoolInterface {
-	return newAIPlatformSpecialistPools(c, namespace)
 }
 
 func (c *AiplatformV1alpha1Client) VertexAIFeatureOnlineStores(namespace string) VertexAIFeatureOnlineStoreInterface {

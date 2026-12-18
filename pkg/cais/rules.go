@@ -76,7 +76,6 @@ var projectNumberRequiredKinds = map[schema.GroupKind]bool{
 	{Group: "aiplatform.cnrm.cloud.google.com", Kind: "AIPlatformNotebookExecutionJob"}:                 true,
 	{Group: "aiplatform.cnrm.cloud.google.com", Kind: "AIPlatformNotebookRuntimeTemplate"}:              true,
 	{Group: "aiplatform.cnrm.cloud.google.com", Kind: "AIPlatformReasoningEngine"}:                      true,
-	{Group: "aiplatform.cnrm.cloud.google.com", Kind: "AIPlatformSpecialistPool"}:                       true,
 	{Group: "aiplatform.cnrm.cloud.google.com", Kind: "VertexAIFeatureOnlineStore"}:                     true,
 	{Group: "aiplatform.cnrm.cloud.google.com", Kind: "VertexAITuningJob"}:                              true,
 	{Group: "artifactregistry.cnrm.cloud.google.com", Kind: "ArtifactRegistryRule"}:                     true,

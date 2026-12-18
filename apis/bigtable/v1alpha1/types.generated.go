@@ -23,7 +23,6 @@
 // resource: BigtableLogicalView:LogicalView
 // resource: BigtableMaterializedView:MaterializedView
 // resource: BigtableSchemaBundle:SchemaBundle
-// resource: BigtableSnapshot:Snapshot
 
 package v1alpha1
 
@@ -278,28 +277,6 @@ type RestoreInfo struct {
 	// The type of the restore source.
 	// +kcc:proto:field=google.bigtable.admin.v2.RestoreInfo.source_type
 	SourceType *string `json:"sourceType,omitempty"`
-}
-*/
-
-/* found existing non-generated go type with proto tag "google.bigtable.admin.v2.Snapshot", skipping
-
-// +kcc:proto=google.bigtable.admin.v2.Snapshot
-type Snapshot struct {
-	// The unique name of the snapshot.
-	//  Values are of the form
-	//  `projects/{project}/instances/{instance}/clusters/{cluster}/snapshots/{snapshot}`.
-	// +kcc:proto:field=google.bigtable.admin.v2.Snapshot.name
-	Name *string `json:"name,omitempty"`
-
-	// The time when the snapshot will be deleted. The maximum amount of time a
-	//  snapshot can stay active is 365 days. If 'ttl' is not specified,
-	//  the default maximum of 365 days will be used.
-	// +kcc:proto:field=google.bigtable.admin.v2.Snapshot.delete_time
-	DeleteTime *string `json:"deleteTime,omitempty"`
-
-	// Description of the snapshot.
-	// +kcc:proto:field=google.bigtable.admin.v2.Snapshot.description
-	Description *string `json:"description,omitempty"`
 }
 */
 
@@ -832,31 +809,6 @@ type RestoreInfoObservedState struct {
 	// +kcc:proto:field=google.bigtable.admin.v2.RestoreInfo.backup_info
 	BackupInfo *BackupInfoObservedState `json:"backupInfo,omitempty"`
 }
-
-/* found existing non-generated go type with proto tag "google.bigtable.admin.v2.Snapshot", skipping
-
-// +kcc:observedstate:proto=google.bigtable.admin.v2.Snapshot
-type SnapshotObservedState struct {
-	// Output only. The source table at the time the snapshot was taken.
-	// +kcc:proto:field=google.bigtable.admin.v2.Snapshot.source_table
-	SourceTable *TableObservedState `json:"sourceTable,omitempty"`
-
-	// Output only. The size of the data in the source table at the time the
-	//  snapshot was taken. In some cases, this value may be computed
-	//  asynchronously via a background process and a placeholder of 0 will be used
-	//  in the meantime.
-	// +kcc:proto:field=google.bigtable.admin.v2.Snapshot.data_size_bytes
-	DataSizeBytes *int64 `json:"dataSizeBytes,omitempty"`
-
-	// Output only. The time when the snapshot is created.
-	// +kcc:proto:field=google.bigtable.admin.v2.Snapshot.create_time
-	CreateTime *string `json:"createTime,omitempty"`
-
-	// Output only. The current state of the snapshot.
-	// +kcc:proto:field=google.bigtable.admin.v2.Snapshot.state
-	State *string `json:"state,omitempty"`
-}
-*/
 
 // +kcc:observedstate:proto=google.bigtable.admin.v2.Table
 type TableObservedState struct {

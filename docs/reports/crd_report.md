@@ -39,7 +39,6 @@
 | aiplatform.cnrm.cloud.google.com               | AIPlatformRAGFile                                           | True         | False       | False  | Direct     | True        |
 | aiplatform.cnrm.cloud.google.com               | AIPlatformReasoningEngine                                   | True         | False       | False  | Direct     | True        |
 | aiplatform.cnrm.cloud.google.com               | AIPlatformSchedule                                          | True         | False       | False  | Direct     | True        |
-| aiplatform.cnrm.cloud.google.com               | AIPlatformSpecialistPool                                    | True         | False       | False  | Direct     | True        |
 | alloydb.cnrm.cloud.google.com                  | AlloyDBBackup                                               | True         | True        | False  | Terraform  | True        |
 | alloydb.cnrm.cloud.google.com                  | AlloyDBCluster                                              | True         | True        | False  | Terraform  | True        |
 | alloydb.cnrm.cloud.google.com                  | AlloyDBInstance                                             | True         | True        | False  | Direct     | True        |
@@ -156,7 +155,6 @@
 | bigtable.cnrm.cloud.google.com                 | BigtableMaterializedView                                    | True         | False       | False  | Direct     | True        |
 | bigtable.cnrm.cloud.google.com                 | BigtableMemoryLayer                                         | True         | False       | False  | Direct     | True        |
 | bigtable.cnrm.cloud.google.com                 | BigtableSchemaBundle                                        | True         | False       | False  | Direct     | True        |
-| bigtable.cnrm.cloud.google.com                 | BigtableSnapshot                                            | True         | False       | False  | Direct     | True        |
 | bigtable.cnrm.cloud.google.com                 | BigtableTable                                               | False        | True        | False  | Terraform  | True        |
 | billing.cnrm.cloud.google.com                  | BillingAccount                                              | True         | False       | False  | Direct     | True        |
 | billingbudgets.cnrm.cloud.google.com           | BillingBudgetsBudget                                        | False        | True        | False  | DCL        | True        |
