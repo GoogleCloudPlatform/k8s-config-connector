@@ -95,7 +95,11 @@ func (s *LivestreamServer) CreateAsset(ctx context.Context, req *pb.CreateAssetR
 	obj.UpdateTime = timestamppb.New(now)
 	obj.State = pb.Asset_ACTIVE
 	if obj.Crc32C == "" {
-		obj.Crc32C = "hq+43Q=="
+		if obj.GetImage() != nil && strings.Contains(obj.GetImage().GetUri(), "demo-img.jpg") {
+			obj.Crc32C = "hq+43Q=="
+		} else {
+			obj.Crc32C = "azgK2w=="
+		}
 	}
 
 	if err := s.storage.Create(ctx, fqn, obj); err != nil {
