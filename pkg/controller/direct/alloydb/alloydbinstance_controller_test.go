@@ -435,3 +435,132 @@ func TestCompareInstancePSCNormalizationAndUnspecified(t *testing.T) {
 		t.Errorf("compareInstance fallback paths = %v, want %v", fallbackPaths, wantFallbackPaths)
 	}
 }
+
+func TestAlloyDBInstanceClientConnectionConfigMappings(t *testing.T) {
+	mapCtx := &direct.MapContext{}
+	spec := &krm.AlloyDBInstanceSpec{
+		ClientConnectionConfig: &krm.Instance_ClientConnectionConfig{
+			RequireConnectors: direct.PtrTo(true),
+			SSLConfig: &krm.SSLConfig{
+				SSLMode:  direct.PtrTo("ENCRYPTED_ONLY"),
+				CASource: direct.PtrTo("CA_SOURCE_MANAGED"),
+			},
+		},
+	}
+
+	protoInst := AlloyDBInstanceSpec_ToProto(mapCtx, spec)
+	if err := mapCtx.Err(); err != nil {
+		t.Fatalf("unexpected error in AlloyDBInstanceSpec_ToProto: %v", err)
+	}
+	ccc := protoInst.GetClientConnectionConfig()
+	if !ccc.GetRequireConnectors() {
+		t.Errorf("got RequireConnectors = false, want true")
+	}
+	if ccc.GetSslConfig().GetSslMode() != pb.SslConfig_ENCRYPTED_ONLY {
+		t.Errorf("got SslMode = %v, want %v", ccc.GetSslConfig().GetSslMode(), pb.SslConfig_ENCRYPTED_ONLY)
+	}
+	if ccc.GetSslConfig().GetCaSource() != pb.SslConfig_CA_SOURCE_MANAGED {
+		t.Errorf("got CaSource = %v, want %v", ccc.GetSslConfig().GetCaSource(), pb.SslConfig_CA_SOURCE_MANAGED)
+	}
+
+	roundTripSpec := AlloyDBInstanceSpec_FromProto(mapCtx, protoInst)
+	if err := mapCtx.Err(); err != nil {
+		t.Fatalf("unexpected error in AlloyDBInstanceSpec_FromProto: %v", err)
+	}
+	if !reflect.DeepEqual(roundTripSpec.ClientConnectionConfig, spec.ClientConnectionConfig) {
+		t.Errorf("roundTripSpec.ClientConnectionConfig = %+v, want %+v", roundTripSpec.ClientConnectionConfig, spec.ClientConnectionConfig)
+	}
+}
+
+func TestCompareInstanceClientConnectionConfig(t *testing.T) {
+	ctx := context.Background()
+
+	// 1. Desired clientConnectionConfig is nil -> no update paths.
+	actual := &krm.AlloyDBInstanceSpec{
+		ClientConnectionConfig: &krm.Instance_ClientConnectionConfig{
+			RequireConnectors: direct.PtrTo(false),
+			SSLConfig: &krm.SSLConfig{
+				SSLMode: direct.PtrTo("ENCRYPTED_ONLY"),
+			},
+		},
+	}
+	desiredNil := &krm.AlloyDBInstanceSpec{}
+	paths, err := compareInstance(ctx, actual, desiredNil, nil)
+	if err != nil {
+		t.Fatalf("compareInstance returned unexpected error: %v", err)
+	}
+	if len(paths) != 0 {
+		t.Errorf("expected zero updatePaths when desired is nil, got %v", paths)
+	}
+
+	// 2. Same values -> no update paths.
+	desiredSame := &krm.AlloyDBInstanceSpec{
+		ClientConnectionConfig: &krm.Instance_ClientConnectionConfig{
+			RequireConnectors: direct.PtrTo(false),
+			SSLConfig: &krm.SSLConfig{
+				SSLMode: direct.PtrTo("ENCRYPTED_ONLY"),
+			},
+		},
+	}
+	paths, err = compareInstance(ctx, actual, desiredSame, nil)
+	if err != nil {
+		t.Fatalf("compareInstance returned unexpected error: %v", err)
+	}
+	if len(paths) != 0 {
+		t.Errorf("expected zero updatePaths when desired matches actual, got %v", paths)
+	}
+
+	// 3. Changed requireConnectors and sslMode.
+	desiredChanged := &krm.AlloyDBInstanceSpec{
+		ClientConnectionConfig: &krm.Instance_ClientConnectionConfig{
+			RequireConnectors: direct.PtrTo(true),
+			SSLConfig: &krm.SSLConfig{
+				SSLMode: direct.PtrTo("ALLOW_UNENCRYPTED_AND_ENCRYPTED"),
+			},
+		},
+	}
+	paths, err = compareInstance(ctx, actual, desiredChanged, nil)
+	if err != nil {
+		t.Fatalf("compareInstance returned unexpected error: %v", err)
+	}
+	wantPaths := []string{
+		"client_connection_config.require_connectors",
+		"client_connection_config.ssl_config.ssl_mode",
+	}
+	if !reflect.DeepEqual(paths, wantPaths) {
+		t.Errorf("compareInstance paths = %v, want %v", paths, wantPaths)
+	}
+
+	// 4. SSL_MODE_UNSPECIFIED in desired should not trigger an update.
+	desiredUnspecified := &krm.AlloyDBInstanceSpec{
+		ClientConnectionConfig: &krm.Instance_ClientConnectionConfig{
+			SSLConfig: &krm.SSLConfig{
+				SSLMode: direct.PtrTo("SSL_MODE_UNSPECIFIED"),
+			},
+		},
+	}
+	paths, err = compareInstance(ctx, actual, desiredUnspecified, nil)
+	if err != nil {
+		t.Fatalf("compareInstance returned unexpected error: %v", err)
+	}
+	if len(paths) != 0 {
+		t.Errorf("expected zero updatePaths for SSL_MODE_UNSPECIFIED, got %v", paths)
+	}
+
+	// 5. CA_SOURCE_MANAGED in desired should not trigger an update when actual CASource is nil/default.
+	desiredCAManaged := &krm.AlloyDBInstanceSpec{
+		ClientConnectionConfig: &krm.Instance_ClientConnectionConfig{
+			SSLConfig: &krm.SSLConfig{
+				SSLMode:  direct.PtrTo("ENCRYPTED_ONLY"),
+				CASource: direct.PtrTo("CA_SOURCE_MANAGED"),
+			},
+		},
+	}
+	paths, err = compareInstance(ctx, actual, desiredCAManaged, nil)
+	if err != nil {
+		t.Fatalf("compareInstance returned unexpected error: %v", err)
+	}
+	if len(paths) != 0 {
+		t.Errorf("expected zero updatePaths for CA_SOURCE_MANAGED with server default, got %v", paths)
+	}
+}

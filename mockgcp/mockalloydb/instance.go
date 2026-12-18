@@ -218,11 +218,18 @@ func (s *AlloyDBAdminV1) setInstanceFields(ctx context.Context, name *instanceNa
 		obj.ActivationPolicy = pb.Instance_ALWAYS
 	}
 	if obj.ClientConnectionConfig == nil {
-		obj.ClientConnectionConfig = &pb.Instance_ClientConnectionConfig{
-			SslConfig: &pb.SslConfig{
-				SslMode: pb.SslConfig_ENCRYPTED_ONLY,
-			},
+		obj.ClientConnectionConfig = &pb.Instance_ClientConnectionConfig{}
+	}
+	if obj.ClientConnectionConfig.SslConfig == nil {
+		obj.ClientConnectionConfig.SslConfig = &pb.SslConfig{
+			SslMode: pb.SslConfig_ENCRYPTED_ONLY,
 		}
+	} else if obj.ClientConnectionConfig.SslConfig.SslMode == pb.SslConfig_SSL_MODE_UNSPECIFIED {
+		obj.ClientConnectionConfig.SslConfig.SslMode = pb.SslConfig_ENCRYPTED_ONLY
+	}
+	if obj.ClientConnectionConfig.SslConfig != nil {
+		// Real GCP does not return caSource in GET responses
+		obj.ClientConnectionConfig.SslConfig.CaSource = pb.SslConfig_CA_SOURCE_UNSPECIFIED
 	}
 	if obj.GcaConfig == nil {
 		obj.GcaConfig = &pb.GCAInstanceConfig{}
@@ -442,6 +449,35 @@ func (s *AlloyDBAdminV1) UpdateInstance(ctx context.Context, req *pb.UpdateInsta
 			obj.ObservabilityConfig = req.Instance.GetObservabilityConfig()
 		case "queryInsightsConfig":
 			obj.QueryInsightsConfig = req.Instance.GetQueryInsightsConfig()
+		case "clientConnectionConfig", "client_connection_config":
+			if obj.ClientConnectionConfig == nil {
+				obj.ClientConnectionConfig = &pb.Instance_ClientConnectionConfig{}
+			}
+			reqCCC := req.Instance.GetClientConnectionConfig()
+			if reqCCC != nil {
+				switch path {
+				case "clientConnectionConfig.requireConnectors", "client_connection_config.require_connectors":
+					obj.ClientConnectionConfig.RequireConnectors = reqCCC.GetRequireConnectors()
+				case "clientConnectionConfig.sslConfig.sslMode", "client_connection_config.ssl_config.ssl_mode":
+					if obj.ClientConnectionConfig.SslConfig == nil {
+						obj.ClientConnectionConfig.SslConfig = &pb.SslConfig{}
+					}
+					if reqCCC.GetSslConfig() != nil {
+						obj.ClientConnectionConfig.SslConfig.SslMode = reqCCC.GetSslConfig().GetSslMode()
+					}
+				case "clientConnectionConfig.sslConfig.caSource", "client_connection_config.ssl_config.ca_source":
+					if obj.ClientConnectionConfig.SslConfig == nil {
+						obj.ClientConnectionConfig.SslConfig = &pb.SslConfig{}
+					}
+					if reqCCC.GetSslConfig() != nil {
+						obj.ClientConnectionConfig.SslConfig.CaSource = reqCCC.GetSslConfig().GetCaSource()
+					}
+				case "clientConnectionConfig.sslConfig", "client_connection_config.ssl_config":
+					obj.ClientConnectionConfig.SslConfig = reqCCC.GetSslConfig()
+				default:
+					obj.ClientConnectionConfig = reqCCC
+				}
+			}
 		default:
 			return nil, status.Errorf(codes.InvalidArgument, "update_mask path %q not supported by mockgcp", path)
 		}

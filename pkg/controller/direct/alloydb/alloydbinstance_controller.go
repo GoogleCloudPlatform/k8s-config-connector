@@ -803,6 +803,52 @@ func compareInstance(ctx context.Context, actual, desired *krm.AlloyDBInstanceSp
 		}
 	}
 
+	if desired.ClientConnectionConfig != nil {
+		actualCCC := actual.ClientConnectionConfig
+		if actualCCC == nil {
+			actualCCC = &krm.Instance_ClientConnectionConfig{}
+		}
+		desiredCCC := desired.ClientConnectionConfig
+
+		if desiredCCC.RequireConnectors != nil {
+			actualReq := direct.ValueOf(actualCCC.RequireConnectors)
+			desiredReq := direct.ValueOf(desiredCCC.RequireConnectors)
+			if actualReq != desiredReq {
+				log.V(2).Info("'spec.clientConnectionConfig.requireConnectors' field is updated (-old +new)", "diff", cmp.Diff(actualReq, desiredReq))
+				updatePaths = append(updatePaths, "client_connection_config.require_connectors")
+			}
+		}
+
+		if desiredCCC.SSLConfig != nil {
+			actualSSL := actualCCC.SSLConfig
+			if actualSSL == nil {
+				actualSSL = &krm.SSLConfig{}
+			}
+			desiredSSL := desiredCCC.SSLConfig
+
+			desiredSSLMode := desiredSSL.SSLMode
+			if v := direct.ValueOf(desiredSSLMode); v == "" || v == "SSL_MODE_UNSPECIFIED" {
+				desiredSSLMode = nil
+			}
+			if path, changed := stringPtrChanged(actualSSL.SSLMode, desiredSSLMode, "client_connection_config.ssl_config.ssl_mode", log); changed {
+				updatePaths = append(updatePaths, path)
+			}
+
+			desiredCASource := desiredSSL.CASource
+			if v := direct.ValueOf(desiredCASource); v == "" || v == "CA_SOURCE_UNSPECIFIED" {
+				desiredCASource = nil
+			}
+			actualCASource := actualSSL.CASource
+			if actualCASource == nil || *actualCASource == "" || *actualCASource == "CA_SOURCE_UNSPECIFIED" {
+				// Real GCP defaults caSource to CA_SOURCE_MANAGED on the server and omits it from GET responses.
+				actualCASource = direct.PtrTo("CA_SOURCE_MANAGED")
+			}
+			if path, changed := stringPtrChanged(actualCASource, desiredCASource, "client_connection_config.ssl_config.ca_source", log); changed {
+				updatePaths = append(updatePaths, path)
+			}
+		}
+	}
+
 	return updatePaths, nil
 }
 

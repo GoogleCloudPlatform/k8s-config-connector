@@ -77,6 +77,27 @@ spec:
                   (i.e. read pools with more than one node will have a node in at least two zones).
                   Possible values: ["AVAILABILITY_TYPE_UNSPECIFIED", "ZONAL", "REGIONAL"].
                 type: string
+              clientConnectionConfig:
+                description: Optional. Client connection specific configurations.
+                properties:
+                  requireConnectors:
+                    description: 'Optional. Configuration to enforce connectors only
+                      (ex: AuthProxy) connections to the database.'
+                    type: boolean
+                  sslConfig:
+                    description: Optional. SSL configuration option for this instance.
+                    properties:
+                      caSource:
+                        description: Optional. Certificate Authority (CA) source.
+                          Only CA_SOURCE_MANAGED is supported currently, and is the
+                          default value.
+                        type: string
+                      sslMode:
+                        description: Optional. SSL mode. Specifies client-server SSL/TLS
+                          connection behavior.
+                        type: string
+                    type: object
+                type: object
               clusterRef:
                 description: The AlloyDBInstance cluster that this resource belongs
                   to.
@@ -729,6 +750,27 @@ spec:
                   (i.e. read pools with more than one node will have a node in at least two zones).
                   Possible values: ["AVAILABILITY_TYPE_UNSPECIFIED", "ZONAL", "REGIONAL"].
                 type: string
+              clientConnectionConfig:
+                description: Optional. Client connection specific configurations.
+                properties:
+                  requireConnectors:
+                    description: 'Optional. Configuration to enforce connectors only
+                      (ex: AuthProxy) connections to the database.'
+                    type: boolean
+                  sslConfig:
+                    description: Optional. SSL configuration option for this instance.
+                    properties:
+                      caSource:
+                        description: Optional. Certificate Authority (CA) source.
+                          Only CA_SOURCE_MANAGED is supported currently, and is the
+                          default value.
+                        type: string
+                      sslMode:
+                        description: Optional. SSL mode. Specifies client-server SSL/TLS
+                          connection behavior.
+                        type: string
+                    type: object
+                type: object
               clusterRef:
                 description: The AlloyDBInstance cluster that this resource belongs
                   to.
