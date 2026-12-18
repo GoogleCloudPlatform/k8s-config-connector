@@ -60,6 +60,7 @@ func ReasoningEngineSpec_FromProto(mapCtx *direct.MapContext, in *pb.ReasoningEn
 		out.ServiceAccountRef = &refsv1beta1.IAMServiceAccountRef{External: in.GetServiceAccount()}
 	}
 	out.PackageSpec = ReasoningEngineSpec_PackageSpec_FromProto(mapCtx, in.GetPackageSpec())
+	out.ContainerSpec = ReasoningEngineSpec_ContainerSpec_FromProto(mapCtx, in.GetContainerSpec())
 	out.DeploymentSpec = ReasoningEngineSpec_DeploymentSpec_FromProto(mapCtx, in.GetDeploymentSpec())
 	// out.ClassMethods = direct.Slice_FromProto(mapCtx, in.ClassMethods, apiextensionsv1.JSON_FromProto)
 	out.AgentFramework = direct.LazyPtr(in.GetAgentFramework())
@@ -75,9 +76,32 @@ func ReasoningEngineSpec_ToProto(mapCtx *direct.MapContext, in *krm.ReasoningEng
 		out.ServiceAccount = direct.LazyPtr(in.ServiceAccountRef.External)
 	}
 	out.PackageSpec = ReasoningEngineSpec_PackageSpec_ToProto(mapCtx, in.PackageSpec)
+	if in.ContainerSpec != nil {
+		out.DeploymentSource = &pb.ReasoningEngineSpec_ContainerSpec_{
+			ContainerSpec: ReasoningEngineSpec_ContainerSpec_ToProto(mapCtx, in.ContainerSpec),
+		}
+	}
 	out.DeploymentSpec = ReasoningEngineSpec_DeploymentSpec_ToProto(mapCtx, in.DeploymentSpec)
 	// out.ClassMethods = direct.Slice_ToProto(mapCtx, in.ClassMethods, apiextensionsv1.JSON_ToProto)
 	out.AgentFramework = direct.ValueOf(in.AgentFramework)
+	return out
+}
+
+func ReasoningEngineSpec_ContainerSpec_FromProto(mapCtx *direct.MapContext, in *pb.ReasoningEngineSpec_ContainerSpec) *krm.ReasoningEngineSpec_ContainerSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ReasoningEngineSpec_ContainerSpec{}
+	out.ImageURI = direct.LazyPtr(in.GetImageUri())
+	return out
+}
+
+func ReasoningEngineSpec_ContainerSpec_ToProto(mapCtx *direct.MapContext, in *krm.ReasoningEngineSpec_ContainerSpec) *pb.ReasoningEngineSpec_ContainerSpec {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ReasoningEngineSpec_ContainerSpec{}
+	out.ImageUri = direct.ValueOf(in.ImageURI)
 	return out
 }
 

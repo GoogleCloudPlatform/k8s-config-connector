@@ -113,6 +113,7 @@ func (s *reasoningEngineService) UpdateReasoningEngine(ctx context.Context, req 
 		return nil, err
 	}
 
+	hasSpecUpdate := false
 	for _, path := range req.GetUpdateMask().GetPaths() {
 		switch path {
 		case "displayName", "display_name":
@@ -123,6 +124,7 @@ func (s *reasoningEngineService) UpdateReasoningEngine(ctx context.Context, req 
 			obj.Labels = req.GetReasoningEngine().GetLabels()
 		case "spec":
 			obj.Spec = req.GetReasoningEngine().GetSpec()
+			hasSpecUpdate = true
 		case "encryptionSpec", "encryption_spec":
 			obj.EncryptionSpec = req.GetReasoningEngine().GetEncryptionSpec()
 		default:
@@ -148,6 +150,11 @@ func (s *reasoningEngineService) UpdateReasoningEngine(ctx context.Context, req 
 	opPrefix := name.StringWithProjectNumber()
 	result := proto.CloneOf(obj)
 	result.Name = name.StringWithProjectNumber()
+	if hasSpecUpdate {
+		return s.operations.StartLRO(ctx, opPrefix, op, func() (proto.Message, error) {
+			return result, nil
+		})
+	}
 	return s.operations.DoneLRO(ctx, opPrefix, op, result)
 }
 
