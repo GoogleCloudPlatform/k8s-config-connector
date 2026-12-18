@@ -358,7 +358,7 @@ resourceID: string
         </td>
         <td>
             <p><code class="apitype">integer</code></p>
-            <p>Required. The target high priority cpu utilization percentage that the autoscaler should be trying to achieve for the instance. This number is on a scale from 0 (no utilization) to 100 (full utilization). The valid range is [10, 90] inclusive.</p>
+            <p>Optional. The target high priority cpu utilization percentage that the autoscaler should be trying to achieve for the instance. This number is on a scale from 0 (no utilization) to 100 (full utilization). The valid range is [10, 90] inclusive. If not specified or set to 0, the autoscaler skips scaling based on high priority CPU utilization.</p>
         </td>
     </tr>
     <tr>
@@ -368,7 +368,7 @@ resourceID: string
         </td>
         <td>
             <p><code class="apitype">integer</code></p>
-            <p>Required. The target storage utilization percentage that the autoscaler should be trying to achieve for the instance. This number is on a scale from 0 (no utilization) to 100 (full utilization). The valid range is [10, 100] inclusive.</p>
+            <p>Required. The target storage utilization percentage that the autoscaler should be trying to achieve for the instance. This number is on a scale from 0 (no utilization) to 100 (full utilization). The valid range is [10, 99] inclusive.</p>
         </td>
     </tr>
     <tr>
@@ -378,7 +378,7 @@ resourceID: string
         </td>
         <td>
             <p><code class="apitype">integer</code></p>
-            <p>Optional. The target total cpu utilization percentage that the autoscaler should be trying to achieve for the instance. This number is on a scale from 0 (no utilization) to 100 (full utilization). The valid range is [10, 90] inclusive.</p>
+            <p>Optional. The target total CPU utilization percentage that the autoscaler should be trying to achieve for the instance. This number is on a scale from 0 (no utilization) to 100 (full utilization). The valid range is [10, 90] inclusive. If not specified or set to 0, the autoscaler skips scaling based on total CPU utilization. If both `high_priority_cpu_utilization_percent` and `total_cpu_utilization_percent` are specified, the autoscaler provisions the larger of the two required compute capacities to satisfy both targets.</p>
         </td>
     </tr>
     <tr>
