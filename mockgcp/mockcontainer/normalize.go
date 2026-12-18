@@ -65,6 +65,12 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 
 		replacements.ReplacePath(".nodePools[].etag", "abcdef0123A=")
 		replacements.ReplacePath(".response.nodePools[].etag", "abcdef0123A=")
+
+		// reservedResourcesConfig is returned by real GCP v1 API but not in mockgcp protos
+		replacements.RemovePath(".config.kubeletConfig.reservedResourcesConfig")
+		replacements.RemovePath(".response.config.kubeletConfig.reservedResourcesConfig")
+		replacements.RemovePath(".nodePools[].config.kubeletConfig.reservedResourcesConfig")
+		replacements.RemovePath(".response.nodePools[].config.kubeletConfig.reservedResourcesConfig")
 	}
 }
 
@@ -112,6 +118,10 @@ func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcp
 				replacements.ReplaceStringValue(value, "1234567890abcdefghijklmn")
 			// TPM Bootstrap Certificate Expiration Timestamp
 			case strings.HasSuffix(path, ".kubeletCertInfo.tpmBootstrapCertExpireTime"):
+				replacements.ReplaceStringValue(value, mockgcpregistry.PlaceholderTimestamp)
+			// Maintenance exclusion timestamps
+			case strings.HasSuffix(path, ".maintenancePolicy.exclusionUntilEndOfSupport.startTime") ||
+				strings.HasSuffix(path, ".maintenancePolicy.exclusionUntilEndOfSupport.endTime"):
 				replacements.ReplaceStringValue(value, mockgcpregistry.PlaceholderTimestamp)
 			// GKE DNS Endpoint
 			case path == ".controlPlaneEndpointsConfig.dnsEndpointConfig.endpoint":

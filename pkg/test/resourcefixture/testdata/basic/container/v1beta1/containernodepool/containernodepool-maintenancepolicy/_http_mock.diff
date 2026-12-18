@@ -540,19 +540,19 @@
 <   "nodePoolId": "nodepool-sample-${uniqueId}"
 ---
 >   "name": "projects/${projectId}/locations/us-central1-a/clusters/cluster-sample-${uniqueId}/nodePools/nodepool-sample-${uniqueId}"
-1561,1562c1094,1095
-<   "operationType": "UPGRADE_NODES",
+1558,1559c1091,1092
+<   "operationType": "UPDATE_CLUSTER",
 <   "selfLink": "https://container.googleapis.com/v1beta1/projects/${projectNumber}/zones/us-central1-a/operations/${operationID}",
 ---
->   "operationType": 4,
+>   "operationType": 6,
 >   "selfLink": "https://container.googleapis.com/v1/projects/${projectNumber}/zones/us-central1-a/operations/${operationID}",
-1564,1565c1097,1098
+1561,1562c1094,1095
 <   "status": "PENDING",
 <   "targetLink": "https://container.googleapis.com/v1beta1/projects/${projectNumber}/zones/us-central1-a/clusters/cluster-sample-${uniqueId}/nodePools/nodepool-sample-${uniqueId}",
 ---
 >   "status": 1,
 >   "targetLink": "https://container.googleapis.com/v1/projects/${projectNumber}/zones/us-central1-a/clusters/cluster-sample-${uniqueId}/nodePools/nodepool-sample-${uniqueId}",
-1571,1985c1104,1105
+1568,1987c1101,1102
 < GET https://container.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1-a/operations/${operationID}?alt=json&prettyPrint=false
 < 
 < 200 OK
@@ -568,7 +568,7 @@
 < {
 <   "endTime": "2024-04-01T12:34:56.123456Z",
 <   "name": "${operationID}",
-<   "operationType": "UPGRADE_NODES",
+<   "operationType": "UPDATE_CLUSTER",
 <   "selfLink": "https://container.googleapis.com/v1beta1/projects/${projectNumber}/zones/us-central1-a/operations/${operationID}",
 <   "startTime": "2024-04-01T12:34:56.123456Z",
 <   "status": "DONE",
@@ -898,6 +898,11 @@
 <       "locations": [
 <         "us-central1-a"
 <       ],
+<       "maintenancePolicy": {
+<         "exclusionUntilEndOfSupport": {
+<           "startTime": "2024-04-01T12:34:56.123456Z"
+<         }
+<       },
 <       "management": {
 <         "autoRepair": true,
 <         "autoUpgrade": true
@@ -971,31 +976,31 @@
 ---
 > GET https://container.googleapis.com/v1/projects/${projectId}/locations/us-central1-a/clusters/cluster-sample-${uniqueId}/nodePools/nodepool-sample-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 > Content-Type: application/json
-2005c1125
+2007c1122
 <     "effectiveCgroupMode": "EFFECTIVE_CGROUP_MODE_V2",
 ---
 >     "effectiveCgroupMode": 2,
-2011,2015d1130
+2013,2017d1127
 <     "loggingConfig": {
 <       "variantConfig": {
 <         "variant": "DEFAULT"
 <       }
 <     },
-2029c1144
+2031c1141
 <       "consumeReservationType": "NO_RESERVATION"
 ---
 >       "consumeReservationType": 1
-2065,2066c1180,1181
+2069,2070c1179,1180
 <   "selfLink": "https://container.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1-a/clusters/cluster-sample-${uniqueId}/nodePools/nodepool-sample-${uniqueId}",
 <   "status": "RUNNING",
 ---
 >   "selfLink": "https://container.googleapis.com/v1/projects/${projectId}/locations/us-central1-a/clusters/cluster-sample-${uniqueId}/nodePools/nodepool-sample-${uniqueId}",
 >   "status": 2,
-2069c1184
+2073c1183
 <     "strategy": "SURGE"
 ---
 >     "strategy": 3
-2076,2124d1190
+2080,2128d1189
 < GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroupManagers/gke-containercluster-abcdef-normalized-grp?alt=json&prettyPrint=false
 < 
 < 200 OK
@@ -1045,7 +1050,7 @@
 < 
 < ---
 < 
-2126,2357c1192,1193
+2130,2389c1191,1192
 < GET https://container.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1-a/clusters/cluster-sample-${uniqueId}/nodePools/nodepool-sample-${uniqueId}?alt=json&prettyPrint=false
 < 
 < 200 OK
@@ -1109,7 +1114,9 @@
 <     "us-central1-a"
 <   ],
 <   "maintenancePolicy": {
-<     "exclusionUntilEndOfSupport": {}
+<     "exclusionUntilEndOfSupport": {
+<       "startTime": "2024-04-01T12:34:56.123456Z"
+<     }
 <   },
 <   "management": {
 <     "autoRepair": true,
@@ -1249,7 +1256,9 @@
 <     "us-central1-a"
 <   ],
 <   "maintenancePolicy": {
-<     "exclusionUntilEndOfSupport": {}
+<     "exclusionUntilEndOfSupport": {
+<       "startTime": "2024-04-01T12:34:56.123456Z"
+<     }
 <   },
 <   "management": {
 <     "autoRepair": true,
@@ -1278,21 +1287,6 @@
 < ---
 < 
 < DELETE https://container.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1-a/clusters/cluster-sample-${uniqueId}/nodePools/nodepool-sample-${uniqueId}?alt=json&prettyPrint=false
----
-> DELETE https://container.googleapis.com/v1/projects/${projectId}/locations/us-central1-a/clusters/cluster-sample-${uniqueId}/nodePools/nodepool-sample-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-> Content-Type: application/json
-2374,2400c1210,1211
-<   "operationType": "DELETE_NODE_POOL",
-<   "selfLink": "https://container.googleapis.com/v1beta1/projects/${projectNumber}/zones/us-central1-a/operations/${operationID}",
-<   "startTime": "2024-04-01T12:34:56.123456Z",
-<   "status": "PENDING",
-<   "targetLink": "https://container.googleapis.com/v1beta1/projects/${projectNumber}/zones/us-central1-a/clusters/cluster-sample-${uniqueId}/nodePools/nodepool-sample-${uniqueId}",
-<   "zone": "us-central1-a"
-< }
-< 
-< ---
-< 
-< GET https://container.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1-a/operations/${operationID}?alt=json&prettyPrint=false
 < 
 < 200 OK
 < Content-Type: application/json; charset=UTF-8
@@ -1305,14 +1299,30 @@
 < X-Xss-Protection: 0
 < 
 < {
-<   "endTime": "2024-04-01T12:34:56.123456Z",
 <   "name": "${operationID}",
+<   "operationType": "DELETE_NODE_POOL",
+<   "selfLink": "https://container.googleapis.com/v1beta1/projects/${projectNumber}/zones/us-central1-a/operations/${operationID}",
+<   "startTime": "2024-04-01T12:34:56.123456Z",
+<   "status": "PENDING",
+<   "targetLink": "https://container.googleapis.com/v1beta1/projects/${projectNumber}/zones/us-central1-a/clusters/cluster-sample-${uniqueId}/nodePools/nodepool-sample-${uniqueId}",
+<   "zone": "us-central1-a"
+< }
+< 
+< ---
+< 
+< GET https://container.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1-a/operations/${operationID}?alt=json&prettyPrint=false
+---
+> DELETE https://container.googleapis.com/v1/projects/${projectId}/locations/us-central1-a/clusters/cluster-sample-${uniqueId}/nodePools/nodepool-sample-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+> Content-Type: application/json
+2402d1204
+<   "endTime": "2024-04-01T12:34:56.123456Z",
+2404,2405c1206,1207
 <   "operationType": "DELETE_NODE_POOL",
 <   "selfLink": "https://container.googleapis.com/v1beta1/projects/${projectNumber}/zones/us-central1-a/operations/${operationID}",
 ---
 >   "operationType": 8,
 >   "selfLink": "https://container.googleapis.com/v1/projects/${projectNumber}/zones/us-central1-a/operations/${operationID}",
-2402,2403c1213,1214
+2407,2408c1209,1210
 <   "status": "DONE",
 <   "targetLink": "https://container.googleapis.com/v1beta1/projects/${projectNumber}/zones/us-central1-a/clusters/cluster-sample-${uniqueId}/nodePools/nodepool-sample-${uniqueId}",
 ---

@@ -1554,11 +1554,8 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "maintenancePolicy": {
-    "exclusionUntilEndOfSupport": {}
-  },
   "name": "${operationID}",
-  "operationType": "UPGRADE_NODES",
+  "operationType": "UPDATE_CLUSTER",
   "selfLink": "https://container.googleapis.com/v1beta1/projects/${projectNumber}/zones/us-central1-a/operations/${operationID}",
   "startTime": "2024-04-01T12:34:56.123456Z",
   "status": "PENDING",
@@ -1583,7 +1580,7 @@ X-Xss-Protection: 0
 {
   "endTime": "2024-04-01T12:34:56.123456Z",
   "name": "${operationID}",
-  "operationType": "UPGRADE_NODES",
+  "operationType": "UPDATE_CLUSTER",
   "selfLink": "https://container.googleapis.com/v1beta1/projects/${projectNumber}/zones/us-central1-a/operations/${operationID}",
   "startTime": "2024-04-01T12:34:56.123456Z",
   "status": "DONE",
@@ -1913,6 +1910,11 @@ X-Xss-Protection: 0
       "locations": [
         "us-central1-a"
       ],
+      "maintenancePolicy": {
+        "exclusionUntilEndOfSupport": {
+          "startTime": "2024-04-01T12:34:56.123456Z"
+        }
+      },
       "management": {
         "autoRepair": true,
         "autoUpgrade": true
@@ -2045,7 +2047,9 @@ X-Xss-Protection: 0
     "us-central1-a"
   ],
   "maintenancePolicy": {
-    "exclusionUntilEndOfSupport": {}
+    "exclusionUntilEndOfSupport": {
+      "startTime": "2024-04-01T12:34:56.123456Z"
+    }
   },
   "management": {
     "autoRepair": true,
@@ -2186,7 +2190,9 @@ X-Xss-Protection: 0
     "us-central1-a"
   ],
   "maintenancePolicy": {
-    "exclusionUntilEndOfSupport": {}
+    "exclusionUntilEndOfSupport": {
+      "startTime": "2024-04-01T12:34:56.123456Z"
+    }
   },
   "management": {
     "autoRepair": true,
@@ -2326,7 +2332,9 @@ X-Xss-Protection: 0
     "us-central1-a"
   ],
   "maintenancePolicy": {
-    "exclusionUntilEndOfSupport": {}
+    "exclusionUntilEndOfSupport": {
+      "startTime": "2024-04-01T12:34:56.123456Z"
+    }
   },
   "management": {
     "autoRepair": true,
@@ -2367,9 +2375,6 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "maintenancePolicy": {
-    "exclusionUntilEndOfSupport": {}
-  },
   "name": "${operationID}",
   "operationType": "DELETE_NODE_POOL",
   "selfLink": "https://container.googleapis.com/v1beta1/projects/${projectNumber}/zones/us-central1-a/operations/${operationID}",

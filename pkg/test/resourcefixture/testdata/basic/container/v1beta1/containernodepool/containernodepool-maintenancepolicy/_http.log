@@ -353,11 +353,7 @@ X-Xss-Protection: 0
     "imageType": "COS_CONTAINERD",
     "kubeletConfig": {
       "insecureKubeletReadonlyPortEnabled": false,
-      "maxParallelImagePulls": 2,
-      "reservedResourcesConfig": {
-        "effectiveCpuReservedMillicore": "1060",
-        "effectiveMemoryReservedMib": "1019"
-      }
+      "maxParallelImagePulls": 2
     },
     "machineType": "e2-medium",
     "metadata": {
@@ -417,11 +413,7 @@ X-Xss-Protection: 0
         "imageType": "COS_CONTAINERD",
         "kubeletConfig": {
           "insecureKubeletReadonlyPortEnabled": false,
-          "maxParallelImagePulls": 2,
-          "reservedResourcesConfig": {
-            "effectiveCpuReservedMillicore": "1060",
-            "effectiveMemoryReservedMib": "1019"
-          }
+          "maxParallelImagePulls": 2
         },
         "machineType": "e2-medium",
         "metadata": {
@@ -811,11 +803,7 @@ X-Xss-Protection: 0
     "imageType": "COS_CONTAINERD",
     "kubeletConfig": {
       "insecureKubeletReadonlyPortEnabled": false,
-      "maxParallelImagePulls": 2,
-      "reservedResourcesConfig": {
-        "effectiveCpuReservedMillicore": "1060",
-        "effectiveMemoryReservedMib": "1019"
-      }
+      "maxParallelImagePulls": 2
     },
     "machineType": "e2-medium",
     "metadata": {
@@ -875,11 +863,7 @@ X-Xss-Protection: 0
         "imageType": "COS_CONTAINERD",
         "kubeletConfig": {
           "insecureKubeletReadonlyPortEnabled": false,
-          "maxParallelImagePulls": 2,
-          "reservedResourcesConfig": {
-            "effectiveCpuReservedMillicore": "1060",
-            "effectiveMemoryReservedMib": "1019"
-          }
+          "maxParallelImagePulls": 2
         },
         "machineType": "e2-medium",
         "metadata": {
@@ -1178,11 +1162,7 @@ X-Xss-Protection: 0
     "imageType": "COS_CONTAINERD",
     "kubeletConfig": {
       "insecureKubeletReadonlyPortEnabled": false,
-      "maxParallelImagePulls": 2,
-      "reservedResourcesConfig": {
-        "effectiveCpuReservedMillicore": "1060",
-        "effectiveMemoryReservedMib": "1019"
-      }
+      "maxParallelImagePulls": 2
     },
     "machineType": "e2-medium",
     "metadata": {
@@ -1226,8 +1206,8 @@ X-Xss-Protection: 0
   "maintenancePolicy": {
     "exclusionUntilEndOfSupport": {
       "enabled": true,
-      "endTime": "2027-08-09T00:00:00Z",
-      "startTime": "2026-12-18T04:40:16.475016255Z"
+      "endTime": "2024-04-01T12:34:56.123456Z",
+      "startTime": "2024-04-01T12:34:56.123456Z"
     }
   },
   "management": {
@@ -1264,10 +1244,7 @@ Content-Type: application/json
 
 {
   "maintenancePolicy": {
-    "exclusionUntilEndOfSupport": {
-      "endTime": "2027-08-09T00:00:00Z",
-      "startTime": "2026-12-18T04:40:16.475016255Z"
-    }
+    "exclusionUntilEndOfSupport": {}
   },
   "name": "projects/${projectId}/locations/us-central1-a/clusters/cluster-sample-${uniqueId}/nodePools/nodepool-sample-${uniqueId}"
 }
@@ -1319,11 +1296,7 @@ X-Xss-Protection: 0
     "imageType": "COS_CONTAINERD",
     "kubeletConfig": {
       "insecureKubeletReadonlyPortEnabled": false,
-      "maxParallelImagePulls": 2,
-      "reservedResourcesConfig": {
-        "effectiveCpuReservedMillicore": "1060",
-        "effectiveMemoryReservedMib": "1019"
-      }
+      "maxParallelImagePulls": 2
     },
     "machineType": "e2-medium",
     "metadata": {
@@ -1366,8 +1339,7 @@ X-Xss-Protection: 0
   ],
   "maintenancePolicy": {
     "exclusionUntilEndOfSupport": {
-      "endTime": "2027-08-09T00:00:00Z",
-      "startTime": "2026-12-18T04:40:16.475016255Z"
+      "startTime": "2024-04-01T12:34:56.123456Z"
     }
   },
   "management": {
@@ -1607,11 +1579,7 @@ X-Xss-Protection: 0
     "imageType": "COS_CONTAINERD",
     "kubeletConfig": {
       "insecureKubeletReadonlyPortEnabled": false,
-      "maxParallelImagePulls": 2,
-      "reservedResourcesConfig": {
-        "effectiveCpuReservedMillicore": "1060",
-        "effectiveMemoryReservedMib": "1019"
-      }
+      "maxParallelImagePulls": 2
     },
     "machineType": "e2-medium",
     "metadata": {
@@ -1671,11 +1639,7 @@ X-Xss-Protection: 0
         "imageType": "COS_CONTAINERD",
         "kubeletConfig": {
           "insecureKubeletReadonlyPortEnabled": false,
-          "maxParallelImagePulls": 2,
-          "reservedResourcesConfig": {
-            "effectiveCpuReservedMillicore": "1060",
-            "effectiveMemoryReservedMib": "1019"
-          }
+          "maxParallelImagePulls": 2
         },
         "machineType": "e2-medium",
         "metadata": {
@@ -2067,11 +2031,7 @@ X-Xss-Protection: 0
     "imageType": "COS_CONTAINERD",
     "kubeletConfig": {
       "insecureKubeletReadonlyPortEnabled": false,
-      "maxParallelImagePulls": 2,
-      "reservedResourcesConfig": {
-        "effectiveCpuReservedMillicore": "1060",
-        "effectiveMemoryReservedMib": "1019"
-      }
+      "maxParallelImagePulls": 2
     },
     "machineType": "e2-medium",
     "metadata": {
@@ -2131,11 +2091,7 @@ X-Xss-Protection: 0
         "imageType": "COS_CONTAINERD",
         "kubeletConfig": {
           "insecureKubeletReadonlyPortEnabled": false,
-          "maxParallelImagePulls": 2,
-          "reservedResourcesConfig": {
-            "effectiveCpuReservedMillicore": "1060",
-            "effectiveMemoryReservedMib": "1019"
-          }
+          "maxParallelImagePulls": 2
         },
         "machineType": "e2-medium",
         "metadata": {

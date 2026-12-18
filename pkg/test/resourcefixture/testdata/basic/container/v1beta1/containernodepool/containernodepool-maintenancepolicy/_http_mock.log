@@ -1087,11 +1087,8 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "maintenancePolicy": {
-    "exclusionUntilEndOfSupport": {}
-  },
   "name": "${operationID}",
-  "operationType": 4,
+  "operationType": 6,
   "selfLink": "https://container.googleapis.com/v1/projects/${projectNumber}/zones/us-central1-a/operations/${operationID}",
   "startTime": "2024-04-01T12:34:56.123456Z",
   "status": 1,
@@ -1160,7 +1157,9 @@ X-Xss-Protection: 0
     "us-central1-a"
   ],
   "maintenancePolicy": {
-    "exclusionUntilEndOfSupport": {}
+    "exclusionUntilEndOfSupport": {
+      "startTime": "2024-04-01T12:34:56.123456Z"
+    }
   },
   "management": {
     "autoRepair": true,
@@ -1203,9 +1202,6 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "maintenancePolicy": {
-    "exclusionUntilEndOfSupport": {}
-  },
   "name": "${operationID}",
   "operationType": 8,
   "selfLink": "https://container.googleapis.com/v1/projects/${projectNumber}/zones/us-central1-a/operations/${operationID}",

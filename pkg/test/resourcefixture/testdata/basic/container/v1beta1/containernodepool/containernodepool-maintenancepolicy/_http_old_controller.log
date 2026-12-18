@@ -1266,8 +1266,8 @@ X-Xss-Protection: 0
   "maintenancePolicy": {
     "exclusionUntilEndOfSupport": {
       "enabled": true,
-      "endTime": "2027-08-09T00:00:00Z",
-      "startTime": "2026-12-18T04:55:26.120166305Z"
+      "endTime": "2024-04-01T12:34:56.123456Z",
+      "startTime": "2024-04-01T12:34:56.123456Z"
     }
   },
   "management": {
@@ -1473,8 +1473,8 @@ X-Xss-Protection: 0
   "maintenancePolicy": {
     "exclusionUntilEndOfSupport": {
       "enabled": true,
-      "endTime": "2027-08-09T00:00:00Z",
-      "startTime": "2026-12-18T04:55:26.120166305Z"
+      "endTime": "2024-04-01T12:34:56.123456Z",
+      "startTime": "2024-04-01T12:34:56.123456Z"
     }
   },
   "management": {
@@ -1681,8 +1681,8 @@ X-Xss-Protection: 0
   "maintenancePolicy": {
     "exclusionUntilEndOfSupport": {
       "enabled": true,
-      "endTime": "2027-08-09T00:00:00Z",
-      "startTime": "2026-12-18T04:55:26.120166305Z"
+      "endTime": "2024-04-01T12:34:56.123456Z",
+      "startTime": "2024-04-01T12:34:56.123456Z"
     }
   },
   "management": {
@@ -1888,8 +1888,8 @@ X-Xss-Protection: 0
   "maintenancePolicy": {
     "exclusionUntilEndOfSupport": {
       "enabled": true,
-      "endTime": "2027-08-09T00:00:00Z",
-      "startTime": "2026-12-18T04:55:26.120166305Z"
+      "endTime": "2024-04-01T12:34:56.123456Z",
+      "startTime": "2024-04-01T12:34:56.123456Z"
     }
   },
   "management": {
@@ -2367,7 +2367,7 @@ X-Xss-Protection: 0
       ],
       "maintenancePolicy": {
         "exclusionUntilEndOfSupport": {
-          "startTime": "2026-12-18T04:55:26.120166305Z"
+          "startTime": "2024-04-01T12:34:56.123456Z"
         }
       },
       "management": {
@@ -2519,8 +2519,8 @@ X-Xss-Protection: 0
   ],
   "maintenancePolicy": {
     "exclusionUntilEndOfSupport": {
-      "endTime": "2027-08-09T00:00:00Z",
-      "startTime": "2026-12-18T04:55:26.120166305Z"
+      "endTime": "2024-04-01T12:34:56.123456Z",
+      "startTime": "2024-04-01T12:34:56.123456Z"
     }
   },
   "management": {
@@ -2726,8 +2726,8 @@ X-Xss-Protection: 0
   ],
   "maintenancePolicy": {
     "exclusionUntilEndOfSupport": {
-      "endTime": "2027-08-09T00:00:00Z",
-      "startTime": "2026-12-18T04:55:26.120166305Z"
+      "endTime": "2024-04-01T12:34:56.123456Z",
+      "startTime": "2024-04-01T12:34:56.123456Z"
     }
   },
   "management": {
@@ -2932,8 +2932,8 @@ X-Xss-Protection: 0
   ],
   "maintenancePolicy": {
     "exclusionUntilEndOfSupport": {
-      "endTime": "2027-08-09T00:00:00Z",
-      "startTime": "2026-12-18T04:55:26.120166305Z"
+      "endTime": "2024-04-01T12:34:56.123456Z",
+      "startTime": "2024-04-01T12:34:56.123456Z"
     }
   },
   "management": {

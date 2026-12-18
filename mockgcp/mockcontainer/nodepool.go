@@ -105,7 +105,9 @@ func (s *ClusterManagerV1) CreateNodePool(ctx context.Context, req *pb.CreateNod
 				mp.ExclusionUntilEndOfSupport.EndTime = timestamppb.New(time.Now().AddDate(1, 0, 0))
 			}
 		} else {
-			obj.MaintenancePolicy = nil
+			obj.MaintenancePolicy = &pb.NodePool_NodePoolMaintenancePolicy{
+				ExclusionUntilEndOfSupport: &pb.NodePool_ExclusionUntilEndOfSupport{},
+			}
 		}
 	}
 
@@ -504,7 +506,9 @@ func (s *ClusterManagerV1) UpdateNodePool(ctx context.Context, req *pb.UpdateNod
 		obj.Config.ContainerdConfig = update.ContainerdConfig
 		update.ContainerdConfig = nil
 	}
+	opType := pb.Operation_UPGRADE_NODES
 	if update.MaintenancePolicy != nil {
+		opType = pb.Operation_UPDATE_CLUSTER
 		if mp := update.MaintenancePolicy; mp.ExclusionUntilEndOfSupport != nil {
 			if mp.ExclusionUntilEndOfSupport.Enabled {
 				if mp.ExclusionUntilEndOfSupport.StartTime == nil {
@@ -515,7 +519,18 @@ func (s *ClusterManagerV1) UpdateNodePool(ctx context.Context, req *pb.UpdateNod
 				}
 				obj.MaintenancePolicy = mp
 			} else {
-				obj.MaintenancePolicy = nil
+				var startTime *timestamppb.Timestamp
+				if obj.MaintenancePolicy != nil && obj.MaintenancePolicy.ExclusionUntilEndOfSupport != nil {
+					startTime = obj.MaintenancePolicy.ExclusionUntilEndOfSupport.StartTime
+				}
+				if startTime == nil {
+					startTime = timestamppb.Now()
+				}
+				obj.MaintenancePolicy = &pb.NodePool_NodePoolMaintenancePolicy{
+					ExclusionUntilEndOfSupport: &pb.NodePool_ExclusionUntilEndOfSupport{
+						StartTime: startTime,
+					},
+				}
 			}
 		}
 		update.MaintenancePolicy = nil
@@ -533,7 +548,7 @@ func (s *ClusterManagerV1) UpdateNodePool(ctx context.Context, req *pb.UpdateNod
 
 	op := &pb.Operation{
 		Zone:          name.Location,
-		OperationType: pb.Operation_UPGRADE_NODES,
+		OperationType: opType,
 		Status:        pb.Operation_PENDING,
 		TargetLink:    buildSelfLink(ctx, AsZonalLink(name.LinkWithNumber())),
 	}

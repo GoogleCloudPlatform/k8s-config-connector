@@ -17,13 +17,10 @@ package mockcontainer
 import (
 	"bytes"
 	"context"
-	"encoding/json"
 	"fmt"
 	"io"
 	"net/http"
 	"strings"
-	"sync"
-	"time"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/common"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/common/httpmux"
@@ -33,30 +30,6 @@ import (
 
 	pb "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/generated/mockgcp/container/v1beta1"
 )
-
-// Global map to hold nodePool maintenancePolicy state in mock tests
-var (
-	nodePoolMaintenancePoliciesLock sync.Mutex
-	nodePoolMaintenancePolicies     = make(map[string]map[string]interface{})
-)
-
-func setNodePoolMaintenancePolicy(fqn string, policy map[string]interface{}) {
-	nodePoolMaintenancePoliciesLock.Lock()
-	defer nodePoolMaintenancePoliciesLock.Unlock()
-	nodePoolMaintenancePolicies[fqn] = policy
-}
-
-func getNodePoolMaintenancePolicy(fqn string) map[string]interface{} {
-	nodePoolMaintenancePoliciesLock.Lock()
-	defer nodePoolMaintenancePoliciesLock.Unlock()
-	return nodePoolMaintenancePolicies[fqn]
-}
-
-func deleteNodePoolMaintenancePolicy(fqn string) {
-	nodePoolMaintenancePoliciesLock.Lock()
-	defer nodePoolMaintenancePoliciesLock.Unlock()
-	delete(nodePoolMaintenancePolicies, fqn)
-}
 
 func init() {
 	mockgcpregistry.Register(New)
@@ -102,69 +75,16 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 			r = httpmux.RewriteRequest(r, &u2)
 		}
 
-		var reqNodePoolName string
-		var reqMaintenancePolicy map[string]interface{}
-		hasReqMaintenancePolicy := false
-
-		// Intercept Request Body: OS_2022 -> OS_VERSION_LTSC2022 and capture maintenancePolicy
+		// Intercept Request Body: OS_2022 -> OS_VERSION_LTSC2022
 		if r.Body != nil {
 			bodyBytes, err := io.ReadAll(r.Body)
 			if err == nil {
 				// Replace short enum names with full proto enum names
 				bodyBytes = bytes.ReplaceAll(bodyBytes, []byte(`"OS_2022"`), []byte(`"OS_VERSION_LTSC2022"`))
-				bodyBytes = bytes.ReplaceAll(bodyBytes, []byte(`"OS_VERSION_LTSC2019"`), []byte(`"OS_2019"`))
-
-				var reqJSON map[string]interface{}
-				if err := json.Unmarshal(bodyBytes, &reqJSON); err == nil {
-					if r.Method == http.MethodPost && strings.Contains(r.URL.Path, "/nodePools") {
-						// CreateNodePool: parent is in URL path, nodePool is in body
-						if np, ok := reqJSON["nodePool"].(map[string]interface{}); ok {
-							if name, ok := np["name"].(string); ok && name != "" {
-								parent := strings.TrimPrefix(r.URL.Path, "/v1beta1/")
-								parent = strings.TrimPrefix(parent, "/v1/")
-								parent = strings.TrimSuffix(parent, "/nodePools")
-								reqNodePoolName = parent + "/nodePools/" + name
-							}
-							if mp, ok := np["maintenancePolicy"].(map[string]interface{}); ok {
-								reqMaintenancePolicy = mp
-								hasReqMaintenancePolicy = true
-							}
-						}
-					} else if (r.Method == http.MethodPut || r.Method == http.MethodPost) && strings.Contains(r.URL.Path, "/nodePools/") {
-						// UpdateNodePool
-						pathParts := strings.Split(r.URL.Path, "?")[0]
-						pathParts = strings.TrimPrefix(pathParts, "/v1beta1/")
-						pathParts = strings.TrimPrefix(pathParts, "/v1/")
-						pathParts = strings.TrimSuffix(pathParts, ":update")
-						pathParts = strings.TrimSuffix(pathParts, "/update")
-						reqNodePoolName = pathParts
-						if mp, ok := reqJSON["maintenancePolicy"].(map[string]interface{}); ok {
-							reqMaintenancePolicy = mp
-							hasReqMaintenancePolicy = true
-						}
-					}
-				}
-
+				bodyBytes = bytes.ReplaceAll(bodyBytes, []byte(`"OS_2019"`), []byte(`"OS_VERSION_LTSC2019"`))
 				r.Body = io.NopCloser(bytes.NewReader(bodyBytes))
 				r.ContentLength = int64(len(bodyBytes))
 			}
-		}
-
-		if hasReqMaintenancePolicy && reqNodePoolName != "" {
-			if ex, ok := reqMaintenancePolicy["exclusionUntilEndOfSupport"].(map[string]interface{}); ok {
-				enabled, _ := ex["enabled"].(bool)
-				if enabled {
-					if ex["startTime"] == nil {
-						ex["startTime"] = time.Now().UTC().Format(time.RFC3339Nano)
-					}
-					if ex["endTime"] == nil {
-						ex["endTime"] = time.Now().AddDate(1, 0, 0).UTC().Format(time.RFC3339)
-					}
-				} else {
-					delete(ex, "enabled")
-				}
-			}
-			setNodePoolMaintenancePolicy(reqNodePoolName, reqMaintenancePolicy)
 		}
 
 		// Intercept Response Body: OS_VERSION_LTSC2022 -> OS_2022
@@ -177,41 +97,19 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 
 		if rec.statusCode == http.StatusBadRequest && bytes.Contains(respBytes, []byte(`"must specify a field to update"`)) {
 			respBytes = []byte(`{
-		"error": {
-		"code": 400,
-		"errors": [
-		{
-		"domain": "global",
-		"message": "Must specify a field to update.",
-		"reason": "badRequest"
-		}
-		],
-		"message": "Must specify a field to update.",
-		"status": "INVALID_ARGUMENT"
-		}
-		}`)
-		}
-
-		// Inject maintenancePolicy into NodePool response
-		if rec.statusCode == 0 || rec.statusCode == http.StatusOK {
-			path := strings.Split(r.URL.Path, "?")[0]
-			path = strings.TrimPrefix(path, "/v1beta1/")
-			path = strings.TrimPrefix(path, "/v1/")
-			if strings.Contains(path, "/nodePools/") && !strings.HasSuffix(path, "/operations") {
-				poolName := strings.TrimSuffix(path, "/update")
-				poolName = strings.TrimSuffix(poolName, ":update")
-				if mp := getNodePoolMaintenancePolicy(poolName); mp != nil {
-					var respJSON map[string]interface{}
-					if err := json.Unmarshal(respBytes, &respJSON); err == nil && respJSON != nil {
-						if _, hasName := respJSON["name"]; hasName {
-							respJSON["maintenancePolicy"] = mp
-							if modifiedBytes, err := json.Marshal(respJSON); err == nil {
-								respBytes = modifiedBytes
-							}
-						}
-					}
-				}
-			}
+  "error": {
+    "code": 400,
+    "errors": [
+      {
+        "domain": "global",
+        "message": "Must specify a field to update.",
+        "reason": "badRequest"
+      }
+    ],
+    "message": "Must specify a field to update.",
+    "status": "INVALID_ARGUMENT"
+  }
+}`)
 		}
 
 		w.Header().Set("Content-Length", fmt.Sprintf("%d", len(respBytes)))
