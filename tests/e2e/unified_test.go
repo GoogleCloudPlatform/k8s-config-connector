@@ -189,6 +189,10 @@ func TestAllInSeries(t *testing.T) {
 				// samples don't do updates so not using SSA is less problematic
 				opt.DoNotUseServerSideApplyForCreate = true
 				create.RunCreateDeleteTest(h, opt)
+
+				for _, obj := range opt.Create {
+					AssertDirectStatusExternalRef(t, h.GetClient(), obj)
+				}
 			})
 		}
 	})
@@ -662,6 +666,15 @@ func runScenario(ctx context.Context, t *testing.T, options ScenarioOptions, fix
 					opt.CreateInOrder = true
 				}
 				create.RunCreateDeleteTest(h, opt)
+
+				if !options.TestPause && !options.FallbackToOldController {
+					for _, obj := range opt.Create {
+						AssertDirectStatusExternalRef(t, h.GetClient(), obj)
+					}
+					for _, obj := range opt.Updates {
+						AssertDirectStatusExternalRef(t, h.GetClient(), obj)
+					}
+				}
 
 				// Get testName from t.Name()
 				// If t.Name() = TestAllInInSeries_fixtures_computenodetemplate
