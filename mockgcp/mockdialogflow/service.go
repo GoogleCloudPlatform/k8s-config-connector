@@ -19,7 +19,9 @@
 package mockdialogflow
 
 import (
+	"bytes"
 	"context"
+	"fmt"
 	"net/http"
 	"strings"
 
@@ -87,6 +89,7 @@ func (s *MockService) Register(grpcServer *grpc.Server) {
 	cxpb.RegisterTransitionRouteGroupsServer(grpcServer, &transitionRouteGroupsServer{MockService: s})
 	cxpb.RegisterSecuritySettingsServiceServer(grpcServer, &securitySettingsServer{MockService: s})
 	cxpb.RegisterVersionsServer(grpcServer, &versionsServer{MockService: s})
+	cxpb.RegisterEnvironmentsServer(grpcServer, &cxEnvironmentsServer{MockService: s})
 }
 
 func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (http.Handler, error) {
@@ -113,6 +116,7 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 		RegisterCXTransitionRouteGroupsHandler,
 		RegisterCXSecuritySettingsHandler,
 		RegisterCXVersionsHandler,
+		RegisterCXEnvironmentsHandler,
 		s.operations.RegisterOperationsPath("/v3/{prefix=**}/operations/{name}"),
 		s.operations.RegisterOperationsPath("/v3/operations/{name}"),
 		s.operations.RegisterOperationsPath("/v2/{prefix=**}/operations/{name}"),
@@ -129,10 +133,49 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 		if strings.HasPrefix(r.URL.Path, "/v2/") {
 			r.URL.Path = "/v2beta1/" + strings.TrimPrefix(r.URL.Path, "/v2/")
 		}
+
+		if r.Method == http.MethodGet && strings.Contains(r.URL.Path, "/operations/") {
+			rec := &dialogflowResponseWrapper{ResponseWriter: w, body: &bytes.Buffer{}}
+			grpcMux.ServeHTTP(rec, r)
+
+			respBytes := rec.body.Bytes()
+			// Dialogflow CX REST API returns a google.protobuf.Struct in LRO metadata without the "value" field.
+			// Go's protojson serialization includes "value": {} when serializing an empty Struct in an Any,
+			// which prevents GAPIC REST unmarshaling from matching real GCP's behavior (missing "value" field).
+			respBytes = bytes.ReplaceAll(respBytes, []byte(`, "value":{}`), nil)
+			respBytes = bytes.ReplaceAll(respBytes, []byte(`,"value":{}`), nil)
+			respBytes = bytes.ReplaceAll(respBytes, []byte(`"value":{}, `), nil)
+			respBytes = bytes.ReplaceAll(respBytes, []byte(`"value":{},`), nil)
+			respBytes = bytes.ReplaceAll(respBytes, []byte(",\n    \"value\": {}"), nil)
+
+			w.Header().Set("Content-Length", fmt.Sprintf("%d", len(respBytes)))
+			if rec.statusCode != 0 {
+				w.WriteHeader(rec.statusCode)
+			} else {
+				w.WriteHeader(http.StatusOK)
+			}
+			w.Write(respBytes)
+			return
+		}
+
 		grpcMux.ServeHTTP(w, r)
 	})
 
 	return mux, nil
+}
+
+type dialogflowResponseWrapper struct {
+	http.ResponseWriter
+	body       *bytes.Buffer
+	statusCode int
+}
+
+func (w *dialogflowResponseWrapper) WriteHeader(statusCode int) {
+	w.statusCode = statusCode
+}
+
+func (w *dialogflowResponseWrapper) Write(b []byte) (int, error) {
+	return w.body.Write(b)
 }
 
 type sipTrunksServer struct {

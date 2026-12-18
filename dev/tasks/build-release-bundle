@@ -135,7 +135,6 @@ BLOCKED_KINDS=(
     "DataplexContent"
     "DataplexEnvironment"
     "DialogflowConversationModel"
-    "DialogflowCXEnvironment"
     "DiscoveryEngineCollection"
     "EdgeNetworkInterconnectAttachment"
     "EdgenetworkRouter"
