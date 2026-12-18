@@ -326,6 +326,25 @@
      - Confirmed all conformance, apichecks, gcpurls, and discoveryengine tests pass without errors.
 - **Impact**: Resolves all judgement queue entries for `DiscoveryEngineIdentityMappingStore`, finalizing its KRM types, identity, and CRDs.
 
+### [2026-12-18] DiscoveryEngineIdentityMappingStore Direct Controller Implementation
+- **Context**: Greenfield Step 2 implementation (direct controller, fuzzer, and E2E fixtures) for `DiscoveryEngineIdentityMappingStore` (Issue #18904).
+- **Details & Learnings**:
+  1. **Empty Proto Body in Create**:
+     - For minimal resources where only identity fields are specified (and spec fields are omitted), GAPIC REST client serializes the proto struct to JSON `{}` if `resource.Name` is empty, causing GCP API to return `400 Bad Request: Field "identityMappingStore" is a required field, but no value is found`.
+     - Setting `resource.Name = a.id.String()` before `CreateIdentityMappingStore` ensures the resource name is present in the request body, resolving the error.
+  2. **Delete LRO Empty Result Handling**:
+     - `DeleteIdentityMappingStore` returns an LRO with a nil result, causing `op.Wait(ctx)` in GAPIC REST client to return `unsupported result type <nil>: <nil>`. Handled this cleanly in `IdentityMappingStoreAdapter.Delete` alongside `missing "value" field` and `NotFound`.
+  3. **CMEK and Global Location**:
+     - `IdentityMappingStore` exists exclusively at `locations/global`.
+     - DiscoveryEngine CMEK is only supported in multi-regions (`us`, `eu`) and not in `global`. Providing a KMS key at create time (whether located in `global` or `us`) causes GCP to return `404 Not Found: KMS key ... not found for location: global and project number: ...`.
+     - Consequently, `DiscoveryEngineIdentityMappingStore` can only be created without CMEK in real GCP. Recorded authentic E2E minimal fixture (`discoveryengineidentitymappingstore-minimal`), while `.spec.kmsKeyRef` remains documented in `alpha-missingfields.txt`.
+  4. **Immutable Resource Lifecycle**:
+     - `IdentityMappingStore` has no Update RPC in GCP DiscoveryEngine API. `Update` performs spec diff comparison and rejects mutations with a descriptive error while cleanly updating status during re-reconciliation. Omitted `update.yaml` per Greenfield standards for immutable resources.
+  5. **Validation**:
+     - Round-trip fuzzer passed 200 seeds without errors (`FOCUS=DiscoveryEngineIdentityMappingStore go test -v ./pkg/fuzztesting/fuzztests -run TestFocusedMappers`).
+     - Real-GCP fixture recorded against `cnrm-barni-4` with `hack/record-gcp`, passing all 7/7 validation checks in `_http_report.md`.
+
+
 
 
 
