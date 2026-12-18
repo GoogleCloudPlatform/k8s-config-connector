@@ -185,7 +185,6 @@ func AlloyDBClusterObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Clu
 	// MISSING: TrialMetadata
 	// MISSING: Tags
 	// MISSING: ServiceAccountEmail
-	// MISSING: DataplexConfig
 	return out
 }
 func AlloyDBClusterObservedState_ToProto(mapCtx *direct.MapContext, in *krm.AlloyDBClusterObservedState) *pb.Cluster {
@@ -218,7 +217,6 @@ func AlloyDBClusterObservedState_ToProto(mapCtx *direct.MapContext, in *krm.Allo
 	// MISSING: TrialMetadata
 	// MISSING: Tags
 	// MISSING: ServiceAccountEmail
-	// MISSING: DataplexConfig
 	return out
 }
 func AlloyDBClusterSpec_FromProto(mapCtx *direct.MapContext, in *pb.Cluster) *krm.AlloyDBClusterSpec {
@@ -264,7 +262,7 @@ func AlloyDBClusterSpec_FromProto(mapCtx *direct.MapContext, in *pb.Cluster) *kr
 	// MISSING: TrialMetadata
 	// MISSING: Tags
 	// MISSING: ServiceAccountEmail
-	// MISSING: DataplexConfig
+	out.DataplexConfig = Cluster_DataplexConfig_FromProto(mapCtx, in.GetDataplexConfig())
 	return out
 }
 func AlloyDBClusterSpec_ToProto(mapCtx *direct.MapContext, in *krm.AlloyDBClusterSpec) *pb.Cluster {
@@ -310,7 +308,7 @@ func AlloyDBClusterSpec_ToProto(mapCtx *direct.MapContext, in *krm.AlloyDBCluste
 	// MISSING: TrialMetadata
 	// MISSING: Tags
 	// MISSING: ServiceAccountEmail
-	// MISSING: DataplexConfig
+	out.DataplexConfig = Cluster_DataplexConfig_ToProto(mapCtx, in.DataplexConfig)
 	return out
 }
 func AlloyDBInstanceObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Instance) *krm.AlloyDBInstanceObservedState {
@@ -523,6 +521,22 @@ func BackupSourceObservedState_ToProto(mapCtx *direct.MapContext, in *krm.Backup
 	out := &pb.BackupSource{}
 	// MISSING: BackupUid
 	out.BackupName = direct.ValueOf(in.BackupName)
+	return out
+}
+func Cluster_DataplexConfig_FromProto(mapCtx *direct.MapContext, in *pb.Cluster_DataplexConfig) *krm.Cluster_DataplexConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Cluster_DataplexConfig{}
+	out.Enabled = direct.LazyPtr(in.GetEnabled())
+	return out
+}
+func Cluster_DataplexConfig_ToProto(mapCtx *direct.MapContext, in *krm.Cluster_DataplexConfig) *pb.Cluster_DataplexConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Cluster_DataplexConfig{}
+	out.Enabled = direct.ValueOf(in.Enabled)
 	return out
 }
 func Cluster_NetworkConfig_FromProto(mapCtx *direct.MapContext, in *pb.Cluster_NetworkConfig) *krm.Cluster_NetworkConfig {

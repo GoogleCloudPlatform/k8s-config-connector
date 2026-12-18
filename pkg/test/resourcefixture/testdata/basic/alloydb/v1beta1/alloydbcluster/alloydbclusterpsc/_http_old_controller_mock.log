@@ -273,6 +273,9 @@ Content-Type: application/json
     "enabled": true,
     "recoveryWindowDays": 7
   },
+  "dataplexConfig": {
+    "enabled": true
+  },
   "initialUser": {
     "password": "postgres",
     "user": "postgres"

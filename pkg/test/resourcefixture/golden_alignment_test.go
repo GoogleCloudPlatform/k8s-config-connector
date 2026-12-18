@@ -836,6 +836,7 @@ func normalizeRepresentation(obj interface{}) interface{} {
 		delete(v, "replicaNames")
 		delete(v, "marketplaceAgentVisibility")
 		delete(v, "observabilityConfig")
+		delete(v, "dataplexConfig")
 		delete(v, "correlationInfo")
 		delete(v, "labels")
 		delete(v, "instanceCreateTime")

@@ -313,6 +313,8 @@ func (s *AlloyDBAdminV1) UpdateCluster(ctx context.Context, req *pb.UpdateCluste
 			obj.AutomatedBackupPolicy = req.Cluster.GetAutomatedBackupPolicy()
 		case "continuousBackupConfig":
 			obj.ContinuousBackupConfig = req.Cluster.GetContinuousBackupConfig()
+		case "dataplexConfig", "dataplex_config":
+			obj.DataplexConfig = req.Cluster.GetDataplexConfig()
 		case "displayName":
 			obj.DisplayName = req.Cluster.DisplayName
 		case "initialUser":

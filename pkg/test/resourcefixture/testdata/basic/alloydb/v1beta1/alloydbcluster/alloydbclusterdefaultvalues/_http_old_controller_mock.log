@@ -444,6 +444,9 @@ Content-Type: application/json
     "recoveryWindowDays": 14
   },
   "databaseVersion": 6,
+  "dataplexConfig": {
+    "enabled": true
+  },
   "labels": {
     "cnrm-test": "true",
     "managed-by-cnrm": "true"

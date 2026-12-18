@@ -145,6 +145,10 @@ type AlloyDBClusterSpec struct {
 	// +kcc:proto:field=google.cloud.alloydb.v1beta.Cluster.maintenance_update_policy
 	MaintenanceUpdatePolicy *MaintenanceUpdatePolicy `json:"maintenanceUpdatePolicy,omitempty"`
 
+	// Optional. The Dataplex configuration for the cluster.
+	// +kcc:proto:field=google.cloud.alloydb.v1beta.Cluster.dataplex_config
+	DataplexConfig *Cluster_DataplexConfig `json:"dataplexConfig,omitempty"`
+
 	/* NOTYET
 	// Optional. Configuration parameters related to the Gemini in Databases
 	//  add-on.
