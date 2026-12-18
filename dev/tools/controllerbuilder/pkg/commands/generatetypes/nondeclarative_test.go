@@ -75,6 +75,16 @@ func TestNonDeclarativePatternReason(t *testing.T) {
 			wantSubstr: `ephemeral runtime collection "sessions"`,
 		},
 		{
+			pattern:    "projects/{project}/deviceSessions/{session}",
+			wantMatch:  true,
+			wantSubstr: `ephemeral runtime collection "deviceSessions"`,
+		},
+		{
+			pattern:    "projects/{project}/locations/{location}/channels/{channel}/dvrSessions/{dvr_session}",
+			wantMatch:  true,
+			wantSubstr: `ephemeral window collection "dvrSessions"`,
+		},
+		{
 			pattern:    "projects/{project}/locations/{location}/conversations/{conversation}/participants/{participant}",
 			wantMatch:  true,
 			wantSubstr: `ephemeral runtime collection "conversations"`,
@@ -85,9 +95,34 @@ func TestNonDeclarativePatternReason(t *testing.T) {
 			wantSubstr: `ephemeral execution collection "runs"`,
 		},
 		{
+			pattern:    "projects/{project}/locations/{location}/imageImports/{job}",
+			wantMatch:  true,
+			wantSubstr: `ephemeral execution collection "imageImports"`,
+		},
+		{
+			pattern:    "projects/{project}/locations/{location}/repositories/{repository}/workflowInvocations/{workflow_invocation}",
+			wantMatch:  true,
+			wantSubstr: `ephemeral execution collection "workflowInvocations"`,
+		},
+		{
+			pattern:    "projects/{project}/locations/{location}/trainingPipelines/{training_pipeline}",
+			wantMatch:  true,
+			wantSubstr: `ephemeral execution collection "trainingPipelines"`,
+		},
+		{
+			pattern:    "projects/{project}/locations/{location}/migrationJobs/{migration_job}",
+			wantMatch:  true,
+			wantSubstr: `ephemeral execution collection "migrationJobs"`,
+		},
+		{
 			pattern:    "projects/{project}/locations/{location}/repositories/{repository}/pullRequests/{pull_request}/pullRequestComments/{pull_request_comment}",
 			wantMatch:  true,
 			wantSubstr: `ephemeral activity collection "pullRequests"`,
+		},
+		{
+			pattern:    "projects/{project}/locations/{location}/unitOperations/{unitOperation}",
+			wantMatch:  true,
+			wantSubstr: `ephemeral execution collection "unitOperations"`,
 		},
 		{
 			pattern:    "projects/{project}/locations/{location}/repositories/{repository}/issues/{issue}/issueComments/{issue_comment}",
@@ -104,6 +139,11 @@ func TestNonDeclarativePatternReason(t *testing.T) {
 			pattern:    "projects/{project}/locations/{location}/collections/{collection}/dataStores/{data_store}/branches/{branch}/documents/{document}",
 			wantMatch:  true,
 			wantSubstr: `data-plane document leaf collection "documents"`,
+		},
+		{
+			pattern:    "projects/{project}/locations/{location}/ragCorpora/{rag_corpus}/ragFiles/{rag_file}",
+			wantMatch:  true,
+			wantSubstr: `data-plane document leaf collection "ragFiles"`,
 		},
 		{
 			pattern:    "projects/{project}/locations/{location}/catalogs/{catalog}/branches/{branch}/products/{product}",
@@ -156,6 +196,56 @@ func TestNonDeclarativePatternReason(t *testing.T) {
 			pattern:    "projects/{project}/locations/{location}/backupVaults/{backup_vault}/backups/{backup}",
 			wantMatch:  true,
 			wantSubstr: `point-in-time backup leaf collection "backups"`,
+		},
+		{
+			pattern:    "projects/{project}/locations/{location}/sources/{source}/utilizationReports/{utilization_report}",
+			wantMatch:  true,
+			wantSubstr: `point-in-time snapshot leaf collection "utilizationReports"`,
+		},
+		{
+			pattern:    "projects/{project}/snoozes/{snooze}",
+			wantMatch:  true,
+			wantSubstr: `ephemeral window collection "snoozes"`,
+		},
+		{
+			pattern:    "projects/{project}/locations/{location}/replays/{replay}",
+			wantMatch:  true,
+			wantSubstr: `ephemeral execution collection "replays"`,
+		},
+		{
+			pattern:    "projects/{project}/locations/{location}/entitlements/{entitlement}/grants/{grant}",
+			wantMatch:  true,
+			wantSubstr: `ephemeral execution collection "grants"`,
+		},
+		{
+			pattern:    "projects/{project}/cases/{case}/comments/{comment}",
+			wantMatch:  true,
+			wantSubstr: `ephemeral activity collection "cases"`,
+		},
+		{
+			pattern:    "projects/{project}/locations/{location}/liveSessions/{live_session}",
+			wantMatch:  true,
+			wantSubstr: `ephemeral runtime collection "liveSessions"`,
+		},
+		{
+			pattern:    "projects/{project}/locations/{location}/glossaries/{glossary}/glossaryEntries/{glossary_entry}",
+			wantMatch:  true,
+			wantSubstr: `data-plane glossary entry leaf collection "glossaryEntries"`,
+		},
+		{
+			pattern:    "projects/{project}/locations/{location}/productSets/{product_set}",
+			wantMatch:  true,
+			wantSubstr: `data-plane catalog leaf collection "productSets"`,
+		},
+		{
+			pattern:    "projects/{project}/locations/{location}/products/{product}/referenceImages/{reference_image}",
+			wantMatch:  true,
+			wantSubstr: `data-plane catalog item leaf collection "referenceImages"`,
+		},
+		{
+			pattern:    "projects/{project}/locations/{location}/sources/{source}/diskMigrationJobs/{disk_migration_job}",
+			wantMatch:  true,
+			wantSubstr: `ephemeral execution collection "diskMigrationJobs"`,
 		},
 		{
 			pattern:    "projects/{project}/locations/{location}/volumes/{volume}/snapshots/{snapshot}",
@@ -215,16 +305,31 @@ func TestNonDeclarativeRPCReason(t *testing.T) {
 			wantSubstr: "one-shot execution",
 		},
 		{
-			name:       "high-cardinality data-plane collection with Purge RPC",
-			methods:    []string{"CreateWidget", "GetWidget", "UpdateWidget", "DeleteWidget", "PurgeWidgets"},
-			wantMatch:  true,
-			wantSubstr: "bulk/purge data-plane RPCs [PurgeWidgets]",
+			name:      "declarative resource with optional Purge helper alongside single-resource CRUD",
+			methods:   []string{"CreateWidget", "GetWidget", "UpdateWidget", "DeleteWidget", "PurgeWidgets"},
+			wantMatch: false,
 		},
 		{
-			name:       "high-cardinality data-plane collection with BulkCreate RPC",
-			methods:    []string{"CreateWidget", "GetWidget", "UpdateWidget", "DeleteWidget", "BulkCreateWidgets"},
+			name:      "declarative resource with optional BulkCreate helper alongside single-resource CRUD",
+			methods:   []string{"CreateWidget", "GetWidget", "UpdateWidget", "DeleteWidget", "BulkCreateWidgets"},
+			wantMatch: false,
+		},
+		{
+			name:      "declarative resource with BatchCreate and single-resource Update + Delete",
+			methods:   []string{"BatchCreateWidgets", "GetWidget", "UpdateWidget", "DeleteWidget"},
+			wantMatch: false,
+		},
+		{
+			name:       "bulk-only collection with BatchCreate/BatchUpdate/BatchDelete and Get",
+			methods:    []string{"BatchCreateWidgets", "BatchUpdateWidgets", "BatchDeleteWidgets", "GetWidget"},
 			wantMatch:  true,
-			wantSubstr: "bulk/purge data-plane RPCs [BulkCreateWidgets]",
+			wantSubstr: "bulk/purge data-plane RPCs [BatchCreateWidgets BatchUpdateWidgets BatchDeleteWidgets] on \"widgets\" without single-resource Create/Update/Delete",
+		},
+		{
+			name:       "bulk-only collection with Purge and Get",
+			methods:    []string{"PurgeWidgets", "GetWidget"},
+			wantMatch:  true,
+			wantSubstr: "bulk/purge data-plane RPCs [PurgeWidgets] on \"widgets\" without single-resource Create/Update/Delete",
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -461,4 +566,335 @@ func writeWidgetServiceProtoWithMethods(t *testing.T, dir, pattern string, metho
 	path := filepath.Join(dir, "widget_service.pb")
 	writeFile(t, path, string(b))
 	return path
+}
+
+func checkResourceTypeNonDeclarative(t *testing.T, filename, pkg, msgName, resType, pattern string) (string, bool) {
+	t.Helper()
+	str := descriptorpb.FieldDescriptorProto_TYPE_STRING.Enum()
+	msgOpts := &descriptorpb.MessageOptions{}
+	proto.SetExtension(msgOpts, annotations.E_Resource, &annotations.ResourceDescriptor{
+		Type:    resType,
+		Pattern: []string{pattern},
+	})
+	fds := &descriptorpb.FileDescriptorSet{File: []*descriptorpb.FileDescriptorProto{{
+		Name:    proto.String(filename),
+		Package: proto.String(pkg),
+		Syntax:  proto.String("proto3"),
+		MessageType: []*descriptorpb.DescriptorProto{{
+			Name:    proto.String(msgName),
+			Options: msgOpts,
+			Field: []*descriptorpb.FieldDescriptorProto{
+				{Name: proto.String("name"), Number: proto.Int32(1), Type: str},
+			},
+		}},
+	}}}
+	b, err := proto.Marshal(fds)
+	if err != nil {
+		t.Fatalf("marshalling descriptor set: %v", err)
+	}
+	path := filepath.Join(t.TempDir(), msgName+".pb")
+	writeFile(t, path, string(b))
+	api, err := protoapi.LoadProto(path, "")
+	if err != nil {
+		t.Fatalf("LoadProto(%s): %v", resType, err)
+	}
+	d, err := api.Files().FindDescriptorByName(protoreflect.FullName(pkg + "." + msgName))
+	if err != nil {
+		t.Fatalf("FindDescriptorByName(%s): %v", msgName, err)
+	}
+	return nonDeclarativeResourceReason(api, d.(protoreflect.MessageDescriptor))
+}
+
+func TestNonDeclarativeDataPlaneResourceTypes(t *testing.T) {
+	reason, got := checkResourceTypeNonDeclarative(
+		t,
+		"google/cloud/bigquery/storage/v1/stream.proto",
+		"google.cloud.bigquery.storage.v1",
+		"WriteStream",
+		"bigquerystorage.googleapis.com/WriteStream",
+		"projects/{project}/datasets/{dataset}/tables/{table}/streams/{stream}",
+	)
+	if !got || !strings.Contains(reason, "data-plane stream") {
+		t.Fatalf("WriteStream: got (%q, %v), want match containing 'data-plane stream'", reason, got)
+	}
+
+	if reason, got := checkResourceTypeNonDeclarative(
+		t,
+		"google/cloud/datastream/v1/datastream_resources.proto",
+		"google.cloud.datastream.v1",
+		"Stream",
+		"datastream.googleapis.com/Stream",
+		"projects/{project}/locations/{location}/streams/{stream}",
+	); got {
+		t.Fatalf("datastream.googleapis.com/Stream unexpectedly flagged: %q", reason)
+	}
+
+	if reason, got := checkResourceTypeNonDeclarative(
+		t,
+		"google/devtools/artifactregistry/v1/file.proto",
+		"google.devtools.artifactregistry.v1",
+		"File",
+		"artifactregistry.googleapis.com/File",
+		"projects/{project}/locations/{location}/repositories/{repository}/files/{file}",
+	); !got || !strings.Contains(reason, "data-plane artifact file") {
+		t.Fatalf("artifactregistry.googleapis.com/File: got (%q, %v), want match containing 'data-plane artifact file'", reason, got)
+	}
+
+	if reason, got := checkResourceTypeNonDeclarative(
+		t,
+		"google/devtools/artifactregistry/v1/package.proto",
+		"google.devtools.artifactregistry.v1",
+		"Package",
+		"artifactregistry.googleapis.com/Package",
+		"projects/{project}/locations/{location}/repositories/{repository}/packages/{package}",
+	); !got || !strings.Contains(reason, "data-plane artifact package") {
+		t.Fatalf("artifactregistry.googleapis.com/Package: got (%q, %v), want match containing 'data-plane artifact package'", reason, got)
+	}
+
+	if reason, got := checkResourceTypeNonDeclarative(
+		t,
+		"google/cloud/commerce/consumer/procurement/v1/order.proto",
+		"google.cloud.commerce.consumer.procurement.v1",
+		"Order",
+		"cloudcommerceconsumerprocurement.googleapis.com/Order",
+		"billingAccounts/{billing_account}/orders/{order}",
+	); !got || !strings.Contains(reason, "commercial marketplace order") {
+		t.Fatalf("cloudcommerceconsumerprocurement.googleapis.com/Order: got (%q, %v), want match containing 'commercial marketplace order'", reason, got)
+	}
+
+	if reason, got := checkResourceTypeNonDeclarative(
+		t,
+		"google/cloud/translation/v3/adaptive_mt.proto",
+		"google.cloud.translation.v3",
+		"AdaptiveMtFile",
+		"translate.googleapis.com/AdaptiveMtFile",
+		"projects/{project}/locations/{location}/adaptiveMtDatasets/{dataset}/adaptiveMtFiles/{file}",
+	); !got || !strings.Contains(reason, "data-plane training file") {
+		t.Fatalf("translate.googleapis.com/AdaptiveMtFile: got (%q, %v), want match containing 'data-plane training file'", reason, got)
+	}
+
+	if reason, got := checkResourceTypeNonDeclarative(
+		t,
+		"google/cloud/retail/v2/generative_question.proto",
+		"google.cloud.retail.v2",
+		"GenerativeQuestionConfig",
+		"retail.googleapis.com/GenerativeQuestionConfig",
+		"projects/{project}/locations/{location}/catalogs/{catalog}/generativeQuestions/{question}",
+	); !got || !strings.Contains(reason, "data-plane catalog facet question") {
+		t.Fatalf("retail.googleapis.com/GenerativeQuestionConfig: got (%q, %v), want match containing 'data-plane catalog facet question'", reason, got)
+	}
+
+	if reason, got := checkResourceTypeNonDeclarative(
+		t,
+		"google/cloud/dialogflow/v2/answer_record.proto",
+		"google.cloud.dialogflow.v2",
+		"AnswerRecord",
+		"dialogflow.googleapis.com/AnswerRecord",
+		"projects/{project}/locations/{location}/answerRecords/{answer_record}",
+	); !got || !strings.Contains(reason, "data-plane feedback record") {
+		t.Fatalf("dialogflow.googleapis.com/AnswerRecord: got (%q, %v), want match containing 'data-plane feedback record'", reason, got)
+	}
+
+	if reason, got := checkResourceTypeNonDeclarative(
+		t,
+		"google/cloud/talent/v4/job.proto",
+		"google.cloud.talent.v4",
+		"Job",
+		"jobs.googleapis.com/Job",
+		"projects/{project}/tenants/{tenant}/jobs/{job}",
+	); !got || !strings.Contains(reason, "data-plane job posting") {
+		t.Fatalf("jobs.googleapis.com/Job: got (%q, %v), want match containing 'data-plane job posting'", reason, got)
+	}
+
+	if reason, got := checkResourceTypeNonDeclarative(
+		t,
+		"google/cloud/migrationcenter/v1/migrationcenter.proto",
+		"google.cloud.migrationcenter.v1",
+		"Asset",
+		"migrationcenter.googleapis.com/Asset",
+		"projects/{project}/locations/{location}/assets/{asset}",
+	); !got || !strings.Contains(reason, "data-plane discovered asset inventory") {
+		t.Fatalf("migrationcenter.googleapis.com/Asset: got (%q, %v), want match containing 'data-plane discovered asset inventory'", reason, got)
+	}
+
+	if reason, got := checkResourceTypeNonDeclarative(
+		t,
+		"google/cloud/vectorsearch/v1/data_object.proto",
+		"google.cloud.vectorsearch.v1",
+		"DataObject",
+		"vectorsearch.googleapis.com/DataObject",
+		"projects/{project}/locations/{location}/collections/{collection}/dataObjects/{dataObject}",
+	); !got || !strings.Contains(reason, "data-plane record") {
+		t.Fatalf("vectorsearch.googleapis.com/DataObject: got (%q, %v), want match containing 'data-plane record'", reason, got)
+	}
+
+	if reason, got := checkResourceTypeNonDeclarative(
+		t,
+		"google/devtools/cloudprofiler/v2/profiler.proto",
+		"google.devtools.cloudprofiler.v2",
+		"Profile",
+		"cloudprofiler.googleapis.com/Profile",
+		"projects/{project}/profiles/{profile}",
+	); !got || !strings.Contains(reason, "data-plane cumulative records") {
+		t.Fatalf("cloudprofiler.googleapis.com/Profile: got (%q, %v), want match containing 'data-plane cumulative records'", reason, got)
+	}
+
+	if reason, got := checkResourceTypeNonDeclarative(
+		t,
+		"google/cloud/securitycenter/v2/finding.proto",
+		"google.cloud.securitycenter.v2",
+		"Finding",
+		"securitycenter.googleapis.com/Finding",
+		"organizations/{organization}/sources/{source}/findings/{finding}",
+	); !got || !strings.Contains(reason, "data-plane cumulative records") {
+		t.Fatalf("securitycenter.googleapis.com/Finding: got (%q, %v), want match containing 'data-plane cumulative records'", reason, got)
+	}
+
+	if reason, got := checkResourceTypeNonDeclarative(
+		t,
+		"google/cloud/agentregistry/v1/skill.proto",
+		"google.cloud.agentregistry.v1",
+		"SkillRevision",
+		"agentregistry.googleapis.com/SkillRevision",
+		"projects/{project}/locations/{location}/skills/{skill}/revisions/{revision}",
+	); !got || !strings.Contains(reason, "data-plane skill archive revision") {
+		t.Fatalf("agentregistry.googleapis.com/SkillRevision: got (%q, %v), want match containing 'data-plane skill archive revision'", reason, got)
+	}
+
+	if reason, got := checkResourceTypeNonDeclarative(
+		t,
+		"google/cloud/dataform/v1/dataform.proto",
+		"google.cloud.dataform.v1",
+		"CompilationResult",
+		"dataform.googleapis.com/CompilationResult",
+		"projects/{project}/locations/{location}/repositories/{repository}/compilationResults/{compilation_result}",
+	); !got || !strings.Contains(reason, "data-plane compilation output") {
+		t.Fatalf("dataform.googleapis.com/CompilationResult: got (%q, %v), want match containing 'data-plane compilation output'", reason, got)
+	}
+
+	if reason, got := checkResourceTypeNonDeclarative(
+		t,
+		"google/cloud/security/privateca/v1/resources.proto",
+		"google.cloud.security.privateca.v1",
+		"CertificateRevocationList",
+		"privateca.googleapis.com/CertificateRevocationList",
+		"projects/{project}/locations/{location}/caPools/{ca_pool}/certificateAuthorities/{certificate_authority}/certificateRevocationLists/{certificate_revocation_list}",
+	); !got || !strings.Contains(reason, "CA-generated certificate revocation artifact") {
+		t.Fatalf("privateca.googleapis.com/CertificateRevocationList: got (%q, %v), want match containing 'CA-generated certificate revocation artifact'", reason, got)
+	}
+}
+
+func TestNonDeclarativeEphemeralResourceTypes(t *testing.T) {
+	reason, got := checkResourceTypeNonDeclarative(
+		t,
+		"google/cloud/video/transcoder/v1/resources.proto",
+		"google.cloud.video.transcoder.v1",
+		"Job",
+		"transcoder.googleapis.com/Job",
+		"projects/{project}/locations/{location}/jobs/{job}",
+	)
+	if !got || !strings.Contains(reason, "ephemeral execution") {
+		t.Fatalf("transcoder.googleapis.com/Job: got (%q, %v), want match containing 'ephemeral execution'", reason, got)
+	}
+
+	if reason, got := checkResourceTypeNonDeclarative(
+		t,
+		"google/cloud/run/v2/job.proto",
+		"google.cloud.run.v2",
+		"Job",
+		"run.googleapis.com/Job",
+		"projects/{project}/locations/{location}/jobs/{job}",
+	); got {
+		t.Fatalf("run.googleapis.com/Job unexpectedly flagged: %q", reason)
+	}
+
+	if reason, got := checkResourceTypeNonDeclarative(
+		t,
+		"google/cloud/tasks/v2/task.proto",
+		"google.cloud.tasks.v2",
+		"Task",
+		"cloudtasks.googleapis.com/Task",
+		"projects/{project}/locations/{location}/queues/{queue}/tasks/{task}",
+	); !got || !strings.Contains(reason, "ephemeral queued task") {
+		t.Fatalf("cloudtasks.googleapis.com/Task: got (%q, %v), want match containing 'ephemeral queued task'", reason, got)
+	}
+
+	if reason, got := checkResourceTypeNonDeclarative(
+		t,
+		"google/cloud/dataplex/v1/tasks.proto",
+		"google.cloud.dataplex.v1",
+		"Task",
+		"dataplex.googleapis.com/Task",
+		"projects/{project}/locations/{location}/lakes/{lake}/tasks/{task}",
+	); got {
+		t.Fatalf("dataplex.googleapis.com/Task unexpectedly flagged: %q", reason)
+	}
+
+	if reason, got := checkResourceTypeNonDeclarative(
+		t,
+		"google/cloud/cloudsecuritycompliance/v1/audit.proto",
+		"google.cloud.cloudsecuritycompliance.v1",
+		"FrameworkAudit",
+		"cloudsecuritycompliance.googleapis.com/FrameworkAudit",
+		"organizations/{organization}/locations/{location}/frameworkAudits/{framework_audit}",
+	); !got || !strings.Contains(reason, "one-shot audit execution") {
+		t.Fatalf("cloudsecuritycompliance.googleapis.com/FrameworkAudit: got (%q, %v), want match containing 'one-shot audit execution'", reason, got)
+	}
+
+	if reason, got := checkResourceTypeNonDeclarative(
+		t,
+		"google/cloud/dialogflow/v2/conversation_model.proto",
+		"google.cloud.dialogflow.v2",
+		"ConversationModelEvaluation",
+		"dialogflow.googleapis.com/ConversationModelEvaluation",
+		"projects/{project}/locations/{location}/conversationModels/{conversation_model}/evaluations/{evaluation}",
+	); !got || !strings.Contains(reason, "one-shot ML evaluation run") {
+		t.Fatalf("dialogflow.googleapis.com/ConversationModelEvaluation: got (%q, %v), want match containing 'one-shot ML evaluation run'", reason, got)
+	}
+
+	if reason, got := checkResourceTypeNonDeclarative(
+		t,
+		"google/cloud/compute/v1/compute.proto",
+		"google.cloud.compute.v1",
+		"InstanceGroupManagerResizeRequest",
+		"compute.googleapis.com/InstanceGroupManagerResizeRequest",
+		"projects/{project}/zones/{zone}/instanceGroupManagers/{instance_group_manager}/resizeRequests/{resize_request}",
+	); !got || !strings.Contains(reason, "one-shot queued VM resize execution") {
+		t.Fatalf("compute.googleapis.com/InstanceGroupManagerResizeRequest: got (%q, %v), want match containing 'one-shot queued VM resize execution'", reason, got)
+	}
+}
+
+func TestNonDeclarativeCrossResourceSideEffectsResourceTypes(t *testing.T) {
+	if reason, got := checkResourceTypeNonDeclarative(
+		t,
+		"google/cloud/backupdr/v1/autoprotectionpolicybinding.proto",
+		"google.cloud.backupdr.v1",
+		"AutoProtectionPolicyBinding",
+		"backupdr.googleapis.com/AutoProtectionPolicyBinding",
+		"projects/{project}/locations/{location}/autoProtectionPolicies/{auto_protection_policy}/bindings/{binding}",
+	); !got || !strings.Contains(reason, "cross-resource protection workflow") {
+		t.Fatalf("backupdr.googleapis.com/AutoProtectionPolicyBinding: got (%q, %v), want match containing 'cross-resource protection workflow'", reason, got)
+	}
+
+	if reason, got := checkResourceTypeNonDeclarative(
+		t,
+		"google/cloud/kms/v1/hsm_management.proto",
+		"google.cloud.kms.v1",
+		"SingleTenantHsmInstance",
+		"cloudkms.googleapis.com/SingleTenantHsmInstance",
+		"projects/{project}/locations/{location}/singleTenantHsmInstances/{single_tenant_hsm_instance}",
+	); !got || !strings.Contains(reason, "cross-resource quorum workflow") {
+		t.Fatalf("cloudkms.googleapis.com/SingleTenantHsmInstance: got (%q, %v), want match containing 'cross-resource quorum workflow'", reason, got)
+	}
+
+	if reason, got := checkResourceTypeNonDeclarative(
+		t,
+		"google/cloud/kms/v1/hsm_management.proto",
+		"google.cloud.kms.v1",
+		"SingleTenantHsmInstanceProposal",
+		"cloudkms.googleapis.com/SingleTenantHsmInstanceProposal",
+		"projects/{project}/locations/{location}/singleTenantHsmInstances/{single_tenant_hsm_instance}/proposals/{proposal}",
+	); !got || !strings.Contains(reason, "cross-resource quorum action proposal") {
+		t.Fatalf("cloudkms.googleapis.com/SingleTenantHsmInstanceProposal: got (%q, %v), want match containing 'cross-resource quorum action proposal'", reason, got)
+	}
 }
