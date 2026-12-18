@@ -176,6 +176,11 @@ func (in *FirestoreDatabaseSpec) DeepCopyInto(out *FirestoreDatabaseSpec) {
 		*out = new(string)
 		**out = **in
 	}
+	if in.AppEngineIntegrationMode != nil {
+		in, out := &in.AppEngineIntegrationMode, &out.AppEngineIntegrationMode
+		*out = new(string)
+		**out = **in
+	}
 	if in.Type != nil {
 		in, out := &in.Type, &out.Type
 		*out = new(string)

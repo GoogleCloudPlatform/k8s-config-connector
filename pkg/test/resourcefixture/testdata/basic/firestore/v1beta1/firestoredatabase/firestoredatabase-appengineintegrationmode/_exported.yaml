@@ -1,0 +1,13 @@
+apiVersion: firestore.cnrm.cloud.google.com/v1beta1
+kind: FirestoreDatabase
+metadata:
+  name: firestoredatabase-aeim-${uniqueId}
+spec:
+  appEngineIntegrationMode: DISABLED
+  concurrencyMode: PESSIMISTIC
+  deleteProtectionState: DELETE_PROTECTION_DISABLED
+  locationID: us-west2
+  pointInTimeRecoveryEnablement: POINT_IN_TIME_RECOVERY_DISABLED
+  projectRef:
+    external: projects/${projectId}
+  type: FIRESTORE_NATIVE

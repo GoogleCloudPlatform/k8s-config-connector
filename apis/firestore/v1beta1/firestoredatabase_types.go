@@ -47,6 +47,10 @@ type FirestoreDatabaseSpec struct {
 	// +kcc:proto:field=google.firestore.admin.v1.Database.delete_protection_state
 	DeleteProtectionState *string `json:"deleteProtectionState,omitempty"`
 
+	// The App Engine integration mode to use for this database.
+	// +kcc:proto:field=google.firestore.admin.v1.Database.app_engine_integration_mode
+	AppEngineIntegrationMode *string `json:"appEngineIntegrationMode,omitempty"`
+
 	// The type of the database. See
 	// https://cloud.google.com/datastore/docs/firestore-or-datastore for
 	// information about how to choose.
@@ -61,10 +65,6 @@ type FirestoreDatabaseSpec struct {
 	// // Whether to enable the PITR feature on this database.
 	// // +kcc:proto:field=google.firestore.admin.v1.Database.point_in_time_recovery_enablement
 	// PointInTimeRecoveryEnablement *string `json:"pointInTimeRecoveryEnablement,omitempty"`
-
-	// // The App Engine integration mode to use for this database.
-	// // +kcc:proto:field=google.firestore.admin.v1.Database.app_engine_integration_mode
-	// AppEngineIntegrationMode *string `json:"appEngineIntegrationMode,omitempty"`
 
 	// // Optional. Presence indicates CMEK is enabled for this database.
 	// // +kcc:proto:field=google.firestore.admin.v1.Database.cmek_config

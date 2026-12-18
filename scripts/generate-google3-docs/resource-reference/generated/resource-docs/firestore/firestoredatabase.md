@@ -56,6 +56,7 @@ title: "FirestoreDatabase"
 ### Spec
 #### Schema
 ```yaml
+appEngineIntegrationMode: string
 concurrencyMode: string
 deleteProtectionState: string
 locationID: string
@@ -76,6 +77,16 @@ type: string
     </tr>
 </thead>
 <tbody>
+    <tr>
+        <td>
+            <p><code>appEngineIntegrationMode</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>The App Engine integration mode to use for this database.</p>
+        </td>
+    </tr>
     <tr>
         <td>
             <p><code>concurrencyMode</code></p>

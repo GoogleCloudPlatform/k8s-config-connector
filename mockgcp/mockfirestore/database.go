@@ -121,12 +121,14 @@ func (s *firestoreAdminServer) UpdateDatabase(ctx context.Context, req *pb.Updat
 
 	for _, path := range req.GetUpdateMask().GetPaths() {
 		switch path {
-		case "deleteProtectionState":
+		case "deleteProtectionState", "delete_protection_state":
 			obj.DeleteProtectionState = req.GetDatabase().GetDeleteProtectionState()
-		case "concurrencyMode":
+		case "concurrencyMode", "concurrency_mode":
 			obj.ConcurrencyMode = req.GetDatabase().GetConcurrencyMode()
-		case "pointInTimeRecoveryEnablement":
+		case "pointInTimeRecoveryEnablement", "point_in_time_recovery_enablement":
 			obj.PointInTimeRecoveryEnablement = req.GetDatabase().GetPointInTimeRecoveryEnablement()
+		case "appEngineIntegrationMode", "app_engine_integration_mode":
+			obj.AppEngineIntegrationMode = req.GetDatabase().GetAppEngineIntegrationMode()
 		case "name":
 			// Not updatable
 			if req.GetDatabase().GetName() != obj.Name {

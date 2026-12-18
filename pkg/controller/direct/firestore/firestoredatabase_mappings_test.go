@@ -72,3 +72,25 @@ func TestFirestoreDatabaseTypeMapping(t *testing.T) {
 		t.Errorf("database type mapped from proto as %v, want %q", spec.Type, databaseType)
 	}
 }
+
+func TestFirestoreDatabaseAppEngineIntegrationModeMapping(t *testing.T) {
+	appEngineIntegrationMode := "DISABLED"
+	mapCtx := &direct.MapContext{}
+
+	proto := FirestoreDatabaseSpec_v1beta1_ToProto(mapCtx, &krm.FirestoreDatabaseSpec{AppEngineIntegrationMode: &appEngineIntegrationMode})
+	if err := mapCtx.Err(); err != nil {
+		t.Fatalf("mapping FirestoreDatabase spec to proto: %v", err)
+	}
+	if got, want := proto.GetAppEngineIntegrationMode(), pb.Database_DISABLED; got != want {
+		t.Errorf("appEngineIntegrationMode mapped to proto as %v, want %v", got, want)
+	}
+
+	mapCtx = &direct.MapContext{}
+	spec := FirestoreDatabaseSpec_v1beta1_FromProto(mapCtx, &pb.Database{AppEngineIntegrationMode: pb.Database_DISABLED})
+	if err := mapCtx.Err(); err != nil {
+		t.Fatalf("mapping FirestoreDatabase proto to spec: %v", err)
+	}
+	if spec.AppEngineIntegrationMode == nil || *spec.AppEngineIntegrationMode != appEngineIntegrationMode {
+		t.Errorf("appEngineIntegrationMode mapped from proto as %v, want %q", spec.AppEngineIntegrationMode, appEngineIntegrationMode)
+	}
+}
