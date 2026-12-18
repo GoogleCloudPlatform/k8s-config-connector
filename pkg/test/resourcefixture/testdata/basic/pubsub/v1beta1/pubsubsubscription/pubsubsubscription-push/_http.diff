@@ -1,44 +1,68 @@
-239c239
+172,194d171
+< 200 OK
+< Content-Type: application/json; charset=UTF-8
+< Server: ESF
+< Vary: Origin
+< Vary: X-Origin
+< Vary: Referer
+< X-Content-Type-Options: nosniff
+< X-Frame-Options: SAMEORIGIN
+< X-Xss-Protection: 0
+< 
+< {
+<   "email": "gsa-2-${uniqueId}@${projectId}.iam.gserviceaccount.com",
+<   "etag": "abcdef0123A=",
+<   "name": "projects/${projectId}/serviceAccounts/gsa-2-${uniqueId}@${projectId}.iam.gserviceaccount.com",
+<   "oauth2ClientId": "888888888888888888888",
+<   "projectId": "${projectId}",
+<   "uniqueId": "111111111111111111111"
+< }
+< 
+< ---
+< 
+< GET https://iam.googleapis.com/v1/projects/${projectId}/serviceAccounts/gsa-2-${uniqueId}@${projectId}.iam.gserviceaccount.com?alt=json&prettyPrint=false
+< 
+379c356
 < GET https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?alt=json
 ---
 > GET https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-262c262
+402c379
 < PUT https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?alt=json
 ---
 > PUT https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-280a281
+420a398
 >   "name": "projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}",
-281a283,285
+421a400,402
 >     "attributes": {
 >       "x-goog-version": "v1"
 >     },
-344c348
+484c465
 <   "state": "ACTIVE",
 ---
 >   "state": 1,
-350c354
+490c471
 < GET https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?alt=json
 ---
 > GET https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-373c377
+513c494
 < GET https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?alt=json
 ---
 > GET https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-418c422
+558c539
 <   "state": "ACTIVE",
 ---
 >   "state": 1,
-424c428
+565c546
 < PATCH https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?alt=json&updateMask=pushConfig%2CackDeadlineSeconds%2CmessageRetentionDuration%2CretainAckedMessages%2CexpirationPolicy%2CdeadLetterPolicy%2CretryPolicy
 ---
 > PATCH https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-433a438
+574a556
 >     "enableMessageOrdering": true,
-436a442
+577a560
 >     "filter": "attributes.type = \"key\"",
-441a448
+582a566
 >     "name": "projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}",
-444,447c451,452
+585,588c569,570
 <         "new-attr": "new-val"
 <       },
 <       "noWrapper": {
@@ -46,9 +70,9 @@
 ---
 >         "new-attr": "new-val",
 >         "x-goog-version": "v1beta2"
-448a454
+589a572
 >       "noWrapper": {},
-458,459c464,467
+599,600c582,585
 <     }
 <   }
 ---
@@ -56,23 +80,25 @@
 >     "topic": "projects/${projectId}/topics/pubsubtopic-${uniqueId}"
 >   },
 >   "updateMask": "ackDeadlineSeconds,deadLetterPolicy,expirationPolicy,messageRetentionDuration,pushConfig,retainAckedMessages,retryPolicy"
-492c500
+633c618
 <       "x-goog-version": "v1"
 ---
 >       "x-goog-version": "v1beta2"
-505c513
+646c631
 <   "state": "ACTIVE",
 ---
 >   "state": 1,
-511c519
+652c637,638
 < GET https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?alt=json
 ---
+> # Phase: DELETE
 > GET https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-553c561
+694c680
 <   "state": "ACTIVE",
 ---
 >   "state": 1,
-559c567
+700,701c686
+< # Phase: DELETE
 < DELETE https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?alt=json
 ---
 > DELETE https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
