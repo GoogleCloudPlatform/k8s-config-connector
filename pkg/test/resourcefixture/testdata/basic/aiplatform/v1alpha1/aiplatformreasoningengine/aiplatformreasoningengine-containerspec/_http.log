@@ -1,0 +1,214 @@
+# Phase: CREATE
+GRPC /google.cloud.aiplatform.v1.ReasoningEngineService/CreateReasoningEngine
+
+{
+  "parent": "projects/${projectId}/locations/us-central1",
+  "reasoningEngine": {
+    "description": "Reasoning Engine containerSpec test",
+    "displayName": "reasoningengine-cs-${uniqueId}",
+    "spec": {
+      "containerSpec": {
+        "imageUri": "us-docker.pkg.dev/cloudrun/container/hello"
+      }
+    }
+  }
+}
+
+OK
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.aiplatform.v1.CreateReasoningEngineOperationMetadata",
+    "genericMetadata": {
+      "createTime": "2024-04-01T12:34:56.123456Z",
+      "updateTime": "2024-04-01T12:34:56.123456Z"
+    }
+  },
+  "name": "projects/${projectNumber}/locations/us-central1/reasoningEngines/${reasoningEngineID}/operations/${operationID}"
+}
+
+---
+
+GRPC /google.longrunning.Operations/GetOperation
+
+{
+  "name": "projects/${projectNumber}/locations/us-central1/reasoningEngines/${reasoningEngineID}/operations/${operationID}"
+}
+
+OK
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.aiplatform.v1.CreateReasoningEngineOperationMetadata",
+    "genericMetadata": {
+      "createTime": "2024-04-01T12:34:56.123456Z",
+      "updateTime": "2024-04-01T12:34:56.123456Z"
+    }
+  },
+  "name": "projects/${projectNumber}/locations/us-central1/reasoningEngines/${reasoningEngineID}/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.cloud.aiplatform.v1.ReasoningEngine",
+    "description": "Reasoning Engine containerSpec test",
+    "displayName": "reasoningengine-cs-${uniqueId}",
+    "name": "projects/${projectNumber}/locations/us-central1/reasoningEngines/${reasoningEngineID}",
+    "spec": {
+      "containerSpec": {
+        "imageUri": "us-docker.pkg.dev/cloudrun/container/hello"
+      },
+      "deploymentSpec": {
+        "env": [
+          {
+            "name": "GOOGLE_CLOUD_AGENT_ENGINE_ENABLE_TELEMETRY",
+            "value": "true"
+          }
+        ]
+      }
+    }
+  }
+}
+
+---
+
+GRPC /google.cloud.aiplatform.v1.ReasoningEngineService/GetReasoningEngine
+
+{
+  "name": "projects/${projectId}/locations/us-central1/reasoningEngines/${reasoningEngineID}"
+}
+
+OK
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "description": "Reasoning Engine containerSpec test",
+  "displayName": "reasoningengine-cs-${uniqueId}",
+  "name": "projects/${projectId}/locations/us-central1/reasoningEngines/${reasoningEngineID}",
+  "spec": {
+    "containerSpec": {
+      "imageUri": "us-docker.pkg.dev/cloudrun/container/hello"
+    },
+    "deploymentSpec": {
+      "env": [
+        {
+          "name": "GOOGLE_CLOUD_AGENT_ENGINE_ENABLE_TELEMETRY",
+          "value": "true"
+        }
+      ]
+    }
+  },
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+# Phase: UPDATE
+GRPC /google.cloud.aiplatform.v1.ReasoningEngineService/UpdateReasoningEngine
+
+{
+  "reasoningEngine": {
+    "description": "Updated Reasoning Engine containerSpec test",
+    "displayName": "reasoningengine-cs-updated-${uniqueId}",
+    "name": "projects/${projectId}/locations/us-central1/reasoningEngines/${reasoningEngineID}",
+    "spec": {
+      "containerSpec": {
+        "imageUri": "us-docker.pkg.dev/cloudrun/container/hello:latest"
+      }
+    }
+  },
+  "updateMask": "description,displayName,spec"
+}
+
+OK
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.aiplatform.v1.UpdateReasoningEngineOperationMetadata",
+    "genericMetadata": {
+      "createTime": "2024-04-01T12:34:56.123456Z",
+      "updateTime": "2024-04-01T12:34:56.123456Z"
+    }
+  },
+  "name": "projects/${projectNumber}/locations/us-central1/reasoningEngines/${reasoningEngineID}/operations/${operationID}"
+}
+
+---
+
+GRPC /google.longrunning.Operations/GetOperation
+
+{
+  "name": "projects/${projectNumber}/locations/us-central1/reasoningEngines/${reasoningEngineID}/operations/${operationID}"
+}
+
+OK
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.aiplatform.v1.UpdateReasoningEngineOperationMetadata",
+    "genericMetadata": {
+      "createTime": "2024-04-01T12:34:56.123456Z",
+      "updateTime": "2024-04-01T12:34:56.123456Z"
+    }
+  },
+  "name": "projects/${projectNumber}/locations/us-central1/reasoningEngines/${reasoningEngineID}/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.cloud.aiplatform.v1.ReasoningEngine",
+    "description": "Updated Reasoning Engine containerSpec test",
+    "displayName": "reasoningengine-cs-updated-${uniqueId}",
+    "name": "projects/${projectNumber}/locations/us-central1/reasoningEngines/${reasoningEngineID}",
+    "spec": {
+      "containerSpec": {
+        "imageUri": "us-docker.pkg.dev/cloudrun/container/hello:latest"
+      }
+    }
+  }
+}
+
+---
+
+GRPC /google.cloud.aiplatform.v1.ReasoningEngineService/GetReasoningEngine
+
+{
+  "name": "projects/${projectId}/locations/us-central1/reasoningEngines/${reasoningEngineID}"
+}
+
+OK
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "description": "Updated Reasoning Engine containerSpec test",
+  "displayName": "reasoningengine-cs-updated-${uniqueId}",
+  "name": "projects/${projectId}/locations/us-central1/reasoningEngines/${reasoningEngineID}",
+  "spec": {
+    "containerSpec": {
+      "imageUri": "us-docker.pkg.dev/cloudrun/container/hello:latest"
+    }
+  },
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+# Phase: DELETE
+GRPC /google.cloud.aiplatform.v1.ReasoningEngineService/DeleteReasoningEngine
+
+{
+  "name": "projects/${projectId}/locations/us-central1/reasoningEngines/${reasoningEngineID}"
+}
+
+OK
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.aiplatform.v1.DeleteOperationMetadata",
+    "genericMetadata": {
+      "createTime": "2024-04-01T12:34:56.123456Z",
+      "updateTime": "2024-04-01T12:34:56.123456Z"
+    }
+  },
+  "name": "projects/${projectNumber}/locations/us-central1/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.protobuf.Empty"
+  }
+}
