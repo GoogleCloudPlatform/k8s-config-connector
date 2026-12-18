@@ -1,6 +1,7 @@
+# Phase: CREATE
 POST https://monitoring.googleapis.com/v3/projects/${projectId}/notificationChannels?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 {
   "description": "Sends notifications to indicated webhook URL using HTTP-standard basic authentication. Should be used in conjunction with SSL/TLS to reduce the risk of attackers snooping the credentials.",
@@ -38,7 +39,7 @@ X-Xss-Protection: 0
   "displayName": "monitoringnotificationchannel-${uniqueId}",
   "enabled": true,
   "labels": {
-    "password": "password\n",
+    "password": "*********",
     "url": "http://hooks.example.com/notifications",
     "username": "admin"
   },
@@ -61,7 +62,7 @@ X-Xss-Protection: 0
 
 GET https://monitoring.googleapis.com/v3/projects/${projectId}/notificationChannels/${notificationChannelID}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -81,7 +82,7 @@ X-Xss-Protection: 0
   "displayName": "monitoringnotificationchannel-${uniqueId}",
   "enabled": true,
   "labels": {
-    "password": "password\n",
+    "password": "*********",
     "url": "http://hooks.example.com/notifications",
     "username": "admin"
   },
@@ -102,9 +103,10 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: UPDATE
 PATCH https://monitoring.googleapis.com/v3/projects/${projectId}/notificationChannels/${notificationChannelID}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 {
   "description": "Sends notifications to newly indicated webhook URL using HTTP-standard basic authentication. Should be used in conjunction with SSL/TLS to reduce the risk of attackers snooping the credentials.",
@@ -118,7 +120,6 @@ User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-confi
   "type": "webhook_basicauth",
   "userLabels": {
     "cnrm-test": "true",
-    "key-one": "value-one",
     "key-three": "value-three",
     "key-two": "value-three",
     "managed-by-cnrm": "true"
@@ -143,11 +144,14 @@ X-Xss-Protection: 0
   "displayName": "monitoringnotificationchannel-${uniqueId}",
   "enabled": true,
   "labels": {
-    "password": "password\n",
+    "password": "*********",
     "url": "http://hooks.example.com/notification",
     "username": "user"
   },
   "mutationRecords": [
+    {
+      "mutateTime": "2024-04-01T12:34:56.123456Z"
+    },
     {
       "mutateTime": "2024-04-01T12:34:56.123456Z"
     }
@@ -156,7 +160,6 @@ X-Xss-Protection: 0
   "type": "webhook_basicauth",
   "userLabels": {
     "cnrm-test": "true",
-    "key-one": "value-one",
     "key-three": "value-three",
     "key-two": "value-three",
     "managed-by-cnrm": "true"
@@ -167,7 +170,7 @@ X-Xss-Protection: 0
 
 GET https://monitoring.googleapis.com/v3/projects/${projectId}/notificationChannels/${notificationChannelID}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -187,11 +190,14 @@ X-Xss-Protection: 0
   "displayName": "monitoringnotificationchannel-${uniqueId}",
   "enabled": true,
   "labels": {
-    "password": "password\n",
+    "password": "*********",
     "url": "http://hooks.example.com/notification",
     "username": "user"
   },
   "mutationRecords": [
+    {
+      "mutateTime": "2024-04-01T12:34:56.123456Z"
+    },
     {
       "mutateTime": "2024-04-01T12:34:56.123456Z"
     }
@@ -200,7 +206,6 @@ X-Xss-Protection: 0
   "type": "webhook_basicauth",
   "userLabels": {
     "cnrm-test": "true",
-    "key-one": "value-one",
     "key-three": "value-three",
     "key-two": "value-three",
     "managed-by-cnrm": "true"
@@ -209,9 +214,10 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: DELETE
 DELETE https://monitoring.googleapis.com/v3/projects/${projectId}/notificationChannels/${notificationChannelID}?alt=json&force=false
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8
