@@ -276,6 +276,14 @@
     {
       "pattern": "^compute\\.googleapis\\.com/NotificationEndpoint$",
       "reason": "HealthCheck as a Service (HCaaS) is restricted behind special allowlisting with no expected external KCC usage"
+    },
+    {
+      "pattern": "^aiplatform\\.googleapis\\.com/SpecialistPool$",
+      "reason": "Underlying Google Cloud Data Labeling service is permanently shut down"
+    },
+    {
+      "pattern": "^bigtableadmin\\.googleapis\\.com/Snapshot$",
+      "reason": "Private alpha API returning Unimplemented on public projects; superseded by BigtableBackup"
     }
   ]
 }

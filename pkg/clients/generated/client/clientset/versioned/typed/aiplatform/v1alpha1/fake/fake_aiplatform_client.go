@@ -39,10 +39,6 @@ func (c *FakeAiplatformV1alpha1) AIPlatformSchedules(namespace string) v1alpha1.
 	return newFakeAIPlatformSchedules(c, namespace)
 }
 
-func (c *FakeAiplatformV1alpha1) AIPlatformSpecialistPools(namespace string) v1alpha1.AIPlatformSpecialistPoolInterface {
-	return newFakeAIPlatformSpecialistPools(c, namespace)
-}
-
 func (c *FakeAiplatformV1alpha1) VertexAIFeatureOnlineStores(namespace string) v1alpha1.VertexAIFeatureOnlineStoreInterface {
 	return newFakeVertexAIFeatureOnlineStores(c, namespace)
 }

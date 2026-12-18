@@ -20,7 +20,6 @@
 // proto.service: google.cloud.aiplatform.v1
 // proto.service: google.cloud.aiplatform.v1beta1
 // resource: AIPlatformPersistentResource:PersistentResource
-// resource: AIPlatformSpecialistPool:SpecialistPool
 // resource: AIPlatformModel:Model
 // resource: VertexAIFeatureOnlineStore:FeatureOnlineStore
 // resource: VertexAITuningJob:TuningJob

@@ -77,12 +77,6 @@ var (
 		Kind:    reflect.TypeOf(AIPlatformSchedule{}).Name(),
 	}
 
-	AIPlatformSpecialistPoolGVK = schema.GroupVersionKind{
-		Group:   SchemeGroupVersion.Group,
-		Version: SchemeGroupVersion.Version,
-		Kind:    reflect.TypeOf(AIPlatformSpecialistPool{}).Name(),
-	}
-
 	VertexAIStudyGVK = schema.GroupVersionKind{
 		Group:   SchemeGroupVersion.Group,
 		Version: SchemeGroupVersion.Version,
