@@ -32,6 +32,7 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/types/known/durationpb"
 	"google.golang.org/protobuf/types/known/emptypb"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
@@ -51,7 +52,7 @@ func (s *jobService) GetModelDeploymentMonitoringJob(ctx context.Context, req *p
 
 	result := proto.Clone(obj).(*pb.ModelDeploymentMonitoringJob)
 	result.Name = name.StringWithProjectNumber()
-	populateModelDeploymentMonitoringJobDefaults(result)
+	populateModelDeploymentMonitoringJobDefaults(result, name.Project.ID, name.ModelDeploymentMonitoringJob)
 	return result, nil
 }
 
@@ -73,13 +74,24 @@ func (s *jobService) CreateModelDeploymentMonitoringJob(ctx context.Context, req
 
 	obj := proto.Clone(req.GetModelDeploymentMonitoringJob()).(*pb.ModelDeploymentMonitoringJob)
 	obj.Name = name.StringWithProjectNumber()
-	obj.State = pb.JobState_JOB_STATE_RUNNING
+	if obj.Endpoint != "" {
+		tokens := strings.Split(obj.Endpoint, "/")
+		if len(tokens) == 6 && tokens[0] == "projects" {
+			projectName, err := projects.ParseProjectName(tokens[0] + "/" + tokens[1])
+			if err == nil {
+				if project, err := s.Projects.GetProject(projectName); err == nil {
+					tokens[1] = fmt.Sprintf("%d", project.Number)
+					obj.Endpoint = strings.Join(tokens, "/")
+				}
+			}
+		}
+	}
+	obj.State = pb.JobState_JOB_STATE_PENDING
 	obj.ScheduleState = pb.ModelDeploymentMonitoringJob_OFFLINE
 	obj.CreateTime = timestamppb.New(now)
 	obj.UpdateTime = timestamppb.New(now)
-	obj.NextScheduleTime = timestamppb.New(now.Add(time.Hour))
 
-	populateModelDeploymentMonitoringJobDefaults(obj)
+	populateModelDeploymentMonitoringJobDefaults(obj, name.Project.ID, "")
 
 	if err := s.storage.Create(ctx, fqn, obj); err != nil {
 		return nil, err
@@ -118,7 +130,7 @@ func (s *jobService) UpdateModelDeploymentMonitoringJob(ctx context.Context, req
 	}
 
 	obj.UpdateTime = timestamppb.New(now)
-	populateModelDeploymentMonitoringJobDefaults(obj)
+	populateModelDeploymentMonitoringJobDefaults(obj, name.Project.ID, name.ModelDeploymentMonitoringJob)
 
 	if err := s.storage.Update(ctx, fqn, obj); err != nil {
 		return nil, err
@@ -141,6 +153,15 @@ func (s *jobService) DeleteModelDeploymentMonitoringJob(ctx context.Context, req
 
 	fqn := name.StorageKey()
 	now := time.Now()
+
+	obj := &pb.ModelDeploymentMonitoringJob{}
+	if err := s.storage.Get(ctx, fqn, obj); err != nil {
+		return nil, err
+	}
+
+	if obj.State == pb.JobState_JOB_STATE_RUNNING {
+		return nil, status.Errorf(codes.FailedPrecondition, "The ModelDeploymentMonitoringJob %s cannot be deleted in JOB_STATE_RUNNING state. Please pause the job before deletion.", name.StringWithProjectNumber())
+	}
 
 	deleted := &pb.ModelDeploymentMonitoringJob{}
 	if err := s.storage.Delete(ctx, fqn, deleted); err != nil {
@@ -215,7 +236,16 @@ func (s *jobService) ListModelDeploymentMonitoringJobs(ctx context.Context, req 
 		job := obj.(*pb.ModelDeploymentMonitoringJob)
 		if strings.HasPrefix(job.GetName(), findPrefix) || strings.HasPrefix(job.GetName(), findPrefixID) {
 			result := proto.Clone(job).(*pb.ModelDeploymentMonitoringJob)
-			populateModelDeploymentMonitoringJobDefaults(result)
+			jobName, _ := s.parseModelDeploymentMonitoringJobName(result.GetName())
+			jobID := ""
+			projectID := ""
+			if jobName != nil {
+				jobID = jobName.ModelDeploymentMonitoringJob
+				if jobName.Project != nil {
+					projectID = jobName.Project.ID
+				}
+			}
+			populateModelDeploymentMonitoringJobDefaults(result, projectID, jobID)
 			jobs = append(jobs, result)
 		}
 		return nil
@@ -228,23 +258,51 @@ func (s *jobService) ListModelDeploymentMonitoringJobs(ctx context.Context, req 
 	}, nil
 }
 
-func populateModelDeploymentMonitoringJobDefaults(job *pb.ModelDeploymentMonitoringJob) {
+func populateModelDeploymentMonitoringJobDefaults(job *pb.ModelDeploymentMonitoringJob, projectID string, jobID string) {
 	// Add BigqueryTables if Endpoint is set and BigqueryTables is empty
 	if len(job.BigqueryTables) == 0 && job.Endpoint != "" {
 		endpointParts := strings.Split(job.Endpoint, "/")
 		endpointID := endpointParts[len(endpointParts)-1]
-		projectID := ""
-		if len(endpointParts) >= 2 && endpointParts[0] == "projects" {
+		if projectID == "" && len(endpointParts) >= 2 && endpointParts[0] == "projects" {
 			projectID = endpointParts[1]
 		}
 		if projectID != "" && endpointID != "" {
 			job.BigqueryTables = []*pb.ModelDeploymentMonitoringBigQueryTable{
 				{
-					LogSource:                           pb.ModelDeploymentMonitoringBigQueryTable_SERVING,
-					LogType:                             pb.ModelDeploymentMonitoringBigQueryTable_PREDICT,
-					BigqueryTablePath:                   fmt.Sprintf("bq://%s.model_deployment_monitoring_%s.serving_predict", projectID, endpointID),
-					RequestResponseLoggingSchemaVersion: "v1",
+					LogSource:         pb.ModelDeploymentMonitoringBigQueryTable_SERVING,
+					LogType:           pb.ModelDeploymentMonitoringBigQueryTable_PREDICT,
+					BigqueryTablePath: fmt.Sprintf("bq://%s.model_deployment_monitoring_%s.serving_predict", projectID, endpointID),
 				},
+			}
+		}
+	}
+	if job.LogTtl == nil {
+		job.LogTtl = durationpb.New(0)
+	}
+	if job.ModelDeploymentMonitoringScheduleConfig != nil && job.ModelDeploymentMonitoringScheduleConfig.MonitorWindow == nil {
+		job.ModelDeploymentMonitoringScheduleConfig.MonitorWindow = job.ModelDeploymentMonitoringScheduleConfig.MonitorInterval
+	}
+	if job.ModelMonitoringAlertConfig == nil {
+		job.ModelMonitoringAlertConfig = &pb.ModelMonitoringAlertConfig{
+			Alert: &pb.ModelMonitoringAlertConfig_EmailAlertConfig_{
+				EmailAlertConfig: &pb.ModelMonitoringAlertConfig_EmailAlertConfig{},
+			},
+		}
+	} else if job.ModelMonitoringAlertConfig.Alert == nil {
+		job.ModelMonitoringAlertConfig.Alert = &pb.ModelMonitoringAlertConfig_EmailAlertConfig_{
+			EmailAlertConfig: &pb.ModelMonitoringAlertConfig_EmailAlertConfig{},
+		}
+	}
+	if jobID != "" {
+		if job.PredictInstanceSchemaUri == "" {
+			job.PredictInstanceSchemaUri = fmt.Sprintf("gs://cloud-ai-platform-f5c67537-f65d-4de7-8a51-b8aaa7d8d70c/instance_schemas/job-%s/predict", jobID)
+		}
+		if job.AnalysisInstanceSchemaUri == "" {
+			job.AnalysisInstanceSchemaUri = fmt.Sprintf("gs://cloud-ai-platform-f5c67537-f65d-4de7-8a51-b8aaa7d8d70c/instance_schemas/job-%s/analysis", jobID)
+		}
+		if job.StatsAnomaliesBaseDirectory == nil {
+			job.StatsAnomaliesBaseDirectory = &pb.GcsDestination{
+				OutputUriPrefix: fmt.Sprintf("gs://cloud-ai-platform-f5c67537-f65d-4de7-8a51-b8aaa7d8d70c/model_monitoring/job-%s", jobID),
 			}
 		}
 	}

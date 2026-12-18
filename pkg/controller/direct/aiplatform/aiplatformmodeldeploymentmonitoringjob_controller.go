@@ -23,6 +23,7 @@ import (
 	"context"
 	"fmt"
 	"strings"
+	"time"
 
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/aiplatform/v1alpha1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/config"
@@ -36,6 +37,8 @@ import (
 	gcp "cloud.google.com/go/aiplatform/apiv1"
 	aiplatformpb "cloud.google.com/go/aiplatform/apiv1/aiplatformpb"
 	"google.golang.org/api/option"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
@@ -177,10 +180,36 @@ func (a *ModelDeploymentMonitoringJobAdapter) Create(ctx context.Context, create
 	return createOp.UpdateStatus(ctx, status, nil)
 }
 
+func matchEndpoint(e1, e2 string) bool {
+	if e1 == e2 {
+		return true
+	}
+	t1 := strings.Split(e1, "/")
+	t2 := strings.Split(e2, "/")
+	if len(t1) == 6 && len(t2) == 6 &&
+		t1[0] == "projects" && t2[0] == "projects" &&
+		t1[2] == "locations" && t2[2] == "locations" &&
+		t1[4] == "endpoints" && t2[4] == "endpoints" {
+		if t1[3] == t2[3] && t1[5] == t2[5] {
+			return krm.IsProjectIDMatch(t1[1], t2[1])
+		}
+	}
+	return false
+}
+
 // Update updates the resource in GCP based on `spec` and update the Config Connector object `status` based on the GCP response.
 func (a *ModelDeploymentMonitoringJobAdapter) Update(ctx context.Context, updateOp *directbase.UpdateOperation) error {
 	log := klog.FromContext(ctx)
 	log.V(2).Info("updating ModelDeploymentMonitoringJob", "name", a.id)
+
+	normalize := func(ctx context.Context, p *aiplatformpb.ModelDeploymentMonitoringJob) error {
+		if p.Endpoint != "" && a.actual.GetEndpoint() != "" {
+			if matchEndpoint(p.Endpoint, a.actual.GetEndpoint()) {
+				p.Endpoint = a.actual.GetEndpoint()
+			}
+		}
+		return nil
+	}
 
 	resource, report, updateMask, err := common.CompareGreenfieldSpec(
 		ctx,
@@ -188,7 +217,7 @@ func (a *ModelDeploymentMonitoringJobAdapter) Update(ctx context.Context, update
 		a.actual,
 		AIPlatformModelDeploymentMonitoringJobSpec_FromProto,
 		AIPlatformModelDeploymentMonitoringJobSpec_ToProto,
-		nil,
+		normalize,
 	)
 	if err != nil {
 		return err
@@ -200,17 +229,32 @@ func (a *ModelDeploymentMonitoringJobAdapter) Update(ctx context.Context, update
 		report.Object = updateOp.GetUnstructured()
 		structuredreporting.ReportDiff(ctx, report)
 		resource.Name = a.id.String()
+		if resource.Endpoint != "" && a.actual.GetEndpoint() != "" && matchEndpoint(resource.Endpoint, a.actual.GetEndpoint()) {
+			resource.Endpoint = a.actual.GetEndpoint()
+		}
 		req := &aiplatformpb.UpdateModelDeploymentMonitoringJobRequest{
 			UpdateMask:                   updateMask,
 			ModelDeploymentMonitoringJob: resource,
 		}
-		op, err := a.gcpClient.UpdateModelDeploymentMonitoringJob(ctx, req)
-		if err != nil {
-			return fmt.Errorf("updating ModelDeploymentMonitoringJob %s: %w", a.id, err)
-		}
-		updated, err = op.Wait(ctx)
-		if err != nil {
-			return fmt.Errorf("ModelDeploymentMonitoringJob %s waiting update: %w", a.id, err)
+		for {
+			op, err := a.gcpClient.UpdateModelDeploymentMonitoringJob(ctx, req)
+			if err != nil {
+				if status.Code(err) == codes.FailedPrecondition && strings.Contains(err.Error(), "state") {
+					log.V(2).Info("waiting for ModelDeploymentMonitoringJob to reach runnable state", "name", a.id, "err", err)
+					select {
+					case <-ctx.Done():
+						return ctx.Err()
+					case <-time.After(2 * time.Second):
+						continue
+					}
+				}
+				return fmt.Errorf("updating ModelDeploymentMonitoringJob %s: %w", a.id, err)
+			}
+			updated, err = op.Wait(ctx)
+			if err != nil {
+				return fmt.Errorf("ModelDeploymentMonitoringJob %s waiting update: %w", a.id, err)
+			}
+			break
 		}
 		log.V(2).Info("successfully updated ModelDeploymentMonitoringJob", "name", a.id)
 	}
@@ -260,6 +304,15 @@ func (a *ModelDeploymentMonitoringJobAdapter) Export(ctx context.Context) (*unst
 func (a *ModelDeploymentMonitoringJobAdapter) Delete(ctx context.Context, deleteOp *directbase.DeleteOperation) (bool, error) {
 	log := klog.FromContext(ctx)
 	log.V(2).Info("deleting ModelDeploymentMonitoringJob", "name", a.id)
+
+	pauseReq := &aiplatformpb.PauseModelDeploymentMonitoringJobRequest{
+		Name: a.id.String(),
+	}
+	if err := a.gcpClient.PauseModelDeploymentMonitoringJob(ctx, pauseReq); err != nil {
+		if !direct.IsNotFound(err) {
+			log.V(2).Info("pausing ModelDeploymentMonitoringJob before deletion", "name", a.id, "err", err)
+		}
+	}
 
 	req := &aiplatformpb.DeleteModelDeploymentMonitoringJobRequest{
 		Name: a.id.String(),
