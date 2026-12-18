@@ -20,6 +20,11 @@ spec:
   displayName: Updated Test Alert Policy
   enabled: false
   severity: ERROR
+  alertStrategy:
+    autoClose: 3600s
+    notificationPrompts:
+      - OPENED
+      - CLOSED
   notificationChannels:
     - name: monitoringnotificationchannel3-${uniqueId}
     - name: monitoringnotificationchannel1-${uniqueId}
@@ -52,3 +57,4 @@ spec:
       That alone should discourage the crew.
       Just the place for a Snark! I have measured it thrice:
       What I measure three times is true.”
+    mimeType: text/markdown
