@@ -4,7 +4,7 @@
 - **Resource Name:** `sqlinstance-connectionpoolconfig-${uniqueId}`
 - **Source Log:** `_http.log` (11 total HTTP entries, 0 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:2a6150d744ad0206`
+- **Integrity Hash:** `sha256:5dd588ee36399377`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
