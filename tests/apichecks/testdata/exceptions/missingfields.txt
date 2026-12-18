@@ -3161,6 +3161,9 @@
 [missing_field] crd=redisinstances.redis.cnrm.cloud.google.com version=v1beta1: field ".spec.maintenancePolicy.weeklyMaintenanceWindow[].startTime.minutes" is not set in unstructured objects
 [missing_field] crd=redisinstances.redis.cnrm.cloud.google.com version=v1beta1: field ".spec.maintenancePolicy.weeklyMaintenanceWindow[].startTime.nanos" is not set in unstructured objects
 [missing_field] crd=redisinstances.redis.cnrm.cloud.google.com version=v1beta1: field ".spec.maintenancePolicy.weeklyMaintenanceWindow[].startTime.seconds" is not set in unstructured objects
+[missing_field] crd=redisinstances.redis.cnrm.cloud.google.com version=v1beta1: field ".spec.maintenanceSchedule[].endTime" is not set in unstructured objects
+[missing_field] crd=redisinstances.redis.cnrm.cloud.google.com version=v1beta1: field ".spec.maintenanceSchedule[].scheduleDeadlineTime" is not set in unstructured objects
+[missing_field] crd=redisinstances.redis.cnrm.cloud.google.com version=v1beta1: field ".spec.maintenanceSchedule[].startTime" is not set in unstructured objects
 [missing_field] crd=redisinstances.redis.cnrm.cloud.google.com version=v1beta1: field ".spec.persistenceConfig.persistenceMode" is not set in unstructured objects
 [missing_field] crd=redisinstances.redis.cnrm.cloud.google.com version=v1beta1: field ".spec.persistenceConfig.rdbNextSnapshotTime" is not set in unstructured objects
 [missing_field] crd=redisinstances.redis.cnrm.cloud.google.com version=v1beta1: field ".spec.persistenceConfig.rdbSnapshotPeriod" is not set in unstructured objects
