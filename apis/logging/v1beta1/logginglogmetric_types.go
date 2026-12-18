@@ -208,6 +208,10 @@ type LoggingLogMetricStatus struct {
 	   LoggingLogMetric's current state. */
 	Conditions []v1alpha1.Condition `json:"conditions,omitempty"`
 
+	// A unique specifier for the LoggingLogMetric resource in GCP.
+	// +optional
+	ExternalRef *string `json:"externalRef,omitempty"`
+
 	/* Output only. The creation timestamp of the metric. This field may not be present for older metrics. */
 	// +optional
 	// +kubebuilder:validation:Format=date-time
