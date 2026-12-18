@@ -15,6 +15,7 @@
 package mockdns
 
 import (
+	"bytes"
 	"context"
 	"net/http"
 	"strings"
@@ -98,8 +99,53 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 			r = httpmux.RewriteRequest(r, &u2)
 		}
 
-		mux.ServeHTTP(w, r)
+		wrapper := &dnsResponseWrapper{
+			header: make(http.Header),
+		}
+		mux.ServeHTTP(wrapper, r)
+
+		body := wrapper.body.Bytes()
+		if bytes.Contains(body, []byte(`"dns#managedZonePrivateVisibilityConfig"`)) && !bytes.Contains(body, []byte(`"gkeClusters"`)) {
+			// Real GCP returns empty list [] for gkeClusters in privateVisibilityConfig,
+			// but protojson omits empty repeated fields. Inject gkeClusters: [] to align with real GCP.
+			body = bytes.ReplaceAll(body, []byte(`"kind":"dns#managedZonePrivateVisibilityConfig"`), []byte(`"gkeClusters":[],"kind":"dns#managedZonePrivateVisibilityConfig"`))
+			body = bytes.ReplaceAll(body, []byte(`"kind": "dns#managedZonePrivateVisibilityConfig"`), []byte(`"gkeClusters": [], "kind": "dns#managedZonePrivateVisibilityConfig"`))
+		}
+
+		for k, values := range wrapper.header {
+			for _, v := range values {
+				w.Header().Add(k, v)
+			}
+		}
+		statusCode := wrapper.statusCode
+		if statusCode == 0 {
+			statusCode = http.StatusOK
+		}
+		w.WriteHeader(statusCode)
+		w.Write(body)
 	}
 
 	return http.HandlerFunc(rewriteBetaToV1), nil
+}
+
+type dnsResponseWrapper struct {
+	http.ResponseWriter
+	header     http.Header
+	body       bytes.Buffer
+	statusCode int
+}
+
+func (w *dnsResponseWrapper) Header() http.Header {
+	if w.header == nil {
+		w.header = make(http.Header)
+	}
+	return w.header
+}
+
+func (w *dnsResponseWrapper) WriteHeader(statusCode int) {
+	w.statusCode = statusCode
+}
+
+func (w *dnsResponseWrapper) Write(b []byte) (int, error) {
+	return w.body.Write(b)
 }
