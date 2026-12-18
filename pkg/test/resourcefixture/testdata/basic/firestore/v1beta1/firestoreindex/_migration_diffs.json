@@ -1,0 +1,69 @@
+[
+  {
+    "controller": "direct",
+    "isNewObject": true,
+    "resource": "FirestoreDatabase/firestoredatabase-dep"
+  },
+  {
+    "controller": "tf",
+    "isNewObject": true,
+    "resource": "FirestoreIndex/firestoreindex-${uniqueId}",
+    "fields": [
+      {
+        "id": "api_scope",
+        "old": "",
+        "new": "DATASTORE_MODE_API"
+      },
+      {
+        "id": "collection",
+        "old": "",
+        "new": "sample-collection-${uniqueId}"
+      },
+      {
+        "id": "database",
+        "old": "",
+        "new": "firestoredatabase-${uniqueId}"
+      },
+      {
+        "id": "fields.#",
+        "old": "",
+        "new": "2"
+      },
+      {
+        "id": "fields.0.field_path",
+        "old": "",
+        "new": "field1"
+      },
+      {
+        "id": "fields.0.order",
+        "old": "",
+        "new": "ASCENDING"
+      },
+      {
+        "id": "fields.1.field_path",
+        "old": "",
+        "new": "field2"
+      },
+      {
+        "id": "fields.1.order",
+        "old": "",
+        "new": "DESCENDING"
+      },
+      {
+        "id": "name",
+        "old": "",
+        "new": ""
+      },
+      {
+        "id": "project",
+        "old": "",
+        "new": "${projectId}"
+      },
+      {
+        "id": "query_scope",
+        "old": "",
+        "new": "COLLECTION_RECURSIVE"
+      }
+    ]
+  }
+]
