@@ -845,6 +845,10 @@ func normalizeRepresentation(obj interface{}) interface{} {
 		if name, ok := v["name"].(string); ok && strings.Contains(name, "/secrets/") && !strings.Contains(name, "/versions/") {
 			delete(v, "state")
 		}
+		// LiveStreamDVRSession: state field has async state transitions (PENDING vs FINISHED vs UPDATING) in real GCP
+		if name, ok := v["name"].(string); ok && strings.Contains(name, "/dvrSessions/") {
+			delete(v, "state")
+		}
 		// Workstations: workstationAuthorizationUrl is returned by real GCP but not in current workstationspb.WorkstationCluster protobuf
 		delete(v, "workstationAuthorizationUrl")
 		// LoggingSetting: loggingServiceAccountId is returned by real GCP but not in current loggingpb.Settings protobuf
