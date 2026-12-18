@@ -146,6 +146,11 @@ type DNSManagedZoneSpec struct {
 	// +optional
 	PrivateVisibilityConfig *ManagedZonePrivateVisibilityConfig `json:"privateVisibilityConfig,omitempty"`
 
+	/* Immutable. Optionally specifies the NameServerSet for this ManagedZone. A NameServerSet is
+	a set of DNS name servers that all host the same ManagedZones. Most users leave this field unset. */
+	// +optional
+	NameServerSet *string `json:"nameServerSet,omitempty"`
+
 	/* Immutable. Optional. The name of the resource. Used for creation and acquisition. When unset, the value of `metadata.name` is used as the default. */
 	// +optional
 	ResourceID *string `json:"resourceID,omitempty"`

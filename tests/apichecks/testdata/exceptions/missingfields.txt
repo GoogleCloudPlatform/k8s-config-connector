@@ -1984,6 +1984,7 @@
 [missing_field] crd=dnsmanagedzones.dns.cnrm.cloud.google.com version=v1beta1: field ".spec.dnssecConfig.state" is not set in unstructured objects
 [missing_field] crd=dnsmanagedzones.dns.cnrm.cloud.google.com version=v1beta1: field ".spec.forwardingConfig.targetNameServers[].forwardingPath" is not set in unstructured objects
 [missing_field] crd=dnsmanagedzones.dns.cnrm.cloud.google.com version=v1beta1: field ".spec.forwardingConfig.targetNameServers[].ipv4Address" is not set in unstructured objects
+[missing_field] crd=dnsmanagedzones.dns.cnrm.cloud.google.com version=v1beta1: field ".spec.nameServerSet" is not set in unstructured objects
 [missing_field] crd=dnsmanagedzones.dns.cnrm.cloud.google.com version=v1beta1: field ".spec.peeringConfig.targetNetwork.networkRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=dnsmanagedzones.dns.cnrm.cloud.google.com version=v1beta1: field ".spec.privateVisibilityConfig.gkeClusters[].gkeClusterNameRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=dnsmanagedzones.dns.cnrm.cloud.google.com version=v1beta1: field ".spec.reverseLookup" is not set in unstructured objects

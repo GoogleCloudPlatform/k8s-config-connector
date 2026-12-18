@@ -32,6 +32,7 @@ func DNSManagedZoneSpec_FromAPI(mapCtx *direct.MapContext, in *api.ManagedZone) 
 	out.ForwardingConfig = ManagedZoneForwardingConfig_FromAPI(mapCtx, in.ForwardingConfig)
 	out.PeeringConfig = ManagedZonePeeringConfig_FromAPI(mapCtx, in.PeeringConfig)
 	out.PrivateVisibilityConfig = ManagedZonePrivateVisibilityConfig_FromAPI(mapCtx, in.PrivateVisibilityConfig)
+	out.NameServerSet = direct.LazyPtr(in.NameServerSet)
 	out.ResourceID = direct.LazyPtr(in.Name)
 	if in.ReverseLookupConfig != nil {
 		out.ReverseLookup = direct.LazyPtr(true)
@@ -53,6 +54,7 @@ func DNSManagedZoneSpec_ToAPI(mapCtx *direct.MapContext, in *krm.DNSManagedZoneS
 	out.ForwardingConfig = ManagedZoneForwardingConfig_ToAPI(mapCtx, in.ForwardingConfig)
 	out.PeeringConfig = ManagedZonePeeringConfig_ToAPI(mapCtx, in.PeeringConfig)
 	out.PrivateVisibilityConfig = ManagedZonePrivateVisibilityConfig_ToAPI(mapCtx, in.PrivateVisibilityConfig)
+	out.NameServerSet = direct.ValueOf(in.NameServerSet)
 	out.Name = direct.ValueOf(in.ResourceID)
 	if direct.ValueOf(in.ReverseLookup) {
 		out.ReverseLookupConfig = &api.ManagedZoneReverseLookupConfig{}

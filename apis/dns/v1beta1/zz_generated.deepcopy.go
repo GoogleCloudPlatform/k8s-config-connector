@@ -145,6 +145,11 @@ func (in *DNSManagedZoneSpec) DeepCopyInto(out *DNSManagedZoneSpec) {
 		*out = new(ManagedZonePrivateVisibilityConfig)
 		(*in).DeepCopyInto(*out)
 	}
+	if in.NameServerSet != nil {
+		in, out := &in.NameServerSet, &out.NameServerSet
+		*out = new(string)
+		**out = **in
+	}
 	if in.ResourceID != nil {
 		in, out := &in.ResourceID, &out.ResourceID
 		*out = new(string)
