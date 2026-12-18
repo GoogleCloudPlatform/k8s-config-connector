@@ -147,6 +147,7 @@ secondaryConfig:
     external: string
     name: string
     namespace: string
+subscriptionType: string
 ```
 
 <table class="properties responsive">
@@ -1095,6 +1096,16 @@ secondaryConfig:
         <td>
             <p><code class="apitype">string</code></p>
             <p>The namespace of an AlloyDBCluster resource.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>subscriptionType</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Optional. Subscription type of the cluster.</p>
         </td>
     </tr>
 </tbody>
