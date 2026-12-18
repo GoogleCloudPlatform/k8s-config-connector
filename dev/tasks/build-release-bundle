@@ -138,7 +138,6 @@ BLOCKED_KINDS=(
     "DialogflowConversationModel"
     "DialogflowCXEnvironment"
     "DiscoveryEngineCollection"
-    "DiscoveryEngineIdentityMappingStore"
     "EdgeNetworkInterconnectAttachment"
     "EdgenetworkRouter"
     "EnterpriseKnowledgeGraphEntityReconciliationJob"
