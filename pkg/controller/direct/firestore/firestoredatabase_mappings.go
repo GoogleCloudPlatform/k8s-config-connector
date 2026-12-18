@@ -17,8 +17,31 @@ package firestore
 import (
 	pb "cloud.google.com/go/firestore/apiv1/admin/adminpb"
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/firestore/v1beta1"
+	kmsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/kms/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 )
+
+func Database_CmekConfig_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Database_CmekConfig) *krm.Database_CmekConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Database_CmekConfig{}
+	if in.GetKmsKeyName() != "" {
+		out.KMSKeyRef = &kmsv1beta1.KMSCryptoKeyRef{External: in.GetKmsKeyName()}
+	}
+	return out
+}
+
+func Database_CmekConfig_v1beta1_ToProto(mapCtx *direct.MapContext, in *krm.Database_CmekConfig) *pb.Database_CmekConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Database_CmekConfig{}
+	if in.KMSKeyRef != nil {
+		out.KmsKeyName = in.KMSKeyRef.External
+	}
+	return out
+}
 
 func FirestoreDatabaseObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Database) *krm.FirestoreDatabaseObservedState {
 	if in == nil {
@@ -31,6 +54,7 @@ func FirestoreDatabaseObservedState_FromProto(mapCtx *direct.MapContext, in *pb.
 	out.VersionRetentionPeriod = direct.Duration_FromProto(mapCtx, in.GetVersionRetentionPeriod())
 	out.EarliestVersionTime = direct.StringTimestamp_FromProto(mapCtx, in.GetEarliestVersionTime())
 	out.KeyPrefix = direct.LazyPtr(in.GetKeyPrefix())
+	out.CmekConfig = Database_CmekConfigObservedState_v1beta1_FromProto(mapCtx, in.GetCmekConfig())
 	out.Etag = direct.LazyPtr(in.GetEtag())
 	return out
 }
@@ -46,6 +70,7 @@ func FirestoreDatabaseObservedState_ToProto(mapCtx *direct.MapContext, in *krm.F
 	out.VersionRetentionPeriod = direct.Duration_ToProto(mapCtx, in.VersionRetentionPeriod)
 	out.EarliestVersionTime = direct.StringTimestamp_ToProto(mapCtx, in.EarliestVersionTime)
 	out.KeyPrefix = direct.ValueOf(in.KeyPrefix)
+	out.CmekConfig = Database_CmekConfigObservedState_v1beta1_ToProto(mapCtx, in.CmekConfig)
 	out.Etag = direct.ValueOf(in.Etag)
 	return out
 }

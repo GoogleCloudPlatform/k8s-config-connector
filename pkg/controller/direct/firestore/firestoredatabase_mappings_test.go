@@ -19,6 +19,7 @@ import (
 
 	pb "cloud.google.com/go/firestore/apiv1/admin/adminpb"
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/firestore/v1beta1"
+	kmsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/kms/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 	"google.golang.org/protobuf/proto"
 )
@@ -200,5 +201,51 @@ func TestFirestoreDatabaseServerSideDefaults(t *testing.T) {
 
 	if got, want := entProto.GetConcurrencyMode(), pb.Database_OPTIMISTIC; got != want {
 		t.Errorf("default Enterprise ConcurrencyMode = %v, want %v", got, want)
+	}
+}
+
+func TestFirestoreDatabaseCmekConfigMapping(t *testing.T) {
+	kmsKey := "projects/test-project/locations/nam5/keyRings/test-ring/cryptoKeys/test-key"
+	mapCtx := &direct.MapContext{}
+
+	spec := &krm.FirestoreDatabaseSpec{
+		CmekConfig: &krm.Database_CmekConfig{
+			KMSKeyRef: &kmsv1beta1.KMSCryptoKeyRef{
+				External: kmsKey,
+			},
+		},
+	}
+
+	proto := FirestoreDatabaseSpec_v1beta1_ToProto(mapCtx, spec)
+	if err := mapCtx.Err(); err != nil {
+		t.Fatalf("mapping FirestoreDatabase spec to proto: %v", err)
+	}
+	if proto.GetCmekConfig() == nil || proto.GetCmekConfig().GetKmsKeyName() != kmsKey {
+		t.Errorf("cmekConfig.kmsKeyName = %v, want %q", proto.GetCmekConfig(), kmsKey)
+	}
+
+	mapCtx = &direct.MapContext{}
+	fromProtoSpec := FirestoreDatabaseSpec_v1beta1_FromProto(mapCtx, proto)
+	if err := mapCtx.Err(); err != nil {
+		t.Fatalf("mapping FirestoreDatabase proto to spec: %v", err)
+	}
+	if fromProtoSpec.CmekConfig == nil || fromProtoSpec.CmekConfig.KMSKeyRef == nil || fromProtoSpec.CmekConfig.KMSKeyRef.External != kmsKey {
+		t.Errorf("fromProtoSpec.CmekConfig.KMSKeyRef = %v, want %q", fromProtoSpec.CmekConfig, kmsKey)
+	}
+
+	// Test ObservedState
+	observedProto := &pb.Database{
+		CmekConfig: &pb.Database_CmekConfig{
+			KmsKeyName:       kmsKey,
+			ActiveKeyVersion: []string{kmsKey + "/cryptoKeyVersions/1"},
+		},
+	}
+	mapCtx = &direct.MapContext{}
+	observedState := FirestoreDatabaseObservedState_FromProto(mapCtx, observedProto)
+	if err := mapCtx.Err(); err != nil {
+		t.Fatalf("mapping FirestoreDatabase observed state from proto: %v", err)
+	}
+	if observedState.CmekConfig == nil || len(observedState.CmekConfig.ActiveKeyVersion) != 1 || observedState.CmekConfig.ActiveKeyVersion[0] != kmsKey+"/cryptoKeyVersions/1" {
+		t.Errorf("observedState.CmekConfig = %v, want activeKeyVersion %v", observedState.CmekConfig, kmsKey+"/cryptoKeyVersions/1")
 	}
 }
