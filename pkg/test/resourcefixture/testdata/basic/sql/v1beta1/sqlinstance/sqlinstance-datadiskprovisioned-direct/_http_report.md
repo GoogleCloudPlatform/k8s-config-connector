@@ -4,7 +4,7 @@
 - **Resource Name:** `sqlinstance-datadiskprovisioned-direct-${uniqueId}`
 - **Source Log:** `_http.log` (11 total HTTP entries, 0 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:f4162885b2ad4d00`
+- **Integrity Hash:** `sha256:67a21a861d070db7`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 

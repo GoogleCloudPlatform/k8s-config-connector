@@ -2425,6 +2425,11 @@ func (in *SQLInstanceStatus) DeepCopyInto(out *SQLInstanceStatus) {
 		*out = make([]v1alpha1.Condition, len(*in))
 		copy(*out, *in)
 	}
+	if in.ExternalRef != nil {
+		in, out := &in.ExternalRef, &out.ExternalRef
+		*out = new(string)
+		**out = **in
+	}
 	if in.AvailableMaintenanceVersions != nil {
 		in, out := &in.AvailableMaintenanceVersions, &out.AvailableMaintenanceVersions
 		*out = make([]string, len(*in))

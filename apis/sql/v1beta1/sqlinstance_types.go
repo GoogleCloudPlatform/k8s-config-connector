@@ -620,6 +620,11 @@ type SQLInstanceStatus struct {
 	/* Conditions represent the latest available observations of the
 	   SQLInstance's current state. */
 	Conditions []v1alpha1.Condition `json:"conditions,omitempty"`
+
+	// A unique specifier for the SQLInstance resource in GCP.
+	// +optional
+	ExternalRef *string `json:"externalRef,omitempty"`
+
 	/* Available Maintenance versions. */
 	// +optional
 	AvailableMaintenanceVersions []string `json:"availableMaintenanceVersions,omitempty"`

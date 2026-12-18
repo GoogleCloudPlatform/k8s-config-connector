@@ -1260,10 +1260,16 @@ func SQLInstanceStatusGCPToKRM(in *api.DatabaseInstance) (*krm.SQLInstanceStatus
 		return nil, fmt.Errorf("cannot convert nil DatabaseInstance")
 	}
 
+	var externalRef *string
+	if in.Project != "" && in.Name != "" {
+		externalRef = direct.LazyPtr(fmt.Sprintf("projects/%s/instances/%s", in.Project, in.Name))
+	}
+
 	out := &krm.SQLInstanceStatus{
 		AvailableMaintenanceVersions: in.AvailableMaintenanceVersions,
 		ConnectionName:               direct.LazyPtr(in.ConnectionName),
 		DnsName:                      direct.LazyPtr(in.DnsName),
+		ExternalRef:                  externalRef,
 		FirstIpAddress:               SQLInstanceFirstIpAddressGCPToKRM(in.IpAddresses),
 		InstanceType:                 direct.LazyPtr(in.InstanceType),
 		IpAddress:                    SQLInstanceIpAddressesGCPToKRM(in.IpAddresses),
