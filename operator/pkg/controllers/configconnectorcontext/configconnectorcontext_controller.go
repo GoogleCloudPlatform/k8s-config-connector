@@ -411,7 +411,7 @@ func (r *Reconciler) finalizeCCContextDeletion(ctx context.Context, ccc *corev1b
 		return err
 	}
 	if r.managerNamespaceIsolation == k8s.ManagerNamespaceIsolationDedicated {
-		if err := r.deleteManagerNamepace(ctx, ccc.Spec.ManagerNamespace); err != nil {
+		if err := r.deleteManagerNamespace(ctx, ccc); err != nil {
 			return err
 		}
 	}
@@ -455,7 +455,7 @@ func (r *Reconciler) handleCCContextLifecycleForNamespacedMode(ctx context.Conte
 		return err
 	}
 	if r.managerNamespaceIsolation == k8s.ManagerNamespaceIsolationDedicated {
-		if err := r.verifyManagerNamespaceIsActive(ctx, ccc.Spec.ManagerNamespace); err != nil {
+		if err := r.verifyManagerNamespaceIsActive(ctx, ccc); err != nil {
 			return err
 		}
 	}
@@ -530,18 +530,108 @@ func (r *Reconciler) verifyCNRMSystemNamespaceIsActive(ctx context.Context) erro
 	return nil
 }
 
-func (r *Reconciler) verifyManagerNamespaceIsActive(ctx context.Context, managerNamespace string) error {
-	r.log.Info("verifying that ConfigConnector manager namespace is active...", "manager namespace", managerNamespace)
+func isReservedManagerNamespace(namespace string) bool {
+	switch namespace {
+	case k8s.CNRMSystemNamespace, k8s.OperatorSystemNamespace, "kube-system", "kube-public", "kube-node-lease":
+		return true
+	default:
+		return false
+	}
+}
+
+func hasOperatorFinalizer(o metav1.Object) bool {
+	for _, f := range o.GetFinalizers() {
+		if f == k8s.OperatorFinalizer {
+			return true
+		}
+	}
+	return false
+}
+
+// cccTakesPrecedence returns true if other should take ownership of a shared
+// managerNamespace over current. Established CCCs (with OperatorFinalizer) take
+// precedence, followed by earlier CreationTimestamp, then lexicographically
+// smaller namespace name.
+func cccTakesPrecedence(other, current *corev1beta1.ConfigConnectorContext) bool {
+	otherFinalized := hasOperatorFinalizer(other)
+	currentFinalized := hasOperatorFinalizer(current)
+	if otherFinalized != currentFinalized {
+		return otherFinalized
+	}
+	if !other.CreationTimestamp.IsZero() && !current.CreationTimestamp.IsZero() {
+		if !other.CreationTimestamp.Time.Equal(current.CreationTimestamp.Time) {
+			return other.CreationTimestamp.Time.Before(current.CreationTimestamp.Time)
+		}
+	}
+	return other.Namespace < current.Namespace
+}
+
+func (r *Reconciler) listOtherCCCsForManagerNamespace(ctx context.Context, ccc *corev1beta1.ConfigConnectorContext) ([]corev1beta1.ConfigConnectorContext, error) {
+	var cccList corev1beta1.ConfigConnectorContextList
+	if err := r.client.List(ctx, &cccList); err != nil {
+		return nil, fmt.Errorf("error listing ConfigConnectorContexts: %w", err)
+	}
+	var others []corev1beta1.ConfigConnectorContext
+	for _, other := range cccList.Items {
+		if other.Name != corev1beta1.ConfigConnectorContextAllowedName {
+			continue
+		}
+		if other.Namespace == ccc.Namespace {
+			continue
+		}
+		if other.Spec.ManagerNamespace == ccc.Spec.ManagerNamespace {
+			others = append(others, other)
+		}
+	}
+	return others, nil
+}
+
+func (r *Reconciler) findForeignControllerManagerNamespace(ctx context.Context, managerNamespace, expectedNamespace string) (string, bool, error) {
+	stsList := &appsv1.StatefulSetList{}
+	if err := r.client.List(ctx, stsList,
+		client.InNamespace(managerNamespace),
+		client.MatchingLabels{k8s.KCCSystemComponentLabel: k8s.KCCControllerManagerComponent}); err != nil {
+		return "", false, fmt.Errorf("error listing StatefulSets in manager namespace %v: %w", managerNamespace, err)
+	}
+	for _, sts := range stsList.Items {
+		if scopedNS := sts.Labels[k8s.NamespacedComponentLabel]; scopedNS != "" && scopedNS != expectedNamespace {
+			return scopedNS, true, nil
+		}
+		if ownerNS := sts.Labels[corev1beta1.ConfigConnectorContextNamespaceLabel]; ownerNS != "" && ownerNS != expectedNamespace {
+			return ownerNS, true, nil
+		}
+	}
+	return "", false, nil
+}
+
+func (r *Reconciler) verifyManagerNamespaceIsActive(ctx context.Context, ccc *corev1beta1.ConfigConnectorContext) error {
+	managerNamespace := ccc.Spec.ManagerNamespace
+	if isReservedManagerNamespace(managerNamespace) {
+		return fmt.Errorf("ConfigConnector manager namespace %q is reserved and cannot be used by ConfigConnectorContext in namespace %q", managerNamespace, ccc.Namespace)
+	}
+	r.log.Info("verifying that ConfigConnector manager namespace is active...", "manager namespace", managerNamespace, "ccc namespace", ccc.Namespace)
 	n := &corev1.Namespace{}
 	key := types.NamespacedName{
 		Name: managerNamespace,
 	}
 	if err := r.client.Get(ctx, key, n); err != nil {
 		if apierrors.IsNotFound(err) {
+			otherCCCs, listErr := r.listOtherCCCsForManagerNamespace(ctx, ccc)
+			if listErr != nil {
+				return listErr
+			}
+			for i := range otherCCCs {
+				if cccTakesPrecedence(&otherCCCs[i], ccc) {
+					return fmt.Errorf("ConfigConnector manager namespace %q is already claimed by ConfigConnectorContext in namespace %q", managerNamespace, otherCCCs[i].Namespace)
+				}
+			}
 			r.log.Info("verifying that ConfigConnector manager namespace not found, creating...", "manager namespace", managerNamespace)
 			ns := &corev1.Namespace{}
 			ns.SetName(managerNamespace)
-			ns.SetLabels(map[string]string{k8s.ManagedByKCCLabel: "true"})
+			ns.SetLabels(map[string]string{
+				k8s.ManagedByKCCLabel:                            "true",
+				corev1beta1.ConfigConnectorContextNamespaceLabel: ccc.Namespace,
+			})
 			if err := r.client.Create(ctx, ns); err != nil {
 				return fmt.Errorf("error creating the ConfigConnector manager namespace %v: %w", ns, err)
 			}
@@ -552,11 +642,48 @@ func (r *Reconciler) verifyManagerNamespaceIsActive(ctx context.Context, manager
 	if !n.GetDeletionTimestamp().IsZero() {
 		return fmt.Errorf("ConfigConnector manager namespace %v is pending deletion, stop the reconciliation", managerNamespace)
 	}
+	labels := n.GetLabels()
+	ownerNS := labels[corev1beta1.ConfigConnectorContextNamespaceLabel]
+	if ownerNS != "" && ownerNS != ccc.Namespace {
+		return fmt.Errorf("ConfigConnector manager namespace %q is owned by ConfigConnectorContext in namespace %q, cannot be used by namespace %q", managerNamespace, ownerNS, ccc.Namespace)
+	}
+	if ownerNS != ccc.Namespace {
+		otherCCCs, err := r.listOtherCCCsForManagerNamespace(ctx, ccc)
+		if err != nil {
+			return err
+		}
+		for i := range otherCCCs {
+			if cccTakesPrecedence(&otherCCCs[i], ccc) {
+				return fmt.Errorf("ConfigConnector manager namespace %q is already in use by ConfigConnectorContext in namespace %q", managerNamespace, otherCCCs[i].Namespace)
+			}
+		}
+	}
+	if foreignNS, hasForeign, err := r.findForeignControllerManagerNamespace(ctx, managerNamespace, ccc.Namespace); err != nil {
+		return err
+	} else if hasForeign {
+		return fmt.Errorf("ConfigConnector manager namespace %q already contains controller manager resources for namespace %q", managerNamespace, foreignNS)
+	}
+	if labels[k8s.ManagedByKCCLabel] == "true" && ownerNS == "" {
+		updated := n.DeepCopy()
+		updatedLabels := updated.GetLabels()
+		if updatedLabels == nil {
+			updatedLabels = make(map[string]string)
+		}
+		updatedLabels[corev1beta1.ConfigConnectorContextNamespaceLabel] = ccc.Namespace
+		updated.SetLabels(updatedLabels)
+		if err := r.client.Update(ctx, updated); err != nil {
+			return fmt.Errorf("error setting owner label on ConfigConnector manager namespace %v: %w", managerNamespace, err)
+		}
+	}
 	return nil
 }
 
-func (r *Reconciler) deleteManagerNamepace(ctx context.Context, managerNamespace string) error {
-	r.log.Info("deleting ConfigConnector manager namespace...", "manager namespace", managerNamespace)
+func (r *Reconciler) deleteManagerNamespace(ctx context.Context, ccc *corev1beta1.ConfigConnectorContext) error {
+	managerNamespace := ccc.Spec.ManagerNamespace
+	if managerNamespace == "" || isReservedManagerNamespace(managerNamespace) {
+		return nil
+	}
+	r.log.Info("deleting ConfigConnector manager namespace...", "manager namespace", managerNamespace, "ccc namespace", ccc.Namespace)
 	n := &corev1.Namespace{}
 	key := types.NamespacedName{
 		Name: managerNamespace,
@@ -572,14 +699,36 @@ func (r *Reconciler) deleteManagerNamepace(ctx context.Context, managerNamespace
 		r.log.Info("ConfigConnector manager namespace already deleted...", "manager namespace", managerNamespace)
 		return nil
 	}
-	managed, found := n.GetLabels()[k8s.ManagedByKCCLabel]
-	if found && managed == "true" {
-		r.log.Info("managed ConfigConnector manager namespace...", "manager namespace", managerNamespace)
-		if err := r.client.Delete(ctx, n); err != nil {
-			return fmt.Errorf("error deleting the ConfigConnector manager namespace %v: %w", n, err)
-		}
-	} else {
+	labels := n.GetLabels()
+	managed, found := labels[k8s.ManagedByKCCLabel]
+	if !found || managed != "true" {
 		r.log.Info("manager namespace is not managed by ConfigConnector, skip deletion...", "manager namespace", managerNamespace)
+		return nil
+	}
+	if ownerNS := labels[corev1beta1.ConfigConnectorContextNamespaceLabel]; ownerNS != "" && ownerNS != ccc.Namespace {
+		r.log.Info("manager namespace is owned by a different ConfigConnectorContext namespace, skip deletion...",
+			"manager namespace", managerNamespace, "owner namespace", ownerNS, "ccc namespace", ccc.Namespace)
+		return nil
+	}
+	otherCCCs, err := r.listOtherCCCsForManagerNamespace(ctx, ccc)
+	if err != nil {
+		return err
+	}
+	if len(otherCCCs) > 0 {
+		r.log.Info("manager namespace is still referenced by another ConfigConnectorContext, skip deletion...",
+			"manager namespace", managerNamespace, "ccc namespace", ccc.Namespace)
+		return nil
+	}
+	if foreignNS, hasForeign, err := r.findForeignControllerManagerNamespace(ctx, managerNamespace, ccc.Namespace); err != nil {
+		return err
+	} else if hasForeign {
+		r.log.Info("manager namespace contains controller manager resources for a different namespace, skip deletion...",
+			"manager namespace", managerNamespace, "foreign namespace", foreignNS, "ccc namespace", ccc.Namespace)
+		return nil
+	}
+	r.log.Info("managed ConfigConnector manager namespace...", "manager namespace", managerNamespace)
+	if err := r.client.Delete(ctx, n); err != nil {
+		return fmt.Errorf("error deleting the ConfigConnector manager namespace %v: %w", n, err)
 	}
 	return nil
 }
