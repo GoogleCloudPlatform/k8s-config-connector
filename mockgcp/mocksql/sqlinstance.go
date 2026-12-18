@@ -179,7 +179,7 @@ func (s *sqlInstancesService) Insert(ctx context.Context, req *pb.SqlInstancesIn
 
 	obj.GceZone = obj.Settings.LocationPreference.Zone
 
-	if obj.DnsName == nil && obj.Settings.GetIpConfiguration().GetServerCaMode() != "" {
+	if obj.DnsName == nil && obj.Settings.GetIpConfiguration().GetServerCaMode() == "CUSTOMER_MANAGED_CAS_CA" {
 		obj.DnsName = PtrTo(name.InstanceName + ".example." + obj.Region + ".sql.goog.")
 	}
 
@@ -764,6 +764,11 @@ func populateDefaults(obj *pb.DatabaseInstance) {
 			ipConfiguration.SslMode = pb.IpConfiguration_ALLOW_UNENCRYPTED_AND_ENCRYPTED
 		}
 	}
+	if isEnterprisePlus && (isPostgres(obj) || isSqlServer(obj)) {
+		if ipConfiguration.ServerCaMode == nil {
+			ipConfiguration.ServerCaMode = PtrTo("GOOGLE_MANAGED_INTERNAL_CA")
+		}
+	}
 
 	if settings.LocationPreference == nil {
 		settings.LocationPreference = &pb.LocationPreference{
@@ -795,9 +800,18 @@ func populateDefaults(obj *pb.DatabaseInstance) {
 	}
 	backupConfiguration.Kind = "sql#backupConfiguration"
 
-	if backupConfiguration.BinaryLogEnabled == nil {
-		if isEnterprisePlus && backupConfiguration.GetEnabled().GetValue() {
-			backupConfiguration.BinaryLogEnabled = wrapperspb.Bool(true)
+	if isEnterprisePlus && backupConfiguration.GetEnabled().GetValue() {
+		if isMysql(obj) {
+			if backupConfiguration.BinaryLogEnabled == nil {
+				backupConfiguration.BinaryLogEnabled = wrapperspb.Bool(true)
+			}
+		} else if isPostgres(obj) {
+			if backupConfiguration.PointInTimeRecoveryEnabled == nil {
+				backupConfiguration.PointInTimeRecoveryEnabled = wrapperspb.Bool(true)
+			}
+			if backupConfiguration.ReplicationLogArchivingEnabled == nil {
+				backupConfiguration.ReplicationLogArchivingEnabled = wrapperspb.Bool(true)
+			}
 		}
 	}
 
@@ -817,10 +831,8 @@ func populateDefaults(obj *pb.DatabaseInstance) {
 		backupRetentionSettings.RetentionUnit = pb.BackupRetentionSettings_COUNT
 	}
 
-	if backupConfiguration.BinaryLogEnabled != nil && !backupConfiguration.BinaryLogEnabled.Value {
-		if !isMysql(obj) {
-			backupConfiguration.BinaryLogEnabled = nil
-		}
+	if !isMysql(obj) {
+		backupConfiguration.BinaryLogEnabled = nil
 	}
 
 	if settings.DataCacheConfig != nil && !settings.DataCacheConfig.DataCacheEnabled {
@@ -872,7 +884,7 @@ func populateDefaults(obj *pb.DatabaseInstance) {
 		// 	}
 	}
 
-	if isSqlServer(obj) || settings.IpConfiguration.GetServerCaMode() != "" {
+	if isSqlServer(obj) || settings.IpConfiguration.GetServerCaMode() == "CUSTOMER_MANAGED_CAS_CA" {
 		if settings.IpConfiguration.ServerCertificateRotationMode == nil {
 			settings.IpConfiguration.ServerCertificateRotationMode = PtrTo("SERVER_CERTIFICATE_ROTATION_MODE_UNSPECIFIED")
 		}

@@ -98,11 +98,37 @@ go run . --file ${REPO_ROOT}/mockgcp/third_party/googleapis/google/cloud/sql/v1b
 
 EOF
 
+cat >> ${REPO_ROOT}/mockgcp/third_party/googleapis/google/cloud/sql/v1beta4/cloud_sql_resources.proto <<EOF
+
+// Config used to determine the final backup settings for the instance.
+message FinalBackupConfig {
+  // Whether the final backup is enabled for the instance.
+  google.protobuf.BoolValue enabled = 1;
+
+  // The number of days to retain the final backup after the instance deletion.
+  google.protobuf.Int32Value retention_days = 2;
+}
+
+EOF
+
+go run . --file ${REPO_ROOT}/mockgcp/third_party/googleapis/google/cloud/sql/v1beta4/cloud_sql_resources.proto --message InsightsConfig --mode append <<EOF
+
+  // Optional. Whether enhanced query insights feature is enabled.
+  google.protobuf.BoolValue enhanced_query_insights_enabled = 10;
+
+EOF
+
 go run . --file ${REPO_ROOT}/mockgcp/third_party/googleapis/google/cloud/sql/v1beta4/cloud_sql_resources.proto --message Settings --mode append <<EOF
 
   // Maximum replication lag in seconds.
 
   optional int32 replication_lag_max_seconds = 100;
+
+  // Config used to determine the final backup settings for the instance.
+  FinalBackupConfig final_backup_config = 101;
+
+  // When this parameter is set to true, Cloud SQL retains backups of the instance even after the instance is deleted.
+  google.protobuf.BoolValue retain_backups_on_delete = 102;
 
 EOF
 
