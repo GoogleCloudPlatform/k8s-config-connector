@@ -50,7 +50,7 @@ func ShouldTestRereconiliation(t *testing.T, testName string, primaryResource *u
 	case schema.GroupKind{Group: "alloydb.cnrm.cloud.google.com", Kind: "AlloyDBCluster"}:
 		// Enable re-reconciliation for new test cases; keep old test cases
 		// untouched until we verify they work.
-		if strings.HasPrefix(filepath.Base(testName), "alloydbclusterpsc") {
+		if strings.HasPrefix(filepath.Base(testName), "alloydbclusterpsc") || strings.HasPrefix(filepath.Base(testName), "alloydbclustersubscriptiontype") {
 			return true
 		} else {
 			return false

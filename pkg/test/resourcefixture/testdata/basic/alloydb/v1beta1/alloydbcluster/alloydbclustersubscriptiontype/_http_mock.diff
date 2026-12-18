@@ -1,0 +1,218 @@
+72c72
+< GET https://alloydb.googleapis.com/v1beta/projects/${projectId}/locations/southamerica-east1/clusters/alloydbcluster-${uniqueId}?alt=json
+---
+> GET https://alloydb.googleapis.com/v1beta/projects/${projectId}/locations/southamerica-east1/clusters/alloydbcluster-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+95c95
+< POST https://alloydb.googleapis.com/v1beta/projects/${projectId}/locations/southamerica-east1/clusters?alt=json&clusterId=alloydbcluster-${uniqueId}
+---
+> POST https://alloydb.googleapis.com/v1beta/projects/${projectId}/locations/southamerica-east1/clusters?%24alt=json%3Benum-encoding%3Dint&clusterId=alloydbcluster-${uniqueId}
+99c99
+<   "clusterType": "PRIMARY",
+---
+>   "clusterType": 1,
+109,110c109,112
+<   "network": "projects/${projectId}/global/networks/${networkID}",
+<   "subscriptionType": "STANDARD"
+---
+>   "networkConfig": {
+>     "network": "projects/${projectId}/global/networks/${networkID}"
+>   },
+>   "subscriptionType": 1
+138c140
+< GET https://alloydb.googleapis.com/v1beta/projects/${projectId}/locations/southamerica-east1/operations/${operationID}?alt=json
+---
+> GET https://alloydb.googleapis.com/v1beta/projects/${projectId}/locations/southamerica-east1/operations/${operationID}
+236c238,239
+< GET https://alloydb.googleapis.com/v1beta/projects/${projectId}/locations/southamerica-east1/clusters/alloydbcluster-${uniqueId}?alt=json
+---
+> # Phase: UPDATE
+> GET https://alloydb.googleapis.com/v1beta/projects/${projectId}/locations/southamerica-east1/clusters/alloydbcluster-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+259,265c262,268
+<         "MONDAY",
+<         "TUESDAY",
+<         "WEDNESDAY",
+<         "THURSDAY",
+<         "FRIDAY",
+<         "SATURDAY",
+<         "SUNDAY"
+---
+>         1,
+>         2,
+>         3,
+>         4,
+>         5,
+>         6,
+>         7
+274c277
+<   "clusterType": "PRIMARY",
+---
+>   "clusterType": 1,
+282c285
+<       "encryptionType": "GOOGLE_DEFAULT_ENCRYPTION"
+---
+>       "encryptionType": 1
+285,291c288,294
+<       "MONDAY",
+<       "TUESDAY",
+<       "WEDNESDAY",
+<       "THURSDAY",
+<       "FRIDAY",
+<       "SATURDAY",
+<       "SUNDAY"
+---
+>       1,
+>       2,
+>       3,
+>       4,
+>       5,
+>       6,
+>       7
+295c298
+<   "databaseVersion": "POSTGRES_18",
+---
+>   "databaseVersion": 6,
+297c300
+<     "encryptionType": "GOOGLE_DEFAULT_ENCRYPTION"
+---
+>     "encryptionType": 1
+312,313c315,316
+<   "state": "READY",
+<   "subscriptionType": "STANDARD",
+---
+>   "state": 1,
+>   "subscriptionType": 1,
+320,321c323,346
+< # Phase: UPDATE
+< PATCH https://alloydb.googleapis.com/v1beta/projects/${projectId}/locations/southamerica-east1/clusters/alloydbcluster-${uniqueId}?alt=json&updateMask=labels
+---
+> GET https://cloudresourcemanager.googleapis.com/v3/projects/${projectNumber}?%24alt=json%3Benum-encoding%3Dint
+> Content-Type: application/json
+> 
+> 200 OK
+> Content-Type: application/json; charset=UTF-8
+> Server: ESF
+> Vary: Origin
+> Vary: X-Origin
+> Vary: Referer
+> X-Content-Type-Options: nosniff
+> X-Frame-Options: SAMEORIGIN
+> X-Xss-Protection: 0
+> 
+> {
+>   "createTime": "2024-04-01T12:34:56.123456Z",
+>   "etag": "abcdef0123A=",
+>   "name": "projects/${projectNumber}",
+>   "projectId": "${projectId}",
+>   "state": 1
+> }
+> 
+> ---
+> 
+> PATCH https://alloydb.googleapis.com/v1beta/projects/${projectId}/locations/southamerica-east1/clusters/alloydbcluster-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=labels
+326a352
+>     "enabled": false,
+333,339c359,365
+<         "MONDAY",
+<         "TUESDAY",
+<         "WEDNESDAY",
+<         "THURSDAY",
+<         "FRIDAY",
+<         "SATURDAY",
+<         "SUNDAY"
+---
+>         1,
+>         2,
+>         3,
+>         4,
+>         5,
+>         6,
+>         7
+348c374
+<   "clusterType": "PRIMARY",
+---
+>   "clusterType": 1,
+352a379
+>   "databaseVersion": 6,
+361a389
+>   "name": "projects/${projectId}/locations/southamerica-east1/clusters/alloydbcluster-${uniqueId}",
+364c392
+<     "network": "projects/${projectNumber}/global/networks/${networkID}"
+---
+>     "network": "projects/${projectId}/global/networks/${networkID}"
+366c394,395
+<   "subscriptionType": "STANDARD"
+---
+>   "reconciling": false,
+>   "subscriptionType": 1
+394c423
+< GET https://alloydb.googleapis.com/v1beta/projects/${projectId}/locations/southamerica-east1/operations/${operationID}?alt=json
+---
+> GET https://alloydb.googleapis.com/v1beta/projects/${projectId}/locations/southamerica-east1/operations/${operationID}
+492c521,522
+< GET https://alloydb.googleapis.com/v1beta/projects/${projectId}/locations/southamerica-east1/clusters/alloydbcluster-${uniqueId}?alt=json
+---
+> # Phase: DELETE
+> GET https://alloydb.googleapis.com/v1beta/projects/${projectId}/locations/southamerica-east1/clusters/alloydbcluster-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+515,521c545,551
+<         "MONDAY",
+<         "TUESDAY",
+<         "WEDNESDAY",
+<         "THURSDAY",
+<         "FRIDAY",
+<         "SATURDAY",
+<         "SUNDAY"
+---
+>         1,
+>         2,
+>         3,
+>         4,
+>         5,
+>         6,
+>         7
+530c560
+<   "clusterType": "PRIMARY",
+---
+>   "clusterType": 1,
+538c568
+<       "encryptionType": "GOOGLE_DEFAULT_ENCRYPTION"
+---
+>       "encryptionType": 1
+541,547c571,577
+<       "MONDAY",
+<       "TUESDAY",
+<       "WEDNESDAY",
+<       "THURSDAY",
+<       "FRIDAY",
+<       "SATURDAY",
+<       "SUNDAY"
+---
+>       1,
+>       2,
+>       3,
+>       4,
+>       5,
+>       6,
+>       7
+551c581
+<   "databaseVersion": "POSTGRES_18",
+---
+>   "databaseVersion": 6,
+553c583
+<     "encryptionType": "GOOGLE_DEFAULT_ENCRYPTION"
+---
+>     "encryptionType": 1
+568,569c598,599
+<   "state": "READY",
+<   "subscriptionType": "STANDARD",
+---
+>   "state": 1,
+>   "subscriptionType": 1,
+576,577c606
+< # Phase: DELETE
+< DELETE https://alloydb.googleapis.com/v1beta/projects/${projectId}/locations/southamerica-east1/clusters/alloydbcluster-${uniqueId}?alt=json
+---
+> DELETE https://alloydb.googleapis.com/v1beta/projects/${projectId}/locations/southamerica-east1/clusters/alloydbcluster-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+605c634
+< GET https://alloydb.googleapis.com/v1beta/projects/${projectId}/locations/southamerica-east1/operations/${operationID}?alt=json
+---
+> GET https://alloydb.googleapis.com/v1beta/projects/${projectId}/locations/southamerica-east1/operations/${operationID}

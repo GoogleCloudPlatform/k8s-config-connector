@@ -1,3 +1,4 @@
+# Phase: CREATE
 GET https://alloydb.googleapis.com/v1beta/projects/${projectId}/locations/us-east4/clusters/restored-alloydbcluster-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 
@@ -172,6 +173,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: DELETE
 GET https://alloydb.googleapis.com/v1beta/projects/${projectId}/locations/us-east4/clusters/restored-alloydbcluster-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 

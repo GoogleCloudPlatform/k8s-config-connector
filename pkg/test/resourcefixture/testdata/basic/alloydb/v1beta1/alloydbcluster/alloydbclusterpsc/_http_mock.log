@@ -298,7 +298,8 @@ Content-Type: application/json
   "pscConfig": {
     "pscEnabled": true
   },
-  "reconciling": false
+  "reconciling": false,
+  "subscriptionType": 1
 }
 
 200 OK

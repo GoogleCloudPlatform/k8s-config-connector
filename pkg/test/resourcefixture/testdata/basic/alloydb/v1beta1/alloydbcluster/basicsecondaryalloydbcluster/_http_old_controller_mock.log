@@ -1207,7 +1207,8 @@ Content-Type: application/json
   "reconciling": false,
   "secondaryConfig": {
     "primaryClusterName": "projects/${projectId}/locations/us-west1/clusters/alloydbcluster-1-${uniqueId}"
-  }
+  },
+  "subscriptionType": 1
 }
 
 200 OK
