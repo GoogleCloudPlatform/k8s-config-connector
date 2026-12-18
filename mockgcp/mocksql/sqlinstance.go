@@ -776,6 +776,12 @@ func populateDefaults(obj *pb.DatabaseInstance) {
 		}
 	}
 
+	if isPostgres(obj) && isEnterprisePlus && settings.ConnectionPoolConfig != nil {
+		if ipConfiguration.ServerCaMode == nil {
+			ipConfiguration.ServerCaMode = PtrTo("GOOGLE_MANAGED_INTERNAL_CA")
+		}
+	}
+
 	if settings.LocationPreference == nil {
 		settings.LocationPreference = &pb.LocationPreference{
 			Zone: obj.Region + "-a",
