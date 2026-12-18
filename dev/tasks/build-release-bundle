@@ -157,7 +157,6 @@ BLOCKED_KINDS=(
     "InfraManagerDeploymentGroup"
     "KMSEKMConnection"
     "KMSEkmConnection"
-    "LiveStreamAsset"
     "LustreDirectoryPolicy"
     "MapManagementMapConfig"
     "MapmanagementMapContextConfig"
