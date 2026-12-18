@@ -84,7 +84,6 @@ func runJobFuzzer() fuzztesting.KRMFuzzer {
 	f.Unimplemented_NotYetTriaged(".template.template.sandboxes")
 	f.Unimplemented_NotYetTriaged(".template.template.workload_identity_config")
 	f.Unimplemented_NotYetTriaged(".template.delay_execution")
-	f.Unimplemented_NotYetTriaged(".template.labels")
 	f.Unimplemented_NotYetTriaged(".terminal_condition.execution_reason")
 	f.Unimplemented_NotYetTriaged(".terminal_condition.instance_reason")
 	f.Unimplemented_NotYetTriaged(".terminal_condition.reason")
