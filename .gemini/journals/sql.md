@@ -56,4 +56,3 @@
   3. **Find() 404 Check**: `Find()` in `sqlinstance_controller.go` was returning `false, nil` on *any* error from `sqlInstancesClient.Get()`. Updated to explicitly check `direct.IsNotFound(err)` so transient or unmarshaling errors do not falsely trigger creation attempts resulting in 409 conflict loops.
   4. **Cookie & Drift Diffing**: `sqlinstance_equality.go` compares `ConnectionPoolConfig` including `flags` order-insensitively via `DiffConnectionPoolFlagsLists`. In `sqlinstance_defaults.go`, `ConnectionPoolConfig` is preserved from `actual` when unset in `spec` (`nil`-preserves-live-state), satisfying backward compatibility and the omitted-field contract.
   5. **Fuzzer Order**: `NewKRMTypedSpecFuzzer_NoProto` accepts `(specFromAPI, specToAPI)` and skips `FuzzStatus` when status mappers are nil, making it suitable for `SQLInstance`'s spec-only roundtrip fuzzer.
-
