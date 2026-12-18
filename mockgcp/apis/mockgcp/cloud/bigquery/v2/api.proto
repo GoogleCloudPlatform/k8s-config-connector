@@ -885,6 +885,10 @@ message Dataset {
   repeated DatasetTags tags = 30 [json_name="tags"];
   // Output only. Same as `type` in `ListFormatDataset`. The type of the dataset, one of: * DEFAULT - only accessible by owner and authorized accounts, * PUBLIC - accessible by everyone, * LINKED - linked dataset, * EXTERNAL - dataset with definition in external metadata catalog, * BIGLAKE_ICEBERG - a Biglake dataset accessible through the Iceberg API, * BIGLAKE_HIVE - a Biglake dataset accessible through the Hive API.
   optional string type = 31 [json_name="type"];
+  // Optional. The failover reservation associated with the dataset, in regionless format.
+  optional string failover_reservation_id = 32 [json_name="failoverReservationId"];
+  // Optional. The list of replicas configured for cross-region dataset replication.
+  repeated Replica replicas = 33 [json_name="replicas"];
 }
 
 // Grants all resources of particular types in a particular dataset read access to the current dataset. Similar to how individually authorized views work, updates to any resource granted through its dataset (including creation of new resources) requires read permission to referenced resources, plus write permission to the authorizing dataset.
@@ -3966,4 +3970,32 @@ message UpdateTableRequest {
   optional string project_id = 3;
   optional string table_id = 4;
   optional Table table = 5;
+}
+
+// Represents a single replica of a BigQuery dataset.
+message Replica {
+  // Required. The identifier of the replica.
+  optional string id = 1 [json_name="id"];
+  // Required. The geographic location of the replica.
+  optional string location = 2 [json_name="location"];
+  // Output only. The time when the replica was assigned as primary.
+  optional .google.protobuf.Timestamp primary_assignment_time = 3 [json_name="primaryAssignmentTime"];
+  // Output only. The time when primary assignment completed.
+  optional .google.protobuf.Timestamp primary_assignment_completion_time = 4 [json_name="primaryAssignmentCompletionTime"];
+  // Output only. The time when the replica was created.
+  optional .google.protobuf.Timestamp creation_time = 5 [json_name="creationTime"];
+  // Output only. The time when initial data backfill completed.
+  optional .google.protobuf.Timestamp backfill_completion_time = 6 [json_name="backfillCompletionTime"];
+  // Output only. The regional failover reservation resource name for this replica's location.
+  optional string failover_reservation_uri = 7 [json_name="failoverReservationUri"];
+  // Optional. Options for creating the replica.
+  optional ReplicaOptions replica_options = 8 [json_name="replicaOptions"];
+  // Output only. The lifecycle state of the replica.
+  optional string replica_state = 12 [json_name="replicaState"];
+}
+
+// Options for creating a BigQuery dataset replica.
+message ReplicaOptions {
+  // Optional. The Cloud KMS encryption key name for the replica.
+  optional string default_kms_key_name = 1 [json_name="defaultKmsKeyName"];
 }

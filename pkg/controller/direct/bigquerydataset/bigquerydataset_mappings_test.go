@@ -17,9 +17,9 @@ package bigquerydataset
 import (
 	"testing"
 
-	pb "cloud.google.com/go/bigquery"
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/bigquery/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
+	bigqueryv2 "google.golang.org/api/bigquery/v2"
 )
 
 // TestBigQueryDatasetStatus_FromProto_selfLink checks the self-link built from
@@ -56,7 +56,7 @@ func TestBigQueryDatasetStatus_FromProto_selfLink(t *testing.T) {
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			mapCtx := &direct.MapContext{}
-			status := BigQueryDatasetStatus_FromProto(mapCtx, &pb.DatasetMetadata{FullID: tc.fullID})
+			status := BigQueryDatasetStatus_FromProto(mapCtx, &bigqueryv2.Dataset{Id: tc.fullID})
 			if err := mapCtx.Err(); err != nil {
 				t.Fatalf("BigQueryDatasetStatus_FromProto returned error: %v", err)
 			}
@@ -73,12 +73,6 @@ func TestBigQueryDatasetStatus_FromProto_selfLink(t *testing.T) {
 }
 
 // TestBigQueryDatasetStatus_ToProto_fullID checks the inverse conversion.
-//
-// This previously used strings.Trim to strip the URL prefix. Trim takes a
-// cutset rather than a prefix, so it ate characters from both ends of the
-// link — "…/projects/my-project/datasets/my_dataset" became
-// "jects/my-project/datasets/my_d" — the "projects" guard never matched, and
-// FullID was silently never set.
 func TestBigQueryDatasetStatus_ToProto_fullID(t *testing.T) {
 	tests := []struct {
 		name     string
@@ -115,16 +109,15 @@ func TestBigQueryDatasetStatus_ToProto_fullID(t *testing.T) {
 			if err := mapCtx.Err(); err != nil {
 				t.Fatalf("BigQueryDatasetStatus_ToProto returned error: %v", err)
 			}
-			if out.FullID != tc.expected {
-				t.Errorf("FullID = %q, want %q", out.FullID, tc.expected)
+			if out.Id != tc.expected {
+				t.Errorf("Id = %q, want %q", out.Id, tc.expected)
 			}
 		})
 	}
 }
 
 // TestBigQueryDatasetSpec_FromProto_resourceID checks the resourceID derived
-// from FullID. Before the fix, a project ID containing a colon left resourceID
-// unset, and the create path failed outright.
+// from Id.
 func TestBigQueryDatasetSpec_FromProto_resourceID(t *testing.T) {
 	tests := []struct {
 		name     string
@@ -156,7 +149,7 @@ func TestBigQueryDatasetSpec_FromProto_resourceID(t *testing.T) {
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			mapCtx := &direct.MapContext{}
-			spec := BigQueryDatasetSpec_FromProto(mapCtx, &pb.DatasetMetadata{FullID: tc.fullID})
+			spec := BigQueryDatasetSpec_FromProto(mapCtx, &bigqueryv2.Dataset{Id: tc.fullID})
 			if err := mapCtx.Err(); err != nil {
 				t.Fatalf("BigQueryDatasetSpec_FromProto returned error: %v", err)
 			}

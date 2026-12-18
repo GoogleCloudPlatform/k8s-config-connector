@@ -26,6 +26,7 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/common/httpmux"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/common/projects"
 	pb "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/generated/mockgcp/cloud/bigquery/v2"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/pkg/storage"
 	"github.com/golang/protobuf/ptypes/empty"
 )
 
@@ -126,7 +127,33 @@ func (s *modelsServer) DeleteModel(ctx context.Context, req *pb.DeleteModelReque
 }
 
 func (s *modelsServer) ListModels(ctx context.Context, req *pb.ListModelsRequest) (*pb.ListModelsResponse, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method ListModels not implemented")
+	datasetName, err := s.buildDatasetName(req.GetProjectId(), req.GetDatasetId())
+	if err != nil {
+		return nil, err
+	}
+	if err := s.storage.Get(ctx, datasetName.String(), &pb.Dataset{}); err != nil {
+		if status.Code(err) == codes.NotFound {
+			return nil, status.Errorf(codes.NotFound, "Not found: Dataset %s:%s", datasetName.Project.ID, datasetName.DatasetID)
+		}
+		return nil, err
+	}
+
+	resp := &pb.ListModelsResponse{}
+	maxResults := req.GetMaxResults()
+	prefix := datasetName.String() + "/models/"
+	if err := s.storage.List(ctx, (&pb.Model{}).ProtoReflect().Descriptor(), storage.ListOptions{
+		Prefix: prefix,
+	}, func(obj proto.Message) error {
+		if maxResults > 0 && int32(len(resp.Models)) >= maxResults {
+			return nil
+		}
+		resp.Models = append(resp.Models, proto.CloneOf(obj.(*pb.Model)))
+		return nil
+	}); err != nil {
+		return nil, err
+	}
+
+	return resp, nil
 }
 
 type modelName struct {

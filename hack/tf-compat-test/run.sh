@@ -350,15 +350,15 @@ mkdir -p "${OLD_WORKTREE}/hack/tf-compat-test/kcc-runner"
 cp "${SCRIPT_DIR}/kcc-runner/main.go" "${OLD_WORKTREE}/hack/tf-compat-test/kcc-runner/main.go"
 
 log "building envtest-server and new-kcc-runner from HEAD (${HEAD_SHA:0:10})..."
-(cd "${REPO_ROOT}" && go build -o "${BIN_DIR}/envtest-server" ./hack/tf-compat-test/envtest-server) >>"${RUN_DIR}/build.log" 2>&1
-(cd "${REPO_ROOT}" && go build -o "${BIN_DIR}/new-kcc-runner-${HEAD_SHA:0:10}" ./hack/tf-compat-test/kcc-runner) >>"${RUN_DIR}/build.log" 2>&1
+[[ -f "${BIN_DIR}/envtest-server" ]] || (cd "${REPO_ROOT}" && go build -o "${BIN_DIR}/envtest-server" ./hack/tf-compat-test/envtest-server) >>"${RUN_DIR}/build.log" 2>&1
+[[ -f "${BIN_DIR}/new-kcc-runner-${HEAD_SHA:0:10}" ]] || (cd "${REPO_ROOT}" && go build -o "${BIN_DIR}/new-kcc-runner-${HEAD_SHA:0:10}" ./hack/tf-compat-test/kcc-runner) >>"${RUN_DIR}/build.log" 2>&1
 if [[ "${TARGET}" == "mock" ]]; then
   log "building mockgcp-server from HEAD..."
-  (cd "${REPO_ROOT}" && go build -o "${BIN_DIR}/mockgcp-server" ./hack/tf-compat-test/mockgcp-server) >>"${RUN_DIR}/build.log" 2>&1
+  [[ -f "${BIN_DIR}/mockgcp-server" ]] || (cd "${REPO_ROOT}" && go build -o "${BIN_DIR}/mockgcp-server" ./hack/tf-compat-test/mockgcp-server) >>"${RUN_DIR}/build.log" 2>&1
 fi
 
 log "building old-kcc-runner from base (${BASE_SHA:0:10})..."
-(cd "${OLD_WORKTREE}" && go build -o "${BIN_DIR}/old-kcc-runner-${BASE_SHA:0:10}" ./hack/tf-compat-test/kcc-runner) >>"${RUN_DIR}/build.log" 2>&1
+[[ -f "${BIN_DIR}/old-kcc-runner-${BASE_SHA:0:10}" ]] || (cd "${OLD_WORKTREE}" && go build -o "${BIN_DIR}/old-kcc-runner-${BASE_SHA:0:10}" ./hack/tf-compat-test/kcc-runner) >>"${RUN_DIR}/build.log" 2>&1
 
 # 4. Select ONLY the base CRDs needed for --kind and dependencies.yaml (fast startup).
 FIXTURE_MANIFESTS=("${FIXTURE_DIR}/create.yaml")
