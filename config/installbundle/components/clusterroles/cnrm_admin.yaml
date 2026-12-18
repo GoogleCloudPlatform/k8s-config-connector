@@ -2108,18 +2108,6 @@ rules:
   - patch
   - delete
 - apiGroups:
-  - videostitcher.cnrm.cloud.google.com
-  resources:
-  - '*'
-  verbs:
-  - get
-  - list
-  - watch
-  - create
-  - update
-  - patch
-  - delete
-- apiGroups:
   - visionai.cnrm.cloud.google.com
   resources:
   - '*'
