@@ -300,5 +300,19 @@
      - Real GCP E2E fixtures (`discoveryenginedatastoretargetsite-minimal` and `discoveryenginedatastoretargetsite-maximal`) recorded against `cnrm-barni-4` with `hack/record-gcp`. Both passed all 7/7 automated validation checks in `_http_report.md` with authentic Cloud Audit Logs.
      - Mock test gracefully skipped unregistered mock endpoints (`E2E_GCP_TARGET=mock`).
 
+### [2026-12-17] DiscoveryEngineIdentityMappingStore Greenfield Prepopulation
+- **Context**: Greenfield Step 1a prepopulation for `DiscoveryEngineIdentityMappingStore` (Issue #18847).
+- **Details & Learnings**:
+  1. **Scaffolding & Generator Alignment**:
+     - Migrated `DiscoveryEngineIdentityMappingStore:IdentityMappingStore` in `apis/discoveryengine/generate.sh` from the legacy types block to the modern `--allow-non-declarative --prepopulate-resource` block and `generate-identity`.
+     - Replaced legacy handwritten identity and reference implementations (`discoveryengineidentitymappingstore_identity.go` and `discoveryengineidentitymappingstore_reference.go`) with deterministic `.generated.go` artifacts and standard `identity.AssertConformance` unit tests.
+     - Generated `CmekConfigObservedState` in `types.generated.go` and mapped it in `mapper.generated.go`.
+     - Emitted open judgement queue items in `apis/discoveryengine/judgement_queue.yaml` (`untriaged-bulk-generation`, `possible-reference-by-name` for `kmsKeyName`, and `location-or-parent-ref` for `location`).
+  2. **Validation**:
+     - Re-running `./apis/discoveryengine/generate.sh` was completely idempotent with 0 uncommitted diffs.
+     - Unit tests in `apis/discoveryengine/v1alpha1` and `pkg/controller/direct/discoveryengine` passed, including all conformance test cases.
+     - `go test ./tests/apichecks/...` passed with no violations.
+
+
 
 
