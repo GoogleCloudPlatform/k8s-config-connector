@@ -42,6 +42,8 @@ import (
 	"k8s.io/apimachinery/pkg/util/sets"
 )
 
+var sqlPscServiceAttachmentRegex = regexp.MustCompile(`^projects/[^/]+/regions/([^/]+)/serviceAttachments/[^/]+$`)
+
 func normalizeKRMObject(t *testing.T, u *unstructured.Unstructured, project testgcp.GCPProject, folderID string, uniqueID string) {
 	visitor := buildKRMNormalizer(t, u, project, folderID, uniqueID)
 	if err := visitor.VisitUnstructured(u); err != nil {
@@ -273,6 +275,14 @@ func buildKRMNormalizer(t *testing.T, u *unstructured.Unstructured, project test
 		visitor.replacePaths[".status.privateKey"] = mocksql.DummyPrivateKey
 		visitor.replacePaths[".status.serverCaCert"] = mocksql.DummyServerCaCert
 		visitor.replacePaths[".status.expirationTime"] = mockgcpregistry.PlaceholderTime
+	}
+	if u.GroupVersionKind().Group == "sql.cnrm.cloud.google.com" && u.GroupVersionKind().Kind == "SQLInstance" {
+		visitor.stringTransforms = append(visitor.stringTransforms, func(path string, s string) string {
+			if path == ".status.pscServiceAttachmentLink" {
+				return sqlPscServiceAttachmentRegex.ReplaceAllString(s, "projects/tenanta-tp/regions/$1/serviceAttachments/a-abcdef-psc-service-attachment-0123456789abcdef")
+			}
+			return s
+		})
 	}
 
 	// Specific to IAM

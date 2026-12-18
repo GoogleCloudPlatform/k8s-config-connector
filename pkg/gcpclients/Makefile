@@ -21,6 +21,8 @@ generate-grpc-for-google-protos: tools
 
 	printf "// The server CA mode.\noptional string server_ca_mode = 11;\n\n// The server CA pool.\noptional string server_ca_pool = 12;\n\n// Custom Subject Alternative Names.\nrepeated string custom_subject_alternative_names = 13;\n" | go -C ../../mockgcp/tools/patch-proto run . --file $$(pwd)/.build/googleapis/google/cloud/sql/v1beta4/cloud_sql_resources.proto --message IpConfiguration --mode append
 
+	printf '  // Optional. The network attachment of the consumer network that the\n  // Private Service Connect enabled Cloud SQL instance is\n  // authorized to connect via PSC interface.\n  // format: projects/PROJECT/regions/REGION/networkAttachments/ID\n  optional string network_attachment_uri = 4;\n' | go -C ../../mockgcp/tools/patch-proto run . --file $$(pwd)/.build/googleapis/google/cloud/sql/v1beta4/cloud_sql_resources.proto --message PscConfig --mode append
+
 	sed -i '/POSTGRES_16 = 272;/a \  // The database version is PostgreSQL 17.\n  POSTGRES_17 = 408;\n\n  // The database version is PostgreSQL 18.\n  POSTGRES_18 = 557;' ./.build/googleapis/google/cloud/sql/v1beta4/cloud_sql_resources.proto
 
 	PATH=.build/bin/:${PATH} .build/bin/protoc/bin/protoc \
