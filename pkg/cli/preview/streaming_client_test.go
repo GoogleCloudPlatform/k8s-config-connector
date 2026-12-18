@@ -46,11 +46,12 @@ func (f *fakeListListener) OnListEnd() {
 
 func TestDecodeJSONResponse(t *testing.T) {
 	tests := []struct {
-		name          string
-		jsonInput     string
-		expectError   bool
-		expectedMeta  ListMetadata
-		expectedItems int
+		name              string
+		jsonInput         string
+		expectError       bool
+		expectedErrSubstr string
+		expectedMeta      ListMetadata
+		expectedItems     int
 	}{
 		{
 			name: "standard order with multiple items",
@@ -136,6 +137,41 @@ func TestDecodeJSONResponse(t *testing.T) {
 			expectedItems: 0,
 		},
 		{
+			name: "null items field",
+			jsonInput: `{
+				"apiVersion": "v1",
+				"kind": "List",
+				"metadata": {
+					"resourceVersion": "111"
+				},
+				"items": null
+			}`,
+			expectError: false,
+			expectedMeta: ListMetadata{
+				APIVersion:      "v1",
+				Kind:            "List",
+				ResourceVersion: "111",
+			},
+			expectedItems: 0,
+		},
+		{
+			name: "omitted items field",
+			jsonInput: `{
+				"apiVersion": "v1",
+				"kind": "List",
+				"metadata": {
+					"resourceVersion": "222"
+				}
+			}`,
+			expectError: false,
+			expectedMeta: ListMetadata{
+				APIVersion:      "v1",
+				Kind:            "List",
+				ResourceVersion: "222",
+			},
+			expectedItems: 0,
+		},
+		{
 			name: "invalid json format missing brackets",
 			jsonInput: `{
 				"apiVersion": "v1",
@@ -144,7 +180,8 @@ func TestDecodeJSONResponse(t *testing.T) {
 					"resourceVersion": "000"
 				}
 			}`,
-			expectError: true,
+			expectError:       true,
+			expectedErrSubstr: "failed to read field key in JSON list response from http://localhost at byte",
 		},
 		{
 			name: "invalid json format missing end brace",
@@ -156,7 +193,37 @@ func TestDecodeJSONResponse(t *testing.T) {
 				},
 				"items": []
 			`,
-			expectError: true,
+			expectError:       true,
+			expectedErrSubstr: "failed to read closing '}' of JSON list response from http://localhost at byte",
+		},
+		{
+			name:              "non-object root json",
+			jsonInput:         `[]`,
+			expectError:       true,
+			expectedErrSubstr: "invalid JSON list response from http://localhost: expected object '{', got json.Delim ([)",
+		},
+		{
+			name: "non-array items field",
+			jsonInput: `{
+				"apiVersion": "v1",
+				"kind": "List",
+				"items": {}
+			}`,
+			expectError:       true,
+			expectedErrSubstr: `invalid "items" field in list response from http://localhost: expected JSON array '[', got json.Delim ({)`,
+		},
+		{
+			name: "malformed second list item includes index and type",
+			jsonInput: `{
+				"apiVersion": "v1",
+				"kind": "List",
+				"items": [
+					{"apiVersion": "v1", "kind": "ConfigMap", "metadata": {"name": "cm-1"}},
+					"not-an-object"
+				]
+			}`,
+			expectError:       true,
+			expectedErrSubstr: "failed to decode item 1 (*unstructured.Unstructured) in list response from http://localhost:",
 		},
 	}
 
@@ -170,12 +237,16 @@ func TestDecodeJSONResponse(t *testing.T) {
 				},
 			}
 			listener := &fakeListListener{}
-			u, _ := url.Parse("http://localhost")
+			u := &url.URL{Scheme: "http", Host: "localhost"}
 
 			err := client.decodeJSONResponse(ctx, strings.NewReader(tc.jsonInput), typeInfo, listener, u)
+
 			if tc.expectError {
 				if err == nil {
 					t.Fatalf("expected error, but got nil")
+				}
+				if tc.expectedErrSubstr != "" && !strings.Contains(err.Error(), tc.expectedErrSubstr) {
+					t.Errorf("expected error containing %q, got %q", tc.expectedErrSubstr, err.Error())
 				}
 				return
 			}

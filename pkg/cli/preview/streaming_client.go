@@ -152,40 +152,42 @@ func (c *StreamingClient) List(ctx context.Context, typeInfo *typeInfo, namespac
 }
 
 func (c *StreamingClient) decodeJSONResponse(ctx context.Context, body io.Reader, typeInfo *typeInfo, listener ListListener, u *url.URL) error {
+	log := klog.FromContext(ctx)
 	dec := json.NewDecoder(body)
 
 	token, err := dec.Token()
 	if err != nil {
-		return fmt.Errorf("decoding list begin from %v: %w", u, err)
+		return fmt.Errorf("failed to read opening '{' of JSON list response from %v: %w", u, err)
 	}
 	if delim, ok := token.(json.Delim); !ok || delim != '{' {
-		return fmt.Errorf("expected JSON object start '{' from %v, got %v", u, token)
+		return fmt.Errorf("invalid JSON list response from %v: expected object '{', got %T (%v)", u, token, token)
 	}
 
 	var metadata ListMetadata
+	itemsSeen := false
 
 	for dec.More() {
 		token, err := dec.Token()
 		if err != nil {
-			return fmt.Errorf("decoding field key from %v: %w", u, err)
+			return fmt.Errorf("failed to read field key in JSON list response from %v at byte %d: %w", u, dec.InputOffset(), err)
 		}
 		key, ok := token.(string)
 		if !ok {
-			return fmt.Errorf("expected string field key from %v, got %v", u, token)
+			return fmt.Errorf("invalid JSON list response from %v at byte %d: expected string field key, got %T (%v)", u, dec.InputOffset(), token, token)
 		}
 
 		switch key {
 		case "apiVersion":
 			var val string
 			if err := dec.Decode(&val); err != nil {
-				return fmt.Errorf("decoding apiVersion from %v: %w", u, err)
+				return fmt.Errorf("failed to parse \"apiVersion\" in list response from %v: %w", u, err)
 			}
 			metadata.APIVersion = val
 
 		case "kind":
 			var val string
 			if err := dec.Decode(&val); err != nil {
-				return fmt.Errorf("decoding kind from %v: %w", u, err)
+				return fmt.Errorf("failed to parse \"kind\" in list response from %v: %w", u, err)
 			}
 			metadata.Kind = val
 
@@ -195,32 +197,37 @@ func (c *StreamingClient) decodeJSONResponse(ctx context.Context, body io.Reader
 			}
 			var m metaT
 			if err := dec.Decode(&m); err != nil {
-				return fmt.Errorf("decoding metadata from %v: %w", u, err)
+				return fmt.Errorf("failed to parse \"metadata\" in list response from %v: %w", u, err)
 			}
 			metadata.ResourceVersion = m.ResourceVersion
 
 		case "items":
+			itemsSeen = true
 			if err := c.decodeListItems(ctx, dec, typeInfo, metadata, listener, u); err != nil {
 				return err
 			}
 
 		default:
-			// Skip unknown fields to avoid buffering them in RAM
+			log.V(2).Info("skipping unknown field in JSON list response", "key", key, "url", u)
+			// Discard unknown fields
 			var raw json.RawMessage
 			if err := dec.Decode(&raw); err != nil {
-				return fmt.Errorf("skipping unknown field %q from %v: %w", key, u, err)
+				return fmt.Errorf("failed to parse unknown field %q in list response from %v: %w", key, u, err)
 			}
 		}
 	}
 
 	token, err = dec.Token()
 	if err != nil {
-		return fmt.Errorf("decoding list end from %v: %w", u, err)
+		return fmt.Errorf("failed to read closing '}' of JSON list response from %v at byte %d: %w", u, dec.InputOffset(), err)
 	}
 	if delim, ok := token.(json.Delim); !ok || delim != '}' {
-		return fmt.Errorf("expected JSON object end '}' from %v, got %v", u, token)
+		return fmt.Errorf("invalid JSON list response from %v at byte %d: expected closing '}', got %T (%v)", u, dec.InputOffset(), token, token)
 	}
 
+	if !itemsSeen {
+		listener.OnListBegin(metadata)
+	}
 	listener.OnListEnd()
 
 	return nil
@@ -229,31 +236,37 @@ func (c *StreamingClient) decodeJSONResponse(ctx context.Context, body io.Reader
 func (c *StreamingClient) decodeListItems(ctx context.Context, dec *json.Decoder, typeInfo *typeInfo, metadata ListMetadata, listener ListListener, u *url.URL) error {
 	token, err := dec.Token()
 	if err != nil {
-		return fmt.Errorf("items field error starting from %v: %w", u, err)
+		return fmt.Errorf("failed to read opening '[' of \"items\" array in list response from %v: %w", u, err)
+	}
+	if token == nil {
+		listener.OnListBegin(metadata)
+		return nil
 	}
 	if delim, ok := token.(json.Delim); !ok || delim != '[' {
-		return fmt.Errorf("expected JSON array start '[' from %v, got %v", u, token)
+		return fmt.Errorf("invalid \"items\" field in list response from %v: expected JSON array '[', got %T (%v)", u, token, token)
 	}
 
 	// We call OnListBegin here because apiVersion, kind, and metadata are serialized before the items array in standard Kubernetes responses, allowing us to build the complete ListMetadata first.
 	listener.OnListBegin(metadata)
 
+	itemIdx := 0
 	for dec.More() {
 		itemObj := typeInfo.factory()
 		if err := dec.Decode(&itemObj); err != nil {
-			return fmt.Errorf("streaming list item decode from %v: %w", u, err)
+			return fmt.Errorf("failed to decode item %d (%T) in list response from %v: %w", itemIdx, itemObj, u, err)
 		}
 		if err := listener.OnListObject(ctx, itemObj); err != nil {
 			return err
 		}
+		itemIdx++
 	}
 
 	token, err = dec.Token()
 	if err != nil {
-		return fmt.Errorf("items field error ending from %v: %w", u, err)
+		return fmt.Errorf("failed to read closing ']' of \"items\" array in list response from %v (after %d items): %w", u, itemIdx, err)
 	}
 	if delim, ok := token.(json.Delim); !ok || delim != ']' {
-		return fmt.Errorf("expected JSON array end ']' from %v, got %v", u, token)
+		return fmt.Errorf("invalid \"items\" field in list response from %v (after %d items): expected closing ']', got %T (%v)", u, itemIdx, token, token)
 	}
 
 	return nil
