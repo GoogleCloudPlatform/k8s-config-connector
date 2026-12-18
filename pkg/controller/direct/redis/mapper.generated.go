@@ -1158,7 +1158,7 @@ func RedisInstanceSpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *redispb.
 	}
 	out.PersistenceConfig = InstancePersistenceConfig_v1beta1_FromProto(mapCtx, in.GetPersistenceConfig())
 	// MISSING: SuspensionReasons
-	// MISSING: MaintenanceVersion
+	out.MaintenanceVersion = direct.LazyPtr(in.GetMaintenanceVersion())
 	// MISSING: AvailableMaintenanceVersions
 	return out
 }
@@ -1216,7 +1216,7 @@ found existing non-generated mapping function "RedisInstanceSpec_v1beta1_ToProto
 		}
 		out.PersistenceConfig = InstancePersistenceConfig_v1beta1_ToProto(mapCtx, in.PersistenceConfig)
 		// MISSING: SuspensionReasons
-		// MISSING: MaintenanceVersion
+		out.MaintenanceVersion = direct.ValueOf(in.MaintenanceVersion)
 		// MISSING: AvailableMaintenanceVersions
 		return out
 	}

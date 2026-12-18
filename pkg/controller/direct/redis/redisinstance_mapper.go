@@ -68,6 +68,7 @@ func RedisInstanceSpec_FromProto(mapCtx *direct.MapContext, in *redispb.Instance
 	if v := in.GetMaintenanceSchedule(); v != nil {
 		out.MaintenanceSchedule = []krm.InstanceMaintenanceSchedule{*InstanceMaintenanceSchedule_FromProto(mapCtx, v)}
 	}
+	out.MaintenanceVersion = direct.LazyPtr(in.GetMaintenanceVersion())
 	out.MemorySizeGb = int64(in.GetMemorySizeGb())
 	out.PersistenceConfig = InstancePersistenceConfig_FromProto(mapCtx, in.GetPersistenceConfig())
 	out.ReadReplicasMode = direct.Enum_FromProto(mapCtx, in.GetReadReplicasMode())
@@ -101,6 +102,7 @@ func RedisInstanceSpec_ToProto(mapCtx *direct.MapContext, in *krm.RedisInstanceS
 	if len(in.MaintenanceSchedule) > 0 {
 		out.MaintenanceSchedule = InstanceMaintenanceSchedule_ToProto(mapCtx, &in.MaintenanceSchedule[0])
 	}
+	out.MaintenanceVersion = direct.ValueOf(in.MaintenanceVersion)
 	out.MemorySizeGb = int32(in.MemorySizeGb)
 	out.PersistenceConfig = InstancePersistenceConfig_ToProto(mapCtx, in.PersistenceConfig)
 	out.ReadReplicasMode = direct.Enum_ToProto[redispb.Instance_ReadReplicasMode](mapCtx, in.ReadReplicasMode)

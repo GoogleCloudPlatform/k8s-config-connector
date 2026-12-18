@@ -194,6 +194,11 @@ type RedisInstanceSpec struct {
 	// +optional
 	MaintenanceSchedule []InstanceMaintenanceSchedule `json:"maintenanceSchedule,omitempty"`
 
+	/* Optional. The self service update maintenance version.
+	The version is date based such as "20210712_00_00". */
+	// +optional
+	MaintenanceVersion *string `json:"maintenanceVersion,omitempty"`
+
 	/* Redis memory size in GiB. */
 	MemorySizeGb int64 `json:"memorySizeGb"`
 
@@ -329,6 +334,10 @@ type RedisInstanceStatus struct {
 	/* Conditions represent the latest available observations of the
 	   RedisInstance's current state. */
 	Conditions []v1alpha1.Condition `json:"conditions,omitempty"`
+	/* Output only. The available maintenance versions that an instance could update to. */
+	// +optional
+	AvailableMaintenanceVersions []string `json:"availableMaintenanceVersions,omitempty"`
+
 	/* The time the instance was created in RFC3339 UTC "Zulu" format,
 	accurate to nanoseconds. */
 	// +optional

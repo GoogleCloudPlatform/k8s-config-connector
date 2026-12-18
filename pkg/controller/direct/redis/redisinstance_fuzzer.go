@@ -69,6 +69,7 @@ func redisInstanceFuzzer() fuzztesting.KRMFuzzer {
 	f.SpecField(".location_id")
 	f.SpecField(".maintenance_policy")
 	f.SpecField(".maintenance_schedule")
+	f.SpecField(".maintenance_version")
 	f.SpecField(".memory_size_gb")
 	f.SpecField(".persistence_config")
 	f.SpecField(".read_replicas_mode")
@@ -94,7 +95,6 @@ func redisInstanceFuzzer() fuzztesting.KRMFuzzer {
 	f.Unimplemented_NotYetTriaged(".read_endpoint")
 	f.Unimplemented_NotYetTriaged(".read_endpoint_port")
 	f.Unimplemented_NotYetTriaged(".suspension_reasons")
-	f.Unimplemented_NotYetTriaged(".maintenance_version")
 	f.Unimplemented_NotYetTriaged(".available_maintenance_versions")
 
 	f.FilterSpec = func(in *redispb.Instance) {
