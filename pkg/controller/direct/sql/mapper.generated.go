@@ -1274,8 +1274,8 @@ func Settings_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Settings) *krm
 	out.EnableGoogleMlIntegration = direct.BoolValue_FromProto(mapCtx, in.GetEnableGoogleMlIntegration())
 	out.EnableDataplexIntegration = direct.BoolValue_FromProto(mapCtx, in.GetEnableDataplexIntegration())
 	out.RetainBackupsOnDelete = direct.BoolValue_FromProto(mapCtx, in.GetRetainBackupsOnDelete())
-	out.DataDiskProvisionedIops = in.DataDiskProvisionedIops
-	out.DataDiskProvisionedThroughput = in.DataDiskProvisionedThroughput
+	// MISSING: DataDiskProvisionedIops
+	// MISSING: DataDiskProvisionedThroughput
 	// MISSING: ConnectionPoolConfig
 	out.FinalBackupConfig = FinalBackupConfig_v1beta1_FromProto(mapCtx, in.GetFinalBackupConfig())
 	// MISSING: ReadPoolAutoScaleConfig
@@ -1327,8 +1327,8 @@ func Settings_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmsqlv1beta1.Setti
 	out.EnableGoogleMlIntegration = direct.BoolValue_ToProto(mapCtx, in.EnableGoogleMlIntegration)
 	out.EnableDataplexIntegration = direct.BoolValue_ToProto(mapCtx, in.EnableDataplexIntegration)
 	out.RetainBackupsOnDelete = direct.BoolValue_ToProto(mapCtx, in.RetainBackupsOnDelete)
-	out.DataDiskProvisionedIops = in.DataDiskProvisionedIops
-	out.DataDiskProvisionedThroughput = in.DataDiskProvisionedThroughput
+	// MISSING: DataDiskProvisionedIops
+	// MISSING: DataDiskProvisionedThroughput
 	// MISSING: ConnectionPoolConfig
 	out.FinalBackupConfig = FinalBackupConfig_v1beta1_ToProto(mapCtx, in.FinalBackupConfig)
 	// MISSING: ReadPoolAutoScaleConfig

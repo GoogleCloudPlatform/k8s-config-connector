@@ -8226,11 +8226,11 @@ type Settings struct {
 	// Optional. By default, Cloud SQL instances have schema extraction disabled
 	// for Dataplex. When this parameter is set to true, schema extraction for
 	// Dataplex on Cloud SQL instances is activated.
-	EnableDataplexIntegration *wrappers.BoolValue `protobuf:"bytes,41,opt,name=enable_dataplex_integration,json=enableDataplexIntegration,proto3" json:"enable_dataplex_integration,omitempty"`
+	EnableDataplexIntegration     *wrappers.BoolValue `protobuf:"bytes,41,opt,name=enable_dataplex_integration,json=enableDataplexIntegration,proto3" json:"enable_dataplex_integration,omitempty"`
 	// Config used to determine the final backup settings for the instance.
-	FinalBackupConfig *FinalBackupConfig `protobuf:"bytes,101,opt,name=final_backup_config,json=finalBackupConfig,proto3" json:"final_backup_config,omitempty"`
+	FinalBackupConfig             *FinalBackupConfig  `protobuf:"bytes,101,opt,name=final_backup_config,json=finalBackupConfig,proto3" json:"final_backup_config,omitempty"`
 	// When this parameter is set to true, Cloud SQL retains backups of the instance even after the instance is deleted.
-	RetainBackupsOnDelete *wrappers.BoolValue `protobuf:"bytes,102,opt,name=retain_backups_on_delete,json=retainBackupsOnDelete,proto3" json:"retain_backups_on_delete,omitempty"`
+	RetainBackupsOnDelete         *wrappers.BoolValue `protobuf:"bytes,102,opt,name=retain_backups_on_delete,json=retainBackupsOnDelete,proto3" json:"retain_backups_on_delete,omitempty"`
 	DataDiskProvisionedIops       *int64              `protobuf:"varint,43,opt,name=data_disk_provisioned_iops,json=dataDiskProvisionedIops,proto3,oneof" json:"data_disk_provisioned_iops,omitempty"`
 	DataDiskProvisionedThroughput *int64              `protobuf:"varint,44,opt,name=data_disk_provisioned_throughput,json=dataDiskProvisionedThroughput,proto3,oneof" json:"data_disk_provisioned_throughput,omitempty"`
 }

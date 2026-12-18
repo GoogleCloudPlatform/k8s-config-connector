@@ -40,7 +40,7 @@ func init() {
 }
 
 type instanceDiskSettings struct {
-	dataDiskType                 string
+	dataDiskType                  string
 	dataDiskProvisionedIops       string
 	dataDiskProvisionedThroughput string
 }
