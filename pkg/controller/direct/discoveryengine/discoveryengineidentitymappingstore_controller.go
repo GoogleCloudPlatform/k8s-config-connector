@@ -36,7 +36,6 @@ import (
 
 	gcp "cloud.google.com/go/discoveryengine/apiv1"
 	discoveryenginepb "cloud.google.com/go/discoveryengine/apiv1/discoveryenginepb"
-	"google.golang.org/api/option"
 
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
@@ -75,7 +74,7 @@ func (m *modelIdentityMappingStore) AdapterForObject(ctx context.Context, op *di
 	id := i.(*krm.DiscoveryEngineIdentityMappingStoreIdentity)
 
 	// Get discoveryengine GCP client
-	gcpClient, err := m.client(ctx, id.Location)
+	gcpClient, err := m.client(ctx, id.Project, id.Location)
 	if err != nil {
 		return nil, err
 	}
@@ -94,7 +93,7 @@ func (m *modelIdentityMappingStore) AdapterForURL(ctx context.Context, url strin
 	if err := id.FromExternal(url); err != nil {
 		return nil, nil
 	}
-	gcpClient, err := m.client(ctx, id.Location)
+	gcpClient, err := m.client(ctx, id.Project, id.Location)
 	if err != nil {
 		return nil, err
 	}
@@ -103,14 +102,10 @@ func (m *modelIdentityMappingStore) AdapterForURL(ctx context.Context, url strin
 		gcpClient: gcpClient,
 	}, nil
 }
-func (m *modelIdentityMappingStore) client(ctx context.Context, location string) (*gcp.IdentityMappingStoreClient, error) {
-	var opts []option.ClientOption
-	opts, err := m.config.RESTClientOptions()
+func (m *modelIdentityMappingStore) client(ctx context.Context, projectID, location string) (*gcp.IdentityMappingStoreClient, error) {
+	opts, err := restClientOptions(m.config, projectID, location)
 	if err != nil {
 		return nil, err
-	}
-	if location != "" && location != "global" {
-		opts = append(opts, option.WithEndpoint(fmt.Sprintf("https://discoveryengine.%s.rep.googleapis.com", location)))
 	}
 	gcpClient, err := gcp.NewIdentityMappingStoreRESTClient(ctx, opts...)
 	if err != nil {
