@@ -45,6 +45,7 @@ status:
     status: "True"
     type: Ready
   connectionName: ${projectId}:europe-west3:test-${uniqueId}
+  externalRef: projects/${projectId}/instances/test-${uniqueId}
   firstIpAddress: 10.1.2.3
   instanceType: CLOUD_SQL_INSTANCE
   ipAddress: 10.1.2.3

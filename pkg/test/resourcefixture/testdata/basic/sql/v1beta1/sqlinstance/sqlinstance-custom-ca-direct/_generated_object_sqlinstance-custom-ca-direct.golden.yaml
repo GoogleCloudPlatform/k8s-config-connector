@@ -36,6 +36,7 @@ status:
     type: Ready
   connectionName: ${projectId}:europe-north2:sqlinstance-custom-ca-direct-${uniqueId}
   dnsName: ${dnsName}
+  externalRef: projects/${projectId}/instances/sqlinstance-custom-ca-direct-${uniqueId}
   firstIpAddress: 10.1.2.3
   instanceType: CLOUD_SQL_INSTANCE
   ipAddress: 10.1.2.3
