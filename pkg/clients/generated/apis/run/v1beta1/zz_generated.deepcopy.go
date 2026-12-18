@@ -1218,6 +1218,11 @@ func (in *RunServiceSpec) DeepCopyInto(out *RunServiceSpec) {
 		*out = new(string)
 		**out = **in
 	}
+	if in.IapEnabled != nil {
+		in, out := &in.IapEnabled, &out.IapEnabled
+		*out = new(bool)
+		**out = **in
+	}
 	if in.Ingress != nil {
 		in, out := &in.Ingress, &out.Ingress
 		*out = new(string)
