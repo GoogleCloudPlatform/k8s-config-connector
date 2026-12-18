@@ -14667,6 +14667,7 @@ conditions:
   status: string
   type: string
 etag: string
+externalRef: string
 observedGeneration: integer
 ```
 
@@ -14731,6 +14732,13 @@ observedGeneration: integer
         <td>
             <p><code class="apitype">string</code></p>
             <p>\`etag\` is used for optimistic concurrency control as a way to help prevent simultaneous updates of a policy from overwriting each other.</p>
+        </td>
+    </tr>
+    <tr>
+        <td><code>externalRef</code></td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>A unique specifier for the MonitoringDashboard resource in GCP.</p>
         </td>
     </tr>
     <tr>
