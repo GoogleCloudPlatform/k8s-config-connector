@@ -66,6 +66,12 @@ func (s *secureSourceManagerServer) CreateHook(ctx context.Context, req *pb.Crea
 	obj.Name = fqn
 	obj.CreateTime = timestamppb.New(now)
 	obj.UpdateTime = timestamppb.New(now)
+	if len(obj.Events) == 0 {
+		obj.Events = []pb.Hook_HookEventType{pb.Hook_PUSH}
+	}
+	if obj.PushOption == nil {
+		obj.PushOption = &pb.Hook_PushOption{}
+	}
 
 	op := &pb.OperationMetadata{
 		CreateTime: timestamppb.New(now),
