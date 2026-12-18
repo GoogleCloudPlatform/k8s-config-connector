@@ -4,7 +4,7 @@
 - **Resource Name:** `logginglogmetric-${uniqueId}`
 - **Source Log:** `_http.log` (6 total HTTP entries, 0 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:666ef0dea4340fd4`
+- **Integrity Hash:** `sha256:cc8d7761cfe40398`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
