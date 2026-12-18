@@ -6,7 +6,6 @@ spec:
   projectRef:
     external: ${projectId}
   location: us-central1
-  resourceID: livestreamasset-maximal-${uniqueId}
   labels:
     foo: bar
     hello: world

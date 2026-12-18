@@ -16,7 +16,6 @@ spec:
   location: us-central1
   projectRef:
     external: ${projectId}
-  resourceID: livestreamasset-maximal-${uniqueId}
   video:
     uri: gs://cloud-samples-data/video/cat.mp4
 status:
