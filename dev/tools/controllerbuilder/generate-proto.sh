@@ -197,6 +197,24 @@ cp ${REPO_ROOT}/mockgcp/apis/google/cloud/sql/v1beta4/* google/cloud/sql/v1beta4
 mkdir -p google/cloud/alloydb/v1beta
 cp ${REPO_ROOT}/mockgcp/apis/google/cloud/alloydb/v1beta/* google/cloud/alloydb/v1beta/
 
+# Patch cloud_sql_resources.proto to include connection_pool_config if missing
+if [ -f google/cloud/sql/v1beta4/cloud_sql_resources.proto ] && ! grep -q "connection_pool_config" google/cloud/sql/v1beta4/cloud_sql_resources.proto; then
+  sed -i '/enable_dataplex_integration = 41;/a \ \ optional ConnectionPoolConfig connection_pool_config = 45;' google/cloud/sql/v1beta4/cloud_sql_resources.proto
+  cat >> google/cloud/sql/v1beta4/cloud_sql_resources.proto <<EOF
+
+message ConnectionPoolFlags {
+  string name = 1;
+  string value = 2;
+}
+
+message ConnectionPoolConfig {
+  optional bool connection_pooling_enabled = 1;
+  repeated ConnectionPoolFlags flags = 8;
+  optional int32 pooler_count = 9;
+}
+EOF
+fi
+
 # Patch monitoring dashboard metrics.proto to include OpsAnalyticsQuery
 sed -i '/string prometheus_query = 6;/a \ \ \ \ // A query used to fetch time series with SQL.\n    OpsAnalyticsQuery ops_analytics_query = 8;' google/monitoring/dashboard/v1/metrics.proto
 cat >> google/monitoring/dashboard/v1/metrics.proto <<EOF

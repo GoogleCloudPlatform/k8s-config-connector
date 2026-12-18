@@ -193,6 +193,14 @@ func ApplySQLInstanceGCPDefaults(in *krm.SQLInstance, out *api.DatabaseInstance,
 		}
 	}
 
+	// WARNING: spec.settings.connectionPoolConfig is being UNMANAGED when is unspecified in the KRM object.
+	if in.Spec.Settings.ConnectionPoolConfig == nil && actual != nil && actual.Settings != nil {
+		// Backwards compatibility: because the controller cannot distinguish between pre-existing
+		// SQLInstances (created before this field was supported) and newly created ones during
+		// re-reconciliation, we preserve the live GCP state when unset in KRM.
+		out.Settings.ConnectionPoolConfig = actual.Settings.ConnectionPoolConfig
+	}
+
 	// Stage 2: Preserve any fields that are unmanaged by the user.
 	// This generic loop will overwrite any defaults set in Stage 1.
 	if actual == nil {

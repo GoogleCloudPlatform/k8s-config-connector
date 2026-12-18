@@ -138,6 +138,9 @@ go run . --file ${REPO_ROOT}/mockgcp/third_party/googleapis/google/cloud/sql/v1b
 
   optional int64 data_disk_provisioned_throughput = 44;
 
+  // Optional. The managed connection pooling configuration for the instance.
+  optional ConnectionPoolConfig connection_pool_config = 45;
+
 EOF
 
 go run . --file ${REPO_ROOT}/mockgcp/third_party/googleapis/google/cloud/sql/v1beta4/cloud_sql_resources.proto --enum SqlDataDiskType --mode append <<EOF
@@ -145,6 +148,20 @@ go run . --file ${REPO_ROOT}/mockgcp/third_party/googleapis/google/cloud/sql/v1b
   // A hyperdisk balanced data disk.
   HYPERDISK_BALANCED = 4;
 
+EOF
+
+cat >> ${REPO_ROOT}/mockgcp/third_party/googleapis/google/cloud/sql/v1beta4/cloud_sql_resources.proto <<EOF
+
+message ConnectionPoolFlags {
+  string name = 1;
+  string value = 2;
+}
+
+message ConnectionPoolConfig {
+  optional bool connection_pooling_enabled = 1;
+  repeated ConnectionPoolFlags flags = 8;
+  optional int32 pooler_count = 9;
+}
 EOF
 
 go run . --file ${REPO_ROOT}/mockgcp/third_party/googleapis/google/cloud/sql/v1beta4/cloud_sql_resources.proto --message DatabaseInstance --mode append <<EOF

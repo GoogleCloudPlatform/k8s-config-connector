@@ -157,6 +157,11 @@ settings:
     startTime: string
     transactionLogRetentionDays: integer
   collation: string
+  connectionPoolConfig:
+    connectionPoolingEnabled: boolean
+    flags:
+    - name: string
+      value: string
   connectorEnforcement: string
   crashSafeReplication: boolean
   dataCacheConfig:
@@ -966,6 +971,66 @@ settings:
         <td>
             <p><code class="apitype">string</code></p>
             <p>Immutable. The name of server instance collation.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>settings.connectionPoolConfig</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>Specifies the managed connection pooling configuration for the instance.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>settings.connectionPoolConfig.connectionPoolingEnabled</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">boolean</code></p>
+            <p>True if managed connection pooling is enabled.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>settings.connectionPoolConfig.flags</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">list (object)</code></p>
+            <p>Optional. List of connection pool configuration flags.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>settings.connectionPoolConfig.flags[]</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p></p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>settings.connectionPoolConfig.flags[].name</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>The name of the flag.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>settings.connectionPoolConfig.flags[].value</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>The value of the flag. Boolean flags are set to 'on' for true and 'off' for false. This field must be omitted if the flag doesn't take a value.</p>
         </td>
     </tr>
     <tr>

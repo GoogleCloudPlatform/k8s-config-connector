@@ -29,6 +29,10 @@ generate-grpc-for-google-protos: tools
 
 	sed -i '/POSTGRES_16 = 272;/a \  // The database version is PostgreSQL 17.\n  POSTGRES_17 = 408;\n\n  // The database version is PostgreSQL 18.\n  POSTGRES_18 = 557;' ./.build/googleapis/google/cloud/sql/v1beta4/cloud_sql_resources.proto
 
+	printf "// The managed connection pooling configuration.\noptional ConnectionPoolConfig connection_pool_config = 45;\n" | go -C ../../mockgcp/tools/patch-proto run . --file $$(pwd)/.build/googleapis/google/cloud/sql/v1beta4/cloud_sql_resources.proto --message Settings --mode append
+
+	printf "\nmessage ConnectionPoolFlags {\n  string name = 1;\n  string value = 2;\n}\n\nmessage ConnectionPoolConfig {\n  optional bool connection_pooling_enabled = 1;\n  repeated ConnectionPoolFlags flags = 8;\n  optional int32 pooler_count = 9;\n}\n" >> ./.build/googleapis/google/cloud/sql/v1beta4/cloud_sql_resources.proto
+
 	PATH=.build/bin/:${PATH} .build/bin/protoc/bin/protoc \
 		-I ./.build/googleapis \
 		--experimental_allow_proto3_optional \

@@ -1650,6 +1650,9 @@ func normalizeRepresentation(obj interface{}) interface{} {
 		if serverCaMode, ok := v["serverCaMode"].(float64); ok && serverCaMode == 0 {
 			delete(v, "serverCaMode")
 		}
+		if serverCaMode, ok := v["serverCaMode"].(string); ok && serverCaMode == "GOOGLE_MANAGED_INTERNAL_CA" {
+			delete(v, "serverCaMode")
+		}
 		delete(v, "clusterEndpoints")
 		delete(v, "cluster_endpoints")
 

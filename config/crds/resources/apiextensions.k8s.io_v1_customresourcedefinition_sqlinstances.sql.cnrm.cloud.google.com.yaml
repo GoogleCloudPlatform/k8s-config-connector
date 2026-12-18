@@ -426,6 +426,29 @@ spec:
                   collation:
                     description: Immutable. The name of server instance collation.
                     type: string
+                  connectionPoolConfig:
+                    description: Specifies the managed connection pooling configuration
+                      for the instance.
+                    properties:
+                      connectionPoolingEnabled:
+                        description: True if managed connection pooling is enabled.
+                        type: boolean
+                      flags:
+                        description: Optional. List of connection pool configuration
+                          flags.
+                        items:
+                          properties:
+                            name:
+                              description: The name of the flag.
+                              type: string
+                            value:
+                              description: The value of the flag. Boolean flags are
+                                set to 'on' for true and 'off' for false. This field
+                                must be omitted if the flag doesn't take a value.
+                              type: string
+                          type: object
+                        type: array
+                    type: object
                   connectorEnforcement:
                     description: Specifies if connections must use Cloud SQL connectors.
                     type: string

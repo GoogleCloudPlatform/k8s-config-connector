@@ -27,7 +27,7 @@ func init() {
 }
 
 func sqlInstanceLegacyFuzzer() fuzztesting.KRMFuzzer_NoProto {
-	f := fuzztesting.NewKRMTypedFuzzer_NoProto[*api.DatabaseInstance, krm.SQLInstance, krm.SQLInstanceStatus](&api.DatabaseInstance{},
+	f := fuzztesting.NewKRMTypedSpecFuzzer_NoProto[*api.DatabaseInstance, krm.SQLInstance](&api.DatabaseInstance{},
 		func(ctx *direct.MapContext, in *api.DatabaseInstance) *krm.SQLInstance {
 			res, err := SQLInstanceGCPToKRM(in)
 			if err != nil {
@@ -41,16 +41,6 @@ func sqlInstanceLegacyFuzzer() fuzztesting.KRMFuzzer_NoProto {
 				ctx.Errorf("%v", err)
 			}
 			return res
-		},
-		func(ctx *direct.MapContext, in *api.DatabaseInstance) *krm.SQLInstanceStatus {
-			res, err := SQLInstanceStatusGCPToKRM(in)
-			if err != nil {
-				ctx.Errorf("%v", err)
-			}
-			return res
-		},
-		func(ctx *direct.MapContext, in *krm.SQLInstanceStatus) *api.DatabaseInstance {
-			return &api.DatabaseInstance{}
 		},
 	)
 
@@ -138,6 +128,9 @@ func sqlInstanceLegacyFuzzer() fuzztesting.KRMFuzzer_NoProto {
 	f.SpecField(".Settings.BackupConfiguration.StartTime")
 	f.SpecField(".Settings.BackupConfiguration.TransactionLogRetentionDays")
 	f.SpecField(".Settings.Collation")
+	f.SpecField(".Settings.ConnectionPoolConfig")
+	f.SpecField(".Settings.ConnectionPoolConfig.ConnectionPoolingEnabled")
+	f.SpecField(".Settings.ConnectionPoolConfig.Flags")
 	f.SpecField(".Settings.ConnectorEnforcement")
 	f.SpecField(".Settings.CrashSafeReplicationEnabled")
 	f.SpecField(".Settings.DataCacheConfig")
@@ -261,7 +254,7 @@ func sqlInstanceLegacyFuzzer() fuzztesting.KRMFuzzer_NoProto {
 	f.Unimplemented_NotYetTriaged(".Settings.Kind")
 	f.Unimplemented_NotYetTriaged(".Settings.SettingsVersion")
 	f.Unimplemented_NotYetTriaged(".Settings.AutoUpgradeEnabled")
-	f.Unimplemented_NotYetTriaged(".Settings.ConnectionPoolConfig")
+	f.Unimplemented_NotYetTriaged(".Settings.ConnectionPoolConfig.PoolerCount")
 	f.Unimplemented_NotYetTriaged(".Settings.DataApiAccess")
 	f.Unimplemented_NotYetTriaged(".Settings.EntraidConfig")
 	f.Unimplemented_NotYetTriaged(".Settings.PerformanceCaptureConfig")

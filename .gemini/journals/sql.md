@@ -48,3 +48,12 @@
   3. **MockGCP Alignment**:
      - Wrapped the HTTP mux in `mockgcp/mocksql/service.go` to capture and preserve `dataDiskProvisionedIops`, `dataDiskProvisionedThroughput`, and `dataDiskType: HYPERDISK_BALANCED` across instance creation, patching, and fetching. This prevents spurious diffs during re-reconciliation.
 
+### [2026-12-18] Adding settings.connectionPoolConfig to SQLInstance
+- **Context**: Added `settings.connectionPoolConfig` support to `SQLInstance` (`sql.cnrm.cloud.google.com/v1beta1`) using the Direct controller approach.
+- **Learnings & Observations**:
+  1. **Proto & SDK Alignment**: `google.cloud.sql.v1beta4` in the pinned upstream googleapis commit lacked `connection_pool_config` (which was introduced in `google.cloud.sql.v1`). Added proto patches to `pkg/gcpclients/Makefile`, `mockgcp/apply-proto-patches.sh`, and `dev/tools/controllerbuilder/generate-proto.sh`.
+  2. **JSON Number vs String Serialization**: `pooler_count` in proto3 must be defined as `int32` (matching the official `sqlpb` schema), because proto3 JSON serializes `int64` as a string (`"1"`), which breaks unmarshaling into `google.golang.org/api/sqladmin/v1beta4.ConnectionPoolConfig.PoolerCount` (an `int64` expecting a JSON integer).
+  3. **Find() 404 Check**: `Find()` in `sqlinstance_controller.go` was returning `false, nil` on *any* error from `sqlInstancesClient.Get()`. Updated to explicitly check `direct.IsNotFound(err)` so transient or unmarshaling errors do not falsely trigger creation attempts resulting in 409 conflict loops.
+  4. **Cookie & Drift Diffing**: `sqlinstance_equality.go` compares `ConnectionPoolConfig` including `flags` order-insensitively via `DiffConnectionPoolFlagsLists`. In `sqlinstance_defaults.go`, `ConnectionPoolConfig` is preserved from `actual` when unset in `spec` (`nil`-preserves-live-state), satisfying backward compatibility and the omitted-field contract.
+  5. **Fuzzer Order**: `NewKRMTypedSpecFuzzer_NoProto` accepts `(specFromAPI, specToAPI)` and skips `FuzzStatus` when status mappers are nil, making it suitable for `SQLInstance`'s spec-only roundtrip fuzzer.
+

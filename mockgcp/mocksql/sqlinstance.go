@@ -786,6 +786,12 @@ func populateDefaults(obj *pb.DatabaseInstance) {
 		settings.LocationPreference.Kind = "sql#locationPreference"
 	}
 
+	if settings.ConnectionPoolConfig != nil && settings.ConnectionPoolConfig.GetConnectionPoolingEnabled() {
+		if settings.ConnectionPoolConfig.PoolerCount == nil {
+			settings.ConnectionPoolConfig.PoolerCount = proto.Int32(1)
+		}
+	}
+
 	backupConfiguration := settings.BackupConfiguration
 	if backupConfiguration == nil {
 		backupConfiguration = &pb.BackupConfiguration{}

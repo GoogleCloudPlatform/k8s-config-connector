@@ -110,6 +110,42 @@ var supportedUnmanageableFields = map[string]*FieldMetadata{
 			}
 		},
 	},
+	"spec.settings.connectionPoolConfig": {
+		preserveActualValue: func(out *api.DatabaseInstance, actual *api.DatabaseInstance) {
+			if actual.Settings != nil {
+				if out.Settings == nil {
+					out.Settings = &api.Settings{}
+				}
+				out.Settings.ConnectionPoolConfig = actual.Settings.ConnectionPoolConfig
+			}
+		},
+	},
+	"spec.settings.connectionPoolConfig.connectionPoolingEnabled": {
+		preserveActualValue: func(out *api.DatabaseInstance, actual *api.DatabaseInstance) {
+			if actual.Settings != nil && actual.Settings.ConnectionPoolConfig != nil {
+				if out.Settings == nil {
+					out.Settings = &api.Settings{}
+				}
+				if out.Settings.ConnectionPoolConfig == nil {
+					out.Settings.ConnectionPoolConfig = &api.ConnectionPoolConfig{}
+				}
+				out.Settings.ConnectionPoolConfig.ConnectionPoolingEnabled = actual.Settings.ConnectionPoolConfig.ConnectionPoolingEnabled
+			}
+		},
+	},
+	"spec.settings.connectionPoolConfig.flags": {
+		preserveActualValue: func(out *api.DatabaseInstance, actual *api.DatabaseInstance) {
+			if actual.Settings != nil && actual.Settings.ConnectionPoolConfig != nil {
+				if out.Settings == nil {
+					out.Settings = &api.Settings{}
+				}
+				if out.Settings.ConnectionPoolConfig == nil {
+					out.Settings.ConnectionPoolConfig = &api.ConnectionPoolConfig{}
+				}
+				out.Settings.ConnectionPoolConfig.Flags = actual.Settings.ConnectionPoolConfig.Flags
+			}
+		},
+	},
 	"spec.settings.dataCacheConfig": {
 		preserveActualValue: func(out *api.DatabaseInstance, actual *api.DatabaseInstance) {
 			if actual.Settings != nil {
@@ -625,8 +661,11 @@ func (a *sqlInstanceAdapter) Find(ctx context.Context) (bool, error) {
 	}
 
 	instance, err := a.sqlInstancesClient.Get(a.projectID, a.resourceID).Context(ctx).Do()
-	if err != nil {
+	if direct.IsNotFound(err) {
 		return false, nil
+	}
+	if err != nil {
+		return false, err
 	}
 
 	a.actual = instance

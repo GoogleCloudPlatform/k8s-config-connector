@@ -97,6 +97,26 @@ type InstanceBackupRetentionSettings struct {
 	RetentionUnit *string `json:"retentionUnit,omitempty"`
 }
 
+type InstanceConnectionPoolConfig struct {
+	/* True if managed connection pooling is enabled. */
+	// +optional
+	ConnectionPoolingEnabled *bool `json:"connectionPoolingEnabled,omitempty"`
+
+	/* Optional. List of connection pool configuration flags. */
+	// +optional
+	Flags []InstanceConnectionPoolFlags `json:"flags,omitempty"`
+}
+
+type InstanceConnectionPoolFlags struct {
+	/* The name of the flag. */
+	// +optional
+	Name *string `json:"name,omitempty"`
+
+	/* The value of the flag. Boolean flags are set to 'on' for true and 'off' for false. This field must be omitted if the flag doesn't take a value. */
+	// +optional
+	Value *string `json:"value,omitempty"`
+}
+
 type InstanceDataCacheConfig struct {
 	/* Whether data cache is enabled for the instance. */
 	// +optional
@@ -350,6 +370,10 @@ type InstanceSettings struct {
 	Specifying this field has no-ops; it's recommended to remove this field from your configuration. */
 	// +optional
 	CrashSafeReplication *bool `json:"crashSafeReplication,omitempty"`
+
+	/* Specifies the managed connection pooling configuration for the instance. */
+	// +optional
+	ConnectionPoolConfig *InstanceConnectionPoolConfig `json:"connectionPoolConfig,omitempty"`
 
 	/* Data cache configurations. */
 	// +optional
