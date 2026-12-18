@@ -321,6 +321,8 @@ func (s *AlloyDBAdminV1) UpdateCluster(ctx context.Context, req *pb.UpdateCluste
 			obj.Labels = req.Cluster.GetLabels()
 		case "maintenanceUpdatePolicy":
 			obj.MaintenanceUpdatePolicy = req.Cluster.GetMaintenanceUpdatePolicy()
+		case "subscriptionType", "subscription_type":
+			obj.SubscriptionType = req.Cluster.GetSubscriptionType()
 		default:
 			return nil, status.Errorf(codes.InvalidArgument, "update_mask path %q not supported by mockgcp", path)
 		}

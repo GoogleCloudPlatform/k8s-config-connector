@@ -182,7 +182,6 @@ func AlloyDBClusterObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Clu
 	// MISSING: SatisfiesPzs
 	// MISSING: MaintenanceSchedule
 	// MISSING: GeminiConfig
-	// MISSING: SubscriptionType
 	// MISSING: TrialMetadata
 	// MISSING: Tags
 	// MISSING: ServiceAccountEmail
@@ -216,7 +215,6 @@ func AlloyDBClusterObservedState_ToProto(mapCtx *direct.MapContext, in *krm.Allo
 	// MISSING: SatisfiesPzs
 	// MISSING: MaintenanceSchedule
 	// MISSING: GeminiConfig
-	// MISSING: SubscriptionType
 	// MISSING: TrialMetadata
 	// MISSING: Tags
 	// MISSING: ServiceAccountEmail
@@ -262,7 +260,7 @@ func AlloyDBClusterSpec_FromProto(mapCtx *direct.MapContext, in *pb.Cluster) *kr
 	out.MaintenanceUpdatePolicy = MaintenanceUpdatePolicy_FromProto(mapCtx, in.GetMaintenanceUpdatePolicy())
 	// MISSING: MaintenanceSchedule
 	// MISSING: GeminiConfig
-	// MISSING: SubscriptionType
+	out.SubscriptionType = direct.Enum_FromProto(mapCtx, in.GetSubscriptionType())
 	// MISSING: TrialMetadata
 	// MISSING: Tags
 	// MISSING: ServiceAccountEmail
@@ -308,7 +306,7 @@ func AlloyDBClusterSpec_ToProto(mapCtx *direct.MapContext, in *krm.AlloyDBCluste
 	out.MaintenanceUpdatePolicy = MaintenanceUpdatePolicy_ToProto(mapCtx, in.MaintenanceUpdatePolicy)
 	// MISSING: MaintenanceSchedule
 	// MISSING: GeminiConfig
-	// MISSING: SubscriptionType
+	out.SubscriptionType = direct.Enum_ToProto[pb.SubscriptionType](mapCtx, in.SubscriptionType)
 	// MISSING: TrialMetadata
 	// MISSING: Tags
 	// MISSING: ServiceAccountEmail

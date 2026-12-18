@@ -150,11 +150,13 @@ type AlloyDBClusterSpec struct {
 	//  add-on.
 	// +kcc:proto:field=google.cloud.alloydb.v1beta.Cluster.gemini_config
 	GeminiConfig *GeminiClusterConfig `json:"geminiConfig,omitempty"`
+	*/
 
 	// Optional. Subscription type of the cluster.
 	// +kcc:proto:field=google.cloud.alloydb.v1beta.Cluster.subscription_type
 	SubscriptionType *string `json:"subscriptionType,omitempty"`
 
+	/* NOTYET
 	// Optional. Input only. Immutable. Tag keys/values directly bound to this
 	//  resource. For example:
 	//  ```

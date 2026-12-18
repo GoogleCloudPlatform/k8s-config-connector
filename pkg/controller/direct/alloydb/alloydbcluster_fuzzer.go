@@ -46,7 +46,6 @@ func alloyDBClusterFuzzer() fuzztesting.KRMFuzzer {
 	f.UnimplementedFields.Insert(".satisfies_pzs")
 	f.UnimplementedFields.Insert(".state")
 	f.UnimplementedFields.Insert(".trial_metadata")
-	f.UnimplementedFields.Insert(".subscription_type")
 	f.UnimplementedFields.Insert(".backup_source.backup_uid")
 	f.UnimplementedFields.Insert(".update_time")
 	f.UnimplementedFields.Insert(".reconciling")
@@ -67,6 +66,7 @@ func alloyDBClusterFuzzer() fuzztesting.KRMFuzzer {
 	f.SpecFields.Insert(".secondary_config")
 	f.SpecFields.Insert(".continuous_backup_config")
 	f.SpecFields.Insert(".psc_config")
+	f.SpecFields.Insert(".subscription_type")
 
 	f.StatusFields.Insert(".name")
 	f.StatusFields.Insert(".database_version")

@@ -280,7 +280,8 @@ Content-Type: application/json
   "labels": {
     "cnrm-test": "true",
     "managed-by-cnrm": "true"
-  }
+  },
+  "subscriptionType": "STANDARD"
 }
 
 200 OK

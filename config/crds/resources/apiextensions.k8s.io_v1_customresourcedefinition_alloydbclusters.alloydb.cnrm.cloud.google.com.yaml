@@ -638,6 +638,9 @@ spec:
                 required:
                 - primaryClusterNameRef
                 type: object
+              subscriptionType:
+                description: Optional. Subscription type of the cluster.
+                type: string
             required:
             - location
             - projectRef
@@ -1416,6 +1419,9 @@ spec:
                 required:
                 - primaryClusterNameRef
                 type: object
+              subscriptionType:
+                description: Optional. Subscription type of the cluster.
+                type: string
             required:
             - location
             - projectRef
