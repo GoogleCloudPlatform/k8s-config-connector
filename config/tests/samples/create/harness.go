@@ -1147,9 +1147,6 @@ func MaybeSkip(t *testing.T, testKey string, resources []*unstructured.Unstructu
 			if strings.Contains(testKey, "dclbasedresourceserviceaccountref") {
 				t.Skip()
 			}
-			if strings.Contains(testKey, "/livestreamasset/") {
-				t.Skip("skipping livestreamasset as standalone mock alignment is not yet completed")
-			}
 			if strings.Contains(testKey, "networkservicesedgecacheoriginautogen") || strings.Contains(testKey, "networkservicesedgecachekeysetautogen") || strings.Contains(testKey, "iam/v1beta1/iamworkloadidentitypool") || strings.Contains(testKey, "/dlpinspecttemplate/") || strings.Contains(testKey, "bigquery/v1beta1/bigqueryjob") {
 				t.Skip("fixture does not have golden logs recorded against real GCP")
 			}
