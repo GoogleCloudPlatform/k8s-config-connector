@@ -1,0 +1,200 @@
+# Phase: CREATE
+GRPC /google.cloud.aiplatform.v1.JobService/CreateModelDeploymentMonitoringJob
+
+{
+  "modelDeploymentMonitoringJob": {
+    "displayName": "Maximal Model Deployment Monitoring Job ${uniqueId}",
+    "enableMonitoringPipelineLogs": true,
+    "endpoint": "projects/${projectId}/locations/us-central1/endpoints/1340591097037979648",
+    "labels": {
+      "env": "test"
+    },
+    "loggingSamplingStrategy": {
+      "randomSampleConfig": {
+        "sampleRate": 0.5
+      }
+    },
+    "modelDeploymentMonitoringObjectiveConfigs": [
+      {
+        "deployedModelId": "4594571570185240576",
+        "objectiveConfig": {
+          "predictionDriftDetectionConfig": {
+            "defaultDriftThreshold": {
+              "value": 0.05
+            }
+          }
+        }
+      }
+    ],
+    "modelDeploymentMonitoringScheduleConfig": {
+      "monitorInterval": "3600s",
+      "monitorWindow": "3600s"
+    },
+    "modelMonitoringAlertConfig": {
+      "emailAlertConfig": {
+        "userEmails": [
+          "user@example.com"
+        ]
+      },
+      "enableLogging": true
+    }
+  },
+  "parent": "projects/${projectId}/locations/us-central1"
+}
+
+OK
+
+{
+  "bigqueryTables": [
+    {
+      "bigqueryTablePath": "bq://${projectId}.model_deployment_monitoring_1340591097037979648.serving_predict",
+      "logSource": "SERVING",
+      "logType": "PREDICT"
+    }
+  ],
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "displayName": "Maximal Model Deployment Monitoring Job ${uniqueId}",
+  "enableMonitoringPipelineLogs": true,
+  "endpoint": "projects/${projectNumber}/locations/us-central1/endpoints/1340591097037979648",
+  "labels": {
+    "env": "test"
+  },
+  "logTtl": "0s",
+  "loggingSamplingStrategy": {
+    "randomSampleConfig": {
+      "sampleRate": 0.5
+    }
+  },
+  "modelDeploymentMonitoringObjectiveConfigs": [
+    {
+      "deployedModelId": "4594571570185240576",
+      "objectiveConfig": {
+        "predictionDriftDetectionConfig": {
+          "defaultDriftThreshold": {
+            "value": 0.05
+          }
+        }
+      }
+    }
+  ],
+  "modelDeploymentMonitoringScheduleConfig": {
+    "monitorInterval": "3600s",
+    "monitorWindow": "3600s"
+  },
+  "modelMonitoringAlertConfig": {
+    "emailAlertConfig": {
+      "userEmails": [
+        "user@example.com"
+      ]
+    },
+    "enableLogging": true
+  },
+  "name": "projects/${projectNumber}/locations/us-central1/modelDeploymentMonitoringJobs/${modelDeploymentMonitoringJobID}",
+  "scheduleState": "OFFLINE",
+  "state": "JOB_STATE_PENDING",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+# Phase: DELETE
+GRPC /google.cloud.aiplatform.v1.JobService/GetModelDeploymentMonitoringJob
+
+{
+  "name": "projects/${projectNumber}/locations/us-central1/modelDeploymentMonitoringJobs/${modelDeploymentMonitoringJobID}"
+}
+
+OK
+
+{
+  "analysisInstanceSchemaUri": "gs://cloud-ai-platform-f5c67537-f65d-4de7-8a51-b8aaa7d8d70c/instance_schemas/job-${modelDeploymentMonitoringJobID}/analysis",
+  "bigqueryTables": [
+    {
+      "bigqueryTablePath": "bq://${projectId}.model_deployment_monitoring_1340591097037979648.serving_predict",
+      "logSource": "SERVING",
+      "logType": "PREDICT"
+    }
+  ],
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "displayName": "Maximal Model Deployment Monitoring Job ${uniqueId}",
+  "enableMonitoringPipelineLogs": true,
+  "endpoint": "projects/${projectNumber}/locations/us-central1/endpoints/1340591097037979648",
+  "labels": {
+    "env": "test"
+  },
+  "logTtl": "0s",
+  "loggingSamplingStrategy": {
+    "randomSampleConfig": {
+      "sampleRate": 0.5
+    }
+  },
+  "modelDeploymentMonitoringObjectiveConfigs": [
+    {
+      "deployedModelId": "4594571570185240576",
+      "objectiveConfig": {
+        "predictionDriftDetectionConfig": {
+          "defaultDriftThreshold": {
+            "value": 0.05
+          }
+        }
+      }
+    }
+  ],
+  "modelDeploymentMonitoringScheduleConfig": {
+    "monitorInterval": "3600s",
+    "monitorWindow": "3600s"
+  },
+  "modelMonitoringAlertConfig": {
+    "emailAlertConfig": {
+      "userEmails": [
+        "user@example.com"
+      ]
+    },
+    "enableLogging": true
+  },
+  "name": "projects/${projectNumber}/locations/us-central1/modelDeploymentMonitoringJobs/${modelDeploymentMonitoringJobID}",
+  "predictInstanceSchemaUri": "gs://cloud-ai-platform-f5c67537-f65d-4de7-8a51-b8aaa7d8d70c/instance_schemas/job-${modelDeploymentMonitoringJobID}/predict",
+  "scheduleState": "OFFLINE",
+  "state": "JOB_STATE_PENDING",
+  "statsAnomaliesBaseDirectory": {
+    "outputUriPrefix": "gs://cloud-ai-platform-f5c67537-f65d-4de7-8a51-b8aaa7d8d70c/model_monitoring/job-${modelDeploymentMonitoringJobID}"
+  },
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+GRPC /google.cloud.aiplatform.v1.JobService/PauseModelDeploymentMonitoringJob
+
+{
+  "name": "projects/${projectNumber}/locations/us-central1/modelDeploymentMonitoringJobs/${modelDeploymentMonitoringJobID}"
+}
+
+OK
+
+{}
+
+---
+
+GRPC /google.cloud.aiplatform.v1.JobService/DeleteModelDeploymentMonitoringJob
+
+{
+  "name": "projects/${projectNumber}/locations/us-central1/modelDeploymentMonitoringJobs/${modelDeploymentMonitoringJobID}"
+}
+
+OK
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.aiplatform.v1.DeleteOperationMetadata",
+    "genericMetadata": {
+      "createTime": "2024-04-01T12:34:56.123456Z",
+      "updateTime": "2024-04-01T12:34:56.123456Z"
+    }
+  },
+  "name": "projects/${projectNumber}/locations/us-central1/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.protobuf.Empty"
+  }
+}
