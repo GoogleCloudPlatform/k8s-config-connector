@@ -47,6 +47,26 @@ func Int32Value_v1beta1_ToProto(mapCtx *direct.MapContext, in *krm.Int32Value) *
 	return Int32Value_ToProto(mapCtx, in)
 }
 
+func FinalBackupConfig_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.FinalBackupConfig) *krm.FinalBackupConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.FinalBackupConfig{}
+	out.Enabled = direct.BoolValue_FromProto(mapCtx, in.Enabled)
+	out.RetentionDays = Int32Value_v1beta1_FromProto(mapCtx, in.RetentionDays)
+	return out
+}
+
+func FinalBackupConfig_v1beta1_ToProto(mapCtx *direct.MapContext, in *krm.FinalBackupConfig) *pb.FinalBackupConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.FinalBackupConfig{}
+	out.Enabled = direct.BoolValue_ToProto(mapCtx, in.Enabled)
+	out.RetentionDays = Int32Value_v1beta1_ToProto(mapCtx, in.RetentionDays)
+	return out
+}
+
 func ReplicationCluster_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.ReplicationCluster) *krm.ReplicationCluster {
 	return ReplicationCluster_FromProto(mapCtx, in)
 }

@@ -172,6 +172,7 @@ func DiffSettingsAt(desired *api.Settings, actual *api.Settings, now time.Time) 
 	}
 	// Ignore EnableDataplexIntegration. It is not supported in KRM API.
 	// Ignore EnableGoogleMlIntegration. It is not supported in KRM API.
+	diff.AddDiff(DiffFinalBackupConfig(desired.FinalBackupConfig, actual.FinalBackupConfig))
 	diff.AddDiff(DiffInsightsConfig(desired.InsightsConfig, actual.InsightsConfig))
 	diff.AddDiff(DiffIpConfigurationAt(desired.IpConfiguration, actual.IpConfiguration, now))
 	// Ignore Kind. It is sometimes not set in API responses.
@@ -183,6 +184,9 @@ func DiffSettingsAt(desired *api.Settings, actual *api.Settings, now time.Time) 
 	}
 	if desired.ReplicationType != actual.ReplicationType {
 		diff.AddField(".settings.replicationType", actual.ReplicationType, desired.ReplicationType)
+	}
+	if desired.RetainBackupsOnDelete != actual.RetainBackupsOnDelete {
+		diff.AddField(".settings.retainBackupsOnDelete", actual.RetainBackupsOnDelete, desired.RetainBackupsOnDelete)
 	}
 	if desired.SettingsVersion != actual.SettingsVersion {
 		diff.AddField(".settings.settingsVersion", actual.SettingsVersion, desired.SettingsVersion)
@@ -465,6 +469,26 @@ func DiffDenyMaintenancePeriods(desired *api.DenyMaintenancePeriod, actual *api.
 	return diff
 }
 
+func DiffFinalBackupConfig(desired *api.FinalBackupConfig, actual *api.FinalBackupConfig) *structuredreporting.Diff {
+	diff := &structuredreporting.Diff{}
+	if desired == nil && actual == nil {
+		return diff
+	}
+	if desired == nil {
+		desired = &api.FinalBackupConfig{}
+	}
+	if actual == nil {
+		actual = &api.FinalBackupConfig{}
+	}
+	if desired.Enabled != actual.Enabled {
+		diff.AddField(".settings.finalBackupConfig.enabled", actual.Enabled, desired.Enabled)
+	}
+	if desired.RetentionDays != actual.RetentionDays {
+		diff.AddField(".settings.finalBackupConfig.retentionDays", actual.RetentionDays, desired.RetentionDays)
+	}
+	return diff
+}
+
 func DiffInsightsConfig(desired *api.InsightsConfig, actual *api.InsightsConfig) *structuredreporting.Diff {
 	diff := &structuredreporting.Diff{}
 	if desired == nil {
@@ -472,6 +496,9 @@ func DiffInsightsConfig(desired *api.InsightsConfig, actual *api.InsightsConfig)
 	}
 	if actual == nil {
 		actual = &api.InsightsConfig{}
+	}
+	if desired.EnhancedQueryInsightsEnabled != actual.EnhancedQueryInsightsEnabled {
+		diff.AddField(".settings.insightsConfig.enhancedQueryInsightsEnabled", actual.EnhancedQueryInsightsEnabled, desired.EnhancedQueryInsightsEnabled)
 	}
 	if desired.QueryInsightsEnabled != actual.QueryInsightsEnabled {
 		diff.AddField(".settings.insightsConfig.queryInsightsEnabled", actual.QueryInsightsEnabled, desired.QueryInsightsEnabled)

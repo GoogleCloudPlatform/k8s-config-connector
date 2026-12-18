@@ -701,6 +701,32 @@ func DiskEncryptionStatus_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmsqlv
 	out.Kind = direct.ValueOf(in.Kind)
 	return out
 }
+
+/* found existing non-generated mapping function "FinalBackupConfig_v1beta1_FromProto", skipping
+func FinalBackupConfig_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.FinalBackupConfig) *krmsqlv1beta1.FinalBackupConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krmsqlv1beta1.FinalBackupConfig{}
+	out.Enabled = in.Enabled
+	out.RetentionDays = in.RetentionDays
+	return out
+}
+*/
+
+/*
+found existing non-generated mapping function "FinalBackupConfig_v1beta1_ToProto", skipping
+
+	func FinalBackupConfig_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmsqlv1beta1.FinalBackupConfig) *pb.FinalBackupConfig {
+		if in == nil {
+			return nil
+		}
+		out := &pb.FinalBackupConfig{}
+		out.Enabled = in.Enabled
+		out.RetentionDays = in.RetentionDays
+		return out
+	}
+*/
 func GeminiInstanceConfig_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.GeminiInstanceConfig) *krmsqlv1beta1.GeminiInstanceConfig {
 	if in == nil {
 		return nil
@@ -841,7 +867,7 @@ func InsightsConfig_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Insights
 	out.RecordApplicationTags = direct.LazyPtr(in.GetRecordApplicationTags())
 	out.QueryStringLength = Int32Value_v1beta1_FromProto(mapCtx, in.GetQueryStringLength())
 	out.QueryPlansPerMinute = Int32Value_v1beta1_FromProto(mapCtx, in.GetQueryPlansPerMinute())
-	// MISSING: EnhancedQueryInsightsEnabled
+	out.EnhancedQueryInsightsEnabled = direct.BoolValue_FromProto(mapCtx, in.GetEnhancedQueryInsightsEnabled())
 	return out
 }
 func InsightsConfig_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmsqlv1beta1.InsightsConfig) *pb.InsightsConfig {
@@ -854,7 +880,7 @@ func InsightsConfig_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmsqlv1beta1
 	out.RecordApplicationTags = direct.ValueOf(in.RecordApplicationTags)
 	out.QueryStringLength = Int32Value_v1beta1_ToProto(mapCtx, in.QueryStringLength)
 	out.QueryPlansPerMinute = Int32Value_v1beta1_ToProto(mapCtx, in.QueryPlansPerMinute)
-	// MISSING: EnhancedQueryInsightsEnabled
+	out.EnhancedQueryInsightsEnabled = direct.BoolValue_ToProto(mapCtx, in.EnhancedQueryInsightsEnabled)
 	return out
 }
 func InstanceReference_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.InstanceReference) *krmsqlv1beta1.InstanceReference {
@@ -1247,11 +1273,11 @@ func Settings_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Settings) *krm
 	// MISSING: ReplicationLagMaxSeconds
 	out.EnableGoogleMlIntegration = direct.BoolValue_FromProto(mapCtx, in.GetEnableGoogleMlIntegration())
 	out.EnableDataplexIntegration = direct.BoolValue_FromProto(mapCtx, in.GetEnableDataplexIntegration())
-	// MISSING: RetainBackupsOnDelete
+	out.RetainBackupsOnDelete = direct.BoolValue_FromProto(mapCtx, in.GetRetainBackupsOnDelete())
 	// MISSING: DataDiskProvisionedIops
 	// MISSING: DataDiskProvisionedThroughput
 	// MISSING: ConnectionPoolConfig
-	// MISSING: FinalBackupConfig
+	out.FinalBackupConfig = FinalBackupConfig_v1beta1_FromProto(mapCtx, in.GetFinalBackupConfig())
 	// MISSING: ReadPoolAutoScaleConfig
 	// MISSING: AcceleratedReplicaMode
 	// MISSING: AutoUpgradeEnabled
@@ -1300,11 +1326,11 @@ func Settings_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmsqlv1beta1.Setti
 	// MISSING: ReplicationLagMaxSeconds
 	out.EnableGoogleMlIntegration = direct.BoolValue_ToProto(mapCtx, in.EnableGoogleMlIntegration)
 	out.EnableDataplexIntegration = direct.BoolValue_ToProto(mapCtx, in.EnableDataplexIntegration)
-	// MISSING: RetainBackupsOnDelete
+	out.RetainBackupsOnDelete = direct.BoolValue_ToProto(mapCtx, in.RetainBackupsOnDelete)
 	// MISSING: DataDiskProvisionedIops
 	// MISSING: DataDiskProvisionedThroughput
 	// MISSING: ConnectionPoolConfig
-	// MISSING: FinalBackupConfig
+	out.FinalBackupConfig = FinalBackupConfig_v1beta1_ToProto(mapCtx, in.FinalBackupConfig)
 	// MISSING: ReadPoolAutoScaleConfig
 	// MISSING: AcceleratedReplicaMode
 	// MISSING: AutoUpgradeEnabled

@@ -170,6 +170,23 @@ func ApplySQLInstanceGCPDefaults(in *krm.SQLInstance, out *api.DatabaseInstance,
 		out.Settings.DatabaseReplicationEnabled = actual.Settings.DatabaseReplicationEnabled
 	}
 
+	// Backwards compatibility: preserve live GCP state when unset in KRM.
+	if in.Spec.Settings.FinalBackupConfig == nil && actual != nil && actual.Settings != nil {
+		out.Settings.FinalBackupConfig = actual.Settings.FinalBackupConfig
+	} else if in.Spec.Settings.FinalBackupConfig != nil && in.Spec.Settings.FinalBackupConfig.RetentionDays == nil && actual != nil && actual.Settings != nil && actual.Settings.FinalBackupConfig != nil {
+		if out.Settings.FinalBackupConfig != nil && direct.ValueOf(in.Spec.Settings.FinalBackupConfig.Enabled) {
+			out.Settings.FinalBackupConfig.RetentionDays = actual.Settings.FinalBackupConfig.RetentionDays
+		}
+	}
+	if in.Spec.Settings.RetainBackupsOnDelete == nil && actual != nil && actual.Settings != nil {
+		out.Settings.RetainBackupsOnDelete = actual.Settings.RetainBackupsOnDelete
+	}
+	if in.Spec.Settings.InsightsConfig != nil && in.Spec.Settings.InsightsConfig.EnhancedQueryInsightsEnabled == nil && actual != nil && actual.Settings != nil && actual.Settings.InsightsConfig != nil {
+		if out.Settings.InsightsConfig != nil {
+			out.Settings.InsightsConfig.EnhancedQueryInsightsEnabled = actual.Settings.InsightsConfig.EnhancedQueryInsightsEnabled
+		}
+	}
+
 	// Stage 2: Preserve any fields that are unmanaged by the user.
 	// This generic loop will overwrite any defaults set in Stage 1.
 	if actual == nil {

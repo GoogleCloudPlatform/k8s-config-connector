@@ -513,9 +513,27 @@ spec:
                     description: The edition of the instance, can be ENTERPRISE or
                       ENTERPRISE_PLUS.
                     type: string
+                  finalBackupConfig:
+                    description: Optional. The final backup configuration for the
+                      instance.
+                    properties:
+                      enabled:
+                        description: Whether the final backup is enabled for the instance.
+                        type: boolean
+                      retentionDays:
+                        description: The number of days to retain the final backup
+                          after the instance deletion. The final backup will be purged
+                          at (time_of_instance_deletion + retention_days).
+                        format: int64
+                        type: integer
+                    type: object
                   insightsConfig:
                     description: Configuration of Query Insights.
                     properties:
+                      enhancedQueryInsightsEnabled:
+                        description: Optional. True if Enhanced Query Insights feature
+                          is enabled.
+                        type: boolean
                       queryInsightsEnabled:
                         description: True if Query Insights feature is enabled.
                         type: boolean
@@ -737,6 +755,13 @@ spec:
                       Specifying this field has no-ops; it's recommended to remove
                       this field from your configuration.
                     type: string
+                  retainBackupsOnDelete:
+                    description: Optional. When this parameter is set to true, Cloud
+                      SQL retains backups of the instance even after the instance
+                      is deleted. The ON_DEMAND backup will be retained until customer
+                      deletes the backup or the project. The AUTOMATED backup will
+                      be retained based on the backups retention setting.
+                    type: boolean
                   sqlServerAuditConfig:
                     properties:
                       bucketRef:

@@ -162,6 +162,7 @@ func InstanceSettingsKRMToGCP(in krm.InstanceSettings, labels map[string]string)
 		Edition:                     direct.ValueOf(in.Edition),
 		// EnableDataplexIntegration is not supported in KRM API.
 		// EnableGoogleMlIntegration is not supported in KRM API.
+		FinalBackupConfig:        InstanceFinalBackupConfigKRMToGCP(in.FinalBackupConfig),
 		InsightsConfig:           InstanceInsightsConfigKRMToGCP(in.InsightsConfig),
 		IpConfiguration:          InstanceIpConfigurationKRMToGCP(in.IpConfiguration),
 		Kind:                     "sql#settings",
@@ -170,6 +171,7 @@ func InstanceSettingsKRMToGCP(in krm.InstanceSettings, labels map[string]string)
 		PasswordValidationPolicy: InstancePasswordValidationPolicyKRMToGCP(in.PasswordValidationPolicy),
 		PricingPlan:              direct.ValueOf(in.PricingPlan),
 		ReplicationType:          direct.ValueOf(in.ReplicationType),
+		RetainBackupsOnDelete:    direct.ValueOf(in.RetainBackupsOnDelete),
 		// SettingsVersion is omitted because it is not part of the "desired state".
 		SqlServerAuditConfig:   InstanceSqlServerAuditConfigKRMToGCP(in.SqlServerAuditConfig),
 		StorageAutoResize:      in.DiskAutoresize,
@@ -193,6 +195,29 @@ func InstanceSettingsKRMToGCP(in krm.InstanceSettings, labels map[string]string)
 	}
 	if in.DiskAutoresizeLimit != nil {
 		out.ForceSendFields = append(out.ForceSendFields, "StorageAutoResizeLimit")
+	}
+	if in.RetainBackupsOnDelete != nil {
+		out.ForceSendFields = append(out.ForceSendFields, "RetainBackupsOnDelete")
+	}
+
+	return out
+}
+
+func InstanceFinalBackupConfigKRMToGCP(in *krm.InstanceFinalBackupConfig) *api.FinalBackupConfig {
+	if in == nil {
+		return nil
+	}
+
+	out := &api.FinalBackupConfig{
+		Enabled:       direct.ValueOf(in.Enabled),
+		RetentionDays: direct.ValueOf(in.RetentionDays),
+	}
+
+	if in.Enabled != nil {
+		out.ForceSendFields = append(out.ForceSendFields, "Enabled")
+	}
+	if in.RetentionDays != nil {
+		out.ForceSendFields = append(out.ForceSendFields, "RetentionDays")
 	}
 
 	return out
@@ -384,13 +409,17 @@ func InstanceInsightsConfigKRMToGCP(in *krm.InstanceInsightsConfig) *api.Insight
 	}
 
 	out := &api.InsightsConfig{
-		QueryInsightsEnabled:  direct.ValueOf(in.QueryInsightsEnabled),
-		QueryPlansPerMinute:   direct.ValueOf(in.QueryPlansPerMinute),
-		QueryStringLength:     direct.ValueOf(in.QueryStringLength),
-		RecordApplicationTags: direct.ValueOf(in.RecordApplicationTags),
-		RecordClientAddress:   direct.ValueOf(in.RecordClientAddress),
+		EnhancedQueryInsightsEnabled: direct.ValueOf(in.EnhancedQueryInsightsEnabled),
+		QueryInsightsEnabled:         direct.ValueOf(in.QueryInsightsEnabled),
+		QueryPlansPerMinute:          direct.ValueOf(in.QueryPlansPerMinute),
+		QueryStringLength:            direct.ValueOf(in.QueryStringLength),
+		RecordApplicationTags:        direct.ValueOf(in.RecordApplicationTags),
+		RecordClientAddress:          direct.ValueOf(in.RecordClientAddress),
 	}
 
+	if in.EnhancedQueryInsightsEnabled != nil {
+		out.ForceSendFields = append(out.ForceSendFields, "EnhancedQueryInsightsEnabled")
+	}
 	if in.QueryInsightsEnabled != nil {
 		out.ForceSendFields = append(out.ForceSendFields, "QueryInsightsEnabled")
 	}
@@ -745,6 +774,7 @@ func InstanceSettingsGCPToKRM(in *api.Settings) krm.InstanceSettings {
 		Edition:                    direct.LazyPtr(in.Edition),
 		// EnableDataplexIntegration is not supported in KRM API.
 		// EnableGoogleMlIntegration is not supported in KRM API.
+		FinalBackupConfig:        InstanceFinalBackupConfigGCPToKRM(in.FinalBackupConfig),
 		InsightsConfig:           InstanceInsightsConfigGCPToKRM(in.InsightsConfig),
 		IpConfiguration:          InstanceIpConfigurationGCPToKRM(in.IpConfiguration),
 		LocationPreference:       InstanceLocationPreferenceGCPToKRM(in.LocationPreference),
@@ -752,12 +782,26 @@ func InstanceSettingsGCPToKRM(in *api.Settings) krm.InstanceSettings {
 		PasswordValidationPolicy: InstancePasswordValidationPolicyGCPToKRM(in.PasswordValidationPolicy),
 		PricingPlan:              direct.LazyPtr(in.PricingPlan),
 		ReplicationType:          direct.LazyPtr(in.ReplicationType),
+		RetainBackupsOnDelete:    direct.PtrTo(in.RetainBackupsOnDelete),
 		// SettingsVersion is omitted because it is not part of the "desired state".
 		SqlServerAuditConfig: InstanceSqlServerAuditConfigGCPToKRM(in.SqlServerAuditConfig),
 		DiskAutoresize:       in.StorageAutoResize,
 		DiskAutoresizeLimit:  direct.PtrTo(in.StorageAutoResizeLimit),
 		Tier:                 in.Tier,
 		TimeZone:             direct.LazyPtr(in.TimeZone),
+	}
+
+	return out
+}
+
+func InstanceFinalBackupConfigGCPToKRM(in *api.FinalBackupConfig) *krm.InstanceFinalBackupConfig {
+	if in == nil {
+		return nil
+	}
+
+	out := &krm.InstanceFinalBackupConfig{
+		Enabled:       direct.PtrTo(in.Enabled),
+		RetentionDays: direct.PtrTo(in.RetentionDays),
 	}
 
 	return out
@@ -976,11 +1020,12 @@ func InstanceInsightsConfigGCPToKRM(in *api.InsightsConfig) *krm.InstanceInsight
 	}
 
 	out := &krm.InstanceInsightsConfig{
-		QueryInsightsEnabled:  direct.PtrTo(in.QueryInsightsEnabled),
-		QueryPlansPerMinute:   direct.PtrTo(in.QueryPlansPerMinute),
-		QueryStringLength:     direct.PtrTo(in.QueryStringLength),
-		RecordApplicationTags: direct.PtrTo(in.RecordApplicationTags),
-		RecordClientAddress:   direct.PtrTo(in.RecordClientAddress),
+		EnhancedQueryInsightsEnabled: direct.PtrTo(in.EnhancedQueryInsightsEnabled),
+		QueryInsightsEnabled:         direct.PtrTo(in.QueryInsightsEnabled),
+		QueryPlansPerMinute:          direct.PtrTo(in.QueryPlansPerMinute),
+		QueryStringLength:            direct.PtrTo(in.QueryStringLength),
+		RecordApplicationTags:        direct.PtrTo(in.RecordApplicationTags),
+		RecordClientAddress:          direct.PtrTo(in.RecordClientAddress),
 	}
 
 	return out
