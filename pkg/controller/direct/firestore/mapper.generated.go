@@ -195,7 +195,6 @@ func FirestoreDatabaseObservedState_v1beta1_FromProto(mapCtx *direct.MapContext,
 	// MISSING: CmekConfig
 	// MISSING: PreviousID
 	// MISSING: SourceInfo
-	// MISSING: Tags
 	// MISSING: FreeTier
 	out.Etag = direct.LazyPtr(in.GetEtag())
 	return out
@@ -216,7 +215,6 @@ func FirestoreDatabaseObservedState_v1beta1_ToProto(mapCtx *direct.MapContext, i
 	// MISSING: CmekConfig
 	// MISSING: PreviousID
 	// MISSING: SourceInfo
-	// MISSING: Tags
 	// MISSING: FreeTier
 	out.Etag = direct.ValueOf(in.Etag)
 	return out
@@ -237,7 +235,7 @@ func FirestoreDatabaseSpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.D
 	// MISSING: CmekConfig
 	// MISSING: PreviousID
 	// MISSING: SourceInfo
-	// MISSING: Tags
+	out.Tags = in.Tags
 	// MISSING: FreeTier
 	out.DatabaseEdition = direct.Enum_FromProto(mapCtx, in.GetDatabaseEdition())
 	out.RealtimeUpdatesMode = direct.Enum_FromProto(mapCtx, in.GetRealtimeUpdatesMode())
@@ -261,7 +259,7 @@ func FirestoreDatabaseSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmfir
 	// MISSING: CmekConfig
 	// MISSING: PreviousID
 	// MISSING: SourceInfo
-	// MISSING: Tags
+	out.Tags = in.Tags
 	// MISSING: FreeTier
 	out.DatabaseEdition = direct.Enum_ToProto[pb.Database_DatabaseEdition](mapCtx, in.DatabaseEdition)
 	out.RealtimeUpdatesMode = direct.Enum_ToProto[pb.RealtimeUpdatesMode](mapCtx, in.RealtimeUpdatesMode)
