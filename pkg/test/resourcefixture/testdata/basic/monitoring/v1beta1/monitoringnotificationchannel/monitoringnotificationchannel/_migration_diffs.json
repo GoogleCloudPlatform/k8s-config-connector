@@ -1,0 +1,118 @@
+[
+  {
+    "controller": "direct",
+    "isNewObject": false,
+    "resource": "MonitoringNotificationChannel/monitoringnotificationchannel-${uniqueId}",
+    "fields": [
+      {
+        "id": "labels",
+        "old": {
+          "password": "*********",
+          "url": "http://hooks.example.com/notifications",
+          "username": "admin"
+        },
+        "new": {
+          "url": "http://hooks.example.com/notifications",
+          "username": "admin"
+        }
+      }
+    ]
+  },
+  {
+    "controller": "tf",
+    "isNewObject": true,
+    "resource": "MonitoringNotificationChannel/monitoringnotificationchannel-${uniqueId}",
+    "fields": [
+      {
+        "id": "description",
+        "old": "",
+        "new": "Sends notifications to indicated webhook URL using HTTP-standard basic authentication. Should be used in conjunction with SSL/TLS to reduce the risk of attackers snooping the credentials."
+      },
+      {
+        "id": "display_name",
+        "old": "",
+        "new": "monitoringnotificationchannel-${uniqueId}"
+      },
+      {
+        "id": "enabled",
+        "old": "",
+        "new": "true"
+      },
+      {
+        "id": "force_delete",
+        "old": "",
+        "new": "false"
+      },
+      {
+        "id": "labels.%",
+        "old": "",
+        "new": "2"
+      },
+      {
+        "id": "labels.url",
+        "old": "",
+        "new": "http://hooks.example.com/notifications"
+      },
+      {
+        "id": "labels.username",
+        "old": "",
+        "new": "admin"
+      },
+      {
+        "id": "name",
+        "old": "",
+        "new": ""
+      },
+      {
+        "id": "project",
+        "old": "",
+        "new": "${projectId}"
+      },
+      {
+        "id": "sensitive_labels.#",
+        "old": "",
+        "new": "1"
+      },
+      {
+        "id": "sensitive_labels.0.password",
+        "old": "",
+        "new": "password\n"
+      },
+      {
+        "id": "type",
+        "old": "",
+        "new": "webhook_basicauth"
+      },
+      {
+        "id": "user_labels.%",
+        "old": "",
+        "new": "4"
+      },
+      {
+        "id": "user_labels.cnrm-test",
+        "old": "",
+        "new": "true"
+      },
+      {
+        "id": "user_labels.key-one",
+        "old": "",
+        "new": "value-one"
+      },
+      {
+        "id": "user_labels.key-two",
+        "old": "",
+        "new": "value-two"
+      },
+      {
+        "id": "user_labels.managed-by-cnrm",
+        "old": "",
+        "new": "true"
+      },
+      {
+        "id": "verification_status",
+        "old": "",
+        "new": ""
+      }
+    ]
+  }
+]

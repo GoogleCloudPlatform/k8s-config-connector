@@ -1,0 +1,91 @@
+GRPC /google.monitoring.v3.NotificationChannelService/GetNotificationChannel
+
+{
+  "name": "projects/${projectId}/notificationChannels/${notificationChannelID}"
+}
+
+OK
+
+{
+  "creationRecord": {
+    "mutateTime": "2024-04-01T12:34:56.123456Z"
+  },
+  "description": "Sends notifications to indicated webhook URL using HTTP-standard basic authentication. Should be used in conjunction with SSL/TLS to reduce the risk of attackers snooping the credentials.",
+  "displayName": "monitoringnotificationchannel-${uniqueId}",
+  "enabled": true,
+  "labels": {
+    "password": "*********",
+    "url": "http://hooks.example.com/notifications",
+    "username": "admin"
+  },
+  "mutationRecords": [
+    {
+      "mutateTime": "2024-04-01T12:34:56.123456Z"
+    }
+  ],
+  "name": "projects/${projectId}/notificationChannels/${notificationChannelID}",
+  "type": "webhook_basicauth",
+  "userLabels": {
+    "cnrm-test": "true",
+    "key-one": "value-one",
+    "key-two": "value-two",
+    "managed-by-cnrm": "true"
+  }
+}
+
+---
+
+GRPC /google.monitoring.v3.NotificationChannelService/UpdateNotificationChannel
+
+{
+  "notificationChannel": {
+    "description": "Sends notifications to indicated webhook URL using HTTP-standard basic authentication. Should be used in conjunction with SSL/TLS to reduce the risk of attackers snooping the credentials.",
+    "displayName": "monitoringnotificationchannel-${uniqueId}",
+    "labels": {
+      "password": "password\n",
+      "url": "http://hooks.example.com/notifications",
+      "username": "admin"
+    },
+    "name": "projects/${projectId}/notificationChannels/${notificationChannelID}",
+    "type": "webhook_basicauth",
+    "userLabels": {
+      "cnrm-test": "true",
+      "key-one": "value-one",
+      "key-two": "value-two",
+      "managed-by-cnrm": "true"
+    }
+  },
+  "updateMask": "labels"
+}
+
+OK
+
+{
+  "creationRecord": {
+    "mutateTime": "2024-04-01T12:34:56.123456Z"
+  },
+  "description": "Sends notifications to indicated webhook URL using HTTP-standard basic authentication. Should be used in conjunction with SSL/TLS to reduce the risk of attackers snooping the credentials.",
+  "displayName": "monitoringnotificationchannel-${uniqueId}",
+  "enabled": true,
+  "labels": {
+    "password": "*********",
+    "url": "http://hooks.example.com/notifications",
+    "username": "admin"
+  },
+  "mutationRecords": [
+    {
+      "mutateTime": "2024-04-01T12:34:56.123456Z"
+    },
+    {
+      "mutateTime": "2024-04-01T12:34:56.123456Z"
+    }
+  ],
+  "name": "projects/${projectId}/notificationChannels/${notificationChannelID}",
+  "type": "webhook_basicauth",
+  "userLabels": {
+    "cnrm-test": "true",
+    "key-one": "value-one",
+    "key-two": "value-two",
+    "managed-by-cnrm": "true"
+  }
+}
