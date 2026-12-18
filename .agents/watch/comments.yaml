@@ -1,0 +1,54 @@
+# factory's comments rule (answer new trusted feedback on a pool bot's PR
+# with care-comments), with KCC's instructions added: a push that changes a
+# non-alpha resource's schema or code re-runs the upgrade
+# backward-compatibility test on the commit it pushes. Without it, the
+# PR's next assessment finds the test's only pass on an older head and
+# grades it poor (#18941). Keep the rest in step with factory's
+# factory/pkg/watch/rules/comments.yaml.
+name: comments
+description: Answer new trusted feedback on the PR
+on: pr
+order: 10
+when:
+  author: pool
+  any-of:
+    - feedback: new-trusted
+    - last-run: failed
+run:
+  recipe: care-comments
+  apply: post-replies
+  acknowledge: feedback
+  inputs:
+    instructions: |
+      Upgrade backward compatibility. If your commits change, for a
+      non-alpha resource (its CRD under config/crds/resources/ serves
+      v1beta1 or v1):
+      - its CRD (config/crds/...) or Go types (apis/...),
+      - the vendored Terraform provider (third_party/...) or DCL code it
+        uses, or
+      - its controller, mapper, or compare/defaulting code
+        (pkg/controller/..., pkg/krmtotf/...),
+      then re-run the upgrade backward-compatibility test before you finish,
+      as .gemini/skills/test-tf-field-backward-compat/SKILL.md says:
+      hack/tf-compat-test/run.sh against real GCP (--target real), with a
+      fixture that does not set the field(s) the PR adds, once per
+      reconciler the Kind supports (--reconciler default, and also
+      --reconciler direct for a dual-controller Kind). The harness builds
+      the new controller from HEAD, so commit your changes first and run
+      it on the commit you will leave as the PR's head; if it fails, fix
+      the cause, commit, and run it again. A test that passed on an
+      earlier commit does not count once any of the above changed after
+      it. Only test, fixture, golden-log or documentation changes need no
+      re-run. In your report, name the head the test ran on and its result
+      (reads, mutations) for each reconciler, or say plainly why it could
+      not run.
+  on-start:
+    comment: "AI Factory started addressing review feedback for this pull request."
+policy:
+  give-up:
+    attempts: 3
+    since: [head, human, pause]
+    failed: true
+    comment: Pausing after 3 attempts to address the feedback on this commit.
+    assign: "{{closing-issue-assignees}}"
+  phase: 1
