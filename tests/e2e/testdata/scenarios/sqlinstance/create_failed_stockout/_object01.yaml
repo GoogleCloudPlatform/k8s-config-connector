@@ -23,14 +23,28 @@ spec:
 status:
   conditions:
   - lastTransitionTime: "1970-01-01T00:00:00Z"
-    message: 'Update call failed: error updating: instance "sqlinstance-stockout-${uniqueId}"
-      is in state FAILED and cannot be reconciled; this usually means that instance
-      creation failed (for example with ERROR_STOCKOUT) or that a fatal error occurred
-      during maintenance. Run `gcloud sql operations list --instance=sqlinstance-stockout-${uniqueId}
-      --project=${projectId}` for details. To recover, delete the failed instance
-      (deleting this SQLInstance does this, unless its deletion policy is abandon)
-      and re-apply the SQLInstance'
+    message: instance "sqlinstance-stockout-${uniqueId}" is in state FAILED and cannot
+      be reconciled; this usually means that instance creation failed (for example
+      with ERROR_STOCKOUT) or that a fatal error occurred during maintenance. Run
+      `gcloud sql operations list --instance=sqlinstance-stockout-${uniqueId} --project=${projectId}`
+      for details. To recover, delete the failed instance (deleting this SQLInstance
+      does this, unless its deletion policy is abandon) and re-apply the SQLInstance
     reason: UpdateFailed
     status: "False"
     type: Ready
+  connectionName: ${projectId}:us-central1:sqlinstance-stockout-${uniqueId}
+  firstIpAddress: 10.1.2.3
+  instanceType: CLOUD_SQL_INSTANCE
+  ipAddress: 10.1.2.3
   observedGeneration: 1
+  publicIpAddress: 10.1.2.3
+  selfLink: https://sqladmin.googleapis.com/sql/v1beta4/projects/${projectId}/instances/sqlinstance-stockout-${uniqueId}
+  serverCaCert:
+    cert: |
+      -----BEGIN CERTIFICATE-----
+      -----END CERTIFICATE-----
+    commonName: common-name
+    createTime: "1970-01-01T00:00:00Z"
+    expirationTime: "1970-01-01T00:00:00Z"
+    sha1Fingerprint: "12345678"
+  serviceAccountEmailAddress: p${projectNumber}-abcdef@gcp-sa-cloud-sql.iam.gserviceaccount.com

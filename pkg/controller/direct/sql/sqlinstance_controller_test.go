@@ -24,11 +24,14 @@ import (
 
 	"google.golang.org/api/option"
 	api "google.golang.org/api/sqladmin/v1beta4"
+	corev1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
+	"sigs.k8s.io/controller-runtime/pkg/client"
 
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/sql/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/directbase"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/lifecyclehandler"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/k8s"
 )
 
 func TestStripExpiredAuthorizedNetworks(t *testing.T) {
@@ -440,25 +443,88 @@ func TestCheckInstanceCanBeReconciled(t *testing.T) {
 	}
 }
 
-// TestUpdate_FailedInstanceIsNotReported asserts that an instance in FAILED state is never
-// reported as Ready/UpToDate, and that no GCP call (e.g. instances.update) is attempted.
-// The GCP clients are nil, so any attempted call would panic.
+// statusRecordingClient is a client.Client that only supports status updates and
+// counts them. Any other call panics, because the embedded client.Client is nil.
+type statusRecordingClient struct {
+	client.Client
+	statusUpdates int
+}
+
+func (c *statusRecordingClient) Status() client.SubResourceWriter {
+	return &statusRecordingWriter{c: c}
+}
+
+type statusRecordingWriter struct {
+	client.SubResourceWriter
+	c *statusRecordingClient
+}
+
+func (w *statusRecordingWriter) Update(_ context.Context, _ client.Object, _ ...client.SubResourceUpdateOption) error {
+	w.c.statusUpdates++
+	return nil
+}
+
+// TestUpdate_FailedInstanceIsNotReported asserts that an instance in FAILED state is
+// reported as Ready=False (UpdateFailed) without returning an error, so that it is not
+// retried with exponential backoff, and that no GCP call (e.g. instances.update) is
+// attempted. The GCP clients are nil, so any attempted call would panic.
 func TestUpdate_FailedInstanceIsNotReported(t *testing.T) {
 	t.Parallel()
 	a := &sqlInstanceAdapter{
 		projectID:  "test-project",
 		resourceID: "test-instance",
 		desired:    &krm.SQLInstance{},
-		actual:     &api.DatabaseInstance{Name: "test-instance", State: "FAILED"},
-		fieldMeta:  map[string]*FieldMetadata{},
+		actual: &api.DatabaseInstance{
+			Name:           "test-instance",
+			State:          "FAILED",
+			ConnectionName: "test-project:us-central1:test-instance",
+		},
+		fieldMeta: map[string]*FieldMetadata{},
 	}
 	u := &unstructured.Unstructured{Object: map[string]any{}}
+	u.SetGeneration(2)
+	kube := &statusRecordingClient{}
 
-	err := a.Update(context.Background(), directbase.NewUpdateOperation(lifecyclehandler.LifecycleHandler{}, nil, u))
-	if err == nil || !strings.Contains(err.Error(), "is in state FAILED") {
-		t.Fatalf("Update() = %v, want FAILED state error", err)
+	updateOp := directbase.NewUpdateOperation(lifecyclehandler.LifecycleHandler{}, kube, u)
+	if err := a.Update(context.Background(), updateOp); err != nil {
+		t.Fatalf("Update() = %v, want nil", err)
 	}
-	if _, found := u.Object["status"]; found {
-		t.Errorf("Update() set status %v, want status to be left untouched", u.Object["status"])
+	if !updateOp.HasSetReadyCondition {
+		t.Errorf("Update() did not set the Ready condition; the reconciler would overwrite it with UpToDate")
+	}
+	if kube.statusUpdates != 1 {
+		t.Errorf("Update() wrote status %d times, want 1", kube.statusUpdates)
+	}
+
+	resource, err := k8s.NewResource(u)
+	if err != nil {
+		t.Fatalf("converting object to resource: %v", err)
+	}
+	ready, found := k8s.GetReadyCondition(resource)
+	if !found {
+		t.Fatalf("Update() did not set a Ready condition, status = %v", u.Object["status"])
+	}
+	if ready.Status != corev1.ConditionFalse || ready.Reason != k8s.UpdateFailed {
+		t.Errorf("Ready condition = {Status: %s, Reason: %s}, want {Status: False, Reason: %s}", ready.Status, ready.Reason, k8s.UpdateFailed)
+	}
+	for _, want := range []string{`instance "test-instance" is in state FAILED`, "--instance=test-instance --project=test-project"} {
+		if !strings.Contains(ready.Message, want) {
+			t.Errorf("Ready condition message = %q, want it to contain %q", ready.Message, want)
+		}
+	}
+	if got, _, _ := unstructured.NestedString(u.Object, "status", "connectionName"); got != "test-project:us-central1:test-instance" {
+		t.Errorf("status.connectionName = %q, want it to be populated from the instance", got)
+	}
+	if got, _, _ := unstructured.NestedInt64(u.Object, "status", "observedGeneration"); got != 2 {
+		t.Errorf("status.observedGeneration = %d, want 2", got)
+	}
+
+	// Reconciling again with an unchanged instance must not write the same status again.
+	updateOp = directbase.NewUpdateOperation(lifecyclehandler.LifecycleHandler{}, kube, u)
+	if err := a.Update(context.Background(), updateOp); err != nil {
+		t.Fatalf("second Update() = %v, want nil", err)
+	}
+	if kube.statusUpdates != 1 {
+		t.Errorf("second Update() wrote status again (%d writes in total), want no redundant write", kube.statusUpdates)
 	}
 }

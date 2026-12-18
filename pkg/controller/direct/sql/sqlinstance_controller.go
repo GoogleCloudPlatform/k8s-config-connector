@@ -25,6 +25,7 @@ import (
 
 	api "google.golang.org/api/sqladmin/v1beta4"
 	"google.golang.org/protobuf/encoding/protojson"
+	corev1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/klog/v2"
@@ -827,8 +828,17 @@ func (a *sqlInstanceAdapter) Update(ctx context.Context, updateOp *directbase.Up
 	// This check must run before any of the early-return paths below (advanced DR
 	// skip, last-modified-cookie match, empty diff), because they all report the
 	// resource as Ready/UpToDate.
+	// A FAILED instance only recovers when the user deletes it, so retrying Update
+	// can't help. Report Ready=False and return nil instead of an error, so that
+	// the resource is re-reconciled on the normal periodic schedule rather than
+	// with exponential error backoff.
 	if err := checkInstanceCanBeReconciled(a.projectID, a.actual); err != nil {
-		return err
+		status, convErr := SQLInstanceStatusGCPToKRM(a.actual)
+		if convErr != nil {
+			return fmt.Errorf("updating SQLInstance status failed: %w", convErr)
+		}
+		readyCondition := k8s.NewCustomReadyCondition(corev1.ConditionFalse, k8s.UpdateFailed, err.Error())
+		return updateOp.UpdateStatus(ctx, status, &readyCondition)
 	}
 
 	if err := ResolveSQLInstanceRefs(ctx, a.kube, a.desired); err != nil {
