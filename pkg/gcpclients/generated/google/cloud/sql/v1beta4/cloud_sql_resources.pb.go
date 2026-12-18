@@ -8231,6 +8231,8 @@ type Settings struct {
 	FinalBackupConfig *FinalBackupConfig `protobuf:"bytes,101,opt,name=final_backup_config,json=finalBackupConfig,proto3" json:"final_backup_config,omitempty"`
 	// When this parameter is set to true, Cloud SQL retains backups of the instance even after the instance is deleted.
 	RetainBackupsOnDelete *wrappers.BoolValue `protobuf:"bytes,102,opt,name=retain_backups_on_delete,json=retainBackupsOnDelete,proto3" json:"retain_backups_on_delete,omitempty"`
+	DataDiskProvisionedIops       *int64              `protobuf:"varint,43,opt,name=data_disk_provisioned_iops,json=dataDiskProvisionedIops,proto3,oneof" json:"data_disk_provisioned_iops,omitempty"`
+	DataDiskProvisionedThroughput *int64              `protobuf:"varint,44,opt,name=data_disk_provisioned_throughput,json=dataDiskProvisionedThroughput,proto3,oneof" json:"data_disk_provisioned_throughput,omitempty"`
 }
 
 func (x *Settings) Reset() {
@@ -8518,6 +8520,20 @@ func (x *Settings) GetRetainBackupsOnDelete() *wrappers.BoolValue {
 		return x.RetainBackupsOnDelete
 	}
 	return nil
+}
+
+func (x *Settings) GetDataDiskProvisionedIops() int64 {
+	if x != nil && x.DataDiskProvisionedIops != nil {
+		return *x.DataDiskProvisionedIops
+	}
+	return 0
+}
+
+func (x *Settings) GetDataDiskProvisionedThroughput() int64 {
+	if x != nil && x.DataDiskProvisionedThroughput != nil {
+		return *x.DataDiskProvisionedThroughput
+	}
+	return 0
 }
 
 // Specifies options for controlling advanced machine features.

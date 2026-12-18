@@ -84,6 +84,12 @@ func ApplySQLInstanceGCPDefaults(in *krm.SQLInstance, out *api.DatabaseInstance,
 		// GCP default DiskType is PD_SSD.
 		out.Settings.DataDiskType = "PD_SSD"
 	}
+	if in.Spec.Settings.DataDiskProvisionedIops == nil && actual != nil && actual.Settings != nil {
+		out.Settings.DataDiskProvisionedIops = actual.Settings.DataDiskProvisionedIops
+	}
+	if in.Spec.Settings.DataDiskProvisionedThroughput == nil && actual != nil && actual.Settings != nil {
+		out.Settings.DataDiskProvisionedThroughput = actual.Settings.DataDiskProvisionedThroughput
+	}
 	if in.Spec.Settings.Edition == nil {
 		// Apply client side GCP default Edition is ENTERPRISE.
 		out.Settings.Edition = "ENTERPRISE"

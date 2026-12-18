@@ -1014,6 +1014,14 @@ type Settings struct {
 	//  Dataplex on Cloud SQL instances is activated.
 	// +kcc:proto:field=google.cloud.sql.v1beta4.Settings.enable_dataplex_integration
 	EnableDataplexIntegration *bool `json:"enableDataplexIntegration,omitempty"`
+
+	// Optional. Provisioned number of I/O operations per second for the data disk. This field is only used for hyperdisk-balanced disk types.
+	// +kcc:proto:field=google.cloud.sql.v1beta4.Settings.data_disk_provisioned_iops
+	DataDiskProvisionedIops *int64 `json:"dataDiskProvisionedIops,omitempty"`
+
+	// Optional. Provisioned throughput measured in MiB per second for the data disk. This field is only used for hyperdisk-balanced disk types.
+	// +kcc:proto:field=google.cloud.sql.v1beta4.Settings.data_disk_provisioned_throughput
+	DataDiskProvisionedThroughput *int64 `json:"dataDiskProvisionedThroughput,omitempty"`
 }
 
 // +kcc:proto=google.cloud.sql.v1beta4.SqlActiveDirectoryConfig

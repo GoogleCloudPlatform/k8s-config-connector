@@ -931,6 +931,7 @@ const (
 	//
 	// Deprecated: Do not use.
 	SqlDataDiskType_OBSOLETE_LOCAL_SSD SqlDataDiskType = 3
+	SqlDataDiskType_HYPERDISK_BALANCED SqlDataDiskType = 4
 )
 
 // Enum value maps for SqlDataDiskType.
@@ -940,12 +941,14 @@ var (
 		1: "PD_SSD",
 		2: "PD_HDD",
 		3: "OBSOLETE_LOCAL_SSD",
+		4: "HYPERDISK_BALANCED",
 	}
 	SqlDataDiskType_value = map[string]int32{
 		"SQL_DATA_DISK_TYPE_UNSPECIFIED": 0,
 		"PD_SSD":                         1,
 		"PD_HDD":                         2,
 		"OBSOLETE_LOCAL_SSD":             3,
+		"HYPERDISK_BALANCED":             4,
 	}
 )
 
@@ -8250,6 +8253,8 @@ type Settings struct {
 	// for Dataplex. When this parameter is set to true, schema extraction for
 	// Dataplex on Cloud SQL instances is activated.
 	EnableDataplexIntegration *wrappers.BoolValue `protobuf:"bytes,41,opt,name=enable_dataplex_integration,json=enableDataplexIntegration,proto3" json:"enable_dataplex_integration,omitempty"`
+	DataDiskProvisionedIops       *int64              `protobuf:"varint,43,opt,name=data_disk_provisioned_iops,json=dataDiskProvisionedIops,proto3,oneof" json:"data_disk_provisioned_iops,omitempty"`
+	DataDiskProvisionedThroughput *int64              `protobuf:"varint,44,opt,name=data_disk_provisioned_throughput,json=dataDiskProvisionedThroughput,proto3,oneof" json:"data_disk_provisioned_throughput,omitempty"`
 	ReplicationLagMaxSeconds  *int32              `protobuf:"varint,100,opt,name=replication_lag_max_seconds,json=replicationLagMaxSeconds,proto3,oneof" json:"replication_lag_max_seconds,omitempty"`
 	// Config used to determine the final backup settings for the instance.
 	FinalBackupConfig *FinalBackupConfig `protobuf:"bytes,101,opt,name=final_backup_config,json=finalBackupConfig,proto3" json:"final_backup_config,omitempty"`
@@ -8528,6 +8533,20 @@ func (x *Settings) GetEnableDataplexIntegration() *wrappers.BoolValue {
 		return x.EnableDataplexIntegration
 	}
 	return nil
+}
+
+func (x *Settings) GetDataDiskProvisionedIops() int64 {
+	if x != nil && x.DataDiskProvisionedIops != nil {
+		return *x.DataDiskProvisionedIops
+	}
+	return 0
+}
+
+func (x *Settings) GetDataDiskProvisionedThroughput() int64 {
+	if x != nil && x.DataDiskProvisionedThroughput != nil {
+		return *x.DataDiskProvisionedThroughput
+	}
+	return 0
 }
 
 func (x *Settings) GetReplicationLagMaxSeconds() int32 {

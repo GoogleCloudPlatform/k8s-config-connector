@@ -120,6 +120,26 @@ var supportedUnmanageableFields = map[string]*FieldMetadata{
 			}
 		},
 	},
+	"spec.settings.dataDiskProvisionedIops": {
+		preserveActualValue: func(out *api.DatabaseInstance, actual *api.DatabaseInstance) {
+			if actual.Settings != nil {
+				if out.Settings == nil {
+					out.Settings = &api.Settings{}
+				}
+				out.Settings.DataDiskProvisionedIops = actual.Settings.DataDiskProvisionedIops
+			}
+		},
+	},
+	"spec.settings.dataDiskProvisionedThroughput": {
+		preserveActualValue: func(out *api.DatabaseInstance, actual *api.DatabaseInstance) {
+			if actual.Settings != nil {
+				if out.Settings == nil {
+					out.Settings = &api.Settings{}
+				}
+				out.Settings.DataDiskProvisionedThroughput = actual.Settings.DataDiskProvisionedThroughput
+			}
+		},
+	},
 	"spec.settings.diskAutoresize": {
 		preserveActualValue: func(out *api.DatabaseInstance, actual *api.DatabaseInstance) {
 			if actual.Settings != nil {
@@ -1049,6 +1069,12 @@ func (a *sqlInstanceAdapter) SetLastModifiedCookie(ctx context.Context, op direc
 
 func (a *sqlInstanceAdapter) CompareLastModifiedCookie(ctx context.Context, op directbase.Operation, actual *api.DatabaseInstance) (bool, error) {
 	if a.desired.Spec.DatabaseVersion != nil && *a.desired.Spec.DatabaseVersion != actual.DatabaseVersion {
+		return false, nil
+	}
+	if a.desired.Spec.Settings.DataDiskProvisionedIops != nil && (actual.Settings == nil || direct.ValueOf(a.desired.Spec.Settings.DataDiskProvisionedIops) != actual.Settings.DataDiskProvisionedIops) {
+		return false, nil
+	}
+	if a.desired.Spec.Settings.DataDiskProvisionedThroughput != nil && (actual.Settings == nil || direct.ValueOf(a.desired.Spec.Settings.DataDiskProvisionedThroughput) != actual.Settings.DataDiskProvisionedThroughput) {
 		return false, nil
 	}
 	desiredGCP, err := SQLInstanceKRMToGCP(a.desired, actual, a.fieldMeta)

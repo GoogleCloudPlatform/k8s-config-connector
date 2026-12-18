@@ -1653,6 +1653,16 @@ func (in *InstanceSettings) DeepCopyInto(out *InstanceSettings) {
 		*out = new(InstanceDenyMaintenancePeriod)
 		**out = **in
 	}
+	if in.DataDiskProvisionedIops != nil {
+		in, out := &in.DataDiskProvisionedIops, &out.DataDiskProvisionedIops
+		*out = new(int64)
+		**out = **in
+	}
+	if in.DataDiskProvisionedThroughput != nil {
+		in, out := &in.DataDiskProvisionedThroughput, &out.DataDiskProvisionedThroughput
+		*out = new(int64)
+		**out = **in
+	}
 	if in.DiskAutoresize != nil {
 		in, out := &in.DiskAutoresize, &out.DiskAutoresize
 		*out = new(bool)
