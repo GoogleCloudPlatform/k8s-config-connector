@@ -1178,9 +1178,6 @@ func normalizeRepresentation(obj interface{}) interface{} {
 		delete(v, "dataDiskSizeGb")
 		delete(v, "targetId")
 		delete(v, "targetLink")
-		if v["serverCaMode"] == "GOOGLE_MANAGED_INTERNAL_CA" {
-			delete(v, "serverCaMode")
-		}
 		if rc, ok := v["replicationCluster"].(map[string]interface{}); ok && len(rc) == 0 {
 			delete(v, "replicationCluster")
 		}

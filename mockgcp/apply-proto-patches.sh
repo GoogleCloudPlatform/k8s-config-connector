@@ -140,6 +140,13 @@ go run . --file ${REPO_ROOT}/mockgcp/third_party/googleapis/google/cloud/sql/v1b
 
 EOF
 
+go run . --file ${REPO_ROOT}/mockgcp/third_party/googleapis/google/cloud/sql/v1beta4/cloud_sql_resources.proto --enum SqlDataDiskType --mode append <<EOF
+
+  // A hyperdisk balanced data disk.
+  HYPERDISK_BALANCED = 4;
+
+EOF
+
 go run . --file ${REPO_ROOT}/mockgcp/third_party/googleapis/google/cloud/sql/v1beta4/cloud_sql_resources.proto --message DatabaseInstance --mode append <<EOF
 
   // Whether to include replicas for major version upgrade.

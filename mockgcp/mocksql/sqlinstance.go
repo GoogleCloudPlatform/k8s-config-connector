@@ -179,7 +179,7 @@ func (s *sqlInstancesService) Insert(ctx context.Context, req *pb.SqlInstancesIn
 
 	obj.GceZone = obj.Settings.LocationPreference.Zone
 
-	if obj.DnsName == nil && obj.Settings.GetIpConfiguration().GetServerCaMode() == "CUSTOMER_MANAGED_CAS_CA" {
+	if obj.DnsName == nil && isCustomServerCA(obj) {
 		obj.DnsName = PtrTo(name.InstanceName + ".example." + obj.Region + ".sql.goog.")
 	}
 
@@ -760,6 +760,9 @@ func populateDefaults(obj *pb.DatabaseInstance) {
 	}
 	setDefaultBool(&ipConfiguration.Ipv4Enabled, true)
 	setDefaultBool(&ipConfiguration.RequireSsl, false)
+	if ipConfiguration.ServerCaMode == nil && settings.GetDataDiskType() == pb.SqlDataDiskType_HYPERDISK_BALANCED {
+		ipConfiguration.ServerCaMode = PtrTo("GOOGLE_MANAGED_INTERNAL_CA")
+	}
 	if ipConfiguration.SslMode == pb.IpConfiguration_SSL_MODE_UNSPECIFIED {
 		if ipConfiguration.RequireSsl.Value {
 			ipConfiguration.SslMode = pb.IpConfiguration_TRUSTED_CLIENT_CERTIFICATE_REQUIRED
@@ -887,7 +890,7 @@ func populateDefaults(obj *pb.DatabaseInstance) {
 		// 	}
 	}
 
-	if isSqlServer(obj) || settings.IpConfiguration.GetServerCaMode() == "CUSTOMER_MANAGED_CAS_CA" {
+	if isSqlServer(obj) || isCustomServerCA(obj) {
 		if settings.IpConfiguration.ServerCertificateRotationMode == nil {
 			settings.IpConfiguration.ServerCertificateRotationMode = PtrTo("SERVER_CERTIFICATE_ROTATION_MODE_UNSPECIFIED")
 		}
@@ -908,6 +911,11 @@ func populateDefaults(obj *pb.DatabaseInstance) {
 	if obj.SatisfiesPzi == nil {
 		obj.SatisfiesPzi = PtrTo(true)
 	}
+}
+
+func isCustomServerCA(obj *pb.DatabaseInstance) bool {
+	mode := obj.GetSettings().GetIpConfiguration().GetServerCaMode()
+	return mode == "CUSTOMER_MANAGED_CAS_CA" || mode == "GOOGLE_MANAGED_CAS_CA"
 }
 
 func isMysql(obj *pb.DatabaseInstance) bool {
