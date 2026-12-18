@@ -54,6 +54,12 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 		replacements.TransformString(".response.ipAllocationPolicy.servicesIpv4CidrBlock", normalizeServicesCIDR)
 
 		replacements.ReplacePath(".maintenancePolicy.resourceVersion", "abcd1234")
+		replacements.ReplacePath(".maintenancePolicy.exclusionUntilEndOfSupport.startTime", mockgcpregistry.PlaceholderTimestamp)
+		replacements.ReplacePath(".maintenancePolicy.exclusionUntilEndOfSupport.endTime", mockgcpregistry.PlaceholderTimestamp)
+		replacements.ReplacePath(".nodePools[].maintenancePolicy.exclusionUntilEndOfSupport.startTime", mockgcpregistry.PlaceholderTimestamp)
+		replacements.ReplacePath(".nodePools[].maintenancePolicy.exclusionUntilEndOfSupport.endTime", mockgcpregistry.PlaceholderTimestamp)
+		replacements.ReplacePath(".response.maintenancePolicy.exclusionUntilEndOfSupport.startTime", mockgcpregistry.PlaceholderTimestamp)
+		replacements.ReplacePath(".response.maintenancePolicy.exclusionUntilEndOfSupport.endTime", mockgcpregistry.PlaceholderTimestamp)
 
 		replacements.SortSlice(".monitoringConfig.componentConfig.enableSystemComponents")
 

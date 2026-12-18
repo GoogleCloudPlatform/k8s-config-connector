@@ -18,11 +18,13 @@ import (
 	"context"
 	"fmt"
 	"strings"
+	"time"
 
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/encoding/prototext"
 	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/types/known/timestamppb"
 	"k8s.io/klog/v2"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/common/projects"
@@ -93,6 +95,19 @@ func (s *ClusterManagerV1) CreateNodePool(ctx context.Context, req *pb.CreateNod
 	obj := proto.CloneOf(req.NodePool)
 
 	obj.SelfLink = buildSelfLink(ctx, fqn)
+
+	if mp := obj.MaintenancePolicy; mp != nil && mp.ExclusionUntilEndOfSupport != nil {
+		if mp.ExclusionUntilEndOfSupport.Enabled {
+			if mp.ExclusionUntilEndOfSupport.StartTime == nil {
+				mp.ExclusionUntilEndOfSupport.StartTime = timestamppb.Now()
+			}
+			if mp.ExclusionUntilEndOfSupport.EndTime == nil {
+				mp.ExclusionUntilEndOfSupport.EndTime = timestamppb.New(time.Now().AddDate(1, 0, 0))
+			}
+		} else {
+			obj.MaintenancePolicy = nil
+		}
+	}
 
 	if err := s.populateNodePoolDefaults(name.Project, cluster, obj); err != nil {
 		return nil, err
@@ -488,6 +503,22 @@ func (s *ClusterManagerV1) UpdateNodePool(ctx context.Context, req *pb.UpdateNod
 		}
 		obj.Config.ContainerdConfig = update.ContainerdConfig
 		update.ContainerdConfig = nil
+	}
+	if update.MaintenancePolicy != nil {
+		if mp := update.MaintenancePolicy; mp.ExclusionUntilEndOfSupport != nil {
+			if mp.ExclusionUntilEndOfSupport.Enabled {
+				if mp.ExclusionUntilEndOfSupport.StartTime == nil {
+					mp.ExclusionUntilEndOfSupport.StartTime = timestamppb.Now()
+				}
+				if mp.ExclusionUntilEndOfSupport.EndTime == nil {
+					mp.ExclusionUntilEndOfSupport.EndTime = timestamppb.New(time.Now().AddDate(1, 0, 0))
+				}
+				obj.MaintenancePolicy = mp
+			} else {
+				obj.MaintenancePolicy = nil
+			}
+		}
+		update.MaintenancePolicy = nil
 	}
 
 	// TODO: Support more updates!

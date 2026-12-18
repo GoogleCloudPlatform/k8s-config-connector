@@ -1336,15 +1336,20 @@ func normalizeRepresentation(obj interface{}) interface{} {
 		if _, isOp := v["operationType"]; isOp {
 			v["name"] = "operations/${operationID}"
 			delete(v, "metadata")
+			delete(v, "maintenancePolicy")
 			if status, ok := v["status"].(string); ok && status == "PENDING" {
 				v["status"] = "RUNNING"
 			}
 			if opType, ok := v["operationType"].(string); ok && opType == "UPGRADE_NODES" {
 				delete(v, "operationType")
 			}
+			if opType, ok := v["operationType"].(float64); ok && (opType == 4 || opType == 6) {
+				delete(v, "operationType")
+			}
 		} else if name, ok := v["name"].(string); ok && (strings.Contains(name, "operation") || strings.Contains(name, "/operations/")) {
 			v["name"] = "operations/${operationID}"
 			delete(v, "metadata")
+			delete(v, "maintenancePolicy")
 			if status, ok := v["status"].(string); ok && status == "PENDING" {
 				v["status"] = "RUNNING"
 			}
@@ -1435,11 +1440,18 @@ func normalizeRepresentation(obj interface{}) interface{} {
 				delete(containerdConfig, "privateRegistryAccessConfig")
 			}
 		}
+		if mp, ok := v["maintenancePolicy"].(map[string]interface{}); ok {
+			if ex, ok := mp["exclusionUntilEndOfSupport"].(map[string]interface{}); ok {
+				delete(ex, "startTime")
+				delete(ex, "endTime")
+			}
+		}
 		if containerdConfig, ok := v["containerdConfig"].(map[string]interface{}); ok {
 			delete(containerdConfig, "privateRegistryAccessConfig")
 		}
 		if kubelet, ok := v["kubeletConfig"].(map[string]interface{}); ok {
 			delete(kubelet, "maxParallelImagePulls")
+			delete(kubelet, "reservedResourcesConfig")
 		}
 		if _, isProcessor := v["processorVersionAliases"]; isProcessor {
 			if state, ok := v["state"].(float64); ok {

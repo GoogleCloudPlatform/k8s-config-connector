@@ -581,6 +581,8 @@ func unmarshalDynamicJSON(reg *descriptorRegistry, msgDesc protoreflect.MessageD
 		"google.container.v1.CreateClusterRequest",
 		"google.container.v1.UpdateClusterRequest",
 		"google.container.v1.Cluster",
+		"google.container.v1.NodePool",
+		"google.container.v1beta1.NodePool",
 		"google.cloud.managedkafka.v1.Cluster",
 		"google.cloud.aiplatform.v1.ReasoningEngine",
 		"google.logging.v2.Settings":
