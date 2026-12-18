@@ -1405,14 +1405,6 @@ rules:
   - list
   - watch
 - apiGroups:
-  - videostitcher.cnrm.cloud.google.com
-  resources:
-  - '*'
-  verbs:
-  - get
-  - list
-  - watch
-- apiGroups:
   - visionai.cnrm.cloud.google.com
   resources:
   - '*'

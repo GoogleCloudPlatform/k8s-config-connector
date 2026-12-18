@@ -226,7 +226,6 @@ import (
 	vectorsearchv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/clients/generated/client/clientset/versioned/typed/vectorsearch/v1alpha1"
 	vertexaiv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/clients/generated/client/clientset/versioned/typed/vertexai/v1alpha1"
 	vertexaiv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/clients/generated/client/clientset/versioned/typed/vertexai/v1beta1"
-	videostitcherv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/clients/generated/client/clientset/versioned/typed/videostitcher/v1alpha1"
 	visionaiv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/clients/generated/client/clientset/versioned/typed/visionai/v1alpha1"
 	vmmigrationv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/clients/generated/client/clientset/versioned/typed/vmmigration/v1alpha1"
 	vmwareenginev1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/clients/generated/client/clientset/versioned/typed/vmwareengine/v1alpha1"
@@ -444,7 +443,6 @@ type Interface interface {
 	VectorsearchV1alpha1() vectorsearchv1alpha1.VectorsearchV1alpha1Interface
 	VertexaiV1alpha1() vertexaiv1alpha1.VertexaiV1alpha1Interface
 	VertexaiV1beta1() vertexaiv1beta1.VertexaiV1beta1Interface
-	VideostitcherV1alpha1() videostitcherv1alpha1.VideostitcherV1alpha1Interface
 	VisionaiV1alpha1() visionaiv1alpha1.VisionaiV1alpha1Interface
 	VmmigrationV1alpha1() vmmigrationv1alpha1.VmmigrationV1alpha1Interface
 	VmwareengineV1alpha1() vmwareenginev1alpha1.VmwareengineV1alpha1Interface
@@ -660,7 +658,6 @@ type Clientset struct {
 	vectorsearchV1alpha1             *vectorsearchv1alpha1.VectorsearchV1alpha1Client
 	vertexaiV1alpha1                 *vertexaiv1alpha1.VertexaiV1alpha1Client
 	vertexaiV1beta1                  *vertexaiv1beta1.VertexaiV1beta1Client
-	videostitcherV1alpha1            *videostitcherv1alpha1.VideostitcherV1alpha1Client
 	visionaiV1alpha1                 *visionaiv1alpha1.VisionaiV1alpha1Client
 	vmmigrationV1alpha1              *vmmigrationv1alpha1.VmmigrationV1alpha1Client
 	vmwareengineV1alpha1             *vmwareenginev1alpha1.VmwareengineV1alpha1Client
@@ -1677,11 +1674,6 @@ func (c *Clientset) VertexaiV1beta1() vertexaiv1beta1.VertexaiV1beta1Interface {
 	return c.vertexaiV1beta1
 }
 
-// VideostitcherV1alpha1 retrieves the VideostitcherV1alpha1Client
-func (c *Clientset) VideostitcherV1alpha1() videostitcherv1alpha1.VideostitcherV1alpha1Interface {
-	return c.videostitcherV1alpha1
-}
-
 // VisionaiV1alpha1 retrieves the VisionaiV1alpha1Client
 func (c *Clientset) VisionaiV1alpha1() visionaiv1alpha1.VisionaiV1alpha1Interface {
 	return c.visionaiV1alpha1
@@ -2575,10 +2567,6 @@ func NewForConfigAndClient(c *rest.Config, httpClient *http.Client) (*Clientset,
 	if err != nil {
 		return nil, err
 	}
-	cs.videostitcherV1alpha1, err = videostitcherv1alpha1.NewForConfigAndClient(&configShallowCopy, httpClient)
-	if err != nil {
-		return nil, err
-	}
 	cs.visionaiV1alpha1, err = visionaiv1alpha1.NewForConfigAndClient(&configShallowCopy, httpClient)
 	if err != nil {
 		return nil, err
@@ -2837,7 +2825,6 @@ func New(c rest.Interface) *Clientset {
 	cs.vectorsearchV1alpha1 = vectorsearchv1alpha1.New(c)
 	cs.vertexaiV1alpha1 = vertexaiv1alpha1.New(c)
 	cs.vertexaiV1beta1 = vertexaiv1beta1.New(c)
-	cs.videostitcherV1alpha1 = videostitcherv1alpha1.New(c)
 	cs.visionaiV1alpha1 = visionaiv1alpha1.New(c)
 	cs.vmmigrationV1alpha1 = vmmigrationv1alpha1.New(c)
 	cs.vmwareengineV1alpha1 = vmwareenginev1alpha1.New(c)

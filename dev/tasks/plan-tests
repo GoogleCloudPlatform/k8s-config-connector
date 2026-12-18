@@ -123,7 +123,7 @@ FAST_FIXTURE_SHARDS = 12
 
 # Fixture "services" that are not API groups.
 EXTRA_FIXTURE_SERVICES = ["reconcileintervalannotations", "stateabsentinspec"]
-SKIPPED_FIXTURE_SERVICES = {"videostitcher"}
+SKIPPED_FIXTURE_SERVICES = set()
 
 # Services supported by the e2e samples suite.
 SAMPLE_SERVICES = [

@@ -106,24 +106,28 @@
       "reason": "Datapath API"
     },
     {
+      "pattern": "^videostitcher\\.googleapis\\.com/CdnKey$",
+      "reason": "Video Stitcher API is not onboarding new customers or public KCC integrations; new workloads should use Google Ad Manager (GAM) Dynamic Ad Insertion (DAI) (https://developers.google.com/ad-manager/dynamic-ad-insertion)"
+    },
+    {
       "pattern": "^videostitcher\\.googleapis\\.com/LiveConfig$",
-      "reason": "Datapath API"
+      "reason": "Video Stitcher API is not onboarding new customers or public KCC integrations; new workloads should use Google Ad Manager (GAM) Dynamic Ad Insertion (DAI) (https://developers.google.com/ad-manager/dynamic-ad-insertion)"
     },
     {
       "pattern": "^videostitcher\\.googleapis\\.com/LiveSession$",
-      "reason": "Datapath API"
+      "reason": "Video Stitcher API is not onboarding new customers or public KCC integrations; new workloads should use Google Ad Manager (GAM) Dynamic Ad Insertion (DAI) (https://developers.google.com/ad-manager/dynamic-ad-insertion)"
     },
     {
       "pattern": "^videostitcher\\.googleapis\\.com/Slate$",
-      "reason": "Datapath API"
+      "reason": "Video Stitcher API is not onboarding new customers or public KCC integrations; new workloads should use Google Ad Manager (GAM) Dynamic Ad Insertion (DAI) (https://developers.google.com/ad-manager/dynamic-ad-insertion)"
     },
     {
       "pattern": "^videostitcher\\.googleapis\\.com/VodConfig$",
-      "reason": "Datapath API"
+      "reason": "Video Stitcher API is not onboarding new customers or public KCC integrations; new workloads should use Google Ad Manager (GAM) Dynamic Ad Insertion (DAI) (https://developers.google.com/ad-manager/dynamic-ad-insertion)"
     },
     {
       "pattern": "^videostitcher\\.googleapis\\.com/VodSession$",
-      "reason": "Datapath API"
+      "reason": "Video Stitcher API is not onboarding new customers or public KCC integrations; new workloads should use Google Ad Manager (GAM) Dynamic Ad Insertion (DAI) (https://developers.google.com/ad-manager/dynamic-ad-insertion)"
     },
     {
       "pattern": "^vision\\.googleapis\\.com/ProductSet$",
