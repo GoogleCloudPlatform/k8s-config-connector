@@ -1,0 +1,148 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+apiVersion: dataproc.cnrm.cloud.google.com/v1beta1
+kind: DataprocCluster
+metadata:
+  name: dataproccluster-${uniqueId}
+  labels:
+    label-one: "new-value"
+spec:
+  projectRef:
+    external: projects/${projectId}
+  location: "us-central1"
+  config:
+    stagingBucketRef:
+      external: projects/${projectId}/buckets/dataproc-staging-${uniqueId}
+    tempBucketRef:
+      external: projects/${projectId}/buckets/dataproc-temp-${uniqueId}
+    gceClusterConfig:
+      internalIPOnly: false
+      networkRef:
+        external: projects/${projectId}/global/networks/default
+      subnetworkRef:
+        external: projects/${projectId}/regions/us-central1/subnetworks/default
+      serviceAccountRef:
+        external: ${projectNumber}-compute@developer.gserviceaccount.com
+      serviceAccountScopes:
+      - "https://www.googleapis.com/auth/cloud-platform"
+      tags:
+      - "dataproc-tag-a"
+      - "dataproc-tag-b"
+      metadata:
+        custom-key: "custom-value"
+      shieldedInstanceConfig:
+        enableSecureBoot: true
+        enableVtpm: true
+        enableIntegrityMonitoring: true
+      confidentialInstanceConfig:
+        enableConfidentialCompute: false
+      reservationAffinity:
+        consumeReservationType: "NO_RESERVATION"
+        key: "reservation-key"
+        values:
+        - "reservation-val"
+      nodeGroupAffinity:
+        nodeGroupRef:
+          external: projects/${projectId}/locations/us-central1/clusters/my-cluster/nodePools/my-nodepool
+      privateIPv6GoogleAccess: "BIDIRECTIONAL"
+    masterConfig:
+      imageRef:
+        external: https://www.googleapis.com/compute/v1/projects/cloud-dataproc/global/images/dataproc-2-2-deb12-20250817-165100-rc01
+      diskConfig:
+        bootDiskType: pd-standard
+        bootDiskSizeGb: 1000
+        numLocalSsds: 1
+        localSsdInterface: "SCSI"
+      machineType: "n2-standard-2"
+      minCpuPlatform: "AUTOMATIC"
+      preemptibility: "NON_PREEMPTIBLE"
+      numInstances: 1
+      accelerators:
+      - acceleratorType: "nvidia-tesla-t4"
+        acceleratorCount: 1
+    workerConfig:
+      imageRef:
+        external: https://www.googleapis.com/compute/v1/projects/cloud-dataproc/global/images/dataproc-2-2-deb12-20250817-165100-rc01
+      diskConfig:
+        bootDiskType: pd-standard
+        bootDiskSizeGb: 1000
+        numLocalSsds: 1
+        localSsdInterface: "SCSI"
+      machineType: "c4-standard-2"
+      minCpuPlatform: "AUTOMATIC"
+      preemptibility: "NON_PREEMPTIBLE"
+      numInstances: 2
+      accelerators:
+      - acceleratorType: "nvidia-tesla-t4"
+        acceleratorCount: 1
+    secondaryWorkerConfig:
+      imageRef:
+        external: https://www.googleapis.com/compute/v1/projects/cloud-dataproc/global/images/dataproc-2-2-deb12-20250817-165100-rc01
+      diskConfig:
+        bootDiskType: pd-standard
+        bootDiskSizeGb: 1000
+        numLocalSsds: 1
+        localSsdInterface: "SCSI"
+      machineType: "c4-standard-2"
+      minCpuPlatform: "AUTOMATIC"
+      preemptibility: "PREEMPTIBLE"
+      numInstances: 1
+      accelerators:
+      - acceleratorType: "nvidia-tesla-t4"
+        acceleratorCount: 1
+      instanceFlexibilityPolicy:
+        provisioningModelMix:
+          standardCapacityBase: 1
+          standardCapacityPercentAboveBase: 100
+    softwareConfig:
+      optionalComponents:
+      - "ZEPPELIN"
+    endpointConfig:
+      enableHttpPortAccess: true
+    lifecycleConfig:
+      idleDeleteTtl: "7200s"
+      autoDeleteTtl: "86400s"
+    dataprocMetricConfig:
+      metrics:
+      - metricSource: "SPARK"
+        metricOverrides:
+        - "spark:spark.driver.maxResultSize"
+    initializationActions:
+    - executableFile: "gs://${projectId}-bucket/init.sh"
+      executionTimeout: "600s"
+    encryptionConfig:
+      gcePdKmsKeyRef:
+        external: projects/${projectId}/locations/us-central1/keyRings/my-keyring/cryptoKeys/my-key
+    metastoreConfig:
+      dataprocMetastoreServiceRef:
+        external: projects/${projectId}/locations/us-central1/services/my-service
+    securityConfig:
+      kerberosConfig:
+        enableKerberos: true
+        rootPrincipalPassword: "gs://${projectId}-bucket/password"
+        kmsKeyRef:
+          external: projects/${projectId}/locations/us-central1/keyRings/my-keyring/cryptoKeys/my-key
+        realm: "MYREALM.COM"
+        tgtLifetimeHours: 10
+        truststore: "gs://${projectId}-bucket/truststore"
+        truststorePassword: "gs://${projectId}-bucket/truststore-password"
+        keystore: "gs://${projectId}-bucket/keystore"
+        keystorePassword: "gs://${projectId}-bucket/keystore-password"
+        keyPassword: "gs://${projectId}-bucket/key-password"
+        kdcDbKey: "gs://${projectId}-bucket/kdc-db-key"
+        crossRealmTrustRealm: "CROSSREALM.COM"
+        crossRealmTrustKdc: "cross-kdc.com"
+        crossRealmTrustAdminServer: "cross-admin.com"
+        crossRealmTrustSharedPassword: "gs://${projectId}-bucket/shared-password"

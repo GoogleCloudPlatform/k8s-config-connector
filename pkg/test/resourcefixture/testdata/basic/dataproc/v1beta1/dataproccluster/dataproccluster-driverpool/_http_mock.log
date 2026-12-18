@@ -286,12 +286,47 @@ Content-Type: application/json
     "auxiliaryNodeGroups": [
       {
         "nodeGroup": {
+          "labels": {
+            "role": "driver"
+          },
           "nodeGroupConfig": {
+            "accelerators": [
+              {
+                "acceleratorCount": 1,
+                "acceleratorTypeUri": "nvidia-tesla-t4"
+              }
+            ],
             "diskConfig": {
-              "bootDiskType": "pd-standard"
+              "bootDiskProvisionedIops": "3000",
+              "bootDiskProvisionedThroughput": "140",
+              "bootDiskSizeGb": 1000,
+              "bootDiskType": "pd-standard",
+              "localSsdInterface": "SCSI",
+              "numLocalSsds": 1
+            },
+            "imageUri": "https://www.googleapis.com/compute/v1/projects/cloud-dataproc/global/images/dataproc-2-2-deb12-20250817-165100-rc01",
+            "instanceFlexibilityPolicy": {
+              "instanceSelectionList": [
+                {
+                  "machineTypes": [
+                    "n2-standard-2"
+                  ],
+                  "rank": 1
+                }
+              ],
+              "provisioningModelMix": {
+                "standardCapacityBase": 1,
+                "standardCapacityPercentAboveBase": 100
+              }
             },
             "machineTypeUri": "n2-standard-2",
-            "numInstances": 1
+            "minCpuPlatform": "AUTOMATIC",
+            "minNumInstances": 1,
+            "numInstances": 1,
+            "preemptibility": 1,
+            "startupConfig": {
+              "requiredRegistrationFraction": 1
+            }
           },
           "roles": [
             1
@@ -407,20 +442,51 @@ X-Xss-Protection: 0
       "auxiliaryNodeGroups": [
         {
           "nodeGroup": {
+            "labels": {
+              "role": "driver"
+            },
             "name": "projects/${projectId}/regions/us-central1/clusters/dataproccluster-${uniqueId}/nodeGroups/driver-pool",
             "nodeGroupConfig": {
+              "accelerators": [
+                {
+                  "acceleratorCount": 1,
+                  "acceleratorTypeUri": "nvidia-tesla-t4"
+                }
+              ],
               "diskConfig": {
+                "bootDiskProvisionedIops": "3000",
+                "bootDiskProvisionedThroughput": "140",
                 "bootDiskSizeGb": 1000,
-                "bootDiskType": "pd-standard"
+                "bootDiskType": "pd-standard",
+                "localSsdInterface": "SCSI",
+                "numLocalSsds": 1
               },
               "imageUri": "https://www.googleapis.com/compute/v1/projects/cloud-dataproc/global/images/dataproc-2-2-deb12-20250817-165100-rc01",
+              "instanceFlexibilityPolicy": {
+                "instanceSelectionList": [
+                  {
+                    "machineTypes": [
+                      "n2-standard-2"
+                    ],
+                    "rank": 1
+                  }
+                ],
+                "provisioningModelMix": {
+                  "standardCapacityBase": 1,
+                  "standardCapacityPercentAboveBase": 100
+                }
+              },
               "instanceNames": [
                 "dataproccluster-${uniqueId}-driver-pool-0"
               ],
               "machineTypeUri": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-f/machineTypes/n2-standard-2",
               "minCpuPlatform": "AUTOMATIC",
+              "minNumInstances": 1,
               "numInstances": 1,
-              "preemptibility": "NON_PREEMPTIBLE"
+              "preemptibility": "NON_PREEMPTIBLE",
+              "startupConfig": {
+                "requiredRegistrationFraction": 1
+              }
             },
             "roles": [
               "DRIVER"
@@ -569,20 +635,51 @@ X-Xss-Protection: 0
     "auxiliaryNodeGroups": [
       {
         "nodeGroup": {
+          "labels": {
+            "role": "driver"
+          },
           "name": "projects/${projectId}/regions/us-central1/clusters/dataproccluster-${uniqueId}/nodeGroups/driver-pool",
           "nodeGroupConfig": {
+            "accelerators": [
+              {
+                "acceleratorCount": 1,
+                "acceleratorTypeUri": "nvidia-tesla-t4"
+              }
+            ],
             "diskConfig": {
+              "bootDiskProvisionedIops": "3000",
+              "bootDiskProvisionedThroughput": "140",
               "bootDiskSizeGb": 1000,
-              "bootDiskType": "pd-standard"
+              "bootDiskType": "pd-standard",
+              "localSsdInterface": "SCSI",
+              "numLocalSsds": 1
             },
             "imageUri": "https://www.googleapis.com/compute/v1/projects/cloud-dataproc/global/images/dataproc-2-2-deb12-20250817-165100-rc01",
+            "instanceFlexibilityPolicy": {
+              "instanceSelectionList": [
+                {
+                  "machineTypes": [
+                    "n2-standard-2"
+                  ],
+                  "rank": 1
+                }
+              ],
+              "provisioningModelMix": {
+                "standardCapacityBase": 1,
+                "standardCapacityPercentAboveBase": 100
+              }
+            },
             "instanceNames": [
               "dataproccluster-${uniqueId}-driver-pool-0"
             ],
             "machineTypeUri": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-f/machineTypes/n2-standard-2",
             "minCpuPlatform": "AUTOMATIC",
+            "minNumInstances": 1,
             "numInstances": 1,
-            "preemptibility": 1
+            "preemptibility": 1,
+            "startupConfig": {
+              "requiredRegistrationFraction": 1
+            }
           },
           "roles": [
             1
@@ -738,20 +835,51 @@ Content-Type: application/json
     "auxiliaryNodeGroups": [
       {
         "nodeGroup": {
+          "labels": {
+            "role": "driver"
+          },
           "name": "projects/${projectId}/regions/us-central1/clusters/dataproccluster-${uniqueId}/nodeGroups/driver-pool",
           "nodeGroupConfig": {
+            "accelerators": [
+              {
+                "acceleratorCount": 1,
+                "acceleratorTypeUri": "nvidia-tesla-t4"
+              }
+            ],
             "diskConfig": {
+              "bootDiskProvisionedIops": "3000",
+              "bootDiskProvisionedThroughput": "140",
               "bootDiskSizeGb": 1000,
-              "bootDiskType": "pd-standard"
+              "bootDiskType": "pd-standard",
+              "localSsdInterface": "SCSI",
+              "numLocalSsds": 1
             },
             "imageUri": "https://www.googleapis.com/compute/v1/projects/cloud-dataproc/global/images/dataproc-2-2-deb12-20250817-165100-rc01",
+            "instanceFlexibilityPolicy": {
+              "instanceSelectionList": [
+                {
+                  "machineTypes": [
+                    "n2-standard-2"
+                  ],
+                  "rank": 1
+                }
+              ],
+              "provisioningModelMix": {
+                "standardCapacityBase": 1,
+                "standardCapacityPercentAboveBase": 100
+              }
+            },
             "instanceNames": [
               "dataproccluster-${uniqueId}-driver-pool-0"
             ],
             "machineTypeUri": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-f/machineTypes/n2-standard-2",
             "minCpuPlatform": "AUTOMATIC",
+            "minNumInstances": 1,
             "numInstances": 1,
-            "preemptibility": 1
+            "preemptibility": 1,
+            "startupConfig": {
+              "requiredRegistrationFraction": 1
+            }
           },
           "roles": [
             1
@@ -958,17 +1086,48 @@ X-Xss-Protection: 0
       "auxiliaryNodeGroups": [
         {
           "nodeGroup": {
+            "labels": {
+              "role": "driver"
+            },
             "name": "projects/${projectId}/regions/us-central1/clusters/dataproccluster-${uniqueId}/nodeGroups/driver-pool",
             "nodeGroupConfig": {
+              "accelerators": [
+                {
+                  "acceleratorCount": 1,
+                  "acceleratorTypeUri": "nvidia-tesla-t4"
+                }
+              ],
               "diskConfig": {
+                "bootDiskProvisionedIops": "3000",
+                "bootDiskProvisionedThroughput": "140",
                 "bootDiskSizeGb": 1000,
-                "bootDiskType": "pd-standard"
+                "bootDiskType": "pd-standard",
+                "localSsdInterface": "SCSI",
+                "numLocalSsds": 1
               },
               "imageUri": "https://www.googleapis.com/compute/v1/projects/cloud-dataproc/global/images/dataproc-2-2-deb12-20250817-165100-rc01",
+              "instanceFlexibilityPolicy": {
+                "instanceSelectionList": [
+                  {
+                    "machineTypes": [
+                      "n2-standard-2"
+                    ],
+                    "rank": 1
+                  }
+                ],
+                "provisioningModelMix": {
+                  "standardCapacityBase": 1,
+                  "standardCapacityPercentAboveBase": 100
+                }
+              },
               "machineTypeUri": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-f/machineTypes/n2-standard-2",
               "minCpuPlatform": "AUTOMATIC",
+              "minNumInstances": 1,
               "numInstances": 1,
-              "preemptibility": "NON_PREEMPTIBLE"
+              "preemptibility": "NON_PREEMPTIBLE",
+              "startupConfig": {
+                "requiredRegistrationFraction": 1
+              }
             },
             "roles": [
               "DRIVER"
@@ -1117,20 +1276,51 @@ X-Xss-Protection: 0
     "auxiliaryNodeGroups": [
       {
         "nodeGroup": {
+          "labels": {
+            "role": "driver"
+          },
           "name": "projects/${projectId}/regions/us-central1/clusters/dataproccluster-${uniqueId}/nodeGroups/driver-pool",
           "nodeGroupConfig": {
+            "accelerators": [
+              {
+                "acceleratorCount": 1,
+                "acceleratorTypeUri": "nvidia-tesla-t4"
+              }
+            ],
             "diskConfig": {
+              "bootDiskProvisionedIops": "3000",
+              "bootDiskProvisionedThroughput": "140",
               "bootDiskSizeGb": 1000,
-              "bootDiskType": "pd-standard"
+              "bootDiskType": "pd-standard",
+              "localSsdInterface": "SCSI",
+              "numLocalSsds": 1
             },
             "imageUri": "https://www.googleapis.com/compute/v1/projects/cloud-dataproc/global/images/dataproc-2-2-deb12-20250817-165100-rc01",
+            "instanceFlexibilityPolicy": {
+              "instanceSelectionList": [
+                {
+                  "machineTypes": [
+                    "n2-standard-2"
+                  ],
+                  "rank": 1
+                }
+              ],
+              "provisioningModelMix": {
+                "standardCapacityBase": 1,
+                "standardCapacityPercentAboveBase": 100
+              }
+            },
             "instanceNames": [
               "dataproccluster-${uniqueId}-driver-pool-0"
             ],
             "machineTypeUri": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-f/machineTypes/n2-standard-2",
             "minCpuPlatform": "AUTOMATIC",
+            "minNumInstances": 1,
             "numInstances": 1,
-            "preemptibility": 1
+            "preemptibility": 1,
+            "startupConfig": {
+              "requiredRegistrationFraction": 1
+            }
           },
           "roles": [
             1
