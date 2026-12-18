@@ -22,7 +22,7 @@ import sys
 import json
 import tarfile
 from collections import Counter, defaultdict
-from datetime import datetime
+from datetime import datetime, timezone
 
 def run_shell(cmd, cwd=None):
     result = subprocess.run(cmd, shell=True, capture_output=True, text=True, cwd=cwd)
@@ -2955,6 +2955,708 @@ def write_gcp_only_outputs(records, removed_duplicates, out_dir, meta):
     return all_json, all_csv, unsup_csv, unsup_json
 
 
+GCP_TRACKER_COLUMNS = ["service", "kind", "category", "released date", "change log"]
+TRACKER_BASELINE_DECISIONS = frozenset([
+    DECISION_IN_SCOPE_TIER_1,
+    DECISION_IN_SCOPE_TIER_2,
+    DECISION_DROPPED,
+])
+TRACKER_GENERATED_JSONS = frozenset([
+    "gcp_resources_all.json",
+    "gcp_resources_unsupported.json",
+    "googleapis_resources_all.json",
+    "manageability_list.json",
+    "resources_list.json",
+    "gcp_resources_tracker.json",
+])
+TRACKER_SCRIPT_PREFIXES = (
+    "%s/calculate_coverage.py" % GREENFIELD_REL,
+    ND_REL,
+    DEP_REL,
+    SERVICE_PREFIXES_REL,
+)
+
+
+def _is_tracker_rule_path(path):
+    if path in TRACKER_SCRIPT_PREFIXES or path.startswith(SERVICE_PREFIXES_REL + "/"):
+        return True
+    if path.startswith(GREENFIELD_REL + "/") and path.endswith(".json"):
+        return os.path.basename(path) not in TRACKER_GENERATED_JSONS
+    return False
+
+
+def _tracker_category(rec):
+    dec = rec.get("decision", "")
+    if dec == DECISION_IN_SCOPE_TIER_1:
+        return "tier 1"
+    if dec == DECISION_IN_SCOPE_TIER_2:
+        return "tier 2"
+    if dec in (DECISION_DROPPED, DECISION_LEGACY_EXCEPTION, DECISION_NEEDS_REVIEW):
+        reason = rec.get("drop_reason", "")
+        return "dropped (%s)" % reason if reason else "dropped"
+    return dec.lower()
+
+
+def _tracker_tier2_reason(rec):
+    for flag in rec.get("flags", "").split("; "):
+        for prefix in ("manual-setup: ", "blocked-on-v1beta1-feature-gap: ", "blocked-on-brownfield: "):
+            if flag.startswith(prefix):
+                return flag[len(prefix):].strip()
+    return ""
+
+
+def _tracker_change_reason(new_rec, new_cat, commit_subject):
+    if new_cat.startswith("dropped"):
+        detail = (new_rec.get("drop_detail") or "").strip()
+        return detail or commit_subject
+    if new_cat == "tier 2":
+        detail = _tracker_tier2_reason(new_rec)
+        return detail or commit_subject
+    return commit_subject or "classification rule update"
+
+
+def _format_tracker_change(date_str, old_cat, new_cat, reason):
+    if reason:
+        return "%s: changed from %s to %s because %s" % (date_str, old_cat, new_cat, reason)
+    return "%s: changed from %s to %s" % (date_str, old_cat, new_cat)
+
+
+def _tracker_commit_info(kcc_repo, sha):
+    if sha.upper() == "LOCAL":
+        return "LOCAL", datetime.now(timezone.utc).strftime("%Y-%m-%d"), "local working tree changes"
+    raw = git_output(kcc_repo, "log", "-1", "--format=%H%n%as%n%s", sha)
+    lines = raw.splitlines() if raw else []
+    if len(lines) < 3:
+        sys.exit("KCC commit %s not found in %s" % (sha, kcc_repo))
+    return lines[0], lines[1], lines[2]
+
+
+def _git_script_rule_files(kcc_repo, sha):
+    raw = git_output(
+        kcc_repo, "ls-tree", "-r", "--name-only", sha, "--",
+        GREENFIELD_REL, ND_REL, DEP_REL, SERVICE_PREFIXES_REL,
+    )
+    return [p for p in raw.splitlines() if _is_tracker_rule_path(p)]
+
+
+def _commit_supports_gcp_only(kcc_repo, sha):
+    content = git_output(kcc_repo, "show", "%s:%s/calculate_coverage.py" % (sha, GREENFIELD_REL))
+    return "--gcp-only" in content
+
+
+def _extract_commit_paths(kcc_repo, sha, paths, dest_dir):
+    if not paths:
+        return
+    proc = subprocess.Popen(["git", "-C", kcc_repo, "archive", sha, "--"] + list(paths), stdout=subprocess.PIPE)
+    try:
+        with tarfile.open(fileobj=proc.stdout, mode="r|") as tar:
+            try:
+                tar.extractall(dest_dir, filter="data")
+            except TypeError:  # Python < 3.12
+                tar.extractall(dest_dir)
+    except Exception:
+        proc.kill()
+        proc.wait()
+        raise
+    if proc.wait() != 0:
+        sys.exit("failed to extract %d path(s) from %s" % (len(paths), sha))
+
+
+def _merge_rule_delta_file(kcc_repo, script_full, rel_path, target_path):
+    """Applies script_full^ -> script_full changes for rel_path onto target_path without clobbering runner rules."""
+    parent_raw = git_output(kcc_repo, "show", "%s^:%s" % (script_full, rel_path))
+    commit_raw = git_output(kcc_repo, "show", "%s:%s" % (script_full, rel_path))
+    if not commit_raw:
+        return
+    if not os.path.exists(target_path) or not parent_raw:
+        os.makedirs(os.path.dirname(target_path), exist_ok=True)
+        with open(target_path, "w", encoding="utf-8") as f:
+            f.write(commit_raw)
+        return
+
+    runner_raw = _read_text(target_path)
+    if rel_path.endswith(".json"):
+        p_obj = json.loads(parent_raw)
+        c_obj = json.loads(commit_raw)
+        r_obj = json.loads(runner_raw)
+        if isinstance(p_obj, list) and isinstance(c_obj, list) and isinstance(r_obj, list):
+            p_keys = {json.dumps(x, sort_keys=True) for x in p_obj}
+            r_keys = {json.dumps(x, sort_keys=True) for x in r_obj}
+            for item in c_obj:
+                k = json.dumps(item, sort_keys=True)
+                if k not in p_keys and k not in r_keys:
+                    r_obj.append(item)
+            with open(target_path, "w", encoding="utf-8") as f:
+                json.dump(r_obj, f, indent=2)
+                f.write("\n")
+            return
+        if isinstance(p_obj, dict) and isinstance(c_obj, dict) and isinstance(r_obj, dict):
+            for list_key in ("exclusions", "flags", "skips"):
+                if isinstance(c_obj.get(list_key), list):
+                    p_list = p_obj.get(list_key, [])
+                    r_list = r_obj.setdefault(list_key, [])
+                    p_keys = {json.dumps(x, sort_keys=True) for x in p_list}
+                    r_keys = {json.dumps(x, sort_keys=True) for x in r_list}
+                    for item in c_obj[list_key]:
+                        k = json.dumps(item, sort_keys=True)
+                        if k not in p_keys and k not in r_keys:
+                            r_list.append(item)
+            with open(target_path, "w", encoding="utf-8") as f:
+                json.dump(r_obj, f, indent=2)
+                f.write("\n")
+            return
+
+    import tempfile
+    with tempfile.TemporaryDirectory() as td:
+        p_file = os.path.join(td, "parent")
+        c_file = os.path.join(td, "commit")
+        r_file = os.path.join(td, "runner")
+        for fp, content in ((p_file, parent_raw), (c_file, commit_raw), (r_file, runner_raw)):
+            with open(fp, "w", encoding="utf-8") as f:
+                f.write(content)
+        merged = subprocess.run(["git", "merge-file", "--union", "-p", r_file, p_file, c_file],
+                                capture_output=True, text=True)
+        if merged.returncode >= 0:
+            with open(target_path, "w", encoding="utf-8") as f:
+                f.write(merged.stdout)
+
+
+def _ensure_symlink(link_path, target_path):
+    if os.path.lexists(link_path):
+        return
+    os.makedirs(os.path.dirname(link_path), exist_ok=True)
+    os.symlink(target_path, link_path)
+
+
+def _build_tracker_eval_dir(kcc_repo, data_full, script_full, fallback_script_full, temp_dir):
+    supports_gcp_only = _commit_supports_gcp_only(kcc_repo, script_full)
+    runner_sha = script_full if supports_gcp_only else fallback_script_full
+    if not runner_sha:
+        sys.exit("historical script commit %s does not support --gcp-only and has no fallback runner" % script_full)
+    key = "v2-%s-%s-%s" % (data_full[:12], script_full[:12], runner_sha[:12])
+    dest = os.path.join(temp_dir, "tracker-eval", key)
+    if os.path.isdir(dest):
+        return dest
+
+    data_tree, _ = export_kcc_archive(kcc_repo, data_full, temp_dir)
+    if not data_tree:
+        sys.exit("KCC data commit %s not found in %s" % (data_full, kcc_repo))
+
+    tmp = dest + ".partial"
+    shutil.rmtree(tmp, ignore_errors=True)
+    os.makedirs(tmp, exist_ok=True)
+    try:
+        for rel in (APIS_REL, "config", "pkg", "dev/tasks"):
+            src = os.path.join(data_tree, rel)
+            if os.path.exists(src):
+                _ensure_symlink(os.path.join(tmp, rel), src)
+
+        if supports_gcp_only:
+            _extract_commit_paths(kcc_repo, script_full, _git_script_rule_files(kcc_repo, script_full), tmp)
+        else:
+            # Rule-only commit (e.g. a master commit before --gcp-only landed): start from runner_sha's
+            # script+rules and 3-way merge only the rule files modified in script_full.
+            _extract_commit_paths(kcc_repo, runner_sha, _git_script_rule_files(kcc_repo, runner_sha), tmp)
+            changed = git_output(kcc_repo, "diff-tree", "--no-commit-id", "--name-only", "-r", script_full).splitlines()
+            rule_deltas = [p for p in changed if _is_tracker_rule_path(p) and not p.endswith("/calculate_coverage.py")]
+            for rel_path in rule_deltas:
+                _merge_rule_delta_file(kcc_repo, script_full, rel_path, os.path.join(tmp, rel_path))
+
+        os.makedirs(os.path.dirname(dest), exist_ok=True)
+        os.rename(tmp, dest)
+    except Exception:
+        shutil.rmtree(tmp, ignore_errors=True)
+        raise
+    return dest
+
+
+def _evaluate_gcp_at_state(googleapis_repo, full_googleapis_sha, kcc_repo, data_sha, script_sha,
+                           temp_dir, files, pins, fallback_script_full=None):
+    """Returns ({id: rec}, full_data_sha, full_script_sha) for a (data_sha, script_sha) pair."""
+    if data_sha.upper() == "LOCAL":
+        data_dir, data_full = kcc_repo, "LOCAL"
+    else:
+        data_dir, data_full = export_kcc_archive(kcc_repo, data_sha, temp_dir)
+        if not data_dir:
+            sys.exit("KCC data commit %s not found in %s" % (data_sha, kcc_repo))
+
+    if script_sha.upper() == "LOCAL":
+        script_dir = os.path.dirname(os.path.abspath(__file__))
+        kcc_ref = kcc_input_commit(kcc_repo)[0] if data_full == "LOCAL" else data_full
+        classifier = ManageabilityClassifier(
+            files, full_googleapis_sha,
+            os.path.join(temp_dir, "googleapis-" + full_googleapis_sha),
+            data_dir, kcc_ref or "master", script_dir, pins,
+            GitBlobReader(googleapis_repo), gcp_only=True, use_local_rules=True,
+        )
+        gcp_records, _ = scope_gcp_resources(classifier.classify())
+        return {r["id"]: r for r in gcp_records}, data_full, "LOCAL"
+
+    script_full = resolve_commit(kcc_repo, script_sha)
+    if not script_full:
+        sys.exit("KCC script commit %s not found in %s" % (script_sha, kcc_repo))
+    runner_tag = script_full[:12] if _commit_supports_gcp_only(kcc_repo, script_full) else (fallback_script_full or "")[:12]
+    if data_full != "LOCAL":
+        cache_dir = os.path.join(temp_dir, "tracker-cache")
+        os.makedirs(cache_dir, exist_ok=True)
+        cache_path = os.path.join(cache_dir, "v2-%s-%s-%s-%s.json" % (
+            full_googleapis_sha[:12], data_full[:12], script_full[:12], runner_tag))
+        if os.path.exists(cache_path):
+            with open(cache_path, encoding="utf-8") as f:
+                return {r["id"]: r for r in json.load(f)["resources"]}, data_full, script_full
+
+    eval_dir = _build_tracker_eval_dir(kcc_repo, data_full, script_full, fallback_script_full, temp_dir)
+    step_out = os.path.join(temp_dir, "tracker-out-%s-%s" % (data_full[:12], script_full[:12]))
+    shutil.rmtree(step_out, ignore_errors=True)
+    os.makedirs(step_out, exist_ok=True)
+    env = dict(os.environ)
+    env["TMPDIR"] = os.path.dirname(temp_dir)
+    script_path = os.path.join(eval_dir, GREENFIELD_REL, "calculate_coverage.py")
+    cmd = [
+        sys.executable, script_path, full_googleapis_sha, "LOCAL", "1",
+        "--gcp-only", "--googleapis-repo", googleapis_repo, "--output-dir", step_out, "--no-fetch-pins",
+    ]
+    res = subprocess.run(cmd, cwd=eval_dir, env=env, capture_output=True, text=True)
+    if res.returncode != 0:
+        sys.exit("failed evaluating (data=%s, script=%s):\n%s\n%s" % (
+            data_full[:10], script_full[:10], res.stdout[-1500:], res.stderr[-1500:]))
+
+    all_json_path = os.path.join(step_out, "gcp_resources_all.json")
+    with open(all_json_path, encoding="utf-8") as f:
+        payload = json.load(f)
+    if data_full != "LOCAL":
+        shutil.copyfile(all_json_path, cache_path)
+    shutil.rmtree(step_out, ignore_errors=True)
+    return {r["id"]: r for r in payload["resources"]}, data_full, script_full
+
+
+def _git_script_commits_in_range(kcc_repo, rev_range):
+    raw = git_output(
+        kcc_repo, "log", "--reverse", "--format=%H", rev_range, "--",
+        "%s/calculate_coverage.py" % GREENFIELD_REL,
+        "%s/*.json" % GREENFIELD_REL,
+        ND_REL, DEP_REL, SERVICE_PREFIXES_REL,
+    )
+    out = []
+    for sha in raw.splitlines():
+        changed = git_output(kcc_repo, "diff-tree", "--no-commit-id", "--name-only", "-r", sha).splitlines()
+        if any(_is_tracker_rule_path(p) for p in changed):
+            out.append(sha)
+    return out
+
+
+def _discover_historical_script_shas(kcc_repo, baseline_script_full, target_kcc_sha):
+    head = resolve_commit(kcc_repo, "HEAD")
+    is_anc = subprocess.run(
+        ["git", "-C", kcc_repo, "merge-base", "--is-ancestor", baseline_script_full, head],
+        capture_output=True,
+    ).returncode == 0
+    if is_anc:
+        shas = _git_script_commits_in_range(kcc_repo, "%s..%s" % (baseline_script_full, head))
+    else:
+        # Handle rebased baselines (e.g. a557c66637 rebased onto master as f4bf7f3113): include
+        # intermediate master rule commits plus commits after the rebased baseline commit.
+        mb = git_output(kcc_repo, "merge-base", baseline_script_full, head)
+        master_ref = resolve_commit(kcc_repo, "master") or resolve_commit(kcc_repo, "origin/master")
+        master_mb = git_output(kcc_repo, "merge-base", master_ref, head) if master_ref else ""
+        master_commits = _git_script_commits_in_range(kcc_repo, "%s..%s" % (mb, master_mb)) if mb and master_mb else []
+        subj = " ".join(git_output(kcc_repo, "log", "-1", "--format=%s", baseline_script_full).split())
+        rebased_base = ""
+        if mb:
+            for c in git_output(kcc_repo, "log", "--reverse", "--format=%H\t%s", "%s..%s" % (mb, head)).splitlines():
+                h, s = c.split("\t", 1)
+                if " ".join(s.split()) == subj:
+                    rebased_base = h
+                    break
+        branch_start = rebased_base or mb or head
+        branch_commits = _git_script_commits_in_range(kcc_repo, "%s..%s" % (branch_start, head))
+        seen = set()
+        shas = []
+        for s in master_commits + branch_commits:
+            if s not in seen:
+                seen.add(s)
+                shas.append(s)
+
+    if target_kcc_sha.upper() == "LOCAL":
+        shas.append("LOCAL")
+    return shas
+
+
+def _parse_historical_script_shas(kcc_repo, raw_arg, baseline_script_full, target_kcc_sha):
+    if raw_arg is None or raw_arg.strip().lower() == "auto":
+        return _discover_historical_script_shas(kcc_repo, baseline_script_full, target_kcc_sha)
+    tokens = [t.strip() for t in re.split(r"[,\s]+", raw_arg.strip()) if t.strip()]
+    out = []
+    for tok in tokens:
+        if tok.upper() == "LOCAL":
+            out.append("LOCAL")
+        else:
+            full = resolve_commit(kcc_repo, tok)
+            if not full:
+                sys.exit("historical script commit %s not found in %s" % (tok, kcc_repo))
+            out.append(full)
+    if target_kcc_sha.upper() == "LOCAL" and (not out or out[-1] != "LOCAL"):
+        out.append("LOCAL")
+    return out
+
+
+def _collect_release_dates_between(kcc_repo, from_data_sha, target_kcc_sha):
+    """Returns (blocked_removed_dates, crd_added_dates, static_added_dates) keyed by lowercase kind / CRD basename."""
+    is_local = target_kcc_sha.upper() == "LOCAL"
+    after_ref = resolve_commit(kcc_repo, "HEAD") if is_local else resolve_commit(kcc_repo, target_kcc_sha)
+    blocked_removed = {}
+    crd_added = {}
+    static_added = {}
+    if from_data_sha.upper() != "LOCAL":
+        rev_range = "%s..%s" % (from_data_sha, after_ref)
+        raw_bundle = git_output(
+            kcc_repo, "log", "--first-parent", "-m", "--reverse", "-p", "--format=COMMIT:%H|%as|%s",
+            rev_range, "--", BUILD_RELEASE_BUNDLE_REL,
+        )
+        cur_date = ""
+        in_blocked = False
+        added_in_hunk = set()
+        removed_in_hunk = []
+        for ln in raw_bundle.splitlines():
+            if ln.startswith("COMMIT:"):
+                for k in removed_in_hunk:
+                    if k not in added_in_hunk:
+                        blocked_removed[k] = cur_date
+                added_in_hunk, removed_in_hunk = set(), []
+                cur_date = ln.split("|", 2)[1]
+                in_blocked = False
+            elif ln.startswith("@@"):
+                in_blocked = "BLOCKED_KINDS" in ln
+            elif ln.startswith("+++") or ln.startswith("---"):
+                continue
+            elif ln.startswith(" ") or ln.startswith("+") or ln.startswith("-"):
+                body = ln[1:]
+                if "BLOCKED_KINDS=(" in body:
+                    in_blocked = True
+                    continue
+                if in_blocked and body.strip() == ")":
+                    in_blocked = False
+                    continue
+                if not in_blocked:
+                    continue
+                val = body.split("#")[0].strip().strip('"').strip("'").lower()
+                if not val:
+                    continue
+                if ln.startswith("-"):
+                    removed_in_hunk.append(val)
+                elif ln.startswith("+"):
+                    added_in_hunk.add(val)
+        for k in removed_in_hunk:
+            if k not in added_in_hunk:
+                blocked_removed[k] = cur_date
+
+        raw_crds = git_output(
+            kcc_repo, "log", "--first-parent", "-m", "--reverse", "--diff-filter=A", "--name-only",
+            "--format=COMMIT:%H|%as|%s", rev_range, "--", CRD_REL,
+        )
+        cur_date = ""
+        for ln in raw_crds.splitlines():
+            if ln.startswith("COMMIT:"):
+                cur_date = ln.split("|", 2)[1]
+            elif ln.strip():
+                crd_added.setdefault(os.path.basename(ln.strip()), cur_date)
+
+        raw_static = git_output(
+            kcc_repo, "log", "--first-parent", "-m", "--reverse", "-p", "--format=COMMIT:%H|%as|%s",
+            rev_range, "--", STATIC_CONFIG_REL,
+        )
+        cur_date = ""
+        for ln in raw_static.splitlines():
+            if ln.startswith("COMMIT:"):
+                cur_date = ln.split("|", 2)[1]
+            elif ln.startswith("+") and not ln.startswith("+++"):
+                m = re.search(r'Kind:\s*"([A-Za-z0-9]+)"', ln)
+                if m:
+                    static_added.setdefault(m.group(1).lower(), cur_date)
+
+    if is_local:
+        today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        diff_bundle = git_output(kcc_repo, "diff", "HEAD", "--", BUILD_RELEASE_BUNDLE_REL)
+        in_b = False
+        for ln in diff_bundle.splitlines():
+            if ln.startswith("@@"):
+                in_b = "BLOCKED_KINDS" in ln
+            elif ln.startswith("-") and not ln.startswith("---") and in_b:
+                val = ln[1:].split("#")[0].strip().strip('"').strip("'").lower()
+                if val:
+                    blocked_removed[val] = today
+        untracked = git_output(kcc_repo, "ls-files", "--others", "--exclude-standard", "--", CRD_REL).splitlines()
+        for p in untracked:
+            crd_added.setdefault(os.path.basename(p.strip()), today)
+        diff_static = git_output(kcc_repo, "diff", "HEAD", "--", STATIC_CONFIG_REL)
+        for ln in diff_static.splitlines():
+            if ln.startswith("+") and not ln.startswith("+++"):
+                m = re.search(r'Kind:\s*"([A-Za-z0-9]+)"', ln)
+                if m:
+                    static_added[m.group(1).lower()] = today
+
+    return blocked_removed, crd_added, static_added
+
+
+def _release_date_for_record(rec, release_maps, fallback_kind=""):
+    if rec.get("decision") in (DECISION_IN_SCOPE_TIER_1, DECISION_IN_SCOPE_TIER_2, DECISION_DROPPED):
+        return "N/A"
+    blocked_removed, crd_added, static_added = release_maps
+    candidates = []
+    if rec.get("kind"):
+        candidates.append(rec["kind"])
+    for item in rec.get("kcc_kinds", "").split(";"):
+        k = item.split("(")[0].strip()
+        if k:
+            candidates.append(k)
+    if fallback_kind:
+        candidates.append(fallback_kind)
+    for k in candidates:
+        if k.lower() in blocked_removed:
+            return blocked_removed[k.lower()]
+    for k in candidates:
+        if k.lower() in static_added:
+            return static_added[k.lower()]
+    kcc_link = rec.get("kcc_link", "")
+    if kcc_link:
+        base = kcc_link.rsplit("/", 1)[-1]
+        if base in crd_added:
+            return crd_added[base]
+    return "N/A"
+
+
+def _apply_tracker_step(tracked, step_map, prev_step_map, step_date, step_subj, default_old_cat="dropped"):
+    """Updates tracked rows for one evaluation step and promotes any newly baseline-eligible rows."""
+    for rid, row in tracked.items():
+        rec = step_map.get(rid)
+        if not rec:
+            new_cat = "non-resource"
+            if new_cat != row["category"]:
+                detail = SYNTH_SKIP_TYPES.get(row["resource_type"], step_subj or "")
+                reason = "%s is not a valid GCP resource" % row["kind"]
+                if detail:
+                    reason = "%s (%s)" % (reason, detail.rstrip("."))
+                entry = _format_tracker_change(step_date, row["category"], new_cat, reason)
+                row["change log"] = "%s\n%s" % (row["change log"], entry) if row["change log"] else entry
+                row["category"] = new_cat
+            continue
+        new_cat = _tracker_category(rec)
+        if new_cat != row["category"]:
+            reason = _tracker_change_reason(rec, new_cat, step_subj)
+            entry = _format_tracker_change(step_date, row["category"], new_cat, reason)
+            row["change log"] = "%s\n%s" % (row["change log"], entry) if row["change log"] else entry
+            row["category"] = new_cat
+
+    for rid, rec in sorted(step_map.items()):
+        if rid not in tracked and rec["decision"] in TRACKER_BASELINE_DECISIONS:
+            old_rec = prev_step_map.get(rid) if prev_step_map else None
+            if old_rec and old_rec["decision"] not in TRACKER_BASELINE_DECISIONS:
+                continue
+            old_cat = _tracker_category(old_rec) if old_rec else default_old_cat
+            new_cat = _tracker_category(rec)
+            reason = _tracker_change_reason(rec, new_cat, step_subj)
+            tracked[rid] = {
+                "id": rid,
+                "resource_type": rec["resource_type"],
+                "service": rec["service"],
+                "kind": rec["kind"],
+                "category": new_cat,
+                "released date": "N/A",
+                "change log": _format_tracker_change(step_date, old_cat, new_cat, reason),
+                "_baseline_kind": old_rec["kind"] if old_rec else rec["kind"],
+            }
+
+
+def _load_existing_tracker(kcc_repo, out_dir):
+    script_dir = os.path.dirname(os.path.abspath(__file__))
+    local_json = os.path.join(out_dir, "gcp_resources_tracker.json")
+    if os.path.realpath(out_dir) != os.path.realpath(script_dir) and os.path.exists(local_json):
+        with open(local_json, encoding="utf-8") as f:
+            return json.load(f), local_json
+    head_raw = git_output(kcc_repo, "show", "HEAD:%s/gcp_resources_tracker.json" % GREENFIELD_REL)
+    if head_raw:
+        return json.loads(head_raw), "HEAD"
+    if os.path.exists(local_json):
+        with open(local_json, encoding="utf-8") as f:
+            return json.load(f), local_json
+    return None, None
+
+
+def run_tracker(googleapis_sha, proto_root, googleapis_repo, kcc_repo, kcc_dir, kcc_sha, temp_dir, out_dir,
+                baseline_data_sha=None, baseline_script_sha=None, historical_script_shas=None, fetch_pins=True):
+    """Generates or updates gcp_resources_tracker.{csv,json} tracking cohort categorization and releases."""
+    full_googleapis_sha = resolve_commit(googleapis_repo, googleapis_sha) or googleapis_sha
+    pb = compile_descriptor_set(proto_root, os.path.join(temp_dir, "googleapis-%s.pb" % full_googleapis_sha))
+    files = decode_descriptor_set(pb)
+
+    pins = []
+    for sha, users in collect_googleapis_pins(kcc_dir):
+        if fetch_pins and not resolve_commit(googleapis_repo, sha):
+            run_shell("git fetch --depth 1 origin %s" % sha, cwd=googleapis_repo)
+        pin_root, pin_full = export_googleapis_protos(googleapis_repo, sha, temp_dir)
+        if not pin_root:
+            continue
+        pin_pb = compile_descriptor_set(pin_root, os.path.join(temp_dir, "googleapis-%s.pb" % pin_full))
+        names = {m["full"]: fd["name"] for fd in decode_descriptor_set(pin_pb) for m in fd["messages"]}
+        when = git_output(googleapis_repo, "log", "-1", "--format=%ct", sha) or "0"
+        pins.append((sha, users, names, int(when)))
+    if pins and "global (apis/git.versions)" in pins[0][1]:
+        ordered = [pins[0]] + sorted(pins[1:], key=lambda p: (p[3], p[0]))
+    else:
+        ordered = sorted(pins, key=lambda p: (p[3], p[0]))
+    pins = [(sha, users, names) for sha, users, names, _ in ordered]
+
+    target_script_sha = "LOCAL" if kcc_sha.upper() == "LOCAL" else resolve_commit(kcc_repo, kcc_sha)
+    if not target_script_sha:
+        sys.exit("KCC commit %s not found in %s" % (kcc_sha, kcc_repo))
+
+    if baseline_data_sha:
+        base_data_full = resolve_commit(kcc_repo, baseline_data_sha)
+        if not base_data_full:
+            sys.exit("baseline data commit %s not found in %s" % (baseline_data_sha, kcc_repo))
+        base_script_input = baseline_script_sha or baseline_data_sha
+        base_script_full = resolve_commit(kcc_repo, base_script_input)
+        if not base_script_full:
+            sys.exit("baseline script commit %s not found in %s" % (base_script_input, kcc_repo))
+
+        hist_shas = _parse_historical_script_shas(kcc_repo, historical_script_shas, base_script_full, kcc_sha)
+        base_map, _, _ = _evaluate_gcp_at_state(
+            googleapis_repo, full_googleapis_sha, kcc_repo, base_data_full, base_script_full,
+            temp_dir, files, pins,
+        )
+
+        tracked = {}
+        for rid, rec in sorted(base_map.items()):
+            if rec["decision"] in TRACKER_BASELINE_DECISIONS:
+                tracked[rid] = {
+                    "id": rid,
+                    "resource_type": rec["resource_type"],
+                    "service": rec["service"],
+                    "kind": rec["kind"],
+                    "category": _tracker_category(rec),
+                    "released date": "N/A",
+                    "change log": "",
+                    "_baseline_kind": rec["kind"],
+                }
+
+        prev_step_map = base_map
+        fallback_runner = base_script_full if _commit_supports_gcp_only(kcc_repo, base_script_full) else None
+        replayed_shas = []
+        for s_sha in hist_shas:
+            step_map, _, resolved_s = _evaluate_gcp_at_state(
+                googleapis_repo, full_googleapis_sha, kcc_repo, base_data_full, s_sha,
+                temp_dir, files, pins, fallback_script_full=fallback_runner,
+            )
+            if resolved_s != "LOCAL" and _commit_supports_gcp_only(kcc_repo, resolved_s):
+                fallback_runner = resolved_s
+            _, step_date, step_subj = _tracker_commit_info(kcc_repo, resolved_s)
+            replayed_shas.append(resolved_s)
+            _apply_tracker_step(tracked, step_map, prev_step_map, step_date, step_subj, default_old_cat="untracked")
+            prev_step_map = step_map
+
+        target_map, target_data_full, target_script_resolved = _evaluate_gcp_at_state(
+            googleapis_repo, full_googleapis_sha, kcc_repo, kcc_sha, target_script_sha,
+            temp_dir, files, pins,
+        )
+        blocked_removed, crd_added, static_added = _collect_release_dates_between(kcc_repo, base_data_full, kcc_sha)
+        release_maps = (blocked_removed, crd_added, static_added)
+        prev_data_ref = base_data_full
+        prev_non_res = []
+    else:
+        prev_doc, prev_src = _load_existing_tracker(kcc_repo, out_dir)
+        if not prev_doc:
+            sys.exit("no existing gcp_resources_tracker.json found in HEAD or %s; pass --baseline-data-sha" % out_dir)
+        prev_meta = prev_doc["meta"]
+        base_data_full = prev_meta["baseline_data_sha"]
+        base_script_full = prev_meta["baseline_script_sha"]
+        replayed_shas = list(prev_meta.get("historical_script_shas", []))
+        prev_non_res = list(prev_meta.get("non_resource_drops", prev_meta.get("pruned_non_resources", [])))
+        prev_data_ref = prev_meta.get("data_sha") or base_data_full
+        if prev_data_ref.upper() == "LOCAL":
+            prev_data_ref = resolve_commit(kcc_repo, "HEAD") if prev_src == "HEAD" else base_data_full
+
+        if target_script_sha != "LOCAL":
+            replayed_shas.append(target_script_sha)
+
+        base_latest_map, _, _ = _evaluate_gcp_at_state(
+            googleapis_repo, full_googleapis_sha, kcc_repo, base_data_full, target_script_sha,
+            temp_dir, files, pins,
+        )
+        target_map, target_data_full, target_script_resolved = _evaluate_gcp_at_state(
+            googleapis_repo, full_googleapis_sha, kcc_repo, kcc_sha, target_script_sha,
+            temp_dir, files, pins,
+        )
+        _, step_date, step_subj = _tracker_commit_info(kcc_repo, target_script_resolved)
+        release_maps = _collect_release_dates_between(kcc_repo, prev_data_ref, kcc_sha)
+
+        tracked = {}
+        for prev_row in prev_doc["resources"]:
+            rid = prev_row.get("id") or prev_row["resource_type"]
+            tracked[rid] = dict(prev_row, id=rid, _baseline_kind=prev_row["kind"])
+        _apply_tracker_step(tracked, base_latest_map, None, step_date, step_subj, default_old_cat="dropped")
+
+    final_resources = []
+    non_resource_drops = []
+    all_release_maps = None
+    for rid, row in sorted(tracked.items()):
+        t_rec = target_map.get(rid)
+        if not t_rec:
+            non_resource_drops.append(rid)
+            final_resources.append({
+                "id": rid,
+                "resource_type": row["resource_type"],
+                "service": row["service"],
+                "kind": row["kind"],
+                "category": row["category"],
+                "released date": "N/A",
+                "change log": row["change log"],
+            })
+            continue
+        rel_date = row.get("released date", "N/A")
+        if t_rec["decision"] in (DECISION_IN_SCOPE_TIER_1, DECISION_IN_SCOPE_TIER_2, DECISION_DROPPED):
+            rel_date = "N/A"
+        elif rel_date == "N/A":
+            rel_date = _release_date_for_record(t_rec, release_maps, row.get("_baseline_kind", ""))
+            if rel_date == "N/A" and prev_data_ref != base_data_full:
+                if all_release_maps is None:
+                    all_release_maps = _collect_release_dates_between(kcc_repo, base_data_full, kcc_sha)
+                rel_date = _release_date_for_record(t_rec, all_release_maps, row.get("_baseline_kind", ""))
+        final_resources.append({
+            "id": rid,
+            "resource_type": t_rec["resource_type"],
+            "service": t_rec["service"],
+            "kind": t_rec["kind"],
+            "category": row["category"],
+            "released date": rel_date,
+            "change log": row["change log"],
+        })
+
+    final_resources.sort(key=lambda r: (r["service"], r["kind"], r["resource_type"]))
+    csv_rows = [{col: r[col] for col in GCP_TRACKER_COLUMNS} for r in final_resources]
+
+    os.makedirs(out_dir, exist_ok=True)
+    csv_path = os.path.join(out_dir, "gcp_resources_tracker.csv")
+    json_path = os.path.join(out_dir, "gcp_resources_tracker.json")
+    _write_csv(csv_path, GCP_TRACKER_COLUMNS, csv_rows)
+
+    all_non_resource_drops = list(dict.fromkeys(prev_non_res + non_resource_drops))
+    tracker_meta = {
+        "schema_version": 1,
+        "googleapis_sha": full_googleapis_sha,
+        "baseline_data_sha": base_data_full,
+        "baseline_script_sha": base_script_full,
+        "historical_script_shas": replayed_shas,
+        "data_sha": target_data_full,
+        "script_sha": target_script_resolved,
+        "count": len(final_resources),
+        "non_resource_drops": all_non_resource_drops,
+        "by_category": dict(sorted(Counter(r["category"] for r in final_resources).items())),
+        "released_count": sum(1 for r in final_resources if r["released date"] != "N/A"),
+    }
+    _write_json(json_path, {"meta": tracker_meta, "resources": final_resources})
+    return csv_path, json_path, tracker_meta
+
+
 def _print_decision_matrices(sections):
     """Prints one or more (title, rows) decision x KCC-status tables using a shared column width."""
     width = max(len(d) for d in DECISION_ORDER)
@@ -3167,6 +3869,15 @@ def main():
                              "googleapis (excludes Other Google APIs, KCC-only rows, and dirty duplicate declarations) "
                              "and write gcp_resources_all.{json,csv} and compact gcp_resources_unsupported.{csv,json} "
                              "without touching manageability_list.{json,csv}")
+    parser.add_argument("--tracker", action="store_true",
+                        help="generate or update gcp_resources_tracker.{csv,json} tracking cohort categorization, "
+                             "release dates, and historical script change logs")
+    parser.add_argument("--baseline-data-sha",
+                        help="baseline KCC data SHA whose unsupported (Tier 1/Tier 2) resources seed --tracker")
+    parser.add_argument("--baseline-script-sha",
+                        help="baseline KCC script+rules SHA paired with --baseline-data-sha (defaults to --baseline-data-sha)")
+    parser.add_argument("--historical-script-shas",
+                        help="comma/space-separated historical script+rules SHAs (or 'auto') to replay for --tracker")
     parser.add_argument("--googleapis-repo",
                         help="use this local googleapis git clone (e.g. .build/third_party/googleapis) instead of "
                              "cloning; protos are exported with `git archive`, so its checkout is not modified")
@@ -3196,11 +3907,11 @@ def main():
         prepare_repo("https://github.com/googleapis/googleapis.git", googleapis_dir, args.googleapis_sha)
         googleapis_repo = googleapis_dir
 
+    kcc_repo = os.path.abspath(args.kcc_repo or ".")
     kcc_sha_for_meta = args.kcc_sha
     if args.kcc_sha.upper() == "LOCAL":
         kcc_dir = "."
     elif args.kcc_repo:
-        kcc_repo = os.path.abspath(args.kcc_repo)
         kcc_dir, kcc_full = export_kcc_archive(kcc_repo, args.kcc_sha, temp_dir)
         if not kcc_dir:
             sys.exit("KCC commit %s not found in %s (git fetch it first)" % (args.kcc_sha, kcc_repo))
@@ -3208,15 +3919,27 @@ def main():
     else:
         kcc_dir = os.path.join(temp_dir, "kcc")
         prepare_repo("https://github.com/GoogleCloudPlatform/k8s-config-connector.git", kcc_dir, args.kcc_sha)
+        kcc_repo = kcc_dir
 
-    if args.manageability or args.googleapis or args.gcp_only:
+    if args.manageability or args.googleapis or args.gcp_only or args.tracker:
         out_dir = args.output_dir or os.path.dirname(os.path.abspath(__file__))
-        run_manageability(args.googleapis_sha, googleapis_dir, googleapis_repo, kcc_dir, kcc_sha_for_meta, temp_dir,
-                          out_dir, args.k, fetch_pins=not args.no_fetch_pins,
-                          write_manageability=args.manageability,
-                          write_googleapis=args.googleapis,
-                          write_gcp_only=args.gcp_only,
-                          use_local_rules=args.use_local_rules)
+        if args.manageability or args.googleapis or args.gcp_only:
+            run_manageability(args.googleapis_sha, googleapis_dir, googleapis_repo, kcc_dir, kcc_sha_for_meta, temp_dir,
+                              out_dir, args.k, fetch_pins=not args.no_fetch_pins,
+                              write_manageability=args.manageability,
+                              write_googleapis=args.googleapis,
+                              write_gcp_only=args.gcp_only,
+                              use_local_rules=args.use_local_rules)
+        if args.tracker:
+            csv_path, json_path, t_meta = run_tracker(
+                args.googleapis_sha, googleapis_dir, googleapis_repo, kcc_repo, kcc_dir, kcc_sha_for_meta,
+                temp_dir, out_dir, baseline_data_sha=args.baseline_data_sha,
+                baseline_script_sha=args.baseline_script_sha,
+                historical_script_shas=args.historical_script_shas,
+                fetch_pins=not args.no_fetch_pins,
+            )
+            print("\n[SAVED] Tracker written to %s and %s (%d resources, %d released)" % (
+                csv_path, json_path, t_meta["count"], t_meta["released_count"]))
         if not (args.update_gap or args.resources_list):
             return
 
