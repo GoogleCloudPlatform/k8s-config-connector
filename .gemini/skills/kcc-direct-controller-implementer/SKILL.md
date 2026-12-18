@@ -83,7 +83,13 @@ This skill guides the implementation of the controller, mappers, and fuzzer for 
     - **Reconciling Empty or Incomplete LRO Responses**: Many GCP APIs (such as Dataproc's `UpdateCluster` LRO) return an empty response (`google.protobuf.Empty`), or do not fully populate read-only status fields (such as state, metrics, or instance names) during resource creation. If you map status directly from such incomplete/empty LRO responses, you will inadvertently clear status fields in Kubernetes.
       * **Rule**: Always perform a GET operation (`Get<Resource>`) immediately after a Create or Update LRO successfully completes to fetch the fully-populated resource before calling `updateStatus`.
     - **Propagating KRM Metadata Labels**: Metadata labels (such as `managed-by-cnrm: true` or custom user-supplied labels) must be explicitly mapped and propagated on both `Create` and `Update` operations so they are correctly synchronized to GCP.
-    - **Structured Reporting & updateStatus**: In the `Update` method, use `diffs.HasDiff()` to report exact diffs back to the user via `structuredreporting.ReportDiff`. Always call a helper `updateStatus` function to update the Kube status at the end of both `Create` and `Update` reconciliation paths:
+    - **Structured Reporting & updateStatus**: In the `Update` method, use `diffs.HasDiff()` to report exact diffs back to the user via `structuredreporting.ReportDiff`. Always call a helper `updateStatus` function to update the Kube status at the end of both `Create` and `Update` reconciliation paths.
+      * **CRITICAL - Mandatory `status.externalRef` on Every Create and Update Success Path**:
+        Any direct controller whose CRD has `status.externalRef` **must** set `status.ExternalRef` on every success path:
+        1. In `Create()`, after resource creation.
+        2. In `Update()`, after mutating update RPCs.
+        3. In `Update()`, on **no-diff / no-op** paths (`len(paths) == 0` or `!diffs.HasDiff()`) — do NOT return early with `return nil` without updating status! Acquired or pre-existing resources reconcile through `Update()` and depend on this to populate `status.externalRef`.
+        Set `status.ExternalRef = direct.LazyPtr(a.id.String())` (or the server-assigned GCP resource name). Moving status population into a shared `updateStatus` helper called by both `Create` and all branches of `Update` ensures consistency:
       ```go
       func (a *MyResourceAdapter) updateStatus(ctx context.Context, op directbase.Operation, latest *pb.MyResource) error {
           mapCtx := &direct.MapContext{}
@@ -91,6 +97,7 @@ This skill guides the implementation of the controller, mappers, and fuzzer for 
           if mapCtx.Err() != nil {
               return mapCtx.Err()
           }
+          status.ExternalRef = direct.LazyPtr(a.id.String())
           return op.UpdateStatus(ctx, status, nil)
       }
       ```

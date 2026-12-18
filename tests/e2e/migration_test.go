@@ -307,6 +307,7 @@ func runMigrationScenario(ctx context.Context, t *testing.T, fixture resourcefix
 
 	// Wait for direct controller to reconcile it
 	waitForReconciliationAfterPatch(h, primaryResource, prePatchRVPhase3)
+	AssertDirectStatusExternalRef(t, h.GetClient(), primaryResource)
 
 	// Verify HTTP events during Phase 3 (Direct take over)
 	eventsPhase3 := h.Events.GetHTTPEvents()[len(eventsPhase1)+len(eventsPhase2):]
@@ -362,6 +363,7 @@ func runMigrationScenario(ctx context.Context, t *testing.T, fixture resourcefix
 
 	// Wait for Direct controller to re-reconcile it
 	waitForReconciliationAfterPatch(h, primaryResource, prePatchRVPhase4)
+	AssertDirectStatusExternalRef(t, h.GetClient(), primaryResource)
 
 	// Verify HTTP events during Phase 4 (Direct re-reconciliation)
 	eventsPhase4 := h.Events.GetHTTPEvents()[len(eventsPhase1)+len(eventsPhase2)+len(eventsPhase3):]

@@ -31,9 +31,10 @@ Use this review guide when reviewing a **Greenfield Step 2** PR for `<Kind>`. En
 4.  **Declared-Spec-Only Diffing (`common.CompareGreenfieldSpec` / `common.CompareGreenfieldSpecAndLabels`)**:
     *   **Strict Rule:** Verify `Update` uses `common.CompareGreenfieldSpec(ctx, a.desired, actual, krm.<Kind>Spec_FromProto)` (or `common.CompareGreenfieldSpecAndLabels(..., a.labels)` when reconciling top-level proto `labels` via `metadata.labels` — never `common.CompareProtoMessage` or `common.CompareBrownfieldSpec`).
     *   Verify `structuredreporting.ReportDiff(ctx, report)` is called when `len(paths) != 0` before sending the `Update<Resource>Request`.
-5.  **LRO Waiting, Post-LRO `Get<Resource>`, & Mandatory `setStatus`**:
+5.  **LRO Waiting, Post-LRO `Get<Resource>`, & Mandatory `setStatus` with `ExternalRef`**:
     *   Verify `Create`, `Update`, and `Delete` wait on any returned LRO (`op.Wait(ctx)`).
-    *   Verify `setStatus(u, resolved)` is called at the end of `Create` and on **all** `Update` paths (both when `len(paths) == 0` and after an update RPC completes, or unconditionally on immutable resources without an `Update*` RPC).
+    *   Verify `setStatus(u, resolved)` is called at the end of `Create` and on **all** `Update` paths (both when `len(paths) == 0` / no-diff and after an update RPC completes, or unconditionally on immutable resources without an `Update*` RPC).
+    *   Verify `setStatus` writes `status.ExternalRef = direct.LazyPtr(a.id.String())` (or the server-assigned ID) on every path, ensuring `status.externalRef` is never missing.
 
 ## 3. Round-Trip Fuzzer (`<kind_lower>_fuzzer.generated.go`)
 *   Verify `pkg/controller/direct/<service>/<kind_lower>_fuzzer.generated.go` is present, registers the fuzzer in `init()`, and passes `FOCUS=<Kind> go test ./pkg/fuzztesting/fuzztests -run TestFocusedMappers` and `dev/ci/presubmits/fuzz-roundtrippers`.
