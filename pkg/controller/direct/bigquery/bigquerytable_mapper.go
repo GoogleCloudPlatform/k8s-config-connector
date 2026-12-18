@@ -468,7 +468,7 @@ func BigtableColumnFamily_FromProto(mapCtx *direct.MapContext, in *pb.BigtableCo
 	out.Encoding = direct.LazyPtr(in.Encoding)
 	out.Columns = direct.Slice_FromProto(mapCtx, in.Columns, BigtableColumn_FromProto)
 	out.OnlyReadLatest = direct.LazyPtr(in.OnlyReadLatest)
-	out.ProtoConfig = BigtableProtoConfig_FromProto(mapCtx, in.ProtoConfig)
+	// MISSING: ProtoConfig
 	return out
 }
 
@@ -485,7 +485,7 @@ func BigtableColumnFamily_ToProto(mapCtx *direct.MapContext, in *krmv1beta1.Bigt
 		out.OnlyReadLatest = *in.OnlyReadLatest
 		out.ForceSendFields = append(out.ForceSendFields, "OnlyReadLatest")
 	}
-	out.ProtoConfig = BigtableProtoConfig_ToProto(mapCtx, in.ProtoConfig)
+	// MISSING: ProtoConfig
 	return out
 }
 
@@ -500,7 +500,7 @@ func BigtableColumn_FromProto(mapCtx *direct.MapContext, in *pb.BigtableColumn) 
 	out.Type = direct.LazyPtr(in.Type)
 	out.Encoding = direct.LazyPtr(in.Encoding)
 	out.OnlyReadLatest = direct.LazyPtr(in.OnlyReadLatest)
-	out.ProtoConfig = BigtableProtoConfig_FromProto(mapCtx, in.ProtoConfig)
+	// MISSING: ProtoConfig
 	return out
 }
 
@@ -524,27 +524,7 @@ func BigtableColumn_ToProto(mapCtx *direct.MapContext, in *krmv1beta1.BigtableCo
 		out.OnlyReadLatest = *in.OnlyReadLatest
 		out.ForceSendFields = append(out.ForceSendFields, "OnlyReadLatest")
 	}
-	out.ProtoConfig = BigtableProtoConfig_ToProto(mapCtx, in.ProtoConfig)
-	return out
-}
-
-func BigtableProtoConfig_FromProto(mapCtx *direct.MapContext, in *pb.BigtableProtoConfig) *krmv1beta1.BigtableProtoConfig {
-	if in == nil {
-		return nil
-	}
-	out := &krmv1beta1.BigtableProtoConfig{}
-	out.SchemaBundleID = direct.LazyPtr(in.SchemaBundleId)
-	out.ProtoMessageName = direct.LazyPtr(in.ProtoMessageName)
-	return out
-}
-
-func BigtableProtoConfig_ToProto(mapCtx *direct.MapContext, in *krmv1beta1.BigtableProtoConfig) *pb.BigtableProtoConfig {
-	if in == nil {
-		return nil
-	}
-	out := &pb.BigtableProtoConfig{}
-	out.SchemaBundleId = direct.ValueOf(in.SchemaBundleID)
-	out.ProtoMessageName = direct.ValueOf(in.ProtoMessageName)
+	// MISSING: ProtoConfig
 	return out
 }
 

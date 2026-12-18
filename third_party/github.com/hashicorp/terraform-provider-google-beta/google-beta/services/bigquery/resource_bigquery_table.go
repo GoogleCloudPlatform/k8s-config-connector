@@ -798,26 +798,6 @@ func ResourceBigQueryTable() *schema.Resource {
 																Optional:    true,
 																Description: `If this is set, only the latest version of value in this column are exposed.`,
 															},
-															"proto_config": {
-																Type:        schema.TypeList,
-																Optional:    true,
-																MaxItems:    1,
-																Description: `Protobuf-specific configurations, only takes effect when the encoding is PROTO_BINARY.`,
-																Elem: &schema.Resource{
-																	Schema: map[string]*schema.Schema{
-																		"proto_message_name": {
-																			Type:        schema.TypeString,
-																			Optional:    true,
-																			Description: `The fully qualified proto message name of the protobuf.`,
-																		},
-																		"schema_bundle_id": {
-																			Type:        schema.TypeString,
-																			Optional:    true,
-																			Description: `The ID of the Bigtable SchemaBundle resource associated with this protobuf.`,
-																		},
-																	},
-																},
-															},
 														},
 													},
 												},
@@ -840,26 +820,6 @@ func ResourceBigQueryTable() *schema.Resource {
 													Type:        schema.TypeBool,
 													Optional:    true,
 													Description: `If this is set only the latest version of value are exposed for all columns in this column family.`,
-												},
-												"proto_config": {
-													Type:        schema.TypeList,
-													Optional:    true,
-													MaxItems:    1,
-													Description: `Protobuf-specific configurations, only takes effect when the encoding is PROTO_BINARY.`,
-													Elem: &schema.Resource{
-														Schema: map[string]*schema.Schema{
-															"proto_message_name": {
-																Type:        schema.TypeString,
-																Optional:    true,
-																Description: `The fully qualified proto message name of the protobuf.`,
-															},
-															"schema_bundle_id": {
-																Type:        schema.TypeString,
-																Optional:    true,
-																Description: `The ID of the Bigtable SchemaBundle resource associated with this protobuf.`,
-															},
-														},
-													},
 												},
 											},
 										},
@@ -2237,10 +2197,6 @@ func expandBigtableColumnFamily(configured interface{}) *bigquery.BigtableColumn
 		cf.ForceSendFields = append(cf.ForceSendFields, "OnlyReadLatest")
 	}
 
-	if v, ok := raw["proto_config"]; ok {
-		cf.ProtoConfig = expandBigtableProtoConfig(v)
-	}
-
 	return cf
 }
 
@@ -2279,43 +2235,7 @@ func expandBigtableColumn(configured interface{}) *bigquery.BigtableColumn {
 		c.ForceSendFields = append(c.ForceSendFields, "OnlyReadLatest")
 	}
 
-	if v, ok := raw["proto_config"]; ok {
-		c.ProtoConfig = expandBigtableProtoConfig(v)
-	}
-
 	return c
-}
-
-func expandBigtableProtoConfig(configured interface{}) *bigquery.BigtableProtoConfig {
-	if configured == nil {
-		return nil
-	}
-	var raw map[string]interface{}
-	switch v := configured.(type) {
-	case []interface{}:
-		if len(v) == 0 || v[0] == nil {
-			return nil
-		}
-		raw = v[0].(map[string]interface{})
-	case map[string]interface{}:
-		raw = v
-	default:
-		return nil
-	}
-	if len(raw) == 0 {
-		return nil
-	}
-	pc := &bigquery.BigtableProtoConfig{}
-	if v, ok := raw["proto_message_name"]; ok && v.(string) != "" {
-		pc.ProtoMessageName = v.(string)
-	}
-	if v, ok := raw["schema_bundle_id"]; ok && v.(string) != "" {
-		pc.SchemaBundleId = v.(string)
-	}
-	if pc.ProtoMessageName == "" && pc.SchemaBundleId == "" {
-		return nil
-	}
-	return pc
 }
 
 func flattenBigtableOptions(opts *bigquery.BigtableOptions) []map[string]interface{} {
@@ -2373,9 +2293,6 @@ func flattenBigtableColumnFamilies(families []*bigquery.BigtableColumnFamily) []
 		if item.OnlyReadLatest {
 			result["only_read_latest"] = item.OnlyReadLatest
 		}
-		if pc := flattenBigtableProtoConfig(item.ProtoConfig); len(pc) > 0 {
-			result["proto_config"] = pc
-		}
 		results = append(results, result)
 	}
 
@@ -2411,30 +2328,10 @@ func flattenBigtableColumns(columns []*bigquery.BigtableColumn) []map[string]int
 		if item.OnlyReadLatest {
 			result["only_read_latest"] = item.OnlyReadLatest
 		}
-		if pc := flattenBigtableProtoConfig(item.ProtoConfig); len(pc) > 0 {
-			result["proto_config"] = pc
-		}
 		results = append(results, result)
 	}
 
 	return results
-}
-
-func flattenBigtableProtoConfig(pc *bigquery.BigtableProtoConfig) []map[string]interface{} {
-	if pc == nil {
-		return nil
-	}
-	result := map[string]interface{}{}
-	if pc.ProtoMessageName != "" {
-		result["proto_message_name"] = pc.ProtoMessageName
-	}
-	if pc.SchemaBundleId != "" {
-		result["schema_bundle_id"] = pc.SchemaBundleId
-	}
-	if len(result) == 0 {
-		return nil
-	}
-	return []map[string]interface{}{result}
 }
 
 func expandSchema(raw interface{}, managePolicyTags bool) (*bigquery.TableSchema, error) {

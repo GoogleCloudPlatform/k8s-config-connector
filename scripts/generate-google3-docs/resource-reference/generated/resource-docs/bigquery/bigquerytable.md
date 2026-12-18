@@ -115,18 +115,12 @@ externalDataConfiguration:
       - encoding: string
         fieldName: string
         onlyReadLatest: boolean
-        protoConfig:
-          protoMessageName: string
-          schemaBundleID: string
         qualifierEncoded: string
         qualifierString: string
         type: string
       encoding: string
       familyID: string
       onlyReadLatest: boolean
-      protoConfig:
-        protoMessageName: string
-        schemaBundleID: string
       type: string
     ignoreUnspecifiedColumnFamilies: boolean
     outputColumnFamiliesAsJson: boolean
@@ -474,36 +468,6 @@ view:
     </tr>
     <tr>
         <td>
-            <p><code>externalDataConfiguration.bigtableOptions.columnFamilies[].columns[].protoConfig</code></p>
-            <p><i>Optional</i></p>
-        </td>
-        <td>
-            <p><code class="apitype">object</code></p>
-            <p>Optional. Protobuf-specific configurations, which only take effect when encoding is PROTO_BINARY.</p>
-        </td>
-    </tr>
-    <tr>
-        <td>
-            <p><code>externalDataConfiguration.bigtableOptions.columnFamilies[].columns[].protoConfig.protoMessageName</code></p>
-            <p><i>Optional</i></p>
-        </td>
-        <td>
-            <p><code class="apitype">string</code></p>
-            <p>Optional. The fully qualified proto message name of the protobuf, in the format "foo.bar.Message".</p>
-        </td>
-    </tr>
-    <tr>
-        <td>
-            <p><code>externalDataConfiguration.bigtableOptions.columnFamilies[].columns[].protoConfig.schemaBundleID</code></p>
-            <p><i>Optional</i></p>
-        </td>
-        <td>
-            <p><code class="apitype">string</code></p>
-            <p>Optional. The ID of the Bigtable SchemaBundle resource associated with this protobuf. The ID should be referred to within the parent table, e.g., `foo` rather than `projects/{project}/instances/{instance}/tables/{table}/schemaBundles/foo`. See [more details on Bigtable SchemaBundles](https://docs.cloud.google.com/bigtable/docs/create-manage-protobuf-schemas).</p>
-        </td>
-    </tr>
-    <tr>
-        <td>
             <p><code>externalDataConfiguration.bigtableOptions.columnFamilies[].columns[].qualifierEncoded</code></p>
             <p><i>Optional</i></p>
         </td>
@@ -560,36 +524,6 @@ view:
         <td>
             <p><code class="apitype">boolean</code></p>
             <p>Optional. If true, only the latest version of values are exposed for all columns in this column family. Can be overridden for a specific column by listing that column in columns.</p>
-        </td>
-    </tr>
-    <tr>
-        <td>
-            <p><code>externalDataConfiguration.bigtableOptions.columnFamilies[].protoConfig</code></p>
-            <p><i>Optional</i></p>
-        </td>
-        <td>
-            <p><code class="apitype">object</code></p>
-            <p>Optional. Protobuf-specific configurations, which only take effect when encoding is PROTO_BINARY.</p>
-        </td>
-    </tr>
-    <tr>
-        <td>
-            <p><code>externalDataConfiguration.bigtableOptions.columnFamilies[].protoConfig.protoMessageName</code></p>
-            <p><i>Optional</i></p>
-        </td>
-        <td>
-            <p><code class="apitype">string</code></p>
-            <p>Optional. The fully qualified proto message name of the protobuf, in the format "foo.bar.Message".</p>
-        </td>
-    </tr>
-    <tr>
-        <td>
-            <p><code>externalDataConfiguration.bigtableOptions.columnFamilies[].protoConfig.schemaBundleID</code></p>
-            <p><i>Optional</i></p>
-        </td>
-        <td>
-            <p><code class="apitype">string</code></p>
-            <p>Optional. The ID of the Bigtable SchemaBundle resource associated with this protobuf. The ID should be referred to within the parent table, e.g., `foo` rather than `projects/{project}/instances/{instance}/tables/{table}/schemaBundles/foo`. See [more details on Bigtable SchemaBundles](https://docs.cloud.google.com/bigtable/docs/create-manage-protobuf-schemas).</p>
         </td>
     </tr>
     <tr>

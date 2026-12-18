@@ -211,24 +211,6 @@ spec:
                                       Can also be set at the column family level,
                                       with the column-level setting taking precedence.
                                     type: boolean
-                                  protoConfig:
-                                    description: Optional. Protobuf-specific configurations,
-                                      which only take effect when encoding is PROTO_BINARY.
-                                    properties:
-                                      protoMessageName:
-                                        description: Optional. The fully qualified
-                                          proto message name of the protobuf, in the
-                                          format "foo.bar.Message".
-                                        type: string
-                                      schemaBundleID:
-                                        description: Optional. The ID of the Bigtable
-                                          SchemaBundle resource associated with this
-                                          protobuf. The ID should be referred to within
-                                          the parent table, e.g., `foo` rather than
-                                          `projects/{project}/instances/{instance}/tables/{table}/schemaBundles/foo`.
-                                          See [more details on Bigtable SchemaBundles](https://docs.cloud.google.com/bigtable/docs/create-manage-protobuf-schemas).
-                                        type: string
-                                    type: object
                                   qualifierEncoded:
                                     description: Qualifier of the column, base64-encoded.
                                       Columns in the parent column family that have
@@ -268,22 +250,6 @@ spec:
                                 family. Can be overridden for a specific column by
                                 listing that column in columns.
                               type: boolean
-                            protoConfig:
-                              description: Optional. Protobuf-specific configurations,
-                                which only take effect when encoding is PROTO_BINARY.
-                              properties:
-                                protoMessageName:
-                                  description: Optional. The fully qualified proto
-                                    message name of the protobuf, in the format "foo.bar.Message".
-                                  type: string
-                                schemaBundleID:
-                                  description: Optional. The ID of the Bigtable SchemaBundle
-                                    resource associated with this protobuf. The ID
-                                    should be referred to within the parent table,
-                                    e.g., `foo` rather than `projects/{project}/instances/{instance}/tables/{table}/schemaBundles/foo`.
-                                    See [more details on Bigtable SchemaBundles](https://docs.cloud.google.com/bigtable/docs/create-manage-protobuf-schemas).
-                                  type: string
-                              type: object
                             type:
                               description: Optional. The type to convert the value
                                 in cells of this column family. The values are expected

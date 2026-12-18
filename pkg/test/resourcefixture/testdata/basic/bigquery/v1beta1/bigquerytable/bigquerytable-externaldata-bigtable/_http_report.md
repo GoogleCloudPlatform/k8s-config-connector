@@ -2,19 +2,19 @@
 
 - **Primary Resource:** `BigQueryTable` (`bigquery.cnrm.cloud.google.com/v1beta1`)
 - **Resource Name:** `bigquerytable-${uniqueId}`
-- **Source Log:** `_http.log` (44 total HTTP entries, 29 dependency entries)
+- **Source Log:** `_http.log` (26 total HTTP entries, 11 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:9010c305fca88b45`
+- **Integrity Hash:** `sha256:ea0908187fb4bd8f`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
 | Field | Change (`create` -> `update`) | Sent in Update? | Final GCP State |
 | :--- | :--- | :--- | :--- |
-| `spec.description` | **from:** `"A BigQuery external table backed by Bigtable."`<br>**to:** `"An updated BigQuery external table backed by Bigtable."` | Yes (#29 `PUT`) | Yes |
-| `spec.externalDataConfiguration.`<br>`.bigtableOptions.columnFamilies` | **from:** `[{"columns": [{"encoding": "BINARY", "fieldName": "col_one", ...`<br>**to:** `[{"columns": [{"encoding": "BINARY", "fieldName": "col_one", ...` | Yes (#29 `PUT`) | Yes |
-| `spec.externalDataConfiguration.`<br>`.bigtableOptions.`<br>`.ignoreUnspecifiedColumnFamilies` | **from:** `true`<br>**to:** `false` | Yes (#29 `PUT`) | Yes |
-| `spec.externalDataConfiguration.`<br>`.bigtableOptions.`<br>`.readRowkeyAsString` | **from:** `true`<br>**to:** `false` | Yes (#29 `PUT`) | Yes |
-| `spec.friendlyName` | **from:** `"BigQuery Bigtable External Table"`<br>**to:** `"BigQuery Bigtable External Table Updated"` | Yes (#29 `PUT`) | Yes |
+| `spec.description` | **from:** `"A BigQuery external table backed by Bigtable."`<br>**to:** `"An updated BigQuery external table backed by Bigtable."` | Yes (#17 `PUT`) | Yes |
+| `spec.externalDataConfiguration.`<br>`.bigtableOptions.columnFamilies` | **from:** `[{"columns": [{"encoding": "BINARY", "fieldName": "col_one", ...`<br>**to:** `[{"columns": [{"encoding": "BINARY", "fieldName": "col_one", ...` | Yes (#17 `PUT`) | Yes |
+| `spec.externalDataConfiguration.`<br>`.bigtableOptions.`<br>`.ignoreUnspecifiedColumnFamilies` | **from:** `true`<br>**to:** `false` | Yes (#17 `PUT`) | Yes |
+| `spec.externalDataConfiguration.`<br>`.bigtableOptions.`<br>`.readRowkeyAsString` | **from:** `true`<br>**to:** `false` | Yes (#17 `PUT`) | Yes |
+| `spec.friendlyName` | **from:** `"BigQuery Bigtable External Table"`<br>**to:** `"BigQuery Bigtable External Table Updated"` | Yes (#17 `PUT`) | Yes |
 
 ## Dependency Traffic Summary
 
@@ -22,7 +22,6 @@
 | :--- | :--- | :--- |
 | `BigQueryDataset` | 5 | `CREATE`, `DELETE` |
 | `BigtableInstance` | 6 | `CREATE`, `DELETE` |
-| `BigtableSchemaBundle` | 18 | `CREATE`, `DELETE` |
 
 ## 2. Primary Resource RPC Summary
 
@@ -34,15 +33,15 @@
 | 11 | `CREATE` | `GRPC` `404` | `/google.bigtable.admin.v2.BigtableTableAdmin/`<br>`GetTable` | Pre-create existence check |
 | 12 | `CREATE` | `GRPC` `200` | `/google.bigtable.admin.v2.BigtableTableAdmin/`<br>`CreateTable` | Created resource |
 | 13 | `CREATE` | `GRPC` `200` | `/google.bigtable.admin.v2.BigtableTableAdmin/`<br>`GetTable` | Post-create read (matches `create.yaml`) |
-| 26 | `CREATE` | `GET` `404` | `.../datasets/${datasetID}/tables/`<br>`bigquerytable-${uniqueId}` | Post-create eventual-consistency poll |
-| 27 | `CREATE` | `POST` `200` | `.../datasets/${datasetID}/tables` | Composite create follow-up (`POST`) |
-| 28 | `UPDATE` | `GET` `200` | `.../datasets/${datasetID}/tables/`<br>`bigquerytable-${uniqueId}` | Pre-update read |
-| 29 | `UPDATE` | `PUT` `200` | `.../datasets/${datasetID}/tables/`<br>`bigquerytable-${uniqueId}` | Updated resource (`PUT`) |
-| 30 | `UPDATE` | `GET` `200` | `.../datasets/${datasetID}/tables/`<br>`bigquerytable-${uniqueId}` | Post-update read (matches `update.yaml`) |
-| 31 | `DELETE` | `DELETE` `204` | `.../datasets/${datasetID}/tables/`<br>`bigquerytable-${uniqueId}` | Deleted resource |
-| 38 | `DELETE` | `GRPC` `200` | `/google.bigtable.admin.v2.BigtableTableAdmin/`<br>`GetTable` | Pre-delete read |
-| 39 | `DELETE` | `GRPC` `200` | `/google.bigtable.admin.v2.BigtableTableAdmin/`<br>`DeleteTable` | Deleted resource |
-| 41 | `DELETE` | `GRPC` `200` | `/google.bigtable.admin.v2.BigtableInstanceAdmin/`<br>`ListClusters` | Pre-delete read |
+| 14 | `CREATE` | `GET` `404` | `.../datasets/${datasetID}/tables/`<br>`bigquerytable-${uniqueId}` | Post-create eventual-consistency poll |
+| 15 | `CREATE` | `POST` `200` | `.../datasets/${datasetID}/tables` | Composite create follow-up (`POST`) |
+| 16 | `UPDATE` | `GET` `200` | `.../datasets/${datasetID}/tables/`<br>`bigquerytable-${uniqueId}` | Pre-update read |
+| 17 | `UPDATE` | `PUT` `200` | `.../datasets/${datasetID}/tables/`<br>`bigquerytable-${uniqueId}` | Updated resource (`PUT`) |
+| 18 | `UPDATE` | `GET` `200` | `.../datasets/${datasetID}/tables/`<br>`bigquerytable-${uniqueId}` | Post-update read (matches `update.yaml`) |
+| 19 | `DELETE` | `DELETE` `204` | `.../datasets/${datasetID}/tables/`<br>`bigquerytable-${uniqueId}` | Deleted resource |
+| 20 | `DELETE` | `GRPC` `200` | `/google.bigtable.admin.v2.BigtableTableAdmin/`<br>`GetTable` | Pre-delete read |
+| 21 | `DELETE` | `GRPC` `200` | `/google.bigtable.admin.v2.BigtableTableAdmin/`<br>`DeleteTable` | Deleted resource |
+| 23 | `DELETE` | `GRPC` `200` | `/google.bigtable.admin.v2.BigtableInstanceAdmin/`<br>`ListClusters` | Pre-delete read |
 
 ## 3. Automated Validation Checks
 

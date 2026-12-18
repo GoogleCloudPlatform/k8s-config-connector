@@ -21,27 +21,21 @@ spec:
           onlyReadLatest: true
           qualifierEncoded: Y29sMQ==
           type: INTEGER
-        - encoding: PROTO_BINARY
+        - encoding: TEXT
           fieldName: col_two
-          protoConfig:
-            protoMessageName: example.pkg.ColumnMessageV2
-            schemaBundleID: col-schema-bundle
           qualifierString: col2
-          type: JSON
+          type: STRING
         encoding: TEXT
         familyID: family1
         type: BYTES
-      - encoding: PROTO_BINARY
+      - encoding: TEXT
         familyID: family2
         onlyReadLatest: true
-        protoConfig:
-          protoMessageName: example.pkg.FamilyMessage
-          schemaBundleID: family-schema-bundle-v2
-        type: JSON
+        type: STRING
     compression: NONE
     sourceFormat: BIGTABLE
     sourceUris:
     - https://googleapis.com/bigtable/projects/${projectId}/instances/btinstance-${uniqueId}/tables/bigtabletable-${uniqueId}
   friendlyName: BigQuery Bigtable External Table Updated
   resourceID: bigquerytable-${uniqueId}
-  schema: '[{"mode":"NULLABLE","name":"rowkey","type":"STRING"},{"fields":[{"fields":[{"mode":"NULLABLE","name":"name","type":"STRING"},{"fields":[{"mode":"NULLABLE","name":"timestamp","type":"TIMESTAMP"},{"mode":"NULLABLE","name":"value","type":"STRING"}],"mode":"NULLABLE","name":"cell","type":"RECORD"}],"mode":"REPEATED","name":"column","type":"RECORD"},{"fields":[{"fields":[{"mode":"NULLABLE","name":"timestamp","type":"TIMESTAMP"},{"mode":"NULLABLE","name":"value","type":"INTEGER"}],"mode":"REPEATED","name":"cell","type":"RECORD"}],"mode":"NULLABLE","name":"col_one","type":"RECORD"},{"fields":[{"fields":[{"mode":"NULLABLE","name":"timestamp","type":"TIMESTAMP"},{"mode":"NULLABLE","name":"value","type":"JSON"}],"mode":"NULLABLE","name":"cell","type":"RECORD"}],"mode":"NULLABLE","name":"col_two","type":"RECORD"}],"mode":"NULLABLE","name":"family1","type":"RECORD"},{"fields":[{"fields":[{"mode":"NULLABLE","name":"name","type":"STRING"},{"fields":[{"mode":"NULLABLE","name":"timestamp","type":"TIMESTAMP"},{"mode":"NULLABLE","name":"value","type":"JSON"}],"mode":"REPEATED","name":"cell","type":"RECORD"}],"mode":"REPEATED","name":"column","type":"RECORD"}],"mode":"NULLABLE","name":"family2","type":"RECORD"}]'
+  schema: '[{"mode":"NULLABLE","name":"rowkey","type":"STRING"},{"fields":[{"fields":[{"mode":"NULLABLE","name":"name","type":"STRING"},{"fields":[{"mode":"NULLABLE","name":"timestamp","type":"TIMESTAMP"},{"mode":"NULLABLE","name":"value","type":"STRING"}],"mode":"NULLABLE","name":"cell","type":"RECORD"}],"mode":"REPEATED","name":"column","type":"RECORD"},{"fields":[{"fields":[{"mode":"NULLABLE","name":"timestamp","type":"TIMESTAMP"},{"mode":"NULLABLE","name":"value","type":"INTEGER"}],"mode":"REPEATED","name":"cell","type":"RECORD"}],"mode":"NULLABLE","name":"col_one","type":"RECORD"},{"fields":[{"fields":[{"mode":"NULLABLE","name":"timestamp","type":"TIMESTAMP"},{"mode":"NULLABLE","name":"value","type":"STRING"}],"mode":"NULLABLE","name":"cell","type":"RECORD"}],"mode":"NULLABLE","name":"col_two","type":"RECORD"}],"mode":"NULLABLE","name":"family1","type":"RECORD"},{"fields":[{"fields":[{"mode":"NULLABLE","name":"name","type":"STRING"},{"fields":[{"mode":"NULLABLE","name":"timestamp","type":"TIMESTAMP"},{"mode":"NULLABLE","name":"value","type":"INTEGER"}],"mode":"REPEATED","name":"cell","type":"RECORD"}],"mode":"REPEATED","name":"column","type":"RECORD"}],"mode":"NULLABLE","name":"family2","type":"RECORD"}]'

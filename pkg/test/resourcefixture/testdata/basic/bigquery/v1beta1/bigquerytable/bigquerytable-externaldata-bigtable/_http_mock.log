@@ -421,261 +421,6 @@ OK
 
 ---
 
-GRPC /google.bigtable.admin.v2.BigtableTableAdmin/GetSchemaBundle
-
-{
-  "name": "projects/${projectId}/instances/btinstance-${uniqueId}/tables/bigtabletable-${uniqueId}/schemaBundles/col-schema-bundle"
-}
-
-error: rpc error: code = NotFound desc = Schema bundle projects/${projectId}/instances/btinstance-${uniqueId}/tables/bigtabletable-${uniqueId}/schemaBundles/col-schema-bundle not found.
-
-{}
-
----
-
-GRPC /google.bigtable.admin.v2.BigtableTableAdmin/CreateSchemaBundle
-
-{
-  "parent": "projects/${projectId}/instances/btinstance-${uniqueId}/tables/bigtabletable-${uniqueId}",
-  "schemaBundle": {
-    "name": "projects/${projectId}/instances/btinstance-${uniqueId}/tables/bigtabletable-${uniqueId}/schemaBundles/col-schema-bundle",
-    "protoSchema": {
-      "protoDescriptors": "Cn0KDGNvbHVtbi5wcm90bxILZXhhbXBsZS5wa2ciHwoNQ29sdW1uTWVzc2FnZRIOCgJpZBgBIAEoCVICaWQiNwoPQ29sdW1uTWVzc2FnZVYyEg4KAmlkGAEgASgJUgJpZBIUCgV2YWx1ZRgCIAEoBVIFdmFsdWViBnByb3RvMw=="
-    }
-  },
-  "schemaBundleId": "col-schema-bundle"
-}
-
-OK
-
-{
-  "metadata": {
-    "@type": "type.googleapis.com/google.bigtable.admin.v2.CreateSchemaBundleMetadata",
-    "name": "projects/${projectId}/instances/btinstance-${uniqueId}/tables/bigtabletable-${uniqueId}/schemaBundles/col-schema-bundle",
-    "startTime": "2024-04-01T12:34:56.123456Z"
-  },
-  "name": "operations/projects/${projectId}/instances/btinstance-${uniqueId}/tables/bigtabletable-${uniqueId}/schemaBundles/col-schema-bundle/locations/us-central1-a/operations/${operationID}"
-}
-
----
-
-GRPC /google.longrunning.Operations/GetOperation
-
-{
-  "name": "operations/projects/${projectId}/instances/btinstance-${uniqueId}/tables/bigtabletable-${uniqueId}/schemaBundles/col-schema-bundle/locations/us-central1-a/operations/${operationID}"
-}
-
-OK
-
-{
-  "done": true,
-  "metadata": {
-    "@type": "type.googleapis.com/google.bigtable.admin.v2.CreateSchemaBundleMetadata",
-    "endTime": "2024-04-01T12:34:56.123456Z",
-    "name": "projects/${projectId}/instances/btinstance-${uniqueId}/tables/bigtabletable-${uniqueId}/schemaBundles/col-schema-bundle",
-    "startTime": "2024-04-01T12:34:56.123456Z"
-  },
-  "name": "operations/projects/${projectId}/instances/btinstance-${uniqueId}/tables/bigtabletable-${uniqueId}/schemaBundles/col-schema-bundle/locations/us-central1-a/operations/${operationID}",
-  "response": {
-    "@type": "type.googleapis.com/google.bigtable.admin.v2.SchemaBundle",
-    "etag": "abcdef0123A=",
-    "name": "projects/${projectId}/instances/btinstance-${uniqueId}/tables/bigtabletable-${uniqueId}/schemaBundles/col-schema-bundle",
-    "protoSchema": {
-      "protoDescriptors": "Cn0KDGNvbHVtbi5wcm90bxILZXhhbXBsZS5wa2ciHwoNQ29sdW1uTWVzc2FnZRIOCgJpZBgBIAEoCVICaWQiNwoPQ29sdW1uTWVzc2FnZVYyEg4KAmlkGAEgASgJUgJpZBIUCgV2YWx1ZRgCIAEoBVIFdmFsdWViBnByb3RvMw=="
-    }
-  }
-}
-
----
-
-GRPC /google.bigtable.admin.v2.BigtableTableAdmin/GetSchemaBundle
-
-{
-  "name": "projects/${projectId}/instances/btinstance-${uniqueId}/tables/bigtabletable-${uniqueId}/schemaBundles/col-schema-bundle"
-}
-
-OK
-
-{
-  "etag": "abcdef0123A=",
-  "name": "projects/${projectId}/instances/btinstance-${uniqueId}/tables/bigtabletable-${uniqueId}/schemaBundles/col-schema-bundle",
-  "protoSchema": {
-    "protoDescriptors": "Cn0KDGNvbHVtbi5wcm90bxILZXhhbXBsZS5wa2ciHwoNQ29sdW1uTWVzc2FnZRIOCgJpZBgBIAEoCVICaWQiNwoPQ29sdW1uTWVzc2FnZVYyEg4KAmlkGAEgASgJUgJpZBIUCgV2YWx1ZRgCIAEoBVIFdmFsdWViBnByb3RvMw=="
-  }
-}
-
----
-
-GRPC /google.bigtable.admin.v2.BigtableTableAdmin/GetSchemaBundle
-
-{
-  "name": "projects/${projectId}/instances/btinstance-${uniqueId}/tables/bigtabletable-${uniqueId}/schemaBundles/family-schema-bundle"
-}
-
-error: rpc error: code = NotFound desc = Schema bundle projects/${projectId}/instances/btinstance-${uniqueId}/tables/bigtabletable-${uniqueId}/schemaBundles/family-schema-bundle not found.
-
-{}
-
----
-
-GRPC /google.bigtable.admin.v2.BigtableTableAdmin/CreateSchemaBundle
-
-{
-  "parent": "projects/${projectId}/instances/btinstance-${uniqueId}/tables/bigtabletable-${uniqueId}",
-  "schemaBundle": {
-    "name": "projects/${projectId}/instances/btinstance-${uniqueId}/tables/bigtabletable-${uniqueId}/schemaBundles/family-schema-bundle",
-    "protoSchema": {
-      "protoDescriptors": "CkQKDGZhbWlseS5wcm90bxILZXhhbXBsZS5wa2ciHwoNRmFtaWx5TWVzc2FnZRIOCgJpZBgBIAEoCVICaWRiBnByb3RvMw=="
-    }
-  },
-  "schemaBundleId": "family-schema-bundle"
-}
-
-OK
-
-{
-  "metadata": {
-    "@type": "type.googleapis.com/google.bigtable.admin.v2.CreateSchemaBundleMetadata",
-    "name": "projects/${projectId}/instances/btinstance-${uniqueId}/tables/bigtabletable-${uniqueId}/schemaBundles/family-schema-bundle",
-    "startTime": "2024-04-01T12:34:56.123456Z"
-  },
-  "name": "operations/projects/${projectId}/instances/btinstance-${uniqueId}/tables/bigtabletable-${uniqueId}/schemaBundles/family-schema-bundle/locations/us-central1-a/operations/${operationID}"
-}
-
----
-
-GRPC /google.longrunning.Operations/GetOperation
-
-{
-  "name": "operations/projects/${projectId}/instances/btinstance-${uniqueId}/tables/bigtabletable-${uniqueId}/schemaBundles/family-schema-bundle/locations/us-central1-a/operations/${operationID}"
-}
-
-OK
-
-{
-  "done": true,
-  "metadata": {
-    "@type": "type.googleapis.com/google.bigtable.admin.v2.CreateSchemaBundleMetadata",
-    "endTime": "2024-04-01T12:34:56.123456Z",
-    "name": "projects/${projectId}/instances/btinstance-${uniqueId}/tables/bigtabletable-${uniqueId}/schemaBundles/family-schema-bundle",
-    "startTime": "2024-04-01T12:34:56.123456Z"
-  },
-  "name": "operations/projects/${projectId}/instances/btinstance-${uniqueId}/tables/bigtabletable-${uniqueId}/schemaBundles/family-schema-bundle/locations/us-central1-a/operations/${operationID}",
-  "response": {
-    "@type": "type.googleapis.com/google.bigtable.admin.v2.SchemaBundle",
-    "etag": "abcdef0123A=",
-    "name": "projects/${projectId}/instances/btinstance-${uniqueId}/tables/bigtabletable-${uniqueId}/schemaBundles/family-schema-bundle",
-    "protoSchema": {
-      "protoDescriptors": "CkQKDGZhbWlseS5wcm90bxILZXhhbXBsZS5wa2ciHwoNRmFtaWx5TWVzc2FnZRIOCgJpZBgBIAEoCVICaWRiBnByb3RvMw=="
-    }
-  }
-}
-
----
-
-GRPC /google.bigtable.admin.v2.BigtableTableAdmin/GetSchemaBundle
-
-{
-  "name": "projects/${projectId}/instances/btinstance-${uniqueId}/tables/bigtabletable-${uniqueId}/schemaBundles/family-schema-bundle"
-}
-
-OK
-
-{
-  "etag": "abcdef0123A=",
-  "name": "projects/${projectId}/instances/btinstance-${uniqueId}/tables/bigtabletable-${uniqueId}/schemaBundles/family-schema-bundle",
-  "protoSchema": {
-    "protoDescriptors": "CkQKDGZhbWlseS5wcm90bxILZXhhbXBsZS5wa2ciHwoNRmFtaWx5TWVzc2FnZRIOCgJpZBgBIAEoCVICaWRiBnByb3RvMw=="
-  }
-}
-
----
-
-GRPC /google.bigtable.admin.v2.BigtableTableAdmin/GetSchemaBundle
-
-{
-  "name": "projects/${projectId}/instances/btinstance-${uniqueId}/tables/bigtabletable-${uniqueId}/schemaBundles/family-schema-bundle-v2"
-}
-
-error: rpc error: code = NotFound desc = Schema bundle projects/${projectId}/instances/btinstance-${uniqueId}/tables/bigtabletable-${uniqueId}/schemaBundles/family-schema-bundle-v2 not found.
-
-{}
-
----
-
-GRPC /google.bigtable.admin.v2.BigtableTableAdmin/CreateSchemaBundle
-
-{
-  "parent": "projects/${projectId}/instances/btinstance-${uniqueId}/tables/bigtabletable-${uniqueId}",
-  "schemaBundle": {
-    "name": "projects/${projectId}/instances/btinstance-${uniqueId}/tables/bigtabletable-${uniqueId}/schemaBundles/family-schema-bundle-v2",
-    "protoSchema": {
-      "protoDescriptors": "CkQKDGZhbWlseS5wcm90bxILZXhhbXBsZS5wa2ciHwoNRmFtaWx5TWVzc2FnZRIOCgJpZBgBIAEoCVICaWRiBnByb3RvMw=="
-    }
-  },
-  "schemaBundleId": "family-schema-bundle-v2"
-}
-
-OK
-
-{
-  "metadata": {
-    "@type": "type.googleapis.com/google.bigtable.admin.v2.CreateSchemaBundleMetadata",
-    "name": "projects/${projectId}/instances/btinstance-${uniqueId}/tables/bigtabletable-${uniqueId}/schemaBundles/family-schema-bundle-v2",
-    "startTime": "2024-04-01T12:34:56.123456Z"
-  },
-  "name": "operations/projects/${projectId}/instances/btinstance-${uniqueId}/tables/bigtabletable-${uniqueId}/schemaBundles/family-schema-bundle-v2/locations/us-central1-a/operations/${operationID}"
-}
-
----
-
-GRPC /google.longrunning.Operations/GetOperation
-
-{
-  "name": "operations/projects/${projectId}/instances/btinstance-${uniqueId}/tables/bigtabletable-${uniqueId}/schemaBundles/family-schema-bundle-v2/locations/us-central1-a/operations/${operationID}"
-}
-
-OK
-
-{
-  "done": true,
-  "metadata": {
-    "@type": "type.googleapis.com/google.bigtable.admin.v2.CreateSchemaBundleMetadata",
-    "endTime": "2024-04-01T12:34:56.123456Z",
-    "name": "projects/${projectId}/instances/btinstance-${uniqueId}/tables/bigtabletable-${uniqueId}/schemaBundles/family-schema-bundle-v2",
-    "startTime": "2024-04-01T12:34:56.123456Z"
-  },
-  "name": "operations/projects/${projectId}/instances/btinstance-${uniqueId}/tables/bigtabletable-${uniqueId}/schemaBundles/family-schema-bundle-v2/locations/us-central1-a/operations/${operationID}",
-  "response": {
-    "@type": "type.googleapis.com/google.bigtable.admin.v2.SchemaBundle",
-    "etag": "abcdef0123A=",
-    "name": "projects/${projectId}/instances/btinstance-${uniqueId}/tables/bigtabletable-${uniqueId}/schemaBundles/family-schema-bundle-v2",
-    "protoSchema": {
-      "protoDescriptors": "CkQKDGZhbWlseS5wcm90bxILZXhhbXBsZS5wa2ciHwoNRmFtaWx5TWVzc2FnZRIOCgJpZBgBIAEoCVICaWRiBnByb3RvMw=="
-    }
-  }
-}
-
----
-
-GRPC /google.bigtable.admin.v2.BigtableTableAdmin/GetSchemaBundle
-
-{
-  "name": "projects/${projectId}/instances/btinstance-${uniqueId}/tables/bigtabletable-${uniqueId}/schemaBundles/family-schema-bundle-v2"
-}
-
-OK
-
-{
-  "etag": "abcdef0123A=",
-  "name": "projects/${projectId}/instances/btinstance-${uniqueId}/tables/bigtabletable-${uniqueId}/schemaBundles/family-schema-bundle-v2",
-  "protoSchema": {
-    "protoDescriptors": "CkQKDGZhbWlseS5wcm90bxILZXhhbXBsZS5wa2ciHwoNRmFtaWx5TWVzc2FnZRIOCgJpZBgBIAEoCVICaWRiBnByb3RvMw=="
-  }
-}
-
----
-
 GET https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/${datasetID}/tables/bigquerytable-${uniqueId}?alt=json&prettyPrint=false
 
 404 Not Found
@@ -723,15 +468,11 @@ Content-Type: application/json
               "type": "INTEGER"
             },
             {
-              "encoding": "PROTO_BINARY",
+              "encoding": "TEXT",
               "fieldName": "col_two",
               "onlyReadLatest": true,
-              "protoConfig": {
-                "protoMessageName": "example.pkg.ColumnMessage",
-                "schemaBundleId": "col-schema-bundle"
-              },
               "qualifierString": "col2",
-              "type": "JSON"
+              "type": "STRING"
             }
           ],
           "encoding": "TEXT",
@@ -740,14 +481,10 @@ Content-Type: application/json
           "type": "STRING"
         },
         {
-          "encoding": "PROTO_BINARY",
+          "encoding": "BINARY",
           "familyId": "family2",
           "onlyReadLatest": false,
-          "protoConfig": {
-            "protoMessageName": "example.pkg.FamilyMessage",
-            "schemaBundleId": "family-schema-bundle"
-          },
-          "type": "JSON"
+          "type": "INTEGER"
         }
       ],
       "ignoreUnspecifiedColumnFamilies": true,
@@ -799,15 +536,11 @@ X-Xss-Protection: 0
               "type": "INTEGER"
             },
             {
-              "encoding": "PROTO_BINARY",
+              "encoding": "TEXT",
               "fieldName": "col_two",
               "onlyReadLatest": true,
-              "protoConfig": {
-                "protoMessageName": "example.pkg.ColumnMessage",
-                "schemaBundleId": "col-schema-bundle"
-              },
               "qualifierString": "col2",
-              "type": "JSON"
+              "type": "STRING"
             }
           ],
           "encoding": "TEXT",
@@ -816,14 +549,10 @@ X-Xss-Protection: 0
           "type": "STRING"
         },
         {
-          "encoding": "PROTO_BINARY",
+          "encoding": "BINARY",
           "familyId": "family2",
           "onlyReadLatest": false,
-          "protoConfig": {
-            "protoMessageName": "example.pkg.FamilyMessage",
-            "schemaBundleId": "family-schema-bundle"
-          },
-          "type": "JSON"
+          "type": "INTEGER"
         }
       ],
       "ignoreUnspecifiedColumnFamilies": true,
@@ -926,7 +655,7 @@ X-Xss-Protection: 0
                   {
                     "mode": "NULLABLE",
                     "name": "value",
-                    "type": "JSON"
+                    "type": "STRING"
                   }
                 ],
                 "mode": "NULLABLE",
@@ -962,7 +691,7 @@ X-Xss-Protection: 0
                   {
                     "mode": "NULLABLE",
                     "name": "value",
-                    "type": "JSON"
+                    "type": "INTEGER"
                   }
                 ],
                 "mode": "REPEATED",
@@ -1022,15 +751,11 @@ X-Xss-Protection: 0
               "type": "INTEGER"
             },
             {
-              "encoding": "PROTO_BINARY",
+              "encoding": "TEXT",
               "fieldName": "col_two",
               "onlyReadLatest": true,
-              "protoConfig": {
-                "protoMessageName": "example.pkg.ColumnMessage",
-                "schemaBundleId": "col-schema-bundle"
-              },
               "qualifierString": "col2",
-              "type": "JSON"
+              "type": "STRING"
             }
           ],
           "encoding": "TEXT",
@@ -1039,14 +764,10 @@ X-Xss-Protection: 0
           "type": "STRING"
         },
         {
-          "encoding": "PROTO_BINARY",
+          "encoding": "BINARY",
           "familyId": "family2",
           "onlyReadLatest": false,
-          "protoConfig": {
-            "protoMessageName": "example.pkg.FamilyMessage",
-            "schemaBundleId": "family-schema-bundle"
-          },
-          "type": "JSON"
+          "type": "INTEGER"
         }
       ],
       "ignoreUnspecifiedColumnFamilies": true,
@@ -1149,7 +870,7 @@ X-Xss-Protection: 0
                   {
                     "mode": "NULLABLE",
                     "name": "value",
-                    "type": "JSON"
+                    "type": "STRING"
                   }
                 ],
                 "mode": "NULLABLE",
@@ -1185,7 +906,7 @@ X-Xss-Protection: 0
                   {
                     "mode": "NULLABLE",
                     "name": "value",
-                    "type": "JSON"
+                    "type": "INTEGER"
                   }
                 ],
                 "mode": "REPEATED",
@@ -1233,15 +954,11 @@ Content-Type: application/json
               "type": "INTEGER"
             },
             {
-              "encoding": "PROTO_BINARY",
+              "encoding": "TEXT",
               "fieldName": "col_two",
               "onlyReadLatest": false,
-              "protoConfig": {
-                "protoMessageName": "example.pkg.ColumnMessageV2",
-                "schemaBundleId": "col-schema-bundle"
-              },
               "qualifierString": "col2",
-              "type": "JSON"
+              "type": "STRING"
             }
           ],
           "encoding": "TEXT",
@@ -1250,14 +967,10 @@ Content-Type: application/json
           "type": "BYTES"
         },
         {
-          "encoding": "PROTO_BINARY",
+          "encoding": "TEXT",
           "familyId": "family2",
           "onlyReadLatest": true,
-          "protoConfig": {
-            "protoMessageName": "example.pkg.FamilyMessage",
-            "schemaBundleId": "family-schema-bundle-v2"
-          },
-          "type": "JSON"
+          "type": "STRING"
         }
       ],
       "ignoreUnspecifiedColumnFamilies": false,
@@ -1357,7 +1070,7 @@ Content-Type: application/json
                     "mode": "NULLABLE",
                     "name": "value",
                     "policyTags": {},
-                    "type": "JSON"
+                    "type": "STRING"
                   }
                 ],
                 "mode": "NULLABLE",
@@ -1396,7 +1109,7 @@ Content-Type: application/json
                     "mode": "NULLABLE",
                     "name": "value",
                     "policyTags": {},
-                    "type": "JSON"
+                    "type": "INTEGER"
                   }
                 ],
                 "mode": "REPEATED",
@@ -1449,15 +1162,11 @@ X-Xss-Protection: 0
               "type": "INTEGER"
             },
             {
-              "encoding": "PROTO_BINARY",
+              "encoding": "TEXT",
               "fieldName": "col_two",
               "onlyReadLatest": false,
-              "protoConfig": {
-                "protoMessageName": "example.pkg.ColumnMessageV2",
-                "schemaBundleId": "col-schema-bundle"
-              },
               "qualifierString": "col2",
-              "type": "JSON"
+              "type": "STRING"
             }
           ],
           "encoding": "TEXT",
@@ -1466,14 +1175,10 @@ X-Xss-Protection: 0
           "type": "BYTES"
         },
         {
-          "encoding": "PROTO_BINARY",
+          "encoding": "TEXT",
           "familyId": "family2",
           "onlyReadLatest": true,
-          "protoConfig": {
-            "protoMessageName": "example.pkg.FamilyMessage",
-            "schemaBundleId": "family-schema-bundle-v2"
-          },
-          "type": "JSON"
+          "type": "STRING"
         }
       ],
       "ignoreUnspecifiedColumnFamilies": false,
@@ -1576,7 +1281,7 @@ X-Xss-Protection: 0
                   {
                     "mode": "NULLABLE",
                     "name": "value",
-                    "type": "JSON"
+                    "type": "STRING"
                   }
                 ],
                 "mode": "NULLABLE",
@@ -1612,7 +1317,7 @@ X-Xss-Protection: 0
                   {
                     "mode": "NULLABLE",
                     "name": "value",
-                    "type": "JSON"
+                    "type": "INTEGER"
                   }
                 ],
                 "mode": "REPEATED",
@@ -1671,15 +1376,11 @@ X-Xss-Protection: 0
               "type": "INTEGER"
             },
             {
-              "encoding": "PROTO_BINARY",
+              "encoding": "TEXT",
               "fieldName": "col_two",
               "onlyReadLatest": false,
-              "protoConfig": {
-                "protoMessageName": "example.pkg.ColumnMessageV2",
-                "schemaBundleId": "col-schema-bundle"
-              },
               "qualifierString": "col2",
-              "type": "JSON"
+              "type": "STRING"
             }
           ],
           "encoding": "TEXT",
@@ -1688,14 +1389,10 @@ X-Xss-Protection: 0
           "type": "BYTES"
         },
         {
-          "encoding": "PROTO_BINARY",
+          "encoding": "TEXT",
           "familyId": "family2",
           "onlyReadLatest": true,
-          "protoConfig": {
-            "protoMessageName": "example.pkg.FamilyMessage",
-            "schemaBundleId": "family-schema-bundle-v2"
-          },
-          "type": "JSON"
+          "type": "STRING"
         }
       ],
       "ignoreUnspecifiedColumnFamilies": false,
@@ -1798,7 +1495,7 @@ X-Xss-Protection: 0
                   {
                     "mode": "NULLABLE",
                     "name": "value",
-                    "type": "JSON"
+                    "type": "STRING"
                   }
                 ],
                 "mode": "NULLABLE",
@@ -1834,7 +1531,7 @@ X-Xss-Protection: 0
                   {
                     "mode": "NULLABLE",
                     "name": "value",
-                    "type": "JSON"
+                    "type": "INTEGER"
                   }
                 ],
                 "mode": "REPEATED",
@@ -1877,96 +1574,6 @@ X-Content-Type-Options: nosniff
 X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
-
----
-
-GRPC /google.bigtable.admin.v2.BigtableTableAdmin/GetSchemaBundle
-
-{
-  "name": "projects/${projectId}/instances/btinstance-${uniqueId}/tables/bigtabletable-${uniqueId}/schemaBundles/family-schema-bundle-v2"
-}
-
-OK
-
-{
-  "etag": "abcdef0123A=",
-  "name": "projects/${projectId}/instances/btinstance-${uniqueId}/tables/bigtabletable-${uniqueId}/schemaBundles/family-schema-bundle-v2",
-  "protoSchema": {
-    "protoDescriptors": "CkQKDGZhbWlseS5wcm90bxILZXhhbXBsZS5wa2ciHwoNRmFtaWx5TWVzc2FnZRIOCgJpZBgBIAEoCVICaWRiBnByb3RvMw=="
-  }
-}
-
----
-
-GRPC /google.bigtable.admin.v2.BigtableTableAdmin/DeleteSchemaBundle
-
-{
-  "name": "projects/${projectId}/instances/btinstance-${uniqueId}/tables/bigtabletable-${uniqueId}/schemaBundles/family-schema-bundle-v2"
-}
-
-OK
-
-{}
-
----
-
-GRPC /google.bigtable.admin.v2.BigtableTableAdmin/GetSchemaBundle
-
-{
-  "name": "projects/${projectId}/instances/btinstance-${uniqueId}/tables/bigtabletable-${uniqueId}/schemaBundles/family-schema-bundle"
-}
-
-OK
-
-{
-  "etag": "abcdef0123A=",
-  "name": "projects/${projectId}/instances/btinstance-${uniqueId}/tables/bigtabletable-${uniqueId}/schemaBundles/family-schema-bundle",
-  "protoSchema": {
-    "protoDescriptors": "CkQKDGZhbWlseS5wcm90bxILZXhhbXBsZS5wa2ciHwoNRmFtaWx5TWVzc2FnZRIOCgJpZBgBIAEoCVICaWRiBnByb3RvMw=="
-  }
-}
-
----
-
-GRPC /google.bigtable.admin.v2.BigtableTableAdmin/DeleteSchemaBundle
-
-{
-  "name": "projects/${projectId}/instances/btinstance-${uniqueId}/tables/bigtabletable-${uniqueId}/schemaBundles/family-schema-bundle"
-}
-
-OK
-
-{}
-
----
-
-GRPC /google.bigtable.admin.v2.BigtableTableAdmin/GetSchemaBundle
-
-{
-  "name": "projects/${projectId}/instances/btinstance-${uniqueId}/tables/bigtabletable-${uniqueId}/schemaBundles/col-schema-bundle"
-}
-
-OK
-
-{
-  "etag": "abcdef0123A=",
-  "name": "projects/${projectId}/instances/btinstance-${uniqueId}/tables/bigtabletable-${uniqueId}/schemaBundles/col-schema-bundle",
-  "protoSchema": {
-    "protoDescriptors": "Cn0KDGNvbHVtbi5wcm90bxILZXhhbXBsZS5wa2ciHwoNQ29sdW1uTWVzc2FnZRIOCgJpZBgBIAEoCVICaWQiNwoPQ29sdW1uTWVzc2FnZVYyEg4KAmlkGAEgASgJUgJpZBIUCgV2YWx1ZRgCIAEoBVIFdmFsdWViBnByb3RvMw=="
-  }
-}
-
----
-
-GRPC /google.bigtable.admin.v2.BigtableTableAdmin/DeleteSchemaBundle
-
-{
-  "name": "projects/${projectId}/instances/btinstance-${uniqueId}/tables/bigtabletable-${uniqueId}/schemaBundles/col-schema-bundle"
-}
-
-OK
-
-{}
 
 ---
 

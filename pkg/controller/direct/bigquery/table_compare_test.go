@@ -94,25 +94,17 @@ func makeFullBigtableOptions() *bigquery.BigtableOptions {
 		ColumnFamilies: []*bigquery.BigtableColumnFamily{
 			{
 				FamilyId:       "cf1",
-				Type:           "JSON",
-				Encoding:       "PROTO_BINARY",
+				Type:           "STRING",
+				Encoding:       "TEXT",
 				OnlyReadLatest: true,
-				ProtoConfig: &bigquery.BigtableProtoConfig{
-					SchemaBundleId:   "family-bundle",
-					ProtoMessageName: "pkg.FamilyMsg",
-				},
 				Columns: []*bigquery.BigtableColumn{
 					{
 						QualifierEncoded: "Y29sMQ==",
 						QualifierString:  "col1",
 						FieldName:        "col_one",
-						Type:             "JSON",
-						Encoding:         "PROTO_BINARY",
+						Type:             "INTEGER",
+						Encoding:         "BINARY",
 						OnlyReadLatest:   false,
-						ProtoConfig: &bigquery.BigtableProtoConfig{
-							SchemaBundleId:   "col-bundle",
-							ProtoMessageName: "pkg.ColMsg",
-						},
 					},
 				},
 			},
@@ -246,7 +238,7 @@ func TestBigtableOptionsEq(t *testing.T) {
 			name: "diff on family type",
 			actual: func() *bigquery.BigtableOptions {
 				o := makeFullBigtableOptions()
-				o.ColumnFamilies[0].Type = "STRING"
+				o.ColumnFamilies[0].Type = "BYTES"
 				return o
 			}(),
 			desired:   makeFullBigtableOptions(),
@@ -257,7 +249,7 @@ func TestBigtableOptionsEq(t *testing.T) {
 			name: "diff on family encoding",
 			actual: func() *bigquery.BigtableOptions {
 				o := makeFullBigtableOptions()
-				o.ColumnFamilies[0].Encoding = "TEXT"
+				o.ColumnFamilies[0].Encoding = "BINARY"
 				return o
 			}(),
 			desired:   makeFullBigtableOptions(),
@@ -274,39 +266,6 @@ func TestBigtableOptionsEq(t *testing.T) {
 			desired:   makeFullBigtableOptions(),
 			wantEq:    false,
 			wantField: "external_data_configuration.bigtable_options.column_families[0].only_read_latest",
-		},
-		{
-			name: "diff on family protoConfig nil vs non-nil",
-			actual: func() *bigquery.BigtableOptions {
-				o := makeFullBigtableOptions()
-				o.ColumnFamilies[0].ProtoConfig = nil
-				return o
-			}(),
-			desired:   makeFullBigtableOptions(),
-			wantEq:    false,
-			wantField: "external_data_configuration.bigtable_options.column_families[0].proto_config",
-		},
-		{
-			name: "diff on family protoConfig schemaBundleId",
-			actual: func() *bigquery.BigtableOptions {
-				o := makeFullBigtableOptions()
-				o.ColumnFamilies[0].ProtoConfig.SchemaBundleId = "other-bundle"
-				return o
-			}(),
-			desired:   makeFullBigtableOptions(),
-			wantEq:    false,
-			wantField: "external_data_configuration.bigtable_options.column_families[0].proto_config.schema_bundle_id",
-		},
-		{
-			name: "diff on family protoConfig protoMessageName",
-			actual: func() *bigquery.BigtableOptions {
-				o := makeFullBigtableOptions()
-				o.ColumnFamilies[0].ProtoConfig.ProtoMessageName = "pkg.OtherMsg"
-				return o
-			}(),
-			desired:   makeFullBigtableOptions(),
-			wantEq:    false,
-			wantField: "external_data_configuration.bigtable_options.column_families[0].proto_config.proto_message_name",
 		},
 		{
 			name: "diff on columns length",
@@ -395,28 +354,6 @@ func TestBigtableOptionsEq(t *testing.T) {
 			desired:   makeFullBigtableOptions(),
 			wantEq:    false,
 			wantField: "external_data_configuration.bigtable_options.column_families[0].columns[0].only_read_latest",
-		},
-		{
-			name: "diff on column protoConfig schemaBundleId",
-			actual: func() *bigquery.BigtableOptions {
-				o := makeFullBigtableOptions()
-				o.ColumnFamilies[0].Columns[0].ProtoConfig.SchemaBundleId = "other-col-bundle"
-				return o
-			}(),
-			desired:   makeFullBigtableOptions(),
-			wantEq:    false,
-			wantField: "external_data_configuration.bigtable_options.column_families[0].columns[0].proto_config.schema_bundle_id",
-		},
-		{
-			name: "diff on column protoConfig protoMessageName",
-			actual: func() *bigquery.BigtableOptions {
-				o := makeFullBigtableOptions()
-				o.ColumnFamilies[0].Columns[0].ProtoConfig.ProtoMessageName = "pkg.OtherColMsg"
-				return o
-			}(),
-			desired:   makeFullBigtableOptions(),
-			wantEq:    false,
-			wantField: "external_data_configuration.bigtable_options.column_families[0].columns[0].proto_config.proto_message_name",
 		},
 	}
 

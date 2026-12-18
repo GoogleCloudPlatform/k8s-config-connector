@@ -27,25 +27,19 @@ spec:
           onlyReadLatest: true
           qualifierEncoded: Y29sMQ==
           type: INTEGER
-        - encoding: PROTO_BINARY
+        - encoding: TEXT
           fieldName: col_two
           onlyReadLatest: false
-          protoConfig:
-            protoMessageName: example.pkg.ColumnMessageV2
-            schemaBundleID: col-schema-bundle
           qualifierString: col2
-          type: JSON
+          type: STRING
         encoding: TEXT
         familyID: family1
         onlyReadLatest: false
         type: BYTES
-      - encoding: PROTO_BINARY
+      - encoding: TEXT
         familyID: family2
         onlyReadLatest: true
-        protoConfig:
-          protoMessageName: example.pkg.FamilyMessage
-          schemaBundleID: family-schema-bundle-v2
-        type: JSON
+        type: STRING
       ignoreUnspecifiedColumnFamilies: false
       outputColumnFamiliesAsJson: false
       readRowkeyAsString: false

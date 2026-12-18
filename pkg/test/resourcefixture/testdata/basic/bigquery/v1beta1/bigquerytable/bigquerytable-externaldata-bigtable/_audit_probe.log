@@ -83,54 +83,6 @@ X-Gfe-Server: ESF
 
 ---
 
-GET https://bigtableadmin.googleapis.com/v2/projects/${projectId}/instances/btinstance-${uniqueId}/tables/bigtabletable-${uniqueId}/schemaBundles/col-schema-bundle
-X-Audit-Probe: true
-
-200 OK
-X-Gfe-Server: ESF
-
-{
-  "etag": "abcdef0123A=",
-  "name": "projects/${projectId}/instances/btinstance-${uniqueId}/tables/bigtabletable-${uniqueId}/schemaBundles/col-schema-bundle",
-  "protoSchema": {
-    "protoDescriptors": "Cn0KDGNvbHVtbi5wcm90bxILZXhhbXBsZS5wa2ciHwoNQ29sdW1uTWVzc2FnZRIOCgJpZBgBIAEoCVICaWQiNwoPQ29sdW1uTWVzc2FnZVYyEg4KAmlkGAEgASgJUgJpZBIUCgV2YWx1ZRgCIAEoBVIFdmFsdWViBnByb3RvMw=="
-  }
-}
-
----
-
-GET https://bigtableadmin.googleapis.com/v2/projects/${projectId}/instances/btinstance-${uniqueId}/tables/bigtabletable-${uniqueId}/schemaBundles/family-schema-bundle
-X-Audit-Probe: true
-
-200 OK
-X-Gfe-Server: ESF
-
-{
-  "etag": "abcdef0123A=",
-  "name": "projects/${projectId}/instances/btinstance-${uniqueId}/tables/bigtabletable-${uniqueId}/schemaBundles/family-schema-bundle",
-  "protoSchema": {
-    "protoDescriptors": "CkQKDGZhbWlseS5wcm90bxILZXhhbXBsZS5wa2ciHwoNRmFtaWx5TWVzc2FnZRIOCgJpZBgBIAEoCVICaWRiBnByb3RvMw=="
-  }
-}
-
----
-
-GET https://bigtableadmin.googleapis.com/v2/projects/${projectId}/instances/btinstance-${uniqueId}/tables/bigtabletable-${uniqueId}/schemaBundles/family-schema-bundle-v2
-X-Audit-Probe: true
-
-200 OK
-X-Gfe-Server: ESF
-
-{
-  "etag": "abcdef0123A=",
-  "name": "projects/${projectId}/instances/btinstance-${uniqueId}/tables/bigtabletable-${uniqueId}/schemaBundles/family-schema-bundle-v2",
-  "protoSchema": {
-    "protoDescriptors": "CkQKDGZhbWlseS5wcm90bxILZXhhbXBsZS5wa2ciHwoNRmFtaWx5TWVzc2FnZRIOCgJpZBgBIAEoCVICaWRiBnByb3RvMw=="
-  }
-}
-
----
-
 GET https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/${datasetID}/tables/bigquerytable-${uniqueId}?alt=json&prettyPrint=false
 X-Audit-Probe: true
 
@@ -154,15 +106,11 @@ X-Gfe-Server: ESF
               "type": "INTEGER"
             },
             {
-              "encoding": "PROTO_BINARY",
+              "encoding": "TEXT",
               "fieldName": "col_two",
               "onlyReadLatest": false,
-              "protoConfig": {
-                "protoMessageName": "example.pkg.ColumnMessageV2",
-                "schemaBundleId": "col-schema-bundle"
-              },
               "qualifierString": "col2",
-              "type": "JSON"
+              "type": "STRING"
             }
           ],
           "encoding": "TEXT",
@@ -171,14 +119,10 @@ X-Gfe-Server: ESF
           "type": "BYTES"
         },
         {
-          "encoding": "PROTO_BINARY",
+          "encoding": "TEXT",
           "familyId": "family2",
           "onlyReadLatest": true,
-          "protoConfig": {
-            "protoMessageName": "example.pkg.FamilyMessage",
-            "schemaBundleId": "family-schema-bundle-v2"
-          },
-          "type": "JSON"
+          "type": "STRING"
         }
       ],
       "ignoreUnspecifiedColumnFamilies": false,
@@ -281,7 +225,7 @@ X-Gfe-Server: ESF
                   {
                     "mode": "NULLABLE",
                     "name": "value",
-                    "type": "JSON"
+                    "type": "STRING"
                   }
                 ],
                 "mode": "NULLABLE",
@@ -317,7 +261,7 @@ X-Gfe-Server: ESF
                   {
                     "mode": "NULLABLE",
                     "name": "value",
-                    "type": "JSON"
+                    "type": "INTEGER"
                   }
                 ],
                 "mode": "REPEATED",

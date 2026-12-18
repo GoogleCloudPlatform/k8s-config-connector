@@ -262,24 +262,25 @@ type ParquetOptions struct {
 	// MapTargetType *string `json:"mapTargetType,omitempty"`
 }
 
-// +kcc:proto=google.cloud.bigquery.v2.BigtableProtoConfig
-type BigtableProtoConfig struct {
-	// Optional. The ID of the Bigtable SchemaBundle resource associated with
-	// this protobuf. The ID should be referred to within the parent table,
-	// e.g., `foo` rather than
-	// `projects/{project}/instances/{instance}/tables/{table}/schemaBundles/foo`.
-	// See [more details on Bigtable
-	// SchemaBundles](https://docs.cloud.google.com/bigtable/docs/create-manage-protobuf-schemas).
-	// +optional
-	// +kcc:proto:field=google.cloud.bigquery.v2.BigtableProtoConfig.schema_bundle_id
-	SchemaBundleID *string `json:"schemaBundleID,omitempty"`
-
-	// Optional. The fully qualified proto message name of the protobuf, in the
-	// format "foo.bar.Message".
-	// +optional
-	// +kcc:proto:field=google.cloud.bigquery.v2.BigtableProtoConfig.proto_message_name
-	ProtoMessageName *string `json:"protoMessageName,omitempty"`
-}
+// NOT YET
+// // +kcc:proto=google.cloud.bigquery.v2.BigtableProtoConfig
+// type BigtableProtoConfig struct {
+// 	// Optional. The ID of the Bigtable SchemaBundle resource associated with
+// 	// this protobuf. The ID should be referred to within the parent table,
+// 	// e.g., `foo` rather than
+// 	// `projects/{project}/instances/{instance}/tables/{table}/schemaBundles/foo`.
+// 	// See [more details on Bigtable
+// 	// SchemaBundles](https://docs.cloud.google.com/bigtable/docs/create-manage-protobuf-schemas).
+// 	// +optional
+// 	// +kcc:proto:field=google.cloud.bigquery.v2.BigtableProtoConfig.schema_bundle_id
+// 	SchemaBundleID *string `json:"schemaBundleID,omitempty"`
+//
+// 	// Optional. The fully qualified proto message name of the protobuf, in the
+// 	// format "foo.bar.Message".
+// 	// +optional
+// 	// +kcc:proto:field=google.cloud.bigquery.v2.BigtableProtoConfig.proto_message_name
+// 	ProtoMessageName *string `json:"protoMessageName,omitempty"`
+// }
 
 // +kcc:proto=google.cloud.bigquery.v2.BigtableColumn
 type BigtableColumn struct {
@@ -327,11 +328,12 @@ type BigtableColumn struct {
 	// +kcc:proto:field=google.cloud.bigquery.v2.BigtableColumn.only_read_latest
 	OnlyReadLatest *bool `json:"onlyReadLatest,omitempty"`
 
+	// NOT YET
 	// Optional. Protobuf-specific configurations, which only take effect when
 	// encoding is PROTO_BINARY.
 	// +optional
 	// +kcc:proto:field=google.cloud.bigquery.v2.BigtableColumn.proto_config
-	ProtoConfig *BigtableProtoConfig `json:"protoConfig,omitempty"`
+	// ProtoConfig *BigtableProtoConfig `json:"protoConfig,omitempty"`
 }
 
 // +kcc:proto=google.cloud.bigquery.v2.BigtableColumnFamily
@@ -370,11 +372,12 @@ type BigtableColumnFamily struct {
 	// +kcc:proto:field=google.cloud.bigquery.v2.BigtableColumnFamily.only_read_latest
 	OnlyReadLatest *bool `json:"onlyReadLatest,omitempty"`
 
+	// NOT YET
 	// Optional. Protobuf-specific configurations, which only take effect when
 	// encoding is PROTO_BINARY.
 	// +optional
 	// +kcc:proto:field=google.cloud.bigquery.v2.BigtableColumnFamily.proto_config
-	ProtoConfig *BigtableProtoConfig `json:"protoConfig,omitempty"`
+	// ProtoConfig *BigtableProtoConfig `json:"protoConfig,omitempty"`
 }
 
 // +kcc:proto=google.cloud.bigquery.v2.BigtableOptions

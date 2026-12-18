@@ -44,16 +44,10 @@ spec:
               onlyReadLatest: false
             - qualifierString: col2
               fieldName: col_two
-              type: JSON
-              encoding: PROTO_BINARY
+              type: STRING
+              encoding: TEXT
               onlyReadLatest: true
-              protoConfig:
-                schemaBundleID: col-schema-bundle
-                protoMessageName: example.pkg.ColumnMessage
         - familyID: family2
-          type: JSON
-          encoding: PROTO_BINARY
+          type: INTEGER
+          encoding: BINARY
           onlyReadLatest: false
-          protoConfig:
-            schemaBundleID: family-schema-bundle
-            protoMessageName: example.pkg.FamilyMessage

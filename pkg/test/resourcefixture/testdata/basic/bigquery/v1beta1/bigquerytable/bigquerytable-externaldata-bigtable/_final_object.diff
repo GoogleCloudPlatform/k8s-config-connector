@@ -4,11 +4,11 @@
 <   generation: 3
 ---
 >   generation: 2
-57d55
+51d49
 <   resourceID: bigquerytable-${uniqueId}
-66a65
+60a59
 >   externalRef: projects/${projectId}/datasets/bigquerydataset${uniqueId}/tables/bigquerytable-${uniqueId}
-69c68
+63c62
 <   observedGeneration: 3
 ---
 >   observedGeneration: 2

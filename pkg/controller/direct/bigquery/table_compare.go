@@ -232,25 +232,6 @@ func externalDataConfigurationEqual(actual, desired *bigquery.ExternalDataConfig
 	return equal, nil
 }
 
-func bigtableProtoConfigEq(actual, desired *bigquery.BigtableProtoConfig, prefix string, diff *structuredreporting.Diff) bool {
-	if actual == nil && desired == nil {
-		return true
-	}
-	if actual == nil || desired == nil {
-		diff.AddField(prefix, actual, desired)
-		return false
-	}
-	if actual.SchemaBundleId != desired.SchemaBundleId {
-		diff.AddField(prefix+".schema_bundle_id", actual.SchemaBundleId, desired.SchemaBundleId)
-		return false
-	}
-	if actual.ProtoMessageName != desired.ProtoMessageName {
-		diff.AddField(prefix+".proto_message_name", actual.ProtoMessageName, desired.ProtoMessageName)
-		return false
-	}
-	return true
-}
-
 func bigtableColumnEq(actual, desired *bigquery.BigtableColumn, prefix string, diff *structuredreporting.Diff) bool {
 	if actual == nil && desired == nil {
 		return true
@@ -281,9 +262,6 @@ func bigtableColumnEq(actual, desired *bigquery.BigtableColumn, prefix string, d
 	}
 	if actual.OnlyReadLatest != desired.OnlyReadLatest {
 		diff.AddField(prefix+".only_read_latest", actual.OnlyReadLatest, desired.OnlyReadLatest)
-		return false
-	}
-	if !bigtableProtoConfigEq(actual.ProtoConfig, desired.ProtoConfig, prefix+".proto_config", diff) {
 		return false
 	}
 	return true
@@ -328,9 +306,6 @@ func bigtableColumnFamilyEq(actual, desired *bigquery.BigtableColumnFamily, pref
 	}
 	if actual.OnlyReadLatest != desired.OnlyReadLatest {
 		diff.AddField(prefix+".only_read_latest", actual.OnlyReadLatest, desired.OnlyReadLatest)
-		return false
-	}
-	if !bigtableProtoConfigEq(actual.ProtoConfig, desired.ProtoConfig, prefix+".proto_config", diff) {
 		return false
 	}
 	if !bigtableColumnsEq(actual.Columns, desired.Columns, prefix+".columns", diff) {

@@ -67,26 +67,6 @@ func FixBigQueryTableBigtableOptions(state map[string]interface{}) map[string]in
 			delete(cf, "familyId")
 			cf["familyID"] = fid
 		}
-		if pc, ok := cf["protoConfig"].(map[string]interface{}); ok && pc != nil {
-			if sbid, ok := pc["schemaBundleId"]; ok {
-				delete(pc, "schemaBundleId")
-				pc["schemaBundleID"] = sbid
-			}
-		}
-		if cols, ok := cf["columns"].([]interface{}); ok && cols != nil {
-			for _, colRaw := range cols {
-				col, ok := colRaw.(map[string]interface{})
-				if !ok || col == nil {
-					continue
-				}
-				if pc, ok := col["protoConfig"].(map[string]interface{}); ok && pc != nil {
-					if sbid, ok := pc["schemaBundleId"]; ok {
-						delete(pc, "schemaBundleId")
-						pc["schemaBundleID"] = sbid
-					}
-				}
-			}
-		}
 	}
 	return state
 }
