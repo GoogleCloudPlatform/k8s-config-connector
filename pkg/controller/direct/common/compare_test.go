@@ -1794,11 +1794,26 @@ func TestCompareSpecifiedSpec_ListOrderingOptions(t *testing.T) {
 			{WithOrderedListPaths()},
 			{WithUnorderedListPaths("")},
 			{WithOrderedListPaths("")},
+			{WithUnorderedListPaths("nonExistent")},
+			{WithOrderedListPaths("nodeTaints")},
+			{WithUnorderedListPaths("service.non_existent")},
+			{WithOrderedListPaths("service..method")},
+			{WithUnorderedListPaths(".dependency")},
+			{WithUnorderedListPaths("name")},
+			{WithOrderedListPaths("service.name")},
+			{WithUnorderedListPaths("options")},
+			{WithOrderedListPaths("name.sub")},
+			{WithUnorderedListPaths("dependency.sub")},
 		}
 		for _, opts := range invalidOpts {
 			if _, err := CompareSpecifiedSpec(ctx, desired, actual, specifiedTestSpecFromProto, specifiedTestSpecToProto, nil, opts...); err == nil {
 				t.Errorf("expected validation error for options %+v, got nil", opts)
 			}
+		}
+
+		// Even with typed-nil inputs, invalid list paths are rejected against ProtoT's descriptor.
+		if _, err := CompareSpecifiedSpec(ctx, (*specifiedTestSpec)(nil), (*descriptorpb.FileDescriptorProto)(nil), specifiedTestSpecFromProto, specifiedTestSpecToProto, nil, WithUnorderedListPaths("nodeTaints")); err == nil {
+			t.Errorf("expected validation error for typed-nil proto with invalid list path, got nil")
 		}
 	})
 
@@ -2014,6 +2029,10 @@ func TestCompareSpecifiedSpec_ListOrderingOptions(t *testing.T) {
 		}
 		if d := cmp.Diff([]string{"fields"}, resOrdered.FieldMask.GetPaths()); d != "" {
 			t.Errorf("expected fields diff by default (-want +got):\n%s", d)
+		}
+
+		if _, err := CompareSpecifiedSpec(ctx, desired, actual, fromProto, toProto, nil, WithUnorderedListPaths("fields")); err == nil {
+			t.Errorf("expected error when map field %q is passed to WithUnorderedListPaths", "fields")
 		}
 
 		resUnordered, err := CompareSpecifiedSpec(ctx, desired, actual, fromProto, toProto, nil, WithUnorderedListPaths("fields.list_value.values"))
@@ -2633,6 +2652,22 @@ func TestCompareSpecifiedSpecAndLabels(t *testing.T) {
 			t.Errorf("MergedDesired.Labels mismatch (-want +got):\n%s", diff)
 		}
 	})
+
+	t.Run("rejects empty, unknown, or non-map labelsFieldName", func(t *testing.T) {
+		u := &unstructured.Unstructured{}
+		desired := &specifiedTestSpec{Description: stringPtr("my-inst")}
+		actual := &pb.Instance{Description: "my-inst"}
+
+		if _, err := CompareSpecifiedSpecAndLabels(ctx, u, desired, actual, "", fromProto, toProto, nil); err == nil || !strings.Contains(err.Error(), "CompareSpecifiedSpec") {
+			t.Errorf("expected error referencing CompareSpecifiedSpec for empty labelsFieldName, got %v", err)
+		}
+		if _, err := CompareSpecifiedSpecAndLabels(ctx, u, desired, actual, "userLabels", fromProto, toProto, nil); err == nil || !strings.Contains(err.Error(), "CompareSpecifiedSpec") {
+			t.Errorf("expected error referencing CompareSpecifiedSpec for unknown labelsFieldName, got %v", err)
+		}
+		if _, err := CompareSpecifiedSpecAndLabels(ctx, u, desired, actual, "description", fromProto, toProto, nil); err == nil {
+			t.Errorf("expected error for non-map labelsFieldName %q, got nil", "description")
+		}
+	})
 }
 
 func TestDiffForFields_FineGrainedEdgeCases(t *testing.T) {
@@ -2858,10 +2893,8 @@ func TestDiffForFields_FineGrainedEdgeCases(t *testing.T) {
 		if !diff.HasDiff() {
 			t.Fatalf("expected diff for one-sided populated submessage")
 		}
-		got := sets.New(mask.GetPaths()...)
-		want := sets.New("options.go_package", "options.java_package")
-		if !got.Equal(want) {
-			t.Errorf("FieldMask.Paths = %v, want %v", got, want)
+		if d := cmp.Diff([]string{"options.go_package", "options.java_package"}, mask.GetPaths()); d != "" {
+			t.Errorf("FieldMask.Paths mismatch (-want +got):\n%s", d)
 		}
 
 		// Proto3 optional creates a synthetic oneof; DiffForFields must still recurse into leaf fields.

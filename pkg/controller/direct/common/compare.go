@@ -460,8 +460,10 @@ func WithSortAllListFields() CompareOption {
 }
 
 // WithUnorderedListPaths enables deterministic sorting only for the specified proto
-// field paths (e.g. "config.taints", "handlers.methods"); all other lists stay ordered.
-// Mutually exclusive with WithSortAllListFields and WithOrderedListPaths.
+// repeated (fd.IsList()) field paths using proto snake_case names (e.g. "config.taints",
+// "handlers.methods"); all other lists stay ordered. KRM-slice-to-proto-map fields (such as
+// deployment.files) are proto maps rather than lists and require WithSortAllListFields() to
+// remain atomic. Mutually exclusive with WithSortAllListFields and WithOrderedListPaths.
 func WithUnorderedListPaths(paths ...string) CompareOption {
 	return func(c *compareConfig) {
 		c.hasUnorderedListPaths = true
@@ -482,8 +484,10 @@ func WithUnorderedListPaths(paths ...string) CompareOption {
 	}
 }
 
-// WithOrderedListPaths keeps only the specified proto field paths ordered and enables
-// deterministic sorting for all other repeated fields.
+// WithOrderedListPaths keeps only the specified proto repeated (fd.IsList()) field paths
+// ordered (using proto snake_case names) and enables deterministic sorting for all other
+// repeated fields. KRM-slice-to-proto-map fields are proto maps rather than lists and
+// require WithSortAllListFields() to remain atomic.
 // Mutually exclusive with WithSortAllListFields and WithUnorderedListPaths.
 func WithOrderedListPaths(paths ...string) CompareOption {
 	return func(c *compareConfig) {
@@ -505,7 +509,7 @@ func WithOrderedListPaths(paths ...string) CompareOption {
 	}
 }
 
-func (c *compareConfig) validate() error {
+func (c *compareConfig) validate(desc protoreflect.MessageDescriptor) error {
 	if c == nil {
 		return nil
 	}
@@ -524,6 +528,82 @@ func (c *compareConfig) validate() error {
 	}
 	if modes > 1 {
 		return fmt.Errorf("WithSortAllListFields, WithUnorderedListPaths, and WithOrderedListPaths are mutually exclusive")
+	}
+	for _, paths := range []sets.Set[string]{c.unorderedListPaths, c.orderedListPaths} {
+		for _, p := range sets.List(paths) {
+			if err := validateProtoListPath(desc, p); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+func protoMessageDescriptor[ProtoT proto.Message](msgs ...ProtoT) protoreflect.MessageDescriptor {
+	for _, msg := range msgs {
+		if m := protoReflectOrNil(msg); m != nil && m.IsValid() {
+			return m.Descriptor()
+		}
+	}
+	t := reflect.TypeFor[ProtoT]()
+	if t != nil && t.Kind() == reflect.Ptr {
+		if pb, ok := reflect.New(t.Elem()).Interface().(proto.Message); ok {
+			if pr := pb.ProtoReflect(); pr.IsValid() {
+				return pr.Descriptor()
+			}
+		}
+	}
+	return nil
+}
+
+func validateProtoListPath(desc protoreflect.MessageDescriptor, path string) error {
+	if desc == nil {
+		return nil
+	}
+	segments := strings.Split(path, ".")
+	curr := desc
+	for i, seg := range segments {
+		if seg == "" {
+			return fmt.Errorf("invalid list path %q in CompareOption: empty path segment", path)
+		}
+		fd := curr.Fields().ByName(protoreflect.Name(seg))
+		if fd == nil {
+			return fmt.Errorf("invalid list path %q in CompareOption: field %q not found on %s (expected proto snake_case field name)", path, seg, curr.FullName())
+		}
+		if i == len(segments)-1 {
+			if !fd.IsList() {
+				return fmt.Errorf("invalid list path %q in CompareOption: field %q on %s is not a repeated list field", path, seg, curr.FullName())
+			}
+			return nil
+		}
+		if fd.IsMap() {
+			if fd.MapValue().Kind() != protoreflect.MessageKind {
+				return fmt.Errorf("invalid list path %q in CompareOption: map field %q on %s does not have message values", path, seg, curr.FullName())
+			}
+			curr = fd.MapValue().Message()
+			continue
+		}
+		if fd.Kind() != protoreflect.MessageKind {
+			return fmt.Errorf("invalid list path %q in CompareOption: intermediate field %q on %s is not a message", path, seg, curr.FullName())
+		}
+		curr = fd.Message()
+	}
+	return nil
+}
+
+func validateProtoLabelsField(desc protoreflect.MessageDescriptor, labelsFieldName string) error {
+	if labelsFieldName == "" {
+		return fmt.Errorf("labelsFieldName cannot be empty; use CompareSpecifiedSpec if the resource has no labels field")
+	}
+	if desc == nil {
+		return nil
+	}
+	fd := desc.Fields().ByName(protoreflect.Name(labelsFieldName))
+	if fd == nil {
+		return fmt.Errorf("labelsFieldName %q not found on %s; use CompareSpecifiedSpec if the resource has no labels field", labelsFieldName, desc.FullName())
+	}
+	if !fd.IsMap() || fd.MapKey().Kind() != protoreflect.StringKind || fd.MapValue().Kind() != protoreflect.StringKind {
+		return fmt.Errorf("labelsFieldName %q on %s is not a map<string, string> field", labelsFieldName, desc.FullName())
 	}
 	return nil
 }
@@ -984,8 +1064,6 @@ func DiffForFields(ctx context.Context, desired protoreflect.Message, actual pro
 		actual = desired.Type().New()
 	}
 
-	var paths []string
-
 	var recurse func(prefix string, desiredParent, actualParent protoreflect.Message)
 	recurse = func(prefix string, desiredParent, actualParent protoreflect.Message) {
 		fields := actualParent.Descriptor().Fields()
@@ -1007,7 +1085,6 @@ func DiffForFields(ctx context.Context, desired protoreflect.Message, actual pro
 					continue
 				}
 				diff.AddProtoField(fieldDiff.FieldPath, f, valToAny(fieldDiff.ActualValue), valToAny(fieldDiff.DesiredValue))
-				paths = append(paths, fieldDiff.FieldPath)
 			}
 		}
 	}
@@ -1017,6 +1094,11 @@ func DiffForFields(ctx context.Context, desired protoreflect.Message, actual pro
 	slices.SortFunc(diff.Fields, func(a, b structuredreporting.DiffField) int {
 		return strings.Compare(a.ID, b.ID)
 	})
+
+	var paths []string
+	for _, field := range diff.Fields {
+		paths = append(paths, field.ID)
+	}
 
 	return diff, &fieldmaskpb.FieldMask{Paths: paths}, nil
 }
@@ -1041,6 +1123,12 @@ func shouldRecurseIntoFieldForDiff(field protoreflect.FieldDescriptor, desiredPa
 	}
 	// When a real oneof arm is set on only one side (branch switched, set, or cleared),
 	// emit the arm field path rather than recursing into stale/cleared subfields.
+	// TODO: Switching oneof arms emits both the old and new arm names in FieldMask.Paths
+	// (consistent with DiffForTopLevelFields). Under AIP-134/AIP-161 FieldMask semantics,
+	// listing the cleared arm alongside the active arm should normally be fine (setting the
+	// new arm replaces the oneof), though occasionally GCP APIs enforce stricter validation
+	// and reject multiple arms of the same oneof in update_mask—if encountered, consider an
+	// option to omit the cleared arm.
 	if oo := field.ContainingOneof(); oo != nil && !oo.IsSynthetic() && dHas != aHas {
 		return false
 	}
@@ -1192,7 +1280,8 @@ func CompareSpecifiedSpec[SpecType any, ProtoT interface {
 			opt(cfg)
 		}
 	}
-	if err := cfg.validate(); err != nil {
+	desc := protoMessageDescriptor(actualProto)
+	if err := cfg.validate(desc); err != nil {
 		return nil, err
 	}
 
@@ -1216,6 +1305,13 @@ func CompareSpecifiedSpec[SpecType any, ProtoT interface {
 	if err := mapCtx.Err(); err != nil {
 		return nil, err
 	}
+	if desc == nil {
+		if postDesc := protoMessageDescriptor(actualProtoMasked, desiredProto); postDesc != nil {
+			if err := cfg.validate(postDesc); err != nil {
+				return nil, err
+			}
+		}
+	}
 
 	// Step 3: Build mergedDesiredKRMSpec from desiredKRMSpec and actualKRMSpec:
 	//   - Clone desiredKRMSpec -> mergedDesiredKRMSpec
@@ -1232,11 +1328,13 @@ func CompareSpecifiedSpec[SpecType any, ProtoT interface {
 		mergeUnsetFieldsAtomicSlices(reflect.ValueOf(mergedDesiredKRMSpec), reflect.ValueOf(actualKRMSpec))
 	} else {
 		// TODO: sliceElemHasNoConflicts inside mergeUnsetFieldsGreenfield runs before
-		// normalizeProtoForDiff. If an ordered list element has a non-canonical field
-		// (canonicalized only in normalizeProtoForDiff) and omits a sibling field set on
-		// actual, element matching treats it as a conflict and skips merging that sibling
-		// field, causing a steady-state diff; work around per controller by canonicalizing
-		// before calling CompareSpecifiedSpec until a post-normalization proto merge is needed.
+		// normalizeProtoForDiff and without unordered-list path awareness. If an ordered
+		// list element omits a sibling field set on actual and has either a non-canonical
+		// field (canonicalized only in normalizeProtoForDiff) or a reordered unordered child
+		// list (in mixed mode), element matching treats it as a conflict and skips merging
+		// that sibling field, causing a steady-state diff; work around per controller by
+		// canonicalizing before calling CompareSpecifiedSpec until a post-normalization
+		// proto merge is needed.
 		mergeUnsetFieldsGreenfield(reflect.ValueOf(mergedDesiredKRMSpec), reflect.ValueOf(actualKRMSpec))
 	}
 
@@ -1312,9 +1410,21 @@ func CompareSpecifiedSpecAndLabels[SpecType any, ProtoT interface {
 	normalizeProtoForDiff func(ctx context.Context, pb ProtoT) error,
 	opts ...CompareOption,
 ) (*SpecDiffResult[ProtoT], error) {
+	desc := protoMessageDescriptor(actualProto)
+	if err := validateProtoLabelsField(desc, labelsFieldName); err != nil {
+		return nil, err
+	}
+
 	diffRes, err := CompareSpecifiedSpec(ctx, desiredKRMSpec, actualProto, specFromProto, specToProto, normalizeProtoForDiff, opts...)
 	if err != nil {
 		return nil, err
+	}
+	if desc == nil {
+		if postDesc := protoMessageDescriptor(diffRes.MergedDesired); postDesc != nil {
+			if err := validateProtoLabelsField(postDesc, labelsFieldName); err != nil {
+				return nil, err
+			}
+		}
 	}
 
 	desiredLabels := label.GCPLabels(u)
