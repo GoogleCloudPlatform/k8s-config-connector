@@ -16,7 +16,9 @@ package dataflow
 
 import (
 	"context"
+	"errors"
 	"testing"
+	"time"
 
 	pb "cloud.google.com/go/dataflow/apiv1beta3/dataflowpb"
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/dataflow/v1beta1"
@@ -263,6 +265,7 @@ func TestDataflowJobAdapter_Delete(t *testing.T) {
 		name                string
 		annotations         map[string]string
 		actualState         pb.JobState
+		updateJobState      pb.JobState
 		getJobStates        []pb.JobState
 		wantRequestedStates []pb.JobState
 		wantGetJobCalls     int
@@ -302,6 +305,27 @@ func TestDataflowJobAdapter_Delete(t *testing.T) {
 			wantGetJobCalls:     1,
 		},
 		{
+			name: "skip-wait stops at the UpdateJob response state without polling",
+			annotations: map[string]string{
+				onDeleteAnnotation:                 "cancel",
+				skipWaitOnJobTerminationAnnotation: "true",
+			},
+			actualState:         pb.JobState_JOB_STATE_RUNNING,
+			updateJobState:      pb.JobState_JOB_STATE_CANCELLING,
+			getJobStates:        []pb.JobState{pb.JobState_JOB_STATE_CANCELLED},
+			wantRequestedStates: []pb.JobState{pb.JobState_JOB_STATE_CANCELLED},
+			wantGetJobCalls:     0,
+		},
+		{
+			name:                "without skip-wait a cancelling UpdateJob response still polls",
+			annotations:         map[string]string{onDeleteAnnotation: "cancel"},
+			actualState:         pb.JobState_JOB_STATE_RUNNING,
+			updateJobState:      pb.JobState_JOB_STATE_CANCELLING,
+			getJobStates:        []pb.JobState{pb.JobState_JOB_STATE_CANCELLED},
+			wantRequestedStates: []pb.JobState{pb.JobState_JOB_STATE_CANCELLED},
+			wantGetJobCalls:     1,
+		},
+		{
 			name:                "terminal job is released without an update, even with an invalid annotation",
 			annotations:         map[string]string{onDeleteAnnotation: "bogus"},
 			actualState:         pb.JobState_JOB_STATE_DONE,
@@ -312,7 +336,7 @@ func TestDataflowJobAdapter_Delete(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			jobsClient := &fakeDataflowJobsClient{getJobStates: tc.getJobStates}
+			jobsClient := &fakeDataflowJobsClient{updateJobState: tc.updateJobState, getJobStates: tc.getJobStates}
 			adapter := newTestDataflowJobAdapter(jobsClient, tc.actualState)
 			deleteOp := newTestDeleteOperation(tc.annotations)
 
@@ -352,6 +376,27 @@ func TestDataflowJobAdapter_Delete_InvalidAnnotation(t *testing.T) {
 	}
 }
 
+func TestDataflowJobAdapter_Delete_ContextCancelled(t *testing.T) {
+	jobsClient := &fakeDataflowJobsClient{getJobStates: []pb.JobState{pb.JobState_JOB_STATE_DRAINING}}
+	adapter := newTestDataflowJobAdapter(jobsClient, pb.JobState_JOB_STATE_RUNNING)
+	adapter.deletePollInterval = time.Hour
+	deleteOp := newTestDeleteOperation(nil)
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+
+	deleted, err := adapter.Delete(ctx, deleteOp)
+
+	if !errors.Is(err, context.Canceled) {
+		t.Errorf("Delete() with a cancelled context error = %v, want %v", err, context.Canceled)
+	}
+	if deleted {
+		t.Errorf("Delete() with a cancelled context = true, want false")
+	}
+	if jobsClient.getJobCalls != 0 {
+		t.Errorf("Delete() with a cancelled context made %d GetJob calls, want 0", jobsClient.getJobCalls)
+	}
+}
+
 func newTestDataflowJobAdapter(jobsClient dataflowJobsClient, actualState pb.JobState) *dataflowJobAdapter {
 	return &dataflowJobAdapter{
 		projectID:  "test-project",
@@ -372,7 +417,10 @@ func newTestDeleteOperation(annotations map[string]string) *directbase.DeleteOpe
 
 // fakeDataflowJobsClient returns getJobStates in order from GetJob (repeating
 // the last one) and records the requested state of every UpdateJob call.
+// UpdateJob returns updateJobState as the current state; leave it unset to
+// match real Dataflow, which omits currentState from the UpdateJob response.
 type fakeDataflowJobsClient struct {
+	updateJobState  pb.JobState
 	getJobStates    []pb.JobState
 	getJobCalls     int
 	requestedStates []pb.JobState
@@ -386,5 +434,5 @@ func (f *fakeDataflowJobsClient) GetJob(_ context.Context, req *pb.GetJobRequest
 
 func (f *fakeDataflowJobsClient) UpdateJob(_ context.Context, req *pb.UpdateJobRequest, _ ...gax.CallOption) (*pb.Job, error) {
 	f.requestedStates = append(f.requestedStates, req.GetJob().GetRequestedState())
-	return &pb.Job{Id: req.GetJobId()}, nil
+	return &pb.Job{Id: req.GetJobId(), CurrentState: f.updateJobState}, nil
 }

@@ -231,26 +231,29 @@ func (a *dataflowJobAdapter) Delete(ctx context.Context, deleteOp *directbase.De
 		return false, fmt.Errorf("deleting dataflow job %s: %w", jobFQN, err)
 	}
 
-	deleted := false
-	for !deleted {
-		time.Sleep(a.deletePollInterval)
+	log.Info("updated job", "updated", updatedJob)
+
+	// Skip polling if the UpdateJob response already has a state we can stop at.
+	// Real Dataflow usually omits currentState from this response, so we poll.
+	if policy.isTerminationReached(updatedJob.GetCurrentState()) {
+		return true, nil
+	}
+
+	for {
+		select {
+		case <-ctx.Done():
+			return false, fmt.Errorf("waiting for termination of dataflow job %s: %w", jobFQN, ctx.Err())
+		case <-time.After(a.deletePollInterval):
+		}
 		latest, err := a.getJob(ctx, jobID)
 		if err != nil {
 			return false, fmt.Errorf("getting state of job: %w", err)
 		}
-		if latest == nil {
-			deleted = true
-			break
+		if latest == nil || policy.isTerminationReached(latest.GetCurrentState()) {
+			return true, nil
 		}
-		if policy.isTerminationReached(latest.CurrentState) {
-			deleted = true
-		} else {
-			log.Info("waiting for job termination", "state", latest.CurrentState, "requestedState", policy.requestedState)
-		}
+		log.Info("waiting for job termination", "state", latest.GetCurrentState(), "requestedState", policy.requestedState)
 	}
-
-	log.Info("updated job", "updated", updatedJob)
-	return true, nil
 }
 
 const (
