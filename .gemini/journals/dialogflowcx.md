@@ -194,3 +194,19 @@
   - Updated `AdapterForObject` in `dialogflowcxenvironment_controller.go` to invoke `common.NormalizeGreenfieldReferences` before calling `GetIdentity`, and retained the `{location}-dialogflow.googleapis.com` endpoint configuration.
   - Verified round-trip fuzzing passes via `FOCUS=DialogflowCXEnvironment go test -count=1 -v ./pkg/fuzztesting/fuzztests/... -run TestFocusedMappers`.
 
+## DialogflowCXEnvironment Controller and E2E Findings
+
+- **GCP API Invariant: Start Flow Version Requirement**:
+  - The Dialogflow CX API enforces that `CreateEnvironmentRequest` must provide a version config pointing to a snapshot version of the agent's start flow (`flows/00000000-0000-0000-0000-000000000000`). If omitted or referencing another flow, GCP returns `400: Version must be provided for start flow resource.`
+  - Prerequisite flow version `versions/13` on the shared test agent `4888fac5-5f1c-401e-a5e2-fe19d1f0bebf` was created and trained (`SUCCEEDED`) to satisfy the start flow version requirement without race conditions.
+- **GAPIC REST LRO Metadata Unmarshaling Fix**:
+  - `CreateEnvironment` and `UpdateEnvironment` return a long-running operation whose metadata is a `google.protobuf.Struct`. In the GAPIC Go REST client, unmarshaling the LRO metadata Struct failed with `proto: (line 5:3): missing "value" field` during `op.Wait()`.
+  - In `dialogflowcxenvironment_controller.go`, handled this known GAPIC REST limitation in both `Create` and `Update`: when `op.Wait()` returns `missing "value" field`, the created/updated environment is retrieved via `ListEnvironments` / `GetEnvironment`.
+- **E2E Golden Fixtures Recorded Against Real GCP**:
+  - `dialogflowcxenvironment-minimal`: Minimal spec with `parentRef`, `displayName`, and `versionConfigs`, testing create, in-place update (`displayName`, `description`), and delete.
+  - `dialogflowcxenvironment-maximal`: Maximal spec testing `displayName`, `description`, `versionConfigs`, and mutable `testCasesConfig` (`enableContinuousRun`, `enablePredeploymentRun`), testing create, update, and delete.
+  - Both fixtures passed all 7/7 automated validation checks in `unified_test.go` (`hack/record-gcp`) against real GCP project `cnrm-barni-4`.
+  - Cleared missing-field exceptions for `dialogflowcxenvironments` in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+
+
+

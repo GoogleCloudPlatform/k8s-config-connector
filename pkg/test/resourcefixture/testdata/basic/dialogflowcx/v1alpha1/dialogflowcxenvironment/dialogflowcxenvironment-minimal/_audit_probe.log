@@ -1,0 +1,41 @@
+GET https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/environments?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "environments": [
+    {
+      "description": "Updated minimal environment description",
+      "displayName": "min-env-upd-${uniqueId}",
+      "name": "projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/environments/e3871546-2337-4f5d-8c8d-7705e7b8a017",
+      "updateTime": "2026-12-18T11:59:35.164504Z",
+      "versionConfigs": [
+        {
+          "version": "projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/flows/00000000-0000-0000-0000-000000000000/versions/13"
+        }
+      ]
+    }
+  ]
+}
+
+---
+
+GET https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/environments/e3871546-2337-4f5d-8c8d-7705e7b8a017?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "description": "Updated minimal environment description",
+  "displayName": "min-env-upd-${uniqueId}",
+  "name": "projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/environments/e3871546-2337-4f5d-8c8d-7705e7b8a017",
+  "updateTime": "2024-04-01T12:34:56.123456Z",
+  "versionConfigs": [
+    {
+      "version": "projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/flows/00000000-0000-0000-0000-000000000000/versions/13"
+    }
+  ]
+}

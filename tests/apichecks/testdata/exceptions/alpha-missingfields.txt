@@ -3878,13 +3878,7 @@
 [missing_field] crd=dialogflowconversationprofiles.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.ttsConfig.volumeGainDb" is not set in unstructured objects
 [missing_field] crd=dialogflowcxagents.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.securitySettings" is not set in unstructured objects
 [missing_field] crd=dialogflowcxentitytypes.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.languageCode" is not set in unstructured objects
-[missing_field] crd=dialogflowcxenvironments.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.description" is not set in unstructured objects
-[missing_field] crd=dialogflowcxenvironments.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.displayName" is not set in unstructured objects
-[missing_field] crd=dialogflowcxenvironments.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.parentRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=dialogflowcxenvironments.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.testCasesConfig.enableContinuousRun" is not set in unstructured objects
-[missing_field] crd=dialogflowcxenvironments.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.testCasesConfig.enablePredeploymentRun" is not set in unstructured objects
 [missing_field] crd=dialogflowcxenvironments.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.testCasesConfig.testCases[]" is not set in unstructured objects
-[missing_field] crd=dialogflowcxenvironments.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.versionConfigs[].version" is not set in unstructured objects
 [missing_field] crd=dialogflowcxenvironments.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.webhookConfig.webhookOverrides[].disabled" is not set in unstructured objects
 [missing_field] crd=dialogflowcxenvironments.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.webhookConfig.webhookOverrides[].displayName" is not set in unstructured objects
 [missing_field] crd=dialogflowcxenvironments.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.webhookConfig.webhookOverrides[].genericWebService.allowedCACerts[]" is not set in unstructured objects
