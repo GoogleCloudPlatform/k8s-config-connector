@@ -300,7 +300,7 @@ func ExternalDataConfiguration_FromProto(mapCtx *direct.MapContext, in *pb.Exter
 	out.Compression = direct.LazyPtr(in.Compression)
 	out.CsvOptions = CsvOptions_FromProto(mapCtx, in.CsvOptions)
 	out.JsonOptions = JsonOptions_FromProto(mapCtx, in.JsonOptions)
-	// MISSING: BigtableOptions
+	out.BigtableOptions = BigtableOptions_FromProto(mapCtx, in.BigtableOptions)
 	out.GoogleSheetsOptions = GoogleSheetsOptions_FromProto(mapCtx, in.GoogleSheetsOptions)
 	out.HivePartitioningOptions = HivePartitioningOptions_FromProto(mapCtx, in.HivePartitioningOptions)
 	// MISSING: ConnectionID
@@ -337,7 +337,7 @@ func ExternalDataConfiguration_ToProto(mapCtx *direct.MapContext, in *krmv1beta1
 	}
 	out.CsvOptions = CsvOptions_ToProto(mapCtx, in.CsvOptions)
 	out.JsonOptions = JsonOptions_ToProto(mapCtx, in.JsonOptions)
-	// MISSING: BigtableOptions
+	out.BigtableOptions = BigtableOptions_ToProto(mapCtx, in.BigtableOptions)
 	out.GoogleSheetsOptions = GoogleSheetsOptions_ToProto(mapCtx, in.GoogleSheetsOptions)
 	out.HivePartitioningOptions = HivePartitioningOptions_ToProto(mapCtx, in.HivePartitioningOptions)
 	// MISSING: ConnectionID
@@ -422,6 +422,129 @@ func JsonOptions_ToProto(mapCtx *direct.MapContext, in *krmv1beta1.JsonOptions) 
 	} else {
 		out.Encoding = direct.ValueOf(in.Encoding)
 	}
+	return out
+}
+
+func BigtableOptions_FromProto(mapCtx *direct.MapContext, in *pb.BigtableOptions) *krmv1beta1.BigtableOptions {
+	if in == nil {
+		return nil
+	}
+	out := &krmv1beta1.BigtableOptions{}
+	out.ColumnFamilies = direct.Slice_FromProto(mapCtx, in.ColumnFamilies, BigtableColumnFamily_FromProto)
+	out.IgnoreUnspecifiedColumnFamilies = direct.LazyPtr(in.IgnoreUnspecifiedColumnFamilies)
+	out.ReadRowkeyAsString = direct.LazyPtr(in.ReadRowkeyAsString)
+	out.OutputColumnFamiliesAsJson = direct.LazyPtr(in.OutputColumnFamiliesAsJson)
+	return out
+}
+
+func BigtableOptions_ToProto(mapCtx *direct.MapContext, in *krmv1beta1.BigtableOptions) *pb.BigtableOptions {
+	if in == nil {
+		return nil
+	}
+	out := &pb.BigtableOptions{}
+	out.ColumnFamilies = direct.Slice_ToProto(mapCtx, in.ColumnFamilies, BigtableColumnFamily_ToProto)
+	if in.IgnoreUnspecifiedColumnFamilies != nil {
+		out.IgnoreUnspecifiedColumnFamilies = *in.IgnoreUnspecifiedColumnFamilies
+		out.ForceSendFields = append(out.ForceSendFields, "IgnoreUnspecifiedColumnFamilies")
+	}
+	if in.ReadRowkeyAsString != nil {
+		out.ReadRowkeyAsString = *in.ReadRowkeyAsString
+		out.ForceSendFields = append(out.ForceSendFields, "ReadRowkeyAsString")
+	}
+	if in.OutputColumnFamiliesAsJson != nil {
+		out.OutputColumnFamiliesAsJson = *in.OutputColumnFamiliesAsJson
+		out.ForceSendFields = append(out.ForceSendFields, "OutputColumnFamiliesAsJson")
+	}
+	return out
+}
+
+func BigtableColumnFamily_FromProto(mapCtx *direct.MapContext, in *pb.BigtableColumnFamily) *krmv1beta1.BigtableColumnFamily {
+	if in == nil {
+		return nil
+	}
+	out := &krmv1beta1.BigtableColumnFamily{}
+	out.FamilyID = direct.LazyPtr(in.FamilyId)
+	out.Type = direct.LazyPtr(in.Type)
+	out.Encoding = direct.LazyPtr(in.Encoding)
+	out.Columns = direct.Slice_FromProto(mapCtx, in.Columns, BigtableColumn_FromProto)
+	out.OnlyReadLatest = direct.LazyPtr(in.OnlyReadLatest)
+	out.ProtoConfig = BigtableProtoConfig_FromProto(mapCtx, in.ProtoConfig)
+	return out
+}
+
+func BigtableColumnFamily_ToProto(mapCtx *direct.MapContext, in *krmv1beta1.BigtableColumnFamily) *pb.BigtableColumnFamily {
+	if in == nil {
+		return nil
+	}
+	out := &pb.BigtableColumnFamily{}
+	out.FamilyId = direct.ValueOf(in.FamilyID)
+	out.Type = direct.ValueOf(in.Type)
+	out.Encoding = direct.ValueOf(in.Encoding)
+	out.Columns = direct.Slice_ToProto(mapCtx, in.Columns, BigtableColumn_ToProto)
+	if in.OnlyReadLatest != nil {
+		out.OnlyReadLatest = *in.OnlyReadLatest
+		out.ForceSendFields = append(out.ForceSendFields, "OnlyReadLatest")
+	}
+	out.ProtoConfig = BigtableProtoConfig_ToProto(mapCtx, in.ProtoConfig)
+	return out
+}
+
+func BigtableColumn_FromProto(mapCtx *direct.MapContext, in *pb.BigtableColumn) *krmv1beta1.BigtableColumn {
+	if in == nil {
+		return nil
+	}
+	out := &krmv1beta1.BigtableColumn{}
+	out.QualifierEncoded = direct.LazyPtr(in.QualifierEncoded)
+	out.QualifierString = direct.LazyPtr(in.QualifierString)
+	out.FieldName = direct.LazyPtr(in.FieldName)
+	out.Type = direct.LazyPtr(in.Type)
+	out.Encoding = direct.LazyPtr(in.Encoding)
+	out.OnlyReadLatest = direct.LazyPtr(in.OnlyReadLatest)
+	out.ProtoConfig = BigtableProtoConfig_FromProto(mapCtx, in.ProtoConfig)
+	return out
+}
+
+func BigtableColumn_ToProto(mapCtx *direct.MapContext, in *krmv1beta1.BigtableColumn) *pb.BigtableColumn {
+	if in == nil {
+		return nil
+	}
+	out := &pb.BigtableColumn{}
+	if in.QualifierEncoded != nil {
+		out.QualifierEncoded = *in.QualifierEncoded
+		out.ForceSendFields = append(out.ForceSendFields, "QualifierEncoded")
+	}
+	if in.QualifierString != nil {
+		out.QualifierString = *in.QualifierString
+		out.ForceSendFields = append(out.ForceSendFields, "QualifierString")
+	}
+	out.FieldName = direct.ValueOf(in.FieldName)
+	out.Type = direct.ValueOf(in.Type)
+	out.Encoding = direct.ValueOf(in.Encoding)
+	if in.OnlyReadLatest != nil {
+		out.OnlyReadLatest = *in.OnlyReadLatest
+		out.ForceSendFields = append(out.ForceSendFields, "OnlyReadLatest")
+	}
+	out.ProtoConfig = BigtableProtoConfig_ToProto(mapCtx, in.ProtoConfig)
+	return out
+}
+
+func BigtableProtoConfig_FromProto(mapCtx *direct.MapContext, in *pb.BigtableProtoConfig) *krmv1beta1.BigtableProtoConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krmv1beta1.BigtableProtoConfig{}
+	out.SchemaBundleID = direct.LazyPtr(in.SchemaBundleId)
+	out.ProtoMessageName = direct.LazyPtr(in.ProtoMessageName)
+	return out
+}
+
+func BigtableProtoConfig_ToProto(mapCtx *direct.MapContext, in *krmv1beta1.BigtableProtoConfig) *pb.BigtableProtoConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.BigtableProtoConfig{}
+	out.SchemaBundleId = direct.ValueOf(in.SchemaBundleID)
+	out.ProtoMessageName = direct.ValueOf(in.ProtoMessageName)
 	return out
 }
 

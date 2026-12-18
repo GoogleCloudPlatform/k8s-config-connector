@@ -49,4 +49,27 @@
     - Added `google.cloud.bigquery.v2.Model` to the proto validator's `discardUnknown` list in `pkg/test/httplogreport/validator/protovalidate.go` because BigQuery REST responses contain fields like `trainingStartTime` not yet defined in the vendored protobuf schema.
     - Both minimal and maximal fixtures verified and recorded against real GCP (`hack/record-gcp`), passing all 7/7 automated validation checks.
 
+## Dual-Controller Notes
+
+### BigQueryTable `externalDataConfiguration.bigtableOptions`
+- BigQueryTable is a dual-controller TF-default resource: `DefaultController: k8s.ReconcilerTypeTerraform`, supported: `[Direct, Terraform]`.
+- Direct Controller:
+  - Mappers implemented in `pkg/controller/direct/bigquery/bigquerytable_mapper.go` for `BigtableOptions`, `BigtableColumnFamily`, `BigtableColumn`, and `BigtableProtoConfig`.
+  - Field comparison in `table_compare.go` (`bigtableOptionsEq`).
+  - `Update` guard in `bigquerytable_controller.go`: added `&& a.actual.Schema != nil` to avoid nil pointer panic on external tables that have no explicit schema.
+  - Fuzzer registered in `bigquerytable_fuzzer.go`.
+- Vendored Terraform Provider:
+  - Added `bigtable_options` to `external_data_configuration` in `resource_bigquery_table.go`.
+  - Added expanders (`expandBigtableOptions`, `expandBigtableColumnFamily`, `expandBigtableColumn`, `expandBigtableProtoConfig`) and flatteners (`flattenBigtableOptions`, etc.).
+  - TF Schema empty string handling: In Terraform schema, string fields default to `""`. Expanders must check `v.(string) != ""` before setting `qualifier_encoded` or `qualifier_string` so empty strings are not serialized into BigQuery API requests.
+- Casing Override (`krmtotf`):
+  - In `pkg/krmtotf/overrides.go`, added `FixBigQueryTableBigtableOptions` in `withCustomExpanders` to map `familyId` -> `familyID` and `schemaBundleId` -> `schemaBundleID` when converting live state from TF to KRM (satisfying CRD OpenAPI schema constraints).
+- Exceptions:
+  - `tests/apichecks/testdata/exceptions/refs_deferred.txt`: added entries for `schemaBundleID` because BigQuery API expects a short SchemaBundle ID rather than a full resource path, and BigQueryTable is v1beta1 while BigtableSchemaBundle is v1alpha1.
+- E2E Fixtures:
+  - `bigquerytable-externaldata-bigtable`: uses Bigtable dependencies (`BigtableInstance`, `BigtableTable`, `BigtableSchemaBundle`).
+  - Recorded against real GCP with `RECORD_AUDIT_PROBE=1 hack/record-gcp`, passing all 7/7 automated checks.
+  - Mock aligned with `hack/compare-mock`.
+
+
 

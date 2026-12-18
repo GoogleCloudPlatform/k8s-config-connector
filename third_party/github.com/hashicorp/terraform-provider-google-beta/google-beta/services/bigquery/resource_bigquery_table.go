@@ -749,6 +749,139 @@ func ResourceBigQueryTable() *schema.Resource {
 							Description: `Defines the list of possible SQL data types to which the source decimal values are converted. This list and the precision and the scale parameters of the decimal field determine the target type. In the order of NUMERIC, BIGNUMERIC, and STRING, a type is picked if it is in the specified list and if it supports the precision and the scale. STRING supports all precision and scale values. If none of the listed types supports the precision and the scale, the type supporting the widest range in the specified list is picked, and if a value exceeds the supported range when reading the data, an error will be thrown. Example: Suppose the value of this field is ["NUMERIC", "BIGNUMERIC"]. If (precision,scale) is: * (38,9) -> NUMERIC; * (39,9) -> BIGNUMERIC (NUMERIC cannot hold 30 integer digits); * (38,10) -> BIGNUMERIC (NUMERIC cannot hold 10 fractional digits); * (76,38) -> BIGNUMERIC; * (77,38) -> BIGNUMERIC (error if value exeeds supported range). This field cannot contain duplicate types. The order of the types in this field is ignored. For example, ["BIGNUMERIC", "NUMERIC"] is the same as ["NUMERIC", "BIGNUMERIC"] and NUMERIC always takes precedence over BIGNUMERIC. Defaults to ["NUMERIC", "STRING"] for ORC and ["NUMERIC"] for the other file formats.`,
 							Elem:        &schema.Schema{Type: schema.TypeString},
 						},
+						"bigtable_options": {
+							Type:        schema.TypeList,
+							Optional:    true,
+							MaxItems:    1,
+							Description: `Additional options if sourceFormat is set to BIGTABLE.`,
+							Elem: &schema.Resource{
+								Schema: map[string]*schema.Schema{
+									"column_families": {
+										Type:        schema.TypeList,
+										Optional:    true,
+										Description: `A list of column families to expose in the table schema along with their types.`,
+										Elem: &schema.Resource{
+											Schema: map[string]*schema.Schema{
+												"columns": {
+													Type:        schema.TypeList,
+													Optional:    true,
+													Description: `A list of columns that should be exposed as individual fields as opposed to a list of (column name, value) pairs.`,
+													Elem: &schema.Resource{
+														Schema: map[string]*schema.Schema{
+															"qualifier_encoded": {
+																Type:        schema.TypeString,
+																Optional:    true,
+																Description: `Qualifier of the column.`,
+															},
+															"qualifier_string": {
+																Type:        schema.TypeString,
+																Optional:    true,
+																Description: `Qualifier string.`,
+															},
+															"field_name": {
+																Type:        schema.TypeString,
+																Optional:    true,
+																Description: `If the qualifier is not a valid BigQuery field identifier, a valid identifier must be provided as the column field name and is used as field name in queries.`,
+															},
+															"type": {
+																Type:        schema.TypeString,
+																Optional:    true,
+																Description: `The type to convert the value in cells of this column.`,
+															},
+															"encoding": {
+																Type:        schema.TypeString,
+																Optional:    true,
+																Description: `The encoding of the values when the type is not STRING.`,
+															},
+															"only_read_latest": {
+																Type:        schema.TypeBool,
+																Optional:    true,
+																Description: `If this is set, only the latest version of value in this column are exposed.`,
+															},
+															"proto_config": {
+																Type:        schema.TypeList,
+																Optional:    true,
+																MaxItems:    1,
+																Description: `Protobuf-specific configurations, only takes effect when the encoding is PROTO_BINARY.`,
+																Elem: &schema.Resource{
+																	Schema: map[string]*schema.Schema{
+																		"proto_message_name": {
+																			Type:        schema.TypeString,
+																			Optional:    true,
+																			Description: `The fully qualified proto message name of the protobuf.`,
+																		},
+																		"schema_bundle_id": {
+																			Type:        schema.TypeString,
+																			Optional:    true,
+																			Description: `The ID of the Bigtable SchemaBundle resource associated with this protobuf.`,
+																		},
+																	},
+																},
+															},
+														},
+													},
+												},
+												"family_id": {
+													Type:        schema.TypeString,
+													Optional:    true,
+													Description: `Identifier of the column family.`,
+												},
+												"type": {
+													Type:        schema.TypeString,
+													Optional:    true,
+													Description: `The type to convert the value in cells of this column family.`,
+												},
+												"encoding": {
+													Type:        schema.TypeString,
+													Optional:    true,
+													Description: `The encoding of the values when the type is not STRING.`,
+												},
+												"only_read_latest": {
+													Type:        schema.TypeBool,
+													Optional:    true,
+													Description: `If this is set only the latest version of value are exposed for all columns in this column family.`,
+												},
+												"proto_config": {
+													Type:        schema.TypeList,
+													Optional:    true,
+													MaxItems:    1,
+													Description: `Protobuf-specific configurations, only takes effect when the encoding is PROTO_BINARY.`,
+													Elem: &schema.Resource{
+														Schema: map[string]*schema.Schema{
+															"proto_message_name": {
+																Type:        schema.TypeString,
+																Optional:    true,
+																Description: `The fully qualified proto message name of the protobuf.`,
+															},
+															"schema_bundle_id": {
+																Type:        schema.TypeString,
+																Optional:    true,
+																Description: `The ID of the Bigtable SchemaBundle resource associated with this protobuf.`,
+															},
+														},
+													},
+												},
+											},
+										},
+									},
+									"ignore_unspecified_column_families": {
+										Type:        schema.TypeBool,
+										Optional:    true,
+										Description: `If field is true, then the column families that are not specified in columnFamilies list are not exposed in the table schema.`,
+									},
+									"read_rowkey_as_string": {
+										Type:        schema.TypeBool,
+										Optional:    true,
+										Description: `If field is true, then the rowkey column families will be read and converted to string.`,
+									},
+									"output_column_families_as_json": {
+										Type:        schema.TypeBool,
+										Optional:    true,
+										Description: `If field is true, then each column family will be read as a single JSON column.`,
+									},
+								},
+							},
+						},
 					},
 				},
 			},
@@ -1675,6 +1808,9 @@ func expandExternalDataConfiguration(cfg interface{}) (*bigquery.ExternalDataCon
 	if v, ok := raw["parquet_options"]; ok {
 		edc.ParquetOptions = expandParquetOptions(v)
 	}
+	if v, ok := raw["bigtable_options"]; ok {
+		edc.BigtableOptions = expandBigtableOptions(v)
+	}
 
 	if v, ok := raw["ignore_unknown_values"]; ok {
 		edc.IgnoreUnknownValues = v.(bool)
@@ -1751,6 +1887,12 @@ func flattenExternalDataConfiguration(edc *bigquery.ExternalDataConfiguration) (
 
 	if edc.ParquetOptions != nil {
 		result["parquet_options"] = flattenParquetOptions(edc.ParquetOptions)
+	}
+
+	if edc.BigtableOptions != nil {
+		if bto := flattenBigtableOptions(edc.BigtableOptions); len(bto) > 0 {
+			result["bigtable_options"] = bto
+		}
 	}
 
 	if edc.JsonOptions != nil {
@@ -2013,6 +2155,285 @@ func flattenJsonOptions(opts *bigquery.JsonOptions) []map[string]interface{} {
 		result["encoding"] = opts.Encoding
 	}
 
+	return []map[string]interface{}{result}
+}
+
+func expandBigtableOptions(configured interface{}) *bigquery.BigtableOptions {
+	if configured == nil || len(configured.([]interface{})) == 0 || configured.([]interface{})[0] == nil {
+		return nil
+	}
+
+	raw := configured.([]interface{})[0].(map[string]interface{})
+	opts := &bigquery.BigtableOptions{}
+
+	var cfRaw []interface{}
+	if v, ok := raw["column_families"]; ok && v != nil {
+		cfRaw = v.([]interface{})
+	} else if v, ok := raw["column_family"]; ok && v != nil {
+		cfRaw = v.([]interface{})
+	}
+
+	for _, columnFamily := range cfRaw {
+		if cf := expandBigtableColumnFamily(columnFamily); cf != nil {
+			opts.ColumnFamilies = append(opts.ColumnFamilies, cf)
+		}
+	}
+
+	if v, ok := raw["ignore_unspecified_column_families"]; ok {
+		opts.IgnoreUnspecifiedColumnFamilies = v.(bool)
+		opts.ForceSendFields = append(opts.ForceSendFields, "IgnoreUnspecifiedColumnFamilies")
+	}
+
+	if v, ok := raw["read_rowkey_as_string"]; ok {
+		opts.ReadRowkeyAsString = v.(bool)
+		opts.ForceSendFields = append(opts.ForceSendFields, "ReadRowkeyAsString")
+	}
+
+	if v, ok := raw["output_column_families_as_json"]; ok {
+		opts.OutputColumnFamiliesAsJson = v.(bool)
+		opts.ForceSendFields = append(opts.ForceSendFields, "OutputColumnFamiliesAsJson")
+	}
+
+	return opts
+}
+
+func expandBigtableColumnFamily(configured interface{}) *bigquery.BigtableColumnFamily {
+	if configured == nil {
+		return nil
+	}
+	raw, ok := configured.(map[string]interface{})
+	if !ok || len(raw) == 0 {
+		return nil
+	}
+	cf := &bigquery.BigtableColumnFamily{}
+
+	var colRaw []interface{}
+	if v, ok := raw["columns"]; ok && v != nil {
+		colRaw = v.([]interface{})
+	} else if v, ok := raw["column"]; ok && v != nil {
+		colRaw = v.([]interface{})
+	}
+
+	for _, col := range colRaw {
+		if c := expandBigtableColumn(col); c != nil {
+			cf.Columns = append(cf.Columns, c)
+		}
+	}
+
+	if v, ok := raw["family_id"]; ok && v.(string) != "" {
+		cf.FamilyId = v.(string)
+	}
+
+	if v, ok := raw["type"]; ok && v.(string) != "" {
+		cf.Type = v.(string)
+	}
+
+	if v, ok := raw["encoding"]; ok && v.(string) != "" {
+		cf.Encoding = v.(string)
+	}
+
+	if v, ok := raw["only_read_latest"]; ok {
+		cf.OnlyReadLatest = v.(bool)
+		cf.ForceSendFields = append(cf.ForceSendFields, "OnlyReadLatest")
+	}
+
+	if v, ok := raw["proto_config"]; ok {
+		cf.ProtoConfig = expandBigtableProtoConfig(v)
+	}
+
+	return cf
+}
+
+func expandBigtableColumn(configured interface{}) *bigquery.BigtableColumn {
+	if configured == nil {
+		return nil
+	}
+	raw, ok := configured.(map[string]interface{})
+	if !ok || len(raw) == 0 {
+		return nil
+	}
+	c := &bigquery.BigtableColumn{}
+
+	if v, ok := raw["qualifier_encoded"]; ok && v.(string) != "" {
+		c.QualifierEncoded = v.(string)
+	}
+
+	if v, ok := raw["qualifier_string"]; ok && v.(string) != "" {
+		c.QualifierString = v.(string)
+	}
+
+	if v, ok := raw["field_name"]; ok && v.(string) != "" {
+		c.FieldName = v.(string)
+	}
+
+	if v, ok := raw["type"]; ok && v.(string) != "" {
+		c.Type = v.(string)
+	}
+
+	if v, ok := raw["encoding"]; ok && v.(string) != "" {
+		c.Encoding = v.(string)
+	}
+
+	if v, ok := raw["only_read_latest"]; ok {
+		c.OnlyReadLatest = v.(bool)
+		c.ForceSendFields = append(c.ForceSendFields, "OnlyReadLatest")
+	}
+
+	if v, ok := raw["proto_config"]; ok {
+		c.ProtoConfig = expandBigtableProtoConfig(v)
+	}
+
+	return c
+}
+
+func expandBigtableProtoConfig(configured interface{}) *bigquery.BigtableProtoConfig {
+	if configured == nil {
+		return nil
+	}
+	var raw map[string]interface{}
+	switch v := configured.(type) {
+	case []interface{}:
+		if len(v) == 0 || v[0] == nil {
+			return nil
+		}
+		raw = v[0].(map[string]interface{})
+	case map[string]interface{}:
+		raw = v
+	default:
+		return nil
+	}
+	if len(raw) == 0 {
+		return nil
+	}
+	pc := &bigquery.BigtableProtoConfig{}
+	if v, ok := raw["proto_message_name"]; ok && v.(string) != "" {
+		pc.ProtoMessageName = v.(string)
+	}
+	if v, ok := raw["schema_bundle_id"]; ok && v.(string) != "" {
+		pc.SchemaBundleId = v.(string)
+	}
+	if pc.ProtoMessageName == "" && pc.SchemaBundleId == "" {
+		return nil
+	}
+	return pc
+}
+
+func flattenBigtableOptions(opts *bigquery.BigtableOptions) []map[string]interface{} {
+	if opts == nil {
+		return nil
+	}
+	result := map[string]interface{}{}
+
+	if len(opts.ColumnFamilies) > 0 {
+		result["column_families"] = flattenBigtableColumnFamilies(opts.ColumnFamilies)
+	}
+
+	if opts.IgnoreUnspecifiedColumnFamilies {
+		result["ignore_unspecified_column_families"] = opts.IgnoreUnspecifiedColumnFamilies
+	}
+
+	if opts.ReadRowkeyAsString {
+		result["read_rowkey_as_string"] = opts.ReadRowkeyAsString
+	}
+
+	if opts.OutputColumnFamiliesAsJson {
+		result["output_column_families_as_json"] = opts.OutputColumnFamiliesAsJson
+	}
+
+	if len(result) == 0 {
+		return nil
+	}
+
+	return []map[string]interface{}{result}
+}
+
+func flattenBigtableColumnFamilies(families []*bigquery.BigtableColumnFamily) []map[string]interface{} {
+	if len(families) == 0 {
+		return nil
+	}
+	results := []map[string]interface{}{}
+
+	for _, item := range families {
+		if item == nil {
+			continue
+		}
+		result := map[string]interface{}{}
+		if len(item.Columns) > 0 {
+			result["columns"] = flattenBigtableColumns(item.Columns)
+		}
+		if item.FamilyId != "" {
+			result["family_id"] = item.FamilyId
+		}
+		if item.Type != "" {
+			result["type"] = item.Type
+		}
+		if item.Encoding != "" {
+			result["encoding"] = item.Encoding
+		}
+		if item.OnlyReadLatest {
+			result["only_read_latest"] = item.OnlyReadLatest
+		}
+		if pc := flattenBigtableProtoConfig(item.ProtoConfig); len(pc) > 0 {
+			result["proto_config"] = pc
+		}
+		results = append(results, result)
+	}
+
+	return results
+}
+
+func flattenBigtableColumns(columns []*bigquery.BigtableColumn) []map[string]interface{} {
+	if len(columns) == 0 {
+		return nil
+	}
+	results := []map[string]interface{}{}
+
+	for _, item := range columns {
+		if item == nil {
+			continue
+		}
+		result := map[string]interface{}{}
+		if item.QualifierEncoded != "" {
+			result["qualifier_encoded"] = item.QualifierEncoded
+		}
+		if item.QualifierString != "" {
+			result["qualifier_string"] = item.QualifierString
+		}
+		if item.FieldName != "" {
+			result["field_name"] = item.FieldName
+		}
+		if item.Type != "" {
+			result["type"] = item.Type
+		}
+		if item.Encoding != "" {
+			result["encoding"] = item.Encoding
+		}
+		if item.OnlyReadLatest {
+			result["only_read_latest"] = item.OnlyReadLatest
+		}
+		if pc := flattenBigtableProtoConfig(item.ProtoConfig); len(pc) > 0 {
+			result["proto_config"] = pc
+		}
+		results = append(results, result)
+	}
+
+	return results
+}
+
+func flattenBigtableProtoConfig(pc *bigquery.BigtableProtoConfig) []map[string]interface{} {
+	if pc == nil {
+		return nil
+	}
+	result := map[string]interface{}{}
+	if pc.ProtoMessageName != "" {
+		result["proto_message_name"] = pc.ProtoMessageName
+	}
+	if pc.SchemaBundleId != "" {
+		result["schema_bundle_id"] = pc.SchemaBundleId
+	}
+	if len(result) == 0 {
+		return nil
+	}
 	return []map[string]interface{}{result}
 }
 

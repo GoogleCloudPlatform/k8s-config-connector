@@ -38,9 +38,57 @@ func withCustomExpanders(state map[string]interface{}, prev *Resource, kind stri
 	switch kind {
 	case "ComputeInstance", "ComputeInstanceTemplate":
 		return ExpandComputeInstanceMetadata(state, prev)
+	case "BigQueryTable":
+		return FixBigQueryTableBigtableOptions(state)
 	default:
 		return state
 	}
+}
+
+func FixBigQueryTableBigtableOptions(state map[string]interface{}) map[string]interface{} {
+	edc, ok := state["externalDataConfiguration"].(map[string]interface{})
+	if !ok || edc == nil {
+		return state
+	}
+	btOpts, ok := edc["bigtableOptions"].(map[string]interface{})
+	if !ok || btOpts == nil {
+		return state
+	}
+	cfs, ok := btOpts["columnFamilies"].([]interface{})
+	if !ok || cfs == nil {
+		return state
+	}
+	for _, cfRaw := range cfs {
+		cf, ok := cfRaw.(map[string]interface{})
+		if !ok || cf == nil {
+			continue
+		}
+		if fid, ok := cf["familyId"]; ok {
+			delete(cf, "familyId")
+			cf["familyID"] = fid
+		}
+		if pc, ok := cf["protoConfig"].(map[string]interface{}); ok && pc != nil {
+			if sbid, ok := pc["schemaBundleId"]; ok {
+				delete(pc, "schemaBundleId")
+				pc["schemaBundleID"] = sbid
+			}
+		}
+		if cols, ok := cf["columns"].([]interface{}); ok && cols != nil {
+			for _, colRaw := range cols {
+				col, ok := colRaw.(map[string]interface{})
+				if !ok || col == nil {
+					continue
+				}
+				if pc, ok := col["protoConfig"].(map[string]interface{}); ok && pc != nil {
+					if sbid, ok := pc["schemaBundleId"]; ok {
+						delete(pc, "schemaBundleId")
+						pc["schemaBundleID"] = sbid
+					}
+				}
+			}
+		}
+	}
+	return state
 }
 
 func withResourceCustomResolvers(config map[string]interface{}, liveState map[string]interface{}, kind string, r *tfschema.Resource) (map[string]interface{}, error) {

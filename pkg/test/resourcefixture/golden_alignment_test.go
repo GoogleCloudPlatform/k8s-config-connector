@@ -1879,6 +1879,28 @@ func getPlaceholdersForKind(kind string) []string {
 	return nil
 }
 
+func getKindPrefix(kind string) string {
+	prefixes := []string{
+		"Bigtable",
+		"NetworkSecurity",
+		"NetworkServices",
+		"Compute",
+		"Storage",
+		"Spanner",
+		"PubSub",
+		"KMS",
+		"IAM",
+		"AlloyDB",
+		"BigQuery",
+	}
+	for _, p := range prefixes {
+		if strings.HasPrefix(kind, p) {
+			return p
+		}
+	}
+	return ""
+}
+
 func trimKindPrefix(kind string) string {
 	prefixes := []string{
 		"Bigtable",
@@ -1958,7 +1980,12 @@ func isDependencyEvent(ev httpEvent, depKinds map[string]string, primaryKind str
 					rpcMethod := parts[len(parts)-1]
 					shortDepKind := trimKindPrefix(kind)
 					shortPrimaryKind := trimKindPrefix(primaryKind)
-					if strings.Contains(rpcMethod, shortDepKind) && !strings.Contains(rpcMethod, shortPrimaryKind) && (strings.Contains(ev.RequestBody, depName) || strings.Contains(ev.ResponseBody, depName)) {
+					primaryPrefix := getKindPrefix(primaryKind)
+					isPrimaryRPC := strings.Contains(rpcMethod, shortPrimaryKind)
+					if primaryPrefix != "" && !strings.Contains(strings.ToLower(ev.URL), strings.ToLower(primaryPrefix)) {
+						isPrimaryRPC = false
+					}
+					if strings.Contains(rpcMethod, shortDepKind) && !isPrimaryRPC && (strings.Contains(ev.RequestBody, depName) || strings.Contains(ev.ResponseBody, depName)) {
 						return true
 					}
 				}

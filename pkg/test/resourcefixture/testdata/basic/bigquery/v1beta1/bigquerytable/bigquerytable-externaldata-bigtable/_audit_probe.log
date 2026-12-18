@@ -1,0 +1,346 @@
+GET https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/${datasetID}?accessPolicyVersion=3&alt=json&datasetView=BASIC_REPLICA_METADATA_VIEW
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "access": [
+    {
+      "role": "OWNER",
+      "specialGroup": "projectOwners"
+    },
+    {
+      "role": "OWNER",
+      "userByEmail": "user@google.com"
+    },
+    {
+      "role": "READER",
+      "specialGroup": "projectReaders"
+    },
+    {
+      "role": "WRITER",
+      "specialGroup": "projectWriters"
+    }
+  ],
+  "creationTime": "123456789",
+  "datasetReference": {
+    "datasetId": "bigquerydataset${uniqueId}",
+    "projectId": "${projectId}"
+  },
+  "etag": "abcdef0123A=",
+  "id": "000000000000000000000",
+  "kind": "bigquery#dataset",
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "lastModifiedTime": "123456789",
+  "location": "us-central1",
+  "maxTimeTravelHours": "168",
+  "selfLink": "https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/bigquerydataset${uniqueId}",
+  "type": "DEFAULT"
+}
+
+---
+
+GET https://bigtableadmin.googleapis.com/v2/projects/${projectId}/instances/btinstance-${uniqueId}
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "displayName": "BigtableSample",
+  "edition": "ENTERPRISE",
+  "knowledgeCatalogRegion": "us-central1",
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "name": "projects/${projectId}/instances/btinstance-${uniqueId}",
+  "state": "READY",
+  "type": "PRODUCTION"
+}
+
+---
+
+GET https://bigtableadmin.googleapis.com/v2/projects/${projectId}/instances/btinstance-${uniqueId}/tables/bigtabletable-${uniqueId}
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "columnFamilies": {
+    "family1": {},
+    "family2": {}
+  },
+  "granularity": "MILLIS",
+  "name": "projects/${projectId}/instances/btinstance-${uniqueId}/tables/bigtabletable-${uniqueId}"
+}
+
+---
+
+GET https://bigtableadmin.googleapis.com/v2/projects/${projectId}/instances/btinstance-${uniqueId}/tables/bigtabletable-${uniqueId}/schemaBundles/col-schema-bundle
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "etag": "abcdef0123A=",
+  "name": "projects/${projectId}/instances/btinstance-${uniqueId}/tables/bigtabletable-${uniqueId}/schemaBundles/col-schema-bundle",
+  "protoSchema": {
+    "protoDescriptors": "Cn0KDGNvbHVtbi5wcm90bxILZXhhbXBsZS5wa2ciHwoNQ29sdW1uTWVzc2FnZRIOCgJpZBgBIAEoCVICaWQiNwoPQ29sdW1uTWVzc2FnZVYyEg4KAmlkGAEgASgJUgJpZBIUCgV2YWx1ZRgCIAEoBVIFdmFsdWViBnByb3RvMw=="
+  }
+}
+
+---
+
+GET https://bigtableadmin.googleapis.com/v2/projects/${projectId}/instances/btinstance-${uniqueId}/tables/bigtabletable-${uniqueId}/schemaBundles/family-schema-bundle
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "etag": "abcdef0123A=",
+  "name": "projects/${projectId}/instances/btinstance-${uniqueId}/tables/bigtabletable-${uniqueId}/schemaBundles/family-schema-bundle",
+  "protoSchema": {
+    "protoDescriptors": "CkQKDGZhbWlseS5wcm90bxILZXhhbXBsZS5wa2ciHwoNRmFtaWx5TWVzc2FnZRIOCgJpZBgBIAEoCVICaWRiBnByb3RvMw=="
+  }
+}
+
+---
+
+GET https://bigtableadmin.googleapis.com/v2/projects/${projectId}/instances/btinstance-${uniqueId}/tables/bigtabletable-${uniqueId}/schemaBundles/family-schema-bundle-v2
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "etag": "abcdef0123A=",
+  "name": "projects/${projectId}/instances/btinstance-${uniqueId}/tables/bigtabletable-${uniqueId}/schemaBundles/family-schema-bundle-v2",
+  "protoSchema": {
+    "protoDescriptors": "CkQKDGZhbWlseS5wcm90bxILZXhhbXBsZS5wa2ciHwoNRmFtaWx5TWVzc2FnZRIOCgJpZBgBIAEoCVICaWRiBnByb3RvMw=="
+  }
+}
+
+---
+
+GET https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/${datasetID}/tables/bigquerytable-${uniqueId}?alt=json&prettyPrint=false
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "creationTime": "123456789",
+  "description": "An updated BigQuery external table backed by Bigtable.",
+  "etag": "abcdef0123A=",
+  "externalDataConfiguration": {
+    "bigtableOptions": {
+      "columnFamilies": [
+        {
+          "columns": [
+            {
+              "encoding": "BINARY",
+              "fieldName": "col_one",
+              "onlyReadLatest": true,
+              "qualifierEncoded": "Y29sMQ==",
+              "type": "INTEGER"
+            },
+            {
+              "encoding": "PROTO_BINARY",
+              "fieldName": "col_two",
+              "onlyReadLatest": false,
+              "protoConfig": {
+                "protoMessageName": "example.pkg.ColumnMessageV2",
+                "schemaBundleId": "col-schema-bundle"
+              },
+              "qualifierString": "col2",
+              "type": "JSON"
+            }
+          ],
+          "encoding": "TEXT",
+          "familyId": "family1",
+          "onlyReadLatest": false,
+          "type": "BYTES"
+        },
+        {
+          "encoding": "PROTO_BINARY",
+          "familyId": "family2",
+          "onlyReadLatest": true,
+          "protoConfig": {
+            "protoMessageName": "example.pkg.FamilyMessage",
+            "schemaBundleId": "family-schema-bundle-v2"
+          },
+          "type": "JSON"
+        }
+      ],
+      "ignoreUnspecifiedColumnFamilies": false,
+      "outputColumnFamiliesAsJson": false,
+      "readRowkeyAsString": false
+    },
+    "compression": "NONE",
+    "sourceFormat": "BIGTABLE",
+    "sourceUris": [
+      "https://googleapis.com/bigtable/projects/${projectId}/instances/btinstance-${uniqueId}/tables/bigtabletable-${uniqueId}"
+    ]
+  },
+  "friendlyName": "BigQuery Bigtable External Table Updated",
+  "id": "000000000000000000000",
+  "kind": "bigquery#table",
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "lastModifiedTime": "123456789",
+  "location": "us-central1",
+  "numActiveLogicalBytes": "0",
+  "numBytes": "0",
+  "numLongTermBytes": "0",
+  "numLongTermLogicalBytes": "0",
+  "numRows": "0",
+  "numTotalLogicalBytes": "0",
+  "requirePartitionFilter": false,
+  "schema": {
+    "fields": [
+      {
+        "mode": "NULLABLE",
+        "name": "rowkey",
+        "type": "STRING"
+      },
+      {
+        "fields": [
+          {
+            "fields": [
+              {
+                "mode": "NULLABLE",
+                "name": "name",
+                "type": "STRING"
+              },
+              {
+                "fields": [
+                  {
+                    "mode": "NULLABLE",
+                    "name": "timestamp",
+                    "type": "TIMESTAMP"
+                  },
+                  {
+                    "mode": "NULLABLE",
+                    "name": "value",
+                    "type": "STRING"
+                  }
+                ],
+                "mode": "NULLABLE",
+                "name": "cell",
+                "type": "RECORD"
+              }
+            ],
+            "mode": "REPEATED",
+            "name": "column",
+            "type": "RECORD"
+          },
+          {
+            "fields": [
+              {
+                "fields": [
+                  {
+                    "mode": "NULLABLE",
+                    "name": "timestamp",
+                    "type": "TIMESTAMP"
+                  },
+                  {
+                    "mode": "NULLABLE",
+                    "name": "value",
+                    "type": "INTEGER"
+                  }
+                ],
+                "mode": "REPEATED",
+                "name": "cell",
+                "type": "RECORD"
+              }
+            ],
+            "mode": "NULLABLE",
+            "name": "col_one",
+            "type": "RECORD"
+          },
+          {
+            "fields": [
+              {
+                "fields": [
+                  {
+                    "mode": "NULLABLE",
+                    "name": "timestamp",
+                    "type": "TIMESTAMP"
+                  },
+                  {
+                    "mode": "NULLABLE",
+                    "name": "value",
+                    "type": "JSON"
+                  }
+                ],
+                "mode": "NULLABLE",
+                "name": "cell",
+                "type": "RECORD"
+              }
+            ],
+            "mode": "NULLABLE",
+            "name": "col_two",
+            "type": "RECORD"
+          }
+        ],
+        "mode": "NULLABLE",
+        "name": "family1",
+        "type": "RECORD"
+      },
+      {
+        "fields": [
+          {
+            "fields": [
+              {
+                "mode": "NULLABLE",
+                "name": "name",
+                "type": "STRING"
+              },
+              {
+                "fields": [
+                  {
+                    "mode": "NULLABLE",
+                    "name": "timestamp",
+                    "type": "TIMESTAMP"
+                  },
+                  {
+                    "mode": "NULLABLE",
+                    "name": "value",
+                    "type": "JSON"
+                  }
+                ],
+                "mode": "REPEATED",
+                "name": "cell",
+                "type": "RECORD"
+              }
+            ],
+            "mode": "REPEATED",
+            "name": "column",
+            "type": "RECORD"
+          }
+        ],
+        "mode": "NULLABLE",
+        "name": "family2",
+        "type": "RECORD"
+      }
+    ]
+  },
+  "selfLink": "https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/bigquerydataset${uniqueId}/tables/bigquerytable-${uniqueId}",
+  "tableReference": {
+    "datasetId": "bigquerydataset${uniqueId}",
+    "projectId": "${projectId}",
+    "tableId": "bigquerytable-${uniqueId}"
+  },
+  "type": "EXTERNAL"
+}
