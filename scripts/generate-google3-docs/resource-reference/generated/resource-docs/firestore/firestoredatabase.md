@@ -111,7 +111,7 @@ type: string
     <tr>
         <td>
             <p><code>cmekConfig.kmsKeyRef</code></p>
-            <p><i>Optional</i></p>
+            <p><i>Required*</i></p>
         </td>
         <td>
             <p><code class="apitype">object</code></p>

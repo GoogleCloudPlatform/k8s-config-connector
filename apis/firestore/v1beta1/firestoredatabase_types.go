@@ -111,6 +111,7 @@ type Database_CmekConfig struct {
 	//
 	//  The expected format is
 	//  `projects/{project_id}/locations/{kms_location}/keyRings/{key_ring}/cryptoKeys/{crypto_key}`.
+	// +required
 	// +kcc:proto:field=google.firestore.admin.v1.Database.CmekConfig.kms_key_name
 	KMSKeyRef *kmsv1beta1.KMSCryptoKeyRef `json:"kmsKeyRef,omitempty"`
 }
