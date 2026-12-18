@@ -1,0 +1,59 @@
+[
+  {
+    "controller": "tf",
+    "isNewObject": true,
+    "resource": "DialogflowCXWebhook/dialogflowcxwebhook-${uniqueId}",
+    "fields": [
+      {
+        "id": "disabled",
+        "old": "",
+        "new": "false"
+      },
+      {
+        "id": "display_name",
+        "old": "",
+        "new": "webhook-${uniqueId}"
+      },
+      {
+        "id": "generic_web_service.#",
+        "old": "",
+        "new": "1"
+      },
+      {
+        "id": "generic_web_service.0.request_headers.%",
+        "old": "",
+        "new": "1"
+      },
+      {
+        "id": "generic_web_service.0.request_headers.X-Custom-Header",
+        "old": "",
+        "new": "custom-value"
+      },
+      {
+        "id": "generic_web_service.0.uri",
+        "old": "",
+        "new": "https://example.com/webhook"
+      },
+      {
+        "id": "name",
+        "old": "",
+        "new": ""
+      },
+      {
+        "id": "parent",
+        "old": "",
+        "new": "projects/${projectId}/locations/global/agents/9fc1dd9f-b1a2-4c57-9d91-f9d7a7b263d9"
+      },
+      {
+        "id": "start_flow",
+        "old": "",
+        "new": ""
+      },
+      {
+        "id": "timeout",
+        "old": "",
+        "new": "10s"
+      }
+    ]
+  }
+]
