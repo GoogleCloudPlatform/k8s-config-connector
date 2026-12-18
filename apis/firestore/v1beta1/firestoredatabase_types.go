@@ -83,10 +83,21 @@ type FirestoreDatabaseSpec struct {
 	// // +kcc:proto:field=google.firestore.admin.v1.Database.etag
 	// Etag *string `json:"etag,omitempty"`
 
-	// // Immutable. The edition of the database.
-	// // +kcc:proto:field=google.firestore.admin.v1.Database.database_edition
-	// DatabaseEdition *string `json:"databaseEdition,omitempty"`
+	// Immutable. The edition of the database.
+	// +kcc:proto:field=google.firestore.admin.v1.Database.database_edition
+	DatabaseEdition *string `json:"databaseEdition,omitempty"`
 
+	// The Firestore data access mode to use for this database.
+	// +kcc:proto:field=google.firestore.admin.v1.Database.firestore_data_access_mode
+	FirestoreDataAccessMode *string `json:"firestoreDataAccessMode,omitempty"`
+
+	// The MongoDB compatible data access mode to use for this database.
+	// +kcc:proto:field=google.firestore.admin.v1.Database.mongodb_compatible_data_access_mode
+	MongodbCompatibleDataAccessMode *string `json:"mongodbCompatibleDataAccessMode,omitempty"`
+
+	// Immutable. The mode to use for realtime updates.
+	// +kcc:proto:field=google.firestore.admin.v1.Database.realtime_updates_mode
+	RealtimeUpdatesMode *string `json:"realtimeUpdatesMode,omitempty"`
 }
 
 // FirestoreDatabaseStatus defines the config connector machine state of FirestoreDatabase

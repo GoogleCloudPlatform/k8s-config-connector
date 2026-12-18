@@ -202,6 +202,7 @@ func (a *Adapter) Update(ctx context.Context, updateOp *directbase.UpdateOperati
 	// Simulate server-side defaulting, so we don't issue updates for fields that
 	// are different only because of defaulting.
 	expected := proto.CloneOf(desired)
+	applyDatabaseEditionDefaultForUpdate(expected, a.actual, a.desired.Spec.DatabaseEdition)
 	ApplyServerSideDefaults(expected)
 
 	actual := a.actual
@@ -228,6 +229,14 @@ func (a *Adapter) Update(ctx context.Context, updateOp *directbase.UpdateOperati
 	if !reflect.DeepEqual(actual.DeleteProtectionState, expected.DeleteProtectionState) {
 		diff.AddField("delete_protection_state", actual.DeleteProtectionState, desired.DeleteProtectionState)
 		updateMask.Paths = append(updateMask.Paths, "delete_protection_state")
+	}
+	if a.desired.Spec.FirestoreDataAccessMode != nil && !reflect.DeepEqual(actual.FirestoreDataAccessMode, expected.FirestoreDataAccessMode) {
+		diff.AddField("firestore_data_access_mode", actual.FirestoreDataAccessMode, desired.FirestoreDataAccessMode)
+		updateMask.Paths = append(updateMask.Paths, "firestore_data_access_mode")
+	}
+	if a.desired.Spec.MongodbCompatibleDataAccessMode != nil && !reflect.DeepEqual(actual.MongodbCompatibleDataAccessMode, expected.MongodbCompatibleDataAccessMode) {
+		diff.AddField("mongodb_compatible_data_access_mode", actual.MongodbCompatibleDataAccessMode, desired.MongodbCompatibleDataAccessMode)
+		updateMask.Paths = append(updateMask.Paths, "mongodb_compatible_data_access_mode")
 	}
 
 	structuredreporting.ReportDiff(ctx, diff)

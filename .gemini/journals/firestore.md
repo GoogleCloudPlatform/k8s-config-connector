@@ -43,5 +43,17 @@
   4. Verified mock log alignment against real GCP baseline (`_http.log` vs `_http_mock.log`), with zero discrepancies.
   5. Verified `TestGoldenLogAlignment` and full e2e fixtures suite (`./dev/ci/presubmits/tests-e2e-fixtures-suite firestore`).
 
+### [2026-12-17] FirestoreDatabase Field Addition: databaseEdition, firestoreDataAccessMode, mongodbCompatibleDataAccessMode, realtimeUpdatesMode
+- **Context**: Added missing fields `databaseEdition`, `firestoreDataAccessMode`, `mongodbCompatibleDataAccessMode`, and `realtimeUpdatesMode` to `FirestoreDatabase`.
+- **Details**:
+  1. Proto package is `google.firestore.admin.v1`. Pinned googleapis commit lacked latest `database.proto` with DataAccessMode and RealtimeUpdatesMode; added overrides to `mockgcp/apis/google/firestore/admin/v1/` and registered in `sourcelinks.go` and `generate-proto.sh`.
+  2. Added fields to `FirestoreDatabaseSpec` in `apis/firestore/v1beta1/firestoredatabase_types.go` and registered as `f.SpecField` in `firestoredatabase_fuzzer.go`.
+  3. `databaseEdition` and `realtimeUpdatesMode` are immutable on GCP.
+  4. `firestoreDataAccessMode` and `mongodbCompatibleDataAccessMode` are mutable; in `Update()`, `nil` preserves live GCP state to prevent spurious updates during upgrade/re-reconciliation.
+  5. Applied server-side defaulting in `firestoredatabase_defaults.go` and `mockfirestore/database.go` where `ConcurrencyMode` defaults to `OPTIMISTIC` for Enterprise edition and `PESSIMISTIC` for Standard edition.
+  6. Created test fixture `firestoredatabase-extended` and recorded authentic real GCP baseline using `RECORD_AUDIT_PROBE=1 hack/record-gcp` under project `cnrm-barni-4`.
+  7. Aligned mockgcp and verified zero discrepancies across all 11 firestore fixture tests.
+
+
 
 

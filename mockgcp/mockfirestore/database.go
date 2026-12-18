@@ -129,6 +129,10 @@ func (s *firestoreAdminServer) UpdateDatabase(ctx context.Context, req *pb.Updat
 			obj.PointInTimeRecoveryEnablement = req.GetDatabase().GetPointInTimeRecoveryEnablement()
 		case "appEngineIntegrationMode", "app_engine_integration_mode":
 			obj.AppEngineIntegrationMode = req.GetDatabase().GetAppEngineIntegrationMode()
+		case "firestoreDataAccessMode", "firestore_data_access_mode":
+			obj.FirestoreDataAccessMode = req.GetDatabase().GetFirestoreDataAccessMode()
+		case "mongodbCompatibleDataAccessMode", "mongodb_compatible_data_access_mode":
+			obj.MongodbCompatibleDataAccessMode = req.GetDatabase().GetMongodbCompatibleDataAccessMode()
 		case "name":
 			// Not updatable
 			if req.GetDatabase().GetName() != obj.Name {
@@ -217,9 +221,6 @@ func populateDefaultsForDatabase(obj *pb.Database) {
 	if obj.Uid == "" {
 		obj.Uid = fmt.Sprintf("%x", time.Now().UnixNano())
 	}
-	if obj.ConcurrencyMode == pb.Database_CONCURRENCY_MODE_UNSPECIFIED {
-		obj.ConcurrencyMode = pb.Database_PESSIMISTIC
-	}
 
 	if obj.AppEngineIntegrationMode == pb.Database_APP_ENGINE_INTEGRATION_MODE_UNSPECIFIED {
 		obj.AppEngineIntegrationMode = pb.Database_DISABLED
@@ -227,6 +228,14 @@ func populateDefaultsForDatabase(obj *pb.Database) {
 
 	if obj.DatabaseEdition == pb.Database_DATABASE_EDITION_UNSPECIFIED {
 		obj.DatabaseEdition = pb.Database_STANDARD
+	}
+
+	if obj.ConcurrencyMode == pb.Database_CONCURRENCY_MODE_UNSPECIFIED {
+		if obj.DatabaseEdition == pb.Database_ENTERPRISE {
+			obj.ConcurrencyMode = pb.Database_OPTIMISTIC
+		} else {
+			obj.ConcurrencyMode = pb.Database_PESSIMISTIC
+		}
 	}
 
 	if obj.DeleteProtectionState == pb.Database_DELETE_PROTECTION_STATE_UNSPECIFIED {
