@@ -103,6 +103,10 @@ func (m *alertPolicyModel) AdapterForObject(ctx context.Context, op *directbase.
 
 	desiredProto.UserLabels = label.NewGCPLabelsFromK8sLabels(u.GetLabels())
 
+	if desiredProto.Documentation != nil && desiredProto.Documentation.Content != "" && desiredProto.Documentation.MimeType == "" {
+		desiredProto.Documentation.MimeType = "text/markdown"
+	}
+
 	return &alertPolicyAdapter{
 		id:                id.(*krm.MonitoringAlertPolicyIdentity),
 		desired:           desiredProto,
@@ -304,6 +308,9 @@ func compareAlertPolicy(ctx context.Context, actual, desired *pb.AlertPolicy) (*
 		if obj.Enabled == nil {
 			obj.Enabled = &wrapperspb.BoolValue{Value: true}
 		}
+		if obj.Documentation != nil && obj.Documentation.Content != "" && obj.Documentation.MimeType == "" {
+			obj.Documentation.MimeType = "text/markdown"
+		}
 	}
 
 	clonedDesired := proto.CloneOf(desired)
@@ -311,6 +318,25 @@ func compareAlertPolicy(ctx context.Context, actual, desired *pb.AlertPolicy) (*
 
 	populateDefaults(clonedDesired)
 	populateDefaults(maskedActual)
+
+	// Condition Name is assigned by GCP if not specified in spec.
+	// Match Name from actual so re-reconciliation doesn't detect a false diff.
+	for i, desiredCond := range clonedDesired.Conditions {
+		if desiredCond.Name != "" {
+			continue
+		}
+		matched := false
+		for _, actualCond := range maskedActual.Conditions {
+			if desiredCond.DisplayName != "" && desiredCond.DisplayName == actualCond.DisplayName {
+				desiredCond.Name = actualCond.Name
+				matched = true
+				break
+			}
+		}
+		if !matched && i < len(maskedActual.Conditions) && len(clonedDesired.Conditions) == len(maskedActual.Conditions) {
+			desiredCond.Name = maskedActual.Conditions[i].Name
+		}
+	}
 
 	diffs, updateMask, err := common.DiffForTopLevelFields(ctx, clonedDesired.ProtoReflect(), maskedActual.ProtoReflect())
 	if err != nil {

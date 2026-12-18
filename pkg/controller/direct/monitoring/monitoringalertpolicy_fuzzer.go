@@ -56,7 +56,6 @@ func monitoringAlertPolicyFuzzer() fuzztesting.KRMFuzzer {
 	f.Unimplemented_Internal(".validity")
 	f.Unimplemented_Internal(".documentation.subject")
 	f.Unimplemented_Internal(".documentation.links")
-	f.Unimplemented_Internal(".alert_strategy.notification_prompts")
 	f.Unimplemented_Internal(".conditions[].condition_prometheus_query_language.disable_metric_validation")
 
 	// Unimplemented SQL conditions nested fields

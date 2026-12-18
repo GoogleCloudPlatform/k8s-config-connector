@@ -120,6 +120,13 @@ type AlertpolicyAlertStrategy struct {
 	// +optional
 	NotificationChannelStrategy []AlertpolicyNotificationChannelStrategy `json:"notificationChannelStrategy,omitempty"`
 
+	/* Control when notifications will be sent out.
+	For log-based alert policies, the notification prompts is always
+	[OPENED]. For non log-based alert policies, the notification prompts can
+	be [OPENED] or [OPENED, CLOSED]. Possible values: ["NOTIFICATION_PROMPT_UNSPECIFIED", "OPENED", "CLOSED"]. */
+	// +optional
+	NotificationPrompts []string `json:"notificationPrompts,omitempty"`
+
 	/* Required for alert policies with a LogMatch condition.
 	This limit is not implemented for alert policies that are not log-based. */
 	// +optional

@@ -131,6 +131,11 @@ func (in *AlertpolicyAlertStrategy) DeepCopyInto(out *AlertpolicyAlertStrategy) 
 			(*in)[i].DeepCopyInto(&(*out)[i])
 		}
 	}
+	if in.NotificationPrompts != nil {
+		in, out := &in.NotificationPrompts, &out.NotificationPrompts
+		*out = make([]string, len(*in))
+		copy(*out, *in)
+	}
 	if in.NotificationRateLimit != nil {
 		in, out := &in.NotificationRateLimit, &out.NotificationRateLimit
 		*out = new(AlertpolicyNotificationRateLimit)

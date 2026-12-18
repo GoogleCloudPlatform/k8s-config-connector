@@ -637,7 +637,7 @@ func valuesCompatible(foundVal, expectedVal, createVal any, diffPath string) boo
 	if strings.HasSuffix(diffPath, "Ref") {
 		return true
 	}
-	if strings.HasSuffix(diffPath, "Refs") {
+	if strings.HasSuffix(diffPath, "Refs") || isRefSlice(expectedVal) {
 		if refsSliceMatches(foundVal, expectedVal, createVal) {
 			return true
 		}
@@ -1137,9 +1137,31 @@ func containsPlaceholder(v any) bool {
 // the distinct resource identity from create.yaml / update.yaml references
 // (unlike ${uniqueId} and ${projectId}, which appear verbatim in fixture YAML).
 var knownNonUniquePlaceholders = map[string]bool{
-	"projectNumber":       true,
-	"networkID":           true,
-	"networkAttachmentID": true,
+	"projectNumber":         true,
+	"networkID":             true,
+	"networkAttachmentID":   true,
+	"notificationChannelID": true,
+}
+
+func isRefSlice(v any) bool {
+	s, ok := v.([]any)
+	if !ok || len(s) == 0 {
+		return false
+	}
+	for _, elem := range s {
+		m, ok := elem.(map[string]any)
+		if !ok {
+			return false
+		}
+		if _, hasName := m["name"]; hasName {
+			continue
+		}
+		if _, hasExt := m["external"]; hasExt {
+			continue
+		}
+		return false
+	}
+	return true
 }
 
 func containsNonUniquePlaceholder(s string) bool {

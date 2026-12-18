@@ -113,7 +113,7 @@ func AlertpolicyAlertStrategy_FromProto(mapCtx *direct.MapContext, in *pb.AlertP
 	}
 	out := &krm.AlertpolicyAlertStrategy{}
 	out.NotificationRateLimit = AlertpolicyNotificationRateLimit_FromProto(mapCtx, in.GetNotificationRateLimit())
-	// MISSING: NotificationPrompts
+	out.NotificationPrompts = direct.EnumSlice_FromProto(mapCtx, in.NotificationPrompts)
 	out.AutoClose = direct.StringDuration_FromProto(mapCtx, in.GetAutoClose())
 	out.NotificationChannelStrategy = direct.Slice_FromProto(mapCtx, in.NotificationChannelStrategy, AlertpolicyNotificationChannelStrategy_FromProto)
 	return out
@@ -124,7 +124,7 @@ func AlertpolicyAlertStrategy_ToProto(mapCtx *direct.MapContext, in *krm.Alertpo
 	}
 	out := &pb.AlertPolicy_AlertStrategy{}
 	out.NotificationRateLimit = AlertpolicyNotificationRateLimit_ToProto(mapCtx, in.NotificationRateLimit)
-	// MISSING: NotificationPrompts
+	out.NotificationPrompts = direct.EnumSlice_ToProto[pb.AlertPolicy_AlertStrategy_NotificationPrompt](mapCtx, in.NotificationPrompts)
 	out.AutoClose = direct.StringDuration_ToProto(mapCtx, in.AutoClose)
 	out.NotificationChannelStrategy = direct.Slice_ToProto(mapCtx, in.NotificationChannelStrategy, AlertpolicyNotificationChannelStrategy_ToProto)
 	return out
