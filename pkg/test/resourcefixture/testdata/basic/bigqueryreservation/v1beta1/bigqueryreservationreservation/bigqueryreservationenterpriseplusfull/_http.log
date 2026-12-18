@@ -1,3 +1,4 @@
+# Phase: CREATE
 GET https://bigqueryreservation.googleapis.com/v1/projects/${projectId}/locations/us-west2/reservations/bigqueryreservationreservation${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
@@ -9,7 +10,6 @@ Server: ESF
 Vary: Origin
 Vary: X-Origin
 Vary: Referer
-X-Content-Type-Options: nosniff
 X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
@@ -33,6 +33,10 @@ X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fus-west2
     "maxSlots": "50"
   },
   "edition": 3,
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
   "secondaryLocation": "us-east1"
 }
 
@@ -42,7 +46,6 @@ Server: ESF
 Vary: Origin
 Vary: X-Origin
 Vary: Referer
-X-Content-Type-Options: nosniff
 X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
@@ -52,6 +55,10 @@ X-Xss-Protection: 0
   },
   "creationTime": "123456789",
   "edition": 3,
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
   "name": "projects/${projectId}/locations/us-west2/reservations/bigqueryreservationreservation${uniqueId}",
   "originalPrimaryLocation": "us-west2",
   "primaryLocation": "us-west2",
@@ -61,6 +68,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: UPDATE
 GET https://bigqueryreservation.googleapis.com/v1/projects/${projectId}/locations/us-west2/reservations/bigqueryreservationreservation${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
@@ -72,7 +80,6 @@ Server: ESF
 Vary: Origin
 Vary: X-Origin
 Vary: Referer
-X-Content-Type-Options: nosniff
 X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
@@ -82,9 +89,16 @@ X-Xss-Protection: 0
   },
   "creationTime": "123456789",
   "edition": 3,
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
   "name": "projects/${projectId}/locations/us-west2/reservations/bigqueryreservationreservation${uniqueId}",
   "originalPrimaryLocation": "us-west2",
   "primaryLocation": "us-west2",
+  "replicationStatus": {
+    "lastReplicationTime": "2024-04-01T12:34:56.123456Z"
+  },
   "secondaryLocation": "us-east1",
   "updateTime": "2024-04-01T12:34:56.123456Z"
 }
@@ -103,6 +117,10 @@ X-Goog-Request-Params: reservation.name=projects%2F${projectId}%2Flocations%2Fus
   "concurrency": "10",
   "edition": 3,
   "ignoreIdleSlots": true,
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
   "name": "projects/${projectId}/locations/us-west2/reservations/bigqueryreservationreservation${uniqueId}",
   "secondaryLocation": "us-east1",
   "slotCapacity": "50"
@@ -114,7 +132,6 @@ Server: ESF
 Vary: Origin
 Vary: X-Origin
 Vary: Referer
-X-Content-Type-Options: nosniff
 X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
@@ -126,12 +143,83 @@ X-Xss-Protection: 0
   "creationTime": "123456789",
   "edition": 3,
   "ignoreIdleSlots": true,
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
   "name": "projects/${projectId}/locations/us-west2/reservations/bigqueryreservationreservation${uniqueId}",
   "originalPrimaryLocation": "us-west2",
   "primaryLocation": "us-west2",
+  "replicationStatus": {
+    "lastReplicationTime": "2024-04-01T12:34:56.123456Z"
+  },
   "secondaryLocation": "us-east1",
   "slotCapacity": "50",
   "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+# Phase: DELETE
+GET https://bigqueryreservation.googleapis.com/v1/projects/${projectId}/locations/us-west2/reservations/bigqueryreservationreservation${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-west2%2Freservations%2Fbigqueryreservationreservation${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "autoscale": {
+    "maxSlots": "50"
+  },
+  "concurrency": "10",
+  "creationTime": "123456789",
+  "edition": 3,
+  "ignoreIdleSlots": true,
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "name": "projects/${projectId}/locations/us-west2/reservations/bigqueryreservationreservation${uniqueId}",
+  "originalPrimaryLocation": "us-west2",
+  "primaryLocation": "us-west2",
+  "replicationStatus": {
+    "lastReplicationTime": "2024-04-01T12:34:56.123456Z"
+  },
+  "secondaryLocation": "us-east1",
+  "slotCapacity": "50",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+DELETE https://bigqueryreservation.googleapis.com/v1/projects/${projectId}/locations/us-west2/reservations/bigqueryreservationreservation${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-west2%2Freservations%2Fbigqueryreservationreservation${uniqueId}
+
+400 Bad Request
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 400,
+    "message": "Cannot decrease slot_capacity within 1 minute from its last increased time: 2026-12-15T21:34:44.523438+00:00",
+    "status": "FAILED_PRECONDITION"
+  }
 }
 
 ---
@@ -147,7 +235,6 @@ Server: ESF
 Vary: Origin
 Vary: X-Origin
 Vary: Referer
-X-Content-Type-Options: nosniff
 X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
@@ -159,9 +246,457 @@ X-Xss-Protection: 0
   "creationTime": "123456789",
   "edition": 3,
   "ignoreIdleSlots": true,
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
   "name": "projects/${projectId}/locations/us-west2/reservations/bigqueryreservationreservation${uniqueId}",
   "originalPrimaryLocation": "us-west2",
   "primaryLocation": "us-west2",
+  "replicationStatus": {
+    "lastReplicationTime": "2024-04-01T12:34:56.123456Z"
+  },
+  "secondaryLocation": "us-east1",
+  "slotCapacity": "50",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+DELETE https://bigqueryreservation.googleapis.com/v1/projects/${projectId}/locations/us-west2/reservations/bigqueryreservationreservation${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-west2%2Freservations%2Fbigqueryreservationreservation${uniqueId}
+
+400 Bad Request
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 400,
+    "message": "Cannot decrease slot_capacity within 1 minute from its last increased time: 2026-12-15T21:34:44.523438+00:00",
+    "status": "FAILED_PRECONDITION"
+  }
+}
+
+---
+
+GET https://bigqueryreservation.googleapis.com/v1/projects/${projectId}/locations/us-west2/reservations/bigqueryreservationreservation${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-west2%2Freservations%2Fbigqueryreservationreservation${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "autoscale": {
+    "maxSlots": "50"
+  },
+  "concurrency": "10",
+  "creationTime": "123456789",
+  "edition": 3,
+  "ignoreIdleSlots": true,
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "name": "projects/${projectId}/locations/us-west2/reservations/bigqueryreservationreservation${uniqueId}",
+  "originalPrimaryLocation": "us-west2",
+  "primaryLocation": "us-west2",
+  "replicationStatus": {
+    "lastReplicationTime": "2024-04-01T12:34:56.123456Z"
+  },
+  "secondaryLocation": "us-east1",
+  "slotCapacity": "50",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+DELETE https://bigqueryreservation.googleapis.com/v1/projects/${projectId}/locations/us-west2/reservations/bigqueryreservationreservation${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-west2%2Freservations%2Fbigqueryreservationreservation${uniqueId}
+
+400 Bad Request
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 400,
+    "message": "Cannot decrease slot_capacity within 1 minute from its last increased time: 2026-12-15T21:34:44.523438+00:00",
+    "status": "FAILED_PRECONDITION"
+  }
+}
+
+---
+
+GET https://bigqueryreservation.googleapis.com/v1/projects/${projectId}/locations/us-west2/reservations/bigqueryreservationreservation${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-west2%2Freservations%2Fbigqueryreservationreservation${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "autoscale": {
+    "maxSlots": "50"
+  },
+  "concurrency": "10",
+  "creationTime": "123456789",
+  "edition": 3,
+  "ignoreIdleSlots": true,
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "name": "projects/${projectId}/locations/us-west2/reservations/bigqueryreservationreservation${uniqueId}",
+  "originalPrimaryLocation": "us-west2",
+  "primaryLocation": "us-west2",
+  "replicationStatus": {
+    "lastReplicationTime": "2024-04-01T12:34:56.123456Z"
+  },
+  "secondaryLocation": "us-east1",
+  "slotCapacity": "50",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+DELETE https://bigqueryreservation.googleapis.com/v1/projects/${projectId}/locations/us-west2/reservations/bigqueryreservationreservation${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-west2%2Freservations%2Fbigqueryreservationreservation${uniqueId}
+
+400 Bad Request
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 400,
+    "message": "Cannot decrease slot_capacity within 1 minute from its last increased time: 2026-12-15T21:34:44.523438+00:00",
+    "status": "FAILED_PRECONDITION"
+  }
+}
+
+---
+
+GET https://bigqueryreservation.googleapis.com/v1/projects/${projectId}/locations/us-west2/reservations/bigqueryreservationreservation${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-west2%2Freservations%2Fbigqueryreservationreservation${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "autoscale": {
+    "maxSlots": "50"
+  },
+  "concurrency": "10",
+  "creationTime": "123456789",
+  "edition": 3,
+  "ignoreIdleSlots": true,
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "name": "projects/${projectId}/locations/us-west2/reservations/bigqueryreservationreservation${uniqueId}",
+  "originalPrimaryLocation": "us-west2",
+  "primaryLocation": "us-west2",
+  "replicationStatus": {
+    "lastReplicationTime": "2024-04-01T12:34:56.123456Z"
+  },
+  "secondaryLocation": "us-east1",
+  "slotCapacity": "50",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+DELETE https://bigqueryreservation.googleapis.com/v1/projects/${projectId}/locations/us-west2/reservations/bigqueryreservationreservation${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-west2%2Freservations%2Fbigqueryreservationreservation${uniqueId}
+
+400 Bad Request
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 400,
+    "message": "Cannot decrease slot_capacity within 1 minute from its last increased time: 2026-12-15T21:34:44.523438+00:00",
+    "status": "FAILED_PRECONDITION"
+  }
+}
+
+---
+
+GET https://bigqueryreservation.googleapis.com/v1/projects/${projectId}/locations/us-west2/reservations/bigqueryreservationreservation${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-west2%2Freservations%2Fbigqueryreservationreservation${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "autoscale": {
+    "maxSlots": "50"
+  },
+  "concurrency": "10",
+  "creationTime": "123456789",
+  "edition": 3,
+  "ignoreIdleSlots": true,
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "name": "projects/${projectId}/locations/us-west2/reservations/bigqueryreservationreservation${uniqueId}",
+  "originalPrimaryLocation": "us-west2",
+  "primaryLocation": "us-west2",
+  "replicationStatus": {
+    "lastReplicationTime": "2024-04-01T12:34:56.123456Z"
+  },
+  "secondaryLocation": "us-east1",
+  "slotCapacity": "50",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+DELETE https://bigqueryreservation.googleapis.com/v1/projects/${projectId}/locations/us-west2/reservations/bigqueryreservationreservation${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-west2%2Freservations%2Fbigqueryreservationreservation${uniqueId}
+
+400 Bad Request
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 400,
+    "message": "Cannot decrease slot_capacity within 1 minute from its last increased time: 2026-12-15T21:34:44.523438+00:00",
+    "status": "FAILED_PRECONDITION"
+  }
+}
+
+---
+
+GET https://bigqueryreservation.googleapis.com/v1/projects/${projectId}/locations/us-west2/reservations/bigqueryreservationreservation${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-west2%2Freservations%2Fbigqueryreservationreservation${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "autoscale": {
+    "maxSlots": "50"
+  },
+  "concurrency": "10",
+  "creationTime": "123456789",
+  "edition": 3,
+  "ignoreIdleSlots": true,
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "name": "projects/${projectId}/locations/us-west2/reservations/bigqueryreservationreservation${uniqueId}",
+  "originalPrimaryLocation": "us-west2",
+  "primaryLocation": "us-west2",
+  "replicationStatus": {
+    "lastReplicationTime": "2024-04-01T12:34:56.123456Z"
+  },
+  "secondaryLocation": "us-east1",
+  "slotCapacity": "50",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+DELETE https://bigqueryreservation.googleapis.com/v1/projects/${projectId}/locations/us-west2/reservations/bigqueryreservationreservation${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-west2%2Freservations%2Fbigqueryreservationreservation${uniqueId}
+
+400 Bad Request
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 400,
+    "message": "Cannot decrease slot_capacity within 1 minute from its last increased time: 2026-12-15T21:34:44.523438+00:00",
+    "status": "FAILED_PRECONDITION"
+  }
+}
+
+---
+
+GET https://bigqueryreservation.googleapis.com/v1/projects/${projectId}/locations/us-west2/reservations/bigqueryreservationreservation${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-west2%2Freservations%2Fbigqueryreservationreservation${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "autoscale": {
+    "maxSlots": "50"
+  },
+  "concurrency": "10",
+  "creationTime": "123456789",
+  "edition": 3,
+  "ignoreIdleSlots": true,
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "name": "projects/${projectId}/locations/us-west2/reservations/bigqueryreservationreservation${uniqueId}",
+  "originalPrimaryLocation": "us-west2",
+  "primaryLocation": "us-west2",
+  "replicationStatus": {
+    "lastReplicationTime": "2024-04-01T12:34:56.123456Z"
+  },
+  "secondaryLocation": "us-east1",
+  "slotCapacity": "50",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+DELETE https://bigqueryreservation.googleapis.com/v1/projects/${projectId}/locations/us-west2/reservations/bigqueryreservationreservation${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-west2%2Freservations%2Fbigqueryreservationreservation${uniqueId}
+
+400 Bad Request
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 400,
+    "message": "Cannot decrease slot_capacity within 1 minute from its last increased time: 2026-12-15T21:34:44.523438+00:00",
+    "status": "FAILED_PRECONDITION"
+  }
+}
+
+---
+
+GET https://bigqueryreservation.googleapis.com/v1/projects/${projectId}/locations/us-west2/reservations/bigqueryreservationreservation${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-west2%2Freservations%2Fbigqueryreservationreservation${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "autoscale": {
+    "maxSlots": "50"
+  },
+  "concurrency": "10",
+  "creationTime": "123456789",
+  "edition": 3,
+  "ignoreIdleSlots": true,
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "name": "projects/${projectId}/locations/us-west2/reservations/bigqueryreservationreservation${uniqueId}",
+  "originalPrimaryLocation": "us-west2",
+  "primaryLocation": "us-west2",
+  "replicationStatus": {
+    "lastReplicationTime": "2024-04-01T12:34:56.123456Z"
+  },
   "secondaryLocation": "us-east1",
   "slotCapacity": "50",
   "updateTime": "2024-04-01T12:34:56.123456Z"
@@ -180,7 +715,6 @@ Server: ESF
 Vary: Origin
 Vary: X-Origin
 Vary: Referer
-X-Content-Type-Options: nosniff
 X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 

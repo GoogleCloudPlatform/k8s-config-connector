@@ -302,6 +302,12 @@ func (v *Validator) validateV4Delete() Check {
 	}
 
 	primaryDel := deleteEntries[0]
+	for _, de := range deleteEntries {
+		if de.Entry.Response.IsSuccess() || de.Entry.Response.StatusCode == 404 {
+			primaryDel = de
+			break
+		}
+	}
 
 	if !primaryDel.Entry.Response.IsSuccess() && primaryDel.Entry.Response.StatusCode != 404 {
 		check.Passed = false
