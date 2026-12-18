@@ -78,6 +78,16 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 	replacements.ReplacePath(".response.pscInstanceConfig.pscAutoConnections[].ipAddress", "10.0.0.2")
 	replacements.TransformString(".pscInstanceConfig.serviceAttachmentLink", normalizeServiceAttachmentLink)
 	replacements.TransformString(".response.pscInstanceConfig.serviceAttachmentLink", normalizeServiceAttachmentLink)
+
+	// Fields returned by real GCP on AlloyDB instances but not present in the vendored protobuf
+	replacements.RemovePath(".maintenanceVersionName")
+	replacements.RemovePath(".response.maintenanceVersionName")
+	replacements.RemovePath(".observabilityInstanceInfo")
+	replacements.RemovePath(".response.observabilityInstanceInfo")
+	replacements.RemovePath(".queryInsightsInfo")
+	replacements.RemovePath(".response.queryInsightsInfo")
+	replacements.RemovePath(".nodes[].isHotStandby")
+	replacements.RemovePath(".response.nodes[].isHotStandby")
 }
 
 func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcpregistry.NormalizingVisitor) {
