@@ -207,6 +207,39 @@ func TestComputeCCConfigHash(t *testing.T) {
 		}
 	})
 
+	t.Run("uninstallUnusedCRDs does not affect config hash", func(t *testing.T) {
+		for _, val := range []*bool{nil, ptr.To(false), ptr.To(true)} {
+			ccOnly := &corev1beta1.ConfigConnector{
+				Spec: corev1beta1.ConfigConnectorSpec{
+					Experiments: &corev1beta1.CCExperiments{
+						UninstallUnusedCRDs: val,
+					},
+				},
+			}
+			if got := ComputeCCConfigHash(ccOnly); got != "" {
+				t.Errorf("expected empty hash when only uninstallUnusedCRDs=%v is set, got %q", val, got)
+			}
+
+			ccWithRS := &corev1beta1.ConfigConnector{
+				Spec: corev1beta1.ConfigConnectorSpec{
+					Experiments: &corev1beta1.CCExperiments{
+						ResourceSettings: &corev1beta1.ResourceSettings{
+							Mode: corev1beta1.ResourceSettingsModeInclude,
+							Resources: []corev1beta1.ResourceFilter{
+								{Group: ptr.To("storage.cnrm.cloud.google.com"), Kind: ptr.To("StorageBucket")},
+							},
+						},
+						UninstallUnusedCRDs: val,
+					},
+				},
+			}
+			const expectedPinnedDigest = "843995b909ba9ac4f191261fc309a65f1b92d8de23fb013ac2e133e5d40a254c"
+			if got := ComputeCCConfigHash(ccWithRS); got != expectedPinnedDigest {
+				t.Errorf("expected pinned digest %q with uninstallUnusedCRDs=%v, got %q", expectedPinnedDigest, val, got)
+			}
+		}
+	})
+
 	t.Run("only multiClusterLease returns non-empty digest", func(t *testing.T) {
 		cc := &corev1beta1.ConfigConnector{
 			Spec: corev1beta1.ConfigConnectorSpec{
