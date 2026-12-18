@@ -2104,6 +2104,7 @@ func DiscoveryEngineIdentityMappingStoreObservedState_v1alpha1_ToProto(mapCtx *d
 	return out
 }
 
+/* found existing non-generated mapping function "DiscoveryEngineIdentityMappingStoreSpec_v1alpha1_FromProto", skipping
 func DiscoveryEngineIdentityMappingStoreSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.IdentityMappingStore) *krmdiscoveryenginev1alpha1.DiscoveryEngineIdentityMappingStoreSpec {
 	if in == nil {
 		return nil
@@ -2113,7 +2114,9 @@ func DiscoveryEngineIdentityMappingStoreSpec_v1alpha1_FromProto(mapCtx *direct.M
 	// MISSING: KMSKeyName
 	return out
 }
+*/
 
+/* found existing non-generated mapping function "DiscoveryEngineIdentityMappingStoreSpec_v1alpha1_ToProto", skipping
 func DiscoveryEngineIdentityMappingStoreSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdiscoveryenginev1alpha1.DiscoveryEngineIdentityMappingStoreSpec) *pb.IdentityMappingStore {
 	if in == nil {
 		return nil
@@ -2123,6 +2126,7 @@ func DiscoveryEngineIdentityMappingStoreSpec_v1alpha1_ToProto(mapCtx *direct.Map
 	// MISSING: KMSKeyName
 	return out
 }
+*/
 
 func DiscoveryEngineLicenseConfigObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *discoveryenginepb.LicenseConfig) *krmdiscoveryenginev1alpha1.DiscoveryEngineLicenseConfigObservedState {
 	if in == nil {
