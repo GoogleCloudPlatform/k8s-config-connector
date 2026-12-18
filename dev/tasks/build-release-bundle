@@ -176,7 +176,6 @@ BLOCKED_KINDS=(
     "OracleDatabaseCloudVMCluster"
     "ParallelstoreInstance"
     "SecretManagerRegionalSecret"
-    "SecureSourceManagerHook"
     "SQLAdminCustomerManagedCertificateConfig"
     "StorageBatchOperationsJob"
     "StorageRapidCache"
