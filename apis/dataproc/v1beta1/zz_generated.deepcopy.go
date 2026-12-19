@@ -269,6 +269,11 @@ func (in *ClusterConfig) DeepCopyInto(out *ClusterConfig) {
 		*out = new(ClusterAutoscalingConfig)
 		(*in).DeepCopyInto(*out)
 	}
+	if in.ClusterType != nil {
+		in, out := &in.ClusterType, &out.ClusterType
+		*out = new(string)
+		**out = **in
+	}
 	if in.DataprocMetricConfig != nil {
 		in, out := &in.DataprocMetricConfig, &out.DataprocMetricConfig
 		*out = new(ClusterDataprocMetricConfig)

@@ -120,6 +120,7 @@ config:
       roles:
       - string
     nodeGroupID: string
+  clusterType: string
   dataprocMetricConfig:
     metrics:
     - metricOverrides:
@@ -785,6 +786,16 @@ virtualClusterConfig:
         <td>
             <p><code class="apitype">string</code></p>
             <p>Optional. A node group ID. Generated if not specified. The ID must contain only letters (a-z, A-Z), numbers (0-9), underscores (_), and hyphens (-). Cannot begin or end with underscore or hyphen. Must consist of from 3 to 33 characters.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>config.clusterType</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Immutable. Optional. The type of the cluster. Possible values: CLUSTER_TYPE_UNSPECIFIED, STANDARD, SINGLE_NODE, ZERO_SCALE</p>
         </td>
     </tr>
     <tr>
