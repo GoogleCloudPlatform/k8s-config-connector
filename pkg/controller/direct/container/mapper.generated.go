@@ -714,7 +714,7 @@ func ContainerClusterSpec_FromProto(mapCtx *direct.MapContext, in *pb.Cluster) *
 	// MISSING: CompliancePostureConfig
 	// MISSING: SatisfiesPzs
 	// MISSING: SatisfiesPzi
-	// MISSING: UserManagedKeysConfig
+	out.UserManagedKeysConfig = UserManagedKeysConfig_FromProto(mapCtx, in.GetUserManagedKeysConfig())
 	// MISSING: RbacBindingConfig
 	// MISSING: GKEAutoUpgradeConfig
 	// MISSING: AnonymousAuthenticationConfig
@@ -807,7 +807,7 @@ func ContainerClusterSpec_ToProto(mapCtx *direct.MapContext, in *krm.ContainerCl
 	// MISSING: CompliancePostureConfig
 	// MISSING: SatisfiesPzs
 	// MISSING: SatisfiesPzi
-	// MISSING: UserManagedKeysConfig
+	out.UserManagedKeysConfig = UserManagedKeysConfig_ToProto(mapCtx, in.UserManagedKeysConfig)
 	// MISSING: RbacBindingConfig
 	// MISSING: GKEAutoUpgradeConfig
 	// MISSING: AnonymousAuthenticationConfig
@@ -2797,6 +2797,40 @@ func ShieldedInstanceConfig_ToProto(mapCtx *direct.MapContext, in *krm.ShieldedI
 	out := &pb.ShieldedInstanceConfig{}
 	out.EnableSecureBoot = direct.ValueOf(in.EnableSecureBoot)
 	out.EnableIntegrityMonitoring = direct.ValueOf(in.EnableIntegrityMonitoring)
+	return out
+}
+func UserManagedKeysConfig_FromProto(mapCtx *direct.MapContext, in *pb.UserManagedKeysConfig) *krm.UserManagedKeysConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.UserManagedKeysConfig{}
+	// MISSING: ClusterCA
+	// MISSING: EtcdAPICA
+	// MISSING: EtcdPeerCA
+	// MISSING: ServiceAccountSigningKeys
+	// MISSING: ServiceAccountVerificationKeys
+	// MISSING: AggregationCA
+	// MISSING: ControlPlaneDiskEncryptionKey
+	if in.GetGkeopsEtcdBackupEncryptionKey() != "" {
+		out.GkeopsEtcdBackupEncryptionKeyRef = &krmkmsv1beta1.KMSCryptoKeyRef{External: in.GetGkeopsEtcdBackupEncryptionKey()}
+	}
+	return out
+}
+func UserManagedKeysConfig_ToProto(mapCtx *direct.MapContext, in *krm.UserManagedKeysConfig) *pb.UserManagedKeysConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.UserManagedKeysConfig{}
+	// MISSING: ClusterCA
+	// MISSING: EtcdAPICA
+	// MISSING: EtcdPeerCA
+	// MISSING: ServiceAccountSigningKeys
+	// MISSING: ServiceAccountVerificationKeys
+	// MISSING: AggregationCA
+	// MISSING: ControlPlaneDiskEncryptionKey
+	if in.GkeopsEtcdBackupEncryptionKeyRef != nil {
+		out.GkeopsEtcdBackupEncryptionKey = in.GkeopsEtcdBackupEncryptionKeyRef.External
+	}
 	return out
 }
 func VerticalPodAutoscaling_FromProto(mapCtx *direct.MapContext, in *pb.VerticalPodAutoscaling) *krm.VerticalPodAutoscaling {

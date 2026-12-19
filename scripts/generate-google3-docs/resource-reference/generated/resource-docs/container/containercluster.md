@@ -510,6 +510,11 @@ subnetworkRef:
   external: string
   name: string
   namespace: string
+userManagedKeysConfig:
+  gkeopsEtcdBackupEncryptionKeyRef:
+    external: string
+    name: string
+    namespace: string
 verticalPodAutoscaling:
   enabled: boolean
 workloadIdentityConfig:
@@ -4864,6 +4869,56 @@ A duration in seconds with up to nine fractional digits, ending with 's'. Exampl
         <td>
             <p><code class="apitype">string</code></p>
             <p>The namespace of a ComputeSubnetwork resource.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>userManagedKeysConfig</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>The custom keys configuration of the cluster. Note: This feature requires the project to be allowlisted for GKE Control Plane Authority (CPA).</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>userManagedKeysConfig.gkeopsEtcdBackupEncryptionKeyRef</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>Resource path of the Cloud KMS cryptoKey to use for encryption of internal etcd backups. Note: This feature requires the project to be allowlisted for GKE Control Plane Authority (CPA).</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>userManagedKeysConfig.gkeopsEtcdBackupEncryptionKeyRef.external</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>A reference to an externally managed KMSCryptoKey resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/keyRings/{{keyring}}/cryptoKeys/{{cryptokey}}".</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>userManagedKeysConfig.gkeopsEtcdBackupEncryptionKeyRef.name</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>The name of a KMSCryptoKey resource.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>userManagedKeysConfig.gkeopsEtcdBackupEncryptionKeyRef.namespace</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>The namespace of a KMSCryptoKey resource.</p>
         </td>
     </tr>
     <tr>

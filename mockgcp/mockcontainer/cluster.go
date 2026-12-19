@@ -420,6 +420,37 @@ func (s *ClusterManagerV1) UpdateCluster(ctx context.Context, req *pb.UpdateClus
 		update.DesiredPrivilegedAdmissionConfig = nil
 	}
 
+	if update.DesiredUserManagedKeysConfig != nil {
+		if obj.UserManagedKeysConfig == nil {
+			obj.UserManagedKeysConfig = &pb.UserManagedKeysConfig{}
+		}
+		if update.DesiredUserManagedKeysConfig.GkeopsEtcdBackupEncryptionKey != "" {
+			obj.UserManagedKeysConfig.GkeopsEtcdBackupEncryptionKey = update.DesiredUserManagedKeysConfig.GkeopsEtcdBackupEncryptionKey
+		}
+		if update.DesiredUserManagedKeysConfig.ControlPlaneDiskEncryptionKey != "" {
+			obj.UserManagedKeysConfig.ControlPlaneDiskEncryptionKey = update.DesiredUserManagedKeysConfig.ControlPlaneDiskEncryptionKey
+		}
+		if update.DesiredUserManagedKeysConfig.ClusterCa != "" {
+			obj.UserManagedKeysConfig.ClusterCa = update.DesiredUserManagedKeysConfig.ClusterCa
+		}
+		if update.DesiredUserManagedKeysConfig.EtcdApiCa != "" {
+			obj.UserManagedKeysConfig.EtcdApiCa = update.DesiredUserManagedKeysConfig.EtcdApiCa
+		}
+		if update.DesiredUserManagedKeysConfig.EtcdPeerCa != "" {
+			obj.UserManagedKeysConfig.EtcdPeerCa = update.DesiredUserManagedKeysConfig.EtcdPeerCa
+		}
+		if update.DesiredUserManagedKeysConfig.AggregationCa != "" {
+			obj.UserManagedKeysConfig.AggregationCa = update.DesiredUserManagedKeysConfig.AggregationCa
+		}
+		if len(update.DesiredUserManagedKeysConfig.ServiceAccountSigningKeys) > 0 {
+			obj.UserManagedKeysConfig.ServiceAccountSigningKeys = update.DesiredUserManagedKeysConfig.ServiceAccountSigningKeys
+		}
+		if len(update.DesiredUserManagedKeysConfig.ServiceAccountVerificationKeys) > 0 {
+			obj.UserManagedKeysConfig.ServiceAccountVerificationKeys = update.DesiredUserManagedKeysConfig.ServiceAccountVerificationKeys
+		}
+		update.DesiredUserManagedKeysConfig = nil
+	}
+
 	if !proto.Equal(update, &pb.ClusterUpdate{}) {
 
 		return nil, status.Errorf(codes.InvalidArgument, "update was not fully implemented ClusterUpdate=%v", prototext.Format(update))
