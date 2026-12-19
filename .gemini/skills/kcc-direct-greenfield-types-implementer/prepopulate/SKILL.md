@@ -9,6 +9,7 @@ Use this workflow for **Greenfield Step 1** when `apis/<service>/<version>/<kind
 
 > [!IMPORTANT]
 > **Strict Mechanical Scope for Step 1**:
+> - **Pre-check for existing finalized types**: Verify that `<Kind>` does not already have finalized types on `master` (`apis/<service>/<version>/<kind_lowercase>_types.go` without open `untriaged-bulk-generation` entries in `judgement_queue.yaml`) or an existing controller (`pkg/controller/direct/<service>/<kind_lowercase>_controller.go`). If types were already finalized in a prior PR, do NOT run prepopulate—it will regress triaged types, custom references, and tests back to raw generated protos!
 > - **Do NOT hand-edit** `<kind>_types.go`, `types.generated.go`, `<kind>_identity.generated.go`, `<kind>_reference.generated.go`, or `apis/<service>/judgement_queue.yaml`.
 > - **Do NOT resolve** any entries in `apis/<service>/judgement_queue.yaml` during Step 1; `untriaged-bulk-generation` for `<Kind>` **must** remain `status: open` so Step 2 (`judgement/SKILL.md`) can triage it. Step 1a (`step/gen-types`) and Step 1b (`step/types-judgement`) MUST NOT be combined.
 > - **Do NOT modify shared generator tooling** in `dev/tools/controllerbuilder/` (e.g. `mappergenerator.go`, `filemerge.go`, `typegenerator.go`).
