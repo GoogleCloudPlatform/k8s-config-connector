@@ -4,7 +4,7 @@
 - **Resource Name:** `dialogflowentitytype-${uniqueId}`
 - **Source Log:** `_http.log` (8 total HTTP entries, 5 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:0619453ea27f72c6`
+- **Integrity Hash:** `sha256:6375530ebaa37347`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
@@ -20,8 +20,8 @@ _No `update.yaml` in this fixture._
 
 | # | Phase | Method / Status | Endpoint | Details / LRO / Mask |
 | :--- | :--- | :--- | :--- | :--- |
-| 4 | `CREATE` | `POST` `200` | `.../agent/entityTypes/` | Created resource |
-| 5 | `CREATE` | `GET` `200` | `.../agent/entityTypes/${entityTypeID}` | Post-create read (matches `create.yaml`) |
+| 4 | `CREATE` | `POST` `200` | `.../agent/entityTypes` | Created resource |
+| 5 | `DELETE` | `GET` `200` | `.../agent/entityTypes/${entityTypeID}` | Pre-delete read |
 | 6 | `DELETE` | `DELETE` `200` | `.../agent/entityTypes/${entityTypeID}` | Deleted resource |
 
 ## 3. Automated Validation Checks
