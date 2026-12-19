@@ -846,3 +846,82 @@ func TestDiffAclEntryListsAt_ExpiredEntries(t *testing.T) {
 		}
 	})
 }
+
+func TestDiffConnectionPoolConfig(t *testing.T) {
+	t.Parallel()
+
+	t.Run("nil desired and nil actual", func(t *testing.T) {
+		t.Parallel()
+		diff := DiffConnectionPoolConfig(nil, nil)
+		if diff.HasDiff() {
+			t.Errorf("expected no diff, got: %v", diff.Fields)
+		}
+	})
+
+	t.Run("nil desired and disabled actual", func(t *testing.T) {
+		t.Parallel()
+		actual := &api.ConnectionPoolConfig{
+			ConnectionPoolingEnabled: false,
+		}
+		diff := DiffConnectionPoolConfig(nil, actual)
+		if diff.HasDiff() {
+			t.Errorf("expected no diff, got: %v", diff.Fields)
+		}
+	})
+
+	t.Run("desired enabled vs actual disabled", func(t *testing.T) {
+		t.Parallel()
+		desired := &api.ConnectionPoolConfig{
+			ConnectionPoolingEnabled: true,
+		}
+		actual := &api.ConnectionPoolConfig{
+			ConnectionPoolingEnabled: false,
+		}
+		diff := DiffConnectionPoolConfig(desired, actual)
+		if !diff.HasDiff() {
+			t.Errorf("expected diff, got none")
+		}
+	})
+
+	t.Run("flags order independent", func(t *testing.T) {
+		t.Parallel()
+		desired := &api.ConnectionPoolConfig{
+			ConnectionPoolingEnabled: true,
+			Flags: []*api.ConnectionPoolFlags{
+				{Name: "b", Value: "2"},
+				{Name: "a", Value: "1"},
+			},
+		}
+		actual := &api.ConnectionPoolConfig{
+			ConnectionPoolingEnabled: true,
+			Flags: []*api.ConnectionPoolFlags{
+				{Name: "a", Value: "1"},
+				{Name: "b", Value: "2"},
+			},
+		}
+		diff := DiffConnectionPoolConfig(desired, actual)
+		if diff.HasDiff() {
+			t.Errorf("expected no diff for reordered flags, got: %v", diff.Fields)
+		}
+	})
+
+	t.Run("flags value changed", func(t *testing.T) {
+		t.Parallel()
+		desired := &api.ConnectionPoolConfig{
+			ConnectionPoolingEnabled: true,
+			Flags: []*api.ConnectionPoolFlags{
+				{Name: "max_pool_size", Value: "100"},
+			},
+		}
+		actual := &api.ConnectionPoolConfig{
+			ConnectionPoolingEnabled: true,
+			Flags: []*api.ConnectionPoolFlags{
+				{Name: "max_pool_size", Value: "50"},
+			},
+		}
+		diff := DiffConnectionPoolConfig(desired, actual)
+		if !diff.HasDiff() {
+			t.Errorf("expected diff for changed flag value, got none")
+		}
+	})
+}

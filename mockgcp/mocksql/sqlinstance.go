@@ -776,6 +776,12 @@ func populateDefaults(obj *pb.DatabaseInstance) {
 		}
 	}
 
+	if isPostgres(obj) && isEnterprisePlus && settings.ConnectionPoolConfig != nil {
+		if ipConfiguration.ServerCaMode == nil {
+			ipConfiguration.ServerCaMode = PtrTo("GOOGLE_MANAGED_INTERNAL_CA")
+		}
+	}
+
 	if settings.LocationPreference == nil {
 		settings.LocationPreference = &pb.LocationPreference{
 			Zone: obj.Region + "-a",
@@ -784,6 +790,12 @@ func populateDefaults(obj *pb.DatabaseInstance) {
 
 	if settings.LocationPreference.Kind == "" {
 		settings.LocationPreference.Kind = "sql#locationPreference"
+	}
+
+	if settings.ConnectionPoolConfig != nil && settings.ConnectionPoolConfig.GetConnectionPoolingEnabled() {
+		if settings.ConnectionPoolConfig.PoolerCount == nil {
+			settings.ConnectionPoolConfig.PoolerCount = proto.Int32(1)
+		}
 	}
 
 	backupConfiguration := settings.BackupConfiguration

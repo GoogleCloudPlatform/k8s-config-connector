@@ -152,6 +152,7 @@ func InstanceSettingsKRMToGCP(in krm.InstanceSettings, labels map[string]string)
 		Collation:                     direct.ValueOf(in.Collation),
 		ConnectorEnforcement:          direct.ValueOf(in.ConnectorEnforcement),
 		CrashSafeReplicationEnabled:   direct.ValueOf(in.CrashSafeReplication),
+		ConnectionPoolConfig:          InstanceConnectionPoolConfigKRMToGCP(in.ConnectionPoolConfig),
 		DataCacheConfig:               InstanceDataCacheConfigKRMToGCP(in.DataCacheConfig),
 		DataDiskProvisionedIops:       direct.ValueOf(in.DataDiskProvisionedIops),
 		DataDiskProvisionedThroughput: direct.ValueOf(in.DataDiskProvisionedThroughput),
@@ -362,6 +363,44 @@ func InstanceBackupRetentionSettingsKRMToGCP(in *krm.InstanceBackupRetentionSett
 		out.ForceSendFields = append(out.ForceSendFields, "RetainedBackups")
 	}
 
+	return out
+}
+
+func InstanceConnectionPoolConfigKRMToGCP(in *krm.InstanceConnectionPoolConfig) *api.ConnectionPoolConfig {
+	if in == nil {
+		return nil
+	}
+
+	out := &api.ConnectionPoolConfig{
+		ConnectionPoolingEnabled: direct.ValueOf(in.ConnectionPoolingEnabled),
+		Flags:                    InstanceConnectionPoolFlagsKRMToGCP(in.Flags),
+	}
+
+	if in.ConnectionPoolingEnabled != nil {
+		out.ForceSendFields = append(out.ForceSendFields, "ConnectionPoolingEnabled")
+	}
+
+	return out
+}
+
+func InstanceConnectionPoolFlagsKRMToGCP(in []krm.InstanceConnectionPoolFlags) []*api.ConnectionPoolFlags {
+	if in == nil {
+		return nil
+	}
+	out := make([]*api.ConnectionPoolFlags, 0, len(in))
+	for _, flag := range in {
+		item := &api.ConnectionPoolFlags{
+			Name:  direct.ValueOf(flag.Name),
+			Value: direct.ValueOf(flag.Value),
+		}
+		if flag.Name != nil {
+			item.ForceSendFields = append(item.ForceSendFields, "Name")
+		}
+		if flag.Value != nil {
+			item.ForceSendFields = append(item.ForceSendFields, "Value")
+		}
+		out = append(out, item)
+	}
 	return out
 }
 
@@ -772,6 +811,7 @@ func InstanceSettingsGCPToKRM(in *api.Settings) krm.InstanceSettings {
 		Collation:                     direct.LazyPtr(in.Collation),
 		ConnectorEnforcement:          direct.LazyPtr(in.ConnectorEnforcement),
 		CrashSafeReplication:          direct.PtrTo(in.CrashSafeReplicationEnabled),
+		ConnectionPoolConfig:          InstanceConnectionPoolConfigGCPToKRM(in.ConnectionPoolConfig),
 		DataCacheConfig:               InstanceDataCacheConfigGCPToKRM(in.DataCacheConfig),
 		DataDiskProvisionedIops:       direct.LazyPtr(in.DataDiskProvisionedIops),
 		DataDiskProvisionedThroughput: direct.LazyPtr(in.DataDiskProvisionedThroughput),
@@ -981,6 +1021,37 @@ func InstanceBackupRetentionSettingsGCPToKRM(in *api.BackupRetentionSettings) *k
 		RetentionUnit:   direct.LazyPtr(in.RetentionUnit),
 	}
 
+	return out
+}
+
+func InstanceConnectionPoolConfigGCPToKRM(in *api.ConnectionPoolConfig) *krm.InstanceConnectionPoolConfig {
+	if in == nil {
+		return nil
+	}
+
+	out := &krm.InstanceConnectionPoolConfig{
+		ConnectionPoolingEnabled: direct.PtrTo(in.ConnectionPoolingEnabled),
+		Flags:                    InstanceConnectionPoolFlagsGCPToKRM(in.Flags),
+	}
+
+	return out
+}
+
+func InstanceConnectionPoolFlagsGCPToKRM(in []*api.ConnectionPoolFlags) []krm.InstanceConnectionPoolFlags {
+	if in == nil {
+		return nil
+	}
+	out := make([]krm.InstanceConnectionPoolFlags, 0, len(in))
+	for _, flag := range in {
+		if flag == nil {
+			continue
+		}
+		item := krm.InstanceConnectionPoolFlags{
+			Name:  direct.PtrTo(flag.Name),
+			Value: direct.LazyPtr(flag.Value),
+		}
+		out = append(out, item)
+	}
 	return out
 }
 
