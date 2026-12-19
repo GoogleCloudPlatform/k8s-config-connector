@@ -32,9 +32,22 @@ cd ${REPO_ROOT}/dev/tools/controllerbuilder
 ./generate-proto.sh
 
 ${CONTROLLERBUILDER} generate-types \
-  --service google.cloud.bigquery.migration.v2alpha \
+  --service google.cloud.bigquery.migration.v2 \
+  --api-version bigquerymigration.cnrm.cloud.google.com/v1alpha1 \
+  --resource BigQueryMigrationMigrationWorkflow:MigrationWorkflow \
+  --include-skipped-output \
+  --prepopulate-resource
+
+${CONTROLLERBUILDER} generate-identity \
+  --service google.cloud.bigquery.migration.v2 \
   --api-version bigquerymigration.cnrm.cloud.google.com/v1alpha1 \
   --resource BigQueryMigrationMigrationWorkflow:MigrationWorkflow
+
+${CONTROLLERBUILDER} generate-mapper \
+  --service google.cloud.bigquery.migration.v2,google.api,google.protobuf \
+  --api-version bigquerymigration.cnrm.cloud.google.com/v1alpha1 \
+  --include-skipped-output \
+  --prepopulate-resource
 
 cd ${REPO_ROOT}
 dev/tasks/generate-crds

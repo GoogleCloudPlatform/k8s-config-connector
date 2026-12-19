@@ -191,6 +191,7 @@ services:
     title: BigQuery Migration API
     servicePrefix: BigQueryMigration
     protoPackages:
+      - google.cloud.bigquery.migration.v2
       - google.cloud.bigquery.migration.v2alpha
   - api: bigqueryreservation
     title: BigQuery Reservation API
