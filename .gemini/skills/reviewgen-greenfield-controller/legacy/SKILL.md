@@ -32,6 +32,11 @@ Use this review guide **only** for in-flight PRs whose controller (`pkg/controll
 *   **Do Not Change Default Controller**: Verify that the PR does NOT switch the default controller to `direct` in `pkg/controller/resourceconfig/static_config.go` if the resource already has an existing Terraform or DCL controller.
 *   The controller must implement the `directbase.Model` and `directbase.Adapter` interfaces and call `common.NormalizeReferences` in `AdapterForObject`.
 
+## 7. Mandatory `status.externalRef` on Create and Update
+*   **Strict Invariant**: If the CRD defines `status.externalRef`, the controller MUST set `status.ExternalRef` on every success path:
+    *   In `Create()`, set `status.ExternalRef = direct.LazyPtr(a.id.String())` (or the server-assigned ID) before updating status.
+    *   In `Update()`, set `status.ExternalRef` on both mutating update paths AND on no-diff / no-op branches (`len(paths) == 0` or `!diffs.HasDiff()`). Never return `return nil` without updating status on no-diff paths.
+
 # Review Comment Template
 When proposing changes or stating LGTM, format the review description as follows:
 
@@ -39,11 +44,11 @@ When proposing changes or stating LGTM, format the review description as follows
 ### KCC Auto-Review Results (Legacy In-Flight Controller)
 * **Trigger criteria matched**: [Yes/No]
 * **Client Creation**: [Pass/Fail] - (List if raw pb/grpc.Dial is used instead of GAPIC go-client)
-* **Default Reconciler Kept**: [Pass/Fail] - (Verify that the default controller is NOT switched to direct in static_config.go if there was an existing legacy controller)
+* **Default Reconciler Kept**: [Pass/Fail] - (Verify that the default controller is NOT switched to direct in static_config.go)
 * **Proto Diffs & Update Mask**: [Pass/Fail] - (List any issues with diff calculation)
 * **Structured Reporting**: [Pass/Fail] - (List if structured reporting is missing)
-* **KRM Status Updates**: [Pass/Fail] - (List if status update is skipped on no-op updates)
 * **LRO Wait**: [Pass/Fail] - (List if LRO waits are missing)
+* **ExternalRef Population**: [Pass/Fail] - (Confirm status.ExternalRef is set on every Create and Update success path, including no-diff paths)
 * **Test Coverage**: [Pass/Fail] - (List missing minimal/maximal test cases)
 
 #### Detailed Findings / Actions Required:
