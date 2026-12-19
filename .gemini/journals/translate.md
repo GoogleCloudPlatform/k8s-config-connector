@@ -1,3 +1,14 @@
+### [2026-12-19] Greenfield Step 1a: Prepopulate direct KRM types, identity, and judgement queue for TranslateAdaptiveMTDataset
+- **Context**: Prepopulated initial direct KRM types, IdentityV2, reference, and `judgement_queue.yaml` entries for `TranslateAdaptiveMTDataset` (`translate.cnrm.cloud.google.com/v1alpha1`) backing proto `google.cloud.translation.v3.AdaptiveMtDataset` following Greenfield Step 1a (`prepopulate/SKILL.md`).
+- **Prepopulation Scaffolding**:
+  - Migrated `TranslateAdaptiveMTDataset:AdaptiveMtDataset` in `apis/translate/generate.sh` into the `--prepopulate-resource` `generate-types` and `generate-identity` invocations.
+  - Replaced legacy handwritten identity file with deterministic `.generated.go` artifacts (`translateadaptivemtdataset_identity.generated.go`, `translateadaptivemtdataset_reference.generated.go`, and `translateadaptivemtdataset_identity_generated_test.go` calling `identity.AssertConformance`).
+  - Scaffolded modern `translateadaptivemtdataset_types.go` and populated open queue entries in `apis/translate/judgement_queue.yaml` (`untriaged-bulk-generation`, `identity-server-generated-id`, `verify-resource-docs-link`, and `location-or-parent-ref`).
+- **Validation**:
+  - `apis/translate/generate.sh` runs cleanly and idempotently with zero unexpected diffs.
+  - Unit tests in `apis/translate/v1alpha1` passed, including all conformance test cases.
+  - Tests in `tests/apichecks` passed cleanly.
+
 ### [2026-12-13] Greenfield Step 3: Implement MockGCP and Alignment for TranslateGlossary
 - **Context**: Greenfield Step 3 MockGCP implementation and golden log alignment for `TranslateGlossary` (`translate.cnrm.cloud.google.com/v1alpha1`).
 - **Mock Service**: Extended `mocktranslate` (`mockgcp/mocktranslate/glossary.go` and `names.go`) to implement `CreateGlossary`, `GetGlossary`, `UpdateGlossary`, `DeleteGlossary`, and `ListGlossaries` using `translatepb`.

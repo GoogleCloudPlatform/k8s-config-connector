@@ -17,12 +17,42 @@
 // krm.group: translate.cnrm.cloud.google.com
 // krm.version: v1alpha1
 // proto.service: google.cloud.translation.v3
+// resource: TranslateAdaptiveMTDataset:AdaptiveMtDataset
 // resource: TranslateDataset:Dataset
 // resource: TranslateGlossary:Glossary
 // resource: TranslateGlossaryEntry:GlossaryEntry
 // resource: TranslateModel:Model
 
 package v1alpha1
+
+/* found existing non-generated go type with proto tag "google.cloud.translation.v3.AdaptiveMtDataset", skipping
+
+// +kcc:proto=google.cloud.translation.v3.AdaptiveMtDataset
+type AdaptiveMtDataset struct {
+	// Required. The resource name of the dataset, in form of
+	//  `projects/{project-number-or-id}/locations/{location_id}/adaptiveMtDatasets/{dataset_id}`
+	// +kcc:proto:field=google.cloud.translation.v3.AdaptiveMtDataset.name
+	Name *string `json:"name,omitempty"`
+
+	// The name of the dataset to show in the interface. The name can be
+	//  up to 32 characters long and can consist only of ASCII Latin letters A-Z
+	//  and a-z, underscores (_), and ASCII digits 0-9.
+	// +kcc:proto:field=google.cloud.translation.v3.AdaptiveMtDataset.display_name
+	DisplayName *string `json:"displayName,omitempty"`
+
+	// The BCP-47 language code of the source language.
+	// +kcc:proto:field=google.cloud.translation.v3.AdaptiveMtDataset.source_language_code
+	SourceLanguageCode *string `json:"sourceLanguageCode,omitempty"`
+
+	// The BCP-47 language code of the target language.
+	// +kcc:proto:field=google.cloud.translation.v3.AdaptiveMtDataset.target_language_code
+	TargetLanguageCode *string `json:"targetLanguageCode,omitempty"`
+
+	// The number of examples in the dataset.
+	// +kcc:proto:field=google.cloud.translation.v3.AdaptiveMtDataset.example_count
+	ExampleCount *int32 `json:"exampleCount,omitempty"`
+}
+*/
 
 /* found existing non-generated go type with proto tag "google.cloud.translation.v3.Dataset", skipping
 
@@ -207,6 +237,20 @@ type Model struct {
 	//  `projects/{project-number-or-id}/locations/{location_id}/datasets/{dataset_id}`
 	// +kcc:proto:field=google.cloud.translation.v3.Model.dataset
 	Dataset *string `json:"dataset,omitempty"`
+}
+*/
+
+/* found existing non-generated go type with proto tag "google.cloud.translation.v3.AdaptiveMtDataset", skipping
+
+// +kcc:observedstate:proto=google.cloud.translation.v3.AdaptiveMtDataset
+type AdaptiveMtDatasetObservedState struct {
+	// Output only. Timestamp when this dataset was created.
+	// +kcc:proto:field=google.cloud.translation.v3.AdaptiveMtDataset.create_time
+	CreateTime *string `json:"createTime,omitempty"`
+
+	// Output only. Timestamp when this dataset was last updated.
+	// +kcc:proto:field=google.cloud.translation.v3.AdaptiveMtDataset.update_time
+	UpdateTime *string `json:"updateTime,omitempty"`
 }
 */
 
