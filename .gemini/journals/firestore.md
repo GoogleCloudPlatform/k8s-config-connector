@@ -54,6 +54,12 @@
   6. Created test fixture `firestoredatabase-extended` and recorded authentic real GCP baseline using `RECORD_AUDIT_PROBE=1 hack/record-gcp` under project `cnrm-barni-4`.
   7. Aligned mockgcp and verified zero discrepancies across all 11 firestore fixture tests.
 
+### [2026-12-17] FirestoreDatabase CMEK Support
+- In GCP Firestore Admin API (`google.firestore.admin.v1`), `cmek_config` can only be configured upon database creation (`CreateDatabaseRequest`).
+- Updating or disabling CMEK on an existing database is not supported by GCP API; attempting to change CMEK produces an error in the Firestore API. Thus in KCC, `spec.cmekConfig` is marked `// +optional` and `// +immutable` (`Optional. Immutable.`).
+- KMS key references use `kmsv1beta1.KMSCryptoKeyRef` with `KMSKeyRef` on `Database_CmekConfig`, resolved via `common.NormalizeReferences` in `AdapterForObject`.
+- The live GCP API reflects active KMS key versions in `status.observedState.cmekConfig.activeKeyVersion`.
+
 
 
 

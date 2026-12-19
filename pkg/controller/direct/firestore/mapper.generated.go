@@ -47,6 +47,50 @@ func DailyRecurrence_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmfirestor
 	out := &pb.DailyRecurrence{}
 	return out
 }
+
+/* found existing non-generated mapping function "Database_CmekConfig_v1beta1_FromProto", skipping
+func Database_CmekConfig_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Database_CmekConfig) *krmfirestorev1beta1.Database_CmekConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krmfirestorev1beta1.Database_CmekConfig{}
+	// MISSING: KMSKeyName
+	// MISSING: ActiveKeyVersion
+	return out
+}
+*/
+
+/*
+found existing non-generated mapping function "Database_CmekConfig_v1beta1_ToProto", skipping
+
+	func Database_CmekConfig_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmfirestorev1beta1.Database_CmekConfig) *pb.Database_CmekConfig {
+		if in == nil {
+			return nil
+		}
+		out := &pb.Database_CmekConfig{}
+		// MISSING: KMSKeyName
+		// MISSING: ActiveKeyVersion
+		return out
+	}
+*/
+func Database_CmekConfigObservedState_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Database_CmekConfig) *krmfirestorev1beta1.Database_CmekConfigObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krmfirestorev1beta1.Database_CmekConfigObservedState{}
+	// MISSING: KMSKeyName
+	out.ActiveKeyVersion = in.ActiveKeyVersion
+	return out
+}
+func Database_CmekConfigObservedState_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmfirestorev1beta1.Database_CmekConfigObservedState) *pb.Database_CmekConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Database_CmekConfig{}
+	// MISSING: KMSKeyName
+	out.ActiveKeyVersion = in.ActiveKeyVersion
+	return out
+}
 func Field_IndexConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Field_IndexConfig) *krmfirestorev1alpha1.Field_IndexConfig {
 	if in == nil {
 		return nil
@@ -192,7 +236,7 @@ func FirestoreDatabaseObservedState_v1beta1_FromProto(mapCtx *direct.MapContext,
 	out.VersionRetentionPeriod = direct.StringDuration_FromProto(mapCtx, in.GetVersionRetentionPeriod())
 	out.EarliestVersionTime = direct.StringTimestamp_FromProto(mapCtx, in.GetEarliestVersionTime())
 	out.KeyPrefix = direct.LazyPtr(in.GetKeyPrefix())
-	// MISSING: CmekConfig
+	out.CmekConfig = Database_CmekConfigObservedState_v1beta1_FromProto(mapCtx, in.GetCmekConfig())
 	// MISSING: PreviousID
 	// MISSING: SourceInfo
 	// MISSING: FreeTier
@@ -212,7 +256,7 @@ func FirestoreDatabaseObservedState_v1beta1_ToProto(mapCtx *direct.MapContext, i
 	out.VersionRetentionPeriod = direct.StringDuration_ToProto(mapCtx, in.VersionRetentionPeriod)
 	out.EarliestVersionTime = direct.StringTimestamp_ToProto(mapCtx, in.EarliestVersionTime)
 	out.KeyPrefix = direct.ValueOf(in.KeyPrefix)
-	// MISSING: CmekConfig
+	out.CmekConfig = Database_CmekConfigObservedState_v1beta1_ToProto(mapCtx, in.CmekConfig)
 	// MISSING: PreviousID
 	// MISSING: SourceInfo
 	// MISSING: FreeTier
@@ -232,7 +276,7 @@ func FirestoreDatabaseSpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.D
 	out.PointInTimeRecoveryEnablement = direct.Enum_FromProto(mapCtx, in.GetPointInTimeRecoveryEnablement())
 	out.AppEngineIntegrationMode = direct.Enum_FromProto(mapCtx, in.GetAppEngineIntegrationMode())
 	out.DeleteProtectionState = direct.Enum_FromProto(mapCtx, in.GetDeleteProtectionState())
-	// MISSING: CmekConfig
+	out.CmekConfig = Database_CmekConfig_v1beta1_FromProto(mapCtx, in.GetCmekConfig())
 	// MISSING: PreviousID
 	// MISSING: SourceInfo
 	out.Tags = in.Tags
@@ -256,7 +300,7 @@ func FirestoreDatabaseSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmfir
 	out.PointInTimeRecoveryEnablement = direct.Enum_ToProto[pb.Database_PointInTimeRecoveryEnablement](mapCtx, in.PointInTimeRecoveryEnablement)
 	out.AppEngineIntegrationMode = direct.Enum_ToProto[pb.Database_AppEngineIntegrationMode](mapCtx, in.AppEngineIntegrationMode)
 	out.DeleteProtectionState = direct.Enum_ToProto[pb.Database_DeleteProtectionState](mapCtx, in.DeleteProtectionState)
-	// MISSING: CmekConfig
+	out.CmekConfig = Database_CmekConfig_v1beta1_ToProto(mapCtx, in.CmekConfig)
 	// MISSING: PreviousID
 	// MISSING: SourceInfo
 	out.Tags = in.Tags
