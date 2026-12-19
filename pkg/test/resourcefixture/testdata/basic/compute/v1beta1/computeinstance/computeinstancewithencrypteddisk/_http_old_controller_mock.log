@@ -1,3 +1,4 @@
+# Phase: CREATE
 GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/disks/${diskID}?alt=json
 Content-Type: application/json
 
@@ -476,6 +477,7 @@ X-Xss-Protection: 0
   "name": "${instanceID}",
   "networkInterfaces": [
     {
+      "name": "nic0",
       "network": "projects/${projectId}/global/networks/${networkID}"
     }
   ],
@@ -571,6 +573,104 @@ X-Xss-Protection: 0
   "name": "${instanceID}",
   "networkInterfaces": [
     {
+      "name": "nic0",
+      "network": "projects/${projectId}/global/networks/${networkID}"
+    }
+  ],
+  "params": {},
+  "scheduling": {
+    "automaticRestart": false,
+    "instanceTerminationAction": "",
+    "onHostMaintenance": "TERMINATE",
+    "preemptible": true,
+    "provisioningModel": ""
+  },
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/instances/${instanceID}",
+  "status": "RUNNING",
+  "tags": {},
+  "zone": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a"
+}
+
+---
+
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/disks/${diskID}?alt=json&prettyPrint=false
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "creationTimestamp": "2024-04-01T12:34:56.123456Z",
+  "diskEncryptionKey": {
+    "rawKey": "SGVsbG8gZnJvbSBHb29nbGUgQ2xvdWQgUGxhdGZvcm0="
+  },
+  "id": "000000000000000000000",
+  "kind": "compute#disk",
+  "labelFingerprint": "abcdef0123A=",
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "name": "${diskID}",
+  "physicalBlockSizeBytes": "4096",
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/disks/${diskID}",
+  "sourceImage": "https://www.googleapis.com/compute/v1/projects/debian-cloud/global/images/debian-11-bullseye-v20231010",
+  "sourceImageId": "2443108620951880213",
+  "status": "READY",
+  "type": "projects/${projectId}/zones/us-west1-a/diskTypes/pd-standard",
+  "zone": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a"
+}
+
+---
+
+# Phase: UPDATE
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/instances/${instanceID}?alt=json&prettyPrint=false
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "canIpForward": false,
+  "creationTimestamp": "2024-04-01T12:34:56.123456Z",
+  "deletionProtection": false,
+  "description": "an basic instance example",
+  "disks": [
+    {
+      "boot": true,
+      "diskEncryptionKey": {
+        "rawKey": "SGVsbG8gZnJvbSBHb29nbGUgQ2xvdWQgUGxhdGZvcm0="
+      },
+      "mode": "READ_WRITE",
+      "source": "projects/${projectId}/zones/us-west1-a/disks/${diskID}"
+    }
+  ],
+  "id": "000000000000000000000",
+  "kind": "compute#instance",
+  "labelFingerprint": "abcdef0123A=",
+  "labels": {
+    "cnrm-test": "true",
+    "env": "test",
+    "managed-by-cnrm": "true"
+  },
+  "machineType": "projects/${projectId}/zones/us-west1-a/machineTypes/n1-standard-1",
+  "metadata": {},
+  "name": "${instanceID}",
+  "networkInterfaces": [
+    {
+      "name": "nic0",
       "network": "projects/${projectId}/global/networks/${networkID}"
     }
   ],
@@ -666,101 +766,7 @@ X-Xss-Protection: 0
   "name": "${instanceID}",
   "networkInterfaces": [
     {
-      "network": "projects/${projectId}/global/networks/${networkID}"
-    }
-  ],
-  "params": {},
-  "scheduling": {
-    "automaticRestart": false,
-    "instanceTerminationAction": "",
-    "onHostMaintenance": "TERMINATE",
-    "preemptible": true,
-    "provisioningModel": ""
-  },
-  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/instances/${instanceID}",
-  "status": "RUNNING",
-  "tags": {},
-  "zone": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a"
-}
-
----
-
-GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/disks/${diskID}?alt=json&prettyPrint=false
-
-200 OK
-Content-Type: application/json; charset=UTF-8
-Server: ESF
-Vary: Origin
-Vary: X-Origin
-Vary: Referer
-X-Content-Type-Options: nosniff
-X-Frame-Options: SAMEORIGIN
-X-Xss-Protection: 0
-
-{
-  "creationTimestamp": "2024-04-01T12:34:56.123456Z",
-  "diskEncryptionKey": {
-    "rawKey": "SGVsbG8gZnJvbSBHb29nbGUgQ2xvdWQgUGxhdGZvcm0="
-  },
-  "id": "000000000000000000000",
-  "kind": "compute#disk",
-  "labelFingerprint": "abcdef0123A=",
-  "labels": {
-    "cnrm-test": "true",
-    "managed-by-cnrm": "true"
-  },
-  "name": "${diskID}",
-  "physicalBlockSizeBytes": "4096",
-  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/disks/${diskID}",
-  "sourceImage": "https://www.googleapis.com/compute/v1/projects/debian-cloud/global/images/debian-11-bullseye-v20231010",
-  "sourceImageId": "2443108620951880213",
-  "status": "READY",
-  "type": "projects/${projectId}/zones/us-west1-a/diskTypes/pd-standard",
-  "zone": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a"
-}
-
----
-
-GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/instances/${instanceID}?alt=json&prettyPrint=false
-
-200 OK
-Content-Type: application/json; charset=UTF-8
-Server: ESF
-Vary: Origin
-Vary: X-Origin
-Vary: Referer
-X-Content-Type-Options: nosniff
-X-Frame-Options: SAMEORIGIN
-X-Xss-Protection: 0
-
-{
-  "canIpForward": false,
-  "creationTimestamp": "2024-04-01T12:34:56.123456Z",
-  "deletionProtection": false,
-  "description": "an basic instance example",
-  "disks": [
-    {
-      "boot": true,
-      "diskEncryptionKey": {
-        "rawKey": "SGVsbG8gZnJvbSBHb29nbGUgQ2xvdWQgUGxhdGZvcm0="
-      },
-      "mode": "READ_WRITE",
-      "source": "projects/${projectId}/zones/us-west1-a/disks/${diskID}"
-    }
-  ],
-  "id": "000000000000000000000",
-  "kind": "compute#instance",
-  "labelFingerprint": "abcdef0123A=",
-  "labels": {
-    "cnrm-test": "true",
-    "env": "test",
-    "managed-by-cnrm": "true"
-  },
-  "machineType": "projects/${projectId}/zones/us-west1-a/machineTypes/n1-standard-1",
-  "metadata": {},
-  "name": "${instanceID}",
-  "networkInterfaces": [
-    {
+      "name": "nic0",
       "network": "projects/${projectId}/global/networks/${networkID}"
     }
   ],
@@ -1018,6 +1024,7 @@ X-Xss-Protection: 0
   "name": "${instanceID}",
   "networkInterfaces": [
     {
+      "name": "nic0",
       "network": "projects/${projectId}/global/networks/${networkID}"
     }
   ],
@@ -1110,6 +1117,7 @@ X-Xss-Protection: 0
   "name": "${instanceID}",
   "networkInterfaces": [
     {
+      "name": "nic0",
       "network": "projects/${projectId}/global/networks/${networkID}"
     }
   ],
@@ -1165,6 +1173,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: DELETE
 GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/instances/${instanceID}?alt=json&prettyPrint=false
 
 200 OK
@@ -1205,6 +1214,7 @@ X-Xss-Protection: 0
   "name": "${instanceID}",
   "networkInterfaces": [
     {
+      "name": "nic0",
       "network": "projects/${projectId}/global/networks/${networkID}"
     }
   ],

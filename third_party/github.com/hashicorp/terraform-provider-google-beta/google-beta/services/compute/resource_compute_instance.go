@@ -9,6 +9,8 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"net"
+	"regexp"
 	"strconv"
 	"strings"
 	"time"
@@ -70,10 +72,70 @@ var (
 // holds up to par.
 func forceNewIfNetworkIPNotUpdatable(ctx context.Context, d *schema.ResourceDiff, meta interface{}) error {
 	// separate func to allow unit testing
-	return forceNewIfNetworkIPNotUpdatableFunc(d)
+	return forceNewIfNetworkIPNotUpdatableFunc(d, newNetworkIPAddressResolver(ctx, meta))
 }
 
-func forceNewIfNetworkIPNotUpdatableFunc(d tpgresource.TerraformResourceDiff) error {
+// newNetworkIPAddressResolver returns a resolver that looks up regional addresses with addresses.get.
+// The compute client is only created when a lookup is needed.
+func newNetworkIPAddressResolver(ctx context.Context, meta interface{}) networkIPAddressResolver {
+	return func(project, region, name string) (string, error) {
+		config, ok := meta.(*transport_tpg.Config)
+		if !ok {
+			return "", fmt.Errorf("cannot look up the address with addresses.get: provider meta has type %T, want *transport_tpg.Config", meta)
+		}
+		svc := config.NewComputeClient(config.UserAgent)
+		if svc == nil {
+			return "", fmt.Errorf("cannot look up the address with addresses.get: failed to create the Compute API client (NewComputeClient logged the cause)")
+		}
+		address, err := svc.Addresses.Get(project, region, name).Context(ctx).Do()
+		if err != nil {
+			return "", err
+		}
+		return address.Address, nil
+	}
+}
+
+// KCC (GoogleCloudPlatform/k8s-config-connector#293): networkIpRef.external may be an address selfLink or path; GCE stores the resolved IP.
+var networkIPAddressRefRegexp = regexp.MustCompile(`(?:^|/)projects/([^/]+)/regions/([^/]+)/addresses/([^/]+)$`)
+
+// networkIPAddressResolver returns the IP of the regional address with the given project, region and name.
+type networkIPAddressResolver func(project, region, name string) (string, error)
+
+// networkIPAddressRefMatchesIP reports whether newValue is a regional address reference whose IP is oldIP.
+// The resolver is only called when oldIP is a bare IP and newValue is an address reference.
+func networkIPAddressRefMatchesIP(oldIP, newValue string, resolve networkIPAddressResolver) (bool, error) {
+	if net.ParseIP(oldIP) == nil {
+		return false, nil
+	}
+	match := networkIPAddressRefRegexp.FindStringSubmatch(newValue)
+	if match == nil {
+		return false, nil
+	}
+	resolved, err := resolve(match[1], match[2], match[3])
+	if err != nil {
+		return false, fmt.Errorf("resolving address %q: %w", newValue, err)
+	}
+	// Compare parsed addresses so different spellings of the same IPv6 address match.
+	resolvedIP := net.ParseIP(resolved)
+	return resolvedIP != nil && resolvedIP.Equal(net.ParseIP(oldIP)), nil
+}
+
+// networkInterfaceNetworkChanged reports whether the network, subnetwork or subnetwork_project of a network interface
+// change. The network and subnetwork fields compare self links and resource names, so the same network spelled
+// differently is not a change.
+func networkInterfaceNetworkChanged(d tpgresource.TerraformResourceDiff, prefix string) bool {
+	return !selfLinkOrNameUnchanged(d, prefix+".network") || !selfLinkOrNameUnchanged(d, prefix+".subnetwork") ||
+		d.HasChange(prefix+".subnetwork_project")
+}
+
+func selfLinkOrNameUnchanged(d tpgresource.TerraformResourceDiff, key string) bool {
+	oldValue, newValue := d.GetChange(key)
+	oldString, _ := oldValue.(string)
+	newString, _ := newValue.(string)
+	return tpgresource.CompareSelfLinkOrResourceName("", oldString, newString, nil)
+}
+
+func forceNewIfNetworkIPNotUpdatableFunc(d tpgresource.TerraformResourceDiff, resolveAddress networkIPAddressResolver) error {
 	oldCount, newCount := d.GetChange("network_interface.#")
 	if oldCount.(int) != newCount.(int) {
 		return nil
@@ -86,6 +148,23 @@ func forceNewIfNetworkIPNotUpdatableFunc(d tpgresource.TerraformResourceDiff) er
 		subnetworkProjectKey := prefix + ".subnetwork_project"
 		networkIPKey := prefix + ".network_ip"
 		if d.HasChange(networkIPKey) {
+			// When the network also moves, network_ip is left to the update (in-place network moves patch NetworkIP
+			// with the address reference), so the address is only resolved for an unchanged network.
+			if !networkInterfaceNetworkChanged(d, prefix) {
+				oldNetworkIP, newNetworkIP := d.GetChange(networkIPKey)
+				oldIP, _ := oldNetworkIP.(string)
+				newValue, _ := newNetworkIP.(string)
+				matches, err := networkIPAddressRefMatchesIP(oldIP, newValue, resolveAddress)
+				if err != nil {
+					log.Printf("[WARN] Cannot resolve %s, keeping the diff without address resolution: %s", networkIPKey, err)
+				}
+				if matches {
+					if err := d.Clear(networkIPKey); err != nil {
+						return err
+					}
+					continue
+				}
+			}
 			if !d.HasChange(networkKey) && !d.HasChange(subnetworkKey) && !d.HasChange(subnetworkProjectKey) {
 				if err := d.ForceNew(networkIPKey); err != nil {
 					return err
@@ -95,6 +174,64 @@ func forceNewIfNetworkIPNotUpdatableFunc(d tpgresource.TerraformResourceDiff) er
 	}
 
 	return nil
+}
+
+// clearNatIPAddressRefs resolves access_config.nat_ip address references the same way as network_ip, so that a
+// reference to the live IP is not a perpetual diff.
+func clearNatIPAddressRefs(ctx context.Context, d *schema.ResourceDiff, meta interface{}) error {
+	// separate func to allow unit testing
+	return clearNatIPAddressRefsFunc(d, newNetworkIPAddressResolver(ctx, meta))
+}
+
+func clearNatIPAddressRefsFunc(d tpgresource.TerraformResourceDiff, resolveAddress networkIPAddressResolver) error {
+	_, newCount := d.GetChange("network_interface.#")
+	for i := 0; i < newCount.(int); i++ {
+		accessConfigPrefix := fmt.Sprintf("network_interface.%d.access_config", i)
+		oldAccessConfigCount, newAccessConfigCount := d.GetChange(accessConfigPrefix + ".#")
+		if oldAccessConfigCount.(int) != newAccessConfigCount.(int) {
+			continue
+		}
+		for j := 0; j < newAccessConfigCount.(int); j++ {
+			natIPKey := fmt.Sprintf("%s.%d.nat_ip", accessConfigPrefix, j)
+			if !d.HasChange(natIPKey) {
+				continue
+			}
+			oldNatIP, newNatIP := d.GetChange(natIPKey)
+			oldIP, _ := oldNatIP.(string)
+			newValue, _ := newNatIP.(string)
+			matches, err := networkIPAddressRefMatchesIP(oldIP, newValue, resolveAddress)
+			if err != nil {
+				log.Printf("[WARN] Cannot resolve %s, keeping the diff without address resolution: %s", natIPKey, err)
+			}
+			if matches {
+				if err := d.Clear(natIPKey); err != nil {
+					return err
+				}
+			}
+		}
+	}
+
+	return nil
+}
+
+// computeInstanceMachineTypeRefRegexp matches a machine type given as a path or a URL, with or without a zone. Read stores only the bare name.
+// Only the machine type name (the capture group) is used, see computeInstanceMachineTypeDiffSuppress.
+var computeInstanceMachineTypeRefRegexp = regexp.MustCompile(`(?:^|/)machineTypes/([^/]+)$`)
+
+// computeInstanceMachineTypeDiffSuppress suppresses a machine_type diff when new is a path or URL whose machine type
+// name is old. Create (empty old) is never suppressed.
+// Only the machine type name is compared. A zone or project in a path-form value is deliberately not compared with the
+// instance's: machine type names are the same across zones, and the instance's zone is ForceNew, so no intended change
+// can be hidden.
+func computeInstanceMachineTypeDiffSuppress(k, old, new string, d *schema.ResourceData) bool {
+	if old == "" {
+		return false
+	}
+	if old == new {
+		return true
+	}
+	match := computeInstanceMachineTypeRefRegexp.FindStringSubmatch(new)
+	return match != nil && match[1] == old
 }
 
 // User may specify AUTOMATIC using any case; the API will accept it and return an empty string.
@@ -265,9 +402,10 @@ func ResourceComputeInstance() *schema.Resource {
 			},
 
 			"machine_type": {
-				Type:        schema.TypeString,
-				Required:    true,
-				Description: `The machine type to create.`,
+				Type:             schema.TypeString,
+				Required:         true,
+				DiffSuppressFunc: computeInstanceMachineTypeDiffSuppress,
+				Description:      `The machine type to create.`,
 			},
 
 			"name": {
@@ -1050,6 +1188,7 @@ be from 0 to 999,999,999 inclusive.`,
 			),
 			desiredStatusDiff,
 			forceNewIfNetworkIPNotUpdatable,
+			clearNatIPAddressRefs,
 		),
 		UseJSONNumber: true,
 	}
