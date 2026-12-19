@@ -5,3 +5,15 @@
 - **Problem**: The GCP API `MigrationWorkflow` resource contains a `tasks` field which is a `map[string]MigrationTask`. Because KCC's `generate-types` uses strict reachability pruning (`--prune-unused-types=true`), it originally pruned and commented out `MigrationTask` and all of its referenced schemas as unreachable types inside `types.generated.go`.
 - **Solution**: By manually defining the `DisplayName` and `Tasks map[string]MigrationTask` fields on the `BigQueryMigrationMigrationWorkflowSpec` struct inside `migrationworkflow_types.go` and using the proper `+kcc:proto:field` tag comments, the controllerbuilder tool successfully detects transitive reachability. On the subsequent run, it automatically uncomments all transitive Go structs in `types.generated.go`.
 - **Impact**: When scaffolding new direct resources with complex map or list-of-message fields, always declare the top-level speculative fields first, then regenerate types so the nested structs are automatically unpacked.
+
+### [2026-12-19] Greenfield Prepopulate for BigQueryMigrationMigrationWorkflow
+- **Context**: Prepopulating direct KRM types, IdentityV2, reference, mapper, and judgement_queue.yaml for `BigQueryMigrationMigrationWorkflow:MigrationWorkflow` using GA proto `google.cloud.bigquery.migration.v2`.
+- **Problem**:
+  1. `service-prefixes.yaml` only registered `google.cloud.bigquery.migration.v2alpha` for `bigquerymigration`, triggering `TestKindNamesFollowServicePrefixes` failure when targeting GA `v2`.
+  2. `mapper.generated.go` required `google.api.Distribution` and `google.protobuf.Any`, plus `Literal_LiteralBytes_ToProto` failed compilation because `*in` was attempted on a `[]byte` slice.
+- **Solution**:
+  1. Added `google.cloud.bigquery.migration.v2` to `protoPackages` under `bigquerymigration` in `dev/tools/controllerbuilder/serviceprefixes/service-prefixes.yaml`.
+  2. Appended `,google.api,google.protobuf` to `--service` for `generate-mapper` in `apis/bigquerymigration/generate.sh`.
+  3. Added handwritten `pkg/controller/direct/bigquerymigration/bigquerymigrationmigrationworkflow_mapper.go` defining `Literal_LiteralBytes_ToProto` to properly convert the byte slice to `*pb.Literal_LiteralBytes`.
+- **Impact**: Ensures clean compilation and deterministic generation for BigQueryMigrationMigrationWorkflow during Greenfield Step 1.
+
