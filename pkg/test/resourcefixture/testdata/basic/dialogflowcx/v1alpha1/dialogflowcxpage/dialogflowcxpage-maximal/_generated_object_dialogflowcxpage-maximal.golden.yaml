@@ -6,7 +6,7 @@ metadata:
   finalizers:
   - cnrm.cloud.google.com/finalizer
   - cnrm.cloud.google.com/deletion-defender
-  generation: 2
+  generation: 3
   labels:
     cnrm-test: "true"
   name: dialogflowcxpage-maximal-${uniqueId}
@@ -32,6 +32,7 @@ spec:
           text:
           - Event updated
   parent: projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/flows/00000000-0000-0000-0000-000000000000
+  resourceID: a561a0d8-ac29-44ea-8f5f-a7f566d0a646
   transitionRoutes:
   - condition: $session.params.param1 = "val2"
     triggerFulfillment:
@@ -48,4 +49,4 @@ status:
     type: Ready
   externalRef: projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/flows/00000000-0000-0000-0000-000000000000/pages/a561a0d8-ac29-44ea-8f5f-a7f566d0a646
   name: a561a0d8-ac29-44ea-8f5f-a7f566d0a646
-  observedGeneration: 2
+  observedGeneration: 3
