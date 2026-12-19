@@ -23,3 +23,16 @@
   3. Emitted open judgement queue items in `apis/storage/judgement_queue.yaml` (`untriaged-bulk-generation`, `identity-multi-pattern`, `identity-not-in-cai`, `verify-resource-docs-link`, `possible-reference-by-description` on bucketIDRegexes, and `location-or-parent-ref`).
   4. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` for untriaged alpha fields.
 
+### [2026-12-19] Triaging StorageIntelligenceConfig KRM types and Identity
+- **Context**: Triaged `judgement_queue.yaml` and finalized direct KRM types and identity for `StorageIntelligenceConfig` (`google.storage.control.v2.IntelligenceConfig`).
+- **Details**:
+  1. Modeled root hierarchy scopes using optional `ProjectRef`, `FolderRef`, and `OrganizationRef` on `StorageIntelligenceConfigSpec` with CEL validation ensuring at most one is set.
+  2. Retained `Location *string` on Spec.
+  3. Removed inapplicable `ResourceID` from singleton Spec.
+  4. Generated multi-parent IdentityV2 supporting `projects/`, `folders/`, and `organizations/` hierarchy scopes.
+  5. Updated resource documentation URL to `https://cloud.google.com/storage/docs/configure-storage-intelligence` and removed `+kcc:guess=source-link`.
+  6. Resolved `bucketIDRegexes` entries as `not-applicable` (RE2 regex matchers) and recorded them in `tests/apichecks/testdata/exceptions/refs_deferred.txt` without modifying shared generator tooling.
+  7. Triaged and resolved all entries in `apis/storage/judgement_queue.yaml`.
+  8. Re-recorded `alpha-missingfields.txt` to reflect the updated fields (`projectRef`, `organizationRef`).
+
+

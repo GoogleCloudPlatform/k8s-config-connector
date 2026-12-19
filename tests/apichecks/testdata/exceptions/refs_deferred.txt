@@ -78,4 +78,6 @@
 [refs] crd=networkservicesagentgateways.networkservices.cnrm.cloud.google.com version=v1alpha1: field ".spec.registries" reason=project/location service URIs for agentregistry.googleapis.com, not references to a KCC resource
 [refs] crd=securitypostureposturedeployments.securityposture.cnrm.cloud.google.com version=v1alpha1: field ".spec.targetResource" reason=polymorphic target accepts projects/projectNumber, folders/folderNumber, or organizations/organizationNumber; cannot be represented as a single typed reference
 [refs] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.monitoredResources[].name" reason=target MonitoredResourceDescriptor has no KCC resource or Ref type yet
+[refs] crd=storageintelligenceconfigs.storage.cnrm.cloud.google.com version=v1alpha1: field ".spec.filter.excludedCloudStorageBuckets.bucketIDRegexes" reason=regex patterns for matching bucket names (RE2 syntax), not GCP resource references
+[refs] crd=storageintelligenceconfigs.storage.cnrm.cloud.google.com version=v1alpha1: field ".spec.filter.includedCloudStorageBuckets.bucketIDRegexes" reason=regex patterns for matching bucket names (RE2 syntax), not GCP resource references
 

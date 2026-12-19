@@ -29,11 +29,11 @@ import (
 
 func TestStorageIntelligenceConfigIdentity_Conformance(t *testing.T) {
 	identity.AssertConformance(t, identity.ConformanceCase[StorageIntelligenceConfigIdentity]{
-		SampleExternal: "folders/123456789/locations/us-central1/intelligenceConfig",
+		SampleExternal: "projects/my-project/locations/us-central1/intelligenceConfig",
 		WantHost:       "storage.googleapis.com",
-		WantParent:     "folders/123456789/locations/us-central1",
+		WantParent:     "projects/my-project/locations/us-central1",
 		WantIdentity: &StorageIntelligenceConfigIdentity{
-			Folder:   "123456789",
+			Project:  "my-project",
 			Location: "us-central1",
 		},
 		Ref: &StorageIntelligenceConfigRef{},

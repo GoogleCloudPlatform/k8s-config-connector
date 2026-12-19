@@ -36,7 +36,7 @@ var _ refs.Ref = &StorageIntelligenceConfigRef{}
 // StorageIntelligenceConfigRef is a reference to a GCP StorageIntelligenceConfig resource.
 type StorageIntelligenceConfigRef struct {
 	// A reference to an externally managed StorageIntelligenceConfig resource.
-	// Should be in the format "folders/{{folderID}}/locations/{{location}}/intelligenceConfig".
+	// Should be in the format "projects/{{projectID}}/locations/{{location}}/intelligenceConfig".
 	External string `json:"external,omitempty"`
 
 	// The name of a StorageIntelligenceConfig resource.
