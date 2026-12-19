@@ -710,7 +710,7 @@ func ContainerClusterSpec_FromProto(mapCtx *direct.MapContext, in *pb.Cluster) *
 	// MISSING: EnableK8sBetaApis
 	// (near miss): "EnableK8sBetaApis" vs "EnableK8SBetaApis"
 	// MISSING: EnterpriseConfig
-	// MISSING: SecretManagerConfig
+	out.SecretManagerConfig = SecretManagerConfig_FromProto(mapCtx, in.GetSecretManagerConfig())
 	// MISSING: CompliancePostureConfig
 	// MISSING: SatisfiesPzs
 	// MISSING: SatisfiesPzi
@@ -803,7 +803,7 @@ func ContainerClusterSpec_ToProto(mapCtx *direct.MapContext, in *krm.ContainerCl
 	// MISSING: EnableK8sBetaApis
 	// (near miss): "EnableK8sBetaApis" vs "EnableK8SBetaApis"
 	// MISSING: EnterpriseConfig
-	// MISSING: SecretManagerConfig
+	out.SecretManagerConfig = SecretManagerConfig_ToProto(mapCtx, in.SecretManagerConfig)
 	// MISSING: CompliancePostureConfig
 	// MISSING: SatisfiesPzs
 	// MISSING: SatisfiesPzi
@@ -2745,6 +2745,22 @@ func SandboxConfig_ToProto(mapCtx *direct.MapContext, in *krm.SandboxConfig) *pb
 	}
 	out := &pb.SandboxConfig{}
 	// MISSING: Type
+	return out
+}
+func SecretManagerConfig_FromProto(mapCtx *direct.MapContext, in *pb.SecretManagerConfig) *krm.SecretManagerConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.SecretManagerConfig{}
+	out.Enabled = in.Enabled
+	return out
+}
+func SecretManagerConfig_ToProto(mapCtx *direct.MapContext, in *krm.SecretManagerConfig) *pb.SecretManagerConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.SecretManagerConfig{}
+	out.Enabled = in.Enabled
 	return out
 }
 func SecurityPostureConfig_FromProto(mapCtx *direct.MapContext, in *pb.SecurityPostureConfig) *krm.SecurityPostureConfig {
