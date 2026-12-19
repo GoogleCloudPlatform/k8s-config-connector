@@ -14,13 +14,13 @@
 
 // API sources for AccessApprovalSetting, recorded by generate-types:
 // +kcc:source:proto=https://github.com/googleapis/googleapis/blob/1765b559c42386788ff0c6412491277b4791107a/google/cloud/accessapproval/v1/accessapproval.proto
-// +kcc:source:service-docs=https://cloud.google.com/assured-workloads/access-approval/docs
-// +kcc:guess=source-link reason=verify-resource-docs-link
-// +kcc:source:resource-docs=https://docs.cloud.google.com/assured-workloads/access-approval/docs/reference/rest/v1/projects.accessApprovalSettings
+// +kcc:source:service-docs=https://cloud.google.com/access-approval/docs
+// +kcc:source:resource-docs=https://cloud.google.com/access-approval/docs/reference/rest/v1/AccessApprovalSettings
 
 package v1alpha1
 
 import (
+	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/kms/kmsrefs"
 	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -31,9 +31,19 @@ var AccessApprovalSettingGVK = GroupVersion.WithKind("AccessApprovalSetting")
 // AccessApprovalSettingSpec defines the desired state of AccessApprovalSetting
 // +kcc:spec:proto=google.cloud.accessapproval.v1.AccessApprovalSettings
 // +kcc:required-from-proto
+// +kubebuilder:validation:XValidation:rule="(has(self.projectRef) ? 1 : 0) + (has(self.folderRef) ? 1 : 0) + (has(self.organizationRef) ? 1 : 0) <= 1",message="At most one of projectRef, folderRef, or organizationRef may be specified."
 type AccessApprovalSettingSpec struct {
 	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
+	// +optional
+	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef,omitempty"`
+
+	// The folder that this resource belongs to.
+	// +optional
+	FolderRef *refsv1beta1.FolderRef `json:"folderRef,omitempty"`
+
+	// The organization that this resource belongs to.
+	// +optional
+	OrganizationRef *refsv1beta1.OrganizationRef `json:"organizationRef,omitempty"`
 
 	// The AccessApprovalSetting name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
@@ -63,7 +73,7 @@ type AccessApprovalSettingSpec struct {
 	//  for signing. This property will be ignored if set by an ancestor of this
 	//  resource, and new non-empty values may not be set.
 	// +kcc:proto:field=google.cloud.accessapproval.v1.AccessApprovalSettings.active_key_version
-	ActiveKeyVersion *string `json:"activeKeyVersion,omitempty"`
+	ActiveKeyVersionRef *kmsrefs.KMSCryptoKeyVersionRef `json:"activeKeyVersionRef,omitempty"`
 }
 
 // AccessApprovalSettingStatus defines the config connector machine state of AccessApprovalSetting

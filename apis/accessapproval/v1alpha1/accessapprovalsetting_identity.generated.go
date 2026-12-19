@@ -37,48 +37,110 @@ var (
 	_ identity.Resource   = &AccessApprovalSetting{}
 )
 
-var AccessApprovalSettingIdentityFormat = gcpurls.Template[AccessApprovalSettingIdentity]("accessapproval.googleapis.com", "projects/{project}/accessApprovalSettings")
+var (
+	ProjectAccessApprovalSettingIdentityFormat      = gcpurls.Template[AccessApprovalSettingIdentity]("accessapproval.googleapis.com", "projects/{project}/accessApprovalSettings")
+	FolderAccessApprovalSettingIdentityFormat       = gcpurls.Template[AccessApprovalSettingIdentity]("accessapproval.googleapis.com", "folders/{folder}/accessApprovalSettings")
+	OrganizationAccessApprovalSettingIdentityFormat = gcpurls.Template[AccessApprovalSettingIdentity]("accessapproval.googleapis.com", "organizations/{organization}/accessApprovalSettings")
+)
 
 // AccessApprovalSettingIdentity is the identity of a GCP AccessApprovalSetting resource.
 // +k8s:deepcopy-gen=false
 type AccessApprovalSettingIdentity struct {
-	Project string
+	Project      string
+	Folder       string
+	Organization string
 }
 
 func (i *AccessApprovalSettingIdentity) String() string {
-	return AccessApprovalSettingIdentityFormat.ToString(*i)
+	if i.Project != "" {
+		return ProjectAccessApprovalSettingIdentityFormat.ToString(*i)
+	}
+	if i.Folder != "" {
+		return FolderAccessApprovalSettingIdentityFormat.ToString(*i)
+	}
+	if i.Organization != "" {
+		return OrganizationAccessApprovalSettingIdentityFormat.ToString(*i)
+	}
+	return ""
 }
 
 func (i *AccessApprovalSettingIdentity) FromExternal(ref string) error {
-	parsed, match, err := AccessApprovalSettingIdentityFormat.Parse(ref)
-	if err != nil {
-		return fmt.Errorf("format of AccessApprovalSetting external=%q was not known (use %s): %w", ref, AccessApprovalSettingIdentityFormat.CanonicalForm(), err)
+	if parsed, match, _ := ProjectAccessApprovalSettingIdentityFormat.Parse(ref); match {
+		*i = *parsed
+		return nil
 	}
-	if !match {
-		return fmt.Errorf("format of AccessApprovalSetting external=%q was not known (use %s)", ref, AccessApprovalSettingIdentityFormat.CanonicalForm())
+	if parsed, match, _ := FolderAccessApprovalSettingIdentityFormat.Parse(ref); match {
+		*i = *parsed
+		return nil
 	}
-
-	*i = *parsed
-	return nil
+	if parsed, match, _ := OrganizationAccessApprovalSettingIdentityFormat.Parse(ref); match {
+		*i = *parsed
+		return nil
+	}
+	return fmt.Errorf("format of AccessApprovalSetting external=%q was not known (use %s)", ref, ProjectAccessApprovalSettingIdentityFormat.CanonicalForm())
 }
 
 func (i *AccessApprovalSettingIdentity) Host() string {
-	return AccessApprovalSettingIdentityFormat.Host()
+	return ProjectAccessApprovalSettingIdentityFormat.Host()
 }
 
 func (i *AccessApprovalSettingIdentity) ParentString() string {
-	return "projects/" + i.Project
+	if i.Project != "" {
+		return "projects/" + i.Project
+	}
+	if i.Folder != "" {
+		return "folders/" + i.Folder
+	}
+	if i.Organization != "" {
+		return "organizations/" + i.Organization
+	}
+	return ""
 }
 
 func getIdentityFromAccessApprovalSettingSpec(ctx context.Context, reader client.Reader, obj *AccessApprovalSetting) (*AccessApprovalSettingIdentity, error) {
-	projectID, err := refs.ResolveProjectID(ctx, reader, obj)
-	if err != nil {
-		return nil, fmt.Errorf("cannot resolve project: %w", err)
+	specIdentity := &AccessApprovalSettingIdentity{}
+
+	parentCount := 0
+	if obj.Spec.ProjectRef != nil {
+		parentCount++
+	}
+	if obj.Spec.FolderRef != nil {
+		parentCount++
+	}
+	if obj.Spec.OrganizationRef != nil {
+		parentCount++
+	}
+	if parentCount > 1 {
+		return nil, fmt.Errorf("at most one of spec.projectRef, spec.folderRef, spec.organizationRef can be set")
 	}
 
-	return &AccessApprovalSettingIdentity{
-		Project: projectID,
-	}, nil
+	if obj.Spec.ProjectRef != nil {
+		projectID, err := refs.ResolveProjectID(ctx, reader, obj)
+		if err != nil {
+			return nil, fmt.Errorf("cannot resolve project: %w", err)
+		}
+		specIdentity.Project = projectID
+	} else if obj.Spec.FolderRef != nil {
+		folder, err := refs.ResolveFolder(ctx, reader, obj, obj.Spec.FolderRef)
+		if err != nil {
+			return nil, fmt.Errorf("cannot resolve folder: %w", err)
+		}
+		specIdentity.Folder = folder.FolderID
+	} else if obj.Spec.OrganizationRef != nil {
+		org, err := refs.ResolveOrganization(ctx, reader, obj, obj.Spec.OrganizationRef)
+		if err != nil {
+			return nil, fmt.Errorf("cannot resolve organization: %w", err)
+		}
+		specIdentity.Organization = org.OrganizationID
+	} else {
+		projectID, err := refs.ResolveProjectID(ctx, reader, obj)
+		if err != nil {
+			return nil, fmt.Errorf("cannot resolve project: %w", err)
+		}
+		specIdentity.Project = projectID
+	}
+
+	return specIdentity, nil
 }
 
 func (obj *AccessApprovalSetting) GetIdentity(ctx context.Context, reader client.Reader) (identity.Identity, error) {

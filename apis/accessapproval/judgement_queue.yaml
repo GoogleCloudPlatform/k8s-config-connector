@@ -25,14 +25,21 @@ entries:
     group: accessapproval.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
-    status: open
+    status: resolved
+    resolution: edited
+    note: triaged all queue entries; modeled multi-parent hierarchy with optional projectRef, folderRef, and organizationRef with CEL validation rule, modeled activeKeyVersion as activeKeyVersionRef (*kmsrefs.KMSCryptoKeyVersionRef), updated resource-docs link, and generated multi-parent identity supporting project, folder, and organization scopes
   - kind: AccessApprovalSetting
     group: accessapproval.cnrm.cloud.google.com
     reason: identity-multi-pattern
     detail: proto message google.cloud.accessapproval.v1.AccessApprovalSettings declares 3 resource name patterns (projects/{project}/accessApprovalSettings, folders/{folder}/accessApprovalSettings, organizations/{organization}/accessApprovalSettings); generated identity uses "projects/{project}/accessApprovalSettings" (pass --pattern AccessApprovalSetting=<pattern> to override)
-    status: open
+    status: resolved
+    resolution: edited
+    note: modeled optional projectRef, folderRef, and organizationRef on Spec with CEL validation and generated multi-parent identity supporting project, folder, and organization scopes
   - kind: AccessApprovalSetting
     group: accessapproval.cnrm.cloud.google.com
     reason: verify-resource-docs-link
     detail: 'none of these loaded as a page ending in /v1/projects.accessApprovalSettings: https://docs.cloud.google.com/assured-workloads/access-approval/docs/reference/rest/v1/projects.accessApprovalSettings, https://docs.cloud.google.com/access-approval/docs/reference/rest/v1/projects.accessApprovalSettings'
-    status: open
+    status: resolved
+    resolution: edited
+    note: verified and updated resource docs link to https://cloud.google.com/access-approval/docs/reference/rest/v1/AccessApprovalSettings
+

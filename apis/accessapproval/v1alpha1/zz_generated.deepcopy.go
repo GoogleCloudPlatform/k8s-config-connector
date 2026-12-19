@@ -19,6 +19,7 @@
 package v1alpha1
 
 import (
+	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/kms/kmsrefs"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	k8sv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
@@ -136,6 +137,16 @@ func (in *AccessApprovalSettingSpec) DeepCopyInto(out *AccessApprovalSettingSpec
 		*out = new(v1beta1.ProjectRef)
 		**out = **in
 	}
+	if in.FolderRef != nil {
+		in, out := &in.FolderRef, &out.FolderRef
+		*out = new(v1beta1.FolderRefDeprecated)
+		**out = **in
+	}
+	if in.OrganizationRef != nil {
+		in, out := &in.OrganizationRef, &out.OrganizationRef
+		*out = new(v1beta1.OrganizationRef)
+		**out = **in
+	}
 	if in.ResourceID != nil {
 		in, out := &in.ResourceID, &out.ResourceID
 		*out = new(string)
@@ -153,9 +164,9 @@ func (in *AccessApprovalSettingSpec) DeepCopyInto(out *AccessApprovalSettingSpec
 			(*in)[i].DeepCopyInto(&(*out)[i])
 		}
 	}
-	if in.ActiveKeyVersion != nil {
-		in, out := &in.ActiveKeyVersion, &out.ActiveKeyVersion
-		*out = new(string)
+	if in.ActiveKeyVersionRef != nil {
+		in, out := &in.ActiveKeyVersionRef, &out.ActiveKeyVersionRef
+		*out = new(kmsrefs.KMSCryptoKeyVersionRef)
 		**out = **in
 	}
 }
