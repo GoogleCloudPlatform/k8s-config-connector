@@ -11,6 +11,7 @@ replace github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp => ./mockgcp
 replace github.com/GoogleCloudPlatform/k8s-config-connector/dev/tools/controllerbuilder => ./dev/tools/controllerbuilder
 
 require (
+	cloud.google.com/go/accessapproval v1.13.0
 	cloud.google.com/go/accesscontextmanager v1.14.0
 	cloud.google.com/go/advisorynotifications v1.12.1
 	cloud.google.com/go/agentidentity v0.1.0

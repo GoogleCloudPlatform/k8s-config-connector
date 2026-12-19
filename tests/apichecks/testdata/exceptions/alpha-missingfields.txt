@@ -1,3 +1,8 @@
+[missing_field] crd=accessapprovalsettings.accessapproval.cnrm.cloud.google.com version=v1alpha1: field ".spec.activeKeyVersion" is not set in unstructured objects
+[missing_field] crd=accessapprovalsettings.accessapproval.cnrm.cloud.google.com version=v1alpha1: field ".spec.enrolledServices[].cloudProduct" is not set in unstructured objects
+[missing_field] crd=accessapprovalsettings.accessapproval.cnrm.cloud.google.com version=v1alpha1: field ".spec.enrolledServices[].enrollmentLevel" is not set in unstructured objects
+[missing_field] crd=accessapprovalsettings.accessapproval.cnrm.cloud.google.com version=v1alpha1: field ".spec.notificationEmails[]" is not set in unstructured objects
+[missing_field] crd=accessapprovalsettings.accessapproval.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=accesscontextmanageraccesslevelconditions.accesscontextmanager.cnrm.cloud.google.com version=v1alpha1: field ".spec.devicePolicy.allowedDeviceManagementLevels[]" is not set in unstructured objects
 [missing_field] crd=accesscontextmanageraccesslevelconditions.accesscontextmanager.cnrm.cloud.google.com version=v1alpha1: field ".spec.devicePolicy.allowedEncryptionStatuses[]" is not set in unstructured objects
 [missing_field] crd=accesscontextmanageraccesslevelconditions.accesscontextmanager.cnrm.cloud.google.com version=v1alpha1: field ".spec.devicePolicy.osConstraints[].minimumVersion" is not set in unstructured objects

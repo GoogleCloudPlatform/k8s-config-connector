@@ -2216,6 +2216,18 @@ metadata:
   name: cnrm-admin
 rules:
 - apiGroups:
+  - accessapproval.cnrm.cloud.google.com
+  resources:
+  - '*'
+  verbs:
+  - get
+  - list
+  - watch
+  - create
+  - update
+  - patch
+  - delete
+- apiGroups:
   - accesscontextmanager.cnrm.cloud.google.com
   resources:
   - '*'
@@ -4640,6 +4652,14 @@ metadata:
     core.cnrm.cloud.google.com/configconnector: configconnector.core.cnrm.cloud.google.com
   name: cnrm-viewer
 rules:
+- apiGroups:
+  - accessapproval.cnrm.cloud.google.com
+  resources:
+  - '*'
+  verbs:
+  - get
+  - list
+  - watch
 - apiGroups:
   - accesscontextmanager.cnrm.cloud.google.com
   resources:

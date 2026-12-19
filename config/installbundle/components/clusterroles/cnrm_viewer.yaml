@@ -5,6 +5,14 @@ metadata:
   name: viewer
 rules:
 - apiGroups:
+  - accessapproval.cnrm.cloud.google.com
+  resources:
+  - '*'
+  verbs:
+  - get
+  - list
+  - watch
+- apiGroups:
   - accesscontextmanager.cnrm.cloud.google.com
   resources:
   - '*'

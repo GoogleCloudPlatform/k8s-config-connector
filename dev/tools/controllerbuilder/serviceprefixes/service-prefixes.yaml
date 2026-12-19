@@ -46,6 +46,12 @@
 # entry here (keeping or changing servicePrefix) and replace the reason with
 # the decision.
 services:
+  - api: accessapproval
+    title: Access Approval API
+    servicePrefix: AccessApproval
+    protoPackages:
+      - google.cloud.accessapproval.v1
+    reason: approved as proposed
   - api: accesscontextmanager
     title: Access Context Manager API
     servicePrefix: AccessContextManager
