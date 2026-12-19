@@ -12,9 +12,10 @@
 <   observedGeneration: 3
 ---
 >   observedGeneration: 2
-44a44,48
+44a44,49
 >     nodeConfig:
 >       taint:
 >       - effect: NO_SCHEDULE
 >         key: cloud.google.com/gke-queued
 >         value: "true"
+>     status: RUNNING

@@ -30,11 +30,16 @@ func init() {
 }
 
 func ContainerNodePoolStatus_FromProto(mapCtx *direct.MapContext, in *pb.NodePool) *krm.ContainerNodePoolStatus {
-	return &krm.ContainerNodePoolStatus{}
+	out := &krm.ContainerNodePoolStatus{}
+	out.ObservedState = NodepoolObservedStateStatus_FromProto(mapCtx, in)
+	return out
 }
 
 func ContainerNodePoolStatus_ToProto(mapCtx *direct.MapContext, in *krm.ContainerNodePoolStatus) *pb.NodePool {
-	return &pb.NodePool{}
+	if in == nil || in.ObservedState == nil {
+		return &pb.NodePool{}
+	}
+	return NodepoolObservedStateStatus_ToProto(mapCtx, in.ObservedState)
 }
 
 func containerNodePoolFuzzer() fuzztesting.KRMFuzzer {
@@ -48,8 +53,8 @@ func containerNodePoolFuzzer() fuzztesting.KRMFuzzer {
 
 	// Unimplemented top-level fields
 	f.Unimplemented_NotYetTriaged(".self_link")
-	f.Unimplemented_NotYetTriaged(".status")
-	f.Unimplemented_NotYetTriaged(".status_message")
+	f.StatusField(".status")
+	f.StatusField(".status_message")
 	f.Unimplemented_NotYetTriaged(".instance_group_urls")
 	f.Unimplemented_NotYetTriaged(".pod_ipv4_cidr_size")
 	f.Unimplemented_NotYetTriaged(".best_effort_provisioning")

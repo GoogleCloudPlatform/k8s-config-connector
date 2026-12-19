@@ -684,6 +684,10 @@ func NodepoolObservedStateStatus_FromProto(mapCtx *direct.MapContext, in *pb.Nod
 	if in.GetVersion() != "" {
 		out.Version = direct.LazyPtr(in.GetVersion())
 	}
+	out.Status = direct.Enum_FromProto(mapCtx, in.GetStatus())
+	if in.GetStatusMessage() != "" {
+		out.StatusMessage = direct.LazyPtr(in.GetStatusMessage())
+	}
 	if in.GetConfig() != nil && len(in.GetConfig().GetTaints()) > 0 {
 		out.NodeConfig = &krm.NodePoolNodeConfigObservedState{
 			Taint: direct.Slice_FromProto(mapCtx, in.GetConfig().GetTaints(), NodeTaint_FromProto),
@@ -698,6 +702,8 @@ func NodepoolObservedStateStatus_ToProto(mapCtx *direct.MapContext, in *krm.Node
 	}
 	out := &pb.NodePool{}
 	out.Version = direct.ValueOf(in.Version)
+	out.Status = direct.Enum_ToProto[pb.NodePool_Status](mapCtx, in.Status)
+	out.StatusMessage = direct.ValueOf(in.StatusMessage)
 	if in.NodeConfig != nil && len(in.NodeConfig.Taint) > 0 {
 		out.Config = &pb.NodeConfig{
 			Taints: direct.Slice_ToProto(mapCtx, in.NodeConfig.Taint, NodeTaint_ToProto),

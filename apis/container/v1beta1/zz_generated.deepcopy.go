@@ -3754,6 +3754,16 @@ func (in *NodepoolObservedStateStatus) DeepCopyInto(out *NodepoolObservedStateSt
 		*out = new(NodePoolNodeConfigObservedState)
 		(*in).DeepCopyInto(*out)
 	}
+	if in.Status != nil {
+		in, out := &in.Status, &out.Status
+		*out = new(string)
+		**out = **in
+	}
+	if in.StatusMessage != nil {
+		in, out := &in.StatusMessage, &out.StatusMessage
+		*out = new(string)
+		**out = **in
+	}
 	if in.Version != nil {
 		in, out := &in.Version, &out.Version
 		*out = new(string)
