@@ -2261,11 +2261,15 @@ spec:
                     type: string
                 type: object
               userManagedKeysConfig:
-                description: The custom keys configuration of the cluster.
+                description: 'The custom keys configuration of the cluster. Note:
+                  This feature requires the project to be allowlisted for GKE Control
+                  Plane Authority (CPA).'
                 properties:
                   gkeopsEtcdBackupEncryptionKeyRef:
-                    description: Resource path of the Cloud KMS cryptoKey to use for
-                      encryption of internal etcd backups.
+                    description: 'Resource path of the Cloud KMS cryptoKey to use
+                      for encryption of internal etcd backups. Note: This feature
+                      requires the project to be allowlisted for GKE Control Plane
+                      Authority (CPA).'
                     oneOf:
                     - not:
                         required:

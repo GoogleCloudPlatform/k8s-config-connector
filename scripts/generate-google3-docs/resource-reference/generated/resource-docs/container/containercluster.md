@@ -4933,7 +4933,7 @@ A duration in seconds with up to nine fractional digits, ending with 's'. Exampl
         </td>
         <td>
             <p><code class="apitype">object</code></p>
-            <p>The custom keys configuration of the cluster.</p>
+            <p>The custom keys configuration of the cluster. Note: This feature requires the project to be allowlisted for GKE Control Plane Authority (CPA).</p>
         </td>
     </tr>
     <tr>
@@ -4943,7 +4943,7 @@ A duration in seconds with up to nine fractional digits, ending with 's'. Exampl
         </td>
         <td>
             <p><code class="apitype">object</code></p>
-            <p>Resource path of the Cloud KMS cryptoKey to use for encryption of internal etcd backups.</p>
+            <p>Resource path of the Cloud KMS cryptoKey to use for encryption of internal etcd backups. Note: This feature requires the project to be allowlisted for GKE Control Plane Authority (CPA).</p>
         </td>
     </tr>
     <tr>

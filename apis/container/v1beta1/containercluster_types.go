@@ -1475,7 +1475,7 @@ type WorkloadIdentityConfig struct {
 
 // +kcc:proto=google.container.v1.UserManagedKeysConfig
 type UserManagedKeysConfig struct {
-	/* Resource path of the Cloud KMS cryptoKey to use for encryption of internal etcd backups. */
+	/* Resource path of the Cloud KMS cryptoKey to use for encryption of internal etcd backups. Note: This feature requires the project to be allowlisted for GKE Control Plane Authority (CPA). */
 	// +kcc:proto:field=google.container.v1.UserManagedKeysConfig.gkeops_etcd_backup_encryption_key
 	// +optional
 	GkeopsEtcdBackupEncryptionKeyRef *kmsv1beta1.KMSCryptoKeyRef `json:"gkeopsEtcdBackupEncryptionKeyRef,omitempty"`
@@ -1758,7 +1758,7 @@ type ContainerClusterSpec struct {
 	// +kcc:proto:field=google.container.v1.Cluster.subnetwork
 	SubnetworkRef *computev1beta1.ComputeSubnetworkRef `json:"subnetworkRef,omitempty"`
 
-	/* The custom keys configuration of the cluster. */
+	/* The custom keys configuration of the cluster. Note: This feature requires the project to be allowlisted for GKE Control Plane Authority (CPA). */
 	// +kcc:proto:field=google.container.v1.Cluster.user_managed_keys_config
 	// +optional
 	UserManagedKeysConfig *UserManagedKeysConfig `json:"userManagedKeysConfig,omitempty"`
