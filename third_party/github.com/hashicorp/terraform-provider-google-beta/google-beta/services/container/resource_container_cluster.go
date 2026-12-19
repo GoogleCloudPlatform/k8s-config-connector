@@ -1988,11 +1988,10 @@ func ResourceContainerCluster() *schema.Resource {
 			},
 
 			"secret_manager_config": {
-				Type:             schema.TypeList,
-				Optional:         true,
-				Description:      `Configuration for the Secret Manager feature.`,
-				MaxItems:         1,
-				DiffSuppressFunc: SecretManagerCfgSuppress,
+				Type:        schema.TypeList,
+				Optional:    true,
+				Description: `Configuration for the Secret Manager feature.`,
+				MaxItems:    1,
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
 						"enabled": {
@@ -5694,16 +5693,14 @@ func expandSecretManagerConfig(configured interface{}) *container.SecretManagerC
 		if autoRotationList, ok := autoRotation.([]interface{}); ok {
 			if len(autoRotationList) > 0 && autoRotationList[0] != nil {
 				autoRotationConfig := autoRotationList[0].(map[string]interface{})
-				if rotationInterval, ok := autoRotationConfig["rotation_interval"].(string); ok && rotationInterval != "" {
-					sc.RotationConfig = &container.RotationConfig{
-						Enabled:          autoRotationConfig["enabled"].(bool),
-						RotationInterval: rotationInterval,
-					}
-				} else {
-					sc.RotationConfig = &container.RotationConfig{
-						Enabled: autoRotationConfig["enabled"].(bool),
-					}
+				rc := &container.RotationConfig{
+					Enabled:         autoRotationConfig["enabled"].(bool),
+					ForceSendFields: []string{"Enabled"},
 				}
+				if rotationInterval, ok := autoRotationConfig["rotation_interval"].(string); ok && rotationInterval != "" {
+					rc.RotationInterval = rotationInterval
+				}
+				sc.RotationConfig = rc
 			}
 		}
 	}
@@ -6671,11 +6668,7 @@ func flattenPodSecurityPolicyConfig(c *container.PodSecurityPolicyConfig) []map[
 
 func flattenSecretManagerConfig(c *container.SecretManagerConfig) []map[string]interface{} {
 	if c == nil {
-		return []map[string]interface{}{
-			{
-				"enabled": false,
-			},
-		}
+		return nil
 	}
 
 	result := make(map[string]interface{})
@@ -7049,25 +7042,6 @@ func podSecurityPolicyCfgSuppress(k, old, new string, r *schema.ResourceData) bo
 				d := cfgList[0].(map[string]interface{})
 				// Suppress if old value was {enabled == false}
 				return !d["enabled"].(bool)
-			}
-		}
-	}
-	return false
-}
-
-func SecretManagerCfgSuppress(k, old, new string, r *schema.ResourceData) bool {
-	if k == "secret_manager_config.#" && old == "1" && new == "0" {
-		o, _ := r.GetChange("secret_manager_config.0.enabled")
-		if o != nil && !o.(bool) {
-			return true
-		}
-		if v, ok := r.GetOk("secret_manager_config"); ok {
-			cfgList := v.([]interface{})
-			if len(cfgList) > 0 && cfgList[0] != nil {
-				d := cfgList[0].(map[string]interface{})
-				if enabled, ok := d["enabled"].(bool); ok && !enabled {
-					return true
-				}
 			}
 		}
 	}

@@ -14,9 +14,9 @@
 
 ### [2026-12-19] ContainerCluster secretManagerConfig TPG Schema & Mock Alignment
 - **Context**: Adding `secretManagerConfig` and nested `rotationConfig` to `ContainerCluster`.
-- **Problem**: `secret_manager_config` in GKE REST API and TPG beta configures the Secret Manager CSI driver and optional secret auto-rotation (`rotation_interval`). When omitted from KRM spec, live state returns nil / disabled. A diff suppress function (`SecretManagerCfgSuppress`) is required to suppress diffs between `old == "1"` (`enabled: false`) and `new == "0"` (omitted from KRM), preventing spurious updates. In MockGCP `UpdateCluster`, `update.DesiredSecretManagerConfig` must be handled and cleared to prevent unexpected field failures.
+- **Problem**: `secret_manager_config` in GKE REST API and TPG beta configures the Secret Manager CSI driver and optional secret auto-rotation (`rotation_interval`). `ForceSendFields: []string{"Enabled"}` is required on `container.RotationConfig` to ensure `enabled: false` is not dropped during serialization due to `json:",omitempty"`. When omitted from KRM spec, live state returns nil, so `flattenSecretManagerConfig` returns `nil` when `c == nil` to avoid synthesizing unconfigured state. In MockGCP `UpdateCluster`, `update.DesiredSecretManagerConfig` must be handled and cleared to prevent unexpected field failures.
 - **Solution**:
-  1. Implemented `secret_manager_config` schema, `expandSecretManagerConfig`, `flattenSecretManagerConfig`, and `SecretManagerCfgSuppress` in vendored TPG `resource_container_cluster.go`, aligned with upstream TPG beta.
+  1. Implemented `secret_manager_config` schema, `expandSecretManagerConfig` (with `ForceSendFields` on `Enabled` for both `SecretManagerConfig` and `RotationConfig`), and `flattenSecretManagerConfig` (returning `nil` for empty blocks) in vendored TPG `resource_container_cluster.go`.
   2. Implemented `UpdateCluster` handling for `update.DesiredSecretManagerConfig` in `mockgcp/mockcontainer/cluster.go`.
   3. Enabled re-reconciliation for `containercluster-secretmanagerconfig` in `tests/e2e/ratcheting.go`.
 
