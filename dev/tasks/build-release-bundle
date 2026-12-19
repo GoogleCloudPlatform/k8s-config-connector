@@ -173,6 +173,7 @@ BLOCKED_KINDS=(
     "SecretManagerRegionalSecret"
     "SQLAdminCustomerManagedCertificateConfig"
     "StorageBatchOperationsJob"
+    "StorageIntelligenceConfig"
     "StorageRapidCache"
     "TestingDeviceSession"
     "TPUQueuedResource"

@@ -14,3 +14,12 @@
   5. Updated the resource documentation URL to `https://cloud.google.com/storage/docs/rapid/rapid-cache` and removed `+kcc:guess=source-link`.
   6. Triaged and resolved all entries in `apis/storage/judgement_queue.yaml`.
   7. Re-recorded `alpha-missingfields.txt` to reflect the updated `spec.parentRef`.
+
+### [2026-12-19] Prepopulating StorageIntelligenceConfig KRM types, Identity, and Judgement Queue
+- **Context**: Prepopulated initial direct KRM types, IdentityV2, reference, CRD, and `judgement_queue.yaml` for `StorageIntelligenceConfig` (`google.storage.control.v2.IntelligenceConfig`).
+- **Details**:
+  1. Configured `generate-types` and `generate-identity` for `StorageIntelligenceConfig:IntelligenceConfig` with `--prepopulate-resource` in `apis/storage/generate.sh`.
+  2. Placed `StorageIntelligenceConfig` alphabetically into `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+  3. Emitted open judgement queue items in `apis/storage/judgement_queue.yaml` (`untriaged-bulk-generation`, `identity-multi-pattern`, `identity-not-in-cai`, `verify-resource-docs-link`, `possible-reference-by-description` on bucketIDRegexes, and `location-or-parent-ref`).
+  4. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` for untriaged alpha fields.
+

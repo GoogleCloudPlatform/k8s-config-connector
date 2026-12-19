@@ -51,6 +51,17 @@ ${CONTROLLERBUILDER} generate-identity \
   --pattern StorageRapidCache=projects/{project}/buckets/{bucket}/rapidCaches/{rapidCache} \
   --resource StorageRapidCache:RapidCache
 
+${CONTROLLERBUILDER} generate-types \
+  --service google.storage.control.v2 \
+  --api-version storage.cnrm.cloud.google.com/v1alpha1 \
+  --prepopulate-resource \
+  --resource StorageIntelligenceConfig:IntelligenceConfig
+
+${CONTROLLERBUILDER} generate-identity \
+  --service google.storage.control.v2 \
+  --api-version storage.cnrm.cloud.google.com/v1alpha1 \
+  --resource StorageIntelligenceConfig:IntelligenceConfig
+
 ${CONTROLLERBUILDER} generate-mapper \
   --service google.storage.v1 \
   --api-version storage.cnrm.cloud.google.com/v1beta1 \

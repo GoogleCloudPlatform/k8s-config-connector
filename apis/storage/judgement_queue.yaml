@@ -21,6 +21,44 @@
 # file does not have.
 
 entries:
+  - kind: StorageIntelligenceConfig
+    group: storage.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: open
+  - kind: StorageIntelligenceConfig
+    group: storage.cnrm.cloud.google.com
+    reason: identity-multi-pattern
+    detail: proto message google.storage.control.v2.IntelligenceConfig declares 3 resource name patterns (folders/{folder}/locations/{location}/intelligenceConfig, organizations/{org}/locations/{location}/intelligenceConfig, projects/{project}/locations/{location}/intelligenceConfig); generated identity uses "folders/{folder}/locations/{location}/intelligenceConfig" (pass --pattern StorageIntelligenceConfig=<pattern> to override)
+    status: open
+  - kind: StorageIntelligenceConfig
+    group: storage.cnrm.cloud.google.com
+    reason: identity-not-in-cai
+    detail: template "//storage.googleapis.com/folders/{folder}/locations/{location}/intelligenceConfig" is not listed in docs/ai/metadata/cloudassetinventory_names.jsonl; verify the URL format or add an exception in pkg/gcpurls/registry_test.go
+    status: open
+  - kind: StorageIntelligenceConfig
+    group: storage.cnrm.cloud.google.com
+    reason: verify-resource-docs-link
+    detail: 'none of these loaded as a page ending in /v2/folders.locations.intelligenceConfig: https://docs.cloud.google.com/storage/docs/apis/reference/rest/v2/folders.locations.intelligenceConfig, https://docs.cloud.google.com/storage/docs/reference/rest/v2/folders.locations.intelligenceConfig, https://docs.cloud.google.com/storage/docs/json_api/v2/folders.locations.intelligenceConfig'
+    status: open
+  - kind: StorageIntelligenceConfig
+    group: storage.cnrm.cloud.google.com
+    field: .spec.filter.excludedCloudStorageBuckets.bucketIDRegexes
+    reason: possible-reference-by-description
+    detail: the field name has bucket and the description mentions Cloud Storage
+    status: open
+  - kind: StorageIntelligenceConfig
+    group: storage.cnrm.cloud.google.com
+    field: .spec.filter.includedCloudStorageBuckets.bucketIDRegexes
+    reason: possible-reference-by-description
+    detail: the field name has bucket and the description mentions Cloud Storage
+    status: open
+  - kind: StorageIntelligenceConfig
+    group: storage.cnrm.cloud.google.com
+    field: .spec.location
+    reason: location-or-parent-ref
+    detail: the parent is folders/{folder}/locations/{location}, and no shared reference type covers it yet; keep location unless one is added
+    status: open
   - kind: StorageRapidCache
     group: storage.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
