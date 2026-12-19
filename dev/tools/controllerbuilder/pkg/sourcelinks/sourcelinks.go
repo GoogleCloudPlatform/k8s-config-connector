@@ -201,6 +201,7 @@ var kccProtoOverrides = map[string]bool{
 	"google/cloud/biglake/hive/v1/hive_metastore.proto":                    true,
 	"google/cloud/biglake/v1/iceberg_rest_catalog.proto":                   true,
 	"google/cloud/config/v1/config.proto":                                  true,
+	"google/cloud/datacatalog/lineage/configmanagement/v1/configmanagement.proto": true,
 	"google/cloud/dataplex/v1/catalog.proto":                               true,
 	"google/cloud/lustre/v1/mirror.proto":                                  true,
 	"google/cloud/secretmanager/v1/operations_service.proto":              true,

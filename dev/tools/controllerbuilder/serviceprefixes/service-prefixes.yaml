@@ -376,6 +376,7 @@ services:
     servicePrefix: DataLineage
     protoPackages:
       - google.cloud.datacatalog.lineage.v1
+      - google.cloud.datacatalog.lineage.configmanagement.v1
   - api: datamigration
     title: Database Migration API
     servicePrefix: CloudDMS

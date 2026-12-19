@@ -20,14 +20,112 @@
 // krm.group: datalineage.cnrm.cloud.google.com
 // krm.version: v1alpha1
 // proto.service: google.cloud.datacatalog.lineage.v1
+// proto.service: google.cloud.datacatalog.lineage.configmanagement.v1
 
 package datalineage
 
 import (
 	pb "cloud.google.com/go/datacatalog/lineage/apiv1/lineagepb"
+	configmanagementpb "cloud.google.com/go/datacatalog/lineage/configmanagement/apiv1/configmanagementpb"
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/datalineage/v1alpha1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 )
+
+func Config_Ingestion_FromProto(mapCtx *direct.MapContext, in *configmanagementpb.Config_Ingestion) *krm.Config_Ingestion {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Config_Ingestion{}
+	out.Rules = direct.Slice_FromProto(mapCtx, in.Rules, Config_Ingestion_IngestionRule_FromProto)
+	return out
+}
+
+func Config_Ingestion_ToProto(mapCtx *direct.MapContext, in *krm.Config_Ingestion) *configmanagementpb.Config_Ingestion {
+	if in == nil {
+		return nil
+	}
+	out := &configmanagementpb.Config_Ingestion{}
+	out.Rules = direct.Slice_ToProto(mapCtx, in.Rules, Config_Ingestion_IngestionRule_ToProto)
+	return out
+}
+
+func Config_Ingestion_IngestionRule_FromProto(mapCtx *direct.MapContext, in *configmanagementpb.Config_Ingestion_IngestionRule) *krm.Config_Ingestion_IngestionRule {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Config_Ingestion_IngestionRule{}
+	out.IntegrationSelector = Config_Ingestion_IngestionRule_IntegrationSelector_FromProto(mapCtx, in.GetIntegrationSelector())
+	out.LineageEnablement = Config_Ingestion_IngestionRule_LineageEnablement_FromProto(mapCtx, in.GetLineageEnablement())
+	return out
+}
+
+func Config_Ingestion_IngestionRule_ToProto(mapCtx *direct.MapContext, in *krm.Config_Ingestion_IngestionRule) *configmanagementpb.Config_Ingestion_IngestionRule {
+	if in == nil {
+		return nil
+	}
+	out := &configmanagementpb.Config_Ingestion_IngestionRule{}
+	out.IntegrationSelector = Config_Ingestion_IngestionRule_IntegrationSelector_ToProto(mapCtx, in.IntegrationSelector)
+	out.LineageEnablement = Config_Ingestion_IngestionRule_LineageEnablement_ToProto(mapCtx, in.LineageEnablement)
+	return out
+}
+
+func Config_Ingestion_IngestionRule_IntegrationSelector_FromProto(mapCtx *direct.MapContext, in *configmanagementpb.Config_Ingestion_IngestionRule_IntegrationSelector) *krm.Config_Ingestion_IngestionRule_IntegrationSelector {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Config_Ingestion_IngestionRule_IntegrationSelector{}
+	out.Integration = direct.Enum_FromProto(mapCtx, in.GetIntegration())
+	return out
+}
+
+func Config_Ingestion_IngestionRule_IntegrationSelector_ToProto(mapCtx *direct.MapContext, in *krm.Config_Ingestion_IngestionRule_IntegrationSelector) *configmanagementpb.Config_Ingestion_IngestionRule_IntegrationSelector {
+	if in == nil {
+		return nil
+	}
+	out := &configmanagementpb.Config_Ingestion_IngestionRule_IntegrationSelector{}
+	out.Integration = direct.Enum_ToProto[configmanagementpb.Config_Ingestion_IngestionRule_IntegrationSelector_Integration](mapCtx, in.Integration)
+	return out
+}
+
+func Config_Ingestion_IngestionRule_LineageEnablement_FromProto(mapCtx *direct.MapContext, in *configmanagementpb.Config_Ingestion_IngestionRule_LineageEnablement) *krm.Config_Ingestion_IngestionRule_LineageEnablement {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Config_Ingestion_IngestionRule_LineageEnablement{}
+	out.Enabled = in.Enabled
+	return out
+}
+
+func Config_Ingestion_IngestionRule_LineageEnablement_ToProto(mapCtx *direct.MapContext, in *krm.Config_Ingestion_IngestionRule_LineageEnablement) *configmanagementpb.Config_Ingestion_IngestionRule_LineageEnablement {
+	if in == nil {
+		return nil
+	}
+	out := &configmanagementpb.Config_Ingestion_IngestionRule_LineageEnablement{}
+	out.Enabled = in.Enabled
+	return out
+}
+
+func DataLineageConfigSpec_FromProto(mapCtx *direct.MapContext, in *configmanagementpb.Config) *krm.DataLineageConfigSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.DataLineageConfigSpec{}
+	// MISSING: Name
+	out.Ingestion = Config_Ingestion_FromProto(mapCtx, in.GetIngestion())
+	out.Etag = direct.LazyPtr(in.GetEtag())
+	return out
+}
+
+func DataLineageConfigSpec_ToProto(mapCtx *direct.MapContext, in *krm.DataLineageConfigSpec) *configmanagementpb.Config {
+	if in == nil {
+		return nil
+	}
+	out := &configmanagementpb.Config{}
+	// MISSING: Name
+	out.Ingestion = Config_Ingestion_ToProto(mapCtx, in.Ingestion)
+	out.Etag = direct.ValueOf(in.Etag)
+	return out
+}
 
 func DataLineageProcessSpec_FromProto(mapCtx *direct.MapContext, in *pb.Process) *krm.DataLineageProcessSpec {
 	if in == nil {
@@ -40,6 +138,7 @@ func DataLineageProcessSpec_FromProto(mapCtx *direct.MapContext, in *pb.Process)
 	out.Origin = DataLineageProcess_Origin_FromProto(mapCtx, in.GetOrigin())
 	return out
 }
+
 func DataLineageProcessSpec_ToProto(mapCtx *direct.MapContext, in *krm.DataLineageProcessSpec) *pb.Process {
 	if in == nil {
 		return nil
@@ -51,6 +150,7 @@ func DataLineageProcessSpec_ToProto(mapCtx *direct.MapContext, in *krm.DataLinea
 	out.Origin = DataLineageProcess_Origin_ToProto(mapCtx, in.Origin)
 	return out
 }
+
 func DataLineageProcess_Origin_FromProto(mapCtx *direct.MapContext, in *pb.Origin) *krm.DataLineageProcess_Origin {
 	if in == nil {
 		return nil
@@ -60,6 +160,7 @@ func DataLineageProcess_Origin_FromProto(mapCtx *direct.MapContext, in *pb.Origi
 	out.Name = direct.LazyPtr(in.GetName())
 	return out
 }
+
 func DataLineageProcess_Origin_ToProto(mapCtx *direct.MapContext, in *krm.DataLineageProcess_Origin) *pb.Origin {
 	if in == nil {
 		return nil
