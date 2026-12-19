@@ -1,10 +1,125 @@
 # Config Connector Preview Command
 
-The `config-connector preview` command allows you to preview the reconciliation behavior of Config Connector resources. It is particularly useful for validating how resources will behave when migrated from one controller type to another (e.g., from Terraform-based controllers to the "direct" approach).
+The `config-connector preview` command supports two strictly read-only modes:
 
-## Overview
+1. **Local-Manifest Adoption Preview (Clusterless):** Compare local KRM YAML manifests against live GCP state without a Kubernetes cluster or kubeconfig, showing a plan-style field diff (`+` / `-` / `!`) of what Config Connector would create, update, leave unchanged, or reject on immutable fields if applied.
+2. **Live Cluster Controller Migration Preview:** List resources already in a Kubernetes cluster and compare baseline controller reconciliation against an alternative controller implementation (e.g., Terraform/DCL vs. Direct).
 
-The `preview` command performs two separate reconciliation runs:
+---
+
+## Mode 1: Local-Manifest Adoption Preview (Clusterless, Read-Only)
+
+Use local-manifest mode before applying manifests to adopt existing GCP resources. No Kubernetes cluster is required; manifests are reconciled in-memory against live GCP using a strict read-only transport interceptor.
+
+### Safety Guarantees
+
+- **Zero GCP mutations:** All mutating HTTP calls (`POST`, `PUT`, `PATCH`, `DELETE`, `HEAD`, `OPTIONS`, HTTP method-override headers, unsafe/opaque URL paths, and HTTP `307`/`308` redirects to mutating endpoints) are blocked before reaching upstream GCP, and cross-host, cross-port, or HTTPS-to-HTTP downgrade redirects are refused to protect OAuth 2.0 bearer tokens. Only `GET` and an explicit read-only `POST` custom-method allowlist (such as `:getIamPolicy`, `:getOrgPolicy`, `:testIamPermissions`) are permitted.
+- **Strict default-deny unary gRPC interception:** In local-manifest mode, unary gRPC calls are enforced at runtime via `GRPCUnaryClientInterceptor` using a strict default-deny read-only allowlist (such as `Get*`, `List*`, `Describe*`, `BatchGet*`) with composite mutating-verb denial (`ReadModifyWriteRow`, `CheckAndMutateRow`, `*And*`/`*Or*` mutations, and all unknown methods are blocked before reaching upstream GCP). No current Config Connector controllers invoke streaming gRPC RPCs; `GRPCStreamClientInterceptor()` is also implemented on the preview client for future `ControllerConfig` wiring.
+- **Defense-in-depth Terraform credential isolation:** The Terraform provider is initialized with a placeholder `"dummytoken"` failsafe while read-only HTTP calls receive live OAuth 2.0 credentials inside the preview `RoundTripper`. Terraform-backed Bigtable resources that use gRPC (`BigtableInstance`, `BigtableTable`, and Terraform-mode `BigtableGCPolicy`) intentionally retain this failsafe and fail closed (`Unauthenticated`) against live GCP rather than weakening Terraform credential isolation; Direct gRPC controllers (such as `BigtableCluster`, `BigtableBackup`, and `BigtableGCPolicy` with `cnrm.cloud.google.com/reconciler: direct`) perform read-only gRPC queries safely through `GRPCUnaryClientInterceptor`.
+- **Zero Kubernetes cluster writes:** All Kubernetes client operations run in an in-memory store with synthetic Server-Side Apply (`managedFields`) metadata so minimal manifests preserve unspecified live GCP fields accurately.
+
+### Usage
+
+Preview adopting a single local manifest:
+
+```bash
+config-connector preview -i bucket.yaml --project my-project
+```
+
+Preview with Cloud Asset Inventory (`--cai-name`) target cross-check and JSON output:
+
+```bash
+config-connector preview \
+  --file bucket.yaml \
+  --project my-project \
+  --cai-name //storage.googleapis.com/my-bucket \
+  --format json
+```
+
+Preview all `.yaml`/`.yml` manifests in a directory:
+
+```bash
+config-connector preview --dir ./manifests --project my-project
+```
+
+Preview a multi-document manifest stream from stdin as YAML:
+
+```bash
+cat manifests.yaml | config-connector preview --stdin --project my-project --format yaml
+```
+
+### Example Output (`--format text`)
+
+```text
+Config Connector Adoption Preview (read-only; no changes were made to GCP or Kubernetes)
+
+~ StorageBucket default/my-bucket [UPDATE] (controller: tf)
+  target: https://storage.googleapis.com/storage/v1/b/my-bucket
+  + labels.env: "prod"
+  + labels.managed-by-cnrm: "true"
+  + labels.team: "platform"
+  - labels.legacy: "true"
+  ! storageClass: "STANDARD" -> "NEARLINE"
+  planned GCP calls (blocked):
+    - PATCH https://storage.googleapis.com/storage/v1/b/my-bucket
+
+= PubSubTopic default/my-topic [NO_OP] (controller: direct)
+  target: https://pubsub.googleapis.com/v1/projects/my-project/topics/my-topic
+  No changes. Resource matches live GCP state and is safe to adopt.
+
++ StorageBucket default/new-bucket [CREATE] (controller: tf)
+  WARNING: Resource was not found in GCP; applying this manifest will CREATE a new resource instead of adopting an existing one.
+  + location: "US"
+  + name: "new-bucket"
+
+! BigQueryDataset default/my-dataset [IMMUTABLE_CONFLICT] (controller: direct)
+  target: https://bigquery.googleapis.com/bigquery/v2/projects/my-project/datasets/my-dataset
+  IMMUTABLE FIELDS: location
+  WARNING: Resource cannot be adopted with the current manifest because one or more immutable fields differ from live GCP state; applying this manifest will fail.
+
+Plan: 1 no-op, 1 to update, 1 to create, 1 immutable conflict, 0 errors.
+```
+
+### Action & Diff Legend
+
+| Symbol | Action / Diff | Meaning |
+| :--- | :--- | :--- |
+| `=` | `NO_OP` | Live GCP resource matches the manifest; safe to adopt with no GCP mutations. |
+| `~` | `UPDATE` | Live GCP resource exists and would be updated in place (`+` added, `-` removed, `!` modified). |
+| `+` | `CREATE` | Resource was not found in GCP (404); applying this manifest would create a new resource rather than adopt an existing one. |
+| `!` | `IMMUTABLE_CONFLICT` | One or more immutable fields differ from live GCP state; reconciliation will fail on apply. |
+| `x` | `ERROR` | Preview reconciliation failed (e.g., invalid manifest, permission denied, or unresolved reference). |
+
+> **Note on `labels.managed-by-cnrm`:** Config Connector adds the `managed-by-cnrm: "true"` label on resources that support GCP labels and removes existing GCP labels not present in `metadata.labels`. When adopting an existing resource that was not previously managed by Config Connector, `preview` accurately surfaces `+ labels.managed-by-cnrm: "true"` (and any `- labels.<key>` removals) as an `UPDATE`.
+
+### Local-Manifest Mode Flags
+
+| Flag | Description | Default |
+| :--- | :--- | :--- |
+| `--file`, `-i` | Path to a local KRM YAML file, directory, or `-` for stdin (repeatable). | *(none)* |
+| `--dir`, `-d` | Path to a directory scanned recursively for `.yaml`/`.yml` manifests. | *(none)* |
+| `--stdin` | Read KRM YAML manifest(s) from standard input. | `false` |
+| `--project` | Default GCP project ID applied when a manifest omits `spec.projectRef` and `cnrm.cloud.google.com/project-id`. | *(none)* |
+| `--cai-name` | Optional Cloud Asset Inventory asset name (e.g. `//storage.googleapis.com/my-bucket`) to cross-check against a single manifest. | *(none)* |
+| `--format` | Output format written to stdout (`text`, `json`, or `yaml`). | `text` |
+| `--oauth2-token` | Optional static GCP OAuth 2.0 access token; falls back to Application Default Credentials (ADC) when unset. | *(ADC)* |
+| `--namespace`, `-n` | Default Kubernetes namespace for manifests omitting `metadata.namespace`. | `default` |
+| `--timeout` | Timeout for preview execution in minutes. | `15` |
+| `--gcp-qps`, `-q` | Maximum QPS for GCP API requests per service (`0` disables rate limiting). | `5.0` |
+| `--gcp-burst`, `-b` | Maximum burst for GCP API requests per service. | `5` |
+| `--verbose`, `-v` | Log verbosity level (diagnostics written to stderr; stdout stays clean). | `0` |
+
+> **Mutual exclusivity:** Cluster-only flags (`--kubeconfig`, `--in-cluster`, `--report-prefix`, `--full-report`/`-f`) cannot be combined with local-manifest flags (`--file`/`-i`, `--dir`/`-d`, `--stdin`).
+
+---
+
+## Mode 2: Live Cluster Controller Migration Preview
+
+When none of `--file`, `--dir`, or `--stdin` is provided, `config-connector preview` runs in cluster controller-migration mode.
+
+### Overview
+
+The cluster-mode `preview` command performs two separate reconciliation runs:
 
 1.  **Default Run (Baseline):** Reconciles resources using their default configured controllers. This establishes a baseline of the current "healthy" state of your resources.
 2.  **Alternative Run:** Reconciles the same resources but forces them to use an alternative controller type (if supported for that resource kind). This is typically used to test the "direct" controller implementation for resources currently managed by Terraform or DCL.
