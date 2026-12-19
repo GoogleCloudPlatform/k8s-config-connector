@@ -1,3 +1,4 @@
+# Phase: CREATE
 GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/disks/${diskID}?alt=json
 Content-Type: application/json
 
@@ -1076,12 +1077,13 @@ X-Xss-Protection: 0
       "accessConfigs": [
         {
           "name": "External NAT",
-          "natIP": "projects/${projectId}/regions/us-west1/addresses/${addressID}",
+          "natIP": "8.8.8.8",
           "type": "ONE_TO_ONE_NAT"
         }
       ],
+      "name": "nic0",
       "network": "projects/${projectId}/global/networks/${networkID}",
-      "networkIP": "projects/${projectId}/regions/us-west1/addresses/${addressID}"
+      "networkIP": "8.8.8.8"
     }
   ],
   "scheduling": {
@@ -1104,6 +1106,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: UPDATE
 POST https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/instances/${instanceID}/stop
 Content-Type: application/json
 
@@ -1216,12 +1219,13 @@ X-Xss-Protection: 0
       "accessConfigs": [
         {
           "name": "External NAT",
-          "natIP": "projects/${projectId}/regions/us-west1/addresses/${addressID}",
+          "natIP": "8.8.8.8",
           "type": "ONE_TO_ONE_NAT"
         }
       ],
+      "name": "nic0",
       "network": "projects/${projectId}/global/networks/${networkID}",
-      "networkIP": "projects/${projectId}/regions/us-west1/addresses/${addressID}"
+      "networkIP": "8.8.8.8"
     }
   ],
   "scheduling": {
@@ -1713,12 +1717,13 @@ X-Xss-Protection: 0
       "accessConfigs": [
         {
           "name": "External NAT",
-          "natIP": "projects/${projectId}/regions/us-west1/addresses/${addressID}",
+          "natIP": "8.8.8.8",
           "type": "ONE_TO_ONE_NAT"
         }
       ],
+      "name": "nic0",
       "network": "projects/${projectId}/global/networks/${networkID}",
-      "networkIP": "projects/${projectId}/regions/us-west1/addresses/${addressID}"
+      "networkIP": "8.8.8.8"
     }
   ],
   "scheduling": {
@@ -1741,6 +1746,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: DELETE
 DELETE https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/instances/${instanceID}
 Content-Type: application/json
 
