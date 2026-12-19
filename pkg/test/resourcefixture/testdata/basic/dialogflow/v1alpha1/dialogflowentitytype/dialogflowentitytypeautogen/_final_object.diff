@@ -1,0 +1,14 @@
+6d5
+<     cnrm.cloud.google.com/state-into-spec: absent
+10c9
+<   generation: 2
+---
+>   generation: 1
+29d27
+<   resourceID: ${entityTypeID}
+36a35
+>   externalRef: projects/${projectId}/agent/entityTypes/${entityTypeID}
+38c37
+<   observedGeneration: 2
+---
+>   observedGeneration: 1
