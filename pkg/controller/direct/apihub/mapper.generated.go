@@ -400,6 +400,26 @@ func APIHubRuntimeProjectAttachmentSpec_ToProto(mapCtx *direct.MapContext, in *k
 	}
 	return out
 }
+func APIHubStyleGuideSpec_FromProto(mapCtx *direct.MapContext, in *pb.StyleGuide) *krm.APIHubStyleGuideSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.APIHubStyleGuideSpec{}
+	// MISSING: Name
+	out.Linter = direct.Enum_FromProto(mapCtx, in.GetLinter())
+	out.Contents = StyleGuideContents_FromProto(mapCtx, in.GetContents())
+	return out
+}
+func APIHubStyleGuideSpec_ToProto(mapCtx *direct.MapContext, in *krm.APIHubStyleGuideSpec) *pb.StyleGuide {
+	if in == nil {
+		return nil
+	}
+	out := &pb.StyleGuide{}
+	// MISSING: Name
+	out.Linter = direct.Enum_ToProto[pb.Linter](mapCtx, in.Linter)
+	out.Contents = StyleGuideContents_ToProto(mapCtx, in.Contents)
+	return out
+}
 func APIHubVersionObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Version) *krm.APIHubVersionObservedState {
 	if in == nil {
 		return nil
@@ -1674,5 +1694,23 @@ func SpecDetailsObservedState_ToProto(mapCtx *direct.MapContext, in *krm.SpecDet
 		out.Details = &pb.SpecDetails_OpenApiSpecDetails{OpenApiSpecDetails: oneof}
 	}
 	out.Description = direct.ValueOf(in.Description)
+	return out
+}
+func StyleGuideContents_FromProto(mapCtx *direct.MapContext, in *pb.StyleGuideContents) *krm.StyleGuideContents {
+	if in == nil {
+		return nil
+	}
+	out := &krm.StyleGuideContents{}
+	out.Contents = in.GetContents()
+	out.MimeType = direct.LazyPtr(in.GetMimeType())
+	return out
+}
+func StyleGuideContents_ToProto(mapCtx *direct.MapContext, in *krm.StyleGuideContents) *pb.StyleGuideContents {
+	if in == nil {
+		return nil
+	}
+	out := &pb.StyleGuideContents{}
+	out.Contents = in.Contents
+	out.MimeType = direct.ValueOf(in.MimeType)
 	return out
 }

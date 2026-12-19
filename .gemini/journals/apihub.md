@@ -91,6 +91,13 @@
   4. Recorded authentic real-GCP golden HTTP traffic (`_http.log`), audit probe logs (`_audit_probe.log`), and golden objects (`_generated_object...golden.yaml`) using `hack/record-gcp` with `RECORD_AUDIT_PROBE=1`.
 - **Impact**: Clean 7/7 HTTP lifecycle validation for both minimal and maximal fixtures against real GCP, 0-diff re-reconciliation, and 100% round-trip fuzzing coverage passing for both Spec and Status.
 
+### 2026-12-19 Greenfield Types Prepopulation for APIHubStyleGuide
+- **Context**: Greenfield Step 1a prepopulation of direct KRM types, identity, reference, CRD, and judgement queue for APIHubStyleGuide.
+- **Problem**: APIHubStyleGuide is a singleton resource under `projects/{project}/locations/{location}/plugins/{plugin}/styleGuide` backed by `google.cloud.apihub.v1.StyleGuide` in `google.cloud.apihub.v1.LintingService`.
+- **Solution**: Added `APIHubStyleGuide:StyleGuide` to `generate-types` and `generate-identity` in `apis/apihub/generate.sh`. Ran `generate.sh` to scaffold types, IdentityV2, reference, and CRD. Added `APIHubStyleGuide` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` using `WRITE_GOLDEN_OUTPUT=1`.
+- **Impact**: Clean initial scaffolding with open judgement queue items ready for Step 1b triage.
+
+
 
 
 
