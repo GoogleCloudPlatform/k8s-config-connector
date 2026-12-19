@@ -1591,6 +1591,9 @@ spec:
                         description: Minimum age for an unused image before it is
                           garbage collected.
                         type: string
+                      insecureKubeletReadonlyPortEnabled:
+                        description: Enable or disable Kubelet read only port.
+                        type: boolean
                       podPidsLimit:
                         description: Controls the maximum number of processes allowed
                           to run in a pod.

@@ -19,6 +19,7 @@ spec:
   initialNodeCount: 1
   location: us-central1-a
   nodeConfig:
+    flexStart: false
     kubeletConfig:
       cpuCfsQuota: true
       cpuCfsQuotaPeriod: 100ms
@@ -27,6 +28,7 @@ spec:
       imageGcLowThresholdPercent: 60
       imageMaximumGcAge: 2h0m0s
       imageMinimumGcAge: 2m0s
+      insecureKubeletReadonlyPortEnabled: true
       podPidsLimit: 2048
   resourceID: nodepool-sample-${uniqueId}
 status:

@@ -248,6 +248,12 @@ func TestIsNodeConfigEmpty(t *testing.T) {
 			},
 			expected: false,
 		},
+		"populated FlexStart is not empty": {
+			input: &container.NodeConfig{
+				FlexStart: true,
+			},
+			expected: false,
+		},
 	}
 
 	for name, tc := range cases {
