@@ -23,6 +23,7 @@ spec:
     external: projects/${projectId}
   location: "us-central1"
   config:
+    clusterType: STANDARD
     gceClusterConfig:
       internalIPOnly: false
     masterConfig:
@@ -32,7 +33,7 @@ spec:
       numInstances: 1
     workerConfig:
       machineType: "c4-standard-2"
-      numInstances: 2
+      numInstances: 3
     secondaryWorkerConfig:
       # Must match primary worker unless using Instance Flexibility
       machineType: "c4-standard-2"

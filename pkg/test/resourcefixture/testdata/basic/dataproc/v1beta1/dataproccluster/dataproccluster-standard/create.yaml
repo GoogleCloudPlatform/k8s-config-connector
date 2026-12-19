@@ -23,6 +23,7 @@ spec:
     external: projects/${projectId}
   location: "us-central1"
   config:
+    clusterType: STANDARD
     gceClusterConfig:
       internalIPOnly: false
     masterConfig:

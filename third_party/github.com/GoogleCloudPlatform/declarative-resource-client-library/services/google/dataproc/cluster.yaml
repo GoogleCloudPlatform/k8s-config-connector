@@ -111,6 +111,19 @@ components:
                   x-dcl-references:
                   - resource: Dataproc/AutoscalingPolicy
                     field: name
+            clusterType:
+              type: string
+              x-dcl-go-name: ClusterType
+              x-dcl-go-type: ClusterConfigClusterTypeEnum
+              description: 'Optional. The type of the cluster. Possible values: CLUSTER_TYPE_UNSPECIFIED,
+                STANDARD, SINGLE_NODE, ZERO_SCALE'
+              x-kubernetes-immutable: true
+              x-dcl-server-default: true
+              enum:
+              - CLUSTER_TYPE_UNSPECIFIED
+              - STANDARD
+              - SINGLE_NODE
+              - ZERO_SCALE
             dataprocMetricConfig:
               type: object
               x-dcl-go-name: DataprocMetricConfig
@@ -763,7 +776,6 @@ components:
               x-dcl-go-type: ClusterConfigSecondaryWorkerConfig
               description: Optional. The Compute Engine config settings for additional
                 worker instances in a cluster.
-              x-kubernetes-immutable: true
               x-dcl-server-default: true
               properties:
                 accelerators:
@@ -968,7 +980,6 @@ components:
                     [master_config](#FIELDS.master_config) groups, **must be set to
                     3**. For standard cluster [master_config](#FIELDS.master_config)
                     groups, **must be set to 1**.
-                  x-kubernetes-immutable: true
                 preemptibility:
                   type: string
                   x-dcl-go-name: Preemptibility
@@ -1215,7 +1226,6 @@ components:
               x-dcl-go-type: ClusterConfigWorkerConfig
               description: Optional. The Compute Engine config settings for worker
                 instances in a cluster.
-              x-kubernetes-immutable: true
               x-dcl-server-default: true
               properties:
                 accelerators:
@@ -1420,7 +1430,6 @@ components:
                     [master_config](#FIELDS.master_config) groups, **must be set to
                     3**. For standard cluster [master_config](#FIELDS.master_config)
                     groups, **must be set to 1**.
-                  x-kubernetes-immutable: true
                 preemptibility:
                   type: string
                   x-dcl-go-name: Preemptibility

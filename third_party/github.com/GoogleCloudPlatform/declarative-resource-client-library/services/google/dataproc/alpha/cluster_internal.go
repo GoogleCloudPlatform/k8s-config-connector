@@ -967,6 +967,12 @@ func canonicalizeClusterConfig(des, initial *ClusterConfig, opts ...dcl.ApplyOpt
 	} else {
 		cDes.TempBucket = des.TempBucket
 	}
+	if dcl.IsZeroValue(des.ClusterType) || (dcl.IsEmptyValueIndirect(des.ClusterType) && dcl.IsEmptyValueIndirect(initial.ClusterType)) {
+		// Desired and initial values are equivalent, so set canonical desired value to initial value.
+		cDes.ClusterType = initial.ClusterType
+	} else {
+		cDes.ClusterType = des.ClusterType
+	}
 	cDes.GceClusterConfig = canonicalizeClusterConfigGceClusterConfig(des.GceClusterConfig, initial.GceClusterConfig, opts...)
 	cDes.MasterConfig = canonicalizeClusterConfigMasterConfig(des.MasterConfig, initial.MasterConfig, opts...)
 	cDes.WorkerConfig = canonicalizeClusterConfigWorkerConfig(des.WorkerConfig, initial.WorkerConfig, opts...)
@@ -1041,6 +1047,7 @@ func canonicalizeNewClusterConfig(c *Client, des, nw *ClusterConfig) *ClusterCon
 	nw.GkeClusterConfig = canonicalizeNewClusterConfigGkeClusterConfig(c, des.GkeClusterConfig, nw.GkeClusterConfig)
 	nw.MetastoreConfig = canonicalizeNewClusterConfigMetastoreConfig(c, des.MetastoreConfig, nw.MetastoreConfig)
 	nw.DataprocMetricConfig = canonicalizeNewClusterConfigDataprocMetricConfig(c, des.DataprocMetricConfig, nw.DataprocMetricConfig)
+	nw.ClusterType = des.ClusterType
 
 	return nw
 }
@@ -7660,14 +7667,14 @@ func compareClusterConfigNewStyle(d, a interface{}, fn dcl.FieldName) ([]*dcl.Fi
 		diffs = append(diffs, ds...)
 	}
 
-	if ds, err := dcl.Diff(desired.WorkerConfig, actual.WorkerConfig, dcl.DiffInfo{ServerDefault: true, ObjectFunction: compareClusterConfigWorkerConfigNewStyle, EmptyObject: EmptyClusterConfigWorkerConfig, OperationSelector: dcl.RequiresRecreate()}, fn.AddNest("WorkerConfig")); len(ds) != 0 || err != nil {
+	if ds, err := dcl.Diff(desired.WorkerConfig, actual.WorkerConfig, dcl.DiffInfo{ServerDefault: true, ObjectFunction: compareClusterConfigWorkerConfigNewStyle, EmptyObject: EmptyClusterConfigWorkerConfig, OperationSelector: dcl.TriggersOperation("updateClusterUpdateClusterOperation")}, fn.AddNest("WorkerConfig")); len(ds) != 0 || err != nil {
 		if err != nil {
 			return nil, err
 		}
 		diffs = append(diffs, ds...)
 	}
 
-	if ds, err := dcl.Diff(desired.SecondaryWorkerConfig, actual.SecondaryWorkerConfig, dcl.DiffInfo{ServerDefault: true, ObjectFunction: compareClusterConfigSecondaryWorkerConfigNewStyle, EmptyObject: EmptyClusterConfigSecondaryWorkerConfig, OperationSelector: dcl.RequiresRecreate()}, fn.AddNest("SecondaryWorkerConfig")); len(ds) != 0 || err != nil {
+	if ds, err := dcl.Diff(desired.SecondaryWorkerConfig, actual.SecondaryWorkerConfig, dcl.DiffInfo{ServerDefault: true, ObjectFunction: compareClusterConfigSecondaryWorkerConfigNewStyle, EmptyObject: EmptyClusterConfigSecondaryWorkerConfig, OperationSelector: dcl.TriggersOperation("updateClusterUpdateClusterOperation")}, fn.AddNest("SecondaryWorkerConfig")); len(ds) != 0 || err != nil {
 		if err != nil {
 			return nil, err
 		}
@@ -7738,6 +7745,13 @@ func compareClusterConfigNewStyle(d, a interface{}, fn dcl.FieldName) ([]*dcl.Fi
 	}
 
 	if ds, err := dcl.Diff(desired.DataprocMetricConfig, actual.DataprocMetricConfig, dcl.DiffInfo{ObjectFunction: compareClusterConfigDataprocMetricConfigNewStyle, EmptyObject: EmptyClusterConfigDataprocMetricConfig, OperationSelector: dcl.RequiresRecreate()}, fn.AddNest("DataprocMetricConfig")); len(ds) != 0 || err != nil {
+		if err != nil {
+			return nil, err
+		}
+		diffs = append(diffs, ds...)
+	}
+
+	if ds, err := dcl.Diff(desired.ClusterType, actual.ClusterType, dcl.DiffInfo{Type: "EnumType", ServerDefault: true, OperationSelector: dcl.RequiresRecreate()}, fn.AddNest("ClusterType")); len(ds) != 0 || err != nil {
 		if err != nil {
 			return nil, err
 		}
@@ -8294,7 +8308,7 @@ func compareClusterConfigWorkerConfigNewStyle(d, a interface{}, fn dcl.FieldName
 		actual = &actualNotPointer
 	}
 
-	if ds, err := dcl.Diff(desired.NumInstances, actual.NumInstances, dcl.DiffInfo{OperationSelector: dcl.RequiresRecreate()}, fn.AddNest("NumInstances")); len(ds) != 0 || err != nil {
+	if ds, err := dcl.Diff(desired.NumInstances, actual.NumInstances, dcl.DiffInfo{OperationSelector: dcl.TriggersOperation("updateClusterUpdateClusterOperation")}, fn.AddNest("NumInstances")); len(ds) != 0 || err != nil {
 		if err != nil {
 			return nil, err
 		}
@@ -8565,7 +8579,7 @@ func compareClusterConfigSecondaryWorkerConfigNewStyle(d, a interface{}, fn dcl.
 		actual = &actualNotPointer
 	}
 
-	if ds, err := dcl.Diff(desired.NumInstances, actual.NumInstances, dcl.DiffInfo{OperationSelector: dcl.RequiresRecreate()}, fn.AddNest("NumInstances")); len(ds) != 0 || err != nil {
+	if ds, err := dcl.Diff(desired.NumInstances, actual.NumInstances, dcl.DiffInfo{OperationSelector: dcl.TriggersOperation("updateClusterUpdateClusterOperation")}, fn.AddNest("NumInstances")); len(ds) != 0 || err != nil {
 		if err != nil {
 			return nil, err
 		}
@@ -10333,6 +10347,9 @@ func expandClusterConfig(c *Client, f *ClusterConfig, res *Cluster) (map[string]
 	} else if !dcl.IsEmptyValueIndirect(v) {
 		m["dataprocMetricConfig"] = v
 	}
+	if v := f.ClusterType; !dcl.IsEmptyValueIndirect(v) {
+		m["clusterType"] = v
+	}
 
 	return m, nil
 }
@@ -10366,6 +10383,7 @@ func flattenClusterConfig(c *Client, i interface{}, res *Cluster) *ClusterConfig
 	r.GkeClusterConfig = flattenClusterConfigGkeClusterConfig(c, m["gkeClusterConfig"], res)
 	r.MetastoreConfig = flattenClusterConfigMetastoreConfig(c, m["metastoreConfig"], res)
 	r.DataprocMetricConfig = flattenClusterConfigDataprocMetricConfig(c, m["dataprocMetricConfig"], res)
+	r.ClusterType = flattenClusterConfigClusterTypeEnum(m["clusterType"])
 
 	return r
 }
@@ -17136,6 +17154,57 @@ func flattenClusterVirtualClusterConfigKubernetesClusterConfigGkeClusterConfigNo
 	}
 
 	return ClusterVirtualClusterConfigKubernetesClusterConfigGkeClusterConfigNodePoolTargetRolesEnumRef(s)
+}
+
+// flattenClusterConfigClusterTypeEnumMap flattens the contents of ClusterConfigClusterTypeEnum from a JSON
+// response object.
+func flattenClusterConfigClusterTypeEnumMap(c *Client, i interface{}, res *Cluster) map[string]ClusterConfigClusterTypeEnum {
+	a, ok := i.(map[string]interface{})
+	if !ok {
+		return map[string]ClusterConfigClusterTypeEnum{}
+	}
+
+	if len(a) == 0 {
+		return map[string]ClusterConfigClusterTypeEnum{}
+	}
+
+	items := make(map[string]ClusterConfigClusterTypeEnum)
+	for k, item := range a {
+		items[k] = *flattenClusterConfigClusterTypeEnum(item.(interface{}))
+	}
+
+	return items
+}
+
+// flattenClusterConfigClusterTypeEnumSlice flattens the contents of ClusterConfigClusterTypeEnum from a JSON
+// response object.
+func flattenClusterConfigClusterTypeEnumSlice(c *Client, i interface{}, res *Cluster) []ClusterConfigClusterTypeEnum {
+	a, ok := i.([]interface{})
+	if !ok {
+		return []ClusterConfigClusterTypeEnum{}
+	}
+
+	if len(a) == 0 {
+		return []ClusterConfigClusterTypeEnum{}
+	}
+
+	items := make([]ClusterConfigClusterTypeEnum, 0, len(a))
+	for _, item := range a {
+		items = append(items, *flattenClusterConfigClusterTypeEnum(item.(interface{})))
+	}
+
+	return items
+}
+
+// flattenClusterConfigClusterTypeEnum asserts that an interface is a string, and returns a
+// pointer to a *ClusterConfigClusterTypeEnum with the same value as that string.
+func flattenClusterConfigClusterTypeEnum(i interface{}) *ClusterConfigClusterTypeEnum {
+	s, ok := i.(string)
+	if !ok {
+		return nil
+	}
+
+	return ClusterConfigClusterTypeEnumRef(s)
 }
 
 // This function returns a matcher that checks whether a serialized resource matches this resource

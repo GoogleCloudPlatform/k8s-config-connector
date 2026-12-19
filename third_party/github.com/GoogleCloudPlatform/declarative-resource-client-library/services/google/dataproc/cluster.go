@@ -366,6 +366,33 @@ func (v ClusterVirtualClusterConfigKubernetesClusterConfigGkeClusterConfigNodePo
 	}
 }
 
+// The enum ClusterConfigClusterTypeEnum.
+type ClusterConfigClusterTypeEnum string
+
+// ClusterConfigClusterTypeEnumRef returns a *ClusterConfigClusterTypeEnum with the value of string s
+// If the empty string is provided, nil is returned.
+func ClusterConfigClusterTypeEnumRef(s string) *ClusterConfigClusterTypeEnum {
+	v := ClusterConfigClusterTypeEnum(s)
+	return &v
+}
+
+func (v ClusterConfigClusterTypeEnum) Validate() error {
+	if string(v) == "" {
+		// Empty enum is okay.
+		return nil
+	}
+	for _, s := range []string{"CLUSTER_TYPE_UNSPECIFIED", "STANDARD", "SINGLE_NODE", "ZERO_SCALE"} {
+		if string(v) == s {
+			return nil
+		}
+	}
+	return &dcl.EnumInvalidError{
+		Enum:  "ClusterConfigClusterTypeEnum",
+		Value: string(v),
+		Valid: []string{},
+	}
+}
+
 type ClusterConfig struct {
 	empty                 bool                                 `json:"-"`
 	StagingBucket         *string                              `json:"stagingBucket"`
@@ -383,6 +410,7 @@ type ClusterConfig struct {
 	EndpointConfig        *ClusterConfigEndpointConfig         `json:"endpointConfig"`
 	MetastoreConfig       *ClusterConfigMetastoreConfig        `json:"metastoreConfig"`
 	DataprocMetricConfig  *ClusterConfigDataprocMetricConfig   `json:"dataprocMetricConfig"`
+	ClusterType           *ClusterConfigClusterTypeEnum        `json:"clusterType"`
 }
 
 type jsonClusterConfig ClusterConfig
@@ -429,6 +457,8 @@ func (r *ClusterConfig) UnmarshalJSON(data []byte) error {
 		r.MetastoreConfig = res.MetastoreConfig
 
 		r.DataprocMetricConfig = res.DataprocMetricConfig
+
+		r.ClusterType = res.ClusterType
 
 	}
 	return nil
