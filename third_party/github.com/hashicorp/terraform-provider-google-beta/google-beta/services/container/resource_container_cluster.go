@@ -2479,7 +2479,7 @@ func resourceContainerClusterCreate(d *schema.ResourceData, meta interface{}) er
 	}
 
 	if v, ok := d.GetOk("node_config"); ok {
-		cluster.NodeConfig = expandNodeConfig(v)
+		cluster.NodeConfig = expandNodeConfigWithData(d, "", v)
 	}
 
 	if v, ok := d.GetOk("authenticator_groups_config"); ok {
