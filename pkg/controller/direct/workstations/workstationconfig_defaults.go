@@ -43,4 +43,39 @@ func ApplyWorkstationConfigGCPDefaults(mapCtx *direct.MapContext, in *krm.Workst
 		// If desired replica zones are not specified, assume user wants the actual.
 		out.ReplicaZones = actual.ReplicaZones
 	}
+	preserveUnmappedWorkstationConfigFields(out, actual)
+}
+
+// preserveUnmappedWorkstationConfigFields copies fields that the KRM API does not expose
+// from the actual resource. Without this, the update mask contains these fields with
+// empty values, and every reconcile resets values that were set outside of KCC.
+func preserveUnmappedWorkstationConfigFields(out *pb.WorkstationConfig, actual *pb.WorkstationConfig) {
+	if actual == nil {
+		return
+	}
+	out.AllowedPorts = actual.AllowedPorts
+	out.EphemeralDirectories = actual.EphemeralDirectories
+	out.EnableAuditAgent = actual.EnableAuditAgent
+	out.DisableTcpConnections = actual.DisableTcpConnections
+	out.MaxUsableWorkstations = actual.MaxUsableWorkstations
+	out.GrantWorkstationAdminRoleOnCreate = actual.GrantWorkstationAdminRoleOnCreate
+
+	if outGce, actualGce := out.GetHost().GetGceInstance(), actual.GetHost().GetGceInstance(); outGce != nil && actualGce != nil {
+		outGce.Accelerators = actualGce.Accelerators
+		outGce.BoostConfigs = actualGce.BoostConfigs
+		outGce.DisableSsh = actualGce.DisableSsh
+		outGce.InstanceMetadata = actualGce.InstanceMetadata
+		outGce.StartupScriptUri = actualGce.StartupScriptUri
+		outGce.VmTags = actualGce.VmTags
+	}
+
+	if len(out.PersistentDirectories) == len(actual.PersistentDirectories) {
+		for i, dir := range out.PersistentDirectories {
+			outPd, actualPd := dir.GetGcePd(), actual.PersistentDirectories[i].GetGcePd()
+			if outPd != nil && actualPd != nil {
+				outPd.MaxSizeGb = actualPd.MaxSizeGb
+				outPd.ArchiveTimeout = actualPd.ArchiveTimeout
+			}
+		}
+	}
 }
