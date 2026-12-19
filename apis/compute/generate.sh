@@ -310,6 +310,7 @@ ${CONTROLLERBUILDER} generate-types \
   --resource ComputeNodeGroup:NodeGroup \
   --resource ComputeNodeTemplate:NodeTemplate \
   --resource ComputeProjectMetadata:Metadata \
+  --resource ComputeRegionNetworkEndpointGroup:NetworkEndpointGroup \
   --resource ComputeReservation:Reservation \
   --resource ComputeRoute:Route \
   --resource ComputeRouter:Router \
@@ -337,6 +338,12 @@ ${CONTROLLERBUILDER} generate-types \
   --resource ComputePacketMirroring:PacketMirroring \
   --resource ComputeServiceAttachment:ServiceAttachment \
   --include-skipped-output
+
+${CONTROLLERBUILDER} generate-identity \
+  --service google.cloud.compute.v1 \
+  --api-version compute.cnrm.cloud.google.com/v1beta1 \
+  --resource ComputeRegionNetworkEndpointGroup:NetworkEndpointGroup \
+  --pattern ComputeRegionNetworkEndpointGroup="projects/{project}/regions/{region}/networkEndpointGroups/{networkEndpointGroup}"
 
 ${CONTROLLERBUILDER} generate-mapper \
   --multiversion \
