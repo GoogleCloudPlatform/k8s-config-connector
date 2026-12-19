@@ -117,6 +117,89 @@ spec:
                 description: A user-specified display name for the provider. Cannot
                   exceed 32 characters.
                 type: string
+              extraAttributesOauth2Client:
+                description: Optional. The OAuth 2.0 client configuration for retrieving
+                  additional user attributes from the identity provider.
+                properties:
+                  attributesType:
+                    description: 'Required. Specifies the IdP and the type of claims
+                      to be fetched. Possible values: ATTRIBUTES_TYPE_UNSPECIFIED,
+                      AZURE_AD_GROUPS_MAIL, AZURE_AD_GROUPS_ID, AZURE_AD_GROUPS_DISPLAY_NAME'
+                    type: string
+                  clientId:
+                    description: Required. The OAuth 2.0 client ID used to retrieve
+                      extra attributes.
+                    type: string
+                  clientSecret:
+                    description: Required. The OAuth 2.0 client secret for retrieving
+                      extra attributes from the identity provider.
+                    properties:
+                      value:
+                        description: The value of the client secret.
+                        properties:
+                          plainText:
+                            description: Input only. The plain text of the client
+                              secret value.
+                            oneOf:
+                            - not:
+                                required:
+                                - valueFrom
+                              required:
+                              - value
+                            - not:
+                                required:
+                                - value
+                              required:
+                              - valueFrom
+                            properties:
+                              value:
+                                description: Value of the field. Cannot be used if
+                                  'valueFrom' is specified.
+                                type: string
+                              valueFrom:
+                                description: Source for the field's value. Cannot
+                                  be used if 'value' is specified.
+                                properties:
+                                  secretKeyRef:
+                                    description: Reference to a value with the given
+                                      key in the given Secret in the resource's namespace.
+                                    properties:
+                                      key:
+                                        description: Key that identifies the value
+                                          to be extracted.
+                                        type: string
+                                      name:
+                                        description: Name of the Secret to extract
+                                          a value from.
+                                        type: string
+                                    required:
+                                    - name
+                                    - key
+                                    type: object
+                                type: object
+                            type: object
+                        type: object
+                    type: object
+                  issuerUri:
+                    description: Required. The OIDC identity provider's issuer URI.
+                      Must be a valid URI using the 'https' scheme.
+                    type: string
+                  queryParameters:
+                    description: Optional. The query parameters to include in the
+                      request for extra attributes.
+                    properties:
+                      filter:
+                        description: Optional. The filter used to request specific
+                          records from IdP. In case of Microsoft Entra ID, it is used
+                          to filter groups based on 'displayName'.
+                        type: string
+                    type: object
+                required:
+                - attributesType
+                - clientId
+                - clientSecret
+                - issuerUri
+                type: object
               location:
                 description: Immutable. The location for the resource
                 type: string
@@ -317,6 +400,19 @@ spec:
                       type: string
                   type: object
                 type: array
+              extraAttributesOauth2Client:
+                properties:
+                  clientSecret:
+                    properties:
+                      value:
+                        properties:
+                          thumbprint:
+                            description: Output only. A thumbprint to represent the
+                              current client secret value.
+                            type: string
+                        type: object
+                    type: object
+                type: object
               observedGeneration:
                 description: ObservedGeneration is the generation of the resource
                   that was most recently observed by the Config Connector controller.
