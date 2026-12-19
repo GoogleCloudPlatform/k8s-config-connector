@@ -170,6 +170,11 @@ func (s *SubnetsV1) Insert(ctx context.Context, req *pb.InsertSubnetworkRequest)
 	} else if obj.EnableFlowLogs == nil {
 		obj.EnableFlowLogs = PtrTo(false)
 	}
+	if obj.LogConfig == nil {
+		obj.LogConfig = &pb.SubnetworkLogConfig{
+			Enable: PtrTo(false),
+		}
+	}
 	if obj.PrivateIpGoogleAccess == nil {
 		obj.PrivateIpGoogleAccess = PtrTo(false)
 	}
@@ -388,6 +393,12 @@ func (s *SubnetsV1) Patch(ctx context.Context, req *pb.PatchSubnetworkRequest) (
 		if patch.Role != nil {
 			obj.Role = patch.Role
 		}
+		if patch.LogConfig != nil {
+			obj.LogConfig = patch.LogConfig
+		}
+		if patch.EnableFlowLogs != nil {
+			obj.EnableFlowLogs = patch.EnableFlowLogs
+		}
 		if patch.SecondaryIpRanges != nil {
 			obj.SecondaryIpRanges = patch.SecondaryIpRanges
 			for i, sec := range obj.SecondaryIpRanges {
@@ -446,7 +457,7 @@ func (s *SubnetsV1) Patch(ctx context.Context, req *pb.PatchSubnetworkRequest) (
 	op := &pb.Operation{
 		TargetId:      obj.Id,
 		TargetLink:    obj.SelfLink,
-		OperationType: PtrTo("compute.subnetworks.patch"),
+		OperationType: PtrTo("patch"),
 		User:          PtrTo("user@example.com"),
 	}
 	if patch := req.GetSubnetworkResource(); patch != nil && patch.SecondaryIpRanges == nil {
