@@ -321,20 +321,51 @@ func compareAlertPolicy(ctx context.Context, actual, desired *pb.AlertPolicy) (*
 
 	// Condition Name is assigned by GCP if not specified in spec.
 	// Match Name from actual so re-reconciliation doesn't detect a false diff.
+	matchedIndices := make(map[int]bool)
+	for _, desiredCond := range clonedDesired.Conditions {
+		if desiredCond == nil || desiredCond.Name == "" {
+			continue
+		}
+		for j, actualCond := range maskedActual.Conditions {
+			if actualCond != nil && desiredCond.Name == actualCond.Name {
+				matchedIndices[j] = true
+				break
+			}
+		}
+	}
+
 	for i, desiredCond := range clonedDesired.Conditions {
-		if desiredCond.Name != "" {
+		if desiredCond == nil || desiredCond.Name != "" {
 			continue
 		}
 		matched := false
-		for _, actualCond := range maskedActual.Conditions {
+		for j, actualCond := range maskedActual.Conditions {
+			if matchedIndices[j] || actualCond == nil {
+				continue
+			}
 			if desiredCond.DisplayName != "" && desiredCond.DisplayName == actualCond.DisplayName {
 				desiredCond.Name = actualCond.Name
+				matchedIndices[j] = true
 				matched = true
 				break
 			}
 		}
-		if !matched && i < len(maskedActual.Conditions) && len(clonedDesired.Conditions) == len(maskedActual.Conditions) {
-			desiredCond.Name = maskedActual.Conditions[i].Name
+		if !matched && len(clonedDesired.Conditions) == len(maskedActual.Conditions) {
+			targetIdx := -1
+			if i < len(maskedActual.Conditions) && !matchedIndices[i] {
+				targetIdx = i
+			} else {
+				for j := range maskedActual.Conditions {
+					if !matchedIndices[j] {
+						targetIdx = j
+						break
+					}
+				}
+			}
+			if targetIdx >= 0 && maskedActual.Conditions[targetIdx] != nil {
+				desiredCond.Name = maskedActual.Conditions[targetIdx].Name
+				matchedIndices[targetIdx] = true
+			}
 		}
 	}
 
