@@ -23,7 +23,7 @@ You **must** also apply the baseline KRM standards in:
    - Never delete an entry from `judgement_queue.yaml`. Transition `status: open` to `status: resolved` with `resolution` (`accepted`, `edited`, `deferred`, or `not-applicable`) and a clear `note` (required for `edited`, `deferred`, and `not-applicable`).
 3. **Scope of Entries to Resolve**:
    - Resolve every entry with `kind: <Kind>` (plus any legacy `protoMessage:` entry reachable from `<Kind>Spec` or `<Kind>ObservedState` if present). Leave other Kinds untouched.
-   - **Deferred Team-Policy Items**: Leave `well-known-proto-type` and `sensitive-field` as `status: open` (or mark `status: resolved`, `resolution: deferred` with a `note`).
+   - **Well-Known Proto Types & Deferred Items**: For `well-known-proto-type` (e.g., `google.protobuf.Value` -> `struct Value`), once the KRM representation and mappers are finalized and verified, mark `status: resolved`, `resolution: accepted` with an explanatory note (do NOT leave `status: open` upon completing Step 1b). For `sensitive-field`, mark `status: resolved`, `resolution: deferred` with a note (or leave `open` only if policy is undecided).
 4. **Matching Statuses for Multi-Signal Reference Fields**:
    - `TestJudgementQueueIsWellFormed` **fails** if reference entries (`authoritative-proto-reference`, `possible-reference*`) for the same `(kind, group, field)` disagree on `status`. Always resolve all contiguous reference signals for a field together.
 5. **Remove `+kcc:guess` Markers from Handwritten Files**:
@@ -69,13 +69,15 @@ You **must** also apply the baseline KRM standards in:
 | `deprecated-field` / `deprecated-message` / `deprecated-resource` | Top-level deprecated fields are already omitted (`accepted`). For `deprecated-message`, remove the deprecated field from `Spec` (see `references/REFERENCES_AND_NESTED_STRUCTS.md` if inside a nested struct) and mark `edited`. For `deprecated-resource`, confirm intent and mark `accepted`. |
 | `verify-resource-docs-link` / `verify-service-docs-link` | Update the doc URL in `<kind>_types.go` to a valid `https://cloud.google.com/...` URL (or remove if no public page exists), remove `// +kcc:guess=source-link`, and mark `edited`. |
 | `unsupported-field-type` | Check the `// TODO: unsupported` comment; implement a standard KRM mapping in `<kind>_types.go` (`edited`) or mark `deferred` with a note. |
-| `well-known-proto-type` / `sensitive-field` | Leave `status: open` (or mark `status: resolved`, `resolution: deferred` with a note) pending team-wide greenfield conventions. |
+| `well-known-proto-type` | When the KRM representation (e.g., `google.protobuf.Value` -> `struct Value`) and mappers are finalized and verified, mark `status: resolved`, `resolution: accepted` with an explanatory note. Do NOT leave open upon completing Step 1b. |
+| `sensitive-field` | Leave `status: open` (or mark `status: resolved`, `resolution: deferred` with a note) pending team-wide greenfield conventions. |
 
 ### Phase 3: Holistic Proto-vs-KRM Audit (Before Closing `untriaged-bulk-generation`)
 1. **Unflagged Subtle References**: Scan every remaining `*string` / `[]string` field in `<Kind>Spec` and reachable structs in `types.generated.go` for unflagged GCP resource references (e.g., `sourceProjectID`, `defaultDatabase`, `kmsKey`, `serviceAccount`, `network`, `repository`) and convert them to `*Ref` fields.
-2. **Top-Level `Spec.Labels` Removal (`TestVerifyLabelsTestCasesExist`)**: Ensure top-level `Labels map[string]string` is removed from `<Kind>Spec` (top-level proto `labels` are reconciled via `metadata.labels`); leaving `Labels` in `<Kind>Spec` causes `TestVerifyLabelsTestCasesExist` to fail when a controller is registered.
-3. **Nested `Etag` / Output-Only Fields & Empty `ObservedState`**: Check nested Spec structs for unannotated `Etag` or output-only fields; if `<Kind>ObservedState` ends up empty, comment out `ObservedState` in `<Kind>Status` and `type <Kind>ObservedState struct`.
-4. **Close `untriaged-bulk-generation`**: Mark `<Kind>`'s `untriaged-bulk-generation` entry `status: resolved` (`edited` or `accepted` with a summary `note`).
+2. **Preserve `Spec.Labels` on Greenfield Resources**: If the proto defines `labels`, keep `Labels map[string]string` in `<Kind>Spec`. Do NOT remove `Labels` from `<Kind>Spec` (reconciling via `metadata.labels` only applies to brownfield Terraform/DCL migrations; `TestVerifyLabelsTestCasesExist` only inspects brownfield resources).
+3. **Preserve `Spec.ResourceID` on All Resources**: Verify `ResourceID *string json:"resourceID,omitempty"` is present on `<Kind>Spec`. Never remove `spec.resourceID`, even for singleton or fixed-name config resources.
+4. **Nested `Etag` / Output-Only Fields & Empty `ObservedState`**: Check nested Spec structs for unannotated `Etag` or output-only fields; if `<Kind>ObservedState` ends up empty, comment out `ObservedState` in `<Kind>Status` and `type <Kind>ObservedState struct`.
+5. **Close `untriaged-bulk-generation`**: Mark `<Kind>`'s `untriaged-bulk-generation` entry `status: resolved` (`edited` or `accepted` with a summary `note`).
 
 ### Phase 4: Regeneration, Lockstep Controller/Fuzzer Sync, & Verification
 1. Run `./apis/<service>/generate.sh` and confirm `git diff apis/<service>/judgement_queue.yaml` shows no newly opened entries for `<Kind>`.
