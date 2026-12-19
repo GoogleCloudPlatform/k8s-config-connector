@@ -25,6 +25,7 @@ status:
     reason: UpToDate
     status: "True"
     type: Ready
+  externalRef: projects/${projectId}/global/sslCertificates/${sslCertificateID}
   observedGeneration: 1
   observedState:
     certificateID: 1111111111111111
