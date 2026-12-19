@@ -205,6 +205,16 @@ spec:
             version: v1beta1
             group: compute.cnrm.cloud.google.com
           targetField: self_link
+        - tfField: service_lb_policy
+          description: |-
+            The full or partial URL of the service lb policy that this backend service is associated with. Can only be set if load balancing scheme is EXTERNAL, EXTERNAL_MANAGED, INTERNAL_MANAGED or INTERNAL_SELF_MANAGED and the scope is global.
+          key: serviceLbPolicyRef
+          gvk:
+            kind: NetworkServicesServiceLBPolicy
+            version: v1alpha1
+            group: networkservices.cnrm.cloud.google.com
+          targetField: self_link
+          valueTemplate: "//networkservices.googleapis.com/{{value}}"
       containers:
         - type: project
           tfField: project

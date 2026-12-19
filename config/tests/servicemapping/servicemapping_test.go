@@ -1549,6 +1549,10 @@ func assertReferencedResourcesNotAlpha(t *testing.T, rc *v1alpha1.ResourceConfig
 		if rc.Kind == "ComputeSubnetwork" && refConfig.TypeConfig.GVK.Kind == "NetworkConnectivityInternalRange" {
 			continue
 		}
+		// Allow stable ComputeBackendService to reference alpha NetworkServicesServiceLBPolicy (#18378)
+		if rc.Kind == "ComputeBackendService" && refConfig.TypeConfig.GVK.Kind == "NetworkServicesServiceLBPolicy" {
+			continue
+		}
 		if len(refConfig.Types) == 0 {
 			if refConfig.TypeConfig.GVK.Version == k8s.KCCAPIVersionV1Alpha1 {
 				t.Errorf("cannot reference %s resource %s in stable resource %s", k8s.KCCAPIVersionV1Alpha1, refConfig.TypeConfig.GVK.Kind, rc.Kind)
