@@ -178,6 +178,7 @@ nodeConfig:
     localSsdCount: integer
   fastSocket:
     enabled: boolean
+  flexStart: boolean
   gcfsConfig:
     enabled: boolean
   guestAccelerator:
@@ -202,6 +203,7 @@ nodeConfig:
     imageGcLowThresholdPercent: integer
     imageMaximumGcAge: string
     imageMinimumGcAge: string
+    insecureKubeletReadonlyPortEnabled: boolean
     podPidsLimit: integer
   labels:
     string: string
@@ -1467,6 +1469,16 @@ version: string
     </tr>
     <tr>
         <td>
+            <p><code>nodeConfig.flexStart</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">boolean</code></p>
+            <p>Immutable. Flex Start flag for enabling Flex Start VM.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
             <p><code>nodeConfig.gcfsConfig</code></p>
             <p><i>Optional</i></p>
         </td>
@@ -1713,6 +1725,16 @@ version: string
         <td>
             <p><code class="apitype">string</code></p>
             <p>Minimum age for an unused image before it is garbage collected.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>nodeConfig.kubeletConfig.insecureKubeletReadonlyPortEnabled</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">boolean</code></p>
+            <p>Enable or disable Kubelet read only port.</p>
         </td>
     </tr>
     <tr>
