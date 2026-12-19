@@ -99,6 +99,7 @@ cluster:
     external: string
     name: string
     namespace: string
+  nodeScalingFactor: string
   numNodes: integer
   storageType: string
   zone: string
@@ -240,6 +241,16 @@ this cluster must be granted the cloudkms.cryptoKeyEncrypterDecrypter role on th
         <td>
             <p><code class="apitype">string</code></p>
             <p>The namespace of a KMSCryptoKey resource.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>cluster[].nodeScalingFactor</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>The node scaling factor of this cluster. One of "NodeScalingFactor1X" or "NodeScalingFactor2X". Defaults to "NodeScalingFactor1X".</p>
         </td>
     </tr>
     <tr>

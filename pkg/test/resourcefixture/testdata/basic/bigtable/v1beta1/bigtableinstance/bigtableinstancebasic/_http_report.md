@@ -4,7 +4,7 @@
 - **Resource Name:** `btinstance-${uniqueId}`
 - **Source Log:** `_http.log` (22 total HTTP entries, 0 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:43f8e53a82a6167a`
+- **Integrity Hash:** `sha256:162f96813761df0a`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 

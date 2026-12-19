@@ -17,12 +17,15 @@ metadata:
 spec:
   cluster:
   - clusterId: cluster-1-${uniqueId}
+    nodeScalingFactor: NodeScalingFactor1X
     numNodes: 1
     zone: us-central1-a
   - clusterId: cluster-2-${uniqueId}
-    numNodes: 1
+    nodeScalingFactor: NodeScalingFactor2X
+    numNodes: 2
     zone: us-west1-b
   - clusterId: cluster-3-${uniqueId}
+    nodeScalingFactor: NodeScalingFactor1X
     numNodes: 3
     zone: us-east1-d
   displayName: BigtableSample

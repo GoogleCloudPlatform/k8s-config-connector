@@ -880,6 +880,11 @@ func (in *InstanceCluster) DeepCopyInto(out *InstanceCluster) {
 		*out = new(kmsv1beta1.KMSCryptoKeyRef)
 		**out = **in
 	}
+	if in.NodeScalingFactor != nil {
+		in, out := &in.NodeScalingFactor, &out.NodeScalingFactor
+		*out = new(string)
+		**out = **in
+	}
 	if in.NumNodes != nil {
 		in, out := &in.NumNodes, &out.NumNodes
 		*out = new(int64)

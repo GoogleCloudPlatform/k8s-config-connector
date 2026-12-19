@@ -19,18 +19,21 @@ GRPC /google.bigtable.admin.v2.BigtableInstanceAdmin/CreateInstance
       "defaultStorageType": "SSD",
       "encryptionConfig": {},
       "location": "projects/${projectId}/locations/us-central1-a",
+      "nodeScalingFactor": "NODE_SCALING_FACTOR_1X",
       "serveNodes": 1
     },
     "cluster-2-${uniqueId}": {
       "defaultStorageType": "SSD",
       "encryptionConfig": {},
       "location": "projects/${projectId}/locations/us-west1-b",
-      "serveNodes": 1
+      "nodeScalingFactor": "NODE_SCALING_FACTOR_2X",
+      "serveNodes": 2
     },
     "cluster-3-${uniqueId}": {
       "defaultStorageType": "SSD",
       "encryptionConfig": {},
       "location": "projects/${projectId}/locations/us-east1-d",
+      "nodeScalingFactor": "NODE_SCALING_FACTOR_1X",
       "serveNodes": 3
     }
   },
@@ -57,16 +60,19 @@ OK
         "cluster-1-${uniqueId}": {
           "defaultStorageType": "SSD",
           "location": "projects/${projectId}/locations/us-central1-a",
+          "nodeScalingFactor": "NODE_SCALING_FACTOR_1X",
           "serveNodes": 1
         },
         "cluster-2-${uniqueId}": {
           "defaultStorageType": "SSD",
           "location": "projects/${projectId}/locations/us-west1-b",
-          "serveNodes": 1
+          "nodeScalingFactor": "NODE_SCALING_FACTOR_2X",
+          "serveNodes": 2
         },
         "cluster-3-${uniqueId}": {
           "defaultStorageType": "SSD",
           "location": "projects/${projectId}/locations/us-east1-d",
+          "nodeScalingFactor": "NODE_SCALING_FACTOR_1X",
           "serveNodes": 3
         }
       },
@@ -107,16 +113,19 @@ OK
         "cluster-1-${uniqueId}": {
           "defaultStorageType": "SSD",
           "location": "projects/${projectId}/locations/us-central1-a",
+          "nodeScalingFactor": "NODE_SCALING_FACTOR_1X",
           "serveNodes": 1
         },
         "cluster-2-${uniqueId}": {
           "defaultStorageType": "SSD",
           "location": "projects/${projectId}/locations/us-west1-b",
-          "serveNodes": 1
+          "nodeScalingFactor": "NODE_SCALING_FACTOR_2X",
+          "serveNodes": 2
         },
         "cluster-3-${uniqueId}": {
           "defaultStorageType": "SSD",
           "location": "projects/${projectId}/locations/us-east1-d",
+          "nodeScalingFactor": "NODE_SCALING_FACTOR_1X",
           "serveNodes": 3
         }
       },
@@ -192,6 +201,7 @@ OK
       "defaultStorageType": "SSD",
       "location": "projects/${projectId}/locations/us-central1-a",
       "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-1-${uniqueId}",
+      "nodeScalingFactor": "NODE_SCALING_FACTOR_1X",
       "serveNodes": 1,
       "state": "READY"
     },
@@ -199,13 +209,15 @@ OK
       "defaultStorageType": "SSD",
       "location": "projects/${projectId}/locations/us-west1-b",
       "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-2-${uniqueId}",
-      "serveNodes": 1,
+      "nodeScalingFactor": "NODE_SCALING_FACTOR_2X",
+      "serveNodes": 2,
       "state": "READY"
     },
     {
       "defaultStorageType": "SSD",
       "location": "projects/${projectId}/locations/us-east1-d",
       "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-3-${uniqueId}",
+      "nodeScalingFactor": "NODE_SCALING_FACTOR_1X",
       "serveNodes": 3,
       "state": "READY"
     }
@@ -255,6 +267,7 @@ OK
       "defaultStorageType": "SSD",
       "location": "projects/${projectId}/locations/us-central1-a",
       "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-1-${uniqueId}",
+      "nodeScalingFactor": "NODE_SCALING_FACTOR_1X",
       "serveNodes": 1,
       "state": "READY"
     },
@@ -262,13 +275,15 @@ OK
       "defaultStorageType": "SSD",
       "location": "projects/${projectId}/locations/us-west1-b",
       "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-2-${uniqueId}",
-      "serveNodes": 1,
+      "nodeScalingFactor": "NODE_SCALING_FACTOR_2X",
+      "serveNodes": 2,
       "state": "READY"
     },
     {
       "defaultStorageType": "SSD",
       "location": "projects/${projectId}/locations/us-east1-d",
       "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-3-${uniqueId}",
+      "nodeScalingFactor": "NODE_SCALING_FACTOR_1X",
       "serveNodes": 3,
       "state": "READY"
     }
@@ -319,6 +334,7 @@ OK
       "defaultStorageType": "SSD",
       "location": "projects/${projectId}/locations/us-central1-a",
       "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-1-${uniqueId}",
+      "nodeScalingFactor": "NODE_SCALING_FACTOR_1X",
       "serveNodes": 1,
       "state": "READY"
     },
@@ -326,13 +342,15 @@ OK
       "defaultStorageType": "SSD",
       "location": "projects/${projectId}/locations/us-west1-b",
       "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-2-${uniqueId}",
-      "serveNodes": 1,
+      "nodeScalingFactor": "NODE_SCALING_FACTOR_2X",
+      "serveNodes": 2,
       "state": "READY"
     },
     {
       "defaultStorageType": "SSD",
       "location": "projects/${projectId}/locations/us-east1-d",
       "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-3-${uniqueId}",
+      "nodeScalingFactor": "NODE_SCALING_FACTOR_1X",
       "serveNodes": 3,
       "state": "READY"
     }
@@ -355,6 +373,7 @@ OK
       "defaultStorageType": "SSD",
       "location": "projects/${projectId}/locations/us-central1-a",
       "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-1-${uniqueId}",
+      "nodeScalingFactor": "NODE_SCALING_FACTOR_1X",
       "serveNodes": 1,
       "state": "READY"
     },
@@ -362,13 +381,15 @@ OK
       "defaultStorageType": "SSD",
       "location": "projects/${projectId}/locations/us-west1-b",
       "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-2-${uniqueId}",
-      "serveNodes": 1,
+      "nodeScalingFactor": "NODE_SCALING_FACTOR_2X",
+      "serveNodes": 2,
       "state": "READY"
     },
     {
       "defaultStorageType": "SSD",
       "location": "projects/${projectId}/locations/us-east1-d",
       "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-3-${uniqueId}",
+      "nodeScalingFactor": "NODE_SCALING_FACTOR_1X",
       "serveNodes": 3,
       "state": "READY"
     }
@@ -481,6 +502,7 @@ OK
     "defaultStorageType": "SSD",
     "location": "projects/${projectId}/locations/us-central1-a",
     "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-1-${uniqueId}",
+    "nodeScalingFactor": "NODE_SCALING_FACTOR_1X",
     "serveNodes": 1,
     "state": "READY"
   }
@@ -493,7 +515,7 @@ GRPC /google.bigtable.admin.v2.BigtableInstanceAdmin/PartialUpdateCluster
 {
   "cluster": {
     "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-2-${uniqueId}",
-    "serveNodes": 1
+    "serveNodes": 2
   },
   "updateMask": "serveNodes,clusterConfig.clusterAutoscalingConfig"
 }
@@ -506,7 +528,7 @@ OK
     "originalRequest": {
       "cluster": {
         "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-2-${uniqueId}",
-        "serveNodes": 1
+        "serveNodes": 2
       },
       "updateMask": "serveNodes,clusterConfig.clusterAutoscalingConfig"
     },
@@ -533,7 +555,7 @@ OK
     "originalRequest": {
       "cluster": {
         "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-2-${uniqueId}",
-        "serveNodes": 1
+        "serveNodes": 2
       },
       "updateMask": "serveNodes,clusterConfig.clusterAutoscalingConfig"
     },
@@ -545,7 +567,8 @@ OK
     "defaultStorageType": "SSD",
     "location": "projects/${projectId}/locations/us-west1-b",
     "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-2-${uniqueId}",
-    "serveNodes": 1,
+    "nodeScalingFactor": "NODE_SCALING_FACTOR_2X",
+    "serveNodes": 2,
     "state": "READY"
   }
 }
@@ -609,6 +632,7 @@ OK
     "defaultStorageType": "SSD",
     "location": "projects/${projectId}/locations/us-east1-d",
     "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-3-${uniqueId}",
+    "nodeScalingFactor": "NODE_SCALING_FACTOR_1X",
     "serveNodes": 3,
     "state": "READY"
   }
@@ -657,6 +681,7 @@ OK
       "defaultStorageType": "SSD",
       "location": "projects/${projectId}/locations/us-central1-a",
       "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-1-${uniqueId}",
+      "nodeScalingFactor": "NODE_SCALING_FACTOR_1X",
       "serveNodes": 1,
       "state": "READY"
     },
@@ -664,13 +689,15 @@ OK
       "defaultStorageType": "SSD",
       "location": "projects/${projectId}/locations/us-west1-b",
       "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-2-${uniqueId}",
-      "serveNodes": 1,
+      "nodeScalingFactor": "NODE_SCALING_FACTOR_2X",
+      "serveNodes": 2,
       "state": "READY"
     },
     {
       "defaultStorageType": "SSD",
       "location": "projects/${projectId}/locations/us-east1-d",
       "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-3-${uniqueId}",
+      "nodeScalingFactor": "NODE_SCALING_FACTOR_1X",
       "serveNodes": 3,
       "state": "READY"
     }
@@ -721,6 +748,7 @@ OK
       "defaultStorageType": "SSD",
       "location": "projects/${projectId}/locations/us-central1-a",
       "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-1-${uniqueId}",
+      "nodeScalingFactor": "NODE_SCALING_FACTOR_1X",
       "serveNodes": 1,
       "state": "READY"
     },
@@ -728,13 +756,15 @@ OK
       "defaultStorageType": "SSD",
       "location": "projects/${projectId}/locations/us-west1-b",
       "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-2-${uniqueId}",
-      "serveNodes": 1,
+      "nodeScalingFactor": "NODE_SCALING_FACTOR_2X",
+      "serveNodes": 2,
       "state": "READY"
     },
     {
       "defaultStorageType": "SSD",
       "location": "projects/${projectId}/locations/us-east1-d",
       "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-3-${uniqueId}",
+      "nodeScalingFactor": "NODE_SCALING_FACTOR_1X",
       "serveNodes": 3,
       "state": "READY"
     }

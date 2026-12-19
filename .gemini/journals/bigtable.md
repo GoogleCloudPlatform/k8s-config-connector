@@ -38,6 +38,14 @@
   - In `mockgcp/common/operations/operations.go`, restored `StartLROWithDone` to return `op, nil` and added `DoneLROWithResult` returning `finished, nil` for Bigtable `PartialUpdateInstance` to match real GCP behavior (done operation with result) without breaking services relying on `StartLROWithDone`.
   - In `mockgcp/mockbigtable/instance.go`, implemented `edition` handling in `PartialUpdateInstance` using `DoneLROWithResult` when `edition` is in the update mask, while preserving `StartLRO` for fixtures where `edition` is omitted to maintain alignment with baseline real GCP logs.
 
+### [2026-12-19] BigtableInstance TF Field: Add cluster.nodeScalingFactor
+- **Context**: Adding support for immutable `cluster.nodeScalingFactor` field to `BigtableInstance` (Terraform-default controller) under issue #19289.
+- **Observations**:
+  - The Bigtable Admin API supports `node_scaling_factor` (`NODE_SCALING_FACTOR_1X` or `NODE_SCALING_FACTOR_2X`), defaulting to `NODE_SCALING_FACTOR_1X`. The field is immutable (`ForceNew: true`). When `NodeScalingFactor2X` is chosen, node count values (`numNodes`, `minNodes`, `maxNodes`) must be specified in increments of 2.
+  - In TPG Beta provider (`resource_bigtable_instance.go`), added `node_scaling_factor` to `cluster` schema with `Optional: true, Computed: true` and validation in `{"NodeScalingFactor1X", "NodeScalingFactor2X"}` (omitting `Default: "NodeScalingFactor1X"` to preserve backward compatibility for resources omitting the field). In `expandBigtableClusters`, only set `NodeScalingFactor` if non-empty string. In `flattenBigtableCluster`, mapped `NodeScalingFactor1X` and `NodeScalingFactor2X` (leaving empty when unspecified). In `resourceBigtableInstanceClusterReorderTypeList`, added a `diff.ForceNew` check only when both old and new values are non-empty and differ (`oNSF != "" && nNSF != "" && oNSF != nNSF`).
+  - Updated KRM Go types in `apis/bigtable/v1beta1/bigtableinstance_types.go`, regenerated deepcopy, CRD manifests, and docs via `make manifests` and `make resource-docs`.
+  - In `bigtableinstancebasic` fixture, covered `nodeScalingFactor` in `create.yaml` (testing `NodeScalingFactor1X` and `NodeScalingFactor2X`) and preserved in `update.yaml` (since the field is immutable). Recorded against real GCP with `RECORD_AUDIT_PROBE=1 hack/record-gcp` and verified MockGCP alignment with `hack/compare-mock`.
+
 
 
 
