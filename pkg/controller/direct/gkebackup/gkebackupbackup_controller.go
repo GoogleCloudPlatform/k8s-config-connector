@@ -32,11 +32,15 @@ import (
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/klog/v2"
 
+	corev1 "k8s.io/api/core/v1"
+
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/gkebackup/v1alpha1"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/config"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/directbase"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/registry"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/k8s"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/resourceoverrides"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/structuredreporting"
 )
@@ -148,7 +152,18 @@ func (a *backupAdapter) Create(ctx context.Context, createOp *directbase.CreateO
 		return mapCtx.Err()
 	}
 	status.ExternalRef = direct.LazyPtr(a.id.String())
-	return createOp.UpdateStatus(ctx, status, nil)
+
+	switch created.GetState() {
+	case pb.Backup_SUCCEEDED:
+		readyCond := readyCondition(corev1.ConditionTrue, k8s.UpToDate, k8s.UpToDateMessage)
+		return createOp.UpdateStatus(ctx, status, readyCond)
+	case pb.Backup_FAILED:
+		return fmt.Errorf("gkebackup backup %s failed: %s", a.id.String(), created.GetStateReason())
+	default:
+		createOp.RequestRequeue()
+		readyCond := readyCondition(corev1.ConditionFalse, k8s.Creating, k8s.CreatingMessage)
+		return createOp.UpdateStatus(ctx, status, readyCond)
+	}
 }
 
 func (a *backupAdapter) Update(ctx context.Context, updateOp *directbase.UpdateOperation) error {
@@ -211,7 +226,33 @@ func (a *backupAdapter) Update(ctx context.Context, updateOp *directbase.UpdateO
 		return mapCtx.Err()
 	}
 	status.ExternalRef = direct.LazyPtr(a.id.String())
-	return updateOp.UpdateStatus(ctx, status, nil)
+
+	switch updated.GetState() {
+	case pb.Backup_SUCCEEDED:
+		readyCond := readyCondition(corev1.ConditionTrue, k8s.UpToDate, k8s.UpToDateMessage)
+		return updateOp.UpdateStatus(ctx, status, readyCond)
+	case pb.Backup_FAILED:
+		return fmt.Errorf("gkebackup backup %s failed: %s", a.id.String(), updated.GetStateReason())
+	default:
+		updateOp.RequestRequeue()
+		reason := k8s.Updating
+		msg := k8s.UpdatingMessage
+		if len(paths) == 0 && (updated.GetState() == pb.Backup_CREATING || updated.GetState() == pb.Backup_IN_PROGRESS) {
+			reason = k8s.Creating
+			msg = k8s.CreatingMessage
+		}
+		readyCond := readyCondition(corev1.ConditionFalse, reason, msg)
+		return updateOp.UpdateStatus(ctx, status, readyCond)
+	}
+}
+
+func readyCondition(status corev1.ConditionStatus, reason, message string) *v1alpha1.Condition {
+	return &v1alpha1.Condition{
+		Type:    v1alpha1.ReadyConditionType,
+		Status:  status,
+		Reason:  reason,
+		Message: message,
+	}
 }
 
 func (a *backupAdapter) Export(ctx context.Context) (*unstructured.Unstructured, error) {

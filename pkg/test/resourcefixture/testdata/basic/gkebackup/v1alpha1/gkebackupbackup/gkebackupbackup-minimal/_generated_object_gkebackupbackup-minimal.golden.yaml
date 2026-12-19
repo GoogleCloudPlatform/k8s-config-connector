@@ -31,15 +31,18 @@ status:
         protectedapplications.gkebackup.gke.io: v1
         restorejobs.gkebackup.gke.io: v1
       cluster: projects/${projectId}/locations/us-central1/clusters/containercluster-minimal-${uniqueId}
-      gkeVersion: v1.31.6-gke.1020000
-      k8sVersion: "1.31"
+      gkeVersion: v1.30.5-gke.1014001
+      k8sVersion: "1.36"
+    completeTime: "1970-01-01T00:00:00Z"
+    configBackupSizeBytes: 688830
     containsSecrets: true
     containsVolumeData: true
     createTime: "1970-01-01T00:00:00Z"
     deleteLockExpireTime: "1970-01-01T00:00:00Z"
     etag: abcdef123456
     manual: true
-    state: IN_PROGRESS
-    stateReason: Starting to back up Kubernetes resources
+    resourceCount: 574
+    sizeBytes: 688830
+    state: SUCCEEDED
     uid: 0123456789abcdef
     updateTime: "1970-01-01T00:00:00Z"
