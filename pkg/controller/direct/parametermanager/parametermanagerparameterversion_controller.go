@@ -184,6 +184,9 @@ func (a *ParameterVersionAdapter) Update(ctx context.Context, updateOp *directba
 		return err
 	}
 
+	// payload.data_crc32c is server-computed and output-only; ignore difference.
+	paths = paths.Delete("payload.data_crc32c")
+
 	// If parameterversion is disabled, payload is not available for retrieval leading to mismatch
 	// For disabled parameterversion, ignore difference in payload
 	if a.actual.GetDisabled() {
