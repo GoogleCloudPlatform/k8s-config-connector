@@ -178,6 +178,12 @@ func (s *FilestoreV1) UpdateInstance(ctx context.Context, req *pb.UpdateInstance
 		return nil, status.Errorf(codes.InvalidArgument, "update_mask must be provided")
 	}
 
+	for _, path := range paths {
+		if path == "networks" {
+			return nil, status.Errorf(codes.InvalidArgument, "unsupported field mask %q", path)
+		}
+	}
+
 	if err := fields.UpdateByFieldMask(obj, req.GetInstance(), paths); err != nil {
 		return nil, status.Errorf(codes.Internal, "error updating by field mask: %v", err)
 	}

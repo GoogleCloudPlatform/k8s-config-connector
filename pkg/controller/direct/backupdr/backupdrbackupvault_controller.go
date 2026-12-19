@@ -183,10 +183,14 @@ func (a *BackupVaultAdapter) Create(ctx context.Context, createOp *directbase.Cr
 	return a.updateStatus(ctx, createOp, created)
 }
 
-// Update updates the resource in GCP based on `spec` and update the Config Connector object `status` based on the GCP response.
+// Update updates the resource in GCP based on `spec` and update the Config Connector object `status` based on the GCP response.
 func (a *BackupVaultAdapter) Update(ctx context.Context, updateOp *directbase.UpdateOperation) error {
 	log := klog.FromContext(ctx)
 	log.V(2).Info("updating BackupVault", "name", a.id)
+
+	if a.desired.AccessRestriction == pb.BackupVault_ACCESS_RESTRICTION_UNSPECIFIED && a.actual != nil {
+		a.desired.AccessRestriction = a.actual.AccessRestriction
+	}
 
 	diffs, updateMask, err := compareBackupVault(ctx, a.actual, a.desired)
 	if err != nil {
@@ -231,6 +235,10 @@ func (a *BackupVaultAdapter) updateStatus(ctx context.Context, op directbase.Ope
 }
 
 func compareBackupVault(ctx context.Context, actual, desired *pb.BackupVault) (*structuredreporting.Diff, *fieldmaskpb.FieldMask, error) {
+	if desired.AccessRestriction == pb.BackupVault_ACCESS_RESTRICTION_UNSPECIFIED && actual != nil {
+		desired.AccessRestriction = actual.AccessRestriction
+	}
+
 	maskedActual, err := mappers.OnlySpecFields(actual, BackupDRBackupVaultSpec_v1beta1_FromProto, BackupDRBackupVaultSpec_v1beta1_ToProto)
 	if err != nil {
 		return nil, nil, err

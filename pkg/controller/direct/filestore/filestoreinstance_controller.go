@@ -232,7 +232,7 @@ func (a *filestoreInstanceAdapter) Update(ctx context.Context, updateOp *directb
 		if a.actual == nil {
 			return nil
 		}
-		// Standardize network path format (short name vs. full selfLink URL) to avoid false diffs
+		// Standardize network path format (short name vs. full selfLink URL) and normalize server-defaulted fields to avoid false diffs
 		for _, dn := range pbObj.Networks {
 			for _, an := range a.actual.Networks {
 				if isSameNetwork(dn.Network, an.Network) {
@@ -242,6 +242,12 @@ func (a *filestoreInstanceAdapter) Update(ctx context.Context, updateOp *directb
 					}
 					if len(dn.IpAddresses) == 0 {
 						dn.IpAddresses = an.IpAddresses
+					}
+					if dn.ConnectMode == pb.NetworkConfig_CONNECT_MODE_UNSPECIFIED {
+						dn.ConnectMode = an.ConnectMode
+					}
+					if len(dn.Modes) == 0 {
+						dn.Modes = an.Modes
 					}
 				}
 			}
@@ -261,6 +267,17 @@ func (a *filestoreInstanceAdapter) Update(ctx context.Context, updateOp *directb
 	)
 	if err != nil {
 		return fmt.Errorf("comparing actual and desired FilestoreInstance %s: %w", a.id.String(), err)
+	}
+
+	// Networks is immutable in Filestore instances and cannot be updated via updateMask.
+	if updateMask != nil {
+		var filteredPaths []string
+		for _, p := range updateMask.Paths {
+			if p != "networks" {
+				filteredPaths = append(filteredPaths, p)
+			}
+		}
+		updateMask.Paths = filteredPaths
 	}
 
 	var latest *pb.Instance
