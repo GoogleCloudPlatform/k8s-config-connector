@@ -1,0 +1,27 @@
+GET https://apihub.googleapis.com/v1/projects/${projectId}/locations/us-central1/plugins/standard-linter/styleGuide?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "contents": {
+    "contents": "ZXh0ZW5kczogW3NwZWN0cmFsOm9hc10KcnVsZXM6CiAgb3BlcmF0aW9uLWRlc2NyaXB0aW9uOiBlcnJvcgo=",
+    "mimeType": "text/yaml"
+  },
+  "linter": 1,
+  "name": "projects/${projectId}/locations/us-central1/plugins/standard-linter/styleGuide"
+}
+
+---
+
+GET https://apihub.googleapis.com/v1/projects/${projectId}/locations/us-central1/plugins/standard-linter/styleGuide:contents?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "contents": "ZXh0ZW5kczogW3NwZWN0cmFsOm9hc10KcnVsZXM6CiAgb3BlcmF0aW9uLWRlc2NyaXB0aW9uOiBlcnJvcgo=",
+  "mimeType": "text/yaml"
+}

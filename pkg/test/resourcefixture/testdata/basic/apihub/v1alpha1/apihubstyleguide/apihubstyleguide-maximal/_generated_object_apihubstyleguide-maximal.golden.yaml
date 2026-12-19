@@ -1,0 +1,27 @@
+apiVersion: apihub.cnrm.cloud.google.com/v1alpha1
+kind: APIHubStyleGuide
+metadata:
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 2
+  labels:
+    cnrm-test: "true"
+  name: apihubstyleguide-maximal-${uniqueId}
+  namespace: ${uniqueId}
+spec:
+  contents:
+    contents: ZXh0ZW5kczogW3NwZWN0cmFsOm9hc10KcnVsZXM6CiAgb3BlcmF0aW9uLWRlc2NyaXB0aW9uOiBlcnJvcgo=
+    mimeType: text/yaml
+  linter: SPECTRAL
+  parentRef:
+    external: projects/${projectId}/locations/us-central1/plugins/standard-linter
+status:
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  externalRef: projects/${projectId}/locations/us-central1/plugins/standard-linter/styleGuide
+  observedGeneration: 2
