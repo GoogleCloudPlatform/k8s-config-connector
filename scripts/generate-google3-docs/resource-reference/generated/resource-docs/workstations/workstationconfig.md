@@ -82,6 +82,9 @@ encryptionKey:
     namespace: string
 host:
   gceInstance:
+    accelerators:
+    - count: integer
+      type: string
     bootDiskSizeGB: integer
     confidentialInstanceConfig:
       enableConfidentialCompute: boolean
@@ -99,6 +102,7 @@ host:
       enableIntegrityMonitoring: boolean
       enableSecureBoot: boolean
       enableVTPM: boolean
+    startupScriptURI: string
     tags:
     - string
 idleTimeout: string
@@ -443,6 +447,46 @@ runningTimeout: string
     </tr>
     <tr>
         <td>
+            <p><code>host.gceInstance.accelerators</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">list (object)</code></p>
+            <p>Optional. A list of the type and count of accelerator cards attached to the instance.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>host.gceInstance.accelerators[]</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p></p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>host.gceInstance.accelerators[].count</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">integer</code></p>
+            <p>Optional. Number of accelerator cards exposed to the instance.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>host.gceInstance.accelerators[].type</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Optional. Type of accelerator resource to attach to the instance, for example, `"nvidia-tesla-p100"`.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
             <p><code>host.gceInstance.bootDiskSizeGB</code></p>
             <p><i>Optional</i></p>
         </td>
@@ -658,6 +702,16 @@ runningTimeout: string
         <td>
             <p><code class="apitype">boolean</code></p>
             <p>Optional. Whether the instance has the vTPM enabled.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>host.gceInstance.startupScriptURI</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Optional. Link to the startup script stored in Cloud Storage. This script will be run on the host workstation VM when the VM is created. The URI must be of the form gs://{bucket-name}/{object-name}. If specifying a startup script, the service account must have [Permission to access the bucket and script file in Cloud Storage](https://cloud.google.com/storage/docs/access-control/iam-permissions). Otherwise, the script must be publicly accessible. Note that the service regularly updates the OS version of the host VM, and it is the responsibility of the user to ensure the script stays compatible with the OS version.</p>
         </td>
     </tr>
     <tr>
