@@ -29,6 +29,7 @@ import (
 
 	orgpolicypb "cloud.google.com/go/orgpolicy/apiv2/orgpolicypb"
 	"google.golang.org/api/option"
+	"google.golang.org/protobuf/proto"
 
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
@@ -167,6 +168,19 @@ func (a *CustomConstraintAdapter) Update(ctx context.Context, updateOp *directba
 		return mapCtx.Err()
 	}
 
+	if customConstraintEqual(a.actual, desiredPb) {
+		log.V(2).Info("CustomConstraint is already up to date", "name", a.id)
+		// The resource is already up to date, but we still need to update the status
+		// to reflect the actual state from the backend.
+		status := &krmv1beta1.OrgPolicyCustomConstraintStatus{}
+		status.ObservedState = OrgPolicyCustomConstraintObservedState_FromProto(mapCtx, a.actual)
+		if mapCtx.Err() != nil {
+			return mapCtx.Err()
+		}
+		status.ExternalRef = direct.LazyPtr(a.id.String())
+		return updateOp.UpdateStatus(ctx, status, nil)
+	}
+
 	req := &orgpolicypb.UpdateCustomConstraintRequest{
 		CustomConstraint: desiredPb,
 	}
@@ -182,6 +196,13 @@ func (a *CustomConstraintAdapter) Update(ctx context.Context, updateOp *directba
 		return mapCtx.Err()
 	}
 	return updateOp.UpdateStatus(ctx, status, nil)
+}
+
+// customConstraintEqual compares the live and desired constraints, ignoring output-only fields.
+func customConstraintEqual(actual, desired *orgpolicypb.CustomConstraint) bool {
+	actualCopy := proto.Clone(actual).(*orgpolicypb.CustomConstraint)
+	actualCopy.UpdateTime = nil
+	return proto.Equal(actualCopy, desired)
 }
 
 // Export maps the GCP object to a Config Connector resource `spec`.
