@@ -97,6 +97,12 @@
 - **Solution**: Added `APIHubStyleGuide:StyleGuide` to `generate-types` and `generate-identity` in `apis/apihub/generate.sh`. Ran `generate.sh` to scaffold types, IdentityV2, reference, and CRD. Added `APIHubStyleGuide` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` using `WRITE_GOLDEN_OUTPUT=1`.
 - **Impact**: Clean initial scaffolding with open judgement queue items ready for Step 1b triage.
 
+### 2026-12-19 Greenfield Types and Identity Finalization for APIHubStyleGuide
+- **Context**: Triaged `judgement_queue.yaml` and finalized KRM types and identity for APIHubStyleGuide.
+- **Problem**: APIHubStyleGuide is a singleton child resource under `projects/{project}/locations/{location}/plugins/{plugin}/styleGuide`. The prepopulated scaffolding included `projectRef`, `location`, `resourceID`, and an unmodelled `pluginRef`. Furthermore, the proto `StyleGuide` message has no `OUTPUT_ONLY` fields, generating an empty `ObservedState` warning in `judgement_queue.yaml`.
+- **Solution**: Modeled parent as required immutable `spec.parentRef` (`*APIHubPluginRef`), and removed `projectRef`, `location`, and singleton `resourceID`. Resolved all 5 entries for `APIHubStyleGuide` in `apis/apihub/judgement_queue.yaml`. Kept `ObservedState` commented out in `apihubstyleguide_types.go` because the proto has no output-only fields. Re-ran `apis/apihub/generate.sh` to regenerate deterministic identity (`apihubstyleguide_identity.generated.go`), deepcopy, and CRDs. Updated `alpha-missingfields.txt`.
+- **Impact**: Clean single-parent hierarchy conforming to `IdentityV2`, `refs.Ref`, and `go/kcc-oneparent`. All apichecks, unit tests, and gcpurls tests pass.
+
 
 
 
