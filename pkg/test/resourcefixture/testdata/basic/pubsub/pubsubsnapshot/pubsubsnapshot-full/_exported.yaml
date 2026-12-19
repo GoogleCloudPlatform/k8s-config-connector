@@ -3,11 +3,13 @@ kind: PubSubSnapshot
 metadata:
   labels:
     cnrm-test: "true"
+    key: new-value
     managed-by-cnrm: "true"
   name: pubsubsnapshot-full-${uniqueId}
 spec:
   labels:
     cnrm-test: "true"
+    key: new-value
     managed-by-cnrm: "true"
   projectRef:
     external: ${projectId}
