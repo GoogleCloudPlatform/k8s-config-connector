@@ -196,6 +196,17 @@ func (a *dataprocClusterAdapter) Update(ctx context.Context, updateOp *directbas
 	cluster.ProjectId = a.id.Project
 
 	cluster.Labels = label.GCPLabels(a.desired)
+	// Preserve system labels (goog- or go-)
+	if a.actual.Labels != nil {
+		if cluster.Labels == nil {
+			cluster.Labels = make(map[string]string)
+		}
+		for k, v := range a.actual.Labels {
+			if strings.HasPrefix(k, "goog-") || strings.HasPrefix(k, "go-") {
+				cluster.Labels[k] = v
+			}
+		}
+	}
 
 	// Populate defaults to avoid false drift
 	if cluster.Config == nil {
@@ -206,6 +217,9 @@ func (a *dataprocClusterAdapter) Update(ctx context.Context, updateOp *directbas
 		}
 		if cluster.Config.TempBucket == "" {
 			cluster.Config.TempBucket = a.actual.Config.TempBucket
+		}
+		if cluster.Config.EncryptionConfig == nil {
+			cluster.Config.EncryptionConfig = a.actual.Config.EncryptionConfig
 		}
 		if cluster.Config.GceClusterConfig == nil {
 			cluster.Config.GceClusterConfig = a.actual.Config.GceClusterConfig
@@ -221,6 +235,28 @@ func (a *dataprocClusterAdapter) Update(ctx context.Context, updateOp *directbas
 			}
 			if cluster.Config.GceClusterConfig.ShieldedInstanceConfig == nil {
 				cluster.Config.GceClusterConfig.ShieldedInstanceConfig = a.actual.Config.GceClusterConfig.ShieldedInstanceConfig
+			} else if a.actual.Config.GceClusterConfig != nil && a.actual.Config.GceClusterConfig.ShieldedInstanceConfig != nil {
+				if cluster.Config.GceClusterConfig.ShieldedInstanceConfig.EnableSecureBoot == nil {
+					cluster.Config.GceClusterConfig.ShieldedInstanceConfig.EnableSecureBoot = a.actual.Config.GceClusterConfig.ShieldedInstanceConfig.EnableSecureBoot
+				}
+				if cluster.Config.GceClusterConfig.ShieldedInstanceConfig.EnableVtpm == nil {
+					cluster.Config.GceClusterConfig.ShieldedInstanceConfig.EnableVtpm = a.actual.Config.GceClusterConfig.ShieldedInstanceConfig.EnableVtpm
+				}
+				if cluster.Config.GceClusterConfig.ShieldedInstanceConfig.EnableIntegrityMonitoring == nil {
+					cluster.Config.GceClusterConfig.ShieldedInstanceConfig.EnableIntegrityMonitoring = a.actual.Config.GceClusterConfig.ShieldedInstanceConfig.EnableIntegrityMonitoring
+				}
+			}
+			if cluster.Config.GceClusterConfig.ConfidentialInstanceConfig == nil && a.actual.Config.GceClusterConfig != nil {
+				cluster.Config.GceClusterConfig.ConfidentialInstanceConfig = a.actual.Config.GceClusterConfig.ConfidentialInstanceConfig
+			}
+			if cluster.Config.GceClusterConfig.ReservationAffinity == nil && a.actual.Config.GceClusterConfig != nil {
+				cluster.Config.GceClusterConfig.ReservationAffinity = a.actual.Config.GceClusterConfig.ReservationAffinity
+			}
+			if cluster.Config.GceClusterConfig.NodeGroupAffinity == nil && a.actual.Config.GceClusterConfig != nil {
+				cluster.Config.GceClusterConfig.NodeGroupAffinity = a.actual.Config.GceClusterConfig.NodeGroupAffinity
+			}
+			if cluster.Config.GceClusterConfig.Tags == nil && a.actual.Config.GceClusterConfig != nil {
+				cluster.Config.GceClusterConfig.Tags = a.actual.Config.GceClusterConfig.Tags
 			}
 			if cluster.Config.GceClusterConfig.InternalIpOnly == nil {
 				cluster.Config.GceClusterConfig.InternalIpOnly = a.actual.Config.GceClusterConfig.InternalIpOnly
@@ -272,8 +308,38 @@ func (a *dataprocClusterAdapter) Update(ctx context.Context, updateOp *directbas
 		// For SecurityConfig: only UserServiceAccountMapping is mutable
 		if cluster.Config.SecurityConfig == nil {
 			cluster.Config.SecurityConfig = a.actual.Config.SecurityConfig
-		} else if cluster.Config.SecurityConfig.IdentityConfig == nil {
-			cluster.Config.SecurityConfig.IdentityConfig = a.actual.Config.SecurityConfig.IdentityConfig
+		} else {
+			if cluster.Config.SecurityConfig.IdentityConfig == nil {
+				cluster.Config.SecurityConfig.IdentityConfig = a.actual.Config.SecurityConfig.IdentityConfig
+			}
+			if cluster.Config.SecurityConfig.KerberosConfig == nil {
+				cluster.Config.SecurityConfig.KerberosConfig = a.actual.Config.SecurityConfig.KerberosConfig
+			}
+		}
+
+		if cluster.Config.MetastoreConfig == nil {
+			cluster.Config.MetastoreConfig = a.actual.Config.MetastoreConfig
+		}
+
+		if a.desired.Spec.Config != nil && a.desired.Spec.Config.EndpointConfig != nil {
+			if cluster.Config.EndpointConfig == nil {
+				cluster.Config.EndpointConfig = a.actual.Config.EndpointConfig
+			}
+		} else {
+			cluster.Config.EndpointConfig = nil
+		}
+		if cluster.Config.DataprocMetricConfig == nil {
+			cluster.Config.DataprocMetricConfig = a.actual.Config.DataprocMetricConfig
+		}
+		if cluster.Config.LifecycleConfig == nil {
+			cluster.Config.LifecycleConfig = a.actual.Config.LifecycleConfig
+		} else if a.actual.Config.LifecycleConfig != nil {
+			if cluster.Config.LifecycleConfig.IdleDeleteTtl == nil {
+				cluster.Config.LifecycleConfig.IdleDeleteTtl = a.actual.Config.LifecycleConfig.IdleDeleteTtl
+			}
+			if cluster.Config.LifecycleConfig.Ttl == nil {
+				cluster.Config.LifecycleConfig.Ttl = a.actual.Config.LifecycleConfig.Ttl
+			}
 		}
 
 		var zoneUri string

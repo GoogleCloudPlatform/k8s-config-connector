@@ -153,23 +153,37 @@ func (s *clusterControllerServer) CreateCluster(ctx context.Context, req *pb.Cre
 		updated, err := mutateObject(ctx, s.storage, fqn, func(obj *pb.Cluster) error {
 			s.setStatus(obj, pb.ClusterStatus_RUNNING)
 
-			obj.Config.EndpointConfig = &pb.EndpointConfig{}
+			if obj.Config.EndpointConfig == nil {
+				obj.Config.EndpointConfig = &pb.EndpointConfig{}
+			}
 			if obj.Config.GceClusterConfig == nil {
 				obj.Config.GceClusterConfig = &pb.GceClusterConfig{}
 			}
 			if obj.Config.GceClusterConfig.InternalIpOnly == nil {
 				obj.Config.GceClusterConfig.InternalIpOnly = PtrTo(true)
 			}
-			obj.Config.GceClusterConfig.NetworkUri = "https://www.googleapis.com/compute/v1/projects/" + name.Project.ID + "/global/networks/default"
-			obj.Config.GceClusterConfig.ServiceAccountScopes = []string{"https://www.googleapis.com/auth/cloud-platform"}
-			obj.Config.MasterConfig.DiskConfig.BootDiskSizeGb = 1000
+			if obj.Config.GceClusterConfig.NetworkUri == "" && obj.Config.GceClusterConfig.SubnetworkUri == "" {
+				obj.Config.GceClusterConfig.NetworkUri = "https://www.googleapis.com/compute/v1/projects/" + name.Project.ID + "/global/networks/default"
+			}
+			if len(obj.Config.GceClusterConfig.ServiceAccountScopes) == 0 {
+				obj.Config.GceClusterConfig.ServiceAccountScopes = []string{"https://www.googleapis.com/auth/cloud-platform"}
+			}
+			if obj.Config.MasterConfig != nil && obj.Config.MasterConfig.DiskConfig != nil && obj.Config.MasterConfig.DiskConfig.BootDiskSizeGb == 0 {
+				obj.Config.MasterConfig.DiskConfig.BootDiskSizeGb = 1000
+			}
 
 			if obj.Config.GceClusterConfig.ShieldedInstanceConfig == nil {
 				obj.Config.GceClusterConfig.ShieldedInstanceConfig = &pb.ShieldedInstanceConfig{}
 			}
-			obj.Config.GceClusterConfig.ShieldedInstanceConfig.EnableIntegrityMonitoring = PtrTo(true)
-			obj.Config.GceClusterConfig.ShieldedInstanceConfig.EnableSecureBoot = PtrTo(true)
-			obj.Config.GceClusterConfig.ShieldedInstanceConfig.EnableVtpm = PtrTo(true)
+			if obj.Config.GceClusterConfig.ShieldedInstanceConfig.EnableIntegrityMonitoring == nil {
+				obj.Config.GceClusterConfig.ShieldedInstanceConfig.EnableIntegrityMonitoring = PtrTo(true)
+			}
+			if obj.Config.GceClusterConfig.ShieldedInstanceConfig.EnableSecureBoot == nil {
+				obj.Config.GceClusterConfig.ShieldedInstanceConfig.EnableSecureBoot = PtrTo(true)
+			}
+			if obj.Config.GceClusterConfig.ShieldedInstanceConfig.EnableVtpm == nil {
+				obj.Config.GceClusterConfig.ShieldedInstanceConfig.EnableVtpm = PtrTo(true)
+			}
 
 			if obj.Config.GceClusterConfig.ZoneUri == "" {
 				obj.Config.GceClusterConfig.ZoneUri = "https://www.googleapis.com/compute/v1/projects/" + name.Project.ID + "/zones/" + zone
@@ -425,6 +439,26 @@ func (s *clusterControllerServer) UpdateCluster(ctx context.Context, req *pb.Upd
 		case "labels":
 			updated.Labels = req.GetCluster().GetLabels()
 			s.populateLabels(updated, name)
+		case "config.lifecycle_config.idle_delete_ttl", "config.lifecycleConfig.idleDeleteTtl":
+			if updated.Config.LifecycleConfig == nil {
+				updated.Config.LifecycleConfig = &pb.LifecycleConfig{}
+			}
+			updated.Config.LifecycleConfig.IdleDeleteTtl = req.GetCluster().GetConfig().GetLifecycleConfig().GetIdleDeleteTtl()
+		case "config.lifecycle_config.auto_delete_ttl", "config.lifecycleConfig.autoDeleteTtl":
+			if updated.Config.LifecycleConfig == nil {
+				updated.Config.LifecycleConfig = &pb.LifecycleConfig{}
+			}
+			updated.Config.LifecycleConfig.Ttl = req.GetCluster().GetConfig().GetLifecycleConfig().GetTtl()
+		case "config.lifecycle_config.auto_delete_time", "config.lifecycleConfig.autoDeleteTime":
+			if updated.Config.LifecycleConfig == nil {
+				updated.Config.LifecycleConfig = &pb.LifecycleConfig{}
+			}
+			updated.Config.LifecycleConfig.Ttl = req.GetCluster().GetConfig().GetLifecycleConfig().GetTtl()
+		case "config.autoscaling_config.policy_uri", "config.autoscalingConfig.policyUri":
+			if updated.Config.AutoscalingConfig == nil {
+				updated.Config.AutoscalingConfig = &pb.AutoscalingConfig{}
+			}
+			updated.Config.AutoscalingConfig.PolicyUri = req.GetCluster().GetConfig().GetAutoscalingConfig().GetPolicyUri()
 		default:
 			return nil, fmt.Errorf("updateMask %q not supported by mockgcp", field)
 		}
