@@ -58,6 +58,9 @@ func (s *tablesServer) PatchTable(ctx context.Context, req *pb.PatchTableRequest
 	updated.FriendlyName = req.GetTable().FriendlyName
 	updated.Description = req.GetTable().Description
 	updated.Schema = req.GetTable().Schema
+	if req.GetTable().GetExternalDataConfiguration() != nil {
+		updated.ExternalDataConfiguration = req.GetTable().ExternalDataConfiguration
+	}
 	if updated.GetExternalDataConfiguration() != nil {
 		updated.RequirePartitionFilter = PtrTo(req.GetTable().GetRequirePartitionFilter())
 	}
@@ -231,7 +234,9 @@ func (s *tablesServer) InsertTable(ctx context.Context, req *pb.InsertTableReque
 		}
 
 		if obj.Schema == nil {
-			if obj.GetExternalDataConfiguration().GetAutodetect() {
+			if obj.GetExternalDataConfiguration().GetSourceFormat() == "BIGTABLE" {
+				obj.Schema = buildBigtableTableSchema(obj.GetExternalDataConfiguration().GetBigtableOptions())
+			} else if obj.GetExternalDataConfiguration().GetAutodetect() {
 				obj.Schema = &pb.TableSchema{}
 				sourceURI := ""
 				if len(obj.GetExternalDataConfiguration().SourceUris) == 1 {
@@ -582,4 +587,125 @@ func validateEncryptionTransition(existing, desired *pb.Table) error {
 		return status.Errorf(codes.InvalidArgument, "Changing from Default to Cloud KMS encryption key and back must be done via table.copy job. https://cloud.google.com/bigquery/docs/customer-managed-encryption#change_to_kms")
 	}
 	return nil
+}
+
+func buildBigtableTableSchema(opts *pb.BigtableOptions) *pb.TableSchema {
+	rowkeyType := "BYTES"
+	if opts.GetReadRowkeyAsString() {
+		rowkeyType = "STRING"
+	}
+	fields := []*pb.TableFieldSchema{
+		{
+			Mode: PtrTo("NULLABLE"),
+			Name: PtrTo("rowkey"),
+			Type: PtrTo(rowkeyType),
+		},
+	}
+
+	for _, cf := range opts.GetColumnFamilies() {
+		if opts.GetOutputColumnFamiliesAsJson() {
+			fields = append(fields, &pb.TableFieldSchema{
+				Mode: PtrTo("NULLABLE"),
+				Name: PtrTo(cf.GetFamilyId()),
+				Type: PtrTo("JSON"),
+			})
+			continue
+		}
+
+		cfType := cf.GetType()
+		if cfType == "" {
+			cfType = "BYTES"
+		}
+		cfCellMode := "REPEATED"
+		if cf.GetOnlyReadLatest() {
+			cfCellMode = "NULLABLE"
+		}
+
+		familyFields := []*pb.TableFieldSchema{
+			{
+				Mode: PtrTo("REPEATED"),
+				Name: PtrTo("column"),
+				Type: PtrTo("RECORD"),
+				Fields: []*pb.TableFieldSchema{
+					{
+						Mode: PtrTo("NULLABLE"),
+						Name: PtrTo("name"),
+						Type: PtrTo("STRING"),
+					},
+					{
+						Mode: PtrTo(cfCellMode),
+						Name: PtrTo("cell"),
+						Type: PtrTo("RECORD"),
+						Fields: []*pb.TableFieldSchema{
+							{
+								Mode: PtrTo("NULLABLE"),
+								Name: PtrTo("timestamp"),
+								Type: PtrTo("TIMESTAMP"),
+							},
+							{
+								Mode: PtrTo("NULLABLE"),
+								Name: PtrTo("value"),
+								Type: PtrTo(cfType),
+							},
+						},
+					},
+				},
+			},
+		}
+
+		for _, col := range cf.GetColumns() {
+			colName := col.GetFieldName()
+			if colName == "" {
+				colName = col.GetQualifierString()
+			}
+			if colName == "" {
+				colName = string(col.GetQualifierEncoded())
+			}
+			colType := col.GetType()
+			if colType == "" {
+				colType = cfType
+			}
+			colOnlyReadLatest := cf.GetOnlyReadLatest()
+			if col.OnlyReadLatest != nil {
+				colOnlyReadLatest = col.GetOnlyReadLatest()
+			}
+			colCellMode := "REPEATED"
+			if colOnlyReadLatest {
+				colCellMode = "NULLABLE"
+			}
+			familyFields = append(familyFields, &pb.TableFieldSchema{
+				Mode: PtrTo("NULLABLE"),
+				Name: PtrTo(colName),
+				Type: PtrTo("RECORD"),
+				Fields: []*pb.TableFieldSchema{
+					{
+						Mode: PtrTo(colCellMode),
+						Name: PtrTo("cell"),
+						Type: PtrTo("RECORD"),
+						Fields: []*pb.TableFieldSchema{
+							{
+								Mode: PtrTo("NULLABLE"),
+								Name: PtrTo("timestamp"),
+								Type: PtrTo("TIMESTAMP"),
+							},
+							{
+								Mode: PtrTo("NULLABLE"),
+								Name: PtrTo("value"),
+								Type: PtrTo(colType),
+							},
+						},
+					},
+				},
+			})
+		}
+
+		fields = append(fields, &pb.TableFieldSchema{
+			Mode:   PtrTo("NULLABLE"),
+			Name:   PtrTo(cf.GetFamilyId()),
+			Type:   PtrTo("RECORD"),
+			Fields: familyFields,
+		})
+	}
+
+	return &pb.TableSchema{Fields: fields}
 }
