@@ -104,6 +104,7 @@ func (s *NotificationChannelService) CreateNotificationChannel(ctx context.Conte
 	})
 	obj.Name = fqn
 	obj.Enabled = wrapperspb.Bool(true)
+	maskSensitiveLabels(obj)
 
 	if err := s.storage.Create(ctx, fqn, obj); err != nil {
 		return nil, err
@@ -112,7 +113,20 @@ func (s *NotificationChannelService) CreateNotificationChannel(ctx context.Conte
 	return obj, nil
 }
 
+func maskSensitiveLabels(obj *pb.NotificationChannel) {
+	if obj.Labels == nil {
+		return
+	}
+	for _, k := range []string{"password", "auth_token", "service_key"} {
+		if _, ok := obj.Labels[k]; ok {
+			obj.Labels[k] = "*********"
+		}
+	}
+}
+
 func (s *NotificationChannelService) UpdateNotificationChannel(ctx context.Context, req *pb.UpdateNotificationChannelRequest) (*pb.NotificationChannel, error) {
+	now := time.Now()
+
 	name, err := s.parseNotificationChannelName(req.GetNotificationChannel().GetName())
 	if err != nil {
 		return nil, err
@@ -151,6 +165,11 @@ func (s *NotificationChannelService) UpdateNotificationChannel(ctx context.Conte
 			return nil, status.Errorf(codes.InvalidArgument, "update_mask path %q not supported by mock (full update_mask=%v)", path, req.GetUpdateMask())
 		}
 	}
+
+	updated.MutationRecords = append(updated.MutationRecords, &pb.MutationRecord{
+		MutateTime: timestamppb.New(now),
+	})
+	maskSensitiveLabels(updated)
 
 	if err := s.storage.Update(ctx, fqn, updated); err != nil {
 		return nil, err
