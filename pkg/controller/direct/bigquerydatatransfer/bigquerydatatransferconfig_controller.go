@@ -59,7 +59,7 @@ type model struct {
 
 func (m *model) client(ctx context.Context, projectID string) (*gcp.Client, error) {
 	var opts []option.ClientOption
-	opts, err := m.config.RESTClientOptions(config.WithDefaultQuotaProject(projectID))
+	opts, err := m.config.RESTClientOptions(config.WithResourceProject(projectID))
 	if err != nil {
 		return nil, err
 	}
