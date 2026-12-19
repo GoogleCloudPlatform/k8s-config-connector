@@ -47,11 +47,55 @@ func (r *WorkforcePoolProvider) validate() error {
 			return err
 		}
 	}
+	if !dcl.IsEmptyValueIndirect(r.ExtraAttributesOAuth2Client) {
+		if err := r.ExtraAttributesOAuth2Client.validate(); err != nil {
+			return err
+		}
+	}
 	if !dcl.IsEmptyValueIndirect(r.Oidc) {
 		if err := r.Oidc.validate(); err != nil {
 			return err
 		}
 	}
+	return nil
+}
+func (r *WorkforcePoolProviderExtraAttributesOAuth2Client) validate() error {
+	if err := dcl.Required(r, "attributesType"); err != nil {
+		return err
+	}
+	if err := dcl.Required(r, "clientId"); err != nil {
+		return err
+	}
+	if err := dcl.Required(r, "clientSecret"); err != nil {
+		return err
+	}
+	if err := dcl.Required(r, "issuerUri"); err != nil {
+		return err
+	}
+	if !dcl.IsEmptyValueIndirect(r.ClientSecret) {
+		if err := r.ClientSecret.validate(); err != nil {
+			return err
+		}
+	}
+	if !dcl.IsEmptyValueIndirect(r.QueryParameters) {
+		if err := r.QueryParameters.validate(); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+func (r *WorkforcePoolProviderExtraAttributesOAuth2ClientClientSecret) validate() error {
+	if !dcl.IsEmptyValueIndirect(r.Value) {
+		if err := r.Value.validate(); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+func (r *WorkforcePoolProviderExtraAttributesOAuth2ClientClientSecretValue) validate() error {
+	return nil
+}
+func (r *WorkforcePoolProviderExtraAttributesOAuth2ClientQueryParameters) validate() error {
 	return nil
 }
 func (r *WorkforcePoolProviderSaml) validate() error {
@@ -181,6 +225,11 @@ func newUpdateWorkforcePoolProviderUpdateWorkforcePoolProviderRequest(ctx contex
 		return nil, fmt.Errorf("error expanding Saml into saml: %w", err)
 	} else if !dcl.IsEmptyValueIndirect(v) {
 		req["saml"] = v
+	}
+	if v, err := expandWorkforcePoolProviderExtraAttributesOAuth2Client(c, f.ExtraAttributesOAuth2Client, res); err != nil {
+		return nil, fmt.Errorf("error expanding ExtraAttributesOAuth2Client into extraAttributesOauth2Client: %w", err)
+	} else if !dcl.IsEmptyValueIndirect(v) {
+		req["extraAttributesOauth2Client"] = v
 	}
 	if v, err := expandWorkforcePoolProviderOidc(c, f.Oidc, res); err != nil {
 		return nil, fmt.Errorf("error expanding Oidc into oidc: %w", err)
@@ -543,6 +592,7 @@ func canonicalizeWorkforcePoolProviderDesiredState(rawDesired, rawInitial *Workf
 	} else {
 		canonicalDesired.AttributeCondition = rawDesired.AttributeCondition
 	}
+	canonicalDesired.ExtraAttributesOAuth2Client = canonicalizeWorkforcePoolProviderExtraAttributesOAuth2Client(rawDesired.ExtraAttributesOAuth2Client, rawInitial.ExtraAttributesOAuth2Client, opts...)
 	canonicalDesired.Saml = canonicalizeWorkforcePoolProviderSaml(rawDesired.Saml, rawInitial.Saml, opts...)
 	canonicalDesired.Oidc = canonicalizeWorkforcePoolProviderOidc(rawDesired.Oidc, rawInitial.Oidc, opts...)
 	if dcl.NameToSelfLink(rawDesired.Location, rawInitial.Location) {
@@ -631,6 +681,11 @@ func canonicalizeWorkforcePoolProviderNewState(c *Client, rawNew, rawDesired *Wo
 		rawNew.Saml = canonicalizeNewWorkforcePoolProviderSaml(c, rawDesired.Saml, rawNew.Saml)
 	}
 
+	if dcl.IsEmptyValueIndirect(rawNew.ExtraAttributesOAuth2Client) && dcl.IsEmptyValueIndirect(rawDesired.ExtraAttributesOAuth2Client) {
+		rawNew.ExtraAttributesOAuth2Client = rawDesired.ExtraAttributesOAuth2Client
+	} else {
+		rawNew.ExtraAttributesOAuth2Client = canonicalizeNewWorkforcePoolProviderExtraAttributesOAuth2Client(c, rawDesired.ExtraAttributesOAuth2Client, rawNew.ExtraAttributesOAuth2Client)
+	}
 	if dcl.IsEmptyValueIndirect(rawNew.Oidc) && dcl.IsEmptyValueIndirect(rawDesired.Oidc) {
 		rawNew.Oidc = rawDesired.Oidc
 	} else {
@@ -642,6 +697,189 @@ func canonicalizeWorkforcePoolProviderNewState(c *Client, rawNew, rawDesired *Wo
 	rawNew.WorkforcePool = rawDesired.WorkforcePool
 
 	return rawNew, nil
+}
+
+func canonicalizeWorkforcePoolProviderExtraAttributesOAuth2Client(des, initial *WorkforcePoolProviderExtraAttributesOAuth2Client, opts ...dcl.ApplyOption) *WorkforcePoolProviderExtraAttributesOAuth2Client {
+	if des == nil {
+		return initial
+	}
+	if des.empty {
+		return des
+	}
+
+	if initial == nil {
+		return des
+	}
+
+	cDes := &WorkforcePoolProviderExtraAttributesOAuth2Client{}
+
+	if dcl.IsZeroValue(des.AttributesType) {
+		des.AttributesType = initial.AttributesType
+	} else {
+		cDes.AttributesType = des.AttributesType
+	}
+	if dcl.StringCanonicalize(des.ClientId, initial.ClientId) || dcl.IsZeroValue(des.ClientId) {
+		cDes.ClientId = initial.ClientId
+	} else {
+		cDes.ClientId = des.ClientId
+	}
+	cDes.ClientSecret = canonicalizeWorkforcePoolProviderExtraAttributesOAuth2ClientClientSecret(des.ClientSecret, initial.ClientSecret, opts...)
+	if dcl.StringCanonicalize(des.IssuerUri, initial.IssuerUri) || dcl.IsZeroValue(des.IssuerUri) {
+		cDes.IssuerUri = initial.IssuerUri
+	} else {
+		cDes.IssuerUri = des.IssuerUri
+	}
+	cDes.QueryParameters = canonicalizeWorkforcePoolProviderExtraAttributesOAuth2ClientQueryParameters(des.QueryParameters, initial.QueryParameters, opts...)
+
+	return cDes
+}
+
+func canonicalizeNewWorkforcePoolProviderExtraAttributesOAuth2Client(c *Client, des, nw *WorkforcePoolProviderExtraAttributesOAuth2Client) *WorkforcePoolProviderExtraAttributesOAuth2Client {
+	if des == nil {
+		return nw
+	}
+
+	if nw == nil {
+		if dcl.IsEmptyValueIndirect(des) {
+			c.Config.Logger.Info("Found explicitly empty value for WorkforcePoolProviderExtraAttributesOAuth2Client while comparing non-nil desired to nil actual.  Returning desired object.")
+			return des
+		}
+		return nil
+	}
+
+	if dcl.StringCanonicalize(des.ClientId, nw.ClientId) {
+		nw.ClientId = des.ClientId
+	}
+	nw.ClientSecret = canonicalizeNewWorkforcePoolProviderExtraAttributesOAuth2ClientClientSecret(c, des.ClientSecret, nw.ClientSecret)
+	if dcl.StringCanonicalize(des.IssuerUri, nw.IssuerUri) {
+		nw.IssuerUri = des.IssuerUri
+	}
+	nw.QueryParameters = canonicalizeNewWorkforcePoolProviderExtraAttributesOAuth2ClientQueryParameters(c, des.QueryParameters, nw.QueryParameters)
+
+	return nw
+}
+
+func canonicalizeWorkforcePoolProviderExtraAttributesOAuth2ClientClientSecret(des, initial *WorkforcePoolProviderExtraAttributesOAuth2ClientClientSecret, opts ...dcl.ApplyOption) *WorkforcePoolProviderExtraAttributesOAuth2ClientClientSecret {
+	if des == nil {
+		return initial
+	}
+	if des.empty {
+		return des
+	}
+
+	if initial == nil {
+		return des
+	}
+
+	cDes := &WorkforcePoolProviderExtraAttributesOAuth2ClientClientSecret{}
+	cDes.Value = canonicalizeWorkforcePoolProviderExtraAttributesOAuth2ClientClientSecretValue(des.Value, initial.Value, opts...)
+
+	return cDes
+}
+
+func canonicalizeNewWorkforcePoolProviderExtraAttributesOAuth2ClientClientSecret(c *Client, des, nw *WorkforcePoolProviderExtraAttributesOAuth2ClientClientSecret) *WorkforcePoolProviderExtraAttributesOAuth2ClientClientSecret {
+	if des == nil {
+		return nw
+	}
+
+	if nw == nil {
+		if dcl.IsEmptyValueIndirect(des) {
+			c.Config.Logger.Info("Found explicitly empty value for WorkforcePoolProviderExtraAttributesOAuth2ClientClientSecret while comparing non-nil desired to nil actual.  Returning desired object.")
+			return des
+		}
+		return nil
+	}
+
+	nw.Value = canonicalizeNewWorkforcePoolProviderExtraAttributesOAuth2ClientClientSecretValue(c, des.Value, nw.Value)
+
+	return nw
+}
+
+func canonicalizeWorkforcePoolProviderExtraAttributesOAuth2ClientClientSecretValue(des, initial *WorkforcePoolProviderExtraAttributesOAuth2ClientClientSecretValue, opts ...dcl.ApplyOption) *WorkforcePoolProviderExtraAttributesOAuth2ClientClientSecretValue {
+	if des == nil {
+		return initial
+	}
+	if des.empty {
+		return des
+	}
+
+	if initial == nil {
+		return des
+	}
+
+	cDes := &WorkforcePoolProviderExtraAttributesOAuth2ClientClientSecretValue{}
+
+	if dcl.StringCanonicalize(des.PlainText, initial.PlainText) || dcl.IsZeroValue(des.PlainText) {
+		cDes.PlainText = initial.PlainText
+	} else {
+		cDes.PlainText = des.PlainText
+	}
+
+	return cDes
+}
+
+func canonicalizeNewWorkforcePoolProviderExtraAttributesOAuth2ClientClientSecretValue(c *Client, des, nw *WorkforcePoolProviderExtraAttributesOAuth2ClientClientSecretValue) *WorkforcePoolProviderExtraAttributesOAuth2ClientClientSecretValue {
+	if des == nil {
+		return nw
+	}
+
+	if nw == nil {
+		if dcl.IsEmptyValueIndirect(des) {
+			c.Config.Logger.Info("Found explicitly empty value for WorkforcePoolProviderExtraAttributesOAuth2ClientClientSecretValue while comparing non-nil desired to nil actual.  Returning desired object.")
+			return des
+		}
+		return nil
+	}
+
+	nw.PlainText = des.PlainText
+	if dcl.StringCanonicalize(des.Thumbprint, nw.Thumbprint) {
+		nw.Thumbprint = des.Thumbprint
+	}
+
+	return nw
+}
+
+func canonicalizeWorkforcePoolProviderExtraAttributesOAuth2ClientQueryParameters(des, initial *WorkforcePoolProviderExtraAttributesOAuth2ClientQueryParameters, opts ...dcl.ApplyOption) *WorkforcePoolProviderExtraAttributesOAuth2ClientQueryParameters {
+	if des == nil {
+		return initial
+	}
+	if des.empty {
+		return des
+	}
+
+	if initial == nil {
+		return des
+	}
+
+	cDes := &WorkforcePoolProviderExtraAttributesOAuth2ClientQueryParameters{}
+
+	if dcl.StringCanonicalize(des.Filter, initial.Filter) || dcl.IsZeroValue(des.Filter) {
+		cDes.Filter = initial.Filter
+	} else {
+		cDes.Filter = des.Filter
+	}
+
+	return cDes
+}
+
+func canonicalizeNewWorkforcePoolProviderExtraAttributesOAuth2ClientQueryParameters(c *Client, des, nw *WorkforcePoolProviderExtraAttributesOAuth2ClientQueryParameters) *WorkforcePoolProviderExtraAttributesOAuth2ClientQueryParameters {
+	if des == nil {
+		return nw
+	}
+
+	if nw == nil {
+		if dcl.IsEmptyValueIndirect(des) {
+			c.Config.Logger.Info("Found explicitly empty value for WorkforcePoolProviderExtraAttributesOAuth2ClientQueryParameters while comparing non-nil desired to nil actual.  Returning desired object.")
+			return des
+		}
+		return nil
+	}
+
+	if dcl.StringCanonicalize(des.Filter, nw.Filter) {
+		nw.Filter = des.Filter
+	}
+
+	return nw
 }
 
 func canonicalizeWorkforcePoolProviderSaml(des, initial *WorkforcePoolProviderSaml, opts ...dcl.ApplyOption) *WorkforcePoolProviderSaml {
@@ -1335,6 +1573,13 @@ func diffWorkforcePoolProvider(c *Client, desired, actual *WorkforcePoolProvider
 		newDiffs = append(newDiffs, ds...)
 	}
 
+	if ds, err := dcl.Diff(desired.ExtraAttributesOAuth2Client, actual.ExtraAttributesOAuth2Client, dcl.DiffInfo{ObjectFunction: compareWorkforcePoolProviderExtraAttributesOAuth2ClientNewStyle, EmptyObject: EmptyWorkforcePoolProviderExtraAttributesOAuth2Client, OperationSelector: dcl.TriggersOperation("updateWorkforcePoolProviderUpdateWorkforcePoolProviderOperation")}, fn.AddNest("ExtraAttributesOauth2Client")); len(ds) != 0 || err != nil {
+		if err != nil {
+			return nil, err
+		}
+		newDiffs = append(newDiffs, ds...)
+	}
+
 	if ds, err := dcl.Diff(desired.Oidc, actual.Oidc, dcl.DiffInfo{ObjectFunction: compareWorkforcePoolProviderOidcNewStyle, EmptyObject: EmptyWorkforcePoolProviderOidc, OperationSelector: dcl.TriggersOperation("updateWorkforcePoolProviderUpdateWorkforcePoolProviderOperation")}, fn.AddNest("Oidc")); len(ds) != 0 || err != nil {
 		if err != nil {
 			return nil, err
@@ -1361,6 +1606,158 @@ func diffWorkforcePoolProvider(c *Client, desired, actual *WorkforcePoolProvider
 	}
 	return newDiffs, nil
 }
+func compareWorkforcePoolProviderExtraAttributesOAuth2ClientNewStyle(d, a interface{}, fn dcl.FieldName) ([]*dcl.FieldDiff, error) {
+	var diffs []*dcl.FieldDiff
+
+	desired, ok := d.(*WorkforcePoolProviderExtraAttributesOAuth2Client)
+	if !ok {
+		desiredNotPointer, ok := d.(WorkforcePoolProviderExtraAttributesOAuth2Client)
+		if !ok {
+			return nil, fmt.Errorf("obj %v is not a WorkforcePoolProviderExtraAttributesOAuth2Client or *WorkforcePoolProviderExtraAttributesOAuth2Client", d)
+		}
+		desired = &desiredNotPointer
+	}
+	actual, ok := a.(*WorkforcePoolProviderExtraAttributesOAuth2Client)
+	if !ok {
+		actualNotPointer, ok := a.(WorkforcePoolProviderExtraAttributesOAuth2Client)
+		if !ok {
+			return nil, fmt.Errorf("obj %v is not a WorkforcePoolProviderExtraAttributesOAuth2Client", a)
+		}
+		actual = &actualNotPointer
+	}
+
+	if ds, err := dcl.Diff(desired.AttributesType, actual.AttributesType, dcl.DiffInfo{Type: "EnumType", OperationSelector: dcl.TriggersOperation("updateWorkforcePoolProviderUpdateWorkforcePoolProviderOperation")}, fn.AddNest("AttributesType")); len(ds) != 0 || err != nil {
+		if err != nil {
+			return nil, err
+		}
+		diffs = append(diffs, ds...)
+	}
+
+	if ds, err := dcl.Diff(desired.ClientId, actual.ClientId, dcl.DiffInfo{OperationSelector: dcl.TriggersOperation("updateWorkforcePoolProviderUpdateWorkforcePoolProviderOperation")}, fn.AddNest("ClientId")); len(ds) != 0 || err != nil {
+		if err != nil {
+			return nil, err
+		}
+		diffs = append(diffs, ds...)
+	}
+
+	if ds, err := dcl.Diff(desired.ClientSecret, actual.ClientSecret, dcl.DiffInfo{ObjectFunction: compareWorkforcePoolProviderExtraAttributesOAuth2ClientClientSecretNewStyle, EmptyObject: EmptyWorkforcePoolProviderExtraAttributesOAuth2ClientClientSecret, OperationSelector: dcl.TriggersOperation("updateWorkforcePoolProviderUpdateWorkforcePoolProviderOperation")}, fn.AddNest("ClientSecret")); len(ds) != 0 || err != nil {
+		if err != nil {
+			return nil, err
+		}
+		diffs = append(diffs, ds...)
+	}
+
+	if ds, err := dcl.Diff(desired.IssuerUri, actual.IssuerUri, dcl.DiffInfo{OperationSelector: dcl.TriggersOperation("updateWorkforcePoolProviderUpdateWorkforcePoolProviderOperation")}, fn.AddNest("IssuerUri")); len(ds) != 0 || err != nil {
+		if err != nil {
+			return nil, err
+		}
+		diffs = append(diffs, ds...)
+	}
+
+	if ds, err := dcl.Diff(desired.QueryParameters, actual.QueryParameters, dcl.DiffInfo{ObjectFunction: compareWorkforcePoolProviderExtraAttributesOAuth2ClientQueryParametersNewStyle, EmptyObject: EmptyWorkforcePoolProviderExtraAttributesOAuth2ClientQueryParameters, OperationSelector: dcl.TriggersOperation("updateWorkforcePoolProviderUpdateWorkforcePoolProviderOperation")}, fn.AddNest("QueryParameters")); len(ds) != 0 || err != nil {
+		if err != nil {
+			return nil, err
+		}
+		diffs = append(diffs, ds...)
+	}
+
+	return diffs, nil
+}
+
+func compareWorkforcePoolProviderExtraAttributesOAuth2ClientClientSecretNewStyle(d, a interface{}, fn dcl.FieldName) ([]*dcl.FieldDiff, error) {
+	var diffs []*dcl.FieldDiff
+
+	desired, ok := d.(*WorkforcePoolProviderExtraAttributesOAuth2ClientClientSecret)
+	if !ok {
+		desiredNotPointer, ok := d.(WorkforcePoolProviderExtraAttributesOAuth2ClientClientSecret)
+		if !ok {
+			return nil, fmt.Errorf("obj %v is not a WorkforcePoolProviderExtraAttributesOAuth2ClientClientSecret or *WorkforcePoolProviderExtraAttributesOAuth2ClientClientSecret", d)
+		}
+		desired = &desiredNotPointer
+	}
+	actual, ok := a.(*WorkforcePoolProviderExtraAttributesOAuth2ClientClientSecret)
+	if !ok {
+		actualNotPointer, ok := a.(WorkforcePoolProviderExtraAttributesOAuth2ClientClientSecret)
+		if !ok {
+			return nil, fmt.Errorf("obj %v is not a WorkforcePoolProviderExtraAttributesOAuth2ClientClientSecret", a)
+		}
+		actual = &actualNotPointer
+	}
+
+	if ds, err := dcl.Diff(desired.Value, actual.Value, dcl.DiffInfo{ObjectFunction: compareWorkforcePoolProviderExtraAttributesOAuth2ClientClientSecretValueNewStyle, EmptyObject: EmptyWorkforcePoolProviderExtraAttributesOAuth2ClientClientSecretValue, OperationSelector: dcl.TriggersOperation("updateWorkforcePoolProviderUpdateWorkforcePoolProviderOperation")}, fn.AddNest("Value")); len(ds) != 0 || err != nil {
+		if err != nil {
+			return nil, err
+		}
+		diffs = append(diffs, ds...)
+	}
+	return diffs, nil
+}
+
+func compareWorkforcePoolProviderExtraAttributesOAuth2ClientClientSecretValueNewStyle(d, a interface{}, fn dcl.FieldName) ([]*dcl.FieldDiff, error) {
+	var diffs []*dcl.FieldDiff
+
+	desired, ok := d.(*WorkforcePoolProviderExtraAttributesOAuth2ClientClientSecretValue)
+	if !ok {
+		desiredNotPointer, ok := d.(WorkforcePoolProviderExtraAttributesOAuth2ClientClientSecretValue)
+		if !ok {
+			return nil, fmt.Errorf("obj %v is not a WorkforcePoolProviderExtraAttributesOAuth2ClientClientSecretValue or *WorkforcePoolProviderExtraAttributesOAuth2ClientClientSecretValue", d)
+		}
+		desired = &desiredNotPointer
+	}
+	actual, ok := a.(*WorkforcePoolProviderExtraAttributesOAuth2ClientClientSecretValue)
+	if !ok {
+		actualNotPointer, ok := a.(WorkforcePoolProviderExtraAttributesOAuth2ClientClientSecretValue)
+		if !ok {
+			return nil, fmt.Errorf("obj %v is not a WorkforcePoolProviderExtraAttributesOAuth2ClientClientSecretValue", a)
+		}
+		actual = &actualNotPointer
+	}
+
+	if ds, err := dcl.Diff(desired.PlainText, actual.PlainText, dcl.DiffInfo{OperationSelector: dcl.TriggersOperation("updateWorkforcePoolProviderUpdateWorkforcePoolProviderOperation")}, fn.AddNest("PlainText")); len(ds) != 0 || err != nil {
+		if err != nil {
+			return nil, err
+		}
+		diffs = append(diffs, ds...)
+	}
+
+	if ds, err := dcl.Diff(desired.Thumbprint, actual.Thumbprint, dcl.DiffInfo{OutputOnly: true, OperationSelector: dcl.RequiresRecreate()}, fn.AddNest("Thumbprint")); len(ds) != 0 || err != nil {
+		if err != nil {
+			return nil, err
+		}
+		diffs = append(diffs, ds...)
+	}
+	return diffs, nil
+}
+
+func compareWorkforcePoolProviderExtraAttributesOAuth2ClientQueryParametersNewStyle(d, a interface{}, fn dcl.FieldName) ([]*dcl.FieldDiff, error) {
+	var diffs []*dcl.FieldDiff
+
+	desired, ok := d.(*WorkforcePoolProviderExtraAttributesOAuth2ClientQueryParameters)
+	if !ok {
+		desiredNotPointer, ok := d.(WorkforcePoolProviderExtraAttributesOAuth2ClientQueryParameters)
+		if !ok {
+			return nil, fmt.Errorf("obj %v is not a WorkforcePoolProviderExtraAttributesOAuth2ClientQueryParameters or *WorkforcePoolProviderExtraAttributesOAuth2ClientQueryParameters", d)
+		}
+		desired = &desiredNotPointer
+	}
+	actual, ok := a.(*WorkforcePoolProviderExtraAttributesOAuth2ClientQueryParameters)
+	if !ok {
+		actualNotPointer, ok := a.(WorkforcePoolProviderExtraAttributesOAuth2ClientQueryParameters)
+		if !ok {
+			return nil, fmt.Errorf("obj %v is not a WorkforcePoolProviderExtraAttributesOAuth2ClientQueryParameters", a)
+		}
+		actual = &actualNotPointer
+	}
+
+	if ds, err := dcl.Diff(desired.Filter, actual.Filter, dcl.DiffInfo{OperationSelector: dcl.TriggersOperation("updateWorkforcePoolProviderUpdateWorkforcePoolProviderOperation")}, fn.AddNest("Filter")); len(ds) != 0 || err != nil {
+		if err != nil {
+			return nil, err
+		}
+		diffs = append(diffs, ds...)
+	}
+	return diffs, nil
+}
+
 func compareWorkforcePoolProviderSamlNewStyle(d, a interface{}, fn dcl.FieldName) ([]*dcl.FieldDiff, error) {
 	var diffs []*dcl.FieldDiff
 
@@ -1644,6 +2041,11 @@ func expandWorkforcePoolProvider(c *Client, f *WorkforcePoolProvider) (map[strin
 	} else if !dcl.IsEmptyValueIndirect(v) {
 		m["saml"] = v
 	}
+	if v, err := expandWorkforcePoolProviderExtraAttributesOAuth2Client(c, f.ExtraAttributesOAuth2Client, res); err != nil {
+		return nil, fmt.Errorf("error expanding ExtraAttributesOAuth2Client into extraAttributesOauth2Client: %w", err)
+	} else if !dcl.IsEmptyValueIndirect(v) {
+		m["extraAttributesOauth2Client"] = v
+	}
 	if v, err := expandWorkforcePoolProviderOidc(c, f.Oidc, res); err != nil {
 		return nil, fmt.Errorf("error expanding Oidc into oidc: %w", err)
 	} else if !dcl.IsEmptyValueIndirect(v) {
@@ -1682,6 +2084,11 @@ func flattenWorkforcePoolProvider(c *Client, i interface{}, res *WorkforcePoolPr
 	resultRes.Disabled = dcl.FlattenBool(m["disabled"])
 	resultRes.AttributeMapping = dcl.FlattenKeyValuePairs(m["attributeMapping"])
 	resultRes.AttributeCondition = dcl.FlattenString(m["attributeCondition"])
+	if m["extraAttributesOauth2Client"] != nil {
+		resultRes.ExtraAttributesOAuth2Client = flattenWorkforcePoolProviderExtraAttributesOAuth2Client(c, m["extraAttributesOauth2Client"], res)
+	} else if m["extendedAttributesOauth2Client"] != nil {
+		resultRes.ExtraAttributesOAuth2Client = flattenWorkforcePoolProviderExtraAttributesOAuth2Client(c, m["extendedAttributesOauth2Client"], res)
+	}
 	resultRes.Saml = flattenWorkforcePoolProviderSaml(c, m["saml"], res)
 	resultRes.Oidc = flattenWorkforcePoolProviderOidc(c, m["oidc"], res)
 	resultRes.Location = dcl.FlattenString(m["location"])
@@ -1692,6 +2099,154 @@ func flattenWorkforcePoolProvider(c *Client, i interface{}, res *WorkforcePoolPr
 
 // expandWorkforcePoolProviderSamlMap expands the contents of WorkforcePoolProviderSaml into a JSON
 // request object.
+func expandWorkforcePoolProviderExtraAttributesOAuth2Client(c *Client, f *WorkforcePoolProviderExtraAttributesOAuth2Client, res *WorkforcePoolProvider) (map[string]interface{}, error) {
+	if dcl.IsEmptyValueIndirect(f) {
+		return nil, nil
+	}
+
+	m := make(map[string]interface{})
+	if v := f.AttributesType; !dcl.IsEmptyValueIndirect(v) {
+		m["attributesType"] = v
+	}
+	if v := f.ClientId; !dcl.IsEmptyValueIndirect(v) {
+		m["clientId"] = v
+	}
+	if v, err := expandWorkforcePoolProviderExtraAttributesOAuth2ClientClientSecret(c, f.ClientSecret, res); err != nil {
+		return nil, fmt.Errorf("error expanding ClientSecret into clientSecret: %w", err)
+	} else if !dcl.IsEmptyValueIndirect(v) {
+		m["clientSecret"] = v
+	}
+	if v := f.IssuerUri; !dcl.IsEmptyValueIndirect(v) {
+		m["issuerUri"] = v
+	}
+	if v, err := expandWorkforcePoolProviderExtraAttributesOAuth2ClientQueryParameters(c, f.QueryParameters, res); err != nil {
+		return nil, fmt.Errorf("error expanding QueryParameters into queryParameters: %w", err)
+	} else if !dcl.IsEmptyValueIndirect(v) {
+		m["queryParameters"] = v
+	}
+
+	return m, nil
+}
+
+func flattenWorkforcePoolProviderExtraAttributesOAuth2Client(c *Client, i interface{}, res *WorkforcePoolProvider) *WorkforcePoolProviderExtraAttributesOAuth2Client {
+	m, ok := i.(map[string]interface{})
+	if !ok {
+		return nil
+	}
+
+	r := &WorkforcePoolProviderExtraAttributesOAuth2Client{}
+
+	if dcl.IsEmptyValueIndirect(i) {
+		return EmptyWorkforcePoolProviderExtraAttributesOAuth2Client
+	}
+	r.AttributesType = flattenWorkforcePoolProviderExtraAttributesOAuth2ClientAttributesTypeEnum(m["attributesType"])
+	r.ClientId = dcl.FlattenString(m["clientId"])
+	r.ClientSecret = flattenWorkforcePoolProviderExtraAttributesOAuth2ClientClientSecret(c, m["clientSecret"], res)
+	r.IssuerUri = dcl.FlattenString(m["issuerUri"])
+	r.QueryParameters = flattenWorkforcePoolProviderExtraAttributesOAuth2ClientQueryParameters(c, m["queryParameters"], res)
+
+	return r
+}
+
+func expandWorkforcePoolProviderExtraAttributesOAuth2ClientClientSecret(c *Client, f *WorkforcePoolProviderExtraAttributesOAuth2ClientClientSecret, res *WorkforcePoolProvider) (map[string]interface{}, error) {
+	if dcl.IsEmptyValueIndirect(f) {
+		return nil, nil
+	}
+
+	m := make(map[string]interface{})
+	if v, err := expandWorkforcePoolProviderExtraAttributesOAuth2ClientClientSecretValue(c, f.Value, res); err != nil {
+		return nil, fmt.Errorf("error expanding Value into value: %w", err)
+	} else if !dcl.IsEmptyValueIndirect(v) {
+		m["value"] = v
+	}
+
+	return m, nil
+}
+
+func flattenWorkforcePoolProviderExtraAttributesOAuth2ClientClientSecret(c *Client, i interface{}, res *WorkforcePoolProvider) *WorkforcePoolProviderExtraAttributesOAuth2ClientClientSecret {
+	m, ok := i.(map[string]interface{})
+	if !ok {
+		return nil
+	}
+
+	r := &WorkforcePoolProviderExtraAttributesOAuth2ClientClientSecret{}
+
+	if dcl.IsEmptyValueIndirect(i) {
+		return EmptyWorkforcePoolProviderExtraAttributesOAuth2ClientClientSecret
+	}
+	r.Value = flattenWorkforcePoolProviderExtraAttributesOAuth2ClientClientSecretValue(c, m["value"], res)
+
+	return r
+}
+
+func expandWorkforcePoolProviderExtraAttributesOAuth2ClientClientSecretValue(c *Client, f *WorkforcePoolProviderExtraAttributesOAuth2ClientClientSecretValue, res *WorkforcePoolProvider) (map[string]interface{}, error) {
+	if dcl.IsEmptyValueIndirect(f) {
+		return nil, nil
+	}
+
+	m := make(map[string]interface{})
+	if v := f.PlainText; !dcl.IsEmptyValueIndirect(v) {
+		m["plainText"] = v
+	}
+
+	return m, nil
+}
+
+func flattenWorkforcePoolProviderExtraAttributesOAuth2ClientClientSecretValue(c *Client, i interface{}, res *WorkforcePoolProvider) *WorkforcePoolProviderExtraAttributesOAuth2ClientClientSecretValue {
+	m, ok := i.(map[string]interface{})
+	if !ok {
+		return nil
+	}
+
+	r := &WorkforcePoolProviderExtraAttributesOAuth2ClientClientSecretValue{}
+
+	if dcl.IsEmptyValueIndirect(i) {
+		return EmptyWorkforcePoolProviderExtraAttributesOAuth2ClientClientSecretValue
+	}
+	r.PlainText = dcl.FlattenString(m["plainText"])
+	r.Thumbprint = dcl.FlattenString(m["thumbprint"])
+
+	return r
+}
+
+func expandWorkforcePoolProviderExtraAttributesOAuth2ClientQueryParameters(c *Client, f *WorkforcePoolProviderExtraAttributesOAuth2ClientQueryParameters, res *WorkforcePoolProvider) (map[string]interface{}, error) {
+	if dcl.IsEmptyValueIndirect(f) {
+		return nil, nil
+	}
+
+	m := make(map[string]interface{})
+	if v := f.Filter; !dcl.IsEmptyValueIndirect(v) {
+		m["filter"] = v
+	}
+
+	return m, nil
+}
+
+func flattenWorkforcePoolProviderExtraAttributesOAuth2ClientQueryParameters(c *Client, i interface{}, res *WorkforcePoolProvider) *WorkforcePoolProviderExtraAttributesOAuth2ClientQueryParameters {
+	m, ok := i.(map[string]interface{})
+	if !ok {
+		return nil
+	}
+
+	r := &WorkforcePoolProviderExtraAttributesOAuth2ClientQueryParameters{}
+
+	if dcl.IsEmptyValueIndirect(i) {
+		return EmptyWorkforcePoolProviderExtraAttributesOAuth2ClientQueryParameters
+	}
+	r.Filter = dcl.FlattenString(m["filter"])
+
+	return r
+}
+
+func flattenWorkforcePoolProviderExtraAttributesOAuth2ClientAttributesTypeEnum(i interface{}) *WorkforcePoolProviderExtraAttributesOAuth2ClientAttributesTypeEnum {
+	s, ok := i.(string)
+	if !ok {
+		return nil
+	}
+
+	return WorkforcePoolProviderExtraAttributesOAuth2ClientAttributesTypeEnumRef(s)
+}
+
 func expandWorkforcePoolProviderSamlMap(c *Client, f map[string]WorkforcePoolProviderSaml, res *WorkforcePoolProvider) (map[string]interface{}, error) {
 	if f == nil {
 		return nil, nil
@@ -2549,6 +3104,17 @@ func extractWorkforcePoolProviderFields(r *WorkforcePoolProvider) error {
 	if !dcl.IsEmptyValueIndirect(vSaml) {
 		r.Saml = vSaml
 	}
+	vExtraAttributesOAuth2Client := r.ExtraAttributesOAuth2Client
+	if vExtraAttributesOAuth2Client == nil {
+		// note: explicitly not the empty object.
+		vExtraAttributesOAuth2Client = &WorkforcePoolProviderExtraAttributesOAuth2Client{}
+	}
+	if err := extractWorkforcePoolProviderExtraAttributesOAuth2ClientFields(r, vExtraAttributesOAuth2Client); err != nil {
+		return err
+	}
+	if !dcl.IsEmptyValueIndirect(vExtraAttributesOAuth2Client) {
+		r.ExtraAttributesOAuth2Client = vExtraAttributesOAuth2Client
+	}
 	vOidc := r.Oidc
 	if vOidc == nil {
 		// note: explicitly not the empty object.
@@ -2560,6 +3126,51 @@ func extractWorkforcePoolProviderFields(r *WorkforcePoolProvider) error {
 	if !dcl.IsEmptyValueIndirect(vOidc) {
 		r.Oidc = vOidc
 	}
+	return nil
+}
+func extractWorkforcePoolProviderExtraAttributesOAuth2ClientFields(r *WorkforcePoolProvider, o *WorkforcePoolProviderExtraAttributesOAuth2Client) error {
+	vClientSecret := o.ClientSecret
+	if vClientSecret == nil {
+		// note: explicitly not the empty object.
+		vClientSecret = &WorkforcePoolProviderExtraAttributesOAuth2ClientClientSecret{}
+	}
+	if err := extractWorkforcePoolProviderExtraAttributesOAuth2ClientClientSecretFields(r, vClientSecret); err != nil {
+		return err
+	}
+	if !dcl.IsEmptyValueIndirect(vClientSecret) {
+		o.ClientSecret = vClientSecret
+	}
+	vQueryParameters := o.QueryParameters
+	if vQueryParameters == nil {
+		// note: explicitly not the empty object.
+		vQueryParameters = &WorkforcePoolProviderExtraAttributesOAuth2ClientQueryParameters{}
+	}
+	if err := extractWorkforcePoolProviderExtraAttributesOAuth2ClientQueryParametersFields(r, vQueryParameters); err != nil {
+		return err
+	}
+	if !dcl.IsEmptyValueIndirect(vQueryParameters) {
+		o.QueryParameters = vQueryParameters
+	}
+	return nil
+}
+func extractWorkforcePoolProviderExtraAttributesOAuth2ClientClientSecretFields(r *WorkforcePoolProvider, o *WorkforcePoolProviderExtraAttributesOAuth2ClientClientSecret) error {
+	vValue := o.Value
+	if vValue == nil {
+		// note: explicitly not the empty object.
+		vValue = &WorkforcePoolProviderExtraAttributesOAuth2ClientClientSecretValue{}
+	}
+	if err := extractWorkforcePoolProviderExtraAttributesOAuth2ClientClientSecretValueFields(r, vValue); err != nil {
+		return err
+	}
+	if !dcl.IsEmptyValueIndirect(vValue) {
+		o.Value = vValue
+	}
+	return nil
+}
+func extractWorkforcePoolProviderExtraAttributesOAuth2ClientClientSecretValueFields(r *WorkforcePoolProvider, o *WorkforcePoolProviderExtraAttributesOAuth2ClientClientSecretValue) error {
+	return nil
+}
+func extractWorkforcePoolProviderExtraAttributesOAuth2ClientQueryParametersFields(r *WorkforcePoolProvider, o *WorkforcePoolProviderExtraAttributesOAuth2ClientQueryParameters) error {
 	return nil
 }
 func extractWorkforcePoolProviderSamlFields(r *WorkforcePoolProvider, o *WorkforcePoolProviderSaml) error {
@@ -2623,6 +3234,17 @@ func postReadExtractWorkforcePoolProviderFields(r *WorkforcePoolProvider) error 
 	if !dcl.IsEmptyValueIndirect(vSaml) {
 		r.Saml = vSaml
 	}
+	vExtraAttributesOAuth2Client := r.ExtraAttributesOAuth2Client
+	if vExtraAttributesOAuth2Client == nil {
+		// note: explicitly not the empty object.
+		vExtraAttributesOAuth2Client = &WorkforcePoolProviderExtraAttributesOAuth2Client{}
+	}
+	if err := postReadExtractWorkforcePoolProviderExtraAttributesOAuth2ClientFields(r, vExtraAttributesOAuth2Client); err != nil {
+		return err
+	}
+	if !dcl.IsEmptyValueIndirect(vExtraAttributesOAuth2Client) {
+		r.ExtraAttributesOAuth2Client = vExtraAttributesOAuth2Client
+	}
 	vOidc := r.Oidc
 	if vOidc == nil {
 		// note: explicitly not the empty object.
@@ -2634,6 +3256,51 @@ func postReadExtractWorkforcePoolProviderFields(r *WorkforcePoolProvider) error 
 	if !dcl.IsEmptyValueIndirect(vOidc) {
 		r.Oidc = vOidc
 	}
+	return nil
+}
+func postReadExtractWorkforcePoolProviderExtraAttributesOAuth2ClientFields(r *WorkforcePoolProvider, o *WorkforcePoolProviderExtraAttributesOAuth2Client) error {
+	vClientSecret := o.ClientSecret
+	if vClientSecret == nil {
+		// note: explicitly not the empty object.
+		vClientSecret = &WorkforcePoolProviderExtraAttributesOAuth2ClientClientSecret{}
+	}
+	if err := postReadExtractWorkforcePoolProviderExtraAttributesOAuth2ClientClientSecretFields(r, vClientSecret); err != nil {
+		return err
+	}
+	if !dcl.IsEmptyValueIndirect(vClientSecret) {
+		o.ClientSecret = vClientSecret
+	}
+	vQueryParameters := o.QueryParameters
+	if vQueryParameters == nil {
+		// note: explicitly not the empty object.
+		vQueryParameters = &WorkforcePoolProviderExtraAttributesOAuth2ClientQueryParameters{}
+	}
+	if err := postReadExtractWorkforcePoolProviderExtraAttributesOAuth2ClientQueryParametersFields(r, vQueryParameters); err != nil {
+		return err
+	}
+	if !dcl.IsEmptyValueIndirect(vQueryParameters) {
+		o.QueryParameters = vQueryParameters
+	}
+	return nil
+}
+func postReadExtractWorkforcePoolProviderExtraAttributesOAuth2ClientClientSecretFields(r *WorkforcePoolProvider, o *WorkforcePoolProviderExtraAttributesOAuth2ClientClientSecret) error {
+	vValue := o.Value
+	if vValue == nil {
+		// note: explicitly not the empty object.
+		vValue = &WorkforcePoolProviderExtraAttributesOAuth2ClientClientSecretValue{}
+	}
+	if err := postReadExtractWorkforcePoolProviderExtraAttributesOAuth2ClientClientSecretValueFields(r, vValue); err != nil {
+		return err
+	}
+	if !dcl.IsEmptyValueIndirect(vValue) {
+		o.Value = vValue
+	}
+	return nil
+}
+func postReadExtractWorkforcePoolProviderExtraAttributesOAuth2ClientClientSecretValueFields(r *WorkforcePoolProvider, o *WorkforcePoolProviderExtraAttributesOAuth2ClientClientSecretValue) error {
+	return nil
+}
+func postReadExtractWorkforcePoolProviderExtraAttributesOAuth2ClientQueryParametersFields(r *WorkforcePoolProvider, o *WorkforcePoolProviderExtraAttributesOAuth2ClientQueryParameters) error {
 	return nil
 }
 func postReadExtractWorkforcePoolProviderSamlFields(r *WorkforcePoolProvider, o *WorkforcePoolProviderSaml) error {

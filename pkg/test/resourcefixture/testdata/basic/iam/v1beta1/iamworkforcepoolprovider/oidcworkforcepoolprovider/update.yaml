@@ -38,3 +38,16 @@ spec:
       assertionClaimsBehavior: "ONLY_ID_TOKEN_CLAIMS"
       additionalScopes:
       - "roles"
+  extraAttributesOauth2Client:
+    issuerUri: "https://login.microsoftonline.com/9122454f-c0c1-4f39-991b-176324932492/v2.0"
+    clientId: "extra-client-id"
+    clientSecret:
+      value:
+        plainText:
+          valueFrom:
+            secretKeyRef:
+              name: secret-${uniqueId}
+              key: clientSecret
+    attributesType: "AZURE_AD_GROUPS_ID"
+    queryParameters:
+      filter: "startswith(displayName, 'updated')"

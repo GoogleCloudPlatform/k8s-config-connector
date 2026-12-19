@@ -39,3 +39,13 @@ spec:
       additionalScopes:
       - "groups"
       - "photos"
+  extraAttributesOauth2Client:
+    issuerUri: "https://login.microsoftonline.com/9122454f-c0c1-4f39-991b-176324932492/v2.0"
+    clientId: "extra-client-id"
+    clientSecret:
+      value:
+        plainText:
+          value: "extra-client-secret"
+    attributesType: "AZURE_AD_GROUPS_MAIL"
+    queryParameters:
+      filter: "startswith(displayName, 'test')"
