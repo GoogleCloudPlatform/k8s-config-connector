@@ -11,3 +11,12 @@
   1. Add `"hyperdisk-balanced"` to `ValidateFunc` for `auto_provisioning_defaults.disk_type` in `resource_container_cluster.go`, aligned with upstream TPG. Do not add `Default: "pd-standard"` to avoid unwanted update diffs on existing clusters.
   2. Add `google.container.v1beta1.CreateClusterRequest` and related container messages to `discardUnknown` in `pkg/test/httplogreport/validator/protovalidate.go`.
   3. Support `filepath.Base(testName)` in `tests/e2e/ratcheting.go` when checking `containercluster-autoscaling` so re-reconciliation passes whether full path or base name is supplied.
+
+### [2026-12-19] ContainerCluster secretManagerConfig TPG Schema & Mock Alignment
+- **Context**: Adding `secretManagerConfig` and nested `rotationConfig` to `ContainerCluster`.
+- **Problem**: `secret_manager_config` in GKE REST API and TPG beta configures the Secret Manager CSI driver and optional secret auto-rotation (`rotation_interval`). When omitted from KRM spec, live state returns nil / disabled. A diff suppress function (`SecretManagerCfgSuppress`) is required to suppress diffs between `old == "1"` (`enabled: false`) and `new == "0"` (omitted from KRM), preventing spurious updates. In MockGCP `UpdateCluster`, `update.DesiredSecretManagerConfig` must be handled and cleared to prevent unexpected field failures.
+- **Solution**:
+  1. Implemented `secret_manager_config` schema, `expandSecretManagerConfig`, `flattenSecretManagerConfig`, and `SecretManagerCfgSuppress` in vendored TPG `resource_container_cluster.go`, aligned with upstream TPG beta.
+  2. Implemented `UpdateCluster` handling for `update.DesiredSecretManagerConfig` in `mockgcp/mockcontainer/cluster.go`.
+  3. Enabled re-reconciliation for `containercluster-secretmanagerconfig` in `tests/e2e/ratcheting.go`.
+
