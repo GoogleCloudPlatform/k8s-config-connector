@@ -188,7 +188,7 @@ func (a *servingConfigAdapter) Update(ctx context.Context, updateOp *directbase.
 		return err
 	}
 
-	if !diffs.HasDiff() {
+	if !diffs.HasDiff() || len(updateMask.GetPaths()) == 0 {
 		log.V(2).Info("no field needs update", "name", a.id)
 		return a.updateStatus(ctx, updateOp, a.actual)
 	}
@@ -218,10 +218,29 @@ func (a *servingConfigAdapter) compare(ctx context.Context, actual, desired *dis
 
 	clonedDesired := proto.Clone(desired).(*discoveryenginepb.ServingConfig)
 
+	// solution_type is immutable in ServingConfig.
+	if clonedDesired.SolutionType == discoveryenginepb.SolutionType_SOLUTION_TYPE_UNSPECIFIED {
+		clonedDesired.SolutionType = actual.SolutionType
+	} else if actual.SolutionType != discoveryenginepb.SolutionType_SOLUTION_TYPE_UNSPECIFIED && clonedDesired.SolutionType != actual.SolutionType {
+		return nil, nil, fmt.Errorf("field solutionType is immutable and cannot be changed")
+	}
+
 	diffs, updateMask, err := common.DiffForTopLevelFields(ctx, clonedDesired.ProtoReflect(), maskedActual.ProtoReflect())
 	if err != nil {
 		return nil, nil, err
 	}
+
+	// Filter out immutable fields from updateMask.
+	var mutablePaths []string
+	for _, p := range updateMask.Paths {
+		switch p {
+		case "solution_type", "solutionType", "name":
+			continue
+		default:
+			mutablePaths = append(mutablePaths, p)
+		}
+	}
+	updateMask.Paths = mutablePaths
 
 	return diffs, updateMask, nil
 }

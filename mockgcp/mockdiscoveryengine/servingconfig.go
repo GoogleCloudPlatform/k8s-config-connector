@@ -88,6 +88,13 @@ func (s *servingConfigService) UpdateServingConfig(ctx context.Context, req *pb_
 		return nil, err
 	}
 
+	for _, path := range req.GetUpdateMask().GetPaths() {
+		switch path {
+		case "solution_type", "solutionType", "name":
+			return nil, status.Errorf(codes.InvalidArgument, "Field \"updateMask\" contains an immutable path: %q", path)
+		}
+	}
+
 	// simple merge for now
 	proto.Merge(obj, req.GetServingConfig())
 	obj.Name = fqn

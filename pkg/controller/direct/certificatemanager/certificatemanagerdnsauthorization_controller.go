@@ -286,12 +286,23 @@ func compareCertificateManagerDNSAuthorization(ctx context.Context, actual, desi
 	maskedActual.Name = desired.Name
 	maskedActual.Labels = actual.Labels
 	if desired.Type == certificatemanagerpb.DnsAuthorization_TYPE_UNSPECIFIED {
-		desired.Type = certificatemanagerpb.DnsAuthorization_FIXED_RECORD
+		desired.Type = actual.Type
 	}
 	diffs, updateMask, err := common.DiffForTopLevelFields(ctx, desired.ProtoReflect(), maskedActual.ProtoReflect())
 	if err != nil {
 		return nil, nil, err
 	}
+
+	// Only description and labels are mutable in the Certificate Manager UpdateDnsAuthorization API.
+	// Immutable fields like type and domain must not be included in updateMask.
+	var mutablePaths []string
+	for _, p := range updateMask.Paths {
+		switch p {
+		case "description", "labels":
+			mutablePaths = append(mutablePaths, p)
+		}
+	}
+	updateMask.Paths = mutablePaths
 
 	return diffs, updateMask, nil
 }
