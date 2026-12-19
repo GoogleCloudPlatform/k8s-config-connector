@@ -1,0 +1,28 @@
+GET https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/entityTypes/b80ece6c-d4f2-42c9-bd59-df7728386b04?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Fagents%2F4888fac5-5f1c-401e-a5e2-fe19d1f0bebf%2FentityTypes%2Fb80ece6c-d4f2-42c9-bd59-df7728386b04
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "displayName": "entitytype-min-${uniqueId}",
+  "entities": [
+    {
+      "synonyms": [
+        "synonym1"
+      ],
+      "value": "value1"
+    }
+  ],
+  "kind": 1,
+  "name": "projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/entityTypes/b80ece6c-d4f2-42c9-bd59-df7728386b04"
+}
