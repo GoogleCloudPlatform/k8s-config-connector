@@ -1,0 +1,78 @@
+2c2
+< POST https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/flows/00000000-0000-0000-0000-000000000000/pages?alt=json
+---
+> POST https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/flows/00000000-0000-0000-0000-000000000000/pages?%24alt=json%3Benum-encoding%3Dint
+102c102
+<       "name": "3f4a8154-7310-495b-a8c1-c239e67a923a",
+---
+>       "name": "46a65208-3e13-4ce7-bfd8-12abb405dec2",
+116c116
+<   "name": "projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/flows/00000000-0000-0000-0000-000000000000/pages/2a51fd3b-8943-4384-b858-93bc65a2b3ab",
+---
+>   "name": "projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/flows/00000000-0000-0000-0000-000000000000/pages/a561a0d8-ac29-44ea-8f5f-a7f566d0a646",
+120c120
+<       "name": "ec4de493-bd2c-47f9-a798-9e3bfa08a541",
+---
+>       "name": "6903385b-830b-4a59-aff5-6732a893cd49",
+138c138,139
+< GET https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/flows/00000000-0000-0000-0000-000000000000/pages/2a51fd3b-8943-4384-b858-93bc65a2b3ab?alt=json
+---
+> # Phase: UPDATE
+> GET https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/flows/00000000-0000-0000-0000-000000000000/pages/a561a0d8-ac29-44ea-8f5f-a7f566d0a646?%24alt=json%3Benum-encoding%3Dint
+179c180
+<       "name": "3f4a8154-7310-495b-a8c1-c239e67a923a",
+---
+>       "name": "46a65208-3e13-4ce7-bfd8-12abb405dec2",
+193c194
+<   "name": "projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/flows/00000000-0000-0000-0000-000000000000/pages/2a51fd3b-8943-4384-b858-93bc65a2b3ab",
+---
+>   "name": "projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/flows/00000000-0000-0000-0000-000000000000/pages/a561a0d8-ac29-44ea-8f5f-a7f566d0a646",
+197c198
+<       "name": "ec4de493-bd2c-47f9-a798-9e3bfa08a541",
+---
+>       "name": "6903385b-830b-4a59-aff5-6732a893cd49",
+215,216c216
+< # Phase: UPDATE
+< PATCH https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/flows/00000000-0000-0000-0000-000000000000/pages/2a51fd3b-8943-4384-b858-93bc65a2b3ab?alt=json&updateMask=displayName%2CentryFulfillment%2CtransitionRoutes%2CeventHandlers
+---
+> PATCH https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/flows/00000000-0000-0000-0000-000000000000/pages/a561a0d8-ac29-44ea-8f5f-a7f566d0a646?%24alt=json%3Benum-encoding%3Dint&updateMask=displayName%2CentryFulfillment%2CeventHandlers%2CtransitionRoutes
+247d246
+<       "name": "3f4a8154-7310-495b-a8c1-c239e67a923a",
+260a260
+>   "name": "projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/flows/00000000-0000-0000-0000-000000000000/pages/a561a0d8-ac29-44ea-8f5f-a7f566d0a646",
+264d263
+<       "name": "ec4de493-bd2c-47f9-a798-9e3bfa08a541",
+318c317
+<       "name": "3f4a8154-7310-495b-a8c1-c239e67a923a",
+---
+>       "name": "27834f66-8a5e-425d-b8fc-7df1fc4c33d0",
+332c331
+<   "name": "projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/flows/00000000-0000-0000-0000-000000000000/pages/2a51fd3b-8943-4384-b858-93bc65a2b3ab",
+---
+>   "name": "projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/flows/00000000-0000-0000-0000-000000000000/pages/a561a0d8-ac29-44ea-8f5f-a7f566d0a646",
+336c335
+<       "name": "ec4de493-bd2c-47f9-a798-9e3bfa08a541",
+---
+>       "name": "80692516-dd14-4029-8d59-f4e4f86c7fa9",
+354c353,354
+< GET https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/flows/00000000-0000-0000-0000-000000000000/pages/2a51fd3b-8943-4384-b858-93bc65a2b3ab?alt=json
+---
+> # Phase: DELETE
+> GET https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/flows/00000000-0000-0000-0000-000000000000/pages/a561a0d8-ac29-44ea-8f5f-a7f566d0a646?%24alt=json%3Benum-encoding%3Dint
+395c395
+<       "name": "3f4a8154-7310-495b-a8c1-c239e67a923a",
+---
+>       "name": "27834f66-8a5e-425d-b8fc-7df1fc4c33d0",
+409c409
+<   "name": "projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/flows/00000000-0000-0000-0000-000000000000/pages/2a51fd3b-8943-4384-b858-93bc65a2b3ab",
+---
+>   "name": "projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/flows/00000000-0000-0000-0000-000000000000/pages/a561a0d8-ac29-44ea-8f5f-a7f566d0a646",
+413c413
+<       "name": "ec4de493-bd2c-47f9-a798-9e3bfa08a541",
+---
+>       "name": "80692516-dd14-4029-8d59-f4e4f86c7fa9",
+431,432c431
+< # Phase: DELETE
+< DELETE https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/flows/00000000-0000-0000-0000-000000000000/pages/2a51fd3b-8943-4384-b858-93bc65a2b3ab?alt=json
+---
+> DELETE https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/flows/00000000-0000-0000-0000-000000000000/pages/a561a0d8-ac29-44ea-8f5f-a7f566d0a646?%24alt=json%3Benum-encoding%3Dint

@@ -1,0 +1,67 @@
+GET https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/flows/00000000-0000-0000-0000-000000000000/pages/2a51fd3b-8943-4384-b858-93bc65a2b3ab?alt=json
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "displayName": "page-max-${uniqueId}-upd",
+  "entryFulfillment": {
+    "messages": [
+      {
+        "channel": "some-channel",
+        "text": {
+          "text": [
+            "Welcome to updated page"
+          ]
+        }
+      },
+      {
+        "outputAudioText": {
+          "text": "updated output text"
+        }
+      }
+    ],
+    "setParameterActions": [
+      {
+        "parameter": "param1",
+        "value": "val1"
+      }
+    ]
+  },
+  "eventHandlers": [
+    {
+      "event": "custom-event",
+      "name": "3f4a8154-7310-495b-a8c1-c239e67a923a",
+      "triggerFulfillment": {
+        "messages": [
+          {
+            "text": {
+              "text": [
+                "Event updated"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "name": "projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/flows/00000000-0000-0000-0000-000000000000/pages/2a51fd3b-8943-4384-b858-93bc65a2b3ab",
+  "transitionRoutes": [
+    {
+      "condition": "$session.params.param1 = \"val2\"",
+      "name": "ec4de493-bd2c-47f9-a798-9e3bfa08a541",
+      "triggerFulfillment": {
+        "messages": [
+          {
+            "text": {
+              "text": [
+                "Transition updated"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
