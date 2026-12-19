@@ -26,6 +26,7 @@ package accessapproval
 import (
 	pb "cloud.google.com/go/accessapproval/apiv1/accessapprovalpb"
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/accessapproval/v1alpha1"
+	krmkmskmsrefs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/kms/kmsrefs"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 )
 
@@ -59,7 +60,9 @@ func AccessApprovalSettingSpec_FromProto(mapCtx *direct.MapContext, in *pb.Acces
 	// MISSING: Name
 	out.NotificationEmails = in.NotificationEmails
 	out.EnrolledServices = direct.Slice_FromProto(mapCtx, in.EnrolledServices, EnrolledService_FromProto)
-	out.ActiveKeyVersion = direct.LazyPtr(in.GetActiveKeyVersion())
+	if in.GetActiveKeyVersion() != "" {
+		out.ActiveKeyVersionRef = &krmkmskmsrefs.KMSCryptoKeyVersionRef{External: in.GetActiveKeyVersion()}
+	}
 	return out
 }
 func AccessApprovalSettingSpec_ToProto(mapCtx *direct.MapContext, in *krm.AccessApprovalSettingSpec) *pb.AccessApprovalSettings {
@@ -70,7 +73,9 @@ func AccessApprovalSettingSpec_ToProto(mapCtx *direct.MapContext, in *krm.Access
 	// MISSING: Name
 	out.NotificationEmails = in.NotificationEmails
 	out.EnrolledServices = direct.Slice_ToProto(mapCtx, in.EnrolledServices, EnrolledService_ToProto)
-	out.ActiveKeyVersion = direct.ValueOf(in.ActiveKeyVersion)
+	if in.ActiveKeyVersionRef != nil {
+		out.ActiveKeyVersion = in.ActiveKeyVersionRef.External
+	}
 	return out
 }
 func EnrolledService_FromProto(mapCtx *direct.MapContext, in *pb.EnrolledService) *krm.EnrolledService {
