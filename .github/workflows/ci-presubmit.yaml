@@ -103,10 +103,31 @@ jobs:
       - uses: ./dev/actions/cache-go
       - name: Prebuild test binaries
         run: |
+          retry_on_network_err() {
+            local attempt=1
+            local err_file
+            err_file="$(mktemp)"
+            while true; do
+              local rc=0
+              GODEBUG=http2client=0 "$@" 2>"${err_file}" || rc=$?
+              cat "${err_file}" >&2
+              if (( rc == 0 )); then
+                rm -f "${err_file}"
+                return 0
+              fi
+              if (( attempt >= 3 )) || ! grep -qEi 'sum\.golang\.org|proxy\.golang\.org|stream error|INTERNAL_ERROR|unexpected EOF|connection reset|TLS handshake timeout|i/o timeout|502 Bad Gateway|503 Service Unavailable' "${err_file}"; then
+                rm -f "${err_file}"
+                return "${rc}"
+              fi
+              echo "Transient Go module/network error on attempt ${attempt}/3; retrying in $((attempt * 5))s..." >&2
+              sleep $((attempt * 5))
+              attempt=$((attempt + 1))
+            done
+          }
           mkdir -p bin/envtest
-          go test -c -ldflags="-s -w" -buildvcs=false -o bin/tests-e2e ./tests/e2e
-          go build -ldflags="-s -w" -buildvcs=false -o bin/paralleltestrunner ./dev/tools/paralleltestrunner
-          KUBEBUILDER_ASSETS=$(go run sigs.k8s.io/controller-runtime/tools/setup-envtest@release-0.22 use -p path)
+          retry_on_network_err go test -c -ldflags="-s -w" -buildvcs=false -o bin/tests-e2e ./tests/e2e
+          retry_on_network_err go build -ldflags="-s -w" -buildvcs=false -o bin/paralleltestrunner ./dev/tools/paralleltestrunner
+          KUBEBUILDER_ASSETS=$(retry_on_network_err go run sigs.k8s.io/controller-runtime/tools/setup-envtest@release-0.22 use -p path)
           cp -r "${KUBEBUILDER_ASSETS}/." bin/envtest/
       - name: Upload prebuilt test binaries
         uses: actions/upload-artifact@4cec3d8aa04e39d1a68397de0c4cd6fb9dce8ec1 # v4.6.1
@@ -183,7 +204,7 @@ jobs:
       - name: Pre-warm Go build cache in batches to bound /tmp usage
         run: |
           for attempt in 1 2 3; do
-            go mod download && break
+            GODEBUG=http2client=0 go mod download && break
             if [ "$attempt" -eq 3 ]; then exit 1; fi
             sleep $((attempt * 10))
           done
@@ -804,10 +825,8 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-      - uses: actions/setup-go@f111f3307d8850f501ac008e886eec1fd1932a34 # v5.3.0
-        with:
-          go-version-file: 'go.mod'
-          cache: false
+# zizmor: ignore[unpinned-uses]
+      - uses: ./dev/actions/cache-go
       - name: "Run dev/ci/presubmits/validate-resource-docs"
         run: |
           ./dev/ci/presubmits/validate-resource-docs
