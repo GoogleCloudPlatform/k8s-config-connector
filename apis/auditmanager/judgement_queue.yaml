@@ -25,38 +25,52 @@ entries:
     group: auditmanager.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
-    status: open
+    status: resolved
+    resolution: edited
+    note: triaged all findings; inlined *parent.ProjectAndLocationRef, confirmed client-specified resourceID, removed unverified resource-docs link, accepted non-representable gcsURI, and verified map types and desired state
   - kind: AuditManagerAuditSchedule
     group: auditmanager.cnrm.cloud.google.com
     reason: identity-multi-pattern
     detail: proto message google.cloud.auditmanager.v1.AuditSchedule declares 3 resource name patterns (projects/{project}/locations/{location}/auditSchedules/{audit_schedule}, folders/{folder}/locations/{location}/auditSchedules/{audit_schedule}, organizations/{organization}/locations/{location}/auditSchedules/{audit_schedule}); generated identity uses "projects/{project}/locations/{location}/auditSchedules/{audit_schedule}" (pass --pattern AuditManagerAuditSchedule=<pattern> to override)
-    status: open
+    status: resolved
+    resolution: accepted
+    note: accepted default projects/{project}/locations/{location}/auditSchedules/{audit_schedule} pattern
   - kind: AuditManagerAuditSchedule
     group: auditmanager.cnrm.cloud.google.com
     reason: verify-resource-docs-link
     detail: 'none of these loaded as a page ending in /v1/projects.locations.auditSchedules: https://docs.cloud.google.com/assured-workloads/docs/audit-manager/reference/rest/v1/projects.locations.auditSchedules, https://docs.cloud.google.com/audit-manager/docs/reference/rest/v1/projects.locations.auditSchedules'
-    status: open
+    status: resolved
+    resolution: edited
+    note: removed unverified resource-docs link and guess marker as no public REST reference page exists
   - kind: AuditManagerAuditSchedule
     group: auditmanager.cnrm.cloud.google.com
     field: .spec.gcsURI
     reason: reference-not-representable
     detail: 'gcs-path-decomposable-as-bucketref-plus-path: names another resource, but KCC cannot express it as a reference today, so it stays a string'
-    status: open
+    status: resolved
+    resolution: accepted
+    note: gcs path decomposable as bucketref plus path stays string
   - kind: AuditManagerAuditSchedule
     group: auditmanager.cnrm.cloud.google.com
     field: .spec.location
     reason: location-or-parent-ref
     detail: parent.ProjectAndLocationRef in apis/common/parent, inlined, could replace projectRef and location; the CRD keeps the same keys
-    status: open
+    status: resolved
+    resolution: edited
+    note: replaced ProjectRef and Location with inlined *parent.ProjectAndLocationRef
   - kind: AuditManagerAuditSchedule
     group: auditmanager.cnrm.cloud.google.com
     field: .spec.parameterOverrides
     reason: message-map-derived
     detail: derived as map[string]ParameterOverrides from proto google.cloud.auditmanager.v1.ParameterOverrides; verify Go type and mapping
-    status: open
+    status: resolved
+    resolution: accepted
+    note: verified map[string]ParameterOverrides Go type and mapping
   - kind: AuditManagerAuditSchedule
     group: auditmanager.cnrm.cloud.google.com
     field: .spec.state
     reason: possible-status-field-in-spec
     detail: state was generated in the Spec because the proto does not mark it OUTPUT_ONLY; confirm whether it is user-configurable desired state, a duplicate of spec.resourceID, or belongs in status.observedState
-    status: open
+    status: resolved
+    resolution: accepted
+    note: confirmed state is user-configurable desired state (can be set to active or paused)

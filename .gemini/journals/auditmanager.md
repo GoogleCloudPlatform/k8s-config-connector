@@ -20,3 +20,4 @@ Mechanical prepopulation default pattern selected:
 
 ## Notes
 - Recursive type loop `ParamValue -> Parameter -> ParamValue` exists in `parameters.proto`. Handled in KRM types and golden exception in `tests/apichecks/testdata/exceptions/recursivetypes.txt`.
+- Step 1b: Triaged all findings in `apis/auditmanager/judgement_queue.yaml`. Inlined `*parent.ProjectAndLocationRef` into `AuditManagerAuditScheduleSpec`. Resolved unverified resource-docs link as no public REST reference page exists. Verified `gcsURI`, `parameterOverrides`, and `state`.
