@@ -19,5 +19,6 @@ metadata:
     cnrm.cloud.google.com/project-id: ${projectId}
   name: computeimage-test-${uniqueId}
 spec:
+  diskSizeGb: 500
   diskRef:
     name: computedisk-${uniqueId}
