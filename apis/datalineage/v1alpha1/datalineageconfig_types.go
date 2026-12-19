@@ -20,7 +20,7 @@
 package v1alpha1
 
 import (
-	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
+	parent "github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/parent"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -31,29 +31,11 @@ var DataLineageConfigGVK = GroupVersion.WithKind("DataLineageConfig")
 // +kcc:spec:proto=google.cloud.datacatalog.lineage.configmanagement.v1.Config
 // +kcc:required-from-proto
 type DataLineageConfigSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
+	*parent.ProjectAndLocationRef `json:",inline"`
 
-	// The location of this resource.
-	Location *string `json:"location"`
-
-	// The DataLineageConfig name. If not given, the metadata.name will be used.
-	ResourceID *string `json:"resourceID,omitempty"`
 	// Optional. Ingestion rule for Data Lineage ingestion.
 	// +kcc:proto:field=google.cloud.datacatalog.lineage.configmanagement.v1.Config.ingestion
 	Ingestion *Config_Ingestion `json:"ingestion,omitempty"`
-
-	// Optional. `etag` is used for optimistic concurrency control as a way
-	//  to help prevent simultaneous updates of a config from overwriting each
-	//  other. It is required that systems make use of the `etag` in the
-	//  read-modify-write cycle to perform config updates in order to avoid race
-	//  conditions: An `etag` is returned in the response to `GetConfig`, and
-	//  systems are expected to put that etag in the request to `UpdateConfig` to
-	//  ensure that their change will be applied to the same version of the config.
-	//  If an `etag` is not provided in the call to `UpdateConfig`, then the
-	//  existing config, if any, will be overwritten.
-	// +kcc:proto:field=google.cloud.datacatalog.lineage.configmanagement.v1.Config.etag
-	Etag *string `json:"etag,omitempty"`
 }
 
 // DataLineageConfigStatus defines the config connector machine state of DataLineageConfig
@@ -69,13 +51,24 @@ type DataLineageConfigStatus struct {
 	ExternalRef *string `json:"externalRef,omitempty"`
 
 	// ObservedState is the state of the resource as most recently observed in GCP.
-	// ObservedState *DataLineageConfigObservedState `json:"observedState,omitempty"`
+	ObservedState *DataLineageConfigObservedState `json:"observedState,omitempty"`
 }
 
 // DataLineageConfigObservedState is the state of the DataLineageConfig resource as most recently observed in GCP.
 // +kcc:observedstate:proto=google.cloud.datacatalog.lineage.configmanagement.v1.Config
-// type DataLineageConfigObservedState struct {
-// }
+type DataLineageConfigObservedState struct {
+	// Optional. `etag` is used for optimistic concurrency control as a way
+	//  to help prevent simultaneous updates of a config from overwriting each
+	//  other. It is required that systems make use of the `etag` in the
+	//  read-modify-write cycle to perform config updates in order to avoid race
+	//  conditions: An `etag` is returned in the response to `GetConfig`, and
+	//  systems are expected to put that etag in the request to `UpdateConfig` to
+	//  ensure that their change will be applied to the same version of the config.
+	//  If an `etag` is not provided in the call to `UpdateConfig`, then the
+	//  existing config, if any, will be overwritten.
+	// +kcc:proto:field=google.cloud.datacatalog.lineage.configmanagement.v1.Config.etag
+	Etag *string `json:"etag,omitempty"`
+}
 
 // +genclient
 // +k8s:deepcopy-gen:interfaces=k8s.io/apimachinery/pkg/runtime.Object

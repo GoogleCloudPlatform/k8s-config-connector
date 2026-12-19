@@ -25,26 +25,36 @@ entries:
     group: datalineage.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
-    status: open
+    status: resolved
+    resolution: edited
+    note: triaged all findings; inlined *parent.ProjectAndLocationRef, removed inapplicable ResourceID from singleton Spec, locked in canonical projects/{project}/locations/{location}/config pattern via --pattern, and moved etag to observedState
   - kind: DataLineageConfig
     group: datalineage.cnrm.cloud.google.com
     reason: empty-observedstate
     detail: nothing was generated into status.observedState; the proto probably marks no field OUTPUT_ONLY, so output fields landed in the Spec. Decide what belongs in status
-    status: open
+    status: resolved
+    resolution: edited
+    note: moved etag from Spec to ObservedState
   - kind: DataLineageConfig
     group: datalineage.cnrm.cloud.google.com
     reason: identity-multi-pattern
     detail: proto message google.cloud.datacatalog.lineage.configmanagement.v1.Config declares 3 resource name patterns (projects/{project}/locations/{location}/config, folders/{folder}/locations/{location}/config, organizations/{organization}/locations/{location}/config); generated identity uses "projects/{project}/locations/{location}/config" (pass --pattern DataLineageConfig=<pattern> to override)
-    status: open
+    status: resolved
+    resolution: accepted
+    note: locked in canonical projects/{project}/locations/{location}/config pattern via --pattern in generate.sh
   - kind: DataLineageConfig
     group: datalineage.cnrm.cloud.google.com
     field: .spec.etag
     reason: etag-in-spec
     detail: etag was generated in the Spec because the proto does not mark it OUTPUT_ONLY; confirm whether it belongs in status.observedState
-    status: open
+    status: resolved
+    resolution: edited
+    note: moved etag from Spec to ObservedState
   - kind: DataLineageConfig
     group: datalineage.cnrm.cloud.google.com
     field: .spec.location
     reason: location-or-parent-ref
     detail: parent.ProjectAndLocationRef in apis/common/parent, inlined, could replace projectRef and location; the CRD keeps the same keys
-    status: open
+    status: resolved
+    resolution: edited
+    note: replaced ProjectRef and Location with inlined *parent.ProjectAndLocationRef

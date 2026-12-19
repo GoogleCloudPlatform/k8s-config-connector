@@ -61,18 +61,6 @@ spec:
           spec:
             description: DataLineageConfigSpec defines the desired state of DataLineageConfig
             properties:
-              etag:
-                description: 'Optional. `etag` is used for optimistic concurrency
-                  control as a way to help prevent simultaneous updates of a config
-                  from overwriting each other. It is required that systems make use
-                  of the `etag` in the read-modify-write cycle to perform config updates
-                  in order to avoid race conditions: An `etag` is returned in the
-                  response to `GetConfig`, and systems are expected to put that etag
-                  in the request to `UpdateConfig` to ensure that their change will
-                  be applied to the same version of the config. If an `etag` is not
-                  provided in the call to `UpdateConfig`, then the existing config,
-                  if any, will be overwritten.'
-                type: string
               ingestion:
                 description: Optional. Ingestion rule for Data Lineage ingestion.
                 properties:
@@ -113,10 +101,13 @@ spec:
                     type: array
                 type: object
               location:
-                description: The location of this resource.
+                description: The location that this resource belongs to.
                 type: string
+                x-kubernetes-validations:
+                - message: Location is immutable.
+                  rule: self == oldSelf
               projectRef:
-                description: The project that this resource belongs to.
+                description: The Project that this resource belongs to.
                 oneOf:
                 - not:
                     required:
@@ -147,10 +138,6 @@ spec:
                     description: The `namespace` field of a `Project` resource.
                     type: string
                 type: object
-              resourceID:
-                description: The DataLineageConfig name. If not given, the metadata.name
-                  will be used.
-                type: string
             required:
             - location
             - projectRef
@@ -197,6 +184,23 @@ spec:
                   the resource.
                 format: int64
                 type: integer
+              observedState:
+                description: ObservedState is the state of the resource as most recently
+                  observed in GCP.
+                properties:
+                  etag:
+                    description: 'Optional. `etag` is used for optimistic concurrency
+                      control as a way to help prevent simultaneous updates of a config
+                      from overwriting each other. It is required that systems make
+                      use of the `etag` in the read-modify-write cycle to perform
+                      config updates in order to avoid race conditions: An `etag`
+                      is returned in the response to `GetConfig`, and systems are
+                      expected to put that etag in the request to `UpdateConfig` to
+                      ensure that their change will be applied to the same version
+                      of the config. If an `etag` is not provided in the call to `UpdateConfig`,
+                      then the existing config, if any, will be overwritten.'
+                    type: string
+                type: object
             type: object
         required:
         - spec

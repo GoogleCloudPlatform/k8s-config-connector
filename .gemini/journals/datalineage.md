@@ -1,3 +1,9 @@
+### [2026-12-19] DataLineageConfig Greenfield Judgement Queue Triage (Step 1b)
+- **Context**: Triaging judgement queue and finalizing KRM types and identity for `DataLineageConfig`.
+- **Parent & Location**: Replaced `ProjectRef` and `Location` with inlined `*parent.ProjectAndLocationRef` in `DataLineageConfigSpec`. Removed inapplicable `ResourceID` since `DataLineageConfig` is a singleton resource ending in literal `/config`.
+- **Identity**: Locked in canonical `projects/{project}/locations/{location}/config` pattern via `--pattern` flag on `generate-identity` in `apis/datalineage/generate.sh`.
+- **Etag & ObservedState**: Moved `Etag` from `DataLineageConfigSpec` to `DataLineageConfigObservedState` and enabled `ObservedState` in `DataLineageConfigStatus`. Updated mapper generation accordingly.
+
 ### [2026-12-19] DataLineageConfig Greenfield Prepopulation
 - **Context**: Prepopulating direct KRM types, identity, and judgement queue for `DataLineageConfig`.
 - **Proto Source**: `google.cloud.datacatalog.lineage.configmanagement.v1.Config` from `google/cloud/datacatalog/lineage/configmanagement/v1/configmanagement.proto` in `googleapis` (commit `cdc919ff596e263f2cc55a9780d2f74633da1ced`).
