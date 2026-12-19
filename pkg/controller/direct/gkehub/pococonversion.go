@@ -82,6 +82,18 @@ func convertKRMtoAPI_PolicyContent(r *krm.FeaturemembershipPolicyContent) *featu
 	if r.TemplateLibrary != nil {
 		apiObj.TemplateLibrary = convertKRMtoAPI_TemplateLibrary(r.TemplateLibrary)
 	}
+	if r.Bundles != nil {
+		apiObj.Bundles = make(map[string]featureapi.PolicyControllerBundleInstallSpec)
+		for k, v := range r.Bundles {
+			apiObj.Bundles[k] = convertKRMtoAPI_BundleInstallSpec(v)
+		}
+	}
+	return apiObj
+}
+
+func convertKRMtoAPI_BundleInstallSpec(r krm.FeaturemembershipBundleInstallSpec) featureapi.PolicyControllerBundleInstallSpec {
+	apiObj := featureapi.PolicyControllerBundleInstallSpec{}
+	apiObj.ExemptedNamespaces = r.ExemptedNamespaces
 	return apiObj
 }
 
