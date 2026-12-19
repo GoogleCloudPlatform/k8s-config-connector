@@ -2,30 +2,20 @@
 < POST https://dataflow.googleapis.com/v1b3/projects/${projectId}/locations/us-central1/flexTemplates:launch?alt=json&prettyPrint=false
 ---
 > POST https://dataflow.googleapis.com/v1b3/projects/${projectId}/locations/us-central1/flexTemplates:launch?%24alt=json%3Benum-encoding%3Dint
-208c208,210
+210c210,212
 <   }
 ---
 >   },
 >   "location": "us-central1",
 >   "projectId": "${projectId}"
-235c237,275
+237c239,240
 < GET https://dataflow.googleapis.com/v1b3/projects/${projectId}/locations/us-central1/jobs/${jobID}?alt=json&prettyPrint=false&view=JOB_VIEW_ALL
 ---
 > GET https://dataflow.googleapis.com/v1b3/projects/${projectId}/locations/us-central1/jobs/${jobID}?%24alt=json%3Benum-encoding%3Dint&view=JOB_VIEW_SUMMARY
 > Content-Type: application/json
-> 
-> 200 OK
-> Content-Type: application/json; charset=UTF-8
-> Server: ESF
-> Vary: Origin
-> Vary: X-Origin
-> Vary: Referer
-> X-Content-Type-Options: nosniff
-> X-Frame-Options: SAMEORIGIN
-> X-Xss-Protection: 0
-> 
-> {
->   "createTime": "2024-04-01T12:34:56.123456Z",
+251c254,291
+<   "currentState": "JOB_STATE_RUNNING",
+---
 >   "currentState": 11,
 >   "currentStateTime": "2024-04-01T12:34:56.123456Z",
 >   "environment": {
@@ -50,47 +40,6 @@
 > 
 > GET https://dataflow.googleapis.com/v1b3/projects/${projectId}/locations/us-central1/jobs/${jobID}?%24alt=json%3Benum-encoding%3Dint&view=JOB_VIEW_SUMMARY
 > Content-Type: application/json
-249c289
-<   "currentState": "JOB_STATE_RUNNING",
----
->   "currentState": 2,
-428c468
-<   "type": "JOB_TYPE_STREAMING"
----
->   "type": 2
-433c473
-< POST https://dataflow.googleapis.com/v1b3/projects/${projectId}/locations/us-central1/flexTemplates:launch?alt=json&prettyPrint=false
----
-> POST https://dataflow.googleapis.com/v1b3/projects/${projectId}/locations/us-central1/flexTemplates:launch?%24alt=json%3Benum-encoding%3Dint
-439,453c479
-<     "environment": {
-<       "additionalExperiments": [
-<         "disable_runner_v2_reason=java_job_google_template",
-<         "enable_always_on_exception_sampling",
-<         "enable_streaming_java_vmr"
-<       ],
-<       "additionalUserLabels": {
-<         "goog-dataflow-provided-template-name": "cloud_pubsub_to_gcs_text_flex",
-<         "goog-dataflow-provided-template-type": "flex",
-<         "goog-dataflow-provided-template-version": "2024-07-23-00_rc00"
-<       },
-<       "serviceAccountEmail": "${projectNumber}-compute@developer.gserviceaccount.com",
-<       "stagingLocation": "gs://dataflow-staging-us-central1-${projectNumber}/staging",
-<       "tempLocation": "gs://dataflow-staging-us-central1-${projectNumber}/tmp"
-<     },
----
->     "environment": {},
-460c486,488
-<   }
----
->   },
->   "location": "us-central1",
->   "projectId": "${projectId}"
-487c515,554
-< GET https://dataflow.googleapis.com/v1b3/projects/${projectId}/locations/us-central1/jobs/${jobID}?alt=json&prettyPrint=false&view=JOB_VIEW_ALL
----
-> GET https://dataflow.googleapis.com/v1b3/projects/${projectId}/locations/us-central1/jobs/${jobID}?%24alt=json%3Benum-encoding%3Dint&view=JOB_VIEW_SUMMARY
-> Content-Type: application/json
 > 
 > 200 OK
 > Content-Type: application/json; charset=UTF-8
@@ -104,6 +53,43 @@
 > 
 > {
 >   "createTime": "2024-04-01T12:34:56.123456Z",
+>   "currentState": 2,
+430c470
+<   "type": "JOB_TYPE_STREAMING"
+---
+>   "type": 2
+435c475
+< POST https://dataflow.googleapis.com/v1b3/projects/${projectId}/locations/us-central1/flexTemplates:launch?alt=json&prettyPrint=false
+---
+> POST https://dataflow.googleapis.com/v1b3/projects/${projectId}/locations/us-central1/flexTemplates:launch?%24alt=json%3Benum-encoding%3Dint
+442,454d481
+<       "additionalExperiments": [
+<         "disable_runner_v2_reason=java_job_google_template",
+<         "enable_always_on_exception_sampling",
+<         "enable_streaming_java_vmr"
+<       ],
+<       "additionalUserLabels": {
+<         "goog-dataflow-provided-template-name": "cloud_pubsub_to_gcs_text_flex",
+<         "goog-dataflow-provided-template-type": "flex",
+<         "goog-dataflow-provided-template-version": "2024-07-23-00_rc00"
+<       },
+<       "serviceAccountEmail": "${projectNumber}-compute@developer.gserviceaccount.com",
+<       "stagingLocation": "gs://dataflow-staging-us-central1-${projectNumber}/staging",
+<       "tempLocation": "gs://dataflow-staging-us-central1-${projectNumber}/tmp",
+463c490,492
+<   }
+---
+>   },
+>   "location": "us-central1",
+>   "projectId": "${projectId}"
+490c519,520
+< GET https://dataflow.googleapis.com/v1b3/projects/${projectId}/locations/us-central1/jobs/${jobID}?alt=json&prettyPrint=false&view=JOB_VIEW_ALL
+---
+> GET https://dataflow.googleapis.com/v1b3/projects/${projectId}/locations/us-central1/jobs/${jobID}?%24alt=json%3Benum-encoding%3Dint&view=JOB_VIEW_SUMMARY
+> Content-Type: application/json
+504c534,572
+<   "currentState": "JOB_STATE_RUNNING",
+---
 >   "currentState": 11,
 >   "currentStateTime": "2024-04-01T12:34:56.123456Z",
 >   "environment": {
@@ -129,59 +115,69 @@
 > 
 > GET https://dataflow.googleapis.com/v1b3/projects/${projectId}/locations/us-central1/jobs/${jobID}?%24alt=json%3Benum-encoding%3Dint&view=JOB_VIEW_SUMMARY
 > Content-Type: application/json
-501c568
-<   "currentState": "JOB_STATE_RUNNING",
----
+> 
+> 200 OK
+> Content-Type: application/json; charset=UTF-8
+> Server: ESF
+> Vary: Origin
+> Vary: X-Origin
+> Vary: Referer
+> X-Content-Type-Options: nosniff
+> X-Frame-Options: SAMEORIGIN
+> X-Xss-Protection: 0
+> 
+> {
+>   "createTime": "2024-04-01T12:34:56.123456Z",
 >   "currentState": 2,
-682c749
+685c753
 <   "type": "JOB_TYPE_STREAMING"
 ---
 >   "type": 2
-687c754
+690c758
 < PUT https://dataflow.googleapis.com/v1b3/projects/${projectId}/locations/us-central1/jobs/${jobID}?alt=json&prettyPrint=false
 ---
 > PUT https://dataflow.googleapis.com/v1b3/projects/${projectId}/locations/us-central1/jobs/${jobID}?%24alt=json%3Benum-encoding%3Dint
-691c758
+694c762
 <   "requestedState": "JOB_STATE_CANCELLED"
 ---
 >   "requestedState": 5
-705c772
+708c776
 <   "currentState": "JOB_STATE_CANCELLING",
 ---
 >   "currentState": 10,
-709,710c776,777
+712,713c780,781
 <   "requestedState": "JOB_STATE_CANCELLED",
 <   "type": "JOB_TYPE_STREAMING"
 ---
 >   "requestedState": 5,
 >   "type": 2
-715c782,783
+718c786,787
 < GET https://dataflow.googleapis.com/v1b3/projects/${projectId}/locations/us-central1/jobs/${jobID}?alt=json&prettyPrint=false&view=JOB_VIEW_ALL
 ---
 > GET https://dataflow.googleapis.com/v1b3/projects/${projectId}/locations/us-central1/jobs/${jobID}?%24alt=json%3Benum-encoding%3Dint&view=JOB_VIEW_SUMMARY
 > Content-Type: application/json
-729c797
+732c801
 <   "currentState": "JOB_STATE_CANCELLING",
 ---
 >   "currentState": 10,
-907c975
+910c979
 <   "requestedState": "JOB_STATE_CANCELLED",
 ---
 >   "requestedState": 5,
-911c979
+914c983
 <   "type": "JOB_TYPE_STREAMING"
 ---
 >   "type": 2
-916c984,985
+919c988,989
 < GET https://dataflow.googleapis.com/v1b3/projects/${projectId}/locations/us-central1/jobs/${jobID}?alt=json&prettyPrint=false&view=JOB_VIEW_ALL
 ---
 > GET https://dataflow.googleapis.com/v1b3/projects/${projectId}/locations/us-central1/jobs/${jobID}?%24alt=json%3Benum-encoding%3Dint&view=JOB_VIEW_SUMMARY
 > Content-Type: application/json
-930c999
+933c1003
 <   "currentState": "JOB_STATE_CANCELLED",
 ---
 >   "currentState": 5,
-1111c1180
+1114c1184
 <   "type": "JOB_TYPE_STREAMING"
 ---
 >   "type": 2
