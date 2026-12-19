@@ -21,6 +21,7 @@ import (
 	"context"
 	"fmt"
 
+	database "cloud.google.com/go/spanner/admin/database/apiv1"
 	api "cloud.google.com/go/spanner/admin/instance/apiv1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/config"
 )
@@ -44,6 +45,18 @@ func (m *gcpClient) newInstanceAdminClient(ctx context.Context) (*api.InstanceAd
 	client, err := api.NewInstanceAdminRESTClient(ctx, opts...)
 	if err != nil {
 		return nil, fmt.Errorf("building spanner instance client: %w", err)
+	}
+	return client, err
+}
+
+func (m *gcpClient) newDatabaseAdminClient(ctx context.Context) (*database.DatabaseAdminClient, error) {
+	opts, err := m.config.RESTClientOptions()
+	if err != nil {
+		return nil, err
+	}
+	client, err := database.NewDatabaseAdminRESTClient(ctx, opts...)
+	if err != nil {
+		return nil, fmt.Errorf("building spanner database client: %w", err)
 	}
 	return client, err
 }
