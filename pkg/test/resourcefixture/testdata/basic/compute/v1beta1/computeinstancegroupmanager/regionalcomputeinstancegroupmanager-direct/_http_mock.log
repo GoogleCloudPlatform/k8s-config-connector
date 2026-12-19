@@ -1,3 +1,4 @@
+# Phase: CREATE
 GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/healthChecks/${healthCheckID}?alt=json
 Content-Type: application/json
 
@@ -328,7 +329,7 @@ X-Xss-Protection: 0
 
 ---
 
-GET https://compute.googleapis.com/compute/v1/projects/debian-cloud/global/images/debian-11?alt=json&prettyPrint=false
+GET https://compute.googleapis.com/compute/v1/projects/debian-cloud/global/images/debian-12?alt=json&prettyPrint=false
 
 404 Not Found
 Content-Type: application/json; charset=UTF-8
@@ -346,17 +347,17 @@ X-Xss-Protection: 0
     "errors": [
       {
         "domain": "global",
-        "message": "The resource 'projects/debian-cloud/global/images/debian-11' was not found",
+        "message": "The resource 'projects/debian-cloud/global/images/debian-12' was not found",
         "reason": "notFound"
       }
     ],
-    "message": "The resource 'projects/debian-cloud/global/images/debian-11' was not found"
+    "message": "The resource 'projects/debian-cloud/global/images/debian-12' was not found"
   }
 }
 
 ---
 
-GET https://compute.googleapis.com/compute/v1/projects/debian-cloud/global/images/family/debian-11?alt=json&prettyPrint=false
+GET https://compute.googleapis.com/compute/v1/projects/debian-cloud/global/images/family/debian-12?alt=json&prettyPrint=false
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -369,10 +370,10 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "family": "debian-11",
+  "family": "debian-12",
   "kind": "compute#image",
-  "name": "debian-11-bullseye-v20231010",
-  "selfLink": "https://www.googleapis.com/compute/v1/projects/debian-cloud/global/images/debian-11-bullseye-v20231010",
+  "name": "debian-12-bookworm-v20261023",
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/debian-cloud/global/images/debian-12-bookworm-v20261023",
   "status": "READY"
 }
 
@@ -390,7 +391,7 @@ Content-Type: application/json
         "boot": true,
         "initializeParams": {
           "diskType": "pd-standard",
-          "sourceImage": "projects/debian-cloud/global/images/family/debian-11"
+          "sourceImage": "projects/debian-cloud/global/images/family/debian-12"
         },
         "interface": "SCSI",
         "mode": "READ_WRITE",
@@ -526,7 +527,7 @@ X-Xss-Protection: 0
         "index": 0,
         "initializeParams": {
           "diskType": "pd-standard",
-          "sourceImage": "projects/debian-cloud/global/images/family/debian-11"
+          "sourceImage": "projects/debian-cloud/global/images/family/debian-12"
         },
         "interface": "SCSI",
         "kind": "compute#attachedDisk",
@@ -562,7 +563,7 @@ X-Xss-Protection: 0
 
 ---
 
-GET https://compute.googleapis.com/compute/v1/projects/debian-cloud/global/images/debian-11?alt=json&prettyPrint=false
+GET https://compute.googleapis.com/compute/v1/projects/debian-cloud/global/images/debian-12?alt=json&prettyPrint=false
 
 404 Not Found
 Content-Type: application/json; charset=UTF-8
@@ -580,17 +581,17 @@ X-Xss-Protection: 0
     "errors": [
       {
         "domain": "global",
-        "message": "The resource 'projects/debian-cloud/global/images/debian-11' was not found",
+        "message": "The resource 'projects/debian-cloud/global/images/debian-12' was not found",
         "reason": "notFound"
       }
     ],
-    "message": "The resource 'projects/debian-cloud/global/images/debian-11' was not found"
+    "message": "The resource 'projects/debian-cloud/global/images/debian-12' was not found"
   }
 }
 
 ---
 
-GET https://compute.googleapis.com/compute/v1/projects/debian-cloud/global/images/family/debian-11?alt=json&prettyPrint=false
+GET https://compute.googleapis.com/compute/v1/projects/debian-cloud/global/images/family/debian-12?alt=json&prettyPrint=false
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -603,10 +604,10 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "family": "debian-11",
+  "family": "debian-12",
   "kind": "compute#image",
-  "name": "debian-11-bullseye-v20231010",
-  "selfLink": "https://www.googleapis.com/compute/v1/projects/debian-cloud/global/images/debian-11-bullseye-v20231010",
+  "name": "debian-12-bookworm-v20261023",
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/debian-cloud/global/images/debian-12-bookworm-v20261023",
   "status": "READY"
 }
 
@@ -614,6 +615,7 @@ X-Xss-Protection: 0
 
 GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/instanceGroupManagers/${instanceGroupManagerID}
 Content-Type: application/json
+X-Goog-Api-Version: 2026-11-01
 
 404 Not Found
 Content-Type: application/json; charset=UTF-8
@@ -643,6 +645,7 @@ X-Xss-Protection: 0
 
 POST https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/instanceGroupManagers
 Content-Type: application/json
+X-Goog-Api-Version: 2026-11-01
 
 {
   "autoHealingPolicies": [
@@ -652,6 +655,10 @@ Content-Type: application/json
     }
   ],
   "baseInstanceName": "app",
+  "instanceLifecyclePolicy": {
+    "defaultActionOnFailure": "DO_NOTHING",
+    "forceUpdateOnRepair": "YES"
+  },
   "instanceTemplate": "projects/${projectId}/global/instanceTemplates/${instanceTemplateID}",
   "name": "${instanceGroupManagerID}",
   "targetSize": 3,
@@ -697,6 +704,7 @@ X-Xss-Protection: 0
 
 GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/operations/${operationID}
 Content-Type: application/json
+X-Goog-Api-Version: 2026-11-01
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -729,6 +737,7 @@ X-Xss-Protection: 0
 
 GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/instanceGroupManagers/${instanceGroupManagerID}
 Content-Type: application/json
+X-Goog-Api-Version: 2026-11-01
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -752,6 +761,10 @@ X-Xss-Protection: 0
   "fingerprint": "abcdef0123A=",
   "id": "000000000000000000000",
   "instanceGroup": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/instanceGroups/${instanceGroupManagerID}",
+  "instanceLifecyclePolicy": {
+    "defaultActionOnFailure": "DO_NOTHING",
+    "forceUpdateOnRepair": "YES"
+  },
   "instanceTemplate": "projects/${projectId}/global/instanceTemplates/${instanceTemplateID}",
   "kind": "compute#instanceGroupManager",
   "name": "${instanceGroupManagerID}",
@@ -778,8 +791,10 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: UPDATE
 PATCH https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/instanceGroupManagers/${instanceGroupManagerID}
 Content-Type: application/json
+X-Goog-Api-Version: 2026-11-01
 
 {
   "autoHealingPolicies": [
@@ -789,6 +804,10 @@ Content-Type: application/json
     }
   ],
   "baseInstanceName": "app",
+  "instanceLifecyclePolicy": {
+    "defaultActionOnFailure": "REPAIR",
+    "forceUpdateOnRepair": "NO"
+  },
   "instanceTemplate": "projects/${projectId}/global/instanceTemplates/${instanceTemplateID}",
   "name": "${instanceGroupManagerID}",
   "targetSize": 4,
@@ -834,6 +853,7 @@ X-Xss-Protection: 0
 
 GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/operations/${operationID}
 Content-Type: application/json
+X-Goog-Api-Version: 2026-11-01
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -866,6 +886,7 @@ X-Xss-Protection: 0
 
 GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/instanceGroupManagers/${instanceGroupManagerID}
 Content-Type: application/json
+X-Goog-Api-Version: 2026-11-01
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -889,6 +910,10 @@ X-Xss-Protection: 0
   "fingerprint": "abcdef0123A=",
   "id": "000000000000000000000",
   "instanceGroup": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/instanceGroups/${instanceGroupManagerID}",
+  "instanceLifecyclePolicy": {
+    "defaultActionOnFailure": "REPAIR",
+    "forceUpdateOnRepair": "NO"
+  },
   "instanceTemplate": "projects/${projectId}/global/instanceTemplates/${instanceTemplateID}",
   "kind": "compute#instanceGroupManager",
   "name": "${instanceGroupManagerID}",
@@ -915,8 +940,10 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: DELETE
 DELETE https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/instanceGroupManagers/${instanceGroupManagerID}
 Content-Type: application/json
+X-Goog-Api-Version: 2026-11-01
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -933,7 +960,7 @@ X-Xss-Protection: 0
   "insertTime": "2024-04-01T12:34:56.123456Z",
   "kind": "compute#operation",
   "name": "${operationID}",
-  "operationType": "delete",
+  "operationType": "compute.instanceGroupManagers.delete",
   "progress": 0,
   "region": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1",
   "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/operations/${operationID}",
@@ -948,6 +975,7 @@ X-Xss-Protection: 0
 
 GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/operations/${operationID}
 Content-Type: application/json
+X-Goog-Api-Version: 2026-11-01
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -965,7 +993,7 @@ X-Xss-Protection: 0
   "insertTime": "2024-04-01T12:34:56.123456Z",
   "kind": "compute#operation",
   "name": "${operationID}",
-  "operationType": "delete",
+  "operationType": "compute.instanceGroupManagers.delete",
   "progress": 100,
   "region": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1",
   "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/operations/${operationID}",

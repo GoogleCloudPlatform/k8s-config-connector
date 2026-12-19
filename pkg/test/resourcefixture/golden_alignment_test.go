@@ -937,6 +937,16 @@ func normalizeRepresentation(obj interface{}) interface{} {
 		if opType, ok := v["operationType"].(string); ok && opType == "SET_LABELS" {
 			v["operationType"] = "UPDATE_CLUSTER"
 		}
+
+		// Compute Engine Operation: operationType for instanceGroupManagers delete was "delete" in older Compute releases
+		// and is "compute.instanceGroupManagers.delete" in current Compute releases. Normalize "delete" to "compute.instanceGroupManagers.delete" for alignment.
+		if v["kind"] == "compute#operation" {
+			if opType, ok := v["operationType"].(string); ok && opType == "delete" {
+				if targetLink, ok := v["targetLink"].(string); ok && strings.Contains(targetLink, "/instanceGroupManagers/") {
+					v["operationType"] = "compute.instanceGroupManagers.delete"
+				}
+			}
+		}
 		if dps, ok := v["deliveryPipelineSnapshot"].(map[string]interface{}); ok {
 			delete(dps, "etag")
 		}
@@ -2140,6 +2150,29 @@ func TestNormalizeRepresentation_ServicePerimeterEtag(t *testing.T) {
 			"name":  "accessPolicies/12345",
 			"title": "default policy",
 			"etag":  "policy-etag-123",
+		}
+
+		// Act
+		got := normalizeRepresentation(input)
+
+		// Assert
+		if diff := cmp.Diff(want, got); diff != "" {
+			t.Errorf("normalizeRepresentation() mismatch (-want +got):\n%s", diff)
+		}
+	})
+
+	t.Run("normalizes compute operation delete to compute.instanceGroupManagers.delete for instanceGroupManagers", func(t *testing.T) {
+		// Arrange
+		input := map[string]interface{}{
+			"kind":          "compute#operation",
+			"name":          "operations/operation-12345",
+			"operationType": "delete",
+			"targetLink":    "https://www.googleapis.com/compute/v1/projects/my-project/regions/us-central1/instanceGroupManagers/my-igm",
+		}
+		want := map[string]interface{}{
+			"kind":          "compute#operation",
+			"name":          "operations/${operationID}",
+			"operationType": "compute.instanceGroupManagers.delete",
 		}
 
 		// Act
