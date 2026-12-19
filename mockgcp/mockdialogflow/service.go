@@ -75,6 +75,7 @@ func (s *MockService) Register(grpcServer *grpc.Server) {
 	pb.RegisterEncryptionSpecServiceServer(grpcServer, &encryptionSpecServer{MockService: s})
 	pb.RegisterEnvironmentsServer(grpcServer, &environmentsServer{MockService: s})
 	pb.RegisterAgentsServer(grpcServer, &agentsServer{MockService: s})
+	pb.RegisterEntityTypesServer(grpcServer, &esEntityTypesServer{MockService: s})
 	pb_v2.RegisterConversationDatasetsServer(grpcServer, &conversationDatasetsServer{MockService: s})
 	pb_v2.RegisterCompanionAgentsServer(grpcServer, &companionAgentsServer{MockService: s})
 	pb_v2.RegisterGeneratorEvaluationsServer(grpcServer, &generatorEvaluationsServer{MockService: s})
@@ -103,6 +104,7 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 		grpcpb.RegisterEncryptionSpecServiceHandler,
 		grpcpb.RegisterEnvironmentsHandler,
 		grpcpb.RegisterAgentsHandler,
+		grpcpb.RegisterEntityTypesHandler,
 		RegisterConversationDatasetsHandler,
 		RegisterCompanionAgentsHandler,
 		RegisterGeneratorEvaluationsHandler,
@@ -137,6 +139,9 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 		if strings.HasPrefix(r.URL.Path, "/v2/") {
 			r.URL.Path = "/v2beta1/" + strings.TrimPrefix(r.URL.Path, "/v2/")
 		}
+		if len(r.URL.Path) > 1 && strings.HasSuffix(r.URL.Path, "/") {
+			r.URL.Path = strings.TrimSuffix(r.URL.Path, "/")
+		}
 
 		if r.Method == http.MethodGet && strings.Contains(r.URL.Path, "/operations/") {
 			rec := &dialogflowResponseWrapper{ResponseWriter: w, body: &bytes.Buffer{}}
@@ -161,7 +166,6 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 			w.Write(respBytes)
 			return
 		}
-
 		grpcMux.ServeHTTP(w, r)
 	})
 
