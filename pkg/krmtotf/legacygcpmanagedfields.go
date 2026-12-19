@@ -167,7 +167,7 @@ func resolveContainerClusterNodeConfig(r *Resource, liveState *terraform.Instanc
 	if err != nil {
 		return fmt.Errorf("error resolving field '%v' in 'ContainerCluster': %w", nodeConfigFieldInKRMConfig, err)
 	}
-	if exists {
+	if exists && !isContainerClusterNodeConfigEmpty(liveStateMap[nodeConfigFieldInTFState]) {
 		return nil
 	}
 
@@ -192,6 +192,63 @@ func topLevelObjectFieldExistsInStateMap(state map[string]interface{}, field str
 	}
 	// The response returned by terraform may insert a list of size 1 for nested fields.
 	return listVal[0] != nil, nil
+}
+
+// isContainerClusterNodeConfigEmpty checks if node_config in live state contains only default/zero values.
+// When remove-default-node-pool is true, GKE deletes the default node pool but may leave an empty
+// nodeConfig object in the API response with default/zero values (e.g. advancedMachineFeatures with
+// threadsPerCore: 0 and enableNestedVirtualization: false). A real node pool configuration will
+// always have non-zero attributes such as machineType, diskSizeGb, oauthScopes, etc.
+func isContainerClusterNodeConfigEmpty(nodeConfigVal interface{}) bool {
+	listVal, ok := nodeConfigVal.([]interface{})
+	if !ok || len(listVal) == 0 || listVal[0] == nil {
+		return true
+	}
+	return isNodeConfigValueEmpty(listVal[0])
+}
+
+func isNodeConfigValueEmpty(v interface{}) bool {
+	if v == nil {
+		return true
+	}
+	switch val := v.(type) {
+	case string:
+		return val == ""
+	case bool:
+		return !val
+	case int:
+		return val == 0
+	case int32:
+		return val == 0
+	case int64:
+		return val == 0
+	case float32:
+		return val == 0
+	case float64:
+		return val == 0
+	case []interface{}:
+		if len(val) == 0 {
+			return true
+		}
+		for _, item := range val {
+			if !isNodeConfigValueEmpty(item) {
+				return false
+			}
+		}
+		return true
+	case map[string]interface{}:
+		if len(val) == 0 {
+			return true
+		}
+		for _, item := range val {
+			if !isNodeConfigValueEmpty(item) {
+				return false
+			}
+		}
+		return true
+	default:
+		return false
+	}
 }
 
 func resolveContainerNodePoolInitialNodeCount(r *Resource, config map[string]interface{}) error {
