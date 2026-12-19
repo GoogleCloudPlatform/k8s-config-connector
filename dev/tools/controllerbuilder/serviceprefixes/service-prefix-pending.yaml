@@ -38,10 +38,6 @@
 #                  uses it to find the API of each generated Kind
 #   reason         required: why the API needs a decision
 services:
-  - api: accessapproval
-    title: Access Approval API
-    servicePrefix: AccessApproval
-    reason: new API with no KCC Kinds yet
   - api: admanager
     title: Google Ad Manager API
     servicePrefix: AdManager

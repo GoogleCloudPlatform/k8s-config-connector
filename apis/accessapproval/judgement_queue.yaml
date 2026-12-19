@@ -1,0 +1,38 @@
+# Judgement queue for this service, written by controllerbuilder generate-types.
+#
+# Each entry is a call the generator could not make with confidence. Review it,
+# then set status: resolved and a resolution:
+#   accepted        the generated output is right as it is
+#   edited          you changed the type; the note says how
+#   deferred        right, but handled elsewhere; the note says where
+#   not-applicable  wrong for this resource; the note says why
+#
+# Do not delete entries. The file is also the record of what was decided, and
+# regenerating keeps the status of every entry it already has.
+#
+# While a possible-reference entry is open, TestMissingRefs does not fail on
+# that field. Once it is resolved, the field is checked like any other. A field
+# can have several of these entries, one per signal. Give them all the same
+# status, or tests/apichecks fails.
+#
+# Until a Kind's untriaged-bulk-generation entry is resolved, every run checks
+# the Kind again and adds new findings here. The Kind's <kind>_types.go is
+# never rewritten, so after a generator change a finding can name a field that
+# file does not have.
+
+entries:
+  - kind: AccessApprovalSetting
+    group: accessapproval.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: open
+  - kind: AccessApprovalSetting
+    group: accessapproval.cnrm.cloud.google.com
+    reason: identity-multi-pattern
+    detail: proto message google.cloud.accessapproval.v1.AccessApprovalSettings declares 3 resource name patterns (projects/{project}/accessApprovalSettings, folders/{folder}/accessApprovalSettings, organizations/{organization}/accessApprovalSettings); generated identity uses "projects/{project}/accessApprovalSettings" (pass --pattern AccessApprovalSetting=<pattern> to override)
+    status: open
+  - kind: AccessApprovalSetting
+    group: accessapproval.cnrm.cloud.google.com
+    reason: verify-resource-docs-link
+    detail: 'none of these loaded as a page ending in /v1/projects.accessApprovalSettings: https://docs.cloud.google.com/assured-workloads/access-approval/docs/reference/rest/v1/projects.accessApprovalSettings, https://docs.cloud.google.com/access-approval/docs/reference/rest/v1/projects.accessApprovalSettings'
+    status: open
