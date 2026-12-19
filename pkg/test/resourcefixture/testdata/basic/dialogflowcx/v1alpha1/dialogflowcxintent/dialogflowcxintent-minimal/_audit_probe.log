@@ -1,0 +1,16 @@
+GET https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/intents/82d1e613-cbb0-469e-9e10-275f79bdbce8?alt=json
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "description": "Minimal intent test updated",
+  "displayName": "intent-min-${uniqueId}",
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "name": "projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/intents/82d1e613-cbb0-469e-9e10-275f79bdbce8",
+  "priority": 500000
+}
