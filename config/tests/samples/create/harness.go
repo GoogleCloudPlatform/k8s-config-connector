@@ -1188,6 +1188,7 @@ func MaybeSkip(t *testing.T, testKey string, resources []*unstructured.Unstructu
 			case schema.GroupKind{Group: "apihub.cnrm.cloud.google.com", Kind: "APIHubRuntimeProjectAttachment"}:
 			case schema.GroupKind{Group: "apihub.cnrm.cloud.google.com", Kind: "ApihubSpec"}:
 			case schema.GroupKind{Group: "apihub.cnrm.cloud.google.com", Kind: "APIHubSpec"}:
+			case schema.GroupKind{Group: "apihub.cnrm.cloud.google.com", Kind: "APIHubStyleGuide"}:
 			case schema.GroupKind{Group: "apihub.cnrm.cloud.google.com", Kind: "APIHubVersion"}:
 
 			case schema.GroupKind{Group: "apigee.cnrm.cloud.google.com", Kind: "ApigeeAddonsConfig"}:
