@@ -228,16 +228,6 @@ func InstanceGroupManagerToUnstructured(r *dclService.InstanceGroupManager) *uns
 	if r.TargetSize != nil {
 		u.Object["targetSize"] = *r.TargetSize
 	}
-	if r.InstanceLifecyclePolicy != nil && r.InstanceLifecyclePolicy != dclService.EmptyInstanceGroupManagerInstanceLifecyclePolicy {
-		rInstanceLifecyclePolicy := make(map[string]interface{})
-		if r.InstanceLifecyclePolicy.DefaultActionOnFailure != nil {
-			rInstanceLifecyclePolicy["defaultActionOnFailure"] = string(*r.InstanceLifecyclePolicy.DefaultActionOnFailure)
-		}
-		if r.InstanceLifecyclePolicy.ForceUpdateOnRepair != nil {
-			rInstanceLifecyclePolicy["forceUpdateOnRepair"] = string(*r.InstanceLifecyclePolicy.ForceUpdateOnRepair)
-		}
-		u.Object["instanceLifecyclePolicy"] = rInstanceLifecyclePolicy
-	}
 	if r.UpdatePolicy != nil && r.UpdatePolicy != dclService.EmptyInstanceGroupManagerUpdatePolicy {
 		rUpdatePolicy := make(map[string]interface{})
 		if r.UpdatePolicy.InstanceRedistributionType != nil {
@@ -741,27 +731,6 @@ func UnstructuredToInstanceGroupManager(u *unstructured.Resource) (*dclService.I
 			r.TargetSize = dcl.Int64(i)
 		} else {
 			return nil, fmt.Errorf("r.TargetSize: expected int64")
-		}
-	}
-	if _, ok := u.Object["instanceLifecyclePolicy"]; ok {
-		if rInstanceLifecyclePolicy, ok := u.Object["instanceLifecyclePolicy"].(map[string]interface{}); ok {
-			r.InstanceLifecyclePolicy = &dclService.InstanceGroupManagerInstanceLifecyclePolicy{}
-			if _, ok := rInstanceLifecyclePolicy["defaultActionOnFailure"]; ok {
-				if s, ok := rInstanceLifecyclePolicy["defaultActionOnFailure"].(string); ok {
-					r.InstanceLifecyclePolicy.DefaultActionOnFailure = dclService.InstanceGroupManagerInstanceLifecyclePolicyDefaultActionOnFailureEnumRef(s)
-				} else {
-					return nil, fmt.Errorf("r.InstanceLifecyclePolicy.DefaultActionOnFailure: expected string")
-				}
-			}
-			if _, ok := rInstanceLifecyclePolicy["forceUpdateOnRepair"]; ok {
-				if s, ok := rInstanceLifecyclePolicy["forceUpdateOnRepair"].(string); ok {
-					r.InstanceLifecyclePolicy.ForceUpdateOnRepair = dclService.InstanceGroupManagerInstanceLifecyclePolicyForceUpdateOnRepairEnumRef(s)
-				} else {
-					return nil, fmt.Errorf("r.InstanceLifecyclePolicy.ForceUpdateOnRepair: expected string")
-				}
-			}
-		} else {
-			return nil, fmt.Errorf("r.InstanceLifecyclePolicy: expected map[string]interface{}")
 		}
 	}
 	if _, ok := u.Object["updatePolicy"]; ok {
