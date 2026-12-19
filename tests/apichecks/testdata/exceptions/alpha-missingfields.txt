@@ -1385,6 +1385,19 @@
 [missing_field] crd=appoptimizereports.appoptimize.cnrm.cloud.google.com version=v1alpha1: field ".spec.scopes[].projectRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=assuredworkloadsworkloads.assuredworkloads.cnrm.cloud.google.com version=v1alpha1: field ".spec.enableSovereignControls" is not set in unstructured objects
 [missing_field] crd=assuredworkloadsworkloads.assuredworkloads.cnrm.cloud.google.com version=v1alpha1: field ".spec.partner" is not set in unstructured objects
+[missing_field] crd=auditmanagerauditschedules.auditmanager.cnrm.cloud.google.com version=v1alpha1: field ".spec.complianceFramework" is not set in unstructured objects
+[missing_field] crd=auditmanagerauditschedules.auditmanager.cnrm.cloud.google.com version=v1alpha1: field ".spec.displayName" is not set in unstructured objects
+[missing_field] crd=auditmanagerauditschedules.auditmanager.cnrm.cloud.google.com version=v1alpha1: field ".spec.gcsURI" is not set in unstructured objects
+[missing_field] crd=auditmanagerauditschedules.auditmanager.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
+[missing_field] crd=auditmanagerauditschedules.auditmanager.cnrm.cloud.google.com version=v1alpha1: field ".spec.parameterOverrides" is not set in unstructured objects
+[missing_field] crd=auditmanagerauditschedules.auditmanager.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
+[missing_field] crd=auditmanagerauditschedules.auditmanager.cnrm.cloud.google.com version=v1alpha1: field ".spec.reportExportFormats[]" is not set in unstructured objects
+[missing_field] crd=auditmanagerauditschedules.auditmanager.cnrm.cloud.google.com version=v1alpha1: field ".spec.reportFormat" is not set in unstructured objects
+[missing_field] crd=auditmanagerauditschedules.auditmanager.cnrm.cloud.google.com version=v1alpha1: field ".spec.scheduleConfig.endTime" is not set in unstructured objects
+[missing_field] crd=auditmanagerauditschedules.auditmanager.cnrm.cloud.google.com version=v1alpha1: field ".spec.scheduleConfig.frequency" is not set in unstructured objects
+[missing_field] crd=auditmanagerauditschedules.auditmanager.cnrm.cloud.google.com version=v1alpha1: field ".spec.scheduleConfig.startTime" is not set in unstructured objects
+[missing_field] crd=auditmanagerauditschedules.auditmanager.cnrm.cloud.google.com version=v1alpha1: field ".spec.scheduleConfig.timeZone" is not set in unstructured objects
+[missing_field] crd=auditmanagerauditschedules.auditmanager.cnrm.cloud.google.com version=v1alpha1: field ".spec.state" is not set in unstructured objects
 [missing_field] crd=backupdrdatasources.backupdr.cnrm.cloud.google.com version=v1alpha1: field ".spec.backupCount" is not set in unstructured objects
 [missing_field] crd=backupdrdatasources.backupdr.cnrm.cloud.google.com version=v1alpha1: field ".spec.dataSourceBackupApplianceApplication.applianceID" is not set in unstructured objects
 [missing_field] crd=backupdrdatasources.backupdr.cnrm.cloud.google.com version=v1alpha1: field ".spec.dataSourceBackupApplianceApplication.applicationID" is not set in unstructured objects
