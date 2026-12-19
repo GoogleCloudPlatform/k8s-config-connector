@@ -231,9 +231,6 @@ func (s *StorageControlService) UpdateProjectIntelligenceConfig(ctx context.Cont
 		return nil, status.Errorf(codes.InvalidArgument, "intelligence_config must be provided")
 	}
 	name := incoming.GetName()
-	if name == "" {
-		name = req.GetIntelligenceConfig().GetName()
-	}
 	parsed, err := s.parseProjectIntelligenceConfigName(name)
 	if err != nil {
 		return nil, err
