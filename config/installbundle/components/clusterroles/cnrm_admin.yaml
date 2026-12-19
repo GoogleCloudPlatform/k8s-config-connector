@@ -236,6 +236,18 @@ rules:
   - patch
   - delete
 - apiGroups:
+  - auditmanager.cnrm.cloud.google.com
+  resources:
+  - '*'
+  verbs:
+  - get
+  - list
+  - watch
+  - create
+  - update
+  - patch
+  - delete
+- apiGroups:
   - automl.cnrm.cloud.google.com
   resources:
   - '*'

@@ -144,6 +144,11 @@ services:
     servicePrefix: AssuredWorkloads
     protoPackages:
       - google.cloud.assuredworkloads.v1
+  - api: auditmanager
+    title: Audit Manager API
+    servicePrefix: AuditManager
+    protoPackages:
+      - google.cloud.auditmanager.v1
   - api: automl
     title: Cloud AutoML API
     servicePrefix: AutoML
