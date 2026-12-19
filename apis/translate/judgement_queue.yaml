@@ -27,14 +27,14 @@ entries:
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
     status: resolved
     resolution: edited
-    note: triaged all findings; updated parent to inlined *parent.ProjectAndLocationRef, confirmed server-generated identity, and verified documentation link
+    note: triaged all findings; updated parent to inlined *parent.ProjectAndLocationRef, confirmed client-specified identity, and verified documentation link
   - kind: TranslateAdaptiveMTDataset
     group: translate.cnrm.cloud.google.com
     reason: identity-server-generated-id
     detail: generated TranslateAdaptiveMTDatasetIdentity implements identity.ServerGeneratedIdentity because the Create RPC has no *_id parameter; confirm whether the resource ID is truly server-generated or client-specified in .name
     status: resolved
-    resolution: accepted
-    note: confirmed server-generated ID; CreateAdaptiveMtDatasetRequest takes no dataset_id or client-specified name
+    resolution: edited
+    note: confirmed client-specified ID via real GCP testing; CreateAdaptiveMtDataset requires adaptive_mt_dataset.name to be set with the client-specified resource ID
   - kind: TranslateAdaptiveMTDataset
     group: translate.cnrm.cloud.google.com
     reason: verify-resource-docs-link

@@ -8724,12 +8724,6 @@
 [missing_field] crd=transcoderjobtemplates.transcoder.cnrm.cloud.google.com version=v1alpha1: field ".spec.config.spriteSheets[].interval" is not set in unstructured objects
 [missing_field] crd=transcoderjobtemplates.transcoder.cnrm.cloud.google.com version=v1alpha1: field ".spec.config.spriteSheets[].quality" is not set in unstructured objects
 [missing_field] crd=transcoderjobtemplates.transcoder.cnrm.cloud.google.com version=v1alpha1: field ".spec.config.spriteSheets[].startTimeOffset" is not set in unstructured objects
-[missing_field] crd=translateadaptivemtdatasets.translate.cnrm.cloud.google.com version=v1alpha1: field ".spec.displayName" is not set in unstructured objects
-[missing_field] crd=translateadaptivemtdatasets.translate.cnrm.cloud.google.com version=v1alpha1: field ".spec.exampleCount" is not set in unstructured objects
-[missing_field] crd=translateadaptivemtdatasets.translate.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
-[missing_field] crd=translateadaptivemtdatasets.translate.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=translateadaptivemtdatasets.translate.cnrm.cloud.google.com version=v1alpha1: field ".spec.sourceLanguageCode" is not set in unstructured objects
-[missing_field] crd=translateadaptivemtdatasets.translate.cnrm.cloud.google.com version=v1alpha1: field ".spec.targetLanguageCode" is not set in unstructured objects
 [missing_field] crd=translateglossaryentries.translate.cnrm.cloud.google.com version=v1alpha1: field ".spec.description" is not set in unstructured objects
 [missing_field] crd=translateglossaryentries.translate.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
 [missing_field] crd=translateglossaryentries.translate.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set

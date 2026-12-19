@@ -180,7 +180,6 @@ BLOCKED_KINDS=(
     "TestingDeviceSession"
     "TPUQueuedResource"
     "TranscoderJob"
-    "TranslateAdaptiveMTDataset"
     "TranslateGlossaryEntry"
     "TranslateModel"
     "VertexAICachedContent"
