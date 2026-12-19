@@ -5863,6 +5863,7 @@
 [missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.inspectDetails.requestedOptions.jobConfig.actions[].publishSummaryToCscc" is not set in unstructured objects
 [missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.inspectDetails.requestedOptions.jobConfig.actions[].publishToStackdriver" is not set in unstructured objects
 [missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.inspectDetails.requestedOptions.jobConfig.actions[].saveFindings.outputConfig.outputSchema" is not set in unstructured objects
+[missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.inspectDetails.requestedOptions.jobConfig.actions[].saveFindings.outputConfig.storagePath.path" is not set in unstructured objects
 [missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.inspectDetails.requestedOptions.jobConfig.actions[].saveFindings.outputConfig.table.datasetID" is not set in unstructured objects
 [missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.inspectDetails.requestedOptions.jobConfig.actions[].saveFindings.outputConfig.table.projectID" is not set in unstructured objects
 [missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.inspectDetails.requestedOptions.jobConfig.actions[].saveFindings.outputConfig.table.tableID" is not set in unstructured objects
@@ -6174,6 +6175,7 @@
 [missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.riskDetails.requestedOptions.jobConfig.actions[].publishSummaryToCscc" is not set in unstructured objects
 [missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.riskDetails.requestedOptions.jobConfig.actions[].publishToStackdriver" is not set in unstructured objects
 [missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.riskDetails.requestedOptions.jobConfig.actions[].saveFindings.outputConfig.outputSchema" is not set in unstructured objects
+[missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.riskDetails.requestedOptions.jobConfig.actions[].saveFindings.outputConfig.storagePath.path" is not set in unstructured objects
 [missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.riskDetails.requestedOptions.jobConfig.actions[].saveFindings.outputConfig.table.datasetID" is not set in unstructured objects
 [missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.riskDetails.requestedOptions.jobConfig.actions[].saveFindings.outputConfig.table.projectID" is not set in unstructured objects
 [missing_field] crd=dlpjobs.dlp.cnrm.cloud.google.com version=v1alpha1: field ".spec.riskDetails.requestedOptions.jobConfig.actions[].saveFindings.outputConfig.table.tableID" is not set in unstructured objects

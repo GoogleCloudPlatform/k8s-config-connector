@@ -154,6 +154,15 @@ spec:
                                     BASIC_COLUMNS, GCS_COLUMNS, DATASTORE_COLUMNS,
                                     BIG_QUERY_COLUMNS, ALL_COLUMNS'
                                   type: string
+                                storagePath:
+                                  description: Store findings to a Cloud Storage location.
+                                  properties:
+                                    path:
+                                      description: 'A url representing a file or path
+                                        (no wildcards) in Cloud Storage. Example:
+                                        gs://[BUCKET_NAME]/dictionary.txt'
+                                      type: string
+                                  type: object
                                 table:
                                   description: 'Store findings in an existing table
                                     or a new table in an existing dataset. If table_id

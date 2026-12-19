@@ -1,0 +1,1878 @@
+# Phase: CREATE
+POST https://dlp.googleapis.com/v2/projects/${projectId}/locations/us-west2/storedInfoTypes?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
+
+{
+  "config": {
+    "regex": {
+      "pattern": ".*"
+    }
+  }
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "currentVersion": {
+    "config": {
+      "regex": {
+        "pattern": ".*"
+      }
+    },
+    "createTime": "2026-12-19T03:46:15.375220Z",
+    "state": "READY"
+  },
+  "name": "projects/${projectId}/locations/us-west2/storedInfoTypes/285018381210804947"
+}
+
+---
+
+GET https://dlp.googleapis.com/v2/projects/${projectId}/locations/us-west2/storedInfoTypes/285018381210804947?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "currentVersion": {
+    "config": {
+      "regex": {
+        "pattern": ".*"
+      }
+    },
+    "createTime": "2026-12-19T03:46:15.375220Z",
+    "state": "READY"
+  },
+  "name": "projects/${projectId}/locations/us-west2/storedInfoTypes/285018381210804947"
+}
+
+---
+
+GET https://storage.googleapis.com/storage/v1/b/dlpjobtrigger-dep-${uniqueId}?alt=json&prettyPrint=false
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Pragma: no-cache
+Server: UploadServer
+Vary: Origin
+Vary: X-Origin
+
+{
+  "error": {
+    "code": 404,
+    "errors": [
+      {
+        "domain": "global",
+        "message": "The specified bucket does not exist.",
+        "reason": "notFound"
+      }
+    ],
+    "message": "The specified bucket does not exist."
+  }
+}
+
+---
+
+POST https://storage.googleapis.com/storage/v1/b?alt=json&prettyPrint=false&project=${projectId}
+Content-Type: application/json
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+{
+  "iamConfiguration": {
+    "uniformBucketLevelAccess": {
+      "enabled": false
+    }
+  },
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "lifecycle": {
+    "rule": []
+  },
+  "location": "US-WEST2",
+  "name": "dlpjobtrigger-dep-${uniqueId}",
+  "storageClass": "STANDARD"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Pragma: no-cache
+Server: UploadServer
+Vary: Origin
+Vary: X-Origin
+
+{
+  "etag": "abcdef0123A=",
+  "generation": "12345678901234",
+  "iamConfiguration": {
+    "bucketPolicyOnly": {
+      "enabled": false
+    },
+    "publicAccessPrevention": "inherited",
+    "uniformBucketLevelAccess": {
+      "enabled": false
+    }
+  },
+  "id": "000000000000000000000",
+  "kind": "storage#bucket",
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "location": "US-WEST2",
+  "locationType": "region",
+  "metageneration": "1",
+  "name": "dlpjobtrigger-dep-${uniqueId}",
+  "projectNumber": "${projectNumber}",
+  "satisfiesPZI": true,
+  "selfLink": "https://www.googleapis.com/storage/v1/b/dlpjobtrigger-dep-${uniqueId}",
+  "softDeletePolicy": {
+    "effectiveTime": "2024-04-01T12:34:56.123456Z",
+    "retentionDurationSeconds": "604800"
+  },
+  "storageClass": "STANDARD",
+  "timeCreated": "2024-04-01T12:34:56.123456Z",
+  "updated": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+GET https://storage.googleapis.com/storage/v1/b/dlpjobtrigger-dep-${uniqueId}?alt=json&prettyPrint=false
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: UploadServer
+Vary: Origin
+Vary: X-Origin
+
+{
+  "etag": "abcdef0123A=",
+  "generation": "12345678901234",
+  "iamConfiguration": {
+    "bucketPolicyOnly": {
+      "enabled": false
+    },
+    "publicAccessPrevention": "inherited",
+    "uniformBucketLevelAccess": {
+      "enabled": false
+    }
+  },
+  "id": "000000000000000000000",
+  "kind": "storage#bucket",
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "location": "US-WEST2",
+  "locationType": "region",
+  "metageneration": "1",
+  "name": "dlpjobtrigger-dep-${uniqueId}",
+  "projectNumber": "${projectNumber}",
+  "satisfiesPZI": true,
+  "selfLink": "https://www.googleapis.com/storage/v1/b/dlpjobtrigger-dep-${uniqueId}",
+  "softDeletePolicy": {
+    "effectiveTime": "2024-04-01T12:34:56.123456Z",
+    "retentionDurationSeconds": "604800"
+  },
+  "storageClass": "STANDARD",
+  "timeCreated": "2024-04-01T12:34:56.123456Z",
+  "updated": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+GET https://storage.googleapis.com/storage/v1/b/dlpjobtrigger-dep-${uniqueId}/iam?alt=json&optionsRequestedPolicyVersion=3
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: UploadServer
+Vary: Origin
+Vary: X-Origin
+
+{
+  "bindings": [
+    {
+      "members": [
+        "projectEditor:${projectId}",
+        "projectOwner:${projectId}"
+      ],
+      "role": "roles/storage.legacyBucketOwner"
+    },
+    {
+      "members": [
+        "projectViewer:${projectId}"
+      ],
+      "role": "roles/storage.legacyBucketReader"
+    }
+  ],
+  "etag": "abcdef0123A=",
+  "kind": "storage#policy",
+  "resourceId": "projects/_/buckets/dlpjobtrigger-dep-${uniqueId}",
+  "version": 1
+}
+
+---
+
+PUT https://storage.googleapis.com/storage/v1/b/dlpjobtrigger-dep-${uniqueId}/iam?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+{
+  "bindings": [
+    {
+      "members": [
+        "serviceAccount:service-${projectNumber}@dlp-api.iam.gserviceaccount.com"
+      ],
+      "role": "roles/storage.admin"
+    },
+    {
+      "members": [
+        "projectEditor:${projectId}",
+        "projectOwner:${projectId}"
+      ],
+      "role": "roles/storage.legacyBucketOwner"
+    },
+    {
+      "members": [
+        "projectViewer:${projectId}"
+      ],
+      "role": "roles/storage.legacyBucketReader"
+    }
+  ],
+  "etag": "abcdef0123A=",
+  "version": 3
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Pragma: no-cache
+Server: UploadServer
+Vary: Origin
+Vary: X-Origin
+
+{
+  "bindings": [
+    {
+      "members": [
+        "serviceAccount:service-${projectNumber}@dlp-api.iam.gserviceaccount.com"
+      ],
+      "role": "roles/storage.admin"
+    },
+    {
+      "members": [
+        "projectEditor:${projectId}",
+        "projectOwner:${projectId}"
+      ],
+      "role": "roles/storage.legacyBucketOwner"
+    },
+    {
+      "members": [
+        "projectViewer:${projectId}"
+      ],
+      "role": "roles/storage.legacyBucketReader"
+    }
+  ],
+  "etag": "abcdef0123A=",
+  "kind": "storage#policy",
+  "resourceId": "projects/_/buckets/dlpjobtrigger-dep-${uniqueId}",
+  "version": 1
+}
+
+---
+
+GET https://storage.googleapis.com/storage/v1/b/dlpjobtrigger-dep-${uniqueId}/iam?alt=json&optionsRequestedPolicyVersion=3
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: UploadServer
+Vary: Origin
+Vary: X-Origin
+
+{
+  "bindings": [
+    {
+      "members": [
+        "serviceAccount:service-${projectNumber}@dlp-api.iam.gserviceaccount.com"
+      ],
+      "role": "roles/storage.admin"
+    },
+    {
+      "members": [
+        "projectEditor:${projectId}",
+        "projectOwner:${projectId}"
+      ],
+      "role": "roles/storage.legacyBucketOwner"
+    },
+    {
+      "members": [
+        "projectViewer:${projectId}"
+      ],
+      "role": "roles/storage.legacyBucketReader"
+    }
+  ],
+  "etag": "abcdef0123A=",
+  "kind": "storage#policy",
+  "resourceId": "projects/_/buckets/dlpjobtrigger-dep-${uniqueId}",
+  "version": 1
+}
+
+---
+
+POST https://dlp.googleapis.com/v2/projects/${projectId}/locations/us-west2/jobTriggers?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
+
+{
+  "jobTrigger": {
+    "description": "A sample job trigger using cloud storage",
+    "displayName": "sample-trigger",
+    "inspectJob": {
+      "actions": [
+        {
+          "saveFindings": {
+            "outputConfig": {
+              "storagePath": {
+                "path": "gs://dlpjobtrigger-dep-${uniqueId}/findings-1/"
+              }
+            }
+          }
+        }
+      ],
+      "inspectConfig": {
+        "customInfoTypes": [
+          {
+            "detectionRules": [
+              {
+                "hotwordRule": {
+                  "hotwordRegex": {
+                    "groupIndexes": [
+                      1,
+                      2
+                    ],
+                    "pattern": "([1-3])([0-9]*)"
+                  },
+                  "likelihoodAdjustment": {
+                    "fixedLikelihood": "VERY_LIKELY"
+                  },
+                  "proximity": {
+                    "windowAfter": 3,
+                    "windowBefore": 3
+                  }
+                }
+              },
+              {
+                "hotwordRule": {
+                  "likelihoodAdjustment": {
+                    "relativeLikelihood": -1
+                  }
+                }
+              }
+            ],
+            "dictionary": {
+              "wordList": {
+                "words": [
+                  "one",
+                  "two"
+                ]
+              }
+            },
+            "exclusionType": "EXCLUSION_TYPE_EXCLUDE",
+            "infoType": {
+              "name": "PHONE_NUMBER",
+              "version": "1"
+            },
+            "likelihood": "LIKELY"
+          },
+          {
+            "dictionary": {
+              "cloudStoragePath": {
+                "path": "gs://dlpjobtrigger-dep-${uniqueId}/dictionary-1"
+              }
+            }
+          },
+          {
+            "regex": {
+              "groupIndexes": [
+                1,
+                2
+              ],
+              "pattern": "([a-e]+)([f-z]*)"
+            }
+          },
+          {
+            "storedType": {
+              "name": "projects/${projectId}/storedInfoTypes/285018381210804947"
+            }
+          }
+        ],
+        "excludeInfoTypes": true,
+        "includeQuote": true,
+        "infoTypes": [
+          {
+            "name": "AGE"
+          }
+        ],
+        "limits": {
+          "maxFindingsPerInfoType": [
+            {
+              "infoType": {
+                "name": "AGE",
+                "version": "1"
+              },
+              "maxFindings": 3
+            }
+          ],
+          "maxFindingsPerItem": 3,
+          "maxFindingsPerRequest": 3
+        },
+        "minLikelihood": "UNLIKELY",
+        "ruleSet": [
+          {
+            "infoTypes": [
+              {
+                "name": "AGE",
+                "version": "1"
+              }
+            ],
+            "rules": [
+              {
+                "hotwordRule": {
+                  "hotwordRegex": {
+                    "groupIndexes": [
+                      1,
+                      2
+                    ],
+                    "pattern": "([1-4])([0-9]*)"
+                  },
+                  "likelihoodAdjustment": {
+                    "fixedLikelihood": "VERY_LIKELY"
+                  },
+                  "proximity": {
+                    "windowAfter": 3,
+                    "windowBefore": 3
+                  }
+                }
+              },
+              {
+                "hotwordRule": {
+                  "likelihoodAdjustment": {
+                    "relativeLikelihood": -1
+                  }
+                }
+              },
+              {
+                "exclusionRule": {
+                  "dictionary": {
+                    "wordList": {
+                      "words": [
+                        "one",
+                        "two"
+                      ]
+                    }
+                  },
+                  "matchingType": "MATCHING_TYPE_FULL_MATCH"
+                }
+              },
+              {
+                "exclusionRule": {
+                  "dictionary": {
+                    "cloudStoragePath": {
+                      "path": "gs://dlpjobtrigger-dep-${uniqueId}/dictionary-2"
+                    }
+                  }
+                }
+              },
+              {
+                "exclusionRule": {
+                  "regex": {
+                    "groupIndexes": [
+                      1,
+                      2
+                    ],
+                    "pattern": "([+-])([0-9]+)"
+                  }
+                }
+              },
+              {
+                "exclusionRule": {
+                  "excludeInfoTypes": {
+                    "infoTypes": [
+                      {
+                        "name": "AGE",
+                        "version": "1"
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "inspectTemplateName": "fake",
+      "storageConfig": {
+        "cloudStorageOptions": {
+          "bytesLimitPerFile": 1,
+          "fileSet": {
+            "url": "gs://dlpjobtrigger-dep-${uniqueId}/scan-*"
+          },
+          "fileTypes": [
+            "BINARY_FILE",
+            "TEXT_FILE"
+          ],
+          "filesLimitPercent": 50,
+          "sampleMethod": "TOP"
+        },
+        "timespanConfig": {
+          "enableAutoPopulationOfTimespanConfig": true,
+          "endTime": "2018-01-15T01:30:15.010Z",
+          "startTime": "2017-01-15T01:30:15.010Z",
+          "timestampField": {
+            "name": "sample-field"
+          }
+        }
+      }
+    },
+    "status": "HEALTHY",
+    "triggers": [
+      {
+        "schedule": {
+          "recurrencePeriodDuration": "86400s"
+        }
+      }
+    ]
+  }
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "description": "A sample job trigger using cloud storage",
+  "displayName": "sample-trigger",
+  "inspectJob": {
+    "actions": [
+      {
+        "saveFindings": {
+          "outputConfig": {
+            "storagePath": {
+              "path": "gs://dlpjobtrigger-dep-${uniqueId}/findings-1/"
+            }
+          }
+        }
+      }
+    ],
+    "inspectConfig": {
+      "customInfoTypes": [
+        {
+          "detectionRules": [
+            {
+              "hotwordRule": {
+                "hotwordRegex": {
+                  "groupIndexes": [
+                    1,
+                    2
+                  ],
+                  "pattern": "([1-3])([0-9]*)"
+                },
+                "likelihoodAdjustment": {
+                  "fixedLikelihood": "VERY_LIKELY"
+                },
+                "proximity": {
+                  "windowAfter": 3,
+                  "windowBefore": 3
+                }
+              }
+            },
+            {
+              "hotwordRule": {
+                "likelihoodAdjustment": {
+                  "relativeLikelihood": -1
+                }
+              }
+            }
+          ],
+          "dictionary": {
+            "wordList": {
+              "words": [
+                "one",
+                "two"
+              ]
+            }
+          },
+          "exclusionType": "EXCLUSION_TYPE_EXCLUDE",
+          "infoType": {
+            "name": "PHONE_NUMBER",
+            "version": "1"
+          },
+          "likelihood": "LIKELY"
+        },
+        {
+          "dictionary": {
+            "cloudStoragePath": {
+              "path": "gs://dlpjobtrigger-dep-${uniqueId}/dictionary-1"
+            }
+          }
+        },
+        {
+          "regex": {
+            "groupIndexes": [
+              1,
+              2
+            ],
+            "pattern": "([a-e]+)([f-z]*)"
+          }
+        },
+        {
+          "storedType": {
+            "name": "projects/${projectId}/storedInfoTypes/285018381210804947"
+          }
+        }
+      ],
+      "excludeInfoTypes": true,
+      "includeQuote": true,
+      "infoTypes": [
+        {
+          "name": "AGE"
+        }
+      ],
+      "limits": {
+        "maxFindingsPerInfoType": [
+          {
+            "infoType": {
+              "name": "AGE",
+              "version": "1"
+            },
+            "maxFindings": 3
+          }
+        ],
+        "maxFindingsPerItem": 3,
+        "maxFindingsPerRequest": 3
+      },
+      "minLikelihood": "UNLIKELY",
+      "ruleSet": [
+        {
+          "infoTypes": [
+            {
+              "name": "AGE",
+              "version": "1"
+            }
+          ],
+          "rules": [
+            {
+              "hotwordRule": {
+                "hotwordRegex": {
+                  "groupIndexes": [
+                    1,
+                    2
+                  ],
+                  "pattern": "([1-4])([0-9]*)"
+                },
+                "likelihoodAdjustment": {
+                  "fixedLikelihood": "VERY_LIKELY"
+                },
+                "proximity": {
+                  "windowAfter": 3,
+                  "windowBefore": 3
+                }
+              }
+            },
+            {
+              "hotwordRule": {
+                "likelihoodAdjustment": {
+                  "relativeLikelihood": -1
+                }
+              }
+            },
+            {
+              "exclusionRule": {
+                "dictionary": {
+                  "wordList": {
+                    "words": [
+                      "one",
+                      "two"
+                    ]
+                  }
+                },
+                "matchingType": "MATCHING_TYPE_FULL_MATCH"
+              }
+            },
+            {
+              "exclusionRule": {
+                "dictionary": {
+                  "cloudStoragePath": {
+                    "path": "gs://dlpjobtrigger-dep-${uniqueId}/dictionary-2"
+                  }
+                }
+              }
+            },
+            {
+              "exclusionRule": {
+                "regex": {
+                  "groupIndexes": [
+                    1,
+                    2
+                  ],
+                  "pattern": "([+-])([0-9]+)"
+                }
+              }
+            },
+            {
+              "exclusionRule": {
+                "excludeInfoTypes": {
+                  "infoTypes": [
+                    {
+                      "name": "AGE",
+                      "version": "1"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "inspectTemplateName": "fake",
+    "storageConfig": {
+      "cloudStorageOptions": {
+        "bytesLimitPerFile": "1",
+        "fileSet": {
+          "url": "gs://dlpjobtrigger-dep-${uniqueId}/scan-*"
+        },
+        "fileTypes": [
+          "BINARY_FILE",
+          "TEXT_FILE"
+        ],
+        "filesLimitPercent": 50,
+        "sampleMethod": "TOP"
+      },
+      "timespanConfig": {
+        "enableAutoPopulationOfTimespanConfig": true,
+        "endTime": "2018-01-15T01:30:15.010Z",
+        "startTime": "2017-01-15T01:30:15.010Z",
+        "timestampField": {
+          "name": "sample-field"
+        }
+      }
+    }
+  },
+  "name": "projects/${projectId}/locations/us-west2/jobTriggers/2764379024832074066",
+  "status": "HEALTHY",
+  "triggers": [
+    {
+      "schedule": {
+        "recurrencePeriodDuration": "86400s"
+      }
+    }
+  ],
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+GET https://dlp.googleapis.com/v2/projects/${projectId}/locations/us-west2/jobTriggers/2764379024832074066?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "description": "A sample job trigger using cloud storage",
+  "displayName": "sample-trigger",
+  "inspectJob": {
+    "actions": [
+      {
+        "saveFindings": {
+          "outputConfig": {
+            "storagePath": {
+              "path": "gs://dlpjobtrigger-dep-${uniqueId}/findings-1/"
+            }
+          }
+        }
+      }
+    ],
+    "inspectConfig": {
+      "customInfoTypes": [
+        {
+          "detectionRules": [
+            {
+              "hotwordRule": {
+                "hotwordRegex": {
+                  "groupIndexes": [
+                    1,
+                    2
+                  ],
+                  "pattern": "([1-3])([0-9]*)"
+                },
+                "likelihoodAdjustment": {
+                  "fixedLikelihood": "VERY_LIKELY"
+                },
+                "proximity": {
+                  "windowAfter": 3,
+                  "windowBefore": 3
+                }
+              }
+            },
+            {
+              "hotwordRule": {
+                "likelihoodAdjustment": {
+                  "relativeLikelihood": -1
+                }
+              }
+            }
+          ],
+          "dictionary": {
+            "wordList": {
+              "words": [
+                "one",
+                "two"
+              ]
+            }
+          },
+          "exclusionType": "EXCLUSION_TYPE_EXCLUDE",
+          "infoType": {
+            "name": "PHONE_NUMBER",
+            "version": "1"
+          },
+          "likelihood": "LIKELY"
+        },
+        {
+          "dictionary": {
+            "cloudStoragePath": {
+              "path": "gs://dlpjobtrigger-dep-${uniqueId}/dictionary-1"
+            }
+          }
+        },
+        {
+          "regex": {
+            "groupIndexes": [
+              1,
+              2
+            ],
+            "pattern": "([a-e]+)([f-z]*)"
+          }
+        },
+        {
+          "storedType": {
+            "name": "projects/${projectId}/storedInfoTypes/285018381210804947"
+          }
+        }
+      ],
+      "excludeInfoTypes": true,
+      "includeQuote": true,
+      "infoTypes": [
+        {
+          "name": "AGE"
+        }
+      ],
+      "limits": {
+        "maxFindingsPerInfoType": [
+          {
+            "infoType": {
+              "name": "AGE",
+              "version": "1"
+            },
+            "maxFindings": 3
+          }
+        ],
+        "maxFindingsPerItem": 3,
+        "maxFindingsPerRequest": 3
+      },
+      "minLikelihood": "UNLIKELY",
+      "ruleSet": [
+        {
+          "infoTypes": [
+            {
+              "name": "AGE",
+              "version": "1"
+            }
+          ],
+          "rules": [
+            {
+              "hotwordRule": {
+                "hotwordRegex": {
+                  "groupIndexes": [
+                    1,
+                    2
+                  ],
+                  "pattern": "([1-4])([0-9]*)"
+                },
+                "likelihoodAdjustment": {
+                  "fixedLikelihood": "VERY_LIKELY"
+                },
+                "proximity": {
+                  "windowAfter": 3,
+                  "windowBefore": 3
+                }
+              }
+            },
+            {
+              "hotwordRule": {
+                "likelihoodAdjustment": {
+                  "relativeLikelihood": -1
+                }
+              }
+            },
+            {
+              "exclusionRule": {
+                "dictionary": {
+                  "wordList": {
+                    "words": [
+                      "one",
+                      "two"
+                    ]
+                  }
+                },
+                "matchingType": "MATCHING_TYPE_FULL_MATCH"
+              }
+            },
+            {
+              "exclusionRule": {
+                "dictionary": {
+                  "cloudStoragePath": {
+                    "path": "gs://dlpjobtrigger-dep-${uniqueId}/dictionary-2"
+                  }
+                }
+              }
+            },
+            {
+              "exclusionRule": {
+                "regex": {
+                  "groupIndexes": [
+                    1,
+                    2
+                  ],
+                  "pattern": "([+-])([0-9]+)"
+                }
+              }
+            },
+            {
+              "exclusionRule": {
+                "excludeInfoTypes": {
+                  "infoTypes": [
+                    {
+                      "name": "AGE",
+                      "version": "1"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "inspectTemplateName": "fake",
+    "storageConfig": {
+      "cloudStorageOptions": {
+        "bytesLimitPerFile": "1",
+        "fileSet": {
+          "url": "gs://dlpjobtrigger-dep-${uniqueId}/scan-*"
+        },
+        "fileTypes": [
+          "BINARY_FILE",
+          "TEXT_FILE"
+        ],
+        "filesLimitPercent": 50,
+        "sampleMethod": "TOP"
+      },
+      "timespanConfig": {
+        "enableAutoPopulationOfTimespanConfig": true,
+        "endTime": "2018-01-15T01:30:15.010Z",
+        "startTime": "2017-01-15T01:30:15.010Z",
+        "timestampField": {
+          "name": "sample-field"
+        }
+      }
+    }
+  },
+  "name": "projects/${projectId}/locations/us-west2/jobTriggers/2764379024832074066",
+  "status": "HEALTHY",
+  "triggers": [
+    {
+      "schedule": {
+        "recurrencePeriodDuration": "86400s"
+      }
+    }
+  ],
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+# Phase: UPDATE
+PATCH https://dlp.googleapis.com/v2/projects/${projectId}/locations/us-west2/jobTriggers/2764379024832074066?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
+
+{
+  "jobTrigger": {
+    "description": "An updated sample job trigger using cloud storage",
+    "displayName": "new-sample-trigger",
+    "inspectJob": {
+      "actions": [
+        {
+          "saveFindings": {
+            "outputConfig": {
+              "storagePath": {
+                "path": "gs://dlpjobtrigger-dep-${uniqueId}/findings-2/"
+              }
+            }
+          }
+        }
+      ],
+      "inspectConfig": {
+        "customInfoTypes": [
+          {
+            "detectionRules": [
+              {
+                "hotwordRule": {
+                  "hotwordRegex": {
+                    "groupIndexes": [
+                      1,
+                      2
+                    ],
+                    "pattern": "([1-3])([0-9]*)"
+                  },
+                  "likelihoodAdjustment": {
+                    "fixedLikelihood": "VERY_LIKELY"
+                  },
+                  "proximity": {
+                    "windowAfter": 3,
+                    "windowBefore": 3
+                  }
+                }
+              },
+              {
+                "hotwordRule": {
+                  "likelihoodAdjustment": {
+                    "relativeLikelihood": -1
+                  }
+                }
+              }
+            ],
+            "dictionary": {
+              "wordList": {
+                "words": [
+                  "one",
+                  "two"
+                ]
+              }
+            },
+            "exclusionType": "EXCLUSION_TYPE_EXCLUDE",
+            "infoType": {
+              "name": "PHONE_NUMBER",
+              "version": "1"
+            },
+            "likelihood": "LIKELY"
+          },
+          {
+            "detectionRules": [],
+            "dictionary": {
+              "cloudStoragePath": {
+                "path": "gs://dlpjobtrigger-dep-${uniqueId}/dictionary-1"
+              }
+            }
+          },
+          {
+            "detectionRules": [],
+            "regex": {
+              "groupIndexes": [
+                1,
+                2
+              ],
+              "pattern": "([a-e]+)([f-z]*)"
+            }
+          },
+          {
+            "detectionRules": [],
+            "storedType": {
+              "name": "projects/${projectId}/storedInfoTypes/285018381210804947"
+            }
+          }
+        ],
+        "excludeInfoTypes": false,
+        "includeQuote": false,
+        "infoTypes": [
+          {
+            "name": "DATE"
+          }
+        ],
+        "limits": {
+          "maxFindingsPerInfoType": [
+            {
+              "infoType": {
+                "name": "DATE",
+                "version": "2"
+              },
+              "maxFindings": 4
+            }
+          ],
+          "maxFindingsPerItem": 4,
+          "maxFindingsPerRequest": 4
+        },
+        "minLikelihood": "VERY_UNLIKELY",
+        "ruleSet": [
+          {
+            "infoTypes": [
+              {
+                "name": "DATE",
+                "version": "2"
+              }
+            ],
+            "rules": [
+              {
+                "hotwordRule": {
+                  "hotwordRegex": {
+                    "groupIndexes": [
+                      0,
+                      2
+                    ],
+                    "pattern": "([1-2])([0-9]*)"
+                  },
+                  "likelihoodAdjustment": {
+                    "fixedLikelihood": "LIKELY"
+                  },
+                  "proximity": {
+                    "windowAfter": 4,
+                    "windowBefore": 4
+                  }
+                }
+              },
+              {
+                "hotwordRule": {
+                  "likelihoodAdjustment": {
+                    "relativeLikelihood": -2
+                  }
+                }
+              },
+              {
+                "exclusionRule": {
+                  "dictionary": {
+                    "wordList": {
+                      "words": [
+                        "one",
+                        "three"
+                      ]
+                    }
+                  },
+                  "matchingType": "MATCHING_TYPE_PARTIAL_MATCH"
+                }
+              },
+              {
+                "exclusionRule": {
+                  "dictionary": {
+                    "cloudStoragePath": {
+                      "path": "gs://dlpjobtrigger-dep-${uniqueId}/dictionary-1"
+                    }
+                  }
+                }
+              },
+              {
+                "exclusionRule": {
+                  "regex": {
+                    "groupIndexes": [
+                      0,
+                      2
+                    ],
+                    "pattern": "([*/])([0-9]+)"
+                  }
+                }
+              },
+              {
+                "exclusionRule": {
+                  "excludeInfoTypes": {
+                    "infoTypes": [
+                      {
+                        "name": "DATE",
+                        "version": "2"
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "inspectTemplateName": "new-fake",
+      "storageConfig": {
+        "cloudStorageOptions": {
+          "bytesLimitPerFile": 2,
+          "fileSet": {
+            "url": "gs://dlpjobtrigger-dep-${uniqueId}/dictionary-*"
+          },
+          "fileTypes": [
+            "BINARY_FILE",
+            "PDF"
+          ],
+          "filesLimitPercent": 66,
+          "sampleMethod": "RANDOM_START"
+        },
+        "timespanConfig": {
+          "enableAutoPopulationOfTimespanConfig": false,
+          "endTime": "2019-01-15T01:30:15.010Z",
+          "startTime": "2016-01-15T01:30:15.010Z",
+          "timestampField": {
+            "name": "new-sample-field"
+          }
+        }
+      }
+    },
+    "triggers": [
+      {
+        "schedule": {
+          "recurrencePeriodDuration": "172800s"
+        }
+      }
+    ]
+  },
+  "updateMask": "description,displayName,inspectJob,triggers"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "description": "An updated sample job trigger using cloud storage",
+  "displayName": "new-sample-trigger",
+  "inspectJob": {
+    "actions": [
+      {
+        "saveFindings": {
+          "outputConfig": {
+            "storagePath": {
+              "path": "gs://dlpjobtrigger-dep-${uniqueId}/findings-2/"
+            }
+          }
+        }
+      }
+    ],
+    "inspectConfig": {
+      "customInfoTypes": [
+        {
+          "detectionRules": [
+            {
+              "hotwordRule": {
+                "hotwordRegex": {
+                  "groupIndexes": [
+                    1,
+                    2
+                  ],
+                  "pattern": "([1-3])([0-9]*)"
+                },
+                "likelihoodAdjustment": {
+                  "fixedLikelihood": "VERY_LIKELY"
+                },
+                "proximity": {
+                  "windowAfter": 3,
+                  "windowBefore": 3
+                }
+              }
+            },
+            {
+              "hotwordRule": {
+                "likelihoodAdjustment": {
+                  "relativeLikelihood": -1
+                }
+              }
+            }
+          ],
+          "dictionary": {
+            "wordList": {
+              "words": [
+                "one",
+                "two"
+              ]
+            }
+          },
+          "exclusionType": "EXCLUSION_TYPE_EXCLUDE",
+          "infoType": {
+            "name": "PHONE_NUMBER",
+            "version": "1"
+          },
+          "likelihood": "LIKELY"
+        },
+        {
+          "dictionary": {
+            "cloudStoragePath": {
+              "path": "gs://dlpjobtrigger-dep-${uniqueId}/dictionary-1"
+            }
+          }
+        },
+        {
+          "regex": {
+            "groupIndexes": [
+              1,
+              2
+            ],
+            "pattern": "([a-e]+)([f-z]*)"
+          }
+        },
+        {
+          "storedType": {
+            "name": "projects/${projectId}/storedInfoTypes/285018381210804947"
+          }
+        }
+      ],
+      "infoTypes": [
+        {
+          "name": "DATE"
+        }
+      ],
+      "limits": {
+        "maxFindingsPerInfoType": [
+          {
+            "infoType": {
+              "name": "DATE",
+              "version": "2"
+            },
+            "maxFindings": 4
+          }
+        ],
+        "maxFindingsPerItem": 4,
+        "maxFindingsPerRequest": 4
+      },
+      "minLikelihood": "VERY_UNLIKELY",
+      "ruleSet": [
+        {
+          "infoTypes": [
+            {
+              "name": "DATE",
+              "version": "2"
+            }
+          ],
+          "rules": [
+            {
+              "hotwordRule": {
+                "hotwordRegex": {
+                  "groupIndexes": [
+                    0,
+                    2
+                  ],
+                  "pattern": "([1-2])([0-9]*)"
+                },
+                "likelihoodAdjustment": {
+                  "fixedLikelihood": "LIKELY"
+                },
+                "proximity": {
+                  "windowAfter": 4,
+                  "windowBefore": 4
+                }
+              }
+            },
+            {
+              "hotwordRule": {
+                "likelihoodAdjustment": {
+                  "relativeLikelihood": -2
+                }
+              }
+            },
+            {
+              "exclusionRule": {
+                "dictionary": {
+                  "wordList": {
+                    "words": [
+                      "one",
+                      "three"
+                    ]
+                  }
+                },
+                "matchingType": "MATCHING_TYPE_PARTIAL_MATCH"
+              }
+            },
+            {
+              "exclusionRule": {
+                "dictionary": {
+                  "cloudStoragePath": {
+                    "path": "gs://dlpjobtrigger-dep-${uniqueId}/dictionary-1"
+                  }
+                }
+              }
+            },
+            {
+              "exclusionRule": {
+                "regex": {
+                  "groupIndexes": [
+                    0,
+                    2
+                  ],
+                  "pattern": "([*/])([0-9]+)"
+                }
+              }
+            },
+            {
+              "exclusionRule": {
+                "excludeInfoTypes": {
+                  "infoTypes": [
+                    {
+                      "name": "DATE",
+                      "version": "2"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "inspectTemplateName": "new-fake",
+    "storageConfig": {
+      "cloudStorageOptions": {
+        "bytesLimitPerFile": "2",
+        "fileSet": {
+          "url": "gs://dlpjobtrigger-dep-${uniqueId}/dictionary-*"
+        },
+        "fileTypes": [
+          "BINARY_FILE",
+          "PDF"
+        ],
+        "filesLimitPercent": 66,
+        "sampleMethod": "RANDOM_START"
+      },
+      "timespanConfig": {
+        "endTime": "2019-01-15T01:30:15.010Z",
+        "startTime": "2016-01-15T01:30:15.010Z",
+        "timestampField": {
+          "name": "new-sample-field"
+        }
+      }
+    }
+  },
+  "name": "projects/${projectId}/locations/us-west2/jobTriggers/2764379024832074066",
+  "status": "HEALTHY",
+  "triggers": [
+    {
+      "schedule": {
+        "recurrencePeriodDuration": "172800s"
+      }
+    }
+  ],
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+GET https://dlp.googleapis.com/v2/projects/${projectId}/locations/us-west2/jobTriggers/2764379024832074066?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "description": "An updated sample job trigger using cloud storage",
+  "displayName": "new-sample-trigger",
+  "inspectJob": {
+    "actions": [
+      {
+        "saveFindings": {
+          "outputConfig": {
+            "storagePath": {
+              "path": "gs://dlpjobtrigger-dep-${uniqueId}/findings-2/"
+            }
+          }
+        }
+      }
+    ],
+    "inspectConfig": {
+      "customInfoTypes": [
+        {
+          "detectionRules": [
+            {
+              "hotwordRule": {
+                "hotwordRegex": {
+                  "groupIndexes": [
+                    1,
+                    2
+                  ],
+                  "pattern": "([1-3])([0-9]*)"
+                },
+                "likelihoodAdjustment": {
+                  "fixedLikelihood": "VERY_LIKELY"
+                },
+                "proximity": {
+                  "windowAfter": 3,
+                  "windowBefore": 3
+                }
+              }
+            },
+            {
+              "hotwordRule": {
+                "likelihoodAdjustment": {
+                  "relativeLikelihood": -1
+                }
+              }
+            }
+          ],
+          "dictionary": {
+            "wordList": {
+              "words": [
+                "one",
+                "two"
+              ]
+            }
+          },
+          "exclusionType": "EXCLUSION_TYPE_EXCLUDE",
+          "infoType": {
+            "name": "PHONE_NUMBER",
+            "version": "1"
+          },
+          "likelihood": "LIKELY"
+        },
+        {
+          "dictionary": {
+            "cloudStoragePath": {
+              "path": "gs://dlpjobtrigger-dep-${uniqueId}/dictionary-1"
+            }
+          }
+        },
+        {
+          "regex": {
+            "groupIndexes": [
+              1,
+              2
+            ],
+            "pattern": "([a-e]+)([f-z]*)"
+          }
+        },
+        {
+          "storedType": {
+            "name": "projects/${projectId}/storedInfoTypes/285018381210804947"
+          }
+        }
+      ],
+      "infoTypes": [
+        {
+          "name": "DATE"
+        }
+      ],
+      "limits": {
+        "maxFindingsPerInfoType": [
+          {
+            "infoType": {
+              "name": "DATE",
+              "version": "2"
+            },
+            "maxFindings": 4
+          }
+        ],
+        "maxFindingsPerItem": 4,
+        "maxFindingsPerRequest": 4
+      },
+      "minLikelihood": "VERY_UNLIKELY",
+      "ruleSet": [
+        {
+          "infoTypes": [
+            {
+              "name": "DATE",
+              "version": "2"
+            }
+          ],
+          "rules": [
+            {
+              "hotwordRule": {
+                "hotwordRegex": {
+                  "groupIndexes": [
+                    0,
+                    2
+                  ],
+                  "pattern": "([1-2])([0-9]*)"
+                },
+                "likelihoodAdjustment": {
+                  "fixedLikelihood": "LIKELY"
+                },
+                "proximity": {
+                  "windowAfter": 4,
+                  "windowBefore": 4
+                }
+              }
+            },
+            {
+              "hotwordRule": {
+                "likelihoodAdjustment": {
+                  "relativeLikelihood": -2
+                }
+              }
+            },
+            {
+              "exclusionRule": {
+                "dictionary": {
+                  "wordList": {
+                    "words": [
+                      "one",
+                      "three"
+                    ]
+                  }
+                },
+                "matchingType": "MATCHING_TYPE_PARTIAL_MATCH"
+              }
+            },
+            {
+              "exclusionRule": {
+                "dictionary": {
+                  "cloudStoragePath": {
+                    "path": "gs://dlpjobtrigger-dep-${uniqueId}/dictionary-1"
+                  }
+                }
+              }
+            },
+            {
+              "exclusionRule": {
+                "regex": {
+                  "groupIndexes": [
+                    0,
+                    2
+                  ],
+                  "pattern": "([*/])([0-9]+)"
+                }
+              }
+            },
+            {
+              "exclusionRule": {
+                "excludeInfoTypes": {
+                  "infoTypes": [
+                    {
+                      "name": "DATE",
+                      "version": "2"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "inspectTemplateName": "new-fake",
+    "storageConfig": {
+      "cloudStorageOptions": {
+        "bytesLimitPerFile": "2",
+        "fileSet": {
+          "url": "gs://dlpjobtrigger-dep-${uniqueId}/dictionary-*"
+        },
+        "fileTypes": [
+          "BINARY_FILE",
+          "PDF"
+        ],
+        "filesLimitPercent": 66,
+        "sampleMethod": "RANDOM_START"
+      },
+      "timespanConfig": {
+        "endTime": "2019-01-15T01:30:15.010Z",
+        "startTime": "2016-01-15T01:30:15.010Z",
+        "timestampField": {
+          "name": "new-sample-field"
+        }
+      }
+    }
+  },
+  "name": "projects/${projectId}/locations/us-west2/jobTriggers/2764379024832074066",
+  "status": "HEALTHY",
+  "triggers": [
+    {
+      "schedule": {
+        "recurrencePeriodDuration": "172800s"
+      }
+    }
+  ],
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+# Phase: DELETE
+DELETE https://dlp.googleapis.com/v2/projects/${projectId}/locations/us-west2/jobTriggers/2764379024832074066?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{}
+
+---
+
+GET https://storage.googleapis.com/storage/v1/b/dlpjobtrigger-dep-${uniqueId}?alt=json&prettyPrint=false
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: UploadServer
+Vary: Origin
+Vary: X-Origin
+
+{
+  "etag": "abcdef0123A=",
+  "generation": "12345678901234",
+  "iamConfiguration": {
+    "bucketPolicyOnly": {
+      "enabled": false
+    },
+    "publicAccessPrevention": "inherited",
+    "uniformBucketLevelAccess": {
+      "enabled": false
+    }
+  },
+  "id": "000000000000000000000",
+  "kind": "storage#bucket",
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "location": "US-WEST2",
+  "locationType": "region",
+  "metageneration": "2",
+  "name": "dlpjobtrigger-dep-${uniqueId}",
+  "projectNumber": "${projectNumber}",
+  "satisfiesPZI": true,
+  "selfLink": "https://www.googleapis.com/storage/v1/b/dlpjobtrigger-dep-${uniqueId}",
+  "softDeletePolicy": {
+    "effectiveTime": "2024-04-01T12:34:56.123456Z",
+    "retentionDurationSeconds": "604800"
+  },
+  "storageClass": "STANDARD",
+  "timeCreated": "2024-04-01T12:34:56.123456Z",
+  "updated": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+GET https://storage.googleapis.com/storage/v1/b/dlpjobtrigger-dep-${uniqueId}/o?alt=json&prettyPrint=false&versions=true
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: UploadServer
+Vary: Origin
+Vary: X-Origin
+
+{
+  "kind": "storage#objects"
+}
+
+---
+
+DELETE https://storage.googleapis.com/storage/v1/b/dlpjobtrigger-dep-${uniqueId}?alt=json&prettyPrint=false
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+204 No Content
+Content-Type: application/json
+Pragma: no-cache
+Server: UploadServer
+Vary: Origin
+Vary: X-Origin
+
+
+---
+
+GET https://dlp.googleapis.com/v2/projects/${projectId}/locations/us-west2/storedInfoTypes/285018381210804947?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "currentVersion": {
+    "config": {
+      "regex": {
+        "pattern": ".*"
+      }
+    },
+    "createTime": "2026-12-19T03:46:15.375220Z",
+    "state": "READY"
+  },
+  "name": "projects/${projectId}/locations/us-west2/storedInfoTypes/285018381210804947"
+}
+
+---
+
+DELETE https://dlp.googleapis.com/v2/projects/${projectId}/locations/us-west2/storedInfoTypes/285018381210804947?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{}

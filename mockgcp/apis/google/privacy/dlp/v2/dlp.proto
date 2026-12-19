@@ -1940,6 +1940,9 @@ message OutputStorageConfig {
     // compute a different privacy metric, or use different sets of
     // quasi-identifiers, cannot store their results in the same table.
     BigQueryTable table = 1;
+
+    // Store findings to a Cloud Storage location.
+    CloudStoragePath storage_path = 2;
   }
 
   // Schema used for writing the findings for Inspect jobs. This field is only

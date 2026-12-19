@@ -2963,6 +2963,7 @@ type JobTriggerInspectJobActionsSaveFindingsOutputConfig struct {
 	Table        *JobTriggerInspectJobActionsSaveFindingsOutputConfigTable            `json:"table"`
 	DlpStorage   *JobTriggerInspectJobActionsSaveFindingsOutputConfigDlpStorage       `json:"dlpStorage"`
 	OutputSchema *JobTriggerInspectJobActionsSaveFindingsOutputConfigOutputSchemaEnum `json:"outputSchema"`
+	StoragePath  *JobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath      `json:"storagePath"`
 }
 
 type jsonJobTriggerInspectJobActionsSaveFindingsOutputConfig JobTriggerInspectJobActionsSaveFindingsOutputConfig
@@ -2986,6 +2987,8 @@ func (r *JobTriggerInspectJobActionsSaveFindingsOutputConfig) UnmarshalJSON(data
 
 		r.OutputSchema = res.OutputSchema
 
+		r.StoragePath = res.StoragePath
+
 	}
 	return nil
 }
@@ -3004,6 +3007,52 @@ func (r *JobTriggerInspectJobActionsSaveFindingsOutputConfig) String() string {
 }
 
 func (r *JobTriggerInspectJobActionsSaveFindingsOutputConfig) HashCode() string {
+	// Placeholder for a more complex hash method that handles ordering, etc
+	// Hash resource body for easy comparison later
+	hash := sha256.Sum256([]byte(r.String()))
+	return fmt.Sprintf("%x", hash)
+}
+
+type JobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath struct {
+	empty bool    `json:"-"`
+	Path  *string `json:"path"`
+}
+
+type jsonJobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath JobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath
+
+func (r *JobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath) UnmarshalJSON(data []byte) error {
+	var res jsonJobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath
+	if err := json.Unmarshal(data, &res); err != nil {
+		return err
+	}
+
+	var m map[string]interface{}
+	json.Unmarshal(data, &m)
+
+	if len(m) == 0 {
+		*r = *EmptyJobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath
+	} else {
+
+		r.Path = res.Path
+
+	}
+	return nil
+}
+
+// This object is used to assert a desired state where this JobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath is
+// empty. Go lacks global const objects, but this object should be treated
+// as one. Modifying this object will have undesirable results.
+var EmptyJobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath *JobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath = &JobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath{empty: true}
+
+func (r *JobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath) Empty() bool {
+	return r.empty
+}
+
+func (r *JobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath) String() string {
+	return dcl.SprintResource(r)
+}
+
+func (r *JobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath) HashCode() string {
 	// Placeholder for a more complex hash method that handles ordering, etc
 	// Hash resource body for easy comparison later
 	hash := sha256.Sum256([]byte(r.String()))
