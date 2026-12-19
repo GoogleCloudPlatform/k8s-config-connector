@@ -64,9 +64,10 @@ func run(ctx context.Context) error {
 
 	cmd.Flags().StringVar(&opt.Message, "message", opt.Message, "message name to patch")
 	cmd.Flags().StringVar(&opt.Service, "service", opt.Service, "service name to patch")
+	cmd.Flags().StringVar(&opt.Enum, "enum", opt.Enum, "enum name to patch")
 
-	cmd.MarkFlagsOneRequired("message", "service")
-	cmd.MarkFlagsMutuallyExclusive("message", "service")
+	cmd.MarkFlagsOneRequired("message", "service", "enum")
+	cmd.MarkFlagsMutuallyExclusive("message", "service", "enum")
 
 	return cmd.Execute()
 }
@@ -87,6 +88,7 @@ type ProtoPatchOptions struct {
 	ProtoPath string
 	Message   string
 	Service   string
+	Enum      string
 	Mode      ProtoPatchMode
 	Patch     []byte
 }
@@ -103,6 +105,9 @@ func RunProtoPatch(ctx context.Context, opt ProtoPatchOptions) error {
 	} else if opt.Service != "" {
 		x.Id = ProtoIdentifierService
 		x.Name = opt.Service
+	} else if opt.Enum != "" {
+		x.Id = ProtoIdentifierEnum
+		x.Name = opt.Enum
 	}
 
 	protoPath := opt.ProtoPath
@@ -143,6 +148,7 @@ type ProtoIdentifier string
 const (
 	ProtoIdentifierMessage ProtoIdentifier = "message"
 	ProtoIdentifierService ProtoIdentifier = "service"
+	ProtoIdentifierEnum    ProtoIdentifier = "enum"
 )
 
 type patchProto struct {
@@ -184,6 +190,9 @@ func (x *patchProto) VisitNode(depth int, cursor *sitter.TreeCursor) {
 		descend = false
 	case "enum":
 		// e.g. enum MyEnum { ... }
+		if x.Id == ProtoIdentifierEnum {
+			x.VisitEnum(depth, cursor.CurrentNode())
+		}
 		descend = false
 
 	case "message":
@@ -215,6 +224,49 @@ func (x *patchProto) VisitNode(depth int, cursor *sitter.TreeCursor) {
 			}
 			cursor.GoToParent()
 		}
+	}
+}
+
+func (x *patchProto) VisitEnum(depth int, node *sitter.Node) {
+	klog.V(2).Infof("%s[%d:%s] %s\n", strings.Repeat("  ", depth), node.Symbol(), node.Type(), node.Content(x.Source))
+
+	enumName := ""
+	var enumBody *sitter.Node
+	childCount := int(node.ChildCount())
+	for i := 0; i < childCount; i++ {
+		child := node.Child(i)
+		switch protobuf.GetLanguage().SymbolName(child.Symbol()) {
+		case "enum":
+			// The 'enum' literal!!
+		case "enum_name":
+			enumName = child.Content(x.Source)
+		case "enum_body":
+			enumBody = child
+		default:
+			x.Errors = append(x.Errors, fmt.Errorf("unknown enum node %q", protobuf.GetLanguage().SymbolName(child.Symbol())))
+		}
+	}
+
+	if enumName == x.Name {
+		if enumBody == nil {
+			x.Errors = append(x.Errors, fmt.Errorf("could not find enum definition for enum %q", enumName))
+			return
+		}
+
+		var out bytes.Buffer
+		out.Write(x.Source[:enumBody.StartByte()])
+		if x.Mode == ProtoPatchModeAppend {
+			enumBodyContents := string(x.Source[enumBody.StartByte():enumBody.EndByte()])
+			enumBodyContents = strings.TrimSuffix(enumBodyContents, "}")
+			out.WriteString(enumBodyContents)
+		} else if x.Mode == ProtoPatchModeReplace {
+			out.WriteString("{\n")
+		}
+		out.Write(x.Patch)
+		out.WriteString("\n}")
+		out.Write(x.Source[enumBody.EndByte():])
+
+		x.Out = out.Bytes()
 	}
 }
 

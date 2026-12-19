@@ -156,6 +156,12 @@ func DiffSettingsAt(desired *api.Settings, actual *api.Settings, now time.Time) 
 	if desired.DataDiskSizeGb != actual.DataDiskSizeGb {
 		diff.AddField(".settings.dataDiskSizeGb", actual.DataDiskSizeGb, desired.DataDiskSizeGb)
 	}
+	if desired.DataDiskProvisionedIops != actual.DataDiskProvisionedIops {
+		diff.AddField(".settings.dataDiskProvisionedIops", actual.DataDiskProvisionedIops, desired.DataDiskProvisionedIops)
+	}
+	if desired.DataDiskProvisionedThroughput != actual.DataDiskProvisionedThroughput {
+		diff.AddField(".settings.dataDiskProvisionedThroughput", actual.DataDiskProvisionedThroughput, desired.DataDiskProvisionedThroughput)
+	}
 	if desired.DataDiskType != actual.DataDiskType {
 		diff.AddField(".settings.dataDiskType", actual.DataDiskType, desired.DataDiskType)
 	}

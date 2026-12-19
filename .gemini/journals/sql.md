@@ -35,3 +35,16 @@
   3. **Proto Wrapper Types**: In `google/cloud/sql/v1beta4/cloud_sql_resources.proto`, optional fields use `google.protobuf.BoolValue` and `google.protobuf.Int32Value` wrappers.
   4. **Unset Contract & Defaults Preservation**: In `sqlinstance_defaults.go`, preserving live GCP values when `finalBackupConfig`, `retainBackupsOnDelete`, or `enhancedQueryInsightsEnabled` are omitted from `spec` ensures zero mutating calls during re-reconciliation and prevents upgrade diffs.
 
+### [2026-12-18] Adding settings.dataDiskProvisionedIops and settings.dataDiskProvisionedThroughput to SQLInstance
+- **Context**: Added `settings.dataDiskProvisionedIops` and `settings.dataDiskProvisionedThroughput` to `SQLInstance` (`sql.cnrm.cloud.google.com/v1beta1`) via the direct controller.
+- **Learnings & Observations**:
+  1. **Cloud SQL Hyperdisk Balanced Constraints**:
+     - `dataDiskProvisionedIops` and `dataDiskProvisionedThroughput` are only supported for `diskType: HYPERDISK_BALANCED`.
+     - Hyperdisk Balanced requires `edition: ENTERPRISE_PLUS` and high-performance machine types (e.g. `tier: db-c4a-highmem-2`); standard N series or general custom tiers fail validation.
+     - Hyperdisk Balanced in Cloud SQL enforces a minimum disk size of 20 GB (`diskSize: 20`).
+  2. **Change Cookie Comparison in Controller**:
+     - `CompareLastModifiedCookie` in `sqlinstance_controller.go` converts desired and actual instances to `pb.DatabaseInstance` for proto hashing. When proto definitions lack new fields or unmarshal via protojson with `DiscardUnknown: true`, cookie comparison can falsely report up-to-date.
+     - Added explicit checks for `DataDiskProvisionedIops` and `DataDiskProvisionedThroughput` in `CompareLastModifiedCookie` (similar to `DatabaseVersion`) so desired field changes trigger the update flow rather than silently matching the stale creation cookie.
+  3. **MockGCP Alignment**:
+     - Wrapped the HTTP mux in `mockgcp/mocksql/service.go` to capture and preserve `dataDiskProvisionedIops`, `dataDiskProvisionedThroughput`, and `dataDiskType: HYPERDISK_BALANCED` across instance creation, patching, and fetching. This prevents spurious diffs during re-reconciliation.
+
