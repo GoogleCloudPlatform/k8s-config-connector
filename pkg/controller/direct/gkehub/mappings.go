@@ -151,6 +151,23 @@ func FeaturemembershipPolicyContent_FromProto(mapCtx *direct.MapContext, r *api.
 
 	out := &krm.FeaturemembershipPolicyContent{}
 	out.TemplateLibrary = TemplateLibraryMembershipSpec_FromProto(mapCtx, r.TemplateLibrary)
+	if r.Bundles != nil {
+		out.Bundles = make(map[string]krm.FeaturemembershipBundleInstallSpec)
+		for k, v := range r.Bundles {
+			out.Bundles[k] = *FeaturemembershipBundleInstallSpec_FromProto(mapCtx, &v)
+		}
+	}
+
+	return out
+}
+
+func FeaturemembershipBundleInstallSpec_FromProto(mapCtx *direct.MapContext, r *api.PolicyControllerBundleInstallSpec) *krm.FeaturemembershipBundleInstallSpec {
+	if r == nil {
+		return nil
+	}
+
+	out := &krm.FeaturemembershipBundleInstallSpec{}
+	out.ExemptedNamespaces = r.ExemptedNamespaces
 
 	return out
 }
