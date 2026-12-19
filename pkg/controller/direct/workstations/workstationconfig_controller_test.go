@@ -16,8 +16,10 @@ package workstations
 
 import (
 	"context"
+	"reflect"
 	"testing"
 
+	pb "cloud.google.com/go/workstations/apiv1/workstationspb"
 	kmsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/kms/v1beta1"
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/workstations/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
@@ -25,6 +27,7 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
+	"k8s.io/apimachinery/pkg/util/sets"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 )
 
@@ -151,4 +154,63 @@ func TestWorkstationConfig_NormalizeReferences(t *testing.T) {
 			t.Fatalf("NormalizeReferences() unexpected error: %v", err)
 		}
 	})
+}
+
+func TestWorkstationConfig_UnmappedFieldsNotInUpdateMask(t *testing.T) {
+	mapCtx := &direct.MapContext{}
+	machineType := "e2-standard-4"
+	spec := &krm.WorkstationConfigSpec{
+		Host: &krm.WorkstationConfig_Host{
+			GceInstance: &krm.WorkstationConfig_Host_GceInstance{MachineType: &machineType},
+		},
+	}
+	actual := WorkstationConfigSpec_ToProto(mapCtx, spec)
+	ApplyWorkstationConfigGCPDefaults(mapCtx, spec, actual, nil)
+	actual.AllowedPorts = []*pb.WorkstationConfig_PortRange{{First: 22, Last: 22}}
+	actual.EnableAuditAgent = true
+	gce := actual.GetHost().GetGceInstance()
+	gce.StartupScriptUri = "gs://bucket/startup.sh"
+	gce.Accelerators = []*pb.WorkstationConfig_Host_GceInstance_Accelerator{{Type: "nvidia-tesla-t4", Count: 1}}
+	gce.VmTags = map[string]string{"tagKeys/1": "tagValues/1"}
+
+	desired := WorkstationConfigSpec_ToProto(mapCtx, spec)
+	ApplyWorkstationConfigGCPDefaults(mapCtx, spec, desired, actual)
+	if mapCtx.Err() != nil {
+		t.Fatalf("mapping failed: %v", mapCtx.Err())
+	}
+
+	paths, err := common.CompareProtoMessage(desired, actual, common.BasicDiff)
+	if err != nil {
+		t.Fatalf("CompareProtoMessage failed: %v", err)
+	}
+	if len(paths) != 0 {
+		t.Errorf("unexpected update mask paths for unmapped fields: %v", sets.List(paths))
+	}
+}
+
+func TestWorkstationConfig_StartupScriptURIInUpdateMask(t *testing.T) {
+	mapCtx := &direct.MapContext{}
+	oldURI, newURI := "gs://bucket/v1.sh", "gs://bucket/v2.sh"
+	spec := &krm.WorkstationConfigSpec{
+		Host: &krm.WorkstationConfig_Host{
+			GceInstance: &krm.WorkstationConfig_Host_GceInstance{StartupScriptURI: &oldURI},
+		},
+	}
+	actual := WorkstationConfigSpec_ToProto(mapCtx, spec)
+	ApplyWorkstationConfigGCPDefaults(mapCtx, spec, actual, nil)
+
+	spec.Host.GceInstance.StartupScriptURI = &newURI
+	desired := WorkstationConfigSpec_ToProto(mapCtx, spec)
+	ApplyWorkstationConfigGCPDefaults(mapCtx, spec, desired, actual)
+	if mapCtx.Err() != nil {
+		t.Fatalf("mapping failed: %v", mapCtx.Err())
+	}
+
+	paths, err := common.CompareProtoMessage(desired, actual, common.BasicDiff)
+	if err != nil {
+		t.Fatalf("CompareProtoMessage failed: %v", err)
+	}
+	if want := []string{"host.gce_instance.startup_script_uri"}; !reflect.DeepEqual(sets.List(paths), want) {
+		t.Errorf("update mask paths = %v, want %v", sets.List(paths), want)
+	}
 }
