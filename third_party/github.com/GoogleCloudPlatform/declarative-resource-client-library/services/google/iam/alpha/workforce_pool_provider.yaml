@@ -145,6 +145,79 @@ components:
           x-dcl-go-name: Name
           description: 'Output only. The resource name of the provider. Format: `locations/{location}/workforcePools/{workforce_pool_id}/providers/{provider_id}`'
           x-kubernetes-immutable: true
+        extraAttributesOauth2Client:
+          type: object
+          x-dcl-go-name: ExtraAttributesOAuth2Client
+          x-dcl-go-type: WorkforcePoolProviderExtraAttributesOAuth2Client
+          description: Optional. The OAuth 2.0 client configuration for retrieving
+            additional user attributes from the identity provider.
+          required:
+          - attributesType
+          - clientId
+          - clientSecret
+          - issuerUri
+          properties:
+            attributesType:
+              type: string
+              x-dcl-go-name: AttributesType
+              x-dcl-go-type: WorkforcePoolProviderExtraAttributesOAuth2ClientAttributesTypeEnum
+              description: 'Required. Specifies the IdP and the type of claims to
+                be fetched. Possible values: ATTRIBUTES_TYPE_UNSPECIFIED, AZURE_AD_GROUPS_MAIL,
+                AZURE_AD_GROUPS_ID, AZURE_AD_GROUPS_DISPLAY_NAME'
+              enum:
+              - ATTRIBUTES_TYPE_UNSPECIFIED
+              - AZURE_AD_GROUPS_MAIL
+              - AZURE_AD_GROUPS_ID
+              - AZURE_AD_GROUPS_DISPLAY_NAME
+            clientId:
+              type: string
+              x-dcl-go-name: ClientId
+              description: Required. The OAuth 2.0 client ID used to retrieve extra
+                attributes.
+            clientSecret:
+              type: object
+              x-dcl-go-name: ClientSecret
+              x-dcl-go-type: WorkforcePoolProviderExtraAttributesOAuth2ClientClientSecret
+              description: Required. The OAuth 2.0 client secret for retrieving extra
+                attributes from the identity provider.
+              properties:
+                value:
+                  type: object
+                  x-dcl-go-name: Value
+                  x-dcl-go-type: WorkforcePoolProviderExtraAttributesOAuth2ClientClientSecretValue
+                  description: The value of the client secret.
+                  properties:
+                    plainText:
+                      type: string
+                      x-dcl-go-name: PlainText
+                      description: Input only. The plain text of the client secret
+                        value.
+                      x-dcl-sensitive: true
+                      x-dcl-mutable-unreadable: true
+                    thumbprint:
+                      type: string
+                      x-dcl-go-name: Thumbprint
+                      readOnly: true
+                      description: Output only. A thumbprint to represent the current
+                        client secret value.
+            issuerUri:
+              type: string
+              x-dcl-go-name: IssuerUri
+              description: Required. The OIDC identity provider's issuer URI. Must
+                be a valid URI using the 'https' scheme.
+            queryParameters:
+              type: object
+              x-dcl-go-name: QueryParameters
+              x-dcl-go-type: WorkforcePoolProviderExtraAttributesOAuth2ClientQueryParameters
+              description: Optional. The query parameters to include in the request
+                for extra attributes.
+              properties:
+                filter:
+                  type: string
+                  x-dcl-go-name: Filter
+                  description: Optional. The filter used to request specific records
+                    from IdP. In case of Microsoft Entra ID, it is used to filter
+                    groups based on 'displayName'.
         oidc:
           type: object
           x-dcl-go-name: Oidc
