@@ -303,7 +303,7 @@ func compareSubscription(ctx context.Context, desiredKRM *krm.PubSubSubscription
 			}
 			return nil
 		},
-		false, // fineGrained: update masks are per top-level field
+		common.WithSortAllListFields(), // update masks are per top-level field (omit WithFineGrained)
 	)
 	if err != nil {
 		return nil, nil, err

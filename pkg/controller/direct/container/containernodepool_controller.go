@@ -245,7 +245,7 @@ func (a *nodePoolAdapter) Create(ctx context.Context, createOp *directbase.Creat
 
 	desired.Name = a.id.NodePool
 
-	if err := a.normalizeNodePool(ctx, desired); err != nil {
+	if err := a.applyNodePoolOutboundDefaults(ctx, desired); err != nil {
 		return err
 	}
 
@@ -276,7 +276,9 @@ func (a *nodePoolAdapter) Create(ctx context.Context, createOp *directbase.Creat
 	return createOp.UpdateStatus(ctx, status, nil)
 }
 
-func (a *nodePoolAdapter) normalizeNodePool(ctx context.Context, pbNodePool *pb.NodePool) error {
+// applyNodePoolOutboundDefaults prepares a NodePool proto for Create/Update GCP requests
+// by setting API-required defaults omitted from KRM and canonicalizing network references.
+func (a *nodePoolAdapter) applyNodePoolOutboundDefaults(ctx context.Context, pbNodePool *pb.NodePool) error {
 	if pbNodePool == nil {
 		return nil
 	}
@@ -286,6 +288,16 @@ func (a *nodePoolAdapter) normalizeNodePool(ctx context.Context, pbNodePool *pb.
 	// enabled=true in the request whenever autoscaling is configured.
 	if as := pbNodePool.GetAutoscaling(); as != nil {
 		as.Enabled = true
+	}
+
+	return a.normalizeNodePoolNetworkConfig(ctx, pbNodePool)
+}
+
+// normalizeNodePoolForDiff canonicalizes server-side formatting and filters server-managed labels
+// strictly for diffing without mutating API request defaults.
+func (a *nodePoolAdapter) normalizeNodePoolForDiff(ctx context.Context, pbNodePool *pb.NodePool) error {
+	if pbNodePool == nil {
+		return nil
 	}
 
 	// Suppress diffs for GKE server-managed resource labels prefixed with "goog-gke"
@@ -307,6 +319,13 @@ func (a *nodePoolAdapter) normalizeNodePool(ctx context.Context, pbNodePool *pb.
 		}
 	}
 
+	return a.normalizeNodePoolNetworkConfig(ctx, pbNodePool)
+}
+
+func (a *nodePoolAdapter) normalizeNodePoolNetworkConfig(ctx context.Context, pbNodePool *pb.NodePool) error {
+	if pbNodePool == nil {
+		return nil
+	}
 	if netConfig := pbNodePool.GetNetworkConfig(); netConfig != nil {
 		if netConfig.GetSubnetwork() != "" {
 			canonicalized, err := computev1beta1.CanonicalizeSubnetworkValue(ctx, netConfig.GetSubnetwork(), a.id.Project, a.id.LocationValue(), nil)
@@ -358,8 +377,9 @@ func (a *nodePoolAdapter) Update(ctx context.Context, updateOp *directbase.Updat
 		a.actual,
 		ContainerNodePoolSpec_FromProto,
 		ContainerNodePoolSpec_ToProto,
-		a.normalizeNodePool,
-		true, // fineGrained
+		a.normalizeNodePoolForDiff,
+		common.WithFineGrained(),
+		common.WithSortAllListFields(),
 	)
 	if err != nil {
 		return fmt.Errorf("comparing specs for ContainerNodePool %q: %w", a.id.String(), err)
@@ -377,6 +397,9 @@ func (a *nodePoolAdapter) Update(ctx context.Context, updateOp *directbase.Updat
 	structuredreporting.ReportDiff(ctx, diffRes.Diff)
 
 	mergedDesired := diffRes.MergedDesired
+	if err := a.applyNodePoolOutboundDefaults(ctx, mergedDesired); err != nil {
+		return err
+	}
 	updateAutoscaling := diffRes.HasPathWithPrefix("autoscaling")
 	updateManagement := diffRes.HasPathWithPrefix("management")
 	updateNodeCount := diffRes.HasPathWithPrefix("initial_node_count")
