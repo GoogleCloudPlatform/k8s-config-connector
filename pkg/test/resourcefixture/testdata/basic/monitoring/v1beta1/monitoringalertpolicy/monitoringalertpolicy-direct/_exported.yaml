@@ -1,0 +1,39 @@
+apiVersion: monitoring.cnrm.cloud.google.com/v1beta1
+kind: MonitoringAlertPolicy
+metadata:
+  annotations:
+    cnrm.cloud.google.com/project-id: ${projectId}
+  labels:
+    cnrm-test: "true"
+    managed-by-cnrm: "true"
+  name: ${alertPolicyId}
+spec:
+  combiner: AND_WITH_MATCHING_RESOURCE
+  conditions:
+  - conditionThreshold:
+      aggregations:
+      - alignmentPeriod: 1m0s
+        crossSeriesReducer: REDUCE_MEAN
+        groupByFields:
+        - project
+        - resource.label.instance_id
+        - resource.label.zone
+        perSeriesAligner: ALIGN_MAX
+      comparison: COMPARISON_GT
+      duration: 15m0s
+      filter: metric.type="compute.googleapis.com/instance/cpu/utilization" AND resource.type="gce_instance"
+      thresholdValue: 0.9
+      trigger:
+        count: 1
+    displayName: Very high CPU usage
+    name: projects/${projectId}/alertPolicies/${alertPolicyId}/conditions/${conditionId}
+  displayName: Updated Direct Alert Policy
+  documentation:
+    content: Updated incident alert details
+    mimeType: text/markdown
+    subject: 'Alert: CRITICAL High CPU Usage Detected'
+  enabled: true
+  notificationChannels:
+  - external: projects/${projectId}/notificationChannels/${notificationChannelID}
+  resourceID: ${alertPolicyId}
+  severity: ERROR
