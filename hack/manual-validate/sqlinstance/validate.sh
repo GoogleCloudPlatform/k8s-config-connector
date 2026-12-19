@@ -148,6 +148,50 @@ if [[ -n "${WANT_ZONE}" ]]; then
   mv_expect_jq create "settings.locationPreference.zone matches" "${CREATE_RESP}" '.settings.locationPreference.zone' "${WANT_ZONE}"
 fi
 
+WANT_EDITION="$(jq -r '.spec.settings.edition // empty' "${SNAP}")"
+if [[ -n "${WANT_EDITION}" ]]; then
+  mv_expect_jq create "settings.edition matches" "${CREATE_RESP}" '.settings.edition' "${WANT_EDITION}"
+fi
+
+WANT_FINAL_BACKUP_ENABLED="$(jq -r 'if .spec.settings.finalBackupConfig.enabled != null then (.spec.settings.finalBackupConfig.enabled | tostring) else empty end' "${SNAP}")"
+if [[ -n "${WANT_FINAL_BACKUP_ENABLED}" ]]; then
+  mv_expect_jq create "settings.finalBackupConfig.enabled matches" "${CREATE_RESP}" '(.settings.finalBackupConfig.enabled | tostring)' "${WANT_FINAL_BACKUP_ENABLED}"
+fi
+WANT_FINAL_BACKUP_RETENTION="$(jq -r 'if .spec.settings.finalBackupConfig.retentionDays != null then (.spec.settings.finalBackupConfig.retentionDays | tostring) else empty end' "${SNAP}")"
+if [[ -n "${WANT_FINAL_BACKUP_RETENTION}" ]]; then
+  mv_expect_jq create "settings.finalBackupConfig.retentionDays matches" "${CREATE_RESP}" '(.settings.finalBackupConfig.retentionDays | tostring)' "${WANT_FINAL_BACKUP_RETENTION}"
+fi
+
+WANT_RETAIN_BACKUPS="$(jq -r 'if .spec.settings.retainBackupsOnDelete != null then (.spec.settings.retainBackupsOnDelete | tostring) else empty end' "${SNAP}")"
+if [[ -n "${WANT_RETAIN_BACKUPS}" ]]; then
+  mv_expect_jq create "settings.retainBackupsOnDelete matches" "${CREATE_RESP}" '(.settings.retainBackupsOnDelete | tostring)' "${WANT_RETAIN_BACKUPS}"
+fi
+
+WANT_ENHANCED_QI="$(jq -r 'if .spec.settings.insightsConfig.enhancedQueryInsightsEnabled != null then (.spec.settings.insightsConfig.enhancedQueryInsightsEnabled | tostring) else empty end' "${SNAP}")"
+if [[ -n "${WANT_ENHANCED_QI}" ]]; then
+  mv_expect_jq create "settings.insightsConfig.enhancedQueryInsightsEnabled matches" "${CREATE_RESP}" '(.settings.insightsConfig.enhancedQueryInsightsEnabled | tostring)' "${WANT_ENHANCED_QI}"
+fi
+WANT_QI_ENABLED="$(jq -r 'if .spec.settings.insightsConfig.queryInsightsEnabled != null then (.spec.settings.insightsConfig.queryInsightsEnabled | tostring) else empty end' "${SNAP}")"
+if [[ -n "${WANT_QI_ENABLED}" ]]; then
+  mv_expect_jq create "settings.insightsConfig.queryInsightsEnabled matches" "${CREATE_RESP}" '(.settings.insightsConfig.queryInsightsEnabled | tostring)' "${WANT_QI_ENABLED}"
+fi
+WANT_QI_PLANS="$(jq -r 'if .spec.settings.insightsConfig.queryPlansPerMinute != null then (.spec.settings.insightsConfig.queryPlansPerMinute | tostring) else empty end' "${SNAP}")"
+if [[ -n "${WANT_QI_PLANS}" ]]; then
+  mv_expect_jq create "settings.insightsConfig.queryPlansPerMinute matches" "${CREATE_RESP}" '(.settings.insightsConfig.queryPlansPerMinute | tostring)' "${WANT_QI_PLANS}"
+fi
+WANT_QI_LENGTH="$(jq -r 'if .spec.settings.insightsConfig.queryStringLength != null then (.spec.settings.insightsConfig.queryStringLength | tostring) else empty end' "${SNAP}")"
+if [[ -n "${WANT_QI_LENGTH}" ]]; then
+  mv_expect_jq create "settings.insightsConfig.queryStringLength matches" "${CREATE_RESP}" '(.settings.insightsConfig.queryStringLength | tostring)' "${WANT_QI_LENGTH}"
+fi
+WANT_QI_APP_TAGS="$(jq -r 'if .spec.settings.insightsConfig.recordApplicationTags != null then (.spec.settings.insightsConfig.recordApplicationTags | tostring) else empty end' "${SNAP}")"
+if [[ -n "${WANT_QI_APP_TAGS}" ]]; then
+  mv_expect_jq create "settings.insightsConfig.recordApplicationTags matches" "${CREATE_RESP}" '(.settings.insightsConfig.recordApplicationTags // false | tostring)' "${WANT_QI_APP_TAGS}"
+fi
+WANT_QI_CLIENT_ADDR="$(jq -r 'if .spec.settings.insightsConfig.recordClientAddress != null then (.spec.settings.insightsConfig.recordClientAddress | tostring) else empty end' "${SNAP}")"
+if [[ -n "${WANT_QI_CLIENT_ADDR}" ]]; then
+  mv_expect_jq create "settings.insightsConfig.recordClientAddress matches" "${CREATE_RESP}" '(.settings.insightsConfig.recordClientAddress // false | tostring)' "${WANT_QI_CLIENT_ADDR}"
+fi
+
 HAS_AUTH_NETS="$(jq -r 'if .spec.settings.ipConfiguration.authorizedNetworks then "true" else "false" end' "${SNAP}")"
 if [[ "${HAS_AUTH_NETS}" == "true" ]]; then
   NOW_UTC="$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
@@ -218,6 +262,41 @@ if [[ -n "${UPDATE}" ]]; then
       mv_expect_jq update "expired authorizedNetwork ${exp_name} omitted from GCP" "${UPDATE_RESP}" \
         "([.settings.ipConfiguration.authorizedNetworks[]? | select(.name == \"${exp_name}\")] | length | tostring)" "0"
     done
+  fi
+
+  UPD_FINAL_BACKUP_ENABLED="$(jq -r 'if .spec.settings.finalBackupConfig.enabled != null then (.spec.settings.finalBackupConfig.enabled | tostring) else empty end' "${SNAP_UPD}")"
+  if [[ -n "${UPD_FINAL_BACKUP_ENABLED}" ]]; then
+    mv_expect_jq update "settings.finalBackupConfig.enabled matches" "${UPDATE_RESP}" '(.settings.finalBackupConfig.enabled | tostring)' "${UPD_FINAL_BACKUP_ENABLED}"
+  fi
+  UPD_FINAL_BACKUP_RETENTION="$(jq -r 'if .spec.settings.finalBackupConfig.retentionDays != null then (.spec.settings.finalBackupConfig.retentionDays | tostring) else empty end' "${SNAP_UPD}")"
+  if [[ -n "${UPD_FINAL_BACKUP_RETENTION}" ]]; then
+    mv_expect_jq update "settings.finalBackupConfig.retentionDays matches" "${UPDATE_RESP}" '(.settings.finalBackupConfig.retentionDays | tostring)' "${UPD_FINAL_BACKUP_RETENTION}"
+  fi
+
+  UPD_RETAIN_BACKUPS="$(jq -r 'if .spec.settings.retainBackupsOnDelete != null then (.spec.settings.retainBackupsOnDelete | tostring) else empty end' "${SNAP_UPD}")"
+  if [[ -n "${UPD_RETAIN_BACKUPS}" ]]; then
+    mv_expect_jq update "settings.retainBackupsOnDelete matches" "${UPDATE_RESP}" '(.settings.retainBackupsOnDelete | tostring)' "${UPD_RETAIN_BACKUPS}"
+  fi
+
+  UPD_ENHANCED_QI="$(jq -r 'if .spec.settings.insightsConfig.enhancedQueryInsightsEnabled != null then (.spec.settings.insightsConfig.enhancedQueryInsightsEnabled | tostring) else empty end' "${SNAP_UPD}")"
+  if [[ -n "${UPD_ENHANCED_QI}" ]]; then
+    mv_expect_jq update "settings.insightsConfig.enhancedQueryInsightsEnabled matches" "${UPDATE_RESP}" '(.settings.insightsConfig.enhancedQueryInsightsEnabled | tostring)' "${UPD_ENHANCED_QI}"
+  fi
+  UPD_QI_PLANS="$(jq -r 'if .spec.settings.insightsConfig.queryPlansPerMinute != null then (.spec.settings.insightsConfig.queryPlansPerMinute | tostring) else empty end' "${SNAP_UPD}")"
+  if [[ -n "${UPD_QI_PLANS}" ]]; then
+    mv_expect_jq update "settings.insightsConfig.queryPlansPerMinute matches" "${UPDATE_RESP}" '(.settings.insightsConfig.queryPlansPerMinute | tostring)' "${UPD_QI_PLANS}"
+  fi
+  UPD_QI_LENGTH="$(jq -r 'if .spec.settings.insightsConfig.queryStringLength != null then (.spec.settings.insightsConfig.queryStringLength | tostring) else empty end' "${SNAP_UPD}")"
+  if [[ -n "${UPD_QI_LENGTH}" ]]; then
+    mv_expect_jq update "settings.insightsConfig.queryStringLength matches" "${UPDATE_RESP}" '(.settings.insightsConfig.queryStringLength | tostring)' "${UPD_QI_LENGTH}"
+  fi
+  UPD_QI_APP_TAGS="$(jq -r 'if .spec.settings.insightsConfig.recordApplicationTags != null then (.spec.settings.insightsConfig.recordApplicationTags | tostring) else empty end' "${SNAP_UPD}")"
+  if [[ -n "${UPD_QI_APP_TAGS}" ]]; then
+    mv_expect_jq update "settings.insightsConfig.recordApplicationTags matches" "${UPDATE_RESP}" '(.settings.insightsConfig.recordApplicationTags // false | tostring)' "${UPD_QI_APP_TAGS}"
+  fi
+  UPD_QI_CLIENT_ADDR="$(jq -r 'if .spec.settings.insightsConfig.recordClientAddress != null then (.spec.settings.insightsConfig.recordClientAddress | tostring) else empty end' "${SNAP_UPD}")"
+  if [[ -n "${UPD_QI_CLIENT_ADDR}" ]]; then
+    mv_expect_jq update "settings.insightsConfig.recordClientAddress matches" "${UPDATE_RESP}" '(.settings.insightsConfig.recordClientAddress // false | tostring)' "${UPD_QI_CLIENT_ADDR}"
   fi
 
   mv_cli update gcloud-describe-instance -- gcloud sql instances describe "${INST_K8S}" --project="${GCP_PROJECT_ID}" --format=json || true
