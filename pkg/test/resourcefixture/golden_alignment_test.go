@@ -1681,12 +1681,6 @@ func normalizeRepresentation(obj interface{}) interface{} {
 			}
 			delete(v, "description")
 		}
-		// DNSManagedZone specific normalization for alignment differences between mock and real GCP responses
-		if v["kind"] == "dns#managedZonePrivateVisibilityConfig" {
-			if slice, ok := v["gkeClusters"].([]interface{}); ok && len(slice) == 0 {
-				delete(v, "gkeClusters")
-			}
-		}
 		for k, val := range v {
 			v[k] = normalizeRepresentation(val)
 		}

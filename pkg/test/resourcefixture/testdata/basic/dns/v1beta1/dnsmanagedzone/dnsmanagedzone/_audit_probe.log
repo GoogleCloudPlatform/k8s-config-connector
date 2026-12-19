@@ -212,7 +212,6 @@ X-Gfe-Server: ESF
     "ns-cloud-a4.googledomains.com."
   ],
   "privateVisibilityConfig": {
-    "gkeClusters": [],
     "kind": "dns#managedZonePrivateVisibilityConfig",
     "networks": [
       {
