@@ -145,4 +145,21 @@
   7. Recorded authentic `_http.log` and `_generated_object_*.golden.yaml` on real GCP for `dlpdiscoveryconfig-minimal` and `dlpdiscoveryconfig-maximal`, passing 7/7 HTTP lifecycle report validation checks and 100% round-trip fuzzer tests (`TestFocusedMappers`).
 - **Impact**: Fully implements the direct controller, round-trip fuzzer, and verified authentic E2E fixtures for `DLPDiscoveryConfig`.
 
+### [2026-12-19] DLPJobTrigger Add inspectJob.actions.saveFindings.outputConfig.storagePath
+- **Context**: Adding `inspectJob.actions.saveFindings.outputConfig.storagePath` to DCL-managed resource `DLPJobTrigger` (`v1beta1`) per issue #19133.
+- **Findings & Actions**:
+  1. Patched vendored DCL under `third_party/github.com/GoogleCloudPlatform/declarative-resource-client-library/` across GA, Beta, and Alpha:
+     - Updated OpenAPI schemas (`job_trigger.yaml`), Go schemas (`job_trigger_schema.go`), Go structs (`job_trigger.go`), and internal methods (`job_trigger_internal.go`) for validation, canonicalization, diffing, expansion, and flattening.
+     - Updated unstructured converters (`unstructured/google/dlp/[beta|alpha/]job_trigger.go`) in both `ToUnstructured` and `FromUnstructured` to prevent silent dropping of `storagePath`.
+  2. Fixed proto overlay `mockgcp/apis/google/privacy/dlp/v2/dlp.proto`:
+     - Added `CloudStoragePath storage_path = 2;` to `OutputStorageConfig.oneof type`, resolving V7 validation failures against `.build/googleapis.pb`.
+  3. Re-embedded DCL schemas (`make generate-including-dcl`), regenerated CRDs (`make manifests`), and regenerated reference documentation (`make resource-docs`).
+  4. Removed `DLPJobTrigger` from `ShouldTestRereconiliation` exclusions in `tests/e2e/ratcheting.go`.
+  5. Empirically determined on real GCP (`cnrm-barni-4`):
+     - `storagePath.path` requires a directory path format with a trailing slash (`gs://<bucket>/<path>/`) and cannot include filenames.
+     - The output path in `saveFindings.outputConfig.storagePath` must not overlap with the scanned path in `storageConfig.cloudStorageOptions.fileSet.url`.
+     - Updated `cloudstoragejobtrigger` test fixture with dedicated `StorageBucket` dependency and distinct prefix paths (`scan-*` for scanning, `findings-1/` and `findings-2/` for `storagePath`).
+  6. Successfully recorded real GCP golden traffic with `RECORD_AUDIT_PROBE=1 hack/record-gcp "fixtures/cloudstoragejobtrigger$"`, passing 7/7 automated validation checks in `_http_report.md`.
+- **Impact**: Fully adds and verifies `storagePath` on `DLPJobTrigger` with authentic real-GCP recording.
+
 

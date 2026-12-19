@@ -3224,6 +3224,10 @@ type OutputStorageConfig struct {
 	// +kcc:proto:field=google.privacy.dlp.v2.OutputStorageConfig.table
 	Table *BigQueryTable `json:"table,omitempty"`
 
+	// Store findings to a Cloud Storage location.
+	// +kcc:proto:field=google.privacy.dlp.v2.OutputStorageConfig.storage_path
+	StoragePath *CloudStoragePath `json:"storagePath,omitempty"`
+
 	// Schema used for writing the findings for Inspect jobs. This field is only
 	//  used for Inspect and must be unspecified for Risk jobs. Columns are derived
 	//  from the `Finding` object. If appending to an existing table, any columns

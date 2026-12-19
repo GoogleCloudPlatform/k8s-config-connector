@@ -295,6 +295,7 @@ components:
                               Currently only for inspect jobs.
                             x-dcl-conflicts:
                             - table
+                            - storagePath
                             x-dcl-send-empty: true
                           outputSchema:
                             type: string
@@ -320,6 +321,20 @@ components:
                             - DATASTORE_COLUMNS
                             - BIG_QUERY_COLUMNS
                             - ALL_COLUMNS
+                          storagePath:
+                            type: object
+                            x-dcl-go-name: StoragePath
+                            x-dcl-go-type: JobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath
+                            description: Store findings to a Cloud Storage location.
+                            x-dcl-conflicts:
+                            - table
+                            - dlpStorage
+                            properties:
+                              path:
+                                type: string
+                                x-dcl-go-name: Path
+                                description: 'A url representing a file or path (no
+                                  wildcards) in Cloud Storage. Example: gs://[BUCKET_NAME]/dictionary.txt'
                           table:
                             type: object
                             x-dcl-go-name: Table
@@ -340,6 +355,7 @@ components:
                               their results in the same table.'
                             x-dcl-conflicts:
                             - dlpStorage
+                            - storagePath
                             properties:
                               datasetId:
                                 type: string

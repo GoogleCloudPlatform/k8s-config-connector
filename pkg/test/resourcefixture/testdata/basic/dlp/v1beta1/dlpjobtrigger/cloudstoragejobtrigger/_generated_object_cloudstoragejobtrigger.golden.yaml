@@ -1,0 +1,151 @@
+apiVersion: dlp.cnrm.cloud.google.com/v1beta1
+kind: DLPJobTrigger
+metadata:
+  annotations:
+    cnrm.cloud.google.com/management-conflict-prevention-policy: none
+    cnrm.cloud.google.com/state-into-spec: absent
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 3
+  labels:
+    cnrm-test: "true"
+  name: dlpjobtrigger-${uniqueId}
+  namespace: ${uniqueId}
+spec:
+  description: An updated sample job trigger using cloud storage
+  displayName: new-sample-trigger
+  inspectJob:
+    actions:
+    - saveFindings:
+        outputConfig:
+          storagePath:
+            path: gs://dlpjobtrigger-dep-${uniqueId}/findings-2/
+    inspectConfig:
+      customInfoTypes:
+      - detectionRules:
+        - hotwordRule:
+            hotwordRegex:
+              groupIndexes:
+              - 1
+              - 2
+              pattern: ([1-3])([0-9]*)
+            likelihoodAdjustment:
+              fixedLikelihood: VERY_LIKELY
+            proximity:
+              windowAfter: 3
+              windowBefore: 3
+        - hotwordRule:
+            likelihoodAdjustment:
+              relativeLikelihood: -1
+        dictionary:
+          wordList:
+            words:
+            - one
+            - two
+        exclusionType: EXCLUSION_TYPE_EXCLUDE
+        infoType:
+          name: PHONE_NUMBER
+          version: "1"
+        likelihood: LIKELY
+      - dictionary:
+          cloudStoragePath:
+            path: gs://dlpjobtrigger-dep-${uniqueId}/dictionary-1
+      - regex:
+          groupIndexes:
+          - 1
+          - 2
+          pattern: ([a-e]+)([f-z]*)
+      - storedType:
+          nameRef:
+            name: dlpstoredinfotype-1-${uniqueId}
+      excludeInfoTypes: false
+      includeQuote: false
+      infoTypes:
+      - name: DATE
+      limits:
+        maxFindingsPerInfoType:
+        - infoType:
+            name: DATE
+            version: "2"
+          maxFindings: 4
+        maxFindingsPerItem: 4
+        maxFindingsPerRequest: 4
+      minLikelihood: VERY_UNLIKELY
+      ruleSet:
+      - infoTypes:
+        - name: DATE
+          version: "2"
+        rules:
+        - hotwordRule:
+            hotwordRegex:
+              groupIndexes:
+              - 0
+              - 2
+              pattern: ([1-2])([0-9]*)
+            likelihoodAdjustment:
+              fixedLikelihood: LIKELY
+            proximity:
+              windowAfter: 4
+              windowBefore: 4
+        - hotwordRule:
+            likelihoodAdjustment:
+              relativeLikelihood: -2
+        - exclusionRule:
+            dictionary:
+              wordList:
+                words:
+                - one
+                - three
+            matchingType: MATCHING_TYPE_PARTIAL_MATCH
+        - exclusionRule:
+            dictionary:
+              cloudStoragePath:
+                path: gs://dlpjobtrigger-dep-${uniqueId}/dictionary-1
+        - exclusionRule:
+            regex:
+              groupIndexes:
+              - 0
+              - 2
+              pattern: ([*/])([0-9]+)
+        - exclusionRule:
+            excludeInfoTypes:
+              infoTypes:
+              - name: DATE
+                version: "2"
+    inspectTemplateRef:
+      external: new-fake
+    storageConfig:
+      cloudStorageOptions:
+        bytesLimitPerFile: 2
+        fileSet:
+          url: gs://dlpjobtrigger-dep-${uniqueId}/dictionary-*
+        fileTypes:
+        - BINARY_FILE
+        - PDF
+        filesLimitPercent: 66
+        sampleMethod: RANDOM_START
+      timespanConfig:
+        enableAutoPopulationOfTimespanConfig: false
+        endTime: "2019-01-15T01:30:15.010Z"
+        startTime: "2016-01-15T01:30:15.010Z"
+        timestampField:
+          name: new-sample-field
+  location: us-west2
+  projectRef:
+    external: projects/${projectId}
+  resourceID: "2764379024832074066"
+  status: HEALTHY
+  triggers:
+  - schedule:
+      recurrencePeriodDuration: 172800s
+status:
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  createTime: "1970-01-01T00:00:00Z"
+  observedGeneration: 3
+  updateTime: "1970-01-01T00:00:00Z"

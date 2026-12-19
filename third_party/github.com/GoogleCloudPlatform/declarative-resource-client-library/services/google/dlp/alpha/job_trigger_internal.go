@@ -476,7 +476,7 @@ func (r *JobTriggerInspectJobActionsSaveFindings) validate() error {
 	return nil
 }
 func (r *JobTriggerInspectJobActionsSaveFindingsOutputConfig) validate() error {
-	if err := dcl.ValidateAtMostOneOfFieldsSet([]string{"Table", "DlpStorage"}, r.Table, r.DlpStorage); err != nil {
+	if err := dcl.ValidateAtMostOneOfFieldsSet([]string{"Table", "DlpStorage", "StoragePath"}, r.Table, r.DlpStorage, r.StoragePath); err != nil {
 		return err
 	}
 	if !dcl.IsEmptyValueIndirect(r.Table) {
@@ -489,6 +489,14 @@ func (r *JobTriggerInspectJobActionsSaveFindingsOutputConfig) validate() error {
 			return err
 		}
 	}
+	if !dcl.IsEmptyValueIndirect(r.StoragePath) {
+		if err := r.StoragePath.validate(); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+func (r *JobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath) validate() error {
 	return nil
 }
 func (r *JobTriggerInspectJobActionsSaveFindingsOutputConfigTable) validate() error {
@@ -7739,7 +7747,7 @@ func canonicalizeJobTriggerInspectJobActionsSaveFindingsOutputConfig(des, initia
 
 	if des.Table != nil || (initial != nil && initial.Table != nil) {
 		// Check if anything else is set.
-		if dcl.AnySet(des.DlpStorage) {
+		if dcl.AnySet(des.DlpStorage, des.StoragePath) {
 			des.Table = nil
 			if initial != nil {
 				initial.Table = nil
@@ -7749,10 +7757,20 @@ func canonicalizeJobTriggerInspectJobActionsSaveFindingsOutputConfig(des, initia
 
 	if des.DlpStorage != nil || (initial != nil && initial.DlpStorage != nil) {
 		// Check if anything else is set.
-		if dcl.AnySet(des.Table) {
+		if dcl.AnySet(des.Table, des.StoragePath) {
 			des.DlpStorage = nil
 			if initial != nil {
 				initial.DlpStorage = nil
+			}
+		}
+	}
+
+	if des.StoragePath != nil || (initial != nil && initial.StoragePath != nil) {
+		// Check if anything else is set.
+		if dcl.AnySet(des.Table, des.DlpStorage) {
+			des.StoragePath = nil
+			if initial != nil {
+				initial.StoragePath = nil
 			}
 		}
 	}
@@ -7765,6 +7783,7 @@ func canonicalizeJobTriggerInspectJobActionsSaveFindingsOutputConfig(des, initia
 
 	cDes.Table = canonicalizeJobTriggerInspectJobActionsSaveFindingsOutputConfigTable(des.Table, initial.Table, opts...)
 	cDes.DlpStorage = canonicalizeJobTriggerInspectJobActionsSaveFindingsOutputConfigDlpStorage(des.DlpStorage, initial.DlpStorage, opts...)
+	cDes.StoragePath = canonicalizeJobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath(des.StoragePath, initial.StoragePath, opts...)
 	if dcl.IsZeroValue(des.OutputSchema) || (dcl.IsEmptyValueIndirect(des.OutputSchema) && dcl.IsEmptyValueIndirect(initial.OutputSchema)) {
 		// Desired and initial values are equivalent, so set canonical desired value to initial value.
 		cDes.OutputSchema = initial.OutputSchema
@@ -7819,8 +7838,127 @@ func canonicalizeNewJobTriggerInspectJobActionsSaveFindingsOutputConfig(c *Clien
 
 	nw.Table = canonicalizeNewJobTriggerInspectJobActionsSaveFindingsOutputConfigTable(c, des.Table, nw.Table)
 	nw.DlpStorage = canonicalizeNewJobTriggerInspectJobActionsSaveFindingsOutputConfigDlpStorage(c, des.DlpStorage, nw.DlpStorage)
+	nw.StoragePath = canonicalizeNewJobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath(c, des.StoragePath, nw.StoragePath)
 
 	return nw
+}
+
+func canonicalizeJobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath(des, initial *JobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath, opts ...dcl.ApplyOption) *JobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath {
+	if des == nil {
+		return initial
+	}
+	if des.empty {
+		return des
+	}
+
+	if initial == nil {
+		return des
+	}
+
+	cDes := &JobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath{}
+
+	if dcl.StringCanonicalize(des.Path, initial.Path) || dcl.IsZeroValue(des.Path) {
+		cDes.Path = initial.Path
+	} else {
+		cDes.Path = des.Path
+	}
+
+	return cDes
+}
+
+func canonicalizeJobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePathSlice(des, initial []JobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath, opts ...dcl.ApplyOption) []JobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath {
+	if dcl.IsEmptyValueIndirect(des) {
+		return initial
+	}
+
+	if len(des) != len(initial) {
+
+		items := make([]JobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath, 0, len(des))
+		for _, d := range des {
+			cd := canonicalizeJobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath(&d, nil, opts...)
+			if cd != nil {
+				items = append(items, *cd)
+			}
+		}
+		return items
+	}
+
+	items := make([]JobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath, 0, len(des))
+	for i, d := range des {
+		cd := canonicalizeJobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath(&d, &initial[i], opts...)
+		if cd != nil {
+			items = append(items, *cd)
+		}
+	}
+	return items
+
+}
+
+func canonicalizeNewJobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath(c *Client, des, nw *JobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath) *JobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath {
+
+	if des == nil {
+		return nw
+	}
+
+	if nw == nil {
+		if dcl.IsEmptyValueIndirect(des) {
+			c.Config.Logger.Info("Found explicitly empty value for JobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath while comparing non-nil desired to nil actual.  Returning desired object.")
+			return des
+		}
+		return nil
+	}
+
+	if dcl.StringCanonicalize(des.Path, nw.Path) {
+		nw.Path = des.Path
+	}
+
+	return nw
+}
+
+func canonicalizeNewJobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePathSlice(c *Client, des, nw []JobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath) []JobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath {
+	if des == nil {
+		return nw
+	}
+
+	// Lengths are unequal. A diff will occur later, so we shouldn't canonicalize.
+	// Return the original array.
+	if len(des) != len(nw) {
+		return nw
+	}
+
+	var items []JobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath
+	for i, d := range des {
+		n := nw[i]
+		items = append(items, *canonicalizeNewJobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath(c, &d, &n))
+	}
+
+	return items
+}
+
+func canonicalizeNewJobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePathSet(c *Client, des, nw []JobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath) []JobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath {
+	if des == nil {
+		return nw
+	}
+
+	// Find the elements in des that are also in nw and canonicalize them. Remove matched elements from nw.
+	var items []JobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath
+	for _, d := range des {
+		matchedIndex := -1
+		for i, n := range nw {
+			if diffs, _ := compareJobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePathNewStyle(&d, &n, dcl.FieldName{}); len(diffs) == 0 {
+				matchedIndex = i
+				break
+			}
+		}
+		if matchedIndex != -1 {
+			items = append(items, *canonicalizeNewJobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath(c, &d, &nw[matchedIndex]))
+			nw = append(nw[:matchedIndex], nw[matchedIndex+1:]...)
+		}
+	}
+	// Also include elements in nw that are not matched in des.
+	items = append(items, nw...)
+
+	return items
 }
 
 func canonicalizeNewJobTriggerInspectJobActionsSaveFindingsOutputConfigSet(c *Client, des, nw []JobTriggerInspectJobActionsSaveFindingsOutputConfig) []JobTriggerInspectJobActionsSaveFindingsOutputConfig {
@@ -11541,6 +11679,42 @@ func compareJobTriggerInspectJobActionsSaveFindingsOutputConfigNewStyle(d, a int
 	}
 
 	if ds, err := dcl.Diff(desired.OutputSchema, actual.OutputSchema, dcl.DiffInfo{Type: "EnumType", OperationSelector: dcl.TriggersOperation("updateJobTriggerUpdateJobTriggerOperation")}, fn.AddNest("OutputSchema")); len(ds) != 0 || err != nil {
+		if err != nil {
+			return nil, err
+		}
+		diffs = append(diffs, ds...)
+	}
+
+	if ds, err := dcl.Diff(desired.StoragePath, actual.StoragePath, dcl.DiffInfo{ObjectFunction: compareJobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePathNewStyle, EmptyObject: EmptyJobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath, OperationSelector: dcl.TriggersOperation("updateJobTriggerUpdateJobTriggerOperation")}, fn.AddNest("StoragePath")); len(ds) != 0 || err != nil {
+		if err != nil {
+			return nil, err
+		}
+		diffs = append(diffs, ds...)
+	}
+	return diffs, nil
+}
+
+func compareJobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePathNewStyle(d, a interface{}, fn dcl.FieldName) ([]*dcl.FieldDiff, error) {
+	var diffs []*dcl.FieldDiff
+
+	desired, ok := d.(*JobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath)
+	if !ok {
+		desiredNotPointer, ok := d.(JobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath)
+		if !ok {
+			return nil, fmt.Errorf("obj %v is not a JobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath or *JobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath", d)
+		}
+		desired = &desiredNotPointer
+	}
+	actual, ok := a.(*JobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath)
+	if !ok {
+		actualNotPointer, ok := a.(JobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath)
+		if !ok {
+			return nil, fmt.Errorf("obj %v is not a JobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath", a)
+		}
+		actual = &actualNotPointer
+	}
+
+	if ds, err := dcl.Diff(desired.Path, actual.Path, dcl.DiffInfo{OperationSelector: dcl.TriggersOperation("updateJobTriggerUpdateJobTriggerOperation")}, fn.AddNest("Path")); len(ds) != 0 || err != nil {
 		if err != nil {
 			return nil, err
 		}
@@ -18416,6 +18590,11 @@ func expandJobTriggerInspectJobActionsSaveFindingsOutputConfig(c *Client, f *Job
 	if v := f.OutputSchema; !dcl.IsEmptyValueIndirect(v) {
 		m["outputSchema"] = v
 	}
+	if v, err := expandJobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath(c, f.StoragePath, res); err != nil {
+		return nil, fmt.Errorf("error expanding StoragePath into storagePath: %w", err)
+	} else if !dcl.IsEmptyValueIndirect(v) {
+		m["storagePath"] = v
+	}
 
 	return m, nil
 }
@@ -18436,6 +18615,121 @@ func flattenJobTriggerInspectJobActionsSaveFindingsOutputConfig(c *Client, i int
 	r.Table = flattenJobTriggerInspectJobActionsSaveFindingsOutputConfigTable(c, m["table"], res)
 	r.DlpStorage = flattenJobTriggerInspectJobActionsSaveFindingsOutputConfigDlpStorage(c, m["dlpStorage"], res)
 	r.OutputSchema = flattenJobTriggerInspectJobActionsSaveFindingsOutputConfigOutputSchemaEnum(m["outputSchema"])
+	r.StoragePath = flattenJobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath(c, m["storagePath"], res)
+
+	return r
+}
+
+// expandJobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePathMap expands the contents of JobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath into a JSON
+// request object.
+func expandJobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePathMap(c *Client, f map[string]JobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath, res *JobTrigger) (map[string]interface{}, error) {
+	if f == nil {
+		return nil, nil
+	}
+
+	items := make(map[string]interface{})
+	for k, item := range f {
+		i, err := expandJobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath(c, &item, res)
+		if err != nil {
+			return nil, err
+		}
+		if i != nil {
+			items[k] = i
+		}
+	}
+
+	return items, nil
+}
+
+// expandJobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePathSlice expands the contents of JobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath into a JSON
+// request object.
+func expandJobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePathSlice(c *Client, f []JobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath, res *JobTrigger) ([]map[string]interface{}, error) {
+	if f == nil {
+		return nil, nil
+	}
+
+	items := []map[string]interface{}{}
+	for _, item := range f {
+		i, err := expandJobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath(c, &item, res)
+		if err != nil {
+			return nil, err
+		}
+
+		items = append(items, i)
+	}
+
+	return items, nil
+}
+
+// flattenJobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePathMap flattens the contents of JobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath from a JSON
+// response object.
+func flattenJobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePathMap(c *Client, i interface{}, res *JobTrigger) map[string]JobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath {
+	a, ok := i.(map[string]interface{})
+	if !ok {
+		return map[string]JobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath{}
+	}
+
+	if len(a) == 0 {
+		return map[string]JobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath{}
+	}
+
+	items := make(map[string]JobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath)
+	for k, item := range a {
+		items[k] = *flattenJobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath(c, item.(map[string]interface{}), res)
+	}
+
+	return items
+}
+
+// flattenJobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePathSlice flattens the contents of JobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath from a JSON
+// response object.
+func flattenJobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePathSlice(c *Client, i interface{}, res *JobTrigger) []JobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath {
+	a, ok := i.([]interface{})
+	if !ok {
+		return []JobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath{}
+	}
+
+	if len(a) == 0 {
+		return []JobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath{}
+	}
+
+	items := make([]JobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath, 0, len(a))
+	for _, item := range a {
+		items = append(items, *flattenJobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath(c, item.(map[string]interface{}), res))
+	}
+
+	return items
+}
+
+// expandJobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath expands an instance of JobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath into a JSON
+// request object.
+func expandJobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath(c *Client, f *JobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath, res *JobTrigger) (map[string]interface{}, error) {
+	if dcl.IsEmptyValueIndirect(f) {
+		return nil, nil
+	}
+
+	m := make(map[string]interface{})
+	if v := f.Path; !dcl.IsEmptyValueIndirect(v) {
+		m["path"] = v
+	}
+
+	return m, nil
+}
+
+// flattenJobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath flattens an instance of JobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath from a JSON
+// response object.
+func flattenJobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath(c *Client, i interface{}, res *JobTrigger) *JobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath {
+	m, ok := i.(map[string]interface{})
+	if !ok {
+		return nil
+	}
+
+	r := &JobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath{}
+
+	if dcl.IsEmptyValueIndirect(i) {
+		return EmptyJobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath
+	}
+	r.Path = dcl.FlattenString(m["path"])
 
 	return r
 }

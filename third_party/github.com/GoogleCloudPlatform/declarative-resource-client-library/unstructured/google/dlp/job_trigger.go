@@ -126,6 +126,13 @@ func JobTriggerToUnstructured(r *dclService.JobTrigger) *unstructured.Resource {
 						}
 						rInspectJobActionsValSaveFindingsOutputConfig["table"] = rInspectJobActionsValSaveFindingsOutputConfigTable
 					}
+					if rInspectJobActionsVal.SaveFindings.OutputConfig.StoragePath != nil && rInspectJobActionsVal.SaveFindings.OutputConfig.StoragePath != dclService.EmptyJobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath {
+						rInspectJobActionsValSaveFindingsOutputConfigStoragePath := make(map[string]interface{})
+						if rInspectJobActionsVal.SaveFindings.OutputConfig.StoragePath.Path != nil {
+							rInspectJobActionsValSaveFindingsOutputConfigStoragePath["path"] = *rInspectJobActionsVal.SaveFindings.OutputConfig.StoragePath.Path
+						}
+						rInspectJobActionsValSaveFindingsOutputConfig["storagePath"] = rInspectJobActionsValSaveFindingsOutputConfigStoragePath
+					}
 					rInspectJobActionsValSaveFindings["outputConfig"] = rInspectJobActionsValSaveFindingsOutputConfig
 				}
 				rInspectJobActionsObject["saveFindings"] = rInspectJobActionsValSaveFindings
@@ -819,6 +826,20 @@ func UnstructuredToJobTrigger(u *unstructured.Resource) (*dclService.JobTrigger,
 													}
 												} else {
 													return nil, fmt.Errorf("rInspectJobActions.SaveFindings.OutputConfig.Table: expected map[string]interface{}")
+												}
+											}
+											if _, ok := rInspectJobActionsSaveFindingsOutputConfig["storagePath"]; ok {
+												if rInspectJobActionsSaveFindingsOutputConfigStoragePath, ok := rInspectJobActionsSaveFindingsOutputConfig["storagePath"].(map[string]interface{}); ok {
+													rInspectJobActions.SaveFindings.OutputConfig.StoragePath = &dclService.JobTriggerInspectJobActionsSaveFindingsOutputConfigStoragePath{}
+													if _, ok := rInspectJobActionsSaveFindingsOutputConfigStoragePath["path"]; ok {
+														if s, ok := rInspectJobActionsSaveFindingsOutputConfigStoragePath["path"].(string); ok {
+															rInspectJobActions.SaveFindings.OutputConfig.StoragePath.Path = dcl.String(s)
+														} else {
+															return nil, fmt.Errorf("rInspectJobActions.SaveFindings.OutputConfig.StoragePath.Path: expected string")
+														}
+													}
+												} else {
+													return nil, fmt.Errorf("rInspectJobActions.SaveFindings.OutputConfig.StoragePath: expected map[string]interface{}")
 												}
 											}
 										} else {
