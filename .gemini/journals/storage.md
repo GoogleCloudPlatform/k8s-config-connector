@@ -32,7 +32,19 @@
   4. Generated multi-parent IdentityV2 supporting `projects/`, `folders/`, and `organizations/` hierarchy scopes.
   5. Updated resource documentation URL to `https://cloud.google.com/storage/docs/configure-storage-intelligence` and removed `+kcc:guess=source-link`.
   6. Resolved `bucketIDRegexes` entries as `not-applicable` (RE2 regex matchers) and recorded them in `tests/apichecks/testdata/exceptions/refs_deferred.txt` without modifying shared generator tooling.
-  7. Triaged and resolved all entries in `apis/storage/judgement_queue.yaml`.
-  8. Re-recorded `alpha-missingfields.txt` to reflect the updated fields (`projectRef`, `organizationRef`).
+  7. Triaged and resolved all entries in apis/storage/judgement_queue.yaml.
+  8. Re-recorded alpha-missingfields.txt to reflect the updated fields (projectRef, organizationRef).
+
+  ### [2026-12-19] Direct Controller, Fuzzer, and E2E Fixtures for StorageIntelligenceConfig
+  - **Context**: Implemented direct controller, round-trip fuzzer, and recorded real-GCP E2E fixtures for `StorageIntelligenceConfig` (`google.storage.control.v2`).
+  - **Details**:
+  1. Isolated mapper functions in `pkg/controller/direct/storage/storageintelligenceconfig_mapper.go` to prevent clobbering existing `storage` service mappers.
+  2. Implemented `StorageIntelligenceConfig` direct controller using `cloud.google.com/go/storage/control/apiv2` REST client (`NewStorageControlRESTClient`).
+  3. Handled singleton configuration semantics: GCP Storage Control API does not provide Create or Delete RPCs for `IntelligenceConfig` (Get and Update only). The controller handles `Create` via Update, and `Delete` removes the finalizer without deleting the GCP resource.
+  4. Registered `StorageIntelligenceConfig` as a direct controller in `pkg/controller/resourceconfig/static_config.go`.
+  5. Added `StorageIntelligenceConfig` to `IsNonDeletable()` in `pkg/test/httplogreport/fixture/loader.go` and `loader_test.go` to account for the absence of a DELETE RPC in GCP Storage Control API.
+  6. Added folder- and organization-scoped intelligenceConfig templates to `ignoredTemplates` in `pkg/gcpurls/registry_test.go`.
+  7. Created minimal, maximal (testing `includedCloudStorageLocations` / `includedCloudStorageBuckets`), and excluded (testing `excludedCloudStorageLocations` / `excludedCloudStorageBuckets`) E2E fixtures and recorded clean golden HTTP logs against real GCP.
+
 
 

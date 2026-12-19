@@ -208,8 +208,10 @@ func TestRegisteredTemplatesMatchCAI(t *testing.T) {
 		"//serviceusage.googleapis.com/projects/{}/services/{}/identity": true,
 
 		// Storage
-		"//storage.googleapis.com/projects/{}/buckets/{}":            true,
-		"//storage.googleapis.com/projects/{}/buckets/{}/objects/{}": true,
+		"//storage.googleapis.com/folders/{}/locations/{}/intelligenceConfig":       true,
+		"//storage.googleapis.com/organizations/{}/locations/{}/intelligenceConfig": true,
+		"//storage.googleapis.com/projects/{}/buckets/{}":                           true,
+		"//storage.googleapis.com/projects/{}/buckets/{}/objects/{}":                true,
 
 		// Translate
 		"//translate.googleapis.com/projects/{}/locations/{}/adaptiveMtDatasets/{}": true,

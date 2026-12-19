@@ -1,0 +1,6 @@
+- caisURL: //storage.googleapis.com/projects/${projectId}/locations/global/intelligenceConfig
+  group: storage.cnrm.cloud.google.com
+  kind: StorageIntelligenceConfig
+  name: storageintelligenceconfig-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1
