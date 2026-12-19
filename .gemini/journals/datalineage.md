@@ -1,3 +1,9 @@
+### [2026-12-19] DataLineageConfig Greenfield Prepopulation
+- **Context**: Prepopulating direct KRM types, identity, and judgement queue for `DataLineageConfig`.
+- **Proto Source**: `google.cloud.datacatalog.lineage.configmanagement.v1.Config` from `google/cloud/datacatalog/lineage/configmanagement/v1/configmanagement.proto` in `googleapis` (commit `cdc919ff596e263f2cc55a9780d2f74633da1ced`).
+- **Proto Overlay**: Added proto files under `mockgcp/apis/google/cloud/datacatalog/lineage/configmanagement/v1/` and registered the overlay in `generate-proto.sh`, `sourcelinks.go`, and `service-prefixes.yaml`.
+- **Identity & Patterns**: The proto declares multi-resource patterns across `projects`, `folders`, and `organizations` (`projects/{project}/locations/{location}/config`, etc.). `generate-identity` automatically bound `projects/{project}/locations/{location}/config` with `ProjectRef`, `Location`, and `ResourceID` in spec. Open items captured in `apis/datalineage/judgement_queue.yaml` for Step 1b triage.
+
 ### [2026-05-26] DataLineageProcess Attributes Field
 - **Context**: Implementing `DataLineageProcess` KRM types using the `generate-types` scripter.
 - **Problem**: The proto contains a field `map<string, google.protobuf.Value> attributes`. The `generate-types` script fails to generate this, marking it as `// TODO: unsupported map type with key string and value message` and creating unreachable types for `ListValue` and `Value`.
