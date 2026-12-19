@@ -320,6 +320,7 @@ func (d *Data) IsNonDeletable() bool {
 		"ServiceManagementRollout",
 		"SpeechConfig",
 		"StorageControlFolderIntelligenceConfig",
+		"StorageIntelligenceConfig",
 		"TasksCMEKConfig",
 		"TestingTestMatrix",
 		"VMwareEngineDNSBindPermission":
