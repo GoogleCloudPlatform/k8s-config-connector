@@ -217,6 +217,8 @@ func (r *redisServer) UpdateInstance(ctx context.Context, req *pb.UpdateInstance
 			obj.MemorySizeGb = req.GetInstance().GetMemorySizeGb()
 		case "redisConfig", "redisConfigs", "redis_configs":
 			obj.RedisConfigs = req.GetInstance().GetRedisConfigs()
+		case "maintenanceVersion", "maintenance_version":
+			obj.MaintenanceVersion = req.GetInstance().GetMaintenanceVersion()
 
 		default:
 			return nil, status.Errorf(codes.InvalidArgument, "update_mask path %q not valid", path)

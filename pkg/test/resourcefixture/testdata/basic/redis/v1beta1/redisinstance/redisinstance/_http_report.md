@@ -4,7 +4,7 @@
 - **Resource Name:** `redisinstances-${uniqueId}`
 - **Source Log:** `_http.log` (13 total HTTP entries, 0 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:810c9475ac2923ae`
+- **Integrity Hash:** `sha256:bac4e6dbf255355e`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 

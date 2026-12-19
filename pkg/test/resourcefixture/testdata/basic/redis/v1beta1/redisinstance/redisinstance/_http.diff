@@ -1,58 +1,57 @@
-1c1,2
+2c2
 < GET https://redis.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/instances/redisinstances-${uniqueId}?alt=json
 ---
-> # Phase: CREATE
 > GET https://redis.googleapis.com/v1/projects/${projectId}/locations/us-central1/instances/redisinstances-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-24c25
+25c25
 < POST https://redis.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/instances?alt=json&instanceId=redisinstances-${uniqueId}
 ---
 > POST https://redis.googleapis.com/v1/projects/${projectId}/locations/us-central1/instances?%24alt=json%3Benum-encoding%3Dint&instanceId=redisinstances-${uniqueId}
-28d28
+29d28
 <   "connectMode": "DIRECT_PEERING",
-36,38c36
+38,40c37
 <   "name": "projects/${projectId}/locations/us-central1/instances/redisinstances-${uniqueId}",
 <   "tier": "BASIC",
 <   "transitEncryptionMode": "DISABLED"
 ---
 >   "tier": 1
-54,55c52,53
+56,57c53,54
 <     "@type": "type.googleapis.com/google.cloud.common.OperationMetadata",
 <     "apiVersion": "v1beta1",
 ---
 >     "@type": "type.googleapis.com/google.cloud.redis.v1.OperationMetadata",
 >     "apiVersion": "v1",
-65c63
+67c64
 < GET https://redis.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/operations/${operationID}?alt=json
 ---
 > GET https://redis.googleapis.com/v1/projects/${projectId}/locations/us-central1/operations/${operationID}
-81,82c79,80
+83,84c80,81
 <     "@type": "type.googleapis.com/google.cloud.common.OperationMetadata",
 <     "apiVersion": "v1beta1",
 ---
 >     "@type": "type.googleapis.com/google.cloud.redis.v1.OperationMetadata",
 >     "apiVersion": "v1",
-90c88
+92c89
 <     "@type": "type.googleapis.com/google.cloud.redis.v1beta1.Instance",
 ---
 >     "@type": "type.googleapis.com/google.cloud.redis.v1.Instance",
-127c125,126
+130c127,128
 < GET https://redis.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/instances/redisinstances-${uniqueId}?alt=json
 ---
 > # Phase: UPDATE
 > GET https://redis.googleapis.com/v1/projects/${projectId}/locations/us-central1/instances/redisinstances-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-142c141
+145c143
 <   "connectMode": "DIRECT_PEERING",
 ---
 >   "connectMode": 1,
-162c161
+166c164
 <     "persistenceMode": "DISABLED"
 ---
 >     "persistenceMode": 1
-166c165
+170c168
 <   "readReplicasMode": "READ_REPLICAS_DISABLED",
 ---
 >   "readReplicasMode": 1,
-169,171c168,170
+173,175c171,173
 <   "state": "READY",
 <   "tier": "BASIC",
 <   "transitEncryptionMode": "DISABLED"
@@ -60,11 +59,12 @@
 >   "state": 2,
 >   "tier": 1,
 >   "transitEncryptionMode": 2
-176c175
+180,181c178
+< # Phase: UPDATE
 < PATCH https://redis.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/instances/redisinstances-${uniqueId}?alt=json&updateMask=displayName%2Clabels%2CmemorySizeGb
 ---
 > PATCH https://redis.googleapis.com/v1/projects/${projectId}/locations/us-central1/instances/redisinstances-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=displayName
-188,189c187,286
+194,195c191,240
 <   "persistenceConfig": {
 <     "persistenceMode": "DISABLED"
 ---
@@ -118,7 +118,9 @@
 >     "endTime": "2024-04-01T12:34:56.123456Z",
 >     "target": "projects/${projectId}/locations/us-central1/instances/redisinstances-${uniqueId}",
 >     "verb": "update"
->   },
+197c242,401
+<   "readReplicasMode": "READ_REPLICAS_DISABLED"
+---
 >   "name": "projects/${projectId}/locations/us-central1/operations/${operationID}",
 >   "response": {
 >     "@type": "type.googleapis.com/google.cloud.redis.v1.Instance",
@@ -134,6 +136,7 @@
 >       "managed-by-cnrm": "true"
 >     },
 >     "locationId": "us-central1-a",
+>     "maintenanceVersion": "20261124_00_00",
 >     "memorySizeGb": 16,
 >     "name": "projects/${projectId}/locations/us-central1/instances/redisinstances-${uniqueId}",
 >     "nodes": [
@@ -168,9 +171,8 @@
 >     "label-one": "value-one",
 >     "managed-by-cnrm": "true",
 >     "newkey": "newval"
-191c288,393
-<   "readReplicasMode": "READ_REPLICAS_DISABLED"
----
+>   },
+>   "maintenanceVersion": "20261124_00_00",
 >   "memorySizeGb": 20,
 >   "name": "projects/${projectId}/locations/us-central1/instances/redisinstances-${uniqueId}",
 >   "tier": 1
@@ -239,6 +241,7 @@
 >       "newkey": "newval"
 >     },
 >     "locationId": "us-central1-a",
+>     "maintenanceVersion": "20261124_00_00",
 >     "memorySizeGb": 16,
 >     "name": "projects/${projectId}/locations/us-central1/instances/redisinstances-${uniqueId}",
 >     "nodes": [
@@ -274,46 +277,47 @@
 >     "managed-by-cnrm": "true",
 >     "newkey": "newval"
 >   },
+>   "maintenanceVersion": "20261124_00_00",
 >   "memorySizeGb": 20,
 >   "name": "projects/${projectId}/locations/us-central1/instances/redisinstances-${uniqueId}",
 >   "tier": 1
-207,208c409,410
+213,214c417,418
 <     "@type": "type.googleapis.com/google.cloud.common.OperationMetadata",
 <     "apiVersion": "v1beta1",
 ---
 >     "@type": "type.googleapis.com/google.cloud.redis.v1.OperationMetadata",
 >     "apiVersion": "v1",
-218c420
+224c428
 < GET https://redis.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/operations/${operationID}?alt=json
 ---
 > GET https://redis.googleapis.com/v1/projects/${projectId}/locations/us-central1/operations/${operationID}
-234,235c436,437
+240,241c444,445
 <     "@type": "type.googleapis.com/google.cloud.common.OperationMetadata",
 <     "apiVersion": "v1beta1",
 ---
 >     "@type": "type.googleapis.com/google.cloud.redis.v1.OperationMetadata",
 >     "apiVersion": "v1",
-243c445
+249c453
 <     "@type": "type.googleapis.com/google.cloud.redis.v1beta1.Instance",
 ---
 >     "@type": "type.googleapis.com/google.cloud.redis.v1.Instance",
-281c483
+288c492
 < GET https://redis.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/instances/redisinstances-${uniqueId}?alt=json
 ---
 > GET https://redis.googleapis.com/v1/projects/${projectId}/locations/us-central1/instances/redisinstances-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-296c498
+303c507
 <   "connectMode": "DIRECT_PEERING",
 ---
 >   "connectMode": 1,
-317c519
+325c529
 <     "persistenceMode": "DISABLED"
 ---
 >     "persistenceMode": 1
-321c523
+329c533
 <   "readReplicasMode": "READ_REPLICAS_DISABLED",
 ---
 >   "readReplicasMode": 1,
-324,326c526,528
+332,334c536,538
 <   "state": "READY",
 <   "tier": "BASIC",
 <   "transitEncryptionMode": "DISABLED"
@@ -321,22 +325,21 @@
 >   "state": 2,
 >   "tier": 1,
 >   "transitEncryptionMode": 2
-331c533,534
+340c544
 < DELETE https://redis.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/instances/redisinstances-${uniqueId}?alt=json
 ---
-> # Phase: DELETE
 > DELETE https://redis.googleapis.com/v1/projects/${projectId}/locations/us-central1/instances/redisinstances-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-347,348c550,551
+356,357c560,561
 <     "@type": "type.googleapis.com/google.cloud.common.OperationMetadata",
 <     "apiVersion": "v1beta1",
 ---
 >     "@type": "type.googleapis.com/google.cloud.redis.v1.OperationMetadata",
 >     "apiVersion": "v1",
-358c561
+367c571
 < GET https://redis.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/operations/${operationID}?alt=json
 ---
 > GET https://redis.googleapis.com/v1/projects/${projectId}/locations/us-central1/operations/${operationID}
-374,375c577,578
+383,384c587,588
 <     "@type": "type.googleapis.com/google.cloud.common.OperationMetadata",
 <     "apiVersion": "v1beta1",
 ---

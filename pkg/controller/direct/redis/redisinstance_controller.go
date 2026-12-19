@@ -308,6 +308,9 @@ func (a *redisInstanceAdapter) populateStatus(ctx context.Context, status *krm.R
 	if actual.GetReadEndpointPort() != 0 {
 		status.ReadEndpointPort = direct.LazyPtr(int64(actual.GetReadEndpointPort()))
 	}
+	if len(actual.GetAvailableMaintenanceVersions()) > 0 {
+		status.AvailableMaintenanceVersions = actual.GetAvailableMaintenanceVersions()
+	}
 
 	if actual.GetMaintenanceSchedule() != nil {
 		sched := actual.GetMaintenanceSchedule()
@@ -428,6 +431,9 @@ func populateInstanceDefaults(instance *redispb.Instance, actual *redispb.Instan
 		}
 		if (instance.SecondaryIpRange == "" || instance.SecondaryIpRange == "auto") && actual.SecondaryIpRange != "" {
 			instance.SecondaryIpRange = actual.SecondaryIpRange
+		}
+		if instance.MaintenanceVersion == "" && actual.MaintenanceVersion != "" {
+			instance.MaintenanceVersion = actual.MaintenanceVersion
 		}
 
 		// output-only spec field, migrated from legacy controller

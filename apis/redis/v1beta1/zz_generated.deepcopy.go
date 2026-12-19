@@ -1549,6 +1549,11 @@ func (in *RedisInstanceSpec) DeepCopyInto(out *RedisInstanceSpec) {
 			(*in)[i].DeepCopyInto(&(*out)[i])
 		}
 	}
+	if in.MaintenanceVersion != nil {
+		in, out := &in.MaintenanceVersion, &out.MaintenanceVersion
+		*out = new(string)
+		**out = **in
+	}
 	if in.PersistenceConfig != nil {
 		in, out := &in.PersistenceConfig, &out.PersistenceConfig
 		*out = new(InstancePersistenceConfig)
@@ -1619,6 +1624,11 @@ func (in *RedisInstanceStatus) DeepCopyInto(out *RedisInstanceStatus) {
 	if in.Conditions != nil {
 		in, out := &in.Conditions, &out.Conditions
 		*out = make([]v1alpha1.Condition, len(*in))
+		copy(*out, *in)
+	}
+	if in.AvailableMaintenanceVersions != nil {
+		in, out := &in.AvailableMaintenanceVersions, &out.AvailableMaintenanceVersions
+		*out = make([]string, len(*in))
 		copy(*out, *in)
 	}
 	if in.CreateTime != nil {

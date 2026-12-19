@@ -100,6 +100,7 @@ maintenanceSchedule:
 - endTime: string
   scheduleDeadlineTime: string
   startTime: string
+maintenanceVersion: string
 memorySizeGb: integer
 persistenceConfig:
   persistenceMode: string
@@ -457,6 +458,16 @@ transitEncryptionMode: string
     </tr>
     <tr>
         <td>
+            <p><code>maintenanceVersion</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Optional. The self service update maintenance version. The version is date based such as "20210712_00_00".</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
             <p><code>memorySizeGb</code></p>
             <p><i>Required</i></p>
         </td>
@@ -636,6 +647,8 @@ transitEncryptionMode: string
 ### Status
 #### Schema
 ```yaml
+availableMaintenanceVersions:
+- string
 conditions:
 - lastTransitionTime: string
   message: string
@@ -674,6 +687,20 @@ serverCaCerts:
     </tr>
 </thead>
 <tbody>
+    <tr>
+        <td><code>availableMaintenanceVersions</code></td>
+        <td>
+            <p><code class="apitype">list (string)</code></p>
+            <p>Output only. The available maintenance versions that an instance could update to.</p>
+        </td>
+    </tr>
+    <tr>
+        <td><code>availableMaintenanceVersions[]</code></td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p></p>
+        </td>
+    </tr>
     <tr>
         <td><code>conditions</code></td>
         <td>

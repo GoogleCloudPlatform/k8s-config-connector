@@ -83,6 +83,14 @@
   5. Scoped `createTime` and `token` normalizers in `mockredis/normalize.go` so `_http_mock.log` output remains deterministic across test runs and aligns with golden baselines in `TestGoldenLogAlignment`.
   6. Registered `RedisAuthToken` under supported mock GroupKinds in `config/tests/samples/create/harness.go`.
 
+### [2026-12-18] Add maintenanceVersion and availableMaintenanceVersions to RedisInstance
+- **Context**: Added `spec.maintenanceVersion` and `status.availableMaintenanceVersions` to dual-controller resource `RedisInstance` (`redis.cnrm.cloud.google.com/v1beta1`) backing proto `google.cloud.redis.v1.Instance`.
+- **Learnings & Observations**:
+  1. `RedisInstance` has `DefaultController: k8s.ReconcilerTypeTerraform` and supports both `Direct` and `Terraform` controllers. Dual-controller parity was achieved by adding schema/expander/flattener in TPG beta provider (`google-beta/services/redis/resource_redis_instance.go`) and direct controller mappers/defaults (`pkg/controller/direct/redis/`).
+  2. In `pkg/controller/direct/redis/redisinstance_controller.go`, `populateInstanceDefaults` populates `instance.MaintenanceVersion = actual.MaintenanceVersion` when omitted in desired spec so that omitting `maintenanceVersion` preserves live GCP state without triggering infinite diff reconciliation loops.
+  3. In `pkg/resourceoverrides/redis_instance.go`, `PreActuationTransform` prunes `maintenanceSchedule` from spec if `reconciled.Status["maintenanceSchedule"] == nil`. In `create.yaml` and `update.yaml`, having an obsolete dummy `maintenanceSchedule` caused re-reconciliation to mutate the spec and bump generation. Removing `maintenanceSchedule` from the basic test fixture allowed `RedisInstance` to be successfully removed from `ShouldTestRereconiliation` exclusions in `tests/e2e/ratcheting.go`.
+
+
 
 
 

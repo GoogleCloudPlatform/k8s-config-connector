@@ -1,3 +1,4 @@
+# Phase: CREATE
 GET https://redis.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/instances/redisinstances-${uniqueId}?alt=json
 Content-Type: application/json
 
@@ -32,6 +33,7 @@ Content-Type: application/json
     "label-one": "value-one",
     "managed-by-cnrm": "true"
   },
+  "maintenanceVersion": "20261124_00_00",
   "memorySizeGb": 16,
   "name": "projects/${projectId}/locations/us-central1/instances/redisinstances-${uniqueId}",
   "tier": "BASIC",
@@ -99,6 +101,7 @@ X-Xss-Protection: 0
       "managed-by-cnrm": "true"
     },
     "locationId": "us-central1-a",
+    "maintenanceVersion": "20261124_00_00",
     "memorySizeGb": 16,
     "name": "projects/${projectId}/locations/us-central1/instances/redisinstances-${uniqueId}",
     "nodes": [
@@ -149,6 +152,7 @@ X-Xss-Protection: 0
     "managed-by-cnrm": "true"
   },
   "locationId": "us-central1-a",
+  "maintenanceVersion": "20261124_00_00",
   "memorySizeGb": 16,
   "name": "projects/${projectId}/locations/us-central1/instances/redisinstances-${uniqueId}",
   "nodes": [
@@ -172,6 +176,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: UPDATE
 PATCH https://redis.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/instances/redisinstances-${uniqueId}?alt=json&updateMask=displayName%2Clabels%2CmemorySizeGb
 Content-Type: application/json
 
@@ -183,6 +188,7 @@ Content-Type: application/json
     "managed-by-cnrm": "true",
     "newkey": "newval"
   },
+  "maintenanceVersion": "20261124_00_00",
   "memorySizeGb": 20,
   "persistenceConfig": {
     "persistenceMode": "DISABLED"
@@ -252,6 +258,7 @@ X-Xss-Protection: 0
       "newkey": "newval"
     },
     "locationId": "us-central1-a",
+    "maintenanceVersion": "20261124_00_00",
     "memorySizeGb": 20,
     "name": "projects/${projectId}/locations/us-central1/instances/redisinstances-${uniqueId}",
     "nodes": [
@@ -303,6 +310,7 @@ X-Xss-Protection: 0
     "newkey": "newval"
   },
   "locationId": "us-central1-a",
+  "maintenanceVersion": "20261124_00_00",
   "memorySizeGb": 20,
   "name": "projects/${projectId}/locations/us-central1/instances/redisinstances-${uniqueId}",
   "nodes": [
@@ -326,6 +334,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: DELETE
 DELETE https://redis.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/instances/redisinstances-${uniqueId}?alt=json
 Content-Type: application/json
 
