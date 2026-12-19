@@ -105,6 +105,26 @@ func Config_Ingestion_IngestionRule_LineageEnablement_ToProto(mapCtx *direct.Map
 	return out
 }
 
+func DataLineageConfigObservedState_FromProto(mapCtx *direct.MapContext, in *configmanagementpb.Config) *krm.DataLineageConfigObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.DataLineageConfigObservedState{}
+	// MISSING: Name
+	out.Etag = direct.LazyPtr(in.GetEtag())
+	return out
+}
+
+func DataLineageConfigObservedState_ToProto(mapCtx *direct.MapContext, in *krm.DataLineageConfigObservedState) *configmanagementpb.Config {
+	if in == nil {
+		return nil
+	}
+	out := &configmanagementpb.Config{}
+	// MISSING: Name
+	out.Etag = direct.ValueOf(in.Etag)
+	return out
+}
+
 func DataLineageConfigSpec_FromProto(mapCtx *direct.MapContext, in *configmanagementpb.Config) *krm.DataLineageConfigSpec {
 	if in == nil {
 		return nil
@@ -112,7 +132,6 @@ func DataLineageConfigSpec_FromProto(mapCtx *direct.MapContext, in *configmanage
 	out := &krm.DataLineageConfigSpec{}
 	// MISSING: Name
 	out.Ingestion = Config_Ingestion_FromProto(mapCtx, in.GetIngestion())
-	out.Etag = direct.LazyPtr(in.GetEtag())
 	return out
 }
 
@@ -123,7 +142,6 @@ func DataLineageConfigSpec_ToProto(mapCtx *direct.MapContext, in *krm.DataLineag
 	out := &configmanagementpb.Config{}
 	// MISSING: Name
 	out.Ingestion = Config_Ingestion_ToProto(mapCtx, in.Ingestion)
-	out.Etag = direct.ValueOf(in.Etag)
 	return out
 }
 

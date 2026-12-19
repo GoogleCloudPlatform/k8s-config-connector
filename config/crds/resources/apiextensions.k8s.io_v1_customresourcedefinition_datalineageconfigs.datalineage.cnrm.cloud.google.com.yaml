@@ -61,18 +61,38 @@ spec:
           spec:
             description: DataLineageConfigSpec defines the desired state of DataLineageConfig
             properties:
-              etag:
-                description: 'Optional. `etag` is used for optimistic concurrency
-                  control as a way to help prevent simultaneous updates of a config
-                  from overwriting each other. It is required that systems make use
-                  of the `etag` in the read-modify-write cycle to perform config updates
-                  in order to avoid race conditions: An `etag` is returned in the
-                  response to `GetConfig`, and systems are expected to put that etag
-                  in the request to `UpdateConfig` to ensure that their change will
-                  be applied to the same version of the config. If an `etag` is not
-                  provided in the call to `UpdateConfig`, then the existing config,
-                  if any, will be overwritten.'
-                type: string
+              folderRef:
+                description: The folder that this resource belongs to.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: The 'name' field of a folder, when not managed by
+                      Config Connector. This field must be set when 'name' field is
+                      not set.
+                    type: string
+                  name:
+                    description: The 'name' field of a 'Folder' resource. This field
+                      must be set when 'external' field is not set.
+                    type: string
+                  namespace:
+                    description: The 'namespace' field of a 'Folder' resource. If
+                      unset, the namespace is defaulted to the namespace of the referencer
+                      resource.
+                    type: string
+                type: object
               ingestion:
                 description: Optional. Ingestion rule for Data Lineage ingestion.
                 properties:
@@ -115,6 +135,16 @@ spec:
               location:
                 description: The location of this resource.
                 type: string
+              organizationRef:
+                description: The organization that this resource belongs to.
+                properties:
+                  external:
+                    description: The 'name' field of an organization, when not managed
+                      by Config Connector.
+                    type: string
+                required:
+                - external
+                type: object
               projectRef:
                 description: The project that this resource belongs to.
                 oneOf:
@@ -147,14 +177,14 @@ spec:
                     description: The `namespace` field of a `Project` resource.
                     type: string
                 type: object
-              resourceID:
-                description: The DataLineageConfig name. If not given, the metadata.name
-                  will be used.
-                type: string
             required:
             - location
-            - projectRef
             type: object
+            x-kubernetes-validations:
+            - message: Exactly one of projectRef, folderRef, or organizationRef must
+                be specified.
+              rule: '(has(self.projectRef) ? 1 : 0) + (has(self.folderRef) ? 1 : 0)
+                + (has(self.organizationRef) ? 1 : 0) == 1'
           status:
             description: DataLineageConfigStatus defines the config connector machine
               state of DataLineageConfig
@@ -197,6 +227,23 @@ spec:
                   the resource.
                 format: int64
                 type: integer
+              observedState:
+                description: ObservedState is the state of the resource as most recently
+                  observed in GCP.
+                properties:
+                  etag:
+                    description: 'Optional. `etag` is used for optimistic concurrency
+                      control as a way to help prevent simultaneous updates of a config
+                      from overwriting each other. It is required that systems make
+                      use of the `etag` in the read-modify-write cycle to perform
+                      config updates in order to avoid race conditions: An `etag`
+                      is returned in the response to `GetConfig`, and systems are
+                      expected to put that etag in the request to `UpdateConfig` to
+                      ensure that their change will be applied to the same version
+                      of the config. If an `etag` is not provided in the call to `UpdateConfig`,
+                      then the existing config, if any, will be overwritten.'
+                    type: string
+                type: object
             type: object
         required:
         - spec
