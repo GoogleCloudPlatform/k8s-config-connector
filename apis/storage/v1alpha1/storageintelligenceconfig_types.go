@@ -15,8 +15,7 @@
 // API sources for StorageIntelligenceConfig, recorded by generate-types:
 // +kcc:source:proto=https://github.com/googleapis/googleapis/blob/1765b559c42386788ff0c6412491277b4791107a/google/storage/control/v2/storage_control.proto
 // +kcc:source:service-docs=https://cloud.google.com/storage/docs/apis
-// +kcc:guess=source-link reason=verify-resource-docs-link
-// +kcc:source:resource-docs=https://docs.cloud.google.com/storage/docs/apis/reference/rest/v2/folders.locations.intelligenceConfig
+// +kcc:source:resource-docs=https://cloud.google.com/storage/docs/configure-storage-intelligence
 
 package v1alpha1
 
@@ -31,15 +30,23 @@ var StorageIntelligenceConfigGVK = GroupVersion.WithKind("StorageIntelligenceCon
 // StorageIntelligenceConfigSpec defines the desired state of StorageIntelligenceConfig
 // +kcc:spec:proto=google.storage.control.v2.IntelligenceConfig
 // +kcc:required-from-proto
+// +kubebuilder:validation:XValidation:rule="(has(self.projectRef) ? 1 : 0) + (has(self.folderRef) ? 1 : 0) + (has(self.organizationRef) ? 1 : 0) <= 1",message="At most one of projectRef, folderRef, or organizationRef may be specified."
 type StorageIntelligenceConfigSpec struct {
+	// The project that this resource belongs to.
+	// +optional
+	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef,omitempty"`
+
 	// The folder that this resource belongs to.
-	FolderRef *refsv1beta1.FolderRef `json:"folderRef"`
+	// +optional
+	FolderRef *refsv1beta1.FolderRef `json:"folderRef,omitempty"`
+
+	// The organization that this resource belongs to.
+	// +optional
+	OrganizationRef *refsv1beta1.OrganizationRef `json:"organizationRef,omitempty"`
 
 	// The location of this resource.
 	Location *string `json:"location"`
 
-	// The StorageIntelligenceConfig name. If not given, the metadata.name will be used.
-	ResourceID *string `json:"resourceID,omitempty"`
 	// Optional. The edition configuration of the `IntelligenceConfig` resource.
 	// +kcc:proto:field=google.storage.control.v2.IntelligenceConfig.edition_config
 	EditionConfig *string `json:"editionConfig,omitempty"`

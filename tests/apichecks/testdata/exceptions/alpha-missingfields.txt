@@ -8302,6 +8302,8 @@
 [missing_field] crd=storageintelligenceconfigs.storage.cnrm.cloud.google.com version=v1alpha1: field ".spec.filter.includedCloudStorageLocations.locations[]" is not set in unstructured objects
 [missing_field] crd=storageintelligenceconfigs.storage.cnrm.cloud.google.com version=v1alpha1: field ".spec.folderRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=storageintelligenceconfigs.storage.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
+[missing_field] crd=storageintelligenceconfigs.storage.cnrm.cloud.google.com version=v1alpha1: field ".spec.organizationRef" is not set; neither 'external' nor 'name' are set
+[missing_field] crd=storageintelligenceconfigs.storage.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=storagerapidcaches.storage.cnrm.cloud.google.com version=v1alpha1: field ".spec.admissionPolicy" is not set in unstructured objects
 [missing_field] crd=storagerapidcaches.storage.cnrm.cloud.google.com version=v1alpha1: field ".spec.cacheType" is not set in unstructured objects
 [missing_field] crd=storagerapidcaches.storage.cnrm.cloud.google.com version=v1alpha1: field ".spec.parentRef" is not set; neither 'external' nor 'name' are set

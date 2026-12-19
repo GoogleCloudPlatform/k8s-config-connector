@@ -37,65 +37,118 @@ var (
 	_ identity.Resource   = &StorageIntelligenceConfig{}
 )
 
-var StorageIntelligenceConfigIdentityFormat = gcpurls.Template[StorageIntelligenceConfigIdentity]("storage.googleapis.com", "folders/{folder}/locations/{location}/intelligenceConfig")
+var (
+	ProjectStorageIntelligenceConfigIdentityFormat      = gcpurls.Template[StorageIntelligenceConfigIdentity]("storage.googleapis.com", "projects/{project}/locations/{location}/intelligenceConfig")
+	FolderStorageIntelligenceConfigIdentityFormat       = gcpurls.Template[StorageIntelligenceConfigIdentity]("storage.googleapis.com", "folders/{folder}/locations/{location}/intelligenceConfig")
+	OrganizationStorageIntelligenceConfigIdentityFormat = gcpurls.Template[StorageIntelligenceConfigIdentity]("storage.googleapis.com", "organizations/{org}/locations/{location}/intelligenceConfig")
+)
 
 // StorageIntelligenceConfigIdentity is the identity of a GCP StorageIntelligenceConfig resource.
 // +k8s:deepcopy-gen=false
 type StorageIntelligenceConfigIdentity struct {
+	Project  string
 	Folder   string
+	Org      string
 	Location string
 }
 
 func (i *StorageIntelligenceConfigIdentity) String() string {
-	return StorageIntelligenceConfigIdentityFormat.ToString(*i)
+	if i.Project != "" {
+		return ProjectStorageIntelligenceConfigIdentityFormat.ToString(*i)
+	}
+	if i.Folder != "" {
+		return FolderStorageIntelligenceConfigIdentityFormat.ToString(*i)
+	}
+	if i.Org != "" {
+		return OrganizationStorageIntelligenceConfigIdentityFormat.ToString(*i)
+	}
+	return ""
 }
 
 func (i *StorageIntelligenceConfigIdentity) FromExternal(ref string) error {
-	parsed, match, err := StorageIntelligenceConfigIdentityFormat.Parse(ref)
-	if err != nil {
-		return fmt.Errorf("format of StorageIntelligenceConfig external=%q was not known (use %s): %w", ref, StorageIntelligenceConfigIdentityFormat.CanonicalForm(), err)
+	if parsed, match, _ := ProjectStorageIntelligenceConfigIdentityFormat.Parse(ref); match {
+		*i = *parsed
+		return nil
 	}
-	if !match {
-		return fmt.Errorf("format of StorageIntelligenceConfig external=%q was not known (use %s)", ref, StorageIntelligenceConfigIdentityFormat.CanonicalForm())
+	if parsed, match, _ := FolderStorageIntelligenceConfigIdentityFormat.Parse(ref); match {
+		*i = *parsed
+		return nil
 	}
-
-	*i = *parsed
-	return nil
+	if parsed, match, _ := OrganizationStorageIntelligenceConfigIdentityFormat.Parse(ref); match {
+		*i = *parsed
+		return nil
+	}
+	return fmt.Errorf("format of StorageIntelligenceConfig external=%q was not known (use %s)", ref, ProjectStorageIntelligenceConfigIdentityFormat.CanonicalForm())
 }
 
 func (i *StorageIntelligenceConfigIdentity) Host() string {
-	return StorageIntelligenceConfigIdentityFormat.Host()
+	return ProjectStorageIntelligenceConfigIdentityFormat.Host()
 }
 
 func (i *StorageIntelligenceConfigIdentity) ParentString() string {
-	return "folders/" + i.Folder + "/locations/" + i.Location
+	if i.Project != "" {
+		return "projects/" + i.Project + "/locations/" + i.Location
+	}
+	if i.Folder != "" {
+		return "folders/" + i.Folder + "/locations/" + i.Location
+	}
+	if i.Org != "" {
+		return "organizations/" + i.Org + "/locations/" + i.Location
+	}
+	return ""
 }
 
 func getIdentityFromStorageIntelligenceConfigSpec(ctx context.Context, reader client.Reader, obj *StorageIntelligenceConfig) (*StorageIntelligenceConfigIdentity, error) {
-	var folderID string
-	if obj.Spec.FolderRef != nil {
-		folder, err := refs.ResolveFolder(ctx, reader, obj, obj.Spec.FolderRef)
-		if err != nil {
-			return nil, fmt.Errorf("cannot resolve folder: %w", err)
-		}
-		folderID = folder.FolderID
-	} else {
-		folder, err := refs.ResolveFolderFromAnnotation(ctx, reader, obj)
-		if err != nil {
-			return nil, fmt.Errorf("cannot resolve folder: %w", err)
-		}
-		folderID = folder.FolderID
-	}
-
 	location, err := refs.GetLocation(obj)
 	if err != nil {
 		return nil, fmt.Errorf("cannot resolve location: %w", err)
 	}
 
-	return &StorageIntelligenceConfigIdentity{
-		Folder:   folderID,
+	specIdentity := &StorageIntelligenceConfigIdentity{
 		Location: location,
-	}, nil
+	}
+
+	parentCount := 0
+	if obj.Spec.ProjectRef != nil {
+		parentCount++
+	}
+	if obj.Spec.FolderRef != nil {
+		parentCount++
+	}
+	if obj.Spec.OrganizationRef != nil {
+		parentCount++
+	}
+	if parentCount > 1 {
+		return nil, fmt.Errorf("at most one of spec.projectRef, spec.folderRef, spec.organizationRef can be set")
+	}
+
+	if obj.Spec.ProjectRef != nil {
+		projectID, err := refs.ResolveProjectID(ctx, reader, obj)
+		if err != nil {
+			return nil, fmt.Errorf("cannot resolve project: %w", err)
+		}
+		specIdentity.Project = projectID
+	} else if obj.Spec.FolderRef != nil {
+		folder, err := refs.ResolveFolder(ctx, reader, obj, obj.Spec.FolderRef)
+		if err != nil {
+			return nil, fmt.Errorf("cannot resolve folder: %w", err)
+		}
+		specIdentity.Folder = folder.FolderID
+	} else if obj.Spec.OrganizationRef != nil {
+		org, err := refs.ResolveOrganization(ctx, reader, obj, obj.Spec.OrganizationRef)
+		if err != nil {
+			return nil, fmt.Errorf("cannot resolve organization: %w", err)
+		}
+		specIdentity.Org = org.OrganizationID
+	} else {
+		projectID, err := refs.ResolveProjectID(ctx, reader, obj)
+		if err != nil {
+			return nil, fmt.Errorf("cannot resolve project: %w", err)
+		}
+		specIdentity.Project = projectID
+	}
+
+	return specIdentity, nil
 }
 
 func (obj *StorageIntelligenceConfig) GetIdentity(ctx context.Context, reader client.Reader) (identity.Identity, error) {
