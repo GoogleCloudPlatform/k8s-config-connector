@@ -1,3 +1,4 @@
+# Phase: CREATE
 GET https://run.googleapis.com/v2/projects/${projectId}/locations/us-central1/jobs/${jobID}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
@@ -16,7 +17,7 @@ X-Xss-Protection: 0
 {
   "error": {
     "code": 404,
-    "message": "job \"projects/${projectId}/locations/us-central1/jobs/runjob-${uniqueId}\" not found",
+    "message": "Resource 'runjob-${uniqueId}' of kind 'JOB' in region 'us-central1' in project '${projectId}' does not exist.",
     "status": "NOT_FOUND"
   }
 }
@@ -70,6 +71,7 @@ X-Xss-Protection: 0
     "latestCreatedExecution": {},
     "launchStage": 4,
     "name": "projects/${projectId}/locations/us-central1/jobs/runjob-${uniqueId}",
+    "reconciling": true,
     "template": {
       "taskCount": 1,
       "template": {
@@ -91,9 +93,7 @@ X-Xss-Protection: 0
       }
     },
     "terminalCondition": {
-      "lastTransitionTime": "2025-01-01T00:00:00Z",
-      "state": 4,
-      "type": "Ready"
+      "state": 1
     },
     "updateTime": "2024-04-01T12:34:56.123456Z"
   },
@@ -133,6 +133,7 @@ X-Xss-Protection: 0
     "latestCreatedExecution": {},
     "launchStage": "GA",
     "name": "projects/${projectId}/locations/us-central1/jobs/runjob-${uniqueId}",
+    "observedGeneration": "1",
     "template": {
       "taskCount": 1,
       "template": {
@@ -175,6 +176,7 @@ X-Xss-Protection: 0
     "latestCreatedExecution": {},
     "launchStage": "GA",
     "name": "projects/${projectId}/locations/us-central1/jobs/runjob-${uniqueId}",
+    "observedGeneration": "1",
     "template": {
       "taskCount": 1,
       "template": {
@@ -213,7 +215,7 @@ User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-confi
 
 {
   "description": "For keyname resources.",
-  "parent": "organizations/${organizationID}",
+  "parent": "projects/${projectNumber}",
   "shortName": "keyname${uniqueId}"
 }
 
@@ -262,8 +264,8 @@ X-Xss-Protection: 0
     "description": "For keyname resources.",
     "etag": "abcdef0123A=",
     "name": "tagKeys/${tagKeyID}",
-    "namespacedName": "${organizationID}/keyname${uniqueId}",
-    "parent": "organizations/${organizationID}",
+    "namespacedName": "${projectId}/keyname${uniqueId}",
+    "parent": "projects/${projectNumber}",
     "shortName": "keyname${uniqueId}",
     "updateTime": "2024-04-01T12:34:56.123456Z"
   }
@@ -290,8 +292,8 @@ X-Xss-Protection: 0
   "description": "For keyname resources.",
   "etag": "abcdef0123A=",
   "name": "tagKeys/${tagKeyID}",
-  "namespacedName": "${organizationID}/keyname${uniqueId}",
-  "parent": "organizations/${organizationID}",
+  "namespacedName": "${projectId}/keyname${uniqueId}",
+  "parent": "projects/${projectNumber}",
   "shortName": "keyname${uniqueId}",
   "updateTime": "2024-04-01T12:34:56.123456Z"
 }
@@ -353,7 +355,7 @@ X-Xss-Protection: 0
     "description": "For valuename resources.",
     "etag": "abcdef0123A=",
     "name": "tagValues/${tagValueID}",
-    "namespacedName": "${organizationID}/keyname${uniqueId}/valuename",
+    "namespacedName": "${projectId}/keyname${uniqueId}/valuename",
     "parent": "tagKeys/${tagKeyID}",
     "shortName": "valuename",
     "updateTime": "2024-04-01T12:34:56.123456Z"
@@ -381,7 +383,7 @@ X-Xss-Protection: 0
   "description": "For valuename resources.",
   "etag": "abcdef0123A=",
   "name": "tagValues/${tagValueID}",
-  "namespacedName": "${organizationID}/keyname${uniqueId}/valuename",
+  "namespacedName": "${projectId}/keyname${uniqueId}/valuename",
   "parent": "tagKeys/${tagKeyID}",
   "shortName": "valuename",
   "updateTime": "2024-04-01T12:34:56.123456Z"
@@ -415,7 +417,7 @@ X-Xss-Protection: 0
     "name": "tagBindings/%2F%2Frun.googleapis.com%2Fprojects%2F${projectNumber}%2Flocations%2Fus-central1%2Fjobs%2Frunjob-${uniqueId}/tagValues/${tagValueID}",
     "parent": "//run.googleapis.com/projects/${projectNumber}/locations/us-central1/jobs/runjob-${uniqueId}",
     "tagValue": "tagValues/${tagValueID}",
-    "tagValueNamespacedName": "${organizationID}/keyname${uniqueId}/valuename"
+    "tagValueNamespacedName": "${projectId}/keyname${uniqueId}/valuename"
   }
 }
 
@@ -441,7 +443,7 @@ X-Xss-Protection: 0
       "name": "tagBindings/%2F%2Frun.googleapis.com%2Fprojects%2F${projectNumber}%2Flocations%2Fus-central1%2Fjobs%2Frunjob-${uniqueId}/tagValues/${tagValueID}",
       "parent": "//run.googleapis.com/projects/${projectNumber}/locations/us-central1/jobs/runjob-${uniqueId}",
       "tagValue": "tagValues/${tagValueID}",
-      "tagValueNamespacedName": "${organizationID}/keyname${uniqueId}/valuename"
+      "tagValueNamespacedName": "${projectId}/keyname${uniqueId}/valuename"
     }
   ]
 }
@@ -465,14 +467,22 @@ X-Xss-Protection: 0
 
 {
   "createTime": "2024-04-01T12:34:56.123456Z",
+  "displayName": "Dependent Project",
   "etag": "abcdef0123A=",
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
   "name": "projects/${projectNumber}",
+  "parent": "organizations/${organizationID}",
   "projectId": "${projectId}",
-  "state": 1
+  "state": 1,
+  "updateTime": "2024-04-01T12:34:56.123456Z"
 }
 
 ---
 
+# Phase: DELETE
 GET https://us-central1-cloudresourcemanager.googleapis.com/v3/tagBindings?%24alt=json%3Benum-encoding%3Dint&parent=%2F%2Frun.googleapis.com%2Fprojects%2F${projectId}%2Flocations%2Fus-central1%2Fjobs%2F${jobID}
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
@@ -493,7 +503,7 @@ X-Xss-Protection: 0
       "name": "tagBindings/%2F%2Frun.googleapis.com%2Fprojects%2F${projectNumber}%2Flocations%2Fus-central1%2Fjobs%2Frunjob-${uniqueId}/tagValues/${tagValueID}",
       "parent": "//run.googleapis.com/projects/${projectNumber}/locations/us-central1/jobs/runjob-${uniqueId}",
       "tagValue": "tagValues/${tagValueID}",
-      "tagValueNamespacedName": "${organizationID}/keyname${uniqueId}/valuename"
+      "tagValueNamespacedName": "${projectId}/keyname${uniqueId}/valuename"
     }
   ]
 }
@@ -543,7 +553,7 @@ X-Xss-Protection: 0
   "description": "For valuename resources.",
   "etag": "abcdef0123A=",
   "name": "tagValues/${tagValueID}",
-  "namespacedName": "${organizationID}/keyname${uniqueId}/valuename",
+  "namespacedName": "${projectId}/keyname${uniqueId}/valuename",
   "parent": "tagKeys/${tagKeyID}",
   "shortName": "valuename",
   "updateTime": "2024-04-01T12:34:56.123456Z"
@@ -600,7 +610,7 @@ X-Xss-Protection: 0
     "description": "For valuename resources.",
     "etag": "abcdef0123A=",
     "name": "tagValues/${tagValueID}",
-    "namespacedName": "${organizationID}/keyname${uniqueId}/valuename",
+    "namespacedName": "${projectId}/keyname${uniqueId}/valuename",
     "parent": "tagKeys/${tagKeyID}",
     "shortName": "valuename",
     "updateTime": "2024-04-01T12:34:56.123456Z"
@@ -628,8 +638,8 @@ X-Xss-Protection: 0
   "description": "For keyname resources.",
   "etag": "abcdef0123A=",
   "name": "tagKeys/${tagKeyID}",
-  "namespacedName": "${organizationID}/keyname${uniqueId}",
-  "parent": "organizations/${organizationID}",
+  "namespacedName": "${projectId}/keyname${uniqueId}",
+  "parent": "projects/${projectNumber}",
   "shortName": "keyname${uniqueId}",
   "updateTime": "2024-04-01T12:34:56.123456Z"
 }
@@ -685,8 +695,8 @@ X-Xss-Protection: 0
     "description": "For keyname resources.",
     "etag": "abcdef0123A=",
     "name": "tagKeys/${tagKeyID}",
-    "namespacedName": "${organizationID}/keyname${uniqueId}",
-    "parent": "organizations/${organizationID}",
+    "namespacedName": "${projectId}/keyname${uniqueId}",
+    "parent": "projects/${projectNumber}",
     "shortName": "keyname${uniqueId}",
     "updateTime": "2024-04-01T12:34:56.123456Z"
   }
@@ -722,6 +732,7 @@ X-Xss-Protection: 0
   "latestCreatedExecution": {},
   "launchStage": 4,
   "name": "projects/${projectId}/locations/us-central1/jobs/runjob-${uniqueId}",
+  "observedGeneration": "1",
   "template": {
     "taskCount": 1,
     "template": {
@@ -773,8 +784,10 @@ X-Xss-Protection: 0
     "@type": "type.googleapis.com/google.cloud.run.v2.Job",
     "createTime": "2024-04-01T12:34:56.123456Z",
     "creator": "test@google.com",
+    "deleteTime": "2024-04-01T12:34:56.123456Z",
     "etag": "abcdef0123A=",
-    "generation": "1",
+    "expireTime": "2024-04-01T12:34:56.123456Z",
+    "generation": "2",
     "labels": {
       "cnrm-test": "true",
       "managed-by-cnrm": "true"
@@ -783,6 +796,8 @@ X-Xss-Protection: 0
     "latestCreatedExecution": {},
     "launchStage": 4,
     "name": "projects/${projectId}/locations/us-central1/jobs/runjob-${uniqueId}",
+    "observedGeneration": "1",
+    "reconciling": true,
     "template": {
       "taskCount": 1,
       "template": {
@@ -805,7 +820,7 @@ X-Xss-Protection: 0
     },
     "terminalCondition": {
       "lastTransitionTime": "2025-01-01T00:00:00Z",
-      "state": 4,
+      "state": 1,
       "type": "Ready"
     },
     "updateTime": "2024-04-01T12:34:56.123456Z"
@@ -836,8 +851,10 @@ X-Xss-Protection: 0
     "@type": "type.googleapis.com/google.cloud.run.v2.Job",
     "createTime": "2024-04-01T12:34:56.123456Z",
     "creator": "test@google.com",
+    "deleteTime": "2024-04-01T12:34:56.123456Z",
     "etag": "abcdef0123A=",
-    "generation": "1",
+    "expireTime": "2024-04-01T12:34:56.123456Z",
+    "generation": "2",
     "labels": {
       "cnrm-test": "true",
       "managed-by-cnrm": "true"
@@ -846,6 +863,7 @@ X-Xss-Protection: 0
     "latestCreatedExecution": {},
     "launchStage": "GA",
     "name": "projects/${projectId}/locations/us-central1/jobs/runjob-${uniqueId}",
+    "observedGeneration": "2",
     "template": {
       "taskCount": 1,
       "template": {
@@ -878,8 +896,10 @@ X-Xss-Protection: 0
     "@type": "type.googleapis.com/google.cloud.run.v2.Job",
     "createTime": "2024-04-01T12:34:56.123456Z",
     "creator": "test@google.com",
+    "deleteTime": "2024-04-01T12:34:56.123456Z",
     "etag": "abcdef0123A=",
-    "generation": "1",
+    "expireTime": "2024-04-01T12:34:56.123456Z",
+    "generation": "2",
     "labels": {
       "cnrm-test": "true",
       "managed-by-cnrm": "true"
@@ -888,6 +908,7 @@ X-Xss-Protection: 0
     "latestCreatedExecution": {},
     "launchStage": "GA",
     "name": "projects/${projectId}/locations/us-central1/jobs/runjob-${uniqueId}",
+    "observedGeneration": "2",
     "template": {
       "taskCount": 1,
       "template": {
