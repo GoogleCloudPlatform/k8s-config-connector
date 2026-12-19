@@ -4,7 +4,7 @@
 - **Resource Name:** `sqlinstance-finalbackup-direct-${uniqueId}`
 - **Source Log:** `_http.log` (11 total HTTP entries, 0 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:4b502ad0f3642bfa`
+- **Integrity Hash:** `sha256:96232424a889445a`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 

@@ -553,6 +553,7 @@ conditions:
   status: string
   type: string
 createTime: string
+externalRef: string
 metricDescriptor:
   description: string
   monitoredResourceTypes:
@@ -624,6 +625,13 @@ updateTime: string
         <td>
             <p><code class="apitype">string</code></p>
             <p>Output only. The creation timestamp of the metric. This field may not be present for older metrics.</p>
+        </td>
+    </tr>
+    <tr>
+        <td><code>externalRef</code></td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>A unique specifier for the LoggingLogMetric resource in GCP.</p>
         </td>
     </tr>
     <tr>

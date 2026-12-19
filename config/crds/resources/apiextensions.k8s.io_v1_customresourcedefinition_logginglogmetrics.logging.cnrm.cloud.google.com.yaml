@@ -407,6 +407,10 @@ spec:
                   field may not be present for older metrics.
                 format: date-time
                 type: string
+              externalRef:
+                description: A unique specifier for the LoggingLogMetric resource
+                  in GCP.
+                type: string
               metricDescriptor:
                 properties:
                   description:

@@ -1901,6 +1901,7 @@ conditions:
   type: string
 connectionName: string
 dnsName: string
+externalRef: string
 firstIpAddress: string
 instanceType: string
 ipAddress:
@@ -2009,6 +2010,13 @@ serviceAccountEmailAddress: string
         <td>
             <p><code class="apitype">string</code></p>
             <p>The dns name of the instance.</p>
+        </td>
+    </tr>
+    <tr>
+        <td><code>externalRef</code></td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>A unique specifier for the SQLInstance resource in GCP.</p>
         </td>
     </tr>
     <tr>
