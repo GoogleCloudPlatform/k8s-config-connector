@@ -79,8 +79,6 @@ func runJobFuzzer() fuzztesting.KRMFuzzer {
 	f.Unimplemented_NotYetTriaged(".template.client_version")
 	f.Unimplemented_NotYetTriaged(".template.template.containers[].source_code")
 	f.Unimplemented_NotYetTriaged(".template.template.containers[].volume_mounts[].sub_path")
-	f.Unimplemented_NotYetTriaged(".template.template.gpu_zonal_redundancy_disabled")
-	f.Unimplemented_NotYetTriaged(".template.template.node_selector")
 	f.Unimplemented_NotYetTriaged(".template.template.sandboxes")
 	f.Unimplemented_NotYetTriaged(".template.template.workload_identity_config")
 	f.Unimplemented_NotYetTriaged(".template.delay_execution")

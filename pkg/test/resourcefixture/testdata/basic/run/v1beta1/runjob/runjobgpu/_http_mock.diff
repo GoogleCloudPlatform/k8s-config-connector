@@ -1,0 +1,182 @@
+2c2
+< GET https://run.googleapis.com/v2/projects/${projectId}/locations/us-central1/jobs/${jobID}?alt=json
+---
+> GET https://run.googleapis.com/v2/projects/${projectId}/locations/us-central1/jobs/${jobID}?%24alt=json%3Benum-encoding%3Dint
+25c25
+< POST https://run.googleapis.com/v2/projects/${projectId}/locations/us-central1/jobs?alt=json&jobId=${jobID}
+---
+> POST https://run.googleapis.com/v2/projects/${projectId}/locations/us-central1/jobs?%24alt=json%3Benum-encoding%3Dint&jobId=${jobID}
+29c29,33
+<   "launchStage": "GA",
+---
+>   "labels": {
+>     "cnrm-test": "true",
+>     "managed-by-cnrm": "true"
+>   },
+>   "launchStage": 4,
+45d48
+<       "maxRetries": 3,
+69a73,76
+>     "labels": {
+>       "cnrm-test": "true",
+>       "managed-by-cnrm": "true"
+>     },
+72c79
+<     "launchStage": "GA",
+---
+>     "launchStage": 4,
+90c97
+<         "executionEnvironment": "EXECUTION_ENVIRONMENT_GEN2",
+---
+>         "executionEnvironment": 2,
+102c109
+<       "state": "CONDITION_SUCCEEDED",
+---
+>       "state": 4,
+112c119
+< GET https://run.googleapis.com/v2/projects/${projectId}/locations/us-central1/operations/${operationID}?alt=json
+---
+> GET https://run.googleapis.com/v2/projects/${projectId}/locations/us-central1/operations/${operationID}
+132a140,143
+>     "labels": {
+>       "cnrm-test": "true",
+>       "managed-by-cnrm": "true"
+>     },
+176a188,191
+>     "labels": {
+>       "cnrm-test": "true",
+>       "managed-by-cnrm": "true"
+>     },
+219c234,235
+< GET https://run.googleapis.com/v2/projects/${projectId}/locations/us-central1/jobs/${jobID}?alt=json
+---
+> # Phase: UPDATE
+> GET https://run.googleapis.com/v2/projects/${projectId}/locations/us-central1/jobs/${jobID}?%24alt=json%3Benum-encoding%3Dint
+236a253,256
+>   "labels": {
+>     "cnrm-test": "true",
+>     "managed-by-cnrm": "true"
+>   },
+239c259
+<   "launchStage": "GA",
+---
+>   "launchStage": 4,
+257c277
+<       "executionEnvironment": "EXECUTION_ENVIRONMENT_GEN2",
+---
+>       "executionEnvironment": 2,
+269c289
+<     "state": "CONDITION_SUCCEEDED",
+---
+>     "state": 4,
+278,279c298
+< # Phase: UPDATE
+< PATCH https://run.googleapis.com/v2/projects/${projectId}/locations/us-central1/jobs/${jobID}?alt=json
+---
+> PATCH https://run.googleapis.com/v2/projects/${projectId}/locations/us-central1/jobs/${jobID}?%24alt=json%3Benum-encoding%3Dint
+283c302,307
+<   "launchStage": "GA",
+---
+>   "labels": {
+>     "cnrm-test": "true",
+>     "managed-by-cnrm": "true"
+>   },
+>   "launchStage": 4,
+>   "name": "projects/${projectId}/locations/us-central1/jobs/runjob-${uniqueId}",
+305d328
+<       "executionEnvironment": "EXECUTION_ENVIRONMENT_GEN2",
+307d329
+<       "maxRetries": 3,
+310,312c332
+<       },
+<       "serviceAccount": "${projectNumber}-compute@developer.gserviceaccount.com",
+<       "timeout": "600s"
+---
+>       }
+333a354,357
+>     "labels": {
+>       "cnrm-test": "true",
+>       "managed-by-cnrm": "true"
+>     },
+336c360
+<     "launchStage": "GA",
+---
+>     "launchStage": 4,
+360c384
+<         "executionEnvironment": "EXECUTION_ENVIRONMENT_GEN2",
+---
+>         "executionEnvironment": 2,
+372c396
+<       "state": "CONDITION_SUCCEEDED",
+---
+>       "state": 4,
+382c406
+< GET https://run.googleapis.com/v2/projects/${projectId}/locations/us-central1/operations/${operationID}?alt=json
+---
+> GET https://run.googleapis.com/v2/projects/${projectId}/locations/us-central1/operations/${operationID}
+402a427,430
+>     "labels": {
+>       "cnrm-test": "true",
+>       "managed-by-cnrm": "true"
+>     },
+452a481,484
+>     "labels": {
+>       "cnrm-test": "true",
+>       "managed-by-cnrm": "true"
+>     },
+501c533
+< GET https://run.googleapis.com/v2/projects/${projectId}/locations/us-central1/jobs/${jobID}?alt=json
+---
+> GET https://run.googleapis.com/v2/projects/${projectId}/locations/us-central1/jobs/${jobID}?%24alt=json%3Benum-encoding%3Dint
+518a551,554
+>   "labels": {
+>     "cnrm-test": "true",
+>     "managed-by-cnrm": "true"
+>   },
+521c557
+<   "launchStage": "GA",
+---
+>   "launchStage": 4,
+545c581
+<       "executionEnvironment": "EXECUTION_ENVIRONMENT_GEN2",
+---
+>       "executionEnvironment": 2,
+557c593
+<     "state": "CONDITION_SUCCEEDED",
+---
+>     "state": 4,
+567c603
+< DELETE https://run.googleapis.com/v2/projects/${projectId}/locations/us-central1/jobs/${jobID}?alt=json
+---
+> DELETE https://run.googleapis.com/v2/projects/${projectId}/locations/us-central1/jobs/${jobID}?%24alt=json%3Benum-encoding%3Dint
+586a623,626
+>     "labels": {
+>       "cnrm-test": "true",
+>       "managed-by-cnrm": "true"
+>     },
+589c629
+<     "launchStage": "GA",
+---
+>     "launchStage": 4,
+613c653
+<         "executionEnvironment": "EXECUTION_ENVIRONMENT_GEN2",
+---
+>         "executionEnvironment": 2,
+625c665
+<       "state": "CONDITION_SUCCEEDED",
+---
+>       "state": 4,
+635c675
+< GET https://run.googleapis.com/v2/projects/${projectId}/locations/us-central1/operations/${operationID}?alt=json
+---
+> GET https://run.googleapis.com/v2/projects/${projectId}/locations/us-central1/operations/${operationID}
+655a696,699
+>     "labels": {
+>       "cnrm-test": "true",
+>       "managed-by-cnrm": "true"
+>     },
+705a750,753
+>     "labels": {
+>       "cnrm-test": "true",
+>       "managed-by-cnrm": "true"
+>     },
