@@ -29,6 +29,7 @@
 // resource: ApihubSpec:Spec
 // resource: APIHubPluginInstance:PluginInstance
 // resource: APIHubVersion:Version
+// resource: APIHubStyleGuide:StyleGuide
 
 package v1alpha1
 
@@ -709,6 +710,19 @@ type SpecContents struct {
 
 // +kcc:proto=google.cloud.apihub.v1.SpecDetails
 type SpecDetails struct {
+}
+
+// +kcc:proto=google.cloud.apihub.v1.StyleGuideContents
+type StyleGuideContents struct {
+	// Required. The contents of the style guide.
+	// +kcc:proto:field=google.cloud.apihub.v1.StyleGuideContents.contents
+	// +required
+	Contents []byte `json:"contents,omitempty"`
+
+	// Required. The mime type of the content.
+	// +kcc:proto:field=google.cloud.apihub.v1.StyleGuideContents.mime_type
+	// +required
+	MimeType *string `json:"mimeType,omitempty"`
 }
 
 // +kcc:observedstate:proto=google.cloud.apihub.v1.AttributeValues

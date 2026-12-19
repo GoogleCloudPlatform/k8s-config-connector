@@ -67,6 +67,7 @@ ${CONTROLLERBUILDER} generate-types \
   --resource ApihubSpec:Spec \
   --resource APIHubPluginInstance:PluginInstance \
   --resource APIHubVersion:Version \
+  --resource APIHubStyleGuide:StyleGuide \
   --prune-unused-types=false
 
 ${CONTROLLERBUILDER} generate-identity \
@@ -77,7 +78,8 @@ ${CONTROLLERBUILDER} generate-identity \
   --resource APIHubPlugin:Plugin \
   --resource ApihubSpec:Spec \
   --resource APIHubPluginInstance:PluginInstance \
-  --resource APIHubVersion:Version
+  --resource APIHubVersion:Version \
+  --resource APIHubStyleGuide:StyleGuide
 
 ${CONTROLLERBUILDER} generate-mapper \
   --proto-source-path ${PROTO_OUT} \
