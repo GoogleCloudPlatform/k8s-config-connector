@@ -757,3 +757,175 @@ func TestResolveGCPManagedFields(t *testing.T) {
 		})
 	}
 }
+
+func TestTopLevelObjectFieldExistsInStateMap(t *testing.T) {
+	tests := []struct {
+		name        string
+		state       map[string]interface{}
+		field       string
+		expected    bool
+		expectError bool
+	}{
+		{
+			name:     "field not in state",
+			state:    map[string]interface{}{},
+			field:    "foo",
+			expected: false,
+		},
+		{
+			name: "field not a slice",
+			state: map[string]interface{}{
+				"foo": "bar",
+			},
+			field:       "foo",
+			expectError: true,
+		},
+		{
+			name: "empty slice",
+			state: map[string]interface{}{
+				"foo": []interface{}{},
+			},
+			field:    "foo",
+			expected: false,
+		},
+		{
+			name: "slice with nil element",
+			state: map[string]interface{}{
+				"foo": []interface{}{nil},
+			},
+			field:    "foo",
+			expected: false,
+		},
+		{
+			name: "slice with false value preserves existence",
+			state: map[string]interface{}{
+				"foo": []interface{}{
+					map[string]interface{}{
+						"enabled": false,
+					},
+				},
+			},
+			field:    "foo",
+			expected: true,
+		},
+		{
+			name: "slice with zero int value preserves existence",
+			state: map[string]interface{}{
+				"foo": []interface{}{
+					map[string]interface{}{
+						"count": 0,
+					},
+				},
+			},
+			field:    "foo",
+			expected: true,
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := TopLevelObjectFieldExistsInStateMap(tc.state, tc.field)
+			if tc.expectError {
+				if err == nil {
+					t.Fatalf("expected error, got nil")
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("unexpected error: %v", err)
+			}
+			if got != tc.expected {
+				t.Fatalf("expected %v, got %v", tc.expected, got)
+			}
+		})
+	}
+}
+
+func TestIsContainerClusterNodeConfigEmpty(t *testing.T) {
+	tests := []struct {
+		name     string
+		input    interface{}
+		expected bool
+	}{
+		{
+			name:     "nil input",
+			input:    nil,
+			expected: true,
+		},
+		{
+			name:     "empty slice",
+			input:    []interface{}{},
+			expected: true,
+		},
+		{
+			name: "slice with nil element",
+			input: []interface{}{
+				nil,
+			},
+			expected: true,
+		},
+		{
+			name: "slice with empty map",
+			input: []interface{}{
+				map[string]interface{}{},
+			},
+			expected: true,
+		},
+		{
+			name: "slice with empty/zero node_config and advanced_machine_features",
+			input: []interface{}{
+				map[string]interface{}{
+					"machine_type": "",
+					"disk_size_gb": 0,
+					"advanced_machine_features": []interface{}{
+						map[string]interface{}{
+							"threads_per_core":             0,
+							"enable_nested_virtualization": false,
+						},
+					},
+				},
+			},
+			expected: true,
+		},
+		{
+			name: "slice with populated machine_type",
+			input: []interface{}{
+				map[string]interface{}{
+					"machine_type": "e2-medium",
+				},
+			},
+			expected: false,
+		},
+		{
+			name: "slice with non-zero disk_size_gb",
+			input: []interface{}{
+				map[string]interface{}{
+					"disk_size_gb": 100,
+				},
+			},
+			expected: false,
+		},
+		{
+			name: "slice with populated advanced_machine_features",
+			input: []interface{}{
+				map[string]interface{}{
+					"advanced_machine_features": []interface{}{
+						map[string]interface{}{
+							"enable_nested_virtualization": true,
+						},
+					},
+				},
+			},
+			expected: false,
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			got := IsContainerClusterNodeConfigEmpty(tc.input)
+			if got != tc.expected {
+				t.Fatalf("expected %v, got %v", tc.expected, got)
+			}
+		})
+	}
+}

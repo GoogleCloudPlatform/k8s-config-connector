@@ -167,7 +167,7 @@ func resolveContainerClusterNodeConfig(r *Resource, liveState *terraform.Instanc
 	if err != nil {
 		return fmt.Errorf("error resolving field '%v' in 'ContainerCluster': %w", nodeConfigFieldInKRMConfig, err)
 	}
-	if exists {
+	if exists && !isContainerClusterNodeConfigEmpty(liveStateMap[nodeConfigFieldInTFState]) {
 		return nil
 	}
 
@@ -187,18 +187,27 @@ func topLevelObjectFieldExistsInStateMap(state map[string]interface{}, field str
 		return false, fmt.Errorf("field '%v' is not an object field", field)
 	}
 	// An object field should be considered non-existent if no sub-field is specified.
-	if len(listVal) == 0 || listVal[0] == nil {
+	if len(listVal) == 0 {
 		return false, nil
 	}
 	// The response returned by terraform may insert a list of size 1 for nested fields.
-	// If every field in the object is nil, "", 0, false, or an empty slice/map, treat the object as non-existent.
-	if isStateValueEmpty(listVal[0]) {
-		return false, nil
-	}
-	return true, nil
+	return listVal[0] != nil, nil
 }
 
-func isStateValueEmpty(v interface{}) bool {
+// isContainerClusterNodeConfigEmpty checks if node_config in live state contains only default/zero values.
+// When remove-default-node-pool is true, GKE deletes the default node pool but may leave an empty
+// nodeConfig object in the API response with default/zero values (e.g. advancedMachineFeatures with
+// threadsPerCore: 0 and enableNestedVirtualization: false). A real node pool configuration will
+// always have non-zero attributes such as machineType, diskSizeGb, oauthScopes, etc.
+func isContainerClusterNodeConfigEmpty(nodeConfigVal interface{}) bool {
+	listVal, ok := nodeConfigVal.([]interface{})
+	if !ok || len(listVal) == 0 || listVal[0] == nil {
+		return true
+	}
+	return isNodeConfigValueEmpty(listVal[0])
+}
+
+func isNodeConfigValueEmpty(v interface{}) bool {
 	if v == nil {
 		return true
 	}
@@ -222,7 +231,7 @@ func isStateValueEmpty(v interface{}) bool {
 			return true
 		}
 		for _, item := range val {
-			if !isStateValueEmpty(item) {
+			if !isNodeConfigValueEmpty(item) {
 				return false
 			}
 		}
@@ -232,7 +241,7 @@ func isStateValueEmpty(v interface{}) bool {
 			return true
 		}
 		for _, item := range val {
-			if !isStateValueEmpty(item) {
+			if !isNodeConfigValueEmpty(item) {
 				return false
 			}
 		}
