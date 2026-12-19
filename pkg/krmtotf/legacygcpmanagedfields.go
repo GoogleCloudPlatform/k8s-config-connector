@@ -23,6 +23,7 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
+	"sigs.k8s.io/structured-merge-diff/v4/fieldpath"
 )
 
 func ResolveLegacyGCPManagedFields(r *Resource, liveState *terraform.InstanceState, config map[string]interface{}) error {
@@ -313,18 +314,46 @@ func getLastAppliedValue(r *Resource, path ...string) (val interface{}, found bo
 	return unstructured.NestedFieldCopy(lastAppliedConfig, specPath...)
 }
 
+// isPathManagedByK8s reports whether the given camelCase spec path is owned by
+// a non-KCC Kubernetes field manager in managedFields (e.g. via Server-Side Apply).
+func isPathManagedByK8s(managedFields *fieldpath.Set, path ...string) bool {
+	if managedFields == nil || len(path) == 0 {
+		return false
+	}
+	cur := managedFields
+	for i, seg := range path {
+		pe := fieldpath.PathElement{FieldName: &seg}
+		if i == len(path)-1 {
+			if cur.Members.Has(pe) {
+				return true
+			}
+			_, found := cur.Children.Get(pe)
+			return found
+		}
+		var found bool
+		cur, found = cur.Children.Get(pe)
+		if !found {
+			return false
+		}
+	}
+	return false
+}
+
 // removeFromConfigIfNotApplied removes the specified field from the config, unless it was
 // applied explicitly by the customer.
 func removeFromConfigIfNotApplied(r *Resource, config map[string]interface{}, path ...string) error {
 	// Note that this does not perform any mappings. It is assumed the path and config are
 	// in the KRM camelCase format.
+	if isPathManagedByK8s(r.ManagedFields, path...) {
+		return nil
+	}
 	_, found, err := getLastAppliedValue(r, path...)
 	if err != nil {
 		return fmt.Errorf("error finding last applied value for %s: %w", path, err)
 	}
 	if !found {
-		// The value was not found in the last applied configuration. Delegate
-		// instead to GCP by removing the field from the config. The live state's
+		// The value was not found in managedFields or the last applied configuration.
+		// Delegate instead to GCP by removing the field from the config. The live state's
 		// value will be substituted during the diff calculation.
 		unstructured.RemoveNestedField(config, path...)
 	}
