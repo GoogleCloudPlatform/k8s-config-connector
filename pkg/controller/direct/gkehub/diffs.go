@@ -331,8 +331,13 @@ func diffBundles(report *structuredreporting.Diff, path string, left map[string]
 			report.AddField(path+"["+k+"]", nil, leftVal)
 			continue
 		}
-		if !reflect.DeepEqual(leftVal.ExemptedNamespaces, rightVal.ExemptedNamespaces) {
-			report.AddField(path+"["+k+"].exemptedNamespaces", rightVal.ExemptedNamespaces, leftVal.ExemptedNamespaces)
+		if leftVal.ExemptedNamespaces != nil {
+			if len(leftVal.ExemptedNamespaces) == 0 && len(rightVal.ExemptedNamespaces) == 0 {
+				continue
+			}
+			if !reflect.DeepEqual(leftVal.ExemptedNamespaces, rightVal.ExemptedNamespaces) {
+				report.AddField(path+"["+k+"].exemptedNamespaces", rightVal.ExemptedNamespaces, leftVal.ExemptedNamespaces)
+			}
 		}
 	}
 }
