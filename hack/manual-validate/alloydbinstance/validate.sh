@@ -219,6 +219,28 @@ if [[ -n "${WANT_AVAIL}" ]]; then
   mv_expect_jq create "cloud availabilityType matches spec" "${CLOUD_JSON}" '.availabilityType' "${WANT_AVAIL}"
 fi
 
+# Client connection config fields
+if jq -e '.spec.clientConnectionConfig.requireConnectors != null' "${SNAP}" >/dev/null 2>&1; then
+  WANT_REQ_CONN="$(jq -r '.spec.clientConnectionConfig.requireConnectors | tostring' "${SNAP}")"
+  mv_expect_jq create "cloud clientConnectionConfig.requireConnectors matches spec" "${CLOUD_JSON}" '(.clientConnectionConfig.requireConnectors // false | tostring)' "${WANT_REQ_CONN}"
+fi
+
+WANT_SSL_MODE="$(jq -r '.spec.clientConnectionConfig.sslConfig.sslMode // empty' "${SNAP}")"
+if [[ -n "${WANT_SSL_MODE}" ]]; then
+  mv_expect_jq create "cloud clientConnectionConfig.sslConfig.sslMode matches spec" "${CLOUD_JSON}" '.clientConnectionConfig.sslConfig.sslMode' "${WANT_SSL_MODE}"
+fi
+
+WANT_CA_SOURCE="$(jq -r '.spec.clientConnectionConfig.sslConfig.caSource // empty' "${SNAP}")"
+if [[ -n "${WANT_CA_SOURCE}" ]]; then
+  # Note: Real GCP defaults caSource to CA_SOURCE_MANAGED on the server and omits it from GET responses.
+  CLOUD_CA="$(jq -r '.clientConnectionConfig.sslConfig.caSource // empty' "${CLOUD_JSON}")"
+  if [[ "${CLOUD_CA}" == "${WANT_CA_SOURCE}" || ( -z "${CLOUD_CA}" && "${WANT_CA_SOURCE}" == "CA_SOURCE_MANAGED" ) ]]; then
+    mv_record create "cloud clientConnectionConfig.sslConfig.caSource matches spec" PASS cloud/create-instance.json "${CLOUD_CA:-CA_SOURCE_MANAGED (omitted by GET)}"
+  else
+    mv_record create "cloud clientConnectionConfig.sslConfig.caSource matches spec" FAIL cloud/create-instance.json "want ${WANT_CA_SOURCE}, got '${CLOUD_CA}'"
+  fi
+fi
+
 # PSC fields
 WANT_PSC_DNS="$(jq -r '.spec.pscInstanceConfig.pscAutoDNSState // empty' "${SNAP}")"
 if [[ -n "${WANT_PSC_DNS}" ]]; then
@@ -389,6 +411,28 @@ if [[ -n "${UPDATE}" ]]; then
   WANT_CPU="$(jq -r '.spec.machineConfig.cpuCount // empty' "${SNAP}")"
   if [[ -n "${WANT_CPU}" ]]; then
     mv_expect_jq update "cloud machineConfig.cpuCount matches spec" "${CLOUD_JSON}" '.machineConfig.cpuCount' "${WANT_CPU}"
+  fi
+
+  # Check updated client connection config fields
+  if jq -e '.spec.clientConnectionConfig.requireConnectors != null' "${SNAP}" >/dev/null 2>&1; then
+    WANT_REQ_CONN="$(jq -r '.spec.clientConnectionConfig.requireConnectors | tostring' "${SNAP}")"
+    mv_expect_jq update "cloud clientConnectionConfig.requireConnectors updated" "${CLOUD_JSON}" '(.clientConnectionConfig.requireConnectors // false | tostring)' "${WANT_REQ_CONN}"
+  fi
+
+  WANT_SSL_MODE="$(jq -r '.spec.clientConnectionConfig.sslConfig.sslMode // empty' "${SNAP}")"
+  if [[ -n "${WANT_SSL_MODE}" ]]; then
+    mv_expect_jq update "cloud clientConnectionConfig.sslConfig.sslMode updated" "${CLOUD_JSON}" '.clientConnectionConfig.sslConfig.sslMode' "${WANT_SSL_MODE}"
+  fi
+
+  WANT_CA_SOURCE="$(jq -r '.spec.clientConnectionConfig.sslConfig.caSource // empty' "${SNAP}")"
+  if [[ -n "${WANT_CA_SOURCE}" ]]; then
+    # Note: Real GCP defaults caSource to CA_SOURCE_MANAGED on the server and omits it from GET responses.
+    CLOUD_CA="$(jq -r '.clientConnectionConfig.sslConfig.caSource // empty' "${CLOUD_JSON}")"
+    if [[ "${CLOUD_CA}" == "${WANT_CA_SOURCE}" || ( -z "${CLOUD_CA}" && "${WANT_CA_SOURCE}" == "CA_SOURCE_MANAGED" ) ]]; then
+      mv_record update "cloud clientConnectionConfig.sslConfig.caSource updated" PASS cloud/update-instance.json "${CLOUD_CA:-CA_SOURCE_MANAGED (omitted by GET)}"
+    else
+      mv_record update "cloud clientConnectionConfig.sslConfig.caSource updated" FAIL cloud/update-instance.json "want ${WANT_CA_SOURCE}, got '${CLOUD_CA}'"
+    fi
   fi
 
   if [[ "${FUNCTIONAL}" == "1" ]]; then
