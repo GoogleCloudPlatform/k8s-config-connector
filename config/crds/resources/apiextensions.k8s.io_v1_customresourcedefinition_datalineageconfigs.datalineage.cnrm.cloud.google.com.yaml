@@ -61,6 +61,38 @@ spec:
           spec:
             description: DataLineageConfigSpec defines the desired state of DataLineageConfig
             properties:
+              folderRef:
+                description: The folder that this resource belongs to.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: The 'name' field of a folder, when not managed by
+                      Config Connector. This field must be set when 'name' field is
+                      not set.
+                    type: string
+                  name:
+                    description: The 'name' field of a 'Folder' resource. This field
+                      must be set when 'external' field is not set.
+                    type: string
+                  namespace:
+                    description: The 'namespace' field of a 'Folder' resource. If
+                      unset, the namespace is defaulted to the namespace of the referencer
+                      resource.
+                    type: string
+                type: object
               ingestion:
                 description: Optional. Ingestion rule for Data Lineage ingestion.
                 properties:
@@ -101,13 +133,20 @@ spec:
                     type: array
                 type: object
               location:
-                description: The location that this resource belongs to.
+                description: The location of this resource.
                 type: string
-                x-kubernetes-validations:
-                - message: Location is immutable.
-                  rule: self == oldSelf
+              organizationRef:
+                description: The organization that this resource belongs to.
+                properties:
+                  external:
+                    description: The 'name' field of an organization, when not managed
+                      by Config Connector.
+                    type: string
+                required:
+                - external
+                type: object
               projectRef:
-                description: The Project that this resource belongs to.
+                description: The project that this resource belongs to.
                 oneOf:
                 - not:
                     required:
@@ -140,8 +179,12 @@ spec:
                 type: object
             required:
             - location
-            - projectRef
             type: object
+            x-kubernetes-validations:
+            - message: Exactly one of projectRef, folderRef, or organizationRef must
+                be specified.
+              rule: '(has(self.projectRef) ? 1 : 0) + (has(self.folderRef) ? 1 : 0)
+                + (has(self.organizationRef) ? 1 : 0) == 1'
           status:
             description: DataLineageConfigStatus defines the config connector machine
               state of DataLineageConfig

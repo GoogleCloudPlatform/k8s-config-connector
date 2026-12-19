@@ -1,7 +1,7 @@
 ### [2026-12-19] DataLineageConfig Greenfield Judgement Queue Triage (Step 1b)
 - **Context**: Triaging judgement queue and finalizing KRM types and identity for `DataLineageConfig`.
-- **Parent & Location**: Replaced `ProjectRef` and `Location` with inlined `*parent.ProjectAndLocationRef` in `DataLineageConfigSpec`. Removed inapplicable `ResourceID` since `DataLineageConfig` is a singleton resource ending in literal `/config`.
-- **Identity**: Locked in canonical `projects/{project}/locations/{location}/config` pattern via `--pattern` flag on `generate-identity` in `apis/datalineage/generate.sh`.
+- **Parent & Location**: Modeled multi-parent hierarchy with optional `ProjectRef`, `FolderRef`, and `OrganizationRef` alongside `Location` in `DataLineageConfigSpec` with CEL validation enforcing exactly one parent reference. Removed inapplicable `ResourceID` since `DataLineageConfig` is a singleton resource ending in literal `/config`.
+- **Identity**: Supported all 3 patterns (`projects/{project}/locations/{location}/config`, `folders/{folder}/locations/{location}/config`, and `organizations/{organization}/locations/{location}/config`) in generated identity.
 - **Etag & ObservedState**: Moved `Etag` from `DataLineageConfigSpec` to `DataLineageConfigObservedState` and enabled `ObservedState` in `DataLineageConfigStatus`. Updated mapper generation accordingly.
 
 ### [2026-12-19] DataLineageConfig Greenfield Prepopulation

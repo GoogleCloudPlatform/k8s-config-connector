@@ -20,7 +20,7 @@
 package v1alpha1
 
 import (
-	parent "github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/parent"
+	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -30,8 +30,22 @@ var DataLineageConfigGVK = GroupVersion.WithKind("DataLineageConfig")
 // DataLineageConfigSpec defines the desired state of DataLineageConfig
 // +kcc:spec:proto=google.cloud.datacatalog.lineage.configmanagement.v1.Config
 // +kcc:required-from-proto
+// +kubebuilder:validation:XValidation:rule="(has(self.projectRef) ? 1 : 0) + (has(self.folderRef) ? 1 : 0) + (has(self.organizationRef) ? 1 : 0) == 1",message="Exactly one of projectRef, folderRef, or organizationRef must be specified."
 type DataLineageConfigSpec struct {
-	*parent.ProjectAndLocationRef `json:",inline"`
+	// The project that this resource belongs to.
+	// +optional
+	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef,omitempty"`
+
+	// The folder that this resource belongs to.
+	// +optional
+	FolderRef *refsv1beta1.FolderRef `json:"folderRef,omitempty"`
+
+	// The organization that this resource belongs to.
+	// +optional
+	OrganizationRef *refsv1beta1.OrganizationRef `json:"organizationRef,omitempty"`
+
+	// The location of this resource.
+	Location *string `json:"location"`
 
 	// Optional. Ingestion rule for Data Lineage ingestion.
 	// +kcc:proto:field=google.cloud.datacatalog.lineage.configmanagement.v1.Config.ingestion

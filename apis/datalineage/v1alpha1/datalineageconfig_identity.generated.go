@@ -37,55 +37,118 @@ var (
 	_ identity.Resource   = &DataLineageConfig{}
 )
 
-var DataLineageConfigIdentityFormat = gcpurls.Template[DataLineageConfigIdentity]("datalineage.googleapis.com", "projects/{project}/locations/{location}/config")
+var (
+	ProjectDataLineageConfigIdentityFormat      = gcpurls.Template[DataLineageConfigIdentity]("datalineage.googleapis.com", "projects/{project}/locations/{location}/config")
+	FolderDataLineageConfigIdentityFormat       = gcpurls.Template[DataLineageConfigIdentity]("datalineage.googleapis.com", "folders/{folder}/locations/{location}/config")
+	OrganizationDataLineageConfigIdentityFormat = gcpurls.Template[DataLineageConfigIdentity]("datalineage.googleapis.com", "organizations/{organization}/locations/{location}/config")
+)
 
 // DataLineageConfigIdentity is the identity of a GCP DataLineageConfig resource.
 // +k8s:deepcopy-gen=false
 type DataLineageConfigIdentity struct {
-	Project  string
-	Location string
+	Project      string
+	Folder       string
+	Organization string
+	Location     string
 }
 
 func (i *DataLineageConfigIdentity) String() string {
-	return DataLineageConfigIdentityFormat.ToString(*i)
+	if i.Project != "" {
+		return ProjectDataLineageConfigIdentityFormat.ToString(*i)
+	}
+	if i.Folder != "" {
+		return FolderDataLineageConfigIdentityFormat.ToString(*i)
+	}
+	if i.Organization != "" {
+		return OrganizationDataLineageConfigIdentityFormat.ToString(*i)
+	}
+	return ""
 }
 
 func (i *DataLineageConfigIdentity) FromExternal(ref string) error {
-	parsed, match, err := DataLineageConfigIdentityFormat.Parse(ref)
-	if err != nil {
-		return fmt.Errorf("format of DataLineageConfig external=%q was not known (use %s): %w", ref, DataLineageConfigIdentityFormat.CanonicalForm(), err)
+	if parsed, match, _ := ProjectDataLineageConfigIdentityFormat.Parse(ref); match {
+		*i = *parsed
+		return nil
 	}
-	if !match {
-		return fmt.Errorf("format of DataLineageConfig external=%q was not known (use %s)", ref, DataLineageConfigIdentityFormat.CanonicalForm())
+	if parsed, match, _ := FolderDataLineageConfigIdentityFormat.Parse(ref); match {
+		*i = *parsed
+		return nil
 	}
-
-	*i = *parsed
-	return nil
+	if parsed, match, _ := OrganizationDataLineageConfigIdentityFormat.Parse(ref); match {
+		*i = *parsed
+		return nil
+	}
+	return fmt.Errorf("format of DataLineageConfig external=%q was not known (use %s)", ref, ProjectDataLineageConfigIdentityFormat.CanonicalForm())
 }
 
 func (i *DataLineageConfigIdentity) Host() string {
-	return DataLineageConfigIdentityFormat.Host()
+	return ProjectDataLineageConfigIdentityFormat.Host()
 }
 
 func (i *DataLineageConfigIdentity) ParentString() string {
-	return "projects/" + i.Project + "/locations/" + i.Location
+	if i.Project != "" {
+		return "projects/" + i.Project + "/locations/" + i.Location
+	}
+	if i.Folder != "" {
+		return "folders/" + i.Folder + "/locations/" + i.Location
+	}
+	if i.Organization != "" {
+		return "organizations/" + i.Organization + "/locations/" + i.Location
+	}
+	return ""
 }
 
 func getIdentityFromDataLineageConfigSpec(ctx context.Context, reader client.Reader, obj *DataLineageConfig) (*DataLineageConfigIdentity, error) {
-	projectID, err := refs.ResolveProjectID(ctx, reader, obj)
-	if err != nil {
-		return nil, fmt.Errorf("cannot resolve project: %w", err)
-	}
-
 	location, err := refs.GetLocation(obj)
 	if err != nil {
 		return nil, fmt.Errorf("cannot resolve location: %w", err)
 	}
 
-	return &DataLineageConfigIdentity{
-		Project:  projectID,
+	specIdentity := &DataLineageConfigIdentity{
 		Location: location,
-	}, nil
+	}
+
+	parentCount := 0
+	if obj.Spec.ProjectRef != nil {
+		parentCount++
+	}
+	if obj.Spec.FolderRef != nil {
+		parentCount++
+	}
+	if obj.Spec.OrganizationRef != nil {
+		parentCount++
+	}
+	if parentCount > 1 {
+		return nil, fmt.Errorf("at most one of spec.projectRef, spec.folderRef, spec.organizationRef can be set")
+	}
+
+	if obj.Spec.ProjectRef != nil {
+		projectID, err := refs.ResolveProjectID(ctx, reader, obj)
+		if err != nil {
+			return nil, fmt.Errorf("cannot resolve project: %w", err)
+		}
+		specIdentity.Project = projectID
+	} else if obj.Spec.FolderRef != nil {
+		folder, err := refs.ResolveFolder(ctx, reader, obj, obj.Spec.FolderRef)
+		if err != nil {
+			return nil, fmt.Errorf("cannot resolve folder: %w", err)
+		}
+		specIdentity.Folder = folder.FolderID
+	} else if obj.Spec.OrganizationRef != nil {
+		org, err := refs.ResolveOrganization(ctx, reader, obj, obj.Spec.OrganizationRef)
+		if err != nil {
+			return nil, fmt.Errorf("cannot resolve organization: %w", err)
+		}
+		specIdentity.Organization = org.OrganizationID
+	} else {
+		projectID, err := refs.ResolveProjectID(ctx, reader, obj)
+		if err != nil {
+			return nil, fmt.Errorf("cannot resolve project: %w", err)
+		}
+		specIdentity.Project = projectID
+	}
+
+	return specIdentity, nil
 }
 
 func (obj *DataLineageConfig) GetIdentity(ctx context.Context, reader client.Reader) (identity.Identity, error) {

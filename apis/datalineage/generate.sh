@@ -47,8 +47,7 @@ ${CONTROLLERBUILDER} generate-types \
 ${CONTROLLERBUILDER} generate-identity \
   --service google.cloud.datacatalog.lineage.configmanagement.v1 \
   --api-version datalineage.cnrm.cloud.google.com/v1alpha1 \
-  --resource DataLineageConfig:Config \
-  --pattern DataLineageConfig="projects/{project}/locations/{location}/config"
+  --resource DataLineageConfig:Config
 
 ${CONTROLLERBUILDER} generate-mapper \
   --service google.cloud.datacatalog.lineage.v1,google.cloud.datacatalog.lineage.configmanagement.v1 \

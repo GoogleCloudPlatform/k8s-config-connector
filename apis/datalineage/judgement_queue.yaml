@@ -27,7 +27,7 @@ entries:
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
     status: resolved
     resolution: edited
-    note: triaged all findings; inlined *parent.ProjectAndLocationRef, removed inapplicable ResourceID from singleton Spec, locked in canonical projects/{project}/locations/{location}/config pattern via --pattern, and moved etag to observedState
+    note: triaged all findings; modeled multi-parent hierarchy with optional projectRef, folderRef, organizationRef and location with CEL rule, removed inapplicable ResourceID from singleton Spec, and moved etag to observedState
   - kind: DataLineageConfig
     group: datalineage.cnrm.cloud.google.com
     reason: empty-observedstate
@@ -40,8 +40,8 @@ entries:
     reason: identity-multi-pattern
     detail: proto message google.cloud.datacatalog.lineage.configmanagement.v1.Config declares 3 resource name patterns (projects/{project}/locations/{location}/config, folders/{folder}/locations/{location}/config, organizations/{organization}/locations/{location}/config); generated identity uses "projects/{project}/locations/{location}/config" (pass --pattern DataLineageConfig=<pattern> to override)
     status: resolved
-    resolution: accepted
-    note: locked in canonical projects/{project}/locations/{location}/config pattern via --pattern in generate.sh
+    resolution: edited
+    note: supported multi-parent hierarchy with projectRef, folderRef, organizationRef, and location in Spec with CEL validation; removed --pattern override so all 3 patterns are supported in generated identity
   - kind: DataLineageConfig
     group: datalineage.cnrm.cloud.google.com
     field: .spec.etag
@@ -57,4 +57,4 @@ entries:
     detail: parent.ProjectAndLocationRef in apis/common/parent, inlined, could replace projectRef and location; the CRD keeps the same keys
     status: resolved
     resolution: edited
-    note: replaced ProjectRef and Location with inlined *parent.ProjectAndLocationRef
+    note: modeled optional projectRef, folderRef, and organizationRef alongside location with CEL rule to support multi-parent hierarchy
