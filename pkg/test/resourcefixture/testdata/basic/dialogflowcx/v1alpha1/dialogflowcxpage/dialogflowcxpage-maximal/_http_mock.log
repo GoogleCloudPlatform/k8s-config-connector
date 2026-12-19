@@ -1,0 +1,439 @@
+# Phase: CREATE
+POST https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/flows/00000000-0000-0000-0000-000000000000/pages?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+
+{
+  "displayName": "page-max-${uniqueId}",
+  "entryFulfillment": {
+    "messages": [
+      {
+        "channel": "some-channel",
+        "text": {
+          "text": [
+            "Welcome to page"
+          ]
+        }
+      },
+      {
+        "outputAudioText": {
+          "text": "some output text"
+        }
+      }
+    ],
+    "setParameterActions": [
+      {
+        "parameter": "param1",
+        "value": "val1"
+      }
+    ]
+  },
+  "eventHandlers": [
+    {
+      "event": "custom-event",
+      "triggerFulfillment": {
+        "messages": [
+          {
+            "text": {
+              "text": [
+                "Event triggered"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "transitionRoutes": [
+    {
+      "condition": "$session.params.param1 = \"val1\"",
+      "triggerFulfillment": {
+        "messages": [
+          {
+            "text": {
+              "text": [
+                "Transition triggered"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
+
+200 OK
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "displayName": "page-max-${uniqueId}",
+  "entryFulfillment": {
+    "messages": [
+      {
+        "channel": "some-channel",
+        "text": {
+          "text": [
+            "Welcome to page"
+          ]
+        }
+      },
+      {
+        "outputAudioText": {
+          "text": "some output text"
+        }
+      }
+    ],
+    "setParameterActions": [
+      {
+        "parameter": "param1",
+        "value": "val1"
+      }
+    ]
+  },
+  "eventHandlers": [
+    {
+      "event": "custom-event",
+      "name": "46a65208-3e13-4ce7-bfd8-12abb405dec2",
+      "triggerFulfillment": {
+        "messages": [
+          {
+            "text": {
+              "text": [
+                "Event triggered"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "name": "projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/flows/00000000-0000-0000-0000-000000000000/pages/a561a0d8-ac29-44ea-8f5f-a7f566d0a646",
+  "transitionRoutes": [
+    {
+      "condition": "$session.params.param1 = \"val1\"",
+      "name": "f1caea08-019d-47c1-8ce2-68c92a95df4a",
+      "triggerFulfillment": {
+        "messages": [
+          {
+            "text": {
+              "text": [
+                "Transition triggered"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
+
+---
+
+# Phase: UPDATE
+GET https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/flows/00000000-0000-0000-0000-000000000000/pages/a561a0d8-ac29-44ea-8f5f-a7f566d0a646?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+
+200 OK
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "displayName": "page-max-${uniqueId}",
+  "entryFulfillment": {
+    "messages": [
+      {
+        "channel": "some-channel",
+        "text": {
+          "text": [
+            "Welcome to page"
+          ]
+        }
+      },
+      {
+        "outputAudioText": {
+          "text": "some output text"
+        }
+      }
+    ],
+    "setParameterActions": [
+      {
+        "parameter": "param1",
+        "value": "val1"
+      }
+    ]
+  },
+  "eventHandlers": [
+    {
+      "event": "custom-event",
+      "name": "46a65208-3e13-4ce7-bfd8-12abb405dec2",
+      "triggerFulfillment": {
+        "messages": [
+          {
+            "text": {
+              "text": [
+                "Event triggered"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "name": "projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/flows/00000000-0000-0000-0000-000000000000/pages/a561a0d8-ac29-44ea-8f5f-a7f566d0a646",
+  "transitionRoutes": [
+    {
+      "condition": "$session.params.param1 = \"val1\"",
+      "name": "f1caea08-019d-47c1-8ce2-68c92a95df4a",
+      "triggerFulfillment": {
+        "messages": [
+          {
+            "text": {
+              "text": [
+                "Transition triggered"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
+
+---
+
+PATCH https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/flows/00000000-0000-0000-0000-000000000000/pages/a561a0d8-ac29-44ea-8f5f-a7f566d0a646?%24alt=json%3Benum-encoding%3Dint&updateMask=displayName%2CentryFulfillment%2CeventHandlers%2CtransitionRoutes
+Content-Type: application/json
+
+{
+  "displayName": "page-max-${uniqueId}-upd",
+  "entryFulfillment": {
+    "messages": [
+      {
+        "channel": "some-channel",
+        "text": {
+          "text": [
+            "Welcome to updated page"
+          ]
+        }
+      },
+      {
+        "outputAudioText": {
+          "text": "updated output text"
+        }
+      }
+    ],
+    "setParameterActions": [
+      {
+        "parameter": "param1",
+        "value": "val1"
+      }
+    ]
+  },
+  "eventHandlers": [
+    {
+      "event": "custom-event",
+      "triggerFulfillment": {
+        "messages": [
+          {
+            "text": {
+              "text": [
+                "Event updated"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "name": "projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/flows/00000000-0000-0000-0000-000000000000/pages/a561a0d8-ac29-44ea-8f5f-a7f566d0a646",
+  "transitionRoutes": [
+    {
+      "condition": "$session.params.param1 = \"val2\"",
+      "triggerFulfillment": {
+        "messages": [
+          {
+            "text": {
+              "text": [
+                "Transition updated"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
+
+200 OK
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "displayName": "page-max-${uniqueId}-upd",
+  "entryFulfillment": {
+    "messages": [
+      {
+        "channel": "some-channel",
+        "text": {
+          "text": [
+            "Welcome to updated page"
+          ]
+        }
+      },
+      {
+        "outputAudioText": {
+          "text": "updated output text"
+        }
+      }
+    ],
+    "setParameterActions": [
+      {
+        "parameter": "param1",
+        "value": "val1"
+      }
+    ]
+  },
+  "eventHandlers": [
+    {
+      "event": "custom-event",
+      "name": "27834f66-8a5e-425d-b8fc-7df1fc4c33d0",
+      "triggerFulfillment": {
+        "messages": [
+          {
+            "text": {
+              "text": [
+                "Event updated"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "name": "projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/flows/00000000-0000-0000-0000-000000000000/pages/a561a0d8-ac29-44ea-8f5f-a7f566d0a646",
+  "transitionRoutes": [
+    {
+      "condition": "$session.params.param1 = \"val2\"",
+      "name": "ec4de493-bd2c-47f9-a798-9e3bfa08a541",
+      "triggerFulfillment": {
+        "messages": [
+          {
+            "text": {
+              "text": [
+                "Transition updated"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
+
+---
+
+# Phase: DELETE
+GET https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/flows/00000000-0000-0000-0000-000000000000/pages/a561a0d8-ac29-44ea-8f5f-a7f566d0a646?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+
+200 OK
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "displayName": "page-max-${uniqueId}-upd",
+  "entryFulfillment": {
+    "messages": [
+      {
+        "channel": "some-channel",
+        "text": {
+          "text": [
+            "Welcome to updated page"
+          ]
+        }
+      },
+      {
+        "outputAudioText": {
+          "text": "updated output text"
+        }
+      }
+    ],
+    "setParameterActions": [
+      {
+        "parameter": "param1",
+        "value": "val1"
+      }
+    ]
+  },
+  "eventHandlers": [
+    {
+      "event": "custom-event",
+      "name": "27834f66-8a5e-425d-b8fc-7df1fc4c33d0",
+      "triggerFulfillment": {
+        "messages": [
+          {
+            "text": {
+              "text": [
+                "Event updated"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "name": "projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/flows/00000000-0000-0000-0000-000000000000/pages/a561a0d8-ac29-44ea-8f5f-a7f566d0a646",
+  "transitionRoutes": [
+    {
+      "condition": "$session.params.param1 = \"val2\"",
+      "name": "ec4de493-bd2c-47f9-a798-9e3bfa08a541",
+      "triggerFulfillment": {
+        "messages": [
+          {
+            "text": {
+              "text": [
+                "Transition updated"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
+
+---
+
+DELETE https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/flows/00000000-0000-0000-0000-000000000000/pages/a561a0d8-ac29-44ea-8f5f-a7f566d0a646?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+
+200 OK
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{}
