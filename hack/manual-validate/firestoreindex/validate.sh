@@ -27,11 +27,19 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=../lib.sh
 . "${HERE}/../lib.sh"
 
-FIXTURE_DIR="${FIXTURE_DIR:-${MV_REPO_ROOT}/pkg/test/resourcefixture/testdata/basic/firestore/v1beta1/firestoreindex}"
+DEFAULT_FIXTURE="${MV_REPO_ROOT}/pkg/test/resourcefixture/testdata/basic/firestore/v1beta1/firestoreindex"
+FIXTURE_DIR="${FIXTURE_DIR:-${DEFAULT_FIXTURE}}"
+if [[ "${FIXTURE_DIR}" != /* ]]; then
+  RECORDED_FIXTURE_DIR="${FIXTURE_DIR}"
+  FIXTURE_DIR="${MV_REPO_ROOT}/${FIXTURE_DIR}"
+else
+  RECORDED_FIXTURE_DIR="${FIXTURE_DIR#"${MV_REPO_ROOT}"/}"
+fi
+RECORDED_FIXTURE_DIR="${RECORDED_FIXTURE_DIR%/}"
 FUNCTIONAL="${FUNCTIONAL:-1}"
 
 mv_init FirestoreIndex
-echo "fixture_dir: ${FIXTURE_DIR#"${MV_REPO_ROOT}"/}" >>"${MV_RUN_DIR}/env.yaml"
+echo "fixture_dir: ${RECORDED_FIXTURE_DIR}" >>"${MV_RUN_DIR}/env.yaml"
 
 # Pre-render manifests to derive resource names
 DEPS=""
@@ -64,7 +72,11 @@ cleanup() {
   set +e
   mv_log "cleanup: deleting any remaining KCC objects, then checking GCP for leaks"
   if [[ -n "${KUBECONFIG:-}" && -f "${KUBECONFIG}" ]] && kill -0 "${MV_MANAGER_PID:-0}" 2>/dev/null; then
-    mv_kubectl get firestoreindex "${INDEX_K8S}" >/dev/null 2>&1 && delete_with_progress cleanup FirestoreIndex "${INDEX_K8S}" 300
+    for idx in "${INDEX_K8S}" "${ACQUIRE_K8S:-}"; do
+      if [[ -n "${idx}" ]]; then
+        mv_kubectl get firestoreindex "${idx}" >/dev/null 2>&1 && delete_with_progress cleanup FirestoreIndex "${idx}" 300
+      fi
+    done
     mv_kubectl get firestoredatabase "${DB_K8S}" >/dev/null 2>&1 && delete_with_progress cleanup FirestoreDatabase "${DB_K8S}" 600
   fi
   local code
@@ -225,6 +237,51 @@ fi
 # out-of-band index verification is performed via REST and gcloud composite index describe/list.
 mv_record create "functional check" INFO "" \
   "Data queries on Datastore-mode named databases require the Cloud Datastore SDK; verified index out of band via REST and gcloud composite describe/list"
+
+# 7. resourceID (acquisition)
+WANT_RESOURCE_ID="$(jq -r '.spec.resourceID // empty' "${SNAP}")"
+if [[ -n "${WANT_RESOURCE_ID}" ]]; then
+  mv_expect_eq create "cloud index ID matches spec.resourceID" "${WANT_RESOURCE_ID}" "${INDEX_ID}" cloud/create-index.json
+else
+  # Firestore index IDs are service-generated on creation. To validate spec.resourceID (used for acquisition),
+  # abandon the KCC object so the GCP index is retained, then apply a new FirestoreIndex specifying
+  # spec.resourceID to verify that KCC acquires the pre-existing GCP index.
+  mv_log "validating acquisition via spec.resourceID..."
+  mv_kubectl annotate firestoreindex "${INDEX_K8S}" cnrm.cloud.google.com/deletion-policy=abandon --overwrite
+  delete_with_progress create FirestoreIndex "${INDEX_K8S}" 120
+
+  ACQUIRE_K8S="firestoreindex-acq-${MV_UNIQUE_ID}"
+  mkdir -p "${MV_RUN_DIR}/rendered"
+  ACQUIRE_YAML="${MV_RUN_DIR}/rendered/acquire.yaml"
+  cat <<EOF >"${ACQUIRE_YAML}"
+apiVersion: firestore.cnrm.cloud.google.com/v1beta1
+kind: FirestoreIndex
+metadata:
+  name: ${ACQUIRE_K8S}
+spec:
+  resourceID: ${INDEX_ID}
+  collection: ${COLLECTION_ID}
+  database: ${DB_ID}
+  apiScope: ${WANT_API_SCOPE:-DATASTORE_MODE_API}
+  queryScope: ${WANT_QUERY_SCOPE}
+  fields:
+  - fieldPath: ${WANT_F0_PATH}
+    order: ${WANT_F0_ORDER}
+  - fieldPath: ${WANT_F1_PATH}
+    order: ${WANT_F1_ORDER}
+EOF
+
+  mv_apply create "${ACQUIRE_YAML}"
+  wait_ready_with_progress create FirestoreIndex "${ACQUIRE_K8S}" 300
+  SNAP_ACQ="$(mv_snapshot create FirestoreIndex "${ACQUIRE_K8S}")"
+  mv_record create "acquired status.name" INFO "${SNAP_ACQ#"${MV_RUN_DIR}"/}" "$(jq -r '.status.name // "<none>"' "${SNAP_ACQ}")"
+
+  WANT_ACQ_RESOURCE_ID="$(jq -r '.spec.resourceID // empty' "${SNAP_ACQ}")"
+  mv_expect_eq create "cloud index ID matches spec.resourceID" "${WANT_ACQ_RESOURCE_ID}" "${INDEX_ID}" cloud/create-index.json
+
+  INDEX_K8S="${ACQUIRE_K8S}"
+  SNAP="${SNAP_ACQ}"
+fi
 
 # --- Phase: update -----------------------------------------------------------
 # Firestore indexes are immutable in GCP (there is no UpdateIndex RPC).
