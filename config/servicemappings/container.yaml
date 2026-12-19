@@ -118,6 +118,7 @@ spec:
           key: gkeopsEtcdBackupEncryptionKeyRef
           description: |-
             Resource path of the Cloud KMS cryptoKey to use for encryption of internal etcd backups.
+            Note: This feature requires the project to be allowlisted for GKE Control Plane Authority (CPA).
           gvk:
             kind: KMSCryptoKey
             version: v1beta1
