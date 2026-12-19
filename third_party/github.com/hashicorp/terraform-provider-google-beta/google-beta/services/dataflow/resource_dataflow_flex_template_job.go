@@ -221,6 +221,13 @@ func ResourceDataflowFlexTemplateJob() *schema.Resource {
 				Description: `The machine type to use for launching the job. The default is n1-standard-1.`,
 			},
 
+			"worker_zone": {
+				Type:        schema.TypeString,
+				Optional:    true,
+				ForceNew:    true,
+				Description: `The Compute Engine zone (https://cloud.google.com/compute/docs/regions-zones/regions-zones) in which worker processing should occur, e.g. "us-west1-a". Mutually exclusive with worker_region. If neither worker_region nor worker_zone is specified, a zone in the control plane's region is chosen based on available capacity. If both worker_zone and zone are set, worker_zone takes precedence.`,
+			},
+
 			"skip_wait_on_job_termination": {
 				Type:        schema.TypeBool,
 				Optional:    true,
@@ -352,6 +359,8 @@ func resourceDataflowFlexJobSetupEnv(d *schema.ResourceData, config *transport_t
 
 	launcherMachineType, updatedParameters := dataflowFlexJobTypeTransferVar("launcher_machine_type", "launcherMachineType", updatedParameters, d)
 
+	workerZone, updatedParameters := dataflowFlexJobTypeTransferVar("worker_zone", "workerZone", updatedParameters, d)
+
 	env := dataflow.FlexTemplateRuntimeEnvironment{
 		AdditionalUserLabels:  tpgresource.ExpandStringMap(d, "labels"),
 		AutoscalingAlgorithm:  autoscalingAlgorithm,
@@ -369,6 +378,7 @@ func resourceDataflowFlexJobSetupEnv(d *schema.ResourceData, config *transport_t
 		AdditionalExperiments: additionalExperiments,
 		SdkContainerImage:     sdkContainerImage,
 		LauncherMachineType:   launcherMachineType,
+		WorkerZone:            workerZone,
 	}
 	return env, updatedParameters, nil
 }
@@ -745,6 +755,11 @@ func resourceDataflowFlexJobTypeCustomizeDiff(_ context.Context, d *schema.Resou
 	}
 
 	err = dataflowFlexJobTypeParameterOverride("launcher_machine_type", "launcherMachineType", d)
+	if err != nil {
+		return err
+	}
+
+	err = dataflowFlexJobTypeParameterOverride("worker_zone", "workerZone", d)
 	if err != nil {
 		return err
 	}

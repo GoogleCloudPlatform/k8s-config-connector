@@ -190,6 +190,11 @@ func (in *DataflowFlexTemplateJobSpec) DeepCopyInto(out *DataflowFlexTemplateJob
 		*out = new(string)
 		**out = **in
 	}
+	if in.WorkerZone != nil {
+		in, out := &in.WorkerZone, &out.WorkerZone
+		*out = new(string)
+		**out = **in
+	}
 	if in.EnableStreamingEngine != nil {
 		in, out := &in.EnableStreamingEngine, &out.EnableStreamingEngine
 		*out = new(bool)

@@ -120,15 +120,13 @@ type DataflowFlexTemplateJobSpec struct {
 	WorkerRegion *string `json:"workerRegion,omitempty"`
 	*/
 
-	/* NOTYET
-	// The Compute Engine zone
+	// Immutable. The Compute Engine zone
 	//  (https://cloud.google.com/compute/docs/regions-zones/regions-zones) in
 	//  which worker processing should occur, e.g. "us-west1-a". Mutually exclusive
 	//  with worker_region. If neither worker_region nor worker_zone is specified,
 	//  a zone in the control plane's region is chosen based on available capacity.
 	//  If both `worker_zone` and `zone` are set, `worker_zone` takes precedence.
 	WorkerZone *string `json:"workerZone,omitempty"`
-	*/
 
 	// Whether to enable Streaming Engine for the job.
 	EnableStreamingEngine *bool `json:"enableStreamingEngine,omitempty"`
