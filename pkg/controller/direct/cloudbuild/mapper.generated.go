@@ -1330,7 +1330,7 @@ func Dependency_GitSourceRepository_v1alpha1_ToProto(mapCtx *direct.MapContext, 
 		out.Repotype = oneof
 	}
 	if in.DeveloperConnectRef != nil {
-		out.DeveloperConnect = in.DeveloperConnectRef.External
+		out.Repotype = &pb.Dependency_GitSourceRepository_DeveloperConnect{DeveloperConnect: in.DeveloperConnectRef.External}
 	}
 	return out
 }

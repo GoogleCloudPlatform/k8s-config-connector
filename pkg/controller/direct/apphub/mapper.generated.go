@@ -128,7 +128,7 @@ func AppHubBoundarySpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmapphu
 	}
 	out := &pb.Boundary{}
 	if in.CrmNodeRef != nil {
-		out.CrmNode = in.CrmNodeRef.External
+		out.Scope = &pb.Boundary_CrmNode{CrmNode: in.CrmNodeRef.External}
 	}
 	// MISSING: Name
 	return out
