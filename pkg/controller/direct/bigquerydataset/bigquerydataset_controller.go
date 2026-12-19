@@ -227,7 +227,9 @@ func (a *Adapter) Create(ctx context.Context, createOp *directbase.CreateOperati
 	created, err := a.getDataset(ctx)
 	if err != nil {
 		if direct.IsNotFound(err) {
-			return nil
+			status := &krm.BigQueryDatasetStatus{}
+			status.ExternalRef = direct.LazyPtr(a.id.String())
+			return createOp.UpdateStatus(ctx, status, nil)
 		}
 		return fmt.Errorf("getting the created BigQueryDataset %q: %w", a.id.Dataset, err)
 	}
@@ -460,9 +462,7 @@ func (a *Adapter) Update(ctx context.Context, updateOp *directbase.UpdateOperati
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
-	if status.ExternalRef == nil {
-		status.ExternalRef = direct.LazyPtr(a.id.String())
-	}
+	status.ExternalRef = direct.LazyPtr(a.id.String())
 	var readyCondition *k8sv1alpha1.Condition
 	if requeue {
 		readyCondition = backfillPendingReadyCondition()
