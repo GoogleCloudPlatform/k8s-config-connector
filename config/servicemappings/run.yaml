@@ -29,7 +29,6 @@ spec:
       - generation
       - observed_generation
       - labels
-      - template.labels
     iamConfig:
       policyName: google_cloud_run_v2_job_iam_policy
       policyMemberName: google_cloud_run_v2_job_iam_member

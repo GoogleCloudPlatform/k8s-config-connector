@@ -8,6 +8,8 @@ spec:
   projectRef:
     external: ${projectId}
   template:
+    labels:
+      template-label: updated-val
     taskCount: 1
     template:
       containers:

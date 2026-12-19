@@ -27,6 +27,8 @@ spec:
   projectRef:
     external: ${projectId}
   template:
+    labels:
+      template-label: updated-val
     template:
       containers:
       - image: us-docker.pkg.dev/cloudrun/container/hello:latest

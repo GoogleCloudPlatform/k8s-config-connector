@@ -1,3 +1,4 @@
+# Phase: CREATE
 GET https://run.googleapis.com/v2/projects/${projectId}/locations/us-central1/jobs/${jobID}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 
@@ -14,7 +15,7 @@ X-Xss-Protection: 0
 {
   "error": {
     "code": 404,
-    "message": "job \"projects/${projectId}/locations/us-central1/jobs/${jobID}\" not found",
+    "message": "Resource '${jobID}' of kind 'JOB' in region 'us-central1' in project '${projectId}' does not exist.",
     "status": "NOT_FOUND"
   }
 }
@@ -31,6 +32,9 @@ Content-Type: application/json
     "managed-by-cnrm": "true"
   },
   "template": {
+    "labels": {
+      "template-label": "initial-val"
+    },
     "template": {
       "containers": [
         {
@@ -67,7 +71,11 @@ X-Xss-Protection: 0
     "latestCreatedExecution": {},
     "launchStage": 4,
     "name": "projects/${projectId}/locations/us-central1/jobs/${jobID}",
+    "reconciling": true,
     "template": {
+      "labels": {
+        "template-label": "initial-val"
+      },
       "taskCount": 1,
       "template": {
         "containers": [
@@ -88,9 +96,7 @@ X-Xss-Protection: 0
       }
     },
     "terminalCondition": {
-      "lastTransitionTime": "2025-01-01T00:00:00Z",
-      "state": 4,
-      "type": "Ready"
+      "state": 1
     },
     "updateTime": "2024-04-01T12:34:56.123456Z"
   },
@@ -129,7 +135,11 @@ X-Xss-Protection: 0
     "latestCreatedExecution": {},
     "launchStage": "GA",
     "name": "projects/${projectId}/locations/us-central1/jobs/${jobID}",
+    "observedGeneration": "1",
     "template": {
+      "labels": {
+        "template-label": "initial-val"
+      },
       "taskCount": 1,
       "template": {
         "containers": [
@@ -172,7 +182,11 @@ X-Xss-Protection: 0
     "latestCreatedExecution": {},
     "launchStage": "GA",
     "name": "projects/${projectId}/locations/us-central1/jobs/${jobID}",
+    "observedGeneration": "1",
     "template": {
+      "labels": {
+        "template-label": "initial-val"
+      },
       "taskCount": 1,
       "template": {
         "containers": [
@@ -204,6 +218,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: UPDATE
 GET https://run.googleapis.com/v2/projects/${projectId}/locations/us-central1/jobs/${jobID}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 
@@ -231,7 +246,11 @@ X-Xss-Protection: 0
   "latestCreatedExecution": {},
   "launchStage": 4,
   "name": "projects/${projectId}/locations/us-central1/jobs/${jobID}",
+  "observedGeneration": "1",
   "template": {
+    "labels": {
+      "template-label": "initial-val"
+    },
     "taskCount": 1,
     "template": {
       "containers": [
@@ -273,6 +292,9 @@ Content-Type: application/json
   },
   "name": "projects/${projectId}/locations/us-central1/jobs/${jobID}",
   "template": {
+    "labels": {
+      "template-label": "updated-val"
+    },
     "template": {
       "containers": [
         {
@@ -299,17 +321,22 @@ X-Xss-Protection: 0
     "createTime": "2024-04-01T12:34:56.123456Z",
     "creator": "test@google.com",
     "etag": "abcdef0123A=",
-    "generation": "1",
+    "generation": "2",
     "labels": {
       "cnrm-test": "true",
-      "custom-label": "foo",
+      "custom-label": "bar",
       "managed-by-cnrm": "true"
     },
     "lastModifier": "test@google.com",
     "latestCreatedExecution": {},
     "launchStage": 4,
     "name": "projects/${projectId}/locations/us-central1/jobs/${jobID}",
+    "observedGeneration": "1",
+    "reconciling": true,
     "template": {
+      "labels": {
+        "template-label": "updated-val"
+      },
       "taskCount": 1,
       "template": {
         "containers": [
@@ -331,7 +358,7 @@ X-Xss-Protection: 0
     },
     "terminalCondition": {
       "lastTransitionTime": "2025-01-01T00:00:00Z",
-      "state": 4,
+      "state": 1,
       "type": "Ready"
     },
     "updateTime": "2024-04-01T12:34:56.123456Z"
@@ -361,17 +388,21 @@ X-Xss-Protection: 0
     "createTime": "2024-04-01T12:34:56.123456Z",
     "creator": "test@google.com",
     "etag": "abcdef0123A=",
-    "generation": "1",
+    "generation": "2",
     "labels": {
       "cnrm-test": "true",
-      "custom-label": "foo",
+      "custom-label": "bar",
       "managed-by-cnrm": "true"
     },
     "lastModifier": "test@google.com",
     "latestCreatedExecution": {},
     "launchStage": "GA",
     "name": "projects/${projectId}/locations/us-central1/jobs/${jobID}",
+    "observedGeneration": "2",
     "template": {
+      "labels": {
+        "template-label": "updated-val"
+      },
       "taskCount": 1,
       "template": {
         "containers": [
@@ -404,17 +435,21 @@ X-Xss-Protection: 0
     "createTime": "2024-04-01T12:34:56.123456Z",
     "creator": "test@google.com",
     "etag": "abcdef0123A=",
-    "generation": "1",
+    "generation": "2",
     "labels": {
       "cnrm-test": "true",
-      "custom-label": "foo",
+      "custom-label": "bar",
       "managed-by-cnrm": "true"
     },
     "lastModifier": "test@google.com",
     "latestCreatedExecution": {},
     "launchStage": "GA",
     "name": "projects/${projectId}/locations/us-central1/jobs/${jobID}",
+    "observedGeneration": "2",
     "template": {
+      "labels": {
+        "template-label": "updated-val"
+      },
       "taskCount": 1,
       "template": {
         "containers": [
@@ -446,6 +481,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: DELETE
 GET https://run.googleapis.com/v2/projects/${projectId}/locations/us-central1/jobs/${jobID}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 
@@ -466,14 +502,18 @@ X-Xss-Protection: 0
   "generation": "12345678901234",
   "labels": {
     "cnrm-test": "true",
-    "custom-label": "foo",
+    "custom-label": "bar",
     "managed-by-cnrm": "true"
   },
   "lastModifier": "test@google.com",
   "latestCreatedExecution": {},
   "launchStage": 4,
   "name": "projects/${projectId}/locations/us-central1/jobs/${jobID}",
+  "observedGeneration": "2",
   "template": {
+    "labels": {
+      "template-label": "updated-val"
+    },
     "taskCount": 1,
     "template": {
       "containers": [
@@ -522,18 +562,25 @@ X-Xss-Protection: 0
     "@type": "type.googleapis.com/google.cloud.run.v2.Job",
     "createTime": "2024-04-01T12:34:56.123456Z",
     "creator": "test@google.com",
+    "deleteTime": "2024-04-01T12:34:56.123456Z",
     "etag": "abcdef0123A=",
-    "generation": "1",
+    "expireTime": "2024-04-01T12:34:56.123456Z",
+    "generation": "3",
     "labels": {
       "cnrm-test": "true",
-      "custom-label": "foo",
+      "custom-label": "bar",
       "managed-by-cnrm": "true"
     },
     "lastModifier": "test@google.com",
     "latestCreatedExecution": {},
     "launchStage": 4,
     "name": "projects/${projectId}/locations/us-central1/jobs/${jobID}",
+    "observedGeneration": "2",
+    "reconciling": true,
     "template": {
+      "labels": {
+        "template-label": "updated-val"
+      },
       "taskCount": 1,
       "template": {
         "containers": [
@@ -555,7 +602,7 @@ X-Xss-Protection: 0
     },
     "terminalCondition": {
       "lastTransitionTime": "2025-01-01T00:00:00Z",
-      "state": 4,
+      "state": 1,
       "type": "Ready"
     },
     "updateTime": "2024-04-01T12:34:56.123456Z"
@@ -584,18 +631,24 @@ X-Xss-Protection: 0
     "@type": "type.googleapis.com/google.cloud.run.v2.Job",
     "createTime": "2024-04-01T12:34:56.123456Z",
     "creator": "test@google.com",
+    "deleteTime": "2024-04-01T12:34:56.123456Z",
     "etag": "abcdef0123A=",
-    "generation": "1",
+    "expireTime": "2024-04-01T12:34:56.123456Z",
+    "generation": "3",
     "labels": {
       "cnrm-test": "true",
-      "custom-label": "foo",
+      "custom-label": "bar",
       "managed-by-cnrm": "true"
     },
     "lastModifier": "test@google.com",
     "latestCreatedExecution": {},
     "launchStage": "GA",
     "name": "projects/${projectId}/locations/us-central1/jobs/${jobID}",
+    "observedGeneration": "3",
     "template": {
+      "labels": {
+        "template-label": "updated-val"
+      },
       "taskCount": 1,
       "template": {
         "containers": [
@@ -627,18 +680,24 @@ X-Xss-Protection: 0
     "@type": "type.googleapis.com/google.cloud.run.v2.Job",
     "createTime": "2024-04-01T12:34:56.123456Z",
     "creator": "test@google.com",
+    "deleteTime": "2024-04-01T12:34:56.123456Z",
     "etag": "abcdef0123A=",
-    "generation": "1",
+    "expireTime": "2024-04-01T12:34:56.123456Z",
+    "generation": "3",
     "labels": {
       "cnrm-test": "true",
-      "custom-label": "foo",
+      "custom-label": "bar",
       "managed-by-cnrm": "true"
     },
     "lastModifier": "test@google.com",
     "latestCreatedExecution": {},
     "launchStage": "GA",
     "name": "projects/${projectId}/locations/us-central1/jobs/${jobID}",
+    "observedGeneration": "3",
     "template": {
+      "labels": {
+        "template-label": "updated-val"
+      },
       "taskCount": 1,
       "template": {
         "containers": [

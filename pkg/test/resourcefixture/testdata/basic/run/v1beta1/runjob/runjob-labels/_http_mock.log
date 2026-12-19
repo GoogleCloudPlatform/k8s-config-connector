@@ -32,6 +32,9 @@ Content-Type: application/json
     "managed-by-cnrm": "true"
   },
   "template": {
+    "labels": {
+      "template-label": "initial-val"
+    },
     "template": {
       "containers": [
         {
@@ -70,6 +73,9 @@ X-Xss-Protection: 0
     "name": "projects/${projectId}/locations/us-central1/jobs/${jobID}",
     "observedGeneration": "1",
     "template": {
+      "labels": {
+        "template-label": "initial-val"
+      },
       "taskCount": 1,
       "template": {
         "containers": [
@@ -133,6 +139,9 @@ X-Xss-Protection: 0
     "name": "projects/${projectId}/locations/us-central1/jobs/${jobID}",
     "observedGeneration": "1",
     "template": {
+      "labels": {
+        "template-label": "initial-val"
+      },
       "taskCount": 1,
       "template": {
         "containers": [
@@ -177,6 +186,9 @@ X-Xss-Protection: 0
     "name": "projects/${projectId}/locations/us-central1/jobs/${jobID}",
     "observedGeneration": "1",
     "template": {
+      "labels": {
+        "template-label": "initial-val"
+      },
       "taskCount": 1,
       "template": {
         "containers": [
@@ -238,6 +250,9 @@ X-Xss-Protection: 0
   "name": "projects/${projectId}/locations/us-central1/jobs/${jobID}",
   "observedGeneration": "1",
   "template": {
+    "labels": {
+      "template-label": "initial-val"
+    },
     "taskCount": 1,
     "template": {
       "containers": [
@@ -279,6 +294,9 @@ Content-Type: application/json
   },
   "name": "projects/${projectId}/locations/us-central1/jobs/${jobID}",
   "template": {
+    "labels": {
+      "template-label": "updated-val"
+    },
     "template": {
       "containers": [
         {
@@ -317,6 +335,9 @@ X-Xss-Protection: 0
     "name": "projects/${projectId}/locations/us-central1/jobs/${jobID}",
     "observedGeneration": "2",
     "template": {
+      "labels": {
+        "template-label": "updated-val"
+      },
       "taskCount": 1,
       "template": {
         "containers": [
@@ -380,6 +401,9 @@ X-Xss-Protection: 0
     "name": "projects/${projectId}/locations/us-central1/jobs/${jobID}",
     "observedGeneration": "2",
     "template": {
+      "labels": {
+        "template-label": "updated-val"
+      },
       "taskCount": 1,
       "template": {
         "containers": [
@@ -424,6 +448,9 @@ X-Xss-Protection: 0
     "name": "projects/${projectId}/locations/us-central1/jobs/${jobID}",
     "observedGeneration": "2",
     "template": {
+      "labels": {
+        "template-label": "updated-val"
+      },
       "taskCount": 1,
       "template": {
         "containers": [
@@ -484,6 +511,9 @@ X-Xss-Protection: 0
   "name": "projects/${projectId}/locations/us-central1/jobs/${jobID}",
   "observedGeneration": "2",
   "template": {
+    "labels": {
+      "template-label": "updated-val"
+    },
     "taskCount": 1,
     "template": {
       "containers": [
@@ -546,6 +576,9 @@ X-Xss-Protection: 0
     "name": "projects/${projectId}/locations/us-central1/jobs/${jobID}",
     "observedGeneration": "2",
     "template": {
+      "labels": {
+        "template-label": "updated-val"
+      },
       "taskCount": 1,
       "template": {
         "containers": [
@@ -609,6 +642,9 @@ X-Xss-Protection: 0
     "name": "projects/${projectId}/locations/us-central1/jobs/${jobID}",
     "observedGeneration": "2",
     "template": {
+      "labels": {
+        "template-label": "updated-val"
+      },
       "taskCount": 1,
       "template": {
         "containers": [
@@ -653,6 +689,9 @@ X-Xss-Protection: 0
     "name": "projects/${projectId}/locations/us-central1/jobs/${jobID}",
     "observedGeneration": "2",
     "template": {
+      "labels": {
+        "template-label": "updated-val"
+      },
       "taskCount": 1,
       "template": {
         "containers": [
