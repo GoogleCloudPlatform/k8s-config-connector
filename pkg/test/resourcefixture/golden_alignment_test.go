@@ -1739,15 +1739,9 @@ func normalizeDataprocWorkerConfig(cfg interface{}) {
 	if !ok {
 		return
 	}
-	if names, ok := m["instanceNames"].([]interface{}); ok {
-		for i, name := range names {
-			if s, ok := name.(string); ok {
-				if strings.Contains(s, "-sw-") {
-					names[i] = "dataproccluster-${uniqueId}-sw-0"
-				}
-			}
-		}
-	}
+	delete(m, "managedGroupConfig")
+	delete(m, "startupConfig")
+	delete(m, "instanceNames")
 	if disk, ok := m["diskConfig"].(map[string]interface{}); ok {
 		if _, ok := disk["bootDiskType"]; ok {
 			disk["bootDiskType"] = "pd-standard"

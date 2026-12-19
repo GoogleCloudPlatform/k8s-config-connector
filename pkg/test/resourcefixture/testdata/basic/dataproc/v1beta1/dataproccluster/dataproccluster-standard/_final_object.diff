@@ -2,16 +2,16 @@
 <     cnrm.cloud.google.com/mutable-but-unreadable-fields: '{}'
 <     cnrm.cloud.google.com/state-into-spec: absent
 11c9
-<   generation: 2
+<   generation: 3
 ---
->   generation: 1
-35d32
+>   generation: 2
+36d33
 <   resourceID: dataproccluster-${uniqueId}
-44a42
+45a43
 >     endpointConfig: {}
-58a57
+60a59
 >   externalRef: projects/${projectId}/regions/us-central1/clusters/dataproccluster-${uniqueId}
-102c101
-<   observedGeneration: 2
+104c103
+<   observedGeneration: 3
 ---
->   observedGeneration: 1
+>   observedGeneration: 2
