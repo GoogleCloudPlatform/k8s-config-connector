@@ -45,7 +45,6 @@ ${CONTROLLERBUILDER} generate-types \
 ${CONTROLLERBUILDER} generate-identity \
   --service google.cloud.translation.v3 \
   --api-version translate.cnrm.cloud.google.com/v1alpha1 \
-  --resource TranslateAdaptiveMTDataset:AdaptiveMtDataset \
   --resource TranslateDataset:Dataset \
   --resource TranslateGlossaryEntry:GlossaryEntry \
   --resource TranslateModel:Model

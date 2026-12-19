@@ -33,7 +33,7 @@ var TranslateAdaptiveMTDatasetGVK = GroupVersion.WithKind("TranslateAdaptiveMTDa
 type TranslateAdaptiveMTDatasetSpec struct {
 	*parent.ProjectAndLocationRef `json:",inline"`
 
-	// Immutable. Optional. The service-generated name of the resource. Used for acquisition only. Leave unset to create a new resource.
+	// Immutable. Optional. The name of the resource. Used for creation and acquisition. When unset, it defaults to metadata.name.
 	ResourceID *string `json:"resourceID,omitempty"`
 	// The name of the dataset to show in the interface. The name can be
 	//  up to 32 characters long and can consist only of ASCII Latin letters A-Z
