@@ -378,6 +378,7 @@ nodeConfig:
     imageGcLowThresholdPercent: integer
     imageMaximumGcAge: string
     imageMinimumGcAge: string
+    insecureKubeletReadonlyPortEnabled: boolean
     podPidsLimit: integer
   labels:
     string: string
@@ -3589,6 +3590,16 @@ A duration in seconds with up to nine fractional digits, ending with 's'. Exampl
         <td>
             <p><code class="apitype">string</code></p>
             <p>Minimum age for an unused image before it is garbage collected.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>nodeConfig.kubeletConfig.insecureKubeletReadonlyPortEnabled</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">boolean</code></p>
+            <p>Enable or disable Kubelet read only port.</p>
         </td>
     </tr>
     <tr>

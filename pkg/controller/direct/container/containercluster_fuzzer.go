@@ -215,7 +215,7 @@ func containerClusterFuzzer() fuzztesting.KRMFuzzer {
 	f.Unimplemented_NotYetTriaged(".node_config.kubelet_config.eviction_minimum_reclaim")
 	f.Unimplemented_NotYetTriaged(".node_config.kubelet_config.eviction_soft")
 	f.Unimplemented_NotYetTriaged(".node_config.kubelet_config.eviction_soft_grace_period")
-	f.Unimplemented_NotYetTriaged(".node_config.kubelet_config.insecure_kubelet_readonly_port_enabled")
+	f.SpecField(".node_config.kubelet_config.insecure_kubelet_readonly_port_enabled")
 	f.Unimplemented_NotYetTriaged(".node_config.kubelet_config.max_parallel_image_pulls")
 	f.Unimplemented_NotYetTriaged(".node_config.kubelet_config.memory_manager")
 	f.Unimplemented_NotYetTriaged(".node_config.kubelet_config.shutdown_grace_period_critical_pods_seconds")
