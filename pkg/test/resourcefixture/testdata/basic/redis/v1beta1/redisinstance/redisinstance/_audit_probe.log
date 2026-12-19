@@ -18,6 +18,7 @@ X-Gfe-Server: ESF
     "newkey": "newval"
   },
   "locationId": "us-central1-a",
+  "maintenanceVersion": "20261124_00_00",
   "memorySizeGb": 20,
   "name": "projects/${projectId}/locations/us-central1/instances/redisinstances-${uniqueId}",
   "nodes": [

@@ -75,11 +75,11 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 	replacements.ReplacePath(".nodes[].zone", "us-central1-a")
 	replacements.ReplacePath(".response.nodes[].zone", "us-central1-a")
 
-	// Remove maintenance fields since they are volatile and not supported by the mock
+	// Standardize maintenance version
+	replacements.ReplacePath(".maintenanceVersion", "20261124_00_00")
+	replacements.ReplacePath(".response.maintenanceVersion", "20261124_00_00")
 	replacements.RemovePath(".availableMaintenanceVersions")
 	replacements.RemovePath(".response.availableMaintenanceVersions")
-	replacements.RemovePath(".maintenanceVersion")
-	replacements.RemovePath(".response.maintenanceVersion")
 	replacements.RemovePath(".effectiveMaintenanceVersion")
 	replacements.RemovePath(".response.effectiveMaintenanceVersion")
 	replacements.RemovePath(".status.observedState.effectiveMaintenanceVersion")

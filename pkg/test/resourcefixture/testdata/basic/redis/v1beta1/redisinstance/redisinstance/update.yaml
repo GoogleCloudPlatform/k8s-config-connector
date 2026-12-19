@@ -24,4 +24,8 @@ spec:
   region: us-central1
   tier: BASIC
   memorySizeGb: 20
+  # Note: maintenanceVersion cannot be modified to a new version in update.yaml because real GCP
+  # Memorystore only permits self-service maintenance updates to versions listed in
+  # availableMaintenanceVersions. For newly created instances, availableMaintenanceVersions is empty,
+  # and attempting to update to an unlisted version fails with INVALID_ARGUMENT (maintenance version not found).
   maintenanceVersion: "20261124_00_00"

@@ -32,6 +32,7 @@ Content-Type: application/json
     "label-one": "value-one",
     "managed-by-cnrm": "true"
   },
+  "maintenanceVersion": "20261124_00_00",
   "memorySizeGb": 16,
   "tier": 1
 }
@@ -97,6 +98,7 @@ X-Xss-Protection: 0
       "managed-by-cnrm": "true"
     },
     "locationId": "us-central1-a",
+    "maintenanceVersion": "20261124_00_00",
     "memorySizeGb": 16,
     "name": "projects/${projectId}/locations/us-central1/instances/redisinstances-${uniqueId}",
     "nodes": [
@@ -148,6 +150,7 @@ X-Xss-Protection: 0
     "managed-by-cnrm": "true"
   },
   "locationId": "us-central1-a",
+  "maintenanceVersion": "20261124_00_00",
   "memorySizeGb": 16,
   "name": "projects/${projectId}/locations/us-central1/instances/redisinstances-${uniqueId}",
   "nodes": [
@@ -182,6 +185,7 @@ Content-Type: application/json
     "managed-by-cnrm": "true",
     "newkey": "newval"
   },
+  "maintenanceVersion": "20261124_00_00",
   "memorySizeGb": 20,
   "name": "projects/${projectId}/locations/us-central1/instances/redisinstances-${uniqueId}",
   "tier": 1
@@ -248,6 +252,7 @@ X-Xss-Protection: 0
       "managed-by-cnrm": "true"
     },
     "locationId": "us-central1-a",
+    "maintenanceVersion": "20261124_00_00",
     "memorySizeGb": 16,
     "name": "projects/${projectId}/locations/us-central1/instances/redisinstances-${uniqueId}",
     "nodes": [
@@ -283,6 +288,7 @@ Content-Type: application/json
     "managed-by-cnrm": "true",
     "newkey": "newval"
   },
+  "maintenanceVersion": "20261124_00_00",
   "memorySizeGb": 20,
   "name": "projects/${projectId}/locations/us-central1/instances/redisinstances-${uniqueId}",
   "tier": 1
@@ -350,6 +356,7 @@ X-Xss-Protection: 0
       "newkey": "newval"
     },
     "locationId": "us-central1-a",
+    "maintenanceVersion": "20261124_00_00",
     "memorySizeGb": 16,
     "name": "projects/${projectId}/locations/us-central1/instances/redisinstances-${uniqueId}",
     "nodes": [
@@ -385,6 +392,7 @@ Content-Type: application/json
     "managed-by-cnrm": "true",
     "newkey": "newval"
   },
+  "maintenanceVersion": "20261124_00_00",
   "memorySizeGb": 20,
   "name": "projects/${projectId}/locations/us-central1/instances/redisinstances-${uniqueId}",
   "tier": 1
@@ -452,6 +460,7 @@ X-Xss-Protection: 0
       "newkey": "newval"
     },
     "locationId": "us-central1-a",
+    "maintenanceVersion": "20261124_00_00",
     "memorySizeGb": 20,
     "name": "projects/${projectId}/locations/us-central1/instances/redisinstances-${uniqueId}",
     "nodes": [
@@ -504,6 +513,7 @@ X-Xss-Protection: 0
     "newkey": "newval"
   },
   "locationId": "us-central1-a",
+  "maintenanceVersion": "20261124_00_00",
   "memorySizeGb": 20,
   "name": "projects/${projectId}/locations/us-central1/instances/redisinstances-${uniqueId}",
   "nodes": [
