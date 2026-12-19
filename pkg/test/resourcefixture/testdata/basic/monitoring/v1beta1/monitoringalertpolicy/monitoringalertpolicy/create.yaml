@@ -20,6 +20,10 @@ spec:
   displayName: Test Alert Policy
   enabled: true
   severity: WARNING
+  alertStrategy:
+    autoClose: 1800s
+    notificationPrompts:
+      - OPENED
   notificationChannels:
     - name: monitoringnotificationchannel1-${uniqueId}
     - name: monitoringnotificationchannel2-${uniqueId}
@@ -68,3 +72,4 @@ spec:
       When the conditions of an alerting policy are met, Cloud Monitoring creates and displays an incident in the Google Cloud Console. If you set up notifications, Cloud Monitoring also sends notifications to people or third-party notification services. Responders can acknowledge receipt of the notification, but the incident remains open until the conditions that triggered the incident are no longer true.
       
       For information and viewing and managing incidents by using the Google Cloud Console, see Incidents and events.
+    mimeType: text/markdown

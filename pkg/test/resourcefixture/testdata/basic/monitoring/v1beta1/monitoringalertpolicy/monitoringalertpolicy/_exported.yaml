@@ -8,6 +8,11 @@ metadata:
     managed-by-cnrm: "true"
   name: ${alertPolicyId}
 spec:
+  alertStrategy:
+    autoClose: 1h0m0s
+    notificationPrompts:
+    - OPENED
+    - CLOSED
   combiner: OR
   conditions:
   - conditionThreshold:
@@ -39,6 +44,7 @@ spec:
       That alone should discourage the crew.
       Just the place for a Snark! I have measured it thrice:
       What I measure three times is true.”
+    mimeType: text/markdown
   enabled: false
   notificationChannels:
   - external: projects/${projectId}/notificationChannels/${notificationChannelID}

@@ -1,11 +1,37 @@
-262,263c262,311
+263,264c263
 < POST https://monitoring.googleapis.com/v3/projects/${projectId}/alertPolicies?alt=json
 < Content-Type: application/json
 ---
 > GRPC /google.monitoring.v3.AlertPolicyService/CreateAlertPolicy
-> 
-> {
+267,286c266,294
+<   "alertStrategy": {
+<     "autoClose": "1800s",
+<     "notificationPrompts": [
+<       "OPENED"
+<     ]
+<   },
+<   "combiner": "AND_WITH_MATCHING_RESOURCE",
+<   "conditions": [
+<     {
+<       "conditionThreshold": {
+<         "aggregations": [
+<           {
+<             "alignmentPeriod": "60s",
+<             "crossSeriesReducer": "REDUCE_MEAN",
+<             "groupByFields": [
+<               "project",
+<               "resource.label.instance_id",
+<               "resource.label.zone"
+<             ],
+<             "perSeriesAligner": "ALIGN_MAX"
+---
 >   "alertPolicy": {
+>     "alertStrategy": {
+>       "autoClose": "1800s",
+>       "notificationPrompts": [
+>         "OPENED"
+>       ]
+>     },
 >     "combiner": "AND_WITH_MATCHING_RESOURCE",
 >     "conditions": [
 >       {
@@ -28,14 +54,26 @@
 >           "thresholdValue": 0.9,
 >           "trigger": {
 >             "count": 1
->           }
+288,297c296,313
+<         ],
+<         "comparison": "COMPARISON_GT",
+<         "duration": "900s",
+<         "filter": "metric.type=\"compute.googleapis.com/instance/cpu/utilization\" AND resource.type=\"gce_instance\"",
+<         "thresholdValue": 0.9,
+<         "trigger": {
+<           "count": 1
+<         }
+<       },
+<       "displayName": "Very high CPU usage"
+---
 >         },
 >         "displayName": "Very high CPU usage"
 >       }
 >     ],
 >     "displayName": "Test Alert Policy",
 >     "documentation": {
->       "content": "Introduction to alerting\nAlerting gives timely awareness to problems in your cloud applications so you can resolve the problems quickly.\n\nTo create an alerting policy, you must describe the circumstances under which you want to be alerted and how you want to be notified. This page provides an overview of alerting policies and the concepts behind them.\n\nFor a practical introduction to alerting, try one of these quickstarts:\n\nQuickstart for GCP\nQuickstart for AWS\nFor an alerting policy that monitors usage and alerts you when you approach the threshold for billing, see Alerting on monthly log ingestion and Alerting on monthly trace span ingestion.\n\nHow does alerting work?\nYou can create and manage alerting policies with the Google Cloud Console, the Cloud Monitoring API, and Cloud SDK.\n\nEach alerting policy specifies the following:\n\nConditions that identify when a resource or a group of resources is in a state that requires you to take action. The conditions for an alerting policy are continuously monitored. You cannot configure the conditions to be monitored only for certain time periods.\n\nNotifications that are sent through email, SMS, or other channels to let your support team know when the conditions have been met. Configuring notifications is optional. For information on the available notification channels, see Notification options.\n\nDocumentation that can be included in some types of notifications to help your support team resolve the issue. Configuring documentation is optional.\n\nWhen the conditions of an alerting policy are met, Cloud Monitoring creates and displays an incident in the Google Cloud Console. If you set up notifications, Cloud Monitoring also sends notifications to people or third-party notification services. Responders can acknowledge receipt of the notification, but the incident remains open until the conditions that triggered the incident are no longer true.\n\nFor information and viewing and managing incidents by using the Google Cloud Console, see Incidents and events."
+>       "content": "Introduction to alerting\nAlerting gives timely awareness to problems in your cloud applications so you can resolve the problems quickly.\n\nTo create an alerting policy, you must describe the circumstances under which you want to be alerted and how you want to be notified. This page provides an overview of alerting policies and the concepts behind them.\n\nFor a practical introduction to alerting, try one of these quickstarts:\n\nQuickstart for GCP\nQuickstart for AWS\nFor an alerting policy that monitors usage and alerts you when you approach the threshold for billing, see Alerting on monthly log ingestion and Alerting on monthly trace span ingestion.\n\nHow does alerting work?\nYou can create and manage alerting policies with the Google Cloud Console, the Cloud Monitoring API, and Cloud SDK.\n\nEach alerting policy specifies the following:\n\nConditions that identify when a resource or a group of resources is in a state that requires you to take action. The conditions for an alerting policy are continuously monitored. You cannot configure the conditions to be monitored only for certain time periods.\n\nNotifications that are sent through email, SMS, or other channels to let your support team know when the conditions have been met. Configuring notifications is optional. For information on the available notification channels, see Notification options.\n\nDocumentation that can be included in some types of notifications to help your support team resolve the issue. Configuring documentation is optional.\n\nWhen the conditions of an alerting policy are met, Cloud Monitoring creates and displays an incident in the Google Cloud Console. If you set up notifications, Cloud Monitoring also sends notifications to people or third-party notification services. Responders can acknowledge receipt of the notification, but the incident remains open until the conditions that triggered the incident are no longer true.\n\nFor information and viewing and managing incidents by using the Google Cloud Console, see Incidents and events.",
+>       "mimeType": "text/markdown"
 >     },
 >     "enabled": true,
 >     "notificationChannels": [
@@ -46,34 +84,26 @@
 >     "userLabels": {
 >       "cnrm-test": "true",
 >       "managed-by-cnrm": "true"
->     }
->   },
->   "name": "projects/${projectId}"
-> }
-> 
-> OK
-290c338,339
-<       "displayName": "Very high CPU usage"
----
->       "displayName": "Very high CPU usage",
->       "name": "projects/${projectId}/alertPolicies/${alertPolicyID}/conditions/${conditionID}"
-292a342,345
->   "creationRecord": {
->     "mutateTime": "2024-04-01T12:34:56.123456Z",
->     "mutatedBy": "user@example.com"
->   },
-295,296c348
+299,303d314
+<   ],
+<   "displayName": "Test Alert Policy",
+<   "documentation": {
 <     "content": "Introduction to alerting\nAlerting gives timely awareness to problems in your cloud applications so you can resolve the problems quickly.\n\nTo create an alerting policy, you must describe the circumstances under which you want to be alerted and how you want to be notified. This page provides an overview of alerting policies and the concepts behind them.\n\nFor a practical introduction to alerting, try one of these quickstarts:\n\nQuickstart for GCP\nQuickstart for AWS\nFor an alerting policy that monitors usage and alerts you when you approach the threshold for billing, see Alerting on monthly log ingestion and Alerting on monthly trace span ingestion.\n\nHow does alerting work?\nYou can create and manage alerting policies with the Google Cloud Console, the Cloud Monitoring API, and Cloud SDK.\n\nEach alerting policy specifies the following:\n\nConditions that identify when a resource or a group of resources is in a state that requires you to take action. The conditions for an alerting policy are continuously monitored. You cannot configure the conditions to be monitored only for certain time periods.\n\nNotifications that are sent through email, SMS, or other channels to let your support team know when the conditions have been met. Configuring notifications is optional. For information on the available notification channels, see Notification options.\n\nDocumentation that can be included in some types of notifications to help your support team resolve the issue. Configuring documentation is optional.\n\nWhen the conditions of an alerting policy are met, Cloud Monitoring creates and displays an incident in the Google Cloud Console. If you set up notifications, Cloud Monitoring also sends notifications to people or third-party notification services. Responders can acknowledge receipt of the notification, but the incident remains open until the conditions that triggered the incident are no longer true.\n\nFor information and viewing and managing incidents by using the Google Cloud Console, see Incidents and events.",
 <     "mimeType": "text/markdown"
+305,314c316
+<   "enabled": true,
+<   "notificationChannels": [
+<     "projects/${projectId}/notificationChannels/${notificationChannelID}",
+<     "projects/${projectId}/notificationChannels/${notificationChannelID}"
+<   ],
+<   "severity": "WARNING",
+<   "userLabels": {
+<     "cnrm-test": "true",
+<     "managed-by-cnrm": "true"
+<   }
 ---
->     "content": "Introduction to alerting\nAlerting gives timely awareness to problems in your cloud applications so you can resolve the problems quickly.\n\nTo create an alerting policy, you must describe the circumstances under which you want to be alerted and how you want to be notified. This page provides an overview of alerting policies and the concepts behind them.\n\nFor a practical introduction to alerting, try one of these quickstarts:\n\nQuickstart for GCP\nQuickstart for AWS\nFor an alerting policy that monitors usage and alerts you when you approach the threshold for billing, see Alerting on monthly log ingestion and Alerting on monthly trace span ingestion.\n\nHow does alerting work?\nYou can create and manage alerting policies with the Google Cloud Console, the Cloud Monitoring API, and Cloud SDK.\n\nEach alerting policy specifies the following:\n\nConditions that identify when a resource or a group of resources is in a state that requires you to take action. The conditions for an alerting policy are continuously monitored. You cannot configure the conditions to be monitored only for certain time periods.\n\nNotifications that are sent through email, SMS, or other channels to let your support team know when the conditions have been met. Configuring notifications is optional. For information on the available notification channels, see Notification options.\n\nDocumentation that can be included in some types of notifications to help your support team resolve the issue. Configuring documentation is optional.\n\nWhen the conditions of an alerting policy are met, Cloud Monitoring creates and displays an incident in the Google Cloud Console. If you set up notifications, Cloud Monitoring also sends notifications to people or third-party notification services. Responders can acknowledge receipt of the notification, but the incident remains open until the conditions that triggered the incident are no longer true.\n\nFor information and viewing and managing incidents by using the Google Cloud Console, see Incidents and events."
-298a351,355
->   "mutationRecord": {
->     "mutateTime": "2024-04-01T12:34:56.123456Z",
->     "mutatedBy": "user@example.com"
->   },
->   "name": "projects/${projectId}/alertPolicies/${alertPolicyID}",
-310,318c367,375
+>   "name": "projects/${projectId}"
+317,325c319
 < 200 OK
 < Content-Type: application/json; charset=UTF-8
 < Server: ESF
@@ -84,28 +114,66 @@
 < X-Frame-Options: SAMEORIGIN
 < X-Xss-Protection: 0
 ---
-> ---
-> 
+> OK
+390,391c384,389
+< GET https://monitoring.googleapis.com/v3/projects/${projectId}/alertPolicies/${alertPolicyID}?alt=json
+< Content-Type: application/json
+---
+> # Phase: UPDATE
 > GRPC /google.monitoring.v3.AlertPolicyService/GetAlertPolicy
 > 
 > {
 >   "name": "projects/${projectId}/alertPolicies/${alertPolicyID}"
 > }
-> 
-> OK
-355,356c412
-<     "content": "Introduction to alerting\nAlerting gives timely awareness to problems in your cloud applications so you can resolve the problems quickly.\n\nTo create an alerting policy, you must describe the circumstances under which you want to be alerted and how you want to be notified. This page provides an overview of alerting policies and the concepts behind them.\n\nFor a practical introduction to alerting, try one of these quickstarts:\n\nQuickstart for GCP\nQuickstart for AWS\nFor an alerting policy that monitors usage and alerts you when you approach the threshold for billing, see Alerting on monthly log ingestion and Alerting on monthly trace span ingestion.\n\nHow does alerting work?\nYou can create and manage alerting policies with the Google Cloud Console, the Cloud Monitoring API, and Cloud SDK.\n\nEach alerting policy specifies the following:\n\nConditions that identify when a resource or a group of resources is in a state that requires you to take action. The conditions for an alerting policy are continuously monitored. You cannot configure the conditions to be monitored only for certain time periods.\n\nNotifications that are sent through email, SMS, or other channels to let your support team know when the conditions have been met. Configuring notifications is optional. For information on the available notification channels, see Notification options.\n\nDocumentation that can be included in some types of notifications to help your support team resolve the issue. Configuring documentation is optional.\n\nWhen the conditions of an alerting policy are met, Cloud Monitoring creates and displays an incident in the Google Cloud Console. If you set up notifications, Cloud Monitoring also sends notifications to people or third-party notification services. Responders can acknowledge receipt of the notification, but the incident remains open until the conditions that triggered the incident are no longer true.\n\nFor information and viewing and managing incidents by using the Google Cloud Console, see Incidents and events.",
-<     "mimeType": "text/markdown"
+393,401c391
+< 200 OK
+< Content-Type: application/json; charset=UTF-8
+< Server: ESF
+< Vary: Origin
+< Vary: X-Origin
+< Vary: Referer
+< X-Content-Type-Options: nosniff
+< X-Frame-Options: SAMEORIGIN
+< X-Xss-Protection: 0
 ---
->     "content": "Introduction to alerting\nAlerting gives timely awareness to problems in your cloud applications so you can resolve the problems quickly.\n\nTo create an alerting policy, you must describe the circumstances under which you want to be alerted and how you want to be notified. This page provides an overview of alerting policies and the concepts behind them.\n\nFor a practical introduction to alerting, try one of these quickstarts:\n\nQuickstart for GCP\nQuickstart for AWS\nFor an alerting policy that monitors usage and alerts you when you approach the threshold for billing, see Alerting on monthly log ingestion and Alerting on monthly trace span ingestion.\n\nHow does alerting work?\nYou can create and manage alerting policies with the Google Cloud Console, the Cloud Monitoring API, and Cloud SDK.\n\nEach alerting policy specifies the following:\n\nConditions that identify when a resource or a group of resources is in a state that requires you to take action. The conditions for an alerting policy are continuously monitored. You cannot configure the conditions to be monitored only for certain time periods.\n\nNotifications that are sent through email, SMS, or other channels to let your support team know when the conditions have been met. Configuring notifications is optional. For information on the available notification channels, see Notification options.\n\nDocumentation that can be included in some types of notifications to help your support team resolve the issue. Configuring documentation is optional.\n\nWhen the conditions of an alerting policy are met, Cloud Monitoring creates and displays an incident in the Google Cloud Console. If you set up notifications, Cloud Monitoring also sends notifications to people or third-party notification services. Responders can acknowledge receipt of the notification, but the incident remains open until the conditions that triggered the incident are no longer true.\n\nFor information and viewing and managing incidents by using the Google Cloud Console, see Incidents and events."
-377,378c433,481
-< GET https://monitoring.googleapis.com/v3/projects/${projectId}/alertPolicies/${alertPolicyID}?alt=json
+> OK
+466,468c456
+< # Phase: UPDATE
+< PATCH https://monitoring.googleapis.com/v3/projects/${projectId}/alertPolicies/${alertPolicyID}?alt=json&updateMask=displayName%2Ccombiner%2Cenabled%2Cconditions%2CnotificationChannels%2CalertStrategy%2Cdocumentation%2Cseverity
 < Content-Type: application/json
 ---
 > GRPC /google.monitoring.v3.AlertPolicyService/UpdateAlertPolicy
-> 
-> {
+471,491c459,488
+<   "alertStrategy": {
+<     "autoClose": "3600s",
+<     "notificationPrompts": [
+<       "OPENED",
+<       "CLOSED"
+<     ]
+<   },
+<   "combiner": "OR",
+<   "conditions": [
+<     {
+<       "conditionThreshold": {
+<         "aggregations": [
+<           {
+<             "alignmentPeriod": "60s",
+<             "crossSeriesReducer": "REDUCE_MEAN",
+<             "groupByFields": [
+<               "project",
+<               "resource.label.instance_id",
+<               "resource.label.zone"
+<             ],
+<             "perSeriesAligner": "ALIGN_MAX"
+---
 >   "alertPolicy": {
+>     "alertStrategy": {
+>       "autoClose": "3600s",
+>       "notificationPrompts": [
+>         "OPENED",
+>         "CLOSED"
+>       ]
+>     },
 >     "combiner": "OR",
 >     "conditions": [
 >       {
@@ -128,14 +196,27 @@
 >           "thresholdValue": 0.1,
 >           "trigger": {
 >             "count": 3
->           }
+493,503c490,508
+<         ],
+<         "comparison": "COMPARISON_LT",
+<         "duration": "900s",
+<         "filter": "metric.type=\"compute.googleapis.com/instance/cpu/utilization\" AND resource.type=\"gce_instance\"",
+<         "thresholdValue": 0.1,
+<         "trigger": {
+<           "count": 3
+<         }
+<       },
+<       "displayName": "Very low CPU usage",
+<       "name": "projects/${projectId}/alertPolicies/${alertPolicyID}/conditions/${conditionID}"
+---
 >         },
 >         "displayName": "Very low CPU usage"
 >       }
 >     ],
 >     "displayName": "Updated Test Alert Policy",
 >     "documentation": {
->       "content": "“Just the place for a Snark!” the Bellman cried,\nAs he monitored his resources with care;\nSupporting each metric on the top of the tide\nBy a finger entwined in his hair.\n\n“Just the place for a Snark! I have measured it twice:\nThat alone should discourage the crew.\nJust the place for a Snark! I have measured it thrice:\nWhat I measure three times is true.”"
+>       "content": "“Just the place for a Snark!” the Bellman cried,\nAs he monitored his resources with care;\nSupporting each metric on the top of the tide\nBy a finger entwined in his hair.\n\n“Just the place for a Snark! I have measured it twice:\nThat alone should discourage the crew.\nJust the place for a Snark! I have measured it thrice:\nWhat I measure three times is true.”",
+>       "mimeType": "text/markdown"
 >     },
 >     "enabled": false,
 >     "name": "projects/${projectId}/alertPolicies/${alertPolicyID}",
@@ -147,11 +228,26 @@
 >     "userLabels": {
 >       "cnrm-test": "true",
 >       "managed-by-cnrm": "true"
->     }
->   },
->   "updateMask": "combiner,conditions,displayName,documentation,enabled,notificationChannels,severity"
-> }
-380,388c483
+505,509d509
+<   ],
+<   "displayName": "Updated Test Alert Policy",
+<   "documentation": {
+<     "content": "“Just the place for a Snark!” the Bellman cried,\nAs he monitored his resources with care;\nSupporting each metric on the top of the tide\nBy a finger entwined in his hair.\n\n“Just the place for a Snark! I have measured it twice:\nThat alone should discourage the crew.\nJust the place for a Snark! I have measured it thrice:\nWhat I measure three times is true.”",
+<     "mimeType": "text/markdown"
+511,520c511
+<   "enabled": false,
+<   "notificationChannels": [
+<     "projects/${projectId}/notificationChannels/${notificationChannelID}",
+<     "projects/${projectId}/notificationChannels/${notificationChannelID}"
+<   ],
+<   "severity": "ERROR",
+<   "userLabels": {
+<     "cnrm-test": "true",
+<     "managed-by-cnrm": "true"
+<   }
+---
+>   "updateMask": "alertStrategy,combiner,conditions,displayName,documentation,enabled,notificationChannels,severity"
+523,531c514
 < 200 OK
 < Content-Type: application/json; charset=UTF-8
 < Server: ESF
@@ -163,116 +259,12 @@
 < X-Xss-Protection: 0
 ---
 > OK
-391c486
-<   "combiner": "AND_WITH_MATCHING_RESOURCE",
----
->   "combiner": "OR",
-407c502
-<         "comparison": "COMPARISON_GT",
----
->         "comparison": "COMPARISON_LT",
-410c505
-<         "thresholdValue": 0.9,
----
->         "thresholdValue": 0.1,
-412c507
-<           "count": 1
----
->           "count": 3
-415,416c510
-<       "displayName": "Very high CPU usage",
-<       "name": "projects/${projectId}/alertPolicies/${alertPolicyID}/conditions/${conditionID}"
----
->       "displayName": "Very low CPU usage"
-423c517
-<   "displayName": "Test Alert Policy",
----
->   "displayName": "Updated Test Alert Policy",
-425,426c519
-<     "content": "Introduction to alerting\nAlerting gives timely awareness to problems in your cloud applications so you can resolve the problems quickly.\n\nTo create an alerting policy, you must describe the circumstances under which you want to be alerted and how you want to be notified. This page provides an overview of alerting policies and the concepts behind them.\n\nFor a practical introduction to alerting, try one of these quickstarts:\n\nQuickstart for GCP\nQuickstart for AWS\nFor an alerting policy that monitors usage and alerts you when you approach the threshold for billing, see Alerting on monthly log ingestion and Alerting on monthly trace span ingestion.\n\nHow does alerting work?\nYou can create and manage alerting policies with the Google Cloud Console, the Cloud Monitoring API, and Cloud SDK.\n\nEach alerting policy specifies the following:\n\nConditions that identify when a resource or a group of resources is in a state that requires you to take action. The conditions for an alerting policy are continuously monitored. You cannot configure the conditions to be monitored only for certain time periods.\n\nNotifications that are sent through email, SMS, or other channels to let your support team know when the conditions have been met. Configuring notifications is optional. For information on the available notification channels, see Notification options.\n\nDocumentation that can be included in some types of notifications to help your support team resolve the issue. Configuring documentation is optional.\n\nWhen the conditions of an alerting policy are met, Cloud Monitoring creates and displays an incident in the Google Cloud Console. If you set up notifications, Cloud Monitoring also sends notifications to people or third-party notification services. Responders can acknowledge receipt of the notification, but the incident remains open until the conditions that triggered the incident are no longer true.\n\nFor information and viewing and managing incidents by using the Google Cloud Console, see Incidents and events.",
-<     "mimeType": "text/markdown"
----
->     "content": "“Just the place for a Snark!” the Bellman cried,\nAs he monitored his resources with care;\nSupporting each metric on the top of the tide\nBy a finger entwined in his hair.\n\n“Just the place for a Snark! I have measured it twice:\nThat alone should discourage the crew.\nJust the place for a Snark! I have measured it thrice:\nWhat I measure three times is true.”"
-428c521
-<   "enabled": true,
----
->   "enabled": false,
-438c531
-<   "severity": "WARNING",
----
->   "severity": "ERROR",
-447,448c540,546
-< PATCH https://monitoring.googleapis.com/v3/projects/${projectId}/alertPolicies/${alertPolicyID}?alt=json&updateMask=displayName%2Ccombiner%2Cenabled%2Cconditions%2CnotificationChannels%2Cdocumentation%2Cseverity
-< Content-Type: application/json
----
-> GRPC /google.monitoring.v3.AlertPolicyService/GetAlertPolicy
-> 
-> {
->   "name": "projects/${projectId}/alertPolicies/${alertPolicyID}"
-> }
-> 
-> OK
-475,476c573
-<       "displayName": "Very low CPU usage",
-<       "name": "projects/${projectId}/alertPolicies/${alertPolicyID}/conditions/${conditionID}"
----
->       "displayName": "Very low CPU usage"
-478a576,579
->   "creationRecord": {
->     "mutateTime": "2024-04-01T12:34:56.123456Z",
->     "mutatedBy": "user@example.com"
->   },
-481,482c582
-<     "content": "“Just the place for a Snark!” the Bellman cried,\nAs he monitored his resources with care;\nSupporting each metric on the top of the tide\nBy a finger entwined in his hair.\n\n“Just the place for a Snark! I have measured it twice:\nThat alone should discourage the crew.\nJust the place for a Snark! I have measured it thrice:\nWhat I measure three times is true.”",
-<     "mimeType": "text/markdown"
----
->     "content": "“Just the place for a Snark!” the Bellman cried,\nAs he monitored his resources with care;\nSupporting each metric on the top of the tide\nBy a finger entwined in his hair.\n\n“Just the place for a Snark! I have measured it twice:\nThat alone should discourage the crew.\nJust the place for a Snark! I have measured it thrice:\nWhat I measure three times is true.”"
-484a585,589
->   "mutationRecord": {
->     "mutateTime": "2024-04-01T12:34:56.123456Z",
->     "mutatedBy": "user@example.com"
->   },
->   "name": "projects/${projectId}/alertPolicies/${alertPolicyID}",
-496,504c601,609
-< 200 OK
-< Content-Type: application/json; charset=UTF-8
-< Server: ESF
-< Vary: Origin
-< Vary: X-Origin
-< Vary: Referer
-< X-Content-Type-Options: nosniff
-< X-Frame-Options: SAMEORIGIN
-< X-Xss-Protection: 0
----
-> ---
-> 
-> GRPC /google.monitoring.v3.AlertPolicyService/GetAlertPolicy
-> 
-> {
->   "name": "projects/${projectId}/alertPolicies/${alertPolicyID}"
-> }
-> 
-> OK
-531,532c636
-<       "displayName": "Very low CPU usage",
-<       "name": "projects/${projectId}/alertPolicies/${alertPolicyID}/conditions/${conditionID}"
----
->       "displayName": "Very low CPU usage"
-541,542c645
-<     "content": "“Just the place for a Snark!” the Bellman cried,\nAs he monitored his resources with care;\nSupporting each metric on the top of the tide\nBy a finger entwined in his hair.\n\n“Just the place for a Snark! I have measured it twice:\nThat alone should discourage the crew.\nJust the place for a Snark! I have measured it thrice:\nWhat I measure three times is true.”",
-<     "mimeType": "text/markdown"
----
->     "content": "“Just the place for a Snark!” the Bellman cried,\nAs he monitored his resources with care;\nSupporting each metric on the top of the tide\nBy a finger entwined in his hair.\n\n“Just the place for a Snark! I have measured it twice:\nThat alone should discourage the crew.\nJust the place for a Snark! I have measured it thrice:\nWhat I measure three times is true.”"
-563,564c666,670
+597,598c580
 < GET https://monitoring.googleapis.com/v3/projects/${projectId}/alertPolicies/${alertPolicyID}?alt=json
 < Content-Type: application/json
 ---
 > GRPC /google.monitoring.v3.AlertPolicyService/GetAlertPolicy
-> 
-> {
->   "name": "projects/${projectId}/alertPolicies/${alertPolicyID}"
-> }
-566,574c672
+600,608c582,586
 < 200 OK
 < Content-Type: application/json; charset=UTF-8
 < Server: ESF
@@ -283,18 +275,12 @@
 < X-Frame-Options: SAMEORIGIN
 < X-Xss-Protection: 0
 ---
+> {
+>   "name": "projects/${projectId}/alertPolicies/${alertPolicyID}"
+> }
+> 
 > OK
-601,602c699
-<       "displayName": "Very low CPU usage",
-<       "name": "projects/${projectId}/alertPolicies/${alertPolicyID}/conditions/${conditionID}"
----
->       "displayName": "Very low CPU usage"
-611,612c708
-<     "content": "“Just the place for a Snark!” the Bellman cried,\nAs he monitored his resources with care;\nSupporting each metric on the top of the tide\nBy a finger entwined in his hair.\n\n“Just the place for a Snark! I have measured it twice:\nThat alone should discourage the crew.\nJust the place for a Snark! I have measured it thrice:\nWhat I measure three times is true.”",
-<     "mimeType": "text/markdown"
----
->     "content": "“Just the place for a Snark!” the Bellman cried,\nAs he monitored his resources with care;\nSupporting each metric on the top of the tide\nBy a finger entwined in his hair.\n\n“Just the place for a Snark! I have measured it twice:\nThat alone should discourage the crew.\nJust the place for a Snark! I have measured it thrice:\nWhat I measure three times is true.”"
-633,634c729,733
+675,676c653,657
 < DELETE https://monitoring.googleapis.com/v3/projects/${projectId}/alertPolicies/${alertPolicyID}?alt=json
 < Content-Type: application/json
 ---
@@ -303,7 +289,7 @@
 > {
 >   "name": "projects/${projectId}/alertPolicies/${alertPolicyID}"
 > }
-636,644c735
+678,686c659
 < 200 OK
 < Content-Type: application/json; charset=UTF-8
 < Server: ESF

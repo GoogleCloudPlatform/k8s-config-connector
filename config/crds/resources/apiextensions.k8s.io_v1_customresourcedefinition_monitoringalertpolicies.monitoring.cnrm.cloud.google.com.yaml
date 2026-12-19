@@ -91,6 +91,15 @@ spec:
                           type: string
                       type: object
                     type: array
+                  notificationPrompts:
+                    description: 'Control when notifications will be sent out. For
+                      log-based alert policies, the notification prompts is always
+                      [OPENED]. For non log-based alert policies, the notification
+                      prompts can be [OPENED] or [OPENED, CLOSED]. Possible values:
+                      ["NOTIFICATION_PROMPT_UNSPECIFIED", "OPENED", "CLOSED"].'
+                    items:
+                      type: string
+                    type: array
                   notificationRateLimit:
                     description: Required for alert policies with a LogMatch condition.
                       This limit is not implemented for alert policies that are not
