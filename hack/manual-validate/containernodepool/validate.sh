@@ -27,7 +27,7 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=../lib.sh
 . "${HERE}/../lib.sh"
 
-DEFAULT_FIXTURE="${MV_REPO_ROOT}/hack/manual-validate/containernodepool/fixtures/resourcelabels"
+DEFAULT_FIXTURE="pkg/test/resourcefixture/testdata/basic/container/v1beta1/containernodepool/containernodepool-maintenancepolicy"
 FIXTURE_DIR="${FIXTURE_DIR:-${DEFAULT_FIXTURE}}"
 if [[ "${FIXTURE_DIR}" != /* ]]; then
   RECORDED_FIXTURE_DIR="${FIXTURE_DIR}"
@@ -121,6 +121,8 @@ WANT_INITIAL_COUNT="$(jq -r '.spec.initialNodeCount // empty' "${SNAP}")"
 WANT_MACHINE_TYPE="$(jq -r '.spec.nodeConfig.machineType // empty' "${SNAP}")"
 WANT_DISK_SIZE="$(jq -r '.spec.nodeConfig.diskSizeGb // empty' "${SNAP}")"
 WANT_RESOURCE_LABELS="$(jq -r '.spec.nodeConfig.resourceLabels // empty' "${SNAP}")"
+WANT_RESERVATION_TYPE="$(jq -r '.spec.nodeConfig.reservationAffinity.consumeReservationType // empty' "${SNAP}")"
+WANT_MAINTENANCE_EXCLUSION_ENABLED="$(jq -r 'if .spec.maintenancePolicy.exclusionUntilEndOfSupport.enabled != null then (.spec.maintenancePolicy.exclusionUntilEndOfSupport.enabled | tostring) else empty end' "${SNAP}")"
 
 mv_wait_http create nodepool "${POOL_URL}" 200
 
@@ -141,6 +143,12 @@ if [[ -n "${WANT_MACHINE_TYPE}" ]]; then
 fi
 if [[ -n "${WANT_DISK_SIZE}" ]]; then
   mv_expect_jq create "cloud nodeConfig.diskSizeGb matches spec" "${MV_RUN_DIR}/cloud/create-nodepool.json" '(.config.diskSizeGb | tostring)' "${WANT_DISK_SIZE}"
+fi
+if [[ -n "${WANT_RESERVATION_TYPE}" ]]; then
+  mv_expect_jq create "cloud nodeConfig.reservationAffinity matches spec" "${MV_RUN_DIR}/cloud/create-nodepool.json" '.config.reservationAffinity.consumeReservationType' "${WANT_RESERVATION_TYPE}"
+fi
+if [[ -n "${WANT_MAINTENANCE_EXCLUSION_ENABLED}" ]]; then
+  mv_expect_jq create "cloud maintenancePolicy.exclusionUntilEndOfSupport.enabled matches spec" "${MV_RUN_DIR}/cloud/create-nodepool.json" '(.maintenancePolicy.exclusionUntilEndOfSupport.enabled // false | tostring)' "${WANT_MAINTENANCE_EXCLUSION_ENABLED}"
 fi
 
 # Compare user resourceLabels while accounting for GKE server-managed goog-gke labels
@@ -187,9 +195,16 @@ if [[ -n "${UPDATE}" ]]; then
   WANT_UPDATED_MIN="$(jq -r '.spec.autoscaling.minNodeCount // empty' "${SNAP}")"
   WANT_UPDATED_MAX="$(jq -r '.spec.autoscaling.maxNodeCount // empty' "${SNAP}")"
   WANT_UPDATED_LABELS="$(jq -r '.spec.nodeConfig.resourceLabels // empty' "${SNAP}")"
+  WANT_UPDATED_MAINTENANCE_EXCLUSION_ENABLED="$(jq -r 'if .spec.maintenancePolicy.exclusionUntilEndOfSupport.enabled != null then (.spec.maintenancePolicy.exclusionUntilEndOfSupport.enabled | tostring) else empty end' "${SNAP}")"
 
   mv_wait_http update nodepool "${POOL_URL}" 200
 
+  if [[ -n "${WANT_INITIAL_COUNT}" ]]; then
+    mv_expect_jq update "cloud initialNodeCount intact after update" "${MV_RUN_DIR}/cloud/update-nodepool.json" '(.initialNodeCount | tostring)' "${WANT_INITIAL_COUNT}"
+  fi
+  if [[ -n "${WANT_RESERVATION_TYPE}" ]]; then
+    mv_expect_jq update "cloud nodeConfig.reservationAffinity intact after update" "${MV_RUN_DIR}/cloud/update-nodepool.json" '.config.reservationAffinity.consumeReservationType' "${WANT_RESERVATION_TYPE}"
+  fi
   if [[ -n "${WANT_UPDATED_MIN}" ]]; then
     mv_expect_jq update "cloud autoscaling.minNodeCount updated" "${MV_RUN_DIR}/cloud/update-nodepool.json" '(.autoscaling.minNodeCount | tostring)' "${WANT_UPDATED_MIN}"
   fi
@@ -201,6 +216,9 @@ if [[ -n "${UPDATE}" ]]; then
       v="$(jq -r --arg key "$k" '.spec.nodeConfig.resourceLabels[$key]' "${SNAP}")"
       mv_expect_jq update "cloud resourceLabel [${k}] updated to match spec" "${MV_RUN_DIR}/cloud/update-nodepool.json" ".config.resourceLabels[\"${k}\"]" "${v}"
     done < <(jq -r '.spec.nodeConfig.resourceLabels // {} | keys[]' "${SNAP}")
+  fi
+  if [[ -n "${WANT_UPDATED_MAINTENANCE_EXCLUSION_ENABLED}" ]]; then
+    mv_expect_jq update "cloud maintenancePolicy.exclusionUntilEndOfSupport.enabled updated" "${MV_RUN_DIR}/cloud/update-nodepool.json" '(.maintenancePolicy.exclusionUntilEndOfSupport.enabled // false | tostring)' "${WANT_UPDATED_MAINTENANCE_EXCLUSION_ENABLED}"
   fi
 
   # Verify updated taint if present
@@ -234,9 +252,18 @@ mv_wait_http delete nodepool-gone "${POOL_URL}" 404
 # - CreateNodePool on creation
 # - UpdateCluster (for autoscaling) and UpdateNodePool (for taints and labels) during update
 # - DeleteNodePool on deletion
+# When maintenancePolicy is updated, GKE logs CreateNodePool, UpdateNodePool, DeleteNodePool.
 if [[ -n "${UPDATE}" ]]; then
-  mv_expect_audit delete audit-nodepool "nodePools/${POOL_K8S}" \
-    "CreateNodePool,UpdateCluster,UpdateNodePool,UpdateNodePool,DeleteNodePool"
+  if [[ -n "${WANT_UPDATED_MAX}" ]]; then
+    mv_expect_audit delete audit-nodepool "nodePools/${POOL_K8S}" \
+      "CreateNodePool,UpdateCluster,UpdateNodePool,UpdateNodePool,DeleteNodePool"
+  elif [[ -n "${WANT_UPDATED_MAINTENANCE_EXCLUSION_ENABLED}" ]]; then
+    mv_expect_audit delete audit-nodepool "nodePools/${POOL_K8S}" \
+      "CreateNodePool,UpdateNodePool,DeleteNodePool"
+  else
+    mv_expect_audit delete audit-nodepool "nodePools/${POOL_K8S}" \
+      "CreateNodePool,UpdateNodePool,DeleteNodePool"
+  fi
 else
   mv_expect_audit delete audit-nodepool "nodePools/${POOL_K8S}" \
     "CreateNodePool,DeleteNodePool"
