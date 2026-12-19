@@ -66,19 +66,14 @@ func (s *managedZonesService) CreateManagedZone(ctx context.Context, req *pb.Cre
 	obj := proto.CloneOf(req.ManagedZone)
 
 	obj.CreationTime = PtrTo(time.Now().UTC().Format(time.RFC3339))
-
-	if obj.CloudLoggingConfig == nil {
-		obj.CloudLoggingConfig = &pb.ManagedZoneCloudLoggingConfig{}
-	}
-	obj.CloudLoggingConfig.Kind = PtrTo("dns#managedZoneCloudLoggingConfig")
 	obj.Id = PtrTo[uint64](uint64(time.Now().UnixNano()))
-	obj.Kind = PtrTo("dns#managedZone")
 	obj.NameServers = []string{
 		"ns-cloud-c1.googledomains.com.",
 		"ns-cloud-c2.googledomains.com.",
 		"ns-cloud-c3.googledomains.com.",
 		"ns-cloud-c4.googledomains.com.",
 	}
+	s.populateDefaults(obj)
 	if err := s.storage.Create(ctx, fqn, obj); err != nil {
 		return nil, err
 	}
@@ -125,7 +120,11 @@ func (s *managedZonesService) CreateManagedZone(ctx context.Context, req *pb.Cre
 }
 
 func (s *managedZonesService) UpdateManagedZone(ctx context.Context, req *pb.UpdateManagedZoneRequest) (*pb.Operation, error) {
-	name, err := s.parseManagedZoneName("projects/" + req.GetProject() + "/managedZones/" + req.GetManagedZone().GetName())
+	zoneName := req.GetName()
+	if zoneName == "" && req.GetManagedZone() != nil {
+		zoneName = req.GetManagedZone().GetName()
+	}
+	name, err := s.parseManagedZoneName("projects/" + req.GetProject() + "/managedZones/" + zoneName)
 	if err != nil {
 		return nil, err
 	}
@@ -149,6 +148,11 @@ func (s *managedZonesService) UpdateManagedZone(ctx context.Context, req *pb.Upd
 	updated.Id = existing.Id
 	updated.Kind = existing.Kind
 	updated.NameServers = existing.NameServers
+	if updated.NameServerSet == nil {
+		updated.NameServerSet = existing.NameServerSet
+	}
+
+	s.populateDefaults(updated)
 
 	if err := s.storage.Update(ctx, fqn, updated); err != nil {
 		return nil, err
@@ -163,14 +167,18 @@ func (s *managedZonesService) UpdateManagedZone(ctx context.Context, req *pb.Upd
 			OldValue: &existing,
 		},
 	}
-	lroPrefix := "projects/" + req.GetProject() + "/managedZones/" + req.GetManagedZone().GetName() + "/"
+	lroPrefix := "projects/" + req.GetProject() + "/managedZones/" + name.Name + "/"
 	return s.operations.StartLRO(ctx, lroPrefix, op, func() (proto.Message, error) {
 		return updated, nil
 	})
 }
 
 func (s *managedZonesService) PatchManagedZone(ctx context.Context, req *pb.PatchManagedZoneRequest) (*pb.Operation, error) {
-	name, err := s.parseManagedZoneName("projects/" + req.GetProject() + "/managedZones/" + req.GetManagedZone().GetName())
+	zoneName := req.GetName()
+	if zoneName == "" && req.GetManagedZone() != nil {
+		zoneName = req.GetManagedZone().GetName()
+	}
+	name, err := s.parseManagedZoneName("projects/" + req.GetProject() + "/managedZones/" + zoneName)
 	if err != nil {
 		return nil, err
 	}
@@ -202,6 +210,8 @@ func (s *managedZonesService) PatchManagedZone(ctx context.Context, req *pb.Patc
 		updated.CloudLoggingConfig = req.GetManagedZone().CloudLoggingConfig
 	}
 
+	s.populateDefaults(updated)
+
 	if err := s.storage.Update(ctx, fqn, updated); err != nil {
 		return nil, err
 	}
@@ -216,7 +226,7 @@ func (s *managedZonesService) PatchManagedZone(ctx context.Context, req *pb.Patc
 		},
 	}
 
-	lroPrefix := "projects/" + req.GetProject() + "/managedZones/" + req.GetManagedZone().GetName() + "/"
+	lroPrefix := "projects/" + req.GetProject() + "/managedZones/" + name.Name + "/"
 	return s.operations.StartLRO(ctx, lroPrefix, op, func() (proto.Message, error) {
 		return updated, nil
 	})
@@ -308,4 +318,23 @@ func (s *MockService) parseManagedZoneName(name string) (*managedZoneName, error
 
 func currentUser(ctx context.Context) string {
 	return "user@example.com"
+}
+
+func (s *managedZonesService) populateDefaults(obj *pb.ManagedZone) {
+	if obj == nil {
+		return
+	}
+	if obj.CloudLoggingConfig == nil {
+		obj.CloudLoggingConfig = &pb.ManagedZoneCloudLoggingConfig{}
+	}
+	obj.CloudLoggingConfig.Kind = PtrTo("dns#managedZoneCloudLoggingConfig")
+	obj.Kind = PtrTo("dns#managedZone")
+	if obj.GetVisibility() == "private" && obj.PrivateVisibilityConfig != nil {
+		if len(obj.PrivateVisibilityConfig.Networks) > 0 || len(obj.PrivateVisibilityConfig.GkeClusters) > 0 {
+			obj.PrivateVisibilityConfig.Kind = PtrTo("dns#managedZonePrivateVisibilityConfig")
+			for _, network := range obj.PrivateVisibilityConfig.Networks {
+				network.Kind = PtrTo("dns#managedZonePrivateVisibilityConfigNetwork")
+			}
+		}
+	}
 }

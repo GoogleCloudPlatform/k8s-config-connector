@@ -345,6 +345,12 @@ defined by the server`,
 					Type: schema.TypeString,
 				},
 			},
+			"name_server_set": {
+				Type:        schema.TypeString,
+				Optional:    true,
+				ForceNew:    true,
+				Description: `Optionally specifies the NameServerSet for this ManagedZone. A NameServerSet is a set of DNS name servers that all host the same ManagedZones. Most users leave this field unset.`,
+			},
 			"force_destroy": {
 				Type:        schema.TypeBool,
 				Optional:    true,
@@ -476,6 +482,12 @@ func resourceDNSManagedZoneCreate(d *schema.ResourceData, meta interface{}) erro
 		return err
 	} else if v, ok := d.GetOkExists("cloud_logging_config"); !tpgresource.IsEmptyValue(reflect.ValueOf(cloudLoggingConfigProp)) && (ok || !reflect.DeepEqual(v, cloudLoggingConfigProp)) {
 		obj["cloudLoggingConfig"] = cloudLoggingConfigProp
+	}
+	nameServerSetProp, err := expandDNSManagedZoneNameServerSet(d.Get("name_server_set"), d, config)
+	if err != nil {
+		return err
+	} else if v, ok := d.GetOkExists("name_server_set"); !tpgresource.IsEmptyValue(reflect.ValueOf(nameServerSetProp)) && (ok || !reflect.DeepEqual(v, nameServerSetProp)) {
+		obj["nameServerSet"] = nameServerSetProp
 	}
 
 	url, err := tpgresource.ReplaceVars(d, config, "{{DNSBasePath}}projects/{{project}}/managedZones")
@@ -613,6 +625,9 @@ func resourceDNSManagedZoneRead(d *schema.ResourceData, meta interface{}) error 
 	if err := d.Set("cloud_logging_config", flattenDNSManagedZoneCloudLoggingConfig(res["cloudLoggingConfig"], d, config)); err != nil {
 		return fmt.Errorf("Error reading ManagedZone: %s", err)
 	}
+	if err := d.Set("name_server_set", flattenDNSManagedZoneNameServerSet(res["nameServerSet"], d, config)); err != nil {
+		return fmt.Errorf("Error reading ManagedZone: %s", err)
+	}
 
 	return nil
 }
@@ -704,6 +719,12 @@ func resourceDNSManagedZoneUpdate(d *schema.ResourceData, meta interface{}) erro
 		return err
 	} else if v, ok := d.GetOkExists("cloud_logging_config"); !tpgresource.IsEmptyValue(reflect.ValueOf(v)) && (ok || !reflect.DeepEqual(v, cloudLoggingConfigProp)) {
 		obj["cloudLoggingConfig"] = cloudLoggingConfigProp
+	}
+	nameServerSetProp, err := expandDNSManagedZoneNameServerSet(d.Get("name_server_set"), d, config)
+	if err != nil {
+		return err
+	} else if v, ok := d.GetOkExists("name_server_set"); !tpgresource.IsEmptyValue(reflect.ValueOf(v)) && (ok || !reflect.DeepEqual(v, nameServerSetProp)) {
+		obj["nameServerSet"] = nameServerSetProp
 	}
 
 	obj, err = resourceDNSManagedZoneUpdateEncoder(d, meta, obj)
@@ -993,6 +1014,10 @@ func flattenDNSManagedZoneName(v interface{}, d *schema.ResourceData, config *tr
 }
 
 func flattenDNSManagedZoneNameServers(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenDNSManagedZoneNameServerSet(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
 	return v
 }
 
@@ -1338,6 +1363,10 @@ func expandDNSManagedZoneDnssecConfigDefaultKeySpecsKind(v interface{}, d tpgres
 }
 
 func expandDNSManagedZoneName(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandDNSManagedZoneNameServerSet(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 

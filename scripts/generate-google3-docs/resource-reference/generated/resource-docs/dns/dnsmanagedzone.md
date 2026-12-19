@@ -108,6 +108,7 @@ forwardingConfig:
   targetNameServers:
   - forwardingPath: string
     ipv4Address: string
+nameServerSet: string
 peeringConfig:
   targetNetwork:
     networkRef:
@@ -328,6 +329,16 @@ visibility: string
         <td>
             <p><code class="apitype">string</code></p>
             <p>IPv4 address of a target name server.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>nameServerSet</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Immutable. Optionally specifies the NameServerSet for this ManagedZone. A NameServerSet is a set of DNS name servers that all host the same ManagedZones. Most users leave this field unset. If you need to use this field, contact your account team. Note: This field is restricted to account-team provisioned/allowlisted accounts on real GCP, so it cannot be exercised in standard real-GCP e2e test fixtures (excepted in missingfields.txt). Field behavior is verified via direct controller fuzzer and MockGCP unit tests.</p>
         </td>
     </tr>
     <tr>

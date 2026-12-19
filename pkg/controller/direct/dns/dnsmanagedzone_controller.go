@@ -177,7 +177,16 @@ func (a *DNSManagedZoneAdapter) Update(ctx context.Context, updateOp *directbase
 		diffResults.Object = updateOp.GetUnstructured()
 		structuredreporting.ReportDiff(ctx, diffResults)
 
-		op, err := a.gcpClient.ManagedZones.Update(a.id.Project, a.id.ManagedZone, a.desired).Context(ctx).Do()
+		// The Cloud DNS Update method requires the full ManagedZone object,
+		// including server-generated fields like id, nameServers, and creationTime.
+		updateObj := *a.desired
+		if a.actual != nil {
+			updateObj.Id = a.actual.Id
+			updateObj.NameServers = a.actual.NameServers
+			updateObj.CreationTime = a.actual.CreationTime
+		}
+
+		op, err := a.gcpClient.ManagedZones.Update(a.id.Project, a.id.ManagedZone, &updateObj).Context(ctx).Do()
 		if err != nil {
 			return fmt.Errorf("updating DNSManagedZone %s: %w", a.id, err)
 		}
@@ -201,8 +210,13 @@ func compareZone(ctx context.Context, actual, desired *api.ManagedZone) (*struct
 	if err != nil {
 		return nil, err
 	}
+	maskedActual.Labels = actual.Labels
 
 	desired = common.DeepCopy(desired)
+
+	if desired.CloudLoggingConfig == nil && maskedActual.CloudLoggingConfig != nil && !maskedActual.CloudLoggingConfig.EnableLogging {
+		maskedActual.CloudLoggingConfig = nil
+	}
 
 	setDefaults := func(zone *api.ManagedZone) error {
 		if err := normalizeURLs(zone); err != nil {
@@ -220,8 +234,14 @@ func compareZone(ctx context.Context, actual, desired *api.ManagedZone) (*struct
 		}
 		if zone.PrivateVisibilityConfig != nil {
 			zone.PrivateVisibilityConfig.Kind = "dns#managedZonePrivateVisibilityConfig"
+			if len(zone.PrivateVisibilityConfig.GkeClusters) == 0 {
+				zone.PrivateVisibilityConfig.GkeClusters = nil
+			}
 			for i := range zone.PrivateVisibilityConfig.GkeClusters {
 				zone.PrivateVisibilityConfig.GkeClusters[i].Kind = "dns#managedZonePrivateVisibilityConfigGKECluster"
+			}
+			if len(zone.PrivateVisibilityConfig.Networks) == 0 {
+				zone.PrivateVisibilityConfig.Networks = nil
 			}
 			for i := range zone.PrivateVisibilityConfig.Networks {
 				zone.PrivateVisibilityConfig.Networks[i].Kind = "dns#managedZonePrivateVisibilityConfigNetwork"
