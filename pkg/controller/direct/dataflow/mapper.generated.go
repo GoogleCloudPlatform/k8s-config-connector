@@ -59,7 +59,7 @@ func DataflowFlexTemplateJobSpec_FromProto(mapCtx *direct.MapContext, in *pb.Fle
 	}
 	out.IPConfiguration = direct.Enum_FromProto(mapCtx, in.GetIpConfiguration())
 	// MISSING: WorkerRegion
-	// MISSING: WorkerZone
+	out.WorkerZone = direct.LazyPtr(in.GetWorkerZone())
 	out.EnableStreamingEngine = direct.LazyPtr(in.GetEnableStreamingEngine())
 	// MISSING: FlexrsGoal
 	out.StagingLocation = direct.LazyPtr(in.GetStagingLocation())
@@ -99,7 +99,7 @@ func DataflowFlexTemplateJobSpec_ToProto(mapCtx *direct.MapContext, in *krm.Data
 	}
 	out.IpConfiguration = direct.Enum_ToProto[pb.WorkerIPAddressConfiguration](mapCtx, in.IPConfiguration)
 	// MISSING: WorkerRegion
-	// MISSING: WorkerZone
+	out.WorkerZone = direct.ValueOf(in.WorkerZone)
 	out.EnableStreamingEngine = direct.ValueOf(in.EnableStreamingEngine)
 	// MISSING: FlexrsGoal
 	out.StagingLocation = direct.ValueOf(in.StagingLocation)
