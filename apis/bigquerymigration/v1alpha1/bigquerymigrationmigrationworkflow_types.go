@@ -14,15 +14,13 @@
 
 // API sources for BigQueryMigrationMigrationWorkflow, recorded by generate-types:
 // +kcc:source:proto=https://github.com/googleapis/googleapis/blob/1765b559c42386788ff0c6412491277b4791107a/google/cloud/bigquery/migration/v2/migration_entities.proto
-// +kcc:guess=source-link reason=verify-service-docs-link
-// +kcc:source:service-docs=
-// +kcc:guess=source-link reason=verify-resource-docs-link
-// +kcc:source:resource-docs=
+// +kcc:source:service-docs=https://cloud.google.com/bigquery/docs/reference/migration/rest
+// +kcc:source:resource-docs=https://cloud.google.com/bigquery/docs/reference/migration/rest/v2/projects.locations.workflows
 
 package v1alpha1
 
 import (
-	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
+	parent "github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/parent"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -33,11 +31,7 @@ var BigQueryMigrationMigrationWorkflowGVK = GroupVersion.WithKind("BigQueryMigra
 // +kcc:spec:proto=google.cloud.bigquery.migration.v2.MigrationWorkflow
 // +kcc:required-from-proto
 type BigQueryMigrationMigrationWorkflowSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
-
-	// The location of this resource.
-	Location *string `json:"location"`
+	*parent.ProjectAndLocationRef `json:",inline"`
 
 	// The BigQueryMigrationMigrationWorkflow name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
@@ -51,14 +45,6 @@ type BigQueryMigrationMigrationWorkflowSpec struct {
 	//  in a workflow.
 	// +kcc:proto:field=google.cloud.bigquery.migration.v2.MigrationWorkflow.tasks
 	Tasks map[string]MigrationTask `json:"tasks,omitempty"`
-
-	// Time when the workflow was created.
-	// +kcc:proto:field=google.cloud.bigquery.migration.v2.MigrationWorkflow.create_time
-	CreateTime *string `json:"createTime,omitempty"`
-
-	// Time when the workflow was last updated.
-	// +kcc:proto:field=google.cloud.bigquery.migration.v2.MigrationWorkflow.last_update_time
-	LastUpdateTime *string `json:"lastUpdateTime,omitempty"`
 }
 
 // BigQueryMigrationMigrationWorkflowStatus defines the config connector machine state of BigQueryMigrationMigrationWorkflow
@@ -83,6 +69,14 @@ type BigQueryMigrationMigrationWorkflowObservedState struct {
 	// Output only. That status of the workflow.
 	// +kcc:proto:field=google.cloud.bigquery.migration.v2.MigrationWorkflow.state
 	State *string `json:"state,omitempty"`
+
+	// Time when the workflow was created.
+	// +kcc:proto:field=google.cloud.bigquery.migration.v2.MigrationWorkflow.create_time
+	CreateTime *string `json:"createTime,omitempty"`
+
+	// Time when the workflow was last updated.
+	// +kcc:proto:field=google.cloud.bigquery.migration.v2.MigrationWorkflow.last_update_time
+	LastUpdateTime *string `json:"lastUpdateTime,omitempty"`
 }
 
 // +genclient

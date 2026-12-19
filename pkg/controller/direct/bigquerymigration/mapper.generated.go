@@ -87,6 +87,8 @@ func BigQueryMigrationMigrationWorkflowObservedState_FromProto(mapCtx *direct.Ma
 	out := &krm.BigQueryMigrationMigrationWorkflowObservedState{}
 	// MISSING: Name
 	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.LastUpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetLastUpdateTime())
 	return out
 }
 func BigQueryMigrationMigrationWorkflowObservedState_ToProto(mapCtx *direct.MapContext, in *krm.BigQueryMigrationMigrationWorkflowObservedState) *pb.MigrationWorkflow {
@@ -96,6 +98,8 @@ func BigQueryMigrationMigrationWorkflowObservedState_ToProto(mapCtx *direct.MapC
 	out := &pb.MigrationWorkflow{}
 	// MISSING: Name
 	out.State = direct.Enum_ToProto[pb.MigrationWorkflow_State](mapCtx, in.State)
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.LastUpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.LastUpdateTime)
 	return out
 }
 func BigQueryMigrationMigrationWorkflowSpec_FromProto(mapCtx *direct.MapContext, in *pb.MigrationWorkflow) *krm.BigQueryMigrationMigrationWorkflowSpec {
@@ -113,8 +117,6 @@ func BigQueryMigrationMigrationWorkflowSpec_FromProto(mapCtx *direct.MapContext,
 			}
 		}
 	}
-	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
-	out.LastUpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetLastUpdateTime())
 	return out
 }
 func BigQueryMigrationMigrationWorkflowSpec_ToProto(mapCtx *direct.MapContext, in *krm.BigQueryMigrationMigrationWorkflowSpec) *pb.MigrationWorkflow {
@@ -130,8 +132,6 @@ func BigQueryMigrationMigrationWorkflowSpec_ToProto(mapCtx *direct.MapContext, i
 			out.Tasks[k] = MigrationTask_ToProto(mapCtx, &v)
 		}
 	}
-	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
-	out.LastUpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.LastUpdateTime)
 	return out
 }
 func Db2Dialect_FromProto(mapCtx *direct.MapContext, in *pb.DB2Dialect) *krm.Db2Dialect {
