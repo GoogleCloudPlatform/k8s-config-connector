@@ -76,6 +76,14 @@ func (s *lustreServer) CreateInstance(ctx context.Context, req *pb.CreateInstanc
 
 	fqn := fmt.Sprintf("%s/instances/%s", parent.String(), instanceID)
 
+	if req.GetInstance().GetTargetVersion() != "" {
+		return nil, status.Errorf(codes.InvalidArgument, "target_version cannot be specified during instance creation; new instances are automatically provisioned with the latest release")
+	}
+
+	if err := validateAccessRulesOptions(req.GetInstance().GetAccessRulesOptions()); err != nil {
+		return nil, err
+	}
+
 	now := time.Now()
 
 	obj := proto.Clone(req.GetInstance()).(*pb.Instance)
@@ -91,8 +99,15 @@ func (s *lustreServer) CreateInstance(ctx context.Context, req *pb.CreateInstanc
 	}
 	obj.MountPoint = fmt.Sprintf("%s@tcp:/%s", ip, obj.GetFilesystem())
 
-	if obj.GetPerUnitStorageThroughput() == 0 {
+	// Default throughput only applies when not using the Dynamic tier.
+	if obj.GetPerUnitStorageThroughput() == 0 && obj.GetDynamicTierOptions().GetMode() != pb.DynamicTierOptions_DEFAULT_CACHE {
 		obj.PerUnitStorageThroughput = 1000
+	}
+
+	// Simulate an instance with an available upgrade for targetVersion testing.
+	if strings.Contains(instanceID, "targetversion") {
+		obj.EffectiveVersion = proto.String("Lustre_20261101.01_p00")
+		obj.AvailableVersion = proto.String("Lustre_20261201.01_p00")
 	}
 
 	if err := s.storage.Create(ctx, fqn, obj); err != nil {
@@ -134,6 +149,20 @@ func (s *lustreServer) UpdateInstance(ctx context.Context, req *pb.UpdateInstanc
 		return nil, status.Errorf(codes.InvalidArgument, "update_mask must be provided")
 	}
 
+	var hasTargetVersion, hasCapacityOrMaintenance bool
+	for _, path := range paths {
+		switch path {
+		case "target_version", "targetVersion":
+			hasTargetVersion = true
+		case "capacity_gib", "capacityGib", "maintenance_policy", "maintenancePolicy":
+			hasCapacityOrMaintenance = true
+		}
+	}
+	if hasTargetVersion && hasCapacityOrMaintenance {
+		return nil, status.Errorf(codes.InvalidArgument, "updating capacity or maintenance policy along with target version is not supported")
+	}
+
+	now := time.Now()
 	for _, path := range paths {
 		switch path {
 		case "description":
@@ -142,12 +171,54 @@ func (s *lustreServer) UpdateInstance(ctx context.Context, req *pb.UpdateInstanc
 			obj.Labels = req.GetInstance().GetLabels()
 		case "capacity_gib", "capacityGib":
 			obj.CapacityGib = req.GetInstance().GetCapacityGib()
+		case "per_unit_storage_throughput", "perUnitStorageThroughput":
+			obj.PerUnitStorageThroughput = req.GetInstance().GetPerUnitStorageThroughput()
+		case "placement_policy", "placementPolicy":
+			obj.PlacementPolicy = req.GetInstance().GetPlacementPolicy()
+		case "access_rules_options", "accessRulesOptions":
+			if err := validateAccessRulesOptions(req.GetInstance().GetAccessRulesOptions()); err != nil {
+				return nil, err
+			}
+			if opts := req.GetInstance().GetAccessRulesOptions(); opts != nil {
+				obj.AccessRulesOptions = proto.Clone(opts).(*pb.AccessRulesOptions)
+			} else {
+				obj.AccessRulesOptions = nil
+			}
+		case "maintenance_policy", "maintenancePolicy":
+			if policy := req.GetInstance().GetMaintenancePolicy(); policy != nil {
+				obj.MaintenancePolicy = proto.Clone(policy).(*pb.MaintenancePolicy)
+			} else {
+				obj.MaintenancePolicy = nil
+			}
+		case "target_version", "targetVersion":
+			reqTarget := req.GetInstance().GetTargetVersion()
+			if reqTarget == "" {
+				return nil, status.Errorf(codes.InvalidArgument, "target_version cannot be empty")
+			}
+			resolved := reqTarget
+			if strings.EqualFold(reqTarget, "latest") {
+				if obj.GetAvailableVersion() == "" {
+					if obj.GetEffectiveVersion() != "" {
+						return nil, status.Errorf(codes.InvalidArgument, "Instance is already running the latest version %q", obj.GetEffectiveVersion())
+					}
+					return nil, status.Errorf(codes.InvalidArgument, "Version %q is not a valid update version", reqTarget)
+				}
+				resolved = obj.GetAvailableVersion()
+			}
+			if obj.GetEffectiveVersion() != "" && resolved == obj.GetEffectiveVersion() {
+				return nil, status.Errorf(codes.InvalidArgument, "Instance is already running version %q", obj.GetEffectiveVersion())
+			}
+			if obj.GetAvailableVersion() == "" || obj.GetAvailableVersion() != resolved {
+				return nil, status.Errorf(codes.InvalidArgument, "Version %q is not a valid update version", resolved)
+			}
+			obj.TargetVersion = proto.String(resolved)
+			obj.EffectiveVersion = proto.String(resolved)
+			obj.AvailableVersion = nil
 		default:
 			return nil, status.Errorf(codes.InvalidArgument, "update_mask path %q not supported by mockgcp", path)
 		}
 	}
 
-	now := time.Now()
 	obj.UpdateTime = timestamppb.New(now)
 
 	if err := s.storage.Update(ctx, fqn, obj); err != nil {
@@ -220,4 +291,15 @@ func (s *lustreServer) ListInstances(ctx context.Context, req *pb.ListInstancesR
 	}
 
 	return response, nil
+}
+
+func validateAccessRulesOptions(opts *pb.AccessRulesOptions) error {
+	if opts == nil {
+		return nil
+	}
+	if opts.GetDefaultSquashMode() == pb.AccessRulesOptions_NO_SQUASH &&
+		(opts.GetDefaultSquashUid() != 0 || opts.GetDefaultSquashGid() != 0) {
+		return status.Errorf(codes.InvalidArgument, "default_squash_uid and default_squash_gid must not be set when default_squash_mode is NO_SQUASH")
+	}
+	return nil
 }

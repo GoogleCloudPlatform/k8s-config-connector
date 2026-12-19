@@ -22,6 +22,7 @@ package lustre
 import (
 	"context"
 	"fmt"
+	"slices"
 	"strings"
 
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/lustre/v1alpha1"
@@ -190,6 +191,37 @@ func (a *InstanceAdapter) Update(ctx context.Context, updateOp *directbase.Updat
 	log := klog.FromContext(ctx)
 	log.V(2).Info("updating Instance", "name", a.id)
 
+	normalize := func(ctx context.Context, pb *lustrepb.Instance) error {
+		if pb == nil || a.actual == nil {
+			return nil
+		}
+		// GCP resolves target_version="latest" to the concrete available_version
+		// and rejects re-sending target_version once the instance is already on
+		// the latest (or requested) version. Normalize "latest" and already-active
+		// concrete target versions against actual state to prevent perpetual diffs
+		// and avoid blocking capacity/maintenancePolicy updates.
+		if strings.EqualFold(pb.GetTargetVersion(), "latest") {
+			if available := a.actual.GetAvailableVersion(); available != "" {
+				pb.TargetVersion = direct.LazyPtr(available)
+			} else if a.actual.TargetVersion != nil {
+				v := *a.actual.TargetVersion
+				pb.TargetVersion = &v
+			} else {
+				pb.TargetVersion = nil
+			}
+		} else if pb.GetTargetVersion() != "" &&
+			a.actual.GetEffectiveVersion() != "" &&
+			pb.GetTargetVersion() == a.actual.GetEffectiveVersion() {
+			if a.actual.TargetVersion != nil {
+				v := *a.actual.TargetVersion
+				pb.TargetVersion = &v
+			} else {
+				pb.TargetVersion = nil
+			}
+		}
+		return nil
+	}
+
 	resource, report, updateMask, err := common.CompareGreenfieldSpecAndLabels(
 		ctx,
 		updateOp.GetUnstructured(),
@@ -198,7 +230,7 @@ func (a *InstanceAdapter) Update(ctx context.Context, updateOp *directbase.Updat
 		"labels",
 		LustreInstanceSpec_FromProto,
 		LustreInstanceSpec_ToProto,
-		nil,
+		normalize,
 	)
 	if err != nil {
 		return err
@@ -210,6 +242,29 @@ func (a *InstanceAdapter) Update(ctx context.Context, updateOp *directbase.Updat
 		report.Object = updateOp.GetUnstructured()
 		structuredreporting.ReportDiff(ctx, report)
 		resource.Name = a.id.String()
+		// When switching defaultSquashMode to NO_SQUASH without specifying UID/GID,
+		// clear any server values merged from the previous ROOT_SQUASH state since
+		// GCP rejects non-zero defaultSquashUid/defaultSquashGid under NO_SQUASH.
+		if a.desired.Spec.AccessRulesOptions != nil &&
+			direct.ValueOf(a.desired.Spec.AccessRulesOptions.DefaultSquashMode) == lustrepb.AccessRulesOptions_NO_SQUASH.String() &&
+			resource.GetAccessRulesOptions() != nil {
+			if a.desired.Spec.AccessRulesOptions.DefaultSquashUid == nil {
+				resource.AccessRulesOptions.DefaultSquashUid = 0
+			}
+			if a.desired.Spec.AccessRulesOptions.DefaultSquashGid == nil {
+				resource.AccessRulesOptions.DefaultSquashGid = 0
+			}
+		}
+		// Keep actual target_version in unrelated PATCH payloads when target_version
+		// is not being updated (e.g. when spec.targetVersion is "latest" and already current).
+		if !slices.Contains(updateMask.GetPaths(), "target_version") {
+			if a.actual.TargetVersion != nil {
+				v := *a.actual.TargetVersion
+				resource.TargetVersion = &v
+			} else {
+				resource.TargetVersion = nil
+			}
+		}
 		req := &lustrepb.UpdateInstanceRequest{
 			UpdateMask: updateMask,
 			Instance:   resource,
