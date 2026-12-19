@@ -512,6 +512,22 @@ It is specified in the form: "projects/{projectNumber}/global/networks/{network_
 				Computed:    true,
 				Description: `The database engine major version. This is an output-only field and it's populated at the Cluster creation time. This field cannot be changed after cluster creation.`,
 			},
+			"dataplex_config": {
+				Type:        schema.TypeList,
+				Computed:    true,
+				Optional:    true,
+				Description: `Configuration for Dataplex integration. This is an optional field. If not set, Dataplex integration will be enabled by default.`,
+				MaxItems:    1,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{
+						"enabled": {
+							Type:        schema.TypeBool,
+							Required:    true,
+							Description: `Indicates whether Dataplex integration is enabled for the cluster.`,
+						},
+					},
+				},
+			},
 			"encryption_info": {
 				Type:        schema.TypeList,
 				Computed:    true,
@@ -655,6 +671,12 @@ func resourceAlloydbClusterCreate(d *schema.ResourceData, meta interface{}) erro
 		return err
 	} else if v, ok := d.GetOkExists("continuous_backup_config"); !tpgresource.IsEmptyValue(reflect.ValueOf(continuousBackupConfigProp)) && (ok || !reflect.DeepEqual(v, continuousBackupConfigProp)) {
 		obj["continuousBackupConfig"] = continuousBackupConfigProp
+	}
+	dataplexConfigProp, err := expandAlloydbClusterDataplexConfig(d.Get("dataplex_config"), d, config)
+	if err != nil {
+		return err
+	} else if v, ok := d.GetOkExists("dataplex_config"); !tpgresource.IsEmptyValue(reflect.ValueOf(dataplexConfigProp)) && (ok || !reflect.DeepEqual(v, dataplexConfigProp)) {
+		obj["dataplexConfig"] = dataplexConfigProp
 	}
 	automatedBackupPolicyProp, err := expandAlloydbClusterAutomatedBackupPolicy(d.Get("automated_backup_policy"), d, config)
 	if err != nil {
@@ -891,6 +913,9 @@ func resourceAlloydbClusterRead(d *schema.ResourceData, meta interface{}) error 
 	if err := d.Set("continuous_backup_config", flattenAlloydbClusterContinuousBackupConfig(res["continuousBackupConfig"], d, config)); err != nil {
 		return fmt.Errorf("Error reading Cluster: %s", err)
 	}
+	if err := d.Set("dataplex_config", flattenAlloydbClusterDataplexConfig(res["dataplexConfig"], d, config)); err != nil {
+		return fmt.Errorf("Error reading Cluster: %s", err)
+	}
 	if err := d.Set("automated_backup_policy", flattenAlloydbClusterAutomatedBackupPolicy(res["automatedBackupPolicy"], d, config)); err != nil {
 		return fmt.Errorf("Error reading Cluster: %s", err)
 	}
@@ -974,6 +999,12 @@ func resourceAlloydbClusterUpdate(d *schema.ResourceData, meta interface{}) erro
 	} else if v, ok := d.GetOkExists("continuous_backup_config"); !tpgresource.IsEmptyValue(reflect.ValueOf(v)) && (ok || !reflect.DeepEqual(v, continuousBackupConfigProp)) {
 		obj["continuousBackupConfig"] = continuousBackupConfigProp
 	}
+	dataplexConfigProp, err := expandAlloydbClusterDataplexConfig(d.Get("dataplex_config"), d, config)
+	if err != nil {
+		return err
+	} else if v, ok := d.GetOkExists("dataplex_config"); !tpgresource.IsEmptyValue(reflect.ValueOf(v)) && (ok || !reflect.DeepEqual(v, dataplexConfigProp)) {
+		obj["dataplexConfig"] = dataplexConfigProp
+	}
 	automatedBackupPolicyProp, err := expandAlloydbClusterAutomatedBackupPolicy(d.Get("automated_backup_policy"), d, config)
 	if err != nil {
 		return err
@@ -1039,6 +1070,10 @@ func resourceAlloydbClusterUpdate(d *schema.ResourceData, meta interface{}) erro
 
 	if d.HasChange("continuous_backup_config") {
 		updateMask = append(updateMask, "continuousBackupConfig")
+	}
+
+	if d.HasChange("dataplex_config") {
+		updateMask = append(updateMask, "dataplexConfig")
 	}
 
 	if d.HasChange("automated_backup_policy") {
@@ -1405,6 +1440,28 @@ func flattenAlloydbClusterDisplayName(v interface{}, d *schema.ResourceData, con
 
 func flattenAlloydbClusterDatabaseVersion(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
 	return v
+}
+
+func flattenAlloydbClusterDataplexConfig(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil {
+		return nil
+	}
+
+	original, ok := v.(map[string]interface{})
+	if !ok {
+		return nil
+	}
+
+	transformed := make(map[string]interface{})
+
+	if val, ok := original["enabled"]; ok {
+		transformed["enabled"] = val
+	} else {
+		// If the block exists but the field is missing, it is also the zero-value (false).
+		transformed["enabled"] = false
+	}
+
+	return []interface{}{transformed}
 }
 
 func flattenAlloydbClusterContinuousBackupConfig(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
@@ -2096,6 +2153,32 @@ func expandAlloydbClusterContinuousBackupConfigEncryptionConfig(v interface{}, d
 }
 
 func expandAlloydbClusterContinuousBackupConfigEncryptionConfigKmsKeyName(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandAlloydbClusterDataplexConfig(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	if v == nil {
+		return nil, nil
+	}
+	l := v.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil, nil
+	}
+	raw := l[0]
+	original := raw.(map[string]interface{})
+	transformed := make(map[string]interface{})
+
+	transformedEnabled, err := expandAlloydbClusterDataplexConfigEnabled(original["enabled"], d, config)
+	if err != nil {
+		return nil, err
+	} else {
+		transformed["enabled"] = transformedEnabled
+	}
+
+	return transformed, nil
+}
+
+func expandAlloydbClusterDataplexConfigEnabled(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 

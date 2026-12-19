@@ -2329,6 +2329,13 @@ func normalizeHTTPResponses(t *testing.T, normalizer mockgcpregistry.Normalizer,
 		if strings.Contains(requestURL, "ftp.googleapis.com") || strings.Contains(requestURL, "cloudfunctions.googleapis.com") {
 			removeKeysFromMap(obj, []string{"satisfiesPzi", "satisfiesPzs"})
 		}
+		if strings.Contains(requestURL, "alloydb.googleapis.com") && strings.Contains(requestURL, "/clusters/") && !strings.Contains(requestURL, "dataplexConfig") {
+			// In pre-2026 recordings, dataplexConfig was not yet supported by KCC and
+			// was omitted from the PATCH request body during cluster updates.
+			if obj["createTime"] == nil && obj["uid"] == nil {
+				delete(obj, "dataplexConfig")
+			}
+		}
 		// Deprecated: try to move these into mockgcp normalizers
 		if err := visitor.visitMap(obj, ""); err != nil {
 			t.Fatalf("error normalizing response: %v", err)

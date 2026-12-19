@@ -89,6 +89,8 @@ continuousBackupConfig:
       namespace: string
   recoveryWindowDays: integer
 databaseVersion: string
+dataplexConfig:
+  enabled: boolean
 deletionPolicy: string
 displayName: string
 encryptionConfig:
@@ -506,6 +508,26 @@ subscriptionType: string
         <td>
             <p><code class="apitype">string</code></p>
             <p>Optional. The database engine major version. This is an optional field and it is populated at the Cluster creation time. If a database version is not supplied at cluster creation time, then a default database version will be used.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>dataplexConfig</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>Optional. The Dataplex configuration for the cluster.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>dataplexConfig.enabled</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">boolean</code></p>
+            <p>Dataplex is enabled by default for resources such as clusters and instances. This flag controls the integration of AlloyDB PG resources (like databases, schemas, and tables) with Dataplex.</p>
         </td>
     </tr>
     <tr>
