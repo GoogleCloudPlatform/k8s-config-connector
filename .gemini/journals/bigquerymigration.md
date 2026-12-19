@@ -17,3 +17,14 @@
   3. Added handwritten `pkg/controller/direct/bigquerymigration/bigquerymigrationmigrationworkflow_mapper.go` defining `Literal_LiteralBytes_ToProto` to properly convert the byte slice to `*pb.Literal_LiteralBytes`.
 - **Impact**: Ensures clean compilation and deterministic generation for BigQueryMigrationMigrationWorkflow during Greenfield Step 1.
 
+### [2026-12-19] Greenfield Step 1b Judgement Queue Triage for BigQueryMigrationMigrationWorkflow
+- **Context**: Triaging `judgement_queue.yaml` entries and finalizing direct KRM types, identity, and CRD for `BigQueryMigrationMigrationWorkflow`.
+- **Findings & Actions**:
+  1. **Hierarchy / Parent**: Modeled parent as inlined `*parent.ProjectAndLocationRef` in `BigQueryMigrationMigrationWorkflowSpec`, replacing separate `ProjectRef` and `Location` fields (`location-or-parent-ref`).
+  2. **Timestamp Fields**: Moved `createTime` and `lastUpdateTime` from `Spec` to `ObservedState` (`possible-status-field-in-spec`).
+  3. **Identity**: Confirmed `CreateMigrationWorkflowRequest` has no `workflow_id` parameter; the GCP API server-generates the workflow name `projects/{project}/locations/{location}/workflows/{workflow}` (`identity-server-generated-id`). `spec.resourceID` remains optional and acquire-only.
+  4. **Documentation**: Added REST reference (`https://cloud.google.com/bigquery/docs/reference/migration/rest/v2/projects.locations.workflows`) and service docs (`https://cloud.google.com/bigquery/docs/reference/migration/rest`) links.
+  5. **Tasks Map**: Confirmed `Tasks map[string]MigrationTask` is idiomatic KRM representation (`message-map-derived`).
+  6. **Validation**: Re-ran `./apis/bigquerymigration/generate.sh`, updated `alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1`, and verified all apichecks, unit tests, and identity conformance tests pass.
+
+
