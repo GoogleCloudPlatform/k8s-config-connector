@@ -26,9 +26,11 @@ import (
 	"google.golang.org/protobuf/proto"
 
 	pb "cloud.google.com/go/datacatalog/lineage/apiv1/lineagepb"
+	configmanagementpb "cloud.google.com/go/datacatalog/lineage/configmanagement/apiv1/configmanagementpb"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/common"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/common/httpmux"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/common/operations"
+	gwconfig "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/generated/google/cloud/datacatalog/lineage/configmanagement/v1"
 	gw "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/generated/google/cloud/datacatalog/lineage/v1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockgcpregistry"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/pkg/storage"
@@ -68,11 +70,13 @@ func (s *MockService) ExpectedHosts() []string {
 
 func (s *MockService) Register(grpcServer *grpc.Server) {
 	pb.RegisterLineageServer(grpcServer, &lineageServer{MockService: s})
+	configmanagementpb.RegisterConfigManagementServiceServer(grpcServer, &configManagementServer{MockService: s})
 }
 
 func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (http.Handler, error) {
 	mux, err := httpmux.NewServeMux(ctx, conn, httpmux.Options{},
 		gw.RegisterLineageHandler,
+		gwconfig.RegisterConfigManagementServiceHandler,
 		s.operations.RegisterOperationsPath("/v1/{prefix=**}/operations/{name}"))
 	if err != nil {
 		return nil, err
