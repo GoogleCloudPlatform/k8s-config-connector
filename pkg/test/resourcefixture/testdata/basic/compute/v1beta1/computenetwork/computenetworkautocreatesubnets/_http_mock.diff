@@ -1,48 +1,49 @@
-1c1
+1,2c1
+< # Phase: CREATE
 < GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}?alt=json
 ---
 > GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}
-30c30
+31c30
 < POST https://compute.googleapis.com/compute/v1/projects/${projectId}/global/networks?alt=json
 ---
 > POST https://compute.googleapis.com/compute/v1/projects/${projectId}/global/networks
-34a35
+35a35
 >   "enableUlaInternalIpv6": false,
-36d36
+37d36
 <   "networkFirewallPolicyEnforcementOrder": "AFTER_CLASSIC_FIREWALL",
-69c69,70
+70c69,70
 < GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}?alt=json&prettyPrint=false
 ---
 > GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}
 > Content-Type: application/json
-99c100
+100c100
 < GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}?alt=json
 ---
 > GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}
-114a116
->   "enableUlaInternalIpv6": false,
-172c174
+173,174c173
+< # Phase: UPDATE
 < PATCH https://compute.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}?alt=json
 ---
 > PATCH https://compute.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}
-176d177
+178d176
 <   "networkFirewallPolicyEnforcementOrder": "AFTER_CLASSIC_FIREWALL",
-209c210,211
+180d177
+<     "bgpBestPathSelectionMode": "LEGACY",
+212c209,210
 < GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}?alt=json&prettyPrint=false
 ---
 > GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}
 > Content-Type: application/json
-239c241
+242c240
 < GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}?alt=json
 ---
 > GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}
-254a257
->   "enableUlaInternalIpv6": false,
-312c315
+315,316c313
+< # Phase: DELETE
 < DELETE https://compute.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}?alt=json
 ---
 > DELETE https://compute.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}
-342c345,346
+346c343,344
 < GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}?alt=json&prettyPrint=false
 ---
 > GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}
