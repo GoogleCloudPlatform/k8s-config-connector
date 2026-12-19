@@ -1,0 +1,11 @@
+apiVersion: apihub.cnrm.cloud.google.com/v1alpha1
+kind: APIHubStyleGuide
+metadata:
+  name: apihubstyleguide-minimal-${uniqueId}
+spec:
+  parentRef:
+    external: projects/${projectId}/locations/us-central1/plugins/standard-linter
+  linter: SPECTRAL
+  contents:
+    contents: ZXh0ZW5kczogW3NwZWN0cmFsOm9hc10KcnVsZXM6CiAgb3BlcmF0aW9uLWRlc2NyaXB0aW9uOiBlcnJvcgo=
+    mimeType: text/yaml

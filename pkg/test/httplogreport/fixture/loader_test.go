@@ -148,6 +148,7 @@ func TestData_IsNonDeletable(t *testing.T) {
 		kind string
 		want bool
 	}{
+		{kind: "APIHubStyleGuide", want: true},
 		{kind: "AdvisoryNotificationsSetting", want: true},
 		{kind: "AgentRegistrySkillEncryptionSpec", want: true},
 		{kind: "AIPlatformMetadataSchema", want: true},
