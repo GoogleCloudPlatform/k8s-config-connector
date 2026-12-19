@@ -26,6 +26,17 @@ spec:
   attributeMapping:
     google.subject: "assertion.sub"
   attributeCondition: "true"
+  extraAttributesOauth2Client:
+    issuerUri: "https://login.microsoftonline.com/9122454f-c0c1-4f39-991b-176324932492/v2.0"
+    clientId: "extra-client-id"
+    clientSecret:
+      value:
+        plainText:
+          valueFrom:
+            secretKeyRef:
+              name: secret-${uniqueId}
+              key: clientSecret
+    attributesType: "AZURE_AD_GROUPS_MAIL"
   saml:
     idpMetadataXml: "<?xml version=\"1.0\"?><md:EntityDescriptor xmlns:md=\"urn:oasis:names:tc:SAML:2.0:metadata\"\
       \ entityID=\"https://test.com\"><md:IDPSSODescriptor protocolSupportEnumeration=\"\

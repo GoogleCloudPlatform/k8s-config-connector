@@ -23,6 +23,8 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/util"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/util/pathslice"
 
+	dclunstruct "github.com/GoogleCloudPlatform/declarative-resource-client-library/unstructured"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/dcl/schema/dclschemaloader"
 	"github.com/google/go-cmp/cmp"
 	"github.com/nasa9084/go-openapi"
 )
@@ -308,6 +310,40 @@ var mutableButUnreadableFieldAnnotationTests = []struct {
 		},
 		expectedMutableButUnreadableFieldsState: map[string]interface{}{},
 	},
+}
+
+func TestGetMutableButUnreadableDCLPathsInObject_WorkforcePoolProvider(t *testing.T) {
+	loader, err := dclschemaloader.New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	s, err := loader.GetDCLSchema(dclunstruct.ServiceTypeVersion{
+		Service: "iam",
+		Type:    "WorkforcePoolProvider",
+		Version: "ga",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	expected := []string{
+		"extraAttributesOauth2Client.clientSecret.value.plainText",
+		"oidc.clientSecret.value.plainText",
+	}
+	for i := 0; i < 20; i++ {
+		paths, err := getMutableButUnreadableDCLPathsInObject([]string{}, s)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var strPaths []string
+		for _, p := range paths {
+			strPaths = append(strPaths, pathslice.ToString(p))
+		}
+		sort.Strings(strPaths)
+		sort.Strings(expected)
+		if !reflect.DeepEqual(strPaths, expected) {
+			t.Fatalf("iteration %d: unexpected paths: got %v, want %v", i, strPaths, expected)
+		}
+	}
 }
 
 func TestMutableButUnreadableFieldsAnnotationFor(t *testing.T) {

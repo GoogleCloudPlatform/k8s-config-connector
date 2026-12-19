@@ -1,0 +1,61 @@
+GET https://iam.googleapis.com/v1/locations/global/workforcePools/iamworkforcepool-${uniqueId}?alt=json
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "description": "A sample workforce pool.",
+  "displayName": "Display name",
+  "name": "locations/global/workforcePools/iamworkforcepool-${uniqueId}",
+  "parent": "organizations/${organizationID}",
+  "sessionDuration": "7200s",
+  "state": "ACTIVE"
+}
+
+---
+
+GET https://iam.googleapis.com/v1/locations/global/workforcePools/iamworkforcepool-${uniqueId}/providers/iamwfpp-${uniqueId}?alt=json
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "attributeMapping": {
+    "google.subject": "false"
+  },
+  "extraAttributesOauth2Client": {
+    "attributesType": "AZURE_AD_GROUPS_ID",
+    "clientId": "extra-client-id",
+    "clientSecret": {
+      "value": {
+        "thumbprint": "00000000-0000-0000-0000-000000000001"
+      }
+    },
+    "issuerUri": "https://login.microsoftonline.com/9122454f-c0c1-4f39-991b-176324932492/v2.0",
+    "queryParameters": {
+      "filter": "startswith(displayName, 'updated')"
+    }
+  },
+  "name": "locations/global/workforcePools/iamworkforcepool-${uniqueId}/providers/iamwfpp-${uniqueId}",
+  "oidc": {
+    "clientId": "new-client-id",
+    "clientSecret": {
+      "value": {
+        "thumbprint": "00000000-0000-0000-0000-000000000001"
+      }
+    },
+    "issuerUri": "https://login.microsoftonline.com/9122454f-c0c1-4f39-991b-176324932492/v2.0",
+    "jwksJson": "{\"keys\":[{\"kty\":\"RSA\",\"alg\":\"RS256\",\"use\":\"sig\",\"kid\":\"xH9DJH3N086Ags8JL6IQzeQh1p8\",\"n\":\"kb4gbJTXZw_YSZgWV56WlWs08NZA92CwmXl_i21SrLdik93Si50VhmmNq5NsFVVQSiZGfEIILg-R_QN1WCYl6AJM8qIBKw-LbY8cD6_Fqijuzj8zxZ7DS-xaietTU5YO6ic5y9_rufRoBbiJB0i65u6ST7j5QQcOa2yXMoV2MN473D-0SPc4FQchrIHEvbbiPvsVFqB_p1WVvoiP5zs_QRWErQh14ngxnEq1-gUOwPawR1GCQeqpPNkiY_EnlJBQaEz53lVt8ka1UiDcq9YWE78tsiJBmkRdp_Qrn8ysZhNQVtB4R11lWpdrzLzW9EuX1quVpA2j67LewesgsxQu4Q\",\"e\":\"AQAB\"}]}",
+    "webSsoConfig": {
+      "additionalScopes": [
+        "roles"
+      ],
+      "assertionClaimsBehavior": "ONLY_ID_TOKEN_CLAIMS",
+      "responseType": "ID_TOKEN"
+    }
+  },
+  "state": "ACTIVE",
+  "vendorType": "ENTRA_ID"
+}
