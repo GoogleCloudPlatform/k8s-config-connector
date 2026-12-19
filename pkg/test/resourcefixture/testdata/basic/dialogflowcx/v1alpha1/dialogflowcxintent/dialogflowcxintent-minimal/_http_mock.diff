@@ -1,0 +1,28 @@
+2c2
+< POST https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/intents?alt=json
+---
+> POST https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/intents?%24alt=json%3Benum-encoding%3Dint
+36c36,37
+< GET https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/intents/82d1e613-cbb0-469e-9e10-275f79bdbce8?alt=json
+---
+> # Phase: UPDATE
+> GET https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/intents/82d1e613-cbb0-469e-9e10-275f79bdbce8?%24alt=json%3Benum-encoding%3Dint
+61,62c62
+< # Phase: UPDATE
+< PATCH https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/intents/82d1e613-cbb0-469e-9e10-275f79bdbce8?alt=json&updateMask=description
+---
+> PATCH https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/intents/82d1e613-cbb0-469e-9e10-275f79bdbce8?%24alt=json%3Benum-encoding%3Dint&updateMask=description
+72c72
+<   "priority": 500000
+---
+>   "name": "projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/intents/82d1e613-cbb0-469e-9e10-275f79bdbce8"
+97c97,98
+< GET https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/intents/82d1e613-cbb0-469e-9e10-275f79bdbce8?alt=json
+---
+> # Phase: DELETE
+> GET https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/intents/82d1e613-cbb0-469e-9e10-275f79bdbce8?%24alt=json%3Benum-encoding%3Dint
+122,123c123
+< # Phase: DELETE
+< DELETE https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/intents/82d1e613-cbb0-469e-9e10-275f79bdbce8?alt=json
+---
+> DELETE https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/intents/82d1e613-cbb0-469e-9e10-275f79bdbce8?%24alt=json%3Benum-encoding%3Dint
