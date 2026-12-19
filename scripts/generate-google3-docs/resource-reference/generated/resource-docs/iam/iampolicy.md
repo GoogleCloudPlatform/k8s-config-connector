@@ -14,6 +14,8 @@ If you want finer-grained control over bindings, use
 or <a href="https://docs.cloud.google.com/config-connector/docs/reference/resource-docs/iam/iampolicymember">IAMPolicyMember</a>.
 If you want finer-grained control over audit configs, use
 <a href="https://docs.cloud.google.com/config-connector/docs/reference/resource-docs/iam/iamauditconfig">IAMAuditConfig</a>.
+For guidance on choosing the right IAM resource, see the
+[IAM policy user guide](https://github.com/GoogleCloudPlatform/k8s-config-connector/blob/master/docs/guides/iam-policies.md).
 
 Warning: Any existing bindings and audit configs are overwritten if not specified in the
 <code>IAMPolicy</code> resource. You can lock yourself out of your own
