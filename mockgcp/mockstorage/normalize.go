@@ -53,6 +53,9 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 	// Anywhere Cache
 	replacements.ReplacePath(".requestId", "1234")
 
+	// Intelligence Config
+	replacements.ReplacePath(".trialConfig.expireTime", "2027-01-18T10:53:48.343020225Z")
+
 }
 
 func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcpregistry.NormalizingVisitor) {

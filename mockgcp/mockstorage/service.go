@@ -28,6 +28,7 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/common"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/common/httpmux"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/common/operations"
+	controlv2pb "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/generated/google/storage/control/v2"
 	pb "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/generated/mockgcp/storage/v1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockgcpregistry"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/pkg/storage"
@@ -77,6 +78,7 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 		pb.RegisterNotificationsServerHandler,
 		pb.RegisterFoldersServerHandler,
 		pb.RegisterManagedFoldersServerHandler,
+		controlv2pb.RegisterStorageControlHandler,
 		s.operations.RegisterOperationsPath("/v1/{prefix=**}/operations/{name}"),
 	)
 	if err != nil {
@@ -85,6 +87,15 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 
 	// GCS has a different set of headers from most other APIs
 	mux.RewriteHeaders = func(ctx context.Context, response http.ResponseWriter, payload proto.Message) {
+		if payload != nil && strings.HasPrefix(string(payload.ProtoReflect().Descriptor().FullName()), "google.storage.control.") {
+			response.Header().Del("Cache-Control")
+			if code, found := httpmux.GetStatusCode(ctx); found {
+				delete(response.Header(), "Grpc-Metadata-X-Http-Code")
+				response.WriteHeader(code)
+			}
+			return
+		}
+
 		expires, found := httpmux.GetExpiresHeader(ctx)
 		if found {
 			response.Header().Set("Cache-Control", "private, max-age=0, must-revalidate, no-transform")
