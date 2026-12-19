@@ -84,7 +84,7 @@ func TestParentReconcilerSingleGet(t *testing.T) {
 	gvk := schema.GroupVersionKind{
 		Group:   "iam.cnrm.cloud.google.com",
 		Version: "v1beta1",
-		Kind:    "IAMPartialPolicy",
+		Kind:    "IAMPolicy",
 	}
 	nn := types.NamespacedName{
 		Namespace: "default",
@@ -117,7 +117,7 @@ func TestParentReconcilerSingleGet(t *testing.T) {
 		gvk:    gvk,
 		reconcilers: Reconcilers{
 			Custom: &CustomReconciler{
-				Type:       k8s.ReconcilerTypeIAMPartialPolicy,
+				Type:       k8s.ReconcilerTypeIAMPolicy,
 				Reconciler: child,
 			},
 		},
