@@ -50,10 +50,6 @@ services:
     title: Google Analytics Data API
     servicePrefix: AnalyticsData
     reason: carried over from the prefix list formerly in hack/tools/greenfield/services_acronyms.json; needs approval
-  - api: auditmanager
-    title: Audit Manager API
-    servicePrefix: AuditManager
-    reason: new API with no KCC Kinds yet
   - api: baremetalsolution
     title: Bare Metal Solution API
     servicePrefix: BareMetalSolution

@@ -94,6 +94,7 @@ BLOCKED_KINDS=(
     "ApigeeRegistryInstance"
     "AppEngineAuthorizedCertificate"
     "AppOptimizeReport"
+    "AuditManagerAuditSchedule"
     "AutoMLDataset"
     "BackupdrBackup"
     "BeyondCorpClientConnectorService"

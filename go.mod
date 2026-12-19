@@ -27,6 +27,7 @@ require (
 	cloud.google.com/go/artifactregistry v1.25.0
 	cloud.google.com/go/asset v1.27.0
 	cloud.google.com/go/assuredworkloads v1.18.0
+	cloud.google.com/go/auditmanager v1.8.0
 	cloud.google.com/go/automl v1.20.0
 	cloud.google.com/go/backupdr v1.20.0
 	cloud.google.com/go/batch v1.19.0
