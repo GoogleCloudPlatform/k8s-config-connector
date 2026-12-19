@@ -74,6 +74,12 @@ if [[ -n "${NET_K8S}" ]]; then
   EXPECTED_VPC_NAME="projects/${GCP_PROJECT_ID}/global/networks/${NET_K8S}"
 fi
 
+# Helper to convert mv_cli output to pure JSON for jq / mv_expect_jq
+mv_strip_cli_json() {
+  local src="$1" dst="$2"
+  sed -e '1{/^\$ /d;}' -e '/^exit_code: [0-9]*$/d' "${src}" >"${dst}"
+}
+
 cleanup() {
   local rc=$?
   set +e
@@ -171,13 +177,15 @@ mv_expect_jq create "state is CREATED" "${REST_FILE}" ".state" "CREATED"
 
 # gcloud CLI describe check (--region flag used by gcloud database-migration)
 mv_cli create gcloud-describe -- gcloud database-migration private-connections describe "${PC_ID}" --region="${LOCATION}" --project="${GCP_PROJECT_ID}" --format=json
-mv_expect_jq create "gcloud describe name matches expected" "${MV_RUN_DIR}/cloud/create-gcloud-describe.txt" ".name" "${EXPECTED_NAME}"
+mv_strip_cli_json "${MV_RUN_DIR}/cloud/create-gcloud-describe.txt" "${MV_RUN_DIR}/cloud/create-gcloud-describe.json"
+mv_expect_jq create "gcloud describe name matches expected" "${MV_RUN_DIR}/cloud/create-gcloud-describe.json" ".name" "${EXPECTED_NAME}"
 
 # Functional check
 if [[ "${FUNCTIONAL}" == "1" ]]; then
   mv_cli create gcloud-list -- gcloud database-migration private-connections list --region="${LOCATION}" --project="${GCP_PROJECT_ID}" --format=json
-  HAS_PC="$(jq -r --arg name "${EXPECTED_NAME}" '[.[] | select(.name==$name)] | length' "${MV_RUN_DIR}/cloud/create-gcloud-list.txt" 2>/dev/null || echo 0)"
-  mv_expect_eq create "gcloud list includes private connection" "1" "${HAS_PC}" "cloud/create-gcloud-list.txt"
+  mv_strip_cli_json "${MV_RUN_DIR}/cloud/create-gcloud-list.txt" "${MV_RUN_DIR}/cloud/create-gcloud-list.json"
+  HAS_PC="$(jq -r --arg name "${EXPECTED_NAME}" '[.[]? | select(.name==$name)] | length' "${MV_RUN_DIR}/cloud/create-gcloud-list.json" 2>/dev/null || echo 0)"
+  mv_expect_eq create "gcloud list includes private connection" "1" "${HAS_PC}" "cloud/create-gcloud-list.json"
 fi
 
 # --- Phase: update -----------------------------------------------------------
@@ -212,8 +220,9 @@ mv_wait_http delete leakcheck-pc "${PC_URL}" 404 180
 
 if [[ "${FUNCTIONAL}" == "1" ]]; then
   mv_cli delete gcloud-list -- gcloud database-migration private-connections list --region="${LOCATION}" --project="${GCP_PROJECT_ID}" --format=json
-  GONE_PC="$(jq -r --arg name "${EXPECTED_NAME}" '[.[] | select(.name==$name)] | length' "${MV_RUN_DIR}/cloud/delete-gcloud-list.txt" 2>/dev/null || echo 0)"
-  mv_expect_eq delete "gcloud list shows private connection is gone" "0" "${GONE_PC}" "cloud/delete-gcloud-list.txt"
+  mv_strip_cli_json "${MV_RUN_DIR}/cloud/delete-gcloud-list.txt" "${MV_RUN_DIR}/cloud/delete-gcloud-list.json"
+  GONE_PC="$(jq -r --arg name "${EXPECTED_NAME}" '[.[]? | select(.name==$name)] | length' "${MV_RUN_DIR}/cloud/delete-gcloud-list.json" 2>/dev/null || echo 0)"
+  mv_expect_eq delete "gcloud list shows private connection is gone" "0" "${GONE_PC}" "cloud/delete-gcloud-list.json"
 fi
 
 mv_expect_audit delete audit-pc "privateConnections/${PC_ID}" "CreatePrivateConnection,DeletePrivateConnection" 300
