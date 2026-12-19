@@ -79,11 +79,8 @@ spec:
               linter:
                 description: Required. Target linter for the style guide.
                 type: string
-              location:
-                description: The location of this resource.
-                type: string
-              projectRef:
-                description: The project that this resource belongs to.
+              parentRef:
+                description: The APIHubPlugin that this APIHubStyleGuide belongs to.
                 oneOf:
                 - not:
                     required:
@@ -100,29 +97,23 @@ spec:
                   - external
                 properties:
                   external:
-                    description: The `projectID` field of a project, when not managed
-                      by Config Connector.
-                    type: string
-                  kind:
-                    description: The kind of the Project resource; optional but must
-                      be `Project` if provided.
+                    description: A reference to an externally managed APIHubPlugin
+                      resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/plugins/{{pluginID}}".
                     type: string
                   name:
-                    description: The `name` field of a `Project` resource.
+                    description: The name of a APIHubPlugin resource.
                     type: string
                   namespace:
-                    description: The `namespace` field of a `Project` resource.
+                    description: The namespace of a APIHubPlugin resource.
                     type: string
                 type: object
-              resourceID:
-                description: The APIHubStyleGuide name. If not given, the metadata.name
-                  will be used.
-                type: string
+                x-kubernetes-validations:
+                - message: parentRef is immutable
+                  rule: self == oldSelf
             required:
             - contents
             - linter
-            - location
-            - projectRef
+            - parentRef
             type: object
           status:
             description: APIHubStyleGuideStatus defines the config connector machine

@@ -1224,8 +1224,7 @@
 [missing_field] crd=apihubstyleguides.apihub.cnrm.cloud.google.com version=v1alpha1: field ".spec.contents.contents" is not set in unstructured objects
 [missing_field] crd=apihubstyleguides.apihub.cnrm.cloud.google.com version=v1alpha1: field ".spec.contents.mimeType" is not set in unstructured objects
 [missing_field] crd=apihubstyleguides.apihub.cnrm.cloud.google.com version=v1alpha1: field ".spec.linter" is not set in unstructured objects
-[missing_field] crd=apihubstyleguides.apihub.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
-[missing_field] crd=apihubstyleguides.apihub.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
+[missing_field] crd=apihubstyleguides.apihub.cnrm.cloud.google.com version=v1alpha1: field ".spec.parentRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=apihubversions.apihub.cnrm.cloud.google.com version=v1alpha1: field ".spec.accreditation.enumValues.values[].description" is not set in unstructured objects
 [missing_field] crd=apihubversions.apihub.cnrm.cloud.google.com version=v1alpha1: field ".spec.accreditation.enumValues.values[].displayName" is not set in unstructured objects
 [missing_field] crd=apihubversions.apihub.cnrm.cloud.google.com version=v1alpha1: field ".spec.accreditation.enumValues.values[].id" is not set in unstructured objects
