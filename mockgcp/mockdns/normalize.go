@@ -41,6 +41,11 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 		replacements.ReplacePath(".managedZones[].creationTime", mockgcpregistry.PlaceholderTimestamp)
 		replacements.ReplacePath(".zoneContext.newValue.creationTime", mockgcpregistry.PlaceholderTimestamp)
 		replacements.ReplacePath(".zoneContext.oldValue.creationTime", mockgcpregistry.PlaceholderTimestamp)
+
+		replacements.RemovePath(".privateVisibilityConfig.gkeClusters")
+		replacements.RemovePath(".managedZones[].privateVisibilityConfig.gkeClusters")
+		replacements.RemovePath(".zoneContext.newValue.privateVisibilityConfig.gkeClusters")
+		replacements.RemovePath(".zoneContext.oldValue.privateVisibilityConfig.gkeClusters")
 	}
 
 	// DNS Change

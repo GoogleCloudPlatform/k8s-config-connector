@@ -1609,7 +1609,6 @@ X-Xss-Protection: 0
     "ns-cloud-a4.googledomains.com."
   ],
   "privateVisibilityConfig": {
-    "gkeClusters": [],
     "kind": "dns#managedZonePrivateVisibilityConfig",
     "networks": [
       {
@@ -1658,7 +1657,6 @@ X-Xss-Protection: 0
     "ns-cloud-a4.googledomains.com."
   ],
   "privateVisibilityConfig": {
-    "gkeClusters": [],
     "kind": "dns#managedZonePrivateVisibilityConfig",
     "networks": [
       {
@@ -2528,7 +2526,6 @@ X-Xss-Protection: 0
     "ns-cloud-a4.googledomains.com."
   ],
   "privateVisibilityConfig": {
-    "gkeClusters": [],
     "kind": "dns#managedZonePrivateVisibilityConfig",
     "networks": [
       {
