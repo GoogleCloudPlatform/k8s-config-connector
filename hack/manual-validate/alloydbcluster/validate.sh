@@ -201,6 +201,12 @@ if [[ -n "${WANT_DISPLAY_NAME}" ]]; then
   mv_expect_jq create "cloud displayName matches spec" "${CLOUD_JSON}" '.displayName // empty' "${WANT_DISPLAY_NAME}"
 fi
 
+# 6. subscriptionType if present
+WANT_SUBSCRIPTION_TYPE="$(jq -r '.spec.subscriptionType // empty' "${SNAP}")"
+if [[ -n "${WANT_SUBSCRIPTION_TYPE}" ]]; then
+  mv_expect_jq create "cloud subscriptionType matches spec" "${CLOUD_JSON}" '.subscriptionType // empty' "${WANT_SUBSCRIPTION_TYPE}"
+fi
+
 # Out-of-band CLI describe
 mv_cli create gcloud-describe-cluster -- gcloud alloydb clusters describe "${CLUSTER_ID}" --region="${LOCATION}" --project="${GCP_PROJECT_ID}" --format=json || true
 
@@ -273,6 +279,12 @@ if [[ -n "${UPDATE}" ]]; then
   WANT_DISPLAY_NAME="$(jq -r '.spec.displayName // empty' "${SNAP}")"
   if [[ -n "${WANT_DISPLAY_NAME}" ]]; then
     mv_expect_jq update "cloud displayName updated" "${CLOUD_JSON}" '.displayName // empty' "${WANT_DISPLAY_NAME}"
+  fi
+
+  # Check subscriptionType if present
+  WANT_SUBSCRIPTION_TYPE="$(jq -r '.spec.subscriptionType // empty' "${SNAP}")"
+  if [[ -n "${WANT_SUBSCRIPTION_TYPE}" ]]; then
+    mv_expect_jq update "cloud subscriptionType matches spec" "${CLOUD_JSON}" '.subscriptionType // empty' "${WANT_SUBSCRIPTION_TYPE}"
   fi
 
   if [[ "${FUNCTIONAL}" == "1" ]]; then
