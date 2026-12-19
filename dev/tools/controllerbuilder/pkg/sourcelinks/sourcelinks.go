@@ -191,6 +191,8 @@ func (r *Resolver) links(ctx context.Context, in input) []Link {
 // from mockgcp/apis before compiling. Types generated from them follow the
 // KCC copy, so the link does too.
 var kccProtoOverrides = map[string]bool{
+	"google/cloud/auditmanager/v1/auditmanager.proto":                      true,
+	"google/cloud/auditmanager/v1/parameters.proto":                        true,
 	"google/cloud/backupdr/v1/autoprotectionpolicy.proto":                  true,
 	"google/cloud/backupdr/v1/backupdr.proto":                              true,
 	"google/cloud/backupdr/v1/restore_template.proto":                      true,

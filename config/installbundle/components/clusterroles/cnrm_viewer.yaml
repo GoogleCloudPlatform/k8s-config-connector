@@ -149,6 +149,14 @@ rules:
   - list
   - watch
 - apiGroups:
+  - auditmanager.cnrm.cloud.google.com
+  resources:
+  - '*'
+  verbs:
+  - get
+  - list
+  - watch
+- apiGroups:
   - automl.cnrm.cloud.google.com
   resources:
   - '*'

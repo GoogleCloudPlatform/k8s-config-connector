@@ -125,6 +125,10 @@ cp ${REPO_ROOT}/mockgcp/apis/google/cloud/biglake/v1/* google/cloud/biglake/v1/
 mkdir -p google/cloud/biglake/hive/v1
 cp ${REPO_ROOT}/mockgcp/apis/google/cloud/biglake/hive/v1/* google/cloud/biglake/hive/v1/
 
+# Overwrite auditmanager protos with the updated version that has AuditSchedule
+mkdir -p google/cloud/auditmanager/v1
+cp ${REPO_ROOT}/mockgcp/apis/google/cloud/auditmanager/v1/* google/cloud/auditmanager/v1/
+
 # Overwrite datacatalog lineage configmanagement protos with the updated version that has Config
 mkdir -p google/cloud/datacatalog/lineage/configmanagement/v1
 cp ${REPO_ROOT}/mockgcp/apis/google/cloud/datacatalog/lineage/configmanagement/v1/* google/cloud/datacatalog/lineage/configmanagement/v1/
