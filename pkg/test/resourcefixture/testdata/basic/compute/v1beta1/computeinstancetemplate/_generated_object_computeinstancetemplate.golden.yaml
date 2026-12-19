@@ -23,6 +23,8 @@ spec:
       name: ${diskID}
   - autoDelete: true
     boot: false
+    resourceManagerTags:
+      tagKeys/123456789: tagValues/123456789
     sourceImageRef:
       name: ${imageID}
   machineType: n1-standard-1
@@ -38,6 +40,8 @@ spec:
       name: ${subnetworkID}
   region: us-central1
   resourceID: ${instanceTemplateID}
+  resourceManagerTags:
+    tagKeys/123456789: tagValues/123456789
 status:
   conditions:
   - lastTransitionTime: "1970-01-01T00:00:00Z"
