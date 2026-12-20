@@ -158,6 +158,7 @@ WANT_CONNECT_MODE="$(jq -r '.spec.connectMode // empty' "${SNAP}")"
 WANT_SECONDARY_IP_RANGE="$(jq -r '.spec.secondaryIpRange // empty' "${SNAP}")"
 WANT_REDIS_VERSION="$(jq -r '.spec.redisVersion // empty' "${SNAP}")"
 WANT_AUTH_ENABLED="$(jq -r '.spec.authEnabled // empty' "${SNAP}")"
+WANT_MAINTENANCE_VERSION="$(jq -r '.spec.maintenanceVersion // empty' "${SNAP}")"
 
 if [[ -n "${WANT_DISPLAY_NAME}" ]]; then
   mv_expect_jq create "displayName matches spec" "${CREATE_RESP}" '(.displayName // "")' "${WANT_DISPLAY_NAME}"
@@ -179,6 +180,9 @@ if [[ -n "${WANT_REDIS_VERSION}" ]]; then
 fi
 if [[ -n "${WANT_AUTH_ENABLED}" ]]; then
   mv_expect_jq create "authEnabled matches spec" "${CREATE_RESP}" '(.authEnabled | tostring)' "${WANT_AUTH_ENABLED}"
+fi
+if [[ -n "${WANT_MAINTENANCE_VERSION}" ]]; then
+  mv_expect_jq create "maintenanceVersion matches spec" "${CREATE_RESP}" '(.maintenanceVersion // "")' "${WANT_MAINTENANCE_VERSION}"
 fi
 
 # Verify user metadata labels are present in cloud labels
@@ -207,12 +211,16 @@ if [[ -n "${UPDATE}" ]]; then
 
   UPD_DISPLAY_NAME="$(jq -r '.spec.displayName // empty' "${SNAP_UPD}")"
   UPD_MEMORY_SIZE_GB="$(jq -r '.spec.memorySizeGb // empty' "${SNAP_UPD}")"
+  UPD_MAINTENANCE_VERSION="$(jq -r '.spec.maintenanceVersion // empty' "${SNAP_UPD}")"
 
   if [[ -n "${UPD_DISPLAY_NAME}" ]]; then
     mv_expect_jq update "displayName updated" "${UPDATE_RESP}" '(.displayName // "")' "${UPD_DISPLAY_NAME}"
   fi
   if [[ -n "${UPD_MEMORY_SIZE_GB}" ]]; then
     mv_expect_jq update "memorySizeGb updated" "${UPDATE_RESP}" '(.memorySizeGb | tostring)' "${UPD_MEMORY_SIZE_GB}"
+  fi
+  if [[ -n "${UPD_MAINTENANCE_VERSION}" ]]; then
+    mv_expect_jq update "maintenanceVersion matches spec" "${UPDATE_RESP}" '(.maintenanceVersion // "")' "${UPD_MAINTENANCE_VERSION}"
   fi
 
   # Verify updated user metadata labels
@@ -248,6 +256,9 @@ if [[ -n "${UPDATE}" ]]; then
     UPD_COUNT=$((UPD_COUNT + 1))
   fi
   if [[ -n "${UPD_MEMORY_SIZE_GB}" && "${UPD_MEMORY_SIZE_GB}" != "${WANT_MEMORY_SIZE_GB}" ]]; then
+    UPD_COUNT=$((UPD_COUNT + 1))
+  fi
+  if [[ -n "${UPD_MAINTENANCE_VERSION}" && "${UPD_MAINTENANCE_VERSION}" != "${WANT_MAINTENANCE_VERSION}" ]]; then
     UPD_COUNT=$((UPD_COUNT + 1))
   fi
   LABELS_BEFORE="$(jq -c '.metadata.labels // {}' "${SNAP}")"
