@@ -1,0 +1,23 @@
+GET https://dialogflow.googleapis.com/v2/projects/${projectId}/agent?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: parent=projects%2F${projectId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "apiVersion": 2,
+  "defaultLanguageCode": "en",
+  "displayName": "agent-${uniqueId}",
+  "parent": "projects/${projectId}",
+  "tier": 1,
+  "timeZone": "America/New_York"
+}
