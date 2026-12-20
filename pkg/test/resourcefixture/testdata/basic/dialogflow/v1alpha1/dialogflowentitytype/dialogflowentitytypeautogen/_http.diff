@@ -13,13 +13,36 @@
 137c137,138
 < GET https://dialogflow.googleapis.com/v2/projects/${projectId}/agent/entityTypes/${entityTypeID}?alt=json
 ---
-> # Phase: DELETE
+> # Phase: UPDATE
 > GET https://dialogflow.googleapis.com/v2/projects/${projectId}/agent/entityTypes/${entityTypeID}?%24alt=json%3Benum-encoding%3Dint
 168c169
 <   "kind": "KIND_MAP",
 ---
 >   "kind": 1,
 174,175c175
+< # Phase: UPDATE
+< PATCH https://dialogflow.googleapis.com/v2/projects/${projectId}/agent/entityTypes/${entityTypeID}?alt=json
+---
+> PATCH https://dialogflow.googleapis.com/v2/projects/${projectId}/agent/entityTypes/${entityTypeID}?%24alt=json%3Benum-encoding%3Dint&updateMask=displayName%2CenableFuzzyExtraction%2Centities
+198c198,199
+<   "kind": "KIND_MAP"
+---
+>   "kind": 1,
+>   "name": "projects/${projectId}/agent/entityTypes/${entityTypeID}"
+231c232
+<   "kind": "KIND_MAP",
+---
+>   "kind": 1,
+237c238,239
+< GET https://dialogflow.googleapis.com/v2/projects/${projectId}/agent/entityTypes/${entityTypeID}?alt=json
+---
+> # Phase: DELETE
+> GET https://dialogflow.googleapis.com/v2/projects/${projectId}/agent/entityTypes/${entityTypeID}?%24alt=json%3Benum-encoding%3Dint
+270c272
+<   "kind": "KIND_MAP",
+---
+>   "kind": 1,
+276,277c278
 < # Phase: DELETE
 < DELETE https://dialogflow.googleapis.com/v2/projects/${projectId}/agent/entityTypes/${entityTypeID}?alt=json
 ---

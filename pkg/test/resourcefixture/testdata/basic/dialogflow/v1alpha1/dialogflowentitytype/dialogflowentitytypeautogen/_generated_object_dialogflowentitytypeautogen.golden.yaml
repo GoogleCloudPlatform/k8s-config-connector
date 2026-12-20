@@ -6,17 +6,19 @@ metadata:
   finalizers:
   - cnrm.cloud.google.com/finalizer
   - cnrm.cloud.google.com/deletion-defender
-  generation: 1
+  generation: 2
   labels:
     cnrm-test: "true"
   name: dialogflowentitytype-${uniqueId}
   namespace: ${uniqueId}
 spec:
-  displayName: et-${uniqueId}
+  displayName: et-updated-${uniqueId}
+  enableFuzzyExtraction: true
   entities:
   - synonyms:
     - synonym1
     - synonym2
+    - synonym2updated
     value: value1
   - synonyms:
     - synonym3
@@ -34,4 +36,4 @@ status:
     type: Ready
   externalRef: projects/${projectId}/agent/entityTypes/${entityTypeID}
   name: projects/${projectId}/agent/entityTypes/${entityTypeID}
-  observedGeneration: 1
+  observedGeneration: 2

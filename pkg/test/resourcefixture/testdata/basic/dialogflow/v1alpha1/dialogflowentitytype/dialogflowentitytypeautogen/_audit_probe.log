@@ -22,12 +22,14 @@ X-Audit-Probe: true
 X-Gfe-Server: ESF
 
 {
-  "displayName": "et-${uniqueId}",
+  "displayName": "et-updated-${uniqueId}",
+  "enableFuzzyExtraction": true,
   "entities": [
     {
       "synonyms": [
         "synonym1",
-        "synonym2"
+        "synonym2",
+        "synonym2updated"
       ],
       "value": "value1"
     },

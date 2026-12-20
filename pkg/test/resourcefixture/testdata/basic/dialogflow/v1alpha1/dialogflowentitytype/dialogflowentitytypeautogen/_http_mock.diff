@@ -1,26 +1,217 @@
-79c79
-< POST https://dialogflow.googleapis.com/v2/projects/${projectId}/agent/entityTypes/?alt=json
+25c25
+< POST https://dialogflow.googleapis.com/v2/projects/${projectId}/agent?alt=json
 ---
 > POST https://dialogflow.googleapis.com/v2/projects/${projectId}/agent/entityTypes?%24alt=json%3Benum-encoding%3Dint
-100c100
-<   "kind": "KIND_MAP"
+29,31c29,46
+<   "defaultLanguageCode": "en",
+<   "displayName": "example_agent",
+<   "timeZone": "America/New_York"
 ---
+>   "displayName": "et-${uniqueId}",
+>   "entities": [
+>     {
+>       "synonyms": [
+>         "synonym1",
+>         "synonym2"
+>       ],
+>       "value": "value1"
+>     },
+>     {
+>       "synonyms": [
+>         "synonym3",
+>         "synonym4"
+>       ],
+>       "value": "value2"
+>     }
+>   ],
 >   "kind": 1
-131c131
-<   "kind": "KIND_MAP",
+45,50c60,78
+<   "apiVersion": "API_VERSION_V2",
+<   "defaultLanguageCode": "en",
+<   "displayName": "example_agent",
+<   "parent": "projects/${projectId}",
+<   "tier": "TIER_STANDARD",
+<   "timeZone": "America/New_York"
 ---
+>   "displayName": "et-${uniqueId}",
+>   "entities": [
+>     {
+>       "synonyms": [
+>         "synonym1",
+>         "synonym2"
+>       ],
+>       "value": "value1"
+>     },
+>     {
+>       "synonyms": [
+>         "synonym3",
+>         "synonym4"
+>       ],
+>       "value": "value2"
+>     }
+>   ],
 >   "kind": 1,
+>   "name": "projects/${projectId}/agent/entityTypes/${entityTypeID}"
+55c83
+< GET https://dialogflow.googleapis.com/v2/projects/${projectId}/agent?alt=json
+---
+> POST https://dialogflow.googleapis.com/v2/projects/${projectId}/agent?alt=json
+57a86,91
+> {
+>   "defaultLanguageCode": "en",
+>   "displayName": "example_agent",
+>   "timeZone": "America/New_York"
+> }
+> 
+79c113
+< POST https://dialogflow.googleapis.com/v2/projects/${projectId}/agent/entityTypes/?alt=json
+---
+> GET https://dialogflow.googleapis.com/v2/projects/${projectId}/agent?alt=json
+82,102d115
+< {
+<   "displayName": "et-${uniqueId}",
+<   "entities": [
+<     {
+<       "synonyms": [
+<         "synonym1",
+<         "synonym2"
+<       ],
+<       "value": "value1"
+<     },
+<     {
+<       "synonyms": [
+<         "synonym3",
+<         "synonym4"
+<       ],
+<       "value": "value2"
+<     }
+<   ],
+<   "kind": "KIND_MAP"
+< }
+< 
+114,132c127,132
+<   "displayName": "et-${uniqueId}",
+<   "entities": [
+<     {
+<       "synonyms": [
+<         "synonym1",
+<         "synonym2"
+<       ],
+<       "value": "value1"
+<     },
+<     {
+<       "synonyms": [
+<         "synonym3",
+<         "synonym4"
+<       ],
+<       "value": "value2"
+<     }
+<   ],
+<   "kind": "KIND_MAP",
+<   "name": "projects/${projectId}/agent/entityTypes/${entityTypeID}"
+---
+>   "apiVersion": "API_VERSION_V2",
+>   "defaultLanguageCode": "en",
+>   "displayName": "example_agent",
+>   "parent": "projects/${projectId}",
+>   "tier": "TIER_STANDARD",
+>   "timeZone": "America/New_York"
 137c137,138
 < GET https://dialogflow.googleapis.com/v2/projects/${projectId}/agent/entityTypes/${entityTypeID}?alt=json
 ---
-> # Phase: DELETE
+> # Phase: UPDATE
 > GET https://dialogflow.googleapis.com/v2/projects/${projectId}/agent/entityTypes/${entityTypeID}?%24alt=json%3Benum-encoding%3Dint
 168c169
 <   "kind": "KIND_MAP",
 ---
 >   "kind": 1,
 174,175c175
+< # Phase: UPDATE
+< PATCH https://dialogflow.googleapis.com/v2/projects/${projectId}/agent/entityTypes/${entityTypeID}?alt=json
+---
+> PATCH https://dialogflow.googleapis.com/v2/projects/${projectId}/agent/entityTypes/${entityTypeID}?%24alt=json%3Benum-encoding%3Dint&updateMask=displayName%2CenableFuzzyExtraction%2Centities
+198c198,199
+<   "kind": "KIND_MAP"
+---
+>   "kind": 1,
+>   "name": "projects/${projectId}/agent/entityTypes/${entityTypeID}"
+231c232
+<   "kind": "KIND_MAP",
+---
+>   "kind": 1,
+237c238,239
+< GET https://dialogflow.googleapis.com/v2/projects/${projectId}/agent/entityTypes/${entityTypeID}?alt=json
+---
+> # Phase: DELETE
+> GET https://dialogflow.googleapis.com/v2/projects/${projectId}/agent/entityTypes/${entityTypeID}?%24alt=json%3Benum-encoding%3Dint
+270c272
+<   "kind": "KIND_MAP",
+---
+>   "kind": 1,
+276,277c278
 < # Phase: DELETE
-< DELETE https://dialogflow.googleapis.com/v2/projects/${projectId}/agent/entityTypes/${entityTypeID}?alt=json
+< GET https://dialogflow.googleapis.com/v2/projects/${projectId}/agent?alt=json
 ---
 > DELETE https://dialogflow.googleapis.com/v2/projects/${projectId}/agent/entityTypes/${entityTypeID}?%24alt=json%3Benum-encoding%3Dint
+290,297c291
+< {
+<   "apiVersion": "API_VERSION_V2",
+<   "defaultLanguageCode": "en",
+<   "displayName": "example_agent",
+<   "parent": "projects/${projectId}",
+<   "tier": "TIER_STANDARD",
+<   "timeZone": "America/New_York"
+< }
+---
+> {}
+301c295
+< GET https://dialogflow.googleapis.com/v2/projects/${projectId}/agent/entityTypes/${entityTypeID}?alt=json
+---
+> GET https://dialogflow.googleapis.com/v2/projects/${projectId}/agent?alt=json
+315,335c309,314
+<   "displayName": "et-updated-${uniqueId}",
+<   "enableFuzzyExtraction": true,
+<   "entities": [
+<     {
+<       "synonyms": [
+<         "synonym1",
+<         "synonym2",
+<         "synonym2updated"
+<       ],
+<       "value": "value1"
+<     },
+<     {
+<       "synonyms": [
+<         "synonym3",
+<         "synonym4"
+<       ],
+<       "value": "value2"
+<     }
+<   ],
+<   "kind": "KIND_MAP",
+<   "name": "projects/${projectId}/agent/entityTypes/${entityTypeID}"
+---
+>   "apiVersion": "API_VERSION_V2",
+>   "defaultLanguageCode": "en",
+>   "displayName": "example_agent",
+>   "parent": "projects/${projectId}",
+>   "tier": "TIER_STANDARD",
+>   "timeZone": "America/New_York"
+341,357d319
+< Content-Type: application/json
+< 
+< 200 OK
+< Content-Type: application/json; charset=UTF-8
+< Server: ESF
+< Vary: Origin
+< Vary: X-Origin
+< Vary: Referer
+< X-Content-Type-Options: nosniff
+< X-Frame-Options: SAMEORIGIN
+< X-Xss-Protection: 0
+< 
+< {}
+< 
+< ---
+< 
+< DELETE https://dialogflow.googleapis.com/v2/projects/${projectId}/agent/entityTypes/${entityTypeID}?alt=json

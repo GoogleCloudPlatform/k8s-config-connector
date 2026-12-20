@@ -134,7 +134,7 @@ X-Xss-Protection: 0
 
 ---
 
-# Phase: DELETE
+# Phase: UPDATE
 GET https://dialogflow.googleapis.com/v2/projects/${projectId}/agent/entityTypes/${entityTypeID}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 
@@ -155,6 +155,109 @@ X-Xss-Protection: 0
       "synonyms": [
         "synonym1",
         "synonym2"
+      ],
+      "value": "value1"
+    },
+    {
+      "synonyms": [
+        "synonym3",
+        "synonym4"
+      ],
+      "value": "value2"
+    }
+  ],
+  "kind": 1,
+  "name": "projects/${projectId}/agent/entityTypes/${entityTypeID}"
+}
+
+---
+
+PATCH https://dialogflow.googleapis.com/v2/projects/${projectId}/agent/entityTypes/${entityTypeID}?%24alt=json%3Benum-encoding%3Dint&updateMask=displayName%2CenableFuzzyExtraction%2Centities
+Content-Type: application/json
+
+{
+  "displayName": "et-updated-${uniqueId}",
+  "enableFuzzyExtraction": true,
+  "entities": [
+    {
+      "synonyms": [
+        "synonym1",
+        "synonym2",
+        "synonym2updated"
+      ],
+      "value": "value1"
+    },
+    {
+      "synonyms": [
+        "synonym3",
+        "synonym4"
+      ],
+      "value": "value2"
+    }
+  ],
+  "kind": 1,
+  "name": "projects/${projectId}/agent/entityTypes/${entityTypeID}"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "displayName": "et-updated-${uniqueId}",
+  "enableFuzzyExtraction": true,
+  "entities": [
+    {
+      "synonyms": [
+        "synonym1",
+        "synonym2",
+        "synonym2updated"
+      ],
+      "value": "value1"
+    },
+    {
+      "synonyms": [
+        "synonym3",
+        "synonym4"
+      ],
+      "value": "value2"
+    }
+  ],
+  "kind": 1,
+  "name": "projects/${projectId}/agent/entityTypes/${entityTypeID}"
+}
+
+---
+
+# Phase: DELETE
+GET https://dialogflow.googleapis.com/v2/projects/${projectId}/agent/entityTypes/${entityTypeID}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "displayName": "et-updated-${uniqueId}",
+  "enableFuzzyExtraction": true,
+  "entities": [
+    {
+      "synonyms": [
+        "synonym1",
+        "synonym2",
+        "synonym2updated"
       ],
       "value": "value1"
     },
