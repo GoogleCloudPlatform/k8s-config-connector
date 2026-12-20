@@ -3,7 +3,7 @@
 - **Problem**:
   1. `NetworkConnectivityHub` is a DCL-managed resource (`pkg/controller/resourceconfig/static_config.go`). `policyMode` and `presetTopology` are immutable fields that default on the server (`POLICY_MODE = PRESET`, `PRESET_TOPOLOGY = MESH`) if unspecified on hub creation.
   2. In DCL, immutable fields must be marked `x-kubernetes-immutable: true` in the YAML schema and `OperationSelector: dcl.RequiresRecreate()` in internal diffing. Because the GCP server automatically returns `policyMode: PRESET` and `presetTopology: MESH`, they must also be marked with `x-dcl-server-default: true` / `ServerDefault: true` in `dcl.DiffInfo` so pre-existing hubs that omit these fields in their spec do not trigger recreate/diff loops on upgrade.
-  3. Real GCP audit probes returned new fields in the response like `exportPscConfig`, requiring protobuf updates in `mockgcp/apis/google/cloud/networkconnectivity/v1/hub.proto` synced to `.build/googleapis.pb` via `generate-proto.sh`.
+  3. Real GCP audit probes returned new fields in the response like `exportPscConfig`, which are normalized in `pkg/test/resourcefixture/golden_alignment_test.go` to maintain alignment with MockGCP.
 - **Solution**: Patched vendored DCL (ga, beta, alpha), updated CRD and documentation, updated mockgcp and re-recorded golden traffic.
 - **Impact**: Server-defaulted immutable fields in DCL must always pair `RequiresRecreate()` with `ServerDefault: true` to preserve 0-write reconciliation across upgrades.
 
