@@ -32,6 +32,7 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/common"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/directbase"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/registry"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/export"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/label"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/structuredreporting"
 	"google.golang.org/api/option"
@@ -276,6 +277,8 @@ func (a *IntentAdapter) Export(ctx context.Context) (*unstructured.Unstructured,
 	u.Object = uObj
 	u.SetName(a.id.String())
 	u.SetGroupVersionKind(krm.DialogflowCXIntentGVK)
+
+	export.SetLabels(u, a.actual.Labels)
 
 	return u, nil
 }
