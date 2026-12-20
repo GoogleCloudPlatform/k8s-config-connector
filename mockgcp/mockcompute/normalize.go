@@ -112,6 +112,13 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 					}
 				}
 			}
+			if props, ok := obj["properties"].(map[string]any); ok {
+				if md, ok := props["metadata"].(map[string]any); ok {
+					if md["fingerprint"] != nil {
+						md["fingerprint"] = PlaceholderFingerprint
+					}
+				}
+			}
 
 			if obj["creationTimestamp"] != nil {
 				obj["creationTimestamp"] = mockgcpregistry.PlaceholderTimestamp
@@ -189,6 +196,8 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 
 	// BackendService
 	replacements.SortSlice(".backends")
+
+	replacements.ReplacePath(".properties.metadata.fingerprint", PlaceholderFingerprint)
 
 	// FutureReservation
 	replacements.ReplacePath(".status.existingMatchingUsageInfo.timestamp", mockgcpregistry.PlaceholderTimestamp)

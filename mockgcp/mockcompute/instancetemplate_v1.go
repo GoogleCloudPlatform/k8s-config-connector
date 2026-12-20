@@ -53,18 +53,10 @@ func (s *InstanceTemplatesV1) Insert(ctx context.Context, req *pb.InsertInstance
 	}
 	for i, disk := range obj.Properties.Disks {
 		if disk.DeviceName == nil {
-			if len(obj.Properties.ResourceManagerTags) > 0 {
-				disk.DeviceName = PtrTo(fmt.Sprintf("persistent-disk-%d", i))
-			} else {
-				disk.DeviceName = PtrTo("boot")
-			}
+			disk.DeviceName = PtrTo(fmt.Sprintf("persistent-disk-%d", i))
 		}
 		if disk.Index == nil {
-			if len(obj.Properties.ResourceManagerTags) > 0 {
-				disk.Index = PtrTo(int32(i))
-			} else {
-				disk.Index = PtrTo(int32(0))
-			}
+			disk.Index = PtrTo(int32(i))
 		}
 		disk.Kind = PtrTo("compute#attachedDisk")
 	}
@@ -89,16 +81,14 @@ func (s *InstanceTemplatesV1) Insert(ctx context.Context, req *pb.InsertInstance
 	if obj.Properties.Scheduling.Preemptible == nil {
 		obj.Properties.Scheduling.Preemptible = PtrTo(false)
 	}
-	if len(obj.Properties.ResourceManagerTags) > 0 {
-		if obj.Properties.Scheduling.ProvisioningModel == nil {
-			obj.Properties.Scheduling.ProvisioningModel = PtrTo("STANDARD")
-		}
+	if obj.Properties.Scheduling.ProvisioningModel == nil {
+		obj.Properties.Scheduling.ProvisioningModel = PtrTo("STANDARD")
 	}
 	if obj.Properties.Metadata == nil {
 		obj.Properties.Metadata = &pb.Metadata{}
 	}
 	if obj.Properties.Metadata.Fingerprint == nil {
-		obj.Properties.Metadata.Fingerprint = PtrTo(computeFingerprint(obj.Properties.Metadata))
+		obj.Properties.Metadata.Fingerprint = PtrTo(PlaceholderFingerprint)
 	}
 	if obj.Properties.Metadata.Kind == nil {
 		obj.Properties.Metadata.Kind = PtrTo("compute#metadata")
@@ -128,14 +118,14 @@ func (s *InstanceTemplatesV1) findTemplate(ctx context.Context, project, idOrNam
 		return nil, "", err
 	}
 
-	// Try finding by numeric ID for templates exercising resourceManagerTags (supporting full deletion flow)
+	// Try finding by numeric ID
 	findKind := (&pb.InstanceTemplate{}).ProtoReflect().Descriptor()
 	prefix := "projects/" + project + "/global/instanceTemplates/"
 	var found *pb.InstanceTemplate
 	var foundFQN string
 	if err := s.storage.List(ctx, findKind, storage.ListOptions{Prefix: prefix}, func(msg proto.Message) error {
 		t := msg.(*pb.InstanceTemplate)
-		if fmt.Sprintf("%d", t.GetId()) == idOrName && len(t.GetProperties().GetResourceManagerTags()) > 0 {
+		if fmt.Sprintf("%d", t.GetId()) == idOrName {
 			found = t
 			foundFQN = "projects/" + project + "/global/instanceTemplates/" + t.GetName()
 		}

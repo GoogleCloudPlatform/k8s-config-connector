@@ -4,7 +4,7 @@
 - **Resource Name:** `computeinstancetemplate-${uniqueId}`
 - **Source Log:** `_http.log` (34 total HTTP entries, 28 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:5ce08182b42c7de9`
+- **Integrity Hash:** `sha256:f232a064d929898e`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 

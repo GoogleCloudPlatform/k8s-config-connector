@@ -926,14 +926,6 @@ func normalizeRepresentation(obj interface{}) interface{} {
 				delete(v, "specificReservationRequired")
 			}
 		}
-		// ComputeInstanceTemplate: metadata fingerprint is a server-generated hash that differs between real GCP and mock
-		if v["kind"] == "compute#instanceTemplate" {
-			if props, ok := v["properties"].(map[string]interface{}); ok {
-				if md, ok := props["metadata"].(map[string]interface{}); ok {
-					delete(md, "fingerprint")
-				}
-			}
-		}
 		// AccessContextManagerServicePerimeter: real GCP returns output-only "etag"
 		// which is not yet present in the vendored accesscontextmanagerpb.ServicePerimeter proto.
 		if name, ok := v["name"].(string); ok && strings.HasPrefix(name, "accessPolicies/") && strings.Contains(name, "/servicePerimeters/") {

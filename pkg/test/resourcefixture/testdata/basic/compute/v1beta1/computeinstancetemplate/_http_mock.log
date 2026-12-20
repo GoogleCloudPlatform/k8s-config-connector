@@ -754,7 +754,7 @@ X-Xss-Protection: 0
     },
     "machineType": "n1-standard-1",
     "metadata": {
-      "fingerprint": "AG7NZyadcU5zABXJL4GMwg==",
+      "fingerprint": "abcdef0123A=",
       "items": [
         {
           "key": "bar",
