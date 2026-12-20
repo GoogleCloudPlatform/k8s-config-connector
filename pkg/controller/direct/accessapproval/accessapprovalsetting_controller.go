@@ -185,7 +185,10 @@ func (a *AccessApprovalSettingsAdapter) Create(ctx context.Context, createOp *di
 		return fmt.Errorf("creating AccessApprovalSettings %s: %w", a.id, err)
 	}
 	log.V(2).Info("successfully created AccessApprovalSettings", "name", a.id)
-	latest, _ := a.waitForPropagation(ctx, a.desired.Spec.NotificationEmails)
+	latest, err := a.waitForPropagation(ctx, resource, updateMask)
+	if err != nil {
+		return err
+	}
 	if latest != nil {
 		created = latest
 	}
@@ -226,7 +229,10 @@ func (a *AccessApprovalSettingsAdapter) Update(ctx context.Context, updateOp *di
 		return fmt.Errorf("updating AccessApprovalSettings %s: %w", a.id, err)
 	}
 	log.V(2).Info("successfully updated AccessApprovalSettings", "name", a.id)
-	latest, _ := a.waitForPropagation(ctx, a.desired.Spec.NotificationEmails)
+	latest, err := a.waitForPropagation(ctx, resource, updateMask.GetPaths())
+	if err != nil {
+		return err
+	}
 	if latest != nil {
 		updated = latest
 	}
@@ -234,7 +240,7 @@ func (a *AccessApprovalSettingsAdapter) Update(ctx context.Context, updateOp *di
 	return a.setStatus(ctx, updateOp, updated)
 }
 
-func (a *AccessApprovalSettingsAdapter) waitForPropagation(ctx context.Context, desiredEmails []string) (*accessapprovalpb.AccessApprovalSettings, error) {
+func (a *AccessApprovalSettingsAdapter) waitForPropagation(ctx context.Context, desired *accessapprovalpb.AccessApprovalSettings, updateMask []string) (*accessapprovalpb.AccessApprovalSettings, error) {
 	log := klog.FromContext(ctx)
 	req := &accessapprovalpb.GetAccessApprovalSettingsMessage{
 		Name: a.id.String(),
@@ -248,32 +254,108 @@ func (a *AccessApprovalSettingsAdapter) waitForPropagation(ctx context.Context, 
 		case <-ctx.Done():
 			return nil, ctx.Err()
 		case <-timeout:
-			log.V(2).Info("timed out waiting for AccessApprovalSettings propagation", "name", a.id)
-			return a.actual, nil
+			log.V(2).Info("timed out waiting for AccessApprovalSettings propagation, retaining mutation response", "name", a.id)
+			return nil, nil
 		case <-ticker.C:
 			latest, err := a.gcpClient.GetAccessApprovalSettings(ctx, req)
 			if err != nil {
 				continue
 			}
-			if slicesEqual(latest.NotificationEmails, desiredEmails) {
+			if isPropagated(desired, latest, updateMask) {
 				log.V(2).Info("AccessApprovalSettings propagation complete", "name", a.id)
-				time.Sleep(15 * time.Second)
+				select {
+				case <-ctx.Done():
+					return nil, ctx.Err()
+				case <-time.After(15 * time.Second):
+				}
 				return latest, nil
 			}
 		}
 	}
 }
 
-func slicesEqual(a, b []string) bool {
+func isPropagated(desired, latest *accessapprovalpb.AccessApprovalSettings, updateMask []string) bool {
+	if desired == nil || latest == nil {
+		return false
+	}
+	checkEmails := false
+	checkServices := false
+	checkKey := false
+
+	if len(updateMask) == 0 {
+		checkEmails = true
+		checkServices = true
+		checkKey = true
+	} else {
+		for _, mask := range updateMask {
+			normalized := strings.ToLower(strings.ReplaceAll(mask, "_", ""))
+			switch normalized {
+			case "notificationemails":
+				checkEmails = true
+			case "enrolledservices":
+				checkServices = true
+			case "activekeyversion":
+				checkKey = true
+			}
+		}
+	}
+
+	if checkEmails {
+		if !stringSlicesEqual(desired.GetNotificationEmails(), latest.GetNotificationEmails()) {
+			return false
+		}
+	}
+	if checkServices {
+		if !enrolledServicesEqual(desired.GetEnrolledServices(), latest.GetEnrolledServices()) {
+			return false
+		}
+	}
+	if checkKey {
+		if desired.GetActiveKeyVersion() != latest.GetActiveKeyVersion() {
+			return false
+		}
+	}
+
+	return true
+}
+
+func stringSlicesEqual(a, b []string) bool {
 	if len(a) != len(b) {
 		return false
 	}
-	m := make(map[string]bool, len(a))
+	counts := make(map[string]int, len(a))
 	for _, x := range a {
-		m[x] = true
+		counts[x]++
 	}
 	for _, x := range b {
-		if !m[x] {
+		counts[x]--
+		if counts[x] < 0 {
+			return false
+		}
+	}
+	return true
+}
+
+func enrolledServicesEqual(desired, actual []*accessapprovalpb.EnrolledService) bool {
+	if len(desired) != len(actual) {
+		return false
+	}
+	matched := make([]bool, len(actual))
+	for _, d := range desired {
+		found := false
+		for i, a := range actual {
+			if matched[i] {
+				continue
+			}
+			if d.GetCloudProduct() == a.GetCloudProduct() {
+				if d.GetEnrollmentLevel() == accessapprovalpb.EnrollmentLevel_ENROLLMENT_LEVEL_UNSPECIFIED || d.GetEnrollmentLevel() == a.GetEnrollmentLevel() {
+					matched[i] = true
+					found = true
+					break
+				}
+			}
+		}
+		if !found {
 			return false
 		}
 	}
@@ -331,7 +413,11 @@ func (a *AccessApprovalSettingsAdapter) Delete(ctx context.Context, deleteOp *di
 	log.V(2).Info("deleting AccessApprovalSettings", "name", a.id)
 
 	// Sleep 6s to ensure previous update cooldown has passed
-	time.Sleep(6 * time.Second)
+	select {
+	case <-ctx.Done():
+		return false, ctx.Err()
+	case <-time.After(6 * time.Second):
+	}
 
 	req := &accessapprovalpb.DeleteAccessApprovalSettingsMessage{
 		Name: a.id.String(),
@@ -348,7 +434,11 @@ func (a *AccessApprovalSettingsAdapter) Delete(ctx context.Context, deleteOp *di
 			return true, nil
 		}
 		if strings.Contains(err.Error(), "Precondition check failed") {
-			time.Sleep(5 * time.Second)
+			select {
+			case <-ctx.Done():
+				return false, ctx.Err()
+			case <-time.After(5 * time.Second):
+			}
 			continue
 		}
 		return false, fmt.Errorf("deleting AccessApprovalSettings %s: %w", a.id, err)
