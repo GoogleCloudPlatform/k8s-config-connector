@@ -21,6 +21,7 @@ metadata:
     label-one: "value-one"
   name: computenetwork-${uniqueId}
 spec:
+  bgpBestPathSelectionMode: STANDARD
   routingMode: REGIONAL
   autoCreateSubnetworks: false
   enableUlaInternalIpv6: false

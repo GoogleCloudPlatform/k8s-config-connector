@@ -18,7 +18,7 @@ metadata:
   annotations:
     cnrm.cloud.google.com/project-id: "${projectId}"
   labels:
-    label-one: "value-two"
+    label-one: "value-one"
   name: computenetwork-${uniqueId}
 spec:
   routingMode: GLOBAL

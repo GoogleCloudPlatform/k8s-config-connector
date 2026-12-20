@@ -47,6 +47,7 @@ func ComputeNetworkSpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Netw
 	// MISSING: Peerings
 	if in.RoutingConfig != nil {
 		out.RoutingMode = in.RoutingConfig.RoutingMode
+		out.BgpBestPathSelectionMode = in.RoutingConfig.BgpBestPathSelectionMode
 	}
 	// MISSING: SelfLinkWithID
 	// MISSING: Subnetworks
@@ -74,9 +75,10 @@ func ComputeNetworkSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krm.Compu
 	out.NetworkProfile = in.NetworkProfile
 	// MISSING: Params
 	// MISSING: Peerings
-	if in.RoutingMode != nil {
+	if in.RoutingMode != nil || in.BgpBestPathSelectionMode != nil {
 		out.RoutingConfig = &pb.NetworkRoutingConfig{
-			RoutingMode: in.RoutingMode,
+			RoutingMode:              in.RoutingMode,
+			BgpBestPathSelectionMode: in.BgpBestPathSelectionMode,
 		}
 	}
 	// MISSING: SelfLinkWithID

@@ -71,6 +71,7 @@ title: "ComputeNetwork"
 #### Schema
 ```yaml
 autoCreateSubnetworks: boolean
+bgpBestPathSelectionMode: string
 deleteDefaultRoutesOnCreate: boolean
 description: string
 enableUlaInternalIpv6: boolean
@@ -102,6 +103,16 @@ it will create a subnet for each region automatically across the
 
 When set to 'false', the network is created in "custom subnet mode" so
 the user can explicitly connect subnetwork resources.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>bgpBestPathSelectionMode</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>The BGP best path selection algorithm to be employed within this network for dynamic routes learned by Cloud Routers. Can be 'LEGACY' (default) or 'STANDARD'. Possible values: ["LEGACY", "STANDARD"].</p>
         </td>
     </tr>
     <tr>

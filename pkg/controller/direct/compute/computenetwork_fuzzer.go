@@ -65,14 +65,13 @@ func computeNetworkFuzzer() fuzztesting.KRMFuzzer {
 
 	// Nested routing_config fields that are not mapped
 	f.Unimplemented_NotYetTriaged(".routing_config.bgp_always_compare_med")
-	f.Unimplemented_NotYetTriaged(".routing_config.bgp_best_path_selection_mode")
 	f.Unimplemented_NotYetTriaged(".routing_config.bgp_inter_region_cost")
 	f.Unimplemented_NotYetTriaged(".routing_config.effective_bgp_always_compare_med")
 	f.Unimplemented_NotYetTriaged(".routing_config.effective_bgp_inter_region_cost")
 	f.Unimplemented_NotYetTriaged(".additional_tags")
 
 	f.FilterSpec = func(in *pb.Network) {
-		if in.RoutingConfig != nil && in.RoutingConfig.RoutingMode == nil {
+		if in.RoutingConfig != nil && in.RoutingConfig.RoutingMode == nil && in.RoutingConfig.BgpBestPathSelectionMode == nil {
 			in.RoutingConfig = nil
 		}
 	}
