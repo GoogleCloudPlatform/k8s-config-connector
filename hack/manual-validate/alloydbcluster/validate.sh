@@ -207,6 +207,12 @@ if [[ -n "${WANT_SUBSCRIPTION_TYPE}" ]]; then
   mv_expect_jq create "cloud subscriptionType matches spec" "${CLOUD_JSON}" '.subscriptionType // empty' "${WANT_SUBSCRIPTION_TYPE}"
 fi
 
+# 7. dataplexConfig.enabled if present
+WANT_DATAPLEX_ENABLED="$(jq -r 'if .spec.dataplexConfig | has("enabled") then (.spec.dataplexConfig.enabled | tostring) else empty end' "${SNAP}")"
+if [[ -n "${WANT_DATAPLEX_ENABLED}" ]]; then
+  mv_expect_jq create "cloud dataplexConfig.enabled matches spec" "${CLOUD_JSON}" '(.dataplexConfig.enabled // false | tostring)' "${WANT_DATAPLEX_ENABLED}"
+fi
+
 # Out-of-band CLI describe
 mv_cli create gcloud-describe-cluster -- gcloud alloydb clusters describe "${CLUSTER_ID}" --region="${LOCATION}" --project="${GCP_PROJECT_ID}" --format=json || true
 
@@ -285,6 +291,12 @@ if [[ -n "${UPDATE}" ]]; then
   WANT_SUBSCRIPTION_TYPE="$(jq -r '.spec.subscriptionType // empty' "${SNAP}")"
   if [[ -n "${WANT_SUBSCRIPTION_TYPE}" ]]; then
     mv_expect_jq update "cloud subscriptionType matches spec" "${CLOUD_JSON}" '.subscriptionType // empty' "${WANT_SUBSCRIPTION_TYPE}"
+  fi
+
+  # Check dataplexConfig.enabled if updated/present
+  WANT_DATAPLEX_ENABLED="$(jq -r 'if .spec.dataplexConfig | has("enabled") then (.spec.dataplexConfig.enabled | tostring) else empty end' "${SNAP}")"
+  if [[ -n "${WANT_DATAPLEX_ENABLED}" ]]; then
+    mv_expect_jq update "cloud dataplexConfig.enabled matches spec" "${CLOUD_JSON}" '(.dataplexConfig.enabled // false | tostring)' "${WANT_DATAPLEX_ENABLED}"
   fi
 
   if [[ "${FUNCTIONAL}" == "1" ]]; then
