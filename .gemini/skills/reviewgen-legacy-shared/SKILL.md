@@ -65,7 +65,7 @@ Inspect `pkg/controller/resourceconfig/static_config.go` for the resource's `{Gr
 *   **No ad-hoc mode flags on adapters**: Avoid introducing mode flags (like `acquisition bool`) that branch inside `Update()`; keep reconciliation symmetric across all reconciles.
 *   **Standardized comparison helpers**: Prefer `common.CompareSpecifiedSpec` (`pkg/controller/direct/common/compare.go`) over adding ad-hoc output-only clearing or server-default clamping inside `populateDefaults`.
 *   **Document API quirks explicitly**: When normalizing non-obvious GCP API behavior (e.g., GCP omitting default enum values like `ANY_API` so they decode as `*_UNSPECIFIED`), handle it explicitly with a brief comment explaining the API quirk.
-*   **Targeted unit tests**: When modifying client-side helpers, `defaults.go`, template expansion, or normalization logic—especially inside a large diff or SDK migration—require focused unit tests. When reporting a bug, state concretely *how* to fix it and whether to cover it with a **unit test** vs. an E2E test.
+*   **No Standalone Unit Tests in Controllers, Mappers, or MockGCP**: Do NOT create or require standalone `*_test.go` or `*_mappings_test.go` files inside `pkg/controller/direct/<service>/` or `mockgcp/mock<service>/`. Direct controllers and mappers are verified centrally via `TestFocusedMappers` in `pkg/fuzztesting/fuzztests` and the fixture test runner (`hack/record-gcp` and `hack/compare-mock`). When reporting a bug or reviewing PRs, verify behavior with E2E fixture tests (`create.yaml` / `update.yaml`) and mock alignment, never by asking for standalone unit tests. Only shared library packages outside controllers/mocks (e.g. general utilities under `pkg/util/` or `pkg/k8s/`) use targeted unit tests.
 
 ---
 

@@ -157,6 +157,7 @@ Once definitions are updated, the agent must verify correctness of the field usi
      ```
 2. **Proceed to Test Skill (CRITICAL)**:
    - Refer to [.gemini/skills/test-terraform-fields/SKILL.md](https://github.com/GoogleCloudPlatform/k8s-config-connector/blob/master/.gemini/skills/test-terraform-fields/SKILL.md) to set up E2E tests, record golden files, check against MockGCP, and run linters.
+   - **No Standalone Unit Tests**: Do NOT add standalone unit tests (`*_test.go` or `*_mappings_test.go`) inside `mockgcp/mock<service>/` or `pkg/controller/direct/<service>/`. Resources are verified end-to-end using E2E fixtures (`create.yaml`/`update.yaml`), MockGCP alignment (`hack/compare-mock`), and the focused fuzzer (`TestFocusedMappers`).
    - > [!IMPORTANT]
      > When running E2E verification, do NOT just test your newly created test case. Modifying a resource schema will often affect other existing tests of that resource type (e.g. by adding new fields to their `observedState` or status). You **MUST** run the full group presubmit test suite under `dev/ci/presubmits/` (e.g., `dev/ci/presubmits/tests-e2e-fixtures-suite <service_name>`) to capture and commit these golden file updates.
 

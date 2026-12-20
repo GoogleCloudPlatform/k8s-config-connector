@@ -135,6 +135,7 @@ go vet ./pkg/dcl/... ./pkg/controller/dcl/...
      - Remove `<Kind>` from `ShouldTestRereconiliation` exclusions in `tests/e2e/ratcheting.go` if still present.
      - Record real-GCP golden traffic with **`RECORD_AUDIT_PROBE=1 hack/record-gcp "fixtures/^<testname>$"`** and commit the real-GCP baseline (including `_audit_probe.log`) **before** running `hack/compare-mock`. Record `GCP_PROJECT_ID` and UTC start/end timestamps in the PR description.
      - Run `hack/compare-mock "fixtures/^<testname>$"` and align MockGCP for the new field(s) (never mask diffs in `golden_alignment_test.go`).
+     - **No Standalone Unit Tests**: Do NOT create standalone `*_test.go` files inside `mockgcp/mock<service>/` or `pkg/controller/direct/<service>/`. Resources are verified end-to-end via E2E fixtures (`create.yaml`/`update.yaml`), MockGCP alignment (`hack/compare-mock`), and the focused fuzzer (`TestFocusedMappers`).
      - Run the full service group presubmit: `dev/ci/presubmits/tests-e2e-fixtures-suite <service>`.
 3. **Follow the Omitted / Unset Field Contract**:
    - **Default contract (unmanaged)**: If an optional field is not specified (or is removed) from `spec`, KCC leaves it unmanaged — preserving the live GCP value is expected, **not** a bug or "silent no-op".

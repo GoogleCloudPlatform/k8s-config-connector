@@ -78,6 +78,7 @@ This skill guides an automated agent through adding a missing field to a GCP res
      ```
    - If MockGCP does not yet support the new field or differs from real GCP behavior, update the MockGCP handlers under `mockgcp/mock<service>/` until `_http.log` and `_http_mock.log` have **zero discrepancies on the newly added field(s)**.
    - Never mask discrepancies on the new field in `pkg/test/resourcefixture/golden_alignment_test.go`, and scope any `Previsit` normalizers in `mockgcp/mock<service>/normalize.go` to `<service>.googleapis.com`.
+   - **No Standalone Unit Tests**: Do NOT create standalone `*_test.go` or `*_mappings_test.go` files inside `pkg/controller/direct/<service>/` or `mockgcp/mock<service>/`. Direct controllers and mappers are verified centrally via `TestFocusedMappers` in `pkg/fuzztesting/fuzztests` and the fixture test runner (`hack/record-gcp` and `hack/compare-mock`).
    - Run the full service group presubmit (`dev/ci/presubmits/tests-e2e-fixtures-suite <service>`) to confirm existing fixtures for `<Kind>` still pass with no unintended field leaks in `POST` or `PATCH`/`PUT` payloads.
 
 7b. **Follow the Omitted / Unset Field Contract**:
