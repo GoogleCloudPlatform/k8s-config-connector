@@ -46,6 +46,7 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/directbase"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/registry"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/export"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/k8s"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/label"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/mappers"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/structuredreporting"
@@ -98,6 +99,9 @@ func (m *computeDiskModel) AdapterForObject(ctx context.Context, op *directbase.
 	if err := common.NormalizeReferences(ctx, reader, obj, nil); err != nil {
 		return nil, fmt.Errorf("normalizing references: %w", err)
 	}
+	if err := resolveDiskEncryptionKeySecrets(ctx, reader, obj); err != nil {
+		return nil, err
+	}
 
 	mapCtx := &direct.MapContext{}
 	desired := ComputeDiskSpec_v1beta1_ToProto(mapCtx, &obj.Spec)
@@ -127,6 +131,29 @@ func (m *computeDiskModel) AdapterForObject(ctx context.Context, op *directbase.
 		desired:           desired,
 		reader:            reader,
 	}, nil
+}
+
+// resolveDiskEncryptionKeySecrets copies the Secret data referenced by
+// spec.diskEncryptionKey.rawKey.valueFrom and
+// spec.diskEncryptionKey.rsaEncryptedKey.valueFrom into the matching value
+// field, because the mapper only reads value. Like the Terraform controller,
+// it does not require the Secret while the object is being deleted.
+func resolveDiskEncryptionKeySecrets(ctx context.Context, reader client.Reader, obj *krm.ComputeDisk) error {
+	key := obj.Spec.DiskEncryptionKey
+	if key == nil || k8s.IsDeleted(&obj.ObjectMeta) {
+		return nil
+	}
+	if key.RawKey != nil {
+		if err := key.RawKey.NormalizeSecret(ctx, "spec.diskEncryptionKey.rawKey", obj.GetNamespace(), reader); err != nil {
+			return fmt.Errorf("resolving spec.diskEncryptionKey.rawKey: %w", err)
+		}
+	}
+	if key.RsaEncryptedKey != nil {
+		if err := key.RsaEncryptedKey.NormalizeSecret(ctx, "spec.diskEncryptionKey.rsaEncryptedKey", obj.GetNamespace(), reader); err != nil {
+			return fmt.Errorf("resolving spec.diskEncryptionKey.rsaEncryptedKey: %w", err)
+		}
+	}
+	return nil
 }
 
 func (m *computeDiskModel) AdapterForURL(ctx context.Context, url string) (directbase.Adapter, error) {
