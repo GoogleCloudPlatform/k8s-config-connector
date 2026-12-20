@@ -1,0 +1,116 @@
+[
+  {
+    "controller": "tf",
+    "isNewObject": true,
+    "resource": "DialogflowAgent/dialogflowagent-${uniqueId}",
+    "fields": [
+      {
+        "id": "api_version",
+        "old": "",
+        "new": ""
+      },
+      {
+        "id": "avatar_uri_backend",
+        "old": "",
+        "new": ""
+      },
+      {
+        "id": "default_language_code",
+        "old": "",
+        "new": "en"
+      },
+      {
+        "id": "display_name",
+        "old": "",
+        "new": "example_agent"
+      },
+      {
+        "id": "match_mode",
+        "old": "",
+        "new": ""
+      },
+      {
+        "id": "project",
+        "old": "",
+        "new": "${projectId}"
+      },
+      {
+        "id": "time_zone",
+        "old": "",
+        "new": "America/New_York"
+      }
+    ]
+  },
+  {
+    "controller": "tf",
+    "isNewObject": true,
+    "resource": "DialogflowEntityType/dialogflowentitytype-${uniqueId}",
+    "fields": [
+      {
+        "id": "display_name",
+        "old": "",
+        "new": "et-${uniqueId}"
+      },
+      {
+        "id": "entities.#",
+        "old": "",
+        "new": "2"
+      },
+      {
+        "id": "entities.0.synonyms.#",
+        "old": "",
+        "new": "2"
+      },
+      {
+        "id": "entities.0.synonyms.0",
+        "old": "",
+        "new": "synonym1"
+      },
+      {
+        "id": "entities.0.synonyms.1",
+        "old": "",
+        "new": "synonym2"
+      },
+      {
+        "id": "entities.0.value",
+        "old": "",
+        "new": "value1"
+      },
+      {
+        "id": "entities.1.synonyms.#",
+        "old": "",
+        "new": "2"
+      },
+      {
+        "id": "entities.1.synonyms.0",
+        "old": "",
+        "new": "synonym3"
+      },
+      {
+        "id": "entities.1.synonyms.1",
+        "old": "",
+        "new": "synonym4"
+      },
+      {
+        "id": "entities.1.value",
+        "old": "",
+        "new": "value2"
+      },
+      {
+        "id": "kind",
+        "old": "",
+        "new": "KIND_MAP"
+      },
+      {
+        "id": "name",
+        "old": "",
+        "new": ""
+      },
+      {
+        "id": "project",
+        "old": "",
+        "new": "${projectId}"
+      }
+    ]
+  }
+]

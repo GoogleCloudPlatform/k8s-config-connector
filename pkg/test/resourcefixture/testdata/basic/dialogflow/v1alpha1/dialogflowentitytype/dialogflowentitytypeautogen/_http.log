@@ -1,7 +1,6 @@
 # Phase: CREATE
 GET https://dialogflow.googleapis.com/v2/projects/${projectId}/agent?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
 404 Not Found
 Content-Type: application/json; charset=UTF-8
@@ -25,7 +24,6 @@ X-Xss-Protection: 0
 
 POST https://dialogflow.googleapis.com/v2/projects/${projectId}/agent?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
 {
   "defaultLanguageCode": "en",
@@ -56,7 +54,6 @@ X-Xss-Protection: 0
 
 GET https://dialogflow.googleapis.com/v2/projects/${projectId}/agent?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -79,9 +76,8 @@ X-Xss-Protection: 0
 
 ---
 
-POST https://dialogflow.googleapis.com/v2/projects/${projectId}/agent/entityTypes/?alt=json
+POST https://dialogflow.googleapis.com/v2/projects/${projectId}/agent/entityTypes?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
 {
   "displayName": "et-${uniqueId}",
@@ -101,7 +97,7 @@ User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-confi
       "value": "value2"
     }
   ],
-  "kind": "KIND_MAP"
+  "kind": 1
 }
 
 200 OK
@@ -132,15 +128,15 @@ X-Xss-Protection: 0
       "value": "value2"
     }
   ],
-  "kind": "KIND_MAP",
+  "kind": 1,
   "name": "projects/${projectId}/agent/entityTypes/${entityTypeID}"
 }
 
 ---
 
-GET https://dialogflow.googleapis.com/v2/projects/${projectId}/agent/entityTypes/${entityTypeID}?alt=json
+# Phase: UPDATE
+GET https://dialogflow.googleapis.com/v2/projects/${projectId}/agent/entityTypes/${entityTypeID}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -170,16 +166,117 @@ X-Xss-Protection: 0
       "value": "value2"
     }
   ],
-  "kind": "KIND_MAP",
+  "kind": 1,
+  "name": "projects/${projectId}/agent/entityTypes/${entityTypeID}"
+}
+
+---
+
+PATCH https://dialogflow.googleapis.com/v2/projects/${projectId}/agent/entityTypes/${entityTypeID}?%24alt=json%3Benum-encoding%3Dint&updateMask=displayName%2CenableFuzzyExtraction%2Centities
+Content-Type: application/json
+
+{
+  "displayName": "et-updated-${uniqueId}",
+  "enableFuzzyExtraction": true,
+  "entities": [
+    {
+      "synonyms": [
+        "synonym1",
+        "synonym2",
+        "synonym2updated"
+      ],
+      "value": "value1"
+    },
+    {
+      "synonyms": [
+        "synonym3",
+        "synonym4"
+      ],
+      "value": "value2"
+    }
+  ],
+  "kind": 1,
+  "name": "projects/${projectId}/agent/entityTypes/${entityTypeID}"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "displayName": "et-updated-${uniqueId}",
+  "enableFuzzyExtraction": true,
+  "entities": [
+    {
+      "synonyms": [
+        "synonym1",
+        "synonym2",
+        "synonym2updated"
+      ],
+      "value": "value1"
+    },
+    {
+      "synonyms": [
+        "synonym3",
+        "synonym4"
+      ],
+      "value": "value2"
+    }
+  ],
+  "kind": 1,
   "name": "projects/${projectId}/agent/entityTypes/${entityTypeID}"
 }
 
 ---
 
 # Phase: DELETE
-DELETE https://dialogflow.googleapis.com/v2/projects/${projectId}/agent/entityTypes/${entityTypeID}?alt=json
+GET https://dialogflow.googleapis.com/v2/projects/${projectId}/agent/entityTypes/${entityTypeID}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "displayName": "et-updated-${uniqueId}",
+  "enableFuzzyExtraction": true,
+  "entities": [
+    {
+      "synonyms": [
+        "synonym1",
+        "synonym2",
+        "synonym2updated"
+      ],
+      "value": "value1"
+    },
+    {
+      "synonyms": [
+        "synonym3",
+        "synonym4"
+      ],
+      "value": "value2"
+    }
+  ],
+  "kind": 1,
+  "name": "projects/${projectId}/agent/entityTypes/${entityTypeID}"
+}
+
+---
+
+DELETE https://dialogflow.googleapis.com/v2/projects/${projectId}/agent/entityTypes/${entityTypeID}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -197,7 +294,6 @@ X-Xss-Protection: 0
 
 GET https://dialogflow.googleapis.com/v2/projects/${projectId}/agent?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -222,7 +318,6 @@ X-Xss-Protection: 0
 
 DELETE https://dialogflow.googleapis.com/v2/projects/${projectId}/agent?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
 200 OK
 Content-Type: application/json; charset=UTF-8

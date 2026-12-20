@@ -26,6 +26,7 @@ import (
 	"google.golang.org/protobuf/types/known/emptypb"
 
 	pb "cloud.google.com/go/dialogflow/apiv2beta1/dialogflowpb"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/common/fields"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/pkg/storage"
 )
 
@@ -190,16 +191,23 @@ func (s *esEntityTypesServer) UpdateEntityType(ctx context.Context, req *pb.Upda
 	}
 
 	obj := proto.Clone(existing).(*pb.EntityType)
-	if entityType.GetDisplayName() != "" {
-		obj.DisplayName = entityType.GetDisplayName()
+	paths := req.GetUpdateMask().GetPaths()
+	if len(paths) > 0 {
+		if err := fields.UpdateByFieldMask(obj, entityType, paths); err != nil {
+			return nil, err
+		}
+	} else {
+		if entityType.GetDisplayName() != "" {
+			obj.DisplayName = entityType.GetDisplayName()
+		}
+		if entityType.GetKind() != pb.EntityType_KIND_UNSPECIFIED {
+			obj.Kind = entityType.GetKind()
+		}
+		if len(entityType.GetEntities()) > 0 {
+			obj.Entities = entityType.GetEntities()
+		}
+		obj.EnableFuzzyExtraction = entityType.GetEnableFuzzyExtraction()
 	}
-	if entityType.GetKind() != pb.EntityType_KIND_UNSPECIFIED {
-		obj.Kind = entityType.GetKind()
-	}
-	if len(entityType.GetEntities()) > 0 {
-		obj.Entities = entityType.GetEntities()
-	}
-	obj.EnableFuzzyExtraction = entityType.GetEnableFuzzyExtraction()
 
 	if err := s.storage.Update(ctx, fqn, obj); err != nil {
 		return nil, err
