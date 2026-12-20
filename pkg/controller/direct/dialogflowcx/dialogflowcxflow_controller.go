@@ -24,6 +24,8 @@ import (
 	"fmt"
 	"strings"
 
+	gcp "cloud.google.com/go/dialogflow/cx/apiv3"
+	cxpb "cloud.google.com/go/dialogflow/cx/apiv3/cxpb"
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/dialogflowcx/v1alpha1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/config"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
@@ -31,11 +33,7 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/directbase"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/registry"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/structuredreporting"
-
-	gcp "cloud.google.com/go/dialogflow/cx/apiv3"
-	cxpb "cloud.google.com/go/dialogflow/cx/apiv3/cxpb"
 	"google.golang.org/api/option"
-
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/klog/v2"
@@ -66,7 +64,7 @@ func (m *modelFlow) client(ctx context.Context, location string) (*gcp.FlowsClie
 	}
 	gcpClient, err := gcp.NewFlowsRESTClient(ctx, opts...)
 	if err != nil {
-		return nil, fmt.Errorf("building Flow client: %w", err)
+		return nil, fmt.Errorf("building Flows REST client: %w", err)
 	}
 	return gcpClient, nil
 }
@@ -89,9 +87,9 @@ func (m *modelFlow) AdapterForObject(ctx context.Context, op *directbase.Adapter
 		return nil, err
 	}
 	return &FlowAdapter{
-		id:        id,
-		gcpClient: gcpClient,
-		desired:   obj,
+		id:         id,
+		gcpClient:  gcpClient,
+		desiredKRM: obj,
 	}, nil
 }
 
@@ -114,17 +112,17 @@ func (m *modelFlow) AdapterForURL(ctx context.Context, url string) (directbase.A
 }
 
 type FlowAdapter struct {
-	id        *krm.DialogflowCXFlowIdentity
-	gcpClient *gcp.FlowsClient
-	desired   *krm.DialogflowCXFlow
-	actual    *cxpb.Flow
+	id         *krm.DialogflowCXFlowIdentity
+	gcpClient  *gcp.FlowsClient
+	desiredKRM *krm.DialogflowCXFlow
+	actual     *cxpb.Flow
 }
 
 var _ directbase.Adapter = &FlowAdapter{}
 
 func (a *FlowAdapter) Find(ctx context.Context) (bool, error) {
 	log := klog.FromContext(ctx)
-	log.V(2).Info("getting Flow", "name", a.id)
+	log.V(2).Info("getting DialogflowCXFlow", "name", a.id)
 	if !a.id.HasIdentitySpecified() {
 		return false, nil
 	}
@@ -132,63 +130,68 @@ func (a *FlowAdapter) Find(ctx context.Context) (bool, error) {
 	req := &cxpb.GetFlowRequest{
 		Name: a.id.String(),
 	}
-	if a.desired != nil {
-		req.LanguageCode = direct.ValueOf(a.desired.Spec.LanguageCode)
-	}
 	flowpb, err := a.gcpClient.GetFlow(ctx, req)
 	if err != nil {
 		if direct.IsNotFound(err) {
 			return false, nil
 		}
-		return false, fmt.Errorf("getting Flow %q: %w", a.id, err)
+		return false, fmt.Errorf("getting DialogflowCXFlow %q: %w", a.id, err)
 	}
 
 	a.actual = flowpb
 	return true, nil
 }
 
-// Create creates the resource in GCP based on `spec` and update the Config Connector object `status` based on the GCP response.
 func (a *FlowAdapter) Create(ctx context.Context, createOp *directbase.CreateOperation) error {
 	log := klog.FromContext(ctx)
-	log.V(2).Info("creating Flow", "name", a.id)
+	log.V(2).Info("creating DialogflowCXFlow", "name", a.id)
 	mapCtx := &direct.MapContext{}
 
-	desired := a.desired.DeepCopy()
+	desired := a.desiredKRM.DeepCopy()
 	resource := DialogflowCXFlowSpec_ToProto(mapCtx, &desired.Spec)
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
 
 	req := &cxpb.CreateFlowRequest{
-		Parent:       a.id.ParentString(),
-		Flow:         resource,
-		LanguageCode: direct.ValueOf(desired.Spec.LanguageCode),
+		Parent: a.id.ParentString(),
+		Flow:   resource,
+	}
+	if desired.Spec.LanguageCode != nil {
+		req.LanguageCode = *desired.Spec.LanguageCode
 	}
 	created, err := a.gcpClient.CreateFlow(ctx, req)
 	if err != nil {
-		return fmt.Errorf("creating Flow %s: %w", a.id, err)
+		return fmt.Errorf("creating DialogflowCXFlow %s: %w", a.id, err)
 	}
-	log.V(2).Info("successfully created Flow", "name", a.id)
+	log.V(2).Info("successfully created DialogflowCXFlow", "name", created.GetName())
 
-	status := &krm.DialogflowCXFlowStatus{}
 	parsedID := &krm.DialogflowCXFlowIdentity{}
-	if err := parsedID.FromExternal(created.Name); err != nil {
+	if err := parsedID.FromExternal(created.GetName()); err != nil {
 		return err
 	}
-	a.id.Flow = parsedID.Flow
+	resourceID := parsedID.Flow
+	if a.desiredKRM.Spec.ResourceID == nil || *a.desiredKRM.Spec.ResourceID == "" {
+		if err := createOp.SetSpecResourceID(ctx, resourceID); err != nil {
+			return err
+		}
+	}
+	a.id.Flow = resourceID
+	a.actual = created
+
+	status := &krm.DialogflowCXFlowStatus{}
 	status.ExternalRef = direct.LazyPtr(a.id.String())
 	status.Name = direct.LazyPtr(a.id.Flow)
 	return createOp.UpdateStatus(ctx, status, nil)
 }
 
-// Update updates the resource in GCP based on `spec` and update the Config Connector object `status` based on the GCP response.
 func (a *FlowAdapter) Update(ctx context.Context, updateOp *directbase.UpdateOperation) error {
 	log := klog.FromContext(ctx)
-	log.V(2).Info("updating Flow", "name", a.id)
+	log.V(2).Info("updating DialogflowCXFlow", "name", a.id)
 
-	report, updateMask, err := common.CompareBrownfieldSpec(
+	resource, report, updateMask, err := common.CompareGreenfieldSpec(
 		ctx,
-		&a.desired.Spec,
+		&a.desiredKRM.Spec,
 		a.actual,
 		DialogflowCXFlowSpec_FromProto,
 		DialogflowCXFlowSpec_ToProto,
@@ -202,25 +205,20 @@ func (a *FlowAdapter) Update(ctx context.Context, updateOp *directbase.UpdateOpe
 	} else {
 		report.Object = updateOp.GetUnstructured()
 		structuredreporting.ReportDiff(ctx, report)
-
-		mapCtx := &direct.MapContext{}
-		desired := a.desired.DeepCopy()
-		resource := DialogflowCXFlowSpec_ToProto(mapCtx, &desired.Spec)
-		if mapCtx.Err() != nil {
-			return mapCtx.Err()
-		}
 		resource.Name = a.id.String()
-
 		req := &cxpb.UpdateFlowRequest{
-			UpdateMask:   updateMask,
-			Flow:         resource,
-			LanguageCode: direct.ValueOf(a.desired.Spec.LanguageCode),
+			UpdateMask: updateMask,
+			Flow:       resource,
 		}
-		_, err = a.gcpClient.UpdateFlow(ctx, req)
+		if a.desiredKRM.Spec.LanguageCode != nil {
+			req.LanguageCode = *a.desiredKRM.Spec.LanguageCode
+		}
+		updated, err := a.gcpClient.UpdateFlow(ctx, req)
 		if err != nil {
-			return fmt.Errorf("updating Flow %s: %w", a.id, err)
+			return fmt.Errorf("updating DialogflowCXFlow %s: %w", a.id, err)
 		}
-		log.V(2).Info("successfully updated Flow", "name", a.id)
+		a.actual = updated
+		log.V(2).Info("successfully updated DialogflowCXFlow", "name", a.id)
 	}
 
 	status := &krm.DialogflowCXFlowStatus{}
@@ -229,7 +227,6 @@ func (a *FlowAdapter) Update(ctx context.Context, updateOp *directbase.UpdateOpe
 	return updateOp.UpdateStatus(ctx, status, nil)
 }
 
-// Export maps the GCP object to a Config Connector resource `spec`.
 func (a *FlowAdapter) Export(ctx context.Context) (*unstructured.Unstructured, error) {
 	if a.actual == nil {
 		return nil, fmt.Errorf("Find() not called")
@@ -242,22 +239,26 @@ func (a *FlowAdapter) Export(ctx context.Context) (*unstructured.Unstructured, e
 	if mapCtx.Err() != nil {
 		return nil, mapCtx.Err()
 	}
+	obj.Spec.Parent = direct.LazyPtr(a.id.ParentString())
 	uObj, err := runtime.DefaultUnstructuredConverter.ToUnstructured(obj)
 	if err != nil {
 		return nil, err
 	}
 
 	u.Object = uObj
-	u.SetName(a.id.String())
+	u.SetName(a.id.Flow)
 	u.SetGroupVersionKind(krm.DialogflowCXFlowGVK)
 
 	return u, nil
 }
 
-// Delete the resource from GCP service when the corresponding Config Connector resource is deleted.
 func (a *FlowAdapter) Delete(ctx context.Context, deleteOp *directbase.DeleteOperation) (bool, error) {
 	log := klog.FromContext(ctx)
-	log.V(2).Info("deleting Flow", "name", a.id)
+	log.V(2).Info("deleting DialogflowCXFlow", "name", a.id)
+
+	if !a.id.HasIdentitySpecified() {
+		return true, nil
+	}
 
 	req := &cxpb.DeleteFlowRequest{
 		Name: a.id.String(),
@@ -265,12 +266,11 @@ func (a *FlowAdapter) Delete(ctx context.Context, deleteOp *directbase.DeleteOpe
 	err := a.gcpClient.DeleteFlow(ctx, req)
 	if err != nil {
 		if direct.IsNotFound(err) {
-			// Return success if not found (assume it was already deleted).
-			log.V(2).Info("skipping delete for non-existent Flow, assuming it was already deleted", "name", a.id)
+			log.V(2).Info("skipping delete for non-existent DialogflowCXFlow, assuming it was already deleted", "name", a.id)
 			return true, nil
 		}
-		return false, fmt.Errorf("deleting Flow %s: %w", a.id, err)
+		return false, fmt.Errorf("deleting DialogflowCXFlow %s: %w", a.id, err)
 	}
-	log.V(2).Info("successfully deleted Flow", "name", a.id)
+	log.V(2).Info("successfully deleted DialogflowCXFlow", "name", a.id)
 	return true, nil
 }
