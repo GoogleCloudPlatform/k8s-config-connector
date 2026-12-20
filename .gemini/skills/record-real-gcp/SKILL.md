@@ -173,9 +173,9 @@ done
 ```
 
 Also briefly inspect the target resource's JSON payloads in `_http.log` and `status` in `_generated_object_*.golden.yaml` for fields that regexes can miss:
-*   **PII / Identity**: `creator`, `lastModifier`, `mutatedBy`, `email`, `userByEmail`, `owner`, `author`, `user`, `principal`, `member`, or real usernames/kerberos IDs. Also verify that service account emails use `${projectId}` / `${projectNumber}` rather than real project IDs/numbers.
+*   **PII / Identity**: `creator`, `lastModifier`, `mutatedBy`, `email`, `userByEmail`, `owner`, `author`, `user`, `principal`, `member`, or real usernames/kerberos IDs. Also verify that service account emails use `${projectId}` / `${projectNumber}` rather than real project IDs/numbers. Never hardcode CI service account names (e.g. `overseer-kcc-tester@...`) in golden logs or MockGCP handlers; use generic placeholders or normalize them via `ReplaceStringValue`.
 *   **Credentials / Secrets**: bearer tokens, API keys, private keys, certificates, cookies, activation keys.
-*   **Volatile Values**: Unix epoch timestamps (10- or 13-digit numbers in `*Time`, `*At`, `*Timestamp` fields), server-generated numeric IDs/UIDs, operation IDs, random suffixes in URLs/selfLinks, `etag` / `fingerprint` / `labelFingerprint` / `sha1Fingerprint`, and dynamic/ephemeral IP addresses.
+*   **Volatile Values**: Unix epoch timestamps (10- or 13-digit numbers in `*Time`, `*At`, `*Timestamp`, `createCompletionTime` fields), server-generated numeric IDs/UIDs, operation IDs (never hardcode literal `${operationID}` in mock objects; populate from the actual LRO operation name), random suffixes in URLs/selfLinks/staging buckets (e.g. random 8-character hashes), `etag` / `fingerprint` / `labelFingerprint` / `sha1Fingerprint`, and dynamic/ephemeral IP addresses.
 
 #### 2. Add Missing Normalization Rules (Batch All Fixes Together)
 

@@ -76,10 +76,10 @@ This skill outlines the review criteria for PRs that introduce new fields, updat
 * **Real GCP Test Verification**: [Pass/Pending/Needs-Human-Verification] - (New fixture AND existing fixtures verified on real GCP for backwards compatibility)
 * **TF / DCL Patch Integrity**: [Pass/Fail] - (Verified schema, expanders, flatteners, and `valueTemplate` optional-field defaults)
 * **CRD & Service Mapping**: [Pass/Fail] - (CRD and servicemapping updated)
-* **Test Fixture & Scenario Coverage**: [Pass/Fail] - (`create.yaml`/`update.yaml`, scenario tests for multi-step lifecycles, and targeted unit tests)
+* **Test Fixture & Scenario Coverage**: [Pass/Fail] - (`create.yaml`/`update.yaml`, scenario tests for multi-step lifecycles; no standalone unit tests in controllers or mockgcp)
 * **MockGCP and Real GCP Alignment**: [Pass/Fail] - (No unexpected diffs in new fields; checked any `realGCPSkipFixtures` additions in context)
 * **Direct Controller Alignment**: [Pass/Fail] - (`apis/`, mappers, fuzzers, code template conventions, API-quirk comments, and release-note warning if TF/DCL-defaulted)
 
 #### Actionable Findings:
-1. [File/location, specific issue, concrete fix, and unit vs. E2E test expectation]
+1. [File/location, specific issue, concrete fix, and fixture test expectation]
 ```
