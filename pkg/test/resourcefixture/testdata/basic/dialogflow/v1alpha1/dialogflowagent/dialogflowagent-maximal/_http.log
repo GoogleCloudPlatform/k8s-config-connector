@@ -1,7 +1,6 @@
 # Phase: CREATE
-GET https://dialogflow.googleapis.com/v2/projects/${projectId}/agent?alt=json
+GET https://dialogflow.googleapis.com/v2/projects/${projectId}/agent?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
 404 Not Found
 Content-Type: application/json; charset=UTF-8
@@ -23,18 +22,18 @@ X-Xss-Protection: 0
 
 ---
 
-POST https://dialogflow.googleapis.com/v2/projects/${projectId}/agent?alt=json
+POST https://dialogflow.googleapis.com/v2/projects/${projectId}/agent?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
 {
-  "apiVersion": "API_VERSION_V2_BETA_1",
+  "apiVersion": 3,
   "classificationThreshold": 0.5,
   "defaultLanguageCode": "en",
   "description": "Initial description",
   "displayName": "max-${uniqueId}",
   "enableLogging": true,
-  "matchMode": "MATCH_MODE_HYBRID",
+  "matchMode": 1,
+  "parent": "projects/${projectId}",
   "supportedLanguageCodes": [
     "fr",
     "es"
@@ -53,74 +52,27 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "apiVersion": "API_VERSION_V2_BETA_1",
+  "apiVersion": 3,
   "classificationThreshold": 0.5,
   "defaultLanguageCode": "en",
   "description": "Initial description",
   "displayName": "max-${uniqueId}",
   "enableLogging": true,
-  "matchMode": "MATCH_MODE_HYBRID",
+  "matchMode": 1,
   "parent": "projects/${projectId}",
   "supportedLanguageCodes": [
     "fr",
     "es"
   ],
-  "tier": "TIER_STANDARD",
-  "timeZone": "America/New_York"
-}
-
----
-
-GET https://dialogflow.googleapis.com/v2/projects/${projectId}/agent?alt=json
-Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
-
-200 OK
-Content-Type: application/json; charset=UTF-8
-Server: ESF
-Vary: Origin
-Vary: X-Origin
-Vary: Referer
-X-Content-Type-Options: nosniff
-X-Frame-Options: SAMEORIGIN
-X-Xss-Protection: 0
-
-{
-  "apiVersion": "API_VERSION_V2_BETA_1",
-  "classificationThreshold": 0.5,
-  "defaultLanguageCode": "en",
-  "description": "Initial description",
-  "displayName": "max-${uniqueId}",
-  "enableLogging": true,
-  "matchMode": "MATCH_MODE_HYBRID",
-  "parent": "projects/${projectId}",
-  "supportedLanguageCodes": [
-    "fr",
-    "es"
-  ],
-  "tier": "TIER_STANDARD",
+  "tier": 1,
   "timeZone": "America/New_York"
 }
 
 ---
 
 # Phase: UPDATE
-POST https://dialogflow.googleapis.com/v2/projects/${projectId}/agent?alt=json
+GET https://dialogflow.googleapis.com/v2/projects/${projectId}/agent?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
-
-{
-  "apiVersion": "API_VERSION_V2",
-  "classificationThreshold": 0.7,
-  "defaultLanguageCode": "en",
-  "description": "Updated description",
-  "displayName": "max-up-${uniqueId}",
-  "matchMode": "MATCH_MODE_ML_ONLY",
-  "supportedLanguageCodes": [
-    "de"
-  ],
-  "timeZone": "Europe/London"
-}
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -133,25 +85,40 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "apiVersion": "API_VERSION_V2",
-  "classificationThreshold": 0.7,
+  "apiVersion": 3,
+  "classificationThreshold": 0.5,
   "defaultLanguageCode": "en",
-  "description": "Updated description",
-  "displayName": "max-up-${uniqueId}",
-  "matchMode": "MATCH_MODE_ML_ONLY",
+  "description": "Initial description",
+  "displayName": "max-${uniqueId}",
+  "enableLogging": true,
+  "matchMode": 1,
   "parent": "projects/${projectId}",
   "supportedLanguageCodes": [
-    "de"
+    "fr",
+    "es"
   ],
-  "tier": "TIER_STANDARD",
-  "timeZone": "Europe/London"
+  "tier": 1,
+  "timeZone": "America/New_York"
 }
 
 ---
 
-GET https://dialogflow.googleapis.com/v2/projects/${projectId}/agent?alt=json
+POST https://dialogflow.googleapis.com/v2/projects/${projectId}/agent?%24alt=json%3Benum-encoding%3Dint&updateMask=apiVersion%2CclassificationThreshold%2Cdescription%2CdisplayName%2CenableLogging%2CmatchMode%2CsupportedLanguageCodes%2CtimeZone
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+{
+  "apiVersion": 2,
+  "classificationThreshold": 0.7,
+  "defaultLanguageCode": "en",
+  "description": "Updated description",
+  "displayName": "max-up-${uniqueId}",
+  "matchMode": 2,
+  "parent": "projects/${projectId}",
+  "supportedLanguageCodes": [
+    "de"
+  ],
+  "timeZone": "Europe/London"
+}
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -164,26 +131,55 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "apiVersion": "API_VERSION_V2",
+  "apiVersion": 2,
   "classificationThreshold": 0.7,
   "defaultLanguageCode": "en",
   "description": "Updated description",
   "displayName": "max-up-${uniqueId}",
-  "matchMode": "MATCH_MODE_ML_ONLY",
+  "matchMode": 2,
   "parent": "projects/${projectId}",
   "supportedLanguageCodes": [
     "de"
   ],
-  "tier": "TIER_STANDARD",
+  "tier": 1,
   "timeZone": "Europe/London"
 }
 
 ---
 
 # Phase: DELETE
-DELETE https://dialogflow.googleapis.com/v2/projects/${projectId}/agent?alt=json
+GET https://dialogflow.googleapis.com/v2/projects/${projectId}/agent?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "apiVersion": 2,
+  "classificationThreshold": 0.7,
+  "defaultLanguageCode": "en",
+  "description": "Updated description",
+  "displayName": "max-up-${uniqueId}",
+  "matchMode": 2,
+  "parent": "projects/${projectId}",
+  "supportedLanguageCodes": [
+    "de"
+  ],
+  "tier": 1,
+  "timeZone": "Europe/London"
+}
+
+---
+
+DELETE https://dialogflow.googleapis.com/v2/projects/${projectId}/agent?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
 
 200 OK
 Content-Type: application/json; charset=UTF-8
