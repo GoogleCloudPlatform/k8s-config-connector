@@ -201,6 +201,10 @@ cp ${REPO_ROOT}/mockgcp/apis/google/cloud/sql/v1beta4/* google/cloud/sql/v1beta4
 mkdir -p google/cloud/alloydb/v1beta
 cp ${REPO_ROOT}/mockgcp/apis/google/cloud/alloydb/v1beta/* google/cloud/alloydb/v1beta/
 
+# Overwrite networkconnectivity hub.proto with updated version that has ExportPscConfig
+mkdir -p google/cloud/networkconnectivity/v1
+cp ${REPO_ROOT}/mockgcp/apis/google/cloud/networkconnectivity/v1/* google/cloud/networkconnectivity/v1/
+
 # Patch cloud_sql_resources.proto to include connection_pool_config if missing
 if [ -f google/cloud/sql/v1beta4/cloud_sql_resources.proto ] && ! grep -q "connection_pool_config" google/cloud/sql/v1beta4/cloud_sql_resources.proto; then
   sed -i '/enable_dataplex_integration = 41;/a \ \ optional ConnectionPoolConfig connection_pool_config = 45;' google/cloud/sql/v1beta4/cloud_sql_resources.proto

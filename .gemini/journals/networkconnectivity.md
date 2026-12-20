@@ -1,3 +1,12 @@
+### [2026-12-20] NetworkConnectivityHub presetTopology and policyMode DCL support
+- **Context**: Adding `presetTopology` and `policyMode` fields to `NetworkConnectivityHub` managed by DCL.
+- **Problem**:
+  1. `NetworkConnectivityHub` is a DCL-managed resource (`pkg/controller/resourceconfig/static_config.go`). `policyMode` and `presetTopology` are immutable fields that default on the server (`POLICY_MODE = PRESET`, `PRESET_TOPOLOGY = MESH`) if unspecified on hub creation.
+  2. In DCL, immutable fields must be marked `x-kubernetes-immutable: true` in the YAML schema and `OperationSelector: dcl.RequiresRecreate()` in internal diffing. Because the GCP server automatically returns `policyMode: PRESET` and `presetTopology: MESH`, they must also be marked with `x-dcl-server-default: true` / `ServerDefault: true` in `dcl.DiffInfo` so pre-existing hubs that omit these fields in their spec do not trigger recreate/diff loops on upgrade.
+  3. Real GCP audit probes returned new fields in the response like `exportPscConfig`, requiring protobuf updates in `mockgcp/apis/google/cloud/networkconnectivity/v1/hub.proto` synced to `.build/googleapis.pb` via `generate-proto.sh`.
+- **Solution**: Patched vendored DCL (ga, beta, alpha), updated CRD and documentation, updated mockgcp and re-recorded golden traffic.
+- **Impact**: Server-defaulted immutable fields in DCL must always pair `RequiresRecreate()` with `ServerDefault: true` to preserve 0-write reconciliation across upgrades.
+
 ### [2026-05-12] NetworkConnectivityRegionalEndpoint lack of mutable fields
 - **Context**: Implementing `NetworkConnectivityRegionalEndpoint` using direct controller pattern.
 - **Problem**: The GCP API definition for `RegionalEndpoint` specifies no input fields other than the resource ID and parent URI. `Update`/`Patch` operations are completely omitted from the API surface.

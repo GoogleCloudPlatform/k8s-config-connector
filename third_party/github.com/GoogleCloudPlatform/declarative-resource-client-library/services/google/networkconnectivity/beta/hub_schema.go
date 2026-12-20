@@ -125,6 +125,32 @@ func DCLHubSchema() *dcl.Schema {
 								Description: "Immutable. The name of the hub. Hub names must be unique. They use the following form: `projects/{project_number}/locations/global/hubs/{hub_id}`",
 								Immutable:   true,
 							},
+							"policyMode": &dcl.Property{
+								Type:          "string",
+								GoName:        "PolicyMode",
+								GoType:        "HubPolicyModeEnum",
+								Description:   "Optional. The policy mode of this hub. Possible values: POLICY_MODE_UNSPECIFIED, PRESET",
+								Immutable:     true,
+								ServerDefault: true,
+								Enum: []string{
+									"POLICY_MODE_UNSPECIFIED",
+									"PRESET",
+								},
+							},
+							"presetTopology": &dcl.Property{
+								Type:          "string",
+								GoName:        "PresetTopology",
+								GoType:        "HubPresetTopologyEnum",
+								Description:   "Optional. The topology implemented in this hub. Currently, this field is only used when policyMode = PRESET. Possible values: PRESET_TOPOLOGY_UNSPECIFIED, MESH, STAR, HYBRID_INSPECTION",
+								Immutable:     true,
+								ServerDefault: true,
+								Enum: []string{
+									"PRESET_TOPOLOGY_UNSPECIFIED",
+									"MESH",
+									"STAR",
+									"HYBRID_INSPECTION",
+								},
+							},
 							"project": &dcl.Property{
 								Type:        "string",
 								GoName:      "Project",

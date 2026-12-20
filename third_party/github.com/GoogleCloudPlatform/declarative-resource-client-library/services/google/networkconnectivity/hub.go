@@ -25,19 +25,75 @@ import (
 )
 
 type Hub struct {
-	Name        *string           `json:"name"`
-	CreateTime  *string           `json:"createTime"`
-	UpdateTime  *string           `json:"updateTime"`
-	Labels      map[string]string `json:"labels"`
-	Description *string           `json:"description"`
-	UniqueId    *string           `json:"uniqueId"`
-	State       *HubStateEnum     `json:"state"`
-	Project     *string           `json:"project"`
-	RoutingVpcs []HubRoutingVpcs  `json:"routingVpcs"`
+	Name           *string                 `json:"name"`
+	CreateTime     *string                 `json:"createTime"`
+	UpdateTime     *string                 `json:"updateTime"`
+	Labels         map[string]string       `json:"labels"`
+	Description    *string                 `json:"description"`
+	UniqueId       *string                 `json:"uniqueId"`
+	State          *HubStateEnum           `json:"state"`
+	Project        *string                 `json:"project"`
+	RoutingVpcs    []HubRoutingVpcs        `json:"routingVpcs"`
+	PolicyMode     *HubPolicyModeEnum      `json:"policyMode"`
+	PresetTopology *HubPresetTopologyEnum  `json:"presetTopology"`
 }
 
 func (r *Hub) String() string {
 	return dcl.SprintResource(r)
+}
+
+// The enum HubPolicyModeEnum.
+type HubPolicyModeEnum string
+
+// HubPolicyModeEnumRef returns a *HubPolicyModeEnum with the value of string s
+// If the empty string is provided, nil is returned.
+func HubPolicyModeEnumRef(s string) *HubPolicyModeEnum {
+	v := HubPolicyModeEnum(s)
+	return &v
+}
+
+func (v HubPolicyModeEnum) Validate() error {
+	if string(v) == "" {
+		// Empty enum is okay.
+		return nil
+	}
+	for _, s := range []string{"POLICY_MODE_UNSPECIFIED", "PRESET"} {
+		if string(v) == s {
+			return nil
+		}
+	}
+	return &dcl.EnumInvalidError{
+		Enum:  "HubPolicyModeEnum",
+		Value: string(v),
+		Valid: []string{},
+	}
+}
+
+// The enum HubPresetTopologyEnum.
+type HubPresetTopologyEnum string
+
+// HubPresetTopologyEnumRef returns a *HubPresetTopologyEnum with the value of string s
+// If the empty string is provided, nil is returned.
+func HubPresetTopologyEnumRef(s string) *HubPresetTopologyEnum {
+	v := HubPresetTopologyEnum(s)
+	return &v
+}
+
+func (v HubPresetTopologyEnum) Validate() error {
+	if string(v) == "" {
+		// Empty enum is okay.
+		return nil
+	}
+	for _, s := range []string{"PRESET_TOPOLOGY_UNSPECIFIED", "MESH", "STAR", "HYBRID_INSPECTION"} {
+		if string(v) == s {
+			return nil
+		}
+	}
+	return &dcl.EnumInvalidError{
+		Enum:  "HubPresetTopologyEnum",
+		Value: string(v),
+		Valid: []string{},
+	}
 }
 
 // The enum HubStateEnum.
