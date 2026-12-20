@@ -30,6 +30,7 @@ import (
 
 	tfschema "github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
+	"k8s.io/apimachinery/pkg/runtime/schema"
 	"k8s.io/klog/v2"
 	"sigs.k8s.io/structured-merge-diff/v4/fieldpath"
 )
@@ -83,7 +84,7 @@ func GetSpecAndStatusFromState(resource *Resource, state *terraform.InstanceStat
 		}
 		target := &spec
 		if !fieldSchema.Required && !fieldSchema.Optional {
-			if stateintospec.OutputOnlyFieldsAreUnderObservedState(resource.GroupVersionKind()) {
+			if isOutputOnlyFieldUnderObservedState(resource.GroupVersionKind(), field) {
 				observedState, ok := status[k8s.ObservedStateFieldName]
 				if !ok {
 					// Always add the 'observedState' subfield if the resource
@@ -957,6 +958,19 @@ func isIgnoredField(field string, rc *corekccv1alpha1.ResourceConfig) bool {
 		if field == f {
 			return true
 		}
+	}
+	return false
+}
+
+func isOutputOnlyFieldUnderObservedState(gvk schema.GroupVersionKind, tfFieldName string) bool {
+	if stateintospec.OutputOnlyFieldsAreUnderObservedState(gvk) {
+		return true
+	}
+	// ContainerNodePool is a dual-controller resource whose CRD defines status and statusMessage
+	// under status.observedState, while legacy computed fields (instanceGroupUrls, managedInstanceGroupUrls,
+	// operation) remain directly under status.
+	if gvk.Kind == "ContainerNodePool" && (tfFieldName == "status" || tfFieldName == "status_message") {
+		return true
 	}
 	return false
 }
