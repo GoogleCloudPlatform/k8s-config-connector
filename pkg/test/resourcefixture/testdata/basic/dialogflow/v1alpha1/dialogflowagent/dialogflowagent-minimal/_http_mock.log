@@ -1,7 +1,6 @@
 # Phase: CREATE
-GET https://dialogflow.googleapis.com/v2/projects/${projectId}/agent?alt=json
+GET https://dialogflow.googleapis.com/v2/projects/${projectId}/agent?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 404 Not Found
 Content-Type: application/json; charset=UTF-8
@@ -23,13 +22,13 @@ X-Xss-Protection: 0
 
 ---
 
-POST https://dialogflow.googleapis.com/v2/projects/${projectId}/agent?alt=json
+POST https://dialogflow.googleapis.com/v2/projects/${projectId}/agent?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 {
   "defaultLanguageCode": "en",
   "displayName": "agent-${uniqueId}",
+  "parent": "projects/${projectId}",
   "timeZone": "America/New_York"
 }
 
@@ -44,53 +43,19 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "apiVersion": "API_VERSION_V2",
+  "apiVersion": 2,
   "defaultLanguageCode": "en",
   "displayName": "agent-${uniqueId}",
   "parent": "projects/${projectId}",
-  "tier": "TIER_STANDARD",
-  "timeZone": "America/New_York"
-}
-
----
-
-GET https://dialogflow.googleapis.com/v2/projects/${projectId}/agent?alt=json
-Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
-
-200 OK
-Content-Type: application/json; charset=UTF-8
-Server: ESF
-Vary: Origin
-Vary: X-Origin
-Vary: Referer
-X-Content-Type-Options: nosniff
-X-Frame-Options: SAMEORIGIN
-X-Xss-Protection: 0
-
-{
-  "apiVersion": "API_VERSION_V2",
-  "defaultLanguageCode": "en",
-  "displayName": "agent-${uniqueId}",
-  "parent": "projects/${projectId}",
-  "tier": "TIER_STANDARD",
+  "tier": 1,
   "timeZone": "America/New_York"
 }
 
 ---
 
 # Phase: UPDATE
-POST https://dialogflow.googleapis.com/v2/projects/${projectId}/agent?alt=json
+GET https://dialogflow.googleapis.com/v2/projects/${projectId}/agent?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
-
-{
-  "apiVersion": "API_VERSION_V2",
-  "defaultLanguageCode": "en",
-  "description": "Updated description",
-  "displayName": "updated-${uniqueId}",
-  "timeZone": "America/Los_Angeles"
-}
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -103,20 +68,26 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "apiVersion": "API_VERSION_V2",
+  "apiVersion": 2,
   "defaultLanguageCode": "en",
-  "description": "Updated description",
-  "displayName": "updated-${uniqueId}",
+  "displayName": "agent-${uniqueId}",
   "parent": "projects/${projectId}",
-  "tier": "TIER_STANDARD",
-  "timeZone": "America/Los_Angeles"
+  "tier": 1,
+  "timeZone": "America/New_York"
 }
 
 ---
 
-GET https://dialogflow.googleapis.com/v2/projects/${projectId}/agent?alt=json
+POST https://dialogflow.googleapis.com/v2/projects/${projectId}/agent?%24alt=json%3Benum-encoding%3Dint&updateMask=description%2CdisplayName%2CtimeZone
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+{
+  "defaultLanguageCode": "en",
+  "description": "Updated description",
+  "displayName": "updated-${uniqueId}",
+  "parent": "projects/${projectId}",
+  "timeZone": "America/Los_Angeles"
+}
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -129,21 +100,45 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "apiVersion": "API_VERSION_V2",
+  "apiVersion": 2,
   "defaultLanguageCode": "en",
   "description": "Updated description",
   "displayName": "updated-${uniqueId}",
   "parent": "projects/${projectId}",
-  "tier": "TIER_STANDARD",
+  "tier": 1,
   "timeZone": "America/Los_Angeles"
 }
 
 ---
 
 # Phase: DELETE
-DELETE https://dialogflow.googleapis.com/v2/projects/${projectId}/agent?alt=json
+GET https://dialogflow.googleapis.com/v2/projects/${projectId}/agent?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "apiVersion": 2,
+  "defaultLanguageCode": "en",
+  "description": "Updated description",
+  "displayName": "updated-${uniqueId}",
+  "parent": "projects/${projectId}",
+  "tier": 1,
+  "timeZone": "America/Los_Angeles"
+}
+
+---
+
+DELETE https://dialogflow.googleapis.com/v2/projects/${projectId}/agent?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
 
 200 OK
 Content-Type: application/json; charset=UTF-8

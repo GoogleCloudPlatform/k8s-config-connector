@@ -1,0 +1,4 @@
+7d6
+<     cnrm.cloud.google.com/state-into-spec: absent
+34a34
+>   externalRef: projects/${projectId}/agent
