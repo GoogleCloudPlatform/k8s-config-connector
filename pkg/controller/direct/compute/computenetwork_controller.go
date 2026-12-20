@@ -380,7 +380,10 @@ func compareNetwork(ctx context.Context, actual, desired *computepb.Network) (*s
 
 	clonedDesired := proto.CloneOf(desired)
 
-	if clonedDesired.RoutingConfig != nil && clonedDesired.RoutingConfig.BgpBestPathSelectionMode == nil && actual.RoutingConfig != nil && actual.RoutingConfig.BgpBestPathSelectionMode != nil {
+	if (clonedDesired.RoutingConfig == nil || clonedDesired.RoutingConfig.BgpBestPathSelectionMode == nil) && actual.RoutingConfig != nil && actual.RoutingConfig.BgpBestPathSelectionMode != nil {
+		if clonedDesired.RoutingConfig == nil {
+			clonedDesired.RoutingConfig = &computepb.NetworkRoutingConfig{}
+		}
 		clonedDesired.RoutingConfig.BgpBestPathSelectionMode = actual.RoutingConfig.BgpBestPathSelectionMode
 	}
 
