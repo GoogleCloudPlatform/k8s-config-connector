@@ -59,6 +59,7 @@ TBL_ID="${TBL_ID:-${TBL_K8S}}"
 
 LOCATION="us-central1"
 BQ="https://bigquery.googleapis.com/bigquery/v2/projects/${GCP_PROJECT_ID}"
+BT_ADMIN="https://bigtableadmin.googleapis.com/v2/projects/${GCP_PROJECT_ID}"
 
 KEYRING_K8S=""
 CRYPTOKEY_K8S=""
@@ -66,7 +67,13 @@ SVCID_K8S=""
 IAMPOLICY_K8S=""
 IAMSA_K8S=""
 DS_K8S=""
+DS_ID=""
 REF_TBL_K8S=""
+REF_TBL_ID=""
+BT_INSTANCE_K8S=""
+BT_INSTANCE_ID=""
+BT_TABLE_K8S=""
+BT_TABLE_ID=""
 
 if [[ -n "${DEPS}" ]]; then
   KEYRING_K8S="$(grep -A 5 'kind:[[:space:]]*KMSKeyRing' "${DEPS}" | grep -m1 '^[[:space:]]*name:[[:space:]]*' | awk '{print $2}' || true)"
@@ -75,15 +82,31 @@ if [[ -n "${DEPS}" ]]; then
   IAMPOLICY_K8S="$(grep -A 5 'kind:[[:space:]]*IAMPolicy' "${DEPS}" | grep -m1 '^[[:space:]]*name:[[:space:]]*' | awk '{print $2}' || true)"
   IAMSA_K8S="$(grep -A 5 'kind:[[:space:]]*IAMServiceAccount' "${DEPS}" | grep -m1 '^[[:space:]]*name:[[:space:]]*' | awk '{print $2}' || true)"
   DS_K8S="$(grep -A 5 'kind:[[:space:]]*BigQueryDataset' "${DEPS}" | grep -m1 '^[[:space:]]*name:[[:space:]]*' | awk '{print $2}' || true)"
+  DS_ID="$(grep -A 10 'kind:[[:space:]]*BigQueryDataset' "${DEPS}" | grep -m1 '^[[:space:]]*resourceID:[[:space:]]*' | awk '{print $2}' || true)"
+  DS_ID="${DS_ID:-${DS_K8S}}"
   REF_TBL_K8S="$(grep -A 5 'kind:[[:space:]]*BigQueryTable' "${DEPS}" | grep -m1 '^[[:space:]]*name:[[:space:]]*' | awk '{print $2}' || true)"
+  REF_TBL_ID="$(grep -A 10 'kind:[[:space:]]*BigQueryTable' "${DEPS}" | grep -m1 '^[[:space:]]*resourceID:[[:space:]]*' | awk '{print $2}' || true)"
+  REF_TBL_ID="${REF_TBL_ID:-${REF_TBL_K8S}}"
+  BT_INSTANCE_K8S="$(grep -A 5 'kind:[[:space:]]*BigtableInstance' "${DEPS}" | grep -m1 '^[[:space:]]*name:[[:space:]]*' | awk '{print $2}' || true)"
+  BT_INSTANCE_ID="$(grep -A 10 'kind:[[:space:]]*BigtableInstance' "${DEPS}" | grep -m1 '^[[:space:]]*resourceID:[[:space:]]*' | awk '{print $2}' || true)"
+  BT_INSTANCE_ID="${BT_INSTANCE_ID:-${BT_INSTANCE_K8S}}"
+  BT_TABLE_K8S="$(grep -A 5 'kind:[[:space:]]*BigtableTable' "${DEPS}" | grep -m1 '^[[:space:]]*name:[[:space:]]*' | awk '{print $2}' || true)"
+  BT_TABLE_ID="$(grep -A 10 'kind:[[:space:]]*BigtableTable' "${DEPS}" | grep -m1 '^[[:space:]]*resourceID:[[:space:]]*' | awk '{print $2}' || true)"
+  BT_TABLE_ID="${BT_TABLE_ID:-${BT_TABLE_K8S}}"
 fi
-
-DS_ID="${DS_K8S}"
-REF_TBL_ID="${REF_TBL_K8S}"
 
 DS_URL="${BQ}/datasets/${DS_ID}"
 TBL_URL="${DS_URL}/tables/${TBL_ID}"
 REF_TBL_URL="${DS_URL}/tables/${REF_TBL_ID}"
+
+BT_INSTANCE_URL=""
+BT_TABLE_URL=""
+if [[ -n "${BT_INSTANCE_ID}" ]]; then
+  BT_INSTANCE_URL="${BT_ADMIN}/instances/${BT_INSTANCE_ID}"
+fi
+if [[ -n "${BT_TABLE_ID}" && -n "${BT_INSTANCE_ID}" ]]; then
+  BT_TABLE_URL="${BT_INSTANCE_URL}/tables/${BT_TABLE_ID}"
+fi
 
 KMS_BASE="https://cloudkms.googleapis.com/v1/projects/${GCP_PROJECT_ID}/locations/${LOCATION}"
 KEYRING_URL="${KMS_BASE}/keyRings/${KEYRING_K8S}"
@@ -101,6 +124,12 @@ cleanup() {
     fi
     if [[ -n "${DS_K8S}" ]]; then
       mv_kubectl get bigquerydataset "${DS_K8S}" >/dev/null 2>&1 && mv_delete cleanup BigQueryDataset "${DS_K8S}" 300
+    fi
+    if [[ -n "${BT_TABLE_K8S}" ]]; then
+      mv_kubectl get bigtabletable "${BT_TABLE_K8S}" >/dev/null 2>&1 && mv_delete cleanup BigtableTable "${BT_TABLE_K8S}" 300
+    fi
+    if [[ -n "${BT_INSTANCE_K8S}" ]]; then
+      mv_kubectl get bigtableinstance "${BT_INSTANCE_K8S}" >/dev/null 2>&1 && mv_delete cleanup BigtableInstance "${BT_INSTANCE_K8S}" 300
     fi
     if [[ -n "${IAMSA_K8S}" ]]; then
       mv_kubectl get iamserviceaccount "${IAMSA_K8S}" >/dev/null 2>&1 && mv_delete cleanup IAMServiceAccount "${IAMSA_K8S}" 300
@@ -157,6 +186,32 @@ cleanup() {
     fi
   fi
 
+  if [[ -n "${BT_TABLE_K8S}" && -n "${BT_TABLE_URL}" ]]; then
+    code="$(mv_rest cleanup leakcheck-bigtable-table GET "${BT_TABLE_URL}")"
+    if [[ "${code}" == "404" ]]; then
+      mv_record cleanup "no leaked GCP resources (bigtable table gone)" PASS cloud/cleanup-leakcheck-bigtable-table.json "HTTP 404"
+    elif [[ "${code}" != "200" ]]; then
+      mv_record cleanup "no leaked GCP resources (bigtable table gone)" FAIL cloud/cleanup-leakcheck-bigtable-table.json \
+        "could not verify (HTTP ${code}); check manually: gcloud bigtable instances tables describe ${BT_TABLE_ID} --instance=${BT_INSTANCE_ID}"
+    else
+      mv_record cleanup "no leaked GCP resources (bigtable table gone)" FAIL cloud/cleanup-leakcheck-bigtable-table.json \
+        "HTTP ${code}; clean up manually: gcloud bigtable instances tables delete ${BT_TABLE_ID} --instance=${BT_INSTANCE_ID} --quiet"
+    fi
+  fi
+
+  if [[ -n "${BT_INSTANCE_K8S}" && -n "${BT_INSTANCE_URL}" ]]; then
+    code="$(mv_rest cleanup leakcheck-bigtable-instance GET "${BT_INSTANCE_URL}")"
+    if [[ "${code}" == "404" ]]; then
+      mv_record cleanup "no leaked GCP resources (bigtable instance gone)" PASS cloud/cleanup-leakcheck-bigtable-instance.json "HTTP 404"
+    elif [[ "${code}" != "200" ]]; then
+      mv_record cleanup "no leaked GCP resources (bigtable instance gone)" FAIL cloud/cleanup-leakcheck-bigtable-instance.json \
+        "could not verify (HTTP ${code}); check manually: gcloud bigtable instances describe ${BT_INSTANCE_ID}"
+    else
+      mv_record cleanup "no leaked GCP resources (bigtable instance gone)" FAIL cloud/cleanup-leakcheck-bigtable-instance.json \
+        "HTTP ${code}; clean up manually: gcloud bigtable instances delete ${BT_INSTANCE_ID} --quiet"
+    fi
+  fi
+
   if [[ "${KEEP_ENV:-0}" == "1" ]]; then
     mv_log "KEEP_ENV=1: envtest + manager left running. export KUBECONFIG=${KUBECONFIG}; pids:${MV_PIDS}"
   else
@@ -185,7 +240,7 @@ query_row() {
 
 # ---------------------------------------------------------------------------
 # Every API the controller, dependencies and out-of-band checks call.
-mv_enable_apis setup bigquery.googleapis.com cloudkms.googleapis.com iam.googleapis.com serviceusage.googleapis.com logging.googleapis.com
+mv_enable_apis setup bigquery.googleapis.com cloudkms.googleapis.com iam.googleapis.com serviceusage.googleapis.com logging.googleapis.com bigtable.googleapis.com bigtableadmin.googleapis.com
 mv_up
 
 # --- Phase: dependencies -----------------------------------------------------
@@ -215,6 +270,14 @@ if [[ -n "${DEPS}" ]]; then
   if [[ -n "${REF_TBL_K8S}" ]]; then
     mv_wait_ready deps BigQueryTable "${REF_TBL_K8S}" 300
     mv_wait_http deps ref-table "${REF_TBL_URL}" 200
+  fi
+  if [[ -n "${BT_INSTANCE_K8S}" ]]; then
+    mv_wait_ready deps BigtableInstance "${BT_INSTANCE_K8S}" 300
+    mv_wait_http deps bt-instance "${BT_INSTANCE_URL}" 200
+  fi
+  if [[ -n "${BT_TABLE_K8S}" ]]; then
+    mv_wait_ready deps BigtableTable "${BT_TABLE_K8S}" 300
+    mv_wait_http deps bt-table "${BT_TABLE_URL}" 200
   fi
 fi
 
@@ -295,10 +358,135 @@ if [[ "${WANT_FK_COUNT}" -gt 0 ]]; then
   mv_expect_jq create "cloud foreignKey name matches spec" "${MV_RUN_DIR}/cloud/create-table.json" '.tableConstraints.foreignKeys[0].name' "${WANT_FK_NAME}"
 fi
 
-WANT_FIELDS_COUNT="$(jq -r '[(.spec.schema | fromjson)[]] | length' "${SNAP}")"
-mv_expect_jq create "cloud schema field count matches spec" "${MV_RUN_DIR}/cloud/create-table.json" '[(.schema.fields // [])[]] | length' "${WANT_FIELDS_COUNT}"
-WANT_FIRST_FIELD="$(jq -r '[(.spec.schema | fromjson)[0].name] | .[0]' "${SNAP}")"
-mv_expect_jq create "cloud first schema field name matches spec" "${MV_RUN_DIR}/cloud/create-table.json" '.schema.fields[0].name' "${WANT_FIRST_FIELD}"
+WANT_SCHEMA="$(jq -r '.spec.schema // empty' "${SNAP}")"
+if [[ -n "${WANT_SCHEMA}" ]]; then
+  WANT_FIELDS_COUNT="$(jq -r '[(.spec.schema | fromjson)[]] | length' "${SNAP}")"
+  mv_expect_jq create "cloud schema field count matches spec" "${MV_RUN_DIR}/cloud/create-table.json" '[(.schema.fields // [])[]] | length' "${WANT_FIELDS_COUNT}"
+  WANT_FIRST_FIELD="$(jq -r '[(.spec.schema | fromjson)[0].name] | .[0]' "${SNAP}")"
+  mv_expect_jq create "cloud first schema field name matches spec" "${MV_RUN_DIR}/cloud/create-table.json" '.schema.fields[0].name' "${WANT_FIRST_FIELD}"
+fi
+
+# External data configuration and Bigtable options (#18941)
+HAS_BT_OPTS="$(jq -r 'if .spec.externalDataConfiguration.bigtableOptions then "true" else "false" end' "${SNAP}")"
+if [[ "${HAS_BT_OPTS}" == "true" ]]; then
+  mv_expect_jq create "cloud externalDataConfiguration sourceFormat is BIGTABLE" \
+    "${MV_RUN_DIR}/cloud/create-table.json" '.externalDataConfiguration.sourceFormat' "BIGTABLE"
+
+  WANT_IU="$(jq -r 'if .spec.externalDataConfiguration.bigtableOptions.ignoreUnspecifiedColumnFamilies != null then (.spec.externalDataConfiguration.bigtableOptions.ignoreUnspecifiedColumnFamilies | tostring) else empty end' "${SNAP}")"
+  if [[ -n "${WANT_IU}" ]]; then
+    mv_expect_jq create "cloud bigtableOptions ignoreUnspecifiedColumnFamilies matches spec" \
+      "${MV_RUN_DIR}/cloud/create-table.json" '(.externalDataConfiguration.bigtableOptions.ignoreUnspecifiedColumnFamilies // false) | tostring' "${WANT_IU}"
+  fi
+
+  WANT_RR="$(jq -r 'if .spec.externalDataConfiguration.bigtableOptions.readRowkeyAsString != null then (.spec.externalDataConfiguration.bigtableOptions.readRowkeyAsString | tostring) else empty end' "${SNAP}")"
+  if [[ -n "${WANT_RR}" ]]; then
+    mv_expect_jq create "cloud bigtableOptions readRowkeyAsString matches spec" \
+      "${MV_RUN_DIR}/cloud/create-table.json" '(.externalDataConfiguration.bigtableOptions.readRowkeyAsString // false) | tostring' "${WANT_RR}"
+  fi
+
+  WANT_OC="$(jq -r 'if .spec.externalDataConfiguration.bigtableOptions.outputColumnFamiliesAsJson != null then (.spec.externalDataConfiguration.bigtableOptions.outputColumnFamiliesAsJson | tostring) else empty end' "${SNAP}")"
+  if [[ -n "${WANT_OC}" ]]; then
+    mv_expect_jq create "cloud bigtableOptions outputColumnFamiliesAsJson matches spec" \
+      "${MV_RUN_DIR}/cloud/create-table.json" '(.externalDataConfiguration.bigtableOptions.outputColumnFamiliesAsJson // false) | tostring' "${WANT_OC}"
+  fi
+
+  WANT_CF_COUNT="$(jq -r '[(.spec.externalDataConfiguration.bigtableOptions.columnFamilies // [])[]] | length' "${SNAP}")"
+  mv_expect_jq create "cloud bigtableOptions columnFamilies count matches spec" \
+    "${MV_RUN_DIR}/cloud/create-table.json" '[(.externalDataConfiguration.bigtableOptions.columnFamilies // [])[]] | length' "${WANT_CF_COUNT}"
+
+  # Family 1
+  WANT_CF1_ID="$(jq -r '.spec.externalDataConfiguration.bigtableOptions.columnFamilies[0].familyID' "${SNAP}")"
+  mv_expect_jq create "cloud bigtableOptions family1 familyId matches spec" \
+    "${MV_RUN_DIR}/cloud/create-table.json" '.externalDataConfiguration.bigtableOptions.columnFamilies[0].familyId' "${WANT_CF1_ID}"
+  WANT_CF1_TYPE="$(jq -r '.spec.externalDataConfiguration.bigtableOptions.columnFamilies[0].type // empty' "${SNAP}")"
+  if [[ -n "${WANT_CF1_TYPE}" ]]; then
+    mv_expect_jq create "cloud bigtableOptions family1 type matches spec" \
+      "${MV_RUN_DIR}/cloud/create-table.json" '.externalDataConfiguration.bigtableOptions.columnFamilies[0].type' "${WANT_CF1_TYPE}"
+  fi
+  WANT_CF1_ENC="$(jq -r '.spec.externalDataConfiguration.bigtableOptions.columnFamilies[0].encoding // empty' "${SNAP}")"
+  if [[ -n "${WANT_CF1_ENC}" ]]; then
+    mv_expect_jq create "cloud bigtableOptions family1 encoding matches spec" \
+      "${MV_RUN_DIR}/cloud/create-table.json" '.externalDataConfiguration.bigtableOptions.columnFamilies[0].encoding' "${WANT_CF1_ENC}"
+  fi
+  WANT_CF1_ORL="$(jq -r 'if .spec.externalDataConfiguration.bigtableOptions.columnFamilies[0].onlyReadLatest != null then (.spec.externalDataConfiguration.bigtableOptions.columnFamilies[0].onlyReadLatest | tostring) else empty end' "${SNAP}")"
+  if [[ -n "${WANT_CF1_ORL}" ]]; then
+    mv_expect_jq create "cloud bigtableOptions family1 onlyReadLatest matches spec" \
+      "${MV_RUN_DIR}/cloud/create-table.json" '(.externalDataConfiguration.bigtableOptions.columnFamilies[0].onlyReadLatest // false) | tostring' "${WANT_CF1_ORL}"
+  fi
+
+  # Family 1 Columns
+  WANT_COL1_QE="$(jq -r '.spec.externalDataConfiguration.bigtableOptions.columnFamilies[0].columns[0].qualifierEncoded // empty' "${SNAP}")"
+  if [[ -n "${WANT_COL1_QE}" ]]; then
+    mv_expect_jq create "cloud bigtableOptions family1 col1 qualifierEncoded matches spec" \
+      "${MV_RUN_DIR}/cloud/create-table.json" '.externalDataConfiguration.bigtableOptions.columnFamilies[0].columns[0].qualifierEncoded' "${WANT_COL1_QE}"
+  fi
+  WANT_COL1_FN="$(jq -r '.spec.externalDataConfiguration.bigtableOptions.columnFamilies[0].columns[0].fieldName // empty' "${SNAP}")"
+  if [[ -n "${WANT_COL1_FN}" ]]; then
+    mv_expect_jq create "cloud bigtableOptions family1 col1 fieldName matches spec" \
+      "${MV_RUN_DIR}/cloud/create-table.json" '.externalDataConfiguration.bigtableOptions.columnFamilies[0].columns[0].fieldName' "${WANT_COL1_FN}"
+  fi
+  WANT_COL1_TYPE="$(jq -r '.spec.externalDataConfiguration.bigtableOptions.columnFamilies[0].columns[0].type // empty' "${SNAP}")"
+  if [[ -n "${WANT_COL1_TYPE}" ]]; then
+    mv_expect_jq create "cloud bigtableOptions family1 col1 type matches spec" \
+      "${MV_RUN_DIR}/cloud/create-table.json" '.externalDataConfiguration.bigtableOptions.columnFamilies[0].columns[0].type' "${WANT_COL1_TYPE}"
+  fi
+  WANT_COL1_ENC="$(jq -r '.spec.externalDataConfiguration.bigtableOptions.columnFamilies[0].columns[0].encoding // empty' "${SNAP}")"
+  if [[ -n "${WANT_COL1_ENC}" ]]; then
+    mv_expect_jq create "cloud bigtableOptions family1 col1 encoding matches spec" \
+      "${MV_RUN_DIR}/cloud/create-table.json" '.externalDataConfiguration.bigtableOptions.columnFamilies[0].columns[0].encoding' "${WANT_COL1_ENC}"
+  fi
+  WANT_COL1_ORL="$(jq -r 'if .spec.externalDataConfiguration.bigtableOptions.columnFamilies[0].columns[0].onlyReadLatest != null then (.spec.externalDataConfiguration.bigtableOptions.columnFamilies[0].columns[0].onlyReadLatest | tostring) else empty end' "${SNAP}")"
+  if [[ -n "${WANT_COL1_ORL}" ]]; then
+    mv_expect_jq create "cloud bigtableOptions family1 col1 onlyReadLatest matches spec" \
+      "${MV_RUN_DIR}/cloud/create-table.json" '(.externalDataConfiguration.bigtableOptions.columnFamilies[0].columns[0].onlyReadLatest // false) | tostring' "${WANT_COL1_ORL}"
+  fi
+
+  WANT_COL2_QS="$(jq -r '.spec.externalDataConfiguration.bigtableOptions.columnFamilies[0].columns[1].qualifierString // empty' "${SNAP}")"
+  if [[ -n "${WANT_COL2_QS}" ]]; then
+    mv_expect_jq create "cloud bigtableOptions family1 col2 qualifierString matches spec" \
+      "${MV_RUN_DIR}/cloud/create-table.json" '.externalDataConfiguration.bigtableOptions.columnFamilies[0].columns[1].qualifierString' "${WANT_COL2_QS}"
+  fi
+  WANT_COL2_FN="$(jq -r '.spec.externalDataConfiguration.bigtableOptions.columnFamilies[0].columns[1].fieldName // empty' "${SNAP}")"
+  if [[ -n "${WANT_COL2_FN}" ]]; then
+    mv_expect_jq create "cloud bigtableOptions family1 col2 fieldName matches spec" \
+      "${MV_RUN_DIR}/cloud/create-table.json" '.externalDataConfiguration.bigtableOptions.columnFamilies[0].columns[1].fieldName' "${WANT_COL2_FN}"
+  fi
+  WANT_COL2_TYPE="$(jq -r '.spec.externalDataConfiguration.bigtableOptions.columnFamilies[0].columns[1].type // empty' "${SNAP}")"
+  if [[ -n "${WANT_COL2_TYPE}" ]]; then
+    mv_expect_jq create "cloud bigtableOptions family1 col2 type matches spec" \
+      "${MV_RUN_DIR}/cloud/create-table.json" '.externalDataConfiguration.bigtableOptions.columnFamilies[0].columns[1].type' "${WANT_COL2_TYPE}"
+  fi
+  WANT_COL2_ENC="$(jq -r '.spec.externalDataConfiguration.bigtableOptions.columnFamilies[0].columns[1].encoding // empty' "${SNAP}")"
+  if [[ -n "${WANT_COL2_ENC}" ]]; then
+    mv_expect_jq create "cloud bigtableOptions family1 col2 encoding matches spec" \
+      "${MV_RUN_DIR}/cloud/create-table.json" '.externalDataConfiguration.bigtableOptions.columnFamilies[0].columns[1].encoding' "${WANT_COL2_ENC}"
+  fi
+  WANT_COL2_ORL="$(jq -r 'if .spec.externalDataConfiguration.bigtableOptions.columnFamilies[0].columns[1].onlyReadLatest != null then (.spec.externalDataConfiguration.bigtableOptions.columnFamilies[0].columns[1].onlyReadLatest | tostring) else empty end' "${SNAP}")"
+  if [[ -n "${WANT_COL2_ORL}" ]]; then
+    mv_expect_jq create "cloud bigtableOptions family1 col2 onlyReadLatest matches spec" \
+      "${MV_RUN_DIR}/cloud/create-table.json" '(.externalDataConfiguration.bigtableOptions.columnFamilies[0].columns[1].onlyReadLatest // false) | tostring' "${WANT_COL2_ORL}"
+  fi
+
+  # Family 2
+  WANT_CF2_ID="$(jq -r '.spec.externalDataConfiguration.bigtableOptions.columnFamilies[1].familyID' "${SNAP}")"
+  mv_expect_jq create "cloud bigtableOptions family2 familyId matches spec" \
+    "${MV_RUN_DIR}/cloud/create-table.json" '.externalDataConfiguration.bigtableOptions.columnFamilies[1].familyId' "${WANT_CF2_ID}"
+  WANT_CF2_TYPE="$(jq -r '.spec.externalDataConfiguration.bigtableOptions.columnFamilies[1].type // empty' "${SNAP}")"
+  if [[ -n "${WANT_CF2_TYPE}" ]]; then
+    mv_expect_jq create "cloud bigtableOptions family2 type matches spec" \
+      "${MV_RUN_DIR}/cloud/create-table.json" '.externalDataConfiguration.bigtableOptions.columnFamilies[1].type' "${WANT_CF2_TYPE}"
+  fi
+  WANT_CF2_ENC="$(jq -r '.spec.externalDataConfiguration.bigtableOptions.columnFamilies[1].encoding // empty' "${SNAP}")"
+  if [[ -n "${WANT_CF2_ENC}" ]]; then
+    mv_expect_jq create "cloud bigtableOptions family2 encoding matches spec" \
+      "${MV_RUN_DIR}/cloud/create-table.json" '.externalDataConfiguration.bigtableOptions.columnFamilies[1].encoding' "${WANT_CF2_ENC}"
+  fi
+  WANT_CF2_ORL="$(jq -r 'if .spec.externalDataConfiguration.bigtableOptions.columnFamilies[1].onlyReadLatest != null then (.spec.externalDataConfiguration.bigtableOptions.columnFamilies[1].onlyReadLatest | tostring) else empty end' "${SNAP}")"
+  if [[ -n "${WANT_CF2_ORL}" ]]; then
+    mv_expect_jq create "cloud bigtableOptions family2 onlyReadLatest matches spec" \
+      "${MV_RUN_DIR}/cloud/create-table.json" '(.externalDataConfiguration.bigtableOptions.columnFamilies[1].onlyReadLatest // false) | tostring' "${WANT_CF2_ORL}"
+  fi
+fi
 
 # Out-of-band CLI describe via bq
 mv_cli create bq-show -- bq --project_id="${GCP_PROJECT_ID}" show --format=prettyjson "${GCP_PROJECT_ID}:${DS_ID}.${TBL_ID}" || true
@@ -308,18 +496,25 @@ else
   mv_record create "bq show returns table json" FAIL cloud/create-bq-show.txt "table ID not found in bq show output"
 fi
 
-# Functional check: insert a row via bq DML and query it back
+# Functional check: insert a row via bq DML (native tables) or query table (external tables)
 if [[ "${FUNCTIONAL}" == "1" ]]; then
-  rpf="$(jq -r '.spec.requirePartitionFilter // false' "${SNAP}")"
-  insert_sql="INSERT INTO \`${GCP_PROJECT_ID}.${DS_ID}.${TBL_ID}\` (name) VALUES ('test-user')"
-  if [[ "${rpf}" == "true" ]]; then
-    insert_sql="INSERT INTO \`${GCP_PROJECT_ID}.${DS_ID}.${TBL_ID}\` (name, post_abbr, date) VALUES ('test-user', 'CA', CURRENT_DATE())"
+  if [[ "${HAS_BT_OPTS}" == "true" ]]; then
+    mv_cli create bq-query -- bq --project_id="${GCP_PROJECT_ID}" --location="${LOCATION}" query \
+      --use_legacy_sql=false "SELECT count(*) FROM \`${GCP_PROJECT_ID}.${DS_ID}.${TBL_ID}\`" && \
+      mv_record create "queried external table via bq" PASS cloud/create-bq-query.txt "" || \
+      mv_record create "queried external table via bq" FAIL cloud/create-bq-query.txt "see file"
+  else
+    rpf="$(jq -r '.spec.requirePartitionFilter // false' "${SNAP}")"
+    insert_sql="INSERT INTO \`${GCP_PROJECT_ID}.${DS_ID}.${TBL_ID}\` (name) VALUES ('test-user')"
+    if [[ "${rpf}" == "true" ]]; then
+      insert_sql="INSERT INTO \`${GCP_PROJECT_ID}.${DS_ID}.${TBL_ID}\` (name, post_abbr, date) VALUES ('test-user', 'CA', CURRENT_DATE())"
+    fi
+    mv_cli create insert-row -- bq --project_id="${GCP_PROJECT_ID}" --location="${LOCATION}" query \
+      --use_legacy_sql=false "${insert_sql}" && \
+      mv_record create "inserted test row via bq DML" PASS cloud/create-insert-row.txt "" || \
+      mv_record create "inserted test row via bq DML" FAIL cloud/create-insert-row.txt "see file"
+    mv_expect_eq create "functional check: row queryable via bq" "test-user" "$(query_row create query-created)" cloud/create-query-created.txt
   fi
-  mv_cli create insert-row -- bq --project_id="${GCP_PROJECT_ID}" --location="${LOCATION}" query \
-    --use_legacy_sql=false "${insert_sql}" && \
-    mv_record create "inserted test row via bq DML" PASS cloud/create-insert-row.txt "" || \
-    mv_record create "inserted test row via bq DML" FAIL cloud/create-insert-row.txt "see file"
-  mv_expect_eq create "functional check: row queryable via bq" "test-user" "$(query_row create query-created)" cloud/create-query-created.txt
 fi
 
 # --- Phase: update -----------------------------------------------------------
@@ -331,6 +526,11 @@ if [[ -n "${UPDATE}" ]]; then
   mv_expect_jq update "k8s generation advanced to 2" "${SNAP}" '.metadata.generation' "2"
 
   mv_wait_http update table "${TBL_URL}" 200
+
+  WANT_FN_U="$(jq -r '.spec.friendlyName // empty' "${SNAP}")"
+  if [[ -n "${WANT_FN_U}" ]]; then
+    mv_expect_jq update "cloud friendlyName updated to new spec" "${MV_RUN_DIR}/cloud/update-table.json" '.friendlyName' "${WANT_FN_U}"
+  fi
 
   WANT_DESC_U="$(jq -r '.spec.description // empty' "${SNAP}")"
   if [[ -n "${WANT_DESC_U}" ]]; then
@@ -357,9 +557,70 @@ if [[ -n "${UPDATE}" ]]; then
       "${MV_RUN_DIR}/cloud/update-table.json" '.encryptionConfiguration.kmsKeyName' "${EXPECTED_KMS_KEY}"
   fi
 
-  # Functional check: row still accessible after update
+  # Bigtable options update verification (#18941)
+  HAS_BT_OPTS_U="$(jq -r 'if .spec.externalDataConfiguration.bigtableOptions then "true" else "false" end' "${SNAP}")"
+  if [[ "${HAS_BT_OPTS_U}" == "true" ]]; then
+    WANT_IU_U="$(jq -r 'if .spec.externalDataConfiguration.bigtableOptions.ignoreUnspecifiedColumnFamilies != null then (.spec.externalDataConfiguration.bigtableOptions.ignoreUnspecifiedColumnFamilies | tostring) else empty end' "${SNAP}")"
+    if [[ -n "${WANT_IU_U}" ]]; then
+      mv_expect_jq update "cloud bigtableOptions ignoreUnspecifiedColumnFamilies updated" \
+        "${MV_RUN_DIR}/cloud/update-table.json" '(.externalDataConfiguration.bigtableOptions.ignoreUnspecifiedColumnFamilies // false) | tostring' "${WANT_IU_U}"
+    fi
+
+    WANT_RR_U="$(jq -r 'if .spec.externalDataConfiguration.bigtableOptions.readRowkeyAsString != null then (.spec.externalDataConfiguration.bigtableOptions.readRowkeyAsString | tostring) else empty end' "${SNAP}")"
+    if [[ -n "${WANT_RR_U}" ]]; then
+      mv_expect_jq update "cloud bigtableOptions readRowkeyAsString updated" \
+        "${MV_RUN_DIR}/cloud/update-table.json" '(.externalDataConfiguration.bigtableOptions.readRowkeyAsString // false) | tostring' "${WANT_RR_U}"
+    fi
+
+    WANT_CF1_TYPE_U="$(jq -r '.spec.externalDataConfiguration.bigtableOptions.columnFamilies[0].type // empty' "${SNAP}")"
+    if [[ -n "${WANT_CF1_TYPE_U}" ]]; then
+      mv_expect_jq update "cloud bigtableOptions family1 type updated" \
+        "${MV_RUN_DIR}/cloud/update-table.json" '.externalDataConfiguration.bigtableOptions.columnFamilies[0].type' "${WANT_CF1_TYPE_U}"
+    fi
+    WANT_CF1_ORL_U="$(jq -r 'if .spec.externalDataConfiguration.bigtableOptions.columnFamilies[0].onlyReadLatest != null then (.spec.externalDataConfiguration.bigtableOptions.columnFamilies[0].onlyReadLatest | tostring) else empty end' "${SNAP}")"
+    if [[ -n "${WANT_CF1_ORL_U}" ]]; then
+      mv_expect_jq update "cloud bigtableOptions family1 onlyReadLatest updated" \
+        "${MV_RUN_DIR}/cloud/update-table.json" '(.externalDataConfiguration.bigtableOptions.columnFamilies[0].onlyReadLatest // false) | tostring' "${WANT_CF1_ORL_U}"
+    fi
+
+    WANT_COL1_ORL_U="$(jq -r 'if .spec.externalDataConfiguration.bigtableOptions.columnFamilies[0].columns[0].onlyReadLatest != null then (.spec.externalDataConfiguration.bigtableOptions.columnFamilies[0].columns[0].onlyReadLatest | tostring) else empty end' "${SNAP}")"
+    if [[ -n "${WANT_COL1_ORL_U}" ]]; then
+      mv_expect_jq update "cloud bigtableOptions family1 col1 onlyReadLatest updated" \
+        "${MV_RUN_DIR}/cloud/update-table.json" '(.externalDataConfiguration.bigtableOptions.columnFamilies[0].columns[0].onlyReadLatest // false) | tostring' "${WANT_COL1_ORL_U}"
+    fi
+    WANT_COL2_ORL_U="$(jq -r 'if .spec.externalDataConfiguration.bigtableOptions.columnFamilies[0].columns[1].onlyReadLatest != null then (.spec.externalDataConfiguration.bigtableOptions.columnFamilies[0].columns[1].onlyReadLatest | tostring) else empty end' "${SNAP}")"
+    if [[ -n "${WANT_COL2_ORL_U}" ]]; then
+      mv_expect_jq update "cloud bigtableOptions family1 col2 onlyReadLatest updated" \
+        "${MV_RUN_DIR}/cloud/update-table.json" '(.externalDataConfiguration.bigtableOptions.columnFamilies[0].columns[1].onlyReadLatest // false) | tostring' "${WANT_COL2_ORL_U}"
+    fi
+
+    WANT_CF2_TYPE_U="$(jq -r '.spec.externalDataConfiguration.bigtableOptions.columnFamilies[1].type // empty' "${SNAP}")"
+    if [[ -n "${WANT_CF2_TYPE_U}" ]]; then
+      mv_expect_jq update "cloud bigtableOptions family2 type updated" \
+        "${MV_RUN_DIR}/cloud/update-table.json" '.externalDataConfiguration.bigtableOptions.columnFamilies[1].type' "${WANT_CF2_TYPE_U}"
+    fi
+    WANT_CF2_ENC_U="$(jq -r '.spec.externalDataConfiguration.bigtableOptions.columnFamilies[1].encoding // empty' "${SNAP}")"
+    if [[ -n "${WANT_CF2_ENC_U}" ]]; then
+      mv_expect_jq update "cloud bigtableOptions family2 encoding updated" \
+        "${MV_RUN_DIR}/cloud/update-table.json" '.externalDataConfiguration.bigtableOptions.columnFamilies[1].encoding' "${WANT_CF2_ENC_U}"
+    fi
+    WANT_CF2_ORL_U="$(jq -r 'if .spec.externalDataConfiguration.bigtableOptions.columnFamilies[1].onlyReadLatest != null then (.spec.externalDataConfiguration.bigtableOptions.columnFamilies[1].onlyReadLatest | tostring) else empty end' "${SNAP}")"
+    if [[ -n "${WANT_CF2_ORL_U}" ]]; then
+      mv_expect_jq update "cloud bigtableOptions family2 onlyReadLatest updated" \
+        "${MV_RUN_DIR}/cloud/update-table.json" '(.externalDataConfiguration.bigtableOptions.columnFamilies[1].onlyReadLatest // false) | tostring' "${WANT_CF2_ORL_U}"
+    fi
+  fi
+
+  # Functional check: row still accessible after update (native) or query still succeeds (external)
   if [[ "${FUNCTIONAL}" == "1" ]]; then
-    mv_expect_eq update "functional check: row still queryable after update" "test-user" "$(query_row update query-updated)" cloud/update-query-updated.txt
+    if [[ "${HAS_BT_OPTS_U}" == "true" ]]; then
+      mv_cli update bq-query -- bq --project_id="${GCP_PROJECT_ID}" --location="${LOCATION}" query \
+        --use_legacy_sql=false "SELECT count(*) FROM \`${GCP_PROJECT_ID}.${DS_ID}.${TBL_ID}\`" && \
+        mv_record update "functional check: external table still queryable via bq" PASS cloud/update-bq-query.txt "" || \
+        mv_record update "functional check: external table still queryable via bq" FAIL cloud/update-bq-query.txt "see file"
+    else
+      mv_expect_eq update "functional check: row still queryable after update" "test-user" "$(query_row update query-updated)" cloud/update-query-updated.txt
+    fi
   fi
 fi
 
@@ -373,7 +634,7 @@ mv_expect_jq steady "still Ready, observedGeneration == generation" "${SNAP}" \
 mv_delete delete BigQueryTable "${TBL_K8S}" 300
 mv_wait_http delete table-gone "${TBL_URL}" 404
 
-# Ordered admin-activity audit-log calls: InsertTable, update, UpdateTable, delete, DeleteTable
+# Ordered admin-activity audit-log calls: InsertTable,update,UpdateTable,delete,DeleteTable
 # BigQuery logs dual methods (legacy tableservice.* and v2 TableService.*) on update and delete.
 mv_expect_audit delete audit-table "tables/${TBL_ID}" "InsertTable,update,UpdateTable,delete,DeleteTable"
 
@@ -395,6 +656,14 @@ fi
 if [[ -n "${DS_K8S}" ]]; then
   mv_delete teardown BigQueryDataset "${DS_K8S}" 300
   mv_wait_http teardown dataset-gone "${DS_URL}" 404
+fi
+if [[ -n "${BT_TABLE_K8S}" ]]; then
+  mv_delete teardown BigtableTable "${BT_TABLE_K8S}" 300
+  mv_wait_http teardown bt-table-gone "${BT_TABLE_URL}" 404
+fi
+if [[ -n "${BT_INSTANCE_K8S}" ]]; then
+  mv_delete teardown BigtableInstance "${BT_INSTANCE_K8S}" 300
+  mv_wait_http teardown bt-instance-gone "${BT_INSTANCE_URL}" 404
 fi
 if [[ -n "${IAMSA_K8S}" ]]; then
   mv_delete teardown IAMServiceAccount "${IAMSA_K8S}" 300
