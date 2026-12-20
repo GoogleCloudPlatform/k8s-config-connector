@@ -760,6 +760,11 @@ func (in *StorageBucketSpec) DeepCopyInto(out *StorageBucketSpec) {
 		*out = new(bool)
 		**out = **in
 	}
+	if in.EnableObjectRetention != nil {
+		in, out := &in.EnableObjectRetention, &out.EnableObjectRetention
+		*out = new(bool)
+		**out = **in
+	}
 	if in.Encryption != nil {
 		in, out := &in.Encryption, &out.Encryption
 		*out = new(StorageBucketEncryption)

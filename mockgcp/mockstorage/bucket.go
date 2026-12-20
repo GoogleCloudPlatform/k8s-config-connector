@@ -215,6 +215,13 @@ func (s *buckets) InsertBucket(ctx context.Context, req *pb.InsertBucketRequest)
 	}
 	softDeletePolicy.EffectiveTime = now
 
+	if req.GetEnableObjectRetention() {
+		if obj.ObjectRetention == nil {
+			obj.ObjectRetention = &pb.BucketObjectRetention{}
+		}
+		obj.ObjectRetention.Mode = PtrTo("Enabled")
+	}
+
 	if err := s.populateDefaults(ctx, project, obj); err != nil {
 		return nil, err
 	}

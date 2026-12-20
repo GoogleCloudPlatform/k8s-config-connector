@@ -46,5 +46,14 @@
   6. Added folder- and organization-scoped intelligenceConfig templates to `ignoredTemplates` in `pkg/gcpurls/registry_test.go`.
   7. Created minimal, maximal (testing `includedCloudStorageLocations` / `includedCloudStorageBuckets`), and excluded (testing `excludedCloudStorageLocations` / `excludedCloudStorageBuckets`) E2E fixtures and recorded clean golden HTTP logs against real GCP.
 
+### [2026-12-19] Adding enableObjectRetention to StorageBucket
+- **Context**: Added `enableObjectRetention` to `StorageBucket` (`storage.cnrm.cloud.google.com/v1beta1`) via Terraform controller.
+- **Details**:
+  1. Patched vendored Terraform Google Beta provider `resource_storage_bucket.go` to add `enable_object_retention` schema (`TypeBool`, `Optional: true`, `ForceNew: true`), pass `insertCall.EnableObjectRetention(true)` on `Buckets.Insert`, and map live state in `setStorageBucket` via `flattenBucketObjectRetention`.
+  2. Added `EnableObjectRetention *bool` to `StorageBucketSpec` in `apis/storage/v1beta1/storagebucket_types.go` and regenerated CRD manifests and documentation.
+  3. Aligned MockGCP in `mockgcp/mockstorage/bucket.go` to populate `ObjectRetention` (`mode: "Enabled"`) when `req.GetEnableObjectRetention()` is true.
+  4. Scoped re-reconciliation testing in `tests/e2e/ratcheting.go` to `storagebucketobjectretention` so existing fixtures without SSA compatibility remain untouched while validating the new fixture with re-reconciliation.
+
+
 
 
