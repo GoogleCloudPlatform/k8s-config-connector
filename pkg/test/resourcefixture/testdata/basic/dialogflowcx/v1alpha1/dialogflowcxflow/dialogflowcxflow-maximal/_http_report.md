@@ -4,7 +4,7 @@
 - **Resource Name:** `dialogflowcxflow-maximal-${uniqueId}`
 - **Source Log:** `_http.log` (5 total HTTP entries, 0 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:7e9699b688f74f5e`
+- **Integrity Hash:** `sha256:de1a1ff099cf2f63`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
@@ -18,10 +18,10 @@
 | # | Phase | Method / Status | Endpoint | Details / LRO / Mask |
 | :--- | :--- | :--- | :--- | :--- |
 | 1 | `CREATE` | `POST` `200` | `.../locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/`<br>`flows` | Created resource |
-| 2 | `CREATE` | `GET` `200` | `.../locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/flows/`<br>`5914a4bc-506a-42fa-9122-5301e29cb157` | Post-create read (matches `create.yaml`) |
-| 3 | `UPDATE` | `PATCH` `200` | `.../locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/flows/`<br>`5914a4bc-506a-42fa-9122-5301e29cb157` | updateMask: description, nluSettings |
-| 4 | `UPDATE` | `GET` `200` | `.../locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/flows/`<br>`5914a4bc-506a-42fa-9122-5301e29cb157` | Post-update read (matches `update.yaml`) |
-| 5 | `DELETE` | `DELETE` `200` | `.../locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/flows/`<br>`5914a4bc-506a-42fa-9122-5301e29cb157` | Deleted resource |
+| 2 | `CREATE` | `GET` `200` | `.../locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/flows/`<br>`1eccf6ee-b105-4fc0-b1db-b2f7194b1b5f` | Post-create read (matches `create.yaml`) |
+| 3 | `UPDATE` | `PATCH` `200` | `.../locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/flows/`<br>`1eccf6ee-b105-4fc0-b1db-b2f7194b1b5f` | updateMask: description, nluSettings |
+| 4 | `DELETE` | `GET` `200` | `.../locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/flows/`<br>`1eccf6ee-b105-4fc0-b1db-b2f7194b1b5f` | Pre-delete read |
+| 5 | `DELETE` | `DELETE` `200` | `.../locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/flows/`<br>`1eccf6ee-b105-4fc0-b1db-b2f7194b1b5f` | Deleted resource |
 
 ## 3. Automated Validation Checks
 

@@ -648,6 +648,7 @@ func cleanURL(u string) string {
 	u = regexp.MustCompile(`/contacts/[0-9]+`).ReplaceAllString(u, "/contacts/${contactID}")
 	u = regexp.MustCompile(`/deviceSessions/session-[a-z0-9]+`).ReplaceAllLiteralString(u, "/deviceSessions/session-${uniqueId}")
 	u = regexp.MustCompile(`/agents/[0-9a-fA-F-]+`).ReplaceAllString(u, "/agents/${agentID}")
+	u = regexp.MustCompile(`/flows/[0-9a-fA-F-]+`).ReplaceAllString(u, "/flows/${flowID}")
 	u = regexp.MustCompile(`/revisions/[0-9]+`).ReplaceAllString(u, "/revisions/${qaScorecardRevisionID}")
 	u = regexp.MustCompile(`/teamFolders/[0-9a-fA-F-]+`).ReplaceAllString(u, "/teamFolders/2ba614be-5147-410a-ad89-bab4ff528497")
 	u = regexp.MustCompile(`/webhooks/[0-9a-fA-F-]+`).ReplaceAllString(u, "/webhooks/${webhookID}")
@@ -1906,6 +1907,8 @@ func getPlaceholdersForKind(kind string) []string {
 		return []string{"${jobID}"}
 	case "DialogflowCXAgent":
 		return []string{"${agentID}"}
+	case "DialogflowCXFlow", "DialogflowFlow":
+		return []string{"${agentID}", "${flowID}"}
 	case "DialogflowCXWebhook", "DialogflowWebhook":
 		return []string{"${agentID}", "${webhookID}"}
 	case "DialogflowCXTool":

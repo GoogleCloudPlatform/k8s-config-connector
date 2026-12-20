@@ -4,7 +4,7 @@
 - **Resource Name:** `dialogflowcxflow-minimal-${uniqueId}`
 - **Source Log:** `_http.log` (5 total HTTP entries, 0 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:4219e9232407fc5a`
+- **Integrity Hash:** `sha256:8d431c6a5dc93892`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
@@ -17,10 +17,10 @@
 | # | Phase | Method / Status | Endpoint | Details / LRO / Mask |
 | :--- | :--- | :--- | :--- | :--- |
 | 1 | `CREATE` | `POST` `200` | `.../locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/`<br>`flows` | Created resource |
-| 2 | `CREATE` | `GET` `200` | `.../locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/flows/`<br>`23a423c3-e060-469a-92ad-db344e601c4c` | Post-create read (matches `create.yaml`) |
-| 3 | `UPDATE` | `PATCH` `200` | `.../locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/flows/`<br>`23a423c3-e060-469a-92ad-db344e601c4c` | updateMask: description |
-| 4 | `UPDATE` | `GET` `200` | `.../locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/flows/`<br>`23a423c3-e060-469a-92ad-db344e601c4c` | Post-update read (matches `update.yaml`) |
-| 5 | `DELETE` | `DELETE` `200` | `.../locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/flows/`<br>`23a423c3-e060-469a-92ad-db344e601c4c` | Deleted resource |
+| 2 | `CREATE` | `GET` `200` | `.../locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/flows/`<br>`899f801e-654d-4ece-8945-48e09f5828f1` | Post-create read (matches `create.yaml`) |
+| 3 | `UPDATE` | `PATCH` `200` | `.../locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/flows/`<br>`899f801e-654d-4ece-8945-48e09f5828f1` | updateMask: description |
+| 4 | `DELETE` | `GET` `200` | `.../locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/flows/`<br>`899f801e-654d-4ece-8945-48e09f5828f1` | Pre-delete read |
+| 5 | `DELETE` | `DELETE` `200` | `.../locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/flows/`<br>`899f801e-654d-4ece-8945-48e09f5828f1` | Deleted resource |
 
 ## 3. Automated Validation Checks
 
