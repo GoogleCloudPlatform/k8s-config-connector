@@ -15,6 +15,7 @@
 package mockgcp
 
 import (
+	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockaccessapproval"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockaccesscontextmanager"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockadvisorynotifications"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockagentidentity"
