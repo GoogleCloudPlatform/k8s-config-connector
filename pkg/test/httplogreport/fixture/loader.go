@@ -296,6 +296,7 @@ func (d *Data) IsNonDeletable() bool {
 		"ConfigAutoMigrationConfig",
 		"DataflowFlexTemplateJob", "DataflowJob",
 		"DataformConfig",
+		"DataLineageConfig",
 		"DataprocNodeGroup",
 		"DialogflowCXGenerativeSetting",
 		"DialogflowEncryptionSpec",

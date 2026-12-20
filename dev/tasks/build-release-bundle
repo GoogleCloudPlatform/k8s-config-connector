@@ -133,7 +133,6 @@ BLOCKED_KINDS=(
     "DatabaseMigrationPrivateConnection"
     "DataLabelingEvaluationJob"
     "DataLabelingInstruction"
-    "DataLineageConfig"
     "DatamigrationConnectionProfile"
     "DataplexContent"
     "DataplexEnvironment"

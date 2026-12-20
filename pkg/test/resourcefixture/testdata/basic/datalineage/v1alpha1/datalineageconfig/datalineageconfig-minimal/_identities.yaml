@@ -1,0 +1,6 @@
+- caisURL: //datalineage.googleapis.com/projects/${projectId}/locations/global/config
+  group: datalineage.cnrm.cloud.google.com
+  kind: DataLineageConfig
+  name: datalineageconfig-minimal-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1

@@ -1,3 +1,10 @@
+### [2026-12-19] DataLineageConfig Greenfield Direct Controller, Fuzzer, and E2E Fixtures (Step 2)
+- **Context**: Implementing direct controller, round-trip fuzzer, and recording E2E fixtures for `DataLineageConfig`.
+- **Controller Architecture**: Generated via `controllerbuilder generate-controller` and `generate-fuzzer --prepopulate-resource`. Wired `common.NormalizeGreenfieldReferences(ctx, reader, obj, nil)` in `AdapterForObject`. In `Update`, preserved optimistic concurrency by passing `resource.Etag = a.actual.Etag`.
+- **Non-deletable Singleton**: `DataLineageConfig` only exposes `GetConfig` and `UpdateConfig` RPCs in the Lineage API (no `CreateConfig` or `DeleteConfig`). The controller handles deletion by logging and removing finalizers without deleting GCP resources. Added `DataLineageConfig` to `IsNonDeletable()` in `pkg/test/httplogreport/fixture/loader.go`.
+- **E2E Golden Fixtures**: Created `datalineageconfig-minimal` (minimal required spec: `projectRef` and `location: global`) and `datalineageconfig-maximal` (exercising full `ingestion.rules` with Dataproc and Looker Core integration selectors and in-place updates). Both fixtures verified and golden logs recorded against real GCP (`cnrm-barni-4`) with 7/7 HTTP lifecycle checks passing and verified audit probes.
+- **Fuzzer Verification**: Round-trip fuzzing passed across 200 seeds without unmapped field discrepancies.
+
 ### [2026-12-19] DataLineageConfig Greenfield Judgement Queue Triage (Step 1b)
 - **Context**: Triaging judgement queue and finalizing KRM types and identity for `DataLineageConfig`.
 - **Parent & Location**: Modeled multi-parent hierarchy with optional `ProjectRef`, `FolderRef`, and `OrganizationRef` alongside `Location` in `DataLineageConfigSpec` with CEL validation enforcing exactly one parent reference. Removed inapplicable `ResourceID` since `DataLineageConfig` is a singleton resource ending in literal `/config`.

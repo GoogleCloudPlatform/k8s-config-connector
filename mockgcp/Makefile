@@ -157,6 +157,7 @@ generate-grpc-for-google-protos:
 		./third_party/googleapis/google/cloud/saasplatform/saasservicemgmt/v1beta1/*.proto \
 		./third_party/googleapis/google/cloud/devicestreaming/v1/*.proto \
 		./third_party/googleapis/google/cloud/datacatalog/lineage/v1/*.proto \
+		./apis/google/cloud/datacatalog/lineage/configmanagement/v1/*.proto \
 		./third_party/googleapis/google/cloud/securitycentermanagement/v1/security_center_management.proto \
 		./third_party/googleapis/google/cloud/websecurityscanner/v1/*.proto \
 		./third_party/googleapis/google/cloud/retail/v2/*.proto
