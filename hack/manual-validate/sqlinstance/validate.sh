@@ -192,6 +192,28 @@ if [[ -n "${WANT_QI_CLIENT_ADDR}" ]]; then
   mv_expect_jq create "settings.insightsConfig.recordClientAddress matches" "${CREATE_RESP}" '(.settings.insightsConfig.recordClientAddress // false | tostring)' "${WANT_QI_CLIENT_ADDR}"
 fi
 
+WANT_DATA_DISK_IOPS="$(jq -r 'if .spec.settings.dataDiskProvisionedIops != null then (.spec.settings.dataDiskProvisionedIops | tostring) else empty end' "${SNAP}")"
+if [[ -n "${WANT_DATA_DISK_IOPS}" ]]; then
+  mv_expect_jq create "settings.dataDiskProvisionedIops matches" "${CREATE_RESP}" '(.settings.dataDiskProvisionedIops // empty | tostring)' "${WANT_DATA_DISK_IOPS}"
+fi
+
+WANT_DATA_DISK_THROUGHPUT="$(jq -r 'if .spec.settings.dataDiskProvisionedThroughput != null then (.spec.settings.dataDiskProvisionedThroughput | tostring) else empty end' "${SNAP}")"
+if [[ -n "${WANT_DATA_DISK_THROUGHPUT}" ]]; then
+  mv_expect_jq create "settings.dataDiskProvisionedThroughput matches" "${CREATE_RESP}" '(.settings.dataDiskProvisionedThroughput // empty | tostring)' "${WANT_DATA_DISK_THROUGHPUT}"
+fi
+
+WANT_CONN_POOL_ENABLED="$(jq -r 'if .spec.settings.connectionPoolConfig.connectionPoolingEnabled != null then (.spec.settings.connectionPoolConfig.connectionPoolingEnabled | tostring) else empty end' "${SNAP}")"
+if [[ -n "${WANT_CONN_POOL_ENABLED}" ]]; then
+  mv_expect_jq create "settings.connectionPoolConfig.connectionPoolingEnabled matches" "${CREATE_RESP}" '(.settings.connectionPoolConfig.connectionPoolingEnabled // empty | tostring)' "${WANT_CONN_POOL_ENABLED}"
+fi
+
+HAS_CONN_POOL_FLAGS="$(jq -r 'if .spec.settings.connectionPoolConfig.flags then "true" else "false" end' "${SNAP}")"
+if [[ "${HAS_CONN_POOL_FLAGS}" == "true" ]]; then
+  WANT_CONN_POOL_FLAGS="$(jq -c '[.spec.settings.connectionPoolConfig.flags[]? | {name: .name, value: (.value | tostring)}] | sort_by(.name)' "${SNAP}")"
+  mv_expect_jq create "settings.connectionPoolConfig.flags matches spec" "${CREATE_RESP}" \
+    '[.settings.connectionPoolConfig.flags[]? | {name: .name, value: (.value | tostring)}] | sort_by(.name) | tostring' "${WANT_CONN_POOL_FLAGS}"
+fi
+
 HAS_AUTH_NETS="$(jq -r 'if .spec.settings.ipConfiguration.authorizedNetworks then "true" else "false" end' "${SNAP}")"
 if [[ "${HAS_AUTH_NETS}" == "true" ]]; then
   NOW_UTC="$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
@@ -297,6 +319,28 @@ if [[ -n "${UPDATE}" ]]; then
   UPD_QI_CLIENT_ADDR="$(jq -r 'if .spec.settings.insightsConfig.recordClientAddress != null then (.spec.settings.insightsConfig.recordClientAddress | tostring) else empty end' "${SNAP_UPD}")"
   if [[ -n "${UPD_QI_CLIENT_ADDR}" ]]; then
     mv_expect_jq update "settings.insightsConfig.recordClientAddress matches" "${UPDATE_RESP}" '(.settings.insightsConfig.recordClientAddress // false | tostring)' "${UPD_QI_CLIENT_ADDR}"
+  fi
+
+  UPD_DATA_DISK_IOPS="$(jq -r 'if .spec.settings.dataDiskProvisionedIops != null then (.spec.settings.dataDiskProvisionedIops | tostring) else empty end' "${SNAP_UPD}")"
+  if [[ -n "${UPD_DATA_DISK_IOPS}" ]]; then
+    mv_expect_jq update "settings.dataDiskProvisionedIops matches" "${UPDATE_RESP}" '(.settings.dataDiskProvisionedIops // empty | tostring)' "${UPD_DATA_DISK_IOPS}"
+  fi
+
+  UPD_DATA_DISK_THROUGHPUT="$(jq -r 'if .spec.settings.dataDiskProvisionedThroughput != null then (.spec.settings.dataDiskProvisionedThroughput | tostring) else empty end' "${SNAP_UPD}")"
+  if [[ -n "${UPD_DATA_DISK_THROUGHPUT}" ]]; then
+    mv_expect_jq update "settings.dataDiskProvisionedThroughput matches" "${UPDATE_RESP}" '(.settings.dataDiskProvisionedThroughput // empty | tostring)' "${UPD_DATA_DISK_THROUGHPUT}"
+  fi
+
+  UPD_CONN_POOL_ENABLED="$(jq -r 'if .spec.settings.connectionPoolConfig.connectionPoolingEnabled != null then (.spec.settings.connectionPoolConfig.connectionPoolingEnabled | tostring) else empty end' "${SNAP_UPD}")"
+  if [[ -n "${UPD_CONN_POOL_ENABLED}" ]]; then
+    mv_expect_jq update "settings.connectionPoolConfig.connectionPoolingEnabled matches" "${UPDATE_RESP}" '(.settings.connectionPoolConfig.connectionPoolingEnabled // empty | tostring)' "${UPD_CONN_POOL_ENABLED}"
+  fi
+
+  HAS_CONN_POOL_FLAGS_UPD="$(jq -r 'if .spec.settings.connectionPoolConfig.flags then "true" else "false" end' "${SNAP_UPD}")"
+  if [[ "${HAS_CONN_POOL_FLAGS_UPD}" == "true" ]]; then
+    UPD_CONN_POOL_FLAGS="$(jq -c '[.spec.settings.connectionPoolConfig.flags[]? | {name: .name, value: (.value | tostring)}] | sort_by(.name)' "${SNAP_UPD}")"
+    mv_expect_jq update "settings.connectionPoolConfig.flags matches spec" "${UPDATE_RESP}" \
+      '[.settings.connectionPoolConfig.flags[]? | {name: .name, value: (.value | tostring)}] | sort_by(.name) | tostring' "${UPD_CONN_POOL_FLAGS}"
   fi
 
   mv_cli update gcloud-describe-instance -- gcloud sql instances describe "${INST_K8S}" --project="${GCP_PROJECT_ID}" --format=json || true
