@@ -492,6 +492,25 @@ func compareGroupedLogs(t *testing.T, realGrouped, mockGrouped pathMethodEvents)
 				}
 			}
 
+			// On real GCP, AccessApprovalSettings can experience eventual consistency / replication lag
+			// where an intermediate GET returns stale empty notificationEmails before the updated settings propagate.
+			// Filter those transient stale GET responses when prior non-empty notificationEmails were observed.
+			if method == "GET" && strings.Contains(t.Name(), "/accessapproval/") && strings.Contains(path, "/accessApprovalSettings") {
+				var filteredReal []httpEvent
+				hadEmails := false
+				for _, ev := range realEvs {
+					hasEmails := strings.Contains(ev.ResponseBody, `"notificationEmails"`)
+					if hadEmails && !hasEmails {
+						continue
+					}
+					if hasEmails {
+						hadEmails = true
+					}
+					filteredReal = append(filteredReal, ev)
+				}
+				realEvs = filteredReal
+			}
+
 			if len(realEvs) != len(mockEvs) {
 				allowed := false
 				if method == "DELETE" && len(mockEvs) < len(realEvs) {
@@ -867,6 +886,14 @@ func normalizeRepresentation(obj interface{}) interface{} {
 		// SecretManagerSecret: state is returned by real GCP for Secret but is not in the current secretmanagerpb.Secret protobuf
 		if name, ok := v["name"].(string); ok && strings.Contains(name, "/secrets/") && !strings.Contains(name, "/versions/") {
 			delete(v, "state")
+		}
+		// AccessApprovalSetting: Live GCP API returns unvendored fields that are not in the published proto
+		if name, ok := v["name"].(string); ok && strings.HasSuffix(name, "/accessApprovalSettings") {
+			delete(v, "agentApprovalPolicy")
+			delete(v, "approvalPolicy")
+			delete(v, "effectiveAgentApprovalPolicy")
+			delete(v, "effectiveApprovalPolicy")
+			delete(v, "preferredRequestExpirationDays")
 		}
 		// LiveStreamDVRSession: state field has async state transitions (PENDING vs FINISHED vs UPDATING) in real GCP
 		if name, ok := v["name"].(string); ok && strings.Contains(name, "/dvrSessions/") {

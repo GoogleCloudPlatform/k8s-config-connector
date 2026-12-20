@@ -15,6 +15,7 @@
 package register
 
 import (
+	_ "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/accessapproval"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/accesscontextmanager"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/advisorynotifications"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/agentidentity"

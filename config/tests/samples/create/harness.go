@@ -1164,6 +1164,8 @@ func MaybeSkip(t *testing.T, testKey string, resources []*unstructured.Unstructu
 			switch gvk.GroupKind() {
 			case schema.GroupKind{Group: "", Kind: "Secret"}:
 
+			case schema.GroupKind{Group: "accessapproval.cnrm.cloud.google.com", Kind: "AccessApprovalSetting"}:
+
 			case schema.GroupKind{Group: "accesscontextmanager.cnrm.cloud.google.com", Kind: "AccessContextManagerAccessPolicy"}:
 			case schema.GroupKind{Group: "accesscontextmanager.cnrm.cloud.google.com", Kind: "AccessContextManagerAccessLevel"}:
 			case schema.GroupKind{Group: "accesscontextmanager.cnrm.cloud.google.com", Kind: "AccessContextManagerGCPUserAccessBinding"}:
