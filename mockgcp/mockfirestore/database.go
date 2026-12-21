@@ -264,12 +264,10 @@ func populateDefaultsForDatabase(obj *pb.Database) {
 		obj.Type = pb.Database_FIRESTORE_NATIVE
 	}
 
-	// Clear empty cmek config; if valid key provided, populate activeKeyVersion
+	// Clear empty cmek config
 	if obj.CmekConfig != nil {
 		if reflect.DeepEqual(obj.CmekConfig, &pb.Database_CmekConfig{}) || obj.CmekConfig.KmsKeyName == "" {
 			obj.CmekConfig = nil
-		} else if len(obj.CmekConfig.ActiveKeyVersion) == 0 {
-			obj.CmekConfig.ActiveKeyVersion = []string{obj.CmekConfig.KmsKeyName + "/cryptoKeyVersions/1"}
 		}
 	}
 }

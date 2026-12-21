@@ -879,6 +879,11 @@ func normalizeRepresentation(obj interface{}) interface{} {
 		delete(v, "connectionLogging")
 		// WebSecurityScanner targetPlatforms is returned by real GCP (e.g. [1] for App Engine) but not in v1 proto
 		delete(v, "targetPlatforms")
+		// FirestoreDatabase: realtimeUpdatesMode defaults to REALTIME_UPDATES_MODE_ENABLED (1)
+		// in newer real GCP responses, but is omitted when unspecified in mockgcp.
+		if v["realtimeUpdatesMode"] == float64(1) || v["realtimeUpdatesMode"] == "REALTIME_UPDATES_MODE_ENABLED" {
+			delete(v, "realtimeUpdatesMode")
+		}
 		// NetApp Replication transferStats contains volatile runtime transfer metrics and timestamps
 		delete(v, "transferStats")
 		// CESApp: retentionWindow is returned by real GCP but not in cespb.ConversationLoggingSettings
