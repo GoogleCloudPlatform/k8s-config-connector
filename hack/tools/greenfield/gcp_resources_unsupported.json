@@ -2,70 +2,28 @@
  "meta": {
   "schema_version": 3,
   "googleapis_sha": "9c0bfc06db6841da058b88c7054153ac22fc2465",
-  "kcc_ref": "8364c3890b59baafe10188a95cccb627ed72c44d",
-  "count": 91,
+  "kcc_ref": "3b2525e33287dea19a4c131c305640a9a475d96f",
+  "count": 54,
   "by_kcc_status": {
-   "net-new": 29,
-   "in progress": 62
+   "net-new": 30,
+   "in progress": 24
   },
   "by_decision": {
-   "In-Scope (Tier 1)": 48,
-   "In-Scope (Tier 2)": 43
+   "In-Scope (Tier 1)": 19,
+   "In-Scope (Tier 2)": 35
   }
  },
  "resources": [
   {
-   "resource_type": "accessapproval.googleapis.com/AccessApprovalSettings",
-   "kind": "AccessApprovalSetting",
-   "service": "accessapproval",
-   "kcc_status": "net-new",
-   "decision": "In-Scope (Tier 2)"
-  },
-  {
-   "resource_type": "aiplatform.googleapis.com/CachedContent",
-   "kind": "AIPlatformCachedContent",
-   "service": "aiplatform",
-   "kcc_status": "in progress",
-   "decision": "In-Scope (Tier 1)"
-  },
-  {
-   "resource_type": "aiplatform.googleapis.com/ModelDeploymentMonitoringJob",
-   "kind": "AIPlatformModelDeploymentMonitoringJob",
-   "service": "aiplatform",
-   "kcc_status": "in progress",
-   "decision": "In-Scope (Tier 1)"
-  },
-  {
-   "resource_type": "aiplatform.googleapis.com/RagCorpus",
-   "kind": "AIPlatformRAGCorpus",
-   "service": "aiplatform",
-   "kcc_status": "in progress",
-   "decision": "In-Scope (Tier 1)"
-  },
-  {
    "resource_type": "aiplatform.googleapis.com/SpecialistPool",
    "kind": "AIPlatformSpecialistPool",
    "service": "aiplatform",
-   "kcc_status": "in progress",
+   "kcc_status": "net-new",
    "decision": "In-Scope (Tier 1)"
   },
   {
    "resource_type": "apihub.googleapis.com/HostProjectRegistration",
    "kind": "APIHubHostProjectRegistration",
-   "service": "apihub",
-   "kcc_status": "net-new",
-   "decision": "In-Scope (Tier 2)"
-  },
-  {
-   "resource_type": "apihub.googleapis.com/RuntimeProjectAttachment",
-   "kind": "APIHubRuntimeProjectAttachment",
-   "service": "apihub",
-   "kcc_status": "in progress",
-   "decision": "In-Scope (Tier 1)"
-  },
-  {
-   "resource_type": "apihub.googleapis.com/StyleGuide",
-   "kind": "APIHubStyleGuide",
    "service": "apihub",
    "kcc_status": "net-new",
    "decision": "In-Scope (Tier 2)"
@@ -85,41 +43,6 @@
    "decision": "In-Scope (Tier 2)"
   },
   {
-   "resource_type": "apphub.googleapis.com/ServiceProjectAttachment",
-   "kind": "AppHubServiceProjectAttachment",
-   "service": "apphub",
-   "kcc_status": "in progress",
-   "decision": "In-Scope (Tier 1)"
-  },
-  {
-   "resource_type": "artifactregistry.googleapis.com/Rule",
-   "kind": "ArtifactRegistryRule",
-   "service": "artifactregistry",
-   "kcc_status": "in progress",
-   "decision": "In-Scope (Tier 1)"
-  },
-  {
-   "resource_type": "auditmanager.googleapis.com/AuditSchedule",
-   "kind": "AuditManagerAuditSchedule",
-   "service": "auditmanager",
-   "kcc_status": "net-new",
-   "decision": "In-Scope (Tier 2)"
-  },
-  {
-   "resource_type": "biglake.googleapis.com/Catalog",
-   "kind": "BigLakeCatalog",
-   "service": "biglake",
-   "kcc_status": "in progress",
-   "decision": "In-Scope (Tier 1)"
-  },
-  {
-   "resource_type": "bigquery.googleapis.com/Model",
-   "kind": "BigQueryModel",
-   "service": "bigquery",
-   "kcc_status": "in progress",
-   "decision": "In-Scope (Tier 1)"
-  },
-  {
    "resource_type": "bigquerymigration.googleapis.com/MigrationWorkflow",
    "kind": "BigQueryMigrationMigrationWorkflow",
    "service": "bigquerymigration",
@@ -130,7 +53,7 @@
    "resource_type": "bigtableadmin.googleapis.com/Snapshot",
    "kind": "BigtableSnapshot",
    "service": "bigtableadmin",
-   "kcc_status": "in progress",
+   "kcc_status": "net-new",
    "decision": "In-Scope (Tier 1)"
   },
   {
@@ -162,27 +85,6 @@
    "decision": "In-Scope (Tier 2)"
   },
   {
-   "resource_type": "cloudsecuritycompliance.googleapis.com/CloudControl",
-   "kind": "CloudSecurityComplianceCloudControl",
-   "service": "cloudsecuritycompliance",
-   "kcc_status": "in progress",
-   "decision": "In-Scope (Tier 1)"
-  },
-  {
-   "resource_type": "cloudsecuritycompliance.googleapis.com/Framework",
-   "kind": "CloudSecurityComplianceFramework",
-   "service": "cloudsecuritycompliance",
-   "kcc_status": "in progress",
-   "decision": "In-Scope (Tier 1)"
-  },
-  {
-   "resource_type": "cloudsecuritycompliance.googleapis.com/FrameworkDeployment",
-   "kind": "CloudSecurityComplianceFrameworkDeployment",
-   "service": "cloudsecuritycompliance",
-   "kcc_status": "in progress",
-   "decision": "In-Scope (Tier 1)"
-  },
-  {
    "resource_type": "cloudsupport.googleapis.com/SupportEventSubscription",
    "kind": "CloudSupportSupportEventSubscription",
    "service": "cloudsupport",
@@ -207,14 +109,14 @@
    "resource_type": "compute.googleapis.com/HealthCheckService",
    "kind": "ComputeHealthCheckService",
    "service": "compute",
-   "kcc_status": "in progress",
+   "kcc_status": "net-new",
    "decision": "In-Scope (Tier 2)"
   },
   {
    "resource_type": "compute.googleapis.com/NotificationEndpoint",
    "kind": "ComputeNotificationEndpoint",
    "service": "compute",
-   "kcc_status": "in progress",
+   "kcc_status": "net-new",
    "decision": "In-Scope (Tier 2)"
   },
   {
@@ -232,23 +134,9 @@
    "decision": "In-Scope (Tier 2)"
   },
   {
-   "resource_type": "contactcenterinsights.googleapis.com/IssueModel",
-   "kind": "CCInsightsIssueModel",
-   "service": "contactcenterinsights",
-   "kcc_status": "in progress",
-   "decision": "In-Scope (Tier 1)"
-  },
-  {
-   "resource_type": "datalineage.googleapis.com/Config",
-   "kind": "DataLineageConfig",
-   "service": "datalineage",
-   "kcc_status": "net-new",
-   "decision": "In-Scope (Tier 2)"
-  },
-  {
-   "resource_type": "dataproc.googleapis.com/NodeGroup",
-   "kind": "DataprocNodeGroup",
-   "service": "dataproc",
+   "resource_type": "datamigration.googleapis.com/PrivateConnection",
+   "kind": "CloudDMSPrivateConnection",
+   "service": "datamigration",
    "kcc_status": "in progress",
    "decision": "In-Scope (Tier 1)"
   },
@@ -256,48 +144,6 @@
    "resource_type": "dialogflow.googleapis.com/ConversationModel",
    "kind": "DialogflowConversationModel",
    "service": "dialogflow",
-   "kcc_status": "in progress",
-   "decision": "In-Scope (Tier 1)"
-  },
-  {
-   "resource_type": "dialogflow.googleapis.com/Environment",
-   "kind": "DialogflowEnvironment",
-   "service": "dialogflow",
-   "kcc_status": "net-new",
-   "decision": "In-Scope (Tier 1)"
-  },
-  {
-   "resource_type": "dialogflow.googleapis.com/Environment",
-   "kind": "DialogflowEnvironment",
-   "service": "dialogflow",
-   "kcc_status": "in progress",
-   "decision": "In-Scope (Tier 1)"
-  },
-  {
-   "resource_type": "dialogflow.googleapis.com/SecuritySettings",
-   "kind": "DialogflowCXSecuritySetting",
-   "service": "dialogflow",
-   "kcc_status": "in progress",
-   "decision": "In-Scope (Tier 1)"
-  },
-  {
-   "resource_type": "dialogflow.googleapis.com/Tool",
-   "kind": "DialogflowTool",
-   "service": "dialogflow",
-   "kcc_status": "net-new",
-   "decision": "In-Scope (Tier 1)"
-  },
-  {
-   "resource_type": "dialogflow.googleapis.com/TransitionRouteGroup",
-   "kind": "DialogflowTransitionRouteGroup",
-   "service": "dialogflow",
-   "kcc_status": "in progress",
-   "decision": "In-Scope (Tier 1)"
-  },
-  {
-   "resource_type": "discoveryengine.googleapis.com/IdentityMappingStore",
-   "kind": "DiscoveryEngineIdentityMappingStore",
-   "service": "discoveryengine",
    "kcc_status": "in progress",
    "decision": "In-Scope (Tier 1)"
   },
@@ -316,58 +162,9 @@
    "decision": "In-Scope (Tier 2)"
   },
   {
-   "resource_type": "eventarc.googleapis.com/GoogleApiSource",
-   "kind": "EventarcGoogleAPISource",
-   "service": "eventarc",
-   "kcc_status": "in progress",
-   "decision": "In-Scope (Tier 1)"
-  },
-  {
-   "resource_type": "firestore.googleapis.com/UserCreds",
-   "kind": "FirestoreUserCreds",
-   "service": "firestore",
-   "kcc_status": "net-new",
-   "decision": "In-Scope (Tier 2)"
-  },
-  {
-   "resource_type": "gkebackup.googleapis.com/BackupChannel",
-   "kind": "GKEBackupBackupChannel",
-   "service": "gkebackup",
-   "kcc_status": "in progress",
-   "decision": "In-Scope (Tier 1)"
-  },
-  {
-   "resource_type": "jobs.googleapis.com/Company",
-   "kind": "CloudTalentSolutionCompany",
-   "service": "jobs",
-   "kcc_status": "in progress",
-   "decision": "In-Scope (Tier 2)"
-  },
-  {
-   "resource_type": "livestream.googleapis.com/Asset",
-   "kind": "LiveStreamAsset",
-   "service": "livestream",
-   "kcc_status": "in progress",
-   "decision": "In-Scope (Tier 1)"
-  },
-  {
-   "resource_type": "livestream.googleapis.com/Clip",
-   "kind": "LiveStreamClip",
-   "service": "livestream",
-   "kcc_status": "in progress",
-   "decision": "In-Scope (Tier 1)"
-  },
-  {
    "resource_type": "lustre.googleapis.com/DirectoryPolicy",
    "kind": "LustreDirectoryPolicy",
    "service": "lustre",
-   "kcc_status": "in progress",
-   "decision": "In-Scope (Tier 1)"
-  },
-  {
-   "resource_type": "managedkafka.googleapis.com/ConsumerGroup",
-   "kind": "ManagedKafkaConsumerGroup",
-   "service": "managedkafka",
    "kcc_status": "in progress",
    "decision": "In-Scope (Tier 1)"
   },
@@ -382,7 +179,7 @@
    "resource_type": "networkconnectivity.googleapis.com/ServiceClass",
    "kind": "NetworkConnectivityServiceClass",
    "service": "networkconnectivity",
-   "kcc_status": "in progress",
+   "kcc_status": "net-new",
    "decision": "In-Scope (Tier 1)"
   },
   {
@@ -491,60 +288,11 @@
    "decision": "In-Scope (Tier 2)"
   },
   {
-   "resource_type": "retail.googleapis.com/Model",
-   "kind": "RetailModel",
-   "service": "retail",
-   "kcc_status": "in progress",
-   "decision": "In-Scope (Tier 1)"
-  },
-  {
-   "resource_type": "securesourcemanager.googleapis.com/Hook",
-   "kind": "SecureSourceManagerHook",
-   "service": "securesourcemanager",
-   "kcc_status": "in progress",
-   "decision": "In-Scope (Tier 1)"
-  },
-  {
-   "resource_type": "securitycenter.googleapis.com/BigQueryExport",
-   "kind": "SecurityCenterBigQueryExport",
-   "service": "securitycenter",
-   "kcc_status": "in progress",
-   "decision": "In-Scope (Tier 1)"
-  },
-  {
-   "resource_type": "securitycenter.googleapis.com/MuteConfig",
-   "kind": "SecurityCenterMuteConfig",
-   "service": "securitycenter",
-   "kcc_status": "in progress",
-   "decision": "In-Scope (Tier 1)"
-  },
-  {
-   "resource_type": "securitycentermanagement.googleapis.com/EventThreatDetectionCustomModule",
-   "kind": "SecurityCenterManagementEventThreatDetectionCustomModule",
-   "service": "securitycentermanagement",
-   "kcc_status": "in progress",
-   "decision": "In-Scope (Tier 1)"
-  },
-  {
-   "resource_type": "securityposture.googleapis.com/PostureDeployment",
-   "kind": "SecurityposturePostureDeployment",
-   "service": "securityposture",
-   "kcc_status": "in progress",
-   "decision": "In-Scope (Tier 2)"
-  },
-  {
    "resource_type": "sqladmin.googleapis.com/CustomerManagedCertificateConfig",
    "kind": "SQLAdminCustomerManagedCertificateConfig",
    "service": "sqladmin",
    "kcc_status": "in progress",
    "decision": "In-Scope (Tier 1)"
-  },
-  {
-   "resource_type": "storage.googleapis.com/IntelligenceConfig",
-   "kind": "StorageIntelligenceConfig",
-   "service": "storage",
-   "kcc_status": "net-new",
-   "decision": "In-Scope (Tier 2)"
   },
   {
    "resource_type": "storage.googleapis.com/RapidCache",
@@ -561,13 +309,6 @@
    "decision": "In-Scope (Tier 1)"
   },
   {
-   "resource_type": "translate.googleapis.com/AdaptiveMtDataset",
-   "kind": "TranslateAdaptiveMTDataset",
-   "service": "translate",
-   "kcc_status": "in progress",
-   "decision": "In-Scope (Tier 1)"
-  },
-  {
    "resource_type": "translate.googleapis.com/Model",
    "kind": "TranslateModel",
    "service": "translate",
@@ -578,28 +319,28 @@
    "resource_type": "videostitcher.googleapis.com/CdnKey",
    "kind": "VideoStitcherCDNKey",
    "service": "videostitcher",
-   "kcc_status": "in progress",
+   "kcc_status": "net-new",
    "decision": "In-Scope (Tier 1)"
   },
   {
    "resource_type": "videostitcher.googleapis.com/LiveConfig",
    "kind": "VideoStitcherLiveConfig",
    "service": "videostitcher",
-   "kcc_status": "in progress",
+   "kcc_status": "net-new",
    "decision": "In-Scope (Tier 1)"
   },
   {
    "resource_type": "videostitcher.googleapis.com/Slate",
    "kind": "VideoStitcherSlate",
    "service": "videostitcher",
-   "kcc_status": "in progress",
+   "kcc_status": "net-new",
    "decision": "In-Scope (Tier 1)"
   },
   {
    "resource_type": "videostitcher.googleapis.com/VodConfig",
    "kind": "VideoStitcherVODConfig",
    "service": "videostitcher",
-   "kcc_status": "in progress",
+   "kcc_status": "net-new",
    "decision": "In-Scope (Tier 1)"
   },
   {
