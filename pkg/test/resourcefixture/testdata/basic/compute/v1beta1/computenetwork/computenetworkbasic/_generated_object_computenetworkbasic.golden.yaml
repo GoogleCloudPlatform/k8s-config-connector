@@ -15,7 +15,8 @@ metadata:
   namespace: ${uniqueId}
 spec:
   autoCreateSubnetworks: false
-  enableUlaInternalIpv6: true
+  bgpBestPathSelectionMode: LEGACY
+  enableUlaInternalIpv6: false
   networkProfile: projects/${projectId}/global/networkProfiles/us-central1-a-vpc-falcon
   routingMode: REGIONAL
 status:

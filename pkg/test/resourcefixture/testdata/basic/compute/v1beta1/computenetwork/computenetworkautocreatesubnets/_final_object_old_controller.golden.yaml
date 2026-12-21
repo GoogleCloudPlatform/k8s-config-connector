@@ -12,7 +12,7 @@ metadata:
   generation: 3
   labels:
     cnrm-test: "true"
-    label-one: value-two
+    label-one: value-one
   name: ${networkID}
   namespace: ${uniqueId}
 spec:

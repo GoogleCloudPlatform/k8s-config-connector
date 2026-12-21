@@ -129,6 +129,13 @@ of this network in the same region as the router. If set to 'GLOBAL',
 this network's cloud routers will advertise routes with all
 subnetworks of this network, across regions. Possible values: ["REGIONAL", "GLOBAL"]`,
 			},
+			"bgp_best_path_selection_mode": {
+				Type:         schema.TypeString,
+				Computed:     true,
+				Optional:     true,
+				ValidateFunc: verify.ValidateEnum([]string{"LEGACY", "STANDARD", ""}),
+				Description:  `The BGP best selection algorithm to be employed. MODE can be LEGACY or STANDARD. Possible values: ["LEGACY", "STANDARD"]`,
+			},
 
 			"gateway_ipv4": {
 				Type:     schema.TypeString,
@@ -410,7 +417,7 @@ func resourceComputeNetworkUpdate(d *schema.ResourceData, meta interface{}) erro
 
 	d.Partial(true)
 
-	if d.HasChange("routing_mode") || d.HasChange("network_firewall_policy_enforcement_order") {
+	if d.HasChange("routing_mode") || d.HasChange("bgp_best_path_selection_mode") || d.HasChange("network_firewall_policy_enforcement_order") {
 		obj := make(map[string]interface{})
 
 		routingConfigProp, err := expandComputeNetworkRoutingConfig(nil, d, config)
@@ -569,9 +576,15 @@ func flattenComputeNetworkRoutingConfig(v interface{}, d *schema.ResourceData, c
 	transformed := make(map[string]interface{})
 	transformed["routing_mode"] =
 		flattenComputeNetworkRoutingConfigRoutingMode(original["routingMode"], d, config)
+	transformed["bgp_best_path_selection_mode"] =
+		flattenComputeNetworkRoutingConfigBgpBestPathSelectionMode(original["bgpBestPathSelectionMode"], d, config)
 	return []interface{}{transformed}
 }
 func flattenComputeNetworkRoutingConfigRoutingMode(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
+}
+
+func flattenComputeNetworkRoutingConfigBgpBestPathSelectionMode(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
 	return v
 }
 
@@ -625,10 +638,21 @@ func expandComputeNetworkRoutingConfig(v interface{}, d tpgresource.TerraformRes
 		transformed["routingMode"] = transformedRoutingMode
 	}
 
+	transformedBgpBestPathSelectionMode, err := expandComputeNetworkRoutingConfigBgpBestPathSelectionMode(d.Get("bgp_best_path_selection_mode"), d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedBgpBestPathSelectionMode); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["bgpBestPathSelectionMode"] = transformedBgpBestPathSelectionMode
+	}
+
 	return transformed, nil
 }
 
 func expandComputeNetworkRoutingConfigRoutingMode(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
+}
+
+func expandComputeNetworkRoutingConfigBgpBestPathSelectionMode(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
 	return v, nil
 }
 

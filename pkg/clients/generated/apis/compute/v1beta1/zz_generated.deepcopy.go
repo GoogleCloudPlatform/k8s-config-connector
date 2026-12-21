@@ -5433,6 +5433,11 @@ func (in *ComputeNetworkSpec) DeepCopyInto(out *ComputeNetworkSpec) {
 		*out = new(bool)
 		**out = **in
 	}
+	if in.BgpBestPathSelectionMode != nil {
+		in, out := &in.BgpBestPathSelectionMode, &out.BgpBestPathSelectionMode
+		*out = new(string)
+		**out = **in
+	}
 	if in.DeleteDefaultRoutesOnCreate != nil {
 		in, out := &in.DeleteDefaultRoutesOnCreate, &out.DeleteDefaultRoutesOnCreate
 		*out = new(bool)

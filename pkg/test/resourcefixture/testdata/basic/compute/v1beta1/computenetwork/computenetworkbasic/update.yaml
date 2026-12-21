@@ -21,7 +21,8 @@ metadata:
     label-one: "value-one"
   name: computenetwork-${uniqueId}
 spec:
+  bgpBestPathSelectionMode: LEGACY
   routingMode: REGIONAL
   autoCreateSubnetworks: false
-  enableUlaInternalIpv6: true
+  enableUlaInternalIpv6: false
   networkProfile: projects/${projectId}/global/networkProfiles/us-central1-a-vpc-falcon
