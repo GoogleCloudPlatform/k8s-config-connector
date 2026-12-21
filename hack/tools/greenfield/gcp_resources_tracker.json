@@ -35,7 +35,7 @@
    "tier 1": 125,
    "tier 2": 50
   },
-  "released_count": 88
+  "released_count": 128
  },
  "resources": [
   {
@@ -62,7 +62,7 @@
    "service": "accessapproval",
    "kind": "AccessApprovalSetting",
    "category": "tier 2",
-   "released date": "N/A",
+   "released date": "2026-12-20",
    "change log": ""
   },
   {
@@ -197,7 +197,7 @@
    "service": "aiplatform",
    "kind": "AIPlatformCachedContent",
    "category": "tier 1",
-   "released date": "N/A",
+   "released date": "2026-12-15",
    "change log": ""
   },
   {
@@ -287,7 +287,7 @@
    "service": "aiplatform",
    "kind": "AIPlatformModelDeploymentMonitoringJob",
    "category": "tier 1",
-   "released date": "N/A",
+   "released date": "2026-12-18",
    "change log": ""
   },
   {
@@ -341,7 +341,7 @@
    "service": "aiplatform",
    "kind": "AIPlatformRAGCorpus",
    "category": "tier 1",
-   "released date": "N/A",
+   "released date": "2026-12-15",
    "change log": ""
   },
   {
@@ -629,7 +629,7 @@
    "service": "apihub",
    "kind": "APIHubRuntimeProjectAttachment",
    "category": "tier 1",
-   "released date": "N/A",
+   "released date": "2026-12-16",
    "change log": ""
   },
   {
@@ -638,7 +638,7 @@
    "service": "apihub",
    "kind": "APIHubStyleGuide",
    "category": "tier 2",
-   "released date": "N/A",
+   "released date": "2026-12-19",
    "change log": ""
   },
   {
@@ -737,7 +737,7 @@
    "service": "apphub",
    "kind": "AppHubServiceProjectAttachment",
    "category": "tier 1",
-   "released date": "N/A",
+   "released date": "2026-12-15",
    "change log": ""
   },
   {
@@ -890,7 +890,7 @@
    "service": "artifactregistry",
    "kind": "ArtifactRegistryRule",
    "category": "tier 1",
-   "released date": "N/A",
+   "released date": "2026-12-14",
    "change log": ""
   },
   {
@@ -953,7 +953,7 @@
    "service": "auditmanager",
    "kind": "AuditManagerAuditSchedule",
    "category": "tier 2",
-   "released date": "N/A",
+   "released date": "2026-12-21",
    "change log": ""
   },
   {
@@ -1322,7 +1322,7 @@
    "service": "biglake",
    "kind": "BigLakeCatalog",
    "category": "tier 1",
-   "released date": "N/A",
+   "released date": "2026-12-15",
    "change log": ""
   },
   {
@@ -1340,7 +1340,7 @@
    "service": "bigquery",
    "kind": "BigQueryModel",
    "category": "tier 1",
-   "released date": "N/A",
+   "released date": "2026-12-15",
    "change log": ""
   },
   {
@@ -2330,7 +2330,7 @@
    "service": "cloudsecuritycompliance",
    "kind": "CloudSecurityComplianceCloudControl",
    "category": "tier 1",
-   "released date": "N/A",
+   "released date": "2026-12-16",
    "change log": ""
   },
   {
@@ -2375,7 +2375,7 @@
    "service": "cloudsecuritycompliance",
    "kind": "CloudSecurityComplianceFramework",
    "category": "tier 1",
-   "released date": "N/A",
+   "released date": "2026-12-16",
    "change log": ""
   },
   {
@@ -2411,7 +2411,7 @@
    "service": "cloudsecuritycompliance",
    "kind": "CloudSecurityComplianceFrameworkDeployment",
    "category": "tier 1",
-   "released date": "N/A",
+   "released date": "2026-12-17",
    "change log": ""
   },
   {
@@ -3131,7 +3131,7 @@
    "service": "contactcenterinsights",
    "kind": "CCInsightsIssueModel",
    "category": "tier 1",
-   "released date": "N/A",
+   "released date": "2026-12-15",
    "change log": ""
   },
   {
@@ -3329,7 +3329,7 @@
    "service": "datalineage",
    "kind": "DataLineageConfig",
    "category": "tier 2",
-   "released date": "N/A",
+   "released date": "2026-12-20",
    "change log": ""
   },
   {
@@ -3464,7 +3464,7 @@
    "service": "dataproc",
    "kind": "DataprocNodeGroup",
    "category": "tier 1",
-   "released date": "N/A",
+   "released date": "2026-12-15",
    "change log": ""
   },
   {
@@ -3630,6 +3630,15 @@
    "change log": ""
   },
   {
+   "id": "dialogflow.googleapis.com/Environment [google.cloud.dialogflow.cx]",
+   "resource_type": "dialogflow.googleapis.com/Environment",
+   "service": "dialogflow",
+   "kind": "DialogflowCXEnvironment",
+   "category": "tier 1",
+   "released date": "2026-12-18",
+   "change log": ""
+  },
+  {
    "id": "dialogflow.googleapis.com/Example",
    "resource_type": "dialogflow.googleapis.com/Example",
    "service": "dialogflow",
@@ -3680,7 +3689,7 @@
    "service": "dialogflow",
    "kind": "DialogflowCXSecuritySetting",
    "category": "tier 1",
-   "released date": "N/A",
+   "released date": "2026-12-16",
    "change log": ""
   },
   {
@@ -3720,12 +3729,21 @@
    "change log": ""
   },
   {
+   "id": "dialogflow.googleapis.com/TransitionRouteGroup",
+   "resource_type": "dialogflow.googleapis.com/TransitionRouteGroup",
+   "service": "dialogflow",
+   "kind": "DialogflowCXTransitionRouteGroup",
+   "category": "tier 1",
+   "released date": "2026-12-16",
+   "change log": ""
+  },
+  {
    "id": "dialogflow.googleapis.com/Version [google.cloud.dialogflow.cx]",
    "resource_type": "dialogflow.googleapis.com/Version",
    "service": "dialogflow",
    "kind": "DialogflowCXVersion",
    "category": "dropped (nondeclarative:data-plane)",
-   "released date": "N/A",
+   "released date": "2026-12-16",
    "change log": ""
   },
   {
@@ -3783,21 +3801,12 @@
    "change log": ""
   },
   {
-   "id": "dialogflow.googleapis.com/Environment [google.cloud.dialogflow.cx]",
-   "resource_type": "dialogflow.googleapis.com/Environment",
-   "service": "dialogflow",
-   "kind": "DialogflowEnvironment",
-   "category": "tier 1",
-   "released date": "N/A",
-   "change log": ""
-  },
-  {
    "id": "dialogflow.googleapis.com/Environment [google.cloud.dialogflow]",
    "resource_type": "dialogflow.googleapis.com/Environment",
    "service": "dialogflow",
    "kind": "DialogflowEnvironment",
    "category": "tier 1",
-   "released date": "N/A",
+   "released date": "2026-12-17",
    "change log": ""
   },
   {
@@ -3842,16 +3851,7 @@
    "service": "dialogflow",
    "kind": "DialogflowTool",
    "category": "tier 1",
-   "released date": "N/A",
-   "change log": ""
-  },
-  {
-   "id": "dialogflow.googleapis.com/TransitionRouteGroup",
-   "resource_type": "dialogflow.googleapis.com/TransitionRouteGroup",
-   "service": "dialogflow",
-   "kind": "DialogflowTransitionRouteGroup",
-   "category": "tier 1",
-   "released date": "N/A",
+   "released date": "2026-12-17",
    "change log": ""
   },
   {
@@ -3968,7 +3968,7 @@
    "service": "discoveryengine",
    "kind": "DiscoveryEngineIdentityMappingStore",
    "category": "tier 1",
-   "released date": "N/A",
+   "released date": "2026-12-18",
    "change log": ""
   },
   {
@@ -4184,7 +4184,7 @@
    "service": "eventarc",
    "kind": "EventarcGoogleAPISource",
    "category": "tier 1",
-   "released date": "N/A",
+   "released date": "2026-12-16",
    "change log": ""
   },
   {
@@ -4281,9 +4281,9 @@
    "id": "firestore.googleapis.com/UserCreds",
    "resource_type": "firestore.googleapis.com/UserCreds",
    "service": "firestore",
-   "kind": "FirestoreUserCreds",
+   "kind": "FirestoreUserCred",
    "category": "tier 2",
-   "released date": "N/A",
+   "released date": "2026-12-16",
    "change log": ""
   },
   {
@@ -4364,7 +4364,7 @@
    "service": "gkebackup",
    "kind": "GKEBackupBackupChannel",
    "category": "tier 1",
-   "released date": "N/A",
+   "released date": "2026-12-15",
    "change log": ""
   },
   {
@@ -4598,7 +4598,7 @@
    "service": "jobs",
    "kind": "CloudTalentSolutionCompany",
    "category": "tier 2",
-   "released date": "N/A",
+   "released date": "2026-12-15",
    "change log": ""
   },
   {
@@ -4652,7 +4652,7 @@
    "service": "livestream",
    "kind": "LiveStreamAsset",
    "category": "tier 1",
-   "released date": "N/A",
+   "released date": "2026-12-18",
    "change log": ""
   },
   {
@@ -4661,7 +4661,7 @@
    "service": "livestream",
    "kind": "LiveStreamClip",
    "category": "tier 1",
-   "released date": "N/A",
+   "released date": "2026-12-17",
    "change log": ""
   },
   {
@@ -4670,7 +4670,7 @@
    "service": "livestream",
    "kind": "LiveStreamDVRSession",
    "category": "dropped (nondeclarative:ephemeral)",
-   "released date": "N/A",
+   "released date": "2026-12-18",
    "change log": ""
   },
   {
@@ -4742,7 +4742,7 @@
    "service": "managedkafka",
    "kind": "ManagedKafkaConsumerGroup",
    "category": "tier 1",
-   "released date": "N/A",
+   "released date": "2026-12-15",
    "change log": ""
   },
   {
@@ -6020,7 +6020,7 @@
    "service": "retail",
    "kind": "RetailModel",
    "category": "tier 1",
-   "released date": "N/A",
+   "released date": "2026-12-15",
    "change log": ""
   },
   {
@@ -6137,7 +6137,7 @@
    "service": "securesourcemanager",
    "kind": "SecureSourceManagerHook",
    "category": "tier 1",
-   "released date": "N/A",
+   "released date": "2026-12-18",
    "change log": ""
   },
   {
@@ -6200,7 +6200,7 @@
    "service": "securitycenter",
    "kind": "SecurityCenterBigQueryExport",
    "category": "tier 1",
-   "released date": "N/A",
+   "released date": "2026-12-16",
    "change log": ""
   },
   {
@@ -6254,7 +6254,7 @@
    "service": "securitycenter",
    "kind": "SecurityCenterMuteConfig",
    "category": "tier 1",
-   "released date": "N/A",
+   "released date": "2026-12-15",
    "change log": ""
   },
   {
@@ -6344,7 +6344,7 @@
    "service": "securitycentermanagement",
    "kind": "SecurityCenterManagementEventThreatDetectionCustomModule",
    "category": "tier 1",
-   "released date": "N/A",
+   "released date": "2026-12-15",
    "change log": ""
   },
   {
@@ -6389,7 +6389,7 @@
    "service": "securityposture",
    "kind": "SecurityposturePostureDeployment",
    "category": "tier 2",
-   "released date": "N/A",
+   "released date": "2026-12-16",
    "change log": ""
   },
   {
@@ -6614,7 +6614,7 @@
    "service": "storage",
    "kind": "StorageIntelligenceConfig",
    "category": "tier 2",
-   "released date": "N/A",
+   "released date": "2026-12-19",
    "change log": ""
   },
   {
@@ -6821,7 +6821,7 @@
    "service": "translate",
    "kind": "TranslateAdaptiveMTDataset",
    "category": "tier 1",
-   "released date": "N/A",
+   "released date": "2026-12-19",
    "change log": ""
   },
   {
