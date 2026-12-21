@@ -1,4 +1,4 @@
-- caisURL: //cloudresourcemanager.googleapis.com/projects/project-${uniqueId}
+- caisURL: //cloudresourcemanager.googleapis.com/projects/${TEST_DEPENDENT_ORG_PROJECT_ID}
   group: resourcemanager.cnrm.cloud.google.com
   kind: Project
   name: project-${uniqueId}
