@@ -1,3 +1,4 @@
+# Phase: CREATE
 POST https://cloudresourcemanager.googleapis.com/v1/projects/${projectId}:getIamPolicy?alt=json&prettyPrint=false
 Content-Type: application/json
 
@@ -731,6 +732,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: UPDATE
 PATCH https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/clusters/dataproccluster-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=labels
 Content-Type: application/json
 
@@ -758,9 +760,6 @@ Content-Type: application/json
         "bootDiskType": "pd-standard"
       },
       "imageUri": "https://www.googleapis.com/compute/v1/projects/cloud-dataproc/global/images/dataproc-2-2-deb12-20250817-165100-rc01",
-      "instanceNames": [
-        "dataproccluster-${uniqueId}-m"
-      ],
       "machineTypeUri": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-f/machineTypes/n2-standard-2",
       "minCpuPlatform": "AUTOMATIC",
       "numInstances": 1,
@@ -781,16 +780,8 @@ Content-Type: application/json
           }
         ]
       },
-      "instanceNames": [
-        "dataproccluster-${uniqueId}-sw-0"
-      ],
       "isPreemptible": true,
       "machineTypeUri": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-f/machineTypes/n2-standard-4",
-      "managedGroupConfig": {
-        "instanceGroupManagerName": "dataproc-goog-reserved-auto-secondary-abcdefg",
-        "instanceGroupManagerUri": "projects/${projectId}/regions/us-central1/instanceGroupManagers/dataproc-goog-reserved-auto-secondary-abcdefg",
-        "instanceTemplateName": "dataproc-goog-reserved-auto-secondary-abcdefg"
-      },
       "minCpuPlatform": "AUTOMATIC",
       "numInstances": 1,
       "preemptibility": 3,
@@ -870,10 +861,6 @@ Content-Type: application/json
         "bootDiskType": "pd-standard"
       },
       "imageUri": "https://www.googleapis.com/compute/v1/projects/cloud-dataproc/global/images/dataproc-2-2-deb12-20250817-165100-rc01",
-      "instanceNames": [
-        "dataproccluster-${uniqueId}-w-0",
-        "dataproccluster-${uniqueId}-w-1"
-      ],
       "machineTypeUri": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-f/machineTypes/n2-standard-4",
       "minCpuPlatform": "AUTOMATIC",
       "numInstances": 2,
@@ -882,6 +869,11 @@ Content-Type: application/json
   },
   "labels": {
     "cnrm-test": "true",
+    "goog-dataproc-autozone": "enabled",
+    "goog-dataproc-cluster-name": "dataproccluster-${uniqueId}",
+    "goog-dataproc-cluster-uuid": "${dataStoreClusterUUID}",
+    "goog-dataproc-drz-resource-uuid": "cluster-${dataStoreClusterUUID}",
+    "goog-dataproc-location": "us-central1",
     "label-one": "new-value",
     "managed-by-cnrm": "true"
   },
@@ -1358,6 +1350,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: DELETE
 DELETE https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/clusters/dataproccluster-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 

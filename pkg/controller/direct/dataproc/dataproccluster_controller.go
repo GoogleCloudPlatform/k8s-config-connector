@@ -196,11 +196,22 @@ func (a *dataprocClusterAdapter) Update(ctx context.Context, updateOp *directbas
 	cluster.ProjectId = a.id.Project
 
 	cluster.Labels = label.GCPLabels(a.desired)
+	for k, v := range a.actual.Labels {
+		if strings.HasPrefix(k, "goog-") {
+			if cluster.Labels == nil {
+				cluster.Labels = make(map[string]string)
+			}
+			cluster.Labels[k] = v
+		}
+	}
 
 	// Populate defaults to avoid false drift
 	if cluster.Config == nil {
 		cluster.Config = a.actual.Config
 	} else {
+		if cluster.Config.ClusterType == pb.ClusterConfig_CLUSTER_TYPE_UNSPECIFIED && a.actual.Config != nil {
+			cluster.Config.ClusterType = a.actual.Config.ClusterType
+		}
 		if cluster.Config.ConfigBucket == "" {
 			cluster.Config.ConfigBucket = a.actual.Config.ConfigBucket
 		}
@@ -224,6 +235,9 @@ func (a *dataprocClusterAdapter) Update(ctx context.Context, updateOp *directbas
 			}
 			if cluster.Config.GceClusterConfig.InternalIpOnly == nil {
 				cluster.Config.GceClusterConfig.InternalIpOnly = a.actual.Config.GceClusterConfig.InternalIpOnly
+			}
+			if cluster.Config.GceClusterConfig.ResourceManagerTags == nil && a.actual.Config.GceClusterConfig != nil {
+				cluster.Config.GceClusterConfig.ResourceManagerTags = a.actual.Config.GceClusterConfig.ResourceManagerTags
 			}
 			if cluster.Config.GceClusterConfig.ZoneUri == "" {
 				cluster.Config.GceClusterConfig.ZoneUri = a.actual.Config.GceClusterConfig.ZoneUri
@@ -327,6 +341,25 @@ func (a *dataprocClusterAdapter) Update(ctx context.Context, updateOp *directbas
 	sort.Strings(pathsList)
 	updateMask := &fieldmaskpb.FieldMask{
 		Paths: pathsList,
+	}
+
+	// Strip output-only fields before sending update request to GCP
+	if cluster.Config != nil {
+		if cluster.Config.MasterConfig != nil {
+			cluster.Config.MasterConfig.ManagedGroupConfig = nil
+			cluster.Config.MasterConfig.InstanceNames = nil
+			cluster.Config.MasterConfig.InstanceReferences = nil
+		}
+		if cluster.Config.WorkerConfig != nil {
+			cluster.Config.WorkerConfig.ManagedGroupConfig = nil
+			cluster.Config.WorkerConfig.InstanceNames = nil
+			cluster.Config.WorkerConfig.InstanceReferences = nil
+		}
+		if cluster.Config.SecondaryWorkerConfig != nil {
+			cluster.Config.SecondaryWorkerConfig.ManagedGroupConfig = nil
+			cluster.Config.SecondaryWorkerConfig.InstanceNames = nil
+			cluster.Config.SecondaryWorkerConfig.InstanceReferences = nil
+		}
 	}
 
 	req := &pb.UpdateClusterRequest{

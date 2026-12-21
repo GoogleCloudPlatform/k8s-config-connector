@@ -8,7 +8,7 @@ metadata:
   finalizers:
   - cnrm.cloud.google.com/finalizer
   - cnrm.cloud.google.com/deletion-defender
-  generation: 2
+  generation: 3
   labels:
     cnrm-test: "true"
     label-one: new-value
@@ -16,6 +16,7 @@ metadata:
   namespace: ${uniqueId}
 spec:
   config:
+    clusterType: STANDARD
     gceClusterConfig:
       internalIPOnly: false
     masterConfig:
@@ -28,7 +29,7 @@ spec:
       numInstances: 1
     workerConfig:
       machineType: c4-standard-2
-      numInstances: 2
+      numInstances: 3
   location: us-central1
   projectRef:
     external: projects/${projectId}
@@ -56,6 +57,7 @@ status:
       instanceNames:
       - dataproccluster-${uniqueId}-w-0
       - dataproccluster-${uniqueId}-w-1
+      - dataproccluster-${uniqueId}-w-2
   metrics:
     hdfsMetrics:
       dfs-blocks-corrupt: "0"
@@ -70,7 +72,7 @@ status:
       dfs-capacity-used: "56789"
       dfs-nodes-decommissioned: "0"
       dfs-nodes-decommissioning: "0"
-      dfs-nodes-running: "2"
+      dfs-nodes-running: "3"
     yarnMetrics:
       yarn-apps-completed: "0"
       yarn-apps-failed: "0"
@@ -99,7 +101,7 @@ status:
       yarn-vcores-pending: "0"
       yarn-vcores-reserved: "0"
       yarn-vcores-total: "8"
-  observedGeneration: 2
+  observedGeneration: 3
   status:
     state: RUNNING
     stateStartTime: "2024-04-01T12:34:56.123456Z"

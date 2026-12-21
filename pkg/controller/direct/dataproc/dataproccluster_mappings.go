@@ -729,6 +729,7 @@ func ClusterConfig_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.ClusterCo
 	out.MetastoreConfig = ClusterMetastoreConfig_v1beta1_FromProto(mapCtx, in.GetMetastoreConfig())
 	out.DataprocMetricConfig = ClusterDataprocMetricConfig_v1beta1_FromProto(mapCtx, in.GetDataprocMetricConfig())
 	out.AuxiliaryNodeGroups = direct.Slice_FromProto(mapCtx, in.AuxiliaryNodeGroups, AuxiliaryNodeGroup_v1beta1_FromProto)
+	out.ClusterType = direct.Enum_FromProto(mapCtx, in.GetClusterType())
 	return out
 }
 
@@ -757,6 +758,7 @@ func ClusterConfig_v1beta1_ToProto(mapCtx *direct.MapContext, in *krm.ClusterCon
 	out.MetastoreConfig = ClusterMetastoreConfig_v1beta1_ToProto(mapCtx, in.MetastoreConfig)
 	out.DataprocMetricConfig = ClusterDataprocMetricConfig_v1beta1_ToProto(mapCtx, in.DataprocMetricConfig)
 	out.AuxiliaryNodeGroups = direct.Slice_ToProto(mapCtx, in.AuxiliaryNodeGroups, AuxiliaryNodeGroup_v1beta1_ToProto)
+	out.ClusterType = direct.Enum_ToProto[pb.ClusterConfig_ClusterType](mapCtx, in.ClusterType)
 	return out
 }
 

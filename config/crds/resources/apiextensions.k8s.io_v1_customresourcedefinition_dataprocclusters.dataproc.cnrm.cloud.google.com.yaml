@@ -291,6 +291,10 @@ spec:
                           type: string
                       type: object
                     type: array
+                  clusterType:
+                    description: 'Immutable. Optional. The type of the cluster. Possible
+                      values: CLUSTER_TYPE_UNSPECIFIED, STANDARD, SINGLE_NODE, ZERO_SCALE'
+                    type: string
                   dataprocMetricConfig:
                     description: Immutable. Optional. The config for Dataproc metrics.
                     properties:
