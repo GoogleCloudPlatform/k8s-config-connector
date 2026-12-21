@@ -33,21 +33,6 @@ cd ${REPO_ROOT}/dev/tools/controllerbuilder
 
 # --- v1alpha1 ---
 ${CONTROLLERBUILDER} generate-types \
-  --service google.iam.v2 \
-  --api-version iam.cnrm.cloud.google.com/v1alpha1 \
-  --resource IAMDenyPolicy:Policy
-
-
-
-# --- v1beta1 ---
-${CONTROLLERBUILDER} generate-types \
-    --service google.iam.admin.v1 \
-    --api-version iam.cnrm.cloud.google.com/v1beta1 \
-    --include-skipped-output \
-    --resource IAMServiceAccountKey:ServiceAccountKey \
-    --resource IAMServiceAccount:ServiceAccount
-
-${CONTROLLERBUILDER} generate-types \
   --proto-source-path ${REPO_ROOT}/.build/googleapis-e7513c828b8db536fa12fc5493d541f323aedf90.pb \
   --service google.iam.v3 \
   --api-version iam.cnrm.cloud.google.com/v1alpha1 \
@@ -63,6 +48,19 @@ ${CONTROLLERBUILDER} generate-identity \
   --resource IAMAccessPolicy:AccessPolicy \
   --resource IAMPolicyBinding:PolicyBinding \
   --resource IAMPrincipalAccessBoundaryPolicy:PrincipalAccessBoundaryPolicy
+
+# --- v1beta1 ---
+${CONTROLLERBUILDER} generate-types \
+    --service google.iam.admin.v1 \
+    --api-version iam.cnrm.cloud.google.com/v1beta1 \
+    --include-skipped-output \
+    --resource IAMServiceAccountKey:ServiceAccountKey \
+    --resource IAMServiceAccount:ServiceAccount
+
+${CONTROLLERBUILDER} generate-types \
+  --service google.iam.v2 \
+  --api-version iam.cnrm.cloud.google.com/v1beta1 \
+  --resource IAMDenyPolicy:Policy
 
 ${CONTROLLERBUILDER} generate-mapper \
   --service google.iam.admin.v1,google.iam.v2 \

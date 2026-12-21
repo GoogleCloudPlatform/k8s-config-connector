@@ -128,11 +128,11 @@ func IAMServiceAccountKeyObservedState_ToProto(mapCtx *direct.MapContext, in *kr
 // 	return out
 // }
 
-func IAMDenyPolicySpec_FromProto(mapCtx *direct.MapContext, in *pb.Policy) *krmv1alpha1.IAMDenyPolicySpec {
+func IAMDenyPolicySpec_FromProto(mapCtx *direct.MapContext, in *pb.Policy) *krm.IAMDenyPolicySpec {
 	if in == nil {
 		return nil
 	}
-	out := &krmv1alpha1.IAMDenyPolicySpec{}
+	out := &krm.IAMDenyPolicySpec{}
 	// MISSING: Name
 	// MISSING: Uid
 	// MISSING: Kind
@@ -147,7 +147,7 @@ func IAMDenyPolicySpec_FromProto(mapCtx *direct.MapContext, in *pb.Policy) *krmv
 	return out
 }
 
-func IAMDenyPolicySpec_ToProto(mapCtx *direct.MapContext, in *krmv1alpha1.IAMDenyPolicySpec) *pb.Policy {
+func IAMDenyPolicySpec_ToProto(mapCtx *direct.MapContext, in *krm.IAMDenyPolicySpec) *pb.Policy {
 	if in == nil {
 		return nil
 	}
@@ -166,17 +166,17 @@ func IAMDenyPolicySpec_ToProto(mapCtx *direct.MapContext, in *krmv1alpha1.IAMDen
 	return out
 }
 
-func PolicyRule_FromProto(mapCtx *direct.MapContext, in *pb.PolicyRule) *krmv1alpha1.PolicyRule {
+func PolicyRule_FromProto(mapCtx *direct.MapContext, in *pb.PolicyRule) *krm.PolicyRule {
 	if in == nil {
 		return nil
 	}
-	out := &krmv1alpha1.PolicyRule{}
+	out := &krm.PolicyRule{}
 	out.DenyRule = DenyRule_FromProto(mapCtx, in.GetDenyRule())
 	out.Description = direct.LazyPtr(in.GetDescription())
 	return out
 }
 
-func PolicyRule_ToProto(mapCtx *direct.MapContext, in *krmv1alpha1.PolicyRule) *pb.PolicyRule {
+func PolicyRule_ToProto(mapCtx *direct.MapContext, in *krm.PolicyRule) *pb.PolicyRule {
 	if in == nil {
 		return nil
 	}
@@ -188,11 +188,11 @@ func PolicyRule_ToProto(mapCtx *direct.MapContext, in *krmv1alpha1.PolicyRule) *
 	return out
 }
 
-func DenyRule_FromProto(mapCtx *direct.MapContext, in *pb.DenyRule) *krmv1alpha1.DenyRule {
+func DenyRule_FromProto(mapCtx *direct.MapContext, in *pb.DenyRule) *krm.DenyRule {
 	if in == nil {
 		return nil
 	}
-	out := &krmv1alpha1.DenyRule{}
+	out := &krm.DenyRule{}
 	if len(in.DeniedPrincipals) > 0 {
 		out.DeniedPrincipals = in.DeniedPrincipals
 	}
@@ -205,10 +205,10 @@ func DenyRule_FromProto(mapCtx *direct.MapContext, in *pb.DenyRule) *krmv1alpha1
 	if len(in.ExceptionPermissions) > 0 {
 		out.ExceptionPermissions = in.ExceptionPermissions
 	}
-	out.DenialCondition = Expr_FromProto(mapCtx, in.GetDenialCondition())
+	out.DenialCondition = Expr_v1beta1_FromProto(mapCtx, in.GetDenialCondition())
 	return out
 }
-func DenyRule_ToProto(mapCtx *direct.MapContext, in *krmv1alpha1.DenyRule) *pb.DenyRule {
+func DenyRule_ToProto(mapCtx *direct.MapContext, in *krm.DenyRule) *pb.DenyRule {
 	if in == nil {
 		return nil
 	}
@@ -217,7 +217,7 @@ func DenyRule_ToProto(mapCtx *direct.MapContext, in *krmv1alpha1.DenyRule) *pb.D
 	out.ExceptionPrincipals = in.ExceptionPrincipals
 	out.DeniedPermissions = in.DeniedPermissions
 	out.ExceptionPermissions = in.ExceptionPermissions
-	out.DenialCondition = Expr_ToProto(mapCtx, in.DenialCondition)
+	out.DenialCondition = Expr_v1beta1_ToProto(mapCtx, in.DenialCondition)
 	return out
 }
 
