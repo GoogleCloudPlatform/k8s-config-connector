@@ -69,6 +69,12 @@ func HubToUnstructured(r *dclService.Hub) *unstructured.Resource {
 	if r.UpdateTime != nil {
 		u.Object["updateTime"] = *r.UpdateTime
 	}
+	if r.PolicyMode != nil {
+		u.Object["policyMode"] = string(*r.PolicyMode)
+	}
+	if r.PresetTopology != nil {
+		u.Object["presetTopology"] = string(*r.PresetTopology)
+	}
 	return u
 }
 
@@ -106,6 +112,20 @@ func UnstructuredToHub(u *unstructured.Resource) (*dclService.Hub, error) {
 			r.Name = dcl.String(s)
 		} else {
 			return nil, fmt.Errorf("r.Name: expected string")
+		}
+	}
+	if _, ok := u.Object["policyMode"]; ok {
+		if s, ok := u.Object["policyMode"].(string); ok {
+			r.PolicyMode = dclService.HubPolicyModeEnumRef(s)
+		} else {
+			return nil, fmt.Errorf("r.PolicyMode: expected string")
+		}
+	}
+	if _, ok := u.Object["presetTopology"]; ok {
+		if s, ok := u.Object["presetTopology"].(string); ok {
+			r.PresetTopology = dclService.HubPresetTopologyEnumRef(s)
+		} else {
+			return nil, fmt.Errorf("r.PresetTopology: expected string")
 		}
 	}
 	if _, ok := u.Object["project"]; ok {

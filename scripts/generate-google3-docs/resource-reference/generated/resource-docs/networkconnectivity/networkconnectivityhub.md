@@ -57,6 +57,8 @@ title: "NetworkConnectivityHub"
 #### Schema
 ```yaml
 description: string
+policyMode: string
+presetTopology: string
 projectRef:
   external: string
   name: string
@@ -79,6 +81,26 @@ resourceID: string
         <td>
             <p><code class="apitype">string</code></p>
             <p>An optional description of the hub.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>policyMode</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Immutable. Optional. The policy mode of this hub. Possible values: POLICY_MODE_UNSPECIFIED, PRESET</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>presetTopology</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Immutable. Optional. The topology implemented in this hub. Currently, this field is only used when policyMode = PRESET. Possible values: PRESET_TOPOLOGY_UNSPECIFIED, MESH, STAR, HYBRID_INSPECTION</p>
         </td>
     </tr>
     <tr>

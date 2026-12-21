@@ -927,6 +927,12 @@ func normalizeRepresentation(obj interface{}) interface{} {
 		delete(v, "cloudProvider")
 		// NetworkManagementVpcFlowLogsConfig: connectionLogging is returned by real GCP but not in v1 proto
 		delete(v, "connectionLogging")
+		// NetworkConnectivityHub: exportPsc and exportPscConfig are returned by real GCP (defaulting to false)
+		// but are omitted as zero-values or absent in MockGCP networkconnectivitypb.Hub protobuf.
+		if name, ok := v["name"].(string); ok && strings.Contains(name, "/locations/global/hubs/") {
+			delete(v, "exportPsc")
+			delete(v, "exportPscConfig")
+		}
 		// WebSecurityScanner targetPlatforms is returned by real GCP (e.g. [1] for App Engine) but not in v1 proto
 		delete(v, "targetPlatforms")
 		// NetApp Replication transferStats contains volatile runtime transfer metrics and timestamps

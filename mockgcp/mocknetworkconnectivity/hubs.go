@@ -74,8 +74,12 @@ func (s *hubsServer) CreateProjectsLocationsGlobalHub(ctx context.Context, req *
 	obj.UniqueId = string(uuid.NewUUID())
 
 	// Set resolved defaults
-	obj.PolicyMode = "PRESET"
-	obj.PresetTopology = "MESH"
+	if obj.PolicyMode == "" {
+		obj.PolicyMode = "PRESET"
+	}
+	if obj.PresetTopology == "" {
+		obj.PresetTopology = "MESH"
+	}
 	obj.RouteTables = []string{
 		fmt.Sprintf("projects/%s/locations/global/hubs/%s/routeTables/default", name.Project.ID, name.HubID),
 	}

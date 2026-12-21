@@ -10,12 +10,13 @@ metadata:
   generation: 3
   labels:
     cnrm-test: "true"
-    label-one: value-one
     label-two: value-one
   name: networkconnectivityhub-${uniqueId}
   namespace: ${uniqueId}
 spec:
   description: An updated sample hub
+  policyMode: PRESET
+  presetTopology: MESH
   projectRef:
     external: ${projectId}
   resourceID: networkconnectivityhub-${uniqueId}
