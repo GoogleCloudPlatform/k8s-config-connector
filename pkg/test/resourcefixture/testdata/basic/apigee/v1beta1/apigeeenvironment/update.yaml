@@ -18,9 +18,10 @@ metadata:
   name: apgenv-${uniqueId}
 spec:
   apigeeOrganizationRef:
-    name: apigeeorganization-${uniqueId}
+    external: organizations/${projectId}
   description: "An updated sample environment"
   properties:
     new-key: "A new sample value"
   displayName: "updated-sample-environment"
+  forwardProxyUri: "http://10.0.0.2:8080"
 

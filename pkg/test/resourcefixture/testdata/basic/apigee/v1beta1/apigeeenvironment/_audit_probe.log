@@ -1,0 +1,26 @@
+GET https://apigee.googleapis.com/v1/organizations/${projectId}/environments/apgenv-${uniqueId}?alt=json
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "apiProxyType": "PROGRAMMABLE",
+  "createdAt": "1711974896",
+  "deploymentType": "PROXY",
+  "description": "An updated sample environment",
+  "displayName": "updated-sample-environment",
+  "forwardProxyUri": "http://10.0.0.2:8080",
+  "lastModifiedAt": "1711974896",
+  "name": "apgenv-${uniqueId}",
+  "properties": {
+    "property": [
+      {
+        "name": "new-key",
+        "value": "A new sample value"
+      }
+    ]
+  },
+  "state": "ACTIVE",
+  "type": "BASE"
+}
