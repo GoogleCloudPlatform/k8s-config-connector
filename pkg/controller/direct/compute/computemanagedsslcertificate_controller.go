@@ -277,5 +277,6 @@ func (a *ComputeManagedSSLCertificateAdapter) updateStatus(ctx context.Context, 
 	status := &krm.ComputeManagedSSLCertificateStatus{
 		ObservedState: observedState,
 	}
+	status.ExternalRef = direct.LazyPtr(a.id.String())
 	return op.UpdateStatus(ctx, status, nil)
 }
