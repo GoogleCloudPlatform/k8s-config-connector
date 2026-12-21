@@ -1207,5 +1207,21 @@
   - Verified `apis/compute/generate.sh` idempotency.
   - All tests in `apis/compute/...`, `pkg/controller/direct/compute/...`, and `tests/apichecks/...` passed cleanly.
 
+### [2026-12-21] Greenfield: Implement direct controller, E2E fixtures, and fuzzer for ComputeGlobalFrontendSetting
+- **Context**: Implementing Greenfield Step 2 direct controller, fuzzer, and real-GCP E2E fixtures for `ComputeGlobalFrontendSetting` (issue #17898).
+- **Controller Implementation & Singleton Lifecycle**:
+  - Generated direct controller and fuzzer with `controllerbuilder generate-controller` and `generate-fuzzer` for `ComputeGlobalFrontendSetting:GlobalFrontendSettings`.
+  - Registered `ComputeGlobalFrontendSetting` in `pkg/controller/resourceconfig/static_config.go` with `DefaultController: k8s.ReconcilerTypeDirect`.
+  - `GlobalFrontendSettings` is a project-level singleton resource in Compute Engine v1 (`projects/{project}/global/globalFrontendSettings`) managed via `GlobalFrontendSettingsClient` (`Get` and `Patch`). Compute Engine does not support a `Delete` RPC for `GlobalFrontendSettings`.
+  - Configured `Delete` to remove finalizers cleanly without deleting the underlying GCP resource. Added `ComputeGlobalFrontendSetting` to `IsNonDeletable` in `pkg/test/httplogreport/fixture/loader.go` and added test coverage in `loader_test.go`.
+  - Isolated mapper functions in `pkg/controller/direct/compute/computeglobalfrontendsetting_mapper.go` because the Go GAPIC protobuf type `computepb.GlobalFrontendSettings` omits the `Kind` field while discovery/KRM includes it, avoiding unnecessary churn in `mapper.generated.go`.
+- **Fuzzer**:
+  - `computeglobalfrontendsetting_fuzzer.generated.go` passes round-trip fuzzing for both Spec and Status cleanly.
+- **E2E Golden Recordings**:
+  - Created `computeglobalfrontendsetting-minimal` (acquires singleton with default `INDIVIDUAL` state) and `computeglobalfrontendsetting-maximal` (patches `bundleType` to `GLOBAL_FRONT_END` and updates back to `INDIVIDUAL`) fixtures under `pkg/test/resourcefixture/testdata/basic/compute/v1alpha1/computeglobalfrontendsetting/`.
+  - Recorded golden HTTP logs (`_http.log`), reports (`_http_report.md`), golden objects, and audit probes against real GCP project `cnrm-barni-4`. All 7 lifecycle validation checks passed cleanly.
+  - Synchronized `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` and `tests/e2e/testdata/fixtures-compute-list.txt`.
+
+
 
 
