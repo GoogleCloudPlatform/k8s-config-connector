@@ -1405,6 +1405,10 @@ func normalizeRepresentation(obj interface{}) interface{} {
 		if _, isOp := v["operationType"]; isOp {
 			v["name"] = "operations/${operationID}"
 			delete(v, "metadata")
+			delete(v, "id")
+			delete(v, "insertTime")
+			delete(v, "startTime")
+			delete(v, "user")
 			if status, ok := v["status"].(string); ok && status == "PENDING" {
 				v["status"] = "RUNNING"
 			}

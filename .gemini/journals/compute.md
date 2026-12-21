@@ -1,5 +1,22 @@
 # Compute Service Journals
 
+### [2026-12-21] Greenfield: Implement MockGCP and Alignment for ComputeGlobalFrontendSetting
+- **Context**: Implemented Phase 3 MockGCP service and test alignment for `ComputeGlobalFrontendSetting` (`compute.cnrm.cloud.google.com/v1alpha1`, issue #19423) backing `google.cloud.compute.v1.GlobalFrontendSettings` following `kcc-direct-mockgcp-implementer` and `reviewgen-greenfield-mockgcp`.
+- **Mock Service Implementation**:
+  - Implemented `GlobalFrontendSettingsV1` in `mockgcp/mockcompute/computeglobalfrontendsettings.go` with `Get` and `Patch` methods implementing `computepb.GlobalFrontendSettingsServiceServer`.
+  - Registered `computepb.RegisterGlobalFrontendSettingsServiceServer` and HTTP handler `RegisterGlobalFrontendSettingsHandler` with `mux.ServeMux` in `mockgcp/mockcompute/service.go`.
+  - The resource is a project-level singleton: default values (`bundleType: INDIVIDUAL`, `name: globalFrontendSettings`) are populated on initial `Get` if not previously stored.
+  - On `Patch`, updates `bundleType`, sets `creationTimestamp`, `id`, `name: 419_`, and `selfLink`, and returns an LRO `computepb.GlobalFrontendSettingsPatchResponse` wrapping the operation.
+- **Normalization & Golden Alignment**:
+  - In `mockgcp/mockcompute/normalize.go`, added normalizers for `.operation.insertTime`, `.operation.startTime`, `.operation.id`, and `.operation.user` on the nested `GlobalFrontendSettingsPatchResponse.operation`.
+  - In `pkg/test/resourcefixture/golden_alignment_test.go`, normalized volatile operation metadata (`id`, `insertTime`, `startTime`, `user`) when `operationType` is present.
+  - Allowlisted `ComputeGlobalFrontendSetting` in `config/tests/samples/create/harness.go`.
+  - Generated `_http_mock.log` for both `computeglobalfrontendsetting-minimal` and `computeglobalfrontendsetting-maximal` fixtures.
+- **Verification**:
+  - Verified `./hack/compare-mock` on both `computeglobalfrontendsetting-minimal` and `computeglobalfrontendsetting-maximal` with 0 diffs.
+  - Verified `TestGoldenLogAlignment/compute/v1alpha1/computeglobalfrontendsetting` passed with 0 discrepancies.
+  - Ran `./dev/ci/presubmits/tests-e2e-fixtures-suite compute` with all 233 tests passing.
+
 ### [2026-12-17] TF Field: Add stackType: IPV6_ONLY to ComputeSubnetwork
 - **Context**: Added support for `spec.stackType: IPV6_ONLY` on `ComputeSubnetwork` (issue #18720) following `update-terraform-fields` and `test-terraform-fields`.
 - **TF Provider Patch & CRD**:
