@@ -1,0 +1,205 @@
+# Phase: CREATE
+GET https://auditmanager.googleapis.com/v1/projects/${projectId}/locations/us-central1/auditSchedules/auditschedule-max-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FauditSchedules%2Fauditschedule-max-${uniqueId}
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "errors": [
+      {
+        "domain": "global",
+        "message": "com.google.apps.framework.request.NotFoundException: Audit schedule not found: projects/${projectId}/locations/us-central1/auditSchedules/auditschedule-max-${uniqueId}",
+        "reason": "notFound"
+      }
+    ],
+    "message": "com.google.apps.framework.request.NotFoundException: Audit schedule not found: projects/${projectId}/locations/us-central1/auditSchedules/auditschedule-max-${uniqueId}",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://auditmanager.googleapis.com/v1/projects/${projectId}/locations/us-central1/auditSchedules?%24alt=json%3Benum-encoding%3Dint&auditScheduleId=auditschedule-max-${uniqueId}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fus-central1
+
+{
+  "complianceFramework": "organizations/${organizationID}/locations/global/frameworks/builtin-nist-800-53-revision5",
+  "displayName": "Sample Maximal Audit Schedule",
+  "gcsUri": "gs://vertexai-schedule-bucket-fawfufzfyuzbrry",
+  "reportExportFormats": [
+    1
+  ],
+  "reportFormat": 1,
+  "scheduleConfig": {
+    "endTime": "2028-01-01T00:00:00Z",
+    "frequency": 2,
+    "startTime": "2027-01-01T00:00:00Z"
+  },
+  "state": 1
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "complianceFramework": "organizations/${organizationID}/locations/global/frameworks/builtin-nist-800-53-revision5",
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "gcsUri": "gs://vertexai-schedule-bucket-fawfufzfyuzbrry",
+  "name": "projects/${projectId}/locations/us-central1/auditSchedules/auditschedule-max-${uniqueId}",
+  "nextRunTime": "2024-04-01T12:34:56.123456Z",
+  "reportExportFormats": [
+    1
+  ],
+  "scheduleConfig": {
+    "endTime": "2028-01-01T00:00:00Z",
+    "frequency": 2,
+    "startTime": "2027-01-01T00:00:00Z"
+  },
+  "state": 1,
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+# Phase: UPDATE
+GET https://auditmanager.googleapis.com/v1/projects/${projectId}/locations/us-central1/auditSchedules/auditschedule-max-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FauditSchedules%2Fauditschedule-max-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "complianceFramework": "organizations/${organizationID}/locations/global/frameworks/builtin-nist-800-53-revision5",
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "gcsUri": "gs://vertexai-schedule-bucket-fawfufzfyuzbrry",
+  "name": "projects/${projectId}/locations/us-central1/auditSchedules/auditschedule-max-${uniqueId}",
+  "nextRunTime": "2024-04-01T12:34:56.123456Z",
+  "reportExportFormats": [
+    1
+  ],
+  "reportFormat": 1,
+  "scheduleConfig": {
+    "endTime": "2028-01-01T00:00:00Z",
+    "frequency": 2,
+    "startTime": "2027-01-01T00:00:00Z"
+  },
+  "state": 1,
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+PATCH https://auditmanager.googleapis.com/v1/projects/${projectId}/locations/us-central1/auditSchedules/auditschedule-max-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=state
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: audit_schedule.name=projects%2F${projectId}%2Flocations%2Fus-central1%2FauditSchedules%2Fauditschedule-max-${uniqueId}
+
+{
+  "complianceFramework": "organizations/${organizationID}/locations/global/frameworks/builtin-nist-800-53-revision5",
+  "displayName": "Sample Maximal Audit Schedule",
+  "gcsUri": "gs://vertexai-schedule-bucket-fawfufzfyuzbrry",
+  "name": "projects/${projectId}/locations/us-central1/auditSchedules/auditschedule-max-${uniqueId}",
+  "reportExportFormats": [
+    1
+  ],
+  "reportFormat": 1,
+  "scheduleConfig": {
+    "endTime": "2028-01-01T00:00:00Z",
+    "frequency": 2,
+    "startTime": "2027-01-01T00:00:00Z"
+  },
+  "state": 2
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "complianceFramework": "organizations/${organizationID}/locations/global/frameworks/builtin-nist-800-53-revision5",
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "gcsUri": "gs://vertexai-schedule-bucket-fawfufzfyuzbrry",
+  "name": "projects/${projectId}/locations/us-central1/auditSchedules/auditschedule-max-${uniqueId}",
+  "reportExportFormats": [
+    1
+  ],
+  "scheduleConfig": {
+    "endTime": "2028-01-01T00:00:00Z",
+    "frequency": 2,
+    "startTime": "2027-01-01T00:00:00Z"
+  },
+  "state": 2,
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+# Phase: DELETE
+GET https://auditmanager.googleapis.com/v1/projects/${projectId}/locations/us-central1/auditSchedules/auditschedule-max-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FauditSchedules%2Fauditschedule-max-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "complianceFramework": "organizations/${organizationID}/locations/global/frameworks/builtin-nist-800-53-revision5",
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "gcsUri": "gs://vertexai-schedule-bucket-fawfufzfyuzbrry",
+  "name": "projects/${projectId}/locations/us-central1/auditSchedules/auditschedule-max-${uniqueId}",
+  "reportExportFormats": [
+    1
+  ],
+  "reportFormat": 1,
+  "scheduleConfig": {
+    "endTime": "2028-01-01T00:00:00Z",
+    "frequency": 2,
+    "startTime": "2027-01-01T00:00:00Z"
+  },
+  "state": 2,
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}

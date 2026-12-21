@@ -2006,6 +2006,8 @@ func MaybeSkip(t *testing.T, testKey string, resources []*unstructured.Unstructu
 
 			case schema.GroupKind{Group: "agentidentity.cnrm.cloud.google.com", Kind: "AgentIdentityAuthProvider"}:
 
+			case schema.GroupKind{Group: "auditmanager.cnrm.cloud.google.com", Kind: "AuditManagerAuditSchedule"}:
+
 			case schema.GroupKind{Group: "iap.cnrm.cloud.google.com", Kind: "IAPTunnelDestGroup"}:
 
 			case schema.GroupKind{Group: "lustre.cnrm.cloud.google.com", Kind: "LustreInstance"}:
