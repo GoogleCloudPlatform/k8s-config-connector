@@ -27,14 +27,14 @@ entries:
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
     status: resolved
     resolution: edited
-    note: triaged all findings; inlined *parent.ProjectAndLocationRef, confirmed client-specified resourceID, removed unverified resource-docs link, accepted non-representable gcsURI, and verified map types and desired state
+    note: triaged all findings; modeled multi-parent references (projectRef, folderRef, organizationRef) alongside location with CEL validation, confirmed client-specified resourceID, removed unverified resource-docs link, accepted non-representable gcsURI, and verified map types and desired state
   - kind: AuditManagerAuditSchedule
     group: auditmanager.cnrm.cloud.google.com
     reason: identity-multi-pattern
     detail: proto message google.cloud.auditmanager.v1.AuditSchedule declares 3 resource name patterns (projects/{project}/locations/{location}/auditSchedules/{audit_schedule}, folders/{folder}/locations/{location}/auditSchedules/{audit_schedule}, organizations/{organization}/locations/{location}/auditSchedules/{audit_schedule}); generated identity uses "projects/{project}/locations/{location}/auditSchedules/{audit_schedule}" (pass --pattern AuditManagerAuditSchedule=<pattern> to override)
     status: resolved
-    resolution: accepted
-    note: accepted default projects/{project}/locations/{location}/auditSchedules/{audit_schedule} pattern
+    resolution: edited
+    note: modeled optional projectRef, folderRef, and organizationRef on Spec with CEL validation and generated multi-parent identity supporting project, folder, and organization scopes
   - kind: AuditManagerAuditSchedule
     group: auditmanager.cnrm.cloud.google.com
     reason: verify-resource-docs-link
@@ -57,7 +57,7 @@ entries:
     detail: parent.ProjectAndLocationRef in apis/common/parent, inlined, could replace projectRef and location; the CRD keeps the same keys
     status: resolved
     resolution: edited
-    note: replaced ProjectRef and Location with inlined *parent.ProjectAndLocationRef
+    note: modeled optional projectRef, folderRef, and organizationRef alongside location with CEL validation to support multi-parent hierarchy
   - kind: AuditManagerAuditSchedule
     group: auditmanager.cnrm.cloud.google.com
     field: .spec.parameterOverrides
