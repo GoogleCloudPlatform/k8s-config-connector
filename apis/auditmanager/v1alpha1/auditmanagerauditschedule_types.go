@@ -15,8 +15,6 @@
 // API sources for AuditManagerAuditSchedule, recorded by generate-types:
 // +kcc:source:proto=https://github.com/googleapis/googleapis/blob/1765b559c42386788ff0c6412491277b4791107a/google/cloud/auditmanager/v1/auditmanager.proto
 // +kcc:source:service-docs=https://cloud.google.com/assured-workloads/docs/audit-manager
-// +kcc:guess=source-link reason=verify-resource-docs-link
-// +kcc:source:resource-docs=https://docs.cloud.google.com/assured-workloads/docs/audit-manager/reference/rest/v1/projects.locations.auditSchedules
 
 package v1alpha1
 
@@ -31,9 +29,19 @@ var AuditManagerAuditScheduleGVK = GroupVersion.WithKind("AuditManagerAuditSched
 // AuditManagerAuditScheduleSpec defines the desired state of AuditManagerAuditSchedule
 // +kcc:spec:proto=google.cloud.auditmanager.v1.AuditSchedule
 // +kcc:required-from-proto
+// +kubebuilder:validation:XValidation:rule="(has(self.projectRef) ? 1 : 0) + (has(self.folderRef) ? 1 : 0) + (has(self.organizationRef) ? 1 : 0) == 1",message="Exactly one of projectRef, folderRef, or organizationRef must be specified."
 type AuditManagerAuditScheduleSpec struct {
 	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
+	// +optional
+	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef,omitempty"`
+
+	// The folder that this resource belongs to.
+	// +optional
+	FolderRef *refsv1beta1.FolderRef `json:"folderRef,omitempty"`
+
+	// The organization that this resource belongs to.
+	// +optional
+	OrganizationRef *refsv1beta1.OrganizationRef `json:"organizationRef,omitempty"`
 
 	// The location of this resource.
 	Location *string `json:"location"`

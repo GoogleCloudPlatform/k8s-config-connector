@@ -37,39 +37,66 @@ var (
 	_ identity.Resource   = &AuditManagerAuditSchedule{}
 )
 
-var AuditManagerAuditScheduleIdentityFormat = gcpurls.Template[AuditManagerAuditScheduleIdentity]("auditmanager.googleapis.com", "projects/{project}/locations/{location}/auditSchedules/{auditSchedule}")
+var (
+	ProjectAuditManagerAuditScheduleIdentityFormat      = gcpurls.Template[AuditManagerAuditScheduleIdentity]("auditmanager.googleapis.com", "projects/{project}/locations/{location}/auditSchedules/{auditSchedule}")
+	FolderAuditManagerAuditScheduleIdentityFormat       = gcpurls.Template[AuditManagerAuditScheduleIdentity]("auditmanager.googleapis.com", "folders/{folder}/locations/{location}/auditSchedules/{auditSchedule}")
+	OrganizationAuditManagerAuditScheduleIdentityFormat = gcpurls.Template[AuditManagerAuditScheduleIdentity]("auditmanager.googleapis.com", "organizations/{organization}/locations/{location}/auditSchedules/{auditSchedule}")
+)
 
 // AuditManagerAuditScheduleIdentity is the identity of a GCP AuditManagerAuditSchedule resource.
 // +k8s:deepcopy-gen=false
 type AuditManagerAuditScheduleIdentity struct {
 	Project       string
+	Folder        string
+	Organization  string
 	Location      string
 	AuditSchedule string
 }
 
 func (i *AuditManagerAuditScheduleIdentity) String() string {
-	return AuditManagerAuditScheduleIdentityFormat.ToString(*i)
+	if i.Project != "" {
+		return ProjectAuditManagerAuditScheduleIdentityFormat.ToString(*i)
+	}
+	if i.Folder != "" {
+		return FolderAuditManagerAuditScheduleIdentityFormat.ToString(*i)
+	}
+	if i.Organization != "" {
+		return OrganizationAuditManagerAuditScheduleIdentityFormat.ToString(*i)
+	}
+	return ""
 }
 
 func (i *AuditManagerAuditScheduleIdentity) FromExternal(ref string) error {
-	parsed, match, err := AuditManagerAuditScheduleIdentityFormat.Parse(ref)
-	if err != nil {
-		return fmt.Errorf("format of AuditManagerAuditSchedule external=%q was not known (use %s): %w", ref, AuditManagerAuditScheduleIdentityFormat.CanonicalForm(), err)
+	if parsed, match, _ := ProjectAuditManagerAuditScheduleIdentityFormat.Parse(ref); match {
+		*i = *parsed
+		return nil
 	}
-	if !match {
-		return fmt.Errorf("format of AuditManagerAuditSchedule external=%q was not known (use %s)", ref, AuditManagerAuditScheduleIdentityFormat.CanonicalForm())
+	if parsed, match, _ := FolderAuditManagerAuditScheduleIdentityFormat.Parse(ref); match {
+		*i = *parsed
+		return nil
 	}
-
-	*i = *parsed
-	return nil
+	if parsed, match, _ := OrganizationAuditManagerAuditScheduleIdentityFormat.Parse(ref); match {
+		*i = *parsed
+		return nil
+	}
+	return fmt.Errorf("format of AuditManagerAuditSchedule external=%q was not known (use %s)", ref, ProjectAuditManagerAuditScheduleIdentityFormat.CanonicalForm())
 }
 
 func (i *AuditManagerAuditScheduleIdentity) Host() string {
-	return AuditManagerAuditScheduleIdentityFormat.Host()
+	return ProjectAuditManagerAuditScheduleIdentityFormat.Host()
 }
 
 func (i *AuditManagerAuditScheduleIdentity) ParentString() string {
-	return "projects/" + i.Project + "/locations/" + i.Location
+	if i.Project != "" {
+		return "projects/" + i.Project + "/locations/" + i.Location
+	}
+	if i.Folder != "" {
+		return "folders/" + i.Folder + "/locations/" + i.Location
+	}
+	if i.Organization != "" {
+		return "organizations/" + i.Organization + "/locations/" + i.Location
+	}
+	return ""
 }
 
 func getIdentityFromAuditManagerAuditScheduleSpec(ctx context.Context, reader client.Reader, obj *AuditManagerAuditSchedule) (*AuditManagerAuditScheduleIdentity, error) {
@@ -78,21 +105,57 @@ func getIdentityFromAuditManagerAuditScheduleSpec(ctx context.Context, reader cl
 		return nil, fmt.Errorf("cannot resolve resource ID: %w", err)
 	}
 
-	projectID, err := refs.ResolveProjectID(ctx, reader, obj)
-	if err != nil {
-		return nil, fmt.Errorf("cannot resolve project: %w", err)
-	}
-
 	location, err := refs.GetLocation(obj)
 	if err != nil {
 		return nil, fmt.Errorf("cannot resolve location: %w", err)
 	}
 
-	return &AuditManagerAuditScheduleIdentity{
-		Project:       projectID,
+	specIdentity := &AuditManagerAuditScheduleIdentity{
 		Location:      location,
 		AuditSchedule: resourceID,
-	}, nil
+	}
+
+	parentCount := 0
+	if obj.Spec.ProjectRef != nil {
+		parentCount++
+	}
+	if obj.Spec.FolderRef != nil {
+		parentCount++
+	}
+	if obj.Spec.OrganizationRef != nil {
+		parentCount++
+	}
+	if parentCount > 1 {
+		return nil, fmt.Errorf("at most one of spec.projectRef, spec.folderRef, spec.organizationRef can be set")
+	}
+
+	if obj.Spec.ProjectRef != nil {
+		projectID, err := refs.ResolveProjectID(ctx, reader, obj)
+		if err != nil {
+			return nil, fmt.Errorf("cannot resolve project: %w", err)
+		}
+		specIdentity.Project = projectID
+	} else if obj.Spec.FolderRef != nil {
+		folder, err := refs.ResolveFolder(ctx, reader, obj, obj.Spec.FolderRef)
+		if err != nil {
+			return nil, fmt.Errorf("cannot resolve folder: %w", err)
+		}
+		specIdentity.Folder = folder.FolderID
+	} else if obj.Spec.OrganizationRef != nil {
+		org, err := refs.ResolveOrganization(ctx, reader, obj, obj.Spec.OrganizationRef)
+		if err != nil {
+			return nil, fmt.Errorf("cannot resolve organization: %w", err)
+		}
+		specIdentity.Organization = org.OrganizationID
+	} else {
+		projectID, err := refs.ResolveProjectID(ctx, reader, obj)
+		if err != nil {
+			return nil, fmt.Errorf("cannot resolve project: %w", err)
+		}
+		specIdentity.Project = projectID
+	}
+
+	return specIdentity, nil
 }
 
 func (obj *AuditManagerAuditSchedule) GetIdentity(ctx context.Context, reader client.Reader) (identity.Identity, error) {
