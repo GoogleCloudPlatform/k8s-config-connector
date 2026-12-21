@@ -96,4 +96,5 @@ status:
     status: "True"
     type: Ready
   etag: abcdef123456
+  externalRef: projects/${projectId}/dashboards/${dashboardID}
   observedGeneration: 2

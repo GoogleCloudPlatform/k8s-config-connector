@@ -896,6 +896,9 @@ spec:
               dnsName:
                 description: The dns name of the instance.
                 type: string
+              externalRef:
+                description: A unique specifier for the SQLInstance resource in GCP.
+                type: string
               firstIpAddress:
                 type: string
               instanceType:

@@ -34,6 +34,7 @@ status:
     status: "True"
     type: Ready
   connectionName: ${projectId}:us-east1:sqlinstance-replica-advdr-${uniqueId}
+  externalRef: projects/${projectId}/instances/sqlinstance-replica-advdr-${uniqueId}
   firstIpAddress: 10.1.2.3
   instanceType: READ_REPLICA_INSTANCE
   ipAddress: 10.1.2.3
