@@ -286,6 +286,7 @@ func (d *Data) IsNonDeletable() bool {
 		"AppHubBoundary",
 		"ArtifactRegistryProjectSettings",
 		"ArtifactRegistryVPCSCConfig",
+		"AuditManagerAuditSchedule",
 		"BackupDRDataSource",
 		"BigQueryJob", "BigQueryReservationBIReservation", "BinaryAuthorizationPolicy",
 		"CCInsightsEncryptionSpec",
