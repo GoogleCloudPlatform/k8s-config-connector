@@ -1,0 +1,54 @@
+[
+  {
+    "controller": "tf",
+    "isNewObject": true,
+    "resource": "DialogflowCXFlow/dialogflowcxflow-maximal-${uniqueId}",
+    "fields": [
+      {
+        "id": "description",
+        "old": "",
+        "new": "Maximal flow test"
+      },
+      {
+        "id": "display_name",
+        "old": "",
+        "new": "flow-max-${uniqueId}"
+      },
+      {
+        "id": "event_handlers.#",
+        "old": "",
+        "new": ""
+      },
+      {
+        "id": "name",
+        "old": "",
+        "new": ""
+      },
+      {
+        "id": "nlu_settings.#",
+        "old": "",
+        "new": "1"
+      },
+      {
+        "id": "nlu_settings.0.classification_threshold",
+        "old": "",
+        "new": "0.5"
+      },
+      {
+        "id": "nlu_settings.0.model_training_mode",
+        "old": "",
+        "new": "MODEL_TRAINING_MODE_MANUAL"
+      },
+      {
+        "id": "nlu_settings.0.model_type",
+        "old": "",
+        "new": "MODEL_TYPE_STANDARD"
+      },
+      {
+        "id": "parent",
+        "old": "",
+        "new": "projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf"
+      }
+    ]
+  }
+]

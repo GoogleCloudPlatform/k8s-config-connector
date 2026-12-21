@@ -1,0 +1,34 @@
+[
+  {
+    "controller": "tf",
+    "isNewObject": true,
+    "resource": "DialogflowCXFlow/dialogflowcxflow-minimal-${uniqueId}",
+    "fields": [
+      {
+        "id": "description",
+        "old": "",
+        "new": "Minimal flow test"
+      },
+      {
+        "id": "display_name",
+        "old": "",
+        "new": "flow-min-${uniqueId}"
+      },
+      {
+        "id": "event_handlers.#",
+        "old": "",
+        "new": ""
+      },
+      {
+        "id": "name",
+        "old": "",
+        "new": ""
+      },
+      {
+        "id": "parent",
+        "old": "",
+        "new": "projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf"
+      }
+    ]
+  }
+]
