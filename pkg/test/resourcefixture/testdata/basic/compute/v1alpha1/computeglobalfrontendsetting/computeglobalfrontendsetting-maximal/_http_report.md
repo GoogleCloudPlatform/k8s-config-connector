@@ -4,7 +4,7 @@
 - **Resource Name:** `computeglobalfrontendsetting-${uniqueId}`
 - **Source Log:** `_http.log` (7 total HTTP entries, 0 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:047e431fb52f9de3`
+- **Integrity Hash:** `sha256:f9e8a2df9b4dbf48`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 

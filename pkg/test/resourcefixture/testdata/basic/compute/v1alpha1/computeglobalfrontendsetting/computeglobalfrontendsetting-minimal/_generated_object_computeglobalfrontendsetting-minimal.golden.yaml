@@ -21,5 +21,4 @@ status:
     type: Ready
   externalRef: projects/${projectId}/global/globalFrontendSettings
   observedGeneration: 1
-  observedState:
-    kind: compute#globalFrontendSettings
+  observedState: {}

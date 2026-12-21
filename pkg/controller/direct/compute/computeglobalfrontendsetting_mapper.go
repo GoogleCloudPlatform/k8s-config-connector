@@ -29,7 +29,6 @@ func ComputeGlobalFrontendSettingObservedState_v1alpha1_FromProto(mapCtx *direct
 	out.Description = in.Description
 	out.Etag = in.Etag
 	out.ID = in.Id
-	out.Kind = direct.LazyPtr("compute#globalFrontendSettings")
 	out.SelfLink = in.SelfLink
 	return out
 }

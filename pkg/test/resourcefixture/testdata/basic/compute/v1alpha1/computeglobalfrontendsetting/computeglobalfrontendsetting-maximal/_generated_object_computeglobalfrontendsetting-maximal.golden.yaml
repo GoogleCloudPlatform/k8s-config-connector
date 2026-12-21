@@ -25,5 +25,4 @@ status:
   observedState:
     creationTimestamp: "1970-01-01T00:00:00Z"
     id: 1111111111111111
-    kind: compute#${globalID}
     selfLink: https://www.googleapis.com/compute/v1/projects/${projectId}/global/${globalID}

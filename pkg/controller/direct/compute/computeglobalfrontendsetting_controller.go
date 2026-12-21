@@ -152,6 +152,11 @@ func (a *GlobalFrontendSettingsAdapter) get(ctx context.Context) (*computepb.Glo
 
 func (a *GlobalFrontendSettingsAdapter) waitOperation(ctx context.Context, op *computepb.Operation) error {
 	if op == nil || op.GetStatus() == computepb.Operation_DONE {
+		if op != nil {
+			if err := operationError(op); err != nil {
+				return err
+			}
+		}
 		return nil
 	}
 	if op.GetName() == "" {
@@ -161,8 +166,38 @@ func (a *GlobalFrontendSettingsAdapter) waitOperation(ctx context.Context, op *c
 		Project:   a.id.Project,
 		Operation: op.GetName(),
 	}
-	_, err := a.globalOperationsClient.Wait(ctx, waitReq)
-	return err
+	for {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		waitedOp, err := a.globalOperationsClient.Wait(ctx, waitReq)
+		if err != nil {
+			return err
+		}
+		if waitedOp.GetStatus() == computepb.Operation_DONE {
+			return operationError(waitedOp)
+		}
+	}
+}
+
+func operationError(op *computepb.Operation) error {
+	if op == nil {
+		return nil
+	}
+	if op.GetHttpErrorStatusCode() >= 400 {
+		return fmt.Errorf("operation %s failed with status code %d: %s", op.GetName(), op.GetHttpErrorStatusCode(), op.GetHttpErrorMessage())
+	}
+	if opErr := op.GetError(); opErr != nil {
+		if len(opErr.GetErrors()) > 0 {
+			var msgs []string
+			for _, e := range opErr.GetErrors() {
+				msgs = append(msgs, fmt.Sprintf("[%s] %s", e.GetCode(), e.GetMessage()))
+			}
+			return fmt.Errorf("operation %s failed: %s", op.GetName(), strings.Join(msgs, "; "))
+		}
+		return fmt.Errorf("operation %s failed with error", op.GetName())
+	}
+	return nil
 }
 
 // Find retrieves the GCP resource.
@@ -334,7 +369,7 @@ func (a *GlobalFrontendSettingsAdapter) Export(ctx context.Context) (*unstructur
 	}
 
 	u.Object = uObj
-	u.SetName(a.id.String())
+	u.SetName(a.id.Project)
 	u.SetGroupVersionKind(krm.ComputeGlobalFrontendSettingGVK)
 
 	return u, nil

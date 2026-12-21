@@ -47,7 +47,6 @@ func computeGlobalFrontendSettingFuzzer() fuzztesting.KRMFuzzer {
 	f.StatusField(".description")
 	f.StatusField(".etag")
 	f.StatusField(".id")
-	f.StatusField(".kind")
 	f.StatusField(".self_link")
 
 	// Identity / Special fields
