@@ -21,16 +21,16 @@
 package containerpb
 
 import (
+	duration "github.com/golang/protobuf/ptypes/duration"
+	empty "github.com/golang/protobuf/ptypes/empty"
+	timestamp "github.com/golang/protobuf/ptypes/timestamp"
+	wrappers "github.com/golang/protobuf/ptypes/wrappers"
 	_ "google.golang.org/genproto/googleapis/api/annotations"
 	code "google.golang.org/genproto/googleapis/rpc/code"
 	status "google.golang.org/genproto/googleapis/rpc/status"
 	date "google.golang.org/genproto/googleapis/type/date"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
-	durationpb "google.golang.org/protobuf/types/known/durationpb"
-	emptypb "google.golang.org/protobuf/types/known/emptypb"
-	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
-	wrapperspb "google.golang.org/protobuf/types/known/wrapperspb"
 	reflect "reflect"
 	sync "sync"
 )
@@ -1815,6 +1815,8 @@ const (
 	ProtectConfig_DISABLED ProtectConfig_WorkloadVulnerabilityMode = 1
 	// Applies basic vulnerability scanning settings for cluster workloads.
 	ProtectConfig_BASIC ProtectConfig_WorkloadVulnerabilityMode = 2
+	// Applies enterprise vulnerability scanning settings for cluster workloads.
+	ProtectConfig_ENTERPRISE ProtectConfig_WorkloadVulnerabilityMode = 3
 )
 
 // Enum value maps for ProtectConfig_WorkloadVulnerabilityMode.
@@ -1823,11 +1825,13 @@ var (
 		0: "WORKLOAD_VULNERABILITY_MODE_UNSPECIFIED",
 		1: "DISABLED",
 		2: "BASIC",
+		3: "ENTERPRISE",
 	}
 	ProtectConfig_WorkloadVulnerabilityMode_value = map[string]int32{
 		"WORKLOAD_VULNERABILITY_MODE_UNSPECIFIED": 0,
-		"DISABLED": 1,
-		"BASIC":    2,
+		"DISABLED":   1,
+		"BASIC":      2,
+		"ENTERPRISE": 3,
 	}
 )
 
@@ -5081,7 +5085,7 @@ type NodeKubeletConfig struct {
 	// your pods to be in Guaranteed QoS class by specifying the CPU limits.
 	//
 	// The default value is 'true' if unspecified.
-	CpuCfsQuota *wrapperspb.BoolValue `protobuf:"bytes,2,opt,name=cpu_cfs_quota,json=cpuCfsQuota,proto3" json:"cpu_cfs_quota,omitempty"`
+	CpuCfsQuota *wrappers.BoolValue `protobuf:"bytes,2,opt,name=cpu_cfs_quota,json=cpuCfsQuota,proto3" json:"cpu_cfs_quota,omitempty"`
 	// Set the CPU CFS quota period value 'cpu.cfs_period_us'.
 	//
 	// The string must be a sequence of decimal numbers, each with optional
@@ -5261,7 +5265,7 @@ func (x *NodeKubeletConfig) GetMemoryManager() *MemoryManager {
 	return nil
 }
 
-func (x *NodeKubeletConfig) GetCpuCfsQuota() *wrapperspb.BoolValue {
+func (x *NodeKubeletConfig) GetCpuCfsQuota() *wrappers.BoolValue {
 	if x != nil {
 		return x.CpuCfsQuota
 	}
@@ -6068,7 +6072,7 @@ type NodeConfig struct {
 	SecondaryBootDiskUpdateStrategy *SecondaryBootDiskUpdateStrategy `protobuf:"bytes,50,opt,name=secondary_boot_disk_update_strategy,json=secondaryBootDiskUpdateStrategy,proto3,oneof" json:"secondary_boot_disk_update_strategy,omitempty"`
 	// The maximum duration for the nodes to exist.
 	// If unspecified, the nodes can exist indefinitely.
-	MaxRunDuration *durationpb.Duration `protobuf:"bytes,53,opt,name=max_run_duration,json=maxRunDuration,proto3" json:"max_run_duration,omitempty"`
+	MaxRunDuration *duration.Duration `protobuf:"bytes,53,opt,name=max_run_duration,json=maxRunDuration,proto3" json:"max_run_duration,omitempty"`
 	// Specifies which method should be used for encrypting the
 	// Local SSDs attached to the node.
 	LocalSsdEncryptionMode *NodeConfig_LocalSsdEncryptionMode `protobuf:"varint,54,opt,name=local_ssd_encryption_mode,json=localSsdEncryptionMode,proto3,enum=mockgcp.container.v1beta1.NodeConfig_LocalSsdEncryptionMode,oneof" json:"local_ssd_encryption_mode,omitempty"`
@@ -6409,7 +6413,7 @@ func (x *NodeConfig) GetSecondaryBootDiskUpdateStrategy() *SecondaryBootDiskUpda
 	return nil
 }
 
-func (x *NodeConfig) GetMaxRunDuration() *durationpb.Duration {
+func (x *NodeConfig) GetMaxRunDuration() *duration.Duration {
 	if x != nil {
 		return x.MaxRunDuration
 	}
@@ -13870,7 +13874,7 @@ type UpdateNodePoolRequest struct {
 	StoragePools []string `protobuf:"bytes,43,rep,name=storage_pools,json=storagePools,proto3" json:"storage_pools,omitempty"`
 	// The maximum duration for the nodes to exist.
 	// If unspecified, the nodes can exist indefinitely.
-	MaxRunDuration *durationpb.Duration `protobuf:"bytes,45,opt,name=max_run_duration,json=maxRunDuration,proto3" json:"max_run_duration,omitempty"`
+	MaxRunDuration *duration.Duration `protobuf:"bytes,45,opt,name=max_run_duration,json=maxRunDuration,proto3" json:"max_run_duration,omitempty"`
 	// Flex Start flag for enabling Flex Start VM.
 	FlexStart *bool `protobuf:"varint,46,opt,name=flex_start,json=flexStart,proto3,oneof" json:"flex_start,omitempty"`
 	// The desired boot disk config for nodes in the node pool.
@@ -14142,7 +14146,7 @@ func (x *UpdateNodePoolRequest) GetStoragePools() []string {
 	return nil
 }
 
-func (x *UpdateNodePoolRequest) GetMaxRunDuration() *durationpb.Duration {
+func (x *UpdateNodePoolRequest) GetMaxRunDuration() *duration.Duration {
 	if x != nil {
 		return x.MaxRunDuration
 	}
@@ -16205,7 +16209,7 @@ type BlueGreenSettings struct {
 	RolloutPolicy isBlueGreenSettings_RolloutPolicy `protobuf_oneof:"rollout_policy"`
 	// Time needed after draining entire blue pool. After this period, blue pool
 	// will be cleaned up.
-	NodePoolSoakDuration *durationpb.Duration `protobuf:"bytes,2,opt,name=node_pool_soak_duration,json=nodePoolSoakDuration,proto3,oneof" json:"node_pool_soak_duration,omitempty"`
+	NodePoolSoakDuration *duration.Duration `protobuf:"bytes,2,opt,name=node_pool_soak_duration,json=nodePoolSoakDuration,proto3,oneof" json:"node_pool_soak_duration,omitempty"`
 }
 
 func (x *BlueGreenSettings) Reset() {
@@ -16261,7 +16265,7 @@ func (x *BlueGreenSettings) GetAutoscaledRolloutPolicy() *BlueGreenSettings_Auto
 	return nil
 }
 
-func (x *BlueGreenSettings) GetNodePoolSoakDuration() *durationpb.Duration {
+func (x *BlueGreenSettings) GetNodePoolSoakDuration() *duration.Duration {
 	if x != nil {
 		return x.NodePoolSoakDuration
 	}
@@ -16861,10 +16865,10 @@ type TimeWindow struct {
 	//	*TimeWindow_MaintenanceExclusionOptions
 	Options isTimeWindow_Options `protobuf_oneof:"options"`
 	// The time that the window first starts.
-	StartTime *timestamppb.Timestamp `protobuf:"bytes,1,opt,name=start_time,json=startTime,proto3" json:"start_time,omitempty"`
+	StartTime *timestamp.Timestamp `protobuf:"bytes,1,opt,name=start_time,json=startTime,proto3" json:"start_time,omitempty"`
 	// The time that the window ends. The end time should take place after the
 	// start time.
-	EndTime *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=end_time,json=endTime,proto3" json:"end_time,omitempty"`
+	EndTime *timestamp.Timestamp `protobuf:"bytes,2,opt,name=end_time,json=endTime,proto3" json:"end_time,omitempty"`
 }
 
 func (x *TimeWindow) Reset() {
@@ -16913,14 +16917,14 @@ func (x *TimeWindow) GetMaintenanceExclusionOptions() *MaintenanceExclusionOptio
 	return nil
 }
 
-func (x *TimeWindow) GetStartTime() *timestamppb.Timestamp {
+func (x *TimeWindow) GetStartTime() *timestamp.Timestamp {
 	if x != nil {
 		return x.StartTime
 	}
 	return nil
 }
 
-func (x *TimeWindow) GetEndTime() *timestamppb.Timestamp {
+func (x *TimeWindow) GetEndTime() *timestamp.Timestamp {
 	if x != nil {
 		return x.EndTime
 	}
@@ -20377,7 +20381,7 @@ type WorkloadALTSConfig struct {
 	// Requires Workload Identity
 	// ([workload_pool][mockgcp.container.v1beta1.WorkloadIdentityConfig.workload_pool]
 	// must be non-empty).
-	EnableAlts *wrapperspb.BoolValue `protobuf:"bytes,1,opt,name=enable_alts,json=enableAlts,proto3" json:"enable_alts,omitempty"`
+	EnableAlts *wrappers.BoolValue `protobuf:"bytes,1,opt,name=enable_alts,json=enableAlts,proto3" json:"enable_alts,omitempty"`
 }
 
 func (x *WorkloadALTSConfig) Reset() {
@@ -20412,7 +20416,7 @@ func (*WorkloadALTSConfig) Descriptor() ([]byte, []int) {
 	return file_mockgcp_container_v1beta1_cluster_service_proto_rawDescGZIP(), []int{157}
 }
 
-func (x *WorkloadALTSConfig) GetEnableAlts() *wrapperspb.BoolValue {
+func (x *WorkloadALTSConfig) GetEnableAlts() *wrappers.BoolValue {
 	if x != nil {
 		return x.EnableAlts
 	}
@@ -20434,7 +20438,7 @@ type WorkloadCertificates struct {
 	// Requires Workload Identity
 	// ([workload_pool][mockgcp.container.v1beta1.WorkloadIdentityConfig.workload_pool]
 	// must be non-empty).
-	EnableCertificates *wrapperspb.BoolValue `protobuf:"bytes,1,opt,name=enable_certificates,json=enableCertificates,proto3" json:"enable_certificates,omitempty"`
+	EnableCertificates *wrappers.BoolValue `protobuf:"bytes,1,opt,name=enable_certificates,json=enableCertificates,proto3" json:"enable_certificates,omitempty"`
 }
 
 func (x *WorkloadCertificates) Reset() {
@@ -20469,7 +20473,7 @@ func (*WorkloadCertificates) Descriptor() ([]byte, []int) {
 	return file_mockgcp_container_v1beta1_cluster_service_proto_rawDescGZIP(), []int{158}
 }
 
-func (x *WorkloadCertificates) GetEnableCertificates() *wrapperspb.BoolValue {
+func (x *WorkloadCertificates) GetEnableCertificates() *wrappers.BoolValue {
 	if x != nil {
 		return x.EnableCertificates
 	}
@@ -20491,7 +20495,7 @@ type MeshCertificates struct {
 	// Requires Workload Identity
 	// ([workload_pool][mockgcp.container.v1alpha1.WorkloadIdentityConfig.workload_pool]
 	// must be non-empty).
-	EnableCertificates *wrapperspb.BoolValue `protobuf:"bytes,1,opt,name=enable_certificates,json=enableCertificates,proto3" json:"enable_certificates,omitempty"`
+	EnableCertificates *wrappers.BoolValue `protobuf:"bytes,1,opt,name=enable_certificates,json=enableCertificates,proto3" json:"enable_certificates,omitempty"`
 }
 
 func (x *MeshCertificates) Reset() {
@@ -20526,7 +20530,7 @@ func (*MeshCertificates) Descriptor() ([]byte, []int) {
 	return file_mockgcp_container_v1beta1_cluster_service_proto_rawDescGZIP(), []int{159}
 }
 
-func (x *MeshCertificates) GetEnableCertificates() *wrapperspb.BoolValue {
+func (x *MeshCertificates) GetEnableCertificates() *wrappers.BoolValue {
 	if x != nil {
 		return x.EnableCertificates
 	}
@@ -21276,7 +21280,7 @@ type AutopilotCompatibilityIssue struct {
 	unknownFields protoimpl.UnknownFields
 
 	// The last time when this issue was observed.
-	LastObservation *timestamppb.Timestamp `protobuf:"bytes,1,opt,name=last_observation,json=lastObservation,proto3" json:"last_observation,omitempty"`
+	LastObservation *timestamp.Timestamp `protobuf:"bytes,1,opt,name=last_observation,json=lastObservation,proto3" json:"last_observation,omitempty"`
 	// The constraint type of the issue.
 	ConstraintType string `protobuf:"bytes,2,opt,name=constraint_type,json=constraintType,proto3" json:"constraint_type,omitempty"`
 	// The incompatibility type of this issue.
@@ -21321,7 +21325,7 @@ func (*AutopilotCompatibilityIssue) Descriptor() ([]byte, []int) {
 	return file_mockgcp_container_v1beta1_cluster_service_proto_rawDescGZIP(), []int{171}
 }
 
-func (x *AutopilotCompatibilityIssue) GetLastObservation() *timestamppb.Timestamp {
+func (x *AutopilotCompatibilityIssue) GetLastObservation() *timestamp.Timestamp {
 	if x != nil {
 		return x.LastObservation
 	}
@@ -21938,7 +21942,7 @@ type UpgradeEvent struct {
 	// The operation associated with this upgrade.
 	Operation string `protobuf:"bytes,2,opt,name=operation,proto3" json:"operation,omitempty"`
 	// The time when the operation was started.
-	OperationStartTime *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=operation_start_time,json=operationStartTime,proto3" json:"operation_start_time,omitempty"`
+	OperationStartTime *timestamp.Timestamp `protobuf:"bytes,3,opt,name=operation_start_time,json=operationStartTime,proto3" json:"operation_start_time,omitempty"`
 	// The current version before the upgrade.
 	CurrentVersion string `protobuf:"bytes,4,opt,name=current_version,json=currentVersion,proto3" json:"current_version,omitempty"`
 	// The target version for the upgrade.
@@ -21994,7 +21998,7 @@ func (x *UpgradeEvent) GetOperation() string {
 	return ""
 }
 
-func (x *UpgradeEvent) GetOperationStartTime() *timestamppb.Timestamp {
+func (x *UpgradeEvent) GetOperationStartTime() *timestamp.Timestamp {
 	if x != nil {
 		return x.OperationStartTime
 	}
@@ -22034,9 +22038,9 @@ type UpgradeInfoEvent struct {
 	// The operation associated with this upgrade.
 	Operation string `protobuf:"bytes,2,opt,name=operation,proto3" json:"operation,omitempty"`
 	// The time when the operation was started.
-	StartTime *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=start_time,json=startTime,proto3" json:"start_time,omitempty"`
+	StartTime *timestamp.Timestamp `protobuf:"bytes,3,opt,name=start_time,json=startTime,proto3" json:"start_time,omitempty"`
 	// The time when the operation ended.
-	EndTime *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=end_time,json=endTime,proto3" json:"end_time,omitempty"`
+	EndTime *timestamp.Timestamp `protobuf:"bytes,4,opt,name=end_time,json=endTime,proto3" json:"end_time,omitempty"`
 	// The current version before the upgrade.
 	CurrentVersion string `protobuf:"bytes,5,opt,name=current_version,json=currentVersion,proto3" json:"current_version,omitempty"`
 	// The target version for the upgrade.
@@ -22047,9 +22051,9 @@ type UpgradeInfoEvent struct {
 	// Output only. The state of the upgrade.
 	State UpgradeInfoEvent_State `protobuf:"varint,8,opt,name=state,proto3,enum=mockgcp.container.v1beta1.UpgradeInfoEvent_State" json:"state,omitempty"`
 	// The end of standard support timestamp.
-	StandardSupportEndTime *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=standard_support_end_time,json=standardSupportEndTime,proto3,oneof" json:"standard_support_end_time,omitempty"`
+	StandardSupportEndTime *timestamp.Timestamp `protobuf:"bytes,9,opt,name=standard_support_end_time,json=standardSupportEndTime,proto3,oneof" json:"standard_support_end_time,omitempty"`
 	// The end of extended support timestamp.
-	ExtendedSupportEndTime *timestamppb.Timestamp `protobuf:"bytes,10,opt,name=extended_support_end_time,json=extendedSupportEndTime,proto3,oneof" json:"extended_support_end_time,omitempty"`
+	ExtendedSupportEndTime *timestamp.Timestamp `protobuf:"bytes,10,opt,name=extended_support_end_time,json=extendedSupportEndTime,proto3,oneof" json:"extended_support_end_time,omitempty"`
 	// A brief description of the event.
 	Description string `protobuf:"bytes,11,opt,name=description,proto3" json:"description,omitempty"`
 	// The type of the event.
@@ -22102,14 +22106,14 @@ func (x *UpgradeInfoEvent) GetOperation() string {
 	return ""
 }
 
-func (x *UpgradeInfoEvent) GetStartTime() *timestamppb.Timestamp {
+func (x *UpgradeInfoEvent) GetStartTime() *timestamp.Timestamp {
 	if x != nil {
 		return x.StartTime
 	}
 	return nil
 }
 
-func (x *UpgradeInfoEvent) GetEndTime() *timestamppb.Timestamp {
+func (x *UpgradeInfoEvent) GetEndTime() *timestamp.Timestamp {
 	if x != nil {
 		return x.EndTime
 	}
@@ -22144,14 +22148,14 @@ func (x *UpgradeInfoEvent) GetState() UpgradeInfoEvent_State {
 	return UpgradeInfoEvent_STATE_UNSPECIFIED
 }
 
-func (x *UpgradeInfoEvent) GetStandardSupportEndTime() *timestamppb.Timestamp {
+func (x *UpgradeInfoEvent) GetStandardSupportEndTime() *timestamp.Timestamp {
 	if x != nil {
 		return x.StandardSupportEndTime
 	}
 	return nil
 }
 
-func (x *UpgradeInfoEvent) GetExtendedSupportEndTime() *timestamppb.Timestamp {
+func (x *UpgradeInfoEvent) GetExtendedSupportEndTime() *timestamp.Timestamp {
 	if x != nil {
 		return x.ExtendedSupportEndTime
 	}
@@ -23641,9 +23645,9 @@ type UpgradeDetails struct {
 	// Output only. The state of the upgrade.
 	State UpgradeDetails_State `protobuf:"varint,1,opt,name=state,proto3,enum=mockgcp.container.v1beta1.UpgradeDetails_State" json:"state,omitempty"`
 	// The start timestamp of the upgrade.
-	StartTime *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=start_time,json=startTime,proto3,oneof" json:"start_time,omitempty"`
+	StartTime *timestamp.Timestamp `protobuf:"bytes,2,opt,name=start_time,json=startTime,proto3,oneof" json:"start_time,omitempty"`
 	// The end timestamp of the upgrade.
-	EndTime *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=end_time,json=endTime,proto3,oneof" json:"end_time,omitempty"`
+	EndTime *timestamp.Timestamp `protobuf:"bytes,3,opt,name=end_time,json=endTime,proto3,oneof" json:"end_time,omitempty"`
 	// The version before the upgrade.
 	InitialVersion string `protobuf:"bytes,4,opt,name=initial_version,json=initialVersion,proto3" json:"initial_version,omitempty"`
 	// The version after the upgrade.
@@ -23691,14 +23695,14 @@ func (x *UpgradeDetails) GetState() UpgradeDetails_State {
 	return UpgradeDetails_UNKNOWN
 }
 
-func (x *UpgradeDetails) GetStartTime() *timestamppb.Timestamp {
+func (x *UpgradeDetails) GetStartTime() *timestamp.Timestamp {
 	if x != nil {
 		return x.StartTime
 	}
 	return nil
 }
 
-func (x *UpgradeDetails) GetEndTime() *timestamppb.Timestamp {
+func (x *UpgradeDetails) GetEndTime() *timestamp.Timestamp {
 	if x != nil {
 		return x.EndTime
 	}
@@ -25130,7 +25134,7 @@ type ContainerdConfig_RegistryHostConfig_HostConfig struct {
 	// the original registry if the mirror is unreachable.
 	// Maximum allowed value is 180s. If not set, containerd sets default 30s.
 	// The value should be a decimal number of seconds with an `s` suffix.
-	DialTimeout *durationpb.Duration `protobuf:"bytes,7,opt,name=dial_timeout,json=dialTimeout,proto3" json:"dial_timeout,omitempty"`
+	DialTimeout *duration.Duration `protobuf:"bytes,7,opt,name=dial_timeout,json=dialTimeout,proto3" json:"dial_timeout,omitempty"`
 }
 
 func (x *ContainerdConfig_RegistryHostConfig_HostConfig) Reset() {
@@ -25207,7 +25211,7 @@ func (x *ContainerdConfig_RegistryHostConfig_HostConfig) GetClient() []*Containe
 	return nil
 }
 
-func (x *ContainerdConfig_RegistryHostConfig_HostConfig) GetDialTimeout() *durationpb.Duration {
+func (x *ContainerdConfig_RegistryHostConfig_HostConfig) GetDialTimeout() *duration.Duration {
 	if x != nil {
 		return x.DialTimeout
 	}
@@ -25222,14 +25226,14 @@ type HostMaintenancePolicy_OpportunisticMaintenanceStrategy struct {
 
 	// The amount of time that a node can remain idle (no customer owned
 	// workloads running), before triggering maintenance.
-	NodeIdleTimeWindow *durationpb.Duration `protobuf:"bytes,1,opt,name=node_idle_time_window,json=nodeIdleTimeWindow,proto3,oneof" json:"node_idle_time_window,omitempty"`
+	NodeIdleTimeWindow *duration.Duration `protobuf:"bytes,1,opt,name=node_idle_time_window,json=nodeIdleTimeWindow,proto3,oneof" json:"node_idle_time_window,omitempty"`
 	// The window of time that opportunistic maintenance can run. Example: A
 	// setting of 14 days implies that opportunistic maintenance can only be ran
 	// in the 2 weeks leading up to the scheduled maintenance date. Setting 28
 	// days allows opportunistic maintenance to run at any time in the scheduled
 	// maintenance window (all `PERIODIC` maintenance is set 28 days in
 	// advance).
-	MaintenanceAvailabilityWindow *durationpb.Duration `protobuf:"bytes,2,opt,name=maintenance_availability_window,json=maintenanceAvailabilityWindow,proto3,oneof" json:"maintenance_availability_window,omitempty"`
+	MaintenanceAvailabilityWindow *duration.Duration `protobuf:"bytes,2,opt,name=maintenance_availability_window,json=maintenanceAvailabilityWindow,proto3,oneof" json:"maintenance_availability_window,omitempty"`
 	// The minimum nodes required to be available in a pool. Blocks maintenance
 	// if it would cause the number of running nodes to dip below this value.
 	MinNodesPerPool *int64 `protobuf:"varint,3,opt,name=min_nodes_per_pool,json=minNodesPerPool,proto3,oneof" json:"min_nodes_per_pool,omitempty"`
@@ -25267,14 +25271,14 @@ func (*HostMaintenancePolicy_OpportunisticMaintenanceStrategy) Descriptor() ([]b
 	return file_mockgcp_container_v1beta1_cluster_service_proto_rawDescGZIP(), []int{22, 0}
 }
 
-func (x *HostMaintenancePolicy_OpportunisticMaintenanceStrategy) GetNodeIdleTimeWindow() *durationpb.Duration {
+func (x *HostMaintenancePolicy_OpportunisticMaintenanceStrategy) GetNodeIdleTimeWindow() *duration.Duration {
 	if x != nil {
 		return x.NodeIdleTimeWindow
 	}
 	return nil
 }
 
-func (x *HostMaintenancePolicy_OpportunisticMaintenanceStrategy) GetMaintenanceAvailabilityWindow() *durationpb.Duration {
+func (x *HostMaintenancePolicy_OpportunisticMaintenanceStrategy) GetMaintenanceAvailabilityWindow() *duration.Duration {
 	if x != nil {
 		return x.MaintenanceAvailabilityWindow
 	}
@@ -25787,7 +25791,7 @@ type BlueGreenSettings_StandardRolloutPolicy struct {
 	//	*BlueGreenSettings_StandardRolloutPolicy_BatchNodeCount
 	UpdateBatchSize isBlueGreenSettings_StandardRolloutPolicy_UpdateBatchSize `protobuf_oneof:"update_batch_size"`
 	// Soak time after each batch gets drained. Default to zero.
-	BatchSoakDuration *durationpb.Duration `protobuf:"bytes,3,opt,name=batch_soak_duration,json=batchSoakDuration,proto3,oneof" json:"batch_soak_duration,omitempty"`
+	BatchSoakDuration *duration.Duration `protobuf:"bytes,3,opt,name=batch_soak_duration,json=batchSoakDuration,proto3,oneof" json:"batch_soak_duration,omitempty"`
 }
 
 func (x *BlueGreenSettings_StandardRolloutPolicy) Reset() {
@@ -25843,7 +25847,7 @@ func (x *BlueGreenSettings_StandardRolloutPolicy) GetBatchNodeCount() int32 {
 	return 0
 }
 
-func (x *BlueGreenSettings_StandardRolloutPolicy) GetBatchSoakDuration() *durationpb.Duration {
+func (x *BlueGreenSettings_StandardRolloutPolicy) GetBatchSoakDuration() *duration.Duration {
 	if x != nil {
 		return x.BatchSoakDuration
 	}
@@ -26216,12 +26220,12 @@ type NodePool_ExclusionUntilEndOfSupport struct {
 	Enabled bool `protobuf:"varint,1,opt,name=enabled,proto3" json:"enabled,omitempty"`
 	// Output only. The start time of the maintenance exclusion. It is output
 	// only. It is the exclusion creation time.
-	StartTime *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=start_time,json=startTime,proto3" json:"start_time,omitempty"`
+	StartTime *timestamp.Timestamp `protobuf:"bytes,2,opt,name=start_time,json=startTime,proto3" json:"start_time,omitempty"`
 	// Output only. The end time of the maintenance exclusion. It is output
 	// only. It is the cluster control plane version's end of support time, or
 	// end of extended support time when the cluster is on extended support
 	// channel.
-	EndTime *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=end_time,json=endTime,proto3" json:"end_time,omitempty"`
+	EndTime *timestamp.Timestamp `protobuf:"bytes,3,opt,name=end_time,json=endTime,proto3" json:"end_time,omitempty"`
 }
 
 func (x *NodePool_ExclusionUntilEndOfSupport) Reset() {
@@ -26263,14 +26267,14 @@ func (x *NodePool_ExclusionUntilEndOfSupport) GetEnabled() bool {
 	return false
 }
 
-func (x *NodePool_ExclusionUntilEndOfSupport) GetStartTime() *timestamppb.Timestamp {
+func (x *NodePool_ExclusionUntilEndOfSupport) GetStartTime() *timestamp.Timestamp {
 	if x != nil {
 		return x.StartTime
 	}
 	return nil
 }
 
-func (x *NodePool_ExclusionUntilEndOfSupport) GetEndTime() *timestamppb.Timestamp {
+func (x *NodePool_ExclusionUntilEndOfSupport) GetEndTime() *timestamp.Timestamp {
 	if x != nil {
 		return x.EndTime
 	}
@@ -26477,7 +26481,7 @@ type DatabaseEncryption_OperationError struct {
 	// Description of the error seen during the operation.
 	ErrorMessage string `protobuf:"bytes,2,opt,name=error_message,json=errorMessage,proto3" json:"error_message,omitempty"`
 	// Time when the CloudKMS error was seen.
-	Timestamp *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=timestamp,proto3" json:"timestamp,omitempty"`
+	Timestamp *timestamp.Timestamp `protobuf:"bytes,3,opt,name=timestamp,proto3" json:"timestamp,omitempty"`
 }
 
 func (x *DatabaseEncryption_OperationError) Reset() {
@@ -26526,7 +26530,7 @@ func (x *DatabaseEncryption_OperationError) GetErrorMessage() string {
 	return ""
 }
 
-func (x *DatabaseEncryption_OperationError) GetTimestamp() *timestamppb.Timestamp {
+func (x *DatabaseEncryption_OperationError) GetTimestamp() *timestamp.Timestamp {
 	if x != nil {
 		return x.Timestamp
 	}
@@ -26956,7 +26960,7 @@ type SecretManagerConfig_RotationConfig struct {
 	Enabled *bool `protobuf:"varint,1,opt,name=enabled,proto3,oneof" json:"enabled,omitempty"`
 	// The interval between two consecutive rotations. Default rotation interval
 	// is 2 minutes.
-	RotationInterval *durationpb.Duration `protobuf:"bytes,2,opt,name=rotation_interval,json=rotationInterval,proto3,oneof" json:"rotation_interval,omitempty"`
+	RotationInterval *duration.Duration `protobuf:"bytes,2,opt,name=rotation_interval,json=rotationInterval,proto3,oneof" json:"rotation_interval,omitempty"`
 }
 
 func (x *SecretManagerConfig_RotationConfig) Reset() {
@@ -26998,7 +27002,7 @@ func (x *SecretManagerConfig_RotationConfig) GetEnabled() bool {
 	return false
 }
 
-func (x *SecretManagerConfig_RotationConfig) GetRotationInterval() *durationpb.Duration {
+func (x *SecretManagerConfig_RotationConfig) GetRotationInterval() *duration.Duration {
 	if x != nil {
 		return x.RotationInterval
 	}
@@ -29087,7 +29091,7 @@ var file_mockgcp_container_v1beta1_cluster_service_proto_rawDesc = []byte{
 	0x10, 0x04, 0x12, 0x10, 0x0a, 0x08, 0x42, 0x41, 0x53, 0x45, 0x4c, 0x49, 0x4e, 0x45, 0x10, 0x02,
 	0x1a, 0x02, 0x08, 0x01, 0x12, 0x12, 0x0a, 0x0a, 0x52, 0x45, 0x53, 0x54, 0x52, 0x49, 0x43, 0x54,
 	0x45, 0x44, 0x10, 0x03, 0x1a, 0x02, 0x08, 0x01, 0x42, 0x0d, 0x0a, 0x0b, 0x5f, 0x61, 0x75, 0x64,
-	0x69, 0x74, 0x5f, 0x6d, 0x6f, 0x64, 0x65, 0x22, 0x89, 0x03, 0x0a, 0x0d, 0x50, 0x72, 0x6f, 0x74,
+	0x69, 0x74, 0x5f, 0x6d, 0x6f, 0x64, 0x65, 0x22, 0x99, 0x03, 0x0a, 0x0d, 0x50, 0x72, 0x6f, 0x74,
 	0x65, 0x63, 0x74, 0x43, 0x6f, 0x6e, 0x66, 0x69, 0x67, 0x12, 0x57, 0x0a, 0x0f, 0x77, 0x6f, 0x72,
 	0x6b, 0x6c, 0x6f, 0x61, 0x64, 0x5f, 0x63, 0x6f, 0x6e, 0x66, 0x69, 0x67, 0x18, 0x01, 0x20, 0x01,
 	0x28, 0x0b, 0x32, 0x29, 0x2e, 0x6d, 0x6f, 0x63, 0x6b, 0x67, 0x63, 0x70, 0x2e, 0x63, 0x6f, 0x6e,
@@ -29102,13 +29106,14 @@ var file_mockgcp_container_v1beta1_cluster_service_proto_rawDesc = []byte{
 	0x69, 0x67, 0x2e, 0x57, 0x6f, 0x72, 0x6b, 0x6c, 0x6f, 0x61, 0x64, 0x56, 0x75, 0x6c, 0x6e, 0x65,
 	0x72, 0x61, 0x62, 0x69, 0x6c, 0x69, 0x74, 0x79, 0x4d, 0x6f, 0x64, 0x65, 0x48, 0x01, 0x52, 0x19,
 	0x77, 0x6f, 0x72, 0x6b, 0x6c, 0x6f, 0x61, 0x64, 0x56, 0x75, 0x6c, 0x6e, 0x65, 0x72, 0x61, 0x62,
-	0x69, 0x6c, 0x69, 0x74, 0x79, 0x4d, 0x6f, 0x64, 0x65, 0x88, 0x01, 0x01, 0x22, 0x61, 0x0a, 0x19,
+	0x69, 0x6c, 0x69, 0x74, 0x79, 0x4d, 0x6f, 0x64, 0x65, 0x88, 0x01, 0x01, 0x22, 0x71, 0x0a, 0x19,
 	0x57, 0x6f, 0x72, 0x6b, 0x6c, 0x6f, 0x61, 0x64, 0x56, 0x75, 0x6c, 0x6e, 0x65, 0x72, 0x61, 0x62,
 	0x69, 0x6c, 0x69, 0x74, 0x79, 0x4d, 0x6f, 0x64, 0x65, 0x12, 0x2b, 0x0a, 0x27, 0x57, 0x4f, 0x52,
 	0x4b, 0x4c, 0x4f, 0x41, 0x44, 0x5f, 0x56, 0x55, 0x4c, 0x4e, 0x45, 0x52, 0x41, 0x42, 0x49, 0x4c,
 	0x49, 0x54, 0x59, 0x5f, 0x4d, 0x4f, 0x44, 0x45, 0x5f, 0x55, 0x4e, 0x53, 0x50, 0x45, 0x43, 0x49,
 	0x46, 0x49, 0x45, 0x44, 0x10, 0x00, 0x12, 0x0c, 0x0a, 0x08, 0x44, 0x49, 0x53, 0x41, 0x42, 0x4c,
-	0x45, 0x44, 0x10, 0x01, 0x12, 0x09, 0x0a, 0x05, 0x42, 0x41, 0x53, 0x49, 0x43, 0x10, 0x02, 0x42,
+	0x45, 0x44, 0x10, 0x01, 0x12, 0x09, 0x0a, 0x05, 0x42, 0x41, 0x53, 0x49, 0x43, 0x10, 0x02, 0x12,
+	0x0e, 0x0a, 0x0a, 0x45, 0x4e, 0x54, 0x45, 0x52, 0x50, 0x52, 0x49, 0x53, 0x45, 0x10, 0x03, 0x42,
 	0x12, 0x0a, 0x10, 0x5f, 0x77, 0x6f, 0x72, 0x6b, 0x6c, 0x6f, 0x61, 0x64, 0x5f, 0x63, 0x6f, 0x6e,
 	0x66, 0x69, 0x67, 0x42, 0x1e, 0x0a, 0x1c, 0x5f, 0x77, 0x6f, 0x72, 0x6b, 0x6c, 0x6f, 0x61, 0x64,
 	0x5f, 0x76, 0x75, 0x6c, 0x6e, 0x65, 0x72, 0x61, 0x62, 0x69, 0x6c, 0x69, 0x74, 0x79, 0x5f, 0x6d,
@@ -33461,13 +33466,13 @@ var file_mockgcp_container_v1beta1_cluster_service_proto_goTypes = []interface{}
 	(*ControlPlaneEndpointsConfig_IPEndpointsConfig)(nil),       // 342: mockgcp.container.v1beta1.ControlPlaneEndpointsConfig.IPEndpointsConfig
 	nil, // 343: mockgcp.container.v1beta1.ResourceManagerTags.TagsEntry
 	(*SecretManagerConfig_RotationConfig)(nil), // 344: mockgcp.container.v1beta1.SecretManagerConfig.RotationConfig
-	(*wrapperspb.BoolValue)(nil),               // 345: google.protobuf.BoolValue
-	(*durationpb.Duration)(nil),                // 346: google.protobuf.Duration
+	(*wrappers.BoolValue)(nil),                 // 345: google.protobuf.BoolValue
+	(*duration.Duration)(nil),                  // 346: google.protobuf.Duration
 	(*status.Status)(nil),                      // 347: google.rpc.Status
-	(*timestamppb.Timestamp)(nil),              // 348: google.protobuf.Timestamp
+	(*timestamp.Timestamp)(nil),                // 348: google.protobuf.Timestamp
 	(code.Code)(0),                             // 349: google.rpc.Code
 	(*date.Date)(nil),                          // 350: google.type.Date
-	(*emptypb.Empty)(nil),                      // 351: google.protobuf.Empty
+	(*empty.Empty)(nil),                        // 351: google.protobuf.Empty
 }
 var file_mockgcp_container_v1beta1_cluster_service_proto_depIdxs = []int32{
 	292, // 0: mockgcp.container.v1beta1.LinuxNodeConfig.sysctls:type_name -> mockgcp.container.v1beta1.LinuxNodeConfig.SysctlsEntry
