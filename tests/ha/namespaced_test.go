@@ -95,7 +95,7 @@ func bringUpNamespaced(ctx context.Context, e *harness.Env, s *harness.Steps) {
 			t.Fatal(err)
 		}
 	})
-	s.Run("bringup/identities", []string{"bringup/preflight"}, func(t *testing.T) {
+	s.Run("bringup/identities", []string{"bringup/clusters-start"}, func(t *testing.T) {
 		if err := e.CreateIdentities(ctx); err != nil {
 			t.Fatal(err)
 		}
@@ -279,7 +279,10 @@ func checkNamespaced(ctx context.Context, e *harness.Env, s *harness.Steps, star
 	// Single-namespace manager outage on leader and standby
 	s.Run("outage/single-namespace-manager-leader", []string{"failback/healthy"}, func(t *testing.T) {
 		leader := e.CurrentLeader()
-		targetSS := "cnrm-controller-manager-" + namespaces[0]
+		targetSS, err := e.ManagerStatefulSet(ctx, leader, namespaces[0])
+		if err != nil {
+			t.Fatalf("finding leader manager statefulset for %s: %v", namespaces[0], err)
+		}
 
 		t.Cleanup(func() {
 			_, _ = e.Kubectl(ctx, leader, "-n", harness.SystemNamespace(), "scale", "statefulset", targetSS, "--replicas=1")
@@ -291,7 +294,7 @@ func checkNamespaced(ctx context.Context, e *harness.Env, s *harness.Steps, star
 		}
 
 		// Wait for pod to actually terminate before polling status
-		err := harness.Poll(ctx, t, "manager pod to terminate", time.Minute, 2*time.Second, func() (bool, string, error) {
+		err = harness.Poll(ctx, t, "manager pod to terminate", time.Minute, 2*time.Second, func() (bool, string, error) {
 			res, err := e.Kubectl(ctx, leader, "-n", harness.SystemNamespace(), "get", "pods", "-l", "cnrm.cloud.google.com/scoped-namespace="+namespaces[0], "-o", "jsonpath={.items[*].metadata.name}")
 			if err != nil {
 				return false, "", err
@@ -325,7 +328,10 @@ func checkNamespaced(ctx context.Context, e *harness.Env, s *harness.Steps, star
 
 	s.Run("outage/single-namespace-manager-standby", []string{"failback/healthy"}, func(t *testing.T) {
 		standby := e.Other(e.CurrentLeader())
-		targetSS := "cnrm-controller-manager-" + namespaces[0]
+		targetSS, err := e.ManagerStatefulSet(ctx, standby, namespaces[0])
+		if err != nil {
+			t.Fatalf("finding standby manager statefulset for %s: %v", namespaces[0], err)
+		}
 
 		t.Cleanup(func() {
 			_, _ = e.Kubectl(ctx, standby, "-n", harness.SystemNamespace(), "scale", "statefulset", targetSS, "--replicas=1")
@@ -337,7 +343,7 @@ func checkNamespaced(ctx context.Context, e *harness.Env, s *harness.Steps, star
 		}
 
 		// Wait for pod to actually terminate before polling status
-		err := harness.Poll(ctx, t, "standby manager pod to terminate", time.Minute, 2*time.Second, func() (bool, string, error) {
+		err = harness.Poll(ctx, t, "standby manager pod to terminate", time.Minute, 2*time.Second, func() (bool, string, error) {
 			res, err := e.Kubectl(ctx, standby, "-n", harness.SystemNamespace(), "get", "pods", "-l", "cnrm.cloud.google.com/scoped-namespace="+namespaces[0], "-o", "jsonpath={.items[*].metadata.name}")
 			if err != nil {
 				return false, "", err
@@ -369,41 +375,69 @@ func checkNamespaced(ctx context.Context, e *harness.Env, s *harness.Steps, star
 		}
 	})
 
-	// Single-namespace SyncFailed refusal and --skip-sync-check
+	// SyncFailed refusal and --skip-sync-check
 	s.Run("guardrail/sync-failed-refusal-and-skip-sync-check", []string{"failback/healthy"}, func(t *testing.T) {
-		standby := e.Other(e.CurrentLeader())
+		leader := e.CurrentLeader()
+		standby := e.Other(leader)
 		targetNS := namespaces[0]
 
-		res, _ := e.Kubectl(ctx, standby, "-n", harness.SystemNamespace(), "get", "krmsyncer", "-o", "jsonpath={.items[*].metadata.name}")
-		krmSyncerToPatch := "kcc-multicluster-lease"
+		res, err := e.Kubectl(ctx, standby, "-n", harness.SystemNamespace(), "get", "krmsyncer", "-o", "jsonpath={.items[*].metadata.name}")
+		if err != nil {
+			t.Fatalf("listing standby krmsyncers: %v", err)
+		}
+		krmSyncerToCheck := "kcc-multicluster-lease"
 		for _, name := range strings.Fields(res.Stdout) {
 			if strings.Contains(name, targetNS) {
-				krmSyncerToPatch = name
+				krmSyncerToCheck = name
 				break
 			}
 		}
 
-		savedSpecRes, err := e.Kubectl(ctx, standby, "-n", harness.SystemNamespace(), "get", "krmsyncer", krmSyncerToPatch, "-o", "jsonpath={.spec}")
+		// Inject the fault on the leader's cnrm-syncer-peers ClusterRoleBinding rather than
+		// patching KRMSyncer spec.remote: patching spec.remote causes pendingAsTarget to reject
+		// even --skip-sync-check and races with the standby manager's 1-minute KRMSyncer repair.
+		const peersBinding = "cnrm-syncer-peers"
+		subjectsRes, err := e.Kubectl(ctx, leader, "get", "clusterrolebinding", peersBinding, "-o", "jsonpath={.subjects}")
 		if err != nil {
-			t.Fatalf("getting krmsyncer spec: %v", err)
+			t.Fatalf("reading the subjects of %s on the leader: %v", peersBinding, err)
 		}
-		savedSpec := strings.TrimSpace(savedSpecRes.Stdout)
+		savedSubjects := strings.TrimSpace(subjectsRes.Stdout)
+		if !strings.HasPrefix(savedSubjects, "[{") {
+			t.Fatalf("%s on the leader has no subjects to take away: %q", peersBinding, savedSubjects)
+		}
 
+		restartSyncer := func() error {
+			if _, err := e.Kubectl(ctx, standby, "-n", harness.SystemNamespace(), "delete", "pod", "-l", "app=syncer-controller", "--wait=true"); err != nil {
+				return err
+			}
+			_, err := e.Kubectl(ctx, standby, "-n", harness.SystemNamespace(), "rollout", "status", "deployment/syncer-controller-manager", "--timeout=3m")
+			return err
+		}
+		restore := func() error {
+			patchRestore := fmt.Sprintf(`{"subjects":%s}`, savedSubjects)
+			if _, err := e.Kubectl(ctx, leader, "patch", "clusterrolebinding", peersBinding, "--type=merge", "-p", patchRestore); err != nil {
+				return err
+			}
+			return restartSyncer()
+		}
+		restored := false
 		t.Cleanup(func() {
-			patchRestore := fmt.Sprintf(`{"spec":%s}`, savedSpec)
-			_, _ = e.Kubectl(ctx, standby, "-n", harness.SystemNamespace(), "patch", "krmsyncer", krmSyncerToPatch, "--type=merge", "-p", patchRestore)
-			_, _ = e.WaitHealthy(ctx, t, e.CurrentLeader(), healthyAfterFault)
+			if !restored {
+				_ = restore()
+				_, _ = e.WaitHealthy(ctx, t, e.CurrentLeader(), healthyAfterFault)
+			}
 		})
 
-		// Point remote cluster to unreachable nonexistent cluster to trigger SyncFailed
-		patchBroken := `{"spec":{"remote":{"gkeCluster":{"name":"unreachable-nonexistent-cluster"}}}}`
-		if _, err := e.Kubectl(ctx, standby, "-n", harness.SystemNamespace(), "patch", "krmsyncer", krmSyncerToPatch, "--type=merge", "-p", patchBroken); err != nil {
-			t.Fatalf("breaking krmsyncer spec: %v", err)
+		if _, err := e.Kubectl(ctx, leader, "patch", "clusterrolebinding", peersBinding, "--type=merge", "-p", `{"subjects":[]}`); err != nil {
+			t.Fatalf("taking the subjects of %s away on the leader: %v", peersBinding, err)
+		}
+		if err := restartSyncer(); err != nil {
+			t.Fatalf("restarting the standby's syncer: %v", err)
 		}
 
 		// Poll until KRMSyncer transitions to Ready=False
-		err = harness.Poll(ctx, t, "standby KRMSyncer to report Ready=False", 2*time.Minute, 5*time.Second, func() (bool, string, error) {
-			res, err := e.Kubectl(ctx, standby, "-n", harness.SystemNamespace(), "get", "krmsyncer", krmSyncerToPatch, "-o", "jsonpath={.status.conditions[?(@.type==\"Ready\")].status}")
+		err = harness.Poll(ctx, t, "standby KRMSyncer to report Ready=False", 3*time.Minute, 5*time.Second, func() (bool, string, error) {
+			res, err := e.Kubectl(ctx, standby, "-n", harness.SystemNamespace(), "get", "krmsyncer", krmSyncerToCheck, "-o", "jsonpath={.status.conditions[?(@.type==\"Ready\")].status}")
 			if err != nil {
 				return false, "", err
 			}
@@ -418,11 +452,20 @@ func checkNamespaced(ctx context.Context, e *harness.Env, s *harness.Steps, star
 		}
 
 		// ha failover without --skip-sync-check must refuse
-		refuseRes, err := e.HA(ctx, time.Minute, "failover", "--contexts="+e.Contexts(), "--target-cluster="+standby.Context)
+		begin := time.Now()
+		refuseRes, err := e.HA(ctx, 20*time.Minute, "failover", "--contexts="+e.Contexts(), "--target-cluster="+standby.Context)
 		if err == nil && refuseRes.ExitCode == 0 {
-			t.Errorf("ha failover should have refused without --skip-sync-check, but succeeded")
-		} else {
-			t.Logf("ha failover refused as expected: %s", strings.TrimSpace(refuseRes.Stdout+refuseRes.Stderr))
+			e.HandedOver(time.Now())
+			e.Leads(standby, begin)
+			t.Fatalf("ha failover should have refused without --skip-sync-check, but succeeded")
+		}
+		refusal := strings.TrimSpace(refuseRes.Stdout + refuseRes.Stderr)
+		t.Logf("ha failover refused as expected: %s", refusal)
+		if !strings.Contains(refusal, "KRMSyncer") {
+			t.Errorf("ha failover refused, but not because the standby's KRMSyncer does not sync:\n%s", refusal)
+		}
+		if holder, err := e.Leader(ctx); err != nil || holder != leader {
+			t.Fatalf("ha failover refused, but the lease is not with cluster %s any more: holder=%v, err=%v", leader.Key, holder, err)
 		}
 
 		// ha failover with --skip-sync-check (dry-run) must succeed
@@ -433,12 +476,12 @@ func checkNamespaced(ctx context.Context, e *harness.Env, s *harness.Steps, star
 			t.Logf("ha failover --dry-run --skip-sync-check succeeded: %s", strings.TrimSpace(skipRes.Stdout))
 		}
 
-		// Restore syncer spec
-		patchRestore := fmt.Sprintf(`{"spec":%s}`, savedSpec)
-		if _, err := e.Kubectl(ctx, standby, "-n", harness.SystemNamespace(), "patch", "krmsyncer", krmSyncerToPatch, "--type=merge", "-p", patchRestore); err != nil {
-			t.Fatalf("restoring krmsyncer spec: %v", err)
+		// Restore syncer peer binding
+		if err := restore(); err != nil {
+			t.Fatalf("restoring subjects of %s on leader: %v", peersBinding, err)
 		}
-		if _, err := e.WaitHealthy(ctx, t, e.CurrentLeader(), healthyAfterFault); err != nil {
+		restored = true
+		if _, err := e.WaitHealthy(ctx, t, leader, healthyAfterFault); err != nil {
 			t.Fatalf("waiting for healthy after restoring syncer: %v", err)
 		}
 	})
@@ -449,19 +492,13 @@ func checkNamespaced(ctx context.Context, e *harness.Env, s *harness.Steps, star
 		standby := e.Other(leader)
 
 		t.Cleanup(func() {
-			for _, ns := range namespaces {
-				ss := "cnrm-controller-manager-" + ns
-				_, _ = e.Kubectl(ctx, leader, "-n", harness.SystemNamespace(), "scale", "statefulset", ss, "--replicas=1")
-			}
+			_ = e.ScaleAllManagers(ctx, leader, 1)
 			_, _ = e.WaitHealthy(ctx, t, e.CurrentLeader(), healthyAfterFault)
 		})
 
 		// Scale down all managers on leader
-		for _, ns := range namespaces {
-			ss := "cnrm-controller-manager-" + ns
-			if _, err := e.Kubectl(ctx, leader, "-n", harness.SystemNamespace(), "scale", "statefulset", ss, "--replicas=0"); err != nil {
-				t.Fatalf("scaling down manager %s: %v", ss, err)
-			}
+		if err := e.ScaleAllManagers(ctx, leader, 0); err != nil {
+			t.Fatalf("scaling down leader managers: %v", err)
 		}
 
 		begin := time.Now()
@@ -484,15 +521,18 @@ func checkNamespaced(ctx context.Context, e *harness.Env, s *harness.Steps, star
 		t.Logf("standby cluster %s automatically took over leadership", standby.Key)
 
 		// Scale back up all managers on original leader to rejoin
-		for _, ns := range namespaces {
-			ss := "cnrm-controller-manager-" + ns
-			if _, err := e.Kubectl(ctx, leader, "-n", harness.SystemNamespace(), "scale", "statefulset", ss, "--replicas=1"); err != nil {
-				t.Fatalf("scaling up manager %s: %v", ss, err)
-			}
+		if err := e.ScaleAllManagers(ctx, leader, 1); err != nil {
+			t.Fatalf("scaling up leader managers: %v", err)
 		}
 		if _, err := e.WaitHealthy(ctx, t, standby, healthyAfterFault); err != nil {
 			t.Fatalf("waiting for healthy after original leader rejoined: %v", err)
 		}
+		at, err := e.ChangeTopic(ctx, t, harness.ChangeValue("takeover"))
+		if err != nil {
+			t.Fatalf("change after takeover did not reach GCP: %v", err)
+		}
+		lastChange = at
+		expectSynced(ctx, t, e, standby)
 	})
 
 	// Day-2 namespace add/remove with orphan KRMSyncer cleanup
@@ -549,15 +589,7 @@ spec:
 
 		// Wait for day-2 namespace manager to become ready
 		for _, c := range e.Clusters() {
-			mgrSS := "cnrm-controller-manager-" + day2NS
-			err := harness.Poll(ctx, t, "day2 manager on "+c.Key, 5*time.Minute, 5*time.Second, func() (bool, string, error) {
-				res, err := e.Kubectl(ctx, c, "-n", harness.SystemNamespace(), "get", "statefulset", mgrSS, "-o", "jsonpath={.status.readyReplicas}")
-				if err != nil {
-					return false, "waiting for statefulset", nil
-				}
-				return strings.TrimSpace(res.Stdout) == "1", "readyReplicas=" + strings.TrimSpace(res.Stdout), nil
-			})
-			if err != nil {
+			if err := e.WaitManagerReady(ctx, t, c, day2NS, 5*time.Minute); err != nil {
 				t.Fatalf("waiting for day2 manager on %s: %v", c.Key, err)
 			}
 		}
@@ -619,6 +651,7 @@ spec:
   filter: resource.metadata.name=has_substring("%s-nothing")
 `, groupName, day2NS, e.Marker(), e.Marker())
 
+		day2CreateFrom := time.Now()
 		for _, c := range e.Clusters() {
 			if err := e.KubectlApply(ctx, c, groupManifest); err != nil {
 				t.Fatalf("applying day2 group resource on %s: %v", c.Key, err)
@@ -646,6 +679,7 @@ spec:
 		if err != nil {
 			t.Fatalf("day2 group failed to reconcile on leader: %v", err)
 		}
+		e.ExpectCreate("google.monitoring.v3.GroupService.CreateGroup", day2CreateFrom, time.Now())
 
 		// Wait for MonitoringGroup to sync spec.resourceID to peer before failing over
 		err = harness.Poll(ctx, t, "day2 group to sync spec.resourceID to peer", 3*time.Minute, 5*time.Second, func() (bool, string, error) {
@@ -671,6 +705,9 @@ spec:
 		}
 		e.HandedOver(time.Now())
 		e.Leads(peer, begin)
+		if _, err := e.WaitHealthy(ctx, t, peer, healthyAfterCommand); err != nil {
+			t.Fatalf("not healthy after day2 failover: %v", err)
+		}
 
 		// Verify e.GCPCounts reports no duplicate MonitoringGroup (exactly baseline + 1 while active)
 		activeCounts, err := e.GCPCounts(ctx)
@@ -760,6 +797,12 @@ spec:
 		if _, err := e.WaitHealthy(ctx, t, e.CurrentLeader(), healthyAfterFault); err != nil {
 			t.Fatalf("not healthy after day-2 cleanup: %v", err)
 		}
+		at, err := e.ChangeTopic(ctx, t, harness.ChangeValue("day2-done"))
+		if err != nil {
+			t.Fatalf("change after day-2 cleanup did not reach GCP: %v", err)
+		}
+		lastChange = at
+		expectSynced(ctx, t, e, e.CurrentLeader())
 	})
 
 	// 15-minute soak

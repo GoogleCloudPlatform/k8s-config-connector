@@ -372,13 +372,13 @@ func (e *Env) CreateNetworking(ctx context.Context) error {
 			peerB := fmt.Sprintf("kcc-ha-%s-peer-b%d", e.cfg.runID, i)
 
 			if _, err := e.gcloud(ctx, "compute", "routers", "add-bgp-peer", rA,
-				"--project="+e.cfg.project, "--region="+regionA, "--interface-name="+ifA,
+				"--project="+e.cfg.project, "--region="+regionA, "--interface="+ifA,
 				"--peer-name="+peerA, "--peer-ip-address="+ipB, "--peer-asn=65002",
 				"--advertisement-mode=DEFAULT"); err != nil {
 				return err
 			}
 			if _, err := e.gcloud(ctx, "compute", "routers", "add-bgp-peer", rB,
-				"--project="+e.cfg.project, "--region="+regionB, "--interface-name="+ifB,
+				"--project="+e.cfg.project, "--region="+regionB, "--interface="+ifB,
 				"--peer-name="+peerB, "--peer-ip-address="+ipA, "--peer-asn=65001",
 				"--advertisement-mode=DEFAULT"); err != nil {
 				return err

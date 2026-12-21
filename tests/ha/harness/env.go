@@ -101,6 +101,9 @@ type Env struct {
 
 	// timeline records who was meant to lead when, for the audit-log check.
 	timeline []leadership
+	// expectedCreates records intentional creations after the first handover (such as a day-2
+	// resource) so CreatedAgain does not flag them as duplicates.
+	expectedCreates []expectedCreate
 	// firstChange is the value that the topic's change label gets when the test objects are applied.
 	firstChange string
 	// customManifest overrides ResourceManifest when set by a test suite.

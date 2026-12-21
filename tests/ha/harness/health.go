@@ -35,6 +35,9 @@ import (
 // when the command is done.
 const failoverAnnotation = "cnrm.cloud.google.com/ha-failover-replicas"
 
+// scopedNamespaceLabel identifies the namespace managed by a namespaced-mode controller manager StatefulSet.
+const scopedNamespaceLabel = "cnrm.cloud.google.com/scoped-namespace"
+
 // managers returns the StatefulSets of Config Connector's controller manager on a cluster.
 func (e *Env) managers(ctx context.Context, c *Cluster) ([]appsv1.StatefulSet, error) {
 	var list appsv1.StatefulSetList
@@ -42,6 +45,72 @@ func (e *Env) managers(ctx context.Context, c *Cluster) ([]appsv1.StatefulSet, e
 		return nil, err
 	}
 	return list.Items, nil
+}
+
+// managerForNamespace finds the manager StatefulSet for namespace (or cluster-mode manager when namespace is empty).
+func managerForNamespace(managers []appsv1.StatefulSet, namespace string) (*appsv1.StatefulSet, bool) {
+	for i := range managers {
+		m := &managers[i]
+		if namespace == "" {
+			if m.Labels[scopedNamespaceLabel] == "" {
+				return m, true
+			}
+			continue
+		}
+		if m.Labels[scopedNamespaceLabel] == namespace {
+			return m, true
+		}
+	}
+	return nil, false
+}
+
+// ManagerStatefulSet returns the name of the controller manager StatefulSet for namespace on cluster c.
+// In namespaced mode the operator generates a hashed StatefulSet name and stores the namespace in
+// cnrm.cloud.google.com/scoped-namespace.
+func (e *Env) ManagerStatefulSet(ctx context.Context, c *Cluster, namespace string) (string, error) {
+	managers, err := e.managers(ctx, c)
+	if err != nil {
+		return "", err
+	}
+	m, ok := managerForNamespace(managers, namespace)
+	if !ok {
+		return "", fmt.Errorf("no controller manager StatefulSet found on cluster %s for namespace %q", c.Key, namespace)
+	}
+	return m.Name, nil
+}
+
+// WaitManagerReady waits until the controller manager StatefulSet for namespace on cluster c has a ready pod.
+func (e *Env) WaitManagerReady(ctx context.Context, t *testing.T, c *Cluster, namespace string, timeout time.Duration) error {
+	t.Helper()
+	return Poll(ctx, t, fmt.Sprintf("manager for namespace %s on cluster %s", namespace, c.Key), timeout, 5*time.Second, func() (bool, string, error) {
+		managers, err := e.managers(ctx, c)
+		if err != nil {
+			return false, "", err
+		}
+		m, ok := managerForNamespace(managers, namespace)
+		if !ok {
+			return false, "waiting for statefulset", nil
+		}
+		return m.Status.ReadyReplicas == 1, fmt.Sprintf("%s readyReplicas=%d", m.Name, m.Status.ReadyReplicas), nil
+	})
+}
+
+// ScaleAllManagers scales every Config Connector controller manager StatefulSet on cluster c to replicas.
+func (e *Env) ScaleAllManagers(ctx context.Context, c *Cluster, replicas int) error {
+	managers, err := e.managers(ctx, c)
+	if err != nil {
+		return err
+	}
+	if len(managers) == 0 {
+		return fmt.Errorf("no controller manager StatefulSets found on cluster %s", c.Key)
+	}
+	args := []string{"-n", systemNamespace, "scale", "statefulset"}
+	for _, m := range managers {
+		args = append(args, m.Name)
+	}
+	args = append(args, fmt.Sprintf("--replicas=%d", replicas))
+	_, err = e.kubectl(ctx, c, args...)
+	return err
 }
 
 // ClusterLease reads the MultiClusterLease object as one cluster sees it.

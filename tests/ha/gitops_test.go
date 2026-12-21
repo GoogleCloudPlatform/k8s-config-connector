@@ -93,7 +93,7 @@ func bringUpGitOps(ctx context.Context, e *harness.Env, s *harness.Steps) {
 			t.Fatal(err)
 		}
 	})
-	s.Run("bringup/identities", []string{"bringup/preflight"}, func(t *testing.T) {
+	s.Run("bringup/identities", []string{"bringup/clusters-start"}, func(t *testing.T) {
 		if err := e.CreateIdentities(ctx); err != nil {
 			t.Fatal(err)
 		}
@@ -590,9 +590,16 @@ func checkGitOps(ctx context.Context, e *harness.Env, s *harness.Steps, started 
 	s.Run("resources/direct-applied-sync", []string{"setup/healthy"}, func(t *testing.T) {
 		proj := e.Project()
 		projNum := e.ProjectNumber(proj)
+		// Ensure the project's Cloud Storage service agent exists before binding IAM to it
+		// (fresh ephemeral projects do not have it provisioned until requested).
+		if _, err := e.GCloud(ctx, "storage", "service-agent", "--project="+proj); err != nil {
+			t.Fatalf("initializing Cloud Storage service agent: %v", err)
+		}
 		gcsServiceAgent := fmt.Sprintf("serviceAccount:service-%s@gs-project-accounts.iam.gserviceaccount.com", projNum)
-		_ = e.GCloudIAM(ctx, "projects", "add-iam-policy-binding", proj,
-			"--member="+gcsServiceAgent, "--role=roles/pubsub.publisher", "--condition=None")
+		if err := e.GCloudIAM(ctx, "projects", "add-iam-policy-binding", proj,
+			"--member="+gcsServiceAgent, "--role=roles/pubsub.publisher", "--condition=None"); err != nil {
+			t.Fatalf("granting roles/pubsub.publisher to Cloud Storage service agent: %v", err)
+		}
 
 		manifest := fmt.Sprintf(`apiVersion: storage.cnrm.cloud.google.com/v1beta1
 kind: StorageBucket
@@ -653,7 +660,18 @@ spec:
 				t.Fatalf("applying direct resources: %v", err)
 			}
 		}
-		expectReconciled(ctx, t, e, first)
+		// Allow up to 5 minutes for IAM propagation on the Cloud Storage service agent.
+		var waiting []string
+		err := harness.Poll(ctx, t, "the leader to reconcile the direct-applied objects", 5*time.Minute, 10*time.Second, func() (bool, string, error) {
+			var err error
+			if waiting, err = e.NotReconciled(ctx, first); err != nil {
+				return false, "", err
+			}
+			return len(waiting) == 0, fmt.Sprintf("%d waiting", len(waiting)), nil
+		})
+		if err != nil {
+			t.Fatalf("%v\n  %s", err, strings.Join(waiting, "\n  "))
+		}
 		expectSynced(ctx, t, e, first)
 	})
 
@@ -704,7 +722,7 @@ metadata:
   name: %s-cs-topic-dep
   namespace: %s
   annotations:
-    configsync.gke.io/depends-on: "storage.cnrm.cloud.google.com/namespaces/%s/StorageBucket/%s-cs-bkt"
+    config.kubernetes.io/depends-on: "storage.cnrm.cloud.google.com/namespaces/%s/StorageBucket/%s-cs-bkt"
 spec:
   resourceID: "%s-cs-topic-dep"
 `, e.Marker(), namespaces[2], e.Marker(), e.Marker(), namespaces[2], namespaces[2], e.Marker(), e.Marker())
@@ -789,7 +807,7 @@ metadata:
   labels:
     gitops-rev: "commit-v2"
   annotations:
-    configsync.gke.io/depends-on: "storage.cnrm.cloud.google.com/namespaces/%s/StorageBucket/%s-cs-bkt"
+    config.kubernetes.io/depends-on: "storage.cnrm.cloud.google.com/namespaces/%s/StorageBucket/%s-cs-bkt"
 spec:
   resourceID: "%s-cs-topic-dep"
 `, e.Marker(), namespaces[2], e.Marker(), e.Marker(), namespaces[2], namespaces[2], e.Marker(), e.Marker())
@@ -825,6 +843,79 @@ spec:
 			t.Fatalf("not healthy after failback: %v", err)
 		}
 		t.Logf("healthy %s after failback", took.Round(time.Second))
+
+		// Reconcile a Git-driven mutation through the failed-back leader so every leadership
+		// stretch has verified GCP writes for the single-writer audit check.
+		argoMutation := fmt.Sprintf(`apiVersion: storage.cnrm.cloud.google.com/v1beta1
+kind: StorageBucket
+metadata:
+  name: %s-gitops-bkt
+  namespace: %s
+  labels:
+    gitops-rev: "commit-v3"
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+spec:
+  resourceID: "%s-gitops-bkt"
+  location: US
+  uniformBucketLevelAccess: true
+  publicAccessPrevention: enforced
+  softDeletePolicy:
+    retentionDurationSeconds: 0
+---
+apiVersion: pubsub.cnrm.cloud.google.com/v1beta1
+kind: PubSubTopic
+metadata:
+  name: %s-gitops-topic-dep
+  namespace: %s
+  labels:
+    gitops-rev: "commit-v3"
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  resourceID: "%s-gitops-topic-dep"
+`, e.Marker(), namespaces[1], e.Marker(), e.Marker(), namespaces[1], e.Marker())
+
+		csMutation := fmt.Sprintf(`apiVersion: storage.cnrm.cloud.google.com/v1beta1
+kind: StorageBucket
+metadata:
+  name: %s-cs-bkt
+  namespace: %s
+  labels:
+    gitops-rev: "commit-v3"
+spec:
+  resourceID: "%s-cs-bkt"
+  location: US
+  uniformBucketLevelAccess: true
+  publicAccessPrevention: enforced
+  softDeletePolicy:
+    retentionDurationSeconds: 0
+---
+apiVersion: pubsub.cnrm.cloud.google.com/v1beta1
+kind: PubSubTopic
+metadata:
+  name: %s-cs-topic-dep
+  namespace: %s
+  labels:
+    gitops-rev: "commit-v3"
+  annotations:
+    config.kubernetes.io/depends-on: "storage.cnrm.cloud.google.com/namespaces/%s/StorageBucket/%s-cs-bkt"
+spec:
+  resourceID: "%s-cs-topic-dep"
+`, e.Marker(), namespaces[2], e.Marker(), e.Marker(), namespaces[2], namespaces[2], e.Marker(), e.Marker())
+
+		if err := pushGitOps(ctx, t, e, gitOpsUpdate{
+			message: "fix: update gitops resources to commit-v3 after failback",
+			files: map[string]string{
+				"argocd/manifests.yaml":     argoMutation,
+				"configsync/manifests.yaml": csMutation,
+			},
+		}); err != nil {
+			t.Fatalf("pushing gitops mutation after failback: %v", err)
+		}
+		lastChange = time.Now()
+		expectReconciled(ctx, t, e, target)
+		expectSynced(ctx, t, e, target)
 	})
 
 	// Unplanned failover + rejoin: wait for automatic lease takeover
@@ -833,18 +924,12 @@ spec:
 		standby := e.Other(leader)
 
 		t.Cleanup(func() {
-			for _, ns := range namespaces {
-				ss := "cnrm-controller-manager-" + ns
-				_, _ = e.Kubectl(ctx, leader, "-n", harness.SystemNamespace(), "scale", "statefulset", ss, "--replicas=1")
-			}
+			_ = e.ScaleAllManagers(ctx, leader, 1)
 			_, _ = e.WaitHealthy(ctx, t, e.CurrentLeader(), healthyAfterFault)
 		})
 
-		for _, ns := range namespaces {
-			ss := "cnrm-controller-manager-" + ns
-			if _, err := e.Kubectl(ctx, leader, "-n", harness.SystemNamespace(), "scale", "statefulset", ss, "--replicas=0"); err != nil {
-				t.Fatalf("scaling down manager %s: %v", ss, err)
-			}
+		if err := e.ScaleAllManagers(ctx, leader, 0); err != nil {
+			t.Fatalf("scaling down leader managers: %v", err)
 		}
 
 		begin := time.Now()
@@ -865,11 +950,8 @@ spec:
 		e.Leads(standby, begin)
 		t.Logf("standby cluster %s automatically took over leadership", standby.Key)
 
-		for _, ns := range namespaces {
-			ss := "cnrm-controller-manager-" + ns
-			if _, err := e.Kubectl(ctx, leader, "-n", harness.SystemNamespace(), "scale", "statefulset", ss, "--replicas=1"); err != nil {
-				t.Fatalf("scaling up manager %s: %v", ss, err)
-			}
+		if err := e.ScaleAllManagers(ctx, leader, 1); err != nil {
+			t.Fatalf("scaling up leader managers: %v", err)
 		}
 		if _, err := e.WaitHealthy(ctx, t, standby, healthyAfterFault); err != nil {
 			t.Fatalf("not healthy after leader rejoined: %v", err)
@@ -973,6 +1055,7 @@ spec:
 		}
 
 		// Re-add via Git commit
+		lastChange = time.Now()
 		if err := pushGitOps(ctx, t, e, gitOpsUpdate{
 			message: "feat: re-add bucket after finalizer mitigation",
 			files: map[string]string{
@@ -1010,7 +1093,7 @@ spec:
 
 	// Single-writer audit check
 	s.Run("audit/single-writer", []string{"soak/steady"}, func(t *testing.T) {
-		writes, err := e.AuditedWrites(ctx, t, started, lastChange)
+		writes, err := e.AuditedWritesFor(ctx, t, started, lastChange, e.Marker()+"-finalizer-test")
 		if err != nil {
 			t.Fatal(err)
 		}
