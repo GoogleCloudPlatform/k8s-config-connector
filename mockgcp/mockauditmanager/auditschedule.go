@@ -276,7 +276,7 @@ func (s *auditManagerServer) ListAuditSchedules(ctx context.Context, req *pb.Lis
 	findKind := (&pb.AuditSchedule{}).ProtoReflect().Descriptor()
 
 	if err := s.storage.List(ctx, findKind, storage.ListOptions{Prefix: prefix}, func(obj proto.Message) error {
-		schedule := obj.(*pb.AuditSchedule)
+		schedule := proto.Clone(obj).(*pb.AuditSchedule)
 		s.populateDefaults(schedule)
 		response.AuditSchedules = append(response.AuditSchedules, schedule)
 		return nil
