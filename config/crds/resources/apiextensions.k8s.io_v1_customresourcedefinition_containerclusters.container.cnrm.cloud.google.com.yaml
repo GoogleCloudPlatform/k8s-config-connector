@@ -2130,7 +2130,7 @@ spec:
                     type: object
                   workloadVulnerabilityMode:
                     description: Sets which mode to use for Protect workload vulnerability
-                      scanning feature. Accepted values are DISABLED, BASIC.
+                      scanning feature. Accepted values are DISABLED, BASIC, ENTERPRISE.
                     type: string
                 type: object
               releaseChannel:
