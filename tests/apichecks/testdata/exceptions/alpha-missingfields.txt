@@ -1550,9 +1550,7 @@
 [missing_field] crd=bigquerydatasetaccesses.bigquery.cnrm.cloud.google.com version=v1alpha1: field ".spec.view.datasetId" is not set in unstructured objects
 [missing_field] crd=bigquerydatasetaccesses.bigquery.cnrm.cloud.google.com version=v1alpha1: field ".spec.view.projectId" is not set in unstructured objects
 [missing_field] crd=bigquerydatasetaccesses.bigquery.cnrm.cloud.google.com version=v1alpha1: field ".spec.view.tableId" is not set in unstructured objects
-[missing_field] crd=bigquerymigrationmigrationworkflows.bigquerymigration.cnrm.cloud.google.com version=v1alpha1: field ".spec.createTime" is not set in unstructured objects
 [missing_field] crd=bigquerymigrationmigrationworkflows.bigquerymigration.cnrm.cloud.google.com version=v1alpha1: field ".spec.displayName" is not set in unstructured objects
-[missing_field] crd=bigquerymigrationmigrationworkflows.bigquerymigration.cnrm.cloud.google.com version=v1alpha1: field ".spec.lastUpdateTime" is not set in unstructured objects
 [missing_field] crd=bigquerymigrationmigrationworkflows.bigquerymigration.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
 [missing_field] crd=bigquerymigrationmigrationworkflows.bigquerymigration.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=bigquerymigrationmigrationworkflows.bigquerymigration.cnrm.cloud.google.com version=v1alpha1: field ".spec.tasks" is not set in unstructured objects
