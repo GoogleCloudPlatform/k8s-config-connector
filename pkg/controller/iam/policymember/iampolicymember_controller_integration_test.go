@@ -68,6 +68,20 @@ func TestReconcileIAMPolicyMemberResourceLevelCreateDelete(t *testing.T) {
 	testiam.RunResourceLevelTest(ctx, t, mgr, testFunc, testiam.ShouldRunWithTFResourcesOnly)
 }
 
+func TestReconcileIAMPolicyMemberDCLResourceLevelCreateDelete(t *testing.T) {
+	ctx := context.TODO()
+
+	shouldRun := func(fixture resourcefixture.ResourceFixture) bool {
+		return fixture.GVK.Kind == "CloudFunctionsFunction"
+	}
+
+	testFunc := func(ctx context.Context, t *testing.T, testID string, mgr manager.Manager, rc testiam.IAMResourceContext, refResource *unstructured.Unstructured, resourceRef v1beta1.ResourceReference) {
+		k8sPolicyMember := newIAMPolicyMemberFixture(t, refResource, resourceRef, rc.CreateBindingRole, testgcp.GetIAMPolicyBindingMember(t))
+		testPolicyMemberCreateDelete(ctx, t, mgr, k8sPolicyMember)
+	}
+	testiam.RunResourceLevelTest(ctx, t, mgr, testFunc, shouldRun)
+}
+
 func TestReconcileIAMPolicyMemberResourceLevelCreateDeleteWithSISMerge(t *testing.T) {
 	ctx := context.TODO()
 
@@ -181,7 +195,7 @@ func testPolicyMemberCreateDelete(ctx context.Context, t *testing.T, mgr manager
 		t.Fatalf("error creating policy member: %v", err)
 	}
 	preReconcileGeneration := k8sPolicyMember.GetGeneration()
-	reconciler := testreconciler.New(t, mgr, tfprovider.NewOrLogFatal(tfprovider.DefaultConfig))
+	reconciler := testreconciler.NewTestReconciler(t, mgr, provider, dclConfig, nil)
 	resource, err := policymember.ToK8sResource(k8sPolicyMember)
 	if err != nil {
 		t.Fatalf("error converting object %v to k8sResource: %v", k8sPolicyMember, err)
@@ -200,6 +214,16 @@ func testPolicyMemberCreateDelete(ctx context.Context, t *testing.T, mgr manager
 	}
 	if gcpPolicyMember.Spec.Member != k8sPolicyMember.Spec.Member {
 		t.Errorf("unexpected value for role: got '%v', want '%v'", gcpPolicyMember.Spec.Member, k8sPolicyMember.Spec.Member)
+	}
+	// Verify that referencing an existing role binding without the member returns ErrNotFound.
+	nonexistentMember := k8sPolicyMember.DeepCopy()
+	nonexistentMember.Spec.Member = "serviceAccount:nonexistent-member@example.com"
+	if nonexistentMember.Spec.Member == k8sPolicyMember.Spec.Member {
+		nonexistentMember.Spec.Member = "serviceAccount:other-nonexistent-member@example.com"
+	}
+	_, err = iamClient.GetPolicyMember(ctx, nonexistentMember)
+	if !errors.Is(err, kcciamclient.ErrNotFound) {
+		t.Fatalf("unexpected error value for nonexistent member: got '%v', want '%v'", err, kcciamclient.ErrNotFound)
 	}
 	if err := kubeClient.Get(ctx, k8s.GetNamespacedName(k8sPolicyMember), k8sPolicyMember); err != nil {
 		t.Fatalf("unexpected error getting resource: %v", err)

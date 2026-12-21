@@ -27,6 +27,9 @@ type Member struct{}
 
 // MemberToUnstructured converts a DCL IAM PolicyMember to an unstructured.Resource.
 func MemberToUnstructured(r *iamDCL.Member) *unstructured.Resource {
+	if r == nil {
+		return nil
+	}
 	u := &unstructured.Resource{
 		STV: unstructured.ServiceTypeVersion{
 			Service: "iam",

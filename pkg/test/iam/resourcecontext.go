@@ -80,6 +80,11 @@ var (
 			CreateBindingRole: "roles/dataproc.editor",
 			UpdateBindingRole: "roles/dataproc.admin",
 		},
+		{
+			Kind:              "CloudFunctionsFunction",
+			CreateBindingRole: "roles/cloudfunctions.invoker",
+			UpdateBindingRole: "roles/cloudfunctions.developer",
+		},
 	}
 )
 

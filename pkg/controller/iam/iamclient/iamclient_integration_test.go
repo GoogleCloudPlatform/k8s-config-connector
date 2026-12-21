@@ -45,7 +45,6 @@ import (
 	testservicemappingloader "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/test/servicemappingloader"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/util"
 
-	"github.com/GoogleCloudPlatform/declarative-resource-client-library/dcl"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"sigs.k8s.io/controller-runtime/pkg/manager"
@@ -542,6 +541,19 @@ func testGetSetDeleteIamPolicyMember(ctx context.Context, t *testing.T, iamClien
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
+	// Verify that referencing an existing role binding without the member returns ErrNotFound.
+	nonexistentPolicyMember := policyMember.DeepCopy()
+	nonexistentPolicyMember.Spec.Member = iamv1beta1.Member("serviceAccount:nonexistent-member@example.com")
+	if nonexistentPolicyMember.Spec.Member == policyMember.Spec.Member {
+		nonexistentPolicyMember.Spec.Member = iamv1beta1.Member("serviceAccount:other-nonexistent-member@example.com")
+	}
+	_, err = iamClient.GetPolicyMember(ctx, nonexistentPolicyMember)
+	if err == nil {
+		t.Fatalf("expected an error when retrieving nonexistent member from existing role binding, instead got 'nil'")
+	}
+	if !isNotFoundError(err) {
+		t.Fatalf("unexpected error when retrieving nonexistent member from existing role binding: got '%v', want '%v'", err, kcciamclient.ErrNotFound)
+	}
 	if err := deletePolicyMemberWithRetries(ctx, t, iamClient, gcpPolicyMember); err != nil {
 		t.Fatalf("error deleting: %v", err)
 	}
@@ -905,11 +917,9 @@ func getCurrentFuncName() string {
 	return fmt.Sprintf("%s", runtime.FuncForPC(pc).Name())
 }
 
-// TF-based resource Member gets LiveState and returns NotFoundError if the
-// LiveState is empty. DCL-based resource Member gets from the API and
-// returns a 404 if the Member does not exist.
+// isNotFoundError returns true if err is kcciamclient.ErrNotFound.
 func isNotFoundError(err error) bool {
-	return errors.Is(err, kcciamclient.ErrNotFound) || dcl.IsNotFound(errors.Unwrap(err))
+	return errors.Is(err, kcciamclient.ErrNotFound)
 }
 
 func TestMain(m *testing.M) {
