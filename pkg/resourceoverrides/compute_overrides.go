@@ -146,16 +146,19 @@ func noLabelsOnCreate() ResourceOverride {
 	o := ResourceOverride{}
 
 	o.PreTerraformApply = func(ctx context.Context, op *operations.PreTerraformApply) error {
-		// There's some unexpected validation in forwardingRules, only when targeting serviceAttachments (PSC).
+		// There's some unexpected validation in forwardingRules, only when targeting PSC (Private Service Connect).
 		// We can't specify labels in the create operation.  Terraform gets this wrong: https://github.com/hashicorp/terraform-provider-google/issues/16255
 		// If we want the create to succeed, we cannot pass the labels.
 		// This does mean that the labels won't be applied on first reconciliation, but we don't have many options here.
 		// We do expect the labels will be applied next-time round.
 		// This is a shorter-term fix, we should investigate fixing terraform or possibly replacing terraform with something we can fix directly.
 		if op.LiveState.Empty() {
+			if op.TerraformConfig == nil || op.TerraformConfig.Config == nil {
+				return nil
+			}
 			target, ok := op.TerraformConfig.Config["target"].(string)
-			if ok && strings.Contains(target, "/serviceAttachments/") {
-				klog.Infof("removing labels before creating forwardingRule with serviceAttachment target")
+			if ok && isPSCForwardingRuleTarget(target) {
+				klog.Infof("removing labels before creating forwardingRule with PSC target %q", target)
 				delete(op.TerraformConfig.Config, "labels")
 			}
 		}
@@ -164,6 +167,10 @@ func noLabelsOnCreate() ResourceOverride {
 	}
 
 	return o
+}
+
+func isPSCForwardingRuleTarget(target string) bool {
+	return target == "all-apis" || target == "vpc-sc" || strings.Contains(target, "/serviceAttachments/")
 }
 
 func GetComputeBackendServiceResourceOverrides() ResourceOverrides {
