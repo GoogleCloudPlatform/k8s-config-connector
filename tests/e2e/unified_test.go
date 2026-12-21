@@ -1440,15 +1440,6 @@ func testIAMPoliciesInSeries(t *testing.T, options ScenarioOptions) {
 				if skipTestReason != "" {
 					t.Skip(skipTestReason)
 				}
-				// TODO: generate _http_mock.log (hack/compare-mock) for the IAM
-				// fixtures that don't have one yet, then drop this skip. CI sets
-				// SKIP_FIXTURES_WITHOUT_HTTP_MOCK_LOG so it only runs fixtures
-				// whose mock golden log exists.
-				if !options.TestPause && os.Getenv("SKIP_FIXTURES_WITHOUT_HTTP_MOCK_LOG") == "true" && os.Getenv("E2E_GCP_TARGET") != "real" {
-					if _, err := os.Stat(filepath.Join(fixture.AbsoluteSourceDir, "_http_mock.log")); errors.Is(err, os.ErrNotExist) {
-						t.Skipf("skipping %s: no _http_mock.log yet", fixture.TestKey)
-					}
-				}
 
 				ctx := addTestTimeout(ctx, t, subtestTimeout, fixture.TestKey)
 
