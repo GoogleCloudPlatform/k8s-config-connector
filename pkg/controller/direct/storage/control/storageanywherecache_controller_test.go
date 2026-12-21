@@ -559,5 +559,43 @@ func TestAnywhereCacheAdapter_Update(t *testing.T) {
 		assert.Equal(t, string(v1.ConditionFalse), cond["status"])
 		assert.Equal(t, k8s.UpdateFailed, cond["reason"])
 		assert.Equal(t, pausedStateNotSupportedMessage, cond["message"])
+		assert.Equal(t, anywhereCacheName, status["externalRef"])
+	})
+
+	t.Run("Update sets status.externalRef when acquiring pre-existing resource with empty status", func(t *testing.T) {
+		ctrl := gomock.NewController(t)
+		defer ctrl.Finish()
+
+		mockClient := NewMockAnywhereCacheAPI(ctrl)
+		scheme := runtime.NewScheme()
+		assert.NoError(t, v1.AddToScheme(scheme))
+		assert.NoError(t, storagev1beta1.AddToScheme(scheme))
+
+		desiredKrm := getDesiredKRM(anywhereCacheStateRunning, "admit-on-first-miss", "86400s")
+		u := &unstructured.Unstructured{}
+		u.SetGroupVersionKind(storagev1beta1.StorageAnywhereCacheGVK)
+		u.SetName("test-cache")
+		u.SetNamespace("test-ns")
+
+		k8sClient := fake.NewClientBuilder().
+			WithScheme(scheme).
+			WithStatusSubresource(u).
+			WithRuntimeObjects(u).
+			Build()
+
+		updateOp := directbase.NewUpdateOperation(lifecyclehandler.LifecycleHandler{}, k8sClient, u)
+		mapCtx := &direct.MapContext{}
+		actualPb := getActualPB(mapCtx, anywhereCacheStateRunning, "admit-on-first-miss", "86400s", false)
+		assert.NoError(t, mapCtx.Err())
+
+		adapter := getAdapter(mockClient, desiredKrm, actualPb)
+		err := adapter.Update(ctx, updateOp)
+		assert.NoError(t, err)
+		assert.True(t, updateOp.HasSetReadyCondition)
+
+		status, found, err := unstructured.NestedMap(u.Object, "status")
+		assert.NoError(t, err)
+		assert.True(t, found)
+		assert.Equal(t, anywhereCacheName, status["externalRef"])
 	})
 }
