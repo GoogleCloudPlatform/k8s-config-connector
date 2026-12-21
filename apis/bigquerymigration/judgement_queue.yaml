@@ -86,4 +86,6 @@ entries:
     field: .spec.tasks.KEY.metrics[].points[].value.distributionValue.exemplars[].attachments
     reason: well-known-proto-type
     detail: field uses well-known protobuf type google.protobuf.Any, which was generated as struct Any; confirm KRM representation
-    status: open
+    status: resolved
+    resolution: accepted
+    note: struct Any is the appropriate KRM representation for google.protobuf.Any in exemplar attachments
