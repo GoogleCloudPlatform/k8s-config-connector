@@ -830,7 +830,7 @@ DIRECT_CONTROLLERS_REL = "pkg/controller/direct"
 APIS_REL = "apis"
 BUILD_RELEASE_BUNDLE_REL = "dev/tasks/build-release-bundle"
 # Rule data next to this script (GREENFIELD_REL) that the list is computed from.
-RULE_FILES = ("coverage_skip.json", "policy_exclusions.json", "deprecated_services.json", "cp_resources_list.json",
+RULE_FILES = ("deprecated_services.json", "cp_resources_list.json",
               "saas_exclusions.json", "manual_setup.json", "blocked_on_v1beta1_feature_gap.json",
               "non_blocking_test_requirements.json")
 # Every file of the KCC tree that the list is computed from. meta.kcc_ref is the newest commit that changed one
@@ -881,13 +881,13 @@ STATUS_SHORT = {STATUS_NET_NEW: "net-new", STATUS_BROWNFIELD: "brownfield", STAT
 # kcc_stability: a kind is stable when it serves v1beta1, and alpha when it only serves v1alpha1. Empty for net-new.
 STABILITY_STABLE = "stable"
 STABILITY_ALPHA = "alpha"
-# Drop reasons in precedence order; policy:<reason> drops (policy_exclusions.json) sort last.
+# Drop reasons in precedence order.
 DROP_ORDER = ["non-gcp", "deprecated", "non-ga-only", "no-public-proto",
               "no-crud", "read-only",
               "nondeclarative:no-actual-state", "nondeclarative:ephemeral",
               "nondeclarative:data-plane", "nondeclarative:bulk-rpc",
               "nondeclarative:cross-resource-side-effects",
-              "skip-list", "example-api", "non-gcp-env",
+              "non-gcp-env",
               "saas", "manual-setup", "blocked-on-v1beta1-feature-gap", "parent-dropped"]
 
 # Proto packages and physical-hardware resources targeting non-GCP deployments/environments.
@@ -1489,8 +1489,6 @@ class ManageabilityClassifier:
         # JSON configs from the analyzed KCC tree (so output depends only on the SHA inputs), with line numbers
         # for permalinks. Falls back to the copies next to this script for older KCC trees that lack them.
         self.config_fallbacks = []
-        self.skips = self._load_patterns("coverage_skip.json", "skips")
-        self.policy = self._load_patterns("policy_exclusions.json", "exclusions")
         self.saas_exclusions = self._load_patterns("saas_exclusions.json", "exclusions")
         self.manual_setup = self._load_patterns("manual_setup.json", "exclusions")
         self.blocked_on_v1beta1_feature_gap = self._load_patterns("blocked_on_v1beta1_feature_gap.json", "exclusions")
@@ -2457,7 +2455,7 @@ class ManageabilityClassifier:
         return updates, is_unreleased, flags
 
     def _collect_static_drops(self, R, msg, pkg, service, kind, predicted, proto_link):
-        """Evaluates non-RPC static drop reasons (deprecated, non-GA, empty proto, skip-list, non-GCP env)."""
+        """Evaluates non-RPC static drop reasons (deprecated, non-GA, empty proto, non-GCP env)."""
         drops = []
         # D1 deprecated
         dep = self.deprecated_reason(msg)
@@ -2477,13 +2475,7 @@ class ManageabilityClassifier:
         if not msg["fields"]:
             drops.append(("no-public-proto", "public proto message %s has no fields (empty proto)" % msg["full"][1:],
                           proto_link))
-        # D4 skip list and example APIs (legacy manageability mode only; skipped under --gcp-only) / non-GCP envs
-        if not self.gcp_only:
-            skip_hit = self._first_pattern_match(self.skips, R["type"])
-            if skip_hit:
-                drops.append(("skip-list", skip_hit[0], skip_hit[1]))
-            if pkg.startswith("google.example."):
-                drops.append(("example-api", "googleapis sample API (%s), not a real service" % pkg, proto_link))
+        # D4 non-GCP environments
         for env_prefix, desc in NON_GCP_ENV_PACKAGES:
             if pkg.startswith(env_prefix):
                 drops.append(("non-gcp-env", desc % pkg, proto_link))
@@ -2736,7 +2728,7 @@ class ManageabilityClassifier:
             drops.append(("read-only", "neither CREATE nor UPDATE (nondeclarative.go Criterion 1.1)",
                           self.kcc_link(ND_REL, self.nd_rule_lines.get("1.1"))))
 
-        # Unreleased-only Tier 2 / drops and legacy policy exclusions
+        # Unreleased-only Tier 2 / drops
         if is_unreleased:
             for pattern_list, reason in ((self.saas_exclusions, "saas"),
                                          (self.manual_setup, "manual-setup"),
@@ -2744,10 +2736,6 @@ class ManageabilityClassifier:
                 hit = self._first_pattern_match(pattern_list, R["type"])
                 if hit:
                     drops.append((reason, hit[0], hit[1]))
-        if not self.gcp_only:
-            hit = self._first_pattern_match(self.policy, R["type"])
-            if hit:
-                drops.append(("policy:" + hit[0], "excluded by policy review: %s" % hit[0], hit[1]))
 
         # Earliest KCC googleapis pin with this message.
         sha, _users, link = self.first_pin(msg)
@@ -2977,7 +2965,17 @@ TRACKER_SCRIPT_PREFIXES = (
 )
 
 
+# Export legacy inputs for historical runners without treating changes to
+# these files as modern classification changes.
+LEGACY_TRACKER_INPUTS = frozenset([
+    GREENFIELD_REL + "/policy_exclusions.json",
+    GREENFIELD_REL + "/coverage_skip.json",
+])
+
+
 def _is_tracker_rule_path(path):
+    if path in LEGACY_TRACKER_INPUTS:
+        return False
     if path in TRACKER_SCRIPT_PREFIXES or path.startswith(SERVICE_PREFIXES_REL + "/"):
         return True
     if path.startswith(GREENFIELD_REL + "/") and path.endswith(".json"):
@@ -3036,7 +3034,7 @@ def _git_script_rule_files(kcc_repo, sha):
         kcc_repo, "ls-tree", "-r", "--name-only", sha, "--",
         GREENFIELD_REL, ND_REL, DEP_REL, SERVICE_PREFIXES_REL,
     )
-    return [p for p in raw.splitlines() if _is_tracker_rule_path(p)]
+    return [p for p in raw.splitlines() if _is_tracker_rule_path(p) or p in LEGACY_TRACKER_INPUTS]
 
 
 def _commit_supports_gcp_only(kcc_repo, sha):
@@ -3794,8 +3792,7 @@ def run_manageability(googleapis_sha, proto_root, googleapis_repo, kcc_dir, kcc_
               "list will change once they are committed: commit them, then run this again."
               % (len(uncommitted), ", ".join(uncommitted[:5]), ", ..." if len(uncommitted) > 5 else ""))
     script_dir = os.path.dirname(os.path.abspath(__file__))
-    # All three modes (--manageability, --googleapis, --googleapis-gcp-only) use the modern rule set
-    # (no legacy skip-list, example-api, or policy_exclusions).
+    # All three modes (--manageability, --googleapis, --googleapis-gcp-only) use the same rules.
     classifier = ManageabilityClassifier(files, full_sha, proto_root, kcc_dir, kcc_ref, script_dir, pins,
                                          GitBlobReader(googleapis_repo), gcp_only=True,
                                          use_local_rules=use_local_rules)

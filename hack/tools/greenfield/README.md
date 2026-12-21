@@ -24,33 +24,38 @@ Any combination of these three flags can be passed together to write all request
 
 ```bash
 python3 hack/tools/greenfield/calculate_coverage.py <googleapis_sha> <kcc_sha> [k] [--update-gap] [--resources-list] \
-    [--manageability] [--googleapis] [--googleapis-gcp-only] [--tracker] \
+    [--googleapis-gcp-only] [--googleapis] [--manageability] [--tracker] \
     [--baseline-data-sha SHA] [--baseline-script-sha SHA] [--historical-script-shas SHAS] \
     [--googleapis-repo PATH] [--kcc-repo PATH] [--use-local-rules] [--output-dir DIR] [--no-fetch-pins]
 ```
 
 ### Parameters
 
-- `<googleapis_sha>`: The git SHA, branch, or tag in the `googleapis/googleapis` repo. The pinned commit for standard gap analysis is [3f9c9d7](https://github.com/googleapis/googleapis/commit/3f9c9d72cb20768ca4ac9f12030faaf43b13c231) (or use `master` for the bleeding edge).
-- `<kcc_sha>`: The git SHA in the `k8s-config-connector` repo. Use `LOCAL` to compare against your current working directory.
 - `[k]`: (Optional) The number of top manageable resources to list. Defaults to 10.
-- `--update-gap`: (Optional) If provided, updates the `gap_analysis.txt` file with the coverage snapshot.
-- `--resources-list`: (Optional) If provided, outputs a full structured list of all resources with their layer and CRUD status to `resources_list.json`.
-- `--manageability`: (Optional) Classifies all real `googleapis` resources (deduplicated Google Cloud + `Other Google APIs` dropped with `drop_reason='non-gcp'`) plus other KCC-only GCP resources (`No googleapis resource` rows), using the modern rule set (no legacy `skip-list`, `example-api`, or `policy_exclusions`). Writes `manageability_list.json` and `manageability_list.csv`. Requires `protoc`.
+- `<googleapis_sha>`: A commit, branch, or tag in `googleapis/googleapis`. For standard gap analysis, use [3f9c9d7](https://github.com/googleapis/googleapis/commit/3f9c9d72cb20768ca4ac9f12030faaf43b13c231) or use `master` for the latest changes.
+- `<kcc_sha>`: A KCC commit, or `LOCAL` to analyze the current working directory, including uncommitted changes.
+- `--googleapis-repo PATH`: (Optional) Local clone containing `<googleapis_sha>`, for example `.build/third_party/googleapis`.
+- `--kcc-repo PATH`: (Optional) Local clone containing `<kcc_sha>`, for example `.`. Omit this flag for `LOCAL`.
+- `--googleapis-gcp-only` (alias: `--gcp-only`): (Optional) Classifies strictly deduplicated Google Cloud resources defined in `googleapis` (excluding `Other Google APIs`, synthetic KCC-only rows, and dirty duplicate/foreign proto declarations) and writes `gcp_resources_all.{json,csv}` and `gcp_resources_unsupported.{json,csv}`.
 - `--googleapis`: (Optional) Classifies all real `googleapis` resources using the modern rule set (deduplicated Google Cloud + `Other Google APIs` dropped with `drop_reason='non-gcp'`, excluding synthetic KCC-only rows) and writes `googleapis_resources_all.{json,csv}`. Requires `protoc`.
-- `--googleapis-gcp-only` (alias: `--gcp-only`): (Optional) Classifies strictly deduplicated Google Cloud resources defined in `googleapis` (excluding `Other Google APIs`, synthetic KCC-only rows, and dirty duplicate/foreign proto declarations) and writes four outputs:
-  - `gcp_resources_all.json` / `gcp_resources_all.csv`: every deduplicated Google Cloud resource in `googleapis` with all decision/drop rules applied (`meta.gcp_resources` summarizes counts and `removed_duplicate_rows`).
-  - `gcp_resources_unsupported.csv` / `gcp_resources_unsupported.json`: compact 5-column list (`resource_type`, `kind`, `service`, `kcc_status`, `decision`) of unreleased `In-Scope (Tier 1)` and `In-Scope (Tier 2)` Google Cloud resources, where `kcc_status` is `net-new` or `in progress`.
-  - Any combination of `--manageability`, `--googleapis`, and `--googleapis-gcp-only` can be passed together to generate all requested outputs in a single `protoc` + classification pass.
-- `--googleapis-repo PATH`: (Optional) Use an existing local googleapis clone (for example `.build/third_party/googleapis`) instead of cloning into `$TMPDIR/kcc_coverage`. The protos are exported with `git archive`, so the clone's checkout isn't modified. The commit must already be fetched.
-- `--kcc-repo PATH`: (Optional) Use an existing local `k8s-config-connector` clone (for example `.`) when `<kcc_sha>` is not `LOCAL`. Exports `<kcc_sha>` into `$TMPDIR/kcc_coverage` with `git archive`, so your checkout and `.git` directory aren't modified. The commit must already be fetched.
+- `--manageability`: (Optional) Classifies all real `googleapis` resources (deduplicated Google Cloud + `Other Google APIs` dropped with `drop_reason='non-gcp'`) plus other KCC-only GCP resources (`No googleapis resource` rows), using the same classification rules as `--googleapis-gcp-only` (alias: `--gcp-only`). Writes `manageability_list.json` and `manageability_list.csv`. Requires `protoc`.
 - `--use-local-rules`: (Optional) Read rule JSONs (`deprecated_services.json`, `cp_resources_list.json`, `saas_exclusions.json`, `manual_setup.json`, `blocked_on_v1beta1_feature_gap.json`, `non_blocking_test_requirements.json`), controllerbuilder rules (`nondeclarative.go`, `deprecated.go`), and `serviceprefixes` from this script's local checkout instead of the analyzed KCC tree. Use this when evaluating an older `<kcc_sha>` against your local rules while still reading KCC inventory (CRDs, controllers, `static_config.go`, `BLOCKED_KINDS`) from `<kcc_sha>`.
-- `--output-dir DIR`: (Optional) Directory to write the `--manageability`, `--googleapis`, `--googleapis-gcp-only`, or `--tracker` JSON/CSV files. Defaults to this script's directory.
+- `--output-dir DIR`: (Optional) Directory to write the `--googleapis-gcp-only`, `--googleapis`, `--manageability`, or `--tracker` JSON/CSV files. Defaults to this script's directory.
 - `--tracker`: (Optional) Generates or incrementally updates `gcp_resources_tracker.csv` (`service`, `kind`, `category`, `released date`, `change log`) and `gcp_resources_tracker.json`, tracking all resources that were unreleased (`In-Scope (Tier 1)`, `In-Scope (Tier 2)`, or `Dropped`) at `--baseline-data-sha` / `--baseline-script-sha` (excluding already-released resources). Non-resource messages excluded by later script changes (e.g. `SYNTH_SKIP_TYPES`) remain in the cohort and transition to `non-resource`, and active rows use the latest KCC `kind` name.
 - `--baseline-data-sha SHA`: (Optional; required when initializing `--tracker` with no existing tracker JSON) Baseline KCC commit whose unreleased resources (`Tier 1`, `Tier 2`, `Dropped`) seed the cohort.
 - `--baseline-script-sha SHA`: (Optional) Baseline script+rules commit paired with `--baseline-data-sha` (defaults to `--baseline-data-sha`).
 - `--historical-script-shas SHAS`: (Optional) Comma/space-separated historical script+rules SHAs (or `auto`, the default on baseline initialization) to replay in order so every `tier 1` / `tier 2` / `dropped (<reason>)` change is recorded in `change log`.
-- `--no-fetch-pins`: (Optional) Don't fetch missing googleapis pin commits. The output is then incomplete for the pin columns, and the skipped pins are listed in the JSON `meta`.
+- `--no-fetch-pins`: (Optional) Run the coverage analysis without downloading additional Google APIs versions used by KCC. The report can only confirm which resources exist in versions you already have locally.
+- `--update-gap`: (Optional) If provided, updates the `gap_analysis.txt` file with the coverage snapshot.
+- `--resources-list`: (Optional) If provided, outputs a full structured list of all resources with their layer and CRUD status to `resources_list.json`.
+
+Any combination of `--googleapis-gcp-only`, `--googleapis`, and `--manageability` can be passed together to generate all requested outputs in a single `protoc` + classification pass.
+
+`gcp_resources_all.json` / `gcp_resources_all.csv`: every deduplicated Google Cloud resource in `googleapis` with all decision/drop rules applied (`meta.gcp_resources` summarizes counts and `removed_duplicate_rows`).
+
+`gcp_resources_unsupported.csv` / `gcp_resources_unsupported.json`: compact 5-column list (`resource_type`, `kind`, `service`, `kcc_status`, `decision`) of unreleased `In-Scope (Tier 1)` and `In-Scope (Tier 2)` Google Cloud resources, where `kcc_status` is `net-new` or `in progress`.
+
+The requested commit must be available in the local clone, but it need not be checked out. The script uses `git archive` to read it without changing your checkout. If you omit a repository flag, the script clones or reuses that repository under `$TMPDIR/kcc_coverage` (default: `/tmp/kcc_coverage`). `LOCAL` always reads KCC from the current working directory.
 
 ### Frequently Used Commands
 
@@ -91,7 +96,7 @@ python3 hack/tools/greenfield/calculate_coverage.py 9c0bfc06db6841da058b88c70541
       - **Next Layer**: Resources that are fully manageable and have one dependency.
   - **Unmanageable**: Resources that have no CRUD function.
 
-## GCP-Only Mode (`--gcp-only`)
+## GCP-Only Mode (`--googleapis-gcp-only` or `--gcp-only`)
 
 `--gcp-only` is the primary classification mode for Google Cloud resource coverage in KCC. It builds a deduplicated list of Google Cloud resources from `googleapis`, records a decision and reason for every resource, and reports what KCC has for each resource today. Run from the repo root:
 
@@ -269,14 +274,64 @@ The run is idempotent: `git status` prints nothing when the list is up to date w
 
 A change to the script and the list it regenerates can go in one commit. Only the JSON files (`gcp_resources_all.json`, `gcp_resources_unsupported.json`, `gcp_resources_tracker.json`) are checked in: the companion `.csv` files (`gcp_resources_all.csv`, `gcp_resources_unsupported.csv`, `manageability_list.csv`, `gcp_resources_tracker.csv`) are not checked in (`manageability_list.csv` is ignored by git) and can be regenerated locally with the commands above.
 
+## `googleapis` GitHub Repository Mode (`--googleapis`)
+
+Use `--googleapis` to report on resources defined in the proto files of the [googleapis/googleapis](https://github.com/googleapis/googleapis) GitHub repository at `<googleapis_sha>`. It includes the deduplicated Google Cloud resources from `--googleapis-gcp-only` (alias: `--gcp-only`) and adds `Other Google APIs`, such as Workspace and Maps. These additional resources are marked `Dropped` with `drop_reason=non-gcp`.
+
+The report is written to [`googleapis_resources_all.json`](googleapis_resources_all.json) and `googleapis_resources_all.csv`.
+
 ## Manageability Mode (`--manageability`)
 
-> **Note:** `--manageability` is an earlier classification mode that **needs further cleanup** (legacy exclusion lists and mixed-API outputs have not yet been reconciled with `--gcp-only`). Use `--gcp-only` for Google Cloud coverage analysis.
+`--googleapis-gcp-only` (alias: `--gcp-only`), `--googleapis`, and `--manageability` use the same classification rules. Each flag selects which resources appear in the report.
 
 Compared to `--gcp-only`, `--manageability`:
 - Writes [`manageability_list.json`](manageability_list.json) (and gitignored `manageability_list.csv`) across both `Google Cloud` and `Other Google APIs` (`Workspace`, `Ads & Marketing`, `Shopping`, `Maps`, `Misc`).
 - Includes `No googleapis resource` rows (`meta.kcc_kinds`) for KCC kinds that no googleapis proto maps to (sub-objects such as `ComputeRouterNAT` or `StorageBucketAccessControl`, proto-less APIs such as Cloud DNS or Apigee, `KCC_ONLY_KINDS` such as `IAMPolicy` and `IAMPolicyMember`, and `DataprocJob`).
-- Also applies legacy `policy_exclusions.json` (`policy:<reason>`) and `coverage_skip.json` drops.
+
+## GCP Resource Tracker (`--tracker`)
+
+Use `--tracker` to answer two questions about GCP resources that were unreleased in KCC at a chosen starting point (the **baseline**): How has their classification changed, and which ones has KCC released since then?
+
+The tracker applies updated classification rules to the baseline KCC inventory and checks release progress against `<kcc_sha>`. It records these separately so you can distinguish a change in scope from a release.
+
+### What the checked-in JSON tracks
+
+The [checked-in tracker](gcp_resources_tracker.json) follows GCP resources that were unreleased in KCC on **December 8, 2026** (KCC commit `687cf68004`). It uses the resource definitions from `googleapis/googleapis` at `9c0bfc06db` and the initial classification rules from KCC commit `4bdedfe50e`.
+
+The JSON contains two sections:
+
+- `meta` records the baseline and revisions used, the number of tracked resources (`count`), how many have a recorded release date (`released_count`), and the breakdown by category (`by_category`).
+- `resources` contains one entry per tracked resource, including its ID, resource type, service, KCC kind, classification history, and release date.
+
+Each entry in `resources` records:
+
+- `category`: The latest classification of the baseline resource: `tier 1`, `tier 2`, `dropped (reason)`, or `non-resource`.
+- `change log`: When the category changed and why. For example, `ComputeReservationSlot` moved from `tier 1` to `dropped (parent-dropped)` because its parent, `ComputeReservationSubBlock`, was classified as read-only.
+- `released date`: The release date inferred from KCC Git history, or `N/A` if the tracker has no release date.
+
+### Maintaining the checked-in tracker
+
+Refresh the tracker after KCC releases new resources or changes its classification rules. Each update starts from the JSON committed at `HEAD` and compares it with your current checkout. Commit each reviewed update before running the next one so the history carries forward.
+
+1. Start from an up-to-date KCC branch that includes the latest tracker snapshot and the changes you want to measure. Run the following from the repository root. It reads the Google APIs revision from the committed snapshot and keeps the original KCC baseline.
+
+   ```bash
+   tracker=hack/tools/greenfield/gcp_resources_tracker.json
+   googleapis_sha=$(git show "HEAD:$tracker" | jq -er '.meta.googleapis_sha')
+   python3 hack/tools/greenfield/calculate_coverage.py "$googleapis_sha" LOCAL --tracker \
+       --googleapis-repo .build/third_party/googleapis
+   git diff -- "$tracker"
+   ```
+
+2. Review the diff. Check new `released date` values against KCC release changes and verify that each `category` change has an explanation in `change log`. Confirm that `meta.released_count` and `meta.by_category` reflect the changes and that the baseline revisions are unchanged.
+3. If the changes are expected, commit the updated snapshot and include it in your PR:
+
+   ```bash
+   git add -- "$tracker"
+   git commit -m "Update GCP resource tracker" -- "$tracker"
+   ```
+
+Reserve `--baseline-data-sha` for [rebuilding the tracking history](#frequently-used-commands). It starts a fresh evaluation rather than extending the committed snapshot.
 
 ## Unified Resource Policy
 
