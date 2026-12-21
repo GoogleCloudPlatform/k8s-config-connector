@@ -1,0 +1,6 @@
+- caisURL: //bigquerymigration.googleapis.com/projects/${projectId}/locations/us/workflows/a13720b0-a87d-4bca-9a32-98de36bd87b4
+  group: bigquerymigration.cnrm.cloud.google.com
+  kind: BigQueryMigrationMigrationWorkflow
+  name: bigquerymigrationworkflow-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1
