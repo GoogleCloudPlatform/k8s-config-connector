@@ -89,6 +89,9 @@ func FunctionToUnstructured(r *dclService.Function) *unstructured.Resource {
 	if r.MaxInstances != nil {
 		u.Object["maxInstances"] = *r.MaxInstances
 	}
+	if r.MinInstances != nil {
+		u.Object["minInstances"] = *r.MinInstances
+	}
 	if r.Name != nil {
 		u.Object["name"] = *r.Name
 	}
@@ -255,6 +258,13 @@ func UnstructuredToFunction(u *unstructured.Resource) (*dclService.Function, err
 			r.MaxInstances = dcl.Int64(i)
 		} else {
 			return nil, fmt.Errorf("r.MaxInstances: expected int64")
+		}
+	}
+	if _, ok := u.Object["minInstances"]; ok {
+		if i, ok := u.Object["minInstances"].(int64); ok {
+			r.MinInstances = dcl.Int64(i)
+		} else {
+			return nil, fmt.Errorf("r.MinInstances: expected int64")
 		}
 	}
 	if _, ok := u.Object["name"]; ok {

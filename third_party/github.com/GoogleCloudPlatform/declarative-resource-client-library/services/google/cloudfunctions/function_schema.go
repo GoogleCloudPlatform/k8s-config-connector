@@ -251,6 +251,12 @@ func DCLFunctionSchema() *dcl.Schema {
 								GoName:      "MaxInstances",
 								Description: "The limit on the maximum number of function instances that may coexist at a\ngiven time.",
 							},
+							"minInstances": &dcl.Property{
+								Type:        "integer",
+								Format:      "int64",
+								GoName:      "MinInstances",
+								Description: "The limit on the minimum number of function instances that may coexist at a\ngiven time.",
+							},
 							"name": &dcl.Property{
 								Type:        "string",
 								GoName:      "Name",

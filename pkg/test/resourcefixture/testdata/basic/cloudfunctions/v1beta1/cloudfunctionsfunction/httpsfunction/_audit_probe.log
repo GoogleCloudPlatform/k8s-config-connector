@@ -7,8 +7,8 @@ X-Gfe-Server: ESF
 {
   "automaticUpdatePolicy": {},
   "availableMemoryMb": 256,
-  "buildId": "7b3d58b7-d6cf-44bf-81e5-057a1ef50a33",
-  "buildName": "projects/${projectNumber}/locations/us-west2/builds/7b3d58b7-d6cf-44bf-81e5-057a1ef50a33",
+  "buildId": "966a80ae-8714-48a0-b16f-c2db738b14f4",
+  "buildName": "projects/${projectNumber}/locations/us-west2/builds/966a80ae-8714-48a0-b16f-c2db738b14f4",
   "buildServiceAccount": "projects/${projectId}/serviceAccounts/${projectNumber}-compute@developer.gserviceaccount.com",
   "dockerRegistry": "ARTIFACT_REGISTRY",
   "entryPoint": "helloGET",
@@ -21,6 +21,7 @@ X-Gfe-Server: ESF
     "cnrm-test": "true",
     "managed-by-cnrm": "true"
   },
+  "minInstances": 2,
   "name": "projects/${projectId}/locations/us-west2/functions/cloudfunctionsfunction-${uniqueId}",
   "runtime": "nodejs22",
   "serviceAccountEmail": "${projectId}@appspot.gserviceaccount.com",

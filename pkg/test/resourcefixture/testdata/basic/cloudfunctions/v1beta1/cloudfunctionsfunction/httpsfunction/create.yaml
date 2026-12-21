@@ -28,3 +28,4 @@ spec:
   entryPoint: "helloGET"
   httpsTrigger:
     securityLevel: "SECURE_OPTIONAL"
+  minInstances: 1

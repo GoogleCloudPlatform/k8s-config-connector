@@ -196,6 +196,12 @@ spec:
                   given time.
                 format: int64
                 type: integer
+              minInstances:
+                description: |-
+                  The limit on the minimum number of function instances that may coexist at a
+                  given time.
+                format: int64
+                type: integer
               projectRef:
                 description: Immutable. The Project that this resource belongs to.
                 oneOf:

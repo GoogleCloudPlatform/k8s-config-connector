@@ -188,6 +188,9 @@ func newUpdateFunctionUpdateRequest(ctx context.Context, f *Function, c *Client)
 	if v := f.MaxInstances; !dcl.IsEmptyValueIndirect(v) {
 		req["maxInstances"] = v
 	}
+	if v := f.MinInstances; !dcl.IsEmptyValueIndirect(v) {
+		req["minInstances"] = v
+	}
 	if v := f.VPCConnector; !dcl.IsEmptyValueIndirect(v) {
 		req["vpcConnector"] = v
 	}
@@ -624,6 +627,12 @@ func canonicalizeFunctionDesiredState(rawDesired, rawInitial *Function, opts ...
 	} else {
 		canonicalDesired.MaxInstances = rawDesired.MaxInstances
 	}
+	if dcl.IsZeroValue(rawDesired.MinInstances) || (dcl.IsEmptyValueIndirect(rawDesired.MinInstances) && dcl.IsEmptyValueIndirect(rawInitial.MinInstances)) {
+		// Desired and initial values are equivalent, so set canonical desired value to initial value.
+		canonicalDesired.MinInstances = rawInitial.MinInstances
+	} else {
+		canonicalDesired.MinInstances = rawDesired.MinInstances
+	}
 	if dcl.IsZeroValue(rawDesired.VPCConnector) || (dcl.IsEmptyValueIndirect(rawDesired.VPCConnector) && dcl.IsEmptyValueIndirect(rawInitial.VPCConnector)) {
 		// Desired and initial values are equivalent, so set canonical desired value to initial value.
 		canonicalDesired.VPCConnector = rawInitial.VPCConnector
@@ -792,6 +801,11 @@ func canonicalizeFunctionNewState(c *Client, rawNew, rawDesired *Function) (*Fun
 
 	if dcl.IsEmptyValueIndirect(rawNew.MaxInstances) && dcl.IsEmptyValueIndirect(rawDesired.MaxInstances) {
 		rawNew.MaxInstances = rawDesired.MaxInstances
+	} else {
+	}
+
+	if dcl.IsEmptyValueIndirect(rawNew.MinInstances) && dcl.IsEmptyValueIndirect(rawDesired.MinInstances) {
+		rawNew.MinInstances = rawDesired.MinInstances
 	} else {
 	}
 
@@ -1334,6 +1348,13 @@ func diffFunction(c *Client, desired, actual *Function, opts ...dcl.ApplyOption)
 		newDiffs = append(newDiffs, ds...)
 	}
 
+	if ds, err := dcl.Diff(desired.MinInstances, actual.MinInstances, dcl.DiffInfo{OperationSelector: dcl.TriggersOperation("updateFunctionUpdateOperation")}, fn.AddNest("MinInstances")); len(ds) != 0 || err != nil {
+		if err != nil {
+			return nil, err
+		}
+		newDiffs = append(newDiffs, ds...)
+	}
+
 	if ds, err := dcl.Diff(desired.VPCConnector, actual.VPCConnector, dcl.DiffInfo{ServerDefault: true, Type: "ReferenceType", OperationSelector: dcl.TriggersOperation("updateFunctionUpdateOperation")}, fn.AddNest("VpcConnector")); len(ds) != 0 || err != nil {
 		if err != nil {
 			return nil, err
@@ -1615,6 +1636,9 @@ func expandFunction(c *Client, f *Function) (map[string]interface{}, error) {
 	if v := f.MaxInstances; dcl.ValueShouldBeSent(v) {
 		m["maxInstances"] = v
 	}
+	if v := f.MinInstances; dcl.ValueShouldBeSent(v) {
+		m["minInstances"] = v
+	}
 	if v := f.VPCConnector; dcl.ValueShouldBeSent(v) {
 		m["vpcConnector"] = v
 	}
@@ -1667,6 +1691,7 @@ func flattenFunction(c *Client, i interface{}, res *Function) *Function {
 	resultRes.Labels = dcl.FlattenKeyValuePairs(m["labels"])
 	resultRes.EnvironmentVariables = dcl.FlattenKeyValuePairs(m["environmentVariables"])
 	resultRes.MaxInstances = dcl.FlattenInteger(m["maxInstances"])
+	resultRes.MinInstances = dcl.FlattenInteger(m["minInstances"])
 	resultRes.VPCConnector = dcl.FlattenString(m["vpcConnector"])
 	resultRes.VPCConnectorEgressSettings = flattenFunctionVPCConnectorEgressSettingsEnum(m["vpcConnectorEgressSettings"])
 	resultRes.IngressSettings = flattenFunctionIngressSettingsEnum(m["ingressSettings"])
