@@ -664,7 +664,7 @@ func NewHarness(ctx context.Context, t *testing.T, opts ...HarnessOption) *Harne
 		createProject("kcc-identity-platform")
 		createProject("kcc-recaptcha-enterprise")
 		mockProject := createProject("mock-project")
-		if strings.Contains(t.Name(), "apihubruntimeprojectattachment") {
+		if strings.Contains(t.Name(), "apihubruntimeprojectattachment") || strings.Contains(t.Name(), "accesscontextmanagerserviceperimeter") {
 			harnessGlobalMutex.Lock()
 			prev := testgcp.TestDependentOrgProjectID.Get()
 			testgcp.TestDependentOrgProjectID.Set("cnrm-barni-2")
