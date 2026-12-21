@@ -102,11 +102,25 @@ func TestCompareCustomConstraint(t *testing.T) {
 		{
 			name: "equal when method_types and resource_types order differs",
 			actual: withActual(func(p *orgpolicypb.CustomConstraint) {
-				p.ResourceTypes = []string{"container.googleapis.com/Cluster", "container.googleapis.com/NodePool"}
+				p.ResourceTypes = []string{
+					"container.googleapis.com/NodePool",
+					"container.googleapis.com/Cluster",
+					"compute.googleapis.com/Instance",
+				}
+				p.MethodTypes = []orgpolicypb.CustomConstraint_MethodType{
+					orgpolicypb.CustomConstraint_UPDATE,
+					orgpolicypb.CustomConstraint_CREATE,
+					orgpolicypb.CustomConstraint_REMOVE_GRANT,
+				}
 			}),
 			desired: withDesired(func(p *orgpolicypb.CustomConstraint) {
-				p.ResourceTypes = []string{"container.googleapis.com/NodePool", "container.googleapis.com/Cluster"}
+				p.ResourceTypes = []string{
+					"container.googleapis.com/Cluster",
+					"compute.googleapis.com/Instance",
+					"container.googleapis.com/NodePool",
+				}
 				p.MethodTypes = []orgpolicypb.CustomConstraint_MethodType{
+					orgpolicypb.CustomConstraint_REMOVE_GRANT,
 					orgpolicypb.CustomConstraint_UPDATE,
 					orgpolicypb.CustomConstraint_CREATE,
 				}
@@ -185,11 +199,14 @@ func TestCompareCustomConstraint(t *testing.T) {
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			var origActualMethods, origDesiredMethods []orgpolicypb.CustomConstraint_MethodType
+			var origActualResources, origDesiredResources []string
 			if tc.actual != nil {
 				origActualMethods = slices.Clone(tc.actual.MethodTypes)
+				origActualResources = slices.Clone(tc.actual.ResourceTypes)
 			}
 			if tc.desired != nil {
 				origDesiredMethods = slices.Clone(tc.desired.MethodTypes)
+				origDesiredResources = slices.Clone(tc.desired.ResourceTypes)
 			}
 
 			diffs, err := compareCustomConstraint(context.Background(), tc.actual, tc.desired)
@@ -213,6 +230,12 @@ func TestCompareCustomConstraint(t *testing.T) {
 			}
 			if tc.desired != nil && !slices.Equal(tc.desired.MethodTypes, origDesiredMethods) {
 				t.Errorf("desired.MethodTypes was mutated: got %v, want %v", tc.desired.MethodTypes, origDesiredMethods)
+			}
+			if tc.actual != nil && !slices.Equal(tc.actual.ResourceTypes, origActualResources) {
+				t.Errorf("actual.ResourceTypes was mutated: got %v, want %v", tc.actual.ResourceTypes, origActualResources)
+			}
+			if tc.desired != nil && !slices.Equal(tc.desired.ResourceTypes, origDesiredResources) {
+				t.Errorf("desired.ResourceTypes was mutated: got %v, want %v", tc.desired.ResourceTypes, origDesiredResources)
 			}
 		})
 	}
