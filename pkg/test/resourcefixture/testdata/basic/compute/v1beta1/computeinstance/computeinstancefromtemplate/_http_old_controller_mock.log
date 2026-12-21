@@ -1,3 +1,4 @@
+# Phase: CREATE
 GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/disks/${diskID}?alt=json
 Content-Type: application/json
 
@@ -513,34 +514,6 @@ X-Xss-Protection: 0
 
 GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/instanceTemplates/${instanceTemplateID}?alt=json&prettyPrint=false
 
-404 Not Found
-Content-Type: application/json; charset=UTF-8
-Server: ESF
-Vary: Origin
-Vary: X-Origin
-Vary: Referer
-X-Content-Type-Options: nosniff
-X-Frame-Options: SAMEORIGIN
-X-Xss-Protection: 0
-
-{
-  "error": {
-    "code": 404,
-    "errors": [
-      {
-        "domain": "global",
-        "message": "The resource 'projects/${projectId}/global/instanceTemplates/${instanceTemplateID}' was not found",
-        "reason": "notFound"
-      }
-    ],
-    "message": "The resource 'projects/${projectId}/global/instanceTemplates/${instanceTemplateID}' was not found"
-  }
-}
-
----
-
-GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/instanceTemplates/${instanceTemplateID}?alt=json&prettyPrint=false
-
 200 OK
 Content-Type: application/json; charset=UTF-8
 Server: ESF
@@ -562,7 +535,7 @@ X-Xss-Protection: 0
       {
         "autoDelete": true,
         "boot": true,
-        "deviceName": "boot",
+        "deviceName": "persistent-disk-0",
         "index": 0,
         "initializeParams": {
           "diskType": "pd-standard",
@@ -580,7 +553,7 @@ X-Xss-Protection: 0
     },
     "machineType": "n1-standard-1",
     "metadata": {
-      "fingerprint": "1B2M2Y8AsgTpgAmY7PhCfg==",
+      "fingerprint": "abcdef0123A=",
       "kind": "compute#metadata"
     },
     "networkInterfaces": [
@@ -593,7 +566,8 @@ X-Xss-Protection: 0
     "scheduling": {
       "automaticRestart": true,
       "onHostMaintenance": "MIGRATE",
-      "preemptible": false
+      "preemptible": false,
+      "provisioningModel": "STANDARD"
     },
     "tags": {}
   },
@@ -698,7 +672,7 @@ X-Xss-Protection: 0
       {
         "autoDelete": true,
         "boot": true,
-        "deviceName": "boot",
+        "deviceName": "persistent-disk-0",
         "index": 0,
         "initializeParams": {
           "diskType": "pd-standard",
@@ -716,7 +690,7 @@ X-Xss-Protection: 0
     },
     "machineType": "n1-standard-1",
     "metadata": {
-      "fingerprint": "1B2M2Y8AsgTpgAmY7PhCfg==",
+      "fingerprint": "abcdef0123A=",
       "kind": "compute#metadata"
     },
     "networkInterfaces": [
@@ -729,7 +703,8 @@ X-Xss-Protection: 0
     "scheduling": {
       "automaticRestart": true,
       "onHostMaintenance": "MIGRATE",
-      "preemptible": false
+      "preemptible": false,
+      "provisioningModel": "STANDARD"
     },
     "tags": {}
   },
@@ -746,7 +721,7 @@ Content-Type: application/json
     {
       "autoDelete": true,
       "boot": true,
-      "deviceName": "boot",
+      "deviceName": "persistent-disk-0",
       "initializeParams": {
         "diskType": "zones/us-west1-a/diskTypes/pd-standard",
         "sourceImage": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/images/${imageID}"
@@ -767,7 +742,8 @@ Content-Type: application/json
   "params": {},
   "scheduling": {
     "automaticRestart": true,
-    "onHostMaintenance": "MIGRATE"
+    "onHostMaintenance": "MIGRATE",
+    "provisioningModel": "STANDARD"
   },
   "tags": {},
   "zone": ""
@@ -850,7 +826,7 @@ X-Xss-Protection: 0
     {
       "autoDelete": true,
       "boot": true,
-      "deviceName": "boot",
+      "deviceName": "persistent-disk-0",
       "initializeParams": {
         "diskType": "zones/us-west1-a/diskTypes/pd-standard",
         "sourceImage": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/images/${imageID}"
@@ -874,7 +850,8 @@ X-Xss-Protection: 0
   "params": {},
   "scheduling": {
     "automaticRestart": true,
-    "onHostMaintenance": "MIGRATE"
+    "onHostMaintenance": "MIGRATE",
+    "provisioningModel": "STANDARD"
   },
   "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/instances/${instanceID}",
   "status": "RUNNING",
@@ -884,6 +861,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: UPDATE
 POST https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/instances/${instanceID}/stop?alt=json&prettyPrint=false
 
 200 OK
@@ -1029,7 +1007,7 @@ X-Xss-Protection: 0
     {
       "autoDelete": true,
       "boot": true,
-      "deviceName": "boot",
+      "deviceName": "persistent-disk-0",
       "initializeParams": {
         "diskType": "zones/us-west1-a/diskTypes/pd-standard",
         "sourceImage": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/images/${imageID}"
@@ -1054,7 +1032,8 @@ X-Xss-Protection: 0
   "params": {},
   "scheduling": {
     "automaticRestart": true,
-    "onHostMaintenance": "MIGRATE"
+    "onHostMaintenance": "MIGRATE",
+    "provisioningModel": "STANDARD"
   },
   "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/instances/${instanceID}",
   "status": "TERMINATED",
@@ -1143,7 +1122,7 @@ X-Xss-Protection: 0
     {
       "autoDelete": true,
       "boot": true,
-      "deviceName": "boot",
+      "deviceName": "persistent-disk-0",
       "initializeParams": {
         "diskType": "zones/us-west1-a/diskTypes/pd-standard",
         "sourceImage": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/images/${imageID}"
@@ -1168,7 +1147,8 @@ X-Xss-Protection: 0
   "params": {},
   "scheduling": {
     "automaticRestart": true,
-    "onHostMaintenance": "MIGRATE"
+    "onHostMaintenance": "MIGRATE",
+    "provisioningModel": "STANDARD"
   },
   "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/instances/${instanceID}",
   "status": "RUNNING",
@@ -1178,6 +1158,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: DELETE
 DELETE https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/instances/${instanceID}?alt=json&prettyPrint=false
 
 200 OK
@@ -1241,7 +1222,7 @@ X-Xss-Protection: 0
 
 GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/instanceTemplates/${instanceTemplateID}?alt=json&prettyPrint=false
 
-404 Not Found
+200 OK
 Content-Type: application/json; charset=UTF-8
 Server: ESF
 Vary: Origin
@@ -1252,17 +1233,112 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "error": {
-    "code": 404,
-    "errors": [
+  "creationTimestamp": "2024-04-01T12:34:56.123456Z",
+  "description": "a basic instance example",
+  "id": "000000000000000000000",
+  "kind": "compute#instanceTemplate",
+  "name": "${instanceTemplateID}",
+  "properties": {
+    "disks": [
       {
-        "domain": "global",
-        "message": "The resource 'projects/${projectId}/global/instanceTemplates/${instanceTemplateID}' was not found",
-        "reason": "notFound"
+        "autoDelete": true,
+        "boot": true,
+        "deviceName": "persistent-disk-0",
+        "index": 0,
+        "initializeParams": {
+          "diskType": "pd-standard",
+          "sourceImage": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/images/${imageID}"
+        },
+        "interface": "SCSI",
+        "kind": "compute#attachedDisk",
+        "mode": "READ_WRITE",
+        "type": "PERSISTENT"
       }
     ],
-    "message": "The resource 'projects/${projectId}/global/instanceTemplates/${instanceTemplateID}' was not found"
-  }
+    "labels": {
+      "cnrm-test": "true",
+      "managed-by-cnrm": "true"
+    },
+    "machineType": "n1-standard-1",
+    "metadata": {
+      "fingerprint": "abcdef0123A=",
+      "kind": "compute#metadata"
+    },
+    "networkInterfaces": [
+      {
+        "kind": "compute#networkInterface",
+        "name": "nic0",
+        "network": "projects/${projectId}/global/networks/${networkID}"
+      }
+    ],
+    "scheduling": {
+      "automaticRestart": true,
+      "onHostMaintenance": "MIGRATE",
+      "preemptible": false,
+      "provisioningModel": "STANDARD"
+    },
+    "tags": {}
+  },
+  "selfLink": "https://compute.googleapis.com/compute/v1/projects/${projectId}/global/instanceTemplates/${instanceTemplateID}"
+}
+
+---
+
+DELETE https://compute.googleapis.com/compute/v1/projects/${projectId}/global/instanceTemplates/${instanceTemplateID}?alt=json&prettyPrint=false
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "id": "000000000000000000000",
+  "insertTime": "2024-04-01T12:34:56.123456Z",
+  "kind": "compute#operation",
+  "name": "${operationID}",
+  "operationType": "delete",
+  "progress": 0,
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}",
+  "startTime": "2024-04-01T12:34:56.123456Z",
+  "status": "RUNNING",
+  "targetId": "${instanceTemplateID}",
+  "targetLink": "https://compute.googleapis.com/compute/v1/projects/${projectId}/global/instanceTemplates/${instanceTemplateID}",
+  "user": "user@example.com"
+}
+
+---
+
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}?alt=json&prettyPrint=false
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "endTime": "2024-04-01T12:34:56.123456Z",
+  "id": "000000000000000000000",
+  "insertTime": "2024-04-01T12:34:56.123456Z",
+  "kind": "compute#operation",
+  "name": "${operationID}",
+  "operationType": "delete",
+  "progress": 100,
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}",
+  "startTime": "2024-04-01T12:34:56.123456Z",
+  "status": "DONE",
+  "targetId": "${instanceTemplateID}",
+  "targetLink": "https://compute.googleapis.com/compute/v1/projects/${projectId}/global/instanceTemplates/${instanceTemplateID}",
+  "user": "user@example.com"
 }
 
 ---

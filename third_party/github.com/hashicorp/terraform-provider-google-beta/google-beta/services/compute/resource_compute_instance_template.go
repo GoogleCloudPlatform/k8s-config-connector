@@ -163,6 +163,14 @@ func ResourceComputeInstanceTemplate() *schema.Resource {
 							Description: `A set of key/value label pairs to assign to disks,`,
 						},
 
+						"resource_manager_tags": {
+							Type:        schema.TypeMap,
+							Optional:    true,
+							ForceNew:    true,
+							Elem:        &schema.Schema{Type: schema.TypeString},
+							Description: `A map of resource manager tags. Resource manager tag keys and values have the same definition as resource manager tags. Keys must be in the format tagKeys/{tag_key_id}, and values are in the format tagValues/456. The field is ignored (both PUT & PATCH) when empty.`,
+						},
+
 						"provisioned_iops": {
 							Type:        schema.TypeInt,
 							Optional:    true,
@@ -910,6 +918,14 @@ be from 0 to 999,999,999 inclusive.`,
 				Description: `A set of key/value label pairs to assign to instances created from this template,`,
 			},
 
+			"resource_manager_tags": {
+				Type:        schema.TypeMap,
+				Optional:    true,
+				ForceNew:    true,
+				Elem:        &schema.Schema{Type: schema.TypeString},
+				Description: `A map of resource manager tags. Resource manager tag keys and values have the same definition as resource manager tags. Keys must be in the format tagKeys/{tag_key_id}, and values are in the format tagValues/456. The field is ignored (both PUT & PATCH) when empty.`,
+			},
+
 			"resource_policies": {
 				Type:        schema.TypeList,
 				Optional:    true,
@@ -1110,7 +1126,7 @@ func buildDisks(d *schema.ResourceData, config *transport_tpg.Config) ([]*comput
 		}
 		if v, ok := d.GetOk(prefix + ".source"); ok {
 			disk.Source = v.(string)
-			conflicts := []string{"disk_size_gb", "disk_name", "disk_type", "provisioned_iops", "source_image", "source_snapshot", "labels"}
+			conflicts := []string{"disk_size_gb", "disk_name", "disk_type", "provisioned_iops", "source_image", "source_snapshot", "labels", "resource_manager_tags"}
 			for _, conflict := range conflicts {
 				if _, ok := d.GetOk(prefix + "." + conflict); ok {
 					return nil, fmt.Errorf("Cannot use `source` with any of the fields in %s", conflicts)
@@ -1135,6 +1151,10 @@ func buildDisks(d *schema.ResourceData, config *transport_tpg.Config) ([]*comput
 			}
 
 			disk.InitializeParams.Labels = tpgresource.ExpandStringMap(d, prefix+".labels")
+
+			if _, ok := d.GetOk(prefix + ".resource_manager_tags"); ok {
+				disk.InitializeParams.ResourceManagerTags = tpgresource.ExpandStringMap(d, prefix+".resource_manager_tags")
+			}
 
 			if v, ok := d.GetOk(prefix + ".source_image"); ok {
 				imageName := v.(string)
@@ -1297,6 +1317,10 @@ func resourceComputeInstanceTemplateCreate(d *schema.ResourceData, meta interfac
 		instanceProperties.Labels = tpgresource.ExpandLabels(d)
 	}
 
+	if _, ok := d.GetOk("resource_manager_tags"); ok {
+		instanceProperties.ResourceManagerTags = tpgresource.ExpandStringMap(d, "resource_manager_tags")
+	}
+
 	var itName string
 	if v, ok := d.GetOk("name"); ok {
 		itName = v.(string)
@@ -1396,6 +1420,7 @@ func flattenDisk(disk *compute.AttachedDisk, configDisk map[string]any, defaultP
 		diskMap["provisioned_iops"] = disk.InitializeParams.ProvisionedIops
 		diskMap["disk_name"] = disk.InitializeParams.DiskName
 		diskMap["labels"] = disk.InitializeParams.Labels
+		diskMap["resource_manager_tags"] = disk.InitializeParams.ResourceManagerTags
 		// The API does not return a disk size value for scratch disks. They are largely only one size,
 		// so we can assume that size here. Prefer disk.DiskSizeGb over the deprecated
 		// disk.InitializeParams.DiskSizeGb.
@@ -1619,6 +1644,11 @@ func resourceComputeInstanceTemplateRead(d *schema.ResourceData, meta interface{
 	if instanceTemplate.Properties.Labels != nil {
 		if err := d.Set("labels", instanceTemplate.Properties.Labels); err != nil {
 			return fmt.Errorf("Error setting labels: %s", err)
+		}
+	}
+	if instanceTemplate.Properties.ResourceManagerTags != nil {
+		if err := d.Set("resource_manager_tags", instanceTemplate.Properties.ResourceManagerTags); err != nil {
+			return fmt.Errorf("Error setting resource_manager_tags: %s", err)
 		}
 	}
 	if err = d.Set("self_link", instanceTemplate.SelfLink); err != nil {
