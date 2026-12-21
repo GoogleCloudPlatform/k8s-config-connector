@@ -1,0 +1,15 @@
+apiVersion: auditmanager.cnrm.cloud.google.com/v1alpha1
+kind: AuditManagerAuditSchedule
+metadata:
+  name: auditschedule-min-${uniqueId}
+spec:
+  projectRef:
+    external: ${projectId}
+  location: us-central1
+  complianceFramework: organizations/${TEST_ORG_ID}/locations/global/frameworks/builtin-nist-800-53-revision5
+  gcsURI: gs://vertexai-schedule-bucket-fawfufzfyuzbrry
+  reportFormat: AUDIT_REPORT_FORMAT_ODF
+  scheduleConfig:
+    startTime: "2027-01-01T00:00:00Z"
+    frequency: DAILY
+  state: SCHEDULE_STATE_PAUSED

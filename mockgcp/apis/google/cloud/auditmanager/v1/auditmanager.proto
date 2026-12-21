@@ -271,22 +271,22 @@ service AuditManager {
   }
 
   // Download multiple compliance documents in a single zip file.
-  rpc DownloadCertifications(DownloadCertificationsRequest)
-      returns (DownloadCertificationsResponse) {
-    option (google.api.http) = {
-      post: "/v1/{name=organizations/*/locations/*}:downloadCertifications"
-      body: "*"
-      additional_bindings {
-        post: "/v1/{name=folders/*/locations/*}:downloadCertifications"
-        body: "*"
-      }
-      additional_bindings {
-        post: "/v1/{name=projects/*/locations/*}:downloadCertifications"
-        body: "*"
-      }
-    };
-    option (google.api.method_signature) = "name,certification_framework";
-  }
+  // rpc DownloadCertifications(DownloadCertificationsRequest)
+  //     returns (DownloadCertificationsResponse) {
+  //   option (google.api.http) = {
+  //     post: "/v1/{name=organizations/*/locations/*}:downloadCertifications"
+  //     body: "*"
+  //     additional_bindings {
+  //       post: "/v1/{name=folders/*/locations/*}:downloadCertifications"
+  //       body: "*"
+  //     }
+  //     additional_bindings {
+  //       post: "/v1/{name=projects/*/locations/*}:downloadCertifications"
+  //       body: "*"
+  //     }
+  //   };
+  //   option (google.api.method_signature) = "name,certification_framework";
+  // }
 }
 
 // Different execution states of the Audit Manager service.

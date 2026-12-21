@@ -1,0 +1,19 @@
+apiVersion: auditmanager.cnrm.cloud.google.com/v1alpha1
+kind: AuditManagerAuditSchedule
+metadata:
+  name: auditschedule-max-${uniqueId}
+spec:
+  projectRef:
+    external: ${projectId}
+  location: us-central1
+  displayName: Sample Maximal Audit Schedule
+  complianceFramework: organizations/${TEST_ORG_ID}/locations/global/frameworks/builtin-nist-800-53-revision5
+  gcsURI: gs://vertexai-schedule-bucket-fawfufzfyuzbrry
+  reportFormat: AUDIT_REPORT_FORMAT_ODF
+  reportExportFormats:
+  - REPORT_EXPORT_FORMAT_PDF
+  scheduleConfig:
+    frequency: WEEKLY
+    startTime: "2027-01-01T00:00:00Z"
+    endTime: "2028-01-01T00:00:00Z"
+  state: SCHEDULE_STATE_PAUSED

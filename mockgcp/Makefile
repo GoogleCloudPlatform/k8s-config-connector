@@ -150,6 +150,7 @@ generate-grpc-for-google-protos:
 		./apis/google/cloud/ftp/v1/*.proto \
 		./apis/google/cloud/designcenter/v1/*.proto \
 		./apis/google/cloud/agentidentity/v1/*.proto \
+		./apis/google/cloud/auditmanager/v1/*.proto \
 		./apis/google/cloud/sql/v1/cloud_sql_blue_green_deployments.proto \
 		./apis/google/cloud/biglake/v1/*.proto \
 		./apis/google/cloud/biglake/hive/v1/*.proto \

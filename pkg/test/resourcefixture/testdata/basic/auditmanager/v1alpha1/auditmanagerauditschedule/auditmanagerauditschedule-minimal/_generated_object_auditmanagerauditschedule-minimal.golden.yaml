@@ -1,0 +1,34 @@
+apiVersion: auditmanager.cnrm.cloud.google.com/v1alpha1
+kind: AuditManagerAuditSchedule
+metadata:
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 2
+  labels:
+    cnrm-test: "true"
+  name: auditschedule-min-${uniqueId}
+  namespace: ${uniqueId}
+spec:
+  complianceFramework: organizations/${organizationID}/locations/global/frameworks/builtin-nist-800-53-revision5
+  gcsURI: gs://vertexai-schedule-bucket-fawfufzfyuzbrry
+  location: us-central1
+  projectRef:
+    external: ${projectId}
+  reportFormat: AUDIT_REPORT_FORMAT_ODF
+  scheduleConfig:
+    frequency: DAILY
+    startTime: "2027-01-01T00:00:00Z"
+  state: SCHEDULE_STATE_PAUSED
+status:
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  externalRef: projects/${projectId}/locations/us-central1/auditSchedules/auditschedule-min-${uniqueId}
+  observedGeneration: 2
+  observedState:
+    createTime: "1970-01-01T00:00:00Z"
+    updateTime: "1970-01-01T00:00:00Z"
