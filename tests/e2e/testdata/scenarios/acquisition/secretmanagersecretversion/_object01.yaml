@@ -1,0 +1,10 @@
+apiVersion: v1
+data:
+  secretData: dGVzdC1zZWNyZXQtdmFsdWU=
+kind: Secret
+metadata:
+  annotations:
+    cnrm.cloud.google.com/project-id: ${projectId}
+  name: secret-dep-acquire-${uniqueId}
+  namespace: ${projectId}
+type: Opaque
