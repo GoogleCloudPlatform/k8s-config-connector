@@ -17,6 +17,7 @@ spec:
       gracefulDecommissionTimeout: 60s
       scaleDownFactor: 0
       scaleUpFactor: 0.5
+  clusterType: STANDARD
   location: us-central1
   projectRef:
     external: projects/${projectId}

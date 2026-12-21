@@ -145,6 +145,11 @@ spec:
                 required:
                 - yarnConfig
                 type: object
+              clusterType:
+                description: 'Immutable. Optional. The type of the clusters for which
+                  this autoscaling policy is to be configured. Possible values: CLUSTER_TYPE_UNSPECIFIED,
+                  STANDARD, ZERO_SCALE'
+                type: string
               location:
                 description: Immutable. The location for the resource
                 type: string

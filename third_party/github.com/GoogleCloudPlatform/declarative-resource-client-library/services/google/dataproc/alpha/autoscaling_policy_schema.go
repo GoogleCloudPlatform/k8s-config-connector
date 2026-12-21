@@ -169,6 +169,19 @@ func DCLAutoscalingPolicySchema() *dcl.Schema {
 									},
 								},
 							},
+							"clusterType": &dcl.Property{
+								Type:          "string",
+								GoName:        "ClusterType",
+								GoType:        "AutoscalingPolicyClusterTypeEnum",
+								Description:   "Immutable. Optional. The type of the clusters for which this autoscaling policy is to be configured. Possible values: CLUSTER_TYPE_UNSPECIFIED, STANDARD, ZERO_SCALE",
+								Immutable:     true,
+								ServerDefault: true,
+								Enum: []string{
+									"CLUSTER_TYPE_UNSPECIFIED",
+									"STANDARD",
+									"ZERO_SCALE",
+								},
+							},
 							"location": &dcl.Property{
 								Type:        "string",
 								GoName:      "Location",

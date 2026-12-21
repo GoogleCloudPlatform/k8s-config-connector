@@ -31,6 +31,7 @@ type AutoscalingPolicy struct {
 	SecondaryWorkerConfig *AutoscalingPolicySecondaryWorkerConfig `json:"secondaryWorkerConfig"`
 	Project               *string                                 `json:"project"`
 	Location              *string                                 `json:"location"`
+	ClusterType           *AutoscalingPolicyClusterTypeEnum       `json:"clusterType"`
 }
 
 func (r *AutoscalingPolicy) String() string {
@@ -581,4 +582,29 @@ func applyAutoscalingPolicyDiff(c *Client, ctx context.Context, desired *Autosca
 	}
 	c.Config.Logger.InfoWithContext(ctx, "Done Apply.")
 	return newState, nil
+}
+
+// AutoscalingPolicyClusterTypeEnum
+type AutoscalingPolicyClusterTypeEnum string
+
+func AutoscalingPolicyClusterTypeEnumRef(s string) *AutoscalingPolicyClusterTypeEnum {
+	v := AutoscalingPolicyClusterTypeEnum(s)
+	return &v
+}
+
+func (v AutoscalingPolicyClusterTypeEnum) Validate() error {
+	if string(v) == "" {
+		// Empty enum is okay.
+		return nil
+	}
+	for _, s := range []string{"CLUSTER_TYPE_UNSPECIFIED", "STANDARD", "ZERO_SCALE"} {
+		if string(v) == s {
+			return nil
+		}
+	}
+	return &dcl.EnumInvalidError{
+		Enum:  "AutoscalingPolicyClusterTypeEnum",
+		Value: string(v),
+		Valid: []string{},
+	}
 }

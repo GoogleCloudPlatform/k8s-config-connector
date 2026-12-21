@@ -164,6 +164,9 @@ func newUpdateAutoscalingPolicyUpdateAutoscalingPolicyRequest(ctx context.Contex
 	} else if !dcl.IsEmptyValueIndirect(v) {
 		req["secondaryWorkerConfig"] = v
 	}
+	if v := f.ClusterType; !dcl.IsEmptyValueIndirect(v) {
+		req["clusterType"] = v
+	}
 	if v, err := dcl.DeriveField("%s", f.Name); err != nil {
 		return nil, err
 	} else {
@@ -484,6 +487,12 @@ func canonicalizeAutoscalingPolicyDesiredState(rawDesired, rawInitial *Autoscali
 	canonicalDesired.BasicAlgorithm = canonicalizeAutoscalingPolicyBasicAlgorithm(rawDesired.BasicAlgorithm, rawInitial.BasicAlgorithm, opts...)
 	canonicalDesired.WorkerConfig = canonicalizeAutoscalingPolicyWorkerConfig(rawDesired.WorkerConfig, rawInitial.WorkerConfig, opts...)
 	canonicalDesired.SecondaryWorkerConfig = canonicalizeAutoscalingPolicySecondaryWorkerConfig(rawDesired.SecondaryWorkerConfig, rawInitial.SecondaryWorkerConfig, opts...)
+	if dcl.IsZeroValue(rawDesired.ClusterType) || (dcl.IsEmptyValueIndirect(rawDesired.ClusterType) && dcl.IsEmptyValueIndirect(rawInitial.ClusterType)) {
+		// Desired and initial values are equivalent, so set canonical desired value to initial value.
+		canonicalDesired.ClusterType = rawInitial.ClusterType
+	} else {
+		canonicalDesired.ClusterType = rawDesired.ClusterType
+	}
 	if dcl.NameToSelfLink(rawDesired.Project, rawInitial.Project) {
 		canonicalDesired.Project = rawInitial.Project
 	} else {
@@ -523,6 +532,12 @@ func canonicalizeAutoscalingPolicyNewState(c *Client, rawNew, rawDesired *Autosc
 		rawNew.SecondaryWorkerConfig = rawDesired.SecondaryWorkerConfig
 	} else {
 		rawNew.SecondaryWorkerConfig = canonicalizeNewAutoscalingPolicySecondaryWorkerConfig(c, rawDesired.SecondaryWorkerConfig, rawNew.SecondaryWorkerConfig)
+	}
+
+	if dcl.IsEmptyValueIndirect(rawNew.ClusterType) && dcl.IsEmptyValueIndirect(rawDesired.ClusterType) {
+		rawNew.ClusterType = rawDesired.ClusterType
+	} else {
+		rawNew.ClusterType = rawDesired.ClusterType
 	}
 
 	rawNew.Project = rawDesired.Project
@@ -1094,6 +1109,13 @@ func diffAutoscalingPolicy(c *Client, desired, actual *AutoscalingPolicy, opts .
 		newDiffs = append(newDiffs, ds...)
 	}
 
+	if ds, err := dcl.Diff(desired.ClusterType, actual.ClusterType, dcl.DiffInfo{Type: "EnumType", ServerDefault: true, OperationSelector: dcl.RequiresRecreate()}, fn.AddNest("ClusterType")); len(ds) != 0 || err != nil {
+		if err != nil {
+			return nil, err
+		}
+		newDiffs = append(newDiffs, ds...)
+	}
+
 	if ds, err := dcl.Diff(desired.Project, actual.Project, dcl.DiffInfo{Type: "ReferenceType", OperationSelector: dcl.RequiresRecreate()}, fn.AddNest("Project")); len(ds) != 0 || err != nil {
 		if err != nil {
 			return nil, err
@@ -1371,6 +1393,9 @@ func expandAutoscalingPolicy(c *Client, f *AutoscalingPolicy) (map[string]interf
 	} else if !dcl.IsEmptyValueIndirect(v) {
 		m["secondaryWorkerConfig"] = v
 	}
+	if v := f.ClusterType; !dcl.IsEmptyValueIndirect(v) {
+		m["clusterType"] = v
+	}
 	if v, err := dcl.EmptyValue(); err != nil {
 		return nil, fmt.Errorf("error expanding Project into project: %w", err)
 	} else if !dcl.IsEmptyValueIndirect(v) {
@@ -1403,6 +1428,7 @@ func flattenAutoscalingPolicy(c *Client, i interface{}, res *AutoscalingPolicy) 
 	resultRes.SecondaryWorkerConfig = flattenAutoscalingPolicySecondaryWorkerConfig(c, m["secondaryWorkerConfig"], res)
 	resultRes.Project = dcl.FlattenString(m["project"])
 	resultRes.Location = dcl.FlattenString(m["location"])
+	resultRes.ClusterType = flattenAutoscalingPolicyClusterTypeEnum(m["clusterType"])
 
 	return resultRes
 }
@@ -2112,4 +2138,55 @@ func postReadExtractAutoscalingPolicyWorkerConfigFields(r *AutoscalingPolicy, o 
 }
 func postReadExtractAutoscalingPolicySecondaryWorkerConfigFields(r *AutoscalingPolicy, o *AutoscalingPolicySecondaryWorkerConfig) error {
 	return nil
+}
+
+// flattenAutoscalingPolicyClusterTypeEnumMap flattens the contents of AutoscalingPolicyClusterTypeEnum from a JSON
+// response object.
+func flattenAutoscalingPolicyClusterTypeEnumMap(c *Client, i interface{}, res *AutoscalingPolicy) map[string]AutoscalingPolicyClusterTypeEnum {
+	a, ok := i.(map[string]interface{})
+	if !ok {
+		return map[string]AutoscalingPolicyClusterTypeEnum{}
+	}
+
+	if len(a) == 0 {
+		return map[string]AutoscalingPolicyClusterTypeEnum{}
+	}
+
+	items := make(map[string]AutoscalingPolicyClusterTypeEnum)
+	for k, item := range a {
+		items[k] = *flattenAutoscalingPolicyClusterTypeEnum(item.(interface{}))
+	}
+
+	return items
+}
+
+// flattenAutoscalingPolicyClusterTypeEnumSlice flattens the contents of AutoscalingPolicyClusterTypeEnum from a JSON
+// response object.
+func flattenAutoscalingPolicyClusterTypeEnumSlice(c *Client, i interface{}, res *AutoscalingPolicy) []AutoscalingPolicyClusterTypeEnum {
+	a, ok := i.([]interface{})
+	if !ok {
+		return []AutoscalingPolicyClusterTypeEnum{}
+	}
+
+	if len(a) == 0 {
+		return []AutoscalingPolicyClusterTypeEnum{}
+	}
+
+	items := make([]AutoscalingPolicyClusterTypeEnum, 0, len(a))
+	for _, item := range a {
+		items = append(items, *flattenAutoscalingPolicyClusterTypeEnum(item.(interface{})))
+	}
+
+	return items
+}
+
+// flattenAutoscalingPolicyClusterTypeEnum asserts that an interface is a string, and returns a
+// pointer to a *AutoscalingPolicyClusterTypeEnum with the same value as that string.
+func flattenAutoscalingPolicyClusterTypeEnum(i interface{}) *AutoscalingPolicyClusterTypeEnum {
+	s, ok := i.(string)
+	if !ok {
+		return nil
+	}
+
+	return AutoscalingPolicyClusterTypeEnumRef(s)
 }

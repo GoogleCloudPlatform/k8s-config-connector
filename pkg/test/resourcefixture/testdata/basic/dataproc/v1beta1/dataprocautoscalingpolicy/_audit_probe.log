@@ -12,6 +12,7 @@ X-Gfe-Server: ESF
       "scaleUpFactor": 0.5
     }
   },
+  "clusterType": "STANDARD",
   "id": "000000000000000000000",
   "name": "projects/${projectId}/regions/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}",
   "secondaryWorkerConfig": {
