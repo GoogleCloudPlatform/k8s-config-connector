@@ -46,6 +46,9 @@ func EnvironmentToUnstructured(r *dclService.Environment) *unstructured.Resource
 	if r.DisplayName != nil {
 		u.Object["displayName"] = *r.DisplayName
 	}
+	if r.ForwardProxyUri != nil {
+		u.Object["forwardProxyUri"] = *r.ForwardProxyUri
+	}
 	if r.LastModifiedAt != nil {
 		u.Object["lastModifiedAt"] = *r.LastModifiedAt
 	}
@@ -93,6 +96,13 @@ func UnstructuredToEnvironment(u *unstructured.Resource) (*dclService.Environmen
 			r.DisplayName = dcl.String(s)
 		} else {
 			return nil, fmt.Errorf("r.DisplayName: expected string")
+		}
+	}
+	if _, ok := u.Object["forwardProxyUri"]; ok {
+		if s, ok := u.Object["forwardProxyUri"].(string); ok {
+			r.ForwardProxyUri = dcl.String(s)
+		} else {
+			return nil, fmt.Errorf("r.ForwardProxyUri: expected string")
 		}
 	}
 	if _, ok := u.Object["lastModifiedAt"]; ok {

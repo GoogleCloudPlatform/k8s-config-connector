@@ -746,6 +746,11 @@ func (in *ApigeeEnvironmentSpec) DeepCopyInto(out *ApigeeEnvironmentSpec) {
 		*out = new(string)
 		**out = **in
 	}
+	if in.ForwardProxyURI != nil {
+		in, out := &in.ForwardProxyURI, &out.ForwardProxyURI
+		*out = new(string)
+		**out = **in
+	}
 	if in.Properties != nil {
 		in, out := &in.Properties, &out.Properties
 		*out = new(map[string]string)

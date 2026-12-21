@@ -51,11 +51,9 @@ type ApigeeEnvironmentSpec struct {
 	// +kcc:proto:field=mockgcp.cloud.apigee.v1.GoogleCloudApigeeV1Environment.display_name
 	DisplayName *string `json:"displayName,omitempty"`
 
-	/* NOTYET: Add this once direct controller is implemented
 	// Optional. URI of the forward proxy to be applied to the runtime instances in this environment. Must be in the format of {scheme}://{hostname}:{port}. Note that the scheme must be one of "http" or "https", and the port must be supplied. To remove a forward proxy setting, update the field to an empty value. Note: At this time, PUT operations to add forwardProxyUri to an existing environment fail if the environment has nodeConfig set up. To successfully add the forwardProxyUri setting in this case, include the NodeConfig details with the request.
 	// +kcc:proto:field=mockgcp.cloud.apigee.v1.GoogleCloudApigeeV1Environment.forward_proxy_uri
-	ForwardProxyURI *string `json:"forwardProxyURI,omitempty"`
-	*/
+	ForwardProxyURI *string `json:"forwardProxyUri,omitempty"`
 
 	/* NOTYET: Add this once direct controller is implemented
 	// Optional. NodeConfig of the environment.

@@ -88,6 +88,7 @@ apigeeOrganizationRef:
   namespace: string
 description: string
 displayName: string
+forwardProxyUri: string
 properties:
   string: string
 resourceID: string
@@ -158,6 +159,16 @@ resourceID: string
         <td>
             <p><code class="apitype">string</code></p>
             <p>Optional. Display name for this environment.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>forwardProxyUri</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Optional. URI of the forward proxy to be applied to the runtime instances in this environment. Must be in the format of {scheme}://{hostname}:{port}. Note that the scheme must be one of "http" or "https", and the port must be supplied. To remove a forward proxy setting, update the field to an empty value. Note: At this time, PUT operations to add forwardProxyUri to an existing environment fail if the environment has nodeConfig set up. To successfully add the forwardProxyUri setting in this case, include the NodeConfig details with the request.</p>
         </td>
     </tr>
     <tr>

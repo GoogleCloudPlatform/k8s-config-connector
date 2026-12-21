@@ -47,20 +47,56 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.apigee.v1.GoogleCloudApigeeV1OperationMetadata",
+    "operationType": "INSERT",
+    "state": "IN_PROGRESS",
+    "targetResourceName": "organizations/${organizationID}/environments/apigeeenvironment-${uniqueId}"
+  },
+  "name": "organizations/${organizationID}/operations/${operationID}"
+}
+
+---
+
+GET https://apigee.googleapis.com/v1/organizations/${organizationID}/operations/${operationID}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1 (mockgcp)
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
   "done": true,
   "metadata": {
     "@type": "type.googleapis.com/google.cloud.apigee.v1.GoogleCloudApigeeV1OperationMetadata",
-    "operationType": "CREATE",
+    "operationType": "INSERT",
+    "progress": {
+      "description": "Succeeded",
+      "percentDone": 100
+    },
     "state": "FINISHED",
     "targetResourceName": "organizations/${organizationID}/environments/apigeeenvironment-${uniqueId}"
   },
   "name": "organizations/${organizationID}/operations/${operationID}",
   "response": {
     "@type": "type.googleapis.com/google.cloud.apigee.v1.GoogleCloudApigeeV1Environment",
+    "apiProxyType": "PROGRAMMABLE",
+    "createdAt": "1711974896",
+    "deploymentType": "PROXY",
     "description": "Test environment for IAM tests",
     "displayName": "test-environment",
+    "lastModifiedAt": "1711974896",
     "name": "apigeeenvironment-${uniqueId}",
-    "properties": {}
+    "properties": {},
+    "state": "ACTIVE",
+    "type": "BASE"
   }
 }
 
@@ -81,10 +117,16 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
+  "apiProxyType": "PROGRAMMABLE",
+  "createdAt": "1711974896",
+  "deploymentType": "PROXY",
   "description": "Test environment for IAM tests",
   "displayName": "test-environment",
+  "lastModifiedAt": "1711974896",
   "name": "apigeeenvironment-${uniqueId}",
-  "properties": {}
+  "properties": {},
+  "state": "ACTIVE",
+  "type": "BASE"
 }
 
 ---
@@ -328,15 +370,47 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
+  "apiProxyType": "PROGRAMMABLE",
+  "createdAt": "1711974896",
+  "deploymentType": "PROXY",
   "description": "Test environment for IAM tests",
   "displayName": "test-environment",
+  "lastModifiedAt": "1711974896",
   "name": "apigeeenvironment-${uniqueId}",
-  "properties": {}
+  "properties": {},
+  "state": "ACTIVE",
+  "type": "BASE"
 }
 
 ---
 
 DELETE https://apigee.googleapis.com/v1/organizations/${organizationID}/environments/apigeeenvironment-${uniqueId}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1 (mockgcp)
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.apigee.v1.GoogleCloudApigeeV1OperationMetadata",
+    "operationType": "DELETE",
+    "state": "IN_PROGRESS",
+    "targetResourceName": "organizations/${organizationID}/environments/apigeeenvironment-${uniqueId}"
+  },
+  "name": "organizations/${organizationID}/operations/${operationID}"
+}
+
+---
+
+GET https://apigee.googleapis.com/v1/organizations/${organizationID}/operations/${operationID}?alt=json
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1 (mockgcp)
 
