@@ -318,6 +318,15 @@ func (s *MockService) populateDefaultsForVersion(parent *versionParent, name *ve
 		if obj.DiskUsageBytes == 0 {
 			obj.DiskUsageBytes = 2978869
 		}
+		if obj.Scaling == nil {
+			obj.Scaling = &pb.Version_AutomaticScaling{
+				AutomaticScaling: &pb.AutomaticScaling{
+					StandardSchedulerSettings: &pb.StandardSchedulerSettings{
+						MaxInstances: 20,
+					},
+				},
+			}
+		}
 	}
 	obj.Threadsafe = true
 

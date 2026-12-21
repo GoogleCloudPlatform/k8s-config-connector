@@ -709,7 +709,7 @@ func TestNormalizeNodePool_Subnetwork(t *testing.T) {
 				},
 			}
 
-			if err := adapter.normalizeNodePool(ctx, pbNodePool); err != nil {
+			if err := adapter.normalizeNodePoolForDiff(ctx, pbNodePool); err != nil {
 				t.Fatalf("unexpected error normalizing: %v", err)
 			}
 
@@ -738,7 +738,7 @@ func TestNormalizeNodePool_Subnetwork(t *testing.T) {
 	}
 }
 
-func TestContainerNodePool_NormalizeNodePool_Autoscaling(t *testing.T) {
+func TestContainerNodePool_ApplyOutboundDefaults_Autoscaling(t *testing.T) {
 	ctx := context.Background()
 	adapter := &nodePoolAdapter{}
 
@@ -749,8 +749,8 @@ func TestContainerNodePool_NormalizeNodePool_Autoscaling(t *testing.T) {
 				MaxNodeCount: 5,
 			},
 		}
-		if err := adapter.normalizeNodePool(ctx, pbNodePool); err != nil {
-			t.Fatalf("unexpected error normalizing: %v", err)
+		if err := adapter.applyNodePoolOutboundDefaults(ctx, pbNodePool); err != nil {
+			t.Fatalf("unexpected error applying outbound defaults: %v", err)
 		}
 		if !pbNodePool.GetAutoscaling().GetEnabled() {
 			t.Errorf("expected Autoscaling.Enabled to be true, got false")
@@ -759,8 +759,8 @@ func TestContainerNodePool_NormalizeNodePool_Autoscaling(t *testing.T) {
 
 	t.Run("autoscaling nil is not touched", func(t *testing.T) {
 		pbNodePool := &pb.NodePool{}
-		if err := adapter.normalizeNodePool(ctx, pbNodePool); err != nil {
-			t.Fatalf("unexpected error normalizing: %v", err)
+		if err := adapter.applyNodePoolOutboundDefaults(ctx, pbNodePool); err != nil {
+			t.Fatalf("unexpected error applying outbound defaults: %v", err)
 		}
 		if pbNodePool.GetAutoscaling() != nil {
 			t.Errorf("expected Autoscaling to remain nil, got %v", pbNodePool.GetAutoscaling())
@@ -809,7 +809,8 @@ func TestContainerNodePool_Update_SwapDisabled(t *testing.T) {
 		ContainerNodePoolSpec_FromProto,
 		ContainerNodePoolSpec_ToProto,
 		nil,
-		true,
+		common.WithFineGrained(),
+		common.WithSortAllListFields(),
 	)
 	if err != nil {
 		t.Fatalf("unexpected error comparing specs: %v", err)
@@ -889,7 +890,8 @@ func TestContainerNodePool_Update_PrivateRegistryAccessDisabled(t *testing.T) {
 		ContainerNodePoolSpec_FromProto,
 		ContainerNodePoolSpec_ToProto,
 		nil,
-		true,
+		common.WithFineGrained(),
+		common.WithSortAllListFields(),
 	)
 	if err != nil {
 		t.Fatalf("unexpected error comparing specs: %v", err)
@@ -953,7 +955,8 @@ func TestContainerNodePool_Update_RemoveHandledPaths(t *testing.T) {
 		ContainerNodePoolSpec_FromProto,
 		ContainerNodePoolSpec_ToProto,
 		nil,
-		true,
+		common.WithFineGrained(),
+		common.WithSortAllListFields(),
 	)
 	if err != nil {
 		t.Fatalf("unexpected error comparing specs: %v", err)
@@ -1012,7 +1015,8 @@ func TestContainerNodePool_Update_Gvnic(t *testing.T) {
 		ContainerNodePoolSpec_FromProto,
 		ContainerNodePoolSpec_ToProto,
 		nil,
-		true,
+		common.WithFineGrained(),
+		common.WithSortAllListFields(),
 	)
 	if err != nil {
 		t.Fatalf("unexpected error comparing specs: %v", err)
@@ -1090,8 +1094,9 @@ func TestContainerNodePool_ResourceLabels_IgnoreGKEAutoLabels(t *testing.T) {
 			actual,
 			ContainerNodePoolSpec_FromProto,
 			ContainerNodePoolSpec_ToProto,
-			adapter.normalizeNodePool,
-			true,
+			adapter.normalizeNodePoolForDiff,
+			common.WithFineGrained(),
+			common.WithSortAllListFields(),
 		)
 		if err != nil {
 			t.Fatalf("unexpected error comparing specs: %v", err)
@@ -1127,8 +1132,9 @@ func TestContainerNodePool_ResourceLabels_IgnoreGKEAutoLabels(t *testing.T) {
 			actual,
 			ContainerNodePoolSpec_FromProto,
 			ContainerNodePoolSpec_ToProto,
-			adapter.normalizeNodePool,
-			true,
+			adapter.normalizeNodePoolForDiff,
+			common.WithFineGrained(),
+			common.WithSortAllListFields(),
 		)
 		if err != nil {
 			t.Fatalf("unexpected error comparing specs: %v", err)
@@ -1177,8 +1183,9 @@ func TestContainerNodePool_ResourceLabels_IgnoreGKEAutoLabels(t *testing.T) {
 			actual,
 			ContainerNodePoolSpec_FromProto,
 			ContainerNodePoolSpec_ToProto,
-			adapter.normalizeNodePool,
-			true,
+			adapter.normalizeNodePoolForDiff,
+			common.WithFineGrained(),
+			common.WithSortAllListFields(),
 		)
 		if err != nil {
 			t.Fatalf("unexpected error comparing specs: %v", err)
@@ -1209,8 +1216,9 @@ func TestContainerNodePool_ResourceLabels_IgnoreGKEAutoLabels(t *testing.T) {
 			actual,
 			ContainerNodePoolSpec_FromProto,
 			ContainerNodePoolSpec_ToProto,
-			adapter.normalizeNodePool,
-			true,
+			adapter.normalizeNodePoolForDiff,
+			common.WithFineGrained(),
+			common.WithSortAllListFields(),
 		)
 		if err != nil {
 			t.Fatalf("unexpected error comparing specs: %v", err)
@@ -1219,4 +1227,65 @@ func TestContainerNodePool_ResourceLabels_IgnoreGKEAutoLabels(t *testing.T) {
 			t.Fatalf("expected no diff when resourceLabels is omitted, got paths: %v", diffRes.FieldMask.GetPaths())
 		}
 	})
+}
+
+func TestContainerNodePool_Update_AutoscalingNormalize(t *testing.T) {
+	ctx := context.Background()
+
+	desiredKRM := &krm.ContainerNodePool{
+		Spec: krm.ContainerNodePoolSpec{
+			Autoscaling: &krm.NodePoolAutoscaling{
+				MinNodeCount: direct.PtrTo(int32(2)),
+				MaxNodeCount: direct.PtrTo(int32(5)),
+			},
+		},
+	}
+
+	actualProto := &pb.NodePool{
+		Autoscaling: &pb.NodePoolAutoscaling{
+			Enabled:      true,
+			MinNodeCount: 1,
+			MaxNodeCount: 5,
+		},
+	}
+
+	adapter := &nodePoolAdapter{
+		id: &krm.ContainerNodePoolIdentity{
+			Project:  "test-project",
+			Location: "us-central1-a",
+			Cluster:  "test-cluster",
+			NodePool: "test-pool",
+		},
+		desiredKRM: desiredKRM,
+		actual:     actualProto,
+	}
+
+	diffRes, err := common.CompareSpecifiedSpec(
+		ctx,
+		&desiredKRM.Spec,
+		actualProto,
+		ContainerNodePoolSpec_FromProto,
+		ContainerNodePoolSpec_ToProto,
+		adapter.normalizeNodePoolForDiff,
+		common.WithFineGrained(),
+		common.WithSortAllListFields(),
+	)
+	if err != nil {
+		t.Fatalf("unexpected error comparing specs: %v", err)
+	}
+	if !diffRes.HasPathWithPrefix("autoscaling") {
+		t.Fatalf("expected diff on autoscaling, got paths: %v", diffRes.FieldMask.GetPaths())
+	}
+
+	mergedDesired := diffRes.MergedDesired
+	if err := adapter.applyNodePoolOutboundDefaults(ctx, mergedDesired); err != nil {
+		t.Fatalf("unexpected error applying outbound defaults to mergedDesired: %v", err)
+	}
+	if !mergedDesired.GetAutoscaling().GetEnabled() {
+		t.Errorf("expected mergedDesired.Autoscaling.Enabled to be true after applyNodePoolOutboundDefaults, got false")
+	}
+	if mergedDesired.GetAutoscaling().GetMinNodeCount() != 2 || mergedDesired.GetAutoscaling().GetMaxNodeCount() != 5 {
+		t.Errorf("expected mergedDesired.Autoscaling min=2, max=5, got min=%d, max=%d",
+			mergedDesired.GetAutoscaling().GetMinNodeCount(), mergedDesired.GetAutoscaling().GetMaxNodeCount())
+	}
 }

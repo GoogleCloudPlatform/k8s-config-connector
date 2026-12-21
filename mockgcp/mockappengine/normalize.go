@@ -38,6 +38,10 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 	replacements.ReplacePath(".response.createTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".betaSettings.minor_version_id_ccfe", "1234567890123456789")
 	replacements.ReplacePath(".response.betaSettings.minor_version_id_ccfe", "1234567890123456789")
+	replacements.ReplacePath(".createdBy", "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com")
+	replacements.ReplacePath(".response.createdBy", "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com")
+	replacements.ReplacePath(".diskUsageBytes", "2978869")
+	replacements.ReplacePath(".response.diskUsageBytes", "2978869")
 }
 
 func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcpregistry.NormalizingVisitor) {
@@ -49,6 +53,9 @@ func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcp
 		if reImageDigest.MatchString(value) {
 			normalized := reImageDigest.ReplaceAllString(value, "@sha256:649188051906c9df7f87fb2ef04a21acbdb009c0877fa67b3132b83230411f6e")
 			replacements.ReplaceStringValue(value, normalized)
+		}
+		if strings.HasSuffix(path, ".sha1Sum") {
+			replacements.ReplacePath(path, "0000000000000000000000000000000000000000")
 		}
 	})
 }
