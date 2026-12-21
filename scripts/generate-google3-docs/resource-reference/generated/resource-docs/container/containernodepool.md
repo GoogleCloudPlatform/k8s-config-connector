@@ -2651,6 +2651,8 @@ observedState:
     - effect: string
       key: string
       value: string
+  status: string
+  statusMessage: string
   version: string
 operation: string
 ```
@@ -2800,6 +2802,20 @@ operation: string
         <td>
             <p><code class="apitype">string</code></p>
             <p>Value for taint.</p>
+        </td>
+    </tr>
+    <tr>
+        <td><code>observedState.status</code></td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>The status of the nodes in this pool instance.</p>
+        </td>
+    </tr>
+    <tr>
+        <td><code>observedState.statusMessage</code></td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Additional information about the current status of this node pool instance, if available.</p>
         </td>
     </tr>
     <tr>

@@ -4,7 +4,7 @@
 - **Resource Name:** `nodepool-sample-${uniqueId}`
 - **Source Log:** `_http.log` (18 total HTTP entries, 9 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:d9a331d5fa408c54`
+- **Integrity Hash:** `sha256:4de6f27685973d6d`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 

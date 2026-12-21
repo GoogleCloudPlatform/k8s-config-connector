@@ -336,6 +336,18 @@ var schemaNodePool = map[string]*schema.Schema{
 		Description: `The Kubernetes version for the nodes in this pool. Note that if this field and auto_upgrade are both specified, they will fight each other for what the node version should be, so setting both is highly discouraged. While a fuzzy version can be specified, it's recommended that you specify explicit versions as Terraform will see spurious diffs when fuzzy versions are used. See the google_container_engine_versions data source's version_prefix field to approximate fuzzy versions in a Terraform-compatible way.`,
 	},
 
+	"status": {
+		Type:        schema.TypeString,
+		Computed:    true,
+		Description: `The status of the nodes in this pool instance.`,
+	},
+
+	"status_message": {
+		Type:        schema.TypeString,
+		Computed:    true,
+		Description: `Additional information about the current status of this node pool instance, if available.`,
+	},
+
 	"network_config": {
 		Type:        schema.TypeList,
 		Optional:    true,
@@ -1221,6 +1233,8 @@ func flattenNodePool(d *schema.ResourceData, config *transport_tpg.Config, np *c
 		"instance_group_urls":         igmUrls,
 		"managed_instance_group_urls": managedIgmUrls,
 		"version":                     np.Version,
+		"status":                      np.Status,
+		"status_message":              np.StatusMessage,
 		"network_config":              flattenNodeNetworkConfig(np.NetworkConfig, d, prefix),
 		"queued_provisioning":         flattenNodePoolQueuedProvisioning(np.QueuedProvisioning),
 		"maintenance_policy":          flattenNodePoolMaintenancePolicy(np.MaintenancePolicy),

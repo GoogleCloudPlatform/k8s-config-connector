@@ -438,6 +438,16 @@ type NodepoolObservedStateStatus struct {
 	// +optional
 	NodeConfig *NodePoolNodeConfigObservedState `json:"nodeConfig,omitempty"`
 
+	/* The status of the nodes in this pool instance. */
+	// +optional
+	// +kcc:proto:field=google.container.v1.NodePool.status
+	Status *string `json:"status,omitempty"`
+
+	/* Additional information about the current status of this node pool instance, if available. */
+	// +optional
+	// +kcc:proto:field=google.container.v1.NodePool.status_message
+	StatusMessage *string `json:"statusMessage,omitempty"`
+
 	Version *string `json:"version,omitempty"`
 }
 

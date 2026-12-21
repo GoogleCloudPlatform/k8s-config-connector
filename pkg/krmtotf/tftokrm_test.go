@@ -2551,6 +2551,52 @@ func TestResolveSpecAndStatusContainingObservedState(t *testing.T) {
 			},
 		},
 		{
+			name:       "ContainerNodePool routes status and status_message to observedState while other computed fields stay under status",
+			rc:         &corekccv1alpha1.ResourceConfig{Name: "google_container_node_pool"},
+			kind:       "ContainerNodePool",
+			apiVersion: "container.cnrm.cloud.google.com/v1beta1",
+			prevSpec: map[string]interface{}{
+				"cluster": "test-cluster",
+			},
+			prevStatus: map[string]interface{}{},
+			tfResource: &tfschema.Resource{
+				Schema: map[string]*tfschema.Schema{
+					"cluster": {
+						Type:     tfschema.TypeString,
+						Required: true,
+					},
+					"status": {
+						Type:     tfschema.TypeString,
+						Computed: true,
+					},
+					"status_message": {
+						Type:     tfschema.TypeString,
+						Computed: true,
+					},
+					"operation": {
+						Type:     tfschema.TypeString,
+						Computed: true,
+					},
+				},
+			},
+			tfAttributes: map[string]string{
+				"cluster":        "test-cluster",
+				"status":         "RUNNING",
+				"status_message": "Node pool is running",
+				"operation":      "operation-12345",
+			},
+			expectedSpec: map[string]interface{}{
+				"cluster": "test-cluster",
+			},
+			expectedStatus: map[string]interface{}{
+				"operation": "operation-12345",
+				"observedState": map[string]interface{}{
+					"status":        "RUNNING",
+					"statusMessage": "Node pool is running",
+				},
+			},
+		},
+		{
 			name: "panic with observed reference fields",
 			rc: &corekccv1alpha1.ResourceConfig{
 				ObservedFields: &[]string{
