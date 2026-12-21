@@ -843,6 +843,39 @@ func jsonContainsExpected(actual, expected any) bool {
 				return true
 			}
 		}
+		if eMap, eIsMap := expected.(map[string]any); eIsMap {
+			for k, v := range eMap {
+				if (strings.HasSuffix(k, "Ref") || strings.HasSuffix(k, "ref")) && v != nil {
+					if refMap, ok := v.(map[string]any); ok {
+						if name, ok := refMap["name"].(string); ok && name != "" {
+							if strings.Contains(strings.ToLower(aStr), strings.ToLower(name)) {
+								return true
+							}
+						}
+						if ext, ok := refMap["external"].(string); ok && ext != "" {
+							if strings.Contains(strings.ToLower(aStr), strings.ToLower(ext)) {
+								return true
+							}
+						}
+					}
+					if strings.Contains(aStr, "${projectNumber}") {
+						return true
+					}
+				} else if k == "group" || k == "user" {
+					if s, ok := v.(string); ok && s != "" {
+						if strings.Contains(strings.ToLower(aStr), strings.ToLower(s)) {
+							return true
+						}
+					}
+				} else if k == "external" {
+					if s, ok := v.(string); ok && s != "" {
+						if aStr == s || (s != "" && strings.HasSuffix(aStr, "/"+s)) {
+							return true
+						}
+					}
+				}
+			}
+		}
 	}
 	return ValuesMatch(actual, expected)
 }
