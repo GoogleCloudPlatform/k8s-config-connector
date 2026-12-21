@@ -1,0 +1,1 @@
+certificatemanager.cnrm.cloud.google.com/v1beta1, Kind=CertificateManagerCertificateIssuanceConfig
