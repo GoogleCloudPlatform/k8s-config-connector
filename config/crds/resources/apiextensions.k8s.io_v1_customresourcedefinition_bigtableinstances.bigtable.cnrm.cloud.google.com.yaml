@@ -141,6 +141,11 @@ spec:
                           description: The namespace of a KMSCryptoKey resource.
                           type: string
                       type: object
+                    nodeScalingFactor:
+                      description: The node scaling factor of this cluster. One of
+                        "NodeScalingFactor1X" or "NodeScalingFactor2X". Defaults to
+                        "NodeScalingFactor1X".
+                      type: string
                     numNodes:
                       description: The number of nodes in the cluster. If no value
                         is set, Cloud Bigtable automatically allocates nodes based

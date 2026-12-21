@@ -99,6 +99,13 @@ func ResourceBigtableInstance() *schema.Resource {
 							Computed:    true,
 							Description: `Describes the Cloud KMS encryption key that will be used to protect the destination Bigtable cluster. The requirements for this key are: 1) The Cloud Bigtable service account associated with the project that contains this cluster must be granted the cloudkms.cryptoKeyEncrypterDecrypter role on the CMEK key. 2) Only regional keys can be used and the region of the CMEK key must match the region of the cluster. 3) All clusters within an instance must use the same CMEK key. Values are of the form projects/{project}/locations/{location}/keyRings/{keyring}/cryptoKeys/{key}`,
 						},
+						"node_scaling_factor": {
+							Type:         schema.TypeString,
+							Optional:     true,
+							Computed:     true,
+							ValidateFunc: validation.StringInSlice([]string{"NodeScalingFactor1X", "NodeScalingFactor2X"}, false),
+							Description:  `The node scaling factor of this cluster. One of "NodeScalingFactor1X" or "NodeScalingFactor2X". Defaults to "NodeScalingFactor1X".`,
+						},
 						"autoscaling_config": {
 							Type:        schema.TypeList,
 							Optional:    true,
@@ -460,12 +467,21 @@ func flattenBigtableCluster(c *bigtable.ClusterInfo) map[string]interface{} {
 		storageType = "HDD"
 	}
 
+	var nodeScalingFactor string
+	switch c.NodeScalingFactor {
+	case bigtable.NodeScalingFactor1X:
+		nodeScalingFactor = "NodeScalingFactor1X"
+	case bigtable.NodeScalingFactor2X:
+		nodeScalingFactor = "NodeScalingFactor2X"
+	}
+
 	cluster := map[string]interface{}{
-		"zone":         c.Zone,
-		"num_nodes":    c.ServeNodes,
-		"cluster_id":   c.Name,
-		"storage_type": storageType,
-		"kms_key_name": c.KMSKeyName,
+		"zone":                c.Zone,
+		"num_nodes":           c.ServeNodes,
+		"cluster_id":          c.Name,
+		"storage_type":        storageType,
+		"kms_key_name":        c.KMSKeyName,
+		"node_scaling_factor": nodeScalingFactor,
 	}
 	if c.AutoscalingConfig != nil {
 		cluster["autoscaling_config"] = make([]map[string]interface{}, 1)
@@ -548,13 +564,24 @@ func expandBigtableClusters(clusters []interface{}, instanceID string, config *t
 			storageType = bigtable.HDD
 		}
 
+		var nodeScalingFactor bigtable.NodeScalingFactor
+		if nsf, ok := cluster["node_scaling_factor"].(string); ok && nsf != "" {
+			switch nsf {
+			case "NodeScalingFactor1X":
+				nodeScalingFactor = bigtable.NodeScalingFactor1X
+			case "NodeScalingFactor2X":
+				nodeScalingFactor = bigtable.NodeScalingFactor2X
+			}
+		}
+
 		cluster_config := bigtable.ClusterConfig{
-			InstanceID:  instanceID,
-			Zone:        zone,
-			ClusterID:   cluster["cluster_id"].(string),
-			NumNodes:    int32(cluster["num_nodes"].(int)),
-			StorageType: storageType,
-			KMSKeyName:  cluster["kms_key_name"].(string),
+			InstanceID:        instanceID,
+			Zone:              zone,
+			ClusterID:         cluster["cluster_id"].(string),
+			NumNodes:          int32(cluster["num_nodes"].(int)),
+			StorageType:       storageType,
+			KMSKeyName:        cluster["kms_key_name"].(string),
+			NodeScalingFactor: nodeScalingFactor,
 		}
 		autoscaling_configs := cluster["autoscaling_config"].([]interface{})
 		if len(autoscaling_configs) > 0 {
@@ -711,6 +738,14 @@ func resourceBigtableInstanceClusterReorderTypeList(_ context.Context, diff *sch
 		oKey, nKey := diff.GetChange(fmt.Sprintf("cluster.%d.kms_key_name", i))
 		if oKey != nKey {
 			err := diff.ForceNew(fmt.Sprintf("cluster.%d.kms_key_name", i))
+			if err != nil {
+				return fmt.Errorf("Error setting cluster diff: %s", err)
+			}
+		}
+
+		oNSF, nNSF := diff.GetChange(fmt.Sprintf("cluster.%d.node_scaling_factor", i))
+		if oNSF.(string) != "" && nNSF.(string) != "" && oNSF != nNSF {
+			err := diff.ForceNew(fmt.Sprintf("cluster.%d.node_scaling_factor", i))
 			if err != nil {
 				return fmt.Errorf("Error setting cluster diff: %s", err)
 			}
