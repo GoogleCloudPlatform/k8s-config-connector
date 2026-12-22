@@ -30,7 +30,10 @@ var (
 	_ identity.Resource   = &DataprocAutoscalingPolicy{}
 )
 
-var DataprocAutoscalingPolicyIdentityFormat = gcpurls.Template[DataprocAutoscalingPolicyIdentity]("dataproc.googleapis.com", "projects/{project}/regions/{region}/autoscalingPolicies/{autoscalingpolicy}")
+var (
+	DataprocAutoscalingPolicyIdentityFormat          = gcpurls.Template[DataprocAutoscalingPolicyIdentity]("dataproc.googleapis.com", "projects/{project}/regions/{region}/autoscalingPolicies/{autoscalingpolicy}")
+	DataprocAutoscalingPolicyIdentityLocationsFormat = gcpurls.Template[DataprocAutoscalingPolicyIdentity]("dataproc.googleapis.com", "projects/{project}/locations/{region}/autoscalingPolicies/{autoscalingpolicy}")
+)
 
 // DataprocAutoscalingPolicyIdentity is the identity of a GCP DataprocAutoscalingPolicy resource.
 // +k8s:deepcopy-gen=false
@@ -50,15 +53,19 @@ func (i *DataprocAutoscalingPolicyIdentity) ParentString() string {
 
 func (i *DataprocAutoscalingPolicyIdentity) FromExternal(ref string) error {
 	parsed, match, err := DataprocAutoscalingPolicyIdentityFormat.Parse(ref)
+	if err == nil && match {
+		*i = *parsed
+		return nil
+	}
+	parsedLoc, matchLoc, errLoc := DataprocAutoscalingPolicyIdentityLocationsFormat.Parse(ref)
+	if errLoc == nil && matchLoc {
+		*i = *parsedLoc
+		return nil
+	}
 	if err != nil {
 		return fmt.Errorf("format of DataprocAutoscalingPolicy external=%q was not known (use %s): %w", ref, DataprocAutoscalingPolicyIdentityFormat.CanonicalForm(), err)
 	}
-	if !match {
-		return fmt.Errorf("format of DataprocAutoscalingPolicy external=%q was not known (use %s)", ref, DataprocAutoscalingPolicyIdentityFormat.CanonicalForm())
-	}
-
-	*i = *parsed
-	return nil
+	return fmt.Errorf("format of DataprocAutoscalingPolicy external=%q was not known (use %s)", ref, DataprocAutoscalingPolicyIdentityFormat.CanonicalForm())
 }
 
 func (i *DataprocAutoscalingPolicyIdentity) Host() string {

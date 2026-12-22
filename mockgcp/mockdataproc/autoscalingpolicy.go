@@ -70,6 +70,17 @@ func (s *autoscalingPolicyServiceServer) GetAutoscalingPolicy(ctx context.Contex
 
 	obj := &pb.AutoscalingPolicy{}
 	if err := s.storage.Get(ctx, fqn, obj); err != nil {
+		if status.Code(err) == codes.NotFound {
+			altName := *name
+			if altName.LocationType == "locations" {
+				altName.LocationType = "regions"
+			} else {
+				altName.LocationType = "locations"
+			}
+			if err2 := s.storage.Get(ctx, altName.String(), obj); err2 == nil {
+				return obj, nil
+			}
+		}
 		return nil, err
 	}
 
@@ -86,6 +97,17 @@ func (s *autoscalingPolicyServiceServer) DeleteAutoscalingPolicy(ctx context.Con
 
 	obj := &pb.AutoscalingPolicy{}
 	if err := s.storage.Delete(ctx, fqn, obj); err != nil {
+		if status.Code(err) == codes.NotFound {
+			altName := *name
+			if altName.LocationType == "locations" {
+				altName.LocationType = "regions"
+			} else {
+				altName.LocationType = "locations"
+			}
+			if err2 := s.storage.Delete(ctx, altName.String(), obj); err2 == nil {
+				return nil, nil
+			}
+		}
 		return nil, err
 	}
 
@@ -106,6 +128,17 @@ func (s *autoscalingPolicyServiceServer) UpdateAutoscalingPolicy(ctx context.Con
 
 	obj := req.Policy
 	if err := s.storage.Update(ctx, fqn, obj); err != nil {
+		if status.Code(err) == codes.NotFound {
+			altName := *name
+			if altName.LocationType == "locations" {
+				altName.LocationType = "regions"
+			} else {
+				altName.LocationType = "locations"
+			}
+			if err2 := s.storage.Update(ctx, altName.String(), obj); err2 == nil {
+				return obj, nil
+			}
+		}
 		return nil, err
 	}
 	return obj, nil

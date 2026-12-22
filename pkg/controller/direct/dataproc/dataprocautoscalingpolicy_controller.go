@@ -26,7 +26,6 @@ import (
 
 	dataproc "cloud.google.com/go/dataproc/v2/apiv1"
 	pb "cloud.google.com/go/dataproc/v2/apiv1/dataprocpb"
-	"google.golang.org/protobuf/proto"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/klog/v2"
@@ -38,7 +37,6 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/common"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/directbase"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/registry"
-	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/mappers"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/structuredreporting"
 )
 
@@ -154,18 +152,15 @@ func (a *dataprocAutoscalingPolicyAdapter) Create(ctx context.Context, createOp 
 func (a *dataprocAutoscalingPolicyAdapter) Update(ctx context.Context, updateOp *directbase.UpdateOperation) error {
 	log := klog.FromContext(ctx)
 	log.V(2).Info("updating dataproc autoscalingpolicy", "name", a.id)
-	mapCtx := &direct.MapContext{}
 
-	desired := a.desired.DeepCopy()
-	policy := DataprocAutoscalingPolicySpec_v1beta1_ToProto(mapCtx, &desired.Spec)
-	if mapCtx.Err() != nil {
-		return mapCtx.Err()
-	}
-
-	policy.Id = a.id.AutoscalingPolicy
-	policy.Name = a.id.String()
-
-	diffs, err := compareDataprocAutoscalingPolicy(ctx, a.actual, policy)
+	diffs, _, err := common.CompareBrownfieldSpec(
+		ctx,
+		&a.desired.Spec,
+		a.actual,
+		DataprocAutoscalingPolicySpec_v1beta1_FromProto,
+		DataprocAutoscalingPolicySpec_v1beta1_ToProto,
+		nil,
+	)
 	if err != nil {
 		return err
 	}
@@ -174,6 +169,16 @@ func (a *dataprocAutoscalingPolicyAdapter) Update(ctx context.Context, updateOp 
 	if diffs.HasDiff() {
 		diffs.Object = updateOp.GetUnstructured()
 		structuredreporting.ReportDiff(ctx, diffs)
+
+		mapCtx := &direct.MapContext{}
+		desired := a.desired.DeepCopy()
+		policy := DataprocAutoscalingPolicySpec_v1beta1_ToProto(mapCtx, &desired.Spec)
+		if mapCtx.Err() != nil {
+			return mapCtx.Err()
+		}
+
+		policy.Id = a.id.AutoscalingPolicy
+		policy.Name = a.id.String()
 
 		req := &pb.UpdateAutoscalingPolicyRequest{
 			Policy: policy,
@@ -196,16 +201,19 @@ func (a *dataprocAutoscalingPolicyAdapter) updateStatus(ctx context.Context, op 
 }
 
 func compareDataprocAutoscalingPolicy(ctx context.Context, actual, desired *pb.AutoscalingPolicy) (*structuredreporting.Diff, error) {
-	maskedActual, err := mappers.OnlySpecFields(actual, DataprocAutoscalingPolicySpec_v1beta1_FromProto, DataprocAutoscalingPolicySpec_v1beta1_ToProto)
-	if err != nil {
-		return nil, err
+	mapCtx := &direct.MapContext{}
+	desiredKRM := DataprocAutoscalingPolicySpec_v1beta1_FromProto(mapCtx, desired)
+	if mapCtx.Err() != nil {
+		return nil, mapCtx.Err()
 	}
-	maskedActual.Id = desired.Id
-	maskedActual.Name = desired.Name
-
-	clonedDesired := proto.Clone(desired).(*pb.AutoscalingPolicy)
-
-	diffs, _, err := common.DiffForTopLevelFields(ctx, clonedDesired.ProtoReflect(), maskedActual.ProtoReflect())
+	diffs, _, err := common.CompareBrownfieldSpec(
+		ctx,
+		desiredKRM,
+		actual,
+		DataprocAutoscalingPolicySpec_v1beta1_FromProto,
+		DataprocAutoscalingPolicySpec_v1beta1_ToProto,
+		nil,
+	)
 	if err != nil {
 		return nil, err
 	}

@@ -176,6 +176,57 @@ func TestCompareDataprocAutoscalingPolicy(t *testing.T) {
 			},
 			wantDiff: true,
 		},
+		{
+			name: "actual has server defaults unset in desired (cooldown_period, min_instances, weight)",
+			actual: &pb.AutoscalingPolicy{
+				Id:   "test-policy",
+				Name: "projects/test-project/regions/us-central1/autoscalingPolicies/test-policy",
+				Algorithm: &pb.AutoscalingPolicy_BasicAlgorithm{
+					BasicAlgorithm: &pb.BasicAutoscalingAlgorithm{
+						CooldownPeriod: &durationpb.Duration{Seconds: 120},
+						Config: &pb.BasicAutoscalingAlgorithm_YarnConfig{
+							YarnConfig: &pb.BasicYarnAutoscalingConfig{
+								GracefulDecommissionTimeout: &durationpb.Duration{Seconds: 120},
+								ScaleDownFactor:             0.5,
+								ScaleUpFactor:               0.4,
+							},
+						},
+					},
+				},
+				WorkerConfig: &pb.InstanceGroupAutoscalingPolicyConfig{
+					MinInstances: 2,
+					MaxInstances: 2,
+					Weight:       1,
+				},
+				SecondaryWorkerConfig: &pb.InstanceGroupAutoscalingPolicyConfig{
+					MinInstances: 0,
+					MaxInstances: 3,
+					Weight:       1,
+				},
+			},
+			desired: &pb.AutoscalingPolicy{
+				Id:   "test-policy",
+				Name: "projects/test-project/regions/us-central1/autoscalingPolicies/test-policy",
+				Algorithm: &pb.AutoscalingPolicy_BasicAlgorithm{
+					BasicAlgorithm: &pb.BasicAutoscalingAlgorithm{
+						Config: &pb.BasicAutoscalingAlgorithm_YarnConfig{
+							YarnConfig: &pb.BasicYarnAutoscalingConfig{
+								GracefulDecommissionTimeout: &durationpb.Duration{Seconds: 120},
+								ScaleDownFactor:             0.5,
+								ScaleUpFactor:               0.4,
+							},
+						},
+					},
+				},
+				WorkerConfig: &pb.InstanceGroupAutoscalingPolicyConfig{
+					MaxInstances: 2,
+				},
+				SecondaryWorkerConfig: &pb.InstanceGroupAutoscalingPolicyConfig{
+					MaxInstances: 3,
+				},
+			},
+			wantDiff: false,
+		},
 	}
 
 	for _, tc := range tests {

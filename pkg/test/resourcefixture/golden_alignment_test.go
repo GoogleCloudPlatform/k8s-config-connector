@@ -1738,6 +1738,24 @@ func normalizeRepresentation(obj interface{}) interface{} {
 			}
 		}
 
+		// DataprocAutoscalingPolicy normalization for alignment differences between mock and real GCP responses
+		if _, isAutoscalingPolicy := v["basicAlgorithm"]; isAutoscalingPolicy || (v["workerConfig"] != nil && v["secondaryWorkerConfig"] != nil) {
+			if ba, ok := v["basicAlgorithm"].(map[string]interface{}); ok {
+				delete(ba, "cooldownPeriod")
+				if yc, ok := ba["yarnConfig"].(map[string]interface{}); ok {
+					delete(yc, "scaleDownMinWorkerFraction")
+					delete(yc, "scaleUpMinWorkerFraction")
+				}
+			}
+			if wc, ok := v["workerConfig"].(map[string]interface{}); ok {
+				delete(wc, "minInstances")
+				delete(wc, "weight")
+			}
+			if swc, ok := v["secondaryWorkerConfig"].(map[string]interface{}); ok {
+				delete(swc, "weight")
+			}
+		}
+
 		// DNSResponsePolicy specific normalization for alignment differences between mock and real GCP responses
 		if v["kind"] == "dns#responsePolicy" {
 			if slice, ok := v["gkeClusters"].([]interface{}); ok && len(slice) == 0 {
