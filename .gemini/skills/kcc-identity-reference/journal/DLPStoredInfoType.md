@@ -1,0 +1,5 @@
+When implementing DLPStoredInfoType identity and references:
+1. `DLPStoredInfoType` supports service-generated resource IDs when `spec.resourceID` is omitted. Falling back to `GetName()` (standard `refs.GetResourceID`) would cause a mismatch against `status.externalRef` upon creation. Therefore, `DLPStoredInfoTypeIdentity` implements `identity.ServerGeneratedIdentity` with `HasIdentitySpecified()`.
+2. In `dev/tools/controllerbuilder/pkg/codegen/identity_krm_ast.go`, added detection of `service-generated` in field comments in addition to `server-generated`, enabling `generate-identity` to generate `ServerGeneratedIdentity` automatically.
+3. Overrode `getIdentityFromDLPStoredInfoTypeSpec` in `dlpstoredinfotype_identity.go` to handle `spec.projectRef` and `spec.organizationRef` (converting `apis/refs.OrganizationRef` to `apis/refs/v1beta1.OrganizationRef` and normalizing external numeric IDs with `organizations/` prefix), with fallback to `cnrm.cloud.google.com/organization-id` annotation and `refs.ResolveProjectID`.
+4. Resolved the `identity-server-generated-id` entry for `DLPStoredInfoType` in `apis/dlp/judgement_queue.yaml`.
