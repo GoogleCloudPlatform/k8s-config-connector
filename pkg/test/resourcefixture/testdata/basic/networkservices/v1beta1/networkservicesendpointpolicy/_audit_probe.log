@@ -1,0 +1,179 @@
+GET https://networksecurity.googleapis.com/v1beta1/projects/${projectId}/locations/global/authorizationPolicies/networksecurityauthorizationpolicy-${uniqueId}?alt=json
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "action": "ALLOW",
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "description": "Test Authorization Policy",
+  "labels": {
+    "cnrm-test": "true",
+    "key-one": "value-one",
+    "managed-by-cnrm": "true"
+  },
+  "name": "projects/${projectId}/locations/global/authorizationPolicies/networksecurityauthorizationpolicy-${uniqueId}",
+  "rules": [
+    {
+      "destinations": [
+        {
+          "hosts": [
+            "demo-service"
+          ],
+          "methods": [
+            "POST"
+          ],
+          "ports": [
+            8080
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "ipBlocks": [
+            "1.2.3.4"
+          ],
+          "principals": [
+            "*"
+          ]
+        }
+      ]
+    },
+    {
+      "destinations": [
+        {
+          "hosts": [
+            "test-service"
+          ],
+          "methods": [
+            "GET"
+          ],
+          "ports": [
+            8081
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "ipBlocks": [
+            "1.2.3.5"
+          ],
+          "principals": [
+            "foo"
+          ]
+        }
+      ]
+    }
+  ],
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+GET https://networksecurity.googleapis.com/v1beta1/projects/${projectId}/locations/global/serverTlsPolicies/networksecurityservertlspolicy-${uniqueId}?alt=json
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "allowOpen": true,
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "description": "Test global server TLS policy",
+  "labels": {
+    "cnrm-test": "true",
+    "key-one": "value-one",
+    "managed-by-cnrm": "true"
+  },
+  "mtlsPolicy": {
+    "clientValidationCa": [
+      {
+        "certificateProviderInstance": {
+          "pluginInstance": "google_cloud_private_spiffe"
+        }
+      }
+    ]
+  },
+  "name": "projects/${projectId}/locations/global/serverTlsPolicies/networksecurityservertlspolicy-${uniqueId}",
+  "serverCertificate": {
+    "certificateProviderInstance": {
+      "pluginInstance": "google_cloud_private_spiffe"
+    }
+  },
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+GET https://networksecurity.googleapis.com/v1beta1/projects/${projectId}/locations/global/clientTlsPolicies/networksecurityclienttlspolicy-${uniqueId}?alt=json
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "clientCertificate": {
+    "certificateProviderInstance": {
+      "pluginInstance": "google_cloud_private_spiffe"
+    }
+  },
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "description": "Test global client TLS policy",
+  "labels": {
+    "cnrm-test": "true",
+    "key-one": "value-one",
+    "managed-by-cnrm": "true"
+  },
+  "name": "projects/${projectId}/locations/global/clientTlsPolicies/networksecurityclienttlspolicy-${uniqueId}",
+  "serverValidationCa": [
+    {
+      "certificateProviderInstance": {
+        "pluginInstance": "google_cloud_private_spiffe"
+      }
+    }
+  ],
+  "sni": "example.com",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+GET https://networkservices.googleapis.com/v1beta1/projects/${projectId}/locations/global/endpointPolicies/networkservicesendpointpolicy-${uniqueId}?alt=json
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "authorizationPolicy": "projects/${projectId}/locations/global/authorizationPolicies/networksecurityauthorizationpolicy-${uniqueId}",
+  "clientTlsPolicy": "projects/${projectId}/locations/global/clientTlsPolicies/networksecurityclienttlspolicy-${uniqueId}",
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "description": "A sample endpoint policy",
+  "endpointMatcher": {
+    "metadataLabelMatcher": {
+      "metadataLabelMatchCriteria": "MATCH_ANY",
+      "metadataLabels": [
+        {
+          "labelName": "filter-update",
+          "labelValue": "false"
+        }
+      ]
+    }
+  },
+  "labels": {
+    "cnrm-test": "true",
+    "key-one": "value-one",
+    "managed-by-cnrm": "true"
+  },
+  "name": "projects/${projectId}/locations/global/endpointPolicies/networkservicesendpointpolicy-${uniqueId}",
+  "serverTlsPolicy": "projects/${projectId}/locations/global/serverTlsPolicies/networksecurityservertlspolicy-${uniqueId}",
+  "trafficPortSelector": {
+    "ports": [
+      "6767",
+      "5050"
+    ]
+  },
+  "type": "SIDECAR_PROXY",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
