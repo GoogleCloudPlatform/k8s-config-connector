@@ -146,6 +146,33 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 			if obj["IPAddress"] != nil {
 				obj["IPAddress"] = "8.8.8.8"
 			}
+			if obj["ipAddress"] != nil {
+				obj["ipAddress"] = "8.8.8.8"
+			}
+			if obj["stateDetails"] != nil {
+				obj["stateDetails"] = "[2024-04-01T12:34:56.123456Z]: Connected."
+			}
+			if obj["name"] == "default" || obj["name"] == "${networkID}" {
+				delete(obj, "peerings")
+			}
+			if peerings, ok := obj["peerings"].([]any); ok {
+				for _, p := range peerings {
+					if pMap, ok := p.(map[string]any); ok {
+						if pMap["stateDetails"] != nil {
+							pMap["stateDetails"] = "[2024-04-01T12:34:56.123456Z]: Connected."
+						}
+					}
+				}
+			}
+			if vpnInterfaces, ok := obj["vpnInterfaces"].([]any); ok {
+				for _, vi := range vpnInterfaces {
+					if viMap, ok := vi.(map[string]any); ok {
+						if viMap["ipAddress"] != nil {
+							viMap["ipAddress"] = "8.8.8.8"
+						}
+					}
+				}
+			}
 		}
 
 		// Clean top-level
