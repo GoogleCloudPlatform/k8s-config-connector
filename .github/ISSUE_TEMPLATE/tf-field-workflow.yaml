@@ -15,14 +15,14 @@
 name: 'New Field Workflow (TF / DCL / Direct)'
 description: 'Add missing GCP API field(s) to an existing KCC resource (Terraform-, DCL-, or Direct-default) via the kcc-tf-field grouped issue graph'
 title: 'ai:feat: Add field <field_path> to <Kind>'
-labels: ['enhancement', 'workflow/tf-field', 'overseer/triage']
+labels: ['enhancement', 'workflow/tf-field']
 body:
 - type: 'markdown'
   attributes:
     value: |
       Use this template to request missing GCP API field(s) on an **existing KCC resource** (whether its default controller in `pkg/controller/resourceconfig/static_config.go` is **Terraform**, **DCL**, or **Direct**).
 
-      This issue first goes through automated triage (`tf-field-triage`), which checks that the Kind exists, that the field is valid and non-breaking, that the resource is not deprecated, and whether it manages critical data or infrastructure. If ready, triage starts the [kcc-tf-field](https://github.com/GoogleCloudPlatform/k8s-config-connector/blob/master/.agents/graphs/kcc-tf-field.yaml) grouped issue graph (implementation, real-GCP recording with audit probing, MockGCP alignment, non-alpha upgrade backward-compatibility verification, and deterministic assessment all run in **one single PR**).
+      Once a maintainer adds the `overseer/triage` label, this issue goes through automated triage (`tf-field-triage`), which checks that the Kind exists, that the field is valid and non-breaking, that the resource is not deprecated, and whether it manages critical data or infrastructure. If ready, triage starts the [kcc-tf-field](https://github.com/GoogleCloudPlatform/k8s-config-connector/blob/master/.agents/graphs/kcc-tf-field.yaml) grouped issue graph (implementation, real-GCP recording with audit probing, MockGCP alignment, non-alpha upgrade backward-compatibility verification, and deterministic assessment all run in **one single PR**).
 
       - For brand-new resources, use the **Greenfield Resource Workflow** template.
       - One Kind per issue. Do not paste implementation plans or unrelated context.
