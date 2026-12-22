@@ -19,10 +19,13 @@ This journal documents the specific details and learnings from creating and regi
    - `.name` and `.parent` represent GCP resource identities, so they are marked via `f.Unimplemented_Identity(".name")` and `f.Unimplemented_Identity(".parent")` respectively.
    - `.scopes`, `.create_time`, and `.update_time` are not yet fully mapped or triaged, so they are marked via `f.Unimplemented_NotYetTriaged(...)`.
    - `.etag` is marked via `f.Unimplemented_Etag()`.
+   - Added an explicit field comparison and mapping documentation table matching skill conventions.
+   - Named fuzzer constructor canonically as `accessContextManagerAccessPolicyFuzzer()`.
 
 3. **Global Package Initialization Registration**
    - Registered the `accesscontextmanager` package in `pkg/controller/direct/register/register.go` to ensure its fuzzer runs in the generic fuzz tests.
 
 ## Validation & Verification
 - Validated via central fuzzing engine.
-- Running `go test -count=1 -v ./pkg/fuzztesting/fuzztests/` successfully passes. No resource-specific test file was created, keeping aligned with KCC testing patterns.
+- Running `go test -count=1 -v ./pkg/fuzztesting/fuzztests/ -run TestFocusedMappers` with `FOCUS=AccessContextManagerAccessPolicy` successfully passes.
+- Running the full fuzz test suite confirms zero regressions across packages. No resource-specific test file was created, keeping aligned with KCC testing patterns.
