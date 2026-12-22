@@ -4,7 +4,7 @@
 - **Resource Name:** `computevpngateway-${uniqueId}`
 - **Source Log:** `_http.log` (7 total HTTP entries, 1 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:990afdb9026cd652`
+- **Integrity Hash:** `sha256:06b4ab71b463f783`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
