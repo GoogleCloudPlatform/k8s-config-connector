@@ -1,103 +1,5 @@
 # Phase: CREATE
-GET https://cloudresourcemanager.googleapis.com/v1/projects/project-${uniqueId}?alt=json&prettyPrint=false
-User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
-
-403 Forbidden
-Content-Type: application/json; charset=UTF-8
-Server: ESF
-Vary: Origin
-Vary: X-Origin
-Vary: Referer
-X-Content-Type-Options: nosniff
-X-Frame-Options: SAMEORIGIN
-X-Xss-Protection: 0
-
-{
-  "error": {
-    "code": 403,
-    "message": "The caller does not have permission",
-    "status": "PERMISSION_DENIED"
-  }
-}
-
----
-
-POST https://cloudresourcemanager.googleapis.com/v1/projects?alt=json&prettyPrint=false
-Content-Type: application/json
-User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
-
-{
-  "labels": {
-    "cnrm-test": "true",
-    "managed-by-cnrm": "true"
-  },
-  "name": "project-${uniqueId}",
-  "parent": {
-    "id": "${organizationID}",
-    "type": "organization"
-  },
-  "projectId": "project-${uniqueId}"
-}
-
-200 OK
-Content-Type: application/json; charset=UTF-8
-Server: ESF
-Vary: Origin
-Vary: X-Origin
-Vary: Referer
-X-Content-Type-Options: nosniff
-X-Frame-Options: SAMEORIGIN
-X-Xss-Protection: 0
-
-{
-  "name": "operations/${operationID}"
-}
-
----
-
-GET https://cloudresourcemanager.googleapis.com/v1/operations/${operationID}?alt=json
-Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
-
-200 OK
-Content-Type: application/json; charset=UTF-8
-Server: ESF
-Vary: Origin
-Vary: X-Origin
-Vary: Referer
-X-Content-Type-Options: nosniff
-X-Frame-Options: SAMEORIGIN
-X-Xss-Protection: 0
-
-{
-  "done": true,
-  "metadata": {
-    "@type": "type.googleapis.com/google.cloudresourcemanager.v1.ProjectCreationStatus",
-    "gettable": true,
-    "ready": true
-  },
-  "name": "operations/${operationID}",
-  "response": {
-    "@type": "type.googleapis.com/google.cloudresourcemanager.v1.Project",
-    "createTime": "2024-04-01T12:34:56.123456Z",
-    "labels": {
-      "cnrm-test": "true",
-      "managed-by-cnrm": "true"
-    },
-    "lifecycleState": "ACTIVE",
-    "name": "project-${uniqueId}",
-    "parent": {
-      "id": "${organizationID}",
-      "type": "organization"
-    },
-    "projectId": "project-${uniqueId}",
-    "projectNumber": "${projectNumber}"
-  }
-}
-
----
-
-GET https://cloudresourcemanager.googleapis.com/v1/projects/project-${uniqueId}?alt=json&prettyPrint=false
+GET https://cloudresourcemanager.googleapis.com/v1/projects/cnrm-barni-2?alt=json&prettyPrint=false
 User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
@@ -117,18 +19,18 @@ X-Xss-Protection: 0
     "managed-by-cnrm": "true"
   },
   "lifecycleState": "ACTIVE",
-  "name": "project-${uniqueId}",
+  "name": "Dependent Project",
   "parent": {
     "id": "${organizationID}",
     "type": "organization"
   },
-  "projectId": "project-${uniqueId}",
+  "projectId": "cnrm-barni-2",
   "projectNumber": "${projectNumber}"
 }
 
 ---
 
-GET https://cloudbilling.googleapis.com/v1/projects/project-${uniqueId}/billingInfo?alt=json&prettyPrint=false
+GET https://cloudbilling.googleapis.com/v1/projects/cnrm-barni-2/billingInfo?alt=json&prettyPrint=false
 User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
@@ -142,63 +44,10 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "billingAccountName": "",
-  "billingEnabled": false,
-  "name": "projects/project-${uniqueId}/billingInfo",
-  "projectId": "project-${uniqueId}"
-}
-
----
-
-GET https://cloudresourcemanager.googleapis.com/v1/projects/project-${uniqueId}?alt=json&prettyPrint=false
-User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
-
-200 OK
-Content-Type: application/json; charset=UTF-8
-Server: ESF
-Vary: Origin
-Vary: X-Origin
-Vary: Referer
-X-Content-Type-Options: nosniff
-X-Frame-Options: SAMEORIGIN
-X-Xss-Protection: 0
-
-{
-  "createTime": "2024-04-01T12:34:56.123456Z",
-  "labels": {
-    "cnrm-test": "true",
-    "managed-by-cnrm": "true"
-  },
-  "lifecycleState": "ACTIVE",
-  "name": "project-${uniqueId}",
-  "parent": {
-    "id": "${organizationID}",
-    "type": "organization"
-  },
-  "projectId": "project-${uniqueId}",
-  "projectNumber": "${projectNumber}"
-}
-
----
-
-GET https://cloudbilling.googleapis.com/v1/projects/project-${uniqueId}/billingInfo?alt=json&prettyPrint=false
-User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
-
-200 OK
-Content-Type: application/json; charset=UTF-8
-Server: ESF
-Vary: Origin
-Vary: X-Origin
-Vary: Referer
-X-Content-Type-Options: nosniff
-X-Frame-Options: SAMEORIGIN
-X-Xss-Protection: 0
-
-{
-  "billingAccountName": "",
-  "billingEnabled": false,
-  "name": "projects/project-${uniqueId}/billingInfo",
-  "projectId": "project-${uniqueId}"
+  "billingAccountName": "billingAccounts/${billingAccountID}",
+  "billingEnabled": true,
+  "name": "projects/cnrm-barni-2/billingInfo",
+  "projectId": "cnrm-barni-2"
 }
 
 ---
@@ -425,6 +274,26 @@ User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-confi
 {
   "name": "accessPolicies/578359180191/servicePerimeters/kccsvcperimeter${uniqueId}",
   "perimeterType": "PERIMETER_TYPE_REGULAR",
+  "status": {
+    "egressPolicies": [
+      {
+        "egressTo": {
+          "resources": [
+            "*"
+          ]
+        }
+      }
+    ],
+    "ingressPolicies": [
+      {
+        "ingressTo": {
+          "resources": [
+            "*"
+          ]
+        }
+      }
+    ]
+  },
   "title": "default policy ${uniqueId}"
 }
 
@@ -447,6 +316,26 @@ X-Xss-Protection: 0
   "response": {
     "@type": "type.googleapis.com/google.identity.accesscontextmanager.v1.ServicePerimeter",
     "name": "accessPolicies/578359180191/servicePerimeters/kccsvcperimeter${uniqueId}",
+    "status": {
+      "egressPolicies": [
+        {
+          "egressTo": {
+            "resources": [
+              "*"
+            ]
+          }
+        }
+      ],
+      "ingressPolicies": [
+        {
+          "ingressTo": {
+            "resources": [
+              "*"
+            ]
+          }
+        }
+      ]
+    },
     "title": "default policy ${uniqueId}"
   }
 }
@@ -469,6 +358,26 @@ X-Xss-Protection: 0
 
 {
   "name": "accessPolicies/578359180191/servicePerimeters/kccsvcperimeter${uniqueId}",
+  "status": {
+    "egressPolicies": [
+      {
+        "egressTo": {
+          "resources": [
+            "*"
+          ]
+        }
+      }
+    ],
+    "ingressPolicies": [
+      {
+        "ingressTo": {
+          "resources": [
+            "*"
+          ]
+        }
+      }
+    ]
+  },
   "title": "default policy ${uniqueId}"
 }
 
@@ -496,6 +405,13 @@ User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-confi
       {
         "egressTo": {
           "resources": [
+            "*"
+          ]
+        }
+      },
+      {
+        "egressTo": {
+          "resources": [
             "projects/${projectNumber}"
           ]
         }
@@ -512,6 +428,13 @@ User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-confi
             {
               "accessLevel": "accessPolicies/578359180191/accessLevels/acl${uniqueId}"
             }
+          ]
+        }
+      },
+      {
+        "ingressTo": {
+          "resources": [
+            "*"
           ]
         }
       },
@@ -606,6 +529,13 @@ X-Xss-Protection: 0
         {
           "egressTo": {
             "resources": [
+              "*"
+            ]
+          }
+        },
+        {
+          "egressTo": {
+            "resources": [
               "projects/${projectNumber}"
             ]
           }
@@ -622,6 +552,13 @@ X-Xss-Protection: 0
               {
                 "accessLevel": "accessPolicies/578359180191/accessLevels/acl${uniqueId}"
               }
+            ]
+          }
+        },
+        {
+          "ingressTo": {
+            "resources": [
+              "*"
             ]
           }
         },
@@ -716,6 +653,13 @@ X-Xss-Protection: 0
       {
         "egressTo": {
           "resources": [
+            "*"
+          ]
+        }
+      },
+      {
+        "egressTo": {
+          "resources": [
             "projects/${projectNumber}"
           ]
         }
@@ -732,6 +676,13 @@ X-Xss-Protection: 0
             {
               "accessLevel": "accessPolicies/578359180191/accessLevels/acl${uniqueId}"
             }
+          ]
+        }
+      },
+      {
+        "ingressTo": {
+          "resources": [
+            "*"
           ]
         }
       },
@@ -916,73 +867,3 @@ X-Xss-Protection: 0
     "@type": "type.googleapis.com/google.protobuf.Empty"
   }
 }
-
----
-
-GET https://cloudresourcemanager.googleapis.com/v1/projects/project-${uniqueId}?alt=json&prettyPrint=false
-User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
-
-200 OK
-Content-Type: application/json; charset=UTF-8
-Server: ESF
-Vary: Origin
-Vary: X-Origin
-Vary: Referer
-X-Content-Type-Options: nosniff
-X-Frame-Options: SAMEORIGIN
-X-Xss-Protection: 0
-
-{
-  "createTime": "2024-04-01T12:34:56.123456Z",
-  "labels": {
-    "cnrm-test": "true",
-    "managed-by-cnrm": "true"
-  },
-  "lifecycleState": "ACTIVE",
-  "name": "project-${uniqueId}",
-  "parent": {
-    "id": "${organizationID}",
-    "type": "organization"
-  },
-  "projectId": "project-${uniqueId}",
-  "projectNumber": "${projectNumber}"
-}
-
----
-
-GET https://cloudbilling.googleapis.com/v1/projects/project-${uniqueId}/billingInfo?alt=json&prettyPrint=false
-User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
-
-200 OK
-Content-Type: application/json; charset=UTF-8
-Server: ESF
-Vary: Origin
-Vary: X-Origin
-Vary: Referer
-X-Content-Type-Options: nosniff
-X-Frame-Options: SAMEORIGIN
-X-Xss-Protection: 0
-
-{
-  "billingAccountName": "",
-  "billingEnabled": false,
-  "name": "projects/project-${uniqueId}/billingInfo",
-  "projectId": "project-${uniqueId}"
-}
-
----
-
-DELETE https://cloudresourcemanager.googleapis.com/v1/projects/project-${uniqueId}?alt=json&prettyPrint=false
-User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
-
-200 OK
-Content-Type: application/json; charset=UTF-8
-Server: ESF
-Vary: Origin
-Vary: X-Origin
-Vary: Referer
-X-Content-Type-Options: nosniff
-X-Frame-Options: SAMEORIGIN
-X-Xss-Protection: 0
-
-{}

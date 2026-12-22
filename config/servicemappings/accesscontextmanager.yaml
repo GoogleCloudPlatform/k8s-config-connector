@@ -159,7 +159,7 @@ spec:
         - tfField: spec.egress_policies.egress_to.resources
           description: |-
             (Optional) A list of resources, currently only projects in the form
-            "projects/{project_number}". A request
+            "projects/{project_number}" or "*". A request
             matches if it contains a resource in this list.
           types:
           - key: projectRef
@@ -169,6 +169,8 @@ spec:
               group: resourcemanager.cnrm.cloud.google.com
             targetField: "number"
             valueTemplate: "projects/{{value}}"
+          - key: external
+            jsonSchemaType: string
         - tfField: spec.ingress_policies.ingress_from.identities
           description: |-
             (Optional) A list of identities that are allowed access through this
@@ -233,6 +235,8 @@ spec:
               group: resourcemanager.cnrm.cloud.google.com
             targetField: "number"
             valueTemplate: "projects/{{value}}"
+          - key: external
+            jsonSchemaType: string
         - tfField: spec.resources
           description: |-
             (Optional) A list of GCP resources that are inside of the service perimeter.
@@ -282,7 +286,7 @@ spec:
         - tfField: status.egress_policies.egress_to.resources
           description: |-
             (Optional) A list of resources, currently only projects in the form
-            "projects/{project_number}". A request
+            "projects/{project_number}" or "*". A request
             matches if it contains a resource in this list.
           types:
           - key: projectRef
@@ -292,6 +296,8 @@ spec:
               group: resourcemanager.cnrm.cloud.google.com
             targetField: "number"
             valueTemplate: "projects/{{value}}"
+          - key: external
+            jsonSchemaType: string
         - tfField: status.ingress_policies.ingress_from.identities
           description: |-
             (Optional) A list of identities that are allowed access through this
@@ -356,6 +362,8 @@ spec:
                 group: resourcemanager.cnrm.cloud.google.com
               targetField: "number"
               valueTemplate: "projects/{{value}}"
+            - key: external
+              jsonSchemaType: string
         - tfField: status.resources
           description: |-
             (Optional) A list of GCP resources that are inside of the service perimeter.

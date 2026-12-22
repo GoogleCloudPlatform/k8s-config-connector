@@ -24,3 +24,12 @@ spec:
     external: accessPolicies/578359180191
   title: default policy ${uniqueId}
   perimeterType: PERIMETER_TYPE_REGULAR
+  status:
+    egressPolicies:
+      - egressTo:
+          resources:
+          - external: "*"
+    ingressPolicies:
+      - ingressTo:
+          resources:
+          - external: "*"
