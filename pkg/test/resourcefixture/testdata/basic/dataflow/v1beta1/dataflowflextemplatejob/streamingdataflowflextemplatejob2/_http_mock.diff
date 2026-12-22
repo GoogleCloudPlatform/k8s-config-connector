@@ -13,12 +13,14 @@
 ---
 > GET https://dataflow.googleapis.com/v1b3/projects/${projectId}/locations/us-central1/jobs/${jobID}?%24alt=json%3Benum-encoding%3Dint&view=JOB_VIEW_SUMMARY
 > Content-Type: application/json
-255c258,291
+255c258,296
 <   "currentState": "JOB_STATE_RUNNING",
 ---
 >   "currentState": 11,
 >   "currentStateTime": "2024-04-01T12:34:56.123456Z",
->   "environment": {},
+>   "environment": {
+>     "dataset": "bigquery.googleapis.com/cloud_dataflow"
+>   },
 >   "id": "000000000000000000000",
 >   "labels": {
 >     "goog-dataflow-provided-template-name": "cloud_pubsub_to_gcs_text_flex",
@@ -28,6 +30,9 @@
 >   },
 >   "location": "us-central1",
 >   "name": "streamingdataflowflextemplatejob2-${uniqueId}",
+>   "pipelineDescription": {
+>     "removed": "simplicity"
+>   },
 >   "projectId": "${projectId}",
 >   "startTime": "2024-04-01T12:34:56.123456Z"
 > }
@@ -49,244 +54,36 @@
 > 
 > {
 >   "createTime": "2024-04-01T12:34:56.123456Z",
->   "currentState": 9,
-258,407d293
-<     "dataset": "bigquery.googleapis.com/cloud_dataflow",
-<     "experiments": [
-<       "autoscale_windmill_service_by_default",
-<       "disable_baggins_exp",
-<       "disable_prime_streaming_engine",
-<       "disable_runner_v2_reason=java_job_google_template",
-<       "ek_regions=",
-<       "enable_always_on_exception_sampling",
-<       "enable_async_job_creation",
-<       "enable_billing_v_1_5",
-<       "enable_cloud_permissions_checking",
-<       "enable_cmek_org_policy_check",
-<       "enable_compute_default_service_account_org_policy",
-<       "enable_data_sampling_telemetry",
-<       "enable_fnapi_multimap_side_input_bulk_read",
-<       "enable_kms_on_streaming_engine",
-<       "enable_lightweight_streaming_update",
-<       "enable_lightweight_streaming_update_worker_utilization_hint",
-<       "enable_memory_sampler",
-<       "enable_oom_sampler",
-<       "enable_recommendations",
-<       "enable_remote_image_ping",
-<       "enable_secure_boot",
-<       "enable_streaming_java_vmr",
-<       "enable_streaming_pubsub_io_stackdriver_metrics",
-<       "enable_streaming_scaling",
-<       "enable_streaming_service_billing",
-<       "enable_throttled_based_rescaling",
-<       "enable_worker_cloud_monitoring_exporter",
-<       "enable_worker_disk_cloud_monitoring",
-<       "enable_worker_memory_cloud_monitoring",
-<       "enable_zonal_outage_aware_routing",
-<       "force_zone_isolation=zi-fail-open",
-<       "override_controller_service_account",
-<       "primeflex_slow_start_pct=5",
-<       "primeflex_slow_start_seconds=3600",
-<       "streaming_engine_isolation_mode=PER_JOB",
-<       "use_dataflow_service_account_in_igm",
-<       "use_e2_for_default_machine_type_worker_regions=africa-south1,europe-north2,europe-southwest1,europe-west10,europe-west12,europe-west8,europe-west9,me-central1,me-central2,me-west1,northamerica-south1,southamerica-west1,us-east10,us-east5,us-east7,us-south1,us-west8",
-<       "use_job_admission_controller",
-<       "use_multi_hop_delegation",
-<       "use_ppm_for_windmill",
-<       "use_templates_regional_bucket",
-<       "use_timer_backlog_in_streaming_autoscaling",
-<       "use_worker_zone_chooser_by_default",
-<       "use_workflow_job_manager_components_for_streaming",
-<       "use_workflow_job_manager_components_for_streaming_reload"
-<     ],
-<     "sdkPipelineOptions": {
-<       "display_data": [],
-<       "options": {
-<         "apiRootUrl": "https://dataflow.googleapis.com/",
-<         "appName": "PubsubToText",
-<         "autoscalingAlgorithm": null,
-<         "credentialFactoryClass": "org.apache.beam.sdk.extensions.gcp.auth.GcpCredentialFactory",
-<         "dataflowEndpoint": "",
-<         "dataflowKmsKey": null,
-<         "dataflowServiceOptions": null,
-<         "dataflowWorkerJar": null,
-<         "dayPattern": "dd",
-<         "defaultEnvironmentConfig": null,
-<         "defaultEnvironmentType": null,
-<         "diskSizeGb": 0,
-<         "enableStreamingEngine": false,
-<         "environmentOptions": null,
-<         "experiments": [
-<           "disable_runner_v2_reason=java_job_google_template",
-<           "enable_always_on_exception_sampling",
-<           "enable_streaming_java_vmr"
-<         ],
-<         "filesToStage": [
-<           "/template/pubsub-to-text/libs/conscrypt-openjdk-uber-2.5.2.jar",
-<           "/template/pubsub-to-text/classpath/googlecloud-to-googlecloud-1.0-SNAPSHOT.jar",
-<           "/template/pubsub-to-text/resources"
-<         ],
-<         "gcpOauthScopes": [
-<           "https://www.googleapis.com/auth/cloud-platform",
-<           "https://www.googleapis.com/auth/devstorage.full_control",
-<           "https://www.googleapis.com/auth/userinfo.email",
-<           "https://www.googleapis.com/auth/datastore",
-<           "https://www.googleapis.com/auth/bigquery",
-<           "https://www.googleapis.com/auth/bigquery.insertdata",
-<           "https://www.googleapis.com/auth/pubsub"
-<         ],
-<         "gcpTempLocation": "gs://dataflow-staging-us-central1-${projectNumber}/tmp",
-<         "gcsHttpRequestReadTimeout": null,
-<         "gcsHttpRequestWriteTimeout": null,
-<         "gcsPerformanceMetrics": false,
-<         "gcsRewriteDataOpBatchLimit": null,
-<         "gcsUploadBufferSizeBytes": 1048576,
-<         "googleApiTrace": null,
-<         "hotKeyLoggingEnabled": false,
-<         "hourPattern": "HH",
-<         "impersonateServiceAccount": null,
-<         "inputSubscription": "projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}",
-<         "inputTopic": null,
-<         "jobName": "streamingdataflowflextemplatejob2-${uniqueId}",
-<         "labels": {
-<           "goog-dataflow-provided-template-name": "cloud_pubsub_to_gcs_text_flex",
-<           "goog-dataflow-provided-template-type": "flex",
-<           "goog-dataflow-provided-template-version": "2024-07-23-00_rc00"
-<         },
-<         "maxNumWorkers": 0,
-<         "minutePattern": "mm",
-<         "monthPattern": "MM",
-<         "network": null,
-<         "numShards": 0,
-<         "numWorkers": 0,
-<         "numberOfWorkerHarnessThreads": 0,
-<         "optionsId": 0,
-<         "outputDirectory": "gs://bucket-dataflow-output-${uniqueId}/path1",
-<         "outputFilenamePrefix": "output",
-<         "outputFilenameSuffix": "",
-<         "outputShardTemplate": "W-P-SS-of-NN",
-<         "overrideWindmillBinary": null,
-<         "pathValidatorClass": "org.apache.beam.sdk.extensions.gcp.storage.GcsPathValidator",
-<         "pipelineUrl": "${pipelineUrl}",
-<         "project": "${projectId}",
-<         "recordJfrOnGcThrashing": false,
-<         "region": "us-central1",
-<         "resourceHints": [],
-<         "runner": "org.apache.beam.runners.dataflow.DataflowRunner",
-<         "saveProfilesToGcs": null,
-<         "sdkContainerImage": null,
-<         "sdkHarnessContainerImageOverrides": null,
-<         "serviceAccount": "${projectNumber}-compute@developer.gserviceaccount.com",
-<         "stableUniqueNames": "WARNING",
-<         "stagerClass": "org.apache.beam.runners.dataflow.util.GcsStager",
-<         "stagingLocation": "gs://dataflow-staging-us-central1-${projectNumber}/staging",
-<         "streaming": true,
-<         "subnetwork": null,
-<         "tempLocation": "gs://dataflow-staging-us-central1-${projectNumber}/tmp",
-<         "templateLocation": "gs://dataflow-staging-us-central1-${projectNumber}/staging/template_launches/${jobID}/job_object",
-<         "transformsToOverride": [],
-<         "updateCompatibilityVersion": null,
-<         "usePublicIps": null,
-<         "userAgent": "Apache_Beam_SDK_for_Java/2.57.0(JRE_11_environment)",
-<         "userTempLocation": null,
-<         "windowDuration": "5m",
-<         "workerDiskType": null,
-<         "workerHarnessContainerImage": null,
-<         "workerMachineType": null,
-<         "workerRegion": null,
-<         "yearPattern": "YYYY",
-<         "zone": null
-<       },
-<       "revision": 6
-<     },
-<     "serviceAccountEmail": "${projectNumber}-compute@developer.gserviceaccount.com",
-<     "tempStoragePrefix": "storage.googleapis.com/dataflow-staging-us-central1-${projectNumber}/tmp",
-413,414c299
-<     },
-<     "workerPools": []
----
->     }
-428c313,351
-<   "pipelineDescription": {
----
->   "projectId": "${projectId}",
->   "serviceResources": {
->     "zones": [
->       "us-central1-a"
->     ]
->   },
->   "startTime": "2024-04-01T12:34:56.123456Z",
->   "type": 2
-> }
-> 
-> ---
-> 
-> GET https://dataflow.googleapis.com/v1b3/projects/${projectId}/locations/us-central1/jobs/${jobID}?%24alt=json%3Benum-encoding%3Dint&view=JOB_VIEW_SUMMARY
-> Content-Type: application/json
-> 
-> 200 OK
-> Content-Type: application/json; charset=UTF-8
-> Server: ESF
-> Vary: Origin
-> Vary: X-Origin
-> Vary: Referer
-> X-Content-Type-Options: nosniff
-> X-Frame-Options: SAMEORIGIN
-> X-Xss-Protection: 0
-> 
-> {
->   "createTime": "2024-04-01T12:34:56.123456Z",
 >   "currentState": 2,
->   "currentStateTime": "2024-04-01T12:34:56.123456Z",
->   "environment": {
->     "userAgent": {
->       "removed": "simplicity"
->     },
->     "version": {
->       "removed": "simplicity"
->     }
->   },
->   "id": "000000000000000000000",
->   "jobMetadata": {
-430a354,361
->   "labels": {
->     "goog-dataflow-provided-template-name": "cloud_pubsub_to_gcs_text_flex",
->     "goog-dataflow-provided-template-type": "flex",
->     "goog-dataflow-provided-template-version": "2024-07-23-00_rc00",
->     "user-label-key": "user-label-val1"
->   },
->   "location": "us-central1",
->   "name": "streamingdataflowflextemplatejob2-${uniqueId}",
-439,440c370
-<   "steps": [],
+435c476
 <   "type": "JOB_TYPE_STREAMING"
 ---
 >   "type": 2
-446c376
+441c482
 < POST https://dataflow.googleapis.com/v1b3/projects/${projectId}/locations/us-central1/flexTemplates:launch?alt=json&prettyPrint=false
 ---
 > POST https://dataflow.googleapis.com/v1b3/projects/${projectId}/locations/us-central1/flexTemplates:launch?%24alt=json%3Benum-encoding%3Dint
-453,457d382
+448,452d488
 <       "additionalExperiments": [
 <         "disable_runner_v2_reason=java_job_google_template",
 <         "enable_always_on_exception_sampling",
 <         "enable_streaming_java_vmr"
 <       ],
-459,461d383
+454,456d489
 <         "goog-dataflow-provided-template-name": "cloud_pubsub_to_gcs_text_flex",
 <         "goog-dataflow-provided-template-type": "flex",
 <         "goog-dataflow-provided-template-version": "2024-07-23-00_rc00",
-464,466d385
+459,461d491
 <       "serviceAccountEmail": "${projectNumber}-compute@developer.gserviceaccount.com",
 <       "stagingLocation": "gs://dataflow-staging-us-central1-${projectNumber}/staging",
 <       "tempLocation": "gs://dataflow-staging-us-central1-${projectNumber}/tmp",
-475c394,396
+470c500,502
 <   }
 ---
 >   },
 >   "location": "us-central1",
 >   "projectId": "${projectId}"
-502c423,457
+497c529,569
 < GET https://dataflow.googleapis.com/v1b3/projects/${projectId}/locations/us-central1/jobs/${jobID}?alt=json&prettyPrint=false&view=JOB_VIEW_ALL
 ---
 > GET https://dataflow.googleapis.com/v1b3/projects/${projectId}/locations/us-central1/jobs/${jobID}?%24alt=json%3Benum-encoding%3Dint&view=JOB_VIEW_SUMMARY
@@ -306,7 +103,9 @@
 >   "createTime": "2024-04-01T12:34:56.123456Z",
 >   "currentState": 11,
 >   "currentStateTime": "2024-04-01T12:34:56.123456Z",
->   "environment": {},
+>   "environment": {
+>     "dataset": "bigquery.googleapis.com/cloud_dataflow"
+>   },
 >   "id": "000000000000000000000",
 >   "labels": {
 >     "goog-dataflow-provided-template-name": "cloud_pubsub_to_gcs_text_flex",
@@ -316,7 +115,11 @@
 >   },
 >   "location": "us-central1",
 >   "name": "streamingdataflowflextemplatejob2-${uniqueId}",
+>   "pipelineDescription": {
+>     "removed": "simplicity"
+>   },
 >   "projectId": "${projectId}",
+>   "replaceJobId": "${jobID}",
 >   "startTime": "2024-04-01T12:34:56.123456Z"
 > }
 > 
@@ -324,599 +127,71 @@
 > 
 > GET https://dataflow.googleapis.com/v1b3/projects/${projectId}/locations/us-central1/jobs/${jobID}?%24alt=json%3Benum-encoding%3Dint&view=JOB_VIEW_SUMMARY
 > Content-Type: application/json
-516c471
+511c583
 <   "currentState": "JOB_STATE_RUNNING",
 ---
->   "currentState": 9,
-519,669d473
-<     "dataset": "bigquery.googleapis.com/cloud_dataflow",
-<     "experiments": [
-<       "autoscale_windmill_service_by_default",
-<       "disable_baggins_exp",
-<       "disable_prime_streaming_engine",
-<       "disable_runner_v2_reason=java_job_google_template",
-<       "ek_regions=",
-<       "enable_always_on_exception_sampling",
-<       "enable_async_job_creation",
-<       "enable_billing_v_1_5",
-<       "enable_cloud_permissions_checking",
-<       "enable_cmek_org_policy_check",
-<       "enable_compute_default_service_account_org_policy",
-<       "enable_data_sampling_telemetry",
-<       "enable_fnapi_multimap_side_input_bulk_read",
-<       "enable_kms_on_streaming_engine",
-<       "enable_lightweight_streaming_update",
-<       "enable_lightweight_streaming_update_worker_utilization_hint",
-<       "enable_memory_sampler",
-<       "enable_oom_sampler",
-<       "enable_recommendations",
-<       "enable_remote_image_ping",
-<       "enable_secure_boot",
-<       "enable_streaming_java_vmr",
-<       "enable_streaming_pubsub_io_stackdriver_metrics",
-<       "enable_streaming_scaling",
-<       "enable_streaming_service_billing",
-<       "enable_throttled_based_rescaling",
-<       "enable_worker_cloud_monitoring_exporter",
-<       "enable_worker_disk_cloud_monitoring",
-<       "enable_worker_memory_cloud_monitoring",
-<       "enable_zonal_outage_aware_routing",
-<       "force_zone_isolation=zi-fail-open",
-<       "override_controller_service_account",
-<       "primeflex_slow_start_pct=5",
-<       "primeflex_slow_start_seconds=3600",
-<       "streaming_engine_isolation_mode=PER_JOB",
-<       "use_dataflow_service_account_in_igm",
-<       "use_e2_for_default_machine_type_worker_regions=africa-south1,europe-north2,europe-southwest1,europe-west10,europe-west12,europe-west8,europe-west9,me-central1,me-central2,me-west1,northamerica-south1,southamerica-west1,us-east10,us-east5,us-east7,us-south1,us-west8",
-<       "use_job_admission_controller",
-<       "use_multi_hop_delegation",
-<       "use_ppm_for_windmill",
-<       "use_templates_regional_bucket",
-<       "use_timer_backlog_in_streaming_autoscaling",
-<       "use_worker_zone_chooser_by_default",
-<       "use_workflow_job_manager_components_for_streaming",
-<       "use_workflow_job_manager_components_for_streaming_reload"
-<     ],
-<     "sdkPipelineOptions": {
-<       "display_data": [],
-<       "options": {
-<         "apiRootUrl": "https://dataflow.googleapis.com/",
-<         "appName": "PubsubToText",
-<         "autoscalingAlgorithm": null,
-<         "credentialFactoryClass": "org.apache.beam.sdk.extensions.gcp.auth.GcpCredentialFactory",
-<         "dataflowEndpoint": "",
-<         "dataflowKmsKey": null,
-<         "dataflowServiceOptions": null,
-<         "dataflowWorkerJar": null,
-<         "dayPattern": "dd",
-<         "defaultEnvironmentConfig": null,
-<         "defaultEnvironmentType": null,
-<         "diskSizeGb": 0,
-<         "enableStreamingEngine": false,
-<         "environmentOptions": null,
-<         "experiments": [
-<           "disable_runner_v2_reason=java_job_google_template",
-<           "enable_always_on_exception_sampling",
-<           "enable_streaming_java_vmr"
-<         ],
-<         "filesToStage": [
-<           "/template/pubsub-to-text/libs/conscrypt-openjdk-uber-2.5.2.jar",
-<           "/template/pubsub-to-text/classpath/googlecloud-to-googlecloud-1.0-SNAPSHOT.jar",
-<           "/template/pubsub-to-text/resources"
-<         ],
-<         "gcpOauthScopes": [
-<           "https://www.googleapis.com/auth/cloud-platform",
-<           "https://www.googleapis.com/auth/devstorage.full_control",
-<           "https://www.googleapis.com/auth/userinfo.email",
-<           "https://www.googleapis.com/auth/datastore",
-<           "https://www.googleapis.com/auth/bigquery",
-<           "https://www.googleapis.com/auth/bigquery.insertdata",
-<           "https://www.googleapis.com/auth/pubsub"
-<         ],
-<         "gcpTempLocation": "gs://dataflow-staging-us-central1-${projectNumber}/tmp",
-<         "gcsHttpRequestReadTimeout": null,
-<         "gcsHttpRequestWriteTimeout": null,
-<         "gcsPerformanceMetrics": false,
-<         "gcsRewriteDataOpBatchLimit": null,
-<         "gcsUploadBufferSizeBytes": 1048576,
-<         "googleApiTrace": null,
-<         "hotKeyLoggingEnabled": false,
-<         "hourPattern": "HH",
-<         "impersonateServiceAccount": null,
-<         "inputSubscription": "projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}",
-<         "inputTopic": null,
-<         "jobName": "streamingdataflowflextemplatejob2-${uniqueId}",
-<         "labels": {
-<           "goog-dataflow-provided-template-name": "cloud_pubsub_to_gcs_text_flex",
-<           "goog-dataflow-provided-template-type": "flex",
-<           "goog-dataflow-provided-template-version": "2024-07-23-00_rc00"
-<         },
-<         "maxNumWorkers": 0,
-<         "minutePattern": "mm",
-<         "monthPattern": "MM",
-<         "network": null,
-<         "numShards": 0,
-<         "numWorkers": 0,
-<         "numberOfWorkerHarnessThreads": 0,
-<         "optionsId": 0,
-<         "outputDirectory": "gs://bucket-dataflow-output-${uniqueId}/path2",
-<         "outputFilenamePrefix": "output",
-<         "outputFilenameSuffix": "",
-<         "outputShardTemplate": "W-P-SS-of-NN",
-<         "overrideWindmillBinary": null,
-<         "pathValidatorClass": "org.apache.beam.sdk.extensions.gcp.storage.GcsPathValidator",
-<         "pipelineUrl": "${pipelineUrl}",
-<         "project": "${projectId}",
-<         "recordJfrOnGcThrashing": false,
-<         "region": "us-central1",
-<         "resourceHints": [],
-<         "runner": "org.apache.beam.runners.dataflow.DataflowRunner",
-<         "saveProfilesToGcs": null,
-<         "sdkContainerImage": null,
-<         "sdkHarnessContainerImageOverrides": null,
-<         "serviceAccount": "${projectNumber}-compute@developer.gserviceaccount.com",
-<         "stableUniqueNames": "WARNING",
-<         "stagerClass": "org.apache.beam.runners.dataflow.util.GcsStager",
-<         "stagingLocation": "gs://dataflow-staging-us-central1-${projectNumber}/staging",
-<         "streaming": true,
-<         "subnetwork": null,
-<         "tempLocation": "gs://dataflow-staging-us-central1-${projectNumber}/tmp",
-<         "templateLocation": "gs://dataflow-staging-us-central1-${projectNumber}/staging/template_launches/${jobID}/job_object",
-<         "transformsToOverride": [],
-<         "update": true,
-<         "updateCompatibilityVersion": null,
-<         "usePublicIps": null,
-<         "userAgent": "Apache_Beam_SDK_for_Java/2.57.0(JRE_11_environment)",
-<         "userTempLocation": null,
-<         "windowDuration": "5m",
-<         "workerDiskType": null,
-<         "workerHarnessContainerImage": null,
-<         "workerMachineType": null,
-<         "workerRegion": null,
-<         "yearPattern": "YYYY",
-<         "zone": null
-<       },
-<       "revision": 6
-<     },
-<     "serviceAccountEmail": "${projectNumber}-compute@developer.gserviceaccount.com",
-<     "tempStoragePrefix": "storage.googleapis.com/dataflow-staging-us-central1-${projectNumber}/tmp",
-675,676c479
-<     },
-<     "workerPools": []
----
->     }
-685c488
+>   "currentState": 2,
+680c752
 <     "goog-dataflow-provided-template-version": "2024-07-23-00_rc00",
 ---
 >     "goog-dataflow-provided-template-version": "2024-08-06-00_rc00",
-690c493,532
-<   "pipelineDescription": {
----
->   "projectId": "${projectId}",
->   "replaceJobId": "${jobID}",
->   "serviceResources": {
->     "zones": [
->       "us-central1-a"
->     ]
->   },
->   "startTime": "2024-04-01T12:34:56.123456Z",
->   "type": 2
-> }
-> 
-> ---
-> 
-> GET https://dataflow.googleapis.com/v1b3/projects/${projectId}/locations/us-central1/jobs/${jobID}?%24alt=json%3Benum-encoding%3Dint&view=JOB_VIEW_SUMMARY
-> Content-Type: application/json
-> 
-> 200 OK
-> Content-Type: application/json; charset=UTF-8
-> Server: ESF
-> Vary: Origin
-> Vary: X-Origin
-> Vary: Referer
-> X-Content-Type-Options: nosniff
-> X-Frame-Options: SAMEORIGIN
-> X-Xss-Protection: 0
-> 
-> {
->   "createTime": "2024-04-01T12:34:56.123456Z",
->   "currentState": 2,
->   "currentStateTime": "2024-04-01T12:34:56.123456Z",
->   "environment": {
->     "userAgent": {
->       "removed": "simplicity"
->     },
->     "version": {
->       "removed": "simplicity"
->     }
->   },
->   "id": "000000000000000000000",
->   "jobMetadata": {
-692a535,542
->   "labels": {
->     "goog-dataflow-provided-template-name": "cloud_pubsub_to_gcs_text_flex",
->     "goog-dataflow-provided-template-type": "flex",
->     "goog-dataflow-provided-template-version": "2024-08-06-00_rc00",
->     "user-label-key": "user-label-val2"
->   },
->   "location": "us-central1",
->   "name": "streamingdataflowflextemplatejob2-${uniqueId}",
-702,703c552
-<   "steps": [],
+693c765
 <   "type": "JOB_TYPE_STREAMING"
 ---
 >   "type": 2
-709c558
+699c771
 < PUT https://dataflow.googleapis.com/v1b3/projects/${projectId}/locations/us-central1/jobs/${jobID}?alt=json&prettyPrint=false
 ---
 > PUT https://dataflow.googleapis.com/v1b3/projects/${projectId}/locations/us-central1/jobs/${jobID}?%24alt=json%3Benum-encoding%3Dint
-713c562
+703c775
 <   "requestedState": "JOB_STATE_CANCELLED"
 ---
 >   "requestedState": 5
-727c576
-<   "type": "JOB_TYPE_BATCH"
----
->   "type": 1
-732c581,582
-< GET https://dataflow.googleapis.com/v1b3/projects/${projectId}/locations/us-central1/jobs/${jobID}?alt=json&prettyPrint=false&view=JOB_VIEW_ALL
----
-> GET https://dataflow.googleapis.com/v1b3/projects/${projectId}/locations/us-central1/jobs/${jobID}?%24alt=json%3Benum-encoding%3Dint&view=JOB_VIEW_SUMMARY
-> Content-Type: application/json
-746c596
+717c789
 <   "currentState": "JOB_STATE_CANCELLING",
 ---
 >   "currentState": 10,
-749,899d598
-<     "dataset": "bigquery.googleapis.com/cloud_dataflow",
-<     "experiments": [
-<       "autoscale_windmill_service_by_default",
-<       "disable_baggins_exp",
-<       "disable_prime_streaming_engine",
-<       "disable_runner_v2_reason=java_job_google_template",
-<       "ek_regions=",
-<       "enable_always_on_exception_sampling",
-<       "enable_async_job_creation",
-<       "enable_billing_v_1_5",
-<       "enable_cloud_permissions_checking",
-<       "enable_cmek_org_policy_check",
-<       "enable_compute_default_service_account_org_policy",
-<       "enable_data_sampling_telemetry",
-<       "enable_fnapi_multimap_side_input_bulk_read",
-<       "enable_kms_on_streaming_engine",
-<       "enable_lightweight_streaming_update",
-<       "enable_lightweight_streaming_update_worker_utilization_hint",
-<       "enable_memory_sampler",
-<       "enable_oom_sampler",
-<       "enable_recommendations",
-<       "enable_remote_image_ping",
-<       "enable_secure_boot",
-<       "enable_streaming_java_vmr",
-<       "enable_streaming_pubsub_io_stackdriver_metrics",
-<       "enable_streaming_scaling",
-<       "enable_streaming_service_billing",
-<       "enable_throttled_based_rescaling",
-<       "enable_worker_cloud_monitoring_exporter",
-<       "enable_worker_disk_cloud_monitoring",
-<       "enable_worker_memory_cloud_monitoring",
-<       "enable_zonal_outage_aware_routing",
-<       "force_zone_isolation=zi-fail-open",
-<       "override_controller_service_account",
-<       "primeflex_slow_start_pct=5",
-<       "primeflex_slow_start_seconds=3600",
-<       "streaming_engine_isolation_mode=PER_JOB",
-<       "use_dataflow_service_account_in_igm",
-<       "use_e2_for_default_machine_type_worker_regions=africa-south1,europe-north2,europe-southwest1,europe-west10,europe-west12,europe-west8,europe-west9,me-central1,me-central2,me-west1,northamerica-south1,southamerica-west1,us-east10,us-east5,us-east7,us-south1,us-west8",
-<       "use_job_admission_controller",
-<       "use_multi_hop_delegation",
-<       "use_ppm_for_windmill",
-<       "use_templates_regional_bucket",
-<       "use_timer_backlog_in_streaming_autoscaling",
-<       "use_worker_zone_chooser_by_default",
-<       "use_workflow_job_manager_components_for_streaming",
-<       "use_workflow_job_manager_components_for_streaming_reload"
-<     ],
-<     "sdkPipelineOptions": {
-<       "display_data": [],
-<       "options": {
-<         "apiRootUrl": "https://dataflow.googleapis.com/",
-<         "appName": "PubsubToText",
-<         "autoscalingAlgorithm": null,
-<         "credentialFactoryClass": "org.apache.beam.sdk.extensions.gcp.auth.GcpCredentialFactory",
-<         "dataflowEndpoint": "",
-<         "dataflowKmsKey": null,
-<         "dataflowServiceOptions": null,
-<         "dataflowWorkerJar": null,
-<         "dayPattern": "dd",
-<         "defaultEnvironmentConfig": null,
-<         "defaultEnvironmentType": null,
-<         "diskSizeGb": 0,
-<         "enableStreamingEngine": false,
-<         "environmentOptions": null,
-<         "experiments": [
-<           "disable_runner_v2_reason=java_job_google_template",
-<           "enable_always_on_exception_sampling",
-<           "enable_streaming_java_vmr"
-<         ],
-<         "filesToStage": [
-<           "/template/pubsub-to-text/libs/conscrypt-openjdk-uber-2.5.2.jar",
-<           "/template/pubsub-to-text/classpath/googlecloud-to-googlecloud-1.0-SNAPSHOT.jar",
-<           "/template/pubsub-to-text/resources"
-<         ],
-<         "gcpOauthScopes": [
-<           "https://www.googleapis.com/auth/cloud-platform",
-<           "https://www.googleapis.com/auth/devstorage.full_control",
-<           "https://www.googleapis.com/auth/userinfo.email",
-<           "https://www.googleapis.com/auth/datastore",
-<           "https://www.googleapis.com/auth/bigquery",
-<           "https://www.googleapis.com/auth/bigquery.insertdata",
-<           "https://www.googleapis.com/auth/pubsub"
-<         ],
-<         "gcpTempLocation": "gs://dataflow-staging-us-central1-${projectNumber}/tmp",
-<         "gcsHttpRequestReadTimeout": null,
-<         "gcsHttpRequestWriteTimeout": null,
-<         "gcsPerformanceMetrics": false,
-<         "gcsRewriteDataOpBatchLimit": null,
-<         "gcsUploadBufferSizeBytes": 1048576,
-<         "googleApiTrace": null,
-<         "hotKeyLoggingEnabled": false,
-<         "hourPattern": "HH",
-<         "impersonateServiceAccount": null,
-<         "inputSubscription": "projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}",
-<         "inputTopic": null,
-<         "jobName": "streamingdataflowflextemplatejob2-${uniqueId}",
-<         "labels": {
-<           "goog-dataflow-provided-template-name": "cloud_pubsub_to_gcs_text_flex",
-<           "goog-dataflow-provided-template-type": "flex",
-<           "goog-dataflow-provided-template-version": "2024-07-23-00_rc00"
-<         },
-<         "maxNumWorkers": 0,
-<         "minutePattern": "mm",
-<         "monthPattern": "MM",
-<         "network": null,
-<         "numShards": 0,
-<         "numWorkers": 0,
-<         "numberOfWorkerHarnessThreads": 0,
-<         "optionsId": 0,
-<         "outputDirectory": "gs://bucket-dataflow-output-${uniqueId}/path2",
-<         "outputFilenamePrefix": "output",
-<         "outputFilenameSuffix": "",
-<         "outputShardTemplate": "W-P-SS-of-NN",
-<         "overrideWindmillBinary": null,
-<         "pathValidatorClass": "org.apache.beam.sdk.extensions.gcp.storage.GcsPathValidator",
-<         "pipelineUrl": "${pipelineUrl}",
-<         "project": "${projectId}",
-<         "recordJfrOnGcThrashing": false,
-<         "region": "us-central1",
-<         "resourceHints": [],
-<         "runner": "org.apache.beam.runners.dataflow.DataflowRunner",
-<         "saveProfilesToGcs": null,
-<         "sdkContainerImage": null,
-<         "sdkHarnessContainerImageOverrides": null,
-<         "serviceAccount": "${projectNumber}-compute@developer.gserviceaccount.com",
-<         "stableUniqueNames": "WARNING",
-<         "stagerClass": "org.apache.beam.runners.dataflow.util.GcsStager",
-<         "stagingLocation": "gs://dataflow-staging-us-central1-${projectNumber}/staging",
-<         "streaming": true,
-<         "subnetwork": null,
-<         "tempLocation": "gs://dataflow-staging-us-central1-${projectNumber}/tmp",
-<         "templateLocation": "gs://dataflow-staging-us-central1-${projectNumber}/staging/template_launches/${jobID}/job_object",
-<         "transformsToOverride": [],
-<         "update": true,
-<         "updateCompatibilityVersion": null,
-<         "usePublicIps": null,
-<         "userAgent": "Apache_Beam_SDK_for_Java/2.57.0(JRE_11_environment)",
-<         "userTempLocation": null,
-<         "windowDuration": "5m",
-<         "workerDiskType": null,
-<         "workerHarnessContainerImage": null,
-<         "workerMachineType": null,
-<         "workerRegion": null,
-<         "yearPattern": "YYYY",
-<         "zone": null
-<       },
-<       "revision": 6
-<     },
-<     "serviceAccountEmail": "${projectNumber}-compute@developer.gserviceaccount.com",
-<     "tempStoragePrefix": "storage.googleapis.com/dataflow-staging-us-central1-${projectNumber}/tmp",
-905,906c604
-<     },
-<     "workerPools": []
----
->     }
-915c613
-<     "goog-dataflow-provided-template-version": "2024-07-23-00_rc00",
----
->     "goog-dataflow-provided-template-version": "2024-08-06-00_rc00",
-920,922d617
-<   "pipelineDescription": {
-<     "removed": "simplicity"
-<   },
-925c620
+721,722c793,794
 <   "requestedState": "JOB_STATE_CANCELLED",
----
->   "requestedState": 5,
-933,934c628
-<   "steps": [],
 <   "type": "JOB_TYPE_STREAMING"
 ---
+>   "requestedState": 5,
 >   "type": 2
-939c633,634
+727c799,800
 < GET https://dataflow.googleapis.com/v1b3/projects/${projectId}/locations/us-central1/jobs/${jobID}?alt=json&prettyPrint=false&view=JOB_VIEW_ALL
 ---
 > GET https://dataflow.googleapis.com/v1b3/projects/${projectId}/locations/us-central1/jobs/${jobID}?%24alt=json%3Benum-encoding%3Dint&view=JOB_VIEW_SUMMARY
 > Content-Type: application/json
-953c648
-<   "currentState": "JOB_STATE_CANCELLED",
+741c814
+<   "currentState": "JOB_STATE_CANCELLING",
 ---
->   "currentState": 5,
-956,1106d650
-<     "dataset": "bigquery.googleapis.com/cloud_dataflow",
-<     "experiments": [
-<       "autoscale_windmill_service_by_default",
-<       "disable_baggins_exp",
-<       "disable_prime_streaming_engine",
-<       "disable_runner_v2_reason=java_job_google_template",
-<       "ek_regions=",
-<       "enable_always_on_exception_sampling",
-<       "enable_async_job_creation",
-<       "enable_billing_v_1_5",
-<       "enable_cloud_permissions_checking",
-<       "enable_cmek_org_policy_check",
-<       "enable_compute_default_service_account_org_policy",
-<       "enable_data_sampling_telemetry",
-<       "enable_fnapi_multimap_side_input_bulk_read",
-<       "enable_kms_on_streaming_engine",
-<       "enable_lightweight_streaming_update",
-<       "enable_lightweight_streaming_update_worker_utilization_hint",
-<       "enable_memory_sampler",
-<       "enable_oom_sampler",
-<       "enable_recommendations",
-<       "enable_remote_image_ping",
-<       "enable_secure_boot",
-<       "enable_streaming_java_vmr",
-<       "enable_streaming_pubsub_io_stackdriver_metrics",
-<       "enable_streaming_scaling",
-<       "enable_streaming_service_billing",
-<       "enable_throttled_based_rescaling",
-<       "enable_worker_cloud_monitoring_exporter",
-<       "enable_worker_disk_cloud_monitoring",
-<       "enable_worker_memory_cloud_monitoring",
-<       "enable_zonal_outage_aware_routing",
-<       "force_zone_isolation=zi-fail-open",
-<       "override_controller_service_account",
-<       "primeflex_slow_start_pct=5",
-<       "primeflex_slow_start_seconds=3600",
-<       "streaming_engine_isolation_mode=PER_JOB",
-<       "use_dataflow_service_account_in_igm",
-<       "use_e2_for_default_machine_type_worker_regions=africa-south1,europe-north2,europe-southwest1,europe-west10,europe-west12,europe-west8,europe-west9,me-central1,me-central2,me-west1,northamerica-south1,southamerica-west1,us-east10,us-east5,us-east7,us-south1,us-west8",
-<       "use_job_admission_controller",
-<       "use_multi_hop_delegation",
-<       "use_ppm_for_windmill",
-<       "use_templates_regional_bucket",
-<       "use_timer_backlog_in_streaming_autoscaling",
-<       "use_worker_zone_chooser_by_default",
-<       "use_workflow_job_manager_components_for_streaming",
-<       "use_workflow_job_manager_components_for_streaming_reload"
-<     ],
-<     "sdkPipelineOptions": {
-<       "display_data": [],
-<       "options": {
-<         "apiRootUrl": "https://dataflow.googleapis.com/",
-<         "appName": "PubsubToText",
-<         "autoscalingAlgorithm": null,
-<         "credentialFactoryClass": "org.apache.beam.sdk.extensions.gcp.auth.GcpCredentialFactory",
-<         "dataflowEndpoint": "",
-<         "dataflowKmsKey": null,
-<         "dataflowServiceOptions": null,
-<         "dataflowWorkerJar": null,
-<         "dayPattern": "dd",
-<         "defaultEnvironmentConfig": null,
-<         "defaultEnvironmentType": null,
-<         "diskSizeGb": 0,
-<         "enableStreamingEngine": false,
-<         "environmentOptions": null,
-<         "experiments": [
-<           "disable_runner_v2_reason=java_job_google_template",
-<           "enable_always_on_exception_sampling",
-<           "enable_streaming_java_vmr"
-<         ],
-<         "filesToStage": [
-<           "/template/pubsub-to-text/libs/conscrypt-openjdk-uber-2.5.2.jar",
-<           "/template/pubsub-to-text/classpath/googlecloud-to-googlecloud-1.0-SNAPSHOT.jar",
-<           "/template/pubsub-to-text/resources"
-<         ],
-<         "gcpOauthScopes": [
-<           "https://www.googleapis.com/auth/cloud-platform",
-<           "https://www.googleapis.com/auth/devstorage.full_control",
-<           "https://www.googleapis.com/auth/userinfo.email",
-<           "https://www.googleapis.com/auth/datastore",
-<           "https://www.googleapis.com/auth/bigquery",
-<           "https://www.googleapis.com/auth/bigquery.insertdata",
-<           "https://www.googleapis.com/auth/pubsub"
-<         ],
-<         "gcpTempLocation": "gs://dataflow-staging-us-central1-${projectNumber}/tmp",
-<         "gcsHttpRequestReadTimeout": null,
-<         "gcsHttpRequestWriteTimeout": null,
-<         "gcsPerformanceMetrics": false,
-<         "gcsRewriteDataOpBatchLimit": null,
-<         "gcsUploadBufferSizeBytes": 1048576,
-<         "googleApiTrace": null,
-<         "hotKeyLoggingEnabled": false,
-<         "hourPattern": "HH",
-<         "impersonateServiceAccount": null,
-<         "inputSubscription": "projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}",
-<         "inputTopic": null,
-<         "jobName": "streamingdataflowflextemplatejob2-${uniqueId}",
-<         "labels": {
-<           "goog-dataflow-provided-template-name": "cloud_pubsub_to_gcs_text_flex",
-<           "goog-dataflow-provided-template-type": "flex",
-<           "goog-dataflow-provided-template-version": "2024-07-23-00_rc00"
-<         },
-<         "maxNumWorkers": 0,
-<         "minutePattern": "mm",
-<         "monthPattern": "MM",
-<         "network": null,
-<         "numShards": 0,
-<         "numWorkers": 0,
-<         "numberOfWorkerHarnessThreads": 0,
-<         "optionsId": 0,
-<         "outputDirectory": "gs://bucket-dataflow-output-${uniqueId}/path2",
-<         "outputFilenamePrefix": "output",
-<         "outputFilenameSuffix": "",
-<         "outputShardTemplate": "W-P-SS-of-NN",
-<         "overrideWindmillBinary": null,
-<         "pathValidatorClass": "org.apache.beam.sdk.extensions.gcp.storage.GcsPathValidator",
-<         "pipelineUrl": "${pipelineUrl}",
-<         "project": "${projectId}",
-<         "recordJfrOnGcThrashing": false,
-<         "region": "us-central1",
-<         "resourceHints": [],
-<         "runner": "org.apache.beam.runners.dataflow.DataflowRunner",
-<         "saveProfilesToGcs": null,
-<         "sdkContainerImage": null,
-<         "sdkHarnessContainerImageOverrides": null,
-<         "serviceAccount": "${projectNumber}-compute@developer.gserviceaccount.com",
-<         "stableUniqueNames": "WARNING",
-<         "stagerClass": "org.apache.beam.runners.dataflow.util.GcsStager",
-<         "stagingLocation": "gs://dataflow-staging-us-central1-${projectNumber}/staging",
-<         "streaming": true,
-<         "subnetwork": null,
-<         "tempLocation": "gs://dataflow-staging-us-central1-${projectNumber}/tmp",
-<         "templateLocation": "gs://dataflow-staging-us-central1-${projectNumber}/staging/template_launches/${jobID}/job_object",
-<         "transformsToOverride": [],
-<         "update": true,
-<         "updateCompatibilityVersion": null,
-<         "usePublicIps": null,
-<         "userAgent": "Apache_Beam_SDK_for_Java/2.57.0(JRE_11_environment)",
-<         "userTempLocation": null,
-<         "windowDuration": "5m",
-<         "workerDiskType": null,
-<         "workerHarnessContainerImage": null,
-<         "workerMachineType": null,
-<         "workerRegion": null,
-<         "yearPattern": "YYYY",
-<         "zone": null
-<       },
-<       "revision": 6
-<     },
-<     "serviceAccountEmail": "${projectNumber}-compute@developer.gserviceaccount.com",
-<     "tempStoragePrefix": "storage.googleapis.com/dataflow-staging-us-central1-${projectNumber}/tmp",
-1112,1113c656
-<     },
-<     "workerPools": []
----
->     }
-1122c665
+>   "currentState": 10,
+910c983
 <     "goog-dataflow-provided-template-version": "2024-07-23-00_rc00",
 ---
 >     "goog-dataflow-provided-template-version": "2024-08-06-00_rc00",
-1127,1129d669
-<   "pipelineDescription": {
-<     "removed": "simplicity"
-<   },
-1139,1140c679
-<   "steps": [],
+920c993
+<   "requestedState": "JOB_STATE_CANCELLED",
+---
+>   "requestedState": 5,
+924c997
+<   "type": "JOB_TYPE_STREAMING"
+---
+>   "type": 2
+929c1002,1003
+< GET https://dataflow.googleapis.com/v1b3/projects/${projectId}/locations/us-central1/jobs/${jobID}?alt=json&prettyPrint=false&view=JOB_VIEW_ALL
+---
+> GET https://dataflow.googleapis.com/v1b3/projects/${projectId}/locations/us-central1/jobs/${jobID}?%24alt=json%3Benum-encoding%3Dint&view=JOB_VIEW_SUMMARY
+> Content-Type: application/json
+943c1017
+<   "currentState": "JOB_STATE_CANCELLED",
+---
+>   "currentState": 5,
+1112c1186
+<     "goog-dataflow-provided-template-version": "2024-07-23-00_rc00",
+---
+>     "goog-dataflow-provided-template-version": "2024-08-06-00_rc00",
+1125c1199
 <   "type": "JOB_TYPE_STREAMING"
 ---
 >   "type": 2

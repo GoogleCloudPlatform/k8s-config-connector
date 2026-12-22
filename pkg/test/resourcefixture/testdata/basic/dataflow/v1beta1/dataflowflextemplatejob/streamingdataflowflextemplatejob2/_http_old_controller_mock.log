@@ -429,11 +429,6 @@ X-Xss-Protection: 0
     "removed": "simplicity"
   },
   "projectId": "${projectId}",
-  "serviceResources": {
-    "zones": [
-      "us-central1-a"
-    ]
-  },
   "stageStates": [],
   "startTime": "2024-04-01T12:34:56.123456Z",
   "steps": [],
@@ -692,11 +687,6 @@ X-Xss-Protection: 0
   },
   "projectId": "${projectId}",
   "replaceJobId": "${jobID}",
-  "serviceResources": {
-    "zones": [
-      "us-central1-a"
-    ]
-  },
   "stageStates": [],
   "startTime": "2024-04-01T12:34:56.123456Z",
   "steps": [],
@@ -724,7 +714,12 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "type": "JOB_TYPE_BATCH"
+  "currentState": "JOB_STATE_CANCELLING",
+  "id": "000000000000000000000",
+  "name": "streamingdataflowflextemplatejob2-${uniqueId}",
+  "projectId": "${projectId}",
+  "requestedState": "JOB_STATE_CANCELLED",
+  "type": "JOB_TYPE_STREAMING"
 }
 
 ---
@@ -923,11 +918,6 @@ X-Xss-Protection: 0
   "projectId": "${projectId}",
   "replaceJobId": "${jobID}",
   "requestedState": "JOB_STATE_CANCELLED",
-  "serviceResources": {
-    "zones": [
-      "us-central1-a"
-    ]
-  },
   "stageStates": [],
   "startTime": "2024-04-01T12:34:56.123456Z",
   "steps": [],
@@ -1129,11 +1119,6 @@ X-Xss-Protection: 0
   },
   "projectId": "${projectId}",
   "replaceJobId": "${jobID}",
-  "serviceResources": {
-    "zones": [
-      "us-central1-a"
-    ]
-  },
   "stageStates": [],
   "startTime": "2024-04-01T12:34:56.123456Z",
   "steps": [],

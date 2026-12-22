@@ -133,9 +133,6 @@ func (r *MockService) StartJob(fqn string, project *projects.ProjectData, req *p
 				if workerZone == "" {
 					workerZone = "us-central1-a"
 				}
-				job.ServiceResources = &pb.ServiceResources{
-					Zones: []string{workerZone},
-				}
 				templateVersion := "2024-07-23-00_rc00"
 				if strings.Contains(containerSpecGCSPath, "2024-08-06") {
 					templateVersion = "2024-08-06-00_rc00"
@@ -192,11 +189,7 @@ func (r *MockService) StartJob(fqn string, project *projects.ProjectData, req *p
 			if err := r.storage.Update(ctx, fqn, job); err != nil {
 				return fmt.Errorf("error updating job %q: %v", fqn, err)
 			}
-			if jobKey == "Cloud_PubSub_to_GCS_Text_Flex" {
-				time.Sleep(10 * time.Second)
-			} else {
-				time.Sleep(1 * time.Second)
-			}
+			time.Sleep(1 * time.Second)
 		}
 
 		if job.CurrentState == pb.JobState_JOB_STATE_PENDING {
