@@ -16,17 +16,29 @@ package compute
 
 import (
 	"context"
+	"fmt"
+	"io"
+	"net/http"
+	"net/http/httptest"
 	"sort"
+	"strings"
+	"sync"
 	"testing"
 
+	compute "cloud.google.com/go/compute/apiv1"
 	computepb "cloud.google.com/go/compute/apiv1/computepb"
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/compute/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/directbase"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/lifecyclehandler"
 	"github.com/google/go-cmp/cmp"
+	"google.golang.org/api/option"
+	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
+	"k8s.io/client-go/tools/record"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 )
 
@@ -339,4 +351,754 @@ func TestApplyRouterNATCreationDefaults(t *testing.T) {
 			}
 		})
 	}
+}
+
+type fakeRouterServer struct {
+	mu       sync.Mutex
+	routers  map[string]*computepb.Router
+	onPatch  func(routerKey string)
+	onGet    func(routerKey string)
+	getErr   map[string]int
+	patchErr map[string]int
+}
+
+func newFakeRouterServer() *fakeRouterServer {
+	return &fakeRouterServer{
+		routers:  make(map[string]*computepb.Router),
+		getErr:   make(map[string]int),
+		patchErr: make(map[string]int),
+	}
+}
+
+func (s *fakeRouterServer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	w.Header().Set("Content-Type", "application/json")
+
+	if strings.Contains(r.URL.Path, "/operations/") {
+		_, _ = w.Write([]byte(`{"kind":"compute#operation","status":"DONE","name":"op-1"}`))
+		return
+	}
+
+	trimmed := strings.TrimPrefix(r.URL.Path, "/compute/v1/")
+	parts := strings.Split(trimmed, "/")
+	if len(parts) < 6 || parts[0] != "projects" || parts[2] != "regions" || parts[4] != "routers" {
+		http.Error(w, "invalid path", http.StatusBadRequest)
+		return
+	}
+	routerKey := fmt.Sprintf("projects/%s/regions/%s/routers/%s", parts[1], parts[3], parts[5])
+
+	switch r.Method {
+	case http.MethodGet:
+		if s.onGet != nil {
+			s.mu.Unlock()
+			s.onGet(routerKey)
+			s.mu.Lock()
+		}
+		if code := s.getErr[routerKey]; code != 0 {
+			http.Error(w, `{"error":{"code":500,"message":"internal error"}}`, code)
+			return
+		}
+		router, ok := s.routers[routerKey]
+		if !ok {
+			http.Error(w, `{"error":{"code":404,"message":"router not found"}}`, http.StatusNotFound)
+			return
+		}
+		out, err := (protojson.MarshalOptions{UseProtoNames: true}).Marshal(router)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		_, _ = w.Write(out)
+
+	case http.MethodPatch:
+		if s.onPatch != nil {
+			s.mu.Unlock()
+			s.onPatch(routerKey)
+			s.mu.Lock()
+		}
+		if code := s.patchErr[routerKey]; code != 0 {
+			http.Error(w, `{"error":{"code":500,"message":"internal error"}}`, code)
+			return
+		}
+		body, err := io.ReadAll(r.Body)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+		patchRouter := &computepb.Router{}
+		if err := (protojson.UnmarshalOptions{DiscardUnknown: true}).Unmarshal(body, patchRouter); err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+		router, ok := s.routers[routerKey]
+		if !ok {
+			router = &computepb.Router{
+				Name: proto.String(parts[5]),
+			}
+			s.routers[routerKey] = router
+		}
+		router.Nats = nil
+		for _, nat := range patchRouter.Nats {
+			router.Nats = append(router.Nats, proto.Clone(nat).(*computepb.RouterNat))
+		}
+		_, _ = w.Write([]byte(`{"kind":"compute#operation","status":"DONE","name":"op-1"}`))
+
+	case http.MethodPut:
+		if s.onPatch != nil {
+			s.mu.Unlock()
+			s.onPatch(routerKey)
+			s.mu.Lock()
+		}
+		if code := s.patchErr[routerKey]; code != 0 {
+			http.Error(w, `{"error":{"code":500,"message":"internal error"}}`, code)
+			return
+		}
+		body, err := io.ReadAll(r.Body)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+		updateRouter := &computepb.Router{}
+		if err := (protojson.UnmarshalOptions{DiscardUnknown: true}).Unmarshal(body, updateRouter); err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+		s.routers[routerKey] = proto.Clone(updateRouter).(*computepb.Router)
+		_, _ = w.Write([]byte(`{"kind":"compute#operation","status":"DONE","name":"op-1"}`))
+
+	default:
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+	}
+}
+
+func newTestOperations(t *testing.T, natName string) (*directbase.CreateOperation, *directbase.UpdateOperation, *directbase.DeleteOperation) {
+	scheme := runtime.NewScheme()
+	_ = krm.AddToScheme(scheme)
+
+	u := &unstructured.Unstructured{}
+	u.SetGroupVersionKind(krm.ComputeRouterNATGVK)
+	u.SetName(natName)
+	u.SetNamespace("default")
+
+	k8sClient := fake.NewClientBuilder().WithScheme(scheme).WithRuntimeObjects(u).WithStatusSubresource(u).Build()
+	lh := lifecyclehandler.LifecycleHandler{Recorder: record.NewFakeRecorder(100)}
+	createOp := directbase.NewCreateOperation(lh, k8sClient, u)
+	updateOp := directbase.NewUpdateOperation(lh, k8sClient, u)
+	deleteOp := directbase.NewDeleteOperation(k8sClient, u)
+	return createOp, updateOp, deleteOp
+}
+
+func newTestAdapter(t *testing.T, gcpClient *compute.RoutersClient, project, region, router, natName string, desiredKRM *krm.ComputeRouterNATSpec) *RouterNATAdapter {
+	mapCtx := &direct.MapContext{}
+	desiredProto := ComputeRouterNATSpec_ToProto(mapCtx, desiredKRM)
+	if mapCtx.Err() != nil {
+		t.Fatalf("ToProto error: %v", mapCtx.Err())
+	}
+	id := &krm.ComputeRouterNATIdentity{
+		Project:          project,
+		Region:           region,
+		Router:           router,
+		ComputeRouterNAT: natName,
+	}
+	return &RouterNATAdapter{
+		gcpClient:  gcpClient,
+		id:         id,
+		desiredKRM: desiredKRM,
+		desired:    desiredProto,
+	}
+}
+
+func TestRouterNAT_DeterministicLostUpdateRegression(t *testing.T) {
+	ctx := context.Background()
+	fakeServer := newFakeRouterServer()
+	srv := httptest.NewServer(fakeServer)
+	defer srv.Close()
+
+	client, err := compute.NewRoutersRESTClient(ctx,
+		option.WithEndpoint(srv.URL),
+		option.WithHTTPClient(srv.Client()),
+		option.WithoutAuthentication(),
+	)
+	if err != nil {
+		t.Fatalf("failed to create Routers client: %v", err)
+	}
+	defer client.Close()
+
+	routerKey := "projects/test-project/regions/us-central1/routers/test-router"
+	fakeServer.routers[routerKey] = &computepb.Router{
+		Name: proto.String("test-router"),
+		Nats: []*computepb.RouterNat{
+			{
+				Name:          proto.String("nat-a"),
+				MinPortsPerVm: proto.Int32(64),
+			},
+			{
+				Name:          proto.String("nat-b"),
+				MinPortsPerVm: proto.Int32(64),
+			},
+		},
+	}
+
+	adapterA := newTestAdapter(t, client, "test-project", "us-central1", "test-router", "nat-a", &krm.ComputeRouterNATSpec{
+		MinPortsPerVm: direct.LazyPtr(int64(128)),
+	})
+	adapterB := newTestAdapter(t, client, "test-project", "us-central1", "test-router", "nat-b", &krm.ComputeRouterNATSpec{
+		MinPortsPerVm: direct.LazyPtr(int64(256)),
+	})
+
+	// Both adapters call Find() and cache the initial router state
+	foundA, err := adapterA.Find(ctx)
+	if err != nil || !foundA {
+		t.Fatalf("adapterA.Find failed: found=%v, err=%v", foundA, err)
+	}
+	foundB, err := adapterB.Find(ctx)
+	if err != nil || !foundB {
+		t.Fatalf("adapterB.Find failed: found=%v, err=%v", foundB, err)
+	}
+
+	// Adapter A updates nat-a
+	_, updateOpA, _ := newTestOperations(t, "nat-a")
+	if err := adapterA.Update(ctx, updateOpA); err != nil {
+		t.Fatalf("adapterA.Update failed: %v", err)
+	}
+
+	// Adapter B updates nat-b using its previously initialized adapter
+	_, updateOpB, _ := newTestOperations(t, "nat-b")
+	if err := adapterB.Update(ctx, updateOpB); err != nil {
+		t.Fatalf("adapterB.Update failed: %v", err)
+	}
+
+	// Fetch router directly from fake server and verify both updates are preserved
+	fakeServer.mu.Lock()
+	finalRouter := proto.Clone(fakeServer.routers[routerKey]).(*computepb.Router)
+	fakeServer.mu.Unlock()
+
+	var gotMinPortsA, gotMinPortsB int32
+	var foundFinalA, foundFinalB bool
+	for _, nat := range finalRouter.Nats {
+		if nat.GetName() == "nat-a" {
+			gotMinPortsA = nat.GetMinPortsPerVm()
+			foundFinalA = true
+		}
+		if nat.GetName() == "nat-b" {
+			gotMinPortsB = nat.GetMinPortsPerVm()
+			foundFinalB = true
+		}
+	}
+
+	if !foundFinalA || gotMinPortsA != 128 {
+		t.Errorf("lost update detected for nat-a: expected MinPortsPerVm=128, got %d (found=%v)", gotMinPortsA, foundFinalA)
+	}
+	if !foundFinalB || gotMinPortsB != 256 {
+		t.Errorf("lost update detected for nat-b: expected MinPortsPerVm=256, got %d (found=%v)", gotMinPortsB, foundFinalB)
+	}
+}
+
+func TestRouterNAT_ConcurrentReconciliation(t *testing.T) {
+	tests := []struct {
+		name         string
+		initialNats  []*computepb.RouterNat
+		opA          string // "create", "update", "delete"
+		desiredKRMA  *krm.ComputeRouterNATSpec
+		opB          string
+		desiredKRMB  *krm.ComputeRouterNATSpec
+		validateFunc func(t *testing.T, finalNats []*computepb.RouterNat)
+	}{
+		{
+			name:        "Concurrent creates",
+			initialNats: []*computepb.RouterNat{},
+			opA:         "create",
+			desiredKRMA: &krm.ComputeRouterNATSpec{
+				MinPortsPerVm: direct.LazyPtr(int64(128)),
+			},
+			opB: "create",
+			desiredKRMB: &krm.ComputeRouterNATSpec{
+				MinPortsPerVm: direct.LazyPtr(int64(256)),
+			},
+			validateFunc: func(t *testing.T, finalNats []*computepb.RouterNat) {
+				if len(finalNats) != 2 {
+					t.Fatalf("expected 2 NATs, got %d", len(finalNats))
+				}
+				names := map[string]int32{}
+				for _, n := range finalNats {
+					names[n.GetName()] = n.GetMinPortsPerVm()
+				}
+				if names["nat-a"] != 128 {
+					t.Errorf("expected nat-a minPorts=128, got %d", names["nat-a"])
+				}
+				if names["nat-b"] != 256 {
+					t.Errorf("expected nat-b minPorts=256, got %d", names["nat-b"])
+				}
+			},
+		},
+		{
+			name: "Concurrent updates",
+			initialNats: []*computepb.RouterNat{
+				{Name: proto.String("nat-a"), MinPortsPerVm: proto.Int32(64)},
+				{Name: proto.String("nat-b"), MinPortsPerVm: proto.Int32(64)},
+			},
+			opA: "update",
+			desiredKRMA: &krm.ComputeRouterNATSpec{
+				MinPortsPerVm: direct.LazyPtr(int64(128)),
+			},
+			opB: "update",
+			desiredKRMB: &krm.ComputeRouterNATSpec{
+				MinPortsPerVm: direct.LazyPtr(int64(256)),
+			},
+			validateFunc: func(t *testing.T, finalNats []*computepb.RouterNat) {
+				if len(finalNats) != 2 {
+					t.Fatalf("expected 2 NATs, got %d", len(finalNats))
+				}
+				names := map[string]int32{}
+				for _, n := range finalNats {
+					names[n.GetName()] = n.GetMinPortsPerVm()
+				}
+				if names["nat-a"] != 128 {
+					t.Errorf("expected nat-a minPorts=128, got %d", names["nat-a"])
+				}
+				if names["nat-b"] != 256 {
+					t.Errorf("expected nat-b minPorts=256, got %d", names["nat-b"])
+				}
+			},
+		},
+		{
+			name: "Create and update",
+			initialNats: []*computepb.RouterNat{
+				{Name: proto.String("nat-a"), MinPortsPerVm: proto.Int32(64)},
+			},
+			opA: "update",
+			desiredKRMA: &krm.ComputeRouterNATSpec{
+				MinPortsPerVm: direct.LazyPtr(int64(128)),
+			},
+			opB: "create",
+			desiredKRMB: &krm.ComputeRouterNATSpec{
+				MinPortsPerVm: direct.LazyPtr(int64(256)),
+			},
+			validateFunc: func(t *testing.T, finalNats []*computepb.RouterNat) {
+				if len(finalNats) != 2 {
+					t.Fatalf("expected 2 NATs, got %d", len(finalNats))
+				}
+				names := map[string]int32{}
+				for _, n := range finalNats {
+					names[n.GetName()] = n.GetMinPortsPerVm()
+				}
+				if names["nat-a"] != 128 {
+					t.Errorf("expected nat-a minPorts=128, got %d", names["nat-a"])
+				}
+				if names["nat-b"] != 256 {
+					t.Errorf("expected nat-b minPorts=256, got %d", names["nat-b"])
+				}
+			},
+		},
+		{
+			name: "Delete and update",
+			initialNats: []*computepb.RouterNat{
+				{Name: proto.String("nat-a"), MinPortsPerVm: proto.Int32(64)},
+				{Name: proto.String("nat-b"), MinPortsPerVm: proto.Int32(64)},
+			},
+			opA: "delete",
+			opB: "update",
+			desiredKRMB: &krm.ComputeRouterNATSpec{
+				MinPortsPerVm: direct.LazyPtr(int64(256)),
+			},
+			validateFunc: func(t *testing.T, finalNats []*computepb.RouterNat) {
+				if len(finalNats) != 1 {
+					t.Fatalf("expected 1 NAT remaining, got %d", len(finalNats))
+				}
+				if finalNats[0].GetName() != "nat-b" || finalNats[0].GetMinPortsPerVm() != 256 {
+					t.Errorf("expected nat-b with minPorts=256, got %s with minPorts=%d", finalNats[0].GetName(), finalNats[0].GetMinPortsPerVm())
+				}
+			},
+		},
+		{
+			name: "Concurrent deletes",
+			initialNats: []*computepb.RouterNat{
+				{Name: proto.String("nat-a"), MinPortsPerVm: proto.Int32(64)},
+				{Name: proto.String("nat-b"), MinPortsPerVm: proto.Int32(64)},
+			},
+			opA: "delete",
+			opB: "delete",
+			validateFunc: func(t *testing.T, finalNats []*computepb.RouterNat) {
+				if len(finalNats) != 0 {
+					t.Fatalf("expected 0 NATs remaining, got %d", len(finalNats))
+				}
+			},
+		},
+		{
+			name: "Preserve unmanaged NAT",
+			initialNats: []*computepb.RouterNat{
+				{Name: proto.String("nat-a"), MinPortsPerVm: proto.Int32(64)},
+				{Name: proto.String("nat-b"), MinPortsPerVm: proto.Int32(64)},
+				{Name: proto.String("nat-unmanaged"), MinPortsPerVm: proto.Int32(512)},
+			},
+			opA: "update",
+			desiredKRMA: &krm.ComputeRouterNATSpec{
+				MinPortsPerVm: direct.LazyPtr(int64(128)),
+			},
+			opB: "delete",
+			validateFunc: func(t *testing.T, finalNats []*computepb.RouterNat) {
+				if len(finalNats) != 2 {
+					t.Fatalf("expected 2 NATs remaining, got %d", len(finalNats))
+				}
+				names := map[string]int32{}
+				for _, n := range finalNats {
+					names[n.GetName()] = n.GetMinPortsPerVm()
+				}
+				if names["nat-a"] != 128 {
+					t.Errorf("expected nat-a minPorts=128, got %d", names["nat-a"])
+				}
+				if names["nat-unmanaged"] != 512 {
+					t.Errorf("expected nat-unmanaged minPorts=512, got %d", names["nat-unmanaged"])
+				}
+			},
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			ctx := context.Background()
+			fakeServer := newFakeRouterServer()
+			srv := httptest.NewServer(fakeServer)
+			defer srv.Close()
+
+			client, err := compute.NewRoutersRESTClient(ctx,
+				option.WithEndpoint(srv.URL),
+				option.WithHTTPClient(srv.Client()),
+				option.WithoutAuthentication(),
+			)
+			if err != nil {
+				t.Fatalf("failed to create Routers client: %v", err)
+			}
+			defer client.Close()
+
+			routerKey := "projects/test-project/regions/us-central1/routers/test-router"
+			var initNats []*computepb.RouterNat
+			for _, n := range tc.initialNats {
+				initNats = append(initNats, proto.Clone(n).(*computepb.RouterNat))
+			}
+			fakeServer.routers[routerKey] = &computepb.Router{
+				Name: proto.String("test-router"),
+				Nats: initNats,
+			}
+
+			krmA := tc.desiredKRMA
+			if krmA == nil {
+				krmA = &krm.ComputeRouterNATSpec{}
+			}
+			krmB := tc.desiredKRMB
+			if krmB == nil {
+				krmB = &krm.ComputeRouterNATSpec{}
+			}
+
+			adapterA := newTestAdapter(t, client, "test-project", "us-central1", "test-router", "nat-a", krmA)
+			adapterB := newTestAdapter(t, client, "test-project", "us-central1", "test-router", "nat-b", krmB)
+
+			// Pre-populate Find() for operations that expect prior discovery
+			_, _ = adapterA.Find(ctx)
+			_, _ = adapterB.Find(ctx)
+
+			createOpA, updateOpA, deleteOpA := newTestOperations(t, "nat-a")
+			createOpB, updateOpB, deleteOpB := newTestOperations(t, "nat-b")
+
+			executeOp := func(op string, adapter *RouterNATAdapter, cOp *directbase.CreateOperation, uOp *directbase.UpdateOperation, dOp *directbase.DeleteOperation) error {
+				switch op {
+				case "create":
+					return adapter.Create(ctx, cOp)
+				case "update":
+					return adapter.Update(ctx, uOp)
+				case "delete":
+					_, err := adapter.Delete(ctx, dOp)
+					return err
+				default:
+					return fmt.Errorf("unknown op %s", op)
+				}
+			}
+
+			var wg sync.WaitGroup
+			var errA, errB error
+
+			barrier := make(chan struct{})
+
+			wg.Add(2)
+			go func() {
+				defer wg.Done()
+				<-barrier
+				errA = executeOp(tc.opA, adapterA, createOpA, updateOpA, deleteOpA)
+			}()
+			go func() {
+				defer wg.Done()
+				<-barrier
+				errB = executeOp(tc.opB, adapterB, createOpB, updateOpB, deleteOpB)
+			}()
+
+			close(barrier)
+			wg.Wait()
+
+			if errA != nil {
+				t.Fatalf("operation A (%s) failed: %v", tc.opA, errA)
+			}
+			if errB != nil {
+				t.Fatalf("operation B (%s) failed: %v", tc.opB, errB)
+			}
+
+			fakeServer.mu.Lock()
+			finalRouter := proto.Clone(fakeServer.routers[routerKey]).(*computepb.Router)
+			fakeServer.mu.Unlock()
+
+			tc.validateFunc(t, finalRouter.Nats)
+		})
+	}
+}
+
+func TestRouterNAT_SerializationAcrossMutation(t *testing.T) {
+	ctx := context.Background()
+	fakeServer := newFakeRouterServer()
+	srv := httptest.NewServer(fakeServer)
+	defer srv.Close()
+
+	client, err := compute.NewRoutersRESTClient(ctx,
+		option.WithEndpoint(srv.URL),
+		option.WithHTTPClient(srv.Client()),
+		option.WithoutAuthentication(),
+	)
+	if err != nil {
+		t.Fatalf("failed to create Routers client: %v", err)
+	}
+	defer client.Close()
+
+	routerKey1 := "projects/test-project/regions/us-central1/routers/router-1"
+	routerKey2 := "projects/test-project/regions/us-central1/routers/router-2"
+
+	fakeServer.routers[routerKey1] = &computepb.Router{
+		Name: proto.String("router-1"),
+		Nats: []*computepb.RouterNat{
+			{Name: proto.String("nat-1"), MinPortsPerVm: proto.Int32(64)},
+		},
+	}
+	fakeServer.routers[routerKey2] = &computepb.Router{
+		Name: proto.String("router-2"),
+		Nats: []*computepb.RouterNat{
+			{Name: proto.String("nat-2"), MinPortsPerVm: proto.Int32(64)},
+		},
+	}
+
+	adapter1 := newTestAdapter(t, client, "test-project", "us-central1", "router-1", "nat-1", &krm.ComputeRouterNATSpec{
+		MinPortsPerVm: direct.LazyPtr(int64(128)),
+	})
+	_, _ = adapter1.Find(ctx)
+
+	inPatch := make(chan struct{})
+	continuePatch := make(chan struct{})
+
+	fakeServer.onPatch = func(key string) {
+		if key == routerKey1 {
+			close(inPatch)
+			<-continuePatch
+		}
+	}
+
+	_, updateOp1, _ := newTestOperations(t, "nat-1")
+	var updateErr error
+	var wg sync.WaitGroup
+	wg.Add(1)
+	go func() {
+		defer wg.Done()
+		updateErr = adapter1.Update(ctx, updateOp1)
+	}()
+
+	// Wait until adapter1 is inside PATCH
+	<-inPatch
+
+	// Verify router-1 is locked
+	if routerLocks.TryLock(routerKey1) {
+		t.Errorf("expected router-1 to be locked during mutation, but TryLock succeeded")
+		routerLocks.Unlock(routerKey1)
+	}
+
+	// Verify router-2 is NOT locked (different routers reconcile concurrently)
+	if !routerLocks.TryLock(routerKey2) {
+		t.Errorf("expected router-2 to not be locked, but TryLock failed")
+	} else {
+		routerLocks.Unlock(routerKey2)
+	}
+
+	close(continuePatch)
+	wg.Wait()
+
+	if updateErr != nil {
+		t.Fatalf("adapter1.Update failed: %v", updateErr)
+	}
+
+	// Verify router-1 lock is released after mutation completes
+	if !routerLocks.TryLock(routerKey1) {
+		t.Errorf("expected router-1 lock to be released after update, but TryLock failed")
+	} else {
+		routerLocks.Unlock(routerKey1)
+	}
+}
+
+func TestRouterNAT_LockReleasedOnError(t *testing.T) {
+	ctx := context.Background()
+	fakeServer := newFakeRouterServer()
+	srv := httptest.NewServer(fakeServer)
+	defer srv.Close()
+
+	client, err := compute.NewRoutersRESTClient(ctx,
+		option.WithEndpoint(srv.URL),
+		option.WithHTTPClient(srv.Client()),
+		option.WithoutAuthentication(),
+	)
+	if err != nil {
+		t.Fatalf("failed to create Routers client: %v", err)
+	}
+	defer client.Close()
+
+	routerKey := "projects/test-project/regions/us-central1/routers/err-router"
+
+	t.Run("GET error", func(t *testing.T) {
+		fakeServer.getErr[routerKey] = http.StatusInternalServerError
+		defer delete(fakeServer.getErr, routerKey)
+
+		adapter := newTestAdapter(t, client, "test-project", "us-central1", "err-router", "nat-1", &krm.ComputeRouterNATSpec{
+			MinPortsPerVm: direct.LazyPtr(int64(128)),
+		})
+		_, updateOp, _ := newTestOperations(t, "nat-1")
+
+		err := adapter.Update(ctx, updateOp)
+		if err == nil {
+			t.Fatal("expected error, got nil")
+		}
+
+		if !routerLocks.TryLock(routerKey) {
+			t.Errorf("expected lock to be released on GET error, but TryLock failed")
+		} else {
+			routerLocks.Unlock(routerKey)
+		}
+	})
+
+	t.Run("PATCH error", func(t *testing.T) {
+		fakeServer.routers[routerKey] = &computepb.Router{
+			Name: proto.String("err-router"),
+			Nats: []*computepb.RouterNat{
+				{Name: proto.String("nat-1"), MinPortsPerVm: proto.Int32(64)},
+			},
+		}
+		fakeServer.patchErr[routerKey] = http.StatusInternalServerError
+		defer delete(fakeServer.patchErr, routerKey)
+
+		adapter := newTestAdapter(t, client, "test-project", "us-central1", "err-router", "nat-1", &krm.ComputeRouterNATSpec{
+			MinPortsPerVm: direct.LazyPtr(int64(128)),
+		})
+		_, updateOp, _ := newTestOperations(t, "nat-1")
+
+		err := adapter.Update(ctx, updateOp)
+		if err == nil {
+			t.Fatal("expected error, got nil")
+		}
+
+		if !routerLocks.TryLock(routerKey) {
+			t.Errorf("expected lock to be released on PATCH error, but TryLock failed")
+		} else {
+			routerLocks.Unlock(routerKey)
+		}
+	})
+
+	t.Run("DELETE error", func(t *testing.T) {
+		fakeServer.routers[routerKey] = &computepb.Router{
+			Name: proto.String("err-router"),
+			Nats: []*computepb.RouterNat{
+				{Name: proto.String("nat-1"), MinPortsPerVm: proto.Int32(64)},
+			},
+		}
+		fakeServer.patchErr[routerKey] = http.StatusInternalServerError
+		defer delete(fakeServer.patchErr, routerKey)
+
+		adapter := newTestAdapter(t, client, "test-project", "us-central1", "err-router", "nat-1", &krm.ComputeRouterNATSpec{})
+		_, _, deleteOp := newTestOperations(t, "nat-1")
+
+		_, err := adapter.Delete(ctx, deleteOp)
+		if err == nil {
+			t.Fatal("expected error, got nil")
+		}
+
+		if !routerLocks.TryLock(routerKey) {
+			t.Errorf("expected lock to be released on DELETE error, but TryLock failed")
+		} else {
+			routerLocks.Unlock(routerKey)
+		}
+	})
+}
+
+func TestRouterNAT_ReconciliationIdempotency(t *testing.T) {
+	ctx := context.Background()
+	fakeServer := newFakeRouterServer()
+	srv := httptest.NewServer(fakeServer)
+	defer srv.Close()
+
+	client, err := compute.NewRoutersRESTClient(ctx,
+		option.WithEndpoint(srv.URL),
+		option.WithHTTPClient(srv.Client()),
+		option.WithoutAuthentication(),
+	)
+	if err != nil {
+		t.Fatalf("failed to create Routers client: %v", err)
+	}
+	defer client.Close()
+
+	routerKey := "projects/test-project/regions/us-central1/routers/idempotent-router"
+
+	t.Run("Create when NAT already exists", func(t *testing.T) {
+		fakeServer.routers[routerKey] = &computepb.Router{
+			Name: proto.String("idempotent-router"),
+			Nats: []*computepb.RouterNat{
+				{Name: proto.String("nat-1"), MinPortsPerVm: proto.Int32(128)},
+			},
+		}
+
+		adapter := newTestAdapter(t, client, "test-project", "us-central1", "idempotent-router", "nat-1", &krm.ComputeRouterNATSpec{
+			MinPortsPerVm: direct.LazyPtr(int64(128)),
+		})
+		createOp, _, _ := newTestOperations(t, "nat-1")
+
+		if err := adapter.Create(ctx, createOp); err != nil {
+			t.Fatalf("Create when already existing failed: %v", err)
+		}
+	})
+
+	t.Run("Delete when NAT already deleted", func(t *testing.T) {
+		fakeServer.routers[routerKey] = &computepb.Router{
+			Name: proto.String("idempotent-router"),
+			Nats: []*computepb.RouterNat{
+				{Name: proto.String("other-nat")},
+			},
+		}
+
+		adapter := newTestAdapter(t, client, "test-project", "us-central1", "idempotent-router", "nat-1", &krm.ComputeRouterNATSpec{})
+		_, _, deleteOp := newTestOperations(t, "nat-1")
+
+		deleted, err := adapter.Delete(ctx, deleteOp)
+		if err != nil {
+			t.Fatalf("Delete when already deleted returned error: %v", err)
+		}
+		if !deleted {
+			t.Errorf("expected deleted=true, got %v", deleted)
+		}
+	})
+
+	t.Run("Delete when parent router does not exist", func(t *testing.T) {
+		delete(fakeServer.routers, routerKey)
+
+		adapter := newTestAdapter(t, client, "test-project", "us-central1", "idempotent-router", "nat-1", &krm.ComputeRouterNATSpec{})
+		_, _, deleteOp := newTestOperations(t, "nat-1")
+
+		deleted, err := adapter.Delete(ctx, deleteOp)
+		if err != nil {
+			t.Fatalf("Delete when router not found returned error: %v", err)
+		}
+		if !deleted {
+			t.Errorf("expected deleted=true, got %v", deleted)
+		}
+	})
 }
