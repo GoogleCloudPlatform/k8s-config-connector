@@ -417,6 +417,7 @@ conditions:
   status: string
   type: string
 createTime: string
+externalRef: string
 observedGeneration: integer
 updateTime: string
 ```
@@ -432,7 +433,7 @@ updateTime: string
         <td><code>conditions</code></td>
         <td>
             <p><code class="apitype">list (object)</code></p>
-            <p>Conditions represent the latest available observation of the resource's current state.</p>
+            <p>Conditions represent the latest available observations of the object's current state.</p>
         </td>
     </tr>
     <tr>
@@ -482,6 +483,13 @@ updateTime: string
         <td>
             <p><code class="apitype">string</code></p>
             <p>Output only. The timestamp when the resource was created.</p>
+        </td>
+    </tr>
+    <tr>
+        <td><code>externalRef</code></td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>A unique specifier for the NetworkServicesEndpointPolicy resource in GCP.</p>
         </td>
     </tr>
     <tr>

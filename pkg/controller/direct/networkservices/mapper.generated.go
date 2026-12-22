@@ -173,6 +173,84 @@ func AgentGateway_SelfManaged_v1alpha1_ToProto(mapCtx *direct.MapContext, in *kr
 	out.ResourceUris = in.ResourceURIs
 	return out
 }
+func EndpointpolicyEndpointMatcher_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.EndpointMatcher) *krmnetworkservicesv1beta1.EndpointpolicyEndpointMatcher {
+	if in == nil {
+		return nil
+	}
+	out := &krmnetworkservicesv1beta1.EndpointpolicyEndpointMatcher{}
+	out.MetadataLabelMatcher = EndpointpolicyMetadataLabelMatcher_v1beta1_FromProto(mapCtx, in.GetMetadataLabelMatcher())
+	return out
+}
+func EndpointpolicyEndpointMatcher_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmnetworkservicesv1beta1.EndpointpolicyEndpointMatcher) *pb.EndpointMatcher {
+	if in == nil {
+		return nil
+	}
+	out := &pb.EndpointMatcher{}
+	if oneof := EndpointpolicyMetadataLabelMatcher_v1beta1_ToProto(mapCtx, in.MetadataLabelMatcher); oneof != nil {
+		out.MatcherType = &pb.EndpointMatcher_MetadataLabelMatcher_{MetadataLabelMatcher: oneof}
+	}
+	return out
+}
+func EndpointpolicyMetadataLabelMatcher_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.EndpointMatcher_MetadataLabelMatcher) *krmnetworkservicesv1beta1.EndpointpolicyMetadataLabelMatcher {
+	if in == nil {
+		return nil
+	}
+	out := &krmnetworkservicesv1beta1.EndpointpolicyMetadataLabelMatcher{}
+	out.MetadataLabelMatchCriteria = direct.Enum_FromProto(mapCtx, in.GetMetadataLabelMatchCriteria())
+	out.MetadataLabels = direct.Slice_FromProto(mapCtx, in.MetadataLabels, EndpointpolicyMetadataLabels_v1beta1_FromProto)
+	return out
+}
+func EndpointpolicyMetadataLabelMatcher_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmnetworkservicesv1beta1.EndpointpolicyMetadataLabelMatcher) *pb.EndpointMatcher_MetadataLabelMatcher {
+	if in == nil {
+		return nil
+	}
+	out := &pb.EndpointMatcher_MetadataLabelMatcher{}
+	out.MetadataLabelMatchCriteria = direct.Enum_ToProto[pb.EndpointMatcher_MetadataLabelMatcher_MetadataLabelMatchCriteria](mapCtx, in.MetadataLabelMatchCriteria)
+	out.MetadataLabels = direct.Slice_ToProto(mapCtx, in.MetadataLabels, EndpointpolicyMetadataLabels_v1beta1_ToProto)
+	return out
+}
+
+/* found existing non-generated mapping function "EndpointpolicyMetadataLabels_v1beta1_FromProto", skipping
+func EndpointpolicyMetadataLabels_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.EndpointMatcher_MetadataLabelMatcher_MetadataLabels) *krmnetworkservicesv1beta1.EndpointpolicyMetadataLabels {
+	if in == nil {
+		return nil
+	}
+	out := &krmnetworkservicesv1beta1.EndpointpolicyMetadataLabels{}
+	out.LabelName = in.GetLabelName()
+	out.LabelValue = in.GetLabelValue()
+	return out
+}
+*/
+
+/*
+found existing non-generated mapping function "EndpointpolicyMetadataLabels_v1beta1_ToProto", skipping
+
+	func EndpointpolicyMetadataLabels_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmnetworkservicesv1beta1.EndpointpolicyMetadataLabels) *pb.EndpointMatcher_MetadataLabelMatcher_MetadataLabels {
+		if in == nil {
+			return nil
+		}
+		out := &pb.EndpointMatcher_MetadataLabelMatcher_MetadataLabels{}
+		out.LabelName = EndpointpolicyMetadataLabels_LabelName_ToProto(mapCtx, in.LabelName)
+		out.LabelValue = EndpointpolicyMetadataLabels_LabelValue_ToProto(mapCtx, in.LabelValue)
+		return out
+	}
+*/
+func EndpointpolicyTrafficPortSelector_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.TrafficPortSelector) *krmnetworkservicesv1beta1.EndpointpolicyTrafficPortSelector {
+	if in == nil {
+		return nil
+	}
+	out := &krmnetworkservicesv1beta1.EndpointpolicyTrafficPortSelector{}
+	out.Ports = in.Ports
+	return out
+}
+func EndpointpolicyTrafficPortSelector_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmnetworkservicesv1beta1.EndpointpolicyTrafficPortSelector) *pb.TrafficPortSelector {
+	if in == nil {
+		return nil
+	}
+	out := &pb.TrafficPortSelector{}
+	out.Ports = in.Ports
+	return out
+}
 func ExtensionChain_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ExtensionChain) *krmnetworkservicesv1alpha1.ExtensionChain {
 	if in == nil {
 		return nil
@@ -915,6 +993,78 @@ func NetworkServicesAuthzExtensionSpec_v1alpha1_ToProto(mapCtx *direct.MapContex
 	out.WireFormat = direct.Enum_ToProto[pb.WireFormat](mapCtx, in.WireFormat)
 	return out
 }
+func NetworkServicesEndpointPolicyObservedState_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.EndpointPolicy) *krmnetworkservicesv1beta1.NetworkServicesEndpointPolicyObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krmnetworkservicesv1beta1.NetworkServicesEndpointPolicyObservedState{}
+	// MISSING: Name
+	// MISSING: CreateTime
+	// MISSING: UpdateTime
+	// MISSING: Labels
+	// MISSING: ServerTLSPolicy
+	// MISSING: ClientTLSPolicy
+	return out
+}
+func NetworkServicesEndpointPolicyObservedState_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmnetworkservicesv1beta1.NetworkServicesEndpointPolicyObservedState) *pb.EndpointPolicy {
+	if in == nil {
+		return nil
+	}
+	out := &pb.EndpointPolicy{}
+	// MISSING: Name
+	// MISSING: CreateTime
+	// MISSING: UpdateTime
+	// MISSING: Labels
+	// MISSING: ServerTLSPolicy
+	// MISSING: ClientTLSPolicy
+	return out
+}
+
+/* found existing non-generated mapping function "NetworkServicesEndpointPolicySpec_v1beta1_FromProto", skipping
+func NetworkServicesEndpointPolicySpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.EndpointPolicy) *krmnetworkservicesv1beta1.NetworkServicesEndpointPolicySpec {
+	if in == nil {
+		return nil
+	}
+	out := &krmnetworkservicesv1beta1.NetworkServicesEndpointPolicySpec{}
+	// MISSING: Name
+	// MISSING: CreateTime
+	// MISSING: UpdateTime
+	// MISSING: Labels
+	out.Type = direct.Enum_FromProto(mapCtx, in.GetType())
+	if in.GetAuthorizationPolicy() != "" {
+		out.AuthorizationPolicyRef = &krmnetworkservicesv1beta1.EndpointpolicyAuthorizationPolicyRef{External: in.GetAuthorizationPolicy()}
+	}
+	out.EndpointMatcher = EndpointpolicyEndpointMatcher_v1beta1_FromProto(mapCtx, in.GetEndpointMatcher())
+	out.TrafficPortSelector = EndpointpolicyTrafficPortSelector_v1beta1_FromProto(mapCtx, in.GetTrafficPortSelector())
+	out.Description = direct.LazyPtr(in.GetDescription())
+	// MISSING: ServerTLSPolicy
+	// MISSING: ClientTLSPolicy
+	return out
+}
+*/
+
+/* found existing non-generated mapping function "NetworkServicesEndpointPolicySpec_v1beta1_ToProto", skipping
+func NetworkServicesEndpointPolicySpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmnetworkservicesv1beta1.NetworkServicesEndpointPolicySpec) *pb.EndpointPolicy {
+	if in == nil {
+		return nil
+	}
+	out := &pb.EndpointPolicy{}
+	// MISSING: Name
+	// MISSING: CreateTime
+	// MISSING: UpdateTime
+	// MISSING: Labels
+	out.Type = direct.Enum_ToProto[pb.EndpointPolicy_EndpointPolicyType](mapCtx, in.Type)
+	if in.AuthorizationPolicyRef != nil {
+		out.AuthorizationPolicy = in.AuthorizationPolicyRef.External
+	}
+	out.EndpointMatcher = EndpointpolicyEndpointMatcher_v1beta1_ToProto(mapCtx, in.EndpointMatcher)
+	out.TrafficPortSelector = EndpointpolicyTrafficPortSelector_v1beta1_ToProto(mapCtx, in.TrafficPortSelector)
+	out.Description = direct.ValueOf(in.Description)
+	// MISSING: ServerTLSPolicy
+	// MISSING: ClientTLSPolicy
+	return out
+}
+*/
 
 /* found existing non-generated mapping function "NetworkServicesGatewaySpec_v1beta1_FromProto", skipping
 func NetworkServicesGatewaySpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Gateway) *krmnetworkservicesv1beta1.NetworkServicesGatewaySpec {
