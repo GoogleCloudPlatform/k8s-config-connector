@@ -79,6 +79,9 @@ func WorkloadIdentityPoolProviderToUnstructured(r *dclService.WorkloadIdentityPo
 		if r.Oidc.IssuerUri != nil {
 			rOidc["issuerUri"] = *r.Oidc.IssuerUri
 		}
+		if r.Oidc.JwksJson != nil {
+			rOidc["jwksJson"] = *r.Oidc.JwksJson
+		}
 		u.Object["oidc"] = rOidc
 	}
 	if r.Project != nil {
@@ -194,6 +197,13 @@ func UnstructuredToWorkloadIdentityPoolProvider(u *unstructured.Resource) (*dclS
 					r.Oidc.IssuerUri = dcl.String(s)
 				} else {
 					return nil, fmt.Errorf("r.Oidc.IssuerUri: expected string")
+				}
+			}
+			if _, ok := rOidc["jwksJson"]; ok {
+				if s, ok := rOidc["jwksJson"].(string); ok {
+					r.Oidc.JwksJson = dcl.String(s)
+				} else {
+					return nil, fmt.Errorf("r.Oidc.JwksJson: expected string")
 				}
 			}
 		} else {

@@ -123,6 +123,7 @@ type WorkloadIdentityPoolProviderOidc struct {
 	empty            bool     `json:"-"`
 	IssuerUri        *string  `json:"issuerUri"`
 	AllowedAudiences []string `json:"allowedAudiences"`
+	JwksJson         *string  `json:"jwksJson"`
 }
 
 type jsonWorkloadIdentityPoolProviderOidc WorkloadIdentityPoolProviderOidc
@@ -143,6 +144,8 @@ func (r *WorkloadIdentityPoolProviderOidc) UnmarshalJSON(data []byte) error {
 		r.IssuerUri = res.IssuerUri
 
 		r.AllowedAudiences = res.AllowedAudiences
+
+		r.JwksJson = res.JwksJson
 
 	}
 	return nil
