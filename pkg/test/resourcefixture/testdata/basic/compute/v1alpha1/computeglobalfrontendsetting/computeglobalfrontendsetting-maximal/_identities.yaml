@@ -1,0 +1,6 @@
+- caisURL: //compute.googleapis.com/projects/${projectId}/global/globalFrontendSettings
+  group: compute.cnrm.cloud.google.com
+  kind: ComputeGlobalFrontendSetting
+  name: computeglobalfrontendsetting-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1

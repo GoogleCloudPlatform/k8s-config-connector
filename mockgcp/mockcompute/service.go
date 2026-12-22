@@ -32,6 +32,8 @@ import (
 	"google.golang.org/protobuf/proto"
 
 	pb "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/generated/mockgcp/cloud/compute/v1"
+
+	"cloud.google.com/go/compute/apiv1/computepb"
 )
 
 func init() {
@@ -164,6 +166,7 @@ func (s *MockService) Register(grpcServer *grpc.Server) {
 	pb.RegisterInstanceSettingsServiceServer(grpcServer, &instanceSettingsV1{MockService: s})
 	pb.RegisterSnapshotSettingsServiceServer(grpcServer, &SnapshotSettingsV1{MockService: s})
 	pb.RegisterPreviewFeaturesServer(grpcServer, &PreviewFeaturesV1{MockService: s})
+	computepb.RegisterGlobalFrontendSettingsServiceServer(grpcServer, &GlobalFrontendSettingsV1{MockService: s})
 }
 
 func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (http.Handler, error) {
@@ -438,6 +441,9 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 		return nil, err
 	}
 	if err := RegisterGlobalVmExtensionPoliciesHandler(ctx, mux.ServeMux, &GlobalVmExtensionPoliciesV1{MockService: s}); err != nil {
+		return nil, err
+	}
+	if err := RegisterGlobalFrontendSettingsHandler(ctx, mux.ServeMux, &GlobalFrontendSettingsV1{MockService: s}); err != nil {
 		return nil, err
 	}
 	if err := RegisterInstantSnapshotGroupsHandler(ctx, mux.ServeMux, &InstantSnapshotGroupsV1{MockService: s}); err != nil {

@@ -1,5 +1,22 @@
 # Compute Service Journals
 
+### [2026-12-21] Greenfield: Implement MockGCP and Alignment for ComputeGlobalFrontendSetting
+- **Context**: Implemented Phase 3 MockGCP service and test alignment for `ComputeGlobalFrontendSetting` (`compute.cnrm.cloud.google.com/v1alpha1`, issue #19423) backing `google.cloud.compute.v1.GlobalFrontendSettings` following `kcc-direct-mockgcp-implementer` and `reviewgen-greenfield-mockgcp`.
+- **Mock Service Implementation**:
+  - Implemented `GlobalFrontendSettingsV1` in `mockgcp/mockcompute/computeglobalfrontendsettings.go` with `Get` and `Patch` methods implementing `computepb.GlobalFrontendSettingsServiceServer`.
+  - Registered `computepb.RegisterGlobalFrontendSettingsServiceServer` and HTTP handler `RegisterGlobalFrontendSettingsHandler` with `mux.ServeMux` in `mockgcp/mockcompute/service.go`.
+  - The resource is a project-level singleton: default values (`bundleType: INDIVIDUAL`, `name: globalFrontendSettings`) are populated on initial `Get` if not previously stored.
+  - On `Patch`, updates `bundleType`, sets `creationTimestamp`, `id`, `name: 419_`, and `selfLink`, and returns an LRO `computepb.GlobalFrontendSettingsPatchResponse` wrapping the operation.
+- **Normalization & Golden Alignment**:
+  - In `mockgcp/mockcompute/normalize.go`, added normalizers for `.operation.insertTime`, `.operation.startTime`, `.operation.id`, and `.operation.user` on the nested `GlobalFrontendSettingsPatchResponse.operation`.
+  - In `pkg/test/resourcefixture/golden_alignment_test.go`, normalized volatile operation metadata (`id`, `insertTime`, `startTime`, `user`) when `operationType` is present.
+  - Allowlisted `ComputeGlobalFrontendSetting` in `config/tests/samples/create/harness.go`.
+  - Generated `_http_mock.log` for both `computeglobalfrontendsetting-minimal` and `computeglobalfrontendsetting-maximal` fixtures.
+- **Verification**:
+  - Verified `./hack/compare-mock` on both `computeglobalfrontendsetting-minimal` and `computeglobalfrontendsetting-maximal` with 0 diffs.
+  - Verified `TestGoldenLogAlignment/compute/v1alpha1/computeglobalfrontendsetting` passed with 0 discrepancies.
+  - Ran `./dev/ci/presubmits/tests-e2e-fixtures-suite compute` with all 233 tests passing.
+
 ### [2026-12-17] TF Field: Add stackType: IPV6_ONLY to ComputeSubnetwork
 - **Context**: Added support for `spec.stackType: IPV6_ONLY` on `ComputeSubnetwork` (issue #18720) following `update-terraform-fields` and `test-terraform-fields`.
 - **TF Provider Patch & CRD**:
@@ -1224,6 +1241,22 @@
   - Synchronized `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` for `computeinterconnects.compute.cnrm.cloud.google.com`.
   - Verified `apis/compute/generate.sh` idempotency.
   - All tests in `apis/compute/...`, `pkg/controller/direct/compute/...`, and `tests/apichecks/...` passed cleanly.
+
+### [2026-12-21] Greenfield: Implement direct controller, E2E fixtures, and fuzzer for ComputeGlobalFrontendSetting
+- **Context**: Implementing Greenfield Step 2 direct controller, fuzzer, and real-GCP E2E fixtures for `ComputeGlobalFrontendSetting` (issue #17898).
+- **Controller Implementation & Singleton Lifecycle**:
+  - Generated direct controller and fuzzer with `controllerbuilder generate-controller` and `generate-fuzzer` for `ComputeGlobalFrontendSetting:GlobalFrontendSettings`.
+  - Registered `ComputeGlobalFrontendSetting` in `pkg/controller/resourceconfig/static_config.go` with `DefaultController: k8s.ReconcilerTypeDirect`.
+  - `GlobalFrontendSettings` is a project-level singleton resource in Compute Engine v1 (`projects/{project}/global/globalFrontendSettings`) managed via `GlobalFrontendSettingsClient` (`Get` and `Patch`). Compute Engine does not support a `Delete` RPC for `GlobalFrontendSettings`.
+  - Configured `Delete` to remove finalizers cleanly without deleting the underlying GCP resource. Added `ComputeGlobalFrontendSetting` to `IsNonDeletable` in `pkg/test/httplogreport/fixture/loader.go` and added test coverage in `loader_test.go`.
+  - Isolated mapper functions in `pkg/controller/direct/compute/computeglobalfrontendsetting_mapper.go` because the Go GAPIC protobuf type `computepb.GlobalFrontendSettings` omits the `Kind` field while discovery/KRM includes it, avoiding unnecessary churn in `mapper.generated.go`.
+- **Fuzzer**:
+  - `computeglobalfrontendsetting_fuzzer.generated.go` passes round-trip fuzzing for both Spec and Status cleanly.
+- **E2E Golden Recordings**:
+  - Created `computeglobalfrontendsetting-minimal` (acquires singleton with default `INDIVIDUAL` state) and `computeglobalfrontendsetting-maximal` (patches `bundleType` to `GLOBAL_FRONT_END` and updates back to `INDIVIDUAL`) fixtures under `pkg/test/resourcefixture/testdata/basic/compute/v1alpha1/computeglobalfrontendsetting/`.
+  - Recorded golden HTTP logs (`_http.log`), reports (`_http_report.md`), golden objects, and audit probes against real GCP project `cnrm-barni-4`. All 7 lifecycle validation checks passed cleanly.
+  - Synchronized `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` and `tests/e2e/testdata/fixtures-compute-list.txt`.
+
 
 
 

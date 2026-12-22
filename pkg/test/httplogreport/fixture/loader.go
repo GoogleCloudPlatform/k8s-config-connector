@@ -292,6 +292,7 @@ func (d *Data) IsNonDeletable() bool {
 		"CCInsightsEncryptionSpec",
 		"CCInsightsSetting",
 		"CloudBuildBuild", "CloudDeployRelease",
+		"ComputeGlobalFrontendSetting",
 		"ComputeInstanceSetting",
 		"ComputePreviewFeature", "ComputeProjectMetadata", "ComputeSharedVPCHostProject", "ComputeSnapshotSetting",
 		"ConfigAutoMigrationConfig",

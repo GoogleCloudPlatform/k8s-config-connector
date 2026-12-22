@@ -207,6 +207,18 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 	replacements.ReplacePath(".licenseCode", 1234567890)
 	replacements.ReplacePath(".status.observedState.licenseCode", 1234567890)
 
+	// GlobalFrontendSettings nested operation response
+	if strings.Contains(url, "/globalFrontendSettings") {
+		replacements.TransformObject(".operation", func(m map[string]any) {
+			if m["kind"] == "compute#operation" {
+				m["insertTime"] = mockgcpregistry.PlaceholderTimestamp
+				m["startTime"] = mockgcpregistry.PlaceholderTimestamp
+				m["id"] = "000000000000000000000"
+				m["user"] = "user@example.com"
+			}
+		})
+	}
+
 	transformComputeResources := func(m map[string]any) {
 		if m["kind"] == "compute#urlMap" {
 			delete(m, "status")
