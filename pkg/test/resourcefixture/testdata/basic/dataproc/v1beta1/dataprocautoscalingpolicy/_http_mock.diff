@@ -1,74 +1,47 @@
-1c1
+2c2
 < GET https://dataproc.googleapis.com/v1/projects/${projectId}/locations/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}?alt=json
 ---
 > GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-17c17
-<     "message": "autoscalingPolicy \"projects/${projectId}/locations/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}\" not found",
----
->     "message": "autoscalingPolicy \"projects/${projectId}/regions/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}\" not found",
-24c24
+25c25
 < POST https://dataproc.googleapis.com/v1/projects/${projectId}/locations/us-central1/autoscalingPolicies?alt=json
 ---
 > POST https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/autoscalingPolicies?%24alt=json%3Benum-encoding%3Dint
-66c66
-<   "name": "projects/${projectId}/locations/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}",
----
->   "name": "projects/${projectId}/regions/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}",
-77c77
+79c79,80
 < GET https://dataproc.googleapis.com/v1/projects/${projectId}/locations/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}?alt=json
 ---
+> # Phase: UPDATE
 > GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-102c102
-<   "name": "projects/${projectId}/locations/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}",
----
->   "name": "projects/${projectId}/regions/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}",
-113c113
+116,117c117
+< # Phase: UPDATE
 < PUT https://dataproc.googleapis.com/v1/projects/${projectId}/locations/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}?alt=json
 ---
 > PUT https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-118d117
+122d121
 <     "cooldownPeriod": "120s",
-122,124c121
-<       "scaleDownMinWorkerFraction": 1,
-<       "scaleUpFactor": 0.5,
-<       "scaleUpMinWorkerFraction": 0.5
----
->       "scaleUpFactor": 0.5
-127a125
+129a129
 >   "name": "projects/${projectId}/regions/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}",
-148d145
-<     "cooldownPeriod": "120s",
-152,154c149
-<       "scaleDownMinWorkerFraction": 1,
-<       "scaleUpFactor": 0.5,
-<       "scaleUpMinWorkerFraction": 0.5
+131,132c131
+<     "maxInstances": 2,
+<     "weight": 1
 ---
->       "scaleUpFactor": 0.5
-158c153
-<   "name": "projects/${projectId}/locations/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}",
+>     "maxInstances": 2
+135,137c134
+<     "maxInstances": 2,
+<     "minInstances": 2,
+<     "weight": 1
 ---
->   "name": "projects/${projectId}/regions/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}",
-169c164
+>     "maxInstances": 2
+175c172,173
 < GET https://dataproc.googleapis.com/v1/projects/${projectId}/locations/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}?alt=json
 ---
+> # Phase: DELETE
 > GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-184d178
-<     "cooldownPeriod": "120s",
-188,190c182
-<       "scaleDownMinWorkerFraction": 1,
-<       "scaleUpFactor": 0.5,
-<       "scaleUpMinWorkerFraction": 0.5
----
->       "scaleUpFactor": 0.5
-194c186
-<   "name": "projects/${projectId}/locations/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}",
----
->   "name": "projects/${projectId}/regions/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}",
-205c197
+212,213c210
+< # Phase: DELETE
 < DELETE https://dataproc.googleapis.com/v1/projects/${projectId}/locations/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}?alt=json
 ---
 > DELETE https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-218,241c210
+226,249c223
 < {}
 < 
 < ---
@@ -89,7 +62,7 @@
 < {
 <   "error": {
 <     "code": 404,
-<     "message": "autoscalingPolicy \"projects/${projectId}/locations/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}\" not found",
+<     "message": "autoscalingPolicy \"projects/${projectId}/regions/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}\" not found",
 <     "status": "NOT_FOUND"
 <   }
 < }

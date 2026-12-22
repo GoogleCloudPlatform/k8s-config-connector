@@ -1,3 +1,4 @@
+# Phase: CREATE
 GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 
@@ -57,23 +58,25 @@ X-Xss-Protection: 0
     "yarnConfig": {
       "gracefulDecommissionTimeout": "120s",
       "scaleDownFactor": 0.5,
-      "scaleDownMinWorkerFraction": 1,
-      "scaleUpFactor": 0.4,
-      "scaleUpMinWorkerFraction": 0.5
+      "scaleUpFactor": 0.4
     }
   },
   "id": "000000000000000000000",
   "name": "projects/${projectId}/regions/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}",
   "secondaryWorkerConfig": {
-    "maxInstances": 3
+    "maxInstances": 3,
+    "weight": 1
   },
   "workerConfig": {
-    "maxInstances": 2
+    "maxInstances": 2,
+    "minInstances": 2,
+    "weight": 1
   }
 }
 
 ---
 
+# Phase: UPDATE
 GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 
@@ -93,18 +96,19 @@ X-Xss-Protection: 0
     "yarnConfig": {
       "gracefulDecommissionTimeout": "120s",
       "scaleDownFactor": 0.5,
-      "scaleDownMinWorkerFraction": 1,
-      "scaleUpFactor": 0.4,
-      "scaleUpMinWorkerFraction": 0.5
+      "scaleUpFactor": 0.4
     }
   },
   "id": "000000000000000000000",
   "name": "projects/${projectId}/regions/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}",
   "secondaryWorkerConfig": {
-    "maxInstances": 3
+    "maxInstances": 3,
+    "weight": 1
   },
   "workerConfig": {
-    "maxInstances": 2
+    "maxInstances": 2,
+    "minInstances": 2,
+    "weight": 1
   }
 }
 
@@ -143,6 +147,7 @@ X-Xss-Protection: 0
 
 {
   "basicAlgorithm": {
+    "cooldownPeriod": "120s",
     "yarnConfig": {
       "gracefulDecommissionTimeout": "60s",
       "scaleDownFactor": 0.5,
@@ -152,15 +157,19 @@ X-Xss-Protection: 0
   "id": "000000000000000000000",
   "name": "projects/${projectId}/regions/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}",
   "secondaryWorkerConfig": {
-    "maxInstances": 2
+    "maxInstances": 2,
+    "weight": 1
   },
   "workerConfig": {
-    "maxInstances": 2
+    "maxInstances": 2,
+    "minInstances": 2,
+    "weight": 1
   }
 }
 
 ---
 
+# Phase: DELETE
 GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 
@@ -176,6 +185,7 @@ X-Xss-Protection: 0
 
 {
   "basicAlgorithm": {
+    "cooldownPeriod": "120s",
     "yarnConfig": {
       "gracefulDecommissionTimeout": "60s",
       "scaleDownFactor": 0.5,
@@ -185,10 +195,13 @@ X-Xss-Protection: 0
   "id": "000000000000000000000",
   "name": "projects/${projectId}/regions/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}",
   "secondaryWorkerConfig": {
-    "maxInstances": 2
+    "maxInstances": 2,
+    "weight": 1
   },
   "workerConfig": {
-    "maxInstances": 2
+    "maxInstances": 2,
+    "minInstances": 2,
+    "weight": 1
   }
 }
 

@@ -16,7 +16,7 @@ X-Xss-Protection: 0
 {
   "error": {
     "code": 404,
-    "message": "autoscalingPolicy \"projects/${projectId}/locations/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}\" not found",
+    "message": "autoscalingPolicy \"projects/${projectId}/regions/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}\" not found",
     "status": "NOT_FOUND"
   }
 }
@@ -60,18 +60,19 @@ X-Xss-Protection: 0
     "yarnConfig": {
       "gracefulDecommissionTimeout": "30s",
       "scaleDownFactor": 0.5,
-      "scaleDownMinWorkerFraction": 1,
-      "scaleUpFactor": 0.5,
-      "scaleUpMinWorkerFraction": 0.5
+      "scaleUpFactor": 0.5
     }
   },
   "id": "000000000000000000000",
-  "name": "projects/${projectId}/locations/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}",
+  "name": "projects/${projectId}/regions/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}",
   "secondaryWorkerConfig": {
-    "maxInstances": 2
+    "maxInstances": 2,
+    "weight": 1
   },
   "workerConfig": {
-    "maxInstances": 2
+    "maxInstances": 2,
+    "minInstances": 2,
+    "weight": 1
   }
 }
 
@@ -97,18 +98,19 @@ X-Xss-Protection: 0
     "yarnConfig": {
       "gracefulDecommissionTimeout": "30s",
       "scaleDownFactor": 0.5,
-      "scaleDownMinWorkerFraction": 1,
-      "scaleUpFactor": 0.5,
-      "scaleUpMinWorkerFraction": 0.5
+      "scaleUpFactor": 0.5
     }
   },
   "id": "000000000000000000000",
-  "name": "projects/${projectId}/locations/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}",
+  "name": "projects/${projectId}/regions/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}",
   "secondaryWorkerConfig": {
-    "maxInstances": 2
+    "maxInstances": 2,
+    "weight": 1
   },
   "workerConfig": {
-    "maxInstances": 2
+    "maxInstances": 2,
+    "minInstances": 2,
+    "weight": 1
   }
 }
 
@@ -424,18 +426,19 @@ X-Xss-Protection: 0
     "yarnConfig": {
       "gracefulDecommissionTimeout": "30s",
       "scaleDownFactor": 0.5,
-      "scaleDownMinWorkerFraction": 1,
-      "scaleUpFactor": 0.5,
-      "scaleUpMinWorkerFraction": 0.5
+      "scaleUpFactor": 0.5
     }
   },
   "id": "000000000000000000000",
-  "name": "projects/${projectId}/locations/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}",
+  "name": "projects/${projectId}/regions/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}",
   "secondaryWorkerConfig": {
-    "maxInstances": 2
+    "maxInstances": 2,
+    "weight": 1
   },
   "workerConfig": {
-    "maxInstances": 2
+    "maxInstances": 2,
+    "minInstances": 2,
+    "weight": 1
   }
 }
 
@@ -476,7 +479,7 @@ X-Xss-Protection: 0
 {
   "error": {
     "code": 404,
-    "message": "autoscalingPolicy \"projects/${projectId}/locations/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}\" not found",
+    "message": "autoscalingPolicy \"projects/${projectId}/regions/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}\" not found",
     "status": "NOT_FOUND"
   }
 }

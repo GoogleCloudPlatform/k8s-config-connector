@@ -41,7 +41,10 @@ type autoscalingPolicyServiceServer struct {
 }
 
 func (s *autoscalingPolicyServiceServer) CreateAutoscalingPolicy(ctx context.Context, req *pb.CreateAutoscalingPolicyRequest) (*pb.AutoscalingPolicy, error) {
-	reqName := fmt.Sprintf("%s/autoscalingPolicies/%s", req.GetParent(), req.Policy.Id)
+	reqName := fmt.Sprintf("%s/autoscalingPolicies/%s", req.GetParent(), req.GetPolicy().GetId())
+	if req.GetPolicy().GetId() == "" && req.GetPolicy().GetName() != "" {
+		reqName = req.GetPolicy().GetName()
+	}
 	name, err := s.parseAutoscalingPolicyName(reqName)
 	if err != nil {
 		return nil, err
@@ -49,7 +52,7 @@ func (s *autoscalingPolicyServiceServer) CreateAutoscalingPolicy(ctx context.Con
 
 	fqn := name.String()
 
-	obj := proto.CloneOf(req.GetPolicy())
+	obj := proto.Clone(req.GetPolicy()).(*pb.AutoscalingPolicy)
 	obj.Name = fqn
 	s.populateDefaultsForAutoscalingPolicy(obj)
 
@@ -70,17 +73,6 @@ func (s *autoscalingPolicyServiceServer) GetAutoscalingPolicy(ctx context.Contex
 
 	obj := &pb.AutoscalingPolicy{}
 	if err := s.storage.Get(ctx, fqn, obj); err != nil {
-		if status.Code(err) == codes.NotFound {
-			altName := *name
-			if altName.LocationType == "locations" {
-				altName.LocationType = "regions"
-			} else {
-				altName.LocationType = "locations"
-			}
-			if err2 := s.storage.Get(ctx, altName.String(), obj); err2 == nil {
-				return obj, nil
-			}
-		}
 		return nil, err
 	}
 
@@ -97,17 +89,6 @@ func (s *autoscalingPolicyServiceServer) DeleteAutoscalingPolicy(ctx context.Con
 
 	obj := &pb.AutoscalingPolicy{}
 	if err := s.storage.Delete(ctx, fqn, obj); err != nil {
-		if status.Code(err) == codes.NotFound {
-			altName := *name
-			if altName.LocationType == "locations" {
-				altName.LocationType = "regions"
-			} else {
-				altName.LocationType = "locations"
-			}
-			if err2 := s.storage.Delete(ctx, altName.String(), obj); err2 == nil {
-				return nil, nil
-			}
-		}
 		return nil, err
 	}
 
@@ -126,19 +107,11 @@ func (s *autoscalingPolicyServiceServer) UpdateAutoscalingPolicy(ctx context.Con
 
 	fqn := name.String()
 
-	obj := req.Policy
+	obj := proto.Clone(req.GetPolicy()).(*pb.AutoscalingPolicy)
+	obj.Name = fqn
+	s.populateDefaultsForAutoscalingPolicy(obj)
+
 	if err := s.storage.Update(ctx, fqn, obj); err != nil {
-		if status.Code(err) == codes.NotFound {
-			altName := *name
-			if altName.LocationType == "locations" {
-				altName.LocationType = "regions"
-			} else {
-				altName.LocationType = "locations"
-			}
-			if err2 := s.storage.Update(ctx, altName.String(), obj); err2 == nil {
-				return obj, nil
-			}
-		}
 		return nil, err
 	}
 	return obj, nil
@@ -147,10 +120,13 @@ func (s *autoscalingPolicyServiceServer) UpdateAutoscalingPolicy(ctx context.Con
 func (s *autoscalingPolicyServiceServer) ListAutoscalingPolicies(ctx context.Context, req *pb.ListAutoscalingPoliciesRequest) (*pb.ListAutoscalingPoliciesResponse, error) {
 	response := &pb.ListAutoscalingPoliciesResponse{}
 
+	parent := strings.Replace(req.Parent, "/locations/", "/regions/", 1)
+
 	AutoscalingPolicyKind := (&pb.AutoscalingPolicy{}).ProtoReflect().Descriptor()
+
 	if err := s.storage.List(ctx, AutoscalingPolicyKind, storage.ListOptions{}, func(obj proto.Message) error {
 		autoScalingPolicy := obj.(*pb.AutoscalingPolicy)
-		if strings.HasPrefix(autoScalingPolicy.GetName(), req.Parent) {
+		if strings.HasPrefix(autoScalingPolicy.GetName(), parent) {
 			response.Policies = append(response.Policies, autoScalingPolicy)
 		}
 		return nil
@@ -176,28 +152,24 @@ func (s *autoscalingPolicyServiceServer) populateDefaultsForAutoscalingPolicy(ob
 	if obj.GetBasicAlgorithm().GetYarnConfig().ScaleDownFactor == 0 {
 		obj.GetBasicAlgorithm().GetYarnConfig().ScaleDownFactor = 1
 	}
-	if obj.GetBasicAlgorithm().GetYarnConfig().ScaleDownMinWorkerFraction == 0 {
-		obj.GetBasicAlgorithm().GetYarnConfig().ScaleDownMinWorkerFraction = 1
-	}
 	if obj.GetBasicAlgorithm().GetYarnConfig().ScaleUpFactor == 0 {
 		obj.GetBasicAlgorithm().GetYarnConfig().ScaleUpFactor = 0.5
-	}
-	if obj.GetBasicAlgorithm().GetYarnConfig().ScaleUpMinWorkerFraction == 0 {
-		obj.GetBasicAlgorithm().GetYarnConfig().ScaleUpMinWorkerFraction = 0.5
 	}
 
 	if obj.WorkerConfig == nil {
 		obj.WorkerConfig = &pb.InstanceGroupAutoscalingPolicyConfig{}
 	}
-	if obj.WorkerConfig.MaxInstances == 0 {
-		obj.WorkerConfig.MaxInstances = 5
+	if obj.WorkerConfig.MinInstances == 0 {
+		obj.WorkerConfig.MinInstances = 2
+	}
+	if obj.WorkerConfig.Weight == 0 {
+		obj.WorkerConfig.Weight = 1
 	}
 
-	if obj.SecondaryWorkerConfig == nil {
-		obj.SecondaryWorkerConfig = &pb.InstanceGroupAutoscalingPolicyConfig{}
-	}
-	if obj.SecondaryWorkerConfig.MaxInstances == 0 {
-		obj.SecondaryWorkerConfig.MaxInstances = 1
+	if obj.SecondaryWorkerConfig != nil {
+		if obj.SecondaryWorkerConfig.Weight == 0 {
+			obj.SecondaryWorkerConfig.Weight = 1
+		}
 	}
 }
 
@@ -210,11 +182,7 @@ type autoscalingPolicyName struct {
 }
 
 func (n *autoscalingPolicyName) String() string {
-	locationType := n.LocationType
-	if locationType == "" {
-		locationType = "regions"
-	}
-	return fmt.Sprintf("projects/%s/%s/%s/autoscalingPolicies/%s", n.Project.ID, locationType, n.Region, n.AutoscalingPolicy)
+	return fmt.Sprintf("projects/%s/regions/%s/autoscalingPolicies/%s", n.Project.ID, n.Region, n.AutoscalingPolicy)
 }
 
 // parseAutoscalingPolicyName parses a string into an AutoscalingPolicyName.
@@ -230,7 +198,7 @@ func (s *MockService) parseAutoscalingPolicyName(name string) (*autoscalingPolic
 
 		name := &autoscalingPolicyName{
 			Project:           project,
-			LocationType:      tokens[2],
+			LocationType:      "regions",
 			Region:            tokens[3],
 			AutoscalingPolicy: tokens[5],
 		}
