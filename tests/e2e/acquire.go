@@ -308,13 +308,17 @@ func printAcquireSummary(t *testing.T) {
 
 // runAcquirePhase executes the Abandon and Acquire phases on the primary resource only,
 // after Create and Update have finished and before deletion.
-func runAcquirePhase(ctx context.Context, t *testing.T, h *create.Harness, opt *create.CreateDeleteTestOptions, fixture resourcefixture.ResourceFixture) {
+func runAcquirePhase(ctx context.Context, t *testing.T, h *create.Harness, opt *create.CreateDeleteTestOptions, fixture resourcefixture.ResourceFixture, options ScenarioOptions) {
 	primaryResource := opt.PrimaryResource
 	if primaryResource == nil {
 		t.Fatalf("FAIL: opt.PrimaryResource is nil")
 	}
 
 	kind := primaryResource.GetKind()
+	fixtureName := fixture.Name
+	if options.FallbackToOldController {
+		fixtureName += " (fallback)"
+	}
 
 	// 1. Snapshot the primary object from the kube apiserver
 	snapshot := &unstructured.Unstructured{}
@@ -322,7 +326,7 @@ func runAcquirePhase(ctx context.Context, t *testing.T, h *create.Harness, opt *
 	id := types.NamespacedName{Namespace: primaryResource.GetNamespace(), Name: primaryResource.GetName()}
 	if err := h.GetClient().Get(ctx, id, snapshot); err != nil {
 		msg := fmt.Sprintf("failed to get primary resource before abandon: %v", err)
-		recordAcquireResult(kind, fixture.Name, "FAIL", msg)
+		recordAcquireResult(kind, fixtureName, "FAIL", msg)
 		t.Fatalf("FAIL: %s", msg)
 	}
 
@@ -334,7 +338,7 @@ func runAcquirePhase(ctx context.Context, t *testing.T, h *create.Harness, opt *
 	if hasCRDExternalRef && snapshotExternalRef == "" {
 		msg := fmt.Sprintf("[Create()-path failure (#18833)] %s/%s (%v) CRD has status.externalRef, but status.externalRef is empty after Create/Update",
 			snapshot.GetNamespace(), snapshot.GetName(), snapshot.GroupVersionKind())
-		recordAcquireResult(kind, fixture.Name, "FAIL", msg)
+		recordAcquireResult(kind, fixtureName, "FAIL", msg)
 		t.Errorf("FAIL: %s", msg)
 	}
 
@@ -356,7 +360,7 @@ func runAcquirePhase(ctx context.Context, t *testing.T, h *create.Harness, opt *
 	})
 	if err := h.GetClient().Patch(ctx, patch, client.Apply, client.FieldOwner("kcc-test-abandon"), client.ForceOwnership); err != nil {
 		msg := fmt.Sprintf("setting abandon annotation on %s/%s: %v", primaryResource.GetNamespace(), primaryResource.GetName(), err)
-		recordAcquireResult(kind, fixture.Name, "FAIL", msg)
+		recordAcquireResult(kind, fixtureName, "FAIL", msg)
 		t.Fatalf("FAIL: %s", msg)
 	}
 
@@ -437,13 +441,13 @@ func runAcquirePhase(ctx context.Context, t *testing.T, h *create.Harness, opt *
 	if opt.DoNotUseServerSideApplyForCreate {
 		if err := h.GetClient().Create(ctx, acquireObj); err != nil {
 			msg := fmt.Sprintf("error creating acquire resource %s/%s: %v", acquireObj.GetNamespace(), acquireObj.GetName(), err)
-			recordAcquireResult(kind, fixture.Name, "FAIL", msg)
+			recordAcquireResult(kind, fixtureName, "FAIL", msg)
 			t.Fatalf("FAIL: %s", msg)
 		}
 	} else {
 		if err := h.GetClient().Patch(ctx, acquireObj, client.Apply, client.FieldOwner("kcc-tests")); err != nil {
 			msg := fmt.Sprintf("error applying acquire resource %s/%s: %v", acquireObj.GetNamespace(), acquireObj.GetName(), err)
-			recordAcquireResult(kind, fixture.Name, "FAIL", msg)
+			recordAcquireResult(kind, fixtureName, "FAIL", msg)
 			t.Fatalf("FAIL: %s", msg)
 		}
 	}
@@ -464,7 +468,7 @@ func runAcquirePhase(ctx context.Context, t *testing.T, h *create.Harness, opt *
 	acquired.SetGroupVersionKind(acquireObj.GroupVersionKind())
 	if err := h.GetClient().Get(ctx, id, acquired); err != nil {
 		msg := fmt.Sprintf("failed to get acquired resource %s/%s from apiserver: %v", acquireObj.GetNamespace(), acquireObj.GetName(), err)
-		recordAcquireResult(kind, fixture.Name, "FAIL", msg)
+		recordAcquireResult(kind, fixtureName, "FAIL", msg)
 		t.Fatalf("FAIL: %s", msg)
 	}
 
@@ -486,7 +490,7 @@ func runAcquirePhase(ctx context.Context, t *testing.T, h *create.Harness, opt *
 	if !isReady {
 		msg := fmt.Sprintf("acquired resource %s/%s (%v) is not Ready; conditions: %v",
 			acquired.GetNamespace(), acquired.GetName(), acquired.GroupVersionKind(), conditions)
-		recordAcquireResult(kind, fixture.Name, "FAIL", msg)
+		recordAcquireResult(kind, fixtureName, "FAIL", msg)
 		t.Errorf("FAIL: %s", msg)
 	}
 
@@ -495,7 +499,7 @@ func runAcquirePhase(ctx context.Context, t *testing.T, h *create.Harness, opt *
 	if !found || observedGen != generation {
 		msg := fmt.Sprintf("acquired resource %s/%s (%v) observedGeneration (%v) does not match generation (%v)",
 			acquired.GetNamespace(), acquired.GetName(), acquired.GroupVersionKind(), observedGen, generation)
-		recordAcquireResult(kind, fixture.Name, "FAIL", msg)
+		recordAcquireResult(kind, fixtureName, "FAIL", msg)
 		t.Errorf("FAIL: %s", msg)
 	}
 
@@ -506,7 +510,7 @@ func runAcquirePhase(ctx context.Context, t *testing.T, h *create.Harness, opt *
 			if isCreateRequest(event) {
 				msg := fmt.Sprintf("unexpected Create request to GCP while acquiring %s/%s: %s %s",
 					acquired.GetNamespace(), acquired.GetName(), event.Request.Method, event.Request.URL)
-				recordAcquireResult(kind, fixture.Name, "FAIL", msg)
+				recordAcquireResult(kind, fixtureName, "FAIL", msg)
 				t.Errorf("FAIL: %s", msg)
 			}
 		}
@@ -526,12 +530,12 @@ func runAcquirePhase(ctx context.Context, t *testing.T, h *create.Harness, opt *
 		if snapshotExternalRef != "" && acquiredExternalRef == "" {
 			msg := fmt.Sprintf("[Update()-path failure (#18834 / #18835)] %s/%s (%v) status.externalRef was %q before abandon, but is missing after acquire",
 				acquired.GetNamespace(), acquired.GetName(), acquired.GroupVersionKind(), snapshotExternalRef)
-			recordAcquireResult(kind, fixture.Name, "FAIL", msg)
+			recordAcquireResult(kind, fixtureName, "FAIL", msg)
 			t.Errorf("FAIL: %s", msg)
 		} else if snapshotExternalRef != "" && acquiredExternalRef != snapshotExternalRef {
 			msg := fmt.Sprintf("acquired resource %s/%s (%v) status.externalRef = %q, want %q",
 				acquired.GetNamespace(), acquired.GetName(), acquired.GroupVersionKind(), acquiredExternalRef, snapshotExternalRef)
-			recordAcquireResult(kind, fixture.Name, "FAIL", msg)
+			recordAcquireResult(kind, fixtureName, "FAIL", msg)
 			t.Errorf("FAIL: %s", msg)
 		}
 	}
@@ -544,6 +548,6 @@ func runAcquirePhase(ctx context.Context, t *testing.T, h *create.Harness, opt *
 	}
 
 	if !t.Failed() {
-		recordAcquireResult(kind, fixture.Name, "PASS", "")
+		recordAcquireResult(kind, fixtureName, "PASS", "")
 	}
 }

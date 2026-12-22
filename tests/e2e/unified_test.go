@@ -415,7 +415,7 @@ func testFixturesInSeries(ctx context.Context, t *testing.T, scenarioOptions Sce
 				}
 
 				// Run with the fallback controller if we are forcing direct
-				if forceDirect && !scenarioOptions.TestAcquire {
+				if forceDirect {
 					// Acquisition tests are designed for the Direct controller and will fail with Terraform
 					if fixture.Name == "tagkeyacquire" || fixture.Name == "tagvalueacquire" {
 						t.Logf("skipping scenario with fallback to old controller for acquisition test %q", fixture.TestKey)
@@ -545,20 +545,6 @@ func createDiffs(t *testing.T, ctx context.Context, fixture resourcefixture.Reso
 		}
 	}
 
-}
-
-type ScenarioOptions struct {
-	TestPause   bool
-	TestAcquire bool
-
-	// FallbackToOldController indicates whether to fallback to the old (terraform or DCL) controller during the test.
-	// We will t.Skip if there is no old controller.
-	FallbackToOldController bool
-
-	// ForceDirectController indicates whether to force the direct controller during the test.
-	// If there is no direct controller for the resource, we will simply run with the controller we have.
-	// TODO: Ideally we would always set this.
-	ForceDirectController bool
 }
 
 func runScenario(ctx context.Context, t *testing.T, options ScenarioOptions, fixture resourcefixture.ResourceFixture, loadFixture func(project testgcp.GCPProject, uniqueID string) (*unstructured.Unstructured, create.CreateDeleteTestOptions)) {
@@ -706,7 +692,7 @@ func runScenario(ctx context.Context, t *testing.T, options ScenarioOptions, fix
 				}
 
 				if options.TestAcquire {
-					runAcquirePhase(ctx, t, h, &opt, fixture)
+					runAcquirePhase(ctx, t, h, &opt, fixture, options)
 				}
 
 				// Get testName from t.Name()
