@@ -1147,7 +1147,13 @@ func MaybeSkip(t *testing.T, testKey string, resources []*unstructured.Unstructu
 			if strings.Contains(testKey, "dclbasedresourceserviceaccountref") {
 				t.Skip()
 			}
-			if strings.Contains(testKey, "networkservicesedgecacheoriginautogen") || strings.Contains(testKey, "networkservicesedgecachekeysetautogen") || strings.Contains(testKey, "iam/v1beta1/iamworkloadidentitypool") || strings.Contains(testKey, "/dlpinspecttemplate/") || strings.Contains(testKey, "bigquery/v1beta1/bigqueryjob") {
+			if strings.Contains(testKey, "networkservicesedgecacheoriginautogen") ||
+				strings.Contains(testKey, "networkservicesedgecachekeysetautogen") ||
+				strings.Contains(testKey, "iam/v1beta1/iamworkloadidentitypool") ||
+				strings.Contains(testKey, "/dlpinspecttemplate/") ||
+				strings.Contains(testKey, "bigquery/v1beta1/bigqueryjob") ||
+				strings.Contains(testKey, "dlpstoredinfotype/bigqueryfieldstoredinfotype") ||
+				strings.Contains(testKey, "dlpstoredinfotype/cloudstoragefilesetstoredinfotype") {
 				t.Skip("fixture does not have golden logs recorded against real GCP")
 			}
 			if strings.HasSuffix(testKey, "basic/compute/v1beta1/computenetworkendpointgroup") {
@@ -1995,6 +2001,7 @@ func MaybeSkip(t *testing.T, testKey string, resources []*unstructured.Unstructu
 			case schema.GroupKind{Group: "dlp.cnrm.cloud.google.com", Kind: "DLPJob"}:
 			case schema.GroupKind{Group: "dlp.cnrm.cloud.google.com", Kind: "DLPDiscoveryConfig"}:
 			case schema.GroupKind{Group: "dlp.cnrm.cloud.google.com", Kind: "DLPInspectTemplate"}:
+			case schema.GroupKind{Group: "dlp.cnrm.cloud.google.com", Kind: "DLPStoredInfoType"}:
 
 			case schema.GroupKind{Group: "websecurityscanner.cnrm.cloud.google.com", Kind: "WebSecurityScannerScanConfig"}:
 
