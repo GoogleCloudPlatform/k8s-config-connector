@@ -66,7 +66,13 @@ ${CONTROLLERBUILDER} generate-types \
     --api-version "networkservices.cnrm.cloud.google.com/v1beta1" \
     --include-skipped-output \
     --resource NetworkServicesGateway:Gateway \
-    --resource NetworkServicesHTTPRoute:HttpRoute
+    --resource NetworkServicesHTTPRoute:HttpRoute \
+    --resource NetworkServicesEndpointPolicy:EndpointPolicy
+
+${CONTROLLERBUILDER} generate-identity \
+    --service google.cloud.networkservices.v1 \
+    --api-version "networkservices.cnrm.cloud.google.com/v1beta1" \
+    --resource NetworkServicesEndpointPolicy:EndpointPolicy
 
 
 ${CONTROLLERBUILDER} generate-mapper \

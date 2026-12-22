@@ -149,3 +149,117 @@ func NetworkServicesGatewayStatus_v1beta1_FromProto(mapCtx *direct.MapContext, i
 func NetworkServicesGatewayStatus_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmnetworkservicesv1beta1.NetworkServicesGatewayStatus) *pb.Gateway {
 	return NetworkServicesGatewayStatus_ToProto(mapCtx, in)
 }
+
+// EndpointpolicyMetadataLabels_v1beta1_FromProto converts a Proto MetadataLabels message to KRM EndpointpolicyMetadataLabels.
+// Handcoded because LabelName and LabelValue are required non-pointer strings in KRM.
+func EndpointpolicyMetadataLabels_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.EndpointMatcher_MetadataLabelMatcher_MetadataLabels) *krmnetworkservicesv1beta1.EndpointpolicyMetadataLabels {
+	if in == nil {
+		return nil
+	}
+	out := &krmnetworkservicesv1beta1.EndpointpolicyMetadataLabels{}
+	out.LabelName = in.GetLabelName()
+	out.LabelValue = in.GetLabelValue()
+	return out
+}
+
+// EndpointpolicyMetadataLabels_v1beta1_ToProto converts KRM EndpointpolicyMetadataLabels to a Proto MetadataLabels message.
+// Handcoded because LabelName and LabelValue are required non-pointer strings in KRM.
+func EndpointpolicyMetadataLabels_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmnetworkservicesv1beta1.EndpointpolicyMetadataLabels) *pb.EndpointMatcher_MetadataLabelMatcher_MetadataLabels {
+	if in == nil {
+		return nil
+	}
+	out := &pb.EndpointMatcher_MetadataLabelMatcher_MetadataLabels{}
+	out.LabelName = in.LabelName
+	out.LabelValue = in.LabelValue
+	return out
+}
+
+// NetworkServicesEndpointPolicySpec_v1beta1_FromProto converts a Proto EndpointPolicy message to a KRM NetworkServicesEndpointPolicySpec.
+// Handcoded because of non-pointer Type field and custom reference types (AuthorizationPolicyRef, ClientTlsPolicyRef, ServerTlsPolicyRef).
+func NetworkServicesEndpointPolicySpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.EndpointPolicy) *krmnetworkservicesv1beta1.NetworkServicesEndpointPolicySpec {
+	if in == nil {
+		return nil
+	}
+	out := &krmnetworkservicesv1beta1.NetworkServicesEndpointPolicySpec{}
+	out.Type = direct.ValueOf(direct.Enum_FromProto(mapCtx, in.GetType()))
+	if in.GetAuthorizationPolicy() != "" {
+		out.AuthorizationPolicyRef = &krmnetworkservicesv1beta1.EndpointpolicyAuthorizationPolicyRef{
+			External: in.GetAuthorizationPolicy(),
+		}
+	}
+	if in.GetClientTlsPolicy() != "" {
+		out.ClientTlsPolicyRef = &krmnetworkservicesv1beta1.EndpointpolicyClientTlsPolicyRef{
+			External: in.GetClientTlsPolicy(),
+		}
+	}
+	if in.GetServerTlsPolicy() != "" {
+		out.ServerTlsPolicyRef = &krmnetworkservicesv1beta1.EndpointpolicyServerTlsPolicyRef{
+			External: in.GetServerTlsPolicy(),
+		}
+	}
+	out.EndpointMatcher = EndpointpolicyEndpointMatcher_v1beta1_FromProto(mapCtx, in.GetEndpointMatcher())
+	out.TrafficPortSelector = EndpointpolicyTrafficPortSelector_v1beta1_FromProto(mapCtx, in.GetTrafficPortSelector())
+	out.Description = direct.LazyPtr(in.GetDescription())
+	return out
+}
+
+// NetworkServicesEndpointPolicySpec_v1beta1_ToProto converts a KRM NetworkServicesEndpointPolicySpec to a Proto EndpointPolicy message.
+// Handcoded because of non-pointer Type field and custom reference types (AuthorizationPolicyRef, ClientTlsPolicyRef, ServerTlsPolicyRef).
+func NetworkServicesEndpointPolicySpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmnetworkservicesv1beta1.NetworkServicesEndpointPolicySpec) *pb.EndpointPolicy {
+	if in == nil {
+		return nil
+	}
+	out := &pb.EndpointPolicy{}
+	out.Type = direct.Enum_ToProto[pb.EndpointPolicy_EndpointPolicyType](mapCtx, &in.Type)
+	if in.AuthorizationPolicyRef != nil {
+		out.AuthorizationPolicy = in.AuthorizationPolicyRef.External
+	}
+	if in.ClientTlsPolicyRef != nil {
+		out.ClientTlsPolicy = in.ClientTlsPolicyRef.External
+	}
+	if in.ServerTlsPolicyRef != nil {
+		out.ServerTlsPolicy = in.ServerTlsPolicyRef.External
+	}
+	out.EndpointMatcher = EndpointpolicyEndpointMatcher_v1beta1_ToProto(mapCtx, in.EndpointMatcher)
+	out.TrafficPortSelector = EndpointpolicyTrafficPortSelector_v1beta1_ToProto(mapCtx, in.TrafficPortSelector)
+	out.Description = direct.ValueOf(in.Description)
+	return out
+}
+
+// NetworkServicesEndpointPolicyStatus_v1beta1_FromProto converts a Proto EndpointPolicy message to a KRM NetworkServicesEndpointPolicyStatus.
+func NetworkServicesEndpointPolicyStatus_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.EndpointPolicy) *krmnetworkservicesv1beta1.NetworkServicesEndpointPolicyStatus {
+	if in == nil {
+		return nil
+	}
+	out := &krmnetworkservicesv1beta1.NetworkServicesEndpointPolicyStatus{}
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
+	return out
+}
+
+// NetworkServicesEndpointPolicyStatus_v1beta1_ToProto converts a KRM NetworkServicesEndpointPolicyStatus to a Proto EndpointPolicy message.
+func NetworkServicesEndpointPolicyStatus_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmnetworkservicesv1beta1.NetworkServicesEndpointPolicyStatus) *pb.EndpointPolicy {
+	if in == nil {
+		return nil
+	}
+	out := &pb.EndpointPolicy{}
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
+	return out
+}
+
+func NetworkServicesEndpointPolicySpec_FromProto(mapCtx *direct.MapContext, in *pb.EndpointPolicy) *krmnetworkservicesv1beta1.NetworkServicesEndpointPolicySpec {
+	return NetworkServicesEndpointPolicySpec_v1beta1_FromProto(mapCtx, in)
+}
+
+func NetworkServicesEndpointPolicySpec_ToProto(mapCtx *direct.MapContext, in *krmnetworkservicesv1beta1.NetworkServicesEndpointPolicySpec) *pb.EndpointPolicy {
+	return NetworkServicesEndpointPolicySpec_v1beta1_ToProto(mapCtx, in)
+}
+
+func NetworkServicesEndpointPolicyStatus_FromProto(mapCtx *direct.MapContext, in *pb.EndpointPolicy) *krmnetworkservicesv1beta1.NetworkServicesEndpointPolicyStatus {
+	return NetworkServicesEndpointPolicyStatus_v1beta1_FromProto(mapCtx, in)
+}
+
+func NetworkServicesEndpointPolicyStatus_ToProto(mapCtx *direct.MapContext, in *krmnetworkservicesv1beta1.NetworkServicesEndpointPolicyStatus) *pb.EndpointPolicy {
+	return NetworkServicesEndpointPolicyStatus_v1beta1_ToProto(mapCtx, in)
+}
