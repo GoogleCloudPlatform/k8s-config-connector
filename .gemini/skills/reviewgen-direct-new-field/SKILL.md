@@ -1,6 +1,6 @@
 ---
 name: reviewgen-direct-new-field
-description: Comprehensive review guide for PRs adding new fields (or modifying field mappings/behavior) in Direct controllers, covering Direct-defaulted resources and Direct-only additions on TF/DCL-defaulted dual-controller resources.
+description: Comprehensive review guide for PRs adding new fields (or modifying field mappings/behavior) in Direct controllers, covering declarative semantics, Direct-defaulted resources, and Direct-only additions on TF/DCL-defaulted dual-controller resources.
 ---
 
 # Review Guide for Direct Controller New Field PRs
@@ -13,7 +13,10 @@ This skill covers both:
 
 ## Execution Order & Rule Graduation Tags
 
-Run the phases in order so the **Release Note check happens last**, after you have the full picture across schema, `static_config.go`, controller logic, and test results.
+Run the review in strict order:
+1. **Mandatory Pre-Implementation Checks**: Evaluate the **Declarative Semantics and Side Effects Gate** and **Breaking Changes Policy** *before* reviewing implementation code. If the field represents an imperative operation, introduces conflicting side effects, or breaks non-alpha compatibility, halt or flag for human review before proceeding.
+2. **Implementation & Test Review**: Proceed through Phase 1 (Proto/SDK, API Types & Controller) and Phase 2 (E2E Fixtures & Backward Compatibility).
+3. **Final Synthesis**: Complete Phase 3 (Release Note and Cleanliness), ensuring the **Release Note check happens last**, after you have the full picture across schema, `static_config.go`, controller logic, and test results.
 
 Each rule carries a graduation tag for the retro / guardrail improvement loop:
 - **`[deterministic-candidate]`**: Temporary manual review check targeted to graduate into `dev/linters/`, `dev/ci/presubmits/`, or shared test suites. Once enforced deterministically, prune or simplify the rule here.
@@ -30,6 +33,56 @@ Before reviewing individual files, identify any **breaking changes** (schema or 
 Apply this rule uniformly across all phases:
 - **`v1alpha1`-only Kinds** (CRDs whose `spec.versions` contain only `alpha` versions, with no `v1beta1` schema): breaking changes—including shared-struct changes in `types.generated.go` that affect only `v1alpha1`-only Kinds—**are allowed** *(note: `TestCRDBackwardCompatibility` in CI still checks already-released `v1alpha1` CRDs not in `BLOCKED_KINDS`)*.
 - **Kinds containing a `v1beta1` schema** (including any shared struct in `types.generated.go` referenced by a Kind with `v1beta1`): breaking changes are **not allowed**. Flag any breaking schema or behavioral change and let the contributor/authoring agent choose a backward-compatible alternative.
+
+---
+
+## Declarative Semantics and Side Effects Gate [judgment-required]
+
+Not every writable GCP API field should be directly exposed through a KCC resource's `spec`. Some fields represent imperative operations, trigger non-idempotent actions, or introduce side effects that cause drift in the same or other KCC-managed resources. A technically correct implementation with passing E2E tests does not necessarily imply a correct API design.
+
+Reviewers **must** evaluate this gate **before** proceeding to implementation-level review.
+
+### 1. Context & User Intent Discovery
+- Reviewers **must first read the original feature request**, including the parent tracking issue and all relevant discussions, to understand the user's intended use case and workflow.
+- Evaluate both the underlying GCP API semantics and the compatibility of the intended workflow with KCC's declarative resource model.
+- Verify behaviors against authoritative GCP API documentation, API definitions, and real-GCP evidence where necessary, rather than assuming that the proposed design is correct.
+
+### 2. Core Evaluation Criteria
+
+| Check | Review question |
+|---|---|
+| **Declarative semantics** | Does the field represent desired state that can be repeatedly reconciled without unintentionally triggering additional operations? |
+| **Same-resource side effects** | Does configuring this field implicitly modify other fields on the same resource, causing reconciliation conflicts, persistent drift, or unintended mutations of unspecified fields? |
+| **Cross-resource side effects** | Does configuring this field implicitly create, modify, or delete other resources in a way that conflicts with their independent declarative management? |
+| **Use-case compatibility** | Does the intended use case (e.g., disaster recovery) involve imperative operations or external state transitions that cause subsequent KCC reconciliation to undo the intended operation, create reconciliation conflicts, or prevent convergence? |
+
+### 3. Review Outcome & Action Guidance
+
+- **Declarative and compatible**:
+  - The field represents idempotent desired state without conflicting side effects. Proceed with the existing implementation review.
+- **Non-declarative or conflicting side effects**:
+  - **Do NOT approve the implementation.** Flag the issue for human design review before approving.
+  - Explain the concrete scenario, affected fields or resources, and why ordinary reconciliation cannot safely support it.
+  - *Note*: Do not assume that a non-declarative field must be rejected outright. It may require an alternative API design, explicit ownership semantics, or a separate operation mechanism (e.g., a dedicated action CRD or operation controller).
+- **Uncertain**:
+  - **If the intended use case is unclear**: Request clarification from the issue author before proceeding.
+  - **If GCP API documentation does not establish whether an operation modifies KCC-managed fields or resources**: Require a real-GCP verification test to:
+    1. Perform the operation described in the intended use case against real GCP.
+    2. Compare the affected resources before and after the operation (inspecting GET payloads and Cloud Audit Logs).
+    3. Verify whether subsequent KCC reconciliation undoes the intended operation, creates reconciliation conflicts, or prevents convergence.
+  - **Do NOT approve** the field addition until declarative compatibility is established.
+
+### 4. Concrete Reference Examples
+
+- **Declarative Field Addition (Pass)** — *e.g., PR #18530 (`instanceLifecyclePolicy` on `ComputeInstanceGroupManager`)*:
+  - *Use Case*: User configures `defaultActionOnFailure: DO_NOTHING` to turn off automatic repair on a Managed Instance Group so that a `ComputeInstanceGroupManagerResizeRequest` can be created.
+  - *Evaluation*: Represents persistent desired configuration/policy on the MIG. Repeated reconciliation is idempotent and does not mutate other fields or undo external state.
+- **Imperative / Action Field (Flag for Human Review)** — *e.g., one-time action triggers*:
+  - *Scenario*: A field representing a one-time operation, such as triggering a manual backup/snapshot, rebooting an instance, executing a maintenance task, or resetting credentials (e.g., `triggerRestart: true`, `reset: true`).
+  - *Evaluation*: Not declarative. Continuous reconciliation would repeatedly re-trigger the action on every sync loop, or require ambiguous state-clearing logic.
+- **Conflicting External State Transitions (Flag for Human Review)** — *e.g., Disaster Recovery / Failover*:
+  - *Scenario*: A field controlling primary/replica roles or failover state in a database cluster (e.g., promoting a read replica to primary during disaster recovery).
+  - *Evaluation*: If an external automated DR workflow or operator promotes the replica during an outage, subsequent KCC reconciliation of the manifest (which still declares the replica role) would attempt to demote the resource back, undoing the failover or causing endless reconciliation conflicts. Requires architectural design (e.g., failover annotations or separate lifecycle management).
 
 ---
 
@@ -162,6 +215,7 @@ Run this phase **only after completing Phases 1 and 2** so you evaluate the rele
 ```markdown
 ### Direct New Field Review Results
 
+* **Declarative Semantics & Side Effects**: [Pass / Flagged for Human Design / Uncertain]
 * **Backward Compatibility (no breaking changes)**: [Pass/Fail]
 * **Proto / SDK & CRD Schema / Types**: [Pass/Fail]
 * **Mappers, Fuzzers & Controller (`mapCtx.Err()`, Diffs, Refs)**: [Pass/Fail]
