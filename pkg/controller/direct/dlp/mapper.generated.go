@@ -27,6 +27,7 @@ package dlp
 import (
 	pb "cloud.google.com/go/dlp/apiv2/dlppb"
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/dlp/v1alpha1"
+	krmdlpv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/dlp/v1beta1"
 	krmpubsubv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/pubsub/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 	datepb "google.golang.org/genproto/googleapis/type/date"
@@ -1846,6 +1847,46 @@ func DLPJobSpec_ToProto(mapCtx *direct.MapContext, in *krm.DLPJobSpec) *pb.DlpJo
 	out.JobTriggerName = direct.ValueOf(in.JobTriggerName)
 	out.Errors = direct.Slice_ToProto(mapCtx, in.Errors, Error_ToProto)
 	out.ActionDetails = direct.Slice_ToProto(mapCtx, in.ActionDetails, ActionDetails_ToProto)
+	return out
+}
+func DLPStoredInfoTypeObservedState_FromProto(mapCtx *direct.MapContext, in *pb.StoredInfoType) *krmdlpv1beta1.DLPStoredInfoTypeObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krmdlpv1beta1.DLPStoredInfoTypeObservedState{}
+	// MISSING: Name
+	// MISSING: CurrentVersion
+	// MISSING: PendingVersions
+	return out
+}
+func DLPStoredInfoTypeObservedState_ToProto(mapCtx *direct.MapContext, in *krmdlpv1beta1.DLPStoredInfoTypeObservedState) *pb.StoredInfoType {
+	if in == nil {
+		return nil
+	}
+	out := &pb.StoredInfoType{}
+	// MISSING: Name
+	// MISSING: CurrentVersion
+	// MISSING: PendingVersions
+	return out
+}
+func DLPStoredInfoTypeSpec_FromProto(mapCtx *direct.MapContext, in *pb.StoredInfoType) *krmdlpv1beta1.DLPStoredInfoTypeSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krmdlpv1beta1.DLPStoredInfoTypeSpec{}
+	// MISSING: Name
+	// MISSING: CurrentVersion
+	// MISSING: PendingVersions
+	return out
+}
+func DLPStoredInfoTypeSpec_ToProto(mapCtx *direct.MapContext, in *krmdlpv1beta1.DLPStoredInfoTypeSpec) *pb.StoredInfoType {
+	if in == nil {
+		return nil
+	}
+	out := &pb.StoredInfoType{}
+	// MISSING: Name
+	// MISSING: CurrentVersion
+	// MISSING: PendingVersions
 	return out
 }
 func DataProfileAction_FromProto(mapCtx *direct.MapContext, in *pb.DataProfileAction) *krm.DataProfileAction {

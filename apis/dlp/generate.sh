@@ -54,6 +54,12 @@ ${CONTROLLERBUILDER} generate-identity \
   --pattern DLPDiscoveryConfig=projects/{project}/locations/{location}/discoveryConfigs/{discovery_config} \
   --pattern DLPJob=projects/{project}/locations/{location}/dlpJobs/{dlpJob}
 
+${CONTROLLERBUILDER} generate-types \
+  --service google.privacy.dlp.v2 \
+  --api-version dlp.cnrm.cloud.google.com/v1beta1 \
+  --resource DLPStoredInfoType:StoredInfoType \
+  --include-skipped-output
+
 ${CONTROLLERBUILDER} generate-mapper \
   --service google.privacy.dlp.v2,google.type \
   --api-version dlp.cnrm.cloud.google.com/v1alpha1 \
