@@ -1,0 +1,84 @@
+#!/usr/bin/env bash
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+set -o errexit
+set -o nounset
+set -o pipefail
+
+function on_error() {
+  echo "<hint_for_agent>Run 'dev/ci/presubmits/tests-e2e-acquire <service>' to fix.</hint_for_agent>"
+}
+trap on_error ERR
+
+SERVICE="${1:-${SERVICE_NAME:-}}"
+if [[ -z "${SERVICE}" ]]; then
+  echo "Usage: $0 <service_short_name> [shard_index] [total_shards]"
+  exit 1
+fi
+
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+cd "${REPO_ROOT}"
+
+. "${REPO_ROOT}/dev/tasks/setup-envtest"
+
+if [[ "${SERVICE}" == *,* ]]; then
+  IFS=',' read -ra _services <<< "${SERVICE}"
+  _apigroups=()
+  for _svc in "${_services[@]}"; do
+    _apigroups+=("${_svc}.cnrm.cloud.google.com")
+  done
+  ONLY_TEST_APIGROUPS="$(IFS=','; echo "${_apigroups[*]}")"
+  export ONLY_TEST_APIGROUPS
+else
+  export ONLY_TEST_APIGROUPS="${SERVICE}.cnrm.cloud.google.com"
+fi
+
+SHARD_INDEX="${2:-}"
+TOTAL_SHARDS="${3:-}"
+if [[ -n "${SHARD_INDEX}" && -n "${TOTAL_SHARDS}" ]]; then
+  export E2E_SHARD_INDEX="${SHARD_INDEX}"
+  export E2E_SHARD_TOTAL="${TOTAL_SHARDS}"
+fi
+
+export E2E_GCP_TARGET=mock
+export E2E_KUBE_TARGET=envtest
+export RUN_E2E=1
+
+echo "Running TestAcquire for ${SERVICE} on mockgcp..."
+
+LOG_FILE="$(mktemp)"
+trap 'rm -f "${LOG_FILE}"' EXIT
+
+TEST_EXIT_CODE=0
+go test -test.count=1 -timeout 30m -v ./tests/e2e -run '^TestAcquire$' 2>&1 | tee "${LOG_FILE}" || TEST_EXIT_CODE=$?
+
+echo ""
+echo "========================================"
+echo "    TestAcquire Failures for ${SERVICE} "
+echo "========================================"
+if grep -q "FAIL: \[" "${LOG_FILE}"; then
+  grep "FAIL: \[" "${LOG_FILE}" | sed -E 's/^[[:space:]]+//' | sort -u | while read -r line; do
+    echo "  ${line}"
+  done
+elif grep -q "FAIL: " "${LOG_FILE}"; then
+  grep "FAIL: " "${LOG_FILE}" | grep -v "^--- FAIL:" | sed -E 's/^[[:space:]]+//' | sort -u | while read -r line; do
+    echo "  ${line}"
+  done
+else
+  echo "  No failures detected."
+fi
+echo "========================================"
+
+exit ${TEST_EXIT_CODE}
