@@ -98,7 +98,6 @@ BLOCKED_KINDS=(
     "BeyondCorpClientConnectorService"
     "BigLakeLock"
     "BigQueryDataTransferTransferConfig"
-    "BigQueryMigrationMigrationWorkflow"
     "BigQueryMigrationWorkflow"
     "BinaryAuthorizationPlatformPolicy"
     "BlockchainNodeEngineBlockchainNode"

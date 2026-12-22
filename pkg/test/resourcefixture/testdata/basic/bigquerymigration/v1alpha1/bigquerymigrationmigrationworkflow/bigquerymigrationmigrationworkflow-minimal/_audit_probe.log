@@ -1,0 +1,52 @@
+GET https://bigquerymigration.googleapis.com/v2/projects/${projectId}/locations/us/workflows/3c8f0346-640d-46b9-a83f-f7005a897f62
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "lastUpdateTime": "2025-04-14T20:19:35.325343Z",
+  "name": "projects/${projectNumber}/locations/us/workflows/3c8f0346-640d-46b9-a83f-f7005a897f62",
+  "state": "RUNNING",
+  "tasks": {
+    "task-1": {
+      "createTime": "2024-04-01T12:34:56.123456Z",
+      "id": "00000000-0000-0000-0000-000000000001",
+      "lastUpdateTime": "2024-04-01T12:34:56.123456Z",
+      "metrics": [
+        {
+          "metric": "ROOT_CAUSE",
+          "points": [
+            {
+              "value": {
+                "stringValue": "No GCS source path found."
+              }
+            }
+          ],
+          "valueType": "STRING"
+        },
+        {
+          "metric": "CAUSE",
+          "points": [
+            {
+              "value": {
+                "stringValue": "No GCS source path found."
+              }
+            }
+          ],
+          "valueType": "STRING"
+        }
+      ],
+      "processingError": {
+        "metadata": {
+          "ERROR_SOURCE": "USER"
+        },
+        "reason": "No GCS source path found."
+      },
+      "state": "FAILED",
+      "totalProcessingErrorCount": 1,
+      "type": "Translation_Teradata2BQ"
+    }
+  }
+}

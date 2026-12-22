@@ -84,6 +84,8 @@ func testCreateAndUpdateUnstructShouldDiffer(t *testing.T, fixture resourcefixtu
 		"apihubinstance-minimal":                         true,
 		"bigquerydatasetnochangeupdate":                  true,
 		"bigquerydatasetnochangeupdate-direct":           true,
+		"bigquerymigrationmigrationworkflow-maximal":     true,
+		"bigquerymigrationmigrationworkflow-minimal":     true,
 		"bigquerytable-view":                             true,
 		"certificatemanagercertificateissuanceconfig":    true,
 		"configdeliveryrelease-maximal":                  true,

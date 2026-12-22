@@ -36,6 +36,7 @@ import (
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockbeyondcorp"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockbigquery"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockbigquerybiglake"
+	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockbigquerymigration"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockbigqueryreservation"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockbigtable"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockbilling"

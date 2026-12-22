@@ -488,6 +488,13 @@ func buildKRMNormalizer(t *testing.T, u *unstructured.Unstructured, project test
 	visitor.replacePaths[".status.observedState.lastUpdateTime"] = "2025-04-14T20:19:35.325343Z"
 	visitor.replacePaths[".lastUpdateTime"] = "2025-04-14T20:19:35.325343Z"
 
+	// Specific to BigQueryMigrationMigrationWorkflow
+	if u.GetKind() == "BigQueryMigrationMigrationWorkflow" {
+		visitor.replacePaths[".status.observedState.createTime"] = mockgcpregistry.PlaceholderTime
+		visitor.replacePaths[".status.observedState.lastUpdateTime"] = mockgcpregistry.PlaceholderTime
+		visitor.replacePaths[".status.observedState.state"] = "RUNNING"
+	}
+
 	// Specific to NetappReplication
 	if u.GetKind() == "NetappReplication" {
 		visitor.objectTransforms = append(visitor.objectTransforms, func(path string, m map[string]any) {
@@ -2334,6 +2341,34 @@ func normalizeHTTPResponses(t *testing.T, normalizer mockgcpregistry.Normalizer,
 			// was omitted from the PATCH request body during cluster updates.
 			if obj["createTime"] == nil && obj["uid"] == nil {
 				delete(obj, "dataplexConfig")
+			}
+		}
+		if strings.Contains(requestURL, "bigquerymigration.googleapis.com") || strings.Contains(requestURL, "MigrationService") {
+			if _, ok := obj["createTime"]; ok {
+				obj["createTime"] = mockgcpregistry.PlaceholderTimestamp
+			}
+			if _, ok := obj["lastUpdateTime"]; ok {
+				obj["lastUpdateTime"] = mockgcpregistry.PlaceholderTimestamp
+			}
+			if _, ok := obj["tasks"]; ok {
+				if _, ok := obj["state"]; ok {
+					obj["state"] = "RUNNING"
+				}
+			}
+			if tasks, ok := obj["tasks"].(map[string]any); ok {
+				for _, taskAny := range tasks {
+					if taskMap, ok := taskAny.(map[string]any); ok {
+						if _, hasCreateTime := taskMap["createTime"]; hasCreateTime {
+							taskMap["createTime"] = mockgcpregistry.PlaceholderTimestamp
+						}
+						if _, hasLastUpdateTime := taskMap["lastUpdateTime"]; hasLastUpdateTime {
+							taskMap["lastUpdateTime"] = mockgcpregistry.PlaceholderTimestamp
+						}
+						if id, ok := taskMap["id"].(string); ok && id != "" {
+							taskMap["id"] = "00000000-0000-0000-0000-000000000001"
+						}
+					}
+				}
 			}
 		}
 		// Deprecated: try to move these into mockgcp normalizers
