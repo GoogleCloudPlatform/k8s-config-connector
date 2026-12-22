@@ -19,42 +19,47 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/identity"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 )
 
-// AccessPolicyIdentity is the identity of an AccessContextManagerAccessPolicy.
-type AccessPolicyIdentity struct {
-	resourceID string
-	title      string
-}
+func getIdentityFromAccessContextManagerAccessPolicySpec(ctx context.Context, reader client.Reader, obj *AccessContextManagerAccessPolicy) (*AccessContextManagerAccessPolicyIdentity, error) {
+	resourceID := common.ValueOf(obj.Spec.ResourceID)
+	if resourceID != "" {
+		resourceID = strings.TrimPrefix(resourceID, "accessPolicies/")
+	}
 
-func (i *AccessPolicyIdentity) String() string {
-	// return "projects/" + i.ProjectID + "/accesspolicys/" + i.resourceID
-	return "/accesspolicys/" + i.resourceID
-}
-
-func (i *AccessPolicyIdentity) ResourceID() string {
-	return i.resourceID
-}
-
-func (i *AccessPolicyIdentity) Title() string {
-	return i.title
-}
-
-// New builds an AccessPolicyIdentity from the Config Connector AccessPolicy object.
-func NewAccessPolicyIdentity(ctx context.Context, reader client.Reader, obj *AccessContextManagerAccessPolicy) (*AccessPolicyIdentity, error) {
-	return &AccessPolicyIdentity{
-		resourceID: *obj.Spec.ResourceID,
-		title:      *obj.Spec.Title,
+	return &AccessContextManagerAccessPolicyIdentity{
+		AccessPolicy: resourceID,
 	}, nil
 }
 
-func ParseAccessPolicyExternal(external string) (resourceID string, err error) {
-	// pattern: "accessPolicies/{access_policy}"
-	tokens := strings.Split(external, "/")
-	if len(tokens) != 2 || tokens[0] != "accesspolicys" {
-		return "", fmt.Errorf("format of AccessContextManagerAccessPolicy external=%q was not known (use accessPolicies/{{access_policy}})", external)
+func (obj *AccessContextManagerAccessPolicy) GetIdentity(ctx context.Context, reader client.Reader) (identity.Identity, error) {
+	specIdentity, err := getIdentityFromAccessContextManagerAccessPolicySpec(ctx, reader, obj)
+	if err != nil {
+		return nil, err
 	}
-	resourceID = tokens[1]
-	return resourceID, nil
+
+	// Cross-check the identity against the status value, if present.
+	externalRef := obj.Status.Name
+	if externalRef != "" {
+		if !strings.HasPrefix(externalRef, "accessPolicies/") {
+			externalRef = "accessPolicies/" + externalRef
+		}
+		statusIdentity := &AccessContextManagerAccessPolicyIdentity{}
+		if err := statusIdentity.FromExternal(externalRef); err != nil {
+			return nil, err
+		}
+
+		if specIdentity.AccessPolicy == "" {
+			specIdentity.AccessPolicy = statusIdentity.AccessPolicy
+		}
+
+		if statusIdentity.String() != specIdentity.String() {
+			return nil, fmt.Errorf("cannot change AccessContextManagerAccessPolicy identity (old=%q, new=%q)", statusIdentity.String(), specIdentity.String())
+		}
+	}
+
+	return specIdentity, nil
 }

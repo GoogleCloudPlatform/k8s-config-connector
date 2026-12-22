@@ -16,9 +16,7 @@
   name: gsa-${uniqueId}
   namespace: ${uniqueId}
   version: v1beta1
-- caisURL: unknown
-  error: 'cannot resolve accessPolicyRef: format of AccessContextManagerAccessPolicy
-    external="accessPolicies/578359180191" was not known (use accessPolicies/{{access_policy}})'
+- caisURL: //accesscontextmanager.googleapis.com/accessPolicies/578359180191/servicePerimeters/kccsvcperimeter${uniqueId}
   group: accesscontextmanager.cnrm.cloud.google.com
   kind: AccessContextManagerServicePerimeter
   name: kccsvcperimeter${uniqueId}

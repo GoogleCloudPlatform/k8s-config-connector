@@ -235,7 +235,7 @@ useExplicitDryRunSpec: boolean
         </td>
         <td>
             <p><code class="apitype">string</code></p>
-            <p>A reference to an externally managed AccessContextManagerAccessPolicy resource. As per https://docs.cloud.google.com/asset-inventory/docs/asset-names Should be in the format "accessPolicies/{{accesspolicyID}}".</p>
+            <p>A reference to an externally managed AccessContextManagerAccessPolicy resource. Should be in the format "accessPolicies/{{accessPolicyID}}".</p>
         </td>
     </tr>
     <tr>
@@ -245,7 +245,7 @@ useExplicitDryRunSpec: boolean
         </td>
         <td>
             <p><code class="apitype">string</code></p>
-            <p>The name of an AccessContextManagerAccessPolicy resource.</p>
+            <p>The name of a AccessContextManagerAccessPolicy resource.</p>
         </td>
     </tr>
     <tr>
@@ -255,7 +255,7 @@ useExplicitDryRunSpec: boolean
         </td>
         <td>
             <p><code class="apitype">string</code></p>
-            <p>The namespace of an AccessContextManagerAccessPolicy resource.</p>
+            <p>The namespace of a AccessContextManagerAccessPolicy resource.</p>
         </td>
     </tr>
     <tr>
