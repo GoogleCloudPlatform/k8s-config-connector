@@ -56,29 +56,4 @@ export E2E_GCP_TARGET=mock
 export E2E_KUBE_TARGET=envtest
 export RUN_E2E=1
 
-echo "Running TestAcquire for ${SERVICE} on mockgcp..."
-
-LOG_FILE="$(mktemp)"
-trap 'rm -f "${LOG_FILE}"' EXIT
-
-TEST_EXIT_CODE=0
-go test -test.count=1 -timeout 30m -v ./tests/e2e -run '^TestAcquire$' 2>&1 | tee "${LOG_FILE}" || TEST_EXIT_CODE=$?
-
-echo ""
-echo "========================================"
-echo "    TestAcquire Failures for ${SERVICE} "
-echo "========================================"
-if grep -q "FAIL: \[" "${LOG_FILE}"; then
-  grep "FAIL: \[" "${LOG_FILE}" | sed -E 's/^[[:space:]]+//' | sort -u | while read -r line; do
-    echo "  ${line}"
-  done
-elif grep -q "FAIL: " "${LOG_FILE}"; then
-  grep "FAIL: " "${LOG_FILE}" | grep -v "^--- FAIL:" | sed -E 's/^[[:space:]]+//' | sort -u | while read -r line; do
-    echo "  ${line}"
-  done
-else
-  echo "  No failures detected."
-fi
-echo "========================================"
-
-exit ${TEST_EXIT_CODE}
+go test -test.count=1 -timeout 30m -v ./tests/e2e -run '^TestAcquire$'
