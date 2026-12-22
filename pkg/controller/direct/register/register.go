@@ -141,6 +141,7 @@ import (
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/iam"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/iam/iamdenypolicy"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/iap"
+	_ "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/identityplatform"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/kms"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/kms/autokeyconfig"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/kms/keyhandle"

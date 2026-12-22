@@ -159,6 +159,13 @@ func addRefsToProps(kind string, fieldPath string, props *apiextensions.JSONSche
 		}
 	}
 
+	// Descend into map additionalProperties
+	if kind == "IdentityPlatformConfig" && props.AdditionalProperties != nil && props.AdditionalProperties.Schema != nil {
+		if err := addRefsToProps(kind, fieldPath+"[]", props.AdditionalProperties.Schema); err != nil {
+			return err
+		}
+	}
+
 	// Descend into objects
 	for k := range props.Properties {
 		v := props.Properties[k]
@@ -393,7 +400,7 @@ oneOf:
 			// fieldPath is the best mechanism we have today (?)
 			// TODO: We should remove the hard-coded isProjectPath and requiredAccessLevels logic
 			// and rely entirely on whether kind is required in the underlying type.
-			if isProjectPath(fieldPath) || strings.HasSuffix(fieldPath, ".requiredAccessLevels[]") || !slices.Contains(props.Required, "kind") {
+			if (isProjectPath(fieldPath) || strings.HasSuffix(fieldPath, ".requiredAccessLevels[]") || !slices.Contains(props.Required, "kind")) && !(kind == "IdentityPlatformConfig" && fieldPath == ".spec.multiTenant.defaultTenantLocationRef") {
 				ruleYAML = refRuleWithOptionalKind
 			}
 		} else if signature == "external,name,namespace" {
@@ -410,7 +417,7 @@ oneOf:
 - required: [healthCheckRef]
 - required: [httpHealthCheckRef]
 `
-		} else if signature == "value,valueFrom" && (kind == "AlloyDBUser" || kind == "ComputeInstance" || kind == "ComputeDisk" || kind == "ComputeSnapshot" || kind == "ContainerCluster" || kind == "MonitoringUptimeCheckConfig" || kind == "ComputeBackendServiceSignedURLKey" || kind == "KMSSecretCiphertext" || kind == "ComputeSSLCertificate" || kind == "ComputeBackendService") {
+		} else if signature == "value,valueFrom" && (kind == "AlloyDBUser" || kind == "ComputeInstance" || kind == "ComputeDisk" || kind == "ComputeSnapshot" || kind == "ContainerCluster" || kind == "MonitoringUptimeCheckConfig" || kind == "ComputeBackendServiceSignedURLKey" || kind == "KMSSecretCiphertext" || kind == "ComputeSSLCertificate" || kind == "ComputeBackendService" || kind == "IdentityPlatformConfig") {
 			ruleYAML = legacyRefRule
 		} else {
 			if strings.HasPrefix(signature, "external,") {

@@ -27,6 +27,7 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/identity"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/apis/dns/v1beta1"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/apis/filestore/v1beta1"
+	_ "github.com/GoogleCloudPlatform/k8s-config-connector/apis/identityplatform/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/kccscheme"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/cais"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/cais/caistesting"
