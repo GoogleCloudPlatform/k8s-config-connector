@@ -1473,6 +1473,14 @@ type WorkloadIdentityConfig struct {
 	WorkloadPool *string `json:"workloadPool,omitempty"`
 }
 
+// +kcc:proto=google.container.v1.UserManagedKeysConfig
+type UserManagedKeysConfig struct {
+	/* Resource path of the Cloud KMS cryptoKey to use for encryption of internal etcd backups. Note: This feature requires the project to be allowlisted for GKE Control Plane Authority (CPA). */
+	// +kcc:proto:field=google.container.v1.UserManagedKeysConfig.gkeops_etcd_backup_encryption_key
+	// +optional
+	GkeopsEtcdBackupEncryptionKeyRef *kmsv1beta1.KMSCryptoKeyRef `json:"gkeopsEtcdBackupEncryptionKeyRef,omitempty"`
+}
+
 // +kcc:proto=google.container.v1.NodeConfig.WorkloadMetadataConfig
 type NodeConfig_WorkloadMetadataConfig struct {
 	/* Mode is the configuration for how to expose metadata to workloads running on the node. */
@@ -1749,6 +1757,11 @@ type ContainerClusterSpec struct {
 
 	// +kcc:proto:field=google.container.v1.Cluster.subnetwork
 	SubnetworkRef *computev1beta1.ComputeSubnetworkRef `json:"subnetworkRef,omitempty"`
+
+	/* The custom keys configuration of the cluster. Note: This feature requires the project to be allowlisted for GKE Control Plane Authority (CPA). */
+	// +kcc:proto:field=google.container.v1.Cluster.user_managed_keys_config
+	// +optional
+	UserManagedKeysConfig *UserManagedKeysConfig `json:"userManagedKeysConfig,omitempty"`
 
 	/* Vertical Pod Autoscaling automatically adjusts the resources of pods controlled by it. */
 	// +kcc:proto:field=google.container.v1.Cluster.vertical_pod_autoscaling

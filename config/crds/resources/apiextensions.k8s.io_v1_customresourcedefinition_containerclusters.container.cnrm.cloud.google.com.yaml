@@ -2260,6 +2260,43 @@ spec:
                     description: The namespace of a ComputeSubnetwork resource.
                     type: string
                 type: object
+              userManagedKeysConfig:
+                description: 'The custom keys configuration of the cluster. Note:
+                  This feature requires the project to be allowlisted for GKE Control
+                  Plane Authority (CPA).'
+                properties:
+                  gkeopsEtcdBackupEncryptionKeyRef:
+                    description: 'Resource path of the Cloud KMS cryptoKey to use
+                      for encryption of internal etcd backups. Note: This feature
+                      requires the project to be allowlisted for GKE Control Plane
+                      Authority (CPA).'
+                    oneOf:
+                    - not:
+                        required:
+                        - external
+                      required:
+                      - name
+                    - not:
+                        anyOf:
+                        - required:
+                          - name
+                        - required:
+                          - namespace
+                      required:
+                      - external
+                    properties:
+                      external:
+                        description: A reference to an externally managed KMSCryptoKey
+                          resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/keyRings/{{keyring}}/cryptoKeys/{{cryptokey}}".
+                        type: string
+                      name:
+                        description: The name of a KMSCryptoKey resource.
+                        type: string
+                      namespace:
+                        description: The namespace of a KMSCryptoKey resource.
+                        type: string
+                    type: object
+                type: object
               verticalPodAutoscaling:
                 description: Vertical Pod Autoscaling automatically adjusts the resources
                   of pods controlled by it.

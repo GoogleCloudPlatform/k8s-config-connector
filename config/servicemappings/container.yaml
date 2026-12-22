@@ -114,6 +114,16 @@ spec:
             version: v1beta1
             group: kms.cnrm.cloud.google.com
           targetField: self_link
+        - tfField: user_managed_keys_config.gkeops_etcd_backup_encryption_key
+          key: gkeopsEtcdBackupEncryptionKeyRef
+          description: |-
+            Resource path of the Cloud KMS cryptoKey to use for encryption of internal etcd backups.
+            Note: This feature requires the project to be allowlisted for GKE Control Plane Authority (CPA).
+          gvk:
+            kind: KMSCryptoKey
+            version: v1beta1
+            group: kms.cnrm.cloud.google.com
+          targetField: self_link
         - tfField: private_cluster_config.private_endpoint_subnetwork
           key: privateEndpointSubnetworkRef
           description: |-
