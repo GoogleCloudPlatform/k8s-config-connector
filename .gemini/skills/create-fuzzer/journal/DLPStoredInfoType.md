@@ -16,9 +16,12 @@
    - In accordance with `.gemini/skills/create-fuzzer/SKILL.md` for spec-only resources without status observed state fields, the fuzzer is registered via `fuzztesting.RegisterKRMSpecFuzzer` using `fuzztesting.NewKRMTypedSpecFuzzer(&pb.StoredInfoType{}, DLPStoredInfoTypeSpec_FromProto, DLPStoredInfoTypeSpec_ToProto)`.
 
 3. **Field Mapping & Categorization:**
+   - Custom mappers are implemented in `pkg/controller/direct/dlp/dlpstoredinfotype_mapper.go` between `DLPStoredInfoTypeSpec` and `pb.StoredInfoType`, translating spec fields to and from `.current_version.config`.
    - `name`: Marked with `f.Unimplemented_Identity(".name")`.
-   - `current_version`: Marked with `f.Unimplemented_NotYetTriaged(".current_version")`.
+   - `.current_version.config.display_name`, `.current_version.config.description`, `.current_version.config.large_custom_dictionary`, `.current_version.config.dictionary`, `.current_version.config.regex`: Validated via `f.SpecField(...)`.
+   - `.current_version.create_time`, `.current_version.state`, `.current_version.errors`, `.current_version.stats`: Marked with `f.Unimplemented_NotYetTriaged(...)`.
    - `pending_versions`: Marked with `f.Unimplemented_NotYetTriaged(".pending_versions")`.
+   - FilterSpec ensures `in.CurrentVersion` and `in.CurrentVersion.Config` are non-nil during fuzzer execution.
 
 4. **Package Registration & Test Verification:**
    - The package `pkg/controller/direct/dlp` is already registered in `pkg/controller/direct/register/register.go`.

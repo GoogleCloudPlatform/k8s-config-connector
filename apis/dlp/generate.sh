@@ -67,7 +67,8 @@ ${CONTROLLERBUILDER} generate-identity \
 
 ${CONTROLLERBUILDER} generate-mapper \
   --service google.privacy.dlp.v2,google.type \
-  --api-version dlp.cnrm.cloud.google.com/v1alpha1 \
+  --api-version dlp.cnrm.cloud.google.com/v1beta1 \
+  --multiversion \
   --include-skipped-output \
   --prepopulate-resource
 

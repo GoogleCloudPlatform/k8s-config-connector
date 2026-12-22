@@ -149,7 +149,7 @@ type DLPStoredInfoTypeSpec struct {
 	// Store regular expression-based StoredInfoType.
 	Regex *CustomInfoType_Regex `json:"regex,omitempty"`
 
-	// Immutable. Optional. The service-generated name of the resource. Used for acquisition only. Leave unset to create a new resource.
+	// Immutable. Optional. The server-generated name of the resource. Used for acquisition only. Leave unset to create a new resource.
 	ResourceID *string `json:"resourceID,omitempty"`
 }
 

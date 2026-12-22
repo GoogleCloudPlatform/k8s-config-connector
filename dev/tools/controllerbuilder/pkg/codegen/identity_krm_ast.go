@@ -242,8 +242,7 @@ func populateSpecFieldFlags(kind string, info *krmTypeInfo, fset *token.FileSet,
 		case "ResourceID":
 			info.HasResourceID = true
 			info.ResourceIDIsPtr = sf.IsPointer
-			if strings.Contains(strings.ToLower(comments["ResourceID"]), "server-generated") ||
-				strings.Contains(strings.ToLower(comments["ResourceID"]), "service-generated") {
+			if strings.Contains(strings.ToLower(comments["ResourceID"]), "server-generated") {
 				info.ResourceIDServer = true
 			}
 		}
