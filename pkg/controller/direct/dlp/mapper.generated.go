@@ -3980,6 +3980,7 @@ func OutputStorageConfig_FromProto(mapCtx *direct.MapContext, in *pb.OutputStora
 	}
 	out := &krm.OutputStorageConfig{}
 	out.Table = BigQueryTable_FromProto(mapCtx, in.GetTable())
+	out.StoragePath = CloudStoragePath_FromProto(mapCtx, in.GetStoragePath())
 	out.OutputSchema = direct.Enum_FromProto(mapCtx, in.GetOutputSchema())
 	return out
 }
@@ -3990,6 +3991,9 @@ func OutputStorageConfig_ToProto(mapCtx *direct.MapContext, in *krm.OutputStorag
 	out := &pb.OutputStorageConfig{}
 	if oneof := BigQueryTable_ToProto(mapCtx, in.Table); oneof != nil {
 		out.Type = &pb.OutputStorageConfig_Table{Table: oneof}
+	}
+	if oneof := CloudStoragePath_ToProto(mapCtx, in.StoragePath); oneof != nil {
+		out.Type = &pb.OutputStorageConfig_StoragePath{StoragePath: oneof}
 	}
 	out.OutputSchema = direct.Enum_ToProto[pb.OutputStorageConfig_OutputSchema](mapCtx, in.OutputSchema)
 	return out

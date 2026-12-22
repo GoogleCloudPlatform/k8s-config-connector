@@ -5738,6 +5738,11 @@ func (in *OutputStorageConfig) DeepCopyInto(out *OutputStorageConfig) {
 		*out = new(BigQueryTable)
 		(*in).DeepCopyInto(*out)
 	}
+	if in.StoragePath != nil {
+		in, out := &in.StoragePath, &out.StoragePath
+		*out = new(CloudStoragePath)
+		(*in).DeepCopyInto(*out)
+	}
 	if in.OutputSchema != nil {
 		in, out := &in.OutputSchema, &out.OutputSchema
 		*out = new(string)

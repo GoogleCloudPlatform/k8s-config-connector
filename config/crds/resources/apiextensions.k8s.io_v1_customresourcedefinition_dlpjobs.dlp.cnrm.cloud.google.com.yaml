@@ -16489,6 +16489,16 @@ spec:
                                              existing table that has a schema.
                                              Only for use with external storage.
                                           type: string
+                                        storagePath:
+                                          description: Store findings to a Cloud Storage
+                                            location.
+                                          properties:
+                                            path:
+                                              description: 'A URL representing a file
+                                                or path (no wildcards) in Cloud Storage.
+                                                Example: `gs://[BUCKET_NAME]/dictionary.txt`'
+                                              type: string
+                                          type: object
                                         table:
                                           description: |-
                                             Store findings in an existing table or a new table in an existing
@@ -19738,6 +19748,16 @@ spec:
                                              existing table that has a schema.
                                              Only for use with external storage.
                                           type: string
+                                        storagePath:
+                                          description: Store findings to a Cloud Storage
+                                            location.
+                                          properties:
+                                            path:
+                                              description: 'A URL representing a file
+                                                or path (no wildcards) in Cloud Storage.
+                                                Example: `gs://[BUCKET_NAME]/dictionary.txt`'
+                                              type: string
+                                          type: object
                                         table:
                                           description: |-
                                             Store findings in an existing table or a new table in an existing

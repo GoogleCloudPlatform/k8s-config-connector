@@ -73,6 +73,8 @@ inspectJob:
       outputConfig:
         dlpStorage: {}
         outputSchema: string
+        storagePath:
+          path: string
         table:
           datasetRef:
             external: string
@@ -437,6 +439,26 @@ Allowed value: The Google Cloud resource name of a `PubSubTopic` resource (forma
         <td>
             <p><code class="apitype">string</code></p>
             <p>Schema used for writing the findings for Inspect jobs. This field is only used for Inspect and must be unspecified for Risk jobs. Columns are derived from the `Finding` object. If appending to an existing table, any columns from the predefined schema that are missing will be added. No columns in the existing table will be deleted. If unspecified, then all available columns will be used for a new table or an (existing) table with no schema, and no changes will be made to an existing table that has a schema. Only for use with external storage. Possible values: OUTPUT_SCHEMA_UNSPECIFIED, BASIC_COLUMNS, GCS_COLUMNS, DATASTORE_COLUMNS, BIG_QUERY_COLUMNS, ALL_COLUMNS</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>inspectJob.actions[].saveFindings.outputConfig.storagePath</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>Store findings to a Cloud Storage location.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>inspectJob.actions[].saveFindings.outputConfig.storagePath.path</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>A url representing a file or path (no wildcards) in Cloud Storage. Example: gs://[BUCKET_NAME]/dictionary.txt</p>
         </td>
     </tr>
     <tr>

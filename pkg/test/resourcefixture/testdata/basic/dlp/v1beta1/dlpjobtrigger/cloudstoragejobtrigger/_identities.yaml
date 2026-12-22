@@ -4,10 +4,10 @@
   name: dlpstoredinfotype-1-${uniqueId}
   namespace: ${uniqueId}
   version: v1beta1
-- caisURL: unknown
-  group: dlp.cnrm.cloud.google.com
-  kind: DLPStoredInfoType
-  name: dlpstoredinfotype-2-${uniqueId}
+- caisURL: //storage.googleapis.com/projects/${projectId}/buckets/dlpjobtrigger-dep-${uniqueId}
+  group: storage.cnrm.cloud.google.com
+  kind: StorageBucket
+  name: dlpjobtrigger-dep-${uniqueId}
   namespace: ${uniqueId}
   version: v1beta1
 - caisURL: unknown

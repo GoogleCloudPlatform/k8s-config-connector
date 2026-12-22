@@ -30,7 +30,7 @@ spec:
     storageConfig:
       cloudStorageOptions:
         fileSet:
-          url: "gs://aaa-dont-delete-kcc-dlp-testing/*"
+          url: "gs://dlpjobtrigger-dep-${uniqueId}/scan-*"
         bytesLimitPerFile: 1
         fileTypes:
         - "BINARY_FILE"
@@ -85,7 +85,7 @@ spec:
             - "two"
       - dictionary:
           cloudStoragePath:
-            path: "gs://aaa-dont-delete-kcc-dlp-testing/dictionary-1"
+            path: "gs://dlpjobtrigger-dep-${uniqueId}/dictionary-1"
       - regex:
           pattern: "([a-e]+)([f-z]*)"
           groupIndexes:
@@ -123,7 +123,7 @@ spec:
         - exclusionRule:
             dictionary:
               cloudStoragePath:
-                path: "gs://aaa-dont-delete-kcc-dlp-testing/dictionary-2"
+                path: "gs://dlpjobtrigger-dep-${uniqueId}/dictionary-2"
         - exclusionRule:
             regex:
               pattern: "([+-])([0-9]+)"
@@ -137,3 +137,8 @@ spec:
                 version: "1"
     inspectTemplateRef:
       external: "fake"
+    actions:
+    - saveFindings:
+        outputConfig:
+          storagePath:
+            path: "gs://dlpjobtrigger-dep-${uniqueId}/findings-1/"
