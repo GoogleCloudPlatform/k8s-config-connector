@@ -16,6 +16,7 @@ package mockcompute
 
 import (
 	"context"
+	"fmt"
 	"strings"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/common/projects"
@@ -30,6 +31,44 @@ type VPNGatewaysV1 struct {
 	pb.UnimplementedVpnGatewaysServer
 }
 
+func (s *VPNGatewaysV1) populateDefaults(ctx context.Context, fqn string, name *regionalVpnGatewayName, obj *pb.VpnGateway) error {
+	if obj.Kind == nil {
+		obj.Kind = PtrTo("compute#vpnGateway")
+	}
+	if obj.SelfLink == nil {
+		obj.SelfLink = PtrTo(BuildComputeSelfLink(ctx, fqn))
+	}
+	obj.Region = PtrTo(BuildComputeSelfLink(ctx, fmt.Sprintf("projects/%s/regions/%s", name.Project.ID, name.Region)))
+	if obj.Network != nil && *obj.Network != "" {
+		networkName, err := s.parseNetworkSelfLink(*obj.Network)
+		if err == nil {
+			obj.Network = PtrTo(BuildComputeSelfLink(ctx, fmt.Sprintf("projects/%s/global/networks/%s", networkName.Project.ID, networkName.Name)))
+		}
+	}
+	if obj.GatewayIpVersion == nil {
+		obj.GatewayIpVersion = PtrTo("IPV4")
+	}
+	if obj.StackType == nil {
+		obj.StackType = PtrTo("IPV4_ONLY")
+	}
+	if obj.LabelFingerprint == nil {
+		obj.LabelFingerprint = PtrTo(computeFingerprint(obj))
+	}
+	if len(obj.VpnInterfaces) == 0 {
+		obj.VpnInterfaces = []*pb.VpnGatewayVpnGatewayInterface{
+			{
+				Id:        PtrTo(uint32(0)),
+				IpAddress: PtrTo("8.8.8.8"),
+			},
+			{
+				Id:        PtrTo(uint32(1)),
+				IpAddress: PtrTo("8.8.8.8"),
+			},
+		}
+	}
+	return nil
+}
+
 func (s *VPNGatewaysV1) Get(ctx context.Context, req *pb.GetVpnGatewayRequest) (*pb.VpnGateway, error) {
 	reqName := "projects/" + req.GetProject() + "/regions/" + req.GetRegion() + "/vpnGateways/" + req.GetVpnGateway()
 	name, err := s.parseRegionalVpnGatewayName(reqName)
@@ -41,6 +80,9 @@ func (s *VPNGatewaysV1) Get(ctx context.Context, req *pb.GetVpnGatewayRequest) (
 
 	obj := &pb.VpnGateway{}
 	if err := s.storage.Get(ctx, fqn, obj); err != nil {
+		if status.Code(err) == codes.NotFound {
+			return nil, status.Errorf(codes.NotFound, "The resource '%s' was not found", fqn)
+		}
 		return nil, err
 	}
 
@@ -59,16 +101,26 @@ func (s *VPNGatewaysV1) Insert(ctx context.Context, req *pb.InsertVpnGatewayRequ
 	id := s.generateID()
 
 	obj := proto.CloneOf(req.GetVpnGatewayResource())
-	obj.SelfLink = PtrTo(BuildComputeSelfLink(ctx, fqn))
-	obj.CreationTimestamp = PtrTo(s.nowString())
 	obj.Id = &id
-	obj.Kind = PtrTo("compute#vpnGateway")
+	obj.CreationTimestamp = PtrTo(s.nowString())
+
+	if err := s.populateDefaults(ctx, fqn, name, obj); err != nil {
+		return nil, err
+	}
 
 	if err := s.storage.Create(ctx, fqn, obj); err != nil {
 		return nil, err
 	}
 
-	return s.newLRO(ctx, name.Project.ID)
+	op := &pb.Operation{
+		TargetId:      obj.Id,
+		TargetLink:    obj.SelfLink,
+		OperationType: PtrTo("compute.vpnGateways.insert"),
+		User:          PtrTo("user@example.com"),
+	}
+	return s.startRegionalLRO(ctx, name.Project.ID, name.Region, op, func() (proto.Message, error) {
+		return obj, nil
+	})
 }
 
 func (s *VPNGatewaysV1) Delete(ctx context.Context, req *pb.DeleteVpnGatewayRequest) (*pb.Operation, error) {
@@ -82,10 +134,21 @@ func (s *VPNGatewaysV1) Delete(ctx context.Context, req *pb.DeleteVpnGatewayRequ
 
 	deleted := &pb.VpnGateway{}
 	if err := s.storage.Delete(ctx, fqn, deleted); err != nil {
+		if status.Code(err) == codes.NotFound {
+			return nil, status.Errorf(codes.NotFound, "The resource '%s' was not found", fqn)
+		}
 		return nil, err
 	}
 
-	return s.newLRO(ctx, name.Project.ID)
+	op := &pb.Operation{
+		TargetId:      deleted.Id,
+		TargetLink:    deleted.SelfLink,
+		OperationType: PtrTo("compute.vpnGateways.delete"),
+		User:          PtrTo("user@example.com"),
+	}
+	return s.startRegionalLRO(ctx, name.Project.ID, name.Region, op, func() (proto.Message, error) {
+		return deleted, nil
+	})
 }
 
 func (s *VPNGatewaysV1) SetLabels(ctx context.Context, req *pb.SetLabelsVpnGatewayRequest) (*pb.Operation, error) {
@@ -99,15 +162,27 @@ func (s *VPNGatewaysV1) SetLabels(ctx context.Context, req *pb.SetLabelsVpnGatew
 
 	obj := &pb.VpnGateway{}
 	if err := s.storage.Get(ctx, fqn, obj); err != nil {
+		if status.Code(err) == codes.NotFound {
+			return nil, status.Errorf(codes.NotFound, "The resource '%s' was not found", fqn)
+		}
 		return nil, err
 	}
 
 	obj.Labels = req.GetRegionSetLabelsRequestResource().GetLabels()
+	obj.LabelFingerprint = PtrTo(computeFingerprint(obj))
 	if err := s.storage.Update(ctx, fqn, obj); err != nil {
 		return nil, err
 	}
 
-	return s.newLRO(ctx, name.Project.ID)
+	op := &pb.Operation{
+		TargetId:      obj.Id,
+		TargetLink:    obj.SelfLink,
+		OperationType: PtrTo("compute.vpnGateways.setLabels"),
+		User:          PtrTo("user@example.com"),
+	}
+	return s.startRegionalLRO(ctx, name.Project.ID, name.Region, op, func() (proto.Message, error) {
+		return obj, nil
+	})
 }
 
 type regionalVpnGatewayName struct {
