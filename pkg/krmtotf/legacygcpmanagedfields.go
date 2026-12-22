@@ -23,6 +23,7 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
+	"sigs.k8s.io/structured-merge-diff/v4/fieldpath"
 )
 
 func ResolveLegacyGCPManagedFields(r *Resource, liveState *terraform.InstanceState, config map[string]interface{}) error {
@@ -269,9 +270,7 @@ func resolveContainerNodePoolNodeCount(r *Resource, config map[string]interface{
 		return nil
 	}
 	// Autoscaling is enabled. Treat spec.nodeCount as GCP-managed.
-	if err := removeFromConfigIfNotApplied(r, config, "nodeCount"); err != nil {
-		return fmt.Errorf("error resolving nodeCount in config: %w", err)
-	}
+	unstructured.RemoveNestedField(config, "nodeCount")
 	return nil
 }
 
@@ -370,17 +369,50 @@ func getLastAppliedValue(r *Resource, path ...string) (val interface{}, found bo
 	return unstructured.NestedFieldCopy(lastAppliedConfig, specPath...)
 }
 
+// isFieldApplied returns true if the specified field path was applied explicitly by the customer,
+// either via Server-Side Apply (tracked in r.ManagedFields) or Client-Side Apply (tracked in the
+// kubectl.kubernetes.io/last-applied-configuration annotation).
+func isFieldApplied(r *Resource, path ...string) (bool, error) {
+	if r.ManagedFields != nil && isManagedByFieldPath(r.ManagedFields, path...) {
+		return true, nil
+	}
+	_, found, err := getLastAppliedValue(r, path...)
+	if err != nil {
+		return false, fmt.Errorf("error finding last applied value for %v: %w", path, err)
+	}
+	return found, nil
+}
+
+func isManagedByFieldPath(managedFields *fieldpath.Set, path ...string) bool {
+	curr := managedFields
+	for i, field := range path {
+		pe := fieldpath.PathElement{FieldName: &field}
+		if curr.Members.Has(pe) {
+			return true
+		}
+		child, found := curr.Children.Get(pe)
+		if !found {
+			return false
+		}
+		if i == len(path)-1 {
+			return true
+		}
+		curr = child
+	}
+	return true
+}
+
 // removeFromConfigIfNotApplied removes the specified field from the config, unless it was
 // applied explicitly by the customer.
 func removeFromConfigIfNotApplied(r *Resource, config map[string]interface{}, path ...string) error {
 	// Note that this does not perform any mappings. It is assumed the path and config are
 	// in the KRM camelCase format.
-	_, found, err := getLastAppliedValue(r, path...)
+	applied, err := isFieldApplied(r, path...)
 	if err != nil {
-		return fmt.Errorf("error finding last applied value for %s: %w", path, err)
+		return fmt.Errorf("error finding applied value for %s: %w", path, err)
 	}
-	if !found {
-		// The value was not found in the last applied configuration. Delegate
+	if !applied {
+		// The value was not found in the applied configuration. Delegate
 		// instead to GCP by removing the field from the config. The live state's
 		// value will be substituted during the diff calculation.
 		unstructured.RemoveNestedField(config, path...)

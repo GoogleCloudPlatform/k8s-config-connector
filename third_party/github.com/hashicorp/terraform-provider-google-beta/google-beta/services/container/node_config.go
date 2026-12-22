@@ -1210,11 +1210,7 @@ func expandKubeletConfigWithData(d *schema.ResourceData, prefix string, v interf
 		}
 	}
 	if allowedUnsafeSysctls, ok := cfg["allowed_unsafe_sysctls"]; ok {
-		sysctls := allowedUnsafeSysctls.([]interface{})
-		kConfig.AllowedUnsafeSysctls = make([]string, len(sysctls))
-		for i, s := range sysctls {
-			kConfig.AllowedUnsafeSysctls[i] = s.(string)
-		}
+		kConfig.AllowedUnsafeSysctls = tpgresource.ConvertStringArr(allowedUnsafeSysctls.([]interface{}))
 	}
 	return kConfig
 }

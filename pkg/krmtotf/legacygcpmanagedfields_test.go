@@ -21,10 +21,12 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/k8s"
 	. "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/krmtotf"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/test"
+	testk8s "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/test/k8s"
 
 	tfschema "github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
 	"k8s.io/apimachinery/pkg/runtime/schema"
+	"sigs.k8s.io/structured-merge-diff/v4/fieldpath"
 )
 
 var emptyObject = make(map[string]interface{})
@@ -37,6 +39,7 @@ func TestResolveGCPManagedFields(t *testing.T) {
 		tfResource        *tfschema.Resource
 		liveState         *terraform.InstanceState
 		lastAppliedConfig map[string]interface{}
+		managedFields     *fieldpath.Set
 		resourceExists    bool
 		inputConfig       map[string]interface{}
 		expectedConfig    map[string]interface{}
@@ -289,6 +292,94 @@ func TestResolveGCPManagedFields(t *testing.T) {
 					"kubeletConfig": map[string]interface{}{
 						"cpuManagerPolicy": "none",
 					},
+				},
+			},
+		},
+		{
+			name: "ContainerNodePool preserves nodeConfig.kubeletConfig with list when explicitly applied via SSA",
+			kind: "ContainerNodePool",
+			managedFields: testk8s.MapToFieldPathSet(t, map[string]interface{}{
+				"f:nodeConfig": map[string]interface{}{
+					"f:machineType": emptyObject,
+					"f:kubeletConfig": map[string]interface{}{
+						"f:cpuManagerPolicy":     emptyObject,
+						"f:allowedUnsafeSysctls": emptyObject,
+					},
+				},
+			}),
+			resourceExists: true,
+			inputConfig: map[string]interface{}{
+				"nodeConfig": map[string]interface{}{
+					"machineType": "e2-medium",
+					"kubeletConfig": map[string]interface{}{
+						"cpuManagerPolicy": "none",
+						"allowedUnsafeSysctls": []interface{}{
+							"kernel.msg*",
+							"kernel.sem",
+							"net.core.somaxconn",
+						},
+					},
+				},
+			},
+			expectedConfig: map[string]interface{}{
+				"nodeConfig": map[string]interface{}{
+					"machineType": "e2-medium",
+					"kubeletConfig": map[string]interface{}{
+						"cpuManagerPolicy": "none",
+						"allowedUnsafeSysctls": []interface{}{
+							"kernel.msg*",
+							"kernel.sem",
+							"net.core.somaxconn",
+						},
+					},
+				},
+			},
+		},
+		{
+			name: "ContainerNodePool removes nodeConfig.kubeletConfig when not applied in SSA",
+			kind: "ContainerNodePool",
+			managedFields: testk8s.MapToFieldPathSet(t, map[string]interface{}{
+				"f:nodeConfig": map[string]interface{}{
+					"f:machineType": emptyObject,
+				},
+			}),
+			resourceExists: true,
+			inputConfig: map[string]interface{}{
+				"nodeConfig": map[string]interface{}{
+					"machineType": "e2-medium",
+					"kubeletConfig": map[string]interface{}{
+						"cpuManagerPolicy": "none",
+					},
+				},
+			},
+			expectedConfig: map[string]interface{}{
+				"nodeConfig": map[string]interface{}{
+					"machineType": "e2-medium",
+				},
+			},
+		},
+		{
+			name: "ContainerNodePool treats nodeCount as GCP-managed if autoscaling set even under SSA",
+			kind: "ContainerNodePool",
+			managedFields: testk8s.MapToFieldPathSet(t, map[string]interface{}{
+				"f:autoscaling": map[string]interface{}{
+					"f:minNodeCount": emptyObject,
+					"f:maxNodeCount": emptyObject,
+				},
+				"f:nodeCount": emptyObject,
+			}),
+			resourceExists: true,
+			inputConfig: map[string]interface{}{
+				"autoscaling": map[string]interface{}{
+					"minNodeCount": 1,
+					"maxNodeCount": 3,
+				},
+				"nodeCount": 2,
+			},
+			expectedConfig: map[string]interface{}{
+				"autoscaling": map[string]interface{}{
+					"minNodeCount": 1,
+					"maxNodeCount": 3,
 				},
 			},
 		},
@@ -724,12 +815,16 @@ func TestResolveGCPManagedFields(t *testing.T) {
 				r.TFResource = tc.tfResource
 			}
 			r.SetGroupVersionKind(schema.GroupVersionKind{Kind: tc.kind})
-			lastAppliedConfigJSON, err := json.Marshal(tc.lastAppliedConfig)
-			if err != nil {
-				t.Fatalf("error marshaling last applied config: %v", err)
+			if tc.managedFields != nil {
+				r.ManagedFields = tc.managedFields
 			}
-			annotations := map[string]string{
-				k8s.LastAppliedConfigurationAnnotation: string(lastAppliedConfigJSON),
+			annotations := make(map[string]string)
+			if tc.lastAppliedConfig != nil {
+				lastAppliedConfigJSON, err := json.Marshal(tc.lastAppliedConfig)
+				if err != nil {
+					t.Fatalf("error marshaling last applied config: %v", err)
+				}
+				annotations[k8s.LastAppliedConfigurationAnnotation] = string(lastAppliedConfigJSON)
 			}
 			for k, v := range tc.annotations {
 				annotations[k] = v
