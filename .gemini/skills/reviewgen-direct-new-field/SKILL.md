@@ -1,6 +1,6 @@
 ---
 name: reviewgen-direct-new-field
-description: Comprehensive review guide for PRs adding new fields (or modifying field mappings/behavior) in Direct controllers, covering Direct-defaulted resources and Direct-only additions on TF/DCL-defaulted dual-controller resources.
+description: Comprehensive review guide for PRs adding new fields (or modifying field mappings/behavior) in Direct controllers, covering declarative semantics, Direct-defaulted resources, and Direct-only additions on TF/DCL-defaulted dual-controller resources.
 ---
 
 # Review Guide for Direct Controller New Field PRs
@@ -13,7 +13,10 @@ This skill covers both:
 
 ## Execution Order & Rule Graduation Tags
 
-Run the phases in order so the **Release Note check happens last**, after you have the full picture across schema, `static_config.go`, controller logic, and test results.
+Run the review in strict order:
+1. **Mandatory Pre-Implementation Checks**: Evaluate the **Declarative Semantics and Side Effects Gate** and **Breaking Changes Policy** *before* reviewing implementation code. If the field represents an imperative operation, introduces conflicting side effects, or breaks non-alpha compatibility, halt or flag for human review before proceeding.
+2. **Implementation & Test Review**: Proceed through Phase 1 (Proto/SDK, API Types & Controller) and Phase 2 (E2E Fixtures & Backward Compatibility).
+3. **Final Synthesis**: Complete Phase 3 (Release Note and Cleanliness), ensuring the **Release Note check happens last**, after you have the full picture across schema, `static_config.go`, controller logic, and test results.
 
 Each rule carries a graduation tag for the retro / guardrail improvement loop:
 - **`[deterministic-candidate]`**: Temporary manual review check targeted to graduate into `dev/linters/`, `dev/ci/presubmits/`, or shared test suites. Once enforced deterministically, prune or simplify the rule here.
@@ -30,6 +33,15 @@ Before reviewing individual files, identify any **breaking changes** (schema or 
 Apply this rule uniformly across all phases:
 - **`v1alpha1`-only Kinds** (CRDs whose `spec.versions` contain only `alpha` versions, with no `v1beta1` schema): breaking changes—including shared-struct changes in `types.generated.go` that affect only `v1alpha1`-only Kinds—**are allowed** *(note: `TestCRDBackwardCompatibility` in CI still checks already-released `v1alpha1` CRDs not in `BLOCKED_KINDS`)*.
 - **Kinds containing a `v1beta1` schema** (including any shared struct in `types.generated.go` referenced by a Kind with `v1beta1`): breaking changes are **not allowed**. Flag any breaking schema or behavioral change and let the contributor/authoring agent choose a backward-compatible alternative.
+
+---
+
+## Declarative Semantics and Side Effects Gate [judgment-required]
+
+> [!IMPORTANT]
+> Reviewers **must** read and apply [`kcc-review-declarative-semantics`](../kcc-review-declarative-semantics/SKILL.md) **before** proceeding to implementation-level review.
+>
+> Not every writable GCP API field should be directly exposed through a KCC resource's `spec`. Evaluate the original feature request, declarative semantics, same-resource and cross-resource side effects, and use-case compatibility. If the field represents an imperative operation, triggers non-idempotent actions, or introduces conflicting side effects, do NOT approve the implementation and flag for human design review.
 
 ---
 
@@ -162,6 +174,7 @@ Run this phase **only after completing Phases 1 and 2** so you evaluate the rele
 ```markdown
 ### Direct New Field Review Results
 
+* **Declarative Semantics & Side Effects**: [Pass / Flagged for Human Design / Uncertain]
 * **Backward Compatibility (no breaking changes)**: [Pass/Fail]
 * **Proto / SDK & CRD Schema / Types**: [Pass/Fail]
 * **Mappers, Fuzzers & Controller (`mapCtx.Err()`, Diffs, Refs)**: [Pass/Fail]
