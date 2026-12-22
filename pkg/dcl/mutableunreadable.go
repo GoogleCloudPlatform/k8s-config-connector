@@ -58,7 +58,9 @@ func getMutableButUnreadableDCLPathsInObject(path []string, schema *openapi.Sche
 
 	results := make([][]string, 0)
 	for subField, subSchema := range schema.Properties {
-		subPath := append(path, subField)
+		subPath := make([]string, len(path)+1)
+		copy(subPath, path)
+		subPath[len(path)] = subField
 
 		// ReadOnly fields should be skipped because they and their subfields
 		// can't be mutable but unreadable.

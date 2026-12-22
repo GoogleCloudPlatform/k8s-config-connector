@@ -1,0 +1,1523 @@
+# Phase: CREATE
+GET https://cloudresourcemanager.googleapis.com/v3/folders:search?alt=json&pageToken=&prettyPrint=false&query=state%3DACTIVE+AND+parent%3Dfolders%2F${folderID}+AND+displayName%3D%22Default+Tenant+Location%22
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{}
+
+---
+
+POST https://cloudresourcemanager.googleapis.com/v3/folders?alt=json&prettyPrint=false
+Content-Type: application/json
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+{
+  "displayName": "Default Tenant Location",
+  "parent": "folders/${folderID}"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "name": "operations/${operationID}"
+}
+
+---
+
+GET https://cloudresourcemanager.googleapis.com/v1/operations/${operationID}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "name": "operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.cloud.resourcemanager.v3.Folder",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "displayName": "Default Tenant Location",
+    "etag": "abcdef0123A=",
+    "name": "folders/${folderID}",
+    "parent": "folders/${folderID}",
+    "state": "ACTIVE",
+    "updateTime": "2024-04-01T12:34:56.123456Z"
+  }
+}
+
+---
+
+GET https://cloudresourcemanager.googleapis.com/v1/operations/${operationID}?alt=json&prettyPrint=false
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "name": "operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.cloud.resourcemanager.v3.Folder",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "displayName": "Default Tenant Location",
+    "etag": "abcdef0123A=",
+    "name": "folders/${folderID}",
+    "parent": "folders/${folderID}",
+    "state": "ACTIVE",
+    "updateTime": "2024-04-01T12:34:56.123456Z"
+  }
+}
+
+---
+
+GET https://cloudresourcemanager.googleapis.com/v3/folders/${folderID}?alt=json&prettyPrint=false
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "displayName": "Default Tenant Location",
+  "etag": "abcdef0123A=",
+  "name": "folders/${folderID}",
+  "parent": "folders/${folderID}",
+  "state": "ACTIVE",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+GET https://cloudfunctions.googleapis.com/v1/projects/${projectId}/locations/us-west2/functions/cloudfunctionsfunction-1-${uniqueId}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1 (mockgcp)
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "errors": [
+      {
+        "domain": "global",
+        "message": "cloudFunction \"projects/${projectId}/locations/us-west2/functions/cloudfunctionsfunction-1-${uniqueId}\" not found",
+        "reason": "notFound"
+      }
+    ],
+    "message": "cloudFunction \"projects/${projectId}/locations/us-west2/functions/cloudfunctionsfunction-1-${uniqueId}\" not found",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://cloudfunctions.googleapis.com/v1/projects/${projectId}/locations/us-west2/functions?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1 (mockgcp)
+
+{
+  "availableMemoryMb": 128,
+  "entryPoint": "helloGET",
+  "httpsTrigger": {
+    "securityLevel": "SECURE_OPTIONAL"
+  },
+  "ingressSettings": "ALLOW_INTERNAL_ONLY",
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "maxInstances": 10,
+  "name": "projects/${projectId}/locations/us-west2/functions/cloudfunctionsfunction-1-${uniqueId}",
+  "runtime": "nodejs20",
+  "sourceArchiveUrl": "gs://config-connector-samples/cloudfunctionsfunction/http_trigger.zip",
+  "timeout": "60s"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "name": "operations/${operationID}"
+}
+
+---
+
+GET https://cloudfunctions.googleapis.com/v1/projects/${projectId}/locations/us-west2/functions/cloudfunctionsfunction-1-${uniqueId}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1 (mockgcp)
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "automaticUpdatePolicy": {},
+  "availableMemoryMb": 128,
+  "buildId": "00000000-0000-0000-0000-000000000001",
+  "buildName": "projects/${projectNumber}/locations/us-west2/builds/00000000-0000-0000-0000-000000000001",
+  "buildServiceAccount": "projects/${projectId}/serviceAccounts/${projectNumber}-compute@developer.gserviceaccount.com",
+  "dockerRegistry": "ARTIFACT_REGISTRY",
+  "entryPoint": "helloGET",
+  "httpsTrigger": {
+    "securityLevel": "SECURE_OPTIONAL",
+    "url": "https://us-west2-${projectId}.cloudfunctions.net/cloudfunctionsfunction-1-${uniqueId}"
+  },
+  "ingressSettings": "ALLOW_INTERNAL_ONLY",
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "maxInstances": 10,
+  "name": "projects/${projectId}/locations/us-west2/functions/cloudfunctionsfunction-1-${uniqueId}",
+  "runtime": "nodejs20",
+  "serviceAccountEmail": "${projectId}@appspot.gserviceaccount.com",
+  "sourceArchiveUrl": "gs://config-connector-samples/cloudfunctionsfunction/http_trigger.zip",
+  "status": "ACTIVE",
+  "timeout": "60s",
+  "updateTime": "2024-04-01T12:34:56.123456Z",
+  "versionId": "1"
+}
+
+---
+
+GET https://cloudfunctions.googleapis.com/v1/projects/${projectId}/locations/us-west2/functions/cloudfunctionsfunction-2-${uniqueId}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1 (mockgcp)
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "errors": [
+      {
+        "domain": "global",
+        "message": "cloudFunction \"projects/${projectId}/locations/us-west2/functions/cloudfunctionsfunction-2-${uniqueId}\" not found",
+        "reason": "notFound"
+      }
+    ],
+    "message": "cloudFunction \"projects/${projectId}/locations/us-west2/functions/cloudfunctionsfunction-2-${uniqueId}\" not found",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://cloudfunctions.googleapis.com/v1/projects/${projectId}/locations/us-west2/functions?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1 (mockgcp)
+
+{
+  "availableMemoryMb": 128,
+  "entryPoint": "helloGET",
+  "httpsTrigger": {
+    "securityLevel": "SECURE_OPTIONAL"
+  },
+  "ingressSettings": "ALLOW_INTERNAL_ONLY",
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "maxInstances": 10,
+  "name": "projects/${projectId}/locations/us-west2/functions/cloudfunctionsfunction-2-${uniqueId}",
+  "runtime": "nodejs20",
+  "sourceArchiveUrl": "gs://config-connector-samples/cloudfunctionsfunction/http_trigger.zip",
+  "timeout": "60s"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "name": "operations/${operationID}"
+}
+
+---
+
+GET https://cloudfunctions.googleapis.com/v1/projects/${projectId}/locations/us-west2/functions/cloudfunctionsfunction-2-${uniqueId}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1 (mockgcp)
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "automaticUpdatePolicy": {},
+  "availableMemoryMb": 128,
+  "buildId": "00000000-0000-0000-0000-000000000001",
+  "buildName": "projects/${projectNumber}/locations/us-west2/builds/00000000-0000-0000-0000-000000000001",
+  "buildServiceAccount": "projects/${projectId}/serviceAccounts/${projectNumber}-compute@developer.gserviceaccount.com",
+  "dockerRegistry": "ARTIFACT_REGISTRY",
+  "entryPoint": "helloGET",
+  "httpsTrigger": {
+    "securityLevel": "SECURE_OPTIONAL",
+    "url": "https://us-west2-${projectId}.cloudfunctions.net/cloudfunctionsfunction-2-${uniqueId}"
+  },
+  "ingressSettings": "ALLOW_INTERNAL_ONLY",
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "maxInstances": 10,
+  "name": "projects/${projectId}/locations/us-west2/functions/cloudfunctionsfunction-2-${uniqueId}",
+  "runtime": "nodejs20",
+  "serviceAccountEmail": "${projectId}@appspot.gserviceaccount.com",
+  "sourceArchiveUrl": "gs://config-connector-samples/cloudfunctionsfunction/http_trigger.zip",
+  "status": "ACTIVE",
+  "timeout": "60s",
+  "updateTime": "2024-04-01T12:34:56.123456Z",
+  "versionId": "1"
+}
+
+---
+
+GET https://identitytoolkit.googleapis.com/admin/v2/projects/kcc-identity-platform/config?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1 (mockgcp)
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "authorizedDomains": [
+    "kcc-identity-platform.firebaseapp.com",
+    "kcc-identity-platform.web.app"
+  ],
+  "blockingFunctions": {},
+  "client": {
+    "apiKey": "AIzaSyFakeKeyForTesting1234567890",
+    "firebaseSubdomain": "kcc-identity-platform",
+    "permissions": {}
+  },
+  "defaultHostingSite": "kcc-identity-platform",
+  "emailPrivacyConfig": {
+    "enableImprovedEmailPrivacy": true
+  },
+  "mfa": {
+    "state": "DISABLED"
+  },
+  "mobileLinksConfig": {
+    "domain": "HOSTING_DOMAIN"
+  },
+  "monitoring": {
+    "requestLogging": {}
+  },
+  "multiTenant": {},
+  "name": "projects/kcc-identity-platform/config",
+  "notification": {
+    "defaultLocale": "en",
+    "sendEmail": {
+      "callbackUri": "https://kcc-identity-platform.firebaseapp.com/__/auth/action",
+      "changeEmailTemplate": {
+        "body": "\u003cp\u003eHello %DISPLAY_NAME%,\u003c/p\u003e\n\u003cp\u003eYour sign-in email for %APP_NAME% was changed to %NEW_EMAIL%.\u003c/p\u003e\n\u003cp\u003eIf you didn’t ask to change your email, follow this link to reset your sign-in email.\u003c/p\u003e\n\u003cp\u003e\u003ca href='%LINK%'\u003e%LINK%\u003c/a\u003e\u003c/p\u003e\n\u003cp\u003eThanks,\u003c/p\u003e\n\u003cp\u003eYour %APP_NAME% team\u003c/p\u003e",
+        "bodyFormat": "HTML",
+        "replyTo": "noreply",
+        "senderLocalPart": "noreply",
+        "subject": "Your sign-in email was changed for %APP_NAME%"
+      },
+      "dnsInfo": {
+        "customDomainState": "NOT_STARTED",
+        "domainVerificationRequestTime": "1970-01-01T00:00:00Z"
+      },
+      "method": "DEFAULT",
+      "resetPasswordTemplate": {
+        "body": "\u003cp\u003eHello,\u003c/p\u003e\n\u003cp\u003eFollow this link to reset your %APP_NAME% password for your %EMAIL% account.\u003c/p\u003e\n\u003cp\u003e\u003ca href='%LINK%'\u003e%LINK%\u003c/a\u003e\u003c/p\u003e\n\u003cp\u003eIf you didn’t ask to reset your password, you can ignore this email.\u003c/p\u003e\n\u003cp\u003eThanks,\u003c/p\u003e\n\u003cp\u003eYour %APP_NAME% team\u003c/p\u003e",
+        "bodyFormat": "HTML",
+        "replyTo": "noreply",
+        "senderLocalPart": "noreply",
+        "subject": "Reset your password for %APP_NAME%"
+      },
+      "revertSecondFactorAdditionTemplate": {
+        "body": "\u003cp\u003eHello %DISPLAY_NAME%,\u003c/p\u003e\n\u003cp\u003eYour account in %APP_NAME% has been updated with a phone number %SECOND_FACTOR% for 2-step verification.\u003c/p\u003e\n\u003cp\u003eIf you didn't add this phone number for 2-step verification, click the link below to remove it.\u003c/p\u003e\n\u003cp\u003e\u003ca href='%LINK%'\u003e%LINK%\u003c/a\u003e\u003c/p\u003e\n\u003cp\u003eThanks,\u003c/p\u003e\n\u003cp\u003eYour %APP_NAME% team\u003c/p\u003e",
+        "bodyFormat": "HTML",
+        "replyTo": "noreply",
+        "senderLocalPart": "noreply",
+        "subject": "You've added 2 step verification to your %APP_NAME% account."
+      },
+      "verifyEmailTemplate": {
+        "body": "\u003cp\u003eHello %DISPLAY_NAME%,\u003c/p\u003e\n\u003cp\u003eFollow this link to verify your email address.\u003c/p\u003e\n\u003cp\u003e\u003ca href='%LINK%'\u003e%LINK%\u003c/a\u003e\u003c/p\u003e\n\u003cp\u003eIf you didn’t ask to verify this address, you can ignore this email.\u003c/p\u003e\n\u003cp\u003eThanks,\u003c/p\u003e\n\u003cp\u003eYour %APP_NAME% team\u003c/p\u003e",
+        "bodyFormat": "HTML",
+        "replyTo": "noreply",
+        "senderLocalPart": "noreply",
+        "subject": "Verify your email for %APP_NAME%"
+      }
+    },
+    "sendSms": {
+      "smsTemplate": {
+        "content": "%LOGIN_CODE% is your verification code for %APP_NAME%."
+      }
+    }
+  },
+  "quota": {},
+  "signIn": {
+    "hashConfig": {
+      "algorithm": "SCRYPT",
+      "memoryCost": 14,
+      "rounds": 8,
+      "saltSeparator": "Bw==",
+      "signerKey": "Sxx7Rrdb1vGf67ofWR3GCtCpI1b5Lgn5dspxgdpRc5ugvrQ+UaNvYwEofF0+27tdWq4N6QovgeYVtZVmyS2fwg=="
+    }
+  },
+  "smsRegionConfig": {
+    "allowlistOnly": {}
+  },
+  "subtype": "IDENTITY_PLATFORM"
+}
+
+---
+
+PATCH https://identitytoolkit.googleapis.com/admin/v2/projects/kcc-identity-platform/config?alt=json&updateMask=authorizedDomains%2CblockingFunctions.triggers%2Cclient.permissions.disabledUserDeletion%2Cclient.permissions.disabledUserSignup%2Cmfa.state%2Cmonitoring.requestLogging.enabled%2CmultiTenant.allowTenants%2CmultiTenant.defaultTenantLocation%2Cnotification.sendEmail.changeEmailTemplate.bodyFormat%2Cnotification.sendEmail.changeEmailTemplate.senderDisplayName%2Cnotification.sendEmail.dnsInfo.useCustomDomain%2Cnotification.sendEmail.method%2Cnotification.sendEmail.resetPasswordTemplate.bodyFormat%2Cnotification.sendEmail.resetPasswordTemplate.senderDisplayName%2Cnotification.sendEmail.revertSecondFactorAdditionTemplate.bodyFormat%2Cnotification.sendEmail.revertSecondFactorAdditionTemplate.senderDisplayName%2Cnotification.sendEmail.smtp.host%2Cnotification.sendEmail.smtp.password%2Cnotification.sendEmail.smtp.port%2Cnotification.sendEmail.smtp.securityMode%2Cnotification.sendEmail.smtp.senderEmail%2Cnotification.sendEmail.smtp.username%2Cnotification.sendEmail.verifyEmailTemplate.bodyFormat%2Cnotification.sendEmail.verifyEmailTemplate.senderDisplayName%2Cnotification.sendSms.useDeviceLocale%2Cquota.signUpQuotaConfig.quota%2Cquota.signUpQuotaConfig.quotaDuration%2Cquota.signUpQuotaConfig.startTime%2CsignIn.allowDuplicateEmails%2CsignIn.anonymous.enabled%2CsignIn.email.enabled%2CsignIn.email.passwordRequired%2CsignIn.phoneNumber.enabled%2CsignIn.phoneNumber.testPhoneNumbers
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1 (mockgcp)
+
+{
+  "authorizedDomains": [
+    "localhost",
+    "identityplatformconfig-${uniqueId}.firebaseapp.com"
+  ],
+  "blockingFunctions": {
+    "triggers": {
+      "beforeCreate": {
+        "functionUri": "https://us-west2-${projectId}.cloudfunctions.net/cloudfunctionsfunction-1-${uniqueId}"
+      }
+    }
+  },
+  "client": {
+    "permissions": {
+      "disabledUserDeletion": true,
+      "disabledUserSignup": true
+    }
+  },
+  "mfa": {
+    "state": "ENABLED"
+  },
+  "monitoring": {
+    "requestLogging": {
+      "enabled": true
+    }
+  },
+  "multiTenant": {
+    "allowTenants": true,
+    "defaultTenantLocation": "organizations/128653134652"
+  },
+  "notification": {
+    "defaultLocale": "en",
+    "sendEmail": {
+      "callbackUri": "https://identityplatformconfig-${uniqueId}.firebaseapp.com/__/auth/action",
+      "changeEmailTemplate": {
+        "body": "\u003cp\u003eHello %DISPLAY_NAME%,\u003c/p\u003e\n\u003cp\u003eYour sign-in email for %APP_NAME% was changed to %NEW_EMAIL%.\u003c/p\u003e\n\u003cp\u003eIf you didn’t ask to change your email, follow this link to reset your sign-in email.\u003c/p\u003e\n\u003cp\u003e\u003ca href='%LINK%'\u003e%LINK%\u003c/a\u003e\u003c/p\u003e\n\u003cp\u003eThanks,\u003c/p\u003e\n\u003cp\u003eYour %APP_NAME% team\u003c/p\u003e",
+        "bodyFormat": "PLAIN_TEXT",
+        "replyTo": "noreply",
+        "senderDisplayName": "DCL Team",
+        "senderLocalPart": "noreply",
+        "subject": "Your sign-in email was changed for %APP_NAME%"
+      },
+      "dnsInfo": {
+        "useCustomDomain": true
+      },
+      "method": "CUSTOM_SMTP",
+      "resetPasswordTemplate": {
+        "body": "\u003cp\u003eHello,\u003c/p\u003e\n\u003cp\u003eFollow this link to reset your %APP_NAME% password for your %EMAIL% account.\u003c/p\u003e\n\u003cp\u003e\u003ca href='%LINK%'\u003e%LINK%\u003c/a\u003e\u003c/p\u003e\n\u003cp\u003eIf you didn’t ask to reset your password, you can ignore this email.\u003c/p\u003e\n\u003cp\u003eThanks,\u003c/p\u003e\n\u003cp\u003eYour %APP_NAME% team\u003c/p\u003e",
+        "bodyFormat": "PLAIN_TEXT",
+        "replyTo": "noreply",
+        "senderDisplayName": "DCL Team",
+        "senderLocalPart": "noreply",
+        "subject": "Reset your password for %APP_NAME%"
+      },
+      "revertSecondFactorAdditionTemplate": {
+        "body": "\u003cp\u003eHello %DISPLAY_NAME%,\u003c/p\u003e\n\u003cp\u003eYour account in %APP_NAME% has been updated with a phone number %SECOND_FACTOR% for 2-step verification.\u003c/p\u003e\n\u003cp\u003eIf you didn't add this phone number for 2-step verification, click the link below to remove it.\u003c/p\u003e\n\u003cp\u003e\u003ca href='%LINK%'\u003e%LINK%\u003c/a\u003e\u003c/p\u003e\n\u003cp\u003eThanks,\u003c/p\u003e\n\u003cp\u003eYour %APP_NAME% team\u003c/p\u003e",
+        "bodyFormat": "PLAIN_TEXT",
+        "replyTo": "noreply",
+        "senderDisplayName": "DCL Team",
+        "senderLocalPart": "noreply",
+        "subject": "You've added 2 step verification to your %APP_NAME% account."
+      },
+      "smtp": {
+        "host": "system.gserviceaccount.com",
+        "password": "sample-password",
+        "port": 8080,
+        "securityMode": "SSL",
+        "senderEmail": "magic-modules-guitar-testing@system.gserviceaccount.com",
+        "username": "sample-username"
+      },
+      "verifyEmailTemplate": {
+        "body": "\u003cp\u003eHello %DISPLAY_NAME%,\u003c/p\u003e\n\u003cp\u003eFollow this link to verify your email address.\u003c/p\u003e\n\u003cp\u003e\u003ca href='%LINK%'\u003e%LINK%\u003c/a\u003e\u003c/p\u003e\n\u003cp\u003eIf you didn’t ask to verify this address, you can ignore this email.\u003c/p\u003e\n\u003cp\u003eThanks,\u003c/p\u003e\n\u003cp\u003eYour %APP_NAME% team\u003c/p\u003e",
+        "bodyFormat": "PLAIN_TEXT",
+        "replyTo": "noreply",
+        "senderDisplayName": "DCL Team",
+        "senderLocalPart": "noreply",
+        "subject": "Verify your email for %APP_NAME%"
+      }
+    },
+    "sendSms": {
+      "useDeviceLocale": true
+    }
+  },
+  "quota": {
+    "signUpQuotaConfig": {
+      "quota": 1,
+      "quotaDuration": "604800s",
+      "startTime": "2022-08-10T00:22:56.247547Z"
+    }
+  },
+  "signIn": {
+    "allowDuplicateEmails": true,
+    "anonymous": {
+      "enabled": true
+    },
+    "email": {
+      "enabled": true,
+      "passwordRequired": true
+    },
+    "phoneNumber": {
+      "enabled": true,
+      "testPhoneNumbers": {
+        "+1 555-555-5555": "000000"
+      }
+    }
+  }
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "authorizedDomains": [
+    "localhost",
+    "identityplatformconfig-${uniqueId}.firebaseapp.com"
+  ],
+  "blockingFunctions": {
+    "triggers": {
+      "beforeCreate": {
+        "functionUri": "https://us-west2-${projectId}.cloudfunctions.net/cloudfunctionsfunction-1-${uniqueId}"
+      }
+    }
+  },
+  "client": {
+    "apiKey": "AIzaSyFakeKeyForTesting1234567890",
+    "firebaseSubdomain": "kcc-identity-platform",
+    "permissions": {
+      "disabledUserDeletion": true,
+      "disabledUserSignup": true
+    }
+  },
+  "defaultHostingSite": "kcc-identity-platform",
+  "emailPrivacyConfig": {
+    "enableImprovedEmailPrivacy": true
+  },
+  "mfa": {
+    "state": "ENABLED"
+  },
+  "mobileLinksConfig": {
+    "domain": "HOSTING_DOMAIN"
+  },
+  "monitoring": {
+    "requestLogging": {
+      "enabled": true
+    }
+  },
+  "multiTenant": {
+    "allowTenants": true,
+    "defaultTenantLocation": "organizations/128653134652"
+  },
+  "name": "projects/kcc-identity-platform/config",
+  "notification": {
+    "defaultLocale": "en",
+    "sendEmail": {
+      "callbackUri": "https://kcc-identity-platform.firebaseapp.com/__/auth/action",
+      "changeEmailTemplate": {
+        "body": "\u003cp\u003eHello %DISPLAY_NAME%,\u003c/p\u003e\n\u003cp\u003eYour sign-in email for %APP_NAME% was changed to %NEW_EMAIL%.\u003c/p\u003e\n\u003cp\u003eIf you didn’t ask to change your email, follow this link to reset your sign-in email.\u003c/p\u003e\n\u003cp\u003e\u003ca href='%LINK%'\u003e%LINK%\u003c/a\u003e\u003c/p\u003e\n\u003cp\u003eThanks,\u003c/p\u003e\n\u003cp\u003eYour %APP_NAME% team\u003c/p\u003e",
+        "bodyFormat": "PLAIN_TEXT",
+        "replyTo": "noreply",
+        "senderDisplayName": "DCL Team",
+        "senderLocalPart": "noreply",
+        "subject": "Your sign-in email was changed for %APP_NAME%"
+      },
+      "dnsInfo": {
+        "customDomainState": "NOT_STARTED",
+        "domainVerificationRequestTime": "1970-01-01T00:00:00Z",
+        "useCustomDomain": true
+      },
+      "method": "CUSTOM_SMTP",
+      "resetPasswordTemplate": {
+        "body": "\u003cp\u003eHello,\u003c/p\u003e\n\u003cp\u003eFollow this link to reset your %APP_NAME% password for your %EMAIL% account.\u003c/p\u003e\n\u003cp\u003e\u003ca href='%LINK%'\u003e%LINK%\u003c/a\u003e\u003c/p\u003e\n\u003cp\u003eIf you didn’t ask to reset your password, you can ignore this email.\u003c/p\u003e\n\u003cp\u003eThanks,\u003c/p\u003e\n\u003cp\u003eYour %APP_NAME% team\u003c/p\u003e",
+        "bodyFormat": "PLAIN_TEXT",
+        "replyTo": "noreply",
+        "senderDisplayName": "DCL Team",
+        "senderLocalPart": "noreply",
+        "subject": "Reset your password for %APP_NAME%"
+      },
+      "revertSecondFactorAdditionTemplate": {
+        "body": "\u003cp\u003eHello %DISPLAY_NAME%,\u003c/p\u003e\n\u003cp\u003eYour account in %APP_NAME% has been updated with a phone number %SECOND_FACTOR% for 2-step verification.\u003c/p\u003e\n\u003cp\u003eIf you didn't add this phone number for 2-step verification, click the link below to remove it.\u003c/p\u003e\n\u003cp\u003e\u003ca href='%LINK%'\u003e%LINK%\u003c/a\u003e\u003c/p\u003e\n\u003cp\u003eThanks,\u003c/p\u003e\n\u003cp\u003eYour %APP_NAME% team\u003c/p\u003e",
+        "bodyFormat": "PLAIN_TEXT",
+        "replyTo": "noreply",
+        "senderDisplayName": "DCL Team",
+        "senderLocalPart": "noreply",
+        "subject": "You've added 2 step verification to your %APP_NAME% account."
+      },
+      "smtp": {
+        "host": "system.gserviceaccount.com",
+        "password": "sample-password",
+        "port": 8080,
+        "securityMode": "SSL",
+        "senderEmail": "magic-modules-guitar-testing@system.gserviceaccount.com",
+        "username": "sample-username"
+      },
+      "verifyEmailTemplate": {
+        "body": "\u003cp\u003eHello %DISPLAY_NAME%,\u003c/p\u003e\n\u003cp\u003eFollow this link to verify your email address.\u003c/p\u003e\n\u003cp\u003e\u003ca href='%LINK%'\u003e%LINK%\u003c/a\u003e\u003c/p\u003e\n\u003cp\u003eIf you didn’t ask to verify this address, you can ignore this email.\u003c/p\u003e\n\u003cp\u003eThanks,\u003c/p\u003e\n\u003cp\u003eYour %APP_NAME% team\u003c/p\u003e",
+        "bodyFormat": "PLAIN_TEXT",
+        "replyTo": "noreply",
+        "senderDisplayName": "DCL Team",
+        "senderLocalPart": "noreply",
+        "subject": "Verify your email for %APP_NAME%"
+      }
+    },
+    "sendSms": {
+      "smsTemplate": {
+        "content": "%LOGIN_CODE% is your verification code for %APP_NAME%."
+      },
+      "useDeviceLocale": true
+    }
+  },
+  "quota": {
+    "signUpQuotaConfig": {
+      "quota": "1",
+      "quotaDuration": "604800s",
+      "startTime": "2022-08-10T00:22:56.247547Z"
+    }
+  },
+  "signIn": {
+    "allowDuplicateEmails": true,
+    "anonymous": {
+      "enabled": true
+    },
+    "email": {
+      "enabled": true,
+      "passwordRequired": true
+    },
+    "hashConfig": {
+      "algorithm": "SCRYPT",
+      "memoryCost": 14,
+      "rounds": 8,
+      "saltSeparator": "Bw==",
+      "signerKey": "Sxx7Rrdb1vGf67ofWR3GCtCpI1b5Lgn5dspxgdpRc5ugvrQ+UaNvYwEofF0+27tdWq4N6QovgeYVtZVmyS2fwg=="
+    },
+    "phoneNumber": {
+      "enabled": true,
+      "testPhoneNumbers": {
+        "+1 555-555-5555": "000000"
+      }
+    }
+  },
+  "smsRegionConfig": {
+    "allowlistOnly": {}
+  },
+  "subtype": "IDENTITY_PLATFORM"
+}
+
+---
+
+GET https://identitytoolkit.googleapis.com/admin/v2/projects/kcc-identity-platform/config?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1 (mockgcp)
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "authorizedDomains": [
+    "localhost",
+    "identityplatformconfig-${uniqueId}.firebaseapp.com"
+  ],
+  "blockingFunctions": {
+    "triggers": {
+      "beforeCreate": {
+        "functionUri": "https://us-west2-${projectId}.cloudfunctions.net/cloudfunctionsfunction-1-${uniqueId}"
+      }
+    }
+  },
+  "client": {
+    "apiKey": "AIzaSyFakeKeyForTesting1234567890",
+    "firebaseSubdomain": "kcc-identity-platform",
+    "permissions": {
+      "disabledUserDeletion": true,
+      "disabledUserSignup": true
+    }
+  },
+  "defaultHostingSite": "kcc-identity-platform",
+  "emailPrivacyConfig": {
+    "enableImprovedEmailPrivacy": true
+  },
+  "mfa": {
+    "state": "ENABLED"
+  },
+  "mobileLinksConfig": {
+    "domain": "HOSTING_DOMAIN"
+  },
+  "monitoring": {
+    "requestLogging": {
+      "enabled": true
+    }
+  },
+  "multiTenant": {
+    "allowTenants": true,
+    "defaultTenantLocation": "organizations/128653134652"
+  },
+  "name": "projects/kcc-identity-platform/config",
+  "notification": {
+    "defaultLocale": "en",
+    "sendEmail": {
+      "callbackUri": "https://kcc-identity-platform.firebaseapp.com/__/auth/action",
+      "changeEmailTemplate": {
+        "body": "\u003cp\u003eHello %DISPLAY_NAME%,\u003c/p\u003e\n\u003cp\u003eYour sign-in email for %APP_NAME% was changed to %NEW_EMAIL%.\u003c/p\u003e\n\u003cp\u003eIf you didn’t ask to change your email, follow this link to reset your sign-in email.\u003c/p\u003e\n\u003cp\u003e\u003ca href='%LINK%'\u003e%LINK%\u003c/a\u003e\u003c/p\u003e\n\u003cp\u003eThanks,\u003c/p\u003e\n\u003cp\u003eYour %APP_NAME% team\u003c/p\u003e",
+        "bodyFormat": "PLAIN_TEXT",
+        "replyTo": "noreply",
+        "senderDisplayName": "DCL Team",
+        "senderLocalPart": "noreply",
+        "subject": "Your sign-in email was changed for %APP_NAME%"
+      },
+      "dnsInfo": {
+        "customDomainState": "NOT_STARTED",
+        "domainVerificationRequestTime": "1970-01-01T00:00:00Z",
+        "useCustomDomain": true
+      },
+      "method": "CUSTOM_SMTP",
+      "resetPasswordTemplate": {
+        "body": "\u003cp\u003eHello,\u003c/p\u003e\n\u003cp\u003eFollow this link to reset your %APP_NAME% password for your %EMAIL% account.\u003c/p\u003e\n\u003cp\u003e\u003ca href='%LINK%'\u003e%LINK%\u003c/a\u003e\u003c/p\u003e\n\u003cp\u003eIf you didn’t ask to reset your password, you can ignore this email.\u003c/p\u003e\n\u003cp\u003eThanks,\u003c/p\u003e\n\u003cp\u003eYour %APP_NAME% team\u003c/p\u003e",
+        "bodyFormat": "PLAIN_TEXT",
+        "replyTo": "noreply",
+        "senderDisplayName": "DCL Team",
+        "senderLocalPart": "noreply",
+        "subject": "Reset your password for %APP_NAME%"
+      },
+      "revertSecondFactorAdditionTemplate": {
+        "body": "\u003cp\u003eHello %DISPLAY_NAME%,\u003c/p\u003e\n\u003cp\u003eYour account in %APP_NAME% has been updated with a phone number %SECOND_FACTOR% for 2-step verification.\u003c/p\u003e\n\u003cp\u003eIf you didn't add this phone number for 2-step verification, click the link below to remove it.\u003c/p\u003e\n\u003cp\u003e\u003ca href='%LINK%'\u003e%LINK%\u003c/a\u003e\u003c/p\u003e\n\u003cp\u003eThanks,\u003c/p\u003e\n\u003cp\u003eYour %APP_NAME% team\u003c/p\u003e",
+        "bodyFormat": "PLAIN_TEXT",
+        "replyTo": "noreply",
+        "senderDisplayName": "DCL Team",
+        "senderLocalPart": "noreply",
+        "subject": "You've added 2 step verification to your %APP_NAME% account."
+      },
+      "smtp": {
+        "host": "system.gserviceaccount.com",
+        "password": "sample-password",
+        "port": 8080,
+        "securityMode": "SSL",
+        "senderEmail": "magic-modules-guitar-testing@system.gserviceaccount.com",
+        "username": "sample-username"
+      },
+      "verifyEmailTemplate": {
+        "body": "\u003cp\u003eHello %DISPLAY_NAME%,\u003c/p\u003e\n\u003cp\u003eFollow this link to verify your email address.\u003c/p\u003e\n\u003cp\u003e\u003ca href='%LINK%'\u003e%LINK%\u003c/a\u003e\u003c/p\u003e\n\u003cp\u003eIf you didn’t ask to verify this address, you can ignore this email.\u003c/p\u003e\n\u003cp\u003eThanks,\u003c/p\u003e\n\u003cp\u003eYour %APP_NAME% team\u003c/p\u003e",
+        "bodyFormat": "PLAIN_TEXT",
+        "replyTo": "noreply",
+        "senderDisplayName": "DCL Team",
+        "senderLocalPart": "noreply",
+        "subject": "Verify your email for %APP_NAME%"
+      }
+    },
+    "sendSms": {
+      "smsTemplate": {
+        "content": "%LOGIN_CODE% is your verification code for %APP_NAME%."
+      },
+      "useDeviceLocale": true
+    }
+  },
+  "quota": {
+    "signUpQuotaConfig": {
+      "quota": "1",
+      "quotaDuration": "604800s",
+      "startTime": "2022-08-10T00:22:56.247547Z"
+    }
+  },
+  "signIn": {
+    "allowDuplicateEmails": true,
+    "anonymous": {
+      "enabled": true
+    },
+    "email": {
+      "enabled": true,
+      "passwordRequired": true
+    },
+    "hashConfig": {
+      "algorithm": "SCRYPT",
+      "memoryCost": 14,
+      "rounds": 8,
+      "saltSeparator": "Bw==",
+      "signerKey": "Sxx7Rrdb1vGf67ofWR3GCtCpI1b5Lgn5dspxgdpRc5ugvrQ+UaNvYwEofF0+27tdWq4N6QovgeYVtZVmyS2fwg=="
+    },
+    "phoneNumber": {
+      "enabled": true,
+      "testPhoneNumbers": {
+        "+1 555-555-5555": "000000"
+      }
+    }
+  },
+  "smsRegionConfig": {
+    "allowlistOnly": {}
+  },
+  "subtype": "IDENTITY_PLATFORM"
+}
+
+---
+
+# Phase: UPDATE
+PATCH https://identitytoolkit.googleapis.com/admin/v2/projects/kcc-identity-platform/config?alt=json&updateMask=authorizedDomains%2CblockingFunctions.triggers%2Cclient.permissions.disabledUserDeletion%2Cclient.permissions.disabledUserSignup%2Cmfa.state%2Cmonitoring.requestLogging.enabled%2CmultiTenant.defaultTenantLocation%2Cnotification.defaultLocale%2Cnotification.sendEmail.callbackUri%2Cnotification.sendEmail.changeEmailTemplate.replyTo%2Cnotification.sendEmail.changeEmailTemplate.senderDisplayName%2Cnotification.sendEmail.changeEmailTemplate.senderLocalPart%2Cnotification.sendEmail.changeEmailTemplate.subject%2Cnotification.sendEmail.dnsInfo.useCustomDomain%2Cnotification.sendEmail.method%2Cnotification.sendEmail.resetPasswordTemplate.replyTo%2Cnotification.sendEmail.resetPasswordTemplate.senderDisplayName%2Cnotification.sendEmail.resetPasswordTemplate.senderLocalPart%2Cnotification.sendEmail.resetPasswordTemplate.subject%2Cnotification.sendEmail.revertSecondFactorAdditionTemplate.replyTo%2Cnotification.sendEmail.revertSecondFactorAdditionTemplate.senderDisplayName%2Cnotification.sendEmail.revertSecondFactorAdditionTemplate.senderLocalPart%2Cnotification.sendEmail.revertSecondFactorAdditionTemplate.subject%2Cnotification.sendEmail.smtp.host%2Cnotification.sendEmail.smtp.port%2Cnotification.sendEmail.smtp.securityMode%2Cnotification.sendEmail.smtp.senderEmail%2Cnotification.sendEmail.smtp.username%2Cnotification.sendEmail.verifyEmailTemplate.replyTo%2Cnotification.sendEmail.verifyEmailTemplate.senderDisplayName%2Cnotification.sendEmail.verifyEmailTemplate.senderLocalPart%2Cnotification.sendEmail.verifyEmailTemplate.subject%2Cnotification.sendSms.useDeviceLocale%2Cquota.signUpQuotaConfig.quota%2Cquota.signUpQuotaConfig.quotaDuration%2Cquota.signUpQuotaConfig.startTime%2CsignIn.allowDuplicateEmails%2CsignIn.anonymous.enabled%2CsignIn.email.passwordRequired%2CsignIn.phoneNumber.enabled%2CsignIn.phoneNumber.testPhoneNumbers
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1 (mockgcp)
+
+{
+  "authorizedDomains": [
+    "localhost",
+    "identityplatformconfig-${uniqueId}.firebaseapp.com",
+    "identityplatformconfig-${uniqueId}.web.app"
+  ],
+  "blockingFunctions": {
+    "triggers": {
+      "beforeCreate": {
+        "functionUri": "https://us-west2-${projectId}.cloudfunctions.net/cloudfunctionsfunction-2-${uniqueId}"
+      }
+    }
+  },
+  "client": {
+    "permissions": {
+      "disabledUserDeletion": false,
+      "disabledUserSignup": false
+    }
+  },
+  "mfa": {
+    "state": "DISABLED"
+  },
+  "monitoring": {
+    "requestLogging": {
+      "enabled": false
+    }
+  },
+  "multiTenant": {
+    "allowTenants": true,
+    "defaultTenantLocation": "folders/${folderID}"
+  },
+  "notification": {
+    "defaultLocale": "zh",
+    "sendEmail": {
+      "callbackUri": "https://identityplatformconfig-${uniqueId}.firebaseapp.com/__/auth/new-action",
+      "changeEmailTemplate": {
+        "body": "\u003cp\u003eHello %DISPLAY_NAME%,\u003c/p\u003e\n\u003cp\u003eYour sign-in email for %APP_NAME% was changed to %NEW_EMAIL%.\u003c/p\u003e\n\u003cp\u003eIf you didn’t ask to change your email, follow this link to reset your sign-in email.\u003c/p\u003e\n\u003cp\u003e\u003ca href='%LINK%'\u003e%LINK%\u003c/a\u003e\u003c/p\u003e\n\u003cp\u003eThanks,\u003c/p\u003e\n\u003cp\u003eYour %APP_NAME% team\u003c/p\u003e",
+        "bodyFormat": "PLAIN_TEXT",
+        "replyTo": "new-noreply",
+        "senderDisplayName": "DCL",
+        "senderLocalPart": "new-noreply",
+        "subject": "The sign-in email was changed for %APP_NAME%"
+      },
+      "dnsInfo": {
+        "useCustomDomain": false
+      },
+      "method": "DEFAULT",
+      "resetPasswordTemplate": {
+        "body": "\u003cp\u003eHello,\u003c/p\u003e\n\u003cp\u003eFollow this link to reset your %APP_NAME% password for your %EMAIL% account.\u003c/p\u003e\n\u003cp\u003e\u003ca href='%LINK%'\u003e%LINK%\u003c/a\u003e\u003c/p\u003e\n\u003cp\u003eIf you didn’t ask to reset your password, you can ignore this email.\u003c/p\u003e\n\u003cp\u003eThanks,\u003c/p\u003e\n\u003cp\u003eYour %APP_NAME% team\u003c/p\u003e",
+        "bodyFormat": "PLAIN_TEXT",
+        "replyTo": "new-noreply",
+        "senderDisplayName": "DCL",
+        "senderLocalPart": "new-noreply",
+        "subject": "Reset the password for %APP_NAME%"
+      },
+      "revertSecondFactorAdditionTemplate": {
+        "body": "\u003cp\u003eHello %DISPLAY_NAME%,\u003c/p\u003e\n\u003cp\u003eYour account in %APP_NAME% has been updated with a phone number %SECOND_FACTOR% for 2-step verification.\u003c/p\u003e\n\u003cp\u003eIf you didn't add this phone number for 2-step verification, click the link below to remove it.\u003c/p\u003e\n\u003cp\u003e\u003ca href='%LINK%'\u003e%LINK%\u003c/a\u003e\u003c/p\u003e\n\u003cp\u003eThanks,\u003c/p\u003e\n\u003cp\u003eYour %APP_NAME% team\u003c/p\u003e",
+        "bodyFormat": "PLAIN_TEXT",
+        "replyTo": "new-noreply",
+        "senderDisplayName": "DCL",
+        "senderLocalPart": "new-noreply",
+        "subject": "You've added 2 step verification to the %APP_NAME% account."
+      },
+      "smtp": {
+        "host": "google.com",
+        "password": "sample-password",
+        "port": 80,
+        "securityMode": "START_TLS",
+        "senderEmail": "magic-modules-eng@google.com",
+        "username": "new-sample-username"
+      },
+      "verifyEmailTemplate": {
+        "body": "\u003cp\u003eHello %DISPLAY_NAME%,\u003c/p\u003e\n\u003cp\u003eFollow this link to verify your email address.\u003c/p\u003e\n\u003cp\u003e\u003ca href='%LINK%'\u003e%LINK%\u003c/a\u003e\u003c/p\u003e\n\u003cp\u003eIf you didn’t ask to verify this address, you can ignore this email.\u003c/p\u003e\n\u003cp\u003eThanks,\u003c/p\u003e\n\u003cp\u003eYour %APP_NAME% team\u003c/p\u003e",
+        "bodyFormat": "PLAIN_TEXT",
+        "replyTo": "new-noreply",
+        "senderDisplayName": "DCL",
+        "senderLocalPart": "new-noreply",
+        "subject": "Verify the email for %APP_NAME%"
+      }
+    },
+    "sendSms": {
+      "useDeviceLocale": false
+    }
+  },
+  "quota": {
+    "signUpQuotaConfig": {
+      "quota": 2,
+      "quotaDuration": "1209600s",
+      "startTime": "2022-08-20T00:22:56.247547Z"
+    }
+  },
+  "signIn": {
+    "allowDuplicateEmails": false,
+    "anonymous": {
+      "enabled": false
+    },
+    "email": {
+      "enabled": true,
+      "passwordRequired": false
+    },
+    "phoneNumber": {
+      "enabled": false,
+      "testPhoneNumbers": {
+        "+52 –  55 – 1234 5678": "000001"
+      }
+    }
+  }
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "authorizedDomains": [
+    "localhost",
+    "identityplatformconfig-${uniqueId}.firebaseapp.com",
+    "identityplatformconfig-${uniqueId}.web.app"
+  ],
+  "blockingFunctions": {
+    "triggers": {
+      "beforeCreate": {
+        "functionUri": "https://us-west2-${projectId}.cloudfunctions.net/cloudfunctionsfunction-2-${uniqueId}"
+      }
+    }
+  },
+  "client": {
+    "apiKey": "AIzaSyFakeKeyForTesting1234567890",
+    "firebaseSubdomain": "kcc-identity-platform",
+    "permissions": {
+      "disabledUserDeletion": false,
+      "disabledUserSignup": false
+    }
+  },
+  "defaultHostingSite": "kcc-identity-platform",
+  "emailPrivacyConfig": {
+    "enableImprovedEmailPrivacy": true
+  },
+  "mfa": {
+    "state": "DISABLED"
+  },
+  "mobileLinksConfig": {
+    "domain": "HOSTING_DOMAIN"
+  },
+  "monitoring": {
+    "requestLogging": {
+      "enabled": false
+    }
+  },
+  "multiTenant": {
+    "allowTenants": true,
+    "defaultTenantLocation": "folders/${folderID}"
+  },
+  "name": "projects/kcc-identity-platform/config",
+  "notification": {
+    "defaultLocale": "zh",
+    "sendEmail": {
+      "callbackUri": "https://identityplatformconfig-${uniqueId}.firebaseapp.com/__/auth/new-action",
+      "changeEmailTemplate": {
+        "body": "\u003cp\u003eHello %DISPLAY_NAME%,\u003c/p\u003e\n\u003cp\u003eYour sign-in email for %APP_NAME% was changed to %NEW_EMAIL%.\u003c/p\u003e\n\u003cp\u003eIf you didn’t ask to change your email, follow this link to reset your sign-in email.\u003c/p\u003e\n\u003cp\u003e\u003ca href='%LINK%'\u003e%LINK%\u003c/a\u003e\u003c/p\u003e\n\u003cp\u003eThanks,\u003c/p\u003e\n\u003cp\u003eYour %APP_NAME% team\u003c/p\u003e",
+        "bodyFormat": "PLAIN_TEXT",
+        "replyTo": "new-noreply",
+        "senderDisplayName": "DCL",
+        "senderLocalPart": "new-noreply",
+        "subject": "The sign-in email was changed for %APP_NAME%"
+      },
+      "dnsInfo": {
+        "customDomainState": "NOT_STARTED",
+        "domainVerificationRequestTime": "1970-01-01T00:00:00Z",
+        "useCustomDomain": false
+      },
+      "method": "DEFAULT",
+      "resetPasswordTemplate": {
+        "body": "\u003cp\u003eHello,\u003c/p\u003e\n\u003cp\u003eFollow this link to reset your %APP_NAME% password for your %EMAIL% account.\u003c/p\u003e\n\u003cp\u003e\u003ca href='%LINK%'\u003e%LINK%\u003c/a\u003e\u003c/p\u003e\n\u003cp\u003eIf you didn’t ask to reset your password, you can ignore this email.\u003c/p\u003e\n\u003cp\u003eThanks,\u003c/p\u003e\n\u003cp\u003eYour %APP_NAME% team\u003c/p\u003e",
+        "bodyFormat": "PLAIN_TEXT",
+        "replyTo": "new-noreply",
+        "senderDisplayName": "DCL",
+        "senderLocalPart": "new-noreply",
+        "subject": "Reset the password for %APP_NAME%"
+      },
+      "revertSecondFactorAdditionTemplate": {
+        "body": "\u003cp\u003eHello %DISPLAY_NAME%,\u003c/p\u003e\n\u003cp\u003eYour account in %APP_NAME% has been updated with a phone number %SECOND_FACTOR% for 2-step verification.\u003c/p\u003e\n\u003cp\u003eIf you didn't add this phone number for 2-step verification, click the link below to remove it.\u003c/p\u003e\n\u003cp\u003e\u003ca href='%LINK%'\u003e%LINK%\u003c/a\u003e\u003c/p\u003e\n\u003cp\u003eThanks,\u003c/p\u003e\n\u003cp\u003eYour %APP_NAME% team\u003c/p\u003e",
+        "bodyFormat": "PLAIN_TEXT",
+        "replyTo": "new-noreply",
+        "senderDisplayName": "DCL",
+        "senderLocalPart": "new-noreply",
+        "subject": "You've added 2 step verification to the %APP_NAME% account."
+      },
+      "smtp": {
+        "host": "google.com",
+        "password": "sample-password",
+        "port": 80,
+        "securityMode": "START_TLS",
+        "senderEmail": "magic-modules-eng@google.com",
+        "username": "new-sample-username"
+      },
+      "verifyEmailTemplate": {
+        "body": "\u003cp\u003eHello %DISPLAY_NAME%,\u003c/p\u003e\n\u003cp\u003eFollow this link to verify your email address.\u003c/p\u003e\n\u003cp\u003e\u003ca href='%LINK%'\u003e%LINK%\u003c/a\u003e\u003c/p\u003e\n\u003cp\u003eIf you didn’t ask to verify this address, you can ignore this email.\u003c/p\u003e\n\u003cp\u003eThanks,\u003c/p\u003e\n\u003cp\u003eYour %APP_NAME% team\u003c/p\u003e",
+        "bodyFormat": "PLAIN_TEXT",
+        "replyTo": "new-noreply",
+        "senderDisplayName": "DCL",
+        "senderLocalPart": "new-noreply",
+        "subject": "Verify the email for %APP_NAME%"
+      }
+    },
+    "sendSms": {
+      "smsTemplate": {
+        "content": "%LOGIN_CODE% is your verification code for %APP_NAME%."
+      },
+      "useDeviceLocale": false
+    }
+  },
+  "quota": {
+    "signUpQuotaConfig": {
+      "quota": "2",
+      "quotaDuration": "1209600s",
+      "startTime": "2022-08-20T00:22:56.247547Z"
+    }
+  },
+  "signIn": {
+    "allowDuplicateEmails": false,
+    "anonymous": {
+      "enabled": false
+    },
+    "email": {
+      "enabled": true,
+      "passwordRequired": false
+    },
+    "hashConfig": {
+      "algorithm": "SCRYPT",
+      "memoryCost": 14,
+      "rounds": 8,
+      "saltSeparator": "Bw==",
+      "signerKey": "Sxx7Rrdb1vGf67ofWR3GCtCpI1b5Lgn5dspxgdpRc5ugvrQ+UaNvYwEofF0+27tdWq4N6QovgeYVtZVmyS2fwg=="
+    },
+    "phoneNumber": {
+      "enabled": false,
+      "testPhoneNumbers": {
+        "+52 –  55 – 1234 5678": "000001"
+      }
+    }
+  },
+  "smsRegionConfig": {
+    "allowlistOnly": {}
+  },
+  "subtype": "IDENTITY_PLATFORM"
+}
+
+---
+
+GET https://identitytoolkit.googleapis.com/admin/v2/projects/kcc-identity-platform/config?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1 (mockgcp)
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "authorizedDomains": [
+    "localhost",
+    "identityplatformconfig-${uniqueId}.firebaseapp.com",
+    "identityplatformconfig-${uniqueId}.web.app"
+  ],
+  "blockingFunctions": {
+    "triggers": {
+      "beforeCreate": {
+        "functionUri": "https://us-west2-${projectId}.cloudfunctions.net/cloudfunctionsfunction-2-${uniqueId}"
+      }
+    }
+  },
+  "client": {
+    "apiKey": "AIzaSyFakeKeyForTesting1234567890",
+    "firebaseSubdomain": "kcc-identity-platform",
+    "permissions": {
+      "disabledUserDeletion": false,
+      "disabledUserSignup": false
+    }
+  },
+  "defaultHostingSite": "kcc-identity-platform",
+  "emailPrivacyConfig": {
+    "enableImprovedEmailPrivacy": true
+  },
+  "mfa": {
+    "state": "DISABLED"
+  },
+  "mobileLinksConfig": {
+    "domain": "HOSTING_DOMAIN"
+  },
+  "monitoring": {
+    "requestLogging": {
+      "enabled": false
+    }
+  },
+  "multiTenant": {
+    "allowTenants": true,
+    "defaultTenantLocation": "folders/${folderID}"
+  },
+  "name": "projects/kcc-identity-platform/config",
+  "notification": {
+    "defaultLocale": "zh",
+    "sendEmail": {
+      "callbackUri": "https://identityplatformconfig-${uniqueId}.firebaseapp.com/__/auth/new-action",
+      "changeEmailTemplate": {
+        "body": "\u003cp\u003eHello %DISPLAY_NAME%,\u003c/p\u003e\n\u003cp\u003eYour sign-in email for %APP_NAME% was changed to %NEW_EMAIL%.\u003c/p\u003e\n\u003cp\u003eIf you didn’t ask to change your email, follow this link to reset your sign-in email.\u003c/p\u003e\n\u003cp\u003e\u003ca href='%LINK%'\u003e%LINK%\u003c/a\u003e\u003c/p\u003e\n\u003cp\u003eThanks,\u003c/p\u003e\n\u003cp\u003eYour %APP_NAME% team\u003c/p\u003e",
+        "bodyFormat": "PLAIN_TEXT",
+        "replyTo": "new-noreply",
+        "senderDisplayName": "DCL",
+        "senderLocalPart": "new-noreply",
+        "subject": "The sign-in email was changed for %APP_NAME%"
+      },
+      "dnsInfo": {
+        "customDomainState": "NOT_STARTED",
+        "domainVerificationRequestTime": "1970-01-01T00:00:00Z",
+        "useCustomDomain": false
+      },
+      "method": "DEFAULT",
+      "resetPasswordTemplate": {
+        "body": "\u003cp\u003eHello,\u003c/p\u003e\n\u003cp\u003eFollow this link to reset your %APP_NAME% password for your %EMAIL% account.\u003c/p\u003e\n\u003cp\u003e\u003ca href='%LINK%'\u003e%LINK%\u003c/a\u003e\u003c/p\u003e\n\u003cp\u003eIf you didn’t ask to reset your password, you can ignore this email.\u003c/p\u003e\n\u003cp\u003eThanks,\u003c/p\u003e\n\u003cp\u003eYour %APP_NAME% team\u003c/p\u003e",
+        "bodyFormat": "PLAIN_TEXT",
+        "replyTo": "new-noreply",
+        "senderDisplayName": "DCL",
+        "senderLocalPart": "new-noreply",
+        "subject": "Reset the password for %APP_NAME%"
+      },
+      "revertSecondFactorAdditionTemplate": {
+        "body": "\u003cp\u003eHello %DISPLAY_NAME%,\u003c/p\u003e\n\u003cp\u003eYour account in %APP_NAME% has been updated with a phone number %SECOND_FACTOR% for 2-step verification.\u003c/p\u003e\n\u003cp\u003eIf you didn't add this phone number for 2-step verification, click the link below to remove it.\u003c/p\u003e\n\u003cp\u003e\u003ca href='%LINK%'\u003e%LINK%\u003c/a\u003e\u003c/p\u003e\n\u003cp\u003eThanks,\u003c/p\u003e\n\u003cp\u003eYour %APP_NAME% team\u003c/p\u003e",
+        "bodyFormat": "PLAIN_TEXT",
+        "replyTo": "new-noreply",
+        "senderDisplayName": "DCL",
+        "senderLocalPart": "new-noreply",
+        "subject": "You've added 2 step verification to the %APP_NAME% account."
+      },
+      "smtp": {
+        "host": "google.com",
+        "password": "sample-password",
+        "port": 80,
+        "securityMode": "START_TLS",
+        "senderEmail": "magic-modules-eng@google.com",
+        "username": "new-sample-username"
+      },
+      "verifyEmailTemplate": {
+        "body": "\u003cp\u003eHello %DISPLAY_NAME%,\u003c/p\u003e\n\u003cp\u003eFollow this link to verify your email address.\u003c/p\u003e\n\u003cp\u003e\u003ca href='%LINK%'\u003e%LINK%\u003c/a\u003e\u003c/p\u003e\n\u003cp\u003eIf you didn’t ask to verify this address, you can ignore this email.\u003c/p\u003e\n\u003cp\u003eThanks,\u003c/p\u003e\n\u003cp\u003eYour %APP_NAME% team\u003c/p\u003e",
+        "bodyFormat": "PLAIN_TEXT",
+        "replyTo": "new-noreply",
+        "senderDisplayName": "DCL",
+        "senderLocalPart": "new-noreply",
+        "subject": "Verify the email for %APP_NAME%"
+      }
+    },
+    "sendSms": {
+      "smsTemplate": {
+        "content": "%LOGIN_CODE% is your verification code for %APP_NAME%."
+      },
+      "useDeviceLocale": false
+    }
+  },
+  "quota": {
+    "signUpQuotaConfig": {
+      "quota": "2",
+      "quotaDuration": "1209600s",
+      "startTime": "2022-08-20T00:22:56.247547Z"
+    }
+  },
+  "signIn": {
+    "allowDuplicateEmails": false,
+    "anonymous": {
+      "enabled": false
+    },
+    "email": {
+      "enabled": true,
+      "passwordRequired": false
+    },
+    "hashConfig": {
+      "algorithm": "SCRYPT",
+      "memoryCost": 14,
+      "rounds": 8,
+      "saltSeparator": "Bw==",
+      "signerKey": "Sxx7Rrdb1vGf67ofWR3GCtCpI1b5Lgn5dspxgdpRc5ugvrQ+UaNvYwEofF0+27tdWq4N6QovgeYVtZVmyS2fwg=="
+    },
+    "phoneNumber": {
+      "enabled": false,
+      "testPhoneNumbers": {
+        "+52 –  55 – 1234 5678": "000001"
+      }
+    }
+  },
+  "smsRegionConfig": {
+    "allowlistOnly": {}
+  },
+  "subtype": "IDENTITY_PLATFORM"
+}
+
+---
+
+# Phase: DELETE
+GET https://cloudfunctions.googleapis.com/v1/projects/${projectId}/locations/us-west2/functions/cloudfunctionsfunction-2-${uniqueId}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1 (mockgcp)
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "automaticUpdatePolicy": {},
+  "availableMemoryMb": 128,
+  "buildId": "00000000-0000-0000-0000-000000000001",
+  "buildName": "projects/${projectNumber}/locations/us-west2/builds/00000000-0000-0000-0000-000000000001",
+  "buildServiceAccount": "projects/${projectId}/serviceAccounts/${projectNumber}-compute@developer.gserviceaccount.com",
+  "dockerRegistry": "ARTIFACT_REGISTRY",
+  "entryPoint": "helloGET",
+  "httpsTrigger": {
+    "securityLevel": "SECURE_OPTIONAL",
+    "url": "https://us-west2-${projectId}.cloudfunctions.net/cloudfunctionsfunction-2-${uniqueId}"
+  },
+  "ingressSettings": "ALLOW_INTERNAL_ONLY",
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "maxInstances": 10,
+  "name": "projects/${projectId}/locations/us-west2/functions/cloudfunctionsfunction-2-${uniqueId}",
+  "runtime": "nodejs20",
+  "serviceAccountEmail": "${projectId}@appspot.gserviceaccount.com",
+  "sourceArchiveUrl": "gs://config-connector-samples/cloudfunctionsfunction/http_trigger.zip",
+  "status": "ACTIVE",
+  "timeout": "60s",
+  "updateTime": "2024-04-01T12:34:56.123456Z",
+  "versionId": "1"
+}
+
+---
+
+DELETE https://cloudfunctions.googleapis.com/v1/projects/${projectId}/locations/us-west2/functions/cloudfunctionsfunction-2-${uniqueId}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1 (mockgcp)
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "name": "operations/${operationID}"
+}
+
+---
+
+GET https://cloudfunctions.googleapis.com/v1/projects/${projectId}/locations/us-west2/functions/cloudfunctionsfunction-2-${uniqueId}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1 (mockgcp)
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "errors": [
+      {
+        "domain": "global",
+        "message": "cloudFunction \"projects/${projectId}/locations/us-west2/functions/cloudfunctionsfunction-2-${uniqueId}\" not found",
+        "reason": "notFound"
+      }
+    ],
+    "message": "cloudFunction \"projects/${projectId}/locations/us-west2/functions/cloudfunctionsfunction-2-${uniqueId}\" not found",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+GET https://cloudfunctions.googleapis.com/v1/projects/${projectId}/locations/us-west2/functions/cloudfunctionsfunction-1-${uniqueId}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1 (mockgcp)
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "automaticUpdatePolicy": {},
+  "availableMemoryMb": 128,
+  "buildId": "00000000-0000-0000-0000-000000000001",
+  "buildName": "projects/${projectNumber}/locations/us-west2/builds/00000000-0000-0000-0000-000000000001",
+  "buildServiceAccount": "projects/${projectId}/serviceAccounts/${projectNumber}-compute@developer.gserviceaccount.com",
+  "dockerRegistry": "ARTIFACT_REGISTRY",
+  "entryPoint": "helloGET",
+  "httpsTrigger": {
+    "securityLevel": "SECURE_OPTIONAL",
+    "url": "https://us-west2-${projectId}.cloudfunctions.net/cloudfunctionsfunction-1-${uniqueId}"
+  },
+  "ingressSettings": "ALLOW_INTERNAL_ONLY",
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "maxInstances": 10,
+  "name": "projects/${projectId}/locations/us-west2/functions/cloudfunctionsfunction-1-${uniqueId}",
+  "runtime": "nodejs20",
+  "serviceAccountEmail": "${projectId}@appspot.gserviceaccount.com",
+  "sourceArchiveUrl": "gs://config-connector-samples/cloudfunctionsfunction/http_trigger.zip",
+  "status": "ACTIVE",
+  "timeout": "60s",
+  "updateTime": "2024-04-01T12:34:56.123456Z",
+  "versionId": "1"
+}
+
+---
+
+DELETE https://cloudfunctions.googleapis.com/v1/projects/${projectId}/locations/us-west2/functions/cloudfunctionsfunction-1-${uniqueId}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1 (mockgcp)
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "name": "operations/${operationID}"
+}
+
+---
+
+GET https://cloudfunctions.googleapis.com/v1/projects/${projectId}/locations/us-west2/functions/cloudfunctionsfunction-1-${uniqueId}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1 (mockgcp)
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "errors": [
+      {
+        "domain": "global",
+        "message": "cloudFunction \"projects/${projectId}/locations/us-west2/functions/cloudfunctionsfunction-1-${uniqueId}\" not found",
+        "reason": "notFound"
+      }
+    ],
+    "message": "cloudFunction \"projects/${projectId}/locations/us-west2/functions/cloudfunctionsfunction-1-${uniqueId}\" not found",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+GET https://cloudresourcemanager.googleapis.com/v3/folders/${folderID}?alt=json&prettyPrint=false
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "displayName": "Default Tenant Location",
+  "etag": "abcdef0123A=",
+  "name": "folders/${folderID}",
+  "parent": "folders/${folderID}",
+  "state": "ACTIVE",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+DELETE https://cloudresourcemanager.googleapis.com/v3/folders/${folderID}?alt=json&prettyPrint=false
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "response": {
+    "@type": "type.googleapis.com/google.cloud.resourcemanager.v3.Folder",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "displayName": "Default Tenant Location",
+    "etag": "abcdef0123A=",
+    "name": "folders/${folderID}",
+    "parent": "folders/${folderID}",
+    "state": "DELETE_REQUESTED",
+    "updateTime": "2024-04-01T12:34:56.123456Z"
+  }
+}

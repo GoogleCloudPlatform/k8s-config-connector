@@ -1,0 +1,1632 @@
+// Copyright 2026 Google LLC
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//      http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+syntax = "proto2";
+package mockgcp.cloud.identitytoolkit.v2;
+import "google/api/annotations.proto";
+import "google/protobuf/duration.proto";
+import "google/protobuf/timestamp.proto";
+option go_package = "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/generated/mockgcp/cloud/identitytoolkit/v2;identitytoolkitpb";
+
+service AccountsServer {
+
+  // Revokes a user's token from an Identity Provider (IdP). This is done by manually providing an IdP credential, and the token types for revocation. An [API key](https://cloud.google.com/docs/authentication/api-keys) is required in the request in order to identify the Google Cloud project.
+  rpc RevokeTokenAccount(RevokeTokenAccountRequest) returns (GoogleCloudIdentitytoolkitV2RevokeTokenResponse) {
+    option (google.api.http) = {
+      post: "/v2/accounts:revokeToken"
+      body: "account"
+    };
+  };
+}
+
+service AccountsMfaEnrollmentServer {
+
+  // Finishes enrolling a second factor for the user.
+  rpc FinalizeAccountsMfaEnrollment(FinalizeAccountsMfaEnrollmentRequest) returns (GoogleCloudIdentitytoolkitV2FinalizeMfaEnrollmentResponse) {
+    option (google.api.http) = {
+      post: "/v2/accounts/mfaEnrollment:finalize"
+      body: "accounts_mfa_enrollment"
+    };
+  };
+
+  // Step one of the MFA enrollment process. In SMS case, this sends an SMS verification code to the user.
+  rpc StartAccountsMfaEnrollment(StartAccountsMfaEnrollmentRequest) returns (GoogleCloudIdentitytoolkitV2StartMfaEnrollmentResponse) {
+    option (google.api.http) = {
+      post: "/v2/accounts/mfaEnrollment:start"
+      body: "accounts_mfa_enrollment"
+    };
+  };
+
+  // Revokes one second factor from the enrolled second factors for an account.
+  rpc WithdrawAccountsMfaEnrollment(WithdrawAccountsMfaEnrollmentRequest) returns (GoogleCloudIdentitytoolkitV2WithdrawMfaResponse) {
+    option (google.api.http) = {
+      post: "/v2/accounts/mfaEnrollment:withdraw"
+      body: "accounts_mfa_enrollment"
+    };
+  };
+}
+
+service AccountsMfaSignInServer {
+
+  // Verifies the MFA challenge and performs sign-in
+  rpc FinalizeAccountsMfaSignIn(FinalizeAccountsMfaSignInRequest) returns (GoogleCloudIdentitytoolkitV2FinalizeMfaSignInResponse) {
+    option (google.api.http) = {
+      post: "/v2/accounts/mfaSignIn:finalize"
+      body: "accounts_mfa_sign_in"
+    };
+  };
+
+  // Sends the MFA challenge
+  rpc StartAccountsMfaSignIn(StartAccountsMfaSignInRequest) returns (GoogleCloudIdentitytoolkitV2StartMfaSignInResponse) {
+    option (google.api.http) = {
+      post: "/v2/accounts/mfaSignIn:start"
+      body: "accounts_mfa_sign_in"
+    };
+  };
+}
+
+service DefaultSupportedIdpsServer {
+
+  // List all default supported Idps.
+  rpc ListDefaultSupportedIdps(ListDefaultSupportedIdpsRequest) returns (GoogleCloudIdentitytoolkitAdminV2ListDefaultSupportedIdpsResponse) {
+    option (google.api.http) = {
+      get: "/v2/defaultSupportedIdps"
+    };
+  };
+}
+
+service ProjectsServer {
+
+  // Retrieve an Identity Toolkit project configuration.
+  rpc GetConfigProject(GetConfigProjectRequest) returns (GoogleCloudIdentitytoolkitAdminV2Config) {
+    option (google.api.http) = {
+      get: "/v2/{name=projects/*/config}"
+    };
+  };
+
+  // Update an Identity Toolkit project configuration.
+  rpc UpdateConfigProject(UpdateConfigProjectRequest) returns (GoogleCloudIdentitytoolkitAdminV2Config) {
+    option (google.api.http) = {
+      patch: "/v2/{name=projects/*/config}"
+      body: "project"
+    };
+  };
+}
+
+service ProjectsDefaultSupportedIdpConfigsServer {
+
+  // Create a default supported Idp configuration for an Identity Toolkit project.
+  rpc CreateProjectsDefaultSupportedIdpConfig(CreateProjectsDefaultSupportedIdpConfigRequest) returns (GoogleCloudIdentitytoolkitAdminV2DefaultSupportedIdpConfig) {
+    option (google.api.http) = {
+      post: "/v2/{parent=projects/*}/defaultSupportedIdpConfigs"
+      body: "projects_default_supported_idp_config"
+    };
+  };
+
+  // Delete a default supported Idp configuration for an Identity Toolkit project.
+  rpc DeleteProjectsDefaultSupportedIdpConfig(DeleteProjectsDefaultSupportedIdpConfigRequest) returns (GoogleProtobufEmpty) {
+    option (google.api.http) = {
+      delete: "/v2/{name=projects/*/defaultSupportedIdpConfigs/*}"
+    };
+  };
+
+  // Retrieve a default supported Idp configuration for an Identity Toolkit project.
+  rpc GetProjectsDefaultSupportedIdpConfig(GetProjectsDefaultSupportedIdpConfigRequest) returns (GoogleCloudIdentitytoolkitAdminV2DefaultSupportedIdpConfig) {
+    option (google.api.http) = {
+      get: "/v2/{name=projects/*/defaultSupportedIdpConfigs/*}"
+    };
+  };
+
+  // List all default supported Idp configurations for an Identity Toolkit project.
+  rpc ListProjectsDefaultSupportedIdpConfigs(ListProjectsDefaultSupportedIdpConfigsRequest) returns (GoogleCloudIdentitytoolkitAdminV2ListDefaultSupportedIdpConfigsResponse) {
+    option (google.api.http) = {
+      get: "/v2/{parent=projects/*}/defaultSupportedIdpConfigs"
+    };
+  };
+
+  // Update a default supported Idp configuration for an Identity Toolkit project.
+  rpc PatchProjectsDefaultSupportedIdpConfig(PatchProjectsDefaultSupportedIdpConfigRequest) returns (GoogleCloudIdentitytoolkitAdminV2DefaultSupportedIdpConfig) {
+    option (google.api.http) = {
+      patch: "/v2/{name=projects/*/defaultSupportedIdpConfigs/*}"
+      body: "projects_default_supported_idp_config"
+    };
+  };
+}
+
+service ProjectsIdentityPlatformServer {
+
+  // Initialize Identity Platform for a Cloud project. Identity Platform is an end-to-end authentication system for third-party users to access your apps and services. These could include mobile/web apps, games, APIs and beyond. This is the publicly available variant of EnableIdentityPlatform that is only available to billing-enabled projects.
+  rpc InitializeAuthProjectsIdentityPlatform(InitializeAuthProjectsIdentityPlatformRequest) returns (GoogleCloudIdentitytoolkitAdminV2InitializeIdentityPlatformResponse) {
+    option (google.api.http) = {
+      post: "/v2/{project=projects/*}/identityPlatform:initializeAuth"
+      body: "projects_identity_platform"
+    };
+  };
+}
+
+service ProjectsInboundSamlConfigsServer {
+
+  // Create an inbound SAML configuration for an Identity Toolkit project.
+  rpc CreateProjectsInboundSamlConfig(CreateProjectsInboundSamlConfigRequest) returns (GoogleCloudIdentitytoolkitAdminV2InboundSamlConfig) {
+    option (google.api.http) = {
+      post: "/v2/{parent=projects/*}/inboundSamlConfigs"
+      body: "projects_inbound_saml_config"
+    };
+  };
+
+  // Delete an inbound SAML configuration for an Identity Toolkit project.
+  rpc DeleteProjectsInboundSamlConfig(DeleteProjectsInboundSamlConfigRequest) returns (GoogleProtobufEmpty) {
+    option (google.api.http) = {
+      delete: "/v2/{name=projects/*/inboundSamlConfigs/*}"
+    };
+  };
+
+  // Retrieve an inbound SAML configuration for an Identity Toolkit project.
+  rpc GetProjectsInboundSamlConfig(GetProjectsInboundSamlConfigRequest) returns (GoogleCloudIdentitytoolkitAdminV2InboundSamlConfig) {
+    option (google.api.http) = {
+      get: "/v2/{name=projects/*/inboundSamlConfigs/*}"
+    };
+  };
+
+  // List all inbound SAML configurations for an Identity Toolkit project.
+  rpc ListProjectsInboundSamlConfigs(ListProjectsInboundSamlConfigsRequest) returns (GoogleCloudIdentitytoolkitAdminV2ListInboundSamlConfigsResponse) {
+    option (google.api.http) = {
+      get: "/v2/{parent=projects/*}/inboundSamlConfigs"
+    };
+  };
+
+  // Update an inbound SAML configuration for an Identity Toolkit project.
+  rpc PatchProjectsInboundSamlConfig(PatchProjectsInboundSamlConfigRequest) returns (GoogleCloudIdentitytoolkitAdminV2InboundSamlConfig) {
+    option (google.api.http) = {
+      patch: "/v2/{name=projects/*/inboundSamlConfigs/*}"
+      body: "projects_inbound_saml_config"
+    };
+  };
+}
+
+service ProjectsOauthIdpConfigsServer {
+
+  // Create an Oidc Idp configuration for an Identity Toolkit project.
+  rpc CreateProjectsOauthIdpConfig(CreateProjectsOauthIdpConfigRequest) returns (GoogleCloudIdentitytoolkitAdminV2OAuthIdpConfig) {
+    option (google.api.http) = {
+      post: "/v2/{parent=projects/*}/oauthIdpConfigs"
+      body: "projects_oauth_idp_config"
+    };
+  };
+
+  // Delete an Oidc Idp configuration for an Identity Toolkit project.
+  rpc DeleteProjectsOauthIdpConfig(DeleteProjectsOauthIdpConfigRequest) returns (GoogleProtobufEmpty) {
+    option (google.api.http) = {
+      delete: "/v2/{name=projects/*/oauthIdpConfigs/*}"
+    };
+  };
+
+  // Retrieve an Oidc Idp configuration for an Identity Toolkit project.
+  rpc GetProjectsOauthIdpConfig(GetProjectsOauthIdpConfigRequest) returns (GoogleCloudIdentitytoolkitAdminV2OAuthIdpConfig) {
+    option (google.api.http) = {
+      get: "/v2/{name=projects/*/oauthIdpConfigs/*}"
+    };
+  };
+
+  // List all Oidc Idp configurations for an Identity Toolkit project.
+  rpc ListProjectsOauthIdpConfigs(ListProjectsOauthIdpConfigsRequest) returns (GoogleCloudIdentitytoolkitAdminV2ListOAuthIdpConfigsResponse) {
+    option (google.api.http) = {
+      get: "/v2/{parent=projects/*}/oauthIdpConfigs"
+    };
+  };
+
+  // Update an Oidc Idp configuration for an Identity Toolkit project.
+  rpc PatchProjectsOauthIdpConfig(PatchProjectsOauthIdpConfigRequest) returns (GoogleCloudIdentitytoolkitAdminV2OAuthIdpConfig) {
+    option (google.api.http) = {
+      patch: "/v2/{name=projects/*/oauthIdpConfigs/*}"
+      body: "projects_oauth_idp_config"
+    };
+  };
+}
+
+service ProjectsTenantsServer {
+
+  // Create a tenant. Requires write permission on the Agent project.
+  rpc CreateProjectsTenant(CreateProjectsTenantRequest) returns (GoogleCloudIdentitytoolkitAdminV2Tenant) {
+    option (google.api.http) = {
+      post: "/v2/{parent=projects/*}/tenants"
+      body: "projects_tenant"
+    };
+  };
+
+  // Delete a tenant. Requires write permission on the Agent project.
+  rpc DeleteProjectsTenant(DeleteProjectsTenantRequest) returns (GoogleProtobufEmpty) {
+    option (google.api.http) = {
+      delete: "/v2/{name=projects/*/tenants/*}"
+    };
+  };
+
+  // Get a tenant. Requires read permission on the Tenant resource.
+  rpc GetProjectsTenant(GetProjectsTenantRequest) returns (GoogleCloudIdentitytoolkitAdminV2Tenant) {
+    option (google.api.http) = {
+      get: "/v2/{name=projects/*/tenants/*}"
+    };
+  };
+
+  // List tenants under the given agent project. Requires read permission on the Agent project.
+  rpc ListProjectsTenants(ListProjectsTenantsRequest) returns (GoogleCloudIdentitytoolkitAdminV2ListTenantsResponse) {
+    option (google.api.http) = {
+      get: "/v2/{parent=projects/*}/tenants"
+    };
+  };
+
+  // Update a tenant. Requires write permission on the Tenant resource.
+  rpc PatchProjectsTenant(PatchProjectsTenantRequest) returns (GoogleCloudIdentitytoolkitAdminV2Tenant) {
+    option (google.api.http) = {
+      patch: "/v2/{name=projects/*/tenants/*}"
+      body: "projects_tenant"
+    };
+  };
+}
+
+service ProjectsTenantsDefaultSupportedIdpConfigsServer {
+
+  // Create a default supported Idp configuration for an Identity Toolkit project.
+  rpc CreateProjectsTenantsDefaultSupportedIdpConfig(CreateProjectsTenantsDefaultSupportedIdpConfigRequest) returns (GoogleCloudIdentitytoolkitAdminV2DefaultSupportedIdpConfig) {
+    option (google.api.http) = {
+      post: "/v2/{parent=projects/*/tenants/*}/defaultSupportedIdpConfigs"
+      body: "projects_tenants_default_supported_idp_config"
+    };
+  };
+
+  // Delete a default supported Idp configuration for an Identity Toolkit project.
+  rpc DeleteProjectsTenantsDefaultSupportedIdpConfig(DeleteProjectsTenantsDefaultSupportedIdpConfigRequest) returns (GoogleProtobufEmpty) {
+    option (google.api.http) = {
+      delete: "/v2/{name=projects/*/tenants/*/defaultSupportedIdpConfigs/*}"
+    };
+  };
+
+  // Retrieve a default supported Idp configuration for an Identity Toolkit project.
+  rpc GetProjectsTenantsDefaultSupportedIdpConfig(GetProjectsTenantsDefaultSupportedIdpConfigRequest) returns (GoogleCloudIdentitytoolkitAdminV2DefaultSupportedIdpConfig) {
+    option (google.api.http) = {
+      get: "/v2/{name=projects/*/tenants/*/defaultSupportedIdpConfigs/*}"
+    };
+  };
+
+  // List all default supported Idp configurations for an Identity Toolkit project.
+  rpc ListProjectsTenantsDefaultSupportedIdpConfigs(ListProjectsTenantsDefaultSupportedIdpConfigsRequest) returns (GoogleCloudIdentitytoolkitAdminV2ListDefaultSupportedIdpConfigsResponse) {
+    option (google.api.http) = {
+      get: "/v2/{parent=projects/*/tenants/*}/defaultSupportedIdpConfigs"
+    };
+  };
+
+  // Update a default supported Idp configuration for an Identity Toolkit project.
+  rpc PatchProjectsTenantsDefaultSupportedIdpConfig(PatchProjectsTenantsDefaultSupportedIdpConfigRequest) returns (GoogleCloudIdentitytoolkitAdminV2DefaultSupportedIdpConfig) {
+    option (google.api.http) = {
+      patch: "/v2/{name=projects/*/tenants/*/defaultSupportedIdpConfigs/*}"
+      body: "projects_tenants_default_supported_idp_config"
+    };
+  };
+}
+
+service ProjectsTenantsInboundSamlConfigsServer {
+
+  // Create an inbound SAML configuration for an Identity Toolkit project.
+  rpc CreateProjectsTenantsInboundSamlConfig(CreateProjectsTenantsInboundSamlConfigRequest) returns (GoogleCloudIdentitytoolkitAdminV2InboundSamlConfig) {
+    option (google.api.http) = {
+      post: "/v2/{parent=projects/*/tenants/*}/inboundSamlConfigs"
+      body: "projects_tenants_inbound_saml_config"
+    };
+  };
+
+  // Delete an inbound SAML configuration for an Identity Toolkit project.
+  rpc DeleteProjectsTenantsInboundSamlConfig(DeleteProjectsTenantsInboundSamlConfigRequest) returns (GoogleProtobufEmpty) {
+    option (google.api.http) = {
+      delete: "/v2/{name=projects/*/tenants/*/inboundSamlConfigs/*}"
+    };
+  };
+
+  // Retrieve an inbound SAML configuration for an Identity Toolkit project.
+  rpc GetProjectsTenantsInboundSamlConfig(GetProjectsTenantsInboundSamlConfigRequest) returns (GoogleCloudIdentitytoolkitAdminV2InboundSamlConfig) {
+    option (google.api.http) = {
+      get: "/v2/{name=projects/*/tenants/*/inboundSamlConfigs/*}"
+    };
+  };
+
+  // List all inbound SAML configurations for an Identity Toolkit project.
+  rpc ListProjectsTenantsInboundSamlConfigs(ListProjectsTenantsInboundSamlConfigsRequest) returns (GoogleCloudIdentitytoolkitAdminV2ListInboundSamlConfigsResponse) {
+    option (google.api.http) = {
+      get: "/v2/{parent=projects/*/tenants/*}/inboundSamlConfigs"
+    };
+  };
+
+  // Update an inbound SAML configuration for an Identity Toolkit project.
+  rpc PatchProjectsTenantsInboundSamlConfig(PatchProjectsTenantsInboundSamlConfigRequest) returns (GoogleCloudIdentitytoolkitAdminV2InboundSamlConfig) {
+    option (google.api.http) = {
+      patch: "/v2/{name=projects/*/tenants/*/inboundSamlConfigs/*}"
+      body: "projects_tenants_inbound_saml_config"
+    };
+  };
+}
+
+service ProjectsTenantsOauthIdpConfigsServer {
+
+  // Create an Oidc Idp configuration for an Identity Toolkit project.
+  rpc CreateProjectsTenantsOauthIdpConfig(CreateProjectsTenantsOauthIdpConfigRequest) returns (GoogleCloudIdentitytoolkitAdminV2OAuthIdpConfig) {
+    option (google.api.http) = {
+      post: "/v2/{parent=projects/*/tenants/*}/oauthIdpConfigs"
+      body: "projects_tenants_oauth_idp_config"
+    };
+  };
+
+  // Delete an Oidc Idp configuration for an Identity Toolkit project.
+  rpc DeleteProjectsTenantsOauthIdpConfig(DeleteProjectsTenantsOauthIdpConfigRequest) returns (GoogleProtobufEmpty) {
+    option (google.api.http) = {
+      delete: "/v2/{name=projects/*/tenants/*/oauthIdpConfigs/*}"
+    };
+  };
+
+  // Retrieve an Oidc Idp configuration for an Identity Toolkit project.
+  rpc GetProjectsTenantsOauthIdpConfig(GetProjectsTenantsOauthIdpConfigRequest) returns (GoogleCloudIdentitytoolkitAdminV2OAuthIdpConfig) {
+    option (google.api.http) = {
+      get: "/v2/{name=projects/*/tenants/*/oauthIdpConfigs/*}"
+    };
+  };
+
+  // List all Oidc Idp configurations for an Identity Toolkit project.
+  rpc ListProjectsTenantsOauthIdpConfigs(ListProjectsTenantsOauthIdpConfigsRequest) returns (GoogleCloudIdentitytoolkitAdminV2ListOAuthIdpConfigsResponse) {
+    option (google.api.http) = {
+      get: "/v2/{parent=projects/*/tenants/*}/oauthIdpConfigs"
+    };
+  };
+
+  // Update an Oidc Idp configuration for an Identity Toolkit project.
+  rpc PatchProjectsTenantsOauthIdpConfig(PatchProjectsTenantsOauthIdpConfigRequest) returns (GoogleCloudIdentitytoolkitAdminV2OAuthIdpConfig) {
+    option (google.api.http) = {
+      patch: "/v2/{name=projects/*/tenants/*/oauthIdpConfigs/*}"
+      body: "projects_tenants_oauth_idp_config"
+    };
+  };
+}
+
+service V2Server {
+
+  // Gets password policy config set on the project or tenant.
+  rpc GetPasswordPolicyV2(GetPasswordPolicyV2Request) returns (GoogleCloudIdentitytoolkitV2PasswordPolicy) {
+    option (google.api.http) = {
+      get: "/v2/passwordPolicy"
+    };
+  };
+
+  // Gets parameters needed for reCAPTCHA analysis.
+  rpc GetRecaptchaConfigV2(GetRecaptchaConfigV2Request) returns (GoogleCloudIdentitytoolkitV2RecaptchaConfig) {
+    option (google.api.http) = {
+      get: "/v2/recaptchaConfig"
+    };
+  };
+}
+
+// Defines a policy of allowing every region by default and adding disallowed regions to a disallow list.
+message GoogleCloudIdentitytoolkitAdminV2AllowByDefault {
+  // Two letter unicode region codes to disallow as defined by https://cldr.unicode.org/ The full list of these region codes is here: https://github.com/unicode-cldr/cldr-localenames-full/blob/master/main/en/territories.json
+  repeated string disallowed_regions = 1 [json_name="disallowedRegions"];
+}
+
+// Defines a policy of only allowing regions by explicitly adding them to an allowlist.
+message GoogleCloudIdentitytoolkitAdminV2AllowlistOnly {
+  // Two letter unicode region codes to allow as defined by https://cldr.unicode.org/ The full list of these region codes is here: https://github.com/unicode-cldr/cldr-localenames-full/blob/master/main/en/territories.json
+  repeated string allowed_regions = 1 [json_name="allowedRegions"];
+}
+
+// Configuration options related to authenticating an anonymous user.
+message GoogleCloudIdentitytoolkitAdminV2Anonymous {
+  // Whether anonymous user auth is enabled for the project or not.
+  optional bool enabled = 1 [json_name="enabled"];
+}
+
+// Additional config for SignInWithApple.
+message GoogleCloudIdentitytoolkitAdminV2AppleSignInConfig {
+  // A list of Bundle ID's usable by this project
+  repeated string bundle_ids = 1 [json_name="bundleIds"];
+  // Additional config for Apple for code flow.
+  optional GoogleCloudIdentitytoolkitAdminV2CodeFlowConfig code_flow_config = 2 [json_name="codeFlowConfig"];
+}
+
+// Configuration related to Blocking Functions.
+message GoogleCloudIdentitytoolkitAdminV2BlockingFunctionsConfig {
+  // The user credentials to include in the JWT payload that is sent to the registered Blocking Functions.
+  optional GoogleCloudIdentitytoolkitAdminV2ForwardInboundCredentials forward_inbound_credentials = 1 [json_name="forwardInboundCredentials"];
+  // Map of Trigger to event type. Key should be one of the supported event types: "beforeCreate", "beforeSignIn"
+  map<string, GoogleCloudIdentitytoolkitAdminV2Trigger> triggers = 2 [json_name="triggers"];
+}
+
+// Options related to how clients making requests on behalf of a project should be configured.
+message GoogleCloudIdentitytoolkitAdminV2ClientConfig {
+  // Output only. API key that can be used when making requests for this project.
+  optional string api_key = 1 [json_name="apiKey"];
+  // Output only. Firebase subdomain.
+  optional string firebase_subdomain = 2 [json_name="firebaseSubdomain"];
+  // Configuration related to restricting a user's ability to affect their account.
+  optional GoogleCloudIdentitytoolkitAdminV2Permissions permissions = 3 [json_name="permissions"];
+}
+
+// Options related to how clients making requests on behalf of a tenant should be configured.
+message GoogleCloudIdentitytoolkitAdminV2ClientPermissionConfig {
+  // Configuration related to restricting a user's ability to affect their account.
+  optional GoogleCloudIdentitytoolkitAdminV2ClientPermissions permissions = 1 [json_name="permissions"];
+}
+
+// Configuration related to restricting a user's ability to affect their account.
+message GoogleCloudIdentitytoolkitAdminV2ClientPermissions {
+  // When true, end users cannot delete their account on the associated project through any of our API methods
+  optional bool disabled_user_deletion = 1 [json_name="disabledUserDeletion"];
+  // When true, end users cannot sign up for a new account on the associated project through any of our API methods
+  optional bool disabled_user_signup = 2 [json_name="disabledUserSignup"];
+}
+
+// Additional config for Apple for code flow.
+message GoogleCloudIdentitytoolkitAdminV2CodeFlowConfig {
+  // Key ID for the private key.
+  optional string key_id = 1 [json_name="keyId"];
+  // Private key used for signing the client secret JWT.
+  optional string private_key = 2 [json_name="privateKey"];
+  // Apple Developer Team ID.
+  optional string team_id = 3 [json_name="teamId"];
+}
+
+// Represents an Identity Toolkit project.
+message GoogleCloudIdentitytoolkitAdminV2Config {
+  // List of domains authorized for OAuth redirects
+  repeated string authorized_domains = 1 [json_name="authorizedDomains"];
+  // Whether anonymous users will be auto-deleted after a period of 30 days.
+  optional bool autodelete_anonymous_users = 2 [json_name="autodeleteAnonymousUsers"];
+  // Configuration related to blocking functions.
+  optional GoogleCloudIdentitytoolkitAdminV2BlockingFunctionsConfig blocking_functions = 3 [json_name="blockingFunctions"];
+  // Options related to how clients making requests on behalf of a project should be configured.
+  optional GoogleCloudIdentitytoolkitAdminV2ClientConfig client = 4 [json_name="client"];
+  // Output only. Default Firebase hosting site name
+  optional string default_hosting_site = 5 [json_name="defaultHostingSite"];
+  // Configuration for settings related to email privacy and public visibility.
+  optional GoogleCloudIdentitytoolkitAdminV2EmailPrivacyConfig email_privacy_config = 6 [json_name="emailPrivacyConfig"];
+  // Configuration for this project's multi-factor authentication, including whether it is active and what factors can be used for the second factor
+  optional GoogleCloudIdentitytoolkitAdminV2MultiFactorAuthConfig mfa = 7 [json_name="mfa"];
+  // Configuration for settings related to univeral links (iOS) and app links (Android).
+  optional GoogleCloudIdentitytoolkitAdminV2MobileLinksConfig mobile_links_config = 8 [json_name="mobileLinksConfig"];
+  // Configuration related to monitoring project activity.
+  optional GoogleCloudIdentitytoolkitAdminV2MonitoringConfig monitoring = 9 [json_name="monitoring"];
+  // Configuration related to multi-tenant functionality.
+  optional GoogleCloudIdentitytoolkitAdminV2MultiTenantConfig multi_tenant = 10 [json_name="multiTenant"];
+  // Output only. The name of the Config resource. Example: "projects/my-awesome-project/config"
+  optional string name = 11 [json_name="name"];
+  // Configuration related to sending notifications to users.
+  optional GoogleCloudIdentitytoolkitAdminV2NotificationConfig notification = 12 [json_name="notification"];
+  // The project level password policy configuration.
+  optional GoogleCloudIdentitytoolkitAdminV2PasswordPolicyConfig password_policy_config = 13 [json_name="passwordPolicyConfig"];
+  // Configuration related to quotas.
+  optional GoogleCloudIdentitytoolkitAdminV2QuotaConfig quota = 14 [json_name="quota"];
+  // The project-level reCAPTCHA config.
+  optional GoogleCloudIdentitytoolkitAdminV2RecaptchaConfig recaptcha_config = 15 [json_name="recaptchaConfig"];
+  // Configuration related to local sign in methods.
+  optional GoogleCloudIdentitytoolkitAdminV2SignInConfig sign_in = 16 [json_name="signIn"];
+  // Configures which regions are enabled for SMS verification code sending.
+  optional GoogleCloudIdentitytoolkitAdminV2SmsRegionConfig sms_region_config = 17 [json_name="smsRegionConfig"];
+  // Output only. The subtype of this config.
+  optional string subtype = 18 [json_name="subtype"];
+}
+
+// Custom strength options to enforce on user passwords.
+message GoogleCloudIdentitytoolkitAdminV2CustomStrengthOptions {
+  // The password must contain a lower case character.
+  optional bool contains_lowercase_character = 1 [json_name="containsLowercaseCharacter"];
+  // The password must contain a non alpha numeric character.
+  optional bool contains_non_alphanumeric_character = 2 [json_name="containsNonAlphanumericCharacter"];
+  // The password must contain a number.
+  optional bool contains_numeric_character = 3 [json_name="containsNumericCharacter"];
+  // The password must contain an upper case character.
+  optional bool contains_uppercase_character = 4 [json_name="containsUppercaseCharacter"];
+  // Maximum password length. No default max length
+  optional int32 max_password_length = 5 [json_name="maxPasswordLength"];
+  // Minimum password length. Range from 6 to 30
+  optional int32 min_password_length = 6 [json_name="minPasswordLength"];
+}
+
+// Standard Identity Toolkit-trusted IDPs.
+message GoogleCloudIdentitytoolkitAdminV2DefaultSupportedIdp {
+  // Description of the Idp
+  optional string description = 1 [json_name="description"];
+  // Id the of Idp
+  optional string idp_id = 2 [json_name="idpId"];
+}
+
+// Configurations options for authenticating with a the standard set of Identity Toolkit-trusted IDPs.
+message GoogleCloudIdentitytoolkitAdminV2DefaultSupportedIdpConfig {
+  // Additional config for Apple-based projects.
+  optional GoogleCloudIdentitytoolkitAdminV2AppleSignInConfig apple_sign_in_config = 1 [json_name="appleSignInConfig"];
+  // OAuth client ID.
+  optional string client_id = 2 [json_name="clientId"];
+  // OAuth client secret.
+  optional string client_secret = 3 [json_name="clientSecret"];
+  // True if allows the user to sign in with the provider.
+  optional bool enabled = 4 [json_name="enabled"];
+  // The name of the DefaultSupportedIdpConfig resource, for example: "projects/my-awesome-project/defaultSupportedIdpConfigs/google.com"
+  optional string name = 5 [json_name="name"];
+}
+
+// Information of custom domain DNS verification. By default, default_domain will be used. A custom domain can be configured using VerifyCustomDomain.
+message GoogleCloudIdentitytoolkitAdminV2DnsInfo {
+  // Output only. The applied verified custom domain.
+  optional string custom_domain = 1 [json_name="customDomain"];
+  // Output only. The current verification state of the custom domain. The custom domain will only be used once the domain verification is successful.
+  optional string custom_domain_state = 2 [json_name="customDomainState"];
+  // Output only. The timestamp of initial request for the current domain verification.
+  optional .google.protobuf.Timestamp domain_verification_request_time = 3 [json_name="domainVerificationRequestTime"];
+  // Output only. The custom domain that's to be verified.
+  optional string pending_custom_domain = 4 [json_name="pendingCustomDomain"];
+  // Whether to use custom domain.
+  optional bool use_custom_domain = 5 [json_name="useCustomDomain"];
+}
+
+// Configuration options related to authenticating a user by their email address.
+message GoogleCloudIdentitytoolkitAdminV2Email {
+  // Whether email auth is enabled for the project or not.
+  optional bool enabled = 1 [json_name="enabled"];
+  // Whether a password is required for email auth or not. If true, both an email and password must be provided to sign in. If false, a user may sign in via either email/password or email link.
+  optional bool password_required = 2 [json_name="passwordRequired"];
+}
+
+// Configuration for settings related to email privacy and public visibility. Settings in this config protect against email enumeration, but may make some trade-offs in user-friendliness.
+message GoogleCloudIdentitytoolkitAdminV2EmailPrivacyConfig {
+  // Migrates the project to a state of improved email privacy. For example certain error codes are more generic to avoid giving away information on whether the account exists. In addition, this disables certain features that as a side-effect allow user enumeration. Enabling this toggle disables the fetchSignInMethodsForEmail functionality and changing the user's email to an unverified email. It is recommended to remove dependence on this functionality and enable this toggle to improve user privacy.
+  optional bool enable_improved_email_privacy = 1 [json_name="enableImprovedEmailPrivacy"];
+}
+
+// Email template. The subject and body fields can contain the following placeholders which will be replaced with the appropriate values: %LINK% - The link to use to redeem the send OOB code. %EMAIL% - The email where the email is being sent. %NEW_EMAIL% - The new email being set for the account (when applicable). %APP_NAME% - The Google Cloud project's display name. %DISPLAY_NAME% - The user's display name.
+message GoogleCloudIdentitytoolkitAdminV2EmailTemplate {
+  // Email body
+  optional string body = 1 [json_name="body"];
+  // Email body format
+  optional string body_format = 2 [json_name="bodyFormat"];
+  // Output only. Whether the body or subject of the email is customized.
+  optional bool customized = 3 [json_name="customized"];
+  // Reply-to address
+  optional string reply_to = 4 [json_name="replyTo"];
+  // Sender display name
+  optional string sender_display_name = 5 [json_name="senderDisplayName"];
+  // Local part of From address
+  optional string sender_local_part = 6 [json_name="senderLocalPart"];
+  // Subject of the email
+  optional string subject = 7 [json_name="subject"];
+}
+
+// Indicates which credentials to pass to the registered Blocking Functions.
+message GoogleCloudIdentitytoolkitAdminV2ForwardInboundCredentials {
+  // Whether to pass the user's OAuth identity provider's access token.
+  optional bool access_token = 1 [json_name="accessToken"];
+  // Whether to pass the user's OIDC identity provider's ID token.
+  optional bool id_token = 2 [json_name="idToken"];
+  // Whether to pass the user's OAuth identity provider's refresh token.
+  optional bool refresh_token = 3 [json_name="refreshToken"];
+}
+
+// History information of the hash algorithm and key. Different accounts' passwords may be generated by different version.
+message GoogleCloudIdentitytoolkitAdminV2HashConfig {
+  // Output only. Different password hash algorithms used in Identity Toolkit.
+  optional string algorithm = 1 [json_name="algorithm"];
+  // Output only. Memory cost for hash calculation. Used by scrypt and other similar password derivation algorithms. See https://tools.ietf.org/html/rfc7914 for explanation of field.
+  optional int32 memory_cost = 2 [json_name="memoryCost"];
+  // Output only. How many rounds for hash calculation. Used by scrypt and other similar password derivation algorithms.
+  optional int32 rounds = 3 [json_name="rounds"];
+  // Output only. Non-printable character to be inserted between the salt and plain text password in base64.
+  optional string salt_separator = 4 [json_name="saltSeparator"];
+  // Output only. Signer key in base64.
+  optional string signer_key = 5 [json_name="signerKey"];
+}
+
+// The IDP's certificate data to verify the signature in the SAMLResponse issued by the IDP.
+message GoogleCloudIdentitytoolkitAdminV2IdpCertificate {
+  // The x509 certificate
+  optional string x509_certificate = 1 [json_name="x509Certificate"];
+}
+
+// The SAML IdP (Identity Provider) configuration when the project acts as the relying party.
+message GoogleCloudIdentitytoolkitAdminV2IdpConfig {
+  // IDP's public keys for verifying signature in the assertions.
+  repeated GoogleCloudIdentitytoolkitAdminV2IdpCertificate idp_certificates = 1 [json_name="idpCertificates"];
+  // Unique identifier for all SAML entities.
+  optional string idp_entity_id = 2 [json_name="idpEntityId"];
+  // Indicates if outbounding SAMLRequest should be signed.
+  optional bool sign_request = 3 [json_name="signRequest"];
+  // URL to send Authentication request to.
+  optional string sso_url = 4 [json_name="ssoUrl"];
+}
+
+// A pair of SAML RP-IDP configurations when the project acts as the relying party.
+message GoogleCloudIdentitytoolkitAdminV2InboundSamlConfig {
+  // The config's display name set by developers.
+  optional string display_name = 1 [json_name="displayName"];
+  // True if allows the user to sign in with the provider.
+  optional bool enabled = 2 [json_name="enabled"];
+  // The SAML IdP (Identity Provider) configuration when the project acts as the relying party.
+  optional GoogleCloudIdentitytoolkitAdminV2IdpConfig idp_config = 3 [json_name="idpConfig"];
+  // The name of the InboundSamlConfig resource, for example: 'projects/my-awesome-project/inboundSamlConfigs/my-config-id'. Ignored during create requests.
+  optional string name = 4 [json_name="name"];
+  // The SAML SP (Service Provider) configuration when the project acts as the relying party to receive and accept an authentication assertion issued by a SAML identity provider.
+  optional GoogleCloudIdentitytoolkitAdminV2SpConfig sp_config = 5 [json_name="spConfig"];
+}
+
+// Settings that the tenants will inherit from project level.
+message GoogleCloudIdentitytoolkitAdminV2Inheritance {
+  // Whether to allow the tenant to inherit custom domains, email templates, and custom SMTP settings. If true, email sent from tenant will follow the project level email sending configurations. If false (by default), emails will go with the default settings with no customizations.
+  optional bool email_sending_config = 1 [json_name="emailSendingConfig"];
+}
+
+// Request for InitializeIdentityPlatform.
+message GoogleCloudIdentitytoolkitAdminV2InitializeIdentityPlatformRequest {
+}
+
+// Response for InitializeIdentityPlatform. Empty for now.
+message GoogleCloudIdentitytoolkitAdminV2InitializeIdentityPlatformResponse {
+}
+
+// Response for DefaultSupportedIdpConfigs
+message GoogleCloudIdentitytoolkitAdminV2ListDefaultSupportedIdpConfigsResponse {
+  // The set of configs.
+  repeated GoogleCloudIdentitytoolkitAdminV2DefaultSupportedIdpConfig default_supported_idp_configs = 1 [json_name="defaultSupportedIdpConfigs"];
+  // Token to retrieve the next page of results, or empty if there are no more results in the list.
+  optional string next_page_token = 2 [json_name="nextPageToken"];
+}
+
+// Response for ListDefaultSupportedIdps
+message GoogleCloudIdentitytoolkitAdminV2ListDefaultSupportedIdpsResponse {
+  // The set of configs.
+  repeated GoogleCloudIdentitytoolkitAdminV2DefaultSupportedIdp default_supported_idps = 1 [json_name="defaultSupportedIdps"];
+  // Token to retrieve the next page of results, or empty if there are no more results in the list.
+  optional string next_page_token = 2 [json_name="nextPageToken"];
+}
+
+// Response for ListInboundSamlConfigs
+message GoogleCloudIdentitytoolkitAdminV2ListInboundSamlConfigsResponse {
+  // The set of configs.
+  repeated GoogleCloudIdentitytoolkitAdminV2InboundSamlConfig inbound_saml_configs = 1 [json_name="inboundSamlConfigs"];
+  // Token to retrieve the next page of results, or empty if there are no more results in the list.
+  optional string next_page_token = 2 [json_name="nextPageToken"];
+}
+
+// Response for ListOAuthIdpConfigs
+message GoogleCloudIdentitytoolkitAdminV2ListOAuthIdpConfigsResponse {
+  // Token to retrieve the next page of results, or empty if there are no more results in the list.
+  optional string next_page_token = 1 [json_name="nextPageToken"];
+  // The set of configs.
+  repeated GoogleCloudIdentitytoolkitAdminV2OAuthIdpConfig oauth_idp_configs = 2 [json_name="oauthIdpConfigs"];
+}
+
+// Response message for ListTenants.
+message GoogleCloudIdentitytoolkitAdminV2ListTenantsResponse {
+  // The token to get the next page of results.
+  optional string next_page_token = 1 [json_name="nextPageToken"];
+  // A list of tenants under the given agent project.
+  repeated GoogleCloudIdentitytoolkitAdminV2Tenant tenants = 2 [json_name="tenants"];
+}
+
+// Configuration mobile links.
+message GoogleCloudIdentitytoolkitAdminV2MobileLinksConfig {
+  // Open code in app domain to use for app links and universal links.
+  optional string domain = 1 [json_name="domain"];
+}
+
+// Configuration related to monitoring project activity.
+message GoogleCloudIdentitytoolkitAdminV2MonitoringConfig {
+  // Configuration for logging requests made to this project to Stackdriver Logging
+  optional GoogleCloudIdentitytoolkitAdminV2RequestLogging request_logging = 1 [json_name="requestLogging"];
+}
+
+// Options related to MultiFactor Authentication for the project.
+message GoogleCloudIdentitytoolkitAdminV2MultiFactorAuthConfig {
+  // A list of usable second factors for this project.
+  repeated string enabled_providers = 1 [json_name="enabledProviders"];
+  // A list of usable second factors for this project along with their configurations. This field does not support phone based MFA, for that use the 'enabled_providers' field.
+  repeated GoogleCloudIdentitytoolkitAdminV2ProviderConfig provider_configs = 2 [json_name="providerConfigs"];
+  // Whether MultiFactor Authentication has been enabled for this project.
+  optional string state = 3 [json_name="state"];
+}
+
+// Configuration related to multi-tenant functionality.
+message GoogleCloudIdentitytoolkitAdminV2MultiTenantConfig {
+  // Whether this project can have tenants or not.
+  optional bool allow_tenants = 1 [json_name="allowTenants"];
+  // The default cloud parent org or folder that the tenant project should be created under. The parent resource name should be in the format of "/", such as "folders/123" or "organizations/456". If the value is not set, the tenant will be created under the same organization or folder as the agent project.
+  optional string default_tenant_location = 2 [json_name="defaultTenantLocation"];
+}
+
+// Configuration related to sending notifications to users.
+message GoogleCloudIdentitytoolkitAdminV2NotificationConfig {
+  // Default locale used for email and SMS in IETF BCP 47 format.
+  optional string default_locale = 1 [json_name="defaultLocale"];
+  // Options for email sending.
+  optional GoogleCloudIdentitytoolkitAdminV2SendEmail send_email = 2 [json_name="sendEmail"];
+  // Options for SMS sending.
+  optional GoogleCloudIdentitytoolkitAdminV2SendSms send_sms = 3 [json_name="sendSms"];
+}
+
+// Configuration options for authenticating with an OAuth IDP.
+message GoogleCloudIdentitytoolkitAdminV2OAuthIdpConfig {
+  // The client id of an OAuth client.
+  optional string client_id = 1 [json_name="clientId"];
+  // The client secret of the OAuth client, to enable OIDC code flow.
+  optional string client_secret = 2 [json_name="clientSecret"];
+  // The config's display name set by developers.
+  optional string display_name = 3 [json_name="displayName"];
+  // True if allows the user to sign in with the provider.
+  optional bool enabled = 4 [json_name="enabled"];
+  // For OIDC Idps, the issuer identifier.
+  optional string issuer = 5 [json_name="issuer"];
+  // The name of the OAuthIdpConfig resource, for example: 'projects/my-awesome-project/oauthIdpConfigs/oauth-config-id'. Ignored during create requests.
+  optional string name = 6 [json_name="name"];
+  // The response type to request for in the OAuth authorization flow. You can set either `id_token` or `code` to true, but not both. Setting both types to be simultaneously true (`{code: true, id_token: true}`) is not yet supported.
+  optional GoogleCloudIdentitytoolkitAdminV2OAuthResponseType response_type = 7 [json_name="responseType"];
+}
+
+// The response type to request for in the OAuth authorization flow. You can set either `id_token` or `code` to true, but not both. Setting both types to be simultaneously true (`{code: true, id_token: true}`) is not yet supported. See https://openid.net/specs/openid-connect-core-1_0.html#Authentication for a mapping of response type to OAuth 2.0 flow.
+message GoogleCloudIdentitytoolkitAdminV2OAuthResponseType {
+  // If true, authorization code is returned from IdP's authorization endpoint.
+  optional bool code = 1 [json_name="code"];
+  // If true, ID token is returned from IdP's authorization endpoint.
+  optional bool id_token = 2 [json_name="idToken"];
+  // Do not use. The `token` response type is not supported at the moment.
+  optional bool token = 3 [json_name="token"];
+}
+
+// The configuration for the password policy on the project.
+message GoogleCloudIdentitytoolkitAdminV2PasswordPolicyConfig {
+  // Users must have a password compliant with the password policy to sign-in.
+  optional bool force_upgrade_on_signin = 1 [json_name="forceUpgradeOnSignin"];
+  // Output only. The last time the password policy on the project was updated.
+  optional .google.protobuf.Timestamp last_update_time = 2 [json_name="lastUpdateTime"];
+  // Which enforcement mode to use for the password policy.
+  optional string password_policy_enforcement_state = 3 [json_name="passwordPolicyEnforcementState"];
+  // Must be of length 1. Contains the strength attributes for the password policy.
+  repeated GoogleCloudIdentitytoolkitAdminV2PasswordPolicyVersion password_policy_versions = 4 [json_name="passwordPolicyVersions"];
+}
+
+// The strength attributes for the password policy on the project.
+message GoogleCloudIdentitytoolkitAdminV2PasswordPolicyVersion {
+  // The custom strength options enforced by the password policy.
+  optional GoogleCloudIdentitytoolkitAdminV2CustomStrengthOptions custom_strength_options = 1 [json_name="customStrengthOptions"];
+  // Output only. schema version number for the password policy
+  optional int32 schema_version = 2 [json_name="schemaVersion"];
+}
+
+// Configuration related to restricting a user's ability to affect their account.
+message GoogleCloudIdentitytoolkitAdminV2Permissions {
+  // When true, end users cannot delete their account on the associated project through any of our API methods
+  optional bool disabled_user_deletion = 1 [json_name="disabledUserDeletion"];
+  // When true, end users cannot sign up for a new account on the associated project through any of our API methods
+  optional bool disabled_user_signup = 2 [json_name="disabledUserSignup"];
+}
+
+// Configuration options related to authenticated a user by their phone number.
+message GoogleCloudIdentitytoolkitAdminV2PhoneNumber {
+  // Whether phone number auth is enabled for the project or not.
+  optional bool enabled = 1 [json_name="enabled"];
+  // A map of that can be used for phone auth testing.
+  map<string, string> test_phone_numbers = 2 [json_name="testPhoneNumbers"];
+}
+
+// ProviderConfig describes the supported MFA providers along with their configurations.
+message GoogleCloudIdentitytoolkitAdminV2ProviderConfig {
+  // Describes the state of the MultiFactor Authentication type.
+  optional string state = 1 [json_name="state"];
+  // TOTP MFA provider config for this project.
+  optional GoogleCloudIdentitytoolkitAdminV2TotpMfaProviderConfig totp_provider_config = 2 [json_name="totpProviderConfig"];
+}
+
+// Configuration related to quotas.
+message GoogleCloudIdentitytoolkitAdminV2QuotaConfig {
+  // Quota for the Signup endpoint, if overwritten. Signup quota is measured in sign ups per project per hour per IP.
+  optional GoogleCloudIdentitytoolkitAdminV2TemporaryQuota sign_up_quota_config = 1 [json_name="signUpQuotaConfig"];
+}
+
+// The reCAPTCHA Enterprise integration config.
+message GoogleCloudIdentitytoolkitAdminV2RecaptchaConfig {
+  // The reCAPTCHA config for email/password provider, containing the enforcement status. The email/password provider contains all email related user flows protected by reCAPTCHA. Supports `OFF`, `AUDIT`, and `ENFORCE`.
+  optional string email_password_enforcement_state = 1 [json_name="emailPasswordEnforcementState"];
+  // The managed rules for authentication action based on reCAPTCHA scores. The rules are shared across providers for a given tenant project.
+  repeated GoogleCloudIdentitytoolkitAdminV2RecaptchaManagedRule managed_rules = 2 [json_name="managedRules"];
+  // The reCAPTCHA config for phone provider, containing the enforcement status. The phone provider contains all SMS related user flows protected by reCAPTCHA. Supports `OFF` and `ENFORCE`.
+  optional string phone_enforcement_state = 3 [json_name="phoneEnforcementState"];
+  // The reCAPTCHA keys.
+  repeated GoogleCloudIdentitytoolkitAdminV2RecaptchaKey recaptcha_keys = 4 [json_name="recaptchaKeys"];
+  // The managed rules for the authentication action based on reCAPTCHA toll fraud risk scores. Toll fraud managed rules will only take effect when the phone_enforcement_state is ENFORCE and use_sms_toll_fraud_protection is true.
+  repeated GoogleCloudIdentitytoolkitAdminV2RecaptchaTollFraudManagedRule toll_fraud_managed_rules = 5 [json_name="tollFraudManagedRules"];
+  // Whether to use the account defender for reCAPTCHA assessment. Defaults to `false`.
+  optional bool use_account_defender = 6 [json_name="useAccountDefender"];
+  // Whether to use the rCE bot score for reCAPTCHA phone provider. Can only be true when the phone_enforcement_state is ENFORCE.
+  optional bool use_sms_bot_score = 7 [json_name="useSmsBotScore"];
+  // Whether to use the rCE sms toll fraud protection risk score for reCAPTCHA phone provider. Can only be true when the phone_enforcement_state is ENFORCE.
+  optional bool use_sms_toll_fraud_protection = 8 [json_name="useSmsTollFraudProtection"];
+}
+
+// The reCAPTCHA key config. reCAPTCHA Enterprise offers different keys for different client platforms.
+message GoogleCloudIdentitytoolkitAdminV2RecaptchaKey {
+  // The reCAPTCHA Enterprise key resource name, e.g. "projects/{project}/keys/{key}"
+  optional string key = 1 [json_name="key"];
+  // The client's platform type.
+  optional string type = 2 [json_name="type"];
+}
+
+// The config for a reCAPTCHA managed rule. Models a single interval [start_score, end_score]. The start_score is implicit. It is either the closest smaller end_score (if one is available) or 0. Intervals in aggregate span [0, 1] without overlapping.
+message GoogleCloudIdentitytoolkitAdminV2RecaptchaManagedRule {
+  // The action taken if the reCAPTCHA score of a request is within the interval [start_score, end_score].
+  optional string action = 1 [json_name="action"];
+  // The end score (inclusive) of the score range for an action. Must be a value between 0.0 and 1.0, at 11 discrete values; e.g. 0, 0.1, 0.2, 0.3, ... 0.9, 1.0. A score of 0.0 indicates the riskiest request (likely a bot), whereas 1.0 indicates the safest request (likely a human). See https://cloud.google.com/recaptcha-enterprise/docs/interpret-assessment.
+  optional float end_score = 2 [json_name="endScore"];
+}
+
+// The config for a reCAPTCHA toll fraud assessment managed rule. Models a single interval [start_score, end_score]. The end_score is implicit. It is either the closest smaller end_score (if one is available) or 0. Intervals in aggregate span [0, 1] without overlapping.
+message GoogleCloudIdentitytoolkitAdminV2RecaptchaTollFraudManagedRule {
+  // The action taken if the reCAPTCHA score of a request is within the interval [start_score, end_score].
+  optional string action = 1 [json_name="action"];
+  // The start score (inclusive) for an action. Must be a value between 0.0 and 1.0, at 11 discrete values; e.g. 0, 0.1, 0.2, 0.3, ... 0.9, 1.0. A score of 0.0 indicates the safest request (likely legitimate), whereas 1.0 indicates the riskiest request (likely toll fraud). See https://cloud.google.com/recaptcha-enterprise/docs/sms-fraud-detection#create-assessment-sms.
+  optional float start_score = 2 [json_name="startScore"];
+}
+
+// Configuration for logging requests made to this project to Stackdriver Logging
+message GoogleCloudIdentitytoolkitAdminV2RequestLogging {
+  // Whether logging is enabled for this project or not.
+  optional bool enabled = 1 [json_name="enabled"];
+}
+
+// Options for email sending.
+message GoogleCloudIdentitytoolkitAdminV2SendEmail {
+  // action url in email template.
+  optional string callback_uri = 1 [json_name="callbackUri"];
+  // Email template for change email
+  optional GoogleCloudIdentitytoolkitAdminV2EmailTemplate change_email_template = 2 [json_name="changeEmailTemplate"];
+  // Information of custom domain DNS verification.
+  optional GoogleCloudIdentitytoolkitAdminV2DnsInfo dns_info = 3 [json_name="dnsInfo"];
+  // Reset password email template for legacy Firebase V1 app.
+  optional GoogleCloudIdentitytoolkitAdminV2EmailTemplate legacy_reset_password_template = 4 [json_name="legacyResetPasswordTemplate"];
+  // The method used for sending an email.
+  optional string method = 5 [json_name="method"];
+  // Email template for reset password
+  optional GoogleCloudIdentitytoolkitAdminV2EmailTemplate reset_password_template = 6 [json_name="resetPasswordTemplate"];
+  // Email template for reverting second factor addition emails
+  optional GoogleCloudIdentitytoolkitAdminV2EmailTemplate revert_second_factor_addition_template = 7 [json_name="revertSecondFactorAdditionTemplate"];
+  // Use a custom SMTP relay
+  optional GoogleCloudIdentitytoolkitAdminV2Smtp smtp = 8 [json_name="smtp"];
+  // Email template for verify email
+  optional GoogleCloudIdentitytoolkitAdminV2EmailTemplate verify_email_template = 9 [json_name="verifyEmailTemplate"];
+}
+
+// Options for SMS sending.
+message GoogleCloudIdentitytoolkitAdminV2SendSms {
+  // Output only. The template to use when sending an SMS.
+  optional GoogleCloudIdentitytoolkitAdminV2SmsTemplate sms_template = 1 [json_name="smsTemplate"];
+  // Whether to use the accept_language header for SMS.
+  optional bool use_device_locale = 2 [json_name="useDeviceLocale"];
+}
+
+// Configuration related to local sign in methods.
+message GoogleCloudIdentitytoolkitAdminV2SignInConfig {
+  // Whether to allow more than one account to have the same email.
+  optional bool allow_duplicate_emails = 1 [json_name="allowDuplicateEmails"];
+  // Configuration options related to authenticating an anonymous user.
+  optional GoogleCloudIdentitytoolkitAdminV2Anonymous anonymous = 2 [json_name="anonymous"];
+  // Configuration options related to authenticating a user by their email address.
+  optional GoogleCloudIdentitytoolkitAdminV2Email email = 3 [json_name="email"];
+  // Output only. Hash config information.
+  optional GoogleCloudIdentitytoolkitAdminV2HashConfig hash_config = 4 [json_name="hashConfig"];
+  // Configuration options related to authenticated a user by their phone number.
+  optional GoogleCloudIdentitytoolkitAdminV2PhoneNumber phone_number = 5 [json_name="phoneNumber"];
+}
+
+// Configures the regions where users are allowed to send verification SMS for the project or tenant. This is based on the calling code of the destination phone number.
+message GoogleCloudIdentitytoolkitAdminV2SmsRegionConfig {
+  // A policy of allowing SMS to every region by default and adding disallowed regions to a disallow list.
+  optional GoogleCloudIdentitytoolkitAdminV2AllowByDefault allow_by_default = 1 [json_name="allowByDefault"];
+  // A policy of only allowing regions by explicitly adding them to an allowlist.
+  optional GoogleCloudIdentitytoolkitAdminV2AllowlistOnly allowlist_only = 2 [json_name="allowlistOnly"];
+}
+
+// The template to use when sending an SMS.
+message GoogleCloudIdentitytoolkitAdminV2SmsTemplate {
+  // Output only. The SMS's content. Can contain the following placeholders which will be replaced with the appropriate values: %APP_NAME% - For Android or iOS apps, the app's display name. For web apps, the domain hosting the application. %LOGIN_CODE% - The OOB code being sent in the SMS.
+  optional string content = 1 [json_name="content"];
+}
+
+// Configuration for SMTP relay
+message GoogleCloudIdentitytoolkitAdminV2Smtp {
+  // SMTP relay host
+  optional string host = 1 [json_name="host"];
+  // SMTP relay password
+  optional string password = 2 [json_name="password"];
+  // SMTP relay port
+  optional int32 port = 3 [json_name="port"];
+  // SMTP security mode.
+  optional string security_mode = 4 [json_name="securityMode"];
+  // Sender email for the SMTP relay
+  optional string sender_email = 5 [json_name="senderEmail"];
+  // SMTP relay username
+  optional string username = 6 [json_name="username"];
+}
+
+// The SP's certificate data for IDP to verify the SAMLRequest generated by the SP.
+message GoogleCloudIdentitytoolkitAdminV2SpCertificate {
+  // Timestamp of the cert expiration instance.
+  optional .google.protobuf.Timestamp expires_at = 1 [json_name="expiresAt"];
+  // Self-signed public certificate.
+  optional string x509_certificate = 2 [json_name="x509Certificate"];
+}
+
+// The SAML SP (Service Provider) configuration when the project acts as the relying party to receive and accept an authentication assertion issued by a SAML identity provider.
+message GoogleCloudIdentitytoolkitAdminV2SpConfig {
+  // Callback URI where responses from IDP are handled.
+  optional string callback_uri = 1 [json_name="callbackUri"];
+  // Output only. Public certificates generated by the server to verify the signature in SAMLRequest in the SP-initiated flow.
+  repeated GoogleCloudIdentitytoolkitAdminV2SpCertificate sp_certificates = 2 [json_name="spCertificates"];
+  // Unique identifier for all SAML entities.
+  optional string sp_entity_id = 3 [json_name="spEntityId"];
+}
+
+// Temporary quota increase / decrease
+message GoogleCloudIdentitytoolkitAdminV2TemporaryQuota {
+  // Corresponds to the 'refill_token_count' field in QuotaServer config
+  optional int64 quota = 1 [json_name="quota"];
+  // How long this quota will be active for
+  optional .google.protobuf.Duration quota_duration = 2 [json_name="quotaDuration"];
+  // When this quota will take effect
+  optional .google.protobuf.Timestamp start_time = 3 [json_name="startTime"];
+}
+
+// A Tenant contains configuration for the tenant in a multi-tenant project.
+message GoogleCloudIdentitytoolkitAdminV2Tenant {
+  // Whether to allow email/password user authentication.
+  optional bool allow_password_signup = 1 [json_name="allowPasswordSignup"];
+  // Whether anonymous users will be auto-deleted after a period of 30 days.
+  optional bool autodelete_anonymous_users = 2 [json_name="autodeleteAnonymousUsers"];
+  // Options related to how clients making requests on behalf of a project should be configured.
+  optional GoogleCloudIdentitytoolkitAdminV2ClientPermissionConfig client = 3 [json_name="client"];
+  // Whether authentication is disabled for the tenant. If true, the users under the disabled tenant are not allowed to sign-in. Admins of the disabled tenant are not able to manage its users.
+  optional bool disable_auth = 4 [json_name="disableAuth"];
+  // Display name of the tenant.
+  optional string display_name = 5 [json_name="displayName"];
+  // Configuration for settings related to email privacy and public visibility.
+  optional GoogleCloudIdentitytoolkitAdminV2EmailPrivacyConfig email_privacy_config = 6 [json_name="emailPrivacyConfig"];
+  // Whether to enable anonymous user authentication.
+  optional bool enable_anonymous_user = 7 [json_name="enableAnonymousUser"];
+  // Whether to enable email link user authentication.
+  optional bool enable_email_link_signin = 8 [json_name="enableEmailLinkSignin"];
+  // Output only. Hash config information of a tenant for display on Pantheon. This can only be displayed on Pantheon to avoid the sensitive information to get accidentally leaked. Only returned in GetTenant response to restrict reading of this information. Requires firebaseauth.configs.getHashConfig permission on the agent project for returning this field.
+  optional GoogleCloudIdentitytoolkitAdminV2HashConfig hash_config = 9 [json_name="hashConfig"];
+  // Specify the settings that the tenant could inherit.
+  optional GoogleCloudIdentitytoolkitAdminV2Inheritance inheritance = 10 [json_name="inheritance"];
+  // The tenant-level configuration of MFA options.
+  optional GoogleCloudIdentitytoolkitAdminV2MultiFactorAuthConfig mfa_config = 11 [json_name="mfaConfig"];
+  // Optional. Deprecated. Never launched. Configuration for settings related to univeral links (iOS) and app links (Android).
+  optional GoogleCloudIdentitytoolkitAdminV2MobileLinksConfig mobile_links_config = 12 [json_name="mobileLinksConfig"];
+  // Configuration related to monitoring project activity.
+  optional GoogleCloudIdentitytoolkitAdminV2MonitoringConfig monitoring = 13 [json_name="monitoring"];
+  // Output only. Resource name of a tenant. For example: "projects/{project-id}/tenants/{tenant-id}"
+  optional string name = 14 [json_name="name"];
+  // The tenant-level password policy config
+  optional GoogleCloudIdentitytoolkitAdminV2PasswordPolicyConfig password_policy_config = 15 [json_name="passwordPolicyConfig"];
+  // The tenant-level reCAPTCHA config.
+  optional GoogleCloudIdentitytoolkitAdminV2RecaptchaConfig recaptcha_config = 16 [json_name="recaptchaConfig"];
+  // Configures which regions are enabled for SMS verification code sending.
+  optional GoogleCloudIdentitytoolkitAdminV2SmsRegionConfig sms_region_config = 17 [json_name="smsRegionConfig"];
+  // A map of pairs that can be used for MFA. The phone number should be in E.164 format (https://www.itu.int/rec/T-REC-E.164/) and a maximum of 10 pairs can be added (error will be thrown once exceeded).
+  map<string, string> test_phone_numbers = 18 [json_name="testPhoneNumbers"];
+}
+
+// TotpMFAProviderConfig represents the TOTP based MFA provider.
+message GoogleCloudIdentitytoolkitAdminV2TotpMfaProviderConfig {
+  // The allowed number of adjacent intervals that will be used for verification to avoid clock skew.
+  optional int32 adjacent_intervals = 1 [json_name="adjacentIntervals"];
+}
+
+// Synchronous Cloud Function with HTTP Trigger
+message GoogleCloudIdentitytoolkitAdminV2Trigger {
+  // HTTP URI trigger for the Cloud Function.
+  optional string function_uri = 1 [json_name="functionUri"];
+  // When the trigger was changed.
+  optional .google.protobuf.Timestamp update_time = 2 [json_name="updateTime"];
+}
+
+// The information required to auto-retrieve an SMS.
+message GoogleCloudIdentitytoolkitV2AutoRetrievalInfo {
+  // The Android app's signature hash for Google Play Service's SMS Retriever API.
+  optional string app_signature_hash = 1 [json_name="appSignatureHash"];
+}
+
+// Custom strength options to enforce on user passwords.
+message GoogleCloudIdentitytoolkitV2CustomStrengthOptions {
+  // The password must contain a lower case character.
+  optional bool contains_lowercase_character = 1 [json_name="containsLowercaseCharacter"];
+  // The password must contain a non alpha numeric character.
+  optional bool contains_non_alphanumeric_character = 2 [json_name="containsNonAlphanumericCharacter"];
+  // The password must contain a number.
+  optional bool contains_numeric_character = 3 [json_name="containsNumericCharacter"];
+  // The password must contain an upper case character.
+  optional bool contains_uppercase_character = 4 [json_name="containsUppercaseCharacter"];
+  // Maximum password length. No default max length
+  optional int32 max_password_length = 5 [json_name="maxPasswordLength"];
+  // Minimum password length. Range from 6 to 30
+  optional int32 min_password_length = 6 [json_name="minPasswordLength"];
+}
+
+// Finishes enrolling a second factor for the user.
+message GoogleCloudIdentitytoolkitV2FinalizeMfaEnrollmentRequest {
+  // Display name which is entered by users to distinguish between different second factors with same type or different type.
+  optional string display_name = 1 [json_name="displayName"];
+  // Required. ID token.
+  optional string id_token = 2 [json_name="idToken"];
+  // Verification info to authorize sending an SMS for phone verification.
+  optional GoogleCloudIdentitytoolkitV2FinalizeMfaPhoneRequestInfo phone_verification_info = 3 [json_name="phoneVerificationInfo"];
+  // The ID of the Identity Platform tenant that the user enrolling MFA belongs to. If not set, the user belongs to the default Identity Platform project.
+  optional string tenant_id = 4 [json_name="tenantId"];
+  // Verification information for TOTP.
+  optional GoogleCloudIdentitytoolkitV2FinalizeMfaTotpEnrollmentRequestInfo totp_verification_info = 5 [json_name="totpVerificationInfo"];
+}
+
+// FinalizeMfaEnrollment response.
+message GoogleCloudIdentitytoolkitV2FinalizeMfaEnrollmentResponse {
+  // ID token updated to reflect MFA enrollment.
+  optional string id_token = 1 [json_name="idToken"];
+  // Auxiliary auth info specific to phone auth.
+  optional GoogleCloudIdentitytoolkitV2FinalizeMfaPhoneResponseInfo phone_auth_info = 2 [json_name="phoneAuthInfo"];
+  // Refresh token updated to reflect MFA enrollment.
+  optional string refresh_token = 3 [json_name="refreshToken"];
+  // Auxiliary auth info specific to TOTP auth.
+  optional GoogleCloudIdentitytoolkitV2FinalizeMfaTotpEnrollmentResponseInfo totp_auth_info = 4 [json_name="totpAuthInfo"];
+}
+
+// Phone Verification info for a FinalizeMfa request.
+message GoogleCloudIdentitytoolkitV2FinalizeMfaPhoneRequestInfo {
+  // Android only. Uses for "instant" phone number verification though GmsCore.
+  optional string android_verification_proof = 1 [json_name="androidVerificationProof"];
+  // User-entered verification code.
+  optional string code = 2 [json_name="code"];
+  // Required if Android verification proof is presented.
+  optional string phone_number = 3 [json_name="phoneNumber"];
+  // An opaque string that represents the enrollment session.
+  optional string session_info = 4 [json_name="sessionInfo"];
+}
+
+// Phone Verification info for a FinalizeMfa response.
+message GoogleCloudIdentitytoolkitV2FinalizeMfaPhoneResponseInfo {
+  // Android only. Long-lived replacement for valid code tied to android device.
+  optional string android_verification_proof = 1 [json_name="androidVerificationProof"];
+  // Android only. Expiration time of verification proof in seconds.
+  optional .google.protobuf.Timestamp android_verification_proof_expire_time = 2 [json_name="androidVerificationProofExpireTime"];
+  // For Android verification proof.
+  optional string phone_number = 3 [json_name="phoneNumber"];
+}
+
+// Finalizes sign-in by verifying MFA challenge.
+message GoogleCloudIdentitytoolkitV2FinalizeMfaSignInRequest {
+  // The MFA enrollment ID from the user's list of current MFA enrollments.
+  optional string mfa_enrollment_id = 1 [json_name="mfaEnrollmentId"];
+  // Required. Pending credential from first factor sign-in.
+  optional string mfa_pending_credential = 2 [json_name="mfaPendingCredential"];
+  // Proof of completion of the SMS based MFA challenge.
+  optional GoogleCloudIdentitytoolkitV2FinalizeMfaPhoneRequestInfo phone_verification_info = 3 [json_name="phoneVerificationInfo"];
+  // The ID of the Identity Platform tenant the user is signing in to. If not set, the user will sign in to the default Identity Platform project.
+  optional string tenant_id = 4 [json_name="tenantId"];
+  // Proof of completion of the TOTP based MFA challenge.
+  optional GoogleCloudIdentitytoolkitV2MfaTotpSignInRequestInfo totp_verification_info = 5 [json_name="totpVerificationInfo"];
+}
+
+// FinalizeMfaSignIn response.
+message GoogleCloudIdentitytoolkitV2FinalizeMfaSignInResponse {
+  // ID token for the authenticated user.
+  optional string id_token = 1 [json_name="idToken"];
+  // Extra phone auth info, including android verification proof.
+  optional GoogleCloudIdentitytoolkitV2FinalizeMfaPhoneResponseInfo phone_auth_info = 2 [json_name="phoneAuthInfo"];
+  // Refresh token for the authenticated user.
+  optional string refresh_token = 3 [json_name="refreshToken"];
+}
+
+// Mfa request info specific to TOTP auth for FinalizeMfa.
+message GoogleCloudIdentitytoolkitV2FinalizeMfaTotpEnrollmentRequestInfo {
+  // An opaque string that represents the enrollment session.
+  optional string session_info = 1 [json_name="sessionInfo"];
+  // User-entered verification code.
+  optional string verification_code = 2 [json_name="verificationCode"];
+}
+
+// Mfa response info specific to TOTP auth for FinalizeMfa.
+message GoogleCloudIdentitytoolkitV2FinalizeMfaTotpEnrollmentResponseInfo {
+}
+
+// TOTP verification info for FinalizeMfaSignInRequest.
+message GoogleCloudIdentitytoolkitV2MfaTotpSignInRequestInfo {
+  // User-entered verification code.
+  optional string verification_code = 1 [json_name="verificationCode"];
+}
+
+// Configuration for password policy.
+message GoogleCloudIdentitytoolkitV2PasswordPolicy {
+  // Output only. Allowed characters which satisfy the non_alphanumeric requirement.
+  repeated string allowed_non_alphanumeric_characters = 1 [json_name="allowedNonAlphanumericCharacters"];
+  // The custom strength options enforced by the password policy.
+  optional GoogleCloudIdentitytoolkitV2CustomStrengthOptions custom_strength_options = 2 [json_name="customStrengthOptions"];
+  // Output only. Which enforcement mode to use for the password policy.
+  optional string enforcement_state = 3 [json_name="enforcementState"];
+  // Users must have a password compliant with the password policy to sign-in.
+  optional bool force_upgrade_on_signin = 4 [json_name="forceUpgradeOnSignin"];
+  // Output only. schema version number for the password policy
+  optional int32 schema_version = 5 [json_name="schemaVersion"];
+}
+
+// Configuration for reCAPTCHA
+message GoogleCloudIdentitytoolkitV2RecaptchaConfig {
+  // The reCAPTCHA enforcement state for the providers that GCIP supports reCAPTCHA protection.
+  repeated GoogleCloudIdentitytoolkitV2RecaptchaEnforcementState recaptcha_enforcement_state = 1 [json_name="recaptchaEnforcementState"];
+  // The reCAPTCHA Enterprise key resource name, e.g. "projects/{project}/keys/{key}". This will only be returned when the reCAPTCHA enforcement state is AUDIT or ENFORCE on at least one of the reCAPTCHA providers.
+  optional string recaptcha_key = 2 [json_name="recaptchaKey"];
+  // Whether to use the rCE bot score for reCAPTCHA phone provider.
+  optional bool use_sms_bot_score = 3 [json_name="useSmsBotScore"];
+  // Whether to use the rCE sms toll fraud protection risk score for reCAPTCHA phone provider.
+  optional bool use_sms_toll_fraud_protection = 4 [json_name="useSmsTollFraudProtection"];
+}
+
+// Enforcement states for reCAPTCHA protection.
+message GoogleCloudIdentitytoolkitV2RecaptchaEnforcementState {
+  // The reCAPTCHA enforcement state for the provider.
+  optional string enforcement_state = 1 [json_name="enforcementState"];
+  // The provider that has reCAPTCHA protection.
+  optional string provider = 2 [json_name="provider"];
+}
+
+// Request message for RevokeToken.
+message GoogleCloudIdentitytoolkitV2RevokeTokenRequest {
+  // Required. A valid Identity Platform ID token to link the account. If there was a successful token revocation request on the account and no tokens are generated after the revocation, the duplicate requests will be ignored and returned immediately.
+  optional string id_token = 1 [json_name="idToken"];
+  // Required. The idp provider for the token. Currently only supports Apple Idp. The format should be "apple.com".
+  optional string provider_id = 2 [json_name="providerId"];
+  // The redirect URI provided in the initial authorization request made by the client to the IDP. The URI must use the HTTPS protocol, include a domain name, and can't contain an IP address or localhost. Required if token_type is CODE.
+  optional string redirect_uri = 3 [json_name="redirectUri"];
+  // The ID of the Identity Platform tenant the user is signing in to. If not set, the user will sign in to the default Identity Platform project.
+  optional string tenant_id = 4 [json_name="tenantId"];
+  // Required. The token to be revoked. If an authorization_code is passed in, the API will first exchange the code for access token and then revoke the token exchanged.
+  optional string token = 5 [json_name="token"];
+  // Required. The type of the token to be revoked.
+  optional string token_type = 6 [json_name="tokenType"];
+}
+
+// Response message for RevokeToken. Empty for now.
+message GoogleCloudIdentitytoolkitV2RevokeTokenResponse {
+}
+
+// Sends MFA enrollment verification SMS for a user.
+message GoogleCloudIdentitytoolkitV2StartMfaEnrollmentRequest {
+  // Required. User's ID token.
+  optional string id_token = 1 [json_name="idToken"];
+  // Verification info to authorize sending an SMS for phone verification.
+  optional GoogleCloudIdentitytoolkitV2StartMfaPhoneRequestInfo phone_enrollment_info = 2 [json_name="phoneEnrollmentInfo"];
+  // The ID of the Identity Platform tenant that the user enrolling MFA belongs to. If not set, the user belongs to the default Identity Platform project.
+  optional string tenant_id = 3 [json_name="tenantId"];
+  // Sign-in info specific to TOTP auth.
+  optional GoogleCloudIdentitytoolkitV2StartMfaTotpEnrollmentRequestInfo totp_enrollment_info = 4 [json_name="totpEnrollmentInfo"];
+}
+
+// StartMfaEnrollment response.
+message GoogleCloudIdentitytoolkitV2StartMfaEnrollmentResponse {
+  // Verification info to authorize sending an SMS for phone verification.
+  optional GoogleCloudIdentitytoolkitV2StartMfaPhoneResponseInfo phone_session_info = 1 [json_name="phoneSessionInfo"];
+  // Enrollment response info specific to TOTP auth.
+  optional GoogleCloudIdentitytoolkitV2StartMfaTotpEnrollmentResponseInfo totp_session_info = 2 [json_name="totpSessionInfo"];
+}
+
+// App Verification info for a StartMfa request.
+message GoogleCloudIdentitytoolkitV2StartMfaPhoneRequestInfo {
+  // Android only. Used by Google Play Services to identify the app for auto-retrieval.
+  optional GoogleCloudIdentitytoolkitV2AutoRetrievalInfo auto_retrieval_info = 1 [json_name="autoRetrievalInfo"];
+  // The reCAPTCHA Enterprise token provided by the reCAPTCHA client-side integration. Required when reCAPTCHA enterprise is enabled.
+  optional string captcha_response = 2 [json_name="captchaResponse"];
+  // The client type, web, android or ios. Required when reCAPTCHA Enterprise is enabled.
+  optional string client_type = 3 [json_name="clientType"];
+  // iOS only. Receipt of successful app token validation with APNS.
+  optional string ios_receipt = 4 [json_name="iosReceipt"];
+  // iOS only. Secret delivered to iOS app via APNS.
+  optional string ios_secret = 5 [json_name="iosSecret"];
+  // Required for enrollment. Phone number to be enrolled as MFA.
+  optional string phone_number = 6 [json_name="phoneNumber"];
+  // Android only. Used to assert application identity in place of a recaptcha token (or safety net token). A Play Integrity Token can be generated via the [PlayIntegrity API] (https://developer.android.com/google/play/integrity) with applying SHA256 to the `phone_number` field as the nonce.
+  optional string play_integrity_token = 7 [json_name="playIntegrityToken"];
+  // Web only. Recaptcha solution.
+  optional string recaptcha_token = 8 [json_name="recaptchaToken"];
+  // The reCAPTCHA version of the reCAPTCHA token in the captcha_response. Required when reCAPTCHA Enterprise is enabled.
+  optional string recaptcha_version = 9 [json_name="recaptchaVersion"];
+  // Android only. Used to assert application identity in place of a recaptcha token. A SafetyNet Token can be generated via the [SafetyNet Android Attestation API](https://developer.android.com/training/safetynet/attestation.html), with the Base64 encoding of the `phone_number` field as the nonce.
+  optional string safety_net_token = 10 [json_name="safetyNetToken"];
+}
+
+// Phone Verification info for a StartMfa response.
+message GoogleCloudIdentitytoolkitV2StartMfaPhoneResponseInfo {
+  // An opaque string that represents the enrollment session.
+  optional string session_info = 1 [json_name="sessionInfo"];
+}
+
+// Starts multi-factor sign-in by sending the multi-factor auth challenge.
+message GoogleCloudIdentitytoolkitV2StartMfaSignInRequest {
+  // Required. MFA enrollment id from the user's list of current MFA enrollments.
+  optional string mfa_enrollment_id = 1 [json_name="mfaEnrollmentId"];
+  // Required. Pending credential from first factor sign-in.
+  optional string mfa_pending_credential = 2 [json_name="mfaPendingCredential"];
+  // Verification info to authorize sending an SMS for phone verification.
+  optional GoogleCloudIdentitytoolkitV2StartMfaPhoneRequestInfo phone_sign_in_info = 3 [json_name="phoneSignInInfo"];
+  // The ID of the Identity Platform tenant the user is signing in to. If not set, the user will sign in to the default Identity Platform project.
+  optional string tenant_id = 4 [json_name="tenantId"];
+}
+
+// StartMfaSignIn response.
+message GoogleCloudIdentitytoolkitV2StartMfaSignInResponse {
+  // MultiFactor sign-in session information specific to SMS-type second factors. Along with the one-time code retrieved from the sent SMS, the contents of this session information should be passed to FinalizeMfaSignIn to complete the sign in.
+  optional GoogleCloudIdentitytoolkitV2StartMfaPhoneResponseInfo phone_response_info = 1 [json_name="phoneResponseInfo"];
+}
+
+// Mfa request info specific to TOTP auth for StartMfa.
+message GoogleCloudIdentitytoolkitV2StartMfaTotpEnrollmentRequestInfo {
+}
+
+// Mfa response info specific to TOTP auth for StartMfa.
+message GoogleCloudIdentitytoolkitV2StartMfaTotpEnrollmentResponseInfo {
+  // The time by which the enrollment must finish.
+  optional .google.protobuf.Timestamp finalize_enrollment_time = 1 [json_name="finalizeEnrollmentTime"];
+  // The hashing algorithm used to generate the verification code.
+  optional string hashing_algorithm = 2 [json_name="hashingAlgorithm"];
+  // Duration in seconds at which the verification code will change.
+  optional int32 period_sec = 3 [json_name="periodSec"];
+  // An encoded string that represents the enrollment session.
+  optional string session_info = 4 [json_name="sessionInfo"];
+  // A base 32 encoded string that represents the shared TOTP secret. The base 32 encoding is the one specified by [RFC4648#section-6](https://datatracker.ietf.org/doc/html/rfc4648#section-6). (This is the same as the base 32 encoding from [RFC3548#section-5](https://datatracker.ietf.org/doc/html/rfc3548#section-5).)
+  optional string shared_secret_key = 5 [json_name="sharedSecretKey"];
+  // The length of the verification code that needs to be generated.
+  optional int32 verification_code_length = 6 [json_name="verificationCodeLength"];
+}
+
+// Withdraws MFA.
+message GoogleCloudIdentitytoolkitV2WithdrawMfaRequest {
+  // Required. User's ID token.
+  optional string id_token = 1 [json_name="idToken"];
+  // Required. MFA enrollment id from a current MFA enrollment.
+  optional string mfa_enrollment_id = 2 [json_name="mfaEnrollmentId"];
+  // The ID of the Identity Platform tenant that the user unenrolling MFA belongs to. If not set, the user belongs to the default Identity Platform project.
+  optional string tenant_id = 3 [json_name="tenantId"];
+}
+
+// Withdraws MultiFactorAuth response.
+message GoogleCloudIdentitytoolkitV2WithdrawMfaResponse {
+  // ID token updated to reflect removal of the second factor.
+  optional string id_token = 1 [json_name="idToken"];
+  // Refresh token updated to reflect removal of the second factor.
+  optional string refresh_token = 2 [json_name="refreshToken"];
+}
+
+// Specifies the audit configuration for a service. The configuration determines which permission types are logged, and what identities, if any, are exempted from logging. An AuditConfig must have one or more AuditLogConfigs. If there are AuditConfigs for both `allServices` and a specific service, the union of the two AuditConfigs is used for that service: the log_types specified in each AuditConfig are enabled, and the exempted_members in each AuditLogConfig are exempted. Example Policy with multiple AuditConfigs: { "audit_configs": [ { "service": "allServices", "audit_log_configs": [ { "log_type": "DATA_READ", "exempted_members": [ "user:jose@example.com" ] }, { "log_type": "DATA_WRITE" }, { "log_type": "ADMIN_READ" } ] }, { "service": "sampleservice.googleapis.com", "audit_log_configs": [ { "log_type": "DATA_READ" }, { "log_type": "DATA_WRITE", "exempted_members": [ "user:aliya@example.com" ] } ] } ] } For sampleservice, this policy enables DATA_READ, DATA_WRITE and ADMIN_READ logging. It also exempts `jose@example.com` from DATA_READ logging, and `aliya@example.com` from DATA_WRITE logging.
+message GoogleIamV1AuditConfig {
+  // The configuration for logging of each type of permission.
+  repeated GoogleIamV1AuditLogConfig audit_log_configs = 1 [json_name="auditLogConfigs"];
+  // Specifies a service that will be enabled for audit logging. For example, `storage.googleapis.com`, `cloudsql.googleapis.com`. `allServices` is a special value that covers all services.
+  optional string service = 2 [json_name="service"];
+}
+
+// Provides the configuration for logging a type of permissions. Example: { "audit_log_configs": [ { "log_type": "DATA_READ", "exempted_members": [ "user:jose@example.com" ] }, { "log_type": "DATA_WRITE" } ] } This enables 'DATA_READ' and 'DATA_WRITE' logging, while exempting jose@example.com from DATA_READ logging.
+message GoogleIamV1AuditLogConfig {
+  // Specifies the identities that do not cause logging for this type of permission. Follows the same format of Binding.members.
+  repeated string exempted_members = 1 [json_name="exemptedMembers"];
+  // The log type that this config enables.
+  optional string log_type = 2 [json_name="logType"];
+}
+
+// Associates `members`, or principals, with a `role`.
+message GoogleIamV1Binding {
+  // The condition that is associated with this binding. If the condition evaluates to `true`, then this binding applies to the current request. If the condition evaluates to `false`, then this binding does not apply to the current request. However, a different role binding might grant the same role to one or more of the principals in this binding. To learn which resources support conditions in their IAM policies, see the [IAM documentation](https://cloud.google.com/iam/help/conditions/resource-policies).
+  optional GoogleTypeExpr condition = 1 [json_name="condition"];
+  // Specifies the principals requesting access for a Google Cloud resource. `members` can have the following values: * `allUsers`: A special identifier that represents anyone who is on the internet; with or without a Google account. * `allAuthenticatedUsers`: A special identifier that represents anyone who is authenticated with a Google account or a service account. Does not include identities that come from external identity providers (IdPs) through identity federation. * `user:{emailid}`: An email address that represents a specific Google account. For example, `alice@example.com` . * `serviceAccount:{emailid}`: An email address that represents a Google service account. For example, `my-other-app@appspot.gserviceaccount.com`. * `serviceAccount:{projectid}.svc.id.goog[{namespace}/{kubernetes-sa}]`: An identifier for a [Kubernetes service account](https://cloud.google.com/kubernetes-engine/docs/how-to/kubernetes-service-accounts). For example, `my-project.svc.id.goog[my-namespace/my-kubernetes-sa]`. * `group:{emailid}`: An email address that represents a Google group. For example, `admins@example.com`. * `domain:{domain}`: The G Suite domain (primary) that represents all the users of that domain. For example, `google.com` or `example.com`. * `principal://iam.googleapis.com/locations/global/workforcePools/{pool_id}/subject/{subject_attribute_value}`: A single identity in a workforce identity pool. * `principalSet://iam.googleapis.com/locations/global/workforcePools/{pool_id}/group/{group_id}`: All workforce identities in a group. * `principalSet://iam.googleapis.com/locations/global/workforcePools/{pool_id}/attribute.{attribute_name}/{attribute_value}`: All workforce identities with a specific attribute value. * `principalSet://iam.googleapis.com/locations/global/workforcePools/{pool_id}/*`: All identities in a workforce identity pool. * `principal://iam.googleapis.com/projects/{project_number}/locations/global/workloadIdentityPools/{pool_id}/subject/{subject_attribute_value}`: A single identity in a workload identity pool. * `principalSet://iam.googleapis.com/projects/{project_number}/locations/global/workloadIdentityPools/{pool_id}/group/{group_id}`: A workload identity pool group. * `principalSet://iam.googleapis.com/projects/{project_number}/locations/global/workloadIdentityPools/{pool_id}/attribute.{attribute_name}/{attribute_value}`: All identities in a workload identity pool with a certain attribute. * `principalSet://iam.googleapis.com/projects/{project_number}/locations/global/workloadIdentityPools/{pool_id}/*`: All identities in a workload identity pool. * `deleted:user:{emailid}?uid={uniqueid}`: An email address (plus unique identifier) representing a user that has been recently deleted. For example, `alice@example.com?uid=123456789012345678901`. If the user is recovered, this value reverts to `user:{emailid}` and the recovered user retains the role in the binding. * `deleted:serviceAccount:{emailid}?uid={uniqueid}`: An email address (plus unique identifier) representing a service account that has been recently deleted. For example, `my-other-app@appspot.gserviceaccount.com?uid=123456789012345678901`. If the service account is undeleted, this value reverts to `serviceAccount:{emailid}` and the undeleted service account retains the role in the binding. * `deleted:group:{emailid}?uid={uniqueid}`: An email address (plus unique identifier) representing a Google group that has been recently deleted. For example, `admins@example.com?uid=123456789012345678901`. If the group is recovered, this value reverts to `group:{emailid}` and the recovered group retains the role in the binding. * `deleted:principal://iam.googleapis.com/locations/global/workforcePools/{pool_id}/subject/{subject_attribute_value}`: Deleted single identity in a workforce identity pool. For example, `deleted:principal://iam.googleapis.com/locations/global/workforcePools/my-pool-id/subject/my-subject-attribute-value`.
+  repeated string members = 2 [json_name="members"];
+  // Role that is assigned to the list of `members`, or principals. For example, `roles/viewer`, `roles/editor`, or `roles/owner`. For an overview of the IAM roles and permissions, see the [IAM documentation](https://cloud.google.com/iam/docs/roles-overview). For a list of the available pre-defined roles, see [here](https://cloud.google.com/iam/docs/understanding-roles).
+  optional string role = 3 [json_name="role"];
+}
+
+// Request message for `GetIamPolicy` method.
+message GoogleIamV1GetIamPolicyRequest {
+  // OPTIONAL: A `GetPolicyOptions` object for specifying options to `GetIamPolicy`.
+  optional GoogleIamV1GetPolicyOptions options = 1 [json_name="options"];
+}
+
+// Encapsulates settings provided to GetIamPolicy.
+message GoogleIamV1GetPolicyOptions {
+  // Optional. The maximum policy version that will be used to format the policy. Valid values are 0, 1, and 3. Requests specifying an invalid value will be rejected. Requests for policies with any conditional role bindings must specify version 3. Policies with no conditional role bindings may specify any valid value or leave the field unset. The policy in the response might use the policy version that you specified, or it might use a lower policy version. For example, if you specify version 3, but the policy has no conditional role bindings, the response uses version 1. To learn which resources support conditions in their IAM policies, see the [IAM documentation](https://cloud.google.com/iam/help/conditions/resource-policies).
+  optional int32 requested_policy_version = 1 [json_name="requestedPolicyVersion"];
+}
+
+// An Identity and Access Management (IAM) policy, which specifies access controls for Google Cloud resources. A `Policy` is a collection of `bindings`. A `binding` binds one or more `members`, or principals, to a single `role`. Principals can be user accounts, service accounts, Google groups, and domains (such as G Suite). A `role` is a named list of permissions; each `role` can be an IAM predefined role or a user-created custom role. For some types of Google Cloud resources, a `binding` can also specify a `condition`, which is a logical expression that allows access to a resource only if the expression evaluates to `true`. A condition can add constraints based on attributes of the request, the resource, or both. To learn which resources support conditions in their IAM policies, see the [IAM documentation](https://cloud.google.com/iam/help/conditions/resource-policies). **JSON example:** ``` { "bindings": [ { "role": "roles/resourcemanager.organizationAdmin", "members": [ "user:mike@example.com", "group:admins@example.com", "domain:google.com", "serviceAccount:my-project-id@appspot.gserviceaccount.com" ] }, { "role": "roles/resourcemanager.organizationViewer", "members": [ "user:eve@example.com" ], "condition": { "title": "expirable access", "description": "Does not grant access after Sep 2020", "expression": "request.time < timestamp('2020-10-01T00:00:00.000Z')", } } ], "etag": "BwWWja0YfJA=", "version": 3 } ``` **YAML example:** ``` bindings: - members: - user:mike@example.com - group:admins@example.com - domain:google.com - serviceAccount:my-project-id@appspot.gserviceaccount.com role: roles/resourcemanager.organizationAdmin - members: - user:eve@example.com role: roles/resourcemanager.organizationViewer condition: title: expirable access description: Does not grant access after Sep 2020 expression: request.time < timestamp('2020-10-01T00:00:00.000Z') etag: BwWWja0YfJA= version: 3 ``` For a description of IAM and its features, see the [IAM documentation](https://cloud.google.com/iam/docs/).
+message GoogleIamV1Policy {
+  // Specifies cloud audit logging configuration for this policy.
+  repeated GoogleIamV1AuditConfig audit_configs = 1 [json_name="auditConfigs"];
+  // Associates a list of `members`, or principals, with a `role`. Optionally, may specify a `condition` that determines how and when the `bindings` are applied. Each of the `bindings` must contain at least one principal. The `bindings` in a `Policy` can refer to up to 1,500 principals; up to 250 of these principals can be Google groups. Each occurrence of a principal counts towards these limits. For example, if the `bindings` grant 50 different roles to `user:alice@example.com`, and not to any other principal, then you can add another 1,450 principals to the `bindings` in the `Policy`.
+  repeated GoogleIamV1Binding bindings = 2 [json_name="bindings"];
+  // `etag` is used for optimistic concurrency control as a way to help prevent simultaneous updates of a policy from overwriting each other. It is strongly suggested that systems make use of the `etag` in the read-modify-write cycle to perform policy updates in order to avoid race conditions: An `etag` is returned in the response to `getIamPolicy`, and systems are expected to put that etag in the request to `setIamPolicy` to ensure that their change will be applied to the same version of the policy. **Important:** If you use IAM Conditions, you must include the `etag` field whenever you call `setIamPolicy`. If you omit this field, then IAM allows you to overwrite a version `3` policy with a version `1` policy, and all of the conditions in the version `3` policy are lost.
+  optional bytes etag = 3 [json_name="etag"];
+  // Specifies the format of the policy. Valid values are `0`, `1`, and `3`. Requests that specify an invalid value are rejected. Any operation that affects conditional role bindings must specify version `3`. This requirement applies to the following operations: * Getting a policy that includes a conditional role binding * Adding a conditional role binding to a policy * Changing a conditional role binding in a policy * Removing any role binding, with or without a condition, from a policy that includes conditions **Important:** If you use IAM Conditions, you must include the `etag` field whenever you call `setIamPolicy`. If you omit this field, then IAM allows you to overwrite a version `3` policy with a version `1` policy, and all of the conditions in the version `3` policy are lost. If a policy does not include any conditions, operations on that policy may specify any valid version or leave the field unset. To learn which resources support conditions in their IAM policies, see the [IAM documentation](https://cloud.google.com/iam/help/conditions/resource-policies).
+  optional int32 version = 4 [json_name="version"];
+}
+
+// Request message for `SetIamPolicy` method.
+message GoogleIamV1SetIamPolicyRequest {
+  // REQUIRED: The complete policy to be applied to the `resource`. The size of the policy is limited to a few 10s of KB. An empty policy is a valid policy but certain Google Cloud services (such as Projects) might reject them.
+  optional GoogleIamV1Policy policy = 1 [json_name="policy"];
+  // OPTIONAL: A FieldMask specifying which fields of the policy to modify. Only the fields in the mask will be modified. If no mask is provided, the following default mask is used: `paths: "bindings, etag"`
+  optional string update_mask = 2 [json_name="updateMask"];
+}
+
+// Request message for `TestIamPermissions` method.
+message GoogleIamV1TestIamPermissionsRequest {
+  // The set of permissions to check for the `resource`. Permissions with wildcards (such as `*` or `storage.*`) are not allowed. For more information see [IAM Overview](https://cloud.google.com/iam/docs/overview#permissions).
+  repeated string permissions = 1 [json_name="permissions"];
+}
+
+// Response message for `TestIamPermissions` method.
+message GoogleIamV1TestIamPermissionsResponse {
+  // A subset of `TestPermissionsRequest.permissions` that the caller is allowed.
+  repeated string permissions = 1 [json_name="permissions"];
+}
+
+// A generic empty message that you can re-use to avoid defining duplicated empty messages in your APIs. A typical example is to use it as the request or the response type of an API method. For instance: service Foo { rpc Bar(google.protobuf.Empty) returns (google.protobuf.Empty); }
+message GoogleProtobufEmpty {
+}
+
+// Represents a textual expression in the Common Expression Language (CEL) syntax. CEL is a C-like expression language. The syntax and semantics of CEL are documented at https://github.com/google/cel-spec. Example (Comparison): title: "Summary size limit" description: "Determines if a summary is less than 100 chars" expression: "document.summary.size() < 100" Example (Equality): title: "Requestor is owner" description: "Determines if requestor is the document owner" expression: "document.owner == request.auth.claims.email" Example (Logic): title: "Public documents" description: "Determine whether the document should be publicly visible" expression: "document.type != 'private' && document.type != 'internal'" Example (Data Manipulation): title: "Notification string" description: "Create a notification string with a timestamp." expression: "'New message received at ' + string(document.create_time)" The exact variables and functions that may be referenced within an expression are determined by the service that evaluates it. See the service documentation for additional information.
+message GoogleTypeExpr {
+  // Optional. Description of the expression. This is a longer text which describes the expression, e.g. when hovered over it in a UI.
+  optional string description = 1 [json_name="description"];
+  // Textual representation of an expression in Common Expression Language syntax.
+  optional string expression = 2 [json_name="expression"];
+  // Optional. String indicating the location of the expression for error reporting, e.g. a file name and a position in the file.
+  optional string location = 3 [json_name="location"];
+  // Optional. Title for the expression, i.e. a short string describing its purpose. This can be used e.g. in UIs which allow to enter the expression.
+  optional string title = 4 [json_name="title"];
+}
+
+message RevokeTokenAccountRequest {
+  optional GoogleCloudIdentitytoolkitV2RevokeTokenRequest account = 1;
+}
+
+message FinalizeAccountsMfaEnrollmentRequest {
+  optional GoogleCloudIdentitytoolkitV2FinalizeMfaEnrollmentRequest accounts_mfa_enrollment = 1;
+}
+
+message StartAccountsMfaEnrollmentRequest {
+  optional GoogleCloudIdentitytoolkitV2StartMfaEnrollmentRequest accounts_mfa_enrollment = 1;
+}
+
+message WithdrawAccountsMfaEnrollmentRequest {
+  optional GoogleCloudIdentitytoolkitV2WithdrawMfaRequest accounts_mfa_enrollment = 1;
+}
+
+message FinalizeAccountsMfaSignInRequest {
+  optional GoogleCloudIdentitytoolkitV2FinalizeMfaSignInRequest accounts_mfa_sign_in = 1;
+}
+
+message StartAccountsMfaSignInRequest {
+  optional GoogleCloudIdentitytoolkitV2StartMfaSignInRequest accounts_mfa_sign_in = 1;
+}
+
+message ListDefaultSupportedIdpsRequest {
+  optional int32 page_size = 1;
+  optional string page_token = 2;
+}
+
+message GetConfigProjectRequest {
+  optional string name = 1;
+}
+
+message UpdateConfigProjectRequest {
+  optional string name = 1;
+  optional string update_mask = 2;
+  optional GoogleCloudIdentitytoolkitAdminV2Config project = 3;
+}
+
+message CreateProjectsDefaultSupportedIdpConfigRequest {
+  optional string idp_id = 1;
+  optional string parent = 2;
+  optional GoogleCloudIdentitytoolkitAdminV2DefaultSupportedIdpConfig projects_default_supported_idp_config = 3;
+}
+
+message DeleteProjectsDefaultSupportedIdpConfigRequest {
+  optional string name = 1;
+}
+
+message GetProjectsDefaultSupportedIdpConfigRequest {
+  optional string name = 1;
+}
+
+message ListProjectsDefaultSupportedIdpConfigsRequest {
+  optional int32 page_size = 1;
+  optional string page_token = 2;
+  optional string parent = 3;
+}
+
+message PatchProjectsDefaultSupportedIdpConfigRequest {
+  optional string name = 1;
+  optional string update_mask = 2;
+  optional GoogleCloudIdentitytoolkitAdminV2DefaultSupportedIdpConfig projects_default_supported_idp_config = 3;
+}
+
+message InitializeAuthProjectsIdentityPlatformRequest {
+  optional string project = 1;
+  optional GoogleCloudIdentitytoolkitAdminV2InitializeIdentityPlatformRequest projects_identity_platform = 2;
+}
+
+message CreateProjectsInboundSamlConfigRequest {
+  optional string inbound_saml_config_id = 1;
+  optional string parent = 2;
+  optional GoogleCloudIdentitytoolkitAdminV2InboundSamlConfig projects_inbound_saml_config = 3;
+}
+
+message DeleteProjectsInboundSamlConfigRequest {
+  optional string name = 1;
+}
+
+message GetProjectsInboundSamlConfigRequest {
+  optional string name = 1;
+}
+
+message ListProjectsInboundSamlConfigsRequest {
+  optional int32 page_size = 1;
+  optional string page_token = 2;
+  optional string parent = 3;
+}
+
+message PatchProjectsInboundSamlConfigRequest {
+  optional string name = 1;
+  optional string update_mask = 2;
+  optional GoogleCloudIdentitytoolkitAdminV2InboundSamlConfig projects_inbound_saml_config = 3;
+}
+
+message CreateProjectsOauthIdpConfigRequest {
+  optional string oauth_idp_config_id = 1;
+  optional string parent = 2;
+  optional GoogleCloudIdentitytoolkitAdminV2OAuthIdpConfig projects_oauth_idp_config = 3;
+}
+
+message DeleteProjectsOauthIdpConfigRequest {
+  optional string name = 1;
+}
+
+message GetProjectsOauthIdpConfigRequest {
+  optional string name = 1;
+}
+
+message ListProjectsOauthIdpConfigsRequest {
+  optional int32 page_size = 1;
+  optional string page_token = 2;
+  optional string parent = 3;
+}
+
+message PatchProjectsOauthIdpConfigRequest {
+  optional string name = 1;
+  optional string update_mask = 2;
+  optional GoogleCloudIdentitytoolkitAdminV2OAuthIdpConfig projects_oauth_idp_config = 3;
+}
+
+message CreateProjectsTenantRequest {
+  optional string parent = 1;
+  optional GoogleCloudIdentitytoolkitAdminV2Tenant projects_tenant = 2;
+}
+
+message DeleteProjectsTenantRequest {
+  optional string name = 1;
+}
+
+message GetProjectsTenantRequest {
+  optional string name = 1;
+}
+
+message ListProjectsTenantsRequest {
+  optional int32 page_size = 1;
+  optional string page_token = 2;
+  optional string parent = 3;
+}
+
+message PatchProjectsTenantRequest {
+  optional string name = 1;
+  optional string update_mask = 2;
+  optional GoogleCloudIdentitytoolkitAdminV2Tenant projects_tenant = 3;
+}
+
+message CreateProjectsTenantsDefaultSupportedIdpConfigRequest {
+  optional string idp_id = 1;
+  optional string parent = 2;
+  optional GoogleCloudIdentitytoolkitAdminV2DefaultSupportedIdpConfig projects_tenants_default_supported_idp_config = 3;
+}
+
+message DeleteProjectsTenantsDefaultSupportedIdpConfigRequest {
+  optional string name = 1;
+}
+
+message GetProjectsTenantsDefaultSupportedIdpConfigRequest {
+  optional string name = 1;
+}
+
+message ListProjectsTenantsDefaultSupportedIdpConfigsRequest {
+  optional int32 page_size = 1;
+  optional string page_token = 2;
+  optional string parent = 3;
+}
+
+message PatchProjectsTenantsDefaultSupportedIdpConfigRequest {
+  optional string name = 1;
+  optional string update_mask = 2;
+  optional GoogleCloudIdentitytoolkitAdminV2DefaultSupportedIdpConfig projects_tenants_default_supported_idp_config = 3;
+}
+
+message CreateProjectsTenantsInboundSamlConfigRequest {
+  optional string inbound_saml_config_id = 1;
+  optional string parent = 2;
+  optional GoogleCloudIdentitytoolkitAdminV2InboundSamlConfig projects_tenants_inbound_saml_config = 3;
+}
+
+message DeleteProjectsTenantsInboundSamlConfigRequest {
+  optional string name = 1;
+}
+
+message GetProjectsTenantsInboundSamlConfigRequest {
+  optional string name = 1;
+}
+
+message ListProjectsTenantsInboundSamlConfigsRequest {
+  optional int32 page_size = 1;
+  optional string page_token = 2;
+  optional string parent = 3;
+}
+
+message PatchProjectsTenantsInboundSamlConfigRequest {
+  optional string name = 1;
+  optional string update_mask = 2;
+  optional GoogleCloudIdentitytoolkitAdminV2InboundSamlConfig projects_tenants_inbound_saml_config = 3;
+}
+
+message CreateProjectsTenantsOauthIdpConfigRequest {
+  optional string oauth_idp_config_id = 1;
+  optional string parent = 2;
+  optional GoogleCloudIdentitytoolkitAdminV2OAuthIdpConfig projects_tenants_oauth_idp_config = 3;
+}
+
+message DeleteProjectsTenantsOauthIdpConfigRequest {
+  optional string name = 1;
+}
+
+message GetProjectsTenantsOauthIdpConfigRequest {
+  optional string name = 1;
+}
+
+message ListProjectsTenantsOauthIdpConfigsRequest {
+  optional int32 page_size = 1;
+  optional string page_token = 2;
+  optional string parent = 3;
+}
+
+message PatchProjectsTenantsOauthIdpConfigRequest {
+  optional string name = 1;
+  optional string update_mask = 2;
+  optional GoogleCloudIdentitytoolkitAdminV2OAuthIdpConfig projects_tenants_oauth_idp_config = 3;
+}
+
+message GetPasswordPolicyV2Request {
+  optional string tenant_id = 1;
+}
+
+message GetRecaptchaConfigV2Request {
+  optional string client_type = 1;
+  optional string tenant_id = 2;
+  optional string version = 3;
+}
