@@ -663,7 +663,7 @@ X-Xss-Protection: 0
     },
     "machineType": "n1-standard-1",
     "metadata": {
-      "fingerprint": "x4iOk7cA2GY=",
+      "fingerprint": "abcdef0123A=",
       "kind": "compute#metadata"
     },
     "networkInterfaces": [
@@ -1426,7 +1426,7 @@ X-Xss-Protection: 0
     },
     "machineType": "n1-standard-1",
     "metadata": {
-      "fingerprint": "x4iOk7cA2GY=",
+      "fingerprint": "abcdef0123A=",
       "kind": "compute#metadata"
     },
     "networkInterfaces": [
