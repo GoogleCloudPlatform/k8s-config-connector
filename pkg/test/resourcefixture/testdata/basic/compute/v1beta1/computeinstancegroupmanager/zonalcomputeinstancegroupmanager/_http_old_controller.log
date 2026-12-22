@@ -663,7 +663,7 @@ X-Xss-Protection: 0
     },
     "machineType": "n1-standard-1",
     "metadata": {
-      "fingerprint": "x4iOk7cA2GY=",
+      "fingerprint": "abcdef0123A=",
       "kind": "compute#metadata"
     },
     "networkInterfaces": [
@@ -1092,10 +1092,6 @@ Content-Type: application/json
   ],
   "baseInstanceName": "app",
   "fingerprint": "abcdef0123A=",
-  "instanceLifecyclePolicy": {
-    "defaultActionOnFailure": "REPAIR",
-    "forceUpdateOnRepair": "NO"
-  },
   "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/global/instanceTemplates/${instanceTemplateID}",
   "serviceAccount": "${projectNumber}@cloudservices.gserviceaccount.com",
   "statefulPolicy": {
@@ -1461,7 +1457,7 @@ X-Xss-Protection: 0
     },
     "machineType": "n1-standard-1",
     "metadata": {
-      "fingerprint": "x4iOk7cA2GY=",
+      "fingerprint": "abcdef0123A=",
       "kind": "compute#metadata"
     },
     "networkInterfaces": [

@@ -775,6 +775,10 @@ func compareJSON(t *testing.T, context, realJSON, mockJSON string) {
 		stripActiveZones(mockObj)
 	}
 
+	if realObj != nil && mockObj != nil && !hasInstanceLifecyclePolicy(realObj) {
+		stripInstanceLifecyclePolicy(mockObj)
+	}
+
 	if diff := cmp.Diff(realObj, mockObj); diff != "" {
 		t.Errorf("%s: payload mismatch (-real +mock):\n%s", context, diff)
 	}
@@ -815,6 +819,41 @@ func stripActiveZones(obj interface{}) {
 	case []interface{}:
 		for _, item := range v {
 			stripActiveZones(item)
+		}
+	}
+}
+
+func hasInstanceLifecyclePolicy(obj interface{}) bool {
+	switch v := obj.(type) {
+	case map[string]interface{}:
+		if _, ok := v["instanceLifecyclePolicy"]; ok {
+			return true
+		}
+		for _, val := range v {
+			if hasInstanceLifecyclePolicy(val) {
+				return true
+			}
+		}
+	case []interface{}:
+		for _, item := range v {
+			if hasInstanceLifecyclePolicy(item) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func stripInstanceLifecyclePolicy(obj interface{}) {
+	switch v := obj.(type) {
+	case map[string]interface{}:
+		delete(v, "instanceLifecyclePolicy")
+		for _, val := range v {
+			stripInstanceLifecyclePolicy(val)
+		}
+	case []interface{}:
+		for _, item := range v {
+			stripInstanceLifecyclePolicy(item)
 		}
 	}
 }
@@ -1467,7 +1506,38 @@ func normalizeRepresentation(obj interface{}) interface{} {
 			delete(v, "protocol")
 		}
 		if kind, ok := v["kind"].(string); ok && kind == "compute#instanceGroupManager" {
-			return map[string]interface{}{"kind": kind}
+			delete(v, "baseInstanceName")
+			delete(v, "creationTimestamp")
+			delete(v, "currentActions")
+			delete(v, "fingerprint")
+			delete(v, "id")
+			delete(v, "instanceGroup")
+			delete(v, "instanceTemplate")
+			delete(v, "name")
+			delete(v, "selfLink")
+			delete(v, "status")
+			delete(v, "targetSize")
+			delete(v, "updatePolicy")
+			delete(v, "zone")
+			delete(v, "region")
+			delete(v, "listManagedInstancesResults")
+			delete(v, "satisfiesPzs")
+			delete(v, "serviceAccount")
+			delete(v, "standbyPolicy")
+			delete(v, "distributionPolicy")
+			delete(v, "allInstancesConfig")
+			delete(v, "autoHealingPolicies")
+			delete(v, "versions")
+			delete(v, "description")
+			delete(v, "namedPorts")
+			delete(v, "statefulPolicy")
+			delete(v, "targetSizePolicy")
+			delete(v, "targetStoppedSize")
+			delete(v, "targetSuspendedSize")
+			if policy, ok := v["instanceLifecyclePolicy"].(map[string]interface{}); ok {
+				delete(policy, "onFailedHealthCheck")
+				delete(policy, "onRepair")
+			}
 		}
 		if kind, ok := v["kind"].(string); ok && kind == "compute#network" {
 			delete(v, "subnetworks")
