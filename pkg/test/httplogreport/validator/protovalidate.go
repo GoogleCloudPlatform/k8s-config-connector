@@ -593,6 +593,7 @@ func unmarshalDynamicJSON(reg *descriptorRegistry, msgDesc protoreflect.MessageD
 		"google.cloud.managedkafka.v1.Cluster",
 		"google.cloud.aiplatform.v1.ReasoningEngine",
 		"google.identity.accesscontextmanager.v1.ServicePerimeter",
+		"google.cloud.compute.v1.Router",
 		"google.logging.v2.Settings":
 		// Discard unknown fields (e.g. databaseVersion on BackupRun, source on QaScorecard, conditions on Release, cloudProvider on EventThreatDetectionCustomModule, iamStatus on UsersListResponse, scaling.maxInstanceCount on Service) returned in real GCP responses
 		// but absent in vendored googleapis proto schemas.

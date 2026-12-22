@@ -272,6 +272,21 @@ func (c *Classifier) inferLegacyDependencyEntry(e *logparser.Entry) string {
 		return ""
 	}
 
+	// ComputeRouterNAT is embedded inside ComputeRouter; PATCH/PUT on /routers/
+	// and GETs whose response carries "nats" belong to the primary ComputeRouterNAT.
+	if primaryKind == "ComputeRouterNAT" && strings.Contains(uPath, "/routers/") {
+		if e.Request.Method == "PATCH" || e.Request.Method == "PUT" {
+			return ""
+		}
+		if e.Request.Method == "GET" {
+			if body, ok := e.Response.ParseJSONBody(); ok {
+				if _, hasNats := body["nats"]; hasNats {
+					return ""
+				}
+			}
+		}
+	}
+
 	return c.matchDependencyFromList(e, uPath, primary, primaryKind, isIAMPrimary)
 }
 
