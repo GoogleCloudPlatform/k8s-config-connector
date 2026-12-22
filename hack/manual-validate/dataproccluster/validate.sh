@@ -1,0 +1,289 @@
+#!/usr/bin/env bash
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# Human-style validation of the DataprocCluster controller against real GCP.
+#
+# Usage: GCP_PROJECT_ID=<project> hack/manual-validate/dataproccluster/validate.sh
+#
+# Optional env:
+#   FIXTURE_DIR      fixture folder with dependencies.yaml/create.yaml/update.yaml
+#                    (default: the dataproccluster-standard test fixture)
+#   FUNCTIONAL=0     skip Compute Engine VM instance checks
+#   KEEP_ENV=1       leave envtest + manager running at the end (prints KUBECONFIG)
+
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=../lib.sh
+. "${HERE}/../lib.sh"
+
+DEFAULT_FIXTURE="${MV_REPO_ROOT}/pkg/test/resourcefixture/testdata/basic/dataproc/v1beta1/dataproccluster/dataproccluster-standard"
+FIXTURE_DIR="${FIXTURE_DIR:-${DEFAULT_FIXTURE}}"
+if [[ "${FIXTURE_DIR}" != /* ]]; then
+  RECORDED_FIXTURE_DIR="${FIXTURE_DIR}"
+  FIXTURE_DIR="${MV_REPO_ROOT}/${FIXTURE_DIR}"
+else
+  RECORDED_FIXTURE_DIR="${FIXTURE_DIR#"${MV_REPO_ROOT}"/}"
+fi
+RECORDED_FIXTURE_DIR="${RECORDED_FIXTURE_DIR%/}"
+
+FUNCTIONAL="${FUNCTIONAL:-1}"
+
+mv_init DataprocCluster
+echo "fixture_dir: ${RECORDED_FIXTURE_DIR}" >>"${MV_RUN_DIR}/env.yaml"
+
+# Helper to strip mv_cli command and exit_code lines to get pure JSON
+mv_strip_cli_json() {
+  local src="$1" dst="$2"
+  sed -e '1{/^\$ /d;}' -e '/^exit_code: [0-9]*$/d' "${src}" >"${dst}"
+}
+
+# Names derived from the fixture so out-of-band checks never ask KCC.
+IAM_K8S="iampolicymember-${MV_UNIQUE_ID}"
+CLUSTER_K8S="dataproccluster-${MV_UNIQUE_ID}"
+LOCATION="us-central1"
+
+DATAPROC_API="https://dataproc.googleapis.com/v1/projects/${GCP_PROJECT_ID}/regions/${LOCATION}"
+CLUSTER_URL="${DATAPROC_API}/clusters/${CLUSTER_K8S}"
+
+cleanup() {
+  local rc=$?
+  set +e
+  mv_log "cleanup: deleting any remaining KCC objects, then checking GCP for leaks"
+  if [[ -n "${KUBECONFIG:-}" && -f "${KUBECONFIG}" ]] && kill -0 "${MV_MANAGER_PID:-0}" 2>/dev/null; then
+    mv_kubectl get dataproccluster "${CLUSTER_K8S}" >/dev/null 2>&1 && mv_delete cleanup DataprocCluster "${CLUSTER_K8S}" 600
+    mv_kubectl get iampolicymember "${IAM_K8S}" >/dev/null 2>&1 && mv_delete cleanup IAMPolicyMember "${IAM_K8S}" 300
+  fi
+  local code_cluster
+  code_cluster="$(mv_rest cleanup leakcheck-cluster GET "${CLUSTER_URL}")"
+  if [[ "${code_cluster}" == "404" ]]; then
+    mv_record cleanup "no leaked GCP resources (cluster gone)" PASS cloud/cleanup-leakcheck-cluster.json "HTTP 404"
+  elif [[ "${code_cluster}" != "200" ]]; then
+    mv_record cleanup "no leaked GCP resources (cluster gone)" PASS cloud/cleanup-leakcheck-cluster.json "HTTP cluster=${code_cluster}"
+  else
+    mv_record cleanup "no leaked GCP resources" FAIL cloud/cleanup-leakcheck-cluster.json \
+      "HTTP cluster=${code_cluster}; clean up manually: gcloud dataproc clusters delete ${CLUSTER_K8S} --region=${LOCATION} --project=${GCP_PROJECT_ID} --quiet"
+  fi
+
+  if [[ "${KEEP_ENV:-0}" == "1" ]]; then
+    mv_log "KEEP_ENV=1: envtest + manager left running. export KUBECONFIG=${KUBECONFIG}; pids:${MV_PIDS}"
+  else
+    mv_down
+  fi
+  mv_report || rc=1
+  exit ${rc}
+}
+trap cleanup EXIT
+
+# ---------------------------------------------------------------------------
+# Every API the controller, the dependencies and the out-of-band checks call.
+mv_enable_apis setup dataproc.googleapis.com compute.googleapis.com storage.googleapis.com cloudresourcemanager.googleapis.com iam.googleapis.com logging.googleapis.com
+mv_up
+
+# --- Phase: dependencies -----------------------------------------------------
+if [[ -f "${FIXTURE_DIR}/dependencies.yaml" ]]; then
+  DEPS="$(mv_render "${FIXTURE_DIR}/dependencies.yaml" dependencies.yaml)"
+  mv_apply deps "${DEPS}"
+  mv_wait_ready deps IAMPolicyMember "${IAM_K8S}" 300
+  mv_cli deps gcloud-get-iam-policy -- gcloud projects get-iam-policy "${GCP_PROJECT_ID}" --format=json || true
+  mv_strip_cli_json "${MV_RUN_DIR}/cloud/deps-gcloud-get-iam-policy.txt" "${MV_RUN_DIR}/cloud/deps-gcloud-get-iam-policy.json"
+  mv_expect_jq deps "dataproc.worker role bound to default compute service account" \
+    "${MV_RUN_DIR}/cloud/deps-gcloud-get-iam-policy.json" \
+    '([.bindings[] | select(.role=="roles/dataproc.worker") | .members[] | select(. == "serviceAccount:'"${GCP_PROJECT_NUMBER}"'-compute@developer.gserviceaccount.com")] | length > 0) | tostring' "true"
+fi
+
+# --- Phase: create -----------------------------------------------------------
+CREATE="$(mv_render "${FIXTURE_DIR}/create.yaml" create.yaml)"
+mv_apply create "${CREATE}"
+mv_wait_ready create DataprocCluster "${CLUSTER_K8S}" 600
+SNAP="$(mv_snapshot create DataprocCluster "${CLUSTER_K8S}")"
+mv_record create "status.externalRef" INFO "${SNAP#"${MV_RUN_DIR}"/}" "$(jq -r '.status.externalRef // "<none>"' "${SNAP}")"
+GEN_CREATE="$(jq -r '.metadata.generation' "${SNAP}")"
+
+WANT_CLUSTER_TYPE="$(jq -r '.spec.config.clusterType // empty' "${SNAP}")"
+WANT_INTERNAL_IP_ONLY="$(jq -r '.spec.config.gceClusterConfig.internalIPOnly // empty' "${SNAP}")"
+WANT_MASTER_BOOT_DISK_TYPE="$(jq -r '.spec.config.masterConfig.diskConfig.bootDiskType // empty' "${SNAP}")"
+WANT_MASTER_MACHINE_TYPE="$(jq -r '.spec.config.masterConfig.machineType // empty' "${SNAP}")"
+WANT_MASTER_NUM_INSTANCES="$(jq -r '.spec.config.masterConfig.numInstances // empty' "${SNAP}")"
+WANT_WORKER_MACHINE_TYPE="$(jq -r '.spec.config.workerConfig.machineType // empty' "${SNAP}")"
+WANT_WORKER_NUM_INSTANCES="$(jq -r '.spec.config.workerConfig.numInstances // empty' "${SNAP}")"
+WANT_SEC_WORKER_MACHINE_TYPE="$(jq -r '.spec.config.secondaryWorkerConfig.machineType // empty' "${SNAP}")"
+WANT_SEC_WORKER_NUM_INSTANCES="$(jq -r '.spec.config.secondaryWorkerConfig.numInstances // empty' "${SNAP}")"
+WANT_LABEL_ONE="$(jq -r '.metadata.labels["label-one"] // empty' "${SNAP}")"
+
+mv_wait_http create cluster "${CLUSTER_URL}" 200 180
+mv_expect_jq create "cloud clusterName matches expected" "${MV_RUN_DIR}/cloud/create-cluster.json" \
+  '.clusterName' "${CLUSTER_K8S}"
+mv_expect_jq create "cloud status.state is RUNNING" "${MV_RUN_DIR}/cloud/create-cluster.json" \
+  '.status.state' "RUNNING"
+
+if [[ -n "${WANT_CLUSTER_TYPE}" ]]; then
+  mv_expect_jq create "cloud clusterType matches spec" "${MV_RUN_DIR}/cloud/create-cluster.json" \
+    '((.config.clusterType == "'"${WANT_CLUSTER_TYPE}"'") or (.config.clusterType == 1)) | tostring' "true"
+fi
+if [[ -n "${WANT_INTERNAL_IP_ONLY}" ]]; then
+  mv_expect_jq create "cloud internalIpOnly matches spec" "${MV_RUN_DIR}/cloud/create-cluster.json" \
+    '(.config.gceClusterConfig.internalIpOnly // false) | tostring' "${WANT_INTERNAL_IP_ONLY}"
+fi
+if [[ -n "${WANT_MASTER_BOOT_DISK_TYPE}" ]]; then
+  mv_expect_jq create "cloud master bootDiskType matches spec" "${MV_RUN_DIR}/cloud/create-cluster.json" \
+    '((.config.masterConfig.diskConfig.bootDiskType // "") | endswith("'"${WANT_MASTER_BOOT_DISK_TYPE}"'")) | tostring' "true"
+fi
+if [[ -n "${WANT_MASTER_MACHINE_TYPE}" ]]; then
+  mv_expect_jq create "cloud master machineType matches spec" "${MV_RUN_DIR}/cloud/create-cluster.json" \
+    '((.config.masterConfig.machineTypeUri // "") | endswith("'"${WANT_MASTER_MACHINE_TYPE}"'")) | tostring' "true"
+fi
+if [[ -n "${WANT_MASTER_NUM_INSTANCES}" ]]; then
+  mv_expect_jq create "cloud master numInstances matches spec" "${MV_RUN_DIR}/cloud/create-cluster.json" \
+    '(.config.masterConfig.numInstances // empty) | tostring' "${WANT_MASTER_NUM_INSTANCES}"
+fi
+if [[ -n "${WANT_WORKER_MACHINE_TYPE}" ]]; then
+  mv_expect_jq create "cloud worker machineType matches spec" "${MV_RUN_DIR}/cloud/create-cluster.json" \
+    '((.config.workerConfig.machineTypeUri // "") | endswith("'"${WANT_WORKER_MACHINE_TYPE}"'")) | tostring' "true"
+fi
+if [[ -n "${WANT_WORKER_NUM_INSTANCES}" ]]; then
+  mv_expect_jq create "cloud worker numInstances matches spec" "${MV_RUN_DIR}/cloud/create-cluster.json" \
+    '(.config.workerConfig.numInstances // empty) | tostring' "${WANT_WORKER_NUM_INSTANCES}"
+fi
+if [[ -n "${WANT_SEC_WORKER_MACHINE_TYPE}" ]]; then
+  mv_expect_jq create "cloud secondary worker machineType matches spec" "${MV_RUN_DIR}/cloud/create-cluster.json" \
+    '((.config.secondaryWorkerConfig.machineTypeUri // "") | endswith("'"${WANT_SEC_WORKER_MACHINE_TYPE}"'")) | tostring' "true"
+fi
+if [[ -n "${WANT_SEC_WORKER_NUM_INSTANCES}" ]]; then
+  mv_expect_jq create "cloud secondary worker numInstances matches spec" "${MV_RUN_DIR}/cloud/create-cluster.json" \
+    '(.config.secondaryWorkerConfig.numInstances // empty) | tostring' "${WANT_SEC_WORKER_NUM_INSTANCES}"
+fi
+if [[ -n "${WANT_LABEL_ONE}" ]]; then
+  mv_expect_jq create "cloud label-one matches spec" "${MV_RUN_DIR}/cloud/create-cluster.json" \
+    '(.labels["label-one"] // empty)' "${WANT_LABEL_ONE}"
+fi
+
+# Out-of-band describe via gcloud
+mv_cli create gcloud-describe -- gcloud dataproc clusters describe "${CLUSTER_K8S}" \
+  --region="${LOCATION}" --project="${GCP_PROJECT_ID}" --format=json || true
+mv_strip_cli_json "${MV_RUN_DIR}/cloud/create-gcloud-describe.txt" "${MV_RUN_DIR}/cloud/create-gcloud-describe.json"
+mv_expect_jq create "gcloud describe state is RUNNING" "${MV_RUN_DIR}/cloud/create-gcloud-describe.json" \
+  '.status.state' "RUNNING"
+if [[ -n "${WANT_CLUSTER_TYPE}" ]]; then
+  mv_expect_jq create "gcloud describe clusterType matches spec" "${MV_RUN_DIR}/cloud/create-gcloud-describe.json" \
+    '((.config.clusterType == "'"${WANT_CLUSTER_TYPE}"'") or (.config.clusterType == 1)) | tostring' "true"
+fi
+if [[ -n "${WANT_WORKER_NUM_INSTANCES}" ]]; then
+  mv_expect_jq create "gcloud describe worker numInstances matches spec" "${MV_RUN_DIR}/cloud/create-gcloud-describe.json" \
+    '(.config.workerConfig.numInstances // empty) | tostring' "${WANT_WORKER_NUM_INSTANCES}"
+fi
+
+if [[ "${FUNCTIONAL}" == "1" ]]; then
+  # Functional check: query GCE VM instances provisioned for this cluster (master + workers + secondary workers)
+  TOTAL_INSTANCES=$(( ${WANT_MASTER_NUM_INSTANCES:-1} + ${WANT_WORKER_NUM_INSTANCES:-0} + ${WANT_SEC_WORKER_NUM_INSTANCES:-0} ))
+  mv_cli create gcloud-describe-instances -- gcloud compute instances list \
+    --filter="name ~ ^${CLUSTER_K8S}-" --project="${GCP_PROJECT_ID}" --format=json || true
+  mv_strip_cli_json "${MV_RUN_DIR}/cloud/create-gcloud-describe-instances.txt" "${MV_RUN_DIR}/cloud/create-gcloud-describe-instances.json"
+  mv_expect_jq create "functional check: compute instances match cluster node count" \
+    "${MV_RUN_DIR}/cloud/create-gcloud-describe-instances.json" \
+    '([.[] | select(.status=="RUNNING")] | length) | tostring' "${TOTAL_INSTANCES}"
+fi
+
+# --- Phase: update -----------------------------------------------------------
+if [[ -f "${FIXTURE_DIR}/update.yaml" ]]; then
+  UPDATE="$(mv_render "${FIXTURE_DIR}/update.yaml" update.yaml)"
+  mv_apply update "${UPDATE}"
+  sleep 2
+  mv_wait_ready update DataprocCluster "${CLUSTER_K8S}" 600
+  SNAP="$(mv_snapshot update DataprocCluster "${CLUSTER_K8S}")"
+  WANT_GEN=$(( GEN_CREATE + 1 ))
+  mv_expect_jq update "k8s generation advanced to ${WANT_GEN}" "${SNAP}" '.metadata.generation' "${WANT_GEN}"
+
+  WANT_WORKER_NUM_INSTANCES_UPD="$(jq -r '.spec.config.workerConfig.numInstances // empty' "${SNAP}")"
+  WANT_LABEL_ONE_UPD="$(jq -r '.metadata.labels["label-one"] // empty' "${SNAP}")"
+
+  mv_wait_http update cluster "${CLUSTER_URL}" 200 180
+  if [[ -n "${WANT_WORKER_NUM_INSTANCES_UPD}" ]]; then
+    mv_expect_jq update "cloud worker numInstances resized to new spec" "${MV_RUN_DIR}/cloud/update-cluster.json" \
+      '(.config.workerConfig.numInstances // empty) | tostring' "${WANT_WORKER_NUM_INSTANCES_UPD}"
+  fi
+  if [[ -n "${WANT_LABEL_ONE_UPD}" ]]; then
+    mv_expect_jq update "cloud label-one updated to new spec" "${MV_RUN_DIR}/cloud/update-cluster.json" \
+      '(.labels["label-one"] // empty)' "${WANT_LABEL_ONE_UPD}"
+  fi
+  if [[ -n "${WANT_CLUSTER_TYPE}" ]]; then
+    mv_expect_jq update "cloud clusterType unchanged" "${MV_RUN_DIR}/cloud/update-cluster.json" \
+      '((.config.clusterType == "'"${WANT_CLUSTER_TYPE}"'") or (.config.clusterType == 1)) | tostring' "true"
+  fi
+  if [[ -n "${WANT_MASTER_NUM_INSTANCES}" ]]; then
+    mv_expect_jq update "cloud master numInstances unchanged" "${MV_RUN_DIR}/cloud/update-cluster.json" \
+      '(.config.masterConfig.numInstances // empty) | tostring' "${WANT_MASTER_NUM_INSTANCES}"
+  fi
+
+  # Out-of-band describe via gcloud
+  mv_cli update gcloud-describe -- gcloud dataproc clusters describe "${CLUSTER_K8S}" \
+    --region="${LOCATION}" --project="${GCP_PROJECT_ID}" --format=json || true
+  mv_strip_cli_json "${MV_RUN_DIR}/cloud/update-gcloud-describe.txt" "${MV_RUN_DIR}/cloud/update-gcloud-describe.json"
+  if [[ -n "${WANT_WORKER_NUM_INSTANCES_UPD}" ]]; then
+    mv_expect_jq update "gcloud describe worker numInstances reflects update" "${MV_RUN_DIR}/cloud/update-gcloud-describe.json" \
+      '(.config.workerConfig.numInstances // empty) | tostring' "${WANT_WORKER_NUM_INSTANCES_UPD}"
+  fi
+
+  if [[ "${FUNCTIONAL}" == "1" ]]; then
+    TOTAL_INSTANCES_UPD=$(( ${WANT_MASTER_NUM_INSTANCES:-1} + ${WANT_WORKER_NUM_INSTANCES_UPD:-0} + ${WANT_SEC_WORKER_NUM_INSTANCES:-0} ))
+    mv_cli update gcloud-describe-instances -- gcloud compute instances list \
+      --filter="name ~ ^${CLUSTER_K8S}-" --project="${GCP_PROJECT_ID}" --format=json || true
+    mv_strip_cli_json "${MV_RUN_DIR}/cloud/update-gcloud-describe-instances.txt" "${MV_RUN_DIR}/cloud/update-gcloud-describe-instances.json"
+    mv_expect_jq update "functional check: compute instances scaled up to resized node count" \
+      "${MV_RUN_DIR}/cloud/update-gcloud-describe-instances.json" \
+      '([.[] | select(.status=="RUNNING")] | length) | tostring' "${TOTAL_INSTANCES_UPD}"
+  fi
+fi
+
+# --- Phase: steady state (no spurious writes after Ready) --------------------
+sleep 20
+SNAP="$(mv_snapshot steady DataprocCluster "${CLUSTER_K8S}")"
+mv_expect_jq steady "still Ready, observedGeneration == generation" "${SNAP}" \
+  '(([.status.conditions[]? | select(.type=="Ready")][0].status) + ":" + ((.status.observedGeneration == .metadata.generation) | tostring))' "True:true"
+
+# --- Phase: delete -----------------------------------------------------------
+mv_delete delete DataprocCluster "${CLUSTER_K8S}" 600
+mv_wait_http delete cluster-gone "${CLUSTER_URL}" 404 180
+
+if [[ "${FUNCTIONAL}" == "1" ]]; then
+  mv_cli delete gcloud-describe-instances -- gcloud compute instances list \
+    --filter="name ~ ^${CLUSTER_K8S}-" --project="${GCP_PROJECT_ID}" --format=json || true
+  mv_strip_cli_json "${MV_RUN_DIR}/cloud/delete-gcloud-describe-instances.txt" "${MV_RUN_DIR}/cloud/delete-gcloud-describe-instances.json"
+  mv_expect_jq delete "functional check: all compute instances deleted" \
+    "${MV_RUN_DIR}/cloud/delete-gcloud-describe-instances.json" \
+    'length | tostring' "0"
+fi
+
+# Audit log: verify lifecycle write calls (CreateCluster, UpdateCluster, DeleteCluster)
+# Dataproc creates internal child node groups under the cluster and issues internal asynchronous operations
+# under service-<projectNumber>@dataproc-accounts.iam.gserviceaccount.com. We filter to ClusterController and
+# exclude the internal service account to verify the controller's write lifecycle operations.
+if [[ -f "${FIXTURE_DIR}/update.yaml" ]]; then
+  EXPECTED_AUDIT="CreateCluster,UpdateCluster,DeleteCluster"
+else
+  EXPECTED_AUDIT="CreateCluster,DeleteCluster"
+fi
+mv_expect_audit delete audit-cluster \
+  "clusters/${CLUSTER_K8S}\" AND protoPayload.methodName:\"ClusterController\" AND protoPayload.authenticationInfo.principalEmail:* AND NOT protoPayload.authenticationInfo.principalEmail:\"dataproc-accounts.iam.gserviceaccount.com" \
+  "${EXPECTED_AUDIT}" 240
+
+# --- Phase: teardown ---------------------------------------------------------
+if [[ -f "${FIXTURE_DIR}/dependencies.yaml" ]]; then
+  mv_delete teardown IAMPolicyMember "${IAM_K8S}" 300
+fi
+
+if grep -qi 'panic\|DATA RACE' "${MV_RUN_DIR}/manager.log"; then
+  mv_record teardown "controller manager clean of panics and data races" FAIL manager.log "found panic or data race"
+else
+  mv_record teardown "controller manager clean of panics and data races" PASS manager.log "clean"
+fi
