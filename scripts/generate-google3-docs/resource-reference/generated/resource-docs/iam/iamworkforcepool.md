@@ -164,8 +164,7 @@ sessionDuration: string
         </td>
         <td>
             <p><code class="apitype">string</code></p>
-            <p>[WARNING] Organization not yet supported in Config Connector, use 'external' field to reference existing resources.
-Name of the referent. More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#names</p>
+            <p>[WARNING] Organization not yet supported in Config Connector, use 'external' field to reference existing resources. Name of the referent. More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#names</p>
         </td>
     </tr>
     <tr>
@@ -210,6 +209,7 @@ conditions:
   reason: string
   status: string
   type: string
+externalRef: string
 observedGeneration: integer
 selfLink: string
 state: string
@@ -269,6 +269,13 @@ state: string
         <td>
             <p><code class="apitype">string</code></p>
             <p>Type is the type of the condition.</p>
+        </td>
+    </tr>
+    <tr>
+        <td><code>externalRef</code></td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>A unique specifier for the IAMWorkforcePool resource in GCP.</p>
         </td>
     </tr>
     <tr>

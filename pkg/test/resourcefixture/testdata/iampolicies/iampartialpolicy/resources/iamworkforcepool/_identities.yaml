@@ -1,4 +1,5 @@
 - caisURL: unknown
+  error: spec.location not set
   group: iam.cnrm.cloud.google.com
   kind: IAMWorkforcePool
   name: iamworkforcepool-${uniqueId}

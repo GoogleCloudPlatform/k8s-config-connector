@@ -1,4 +1,4 @@
-- caisURL: unknown
+- caisURL: //iam.googleapis.com/locations/global/workforcePools/iamworkforcepool-${uniqueId}
   group: iam.cnrm.cloud.google.com
   kind: IAMWorkforcePool
   name: iamworkforcepool-${uniqueId}
