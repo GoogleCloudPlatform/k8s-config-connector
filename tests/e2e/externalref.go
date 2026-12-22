@@ -70,7 +70,6 @@ func crdHasStatusExternalRef(gvk schema.GroupVersionKind) bool {
 // When those issues are resolved, kinds should be removed from this map.
 var knownMissingExternalRefKinds = map[string]bool{
 	// Issue #18833: Create() skips setting externalRef or returns before setting it
-	"BigQueryDataset":                            true,
 	"NetworkConnectivityRegionalEndpoint":        true,
 	"NetworkConnectivityServiceConnectionPolicy": true,
 	"NetworkSecurityFirewallEndpointAssociation": true,
@@ -96,7 +95,6 @@ var knownMissingExternalRefKinds = map[string]bool{
 	"CloudIdentityGroup":                true,
 	"CloudIdentityMembership":           true,
 	"ComputeFirewallPolicyRule":         true,
-	"ComputeManagedSSLCertificate":      true,
 	"ComputeTargetTCPProxy":             true,
 	"KMSImportJob":                      true,
 	"OrgPolicyCustomConstraint":         true,

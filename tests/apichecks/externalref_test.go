@@ -31,8 +31,6 @@ import (
 // When those issues are resolved, controllers should be removed from this map.
 var knownMissingExternalRefControllers = map[string]bool{
 	// Issue #18833: Create() skips setting externalRef or returns before setting it
-	"bigquerydataset_controller.go":                            true,
-	"computemanagedsslcertificate_controller.go":               true,
 	"secretmanagersecretversion_controller.go":                 true,
 	"storageanywherecache_controller.go":                       true,
 	"apikeyskey_controller.go":                                 true,
