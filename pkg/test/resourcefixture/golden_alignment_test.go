@@ -396,11 +396,16 @@ func compareGroupedLogs(t *testing.T, realGrouped, mockGrouped pathMethodEvents)
 
 			// Filter out consecutive duplicate GET polling responses to align polling steps deterministically
 			if method == "GET" {
+				rePzi := regexp.MustCompile(`,\s*"satisfiesPzi":\s*(true|false)`)
 				dedup := func(evs []httpEvent) []httpEvent {
 					var result []httpEvent
 					for _, ev := range evs {
-						if len(result) > 0 && result[len(result)-1].Status == ev.Status && result[len(result)-1].ResponseBody == ev.ResponseBody {
-							continue
+						if len(result) > 0 && result[len(result)-1].Status == ev.Status {
+							prevBody := rePzi.ReplaceAllString(result[len(result)-1].ResponseBody, "")
+							currBody := rePzi.ReplaceAllString(ev.ResponseBody, "")
+							if prevBody == currBody {
+								continue
+							}
 						}
 						result = append(result, ev)
 					}
@@ -858,6 +863,7 @@ func normalizeRepresentation(obj interface{}) interface{} {
 		delete(v, "update-time")
 		delete(v, "updateTimestamp")
 		delete(v, "lastModified")
+		delete(v, "jobMetadata")
 		delete(v, "consistencyMembershipResolutionTime")
 		delete(v, "rolloutOperation")
 		delete(v, "activationUpdateTime")

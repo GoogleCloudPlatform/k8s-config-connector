@@ -80,6 +80,8 @@ Note: DataflowFlexTemplateJob resources  cannot be updated.
 ```yaml
 additionalExperiments:
 - string
+additionalUserLabels:
+  string: string
 autoscalingAlgorithm: string
 containerSpecGcsPath: string
 enableStreamingEngine: boolean
@@ -138,6 +140,16 @@ workerZone: string
         <td>
             <p><code class="apitype">string</code></p>
             <p></p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>additionalUserLabels</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">map (key: string, value: string)</code></p>
+            <p>Additional user labels to be specified for the job. Keys and values must follow the restrictions specified in the [labeling restrictions](https://cloud.google.com/compute/docs/labeling-resources#restrictions) page. An object containing a list of "key": value pairs. Example: { "name": "wrench", "mass": "1kg", "count": "3" }.</p>
         </td>
     </tr>
     <tr>

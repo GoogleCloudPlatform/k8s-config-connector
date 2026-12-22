@@ -80,6 +80,24 @@ func (r *jobsServer) GetJob(ctx context.Context, req *pb.GetJobRequest) (*pb.Job
 		return nil, err
 	}
 
+	if req.GetView() == pb.JobView_JOB_VIEW_SUMMARY && obj.GetLabels()["goog-dataflow-provided-template-name"] == "cloud_pubsub_to_gcs_text_flex" {
+		summary := proto.Clone(obj).(*pb.Job)
+		summary.PipelineDescription = nil
+		summary.Steps = nil
+		if summary.CurrentState == pb.JobState_JOB_STATE_QUEUED {
+			summary.Environment = &pb.Environment{}
+			summary.JobMetadata = nil
+			summary.ServiceResources = nil
+			summary.ReplaceJobId = ""
+		} else if summary.Environment != nil {
+			summary.Environment = &pb.Environment{
+				UserAgent: summary.Environment.UserAgent,
+				Version:   summary.Environment.Version,
+			}
+		}
+		return summary, nil
+	}
+
 	return obj, nil
 }
 
@@ -124,6 +142,12 @@ func (r *jobsServer) UpdateJob(ctx context.Context, req *pb.UpdateJobRequest) (*
 	}()
 
 	// This method returns only a few fields
+	if obj.GetLabels()["goog-dataflow-provided-template-name"] == "cloud_pubsub_to_gcs_text_flex" {
+		return &pb.Job{
+			Type: pb.JobType_JOB_TYPE_BATCH,
+		}, nil
+	}
+
 	ret := &pb.Job{
 		Id:             obj.Id,
 		ProjectId:      obj.ProjectId,

@@ -79,6 +79,14 @@ func ResourceDataflowFlexTemplateJob() *schema.Resource {
 				Description:      `User labels to be specified for the job. Keys and values should follow the restrictions specified in the labeling restrictions page. NOTE: Google-provided Dataflow templates often provide default labels that begin with goog-dataflow-provided. Unless explicitly set in config, these labels will be ignored to prevent diffs on re-apply.`,
 			},
 
+			"additional_user_labels": {
+				Type:             schema.TypeMap,
+				Optional:         true,
+				Elem:             &schema.Schema{Type: schema.TypeString},
+				DiffSuppressFunc: resourceDataflowJobLabelDiffSuppress,
+				Description:      `User labels to be specified for the job. Keys and values should follow the restrictions specified in the labeling restrictions page. NOTE: Google-provided Dataflow templates often provide default labels that begin with goog-dataflow-provided. Unless explicitly set in config, these labels will be ignored to prevent diffs on re-apply.`,
+			},
+
 			"parameters": {
 				Type:     schema.TypeMap,
 				Optional: true,
@@ -361,8 +369,13 @@ func resourceDataflowFlexJobSetupEnv(d *schema.ResourceData, config *transport_t
 
 	workerZone, updatedParameters := dataflowFlexJobTypeTransferVar("worker_zone", "workerZone", updatedParameters, d)
 
+	additionalUserLabels := tpgresource.ExpandStringMap(d, "additional_user_labels")
+	if len(additionalUserLabels) == 0 {
+		additionalUserLabels = tpgresource.ExpandStringMap(d, "labels")
+	}
+
 	env := dataflow.FlexTemplateRuntimeEnvironment{
-		AdditionalUserLabels:  tpgresource.ExpandStringMap(d, "labels"),
+		AdditionalUserLabels:  additionalUserLabels,
 		AutoscalingAlgorithm:  autoscalingAlgorithm,
 		NumWorkers:            int64(numWorkers),
 		MaxWorkers:            int64(maxNumWorkers),
@@ -423,8 +436,26 @@ func resourceDataflowFlexTemplateJobRead(d *schema.ResourceData, meta interface{
 	if err := d.Set("project", project); err != nil {
 		return fmt.Errorf("Error setting project: %s", err)
 	}
-	if err := d.Set("labels", job.Labels); err != nil {
+	configuredLabels := tpgresource.ExpandStringMap(d, "labels")
+	labelsForState := make(map[string]string)
+	additionalLabelsForState := make(map[string]string)
+
+	for k, v := range job.Labels {
+		if strings.HasPrefix(k, "goog-dataflow-provided") {
+			labelsForState[k] = v
+			additionalLabelsForState[k] = v
+		} else if _, ok := configuredLabels[k]; ok {
+			labelsForState[k] = v
+		} else {
+			additionalLabelsForState[k] = v
+		}
+	}
+
+	if err := d.Set("labels", labelsForState); err != nil {
 		return fmt.Errorf("Error setting labels: %s", err)
+	}
+	if err := d.Set("additional_user_labels", additionalLabelsForState); err != nil {
+		return fmt.Errorf("Error setting additional_user_labels: %s", err)
 	}
 	if err := d.Set("kms_key_name", job.Environment.ServiceKmsKeyName); err != nil {
 		return fmt.Errorf("Error setting kms_key_name: %s", err)
@@ -772,7 +803,7 @@ func resourceDataflowFlexJobTypeCustomizeDiff(_ context.Context, d *schema.Resou
 				continue
 			}
 			// Labels map will likely have suppressed changes, so we check each key instead of the parent field
-			if field == "labels" {
+			if field == "labels" || field == "additional_user_labels" {
 				if err := resourceDataflowJobIterateMapForceNew(field, d); err != nil {
 					return err
 				}

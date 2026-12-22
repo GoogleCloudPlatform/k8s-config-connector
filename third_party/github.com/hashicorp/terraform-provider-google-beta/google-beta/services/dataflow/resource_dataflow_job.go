@@ -43,13 +43,27 @@ var activeJobNotFoundError = errors.New("active job not found")
 
 func resourceDataflowJobLabelDiffSuppress(k, old, new string, d *schema.ResourceData) bool {
 	// Example Diff: "labels.goog-dataflow-provided-template-version": "word_count" => ""
-	if strings.HasPrefix(k, resourceDataflowJobGoogleProvidedLabelPrefix) && new == "" {
+	if (strings.HasPrefix(k, resourceDataflowJobGoogleProvidedLabelPrefix) || strings.HasPrefix(k, "additional_user_labels.goog-dataflow-provided")) && new == "" {
 		// Suppress diff if field is a Google Dataflow-provided label key and has no explicitly set value in Config.
 		return true
 	}
 
+	// Suppress removal diff if additional_user_labels is omitted in config
+	if strings.HasPrefix(k, "additional_user_labels.") && new == "" {
+		if raw, ok := d.GetOk("additional_user_labels"); !ok || len(raw.(map[string]interface{})) == 0 {
+			return true
+		}
+	}
+
+	// Suppress removal diff if labels is omitted in config
+	if strings.HasPrefix(k, "labels.") && new == "" {
+		if raw, ok := d.GetOk("labels"); !ok || len(raw.(map[string]interface{})) == 0 {
+			return true
+		}
+	}
+
 	// Let diff be determined by labels (above)
-	if strings.HasPrefix(k, "labels.%") {
+	if strings.HasPrefix(k, "labels.%") || strings.HasPrefix(k, "additional_user_labels.%") {
 		return true
 	}
 

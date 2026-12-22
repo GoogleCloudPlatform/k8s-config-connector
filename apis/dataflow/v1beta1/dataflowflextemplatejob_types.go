@@ -95,15 +95,14 @@ type DataflowFlexTemplateJobSpec struct {
 	//  a Shared VPC network, you must use the complete URL.
 	SubnetworkRef *computev1beta1.ComputeSubnetworkRef `json:"subnetworkRef,omitempty"`
 
-	/* NOTYET
 	// Additional user labels to be specified for the job.
 	//  Keys and values must follow the restrictions specified in the [labeling
 	//  restrictions](https://cloud.google.com/compute/docs/labeling-resources#restrictions)
 	//  page.
 	//  An object containing a list of "key": value pairs.
 	//  Example: { "name": "wrench", "mass": "1kg", "count": "3" }.
+	// +optional
 	AdditionalUserLabels map[string]string `json:"additionalUserLabels,omitempty"`
-	*/
 
 	// The Cloud KMS key for the job.
 	KMSKeyNameRef *kmsv1beta1.KMSCryptoKeyRef `json:"kmsKeyNameRef,omitempty"`
