@@ -127,6 +127,8 @@ func dnsManagedZoneFuzzer() fuzztesting.KRMFuzzer_NoProto {
 }
 ```
 
+- **Parent Struct Registration:** When mapping fields inside nested structs that belong purely to Spec or Status, register the parent struct itself (e.g. `f.SpecField(".ParentStruct")` or `f.StatusField(".ParentStruct")`) so the opposite fuzzer does not fuzz empty message structs during round-trip testing.
+
 - **Spec-Only No-Proto Resources (No ObservedState or Status Fields):**
   - If the resource does not have an `ObservedState` or status fields in its Status:
     - Instantiate using `fuzztesting.NewKRMTypedSpecFuzzer_NoProto`, passing the zero-value API struct and the Spec FromAPI/ToAPI mappers.

@@ -35,6 +35,12 @@ fi
 
 # Hand-coded KRM types: generate-types is not applicable because IdentityPlatform has no proto definition in googleapis.
 
+# Generate OpenAPI mappers
+go run "${REPO_ROOT}/dev/tools/openapi-to-krm/cmd/generate-mapper/main.go" \
+  --mapper "github.com/GoogleCloudPlatform/k8s-config-connector/apis/identityplatform/v1beta1/IdentityPlatformConfigSpec::google.golang.org/api/identitytoolkit/v2/GoogleCloudIdentitytoolkitAdminV2Config" \
+  --mapper "github.com/GoogleCloudPlatform/k8s-config-connector/apis/identityplatform/v1beta1/IdentityPlatformConfigStatus::google.golang.org/api/identitytoolkit/v2/GoogleCloudIdentitytoolkitAdminV2Config" \
+  --output-file "${REPO_ROOT}/pkg/controller/direct/identityplatform/zz_generated.mappers.go"
+
 cd ${REPO_ROOT}
 if [[ -z "${SKIP_GENERATE_CRDS:-}" ]]; then
   dev/tasks/generate-crds
