@@ -577,6 +577,10 @@ type ComputeBackendServiceSpec struct {
 	// +optional
 	SessionAffinity *string `json:"sessionAffinity,omitempty"`
 
+	/* The full or partial URL of the service lb policy that this backend service is associated with. Can only be set if load balancing scheme is EXTERNAL, EXTERNAL_MANAGED, INTERNAL_MANAGED or INTERNAL_SELF_MANAGED and the scope is global. */
+	// +optional
+	ServiceLbPolicyRef *v1alpha1.ResourceRef `json:"serviceLbPolicyRef,omitempty"`
+
 	/* subsetting cannot be specified with haPolicy. */
 	// +optional
 	Subsetting *BackendserviceSubsetting `json:"subsetting,omitempty"`

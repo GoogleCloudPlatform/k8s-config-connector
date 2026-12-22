@@ -1056,7 +1056,9 @@ func ComputeBackendServiceSpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *
 	out.SecuritySettings = SecuritySettings_v1beta1_FromProto(mapCtx, in.GetSecuritySettings())
 	// MISSING: SelfLink
 	// MISSING: ServiceBindings
-	// MISSING: ServiceLbPolicy
+	if in.GetServiceLbPolicy() != "" {
+		out.ServiceLbPolicyRef = &krmcomputev1beta1.NetworkServicesServiceLBPolicyRef{External: in.GetServiceLbPolicy()}
+	}
 	out.SessionAffinity = in.SessionAffinity
 	out.StrongSessionAffinityCookie = BackendServiceHttpCookie_v1beta1_FromProto(mapCtx, in.GetStrongSessionAffinityCookie())
 	out.Subsetting = Subsetting_v1beta1_FromProto(mapCtx, in.GetSubsetting())
@@ -1125,7 +1127,9 @@ found existing non-generated mapping function "ComputeBackendServiceSpec_v1beta1
 		out.SecuritySettings = SecuritySettings_v1beta1_ToProto(mapCtx, in.SecuritySettings)
 		// MISSING: SelfLink
 		// MISSING: ServiceBindings
-		// MISSING: ServiceLbPolicy
+		if in.ServiceLbPolicyRef != nil {
+			out.ServiceLbPolicy = &in.ServiceLbPolicyRef.External
+		}
 		out.SessionAffinity = in.SessionAffinity
 		out.StrongSessionAffinityCookie = BackendServiceHttpCookie_v1beta1_ToProto(mapCtx, in.StrongSessionAffinityCookie)
 		out.Subsetting = Subsetting_v1beta1_ToProto(mapCtx, in.Subsetting)

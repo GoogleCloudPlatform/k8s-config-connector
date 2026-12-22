@@ -16,6 +16,7 @@ package mockcompute
 
 import (
 	"context"
+	"strings"
 
 	pb "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/generated/mockgcp/cloud/compute/v1"
 )
@@ -39,6 +40,15 @@ func (s *MockService) populateBackendServiceDefaults(ctx context.Context, obj *p
 
 	if obj.LoadBalancingScheme == nil {
 		obj.LoadBalancingScheme = PtrTo("EXTERNAL")
+	}
+
+	if obj.ServiceLbPolicy != nil {
+		if !strings.HasPrefix(*obj.ServiceLbPolicy, "//") {
+			obj.ServiceLbPolicy = PtrTo("//networkservices.googleapis.com/" + strings.TrimPrefix(*obj.ServiceLbPolicy, "/"))
+		}
+		if obj.Protocol == nil {
+			obj.Protocol = PtrTo("HTTP")
+		}
 	}
 
 	switch obj.GetProtocol() {

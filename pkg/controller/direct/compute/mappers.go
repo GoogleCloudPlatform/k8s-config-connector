@@ -345,6 +345,9 @@ func ComputeBackendServiceSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *kr
 	}
 
 	out.SecuritySettings = SecuritySettings_v1beta1_ToProto(mapCtx, in.SecuritySettings)
+	if in.ServiceLbPolicyRef != nil {
+		out.ServiceLbPolicy = &in.ServiceLbPolicyRef.External
+	}
 	out.SessionAffinity = in.SessionAffinity
 	out.StrongSessionAffinityCookie = BackendServiceStrongSessionAffinityCookie_v1beta1_ToProto(mapCtx, in.StrongSessionAffinityCookie)
 	out.Subsetting = Subsetting_v1beta1_ToProto(mapCtx, in.Subsetting)
@@ -412,6 +415,9 @@ func ComputeBackendServiceSpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *
 	}
 
 	out.SecuritySettings = SecuritySettings_v1beta1_FromProto(mapCtx, in.SecuritySettings)
+	if in.ServiceLbPolicy != nil && *in.ServiceLbPolicy != "" {
+		out.ServiceLbPolicyRef = &krm.NetworkServicesServiceLBPolicyRef{External: *in.ServiceLbPolicy}
+	}
 	out.SessionAffinity = in.SessionAffinity
 	out.StrongSessionAffinityCookie = BackendServiceStrongSessionAffinityCookie_v1beta1_FromProto(mapCtx, in.StrongSessionAffinityCookie)
 	out.Subsetting = Subsetting_v1beta1_FromProto(mapCtx, in.Subsetting)
