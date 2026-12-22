@@ -114,6 +114,12 @@ SNAP="$(mv_snapshot create SQLInstance "${INST_K8S}")"
 mv_wait_http create instance-rest "${REST_URL}" 200 900
 CREATE_RESP="${MV_RUN_DIR}/cloud/create-instance-rest.json"
 
+# Verify status.externalRef is populated with canonical resource path (PR #18905)
+STATUS_REF="$(jq -r '.status.externalRef // empty' "${SNAP}")"
+mv_record create "status.externalRef" INFO "${SNAP#"${MV_RUN_DIR}"/}" "${STATUS_REF:-<none>}"
+WANT_REF="projects/${GCP_PROJECT_ID}/instances/${INST_K8S}"
+mv_expect_jq create "status.externalRef matches canonical resource path" "${SNAP}" '.status.externalRef' "${WANT_REF}"
+
 # Compare spec fields out-of-band via raw REST API
 WANT_REGION="$(jq -r '.spec.region // empty' "${SNAP}")"
 WANT_DB_VER="$(jq -r '.spec.databaseVersion // empty' "${SNAP}")"
@@ -256,6 +262,11 @@ if [[ -n "${UPDATE}" ]]; then
   SNAP_UPD="$(mv_snapshot update SQLInstance "${INST_K8S}")"
   mv_wait_http update instance-rest "${REST_URL}" 200 900
   UPDATE_RESP="${MV_RUN_DIR}/cloud/update-instance-rest.json"
+
+  # Verify status.externalRef is preserved on update (PR #18905)
+  STATUS_REF_UPD="$(jq -r '.status.externalRef // empty' "${SNAP_UPD}")"
+  mv_record update "status.externalRef" INFO "${SNAP_UPD#"${MV_RUN_DIR}"/}" "${STATUS_REF_UPD:-<none>}"
+  mv_expect_jq update "status.externalRef matches canonical resource path" "${SNAP_UPD}" '.status.externalRef' "${WANT_REF}"
 
   UPD_DISK_SIZE="$(jq -r '.spec.settings.diskSize // empty' "${SNAP_UPD}")"
   if [[ -n "${UPD_DISK_SIZE}" ]]; then
