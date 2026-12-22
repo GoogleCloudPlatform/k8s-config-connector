@@ -92,3 +92,52 @@ func DiscoveryConfig_OrgConfig_ToProto(mapCtx *direct.MapContext, in *krm.Discov
 	}
 	return out
 }
+
+func SecretManagerCredential_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.SecretManagerCredential) *krm.SecretManagerCredential {
+	return SecretManagerCredential_FromProto(mapCtx, in)
+}
+
+func SecretManagerCredential_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krm.SecretManagerCredential) *pb.SecretManagerCredential {
+	return SecretManagerCredential_ToProto(mapCtx, in)
+}
+
+func DiscoveryConfig_OrgConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DiscoveryConfig_OrgConfig) *krm.DiscoveryConfig_OrgConfig {
+	return DiscoveryConfig_OrgConfig_FromProto(mapCtx, in)
+}
+
+func DiscoveryConfig_OrgConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krm.DiscoveryConfig_OrgConfig) *pb.DiscoveryConfig_OrgConfig {
+	return DiscoveryConfig_OrgConfig_ToProto(mapCtx, in)
+}
+
+var (
+	DLPConnectionSpec_FromProto          = DLPConnectionSpec_v1alpha1_FromProto
+	DLPConnectionSpec_ToProto            = DLPConnectionSpec_v1alpha1_ToProto
+	DLPConnectionObservedState_FromProto = DLPConnectionObservedState_v1alpha1_FromProto
+	DLPConnectionObservedState_ToProto   = DLPConnectionObservedState_v1alpha1_ToProto
+
+	DLPContentPolicySpec_FromProto          = DLPContentPolicySpec_v1alpha1_FromProto
+	DLPContentPolicySpec_ToProto            = DLPContentPolicySpec_v1alpha1_ToProto
+	DLPContentPolicyObservedState_FromProto = DLPContentPolicyObservedState_v1alpha1_FromProto
+	DLPContentPolicyObservedState_ToProto   = DLPContentPolicyObservedState_v1alpha1_ToProto
+
+	DLPDiscoveryConfigSpec_FromProto          = DLPDiscoveryConfigSpec_v1alpha1_FromProto
+	DLPDiscoveryConfigSpec_ToProto            = DLPDiscoveryConfigSpec_v1alpha1_ToProto
+	DLPDiscoveryConfigObservedState_FromProto = DLPDiscoveryConfigObservedState_v1alpha1_FromProto
+	DLPDiscoveryConfigObservedState_ToProto   = DLPDiscoveryConfigObservedState_v1alpha1_ToProto
+
+	DLPJobSpec_FromProto          = DLPJobSpec_v1alpha1_FromProto
+	DLPJobSpec_ToProto            = DLPJobSpec_v1alpha1_ToProto
+	DLPJobObservedState_FromProto = DLPJobObservedState_v1alpha1_FromProto
+	DLPJobObservedState_ToProto   = DLPJobObservedState_v1alpha1_ToProto
+
+	DiscoveryStartingLocation_FromProto = DiscoveryStartingLocation_v1alpha1_FromProto
+	DiscoveryStartingLocation_ToProto   = DiscoveryStartingLocation_v1alpha1_ToProto
+
+	InspectJobConfig_ToProto      = InspectJobConfig_v1alpha1_ToProto
+	RiskAnalysisJobConfig_ToProto = RiskAnalysisJobConfig_v1alpha1_ToProto
+
+	Empty_v1alpha1_FromProto  = Empty_FromProto
+	Empty_v1alpha1_ToProto    = Empty_ToProto
+	string_v1alpha1_FromProto = string_FromProto
+	string_v1alpha1_ToProto   = string_ToProto
+)

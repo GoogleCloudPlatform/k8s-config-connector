@@ -18,7 +18,7 @@
 
 // +generated:mapper
 // krm.group: dlp.cnrm.cloud.google.com
-// krm.version: v1alpha1
+// krm.version: v1beta1
 // proto.service: google.privacy.dlp.v2
 // proto.service: google.type
 
@@ -26,7 +26,8 @@ package dlp
 
 import (
 	pb "cloud.google.com/go/dlp/apiv2/dlppb"
-	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/dlp/v1alpha1"
+	krmdlpv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/dlp/v1alpha1"
+	krmdlpv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/dlp/v1beta1"
 	krmpubsubv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/pubsub/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 	datepb "google.golang.org/genproto/googleapis/type/date"
@@ -34,102 +35,102 @@ import (
 	timeofdaypb "google.golang.org/genproto/googleapis/type/timeofday"
 )
 
-func Action_FromProto(mapCtx *direct.MapContext, in *pb.Action) *krm.Action {
+func Action_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Action) *krmdlpv1alpha1.Action {
 	if in == nil {
 		return nil
 	}
-	out := &krm.Action{}
-	out.SaveFindings = Action_SaveFindings_FromProto(mapCtx, in.GetSaveFindings())
-	out.PubSub = Action_PublishToPubSub_FromProto(mapCtx, in.GetPubSub())
-	out.PublishSummaryToCscc = Action_PublishSummaryToCscc_FromProto(mapCtx, in.GetPublishSummaryToCscc())
-	out.PublishFindingsToCloudDataCatalog = Action_PublishFindingsToCloudDataCatalog_FromProto(mapCtx, in.GetPublishFindingsToCloudDataCatalog())
-	out.Deidentify = Action_Deidentify_FromProto(mapCtx, in.GetDeidentify())
-	out.JobNotificationEmails = Action_JobNotificationEmails_FromProto(mapCtx, in.GetJobNotificationEmails())
-	out.PublishToStackdriver = Action_PublishToStackdriver_FromProto(mapCtx, in.GetPublishToStackdriver())
+	out := &krmdlpv1alpha1.Action{}
+	out.SaveFindings = Action_SaveFindings_v1alpha1_FromProto(mapCtx, in.GetSaveFindings())
+	out.PubSub = Action_PublishToPubSub_v1alpha1_FromProto(mapCtx, in.GetPubSub())
+	out.PublishSummaryToCscc = Action_PublishSummaryToCscc_v1alpha1_FromProto(mapCtx, in.GetPublishSummaryToCscc())
+	out.PublishFindingsToCloudDataCatalog = Action_PublishFindingsToCloudDataCatalog_v1alpha1_FromProto(mapCtx, in.GetPublishFindingsToCloudDataCatalog())
+	out.Deidentify = Action_Deidentify_v1alpha1_FromProto(mapCtx, in.GetDeidentify())
+	out.JobNotificationEmails = Action_JobNotificationEmails_v1alpha1_FromProto(mapCtx, in.GetJobNotificationEmails())
+	out.PublishToStackdriver = Action_PublishToStackdriver_v1alpha1_FromProto(mapCtx, in.GetPublishToStackdriver())
 	return out
 }
-func Action_ToProto(mapCtx *direct.MapContext, in *krm.Action) *pb.Action {
+func Action_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.Action) *pb.Action {
 	if in == nil {
 		return nil
 	}
 	out := &pb.Action{}
-	if oneof := Action_SaveFindings_ToProto(mapCtx, in.SaveFindings); oneof != nil {
+	if oneof := Action_SaveFindings_v1alpha1_ToProto(mapCtx, in.SaveFindings); oneof != nil {
 		out.Action = &pb.Action_SaveFindings_{SaveFindings: oneof}
 	}
-	if oneof := Action_PublishToPubSub_ToProto(mapCtx, in.PubSub); oneof != nil {
+	if oneof := Action_PublishToPubSub_v1alpha1_ToProto(mapCtx, in.PubSub); oneof != nil {
 		out.Action = &pb.Action_PubSub{PubSub: oneof}
 	}
-	if oneof := Action_PublishSummaryToCscc_ToProto(mapCtx, in.PublishSummaryToCscc); oneof != nil {
+	if oneof := Action_PublishSummaryToCscc_v1alpha1_ToProto(mapCtx, in.PublishSummaryToCscc); oneof != nil {
 		out.Action = &pb.Action_PublishSummaryToCscc_{PublishSummaryToCscc: oneof}
 	}
-	if oneof := Action_PublishFindingsToCloudDataCatalog_ToProto(mapCtx, in.PublishFindingsToCloudDataCatalog); oneof != nil {
+	if oneof := Action_PublishFindingsToCloudDataCatalog_v1alpha1_ToProto(mapCtx, in.PublishFindingsToCloudDataCatalog); oneof != nil {
 		out.Action = &pb.Action_PublishFindingsToCloudDataCatalog_{PublishFindingsToCloudDataCatalog: oneof}
 	}
-	if oneof := Action_Deidentify_ToProto(mapCtx, in.Deidentify); oneof != nil {
+	if oneof := Action_Deidentify_v1alpha1_ToProto(mapCtx, in.Deidentify); oneof != nil {
 		out.Action = &pb.Action_Deidentify_{Deidentify: oneof}
 	}
-	if oneof := Action_JobNotificationEmails_ToProto(mapCtx, in.JobNotificationEmails); oneof != nil {
+	if oneof := Action_JobNotificationEmails_v1alpha1_ToProto(mapCtx, in.JobNotificationEmails); oneof != nil {
 		out.Action = &pb.Action_JobNotificationEmails_{JobNotificationEmails: oneof}
 	}
-	if oneof := Action_PublishToStackdriver_ToProto(mapCtx, in.PublishToStackdriver); oneof != nil {
+	if oneof := Action_PublishToStackdriver_v1alpha1_ToProto(mapCtx, in.PublishToStackdriver); oneof != nil {
 		out.Action = &pb.Action_PublishToStackdriver_{PublishToStackdriver: oneof}
 	}
 	return out
 }
-func ActionDetails_FromProto(mapCtx *direct.MapContext, in *pb.ActionDetails) *krm.ActionDetails {
+func ActionDetails_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ActionDetails) *krmdlpv1alpha1.ActionDetails {
 	if in == nil {
 		return nil
 	}
-	out := &krm.ActionDetails{}
-	out.DeidentifyDetails = DeidentifyDataSourceDetails_FromProto(mapCtx, in.GetDeidentifyDetails())
+	out := &krmdlpv1alpha1.ActionDetails{}
+	out.DeidentifyDetails = DeidentifyDataSourceDetails_v1alpha1_FromProto(mapCtx, in.GetDeidentifyDetails())
 	return out
 }
-func ActionDetails_ToProto(mapCtx *direct.MapContext, in *krm.ActionDetails) *pb.ActionDetails {
+func ActionDetails_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.ActionDetails) *pb.ActionDetails {
 	if in == nil {
 		return nil
 	}
 	out := &pb.ActionDetails{}
-	if oneof := DeidentifyDataSourceDetails_ToProto(mapCtx, in.DeidentifyDetails); oneof != nil {
+	if oneof := DeidentifyDataSourceDetails_v1alpha1_ToProto(mapCtx, in.DeidentifyDetails); oneof != nil {
 		out.Details = &pb.ActionDetails_DeidentifyDetails{DeidentifyDetails: oneof}
 	}
 	return out
 }
-func ActionDetailsObservedState_FromProto(mapCtx *direct.MapContext, in *pb.ActionDetails) *krm.ActionDetailsObservedState {
+func ActionDetailsObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ActionDetails) *krmdlpv1alpha1.ActionDetailsObservedState {
 	if in == nil {
 		return nil
 	}
-	out := &krm.ActionDetailsObservedState{}
-	out.DeidentifyDetails = DeidentifyDataSourceDetailsObservedState_FromProto(mapCtx, in.GetDeidentifyDetails())
+	out := &krmdlpv1alpha1.ActionDetailsObservedState{}
+	out.DeidentifyDetails = DeidentifyDataSourceDetailsObservedState_v1alpha1_FromProto(mapCtx, in.GetDeidentifyDetails())
 	return out
 }
-func ActionDetailsObservedState_ToProto(mapCtx *direct.MapContext, in *krm.ActionDetailsObservedState) *pb.ActionDetails {
+func ActionDetailsObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.ActionDetailsObservedState) *pb.ActionDetails {
 	if in == nil {
 		return nil
 	}
 	out := &pb.ActionDetails{}
-	if oneof := DeidentifyDataSourceDetailsObservedState_ToProto(mapCtx, in.DeidentifyDetails); oneof != nil {
+	if oneof := DeidentifyDataSourceDetailsObservedState_v1alpha1_ToProto(mapCtx, in.DeidentifyDetails); oneof != nil {
 		out.Details = &pb.ActionDetails_DeidentifyDetails{DeidentifyDetails: oneof}
 	}
 	return out
 }
-func Action_Deidentify_FromProto(mapCtx *direct.MapContext, in *pb.Action_Deidentify) *krm.Action_Deidentify {
+func Action_Deidentify_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Action_Deidentify) *krmdlpv1alpha1.Action_Deidentify {
 	if in == nil {
 		return nil
 	}
-	out := &krm.Action_Deidentify{}
-	out.TransformationConfig = TransformationConfig_FromProto(mapCtx, in.GetTransformationConfig())
-	out.TransformationDetailsStorageConfig = TransformationDetailsStorageConfig_FromProto(mapCtx, in.GetTransformationDetailsStorageConfig())
+	out := &krmdlpv1alpha1.Action_Deidentify{}
+	out.TransformationConfig = TransformationConfig_v1alpha1_FromProto(mapCtx, in.GetTransformationConfig())
+	out.TransformationDetailsStorageConfig = TransformationDetailsStorageConfig_v1alpha1_FromProto(mapCtx, in.GetTransformationDetailsStorageConfig())
 	out.CloudStorageOutput = direct.LazyPtr(in.GetCloudStorageOutput())
 	out.FileTypesToTransform = direct.EnumSlice_FromProto(mapCtx, in.FileTypesToTransform)
 	return out
 }
-func Action_Deidentify_ToProto(mapCtx *direct.MapContext, in *krm.Action_Deidentify) *pb.Action_Deidentify {
+func Action_Deidentify_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.Action_Deidentify) *pb.Action_Deidentify {
 	if in == nil {
 		return nil
 	}
 	out := &pb.Action_Deidentify{}
-	out.TransformationConfig = TransformationConfig_ToProto(mapCtx, in.TransformationConfig)
-	out.TransformationDetailsStorageConfig = TransformationDetailsStorageConfig_ToProto(mapCtx, in.TransformationDetailsStorageConfig)
+	out.TransformationConfig = TransformationConfig_v1alpha1_ToProto(mapCtx, in.TransformationConfig)
+	out.TransformationDetailsStorageConfig = TransformationDetailsStorageConfig_v1alpha1_ToProto(mapCtx, in.TransformationDetailsStorageConfig)
 	if oneof := Action_Deidentify_CloudStorageOutput_ToProto(mapCtx, in.CloudStorageOutput); oneof != nil {
 		out.Output = oneof
 	}
@@ -142,59 +143,59 @@ func Action_Deidentify_CloudStorageOutput_ToProto(mapCtx *direct.MapContext, in 
 	}
 	return &pb.Action_Deidentify_CloudStorageOutput{CloudStorageOutput: *in}
 }
-func Action_JobNotificationEmails_FromProto(mapCtx *direct.MapContext, in *pb.Action_JobNotificationEmails) *krm.Action_JobNotificationEmails {
+func Action_JobNotificationEmails_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Action_JobNotificationEmails) *krmdlpv1alpha1.Action_JobNotificationEmails {
 	if in == nil {
 		return nil
 	}
-	out := &krm.Action_JobNotificationEmails{}
+	out := &krmdlpv1alpha1.Action_JobNotificationEmails{}
 	return out
 }
-func Action_JobNotificationEmails_ToProto(mapCtx *direct.MapContext, in *krm.Action_JobNotificationEmails) *pb.Action_JobNotificationEmails {
+func Action_JobNotificationEmails_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.Action_JobNotificationEmails) *pb.Action_JobNotificationEmails {
 	if in == nil {
 		return nil
 	}
 	out := &pb.Action_JobNotificationEmails{}
 	return out
 }
-func Action_PublishFindingsToCloudDataCatalog_FromProto(mapCtx *direct.MapContext, in *pb.Action_PublishFindingsToCloudDataCatalog) *krm.Action_PublishFindingsToCloudDataCatalog {
+func Action_PublishFindingsToCloudDataCatalog_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Action_PublishFindingsToCloudDataCatalog) *krmdlpv1alpha1.Action_PublishFindingsToCloudDataCatalog {
 	if in == nil {
 		return nil
 	}
-	out := &krm.Action_PublishFindingsToCloudDataCatalog{}
+	out := &krmdlpv1alpha1.Action_PublishFindingsToCloudDataCatalog{}
 	return out
 }
-func Action_PublishFindingsToCloudDataCatalog_ToProto(mapCtx *direct.MapContext, in *krm.Action_PublishFindingsToCloudDataCatalog) *pb.Action_PublishFindingsToCloudDataCatalog {
+func Action_PublishFindingsToCloudDataCatalog_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.Action_PublishFindingsToCloudDataCatalog) *pb.Action_PublishFindingsToCloudDataCatalog {
 	if in == nil {
 		return nil
 	}
 	out := &pb.Action_PublishFindingsToCloudDataCatalog{}
 	return out
 }
-func Action_PublishSummaryToCscc_FromProto(mapCtx *direct.MapContext, in *pb.Action_PublishSummaryToCscc) *krm.Action_PublishSummaryToCscc {
+func Action_PublishSummaryToCscc_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Action_PublishSummaryToCscc) *krmdlpv1alpha1.Action_PublishSummaryToCscc {
 	if in == nil {
 		return nil
 	}
-	out := &krm.Action_PublishSummaryToCscc{}
+	out := &krmdlpv1alpha1.Action_PublishSummaryToCscc{}
 	return out
 }
-func Action_PublishSummaryToCscc_ToProto(mapCtx *direct.MapContext, in *krm.Action_PublishSummaryToCscc) *pb.Action_PublishSummaryToCscc {
+func Action_PublishSummaryToCscc_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.Action_PublishSummaryToCscc) *pb.Action_PublishSummaryToCscc {
 	if in == nil {
 		return nil
 	}
 	out := &pb.Action_PublishSummaryToCscc{}
 	return out
 }
-func Action_PublishToPubSub_FromProto(mapCtx *direct.MapContext, in *pb.Action_PublishToPubSub) *krm.Action_PublishToPubSub {
+func Action_PublishToPubSub_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Action_PublishToPubSub) *krmdlpv1alpha1.Action_PublishToPubSub {
 	if in == nil {
 		return nil
 	}
-	out := &krm.Action_PublishToPubSub{}
+	out := &krmdlpv1alpha1.Action_PublishToPubSub{}
 	if in.GetTopic() != "" {
 		out.TopicRef = &krmpubsubv1beta1.PubSubTopicRef{External: in.GetTopic()}
 	}
 	return out
 }
-func Action_PublishToPubSub_ToProto(mapCtx *direct.MapContext, in *krm.Action_PublishToPubSub) *pb.Action_PublishToPubSub {
+func Action_PublishToPubSub_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.Action_PublishToPubSub) *pb.Action_PublishToPubSub {
 	if in == nil {
 		return nil
 	}
@@ -204,92 +205,92 @@ func Action_PublishToPubSub_ToProto(mapCtx *direct.MapContext, in *krm.Action_Pu
 	}
 	return out
 }
-func Action_PublishToStackdriver_FromProto(mapCtx *direct.MapContext, in *pb.Action_PublishToStackdriver) *krm.Action_PublishToStackdriver {
+func Action_PublishToStackdriver_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Action_PublishToStackdriver) *krmdlpv1alpha1.Action_PublishToStackdriver {
 	if in == nil {
 		return nil
 	}
-	out := &krm.Action_PublishToStackdriver{}
+	out := &krmdlpv1alpha1.Action_PublishToStackdriver{}
 	return out
 }
-func Action_PublishToStackdriver_ToProto(mapCtx *direct.MapContext, in *krm.Action_PublishToStackdriver) *pb.Action_PublishToStackdriver {
+func Action_PublishToStackdriver_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.Action_PublishToStackdriver) *pb.Action_PublishToStackdriver {
 	if in == nil {
 		return nil
 	}
 	out := &pb.Action_PublishToStackdriver{}
 	return out
 }
-func Action_SaveFindings_FromProto(mapCtx *direct.MapContext, in *pb.Action_SaveFindings) *krm.Action_SaveFindings {
+func Action_SaveFindings_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Action_SaveFindings) *krmdlpv1alpha1.Action_SaveFindings {
 	if in == nil {
 		return nil
 	}
-	out := &krm.Action_SaveFindings{}
-	out.OutputConfig = OutputStorageConfig_FromProto(mapCtx, in.GetOutputConfig())
+	out := &krmdlpv1alpha1.Action_SaveFindings{}
+	out.OutputConfig = OutputStorageConfig_v1alpha1_FromProto(mapCtx, in.GetOutputConfig())
 	return out
 }
-func Action_SaveFindings_ToProto(mapCtx *direct.MapContext, in *krm.Action_SaveFindings) *pb.Action_SaveFindings {
+func Action_SaveFindings_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.Action_SaveFindings) *pb.Action_SaveFindings {
 	if in == nil {
 		return nil
 	}
 	out := &pb.Action_SaveFindings{}
-	out.OutputConfig = OutputStorageConfig_ToProto(mapCtx, in.OutputConfig)
+	out.OutputConfig = OutputStorageConfig_v1alpha1_ToProto(mapCtx, in.OutputConfig)
 	return out
 }
-func AllOtherDatabaseResources_FromProto(mapCtx *direct.MapContext, in *pb.AllOtherDatabaseResources) *krm.AllOtherDatabaseResources {
+func AllOtherDatabaseResources_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.AllOtherDatabaseResources) *krmdlpv1alpha1.AllOtherDatabaseResources {
 	if in == nil {
 		return nil
 	}
-	out := &krm.AllOtherDatabaseResources{}
+	out := &krmdlpv1alpha1.AllOtherDatabaseResources{}
 	return out
 }
-func AllOtherDatabaseResources_ToProto(mapCtx *direct.MapContext, in *krm.AllOtherDatabaseResources) *pb.AllOtherDatabaseResources {
+func AllOtherDatabaseResources_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.AllOtherDatabaseResources) *pb.AllOtherDatabaseResources {
 	if in == nil {
 		return nil
 	}
 	out := &pb.AllOtherDatabaseResources{}
 	return out
 }
-func AllOtherResources_FromProto(mapCtx *direct.MapContext, in *pb.AllOtherResources) *krm.AllOtherResources {
+func AllOtherResources_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.AllOtherResources) *krmdlpv1alpha1.AllOtherResources {
 	if in == nil {
 		return nil
 	}
-	out := &krm.AllOtherResources{}
+	out := &krmdlpv1alpha1.AllOtherResources{}
 	return out
 }
-func AllOtherResources_ToProto(mapCtx *direct.MapContext, in *krm.AllOtherResources) *pb.AllOtherResources {
+func AllOtherResources_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.AllOtherResources) *pb.AllOtherResources {
 	if in == nil {
 		return nil
 	}
 	out := &pb.AllOtherResources{}
 	return out
 }
-func AmazonS3Bucket_FromProto(mapCtx *direct.MapContext, in *pb.AmazonS3Bucket) *krm.AmazonS3Bucket {
+func AmazonS3Bucket_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.AmazonS3Bucket) *krmdlpv1alpha1.AmazonS3Bucket {
 	if in == nil {
 		return nil
 	}
-	out := &krm.AmazonS3Bucket{}
-	out.AwsAccount = AwsAccount_FromProto(mapCtx, in.GetAwsAccount())
+	out := &krmdlpv1alpha1.AmazonS3Bucket{}
+	out.AwsAccount = AwsAccount_v1alpha1_FromProto(mapCtx, in.GetAwsAccount())
 	out.BucketName = direct.LazyPtr(in.GetBucketName())
 	return out
 }
-func AmazonS3Bucket_ToProto(mapCtx *direct.MapContext, in *krm.AmazonS3Bucket) *pb.AmazonS3Bucket {
+func AmazonS3Bucket_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.AmazonS3Bucket) *pb.AmazonS3Bucket {
 	if in == nil {
 		return nil
 	}
 	out := &pb.AmazonS3Bucket{}
-	out.AwsAccount = AwsAccount_ToProto(mapCtx, in.AwsAccount)
+	out.AwsAccount = AwsAccount_v1alpha1_ToProto(mapCtx, in.AwsAccount)
 	out.BucketName = direct.ValueOf(in.BucketName)
 	return out
 }
-func AmazonS3BucketConditions_FromProto(mapCtx *direct.MapContext, in *pb.AmazonS3BucketConditions) *krm.AmazonS3BucketConditions {
+func AmazonS3BucketConditions_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.AmazonS3BucketConditions) *krmdlpv1alpha1.AmazonS3BucketConditions {
 	if in == nil {
 		return nil
 	}
-	out := &krm.AmazonS3BucketConditions{}
+	out := &krmdlpv1alpha1.AmazonS3BucketConditions{}
 	out.BucketTypes = direct.EnumSlice_FromProto(mapCtx, in.BucketTypes)
 	out.ObjectStorageClasses = direct.EnumSlice_FromProto(mapCtx, in.ObjectStorageClasses)
 	return out
 }
-func AmazonS3BucketConditions_ToProto(mapCtx *direct.MapContext, in *krm.AmazonS3BucketConditions) *pb.AmazonS3BucketConditions {
+func AmazonS3BucketConditions_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.AmazonS3BucketConditions) *pb.AmazonS3BucketConditions {
 	if in == nil {
 		return nil
 	}
@@ -298,97 +299,97 @@ func AmazonS3BucketConditions_ToProto(mapCtx *direct.MapContext, in *krm.AmazonS
 	out.ObjectStorageClasses = direct.EnumSlice_ToProto[pb.AmazonS3BucketConditions_ObjectStorageClass](mapCtx, in.ObjectStorageClasses)
 	return out
 }
-func AmazonS3BucketRegex_FromProto(mapCtx *direct.MapContext, in *pb.AmazonS3BucketRegex) *krm.AmazonS3BucketRegex {
+func AmazonS3BucketRegex_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.AmazonS3BucketRegex) *krmdlpv1alpha1.AmazonS3BucketRegex {
 	if in == nil {
 		return nil
 	}
-	out := &krm.AmazonS3BucketRegex{}
-	out.AwsAccountRegex = AwsAccountRegex_FromProto(mapCtx, in.GetAwsAccountRegex())
+	out := &krmdlpv1alpha1.AmazonS3BucketRegex{}
+	out.AwsAccountRegex = AwsAccountRegex_v1alpha1_FromProto(mapCtx, in.GetAwsAccountRegex())
 	out.BucketNameRegex = direct.LazyPtr(in.GetBucketNameRegex())
 	return out
 }
-func AmazonS3BucketRegex_ToProto(mapCtx *direct.MapContext, in *krm.AmazonS3BucketRegex) *pb.AmazonS3BucketRegex {
+func AmazonS3BucketRegex_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.AmazonS3BucketRegex) *pb.AmazonS3BucketRegex {
 	if in == nil {
 		return nil
 	}
 	out := &pb.AmazonS3BucketRegex{}
-	out.AwsAccountRegex = AwsAccountRegex_ToProto(mapCtx, in.AwsAccountRegex)
+	out.AwsAccountRegex = AwsAccountRegex_v1alpha1_ToProto(mapCtx, in.AwsAccountRegex)
 	out.BucketNameRegex = direct.ValueOf(in.BucketNameRegex)
 	return out
 }
-func AnalyzeDataSourceRiskDetails_FromProto(mapCtx *direct.MapContext, in *pb.AnalyzeDataSourceRiskDetails) *krm.AnalyzeDataSourceRiskDetails {
+func AnalyzeDataSourceRiskDetails_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.AnalyzeDataSourceRiskDetails) *krmdlpv1alpha1.AnalyzeDataSourceRiskDetails {
 	if in == nil {
 		return nil
 	}
-	out := &krm.AnalyzeDataSourceRiskDetails{}
-	out.RequestedPrivacyMetric = PrivacyMetric_FromProto(mapCtx, in.GetRequestedPrivacyMetric())
-	out.RequestedSourceTable = BigQueryTable_FromProto(mapCtx, in.GetRequestedSourceTable())
-	out.NumericalStatsResult = AnalyzeDataSourceRiskDetails_NumericalStatsResult_FromProto(mapCtx, in.GetNumericalStatsResult())
-	out.CategoricalStatsResult = AnalyzeDataSourceRiskDetails_CategoricalStatsResult_FromProto(mapCtx, in.GetCategoricalStatsResult())
-	out.KAnonymityResult = AnalyzeDataSourceRiskDetails_KAnonymityResult_FromProto(mapCtx, in.GetKAnonymityResult())
-	out.LDiversityResult = AnalyzeDataSourceRiskDetails_LDiversityResult_FromProto(mapCtx, in.GetLDiversityResult())
-	out.KMapEstimationResult = AnalyzeDataSourceRiskDetails_KMapEstimationResult_FromProto(mapCtx, in.GetKMapEstimationResult())
-	out.DeltaPresenceEstimationResult = AnalyzeDataSourceRiskDetails_DeltaPresenceEstimationResult_FromProto(mapCtx, in.GetDeltaPresenceEstimationResult())
-	out.RequestedOptions = AnalyzeDataSourceRiskDetails_RequestedRiskAnalysisOptions_FromProto(mapCtx, in.GetRequestedOptions())
+	out := &krmdlpv1alpha1.AnalyzeDataSourceRiskDetails{}
+	out.RequestedPrivacyMetric = PrivacyMetric_v1alpha1_FromProto(mapCtx, in.GetRequestedPrivacyMetric())
+	out.RequestedSourceTable = BigQueryTable_v1alpha1_FromProto(mapCtx, in.GetRequestedSourceTable())
+	out.NumericalStatsResult = AnalyzeDataSourceRiskDetails_NumericalStatsResult_v1alpha1_FromProto(mapCtx, in.GetNumericalStatsResult())
+	out.CategoricalStatsResult = AnalyzeDataSourceRiskDetails_CategoricalStatsResult_v1alpha1_FromProto(mapCtx, in.GetCategoricalStatsResult())
+	out.KAnonymityResult = AnalyzeDataSourceRiskDetails_KAnonymityResult_v1alpha1_FromProto(mapCtx, in.GetKAnonymityResult())
+	out.LDiversityResult = AnalyzeDataSourceRiskDetails_LDiversityResult_v1alpha1_FromProto(mapCtx, in.GetLDiversityResult())
+	out.KMapEstimationResult = AnalyzeDataSourceRiskDetails_KMapEstimationResult_v1alpha1_FromProto(mapCtx, in.GetKMapEstimationResult())
+	out.DeltaPresenceEstimationResult = AnalyzeDataSourceRiskDetails_DeltaPresenceEstimationResult_v1alpha1_FromProto(mapCtx, in.GetDeltaPresenceEstimationResult())
+	out.RequestedOptions = AnalyzeDataSourceRiskDetails_RequestedRiskAnalysisOptions_v1alpha1_FromProto(mapCtx, in.GetRequestedOptions())
 	return out
 }
-func AnalyzeDataSourceRiskDetails_ToProto(mapCtx *direct.MapContext, in *krm.AnalyzeDataSourceRiskDetails) *pb.AnalyzeDataSourceRiskDetails {
+func AnalyzeDataSourceRiskDetails_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.AnalyzeDataSourceRiskDetails) *pb.AnalyzeDataSourceRiskDetails {
 	if in == nil {
 		return nil
 	}
 	out := &pb.AnalyzeDataSourceRiskDetails{}
-	out.RequestedPrivacyMetric = PrivacyMetric_ToProto(mapCtx, in.RequestedPrivacyMetric)
-	out.RequestedSourceTable = BigQueryTable_ToProto(mapCtx, in.RequestedSourceTable)
-	if oneof := AnalyzeDataSourceRiskDetails_NumericalStatsResult_ToProto(mapCtx, in.NumericalStatsResult); oneof != nil {
+	out.RequestedPrivacyMetric = PrivacyMetric_v1alpha1_ToProto(mapCtx, in.RequestedPrivacyMetric)
+	out.RequestedSourceTable = BigQueryTable_v1alpha1_ToProto(mapCtx, in.RequestedSourceTable)
+	if oneof := AnalyzeDataSourceRiskDetails_NumericalStatsResult_v1alpha1_ToProto(mapCtx, in.NumericalStatsResult); oneof != nil {
 		out.Result = &pb.AnalyzeDataSourceRiskDetails_NumericalStatsResult_{NumericalStatsResult: oneof}
 	}
-	if oneof := AnalyzeDataSourceRiskDetails_CategoricalStatsResult_ToProto(mapCtx, in.CategoricalStatsResult); oneof != nil {
+	if oneof := AnalyzeDataSourceRiskDetails_CategoricalStatsResult_v1alpha1_ToProto(mapCtx, in.CategoricalStatsResult); oneof != nil {
 		out.Result = &pb.AnalyzeDataSourceRiskDetails_CategoricalStatsResult_{CategoricalStatsResult: oneof}
 	}
-	if oneof := AnalyzeDataSourceRiskDetails_KAnonymityResult_ToProto(mapCtx, in.KAnonymityResult); oneof != nil {
+	if oneof := AnalyzeDataSourceRiskDetails_KAnonymityResult_v1alpha1_ToProto(mapCtx, in.KAnonymityResult); oneof != nil {
 		out.Result = &pb.AnalyzeDataSourceRiskDetails_KAnonymityResult_{KAnonymityResult: oneof}
 	}
-	if oneof := AnalyzeDataSourceRiskDetails_LDiversityResult_ToProto(mapCtx, in.LDiversityResult); oneof != nil {
+	if oneof := AnalyzeDataSourceRiskDetails_LDiversityResult_v1alpha1_ToProto(mapCtx, in.LDiversityResult); oneof != nil {
 		out.Result = &pb.AnalyzeDataSourceRiskDetails_LDiversityResult_{LDiversityResult: oneof}
 	}
-	if oneof := AnalyzeDataSourceRiskDetails_KMapEstimationResult_ToProto(mapCtx, in.KMapEstimationResult); oneof != nil {
+	if oneof := AnalyzeDataSourceRiskDetails_KMapEstimationResult_v1alpha1_ToProto(mapCtx, in.KMapEstimationResult); oneof != nil {
 		out.Result = &pb.AnalyzeDataSourceRiskDetails_KMapEstimationResult_{KMapEstimationResult: oneof}
 	}
-	if oneof := AnalyzeDataSourceRiskDetails_DeltaPresenceEstimationResult_ToProto(mapCtx, in.DeltaPresenceEstimationResult); oneof != nil {
+	if oneof := AnalyzeDataSourceRiskDetails_DeltaPresenceEstimationResult_v1alpha1_ToProto(mapCtx, in.DeltaPresenceEstimationResult); oneof != nil {
 		out.Result = &pb.AnalyzeDataSourceRiskDetails_DeltaPresenceEstimationResult_{DeltaPresenceEstimationResult: oneof}
 	}
-	out.RequestedOptions = AnalyzeDataSourceRiskDetails_RequestedRiskAnalysisOptions_ToProto(mapCtx, in.RequestedOptions)
+	out.RequestedOptions = AnalyzeDataSourceRiskDetails_RequestedRiskAnalysisOptions_v1alpha1_ToProto(mapCtx, in.RequestedOptions)
 	return out
 }
-func AnalyzeDataSourceRiskDetails_CategoricalStatsResult_FromProto(mapCtx *direct.MapContext, in *pb.AnalyzeDataSourceRiskDetails_CategoricalStatsResult) *krm.AnalyzeDataSourceRiskDetails_CategoricalStatsResult {
+func AnalyzeDataSourceRiskDetails_CategoricalStatsResult_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.AnalyzeDataSourceRiskDetails_CategoricalStatsResult) *krmdlpv1alpha1.AnalyzeDataSourceRiskDetails_CategoricalStatsResult {
 	if in == nil {
 		return nil
 	}
-	out := &krm.AnalyzeDataSourceRiskDetails_CategoricalStatsResult{}
-	out.ValueFrequencyHistogramBuckets = direct.Slice_FromProto(mapCtx, in.ValueFrequencyHistogramBuckets, AnalyzeDataSourceRiskDetails_CategoricalStatsResult_CategoricalStatsHistogramBucket_FromProto)
+	out := &krmdlpv1alpha1.AnalyzeDataSourceRiskDetails_CategoricalStatsResult{}
+	out.ValueFrequencyHistogramBuckets = direct.Slice_FromProto(mapCtx, in.ValueFrequencyHistogramBuckets, AnalyzeDataSourceRiskDetails_CategoricalStatsResult_CategoricalStatsHistogramBucket_v1alpha1_FromProto)
 	return out
 }
-func AnalyzeDataSourceRiskDetails_CategoricalStatsResult_ToProto(mapCtx *direct.MapContext, in *krm.AnalyzeDataSourceRiskDetails_CategoricalStatsResult) *pb.AnalyzeDataSourceRiskDetails_CategoricalStatsResult {
+func AnalyzeDataSourceRiskDetails_CategoricalStatsResult_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.AnalyzeDataSourceRiskDetails_CategoricalStatsResult) *pb.AnalyzeDataSourceRiskDetails_CategoricalStatsResult {
 	if in == nil {
 		return nil
 	}
 	out := &pb.AnalyzeDataSourceRiskDetails_CategoricalStatsResult{}
-	out.ValueFrequencyHistogramBuckets = direct.Slice_ToProto(mapCtx, in.ValueFrequencyHistogramBuckets, AnalyzeDataSourceRiskDetails_CategoricalStatsResult_CategoricalStatsHistogramBucket_ToProto)
+	out.ValueFrequencyHistogramBuckets = direct.Slice_ToProto(mapCtx, in.ValueFrequencyHistogramBuckets, AnalyzeDataSourceRiskDetails_CategoricalStatsResult_CategoricalStatsHistogramBucket_v1alpha1_ToProto)
 	return out
 }
-func AnalyzeDataSourceRiskDetails_CategoricalStatsResult_CategoricalStatsHistogramBucket_FromProto(mapCtx *direct.MapContext, in *pb.AnalyzeDataSourceRiskDetails_CategoricalStatsResult_CategoricalStatsHistogramBucket) *krm.AnalyzeDataSourceRiskDetails_CategoricalStatsResult_CategoricalStatsHistogramBucket {
+func AnalyzeDataSourceRiskDetails_CategoricalStatsResult_CategoricalStatsHistogramBucket_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.AnalyzeDataSourceRiskDetails_CategoricalStatsResult_CategoricalStatsHistogramBucket) *krmdlpv1alpha1.AnalyzeDataSourceRiskDetails_CategoricalStatsResult_CategoricalStatsHistogramBucket {
 	if in == nil {
 		return nil
 	}
-	out := &krm.AnalyzeDataSourceRiskDetails_CategoricalStatsResult_CategoricalStatsHistogramBucket{}
+	out := &krmdlpv1alpha1.AnalyzeDataSourceRiskDetails_CategoricalStatsResult_CategoricalStatsHistogramBucket{}
 	out.ValueFrequencyLowerBound = direct.LazyPtr(in.GetValueFrequencyLowerBound())
 	out.ValueFrequencyUpperBound = direct.LazyPtr(in.GetValueFrequencyUpperBound())
 	out.BucketSize = direct.LazyPtr(in.GetBucketSize())
-	out.BucketValues = direct.Slice_FromProto(mapCtx, in.BucketValues, ValueFrequency_FromProto)
+	out.BucketValues = direct.Slice_FromProto(mapCtx, in.BucketValues, ValueFrequency_v1alpha1_FromProto)
 	out.BucketValueCount = direct.LazyPtr(in.GetBucketValueCount())
 	return out
 }
-func AnalyzeDataSourceRiskDetails_CategoricalStatsResult_CategoricalStatsHistogramBucket_ToProto(mapCtx *direct.MapContext, in *krm.AnalyzeDataSourceRiskDetails_CategoricalStatsResult_CategoricalStatsHistogramBucket) *pb.AnalyzeDataSourceRiskDetails_CategoricalStatsResult_CategoricalStatsHistogramBucket {
+func AnalyzeDataSourceRiskDetails_CategoricalStatsResult_CategoricalStatsHistogramBucket_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.AnalyzeDataSourceRiskDetails_CategoricalStatsResult_CategoricalStatsHistogramBucket) *pb.AnalyzeDataSourceRiskDetails_CategoricalStatsResult_CategoricalStatsHistogramBucket {
 	if in == nil {
 		return nil
 	}
@@ -396,39 +397,39 @@ func AnalyzeDataSourceRiskDetails_CategoricalStatsResult_CategoricalStatsHistogr
 	out.ValueFrequencyLowerBound = direct.ValueOf(in.ValueFrequencyLowerBound)
 	out.ValueFrequencyUpperBound = direct.ValueOf(in.ValueFrequencyUpperBound)
 	out.BucketSize = direct.ValueOf(in.BucketSize)
-	out.BucketValues = direct.Slice_ToProto(mapCtx, in.BucketValues, ValueFrequency_ToProto)
+	out.BucketValues = direct.Slice_ToProto(mapCtx, in.BucketValues, ValueFrequency_v1alpha1_ToProto)
 	out.BucketValueCount = direct.ValueOf(in.BucketValueCount)
 	return out
 }
-func AnalyzeDataSourceRiskDetails_DeltaPresenceEstimationResult_FromProto(mapCtx *direct.MapContext, in *pb.AnalyzeDataSourceRiskDetails_DeltaPresenceEstimationResult) *krm.AnalyzeDataSourceRiskDetails_DeltaPresenceEstimationResult {
+func AnalyzeDataSourceRiskDetails_DeltaPresenceEstimationResult_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.AnalyzeDataSourceRiskDetails_DeltaPresenceEstimationResult) *krmdlpv1alpha1.AnalyzeDataSourceRiskDetails_DeltaPresenceEstimationResult {
 	if in == nil {
 		return nil
 	}
-	out := &krm.AnalyzeDataSourceRiskDetails_DeltaPresenceEstimationResult{}
-	out.DeltaPresenceEstimationHistogram = direct.Slice_FromProto(mapCtx, in.DeltaPresenceEstimationHistogram, AnalyzeDataSourceRiskDetails_DeltaPresenceEstimationResult_DeltaPresenceEstimationHistogramBucket_FromProto)
+	out := &krmdlpv1alpha1.AnalyzeDataSourceRiskDetails_DeltaPresenceEstimationResult{}
+	out.DeltaPresenceEstimationHistogram = direct.Slice_FromProto(mapCtx, in.DeltaPresenceEstimationHistogram, AnalyzeDataSourceRiskDetails_DeltaPresenceEstimationResult_DeltaPresenceEstimationHistogramBucket_v1alpha1_FromProto)
 	return out
 }
-func AnalyzeDataSourceRiskDetails_DeltaPresenceEstimationResult_ToProto(mapCtx *direct.MapContext, in *krm.AnalyzeDataSourceRiskDetails_DeltaPresenceEstimationResult) *pb.AnalyzeDataSourceRiskDetails_DeltaPresenceEstimationResult {
+func AnalyzeDataSourceRiskDetails_DeltaPresenceEstimationResult_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.AnalyzeDataSourceRiskDetails_DeltaPresenceEstimationResult) *pb.AnalyzeDataSourceRiskDetails_DeltaPresenceEstimationResult {
 	if in == nil {
 		return nil
 	}
 	out := &pb.AnalyzeDataSourceRiskDetails_DeltaPresenceEstimationResult{}
-	out.DeltaPresenceEstimationHistogram = direct.Slice_ToProto(mapCtx, in.DeltaPresenceEstimationHistogram, AnalyzeDataSourceRiskDetails_DeltaPresenceEstimationResult_DeltaPresenceEstimationHistogramBucket_ToProto)
+	out.DeltaPresenceEstimationHistogram = direct.Slice_ToProto(mapCtx, in.DeltaPresenceEstimationHistogram, AnalyzeDataSourceRiskDetails_DeltaPresenceEstimationResult_DeltaPresenceEstimationHistogramBucket_v1alpha1_ToProto)
 	return out
 }
-func AnalyzeDataSourceRiskDetails_DeltaPresenceEstimationResult_DeltaPresenceEstimationHistogramBucket_FromProto(mapCtx *direct.MapContext, in *pb.AnalyzeDataSourceRiskDetails_DeltaPresenceEstimationResult_DeltaPresenceEstimationHistogramBucket) *krm.AnalyzeDataSourceRiskDetails_DeltaPresenceEstimationResult_DeltaPresenceEstimationHistogramBucket {
+func AnalyzeDataSourceRiskDetails_DeltaPresenceEstimationResult_DeltaPresenceEstimationHistogramBucket_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.AnalyzeDataSourceRiskDetails_DeltaPresenceEstimationResult_DeltaPresenceEstimationHistogramBucket) *krmdlpv1alpha1.AnalyzeDataSourceRiskDetails_DeltaPresenceEstimationResult_DeltaPresenceEstimationHistogramBucket {
 	if in == nil {
 		return nil
 	}
-	out := &krm.AnalyzeDataSourceRiskDetails_DeltaPresenceEstimationResult_DeltaPresenceEstimationHistogramBucket{}
+	out := &krmdlpv1alpha1.AnalyzeDataSourceRiskDetails_DeltaPresenceEstimationResult_DeltaPresenceEstimationHistogramBucket{}
 	out.MinProbability = direct.LazyPtr(in.GetMinProbability())
 	out.MaxProbability = direct.LazyPtr(in.GetMaxProbability())
 	out.BucketSize = direct.LazyPtr(in.GetBucketSize())
-	out.BucketValues = direct.Slice_FromProto(mapCtx, in.BucketValues, AnalyzeDataSourceRiskDetails_DeltaPresenceEstimationResult_DeltaPresenceEstimationQuasiIDValues_FromProto)
+	out.BucketValues = direct.Slice_FromProto(mapCtx, in.BucketValues, AnalyzeDataSourceRiskDetails_DeltaPresenceEstimationResult_DeltaPresenceEstimationQuasiIDValues_v1alpha1_FromProto)
 	out.BucketValueCount = direct.LazyPtr(in.GetBucketValueCount())
 	return out
 }
-func AnalyzeDataSourceRiskDetails_DeltaPresenceEstimationResult_DeltaPresenceEstimationHistogramBucket_ToProto(mapCtx *direct.MapContext, in *krm.AnalyzeDataSourceRiskDetails_DeltaPresenceEstimationResult_DeltaPresenceEstimationHistogramBucket) *pb.AnalyzeDataSourceRiskDetails_DeltaPresenceEstimationResult_DeltaPresenceEstimationHistogramBucket {
+func AnalyzeDataSourceRiskDetails_DeltaPresenceEstimationResult_DeltaPresenceEstimationHistogramBucket_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.AnalyzeDataSourceRiskDetails_DeltaPresenceEstimationResult_DeltaPresenceEstimationHistogramBucket) *pb.AnalyzeDataSourceRiskDetails_DeltaPresenceEstimationResult_DeltaPresenceEstimationHistogramBucket {
 	if in == nil {
 		return nil
 	}
@@ -436,75 +437,75 @@ func AnalyzeDataSourceRiskDetails_DeltaPresenceEstimationResult_DeltaPresenceEst
 	out.MinProbability = direct.ValueOf(in.MinProbability)
 	out.MaxProbability = direct.ValueOf(in.MaxProbability)
 	out.BucketSize = direct.ValueOf(in.BucketSize)
-	out.BucketValues = direct.Slice_ToProto(mapCtx, in.BucketValues, AnalyzeDataSourceRiskDetails_DeltaPresenceEstimationResult_DeltaPresenceEstimationQuasiIDValues_ToProto)
+	out.BucketValues = direct.Slice_ToProto(mapCtx, in.BucketValues, AnalyzeDataSourceRiskDetails_DeltaPresenceEstimationResult_DeltaPresenceEstimationQuasiIDValues_v1alpha1_ToProto)
 	out.BucketValueCount = direct.ValueOf(in.BucketValueCount)
 	return out
 }
-func AnalyzeDataSourceRiskDetails_DeltaPresenceEstimationResult_DeltaPresenceEstimationQuasiIDValues_FromProto(mapCtx *direct.MapContext, in *pb.AnalyzeDataSourceRiskDetails_DeltaPresenceEstimationResult_DeltaPresenceEstimationQuasiIdValues) *krm.AnalyzeDataSourceRiskDetails_DeltaPresenceEstimationResult_DeltaPresenceEstimationQuasiIDValues {
+func AnalyzeDataSourceRiskDetails_DeltaPresenceEstimationResult_DeltaPresenceEstimationQuasiIDValues_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.AnalyzeDataSourceRiskDetails_DeltaPresenceEstimationResult_DeltaPresenceEstimationQuasiIdValues) *krmdlpv1alpha1.AnalyzeDataSourceRiskDetails_DeltaPresenceEstimationResult_DeltaPresenceEstimationQuasiIDValues {
 	if in == nil {
 		return nil
 	}
-	out := &krm.AnalyzeDataSourceRiskDetails_DeltaPresenceEstimationResult_DeltaPresenceEstimationQuasiIDValues{}
-	out.QuasiIDsValues = direct.Slice_FromProto(mapCtx, in.QuasiIdsValues, Value_FromProto)
+	out := &krmdlpv1alpha1.AnalyzeDataSourceRiskDetails_DeltaPresenceEstimationResult_DeltaPresenceEstimationQuasiIDValues{}
+	out.QuasiIDsValues = direct.Slice_FromProto(mapCtx, in.QuasiIdsValues, Value_v1alpha1_FromProto)
 	out.EstimatedProbability = direct.LazyPtr(in.GetEstimatedProbability())
 	return out
 }
-func AnalyzeDataSourceRiskDetails_DeltaPresenceEstimationResult_DeltaPresenceEstimationQuasiIDValues_ToProto(mapCtx *direct.MapContext, in *krm.AnalyzeDataSourceRiskDetails_DeltaPresenceEstimationResult_DeltaPresenceEstimationQuasiIDValues) *pb.AnalyzeDataSourceRiskDetails_DeltaPresenceEstimationResult_DeltaPresenceEstimationQuasiIdValues {
+func AnalyzeDataSourceRiskDetails_DeltaPresenceEstimationResult_DeltaPresenceEstimationQuasiIDValues_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.AnalyzeDataSourceRiskDetails_DeltaPresenceEstimationResult_DeltaPresenceEstimationQuasiIDValues) *pb.AnalyzeDataSourceRiskDetails_DeltaPresenceEstimationResult_DeltaPresenceEstimationQuasiIdValues {
 	if in == nil {
 		return nil
 	}
 	out := &pb.AnalyzeDataSourceRiskDetails_DeltaPresenceEstimationResult_DeltaPresenceEstimationQuasiIdValues{}
-	out.QuasiIdsValues = direct.Slice_ToProto(mapCtx, in.QuasiIDsValues, Value_ToProto)
+	out.QuasiIdsValues = direct.Slice_ToProto(mapCtx, in.QuasiIDsValues, Value_v1alpha1_ToProto)
 	out.EstimatedProbability = direct.ValueOf(in.EstimatedProbability)
 	return out
 }
-func AnalyzeDataSourceRiskDetails_KAnonymityResult_FromProto(mapCtx *direct.MapContext, in *pb.AnalyzeDataSourceRiskDetails_KAnonymityResult) *krm.AnalyzeDataSourceRiskDetails_KAnonymityResult {
+func AnalyzeDataSourceRiskDetails_KAnonymityResult_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.AnalyzeDataSourceRiskDetails_KAnonymityResult) *krmdlpv1alpha1.AnalyzeDataSourceRiskDetails_KAnonymityResult {
 	if in == nil {
 		return nil
 	}
-	out := &krm.AnalyzeDataSourceRiskDetails_KAnonymityResult{}
-	out.EquivalenceClassHistogramBuckets = direct.Slice_FromProto(mapCtx, in.EquivalenceClassHistogramBuckets, AnalyzeDataSourceRiskDetails_KAnonymityResult_KAnonymityHistogramBucket_FromProto)
+	out := &krmdlpv1alpha1.AnalyzeDataSourceRiskDetails_KAnonymityResult{}
+	out.EquivalenceClassHistogramBuckets = direct.Slice_FromProto(mapCtx, in.EquivalenceClassHistogramBuckets, AnalyzeDataSourceRiskDetails_KAnonymityResult_KAnonymityHistogramBucket_v1alpha1_FromProto)
 	return out
 }
-func AnalyzeDataSourceRiskDetails_KAnonymityResult_ToProto(mapCtx *direct.MapContext, in *krm.AnalyzeDataSourceRiskDetails_KAnonymityResult) *pb.AnalyzeDataSourceRiskDetails_KAnonymityResult {
+func AnalyzeDataSourceRiskDetails_KAnonymityResult_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.AnalyzeDataSourceRiskDetails_KAnonymityResult) *pb.AnalyzeDataSourceRiskDetails_KAnonymityResult {
 	if in == nil {
 		return nil
 	}
 	out := &pb.AnalyzeDataSourceRiskDetails_KAnonymityResult{}
-	out.EquivalenceClassHistogramBuckets = direct.Slice_ToProto(mapCtx, in.EquivalenceClassHistogramBuckets, AnalyzeDataSourceRiskDetails_KAnonymityResult_KAnonymityHistogramBucket_ToProto)
+	out.EquivalenceClassHistogramBuckets = direct.Slice_ToProto(mapCtx, in.EquivalenceClassHistogramBuckets, AnalyzeDataSourceRiskDetails_KAnonymityResult_KAnonymityHistogramBucket_v1alpha1_ToProto)
 	return out
 }
-func AnalyzeDataSourceRiskDetails_KAnonymityResult_KAnonymityEquivalenceClass_FromProto(mapCtx *direct.MapContext, in *pb.AnalyzeDataSourceRiskDetails_KAnonymityResult_KAnonymityEquivalenceClass) *krm.AnalyzeDataSourceRiskDetails_KAnonymityResult_KAnonymityEquivalenceClass {
+func AnalyzeDataSourceRiskDetails_KAnonymityResult_KAnonymityEquivalenceClass_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.AnalyzeDataSourceRiskDetails_KAnonymityResult_KAnonymityEquivalenceClass) *krmdlpv1alpha1.AnalyzeDataSourceRiskDetails_KAnonymityResult_KAnonymityEquivalenceClass {
 	if in == nil {
 		return nil
 	}
-	out := &krm.AnalyzeDataSourceRiskDetails_KAnonymityResult_KAnonymityEquivalenceClass{}
-	out.QuasiIDsValues = direct.Slice_FromProto(mapCtx, in.QuasiIdsValues, Value_FromProto)
+	out := &krmdlpv1alpha1.AnalyzeDataSourceRiskDetails_KAnonymityResult_KAnonymityEquivalenceClass{}
+	out.QuasiIDsValues = direct.Slice_FromProto(mapCtx, in.QuasiIdsValues, Value_v1alpha1_FromProto)
 	out.EquivalenceClassSize = direct.LazyPtr(in.GetEquivalenceClassSize())
 	return out
 }
-func AnalyzeDataSourceRiskDetails_KAnonymityResult_KAnonymityEquivalenceClass_ToProto(mapCtx *direct.MapContext, in *krm.AnalyzeDataSourceRiskDetails_KAnonymityResult_KAnonymityEquivalenceClass) *pb.AnalyzeDataSourceRiskDetails_KAnonymityResult_KAnonymityEquivalenceClass {
+func AnalyzeDataSourceRiskDetails_KAnonymityResult_KAnonymityEquivalenceClass_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.AnalyzeDataSourceRiskDetails_KAnonymityResult_KAnonymityEquivalenceClass) *pb.AnalyzeDataSourceRiskDetails_KAnonymityResult_KAnonymityEquivalenceClass {
 	if in == nil {
 		return nil
 	}
 	out := &pb.AnalyzeDataSourceRiskDetails_KAnonymityResult_KAnonymityEquivalenceClass{}
-	out.QuasiIdsValues = direct.Slice_ToProto(mapCtx, in.QuasiIDsValues, Value_ToProto)
+	out.QuasiIdsValues = direct.Slice_ToProto(mapCtx, in.QuasiIDsValues, Value_v1alpha1_ToProto)
 	out.EquivalenceClassSize = direct.ValueOf(in.EquivalenceClassSize)
 	return out
 }
-func AnalyzeDataSourceRiskDetails_KAnonymityResult_KAnonymityHistogramBucket_FromProto(mapCtx *direct.MapContext, in *pb.AnalyzeDataSourceRiskDetails_KAnonymityResult_KAnonymityHistogramBucket) *krm.AnalyzeDataSourceRiskDetails_KAnonymityResult_KAnonymityHistogramBucket {
+func AnalyzeDataSourceRiskDetails_KAnonymityResult_KAnonymityHistogramBucket_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.AnalyzeDataSourceRiskDetails_KAnonymityResult_KAnonymityHistogramBucket) *krmdlpv1alpha1.AnalyzeDataSourceRiskDetails_KAnonymityResult_KAnonymityHistogramBucket {
 	if in == nil {
 		return nil
 	}
-	out := &krm.AnalyzeDataSourceRiskDetails_KAnonymityResult_KAnonymityHistogramBucket{}
+	out := &krmdlpv1alpha1.AnalyzeDataSourceRiskDetails_KAnonymityResult_KAnonymityHistogramBucket{}
 	out.EquivalenceClassSizeLowerBound = direct.LazyPtr(in.GetEquivalenceClassSizeLowerBound())
 	out.EquivalenceClassSizeUpperBound = direct.LazyPtr(in.GetEquivalenceClassSizeUpperBound())
 	out.BucketSize = direct.LazyPtr(in.GetBucketSize())
-	out.BucketValues = direct.Slice_FromProto(mapCtx, in.BucketValues, AnalyzeDataSourceRiskDetails_KAnonymityResult_KAnonymityEquivalenceClass_FromProto)
+	out.BucketValues = direct.Slice_FromProto(mapCtx, in.BucketValues, AnalyzeDataSourceRiskDetails_KAnonymityResult_KAnonymityEquivalenceClass_v1alpha1_FromProto)
 	out.BucketValueCount = direct.LazyPtr(in.GetBucketValueCount())
 	return out
 }
-func AnalyzeDataSourceRiskDetails_KAnonymityResult_KAnonymityHistogramBucket_ToProto(mapCtx *direct.MapContext, in *krm.AnalyzeDataSourceRiskDetails_KAnonymityResult_KAnonymityHistogramBucket) *pb.AnalyzeDataSourceRiskDetails_KAnonymityResult_KAnonymityHistogramBucket {
+func AnalyzeDataSourceRiskDetails_KAnonymityResult_KAnonymityHistogramBucket_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.AnalyzeDataSourceRiskDetails_KAnonymityResult_KAnonymityHistogramBucket) *pb.AnalyzeDataSourceRiskDetails_KAnonymityResult_KAnonymityHistogramBucket {
 	if in == nil {
 		return nil
 	}
@@ -512,39 +513,39 @@ func AnalyzeDataSourceRiskDetails_KAnonymityResult_KAnonymityHistogramBucket_ToP
 	out.EquivalenceClassSizeLowerBound = direct.ValueOf(in.EquivalenceClassSizeLowerBound)
 	out.EquivalenceClassSizeUpperBound = direct.ValueOf(in.EquivalenceClassSizeUpperBound)
 	out.BucketSize = direct.ValueOf(in.BucketSize)
-	out.BucketValues = direct.Slice_ToProto(mapCtx, in.BucketValues, AnalyzeDataSourceRiskDetails_KAnonymityResult_KAnonymityEquivalenceClass_ToProto)
+	out.BucketValues = direct.Slice_ToProto(mapCtx, in.BucketValues, AnalyzeDataSourceRiskDetails_KAnonymityResult_KAnonymityEquivalenceClass_v1alpha1_ToProto)
 	out.BucketValueCount = direct.ValueOf(in.BucketValueCount)
 	return out
 }
-func AnalyzeDataSourceRiskDetails_KMapEstimationResult_FromProto(mapCtx *direct.MapContext, in *pb.AnalyzeDataSourceRiskDetails_KMapEstimationResult) *krm.AnalyzeDataSourceRiskDetails_KMapEstimationResult {
+func AnalyzeDataSourceRiskDetails_KMapEstimationResult_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.AnalyzeDataSourceRiskDetails_KMapEstimationResult) *krmdlpv1alpha1.AnalyzeDataSourceRiskDetails_KMapEstimationResult {
 	if in == nil {
 		return nil
 	}
-	out := &krm.AnalyzeDataSourceRiskDetails_KMapEstimationResult{}
-	out.KMapEstimationHistogram = direct.Slice_FromProto(mapCtx, in.KMapEstimationHistogram, AnalyzeDataSourceRiskDetails_KMapEstimationResult_KMapEstimationHistogramBucket_FromProto)
+	out := &krmdlpv1alpha1.AnalyzeDataSourceRiskDetails_KMapEstimationResult{}
+	out.KMapEstimationHistogram = direct.Slice_FromProto(mapCtx, in.KMapEstimationHistogram, AnalyzeDataSourceRiskDetails_KMapEstimationResult_KMapEstimationHistogramBucket_v1alpha1_FromProto)
 	return out
 }
-func AnalyzeDataSourceRiskDetails_KMapEstimationResult_ToProto(mapCtx *direct.MapContext, in *krm.AnalyzeDataSourceRiskDetails_KMapEstimationResult) *pb.AnalyzeDataSourceRiskDetails_KMapEstimationResult {
+func AnalyzeDataSourceRiskDetails_KMapEstimationResult_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.AnalyzeDataSourceRiskDetails_KMapEstimationResult) *pb.AnalyzeDataSourceRiskDetails_KMapEstimationResult {
 	if in == nil {
 		return nil
 	}
 	out := &pb.AnalyzeDataSourceRiskDetails_KMapEstimationResult{}
-	out.KMapEstimationHistogram = direct.Slice_ToProto(mapCtx, in.KMapEstimationHistogram, AnalyzeDataSourceRiskDetails_KMapEstimationResult_KMapEstimationHistogramBucket_ToProto)
+	out.KMapEstimationHistogram = direct.Slice_ToProto(mapCtx, in.KMapEstimationHistogram, AnalyzeDataSourceRiskDetails_KMapEstimationResult_KMapEstimationHistogramBucket_v1alpha1_ToProto)
 	return out
 }
-func AnalyzeDataSourceRiskDetails_KMapEstimationResult_KMapEstimationHistogramBucket_FromProto(mapCtx *direct.MapContext, in *pb.AnalyzeDataSourceRiskDetails_KMapEstimationResult_KMapEstimationHistogramBucket) *krm.AnalyzeDataSourceRiskDetails_KMapEstimationResult_KMapEstimationHistogramBucket {
+func AnalyzeDataSourceRiskDetails_KMapEstimationResult_KMapEstimationHistogramBucket_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.AnalyzeDataSourceRiskDetails_KMapEstimationResult_KMapEstimationHistogramBucket) *krmdlpv1alpha1.AnalyzeDataSourceRiskDetails_KMapEstimationResult_KMapEstimationHistogramBucket {
 	if in == nil {
 		return nil
 	}
-	out := &krm.AnalyzeDataSourceRiskDetails_KMapEstimationResult_KMapEstimationHistogramBucket{}
+	out := &krmdlpv1alpha1.AnalyzeDataSourceRiskDetails_KMapEstimationResult_KMapEstimationHistogramBucket{}
 	out.MinAnonymity = direct.LazyPtr(in.GetMinAnonymity())
 	out.MaxAnonymity = direct.LazyPtr(in.GetMaxAnonymity())
 	out.BucketSize = direct.LazyPtr(in.GetBucketSize())
-	out.BucketValues = direct.Slice_FromProto(mapCtx, in.BucketValues, AnalyzeDataSourceRiskDetails_KMapEstimationResult_KMapEstimationQuasiIDValues_FromProto)
+	out.BucketValues = direct.Slice_FromProto(mapCtx, in.BucketValues, AnalyzeDataSourceRiskDetails_KMapEstimationResult_KMapEstimationQuasiIDValues_v1alpha1_FromProto)
 	out.BucketValueCount = direct.LazyPtr(in.GetBucketValueCount())
 	return out
 }
-func AnalyzeDataSourceRiskDetails_KMapEstimationResult_KMapEstimationHistogramBucket_ToProto(mapCtx *direct.MapContext, in *krm.AnalyzeDataSourceRiskDetails_KMapEstimationResult_KMapEstimationHistogramBucket) *pb.AnalyzeDataSourceRiskDetails_KMapEstimationResult_KMapEstimationHistogramBucket {
+func AnalyzeDataSourceRiskDetails_KMapEstimationResult_KMapEstimationHistogramBucket_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.AnalyzeDataSourceRiskDetails_KMapEstimationResult_KMapEstimationHistogramBucket) *pb.AnalyzeDataSourceRiskDetails_KMapEstimationResult_KMapEstimationHistogramBucket {
 	if in == nil {
 		return nil
 	}
@@ -552,79 +553,79 @@ func AnalyzeDataSourceRiskDetails_KMapEstimationResult_KMapEstimationHistogramBu
 	out.MinAnonymity = direct.ValueOf(in.MinAnonymity)
 	out.MaxAnonymity = direct.ValueOf(in.MaxAnonymity)
 	out.BucketSize = direct.ValueOf(in.BucketSize)
-	out.BucketValues = direct.Slice_ToProto(mapCtx, in.BucketValues, AnalyzeDataSourceRiskDetails_KMapEstimationResult_KMapEstimationQuasiIDValues_ToProto)
+	out.BucketValues = direct.Slice_ToProto(mapCtx, in.BucketValues, AnalyzeDataSourceRiskDetails_KMapEstimationResult_KMapEstimationQuasiIDValues_v1alpha1_ToProto)
 	out.BucketValueCount = direct.ValueOf(in.BucketValueCount)
 	return out
 }
-func AnalyzeDataSourceRiskDetails_KMapEstimationResult_KMapEstimationQuasiIDValues_FromProto(mapCtx *direct.MapContext, in *pb.AnalyzeDataSourceRiskDetails_KMapEstimationResult_KMapEstimationQuasiIdValues) *krm.AnalyzeDataSourceRiskDetails_KMapEstimationResult_KMapEstimationQuasiIDValues {
+func AnalyzeDataSourceRiskDetails_KMapEstimationResult_KMapEstimationQuasiIDValues_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.AnalyzeDataSourceRiskDetails_KMapEstimationResult_KMapEstimationQuasiIdValues) *krmdlpv1alpha1.AnalyzeDataSourceRiskDetails_KMapEstimationResult_KMapEstimationQuasiIDValues {
 	if in == nil {
 		return nil
 	}
-	out := &krm.AnalyzeDataSourceRiskDetails_KMapEstimationResult_KMapEstimationQuasiIDValues{}
-	out.QuasiIDsValues = direct.Slice_FromProto(mapCtx, in.QuasiIdsValues, Value_FromProto)
+	out := &krmdlpv1alpha1.AnalyzeDataSourceRiskDetails_KMapEstimationResult_KMapEstimationQuasiIDValues{}
+	out.QuasiIDsValues = direct.Slice_FromProto(mapCtx, in.QuasiIdsValues, Value_v1alpha1_FromProto)
 	out.EstimatedAnonymity = direct.LazyPtr(in.GetEstimatedAnonymity())
 	return out
 }
-func AnalyzeDataSourceRiskDetails_KMapEstimationResult_KMapEstimationQuasiIDValues_ToProto(mapCtx *direct.MapContext, in *krm.AnalyzeDataSourceRiskDetails_KMapEstimationResult_KMapEstimationQuasiIDValues) *pb.AnalyzeDataSourceRiskDetails_KMapEstimationResult_KMapEstimationQuasiIdValues {
+func AnalyzeDataSourceRiskDetails_KMapEstimationResult_KMapEstimationQuasiIDValues_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.AnalyzeDataSourceRiskDetails_KMapEstimationResult_KMapEstimationQuasiIDValues) *pb.AnalyzeDataSourceRiskDetails_KMapEstimationResult_KMapEstimationQuasiIdValues {
 	if in == nil {
 		return nil
 	}
 	out := &pb.AnalyzeDataSourceRiskDetails_KMapEstimationResult_KMapEstimationQuasiIdValues{}
-	out.QuasiIdsValues = direct.Slice_ToProto(mapCtx, in.QuasiIDsValues, Value_ToProto)
+	out.QuasiIdsValues = direct.Slice_ToProto(mapCtx, in.QuasiIDsValues, Value_v1alpha1_ToProto)
 	out.EstimatedAnonymity = direct.ValueOf(in.EstimatedAnonymity)
 	return out
 }
-func AnalyzeDataSourceRiskDetails_LDiversityResult_FromProto(mapCtx *direct.MapContext, in *pb.AnalyzeDataSourceRiskDetails_LDiversityResult) *krm.AnalyzeDataSourceRiskDetails_LDiversityResult {
+func AnalyzeDataSourceRiskDetails_LDiversityResult_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.AnalyzeDataSourceRiskDetails_LDiversityResult) *krmdlpv1alpha1.AnalyzeDataSourceRiskDetails_LDiversityResult {
 	if in == nil {
 		return nil
 	}
-	out := &krm.AnalyzeDataSourceRiskDetails_LDiversityResult{}
-	out.SensitiveValueFrequencyHistogramBuckets = direct.Slice_FromProto(mapCtx, in.SensitiveValueFrequencyHistogramBuckets, AnalyzeDataSourceRiskDetails_LDiversityResult_LDiversityHistogramBucket_FromProto)
+	out := &krmdlpv1alpha1.AnalyzeDataSourceRiskDetails_LDiversityResult{}
+	out.SensitiveValueFrequencyHistogramBuckets = direct.Slice_FromProto(mapCtx, in.SensitiveValueFrequencyHistogramBuckets, AnalyzeDataSourceRiskDetails_LDiversityResult_LDiversityHistogramBucket_v1alpha1_FromProto)
 	return out
 }
-func AnalyzeDataSourceRiskDetails_LDiversityResult_ToProto(mapCtx *direct.MapContext, in *krm.AnalyzeDataSourceRiskDetails_LDiversityResult) *pb.AnalyzeDataSourceRiskDetails_LDiversityResult {
+func AnalyzeDataSourceRiskDetails_LDiversityResult_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.AnalyzeDataSourceRiskDetails_LDiversityResult) *pb.AnalyzeDataSourceRiskDetails_LDiversityResult {
 	if in == nil {
 		return nil
 	}
 	out := &pb.AnalyzeDataSourceRiskDetails_LDiversityResult{}
-	out.SensitiveValueFrequencyHistogramBuckets = direct.Slice_ToProto(mapCtx, in.SensitiveValueFrequencyHistogramBuckets, AnalyzeDataSourceRiskDetails_LDiversityResult_LDiversityHistogramBucket_ToProto)
+	out.SensitiveValueFrequencyHistogramBuckets = direct.Slice_ToProto(mapCtx, in.SensitiveValueFrequencyHistogramBuckets, AnalyzeDataSourceRiskDetails_LDiversityResult_LDiversityHistogramBucket_v1alpha1_ToProto)
 	return out
 }
-func AnalyzeDataSourceRiskDetails_LDiversityResult_LDiversityEquivalenceClass_FromProto(mapCtx *direct.MapContext, in *pb.AnalyzeDataSourceRiskDetails_LDiversityResult_LDiversityEquivalenceClass) *krm.AnalyzeDataSourceRiskDetails_LDiversityResult_LDiversityEquivalenceClass {
+func AnalyzeDataSourceRiskDetails_LDiversityResult_LDiversityEquivalenceClass_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.AnalyzeDataSourceRiskDetails_LDiversityResult_LDiversityEquivalenceClass) *krmdlpv1alpha1.AnalyzeDataSourceRiskDetails_LDiversityResult_LDiversityEquivalenceClass {
 	if in == nil {
 		return nil
 	}
-	out := &krm.AnalyzeDataSourceRiskDetails_LDiversityResult_LDiversityEquivalenceClass{}
-	out.QuasiIDsValues = direct.Slice_FromProto(mapCtx, in.QuasiIdsValues, Value_FromProto)
+	out := &krmdlpv1alpha1.AnalyzeDataSourceRiskDetails_LDiversityResult_LDiversityEquivalenceClass{}
+	out.QuasiIDsValues = direct.Slice_FromProto(mapCtx, in.QuasiIdsValues, Value_v1alpha1_FromProto)
 	out.EquivalenceClassSize = direct.LazyPtr(in.GetEquivalenceClassSize())
 	out.NumDistinctSensitiveValues = direct.LazyPtr(in.GetNumDistinctSensitiveValues())
-	out.TopSensitiveValues = direct.Slice_FromProto(mapCtx, in.TopSensitiveValues, ValueFrequency_FromProto)
+	out.TopSensitiveValues = direct.Slice_FromProto(mapCtx, in.TopSensitiveValues, ValueFrequency_v1alpha1_FromProto)
 	return out
 }
-func AnalyzeDataSourceRiskDetails_LDiversityResult_LDiversityEquivalenceClass_ToProto(mapCtx *direct.MapContext, in *krm.AnalyzeDataSourceRiskDetails_LDiversityResult_LDiversityEquivalenceClass) *pb.AnalyzeDataSourceRiskDetails_LDiversityResult_LDiversityEquivalenceClass {
+func AnalyzeDataSourceRiskDetails_LDiversityResult_LDiversityEquivalenceClass_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.AnalyzeDataSourceRiskDetails_LDiversityResult_LDiversityEquivalenceClass) *pb.AnalyzeDataSourceRiskDetails_LDiversityResult_LDiversityEquivalenceClass {
 	if in == nil {
 		return nil
 	}
 	out := &pb.AnalyzeDataSourceRiskDetails_LDiversityResult_LDiversityEquivalenceClass{}
-	out.QuasiIdsValues = direct.Slice_ToProto(mapCtx, in.QuasiIDsValues, Value_ToProto)
+	out.QuasiIdsValues = direct.Slice_ToProto(mapCtx, in.QuasiIDsValues, Value_v1alpha1_ToProto)
 	out.EquivalenceClassSize = direct.ValueOf(in.EquivalenceClassSize)
 	out.NumDistinctSensitiveValues = direct.ValueOf(in.NumDistinctSensitiveValues)
-	out.TopSensitiveValues = direct.Slice_ToProto(mapCtx, in.TopSensitiveValues, ValueFrequency_ToProto)
+	out.TopSensitiveValues = direct.Slice_ToProto(mapCtx, in.TopSensitiveValues, ValueFrequency_v1alpha1_ToProto)
 	return out
 }
-func AnalyzeDataSourceRiskDetails_LDiversityResult_LDiversityHistogramBucket_FromProto(mapCtx *direct.MapContext, in *pb.AnalyzeDataSourceRiskDetails_LDiversityResult_LDiversityHistogramBucket) *krm.AnalyzeDataSourceRiskDetails_LDiversityResult_LDiversityHistogramBucket {
+func AnalyzeDataSourceRiskDetails_LDiversityResult_LDiversityHistogramBucket_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.AnalyzeDataSourceRiskDetails_LDiversityResult_LDiversityHistogramBucket) *krmdlpv1alpha1.AnalyzeDataSourceRiskDetails_LDiversityResult_LDiversityHistogramBucket {
 	if in == nil {
 		return nil
 	}
-	out := &krm.AnalyzeDataSourceRiskDetails_LDiversityResult_LDiversityHistogramBucket{}
+	out := &krmdlpv1alpha1.AnalyzeDataSourceRiskDetails_LDiversityResult_LDiversityHistogramBucket{}
 	out.SensitiveValueFrequencyLowerBound = direct.LazyPtr(in.GetSensitiveValueFrequencyLowerBound())
 	out.SensitiveValueFrequencyUpperBound = direct.LazyPtr(in.GetSensitiveValueFrequencyUpperBound())
 	out.BucketSize = direct.LazyPtr(in.GetBucketSize())
-	out.BucketValues = direct.Slice_FromProto(mapCtx, in.BucketValues, AnalyzeDataSourceRiskDetails_LDiversityResult_LDiversityEquivalenceClass_FromProto)
+	out.BucketValues = direct.Slice_FromProto(mapCtx, in.BucketValues, AnalyzeDataSourceRiskDetails_LDiversityResult_LDiversityEquivalenceClass_v1alpha1_FromProto)
 	out.BucketValueCount = direct.LazyPtr(in.GetBucketValueCount())
 	return out
 }
-func AnalyzeDataSourceRiskDetails_LDiversityResult_LDiversityHistogramBucket_ToProto(mapCtx *direct.MapContext, in *krm.AnalyzeDataSourceRiskDetails_LDiversityResult_LDiversityHistogramBucket) *pb.AnalyzeDataSourceRiskDetails_LDiversityResult_LDiversityHistogramBucket {
+func AnalyzeDataSourceRiskDetails_LDiversityResult_LDiversityHistogramBucket_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.AnalyzeDataSourceRiskDetails_LDiversityResult_LDiversityHistogramBucket) *pb.AnalyzeDataSourceRiskDetails_LDiversityResult_LDiversityHistogramBucket {
 	if in == nil {
 		return nil
 	}
@@ -632,55 +633,55 @@ func AnalyzeDataSourceRiskDetails_LDiversityResult_LDiversityHistogramBucket_ToP
 	out.SensitiveValueFrequencyLowerBound = direct.ValueOf(in.SensitiveValueFrequencyLowerBound)
 	out.SensitiveValueFrequencyUpperBound = direct.ValueOf(in.SensitiveValueFrequencyUpperBound)
 	out.BucketSize = direct.ValueOf(in.BucketSize)
-	out.BucketValues = direct.Slice_ToProto(mapCtx, in.BucketValues, AnalyzeDataSourceRiskDetails_LDiversityResult_LDiversityEquivalenceClass_ToProto)
+	out.BucketValues = direct.Slice_ToProto(mapCtx, in.BucketValues, AnalyzeDataSourceRiskDetails_LDiversityResult_LDiversityEquivalenceClass_v1alpha1_ToProto)
 	out.BucketValueCount = direct.ValueOf(in.BucketValueCount)
 	return out
 }
-func AnalyzeDataSourceRiskDetails_NumericalStatsResult_FromProto(mapCtx *direct.MapContext, in *pb.AnalyzeDataSourceRiskDetails_NumericalStatsResult) *krm.AnalyzeDataSourceRiskDetails_NumericalStatsResult {
+func AnalyzeDataSourceRiskDetails_NumericalStatsResult_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.AnalyzeDataSourceRiskDetails_NumericalStatsResult) *krmdlpv1alpha1.AnalyzeDataSourceRiskDetails_NumericalStatsResult {
 	if in == nil {
 		return nil
 	}
-	out := &krm.AnalyzeDataSourceRiskDetails_NumericalStatsResult{}
-	out.MinValue = Value_FromProto(mapCtx, in.GetMinValue())
-	out.MaxValue = Value_FromProto(mapCtx, in.GetMaxValue())
-	out.QuantileValues = direct.Slice_FromProto(mapCtx, in.QuantileValues, Value_FromProto)
+	out := &krmdlpv1alpha1.AnalyzeDataSourceRiskDetails_NumericalStatsResult{}
+	out.MinValue = Value_v1alpha1_FromProto(mapCtx, in.GetMinValue())
+	out.MaxValue = Value_v1alpha1_FromProto(mapCtx, in.GetMaxValue())
+	out.QuantileValues = direct.Slice_FromProto(mapCtx, in.QuantileValues, Value_v1alpha1_FromProto)
 	return out
 }
-func AnalyzeDataSourceRiskDetails_NumericalStatsResult_ToProto(mapCtx *direct.MapContext, in *krm.AnalyzeDataSourceRiskDetails_NumericalStatsResult) *pb.AnalyzeDataSourceRiskDetails_NumericalStatsResult {
+func AnalyzeDataSourceRiskDetails_NumericalStatsResult_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.AnalyzeDataSourceRiskDetails_NumericalStatsResult) *pb.AnalyzeDataSourceRiskDetails_NumericalStatsResult {
 	if in == nil {
 		return nil
 	}
 	out := &pb.AnalyzeDataSourceRiskDetails_NumericalStatsResult{}
-	out.MinValue = Value_ToProto(mapCtx, in.MinValue)
-	out.MaxValue = Value_ToProto(mapCtx, in.MaxValue)
-	out.QuantileValues = direct.Slice_ToProto(mapCtx, in.QuantileValues, Value_ToProto)
+	out.MinValue = Value_v1alpha1_ToProto(mapCtx, in.MinValue)
+	out.MaxValue = Value_v1alpha1_ToProto(mapCtx, in.MaxValue)
+	out.QuantileValues = direct.Slice_ToProto(mapCtx, in.QuantileValues, Value_v1alpha1_ToProto)
 	return out
 }
-func AnalyzeDataSourceRiskDetails_RequestedRiskAnalysisOptions_FromProto(mapCtx *direct.MapContext, in *pb.AnalyzeDataSourceRiskDetails_RequestedRiskAnalysisOptions) *krm.AnalyzeDataSourceRiskDetails_RequestedRiskAnalysisOptions {
+func AnalyzeDataSourceRiskDetails_RequestedRiskAnalysisOptions_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.AnalyzeDataSourceRiskDetails_RequestedRiskAnalysisOptions) *krmdlpv1alpha1.AnalyzeDataSourceRiskDetails_RequestedRiskAnalysisOptions {
 	if in == nil {
 		return nil
 	}
-	out := &krm.AnalyzeDataSourceRiskDetails_RequestedRiskAnalysisOptions{}
-	out.JobConfig = RiskAnalysisJobConfig_FromProto(mapCtx, in.GetJobConfig())
+	out := &krmdlpv1alpha1.AnalyzeDataSourceRiskDetails_RequestedRiskAnalysisOptions{}
+	out.JobConfig = RiskAnalysisJobConfig_v1alpha1_FromProto(mapCtx, in.GetJobConfig())
 	return out
 }
-func AnalyzeDataSourceRiskDetails_RequestedRiskAnalysisOptions_ToProto(mapCtx *direct.MapContext, in *krm.AnalyzeDataSourceRiskDetails_RequestedRiskAnalysisOptions) *pb.AnalyzeDataSourceRiskDetails_RequestedRiskAnalysisOptions {
+func AnalyzeDataSourceRiskDetails_RequestedRiskAnalysisOptions_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.AnalyzeDataSourceRiskDetails_RequestedRiskAnalysisOptions) *pb.AnalyzeDataSourceRiskDetails_RequestedRiskAnalysisOptions {
 	if in == nil {
 		return nil
 	}
 	out := &pb.AnalyzeDataSourceRiskDetails_RequestedRiskAnalysisOptions{}
-	out.JobConfig = RiskAnalysisJobConfig_ToProto(mapCtx, in.JobConfig)
+	out.JobConfig = RiskAnalysisJobConfig_v1alpha1_ToProto(mapCtx, in.JobConfig)
 	return out
 }
-func AwsAccount_FromProto(mapCtx *direct.MapContext, in *pb.AwsAccount) *krm.AwsAccount {
+func AwsAccount_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.AwsAccount) *krmdlpv1alpha1.AwsAccount {
 	if in == nil {
 		return nil
 	}
-	out := &krm.AwsAccount{}
+	out := &krmdlpv1alpha1.AwsAccount{}
 	out.AccountID = direct.LazyPtr(in.GetAccountId())
 	return out
 }
-func AwsAccount_ToProto(mapCtx *direct.MapContext, in *krm.AwsAccount) *pb.AwsAccount {
+func AwsAccount_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.AwsAccount) *pb.AwsAccount {
 	if in == nil {
 		return nil
 	}
@@ -688,15 +689,15 @@ func AwsAccount_ToProto(mapCtx *direct.MapContext, in *krm.AwsAccount) *pb.AwsAc
 	out.AccountId = direct.ValueOf(in.AccountID)
 	return out
 }
-func AwsAccountRegex_FromProto(mapCtx *direct.MapContext, in *pb.AwsAccountRegex) *krm.AwsAccountRegex {
+func AwsAccountRegex_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.AwsAccountRegex) *krmdlpv1alpha1.AwsAccountRegex {
 	if in == nil {
 		return nil
 	}
-	out := &krm.AwsAccountRegex{}
+	out := &krmdlpv1alpha1.AwsAccountRegex{}
 	out.AccountIDRegex = direct.LazyPtr(in.GetAccountIdRegex())
 	return out
 }
-func AwsAccountRegex_ToProto(mapCtx *direct.MapContext, in *krm.AwsAccountRegex) *pb.AwsAccountRegex {
+func AwsAccountRegex_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.AwsAccountRegex) *pb.AwsAccountRegex {
 	if in == nil {
 		return nil
 	}
@@ -704,71 +705,71 @@ func AwsAccountRegex_ToProto(mapCtx *direct.MapContext, in *krm.AwsAccountRegex)
 	out.AccountIdRegex = direct.ValueOf(in.AccountIDRegex)
 	return out
 }
-func BigQueryDiscoveryTarget_FromProto(mapCtx *direct.MapContext, in *pb.BigQueryDiscoveryTarget) *krm.BigQueryDiscoveryTarget {
+func BigQueryDiscoveryTarget_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.BigQueryDiscoveryTarget) *krmdlpv1alpha1.BigQueryDiscoveryTarget {
 	if in == nil {
 		return nil
 	}
-	out := &krm.BigQueryDiscoveryTarget{}
-	out.Filter = DiscoveryBigQueryFilter_FromProto(mapCtx, in.GetFilter())
-	out.Conditions = DiscoveryBigQueryConditions_FromProto(mapCtx, in.GetConditions())
-	out.Cadence = DiscoveryGenerationCadence_FromProto(mapCtx, in.GetCadence())
-	out.Disabled = Disabled_FromProto(mapCtx, in.GetDisabled())
+	out := &krmdlpv1alpha1.BigQueryDiscoveryTarget{}
+	out.Filter = DiscoveryBigQueryFilter_v1alpha1_FromProto(mapCtx, in.GetFilter())
+	out.Conditions = DiscoveryBigQueryConditions_v1alpha1_FromProto(mapCtx, in.GetConditions())
+	out.Cadence = DiscoveryGenerationCadence_v1alpha1_FromProto(mapCtx, in.GetCadence())
+	out.Disabled = Disabled_v1alpha1_FromProto(mapCtx, in.GetDisabled())
 	return out
 }
-func BigQueryDiscoveryTarget_ToProto(mapCtx *direct.MapContext, in *krm.BigQueryDiscoveryTarget) *pb.BigQueryDiscoveryTarget {
+func BigQueryDiscoveryTarget_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.BigQueryDiscoveryTarget) *pb.BigQueryDiscoveryTarget {
 	if in == nil {
 		return nil
 	}
 	out := &pb.BigQueryDiscoveryTarget{}
-	out.Filter = DiscoveryBigQueryFilter_ToProto(mapCtx, in.Filter)
-	out.Conditions = DiscoveryBigQueryConditions_ToProto(mapCtx, in.Conditions)
-	if oneof := DiscoveryGenerationCadence_ToProto(mapCtx, in.Cadence); oneof != nil {
+	out.Filter = DiscoveryBigQueryFilter_v1alpha1_ToProto(mapCtx, in.Filter)
+	out.Conditions = DiscoveryBigQueryConditions_v1alpha1_ToProto(mapCtx, in.Conditions)
+	if oneof := DiscoveryGenerationCadence_v1alpha1_ToProto(mapCtx, in.Cadence); oneof != nil {
 		out.Frequency = &pb.BigQueryDiscoveryTarget_Cadence{Cadence: oneof}
 	}
-	if oneof := Disabled_ToProto(mapCtx, in.Disabled); oneof != nil {
+	if oneof := Disabled_v1alpha1_ToProto(mapCtx, in.Disabled); oneof != nil {
 		out.Frequency = &pb.BigQueryDiscoveryTarget_Disabled{Disabled: oneof}
 	}
 	return out
 }
-func BigQueryOptions_FromProto(mapCtx *direct.MapContext, in *pb.BigQueryOptions) *krm.BigQueryOptions {
+func BigQueryOptions_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.BigQueryOptions) *krmdlpv1alpha1.BigQueryOptions {
 	if in == nil {
 		return nil
 	}
-	out := &krm.BigQueryOptions{}
-	out.TableReference = BigQueryTable_FromProto(mapCtx, in.GetTableReference())
-	out.IdentifyingFields = direct.Slice_FromProto(mapCtx, in.IdentifyingFields, FieldID_FromProto)
+	out := &krmdlpv1alpha1.BigQueryOptions{}
+	out.TableReference = BigQueryTable_v1alpha1_FromProto(mapCtx, in.GetTableReference())
+	out.IdentifyingFields = direct.Slice_FromProto(mapCtx, in.IdentifyingFields, FieldID_v1alpha1_FromProto)
 	out.RowsLimit = direct.LazyPtr(in.GetRowsLimit())
 	out.RowsLimitPercent = direct.LazyPtr(in.GetRowsLimitPercent())
 	out.SampleMethod = direct.Enum_FromProto(mapCtx, in.GetSampleMethod())
-	out.ExcludedFields = direct.Slice_FromProto(mapCtx, in.ExcludedFields, FieldID_FromProto)
-	out.IncludedFields = direct.Slice_FromProto(mapCtx, in.IncludedFields, FieldID_FromProto)
+	out.ExcludedFields = direct.Slice_FromProto(mapCtx, in.ExcludedFields, FieldID_v1alpha1_FromProto)
+	out.IncludedFields = direct.Slice_FromProto(mapCtx, in.IncludedFields, FieldID_v1alpha1_FromProto)
 	return out
 }
-func BigQueryOptions_ToProto(mapCtx *direct.MapContext, in *krm.BigQueryOptions) *pb.BigQueryOptions {
+func BigQueryOptions_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.BigQueryOptions) *pb.BigQueryOptions {
 	if in == nil {
 		return nil
 	}
 	out := &pb.BigQueryOptions{}
-	out.TableReference = BigQueryTable_ToProto(mapCtx, in.TableReference)
-	out.IdentifyingFields = direct.Slice_ToProto(mapCtx, in.IdentifyingFields, FieldID_ToProto)
+	out.TableReference = BigQueryTable_v1alpha1_ToProto(mapCtx, in.TableReference)
+	out.IdentifyingFields = direct.Slice_ToProto(mapCtx, in.IdentifyingFields, FieldID_v1alpha1_ToProto)
 	out.RowsLimit = direct.ValueOf(in.RowsLimit)
 	out.RowsLimitPercent = direct.ValueOf(in.RowsLimitPercent)
 	out.SampleMethod = direct.Enum_ToProto[pb.BigQueryOptions_SampleMethod](mapCtx, in.SampleMethod)
-	out.ExcludedFields = direct.Slice_ToProto(mapCtx, in.ExcludedFields, FieldID_ToProto)
-	out.IncludedFields = direct.Slice_ToProto(mapCtx, in.IncludedFields, FieldID_ToProto)
+	out.ExcludedFields = direct.Slice_ToProto(mapCtx, in.ExcludedFields, FieldID_v1alpha1_ToProto)
+	out.IncludedFields = direct.Slice_ToProto(mapCtx, in.IncludedFields, FieldID_v1alpha1_ToProto)
 	return out
 }
-func BigQueryRegex_FromProto(mapCtx *direct.MapContext, in *pb.BigQueryRegex) *krm.BigQueryRegex {
+func BigQueryRegex_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.BigQueryRegex) *krmdlpv1alpha1.BigQueryRegex {
 	if in == nil {
 		return nil
 	}
-	out := &krm.BigQueryRegex{}
+	out := &krmdlpv1alpha1.BigQueryRegex{}
 	out.ProjectIDRegex = direct.LazyPtr(in.GetProjectIdRegex())
 	out.DatasetIDRegex = direct.LazyPtr(in.GetDatasetIdRegex())
 	out.TableIDRegex = direct.LazyPtr(in.GetTableIdRegex())
 	return out
 }
-func BigQueryRegex_ToProto(mapCtx *direct.MapContext, in *krm.BigQueryRegex) *pb.BigQueryRegex {
+func BigQueryRegex_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.BigQueryRegex) *pb.BigQueryRegex {
 	if in == nil {
 		return nil
 	}
@@ -778,33 +779,33 @@ func BigQueryRegex_ToProto(mapCtx *direct.MapContext, in *krm.BigQueryRegex) *pb
 	out.TableIdRegex = direct.ValueOf(in.TableIDRegex)
 	return out
 }
-func BigQueryRegexes_FromProto(mapCtx *direct.MapContext, in *pb.BigQueryRegexes) *krm.BigQueryRegexes {
+func BigQueryRegexes_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.BigQueryRegexes) *krmdlpv1alpha1.BigQueryRegexes {
 	if in == nil {
 		return nil
 	}
-	out := &krm.BigQueryRegexes{}
-	out.Patterns = direct.Slice_FromProto(mapCtx, in.Patterns, BigQueryRegex_FromProto)
+	out := &krmdlpv1alpha1.BigQueryRegexes{}
+	out.Patterns = direct.Slice_FromProto(mapCtx, in.Patterns, BigQueryRegex_v1alpha1_FromProto)
 	return out
 }
-func BigQueryRegexes_ToProto(mapCtx *direct.MapContext, in *krm.BigQueryRegexes) *pb.BigQueryRegexes {
+func BigQueryRegexes_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.BigQueryRegexes) *pb.BigQueryRegexes {
 	if in == nil {
 		return nil
 	}
 	out := &pb.BigQueryRegexes{}
-	out.Patterns = direct.Slice_ToProto(mapCtx, in.Patterns, BigQueryRegex_ToProto)
+	out.Patterns = direct.Slice_ToProto(mapCtx, in.Patterns, BigQueryRegex_v1alpha1_ToProto)
 	return out
 }
-func BigQueryTable_FromProto(mapCtx *direct.MapContext, in *pb.BigQueryTable) *krm.BigQueryTable {
+func BigQueryTable_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.BigQueryTable) *krmdlpv1alpha1.BigQueryTable {
 	if in == nil {
 		return nil
 	}
-	out := &krm.BigQueryTable{}
+	out := &krmdlpv1alpha1.BigQueryTable{}
 	out.ProjectID = direct.LazyPtr(in.GetProjectId())
 	out.DatasetID = direct.LazyPtr(in.GetDatasetId())
 	out.TableID = direct.LazyPtr(in.GetTableId())
 	return out
 }
-func BigQueryTable_ToProto(mapCtx *direct.MapContext, in *krm.BigQueryTable) *pb.BigQueryTable {
+func BigQueryTable_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.BigQueryTable) *pb.BigQueryTable {
 	if in == nil {
 		return nil
 	}
@@ -814,33 +815,33 @@ func BigQueryTable_ToProto(mapCtx *direct.MapContext, in *krm.BigQueryTable) *pb
 	out.TableId = direct.ValueOf(in.TableID)
 	return out
 }
-func BigQueryTableCollection_FromProto(mapCtx *direct.MapContext, in *pb.BigQueryTableCollection) *krm.BigQueryTableCollection {
+func BigQueryTableCollection_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.BigQueryTableCollection) *krmdlpv1alpha1.BigQueryTableCollection {
 	if in == nil {
 		return nil
 	}
-	out := &krm.BigQueryTableCollection{}
-	out.IncludeRegexes = BigQueryRegexes_FromProto(mapCtx, in.GetIncludeRegexes())
+	out := &krmdlpv1alpha1.BigQueryTableCollection{}
+	out.IncludeRegexes = BigQueryRegexes_v1alpha1_FromProto(mapCtx, in.GetIncludeRegexes())
 	return out
 }
-func BigQueryTableCollection_ToProto(mapCtx *direct.MapContext, in *krm.BigQueryTableCollection) *pb.BigQueryTableCollection {
+func BigQueryTableCollection_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.BigQueryTableCollection) *pb.BigQueryTableCollection {
 	if in == nil {
 		return nil
 	}
 	out := &pb.BigQueryTableCollection{}
-	if oneof := BigQueryRegexes_ToProto(mapCtx, in.IncludeRegexes); oneof != nil {
+	if oneof := BigQueryRegexes_v1alpha1_ToProto(mapCtx, in.IncludeRegexes); oneof != nil {
 		out.Pattern = &pb.BigQueryTableCollection_IncludeRegexes{IncludeRegexes: oneof}
 	}
 	return out
 }
-func BigQueryTableTypes_FromProto(mapCtx *direct.MapContext, in *pb.BigQueryTableTypes) *krm.BigQueryTableTypes {
+func BigQueryTableTypes_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.BigQueryTableTypes) *krmdlpv1alpha1.BigQueryTableTypes {
 	if in == nil {
 		return nil
 	}
-	out := &krm.BigQueryTableTypes{}
+	out := &krmdlpv1alpha1.BigQueryTableTypes{}
 	out.Types = direct.EnumSlice_FromProto(mapCtx, in.Types)
 	return out
 }
-func BigQueryTableTypes_ToProto(mapCtx *direct.MapContext, in *krm.BigQueryTableTypes) *pb.BigQueryTableTypes {
+func BigQueryTableTypes_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.BigQueryTableTypes) *pb.BigQueryTableTypes {
 	if in == nil {
 		return nil
 	}
@@ -848,54 +849,54 @@ func BigQueryTableTypes_ToProto(mapCtx *direct.MapContext, in *krm.BigQueryTable
 	out.Types = direct.EnumSlice_ToProto[pb.BigQueryTableType](mapCtx, in.Types)
 	return out
 }
-func BucketingConfig_FromProto(mapCtx *direct.MapContext, in *pb.BucketingConfig) *krm.BucketingConfig {
+func BucketingConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.BucketingConfig) *krmdlpv1alpha1.BucketingConfig {
 	if in == nil {
 		return nil
 	}
-	out := &krm.BucketingConfig{}
-	out.Buckets = direct.Slice_FromProto(mapCtx, in.Buckets, BucketingConfig_Bucket_FromProto)
+	out := &krmdlpv1alpha1.BucketingConfig{}
+	out.Buckets = direct.Slice_FromProto(mapCtx, in.Buckets, BucketingConfig_Bucket_v1alpha1_FromProto)
 	return out
 }
-func BucketingConfig_ToProto(mapCtx *direct.MapContext, in *krm.BucketingConfig) *pb.BucketingConfig {
+func BucketingConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.BucketingConfig) *pb.BucketingConfig {
 	if in == nil {
 		return nil
 	}
 	out := &pb.BucketingConfig{}
-	out.Buckets = direct.Slice_ToProto(mapCtx, in.Buckets, BucketingConfig_Bucket_ToProto)
+	out.Buckets = direct.Slice_ToProto(mapCtx, in.Buckets, BucketingConfig_Bucket_v1alpha1_ToProto)
 	return out
 }
-func BucketingConfig_Bucket_FromProto(mapCtx *direct.MapContext, in *pb.BucketingConfig_Bucket) *krm.BucketingConfig_Bucket {
+func BucketingConfig_Bucket_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.BucketingConfig_Bucket) *krmdlpv1alpha1.BucketingConfig_Bucket {
 	if in == nil {
 		return nil
 	}
-	out := &krm.BucketingConfig_Bucket{}
-	out.Min = Value_FromProto(mapCtx, in.GetMin())
-	out.Max = Value_FromProto(mapCtx, in.GetMax())
-	out.ReplacementValue = Value_FromProto(mapCtx, in.GetReplacementValue())
+	out := &krmdlpv1alpha1.BucketingConfig_Bucket{}
+	out.Min = Value_v1alpha1_FromProto(mapCtx, in.GetMin())
+	out.Max = Value_v1alpha1_FromProto(mapCtx, in.GetMax())
+	out.ReplacementValue = Value_v1alpha1_FromProto(mapCtx, in.GetReplacementValue())
 	return out
 }
-func BucketingConfig_Bucket_ToProto(mapCtx *direct.MapContext, in *krm.BucketingConfig_Bucket) *pb.BucketingConfig_Bucket {
+func BucketingConfig_Bucket_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.BucketingConfig_Bucket) *pb.BucketingConfig_Bucket {
 	if in == nil {
 		return nil
 	}
 	out := &pb.BucketingConfig_Bucket{}
-	out.Min = Value_ToProto(mapCtx, in.Min)
-	out.Max = Value_ToProto(mapCtx, in.Max)
-	out.ReplacementValue = Value_ToProto(mapCtx, in.ReplacementValue)
+	out.Min = Value_v1alpha1_ToProto(mapCtx, in.Min)
+	out.Max = Value_v1alpha1_ToProto(mapCtx, in.Max)
+	out.ReplacementValue = Value_v1alpha1_ToProto(mapCtx, in.ReplacementValue)
 	return out
 }
-func CharacterMaskConfig_FromProto(mapCtx *direct.MapContext, in *pb.CharacterMaskConfig) *krm.CharacterMaskConfig {
+func CharacterMaskConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.CharacterMaskConfig) *krmdlpv1alpha1.CharacterMaskConfig {
 	if in == nil {
 		return nil
 	}
-	out := &krm.CharacterMaskConfig{}
+	out := &krmdlpv1alpha1.CharacterMaskConfig{}
 	out.MaskingCharacter = direct.LazyPtr(in.GetMaskingCharacter())
 	out.NumberToMask = direct.LazyPtr(in.GetNumberToMask())
 	out.ReverseOrder = direct.LazyPtr(in.GetReverseOrder())
-	out.CharactersToIgnore = direct.Slice_FromProto(mapCtx, in.CharactersToIgnore, CharsToIgnore_FromProto)
+	out.CharactersToIgnore = direct.Slice_FromProto(mapCtx, in.CharactersToIgnore, CharsToIgnore_v1alpha1_FromProto)
 	return out
 }
-func CharacterMaskConfig_ToProto(mapCtx *direct.MapContext, in *krm.CharacterMaskConfig) *pb.CharacterMaskConfig {
+func CharacterMaskConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.CharacterMaskConfig) *pb.CharacterMaskConfig {
 	if in == nil {
 		return nil
 	}
@@ -903,19 +904,19 @@ func CharacterMaskConfig_ToProto(mapCtx *direct.MapContext, in *krm.CharacterMas
 	out.MaskingCharacter = direct.ValueOf(in.MaskingCharacter)
 	out.NumberToMask = direct.ValueOf(in.NumberToMask)
 	out.ReverseOrder = direct.ValueOf(in.ReverseOrder)
-	out.CharactersToIgnore = direct.Slice_ToProto(mapCtx, in.CharactersToIgnore, CharsToIgnore_ToProto)
+	out.CharactersToIgnore = direct.Slice_ToProto(mapCtx, in.CharactersToIgnore, CharsToIgnore_v1alpha1_ToProto)
 	return out
 }
-func CharsToIgnore_FromProto(mapCtx *direct.MapContext, in *pb.CharsToIgnore) *krm.CharsToIgnore {
+func CharsToIgnore_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.CharsToIgnore) *krmdlpv1alpha1.CharsToIgnore {
 	if in == nil {
 		return nil
 	}
-	out := &krm.CharsToIgnore{}
+	out := &krmdlpv1alpha1.CharsToIgnore{}
 	out.CharactersToSkip = direct.LazyPtr(in.GetCharactersToSkip())
 	out.CommonCharactersToIgnore = direct.Enum_FromProto(mapCtx, in.GetCommonCharactersToIgnore())
 	return out
 }
-func CharsToIgnore_ToProto(mapCtx *direct.MapContext, in *krm.CharsToIgnore) *pb.CharsToIgnore {
+func CharsToIgnore_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.CharsToIgnore) *pb.CharsToIgnore {
 	if in == nil {
 		return nil
 	}
@@ -940,106 +941,106 @@ func CharsToIgnore_CommonCharactersToIgnore_ToProto(mapCtx *direct.MapContext, i
 	}
 	return &pb.CharsToIgnore_CommonCharactersToIgnore{CommonCharactersToIgnore: direct.Enum_ToProto[pb.CharsToIgnore_CommonCharsToIgnore](mapCtx, in)}
 }
-func CloudSQLDiscoveryTarget_FromProto(mapCtx *direct.MapContext, in *pb.CloudSqlDiscoveryTarget) *krm.CloudSQLDiscoveryTarget {
+func CloudSQLDiscoveryTarget_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.CloudSqlDiscoveryTarget) *krmdlpv1alpha1.CloudSQLDiscoveryTarget {
 	if in == nil {
 		return nil
 	}
-	out := &krm.CloudSQLDiscoveryTarget{}
-	out.Filter = DiscoveryCloudSQLFilter_FromProto(mapCtx, in.GetFilter())
-	out.Conditions = DiscoveryCloudSQLConditions_FromProto(mapCtx, in.GetConditions())
-	out.GenerationCadence = DiscoveryCloudSQLGenerationCadence_FromProto(mapCtx, in.GetGenerationCadence())
-	out.Disabled = Disabled_FromProto(mapCtx, in.GetDisabled())
+	out := &krmdlpv1alpha1.CloudSQLDiscoveryTarget{}
+	out.Filter = DiscoveryCloudSQLFilter_v1alpha1_FromProto(mapCtx, in.GetFilter())
+	out.Conditions = DiscoveryCloudSQLConditions_v1alpha1_FromProto(mapCtx, in.GetConditions())
+	out.GenerationCadence = DiscoveryCloudSQLGenerationCadence_v1alpha1_FromProto(mapCtx, in.GetGenerationCadence())
+	out.Disabled = Disabled_v1alpha1_FromProto(mapCtx, in.GetDisabled())
 	return out
 }
-func CloudSQLDiscoveryTarget_ToProto(mapCtx *direct.MapContext, in *krm.CloudSQLDiscoveryTarget) *pb.CloudSqlDiscoveryTarget {
+func CloudSQLDiscoveryTarget_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.CloudSQLDiscoveryTarget) *pb.CloudSqlDiscoveryTarget {
 	if in == nil {
 		return nil
 	}
 	out := &pb.CloudSqlDiscoveryTarget{}
-	out.Filter = DiscoveryCloudSQLFilter_ToProto(mapCtx, in.Filter)
-	out.Conditions = DiscoveryCloudSQLConditions_ToProto(mapCtx, in.Conditions)
-	if oneof := DiscoveryCloudSQLGenerationCadence_ToProto(mapCtx, in.GenerationCadence); oneof != nil {
+	out.Filter = DiscoveryCloudSQLFilter_v1alpha1_ToProto(mapCtx, in.Filter)
+	out.Conditions = DiscoveryCloudSQLConditions_v1alpha1_ToProto(mapCtx, in.Conditions)
+	if oneof := DiscoveryCloudSQLGenerationCadence_v1alpha1_ToProto(mapCtx, in.GenerationCadence); oneof != nil {
 		out.Cadence = &pb.CloudSqlDiscoveryTarget_GenerationCadence{GenerationCadence: oneof}
 	}
-	if oneof := Disabled_ToProto(mapCtx, in.Disabled); oneof != nil {
+	if oneof := Disabled_v1alpha1_ToProto(mapCtx, in.Disabled); oneof != nil {
 		out.Cadence = &pb.CloudSqlDiscoveryTarget_Disabled{Disabled: oneof}
 	}
 	return out
 }
-func CloudSQLIAMCredential_FromProto(mapCtx *direct.MapContext, in *pb.CloudSqlIamCredential) *krm.CloudSQLIAMCredential {
+func CloudSQLIAMCredential_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.CloudSqlIamCredential) *krmdlpv1alpha1.CloudSQLIAMCredential {
 	if in == nil {
 		return nil
 	}
-	out := &krm.CloudSQLIAMCredential{}
+	out := &krmdlpv1alpha1.CloudSQLIAMCredential{}
 	return out
 }
-func CloudSQLIAMCredential_ToProto(mapCtx *direct.MapContext, in *krm.CloudSQLIAMCredential) *pb.CloudSqlIamCredential {
+func CloudSQLIAMCredential_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.CloudSQLIAMCredential) *pb.CloudSqlIamCredential {
 	if in == nil {
 		return nil
 	}
 	out := &pb.CloudSqlIamCredential{}
 	return out
 }
-func CloudSQLProperties_FromProto(mapCtx *direct.MapContext, in *pb.CloudSqlProperties) *krm.CloudSQLProperties {
+func CloudSQLProperties_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.CloudSqlProperties) *krmdlpv1alpha1.CloudSQLProperties {
 	if in == nil {
 		return nil
 	}
-	out := &krm.CloudSQLProperties{}
+	out := &krmdlpv1alpha1.CloudSQLProperties{}
 	out.ConnectionName = direct.LazyPtr(in.GetConnectionName())
-	out.UsernamePassword = SecretManagerCredential_FromProto(mapCtx, in.GetUsernamePassword())
-	out.CloudSQLIAM = CloudSQLIAMCredential_FromProto(mapCtx, in.GetCloudSqlIam())
+	out.UsernamePassword = SecretManagerCredential_v1alpha1_FromProto(mapCtx, in.GetUsernamePassword())
+	out.CloudSQLIAM = CloudSQLIAMCredential_v1alpha1_FromProto(mapCtx, in.GetCloudSqlIam())
 	out.MaxConnections = direct.LazyPtr(in.GetMaxConnections())
 	out.DatabaseEngine = direct.Enum_FromProto(mapCtx, in.GetDatabaseEngine())
 	return out
 }
-func CloudSQLProperties_ToProto(mapCtx *direct.MapContext, in *krm.CloudSQLProperties) *pb.CloudSqlProperties {
+func CloudSQLProperties_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.CloudSQLProperties) *pb.CloudSqlProperties {
 	if in == nil {
 		return nil
 	}
 	out := &pb.CloudSqlProperties{}
 	out.ConnectionName = direct.ValueOf(in.ConnectionName)
-	if oneof := SecretManagerCredential_ToProto(mapCtx, in.UsernamePassword); oneof != nil {
+	if oneof := SecretManagerCredential_v1alpha1_ToProto(mapCtx, in.UsernamePassword); oneof != nil {
 		out.Credential = &pb.CloudSqlProperties_UsernamePassword{UsernamePassword: oneof}
 	}
-	if oneof := CloudSQLIAMCredential_ToProto(mapCtx, in.CloudSQLIAM); oneof != nil {
+	if oneof := CloudSQLIAMCredential_v1alpha1_ToProto(mapCtx, in.CloudSQLIAM); oneof != nil {
 		out.Credential = &pb.CloudSqlProperties_CloudSqlIam{CloudSqlIam: oneof}
 	}
 	out.MaxConnections = direct.ValueOf(in.MaxConnections)
 	out.DatabaseEngine = direct.Enum_ToProto[pb.CloudSqlProperties_DatabaseEngine](mapCtx, in.DatabaseEngine)
 	return out
 }
-func CloudStorageDiscoveryTarget_FromProto(mapCtx *direct.MapContext, in *pb.CloudStorageDiscoveryTarget) *krm.CloudStorageDiscoveryTarget {
+func CloudStorageDiscoveryTarget_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.CloudStorageDiscoveryTarget) *krmdlpv1alpha1.CloudStorageDiscoveryTarget {
 	if in == nil {
 		return nil
 	}
-	out := &krm.CloudStorageDiscoveryTarget{}
-	out.Filter = DiscoveryCloudStorageFilter_FromProto(mapCtx, in.GetFilter())
-	out.Conditions = DiscoveryFileStoreConditions_FromProto(mapCtx, in.GetConditions())
-	out.GenerationCadence = DiscoveryCloudStorageGenerationCadence_FromProto(mapCtx, in.GetGenerationCadence())
-	out.Disabled = Disabled_FromProto(mapCtx, in.GetDisabled())
+	out := &krmdlpv1alpha1.CloudStorageDiscoveryTarget{}
+	out.Filter = DiscoveryCloudStorageFilter_v1alpha1_FromProto(mapCtx, in.GetFilter())
+	out.Conditions = DiscoveryFileStoreConditions_v1alpha1_FromProto(mapCtx, in.GetConditions())
+	out.GenerationCadence = DiscoveryCloudStorageGenerationCadence_v1alpha1_FromProto(mapCtx, in.GetGenerationCadence())
+	out.Disabled = Disabled_v1alpha1_FromProto(mapCtx, in.GetDisabled())
 	return out
 }
-func CloudStorageDiscoveryTarget_ToProto(mapCtx *direct.MapContext, in *krm.CloudStorageDiscoveryTarget) *pb.CloudStorageDiscoveryTarget {
+func CloudStorageDiscoveryTarget_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.CloudStorageDiscoveryTarget) *pb.CloudStorageDiscoveryTarget {
 	if in == nil {
 		return nil
 	}
 	out := &pb.CloudStorageDiscoveryTarget{}
-	out.Filter = DiscoveryCloudStorageFilter_ToProto(mapCtx, in.Filter)
-	out.Conditions = DiscoveryFileStoreConditions_ToProto(mapCtx, in.Conditions)
-	if oneof := DiscoveryCloudStorageGenerationCadence_ToProto(mapCtx, in.GenerationCadence); oneof != nil {
+	out.Filter = DiscoveryCloudStorageFilter_v1alpha1_ToProto(mapCtx, in.Filter)
+	out.Conditions = DiscoveryFileStoreConditions_v1alpha1_ToProto(mapCtx, in.Conditions)
+	if oneof := DiscoveryCloudStorageGenerationCadence_v1alpha1_ToProto(mapCtx, in.GenerationCadence); oneof != nil {
 		out.Cadence = &pb.CloudStorageDiscoveryTarget_GenerationCadence{GenerationCadence: oneof}
 	}
-	if oneof := Disabled_ToProto(mapCtx, in.Disabled); oneof != nil {
+	if oneof := Disabled_v1alpha1_ToProto(mapCtx, in.Disabled); oneof != nil {
 		out.Cadence = &pb.CloudStorageDiscoveryTarget_Disabled{Disabled: oneof}
 	}
 	return out
 }
-func CloudStorageOptions_FromProto(mapCtx *direct.MapContext, in *pb.CloudStorageOptions) *krm.CloudStorageOptions {
+func CloudStorageOptions_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.CloudStorageOptions) *krmdlpv1alpha1.CloudStorageOptions {
 	if in == nil {
 		return nil
 	}
-	out := &krm.CloudStorageOptions{}
-	out.FileSet = CloudStorageOptions_FileSet_FromProto(mapCtx, in.GetFileSet())
+	out := &krmdlpv1alpha1.CloudStorageOptions{}
+	out.FileSet = CloudStorageOptions_FileSet_v1alpha1_FromProto(mapCtx, in.GetFileSet())
 	out.BytesLimitPerFile = direct.LazyPtr(in.GetBytesLimitPerFile())
 	out.BytesLimitPerFilePercent = direct.LazyPtr(in.GetBytesLimitPerFilePercent())
 	out.FileTypes = direct.EnumSlice_FromProto(mapCtx, in.FileTypes)
@@ -1047,12 +1048,12 @@ func CloudStorageOptions_FromProto(mapCtx *direct.MapContext, in *pb.CloudStorag
 	out.FilesLimitPercent = direct.LazyPtr(in.GetFilesLimitPercent())
 	return out
 }
-func CloudStorageOptions_ToProto(mapCtx *direct.MapContext, in *krm.CloudStorageOptions) *pb.CloudStorageOptions {
+func CloudStorageOptions_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.CloudStorageOptions) *pb.CloudStorageOptions {
 	if in == nil {
 		return nil
 	}
 	out := &pb.CloudStorageOptions{}
-	out.FileSet = CloudStorageOptions_FileSet_ToProto(mapCtx, in.FileSet)
+	out.FileSet = CloudStorageOptions_FileSet_v1alpha1_ToProto(mapCtx, in.FileSet)
 	out.BytesLimitPerFile = direct.ValueOf(in.BytesLimitPerFile)
 	out.BytesLimitPerFilePercent = direct.ValueOf(in.BytesLimitPerFilePercent)
 	out.FileTypes = direct.EnumSlice_ToProto[pb.FileType](mapCtx, in.FileTypes)
@@ -1060,33 +1061,33 @@ func CloudStorageOptions_ToProto(mapCtx *direct.MapContext, in *krm.CloudStorage
 	out.FilesLimitPercent = direct.ValueOf(in.FilesLimitPercent)
 	return out
 }
-func CloudStorageOptions_FileSet_FromProto(mapCtx *direct.MapContext, in *pb.CloudStorageOptions_FileSet) *krm.CloudStorageOptions_FileSet {
+func CloudStorageOptions_FileSet_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.CloudStorageOptions_FileSet) *krmdlpv1alpha1.CloudStorageOptions_FileSet {
 	if in == nil {
 		return nil
 	}
-	out := &krm.CloudStorageOptions_FileSet{}
+	out := &krmdlpv1alpha1.CloudStorageOptions_FileSet{}
 	out.URL = direct.LazyPtr(in.GetUrl())
-	out.RegexFileSet = CloudStorageRegexFileSet_FromProto(mapCtx, in.GetRegexFileSet())
+	out.RegexFileSet = CloudStorageRegexFileSet_v1alpha1_FromProto(mapCtx, in.GetRegexFileSet())
 	return out
 }
-func CloudStorageOptions_FileSet_ToProto(mapCtx *direct.MapContext, in *krm.CloudStorageOptions_FileSet) *pb.CloudStorageOptions_FileSet {
+func CloudStorageOptions_FileSet_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.CloudStorageOptions_FileSet) *pb.CloudStorageOptions_FileSet {
 	if in == nil {
 		return nil
 	}
 	out := &pb.CloudStorageOptions_FileSet{}
 	out.Url = direct.ValueOf(in.URL)
-	out.RegexFileSet = CloudStorageRegexFileSet_ToProto(mapCtx, in.RegexFileSet)
+	out.RegexFileSet = CloudStorageRegexFileSet_v1alpha1_ToProto(mapCtx, in.RegexFileSet)
 	return out
 }
-func CloudStoragePath_FromProto(mapCtx *direct.MapContext, in *pb.CloudStoragePath) *krm.CloudStoragePath {
+func CloudStoragePath_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.CloudStoragePath) *krmdlpv1alpha1.CloudStoragePath {
 	if in == nil {
 		return nil
 	}
-	out := &krm.CloudStoragePath{}
+	out := &krmdlpv1alpha1.CloudStoragePath{}
 	out.Path = direct.LazyPtr(in.GetPath())
 	return out
 }
-func CloudStoragePath_ToProto(mapCtx *direct.MapContext, in *krm.CloudStoragePath) *pb.CloudStoragePath {
+func CloudStoragePath_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.CloudStoragePath) *pb.CloudStoragePath {
 	if in == nil {
 		return nil
 	}
@@ -1094,16 +1095,16 @@ func CloudStoragePath_ToProto(mapCtx *direct.MapContext, in *krm.CloudStoragePat
 	out.Path = direct.ValueOf(in.Path)
 	return out
 }
-func CloudStorageRegex_FromProto(mapCtx *direct.MapContext, in *pb.CloudStorageRegex) *krm.CloudStorageRegex {
+func CloudStorageRegex_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.CloudStorageRegex) *krmdlpv1alpha1.CloudStorageRegex {
 	if in == nil {
 		return nil
 	}
-	out := &krm.CloudStorageRegex{}
+	out := &krmdlpv1alpha1.CloudStorageRegex{}
 	out.ProjectIDRegex = direct.LazyPtr(in.GetProjectIdRegex())
 	out.BucketNameRegex = direct.LazyPtr(in.GetBucketNameRegex())
 	return out
 }
-func CloudStorageRegex_ToProto(mapCtx *direct.MapContext, in *krm.CloudStorageRegex) *pb.CloudStorageRegex {
+func CloudStorageRegex_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.CloudStorageRegex) *pb.CloudStorageRegex {
 	if in == nil {
 		return nil
 	}
@@ -1112,17 +1113,17 @@ func CloudStorageRegex_ToProto(mapCtx *direct.MapContext, in *krm.CloudStorageRe
 	out.BucketNameRegex = direct.ValueOf(in.BucketNameRegex)
 	return out
 }
-func CloudStorageRegexFileSet_FromProto(mapCtx *direct.MapContext, in *pb.CloudStorageRegexFileSet) *krm.CloudStorageRegexFileSet {
+func CloudStorageRegexFileSet_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.CloudStorageRegexFileSet) *krmdlpv1alpha1.CloudStorageRegexFileSet {
 	if in == nil {
 		return nil
 	}
-	out := &krm.CloudStorageRegexFileSet{}
+	out := &krmdlpv1alpha1.CloudStorageRegexFileSet{}
 	out.BucketName = direct.LazyPtr(in.GetBucketName())
 	out.IncludeRegex = in.IncludeRegex
 	out.ExcludeRegex = in.ExcludeRegex
 	return out
 }
-func CloudStorageRegexFileSet_ToProto(mapCtx *direct.MapContext, in *krm.CloudStorageRegexFileSet) *pb.CloudStorageRegexFileSet {
+func CloudStorageRegexFileSet_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.CloudStorageRegexFileSet) *pb.CloudStorageRegexFileSet {
 	if in == nil {
 		return nil
 	}
@@ -1132,16 +1133,16 @@ func CloudStorageRegexFileSet_ToProto(mapCtx *direct.MapContext, in *krm.CloudSt
 	out.ExcludeRegex = in.ExcludeRegex
 	return out
 }
-func CloudStorageResourceReference_FromProto(mapCtx *direct.MapContext, in *pb.CloudStorageResourceReference) *krm.CloudStorageResourceReference {
+func CloudStorageResourceReference_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.CloudStorageResourceReference) *krmdlpv1alpha1.CloudStorageResourceReference {
 	if in == nil {
 		return nil
 	}
-	out := &krm.CloudStorageResourceReference{}
+	out := &krmdlpv1alpha1.CloudStorageResourceReference{}
 	out.BucketName = direct.LazyPtr(in.GetBucketName())
 	out.ProjectID = direct.LazyPtr(in.GetProjectId())
 	return out
 }
-func CloudStorageResourceReference_ToProto(mapCtx *direct.MapContext, in *krm.CloudStorageResourceReference) *pb.CloudStorageResourceReference {
+func CloudStorageResourceReference_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.CloudStorageResourceReference) *pb.CloudStorageResourceReference {
 	if in == nil {
 		return nil
 	}
@@ -1150,17 +1151,17 @@ func CloudStorageResourceReference_ToProto(mapCtx *direct.MapContext, in *krm.Cl
 	out.ProjectId = direct.ValueOf(in.ProjectID)
 	return out
 }
-func Color_FromProto(mapCtx *direct.MapContext, in *pb.Color) *krm.Color {
+func Color_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Color) *krmdlpv1alpha1.Color {
 	if in == nil {
 		return nil
 	}
-	out := &krm.Color{}
+	out := &krmdlpv1alpha1.Color{}
 	out.Red = direct.LazyPtr(in.GetRed())
 	out.Green = direct.LazyPtr(in.GetGreen())
 	out.Blue = direct.LazyPtr(in.GetBlue())
 	return out
 }
-func Color_ToProto(mapCtx *direct.MapContext, in *krm.Color) *pb.Color {
+func Color_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.Color) *pb.Color {
 	if in == nil {
 		return nil
 	}
@@ -1170,35 +1171,35 @@ func Color_ToProto(mapCtx *direct.MapContext, in *krm.Color) *pb.Color {
 	out.Blue = direct.ValueOf(in.Blue)
 	return out
 }
-func ContentPolicy_LoggingConfig_FromProto(mapCtx *direct.MapContext, in *pb.ContentPolicy_LoggingConfig) *krm.ContentPolicy_LoggingConfig {
+func ContentPolicy_LoggingConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ContentPolicy_LoggingConfig) *krmdlpv1alpha1.ContentPolicy_LoggingConfig {
 	if in == nil {
 		return nil
 	}
-	out := &krm.ContentPolicy_LoggingConfig{}
-	out.LogToBigQuery = ContentPolicy_LoggingConfig_LogToBigQuery_FromProto(mapCtx, in.GetLogToBigQuery())
+	out := &krmdlpv1alpha1.ContentPolicy_LoggingConfig{}
+	out.LogToBigQuery = ContentPolicy_LoggingConfig_LogToBigQuery_v1alpha1_FromProto(mapCtx, in.GetLogToBigQuery())
 	return out
 }
-func ContentPolicy_LoggingConfig_ToProto(mapCtx *direct.MapContext, in *krm.ContentPolicy_LoggingConfig) *pb.ContentPolicy_LoggingConfig {
+func ContentPolicy_LoggingConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.ContentPolicy_LoggingConfig) *pb.ContentPolicy_LoggingConfig {
 	if in == nil {
 		return nil
 	}
 	out := &pb.ContentPolicy_LoggingConfig{}
-	if oneof := ContentPolicy_LoggingConfig_LogToBigQuery_ToProto(mapCtx, in.LogToBigQuery); oneof != nil {
+	if oneof := ContentPolicy_LoggingConfig_LogToBigQuery_v1alpha1_ToProto(mapCtx, in.LogToBigQuery); oneof != nil {
 		out.Destination = &pb.ContentPolicy_LoggingConfig_LogToBigQuery_{LogToBigQuery: oneof}
 	}
 	return out
 }
-func ContentPolicy_LoggingConfig_LogToBigQuery_FromProto(mapCtx *direct.MapContext, in *pb.ContentPolicy_LoggingConfig_LogToBigQuery) *krm.ContentPolicy_LoggingConfig_LogToBigQuery {
+func ContentPolicy_LoggingConfig_LogToBigQuery_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ContentPolicy_LoggingConfig_LogToBigQuery) *krmdlpv1alpha1.ContentPolicy_LoggingConfig_LogToBigQuery {
 	if in == nil {
 		return nil
 	}
-	out := &krm.ContentPolicy_LoggingConfig_LogToBigQuery{}
+	out := &krmdlpv1alpha1.ContentPolicy_LoggingConfig_LogToBigQuery{}
 	out.ProjectID = direct.LazyPtr(in.GetProjectId())
 	out.DatasetID = direct.LazyPtr(in.GetDatasetId())
 	out.TableID = direct.LazyPtr(in.GetTableId())
 	return out
 }
-func ContentPolicy_LoggingConfig_LogToBigQuery_ToProto(mapCtx *direct.MapContext, in *krm.ContentPolicy_LoggingConfig_LogToBigQuery) *pb.ContentPolicy_LoggingConfig_LogToBigQuery {
+func ContentPolicy_LoggingConfig_LogToBigQuery_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.ContentPolicy_LoggingConfig_LogToBigQuery) *pb.ContentPolicy_LoggingConfig_LogToBigQuery {
 	if in == nil {
 		return nil
 	}
@@ -1208,15 +1209,15 @@ func ContentPolicy_LoggingConfig_LogToBigQuery_ToProto(mapCtx *direct.MapContext
 	out.TableId = direct.ValueOf(in.TableID)
 	return out
 }
-func ContentPolicy_PolicyAction_FromProto(mapCtx *direct.MapContext, in *pb.ContentPolicy_PolicyAction) *krm.ContentPolicy_PolicyAction {
+func ContentPolicy_PolicyAction_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ContentPolicy_PolicyAction) *krmdlpv1alpha1.ContentPolicy_PolicyAction {
 	if in == nil {
 		return nil
 	}
-	out := &krm.ContentPolicy_PolicyAction{}
+	out := &krmdlpv1alpha1.ContentPolicy_PolicyAction{}
 	out.ReturnVerdict = direct.Enum_FromProto(mapCtx, in.GetReturnVerdict())
 	return out
 }
-func ContentPolicy_PolicyAction_ToProto(mapCtx *direct.MapContext, in *krm.ContentPolicy_PolicyAction) *pb.ContentPolicy_PolicyAction {
+func ContentPolicy_PolicyAction_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.ContentPolicy_PolicyAction) *pb.ContentPolicy_PolicyAction {
 	if in == nil {
 		return nil
 	}
@@ -1232,75 +1233,75 @@ func ContentPolicy_PolicyAction_ReturnVerdict_ToProto(mapCtx *direct.MapContext,
 	}
 	return &pb.ContentPolicy_PolicyAction_ReturnVerdict{ReturnVerdict: direct.Enum_ToProto[pb.ContentPolicyVerdict](mapCtx, in)}
 }
-func ContentPolicy_PolicyRule_FromProto(mapCtx *direct.MapContext, in *pb.ContentPolicy_PolicyRule) *krm.ContentPolicy_PolicyRule {
+func ContentPolicy_PolicyRule_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ContentPolicy_PolicyRule) *krmdlpv1alpha1.ContentPolicy_PolicyRule {
 	if in == nil {
 		return nil
 	}
-	out := &krm.ContentPolicy_PolicyRule{}
-	out.Conditions = direct.Slice_FromProto(mapCtx, in.Conditions, ContentPolicy_PolicyRule_PolicyCondition_FromProto)
-	out.Action = ContentPolicy_PolicyAction_FromProto(mapCtx, in.GetAction())
+	out := &krmdlpv1alpha1.ContentPolicy_PolicyRule{}
+	out.Conditions = direct.Slice_FromProto(mapCtx, in.Conditions, ContentPolicy_PolicyRule_PolicyCondition_v1alpha1_FromProto)
+	out.Action = ContentPolicy_PolicyAction_v1alpha1_FromProto(mapCtx, in.GetAction())
 	return out
 }
-func ContentPolicy_PolicyRule_ToProto(mapCtx *direct.MapContext, in *krm.ContentPolicy_PolicyRule) *pb.ContentPolicy_PolicyRule {
+func ContentPolicy_PolicyRule_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.ContentPolicy_PolicyRule) *pb.ContentPolicy_PolicyRule {
 	if in == nil {
 		return nil
 	}
 	out := &pb.ContentPolicy_PolicyRule{}
-	out.Conditions = direct.Slice_ToProto(mapCtx, in.Conditions, ContentPolicy_PolicyRule_PolicyCondition_ToProto)
-	out.Action = ContentPolicy_PolicyAction_ToProto(mapCtx, in.Action)
+	out.Conditions = direct.Slice_ToProto(mapCtx, in.Conditions, ContentPolicy_PolicyRule_PolicyCondition_v1alpha1_ToProto)
+	out.Action = ContentPolicy_PolicyAction_v1alpha1_ToProto(mapCtx, in.Action)
 	return out
 }
-func ContentPolicy_PolicyRule_PolicyCondition_FromProto(mapCtx *direct.MapContext, in *pb.ContentPolicy_PolicyRule_PolicyCondition) *krm.ContentPolicy_PolicyRule_PolicyCondition {
+func ContentPolicy_PolicyRule_PolicyCondition_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ContentPolicy_PolicyRule_PolicyCondition) *krmdlpv1alpha1.ContentPolicy_PolicyRule_PolicyCondition {
 	if in == nil {
 		return nil
 	}
-	out := &krm.ContentPolicy_PolicyRule_PolicyCondition{}
-	out.InfoTypeCondition = ContentPolicy_PolicyRule_PolicyCondition_InfoTypeCondition_FromProto(mapCtx, in.GetInfoTypeCondition())
+	out := &krmdlpv1alpha1.ContentPolicy_PolicyRule_PolicyCondition{}
+	out.InfoTypeCondition = ContentPolicy_PolicyRule_PolicyCondition_InfoTypeCondition_v1alpha1_FromProto(mapCtx, in.GetInfoTypeCondition())
 	return out
 }
-func ContentPolicy_PolicyRule_PolicyCondition_ToProto(mapCtx *direct.MapContext, in *krm.ContentPolicy_PolicyRule_PolicyCondition) *pb.ContentPolicy_PolicyRule_PolicyCondition {
+func ContentPolicy_PolicyRule_PolicyCondition_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.ContentPolicy_PolicyRule_PolicyCondition) *pb.ContentPolicy_PolicyRule_PolicyCondition {
 	if in == nil {
 		return nil
 	}
 	out := &pb.ContentPolicy_PolicyRule_PolicyCondition{}
-	if oneof := ContentPolicy_PolicyRule_PolicyCondition_InfoTypeCondition_ToProto(mapCtx, in.InfoTypeCondition); oneof != nil {
+	if oneof := ContentPolicy_PolicyRule_PolicyCondition_InfoTypeCondition_v1alpha1_ToProto(mapCtx, in.InfoTypeCondition); oneof != nil {
 		out.Condition = &pb.ContentPolicy_PolicyRule_PolicyCondition_InfoTypeCondition_{InfoTypeCondition: oneof}
 	}
 	return out
 }
-func ContentPolicy_PolicyRule_PolicyCondition_InfoTypeCondition_FromProto(mapCtx *direct.MapContext, in *pb.ContentPolicy_PolicyRule_PolicyCondition_InfoTypeCondition) *krm.ContentPolicy_PolicyRule_PolicyCondition_InfoTypeCondition {
+func ContentPolicy_PolicyRule_PolicyCondition_InfoTypeCondition_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ContentPolicy_PolicyRule_PolicyCondition_InfoTypeCondition) *krmdlpv1alpha1.ContentPolicy_PolicyRule_PolicyCondition_InfoTypeCondition {
 	if in == nil {
 		return nil
 	}
-	out := &krm.ContentPolicy_PolicyRule_PolicyCondition_InfoTypeCondition{}
+	out := &krmdlpv1alpha1.ContentPolicy_PolicyRule_PolicyCondition_InfoTypeCondition{}
 	out.MinCount = direct.LazyPtr(in.GetMinCount())
-	out.InfoTypes = ContentPolicy_PolicyRule_PolicyCondition_InfoTypeCondition_InfoTypes_FromProto(mapCtx, in.GetInfoTypes())
-	out.AnyInfoType = Empty_FromProto(mapCtx, in.GetAnyInfoType())
+	out.InfoTypes = ContentPolicy_PolicyRule_PolicyCondition_InfoTypeCondition_InfoTypes_v1alpha1_FromProto(mapCtx, in.GetInfoTypes())
+	out.AnyInfoType = Empty_v1alpha1_FromProto(mapCtx, in.GetAnyInfoType())
 	return out
 }
-func ContentPolicy_PolicyRule_PolicyCondition_InfoTypeCondition_ToProto(mapCtx *direct.MapContext, in *krm.ContentPolicy_PolicyRule_PolicyCondition_InfoTypeCondition) *pb.ContentPolicy_PolicyRule_PolicyCondition_InfoTypeCondition {
+func ContentPolicy_PolicyRule_PolicyCondition_InfoTypeCondition_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.ContentPolicy_PolicyRule_PolicyCondition_InfoTypeCondition) *pb.ContentPolicy_PolicyRule_PolicyCondition_InfoTypeCondition {
 	if in == nil {
 		return nil
 	}
 	out := &pb.ContentPolicy_PolicyRule_PolicyCondition_InfoTypeCondition{}
 	out.MinCount = direct.ValueOf(in.MinCount)
-	if oneof := ContentPolicy_PolicyRule_PolicyCondition_InfoTypeCondition_InfoTypes_ToProto(mapCtx, in.InfoTypes); oneof != nil {
+	if oneof := ContentPolicy_PolicyRule_PolicyCondition_InfoTypeCondition_InfoTypes_v1alpha1_ToProto(mapCtx, in.InfoTypes); oneof != nil {
 		out.InfoTypeCondition = &pb.ContentPolicy_PolicyRule_PolicyCondition_InfoTypeCondition_InfoTypes_{InfoTypes: oneof}
 	}
-	if oneof := Empty_ToProto(mapCtx, in.AnyInfoType); oneof != nil {
+	if oneof := Empty_v1alpha1_ToProto(mapCtx, in.AnyInfoType); oneof != nil {
 		out.InfoTypeCondition = &pb.ContentPolicy_PolicyRule_PolicyCondition_InfoTypeCondition_AnyInfoType{AnyInfoType: oneof}
 	}
 	return out
 }
-func ContentPolicy_PolicyRule_PolicyCondition_InfoTypeCondition_InfoTypes_FromProto(mapCtx *direct.MapContext, in *pb.ContentPolicy_PolicyRule_PolicyCondition_InfoTypeCondition_InfoTypes) *krm.ContentPolicy_PolicyRule_PolicyCondition_InfoTypeCondition_InfoTypes {
+func ContentPolicy_PolicyRule_PolicyCondition_InfoTypeCondition_InfoTypes_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ContentPolicy_PolicyRule_PolicyCondition_InfoTypeCondition_InfoTypes) *krmdlpv1alpha1.ContentPolicy_PolicyRule_PolicyCondition_InfoTypeCondition_InfoTypes {
 	if in == nil {
 		return nil
 	}
-	out := &krm.ContentPolicy_PolicyRule_PolicyCondition_InfoTypeCondition_InfoTypes{}
+	out := &krmdlpv1alpha1.ContentPolicy_PolicyRule_PolicyCondition_InfoTypeCondition_InfoTypes{}
 	out.InfoTypeNames = in.InfoTypeNames
 	return out
 }
-func ContentPolicy_PolicyRule_PolicyCondition_InfoTypeCondition_InfoTypes_ToProto(mapCtx *direct.MapContext, in *krm.ContentPolicy_PolicyRule_PolicyCondition_InfoTypeCondition_InfoTypes) *pb.ContentPolicy_PolicyRule_PolicyCondition_InfoTypeCondition_InfoTypes {
+func ContentPolicy_PolicyRule_PolicyCondition_InfoTypeCondition_InfoTypes_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.ContentPolicy_PolicyRule_PolicyCondition_InfoTypeCondition_InfoTypes) *pb.ContentPolicy_PolicyRule_PolicyCondition_InfoTypeCondition_InfoTypes {
 	if in == nil {
 		return nil
 	}
@@ -1308,88 +1309,88 @@ func ContentPolicy_PolicyRule_PolicyCondition_InfoTypeCondition_InfoTypes_ToProt
 	out.InfoTypeNames = in.InfoTypeNames
 	return out
 }
-func CryptoDeterministicConfig_FromProto(mapCtx *direct.MapContext, in *pb.CryptoDeterministicConfig) *krm.CryptoDeterministicConfig {
+func CryptoDeterministicConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.CryptoDeterministicConfig) *krmdlpv1alpha1.CryptoDeterministicConfig {
 	if in == nil {
 		return nil
 	}
-	out := &krm.CryptoDeterministicConfig{}
-	out.CryptoKey = CryptoKey_FromProto(mapCtx, in.GetCryptoKey())
-	out.SurrogateInfoType = InfoType_FromProto(mapCtx, in.GetSurrogateInfoType())
-	out.Context = FieldID_FromProto(mapCtx, in.GetContext())
+	out := &krmdlpv1alpha1.CryptoDeterministicConfig{}
+	out.CryptoKey = CryptoKey_v1alpha1_FromProto(mapCtx, in.GetCryptoKey())
+	out.SurrogateInfoType = InfoType_v1alpha1_FromProto(mapCtx, in.GetSurrogateInfoType())
+	out.Context = FieldID_v1alpha1_FromProto(mapCtx, in.GetContext())
 	return out
 }
-func CryptoDeterministicConfig_ToProto(mapCtx *direct.MapContext, in *krm.CryptoDeterministicConfig) *pb.CryptoDeterministicConfig {
+func CryptoDeterministicConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.CryptoDeterministicConfig) *pb.CryptoDeterministicConfig {
 	if in == nil {
 		return nil
 	}
 	out := &pb.CryptoDeterministicConfig{}
-	out.CryptoKey = CryptoKey_ToProto(mapCtx, in.CryptoKey)
-	out.SurrogateInfoType = InfoType_ToProto(mapCtx, in.SurrogateInfoType)
-	out.Context = FieldID_ToProto(mapCtx, in.Context)
+	out.CryptoKey = CryptoKey_v1alpha1_ToProto(mapCtx, in.CryptoKey)
+	out.SurrogateInfoType = InfoType_v1alpha1_ToProto(mapCtx, in.SurrogateInfoType)
+	out.Context = FieldID_v1alpha1_ToProto(mapCtx, in.Context)
 	return out
 }
-func CryptoHashConfig_FromProto(mapCtx *direct.MapContext, in *pb.CryptoHashConfig) *krm.CryptoHashConfig {
+func CryptoHashConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.CryptoHashConfig) *krmdlpv1alpha1.CryptoHashConfig {
 	if in == nil {
 		return nil
 	}
-	out := &krm.CryptoHashConfig{}
-	out.CryptoKey = CryptoKey_FromProto(mapCtx, in.GetCryptoKey())
+	out := &krmdlpv1alpha1.CryptoHashConfig{}
+	out.CryptoKey = CryptoKey_v1alpha1_FromProto(mapCtx, in.GetCryptoKey())
 	return out
 }
-func CryptoHashConfig_ToProto(mapCtx *direct.MapContext, in *krm.CryptoHashConfig) *pb.CryptoHashConfig {
+func CryptoHashConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.CryptoHashConfig) *pb.CryptoHashConfig {
 	if in == nil {
 		return nil
 	}
 	out := &pb.CryptoHashConfig{}
-	out.CryptoKey = CryptoKey_ToProto(mapCtx, in.CryptoKey)
+	out.CryptoKey = CryptoKey_v1alpha1_ToProto(mapCtx, in.CryptoKey)
 	return out
 }
-func CryptoKey_FromProto(mapCtx *direct.MapContext, in *pb.CryptoKey) *krm.CryptoKey {
+func CryptoKey_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.CryptoKey) *krmdlpv1alpha1.CryptoKey {
 	if in == nil {
 		return nil
 	}
-	out := &krm.CryptoKey{}
-	out.Transient = TransientCryptoKey_FromProto(mapCtx, in.GetTransient())
-	out.Unwrapped = UnwrappedCryptoKey_FromProto(mapCtx, in.GetUnwrapped())
-	out.KMSWrapped = KMSWrappedCryptoKey_FromProto(mapCtx, in.GetKmsWrapped())
+	out := &krmdlpv1alpha1.CryptoKey{}
+	out.Transient = TransientCryptoKey_v1alpha1_FromProto(mapCtx, in.GetTransient())
+	out.Unwrapped = UnwrappedCryptoKey_v1alpha1_FromProto(mapCtx, in.GetUnwrapped())
+	out.KMSWrapped = KMSWrappedCryptoKey_v1alpha1_FromProto(mapCtx, in.GetKmsWrapped())
 	return out
 }
-func CryptoKey_ToProto(mapCtx *direct.MapContext, in *krm.CryptoKey) *pb.CryptoKey {
+func CryptoKey_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.CryptoKey) *pb.CryptoKey {
 	if in == nil {
 		return nil
 	}
 	out := &pb.CryptoKey{}
-	if oneof := TransientCryptoKey_ToProto(mapCtx, in.Transient); oneof != nil {
+	if oneof := TransientCryptoKey_v1alpha1_ToProto(mapCtx, in.Transient); oneof != nil {
 		out.Source = &pb.CryptoKey_Transient{Transient: oneof}
 	}
-	if oneof := UnwrappedCryptoKey_ToProto(mapCtx, in.Unwrapped); oneof != nil {
+	if oneof := UnwrappedCryptoKey_v1alpha1_ToProto(mapCtx, in.Unwrapped); oneof != nil {
 		out.Source = &pb.CryptoKey_Unwrapped{Unwrapped: oneof}
 	}
-	if oneof := KMSWrappedCryptoKey_ToProto(mapCtx, in.KMSWrapped); oneof != nil {
+	if oneof := KMSWrappedCryptoKey_v1alpha1_ToProto(mapCtx, in.KMSWrapped); oneof != nil {
 		out.Source = &pb.CryptoKey_KmsWrapped{KmsWrapped: oneof}
 	}
 	return out
 }
-func CryptoReplaceFfxFpeConfig_FromProto(mapCtx *direct.MapContext, in *pb.CryptoReplaceFfxFpeConfig) *krm.CryptoReplaceFfxFpeConfig {
+func CryptoReplaceFfxFpeConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.CryptoReplaceFfxFpeConfig) *krmdlpv1alpha1.CryptoReplaceFfxFpeConfig {
 	if in == nil {
 		return nil
 	}
-	out := &krm.CryptoReplaceFfxFpeConfig{}
-	out.CryptoKey = CryptoKey_FromProto(mapCtx, in.GetCryptoKey())
-	out.Context = FieldID_FromProto(mapCtx, in.GetContext())
+	out := &krmdlpv1alpha1.CryptoReplaceFfxFpeConfig{}
+	out.CryptoKey = CryptoKey_v1alpha1_FromProto(mapCtx, in.GetCryptoKey())
+	out.Context = FieldID_v1alpha1_FromProto(mapCtx, in.GetContext())
 	out.CommonAlphabet = direct.Enum_FromProto(mapCtx, in.GetCommonAlphabet())
 	out.CustomAlphabet = direct.LazyPtr(in.GetCustomAlphabet())
 	out.Radix = direct.LazyPtr(in.GetRadix())
-	out.SurrogateInfoType = InfoType_FromProto(mapCtx, in.GetSurrogateInfoType())
+	out.SurrogateInfoType = InfoType_v1alpha1_FromProto(mapCtx, in.GetSurrogateInfoType())
 	return out
 }
-func CryptoReplaceFfxFpeConfig_ToProto(mapCtx *direct.MapContext, in *krm.CryptoReplaceFfxFpeConfig) *pb.CryptoReplaceFfxFpeConfig {
+func CryptoReplaceFfxFpeConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.CryptoReplaceFfxFpeConfig) *pb.CryptoReplaceFfxFpeConfig {
 	if in == nil {
 		return nil
 	}
 	out := &pb.CryptoReplaceFfxFpeConfig{}
-	out.CryptoKey = CryptoKey_ToProto(mapCtx, in.CryptoKey)
-	out.Context = FieldID_ToProto(mapCtx, in.Context)
+	out.CryptoKey = CryptoKey_v1alpha1_ToProto(mapCtx, in.CryptoKey)
+	out.Context = FieldID_v1alpha1_ToProto(mapCtx, in.Context)
 	if oneof := CryptoReplaceFfxFpeConfig_CommonAlphabet_ToProto(mapCtx, in.CommonAlphabet); oneof != nil {
 		out.Alphabet = oneof
 	}
@@ -1399,7 +1400,7 @@ func CryptoReplaceFfxFpeConfig_ToProto(mapCtx *direct.MapContext, in *krm.Crypto
 	if oneof := CryptoReplaceFfxFpeConfig_Radix_ToProto(mapCtx, in.Radix); oneof != nil {
 		out.Alphabet = oneof
 	}
-	out.SurrogateInfoType = InfoType_ToProto(mapCtx, in.SurrogateInfoType)
+	out.SurrogateInfoType = InfoType_v1alpha1_ToProto(mapCtx, in.SurrogateInfoType)
 	return out
 }
 func CryptoReplaceFfxFpeConfig_CommonAlphabet_ToProto(mapCtx *direct.MapContext, in *string) *pb.CryptoReplaceFfxFpeConfig_CommonAlphabet {
@@ -1420,94 +1421,94 @@ func CryptoReplaceFfxFpeConfig_Radix_ToProto(mapCtx *direct.MapContext, in *int3
 	}
 	return &pb.CryptoReplaceFfxFpeConfig_Radix{Radix: *in}
 }
-func CustomInfoType_FromProto(mapCtx *direct.MapContext, in *pb.CustomInfoType) *krm.CustomInfoType {
+func CustomInfoType_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.CustomInfoType) *krmdlpv1alpha1.CustomInfoType {
 	if in == nil {
 		return nil
 	}
-	out := &krm.CustomInfoType{}
-	out.InfoType = InfoType_FromProto(mapCtx, in.GetInfoType())
+	out := &krmdlpv1alpha1.CustomInfoType{}
+	out.InfoType = InfoType_v1alpha1_FromProto(mapCtx, in.GetInfoType())
 	out.Likelihood = direct.Enum_FromProto(mapCtx, in.GetLikelihood())
-	out.Dictionary = CustomInfoType_Dictionary_FromProto(mapCtx, in.GetDictionary())
-	out.Regex = CustomInfoType_Regex_FromProto(mapCtx, in.GetRegex())
-	out.SurrogateType = CustomInfoType_SurrogateType_FromProto(mapCtx, in.GetSurrogateType())
-	out.StoredType = StoredType_FromProto(mapCtx, in.GetStoredType())
-	out.DetectionRules = direct.Slice_FromProto(mapCtx, in.DetectionRules, CustomInfoType_DetectionRule_FromProto)
+	out.Dictionary = CustomInfoType_Dictionary_v1alpha1_FromProto(mapCtx, in.GetDictionary())
+	out.Regex = CustomInfoType_Regex_v1alpha1_FromProto(mapCtx, in.GetRegex())
+	out.SurrogateType = CustomInfoType_SurrogateType_v1alpha1_FromProto(mapCtx, in.GetSurrogateType())
+	out.StoredType = StoredType_v1alpha1_FromProto(mapCtx, in.GetStoredType())
+	out.DetectionRules = direct.Slice_FromProto(mapCtx, in.DetectionRules, CustomInfoType_DetectionRule_v1alpha1_FromProto)
 	out.ExclusionType = direct.Enum_FromProto(mapCtx, in.GetExclusionType())
-	out.SensitivityScore = SensitivityScore_FromProto(mapCtx, in.GetSensitivityScore())
+	out.SensitivityScore = SensitivityScore_v1alpha1_FromProto(mapCtx, in.GetSensitivityScore())
 	return out
 }
-func CustomInfoType_ToProto(mapCtx *direct.MapContext, in *krm.CustomInfoType) *pb.CustomInfoType {
+func CustomInfoType_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.CustomInfoType) *pb.CustomInfoType {
 	if in == nil {
 		return nil
 	}
 	out := &pb.CustomInfoType{}
-	out.InfoType = InfoType_ToProto(mapCtx, in.InfoType)
+	out.InfoType = InfoType_v1alpha1_ToProto(mapCtx, in.InfoType)
 	out.Likelihood = direct.Enum_ToProto[pb.Likelihood](mapCtx, in.Likelihood)
-	if oneof := CustomInfoType_Dictionary_ToProto(mapCtx, in.Dictionary); oneof != nil {
+	if oneof := CustomInfoType_Dictionary_v1alpha1_ToProto(mapCtx, in.Dictionary); oneof != nil {
 		out.Type = &pb.CustomInfoType_Dictionary_{Dictionary: oneof}
 	}
-	if oneof := CustomInfoType_Regex_ToProto(mapCtx, in.Regex); oneof != nil {
+	if oneof := CustomInfoType_Regex_v1alpha1_ToProto(mapCtx, in.Regex); oneof != nil {
 		out.Type = &pb.CustomInfoType_Regex_{Regex: oneof}
 	}
-	if oneof := CustomInfoType_SurrogateType_ToProto(mapCtx, in.SurrogateType); oneof != nil {
+	if oneof := CustomInfoType_SurrogateType_v1alpha1_ToProto(mapCtx, in.SurrogateType); oneof != nil {
 		out.Type = &pb.CustomInfoType_SurrogateType_{SurrogateType: oneof}
 	}
-	if oneof := StoredType_ToProto(mapCtx, in.StoredType); oneof != nil {
+	if oneof := StoredType_v1alpha1_ToProto(mapCtx, in.StoredType); oneof != nil {
 		out.Type = &pb.CustomInfoType_StoredType{StoredType: oneof}
 	}
-	out.DetectionRules = direct.Slice_ToProto(mapCtx, in.DetectionRules, CustomInfoType_DetectionRule_ToProto)
+	out.DetectionRules = direct.Slice_ToProto(mapCtx, in.DetectionRules, CustomInfoType_DetectionRule_v1alpha1_ToProto)
 	out.ExclusionType = direct.Enum_ToProto[pb.CustomInfoType_ExclusionType](mapCtx, in.ExclusionType)
-	out.SensitivityScore = SensitivityScore_ToProto(mapCtx, in.SensitivityScore)
+	out.SensitivityScore = SensitivityScore_v1alpha1_ToProto(mapCtx, in.SensitivityScore)
 	return out
 }
-func CustomInfoType_DetectionRule_FromProto(mapCtx *direct.MapContext, in *pb.CustomInfoType_DetectionRule) *krm.CustomInfoType_DetectionRule {
+func CustomInfoType_DetectionRule_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.CustomInfoType_DetectionRule) *krmdlpv1alpha1.CustomInfoType_DetectionRule {
 	if in == nil {
 		return nil
 	}
-	out := &krm.CustomInfoType_DetectionRule{}
-	out.HotwordRule = CustomInfoType_DetectionRule_HotwordRule_FromProto(mapCtx, in.GetHotwordRule())
+	out := &krmdlpv1alpha1.CustomInfoType_DetectionRule{}
+	out.HotwordRule = CustomInfoType_DetectionRule_HotwordRule_v1alpha1_FromProto(mapCtx, in.GetHotwordRule())
 	return out
 }
-func CustomInfoType_DetectionRule_ToProto(mapCtx *direct.MapContext, in *krm.CustomInfoType_DetectionRule) *pb.CustomInfoType_DetectionRule {
+func CustomInfoType_DetectionRule_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.CustomInfoType_DetectionRule) *pb.CustomInfoType_DetectionRule {
 	if in == nil {
 		return nil
 	}
 	out := &pb.CustomInfoType_DetectionRule{}
-	if oneof := CustomInfoType_DetectionRule_HotwordRule_ToProto(mapCtx, in.HotwordRule); oneof != nil {
+	if oneof := CustomInfoType_DetectionRule_HotwordRule_v1alpha1_ToProto(mapCtx, in.HotwordRule); oneof != nil {
 		out.Type = &pb.CustomInfoType_DetectionRule_HotwordRule_{HotwordRule: oneof}
 	}
 	return out
 }
-func CustomInfoType_DetectionRule_HotwordRule_FromProto(mapCtx *direct.MapContext, in *pb.CustomInfoType_DetectionRule_HotwordRule) *krm.CustomInfoType_DetectionRule_HotwordRule {
+func CustomInfoType_DetectionRule_HotwordRule_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.CustomInfoType_DetectionRule_HotwordRule) *krmdlpv1alpha1.CustomInfoType_DetectionRule_HotwordRule {
 	if in == nil {
 		return nil
 	}
-	out := &krm.CustomInfoType_DetectionRule_HotwordRule{}
-	out.HotwordRegex = CustomInfoType_Regex_FromProto(mapCtx, in.GetHotwordRegex())
-	out.Proximity = CustomInfoType_DetectionRule_Proximity_FromProto(mapCtx, in.GetProximity())
-	out.LikelihoodAdjustment = CustomInfoType_DetectionRule_LikelihoodAdjustment_FromProto(mapCtx, in.GetLikelihoodAdjustment())
+	out := &krmdlpv1alpha1.CustomInfoType_DetectionRule_HotwordRule{}
+	out.HotwordRegex = CustomInfoType_Regex_v1alpha1_FromProto(mapCtx, in.GetHotwordRegex())
+	out.Proximity = CustomInfoType_DetectionRule_Proximity_v1alpha1_FromProto(mapCtx, in.GetProximity())
+	out.LikelihoodAdjustment = CustomInfoType_DetectionRule_LikelihoodAdjustment_v1alpha1_FromProto(mapCtx, in.GetLikelihoodAdjustment())
 	return out
 }
-func CustomInfoType_DetectionRule_HotwordRule_ToProto(mapCtx *direct.MapContext, in *krm.CustomInfoType_DetectionRule_HotwordRule) *pb.CustomInfoType_DetectionRule_HotwordRule {
+func CustomInfoType_DetectionRule_HotwordRule_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.CustomInfoType_DetectionRule_HotwordRule) *pb.CustomInfoType_DetectionRule_HotwordRule {
 	if in == nil {
 		return nil
 	}
 	out := &pb.CustomInfoType_DetectionRule_HotwordRule{}
-	out.HotwordRegex = CustomInfoType_Regex_ToProto(mapCtx, in.HotwordRegex)
-	out.Proximity = CustomInfoType_DetectionRule_Proximity_ToProto(mapCtx, in.Proximity)
-	out.LikelihoodAdjustment = CustomInfoType_DetectionRule_LikelihoodAdjustment_ToProto(mapCtx, in.LikelihoodAdjustment)
+	out.HotwordRegex = CustomInfoType_Regex_v1alpha1_ToProto(mapCtx, in.HotwordRegex)
+	out.Proximity = CustomInfoType_DetectionRule_Proximity_v1alpha1_ToProto(mapCtx, in.Proximity)
+	out.LikelihoodAdjustment = CustomInfoType_DetectionRule_LikelihoodAdjustment_v1alpha1_ToProto(mapCtx, in.LikelihoodAdjustment)
 	return out
 }
-func CustomInfoType_DetectionRule_LikelihoodAdjustment_FromProto(mapCtx *direct.MapContext, in *pb.CustomInfoType_DetectionRule_LikelihoodAdjustment) *krm.CustomInfoType_DetectionRule_LikelihoodAdjustment {
+func CustomInfoType_DetectionRule_LikelihoodAdjustment_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.CustomInfoType_DetectionRule_LikelihoodAdjustment) *krmdlpv1alpha1.CustomInfoType_DetectionRule_LikelihoodAdjustment {
 	if in == nil {
 		return nil
 	}
-	out := &krm.CustomInfoType_DetectionRule_LikelihoodAdjustment{}
+	out := &krmdlpv1alpha1.CustomInfoType_DetectionRule_LikelihoodAdjustment{}
 	out.FixedLikelihood = direct.Enum_FromProto(mapCtx, in.GetFixedLikelihood())
 	out.RelativeLikelihood = direct.LazyPtr(in.GetRelativeLikelihood())
 	return out
 }
-func CustomInfoType_DetectionRule_LikelihoodAdjustment_ToProto(mapCtx *direct.MapContext, in *krm.CustomInfoType_DetectionRule_LikelihoodAdjustment) *pb.CustomInfoType_DetectionRule_LikelihoodAdjustment {
+func CustomInfoType_DetectionRule_LikelihoodAdjustment_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.CustomInfoType_DetectionRule_LikelihoodAdjustment) *pb.CustomInfoType_DetectionRule_LikelihoodAdjustment {
 	if in == nil {
 		return nil
 	}
@@ -1532,16 +1533,16 @@ func CustomInfoType_DetectionRule_LikelihoodAdjustment_RelativeLikelihood_ToProt
 	}
 	return &pb.CustomInfoType_DetectionRule_LikelihoodAdjustment_RelativeLikelihood{RelativeLikelihood: *in}
 }
-func CustomInfoType_DetectionRule_Proximity_FromProto(mapCtx *direct.MapContext, in *pb.CustomInfoType_DetectionRule_Proximity) *krm.CustomInfoType_DetectionRule_Proximity {
+func CustomInfoType_DetectionRule_Proximity_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.CustomInfoType_DetectionRule_Proximity) *krmdlpv1alpha1.CustomInfoType_DetectionRule_Proximity {
 	if in == nil {
 		return nil
 	}
-	out := &krm.CustomInfoType_DetectionRule_Proximity{}
+	out := &krmdlpv1alpha1.CustomInfoType_DetectionRule_Proximity{}
 	out.WindowBefore = direct.LazyPtr(in.GetWindowBefore())
 	out.WindowAfter = direct.LazyPtr(in.GetWindowAfter())
 	return out
 }
-func CustomInfoType_DetectionRule_Proximity_ToProto(mapCtx *direct.MapContext, in *krm.CustomInfoType_DetectionRule_Proximity) *pb.CustomInfoType_DetectionRule_Proximity {
+func CustomInfoType_DetectionRule_Proximity_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.CustomInfoType_DetectionRule_Proximity) *pb.CustomInfoType_DetectionRule_Proximity {
 	if in == nil {
 		return nil
 	}
@@ -1550,37 +1551,37 @@ func CustomInfoType_DetectionRule_Proximity_ToProto(mapCtx *direct.MapContext, i
 	out.WindowAfter = direct.ValueOf(in.WindowAfter)
 	return out
 }
-func CustomInfoType_Dictionary_FromProto(mapCtx *direct.MapContext, in *pb.CustomInfoType_Dictionary) *krm.CustomInfoType_Dictionary {
+func CustomInfoType_Dictionary_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.CustomInfoType_Dictionary) *krmdlpv1alpha1.CustomInfoType_Dictionary {
 	if in == nil {
 		return nil
 	}
-	out := &krm.CustomInfoType_Dictionary{}
-	out.WordList = CustomInfoType_Dictionary_WordList_FromProto(mapCtx, in.GetWordList())
-	out.CloudStoragePath = CloudStoragePath_FromProto(mapCtx, in.GetCloudStoragePath())
+	out := &krmdlpv1alpha1.CustomInfoType_Dictionary{}
+	out.WordList = CustomInfoType_Dictionary_WordList_v1alpha1_FromProto(mapCtx, in.GetWordList())
+	out.CloudStoragePath = CloudStoragePath_v1alpha1_FromProto(mapCtx, in.GetCloudStoragePath())
 	return out
 }
-func CustomInfoType_Dictionary_ToProto(mapCtx *direct.MapContext, in *krm.CustomInfoType_Dictionary) *pb.CustomInfoType_Dictionary {
+func CustomInfoType_Dictionary_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.CustomInfoType_Dictionary) *pb.CustomInfoType_Dictionary {
 	if in == nil {
 		return nil
 	}
 	out := &pb.CustomInfoType_Dictionary{}
-	if oneof := CustomInfoType_Dictionary_WordList_ToProto(mapCtx, in.WordList); oneof != nil {
+	if oneof := CustomInfoType_Dictionary_WordList_v1alpha1_ToProto(mapCtx, in.WordList); oneof != nil {
 		out.Source = &pb.CustomInfoType_Dictionary_WordList_{WordList: oneof}
 	}
-	if oneof := CloudStoragePath_ToProto(mapCtx, in.CloudStoragePath); oneof != nil {
+	if oneof := CloudStoragePath_v1alpha1_ToProto(mapCtx, in.CloudStoragePath); oneof != nil {
 		out.Source = &pb.CustomInfoType_Dictionary_CloudStoragePath{CloudStoragePath: oneof}
 	}
 	return out
 }
-func CustomInfoType_Dictionary_WordList_FromProto(mapCtx *direct.MapContext, in *pb.CustomInfoType_Dictionary_WordList) *krm.CustomInfoType_Dictionary_WordList {
+func CustomInfoType_Dictionary_WordList_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.CustomInfoType_Dictionary_WordList) *krmdlpv1alpha1.CustomInfoType_Dictionary_WordList {
 	if in == nil {
 		return nil
 	}
-	out := &krm.CustomInfoType_Dictionary_WordList{}
+	out := &krmdlpv1alpha1.CustomInfoType_Dictionary_WordList{}
 	out.Words = in.Words
 	return out
 }
-func CustomInfoType_Dictionary_WordList_ToProto(mapCtx *direct.MapContext, in *krm.CustomInfoType_Dictionary_WordList) *pb.CustomInfoType_Dictionary_WordList {
+func CustomInfoType_Dictionary_WordList_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.CustomInfoType_Dictionary_WordList) *pb.CustomInfoType_Dictionary_WordList {
 	if in == nil {
 		return nil
 	}
@@ -1588,16 +1589,16 @@ func CustomInfoType_Dictionary_WordList_ToProto(mapCtx *direct.MapContext, in *k
 	out.Words = in.Words
 	return out
 }
-func CustomInfoType_Regex_FromProto(mapCtx *direct.MapContext, in *pb.CustomInfoType_Regex) *krm.CustomInfoType_Regex {
+func CustomInfoType_Regex_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.CustomInfoType_Regex) *krmdlpv1alpha1.CustomInfoType_Regex {
 	if in == nil {
 		return nil
 	}
-	out := &krm.CustomInfoType_Regex{}
+	out := &krmdlpv1alpha1.CustomInfoType_Regex{}
 	out.Pattern = direct.LazyPtr(in.GetPattern())
 	out.GroupIndexes = in.GroupIndexes
 	return out
 }
-func CustomInfoType_Regex_ToProto(mapCtx *direct.MapContext, in *krm.CustomInfoType_Regex) *pb.CustomInfoType_Regex {
+func CustomInfoType_Regex_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.CustomInfoType_Regex) *pb.CustomInfoType_Regex {
 	if in == nil {
 		return nil
 	}
@@ -1606,70 +1607,70 @@ func CustomInfoType_Regex_ToProto(mapCtx *direct.MapContext, in *krm.CustomInfoT
 	out.GroupIndexes = in.GroupIndexes
 	return out
 }
-func CustomInfoType_SurrogateType_FromProto(mapCtx *direct.MapContext, in *pb.CustomInfoType_SurrogateType) *krm.CustomInfoType_SurrogateType {
+func CustomInfoType_SurrogateType_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.CustomInfoType_SurrogateType) *krmdlpv1alpha1.CustomInfoType_SurrogateType {
 	if in == nil {
 		return nil
 	}
-	out := &krm.CustomInfoType_SurrogateType{}
+	out := &krmdlpv1alpha1.CustomInfoType_SurrogateType{}
 	return out
 }
-func CustomInfoType_SurrogateType_ToProto(mapCtx *direct.MapContext, in *krm.CustomInfoType_SurrogateType) *pb.CustomInfoType_SurrogateType {
+func CustomInfoType_SurrogateType_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.CustomInfoType_SurrogateType) *pb.CustomInfoType_SurrogateType {
 	if in == nil {
 		return nil
 	}
 	out := &pb.CustomInfoType_SurrogateType{}
 	return out
 }
-func DLPConnectionObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Connection) *krm.DLPConnectionObservedState {
+func DLPConnectionObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Connection) *krmdlpv1alpha1.DLPConnectionObservedState {
 	if in == nil {
 		return nil
 	}
-	out := &krm.DLPConnectionObservedState{}
+	out := &krmdlpv1alpha1.DLPConnectionObservedState{}
 	out.Name = direct.LazyPtr(in.GetName())
-	out.Errors = direct.Slice_FromProto(mapCtx, in.Errors, Error_FromProto)
+	out.Errors = direct.Slice_FromProto(mapCtx, in.Errors, Error_v1alpha1_FromProto)
 	return out
 }
-func DLPConnectionObservedState_ToProto(mapCtx *direct.MapContext, in *krm.DLPConnectionObservedState) *pb.Connection {
+func DLPConnectionObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.DLPConnectionObservedState) *pb.Connection {
 	if in == nil {
 		return nil
 	}
 	out := &pb.Connection{}
 	out.Name = direct.ValueOf(in.Name)
-	out.Errors = direct.Slice_ToProto(mapCtx, in.Errors, Error_ToProto)
+	out.Errors = direct.Slice_ToProto(mapCtx, in.Errors, Error_v1alpha1_ToProto)
 	return out
 }
-func DLPConnectionSpec_FromProto(mapCtx *direct.MapContext, in *pb.Connection) *krm.DLPConnectionSpec {
+func DLPConnectionSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Connection) *krmdlpv1alpha1.DLPConnectionSpec {
 	if in == nil {
 		return nil
 	}
-	out := &krm.DLPConnectionSpec{}
+	out := &krmdlpv1alpha1.DLPConnectionSpec{}
 	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
-	out.CloudSQL = CloudSQLProperties_FromProto(mapCtx, in.GetCloudSql())
+	out.CloudSQL = CloudSQLProperties_v1alpha1_FromProto(mapCtx, in.GetCloudSql())
 	return out
 }
-func DLPConnectionSpec_ToProto(mapCtx *direct.MapContext, in *krm.DLPConnectionSpec) *pb.Connection {
+func DLPConnectionSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.DLPConnectionSpec) *pb.Connection {
 	if in == nil {
 		return nil
 	}
 	out := &pb.Connection{}
 	out.State = direct.Enum_ToProto[pb.ConnectionState](mapCtx, in.State)
-	if oneof := CloudSQLProperties_ToProto(mapCtx, in.CloudSQL); oneof != nil {
+	if oneof := CloudSQLProperties_v1alpha1_ToProto(mapCtx, in.CloudSQL); oneof != nil {
 		out.Properties = &pb.Connection_CloudSql{CloudSql: oneof}
 	}
 	return out
 }
-func DLPContentPolicyObservedState_FromProto(mapCtx *direct.MapContext, in *pb.ContentPolicy) *krm.DLPContentPolicyObservedState {
+func DLPContentPolicyObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ContentPolicy) *krmdlpv1alpha1.DLPContentPolicyObservedState {
 	if in == nil {
 		return nil
 	}
-	out := &krm.DLPContentPolicyObservedState{}
+	out := &krmdlpv1alpha1.DLPContentPolicyObservedState{}
 	// MISSING: Name
 	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
 	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
-	out.Errors = direct.Slice_FromProto(mapCtx, in.Errors, Error_FromProto)
+	out.Errors = direct.Slice_FromProto(mapCtx, in.Errors, Error_v1alpha1_FromProto)
 	return out
 }
-func DLPContentPolicyObservedState_ToProto(mapCtx *direct.MapContext, in *krm.DLPContentPolicyObservedState) *pb.ContentPolicy {
+func DLPContentPolicyObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.DLPContentPolicyObservedState) *pb.ContentPolicy {
 	if in == nil {
 		return nil
 	}
@@ -1677,100 +1678,100 @@ func DLPContentPolicyObservedState_ToProto(mapCtx *direct.MapContext, in *krm.DL
 	// MISSING: Name
 	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
 	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
-	out.Errors = direct.Slice_ToProto(mapCtx, in.Errors, Error_ToProto)
+	out.Errors = direct.Slice_ToProto(mapCtx, in.Errors, Error_v1alpha1_ToProto)
 	return out
 }
-func DLPContentPolicySpec_FromProto(mapCtx *direct.MapContext, in *pb.ContentPolicy) *krm.DLPContentPolicySpec {
+func DLPContentPolicySpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ContentPolicy) *krmdlpv1alpha1.DLPContentPolicySpec {
 	if in == nil {
 		return nil
 	}
-	out := &krm.DLPContentPolicySpec{}
+	out := &krmdlpv1alpha1.DLPContentPolicySpec{}
 	// MISSING: Name
 	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
-	out.InspectConfig = InspectConfig_FromProto(mapCtx, in.GetInspectConfig())
-	out.Rules = direct.Slice_FromProto(mapCtx, in.Rules, ContentPolicy_PolicyRule_FromProto)
-	out.UnsupportedFileType = ContentPolicy_PolicyAction_FromProto(mapCtx, in.GetUnsupportedFileType())
-	out.InputTooLarge = ContentPolicy_PolicyAction_FromProto(mapCtx, in.GetInputTooLarge())
-	out.FailedToScanSupportedFileType = ContentPolicy_PolicyAction_FromProto(mapCtx, in.GetFailedToScanSupportedFileType())
-	out.DefaultAction = ContentPolicy_PolicyAction_FromProto(mapCtx, in.GetDefaultAction())
-	out.LoggingConfigs = direct.Slice_FromProto(mapCtx, in.LoggingConfigs, ContentPolicy_LoggingConfig_FromProto)
+	out.InspectConfig = InspectConfig_v1alpha1_FromProto(mapCtx, in.GetInspectConfig())
+	out.Rules = direct.Slice_FromProto(mapCtx, in.Rules, ContentPolicy_PolicyRule_v1alpha1_FromProto)
+	out.UnsupportedFileType = ContentPolicy_PolicyAction_v1alpha1_FromProto(mapCtx, in.GetUnsupportedFileType())
+	out.InputTooLarge = ContentPolicy_PolicyAction_v1alpha1_FromProto(mapCtx, in.GetInputTooLarge())
+	out.FailedToScanSupportedFileType = ContentPolicy_PolicyAction_v1alpha1_FromProto(mapCtx, in.GetFailedToScanSupportedFileType())
+	out.DefaultAction = ContentPolicy_PolicyAction_v1alpha1_FromProto(mapCtx, in.GetDefaultAction())
+	out.LoggingConfigs = direct.Slice_FromProto(mapCtx, in.LoggingConfigs, ContentPolicy_LoggingConfig_v1alpha1_FromProto)
 	return out
 }
-func DLPContentPolicySpec_ToProto(mapCtx *direct.MapContext, in *krm.DLPContentPolicySpec) *pb.ContentPolicy {
+func DLPContentPolicySpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.DLPContentPolicySpec) *pb.ContentPolicy {
 	if in == nil {
 		return nil
 	}
 	out := &pb.ContentPolicy{}
 	// MISSING: Name
 	out.DisplayName = direct.ValueOf(in.DisplayName)
-	out.InspectConfig = InspectConfig_ToProto(mapCtx, in.InspectConfig)
-	out.Rules = direct.Slice_ToProto(mapCtx, in.Rules, ContentPolicy_PolicyRule_ToProto)
-	out.UnsupportedFileType = ContentPolicy_PolicyAction_ToProto(mapCtx, in.UnsupportedFileType)
-	out.InputTooLarge = ContentPolicy_PolicyAction_ToProto(mapCtx, in.InputTooLarge)
-	out.FailedToScanSupportedFileType = ContentPolicy_PolicyAction_ToProto(mapCtx, in.FailedToScanSupportedFileType)
-	out.DefaultAction = ContentPolicy_PolicyAction_ToProto(mapCtx, in.DefaultAction)
-	out.LoggingConfigs = direct.Slice_ToProto(mapCtx, in.LoggingConfigs, ContentPolicy_LoggingConfig_ToProto)
+	out.InspectConfig = InspectConfig_v1alpha1_ToProto(mapCtx, in.InspectConfig)
+	out.Rules = direct.Slice_ToProto(mapCtx, in.Rules, ContentPolicy_PolicyRule_v1alpha1_ToProto)
+	out.UnsupportedFileType = ContentPolicy_PolicyAction_v1alpha1_ToProto(mapCtx, in.UnsupportedFileType)
+	out.InputTooLarge = ContentPolicy_PolicyAction_v1alpha1_ToProto(mapCtx, in.InputTooLarge)
+	out.FailedToScanSupportedFileType = ContentPolicy_PolicyAction_v1alpha1_ToProto(mapCtx, in.FailedToScanSupportedFileType)
+	out.DefaultAction = ContentPolicy_PolicyAction_v1alpha1_ToProto(mapCtx, in.DefaultAction)
+	out.LoggingConfigs = direct.Slice_ToProto(mapCtx, in.LoggingConfigs, ContentPolicy_LoggingConfig_v1alpha1_ToProto)
 	return out
 }
-func DLPDiscoveryConfigObservedState_FromProto(mapCtx *direct.MapContext, in *pb.DiscoveryConfig) *krm.DLPDiscoveryConfigObservedState {
+func DLPDiscoveryConfigObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DiscoveryConfig) *krmdlpv1alpha1.DLPDiscoveryConfigObservedState {
 	if in == nil {
 		return nil
 	}
-	out := &krm.DLPDiscoveryConfigObservedState{}
+	out := &krmdlpv1alpha1.DLPDiscoveryConfigObservedState{}
 	// MISSING: Name
 	// MISSING: InspectTemplates
-	out.Targets = direct.Slice_FromProto(mapCtx, in.Targets, DiscoveryTargetObservedState_FromProto)
-	out.Errors = direct.Slice_FromProto(mapCtx, in.Errors, Error_FromProto)
+	out.Targets = direct.Slice_FromProto(mapCtx, in.Targets, DiscoveryTargetObservedState_v1alpha1_FromProto)
+	out.Errors = direct.Slice_FromProto(mapCtx, in.Errors, Error_v1alpha1_FromProto)
 	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
 	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
 	out.LastRunTime = direct.StringTimestamp_FromProto(mapCtx, in.GetLastRunTime())
 	return out
 }
-func DLPDiscoveryConfigObservedState_ToProto(mapCtx *direct.MapContext, in *krm.DLPDiscoveryConfigObservedState) *pb.DiscoveryConfig {
+func DLPDiscoveryConfigObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.DLPDiscoveryConfigObservedState) *pb.DiscoveryConfig {
 	if in == nil {
 		return nil
 	}
 	out := &pb.DiscoveryConfig{}
 	// MISSING: Name
 	// MISSING: InspectTemplates
-	out.Targets = direct.Slice_ToProto(mapCtx, in.Targets, DiscoveryTargetObservedState_ToProto)
-	out.Errors = direct.Slice_ToProto(mapCtx, in.Errors, Error_ToProto)
+	out.Targets = direct.Slice_ToProto(mapCtx, in.Targets, DiscoveryTargetObservedState_v1alpha1_ToProto)
+	out.Errors = direct.Slice_ToProto(mapCtx, in.Errors, Error_v1alpha1_ToProto)
 	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
 	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
 	out.LastRunTime = direct.StringTimestamp_ToProto(mapCtx, in.LastRunTime)
 	return out
 }
-func DLPDiscoveryConfigSpec_FromProto(mapCtx *direct.MapContext, in *pb.DiscoveryConfig) *krm.DLPDiscoveryConfigSpec {
+func DLPDiscoveryConfigSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DiscoveryConfig) *krmdlpv1alpha1.DLPDiscoveryConfigSpec {
 	if in == nil {
 		return nil
 	}
-	out := &krm.DLPDiscoveryConfigSpec{}
+	out := &krmdlpv1alpha1.DLPDiscoveryConfigSpec{}
 	// MISSING: Name
 	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
-	out.OrgConfig = DiscoveryConfig_OrgConfig_FromProto(mapCtx, in.GetOrgConfig())
-	out.OtherCloudStartingLocation = OtherCloudDiscoveryStartingLocation_FromProto(mapCtx, in.GetOtherCloudStartingLocation())
+	out.OrgConfig = DiscoveryConfig_OrgConfig_v1alpha1_FromProto(mapCtx, in.GetOrgConfig())
+	out.OtherCloudStartingLocation = OtherCloudDiscoveryStartingLocation_v1alpha1_FromProto(mapCtx, in.GetOtherCloudStartingLocation())
 
 	if v := in.GetInspectTemplates(); len(v) != 0 {
 		for i := range v {
-			out.InspectTemplateRefs = append(out.InspectTemplateRefs, krm.DLPInspectTemplateRef{External: v[i]})
+			out.InspectTemplateRefs = append(out.InspectTemplateRefs, krmdlpv1alpha1.DLPInspectTemplateRef{External: v[i]})
 		}
 	}
 
-	out.Actions = direct.Slice_FromProto(mapCtx, in.Actions, DataProfileAction_FromProto)
-	out.Targets = direct.Slice_FromProto(mapCtx, in.Targets, DiscoveryTarget_FromProto)
+	out.Actions = direct.Slice_FromProto(mapCtx, in.Actions, DataProfileAction_v1alpha1_FromProto)
+	out.Targets = direct.Slice_FromProto(mapCtx, in.Targets, DiscoveryTarget_v1alpha1_FromProto)
 	out.Status = direct.Enum_FromProto(mapCtx, in.GetStatus())
-	out.ProcessingLocation = ProcessingLocation_FromProto(mapCtx, in.GetProcessingLocation())
+	out.ProcessingLocation = ProcessingLocation_v1alpha1_FromProto(mapCtx, in.GetProcessingLocation())
 	return out
 }
-func DLPDiscoveryConfigSpec_ToProto(mapCtx *direct.MapContext, in *krm.DLPDiscoveryConfigSpec) *pb.DiscoveryConfig {
+func DLPDiscoveryConfigSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.DLPDiscoveryConfigSpec) *pb.DiscoveryConfig {
 	if in == nil {
 		return nil
 	}
 	out := &pb.DiscoveryConfig{}
 	// MISSING: Name
 	out.DisplayName = direct.ValueOf(in.DisplayName)
-	out.OrgConfig = DiscoveryConfig_OrgConfig_ToProto(mapCtx, in.OrgConfig)
-	out.OtherCloudStartingLocation = OtherCloudDiscoveryStartingLocation_ToProto(mapCtx, in.OtherCloudStartingLocation)
+	out.OrgConfig = DiscoveryConfig_OrgConfig_v1alpha1_ToProto(mapCtx, in.OrgConfig)
+	out.OtherCloudStartingLocation = OtherCloudDiscoveryStartingLocation_v1alpha1_ToProto(mapCtx, in.OtherCloudStartingLocation)
 
 	if v := in.InspectTemplateRefs; len(v) != 0 {
 		for i := range v {
@@ -1778,146 +1779,194 @@ func DLPDiscoveryConfigSpec_ToProto(mapCtx *direct.MapContext, in *krm.DLPDiscov
 		}
 	}
 
-	out.Actions = direct.Slice_ToProto(mapCtx, in.Actions, DataProfileAction_ToProto)
-	out.Targets = direct.Slice_ToProto(mapCtx, in.Targets, DiscoveryTarget_ToProto)
+	out.Actions = direct.Slice_ToProto(mapCtx, in.Actions, DataProfileAction_v1alpha1_ToProto)
+	out.Targets = direct.Slice_ToProto(mapCtx, in.Targets, DiscoveryTarget_v1alpha1_ToProto)
 	out.Status = direct.Enum_ToProto[pb.DiscoveryConfig_Status](mapCtx, in.Status)
-	out.ProcessingLocation = ProcessingLocation_ToProto(mapCtx, in.ProcessingLocation)
+	out.ProcessingLocation = ProcessingLocation_v1alpha1_ToProto(mapCtx, in.ProcessingLocation)
 	return out
 }
-func DLPJobObservedState_FromProto(mapCtx *direct.MapContext, in *pb.DlpJob) *krm.DLPJobObservedState {
+func DLPJobObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DlpJob) *krmdlpv1alpha1.DLPJobObservedState {
 	if in == nil {
 		return nil
 	}
-	out := &krm.DLPJobObservedState{}
+	out := &krmdlpv1alpha1.DLPJobObservedState{}
 	// MISSING: Name
 	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
-	out.InspectDetails = InspectDataSourceDetailsObservedState_FromProto(mapCtx, in.GetInspectDetails())
+	out.InspectDetails = InspectDataSourceDetailsObservedState_v1alpha1_FromProto(mapCtx, in.GetInspectDetails())
 	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
 	out.StartTime = direct.StringTimestamp_FromProto(mapCtx, in.GetStartTime())
 	out.EndTime = direct.StringTimestamp_FromProto(mapCtx, in.GetEndTime())
-	out.ActionDetails = direct.Slice_FromProto(mapCtx, in.ActionDetails, ActionDetailsObservedState_FromProto)
+	out.ActionDetails = direct.Slice_FromProto(mapCtx, in.ActionDetails, ActionDetailsObservedState_v1alpha1_FromProto)
 	return out
 }
-func DLPJobObservedState_ToProto(mapCtx *direct.MapContext, in *krm.DLPJobObservedState) *pb.DlpJob {
+func DLPJobObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.DLPJobObservedState) *pb.DlpJob {
 	if in == nil {
 		return nil
 	}
 	out := &pb.DlpJob{}
 	// MISSING: Name
 	out.State = direct.Enum_ToProto[pb.DlpJob_JobState](mapCtx, in.State)
-	if oneof := InspectDataSourceDetailsObservedState_ToProto(mapCtx, in.InspectDetails); oneof != nil {
+	if oneof := InspectDataSourceDetailsObservedState_v1alpha1_ToProto(mapCtx, in.InspectDetails); oneof != nil {
 		out.Details = &pb.DlpJob_InspectDetails{InspectDetails: oneof}
 	}
 	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
 	out.StartTime = direct.StringTimestamp_ToProto(mapCtx, in.StartTime)
 	out.EndTime = direct.StringTimestamp_ToProto(mapCtx, in.EndTime)
-	out.ActionDetails = direct.Slice_ToProto(mapCtx, in.ActionDetails, ActionDetailsObservedState_ToProto)
+	out.ActionDetails = direct.Slice_ToProto(mapCtx, in.ActionDetails, ActionDetailsObservedState_v1alpha1_ToProto)
 	return out
 }
-func DLPJobSpec_FromProto(mapCtx *direct.MapContext, in *pb.DlpJob) *krm.DLPJobSpec {
+func DLPJobSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DlpJob) *krmdlpv1alpha1.DLPJobSpec {
 	if in == nil {
 		return nil
 	}
-	out := &krm.DLPJobSpec{}
+	out := &krmdlpv1alpha1.DLPJobSpec{}
 	// MISSING: Name
 	out.Type = direct.Enum_FromProto(mapCtx, in.GetType())
-	out.RiskDetails = AnalyzeDataSourceRiskDetails_FromProto(mapCtx, in.GetRiskDetails())
-	out.InspectDetails = InspectDataSourceDetails_FromProto(mapCtx, in.GetInspectDetails())
+	out.RiskDetails = AnalyzeDataSourceRiskDetails_v1alpha1_FromProto(mapCtx, in.GetRiskDetails())
+	out.InspectDetails = InspectDataSourceDetails_v1alpha1_FromProto(mapCtx, in.GetInspectDetails())
 	out.LastModified = direct.StringTimestamp_FromProto(mapCtx, in.GetLastModified())
 	out.JobTriggerName = direct.LazyPtr(in.GetJobTriggerName())
-	out.Errors = direct.Slice_FromProto(mapCtx, in.Errors, Error_FromProto)
-	out.ActionDetails = direct.Slice_FromProto(mapCtx, in.ActionDetails, ActionDetails_FromProto)
+	out.Errors = direct.Slice_FromProto(mapCtx, in.Errors, Error_v1alpha1_FromProto)
+	out.ActionDetails = direct.Slice_FromProto(mapCtx, in.ActionDetails, ActionDetails_v1alpha1_FromProto)
 	return out
 }
-func DLPJobSpec_ToProto(mapCtx *direct.MapContext, in *krm.DLPJobSpec) *pb.DlpJob {
+func DLPJobSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.DLPJobSpec) *pb.DlpJob {
 	if in == nil {
 		return nil
 	}
 	out := &pb.DlpJob{}
 	// MISSING: Name
 	out.Type = direct.Enum_ToProto[pb.DlpJobType](mapCtx, in.Type)
-	if oneof := AnalyzeDataSourceRiskDetails_ToProto(mapCtx, in.RiskDetails); oneof != nil {
+	if oneof := AnalyzeDataSourceRiskDetails_v1alpha1_ToProto(mapCtx, in.RiskDetails); oneof != nil {
 		out.Details = &pb.DlpJob_RiskDetails{RiskDetails: oneof}
 	}
-	if oneof := InspectDataSourceDetails_ToProto(mapCtx, in.InspectDetails); oneof != nil {
+	if oneof := InspectDataSourceDetails_v1alpha1_ToProto(mapCtx, in.InspectDetails); oneof != nil {
 		out.Details = &pb.DlpJob_InspectDetails{InspectDetails: oneof}
 	}
 	out.LastModified = direct.StringTimestamp_ToProto(mapCtx, in.LastModified)
 	out.JobTriggerName = direct.ValueOf(in.JobTriggerName)
-	out.Errors = direct.Slice_ToProto(mapCtx, in.Errors, Error_ToProto)
-	out.ActionDetails = direct.Slice_ToProto(mapCtx, in.ActionDetails, ActionDetails_ToProto)
+	out.Errors = direct.Slice_ToProto(mapCtx, in.Errors, Error_v1alpha1_ToProto)
+	out.ActionDetails = direct.Slice_ToProto(mapCtx, in.ActionDetails, ActionDetails_v1alpha1_ToProto)
 	return out
 }
-func DataProfileAction_FromProto(mapCtx *direct.MapContext, in *pb.DataProfileAction) *krm.DataProfileAction {
+func DLPStoredInfoTypeObservedState_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.StoredInfoType) *krmdlpv1beta1.DLPStoredInfoTypeObservedState {
 	if in == nil {
 		return nil
 	}
-	out := &krm.DataProfileAction{}
-	out.ExportData = DataProfileAction_Export_FromProto(mapCtx, in.GetExportData())
-	out.PubSubNotification = DataProfileAction_PubSubNotification_FromProto(mapCtx, in.GetPubSubNotification())
-	out.PublishToChronicle = DataProfileAction_PublishToChronicle_FromProto(mapCtx, in.GetPublishToChronicle())
-	out.PublishToScc = DataProfileAction_PublishToSecurityCommandCenter_FromProto(mapCtx, in.GetPublishToScc())
-	out.TagResources = DataProfileAction_TagResources_FromProto(mapCtx, in.GetTagResources())
-	out.PublishToDataplexCatalog = DataProfileAction_PublishToDataplexCatalog_FromProto(mapCtx, in.GetPublishToDataplexCatalog())
+	out := &krmdlpv1beta1.DLPStoredInfoTypeObservedState{}
+	// MISSING: Name
+	// MISSING: CurrentVersion
+	// MISSING: PendingVersions
 	return out
 }
-func DataProfileAction_ToProto(mapCtx *direct.MapContext, in *krm.DataProfileAction) *pb.DataProfileAction {
+func DLPStoredInfoTypeObservedState_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1beta1.DLPStoredInfoTypeObservedState) *pb.StoredInfoType {
+	if in == nil {
+		return nil
+	}
+	out := &pb.StoredInfoType{}
+	// MISSING: Name
+	// MISSING: CurrentVersion
+	// MISSING: PendingVersions
+	return out
+}
+
+/* found existing non-generated mapping function "DLPStoredInfoTypeSpec_v1beta1_FromProto", skipping
+func DLPStoredInfoTypeSpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.StoredInfoType) *krmdlpv1beta1.DLPStoredInfoTypeSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krmdlpv1beta1.DLPStoredInfoTypeSpec{}
+	// MISSING: Name
+	// MISSING: CurrentVersion
+	// MISSING: PendingVersions
+	return out
+}
+*/
+
+/*
+found existing non-generated mapping function "DLPStoredInfoTypeSpec_v1beta1_ToProto", skipping
+
+	func DLPStoredInfoTypeSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1beta1.DLPStoredInfoTypeSpec) *pb.StoredInfoType {
+		if in == nil {
+			return nil
+		}
+		out := &pb.StoredInfoType{}
+		// MISSING: Name
+		// MISSING: CurrentVersion
+		// MISSING: PendingVersions
+		return out
+	}
+*/
+func DataProfileAction_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DataProfileAction) *krmdlpv1alpha1.DataProfileAction {
+	if in == nil {
+		return nil
+	}
+	out := &krmdlpv1alpha1.DataProfileAction{}
+	out.ExportData = DataProfileAction_Export_v1alpha1_FromProto(mapCtx, in.GetExportData())
+	out.PubSubNotification = DataProfileAction_PubSubNotification_v1alpha1_FromProto(mapCtx, in.GetPubSubNotification())
+	out.PublishToChronicle = DataProfileAction_PublishToChronicle_v1alpha1_FromProto(mapCtx, in.GetPublishToChronicle())
+	out.PublishToScc = DataProfileAction_PublishToSecurityCommandCenter_v1alpha1_FromProto(mapCtx, in.GetPublishToScc())
+	out.TagResources = DataProfileAction_TagResources_v1alpha1_FromProto(mapCtx, in.GetTagResources())
+	out.PublishToDataplexCatalog = DataProfileAction_PublishToDataplexCatalog_v1alpha1_FromProto(mapCtx, in.GetPublishToDataplexCatalog())
+	return out
+}
+func DataProfileAction_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.DataProfileAction) *pb.DataProfileAction {
 	if in == nil {
 		return nil
 	}
 	out := &pb.DataProfileAction{}
-	if oneof := DataProfileAction_Export_ToProto(mapCtx, in.ExportData); oneof != nil {
+	if oneof := DataProfileAction_Export_v1alpha1_ToProto(mapCtx, in.ExportData); oneof != nil {
 		out.Action = &pb.DataProfileAction_ExportData{ExportData: oneof}
 	}
-	if oneof := DataProfileAction_PubSubNotification_ToProto(mapCtx, in.PubSubNotification); oneof != nil {
+	if oneof := DataProfileAction_PubSubNotification_v1alpha1_ToProto(mapCtx, in.PubSubNotification); oneof != nil {
 		out.Action = &pb.DataProfileAction_PubSubNotification_{PubSubNotification: oneof}
 	}
-	if oneof := DataProfileAction_PublishToChronicle_ToProto(mapCtx, in.PublishToChronicle); oneof != nil {
+	if oneof := DataProfileAction_PublishToChronicle_v1alpha1_ToProto(mapCtx, in.PublishToChronicle); oneof != nil {
 		out.Action = &pb.DataProfileAction_PublishToChronicle_{PublishToChronicle: oneof}
 	}
-	if oneof := DataProfileAction_PublishToSecurityCommandCenter_ToProto(mapCtx, in.PublishToScc); oneof != nil {
+	if oneof := DataProfileAction_PublishToSecurityCommandCenter_v1alpha1_ToProto(mapCtx, in.PublishToScc); oneof != nil {
 		out.Action = &pb.DataProfileAction_PublishToScc{PublishToScc: oneof}
 	}
-	if oneof := DataProfileAction_TagResources_ToProto(mapCtx, in.TagResources); oneof != nil {
+	if oneof := DataProfileAction_TagResources_v1alpha1_ToProto(mapCtx, in.TagResources); oneof != nil {
 		out.Action = &pb.DataProfileAction_TagResources_{TagResources: oneof}
 	}
-	if oneof := DataProfileAction_PublishToDataplexCatalog_ToProto(mapCtx, in.PublishToDataplexCatalog); oneof != nil {
+	if oneof := DataProfileAction_PublishToDataplexCatalog_v1alpha1_ToProto(mapCtx, in.PublishToDataplexCatalog); oneof != nil {
 		out.Action = &pb.DataProfileAction_PublishToDataplexCatalog_{PublishToDataplexCatalog: oneof}
 	}
 	return out
 }
-func DataProfileAction_Export_FromProto(mapCtx *direct.MapContext, in *pb.DataProfileAction_Export) *krm.DataProfileAction_Export {
+func DataProfileAction_Export_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DataProfileAction_Export) *krmdlpv1alpha1.DataProfileAction_Export {
 	if in == nil {
 		return nil
 	}
-	out := &krm.DataProfileAction_Export{}
-	out.ProfileTable = BigQueryTable_FromProto(mapCtx, in.GetProfileTable())
-	out.SampleFindingsTable = BigQueryTable_FromProto(mapCtx, in.GetSampleFindingsTable())
+	out := &krmdlpv1alpha1.DataProfileAction_Export{}
+	out.ProfileTable = BigQueryTable_v1alpha1_FromProto(mapCtx, in.GetProfileTable())
+	out.SampleFindingsTable = BigQueryTable_v1alpha1_FromProto(mapCtx, in.GetSampleFindingsTable())
 	return out
 }
-func DataProfileAction_Export_ToProto(mapCtx *direct.MapContext, in *krm.DataProfileAction_Export) *pb.DataProfileAction_Export {
+func DataProfileAction_Export_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.DataProfileAction_Export) *pb.DataProfileAction_Export {
 	if in == nil {
 		return nil
 	}
 	out := &pb.DataProfileAction_Export{}
-	out.ProfileTable = BigQueryTable_ToProto(mapCtx, in.ProfileTable)
-	out.SampleFindingsTable = BigQueryTable_ToProto(mapCtx, in.SampleFindingsTable)
+	out.ProfileTable = BigQueryTable_v1alpha1_ToProto(mapCtx, in.ProfileTable)
+	out.SampleFindingsTable = BigQueryTable_v1alpha1_ToProto(mapCtx, in.SampleFindingsTable)
 	return out
 }
-func DataProfileAction_PubSubNotification_FromProto(mapCtx *direct.MapContext, in *pb.DataProfileAction_PubSubNotification) *krm.DataProfileAction_PubSubNotification {
+func DataProfileAction_PubSubNotification_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DataProfileAction_PubSubNotification) *krmdlpv1alpha1.DataProfileAction_PubSubNotification {
 	if in == nil {
 		return nil
 	}
-	out := &krm.DataProfileAction_PubSubNotification{}
+	out := &krmdlpv1alpha1.DataProfileAction_PubSubNotification{}
 	if in.GetTopic() != "" {
 		out.TopicRef = &krmpubsubv1beta1.PubSubTopicRef{External: in.GetTopic()}
 	}
 	out.Event = direct.Enum_FromProto(mapCtx, in.GetEvent())
-	out.PubsubCondition = DataProfilePubSubCondition_FromProto(mapCtx, in.GetPubsubCondition())
+	out.PubsubCondition = DataProfilePubSubCondition_v1alpha1_FromProto(mapCtx, in.GetPubsubCondition())
 	out.DetailOfMessage = direct.Enum_FromProto(mapCtx, in.GetDetailOfMessage())
 	return out
 }
-func DataProfileAction_PubSubNotification_ToProto(mapCtx *direct.MapContext, in *krm.DataProfileAction_PubSubNotification) *pb.DataProfileAction_PubSubNotification {
+func DataProfileAction_PubSubNotification_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.DataProfileAction_PubSubNotification) *pb.DataProfileAction_PubSubNotification {
 	if in == nil {
 		return nil
 	}
@@ -1926,33 +1975,33 @@ func DataProfileAction_PubSubNotification_ToProto(mapCtx *direct.MapContext, in 
 		out.Topic = in.TopicRef.External
 	}
 	out.Event = direct.Enum_ToProto[pb.DataProfileAction_EventType](mapCtx, in.Event)
-	out.PubsubCondition = DataProfilePubSubCondition_ToProto(mapCtx, in.PubsubCondition)
+	out.PubsubCondition = DataProfilePubSubCondition_v1alpha1_ToProto(mapCtx, in.PubsubCondition)
 	out.DetailOfMessage = direct.Enum_ToProto[pb.DataProfileAction_PubSubNotification_DetailLevel](mapCtx, in.DetailOfMessage)
 	return out
 }
-func DataProfileAction_PublishToChronicle_FromProto(mapCtx *direct.MapContext, in *pb.DataProfileAction_PublishToChronicle) *krm.DataProfileAction_PublishToChronicle {
+func DataProfileAction_PublishToChronicle_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DataProfileAction_PublishToChronicle) *krmdlpv1alpha1.DataProfileAction_PublishToChronicle {
 	if in == nil {
 		return nil
 	}
-	out := &krm.DataProfileAction_PublishToChronicle{}
+	out := &krmdlpv1alpha1.DataProfileAction_PublishToChronicle{}
 	return out
 }
-func DataProfileAction_PublishToChronicle_ToProto(mapCtx *direct.MapContext, in *krm.DataProfileAction_PublishToChronicle) *pb.DataProfileAction_PublishToChronicle {
+func DataProfileAction_PublishToChronicle_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.DataProfileAction_PublishToChronicle) *pb.DataProfileAction_PublishToChronicle {
 	if in == nil {
 		return nil
 	}
 	out := &pb.DataProfileAction_PublishToChronicle{}
 	return out
 }
-func DataProfileAction_PublishToDataplexCatalog_FromProto(mapCtx *direct.MapContext, in *pb.DataProfileAction_PublishToDataplexCatalog) *krm.DataProfileAction_PublishToDataplexCatalog {
+func DataProfileAction_PublishToDataplexCatalog_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DataProfileAction_PublishToDataplexCatalog) *krmdlpv1alpha1.DataProfileAction_PublishToDataplexCatalog {
 	if in == nil {
 		return nil
 	}
-	out := &krm.DataProfileAction_PublishToDataplexCatalog{}
+	out := &krmdlpv1alpha1.DataProfileAction_PublishToDataplexCatalog{}
 	out.LowerDataRiskToLow = direct.LazyPtr(in.GetLowerDataRiskToLow())
 	return out
 }
-func DataProfileAction_PublishToDataplexCatalog_ToProto(mapCtx *direct.MapContext, in *krm.DataProfileAction_PublishToDataplexCatalog) *pb.DataProfileAction_PublishToDataplexCatalog {
+func DataProfileAction_PublishToDataplexCatalog_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.DataProfileAction_PublishToDataplexCatalog) *pb.DataProfileAction_PublishToDataplexCatalog {
 	if in == nil {
 		return nil
 	}
@@ -1960,69 +2009,69 @@ func DataProfileAction_PublishToDataplexCatalog_ToProto(mapCtx *direct.MapContex
 	out.LowerDataRiskToLow = direct.ValueOf(in.LowerDataRiskToLow)
 	return out
 }
-func DataProfileAction_PublishToSecurityCommandCenter_FromProto(mapCtx *direct.MapContext, in *pb.DataProfileAction_PublishToSecurityCommandCenter) *krm.DataProfileAction_PublishToSecurityCommandCenter {
+func DataProfileAction_PublishToSecurityCommandCenter_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DataProfileAction_PublishToSecurityCommandCenter) *krmdlpv1alpha1.DataProfileAction_PublishToSecurityCommandCenter {
 	if in == nil {
 		return nil
 	}
-	out := &krm.DataProfileAction_PublishToSecurityCommandCenter{}
+	out := &krmdlpv1alpha1.DataProfileAction_PublishToSecurityCommandCenter{}
 	return out
 }
-func DataProfileAction_PublishToSecurityCommandCenter_ToProto(mapCtx *direct.MapContext, in *krm.DataProfileAction_PublishToSecurityCommandCenter) *pb.DataProfileAction_PublishToSecurityCommandCenter {
+func DataProfileAction_PublishToSecurityCommandCenter_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.DataProfileAction_PublishToSecurityCommandCenter) *pb.DataProfileAction_PublishToSecurityCommandCenter {
 	if in == nil {
 		return nil
 	}
 	out := &pb.DataProfileAction_PublishToSecurityCommandCenter{}
 	return out
 }
-func DataProfileAction_TagResources_FromProto(mapCtx *direct.MapContext, in *pb.DataProfileAction_TagResources) *krm.DataProfileAction_TagResources {
+func DataProfileAction_TagResources_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DataProfileAction_TagResources) *krmdlpv1alpha1.DataProfileAction_TagResources {
 	if in == nil {
 		return nil
 	}
-	out := &krm.DataProfileAction_TagResources{}
-	out.TagConditions = direct.Slice_FromProto(mapCtx, in.TagConditions, DataProfileAction_TagResources_TagCondition_FromProto)
+	out := &krmdlpv1alpha1.DataProfileAction_TagResources{}
+	out.TagConditions = direct.Slice_FromProto(mapCtx, in.TagConditions, DataProfileAction_TagResources_TagCondition_v1alpha1_FromProto)
 	out.ProfileGenerationsToTag = direct.EnumSlice_FromProto(mapCtx, in.ProfileGenerationsToTag)
 	out.LowerDataRiskToLow = direct.LazyPtr(in.GetLowerDataRiskToLow())
 	return out
 }
-func DataProfileAction_TagResources_ToProto(mapCtx *direct.MapContext, in *krm.DataProfileAction_TagResources) *pb.DataProfileAction_TagResources {
+func DataProfileAction_TagResources_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.DataProfileAction_TagResources) *pb.DataProfileAction_TagResources {
 	if in == nil {
 		return nil
 	}
 	out := &pb.DataProfileAction_TagResources{}
-	out.TagConditions = direct.Slice_ToProto(mapCtx, in.TagConditions, DataProfileAction_TagResources_TagCondition_ToProto)
+	out.TagConditions = direct.Slice_ToProto(mapCtx, in.TagConditions, DataProfileAction_TagResources_TagCondition_v1alpha1_ToProto)
 	out.ProfileGenerationsToTag = direct.EnumSlice_ToProto[pb.ProfileGeneration](mapCtx, in.ProfileGenerationsToTag)
 	out.LowerDataRiskToLow = direct.ValueOf(in.LowerDataRiskToLow)
 	return out
 }
-func DataProfileAction_TagResources_TagCondition_FromProto(mapCtx *direct.MapContext, in *pb.DataProfileAction_TagResources_TagCondition) *krm.DataProfileAction_TagResources_TagCondition {
+func DataProfileAction_TagResources_TagCondition_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DataProfileAction_TagResources_TagCondition) *krmdlpv1alpha1.DataProfileAction_TagResources_TagCondition {
 	if in == nil {
 		return nil
 	}
-	out := &krm.DataProfileAction_TagResources_TagCondition{}
-	out.Tag = DataProfileAction_TagResources_TagValue_FromProto(mapCtx, in.GetTag())
-	out.SensitivityScore = SensitivityScore_FromProto(mapCtx, in.GetSensitivityScore())
+	out := &krmdlpv1alpha1.DataProfileAction_TagResources_TagCondition{}
+	out.Tag = DataProfileAction_TagResources_TagValue_v1alpha1_FromProto(mapCtx, in.GetTag())
+	out.SensitivityScore = SensitivityScore_v1alpha1_FromProto(mapCtx, in.GetSensitivityScore())
 	return out
 }
-func DataProfileAction_TagResources_TagCondition_ToProto(mapCtx *direct.MapContext, in *krm.DataProfileAction_TagResources_TagCondition) *pb.DataProfileAction_TagResources_TagCondition {
+func DataProfileAction_TagResources_TagCondition_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.DataProfileAction_TagResources_TagCondition) *pb.DataProfileAction_TagResources_TagCondition {
 	if in == nil {
 		return nil
 	}
 	out := &pb.DataProfileAction_TagResources_TagCondition{}
-	out.Tag = DataProfileAction_TagResources_TagValue_ToProto(mapCtx, in.Tag)
-	if oneof := SensitivityScore_ToProto(mapCtx, in.SensitivityScore); oneof != nil {
+	out.Tag = DataProfileAction_TagResources_TagValue_v1alpha1_ToProto(mapCtx, in.Tag)
+	if oneof := SensitivityScore_v1alpha1_ToProto(mapCtx, in.SensitivityScore); oneof != nil {
 		out.Type = &pb.DataProfileAction_TagResources_TagCondition_SensitivityScore{SensitivityScore: oneof}
 	}
 	return out
 }
-func DataProfileAction_TagResources_TagValue_FromProto(mapCtx *direct.MapContext, in *pb.DataProfileAction_TagResources_TagValue) *krm.DataProfileAction_TagResources_TagValue {
+func DataProfileAction_TagResources_TagValue_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DataProfileAction_TagResources_TagValue) *krmdlpv1alpha1.DataProfileAction_TagResources_TagValue {
 	if in == nil {
 		return nil
 	}
-	out := &krm.DataProfileAction_TagResources_TagValue{}
+	out := &krmdlpv1alpha1.DataProfileAction_TagResources_TagValue{}
 	out.NamespacedValue = direct.LazyPtr(in.GetNamespacedValue())
 	return out
 }
-func DataProfileAction_TagResources_TagValue_ToProto(mapCtx *direct.MapContext, in *krm.DataProfileAction_TagResources_TagValue) *pb.DataProfileAction_TagResources_TagValue {
+func DataProfileAction_TagResources_TagValue_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.DataProfileAction_TagResources_TagValue) *pb.DataProfileAction_TagResources_TagValue {
 	if in == nil {
 		return nil
 	}
@@ -2038,32 +2087,32 @@ func DataProfileAction_TagResources_TagValue_NamespacedValue_ToProto(mapCtx *dir
 	}
 	return &pb.DataProfileAction_TagResources_TagValue_NamespacedValue{NamespacedValue: *in}
 }
-func DataProfilePubSubCondition_FromProto(mapCtx *direct.MapContext, in *pb.DataProfilePubSubCondition) *krm.DataProfilePubSubCondition {
+func DataProfilePubSubCondition_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DataProfilePubSubCondition) *krmdlpv1alpha1.DataProfilePubSubCondition {
 	if in == nil {
 		return nil
 	}
-	out := &krm.DataProfilePubSubCondition{}
-	out.Expressions = DataProfilePubSubCondition_PubSubExpressions_FromProto(mapCtx, in.GetExpressions())
+	out := &krmdlpv1alpha1.DataProfilePubSubCondition{}
+	out.Expressions = DataProfilePubSubCondition_PubSubExpressions_v1alpha1_FromProto(mapCtx, in.GetExpressions())
 	return out
 }
-func DataProfilePubSubCondition_ToProto(mapCtx *direct.MapContext, in *krm.DataProfilePubSubCondition) *pb.DataProfilePubSubCondition {
+func DataProfilePubSubCondition_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.DataProfilePubSubCondition) *pb.DataProfilePubSubCondition {
 	if in == nil {
 		return nil
 	}
 	out := &pb.DataProfilePubSubCondition{}
-	out.Expressions = DataProfilePubSubCondition_PubSubExpressions_ToProto(mapCtx, in.Expressions)
+	out.Expressions = DataProfilePubSubCondition_PubSubExpressions_v1alpha1_ToProto(mapCtx, in.Expressions)
 	return out
 }
-func DataProfilePubSubCondition_PubSubCondition_FromProto(mapCtx *direct.MapContext, in *pb.DataProfilePubSubCondition_PubSubCondition) *krm.DataProfilePubSubCondition_PubSubCondition {
+func DataProfilePubSubCondition_PubSubCondition_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DataProfilePubSubCondition_PubSubCondition) *krmdlpv1alpha1.DataProfilePubSubCondition_PubSubCondition {
 	if in == nil {
 		return nil
 	}
-	out := &krm.DataProfilePubSubCondition_PubSubCondition{}
+	out := &krmdlpv1alpha1.DataProfilePubSubCondition_PubSubCondition{}
 	out.MinimumRiskScore = direct.Enum_FromProto(mapCtx, in.GetMinimumRiskScore())
 	out.MinimumSensitivityScore = direct.Enum_FromProto(mapCtx, in.GetMinimumSensitivityScore())
 	return out
 }
-func DataProfilePubSubCondition_PubSubCondition_ToProto(mapCtx *direct.MapContext, in *krm.DataProfilePubSubCondition_PubSubCondition) *pb.DataProfilePubSubCondition_PubSubCondition {
+func DataProfilePubSubCondition_PubSubCondition_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.DataProfilePubSubCondition_PubSubCondition) *pb.DataProfilePubSubCondition_PubSubCondition {
 	if in == nil {
 		return nil
 	}
@@ -2088,33 +2137,33 @@ func DataProfilePubSubCondition_PubSubCondition_MinimumSensitivityScore_ToProto(
 	}
 	return &pb.DataProfilePubSubCondition_PubSubCondition_MinimumSensitivityScore{MinimumSensitivityScore: direct.Enum_ToProto[pb.DataProfilePubSubCondition_ProfileScoreBucket](mapCtx, in)}
 }
-func DataProfilePubSubCondition_PubSubExpressions_FromProto(mapCtx *direct.MapContext, in *pb.DataProfilePubSubCondition_PubSubExpressions) *krm.DataProfilePubSubCondition_PubSubExpressions {
+func DataProfilePubSubCondition_PubSubExpressions_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DataProfilePubSubCondition_PubSubExpressions) *krmdlpv1alpha1.DataProfilePubSubCondition_PubSubExpressions {
 	if in == nil {
 		return nil
 	}
-	out := &krm.DataProfilePubSubCondition_PubSubExpressions{}
+	out := &krmdlpv1alpha1.DataProfilePubSubCondition_PubSubExpressions{}
 	out.LogicalOperator = direct.Enum_FromProto(mapCtx, in.GetLogicalOperator())
-	out.Conditions = direct.Slice_FromProto(mapCtx, in.Conditions, DataProfilePubSubCondition_PubSubCondition_FromProto)
+	out.Conditions = direct.Slice_FromProto(mapCtx, in.Conditions, DataProfilePubSubCondition_PubSubCondition_v1alpha1_FromProto)
 	return out
 }
-func DataProfilePubSubCondition_PubSubExpressions_ToProto(mapCtx *direct.MapContext, in *krm.DataProfilePubSubCondition_PubSubExpressions) *pb.DataProfilePubSubCondition_PubSubExpressions {
+func DataProfilePubSubCondition_PubSubExpressions_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.DataProfilePubSubCondition_PubSubExpressions) *pb.DataProfilePubSubCondition_PubSubExpressions {
 	if in == nil {
 		return nil
 	}
 	out := &pb.DataProfilePubSubCondition_PubSubExpressions{}
 	out.LogicalOperator = direct.Enum_ToProto[pb.DataProfilePubSubCondition_PubSubExpressions_PubSubLogicalOperator](mapCtx, in.LogicalOperator)
-	out.Conditions = direct.Slice_ToProto(mapCtx, in.Conditions, DataProfilePubSubCondition_PubSubCondition_ToProto)
+	out.Conditions = direct.Slice_ToProto(mapCtx, in.Conditions, DataProfilePubSubCondition_PubSubCondition_v1alpha1_ToProto)
 	return out
 }
-func DataSourceType_FromProto(mapCtx *direct.MapContext, in *pb.DataSourceType) *krm.DataSourceType {
+func DataSourceType_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DataSourceType) *krmdlpv1alpha1.DataSourceType {
 	if in == nil {
 		return nil
 	}
-	out := &krm.DataSourceType{}
+	out := &krmdlpv1alpha1.DataSourceType{}
 	// MISSING: DataSource
 	return out
 }
-func DataSourceType_ToProto(mapCtx *direct.MapContext, in *krm.DataSourceType) *pb.DataSourceType {
+func DataSourceType_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.DataSourceType) *pb.DataSourceType {
 	if in == nil {
 		return nil
 	}
@@ -2122,15 +2171,15 @@ func DataSourceType_ToProto(mapCtx *direct.MapContext, in *krm.DataSourceType) *
 	// MISSING: DataSource
 	return out
 }
-func DataSourceTypeObservedState_FromProto(mapCtx *direct.MapContext, in *pb.DataSourceType) *krm.DataSourceTypeObservedState {
+func DataSourceTypeObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DataSourceType) *krmdlpv1alpha1.DataSourceTypeObservedState {
 	if in == nil {
 		return nil
 	}
-	out := &krm.DataSourceTypeObservedState{}
+	out := &krmdlpv1alpha1.DataSourceTypeObservedState{}
 	out.DataSource = direct.LazyPtr(in.GetDataSource())
 	return out
 }
-func DataSourceTypeObservedState_ToProto(mapCtx *direct.MapContext, in *krm.DataSourceTypeObservedState) *pb.DataSourceType {
+func DataSourceTypeObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.DataSourceTypeObservedState) *pb.DataSourceType {
 	if in == nil {
 		return nil
 	}
@@ -2138,36 +2187,36 @@ func DataSourceTypeObservedState_ToProto(mapCtx *direct.MapContext, in *krm.Data
 	out.DataSource = direct.ValueOf(in.DataSource)
 	return out
 }
-func DatabaseResourceCollection_FromProto(mapCtx *direct.MapContext, in *pb.DatabaseResourceCollection) *krm.DatabaseResourceCollection {
+func DatabaseResourceCollection_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DatabaseResourceCollection) *krmdlpv1alpha1.DatabaseResourceCollection {
 	if in == nil {
 		return nil
 	}
-	out := &krm.DatabaseResourceCollection{}
-	out.IncludeRegexes = DatabaseResourceRegexes_FromProto(mapCtx, in.GetIncludeRegexes())
+	out := &krmdlpv1alpha1.DatabaseResourceCollection{}
+	out.IncludeRegexes = DatabaseResourceRegexes_v1alpha1_FromProto(mapCtx, in.GetIncludeRegexes())
 	return out
 }
-func DatabaseResourceCollection_ToProto(mapCtx *direct.MapContext, in *krm.DatabaseResourceCollection) *pb.DatabaseResourceCollection {
+func DatabaseResourceCollection_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.DatabaseResourceCollection) *pb.DatabaseResourceCollection {
 	if in == nil {
 		return nil
 	}
 	out := &pb.DatabaseResourceCollection{}
-	if oneof := DatabaseResourceRegexes_ToProto(mapCtx, in.IncludeRegexes); oneof != nil {
+	if oneof := DatabaseResourceRegexes_v1alpha1_ToProto(mapCtx, in.IncludeRegexes); oneof != nil {
 		out.Pattern = &pb.DatabaseResourceCollection_IncludeRegexes{IncludeRegexes: oneof}
 	}
 	return out
 }
-func DatabaseResourceReference_FromProto(mapCtx *direct.MapContext, in *pb.DatabaseResourceReference) *krm.DatabaseResourceReference {
+func DatabaseResourceReference_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DatabaseResourceReference) *krmdlpv1alpha1.DatabaseResourceReference {
 	if in == nil {
 		return nil
 	}
-	out := &krm.DatabaseResourceReference{}
+	out := &krmdlpv1alpha1.DatabaseResourceReference{}
 	out.ProjectID = direct.LazyPtr(in.GetProjectId())
 	out.Instance = direct.LazyPtr(in.GetInstance())
 	out.Database = direct.LazyPtr(in.GetDatabase())
 	out.DatabaseResource = direct.LazyPtr(in.GetDatabaseResource())
 	return out
 }
-func DatabaseResourceReference_ToProto(mapCtx *direct.MapContext, in *krm.DatabaseResourceReference) *pb.DatabaseResourceReference {
+func DatabaseResourceReference_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.DatabaseResourceReference) *pb.DatabaseResourceReference {
 	if in == nil {
 		return nil
 	}
@@ -2178,18 +2227,18 @@ func DatabaseResourceReference_ToProto(mapCtx *direct.MapContext, in *krm.Databa
 	out.DatabaseResource = direct.ValueOf(in.DatabaseResource)
 	return out
 }
-func DatabaseResourceRegex_FromProto(mapCtx *direct.MapContext, in *pb.DatabaseResourceRegex) *krm.DatabaseResourceRegex {
+func DatabaseResourceRegex_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DatabaseResourceRegex) *krmdlpv1alpha1.DatabaseResourceRegex {
 	if in == nil {
 		return nil
 	}
-	out := &krm.DatabaseResourceRegex{}
+	out := &krmdlpv1alpha1.DatabaseResourceRegex{}
 	out.ProjectIDRegex = direct.LazyPtr(in.GetProjectIdRegex())
 	out.InstanceRegex = direct.LazyPtr(in.GetInstanceRegex())
 	out.DatabaseRegex = direct.LazyPtr(in.GetDatabaseRegex())
 	out.DatabaseResourceNameRegex = direct.LazyPtr(in.GetDatabaseResourceNameRegex())
 	return out
 }
-func DatabaseResourceRegex_ToProto(mapCtx *direct.MapContext, in *krm.DatabaseResourceRegex) *pb.DatabaseResourceRegex {
+func DatabaseResourceRegex_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.DatabaseResourceRegex) *pb.DatabaseResourceRegex {
 	if in == nil {
 		return nil
 	}
@@ -2200,51 +2249,51 @@ func DatabaseResourceRegex_ToProto(mapCtx *direct.MapContext, in *krm.DatabaseRe
 	out.DatabaseResourceNameRegex = direct.ValueOf(in.DatabaseResourceNameRegex)
 	return out
 }
-func DatabaseResourceRegexes_FromProto(mapCtx *direct.MapContext, in *pb.DatabaseResourceRegexes) *krm.DatabaseResourceRegexes {
+func DatabaseResourceRegexes_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DatabaseResourceRegexes) *krmdlpv1alpha1.DatabaseResourceRegexes {
 	if in == nil {
 		return nil
 	}
-	out := &krm.DatabaseResourceRegexes{}
-	out.Patterns = direct.Slice_FromProto(mapCtx, in.Patterns, DatabaseResourceRegex_FromProto)
+	out := &krmdlpv1alpha1.DatabaseResourceRegexes{}
+	out.Patterns = direct.Slice_FromProto(mapCtx, in.Patterns, DatabaseResourceRegex_v1alpha1_FromProto)
 	return out
 }
-func DatabaseResourceRegexes_ToProto(mapCtx *direct.MapContext, in *krm.DatabaseResourceRegexes) *pb.DatabaseResourceRegexes {
+func DatabaseResourceRegexes_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.DatabaseResourceRegexes) *pb.DatabaseResourceRegexes {
 	if in == nil {
 		return nil
 	}
 	out := &pb.DatabaseResourceRegexes{}
-	out.Patterns = direct.Slice_ToProto(mapCtx, in.Patterns, DatabaseResourceRegex_ToProto)
+	out.Patterns = direct.Slice_ToProto(mapCtx, in.Patterns, DatabaseResourceRegex_v1alpha1_ToProto)
 	return out
 }
-func DatastoreOptions_FromProto(mapCtx *direct.MapContext, in *pb.DatastoreOptions) *krm.DatastoreOptions {
+func DatastoreOptions_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DatastoreOptions) *krmdlpv1alpha1.DatastoreOptions {
 	if in == nil {
 		return nil
 	}
-	out := &krm.DatastoreOptions{}
-	out.PartitionID = PartitionID_FromProto(mapCtx, in.GetPartitionId())
-	out.Kind = KindExpression_FromProto(mapCtx, in.GetKind())
+	out := &krmdlpv1alpha1.DatastoreOptions{}
+	out.PartitionID = PartitionID_v1alpha1_FromProto(mapCtx, in.GetPartitionId())
+	out.Kind = KindExpression_v1alpha1_FromProto(mapCtx, in.GetKind())
 	return out
 }
-func DatastoreOptions_ToProto(mapCtx *direct.MapContext, in *krm.DatastoreOptions) *pb.DatastoreOptions {
+func DatastoreOptions_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.DatastoreOptions) *pb.DatastoreOptions {
 	if in == nil {
 		return nil
 	}
 	out := &pb.DatastoreOptions{}
-	out.PartitionId = PartitionID_ToProto(mapCtx, in.PartitionID)
-	out.Kind = KindExpression_ToProto(mapCtx, in.Kind)
+	out.PartitionId = PartitionID_v1alpha1_ToProto(mapCtx, in.PartitionID)
+	out.Kind = KindExpression_v1alpha1_ToProto(mapCtx, in.Kind)
 	return out
 }
-func Date_FromProto(mapCtx *direct.MapContext, in *datepb.Date) *krm.Date {
+func Date_v1alpha1_FromProto(mapCtx *direct.MapContext, in *datepb.Date) *krmdlpv1alpha1.Date {
 	if in == nil {
 		return nil
 	}
-	out := &krm.Date{}
+	out := &krmdlpv1alpha1.Date{}
 	out.Year = direct.LazyPtr(in.GetYear())
 	out.Month = direct.LazyPtr(in.GetMonth())
 	out.Day = direct.LazyPtr(in.GetDay())
 	return out
 }
-func Date_ToProto(mapCtx *direct.MapContext, in *krm.Date) *datepb.Date {
+func Date_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.Date) *datepb.Date {
 	if in == nil {
 		return nil
 	}
@@ -2254,145 +2303,145 @@ func Date_ToProto(mapCtx *direct.MapContext, in *krm.Date) *datepb.Date {
 	out.Day = direct.ValueOf(in.Day)
 	return out
 }
-func DateShiftConfig_FromProto(mapCtx *direct.MapContext, in *pb.DateShiftConfig) *krm.DateShiftConfig {
+func DateShiftConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DateShiftConfig) *krmdlpv1alpha1.DateShiftConfig {
 	if in == nil {
 		return nil
 	}
-	out := &krm.DateShiftConfig{}
+	out := &krmdlpv1alpha1.DateShiftConfig{}
 	out.UpperBoundDays = direct.LazyPtr(in.GetUpperBoundDays())
 	out.LowerBoundDays = direct.LazyPtr(in.GetLowerBoundDays())
-	out.Context = FieldID_FromProto(mapCtx, in.GetContext())
-	out.CryptoKey = CryptoKey_FromProto(mapCtx, in.GetCryptoKey())
+	out.Context = FieldID_v1alpha1_FromProto(mapCtx, in.GetContext())
+	out.CryptoKey = CryptoKey_v1alpha1_FromProto(mapCtx, in.GetCryptoKey())
 	return out
 }
-func DateShiftConfig_ToProto(mapCtx *direct.MapContext, in *krm.DateShiftConfig) *pb.DateShiftConfig {
+func DateShiftConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.DateShiftConfig) *pb.DateShiftConfig {
 	if in == nil {
 		return nil
 	}
 	out := &pb.DateShiftConfig{}
 	out.UpperBoundDays = direct.ValueOf(in.UpperBoundDays)
 	out.LowerBoundDays = direct.ValueOf(in.LowerBoundDays)
-	out.Context = FieldID_ToProto(mapCtx, in.Context)
-	if oneof := CryptoKey_ToProto(mapCtx, in.CryptoKey); oneof != nil {
+	out.Context = FieldID_v1alpha1_ToProto(mapCtx, in.Context)
+	if oneof := CryptoKey_v1alpha1_ToProto(mapCtx, in.CryptoKey); oneof != nil {
 		out.Method = &pb.DateShiftConfig_CryptoKey{CryptoKey: oneof}
 	}
 	return out
 }
-func DeidentifyConfig_FromProto(mapCtx *direct.MapContext, in *pb.DeidentifyConfig) *krm.DeidentifyConfig {
+func DeidentifyConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DeidentifyConfig) *krmdlpv1alpha1.DeidentifyConfig {
 	if in == nil {
 		return nil
 	}
-	out := &krm.DeidentifyConfig{}
-	out.InfoTypeTransformations = InfoTypeTransformations_FromProto(mapCtx, in.GetInfoTypeTransformations())
-	out.RecordTransformations = RecordTransformations_FromProto(mapCtx, in.GetRecordTransformations())
-	out.ImageTransformations = ImageTransformations_FromProto(mapCtx, in.GetImageTransformations())
-	out.TransformationErrorHandling = TransformationErrorHandling_FromProto(mapCtx, in.GetTransformationErrorHandling())
+	out := &krmdlpv1alpha1.DeidentifyConfig{}
+	out.InfoTypeTransformations = InfoTypeTransformations_v1alpha1_FromProto(mapCtx, in.GetInfoTypeTransformations())
+	out.RecordTransformations = RecordTransformations_v1alpha1_FromProto(mapCtx, in.GetRecordTransformations())
+	out.ImageTransformations = ImageTransformations_v1alpha1_FromProto(mapCtx, in.GetImageTransformations())
+	out.TransformationErrorHandling = TransformationErrorHandling_v1alpha1_FromProto(mapCtx, in.GetTransformationErrorHandling())
 	return out
 }
-func DeidentifyConfig_ToProto(mapCtx *direct.MapContext, in *krm.DeidentifyConfig) *pb.DeidentifyConfig {
+func DeidentifyConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.DeidentifyConfig) *pb.DeidentifyConfig {
 	if in == nil {
 		return nil
 	}
 	out := &pb.DeidentifyConfig{}
-	if oneof := InfoTypeTransformations_ToProto(mapCtx, in.InfoTypeTransformations); oneof != nil {
+	if oneof := InfoTypeTransformations_v1alpha1_ToProto(mapCtx, in.InfoTypeTransformations); oneof != nil {
 		out.Transformation = &pb.DeidentifyConfig_InfoTypeTransformations{InfoTypeTransformations: oneof}
 	}
-	if oneof := RecordTransformations_ToProto(mapCtx, in.RecordTransformations); oneof != nil {
+	if oneof := RecordTransformations_v1alpha1_ToProto(mapCtx, in.RecordTransformations); oneof != nil {
 		out.Transformation = &pb.DeidentifyConfig_RecordTransformations{RecordTransformations: oneof}
 	}
-	if oneof := ImageTransformations_ToProto(mapCtx, in.ImageTransformations); oneof != nil {
+	if oneof := ImageTransformations_v1alpha1_ToProto(mapCtx, in.ImageTransformations); oneof != nil {
 		out.Transformation = &pb.DeidentifyConfig_ImageTransformations{ImageTransformations: oneof}
 	}
-	out.TransformationErrorHandling = TransformationErrorHandling_ToProto(mapCtx, in.TransformationErrorHandling)
+	out.TransformationErrorHandling = TransformationErrorHandling_v1alpha1_ToProto(mapCtx, in.TransformationErrorHandling)
 	return out
 }
-func DeidentifyDataSourceDetails_FromProto(mapCtx *direct.MapContext, in *pb.DeidentifyDataSourceDetails) *krm.DeidentifyDataSourceDetails {
+func DeidentifyDataSourceDetails_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DeidentifyDataSourceDetails) *krmdlpv1alpha1.DeidentifyDataSourceDetails {
 	if in == nil {
 		return nil
 	}
-	out := &krm.DeidentifyDataSourceDetails{}
-	out.RequestedOptions = DeidentifyDataSourceDetails_RequestedDeidentifyOptions_FromProto(mapCtx, in.GetRequestedOptions())
-	out.DeidentifyStats = DeidentifyDataSourceStats_FromProto(mapCtx, in.GetDeidentifyStats())
+	out := &krmdlpv1alpha1.DeidentifyDataSourceDetails{}
+	out.RequestedOptions = DeidentifyDataSourceDetails_RequestedDeidentifyOptions_v1alpha1_FromProto(mapCtx, in.GetRequestedOptions())
+	out.DeidentifyStats = DeidentifyDataSourceStats_v1alpha1_FromProto(mapCtx, in.GetDeidentifyStats())
 	return out
 }
-func DeidentifyDataSourceDetails_ToProto(mapCtx *direct.MapContext, in *krm.DeidentifyDataSourceDetails) *pb.DeidentifyDataSourceDetails {
-	if in == nil {
-		return nil
-	}
-	out := &pb.DeidentifyDataSourceDetails{}
-	out.RequestedOptions = DeidentifyDataSourceDetails_RequestedDeidentifyOptions_ToProto(mapCtx, in.RequestedOptions)
-	out.DeidentifyStats = DeidentifyDataSourceStats_ToProto(mapCtx, in.DeidentifyStats)
-	return out
-}
-func DeidentifyDataSourceDetailsObservedState_FromProto(mapCtx *direct.MapContext, in *pb.DeidentifyDataSourceDetails) *krm.DeidentifyDataSourceDetailsObservedState {
-	if in == nil {
-		return nil
-	}
-	out := &krm.DeidentifyDataSourceDetailsObservedState{}
-	out.RequestedOptions = DeidentifyDataSourceDetails_RequestedDeidentifyOptionsObservedState_FromProto(mapCtx, in.GetRequestedOptions())
-	// MISSING: DeidentifyStats
-	return out
-}
-func DeidentifyDataSourceDetailsObservedState_ToProto(mapCtx *direct.MapContext, in *krm.DeidentifyDataSourceDetailsObservedState) *pb.DeidentifyDataSourceDetails {
+func DeidentifyDataSourceDetails_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.DeidentifyDataSourceDetails) *pb.DeidentifyDataSourceDetails {
 	if in == nil {
 		return nil
 	}
 	out := &pb.DeidentifyDataSourceDetails{}
-	out.RequestedOptions = DeidentifyDataSourceDetails_RequestedDeidentifyOptionsObservedState_ToProto(mapCtx, in.RequestedOptions)
+	out.RequestedOptions = DeidentifyDataSourceDetails_RequestedDeidentifyOptions_v1alpha1_ToProto(mapCtx, in.RequestedOptions)
+	out.DeidentifyStats = DeidentifyDataSourceStats_v1alpha1_ToProto(mapCtx, in.DeidentifyStats)
+	return out
+}
+func DeidentifyDataSourceDetailsObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DeidentifyDataSourceDetails) *krmdlpv1alpha1.DeidentifyDataSourceDetailsObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krmdlpv1alpha1.DeidentifyDataSourceDetailsObservedState{}
+	out.RequestedOptions = DeidentifyDataSourceDetails_RequestedDeidentifyOptionsObservedState_v1alpha1_FromProto(mapCtx, in.GetRequestedOptions())
 	// MISSING: DeidentifyStats
 	return out
 }
-func DeidentifyDataSourceDetails_RequestedDeidentifyOptions_FromProto(mapCtx *direct.MapContext, in *pb.DeidentifyDataSourceDetails_RequestedDeidentifyOptions) *krm.DeidentifyDataSourceDetails_RequestedDeidentifyOptions {
+func DeidentifyDataSourceDetailsObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.DeidentifyDataSourceDetailsObservedState) *pb.DeidentifyDataSourceDetails {
 	if in == nil {
 		return nil
 	}
-	out := &krm.DeidentifyDataSourceDetails_RequestedDeidentifyOptions{}
-	out.SnapshotDeidentifyTemplate = DeidentifyTemplate_FromProto(mapCtx, in.GetSnapshotDeidentifyTemplate())
-	out.SnapshotStructuredDeidentifyTemplate = DeidentifyTemplate_FromProto(mapCtx, in.GetSnapshotStructuredDeidentifyTemplate())
-	out.SnapshotImageRedactTemplate = DeidentifyTemplate_FromProto(mapCtx, in.GetSnapshotImageRedactTemplate())
+	out := &pb.DeidentifyDataSourceDetails{}
+	out.RequestedOptions = DeidentifyDataSourceDetails_RequestedDeidentifyOptionsObservedState_v1alpha1_ToProto(mapCtx, in.RequestedOptions)
+	// MISSING: DeidentifyStats
 	return out
 }
-func DeidentifyDataSourceDetails_RequestedDeidentifyOptions_ToProto(mapCtx *direct.MapContext, in *krm.DeidentifyDataSourceDetails_RequestedDeidentifyOptions) *pb.DeidentifyDataSourceDetails_RequestedDeidentifyOptions {
+func DeidentifyDataSourceDetails_RequestedDeidentifyOptions_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DeidentifyDataSourceDetails_RequestedDeidentifyOptions) *krmdlpv1alpha1.DeidentifyDataSourceDetails_RequestedDeidentifyOptions {
+	if in == nil {
+		return nil
+	}
+	out := &krmdlpv1alpha1.DeidentifyDataSourceDetails_RequestedDeidentifyOptions{}
+	out.SnapshotDeidentifyTemplate = DeidentifyTemplate_v1alpha1_FromProto(mapCtx, in.GetSnapshotDeidentifyTemplate())
+	out.SnapshotStructuredDeidentifyTemplate = DeidentifyTemplate_v1alpha1_FromProto(mapCtx, in.GetSnapshotStructuredDeidentifyTemplate())
+	out.SnapshotImageRedactTemplate = DeidentifyTemplate_v1alpha1_FromProto(mapCtx, in.GetSnapshotImageRedactTemplate())
+	return out
+}
+func DeidentifyDataSourceDetails_RequestedDeidentifyOptions_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.DeidentifyDataSourceDetails_RequestedDeidentifyOptions) *pb.DeidentifyDataSourceDetails_RequestedDeidentifyOptions {
 	if in == nil {
 		return nil
 	}
 	out := &pb.DeidentifyDataSourceDetails_RequestedDeidentifyOptions{}
-	out.SnapshotDeidentifyTemplate = DeidentifyTemplate_ToProto(mapCtx, in.SnapshotDeidentifyTemplate)
-	out.SnapshotStructuredDeidentifyTemplate = DeidentifyTemplate_ToProto(mapCtx, in.SnapshotStructuredDeidentifyTemplate)
-	out.SnapshotImageRedactTemplate = DeidentifyTemplate_ToProto(mapCtx, in.SnapshotImageRedactTemplate)
+	out.SnapshotDeidentifyTemplate = DeidentifyTemplate_v1alpha1_ToProto(mapCtx, in.SnapshotDeidentifyTemplate)
+	out.SnapshotStructuredDeidentifyTemplate = DeidentifyTemplate_v1alpha1_ToProto(mapCtx, in.SnapshotStructuredDeidentifyTemplate)
+	out.SnapshotImageRedactTemplate = DeidentifyTemplate_v1alpha1_ToProto(mapCtx, in.SnapshotImageRedactTemplate)
 	return out
 }
-func DeidentifyDataSourceDetails_RequestedDeidentifyOptionsObservedState_FromProto(mapCtx *direct.MapContext, in *pb.DeidentifyDataSourceDetails_RequestedDeidentifyOptions) *krm.DeidentifyDataSourceDetails_RequestedDeidentifyOptionsObservedState {
+func DeidentifyDataSourceDetails_RequestedDeidentifyOptionsObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DeidentifyDataSourceDetails_RequestedDeidentifyOptions) *krmdlpv1alpha1.DeidentifyDataSourceDetails_RequestedDeidentifyOptionsObservedState {
 	if in == nil {
 		return nil
 	}
-	out := &krm.DeidentifyDataSourceDetails_RequestedDeidentifyOptionsObservedState{}
-	out.SnapshotDeidentifyTemplate = DeidentifyTemplateObservedState_FromProto(mapCtx, in.GetSnapshotDeidentifyTemplate())
-	out.SnapshotStructuredDeidentifyTemplate = DeidentifyTemplateObservedState_FromProto(mapCtx, in.GetSnapshotStructuredDeidentifyTemplate())
-	out.SnapshotImageRedactTemplate = DeidentifyTemplateObservedState_FromProto(mapCtx, in.GetSnapshotImageRedactTemplate())
+	out := &krmdlpv1alpha1.DeidentifyDataSourceDetails_RequestedDeidentifyOptionsObservedState{}
+	out.SnapshotDeidentifyTemplate = DeidentifyTemplateObservedState_v1alpha1_FromProto(mapCtx, in.GetSnapshotDeidentifyTemplate())
+	out.SnapshotStructuredDeidentifyTemplate = DeidentifyTemplateObservedState_v1alpha1_FromProto(mapCtx, in.GetSnapshotStructuredDeidentifyTemplate())
+	out.SnapshotImageRedactTemplate = DeidentifyTemplateObservedState_v1alpha1_FromProto(mapCtx, in.GetSnapshotImageRedactTemplate())
 	return out
 }
-func DeidentifyDataSourceDetails_RequestedDeidentifyOptionsObservedState_ToProto(mapCtx *direct.MapContext, in *krm.DeidentifyDataSourceDetails_RequestedDeidentifyOptionsObservedState) *pb.DeidentifyDataSourceDetails_RequestedDeidentifyOptions {
+func DeidentifyDataSourceDetails_RequestedDeidentifyOptionsObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.DeidentifyDataSourceDetails_RequestedDeidentifyOptionsObservedState) *pb.DeidentifyDataSourceDetails_RequestedDeidentifyOptions {
 	if in == nil {
 		return nil
 	}
 	out := &pb.DeidentifyDataSourceDetails_RequestedDeidentifyOptions{}
-	out.SnapshotDeidentifyTemplate = DeidentifyTemplateObservedState_ToProto(mapCtx, in.SnapshotDeidentifyTemplate)
-	out.SnapshotStructuredDeidentifyTemplate = DeidentifyTemplateObservedState_ToProto(mapCtx, in.SnapshotStructuredDeidentifyTemplate)
-	out.SnapshotImageRedactTemplate = DeidentifyTemplateObservedState_ToProto(mapCtx, in.SnapshotImageRedactTemplate)
+	out.SnapshotDeidentifyTemplate = DeidentifyTemplateObservedState_v1alpha1_ToProto(mapCtx, in.SnapshotDeidentifyTemplate)
+	out.SnapshotStructuredDeidentifyTemplate = DeidentifyTemplateObservedState_v1alpha1_ToProto(mapCtx, in.SnapshotStructuredDeidentifyTemplate)
+	out.SnapshotImageRedactTemplate = DeidentifyTemplateObservedState_v1alpha1_ToProto(mapCtx, in.SnapshotImageRedactTemplate)
 	return out
 }
-func DeidentifyDataSourceStats_FromProto(mapCtx *direct.MapContext, in *pb.DeidentifyDataSourceStats) *krm.DeidentifyDataSourceStats {
+func DeidentifyDataSourceStats_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DeidentifyDataSourceStats) *krmdlpv1alpha1.DeidentifyDataSourceStats {
 	if in == nil {
 		return nil
 	}
-	out := &krm.DeidentifyDataSourceStats{}
+	out := &krmdlpv1alpha1.DeidentifyDataSourceStats{}
 	out.TransformedBytes = direct.LazyPtr(in.GetTransformedBytes())
 	out.TransformationCount = direct.LazyPtr(in.GetTransformationCount())
 	out.TransformationErrorCount = direct.LazyPtr(in.GetTransformationErrorCount())
 	return out
 }
-func DeidentifyDataSourceStats_ToProto(mapCtx *direct.MapContext, in *krm.DeidentifyDataSourceStats) *pb.DeidentifyDataSourceStats {
+func DeidentifyDataSourceStats_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.DeidentifyDataSourceStats) *pb.DeidentifyDataSourceStats {
 	if in == nil {
 		return nil
 	}
@@ -2402,20 +2451,20 @@ func DeidentifyDataSourceStats_ToProto(mapCtx *direct.MapContext, in *krm.Deiden
 	out.TransformationErrorCount = direct.ValueOf(in.TransformationErrorCount)
 	return out
 }
-func DeidentifyTemplate_FromProto(mapCtx *direct.MapContext, in *pb.DeidentifyTemplate) *krm.DeidentifyTemplate {
+func DeidentifyTemplate_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DeidentifyTemplate) *krmdlpv1alpha1.DeidentifyTemplate {
 	if in == nil {
 		return nil
 	}
-	out := &krm.DeidentifyTemplate{}
+	out := &krmdlpv1alpha1.DeidentifyTemplate{}
 	// MISSING: Name
 	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
 	out.Description = direct.LazyPtr(in.GetDescription())
 	// MISSING: CreateTime
 	// MISSING: UpdateTime
-	out.DeidentifyConfig = DeidentifyConfig_FromProto(mapCtx, in.GetDeidentifyConfig())
+	out.DeidentifyConfig = DeidentifyConfig_v1alpha1_FromProto(mapCtx, in.GetDeidentifyConfig())
 	return out
 }
-func DeidentifyTemplate_ToProto(mapCtx *direct.MapContext, in *krm.DeidentifyTemplate) *pb.DeidentifyTemplate {
+func DeidentifyTemplate_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.DeidentifyTemplate) *pb.DeidentifyTemplate {
 	if in == nil {
 		return nil
 	}
@@ -2425,14 +2474,14 @@ func DeidentifyTemplate_ToProto(mapCtx *direct.MapContext, in *krm.DeidentifyTem
 	out.Description = direct.ValueOf(in.Description)
 	// MISSING: CreateTime
 	// MISSING: UpdateTime
-	out.DeidentifyConfig = DeidentifyConfig_ToProto(mapCtx, in.DeidentifyConfig)
+	out.DeidentifyConfig = DeidentifyConfig_v1alpha1_ToProto(mapCtx, in.DeidentifyConfig)
 	return out
 }
-func DeidentifyTemplateObservedState_FromProto(mapCtx *direct.MapContext, in *pb.DeidentifyTemplate) *krm.DeidentifyTemplateObservedState {
+func DeidentifyTemplateObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DeidentifyTemplate) *krmdlpv1alpha1.DeidentifyTemplateObservedState {
 	if in == nil {
 		return nil
 	}
-	out := &krm.DeidentifyTemplateObservedState{}
+	out := &krmdlpv1alpha1.DeidentifyTemplateObservedState{}
 	out.Name = direct.LazyPtr(in.GetName())
 	// MISSING: DisplayName
 	// MISSING: Description
@@ -2441,7 +2490,7 @@ func DeidentifyTemplateObservedState_FromProto(mapCtx *direct.MapContext, in *pb
 	// MISSING: DeidentifyConfig
 	return out
 }
-func DeidentifyTemplateObservedState_ToProto(mapCtx *direct.MapContext, in *krm.DeidentifyTemplateObservedState) *pb.DeidentifyTemplate {
+func DeidentifyTemplateObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.DeidentifyTemplateObservedState) *pb.DeidentifyTemplate {
 	if in == nil {
 		return nil
 	}
@@ -2454,44 +2503,44 @@ func DeidentifyTemplateObservedState_ToProto(mapCtx *direct.MapContext, in *krm.
 	// MISSING: DeidentifyConfig
 	return out
 }
-func Disabled_FromProto(mapCtx *direct.MapContext, in *pb.Disabled) *krm.Disabled {
+func Disabled_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Disabled) *krmdlpv1alpha1.Disabled {
 	if in == nil {
 		return nil
 	}
-	out := &krm.Disabled{}
+	out := &krmdlpv1alpha1.Disabled{}
 	return out
 }
-func Disabled_ToProto(mapCtx *direct.MapContext, in *krm.Disabled) *pb.Disabled {
+func Disabled_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.Disabled) *pb.Disabled {
 	if in == nil {
 		return nil
 	}
 	out := &pb.Disabled{}
 	return out
 }
-func DiscoveryBigQueryConditions_FromProto(mapCtx *direct.MapContext, in *pb.DiscoveryBigQueryConditions) *krm.DiscoveryBigQueryConditions {
+func DiscoveryBigQueryConditions_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DiscoveryBigQueryConditions) *krmdlpv1alpha1.DiscoveryBigQueryConditions {
 	if in == nil {
 		return nil
 	}
-	out := &krm.DiscoveryBigQueryConditions{}
+	out := &krmdlpv1alpha1.DiscoveryBigQueryConditions{}
 	out.CreatedAfter = direct.StringTimestamp_FromProto(mapCtx, in.GetCreatedAfter())
-	out.Types = BigQueryTableTypes_FromProto(mapCtx, in.GetTypes())
+	out.Types = BigQueryTableTypes_v1alpha1_FromProto(mapCtx, in.GetTypes())
 	out.TypeCollection = direct.Enum_FromProto(mapCtx, in.GetTypeCollection())
-	out.OrConditions = DiscoveryBigQueryConditions_OrConditions_FromProto(mapCtx, in.GetOrConditions())
+	out.OrConditions = DiscoveryBigQueryConditions_OrConditions_v1alpha1_FromProto(mapCtx, in.GetOrConditions())
 	return out
 }
-func DiscoveryBigQueryConditions_ToProto(mapCtx *direct.MapContext, in *krm.DiscoveryBigQueryConditions) *pb.DiscoveryBigQueryConditions {
+func DiscoveryBigQueryConditions_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.DiscoveryBigQueryConditions) *pb.DiscoveryBigQueryConditions {
 	if in == nil {
 		return nil
 	}
 	out := &pb.DiscoveryBigQueryConditions{}
 	out.CreatedAfter = direct.StringTimestamp_ToProto(mapCtx, in.CreatedAfter)
-	if oneof := BigQueryTableTypes_ToProto(mapCtx, in.Types); oneof != nil {
+	if oneof := BigQueryTableTypes_v1alpha1_ToProto(mapCtx, in.Types); oneof != nil {
 		out.IncludedTypes = &pb.DiscoveryBigQueryConditions_Types{Types: oneof}
 	}
 	if oneof := DiscoveryBigQueryConditions_TypeCollection_ToProto(mapCtx, in.TypeCollection); oneof != nil {
 		out.IncludedTypes = oneof
 	}
-	out.OrConditions = DiscoveryBigQueryConditions_OrConditions_ToProto(mapCtx, in.OrConditions)
+	out.OrConditions = DiscoveryBigQueryConditions_OrConditions_v1alpha1_ToProto(mapCtx, in.OrConditions)
 	return out
 }
 func DiscoveryBigQueryConditions_TypeCollection_ToProto(mapCtx *direct.MapContext, in *string) *pb.DiscoveryBigQueryConditions_TypeCollection {
@@ -2500,16 +2549,16 @@ func DiscoveryBigQueryConditions_TypeCollection_ToProto(mapCtx *direct.MapContex
 	}
 	return &pb.DiscoveryBigQueryConditions_TypeCollection{TypeCollection: direct.Enum_ToProto[pb.BigQueryTableTypeCollection](mapCtx, in)}
 }
-func DiscoveryBigQueryConditions_OrConditions_FromProto(mapCtx *direct.MapContext, in *pb.DiscoveryBigQueryConditions_OrConditions) *krm.DiscoveryBigQueryConditions_OrConditions {
+func DiscoveryBigQueryConditions_OrConditions_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DiscoveryBigQueryConditions_OrConditions) *krmdlpv1alpha1.DiscoveryBigQueryConditions_OrConditions {
 	if in == nil {
 		return nil
 	}
-	out := &krm.DiscoveryBigQueryConditions_OrConditions{}
+	out := &krmdlpv1alpha1.DiscoveryBigQueryConditions_OrConditions{}
 	out.MinRowCount = direct.LazyPtr(in.GetMinRowCount())
 	out.MinAge = direct.StringDuration_FromProto(mapCtx, in.GetMinAge())
 	return out
 }
-func DiscoveryBigQueryConditions_OrConditions_ToProto(mapCtx *direct.MapContext, in *krm.DiscoveryBigQueryConditions_OrConditions) *pb.DiscoveryBigQueryConditions_OrConditions {
+func DiscoveryBigQueryConditions_OrConditions_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.DiscoveryBigQueryConditions_OrConditions) *pb.DiscoveryBigQueryConditions_OrConditions {
 	if in == nil {
 		return nil
 	}
@@ -2518,56 +2567,56 @@ func DiscoveryBigQueryConditions_OrConditions_ToProto(mapCtx *direct.MapContext,
 	out.MinAge = direct.StringDuration_ToProto(mapCtx, in.MinAge)
 	return out
 }
-func DiscoveryBigQueryFilter_FromProto(mapCtx *direct.MapContext, in *pb.DiscoveryBigQueryFilter) *krm.DiscoveryBigQueryFilter {
+func DiscoveryBigQueryFilter_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DiscoveryBigQueryFilter) *krmdlpv1alpha1.DiscoveryBigQueryFilter {
 	if in == nil {
 		return nil
 	}
-	out := &krm.DiscoveryBigQueryFilter{}
-	out.Tables = BigQueryTableCollection_FromProto(mapCtx, in.GetTables())
-	out.OtherTables = DiscoveryBigQueryFilter_AllOtherBigQueryTables_FromProto(mapCtx, in.GetOtherTables())
-	out.TableReference = TableReference_FromProto(mapCtx, in.GetTableReference())
+	out := &krmdlpv1alpha1.DiscoveryBigQueryFilter{}
+	out.Tables = BigQueryTableCollection_v1alpha1_FromProto(mapCtx, in.GetTables())
+	out.OtherTables = DiscoveryBigQueryFilter_AllOtherBigQueryTables_v1alpha1_FromProto(mapCtx, in.GetOtherTables())
+	out.TableReference = TableReference_v1alpha1_FromProto(mapCtx, in.GetTableReference())
 	return out
 }
-func DiscoveryBigQueryFilter_ToProto(mapCtx *direct.MapContext, in *krm.DiscoveryBigQueryFilter) *pb.DiscoveryBigQueryFilter {
+func DiscoveryBigQueryFilter_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.DiscoveryBigQueryFilter) *pb.DiscoveryBigQueryFilter {
 	if in == nil {
 		return nil
 	}
 	out := &pb.DiscoveryBigQueryFilter{}
-	if oneof := BigQueryTableCollection_ToProto(mapCtx, in.Tables); oneof != nil {
+	if oneof := BigQueryTableCollection_v1alpha1_ToProto(mapCtx, in.Tables); oneof != nil {
 		out.Filter = &pb.DiscoveryBigQueryFilter_Tables{Tables: oneof}
 	}
-	if oneof := DiscoveryBigQueryFilter_AllOtherBigQueryTables_ToProto(mapCtx, in.OtherTables); oneof != nil {
+	if oneof := DiscoveryBigQueryFilter_AllOtherBigQueryTables_v1alpha1_ToProto(mapCtx, in.OtherTables); oneof != nil {
 		out.Filter = &pb.DiscoveryBigQueryFilter_OtherTables{OtherTables: oneof}
 	}
-	if oneof := TableReference_ToProto(mapCtx, in.TableReference); oneof != nil {
+	if oneof := TableReference_v1alpha1_ToProto(mapCtx, in.TableReference); oneof != nil {
 		out.Filter = &pb.DiscoveryBigQueryFilter_TableReference{TableReference: oneof}
 	}
 	return out
 }
-func DiscoveryBigQueryFilter_AllOtherBigQueryTables_FromProto(mapCtx *direct.MapContext, in *pb.DiscoveryBigQueryFilter_AllOtherBigQueryTables) *krm.DiscoveryBigQueryFilter_AllOtherBigQueryTables {
+func DiscoveryBigQueryFilter_AllOtherBigQueryTables_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DiscoveryBigQueryFilter_AllOtherBigQueryTables) *krmdlpv1alpha1.DiscoveryBigQueryFilter_AllOtherBigQueryTables {
 	if in == nil {
 		return nil
 	}
-	out := &krm.DiscoveryBigQueryFilter_AllOtherBigQueryTables{}
+	out := &krmdlpv1alpha1.DiscoveryBigQueryFilter_AllOtherBigQueryTables{}
 	return out
 }
-func DiscoveryBigQueryFilter_AllOtherBigQueryTables_ToProto(mapCtx *direct.MapContext, in *krm.DiscoveryBigQueryFilter_AllOtherBigQueryTables) *pb.DiscoveryBigQueryFilter_AllOtherBigQueryTables {
+func DiscoveryBigQueryFilter_AllOtherBigQueryTables_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.DiscoveryBigQueryFilter_AllOtherBigQueryTables) *pb.DiscoveryBigQueryFilter_AllOtherBigQueryTables {
 	if in == nil {
 		return nil
 	}
 	out := &pb.DiscoveryBigQueryFilter_AllOtherBigQueryTables{}
 	return out
 }
-func DiscoveryCloudSQLConditions_FromProto(mapCtx *direct.MapContext, in *pb.DiscoveryCloudSqlConditions) *krm.DiscoveryCloudSQLConditions {
+func DiscoveryCloudSQLConditions_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DiscoveryCloudSqlConditions) *krmdlpv1alpha1.DiscoveryCloudSQLConditions {
 	if in == nil {
 		return nil
 	}
-	out := &krm.DiscoveryCloudSQLConditions{}
+	out := &krmdlpv1alpha1.DiscoveryCloudSQLConditions{}
 	out.DatabaseEngines = direct.EnumSlice_FromProto(mapCtx, in.DatabaseEngines)
 	out.Types = direct.EnumSlice_FromProto(mapCtx, in.Types)
 	return out
 }
-func DiscoveryCloudSQLConditions_ToProto(mapCtx *direct.MapContext, in *krm.DiscoveryCloudSQLConditions) *pb.DiscoveryCloudSqlConditions {
+func DiscoveryCloudSQLConditions_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.DiscoveryCloudSQLConditions) *pb.DiscoveryCloudSqlConditions {
 	if in == nil {
 		return nil
 	}
@@ -2576,62 +2625,62 @@ func DiscoveryCloudSQLConditions_ToProto(mapCtx *direct.MapContext, in *krm.Disc
 	out.Types = direct.EnumSlice_ToProto[pb.DiscoveryCloudSqlConditions_DatabaseResourceType](mapCtx, in.Types)
 	return out
 }
-func DiscoveryCloudSQLFilter_FromProto(mapCtx *direct.MapContext, in *pb.DiscoveryCloudSqlFilter) *krm.DiscoveryCloudSQLFilter {
+func DiscoveryCloudSQLFilter_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DiscoveryCloudSqlFilter) *krmdlpv1alpha1.DiscoveryCloudSQLFilter {
 	if in == nil {
 		return nil
 	}
-	out := &krm.DiscoveryCloudSQLFilter{}
-	out.Collection = DatabaseResourceCollection_FromProto(mapCtx, in.GetCollection())
-	out.Others = AllOtherDatabaseResources_FromProto(mapCtx, in.GetOthers())
-	out.DatabaseResourceReference = DatabaseResourceReference_FromProto(mapCtx, in.GetDatabaseResourceReference())
+	out := &krmdlpv1alpha1.DiscoveryCloudSQLFilter{}
+	out.Collection = DatabaseResourceCollection_v1alpha1_FromProto(mapCtx, in.GetCollection())
+	out.Others = AllOtherDatabaseResources_v1alpha1_FromProto(mapCtx, in.GetOthers())
+	out.DatabaseResourceReference = DatabaseResourceReference_v1alpha1_FromProto(mapCtx, in.GetDatabaseResourceReference())
 	return out
 }
-func DiscoveryCloudSQLFilter_ToProto(mapCtx *direct.MapContext, in *krm.DiscoveryCloudSQLFilter) *pb.DiscoveryCloudSqlFilter {
+func DiscoveryCloudSQLFilter_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.DiscoveryCloudSQLFilter) *pb.DiscoveryCloudSqlFilter {
 	if in == nil {
 		return nil
 	}
 	out := &pb.DiscoveryCloudSqlFilter{}
-	if oneof := DatabaseResourceCollection_ToProto(mapCtx, in.Collection); oneof != nil {
+	if oneof := DatabaseResourceCollection_v1alpha1_ToProto(mapCtx, in.Collection); oneof != nil {
 		out.Filter = &pb.DiscoveryCloudSqlFilter_Collection{Collection: oneof}
 	}
-	if oneof := AllOtherDatabaseResources_ToProto(mapCtx, in.Others); oneof != nil {
+	if oneof := AllOtherDatabaseResources_v1alpha1_ToProto(mapCtx, in.Others); oneof != nil {
 		out.Filter = &pb.DiscoveryCloudSqlFilter_Others{Others: oneof}
 	}
-	if oneof := DatabaseResourceReference_ToProto(mapCtx, in.DatabaseResourceReference); oneof != nil {
+	if oneof := DatabaseResourceReference_v1alpha1_ToProto(mapCtx, in.DatabaseResourceReference); oneof != nil {
 		out.Filter = &pb.DiscoveryCloudSqlFilter_DatabaseResourceReference{DatabaseResourceReference: oneof}
 	}
 	return out
 }
-func DiscoveryCloudSQLGenerationCadence_FromProto(mapCtx *direct.MapContext, in *pb.DiscoveryCloudSqlGenerationCadence) *krm.DiscoveryCloudSQLGenerationCadence {
+func DiscoveryCloudSQLGenerationCadence_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DiscoveryCloudSqlGenerationCadence) *krmdlpv1alpha1.DiscoveryCloudSQLGenerationCadence {
 	if in == nil {
 		return nil
 	}
-	out := &krm.DiscoveryCloudSQLGenerationCadence{}
-	out.SchemaModifiedCadence = DiscoveryCloudSQLGenerationCadence_SchemaModifiedCadence_FromProto(mapCtx, in.GetSchemaModifiedCadence())
+	out := &krmdlpv1alpha1.DiscoveryCloudSQLGenerationCadence{}
+	out.SchemaModifiedCadence = DiscoveryCloudSQLGenerationCadence_SchemaModifiedCadence_v1alpha1_FromProto(mapCtx, in.GetSchemaModifiedCadence())
 	out.RefreshFrequency = direct.Enum_FromProto(mapCtx, in.GetRefreshFrequency())
-	out.InspectTemplateModifiedCadence = DiscoveryInspectTemplateModifiedCadence_FromProto(mapCtx, in.GetInspectTemplateModifiedCadence())
+	out.InspectTemplateModifiedCadence = DiscoveryInspectTemplateModifiedCadence_v1alpha1_FromProto(mapCtx, in.GetInspectTemplateModifiedCadence())
 	return out
 }
-func DiscoveryCloudSQLGenerationCadence_ToProto(mapCtx *direct.MapContext, in *krm.DiscoveryCloudSQLGenerationCadence) *pb.DiscoveryCloudSqlGenerationCadence {
+func DiscoveryCloudSQLGenerationCadence_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.DiscoveryCloudSQLGenerationCadence) *pb.DiscoveryCloudSqlGenerationCadence {
 	if in == nil {
 		return nil
 	}
 	out := &pb.DiscoveryCloudSqlGenerationCadence{}
-	out.SchemaModifiedCadence = DiscoveryCloudSQLGenerationCadence_SchemaModifiedCadence_ToProto(mapCtx, in.SchemaModifiedCadence)
+	out.SchemaModifiedCadence = DiscoveryCloudSQLGenerationCadence_SchemaModifiedCadence_v1alpha1_ToProto(mapCtx, in.SchemaModifiedCadence)
 	out.RefreshFrequency = direct.Enum_ToProto[pb.DataProfileUpdateFrequency](mapCtx, in.RefreshFrequency)
-	out.InspectTemplateModifiedCadence = DiscoveryInspectTemplateModifiedCadence_ToProto(mapCtx, in.InspectTemplateModifiedCadence)
+	out.InspectTemplateModifiedCadence = DiscoveryInspectTemplateModifiedCadence_v1alpha1_ToProto(mapCtx, in.InspectTemplateModifiedCadence)
 	return out
 }
-func DiscoveryCloudSQLGenerationCadence_SchemaModifiedCadence_FromProto(mapCtx *direct.MapContext, in *pb.DiscoveryCloudSqlGenerationCadence_SchemaModifiedCadence) *krm.DiscoveryCloudSQLGenerationCadence_SchemaModifiedCadence {
+func DiscoveryCloudSQLGenerationCadence_SchemaModifiedCadence_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DiscoveryCloudSqlGenerationCadence_SchemaModifiedCadence) *krmdlpv1alpha1.DiscoveryCloudSQLGenerationCadence_SchemaModifiedCadence {
 	if in == nil {
 		return nil
 	}
-	out := &krm.DiscoveryCloudSQLGenerationCadence_SchemaModifiedCadence{}
+	out := &krmdlpv1alpha1.DiscoveryCloudSQLGenerationCadence_SchemaModifiedCadence{}
 	out.Types = direct.EnumSlice_FromProto(mapCtx, in.Types)
 	out.Frequency = direct.Enum_FromProto(mapCtx, in.GetFrequency())
 	return out
 }
-func DiscoveryCloudSQLGenerationCadence_SchemaModifiedCadence_ToProto(mapCtx *direct.MapContext, in *krm.DiscoveryCloudSQLGenerationCadence_SchemaModifiedCadence) *pb.DiscoveryCloudSqlGenerationCadence_SchemaModifiedCadence {
+func DiscoveryCloudSQLGenerationCadence_SchemaModifiedCadence_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.DiscoveryCloudSQLGenerationCadence_SchemaModifiedCadence) *pb.DiscoveryCloudSqlGenerationCadence_SchemaModifiedCadence {
 	if in == nil {
 		return nil
 	}
@@ -2640,16 +2689,16 @@ func DiscoveryCloudSQLGenerationCadence_SchemaModifiedCadence_ToProto(mapCtx *di
 	out.Frequency = direct.Enum_ToProto[pb.DataProfileUpdateFrequency](mapCtx, in.Frequency)
 	return out
 }
-func DiscoveryCloudStorageConditions_FromProto(mapCtx *direct.MapContext, in *pb.DiscoveryCloudStorageConditions) *krm.DiscoveryCloudStorageConditions {
+func DiscoveryCloudStorageConditions_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DiscoveryCloudStorageConditions) *krmdlpv1alpha1.DiscoveryCloudStorageConditions {
 	if in == nil {
 		return nil
 	}
-	out := &krm.DiscoveryCloudStorageConditions{}
+	out := &krmdlpv1alpha1.DiscoveryCloudStorageConditions{}
 	out.IncludedObjectAttributes = direct.EnumSlice_FromProto(mapCtx, in.IncludedObjectAttributes)
 	out.IncludedBucketAttributes = direct.EnumSlice_FromProto(mapCtx, in.IncludedBucketAttributes)
 	return out
 }
-func DiscoveryCloudStorageConditions_ToProto(mapCtx *direct.MapContext, in *krm.DiscoveryCloudStorageConditions) *pb.DiscoveryCloudStorageConditions {
+func DiscoveryCloudStorageConditions_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.DiscoveryCloudStorageConditions) *pb.DiscoveryCloudStorageConditions {
 	if in == nil {
 		return nil
 	}
@@ -2658,129 +2707,129 @@ func DiscoveryCloudStorageConditions_ToProto(mapCtx *direct.MapContext, in *krm.
 	out.IncludedBucketAttributes = direct.EnumSlice_ToProto[pb.DiscoveryCloudStorageConditions_CloudStorageBucketAttribute](mapCtx, in.IncludedBucketAttributes)
 	return out
 }
-func DiscoveryCloudStorageFilter_FromProto(mapCtx *direct.MapContext, in *pb.DiscoveryCloudStorageFilter) *krm.DiscoveryCloudStorageFilter {
+func DiscoveryCloudStorageFilter_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DiscoveryCloudStorageFilter) *krmdlpv1alpha1.DiscoveryCloudStorageFilter {
 	if in == nil {
 		return nil
 	}
-	out := &krm.DiscoveryCloudStorageFilter{}
-	out.Collection = FileStoreCollection_FromProto(mapCtx, in.GetCollection())
-	out.CloudStorageResourceReference = CloudStorageResourceReference_FromProto(mapCtx, in.GetCloudStorageResourceReference())
-	out.Others = AllOtherResources_FromProto(mapCtx, in.GetOthers())
+	out := &krmdlpv1alpha1.DiscoveryCloudStorageFilter{}
+	out.Collection = FileStoreCollection_v1alpha1_FromProto(mapCtx, in.GetCollection())
+	out.CloudStorageResourceReference = CloudStorageResourceReference_v1alpha1_FromProto(mapCtx, in.GetCloudStorageResourceReference())
+	out.Others = AllOtherResources_v1alpha1_FromProto(mapCtx, in.GetOthers())
 	return out
 }
-func DiscoveryCloudStorageFilter_ToProto(mapCtx *direct.MapContext, in *krm.DiscoveryCloudStorageFilter) *pb.DiscoveryCloudStorageFilter {
+func DiscoveryCloudStorageFilter_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.DiscoveryCloudStorageFilter) *pb.DiscoveryCloudStorageFilter {
 	if in == nil {
 		return nil
 	}
 	out := &pb.DiscoveryCloudStorageFilter{}
-	if oneof := FileStoreCollection_ToProto(mapCtx, in.Collection); oneof != nil {
+	if oneof := FileStoreCollection_v1alpha1_ToProto(mapCtx, in.Collection); oneof != nil {
 		out.Filter = &pb.DiscoveryCloudStorageFilter_Collection{Collection: oneof}
 	}
-	if oneof := CloudStorageResourceReference_ToProto(mapCtx, in.CloudStorageResourceReference); oneof != nil {
+	if oneof := CloudStorageResourceReference_v1alpha1_ToProto(mapCtx, in.CloudStorageResourceReference); oneof != nil {
 		out.Filter = &pb.DiscoveryCloudStorageFilter_CloudStorageResourceReference{CloudStorageResourceReference: oneof}
 	}
-	if oneof := AllOtherResources_ToProto(mapCtx, in.Others); oneof != nil {
+	if oneof := AllOtherResources_v1alpha1_ToProto(mapCtx, in.Others); oneof != nil {
 		out.Filter = &pb.DiscoveryCloudStorageFilter_Others{Others: oneof}
 	}
 	return out
 }
-func DiscoveryCloudStorageGenerationCadence_FromProto(mapCtx *direct.MapContext, in *pb.DiscoveryCloudStorageGenerationCadence) *krm.DiscoveryCloudStorageGenerationCadence {
+func DiscoveryCloudStorageGenerationCadence_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DiscoveryCloudStorageGenerationCadence) *krmdlpv1alpha1.DiscoveryCloudStorageGenerationCadence {
 	if in == nil {
 		return nil
 	}
-	out := &krm.DiscoveryCloudStorageGenerationCadence{}
+	out := &krmdlpv1alpha1.DiscoveryCloudStorageGenerationCadence{}
 	out.RefreshFrequency = direct.Enum_FromProto(mapCtx, in.GetRefreshFrequency())
-	out.InspectTemplateModifiedCadence = DiscoveryInspectTemplateModifiedCadence_FromProto(mapCtx, in.GetInspectTemplateModifiedCadence())
+	out.InspectTemplateModifiedCadence = DiscoveryInspectTemplateModifiedCadence_v1alpha1_FromProto(mapCtx, in.GetInspectTemplateModifiedCadence())
 	return out
 }
-func DiscoveryCloudStorageGenerationCadence_ToProto(mapCtx *direct.MapContext, in *krm.DiscoveryCloudStorageGenerationCadence) *pb.DiscoveryCloudStorageGenerationCadence {
+func DiscoveryCloudStorageGenerationCadence_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.DiscoveryCloudStorageGenerationCadence) *pb.DiscoveryCloudStorageGenerationCadence {
 	if in == nil {
 		return nil
 	}
 	out := &pb.DiscoveryCloudStorageGenerationCadence{}
 	out.RefreshFrequency = direct.Enum_ToProto[pb.DataProfileUpdateFrequency](mapCtx, in.RefreshFrequency)
-	out.InspectTemplateModifiedCadence = DiscoveryInspectTemplateModifiedCadence_ToProto(mapCtx, in.InspectTemplateModifiedCadence)
+	out.InspectTemplateModifiedCadence = DiscoveryInspectTemplateModifiedCadence_v1alpha1_ToProto(mapCtx, in.InspectTemplateModifiedCadence)
 	return out
 }
 
-/* found existing non-generated mapping function "DiscoveryConfig_OrgConfig_FromProto", skipping
-func DiscoveryConfig_OrgConfig_FromProto(mapCtx *direct.MapContext, in *pb.DiscoveryConfig_OrgConfig) *krm.DiscoveryConfig_OrgConfig {
+/* found existing non-generated mapping function "DiscoveryConfig_OrgConfig_v1alpha1_FromProto", skipping
+func DiscoveryConfig_OrgConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DiscoveryConfig_OrgConfig) *krmdlpv1alpha1.DiscoveryConfig_OrgConfig {
 	if in == nil {
 		return nil
 	}
-	out := &krm.DiscoveryConfig_OrgConfig{}
-	out.Location = DiscoveryStartingLocation_FromProto(mapCtx, in.GetLocation())
+	out := &krmdlpv1alpha1.DiscoveryConfig_OrgConfig{}
+	out.Location = DiscoveryStartingLocation_v1alpha1_FromProto(mapCtx, in.GetLocation())
 	// MISSING: ProjectID
 	return out
 }
 */
 
 /*
-found existing non-generated mapping function "DiscoveryConfig_OrgConfig_ToProto", skipping
+found existing non-generated mapping function "DiscoveryConfig_OrgConfig_v1alpha1_ToProto", skipping
 
-	func DiscoveryConfig_OrgConfig_ToProto(mapCtx *direct.MapContext, in *krm.DiscoveryConfig_OrgConfig) *pb.DiscoveryConfig_OrgConfig {
+	func DiscoveryConfig_OrgConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.DiscoveryConfig_OrgConfig) *pb.DiscoveryConfig_OrgConfig {
 		if in == nil {
 			return nil
 		}
 		out := &pb.DiscoveryConfig_OrgConfig{}
-		out.Location = DiscoveryStartingLocation_ToProto(mapCtx, in.Location)
+		out.Location = DiscoveryStartingLocation_v1alpha1_ToProto(mapCtx, in.Location)
 		// MISSING: ProjectID
 		return out
 	}
 */
-func DiscoveryFileStoreConditions_FromProto(mapCtx *direct.MapContext, in *pb.DiscoveryFileStoreConditions) *krm.DiscoveryFileStoreConditions {
+func DiscoveryFileStoreConditions_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DiscoveryFileStoreConditions) *krmdlpv1alpha1.DiscoveryFileStoreConditions {
 	if in == nil {
 		return nil
 	}
-	out := &krm.DiscoveryFileStoreConditions{}
+	out := &krmdlpv1alpha1.DiscoveryFileStoreConditions{}
 	out.CreatedAfter = direct.StringTimestamp_FromProto(mapCtx, in.GetCreatedAfter())
 	out.MinAge = direct.StringDuration_FromProto(mapCtx, in.GetMinAge())
-	out.CloudStorageConditions = DiscoveryCloudStorageConditions_FromProto(mapCtx, in.GetCloudStorageConditions())
+	out.CloudStorageConditions = DiscoveryCloudStorageConditions_v1alpha1_FromProto(mapCtx, in.GetCloudStorageConditions())
 	return out
 }
-func DiscoveryFileStoreConditions_ToProto(mapCtx *direct.MapContext, in *krm.DiscoveryFileStoreConditions) *pb.DiscoveryFileStoreConditions {
+func DiscoveryFileStoreConditions_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.DiscoveryFileStoreConditions) *pb.DiscoveryFileStoreConditions {
 	if in == nil {
 		return nil
 	}
 	out := &pb.DiscoveryFileStoreConditions{}
 	out.CreatedAfter = direct.StringTimestamp_ToProto(mapCtx, in.CreatedAfter)
 	out.MinAge = direct.StringDuration_ToProto(mapCtx, in.MinAge)
-	if oneof := DiscoveryCloudStorageConditions_ToProto(mapCtx, in.CloudStorageConditions); oneof != nil {
+	if oneof := DiscoveryCloudStorageConditions_v1alpha1_ToProto(mapCtx, in.CloudStorageConditions); oneof != nil {
 		out.Conditions = &pb.DiscoveryFileStoreConditions_CloudStorageConditions{CloudStorageConditions: oneof}
 	}
 	return out
 }
-func DiscoveryGenerationCadence_FromProto(mapCtx *direct.MapContext, in *pb.DiscoveryGenerationCadence) *krm.DiscoveryGenerationCadence {
+func DiscoveryGenerationCadence_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DiscoveryGenerationCadence) *krmdlpv1alpha1.DiscoveryGenerationCadence {
 	if in == nil {
 		return nil
 	}
-	out := &krm.DiscoveryGenerationCadence{}
-	out.SchemaModifiedCadence = DiscoverySchemaModifiedCadence_FromProto(mapCtx, in.GetSchemaModifiedCadence())
-	out.TableModifiedCadence = DiscoveryTableModifiedCadence_FromProto(mapCtx, in.GetTableModifiedCadence())
-	out.InspectTemplateModifiedCadence = DiscoveryInspectTemplateModifiedCadence_FromProto(mapCtx, in.GetInspectTemplateModifiedCadence())
+	out := &krmdlpv1alpha1.DiscoveryGenerationCadence{}
+	out.SchemaModifiedCadence = DiscoverySchemaModifiedCadence_v1alpha1_FromProto(mapCtx, in.GetSchemaModifiedCadence())
+	out.TableModifiedCadence = DiscoveryTableModifiedCadence_v1alpha1_FromProto(mapCtx, in.GetTableModifiedCadence())
+	out.InspectTemplateModifiedCadence = DiscoveryInspectTemplateModifiedCadence_v1alpha1_FromProto(mapCtx, in.GetInspectTemplateModifiedCadence())
 	out.RefreshFrequency = direct.Enum_FromProto(mapCtx, in.GetRefreshFrequency())
 	return out
 }
-func DiscoveryGenerationCadence_ToProto(mapCtx *direct.MapContext, in *krm.DiscoveryGenerationCadence) *pb.DiscoveryGenerationCadence {
+func DiscoveryGenerationCadence_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.DiscoveryGenerationCadence) *pb.DiscoveryGenerationCadence {
 	if in == nil {
 		return nil
 	}
 	out := &pb.DiscoveryGenerationCadence{}
-	out.SchemaModifiedCadence = DiscoverySchemaModifiedCadence_ToProto(mapCtx, in.SchemaModifiedCadence)
-	out.TableModifiedCadence = DiscoveryTableModifiedCadence_ToProto(mapCtx, in.TableModifiedCadence)
-	out.InspectTemplateModifiedCadence = DiscoveryInspectTemplateModifiedCadence_ToProto(mapCtx, in.InspectTemplateModifiedCadence)
+	out.SchemaModifiedCadence = DiscoverySchemaModifiedCadence_v1alpha1_ToProto(mapCtx, in.SchemaModifiedCadence)
+	out.TableModifiedCadence = DiscoveryTableModifiedCadence_v1alpha1_ToProto(mapCtx, in.TableModifiedCadence)
+	out.InspectTemplateModifiedCadence = DiscoveryInspectTemplateModifiedCadence_v1alpha1_ToProto(mapCtx, in.InspectTemplateModifiedCadence)
 	out.RefreshFrequency = direct.Enum_ToProto[pb.DataProfileUpdateFrequency](mapCtx, in.RefreshFrequency)
 	return out
 }
-func DiscoveryInspectTemplateModifiedCadence_FromProto(mapCtx *direct.MapContext, in *pb.DiscoveryInspectTemplateModifiedCadence) *krm.DiscoveryInspectTemplateModifiedCadence {
+func DiscoveryInspectTemplateModifiedCadence_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DiscoveryInspectTemplateModifiedCadence) *krmdlpv1alpha1.DiscoveryInspectTemplateModifiedCadence {
 	if in == nil {
 		return nil
 	}
-	out := &krm.DiscoveryInspectTemplateModifiedCadence{}
+	out := &krmdlpv1alpha1.DiscoveryInspectTemplateModifiedCadence{}
 	out.Frequency = direct.Enum_FromProto(mapCtx, in.GetFrequency())
 	return out
 }
-func DiscoveryInspectTemplateModifiedCadence_ToProto(mapCtx *direct.MapContext, in *krm.DiscoveryInspectTemplateModifiedCadence) *pb.DiscoveryInspectTemplateModifiedCadence {
+func DiscoveryInspectTemplateModifiedCadence_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.DiscoveryInspectTemplateModifiedCadence) *pb.DiscoveryInspectTemplateModifiedCadence {
 	if in == nil {
 		return nil
 	}
@@ -2788,80 +2837,80 @@ func DiscoveryInspectTemplateModifiedCadence_ToProto(mapCtx *direct.MapContext, 
 	out.Frequency = direct.Enum_ToProto[pb.DataProfileUpdateFrequency](mapCtx, in.Frequency)
 	return out
 }
-func DiscoveryOtherCloudConditions_FromProto(mapCtx *direct.MapContext, in *pb.DiscoveryOtherCloudConditions) *krm.DiscoveryOtherCloudConditions {
+func DiscoveryOtherCloudConditions_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DiscoveryOtherCloudConditions) *krmdlpv1alpha1.DiscoveryOtherCloudConditions {
 	if in == nil {
 		return nil
 	}
-	out := &krm.DiscoveryOtherCloudConditions{}
+	out := &krmdlpv1alpha1.DiscoveryOtherCloudConditions{}
 	out.MinAge = direct.StringDuration_FromProto(mapCtx, in.GetMinAge())
-	out.AmazonS3BucketConditions = AmazonS3BucketConditions_FromProto(mapCtx, in.GetAmazonS3BucketConditions())
+	out.AmazonS3BucketConditions = AmazonS3BucketConditions_v1alpha1_FromProto(mapCtx, in.GetAmazonS3BucketConditions())
 	return out
 }
-func DiscoveryOtherCloudConditions_ToProto(mapCtx *direct.MapContext, in *krm.DiscoveryOtherCloudConditions) *pb.DiscoveryOtherCloudConditions {
+func DiscoveryOtherCloudConditions_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.DiscoveryOtherCloudConditions) *pb.DiscoveryOtherCloudConditions {
 	if in == nil {
 		return nil
 	}
 	out := &pb.DiscoveryOtherCloudConditions{}
 	out.MinAge = direct.StringDuration_ToProto(mapCtx, in.MinAge)
-	if oneof := AmazonS3BucketConditions_ToProto(mapCtx, in.AmazonS3BucketConditions); oneof != nil {
+	if oneof := AmazonS3BucketConditions_v1alpha1_ToProto(mapCtx, in.AmazonS3BucketConditions); oneof != nil {
 		out.Conditions = &pb.DiscoveryOtherCloudConditions_AmazonS3BucketConditions{AmazonS3BucketConditions: oneof}
 	}
 	return out
 }
-func DiscoveryOtherCloudFilter_FromProto(mapCtx *direct.MapContext, in *pb.DiscoveryOtherCloudFilter) *krm.DiscoveryOtherCloudFilter {
+func DiscoveryOtherCloudFilter_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DiscoveryOtherCloudFilter) *krmdlpv1alpha1.DiscoveryOtherCloudFilter {
 	if in == nil {
 		return nil
 	}
-	out := &krm.DiscoveryOtherCloudFilter{}
-	out.Collection = OtherCloudResourceCollection_FromProto(mapCtx, in.GetCollection())
-	out.SingleResource = OtherCloudSingleResourceReference_FromProto(mapCtx, in.GetSingleResource())
-	out.Others = AllOtherResources_FromProto(mapCtx, in.GetOthers())
+	out := &krmdlpv1alpha1.DiscoveryOtherCloudFilter{}
+	out.Collection = OtherCloudResourceCollection_v1alpha1_FromProto(mapCtx, in.GetCollection())
+	out.SingleResource = OtherCloudSingleResourceReference_v1alpha1_FromProto(mapCtx, in.GetSingleResource())
+	out.Others = AllOtherResources_v1alpha1_FromProto(mapCtx, in.GetOthers())
 	return out
 }
-func DiscoveryOtherCloudFilter_ToProto(mapCtx *direct.MapContext, in *krm.DiscoveryOtherCloudFilter) *pb.DiscoveryOtherCloudFilter {
+func DiscoveryOtherCloudFilter_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.DiscoveryOtherCloudFilter) *pb.DiscoveryOtherCloudFilter {
 	if in == nil {
 		return nil
 	}
 	out := &pb.DiscoveryOtherCloudFilter{}
-	if oneof := OtherCloudResourceCollection_ToProto(mapCtx, in.Collection); oneof != nil {
+	if oneof := OtherCloudResourceCollection_v1alpha1_ToProto(mapCtx, in.Collection); oneof != nil {
 		out.Filter = &pb.DiscoveryOtherCloudFilter_Collection{Collection: oneof}
 	}
-	if oneof := OtherCloudSingleResourceReference_ToProto(mapCtx, in.SingleResource); oneof != nil {
+	if oneof := OtherCloudSingleResourceReference_v1alpha1_ToProto(mapCtx, in.SingleResource); oneof != nil {
 		out.Filter = &pb.DiscoveryOtherCloudFilter_SingleResource{SingleResource: oneof}
 	}
-	if oneof := AllOtherResources_ToProto(mapCtx, in.Others); oneof != nil {
+	if oneof := AllOtherResources_v1alpha1_ToProto(mapCtx, in.Others); oneof != nil {
 		out.Filter = &pb.DiscoveryOtherCloudFilter_Others{Others: oneof}
 	}
 	return out
 }
-func DiscoveryOtherCloudGenerationCadence_FromProto(mapCtx *direct.MapContext, in *pb.DiscoveryOtherCloudGenerationCadence) *krm.DiscoveryOtherCloudGenerationCadence {
+func DiscoveryOtherCloudGenerationCadence_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DiscoveryOtherCloudGenerationCadence) *krmdlpv1alpha1.DiscoveryOtherCloudGenerationCadence {
 	if in == nil {
 		return nil
 	}
-	out := &krm.DiscoveryOtherCloudGenerationCadence{}
+	out := &krmdlpv1alpha1.DiscoveryOtherCloudGenerationCadence{}
 	out.RefreshFrequency = direct.Enum_FromProto(mapCtx, in.GetRefreshFrequency())
-	out.InspectTemplateModifiedCadence = DiscoveryInspectTemplateModifiedCadence_FromProto(mapCtx, in.GetInspectTemplateModifiedCadence())
+	out.InspectTemplateModifiedCadence = DiscoveryInspectTemplateModifiedCadence_v1alpha1_FromProto(mapCtx, in.GetInspectTemplateModifiedCadence())
 	return out
 }
-func DiscoveryOtherCloudGenerationCadence_ToProto(mapCtx *direct.MapContext, in *krm.DiscoveryOtherCloudGenerationCadence) *pb.DiscoveryOtherCloudGenerationCadence {
+func DiscoveryOtherCloudGenerationCadence_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.DiscoveryOtherCloudGenerationCadence) *pb.DiscoveryOtherCloudGenerationCadence {
 	if in == nil {
 		return nil
 	}
 	out := &pb.DiscoveryOtherCloudGenerationCadence{}
 	out.RefreshFrequency = direct.Enum_ToProto[pb.DataProfileUpdateFrequency](mapCtx, in.RefreshFrequency)
-	out.InspectTemplateModifiedCadence = DiscoveryInspectTemplateModifiedCadence_ToProto(mapCtx, in.InspectTemplateModifiedCadence)
+	out.InspectTemplateModifiedCadence = DiscoveryInspectTemplateModifiedCadence_v1alpha1_ToProto(mapCtx, in.InspectTemplateModifiedCadence)
 	return out
 }
-func DiscoverySchemaModifiedCadence_FromProto(mapCtx *direct.MapContext, in *pb.DiscoverySchemaModifiedCadence) *krm.DiscoverySchemaModifiedCadence {
+func DiscoverySchemaModifiedCadence_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DiscoverySchemaModifiedCadence) *krmdlpv1alpha1.DiscoverySchemaModifiedCadence {
 	if in == nil {
 		return nil
 	}
-	out := &krm.DiscoverySchemaModifiedCadence{}
+	out := &krmdlpv1alpha1.DiscoverySchemaModifiedCadence{}
 	out.Types = direct.EnumSlice_FromProto(mapCtx, in.Types)
 	out.Frequency = direct.Enum_FromProto(mapCtx, in.GetFrequency())
 	return out
 }
-func DiscoverySchemaModifiedCadence_ToProto(mapCtx *direct.MapContext, in *krm.DiscoverySchemaModifiedCadence) *pb.DiscoverySchemaModifiedCadence {
+func DiscoverySchemaModifiedCadence_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.DiscoverySchemaModifiedCadence) *pb.DiscoverySchemaModifiedCadence {
 	if in == nil {
 		return nil
 	}
@@ -2870,16 +2919,16 @@ func DiscoverySchemaModifiedCadence_ToProto(mapCtx *direct.MapContext, in *krm.D
 	out.Frequency = direct.Enum_ToProto[pb.DataProfileUpdateFrequency](mapCtx, in.Frequency)
 	return out
 }
-func DiscoveryStartingLocation_FromProto(mapCtx *direct.MapContext, in *pb.DiscoveryStartingLocation) *krm.DiscoveryStartingLocation {
+func DiscoveryStartingLocation_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DiscoveryStartingLocation) *krmdlpv1alpha1.DiscoveryStartingLocation {
 	if in == nil {
 		return nil
 	}
-	out := &krm.DiscoveryStartingLocation{}
+	out := &krmdlpv1alpha1.DiscoveryStartingLocation{}
 	out.OrganizationID = direct.LazyPtr(in.GetOrganizationId())
 	out.FolderID = direct.LazyPtr(in.GetFolderId())
 	return out
 }
-func DiscoveryStartingLocation_ToProto(mapCtx *direct.MapContext, in *krm.DiscoveryStartingLocation) *pb.DiscoveryStartingLocation {
+func DiscoveryStartingLocation_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.DiscoveryStartingLocation) *pb.DiscoveryStartingLocation {
 	if in == nil {
 		return nil
 	}
@@ -2904,16 +2953,16 @@ func DiscoveryStartingLocation_FolderId_ToProto(mapCtx *direct.MapContext, in *i
 	}
 	return &pb.DiscoveryStartingLocation_FolderId{FolderId: *in}
 }
-func DiscoveryTableModifiedCadence_FromProto(mapCtx *direct.MapContext, in *pb.DiscoveryTableModifiedCadence) *krm.DiscoveryTableModifiedCadence {
+func DiscoveryTableModifiedCadence_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DiscoveryTableModifiedCadence) *krmdlpv1alpha1.DiscoveryTableModifiedCadence {
 	if in == nil {
 		return nil
 	}
-	out := &krm.DiscoveryTableModifiedCadence{}
+	out := &krmdlpv1alpha1.DiscoveryTableModifiedCadence{}
 	out.Types = direct.EnumSlice_FromProto(mapCtx, in.Types)
 	out.Frequency = direct.Enum_FromProto(mapCtx, in.GetFrequency())
 	return out
 }
-func DiscoveryTableModifiedCadence_ToProto(mapCtx *direct.MapContext, in *krm.DiscoveryTableModifiedCadence) *pb.DiscoveryTableModifiedCadence {
+func DiscoveryTableModifiedCadence_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.DiscoveryTableModifiedCadence) *pb.DiscoveryTableModifiedCadence {
 	if in == nil {
 		return nil
 	}
@@ -2922,58 +2971,58 @@ func DiscoveryTableModifiedCadence_ToProto(mapCtx *direct.MapContext, in *krm.Di
 	out.Frequency = direct.Enum_ToProto[pb.DataProfileUpdateFrequency](mapCtx, in.Frequency)
 	return out
 }
-func DiscoveryTarget_FromProto(mapCtx *direct.MapContext, in *pb.DiscoveryTarget) *krm.DiscoveryTarget {
+func DiscoveryTarget_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DiscoveryTarget) *krmdlpv1alpha1.DiscoveryTarget {
 	if in == nil {
 		return nil
 	}
-	out := &krm.DiscoveryTarget{}
-	out.BigQueryTarget = BigQueryDiscoveryTarget_FromProto(mapCtx, in.GetBigQueryTarget())
-	out.CloudSQLTarget = CloudSQLDiscoveryTarget_FromProto(mapCtx, in.GetCloudSqlTarget())
-	out.SecretsTarget = SecretsDiscoveryTarget_FromProto(mapCtx, in.GetSecretsTarget())
-	out.CloudStorageTarget = CloudStorageDiscoveryTarget_FromProto(mapCtx, in.GetCloudStorageTarget())
-	out.OtherCloudTarget = OtherCloudDiscoveryTarget_FromProto(mapCtx, in.GetOtherCloudTarget())
-	out.VertexDatasetTarget = VertexDatasetDiscoveryTarget_FromProto(mapCtx, in.GetVertexDatasetTarget())
+	out := &krmdlpv1alpha1.DiscoveryTarget{}
+	out.BigQueryTarget = BigQueryDiscoveryTarget_v1alpha1_FromProto(mapCtx, in.GetBigQueryTarget())
+	out.CloudSQLTarget = CloudSQLDiscoveryTarget_v1alpha1_FromProto(mapCtx, in.GetCloudSqlTarget())
+	out.SecretsTarget = SecretsDiscoveryTarget_v1alpha1_FromProto(mapCtx, in.GetSecretsTarget())
+	out.CloudStorageTarget = CloudStorageDiscoveryTarget_v1alpha1_FromProto(mapCtx, in.GetCloudStorageTarget())
+	out.OtherCloudTarget = OtherCloudDiscoveryTarget_v1alpha1_FromProto(mapCtx, in.GetOtherCloudTarget())
+	out.VertexDatasetTarget = VertexDatasetDiscoveryTarget_v1alpha1_FromProto(mapCtx, in.GetVertexDatasetTarget())
 	return out
 }
-func DiscoveryTarget_ToProto(mapCtx *direct.MapContext, in *krm.DiscoveryTarget) *pb.DiscoveryTarget {
+func DiscoveryTarget_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.DiscoveryTarget) *pb.DiscoveryTarget {
 	if in == nil {
 		return nil
 	}
 	out := &pb.DiscoveryTarget{}
-	if oneof := BigQueryDiscoveryTarget_ToProto(mapCtx, in.BigQueryTarget); oneof != nil {
+	if oneof := BigQueryDiscoveryTarget_v1alpha1_ToProto(mapCtx, in.BigQueryTarget); oneof != nil {
 		out.Target = &pb.DiscoveryTarget_BigQueryTarget{BigQueryTarget: oneof}
 	}
-	if oneof := CloudSQLDiscoveryTarget_ToProto(mapCtx, in.CloudSQLTarget); oneof != nil {
+	if oneof := CloudSQLDiscoveryTarget_v1alpha1_ToProto(mapCtx, in.CloudSQLTarget); oneof != nil {
 		out.Target = &pb.DiscoveryTarget_CloudSqlTarget{CloudSqlTarget: oneof}
 	}
-	if oneof := SecretsDiscoveryTarget_ToProto(mapCtx, in.SecretsTarget); oneof != nil {
+	if oneof := SecretsDiscoveryTarget_v1alpha1_ToProto(mapCtx, in.SecretsTarget); oneof != nil {
 		out.Target = &pb.DiscoveryTarget_SecretsTarget{SecretsTarget: oneof}
 	}
-	if oneof := CloudStorageDiscoveryTarget_ToProto(mapCtx, in.CloudStorageTarget); oneof != nil {
+	if oneof := CloudStorageDiscoveryTarget_v1alpha1_ToProto(mapCtx, in.CloudStorageTarget); oneof != nil {
 		out.Target = &pb.DiscoveryTarget_CloudStorageTarget{CloudStorageTarget: oneof}
 	}
-	if oneof := OtherCloudDiscoveryTarget_ToProto(mapCtx, in.OtherCloudTarget); oneof != nil {
+	if oneof := OtherCloudDiscoveryTarget_v1alpha1_ToProto(mapCtx, in.OtherCloudTarget); oneof != nil {
 		out.Target = &pb.DiscoveryTarget_OtherCloudTarget{OtherCloudTarget: oneof}
 	}
-	if oneof := VertexDatasetDiscoveryTarget_ToProto(mapCtx, in.VertexDatasetTarget); oneof != nil {
+	if oneof := VertexDatasetDiscoveryTarget_v1alpha1_ToProto(mapCtx, in.VertexDatasetTarget); oneof != nil {
 		out.Target = &pb.DiscoveryTarget_VertexDatasetTarget{VertexDatasetTarget: oneof}
 	}
 	return out
 }
-func DiscoveryTargetObservedState_FromProto(mapCtx *direct.MapContext, in *pb.DiscoveryTarget) *krm.DiscoveryTargetObservedState {
+func DiscoveryTargetObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DiscoveryTarget) *krmdlpv1alpha1.DiscoveryTargetObservedState {
 	if in == nil {
 		return nil
 	}
-	out := &krm.DiscoveryTargetObservedState{}
+	out := &krmdlpv1alpha1.DiscoveryTargetObservedState{}
 	// MISSING: BigQueryTarget
 	// MISSING: CloudSQLTarget
 	// MISSING: SecretsTarget
 	// MISSING: CloudStorageTarget
-	out.OtherCloudTarget = OtherCloudDiscoveryTargetObservedState_FromProto(mapCtx, in.GetOtherCloudTarget())
+	out.OtherCloudTarget = OtherCloudDiscoveryTargetObservedState_v1alpha1_FromProto(mapCtx, in.GetOtherCloudTarget())
 	// MISSING: VertexDatasetTarget
 	return out
 }
-func DiscoveryTargetObservedState_ToProto(mapCtx *direct.MapContext, in *krm.DiscoveryTargetObservedState) *pb.DiscoveryTarget {
+func DiscoveryTargetObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.DiscoveryTargetObservedState) *pb.DiscoveryTarget {
 	if in == nil {
 		return nil
 	}
@@ -2982,22 +3031,22 @@ func DiscoveryTargetObservedState_ToProto(mapCtx *direct.MapContext, in *krm.Dis
 	// MISSING: CloudSQLTarget
 	// MISSING: SecretsTarget
 	// MISSING: CloudStorageTarget
-	if oneof := OtherCloudDiscoveryTargetObservedState_ToProto(mapCtx, in.OtherCloudTarget); oneof != nil {
+	if oneof := OtherCloudDiscoveryTargetObservedState_v1alpha1_ToProto(mapCtx, in.OtherCloudTarget); oneof != nil {
 		out.Target = &pb.DiscoveryTarget_OtherCloudTarget{OtherCloudTarget: oneof}
 	}
 	// MISSING: VertexDatasetTarget
 	return out
 }
-func DiscoveryVertexDatasetConditions_FromProto(mapCtx *direct.MapContext, in *pb.DiscoveryVertexDatasetConditions) *krm.DiscoveryVertexDatasetConditions {
+func DiscoveryVertexDatasetConditions_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DiscoveryVertexDatasetConditions) *krmdlpv1alpha1.DiscoveryVertexDatasetConditions {
 	if in == nil {
 		return nil
 	}
-	out := &krm.DiscoveryVertexDatasetConditions{}
+	out := &krmdlpv1alpha1.DiscoveryVertexDatasetConditions{}
 	out.CreatedAfter = direct.StringTimestamp_FromProto(mapCtx, in.GetCreatedAfter())
 	out.MinAge = direct.StringDuration_FromProto(mapCtx, in.GetMinAge())
 	return out
 }
-func DiscoveryVertexDatasetConditions_ToProto(mapCtx *direct.MapContext, in *krm.DiscoveryVertexDatasetConditions) *pb.DiscoveryVertexDatasetConditions {
+func DiscoveryVertexDatasetConditions_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.DiscoveryVertexDatasetConditions) *pb.DiscoveryVertexDatasetConditions {
 	if in == nil {
 		return nil
 	}
@@ -3006,161 +3055,161 @@ func DiscoveryVertexDatasetConditions_ToProto(mapCtx *direct.MapContext, in *krm
 	out.MinAge = direct.StringDuration_ToProto(mapCtx, in.MinAge)
 	return out
 }
-func DiscoveryVertexDatasetFilter_FromProto(mapCtx *direct.MapContext, in *pb.DiscoveryVertexDatasetFilter) *krm.DiscoveryVertexDatasetFilter {
+func DiscoveryVertexDatasetFilter_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DiscoveryVertexDatasetFilter) *krmdlpv1alpha1.DiscoveryVertexDatasetFilter {
 	if in == nil {
 		return nil
 	}
-	out := &krm.DiscoveryVertexDatasetFilter{}
-	out.Collection = VertexDatasetCollection_FromProto(mapCtx, in.GetCollection())
-	out.VertexDatasetResourceReference = VertexDatasetResourceReference_FromProto(mapCtx, in.GetVertexDatasetResourceReference())
-	out.Others = AllOtherResources_FromProto(mapCtx, in.GetOthers())
+	out := &krmdlpv1alpha1.DiscoveryVertexDatasetFilter{}
+	out.Collection = VertexDatasetCollection_v1alpha1_FromProto(mapCtx, in.GetCollection())
+	out.VertexDatasetResourceReference = VertexDatasetResourceReference_v1alpha1_FromProto(mapCtx, in.GetVertexDatasetResourceReference())
+	out.Others = AllOtherResources_v1alpha1_FromProto(mapCtx, in.GetOthers())
 	return out
 }
-func DiscoveryVertexDatasetFilter_ToProto(mapCtx *direct.MapContext, in *krm.DiscoveryVertexDatasetFilter) *pb.DiscoveryVertexDatasetFilter {
+func DiscoveryVertexDatasetFilter_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.DiscoveryVertexDatasetFilter) *pb.DiscoveryVertexDatasetFilter {
 	if in == nil {
 		return nil
 	}
 	out := &pb.DiscoveryVertexDatasetFilter{}
-	if oneof := VertexDatasetCollection_ToProto(mapCtx, in.Collection); oneof != nil {
+	if oneof := VertexDatasetCollection_v1alpha1_ToProto(mapCtx, in.Collection); oneof != nil {
 		out.Filter = &pb.DiscoveryVertexDatasetFilter_Collection{Collection: oneof}
 	}
-	if oneof := VertexDatasetResourceReference_ToProto(mapCtx, in.VertexDatasetResourceReference); oneof != nil {
+	if oneof := VertexDatasetResourceReference_v1alpha1_ToProto(mapCtx, in.VertexDatasetResourceReference); oneof != nil {
 		out.Filter = &pb.DiscoveryVertexDatasetFilter_VertexDatasetResourceReference{VertexDatasetResourceReference: oneof}
 	}
-	if oneof := AllOtherResources_ToProto(mapCtx, in.Others); oneof != nil {
+	if oneof := AllOtherResources_v1alpha1_ToProto(mapCtx, in.Others); oneof != nil {
 		out.Filter = &pb.DiscoveryVertexDatasetFilter_Others{Others: oneof}
 	}
 	return out
 }
-func DiscoveryVertexDatasetGenerationCadence_FromProto(mapCtx *direct.MapContext, in *pb.DiscoveryVertexDatasetGenerationCadence) *krm.DiscoveryVertexDatasetGenerationCadence {
+func DiscoveryVertexDatasetGenerationCadence_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DiscoveryVertexDatasetGenerationCadence) *krmdlpv1alpha1.DiscoveryVertexDatasetGenerationCadence {
 	if in == nil {
 		return nil
 	}
-	out := &krm.DiscoveryVertexDatasetGenerationCadence{}
+	out := &krmdlpv1alpha1.DiscoveryVertexDatasetGenerationCadence{}
 	out.RefreshFrequency = direct.Enum_FromProto(mapCtx, in.GetRefreshFrequency())
-	out.InspectTemplateModifiedCadence = DiscoveryInspectTemplateModifiedCadence_FromProto(mapCtx, in.GetInspectTemplateModifiedCadence())
+	out.InspectTemplateModifiedCadence = DiscoveryInspectTemplateModifiedCadence_v1alpha1_FromProto(mapCtx, in.GetInspectTemplateModifiedCadence())
 	return out
 }
-func DiscoveryVertexDatasetGenerationCadence_ToProto(mapCtx *direct.MapContext, in *krm.DiscoveryVertexDatasetGenerationCadence) *pb.DiscoveryVertexDatasetGenerationCadence {
+func DiscoveryVertexDatasetGenerationCadence_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.DiscoveryVertexDatasetGenerationCadence) *pb.DiscoveryVertexDatasetGenerationCadence {
 	if in == nil {
 		return nil
 	}
 	out := &pb.DiscoveryVertexDatasetGenerationCadence{}
 	out.RefreshFrequency = direct.Enum_ToProto[pb.DataProfileUpdateFrequency](mapCtx, in.RefreshFrequency)
-	out.InspectTemplateModifiedCadence = DiscoveryInspectTemplateModifiedCadence_ToProto(mapCtx, in.InspectTemplateModifiedCadence)
+	out.InspectTemplateModifiedCadence = DiscoveryInspectTemplateModifiedCadence_v1alpha1_ToProto(mapCtx, in.InspectTemplateModifiedCadence)
 	return out
 }
-func EntityID_FromProto(mapCtx *direct.MapContext, in *pb.EntityId) *krm.EntityID {
+func EntityID_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.EntityId) *krmdlpv1alpha1.EntityID {
 	if in == nil {
 		return nil
 	}
-	out := &krm.EntityID{}
-	out.Field = FieldID_FromProto(mapCtx, in.GetField())
+	out := &krmdlpv1alpha1.EntityID{}
+	out.Field = FieldID_v1alpha1_FromProto(mapCtx, in.GetField())
 	return out
 }
-func EntityID_ToProto(mapCtx *direct.MapContext, in *krm.EntityID) *pb.EntityId {
+func EntityID_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.EntityID) *pb.EntityId {
 	if in == nil {
 		return nil
 	}
 	out := &pb.EntityId{}
-	out.Field = FieldID_ToProto(mapCtx, in.Field)
+	out.Field = FieldID_v1alpha1_ToProto(mapCtx, in.Field)
 	return out
 }
-func Error_FromProto(mapCtx *direct.MapContext, in *pb.Error) *krm.Error {
+func Error_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Error) *krmdlpv1alpha1.Error {
 	if in == nil {
 		return nil
 	}
-	out := &krm.Error{}
+	out := &krmdlpv1alpha1.Error{}
 	out.Details = direct.Status_FromProto(mapCtx, in.GetDetails())
-	out.Timestamps = direct.Slice_FromProto(mapCtx, in.Timestamps, string_FromProto)
+	out.Timestamps = direct.Slice_FromProto(mapCtx, in.Timestamps, string_v1alpha1_FromProto)
 	out.ExtraInfo = direct.Enum_FromProto(mapCtx, in.GetExtraInfo())
 	return out
 }
-func Error_ToProto(mapCtx *direct.MapContext, in *krm.Error) *pb.Error {
+func Error_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.Error) *pb.Error {
 	if in == nil {
 		return nil
 	}
 	out := &pb.Error{}
 	out.Details = direct.Status_ToProto(mapCtx, in.Details)
-	out.Timestamps = direct.Slice_ToProto(mapCtx, in.Timestamps, string_ToProto)
+	out.Timestamps = direct.Slice_ToProto(mapCtx, in.Timestamps, string_v1alpha1_ToProto)
 	out.ExtraInfo = direct.Enum_ToProto[pb.Error_ErrorExtraInfo](mapCtx, in.ExtraInfo)
 	return out
 }
-func ExcludeByHotword_FromProto(mapCtx *direct.MapContext, in *pb.ExcludeByHotword) *krm.ExcludeByHotword {
+func ExcludeByHotword_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ExcludeByHotword) *krmdlpv1alpha1.ExcludeByHotword {
 	if in == nil {
 		return nil
 	}
-	out := &krm.ExcludeByHotword{}
-	out.HotwordRegex = CustomInfoType_Regex_FromProto(mapCtx, in.GetHotwordRegex())
-	out.Proximity = CustomInfoType_DetectionRule_Proximity_FromProto(mapCtx, in.GetProximity())
+	out := &krmdlpv1alpha1.ExcludeByHotword{}
+	out.HotwordRegex = CustomInfoType_Regex_v1alpha1_FromProto(mapCtx, in.GetHotwordRegex())
+	out.Proximity = CustomInfoType_DetectionRule_Proximity_v1alpha1_FromProto(mapCtx, in.GetProximity())
 	return out
 }
-func ExcludeByHotword_ToProto(mapCtx *direct.MapContext, in *krm.ExcludeByHotword) *pb.ExcludeByHotword {
+func ExcludeByHotword_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.ExcludeByHotword) *pb.ExcludeByHotword {
 	if in == nil {
 		return nil
 	}
 	out := &pb.ExcludeByHotword{}
-	out.HotwordRegex = CustomInfoType_Regex_ToProto(mapCtx, in.HotwordRegex)
-	out.Proximity = CustomInfoType_DetectionRule_Proximity_ToProto(mapCtx, in.Proximity)
+	out.HotwordRegex = CustomInfoType_Regex_v1alpha1_ToProto(mapCtx, in.HotwordRegex)
+	out.Proximity = CustomInfoType_DetectionRule_Proximity_v1alpha1_ToProto(mapCtx, in.Proximity)
 	return out
 }
-func ExcludeInfoTypes_FromProto(mapCtx *direct.MapContext, in *pb.ExcludeInfoTypes) *krm.ExcludeInfoTypes {
+func ExcludeInfoTypes_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ExcludeInfoTypes) *krmdlpv1alpha1.ExcludeInfoTypes {
 	if in == nil {
 		return nil
 	}
-	out := &krm.ExcludeInfoTypes{}
-	out.InfoTypes = direct.Slice_FromProto(mapCtx, in.InfoTypes, InfoType_FromProto)
+	out := &krmdlpv1alpha1.ExcludeInfoTypes{}
+	out.InfoTypes = direct.Slice_FromProto(mapCtx, in.InfoTypes, InfoType_v1alpha1_FromProto)
 	return out
 }
-func ExcludeInfoTypes_ToProto(mapCtx *direct.MapContext, in *krm.ExcludeInfoTypes) *pb.ExcludeInfoTypes {
+func ExcludeInfoTypes_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.ExcludeInfoTypes) *pb.ExcludeInfoTypes {
 	if in == nil {
 		return nil
 	}
 	out := &pb.ExcludeInfoTypes{}
-	out.InfoTypes = direct.Slice_ToProto(mapCtx, in.InfoTypes, InfoType_ToProto)
+	out.InfoTypes = direct.Slice_ToProto(mapCtx, in.InfoTypes, InfoType_v1alpha1_ToProto)
 	return out
 }
-func ExclusionRule_FromProto(mapCtx *direct.MapContext, in *pb.ExclusionRule) *krm.ExclusionRule {
+func ExclusionRule_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ExclusionRule) *krmdlpv1alpha1.ExclusionRule {
 	if in == nil {
 		return nil
 	}
-	out := &krm.ExclusionRule{}
-	out.Dictionary = CustomInfoType_Dictionary_FromProto(mapCtx, in.GetDictionary())
-	out.Regex = CustomInfoType_Regex_FromProto(mapCtx, in.GetRegex())
-	out.ExcludeInfoTypes = ExcludeInfoTypes_FromProto(mapCtx, in.GetExcludeInfoTypes())
-	out.ExcludeByHotword = ExcludeByHotword_FromProto(mapCtx, in.GetExcludeByHotword())
+	out := &krmdlpv1alpha1.ExclusionRule{}
+	out.Dictionary = CustomInfoType_Dictionary_v1alpha1_FromProto(mapCtx, in.GetDictionary())
+	out.Regex = CustomInfoType_Regex_v1alpha1_FromProto(mapCtx, in.GetRegex())
+	out.ExcludeInfoTypes = ExcludeInfoTypes_v1alpha1_FromProto(mapCtx, in.GetExcludeInfoTypes())
+	out.ExcludeByHotword = ExcludeByHotword_v1alpha1_FromProto(mapCtx, in.GetExcludeByHotword())
 	out.MatchingType = direct.Enum_FromProto(mapCtx, in.GetMatchingType())
 	return out
 }
-func ExclusionRule_ToProto(mapCtx *direct.MapContext, in *krm.ExclusionRule) *pb.ExclusionRule {
+func ExclusionRule_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.ExclusionRule) *pb.ExclusionRule {
 	if in == nil {
 		return nil
 	}
 	out := &pb.ExclusionRule{}
-	if oneof := CustomInfoType_Dictionary_ToProto(mapCtx, in.Dictionary); oneof != nil {
+	if oneof := CustomInfoType_Dictionary_v1alpha1_ToProto(mapCtx, in.Dictionary); oneof != nil {
 		out.Type = &pb.ExclusionRule_Dictionary{Dictionary: oneof}
 	}
-	if oneof := CustomInfoType_Regex_ToProto(mapCtx, in.Regex); oneof != nil {
+	if oneof := CustomInfoType_Regex_v1alpha1_ToProto(mapCtx, in.Regex); oneof != nil {
 		out.Type = &pb.ExclusionRule_Regex{Regex: oneof}
 	}
-	if oneof := ExcludeInfoTypes_ToProto(mapCtx, in.ExcludeInfoTypes); oneof != nil {
+	if oneof := ExcludeInfoTypes_v1alpha1_ToProto(mapCtx, in.ExcludeInfoTypes); oneof != nil {
 		out.Type = &pb.ExclusionRule_ExcludeInfoTypes{ExcludeInfoTypes: oneof}
 	}
-	if oneof := ExcludeByHotword_ToProto(mapCtx, in.ExcludeByHotword); oneof != nil {
+	if oneof := ExcludeByHotword_v1alpha1_ToProto(mapCtx, in.ExcludeByHotword); oneof != nil {
 		out.Type = &pb.ExclusionRule_ExcludeByHotword{ExcludeByHotword: oneof}
 	}
 	out.MatchingType = direct.Enum_ToProto[pb.MatchingType](mapCtx, in.MatchingType)
 	return out
 }
-func FieldID_FromProto(mapCtx *direct.MapContext, in *pb.FieldId) *krm.FieldID {
+func FieldID_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.FieldId) *krmdlpv1alpha1.FieldID {
 	if in == nil {
 		return nil
 	}
-	out := &krm.FieldID{}
+	out := &krmdlpv1alpha1.FieldID{}
 	out.Name = direct.LazyPtr(in.GetName())
 	return out
 }
-func FieldID_ToProto(mapCtx *direct.MapContext, in *krm.FieldID) *pb.FieldId {
+func FieldID_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.FieldID) *pb.FieldId {
 	if in == nil {
 		return nil
 	}
@@ -3168,115 +3217,115 @@ func FieldID_ToProto(mapCtx *direct.MapContext, in *krm.FieldID) *pb.FieldId {
 	out.Name = direct.ValueOf(in.Name)
 	return out
 }
-func FieldTransformation_FromProto(mapCtx *direct.MapContext, in *pb.FieldTransformation) *krm.FieldTransformation {
+func FieldTransformation_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.FieldTransformation) *krmdlpv1alpha1.FieldTransformation {
 	if in == nil {
 		return nil
 	}
-	out := &krm.FieldTransformation{}
-	out.Fields = direct.Slice_FromProto(mapCtx, in.Fields, FieldID_FromProto)
-	out.Condition = RecordCondition_FromProto(mapCtx, in.GetCondition())
-	out.PrimitiveTransformation = PrimitiveTransformation_FromProto(mapCtx, in.GetPrimitiveTransformation())
-	out.InfoTypeTransformations = InfoTypeTransformations_FromProto(mapCtx, in.GetInfoTypeTransformations())
+	out := &krmdlpv1alpha1.FieldTransformation{}
+	out.Fields = direct.Slice_FromProto(mapCtx, in.Fields, FieldID_v1alpha1_FromProto)
+	out.Condition = RecordCondition_v1alpha1_FromProto(mapCtx, in.GetCondition())
+	out.PrimitiveTransformation = PrimitiveTransformation_v1alpha1_FromProto(mapCtx, in.GetPrimitiveTransformation())
+	out.InfoTypeTransformations = InfoTypeTransformations_v1alpha1_FromProto(mapCtx, in.GetInfoTypeTransformations())
 	return out
 }
-func FieldTransformation_ToProto(mapCtx *direct.MapContext, in *krm.FieldTransformation) *pb.FieldTransformation {
+func FieldTransformation_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.FieldTransformation) *pb.FieldTransformation {
 	if in == nil {
 		return nil
 	}
 	out := &pb.FieldTransformation{}
-	out.Fields = direct.Slice_ToProto(mapCtx, in.Fields, FieldID_ToProto)
-	out.Condition = RecordCondition_ToProto(mapCtx, in.Condition)
-	if oneof := PrimitiveTransformation_ToProto(mapCtx, in.PrimitiveTransformation); oneof != nil {
+	out.Fields = direct.Slice_ToProto(mapCtx, in.Fields, FieldID_v1alpha1_ToProto)
+	out.Condition = RecordCondition_v1alpha1_ToProto(mapCtx, in.Condition)
+	if oneof := PrimitiveTransformation_v1alpha1_ToProto(mapCtx, in.PrimitiveTransformation); oneof != nil {
 		out.Transformation = &pb.FieldTransformation_PrimitiveTransformation{PrimitiveTransformation: oneof}
 	}
-	if oneof := InfoTypeTransformations_ToProto(mapCtx, in.InfoTypeTransformations); oneof != nil {
+	if oneof := InfoTypeTransformations_v1alpha1_ToProto(mapCtx, in.InfoTypeTransformations); oneof != nil {
 		out.Transformation = &pb.FieldTransformation_InfoTypeTransformations{InfoTypeTransformations: oneof}
 	}
 	return out
 }
-func FileStoreCollection_FromProto(mapCtx *direct.MapContext, in *pb.FileStoreCollection) *krm.FileStoreCollection {
+func FileStoreCollection_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.FileStoreCollection) *krmdlpv1alpha1.FileStoreCollection {
 	if in == nil {
 		return nil
 	}
-	out := &krm.FileStoreCollection{}
-	out.IncludeRegexes = FileStoreRegexes_FromProto(mapCtx, in.GetIncludeRegexes())
+	out := &krmdlpv1alpha1.FileStoreCollection{}
+	out.IncludeRegexes = FileStoreRegexes_v1alpha1_FromProto(mapCtx, in.GetIncludeRegexes())
 	return out
 }
-func FileStoreCollection_ToProto(mapCtx *direct.MapContext, in *krm.FileStoreCollection) *pb.FileStoreCollection {
+func FileStoreCollection_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.FileStoreCollection) *pb.FileStoreCollection {
 	if in == nil {
 		return nil
 	}
 	out := &pb.FileStoreCollection{}
-	if oneof := FileStoreRegexes_ToProto(mapCtx, in.IncludeRegexes); oneof != nil {
+	if oneof := FileStoreRegexes_v1alpha1_ToProto(mapCtx, in.IncludeRegexes); oneof != nil {
 		out.Pattern = &pb.FileStoreCollection_IncludeRegexes{IncludeRegexes: oneof}
 	}
 	return out
 }
-func FileStoreRegex_FromProto(mapCtx *direct.MapContext, in *pb.FileStoreRegex) *krm.FileStoreRegex {
+func FileStoreRegex_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.FileStoreRegex) *krmdlpv1alpha1.FileStoreRegex {
 	if in == nil {
 		return nil
 	}
-	out := &krm.FileStoreRegex{}
-	out.CloudStorageRegex = CloudStorageRegex_FromProto(mapCtx, in.GetCloudStorageRegex())
+	out := &krmdlpv1alpha1.FileStoreRegex{}
+	out.CloudStorageRegex = CloudStorageRegex_v1alpha1_FromProto(mapCtx, in.GetCloudStorageRegex())
 	return out
 }
-func FileStoreRegex_ToProto(mapCtx *direct.MapContext, in *krm.FileStoreRegex) *pb.FileStoreRegex {
+func FileStoreRegex_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.FileStoreRegex) *pb.FileStoreRegex {
 	if in == nil {
 		return nil
 	}
 	out := &pb.FileStoreRegex{}
-	if oneof := CloudStorageRegex_ToProto(mapCtx, in.CloudStorageRegex); oneof != nil {
+	if oneof := CloudStorageRegex_v1alpha1_ToProto(mapCtx, in.CloudStorageRegex); oneof != nil {
 		out.ResourceRegex = &pb.FileStoreRegex_CloudStorageRegex{CloudStorageRegex: oneof}
 	}
 	return out
 }
-func FileStoreRegexes_FromProto(mapCtx *direct.MapContext, in *pb.FileStoreRegexes) *krm.FileStoreRegexes {
+func FileStoreRegexes_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.FileStoreRegexes) *krmdlpv1alpha1.FileStoreRegexes {
 	if in == nil {
 		return nil
 	}
-	out := &krm.FileStoreRegexes{}
-	out.Patterns = direct.Slice_FromProto(mapCtx, in.Patterns, FileStoreRegex_FromProto)
+	out := &krmdlpv1alpha1.FileStoreRegexes{}
+	out.Patterns = direct.Slice_FromProto(mapCtx, in.Patterns, FileStoreRegex_v1alpha1_FromProto)
 	return out
 }
-func FileStoreRegexes_ToProto(mapCtx *direct.MapContext, in *krm.FileStoreRegexes) *pb.FileStoreRegexes {
+func FileStoreRegexes_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.FileStoreRegexes) *pb.FileStoreRegexes {
 	if in == nil {
 		return nil
 	}
 	out := &pb.FileStoreRegexes{}
-	out.Patterns = direct.Slice_ToProto(mapCtx, in.Patterns, FileStoreRegex_ToProto)
+	out.Patterns = direct.Slice_ToProto(mapCtx, in.Patterns, FileStoreRegex_v1alpha1_ToProto)
 	return out
 }
-func FixedSizeBucketingConfig_FromProto(mapCtx *direct.MapContext, in *pb.FixedSizeBucketingConfig) *krm.FixedSizeBucketingConfig {
+func FixedSizeBucketingConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.FixedSizeBucketingConfig) *krmdlpv1alpha1.FixedSizeBucketingConfig {
 	if in == nil {
 		return nil
 	}
-	out := &krm.FixedSizeBucketingConfig{}
-	out.LowerBound = Value_FromProto(mapCtx, in.GetLowerBound())
-	out.UpperBound = Value_FromProto(mapCtx, in.GetUpperBound())
+	out := &krmdlpv1alpha1.FixedSizeBucketingConfig{}
+	out.LowerBound = Value_v1alpha1_FromProto(mapCtx, in.GetLowerBound())
+	out.UpperBound = Value_v1alpha1_FromProto(mapCtx, in.GetUpperBound())
 	out.BucketSize = direct.LazyPtr(in.GetBucketSize())
 	return out
 }
-func FixedSizeBucketingConfig_ToProto(mapCtx *direct.MapContext, in *krm.FixedSizeBucketingConfig) *pb.FixedSizeBucketingConfig {
+func FixedSizeBucketingConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.FixedSizeBucketingConfig) *pb.FixedSizeBucketingConfig {
 	if in == nil {
 		return nil
 	}
 	out := &pb.FixedSizeBucketingConfig{}
-	out.LowerBound = Value_ToProto(mapCtx, in.LowerBound)
-	out.UpperBound = Value_ToProto(mapCtx, in.UpperBound)
+	out.LowerBound = Value_v1alpha1_ToProto(mapCtx, in.LowerBound)
+	out.UpperBound = Value_v1alpha1_ToProto(mapCtx, in.UpperBound)
 	out.BucketSize = direct.ValueOf(in.BucketSize)
 	return out
 }
-func HybridInspectStatistics_FromProto(mapCtx *direct.MapContext, in *pb.HybridInspectStatistics) *krm.HybridInspectStatistics {
+func HybridInspectStatistics_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.HybridInspectStatistics) *krmdlpv1alpha1.HybridInspectStatistics {
 	if in == nil {
 		return nil
 	}
-	out := &krm.HybridInspectStatistics{}
+	out := &krmdlpv1alpha1.HybridInspectStatistics{}
 	out.ProcessedCount = direct.LazyPtr(in.GetProcessedCount())
 	out.AbortedCount = direct.LazyPtr(in.GetAbortedCount())
 	out.PendingCount = direct.LazyPtr(in.GetPendingCount())
 	return out
 }
-func HybridInspectStatistics_ToProto(mapCtx *direct.MapContext, in *krm.HybridInspectStatistics) *pb.HybridInspectStatistics {
+func HybridInspectStatistics_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.HybridInspectStatistics) *pb.HybridInspectStatistics {
 	if in == nil {
 		return nil
 	}
@@ -3286,18 +3335,18 @@ func HybridInspectStatistics_ToProto(mapCtx *direct.MapContext, in *krm.HybridIn
 	out.PendingCount = direct.ValueOf(in.PendingCount)
 	return out
 }
-func HybridOptions_FromProto(mapCtx *direct.MapContext, in *pb.HybridOptions) *krm.HybridOptions {
+func HybridOptions_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.HybridOptions) *krmdlpv1alpha1.HybridOptions {
 	if in == nil {
 		return nil
 	}
-	out := &krm.HybridOptions{}
+	out := &krmdlpv1alpha1.HybridOptions{}
 	out.Description = direct.LazyPtr(in.GetDescription())
 	out.RequiredFindingLabelKeys = in.RequiredFindingLabelKeys
 	out.Labels = in.Labels
-	out.TableOptions = TableOptions_FromProto(mapCtx, in.GetTableOptions())
+	out.TableOptions = TableOptions_v1alpha1_FromProto(mapCtx, in.GetTableOptions())
 	return out
 }
-func HybridOptions_ToProto(mapCtx *direct.MapContext, in *krm.HybridOptions) *pb.HybridOptions {
+func HybridOptions_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.HybridOptions) *pb.HybridOptions {
 	if in == nil {
 		return nil
 	}
@@ -3305,389 +3354,389 @@ func HybridOptions_ToProto(mapCtx *direct.MapContext, in *krm.HybridOptions) *pb
 	out.Description = direct.ValueOf(in.Description)
 	out.RequiredFindingLabelKeys = in.RequiredFindingLabelKeys
 	out.Labels = in.Labels
-	out.TableOptions = TableOptions_ToProto(mapCtx, in.TableOptions)
+	out.TableOptions = TableOptions_v1alpha1_ToProto(mapCtx, in.TableOptions)
 	return out
 }
-func ImageTransformations_FromProto(mapCtx *direct.MapContext, in *pb.ImageTransformations) *krm.ImageTransformations {
+func ImageTransformations_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ImageTransformations) *krmdlpv1alpha1.ImageTransformations {
 	if in == nil {
 		return nil
 	}
-	out := &krm.ImageTransformations{}
-	out.Transforms = direct.Slice_FromProto(mapCtx, in.Transforms, ImageTransformations_ImageTransformation_FromProto)
+	out := &krmdlpv1alpha1.ImageTransformations{}
+	out.Transforms = direct.Slice_FromProto(mapCtx, in.Transforms, ImageTransformations_ImageTransformation_v1alpha1_FromProto)
 	return out
 }
-func ImageTransformations_ToProto(mapCtx *direct.MapContext, in *krm.ImageTransformations) *pb.ImageTransformations {
+func ImageTransformations_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.ImageTransformations) *pb.ImageTransformations {
 	if in == nil {
 		return nil
 	}
 	out := &pb.ImageTransformations{}
-	out.Transforms = direct.Slice_ToProto(mapCtx, in.Transforms, ImageTransformations_ImageTransformation_ToProto)
+	out.Transforms = direct.Slice_ToProto(mapCtx, in.Transforms, ImageTransformations_ImageTransformation_v1alpha1_ToProto)
 	return out
 }
-func ImageTransformations_ImageTransformation_FromProto(mapCtx *direct.MapContext, in *pb.ImageTransformations_ImageTransformation) *krm.ImageTransformations_ImageTransformation {
+func ImageTransformations_ImageTransformation_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ImageTransformations_ImageTransformation) *krmdlpv1alpha1.ImageTransformations_ImageTransformation {
 	if in == nil {
 		return nil
 	}
-	out := &krm.ImageTransformations_ImageTransformation{}
-	out.SelectedInfoTypes = ImageTransformations_ImageTransformation_SelectedInfoTypes_FromProto(mapCtx, in.GetSelectedInfoTypes())
-	out.AllInfoTypes = ImageTransformations_ImageTransformation_AllInfoTypes_FromProto(mapCtx, in.GetAllInfoTypes())
-	out.AllText = ImageTransformations_ImageTransformation_AllText_FromProto(mapCtx, in.GetAllText())
-	out.RedactionColor = Color_FromProto(mapCtx, in.GetRedactionColor())
+	out := &krmdlpv1alpha1.ImageTransformations_ImageTransformation{}
+	out.SelectedInfoTypes = ImageTransformations_ImageTransformation_SelectedInfoTypes_v1alpha1_FromProto(mapCtx, in.GetSelectedInfoTypes())
+	out.AllInfoTypes = ImageTransformations_ImageTransformation_AllInfoTypes_v1alpha1_FromProto(mapCtx, in.GetAllInfoTypes())
+	out.AllText = ImageTransformations_ImageTransformation_AllText_v1alpha1_FromProto(mapCtx, in.GetAllText())
+	out.RedactionColor = Color_v1alpha1_FromProto(mapCtx, in.GetRedactionColor())
 	return out
 }
-func ImageTransformations_ImageTransformation_ToProto(mapCtx *direct.MapContext, in *krm.ImageTransformations_ImageTransformation) *pb.ImageTransformations_ImageTransformation {
+func ImageTransformations_ImageTransformation_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.ImageTransformations_ImageTransformation) *pb.ImageTransformations_ImageTransformation {
 	if in == nil {
 		return nil
 	}
 	out := &pb.ImageTransformations_ImageTransformation{}
-	if oneof := ImageTransformations_ImageTransformation_SelectedInfoTypes_ToProto(mapCtx, in.SelectedInfoTypes); oneof != nil {
+	if oneof := ImageTransformations_ImageTransformation_SelectedInfoTypes_v1alpha1_ToProto(mapCtx, in.SelectedInfoTypes); oneof != nil {
 		out.Target = &pb.ImageTransformations_ImageTransformation_SelectedInfoTypes_{SelectedInfoTypes: oneof}
 	}
-	if oneof := ImageTransformations_ImageTransformation_AllInfoTypes_ToProto(mapCtx, in.AllInfoTypes); oneof != nil {
+	if oneof := ImageTransformations_ImageTransformation_AllInfoTypes_v1alpha1_ToProto(mapCtx, in.AllInfoTypes); oneof != nil {
 		out.Target = &pb.ImageTransformations_ImageTransformation_AllInfoTypes_{AllInfoTypes: oneof}
 	}
-	if oneof := ImageTransformations_ImageTransformation_AllText_ToProto(mapCtx, in.AllText); oneof != nil {
+	if oneof := ImageTransformations_ImageTransformation_AllText_v1alpha1_ToProto(mapCtx, in.AllText); oneof != nil {
 		out.Target = &pb.ImageTransformations_ImageTransformation_AllText_{AllText: oneof}
 	}
-	out.RedactionColor = Color_ToProto(mapCtx, in.RedactionColor)
+	out.RedactionColor = Color_v1alpha1_ToProto(mapCtx, in.RedactionColor)
 	return out
 }
-func ImageTransformations_ImageTransformation_AllInfoTypes_FromProto(mapCtx *direct.MapContext, in *pb.ImageTransformations_ImageTransformation_AllInfoTypes) *krm.ImageTransformations_ImageTransformation_AllInfoTypes {
+func ImageTransformations_ImageTransformation_AllInfoTypes_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ImageTransformations_ImageTransformation_AllInfoTypes) *krmdlpv1alpha1.ImageTransformations_ImageTransformation_AllInfoTypes {
 	if in == nil {
 		return nil
 	}
-	out := &krm.ImageTransformations_ImageTransformation_AllInfoTypes{}
+	out := &krmdlpv1alpha1.ImageTransformations_ImageTransformation_AllInfoTypes{}
 	return out
 }
-func ImageTransformations_ImageTransformation_AllInfoTypes_ToProto(mapCtx *direct.MapContext, in *krm.ImageTransformations_ImageTransformation_AllInfoTypes) *pb.ImageTransformations_ImageTransformation_AllInfoTypes {
+func ImageTransformations_ImageTransformation_AllInfoTypes_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.ImageTransformations_ImageTransformation_AllInfoTypes) *pb.ImageTransformations_ImageTransformation_AllInfoTypes {
 	if in == nil {
 		return nil
 	}
 	out := &pb.ImageTransformations_ImageTransformation_AllInfoTypes{}
 	return out
 }
-func ImageTransformations_ImageTransformation_AllText_FromProto(mapCtx *direct.MapContext, in *pb.ImageTransformations_ImageTransformation_AllText) *krm.ImageTransformations_ImageTransformation_AllText {
+func ImageTransformations_ImageTransformation_AllText_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ImageTransformations_ImageTransformation_AllText) *krmdlpv1alpha1.ImageTransformations_ImageTransformation_AllText {
 	if in == nil {
 		return nil
 	}
-	out := &krm.ImageTransformations_ImageTransformation_AllText{}
+	out := &krmdlpv1alpha1.ImageTransformations_ImageTransformation_AllText{}
 	return out
 }
-func ImageTransformations_ImageTransformation_AllText_ToProto(mapCtx *direct.MapContext, in *krm.ImageTransformations_ImageTransformation_AllText) *pb.ImageTransformations_ImageTransformation_AllText {
+func ImageTransformations_ImageTransformation_AllText_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.ImageTransformations_ImageTransformation_AllText) *pb.ImageTransformations_ImageTransformation_AllText {
 	if in == nil {
 		return nil
 	}
 	out := &pb.ImageTransformations_ImageTransformation_AllText{}
 	return out
 }
-func ImageTransformations_ImageTransformation_SelectedInfoTypes_FromProto(mapCtx *direct.MapContext, in *pb.ImageTransformations_ImageTransformation_SelectedInfoTypes) *krm.ImageTransformations_ImageTransformation_SelectedInfoTypes {
+func ImageTransformations_ImageTransformation_SelectedInfoTypes_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ImageTransformations_ImageTransformation_SelectedInfoTypes) *krmdlpv1alpha1.ImageTransformations_ImageTransformation_SelectedInfoTypes {
 	if in == nil {
 		return nil
 	}
-	out := &krm.ImageTransformations_ImageTransformation_SelectedInfoTypes{}
-	out.InfoTypes = direct.Slice_FromProto(mapCtx, in.InfoTypes, InfoType_FromProto)
+	out := &krmdlpv1alpha1.ImageTransformations_ImageTransformation_SelectedInfoTypes{}
+	out.InfoTypes = direct.Slice_FromProto(mapCtx, in.InfoTypes, InfoType_v1alpha1_FromProto)
 	return out
 }
-func ImageTransformations_ImageTransformation_SelectedInfoTypes_ToProto(mapCtx *direct.MapContext, in *krm.ImageTransformations_ImageTransformation_SelectedInfoTypes) *pb.ImageTransformations_ImageTransformation_SelectedInfoTypes {
+func ImageTransformations_ImageTransformation_SelectedInfoTypes_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.ImageTransformations_ImageTransformation_SelectedInfoTypes) *pb.ImageTransformations_ImageTransformation_SelectedInfoTypes {
 	if in == nil {
 		return nil
 	}
 	out := &pb.ImageTransformations_ImageTransformation_SelectedInfoTypes{}
-	out.InfoTypes = direct.Slice_ToProto(mapCtx, in.InfoTypes, InfoType_ToProto)
+	out.InfoTypes = direct.Slice_ToProto(mapCtx, in.InfoTypes, InfoType_v1alpha1_ToProto)
 	return out
 }
-func InfoType_FromProto(mapCtx *direct.MapContext, in *pb.InfoType) *krm.InfoType {
+func InfoType_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InfoType) *krmdlpv1alpha1.InfoType {
 	if in == nil {
 		return nil
 	}
-	out := &krm.InfoType{}
+	out := &krmdlpv1alpha1.InfoType{}
 	out.Name = direct.LazyPtr(in.GetName())
 	out.Version = direct.LazyPtr(in.GetVersion())
-	out.SensitivityScore = SensitivityScore_FromProto(mapCtx, in.GetSensitivityScore())
+	out.SensitivityScore = SensitivityScore_v1alpha1_FromProto(mapCtx, in.GetSensitivityScore())
 	return out
 }
-func InfoType_ToProto(mapCtx *direct.MapContext, in *krm.InfoType) *pb.InfoType {
+func InfoType_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.InfoType) *pb.InfoType {
 	if in == nil {
 		return nil
 	}
 	out := &pb.InfoType{}
 	out.Name = direct.ValueOf(in.Name)
 	out.Version = direct.ValueOf(in.Version)
-	out.SensitivityScore = SensitivityScore_ToProto(mapCtx, in.SensitivityScore)
+	out.SensitivityScore = SensitivityScore_v1alpha1_ToProto(mapCtx, in.SensitivityScore)
 	return out
 }
-func InfoTypeStats_FromProto(mapCtx *direct.MapContext, in *pb.InfoTypeStats) *krm.InfoTypeStats {
+func InfoTypeStats_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InfoTypeStats) *krmdlpv1alpha1.InfoTypeStats {
 	if in == nil {
 		return nil
 	}
-	out := &krm.InfoTypeStats{}
-	out.InfoType = InfoType_FromProto(mapCtx, in.GetInfoType())
+	out := &krmdlpv1alpha1.InfoTypeStats{}
+	out.InfoType = InfoType_v1alpha1_FromProto(mapCtx, in.GetInfoType())
 	out.Count = direct.LazyPtr(in.GetCount())
 	return out
 }
-func InfoTypeStats_ToProto(mapCtx *direct.MapContext, in *krm.InfoTypeStats) *pb.InfoTypeStats {
+func InfoTypeStats_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.InfoTypeStats) *pb.InfoTypeStats {
 	if in == nil {
 		return nil
 	}
 	out := &pb.InfoTypeStats{}
-	out.InfoType = InfoType_ToProto(mapCtx, in.InfoType)
+	out.InfoType = InfoType_v1alpha1_ToProto(mapCtx, in.InfoType)
 	out.Count = direct.ValueOf(in.Count)
 	return out
 }
-func InfoTypeTransformations_FromProto(mapCtx *direct.MapContext, in *pb.InfoTypeTransformations) *krm.InfoTypeTransformations {
+func InfoTypeTransformations_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InfoTypeTransformations) *krmdlpv1alpha1.InfoTypeTransformations {
 	if in == nil {
 		return nil
 	}
-	out := &krm.InfoTypeTransformations{}
-	out.Transformations = direct.Slice_FromProto(mapCtx, in.Transformations, InfoTypeTransformations_InfoTypeTransformation_FromProto)
+	out := &krmdlpv1alpha1.InfoTypeTransformations{}
+	out.Transformations = direct.Slice_FromProto(mapCtx, in.Transformations, InfoTypeTransformations_InfoTypeTransformation_v1alpha1_FromProto)
 	return out
 }
-func InfoTypeTransformations_ToProto(mapCtx *direct.MapContext, in *krm.InfoTypeTransformations) *pb.InfoTypeTransformations {
+func InfoTypeTransformations_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.InfoTypeTransformations) *pb.InfoTypeTransformations {
 	if in == nil {
 		return nil
 	}
 	out := &pb.InfoTypeTransformations{}
-	out.Transformations = direct.Slice_ToProto(mapCtx, in.Transformations, InfoTypeTransformations_InfoTypeTransformation_ToProto)
+	out.Transformations = direct.Slice_ToProto(mapCtx, in.Transformations, InfoTypeTransformations_InfoTypeTransformation_v1alpha1_ToProto)
 	return out
 }
-func InfoTypeTransformations_InfoTypeTransformation_FromProto(mapCtx *direct.MapContext, in *pb.InfoTypeTransformations_InfoTypeTransformation) *krm.InfoTypeTransformations_InfoTypeTransformation {
+func InfoTypeTransformations_InfoTypeTransformation_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InfoTypeTransformations_InfoTypeTransformation) *krmdlpv1alpha1.InfoTypeTransformations_InfoTypeTransformation {
 	if in == nil {
 		return nil
 	}
-	out := &krm.InfoTypeTransformations_InfoTypeTransformation{}
-	out.InfoTypes = direct.Slice_FromProto(mapCtx, in.InfoTypes, InfoType_FromProto)
-	out.PrimitiveTransformation = PrimitiveTransformation_FromProto(mapCtx, in.GetPrimitiveTransformation())
+	out := &krmdlpv1alpha1.InfoTypeTransformations_InfoTypeTransformation{}
+	out.InfoTypes = direct.Slice_FromProto(mapCtx, in.InfoTypes, InfoType_v1alpha1_FromProto)
+	out.PrimitiveTransformation = PrimitiveTransformation_v1alpha1_FromProto(mapCtx, in.GetPrimitiveTransformation())
 	return out
 }
-func InfoTypeTransformations_InfoTypeTransformation_ToProto(mapCtx *direct.MapContext, in *krm.InfoTypeTransformations_InfoTypeTransformation) *pb.InfoTypeTransformations_InfoTypeTransformation {
+func InfoTypeTransformations_InfoTypeTransformation_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.InfoTypeTransformations_InfoTypeTransformation) *pb.InfoTypeTransformations_InfoTypeTransformation {
 	if in == nil {
 		return nil
 	}
 	out := &pb.InfoTypeTransformations_InfoTypeTransformation{}
-	out.InfoTypes = direct.Slice_ToProto(mapCtx, in.InfoTypes, InfoType_ToProto)
-	out.PrimitiveTransformation = PrimitiveTransformation_ToProto(mapCtx, in.PrimitiveTransformation)
+	out.InfoTypes = direct.Slice_ToProto(mapCtx, in.InfoTypes, InfoType_v1alpha1_ToProto)
+	out.PrimitiveTransformation = PrimitiveTransformation_v1alpha1_ToProto(mapCtx, in.PrimitiveTransformation)
 	return out
 }
-func InspectConfig_FromProto(mapCtx *direct.MapContext, in *pb.InspectConfig) *krm.InspectConfig {
+func InspectConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InspectConfig) *krmdlpv1alpha1.InspectConfig {
 	if in == nil {
 		return nil
 	}
-	out := &krm.InspectConfig{}
-	out.InfoTypes = direct.Slice_FromProto(mapCtx, in.InfoTypes, InfoType_FromProto)
+	out := &krmdlpv1alpha1.InspectConfig{}
+	out.InfoTypes = direct.Slice_FromProto(mapCtx, in.InfoTypes, InfoType_v1alpha1_FromProto)
 	out.MinLikelihood = direct.Enum_FromProto(mapCtx, in.GetMinLikelihood())
-	out.MinLikelihoodPerInfoType = direct.Slice_FromProto(mapCtx, in.MinLikelihoodPerInfoType, InspectConfig_InfoTypeLikelihood_FromProto)
-	out.Limits = InspectConfig_FindingLimits_FromProto(mapCtx, in.GetLimits())
+	out.MinLikelihoodPerInfoType = direct.Slice_FromProto(mapCtx, in.MinLikelihoodPerInfoType, InspectConfig_InfoTypeLikelihood_v1alpha1_FromProto)
+	out.Limits = InspectConfig_FindingLimits_v1alpha1_FromProto(mapCtx, in.GetLimits())
 	out.IncludeQuote = direct.LazyPtr(in.GetIncludeQuote())
 	out.ExcludeInfoTypes = direct.LazyPtr(in.GetExcludeInfoTypes())
-	out.CustomInfoTypes = direct.Slice_FromProto(mapCtx, in.CustomInfoTypes, CustomInfoType_FromProto)
+	out.CustomInfoTypes = direct.Slice_FromProto(mapCtx, in.CustomInfoTypes, CustomInfoType_v1alpha1_FromProto)
 	out.ContentOptions = direct.EnumSlice_FromProto(mapCtx, in.ContentOptions)
-	out.RuleSet = direct.Slice_FromProto(mapCtx, in.RuleSet, InspectionRuleSet_FromProto)
+	out.RuleSet = direct.Slice_FromProto(mapCtx, in.RuleSet, InspectionRuleSet_v1alpha1_FromProto)
 	return out
 }
-func InspectConfig_ToProto(mapCtx *direct.MapContext, in *krm.InspectConfig) *pb.InspectConfig {
+func InspectConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.InspectConfig) *pb.InspectConfig {
 	if in == nil {
 		return nil
 	}
 	out := &pb.InspectConfig{}
-	out.InfoTypes = direct.Slice_ToProto(mapCtx, in.InfoTypes, InfoType_ToProto)
+	out.InfoTypes = direct.Slice_ToProto(mapCtx, in.InfoTypes, InfoType_v1alpha1_ToProto)
 	out.MinLikelihood = direct.Enum_ToProto[pb.Likelihood](mapCtx, in.MinLikelihood)
-	out.MinLikelihoodPerInfoType = direct.Slice_ToProto(mapCtx, in.MinLikelihoodPerInfoType, InspectConfig_InfoTypeLikelihood_ToProto)
-	out.Limits = InspectConfig_FindingLimits_ToProto(mapCtx, in.Limits)
+	out.MinLikelihoodPerInfoType = direct.Slice_ToProto(mapCtx, in.MinLikelihoodPerInfoType, InspectConfig_InfoTypeLikelihood_v1alpha1_ToProto)
+	out.Limits = InspectConfig_FindingLimits_v1alpha1_ToProto(mapCtx, in.Limits)
 	out.IncludeQuote = direct.ValueOf(in.IncludeQuote)
 	out.ExcludeInfoTypes = direct.ValueOf(in.ExcludeInfoTypes)
-	out.CustomInfoTypes = direct.Slice_ToProto(mapCtx, in.CustomInfoTypes, CustomInfoType_ToProto)
+	out.CustomInfoTypes = direct.Slice_ToProto(mapCtx, in.CustomInfoTypes, CustomInfoType_v1alpha1_ToProto)
 	out.ContentOptions = direct.EnumSlice_ToProto[pb.ContentOption](mapCtx, in.ContentOptions)
-	out.RuleSet = direct.Slice_ToProto(mapCtx, in.RuleSet, InspectionRuleSet_ToProto)
+	out.RuleSet = direct.Slice_ToProto(mapCtx, in.RuleSet, InspectionRuleSet_v1alpha1_ToProto)
 	return out
 }
-func InspectConfig_FindingLimits_FromProto(mapCtx *direct.MapContext, in *pb.InspectConfig_FindingLimits) *krm.InspectConfig_FindingLimits {
+func InspectConfig_FindingLimits_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InspectConfig_FindingLimits) *krmdlpv1alpha1.InspectConfig_FindingLimits {
 	if in == nil {
 		return nil
 	}
-	out := &krm.InspectConfig_FindingLimits{}
+	out := &krmdlpv1alpha1.InspectConfig_FindingLimits{}
 	out.MaxFindingsPerItem = direct.LazyPtr(in.GetMaxFindingsPerItem())
 	out.MaxFindingsPerRequest = direct.LazyPtr(in.GetMaxFindingsPerRequest())
-	out.MaxFindingsPerInfoType = direct.Slice_FromProto(mapCtx, in.MaxFindingsPerInfoType, InspectConfig_FindingLimits_InfoTypeLimit_FromProto)
+	out.MaxFindingsPerInfoType = direct.Slice_FromProto(mapCtx, in.MaxFindingsPerInfoType, InspectConfig_FindingLimits_InfoTypeLimit_v1alpha1_FromProto)
 	return out
 }
-func InspectConfig_FindingLimits_ToProto(mapCtx *direct.MapContext, in *krm.InspectConfig_FindingLimits) *pb.InspectConfig_FindingLimits {
+func InspectConfig_FindingLimits_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.InspectConfig_FindingLimits) *pb.InspectConfig_FindingLimits {
 	if in == nil {
 		return nil
 	}
 	out := &pb.InspectConfig_FindingLimits{}
 	out.MaxFindingsPerItem = direct.ValueOf(in.MaxFindingsPerItem)
 	out.MaxFindingsPerRequest = direct.ValueOf(in.MaxFindingsPerRequest)
-	out.MaxFindingsPerInfoType = direct.Slice_ToProto(mapCtx, in.MaxFindingsPerInfoType, InspectConfig_FindingLimits_InfoTypeLimit_ToProto)
+	out.MaxFindingsPerInfoType = direct.Slice_ToProto(mapCtx, in.MaxFindingsPerInfoType, InspectConfig_FindingLimits_InfoTypeLimit_v1alpha1_ToProto)
 	return out
 }
-func InspectConfig_FindingLimits_InfoTypeLimit_FromProto(mapCtx *direct.MapContext, in *pb.InspectConfig_FindingLimits_InfoTypeLimit) *krm.InspectConfig_FindingLimits_InfoTypeLimit {
+func InspectConfig_FindingLimits_InfoTypeLimit_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InspectConfig_FindingLimits_InfoTypeLimit) *krmdlpv1alpha1.InspectConfig_FindingLimits_InfoTypeLimit {
 	if in == nil {
 		return nil
 	}
-	out := &krm.InspectConfig_FindingLimits_InfoTypeLimit{}
-	out.InfoType = InfoType_FromProto(mapCtx, in.GetInfoType())
+	out := &krmdlpv1alpha1.InspectConfig_FindingLimits_InfoTypeLimit{}
+	out.InfoType = InfoType_v1alpha1_FromProto(mapCtx, in.GetInfoType())
 	out.MaxFindings = direct.LazyPtr(in.GetMaxFindings())
 	return out
 }
-func InspectConfig_FindingLimits_InfoTypeLimit_ToProto(mapCtx *direct.MapContext, in *krm.InspectConfig_FindingLimits_InfoTypeLimit) *pb.InspectConfig_FindingLimits_InfoTypeLimit {
+func InspectConfig_FindingLimits_InfoTypeLimit_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.InspectConfig_FindingLimits_InfoTypeLimit) *pb.InspectConfig_FindingLimits_InfoTypeLimit {
 	if in == nil {
 		return nil
 	}
 	out := &pb.InspectConfig_FindingLimits_InfoTypeLimit{}
-	out.InfoType = InfoType_ToProto(mapCtx, in.InfoType)
+	out.InfoType = InfoType_v1alpha1_ToProto(mapCtx, in.InfoType)
 	out.MaxFindings = direct.ValueOf(in.MaxFindings)
 	return out
 }
-func InspectConfig_InfoTypeLikelihood_FromProto(mapCtx *direct.MapContext, in *pb.InspectConfig_InfoTypeLikelihood) *krm.InspectConfig_InfoTypeLikelihood {
+func InspectConfig_InfoTypeLikelihood_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InspectConfig_InfoTypeLikelihood) *krmdlpv1alpha1.InspectConfig_InfoTypeLikelihood {
 	if in == nil {
 		return nil
 	}
-	out := &krm.InspectConfig_InfoTypeLikelihood{}
-	out.InfoType = InfoType_FromProto(mapCtx, in.GetInfoType())
+	out := &krmdlpv1alpha1.InspectConfig_InfoTypeLikelihood{}
+	out.InfoType = InfoType_v1alpha1_FromProto(mapCtx, in.GetInfoType())
 	out.MinLikelihood = direct.Enum_FromProto(mapCtx, in.GetMinLikelihood())
 	return out
 }
-func InspectConfig_InfoTypeLikelihood_ToProto(mapCtx *direct.MapContext, in *krm.InspectConfig_InfoTypeLikelihood) *pb.InspectConfig_InfoTypeLikelihood {
+func InspectConfig_InfoTypeLikelihood_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.InspectConfig_InfoTypeLikelihood) *pb.InspectConfig_InfoTypeLikelihood {
 	if in == nil {
 		return nil
 	}
 	out := &pb.InspectConfig_InfoTypeLikelihood{}
-	out.InfoType = InfoType_ToProto(mapCtx, in.InfoType)
+	out.InfoType = InfoType_v1alpha1_ToProto(mapCtx, in.InfoType)
 	out.MinLikelihood = direct.Enum_ToProto[pb.Likelihood](mapCtx, in.MinLikelihood)
 	return out
 }
-func InspectDataSourceDetails_FromProto(mapCtx *direct.MapContext, in *pb.InspectDataSourceDetails) *krm.InspectDataSourceDetails {
+func InspectDataSourceDetails_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InspectDataSourceDetails) *krmdlpv1alpha1.InspectDataSourceDetails {
 	if in == nil {
 		return nil
 	}
-	out := &krm.InspectDataSourceDetails{}
-	out.RequestedOptions = InspectDataSourceDetails_RequestedOptions_FromProto(mapCtx, in.GetRequestedOptions())
-	out.Result = InspectDataSourceDetails_Result_FromProto(mapCtx, in.GetResult())
+	out := &krmdlpv1alpha1.InspectDataSourceDetails{}
+	out.RequestedOptions = InspectDataSourceDetails_RequestedOptions_v1alpha1_FromProto(mapCtx, in.GetRequestedOptions())
+	out.Result = InspectDataSourceDetails_Result_v1alpha1_FromProto(mapCtx, in.GetResult())
 	return out
 }
-func InspectDataSourceDetails_ToProto(mapCtx *direct.MapContext, in *krm.InspectDataSourceDetails) *pb.InspectDataSourceDetails {
+func InspectDataSourceDetails_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.InspectDataSourceDetails) *pb.InspectDataSourceDetails {
 	if in == nil {
 		return nil
 	}
 	out := &pb.InspectDataSourceDetails{}
-	out.RequestedOptions = InspectDataSourceDetails_RequestedOptions_ToProto(mapCtx, in.RequestedOptions)
-	out.Result = InspectDataSourceDetails_Result_ToProto(mapCtx, in.Result)
+	out.RequestedOptions = InspectDataSourceDetails_RequestedOptions_v1alpha1_ToProto(mapCtx, in.RequestedOptions)
+	out.Result = InspectDataSourceDetails_Result_v1alpha1_ToProto(mapCtx, in.Result)
 	return out
 }
-func InspectDataSourceDetailsObservedState_FromProto(mapCtx *direct.MapContext, in *pb.InspectDataSourceDetails) *krm.InspectDataSourceDetailsObservedState {
+func InspectDataSourceDetailsObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InspectDataSourceDetails) *krmdlpv1alpha1.InspectDataSourceDetailsObservedState {
 	if in == nil {
 		return nil
 	}
-	out := &krm.InspectDataSourceDetailsObservedState{}
-	out.RequestedOptions = InspectDataSourceDetails_RequestedOptionsObservedState_FromProto(mapCtx, in.GetRequestedOptions())
+	out := &krmdlpv1alpha1.InspectDataSourceDetailsObservedState{}
+	out.RequestedOptions = InspectDataSourceDetails_RequestedOptionsObservedState_v1alpha1_FromProto(mapCtx, in.GetRequestedOptions())
 	// MISSING: Result
 	return out
 }
-func InspectDataSourceDetailsObservedState_ToProto(mapCtx *direct.MapContext, in *krm.InspectDataSourceDetailsObservedState) *pb.InspectDataSourceDetails {
+func InspectDataSourceDetailsObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.InspectDataSourceDetailsObservedState) *pb.InspectDataSourceDetails {
 	if in == nil {
 		return nil
 	}
 	out := &pb.InspectDataSourceDetails{}
-	out.RequestedOptions = InspectDataSourceDetails_RequestedOptionsObservedState_ToProto(mapCtx, in.RequestedOptions)
+	out.RequestedOptions = InspectDataSourceDetails_RequestedOptionsObservedState_v1alpha1_ToProto(mapCtx, in.RequestedOptions)
 	// MISSING: Result
 	return out
 }
-func InspectDataSourceDetails_RequestedOptions_FromProto(mapCtx *direct.MapContext, in *pb.InspectDataSourceDetails_RequestedOptions) *krm.InspectDataSourceDetails_RequestedOptions {
+func InspectDataSourceDetails_RequestedOptions_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InspectDataSourceDetails_RequestedOptions) *krmdlpv1alpha1.InspectDataSourceDetails_RequestedOptions {
 	if in == nil {
 		return nil
 	}
-	out := &krm.InspectDataSourceDetails_RequestedOptions{}
-	out.SnapshotInspectTemplate = InspectTemplate_FromProto(mapCtx, in.GetSnapshotInspectTemplate())
-	out.JobConfig = InspectJobConfig_FromProto(mapCtx, in.GetJobConfig())
+	out := &krmdlpv1alpha1.InspectDataSourceDetails_RequestedOptions{}
+	out.SnapshotInspectTemplate = InspectTemplate_v1alpha1_FromProto(mapCtx, in.GetSnapshotInspectTemplate())
+	out.JobConfig = InspectJobConfig_v1alpha1_FromProto(mapCtx, in.GetJobConfig())
 	return out
 }
-func InspectDataSourceDetails_RequestedOptions_ToProto(mapCtx *direct.MapContext, in *krm.InspectDataSourceDetails_RequestedOptions) *pb.InspectDataSourceDetails_RequestedOptions {
+func InspectDataSourceDetails_RequestedOptions_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.InspectDataSourceDetails_RequestedOptions) *pb.InspectDataSourceDetails_RequestedOptions {
 	if in == nil {
 		return nil
 	}
 	out := &pb.InspectDataSourceDetails_RequestedOptions{}
-	out.SnapshotInspectTemplate = InspectTemplate_ToProto(mapCtx, in.SnapshotInspectTemplate)
-	out.JobConfig = InspectJobConfig_ToProto(mapCtx, in.JobConfig)
+	out.SnapshotInspectTemplate = InspectTemplate_v1alpha1_ToProto(mapCtx, in.SnapshotInspectTemplate)
+	out.JobConfig = InspectJobConfig_v1alpha1_ToProto(mapCtx, in.JobConfig)
 	return out
 }
-func InspectDataSourceDetails_RequestedOptionsObservedState_FromProto(mapCtx *direct.MapContext, in *pb.InspectDataSourceDetails_RequestedOptions) *krm.InspectDataSourceDetails_RequestedOptionsObservedState {
+func InspectDataSourceDetails_RequestedOptionsObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InspectDataSourceDetails_RequestedOptions) *krmdlpv1alpha1.InspectDataSourceDetails_RequestedOptionsObservedState {
 	if in == nil {
 		return nil
 	}
-	out := &krm.InspectDataSourceDetails_RequestedOptionsObservedState{}
-	out.SnapshotInspectTemplate = InspectTemplateObservedState_FromProto(mapCtx, in.GetSnapshotInspectTemplate())
+	out := &krmdlpv1alpha1.InspectDataSourceDetails_RequestedOptionsObservedState{}
+	out.SnapshotInspectTemplate = InspectTemplateObservedState_v1alpha1_FromProto(mapCtx, in.GetSnapshotInspectTemplate())
 	// MISSING: JobConfig
 	return out
 }
-func InspectDataSourceDetails_RequestedOptionsObservedState_ToProto(mapCtx *direct.MapContext, in *krm.InspectDataSourceDetails_RequestedOptionsObservedState) *pb.InspectDataSourceDetails_RequestedOptions {
+func InspectDataSourceDetails_RequestedOptionsObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.InspectDataSourceDetails_RequestedOptionsObservedState) *pb.InspectDataSourceDetails_RequestedOptions {
 	if in == nil {
 		return nil
 	}
 	out := &pb.InspectDataSourceDetails_RequestedOptions{}
-	out.SnapshotInspectTemplate = InspectTemplateObservedState_ToProto(mapCtx, in.SnapshotInspectTemplate)
+	out.SnapshotInspectTemplate = InspectTemplateObservedState_v1alpha1_ToProto(mapCtx, in.SnapshotInspectTemplate)
 	// MISSING: JobConfig
 	return out
 }
-func InspectDataSourceDetails_Result_FromProto(mapCtx *direct.MapContext, in *pb.InspectDataSourceDetails_Result) *krm.InspectDataSourceDetails_Result {
+func InspectDataSourceDetails_Result_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InspectDataSourceDetails_Result) *krmdlpv1alpha1.InspectDataSourceDetails_Result {
 	if in == nil {
 		return nil
 	}
-	out := &krm.InspectDataSourceDetails_Result{}
+	out := &krmdlpv1alpha1.InspectDataSourceDetails_Result{}
 	out.ProcessedBytes = direct.LazyPtr(in.GetProcessedBytes())
 	out.TotalEstimatedBytes = direct.LazyPtr(in.GetTotalEstimatedBytes())
-	out.InfoTypeStats = direct.Slice_FromProto(mapCtx, in.InfoTypeStats, InfoTypeStats_FromProto)
+	out.InfoTypeStats = direct.Slice_FromProto(mapCtx, in.InfoTypeStats, InfoTypeStats_v1alpha1_FromProto)
 	out.NumRowsProcessed = direct.LazyPtr(in.GetNumRowsProcessed())
-	out.HybridStats = HybridInspectStatistics_FromProto(mapCtx, in.GetHybridStats())
+	out.HybridStats = HybridInspectStatistics_v1alpha1_FromProto(mapCtx, in.GetHybridStats())
 	return out
 }
-func InspectDataSourceDetails_Result_ToProto(mapCtx *direct.MapContext, in *krm.InspectDataSourceDetails_Result) *pb.InspectDataSourceDetails_Result {
+func InspectDataSourceDetails_Result_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.InspectDataSourceDetails_Result) *pb.InspectDataSourceDetails_Result {
 	if in == nil {
 		return nil
 	}
 	out := &pb.InspectDataSourceDetails_Result{}
 	out.ProcessedBytes = direct.ValueOf(in.ProcessedBytes)
 	out.TotalEstimatedBytes = direct.ValueOf(in.TotalEstimatedBytes)
-	out.InfoTypeStats = direct.Slice_ToProto(mapCtx, in.InfoTypeStats, InfoTypeStats_ToProto)
+	out.InfoTypeStats = direct.Slice_ToProto(mapCtx, in.InfoTypeStats, InfoTypeStats_v1alpha1_ToProto)
 	out.NumRowsProcessed = direct.ValueOf(in.NumRowsProcessed)
-	out.HybridStats = HybridInspectStatistics_ToProto(mapCtx, in.HybridStats)
+	out.HybridStats = HybridInspectStatistics_v1alpha1_ToProto(mapCtx, in.HybridStats)
 	return out
 }
-func InspectJobConfig_FromProto(mapCtx *direct.MapContext, in *pb.InspectJobConfig) *krm.InspectJobConfig {
+func InspectJobConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InspectJobConfig) *krmdlpv1alpha1.InspectJobConfig {
 	if in == nil {
 		return nil
 	}
-	out := &krm.InspectJobConfig{}
-	out.StorageConfig = StorageConfig_FromProto(mapCtx, in.GetStorageConfig())
-	out.InspectConfig = InspectConfig_FromProto(mapCtx, in.GetInspectConfig())
+	out := &krmdlpv1alpha1.InspectJobConfig{}
+	out.StorageConfig = StorageConfig_v1alpha1_FromProto(mapCtx, in.GetStorageConfig())
+	out.InspectConfig = InspectConfig_v1alpha1_FromProto(mapCtx, in.GetInspectConfig())
 	out.InspectTemplateName = direct.LazyPtr(in.GetInspectTemplateName())
-	out.Actions = direct.Slice_FromProto(mapCtx, in.Actions, Action_FromProto)
+	out.Actions = direct.Slice_FromProto(mapCtx, in.Actions, Action_v1alpha1_FromProto)
 	return out
 }
-func InspectJobConfig_ToProto(mapCtx *direct.MapContext, in *krm.InspectJobConfig) *pb.InspectJobConfig {
+func InspectJobConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.InspectJobConfig) *pb.InspectJobConfig {
 	if in == nil {
 		return nil
 	}
 	out := &pb.InspectJobConfig{}
-	out.StorageConfig = StorageConfig_ToProto(mapCtx, in.StorageConfig)
-	out.InspectConfig = InspectConfig_ToProto(mapCtx, in.InspectConfig)
+	out.StorageConfig = StorageConfig_v1alpha1_ToProto(mapCtx, in.StorageConfig)
+	out.InspectConfig = InspectConfig_v1alpha1_ToProto(mapCtx, in.InspectConfig)
 	out.InspectTemplateName = direct.ValueOf(in.InspectTemplateName)
-	out.Actions = direct.Slice_ToProto(mapCtx, in.Actions, Action_ToProto)
+	out.Actions = direct.Slice_ToProto(mapCtx, in.Actions, Action_v1alpha1_ToProto)
 	return out
 }
-func InspectTemplate_FromProto(mapCtx *direct.MapContext, in *pb.InspectTemplate) *krm.InspectTemplate {
+func InspectTemplate_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InspectTemplate) *krmdlpv1alpha1.InspectTemplate {
 	if in == nil {
 		return nil
 	}
-	out := &krm.InspectTemplate{}
+	out := &krmdlpv1alpha1.InspectTemplate{}
 	// MISSING: Name
 	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
 	out.Description = direct.LazyPtr(in.GetDescription())
 	// MISSING: CreateTime
 	// MISSING: UpdateTime
-	out.InspectConfig = InspectConfig_FromProto(mapCtx, in.GetInspectConfig())
+	out.InspectConfig = InspectConfig_v1alpha1_FromProto(mapCtx, in.GetInspectConfig())
 	return out
 }
-func InspectTemplate_ToProto(mapCtx *direct.MapContext, in *krm.InspectTemplate) *pb.InspectTemplate {
+func InspectTemplate_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.InspectTemplate) *pb.InspectTemplate {
 	if in == nil {
 		return nil
 	}
@@ -3697,14 +3746,14 @@ func InspectTemplate_ToProto(mapCtx *direct.MapContext, in *krm.InspectTemplate)
 	out.Description = direct.ValueOf(in.Description)
 	// MISSING: CreateTime
 	// MISSING: UpdateTime
-	out.InspectConfig = InspectConfig_ToProto(mapCtx, in.InspectConfig)
+	out.InspectConfig = InspectConfig_v1alpha1_ToProto(mapCtx, in.InspectConfig)
 	return out
 }
-func InspectTemplateObservedState_FromProto(mapCtx *direct.MapContext, in *pb.InspectTemplate) *krm.InspectTemplateObservedState {
+func InspectTemplateObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InspectTemplate) *krmdlpv1alpha1.InspectTemplateObservedState {
 	if in == nil {
 		return nil
 	}
-	out := &krm.InspectTemplateObservedState{}
+	out := &krmdlpv1alpha1.InspectTemplateObservedState{}
 	out.Name = direct.LazyPtr(in.GetName())
 	// MISSING: DisplayName
 	// MISSING: Description
@@ -3713,7 +3762,7 @@ func InspectTemplateObservedState_FromProto(mapCtx *direct.MapContext, in *pb.In
 	// MISSING: InspectConfig
 	return out
 }
-func InspectTemplateObservedState_ToProto(mapCtx *direct.MapContext, in *krm.InspectTemplateObservedState) *pb.InspectTemplate {
+func InspectTemplateObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.InspectTemplateObservedState) *pb.InspectTemplate {
 	if in == nil {
 		return nil
 	}
@@ -3726,56 +3775,56 @@ func InspectTemplateObservedState_ToProto(mapCtx *direct.MapContext, in *krm.Ins
 	// MISSING: InspectConfig
 	return out
 }
-func InspectionRule_FromProto(mapCtx *direct.MapContext, in *pb.InspectionRule) *krm.InspectionRule {
+func InspectionRule_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InspectionRule) *krmdlpv1alpha1.InspectionRule {
 	if in == nil {
 		return nil
 	}
-	out := &krm.InspectionRule{}
-	out.HotwordRule = CustomInfoType_DetectionRule_HotwordRule_FromProto(mapCtx, in.GetHotwordRule())
-	out.ExclusionRule = ExclusionRule_FromProto(mapCtx, in.GetExclusionRule())
+	out := &krmdlpv1alpha1.InspectionRule{}
+	out.HotwordRule = CustomInfoType_DetectionRule_HotwordRule_v1alpha1_FromProto(mapCtx, in.GetHotwordRule())
+	out.ExclusionRule = ExclusionRule_v1alpha1_FromProto(mapCtx, in.GetExclusionRule())
 	return out
 }
-func InspectionRule_ToProto(mapCtx *direct.MapContext, in *krm.InspectionRule) *pb.InspectionRule {
+func InspectionRule_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.InspectionRule) *pb.InspectionRule {
 	if in == nil {
 		return nil
 	}
 	out := &pb.InspectionRule{}
-	if oneof := CustomInfoType_DetectionRule_HotwordRule_ToProto(mapCtx, in.HotwordRule); oneof != nil {
+	if oneof := CustomInfoType_DetectionRule_HotwordRule_v1alpha1_ToProto(mapCtx, in.HotwordRule); oneof != nil {
 		out.Type = &pb.InspectionRule_HotwordRule{HotwordRule: oneof}
 	}
-	if oneof := ExclusionRule_ToProto(mapCtx, in.ExclusionRule); oneof != nil {
+	if oneof := ExclusionRule_v1alpha1_ToProto(mapCtx, in.ExclusionRule); oneof != nil {
 		out.Type = &pb.InspectionRule_ExclusionRule{ExclusionRule: oneof}
 	}
 	return out
 }
-func InspectionRuleSet_FromProto(mapCtx *direct.MapContext, in *pb.InspectionRuleSet) *krm.InspectionRuleSet {
+func InspectionRuleSet_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.InspectionRuleSet) *krmdlpv1alpha1.InspectionRuleSet {
 	if in == nil {
 		return nil
 	}
-	out := &krm.InspectionRuleSet{}
-	out.InfoTypes = direct.Slice_FromProto(mapCtx, in.InfoTypes, InfoType_FromProto)
-	out.Rules = direct.Slice_FromProto(mapCtx, in.Rules, InspectionRule_FromProto)
+	out := &krmdlpv1alpha1.InspectionRuleSet{}
+	out.InfoTypes = direct.Slice_FromProto(mapCtx, in.InfoTypes, InfoType_v1alpha1_FromProto)
+	out.Rules = direct.Slice_FromProto(mapCtx, in.Rules, InspectionRule_v1alpha1_FromProto)
 	return out
 }
-func InspectionRuleSet_ToProto(mapCtx *direct.MapContext, in *krm.InspectionRuleSet) *pb.InspectionRuleSet {
+func InspectionRuleSet_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.InspectionRuleSet) *pb.InspectionRuleSet {
 	if in == nil {
 		return nil
 	}
 	out := &pb.InspectionRuleSet{}
-	out.InfoTypes = direct.Slice_ToProto(mapCtx, in.InfoTypes, InfoType_ToProto)
-	out.Rules = direct.Slice_ToProto(mapCtx, in.Rules, InspectionRule_ToProto)
+	out.InfoTypes = direct.Slice_ToProto(mapCtx, in.InfoTypes, InfoType_v1alpha1_ToProto)
+	out.Rules = direct.Slice_ToProto(mapCtx, in.Rules, InspectionRule_v1alpha1_ToProto)
 	return out
 }
-func KMSWrappedCryptoKey_FromProto(mapCtx *direct.MapContext, in *pb.KmsWrappedCryptoKey) *krm.KMSWrappedCryptoKey {
+func KMSWrappedCryptoKey_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.KmsWrappedCryptoKey) *krmdlpv1alpha1.KMSWrappedCryptoKey {
 	if in == nil {
 		return nil
 	}
-	out := &krm.KMSWrappedCryptoKey{}
+	out := &krmdlpv1alpha1.KMSWrappedCryptoKey{}
 	out.WrappedKey = in.GetWrappedKey()
 	out.CryptoKeyName = direct.LazyPtr(in.GetCryptoKeyName())
 	return out
 }
-func KMSWrappedCryptoKey_ToProto(mapCtx *direct.MapContext, in *krm.KMSWrappedCryptoKey) *pb.KmsWrappedCryptoKey {
+func KMSWrappedCryptoKey_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.KMSWrappedCryptoKey) *pb.KmsWrappedCryptoKey {
 	if in == nil {
 		return nil
 	}
@@ -3784,15 +3833,15 @@ func KMSWrappedCryptoKey_ToProto(mapCtx *direct.MapContext, in *krm.KMSWrappedCr
 	out.CryptoKeyName = direct.ValueOf(in.CryptoKeyName)
 	return out
 }
-func KindExpression_FromProto(mapCtx *direct.MapContext, in *pb.KindExpression) *krm.KindExpression {
+func KindExpression_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.KindExpression) *krmdlpv1alpha1.KindExpression {
 	if in == nil {
 		return nil
 	}
-	out := &krm.KindExpression{}
+	out := &krmdlpv1alpha1.KindExpression{}
 	out.Name = direct.LazyPtr(in.GetName())
 	return out
 }
-func KindExpression_ToProto(mapCtx *direct.MapContext, in *krm.KindExpression) *pb.KindExpression {
+func KindExpression_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.KindExpression) *pb.KindExpression {
 	if in == nil {
 		return nil
 	}
@@ -3800,34 +3849,34 @@ func KindExpression_ToProto(mapCtx *direct.MapContext, in *krm.KindExpression) *
 	out.Name = direct.ValueOf(in.Name)
 	return out
 }
-func OtherCloudDiscoveryStartingLocation_FromProto(mapCtx *direct.MapContext, in *pb.OtherCloudDiscoveryStartingLocation) *krm.OtherCloudDiscoveryStartingLocation {
+func OtherCloudDiscoveryStartingLocation_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.OtherCloudDiscoveryStartingLocation) *krmdlpv1alpha1.OtherCloudDiscoveryStartingLocation {
 	if in == nil {
 		return nil
 	}
-	out := &krm.OtherCloudDiscoveryStartingLocation{}
-	out.AwsLocation = OtherCloudDiscoveryStartingLocation_AwsDiscoveryStartingLocation_FromProto(mapCtx, in.GetAwsLocation())
+	out := &krmdlpv1alpha1.OtherCloudDiscoveryStartingLocation{}
+	out.AwsLocation = OtherCloudDiscoveryStartingLocation_AwsDiscoveryStartingLocation_v1alpha1_FromProto(mapCtx, in.GetAwsLocation())
 	return out
 }
-func OtherCloudDiscoveryStartingLocation_ToProto(mapCtx *direct.MapContext, in *krm.OtherCloudDiscoveryStartingLocation) *pb.OtherCloudDiscoveryStartingLocation {
+func OtherCloudDiscoveryStartingLocation_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.OtherCloudDiscoveryStartingLocation) *pb.OtherCloudDiscoveryStartingLocation {
 	if in == nil {
 		return nil
 	}
 	out := &pb.OtherCloudDiscoveryStartingLocation{}
-	if oneof := OtherCloudDiscoveryStartingLocation_AwsDiscoveryStartingLocation_ToProto(mapCtx, in.AwsLocation); oneof != nil {
+	if oneof := OtherCloudDiscoveryStartingLocation_AwsDiscoveryStartingLocation_v1alpha1_ToProto(mapCtx, in.AwsLocation); oneof != nil {
 		out.Location = &pb.OtherCloudDiscoveryStartingLocation_AwsLocation{AwsLocation: oneof}
 	}
 	return out
 }
-func OtherCloudDiscoveryStartingLocation_AwsDiscoveryStartingLocation_FromProto(mapCtx *direct.MapContext, in *pb.OtherCloudDiscoveryStartingLocation_AwsDiscoveryStartingLocation) *krm.OtherCloudDiscoveryStartingLocation_AwsDiscoveryStartingLocation {
+func OtherCloudDiscoveryStartingLocation_AwsDiscoveryStartingLocation_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.OtherCloudDiscoveryStartingLocation_AwsDiscoveryStartingLocation) *krmdlpv1alpha1.OtherCloudDiscoveryStartingLocation_AwsDiscoveryStartingLocation {
 	if in == nil {
 		return nil
 	}
-	out := &krm.OtherCloudDiscoveryStartingLocation_AwsDiscoveryStartingLocation{}
+	out := &krmdlpv1alpha1.OtherCloudDiscoveryStartingLocation_AwsDiscoveryStartingLocation{}
 	out.AccountID = direct.LazyPtr(in.GetAccountId())
 	out.AllAssetInventoryAssets = direct.LazyPtr(in.GetAllAssetInventoryAssets())
 	return out
 }
-func OtherCloudDiscoveryStartingLocation_AwsDiscoveryStartingLocation_ToProto(mapCtx *direct.MapContext, in *krm.OtherCloudDiscoveryStartingLocation_AwsDiscoveryStartingLocation) *pb.OtherCloudDiscoveryStartingLocation_AwsDiscoveryStartingLocation {
+func OtherCloudDiscoveryStartingLocation_AwsDiscoveryStartingLocation_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.OtherCloudDiscoveryStartingLocation_AwsDiscoveryStartingLocation) *pb.OtherCloudDiscoveryStartingLocation_AwsDiscoveryStartingLocation {
 	if in == nil {
 		return nil
 	}
@@ -3852,158 +3901,158 @@ func OtherCloudDiscoveryStartingLocation_AwsDiscoveryStartingLocation_AllAssetIn
 	}
 	return &pb.OtherCloudDiscoveryStartingLocation_AwsDiscoveryStartingLocation_AllAssetInventoryAssets{AllAssetInventoryAssets: *in}
 }
-func OtherCloudDiscoveryTarget_FromProto(mapCtx *direct.MapContext, in *pb.OtherCloudDiscoveryTarget) *krm.OtherCloudDiscoveryTarget {
+func OtherCloudDiscoveryTarget_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.OtherCloudDiscoveryTarget) *krmdlpv1alpha1.OtherCloudDiscoveryTarget {
 	if in == nil {
 		return nil
 	}
-	out := &krm.OtherCloudDiscoveryTarget{}
-	out.DataSourceType = DataSourceType_FromProto(mapCtx, in.GetDataSourceType())
-	out.Filter = DiscoveryOtherCloudFilter_FromProto(mapCtx, in.GetFilter())
-	out.Conditions = DiscoveryOtherCloudConditions_FromProto(mapCtx, in.GetConditions())
-	out.GenerationCadence = DiscoveryOtherCloudGenerationCadence_FromProto(mapCtx, in.GetGenerationCadence())
-	out.Disabled = Disabled_FromProto(mapCtx, in.GetDisabled())
+	out := &krmdlpv1alpha1.OtherCloudDiscoveryTarget{}
+	out.DataSourceType = DataSourceType_v1alpha1_FromProto(mapCtx, in.GetDataSourceType())
+	out.Filter = DiscoveryOtherCloudFilter_v1alpha1_FromProto(mapCtx, in.GetFilter())
+	out.Conditions = DiscoveryOtherCloudConditions_v1alpha1_FromProto(mapCtx, in.GetConditions())
+	out.GenerationCadence = DiscoveryOtherCloudGenerationCadence_v1alpha1_FromProto(mapCtx, in.GetGenerationCadence())
+	out.Disabled = Disabled_v1alpha1_FromProto(mapCtx, in.GetDisabled())
 	return out
 }
-func OtherCloudDiscoveryTarget_ToProto(mapCtx *direct.MapContext, in *krm.OtherCloudDiscoveryTarget) *pb.OtherCloudDiscoveryTarget {
+func OtherCloudDiscoveryTarget_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.OtherCloudDiscoveryTarget) *pb.OtherCloudDiscoveryTarget {
 	if in == nil {
 		return nil
 	}
 	out := &pb.OtherCloudDiscoveryTarget{}
-	out.DataSourceType = DataSourceType_ToProto(mapCtx, in.DataSourceType)
-	out.Filter = DiscoveryOtherCloudFilter_ToProto(mapCtx, in.Filter)
-	out.Conditions = DiscoveryOtherCloudConditions_ToProto(mapCtx, in.Conditions)
-	if oneof := DiscoveryOtherCloudGenerationCadence_ToProto(mapCtx, in.GenerationCadence); oneof != nil {
+	out.DataSourceType = DataSourceType_v1alpha1_ToProto(mapCtx, in.DataSourceType)
+	out.Filter = DiscoveryOtherCloudFilter_v1alpha1_ToProto(mapCtx, in.Filter)
+	out.Conditions = DiscoveryOtherCloudConditions_v1alpha1_ToProto(mapCtx, in.Conditions)
+	if oneof := DiscoveryOtherCloudGenerationCadence_v1alpha1_ToProto(mapCtx, in.GenerationCadence); oneof != nil {
 		out.Cadence = &pb.OtherCloudDiscoveryTarget_GenerationCadence{GenerationCadence: oneof}
 	}
-	if oneof := Disabled_ToProto(mapCtx, in.Disabled); oneof != nil {
+	if oneof := Disabled_v1alpha1_ToProto(mapCtx, in.Disabled); oneof != nil {
 		out.Cadence = &pb.OtherCloudDiscoveryTarget_Disabled{Disabled: oneof}
 	}
 	return out
 }
-func OtherCloudDiscoveryTargetObservedState_FromProto(mapCtx *direct.MapContext, in *pb.OtherCloudDiscoveryTarget) *krm.OtherCloudDiscoveryTargetObservedState {
+func OtherCloudDiscoveryTargetObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.OtherCloudDiscoveryTarget) *krmdlpv1alpha1.OtherCloudDiscoveryTargetObservedState {
 	if in == nil {
 		return nil
 	}
-	out := &krm.OtherCloudDiscoveryTargetObservedState{}
-	out.DataSourceType = DataSourceTypeObservedState_FromProto(mapCtx, in.GetDataSourceType())
+	out := &krmdlpv1alpha1.OtherCloudDiscoveryTargetObservedState{}
+	out.DataSourceType = DataSourceTypeObservedState_v1alpha1_FromProto(mapCtx, in.GetDataSourceType())
 	// MISSING: Filter
 	// MISSING: Conditions
 	// MISSING: GenerationCadence
 	// MISSING: Disabled
 	return out
 }
-func OtherCloudDiscoveryTargetObservedState_ToProto(mapCtx *direct.MapContext, in *krm.OtherCloudDiscoveryTargetObservedState) *pb.OtherCloudDiscoveryTarget {
+func OtherCloudDiscoveryTargetObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.OtherCloudDiscoveryTargetObservedState) *pb.OtherCloudDiscoveryTarget {
 	if in == nil {
 		return nil
 	}
 	out := &pb.OtherCloudDiscoveryTarget{}
-	out.DataSourceType = DataSourceTypeObservedState_ToProto(mapCtx, in.DataSourceType)
+	out.DataSourceType = DataSourceTypeObservedState_v1alpha1_ToProto(mapCtx, in.DataSourceType)
 	// MISSING: Filter
 	// MISSING: Conditions
 	// MISSING: GenerationCadence
 	// MISSING: Disabled
 	return out
 }
-func OtherCloudResourceCollection_FromProto(mapCtx *direct.MapContext, in *pb.OtherCloudResourceCollection) *krm.OtherCloudResourceCollection {
+func OtherCloudResourceCollection_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.OtherCloudResourceCollection) *krmdlpv1alpha1.OtherCloudResourceCollection {
 	if in == nil {
 		return nil
 	}
-	out := &krm.OtherCloudResourceCollection{}
-	out.IncludeRegexes = OtherCloudResourceRegexes_FromProto(mapCtx, in.GetIncludeRegexes())
+	out := &krmdlpv1alpha1.OtherCloudResourceCollection{}
+	out.IncludeRegexes = OtherCloudResourceRegexes_v1alpha1_FromProto(mapCtx, in.GetIncludeRegexes())
 	return out
 }
-func OtherCloudResourceCollection_ToProto(mapCtx *direct.MapContext, in *krm.OtherCloudResourceCollection) *pb.OtherCloudResourceCollection {
+func OtherCloudResourceCollection_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.OtherCloudResourceCollection) *pb.OtherCloudResourceCollection {
 	if in == nil {
 		return nil
 	}
 	out := &pb.OtherCloudResourceCollection{}
-	if oneof := OtherCloudResourceRegexes_ToProto(mapCtx, in.IncludeRegexes); oneof != nil {
+	if oneof := OtherCloudResourceRegexes_v1alpha1_ToProto(mapCtx, in.IncludeRegexes); oneof != nil {
 		out.Pattern = &pb.OtherCloudResourceCollection_IncludeRegexes{IncludeRegexes: oneof}
 	}
 	return out
 }
-func OtherCloudResourceRegex_FromProto(mapCtx *direct.MapContext, in *pb.OtherCloudResourceRegex) *krm.OtherCloudResourceRegex {
+func OtherCloudResourceRegex_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.OtherCloudResourceRegex) *krmdlpv1alpha1.OtherCloudResourceRegex {
 	if in == nil {
 		return nil
 	}
-	out := &krm.OtherCloudResourceRegex{}
-	out.AmazonS3BucketRegex = AmazonS3BucketRegex_FromProto(mapCtx, in.GetAmazonS3BucketRegex())
+	out := &krmdlpv1alpha1.OtherCloudResourceRegex{}
+	out.AmazonS3BucketRegex = AmazonS3BucketRegex_v1alpha1_FromProto(mapCtx, in.GetAmazonS3BucketRegex())
 	return out
 }
-func OtherCloudResourceRegex_ToProto(mapCtx *direct.MapContext, in *krm.OtherCloudResourceRegex) *pb.OtherCloudResourceRegex {
+func OtherCloudResourceRegex_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.OtherCloudResourceRegex) *pb.OtherCloudResourceRegex {
 	if in == nil {
 		return nil
 	}
 	out := &pb.OtherCloudResourceRegex{}
-	if oneof := AmazonS3BucketRegex_ToProto(mapCtx, in.AmazonS3BucketRegex); oneof != nil {
+	if oneof := AmazonS3BucketRegex_v1alpha1_ToProto(mapCtx, in.AmazonS3BucketRegex); oneof != nil {
 		out.ResourceRegex = &pb.OtherCloudResourceRegex_AmazonS3BucketRegex{AmazonS3BucketRegex: oneof}
 	}
 	return out
 }
-func OtherCloudResourceRegexes_FromProto(mapCtx *direct.MapContext, in *pb.OtherCloudResourceRegexes) *krm.OtherCloudResourceRegexes {
+func OtherCloudResourceRegexes_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.OtherCloudResourceRegexes) *krmdlpv1alpha1.OtherCloudResourceRegexes {
 	if in == nil {
 		return nil
 	}
-	out := &krm.OtherCloudResourceRegexes{}
-	out.Patterns = direct.Slice_FromProto(mapCtx, in.Patterns, OtherCloudResourceRegex_FromProto)
+	out := &krmdlpv1alpha1.OtherCloudResourceRegexes{}
+	out.Patterns = direct.Slice_FromProto(mapCtx, in.Patterns, OtherCloudResourceRegex_v1alpha1_FromProto)
 	return out
 }
-func OtherCloudResourceRegexes_ToProto(mapCtx *direct.MapContext, in *krm.OtherCloudResourceRegexes) *pb.OtherCloudResourceRegexes {
+func OtherCloudResourceRegexes_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.OtherCloudResourceRegexes) *pb.OtherCloudResourceRegexes {
 	if in == nil {
 		return nil
 	}
 	out := &pb.OtherCloudResourceRegexes{}
-	out.Patterns = direct.Slice_ToProto(mapCtx, in.Patterns, OtherCloudResourceRegex_ToProto)
+	out.Patterns = direct.Slice_ToProto(mapCtx, in.Patterns, OtherCloudResourceRegex_v1alpha1_ToProto)
 	return out
 }
-func OtherCloudSingleResourceReference_FromProto(mapCtx *direct.MapContext, in *pb.OtherCloudSingleResourceReference) *krm.OtherCloudSingleResourceReference {
+func OtherCloudSingleResourceReference_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.OtherCloudSingleResourceReference) *krmdlpv1alpha1.OtherCloudSingleResourceReference {
 	if in == nil {
 		return nil
 	}
-	out := &krm.OtherCloudSingleResourceReference{}
-	out.AmazonS3Bucket = AmazonS3Bucket_FromProto(mapCtx, in.GetAmazonS3Bucket())
+	out := &krmdlpv1alpha1.OtherCloudSingleResourceReference{}
+	out.AmazonS3Bucket = AmazonS3Bucket_v1alpha1_FromProto(mapCtx, in.GetAmazonS3Bucket())
 	return out
 }
-func OtherCloudSingleResourceReference_ToProto(mapCtx *direct.MapContext, in *krm.OtherCloudSingleResourceReference) *pb.OtherCloudSingleResourceReference {
+func OtherCloudSingleResourceReference_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.OtherCloudSingleResourceReference) *pb.OtherCloudSingleResourceReference {
 	if in == nil {
 		return nil
 	}
 	out := &pb.OtherCloudSingleResourceReference{}
-	if oneof := AmazonS3Bucket_ToProto(mapCtx, in.AmazonS3Bucket); oneof != nil {
+	if oneof := AmazonS3Bucket_v1alpha1_ToProto(mapCtx, in.AmazonS3Bucket); oneof != nil {
 		out.Resource = &pb.OtherCloudSingleResourceReference_AmazonS3Bucket{AmazonS3Bucket: oneof}
 	}
 	return out
 }
-func OutputStorageConfig_FromProto(mapCtx *direct.MapContext, in *pb.OutputStorageConfig) *krm.OutputStorageConfig {
+func OutputStorageConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.OutputStorageConfig) *krmdlpv1alpha1.OutputStorageConfig {
 	if in == nil {
 		return nil
 	}
-	out := &krm.OutputStorageConfig{}
-	out.Table = BigQueryTable_FromProto(mapCtx, in.GetTable())
+	out := &krmdlpv1alpha1.OutputStorageConfig{}
+	out.Table = BigQueryTable_v1alpha1_FromProto(mapCtx, in.GetTable())
 	out.OutputSchema = direct.Enum_FromProto(mapCtx, in.GetOutputSchema())
 	return out
 }
-func OutputStorageConfig_ToProto(mapCtx *direct.MapContext, in *krm.OutputStorageConfig) *pb.OutputStorageConfig {
+func OutputStorageConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.OutputStorageConfig) *pb.OutputStorageConfig {
 	if in == nil {
 		return nil
 	}
 	out := &pb.OutputStorageConfig{}
-	if oneof := BigQueryTable_ToProto(mapCtx, in.Table); oneof != nil {
+	if oneof := BigQueryTable_v1alpha1_ToProto(mapCtx, in.Table); oneof != nil {
 		out.Type = &pb.OutputStorageConfig_Table{Table: oneof}
 	}
 	out.OutputSchema = direct.Enum_ToProto[pb.OutputStorageConfig_OutputSchema](mapCtx, in.OutputSchema)
 	return out
 }
-func PartitionID_FromProto(mapCtx *direct.MapContext, in *pb.PartitionId) *krm.PartitionID {
+func PartitionID_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.PartitionId) *krmdlpv1alpha1.PartitionID {
 	if in == nil {
 		return nil
 	}
-	out := &krm.PartitionID{}
+	out := &krmdlpv1alpha1.PartitionID{}
 	out.ProjectID = direct.LazyPtr(in.GetProjectId())
 	out.NamespaceID = direct.LazyPtr(in.GetNamespaceId())
 	return out
 }
-func PartitionID_ToProto(mapCtx *direct.MapContext, in *krm.PartitionID) *pb.PartitionId {
+func PartitionID_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.PartitionID) *pb.PartitionId {
 	if in == nil {
 		return nil
 	}
@@ -4012,242 +4061,242 @@ func PartitionID_ToProto(mapCtx *direct.MapContext, in *krm.PartitionID) *pb.Par
 	out.NamespaceId = direct.ValueOf(in.NamespaceID)
 	return out
 }
-func PrimitiveTransformation_FromProto(mapCtx *direct.MapContext, in *pb.PrimitiveTransformation) *krm.PrimitiveTransformation {
+func PrimitiveTransformation_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.PrimitiveTransformation) *krmdlpv1alpha1.PrimitiveTransformation {
 	if in == nil {
 		return nil
 	}
-	out := &krm.PrimitiveTransformation{}
-	out.ReplaceConfig = ReplaceValueConfig_FromProto(mapCtx, in.GetReplaceConfig())
-	out.RedactConfig = RedactConfig_FromProto(mapCtx, in.GetRedactConfig())
-	out.CharacterMaskConfig = CharacterMaskConfig_FromProto(mapCtx, in.GetCharacterMaskConfig())
-	out.CryptoReplaceFfxFpeConfig = CryptoReplaceFfxFpeConfig_FromProto(mapCtx, in.GetCryptoReplaceFfxFpeConfig())
-	out.FixedSizeBucketingConfig = FixedSizeBucketingConfig_FromProto(mapCtx, in.GetFixedSizeBucketingConfig())
-	out.BucketingConfig = BucketingConfig_FromProto(mapCtx, in.GetBucketingConfig())
-	out.ReplaceWithInfoTypeConfig = ReplaceWithInfoTypeConfig_FromProto(mapCtx, in.GetReplaceWithInfoTypeConfig())
-	out.TimePartConfig = TimePartConfig_FromProto(mapCtx, in.GetTimePartConfig())
-	out.CryptoHashConfig = CryptoHashConfig_FromProto(mapCtx, in.GetCryptoHashConfig())
-	out.DateShiftConfig = DateShiftConfig_FromProto(mapCtx, in.GetDateShiftConfig())
-	out.CryptoDeterministicConfig = CryptoDeterministicConfig_FromProto(mapCtx, in.GetCryptoDeterministicConfig())
-	out.ReplaceDictionaryConfig = ReplaceDictionaryConfig_FromProto(mapCtx, in.GetReplaceDictionaryConfig())
+	out := &krmdlpv1alpha1.PrimitiveTransformation{}
+	out.ReplaceConfig = ReplaceValueConfig_v1alpha1_FromProto(mapCtx, in.GetReplaceConfig())
+	out.RedactConfig = RedactConfig_v1alpha1_FromProto(mapCtx, in.GetRedactConfig())
+	out.CharacterMaskConfig = CharacterMaskConfig_v1alpha1_FromProto(mapCtx, in.GetCharacterMaskConfig())
+	out.CryptoReplaceFfxFpeConfig = CryptoReplaceFfxFpeConfig_v1alpha1_FromProto(mapCtx, in.GetCryptoReplaceFfxFpeConfig())
+	out.FixedSizeBucketingConfig = FixedSizeBucketingConfig_v1alpha1_FromProto(mapCtx, in.GetFixedSizeBucketingConfig())
+	out.BucketingConfig = BucketingConfig_v1alpha1_FromProto(mapCtx, in.GetBucketingConfig())
+	out.ReplaceWithInfoTypeConfig = ReplaceWithInfoTypeConfig_v1alpha1_FromProto(mapCtx, in.GetReplaceWithInfoTypeConfig())
+	out.TimePartConfig = TimePartConfig_v1alpha1_FromProto(mapCtx, in.GetTimePartConfig())
+	out.CryptoHashConfig = CryptoHashConfig_v1alpha1_FromProto(mapCtx, in.GetCryptoHashConfig())
+	out.DateShiftConfig = DateShiftConfig_v1alpha1_FromProto(mapCtx, in.GetDateShiftConfig())
+	out.CryptoDeterministicConfig = CryptoDeterministicConfig_v1alpha1_FromProto(mapCtx, in.GetCryptoDeterministicConfig())
+	out.ReplaceDictionaryConfig = ReplaceDictionaryConfig_v1alpha1_FromProto(mapCtx, in.GetReplaceDictionaryConfig())
 	return out
 }
-func PrimitiveTransformation_ToProto(mapCtx *direct.MapContext, in *krm.PrimitiveTransformation) *pb.PrimitiveTransformation {
+func PrimitiveTransformation_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.PrimitiveTransformation) *pb.PrimitiveTransformation {
 	if in == nil {
 		return nil
 	}
 	out := &pb.PrimitiveTransformation{}
-	if oneof := ReplaceValueConfig_ToProto(mapCtx, in.ReplaceConfig); oneof != nil {
+	if oneof := ReplaceValueConfig_v1alpha1_ToProto(mapCtx, in.ReplaceConfig); oneof != nil {
 		out.Transformation = &pb.PrimitiveTransformation_ReplaceConfig{ReplaceConfig: oneof}
 	}
-	if oneof := RedactConfig_ToProto(mapCtx, in.RedactConfig); oneof != nil {
+	if oneof := RedactConfig_v1alpha1_ToProto(mapCtx, in.RedactConfig); oneof != nil {
 		out.Transformation = &pb.PrimitiveTransformation_RedactConfig{RedactConfig: oneof}
 	}
-	if oneof := CharacterMaskConfig_ToProto(mapCtx, in.CharacterMaskConfig); oneof != nil {
+	if oneof := CharacterMaskConfig_v1alpha1_ToProto(mapCtx, in.CharacterMaskConfig); oneof != nil {
 		out.Transformation = &pb.PrimitiveTransformation_CharacterMaskConfig{CharacterMaskConfig: oneof}
 	}
-	if oneof := CryptoReplaceFfxFpeConfig_ToProto(mapCtx, in.CryptoReplaceFfxFpeConfig); oneof != nil {
+	if oneof := CryptoReplaceFfxFpeConfig_v1alpha1_ToProto(mapCtx, in.CryptoReplaceFfxFpeConfig); oneof != nil {
 		out.Transformation = &pb.PrimitiveTransformation_CryptoReplaceFfxFpeConfig{CryptoReplaceFfxFpeConfig: oneof}
 	}
-	if oneof := FixedSizeBucketingConfig_ToProto(mapCtx, in.FixedSizeBucketingConfig); oneof != nil {
+	if oneof := FixedSizeBucketingConfig_v1alpha1_ToProto(mapCtx, in.FixedSizeBucketingConfig); oneof != nil {
 		out.Transformation = &pb.PrimitiveTransformation_FixedSizeBucketingConfig{FixedSizeBucketingConfig: oneof}
 	}
-	if oneof := BucketingConfig_ToProto(mapCtx, in.BucketingConfig); oneof != nil {
+	if oneof := BucketingConfig_v1alpha1_ToProto(mapCtx, in.BucketingConfig); oneof != nil {
 		out.Transformation = &pb.PrimitiveTransformation_BucketingConfig{BucketingConfig: oneof}
 	}
-	if oneof := ReplaceWithInfoTypeConfig_ToProto(mapCtx, in.ReplaceWithInfoTypeConfig); oneof != nil {
+	if oneof := ReplaceWithInfoTypeConfig_v1alpha1_ToProto(mapCtx, in.ReplaceWithInfoTypeConfig); oneof != nil {
 		out.Transformation = &pb.PrimitiveTransformation_ReplaceWithInfoTypeConfig{ReplaceWithInfoTypeConfig: oneof}
 	}
-	if oneof := TimePartConfig_ToProto(mapCtx, in.TimePartConfig); oneof != nil {
+	if oneof := TimePartConfig_v1alpha1_ToProto(mapCtx, in.TimePartConfig); oneof != nil {
 		out.Transformation = &pb.PrimitiveTransformation_TimePartConfig{TimePartConfig: oneof}
 	}
-	if oneof := CryptoHashConfig_ToProto(mapCtx, in.CryptoHashConfig); oneof != nil {
+	if oneof := CryptoHashConfig_v1alpha1_ToProto(mapCtx, in.CryptoHashConfig); oneof != nil {
 		out.Transformation = &pb.PrimitiveTransformation_CryptoHashConfig{CryptoHashConfig: oneof}
 	}
-	if oneof := DateShiftConfig_ToProto(mapCtx, in.DateShiftConfig); oneof != nil {
+	if oneof := DateShiftConfig_v1alpha1_ToProto(mapCtx, in.DateShiftConfig); oneof != nil {
 		out.Transformation = &pb.PrimitiveTransformation_DateShiftConfig{DateShiftConfig: oneof}
 	}
-	if oneof := CryptoDeterministicConfig_ToProto(mapCtx, in.CryptoDeterministicConfig); oneof != nil {
+	if oneof := CryptoDeterministicConfig_v1alpha1_ToProto(mapCtx, in.CryptoDeterministicConfig); oneof != nil {
 		out.Transformation = &pb.PrimitiveTransformation_CryptoDeterministicConfig{CryptoDeterministicConfig: oneof}
 	}
-	if oneof := ReplaceDictionaryConfig_ToProto(mapCtx, in.ReplaceDictionaryConfig); oneof != nil {
+	if oneof := ReplaceDictionaryConfig_v1alpha1_ToProto(mapCtx, in.ReplaceDictionaryConfig); oneof != nil {
 		out.Transformation = &pb.PrimitiveTransformation_ReplaceDictionaryConfig{ReplaceDictionaryConfig: oneof}
 	}
 	return out
 }
-func PrivacyMetric_FromProto(mapCtx *direct.MapContext, in *pb.PrivacyMetric) *krm.PrivacyMetric {
+func PrivacyMetric_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.PrivacyMetric) *krmdlpv1alpha1.PrivacyMetric {
 	if in == nil {
 		return nil
 	}
-	out := &krm.PrivacyMetric{}
-	out.NumericalStatsConfig = PrivacyMetric_NumericalStatsConfig_FromProto(mapCtx, in.GetNumericalStatsConfig())
-	out.CategoricalStatsConfig = PrivacyMetric_CategoricalStatsConfig_FromProto(mapCtx, in.GetCategoricalStatsConfig())
-	out.KAnonymityConfig = PrivacyMetric_KAnonymityConfig_FromProto(mapCtx, in.GetKAnonymityConfig())
-	out.LDiversityConfig = PrivacyMetric_LDiversityConfig_FromProto(mapCtx, in.GetLDiversityConfig())
-	out.KMapEstimationConfig = PrivacyMetric_KMapEstimationConfig_FromProto(mapCtx, in.GetKMapEstimationConfig())
-	out.DeltaPresenceEstimationConfig = PrivacyMetric_DeltaPresenceEstimationConfig_FromProto(mapCtx, in.GetDeltaPresenceEstimationConfig())
+	out := &krmdlpv1alpha1.PrivacyMetric{}
+	out.NumericalStatsConfig = PrivacyMetric_NumericalStatsConfig_v1alpha1_FromProto(mapCtx, in.GetNumericalStatsConfig())
+	out.CategoricalStatsConfig = PrivacyMetric_CategoricalStatsConfig_v1alpha1_FromProto(mapCtx, in.GetCategoricalStatsConfig())
+	out.KAnonymityConfig = PrivacyMetric_KAnonymityConfig_v1alpha1_FromProto(mapCtx, in.GetKAnonymityConfig())
+	out.LDiversityConfig = PrivacyMetric_LDiversityConfig_v1alpha1_FromProto(mapCtx, in.GetLDiversityConfig())
+	out.KMapEstimationConfig = PrivacyMetric_KMapEstimationConfig_v1alpha1_FromProto(mapCtx, in.GetKMapEstimationConfig())
+	out.DeltaPresenceEstimationConfig = PrivacyMetric_DeltaPresenceEstimationConfig_v1alpha1_FromProto(mapCtx, in.GetDeltaPresenceEstimationConfig())
 	return out
 }
-func PrivacyMetric_ToProto(mapCtx *direct.MapContext, in *krm.PrivacyMetric) *pb.PrivacyMetric {
+func PrivacyMetric_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.PrivacyMetric) *pb.PrivacyMetric {
 	if in == nil {
 		return nil
 	}
 	out := &pb.PrivacyMetric{}
-	if oneof := PrivacyMetric_NumericalStatsConfig_ToProto(mapCtx, in.NumericalStatsConfig); oneof != nil {
+	if oneof := PrivacyMetric_NumericalStatsConfig_v1alpha1_ToProto(mapCtx, in.NumericalStatsConfig); oneof != nil {
 		out.Type = &pb.PrivacyMetric_NumericalStatsConfig_{NumericalStatsConfig: oneof}
 	}
-	if oneof := PrivacyMetric_CategoricalStatsConfig_ToProto(mapCtx, in.CategoricalStatsConfig); oneof != nil {
+	if oneof := PrivacyMetric_CategoricalStatsConfig_v1alpha1_ToProto(mapCtx, in.CategoricalStatsConfig); oneof != nil {
 		out.Type = &pb.PrivacyMetric_CategoricalStatsConfig_{CategoricalStatsConfig: oneof}
 	}
-	if oneof := PrivacyMetric_KAnonymityConfig_ToProto(mapCtx, in.KAnonymityConfig); oneof != nil {
+	if oneof := PrivacyMetric_KAnonymityConfig_v1alpha1_ToProto(mapCtx, in.KAnonymityConfig); oneof != nil {
 		out.Type = &pb.PrivacyMetric_KAnonymityConfig_{KAnonymityConfig: oneof}
 	}
-	if oneof := PrivacyMetric_LDiversityConfig_ToProto(mapCtx, in.LDiversityConfig); oneof != nil {
+	if oneof := PrivacyMetric_LDiversityConfig_v1alpha1_ToProto(mapCtx, in.LDiversityConfig); oneof != nil {
 		out.Type = &pb.PrivacyMetric_LDiversityConfig_{LDiversityConfig: oneof}
 	}
-	if oneof := PrivacyMetric_KMapEstimationConfig_ToProto(mapCtx, in.KMapEstimationConfig); oneof != nil {
+	if oneof := PrivacyMetric_KMapEstimationConfig_v1alpha1_ToProto(mapCtx, in.KMapEstimationConfig); oneof != nil {
 		out.Type = &pb.PrivacyMetric_KMapEstimationConfig_{KMapEstimationConfig: oneof}
 	}
-	if oneof := PrivacyMetric_DeltaPresenceEstimationConfig_ToProto(mapCtx, in.DeltaPresenceEstimationConfig); oneof != nil {
+	if oneof := PrivacyMetric_DeltaPresenceEstimationConfig_v1alpha1_ToProto(mapCtx, in.DeltaPresenceEstimationConfig); oneof != nil {
 		out.Type = &pb.PrivacyMetric_DeltaPresenceEstimationConfig_{DeltaPresenceEstimationConfig: oneof}
 	}
 	return out
 }
-func PrivacyMetric_CategoricalStatsConfig_FromProto(mapCtx *direct.MapContext, in *pb.PrivacyMetric_CategoricalStatsConfig) *krm.PrivacyMetric_CategoricalStatsConfig {
+func PrivacyMetric_CategoricalStatsConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.PrivacyMetric_CategoricalStatsConfig) *krmdlpv1alpha1.PrivacyMetric_CategoricalStatsConfig {
 	if in == nil {
 		return nil
 	}
-	out := &krm.PrivacyMetric_CategoricalStatsConfig{}
-	out.Field = FieldID_FromProto(mapCtx, in.GetField())
+	out := &krmdlpv1alpha1.PrivacyMetric_CategoricalStatsConfig{}
+	out.Field = FieldID_v1alpha1_FromProto(mapCtx, in.GetField())
 	return out
 }
-func PrivacyMetric_CategoricalStatsConfig_ToProto(mapCtx *direct.MapContext, in *krm.PrivacyMetric_CategoricalStatsConfig) *pb.PrivacyMetric_CategoricalStatsConfig {
+func PrivacyMetric_CategoricalStatsConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.PrivacyMetric_CategoricalStatsConfig) *pb.PrivacyMetric_CategoricalStatsConfig {
 	if in == nil {
 		return nil
 	}
 	out := &pb.PrivacyMetric_CategoricalStatsConfig{}
-	out.Field = FieldID_ToProto(mapCtx, in.Field)
+	out.Field = FieldID_v1alpha1_ToProto(mapCtx, in.Field)
 	return out
 }
-func PrivacyMetric_DeltaPresenceEstimationConfig_FromProto(mapCtx *direct.MapContext, in *pb.PrivacyMetric_DeltaPresenceEstimationConfig) *krm.PrivacyMetric_DeltaPresenceEstimationConfig {
+func PrivacyMetric_DeltaPresenceEstimationConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.PrivacyMetric_DeltaPresenceEstimationConfig) *krmdlpv1alpha1.PrivacyMetric_DeltaPresenceEstimationConfig {
 	if in == nil {
 		return nil
 	}
-	out := &krm.PrivacyMetric_DeltaPresenceEstimationConfig{}
-	out.QuasiIDs = direct.Slice_FromProto(mapCtx, in.QuasiIds, QuasiID_FromProto)
+	out := &krmdlpv1alpha1.PrivacyMetric_DeltaPresenceEstimationConfig{}
+	out.QuasiIDs = direct.Slice_FromProto(mapCtx, in.QuasiIds, QuasiID_v1alpha1_FromProto)
 	out.RegionCode = direct.LazyPtr(in.GetRegionCode())
-	out.AuxiliaryTables = direct.Slice_FromProto(mapCtx, in.AuxiliaryTables, StatisticalTable_FromProto)
+	out.AuxiliaryTables = direct.Slice_FromProto(mapCtx, in.AuxiliaryTables, StatisticalTable_v1alpha1_FromProto)
 	return out
 }
-func PrivacyMetric_DeltaPresenceEstimationConfig_ToProto(mapCtx *direct.MapContext, in *krm.PrivacyMetric_DeltaPresenceEstimationConfig) *pb.PrivacyMetric_DeltaPresenceEstimationConfig {
+func PrivacyMetric_DeltaPresenceEstimationConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.PrivacyMetric_DeltaPresenceEstimationConfig) *pb.PrivacyMetric_DeltaPresenceEstimationConfig {
 	if in == nil {
 		return nil
 	}
 	out := &pb.PrivacyMetric_DeltaPresenceEstimationConfig{}
-	out.QuasiIds = direct.Slice_ToProto(mapCtx, in.QuasiIDs, QuasiID_ToProto)
+	out.QuasiIds = direct.Slice_ToProto(mapCtx, in.QuasiIDs, QuasiID_v1alpha1_ToProto)
 	out.RegionCode = direct.ValueOf(in.RegionCode)
-	out.AuxiliaryTables = direct.Slice_ToProto(mapCtx, in.AuxiliaryTables, StatisticalTable_ToProto)
+	out.AuxiliaryTables = direct.Slice_ToProto(mapCtx, in.AuxiliaryTables, StatisticalTable_v1alpha1_ToProto)
 	return out
 }
-func PrivacyMetric_KAnonymityConfig_FromProto(mapCtx *direct.MapContext, in *pb.PrivacyMetric_KAnonymityConfig) *krm.PrivacyMetric_KAnonymityConfig {
+func PrivacyMetric_KAnonymityConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.PrivacyMetric_KAnonymityConfig) *krmdlpv1alpha1.PrivacyMetric_KAnonymityConfig {
 	if in == nil {
 		return nil
 	}
-	out := &krm.PrivacyMetric_KAnonymityConfig{}
-	out.QuasiIDs = direct.Slice_FromProto(mapCtx, in.QuasiIds, FieldID_FromProto)
-	out.EntityID = EntityID_FromProto(mapCtx, in.GetEntityId())
+	out := &krmdlpv1alpha1.PrivacyMetric_KAnonymityConfig{}
+	out.QuasiIDs = direct.Slice_FromProto(mapCtx, in.QuasiIds, FieldID_v1alpha1_FromProto)
+	out.EntityID = EntityID_v1alpha1_FromProto(mapCtx, in.GetEntityId())
 	return out
 }
-func PrivacyMetric_KAnonymityConfig_ToProto(mapCtx *direct.MapContext, in *krm.PrivacyMetric_KAnonymityConfig) *pb.PrivacyMetric_KAnonymityConfig {
+func PrivacyMetric_KAnonymityConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.PrivacyMetric_KAnonymityConfig) *pb.PrivacyMetric_KAnonymityConfig {
 	if in == nil {
 		return nil
 	}
 	out := &pb.PrivacyMetric_KAnonymityConfig{}
-	out.QuasiIds = direct.Slice_ToProto(mapCtx, in.QuasiIDs, FieldID_ToProto)
-	out.EntityId = EntityID_ToProto(mapCtx, in.EntityID)
+	out.QuasiIds = direct.Slice_ToProto(mapCtx, in.QuasiIDs, FieldID_v1alpha1_ToProto)
+	out.EntityId = EntityID_v1alpha1_ToProto(mapCtx, in.EntityID)
 	return out
 }
-func PrivacyMetric_KMapEstimationConfig_FromProto(mapCtx *direct.MapContext, in *pb.PrivacyMetric_KMapEstimationConfig) *krm.PrivacyMetric_KMapEstimationConfig {
+func PrivacyMetric_KMapEstimationConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.PrivacyMetric_KMapEstimationConfig) *krmdlpv1alpha1.PrivacyMetric_KMapEstimationConfig {
 	if in == nil {
 		return nil
 	}
-	out := &krm.PrivacyMetric_KMapEstimationConfig{}
-	out.QuasiIDs = direct.Slice_FromProto(mapCtx, in.QuasiIds, PrivacyMetric_KMapEstimationConfig_TaggedField_FromProto)
+	out := &krmdlpv1alpha1.PrivacyMetric_KMapEstimationConfig{}
+	out.QuasiIDs = direct.Slice_FromProto(mapCtx, in.QuasiIds, PrivacyMetric_KMapEstimationConfig_TaggedField_v1alpha1_FromProto)
 	out.RegionCode = direct.LazyPtr(in.GetRegionCode())
-	out.AuxiliaryTables = direct.Slice_FromProto(mapCtx, in.AuxiliaryTables, PrivacyMetric_KMapEstimationConfig_AuxiliaryTable_FromProto)
+	out.AuxiliaryTables = direct.Slice_FromProto(mapCtx, in.AuxiliaryTables, PrivacyMetric_KMapEstimationConfig_AuxiliaryTable_v1alpha1_FromProto)
 	return out
 }
-func PrivacyMetric_KMapEstimationConfig_ToProto(mapCtx *direct.MapContext, in *krm.PrivacyMetric_KMapEstimationConfig) *pb.PrivacyMetric_KMapEstimationConfig {
+func PrivacyMetric_KMapEstimationConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.PrivacyMetric_KMapEstimationConfig) *pb.PrivacyMetric_KMapEstimationConfig {
 	if in == nil {
 		return nil
 	}
 	out := &pb.PrivacyMetric_KMapEstimationConfig{}
-	out.QuasiIds = direct.Slice_ToProto(mapCtx, in.QuasiIDs, PrivacyMetric_KMapEstimationConfig_TaggedField_ToProto)
+	out.QuasiIds = direct.Slice_ToProto(mapCtx, in.QuasiIDs, PrivacyMetric_KMapEstimationConfig_TaggedField_v1alpha1_ToProto)
 	out.RegionCode = direct.ValueOf(in.RegionCode)
-	out.AuxiliaryTables = direct.Slice_ToProto(mapCtx, in.AuxiliaryTables, PrivacyMetric_KMapEstimationConfig_AuxiliaryTable_ToProto)
+	out.AuxiliaryTables = direct.Slice_ToProto(mapCtx, in.AuxiliaryTables, PrivacyMetric_KMapEstimationConfig_AuxiliaryTable_v1alpha1_ToProto)
 	return out
 }
-func PrivacyMetric_KMapEstimationConfig_AuxiliaryTable_FromProto(mapCtx *direct.MapContext, in *pb.PrivacyMetric_KMapEstimationConfig_AuxiliaryTable) *krm.PrivacyMetric_KMapEstimationConfig_AuxiliaryTable {
+func PrivacyMetric_KMapEstimationConfig_AuxiliaryTable_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.PrivacyMetric_KMapEstimationConfig_AuxiliaryTable) *krmdlpv1alpha1.PrivacyMetric_KMapEstimationConfig_AuxiliaryTable {
 	if in == nil {
 		return nil
 	}
-	out := &krm.PrivacyMetric_KMapEstimationConfig_AuxiliaryTable{}
-	out.Table = BigQueryTable_FromProto(mapCtx, in.GetTable())
-	out.QuasiIDs = direct.Slice_FromProto(mapCtx, in.QuasiIds, PrivacyMetric_KMapEstimationConfig_AuxiliaryTable_QuasiIDField_FromProto)
-	out.RelativeFrequency = FieldID_FromProto(mapCtx, in.GetRelativeFrequency())
+	out := &krmdlpv1alpha1.PrivacyMetric_KMapEstimationConfig_AuxiliaryTable{}
+	out.Table = BigQueryTable_v1alpha1_FromProto(mapCtx, in.GetTable())
+	out.QuasiIDs = direct.Slice_FromProto(mapCtx, in.QuasiIds, PrivacyMetric_KMapEstimationConfig_AuxiliaryTable_QuasiIDField_v1alpha1_FromProto)
+	out.RelativeFrequency = FieldID_v1alpha1_FromProto(mapCtx, in.GetRelativeFrequency())
 	return out
 }
-func PrivacyMetric_KMapEstimationConfig_AuxiliaryTable_ToProto(mapCtx *direct.MapContext, in *krm.PrivacyMetric_KMapEstimationConfig_AuxiliaryTable) *pb.PrivacyMetric_KMapEstimationConfig_AuxiliaryTable {
+func PrivacyMetric_KMapEstimationConfig_AuxiliaryTable_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.PrivacyMetric_KMapEstimationConfig_AuxiliaryTable) *pb.PrivacyMetric_KMapEstimationConfig_AuxiliaryTable {
 	if in == nil {
 		return nil
 	}
 	out := &pb.PrivacyMetric_KMapEstimationConfig_AuxiliaryTable{}
-	out.Table = BigQueryTable_ToProto(mapCtx, in.Table)
-	out.QuasiIds = direct.Slice_ToProto(mapCtx, in.QuasiIDs, PrivacyMetric_KMapEstimationConfig_AuxiliaryTable_QuasiIDField_ToProto)
-	out.RelativeFrequency = FieldID_ToProto(mapCtx, in.RelativeFrequency)
+	out.Table = BigQueryTable_v1alpha1_ToProto(mapCtx, in.Table)
+	out.QuasiIds = direct.Slice_ToProto(mapCtx, in.QuasiIDs, PrivacyMetric_KMapEstimationConfig_AuxiliaryTable_QuasiIDField_v1alpha1_ToProto)
+	out.RelativeFrequency = FieldID_v1alpha1_ToProto(mapCtx, in.RelativeFrequency)
 	return out
 }
-func PrivacyMetric_KMapEstimationConfig_AuxiliaryTable_QuasiIDField_FromProto(mapCtx *direct.MapContext, in *pb.PrivacyMetric_KMapEstimationConfig_AuxiliaryTable_QuasiIdField) *krm.PrivacyMetric_KMapEstimationConfig_AuxiliaryTable_QuasiIDField {
+func PrivacyMetric_KMapEstimationConfig_AuxiliaryTable_QuasiIDField_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.PrivacyMetric_KMapEstimationConfig_AuxiliaryTable_QuasiIdField) *krmdlpv1alpha1.PrivacyMetric_KMapEstimationConfig_AuxiliaryTable_QuasiIDField {
 	if in == nil {
 		return nil
 	}
-	out := &krm.PrivacyMetric_KMapEstimationConfig_AuxiliaryTable_QuasiIDField{}
-	out.Field = FieldID_FromProto(mapCtx, in.GetField())
+	out := &krmdlpv1alpha1.PrivacyMetric_KMapEstimationConfig_AuxiliaryTable_QuasiIDField{}
+	out.Field = FieldID_v1alpha1_FromProto(mapCtx, in.GetField())
 	out.CustomTag = direct.LazyPtr(in.GetCustomTag())
 	return out
 }
-func PrivacyMetric_KMapEstimationConfig_AuxiliaryTable_QuasiIDField_ToProto(mapCtx *direct.MapContext, in *krm.PrivacyMetric_KMapEstimationConfig_AuxiliaryTable_QuasiIDField) *pb.PrivacyMetric_KMapEstimationConfig_AuxiliaryTable_QuasiIdField {
+func PrivacyMetric_KMapEstimationConfig_AuxiliaryTable_QuasiIDField_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.PrivacyMetric_KMapEstimationConfig_AuxiliaryTable_QuasiIDField) *pb.PrivacyMetric_KMapEstimationConfig_AuxiliaryTable_QuasiIdField {
 	if in == nil {
 		return nil
 	}
 	out := &pb.PrivacyMetric_KMapEstimationConfig_AuxiliaryTable_QuasiIdField{}
-	out.Field = FieldID_ToProto(mapCtx, in.Field)
+	out.Field = FieldID_v1alpha1_ToProto(mapCtx, in.Field)
 	out.CustomTag = direct.ValueOf(in.CustomTag)
 	return out
 }
-func PrivacyMetric_KMapEstimationConfig_TaggedField_FromProto(mapCtx *direct.MapContext, in *pb.PrivacyMetric_KMapEstimationConfig_TaggedField) *krm.PrivacyMetric_KMapEstimationConfig_TaggedField {
+func PrivacyMetric_KMapEstimationConfig_TaggedField_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.PrivacyMetric_KMapEstimationConfig_TaggedField) *krmdlpv1alpha1.PrivacyMetric_KMapEstimationConfig_TaggedField {
 	if in == nil {
 		return nil
 	}
-	out := &krm.PrivacyMetric_KMapEstimationConfig_TaggedField{}
-	out.Field = FieldID_FromProto(mapCtx, in.GetField())
-	out.InfoType = InfoType_FromProto(mapCtx, in.GetInfoType())
+	out := &krmdlpv1alpha1.PrivacyMetric_KMapEstimationConfig_TaggedField{}
+	out.Field = FieldID_v1alpha1_FromProto(mapCtx, in.GetField())
+	out.InfoType = InfoType_v1alpha1_FromProto(mapCtx, in.GetInfoType())
 	out.CustomTag = direct.LazyPtr(in.GetCustomTag())
-	out.Inferred = Empty_FromProto(mapCtx, in.GetInferred())
+	out.Inferred = Empty_v1alpha1_FromProto(mapCtx, in.GetInferred())
 	return out
 }
-func PrivacyMetric_KMapEstimationConfig_TaggedField_ToProto(mapCtx *direct.MapContext, in *krm.PrivacyMetric_KMapEstimationConfig_TaggedField) *pb.PrivacyMetric_KMapEstimationConfig_TaggedField {
+func PrivacyMetric_KMapEstimationConfig_TaggedField_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.PrivacyMetric_KMapEstimationConfig_TaggedField) *pb.PrivacyMetric_KMapEstimationConfig_TaggedField {
 	if in == nil {
 		return nil
 	}
 	out := &pb.PrivacyMetric_KMapEstimationConfig_TaggedField{}
-	out.Field = FieldID_ToProto(mapCtx, in.Field)
-	if oneof := InfoType_ToProto(mapCtx, in.InfoType); oneof != nil {
+	out.Field = FieldID_v1alpha1_ToProto(mapCtx, in.Field)
+	if oneof := InfoType_v1alpha1_ToProto(mapCtx, in.InfoType); oneof != nil {
 		out.Tag = &pb.PrivacyMetric_KMapEstimationConfig_TaggedField_InfoType{InfoType: oneof}
 	}
 	if oneof := PrivacyMetric_KMapEstimationConfig_TaggedField_CustomTag_ToProto(mapCtx, in.CustomTag); oneof != nil {
 		out.Tag = oneof
 	}
-	if oneof := Empty_ToProto(mapCtx, in.Inferred); oneof != nil {
+	if oneof := Empty_v1alpha1_ToProto(mapCtx, in.Inferred); oneof != nil {
 		out.Tag = &pb.PrivacyMetric_KMapEstimationConfig_TaggedField_Inferred{Inferred: oneof}
 	}
 	return out
@@ -4258,126 +4307,126 @@ func PrivacyMetric_KMapEstimationConfig_TaggedField_CustomTag_ToProto(mapCtx *di
 	}
 	return &pb.PrivacyMetric_KMapEstimationConfig_TaggedField_CustomTag{CustomTag: *in}
 }
-func PrivacyMetric_LDiversityConfig_FromProto(mapCtx *direct.MapContext, in *pb.PrivacyMetric_LDiversityConfig) *krm.PrivacyMetric_LDiversityConfig {
+func PrivacyMetric_LDiversityConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.PrivacyMetric_LDiversityConfig) *krmdlpv1alpha1.PrivacyMetric_LDiversityConfig {
 	if in == nil {
 		return nil
 	}
-	out := &krm.PrivacyMetric_LDiversityConfig{}
-	out.QuasiIDs = direct.Slice_FromProto(mapCtx, in.QuasiIds, FieldID_FromProto)
-	out.SensitiveAttribute = FieldID_FromProto(mapCtx, in.GetSensitiveAttribute())
+	out := &krmdlpv1alpha1.PrivacyMetric_LDiversityConfig{}
+	out.QuasiIDs = direct.Slice_FromProto(mapCtx, in.QuasiIds, FieldID_v1alpha1_FromProto)
+	out.SensitiveAttribute = FieldID_v1alpha1_FromProto(mapCtx, in.GetSensitiveAttribute())
 	return out
 }
-func PrivacyMetric_LDiversityConfig_ToProto(mapCtx *direct.MapContext, in *krm.PrivacyMetric_LDiversityConfig) *pb.PrivacyMetric_LDiversityConfig {
+func PrivacyMetric_LDiversityConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.PrivacyMetric_LDiversityConfig) *pb.PrivacyMetric_LDiversityConfig {
 	if in == nil {
 		return nil
 	}
 	out := &pb.PrivacyMetric_LDiversityConfig{}
-	out.QuasiIds = direct.Slice_ToProto(mapCtx, in.QuasiIDs, FieldID_ToProto)
-	out.SensitiveAttribute = FieldID_ToProto(mapCtx, in.SensitiveAttribute)
+	out.QuasiIds = direct.Slice_ToProto(mapCtx, in.QuasiIDs, FieldID_v1alpha1_ToProto)
+	out.SensitiveAttribute = FieldID_v1alpha1_ToProto(mapCtx, in.SensitiveAttribute)
 	return out
 }
-func PrivacyMetric_NumericalStatsConfig_FromProto(mapCtx *direct.MapContext, in *pb.PrivacyMetric_NumericalStatsConfig) *krm.PrivacyMetric_NumericalStatsConfig {
+func PrivacyMetric_NumericalStatsConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.PrivacyMetric_NumericalStatsConfig) *krmdlpv1alpha1.PrivacyMetric_NumericalStatsConfig {
 	if in == nil {
 		return nil
 	}
-	out := &krm.PrivacyMetric_NumericalStatsConfig{}
-	out.Field = FieldID_FromProto(mapCtx, in.GetField())
+	out := &krmdlpv1alpha1.PrivacyMetric_NumericalStatsConfig{}
+	out.Field = FieldID_v1alpha1_FromProto(mapCtx, in.GetField())
 	return out
 }
-func PrivacyMetric_NumericalStatsConfig_ToProto(mapCtx *direct.MapContext, in *krm.PrivacyMetric_NumericalStatsConfig) *pb.PrivacyMetric_NumericalStatsConfig {
+func PrivacyMetric_NumericalStatsConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.PrivacyMetric_NumericalStatsConfig) *pb.PrivacyMetric_NumericalStatsConfig {
 	if in == nil {
 		return nil
 	}
 	out := &pb.PrivacyMetric_NumericalStatsConfig{}
-	out.Field = FieldID_ToProto(mapCtx, in.Field)
+	out.Field = FieldID_v1alpha1_ToProto(mapCtx, in.Field)
 	return out
 }
-func ProcessingLocation_FromProto(mapCtx *direct.MapContext, in *pb.ProcessingLocation) *krm.ProcessingLocation {
+func ProcessingLocation_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ProcessingLocation) *krmdlpv1alpha1.ProcessingLocation {
 	if in == nil {
 		return nil
 	}
-	out := &krm.ProcessingLocation{}
-	out.ImageFallbackLocation = ProcessingLocation_ImageFallbackLocation_FromProto(mapCtx, in.GetImageFallbackLocation())
+	out := &krmdlpv1alpha1.ProcessingLocation{}
+	out.ImageFallbackLocation = ProcessingLocation_ImageFallbackLocation_v1alpha1_FromProto(mapCtx, in.GetImageFallbackLocation())
 	return out
 }
-func ProcessingLocation_ToProto(mapCtx *direct.MapContext, in *krm.ProcessingLocation) *pb.ProcessingLocation {
+func ProcessingLocation_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.ProcessingLocation) *pb.ProcessingLocation {
 	if in == nil {
 		return nil
 	}
 	out := &pb.ProcessingLocation{}
-	out.ImageFallbackLocation = ProcessingLocation_ImageFallbackLocation_ToProto(mapCtx, in.ImageFallbackLocation)
+	out.ImageFallbackLocation = ProcessingLocation_ImageFallbackLocation_v1alpha1_ToProto(mapCtx, in.ImageFallbackLocation)
 	return out
 }
-func ProcessingLocation_GlobalProcessing_FromProto(mapCtx *direct.MapContext, in *pb.ProcessingLocation_GlobalProcessing) *krm.ProcessingLocation_GlobalProcessing {
+func ProcessingLocation_GlobalProcessing_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ProcessingLocation_GlobalProcessing) *krmdlpv1alpha1.ProcessingLocation_GlobalProcessing {
 	if in == nil {
 		return nil
 	}
-	out := &krm.ProcessingLocation_GlobalProcessing{}
+	out := &krmdlpv1alpha1.ProcessingLocation_GlobalProcessing{}
 	return out
 }
-func ProcessingLocation_GlobalProcessing_ToProto(mapCtx *direct.MapContext, in *krm.ProcessingLocation_GlobalProcessing) *pb.ProcessingLocation_GlobalProcessing {
+func ProcessingLocation_GlobalProcessing_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.ProcessingLocation_GlobalProcessing) *pb.ProcessingLocation_GlobalProcessing {
 	if in == nil {
 		return nil
 	}
 	out := &pb.ProcessingLocation_GlobalProcessing{}
 	return out
 }
-func ProcessingLocation_ImageFallbackLocation_FromProto(mapCtx *direct.MapContext, in *pb.ProcessingLocation_ImageFallbackLocation) *krm.ProcessingLocation_ImageFallbackLocation {
+func ProcessingLocation_ImageFallbackLocation_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ProcessingLocation_ImageFallbackLocation) *krmdlpv1alpha1.ProcessingLocation_ImageFallbackLocation {
 	if in == nil {
 		return nil
 	}
-	out := &krm.ProcessingLocation_ImageFallbackLocation{}
-	out.MultiRegionProcessing = ProcessingLocation_MultiRegionProcessing_FromProto(mapCtx, in.GetMultiRegionProcessing())
-	out.GlobalProcessing = ProcessingLocation_GlobalProcessing_FromProto(mapCtx, in.GetGlobalProcessing())
+	out := &krmdlpv1alpha1.ProcessingLocation_ImageFallbackLocation{}
+	out.MultiRegionProcessing = ProcessingLocation_MultiRegionProcessing_v1alpha1_FromProto(mapCtx, in.GetMultiRegionProcessing())
+	out.GlobalProcessing = ProcessingLocation_GlobalProcessing_v1alpha1_FromProto(mapCtx, in.GetGlobalProcessing())
 	return out
 }
-func ProcessingLocation_ImageFallbackLocation_ToProto(mapCtx *direct.MapContext, in *krm.ProcessingLocation_ImageFallbackLocation) *pb.ProcessingLocation_ImageFallbackLocation {
+func ProcessingLocation_ImageFallbackLocation_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.ProcessingLocation_ImageFallbackLocation) *pb.ProcessingLocation_ImageFallbackLocation {
 	if in == nil {
 		return nil
 	}
 	out := &pb.ProcessingLocation_ImageFallbackLocation{}
-	out.MultiRegionProcessing = ProcessingLocation_MultiRegionProcessing_ToProto(mapCtx, in.MultiRegionProcessing)
-	out.GlobalProcessing = ProcessingLocation_GlobalProcessing_ToProto(mapCtx, in.GlobalProcessing)
+	out.MultiRegionProcessing = ProcessingLocation_MultiRegionProcessing_v1alpha1_ToProto(mapCtx, in.MultiRegionProcessing)
+	out.GlobalProcessing = ProcessingLocation_GlobalProcessing_v1alpha1_ToProto(mapCtx, in.GlobalProcessing)
 	return out
 }
-func ProcessingLocation_MultiRegionProcessing_FromProto(mapCtx *direct.MapContext, in *pb.ProcessingLocation_MultiRegionProcessing) *krm.ProcessingLocation_MultiRegionProcessing {
+func ProcessingLocation_MultiRegionProcessing_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ProcessingLocation_MultiRegionProcessing) *krmdlpv1alpha1.ProcessingLocation_MultiRegionProcessing {
 	if in == nil {
 		return nil
 	}
-	out := &krm.ProcessingLocation_MultiRegionProcessing{}
+	out := &krmdlpv1alpha1.ProcessingLocation_MultiRegionProcessing{}
 	return out
 }
-func ProcessingLocation_MultiRegionProcessing_ToProto(mapCtx *direct.MapContext, in *krm.ProcessingLocation_MultiRegionProcessing) *pb.ProcessingLocation_MultiRegionProcessing {
+func ProcessingLocation_MultiRegionProcessing_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.ProcessingLocation_MultiRegionProcessing) *pb.ProcessingLocation_MultiRegionProcessing {
 	if in == nil {
 		return nil
 	}
 	out := &pb.ProcessingLocation_MultiRegionProcessing{}
 	return out
 }
-func QuasiID_FromProto(mapCtx *direct.MapContext, in *pb.QuasiId) *krm.QuasiID {
+func QuasiID_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.QuasiId) *krmdlpv1alpha1.QuasiID {
 	if in == nil {
 		return nil
 	}
-	out := &krm.QuasiID{}
-	out.Field = FieldID_FromProto(mapCtx, in.GetField())
-	out.InfoType = InfoType_FromProto(mapCtx, in.GetInfoType())
+	out := &krmdlpv1alpha1.QuasiID{}
+	out.Field = FieldID_v1alpha1_FromProto(mapCtx, in.GetField())
+	out.InfoType = InfoType_v1alpha1_FromProto(mapCtx, in.GetInfoType())
 	out.CustomTag = direct.LazyPtr(in.GetCustomTag())
-	out.Inferred = Empty_FromProto(mapCtx, in.GetInferred())
+	out.Inferred = Empty_v1alpha1_FromProto(mapCtx, in.GetInferred())
 	return out
 }
-func QuasiID_ToProto(mapCtx *direct.MapContext, in *krm.QuasiID) *pb.QuasiId {
+func QuasiID_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.QuasiID) *pb.QuasiId {
 	if in == nil {
 		return nil
 	}
 	out := &pb.QuasiId{}
-	out.Field = FieldID_ToProto(mapCtx, in.Field)
-	if oneof := InfoType_ToProto(mapCtx, in.InfoType); oneof != nil {
+	out.Field = FieldID_v1alpha1_ToProto(mapCtx, in.Field)
+	if oneof := InfoType_v1alpha1_ToProto(mapCtx, in.InfoType); oneof != nil {
 		out.Tag = &pb.QuasiId_InfoType{InfoType: oneof}
 	}
 	if oneof := QuasiID_CustomTag_ToProto(mapCtx, in.CustomTag); oneof != nil {
 		out.Tag = oneof
 	}
-	if oneof := Empty_ToProto(mapCtx, in.Inferred); oneof != nil {
+	if oneof := Empty_v1alpha1_ToProto(mapCtx, in.Inferred); oneof != nil {
 		out.Tag = &pb.QuasiId_Inferred{Inferred: oneof}
 	}
 	return out
@@ -4388,201 +4437,201 @@ func QuasiID_CustomTag_ToProto(mapCtx *direct.MapContext, in *string) *pb.QuasiI
 	}
 	return &pb.QuasiId_CustomTag{CustomTag: *in}
 }
-func RecordCondition_FromProto(mapCtx *direct.MapContext, in *pb.RecordCondition) *krm.RecordCondition {
+func RecordCondition_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.RecordCondition) *krmdlpv1alpha1.RecordCondition {
 	if in == nil {
 		return nil
 	}
-	out := &krm.RecordCondition{}
-	out.Expressions = RecordCondition_Expressions_FromProto(mapCtx, in.GetExpressions())
+	out := &krmdlpv1alpha1.RecordCondition{}
+	out.Expressions = RecordCondition_Expressions_v1alpha1_FromProto(mapCtx, in.GetExpressions())
 	return out
 }
-func RecordCondition_ToProto(mapCtx *direct.MapContext, in *krm.RecordCondition) *pb.RecordCondition {
+func RecordCondition_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.RecordCondition) *pb.RecordCondition {
 	if in == nil {
 		return nil
 	}
 	out := &pb.RecordCondition{}
-	out.Expressions = RecordCondition_Expressions_ToProto(mapCtx, in.Expressions)
+	out.Expressions = RecordCondition_Expressions_v1alpha1_ToProto(mapCtx, in.Expressions)
 	return out
 }
-func RecordCondition_Condition_FromProto(mapCtx *direct.MapContext, in *pb.RecordCondition_Condition) *krm.RecordCondition_Condition {
+func RecordCondition_Condition_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.RecordCondition_Condition) *krmdlpv1alpha1.RecordCondition_Condition {
 	if in == nil {
 		return nil
 	}
-	out := &krm.RecordCondition_Condition{}
-	out.Field = FieldID_FromProto(mapCtx, in.GetField())
+	out := &krmdlpv1alpha1.RecordCondition_Condition{}
+	out.Field = FieldID_v1alpha1_FromProto(mapCtx, in.GetField())
 	out.Operator = direct.Enum_FromProto(mapCtx, in.GetOperator())
-	out.Value = Value_FromProto(mapCtx, in.GetValue())
+	out.Value = Value_v1alpha1_FromProto(mapCtx, in.GetValue())
 	return out
 }
-func RecordCondition_Condition_ToProto(mapCtx *direct.MapContext, in *krm.RecordCondition_Condition) *pb.RecordCondition_Condition {
+func RecordCondition_Condition_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.RecordCondition_Condition) *pb.RecordCondition_Condition {
 	if in == nil {
 		return nil
 	}
 	out := &pb.RecordCondition_Condition{}
-	out.Field = FieldID_ToProto(mapCtx, in.Field)
+	out.Field = FieldID_v1alpha1_ToProto(mapCtx, in.Field)
 	out.Operator = direct.Enum_ToProto[pb.RelationalOperator](mapCtx, in.Operator)
-	out.Value = Value_ToProto(mapCtx, in.Value)
+	out.Value = Value_v1alpha1_ToProto(mapCtx, in.Value)
 	return out
 }
-func RecordCondition_Conditions_FromProto(mapCtx *direct.MapContext, in *pb.RecordCondition_Conditions) *krm.RecordCondition_Conditions {
+func RecordCondition_Conditions_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.RecordCondition_Conditions) *krmdlpv1alpha1.RecordCondition_Conditions {
 	if in == nil {
 		return nil
 	}
-	out := &krm.RecordCondition_Conditions{}
-	out.Conditions = direct.Slice_FromProto(mapCtx, in.Conditions, RecordCondition_Condition_FromProto)
+	out := &krmdlpv1alpha1.RecordCondition_Conditions{}
+	out.Conditions = direct.Slice_FromProto(mapCtx, in.Conditions, RecordCondition_Condition_v1alpha1_FromProto)
 	return out
 }
-func RecordCondition_Conditions_ToProto(mapCtx *direct.MapContext, in *krm.RecordCondition_Conditions) *pb.RecordCondition_Conditions {
+func RecordCondition_Conditions_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.RecordCondition_Conditions) *pb.RecordCondition_Conditions {
 	if in == nil {
 		return nil
 	}
 	out := &pb.RecordCondition_Conditions{}
-	out.Conditions = direct.Slice_ToProto(mapCtx, in.Conditions, RecordCondition_Condition_ToProto)
+	out.Conditions = direct.Slice_ToProto(mapCtx, in.Conditions, RecordCondition_Condition_v1alpha1_ToProto)
 	return out
 }
-func RecordCondition_Expressions_FromProto(mapCtx *direct.MapContext, in *pb.RecordCondition_Expressions) *krm.RecordCondition_Expressions {
+func RecordCondition_Expressions_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.RecordCondition_Expressions) *krmdlpv1alpha1.RecordCondition_Expressions {
 	if in == nil {
 		return nil
 	}
-	out := &krm.RecordCondition_Expressions{}
+	out := &krmdlpv1alpha1.RecordCondition_Expressions{}
 	out.LogicalOperator = direct.Enum_FromProto(mapCtx, in.GetLogicalOperator())
-	out.Conditions = RecordCondition_Conditions_FromProto(mapCtx, in.GetConditions())
+	out.Conditions = RecordCondition_Conditions_v1alpha1_FromProto(mapCtx, in.GetConditions())
 	return out
 }
-func RecordCondition_Expressions_ToProto(mapCtx *direct.MapContext, in *krm.RecordCondition_Expressions) *pb.RecordCondition_Expressions {
+func RecordCondition_Expressions_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.RecordCondition_Expressions) *pb.RecordCondition_Expressions {
 	if in == nil {
 		return nil
 	}
 	out := &pb.RecordCondition_Expressions{}
 	out.LogicalOperator = direct.Enum_ToProto[pb.RecordCondition_Expressions_LogicalOperator](mapCtx, in.LogicalOperator)
-	if oneof := RecordCondition_Conditions_ToProto(mapCtx, in.Conditions); oneof != nil {
+	if oneof := RecordCondition_Conditions_v1alpha1_ToProto(mapCtx, in.Conditions); oneof != nil {
 		out.Type = &pb.RecordCondition_Expressions_Conditions{Conditions: oneof}
 	}
 	return out
 }
-func RecordSuppression_FromProto(mapCtx *direct.MapContext, in *pb.RecordSuppression) *krm.RecordSuppression {
+func RecordSuppression_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.RecordSuppression) *krmdlpv1alpha1.RecordSuppression {
 	if in == nil {
 		return nil
 	}
-	out := &krm.RecordSuppression{}
-	out.Condition = RecordCondition_FromProto(mapCtx, in.GetCondition())
+	out := &krmdlpv1alpha1.RecordSuppression{}
+	out.Condition = RecordCondition_v1alpha1_FromProto(mapCtx, in.GetCondition())
 	return out
 }
-func RecordSuppression_ToProto(mapCtx *direct.MapContext, in *krm.RecordSuppression) *pb.RecordSuppression {
+func RecordSuppression_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.RecordSuppression) *pb.RecordSuppression {
 	if in == nil {
 		return nil
 	}
 	out := &pb.RecordSuppression{}
-	out.Condition = RecordCondition_ToProto(mapCtx, in.Condition)
+	out.Condition = RecordCondition_v1alpha1_ToProto(mapCtx, in.Condition)
 	return out
 }
-func RecordTransformations_FromProto(mapCtx *direct.MapContext, in *pb.RecordTransformations) *krm.RecordTransformations {
+func RecordTransformations_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.RecordTransformations) *krmdlpv1alpha1.RecordTransformations {
 	if in == nil {
 		return nil
 	}
-	out := &krm.RecordTransformations{}
-	out.FieldTransformations = direct.Slice_FromProto(mapCtx, in.FieldTransformations, FieldTransformation_FromProto)
-	out.RecordSuppressions = direct.Slice_FromProto(mapCtx, in.RecordSuppressions, RecordSuppression_FromProto)
+	out := &krmdlpv1alpha1.RecordTransformations{}
+	out.FieldTransformations = direct.Slice_FromProto(mapCtx, in.FieldTransformations, FieldTransformation_v1alpha1_FromProto)
+	out.RecordSuppressions = direct.Slice_FromProto(mapCtx, in.RecordSuppressions, RecordSuppression_v1alpha1_FromProto)
 	return out
 }
-func RecordTransformations_ToProto(mapCtx *direct.MapContext, in *krm.RecordTransformations) *pb.RecordTransformations {
+func RecordTransformations_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.RecordTransformations) *pb.RecordTransformations {
 	if in == nil {
 		return nil
 	}
 	out := &pb.RecordTransformations{}
-	out.FieldTransformations = direct.Slice_ToProto(mapCtx, in.FieldTransformations, FieldTransformation_ToProto)
-	out.RecordSuppressions = direct.Slice_ToProto(mapCtx, in.RecordSuppressions, RecordSuppression_ToProto)
+	out.FieldTransformations = direct.Slice_ToProto(mapCtx, in.FieldTransformations, FieldTransformation_v1alpha1_ToProto)
+	out.RecordSuppressions = direct.Slice_ToProto(mapCtx, in.RecordSuppressions, RecordSuppression_v1alpha1_ToProto)
 	return out
 }
-func RedactConfig_FromProto(mapCtx *direct.MapContext, in *pb.RedactConfig) *krm.RedactConfig {
+func RedactConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.RedactConfig) *krmdlpv1alpha1.RedactConfig {
 	if in == nil {
 		return nil
 	}
-	out := &krm.RedactConfig{}
+	out := &krmdlpv1alpha1.RedactConfig{}
 	return out
 }
-func RedactConfig_ToProto(mapCtx *direct.MapContext, in *krm.RedactConfig) *pb.RedactConfig {
+func RedactConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.RedactConfig) *pb.RedactConfig {
 	if in == nil {
 		return nil
 	}
 	out := &pb.RedactConfig{}
 	return out
 }
-func ReplaceDictionaryConfig_FromProto(mapCtx *direct.MapContext, in *pb.ReplaceDictionaryConfig) *krm.ReplaceDictionaryConfig {
+func ReplaceDictionaryConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ReplaceDictionaryConfig) *krmdlpv1alpha1.ReplaceDictionaryConfig {
 	if in == nil {
 		return nil
 	}
-	out := &krm.ReplaceDictionaryConfig{}
-	out.WordList = CustomInfoType_Dictionary_WordList_FromProto(mapCtx, in.GetWordList())
+	out := &krmdlpv1alpha1.ReplaceDictionaryConfig{}
+	out.WordList = CustomInfoType_Dictionary_WordList_v1alpha1_FromProto(mapCtx, in.GetWordList())
 	return out
 }
-func ReplaceDictionaryConfig_ToProto(mapCtx *direct.MapContext, in *krm.ReplaceDictionaryConfig) *pb.ReplaceDictionaryConfig {
+func ReplaceDictionaryConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.ReplaceDictionaryConfig) *pb.ReplaceDictionaryConfig {
 	if in == nil {
 		return nil
 	}
 	out := &pb.ReplaceDictionaryConfig{}
-	if oneof := CustomInfoType_Dictionary_WordList_ToProto(mapCtx, in.WordList); oneof != nil {
+	if oneof := CustomInfoType_Dictionary_WordList_v1alpha1_ToProto(mapCtx, in.WordList); oneof != nil {
 		out.Type = &pb.ReplaceDictionaryConfig_WordList{WordList: oneof}
 	}
 	return out
 }
-func ReplaceValueConfig_FromProto(mapCtx *direct.MapContext, in *pb.ReplaceValueConfig) *krm.ReplaceValueConfig {
+func ReplaceValueConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ReplaceValueConfig) *krmdlpv1alpha1.ReplaceValueConfig {
 	if in == nil {
 		return nil
 	}
-	out := &krm.ReplaceValueConfig{}
-	out.NewValue = Value_FromProto(mapCtx, in.GetNewValue())
+	out := &krmdlpv1alpha1.ReplaceValueConfig{}
+	out.NewValue = Value_v1alpha1_FromProto(mapCtx, in.GetNewValue())
 	return out
 }
-func ReplaceValueConfig_ToProto(mapCtx *direct.MapContext, in *krm.ReplaceValueConfig) *pb.ReplaceValueConfig {
+func ReplaceValueConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.ReplaceValueConfig) *pb.ReplaceValueConfig {
 	if in == nil {
 		return nil
 	}
 	out := &pb.ReplaceValueConfig{}
-	out.NewValue = Value_ToProto(mapCtx, in.NewValue)
+	out.NewValue = Value_v1alpha1_ToProto(mapCtx, in.NewValue)
 	return out
 }
-func ReplaceWithInfoTypeConfig_FromProto(mapCtx *direct.MapContext, in *pb.ReplaceWithInfoTypeConfig) *krm.ReplaceWithInfoTypeConfig {
+func ReplaceWithInfoTypeConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ReplaceWithInfoTypeConfig) *krmdlpv1alpha1.ReplaceWithInfoTypeConfig {
 	if in == nil {
 		return nil
 	}
-	out := &krm.ReplaceWithInfoTypeConfig{}
+	out := &krmdlpv1alpha1.ReplaceWithInfoTypeConfig{}
 	return out
 }
-func ReplaceWithInfoTypeConfig_ToProto(mapCtx *direct.MapContext, in *krm.ReplaceWithInfoTypeConfig) *pb.ReplaceWithInfoTypeConfig {
+func ReplaceWithInfoTypeConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.ReplaceWithInfoTypeConfig) *pb.ReplaceWithInfoTypeConfig {
 	if in == nil {
 		return nil
 	}
 	out := &pb.ReplaceWithInfoTypeConfig{}
 	return out
 }
-func RiskAnalysisJobConfig_FromProto(mapCtx *direct.MapContext, in *pb.RiskAnalysisJobConfig) *krm.RiskAnalysisJobConfig {
+func RiskAnalysisJobConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.RiskAnalysisJobConfig) *krmdlpv1alpha1.RiskAnalysisJobConfig {
 	if in == nil {
 		return nil
 	}
-	out := &krm.RiskAnalysisJobConfig{}
-	out.PrivacyMetric = PrivacyMetric_FromProto(mapCtx, in.GetPrivacyMetric())
-	out.SourceTable = BigQueryTable_FromProto(mapCtx, in.GetSourceTable())
-	out.Actions = direct.Slice_FromProto(mapCtx, in.Actions, Action_FromProto)
+	out := &krmdlpv1alpha1.RiskAnalysisJobConfig{}
+	out.PrivacyMetric = PrivacyMetric_v1alpha1_FromProto(mapCtx, in.GetPrivacyMetric())
+	out.SourceTable = BigQueryTable_v1alpha1_FromProto(mapCtx, in.GetSourceTable())
+	out.Actions = direct.Slice_FromProto(mapCtx, in.Actions, Action_v1alpha1_FromProto)
 	return out
 }
-func RiskAnalysisJobConfig_ToProto(mapCtx *direct.MapContext, in *krm.RiskAnalysisJobConfig) *pb.RiskAnalysisJobConfig {
+func RiskAnalysisJobConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.RiskAnalysisJobConfig) *pb.RiskAnalysisJobConfig {
 	if in == nil {
 		return nil
 	}
 	out := &pb.RiskAnalysisJobConfig{}
-	out.PrivacyMetric = PrivacyMetric_ToProto(mapCtx, in.PrivacyMetric)
-	out.SourceTable = BigQueryTable_ToProto(mapCtx, in.SourceTable)
-	out.Actions = direct.Slice_ToProto(mapCtx, in.Actions, Action_ToProto)
+	out.PrivacyMetric = PrivacyMetric_v1alpha1_ToProto(mapCtx, in.PrivacyMetric)
+	out.SourceTable = BigQueryTable_v1alpha1_ToProto(mapCtx, in.SourceTable)
+	out.Actions = direct.Slice_ToProto(mapCtx, in.Actions, Action_v1alpha1_ToProto)
 	return out
 }
 
-/* found existing non-generated mapping function "SecretManagerCredential_FromProto", skipping
-func SecretManagerCredential_FromProto(mapCtx *direct.MapContext, in *pb.SecretManagerCredential) *krm.SecretManagerCredential {
+/* found existing non-generated mapping function "SecretManagerCredential_v1alpha1_FromProto", skipping
+func SecretManagerCredential_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.SecretManagerCredential) *krmdlpv1alpha1.SecretManagerCredential {
 	if in == nil {
 		return nil
 	}
-	out := &krm.SecretManagerCredential{}
+	out := &krmdlpv1alpha1.SecretManagerCredential{}
 	out.Username = direct.LazyPtr(in.GetUsername())
 	// MISSING: PasswordSecretVersionName
 	return out
@@ -4590,9 +4639,9 @@ func SecretManagerCredential_FromProto(mapCtx *direct.MapContext, in *pb.SecretM
 */
 
 /*
-found existing non-generated mapping function "SecretManagerCredential_ToProto", skipping
+found existing non-generated mapping function "SecretManagerCredential_v1alpha1_ToProto", skipping
 
-	func SecretManagerCredential_ToProto(mapCtx *direct.MapContext, in *krm.SecretManagerCredential) *pb.SecretManagerCredential {
+	func SecretManagerCredential_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.SecretManagerCredential) *pb.SecretManagerCredential {
 		if in == nil {
 			return nil
 		}
@@ -4602,29 +4651,29 @@ found existing non-generated mapping function "SecretManagerCredential_ToProto",
 		return out
 	}
 */
-func SecretsDiscoveryTarget_FromProto(mapCtx *direct.MapContext, in *pb.SecretsDiscoveryTarget) *krm.SecretsDiscoveryTarget {
+func SecretsDiscoveryTarget_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.SecretsDiscoveryTarget) *krmdlpv1alpha1.SecretsDiscoveryTarget {
 	if in == nil {
 		return nil
 	}
-	out := &krm.SecretsDiscoveryTarget{}
+	out := &krmdlpv1alpha1.SecretsDiscoveryTarget{}
 	return out
 }
-func SecretsDiscoveryTarget_ToProto(mapCtx *direct.MapContext, in *krm.SecretsDiscoveryTarget) *pb.SecretsDiscoveryTarget {
+func SecretsDiscoveryTarget_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.SecretsDiscoveryTarget) *pb.SecretsDiscoveryTarget {
 	if in == nil {
 		return nil
 	}
 	out := &pb.SecretsDiscoveryTarget{}
 	return out
 }
-func SensitivityScore_FromProto(mapCtx *direct.MapContext, in *pb.SensitivityScore) *krm.SensitivityScore {
+func SensitivityScore_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.SensitivityScore) *krmdlpv1alpha1.SensitivityScore {
 	if in == nil {
 		return nil
 	}
-	out := &krm.SensitivityScore{}
+	out := &krmdlpv1alpha1.SensitivityScore{}
 	out.Score = direct.Enum_FromProto(mapCtx, in.GetScore())
 	return out
 }
-func SensitivityScore_ToProto(mapCtx *direct.MapContext, in *krm.SensitivityScore) *pb.SensitivityScore {
+func SensitivityScore_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.SensitivityScore) *pb.SensitivityScore {
 	if in == nil {
 		return nil
 	}
@@ -4632,108 +4681,108 @@ func SensitivityScore_ToProto(mapCtx *direct.MapContext, in *krm.SensitivityScor
 	out.Score = direct.Enum_ToProto[pb.SensitivityScore_SensitivityScoreLevel](mapCtx, in.Score)
 	return out
 }
-func StatisticalTable_FromProto(mapCtx *direct.MapContext, in *pb.StatisticalTable) *krm.StatisticalTable {
+func StatisticalTable_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.StatisticalTable) *krmdlpv1alpha1.StatisticalTable {
 	if in == nil {
 		return nil
 	}
-	out := &krm.StatisticalTable{}
-	out.Table = BigQueryTable_FromProto(mapCtx, in.GetTable())
-	out.QuasiIDs = direct.Slice_FromProto(mapCtx, in.QuasiIds, StatisticalTable_QuasiIdentifierField_FromProto)
-	out.RelativeFrequency = FieldID_FromProto(mapCtx, in.GetRelativeFrequency())
+	out := &krmdlpv1alpha1.StatisticalTable{}
+	out.Table = BigQueryTable_v1alpha1_FromProto(mapCtx, in.GetTable())
+	out.QuasiIDs = direct.Slice_FromProto(mapCtx, in.QuasiIds, StatisticalTable_QuasiIdentifierField_v1alpha1_FromProto)
+	out.RelativeFrequency = FieldID_v1alpha1_FromProto(mapCtx, in.GetRelativeFrequency())
 	return out
 }
-func StatisticalTable_ToProto(mapCtx *direct.MapContext, in *krm.StatisticalTable) *pb.StatisticalTable {
+func StatisticalTable_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.StatisticalTable) *pb.StatisticalTable {
 	if in == nil {
 		return nil
 	}
 	out := &pb.StatisticalTable{}
-	out.Table = BigQueryTable_ToProto(mapCtx, in.Table)
-	out.QuasiIds = direct.Slice_ToProto(mapCtx, in.QuasiIDs, StatisticalTable_QuasiIdentifierField_ToProto)
-	out.RelativeFrequency = FieldID_ToProto(mapCtx, in.RelativeFrequency)
+	out.Table = BigQueryTable_v1alpha1_ToProto(mapCtx, in.Table)
+	out.QuasiIds = direct.Slice_ToProto(mapCtx, in.QuasiIDs, StatisticalTable_QuasiIdentifierField_v1alpha1_ToProto)
+	out.RelativeFrequency = FieldID_v1alpha1_ToProto(mapCtx, in.RelativeFrequency)
 	return out
 }
-func StatisticalTable_QuasiIdentifierField_FromProto(mapCtx *direct.MapContext, in *pb.StatisticalTable_QuasiIdentifierField) *krm.StatisticalTable_QuasiIdentifierField {
+func StatisticalTable_QuasiIdentifierField_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.StatisticalTable_QuasiIdentifierField) *krmdlpv1alpha1.StatisticalTable_QuasiIdentifierField {
 	if in == nil {
 		return nil
 	}
-	out := &krm.StatisticalTable_QuasiIdentifierField{}
-	out.Field = FieldID_FromProto(mapCtx, in.GetField())
+	out := &krmdlpv1alpha1.StatisticalTable_QuasiIdentifierField{}
+	out.Field = FieldID_v1alpha1_FromProto(mapCtx, in.GetField())
 	out.CustomTag = direct.LazyPtr(in.GetCustomTag())
 	return out
 }
-func StatisticalTable_QuasiIdentifierField_ToProto(mapCtx *direct.MapContext, in *krm.StatisticalTable_QuasiIdentifierField) *pb.StatisticalTable_QuasiIdentifierField {
+func StatisticalTable_QuasiIdentifierField_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.StatisticalTable_QuasiIdentifierField) *pb.StatisticalTable_QuasiIdentifierField {
 	if in == nil {
 		return nil
 	}
 	out := &pb.StatisticalTable_QuasiIdentifierField{}
-	out.Field = FieldID_ToProto(mapCtx, in.Field)
+	out.Field = FieldID_v1alpha1_ToProto(mapCtx, in.Field)
 	out.CustomTag = direct.ValueOf(in.CustomTag)
 	return out
 }
-func StorageConfig_FromProto(mapCtx *direct.MapContext, in *pb.StorageConfig) *krm.StorageConfig {
+func StorageConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.StorageConfig) *krmdlpv1alpha1.StorageConfig {
 	if in == nil {
 		return nil
 	}
-	out := &krm.StorageConfig{}
-	out.DatastoreOptions = DatastoreOptions_FromProto(mapCtx, in.GetDatastoreOptions())
-	out.CloudStorageOptions = CloudStorageOptions_FromProto(mapCtx, in.GetCloudStorageOptions())
-	out.BigQueryOptions = BigQueryOptions_FromProto(mapCtx, in.GetBigQueryOptions())
-	out.HybridOptions = HybridOptions_FromProto(mapCtx, in.GetHybridOptions())
-	out.TimespanConfig = StorageConfig_TimespanConfig_FromProto(mapCtx, in.GetTimespanConfig())
+	out := &krmdlpv1alpha1.StorageConfig{}
+	out.DatastoreOptions = DatastoreOptions_v1alpha1_FromProto(mapCtx, in.GetDatastoreOptions())
+	out.CloudStorageOptions = CloudStorageOptions_v1alpha1_FromProto(mapCtx, in.GetCloudStorageOptions())
+	out.BigQueryOptions = BigQueryOptions_v1alpha1_FromProto(mapCtx, in.GetBigQueryOptions())
+	out.HybridOptions = HybridOptions_v1alpha1_FromProto(mapCtx, in.GetHybridOptions())
+	out.TimespanConfig = StorageConfig_TimespanConfig_v1alpha1_FromProto(mapCtx, in.GetTimespanConfig())
 	return out
 }
-func StorageConfig_ToProto(mapCtx *direct.MapContext, in *krm.StorageConfig) *pb.StorageConfig {
+func StorageConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.StorageConfig) *pb.StorageConfig {
 	if in == nil {
 		return nil
 	}
 	out := &pb.StorageConfig{}
-	if oneof := DatastoreOptions_ToProto(mapCtx, in.DatastoreOptions); oneof != nil {
+	if oneof := DatastoreOptions_v1alpha1_ToProto(mapCtx, in.DatastoreOptions); oneof != nil {
 		out.Type = &pb.StorageConfig_DatastoreOptions{DatastoreOptions: oneof}
 	}
-	if oneof := CloudStorageOptions_ToProto(mapCtx, in.CloudStorageOptions); oneof != nil {
+	if oneof := CloudStorageOptions_v1alpha1_ToProto(mapCtx, in.CloudStorageOptions); oneof != nil {
 		out.Type = &pb.StorageConfig_CloudStorageOptions{CloudStorageOptions: oneof}
 	}
-	if oneof := BigQueryOptions_ToProto(mapCtx, in.BigQueryOptions); oneof != nil {
+	if oneof := BigQueryOptions_v1alpha1_ToProto(mapCtx, in.BigQueryOptions); oneof != nil {
 		out.Type = &pb.StorageConfig_BigQueryOptions{BigQueryOptions: oneof}
 	}
-	if oneof := HybridOptions_ToProto(mapCtx, in.HybridOptions); oneof != nil {
+	if oneof := HybridOptions_v1alpha1_ToProto(mapCtx, in.HybridOptions); oneof != nil {
 		out.Type = &pb.StorageConfig_HybridOptions{HybridOptions: oneof}
 	}
-	out.TimespanConfig = StorageConfig_TimespanConfig_ToProto(mapCtx, in.TimespanConfig)
+	out.TimespanConfig = StorageConfig_TimespanConfig_v1alpha1_ToProto(mapCtx, in.TimespanConfig)
 	return out
 }
-func StorageConfig_TimespanConfig_FromProto(mapCtx *direct.MapContext, in *pb.StorageConfig_TimespanConfig) *krm.StorageConfig_TimespanConfig {
+func StorageConfig_TimespanConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.StorageConfig_TimespanConfig) *krmdlpv1alpha1.StorageConfig_TimespanConfig {
 	if in == nil {
 		return nil
 	}
-	out := &krm.StorageConfig_TimespanConfig{}
+	out := &krmdlpv1alpha1.StorageConfig_TimespanConfig{}
 	out.StartTime = direct.StringTimestamp_FromProto(mapCtx, in.GetStartTime())
 	out.EndTime = direct.StringTimestamp_FromProto(mapCtx, in.GetEndTime())
-	out.TimestampField = FieldID_FromProto(mapCtx, in.GetTimestampField())
+	out.TimestampField = FieldID_v1alpha1_FromProto(mapCtx, in.GetTimestampField())
 	out.EnableAutoPopulationOfTimespanConfig = direct.LazyPtr(in.GetEnableAutoPopulationOfTimespanConfig())
 	return out
 }
-func StorageConfig_TimespanConfig_ToProto(mapCtx *direct.MapContext, in *krm.StorageConfig_TimespanConfig) *pb.StorageConfig_TimespanConfig {
+func StorageConfig_TimespanConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.StorageConfig_TimespanConfig) *pb.StorageConfig_TimespanConfig {
 	if in == nil {
 		return nil
 	}
 	out := &pb.StorageConfig_TimespanConfig{}
 	out.StartTime = direct.StringTimestamp_ToProto(mapCtx, in.StartTime)
 	out.EndTime = direct.StringTimestamp_ToProto(mapCtx, in.EndTime)
-	out.TimestampField = FieldID_ToProto(mapCtx, in.TimestampField)
+	out.TimestampField = FieldID_v1alpha1_ToProto(mapCtx, in.TimestampField)
 	out.EnableAutoPopulationOfTimespanConfig = direct.ValueOf(in.EnableAutoPopulationOfTimespanConfig)
 	return out
 }
-func StoredType_FromProto(mapCtx *direct.MapContext, in *pb.StoredType) *krm.StoredType {
+func StoredType_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.StoredType) *krmdlpv1alpha1.StoredType {
 	if in == nil {
 		return nil
 	}
-	out := &krm.StoredType{}
+	out := &krmdlpv1alpha1.StoredType{}
 	out.Name = direct.LazyPtr(in.GetName())
 	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
 	return out
 }
-func StoredType_ToProto(mapCtx *direct.MapContext, in *krm.StoredType) *pb.StoredType {
+func StoredType_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.StoredType) *pb.StoredType {
 	if in == nil {
 		return nil
 	}
@@ -4742,33 +4791,33 @@ func StoredType_ToProto(mapCtx *direct.MapContext, in *krm.StoredType) *pb.Store
 	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
 	return out
 }
-func TableOptions_FromProto(mapCtx *direct.MapContext, in *pb.TableOptions) *krm.TableOptions {
+func TableOptions_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.TableOptions) *krmdlpv1alpha1.TableOptions {
 	if in == nil {
 		return nil
 	}
-	out := &krm.TableOptions{}
-	out.IdentifyingFields = direct.Slice_FromProto(mapCtx, in.IdentifyingFields, FieldID_FromProto)
+	out := &krmdlpv1alpha1.TableOptions{}
+	out.IdentifyingFields = direct.Slice_FromProto(mapCtx, in.IdentifyingFields, FieldID_v1alpha1_FromProto)
 	return out
 }
-func TableOptions_ToProto(mapCtx *direct.MapContext, in *krm.TableOptions) *pb.TableOptions {
+func TableOptions_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.TableOptions) *pb.TableOptions {
 	if in == nil {
 		return nil
 	}
 	out := &pb.TableOptions{}
-	out.IdentifyingFields = direct.Slice_ToProto(mapCtx, in.IdentifyingFields, FieldID_ToProto)
+	out.IdentifyingFields = direct.Slice_ToProto(mapCtx, in.IdentifyingFields, FieldID_v1alpha1_ToProto)
 	return out
 }
-func TableReference_FromProto(mapCtx *direct.MapContext, in *pb.TableReference) *krm.TableReference {
+func TableReference_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.TableReference) *krmdlpv1alpha1.TableReference {
 	if in == nil {
 		return nil
 	}
-	out := &krm.TableReference{}
+	out := &krmdlpv1alpha1.TableReference{}
 	out.DatasetID = direct.LazyPtr(in.GetDatasetId())
 	out.TableID = direct.LazyPtr(in.GetTableId())
 	out.ProjectID = direct.LazyPtr(in.GetProjectId())
 	return out
 }
-func TableReference_ToProto(mapCtx *direct.MapContext, in *krm.TableReference) *pb.TableReference {
+func TableReference_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.TableReference) *pb.TableReference {
 	if in == nil {
 		return nil
 	}
@@ -4778,18 +4827,18 @@ func TableReference_ToProto(mapCtx *direct.MapContext, in *krm.TableReference) *
 	out.ProjectId = direct.ValueOf(in.ProjectID)
 	return out
 }
-func TimeOfDay_FromProto(mapCtx *direct.MapContext, in *timeofdaypb.TimeOfDay) *krm.TimeOfDay {
+func TimeOfDay_v1alpha1_FromProto(mapCtx *direct.MapContext, in *timeofdaypb.TimeOfDay) *krmdlpv1alpha1.TimeOfDay {
 	if in == nil {
 		return nil
 	}
-	out := &krm.TimeOfDay{}
+	out := &krmdlpv1alpha1.TimeOfDay{}
 	out.Hours = direct.LazyPtr(in.GetHours())
 	out.Minutes = direct.LazyPtr(in.GetMinutes())
 	out.Seconds = direct.LazyPtr(in.GetSeconds())
 	out.Nanos = direct.LazyPtr(in.GetNanos())
 	return out
 }
-func TimeOfDay_ToProto(mapCtx *direct.MapContext, in *krm.TimeOfDay) *timeofdaypb.TimeOfDay {
+func TimeOfDay_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.TimeOfDay) *timeofdaypb.TimeOfDay {
 	if in == nil {
 		return nil
 	}
@@ -4800,15 +4849,15 @@ func TimeOfDay_ToProto(mapCtx *direct.MapContext, in *krm.TimeOfDay) *timeofdayp
 	out.Nanos = direct.ValueOf(in.Nanos)
 	return out
 }
-func TimePartConfig_FromProto(mapCtx *direct.MapContext, in *pb.TimePartConfig) *krm.TimePartConfig {
+func TimePartConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.TimePartConfig) *krmdlpv1alpha1.TimePartConfig {
 	if in == nil {
 		return nil
 	}
-	out := &krm.TimePartConfig{}
+	out := &krmdlpv1alpha1.TimePartConfig{}
 	out.PartToExtract = direct.Enum_FromProto(mapCtx, in.GetPartToExtract())
 	return out
 }
-func TimePartConfig_ToProto(mapCtx *direct.MapContext, in *krm.TimePartConfig) *pb.TimePartConfig {
+func TimePartConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.TimePartConfig) *pb.TimePartConfig {
 	if in == nil {
 		return nil
 	}
@@ -4816,17 +4865,17 @@ func TimePartConfig_ToProto(mapCtx *direct.MapContext, in *krm.TimePartConfig) *
 	out.PartToExtract = direct.Enum_ToProto[pb.TimePartConfig_TimePart](mapCtx, in.PartToExtract)
 	return out
 }
-func TransformationConfig_FromProto(mapCtx *direct.MapContext, in *pb.TransformationConfig) *krm.TransformationConfig {
+func TransformationConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.TransformationConfig) *krmdlpv1alpha1.TransformationConfig {
 	if in == nil {
 		return nil
 	}
-	out := &krm.TransformationConfig{}
+	out := &krmdlpv1alpha1.TransformationConfig{}
 	out.DeidentifyTemplate = direct.LazyPtr(in.GetDeidentifyTemplate())
 	out.StructuredDeidentifyTemplate = direct.LazyPtr(in.GetStructuredDeidentifyTemplate())
 	out.ImageRedactTemplate = direct.LazyPtr(in.GetImageRedactTemplate())
 	return out
 }
-func TransformationConfig_ToProto(mapCtx *direct.MapContext, in *krm.TransformationConfig) *pb.TransformationConfig {
+func TransformationConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.TransformationConfig) *pb.TransformationConfig {
 	if in == nil {
 		return nil
 	}
@@ -4836,83 +4885,83 @@ func TransformationConfig_ToProto(mapCtx *direct.MapContext, in *krm.Transformat
 	out.ImageRedactTemplate = direct.ValueOf(in.ImageRedactTemplate)
 	return out
 }
-func TransformationDetailsStorageConfig_FromProto(mapCtx *direct.MapContext, in *pb.TransformationDetailsStorageConfig) *krm.TransformationDetailsStorageConfig {
+func TransformationDetailsStorageConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.TransformationDetailsStorageConfig) *krmdlpv1alpha1.TransformationDetailsStorageConfig {
 	if in == nil {
 		return nil
 	}
-	out := &krm.TransformationDetailsStorageConfig{}
-	out.Table = BigQueryTable_FromProto(mapCtx, in.GetTable())
+	out := &krmdlpv1alpha1.TransformationDetailsStorageConfig{}
+	out.Table = BigQueryTable_v1alpha1_FromProto(mapCtx, in.GetTable())
 	return out
 }
-func TransformationDetailsStorageConfig_ToProto(mapCtx *direct.MapContext, in *krm.TransformationDetailsStorageConfig) *pb.TransformationDetailsStorageConfig {
+func TransformationDetailsStorageConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.TransformationDetailsStorageConfig) *pb.TransformationDetailsStorageConfig {
 	if in == nil {
 		return nil
 	}
 	out := &pb.TransformationDetailsStorageConfig{}
-	if oneof := BigQueryTable_ToProto(mapCtx, in.Table); oneof != nil {
+	if oneof := BigQueryTable_v1alpha1_ToProto(mapCtx, in.Table); oneof != nil {
 		out.Type = &pb.TransformationDetailsStorageConfig_Table{Table: oneof}
 	}
 	return out
 }
-func TransformationErrorHandling_FromProto(mapCtx *direct.MapContext, in *pb.TransformationErrorHandling) *krm.TransformationErrorHandling {
+func TransformationErrorHandling_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.TransformationErrorHandling) *krmdlpv1alpha1.TransformationErrorHandling {
 	if in == nil {
 		return nil
 	}
-	out := &krm.TransformationErrorHandling{}
-	out.ThrowError = TransformationErrorHandling_ThrowError_FromProto(mapCtx, in.GetThrowError())
-	out.LeaveUntransformed = TransformationErrorHandling_LeaveUntransformed_FromProto(mapCtx, in.GetLeaveUntransformed())
+	out := &krmdlpv1alpha1.TransformationErrorHandling{}
+	out.ThrowError = TransformationErrorHandling_ThrowError_v1alpha1_FromProto(mapCtx, in.GetThrowError())
+	out.LeaveUntransformed = TransformationErrorHandling_LeaveUntransformed_v1alpha1_FromProto(mapCtx, in.GetLeaveUntransformed())
 	return out
 }
-func TransformationErrorHandling_ToProto(mapCtx *direct.MapContext, in *krm.TransformationErrorHandling) *pb.TransformationErrorHandling {
+func TransformationErrorHandling_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.TransformationErrorHandling) *pb.TransformationErrorHandling {
 	if in == nil {
 		return nil
 	}
 	out := &pb.TransformationErrorHandling{}
-	if oneof := TransformationErrorHandling_ThrowError_ToProto(mapCtx, in.ThrowError); oneof != nil {
+	if oneof := TransformationErrorHandling_ThrowError_v1alpha1_ToProto(mapCtx, in.ThrowError); oneof != nil {
 		out.Mode = &pb.TransformationErrorHandling_ThrowError_{ThrowError: oneof}
 	}
-	if oneof := TransformationErrorHandling_LeaveUntransformed_ToProto(mapCtx, in.LeaveUntransformed); oneof != nil {
+	if oneof := TransformationErrorHandling_LeaveUntransformed_v1alpha1_ToProto(mapCtx, in.LeaveUntransformed); oneof != nil {
 		out.Mode = &pb.TransformationErrorHandling_LeaveUntransformed_{LeaveUntransformed: oneof}
 	}
 	return out
 }
-func TransformationErrorHandling_LeaveUntransformed_FromProto(mapCtx *direct.MapContext, in *pb.TransformationErrorHandling_LeaveUntransformed) *krm.TransformationErrorHandling_LeaveUntransformed {
+func TransformationErrorHandling_LeaveUntransformed_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.TransformationErrorHandling_LeaveUntransformed) *krmdlpv1alpha1.TransformationErrorHandling_LeaveUntransformed {
 	if in == nil {
 		return nil
 	}
-	out := &krm.TransformationErrorHandling_LeaveUntransformed{}
+	out := &krmdlpv1alpha1.TransformationErrorHandling_LeaveUntransformed{}
 	return out
 }
-func TransformationErrorHandling_LeaveUntransformed_ToProto(mapCtx *direct.MapContext, in *krm.TransformationErrorHandling_LeaveUntransformed) *pb.TransformationErrorHandling_LeaveUntransformed {
+func TransformationErrorHandling_LeaveUntransformed_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.TransformationErrorHandling_LeaveUntransformed) *pb.TransformationErrorHandling_LeaveUntransformed {
 	if in == nil {
 		return nil
 	}
 	out := &pb.TransformationErrorHandling_LeaveUntransformed{}
 	return out
 }
-func TransformationErrorHandling_ThrowError_FromProto(mapCtx *direct.MapContext, in *pb.TransformationErrorHandling_ThrowError) *krm.TransformationErrorHandling_ThrowError {
+func TransformationErrorHandling_ThrowError_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.TransformationErrorHandling_ThrowError) *krmdlpv1alpha1.TransformationErrorHandling_ThrowError {
 	if in == nil {
 		return nil
 	}
-	out := &krm.TransformationErrorHandling_ThrowError{}
+	out := &krmdlpv1alpha1.TransformationErrorHandling_ThrowError{}
 	return out
 }
-func TransformationErrorHandling_ThrowError_ToProto(mapCtx *direct.MapContext, in *krm.TransformationErrorHandling_ThrowError) *pb.TransformationErrorHandling_ThrowError {
+func TransformationErrorHandling_ThrowError_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.TransformationErrorHandling_ThrowError) *pb.TransformationErrorHandling_ThrowError {
 	if in == nil {
 		return nil
 	}
 	out := &pb.TransformationErrorHandling_ThrowError{}
 	return out
 }
-func TransientCryptoKey_FromProto(mapCtx *direct.MapContext, in *pb.TransientCryptoKey) *krm.TransientCryptoKey {
+func TransientCryptoKey_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.TransientCryptoKey) *krmdlpv1alpha1.TransientCryptoKey {
 	if in == nil {
 		return nil
 	}
-	out := &krm.TransientCryptoKey{}
+	out := &krmdlpv1alpha1.TransientCryptoKey{}
 	out.Name = direct.LazyPtr(in.GetName())
 	return out
 }
-func TransientCryptoKey_ToProto(mapCtx *direct.MapContext, in *krm.TransientCryptoKey) *pb.TransientCryptoKey {
+func TransientCryptoKey_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.TransientCryptoKey) *pb.TransientCryptoKey {
 	if in == nil {
 		return nil
 	}
@@ -4920,15 +4969,15 @@ func TransientCryptoKey_ToProto(mapCtx *direct.MapContext, in *krm.TransientCryp
 	out.Name = direct.ValueOf(in.Name)
 	return out
 }
-func UnwrappedCryptoKey_FromProto(mapCtx *direct.MapContext, in *pb.UnwrappedCryptoKey) *krm.UnwrappedCryptoKey {
+func UnwrappedCryptoKey_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.UnwrappedCryptoKey) *krmdlpv1alpha1.UnwrappedCryptoKey {
 	if in == nil {
 		return nil
 	}
-	out := &krm.UnwrappedCryptoKey{}
+	out := &krmdlpv1alpha1.UnwrappedCryptoKey{}
 	out.Key = in.GetKey()
 	return out
 }
-func UnwrappedCryptoKey_ToProto(mapCtx *direct.MapContext, in *krm.UnwrappedCryptoKey) *pb.UnwrappedCryptoKey {
+func UnwrappedCryptoKey_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.UnwrappedCryptoKey) *pb.UnwrappedCryptoKey {
 	if in == nil {
 		return nil
 	}
@@ -4936,22 +4985,22 @@ func UnwrappedCryptoKey_ToProto(mapCtx *direct.MapContext, in *krm.UnwrappedCryp
 	out.Key = in.Key
 	return out
 }
-func Value_FromProto(mapCtx *direct.MapContext, in *pb.Value) *krm.Value {
+func Value_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Value) *krmdlpv1alpha1.Value {
 	if in == nil {
 		return nil
 	}
-	out := &krm.Value{}
+	out := &krmdlpv1alpha1.Value{}
 	out.IntegerValue = direct.LazyPtr(in.GetIntegerValue())
 	out.FloatValue = direct.LazyPtr(in.GetFloatValue())
 	out.StringValue = direct.LazyPtr(in.GetStringValue())
 	out.BooleanValue = direct.LazyPtr(in.GetBooleanValue())
 	out.TimestampValue = direct.StringTimestamp_FromProto(mapCtx, in.GetTimestampValue())
-	out.TimeValue = TimeOfDay_FromProto(mapCtx, in.GetTimeValue())
-	out.DateValue = Date_FromProto(mapCtx, in.GetDateValue())
+	out.TimeValue = TimeOfDay_v1alpha1_FromProto(mapCtx, in.GetTimeValue())
+	out.DateValue = Date_v1alpha1_FromProto(mapCtx, in.GetDateValue())
 	out.DayOfWeekValue = direct.Enum_FromProto(mapCtx, in.GetDayOfWeekValue())
 	return out
 }
-func Value_ToProto(mapCtx *direct.MapContext, in *krm.Value) *pb.Value {
+func Value_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.Value) *pb.Value {
 	if in == nil {
 		return nil
 	}
@@ -4971,10 +5020,10 @@ func Value_ToProto(mapCtx *direct.MapContext, in *krm.Value) *pb.Value {
 	if oneof := direct.StringTimestamp_ToProto(mapCtx, in.TimestampValue); oneof != nil {
 		out.Type = &pb.Value_TimestampValue{TimestampValue: oneof}
 	}
-	if oneof := TimeOfDay_ToProto(mapCtx, in.TimeValue); oneof != nil {
+	if oneof := TimeOfDay_v1alpha1_ToProto(mapCtx, in.TimeValue); oneof != nil {
 		out.Type = &pb.Value_TimeValue{TimeValue: oneof}
 	}
-	if oneof := Date_ToProto(mapCtx, in.DateValue); oneof != nil {
+	if oneof := Date_v1alpha1_ToProto(mapCtx, in.DateValue); oneof != nil {
 		out.Type = &pb.Value_DateValue{DateValue: oneof}
 	}
 	if oneof := Value_DayOfWeekValue_ToProto(mapCtx, in.DayOfWeekValue); oneof != nil {
@@ -5012,77 +5061,77 @@ func Value_DayOfWeekValue_ToProto(mapCtx *direct.MapContext, in *string) *pb.Val
 	}
 	return &pb.Value_DayOfWeekValue{DayOfWeekValue: direct.Enum_ToProto[dayofweekpb.DayOfWeek](mapCtx, in)}
 }
-func ValueFrequency_FromProto(mapCtx *direct.MapContext, in *pb.ValueFrequency) *krm.ValueFrequency {
+func ValueFrequency_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ValueFrequency) *krmdlpv1alpha1.ValueFrequency {
 	if in == nil {
 		return nil
 	}
-	out := &krm.ValueFrequency{}
-	out.Value = Value_FromProto(mapCtx, in.GetValue())
+	out := &krmdlpv1alpha1.ValueFrequency{}
+	out.Value = Value_v1alpha1_FromProto(mapCtx, in.GetValue())
 	out.Count = direct.LazyPtr(in.GetCount())
 	return out
 }
-func ValueFrequency_ToProto(mapCtx *direct.MapContext, in *krm.ValueFrequency) *pb.ValueFrequency {
+func ValueFrequency_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.ValueFrequency) *pb.ValueFrequency {
 	if in == nil {
 		return nil
 	}
 	out := &pb.ValueFrequency{}
-	out.Value = Value_ToProto(mapCtx, in.Value)
+	out.Value = Value_v1alpha1_ToProto(mapCtx, in.Value)
 	out.Count = direct.ValueOf(in.Count)
 	return out
 }
-func VertexDatasetCollection_FromProto(mapCtx *direct.MapContext, in *pb.VertexDatasetCollection) *krm.VertexDatasetCollection {
+func VertexDatasetCollection_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.VertexDatasetCollection) *krmdlpv1alpha1.VertexDatasetCollection {
 	if in == nil {
 		return nil
 	}
-	out := &krm.VertexDatasetCollection{}
-	out.VertexDatasetRegexes = VertexDatasetRegexes_FromProto(mapCtx, in.GetVertexDatasetRegexes())
+	out := &krmdlpv1alpha1.VertexDatasetCollection{}
+	out.VertexDatasetRegexes = VertexDatasetRegexes_v1alpha1_FromProto(mapCtx, in.GetVertexDatasetRegexes())
 	return out
 }
-func VertexDatasetCollection_ToProto(mapCtx *direct.MapContext, in *krm.VertexDatasetCollection) *pb.VertexDatasetCollection {
+func VertexDatasetCollection_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.VertexDatasetCollection) *pb.VertexDatasetCollection {
 	if in == nil {
 		return nil
 	}
 	out := &pb.VertexDatasetCollection{}
-	if oneof := VertexDatasetRegexes_ToProto(mapCtx, in.VertexDatasetRegexes); oneof != nil {
+	if oneof := VertexDatasetRegexes_v1alpha1_ToProto(mapCtx, in.VertexDatasetRegexes); oneof != nil {
 		out.Pattern = &pb.VertexDatasetCollection_VertexDatasetRegexes{VertexDatasetRegexes: oneof}
 	}
 	return out
 }
-func VertexDatasetDiscoveryTarget_FromProto(mapCtx *direct.MapContext, in *pb.VertexDatasetDiscoveryTarget) *krm.VertexDatasetDiscoveryTarget {
+func VertexDatasetDiscoveryTarget_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.VertexDatasetDiscoveryTarget) *krmdlpv1alpha1.VertexDatasetDiscoveryTarget {
 	if in == nil {
 		return nil
 	}
-	out := &krm.VertexDatasetDiscoveryTarget{}
-	out.Filter = DiscoveryVertexDatasetFilter_FromProto(mapCtx, in.GetFilter())
-	out.Conditions = DiscoveryVertexDatasetConditions_FromProto(mapCtx, in.GetConditions())
-	out.GenerationCadence = DiscoveryVertexDatasetGenerationCadence_FromProto(mapCtx, in.GetGenerationCadence())
-	out.Disabled = Disabled_FromProto(mapCtx, in.GetDisabled())
+	out := &krmdlpv1alpha1.VertexDatasetDiscoveryTarget{}
+	out.Filter = DiscoveryVertexDatasetFilter_v1alpha1_FromProto(mapCtx, in.GetFilter())
+	out.Conditions = DiscoveryVertexDatasetConditions_v1alpha1_FromProto(mapCtx, in.GetConditions())
+	out.GenerationCadence = DiscoveryVertexDatasetGenerationCadence_v1alpha1_FromProto(mapCtx, in.GetGenerationCadence())
+	out.Disabled = Disabled_v1alpha1_FromProto(mapCtx, in.GetDisabled())
 	return out
 }
-func VertexDatasetDiscoveryTarget_ToProto(mapCtx *direct.MapContext, in *krm.VertexDatasetDiscoveryTarget) *pb.VertexDatasetDiscoveryTarget {
+func VertexDatasetDiscoveryTarget_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.VertexDatasetDiscoveryTarget) *pb.VertexDatasetDiscoveryTarget {
 	if in == nil {
 		return nil
 	}
 	out := &pb.VertexDatasetDiscoveryTarget{}
-	out.Filter = DiscoveryVertexDatasetFilter_ToProto(mapCtx, in.Filter)
-	out.Conditions = DiscoveryVertexDatasetConditions_ToProto(mapCtx, in.Conditions)
-	if oneof := DiscoveryVertexDatasetGenerationCadence_ToProto(mapCtx, in.GenerationCadence); oneof != nil {
+	out.Filter = DiscoveryVertexDatasetFilter_v1alpha1_ToProto(mapCtx, in.Filter)
+	out.Conditions = DiscoveryVertexDatasetConditions_v1alpha1_ToProto(mapCtx, in.Conditions)
+	if oneof := DiscoveryVertexDatasetGenerationCadence_v1alpha1_ToProto(mapCtx, in.GenerationCadence); oneof != nil {
 		out.Cadence = &pb.VertexDatasetDiscoveryTarget_GenerationCadence{GenerationCadence: oneof}
 	}
-	if oneof := Disabled_ToProto(mapCtx, in.Disabled); oneof != nil {
+	if oneof := Disabled_v1alpha1_ToProto(mapCtx, in.Disabled); oneof != nil {
 		out.Cadence = &pb.VertexDatasetDiscoveryTarget_Disabled{Disabled: oneof}
 	}
 	return out
 }
-func VertexDatasetRegex_FromProto(mapCtx *direct.MapContext, in *pb.VertexDatasetRegex) *krm.VertexDatasetRegex {
+func VertexDatasetRegex_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.VertexDatasetRegex) *krmdlpv1alpha1.VertexDatasetRegex {
 	if in == nil {
 		return nil
 	}
-	out := &krm.VertexDatasetRegex{}
+	out := &krmdlpv1alpha1.VertexDatasetRegex{}
 	out.ProjectIDRegex = direct.LazyPtr(in.GetProjectIdRegex())
 	return out
 }
-func VertexDatasetRegex_ToProto(mapCtx *direct.MapContext, in *krm.VertexDatasetRegex) *pb.VertexDatasetRegex {
+func VertexDatasetRegex_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.VertexDatasetRegex) *pb.VertexDatasetRegex {
 	if in == nil {
 		return nil
 	}
@@ -5090,31 +5139,31 @@ func VertexDatasetRegex_ToProto(mapCtx *direct.MapContext, in *krm.VertexDataset
 	out.ProjectIdRegex = direct.ValueOf(in.ProjectIDRegex)
 	return out
 }
-func VertexDatasetRegexes_FromProto(mapCtx *direct.MapContext, in *pb.VertexDatasetRegexes) *krm.VertexDatasetRegexes {
+func VertexDatasetRegexes_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.VertexDatasetRegexes) *krmdlpv1alpha1.VertexDatasetRegexes {
 	if in == nil {
 		return nil
 	}
-	out := &krm.VertexDatasetRegexes{}
-	out.Patterns = direct.Slice_FromProto(mapCtx, in.Patterns, VertexDatasetRegex_FromProto)
+	out := &krmdlpv1alpha1.VertexDatasetRegexes{}
+	out.Patterns = direct.Slice_FromProto(mapCtx, in.Patterns, VertexDatasetRegex_v1alpha1_FromProto)
 	return out
 }
-func VertexDatasetRegexes_ToProto(mapCtx *direct.MapContext, in *krm.VertexDatasetRegexes) *pb.VertexDatasetRegexes {
+func VertexDatasetRegexes_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.VertexDatasetRegexes) *pb.VertexDatasetRegexes {
 	if in == nil {
 		return nil
 	}
 	out := &pb.VertexDatasetRegexes{}
-	out.Patterns = direct.Slice_ToProto(mapCtx, in.Patterns, VertexDatasetRegex_ToProto)
+	out.Patterns = direct.Slice_ToProto(mapCtx, in.Patterns, VertexDatasetRegex_v1alpha1_ToProto)
 	return out
 }
-func VertexDatasetResourceReference_FromProto(mapCtx *direct.MapContext, in *pb.VertexDatasetResourceReference) *krm.VertexDatasetResourceReference {
+func VertexDatasetResourceReference_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.VertexDatasetResourceReference) *krmdlpv1alpha1.VertexDatasetResourceReference {
 	if in == nil {
 		return nil
 	}
-	out := &krm.VertexDatasetResourceReference{}
+	out := &krmdlpv1alpha1.VertexDatasetResourceReference{}
 	out.DatasetResourceName = direct.LazyPtr(in.GetDatasetResourceName())
 	return out
 }
-func VertexDatasetResourceReference_ToProto(mapCtx *direct.MapContext, in *krm.VertexDatasetResourceReference) *pb.VertexDatasetResourceReference {
+func VertexDatasetResourceReference_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdlpv1alpha1.VertexDatasetResourceReference) *pb.VertexDatasetResourceReference {
 	if in == nil {
 		return nil
 	}

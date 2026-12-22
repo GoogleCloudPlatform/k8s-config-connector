@@ -374,6 +374,12 @@ oneOf:
 - required: [folderRef]
 - required: [organizationRef]
 `
+		} else if kind == "DLPStoredInfoType" && fieldPath == ".spec" {
+			ruleYAML = `
+oneOf:
+- required: [organizationRef]
+- required: [projectRef]
+`
 		} else if kind == "ComputeInstance" && fieldPath == ".spec" {
 			ruleYAML = `
 anyOf:
