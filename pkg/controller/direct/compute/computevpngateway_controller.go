@@ -228,10 +228,10 @@ func (a *ComputeVPNGatewayAdapter) Export(ctx context.Context) (*unstructured.Un
 		return nil, err
 	}
 
+	u.Object = uObj
 	u.SetName(a.id.VpnGateway)
 	u.SetGroupVersionKind(krm.ComputeVPNGatewayGVK)
 
-	u.Object = uObj
 	return u, nil
 }
 

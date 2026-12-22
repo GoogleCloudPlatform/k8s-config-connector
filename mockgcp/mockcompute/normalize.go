@@ -152,7 +152,7 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 			if obj["stateDetails"] != nil {
 				obj["stateDetails"] = "[2024-04-01T12:34:56.123456Z]: Connected."
 			}
-			if obj["name"] == "default" || obj["name"] == "${networkID}" {
+			if obj["name"] == "default" {
 				delete(obj, "peerings")
 			}
 			if peerings, ok := obj["peerings"].([]any); ok {
