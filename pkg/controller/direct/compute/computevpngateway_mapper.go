@@ -94,3 +94,23 @@ func VPNGatewayInterface_v1beta1_ToProto(mapCtx *direct.MapContext, in *krm.VPNG
 	out.IpAddress = in.IPAddress
 	return out
 }
+
+// ComputeVPNGatewayStatus_v1beta1_FromProto maps a pb.VpnGateway to a krm.ComputeVPNGatewayStatus.
+func ComputeVPNGatewayStatus_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.VpnGateway) *krm.ComputeVPNGatewayStatus {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ComputeVPNGatewayStatus{}
+	out.SelfLink = in.SelfLink
+	return out
+}
+
+// ComputeVPNGatewayStatus_v1beta1_ToProto maps a krm.ComputeVPNGatewayStatus to a pb.VpnGateway.
+func ComputeVPNGatewayStatus_v1beta1_ToProto(mapCtx *direct.MapContext, in *krm.ComputeVPNGatewayStatus) *pb.VpnGateway {
+	if in == nil {
+		return nil
+	}
+	out := &pb.VpnGateway{}
+	out.SelfLink = in.SelfLink
+	return out
+}
