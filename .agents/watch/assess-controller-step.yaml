@@ -47,7 +47,7 @@ when:
   author: pool
   labels:
     all: [step/controller, greenfield]
-    none: [step/mockgcp]
+    none: [step/mockgcp, mock-only]
   mergeable: true
   checks: green
   feedback: none

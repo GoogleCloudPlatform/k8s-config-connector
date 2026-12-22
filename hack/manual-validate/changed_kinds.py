@@ -23,6 +23,8 @@ changed files to Kinds and classifies each Kind's change:
   behaviour  its controller, hand-written mapper, identity or reference code changed
   types      no controller serves the Kind yet (e.g. a prepopulate step), or its default
              controller is not the direct one, so the changed direct code does not run: not selected
+  mock-only  its E2E fixtures are mock-only (_http_mock.log with no real-GCP _http.log and no
+             validate.sh script), so real-GCP manual validation is skipped: not selected
   mechanical every change came from a commit touching many Kinds at once (a refactor, a bulk
              regeneration): not selected, except a sample per such commit
   tests      only its fixtures, fuzzer or tests changed: not selected
@@ -50,7 +52,7 @@ import sys
 from collections import OrderedDict
 
 SELECTED_CLASSES = ("new", "fields", "behaviour")
-CLASS_ORDER = ("new", "fields", "behaviour", "types", "mechanical", "tests", "generated")
+CLASS_ORDER = ("new", "fields", "behaviour", "types", "mock-only", "mechanical", "tests", "generated")
 
 DIRECT = "pkg/controller/direct/"
 FIXTURES = "pkg/test/resourcefixture/testdata/"
@@ -275,6 +277,12 @@ def scout(repo, base, head, mechanical_threshold, sample):
     head_paths = set(paths_at(repo, head, FIXTURES)) | set(paths_at(repo, head, SCRIPTS))
     fixture_keys = {p for path in head_paths if path.startswith(FIXTURES)
                     for p in path[len(FIXTURES):].split("/")[:-1]}
+    real_fixture_keys = {p for path in head_paths
+                         if path.startswith(FIXTURES) and path.endswith("/_http.log")
+                         for p in path[len(FIXTURES):].split("/")[:-1]}
+    mock_fixture_keys = {p for path in head_paths
+                         if path.startswith(FIXTURES) and path.endswith("/_http_mock.log")
+                         for p in path[len(FIXTURES):].split("/")[:-1]}
     blocked = blocked_kinds(repo, head)
     controllers = default_controllers(repo, head)
 
@@ -321,6 +329,8 @@ def scout(repo, base, head, mechanical_threshold, sample):
         is_new = k["added_controller"] and not has_controller(base_direct, key)
         controller = controllers.get(k["kind"], "none")
         controlled = (controller == "direct" or "direct opt-in" in controller) and has_controller(head_direct, key)
+        has_script = f"{SCRIPTS}{key}/validate.sh" in head_paths
+        mock_only = key in mock_fixture_keys and key not in real_fixture_keys and not has_script
         if "types" in roles and not k["added_types"]:
             for f in sorted(k["types_files"]):
                 for kind_of, names in field_changes(repo, base, head, f, k["kind"]).items():
@@ -329,6 +339,9 @@ def scout(repo, base, head, mechanical_threshold, sample):
             cls = "types"
             why.append("types added" if k["added_types"] else "direct code changed")
             why.append("no controller yet" if controller == "none" else f"default controller is {controller}")
+        elif mock_only and (roles | k["mechanical_roles"]) & {"controller", "mapper", "identity", "types"}:
+            cls = "mock-only"
+            why.append("mock-only fixtures (no real-GCP _http.log)")
         elif is_new:
             cls = "new"
             why.append("direct controller added in the window")
@@ -351,7 +364,7 @@ def scout(repo, base, head, mechanical_threshold, sample):
             "kind": k["kind"], "class": cls, "why": "; ".join(why), "fields": fields,
             "prs": k["prs"], "commits": k["commits"], "mechanical_from": k["mechanical_from"],
             "has_fixture": key in fixture_keys,
-            "has_script": f"{SCRIPTS}{key}/validate.sh" in head_paths,
+            "has_script": has_script,
             "released": k["kind"] not in blocked,
             "controller": controller,
             "selected": cls in SELECTED_CLASSES,

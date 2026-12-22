@@ -1,0 +1,162 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# Issue graph for onboarding a KCC greenfield resource Kind to a
+# production-ready direct controller at v1alpha1 WITHOUT real-GCP recording,
+# verified via round-trip fuzzing and MockGCP E2E fixtures only.
+#
+# Use this graph ONLY for explicitly approved mock-only kinds (for example,
+# resources requiring dedicated bare-metal hardware, external OCI/partner
+# tenancies, paid SLAs, uncancellable commitments, or throwaway billing
+# projects where real-GCP E2E recording is impractical). For all other kinds,
+# use `kcc-greenfield`.
+#
+# Start a graph by filing a parent issue (labelled `workflow/greenfield`,
+# `greenfield`, `mock-only`, `overseer/graph`, and optionally
+# `overseer/auto-merge` — skip `overseer/triage`) whose body contains:
+#
+#   ```factory-graph
+#   graph: kcc-greenfield-mock-only
+#   params:
+#     kind: ComputeCommitment
+#   ```
+#
+# Three pull requests, one step per PR (spec.prs, v1alpha2):
+#   1. types-prepopulate (prepopulate) — auto-merges via auto-merge-prepopulate.yaml
+#   2. types-finalized (types-judgement) — graded by assess-types-judgement.yaml,
+#      auto-merges on good
+#   3. controller-release (controller-mockgcp) — implements direct controller,
+#      fuzzer, MockGCP, mock-only E2E fixtures, removes Kind from BLOCKED_KINDS,
+#      and sets an Experimental release note in a single step;
+#      reviewed at HEAD via reviewgen-greenfield-mock-only, verified by CI, and
+#      auto-merges via auto-merge-mock-only.yaml
+#
+# Validate changes with: factory graph validate .agents/graphs/kcc-greenfield-mock-only.yaml
+apiVersion: factory.gemini.google.com/v1alpha2
+kind: IssueGraph
+metadata:
+  name: kcc-greenfield-mock-only
+  description: >-
+    Drive a KCC greenfield resource Kind to a released direct controller at
+    v1alpha1 without real-GCP recording: types and identity, direct controller +
+    fuzzer + MockGCP E2E fixtures (_http_mock.log only), then release.
+spec:
+  params:
+    - name: kind
+      description: CamelCase KCC Kind (for example ComputeCommitment)
+      pattern: '^[A-Z][A-Za-z0-9]{1,62}$'
+      example: ComputeCommitment
+
+  # One step at a time: each PR builds on the previous PR's merged state.
+  maxActive: 1
+
+  # The deployment's trigger label (overseer) is always added by the
+  # reconciler; `mock-only` opts PRs out of the real-GCP assess-controller*
+  # and assess-release-step watch rules.
+  defaults:
+    labels: [greenfield, mock-only]
+
+  # Labelling this graph's parent overseer/auto-merge puts the label on the
+  # open PRs carrying its steps' work, opting them into auto-merge.yaml,
+  # auto-merge-prepopulate.yaml, and auto-merge-mock-only.yaml.
+  pr-labels-from-parent: [overseer/auto-merge]
+
+  prs:
+    # PR 1: Prepopulate direct KRM types, identity, and judgement queue.
+    - id: types-prepopulate
+      steps:
+        - id: prepopulate
+          no-change: ok
+          title: 'Greenfield: Prepopulate direct KRM types, identity, and judgement queue for {{ .Params.kind }}'
+          labels: [step/gen-types]
+          review: |
+            Use .gemini/skills/reviewgen-greenfield-new-types/SKILL.md to conduct the review.
+          body: |
+            Prepopulate the initial direct KRM types, identity, and `judgement_queue.yaml` for {{ .Params.kind }}.
+
+            **First, check that {{ .Params.kind }} isn't already prepopulated**: your checkout is already the latest `master`, so search it: `grep -n "kind: {{ .Params.kind }}$" apis/*/judgement_queue.yaml`. If that finds it, don't change anything: make no commit, and say that {{ .Params.kind }} is already prepopulated (naming the file); that closes this issue, and the graph moves on.
+
+            Otherwise:
+
+            Please follow the skill `.gemini/skills/kcc-direct-greenfield-types-implementer/SKILL.md` (Step 1a: `prepopulate/SKILL.md`, using `--prepopulate-resource`) for prepopulating types and `judgement_queue.yaml` for {{ .Params.kind }}.
+            Please follow the skill `.gemini/skills/kcc-identity-reference/SKILL.md` for generating identity for {{ .Params.kind }}.
+
+            Don't edit any `SKILL.md` in this PR. Put general learnings in a "Workflow feedback" section of the PR description, and service-specific notes in `.gemini/journals/<service_name>.md` (Tier 2 of `.gemini/skills/kcc-agentic-journaler/SKILL.md`).
+
+            When creating the PR, include the release note block set to NONE:
+            ```release-note
+            NONE
+            ```
+
+    # PR 2: Triage judgement queue and finalize direct KRM types and identity.
+    - id: types-finalized
+      after: [types-prepopulate]
+      steps:
+        - id: types-judgement
+          no-change: ok
+          title: 'Greenfield: Triage judgement queue and finalize direct KRM types and identity for {{ .Params.kind }}'
+          labels: [step/types-judgement]
+          review: |
+            Use .gemini/skills/reviewgen-greenfield-new-types/SKILL.md to conduct the review.
+          body: |
+            {{ .Params.kind }} is prepopulated on `master` (by bulk prepopulation, or by the previous step). Triage `apis/<service>/judgement_queue.yaml` and finalize the KRM types, identity files, and reference files (plus the generated controller and fuzzer if already present on `master`) for {{ .Params.kind }}.
+
+            **First, check that this step applies**: if `apis/<service>/v1alpha1/<kind_lowercase>_types.go` exists in your checkout but `apis/<service>/judgement_queue.yaml` has no `open` `untriaged-bulk-generation` entry for {{ .Params.kind }}, it was finalized by a legacy Step 1 PR. Then don't change anything: make no commit, and say so (naming the types file); that closes this issue, and the graph moves on. If {{ .Params.kind }} is a child resource and its spec doesn't have exactly one hierarchy field, a required `spec.parentRef`, say that too, with its resource pattern and the spec's hierarchy fields (*Parent fields* in `.gemini/skills/kcc-greenfield-release/SKILL.md`): the release step won't release it as it is.
+
+            Otherwise:
+
+            Please follow the skill `.gemini/skills/kcc-direct-greenfield-types-implementer/SKILL.md` (which routes to `judgement/SKILL.md`) to triage `judgement_queue.yaml` and finalize direct KRM types for {{ .Params.kind }}.
+            Please follow the skill `.gemini/skills/kcc-identity-reference/SKILL.md` for verifying and finalizing identity and reference types for {{ .Params.kind }}.
+            If {{ .Params.kind }} is a child resource, model its parent as one required, immutable `spec.parentRef`, reusing the parent's existing `<ParentKind>Ref` from wherever it is under `apis/` (`judgement/references/PARENT_AND_IDENTITY.md`, Case B).
+
+            Don't edit any `SKILL.md` in this PR. Put general learnings in a "Workflow feedback" section of the PR description, and service-specific notes in `.gemini/journals/<service_name>.md` (Tier 2 of `.gemini/skills/kcc-agentic-journaler/SKILL.md`).
+
+            When creating the PR, include the release note block set to NONE:
+            ```release-note
+            NONE
+            ```
+
+    # PR 3: Direct controller + fuzzer + MockGCP E2E fixtures (mock-only) + release (single step).
+    - id: controller-release
+      after: [types-finalized]
+      steps:
+        - id: controller-mockgcp
+          no-change: ok
+          title: 'Greenfield (Mock-Only): Implement direct controller, MockGCP, and release {{ .Params.kind }}'
+          labels: [step/controller, step/mockgcp, step/release]
+          review: |
+            Use .gemini/skills/reviewgen-greenfield-mock-only/SKILL.md to conduct the review.
+          body: |
+            Implement the direct controller, round-trip fuzzer, MockGCP service, and mock-only E2E fixtures for {{ .Params.kind }} WITHOUT running against real GCP, verify parent fields, and remove {{ .Params.kind }} from `BLOCKED_KINDS` in `dev/tasks/build-release-bundle` — all in this single PR.
+
+            **First, check what is already on `master`**:
+            - If {{ .Params.kind }} already has its direct controller, fuzzer, MockGCP, passing mock-only fixtures, AND is already removed from `BLOCKED_KINDS`, make no commit and say so; that closes this step.
+            - If the direct controller, fuzzer, MockGCP, and minimal/maximal E2E fixtures (`_http_mock.log` + golden YAML, passing `./dev/ci/presubmits/tests-e2e-fixtures-suite <service>` with ratcheting enabled) are already on `master` and {{ .Params.kind }} is only still in `BLOCKED_KINDS`, skip straight to steps 7–8 below (verify parent fields + fixtures and remove {{ .Params.kind }} from `BLOCKED_KINDS`).
+
+            Otherwise, follow `.gemini/skills/kcc-direct-controller-mock-only/SKILL.md` end-to-end:
+            1. Autogenerate (or verify) the direct controller and round-trip fuzzer with one-shot `controllerbuilder generate-controller` / `generate-fuzzer --prepopulate-resource` commands (never added to `apis/<service>/generate.sh`) and register {{ .Params.kind }} in `register.go` and `static_config.go`.
+            2. Verify compilation, 200-seed focused fuzzing (`FOCUS={{ .Params.kind }} go test -v ./pkg/fuzztesting/fuzztests -run TestFocusedMappers`), and `tests/apichecks` (including `TestDirectControllersSetExternalRef`).
+            3. Create minimal and maximal E2E fixtures (`create.yaml`, `update.yaml` if mutable, `dependencies.yaml` if references exist; never redundant `spec.resourceID`).
+            4. **DO NOT run `hack/record-gcp` or make real-GCP calls.** Do NOT create `_http.log`, `_http_report.md`, or `_audit_probe.log`, and NEVER copy `_http_mock.log` to `_http.log`.
+            5. Implement MockGCP for {{ .Params.kind }} strictly from the upstream protobuf definitions and REST/gRPC API bindings, register it in `mockgcp/register.go` and `config/tests/samples/create/harness.go`, and remove {{ .Params.kind }} from `ShouldTestRereconiliation` exclusions in `tests/e2e/ratcheting.go`.
+            6. Record mock golden outputs (`_http_mock.log`, `_generated_object_*.golden.yaml`, `_identities.yaml`) using `E2E_GCP_TARGET=mock WRITE_GOLDEN_OUTPUT=1` and verify `./dev/ci/presubmits/tests-e2e-fixtures-suite <service>` and `scripts/validate-prereqs.sh` pass with zero errors.
+            7. **Parent fields check**: follow *Parent fields* in `.gemini/skills/kcc-greenfield-release/SKILL.md` — if {{ .Params.kind }} is a child resource, confirm `<Kind>Spec` has exactly one hierarchy field, a required `spec.parentRef`, and no `projectRef`, `folderRef`, `organizationRef`, `location`, `region`, or `zone`. If it fails, do NOT modify types or remove it from `BLOCKED_KINDS`: stop and report the mismatch.
+            8. **Release (`BLOCKED_KINDS`)**: remove only `"{{ .Params.kind }}"` from `BLOCKED_KINDS=( ... )` in `dev/tasks/build-release-bundle`.
+
+            Don't edit any `SKILL.md` in this PR. Put general learnings in a "Workflow feedback" section of the PR description, and service-specific notes in `.gemini/journals/<service_name>.md` (Tier 2 of `.gemini/skills/kcc-agentic-journaler/SKILL.md`).
+
+            When creating the PR, include this release note block:
+            ```release-note
+            New Alpha Resources (Direct Reconciler, Experimental): `{{ .Params.kind }}`
+            ```

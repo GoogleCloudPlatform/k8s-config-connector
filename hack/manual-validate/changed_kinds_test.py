@@ -151,6 +151,35 @@ class ScoutTest(unittest.TestCase):
         self.assertEqual(got["FooGadget"]["class"], "types")
         self.assertFalse(got["FooGadget"]["selected"])
 
+    def test_mock_only_skipped(self):
+        # Base: three kinds with types only.
+        for k in ("FooMockOnly", "FooReal", "FooMockWithScript"):
+            self.write(f"apis/foo/v1alpha1/{k.lower()}_types.go", f"type {k} struct {{}}\n")
+        base = self.commit("base")
+
+        # Add direct controllers for all three:
+        # - FooMockOnly has only _http_mock.log (skipped)
+        # - FooReal has both _http.log and _http_mock.log (selected)
+        # - FooMockWithScript has only _http_mock.log plus a validate.sh script (selected)
+        for k in ("FooMockOnly", "FooReal", "FooMockWithScript"):
+            low = k.lower()
+            self.write(f"pkg/controller/direct/foo/{low}_controller.go", "package foo\n")
+            self.write(f"pkg/test/resourcefixture/testdata/basic/foo/v1alpha1/{low}/{low}-minimal/create.yaml", "x\n")
+            self.write(f"pkg/test/resourcefixture/testdata/basic/foo/v1alpha1/{low}/{low}-minimal/_http_mock.log", "m\n")
+        self.write("pkg/test/resourcefixture/testdata/basic/foo/v1alpha1/fooreal/fooreal-minimal/_http.log", "r\n")
+        self.write("hack/manual-validate/foomockwithscript/validate.sh", "#!/usr/bin/env bash\n")
+        self.write(ck.STATIC_CONFIG, static(FooMockOnly="Direct", FooReal="Direct", FooMockWithScript="Direct"))
+        head = self.commit("add controllers (#30)")
+
+        report = ck.scout(self.repo, base, head, mechanical_threshold=8, sample=1)
+        got = {r["kind"]: r for r in report["kinds"]}
+        self.assertEqual(got["FooMockOnly"]["class"], "mock-only")
+        self.assertFalse(got["FooMockOnly"]["selected"])
+        self.assertEqual(got["FooReal"]["class"], "new")
+        self.assertTrue(got["FooReal"]["selected"])
+        self.assertEqual(got["FooMockWithScript"]["class"], "new")
+        self.assertTrue(got["FooMockWithScript"]["selected"])
+
 
 class BatchIssueTest(unittest.TestCase):
     ROW = {"kind": "FooWidget", "class": "fields", "why": 'fields added: size; "quoted" {x}\\n',
