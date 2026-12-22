@@ -1153,7 +1153,9 @@ func MaybeSkip(t *testing.T, testKey string, resources []*unstructured.Unstructu
 				strings.Contains(testKey, "/dlpinspecttemplate/") ||
 				strings.Contains(testKey, "bigquery/v1beta1/bigqueryjob") ||
 				strings.Contains(testKey, "dlpstoredinfotype/bigqueryfieldstoredinfotype") ||
-				strings.Contains(testKey, "dlpstoredinfotype/cloudstoragefilesetstoredinfotype") {
+				strings.Contains(testKey, "dlpstoredinfotype/cloudstoragefilesetstoredinfotype") ||
+				strings.Contains(testKey, "networksecurity/v1beta1/networksecurityclienttlspolicy") ||
+				strings.Contains(testKey, "computebackendservice/globalcomputebackendservicesecuritysettings") {
 				t.Skip("fixture does not have golden logs recorded against real GCP")
 			}
 			if strings.HasSuffix(testKey, "basic/compute/v1beta1/computenetworkendpointgroup") {
@@ -1658,11 +1660,13 @@ func MaybeSkip(t *testing.T, testKey string, resources []*unstructured.Unstructu
 			case schema.GroupKind{Group: "networkservices.cnrm.cloud.google.com", Kind: "NetworkServicesEdgeCacheService"}:
 			case schema.GroupKind{Group: "networkservices.cnrm.cloud.google.com", Kind: "NetworkServicesEdgeCacheOrigin"}:
 			case schema.GroupKind{Group: "networkservices.cnrm.cloud.google.com", Kind: "NetworkServicesAgentGateway"}:
+			case schema.GroupKind{Group: "networkservices.cnrm.cloud.google.com", Kind: "NetworkServicesEndpointPolicy"}:
 
 			case schema.GroupKind{Group: "networksecurity.cnrm.cloud.google.com", Kind: "NetworkSecurityAddressGroup"}:
 			case schema.GroupKind{Group: "networksecurity.cnrm.cloud.google.com", Kind: "NetworkSecurityAuthorizationPolicy"}:
 			case schema.GroupKind{Group: "networksecurity.cnrm.cloud.google.com", Kind: "NetworkSecurityBackendAuthenticationConfig"}:
 			case schema.GroupKind{Group: "networksecurity.cnrm.cloud.google.com", Kind: "NetworkSecurityAuthzPolicy"}:
+			case schema.GroupKind{Group: "networksecurity.cnrm.cloud.google.com", Kind: "NetworkSecurityClientTLSPolicy"}:
 			case schema.GroupKind{Group: "networksecurity.cnrm.cloud.google.com", Kind: "NetworkSecurityServerTLSPolicy"}:
 			case schema.GroupKind{Group: "networksecurity.cnrm.cloud.google.com", Kind: "NetworkSecurityMirroringDeployment"}:
 			case schema.GroupKind{Group: "networksecurity.cnrm.cloud.google.com", Kind: "NetworkSecurityMirroringDeploymentGroup"}:
