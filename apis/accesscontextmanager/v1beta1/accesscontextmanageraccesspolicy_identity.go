@@ -24,6 +24,8 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 )
 
+var _ identity.Resource = &AccessContextManagerAccessPolicy{}
+
 func getIdentityFromAccessContextManagerAccessPolicySpec(ctx context.Context, reader client.Reader, obj *AccessContextManagerAccessPolicy) (*AccessContextManagerAccessPolicyIdentity, error) {
 	resourceID := common.ValueOf(obj.Spec.ResourceID)
 	if resourceID != "" {
