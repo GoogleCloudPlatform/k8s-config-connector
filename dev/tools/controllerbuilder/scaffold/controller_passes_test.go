@@ -43,9 +43,9 @@ func TestRenderControllerPlaceholder(t *testing.T) {
 
 	code := string(out)
 	for _, want := range []string{
-		"resource, report, updateMask, err := common.CompareGreenfieldSpec(",
+		"diffRes, err := common.CompareSpecifiedSpec(",
 		"AppConnectionId: a.id.ID()",
-		"UpdateMask:    updateMask",
+		"UpdateMask:    diffRes.FieldMask",
 		"created, err := op.Wait(ctx)",
 		"updated, err = op.Wait(ctx)",
 		"_, err = op.Wait(ctx)",
@@ -110,8 +110,8 @@ func TestApplyDeterministicPasses_Archetypes(t *testing.T) {
 				"common.NormalizeGreenfieldReferences(ctx, reader, obj, nil)",
 				"Parent:          a.id.ParentString()",
 				"AppConnectionId: a.id.ID()",
-				"resource, report, updateMask, err := common.CompareGreenfieldSpec(",
-				"UpdateMask:    updateMask",
+				"diffRes, err := common.CompareSpecifiedSpec(",
+				"UpdateMask:    diffRes.FieldMask",
 				`if direct.IsNotFound(err) || strings.Contains(err.Error(), "missing \"value\" field") {`,
 			},
 			wantNotContains: []string{
@@ -173,7 +173,7 @@ func TestApplyDeterministicPasses_Archetypes(t *testing.T) {
 				},
 			},
 			wantContains: []string{
-				`return fmt.Errorf("updating GKEBackupRestore is not supported, fields modified: %v", updateMask.Paths)`,
+				`return fmt.Errorf("updating GKEBackupRestore is not supported, fields modified: %v", diffRes.FieldMask.Paths)`,
 			},
 			wantNotContains: []string{
 				"UpdateRestoreRequest",
@@ -306,7 +306,7 @@ func TestApplyDeterministicPasses_Archetypes(t *testing.T) {
 				},
 			},
 			wantContains: []string{
-				"req := &cloudiotpb.UpdateDeviceRegistryRequest{\n\t\t\tDeviceRegistry: resource,\n\t\t}",
+				"req := &cloudiotpb.UpdateDeviceRegistryRequest{\n\t\t\tDeviceRegistry: diffRes.MergedDesired,\n\t\t}",
 			},
 			wantNotContains: []string{
 				"UpdateMask:",
@@ -337,7 +337,7 @@ func TestApplyDeterministicPasses_Archetypes(t *testing.T) {
 			wantContains: []string{
 				`opts = append(opts, option.WithEndpoint(fmt.Sprintf("https://cloudkms.%s.rep.googleapis.com", location)))`,
 				"gcpClient, err := m.client(ctx, direct.ValueOf(obj.Spec.Location))",
-				`return fmt.Errorf("updating KMSKeyHandle is not supported, fields modified: %v", updateMask.Paths)`,
+				`return fmt.Errorf("updating KMSKeyHandle is not supported, fields modified: %v", diffRes.FieldMask.Paths)`,
 				"deletion not supported for KeyHandle, removing finalizer without deleting GCP resource",
 			},
 			wantNotContains: []string{
@@ -561,7 +561,7 @@ func TestApplyDeterministicPasses_RealGoogleapis(t *testing.T) {
 			wantContains: []string{
 				`gcp "cloud.google.com/go/beyondcorp/appconnections/apiv1"`,
 				`appconnectionspb "cloud.google.com/go/beyondcorp/appconnections/apiv1/appconnectionspb"`,
-				`resource, report, updateMask, err := common.CompareGreenfieldSpec(`,
+				`diffRes, err := common.CompareSpecifiedSpec(`,
 			},
 		},
 		{
@@ -587,7 +587,7 @@ func TestApplyDeterministicPasses_RealGoogleapis(t *testing.T) {
 				`gcp "cloud.google.com/go/kms/apiv1"`,
 				`kmspb "cloud.google.com/go/kms/apiv1/kmspb"`,
 				`gcpClient, err := gcp.NewAutokeyRESTClient(ctx, opts...)`,
-				`return fmt.Errorf("updating KMSKeyHandle is not supported, fields modified: %v", updateMask.Paths)`,
+				`return fmt.Errorf("updating KMSKeyHandle is not supported, fields modified: %v", diffRes.FieldMask.Paths)`,
 				`deletion not supported for KeyHandle, removing finalizer without deleting GCP resource`,
 			},
 		},
@@ -612,7 +612,7 @@ func TestApplyDeterministicPasses_RealGoogleapis(t *testing.T) {
 			protoVer:  "v1",
 			fullProto: "google.firestore.v1.Document",
 			wantContains: []string{
-				"req := &firestorepb.UpdateDocumentRequest{\n\t\t\tDocument: resource,\n\t\t}",
+				"req := &firestorepb.UpdateDocumentRequest{\n\t\t\tDocument: diffRes.MergedDesired,\n\t\t}",
 			},
 		},
 	}
@@ -857,7 +857,7 @@ func TestGenerateController_PrepopulateFlagGating(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(string(prepopBytes), "common.CompareGreenfieldSpec") {
+	if !strings.Contains(string(prepopBytes), "common.CompareSpecifiedSpec") {
 		t.Errorf("expected ControllerTemplate output when prepopulate=true, got:\n%s", string(prepopBytes))
 	}
 }
