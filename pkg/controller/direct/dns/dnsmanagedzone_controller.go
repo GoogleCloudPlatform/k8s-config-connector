@@ -178,11 +178,14 @@ func (a *DNSManagedZoneAdapter) Update(ctx context.Context, updateOp *directbase
 		structuredreporting.ReportDiff(ctx, diffResults)
 
 		// The Cloud DNS Update method requires the full ManagedZone object,
-		// including server-generated fields like id, nameServers, and creationTime.
+		// including server-generated fields like id and creationTime.
+		// NameServers is only defaulted from actual when not specified by user.
 		updateObj := *a.desired
 		if a.actual != nil {
 			updateObj.Id = a.actual.Id
-			updateObj.NameServers = a.actual.NameServers
+			if len(updateObj.NameServers) == 0 {
+				updateObj.NameServers = a.actual.NameServers
+			}
 			updateObj.CreationTime = a.actual.CreationTime
 		}
 
