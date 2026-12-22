@@ -264,9 +264,11 @@ func populateDefaultsForDatabase(obj *pb.Database) {
 		obj.Type = pb.Database_FIRESTORE_NATIVE
 	}
 
-	// Seems to clear empty cmek config rather than storing an empty object
-	if obj.CmekConfig != nil && reflect.DeepEqual(obj.CmekConfig, &pb.Database_CmekConfig{}) {
-		obj.CmekConfig = nil
+	// Clear empty cmek config
+	if obj.CmekConfig != nil {
+		if reflect.DeepEqual(obj.CmekConfig, &pb.Database_CmekConfig{}) || obj.CmekConfig.KmsKeyName == "" {
+			obj.CmekConfig = nil
+		}
 	}
 }
 

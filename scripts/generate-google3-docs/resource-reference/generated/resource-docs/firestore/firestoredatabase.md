@@ -57,6 +57,11 @@ title: "FirestoreDatabase"
 #### Schema
 ```yaml
 appEngineIntegrationMode: string
+cmekConfig:
+  kmsKeyRef:
+    external: string
+    name: string
+    namespace: string
 concurrencyMode: string
 databaseEdition: string
 deleteProtectionState: string
@@ -91,6 +96,65 @@ type: string
         <td>
             <p><code class="apitype">string</code></p>
             <p>The App Engine integration mode to use for this database.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>cmekConfig</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>Optional. Immutable. Presence indicates CMEK is enabled for this database.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>cmekConfig.kmsKeyRef</code></p>
+            <p><i>Required*</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>Required. Only keys in the same location as this database are allowed to
+ be used for encryption.
+
+ For Firestore's nam5 multi-region, this corresponds to Cloud KMS
+ multi-region us. For Firestore's eur3 multi-region, this corresponds to
+ Cloud KMS multi-region europe. See
+ https://cloud.google.com/kms/docs/locations.
+
+ The expected format is
+ `projects/{project_id}/locations/{kms_location}/keyRings/{key_ring}/cryptoKeys/{crypto_key}`.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>cmekConfig.kmsKeyRef.external</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>A reference to an externally managed KMSCryptoKey resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/keyRings/{{keyring}}/cryptoKeys/{{cryptokey}}".</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>cmekConfig.kmsKeyRef.name</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>The name of a KMSCryptoKey resource.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>cmekConfig.kmsKeyRef.namespace</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>The namespace of a KMSCryptoKey resource.</p>
         </td>
     </tr>
     <tr>
@@ -270,6 +334,9 @@ conditions:
 externalRef: string
 observedGeneration: integer
 observedState:
+  cmekConfig:
+    activeKeyVersion:
+    - string
   createTime: string
   earliestVersionTime: string
   etag: string
@@ -354,6 +421,33 @@ observedState:
         <td>
             <p><code class="apitype">object</code></p>
             <p>ObservedState is the state of the resource as most recently observed in GCP.</p>
+        </td>
+    </tr>
+    <tr>
+        <td><code>observedState.cmekConfig</code></td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>The CMEK (Customer Managed Encryption Key) configuration for a Firestore database. If not present, the database is secured by the default Google encryption key.</p>
+        </td>
+    </tr>
+    <tr>
+        <td><code>observedState.cmekConfig.activeKeyVersion</code></td>
+        <td>
+            <p><code class="apitype">list (string)</code></p>
+            <p>Output only. Currently in-use [KMS key
+ versions](https://cloud.google.com/kms/docs/resource-hierarchy#key_versions).
+ During [key rotation](https://cloud.google.com/kms/docs/key-rotation),
+ there can be multiple in-use key versions.
+
+ The expected format is
+ `projects/{project_id}/locations/{kms_location}/keyRings/{key_ring}/cryptoKeys/{crypto_key}/cryptoKeyVersions/{key_version}`.</p>
+        </td>
+    </tr>
+    <tr>
+        <td><code>observedState.cmekConfig.activeKeyVersion[]</code></td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p></p>
         </td>
     </tr>
     <tr>

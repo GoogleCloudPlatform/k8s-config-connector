@@ -64,6 +64,51 @@ spec:
               appEngineIntegrationMode:
                 description: The App Engine integration mode to use for this database.
                 type: string
+              cmekConfig:
+                description: Optional. Immutable. Presence indicates CMEK is enabled
+                  for this database.
+                properties:
+                  kmsKeyRef:
+                    description: |-
+                      Required. Only keys in the same location as this database are allowed to
+                       be used for encryption.
+
+                       For Firestore's nam5 multi-region, this corresponds to Cloud KMS
+                       multi-region us. For Firestore's eur3 multi-region, this corresponds to
+                       Cloud KMS multi-region europe. See
+                       https://cloud.google.com/kms/docs/locations.
+
+                       The expected format is
+                       `projects/{project_id}/locations/{kms_location}/keyRings/{key_ring}/cryptoKeys/{crypto_key}`.
+                    oneOf:
+                    - not:
+                        required:
+                        - external
+                      required:
+                      - name
+                    - not:
+                        anyOf:
+                        - required:
+                          - name
+                        - required:
+                          - namespace
+                      required:
+                      - external
+                    properties:
+                      external:
+                        description: A reference to an externally managed KMSCryptoKey
+                          resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/keyRings/{{keyring}}/cryptoKeys/{{cryptokey}}".
+                        type: string
+                      name:
+                        description: The name of a KMSCryptoKey resource.
+                        type: string
+                      namespace:
+                        description: The namespace of a KMSCryptoKey resource.
+                        type: string
+                    type: object
+                required:
+                - kmsKeyRef
+                type: object
               concurrencyMode:
                 description: The concurrency control mode to use for this database.
                   See https://cloud.google.com/firestore/docs/reference/rest/v1/projects.databases#concurrencymode
@@ -190,6 +235,24 @@ spec:
                 description: ObservedState is the state of the resource as most recently
                   observed in GCP.
                 properties:
+                  cmekConfig:
+                    description: The CMEK (Customer Managed Encryption Key) configuration
+                      for a Firestore database. If not present, the database is secured
+                      by the default Google encryption key.
+                    properties:
+                      activeKeyVersion:
+                        description: |-
+                          Output only. Currently in-use [KMS key
+                           versions](https://cloud.google.com/kms/docs/resource-hierarchy#key_versions).
+                           During [key rotation](https://cloud.google.com/kms/docs/key-rotation),
+                           there can be multiple in-use key versions.
+
+                           The expected format is
+                           `projects/{project_id}/locations/{kms_location}/keyRings/{key_ring}/cryptoKeys/{crypto_key}/cryptoKeyVersions/{key_version}`.
+                        items:
+                          type: string
+                        type: array
+                    type: object
                   createTime:
                     description: Output only. The timestamp at which this database
                       was created. Databases created before 2016 do not populate create_time.
@@ -289,6 +352,51 @@ spec:
               appEngineIntegrationMode:
                 description: The App Engine integration mode to use for this database.
                 type: string
+              cmekConfig:
+                description: Optional. Immutable. Presence indicates CMEK is enabled
+                  for this database.
+                properties:
+                  kmsKeyRef:
+                    description: |-
+                      Required. Only keys in the same location as this database are allowed to
+                       be used for encryption.
+
+                       For Firestore's nam5 multi-region, this corresponds to Cloud KMS
+                       multi-region us. For Firestore's eur3 multi-region, this corresponds to
+                       Cloud KMS multi-region europe. See
+                       https://cloud.google.com/kms/docs/locations.
+
+                       The expected format is
+                       `projects/{project_id}/locations/{kms_location}/keyRings/{key_ring}/cryptoKeys/{crypto_key}`.
+                    oneOf:
+                    - not:
+                        required:
+                        - external
+                      required:
+                      - name
+                    - not:
+                        anyOf:
+                        - required:
+                          - name
+                        - required:
+                          - namespace
+                      required:
+                      - external
+                    properties:
+                      external:
+                        description: A reference to an externally managed KMSCryptoKey
+                          resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/keyRings/{{keyring}}/cryptoKeys/{{cryptokey}}".
+                        type: string
+                      name:
+                        description: The name of a KMSCryptoKey resource.
+                        type: string
+                      namespace:
+                        description: The namespace of a KMSCryptoKey resource.
+                        type: string
+                    type: object
+                required:
+                - kmsKeyRef
+                type: object
               concurrencyMode:
                 description: The concurrency control mode to use for this database.
                   See https://cloud.google.com/firestore/docs/reference/rest/v1/projects.databases#concurrencymode
@@ -415,6 +523,24 @@ spec:
                 description: ObservedState is the state of the resource as most recently
                   observed in GCP.
                 properties:
+                  cmekConfig:
+                    description: The CMEK (Customer Managed Encryption Key) configuration
+                      for a Firestore database. If not present, the database is secured
+                      by the default Google encryption key.
+                    properties:
+                      activeKeyVersion:
+                        description: |-
+                          Output only. Currently in-use [KMS key
+                           versions](https://cloud.google.com/kms/docs/resource-hierarchy#key_versions).
+                           During [key rotation](https://cloud.google.com/kms/docs/key-rotation),
+                           there can be multiple in-use key versions.
+
+                           The expected format is
+                           `projects/{project_id}/locations/{kms_location}/keyRings/{key_ring}/cryptoKeys/{crypto_key}/cryptoKeyVersions/{key_version}`.
+                        items:
+                          type: string
+                        type: array
+                    type: object
                   createTime:
                     description: Output only. The timestamp at which this database
                       was created. Databases created before 2016 do not populate create_time.

@@ -1,0 +1,17 @@
+apiVersion: firestore.cnrm.cloud.google.com/v1beta1
+kind: FirestoreDatabase
+metadata:
+  name: firestoredatabase-cmek-${uniqueId}
+spec:
+  appEngineIntegrationMode: DISABLED
+  cmekConfig:
+    kmsKeyRef:
+      external: projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-${uniqueId}
+  concurrencyMode: PESSIMISTIC
+  databaseEdition: STANDARD
+  deleteProtectionState: DELETE_PROTECTION_DISABLED
+  locationID: us-central1
+  pointInTimeRecoveryEnablement: POINT_IN_TIME_RECOVERY_DISABLED
+  projectRef:
+    external: projects/${projectId}
+  type: FIRESTORE_NATIVE
