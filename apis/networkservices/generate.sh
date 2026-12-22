@@ -69,6 +69,11 @@ ${CONTROLLERBUILDER} generate-types \
     --resource NetworkServicesHTTPRoute:HttpRoute \
     --resource NetworkServicesEndpointPolicy:EndpointPolicy
 
+${CONTROLLERBUILDER} generate-identity \
+    --service google.cloud.networkservices.v1 \
+    --api-version "networkservices.cnrm.cloud.google.com/v1beta1" \
+    --resource NetworkServicesEndpointPolicy:EndpointPolicy
+
 
 ${CONTROLLERBUILDER} generate-mapper \
   --service google.cloud.networkservices.v1 \

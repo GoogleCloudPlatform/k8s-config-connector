@@ -16,7 +16,7 @@
   name: networksecurityclienttlspolicy-${uniqueId}
   namespace: ${uniqueId}
   version: v1beta1
-- caisURL: unknown
+- caisURL: //networkservices.googleapis.com/projects/${projectId}/locations/global/endpointPolicies/networkservicesendpointpolicy-${uniqueId}
   group: networkservices.cnrm.cloud.google.com
   kind: NetworkServicesEndpointPolicy
   name: networkservicesendpointpolicy-${uniqueId}
