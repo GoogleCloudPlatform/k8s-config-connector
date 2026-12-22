@@ -426,10 +426,20 @@ func (s *ClusterManagerV1) UpdateCluster(ctx context.Context, req *pb.UpdateClus
 	}
 
 	if update.DesiredFleet != nil {
-		if obj.Fleet == nil {
-			obj.Fleet = &pb.Fleet{}
+		if obj.Fleet != nil && obj.Fleet.Project != "" && update.DesiredFleet.Project != "" && obj.Fleet.Project != update.DesiredFleet.Project {
+			return nil, status.Errorf(codes.InvalidArgument, "The Fleet host project where this cluster will be registered to cannot be changed after the cluster has been registered.")
 		}
-		obj.Fleet.Project = update.DesiredFleet.Project
+		if update.DesiredFleet.Project == "" {
+			obj.Fleet = nil
+		} else {
+			if obj.Fleet == nil {
+				obj.Fleet = &pb.Fleet{}
+			}
+			obj.Fleet.Project = update.DesiredFleet.Project
+			if obj.Fleet.Membership == "" {
+				obj.Fleet.Membership = fmt.Sprintf("//gkehub.googleapis.com/projects/%s/locations/%s/memberships/%s", obj.Fleet.Project, obj.Location, obj.Name)
+			}
+		}
 		update.DesiredFleet = nil
 	}
 
@@ -1260,11 +1270,11 @@ func (n *clusterName) NodePool(nodePool string) *nodePoolName {
 }
 
 // parseClusterName parses a string into a clusterName.
-// The expected form is `projects/*/locations/*/clusters/*`.
+// The expected form is `projects/*/locations/*/clusters/*` or `projects/*/zones/*/clusters/*`.
 func (s *MockService) parseClusterName(name string) (*clusterName, error) {
 	tokens := strings.Split(name, "/")
 
-	if len(tokens) == 6 && tokens[0] == "projects" && tokens[2] == "locations" && tokens[4] == "clusters" {
+	if len(tokens) == 6 && tokens[0] == "projects" && (tokens[2] == "locations" || tokens[2] == "zones") && tokens[4] == "clusters" {
 		project, err := s.Projects.GetProjectByID(tokens[1])
 		if err != nil {
 			return nil, err

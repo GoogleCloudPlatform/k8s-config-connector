@@ -102,6 +102,8 @@ func containerClusterFuzzer() fuzztesting.KRMFuzzer {
 	f.SpecField(".shielded_nodes")
 	f.SpecField(".default_max_pods_constraint")
 	f.SpecField(".network_config")
+	f.SpecField(".fleet")
+	f.SpecField(".fleet.project")
 
 	// Status fields that are successfully mapped and round-tripped
 	f.StatusField(".master_auth")
@@ -145,7 +147,9 @@ func containerClusterFuzzer() fuzztesting.KRMFuzzer {
 	f.Unimplemented_NotYetTriaged(".enterprise_config")
 	f.Unimplemented_NotYetTriaged(".etag")
 	f.Unimplemented_NotYetTriaged(".expire_time")
-	f.Unimplemented_NotYetTriaged(".fleet")
+	f.Unimplemented_Internal(".fleet.membership")
+	f.Unimplemented_Internal(".fleet.pre_registered")
+	f.Unimplemented_NotYetTriaged(".fleet.membership_type")
 	f.Unimplemented_NotYetTriaged(".gke_auto_upgrade_config")
 	f.Unimplemented_NotYetTriaged(".id")
 	f.Unimplemented_NotYetTriaged(".initial_cluster_version")

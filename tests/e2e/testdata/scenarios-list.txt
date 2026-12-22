@@ -24,6 +24,9 @@ computetargettcpproxy/global-nochange
 computetargettcpproxy/global-update
 computetargettcpproxy/regional-nochange
 computetargettcpproxy/regional-update
+containercluster/fleet-hub-managed-compat
+containercluster/fleet-hub-migration
+containercluster/fleet-preregistered-diff-suppression
 containercluster/removedefaultnodepool
 fields/list_field/cloudidentitymembership_roles
 fields/llm_custom_diff/value_type/label

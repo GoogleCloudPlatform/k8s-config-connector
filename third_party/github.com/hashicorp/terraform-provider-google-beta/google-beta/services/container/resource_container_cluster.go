@@ -180,6 +180,24 @@ func isBeenEnabled(_ context.Context, old, new, _ interface{}) bool {
 	return false
 }
 
+var suppressDiffForPreRegisteredFleet = schema.SchemaDiffSuppressFunc(func(k, oldValue, newValue string, d *schema.ResourceData) bool {
+	// Suppress if the cluster has been pre registered to fleet.
+	if v, _ := d.Get("fleet.0.pre_registered").(bool); v {
+		log.Printf("[DEBUG] fleet suppress pre_registered: %v\n", v)
+		return true
+	}
+	// Suppress the addition of a fleet block (count changes 0 -> 1) if the "project" field being added is null or empty.
+	if k == "fleet.#" && oldValue == "0" && newValue == "1" {
+		// When transitioning from 0->1 blocks, d.Get/d.GetOk effectively reads the 'new' config value.
+		projectVal, projectIsSet := d.GetOk("fleet.0.project")
+		if !projectIsSet || projectVal.(string) == "" {
+			log.Printf("[DEBUG] Suppressing diff for 'fleet.#' (0 -> 1) because fleet.0.project is null or empty in config.\n")
+			return true
+		}
+	}
+	return false
+})
+
 func ResourceContainerCluster() *schema.Resource {
 	return &schema.Resource{
 		UseJSONNumber: true,
@@ -1177,18 +1195,20 @@ func ResourceContainerCluster() *schema.Resource {
 			},
 
 			"fleet": {
-				Type:        schema.TypeList,
-				Optional:    true,
-				Computed:    true,
-				MaxItems:    1,
-				Description: `Fleet configuration for the cluster.`,
+				Type:             schema.TypeList,
+				Optional:         true,
+				Computed:         true,
+				MaxItems:         1,
+				DiffSuppressFunc: suppressDiffForPreRegisteredFleet,
+				Description:      `Fleet configuration for the cluster.`,
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
 						"project": {
-							Type:        schema.TypeString,
-							Optional:    true,
-							Computed:    true,
-							Description: `The Fleet host project(project ID or project number) where this cluster will be registered to. This field cannot be changed after the cluster has been registered.`,
+							Type:             schema.TypeString,
+							Optional:         true,
+							Computed:         true,
+							DiffSuppressFunc: suppressDiffForPreRegisteredFleet,
+							Description:      `The Fleet host project(project ID or project number) where this cluster will be registered to. This field cannot be changed after the cluster has been registered.`,
 						},
 						"membership": {
 							Type:        schema.TypeString,

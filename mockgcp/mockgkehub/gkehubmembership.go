@@ -16,6 +16,8 @@ package mockgkehub
 
 import (
 	"context"
+	"fmt"
+	"strings"
 
 	"cloud.google.com/go/longrunning/autogen/longrunningpb"
 	"google.golang.org/genproto/googleapis/longrunning"
@@ -25,6 +27,7 @@ import (
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	pb "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/generated/mockgcp/cloud/gkehub/v1beta1"
+	containerpb "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/generated/mockgcp/container/v1beta1"
 )
 
 type GKEHubMembership struct {
@@ -73,6 +76,31 @@ func (s *GKEHubMembership) CreateMembership(ctx context.Context, req *pb.CreateM
 
 	if err := s.storage.Create(ctx, fqn, obj); err != nil {
 		return nil, err
+	}
+
+	// Update linked GKE cluster fleet in mockcontainer if membership is linked to a cluster
+	if req.Resource.GetEndpoint() != nil && req.Resource.GetEndpoint().GetGkeCluster() != nil {
+		resourceLink := req.Resource.GetEndpoint().GetGkeCluster().GetResourceLink()
+		link := strings.TrimPrefix(resourceLink, "//container.googleapis.com/")
+		tokens := strings.Split(link, "/")
+		if len(tokens) == 6 && tokens[0] == "projects" && (tokens[2] == "locations" || tokens[2] == "zones") && tokens[4] == "clusters" {
+			clusterFqn := fmt.Sprintf("projects/%s/locations/%s/clusters/%s", tokens[1], tokens[3], tokens[5])
+			cluster := &containerpb.Cluster{}
+			if err := s.storage.Get(ctx, clusterFqn, cluster); err == nil {
+				if cluster.Fleet == nil {
+					cluster.Fleet = &containerpb.Fleet{}
+				}
+				cluster.Fleet.Project = name.Project.ID
+				cluster.Fleet.Membership = fmt.Sprintf("//gkehub.googleapis.com/projects/%d/locations/%s/memberships/%s", name.Project.Number, name.Location, name.Memberships)
+				cluster.Fleet.PreRegistered = true
+				if cluster.EnterpriseConfig == nil {
+					cluster.EnterpriseConfig = &containerpb.EnterpriseConfig{}
+				}
+				cluster.EnterpriseConfig.DesiredTier = containerpb.EnterpriseConfig_STANDARD
+				cluster.EnterpriseConfig.ClusterTier = containerpb.EnterpriseConfig_STANDARD
+				_ = s.storage.Update(ctx, clusterFqn, cluster)
+			}
+		}
 	}
 
 	metadata := &pb.OperationMetadata{
@@ -148,6 +176,21 @@ func (s *GKEHubMembership) DeleteMembership(ctx context.Context, req *pb.DeleteM
 			return s.operations.NewLRO(ctx)
 		}
 		return &longrunningpb.Operation{}, err
+	}
+
+	// If membership was linked to a GKE cluster, clear the cluster's fleet
+	if oldObj.GetEndpoint() != nil && oldObj.GetEndpoint().GetGkeCluster() != nil {
+		resourceLink := oldObj.GetEndpoint().GetGkeCluster().GetResourceLink()
+		link := strings.TrimPrefix(resourceLink, "//container.googleapis.com/")
+		tokens := strings.Split(link, "/")
+		if len(tokens) == 6 && tokens[0] == "projects" && (tokens[2] == "locations" || tokens[2] == "zones") && tokens[4] == "clusters" {
+			clusterFqn := fmt.Sprintf("projects/%s/locations/%s/clusters/%s", tokens[1], tokens[3], tokens[5])
+			cluster := &containerpb.Cluster{}
+			if err := s.storage.Get(ctx, clusterFqn, cluster); err == nil {
+				cluster.Fleet = nil
+				_ = s.storage.Update(ctx, clusterFqn, cluster)
+			}
+		}
 	}
 
 	metadata := &pb.OperationMetadata{
