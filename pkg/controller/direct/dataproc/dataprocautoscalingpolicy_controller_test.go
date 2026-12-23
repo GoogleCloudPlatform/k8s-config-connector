@@ -16,7 +16,6 @@ package dataproc
 
 import (
 	"context"
-	"reflect"
 	"testing"
 
 	pb "cloud.google.com/go/dataproc/v2/apiv1/dataprocpb"
@@ -24,7 +23,6 @@ import (
 
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/dataproc/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
-	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/common"
 )
 
 func TestCompareDataprocAutoscalingPolicy(t *testing.T) {
@@ -232,6 +230,106 @@ func TestCompareDataprocAutoscalingPolicy(t *testing.T) {
 			},
 			wantDiff: false,
 		},
+		{
+			name: "scaleDownFactor updated from non-zero to 0",
+			actual: &pb.AutoscalingPolicy{
+				Id:   "test-policy",
+				Name: "projects/test-project/regions/us-central1/autoscalingPolicies/test-policy",
+				Algorithm: &pb.AutoscalingPolicy_BasicAlgorithm{
+					BasicAlgorithm: &pb.BasicAutoscalingAlgorithm{
+						CooldownPeriod: &durationpb.Duration{Seconds: 120},
+						Config: &pb.BasicAutoscalingAlgorithm_YarnConfig{
+							YarnConfig: &pb.BasicYarnAutoscalingConfig{
+								GracefulDecommissionTimeout: &durationpb.Duration{Seconds: 3600},
+								ScaleUpFactor:               0.5,
+								ScaleDownFactor:             0.5,
+							},
+						},
+					},
+				},
+				WorkerConfig: &pb.InstanceGroupAutoscalingPolicyConfig{
+					MinInstances: 2,
+					MaxInstances: 10,
+					Weight:       1,
+				},
+				SecondaryWorkerConfig: &pb.InstanceGroupAutoscalingPolicyConfig{
+					MaxInstances: 3,
+					Weight:       1,
+				},
+			},
+			desired: &pb.AutoscalingPolicy{
+				Id:   "test-policy",
+				Name: "projects/test-project/regions/us-central1/autoscalingPolicies/test-policy",
+				Algorithm: &pb.AutoscalingPolicy_BasicAlgorithm{
+					BasicAlgorithm: &pb.BasicAutoscalingAlgorithm{
+						Config: &pb.BasicAutoscalingAlgorithm_YarnConfig{
+							YarnConfig: &pb.BasicYarnAutoscalingConfig{
+								GracefulDecommissionTimeout: &durationpb.Duration{Seconds: 3600},
+								ScaleUpFactor:               0.5,
+								ScaleDownFactor:             0.0,
+							},
+						},
+					},
+				},
+				WorkerConfig: &pb.InstanceGroupAutoscalingPolicyConfig{
+					MaxInstances: 10,
+				},
+				SecondaryWorkerConfig: &pb.InstanceGroupAutoscalingPolicyConfig{
+					MaxInstances: 3,
+				},
+			},
+			wantDiff: true,
+		},
+		{
+			name: "both have scaleDownFactor 0 (re-reconciliation zero writes)",
+			actual: &pb.AutoscalingPolicy{
+				Id:   "test-policy",
+				Name: "projects/test-project/regions/us-central1/autoscalingPolicies/test-policy",
+				Algorithm: &pb.AutoscalingPolicy_BasicAlgorithm{
+					BasicAlgorithm: &pb.BasicAutoscalingAlgorithm{
+						CooldownPeriod: &durationpb.Duration{Seconds: 120},
+						Config: &pb.BasicAutoscalingAlgorithm_YarnConfig{
+							YarnConfig: &pb.BasicYarnAutoscalingConfig{
+								GracefulDecommissionTimeout: &durationpb.Duration{Seconds: 3600},
+								ScaleUpFactor:               0.5,
+								ScaleDownFactor:             0.0,
+							},
+						},
+					},
+				},
+				WorkerConfig: &pb.InstanceGroupAutoscalingPolicyConfig{
+					MinInstances: 2,
+					MaxInstances: 10,
+					Weight:       1,
+				},
+				SecondaryWorkerConfig: &pb.InstanceGroupAutoscalingPolicyConfig{
+					MaxInstances: 3,
+					Weight:       1,
+				},
+			},
+			desired: &pb.AutoscalingPolicy{
+				Id:   "test-policy",
+				Name: "projects/test-project/regions/us-central1/autoscalingPolicies/test-policy",
+				Algorithm: &pb.AutoscalingPolicy_BasicAlgorithm{
+					BasicAlgorithm: &pb.BasicAutoscalingAlgorithm{
+						Config: &pb.BasicAutoscalingAlgorithm_YarnConfig{
+							YarnConfig: &pb.BasicYarnAutoscalingConfig{
+								GracefulDecommissionTimeout: &durationpb.Duration{Seconds: 3600},
+								ScaleUpFactor:               0.5,
+								ScaleDownFactor:             0.0,
+							},
+						},
+					},
+				},
+				WorkerConfig: &pb.InstanceGroupAutoscalingPolicyConfig{
+					MaxInstances: 10,
+				},
+				SecondaryWorkerConfig: &pb.InstanceGroupAutoscalingPolicyConfig{
+					MaxInstances: 3,
+				},
+			},
+			wantDiff: false,
+		},
 	}
 
 	for _, tc := range tests {
@@ -282,7 +380,7 @@ func TestUpdatePayloadPreservesUnsetFieldsFromActual(t *testing.T) {
 			BasicAlgorithm: &krm.BasicAutoscalingAlgorithm{
 				YarnConfig: &krm.BasicYarnAutoscalingConfig{
 					GracefulDecommissionTimeout: direct.LazyPtr("60s"),
-					ScaleDownFactor:             direct.LazyPtr(0.5),
+					ScaleDownFactor:             direct.PtrTo(0.0),
 					ScaleUpFactor:               direct.LazyPtr(0.5),
 				},
 			},
@@ -295,21 +393,23 @@ func TestUpdatePayloadPreservesUnsetFieldsFromActual(t *testing.T) {
 		},
 	}
 
-	actualKRM := DataprocAutoscalingPolicySpec_v1beta1_FromProto(mapCtx, actualProto)
-	if mapCtx.Err() != nil {
-		t.Fatalf("unexpected error converting actual to KRM: %v", mapCtx.Err())
+	id := &krm.DataprocAutoscalingPolicyIdentity{
+		Project:           "test-project",
+		Region:            "us-central1",
+		AutoscalingPolicy: "test-policy",
 	}
 
-	mergedDesired := desired.DeepCopy()
-	common.MergeUnsetFields(reflect.ValueOf(&mergedDesired.Spec), reflect.ValueOf(actualKRM))
-	putPayload := DataprocAutoscalingPolicySpec_v1beta1_ToProto(mapCtx, &mergedDesired.Spec)
-	if mapCtx.Err() != nil {
-		t.Fatalf("unexpected error converting desired to proto: %v", mapCtx.Err())
+	putPayload, err := buildAutoscalingPolicyUpdatePayload(mapCtx, &desired.Spec, actualProto, id)
+	if err != nil {
+		t.Fatalf("unexpected error from buildAutoscalingPolicyUpdatePayload: %v", err)
 	}
 
 	// Verify that updated fields reflect desired:
 	if got := putPayload.GetBasicAlgorithm().GetYarnConfig().GetGracefulDecommissionTimeout().GetSeconds(); got != 60 {
 		t.Errorf("expected gracefulDecommissionTimeout 60, got %d", got)
+	}
+	if got := putPayload.GetBasicAlgorithm().GetYarnConfig().GetScaleDownFactor(); got != 0.0 {
+		t.Errorf("expected scaleDownFactor 0.0, got %v", got)
 	}
 	if got := putPayload.GetSecondaryWorkerConfig().GetMaxInstances(); got != 2 {
 		t.Errorf("expected secondaryWorkerConfig.maxInstances 2, got %d", got)
@@ -327,5 +427,8 @@ func TestUpdatePayloadPreservesUnsetFieldsFromActual(t *testing.T) {
 	}
 	if got := putPayload.GetSecondaryWorkerConfig().GetWeight(); got != 1 {
 		t.Errorf("expected secondaryWorkerConfig.weight to be preserved as 1 from actual, got %d", got)
+	}
+	if got := putPayload.GetName(); got != "projects/test-project/regions/us-central1/autoscalingPolicies/test-policy" {
+		t.Errorf("expected resource name to be set, got %s", got)
 	}
 }

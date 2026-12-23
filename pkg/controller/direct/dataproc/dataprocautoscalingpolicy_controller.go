@@ -172,16 +172,10 @@ func (a *dataprocAutoscalingPolicyAdapter) Update(ctx context.Context, updateOp 
 		structuredreporting.ReportDiff(ctx, diffs)
 
 		mapCtx := &direct.MapContext{}
-		actualKRM := DataprocAutoscalingPolicySpec_v1beta1_FromProto(mapCtx, a.actual)
-		desired := a.desired.DeepCopy()
-		common.MergeUnsetFields(reflect.ValueOf(&desired.Spec), reflect.ValueOf(actualKRM))
-		policy := DataprocAutoscalingPolicySpec_v1beta1_ToProto(mapCtx, &desired.Spec)
-		if mapCtx.Err() != nil {
-			return mapCtx.Err()
+		policy, err := buildAutoscalingPolicyUpdatePayload(mapCtx, &a.desired.Spec, a.actual, a.id)
+		if err != nil {
+			return err
 		}
-
-		policy.Id = a.id.AutoscalingPolicy
-		policy.Name = a.id.String()
 
 		req := &pb.UpdateAutoscalingPolicyRequest{
 			Policy: policy,
@@ -195,6 +189,22 @@ func (a *dataprocAutoscalingPolicyAdapter) Update(ctx context.Context, updateOp 
 	}
 
 	return a.updateStatus(ctx, updateOp, latest)
+}
+
+func buildAutoscalingPolicyUpdatePayload(mapCtx *direct.MapContext, desiredSpec *krm.DataprocAutoscalingPolicySpec, actualProto *pb.AutoscalingPolicy, id *krm.DataprocAutoscalingPolicyIdentity) (*pb.AutoscalingPolicy, error) {
+	actualKRM := DataprocAutoscalingPolicySpec_v1beta1_FromProto(mapCtx, actualProto)
+	desired := desiredSpec.DeepCopy()
+	common.MergeUnsetFields(reflect.ValueOf(desired), reflect.ValueOf(actualKRM))
+	policy := DataprocAutoscalingPolicySpec_v1beta1_ToProto(mapCtx, desired)
+	if mapCtx.Err() != nil {
+		return nil, mapCtx.Err()
+	}
+
+	if id != nil {
+		policy.Id = id.AutoscalingPolicy
+		policy.Name = id.String()
+	}
+	return policy, nil
 }
 
 func (a *dataprocAutoscalingPolicyAdapter) updateStatus(ctx context.Context, op directbase.Operation, latest *pb.AutoscalingPolicy) error {

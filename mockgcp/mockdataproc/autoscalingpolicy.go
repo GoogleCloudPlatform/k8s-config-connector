@@ -149,9 +149,6 @@ func (s *autoscalingPolicyServiceServer) populateDefaultsForAutoscalingPolicy(ob
 	if obj.GetBasicAlgorithm().GetYarnConfig().GracefulDecommissionTimeout == nil {
 		obj.GetBasicAlgorithm().GetYarnConfig().GracefulDecommissionTimeout = durationpb.New(24 * time.Hour)
 	}
-	if obj.GetBasicAlgorithm().GetYarnConfig().ScaleDownFactor == 0 {
-		obj.GetBasicAlgorithm().GetYarnConfig().ScaleDownFactor = 1
-	}
 	if obj.GetBasicAlgorithm().GetYarnConfig().ScaleUpFactor == 0 {
 		obj.GetBasicAlgorithm().GetYarnConfig().ScaleUpFactor = 0.5
 	}

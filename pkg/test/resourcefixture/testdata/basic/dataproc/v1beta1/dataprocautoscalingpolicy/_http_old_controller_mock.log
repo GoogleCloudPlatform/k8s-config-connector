@@ -122,7 +122,6 @@ Content-Type: application/json
     "cooldownPeriod": "120s",
     "yarnConfig": {
       "gracefulDecommissionTimeout": "60s",
-      "scaleDownFactor": 0.5,
       "scaleUpFactor": 0.5
     }
   },
@@ -153,7 +152,6 @@ X-Xss-Protection: 0
     "cooldownPeriod": "120s",
     "yarnConfig": {
       "gracefulDecommissionTimeout": "60s",
-      "scaleDownFactor": 0.5,
       "scaleUpFactor": 0.5
     }
   },
@@ -190,7 +188,6 @@ X-Xss-Protection: 0
     "cooldownPeriod": "120s",
     "yarnConfig": {
       "gracefulDecommissionTimeout": "60s",
-      "scaleDownFactor": 0.5,
       "scaleUpFactor": 0.5
     }
   },

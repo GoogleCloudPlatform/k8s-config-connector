@@ -9,7 +9,6 @@ X-Gfe-Server: ESF
     "cooldownPeriod": "120s",
     "yarnConfig": {
       "gracefulDecommissionTimeout": "60s",
-      "scaleDownFactor": 0.5,
       "scaleUpFactor": 0.5
     }
   },
