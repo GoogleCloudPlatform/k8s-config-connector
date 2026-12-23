@@ -4,7 +4,7 @@
 - **Resource Name:** `discoveryengineaclconfig-${uniqueId}`
 - **Source Log:** `_http.log` (3 total HTTP entries, 0 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:539aaf1ac5ec82dc`
+- **Integrity Hash:** `sha256:6b816848ad8036dc`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 

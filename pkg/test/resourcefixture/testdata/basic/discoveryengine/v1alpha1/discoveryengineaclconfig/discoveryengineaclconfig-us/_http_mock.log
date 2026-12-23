@@ -1,5 +1,5 @@
 # Phase: CREATE
-GET https://discoveryengine.us.rep.googleapis.com/v1/projects/${projectId}/locations/us/aclConfig?%24alt=json%3Benum-encoding%3Dint
+GET https://us-discoveryengine.googleapis.com/v1/projects/${projectId}/locations/us/aclConfig?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus%2FaclConfig
@@ -23,7 +23,7 @@ X-Xss-Protection: 0
 ---
 
 # Phase: UPDATE
-PATCH https://discoveryengine.us.rep.googleapis.com/v1/projects/${projectId}/locations/us/aclConfig?%24alt=json%3Benum-encoding%3Dint
+PATCH https://us-discoveryengine.googleapis.com/v1/projects/${projectId}/locations/us/aclConfig?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 X-Goog-Request-Params: acl_config.name=projects%2F${projectId}%2Flocations%2Fus%2FaclConfig
@@ -56,7 +56,7 @@ X-Xss-Protection: 0
 ---
 
 # Phase: DELETE
-GET https://discoveryengine.us.rep.googleapis.com/v1/projects/${projectId}/locations/us/aclConfig?%24alt=json%3Benum-encoding%3Dint
+GET https://us-discoveryengine.googleapis.com/v1/projects/${projectId}/locations/us/aclConfig?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus%2FaclConfig
