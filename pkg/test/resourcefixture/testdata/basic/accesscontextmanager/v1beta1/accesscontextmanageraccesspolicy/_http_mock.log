@@ -1,7 +1,6 @@
 # Phase: CREATE
-POST https://accesscontextmanager.googleapis.com/v1/accessPolicies?alt=json
+POST https://accesscontextmanager.googleapis.com/v1/accessPolicies?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 {
   "parent": "organizations/${organizationID}",
@@ -35,9 +34,8 @@ X-Xss-Protection: 0
 
 ---
 
-GET https://accesscontextmanager.googleapis.com/v1/accessPolicies/${accessPolicyID}?alt=json
+GET https://accesscontextmanager.googleapis.com/v1/accessPolicies/${accessPolicyID}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -59,11 +57,11 @@ X-Xss-Protection: 0
 ---
 
 # Phase: UPDATE
-PATCH https://accesscontextmanager.googleapis.com/v1/accessPolicies/${accessPolicyID}?alt=json&updateMask=title
+PATCH https://accesscontextmanager.googleapis.com/v1/accessPolicies/${accessPolicyID}?%24alt=json%3Benum-encoding%3Dint&updateMask=title
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 {
+  "name": "accessPolicies/${accessPolicyID}",
   "title": "Updated Access Policy ${uniqueId}"
 }
 
@@ -94,9 +92,9 @@ X-Xss-Protection: 0
 
 ---
 
-GET https://accesscontextmanager.googleapis.com/v1/accessPolicies/${accessPolicyID}?alt=json
+# Phase: DELETE
+GET https://accesscontextmanager.googleapis.com/v1/accessPolicies/${accessPolicyID}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -117,10 +115,8 @@ X-Xss-Protection: 0
 
 ---
 
-# Phase: DELETE
-DELETE https://accesscontextmanager.googleapis.com/v1/accessPolicies/${accessPolicyID}?alt=json
+DELETE https://accesscontextmanager.googleapis.com/v1/accessPolicies/${accessPolicyID}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8

@@ -4,7 +4,7 @@
 - **Resource Name:** `accesscontextmanageraccesspolicy-${uniqueId}`
 - **Source Log:** `_http.log` (5 total HTTP entries, 0 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:19686b22b225b0db`
+- **Integrity Hash:** `sha256:708ef7136cc6ade2`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
@@ -19,7 +19,7 @@
 | 1 | `CREATE` | `POST` `200` | `/v1/accessPolicies` | LRO: create -> done (sync)<br>Created resource |
 | 2 | `CREATE` | `GET` `200` | `/v1/accessPolicies/${accessPolicyID}` | Post-create read (matches `create.yaml`) |
 | 3 | `UPDATE` | `PATCH` `200` | `/v1/accessPolicies/${accessPolicyID}` | LRO: update -> done (sync)<br>updateMask: title |
-| 4 | `UPDATE` | `GET` `200` | `/v1/accessPolicies/${accessPolicyID}` | Post-update read (matches `update.yaml`) |
+| 4 | `DELETE` | `GET` `200` | `/v1/accessPolicies/${accessPolicyID}` | Pre-delete read |
 | 5 | `DELETE` | `DELETE` `200` | `/v1/accessPolicies/${accessPolicyID}` | LRO: delete -> done (sync)<br>Deleted resource |
 
 ## 3. Automated Validation Checks

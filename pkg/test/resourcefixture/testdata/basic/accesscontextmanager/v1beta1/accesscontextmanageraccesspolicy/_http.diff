@@ -1,0 +1,24 @@
+2c2
+< POST https://accesscontextmanager.googleapis.com/v1/accessPolicies?alt=json
+---
+> POST https://accesscontextmanager.googleapis.com/v1/accessPolicies?%24alt=json%3Benum-encoding%3Dint
+37c37
+< GET https://accesscontextmanager.googleapis.com/v1/accessPolicies/${accessPolicyID}?alt=json
+---
+> GET https://accesscontextmanager.googleapis.com/v1/accessPolicies/${accessPolicyID}?%24alt=json%3Benum-encoding%3Dint
+60c60
+< PATCH https://accesscontextmanager.googleapis.com/v1/accessPolicies/${accessPolicyID}?alt=json&updateMask=title
+---
+> PATCH https://accesscontextmanager.googleapis.com/v1/accessPolicies/${accessPolicyID}?%24alt=json%3Benum-encoding%3Dint&updateMask=title
+63a64
+>   "name": "accessPolicies/${accessPolicyID}",
+94c95,96
+< GET https://accesscontextmanager.googleapis.com/v1/accessPolicies/${accessPolicyID}?alt=json
+---
+> # Phase: DELETE
+> GET https://accesscontextmanager.googleapis.com/v1/accessPolicies/${accessPolicyID}?%24alt=json%3Benum-encoding%3Dint
+116,117c118
+< # Phase: DELETE
+< DELETE https://accesscontextmanager.googleapis.com/v1/accessPolicies/${accessPolicyID}?alt=json
+---
+> DELETE https://accesscontextmanager.googleapis.com/v1/accessPolicies/${accessPolicyID}?%24alt=json%3Benum-encoding%3Dint
