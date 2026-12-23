@@ -222,6 +222,8 @@ services:
   - api: binaryauthorization
     title: Binary Authorization API
     servicePrefix: BinaryAuthorization
+    protoPackages:
+      - google.cloud.binaryauthorization.v1
   - api: blockchainnodeengine
     title: Blockchain Node Engine API
     servicePrefix: BlockchainNodeEngine
