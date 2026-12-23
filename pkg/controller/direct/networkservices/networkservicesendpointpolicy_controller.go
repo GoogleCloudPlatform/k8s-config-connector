@@ -261,6 +261,7 @@ func (a *NetworkServicesEndpointPolicyAdapter) Update(ctx context.Context, updat
 		return fmt.Errorf("comparing %s: %w", a.id.String(), err)
 	}
 
+	latest := a.actual
 	if updateMask != nil && len(updateMask.Paths) > 0 {
 		structuredreporting.ReportDiff(ctx, diff)
 
@@ -274,14 +275,10 @@ func (a *NetworkServicesEndpointPolicyAdapter) Update(ctx context.Context, updat
 			return fmt.Errorf("updating NetworkServicesEndpointPolicy %q: %w", a.id.String(), err)
 		}
 
-		if _, err := op.Wait(ctx); err != nil {
+		latest, err = op.Wait(ctx)
+		if err != nil {
 			return fmt.Errorf("waiting for NetworkServicesEndpointPolicy %q update: %w", a.id.String(), err)
 		}
-	}
-
-	latest, err := a.gcpClient.GetEndpointPolicy(ctx, &pb.GetEndpointPolicyRequest{Name: a.id.String()})
-	if err != nil {
-		return fmt.Errorf("getting latest NetworkServicesEndpointPolicy %q: %w", a.id.String(), err)
 	}
 
 	return a.updateStatus(ctx, updateOp, latest)
