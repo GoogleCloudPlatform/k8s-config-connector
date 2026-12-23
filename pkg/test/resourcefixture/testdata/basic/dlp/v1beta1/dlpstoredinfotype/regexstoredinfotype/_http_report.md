@@ -4,7 +4,7 @@
 - **Resource Name:** `dlpstoredinfotype-${uniqueId}`
 - **Source Log:** `_http.log` (3 total HTTP entries, 0 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:29121c8ce8215e90`
+- **Integrity Hash:** `sha256:766dbd4107c34c52`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
@@ -15,7 +15,7 @@ _No `update.yaml` in this fixture._
 | # | Phase | Method / Status | Endpoint | Details / LRO / Mask |
 | :--- | :--- | :--- | :--- | :--- |
 | 1 | `CREATE` | `POST` `200` | `.../locations/us-west2/storedInfoTypes` | Created resource |
-| 2 | `CREATE` | `GET` `200` | `.../locations/us-west2/storedInfoTypes/`<br>`${storedInfoTypeId}` | Post-create read (matches `create.yaml`) |
+| 2 | `DELETE` | `GET` `200` | `.../locations/us-west2/storedInfoTypes/`<br>`${storedInfoTypeId}` | Pre-delete read |
 | 3 | `DELETE` | `DELETE` `200` | `.../locations/us-west2/storedInfoTypes/`<br>`${storedInfoTypeId}` | Deleted resource |
 
 ## 3. Automated Validation Checks

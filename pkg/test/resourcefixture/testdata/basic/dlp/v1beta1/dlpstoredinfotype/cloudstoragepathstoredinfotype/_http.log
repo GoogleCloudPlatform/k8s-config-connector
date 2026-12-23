@@ -1,7 +1,6 @@
 # Phase: CREATE
-POST https://dlp.googleapis.com/v2/projects/${projectId}/locations/us-west2/storedInfoTypes?alt=json
+POST https://dlp.googleapis.com/v2/projects/${projectId}/locations/us-west2/storedInfoTypes?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
 
 {
   "config": {
@@ -10,39 +9,9 @@ User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-confi
         "path": "gs://aaa-dont-delete-kcc-dlp-testing/dictionary-1"
       }
     }
-  }
-}
-
-200 OK
-Content-Type: application/json; charset=UTF-8
-Server: ESF
-Vary: Origin
-Vary: X-Origin
-Vary: Referer
-X-Content-Type-Options: nosniff
-X-Frame-Options: SAMEORIGIN
-X-Xss-Protection: 0
-
-{
-  "currentVersion": {
-    "config": {
-      "dictionary": {
-        "cloudStoragePath": {
-          "path": "gs://aaa-dont-delete-kcc-dlp-testing/dictionary-1"
-        }
-      }
-    },
-    "createTime": "2024-04-01T12:34:56.123456Z",
-    "state": "READY"
   },
-  "name": "projects/${projectId}/locations/us-west2/storedInfoTypes/${storedInfoTypeId}"
+  "parent": "projects/${projectId}/locations/us-west2"
 }
-
----
-
-GET https://dlp.googleapis.com/v2/projects/${projectId}/locations/us-west2/storedInfoTypes/${storedInfoTypeId}?alt=json
-Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -64,7 +33,7 @@ X-Xss-Protection: 0
       }
     },
     "createTime": "2024-04-01T12:34:56.123456Z",
-    "state": "READY"
+    "state": 2
   },
   "name": "projects/${projectId}/locations/us-west2/storedInfoTypes/${storedInfoTypeId}"
 }
@@ -72,9 +41,38 @@ X-Xss-Protection: 0
 ---
 
 # Phase: DELETE
-DELETE https://dlp.googleapis.com/v2/projects/${projectId}/locations/us-west2/storedInfoTypes/${storedInfoTypeId}?alt=json
+GET https://dlp.googleapis.com/v2/projects/${projectId}/locations/us-west2/storedInfoTypes/${storedInfoTypeId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "currentVersion": {
+    "config": {
+      "dictionary": {
+        "cloudStoragePath": {
+          "path": "gs://aaa-dont-delete-kcc-dlp-testing/dictionary-1"
+        }
+      }
+    },
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "state": 2
+  },
+  "name": "projects/${projectId}/locations/us-west2/storedInfoTypes/${storedInfoTypeId}"
+}
+
+---
+
+DELETE https://dlp.googleapis.com/v2/projects/${projectId}/locations/us-west2/storedInfoTypes/${storedInfoTypeId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
 
 200 OK
 Content-Type: application/json; charset=UTF-8
