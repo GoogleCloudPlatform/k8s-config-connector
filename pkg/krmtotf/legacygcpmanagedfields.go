@@ -262,6 +262,40 @@ func resolveContainerNodePoolInitialNodeCount(r *Resource, config map[string]int
 	return nil
 }
 
+// resolveContainerNodePoolNodeCount ensures that when autoscaling is enabled on a ContainerNodePool,
+// the nodeCount field is unconditionally removed from the desired Terraform configuration on updates.
+//
+// Rationale & SSA Interaction:
+// Historically, removeFromConfigIfNotApplied was called for nodeCount here. Under Client-Side Apply (CSA),
+// if nodeCount was not explicitly set in the last-applied-configuration or was omitted during updates,
+// removeFromConfigIfNotApplied removed nodeCount from the desired config. However, under Server-Side
+// Apply (SSA), r.ManagedFields tracks field ownership. When a customer or test fixture initially sets
+// nodeCount at creation (e.g. to set the initial node count before autoscaling takes effect),
+// r.ManagedFields retains ownership of nodeCount across subsequent update reconciliations.
+//
+// If removeFromConfigIfNotApplied were used here, it would see that nodeCount is in r.ManagedFields and
+// preserve nodeCount in the desired Terraform config. During update reconciliation, Terraform would then
+// observe a diff between the desired nodeCount and the live active node count dynamically set by GKE
+// autoscaler, and issue an unwanted mutating setSize API call (e.g., PUT .../nodePools/.../setSize),
+// overriding GKE autoscaler and breaking autoscaling behavior.
+//
+// Why Unconditional Removal on Update:
+// When autoscaling is enabled on a node pool, GKE's cluster autoscaler owns and dynamically manages the
+// active node count between minNodeCount and maxNodeCount based on workload demand. Even if a user
+// explicitly applied nodeCount in their KRM manifest, KCC must delegate runtime sizing to GKE autoscaler
+// rather than continuously attempting to enforce an explicit node count. ResolveLegacyGCPManagedFields is
+// invoked exclusively during update reconciliation (not on initial creation), so unconditionally removing
+// nodeCount when autoscaling is enabled allows GKE autoscaling to function without interference.
+//
+// Backward Compatibility & Direct Controller Parity:
+//   - On initial creation, nodeCount / initialNodeCount is respected by the provider to establish the initial
+//     pool size.
+//   - On updates with autoscaling disabled (config["autoscaling"] == nil), nodeCount is preserved so users
+//     can manually resize the pool.
+//   - On updates with autoscaling enabled, removing nodeCount ensures that existing workloads and autoscaled
+//     node pools do not experience unexpected node resizing on controller reconciliation.
+//   - This behavior matches the Direct controller (containernodepool_controller.go), which ignores nodeCount
+//     during updates when autoscaling is enabled.
 func resolveContainerNodePoolNodeCount(r *Resource, config map[string]interface{}) error {
 	// The `spec.nodeCount` field should be assumed to be GCP-managed when autoscaling
 	// is enabled. This is determined by the presence of the "autoscaling" field.
@@ -369,37 +403,29 @@ func getLastAppliedValue(r *Resource, path ...string) (val interface{}, found bo
 	return unstructured.NestedFieldCopy(lastAppliedConfig, specPath...)
 }
 
-// isFieldApplied returns true if the specified field path was applied explicitly by the customer,
-// either via Server-Side Apply (tracked in r.ManagedFields) or Client-Side Apply (tracked in the
-// kubectl.kubernetes.io/last-applied-configuration annotation).
-func isFieldApplied(r *Resource, path ...string) (bool, error) {
-	if r.ManagedFields != nil && isManagedByFieldPath(r.ManagedFields, path...) {
-		return true, nil
+// isPathManagedByK8s reports whether the given camelCase spec path is owned by
+// a non-KCC Kubernetes field manager in managedFields (e.g. via Server-Side Apply).
+func isPathManagedByK8s(managedFields *fieldpath.Set, path ...string) bool {
+	if managedFields == nil || len(path) == 0 {
+		return false
 	}
-	_, found, err := getLastAppliedValue(r, path...)
-	if err != nil {
-		return false, fmt.Errorf("error finding last applied value for %v: %w", path, err)
-	}
-	return found, nil
-}
-
-func isManagedByFieldPath(managedFields *fieldpath.Set, path ...string) bool {
-	curr := managedFields
-	for i, field := range path {
-		pe := fieldpath.PathElement{FieldName: &field}
-		if curr.Members.Has(pe) {
-			return true
+	cur := managedFields
+	for i, seg := range path {
+		pe := fieldpath.PathElement{FieldName: &seg}
+		if i == len(path)-1 {
+			if cur.Members.Has(pe) {
+				return true
+			}
+			_, found := cur.Children.Get(pe)
+			return found
 		}
-		child, found := curr.Children.Get(pe)
+		var found bool
+		cur, found = cur.Children.Get(pe)
 		if !found {
 			return false
 		}
-		if i == len(path)-1 {
-			return true
-		}
-		curr = child
 	}
-	return true
+	return false
 }
 
 // removeFromConfigIfNotApplied removes the specified field from the config, unless it was
@@ -407,13 +433,16 @@ func isManagedByFieldPath(managedFields *fieldpath.Set, path ...string) bool {
 func removeFromConfigIfNotApplied(r *Resource, config map[string]interface{}, path ...string) error {
 	// Note that this does not perform any mappings. It is assumed the path and config are
 	// in the KRM camelCase format.
-	applied, err := isFieldApplied(r, path...)
-	if err != nil {
-		return fmt.Errorf("error finding applied value for %s: %w", path, err)
+	if isPathManagedByK8s(r.ManagedFields, path...) {
+		return nil
 	}
-	if !applied {
-		// The value was not found in the applied configuration. Delegate
-		// instead to GCP by removing the field from the config. The live state's
+	_, found, err := getLastAppliedValue(r, path...)
+	if err != nil {
+		return fmt.Errorf("error finding last applied value for %s: %w", path, err)
+	}
+	if !found {
+		// The value was not found in managedFields or the last applied configuration.
+		// Delegate instead to GCP by removing the field from the config. The live state's
 		// value will be substituted during the diff calculation.
 		unstructured.RemoveNestedField(config, path...)
 	}

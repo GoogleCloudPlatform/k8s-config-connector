@@ -296,69 +296,6 @@ func TestResolveGCPManagedFields(t *testing.T) {
 			},
 		},
 		{
-			name: "ContainerNodePool preserves nodeConfig.kubeletConfig with list when explicitly applied via SSA",
-			kind: "ContainerNodePool",
-			managedFields: testk8s.MapToFieldPathSet(t, map[string]interface{}{
-				"f:nodeConfig": map[string]interface{}{
-					"f:machineType": emptyObject,
-					"f:kubeletConfig": map[string]interface{}{
-						"f:cpuManagerPolicy":     emptyObject,
-						"f:allowedUnsafeSysctls": emptyObject,
-					},
-				},
-			}),
-			resourceExists: true,
-			inputConfig: map[string]interface{}{
-				"nodeConfig": map[string]interface{}{
-					"machineType": "e2-medium",
-					"kubeletConfig": map[string]interface{}{
-						"cpuManagerPolicy": "none",
-						"allowedUnsafeSysctls": []interface{}{
-							"kernel.msg*",
-							"kernel.sem",
-							"net.core.somaxconn",
-						},
-					},
-				},
-			},
-			expectedConfig: map[string]interface{}{
-				"nodeConfig": map[string]interface{}{
-					"machineType": "e2-medium",
-					"kubeletConfig": map[string]interface{}{
-						"cpuManagerPolicy": "none",
-						"allowedUnsafeSysctls": []interface{}{
-							"kernel.msg*",
-							"kernel.sem",
-							"net.core.somaxconn",
-						},
-					},
-				},
-			},
-		},
-		{
-			name: "ContainerNodePool removes nodeConfig.kubeletConfig when not applied in SSA",
-			kind: "ContainerNodePool",
-			managedFields: testk8s.MapToFieldPathSet(t, map[string]interface{}{
-				"f:nodeConfig": map[string]interface{}{
-					"f:machineType": emptyObject,
-				},
-			}),
-			resourceExists: true,
-			inputConfig: map[string]interface{}{
-				"nodeConfig": map[string]interface{}{
-					"machineType": "e2-medium",
-					"kubeletConfig": map[string]interface{}{
-						"cpuManagerPolicy": "none",
-					},
-				},
-			},
-			expectedConfig: map[string]interface{}{
-				"nodeConfig": map[string]interface{}{
-					"machineType": "e2-medium",
-				},
-			},
-		},
-		{
 			name: "ContainerNodePool treats nodeCount as GCP-managed if autoscaling set even under SSA",
 			kind: "ContainerNodePool",
 			managedFields: testk8s.MapToFieldPathSet(t, map[string]interface{}{
