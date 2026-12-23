@@ -1,0 +1,15 @@
+GET https://iam.googleapis.com/v1/locations/global/workforcePools/iamworkforcepool-${uniqueId}?alt=json
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "description": "A sample workforce pool with updated description.",
+  "disabled": true,
+  "displayName": "New display name",
+  "name": "locations/global/workforcePools/iamworkforcepool-${uniqueId}",
+  "parent": "organizations/${organizationID}",
+  "sessionDuration": "3600s",
+  "state": "ACTIVE"
+}

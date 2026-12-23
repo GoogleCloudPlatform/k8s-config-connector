@@ -1,0 +1,128 @@
+# Phase: CREATE
+GET https://iam.googleapis.com/v1/locations/global/workforcePools/iamworkforcepool-${uniqueId}?alt=json
+Content-Type: application/json
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+
+{
+  "error": {
+    "code": 404,
+    "message": "Identity namespace data was not found or invalid from index query: domain: \"/namespaces/locations/global/workforcePools/iamworkforcepool-${uniqueId}\" include_purged: true",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://iam.googleapis.com/v1/locations/global/workforcePools?alt=json&workforcePoolId=iamworkforcepool-${uniqueId}
+Content-Type: application/json
+
+{
+  "description": "A sample workforce pool.",
+  "disabled": false,
+  "displayName": "Display name",
+  "parent": "organizations/${organizationID}",
+  "sessionDuration": "7200s"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+
+{
+  "name": "locations/global/workforcePools/iamworkforcepool-${uniqueId}/operations/${operationID}"
+}
+
+---
+
+GET https://iam.googleapis.com/v1/locations/global/workforcePools/iamworkforcepool-${uniqueId}/operations/${operationID}?alt=json
+Content-Type: application/json
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+
+{
+  "done": true,
+  "name": "locations/global/workforcePools/iamworkforcepool-${uniqueId}/operations/${operationID}"
+}
+
+---
+
+GET https://iam.googleapis.com/v1/locations/global/workforcePools/iamworkforcepool-${uniqueId}?alt=json
+Content-Type: application/json
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+
+{
+  "description": "A sample workforce pool.",
+  "displayName": "Display name",
+  "name": "locations/global/workforcePools/iamworkforcepool-${uniqueId}",
+  "parent": "organizations/${organizationID}",
+  "sessionDuration": "7200s",
+  "state": "ACTIVE"
+}
+
+---
+
+# Phase: UPDATE
+PATCH https://iam.googleapis.com/v1/locations/global/workforcePools/iamworkforcepool-${uniqueId}?alt=json&updateMask=description%2Cdisabled%2CdisplayName%2CsessionDuration
+Content-Type: application/json
+
+{
+  "description": "A sample workforce pool with updated description.",
+  "disabled": true,
+  "displayName": "New display name",
+  "sessionDuration": "3600s"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+
+{
+  "name": "locations/global/workforcePools/iamworkforcepool-${uniqueId}/operations/${operationID}"
+}
+
+---
+
+GET https://iam.googleapis.com/v1/locations/global/workforcePools/iamworkforcepool-${uniqueId}/operations/${operationID}?alt=json
+Content-Type: application/json
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+
+{
+  "done": true,
+  "name": "locations/global/workforcePools/iamworkforcepool-${uniqueId}/operations/${operationID}"
+}
+
+---
+
+GET https://iam.googleapis.com/v1/locations/global/workforcePools/iamworkforcepool-${uniqueId}?alt=json
+Content-Type: application/json
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+
+{
+  "description": "A sample workforce pool with updated description.",
+  "disabled": true,
+  "displayName": "New display name",
+  "name": "locations/global/workforcePools/iamworkforcepool-${uniqueId}",
+  "parent": "organizations/${organizationID}",
+  "sessionDuration": "3600s",
+  "state": "ACTIVE"
+}
+
+---
+
+# Phase: DELETE
+DELETE https://iam.googleapis.com/v1/locations/global/workforcePools/iamworkforcepool-${uniqueId}?alt=json
+Content-Type: application/json
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+
+{
+  "name": "locations/global/workforcePools/iamworkforcepool-${uniqueId}/operations/${operationID}"
+}
