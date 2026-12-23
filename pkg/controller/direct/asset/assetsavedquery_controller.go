@@ -329,9 +329,6 @@ func (a *savedQueryAdapter) Export(ctx context.Context) (*unstructured.Unstructu
 	if mapCtx.Err() != nil {
 		return nil, mapCtx.Err()
 	}
-	if a.id != nil {
-		status.ExternalRef = direct.LazyPtr(a.id.String())
-	}
 	obj.Status = *status
 
 	// Convert to unstructured
