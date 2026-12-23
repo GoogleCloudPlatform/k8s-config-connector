@@ -47,7 +47,9 @@ on: issue
 order: 4
 when:
   labels:
-    all: [overseer/triage, workflow/brownfield]
+    all: [overseer/triage]
+    any: [workflow/brownfield, workflow/migrate]
+    none: [step/types, step/identity, step/fuzzer, step/mockgcp, step/controller, step/validate-promotion]
 run:
   recipe: brownfield-triage
   apply: [comment, label]
