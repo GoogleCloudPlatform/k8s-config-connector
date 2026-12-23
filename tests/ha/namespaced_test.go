@@ -95,13 +95,13 @@ func bringUpNamespaced(ctx context.Context, e *harness.Env, s *harness.Steps) {
 			t.Fatal(err)
 		}
 	})
-	s.Run("bringup/identities", []string{"bringup/clusters-start"}, func(t *testing.T) {
-		if err := e.CreateIdentities(ctx); err != nil {
+	s.Run("bringup/clusters-ready", []string{"bringup/clusters-start"}, func(t *testing.T) {
+		if err := e.WaitForClusters(ctx, t); err != nil {
 			t.Fatal(err)
 		}
 	})
-	s.Run("bringup/clusters-ready", []string{"bringup/clusters-start"}, func(t *testing.T) {
-		if err := e.WaitForClusters(ctx, t); err != nil {
+	s.Run("bringup/identities", []string{"bringup/clusters-ready"}, func(t *testing.T) {
+		if err := e.CreateIdentities(ctx); err != nil {
 			t.Fatal(err)
 		}
 	})
@@ -193,7 +193,7 @@ func checkNamespaced(ctx context.Context, e *harness.Env, s *harness.Steps, star
 		for i, ns := range namespaces {
 			proj := e.Projects()[i%2]
 			manifest := e.NamespacedResourceManifest(ns, proj)
-			for _, c := range e.Clusters() {
+			for _, c := range e.ClustersStandbyFirst() {
 				if err := e.KubectlApply(ctx, c, manifest); err != nil {
 					t.Fatalf("applying namespace %s resources on cluster %s: %v", ns, c.Key, err)
 				}
@@ -652,7 +652,7 @@ spec:
 `, groupName, day2NS, e.Marker(), e.Marker())
 
 		day2CreateFrom := time.Now()
-		for _, c := range e.Clusters() {
+		for _, c := range e.ClustersStandbyFirst() {
 			if err := e.KubectlApply(ctx, c, groupManifest); err != nil {
 				t.Fatalf("applying day2 group resource on %s: %v", c.Key, err)
 			}

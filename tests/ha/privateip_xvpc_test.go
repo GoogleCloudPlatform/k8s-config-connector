@@ -89,13 +89,13 @@ func bringUpPrivateIPXVPC(ctx context.Context, e *harness.Env, s *harness.Steps)
 			t.Fatal(err)
 		}
 	})
-	s.Run("bringup/identities", []string{"bringup/clusters-start"}, func(t *testing.T) {
-		if err := e.CreateIdentities(ctx); err != nil {
+	s.Run("bringup/clusters-ready", []string{"bringup/clusters-start"}, func(t *testing.T) {
+		if err := e.WaitForClusters(ctx, t); err != nil {
 			t.Fatal(err)
 		}
 	})
-	s.Run("bringup/clusters-ready", []string{"bringup/clusters-start"}, func(t *testing.T) {
-		if err := e.WaitForClusters(ctx, t); err != nil {
+	s.Run("bringup/identities", []string{"bringup/clusters-ready"}, func(t *testing.T) {
+		if err := e.CreateIdentities(ctx); err != nil {
 			t.Fatal(err)
 		}
 	})
@@ -203,11 +203,12 @@ spec:
 		manifest := strings.Join(allManifests, "\n---\n")
 		e.SetResourceManifest(manifest)
 
-		for _, c := range e.Clusters() {
+		for _, c := range e.ClustersStandbyFirst() {
 			if err := e.KubectlApply(ctx, c, manifest); err != nil {
 				t.Fatalf("applying generated-id resources: %v", err)
 			}
 		}
+		expectReconciled(ctx, t, e, first)
 		expectSynced(ctx, t, e, first)
 	})
 

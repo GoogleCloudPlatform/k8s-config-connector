@@ -93,13 +93,13 @@ func bringUpGitOps(ctx context.Context, e *harness.Env, s *harness.Steps) {
 			t.Fatal(err)
 		}
 	})
-	s.Run("bringup/identities", []string{"bringup/clusters-start"}, func(t *testing.T) {
-		if err := e.CreateIdentities(ctx); err != nil {
+	s.Run("bringup/clusters-ready", []string{"bringup/clusters-start"}, func(t *testing.T) {
+		if err := e.WaitForClusters(ctx, t); err != nil {
 			t.Fatal(err)
 		}
 	})
-	s.Run("bringup/clusters-ready", []string{"bringup/clusters-start"}, func(t *testing.T) {
-		if err := e.WaitForClusters(ctx, t); err != nil {
+	s.Run("bringup/identities", []string{"bringup/clusters-ready"}, func(t *testing.T) {
+		if err := e.CreateIdentities(ctx); err != nil {
 			t.Fatal(err)
 		}
 	})
@@ -466,30 +466,65 @@ git rev-parse HEAD
 	pushedSHA := strings.TrimSpace(lines[len(lines)-1])
 	t.Logf("GitOps pushed commit %s: %s", pushedSHA[:7], update.message)
 
-	clustersToWait := []*harness.Cluster{e.Clusters()[0], e.Clusters()[1]}
+	var clustersToWait []*harness.Cluster
 	if len(update.waitClusters) > 0 {
 		clustersToWait = update.waitClusters
+	} else if leader := e.CurrentLeader(); leader != nil {
+		// Wait on the leader first so sync-wave / depends-on resources reconcile and sync Ready=True to the standby.
+		clustersToWait = []*harness.Cluster{leader, e.Other(leader)}
+	} else {
+		clustersToWait = []*harness.Cluster{e.Clusters()[0], e.Clusters()[1]}
+	}
+
+	// Trigger a hard refresh on all target Argo CD applications upfront so neither cluster waits
+	// on Argo CD's default 3-minute reconciliation interval while the other is blocked on wave 0.
+	// Refresh the standby first so wave-0 objects exist on the standby before the leader reconciles.
+	if touchesArgo {
+		refreshOrder := clustersToWait
+		if len(update.waitClusters) == 0 {
+			refreshOrder = e.ClustersStandbyFirst()
+		}
+		for _, c := range refreshOrder {
+			appName := "ha-gitops-" + c.Key
+			_, _ = e.Kubectl(ctx, hub, "-n", "argocd", "annotate", "application", appName, "argocd.argoproj.io/refresh=hard", "--overwrite")
+		}
 	}
 
 	for _, c := range clustersToWait {
 		if touchesArgo {
 			appName := "ha-gitops-" + c.Key
-			_, _ = e.Kubectl(ctx, hub, "-n", "argocd", "annotate", "application", appName, "argocd.argoproj.io/refresh=normal", "--overwrite")
-			err := harness.Poll(ctx, t, "Argo CD application "+appName+" to sync "+pushedSHA[:7], 3*time.Minute, 5*time.Second, func() (bool, string, error) {
-				res, err := e.Kubectl(ctx, hub, "-n", "argocd", "get", "application", appName, "-o", "jsonpath={.status.sync.status},{.status.sync.revision}")
+			lastRefresh := time.Now()
+			err := harness.Poll(ctx, t, "Argo CD application "+appName+" to sync "+pushedSHA[:7], 5*time.Minute, 5*time.Second, func() (bool, string, error) {
+				res, err := e.Kubectl(ctx, hub, "-n", "argocd", "get", "application", appName, "-o", "jsonpath={.status.sync.status}|{.status.sync.revision}|{.status.operationState.phase}|{.status.conditions[*].message}")
 				if err != nil {
 					return false, "", err
 				}
-				parts := strings.Split(strings.TrimSpace(res.Stdout), ",")
+				parts := strings.SplitN(strings.TrimSpace(res.Stdout), "|", 4)
 				status := parts[0]
 				rev := ""
 				if len(parts) > 1 {
 					rev = parts[1]
 				}
+				phase := ""
+				if len(parts) > 2 {
+					phase = parts[2]
+				}
+				conds := ""
+				if len(parts) > 3 {
+					conds = strings.TrimSpace(parts[3])
+				}
 				if status == "Synced" && rev == pushedSHA {
 					return true, "Synced at " + pushedSHA[:7], nil
 				}
-				return false, fmt.Sprintf("status=%s rev=%s want %s", status, rev, pushedSHA[:7]), nil
+				if rev != pushedSHA && time.Since(lastRefresh) >= 30*time.Second {
+					_, _ = e.Kubectl(ctx, hub, "-n", "argocd", "annotate", "application", appName, "argocd.argoproj.io/refresh=hard", "--overwrite")
+					lastRefresh = time.Now()
+				}
+				state := fmt.Sprintf("status=%s rev=%s phase=%s want %s", status, rev, phase, pushedSHA[:7])
+				if conds != "" {
+					state += " conditions=" + conds
+				}
+				return false, state, nil
 			})
 			if err != nil {
 				return fmt.Errorf("waiting for Argo CD application %s sync: %w", appName, err)
@@ -497,7 +532,7 @@ git rev-parse HEAD
 		}
 
 		if touchesCS {
-			err := harness.Poll(ctx, t, "Config Sync root-sync on "+c.Key+" to sync "+pushedSHA[:7], 3*time.Minute, 5*time.Second, func() (bool, string, error) {
+			err := harness.Poll(ctx, t, "Config Sync root-sync on "+c.Key+" to sync "+pushedSHA[:7], 5*time.Minute, 5*time.Second, func() (bool, string, error) {
 				res, err := e.Kubectl(ctx, c, "-n", "config-management-system", "get", "rootsync", "root-sync", "-o", "jsonpath={.status.sync.commit},{.status.conditions[?(@.type==\"Syncing\")].status},{.status.sync.errorSummary.totalCount}")
 				if err != nil {
 					return false, "", err
@@ -655,7 +690,7 @@ spec:
 `, e.Marker(), namespaces[0], e.Marker(), namespaces[0], e.Marker(), namespaces[0], e.Marker(), e.Marker(), e.Marker(), namespaces[0], proj, e.Marker(), e.Marker(), e.Marker(), namespaces[0], e.Marker(), e.Marker())
 
 		e.AddResourceManifest(manifest)
-		for _, c := range e.Clusters() {
+		for _, c := range e.ClustersStandbyFirst() {
 			if err := e.KubectlApply(ctx, c, manifest); err != nil {
 				t.Fatalf("applying direct resources: %v", err)
 			}

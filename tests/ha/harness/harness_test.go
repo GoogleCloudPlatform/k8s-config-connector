@@ -912,3 +912,27 @@ func TestCreatedAgainWithExpectedCreate(t *testing.T) {
 		t.Errorf("unexpected method in window: got %d flagged, want 1 (%v)", len(again), again)
 	}
 }
+
+func TestClustersStandbyFirst(t *testing.T) {
+	a := &Cluster{Key: "a"}
+	b := &Cluster{Key: "b"}
+	e := &Env{clusters: [2]*Cluster{a, b}}
+
+	// Before any leader is recorded, preserve default order [a, b].
+	if got := e.ClustersStandbyFirst(); !reflect.DeepEqual(got, []*Cluster{a, b}) {
+		t.Errorf("without leader: got %v, want [a, b]", got)
+	}
+
+	// When a leads, standby b must come first.
+	e.Leads(a, minute(0))
+	if got := e.ClustersStandbyFirst(); !reflect.DeepEqual(got, []*Cluster{b, a}) {
+		t.Errorf("when a leads: got %v, want [b, a]", got)
+	}
+
+	// After failover to b, standby a must come first.
+	e.HandedOver(minute(10))
+	e.Leads(b, minute(10))
+	if got := e.ClustersStandbyFirst(); !reflect.DeepEqual(got, []*Cluster{a, b}) {
+		t.Errorf("when b leads: got %v, want [a, b]", got)
+	}
+}
