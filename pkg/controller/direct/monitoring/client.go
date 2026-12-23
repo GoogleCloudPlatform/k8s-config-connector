@@ -72,3 +72,15 @@ func (m *gcpClient) newNotificationChannelClient(ctx context.Context) (*monitori
 	}
 	return client, err
 }
+
+func (m *gcpClient) newServiceMonitoringClient(ctx context.Context) (*monitoring.ServiceMonitoringClient, error) {
+	opts, err := m.config.GRPCClientOptions()
+	if err != nil {
+		return nil, err
+	}
+	client, err := monitoring.NewServiceMonitoringClient(ctx, opts...)
+	if err != nil {
+		return nil, fmt.Errorf("building service monitoring client: %w", err)
+	}
+	return client, err
+}

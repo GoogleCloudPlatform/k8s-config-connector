@@ -44,6 +44,8 @@ var mockGCPSkipFixtures = map[string]bool{
 	"alloydb/v1beta1/alloydbcluster/restorebackupalloydbcluster": true,
 	// monitoringalertpolicy baseline _http.log was recorded without condition names on update; cannot re-record against real GCP until missing documentation.mimeType is resolved (see #17000)
 	"monitoring/v1beta1/monitoringalertpolicy/monitoringalertpolicy": true,
+	// TODO(19559): Re-record _http.log and _http_old_controller.log against real GCP after folding direct controllers into dual-controller mode
+	"monitoring/v1beta1/monitoringservice": true,
 	// RunJob baseline _http.log was recorded prior to GCP API returning observedGeneration; cannot re-record without real GCP credentials (see #17000)
 	"run/v1beta1/runjob/runjob-gcsvolume":           true,
 	"run/v1beta1/runjob/runjob-iamserviceaccount":   true,

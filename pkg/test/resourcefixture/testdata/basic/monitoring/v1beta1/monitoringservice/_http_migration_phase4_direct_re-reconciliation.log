@@ -1,0 +1,21 @@
+GRPC /google.monitoring.v3.ServiceMonitoringService/GetService
+
+{
+  "name": "projects/${projectId}/services/monitoringservice-${uniqueId}"
+}
+
+OK
+
+{
+  "custom": {},
+  "displayName": "A basic monitoring service.",
+  "name": "projects/${projectNumber}/services/monitoringservice-${uniqueId}",
+  "telemetry": {
+    "resourceName": "//storage.googleapis.com/buckets/bucket-id1"
+  },
+  "userLabels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true",
+    "test1": "value1"
+  }
+}

@@ -3,11 +3,10 @@ kind: MonitoringService
 metadata:
   annotations:
     cnrm.cloud.google.com/management-conflict-prevention-policy: none
-    cnrm.cloud.google.com/state-into-spec: absent
   finalizers:
   - cnrm.cloud.google.com/finalizer
   - cnrm.cloud.google.com/deletion-defender
-  generation: 3
+  generation: 2
   labels:
     cnrm-test: "true"
     test1: value2
@@ -17,7 +16,6 @@ spec:
   displayName: update request - a basic monitoring service.
   projectRef:
     external: projects/${projectId}
-  resourceID: monitoringservice-${uniqueId}
   telemetry:
     resourceName: //storage.googleapis.com/buckets/bucket-id2
 status:
@@ -27,4 +25,4 @@ status:
     reason: UpToDate
     status: "True"
     type: Ready
-  observedGeneration: 3
+  observedGeneration: 2

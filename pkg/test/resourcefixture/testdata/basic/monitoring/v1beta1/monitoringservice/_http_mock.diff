@@ -1,0 +1,178 @@
+2,3c2
+< GET https://monitoring.googleapis.com/v3/projects/${projectId}/services/monitoringservice-${uniqueId}?alt=json
+< Content-Type: application/json
+---
+> GRPC /google.monitoring.v3.ServiceMonitoringService/GetService
+5,20c4,5
+< 404 Not Found
+< Content-Type: application/json; charset=UTF-8
+< Server: ESF
+< Vary: Origin
+< Vary: X-Origin
+< Vary: Referer
+< X-Content-Type-Options: nosniff
+< X-Frame-Options: SAMEORIGIN
+< X-Xss-Protection: 0
+< 
+< {
+<   "error": {
+<     "code": 404,
+<     "message": "There is no service with id 'monitoringservice-${uniqueId}' in project '${projectNumber}'",
+<     "status": "NOT_FOUND"
+<   }
+---
+> {
+>   "name": "projects/${projectId}/services/monitoringservice-${uniqueId}"
+22a8,11
+> error: rpc error: code = NotFound desc = There is no service with id 'monitoringservice-${uniqueId}' in project '${projectNumber}'
+> 
+> {}
+> 
+25,26c14
+< POST https://monitoring.googleapis.com/v3/projects/${projectId}/services?alt=json&serviceId=monitoringservice-${uniqueId}
+< Content-Type: application/json
+---
+> GRPC /google.monitoring.v3.ServiceMonitoringService/CreateService
+29,33c17,27
+<   "custom": {},
+<   "displayName": "A basic monitoring service.",
+<   "name": "projects/${projectId}/services/monitoringservice-${uniqueId}",
+<   "telemetry": {
+<     "resourceName": "//storage.googleapis.com/buckets/bucket-id1"
+---
+>   "parent": "projects/${projectId}",
+>   "service": {
+>     "displayName": "A basic monitoring service.",
+>     "telemetry": {
+>       "resourceName": "//storage.googleapis.com/buckets/bucket-id1"
+>     },
+>     "userLabels": {
+>       "cnrm-test": "true",
+>       "managed-by-cnrm": "true",
+>       "test1": "value1"
+>     }
+35,39c29
+<   "userLabels": {
+<     "cnrm-test": "true",
+<     "managed-by-cnrm": "true",
+<     "test1": "value1"
+<   }
+---
+>   "serviceId": "monitoringservice-${uniqueId}"
+42,50c32
+< 200 OK
+< Content-Type: application/json; charset=UTF-8
+< Server: ESF
+< Vary: Origin
+< Vary: X-Origin
+< Vary: Referer
+< X-Content-Type-Options: nosniff
+< X-Frame-Options: SAMEORIGIN
+< X-Xss-Protection: 0
+---
+> OK
+53d34
+<   "custom": {},
+68,69c49,50
+< GET https://monitoring.googleapis.com/v3/projects/${projectId}/services/monitoringservice-${uniqueId}?alt=json
+< Content-Type: application/json
+---
+> # Phase: UPDATE
+> GRPC /google.monitoring.v3.ServiceMonitoringService/GetService
+71,79c52,56
+< 200 OK
+< Content-Type: application/json; charset=UTF-8
+< Server: ESF
+< Vary: Origin
+< Vary: X-Origin
+< Vary: Referer
+< X-Content-Type-Options: nosniff
+< X-Frame-Options: SAMEORIGIN
+< X-Xss-Protection: 0
+---
+> {
+>   "name": "projects/${projectId}/services/monitoringservice-${uniqueId}"
+> }
+> 
+> OK
+82d58
+<   "custom": {},
+97,99c73
+< # Phase: UPDATE
+< PATCH https://monitoring.googleapis.com/v3/projects/${projectId}/services/monitoringservice-${uniqueId}?alt=json&updateMask=displayName%2Ctelemetry.resourceName%2CuserLabels
+< Content-Type: application/json
+---
+> GRPC /google.monitoring.v3.ServiceMonitoringService/UpdateService
+101,122c75
+< {
+<   "custom": {},
+<   "displayName": "update request - a basic monitoring service.",
+<   "telemetry": {
+<     "resourceName": "//storage.googleapis.com/buckets/bucket-id2"
+<   },
+<   "userLabels": {
+<     "cnrm-test": "true",
+<     "managed-by-cnrm": "true",
+<     "test1": "value2"
+<   }
+< }
+< 
+< 200 OK
+< Content-Type: application/json; charset=UTF-8
+< Server: ESF
+< Vary: Origin
+< Vary: X-Origin
+< Vary: Referer
+< X-Content-Type-Options: nosniff
+< X-Frame-Options: SAMEORIGIN
+< X-Xss-Protection: 0
+---
+> OK
+125d77
+<   "custom": {},
+140,141c92,97
+< GET https://monitoring.googleapis.com/v3/projects/${projectId}/services/monitoringservice-${uniqueId}?alt=json
+< Content-Type: application/json
+---
+> # Phase: DELETE
+> GRPC /google.monitoring.v3.ServiceMonitoringService/GetService
+> 
+> {
+>   "name": "projects/${projectId}/services/monitoringservice-${uniqueId}"
+> }
+143,151c99
+< 200 OK
+< Content-Type: application/json; charset=UTF-8
+< Server: ESF
+< Vary: Origin
+< Vary: X-Origin
+< Vary: Referer
+< X-Content-Type-Options: nosniff
+< X-Frame-Options: SAMEORIGIN
+< X-Xss-Protection: 0
+---
+> OK
+154d101
+<   "custom": {},
+169,171c116,120
+< # Phase: DELETE
+< DELETE https://monitoring.googleapis.com/v3/projects/${projectId}/services/monitoringservice-${uniqueId}?alt=json
+< Content-Type: application/json
+---
+> GRPC /google.monitoring.v3.ServiceMonitoringService/DeleteService
+> 
+> {
+>   "name": "projects/${projectId}/services/monitoringservice-${uniqueId}"
+> }
+173,181c122
+< 200 OK
+< Content-Type: application/json; charset=UTF-8
+< Server: ESF
+< Vary: Origin
+< Vary: X-Origin
+< Vary: Referer
+< X-Content-Type-Options: nosniff
+< X-Frame-Options: SAMEORIGIN
+< X-Xss-Protection: 0
+---
+> OK
