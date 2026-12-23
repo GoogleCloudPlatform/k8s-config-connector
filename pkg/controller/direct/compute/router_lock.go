@@ -15,14 +15,16 @@
 package compute
 
 import (
-	"fmt"
-
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/common"
 )
 
 // routerLocks serializes mutations targeting the same Compute Router within the controller process.
+// Locks must be acquired using the canonical parent router identity string:
+// "projects/{project}/regions/{region}/routers/{router}" (e.g. via identity.ParentString()).
+//
+// TODO: Extend synchronization to other Direct controllers mutating the same router.
+// Terraform shares its router mutex across ComputeRouter, ComputeRouterNAT,
+// ComputeRouterInterface, and ComputeRouterPeer to prevent concurrent router-level
+// updates from overwriting each other. Participating Direct controllers must fetch
+// fresh state under the lock and hold it through GCP operation completion (op.Wait).
 var routerLocks = common.NewKeyedMutex()
-
-func routerLockKey(project, region, router string) string {
-	return fmt.Sprintf("projects/%s/regions/%s/routers/%s", project, region, router)
-}

@@ -15,49 +15,94 @@
 package common
 
 import (
+	"fmt"
 	"sync"
 )
+
+type refEntry struct {
+	mu  sync.Mutex
+	ref int // number of holders + waiters
+}
 
 // KeyedMutex provides synchronization keyed by a string identifier.
 // It allows serializing operations targeting the same key while allowing
 // operations targeting different keys to proceed concurrently.
+// It uses reference counting to clean up entries when no holders or waiters remain,
+// preventing unbounded memory growth.
 type KeyedMutex struct {
 	mu    sync.Mutex
-	locks map[string]*sync.Mutex
+	locks map[string]*refEntry
 }
 
 // NewKeyedMutex returns a new KeyedMutex.
 func NewKeyedMutex() *KeyedMutex {
 	return &KeyedMutex{
-		locks: make(map[string]*sync.Mutex),
+		locks: make(map[string]*refEntry),
 	}
-}
-
-func (m *KeyedMutex) get(key string) *sync.Mutex {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	entry, ok := m.locks[key]
-	if !ok {
-		entry = &sync.Mutex{}
-		m.locks[key] = entry
-	}
-	return entry
 }
 
 // Lock acquires the mutex associated with the given key.
+// It increments the reference count for the key and blocks until the lock is acquired.
 func (m *KeyedMutex) Lock(key string) {
-	m.get(key).Lock()
+	m.mu.Lock()
+	entry, ok := m.locks[key]
+	if !ok {
+		entry = &refEntry{}
+		m.locks[key] = entry
+	}
+	entry.ref++
+	m.mu.Unlock()
+
+	entry.mu.Lock()
 }
 
 // Unlock releases the mutex associated with the given key.
+// It decrements the reference count and removes the key from the map when no holders or waiters remain.
 func (m *KeyedMutex) Unlock(key string) {
-	m.get(key).Unlock()
+	m.mu.Lock()
+	defer m.mu.Unlock()
+
+	entry, ok := m.locks[key]
+	if !ok {
+		panic(fmt.Sprintf("keyedmutex: unlock of untracked key %q", key))
+	}
+	entry.ref--
+	if entry.ref < 0 {
+		delete(m.locks, key)
+		panic(fmt.Sprintf("keyedmutex: negative ref count for key %q", key))
+	}
+	if entry.ref == 0 {
+		delete(m.locks, key)
+	}
+	entry.mu.Unlock()
 }
 
 // TryLock attempts to acquire the mutex associated with the given key.
 // It returns true if the lock was acquired, false otherwise.
 func (m *KeyedMutex) TryLock(key string) bool {
-	return m.get(key).TryLock()
+	m.mu.Lock()
+	defer m.mu.Unlock()
+
+	entry, ok := m.locks[key]
+	if !ok {
+		entry = &refEntry{ref: 1}
+		entry.mu.Lock()
+		m.locks[key] = entry
+		return true
+	}
+	if !entry.mu.TryLock() {
+		return false
+	}
+	entry.ref++
+	return true
+}
+
+// Count returns the number of keys currently tracked in the map.
+// This is useful for testing and verifying cleanup.
+func (m *KeyedMutex) Count() int {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return len(m.locks)
 }
 
 // LockedCall executes fn while holding the lock for the given key.

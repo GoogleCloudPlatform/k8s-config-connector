@@ -168,7 +168,7 @@ func (a *RouterNATAdapter) Create(ctx context.Context, createOp *directbase.Crea
 	log := klog.FromContext(ctx)
 	log.V(2).Info("creating ComputeRouterNAT", "name", a.id)
 
-	lockKey := routerLockKey(a.id.Project, a.id.Region, a.id.Router)
+	lockKey := a.id.ParentString()
 	routerLocks.Lock(lockKey)
 	defer routerLocks.Unlock(lockKey)
 
@@ -178,14 +178,17 @@ func (a *RouterNATAdapter) Create(ctx context.Context, createOp *directbase.Crea
 	}
 	a.router = latestRouter
 
+	for _, nat := range latestRouter.Nats {
+		if nat.GetName() == a.id.ComputeRouterNAT {
+			return fmt.Errorf("cannot create ComputeRouterNAT %q: NAT already exists on router %q", a.id.ComputeRouterNAT, a.id.Router)
+		}
+	}
+
 	a.desired.Name = proto.String(a.id.ComputeRouterNAT)
 	ApplyRouterNATCreationDefaults(a.desired)
 
 	var newNats []*computepb.RouterNat
 	for _, nat := range latestRouter.Nats {
-		if nat.GetName() == a.id.ComputeRouterNAT {
-			continue
-		}
 		newNats = append(newNats, nat)
 	}
 	newNats = append(newNats, a.desired)
@@ -236,7 +239,7 @@ func (a *RouterNATAdapter) Update(ctx context.Context, updateOp *directbase.Upda
 	log := klog.FromContext(ctx)
 	log.V(2).Info("updating ComputeRouterNAT", "name", a.id)
 
-	lockKey := routerLockKey(a.id.Project, a.id.Region, a.id.Router)
+	lockKey := a.id.ParentString()
 	routerLocks.Lock(lockKey)
 	defer routerLocks.Unlock(lockKey)
 
@@ -373,7 +376,7 @@ func (a *RouterNATAdapter) Delete(ctx context.Context, deleteOp *directbase.Dele
 	log := klog.FromContext(ctx)
 	log.V(2).Info("deleting ComputeRouterNAT", "name", a.id)
 
-	lockKey := routerLockKey(a.id.Project, a.id.Region, a.id.Router)
+	lockKey := a.id.ParentString()
 	routerLocks.Lock(lockKey)
 	defer routerLocks.Unlock(lockKey)
 

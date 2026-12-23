@@ -123,3 +123,98 @@ func TestKeyedMutex_LockedCall(t *testing.T) {
 	}
 	km.Unlock(key)
 }
+
+func TestKeyedMutex_HoldersAndWaitersCleanup(t *testing.T) {
+	km := NewKeyedMutex()
+	key := "cleanup-key"
+
+	const numGoroutines = 10
+	var wg sync.WaitGroup
+	started := make(chan struct{})
+	gate := make(chan struct{})
+
+	// Launch multiple goroutines contending for the same key
+	for i := 0; i < numGoroutines; i++ {
+		wg.Add(1)
+		go func(id int) {
+			defer wg.Done()
+			if id == 0 {
+				close(started)
+			}
+			km.Lock(key)
+			defer km.Unlock(key)
+
+			// Wait at gate to ensure waiters queue up behind holder
+			if id == 0 {
+				<-gate
+			}
+		}(i)
+	}
+
+	<-started
+	// Give a brief moment for other goroutines to queue as waiters
+	time.Sleep(10 * time.Millisecond)
+
+	// Verify key is tracked while in use
+	if km.Count() != 1 {
+		t.Errorf("expected 1 key tracked while locked, got %d", km.Count())
+	}
+
+	// Release the holder
+	close(gate)
+	wg.Wait()
+
+	// Once all holders and waiters complete, the key must be cleaned up
+	if km.Count() != 0 {
+		t.Errorf("expected 0 keys tracked after all holders and waiters unlocked, got %d", km.Count())
+	}
+}
+
+func TestKeyedMutex_ManyKeysBounded(t *testing.T) {
+	km := NewKeyedMutex()
+
+	const numKeys = 50
+	var wg sync.WaitGroup
+
+	for i := 0; i < numKeys; i++ {
+		wg.Add(1)
+		go func(id int) {
+			defer wg.Done()
+			key := time.Now().Format(time.RFC3339Nano)
+			km.Lock(key)
+			time.Sleep(1 * time.Millisecond)
+			km.Unlock(key)
+		}(i)
+	}
+
+	wg.Wait()
+
+	if km.Count() != 0 {
+		t.Errorf("expected 0 keys tracked after all goroutines finished, got %d", km.Count())
+	}
+}
+
+func TestKeyedMutex_TryLockCleanup(t *testing.T) {
+	km := NewKeyedMutex()
+	key := "trylock-cleanup-key"
+
+	if !km.TryLock(key) {
+		t.Fatal("expected TryLock to succeed")
+	}
+	if km.Count() != 1 {
+		t.Errorf("expected 1 key tracked, got %d", km.Count())
+	}
+
+	// Another TryLock on same key should fail and not alter ref count
+	if km.TryLock(key) {
+		t.Fatal("expected TryLock to fail on held key")
+	}
+	if km.Count() != 1 {
+		t.Errorf("expected 1 key tracked, got %d", km.Count())
+	}
+
+	km.Unlock(key)
+	if km.Count() != 0 {
+		t.Errorf("expected 0 keys tracked after unlock, got %d", km.Count())
+	}
+}

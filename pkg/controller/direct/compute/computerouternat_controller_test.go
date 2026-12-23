@@ -354,12 +354,15 @@ func TestApplyRouterNATCreationDefaults(t *testing.T) {
 }
 
 type fakeRouterServer struct {
-	mu       sync.Mutex
-	routers  map[string]*computepb.Router
-	onPatch  func(routerKey string)
-	onGet    func(routerKey string)
-	getErr   map[string]int
-	patchErr map[string]int
+	mu           sync.Mutex
+	routers      map[string]*computepb.Router
+	onPatch      func(routerKey string)
+	onGet        func(routerKey string)
+	onOperation  func(opPath string)
+	getErr       map[string]int
+	patchErr     map[string]int
+	operationErr bool
+	patchCount   int
 }
 
 func newFakeRouterServer() *fakeRouterServer {
@@ -377,6 +380,15 @@ func (s *fakeRouterServer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 
 	if strings.Contains(r.URL.Path, "/operations/") {
+		if s.onOperation != nil {
+			s.mu.Unlock()
+			s.onOperation(r.URL.Path)
+			s.mu.Lock()
+		}
+		if s.operationErr {
+			http.Error(w, `{"error":{"code":500,"message":"LRO failed"}}`, http.StatusInternalServerError)
+			return
+		}
 		_, _ = w.Write([]byte(`{"kind":"compute#operation","status":"DONE","name":"op-1"}`))
 		return
 	}
@@ -413,6 +425,7 @@ func (s *fakeRouterServer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		_, _ = w.Write(out)
 
 	case http.MethodPatch:
+		s.patchCount++
 		if s.onPatch != nil {
 			s.mu.Unlock()
 			s.onPatch(routerKey)
@@ -443,9 +456,14 @@ func (s *fakeRouterServer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		for _, nat := range patchRouter.Nats {
 			router.Nats = append(router.Nats, proto.Clone(nat).(*computepb.RouterNat))
 		}
-		_, _ = w.Write([]byte(`{"kind":"compute#operation","status":"DONE","name":"op-1"}`))
+		status := "DONE"
+		if s.onOperation != nil || s.operationErr {
+			status = "RUNNING"
+		}
+		_, _ = w.Write([]byte(fmt.Sprintf(`{"kind":"compute#operation","status":%q,"name":"op-1"}`, status)))
 
 	case http.MethodPut:
+		s.patchCount++
 		if s.onPatch != nil {
 			s.mu.Unlock()
 			s.onPatch(routerKey)
@@ -466,7 +484,11 @@ func (s *fakeRouterServer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		s.routers[routerKey] = proto.Clone(updateRouter).(*computepb.Router)
-		_, _ = w.Write([]byte(`{"kind":"compute#operation","status":"DONE","name":"op-1"}`))
+		status := "DONE"
+		if s.onOperation != nil || s.operationErr {
+			status = "RUNNING"
+		}
+		_, _ = w.Write([]byte(fmt.Sprintf(`{"kind":"compute#operation","status":%q,"name":"op-1"}`, status)))
 
 	default:
 		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
@@ -1029,6 +1051,209 @@ func TestRouterNAT_LockReleasedOnError(t *testing.T) {
 			routerLocks.Unlock(routerKey)
 		}
 	})
+
+	t.Run("LRO failure on Update", func(t *testing.T) {
+		fakeServer.routers[routerKey] = &computepb.Router{
+			Name: proto.String("err-router"),
+			Nats: []*computepb.RouterNat{
+				{Name: proto.String("nat-1"), MinPortsPerVm: proto.Int32(64)},
+			},
+		}
+		fakeServer.operationErr = true
+		defer func() { fakeServer.operationErr = false }()
+
+		adapter := newTestAdapter(t, client, "test-project", "us-central1", "err-router", "nat-1", &krm.ComputeRouterNATSpec{
+			MinPortsPerVm: direct.LazyPtr(int64(128)),
+		})
+		_, updateOp, _ := newTestOperations(t, "nat-1")
+
+		err := adapter.Update(ctx, updateOp)
+		if err == nil {
+			t.Fatal("expected error from failed LRO on Update, got nil")
+		}
+
+		if !routerLocks.TryLock(routerKey) {
+			t.Errorf("expected lock to be released on LRO failure during Update, but TryLock failed")
+		} else {
+			routerLocks.Unlock(routerKey)
+		}
+	})
+
+	t.Run("LRO failure on Create", func(t *testing.T) {
+		fakeServer.routers[routerKey] = &computepb.Router{
+			Name: proto.String("err-router"),
+		}
+		fakeServer.operationErr = true
+		defer func() { fakeServer.operationErr = false }()
+
+		adapter := newTestAdapter(t, client, "test-project", "us-central1", "err-router", "new-nat", &krm.ComputeRouterNATSpec{
+			MinPortsPerVm: direct.LazyPtr(int64(128)),
+		})
+		createOp, _, _ := newTestOperations(t, "new-nat")
+
+		err := adapter.Create(ctx, createOp)
+		if err == nil {
+			t.Fatal("expected error from failed LRO on Create, got nil")
+		}
+
+		if !routerLocks.TryLock(routerKey) {
+			t.Errorf("expected lock to be released on LRO failure during Create, but TryLock failed")
+		} else {
+			routerLocks.Unlock(routerKey)
+		}
+	})
+
+	t.Run("LRO failure on Delete", func(t *testing.T) {
+		fakeServer.routers[routerKey] = &computepb.Router{
+			Name: proto.String("err-router"),
+			Nats: []*computepb.RouterNat{
+				{Name: proto.String("nat-1"), MinPortsPerVm: proto.Int32(64)},
+			},
+		}
+		fakeServer.operationErr = true
+		defer func() { fakeServer.operationErr = false }()
+
+		adapter := newTestAdapter(t, client, "test-project", "us-central1", "err-router", "nat-1", &krm.ComputeRouterNATSpec{})
+		_, _, deleteOp := newTestOperations(t, "nat-1")
+
+		_, err := adapter.Delete(ctx, deleteOp)
+		if err == nil {
+			t.Fatal("expected error from failed LRO on Delete, got nil")
+		}
+
+		if !routerLocks.TryLock(routerKey) {
+			t.Errorf("expected lock to be released on LRO failure during Delete, but TryLock failed")
+		} else {
+			routerLocks.Unlock(routerKey)
+		}
+	})
+}
+
+func TestRouterNAT_LockHeldDuringPendingLRO(t *testing.T) {
+	ctx := context.Background()
+	fakeServer := newFakeRouterServer()
+	srv := httptest.NewServer(fakeServer)
+	defer srv.Close()
+
+	client, err := compute.NewRoutersRESTClient(ctx,
+		option.WithEndpoint(srv.URL),
+		option.WithHTTPClient(srv.Client()),
+		option.WithoutAuthentication(),
+	)
+	if err != nil {
+		t.Fatalf("failed to create Routers client: %v", err)
+	}
+	defer client.Close()
+
+	routerKey := "projects/test-project/regions/us-central1/routers/lro-router"
+
+	t.Run("Update holds lock during pending LRO", func(t *testing.T) {
+		fakeServer.routers[routerKey] = &computepb.Router{
+			Name: proto.String("lro-router"),
+			Nats: []*computepb.RouterNat{
+				{Name: proto.String("nat-1"), MinPortsPerVm: proto.Int32(64)},
+			},
+		}
+
+		adapter := newTestAdapter(t, client, "test-project", "us-central1", "lro-router", "nat-1", &krm.ComputeRouterNATSpec{
+			MinPortsPerVm: direct.LazyPtr(int64(128)),
+		})
+		_, updateOp, _ := newTestOperations(t, "nat-1")
+
+		inOp := make(chan struct{})
+		continueOp := make(chan struct{})
+
+		fakeServer.onOperation = func(opPath string) {
+			select {
+			case <-inOp:
+			default:
+				close(inOp)
+				<-continueOp
+			}
+		}
+
+		var updateErr error
+		var wg sync.WaitGroup
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			updateErr = adapter.Update(ctx, updateOp)
+		}()
+
+		<-inOp
+
+		// Assert router lock remains held while operation is pending
+		if routerLocks.TryLock(routerKey) {
+			t.Errorf("expected router lock to remain held during pending LRO on Update, but TryLock succeeded")
+			routerLocks.Unlock(routerKey)
+		}
+
+		close(continueOp)
+		wg.Wait()
+
+		if updateErr != nil {
+			t.Fatalf("adapter.Update failed: %v", updateErr)
+		}
+
+		if !routerLocks.TryLock(routerKey) {
+			t.Errorf("expected router lock to be released after LRO completed, but TryLock failed")
+		} else {
+			routerLocks.Unlock(routerKey)
+		}
+		fakeServer.onOperation = nil
+	})
+
+	t.Run("Create holds lock during pending LRO", func(t *testing.T) {
+		fakeServer.routers[routerKey] = &computepb.Router{
+			Name: proto.String("lro-router"),
+		}
+
+		adapter := newTestAdapter(t, client, "test-project", "us-central1", "lro-router", "nat-create", &krm.ComputeRouterNATSpec{
+			MinPortsPerVm: direct.LazyPtr(int64(64)),
+		})
+		createOp, _, _ := newTestOperations(t, "nat-create")
+
+		inOp := make(chan struct{})
+		continueOp := make(chan struct{})
+
+		fakeServer.onOperation = func(opPath string) {
+			select {
+			case <-inOp:
+			default:
+				close(inOp)
+				<-continueOp
+			}
+		}
+
+		var createErr error
+		var wg sync.WaitGroup
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			createErr = adapter.Create(ctx, createOp)
+		}()
+
+		<-inOp
+
+		if routerLocks.TryLock(routerKey) {
+			t.Errorf("expected router lock to remain held during pending LRO on Create, but TryLock succeeded")
+			routerLocks.Unlock(routerKey)
+		}
+
+		close(continueOp)
+		wg.Wait()
+
+		if createErr != nil {
+			t.Fatalf("adapter.Create failed: %v", createErr)
+		}
+
+		if !routerLocks.TryLock(routerKey) {
+			t.Errorf("expected router lock to be released after LRO completed, but TryLock failed")
+		} else {
+			routerLocks.Unlock(routerKey)
+		}
+		fakeServer.onOperation = nil
+	})
 }
 
 func TestRouterNAT_ReconciliationIdempotency(t *testing.T) {
@@ -1049,21 +1274,69 @@ func TestRouterNAT_ReconciliationIdempotency(t *testing.T) {
 
 	routerKey := "projects/test-project/regions/us-central1/routers/idempotent-router"
 
-	t.Run("Create when NAT already exists", func(t *testing.T) {
+	t.Run("Create when NAT already exists preserves config and issues zero PATCH", func(t *testing.T) {
 		fakeServer.routers[routerKey] = &computepb.Router{
 			Name: proto.String("idempotent-router"),
 			Nats: []*computepb.RouterNat{
-				{Name: proto.String("nat-1"), MinPortsPerVm: proto.Int32(128)},
+				{
+					Name:                          proto.String("nat-1"),
+					MinPortsPerVm:                 proto.Int32(64),
+					TcpEstablishedIdleTimeoutSec:  proto.Int32(3600),
+					NatIpAllocateOption:           proto.String("AUTO_ONLY"),
+					SourceSubnetworkIpRangesToNat: proto.String("ALL_SUBNETWORKS_ALL_IP_RANGES"),
+				},
 			},
 		}
 
-		adapter := newTestAdapter(t, client, "test-project", "us-central1", "idempotent-router", "nat-1", &krm.ComputeRouterNATSpec{
-			MinPortsPerVm: direct.LazyPtr(int64(128)),
-		})
-		createOp, _, _ := newTestOperations(t, "nat-1")
+		initialPatches := fakeServer.patchCount
 
-		if err := adapter.Create(ctx, createOp); err != nil {
-			t.Fatalf("Create when already existing failed: %v", err)
+		// Adapter has unspecified TcpEstablishedIdleTimeoutSec (creation default would be 1200)
+		adapter := newTestAdapter(t, client, "test-project", "us-central1", "idempotent-router", "nat-1", &krm.ComputeRouterNATSpec{
+			MinPortsPerVm:                 direct.LazyPtr(int64(64)),
+			NatIpAllocateOption:           direct.LazyPtr("AUTO_ONLY"),
+			SourceSubnetworkIpRangesToNat: "ALL_SUBNETWORKS_ALL_IP_RANGES",
+		})
+		createOp, updateOp, _ := newTestOperations(t, "nat-1")
+
+		// 1. Create() must return error because target NAT already exists
+		err := adapter.Create(ctx, createOp)
+		if err == nil {
+			t.Fatal("expected Create() to return error when NAT already exists, got nil")
+		}
+		if !strings.Contains(err.Error(), "already exists") {
+			t.Errorf("expected error to mention 'already exists', got: %v", err)
+		}
+
+		// 2. Assert ZERO PATCH requests were issued by Create()
+		if fakeServer.patchCount != initialPatches {
+			t.Errorf("expected 0 PATCH requests on failed Create, got %d", fakeServer.patchCount-initialPatches)
+		}
+
+		// 3. Assert existing configuration is preserved (3600 was NOT reset to creation default 1200)
+		existingNAT := fakeServer.routers[routerKey].Nats[0]
+		if existingNAT.GetTcpEstablishedIdleTimeoutSec() != 3600 {
+			t.Errorf("expected TcpEstablishedIdleTimeoutSec=3600 to be preserved, got %d", existingNAT.GetTcpEstablishedIdleTimeoutSec())
+		}
+
+		// 4. Subsequent reconciliation: Find() caches existing NAT, and Update() succeeds without diff
+		found, err := adapter.Find(ctx)
+		if err != nil || !found {
+			t.Fatalf("subsequent Find() failed: found=%v, err=%v", found, err)
+		}
+
+		if err := adapter.Update(ctx, updateOp); err != nil {
+			t.Fatalf("subsequent Update() failed: %v", err)
+		}
+
+		// 5. Assert ZERO PATCH requests were issued during subsequent no-diff reconciliation
+		if fakeServer.patchCount != initialPatches {
+			t.Errorf("expected 0 PATCH requests on subsequent no-diff reconciliation, got %d", fakeServer.patchCount-initialPatches)
+		}
+
+		// 6. Assert configuration remains preserved
+		finalNAT := fakeServer.routers[routerKey].Nats[0]
+		if finalNAT.GetTcpEstablishedIdleTimeoutSec() != 3600 {
+			t.Errorf("expected TcpEstablishedIdleTimeoutSec=3600 to remain preserved after reconciliation, got %d", finalNAT.GetTcpEstablishedIdleTimeoutSec())
 		}
 	})
 
