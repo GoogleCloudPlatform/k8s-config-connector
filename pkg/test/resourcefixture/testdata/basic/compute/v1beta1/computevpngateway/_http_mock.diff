@@ -1,0 +1,40 @@
+72c72
+< GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/vpnGateways/${vpnGatewayID}?alt=json
+---
+> GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/vpnGateways/${vpnGatewayID}
+73a74
+> X-Goog-Api-Version: 2026-11-01
+101c102
+< POST https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/vpnGateways?alt=json
+---
+> POST https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/vpnGateways
+102a104
+> X-Goog-Api-Version: 2026-11-01
+107c109
+<   "region": "projects/${projectId}/global/regions/us-central1",
+---
+>   "region": "us-central1",
+139c141,143
+< GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/operations/${operationID}?alt=json&prettyPrint=false
+---
+> GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/operations/${operationID}
+> Content-Type: application/json
+> X-Goog-Api-Version: 2026-11-01
+170c174
+< GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/vpnGateways/${vpnGatewayID}?alt=json
+---
+> GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/vpnGateways/${vpnGatewayID}
+171a176
+> X-Goog-Api-Version: 2026-11-01
+209c214
+< DELETE https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/vpnGateways/${vpnGatewayID}?alt=json
+---
+> DELETE https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/vpnGateways/${vpnGatewayID}
+210a216
+> X-Goog-Api-Version: 2026-11-01
+240c246,248
+< GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/operations/${operationID}?alt=json&prettyPrint=false
+---
+> GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/operations/${operationID}
+> Content-Type: application/json
+> X-Goog-Api-Version: 2026-11-01

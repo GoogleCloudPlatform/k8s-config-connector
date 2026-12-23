@@ -32,6 +32,7 @@
 // proto.service: google.cloud.compute.v1.Firewalls
 // proto.service: google.cloud.compute.v1.Projects
 // proto.service: google.cloud.compute.v1.CrossSiteNetworks
+// proto.service: google.cloud.compute.v1.VpnGateways
 
 package compute
 
@@ -516,6 +517,18 @@ func (m *gcpClient) newExternalVpnGatewaysClient(ctx context.Context) (*compute.
 	client, err := compute.NewExternalVpnGatewaysRESTClient(ctx, opts...)
 	if err != nil {
 		return nil, fmt.Errorf("building ComputeExternalVpnGateways client: %w", err)
+	}
+	return client, err
+}
+
+func (m *gcpClient) newVpnGatewaysClient(ctx context.Context) (*compute.VpnGatewaysClient, error) {
+	opts, err := m.config.RESTClientOptions()
+	if err != nil {
+		return nil, err
+	}
+	client, err := compute.NewVpnGatewaysRESTClient(ctx, opts...)
+	if err != nil {
+		return nil, fmt.Errorf("building ComputeVpnGateways client: %w", err)
 	}
 	return client, err
 }
