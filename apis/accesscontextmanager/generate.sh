@@ -51,6 +51,11 @@ ${CONTROLLERBUILDER} generate-types \
     --resource AccessContextManagerAccessPolicy:AccessPolicy \
     --resource AccessContextManagerAccessLevel:AccessLevel
 
+${CONTROLLERBUILDER} generate-identity \
+    --service google.identity.accesscontextmanager.v1 \
+    --api-version "accesscontextmanager.cnrm.cloud.google.com/v1beta1" \
+    --resource AccessContextManagerAccessPolicy:AccessPolicy
+
 ${CONTROLLERBUILDER} generate-mapper \
     --service google.identity.accesscontextmanager.v1 \
     --api-version "accesscontextmanager.cnrm.cloud.google.com/v1beta1" \

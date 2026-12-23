@@ -24,14 +24,39 @@ import (
 )
 
 func init() {
-	fuzztesting.RegisterKRMFuzzer(fuzzAccessContextManagerAccessPolicy())
+	fuzztesting.RegisterKRMFuzzer(accessContextManagerAccessPolicyFuzzer())
 }
 
-func fuzzAccessContextManagerAccessPolicy() fuzztesting.KRMFuzzer {
+func accessContextManagerAccessPolicyFuzzer() fuzztesting.KRMFuzzer {
 	f := fuzztesting.NewKRMTypedFuzzer(&pb.AccessPolicy{},
 		AccessContextManagerAccessPolicySpec_FromProto, AccessContextManagerAccessPolicySpec_ToProto,
 		AccessContextManagerAccessPolicyObservedState_FromProto, AccessContextManagerAccessPolicyObservedState_ToProto,
 	)
+
+	// +----------------------------------+-----------------------+---------------------------------------------+
+	// | KRM Spec Field                   | Proto Field           | Fuzzer/Mapping Status                       |
+	// +----------------------------------+-----------------------+---------------------------------------------+
+	// | resourceID                       | N/A                   | KRM acquisition ID (maps to proto .name)    |
+	// | title                            | title                 | SpecField (".title")                        |
+	// +----------------------------------+-----------------------+---------------------------------------------+
+	// | KRM Status Field                 | Proto Field           | Fuzzer/Mapping Status                       |
+	// +----------------------------------+-----------------------+---------------------------------------------+
+	// | conditions                       | N/A                   | KRM status condition list                   |
+	// | createTime                       | create_time           | Output-only timestamp (Unimplemented)       |
+	// | name                             | name                  | Identity (URL)                              |
+	// | observedGeneration               | N/A                   | KRM status observed generation              |
+	// | updateTime                       | update_time           | Output-only timestamp (Unimplemented)       |
+	// +----------------------------------+-----------------------+---------------------------------------------+
+	// | Proto Field                      | KRM Field             | Fuzzer/Mapping Status                       |
+	// +----------------------------------+-----------------------+---------------------------------------------+
+	// | name                             | status.name           | Unimplemented_Identity (".name")            |
+	// | parent                           | metadata.annotations  | Unimplemented_Identity (".parent")          |
+	// | title                            | spec.title            | SpecField (".title")                        |
+	// | scopes                           | N/A                   | Unimplemented_NotYetTriaged (".scopes")     |
+	// | create_time                      | status.createTime     | Unimplemented_NotYetTriaged (".create_time")|
+	// | update_time                      | status.updateTime     | Unimplemented_NotYetTriaged (".update_time")|
+	// | etag                             | N/A                   | Unimplemented_Etag ()                       |
+	// +----------------------------------+-----------------------+---------------------------------------------+
 
 	// Spec fields
 	f.SpecField(".title")

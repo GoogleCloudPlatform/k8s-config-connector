@@ -84,14 +84,13 @@ spec:
                 properties:
                   external:
                     description: A reference to an externally managed AccessContextManagerAccessPolicy
-                      resource. As per https://docs.cloud.google.com/asset-inventory/docs/asset-names
-                      Should be in the format "accessPolicies/{{accesspolicyID}}".
+                      resource. Should be in the format "accessPolicies/{{accessPolicyID}}".
                     type: string
                   name:
-                    description: The name of an AccessContextManagerAccessPolicy resource.
+                    description: The name of a AccessContextManagerAccessPolicy resource.
                     type: string
                   namespace:
-                    description: The namespace of an AccessContextManagerAccessPolicy
+                    description: The namespace of a AccessContextManagerAccessPolicy
                       resource.
                     type: string
                 type: object
