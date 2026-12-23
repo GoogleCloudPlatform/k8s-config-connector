@@ -1,0 +1,22 @@
+[
+  {
+    "controller": "dcl",
+    "isNewObject": true,
+    "resource": "NetworkSecurityAuthorizationPolicy/networksecurityauthorizationpolicy-${uniqueId}"
+  },
+  {
+    "controller": "dcl",
+    "isNewObject": true,
+    "resource": "NetworkSecurityClientTLSPolicy/networksecurityclienttlspolicy-${uniqueId}"
+  },
+  {
+    "controller": "dcl",
+    "isNewObject": true,
+    "resource": "NetworkSecurityServerTLSPolicy/networksecurityservertlspolicy-${uniqueId}"
+  },
+  {
+    "controller": "dcl",
+    "isNewObject": true,
+    "resource": "NetworkServicesEndpointPolicy/networkservicesendpointpolicy-${uniqueId}"
+  }
+]
