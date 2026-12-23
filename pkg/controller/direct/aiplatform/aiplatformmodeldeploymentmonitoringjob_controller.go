@@ -142,6 +142,9 @@ func (a *ModelDeploymentMonitoringJobAdapter) Find(ctx context.Context) (bool, e
 	}
 
 	a.actual = modeldeploymentmonitoringjobpb
+	if err := a.id.FromExternal(modeldeploymentmonitoringjobpb.Name); err != nil {
+		return false, fmt.Errorf("parsing ModelDeploymentMonitoringJob name %q: %w", modeldeploymentmonitoringjobpb.Name, err)
+	}
 	return true, nil
 }
 
@@ -264,6 +267,9 @@ func (a *ModelDeploymentMonitoringJobAdapter) Update(ctx context.Context, update
 	status.ObservedState = AIPlatformModelDeploymentMonitoringJobObservedState_FromProto(mapCtx, updated)
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
+	}
+	if err := a.id.FromExternal(updated.Name); err != nil {
+		return fmt.Errorf("parsing ModelDeploymentMonitoringJob name %q: %w", updated.Name, err)
 	}
 	status.ExternalRef = direct.LazyPtr(a.id.String())
 	return updateOp.UpdateStatus(ctx, status, nil)
