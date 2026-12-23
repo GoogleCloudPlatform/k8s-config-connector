@@ -144,7 +144,6 @@ func (a *SecretVersionAdapter) readSecretValue(ctx context.Context) ([]byte, err
 func (a *SecretVersionAdapter) Create(ctx context.Context, createOp *directbase.CreateOperation) error {
 	log := klog.FromContext(ctx)
 	log.V(2).Info("creating SecretVersion", "name", a.id)
-	mapCtx := &direct.MapContext{}
 
 	data, err := a.readSecretValue(ctx)
 	if err != nil {
@@ -167,7 +166,7 @@ func (a *SecretVersionAdapter) Create(ctx context.Context, createOp *directbase.
 
 	// The default status for newly created resource is "enabled".
 	// This saves the waiting time for the next reconciliation.
-	if !*a.desired.Spec.Enabled {
+	if a.desired.Spec.Enabled != nil && !*a.desired.Spec.Enabled {
 		log.V(2).Info("disabling the secret version", "name", a.id)
 		req := &pb.DisableSecretVersionRequest{
 			Name: created.Name,
@@ -178,16 +177,7 @@ func (a *SecretVersionAdapter) Create(ctx context.Context, createOp *directbase.
 			return fmt.Errorf("disable SecretVersion %s: %w", a.id, err)
 		}
 	}
-	status := &krm.SecretManagerSecretVersionStatus{}
-	status.ObservedState = SecretManagerSecretVersionObservedState_FromProto(mapCtx, created)
-	if mapCtx.Err() != nil {
-		return mapCtx.Err()
-	}
-	if err := updateLegacyFields(status); err != nil {
-		return nil
-	}
-	status.ExternalRef = direct.LazyPtr(a.id.Parent().String() + "/versions/" + *status.Version)
-	return createOp.UpdateStatus(ctx, status, nil)
+	return a.updateStatus(ctx, createOp, created)
 }
 
 func (a *SecretVersionAdapter) Update(ctx context.Context, updateOp *directbase.UpdateOperation) error {
@@ -201,7 +191,7 @@ func (a *SecretVersionAdapter) Update(ctx context.Context, updateOp *directbase.
 
 	switch a.actual.State {
 	case pb.SecretVersion_ENABLED:
-		if !*a.desired.Spec.Enabled {
+		if a.desired.Spec.Enabled != nil && !*a.desired.Spec.Enabled {
 			report.AddField("enabled", true, false)
 			structuredreporting.ReportDiff(ctx, report)
 
@@ -215,10 +205,10 @@ func (a *SecretVersionAdapter) Update(ctx context.Context, updateOp *directbase.
 				return fmt.Errorf("disable SecretVersion %s: %w", a.id, err)
 			}
 		} else {
-			log.V(2).Info("already disabled", "name", a.id)
+			log.V(2).Info("already enabled", "name", a.id)
 		}
 	case pb.SecretVersion_DISABLED:
-		if *a.desired.Spec.Enabled {
+		if a.desired.Spec.Enabled != nil && *a.desired.Spec.Enabled {
 			report.AddField("enabled", false, true)
 			structuredreporting.ReportDiff(ctx, report)
 
@@ -232,7 +222,7 @@ func (a *SecretVersionAdapter) Update(ctx context.Context, updateOp *directbase.
 				return fmt.Errorf("enable SecretVersion %s: %w", a.id, err)
 			}
 		} else {
-			log.V(2).Info("already enabled", "name", a.id)
+			log.V(2).Info("already disabled", "name", a.id)
 		}
 
 	case pb.SecretVersion_DESTROYED:
@@ -242,16 +232,29 @@ func (a *SecretVersionAdapter) Update(ctx context.Context, updateOp *directbase.
 		return fmt.Errorf("version unspecified %s", a.id)
 	}
 
+	if updated == nil {
+		updated = a.actual
+	}
+
+	return a.updateStatus(ctx, updateOp, updated)
+}
+
+func (a *SecretVersionAdapter) updateStatus(ctx context.Context, op directbase.Operation, latest *pb.SecretVersion) error {
 	mapCtx := &direct.MapContext{}
 	status := &krm.SecretManagerSecretVersionStatus{}
-	status.ObservedState = SecretManagerSecretVersionObservedState_FromProto(mapCtx, updated)
+	status.ObservedState = SecretManagerSecretVersionObservedState_FromProto(mapCtx, latest)
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
 	if err := updateLegacyFields(status); err != nil {
-		return nil
+		return fmt.Errorf("updating legacy fields: %w", err)
 	}
-	return updateOp.UpdateStatus(ctx, status, nil)
+	if status.Version != nil && *status.Version != "" {
+		status.ExternalRef = direct.LazyPtr(a.id.Parent().String() + "/versions/" + *status.Version)
+	} else {
+		status.ExternalRef = direct.LazyPtr(a.id.String())
+	}
+	return op.UpdateStatus(ctx, status, nil)
 }
 
 func (a *SecretVersionAdapter) Export(ctx context.Context) (*unstructured.Unstructured, error) {
@@ -313,6 +316,9 @@ func updateLegacyFields(status *krm.SecretManagerSecretVersionStatus) error {
 	status.DestroyTime = status.ObservedState.DestroyTime
 	status.Name = status.ObservedState.Name
 
+	if status.ObservedState.Name == nil {
+		return fmt.Errorf("observedState.name is nil")
+	}
 	id, err := krm.ParseSecretVersionExternal(*status.ObservedState.Name)
 	if err != nil {
 		return err

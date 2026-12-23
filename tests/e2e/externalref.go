@@ -98,7 +98,6 @@ var knownMissingExternalRefKinds = map[string]bool{
 	"ComputeTargetTCPProxy":             true,
 	"KMSImportJob":                      true,
 	"OrgPolicyCustomConstraint":         true,
-	"SecretManagerSecretVersion":        true,
 	"SecureSourceManagerRepository":     true,
 	"SpannerBackupSchedule":             true,
 	"SpannerInstance":                   true,
