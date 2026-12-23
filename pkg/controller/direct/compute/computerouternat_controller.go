@@ -168,37 +168,33 @@ func (a *RouterNATAdapter) Create(ctx context.Context, createOp *directbase.Crea
 	log := klog.FromContext(ctx)
 	log.V(2).Info("creating ComputeRouterNAT", "name", a.id)
 
-	if a.router == nil {
-		req := &computepb.GetRouterRequest{
-			Project: a.id.Project,
-			Region:  a.id.Region,
-			Router:  a.id.Router,
+	lockKey := a.id.ParentString()
+	routerLocks.Lock(lockKey)
+	defer routerLocks.Unlock(lockKey)
+
+	latestRouter, err := a.getRouter(ctx)
+	if err != nil {
+		return err
+	}
+	a.router = latestRouter
+
+	for _, nat := range latestRouter.Nats {
+		if nat.GetName() == a.id.ComputeRouterNAT {
+			return fmt.Errorf("cannot create ComputeRouterNAT %q: NAT already exists on router %q", a.id.ComputeRouterNAT, a.id.Router)
 		}
-		router, err := a.gcpClient.Get(ctx, req)
-		if err != nil {
-			return fmt.Errorf("getting ComputeRouter %q: %w", a.id.Router, err)
-		}
-		a.router = router
 	}
 
 	a.desired.Name = proto.String(a.id.ComputeRouterNAT)
 	ApplyRouterNATCreationDefaults(a.desired)
 
-	// Check if already exists in a.router.Nats
-	exists := false
-	for _, nat := range a.router.Nats {
-		if nat.GetName() == a.id.ComputeRouterNAT {
-			exists = true
-			break
-		}
+	var newNats []*computepb.RouterNat
+	for _, nat := range latestRouter.Nats {
+		newNats = append(newNats, nat)
 	}
-
-	if !exists {
-		a.router.Nats = append(a.router.Nats, a.desired)
-	}
+	newNats = append(newNats, a.desired)
 
 	patchRouter := &computepb.Router{
-		Nats: a.router.Nats,
+		Nats: newNats,
 	}
 
 	req := &computepb.PatchRouterRequest{
@@ -219,14 +215,14 @@ func (a *RouterNATAdapter) Create(ctx context.Context, createOp *directbase.Crea
 	log.Info("successfully created compute ComputeRouterNAT in gcp", "name", a.id)
 
 	// Fetch latest router to get the created NAT
-	latestRouter, err := a.getRouter(ctx)
+	refreshedRouter, err := a.getRouter(ctx)
 	if err != nil {
-		return fmt.Errorf("getting ComputeRouter %s: %w", a.id.Router, err)
+		return err
 	}
-	a.router = latestRouter
+	a.router = refreshedRouter
 
 	var created *computepb.RouterNat
-	for _, nat := range latestRouter.Nats {
+	for _, nat := range refreshedRouter.Nats {
 		if nat.GetName() == a.id.ComputeRouterNAT {
 			created = nat
 			break
@@ -243,7 +239,29 @@ func (a *RouterNATAdapter) Update(ctx context.Context, updateOp *directbase.Upda
 	log := klog.FromContext(ctx)
 	log.V(2).Info("updating ComputeRouterNAT", "name", a.id)
 
-	diffs, _, err := compareComputeRouterNAT(ctx, a.actual, a.desiredKRM)
+	lockKey := a.id.ParentString()
+	routerLocks.Lock(lockKey)
+	defer routerLocks.Unlock(lockKey)
+
+	latestRouter, err := a.getRouter(ctx)
+	if err != nil {
+		return err
+	}
+	a.router = latestRouter
+
+	var actual *computepb.RouterNat
+	for _, nat := range latestRouter.Nats {
+		if nat.GetName() == a.id.ComputeRouterNAT {
+			actual = nat
+			break
+		}
+	}
+	if actual == nil {
+		return fmt.Errorf("ComputeRouterNAT %s not found on router %s", a.id.ComputeRouterNAT, a.id.Router)
+	}
+	a.actual = actual
+
+	diffs, _, err := compareComputeRouterNAT(ctx, actual, a.desiredKRM)
 	if err != nil {
 		return err
 	}
@@ -251,27 +269,14 @@ func (a *RouterNATAdapter) Update(ctx context.Context, updateOp *directbase.Upda
 	var updated *computepb.RouterNat
 	if !diffs.HasDiff() {
 		log.V(2).Info("no field needs update", "name", a.id.String())
-		updated = a.actual
+		updated = actual
 	} else {
 		diffs.Object = updateOp.GetUnstructured()
 		structuredreporting.ReportDiff(ctx, diffs)
 
-		if a.router == nil {
-			req := &computepb.GetRouterRequest{
-				Project: a.id.Project,
-				Region:  a.id.Region,
-				Router:  a.id.Router,
-			}
-			router, err := a.gcpClient.Get(ctx, req)
-			if err != nil {
-				return fmt.Errorf("getting ComputeRouter %q: %w", a.id.Router, err)
-			}
-			a.router = router
-		}
-
 		mapCtx := &direct.MapContext{}
 		desiredKRM := a.desiredKRM.DeepCopy()
-		actualKRM := ComputeRouterNATSpec_FromProto(mapCtx, a.actual)
+		actualKRM := ComputeRouterNATSpec_FromProto(mapCtx, actual)
 		if err := mapCtx.Err(); err != nil {
 			return err
 		}
@@ -284,21 +289,17 @@ func (a *RouterNATAdapter) Update(ctx context.Context, updateOp *directbase.Upda
 		}
 		mergedProto.Name = proto.String(a.id.ComputeRouterNAT)
 
-		// Update our NAT in a.router.Nats
-		found := false
-		for i, nat := range a.router.Nats {
+		var newNats []*computepb.RouterNat
+		for _, nat := range latestRouter.Nats {
 			if nat.GetName() == a.id.ComputeRouterNAT {
-				a.router.Nats[i] = mergedProto
-				found = true
-				break
+				newNats = append(newNats, mergedProto)
+			} else {
+				newNats = append(newNats, nat)
 			}
-		}
-		if !found {
-			a.router.Nats = append(a.router.Nats, mergedProto)
 		}
 
 		patchRouter := &computepb.Router{
-			Nats: a.router.Nats,
+			Nats: newNats,
 		}
 
 		req := &computepb.PatchRouterRequest{
@@ -318,13 +319,13 @@ func (a *RouterNATAdapter) Update(ctx context.Context, updateOp *directbase.Upda
 			return fmt.Errorf("compute ComputeRouterNAT %s waiting for update: %w", a.id.String(), err)
 		}
 
-		latestRouter, err := a.getRouter(ctx)
+		refreshedRouter, err := a.getRouter(ctx)
 		if err != nil {
-			return fmt.Errorf("getting ComputeRouter %s: %w", a.id.Router, err)
+			return err
 		}
-		a.router = latestRouter
+		a.router = refreshedRouter
 
-		for _, nat := range latestRouter.Nats {
+		for _, nat := range refreshedRouter.Nats {
 			if nat.GetName() == a.id.ComputeRouterNAT {
 				updated = nat
 				break
@@ -375,25 +376,23 @@ func (a *RouterNATAdapter) Delete(ctx context.Context, deleteOp *directbase.Dele
 	log := klog.FromContext(ctx)
 	log.V(2).Info("deleting ComputeRouterNAT", "name", a.id)
 
-	req := &computepb.GetRouterRequest{
-		Project: a.id.Project,
-		Region:  a.id.Region,
-		Router:  a.id.Router,
-	}
-	router, err := a.gcpClient.Get(ctx, req)
+	lockKey := a.id.ParentString()
+	routerLocks.Lock(lockKey)
+	defer routerLocks.Unlock(lockKey)
+
+	latestRouter, err := a.getRouter(ctx)
 	if err != nil {
 		if direct.IsNotFound(err) {
 			log.Info("parent ComputeRouter not found, assuming NAT is deleted", "router", a.id.Router)
 			return true, nil
 		}
-		return false, fmt.Errorf("getting ComputeRouter %q: %w", a.id.Router, err)
+		return false, err
 	}
-
-	a.router = router
+	a.router = latestRouter
 
 	var newNats []*computepb.RouterNat
 	found := false
-	for _, nat := range a.router.Nats {
+	for _, nat := range latestRouter.Nats {
 		if nat.GetName() == a.id.ComputeRouterNAT {
 			found = true
 			continue
@@ -408,12 +407,12 @@ func (a *RouterNATAdapter) Delete(ctx context.Context, deleteOp *directbase.Dele
 	}
 
 	if len(newNats) == 0 {
-		a.router.Nats = []*computepb.RouterNat{}
+		latestRouter.Nats = []*computepb.RouterNat{}
 		updateReq := &computepb.UpdateRouterRequest{
 			Project:        a.id.Project,
 			Region:         a.id.Region,
 			Router:         a.id.Router,
-			RouterResource: a.router,
+			RouterResource: latestRouter,
 		}
 		op, err := a.gcpClient.Update(ctx, updateReq)
 		if err != nil {
