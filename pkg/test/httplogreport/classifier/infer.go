@@ -369,6 +369,9 @@ func matchesPrimaryResourceDirectly(e *logparser.Entry, primary *fixture.KRMReso
 	if primary.Kind == "KMSSecretCiphertext" && strings.HasSuffix(uPath, ":encrypt") {
 		return true
 	}
+	if primary.Kind == "ContainerNodePool" && isGKEClusterPUTTargetingPrimaryNodePool(e, primary, deps) {
+		return true
+	}
 	if urlTargetsKindCollection(uPath, primary.Kind, primary.Group) {
 		sharedCol := false
 		primCol := kindToCollectionName(primary.Kind, primary.Group)
@@ -723,4 +726,131 @@ func getPlaceholdersForKind(kind string, group string) []string {
 		}
 	}
 	return out
+}
+
+func isGKEClusterPUTTargetingPrimaryNodePool(e *logparser.Entry, primary *fixture.KRMResource, deps []*fixture.KRMResource) bool {
+	if primary == nil || primary.Kind != "ContainerNodePool" || e.Request.Method != "PUT" {
+		return false
+	}
+	uPath := e.CleanURLPath()
+	reqCluster := extractClusterFromURL(uPath)
+	if reqCluster == "" {
+		return false
+	}
+	if unescaped, err := url.PathUnescape(reqCluster); err == nil {
+		reqCluster = unescaped
+	}
+
+	reqBody, ok := e.Request.ParseJSONBody()
+	if !ok || reqBody == nil {
+		return false
+	}
+	updateObj, ok := reqBody["update"].(map[string]any)
+	if !ok || updateObj == nil {
+		return false
+	}
+	desiredNodePoolID, _ := updateObj["desiredNodePoolId"].(string)
+	if desiredNodePoolID == "" {
+		desiredNodePoolID, _ = updateObj["desired_node_pool_id"].(string)
+	}
+	if desiredNodePoolID == "" {
+		return false
+	}
+
+	effectivePoolID := primary.Name
+	if primary.ResourceID != "" {
+		effectivePoolID = primary.ResourceID
+	}
+	if desiredNodePoolID != effectivePoolID {
+		return false
+	}
+
+	reqBodyName, _ := reqBody["name"].(string)
+	knownClusters := getKnownClusterIdentities(primary, deps)
+	return matchesKnownCluster(reqCluster, reqBodyName, knownClusters)
+}
+
+func extractClusterFromURL(uPath string) string {
+	uPath = strings.Split(uPath, "?")[0]
+	if colonIdx := strings.Index(uPath, ":"); colonIdx != -1 {
+		uPath = uPath[:colonIdx]
+	}
+	segments := strings.Split(strings.Trim(uPath, "/"), "/")
+	for i, seg := range segments {
+		if seg == "clusters" && i+1 < len(segments) {
+			if i+1 == len(segments)-1 {
+				return segments[i+1]
+			}
+		}
+	}
+	return ""
+}
+
+func getKnownClusterIdentities(primary *fixture.KRMResource, deps []*fixture.KRMResource) []string {
+	var known []string
+	if primary != nil && primary.Obj != nil {
+		if clusterRef, ok, _ := unstructured.NestedMap(primary.Obj.Object, "spec", "clusterRef"); ok && clusterRef != nil {
+			if name, ok := clusterRef["name"].(string); ok && name != "" {
+				known = append(known, name)
+			}
+			if ext, ok := clusterRef["external"].(string); ok && ext != "" {
+				known = append(known, ext)
+			}
+		}
+	}
+	for _, dep := range deps {
+		if dep != nil && dep.Kind == "ContainerCluster" {
+			if dep.Name != "" {
+				known = append(known, dep.Name)
+			}
+			if dep.ResourceID != "" && dep.ResourceID != dep.Name {
+				known = append(known, dep.ResourceID)
+			}
+			if dep.ExternalRef != "" {
+				known = append(known, dep.ExternalRef)
+			}
+		}
+	}
+	return known
+}
+
+func matchesKnownCluster(reqCluster string, reqBodyName string, known []string) bool {
+	if len(known) == 0 {
+		return true
+	}
+	for _, k := range known {
+		if k == "" {
+			continue
+		}
+		if k == reqCluster {
+			return true
+		}
+		if kCluster := extractClusterFromPath(k); kCluster != "" && kCluster == reqCluster {
+			return true
+		}
+		if reqBodyName != "" {
+			if reqBodyName == k {
+				return true
+			}
+			if reqBodyCluster := extractClusterFromPath(reqBodyName); reqBodyCluster != "" && (reqBodyCluster == k || reqBodyCluster == extractClusterFromPath(k)) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func extractClusterFromPath(p string) string {
+	p = strings.Split(p, "?")[0]
+	if colonIdx := strings.Index(p, ":"); colonIdx != -1 {
+		p = p[:colonIdx]
+	}
+	if strings.Contains(p, "/clusters/") {
+		sub := p[strings.LastIndex(p, "/clusters/")+len("/clusters/"):]
+		return strings.Split(sub, "/")[0]
+	}
+	if !strings.Contains(p, "/") {
+		return p
+	}
+	return p[strings.LastIndex(p, "/")+1:]
 }

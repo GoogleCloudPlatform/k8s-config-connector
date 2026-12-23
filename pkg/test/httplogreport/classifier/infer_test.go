@@ -552,6 +552,243 @@ Content-Type: application/json
 				"MemorystoreTokenAuthUser",
 			},
 		},
+		{
+			name: "GKE Cluster PUT targeting primary NodePool is recognized as primary",
+			fix: &fixture.Data{
+				PrimaryCreate: &fixture.KRMResource{
+					Kind:  "ContainerNodePool",
+					Group: "container.cnrm.cloud.google.com",
+					Name:  "pool-a",
+					Obj: &unstructured.Unstructured{
+						Object: map[string]any{
+							"apiVersion": "container.cnrm.cloud.google.com/v1beta1",
+							"kind":       "ContainerNodePool",
+							"metadata":   map[string]any{"name": "pool-a"},
+							"spec": map[string]any{
+								"clusterRef": map[string]any{
+									"name": "cluster-1",
+								},
+							},
+						},
+					},
+				},
+				Dependencies: []*fixture.KRMResource{
+					{
+						Kind:  "ContainerCluster",
+						Group: "container.cnrm.cloud.google.com",
+						Name:  "cluster-1",
+					},
+				},
+			},
+			rawLog: `PUT https://container.googleapis.com/v1/projects/P/locations/L/clusters/cluster-1
+Content-Type: application/json
+
+{"name":"projects/P/locations/L/clusters/cluster-1","update":{"desiredNodePoolId":"pool-a","desiredNodePoolAutoscaling":{"enabled":true,"maxNodeCount":5}}}
+
+200 OK
+
+{}
+`,
+			wantPhases: []string{
+				logparser.PhaseCreate,
+			},
+			wantRoles: []string{
+				RolePrimary,
+			},
+			wantKinds: []string{
+				"ContainerNodePool",
+			},
+		},
+		{
+			name: "GKE Cluster PUT without desiredNodePoolId stays dependency",
+			fix: &fixture.Data{
+				PrimaryCreate: &fixture.KRMResource{
+					Kind:  "ContainerNodePool",
+					Group: "container.cnrm.cloud.google.com",
+					Name:  "pool-a",
+					Obj: &unstructured.Unstructured{
+						Object: map[string]any{
+							"apiVersion": "container.cnrm.cloud.google.com/v1beta1",
+							"kind":       "ContainerNodePool",
+							"metadata":   map[string]any{"name": "pool-a"},
+							"spec": map[string]any{
+								"clusterRef": map[string]any{
+									"name": "cluster-1",
+								},
+							},
+						},
+					},
+				},
+				Dependencies: []*fixture.KRMResource{
+					{
+						Kind:  "ContainerCluster",
+						Group: "container.cnrm.cloud.google.com",
+						Name:  "cluster-1",
+					},
+				},
+			},
+			rawLog: `PUT https://container.googleapis.com/v1/projects/P/locations/L/clusters/cluster-1
+Content-Type: application/json
+
+{"name":"projects/P/locations/L/clusters/cluster-1","update":{"desiredMonitoringService":"monitoring.googleapis.com/kubernetes"}}
+
+200 OK
+
+{}
+`,
+			wantPhases: []string{
+				logparser.PhaseCreate,
+			},
+			wantRoles: []string{
+				RoleDependency,
+			},
+			wantKinds: []string{
+				"ContainerCluster",
+			},
+		},
+		{
+			name: "GKE Cluster PUT targeting different NodePool stays dependency",
+			fix: &fixture.Data{
+				PrimaryCreate: &fixture.KRMResource{
+					Kind:  "ContainerNodePool",
+					Group: "container.cnrm.cloud.google.com",
+					Name:  "pool-a",
+					Obj: &unstructured.Unstructured{
+						Object: map[string]any{
+							"apiVersion": "container.cnrm.cloud.google.com/v1beta1",
+							"kind":       "ContainerNodePool",
+							"metadata":   map[string]any{"name": "pool-a"},
+							"spec": map[string]any{
+								"clusterRef": map[string]any{
+									"name": "cluster-1",
+								},
+							},
+						},
+					},
+				},
+				Dependencies: []*fixture.KRMResource{
+					{
+						Kind:  "ContainerCluster",
+						Group: "container.cnrm.cloud.google.com",
+						Name:  "cluster-1",
+					},
+				},
+			},
+			rawLog: `PUT https://container.googleapis.com/v1/projects/P/locations/L/clusters/cluster-1
+Content-Type: application/json
+
+{"name":"projects/P/locations/L/clusters/cluster-1","update":{"desiredNodePoolId":"other-pool","desiredNodePoolAutoscaling":{"enabled":true,"maxNodeCount":5}}}
+
+200 OK
+
+{}
+`,
+			wantPhases: []string{
+				logparser.PhaseCreate,
+			},
+			wantRoles: []string{
+				RoleDependency,
+			},
+			wantKinds: []string{
+				"ContainerCluster",
+			},
+		},
+		{
+			name: "GKE Cluster PUT targeting primary NodePool with custom resourceID is recognized as primary",
+			fix: &fixture.Data{
+				PrimaryCreate: &fixture.KRMResource{
+					Kind:       "ContainerNodePool",
+					Group:      "container.cnrm.cloud.google.com",
+					Name:       "pool-k8s-name",
+					ResourceID: "pool-custom-id",
+					Obj: &unstructured.Unstructured{
+						Object: map[string]any{
+							"apiVersion": "container.cnrm.cloud.google.com/v1beta1",
+							"kind":       "ContainerNodePool",
+							"metadata":   map[string]any{"name": "pool-k8s-name"},
+							"spec": map[string]any{
+								"resourceID": "pool-custom-id",
+								"clusterRef": map[string]any{
+									"name": "cluster-1",
+								},
+							},
+						},
+					},
+				},
+				Dependencies: []*fixture.KRMResource{
+					{
+						Kind:  "ContainerCluster",
+						Group: "container.cnrm.cloud.google.com",
+						Name:  "cluster-1",
+					},
+				},
+			},
+			rawLog: `PUT https://container.googleapis.com/v1/projects/P/locations/L/clusters/cluster-1
+Content-Type: application/json
+
+{"name":"projects/P/locations/L/clusters/cluster-1","update":{"desiredNodePoolId":"pool-custom-id","desiredNodePoolAutoscaling":{"enabled":true,"maxNodeCount":5}}}
+
+200 OK
+
+{}
+`,
+			wantPhases: []string{
+				logparser.PhaseCreate,
+			},
+			wantRoles: []string{
+				RolePrimary,
+			},
+			wantKinds: []string{
+				"ContainerNodePool",
+			},
+		},
+		{
+			name: "GKE Cluster PUT with mismatched parent cluster stays dependency",
+			fix: &fixture.Data{
+				PrimaryCreate: &fixture.KRMResource{
+					Kind:  "ContainerNodePool",
+					Group: "container.cnrm.cloud.google.com",
+					Name:  "pool-a",
+					Obj: &unstructured.Unstructured{
+						Object: map[string]any{
+							"apiVersion": "container.cnrm.cloud.google.com/v1beta1",
+							"kind":       "ContainerNodePool",
+							"metadata":   map[string]any{"name": "pool-a"},
+							"spec": map[string]any{
+								"clusterRef": map[string]any{
+									"name": "cluster-1",
+								},
+							},
+						},
+					},
+				},
+				Dependencies: []*fixture.KRMResource{
+					{
+						Kind:  "ContainerCluster",
+						Group: "container.cnrm.cloud.google.com",
+						Name:  "cluster-1",
+					},
+				},
+			},
+			rawLog: `PUT https://container.googleapis.com/v1/projects/P/locations/L/clusters/cluster-2
+Content-Type: application/json
+
+{"name":"projects/P/locations/L/clusters/cluster-2","update":{"desiredNodePoolId":"pool-a","desiredNodePoolAutoscaling":{"enabled":true,"maxNodeCount":5}}}
+
+200 OK
+
+{}
+`,
+			wantPhases: []string{
+				logparser.PhaseCreate,
+			},
+			wantRoles: []string{
+				RoleDependency,
+			},
+			wantKinds: []string{
+				"ContainerCluster",
+			},
+		},
 	}
 
 	for _, tc := range tests {
