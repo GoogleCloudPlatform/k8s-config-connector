@@ -39,19 +39,19 @@ X-Xss-Protection: 0
     "yarnConfig": {
       "gracefulDecommissionTimeout": "3600s",
       "scaleDownFactor": 1,
-      "scaleDownMinWorkerFraction": 1,
-      "scaleUpFactor": 0.05,
-      "scaleUpMinWorkerFraction": 0.5
+      "scaleUpFactor": 0.05
     }
   },
   "id": "000000000000000000000",
   "name": "projects/${projectId}/regions/us-central1/autoscalingPolicies/test-${uniqueId}",
   "secondaryWorkerConfig": {
-    "maxInstances": 50
+    "maxInstances": 50,
+    "weight": 1
   },
   "workerConfig": {
     "maxInstances": 10,
-    "minInstances": 10
+    "minInstances": 10,
+    "weight": 1
   }
 }
 
@@ -78,19 +78,19 @@ X-Xss-Protection: 0
     "yarnConfig": {
       "gracefulDecommissionTimeout": "3600s",
       "scaleDownFactor": 1,
-      "scaleDownMinWorkerFraction": 1,
-      "scaleUpFactor": 0.05,
-      "scaleUpMinWorkerFraction": 0.5
+      "scaleUpFactor": 0.05
     }
   },
   "id": "000000000000000000000",
   "name": "projects/${projectId}/regions/us-central1/autoscalingPolicies/test-${uniqueId}",
   "secondaryWorkerConfig": {
-    "maxInstances": 50
+    "maxInstances": 50,
+    "weight": 1
   },
   "workerConfig": {
     "maxInstances": 10,
-    "minInstances": 10
+    "minInstances": 10,
+    "weight": 1
   }
 }
 
@@ -119,19 +119,19 @@ X-Xss-Protection: 0
         "yarnConfig": {
           "gracefulDecommissionTimeout": "3600s",
           "scaleDownFactor": 1,
-          "scaleDownMinWorkerFraction": 1,
-          "scaleUpFactor": 0.05,
-          "scaleUpMinWorkerFraction": 0.5
+          "scaleUpFactor": 0.05
         }
       },
       "id": "test-${uniqueId}",
       "name": "projects/${projectId}/regions/us-central1/autoscalingPolicies/test-${uniqueId}",
       "secondaryWorkerConfig": {
-        "maxInstances": 50
+        "maxInstances": 50,
+        "weight": 1
       },
       "workerConfig": {
         "maxInstances": 10,
-        "minInstances": 10
+        "minInstances": 10,
+        "weight": 1
       }
     }
   ]

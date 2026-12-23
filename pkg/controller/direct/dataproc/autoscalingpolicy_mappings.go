@@ -63,3 +63,29 @@ func SecondaryInstanceGroupAutoscalingPolicyConfig_v1beta1_ToProto(mapCtx *direc
 	out.Weight = int32(direct.ValueOf(in.Weight))
 	return out
 }
+
+func BasicYarnAutoscalingConfig_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.BasicYarnAutoscalingConfig) *krm.BasicYarnAutoscalingConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.BasicYarnAutoscalingConfig{}
+	out.GracefulDecommissionTimeout = direct.StringDuration_FromProto(mapCtx, in.GetGracefulDecommissionTimeout())
+	out.ScaleUpFactor = direct.LazyPtr(in.GetScaleUpFactor())
+	out.ScaleDownFactor = direct.PtrTo(in.GetScaleDownFactor())
+	out.ScaleUpMinWorkerFraction = direct.LazyPtr(in.GetScaleUpMinWorkerFraction())
+	out.ScaleDownMinWorkerFraction = direct.LazyPtr(in.GetScaleDownMinWorkerFraction())
+	return out
+}
+
+func BasicYarnAutoscalingConfig_v1beta1_ToProto(mapCtx *direct.MapContext, in *krm.BasicYarnAutoscalingConfig) *pb.BasicYarnAutoscalingConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.BasicYarnAutoscalingConfig{}
+	out.GracefulDecommissionTimeout = direct.StringDuration_ToProto(mapCtx, in.GracefulDecommissionTimeout)
+	out.ScaleUpFactor = direct.ValueOf(in.ScaleUpFactor)
+	out.ScaleDownFactor = direct.ValueOf(in.ScaleDownFactor)
+	out.ScaleUpMinWorkerFraction = direct.ValueOf(in.ScaleUpMinWorkerFraction)
+	out.ScaleDownMinWorkerFraction = direct.ValueOf(in.ScaleDownMinWorkerFraction)
+	return out
+}

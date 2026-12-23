@@ -128,6 +128,8 @@ func BasicAutoscalingAlgorithm_v1beta1_ToProto(mapCtx *direct.MapContext, in *kr
 	out.CooldownPeriod = direct.StringDuration_ToProto(mapCtx, in.CooldownPeriod)
 	return out
 }
+
+/* found existing non-generated mapping function "BasicYarnAutoscalingConfig_v1beta1_FromProto", skipping
 func BasicYarnAutoscalingConfig_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.BasicYarnAutoscalingConfig) *krmdataprocv1beta1.BasicYarnAutoscalingConfig {
 	if in == nil {
 		return nil
@@ -140,6 +142,9 @@ func BasicYarnAutoscalingConfig_v1beta1_FromProto(mapCtx *direct.MapContext, in 
 	out.ScaleDownMinWorkerFraction = direct.LazyPtr(in.GetScaleDownMinWorkerFraction())
 	return out
 }
+*/
+
+/* found existing non-generated mapping function "BasicYarnAutoscalingConfig_v1beta1_ToProto", skipping
 func BasicYarnAutoscalingConfig_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmdataprocv1beta1.BasicYarnAutoscalingConfig) *pb.BasicYarnAutoscalingConfig {
 	if in == nil {
 		return nil
@@ -152,6 +157,7 @@ func BasicYarnAutoscalingConfig_v1beta1_ToProto(mapCtx *direct.MapContext, in *k
 	out.ScaleDownMinWorkerFraction = direct.ValueOf(in.ScaleDownMinWorkerFraction)
 	return out
 }
+*/
 
 /* found existing non-generated mapping function "Batch_StateHistory_v1alpha1_FromProto", skipping
 func Batch_StateHistory_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Batch_StateHistory) *krmdataprocv1alpha1.Batch_StateHistory {
