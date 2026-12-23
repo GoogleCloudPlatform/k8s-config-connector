@@ -151,34 +151,61 @@ class ScoutTest(unittest.TestCase):
         self.assertEqual(got["FooGadget"]["class"], "types")
         self.assertFalse(got["FooGadget"]["selected"])
 
-    def test_mock_only_skipped(self):
-        # Base: three kinds with types only.
-        for k in ("FooMockOnly", "FooReal", "FooMockWithScript"):
+    def write_crd(self, kind, versions, experimental=False):
+        low = kind.lower()
+        exp_line = '    cnrm.cloud.google.com/experimental: "true"\n' if experimental else ""
+        ver_blocks = "".join(f"  - name: {v}\n    served: true\n" for v in versions)
+        body = (
+            "apiVersion: apiextensions.k8s.io/v1\n"
+            "kind: CustomResourceDefinition\n"
+            "metadata:\n"
+            "  labels:\n"
+            '    cnrm.cloud.google.com/managed-by-kcc: "true"\n'
+            f"{exp_line}"
+            f"  name: {low}s.foo.cnrm.cloud.google.com\n"
+            "spec:\n"
+            "  group: foo.cnrm.cloud.google.com\n"
+            "  names:\n"
+            f"    kind: {kind}\n"
+            "  versions:\n"
+            f"{ver_blocks}"
+        )
+        self.write(f"config/crds/resources/apiextensions.k8s.io_v1_customresourcedefinition_{low}s.foo.cnrm.cloud.google.com.yaml", body)
+
+    def test_experimental_crd_skipped(self):
+        # Base: five kinds with types only.
+        kinds = ("FooExperimental", "FooExpWithScript", "FooBetaMockOnly", "FooBetaMislabelled", "FooAlphaUnlabelled")
+        for k in kinds:
             self.write(f"apis/foo/v1alpha1/{k.lower()}_types.go", f"type {k} struct {{}}\n")
         base = self.commit("base")
 
-        # Add direct controllers for all three:
-        # - FooMockOnly has only _http_mock.log (skipped)
-        # - FooReal has both _http.log and _http_mock.log (selected)
-        # - FooMockWithScript has only _http_mock.log plus a validate.sh script (selected)
-        for k in ("FooMockOnly", "FooReal", "FooMockWithScript"):
+        # Add direct controllers and mock-only fixtures for all five, with different CRD metadata:
+        # - FooExperimental: v1alpha1-only + experimental label, no validate.sh -> skipped ("experimental")
+        # - FooExpWithScript: v1alpha1-only + experimental label + validate.sh -> selected ("new")
+        # - FooBetaMockOnly: v1beta1 with _http_mock.log only (no _http.log) -> selected ("new")
+        # - FooBetaMislabelled: v1beta1 carrying experimental label -> defensively selected ("new")
+        # - FooAlphaUnlabelled: v1alpha1-only without experimental label -> selected ("new")
+        for k in kinds:
             low = k.lower()
             self.write(f"pkg/controller/direct/foo/{low}_controller.go", "package foo\n")
             self.write(f"pkg/test/resourcefixture/testdata/basic/foo/v1alpha1/{low}/{low}-minimal/create.yaml", "x\n")
             self.write(f"pkg/test/resourcefixture/testdata/basic/foo/v1alpha1/{low}/{low}-minimal/_http_mock.log", "m\n")
-        self.write("pkg/test/resourcefixture/testdata/basic/foo/v1alpha1/fooreal/fooreal-minimal/_http.log", "r\n")
-        self.write("hack/manual-validate/foomockwithscript/validate.sh", "#!/usr/bin/env bash\n")
-        self.write(ck.STATIC_CONFIG, static(FooMockOnly="Direct", FooReal="Direct", FooMockWithScript="Direct"))
+        self.write_crd("FooExperimental", ["v1alpha1"], experimental=True)
+        self.write_crd("FooExpWithScript", ["v1alpha1"], experimental=True)
+        self.write_crd("FooBetaMockOnly", ["v1beta1"], experimental=False)
+        self.write_crd("FooBetaMislabelled", ["v1beta1", "v1alpha1"], experimental=True)
+        self.write_crd("FooAlphaUnlabelled", ["v1alpha1"], experimental=False)
+        self.write("hack/manual-validate/fooexpwithscript/validate.sh", "#!/usr/bin/env bash\n")
+        self.write(ck.STATIC_CONFIG, static(**{k: "Direct" for k in kinds}))
         head = self.commit("add controllers (#30)")
 
         report = ck.scout(self.repo, base, head, mechanical_threshold=8, sample=1)
         got = {r["kind"]: r for r in report["kinds"]}
-        self.assertEqual(got["FooMockOnly"]["class"], "mock-only")
-        self.assertFalse(got["FooMockOnly"]["selected"])
-        self.assertEqual(got["FooReal"]["class"], "new")
-        self.assertTrue(got["FooReal"]["selected"])
-        self.assertEqual(got["FooMockWithScript"]["class"], "new")
-        self.assertTrue(got["FooMockWithScript"]["selected"])
+        self.assertEqual(got["FooExperimental"]["class"], "experimental")
+        self.assertFalse(got["FooExperimental"]["selected"])
+        for k in ("FooExpWithScript", "FooBetaMockOnly", "FooBetaMislabelled", "FooAlphaUnlabelled"):
+            self.assertEqual(got[k]["class"], "new", k)
+            self.assertTrue(got[k]["selected"], k)
 
 
 class BatchIssueTest(unittest.TestCase):

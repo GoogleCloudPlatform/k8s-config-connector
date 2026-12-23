@@ -11,7 +11,8 @@ Real-GCP recording (`_http.log`, `_audit_probe.log`) is **intentionally waived**
 
 ---
 
-## 1. Post-Judgement, Generation & Registration
+## 1. Allowlist, Post-Judgement, Generation & Registration
+- Confirm `<Kind>` is listed in `tests/apichecks/testdata/experimental_kinds.txt` and its CRD is `v1alpha1`-only.
 - Confirm `apis/<service>/judgement_queue.yaml` has no open entries for `<Kind>`.
 - Confirm `apis/<service>/generate.sh` does **NOT** invoke `generate-controller` or `generate-fuzzer` for `<Kind>`.
 - Confirm `<Kind>` is registered in `pkg/controller/direct/register/register.go` and `pkg/controller/resourceconfig/static_config.go` (`DefaultController: k8s.ReconcilerTypeDirect`).
@@ -21,8 +22,8 @@ Real-GCP recording (`_http.log`, `_audit_probe.log`) is **intentionally waived**
 ## 2. Canonical Direct Controller & Fuzzer Standards
 - **Client**: GAPIC REST client (`New<Service>RESTClient` + `RESTClientOptions()`), falling back to gRPC only when REST is unavailable in the Go SDK.
 - **References & Identity**: `common.NormalizeGreenfieldReferences` called first in `AdapterForObject`; `IdentityV2` or `ServerGeneratedIdentity` used cleanly (never `cnrm.cloud.google.com/project-id` annotation, `refs.ResolveProjectID`, or `refs.GetLocation`).
-- **Update diffing**: `common.CompareGreenfieldSpec` (or `CompareGreenfieldSpecAndLabels`) with `structuredreporting.ReportDiff(ctx, report)`.
-- **LRO & Status**: `op.Wait(ctx)` on all LROs; `setStatus` writes `status.ExternalRef` on every `Create` and `Update` path (including no-op updates).
+- **Update diffing**: `common.CompareSpecifiedSpec` (or `CompareSpecifiedSpecAndLabels`) with `diffRes` (`*common.SpecDiffResult`), `diffRes.Empty()`, `diffRes.Diff.Object = updateOp.GetUnstructured()`, and `structuredreporting.ReportDiff(ctx, diffRes.Diff)`.
+- **LRO & Status**: `op.Wait(ctx)` on all LROs; `setStatus` writes `status.ExternalRef` on every `Create` and `Update` path (including no-op updates when `diffRes.Empty()`).
 - **Fuzzer**: `<kind_lower>_fuzzer.generated.go` registered via `init()` and passes `TestFocusedMappers`.
 
 ## 3. MockGCP Fidelity & Mock-Only Fixtures
@@ -35,6 +36,7 @@ Real-GCP recording (`_http.log`, `_audit_probe.log`) is **intentionally waived**
 - **Normalizer hygiene**: No overly broad normalizers added to `mockgcp/mock_http_roundtrip.go` or `tests/e2e/normalize.go` that mask real bugs.
 
 ## 4. Release Checks
+- **Experimental CRD label**: Confirm `type <Kind> struct` carries `// +kubebuilder:metadata:labels="cnrm.cloud.google.com/experimental=true"`, the regenerated CRD under `config/crds/resources/` has `cnrm.cloud.google.com/experimental: "true"` and is `v1alpha1`-only, and `TestExperimentalCRDs` passes.
 - **Parent fields**: Follow *Parent fields* in `.gemini/skills/kcc-greenfield-release/SKILL.md` — if `<Kind>` is a child resource, `<Kind>Spec` must have exactly one hierarchy field (required `spec.parentRef`) and no `projectRef`/`folderRef`/`organizationRef`/`location`/`region`/`zone`.
 - **`BLOCKED_KINDS`**: Only `"<Kind>"` is removed from `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
 - **Release note**: PR body contains ``New Alpha Resources (Direct Reconciler, Experimental): `<Kind>` ``.
@@ -49,7 +51,7 @@ Real-GCP recording (`_http.log`, `_audit_probe.log`) is **intentionally waived**
 * **Canonical Direct Controller & Fuzzer**: [Pass/Fail]
 * **MockGCP Fidelity & Re-reconciliation**: [Pass/Fail]
 * **Mock-Only Fixtures (`_http_mock.log`, no `_http.log`)**: [Pass/Fail]
-* **Release Readiness (`parentRef`, `BLOCKED_KINDS`, Experimental Release Note)**: [Pass/Fail]
+* **Release Readiness (`experimental` CRD Label, `parentRef`, `BLOCKED_KINDS`, Experimental Release Note)**: [Pass/Fail]
 
 #### Detailed Findings / Actions Required:
 1. [Specify file, line number, and exact issue]

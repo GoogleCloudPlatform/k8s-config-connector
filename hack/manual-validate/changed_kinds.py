@@ -21,11 +21,12 @@ changed files to Kinds and classifies each Kind's change:
   new        the Kind's direct controller first appeared in the window
   fields     its *_types.go gained, lost or changed fields (listed by JSON name)
   behaviour  its controller, hand-written mapper, identity or reference code changed
-  types      no controller serves the Kind yet (e.g. a prepopulate step), or its default
-             controller is not the direct one, so the changed direct code does not run: not selected
-  mock-only  its E2E fixtures are mock-only (_http_mock.log with no real-GCP _http.log and no
-             validate.sh script), so real-GCP manual validation is skipped: not selected
-  mechanical every change came from a commit touching many Kinds at once (a refactor, a bulk
+  types        no controller serves the Kind yet (e.g. a prepopulate step), or its default
+               controller is not the direct one, so the changed direct code does not run: not selected
+  experimental its v1alpha1-only CRD is explicitly labelled `cnrm.cloud.google.com/experimental: "true"`
+               (mock-only verified) and has no validate.sh script, so real-GCP manual validation is
+               skipped: not selected
+  mechanical   every change came from a commit touching many Kinds at once (a refactor, a bulk
              regeneration): not selected, except a sample per such commit
   tests      only its fixtures, fuzzer or tests changed: not selected
   generated  only generated code changed: not selected
@@ -52,7 +53,15 @@ import sys
 from collections import OrderedDict
 
 SELECTED_CLASSES = ("new", "fields", "behaviour")
-CLASS_ORDER = ("new", "fields", "behaviour", "types", "mock-only", "mechanical", "tests", "generated")
+CLASS_ORDER = ("new", "fields", "behaviour", "types", "experimental", "mechanical", "tests", "generated")
+
+CRDS = "config/crds/resources/"
+EXPERIMENTAL_CRD_LABEL = "cnrm.cloud.google.com/experimental"
+CRD_EXPERIMENTAL_LABEL_RE = re.compile(
+    r'^\s+cnrm\.cloud\.google\.com/experimental:\s*["\']?true["\']?\s*$', re.M
+)
+CRD_KIND_RE = re.compile(r"^    kind:\s+(\S+)\s*$", re.M)
+CRD_VERSION_RE = re.compile(r"^  (?:  |- )name:\s+(v[0-9][a-z0-9]*)\s*$", re.M)
 
 DIRECT = "pkg/controller/direct/"
 FIXTURES = "pkg/test/resourcefixture/testdata/"
@@ -102,6 +111,29 @@ def blocked_kinds(repo, ref):
     if not m:
         return set()
     return {w.strip("\"'") for w in m.group(1).split() if not w.startswith("#")}
+
+
+def experimental_kinds(repo, ref):
+    """Kinds whose CRD at ref carries `cnrm.cloud.google.com/experimental: "true"` and is v1alpha1-only."""
+    res = subprocess.run(
+        ["git", "-C", repo, "grep", "-l", EXPERIMENTAL_CRD_LABEL, ref, "--", CRDS],
+        capture_output=True, text=True,
+    )
+    if res.returncode not in (0, 1):
+        res.check_returncode()
+    out = set()
+    for line in res.stdout.splitlines():
+        _, _, path = line.partition(":")
+        if not path.endswith(".yaml"):
+            continue
+        body = git("show", f"{ref}:{path}", repo=repo)
+        if not CRD_EXPERIMENTAL_LABEL_RE.search(body):
+            continue
+        km = CRD_KIND_RE.search(body)
+        versions = CRD_VERSION_RE.findall(body)
+        if km and versions and all(v == "v1alpha1" for v in versions):
+            out.add(km.group(1))
+    return out
 
 
 def default_controllers(repo, ref):
@@ -277,13 +309,8 @@ def scout(repo, base, head, mechanical_threshold, sample):
     head_paths = set(paths_at(repo, head, FIXTURES)) | set(paths_at(repo, head, SCRIPTS))
     fixture_keys = {p for path in head_paths if path.startswith(FIXTURES)
                     for p in path[len(FIXTURES):].split("/")[:-1]}
-    real_fixture_keys = {p for path in head_paths
-                         if path.startswith(FIXTURES) and path.endswith("/_http.log")
-                         for p in path[len(FIXTURES):].split("/")[:-1]}
-    mock_fixture_keys = {p for path in head_paths
-                         if path.startswith(FIXTURES) and path.endswith("/_http_mock.log")
-                         for p in path[len(FIXTURES):].split("/")[:-1]}
     blocked = blocked_kinds(repo, head)
+    experimental = experimental_kinds(repo, head)
     controllers = default_controllers(repo, head)
 
     kinds = OrderedDict()
@@ -330,7 +357,7 @@ def scout(repo, base, head, mechanical_threshold, sample):
         controller = controllers.get(k["kind"], "none")
         controlled = (controller == "direct" or "direct opt-in" in controller) and has_controller(head_direct, key)
         has_script = f"{SCRIPTS}{key}/validate.sh" in head_paths
-        mock_only = key in mock_fixture_keys and key not in real_fixture_keys and not has_script
+        is_experimental = k["kind"] in experimental and not has_script
         if "types" in roles and not k["added_types"]:
             for f in sorted(k["types_files"]):
                 for kind_of, names in field_changes(repo, base, head, f, k["kind"]).items():
@@ -339,9 +366,9 @@ def scout(repo, base, head, mechanical_threshold, sample):
             cls = "types"
             why.append("types added" if k["added_types"] else "direct code changed")
             why.append("no controller yet" if controller == "none" else f"default controller is {controller}")
-        elif mock_only and (roles | k["mechanical_roles"]) & {"controller", "mapper", "identity", "types"}:
-            cls = "mock-only"
-            why.append("mock-only fixtures (no real-GCP _http.log)")
+        elif is_experimental and (roles | k["mechanical_roles"]) & {"controller", "mapper", "identity", "types"}:
+            cls = "experimental"
+            why.append("experimental v1alpha1 CRD (cnrm.cloud.google.com/experimental=true)")
         elif is_new:
             cls = "new"
             why.append("direct controller added in the window")

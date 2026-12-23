@@ -16,11 +16,20 @@
 # production-ready direct controller at v1alpha1 WITHOUT real-GCP recording,
 # verified via round-trip fuzzing and MockGCP E2E fixtures only.
 #
-# Use this graph ONLY for explicitly approved mock-only kinds (for example,
-# resources requiring dedicated bare-metal hardware, external OCI/partner
-# tenancies, paid SLAs, uncancellable commitments, or throwaway billing
-# projects where real-GCP E2E recording is impractical). For all other kinds,
-# use `kcc-greenfield`.
+# Use this graph ONLY for explicitly approved mock-only kinds listed in
+# `tests/apichecks/testdata/experimental_kinds.txt` (for example, resources
+# requiring dedicated bare-metal hardware, external OCI/partner tenancies,
+# paid SLAs, uncancellable commitments, private allowlists, or throwaway
+# billing projects where real-GCP E2E recording is impractical). For all other
+# kinds, use `kcc-greenfield`.
+#
+# Released mock-only CRDs must be v1alpha1-only and carry the CRD label
+# `cnrm.cloud.google.com/experimental: "true"` (enforced by
+# `tests/apichecks/experimental_test.go`). Kinds that already started under the
+# standard `kcc-greenfield` graph can be taken over seamlessly: Steps 1 and 2
+# skip via `no-change: ok` when already on `master`, and Step 3 stamps the
+# experimental CRD label, regenerates the CRD, completes controller/MockGCP
+# work as needed, and removes the Kind from `BLOCKED_KINDS`.
 #
 # Start a graph by filing a parent issue (labelled `workflow/greenfield`,
 # `greenfield`, `mock-only`, `overseer/graph`, and optionally
@@ -36,11 +45,13 @@
 #   1. types-prepopulate (prepopulate) — auto-merges via auto-merge-prepopulate.yaml
 #   2. types-finalized (types-judgement) — graded by assess-types-judgement.yaml,
 #      auto-merges on good
-#   3. controller-release (controller-mockgcp) — implements direct controller,
-#      fuzzer, MockGCP, mock-only E2E fixtures, removes Kind from BLOCKED_KINDS,
-#      and sets an Experimental release note in a single step;
-#      reviewed at HEAD via reviewgen-greenfield-mock-only, verified by CI, and
-#      auto-merges via auto-merge-mock-only.yaml
+#   3. controller-release (controller-mockgcp) — stamps the experimental CRD
+#      label (`cnrm.cloud.google.com/experimental=true`), implements direct
+#      controller, fuzzer, MockGCP, and mock-only E2E fixtures, removes Kind
+#      from BLOCKED_KINDS, and sets an Experimental release note in a single
+#      step; reviewed at HEAD via reviewgen-greenfield-mock-only, verified by
+#      CI (`TestExperimentalCRDs`, fuzzer, MockGCP E2E + re-reconciliation),
+#      and auto-merges via auto-merge-mock-only.yaml
 #
 # Validate changes with: factory graph validate .agents/graphs/kcc-greenfield-mock-only.yaml
 apiVersion: factory.gemini.google.com/v1alpha2
@@ -85,7 +96,9 @@ spec:
           body: |
             Prepopulate the initial direct KRM types, identity, and `judgement_queue.yaml` for {{ .Params.kind }}.
 
-            **First, check that {{ .Params.kind }} isn't already prepopulated**: your checkout is already the latest `master`, so search it: `grep -n "kind: {{ .Params.kind }}$" apis/*/judgement_queue.yaml`. If that finds it, don't change anything: make no commit, and say that {{ .Params.kind }} is already prepopulated (naming the file); that closes this issue, and the graph moves on.
+            **First, verify approval**: confirm `{{ .Params.kind }}` is listed in `tests/apichecks/testdata/experimental_kinds.txt`. If it is NOT listed there, stop immediately, make no commit, and report that `{{ .Params.kind }}` must be approved in `tests/apichecks/testdata/experimental_kinds.txt` before running `kcc-greenfield-mock-only`.
+
+            **Next, check that {{ .Params.kind }} isn't already prepopulated**: your checkout is already the latest `master`, so search it: `grep -n "kind: {{ .Params.kind }}$" apis/*/judgement_queue.yaml` (or check whether `apis/<service>/v1alpha1/<kind_lowercase>_types.go` already exists on `master` from an earlier workflow). If it is already prepopulated or finalized on `master`, don't change anything: make no commit, and say so (naming the file); that closes this issue, and the graph moves on.
 
             Otherwise:
 
@@ -138,21 +151,23 @@ spec:
           review: |
             Use .gemini/skills/reviewgen-greenfield-mock-only/SKILL.md to conduct the review.
           body: |
-            Implement the direct controller, round-trip fuzzer, MockGCP service, and mock-only E2E fixtures for {{ .Params.kind }} WITHOUT running against real GCP, verify parent fields, and remove {{ .Params.kind }} from `BLOCKED_KINDS` in `dev/tasks/build-release-bundle` — all in this single PR.
+            Implement the direct controller, round-trip fuzzer, MockGCP service, and mock-only E2E fixtures for {{ .Params.kind }} WITHOUT running against real GCP, mark the `v1alpha1` CRD with `cnrm.cloud.google.com/experimental=true`, verify parent fields, and remove {{ .Params.kind }} from `BLOCKED_KINDS` in `dev/tasks/build-release-bundle` — all in this single PR.
 
-            **First, check what is already on `master`**:
-            - If {{ .Params.kind }} already has its direct controller, fuzzer, MockGCP, passing mock-only fixtures, AND is already removed from `BLOCKED_KINDS`, make no commit and say so; that closes this step.
-            - If the direct controller, fuzzer, MockGCP, and minimal/maximal E2E fixtures (`_http_mock.log` + golden YAML, passing `./dev/ci/presubmits/tests-e2e-fixtures-suite <service>` with ratcheting enabled) are already on `master` and {{ .Params.kind }} is only still in `BLOCKED_KINDS`, skip straight to steps 7–8 below (verify parent fields + fixtures and remove {{ .Params.kind }} from `BLOCKED_KINDS`).
+            **First, verify approval and check what is already on `master`**:
+            - Confirm `{{ .Params.kind }}` is listed in `tests/apichecks/testdata/experimental_kinds.txt` and its CRD is `v1alpha1`-only (no `v1beta1` or `v1` version). If NOT listed or not `v1alpha1`-only, stop immediately, make no commit, and report the blocker.
+            - If {{ .Params.kind }} already has its direct controller, fuzzer, MockGCP, passing mock-only fixtures, CRD label `cnrm.cloud.google.com/experimental: "true"`, AND is already removed from `BLOCKED_KINDS`, make no commit and say so; that closes this step.
+            - If the direct controller, fuzzer, MockGCP, and/or fixtures are already partially or fully on `master` (for example, taking over a Kind started under `kcc-greenfield`), preserve valid work on `master`, finish any missing MockGCP/fixture pieces, and complete steps 7–9 below.
 
-            Otherwise, follow `.gemini/skills/kcc-direct-controller-mock-only/SKILL.md` end-to-end:
+            Follow `.gemini/skills/kcc-direct-controller-mock-only/SKILL.md` end-to-end:
             1. Autogenerate (or verify) the direct controller and round-trip fuzzer with one-shot `controllerbuilder generate-controller` / `generate-fuzzer --prepopulate-resource` commands (never added to `apis/<service>/generate.sh`) and register {{ .Params.kind }} in `register.go` and `static_config.go`.
-            2. Verify compilation, 200-seed focused fuzzing (`FOCUS={{ .Params.kind }} go test -v ./pkg/fuzztesting/fuzztests -run TestFocusedMappers`), and `tests/apichecks` (including `TestDirectControllersSetExternalRef`).
+            2. Verify compilation, 200-seed focused fuzzing (`FOCUS={{ .Params.kind }} go test -v ./pkg/fuzztesting/fuzztests -run TestFocusedMappers`), and `tests/apichecks` (including `TestDirectControllersSetExternalRef` and `TestExperimentalCRDs`).
             3. Create minimal and maximal E2E fixtures (`create.yaml`, `update.yaml` if mutable, `dependencies.yaml` if references exist; never redundant `spec.resourceID`).
             4. **DO NOT run `hack/record-gcp` or make real-GCP calls.** Do NOT create `_http.log`, `_http_report.md`, or `_audit_probe.log`, and NEVER copy `_http_mock.log` to `_http.log`.
             5. Implement MockGCP for {{ .Params.kind }} strictly from the upstream protobuf definitions and REST/gRPC API bindings, register it in `mockgcp/register.go` and `config/tests/samples/create/harness.go`, and remove {{ .Params.kind }} from `ShouldTestRereconiliation` exclusions in `tests/e2e/ratcheting.go`.
             6. Record mock golden outputs (`_http_mock.log`, `_generated_object_*.golden.yaml`, `_identities.yaml`) using `E2E_GCP_TARGET=mock WRITE_GOLDEN_OUTPUT=1` and verify `./dev/ci/presubmits/tests-e2e-fixtures-suite <service>` and `scripts/validate-prereqs.sh` pass with zero errors.
-            7. **Parent fields check**: follow *Parent fields* in `.gemini/skills/kcc-greenfield-release/SKILL.md` — if {{ .Params.kind }} is a child resource, confirm `<Kind>Spec` has exactly one hierarchy field, a required `spec.parentRef`, and no `projectRef`, `folderRef`, `organizationRef`, `location`, `region`, or `zone`. If it fails, do NOT modify types or remove it from `BLOCKED_KINDS`: stop and report the mismatch.
-            8. **Release (`BLOCKED_KINDS`)**: remove only `"{{ .Params.kind }}"` from `BLOCKED_KINDS=( ... )` in `dev/tasks/build-release-bundle`.
+            7. **Mark CRD as experimental (MANDATORY)**: add `// +kubebuilder:metadata:labels="cnrm.cloud.google.com/experimental=true"` on `type {{ .Params.kind }} struct` in `apis/<service>/v1alpha1/<kind_lowercase>_types.go`, regenerate CRDs via `./dev/tasks/generate-crds`, confirm the CRD under `config/crds/resources/` carries `cnrm.cloud.google.com/experimental: "true"` and is `v1alpha1`-only, and verify `go test -v ./tests/apichecks -run TestExperimentalCRDs` passes.
+            8. **Parent fields check**: follow *Parent fields* in `.gemini/skills/kcc-greenfield-release/SKILL.md` — if {{ .Params.kind }} is a child resource, confirm `<Kind>Spec` has exactly one hierarchy field, a required `spec.parentRef`, and no `projectRef`, `folderRef`, `organizationRef`, `location`, `region`, or `zone`. If it fails, do NOT modify spec fields or remove it from `BLOCKED_KINDS`: stop and report the mismatch.
+            9. **Release (`BLOCKED_KINDS`)**: remove only `"{{ .Params.kind }}"` (and any casing duplicate if present) from `BLOCKED_KINDS=( ... )` in `dev/tasks/build-release-bundle`.
 
             Don't edit any `SKILL.md` in this PR. Put general learnings in a "Workflow feedback" section of the PR description, and service-specific notes in `.gemini/journals/<service_name>.md` (Tier 2 of `.gemini/skills/kcc-agentic-journaler/SKILL.md`).
 

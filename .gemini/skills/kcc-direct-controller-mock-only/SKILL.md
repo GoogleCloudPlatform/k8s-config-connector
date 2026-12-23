@@ -17,7 +17,8 @@ Use this skill ONLY for the `controller-mockgcp` step of `.agents/graphs/kcc-gre
 
 ## Step 1: Verify Preconditions & Autogenerate Controller + Fuzzer
 
-1. **Verify Step 1b (`types-judgement`) is finalized on `master`**:
+1. **Verify Allowlist & Step 1b (`types-judgement`) Preconditions**:
+   - Confirm `<Kind>` is listed in `tests/apichecks/testdata/experimental_kinds.txt` and its CRD is `v1alpha1`-only (no `v1beta1` or `v1` version). If NOT listed, stop and report that `<Kind>` must be approved in `tests/apichecks/testdata/experimental_kinds.txt` first.
    - Confirm `apis/<service>/v1alpha1/<kind_lower>_types.go` exists and `apis/<service>/judgement_queue.yaml` has zero `status: open` entries for `<Kind>`.
 
 2. **One-Shot Controller & Fuzzer Generation** (exact same standards as `.gemini/skills/kcc-direct-controller-logic-greenfield-implementer/generated/SKILL.md`):
@@ -29,8 +30,8 @@ Use this skill ONLY for the `controller-mockgcp` step of `.agents/graphs/kcc-gre
    1. **GAPIC REST Client (`New<Service>RESTClient`)** with `m.config.RESTClientOptions()` (falling back to `New<Service>Client` with `m.config.GRPCClientOptions()` only if the Go client library has no REST client).
    2. **`common.NormalizeGreenfieldReferences(ctx, reader, obj, nil)`** called first in `AdapterForObject`.
    3. **`IdentityV2` (`obj.GetIdentity`) or `ServerGeneratedIdentity`** handled cleanly in `AdapterForObject`, `Create`, and `setStatus`.
-   4. **`common.CompareGreenfieldSpec`** (or `common.CompareGreenfieldSpecAndLabels` when reconciling top-level proto `labels` via `metadata.labels`) used in `Update` with `structuredreporting.ReportDiff(ctx, report)`.
-   5. **LRO waiting (`op.Wait(ctx)`), post-LRO `Get`, and mandatory `setStatus`** setting `status.ExternalRef = direct.LazyPtr(...)` on every `Create` and `Update` path (including no-op updates and immutable resources).
+   4. **`common.CompareSpecifiedSpec(ctx, &a.desired.Spec, a.actual, krm.<Kind>Spec_FromProto, krm.<Kind>Spec_ToProto)`** (or `common.CompareSpecifiedSpecAndLabels(...)` when reconciling top-level proto `labels` via `metadata.labels`) used in `Update`. Inspect `diffRes` (`*common.SpecDiffResult`), check `diffRes.Empty()`, set `diffRes.Diff.Object = updateOp.GetUnstructured()`, call `structuredreporting.ReportDiff(ctx, diffRes.Diff)`, and pass `diffRes.FieldMask` and `diffRes.MergedDesired` (or unmerged desired) to the update request. See `.gemini/skills/kcc-direct-proto-comparison/SKILL.md`.
+   5. **LRO waiting (`op.Wait(ctx)`), post-LRO `Get`, and mandatory `setStatus`** setting `status.ExternalRef = direct.LazyPtr(...)` on every `Create` and `Update` path (including no-op updates when `diffRes.Empty()` and immutable resources).
 
 4. **Verify Compilation & 200-Seed Round-Trip Fuzzing**:
    ```bash
@@ -91,18 +92,22 @@ Create fixture directories under `pkg/test/resourcefixture/testdata/basic/<servi
    ```bash
    ./dev/ci/presubmits/tests-e2e-fixtures-suite <service>
    go test -v ./pkg/test/resourcefixture/...
-   go test -v ./tests/apichecks/... -run "TestCRDFieldPresenceInTestsForAlpha|TestGenerateScripts|TestDirectResourceFileNaming|TestDirectControllersSetExternalRef"
+   go test -v ./tests/apichecks/... -run "TestCRDFieldPresenceInTestsForAlpha|TestGenerateScripts|TestDirectResourceFileNaming|TestDirectControllersSetExternalRef|TestExperimentalCRDs"
    scripts/validate-prereqs.sh
    ```
    Confirm re-reconciliation passes with zero spurious updates and `git status` is clean of untracked artifacts (`artifactz/`, etc.).
 
 ---
 
-## Step 5: Verify Parent Fields, Release (`BLOCKED_KINDS`), and Release Note
+## Step 5: Stamp Experimental CRD Label, Verify Parent Fields, Release (`BLOCKED_KINDS`), and Release Note
 
-1. **Parent fields check**: Follow *Parent fields* in `.gemini/skills/kcc-greenfield-release/SKILL.md` — if `<Kind>` is a child resource, confirm `<Kind>Spec` has exactly one hierarchy field, a required `spec.parentRef`, and no `projectRef`, `folderRef`, `organizationRef`, `location`, `region`, or `zone`. If it fails, stop and report the mismatch instead of removing `<Kind>` from `BLOCKED_KINDS`.
-2. **Remove from `BLOCKED_KINDS`**: Remove only `"<Kind>"` from `BLOCKED_KINDS=( ... )` in `dev/tasks/build-release-bundle`.
-3. **Experimental release note**: Include the following release-note block in the PR description:
+1. **Stamp the experimental CRD label (MANDATORY)**:
+   - Add `// +kubebuilder:metadata:labels="cnrm.cloud.google.com/experimental=true"` on `type <Kind> struct` in `apis/<service>/v1alpha1/<kind_lower>_types.go`.
+   - Regenerate CRDs via `./dev/tasks/generate-crds` and verify the generated CRD under `config/crds/resources/` carries `cnrm.cloud.google.com/experimental: "true"` and has only `v1alpha1`.
+   - Verify `go test -v ./tests/apichecks -run TestExperimentalCRDs` passes.
+2. **Parent fields check**: Follow *Parent fields* in `.gemini/skills/kcc-greenfield-release/SKILL.md` — if `<Kind>` is a child resource, confirm `<Kind>Spec` has exactly one hierarchy field, a required `spec.parentRef`, and no `projectRef`, `folderRef`, `organizationRef`, `location`, `region`, or `zone`. If it fails, stop and report the mismatch instead of removing `<Kind>` from `BLOCKED_KINDS`.
+3. **Remove from `BLOCKED_KINDS`**: Remove only `"<Kind>"` from `BLOCKED_KINDS=( ... )` in `dev/tasks/build-release-bundle`.
+4. **Experimental release note**: Include the following release-note block in the PR description:
    ```release-note
    New Alpha Resources (Direct Reconciler, Experimental): `<Kind>`
    ```
