@@ -39,7 +39,6 @@ var knownMissingExternalRefControllers = map[string]bool{
 	"redisclusterendpoint_controller.go":                       true,
 
 	// Issue #18834: Update() never sets status.ExternalRef (legacy scaffolding bug)
-	"apigatewayapi_controller.go":                                            true,
 	"apigeeendpointattachment_controller.go":                                 true,
 	"apigeeenvgroup_controller.go":                                           true,
 	"apigeeenvgroupattachment_controller.go":                                 true,
