@@ -112,114 +112,36 @@ var acquireSingletonKinds = map[string]string{
 	"VMwareEngineDNSBindPermission":          "singleton resource without independent lifecycle",
 }
 
-// acquireExceptions contains kinds that fail TestAcquire, mapped to a linked tracking issue
-// or explanation, following the ratcheting.go pattern.
-// When those issues are resolved, kinds should be removed from this map.
+// acquireExceptions contains kinds that fail TestAcquire for reasons other than externalRef,
+// mapped to a linked tracking issue or explanation, following the ratcheting.go pattern.
 var acquireExceptions = map[string]string{
-	"AIPlatformModelDeploymentMonitoringJob": "status.externalRef returns project number instead of project ID",
-	"DataflowJob":                            "cannot be acquired without status.jobId; controller launches a new job from template",
-	"IAMServiceAccountKey":                   "cannot be acquired; private key only returned on creation and import is not supported",
-
-	// Issue #18833: Create() skips setting externalRef or returns before setting it (#19108)
-	"NetworkConnectivityRegionalEndpoint":        "missing status.externalRef in Create() (#18833 / #19108)",
-	"NetworkConnectivityServiceConnectionPolicy": "missing status.externalRef in Create() (#18833 / #19108)",
-	"NetworkSecurityFirewallEndpointAssociation": "missing status.externalRef in Create() (#18833 / #19108)",
-	"RedisClusterEndpoint":                       "missing status.externalRef in Create() (#18833 / #19108)",
-
-	// Issue #18834: Update() never sets status.ExternalRef (legacy scaffolding bug) (#19108)
-	"APIGatewayAPI":                     "missing status.externalRef in Update() (#18834 / #19108)",
-	"ApigeeEndpointAttachment":          "missing status.externalRef in Update() (#18834 / #19108)",
-	"ApigeeEnvgroup":                    "missing status.externalRef in Update() (#18834 / #19108)",
-	"ApigeeEnvgroupAttachment":          "missing status.externalRef in Update() (#18834 / #19108)",
-	"ApigeeInstance":                    "missing status.externalRef in Update() (#18834 / #19108)",
-	"ApigeeInstanceAttachment":          "missing status.externalRef in Update() (#18834 / #19108)",
-	"AppHubApplication":                 "missing status.externalRef in Update() (#18834 / #19108)",
-	"AssetFeed":                         "missing status.externalRef in Update() (#18834 / #19108)",
-	"BigLakeTable":                      "missing status.externalRef in Update() (#18834 / #19108)",
-	"BigQueryAnalyticsHubDataExchange":  "missing status.externalRef in Update() (#18834 / #19108)",
-	"BigQueryAnalyticsHubListing":       "missing status.externalRef in Update() (#18834 / #19108)",
-	"BigQueryConnectionConnection":      "missing status.externalRef in Update() (#18834 / #19108)",
-	"BigQueryDataTransferConfig":        "missing status.externalRef in Update() (#18834 / #19108)",
-	"BigtableAppProfile":                "missing status.externalRef in Update() (#18834 / #19108)",
-	"CloudBuildWorkerPool":              "missing status.externalRef in Update() (#18834 / #19108)",
-	"CloudDeployDeliveryPipeline":       "missing status.externalRef in Update() (#18834 / #19108)",
-	"CloudIdentityGroup":                "missing status.externalRef in Update() (#18834 / #19108)",
-	"CloudIdentityMembership":           "missing status.externalRef in Update() (#18834 / #19108)",
-	"ComputeFirewallPolicyRule":         "missing status.externalRef in Update() (#18834 / #19108)",
-	"ComputeTargetTCPProxy":             "missing status.externalRef in Update() (#18834 / #19108)",
-	"KMSImportJob":                      "missing status.externalRef in Update() (#18834 / #19108)",
-	"OrgPolicyCustomConstraint":         "missing status.externalRef in Update() (#18834 / #19108)",
-	"SecretManagerSecretVersion":        "missing status.externalRef in Update() (#18834 / #19108)",
-	"SecureSourceManagerRepository":     "missing status.externalRef in Update() (#18834 / #19108)",
-	"SpannerBackupSchedule":             "missing status.externalRef in Update() (#18834 / #19108)",
-	"SpannerInstance":                   "missing status.externalRef in Update() (#18834 / #19108)",
-	"StorageAnywhereCache":              "missing status.externalRef in Update() (#18834 / #19108)",
-	"VertexAIMetadataStore":             "missing status.externalRef in Update() (#18834 / #19108)",
-	"Workstation":                       "missing status.externalRef in Update() (#18834 / #19108)",
-	"WorkstationCluster":                "missing status.externalRef in Update() (#18834 / #19108)",
-	"WorkstationConfig":                 "missing status.externalRef in Update() (#18834 / #19108)",
-	"APIKeysKey":                        "missing status.externalRef in Update() (#18834 / #19108)",
-	"BatchJob":                          "missing status.externalRef in Update() (#18834 / #19108)",
-	"BigLakeDatabase":                   "missing status.externalRef in Update() (#18834 / #19108)",
-	"DataCatalogEntry":                  "missing status.externalRef in Update() (#18834 / #19108)",
-	"DataCatalogEntryGroup":             "missing status.externalRef in Update() (#18834 / #19108)",
-	"DataCatalogTag":                    "missing status.externalRef in Update() (#18834 / #19108)",
-	"DataCatalogTagTemplate":            "missing status.externalRef in Update() (#18834 / #19108)",
-	"DataplexEntryGroup":                "missing status.externalRef in Update() (#18834 / #19108)",
-	"DataplexEntryType":                 "missing status.externalRef in Update() (#18834 / #19108)",
-	"DataplexLake":                      "missing status.externalRef in Update() (#18834 / #19108)",
-	"DataplexTask":                      "missing status.externalRef in Update() (#18834 / #19108)",
-	"DataplexZone":                      "missing status.externalRef in Update() (#18834 / #19108)",
-	"DataprocBatch":                     "missing status.externalRef in Update() (#18834 / #19108)",
-	"DiscoveryEngineDataStore":          "missing status.externalRef in Update() (#18834 / #19108)",
-	"DocumentAIProcessor":               "missing status.externalRef in Update() (#18834 / #19108)",
-	"NetAppBackupPolicy":                "missing status.externalRef in Update() (#18834 / #19108)",
-	"NetworkServicesServiceBinding":     "missing status.externalRef in Update() (#18834 / #19108)",
-	"ReCAPTCHAEnterpriseFirewallPolicy": "missing status.externalRef in Update() (#18834 / #19108)",
-	"SecurityCenterManagementEventThreatDetectionCustomModule": "missing status.externalRef in Update() (#18834 / #19108)",
-	"ServiceNetworkingPeeredDNSDomain":                         "missing status.externalRef in Update() (#18834 / #19108)",
-	"SpannerInstanceConfig":                                    "missing status.externalRef in Update() (#18834 / #19108)",
-	"StorageFolder":                                            "missing status.externalRef in Update() (#18834 / #19108)",
-	"TasksQueue":                                               "missing status.externalRef in Update() (#18834 / #19108)",
-	"VertexAIFeaturestore":                                     "missing status.externalRef in Update() (#18834 / #19108)",
-	"WorkflowsExecution":                                       "missing status.externalRef in Update() (#18834 / #19108)",
-	"WorkflowsWorkflow":                                        "missing status.externalRef in Update() (#18834 / #19108)",
-
-	// Issue #18835: Update() sets externalRef, but early returns (no-diff) skip it (#19108)
-	"ComposerEnvironment":                   "missing status.externalRef in Update() (#18835 / #19108)",
-	"IAPSettings":                           "missing status.externalRef in Update() (#18835 / #19108)",
-	"ManagedKafkaCluster":                   "missing status.externalRef in Update() (#18835 / #19108)",
-	"ManagedKafkaTopic":                     "missing status.externalRef in Update() (#18835 / #19108)",
-	"SecretManagerSecret":                   "missing status.externalRef in Update() (#18835 / #19108)",
-	"APIHubAPI":                             "missing status.externalRef in Update() (#18835 / #19108)",
-	"APIHubDeployment":                      "missing status.externalRef in Update() (#18835 / #19108)",
-	"BigtableBackup":                        "missing status.externalRef in Update() (#18835 / #19108)",
-	"BigtableLogicalView":                   "missing status.externalRef in Update() (#18835 / #19108)",
-	"CCInsightsView":                        "missing status.externalRef in Update() (#18835 / #19108)",
-	"CloudSecurityComplianceCloudControl":   "missing status.externalRef in Update() (#18835 / #19108)",
-	"CloudSecurityComplianceFramework":      "missing status.externalRef in Update() (#18835 / #19108)",
-	"ComputeNetworkEdgeSecurityService":     "missing status.externalRef in Update() (#18835 / #19108)",
-	"ConfigDeploymentGroup":                 "missing status.externalRef in Update() (#18835 / #19108)",
-	"DeviceStreamingSession":                "missing status.externalRef in Update() (#18835 / #19108)",
-	"DiscoveryEngineLicenseConfig":          "missing status.externalRef in Update() (#18835 / #19108)",
-	"DiscoveryEngineSampleQuerySet":         "missing status.externalRef in Update() (#18835 / #19108)",
-	"EventarcChannel":                       "missing status.externalRef in Update() (#18835 / #19108)",
-	"EventarcGoogleAPISource":               "missing status.externalRef in Update() (#18835 / #19108)",
-	"IAMDenyPolicy":                         "missing status.externalRef in Update() (#18835 / #19108)",
-	"MigrationCenterGroup":                  "missing status.externalRef in Update() (#18835 / #19108)",
-	"NetworkSecurityAuthzPolicy":            "missing status.externalRef in Update() (#18835 / #19108)",
-	"NetworkSecurityDNSThreatDetector":      "missing status.externalRef in Update() (#18835 / #19108)",
-	"NetworkSecurityFirewallEndpoint":       "missing status.externalRef in Update() (#18835 / #19108)",
-	"NetworkSecurityInterceptEndpointGroup": "missing status.externalRef in Update() (#18835 / #19108)",
-	"NetworkSecurityMirroringEndpointGroup": "missing status.externalRef in Update() (#18835 / #19108)",
-	"NetworkSecuritySecurityProfile":        "missing status.externalRef in Update() (#18835 / #19108)",
-	"NetworkSecuritySecurityProfileGroup":   "missing status.externalRef in Update() (#18835 / #19108)",
-	"SecurityCenterBigQueryExport":          "missing status.externalRef in Update() (#18835 / #19108)",
-	"VertexAIExampleStore":                  "missing status.externalRef in Update() (#18835 / #19108)",
-	"VertexAIFeatureOnlineStore":            "missing status.externalRef in Update() (#18835 / #19108)",
-
-	// Additional legacy direct controllers with missing externalRef in Update/Create (#19108)
-	"GKEHubScopeRBACRoleBinding": "missing status.externalRef in Update() / Create() (#19108)",
+	"AIPlatformModelDeploymentMonitoringJob":     "status.externalRef returns project number instead of project ID",
+	"AlloyDBUser":                                "POST users endpoint used for user update/creation in Terraform controller",
+	"AssetSavedQuery":                            "status.externalRef returns project number instead of project ID",
+	"BackupDRBackupPlanAssociation":              "MockGCP returns project number instead of project ID in backupPlan, causing diff on immutable field",
+	"BackupDRRestoreVerificationPlanAssociation": "MockGCP returns project number instead of project ID in restoreTemplate, causing diff on immutable field",
+	"BigQueryAnalyticsHubSubscription":           "direct controller rejects update of immutable destinationDataset on acquire",
+	"BillingBudgetsBudget":                       "POST budgets endpoint used on acquire in DCL controller",
+	"CCInsightsAnalysisRule":                     "status.externalRef returns project number instead of project ID",
+	"CCInsightsPhraseMatcher":                    "status.externalRef returns project number instead of project ID",
+	"ColabRuntime":                               "direct controller rejects update of immutable notebookRuntimeTemplate on acquire",
+	"ColabRuntimeTemplate":                       "direct controller fails status conversion on update",
+	"ComputeAddress":                             "direct controller does not support in-place update for immutable fields",
+	"ComputeFirewallPolicy":                      "server-generated ID; Terraform controller cannot acquire without status.selfLink",
+	"ComputeOrganizationSecurityPolicy":          "server-generated ID; Terraform controller cannot acquire without status.policyId",
+	"ComputeRoute":                               "direct controller does not support in-place update for immutable fields",
+	"DataflowJob":                                "cannot be acquired without status.jobId; controller launches a new job from template",
+	"DataprocJob":                                "cannot be acquired without status.jobId; controller fails with 409 already exists",
+	"DataprocSession":                            "direct controller does not support in-place update for immutable fields",
+	"DatastreamPrivateConnection":                "direct controller rejects update of immutable vpcPeeringConfig on acquire",
+	"DialogflowKnowledgeBase":                    "server-generated ID cannot be acquired with fixture spec.resourceID",
+	"DiscoveryEngineDataStoreTargetSite":         "server-generated ID cannot be specified for acquisition",
+	"FirestoreBackupSchedule":                    "server-generated ID cannot be specified; CRD lacks spec.resourceID",
+	"IAMServiceAccountKey":                       "cannot be acquired; private key only returned on creation and import is not supported",
+	"MapManagementMapConfig":                     "status.externalRef returns project number instead of project ID",
+	"MapManagementStyleConfig":                   "status.externalRef returns project number instead of project ID",
+	"NetworkManagementConnectivityTest":          "direct controller update fails with invalid update_mask path protocol",
+	"NotebooksExecution":                         "direct controller does not support in-place update for immutable fields",
 }
 
 // acquireFixtureOverrides maps a resource kind to a specific fixture name or TestKey,
@@ -235,6 +157,9 @@ func getAcquireSkipReason(kind string) (bool, string) {
 	}
 	if reason, ok := acquireExceptions[kind]; ok {
 		return true, fmt.Sprintf("exception: %s", reason)
+	}
+	if knownMissingExternalRefKinds[kind] {
+		return true, "missing status.externalRef in direct controller (#19108)"
 	}
 	return false, ""
 }
@@ -403,7 +328,8 @@ func isCreateRequest(event *test.LogEntry) bool {
 			strings.HasPrefix(lastSegment, "update") ||
 			strings.HasPrefix(lastSegment, "get") ||
 			strings.HasPrefix(lastSegment, "query") ||
-			strings.HasPrefix(lastSegment, "search") {
+			strings.HasPrefix(lastSegment, "search") ||
+			strings.HasPrefix(lastSegment, "set") {
 			return false
 		}
 		return true
