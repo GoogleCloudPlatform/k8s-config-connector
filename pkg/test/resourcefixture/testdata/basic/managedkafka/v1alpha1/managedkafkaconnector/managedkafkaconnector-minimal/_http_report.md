@@ -2,9 +2,9 @@
 
 - **Primary Resource:** `ManagedKafkaConnector` (`managedkafka.cnrm.cloud.google.com/v1alpha1`)
 - **Resource Name:** `managedkafkaconnector-${uniqueId}`
-- **Source Log:** `_http.log` (32 total HTTP entries, 26 dependency entries)
+- **Source Log:** `_http.log` (47 total HTTP entries, 40 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:18a45841393e6395`
+- **Integrity Hash:** `sha256:6033d14da7ec9028`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
@@ -17,7 +17,7 @@
 | Dependency Kind | Total RPCs | Phases |
 | :--- | :--- | :--- |
 | `ComputeNetwork` | 9 | `CREATE`, `DELETE` |
-| `ComputeSubnetwork` | 5 | `CREATE`, `DELETE` |
+| `ComputeSubnetwork` | 19 | `CREATE`, `DELETE` |
 | `ManagedKafkaCluster` | 8 | `CREATE`, `DELETE` |
 | `ManagedKafkaConnectCluster` | 4 | `CREATE`, `DELETE` |
 
@@ -30,7 +30,8 @@
 | 17 | `UPDATE` | `GET` `200` | `.../locations/us-central1/connectClusters/connectcluster-${uniqueId}/connectors/`<br>`managedkafkaconnector-${uniqueId}` | Pre-update read |
 | 18 | `UPDATE` | `PATCH` `200` | `.../locations/us-central1/connectClusters/connectcluster-${uniqueId}/connectors/`<br>`managedkafkaconnector-${uniqueId}` | updateMask: configs |
 | 19 | `DELETE` | `GET` `200` | `.../locations/us-central1/connectClusters/connectcluster-${uniqueId}/connectors/`<br>`managedkafkaconnector-${uniqueId}` | Pre-delete read |
-| 20 | `DELETE` | `DELETE` `200` | `.../locations/us-central1/connectClusters/connectcluster-${uniqueId}/connectors/`<br>`managedkafkaconnector-${uniqueId}` | Deleted resource |
+| 20 | `DELETE` | `GET` `200` | `.../locations/us-central1/connectClusters/connectcluster-${uniqueId}/connectors/`<br>`managedkafkaconnector-${uniqueId}` | Pre-delete read |
+| 21 | `DELETE` | `DELETE` `200` | `.../locations/us-central1/connectClusters/connectcluster-${uniqueId}/connectors/`<br>`managedkafkaconnector-${uniqueId}` | Deleted resource |
 
 ## 3. Automated Validation Checks
 

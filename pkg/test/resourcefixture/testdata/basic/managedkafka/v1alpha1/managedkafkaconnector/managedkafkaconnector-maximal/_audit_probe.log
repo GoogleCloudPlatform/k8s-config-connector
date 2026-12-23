@@ -57,7 +57,7 @@ X-Audit-Probe: true
 X-Gfe-Server: ESF
 
 {
-  "bootstrapAddress": "bootstrap-zf3nwts09q6gdjkadk6jdylqs52uflf28xt.11de1b6d.us-central1.managedkafka.s.cloud.goog",
+  "bootstrapAddress": "bootstrap-nr0jf9pw9232zfs3o2fcfvxqn9i01vr26dh.11de1b6d.us-central1.managedkafka.s.cloud.goog",
   "brokerCapacityConfig": {},
   "capacityConfig": {
     "memoryBytes": "3221225472",
@@ -134,9 +134,9 @@ X-Gfe-Server: ESF
     "heartbeats.topic.replication.factor": "1",
     "name": "managedkafkaconnector-${uniqueId}",
     "source.cluster.alias": "source",
-    "source.cluster.bootstrap.servers": "localhost:9092",
+    "source.cluster.bootstrap.servers": "10.0.0.1:9092",
     "target.cluster.alias": "target",
-    "target.cluster.bootstrap.servers": "localhost:9092"
+    "target.cluster.bootstrap.servers": "10.0.0.1:9092"
   },
   "name": "projects/${projectId}/locations/us-central1/connectClusters/connectcluster-${uniqueId}/connectors/managedkafkaconnector-${uniqueId}",
   "taskRestartPolicy": {

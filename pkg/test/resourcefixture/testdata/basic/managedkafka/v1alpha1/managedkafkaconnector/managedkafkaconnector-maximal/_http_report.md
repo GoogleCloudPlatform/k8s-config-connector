@@ -2,9 +2,9 @@
 
 - **Primary Resource:** `ManagedKafkaConnector` (`managedkafka.cnrm.cloud.google.com/v1alpha1`)
 - **Resource Name:** `managedkafkaconnector-${uniqueId}`
-- **Source Log:** `_http.log` (33 total HTTP entries, 27 dependency entries)
+- **Source Log:** `_http.log` (32 total HTTP entries, 26 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:f2cd34352e4c827e`
+- **Integrity Hash:** `sha256:ac61d52ec38fa509`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
@@ -20,7 +20,7 @@
 | :--- | :--- | :--- |
 | `ComputeNetwork` | 9 | `CREATE`, `DELETE` |
 | `ComputeSubnetwork` | 5 | `CREATE`, `DELETE` |
-| `ManagedKafkaCluster` | 9 | `CREATE`, `DELETE` |
+| `ManagedKafkaCluster` | 8 | `CREATE`, `DELETE` |
 | `ManagedKafkaConnectCluster` | 4 | `CREATE`, `DELETE` |
 
 ## 2. Primary Resource RPC Summary

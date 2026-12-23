@@ -548,9 +548,9 @@ X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fus-central1%
   "configs": {
     "connector.class": "org.apache.kafka.connect.mirror.MirrorHeartbeatConnector",
     "source.cluster.alias": "source",
-    "source.cluster.bootstrap.servers": "localhost:9092",
+    "source.cluster.bootstrap.servers": "10.0.0.1:9092",
     "target.cluster.alias": "target",
-    "target.cluster.bootstrap.servers": "localhost:9092"
+    "target.cluster.bootstrap.servers": "10.0.0.1:9092"
   }
 }
 
@@ -569,9 +569,9 @@ X-Xss-Protection: 0
     "connector.class": "org.apache.kafka.connect.mirror.MirrorHeartbeatConnector",
     "name": "managedkafkaconnector-${uniqueId}",
     "source.cluster.alias": "source",
-    "source.cluster.bootstrap.servers": "localhost:9092",
+    "source.cluster.bootstrap.servers": "10.0.0.1:9092",
     "target.cluster.alias": "target",
-    "target.cluster.bootstrap.servers": "localhost:9092"
+    "target.cluster.bootstrap.servers": "10.0.0.1:9092"
   },
   "name": "projects/${projectId}/locations/us-central1/connectClusters/connectcluster-${uniqueId}/connectors/managedkafkaconnector-${uniqueId}",
   "taskRestartPolicy": {
@@ -603,9 +603,9 @@ X-Xss-Protection: 0
     "connector.class": "org.apache.kafka.connect.mirror.MirrorHeartbeatConnector",
     "name": "managedkafkaconnector-${uniqueId}",
     "source.cluster.alias": "source",
-    "source.cluster.bootstrap.servers": "localhost:9092",
+    "source.cluster.bootstrap.servers": "10.0.0.1:9092",
     "target.cluster.alias": "target",
-    "target.cluster.bootstrap.servers": "localhost:9092"
+    "target.cluster.bootstrap.servers": "10.0.0.1:9092"
   },
   "name": "projects/${projectId}/locations/us-central1/connectClusters/connectcluster-${uniqueId}/connectors/managedkafkaconnector-${uniqueId}",
   "taskRestartPolicy": {
@@ -626,9 +626,9 @@ X-Goog-Request-Params: connector.name=projects%2F${projectId}%2Flocations%2Fus-c
     "connector.class": "org.apache.kafka.connect.mirror.MirrorHeartbeatConnector",
     "heartbeats.topic.replication.factor": "1",
     "source.cluster.alias": "source",
-    "source.cluster.bootstrap.servers": "localhost:9092",
+    "source.cluster.bootstrap.servers": "10.0.0.1:9092",
     "target.cluster.alias": "target",
-    "target.cluster.bootstrap.servers": "localhost:9092"
+    "target.cluster.bootstrap.servers": "10.0.0.1:9092"
   },
   "name": "projects/${projectId}/locations/us-central1/connectClusters/connectcluster-${uniqueId}/connectors/managedkafkaconnector-${uniqueId}",
   "taskRestartPolicy": {
@@ -653,9 +653,9 @@ X-Xss-Protection: 0
     "heartbeats.topic.replication.factor": "1",
     "name": "managedkafkaconnector-${uniqueId}",
     "source.cluster.alias": "source",
-    "source.cluster.bootstrap.servers": "localhost:9092",
+    "source.cluster.bootstrap.servers": "10.0.0.1:9092",
     "target.cluster.alias": "target",
-    "target.cluster.bootstrap.servers": "localhost:9092"
+    "target.cluster.bootstrap.servers": "10.0.0.1:9092"
   },
   "name": "projects/${projectId}/locations/us-central1/connectClusters/connectcluster-${uniqueId}/connectors/managedkafkaconnector-${uniqueId}",
   "taskRestartPolicy": {
@@ -688,9 +688,9 @@ X-Xss-Protection: 0
     "heartbeats.topic.replication.factor": "1",
     "name": "managedkafkaconnector-${uniqueId}",
     "source.cluster.alias": "source",
-    "source.cluster.bootstrap.servers": "localhost:9092",
+    "source.cluster.bootstrap.servers": "10.0.0.1:9092",
     "target.cluster.alias": "target",
-    "target.cluster.bootstrap.servers": "localhost:9092"
+    "target.cluster.bootstrap.servers": "10.0.0.1:9092"
   },
   "name": "projects/${projectId}/locations/us-central1/connectClusters/connectcluster-${uniqueId}/connectors/managedkafkaconnector-${uniqueId}",
   "taskRestartPolicy": {
