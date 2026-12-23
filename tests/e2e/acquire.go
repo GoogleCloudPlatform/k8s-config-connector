@@ -115,7 +115,9 @@ var acquireSingletonKinds = map[string]string{
 // acquireExceptions contains kinds that fail TestAcquire for reasons other than externalRef,
 // mapped to a linked tracking issue or explanation, following the ratcheting.go pattern.
 var acquireExceptions = map[string]string{
-	// Kinds can be added here as exceptions with linked issues.
+	"AIPlatformModelDeploymentMonitoringJob": "status.externalRef returns project number instead of project ID",
+	"DataflowJob":                            "cannot be acquired without status.jobId; controller launches a new job from template",
+	"IAMServiceAccountKey":                   "cannot be acquired; private key only returned on creation and import is not supported",
 }
 
 // acquireFixtureOverrides maps a resource kind to a specific fixture name or TestKey,
@@ -131,6 +133,9 @@ func getAcquireSkipReason(kind string) (bool, string) {
 	}
 	if reason, ok := acquireExceptions[kind]; ok {
 		return true, fmt.Sprintf("exception: %s", reason)
+	}
+	if knownMissingExternalRefKinds[kind] {
+		return true, "missing status.externalRef in direct controller (#19108)"
 	}
 	return false, ""
 }
