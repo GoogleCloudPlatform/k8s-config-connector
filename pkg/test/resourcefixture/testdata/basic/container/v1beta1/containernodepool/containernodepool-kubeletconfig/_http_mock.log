@@ -1,3 +1,4 @@
+# Phase: CREATE
 GET https://container.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1-a/clusters/cluster-sample-${uniqueId}?alt=json&prettyPrint=false
 
 404 Not Found
@@ -936,6 +937,7 @@ Content-Type: application/json
 {
   "nodePool": {
     "config": {
+      "flexStart": false,
       "kubeletConfig": {
         "cpuCfsQuota": true,
         "cpuCfsQuotaPeriod": "100ms",
@@ -944,6 +946,7 @@ Content-Type: application/json
         "imageGcLowThresholdPercent": 50,
         "imageMaximumGcAge": "1h0m0s",
         "imageMinimumGcAge": "1m0s",
+        "insecureKubeletReadonlyPortEnabled": false,
         "podPidsLimit": "1024"
       }
     },
@@ -997,6 +1000,7 @@ X-Xss-Protection: 0
     "diskSizeGb": 100,
     "diskType": "pd-balanced",
     "effectiveCgroupMode": 2,
+    "flexStart": false,
     "imageType": "COS_CONTAINERD",
     "kubeletConfig": {
       "cpuCfsQuota": true,
@@ -1064,6 +1068,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: UPDATE
 PUT https://container.googleapis.com/v1/projects/${projectId}/locations/us-central1-a/clusters/cluster-sample-${uniqueId}/nodePools/nodepool-sample-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 
@@ -1076,6 +1081,7 @@ Content-Type: application/json
     "imageGcLowThresholdPercent": 60,
     "imageMaximumGcAge": "2h0m0s",
     "imageMinimumGcAge": "2m0s",
+    "insecureKubeletReadonlyPortEnabled": true,
     "podPidsLimit": "2048"
   },
   "name": "projects/${projectId}/locations/us-central1-a/clusters/cluster-sample-${uniqueId}/nodePools/nodepool-sample-${uniqueId}"
@@ -1125,6 +1131,7 @@ X-Xss-Protection: 0
     "diskSizeGb": 100,
     "diskType": "pd-balanced",
     "effectiveCgroupMode": 2,
+    "flexStart": false,
     "imageType": "COS_CONTAINERD",
     "kubeletConfig": {
       "cpuCfsQuota": true,
@@ -1134,7 +1141,7 @@ X-Xss-Protection: 0
       "imageGcLowThresholdPercent": 60,
       "imageMaximumGcAge": "2h0m0s",
       "imageMinimumGcAge": "2m0s",
-      "insecureKubeletReadonlyPortEnabled": false,
+      "insecureKubeletReadonlyPortEnabled": true,
       "maxParallelImagePulls": 3,
       "podPidsLimit": "2048"
     },
@@ -1192,6 +1199,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: DELETE
 DELETE https://container.googleapis.com/v1/projects/${projectId}/locations/us-central1-a/clusters/cluster-sample-${uniqueId}/nodePools/nodepool-sample-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 

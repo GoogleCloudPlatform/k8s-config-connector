@@ -1455,7 +1455,7 @@ func KubeletConfig_FromProto(mapCtx *direct.MapContext, in *pb.NodeKubeletConfig
 	out.CPUCfsQuota = direct.BoolValue_FromProto(mapCtx, in.GetCpuCfsQuota())
 	out.CPUCfsQuotaPeriod = direct.LazyPtr(in.GetCpuCfsQuotaPeriod())
 	out.PodPidsLimit = direct.LazyPtr(in.GetPodPidsLimit())
-	// MISSING: InsecureKubeletReadonlyPortEnabled
+	out.InsecureKubeletReadonlyPortEnabled = in.InsecureKubeletReadonlyPortEnabled
 	out.ImageGcLowThresholdPercent = direct.LazyPtr(in.GetImageGcLowThresholdPercent())
 	out.ImageGcHighThresholdPercent = direct.LazyPtr(in.GetImageGcHighThresholdPercent())
 	out.ImageMinimumGcAge = direct.LazyPtr(in.GetImageMinimumGcAge())
@@ -1485,7 +1485,7 @@ func KubeletConfig_ToProto(mapCtx *direct.MapContext, in *krm.KubeletConfig) *pb
 	out.CpuCfsQuota = direct.BoolValue_ToProto(mapCtx, in.CPUCfsQuota)
 	out.CpuCfsQuotaPeriod = direct.ValueOf(in.CPUCfsQuotaPeriod)
 	out.PodPidsLimit = direct.ValueOf(in.PodPidsLimit)
-	// MISSING: InsecureKubeletReadonlyPortEnabled
+	out.InsecureKubeletReadonlyPortEnabled = in.InsecureKubeletReadonlyPortEnabled
 	out.ImageGcLowThresholdPercent = direct.ValueOf(in.ImageGcLowThresholdPercent)
 	out.ImageGcHighThresholdPercent = direct.ValueOf(in.ImageGcHighThresholdPercent)
 	out.ImageMinimumGcAge = direct.ValueOf(in.ImageMinimumGcAge)
@@ -2199,7 +2199,7 @@ func NodePoolNodeConfig_FromProto(mapCtx *direct.MapContext, in *pb.NodeConfig) 
 	// MISSING: MaxRunDuration
 	// MISSING: LocalSsdEncryptionMode
 	// MISSING: EffectiveCgroupMode
-	// MISSING: FlexStart
+	out.FlexStart = in.FlexStart
 	// MISSING: BootDisk
 	return out
 }
@@ -2262,7 +2262,7 @@ found existing non-generated mapping function "NodePoolNodeConfig_ToProto", skip
 		// MISSING: MaxRunDuration
 		// MISSING: LocalSsdEncryptionMode
 		// MISSING: EffectiveCgroupMode
-		// MISSING: FlexStart
+		out.FlexStart = in.FlexStart
 		// MISSING: BootDisk
 		return out
 	}

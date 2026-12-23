@@ -967,7 +967,7 @@ func expandNodePool(d *schema.ResourceData, prefix string) (*container.NodePool,
 	np := &container.NodePool{
 		Name:               name,
 		InitialNodeCount:   int64(nodeCount),
-		Config:             expandNodeConfig(d.Get(prefix + "node_config")),
+		Config:             expandNodeConfigWithData(d, prefix, d.Get(prefix + "node_config")),
 		Locations:          locations,
 		Version:            d.Get(prefix + "version").(string),
 		NetworkConfig:      expandNodeNetworkConfig(d.Get(prefix + "network_config")),
@@ -1773,7 +1773,7 @@ func nodePoolUpdate(d *schema.ResourceData, meta interface{}, nodePoolInfo *Node
 		if d.HasChange(prefix + "node_config.0.kubelet_config") {
 			req := &container.UpdateNodePoolRequest{
 				NodePoolId: name,
-				KubeletConfig: expandKubeletConfig(
+				KubeletConfig: expandKubeletConfigWithData(d, prefix,
 					d.Get(prefix + "node_config.0.kubelet_config")),
 			}
 			if req.KubeletConfig == nil {

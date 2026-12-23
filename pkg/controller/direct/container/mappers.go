@@ -573,6 +573,9 @@ func NodePoolNodeConfig_FromProto(mapCtx *direct.MapContext, in *pb.NodeConfig) 
 	out.NodeConfig_SoleTenantConfig = NodeConfig_SoleTenantConfig_FromProto(mapCtx, in.GetSoleTenantConfig())
 	out.ContainerdConfig = ContainerdConfig_FromProto(mapCtx, in.GetContainerdConfig())
 	out.ResourceManagerTags = map_string_string_FromProto(mapCtx, in.GetResourceManagerTags())
+	if in.FlexStart != nil {
+		out.FlexStart = direct.PtrTo(*in.FlexStart)
+	}
 	return out
 }
 
@@ -631,6 +634,9 @@ func NodePoolNodeConfig_ToProto(mapCtx *direct.MapContext, in *krm.NodePoolNodeC
 	out.SoleTenantConfig = NodeConfig_SoleTenantConfig_ToProto(mapCtx, in.NodeConfig_SoleTenantConfig)
 	out.ContainerdConfig = ContainerdConfig_ToProto(mapCtx, in.ContainerdConfig)
 	out.ResourceManagerTags = map_string_string_ToProto(mapCtx, in.ResourceManagerTags)
+	if in.FlexStart != nil {
+		out.FlexStart = direct.PtrTo(*in.FlexStart)
+	}
 	return out
 }
 

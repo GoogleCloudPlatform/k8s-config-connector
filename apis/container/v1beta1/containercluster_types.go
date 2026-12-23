@@ -679,6 +679,10 @@ type KubeletConfig struct {
 	/* Maximum age an image can be unused before it is garbage collected. */
 	// +kcc:proto:field=google.container.v1.NodeKubeletConfig.image_maximum_gc_age
 	ImageMaximumGcAge *string `json:"imageMaximumGcAge,omitempty"`
+
+	/* Enable or disable Kubelet read only port. */
+	// +kcc:proto:field=google.container.v1.NodeKubeletConfig.insecure_kubelet_readonly_port_enabled
+	InsecureKubeletReadonlyPortEnabled *bool `json:"insecureKubeletReadonlyPortEnabled,omitempty"`
 }
 
 // +kcc:proto=google.container.v1.LinuxNodeConfig

@@ -198,6 +198,10 @@ type NodePoolNodeConfig struct {
 	// +kcc:proto:field=google.container.v1.NodeConfig.fast_socket
 	FastSocket *FastSocket `json:"fastSocket,omitempty"`
 
+	/* Immutable. Flex Start flag for enabling Flex Start VM. */
+	// +kcc:proto:field=google.container.v1.NodeConfig.flex_start
+	FlexStart *bool `json:"flexStart,omitempty"`
+
 	/* Immutable. GCFS configuration for this node. */
 	// +kcc:proto:field=google.container.v1.NodeConfig.gcfs_config
 	GcfsConfig *GcfsConfig `json:"gcfsConfig,omitempty"`

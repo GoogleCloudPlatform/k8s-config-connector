@@ -1,3 +1,4 @@
+# Phase: CREATE
 GET https://container.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1-a/clusters/cluster-sample-${uniqueId}?alt=json&prettyPrint=false
 
 404 Not Found
@@ -199,7 +200,8 @@ X-Xss-Protection: 0
     "networkPolicyConfig": {
       "disabled": true
     },
-    "nodeReadinessConfig": {}
+    "nodeReadinessConfig": {},
+    "slurmOperatorConfig": {}
   },
   "anonymousAuthenticationConfig": {
     "mode": "LIMITED"
@@ -237,7 +239,7 @@ X-Xss-Protection: 0
       "allowExternalTraffic": false,
       "enableK8sCertsViaDns": false,
       "enableK8sTokensViaDns": false,
-      "endpoint": "gke-7fc79386dc1b4394839cc4c8f090116d70d9-${projectNumber}.us-central1-a.gke.goog"
+      "endpoint": "gke-bf27c27089d84d3cbad9a4e420948bea2210-${projectNumber}.us-central1-a.gke.goog"
     },
     "ipEndpointsConfig": {
       "authorizedNetworksConfig": {
@@ -275,6 +277,7 @@ X-Xss-Protection: 0
     "clusterIpv4Cidr": "10.112.0.0/14",
     "clusterIpv4CidrBlock": "10.112.0.0/14",
     "clusterSecondaryRangeName": "gke-cluster-sample-${uniqueId}-pods-7b2f8c84",
+    "defaultPodIpv4RangeUtilization": 0.001,
     "networkTierConfig": {
       "networkTier": "NETWORK_TIER_DEFAULT"
     },
@@ -351,7 +354,11 @@ X-Xss-Protection: 0
     "imageType": "COS_CONTAINERD",
     "kubeletConfig": {
       "insecureKubeletReadonlyPortEnabled": false,
-      "maxParallelImagePulls": 2
+      "maxParallelImagePulls": 2,
+      "reservedResourcesConfig": {
+        "effectiveCpuReservedMillicore": "1060",
+        "effectiveMemoryReservedMib": "1019"
+      }
     },
     "machineType": "e2-medium",
     "metadata": {
@@ -438,7 +445,7 @@ X-Xss-Protection: 0
         },
         "windowsNodeConfig": {}
       },
-      "etag": "10adf0f2-cc95-42ec-b048-bf38998b81c0",
+      "etag": "abcdef0123A=",
       "initialNodeCount": 1,
       "instanceGroupUrls": [
         "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroupManagers/gke-containercluster-abcdef-normalized-grp"
@@ -461,7 +468,8 @@ X-Xss-Protection: 0
         "networkTierConfig": {
           "networkTier": "NETWORK_TIER_DEFAULT"
         },
-        "podIpv4CidrBlock": "10.32.0.0/14",
+        "podIpv4CidrBlock": "10.44.0.0/14",
+        "podIpv4RangeUtilization": 0.001,
         "podRange": "gke-cluster-sample-${uniqueId}-pods-7b2f8c84",
         "subnetwork": "projects/${projectId}/regions/us-central1/subnetworks/default"
       },
@@ -534,7 +542,7 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "baseInstanceName": "gke-cluster-sample-cd6dx-default-pool-33304e77",
+  "baseInstanceName": "gke-cluster-sample-wmvqj-default-pool-4a6af221",
   "creationTimestamp": "2024-04-01T12:34:56.123456Z",
   "currentActions": {
     "abandoning": 0,
@@ -560,7 +568,7 @@ X-Xss-Protection: 0
     "forceUpdateOnRepair": "YES",
     "onFailedHealthCheck": "DEFAULT_ACTION"
   },
-  "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-cd6dx-default-pool-33304e77",
+  "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-wmvqj-default-pool-4a6af221",
   "kind": "compute#instanceGroupManager",
   "listManagedInstancesResults": "PAGINATED",
   "name": "gke-containercluster-abcdef-normalized-grp",
@@ -608,7 +616,7 @@ X-Xss-Protection: 0
   },
   "versions": [
     {
-      "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-cd6dx-default-pool-33304e77",
+      "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-wmvqj-default-pool-4a6af221",
       "targetSize": {
         "calculated": 1
       }
@@ -648,7 +656,8 @@ X-Xss-Protection: 0
     "networkPolicyConfig": {
       "disabled": true
     },
-    "nodeReadinessConfig": {}
+    "nodeReadinessConfig": {},
+    "slurmOperatorConfig": {}
   },
   "anonymousAuthenticationConfig": {
     "mode": "LIMITED"
@@ -686,7 +695,7 @@ X-Xss-Protection: 0
       "allowExternalTraffic": false,
       "enableK8sCertsViaDns": false,
       "enableK8sTokensViaDns": false,
-      "endpoint": "gke-7fc79386dc1b4394839cc4c8f090116d70d9-${projectNumber}.us-central1-a.gke.goog"
+      "endpoint": "gke-bf27c27089d84d3cbad9a4e420948bea2210-${projectNumber}.us-central1-a.gke.goog"
     },
     "ipEndpointsConfig": {
       "authorizedNetworksConfig": {
@@ -724,6 +733,7 @@ X-Xss-Protection: 0
     "clusterIpv4Cidr": "10.112.0.0/14",
     "clusterIpv4CidrBlock": "10.112.0.0/14",
     "clusterSecondaryRangeName": "gke-cluster-sample-${uniqueId}-pods-7b2f8c84",
+    "defaultPodIpv4RangeUtilization": 0.001,
     "networkTierConfig": {
       "networkTier": "NETWORK_TIER_DEFAULT"
     },
@@ -800,7 +810,11 @@ X-Xss-Protection: 0
     "imageType": "COS_CONTAINERD",
     "kubeletConfig": {
       "insecureKubeletReadonlyPortEnabled": false,
-      "maxParallelImagePulls": 2
+      "maxParallelImagePulls": 2,
+      "reservedResourcesConfig": {
+        "effectiveCpuReservedMillicore": "1060",
+        "effectiveMemoryReservedMib": "1019"
+      }
     },
     "machineType": "e2-medium",
     "metadata": {
@@ -887,7 +901,7 @@ X-Xss-Protection: 0
         },
         "windowsNodeConfig": {}
       },
-      "etag": "10adf0f2-cc95-42ec-b048-bf38998b81c0",
+      "etag": "abcdef0123A=",
       "initialNodeCount": 1,
       "instanceGroupUrls": [
         "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroupManagers/gke-containercluster-abcdef-normalized-grp"
@@ -910,7 +924,8 @@ X-Xss-Protection: 0
         "networkTierConfig": {
           "networkTier": "NETWORK_TIER_DEFAULT"
         },
-        "podIpv4CidrBlock": "10.32.0.0/14",
+        "podIpv4CidrBlock": "10.44.0.0/14",
+        "podIpv4RangeUtilization": 0.001,
         "podRange": "gke-cluster-sample-${uniqueId}-pods-7b2f8c84",
         "subnetwork": "projects/${projectId}/regions/us-central1/subnetworks/default"
       },
@@ -983,7 +998,7 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "baseInstanceName": "gke-cluster-sample-cd6dx-default-pool-33304e77",
+  "baseInstanceName": "gke-cluster-sample-wmvqj-default-pool-4a6af221",
   "creationTimestamp": "2024-04-01T12:34:56.123456Z",
   "currentActions": {
     "abandoning": 0,
@@ -1009,7 +1024,7 @@ X-Xss-Protection: 0
     "forceUpdateOnRepair": "YES",
     "onFailedHealthCheck": "DEFAULT_ACTION"
   },
-  "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-cd6dx-default-pool-33304e77",
+  "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-wmvqj-default-pool-4a6af221",
   "kind": "compute#instanceGroupManager",
   "listManagedInstancesResults": "PAGINATED",
   "name": "gke-containercluster-abcdef-normalized-grp",
@@ -1057,7 +1072,7 @@ X-Xss-Protection: 0
   },
   "versions": [
     {
-      "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-cd6dx-default-pool-33304e77",
+      "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-wmvqj-default-pool-4a6af221",
       "targetSize": {
         "calculated": 1
       }
@@ -1111,6 +1126,7 @@ Content-Type: application/json
         "imageGcLowThresholdPercent": 50,
         "imageMaximumGcAge": "1h0m0s",
         "imageMinimumGcAge": "1m0s",
+        "insecureKubeletReadonlyPortEnabled": false,
         "podPidsLimit": "1024"
       },
       "loggingConfig": {
@@ -1288,7 +1304,7 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "baseInstanceName": "gke-cluster-sample-c-nodepool-sample--9d9966bb",
+  "baseInstanceName": "gke-cluster-sample-w-nodepool-sample--106a760a",
   "creationTimestamp": "2024-04-01T12:34:56.123456Z",
   "currentActions": {
     "abandoning": 0,
@@ -1314,7 +1330,7 @@ X-Xss-Protection: 0
     "forceUpdateOnRepair": "YES",
     "onFailedHealthCheck": "DEFAULT_ACTION"
   },
-  "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-c-nodepool-sample--9d9966bb",
+  "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-w-nodepool-sample--106a760a",
   "kind": "compute#instanceGroupManager",
   "listManagedInstancesResults": "PAGINATED",
   "name": "gke-containercluster-abcdef-normalized-grp",
@@ -1362,7 +1378,7 @@ X-Xss-Protection: 0
   },
   "versions": [
     {
-      "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-c-nodepool-sample--9d9966bb",
+      "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-w-nodepool-sample--106a760a",
       "targetSize": {
         "calculated": 1
       }
@@ -1489,7 +1505,7 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "baseInstanceName": "gke-cluster-sample-c-nodepool-sample--9d9966bb",
+  "baseInstanceName": "gke-cluster-sample-w-nodepool-sample--106a760a",
   "creationTimestamp": "2024-04-01T12:34:56.123456Z",
   "currentActions": {
     "abandoning": 0,
@@ -1515,7 +1531,7 @@ X-Xss-Protection: 0
     "forceUpdateOnRepair": "YES",
     "onFailedHealthCheck": "DEFAULT_ACTION"
   },
-  "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-c-nodepool-sample--9d9966bb",
+  "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-w-nodepool-sample--106a760a",
   "kind": "compute#instanceGroupManager",
   "listManagedInstancesResults": "PAGINATED",
   "name": "gke-containercluster-abcdef-normalized-grp",
@@ -1563,7 +1579,7 @@ X-Xss-Protection: 0
   },
   "versions": [
     {
-      "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-c-nodepool-sample--9d9966bb",
+      "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-w-nodepool-sample--106a760a",
       "targetSize": {
         "calculated": 1
       }
@@ -1574,6 +1590,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: UPDATE
 GET https://container.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1-a/clusters/cluster-sample-${uniqueId}/nodePools/nodepool-sample-${uniqueId}?alt=json&prettyPrint=false
 
 200 OK
@@ -1690,7 +1707,7 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "baseInstanceName": "gke-cluster-sample-c-nodepool-sample--9d9966bb",
+  "baseInstanceName": "gke-cluster-sample-w-nodepool-sample--106a760a",
   "creationTimestamp": "2024-04-01T12:34:56.123456Z",
   "currentActions": {
     "abandoning": 0,
@@ -1716,7 +1733,7 @@ X-Xss-Protection: 0
     "forceUpdateOnRepair": "YES",
     "onFailedHealthCheck": "DEFAULT_ACTION"
   },
-  "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-c-nodepool-sample--9d9966bb",
+  "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-w-nodepool-sample--106a760a",
   "kind": "compute#instanceGroupManager",
   "listManagedInstancesResults": "PAGINATED",
   "name": "gke-containercluster-abcdef-normalized-grp",
@@ -1764,7 +1781,7 @@ X-Xss-Protection: 0
   },
   "versions": [
     {
-      "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-c-nodepool-sample--9d9966bb",
+      "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-w-nodepool-sample--106a760a",
       "targetSize": {
         "calculated": 1
       }
@@ -1890,6 +1907,7 @@ Content-Type: application/json
     "imageGcLowThresholdPercent": 60,
     "imageMaximumGcAge": "2h0m0s",
     "imageMinimumGcAge": "2m0s",
+    "insecureKubeletReadonlyPortEnabled": true,
     "podPidsLimit": "2048"
   },
   "nodePoolId": "nodepool-sample-${uniqueId}"
@@ -1995,7 +2013,8 @@ X-Xss-Protection: 0
     "networkPolicyConfig": {
       "disabled": true
     },
-    "nodeReadinessConfig": {}
+    "nodeReadinessConfig": {},
+    "slurmOperatorConfig": {}
   },
   "anonymousAuthenticationConfig": {
     "mode": "LIMITED"
@@ -2033,7 +2052,7 @@ X-Xss-Protection: 0
       "allowExternalTraffic": false,
       "enableK8sCertsViaDns": false,
       "enableK8sTokensViaDns": false,
-      "endpoint": "gke-7fc79386dc1b4394839cc4c8f090116d70d9-${projectNumber}.us-central1-a.gke.goog"
+      "endpoint": "gke-bf27c27089d84d3cbad9a4e420948bea2210-${projectNumber}.us-central1-a.gke.goog"
     },
     "ipEndpointsConfig": {
       "authorizedNetworksConfig": {
@@ -2149,7 +2168,11 @@ X-Xss-Protection: 0
     "imageType": "COS_CONTAINERD",
     "kubeletConfig": {
       "insecureKubeletReadonlyPortEnabled": false,
-      "maxParallelImagePulls": 2
+      "maxParallelImagePulls": 2,
+      "reservedResourcesConfig": {
+        "effectiveCpuReservedMillicore": "1060",
+        "effectiveMemoryReservedMib": "1019"
+      }
     },
     "machineType": "e2-medium",
     "metadata": {
@@ -2236,7 +2259,7 @@ X-Xss-Protection: 0
         },
         "windowsNodeConfig": {}
       },
-      "etag": "10adf0f2-cc95-42ec-b048-bf38998b81c0",
+      "etag": "abcdef0123A=",
       "initialNodeCount": 1,
       "instanceGroupUrls": [
         "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroupManagers/gke-containercluster-abcdef-normalized-grp"
@@ -2259,7 +2282,7 @@ X-Xss-Protection: 0
         "networkTierConfig": {
           "networkTier": "NETWORK_TIER_DEFAULT"
         },
-        "podIpv4CidrBlock": "10.32.0.0/14",
+        "podIpv4CidrBlock": "10.44.0.0/14",
         "podIpv4RangeUtilization": 0.003,
         "podRange": "gke-cluster-sample-${uniqueId}-pods-7b2f8c84",
         "subnetwork": "projects/${projectId}/regions/us-central1/subnetworks/default"
@@ -2291,7 +2314,7 @@ X-Xss-Protection: 0
           "imageGcLowThresholdPercent": 60,
           "imageMaximumGcAge": "2h0m0s",
           "imageMinimumGcAge": "2m0s",
-          "insecureKubeletReadonlyPortEnabled": false,
+          "insecureKubeletReadonlyPortEnabled": true,
           "maxParallelImagePulls": 3,
           "podPidsLimit": "2048"
         },
@@ -2325,7 +2348,7 @@ X-Xss-Protection: 0
         },
         "windowsNodeConfig": {}
       },
-      "etag": "a726d50a-53ec-4ccd-9ef4-618e04b2457d",
+      "etag": "abcdef0123A=",
       "initialNodeCount": 1,
       "instanceGroupUrls": [
         "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroupManagers/gke-containercluster-abcdef-normalized-grp"
@@ -2348,7 +2371,7 @@ X-Xss-Protection: 0
         "networkTierConfig": {
           "networkTier": "NETWORK_TIER_DEFAULT"
         },
-        "podIpv4CidrBlock": "10.32.0.0/14",
+        "podIpv4CidrBlock": "10.44.0.0/14",
         "podIpv4RangeUtilization": 0.003,
         "podRange": "gke-cluster-sample-${uniqueId}-pods-7b2f8c84",
         "subnetwork": "projects/${projectId}/regions/us-central1/subnetworks/default"
@@ -2439,7 +2462,7 @@ X-Xss-Protection: 0
       "imageGcLowThresholdPercent": 60,
       "imageMaximumGcAge": "2h0m0s",
       "imageMinimumGcAge": "2m0s",
-      "insecureKubeletReadonlyPortEnabled": false,
+      "insecureKubeletReadonlyPortEnabled": true,
       "maxParallelImagePulls": 3,
       "podPidsLimit": "2048"
     },
@@ -2525,7 +2548,7 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "baseInstanceName": "gke-cluster-sample-c-nodepool-sample--9d9966bb",
+  "baseInstanceName": "gke-cluster-sample-w-nodepool-sample--106a760a",
   "creationTimestamp": "2024-04-01T12:34:56.123456Z",
   "currentActions": {
     "abandoning": 0,
@@ -2551,7 +2574,7 @@ X-Xss-Protection: 0
     "forceUpdateOnRepair": "YES",
     "onFailedHealthCheck": "DEFAULT_ACTION"
   },
-  "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-c-nodepool-sample--feafb1e6",
+  "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-w-nodepool-sample--0b57e1b0",
   "kind": "compute#instanceGroupManager",
   "listManagedInstancesResults": "PAGINATED",
   "name": "gke-containercluster-abcdef-normalized-grp",
@@ -2599,7 +2622,7 @@ X-Xss-Protection: 0
   },
   "versions": [
     {
-      "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-c-nodepool-sample--feafb1e6",
+      "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-w-nodepool-sample--0b57e1b0",
       "targetSize": {
         "calculated": 1
       }
@@ -2610,6 +2633,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: DELETE
 GET https://container.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1-a/clusters/cluster-sample-${uniqueId}/nodePools/nodepool-sample-${uniqueId}?alt=json&prettyPrint=false
 
 200 OK
@@ -2640,7 +2664,7 @@ X-Xss-Protection: 0
       "imageGcLowThresholdPercent": 60,
       "imageMaximumGcAge": "2h0m0s",
       "imageMinimumGcAge": "2m0s",
-      "insecureKubeletReadonlyPortEnabled": false,
+      "insecureKubeletReadonlyPortEnabled": true,
       "maxParallelImagePulls": 3,
       "podPidsLimit": "2048"
     },
@@ -2726,7 +2750,7 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "baseInstanceName": "gke-cluster-sample-c-nodepool-sample--9d9966bb",
+  "baseInstanceName": "gke-cluster-sample-w-nodepool-sample--106a760a",
   "creationTimestamp": "2024-04-01T12:34:56.123456Z",
   "currentActions": {
     "abandoning": 0,
@@ -2752,7 +2776,7 @@ X-Xss-Protection: 0
     "forceUpdateOnRepair": "YES",
     "onFailedHealthCheck": "DEFAULT_ACTION"
   },
-  "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-c-nodepool-sample--feafb1e6",
+  "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-w-nodepool-sample--0b57e1b0",
   "kind": "compute#instanceGroupManager",
   "listManagedInstancesResults": "PAGINATED",
   "name": "gke-containercluster-abcdef-normalized-grp",
@@ -2800,7 +2824,7 @@ X-Xss-Protection: 0
   },
   "versions": [
     {
-      "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-c-nodepool-sample--feafb1e6",
+      "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-w-nodepool-sample--0b57e1b0",
       "targetSize": {
         "calculated": 1
       }
@@ -2841,7 +2865,7 @@ X-Xss-Protection: 0
       "imageGcLowThresholdPercent": 60,
       "imageMaximumGcAge": "2h0m0s",
       "imageMinimumGcAge": "2m0s",
-      "insecureKubeletReadonlyPortEnabled": false,
+      "insecureKubeletReadonlyPortEnabled": true,
       "maxParallelImagePulls": 3,
       "podPidsLimit": "2048"
     },
@@ -2992,7 +3016,8 @@ X-Xss-Protection: 0
     "networkPolicyConfig": {
       "disabled": true
     },
-    "nodeReadinessConfig": {}
+    "nodeReadinessConfig": {},
+    "slurmOperatorConfig": {}
   },
   "anonymousAuthenticationConfig": {
     "mode": "LIMITED"
@@ -3030,7 +3055,7 @@ X-Xss-Protection: 0
       "allowExternalTraffic": false,
       "enableK8sCertsViaDns": false,
       "enableK8sTokensViaDns": false,
-      "endpoint": "gke-7fc79386dc1b4394839cc4c8f090116d70d9-${projectNumber}.us-central1-a.gke.goog"
+      "endpoint": "gke-bf27c27089d84d3cbad9a4e420948bea2210-${projectNumber}.us-central1-a.gke.goog"
     },
     "ipEndpointsConfig": {
       "authorizedNetworksConfig": {
@@ -3145,7 +3170,11 @@ X-Xss-Protection: 0
     "imageType": "COS_CONTAINERD",
     "kubeletConfig": {
       "insecureKubeletReadonlyPortEnabled": false,
-      "maxParallelImagePulls": 2
+      "maxParallelImagePulls": 2,
+      "reservedResourcesConfig": {
+        "effectiveCpuReservedMillicore": "1060",
+        "effectiveMemoryReservedMib": "1019"
+      }
     },
     "machineType": "e2-medium",
     "metadata": {
@@ -3232,7 +3261,7 @@ X-Xss-Protection: 0
         },
         "windowsNodeConfig": {}
       },
-      "etag": "10adf0f2-cc95-42ec-b048-bf38998b81c0",
+      "etag": "abcdef0123A=",
       "initialNodeCount": 1,
       "instanceGroupUrls": [
         "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroupManagers/gke-containercluster-abcdef-normalized-grp"
@@ -3255,7 +3284,7 @@ X-Xss-Protection: 0
         "networkTierConfig": {
           "networkTier": "NETWORK_TIER_DEFAULT"
         },
-        "podIpv4CidrBlock": "10.32.0.0/14",
+        "podIpv4CidrBlock": "10.44.0.0/14",
         "podIpv4RangeUtilization": 0.001,
         "podRange": "gke-cluster-sample-${uniqueId}-pods-7b2f8c84",
         "subnetwork": "projects/${projectId}/regions/us-central1/subnetworks/default"
@@ -3329,7 +3358,7 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "baseInstanceName": "gke-cluster-sample-cd6dx-default-pool-33304e77",
+  "baseInstanceName": "gke-cluster-sample-wmvqj-default-pool-4a6af221",
   "creationTimestamp": "2024-04-01T12:34:56.123456Z",
   "currentActions": {
     "abandoning": 0,
@@ -3355,7 +3384,7 @@ X-Xss-Protection: 0
     "forceUpdateOnRepair": "YES",
     "onFailedHealthCheck": "DEFAULT_ACTION"
   },
-  "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-cd6dx-default-pool-33304e77",
+  "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-wmvqj-default-pool-4a6af221",
   "kind": "compute#instanceGroupManager",
   "listManagedInstancesResults": "PAGINATED",
   "name": "gke-containercluster-abcdef-normalized-grp",
@@ -3403,7 +3432,7 @@ X-Xss-Protection: 0
   },
   "versions": [
     {
-      "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-cd6dx-default-pool-33304e77",
+      "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-wmvqj-default-pool-4a6af221",
       "targetSize": {
         "calculated": 1
       }
@@ -3443,7 +3472,8 @@ X-Xss-Protection: 0
     "networkPolicyConfig": {
       "disabled": true
     },
-    "nodeReadinessConfig": {}
+    "nodeReadinessConfig": {},
+    "slurmOperatorConfig": {}
   },
   "anonymousAuthenticationConfig": {
     "mode": "LIMITED"
@@ -3481,7 +3511,7 @@ X-Xss-Protection: 0
       "allowExternalTraffic": false,
       "enableK8sCertsViaDns": false,
       "enableK8sTokensViaDns": false,
-      "endpoint": "gke-7fc79386dc1b4394839cc4c8f090116d70d9-${projectNumber}.us-central1-a.gke.goog"
+      "endpoint": "gke-bf27c27089d84d3cbad9a4e420948bea2210-${projectNumber}.us-central1-a.gke.goog"
     },
     "ipEndpointsConfig": {
       "authorizedNetworksConfig": {
@@ -3596,7 +3626,11 @@ X-Xss-Protection: 0
     "imageType": "COS_CONTAINERD",
     "kubeletConfig": {
       "insecureKubeletReadonlyPortEnabled": false,
-      "maxParallelImagePulls": 2
+      "maxParallelImagePulls": 2,
+      "reservedResourcesConfig": {
+        "effectiveCpuReservedMillicore": "1060",
+        "effectiveMemoryReservedMib": "1019"
+      }
     },
     "machineType": "e2-medium",
     "metadata": {
@@ -3683,7 +3717,7 @@ X-Xss-Protection: 0
         },
         "windowsNodeConfig": {}
       },
-      "etag": "10adf0f2-cc95-42ec-b048-bf38998b81c0",
+      "etag": "abcdef0123A=",
       "initialNodeCount": 1,
       "instanceGroupUrls": [
         "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroupManagers/gke-containercluster-abcdef-normalized-grp"
@@ -3706,7 +3740,7 @@ X-Xss-Protection: 0
         "networkTierConfig": {
           "networkTier": "NETWORK_TIER_DEFAULT"
         },
-        "podIpv4CidrBlock": "10.32.0.0/14",
+        "podIpv4CidrBlock": "10.44.0.0/14",
         "podIpv4RangeUtilization": 0.001,
         "podRange": "gke-cluster-sample-${uniqueId}-pods-7b2f8c84",
         "subnetwork": "projects/${projectId}/regions/us-central1/subnetworks/default"

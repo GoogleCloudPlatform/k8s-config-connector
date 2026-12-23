@@ -22,6 +22,7 @@ spec:
   location: us-central1-a
   initialNodeCount: 1
   nodeConfig:
+    flexStart: false
     kubeletConfig:
       cpuCfsQuota: true
       cpuCfsQuotaPeriod: "100ms"
@@ -31,3 +32,4 @@ spec:
       imageGcHighThresholdPercent: 70
       imageMinimumGcAge: "1m0s"
       imageMaximumGcAge: "1h0m0s"
+      insecureKubeletReadonlyPortEnabled: false
