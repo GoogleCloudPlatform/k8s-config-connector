@@ -1,0 +1,12 @@
+GET https://accesscontextmanager.googleapis.com/v1/accessPolicies/${accessPolicyID}?alt=json
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "etag": "abcdef0123A=",
+  "name": "accessPolicies/${accessPolicyID}",
+  "parent": "organizations/${organizationID}",
+  "title": "Updated Access Policy ${uniqueId}"
+}

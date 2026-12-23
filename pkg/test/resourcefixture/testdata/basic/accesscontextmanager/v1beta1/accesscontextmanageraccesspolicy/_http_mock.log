@@ -88,8 +88,7 @@ X-Xss-Protection: 0
     "etag": "abcdef0123A=",
     "name": "accessPolicies/${accessPolicyID}",
     "parent": "organizations/${organizationID}",
-    "title": "Updated Access Policy ${uniqueId}",
-    "updateTime": "2024-04-01T12:34:56.123456Z"
+    "title": "Updated Access Policy ${uniqueId}"
   }
 }
 
@@ -113,8 +112,7 @@ X-Xss-Protection: 0
   "etag": "abcdef0123A=",
   "name": "accessPolicies/${accessPolicyID}",
   "parent": "organizations/${organizationID}",
-  "title": "Updated Access Policy ${uniqueId}",
-  "updateTime": "2024-04-01T12:34:56.123456Z"
+  "title": "Updated Access Policy ${uniqueId}"
 }
 
 ---
