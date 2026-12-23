@@ -768,6 +768,11 @@ func canonicalizeWorkloadIdentityPoolProviderOidc(des, initial *WorkloadIdentity
 	} else {
 		cDes.AllowedAudiences = des.AllowedAudiences
 	}
+	if canonicalizeJwksJson(des.JwksJson, initial.JwksJson) || dcl.IsZeroValue(des.JwksJson) {
+		cDes.JwksJson = initial.JwksJson
+	} else {
+		cDes.JwksJson = des.JwksJson
+	}
 
 	return cDes
 }
@@ -819,6 +824,9 @@ func canonicalizeNewWorkloadIdentityPoolProviderOidc(c *Client, des, nw *Workloa
 	}
 	if dcl.StringArrayCanonicalize(des.AllowedAudiences, nw.AllowedAudiences) {
 		nw.AllowedAudiences = des.AllowedAudiences
+	}
+	if canonicalizeJwksJson(des.JwksJson, nw.JwksJson) {
+		nw.JwksJson = des.JwksJson
 	}
 
 	return nw
@@ -1041,6 +1049,13 @@ func compareWorkloadIdentityPoolProviderOidcNewStyle(d, a interface{}, fn dcl.Fi
 	}
 
 	if ds, err := dcl.Diff(desired.AllowedAudiences, actual.AllowedAudiences, dcl.DiffInfo{OperationSelector: dcl.TriggersOperation("updateWorkloadIdentityPoolProviderUpdateWorkloadIdentityPoolProviderOperation")}, fn.AddNest("AllowedAudiences")); len(ds) != 0 || err != nil {
+		if err != nil {
+			return nil, err
+		}
+		diffs = append(diffs, ds...)
+	}
+
+	if ds, err := dcl.Diff(desired.JwksJson, actual.JwksJson, dcl.DiffInfo{CustomDiff: canonicalizeJwksJson, OperationSelector: dcl.TriggersOperation("updateWorkloadIdentityPoolProviderUpdateWorkloadIdentityPoolProviderOperation")}, fn.AddNest("JwksJson")); len(ds) != 0 || err != nil {
 		if err != nil {
 			return nil, err
 		}
@@ -1405,6 +1420,9 @@ func expandWorkloadIdentityPoolProviderOidc(c *Client, f *WorkloadIdentityPoolPr
 	if v := f.AllowedAudiences; v != nil {
 		m["allowedAudiences"] = v
 	}
+	if v := f.JwksJson; !dcl.IsEmptyValueIndirect(v) {
+		m["jwksJson"] = v
+	}
 
 	return m, nil
 }
@@ -1424,6 +1442,7 @@ func flattenWorkloadIdentityPoolProviderOidc(c *Client, i interface{}, res *Work
 	}
 	r.IssuerUri = dcl.FlattenString(m["issuerUri"])
 	r.AllowedAudiences = dcl.FlattenStringSlice(m["allowedAudiences"])
+	r.JwksJson = dcl.FlattenString(m["jwksJson"])
 
 	return r
 }

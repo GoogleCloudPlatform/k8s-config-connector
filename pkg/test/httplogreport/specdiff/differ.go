@@ -848,6 +848,14 @@ func jsonContainsExpected(actual, expected any) bool {
 			if aStr == eStr || (eStr != "" && strings.HasSuffix(aStr, "/"+eStr)) {
 				return true
 			}
+			var aJSON, eJSON any
+			if errA := json.Unmarshal([]byte(aStr), &aJSON); errA == nil {
+				if errE := json.Unmarshal([]byte(eStr), &eJSON); errE == nil {
+					if reflect.DeepEqual(aJSON, eJSON) {
+						return true
+					}
+				}
+			}
 		}
 		if eMap, eIsMap := expected.(map[string]any); eIsMap {
 			for k, v := range eMap {

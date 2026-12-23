@@ -16,8 +16,10 @@ package iam
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"fmt"
 	"io"
+	"reflect"
 	"regexp"
 	"strings"
 	"time"
@@ -74,6 +76,35 @@ func canonicalizeServiceAccountName(m, n interface{}) bool {
 	mVal := strings.Split(*mStr, "@")[0]
 	nVal := strings.Split(*nStr, "@")[0]
 	return dcl.PartialSelfLinkToSelfLink(&mVal, &nVal)
+}
+
+// canonicalizeJwksJson compares JWKS JSON strings semantically.
+func canonicalizeJwksJson(m, n interface{}) bool {
+	mStr, ok := m.(*string)
+	if !ok {
+		return false
+	}
+	nStr, ok := n.(*string)
+	if !ok {
+		return false
+	}
+	if mStr == nil && nStr == nil {
+		return true
+	}
+	if mStr == nil || nStr == nil {
+		return false
+	}
+	if *mStr == *nStr {
+		return true
+	}
+	var mObj, nObj interface{}
+	if err := json.Unmarshal([]byte(*mStr), &mObj); err != nil {
+		return false
+	}
+	if err := json.Unmarshal([]byte(*nStr), &nObj); err != nil {
+		return false
+	}
+	return reflect.DeepEqual(mObj, nObj)
 }
 
 func (c *Client) GetWorkloadIdentityPool(ctx context.Context, r *WorkloadIdentityPool) (*WorkloadIdentityPool, error) {

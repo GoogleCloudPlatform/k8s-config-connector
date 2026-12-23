@@ -17,3 +17,7 @@
 - `IAMPolicyBinding`: Implemented MockGCP support for `PolicyBindings` and `PrincipalAccessBoundaryPolicies` (`google.iam.v3`) under `mockgcp/mockiam/`, as well as `workloadIdentityPools` support (`google.iam.v1`). Generated grpc-gateway bindings for `google.iam.v3` protobuf services. Aligned mock behavior with real GCP golden logs using `StartLRO` for asynchronous operations.
 - `IAMPrincipalAccessBoundaryPolicy`: Implemented and verified MockGCP support under `mockgcp/mockiam/principalaccessboundarypolicies.go` with CRUD operations, parent validation, and LRO execution. Verified 0-diff golden log alignment between MockGCP (`_http_mock.log`) and real GCP (`_http.log`) across minimal and maximal test fixtures (`iamprincipalaccessboundarypolicy-minimal` and `iamprincipalaccessboundarypolicy-maximal`).
 
+## DCL Notes
+- `IAMWorkloadIdentityPoolProvider`: Added support for `spec.oidc.jwksJson`. When GCP IAM returns `jwksJson`, it formats the JSON string with indentation and newlines, whereas users specify unindented or differently formatted JSON. A standard `dcl.StringCanonicalize` fails with a diff on raw string mismatch. Implementing `canonicalizeJwksJson` using `json.Unmarshal` and `reflect.DeepEqual` across `iam_utils.go` and `workload_identity_pool_provider_internal.go` (with `CustomDiff: canonicalizeJwksJson` in `DiffInfo`) ensures whitespace and formatting differences do not trigger spurious update loops. Additionally, `spec.oidc.issuerUri` is immutable in GCP (`RequiresRecreate`) and cannot be updated in-place.
+
+
