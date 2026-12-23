@@ -16,10 +16,15 @@ package dataproc
 
 import (
 	"context"
+	"reflect"
 	"testing"
 
 	pb "cloud.google.com/go/dataproc/v2/apiv1/dataprocpb"
 	"google.golang.org/protobuf/types/known/durationpb"
+
+	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/dataproc/v1beta1"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/common"
 )
 
 func TestCompareDataprocAutoscalingPolicy(t *testing.T) {
@@ -239,5 +244,88 @@ func TestCompareDataprocAutoscalingPolicy(t *testing.T) {
 				t.Errorf("compareDataprocAutoscalingPolicy() diff.HasDiff() = %v, want %v (diff entries: %v)", gotDiff, tc.wantDiff, diff.Fields)
 			}
 		})
+	}
+}
+
+func TestUpdatePayloadPreservesUnsetFieldsFromActual(t *testing.T) {
+	mapCtx := &direct.MapContext{}
+
+	actualProto := &pb.AutoscalingPolicy{
+		Id:   "test-policy",
+		Name: "projects/test-project/regions/us-central1/autoscalingPolicies/test-policy",
+		Algorithm: &pb.AutoscalingPolicy_BasicAlgorithm{
+			BasicAlgorithm: &pb.BasicAutoscalingAlgorithm{
+				CooldownPeriod: &durationpb.Duration{Seconds: 120},
+				Config: &pb.BasicAutoscalingAlgorithm_YarnConfig{
+					YarnConfig: &pb.BasicYarnAutoscalingConfig{
+						GracefulDecommissionTimeout: &durationpb.Duration{Seconds: 120},
+						ScaleDownFactor:             0.5,
+						ScaleUpFactor:               0.4,
+					},
+				},
+			},
+		},
+		WorkerConfig: &pb.InstanceGroupAutoscalingPolicyConfig{
+			MinInstances: 2,
+			MaxInstances: 2,
+			Weight:       1,
+		},
+		SecondaryWorkerConfig: &pb.InstanceGroupAutoscalingPolicyConfig{
+			MinInstances: 0,
+			MaxInstances: 3,
+			Weight:       1,
+		},
+	}
+
+	desired := &krm.DataprocAutoscalingPolicy{
+		Spec: krm.DataprocAutoscalingPolicySpec{
+			BasicAlgorithm: &krm.BasicAutoscalingAlgorithm{
+				YarnConfig: &krm.BasicYarnAutoscalingConfig{
+					GracefulDecommissionTimeout: direct.LazyPtr("60s"),
+					ScaleDownFactor:             direct.LazyPtr(0.5),
+					ScaleUpFactor:               direct.LazyPtr(0.5),
+				},
+			},
+			WorkerConfig: &krm.InstanceGroupAutoscalingPolicyConfig{
+				MaxInstances: direct.LazyPtr(int64(2)),
+			},
+			SecondaryWorkerConfig: &krm.SecondaryInstanceGroupAutoscalingPolicyConfig{
+				MaxInstances: direct.LazyPtr(int64(2)),
+			},
+		},
+	}
+
+	actualKRM := DataprocAutoscalingPolicySpec_v1beta1_FromProto(mapCtx, actualProto)
+	if mapCtx.Err() != nil {
+		t.Fatalf("unexpected error converting actual to KRM: %v", mapCtx.Err())
+	}
+
+	mergedDesired := desired.DeepCopy()
+	common.MergeUnsetFields(reflect.ValueOf(&mergedDesired.Spec), reflect.ValueOf(actualKRM))
+	putPayload := DataprocAutoscalingPolicySpec_v1beta1_ToProto(mapCtx, &mergedDesired.Spec)
+	if mapCtx.Err() != nil {
+		t.Fatalf("unexpected error converting desired to proto: %v", mapCtx.Err())
+	}
+
+	// Verify that updated fields reflect desired:
+	if got := putPayload.GetBasicAlgorithm().GetYarnConfig().GetGracefulDecommissionTimeout().GetSeconds(); got != 60 {
+		t.Errorf("expected gracefulDecommissionTimeout 60, got %d", got)
+	}
+	if got := putPayload.GetSecondaryWorkerConfig().GetMaxInstances(); got != 2 {
+		t.Errorf("expected secondaryWorkerConfig.maxInstances 2, got %d", got)
+	}
+
+	// Verify that unset fields were preserved from actual in the PUT payload:
+	if got := putPayload.GetBasicAlgorithm().GetCooldownPeriod().GetSeconds(); got != 120 {
+		t.Errorf("expected cooldownPeriod to be preserved as 120s from actual, got %v", putPayload.GetBasicAlgorithm().GetCooldownPeriod())
+	}
+	if got := putPayload.GetWorkerConfig().GetMinInstances(); got != 2 {
+		t.Errorf("expected workerConfig.minInstances to be preserved as 2 from actual, got %d", got)
+	}
+	if got := putPayload.GetWorkerConfig().GetWeight(); got != 1 {
+		t.Errorf("expected workerConfig.weight to be preserved as 1 from actual, got %d", got)
+	}
+	if got := putPayload.GetSecondaryWorkerConfig().GetWeight(); got != 1 {
+		t.Errorf("expected secondaryWorkerConfig.weight to be preserved as 1 from actual, got %d", got)
 	}
 }

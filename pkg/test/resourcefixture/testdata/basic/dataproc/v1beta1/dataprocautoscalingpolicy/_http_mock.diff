@@ -16,32 +16,19 @@
 < PUT https://dataproc.googleapis.com/v1/projects/${projectId}/locations/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}?alt=json
 ---
 > PUT https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-122d121
-<     "cooldownPeriod": "120s",
-129a129
+129a130
 >   "name": "projects/${projectId}/regions/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}",
-131,132c131
-<     "maxInstances": 2,
-<     "weight": 1
----
->     "maxInstances": 2
-135,137c134
-<     "maxInstances": 2,
-<     "minInstances": 2,
-<     "weight": 1
----
->     "maxInstances": 2
-175c172,173
+175c176,177
 < GET https://dataproc.googleapis.com/v1/projects/${projectId}/locations/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}?alt=json
 ---
 > # Phase: DELETE
 > GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-212,213c210
+212,213c214
 < # Phase: DELETE
 < DELETE https://dataproc.googleapis.com/v1/projects/${projectId}/locations/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}?alt=json
 ---
 > DELETE https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-226,249c223
+226,249c227
 < {}
 < 
 < ---

@@ -23,6 +23,7 @@ package dataproc
 import (
 	"context"
 	"fmt"
+	"reflect"
 
 	dataproc "cloud.google.com/go/dataproc/v2/apiv1"
 	pb "cloud.google.com/go/dataproc/v2/apiv1/dataprocpb"
@@ -171,7 +172,9 @@ func (a *dataprocAutoscalingPolicyAdapter) Update(ctx context.Context, updateOp 
 		structuredreporting.ReportDiff(ctx, diffs)
 
 		mapCtx := &direct.MapContext{}
+		actualKRM := DataprocAutoscalingPolicySpec_v1beta1_FromProto(mapCtx, a.actual)
 		desired := a.desired.DeepCopy()
+		common.MergeUnsetFields(reflect.ValueOf(&desired.Spec), reflect.ValueOf(actualKRM))
 		policy := DataprocAutoscalingPolicySpec_v1beta1_ToProto(mapCtx, &desired.Spec)
 		if mapCtx.Err() != nil {
 			return mapCtx.Err()
