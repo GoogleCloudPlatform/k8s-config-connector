@@ -200,9 +200,7 @@ func getReadyCondition(status v1.ConditionStatus, reason string, message string)
 func (a *AnywhereCacheAdapter) Create(ctx context.Context, createOp *directbase.CreateOperation) error {
 	if a.GetDesiredState() == anywhereCacheStatePaused {
 		status := &krm.StorageAnywhereCacheStatus{}
-		if a.id.HasKnownId() {
-			status.ExternalRef = direct.LazyPtr(a.id.String())
-		}
+		status.ExternalRef = direct.LazyPtr(a.id.String())
 		return createOp.UpdateStatus(ctx, status, getReadyCondition(v1.ConditionFalse, k8s.UpdateFailed, pausedStateNotSupportedMessage))
 	}
 
@@ -279,11 +277,13 @@ func (a *AnywhereCacheAdapter) UpdateCache(ctx context.Context, updateOp DirectB
 	currentState := a.GetCurrentState()
 	if currentState == anywhereCacheStateCreating {
 		log.V(2).Info("Delaying update as AnywhereCache is in 'creating' state.", "name", a.id.String())
+		status.ExternalRef = direct.LazyPtr(a.id.String())
 		return updateOp.UpdateStatus(ctx, status, getReadyCondition(v1.ConditionFalse, k8s.Creating, k8s.CreatingMessage))
 	}
 
 	if a.GetDesiredState() == anywhereCacheStatePaused {
 		log.V(2).Info("desiredState 'paused' is no longer supported", "name", a.id.String())
+		status.ExternalRef = direct.LazyPtr(a.id.String())
 		return updateOp.UpdateStatus(ctx, status, getReadyCondition(v1.ConditionFalse, k8s.UpdateFailed, pausedStateNotSupportedMessage))
 	}
 
@@ -331,10 +331,12 @@ func (a *AnywhereCacheAdapter) UpdateCache(ctx context.Context, updateOp DirectB
 
 			// Do not wait for next reconcile, instead use RequestReque()
 			updateOp.RequestRequeue()
+			status.ExternalRef = direct.LazyPtr(a.id.String())
 			return updateOp.UpdateStatus(ctx, status, getReadyCondition(v1.ConditionFalse, k8s.Updating, k8s.UpdatingMessage))
 		}
 		// No other updates pending.
 		log.V(2).Info("State change completed, no further updates pending.", "name", a.id.String())
+		status.ExternalRef = direct.LazyPtr(a.id.String())
 		return updateOp.UpdateStatus(ctx, status, getReadyCondition(v1.ConditionTrue, k8s.UpToDate, k8s.UpToDateMessage))
 	}
 
@@ -342,11 +344,13 @@ func (a *AnywhereCacheAdapter) UpdateCache(ctx context.Context, updateOp DirectB
 	if len(paths) == 0 {
 		// Nothing remains to update for metadata.
 		log.V(2).Info("No metadata fields need update.", "name", a.id.String())
+		status.ExternalRef = direct.LazyPtr(a.id.String())
 		return updateOp.UpdateStatus(ctx, status, getReadyCondition(v1.ConditionTrue, k8s.UpToDate, k8s.UpToDateMessage))
 	} else if a.actual.GetPendingUpdate() {
 		// A previous metadata update is currently in progress. Attempting another update would result in failure.
 		// Therefore, this update must be delayed until the previous request is fulfilled.
 		log.V(2).Info("Delaying metadata update, as a previous update is already in progress.", "name", a.id.String())
+		status.ExternalRef = direct.LazyPtr(a.id.String())
 		return updateOp.UpdateStatus(ctx, status, getReadyCondition(v1.ConditionFalse, k8s.Updating, k8s.UpdatingMessage))
 	} else if currentState == anywhereCacheStatePaused || currentState == anywhereCacheStateDisabled {
 		// This update cannot be delayed by requeueing, as it requires the user to modify the cache state.
@@ -379,10 +383,12 @@ func (a *AnywhereCacheAdapter) UpdateCache(ctx context.Context, updateOp DirectB
 
 	if status.ObservedState.PendingUpdate != nil && *status.ObservedState.PendingUpdate {
 		// Metadata updates are performed via LROs, hence the status is 'Updating' instead of 'UpToDate' immediately.
+		status.ExternalRef = direct.LazyPtr(a.id.String())
 		return updateOp.UpdateStatus(ctx, status, getReadyCondition(v1.ConditionFalse, k8s.Updating, k8s.UpdatingMessage))
 	}
 
 	// dead code, as updates are not instantaneous.
+	status.ExternalRef = direct.LazyPtr(a.id.String())
 	return updateOp.UpdateStatus(ctx, status, getReadyCondition(v1.ConditionTrue, k8s.UpToDate, k8s.UpToDateMessage))
 }
 
@@ -513,9 +519,6 @@ func (a *AnywhereCacheAdapter) GetUpdateStatus(ctx context.Context, fetchGcp boo
 	status.ObservedState = StorageAnywhereCacheObservedState_FromProto(mapCtx, resource)
 	if mapCtx.Err() != nil {
 		return nil, mapCtx.Err()
-	}
-	if a.id.HasKnownId() {
-		status.ExternalRef = direct.LazyPtr(a.id.String())
 	}
 
 	return status, nil
