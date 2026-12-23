@@ -559,5 +559,19 @@ func TestAnywhereCacheAdapter_Update(t *testing.T) {
 		assert.Equal(t, string(v1.ConditionFalse), cond["status"])
 		assert.Equal(t, k8s.UpdateFailed, cond["reason"])
 		assert.Equal(t, pausedStateNotSupportedMessage, cond["message"])
+		assert.Equal(t, anywhereCacheName, status["externalRef"])
+	})
+
+	t.Run("GetUpdateStatus populates status.externalRef", func(t *testing.T) {
+		mapCtx := &direct.MapContext{}
+		actualPb := getActualPB(mapCtx, anywhereCacheStateRunning, "admit-on-first-miss", "86400s", false)
+		assert.NoError(t, mapCtx.Err())
+
+		adapter := getAdapter(nil, nil, actualPb)
+		status, err := adapter.GetUpdateStatus(ctx, false)
+		assert.NoError(t, err)
+		assert.NotNil(t, status)
+		assert.NotNil(t, status.ExternalRef)
+		assert.Equal(t, anywhereCacheName, *status.ExternalRef)
 	})
 }

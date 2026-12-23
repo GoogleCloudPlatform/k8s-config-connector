@@ -200,6 +200,9 @@ func getReadyCondition(status v1.ConditionStatus, reason string, message string)
 func (a *AnywhereCacheAdapter) Create(ctx context.Context, createOp *directbase.CreateOperation) error {
 	if a.GetDesiredState() == anywhereCacheStatePaused {
 		status := &krm.StorageAnywhereCacheStatus{}
+		if a.id.HasKnownId() {
+			status.ExternalRef = direct.LazyPtr(a.id.String())
+		}
 		return createOp.UpdateStatus(ctx, status, getReadyCondition(v1.ConditionFalse, k8s.UpdateFailed, pausedStateNotSupportedMessage))
 	}
 
@@ -510,6 +513,9 @@ func (a *AnywhereCacheAdapter) GetUpdateStatus(ctx context.Context, fetchGcp boo
 	status.ObservedState = StorageAnywhereCacheObservedState_FromProto(mapCtx, resource)
 	if mapCtx.Err() != nil {
 		return nil, mapCtx.Err()
+	}
+	if a.id.HasKnownId() {
+		status.ExternalRef = direct.LazyPtr(a.id.String())
 	}
 
 	return status, nil

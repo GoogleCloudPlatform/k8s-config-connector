@@ -101,7 +101,6 @@ var knownMissingExternalRefKinds = map[string]bool{
 	"SecureSourceManagerRepository":     true,
 	"SpannerBackupSchedule":             true,
 	"SpannerInstance":                   true,
-	"StorageAnywhereCache":              true,
 	"VertexAIMetadataStore":             true,
 	"Workstation":                       true,
 	"WorkstationCluster":                true,
