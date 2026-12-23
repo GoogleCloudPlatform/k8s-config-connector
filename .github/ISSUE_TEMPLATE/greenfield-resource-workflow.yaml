@@ -15,13 +15,13 @@
 name: 'Greenfield Resource Workflow'
 description: 'Track the Greenfield implementation of a new resource (kcc-greenfield issue graph)'
 title: 'ai:feat: KCC support for <Kind>'
-labels: ['greenfield', 'overseer', 'overseer/graph']
+labels: ['greenfield', 'workflow/greenfield']
 body:
 - type: 'markdown'
   attributes:
     value: |
       This issue is the parent of the [kcc-greenfield](https://github.com/GoogleCloudPlatform/k8s-config-connector/blob/master/.agents/graphs/kcc-greenfield.yaml) issue graph.
-      The graph reconciler opens one sub-issue per step, in order, as the previous one closes, and closes this issue after the last step.
+      The graph reconciler opens one sub-issue per step, in order, as the previous one closes, and closes this issue after the last step. A maintainer must add the `overseer/triage` label (to run triage first) or `overseer/graph` label (to start the graph directly).
 
       Replace `<Kind>` in the title and in the `factory-graph` block below with the CamelCase KCC Kind (for example `SpannerInstanceConfig`).
 
