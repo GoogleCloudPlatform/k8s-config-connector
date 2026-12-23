@@ -1,0 +1,46 @@
+GET https://networkservices.googleapis.com/v1/projects/${projectId}/locations/global/endpointPolicies/networkservicesendpointpolicy-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2FendpointPolicies%2Fnetworkservicesendpointpolicy-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "authorizationPolicy": "projects/${projectId}/locations/global/authorizationPolicies/networksecurityauthorizationpolicy-${uniqueId}",
+  "clientTlsPolicy": "projects/${projectId}/locations/global/clientTlsPolicies/networksecurityclienttlspolicy-${uniqueId}",
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "description": "A sample endpoint policy",
+  "endpointMatcher": {
+    "metadataLabelMatcher": {
+      "metadataLabelMatchCriteria": 1,
+      "metadataLabels": [
+        {
+          "labelName": "filter-test",
+          "labelValue": "true"
+        }
+      ]
+    }
+  },
+  "labels": {
+    "cnrm-test": "true",
+    "key-one": "value-one",
+    "managed-by-cnrm": "true"
+  },
+  "name": "projects/${projectId}/locations/global/endpointPolicies/networkservicesendpointpolicy-${uniqueId}",
+  "serverTlsPolicy": "projects/${projectId}/locations/global/serverTlsPolicies/networksecurityservertlspolicy-${uniqueId}",
+  "trafficPortSelector": {
+    "ports": [
+      "6767"
+    ]
+  },
+  "type": 1,
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
