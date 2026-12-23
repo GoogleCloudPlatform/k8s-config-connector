@@ -732,13 +732,13 @@ func isGKEClusterPUTTargetingPrimaryNodePool(e *logparser.Entry, primary *fixtur
 	if primary == nil || primary.Kind != "ContainerNodePool" || e.Request.Method != "PUT" {
 		return false
 	}
-	uPath := e.CleanURLPath()
-	reqCluster := extractClusterFromURL(uPath)
-	if reqCluster == "" {
+	if strings.Contains(e.Request.URL, "://") && !strings.Contains(e.Request.URL, "container.googleapis.com") {
 		return false
 	}
-	if unescaped, err := url.PathUnescape(reqCluster); err == nil {
-		reqCluster = unescaped
+
+	reqProj, reqLoc, reqCluster, ok := parseGKEClusterPath(e.CleanURLPath())
+	if !ok {
+		return false
 	}
 
 	reqBody, ok := e.Request.ParseJSONBody()
@@ -749,11 +749,11 @@ func isGKEClusterPUTTargetingPrimaryNodePool(e *logparser.Entry, primary *fixtur
 	if !ok || updateObj == nil {
 		return false
 	}
-	desiredNodePoolID, _ := updateObj["desiredNodePoolId"].(string)
-	if desiredNodePoolID == "" {
-		desiredNodePoolID, _ = updateObj["desired_node_pool_id"].(string)
+	desiredPoolID, _ := updateObj["desiredNodePoolId"].(string)
+	if desiredPoolID == "" {
+		desiredPoolID, _ = updateObj["desired_node_pool_id"].(string)
 	}
-	if desiredNodePoolID == "" {
+	if desiredPoolID == "" {
 		return false
 	}
 
@@ -761,96 +761,106 @@ func isGKEClusterPUTTargetingPrimaryNodePool(e *logparser.Entry, primary *fixtur
 	if primary.ResourceID != "" {
 		effectivePoolID = primary.ResourceID
 	}
-	if desiredNodePoolID != effectivePoolID {
+	if desiredPoolID != effectivePoolID {
 		return false
 	}
 
-	reqBodyName, _ := reqBody["name"].(string)
-	knownClusters := getKnownClusterIdentities(primary, deps)
-	return matchesKnownCluster(reqCluster, reqBodyName, knownClusters)
+	if primary.Obj == nil {
+		return false
+	}
+	clusterRef, ok, _ := unstructured.NestedMap(primary.Obj.Object, "spec", "clusterRef")
+	if !ok || clusterRef == nil {
+		return false
+	}
+
+	var expectedProject, expectedLocation, expectedCluster string
+	if ext, ok := clusterRef["external"].(string); ok && ext != "" {
+		if p, l, c, ok := parseGKEClusterPath(ext); ok {
+			expectedProject, expectedLocation, expectedCluster = p, l, c
+		} else {
+			parts := strings.Split(strings.Trim(ext, "/"), "/")
+			expectedCluster = parts[len(parts)-1]
+		}
+	} else if refName, ok := clusterRef["name"].(string); ok && refName != "" {
+		expectedCluster = refName
+		for _, dep := range deps {
+			if dep != nil && dep.Kind == "ContainerCluster" && (dep.Name == refName || dep.ResourceID == refName) {
+				if dep.ResourceID != "" {
+					expectedCluster = dep.ResourceID
+				}
+				if dep.ExternalRef != "" {
+					if p, l, c, ok := parseGKEClusterPath(dep.ExternalRef); ok {
+						expectedProject, expectedLocation = p, l
+						if c != "" {
+							expectedCluster = c
+						}
+					}
+				}
+				if expectedLocation == "" && dep.Obj != nil {
+					loc, _, _ := unstructured.NestedString(dep.Obj.Object, "spec", "location")
+					expectedLocation = loc
+				}
+				if expectedProject == "" && dep.Obj != nil {
+					if proj := dep.Obj.GetAnnotations()["cnrm.cloud.google.com/project-id"]; proj != "" {
+						expectedProject = proj
+					}
+				}
+				break
+			}
+		}
+	} else {
+		return false
+	}
+
+	if expectedLocation == "" && primary.Obj != nil {
+		loc, _, _ := unstructured.NestedString(primary.Obj.Object, "spec", "location")
+		expectedLocation = loc
+	}
+	if expectedProject == "" && primary.Obj != nil {
+		if proj := primary.Obj.GetAnnotations()["cnrm.cloud.google.com/project-id"]; proj != "" {
+			expectedProject = proj
+		}
+	}
+
+	if reqCluster != expectedCluster {
+		return false
+	}
+	if expectedProject != "" && reqProj != expectedProject {
+		return false
+	}
+	if expectedLocation != "" && reqLoc != expectedLocation {
+		return false
+	}
+
+	if reqBodyName, ok := reqBody["name"].(string); ok && reqBodyName != "" {
+		if bProj, bLoc, bCluster, ok := parseGKEClusterPath(reqBodyName); ok {
+			if bCluster != reqCluster || bProj != reqProj || bLoc != reqLoc {
+				return false
+			}
+		}
+	}
+
+	return true
 }
 
-func extractClusterFromURL(uPath string) string {
-	uPath = strings.Split(uPath, "?")[0]
-	if colonIdx := strings.Index(uPath, ":"); colonIdx != -1 {
-		uPath = uPath[:colonIdx]
+func parseGKEClusterPath(p string) (project, location, cluster string, ok bool) {
+	if unescaped, err := url.PathUnescape(p); err == nil {
+		p = unescaped
 	}
-	segments := strings.Split(strings.Trim(uPath, "/"), "/")
-	for i, seg := range segments {
-		if seg == "clusters" && i+1 < len(segments) {
-			if i+1 == len(segments)-1 {
-				return segments[i+1]
-			}
-		}
-	}
-	return ""
-}
-
-func getKnownClusterIdentities(primary *fixture.KRMResource, deps []*fixture.KRMResource) []string {
-	var known []string
-	if primary != nil && primary.Obj != nil {
-		if clusterRef, ok, _ := unstructured.NestedMap(primary.Obj.Object, "spec", "clusterRef"); ok && clusterRef != nil {
-			if name, ok := clusterRef["name"].(string); ok && name != "" {
-				known = append(known, name)
-			}
-			if ext, ok := clusterRef["external"].(string); ok && ext != "" {
-				known = append(known, ext)
-			}
-		}
-	}
-	for _, dep := range deps {
-		if dep != nil && dep.Kind == "ContainerCluster" {
-			if dep.Name != "" {
-				known = append(known, dep.Name)
-			}
-			if dep.ResourceID != "" && dep.ResourceID != dep.Name {
-				known = append(known, dep.ResourceID)
-			}
-			if dep.ExternalRef != "" {
-				known = append(known, dep.ExternalRef)
-			}
-		}
-	}
-	return known
-}
-
-func matchesKnownCluster(reqCluster string, reqBodyName string, known []string) bool {
-	if len(known) == 0 {
-		return true
-	}
-	for _, k := range known {
-		if k == "" {
-			continue
-		}
-		if k == reqCluster {
-			return true
-		}
-		if kCluster := extractClusterFromPath(k); kCluster != "" && kCluster == reqCluster {
-			return true
-		}
-		if reqBodyName != "" {
-			if reqBodyName == k {
-				return true
-			}
-			if reqBodyCluster := extractClusterFromPath(reqBodyName); reqBodyCluster != "" && (reqBodyCluster == k || reqBodyCluster == extractClusterFromPath(k)) {
-				return true
-			}
-		}
-	}
-	return false
-}
-
-func extractClusterFromPath(p string) string {
 	p = strings.Split(p, "?")[0]
-	if colonIdx := strings.Index(p, ":"); colonIdx != -1 {
-		p = p[:colonIdx]
+	if protoIdx := strings.Index(p, "://"); protoIdx != -1 {
+		p = p[protoIdx+3:]
 	}
-	if strings.Contains(p, "/clusters/") {
-		sub := p[strings.LastIndex(p, "/clusters/")+len("/clusters/"):]
-		return strings.Split(sub, "/")[0]
+	p = strings.TrimPrefix(p, "//")
+	p = strings.TrimPrefix(p, "container.googleapis.com/")
+	p = strings.Trim(p, "/")
+	p = strings.TrimPrefix(p, "v1/")
+	p = strings.TrimPrefix(p, "v1beta1/")
+	segs := strings.Split(p, "/")
+	if len(segs) == 6 && segs[0] == "projects" && (segs[2] == "locations" || segs[2] == "zones") && segs[4] == "clusters" {
+		if !strings.Contains(segs[5], ":") {
+			return segs[1], segs[3], segs[5], true
+		}
 	}
-	if !strings.Contains(p, "/") {
-		return p
-	}
-	return p[strings.LastIndex(p, "/")+1:]
+	return "", "", "", false
 }
