@@ -254,7 +254,7 @@ X-Xss-Protection: 0
 
 ---
 
-GET https://dataproc.googleapis.com/v1/projects/${projectId}/locations/us-east1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}?alt=json
+GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-east1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 
 404 Not Found
@@ -277,7 +277,7 @@ X-Xss-Protection: 0
 
 ---
 
-POST https://dataproc.googleapis.com/v1/projects/${projectId}/locations/us-east1/autoscalingPolicies?alt=json
+POST https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-east1/autoscalingPolicies?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 
 {
@@ -296,43 +296,6 @@ Content-Type: application/json
     "maxInstances": 2
   }
 }
-
-200 OK
-Content-Type: application/json; charset=UTF-8
-Server: ESF
-Vary: Origin
-Vary: X-Origin
-Vary: Referer
-X-Content-Type-Options: nosniff
-X-Frame-Options: SAMEORIGIN
-X-Xss-Protection: 0
-
-{
-  "basicAlgorithm": {
-    "cooldownPeriod": "120s",
-    "yarnConfig": {
-      "gracefulDecommissionTimeout": "30s",
-      "scaleDownFactor": 0.5,
-      "scaleUpFactor": 0.5
-    }
-  },
-  "id": "000000000000000000000",
-  "name": "projects/${projectId}/regions/us-east1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}",
-  "secondaryWorkerConfig": {
-    "maxInstances": 2,
-    "weight": 1
-  },
-  "workerConfig": {
-    "maxInstances": 2,
-    "minInstances": 2,
-    "weight": 1
-  }
-}
-
----
-
-GET https://dataproc.googleapis.com/v1/projects/${projectId}/locations/us-east1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}?alt=json
-Content-Type: application/json
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -1400,7 +1363,7 @@ X-Xss-Protection: 0
 
 ---
 
-GET https://dataproc.googleapis.com/v1/projects/${projectId}/locations/us-east1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}?alt=json
+GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-east1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 
 200 OK
@@ -1437,7 +1400,7 @@ X-Xss-Protection: 0
 
 ---
 
-DELETE https://dataproc.googleapis.com/v1/projects/${projectId}/locations/us-east1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}?alt=json
+DELETE https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-east1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 
 200 OK
@@ -1451,29 +1414,6 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {}
-
----
-
-GET https://dataproc.googleapis.com/v1/projects/${projectId}/locations/us-east1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}?alt=json
-Content-Type: application/json
-
-404 Not Found
-Content-Type: application/json; charset=UTF-8
-Server: ESF
-Vary: Origin
-Vary: X-Origin
-Vary: Referer
-X-Content-Type-Options: nosniff
-X-Frame-Options: SAMEORIGIN
-X-Xss-Protection: 0
-
-{
-  "error": {
-    "code": 404,
-    "message": "autoscalingPolicy \"projects/${projectId}/regions/us-east1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}\" not found",
-    "status": "NOT_FOUND"
-  }
-}
 
 ---
 

@@ -50,7 +50,8 @@ FAILED=0
 echo "Running equivalence check..."
 # We explicitly allow the addition of status.externalRef because it is a
 # required structural change when migrating resources to the Direct controller.
-CMD="dev/tasks/diff-crds --base ${COMPARISON_REF} --allow-status-external-ref-addition"
+# We also allow the addition or change of cnrm.cloud.google.com/default-controller label.
+CMD="dev/tasks/diff-crds --base ${COMPARISON_REF} --allow-status-external-ref-addition --allow-default-controller-label"
 echo "Running: ${CMD}"
 
 # We capture output to check for differences

@@ -48,6 +48,9 @@ func TestRun(t *testing.T) {
 			if _, err := os.Stat(filepath.Join(dir, "ignore_int_diff")); err == nil {
 				opt.IgnoreIntegerTypeDifferences = true
 			}
+			if _, err := os.Stat(filepath.Join(dir, "allow_default_controller_label")); err == nil {
+				opt.AllowDefaultControllerLabel = true
+			}
 
 			var buf bytes.Buffer
 			if err := Run(t.Context(), opt, &buf); err != nil {
