@@ -226,7 +226,6 @@ func TestAcquire(t *testing.T) {
 	ctx, cancel := context.WithCancel(ctx)
 	t.Cleanup(func() {
 		cancel()
-		printAcquireSummary(t)
 	})
 
 	scenarioOptions := ScenarioOptions{
@@ -318,7 +317,6 @@ func testFixturesInSeries(ctx context.Context, t *testing.T, scenarioOptions Sce
 				}
 				if scenarioOptions.TestAcquire {
 					if skip, reason := getAcquireSkipReason(fixture.GVK.Kind); skip {
-						recordAcquireResult(fixture.GVK.Kind, fixture.Name, "SKIP", reason)
 						t.Skipf("skipping %s: %s", fixture.GVK.Kind, reason)
 					}
 				}
@@ -561,9 +559,6 @@ func runScenario(ctx context.Context, t *testing.T, options ScenarioOptions, fix
 					_, opt := loadFixture(testgcp.GCPProject{ProjectID: "test-skip", ProjectNumber: 123456789}, uniqueID)
 					create.MaybeSkip(t, fixture.TestKey, opt.Create)
 					if (options.TestPause || options.TestAcquire) && containsCCOrCCC(opt.Create) {
-						if options.TestAcquire {
-							recordAcquireResult(fixture.GVK.Kind, fixture.Name, "SKIP", "fixture contains ConfigConnector or ConfigConnectorContext")
-						}
 						t.Skipf("test case %q contains ConfigConnector or ConfigConnectorContext object(s); skipping test", fixture.TestKey)
 					}
 

@@ -338,56 +338,6 @@ func isCreateRequest(event *test.LogEntry) bool {
 	return false
 }
 
-type acquireResultRecord struct {
-	Kind    string
-	Fixture string
-	Status  string // PASS, FAIL, SKIP
-	Message string
-}
-
-var (
-	acquireResultsLock sync.Mutex
-	acquireResults     []acquireResultRecord
-)
-
-func recordAcquireResult(kind, fixture, status, msg string) {
-	acquireResultsLock.Lock()
-	defer acquireResultsLock.Unlock()
-	acquireResults = append(acquireResults, acquireResultRecord{
-		Kind:    kind,
-		Fixture: fixture,
-		Status:  status,
-		Message: msg,
-	})
-}
-
-func printAcquireSummary(t *testing.T) {
-	acquireResultsLock.Lock()
-	defer acquireResultsLock.Unlock()
-
-	var passed, failed, skipped int
-	var failDetails []string
-
-	for _, r := range acquireResults {
-		switch r.Status {
-		case "PASS":
-			passed++
-		case "FAIL":
-			failed++
-			failDetails = append(failDetails, fmt.Sprintf("  - %s (%s): %s", r.Kind, r.Fixture, r.Message))
-		case "SKIP":
-			skipped++
-		}
-	}
-
-	t.Logf("\n========================================\n        TestAcquire Results Summary     \n========================================")
-	t.Logf("Total: %d, Passed: %d, Failed: %d, Skipped: %d", passed+failed+skipped, passed, failed, skipped)
-	if len(failDetails) > 0 {
-		t.Logf("Failures by kind:\n%s", strings.Join(failDetails, "\n"))
-	}
-	t.Logf("========================================")
-}
-
 // runAcquirePhase executes the Abandon and Acquire phases on the primary resource only,
 // after Create and Update have finished and before deletion.
 func runAcquirePhase(ctx context.Context, t *testing.T, h *create.Harness, opt *create.CreateDeleteTestOptions, fixture resourcefixture.ResourceFixture, options ScenarioOptions) {
@@ -396,20 +346,12 @@ func runAcquirePhase(ctx context.Context, t *testing.T, h *create.Harness, opt *
 		t.Fatalf("FAIL: opt.PrimaryResource is nil")
 	}
 
-	kind := primaryResource.GetKind()
-	fixtureName := fixture.Name
-	if options.FallbackToOldController {
-		fixtureName += " (fallback)"
-	}
-
 	// 1. Snapshot the primary object from the kube apiserver
 	snapshot := &unstructured.Unstructured{}
 	snapshot.SetGroupVersionKind(primaryResource.GroupVersionKind())
 	id := types.NamespacedName{Namespace: primaryResource.GetNamespace(), Name: primaryResource.GetName()}
 	if err := h.GetClient().Get(ctx, id, snapshot); err != nil {
-		msg := fmt.Sprintf("failed to get primary resource before abandon: %v", err)
-		recordAcquireResult(kind, fixtureName, "FAIL", msg)
-		t.Fatalf("FAIL: %s", msg)
+		t.Fatalf("FAIL: failed to get primary resource before abandon: %v", err)
 	}
 
 	// 2. Before abandoning, check that the snapshot has a non-empty status.externalRef (when the CRD has the field);
@@ -420,10 +362,8 @@ func runAcquirePhase(ctx context.Context, t *testing.T, h *create.Harness, opt *
 	snapshotExternalRef, _, _ := unstructured.NestedString(snapshot.Object, "status", "externalRef")
 	snapshotExternalRef = strings.TrimSpace(snapshotExternalRef)
 	if hasCRDExternalRef && snapshotExternalRef == "" {
-		msg := fmt.Sprintf("[Create()-path failure (#18833)] %s/%s (%v) CRD has status.externalRef, but status.externalRef is empty after Create/Update",
+		t.Errorf("FAIL: [Create()-path failure (#18833)] %s/%s (%v) CRD has status.externalRef, but status.externalRef is empty after Create/Update",
 			snapshot.GetNamespace(), snapshot.GetName(), snapshot.GroupVersionKind())
-		recordAcquireResult(kind, fixtureName, "FAIL", msg)
-		t.Errorf("FAIL: %s", msg)
 	}
 
 	// 3. Abandon: set cnrm.cloud.google.com/deletion-policy: abandon, delete it, and wait until it's gone.
@@ -443,9 +383,7 @@ func runAcquirePhase(ctx context.Context, t *testing.T, h *create.Harness, opt *
 		k8s.DeletionPolicyAnnotation: k8s.DeletionPolicyAbandon,
 	})
 	if err := h.GetClient().Patch(ctx, patch, client.Apply, client.FieldOwner("kcc-test-abandon"), client.ForceOwnership); err != nil {
-		msg := fmt.Sprintf("setting abandon annotation on %s/%s: %v", primaryResource.GetNamespace(), primaryResource.GetName(), err)
-		recordAcquireResult(kind, fixtureName, "FAIL", msg)
-		t.Fatalf("FAIL: %s", msg)
+		t.Fatalf("FAIL: setting abandon annotation on %s/%s: %v", primaryResource.GetNamespace(), primaryResource.GetName(), err)
 	}
 
 	deleteOpts := create.CreateDeleteTestOptions{
@@ -524,15 +462,11 @@ func runAcquirePhase(ctx context.Context, t *testing.T, h *create.Harness, opt *
 
 	if opt.DoNotUseServerSideApplyForCreate {
 		if err := h.GetClient().Create(ctx, acquireObj); err != nil {
-			msg := fmt.Sprintf("error creating acquire resource %s/%s: %v", acquireObj.GetNamespace(), acquireObj.GetName(), err)
-			recordAcquireResult(kind, fixtureName, "FAIL", msg)
-			t.Fatalf("FAIL: %s", msg)
+			t.Fatalf("FAIL: error creating acquire resource %s/%s: %v", acquireObj.GetNamespace(), acquireObj.GetName(), err)
 		}
 	} else {
 		if err := h.GetClient().Patch(ctx, acquireObj, client.Apply, client.FieldOwner("kcc-tests")); err != nil {
-			msg := fmt.Sprintf("error applying acquire resource %s/%s: %v", acquireObj.GetNamespace(), acquireObj.GetName(), err)
-			recordAcquireResult(kind, fixtureName, "FAIL", msg)
-			t.Fatalf("FAIL: %s", msg)
+			t.Fatalf("FAIL: error applying acquire resource %s/%s: %v", acquireObj.GetNamespace(), acquireObj.GetName(), err)
 		}
 	}
 
@@ -554,9 +488,7 @@ func runAcquirePhase(ctx context.Context, t *testing.T, h *create.Harness, opt *
 	acquired := &unstructured.Unstructured{}
 	acquired.SetGroupVersionKind(acquireObj.GroupVersionKind())
 	if err := h.GetClient().Get(ctx, id, acquired); err != nil {
-		msg := fmt.Sprintf("failed to get acquired resource %s/%s from apiserver: %v", acquireObj.GetNamespace(), acquireObj.GetName(), err)
-		recordAcquireResult(kind, fixtureName, "FAIL", msg)
-		t.Fatalf("FAIL: %s", msg)
+		t.Fatalf("FAIL: failed to get acquired resource %s/%s from apiserver: %v", acquireObj.GetNamespace(), acquireObj.GetName(), err)
 	}
 
 	// 5a. Ready condition and observedGeneration
@@ -575,19 +507,15 @@ func runAcquirePhase(ctx context.Context, t *testing.T, h *create.Harness, opt *
 		}
 	}
 	if !isReady {
-		msg := fmt.Sprintf("acquired resource %s/%s (%v) is not Ready; conditions: %v",
+		t.Errorf("FAIL: acquired resource %s/%s (%v) is not Ready; conditions: %v",
 			acquired.GetNamespace(), acquired.GetName(), acquired.GroupVersionKind(), conditions)
-		recordAcquireResult(kind, fixtureName, "FAIL", msg)
-		t.Errorf("FAIL: %s", msg)
 	}
 
 	generation := acquired.GetGeneration()
 	observedGen, found, _ := unstructured.NestedInt64(acquired.Object, "status", "observedGeneration")
 	if !found || observedGen != generation {
-		msg := fmt.Sprintf("acquired resource %s/%s (%v) observedGeneration (%v) does not match generation (%v)",
+		t.Errorf("FAIL: acquired resource %s/%s (%v) observedGeneration (%v) does not match generation (%v)",
 			acquired.GetNamespace(), acquired.GetName(), acquired.GroupVersionKind(), observedGen, generation)
-		recordAcquireResult(kind, fixtureName, "FAIL", msg)
-		t.Errorf("FAIL: %s", msg)
 	}
 
 	// 5b. No Create request while acquiring; report-only for non-read-only requests
@@ -595,10 +523,8 @@ func runAcquirePhase(ctx context.Context, t *testing.T, h *create.Harness, opt *
 		acquireEvents := h.Events.GetHTTPEvents()[eventsBeforeAcquire:]
 		for _, event := range acquireEvents {
 			if isCreateRequest(event) {
-				msg := fmt.Sprintf("unexpected Create request to GCP while acquiring %s/%s: %s %s",
+				t.Errorf("FAIL: unexpected Create request to GCP while acquiring %s/%s: %s %s",
 					acquired.GetNamespace(), acquired.GetName(), event.Request.Method, event.Request.URL)
-				recordAcquireResult(kind, fixtureName, "FAIL", msg)
-				t.Errorf("FAIL: %s", msg)
 			}
 		}
 
@@ -615,15 +541,11 @@ func runAcquirePhase(ctx context.Context, t *testing.T, h *create.Harness, opt *
 		acquiredExternalRef, _, _ := unstructured.NestedString(acquired.Object, "status", "externalRef")
 		acquiredExternalRef = strings.TrimSpace(acquiredExternalRef)
 		if snapshotExternalRef != "" && acquiredExternalRef == "" {
-			msg := fmt.Sprintf("[Update()-path failure (#18834 / #18835)] %s/%s (%v) status.externalRef was %q before abandon, but is missing after acquire",
+			t.Errorf("FAIL: [Update()-path failure (#18834 / #18835)] %s/%s (%v) status.externalRef was %q before abandon, but is missing after acquire",
 				acquired.GetNamespace(), acquired.GetName(), acquired.GroupVersionKind(), snapshotExternalRef)
-			recordAcquireResult(kind, fixtureName, "FAIL", msg)
-			t.Errorf("FAIL: %s", msg)
 		} else if snapshotExternalRef != "" && acquiredExternalRef != snapshotExternalRef {
-			msg := fmt.Sprintf("acquired resource %s/%s (%v) status.externalRef = %q, want %q",
+			t.Errorf("FAIL: acquired resource %s/%s (%v) status.externalRef = %q, want %q",
 				acquired.GetNamespace(), acquired.GetName(), acquired.GroupVersionKind(), acquiredExternalRef, snapshotExternalRef)
-			recordAcquireResult(kind, fixtureName, "FAIL", msg)
-			t.Errorf("FAIL: %s", msg)
 		}
 	}
 
@@ -632,9 +554,5 @@ func runAcquirePhase(ctx context.Context, t *testing.T, h *create.Harness, opt *
 	if diff != "" {
 		t.Logf("[REPORT ONLY] status diff for %s/%s before abandon vs after acquire (-before +after):\n%s",
 			acquired.GetNamespace(), acquired.GetName(), diff)
-	}
-
-	if !t.Failed() {
-		recordAcquireResult(kind, fixtureName, "PASS", "")
 	}
 }
