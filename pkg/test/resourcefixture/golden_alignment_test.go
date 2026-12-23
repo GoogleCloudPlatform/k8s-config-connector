@@ -61,6 +61,8 @@ var mockGCPSkipFixtures = map[string]bool{
 }
 
 var realGCPSkipFixtures = map[string]bool{
+	// ApigeeOrganization baseline _http.log was recorded with legacy DCL reconciler which performed an extra PUT after CREATE; cannot re-record against real GCP without owned test org (requires TEST_DEPENDENT_ORG_PROJECT_ID).
+	"apigee/v1beta1/apigeeorganization": true,
 	// Resource Manager Tags are org level thus requiring an owned test org.
 	"container/v1beta1/containercluster/containercluster-resourcemanagertags-autopilot": true,
 	"container/v1beta1/containercluster/containercluster-resourcemanagertags-standard":  true,

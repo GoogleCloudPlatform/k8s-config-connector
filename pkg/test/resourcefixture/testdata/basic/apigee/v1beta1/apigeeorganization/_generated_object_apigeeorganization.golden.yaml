@@ -3,7 +3,6 @@ kind: ApigeeOrganization
 metadata:
   annotations:
     cnrm.cloud.google.com/management-conflict-prevention-policy: none
-    cnrm.cloud.google.com/state-into-spec: absent
   finalizers:
   - cnrm.cloud.google.com/finalizer
   - cnrm.cloud.google.com/deletion-defender
@@ -37,6 +36,7 @@ status:
     type: Ready
   createdAt: "1711974896"
   expiresAt: "1711974896"
+  externalRef: organizations/example-project-01
   lastModifiedAt: "1711974896"
   observedGeneration: 3
   projectId: example-project-01
