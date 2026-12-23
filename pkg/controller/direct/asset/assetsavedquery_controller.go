@@ -253,6 +253,7 @@ func (a *savedQueryAdapter) Update(ctx context.Context, updateOp *directbase.Upd
 		if mapCtx.Err() != nil {
 			return mapCtx.Err()
 		}
+		status.ExternalRef = direct.LazyPtr(a.id.String())
 		return updateOp.UpdateStatus(ctx, status, nil)
 	}
 
@@ -327,6 +328,9 @@ func (a *savedQueryAdapter) Export(ctx context.Context) (*unstructured.Unstructu
 	status := AssetSavedQueryStatus_FromProto(mapCtx, a.actual)
 	if mapCtx.Err() != nil {
 		return nil, mapCtx.Err()
+	}
+	if a.id != nil {
+		status.ExternalRef = direct.LazyPtr(a.id.String())
 	}
 	obj.Status = *status
 
