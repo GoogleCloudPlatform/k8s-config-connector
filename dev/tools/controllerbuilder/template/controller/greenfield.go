@@ -138,22 +138,6 @@ func (a *ControllerArgs) ClientOptionsMethod() string {
 	return "RESTClientOptions"
 }
 
-// UpdateCompareLHS returns the left-hand side variable tuple for CompareGreenfieldSpec in Update().
-func (a *ControllerArgs) UpdateCompareLHS() string {
-	if !a.HasUpdate {
-		return "_, report, updateMask, err"
-	}
-	resVar := "_"
-	if a.UpdateBodyField != "" || a.ResourceNameField != "" {
-		resVar = "resource"
-	}
-	maskVar := "_"
-	if a.UpdateMaskField != "" {
-		maskVar = "updateMask"
-	}
-	return fmt.Sprintf("%s, report, %s, err", resVar, maskVar)
-}
-
 // ObservedStateSuffix returns the version suffix for <Kind>ObservedState*_FromProto.
 func (a *ControllerArgs) ObservedStateSuffix() string {
 	if a.HasExplicitObservedStateSuffix {
@@ -618,7 +602,7 @@ func (a *{{.ProtoResource}}Adapter) Update(ctx context.Context, updateOp *direct
 	log := klog.FromContext(ctx)
 	log.V(2).Info("updating {{.ProtoResource}}", "name", a.id)
 
-	{{.UpdateCompareLHS}} := common.CompareGreenfieldSpec(
+	diffRes, err := common.CompareSpecifiedSpec(
 		ctx,
 		&a.desired.Spec,
 		a.actual,
@@ -634,24 +618,24 @@ func (a *{{.ProtoResource}}Adapter) Update(ctx context.Context, updateOp *direct
 {{- if .NeedsUpdatedVar }}
 	updated := a.actual
 {{- end }}
-	if !report.HasDiff() {
+	if diffRes.Empty() {
 		log.V(2).Info("no field needs update", "name", a.id)
 	} else {
-		report.Object = updateOp.GetUnstructured()
-		structuredreporting.ReportDiff(ctx, report)
+		diffRes.Diff.Object = updateOp.GetUnstructured()
+		structuredreporting.ReportDiff(ctx, diffRes.Diff)
 
 {{- if .ResourceNameField }}
-		resource.{{.ResourceNameField}} = a.id.String()
+		diffRes.MergedDesired.{{.ResourceNameField}} = a.id.String()
 {{- end }}
 		req := &{{.PBPackageAlias}}.{{.UpdateRequestType}}{
 {{- if .UpdateHasTopLevelName }}
 			Name: a.id.String(),
 {{- end }}
 {{- if .UpdateMaskField }}
-			{{.UpdateMaskField}}: updateMask,
+			{{.UpdateMaskField}}: diffRes.FieldMask,
 {{- end }}
 {{- if .UpdateBodyField }}
-			{{.UpdateBodyField}}: resource,
+			{{.UpdateBodyField}}: diffRes.MergedDesired,
 {{- end }}
 		}
 {{- if .UpdateIsLRO }}
@@ -699,10 +683,10 @@ func (a *{{.ProtoResource}}Adapter) Update(ctx context.Context, updateOp *direct
 	status.ExternalRef = direct.LazyPtr(a.id.String())
 	return updateOp.UpdateStatus(ctx, status, nil)
 {{- else }}
-	if report.HasDiff() {
-		report.Object = updateOp.GetUnstructured()
-		structuredreporting.ReportDiff(ctx, report)
-		return fmt.Errorf("updating {{.Kind}} is not supported, fields modified: %v", updateMask.Paths)
+	if !diffRes.Empty() {
+		diffRes.Diff.Object = updateOp.GetUnstructured()
+		structuredreporting.ReportDiff(ctx, diffRes.Diff)
+		return fmt.Errorf("updating {{.Kind}} is not supported, fields modified: %v", diffRes.FieldMask.Paths)
 	}
 
 	status := &krm.{{.Kind}}Status{}
