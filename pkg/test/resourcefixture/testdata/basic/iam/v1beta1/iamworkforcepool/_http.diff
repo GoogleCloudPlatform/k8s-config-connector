@@ -1,0 +1,111 @@
+2,26c2
+< GET https://iam.googleapis.com/v1/locations/global/workforcePools/iamworkforcepool-${uniqueId}?alt=json
+< Content-Type: application/json
+< 
+< 404 Not Found
+< Content-Type: application/json; charset=UTF-8
+< Server: ESF
+< Vary: Origin
+< Vary: X-Origin
+< Vary: Referer
+< X-Content-Type-Options: nosniff
+< X-Frame-Options: SAMEORIGIN
+< X-Xss-Protection: 0
+< 
+< {
+<   "error": {
+<     "code": 404,
+<     "message": "Identity namespace data was not found or invalid from index query: go/debugonly    domain: \"/namespaces/locations/global/workforcePools/iamworkforcepool-${uniqueId}\" include_purged: true",
+<     "status": "NOT_FOUND"
+<   }
+< }
+< 
+< ---
+< 
+< GET https://iam.googleapis.com/v1/locations/global/workforcePools/iamworkforcepool-${uniqueId}?alt=json
+< Content-Type: application/json
+---
+> GET https://iam.googleapis.com/v1/locations/global/workforcePools/iamworkforcepool-${uniqueId}?alt=json&prettyPrint=false
+41c17
+<     "message": "Identity namespace data was not found or invalid from index query: go/debugonly  domain: \"/namespaces/locations/global/workforcePools/iamworkforcepool-${uniqueId}\" include_purged: true",
+---
+>     "message": "Identity namespace data was not found or invalid from index query: go/debugonly   domain: \"/namespaces/locations/global/workforcePools/iamworkforcepool-${uniqueId}\" include_purged: true",
+48,71c24
+< GET https://iam.googleapis.com/v1/locations/global/workforcePools/iamworkforcepool-${uniqueId}?alt=json
+< Content-Type: application/json
+< 
+< 404 Not Found
+< Content-Type: application/json; charset=UTF-8
+< Server: ESF
+< Vary: Origin
+< Vary: X-Origin
+< Vary: Referer
+< X-Content-Type-Options: nosniff
+< X-Frame-Options: SAMEORIGIN
+< X-Xss-Protection: 0
+< 
+< {
+<   "error": {
+<     "code": 404,
+<     "message": "Identity namespace data was not found or invalid from index query: go/debugstr  domain: \"/namespaces/locations/global/workforcePools/iamworkforcepool-${uniqueId}\" include_purged: true",
+<     "status": "NOT_FOUND"
+<   }
+< }
+< 
+< ---
+< 
+< POST https://iam.googleapis.com/v1/locations/global/workforcePools?alt=json&workforcePoolId=iamworkforcepool-${uniqueId}
+---
+> POST https://iam.googleapis.com/v1/locations/global/workforcePools?alt=json&prettyPrint=false&workforcePoolId=iamworkforcepool-${uniqueId}
+76d28
+<   "disabled": false,
+98,99c50
+< GET https://iam.googleapis.com/v1/locations/global/workforcePools/iamworkforcepool-${uniqueId}/operations/${operationID}?alt=json
+< Content-Type: application/json
+---
+> GET https://iam.googleapis.com/v1/locations/global/workforcePools/iamworkforcepool-${uniqueId}/operations/${operationID}?alt=json&prettyPrint=false
+119,120c70
+< GET https://iam.googleapis.com/v1/locations/global/workforcePools/iamworkforcepool-${uniqueId}?alt=json
+< Content-Type: application/json
+---
+> GET https://iam.googleapis.com/v1/locations/global/workforcePools/iamworkforcepool-${uniqueId}?alt=json&prettyPrint=false
+144c94
+< PATCH https://iam.googleapis.com/v1/locations/global/workforcePools/iamworkforcepool-${uniqueId}?alt=json&updateMask=description%2Cdisabled%2CdisplayName%2CsessionDuration
+---
+> PATCH https://iam.googleapis.com/v1/locations/global/workforcePools/iamworkforcepool-${uniqueId}?alt=json&prettyPrint=false&updateMask=description%2Cdisabled%2CdisplayName%2CsessionDuration
+170,171c120
+< GET https://iam.googleapis.com/v1/locations/global/workforcePools/iamworkforcepool-${uniqueId}/operations/${operationID}?alt=json
+< Content-Type: application/json
+---
+> GET https://iam.googleapis.com/v1/locations/global/workforcePools/iamworkforcepool-${uniqueId}/operations/${operationID}?alt=json&prettyPrint=false
+191,192c140
+< GET https://iam.googleapis.com/v1/locations/global/workforcePools/iamworkforcepool-${uniqueId}?alt=json
+< Content-Type: application/json
+---
+> GET https://iam.googleapis.com/v1/locations/global/workforcePools/iamworkforcepool-${uniqueId}?alt=json&prettyPrint=false
+217,218c165
+< DELETE https://iam.googleapis.com/v1/locations/global/workforcePools/iamworkforcepool-${uniqueId}?alt=json
+< Content-Type: application/json
+---
+> DELETE https://iam.googleapis.com/v1/locations/global/workforcePools/iamworkforcepool-${uniqueId}?alt=json&prettyPrint=false
+231a179,198
+> }
+> 
+> ---
+> 
+> GET https://iam.googleapis.com/v1/locations/global/workforcePools/iamworkforcepool-${uniqueId}/operations/${operationID}?alt=json&prettyPrint=false
+> 
+> 200 OK
+> Content-Type: application/json; charset=UTF-8
+> Server: ESF
+> Vary: Origin
+> Vary: X-Origin
+> Vary: Referer
+> X-Content-Type-Options: nosniff
+> X-Frame-Options: SAMEORIGIN
+> X-Xss-Protection: 0
+> 
+> {
+>   "done": true,
+>   "name": "locations/global/workforcePools/iamworkforcepool-${uniqueId}/operations/${operationID}",
+>   "response": {}

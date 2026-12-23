@@ -1,7 +1,5 @@
 # Phase: CREATE
-GET https://iam.googleapis.com/v1/locations/global/workforcePools/iamworkforcepool-${uniqueId}?alt=json
-Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1 (mockgcp)
+GET https://iam.googleapis.com/v1/locations/global/workforcePools/iamworkforcepool-${uniqueId}?alt=json&prettyPrint=false
 
 404 Not Found
 Content-Type: application/json; charset=UTF-8
@@ -16,13 +14,11 @@ Content-Type: application/json; charset=UTF-8
 
 ---
 
-POST https://iam.googleapis.com/v1/locations/global/workforcePools?alt=json&workforcePoolId=iamworkforcepool-${uniqueId}
+POST https://iam.googleapis.com/v1/locations/global/workforcePools?alt=json&prettyPrint=false&workforcePoolId=iamworkforcepool-${uniqueId}
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1 (mockgcp)
 
 {
   "description": "A sample workforce pool.",
-  "disabled": false,
   "displayName": "Display name",
   "parent": "organizations/${organizationID}",
   "sessionDuration": "7200s"
@@ -37,9 +33,7 @@ Content-Type: application/json; charset=UTF-8
 
 ---
 
-GET https://iam.googleapis.com/v1/locations/global/workforcePools/iamworkforcepool-${uniqueId}/operations/${operationID}?alt=json
-Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1 (mockgcp)
+GET https://iam.googleapis.com/v1/locations/global/workforcePools/iamworkforcepool-${uniqueId}/operations/${operationID}?alt=json&prettyPrint=false
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -51,9 +45,7 @@ Content-Type: application/json; charset=UTF-8
 
 ---
 
-GET https://iam.googleapis.com/v1/locations/global/workforcePools/iamworkforcepool-${uniqueId}?alt=json
-Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1 (mockgcp)
+GET https://iam.googleapis.com/v1/locations/global/workforcePools/iamworkforcepool-${uniqueId}?alt=json&prettyPrint=false
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -70,9 +62,8 @@ Content-Type: application/json; charset=UTF-8
 ---
 
 # Phase: UPDATE
-PATCH https://iam.googleapis.com/v1/locations/global/workforcePools/iamworkforcepool-${uniqueId}?alt=json&updateMask=description%2Cdisabled%2CdisplayName%2CsessionDuration
+PATCH https://iam.googleapis.com/v1/locations/global/workforcePools/iamworkforcepool-${uniqueId}?alt=json&prettyPrint=false&updateMask=description%2Cdisabled%2CdisplayName%2CsessionDuration
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1 (mockgcp)
 
 {
   "description": "A sample workforce pool with updated description.",
@@ -90,9 +81,7 @@ Content-Type: application/json; charset=UTF-8
 
 ---
 
-GET https://iam.googleapis.com/v1/locations/global/workforcePools/iamworkforcepool-${uniqueId}/operations/${operationID}?alt=json
-Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1 (mockgcp)
+GET https://iam.googleapis.com/v1/locations/global/workforcePools/iamworkforcepool-${uniqueId}/operations/${operationID}?alt=json&prettyPrint=false
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -104,9 +93,7 @@ Content-Type: application/json; charset=UTF-8
 
 ---
 
-GET https://iam.googleapis.com/v1/locations/global/workforcePools/iamworkforcepool-${uniqueId}?alt=json
-Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1 (mockgcp)
+GET https://iam.googleapis.com/v1/locations/global/workforcePools/iamworkforcepool-${uniqueId}?alt=json&prettyPrint=false
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -124,13 +111,23 @@ Content-Type: application/json; charset=UTF-8
 ---
 
 # Phase: DELETE
-DELETE https://iam.googleapis.com/v1/locations/global/workforcePools/iamworkforcepool-${uniqueId}?alt=json
-Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1 (mockgcp)
+DELETE https://iam.googleapis.com/v1/locations/global/workforcePools/iamworkforcepool-${uniqueId}?alt=json&prettyPrint=false
 
 200 OK
 Content-Type: application/json; charset=UTF-8
 
 {
+  "name": "locations/global/workforcePools/iamworkforcepool-${uniqueId}/operations/${operationID}"
+}
+
+---
+
+GET https://iam.googleapis.com/v1/locations/global/workforcePools/iamworkforcepool-${uniqueId}/operations/${operationID}?alt=json&prettyPrint=false
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+
+{
+  "done": true,
   "name": "locations/global/workforcePools/iamworkforcepool-${uniqueId}/operations/${operationID}"
 }

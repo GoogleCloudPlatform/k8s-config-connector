@@ -1,0 +1,13 @@
+6d5
+<     cnrm.cloud.google.com/state-into-spec: absent
+10c9
+<   generation: 3
+---
+>   generation: 2
+22d20
+<   resourceID: iamworkforcepool-${uniqueId}
+31c29,30
+<   observedGeneration: 3
+---
+>   externalRef: locations/global/workforcePools/iamworkforcepool-${uniqueId}
+>   observedGeneration: 2

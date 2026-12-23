@@ -3,11 +3,10 @@ kind: IAMWorkforcePool
 metadata:
   annotations:
     cnrm.cloud.google.com/management-conflict-prevention-policy: none
-    cnrm.cloud.google.com/state-into-spec: absent
   finalizers:
   - cnrm.cloud.google.com/finalizer
   - cnrm.cloud.google.com/deletion-defender
-  generation: 3
+  generation: 2
   labels:
     cnrm-test: "true"
   name: iamworkforcepool-${uniqueId}
@@ -19,7 +18,6 @@ spec:
   location: global
   organizationRef:
     external: organizations/${organizationID}
-  resourceID: iamworkforcepool-${uniqueId}
   sessionDuration: 3600s
 status:
   conditions:
@@ -28,6 +26,7 @@ status:
     reason: UpToDate
     status: "True"
     type: Ready
-  observedGeneration: 3
+  externalRef: locations/global/workforcePools/iamworkforcepool-${uniqueId}
+  observedGeneration: 2
   selfLink: locations/global/workforcePools/iamworkforcepool-${uniqueId}
   state: ACTIVE
