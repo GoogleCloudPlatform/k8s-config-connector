@@ -1,7 +1,6 @@
 # Phase: CREATE
 GET https://networksecurity.googleapis.com/v1beta1/projects/${projectId}/locations/global/authorizationPolicies/networksecurityauthorizationpolicy-${uniqueId}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
 
 404 Not Found
 Content-Type: application/json; charset=UTF-8
@@ -25,7 +24,6 @@ X-Xss-Protection: 0
 
 POST https://networksecurity.googleapis.com/v1beta1/projects/${projectId}/locations/global/authorizationPolicies?alt=json&authorizationPolicyId=networksecurityauthorizationpolicy-${uniqueId}
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
 
 {
   "action": "ALLOW",
@@ -117,7 +115,6 @@ X-Xss-Protection: 0
 
 GET https://networksecurity.googleapis.com/v1beta1/projects/${projectId}/locations/global/operations/${operationID}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -212,7 +209,6 @@ X-Xss-Protection: 0
 
 GET https://networksecurity.googleapis.com/v1beta1/projects/${projectId}/locations/global/authorizationPolicies/networksecurityauthorizationpolicy-${uniqueId}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -293,7 +289,6 @@ X-Xss-Protection: 0
 
 GET https://networksecurity.googleapis.com/v1beta1/projects/${projectId}/locations/global/serverTlsPolicies/networksecurityservertlspolicy-${uniqueId}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
 
 404 Not Found
 Content-Type: application/json; charset=UTF-8
@@ -317,7 +312,6 @@ X-Xss-Protection: 0
 
 POST https://networksecurity.googleapis.com/v1beta1/projects/${projectId}/locations/global/serverTlsPolicies?alt=json&serverTlsPolicyId=networksecurityservertlspolicy-${uniqueId}
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
 
 {
   "allowOpen": true,
@@ -371,7 +365,6 @@ X-Xss-Protection: 0
 
 GET https://networksecurity.googleapis.com/v1beta1/projects/${projectId}/locations/global/operations/${operationID}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -428,7 +421,6 @@ X-Xss-Protection: 0
 
 GET https://networksecurity.googleapis.com/v1beta1/projects/${projectId}/locations/global/serverTlsPolicies/networksecurityservertlspolicy-${uniqueId}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -471,7 +463,6 @@ X-Xss-Protection: 0
 
 GET https://networksecurity.googleapis.com/v1beta1/projects/${projectId}/locations/global/clientTlsPolicies/networksecurityclienttlspolicy-${uniqueId}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
 
 404 Not Found
 Content-Type: application/json; charset=UTF-8
@@ -495,7 +486,6 @@ X-Xss-Protection: 0
 
 POST https://networksecurity.googleapis.com/v1beta1/projects/${projectId}/locations/global/clientTlsPolicies?alt=json&clientTlsPolicyId=networksecurityclienttlspolicy-${uniqueId}
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
 
 {
   "clientCertificate": {
@@ -547,7 +537,6 @@ X-Xss-Protection: 0
 
 GET https://networksecurity.googleapis.com/v1beta1/projects/${projectId}/locations/global/operations/${operationID}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -602,7 +591,6 @@ X-Xss-Protection: 0
 
 GET https://networksecurity.googleapis.com/v1beta1/projects/${projectId}/locations/global/clientTlsPolicies/networksecurityclienttlspolicy-${uniqueId}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -641,9 +629,8 @@ X-Xss-Protection: 0
 
 ---
 
-GET https://networkservices.googleapis.com/v1beta1/projects/${projectId}/locations/global/endpointPolicies/networkservicesendpointpolicy-${uniqueId}?alt=json
+GET https://networkservices.googleapis.com/v1/projects/${projectId}/locations/global/endpointPolicies/networkservicesendpointpolicy-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
 
 404 Not Found
 Content-Type: application/json; charset=UTF-8
@@ -665,9 +652,8 @@ X-Xss-Protection: 0
 
 ---
 
-POST https://networkservices.googleapis.com/v1beta1/projects/${projectId}/locations/global/endpointPolicies?alt=json&endpointPolicyId=networkservicesendpointpolicy-${uniqueId}
+POST https://networkservices.googleapis.com/v1/projects/${projectId}/locations/global/endpointPolicies?%24alt=json%3Benum-encoding%3Dint&endpointPolicyId=networkservicesendpointpolicy-${uniqueId}
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
 
 {
   "authorizationPolicy": "projects/${projectId}/locations/global/authorizationPolicies/networksecurityauthorizationpolicy-${uniqueId}",
@@ -675,7 +661,7 @@ User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-confi
   "description": "A sample endpoint policy",
   "endpointMatcher": {
     "metadataLabelMatcher": {
-      "metadataLabelMatchCriteria": "MATCH_ANY",
+      "metadataLabelMatchCriteria": 1,
       "metadataLabels": [
         {
           "labelName": "filter-test",
@@ -689,14 +675,14 @@ User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-confi
     "key-one": "value-one",
     "managed-by-cnrm": "true"
   },
-  "name": "projects/*/locations/global/endpointPolicies/networkservicesendpointpolicy-${uniqueId}",
+  "name": "projects/${projectId}/locations/global/endpointPolicies/networkservicesendpointpolicy-${uniqueId}",
   "serverTlsPolicy": "projects/${projectId}/locations/global/serverTlsPolicies/networksecurityservertlspolicy-${uniqueId}",
   "trafficPortSelector": {
     "ports": [
       "6767"
     ]
   },
-  "type": "SIDECAR_PROXY"
+  "type": 1
 }
 
 200 OK
@@ -711,8 +697,8 @@ X-Xss-Protection: 0
 
 {
   "metadata": {
-    "@type": "type.googleapis.com/google.cloud.networkservices.v1beta1.OperationMetadata",
-    "apiVersion": "v1beta1",
+    "@type": "type.googleapis.com/google.cloud.networkservices.v1.OperationMetadata",
+    "apiVersion": "v1",
     "createTime": "2024-04-01T12:34:56.123456Z",
     "target": "projects/${projectId}/locations/global/endpointPolicies/networkservicesendpointpolicy-${uniqueId}",
     "verb": "create"
@@ -722,9 +708,8 @@ X-Xss-Protection: 0
 
 ---
 
-GET https://networkservices.googleapis.com/v1beta1/projects/${projectId}/locations/global/operations/${operationID}?alt=json
+GET https://networkservices.googleapis.com/v1/projects/${projectId}/locations/global/operations/${operationID}
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -739,8 +724,8 @@ X-Xss-Protection: 0
 {
   "done": true,
   "metadata": {
-    "@type": "type.googleapis.com/google.cloud.networkservices.v1beta1.OperationMetadata",
-    "apiVersion": "v1beta1",
+    "@type": "type.googleapis.com/google.cloud.networkservices.v1.OperationMetadata",
+    "apiVersion": "v1",
     "createTime": "2024-04-01T12:34:56.123456Z",
     "endTime": "2024-04-01T12:34:56.123456Z",
     "target": "projects/${projectId}/locations/global/endpointPolicies/networkservicesendpointpolicy-${uniqueId}",
@@ -748,7 +733,7 @@ X-Xss-Protection: 0
   },
   "name": "projects/${projectId}/locations/global/operations/${operationID}",
   "response": {
-    "@type": "type.googleapis.com/google.cloud.networkservices.v1beta1.EndpointPolicy",
+    "@type": "type.googleapis.com/google.cloud.networkservices.v1.EndpointPolicy",
     "authorizationPolicy": "projects/${projectId}/locations/global/authorizationPolicies/networksecurityauthorizationpolicy-${uniqueId}",
     "clientTlsPolicy": "projects/${projectId}/locations/global/clientTlsPolicies/networksecurityclienttlspolicy-${uniqueId}",
     "createTime": "2024-04-01T12:34:56.123456Z",
@@ -783,9 +768,8 @@ X-Xss-Protection: 0
 
 ---
 
-GET https://networkservices.googleapis.com/v1beta1/projects/${projectId}/locations/global/endpointPolicies/networkservicesendpointpolicy-${uniqueId}?alt=json
+GET https://networkservices.googleapis.com/v1/projects/${projectId}/locations/global/endpointPolicies/networkservicesendpointpolicy-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -804,7 +788,7 @@ X-Xss-Protection: 0
   "description": "A sample endpoint policy",
   "endpointMatcher": {
     "metadataLabelMatcher": {
-      "metadataLabelMatchCriteria": "MATCH_ANY",
+      "metadataLabelMatchCriteria": 1,
       "metadataLabels": [
         {
           "labelName": "filter-test",
@@ -825,16 +809,15 @@ X-Xss-Protection: 0
       "6767"
     ]
   },
-  "type": "SIDECAR_PROXY",
+  "type": 1,
   "updateTime": "2024-04-01T12:34:56.123456Z"
 }
 
 ---
 
 # Phase: UPDATE
-PATCH https://networkservices.googleapis.com/v1beta1/projects/${projectId}/locations/global/endpointPolicies/networkservicesendpointpolicy-${uniqueId}?alt=json
+PATCH https://networkservices.googleapis.com/v1/projects/${projectId}/locations/global/endpointPolicies/networkservicesendpointpolicy-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=endpointMatcher%2CtrafficPortSelector
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
 
 {
   "authorizationPolicy": "projects/${projectId}/locations/global/authorizationPolicies/networksecurityauthorizationpolicy-${uniqueId}",
@@ -842,7 +825,7 @@ User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-confi
   "description": "A sample endpoint policy",
   "endpointMatcher": {
     "metadataLabelMatcher": {
-      "metadataLabelMatchCriteria": "MATCH_ANY",
+      "metadataLabelMatchCriteria": 1,
       "metadataLabels": [
         {
           "labelName": "filter-update",
@@ -856,6 +839,7 @@ User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-confi
     "key-one": "value-one",
     "managed-by-cnrm": "true"
   },
+  "name": "projects/${projectId}/locations/global/endpointPolicies/networkservicesendpointpolicy-${uniqueId}",
   "serverTlsPolicy": "projects/${projectId}/locations/global/serverTlsPolicies/networksecurityservertlspolicy-${uniqueId}",
   "trafficPortSelector": {
     "ports": [
@@ -863,7 +847,7 @@ User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-confi
       "5050"
     ]
   },
-  "type": "SIDECAR_PROXY"
+  "type": 1
 }
 
 200 OK
@@ -878,8 +862,8 @@ X-Xss-Protection: 0
 
 {
   "metadata": {
-    "@type": "type.googleapis.com/google.cloud.networkservices.v1beta1.OperationMetadata",
-    "apiVersion": "v1beta1",
+    "@type": "type.googleapis.com/google.cloud.networkservices.v1.OperationMetadata",
+    "apiVersion": "v1",
     "createTime": "2024-04-01T12:34:56.123456Z",
     "target": "projects/${projectId}/locations/global/endpointPolicies/networkservicesendpointpolicy-${uniqueId}",
     "verb": "update"
@@ -889,9 +873,8 @@ X-Xss-Protection: 0
 
 ---
 
-GET https://networkservices.googleapis.com/v1beta1/projects/${projectId}/locations/global/operations/${operationID}?alt=json
+GET https://networkservices.googleapis.com/v1/projects/${projectId}/locations/global/operations/${operationID}
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -906,8 +889,8 @@ X-Xss-Protection: 0
 {
   "done": true,
   "metadata": {
-    "@type": "type.googleapis.com/google.cloud.networkservices.v1beta1.OperationMetadata",
-    "apiVersion": "v1beta1",
+    "@type": "type.googleapis.com/google.cloud.networkservices.v1.OperationMetadata",
+    "apiVersion": "v1",
     "createTime": "2024-04-01T12:34:56.123456Z",
     "endTime": "2024-04-01T12:34:56.123456Z",
     "target": "projects/${projectId}/locations/global/endpointPolicies/networkservicesendpointpolicy-${uniqueId}",
@@ -915,7 +898,7 @@ X-Xss-Protection: 0
   },
   "name": "projects/${projectId}/locations/global/operations/${operationID}",
   "response": {
-    "@type": "type.googleapis.com/google.cloud.networkservices.v1beta1.EndpointPolicy",
+    "@type": "type.googleapis.com/google.cloud.networkservices.v1.EndpointPolicy",
     "authorizationPolicy": "projects/${projectId}/locations/global/authorizationPolicies/networksecurityauthorizationpolicy-${uniqueId}",
     "clientTlsPolicy": "projects/${projectId}/locations/global/clientTlsPolicies/networksecurityclienttlspolicy-${uniqueId}",
     "createTime": "2024-04-01T12:34:56.123456Z",
@@ -951,9 +934,8 @@ X-Xss-Protection: 0
 
 ---
 
-GET https://networkservices.googleapis.com/v1beta1/projects/${projectId}/locations/global/endpointPolicies/networkservicesendpointpolicy-${uniqueId}?alt=json
+GET https://networkservices.googleapis.com/v1/projects/${projectId}/locations/global/endpointPolicies/networkservicesendpointpolicy-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -972,7 +954,7 @@ X-Xss-Protection: 0
   "description": "A sample endpoint policy",
   "endpointMatcher": {
     "metadataLabelMatcher": {
-      "metadataLabelMatchCriteria": "MATCH_ANY",
+      "metadataLabelMatchCriteria": 1,
       "metadataLabels": [
         {
           "labelName": "filter-update",
@@ -994,16 +976,15 @@ X-Xss-Protection: 0
       "5050"
     ]
   },
-  "type": "SIDECAR_PROXY",
+  "type": 1,
   "updateTime": "2024-04-01T12:34:56.123456Z"
 }
 
 ---
 
 # Phase: DELETE
-DELETE https://networkservices.googleapis.com/v1beta1/projects/${projectId}/locations/global/endpointPolicies/networkservicesendpointpolicy-${uniqueId}?alt=json
+DELETE https://networkservices.googleapis.com/v1/projects/${projectId}/locations/global/endpointPolicies/networkservicesendpointpolicy-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -1017,8 +998,8 @@ X-Xss-Protection: 0
 
 {
   "metadata": {
-    "@type": "type.googleapis.com/google.cloud.networkservices.v1beta1.OperationMetadata",
-    "apiVersion": "v1beta1",
+    "@type": "type.googleapis.com/google.cloud.networkservices.v1.OperationMetadata",
+    "apiVersion": "v1",
     "createTime": "2024-04-01T12:34:56.123456Z",
     "target": "projects/${projectId}/locations/global/endpointPolicies/networkservicesendpointpolicy-${uniqueId}",
     "verb": "delete"
@@ -1028,9 +1009,8 @@ X-Xss-Protection: 0
 
 ---
 
-GET https://networkservices.googleapis.com/v1beta1/projects/${projectId}/locations/global/operations/${operationID}?alt=json
+GET https://networkservices.googleapis.com/v1/projects/${projectId}/locations/global/operations/${operationID}
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -1045,8 +1025,8 @@ X-Xss-Protection: 0
 {
   "done": true,
   "metadata": {
-    "@type": "type.googleapis.com/google.cloud.networkservices.v1beta1.OperationMetadata",
-    "apiVersion": "v1beta1",
+    "@type": "type.googleapis.com/google.cloud.networkservices.v1.OperationMetadata",
+    "apiVersion": "v1",
     "createTime": "2024-04-01T12:34:56.123456Z",
     "endTime": "2024-04-01T12:34:56.123456Z",
     "target": "projects/${projectId}/locations/global/endpointPolicies/networkservicesendpointpolicy-${uniqueId}",
@@ -1060,33 +1040,8 @@ X-Xss-Protection: 0
 
 ---
 
-GET https://networkservices.googleapis.com/v1beta1/projects/${projectId}/locations/global/endpointPolicies/networkservicesendpointpolicy-${uniqueId}?alt=json
-Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
-
-404 Not Found
-Content-Type: application/json; charset=UTF-8
-Server: ESF
-Vary: Origin
-Vary: X-Origin
-Vary: Referer
-X-Content-Type-Options: nosniff
-X-Frame-Options: SAMEORIGIN
-X-Xss-Protection: 0
-
-{
-  "error": {
-    "code": 404,
-    "message": "Resource 'projects/${projectId}/locations/global/endpointPolicies/networkservicesendpointpolicy-${uniqueId}' was not found",
-    "status": "NOT_FOUND"
-  }
-}
-
----
-
 GET https://networksecurity.googleapis.com/v1beta1/projects/${projectId}/locations/global/clientTlsPolicies/networksecurityclienttlspolicy-${uniqueId}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -1127,7 +1082,6 @@ X-Xss-Protection: 0
 
 DELETE https://networksecurity.googleapis.com/v1beta1/projects/${projectId}/locations/global/clientTlsPolicies/networksecurityclienttlspolicy-${uniqueId}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -1156,7 +1110,6 @@ X-Xss-Protection: 0
 
 GET https://networksecurity.googleapis.com/v1beta1/projects/${projectId}/locations/global/operations/${operationID}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -1189,7 +1142,6 @@ X-Xss-Protection: 0
 
 GET https://networksecurity.googleapis.com/v1beta1/projects/${projectId}/locations/global/clientTlsPolicies/networksecurityclienttlspolicy-${uniqueId}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
 
 404 Not Found
 Content-Type: application/json; charset=UTF-8
@@ -1213,7 +1165,6 @@ X-Xss-Protection: 0
 
 GET https://networksecurity.googleapis.com/v1beta1/projects/${projectId}/locations/global/serverTlsPolicies/networksecurityservertlspolicy-${uniqueId}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -1256,7 +1207,6 @@ X-Xss-Protection: 0
 
 DELETE https://networksecurity.googleapis.com/v1beta1/projects/${projectId}/locations/global/serverTlsPolicies/networksecurityservertlspolicy-${uniqueId}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -1285,7 +1235,6 @@ X-Xss-Protection: 0
 
 GET https://networksecurity.googleapis.com/v1beta1/projects/${projectId}/locations/global/operations/${operationID}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -1318,7 +1267,6 @@ X-Xss-Protection: 0
 
 GET https://networksecurity.googleapis.com/v1beta1/projects/${projectId}/locations/global/serverTlsPolicies/networksecurityservertlspolicy-${uniqueId}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
 
 404 Not Found
 Content-Type: application/json; charset=UTF-8
@@ -1342,7 +1290,6 @@ X-Xss-Protection: 0
 
 GET https://networksecurity.googleapis.com/v1beta1/projects/${projectId}/locations/global/authorizationPolicies/networksecurityauthorizationpolicy-${uniqueId}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -1423,7 +1370,6 @@ X-Xss-Protection: 0
 
 DELETE https://networksecurity.googleapis.com/v1beta1/projects/${projectId}/locations/global/authorizationPolicies/networksecurityauthorizationpolicy-${uniqueId}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -1452,7 +1398,6 @@ X-Xss-Protection: 0
 
 GET https://networksecurity.googleapis.com/v1beta1/projects/${projectId}/locations/global/operations/${operationID}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -1485,7 +1430,6 @@ X-Xss-Protection: 0
 
 GET https://networksecurity.googleapis.com/v1beta1/projects/${projectId}/locations/global/authorizationPolicies/networksecurityauthorizationpolicy-${uniqueId}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
 
 404 Not Found
 Content-Type: application/json; charset=UTF-8
