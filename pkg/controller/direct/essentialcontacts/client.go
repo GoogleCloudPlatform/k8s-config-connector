@@ -36,8 +36,8 @@ func newGCPClient(ctx context.Context, config *config.ControllerConfig) (*gcpCli
 	return gcpClient, nil
 }
 
-func (m *gcpClient) newEssentialContactsClient(ctx context.Context) (*api.Client, error) {
-	opts, err := m.config.RESTClientOptions()
+func (m *gcpClient) newEssentialContactsClient(ctx context.Context, project string) (*api.Client, error) {
+	opts, err := m.config.RESTClientOptions(config.WithResourceProject(project))
 	if err != nil {
 		return nil, err
 	}

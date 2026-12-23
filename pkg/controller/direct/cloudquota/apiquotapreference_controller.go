@@ -69,21 +69,11 @@ func (m *apiQuotaPreferenceModel) AdapterForObject(ctx context.Context, op *dire
 		return nil, err
 	}
 
-	config := m.config
-	// the service requires that a quota project be set
-	if !config.UserProjectOverride || config.BillingProject == "" {
-		config.UserProjectOverride = true
-		if id.Parent().ProjectID != "" {
-			config.BillingProject = id.Parent().ProjectID
-		}
-		// Folder and Organization parents are not billing projects
-	}
-
-	gcpClient, err := newGCPClient(ctx, &config)
+	gcpClient, err := newGCPClient(ctx, &m.config)
 	if err != nil {
 		return nil, err
 	}
-	client, err := gcpClient.newQuotaClient(ctx)
+	client, err := gcpClient.newQuotaClient(ctx, id.Parent().ProjectID)
 	if err != nil {
 		return nil, err
 	}

@@ -29,7 +29,6 @@ import (
 
 	networksecurity "cloud.google.com/go/networksecurity/apiv1"
 	pb "cloud.google.com/go/networksecurity/apiv1/networksecuritypb"
-	"google.golang.org/api/option"
 	"google.golang.org/protobuf/types/known/fieldmaskpb"
 
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
@@ -52,8 +51,7 @@ type firewallEndpointModel struct {
 }
 
 func (m *firewallEndpointModel) client(ctx context.Context, project string) (*networksecurity.FirewallActivationClient, error) {
-	var opts []option.ClientOption
-	opts, err := m.config.RESTClientOptions(config.WithDefaultQuotaProject(project))
+	opts, err := m.config.RESTClientOptions(config.WithResourceProject(project))
 	if err != nil {
 		return nil, err
 	}

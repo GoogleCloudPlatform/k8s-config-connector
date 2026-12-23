@@ -26,7 +26,6 @@ import (
 
 	batch "cloud.google.com/go/batch/apiv1"
 	batchpb "cloud.google.com/go/batch/apiv1/batchpb"
-	"google.golang.org/api/option"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/klog/v2"
@@ -60,18 +59,7 @@ type jobModel struct {
 }
 
 func (m *jobModel) Client(ctx context.Context, projectID string) (*batch.Client, error) {
-	var opts []option.ClientOption
-
-	config := m.config
-
-	// Workaround for an unusual behaviour (bug?):
-	//  the service requires that a quota project be set
-	if !config.UserProjectOverride || config.BillingProject == "" {
-		config.UserProjectOverride = true
-		config.BillingProject = projectID
-	}
-
-	opts, err := config.RESTClientOptions()
+	opts, err := m.config.RESTClientOptions(config.WithResourceProject(projectID))
 	if err != nil {
 		return nil, err
 	}
