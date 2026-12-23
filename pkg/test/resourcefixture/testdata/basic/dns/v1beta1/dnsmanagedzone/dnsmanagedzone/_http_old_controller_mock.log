@@ -1,3 +1,4 @@
+# Phase: CREATE
 GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}?alt=json
 Content-Type: application/json
 
@@ -152,8 +153,10 @@ X-Xss-Protection: 0
     "ns-cloud-a4.googledomains.com."
   ],
   "privateVisibilityConfig": {
+    "kind": "dns#managedZonePrivateVisibilityConfig",
     "networks": [
       {
+        "kind": "dns#managedZonePrivateVisibilityConfigNetwork",
         "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}"
       }
     ]
@@ -198,8 +201,10 @@ X-Xss-Protection: 0
     "ns-cloud-a4.googledomains.com."
   ],
   "privateVisibilityConfig": {
+    "kind": "dns#managedZonePrivateVisibilityConfig",
     "networks": [
       {
+        "kind": "dns#managedZonePrivateVisibilityConfigNetwork",
         "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}"
       }
     ]
@@ -209,6 +214,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: UPDATE
 PUT https://dns.googleapis.com/dns/v1beta2/projects/${projectId}/managedZones/dnsmanagedzone-${uniqueId}?alt=json
 Content-Type: application/json
 
@@ -280,8 +286,10 @@ X-Xss-Protection: 0
         "ns-cloud-a4.googledomains.com."
       ],
       "privateVisibilityConfig": {
+        "kind": "dns#managedZonePrivateVisibilityConfig",
         "networks": [
           {
+            "kind": "dns#managedZonePrivateVisibilityConfigNetwork",
             "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}"
           }
         ]
@@ -310,8 +318,10 @@ X-Xss-Protection: 0
         "ns-cloud-a4.googledomains.com."
       ],
       "privateVisibilityConfig": {
+        "kind": "dns#managedZonePrivateVisibilityConfig",
         "networks": [
           {
+            "kind": "dns#managedZonePrivateVisibilityConfigNetwork",
             "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}"
           }
         ]
@@ -358,8 +368,10 @@ X-Xss-Protection: 0
     "ns-cloud-a4.googledomains.com."
   ],
   "privateVisibilityConfig": {
+    "kind": "dns#managedZonePrivateVisibilityConfig",
     "networks": [
       {
+        "kind": "dns#managedZonePrivateVisibilityConfigNetwork",
         "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}"
       }
     ]
@@ -369,6 +381,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: DELETE
 DELETE https://dns.googleapis.com/dns/v1beta2/projects/${projectId}/managedZones/dnsmanagedzone-${uniqueId}?alt=json
 Content-Type: application/json
 

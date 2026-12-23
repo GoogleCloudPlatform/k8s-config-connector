@@ -1609,8 +1609,10 @@ X-Xss-Protection: 0
     "ns-cloud-a4.googledomains.com."
   ],
   "privateVisibilityConfig": {
+    "kind": "dns#managedZonePrivateVisibilityConfig",
     "networks": [
       {
+        "kind": "dns#managedZonePrivateVisibilityConfigNetwork",
         "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}"
       }
     ]
@@ -1655,8 +1657,10 @@ X-Xss-Protection: 0
     "ns-cloud-a4.googledomains.com."
   ],
   "privateVisibilityConfig": {
+    "kind": "dns#managedZonePrivateVisibilityConfig",
     "networks": [
       {
+        "kind": "dns#managedZonePrivateVisibilityConfigNetwork",
         "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}"
       }
     ]
@@ -2522,8 +2526,10 @@ X-Xss-Protection: 0
     "ns-cloud-a4.googledomains.com."
   ],
   "privateVisibilityConfig": {
+    "kind": "dns#managedZonePrivateVisibilityConfig",
     "networks": [
       {
+        "kind": "dns#managedZonePrivateVisibilityConfigNetwork",
         "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}"
       }
     ]

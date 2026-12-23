@@ -1,3 +1,4 @@
+# Phase: CREATE
 GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}?alt=json
 Content-Type: application/json
 
@@ -151,8 +152,10 @@ X-Xss-Protection: 0
     "ns-cloud-a4.googledomains.com."
   ],
   "privateVisibilityConfig": {
+    "kind": "dns#managedZonePrivateVisibilityConfig",
     "networks": [
       {
+        "kind": "dns#managedZonePrivateVisibilityConfigNetwork",
         "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}"
       }
     ]
@@ -162,6 +165,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: UPDATE
 GET https://dns.googleapis.com/dns/v1/projects/${projectId}/managedZones/dnsmanagedzone-${uniqueId}?alt=json&prettyPrint=false
 
 200 OK
@@ -196,8 +200,10 @@ X-Xss-Protection: 0
     "ns-cloud-a4.googledomains.com."
   ],
   "privateVisibilityConfig": {
+    "kind": "dns#managedZonePrivateVisibilityConfig",
     "networks": [
       {
+        "kind": "dns#managedZonePrivateVisibilityConfigNetwork",
         "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}"
       }
     ]
@@ -211,14 +217,22 @@ PUT https://dns.googleapis.com/dns/v1/projects/${projectId}/managedZones/dnsmana
 Content-Type: application/json
 
 {
+  "creationTime": "2024-04-01T12:34:56.123456Z",
   "description": "Example updated DNS zone",
   "dnsName": "cnrm-dns-example-${uniqueId}.com.",
+  "id": "000000000000000000000",
   "labels": {
     "cnrm-test": "true",
     "label-one": "value-one",
     "managed-by-cnrm": "true"
   },
   "name": "dnsmanagedzone-${uniqueId}",
+  "nameServers": [
+    "ns-cloud-a1.googledomains.com.",
+    "ns-cloud-a2.googledomains.com.",
+    "ns-cloud-a3.googledomains.com.",
+    "ns-cloud-a4.googledomains.com."
+  ],
   "privateVisibilityConfig": {
     "networks": [
       {
@@ -269,8 +283,10 @@ X-Xss-Protection: 0
         "ns-cloud-a4.googledomains.com."
       ],
       "privateVisibilityConfig": {
+        "kind": "dns#managedZonePrivateVisibilityConfig",
         "networks": [
           {
+            "kind": "dns#managedZonePrivateVisibilityConfigNetwork",
             "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}"
           }
         ]
@@ -299,8 +315,10 @@ X-Xss-Protection: 0
         "ns-cloud-a4.googledomains.com."
       ],
       "privateVisibilityConfig": {
+        "kind": "dns#managedZonePrivateVisibilityConfig",
         "networks": [
           {
+            "kind": "dns#managedZonePrivateVisibilityConfigNetwork",
             "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}"
           }
         ]
@@ -346,8 +364,10 @@ X-Xss-Protection: 0
     "ns-cloud-a4.googledomains.com."
   ],
   "privateVisibilityConfig": {
+    "kind": "dns#managedZonePrivateVisibilityConfig",
     "networks": [
       {
+        "kind": "dns#managedZonePrivateVisibilityConfigNetwork",
         "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}"
       }
     ]
@@ -357,6 +377,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: DELETE
 DELETE https://dns.googleapis.com/dns/v1/projects/${projectId}/managedZones/dnsmanagedzone-${uniqueId}?alt=json&prettyPrint=false
 
 200 OK
