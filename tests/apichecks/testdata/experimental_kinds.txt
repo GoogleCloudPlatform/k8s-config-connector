@@ -1,0 +1,53 @@
+# Approved experimental (mock-only) v1alpha1 Config Connector Kinds.
+#
+# Kinds in this allowlist are approved to release at v1alpha1 via the
+# kcc-greenfield-mock-only workflow with CRD label
+# `cnrm.cloud.google.com/experimental: "true"` and MockGCP-only E2E fixtures
+# (`_http_mock.log` without live-GCP `_http.log`).
+#
+# Enforced by tests/apichecks/experimental_test.go:
+#   - Only v1alpha1-only CRDs may appear here or carry the experimental label.
+#   - Every CRD carrying `cnrm.cloud.google.com/experimental: "true"` must be
+#     listed here.
+#   - Keep entries sorted alphabetically (one Kind per line, optional inline `#`
+#     reason). Remove a Kind once it is qualified against live GCP and its
+#     experimental CRD label is removed.
+
+APIHubHostProjectRegistration # permanent project-level registration without Delete RPC
+AppEngineApplication # permanent project-level singleton without Delete RPC
+AppEngineAuthorizedCertificate # requires external domain ownership verification
+BillingProjectBillingInfo # mutates project billing association; requires isolated billed project
+CloudSupportSupportEventSubscription # requires paid Enhanced/Premium Cloud Support tier
+CloudcontrolspartnerCustomer # requires Cloud Controls Partner org enrollment
+ComputeCommitment # uncancellable 1-year / 3-year billing commitment
+ComputePublicAdvertisedPrefix # requires BYOIP range, RPKI ROA, and isolated org
+ComputePublicDelegatedPrefix # requires ComputePublicAdvertisedPrefix (BYOIP)
+DialogflowConversationModel # requires >=30k seeded conversations and multi-day ML training LRO
+DomainsRegistration # requires live domain purchase and ICANN registration
+EventarcChannelConnection # requires third-party Eventarc publisher allowlist
+KMSEKMConfig # requires external third-party EKM endpoint
+KMSEkmConnection # requires external third-party EKM TLS/IAM endpoint
+LustreDirectoryPolicy # requires private preview allowlist
+OracleDatabaseAutonomousDatabase # requires Oracle Database@Google Cloud / OCI tenancy
+OracleDatabaseCloudExadataInfrastructure # requires Oracle Database@Google Cloud / OCI Exadata
+OracleDatabaseCloudVMCluster # requires Oracle Database@Google Cloud / OCI Exadata
+OracleDatabaseDBSystem # requires Oracle Database@Google Cloud / OCI tenancy
+OracleDatabaseDatabaseConnection # requires Oracle Database@Google Cloud / OCI tenancy
+OracleDatabaseExadbVMCluster # requires Oracle Database@Google Cloud / OCI Exadata
+OracleDatabaseExascaleDBStorageVault # requires Oracle Database@Google Cloud / OCI Exadata
+OracleDatabaseGoldengateConnection # requires Oracle Database@Google Cloud / OCI tenancy
+OracleDatabaseGoldengateConnectionAssignment # requires Oracle Database@Google Cloud / OCI tenancy
+OracleDatabaseGoldengateDeployment # requires Oracle Database@Google Cloud / OCI tenancy
+OracleDatabaseODBDNSZone # requires Oracle Database@Google Cloud / OCI tenancy
+OracleDatabaseODBNetwork # requires Oracle Database@Google Cloud / OCI tenancy
+OracleDatabaseODBSubnet # requires Oracle Database@Google Cloud / OCI tenancy
+SQLAdminCustomerManagedCertificateConfig # requires private preview allowlist
+StorageRapidCache # requires private preview allowlist and specialized zone quota
+TPUQueuedResource # requires dedicated TPU quota
+TranslateModel # requires >=1k seeded sentence pairs and multi-hour AutoML training LRO
+VMwareEngineCluster # requires dedicated VMware Engine bare-metal ESXi quota
+VMwareEngineDNSForwarding # requires dedicated VMware Engine private cloud
+VMwareEngineHCXActivationKey # requires dedicated VMware Engine private cloud
+VMwareEngineLoggingServer # requires dedicated VMware Engine private cloud
+VMwareEngineManagementDNSZoneBinding # requires dedicated VMware Engine private cloud
+VMwareEngineSubnet # requires dedicated VMware Engine private cloud
