@@ -4,14 +4,16 @@
 - **Resource Name:** `runjob-${uniqueId}`
 - **Source Log:** `_http.log` (9 total HTTP entries, 0 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:4a7c353429394abd`
+- **Integrity Hash:** `sha256:0cedefe212b4d6bb`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
 | Field | Change (`create` -> `update`) | Sent in Update? | Final GCP State |
 | :--- | :--- | :--- | :--- |
 | `spec.template.taskCount` | **from:** *(unset)*<br>**to:** `2` | Yes (#5 `PATCH`) | Yes |
-| `spec.template.template.`<br>`.containers` | **from:** `[{"image": "us-docker.pkg.dev/cloudrun/container/hello", "res...`<br>**to:** `[{"env": [{"name": "TEST_ENV", "value": "updated-val"}], "ima...` | Yes (#5 `PATCH`) | Yes |
+| `spec.template.template.`<br>`.containers` | **from:** `[{"image": "us-docker.pkg.dev/cloudrun/container/hello"}]`<br>**to:** `[{"env": [{"name": "TEST_ENV", "value": "updated-val"}], "ima...` | Yes (#5 `PATCH`) | Yes |
+| `spec.template.template.`<br>`.gpuZonalRedundancyDisabled` | **from:** *(unset)*<br>**to:** `true` | Yes (#5 `PATCH`) | Yes |
+| `spec.template.template.`<br>`.nodeSelector.accelerator` | **from:** *(unset)*<br>**to:** `"nvidia-l4"` | Yes (#5 `PATCH`) | Yes |
 
 ## 2. Primary Resource RPC Summary
 
@@ -27,7 +29,7 @@
 ## 3. Automated Validation Checks
 
 - [x] **V1 (Create):** Primary resource created and post-create state matches `create.yaml`.
-- [x] **V2 (Update):** 2/2 mutated fields from `update.yaml` sent in `UPDATE` phase (`PATCH`).
+- [x] **V2 (Update):** 4/4 mutated fields from `update.yaml` sent in `UPDATE` phase (`PATCH`).
 - [x] **V3 (End-State):** Final GCP response and `_generated_object_runjobgpu.golden.yaml` match `update.yaml`.
 - [x] **V4 (Delete):** Primary resource deleted cleanly (`200 OK`, LRO `done: true`).
 - [x] **V5 (Idempotency):** No unexpected `4xx`/`5xx` errors or duplicate mutation loops.

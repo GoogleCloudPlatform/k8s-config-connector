@@ -31,21 +31,10 @@ Content-Type: application/json
     "template": {
       "containers": [
         {
-          "image": "us-docker.pkg.dev/cloudrun/container/hello",
-          "resources": {
-            "limits": {
-              "cpu": "4",
-              "memory": "16Gi",
-              "nvidia.com/gpu": "1"
-            }
-          }
+          "image": "us-docker.pkg.dev/cloudrun/container/hello"
         }
       ],
-      "gpuZonalRedundancyDisabled": true,
-      "maxRetries": 3,
-      "nodeSelector": {
-        "accelerator": "nvidia-l4"
-      }
+      "maxRetries": 3
     }
   }
 }
@@ -80,19 +69,14 @@ X-Xss-Protection: 0
             "image": "us-docker.pkg.dev/cloudrun/container/hello",
             "resources": {
               "limits": {
-                "cpu": "4",
-                "memory": "16Gi",
-                "nvidia.com/gpu": "1"
+                "cpu": "1000m",
+                "memory": "512Mi"
               }
             }
           }
         ],
         "executionEnvironment": "EXECUTION_ENVIRONMENT_GEN2",
-        "gpuZonalRedundancyDisabled": true,
         "maxRetries": 3,
-        "nodeSelector": {
-          "accelerator": "nvidia-l4"
-        },
         "serviceAccount": "${projectNumber}-compute@developer.gserviceaccount.com",
         "timeout": "600s"
       }
@@ -141,19 +125,14 @@ X-Xss-Protection: 0
             "image": "us-docker.pkg.dev/cloudrun/container/hello",
             "resources": {
               "limits": {
-                "cpu": "4",
-                "memory": "16Gi",
-                "nvidia.com/gpu": "1"
+                "cpu": "1000m",
+                "memory": "512Mi"
               }
             }
           }
         ],
         "executionEnvironment": "EXECUTION_ENVIRONMENT_GEN2",
-        "gpuZonalRedundancyDisabled": true,
         "maxRetries": 3,
-        "nodeSelector": {
-          "accelerator": "nvidia-l4"
-        },
         "serviceAccount": "${projectNumber}-compute@developer.gserviceaccount.com",
         "timeout": "600s"
       }
@@ -185,19 +164,14 @@ X-Xss-Protection: 0
             "image": "us-docker.pkg.dev/cloudrun/container/hello",
             "resources": {
               "limits": {
-                "cpu": "4",
-                "memory": "16Gi",
-                "nvidia.com/gpu": "1"
+                "cpu": "1000m",
+                "memory": "512Mi"
               }
             }
           }
         ],
         "executionEnvironment": "EXECUTION_ENVIRONMENT_GEN2",
-        "gpuZonalRedundancyDisabled": true,
         "maxRetries": 3,
-        "nodeSelector": {
-          "accelerator": "nvidia-l4"
-        },
         "serviceAccount": "${projectNumber}-compute@developer.gserviceaccount.com",
         "timeout": "600s"
       }
@@ -245,19 +219,14 @@ X-Xss-Protection: 0
           "image": "us-docker.pkg.dev/cloudrun/container/hello",
           "resources": {
             "limits": {
-              "cpu": "4",
-              "memory": "16Gi",
-              "nvidia.com/gpu": "1"
+              "cpu": "1000m",
+              "memory": "512Mi"
             }
           }
         }
       ],
       "executionEnvironment": "EXECUTION_ENVIRONMENT_GEN2",
-      "gpuZonalRedundancyDisabled": true,
       "maxRetries": 3,
-      "nodeSelector": {
-        "accelerator": "nvidia-l4"
-      },
       "serviceAccount": "${projectNumber}-compute@developer.gserviceaccount.com",
       "timeout": "600s"
     }

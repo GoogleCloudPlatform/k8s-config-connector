@@ -23,13 +23,5 @@ spec:
     external: "${projectId}"
   template:
     template:
-      nodeSelector:
-        accelerator: "nvidia-l4"
-      gpuZonalRedundancyDisabled: true
       containers:
         - image: "us-docker.pkg.dev/cloudrun/container/hello"
-          resources:
-            limits:
-              cpu: "4"
-              memory: "16Gi"
-              nvidia.com/gpu: "1"
