@@ -47,7 +47,7 @@
   name: gkehubfeature-full-csau-${uniqueId}
   namespace: ${uniqueId}
   version: v1beta1
-- caisURL: unknown
+- caisURL: //gkehub.googleapis.com/projects/${TEST_DEPENDENT_ORG_PROJECT_ID}/locations/us-south1/memberships/gkehubmembership-full-csau-${uniqueId}
   group: gkehub.cnrm.cloud.google.com
   kind: GKEHubMembership
   name: gkehubmembership-full-csau-${uniqueId}

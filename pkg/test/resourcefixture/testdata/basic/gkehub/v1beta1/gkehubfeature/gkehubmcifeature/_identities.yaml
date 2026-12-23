@@ -30,13 +30,13 @@
   name: containercluster2-${uniqueId}
   namespace: ${uniqueId}
   version: v1beta1
-- caisURL: unknown
+- caisURL: //gkehub.googleapis.com/projects/mci-${uniqueId}/locations/global/memberships/gkehubmembership1-${uniqueId}
   group: gkehub.cnrm.cloud.google.com
   kind: GKEHubMembership
   name: gkehubmembership1-${uniqueId}
   namespace: ${uniqueId}
   version: v1beta1
-- caisURL: unknown
+- caisURL: //gkehub.googleapis.com/projects/mci-${uniqueId}/locations/global/memberships/gkehubmembership2-${uniqueId}
   group: gkehub.cnrm.cloud.google.com
   kind: GKEHubMembership
   name: gkehubmembership2-${uniqueId}

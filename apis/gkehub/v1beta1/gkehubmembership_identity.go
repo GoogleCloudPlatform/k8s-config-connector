@@ -15,10 +15,18 @@
 package v1beta1
 
 import (
+	"context"
 	"fmt"
 
+	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/identity"
+	refs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/gcpurls"
+	"sigs.k8s.io/controller-runtime/pkg/client"
 )
+
+var _ identity.IdentityV2 = &GKEHubMembershipIdentity{}
+var _ identity.Resource = &GKEHubMembership{}
 
 // type: "gkehub.googleapis.com/Membership"
 // pattern: "projects/{project}/locations/{location}/memberships/{membership_id}"
@@ -30,12 +38,18 @@ var membershipURL = gcpurls.Template[GKEHubMembershipIdentity](
 	"projects/{projectID}/locations/{location}/memberships/{membershipID}",
 )
 
+var GKEHubMembershipIdentityFormat = membershipURL
+
 // GKEHubMembershipIdentity is the identity of a GKEHubMembership.
 // +k8s:deepcopy-gen=false
 type GKEHubMembershipIdentity struct {
 	ProjectID    string
 	Location     string
 	MembershipID string
+}
+
+func (i *GKEHubMembershipIdentity) Host() string {
+	return membershipURL.Host()
 }
 
 func (i *GKEHubMembershipIdentity) String() string {
@@ -47,6 +61,10 @@ func (i *GKEHubMembershipIdentity) ID() string {
 }
 
 func (i *GKEHubMembershipIdentity) Parent() string {
+	return fmt.Sprintf("projects/%s/locations/%s", i.ProjectID, i.Location)
+}
+
+func (i *GKEHubMembershipIdentity) ParentString() string {
 	return fmt.Sprintf("projects/%s/locations/%s", i.ProjectID, i.Location)
 }
 
@@ -62,7 +80,6 @@ func (i *GKEHubMembershipIdentity) FromExternal(external string) error {
 	return nil
 }
 
-// Helper to construct Identity from components
 func NewGKEHubMembershipIdentity(project, location, membershipID string) *GKEHubMembershipIdentity {
 	return &GKEHubMembershipIdentity{
 		ProjectID:    project,
@@ -71,7 +88,6 @@ func NewGKEHubMembershipIdentity(project, location, membershipID string) *GKEHub
 	}
 }
 
-// Common functions using "common" package
 func (i *GKEHubMembershipIdentity) DefaultProjectState(project string) {
 	if i.ProjectID == "" {
 		i.ProjectID = project
@@ -82,4 +98,50 @@ func (i *GKEHubMembershipIdentity) DefaultLocationState(location string) {
 	if i.Location == "" {
 		i.Location = location
 	}
+}
+
+func getIdentityFromGKEHubMembershipSpec(ctx context.Context, reader client.Reader, obj *GKEHubMembership) (*GKEHubMembershipIdentity, error) {
+	resourceID, err := refs.GetResourceID(obj)
+	if err != nil {
+		return nil, fmt.Errorf("cannot resolve resource ID: %w", err)
+	}
+
+	projectID, err := refs.ResolveProjectID(ctx, reader, obj)
+	if err != nil {
+		return nil, fmt.Errorf("cannot resolve project: %w", err)
+	}
+
+	location := obj.Spec.Location
+	if location == "" {
+		return nil, fmt.Errorf("cannot resolve location: spec.location is required")
+	}
+
+	identity := &GKEHubMembershipIdentity{
+		ProjectID:    projectID,
+		Location:     location,
+		MembershipID: resourceID,
+	}
+	return identity, nil
+}
+
+func (obj *GKEHubMembership) GetIdentity(ctx context.Context, reader client.Reader) (identity.Identity, error) {
+	specIdentity, err := getIdentityFromGKEHubMembershipSpec(ctx, reader, obj)
+	if err != nil {
+		return nil, err
+	}
+
+	// Cross-check the identity against the status value, if present.
+	externalRef := common.ValueOf(obj.Status.ExternalRef)
+	if externalRef != "" {
+		statusIdentity := &GKEHubMembershipIdentity{}
+		if err := statusIdentity.FromExternal(externalRef); err != nil {
+			return nil, err
+		}
+
+		if statusIdentity.String() != specIdentity.String() {
+			return nil, fmt.Errorf("cannot change GKEHubMembership identity (old=%q, new=%q)", statusIdentity.String(), specIdentity.String())
+		}
+	}
+
+	return specIdentity, nil
 }

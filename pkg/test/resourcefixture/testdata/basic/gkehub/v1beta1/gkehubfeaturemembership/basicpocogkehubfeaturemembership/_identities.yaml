@@ -47,7 +47,7 @@
   name: gkehubfeature-basic-poco-${uniqueId}
   namespace: ${uniqueId}
   version: v1beta1
-- caisURL: unknown
+- caisURL: //gkehub.googleapis.com/projects/${TEST_DEPENDENT_ORG_PROJECT_ID}/locations/us-west1/memberships/gkehubmembership-basic-poco-${uniqueId}
   group: gkehub.cnrm.cloud.google.com
   kind: GKEHubMembership
   name: gkehubmembership-basic-poco-${uniqueId}

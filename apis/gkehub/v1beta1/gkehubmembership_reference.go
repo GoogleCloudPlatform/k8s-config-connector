@@ -17,6 +17,8 @@ package v1beta1
 import (
 	"context"
 
+	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/identity"
 	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime/schema"
@@ -25,6 +27,10 @@ import (
 )
 
 var _ refsv1beta1.Ref = &GKEHubMembershipRef{}
+
+func init() {
+	refsv1beta1.Register(&GKEHubMembershipRef{}, &GKEHubMembership{})
+}
 
 type GKEHubMembershipRef struct {
 	/* The name of the membership. Allowed value: The Google Cloud resource name of a `GKEHubMembership` resource (format: `projects/{{project}}/locations/{{location}}/memberships/{{name}}`).*/
@@ -60,46 +66,27 @@ func (r *GKEHubMembershipRef) ValidateExternal(ref string) error {
 	return (&GKEHubMembershipIdentity{}).FromExternal(ref)
 }
 
+func (r *GKEHubMembershipRef) ParseExternalToIdentity() (identity.Identity, error) {
+	id := &GKEHubMembershipIdentity{}
+	if err := id.FromExternal(r.External); err != nil {
+		return nil, err
+	}
+	return id, nil
+}
+
 func (r *GKEHubMembershipRef) Normalize(ctx context.Context, reader client.Reader, defaultNamespace string) error {
-	return refsv1beta1.NormalizeWithFallback(ctx, reader, r, defaultNamespace, func(u *unstructured.Unstructured) string {
-		// Fallback for DCL resources or if status.externalRef is missing.
-		// Attempt to construct the external ID from spec fields.
-
-		// 1. Get Resource ID
-		resourceID, _, _ := unstructured.NestedString(u.Object, "spec", "resourceID")
-		if resourceID == "" {
-			resourceID = u.GetName()
-		}
-
-		// 2. Get Location
-		location, _, _ := unstructured.NestedString(u.Object, "spec", "location")
-		if location == "" {
-			location = "global" // Default to global
-		}
-
-		// 3. Get Project
-		project, _, _ := unstructured.NestedString(u.Object, "spec", "projectRef", "external")
-		if project == "" {
-			// Check annotation
-			annotations := u.GetAnnotations()
-			if val, ok := annotations["cnrm.cloud.google.com/project-id"]; ok {
-				project = val
-			}
-		}
-
-		// If project is still empty, we can't construct the ID.
-		if project == "" {
+	fallback := func(u *unstructured.Unstructured) string {
+		obj, err := common.ToStructuredType[*GKEHubMembership](u)
+		if err != nil {
 			return ""
 		}
-
-		// The project ID might be in the format "projects/my-project".
-		// We need to strip the "projects/" prefix because GKEHubMembershipIdentity expects the raw project ID.
-		if len(project) > 9 && project[:9] == "projects/" {
-			project = project[9:]
+		id, err := getIdentityFromGKEHubMembershipSpec(ctx, reader, obj)
+		if err != nil {
+			return ""
 		}
-
-		return NewGKEHubMembershipIdentity(project, location, resourceID).String()
-	})
+		return id.String()
+	}
+	return refsv1beta1.NormalizeWithFallback(ctx, reader, r, defaultNamespace, fallback)
 }
 
 func ResolveGKEHubMembershipRef(ctx context.Context, reader client.Reader, obj client.Object, ref *GKEHubMembershipRef) (*GKEHubMembershipIdentity, error) {

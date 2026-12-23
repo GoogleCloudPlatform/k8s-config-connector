@@ -5,7 +5,7 @@
   name: containercluster-${uniqueId}
   namespace: ${uniqueId}
   version: v1beta1
-- caisURL: unknown
+- caisURL: //gkehub.googleapis.com/projects/${projectId}/locations/global/memberships/gkehubmembership-${uniqueId}
   group: gkehub.cnrm.cloud.google.com
   kind: GKEHubMembership
   name: gkehubmembership-${uniqueId}

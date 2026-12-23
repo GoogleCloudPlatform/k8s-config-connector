@@ -47,7 +47,7 @@
   name: gkehubfeature-basic-acm-${uniqueId}
   namespace: ${uniqueId}
   version: v1beta1
-- caisURL: unknown
+- caisURL: //gkehub.googleapis.com/projects/${TEST_DEPENDENT_ORG_PROJECT_ID}/locations/us-central1/memberships/gkehubmembership-basic-acm-${uniqueId}
   group: gkehub.cnrm.cloud.google.com
   kind: GKEHubMembership
   name: gkehubmembership-basic-acm-${uniqueId}
