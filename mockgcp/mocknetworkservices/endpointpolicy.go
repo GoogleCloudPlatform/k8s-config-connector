@@ -130,10 +130,11 @@ func (s *NetworkServicesServer) UpdateEndpointPolicy(ctx context.Context, req *p
 	now := time.Now()
 	paths := req.GetUpdateMask().GetPaths()
 	if len(paths) == 0 {
-		req.EndpointPolicy.CreateTime = obj.CreateTime
-		req.EndpointPolicy.UpdateTime = timestamppb.New(now)
-		req.EndpointPolicy.Name = fqn
-		obj = proto.CloneOf(req.EndpointPolicy)
+		prevCreateTime := obj.CreateTime
+		obj = proto.CloneOf(req.GetEndpointPolicy())
+		obj.CreateTime = prevCreateTime
+		obj.UpdateTime = timestamppb.New(now)
+		obj.Name = fqn
 	} else {
 		for _, path := range paths {
 			topLevel := strings.Split(path, ".")[0]

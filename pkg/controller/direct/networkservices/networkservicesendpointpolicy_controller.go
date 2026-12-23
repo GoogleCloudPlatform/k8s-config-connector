@@ -225,13 +225,9 @@ func (a *NetworkServicesEndpointPolicyAdapter) Create(ctx context.Context, creat
 		return fmt.Errorf("creating NetworkServicesEndpointPolicy %q: %w", a.id.String(), err)
 	}
 
-	if _, err := op.Wait(ctx); err != nil {
-		return fmt.Errorf("waiting for NetworkServicesEndpointPolicy %q creation: %w", a.id.String(), err)
-	}
-
-	latest, err := a.gcpClient.GetEndpointPolicy(ctx, &pb.GetEndpointPolicyRequest{Name: a.id.String()})
+	latest, err := op.Wait(ctx)
 	if err != nil {
-		return fmt.Errorf("getting latest NetworkServicesEndpointPolicy %q: %w", a.id.String(), err)
+		return fmt.Errorf("waiting for NetworkServicesEndpointPolicy %q creation: %w", a.id.String(), err)
 	}
 
 	return a.updateStatus(ctx, createOp, latest)
@@ -296,6 +292,9 @@ func (a *NetworkServicesEndpointPolicyAdapter) Export(ctx context.Context) (*uns
 	if mapCtx.Err() != nil {
 		return nil, mapCtx.Err()
 	}
+
+	desired.Spec.Location = a.id.Location
+	desired.Spec.ProjectRef = &krm.EndpointpolicyProjectRef{External: a.id.Project}
 
 	uObj, err := runtime.DefaultUnstructuredConverter.ToUnstructured(desired)
 	if err != nil {

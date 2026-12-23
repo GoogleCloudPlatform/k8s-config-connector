@@ -19,6 +19,8 @@ import (
 	"testing"
 
 	pb "cloud.google.com/go/networkservices/apiv1/networkservicespb"
+	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
+
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/networkservices/v1beta1"
 )
 
@@ -59,5 +61,15 @@ func TestNetworkServicesEndpointPolicy_Export(t *testing.T) {
 
 	if got, want := u.GetAPIVersion(), "networkservices.cnrm.cloud.google.com/v1beta1"; got != want {
 		t.Errorf("u.GetAPIVersion() = %q, want %q", got, want)
+	}
+
+	location, found, err := unstructured.NestedString(u.Object, "spec", "location")
+	if err != nil || !found || location != "global" {
+		t.Errorf("spec.location = %q, want %q (found: %v, err: %v)", location, "global", found, err)
+	}
+
+	projectRef, found, err := unstructured.NestedString(u.Object, "spec", "projectRef", "external")
+	if err != nil || !found || projectRef != "test-project" {
+		t.Errorf("spec.projectRef.external = %q, want %q (found: %v, err: %v)", projectRef, "test-project", found, err)
 	}
 }
