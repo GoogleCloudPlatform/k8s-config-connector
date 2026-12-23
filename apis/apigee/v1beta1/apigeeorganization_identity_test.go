@@ -15,7 +15,10 @@
 package v1beta1
 
 import (
+	"context"
 	"testing"
+
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 )
 
 func TestApigeeOrganizationIdentity_FromExternal(t *testing.T) {
@@ -67,4 +70,66 @@ func TestApigeeOrganizationIdentity_FromExternal(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestApigeeOrganization_GetIdentity(t *testing.T) {
+	ctx := context.Background()
+
+	t.Run("empty spec resourceID without externalRef returns empty ResourceID", func(t *testing.T) {
+		obj := &ApigeeOrganization{}
+		id, err := obj.GetIdentity(ctx, nil)
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		orgID, ok := id.(*ApigeeOrganizationIdentity)
+		if !ok {
+			t.Fatalf("expected *ApigeeOrganizationIdentity, got %T", id)
+		}
+		if orgID.ResourceID != "" {
+			t.Errorf("expected empty resource ID, got %q", orgID.ResourceID)
+		}
+	})
+
+	t.Run("empty spec resourceID with externalRef adopts externalRef", func(t *testing.T) {
+		obj := &ApigeeOrganization{}
+		obj.Status.ExternalRef = direct.LazyPtr("organizations/my-org")
+		id, err := obj.GetIdentity(ctx, nil)
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		orgID, ok := id.(*ApigeeOrganizationIdentity)
+		if !ok {
+			t.Fatalf("expected *ApigeeOrganizationIdentity, got %T", id)
+		}
+		if orgID.ResourceID != "my-org" {
+			t.Errorf("expected resource ID %q, got %q", "my-org", orgID.ResourceID)
+		}
+	})
+
+	t.Run("matching spec resourceID and externalRef succeeds", func(t *testing.T) {
+		obj := &ApigeeOrganization{}
+		obj.Spec.ResourceID = direct.LazyPtr("my-org")
+		obj.Status.ExternalRef = direct.LazyPtr("organizations/my-org")
+		id, err := obj.GetIdentity(ctx, nil)
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		orgID, ok := id.(*ApigeeOrganizationIdentity)
+		if !ok {
+			t.Fatalf("expected *ApigeeOrganizationIdentity, got %T", id)
+		}
+		if orgID.ResourceID != "my-org" {
+			t.Errorf("expected resource ID %q, got %q", "my-org", orgID.ResourceID)
+		}
+	})
+
+	t.Run("conflicting spec resourceID and externalRef fails", func(t *testing.T) {
+		obj := &ApigeeOrganization{}
+		obj.Spec.ResourceID = direct.LazyPtr("new-org")
+		obj.Status.ExternalRef = direct.LazyPtr("organizations/old-org")
+		_, err := obj.GetIdentity(ctx, nil)
+		if err == nil {
+			t.Fatalf("expected error for mismatched identity, got nil")
+		}
+	})
 }

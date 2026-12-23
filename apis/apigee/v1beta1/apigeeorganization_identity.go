@@ -75,6 +75,9 @@ func (obj *ApigeeOrganization) GetIdentity(ctx context.Context, reader client.Re
 		if err := previousID.FromExternal(externalRef); err != nil {
 			return nil, err
 		}
+		if id.ResourceID == "" {
+			id.ResourceID = previousID.ResourceID
+		}
 		if id.String() != previousID.String() {
 			return nil, fmt.Errorf("cannot update ApigeeOrganization identity (old=%q, new=%q): identity is immutable", previousID.String(), id.String())
 		}
