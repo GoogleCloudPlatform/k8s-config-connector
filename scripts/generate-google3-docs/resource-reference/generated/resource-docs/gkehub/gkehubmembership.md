@@ -166,9 +166,7 @@ resourceID: string
         </td>
         <td>
             <p><code class="apitype">string</code></p>
-            <p>Immutable. Self-link of the GCP resource for the GKE cluster. For example: //container.googleapis.com/projects/my-project/locations/us-west1-a/clusters/my-cluster Zonal clusters are also supported.
-
-Allowed value: The `selfLink` field of a `ContainerCluster` resource.</p>
+            <p>The GKE cluster. Valid formats: `projects/{projectID}/locations/{location}/clusters/{clusterID}` `projects/{projectID}/zones/{zone}/clusters/{clusterID}`</p>
         </td>
     </tr>
     <tr>
@@ -178,7 +176,7 @@ Allowed value: The `selfLink` field of a `ContainerCluster` resource.</p>
         </td>
         <td>
             <p><code class="apitype">string</code></p>
-            <p>Name of the referent. More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#names</p>
+            <p>Name of the project resource. More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#names */</p>
         </td>
     </tr>
     <tr>
@@ -188,7 +186,7 @@ Allowed value: The `selfLink` field of a `ContainerCluster` resource.</p>
         </td>
         <td>
             <p><code class="apitype">string</code></p>
-            <p>Namespace of the referent. More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces/</p>
+            <p>Namespace of the project resource. More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces/ */</p>
         </td>
     </tr>
     <tr>
@@ -313,6 +311,7 @@ endpoint:
     membershipResources:
     - clusterScoped: boolean
       manifest: string
+externalRef: string
 lastConnectionTime: string
 observedGeneration: integer
 state:
@@ -479,7 +478,7 @@ updateTime: string
         <td><code>endpoint.kubernetesResource.connectResources</code></td>
         <td>
             <p><code class="apitype">list (object)</code></p>
-            <p>Output only. The Kubernetes resources for installing the GKE Connect agent This field is only populated in the Membership returned from a successful long-running operation from CreateMembership or UpdateMembership. It is not populated during normal GetMembership or ListMemberships requests. To get the resource manifest after the initial registration, the caller should make a UpdateMembership call with an empty field mask.</p>
+            <p>Output only. The Kubernetes resources for installing the GKE Connect agent This field is only populated in the Membership returned from a successful long-running operation from CreateMembership or UpdateMembership. It is not populated during normal GetMembership or ListMemberships requests. To get the resource manifest after the initial registration, the caller should make an UpdateMembership call with an empty field mask.</p>
         </td>
     </tr>
     <tr>
@@ -507,7 +506,7 @@ updateTime: string
         <td><code>endpoint.kubernetesResource.membershipResources</code></td>
         <td>
             <p><code class="apitype">list (object)</code></p>
-            <p>Output only. Additional Kubernetes resources that need to be applied to the cluster after Membership creation, and after every update. This field is only populated in the Membership returned from a successful long-running operation from CreateMembership or UpdateMembership. It is not populated during normal GetMembership or ListMemberships requests. To get the resource manifest after the initial registration, the caller should make a UpdateMembership call with an empty field mask.</p>
+            <p>Output only. Additional Kubernetes resources that need to be applied to the cluster after Membership creation, and after every update. This field is only populated in the Membership returned from a successful long-running operation from CreateMembership or UpdateMembership. It is not populated during normal GetMembership or ListMemberships requests. To get the resource manifest after the initial registration, the caller should make an UpdateMembership call with an empty field mask.</p>
         </td>
     </tr>
     <tr>
@@ -529,6 +528,13 @@ updateTime: string
         <td>
             <p><code class="apitype">string</code></p>
             <p>YAML manifest of the resource.</p>
+        </td>
+    </tr>
+    <tr>
+        <td><code>externalRef</code></td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>A unique specifier for the GKEHubMembership resource in GCP.</p>
         </td>
     </tr>
     <tr>
