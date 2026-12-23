@@ -106,13 +106,13 @@ func bringUp(ctx context.Context, e *harness.Env, s *harness.Steps) {
 			t.Fatal(err)
 		}
 	})
-	s.Run("bringup/identities", []string{"bringup/preflight"}, func(t *testing.T) {
-		if err := e.CreateIdentities(ctx); err != nil {
+	s.Run("bringup/clusters-ready", []string{"bringup/clusters-start"}, func(t *testing.T) {
+		if err := e.WaitForClusters(ctx, t); err != nil {
 			t.Fatal(err)
 		}
 	})
-	s.Run("bringup/clusters-ready", []string{"bringup/clusters-start"}, func(t *testing.T) {
-		if err := e.WaitForClusters(ctx, t); err != nil {
+	s.Run("bringup/identities", []string{"bringup/clusters-ready"}, func(t *testing.T) {
+		if err := e.CreateIdentities(ctx); err != nil {
 			t.Fatal(err)
 		}
 	})
@@ -343,7 +343,7 @@ func checkCluster(ctx context.Context, e *harness.Env, s *harness.Steps, started
 	})
 
 	s.Run("resources/reconciled", []string{"setup/healthy"}, func(t *testing.T) {
-		for _, c := range e.Clusters() {
+		for _, c := range e.ClustersStandbyFirst() {
 			if err := e.KubectlApply(ctx, c, e.ResourceManifest()); err != nil {
 				t.Fatal(err)
 			}

@@ -193,6 +193,18 @@ func (e *Env) OwnsLock() bool { return e.ownsLock }
 // Clusters returns the two clusters of the run.
 func (e *Env) Clusters() [2]*Cluster { return e.clusters }
 
+// ClustersStandbyFirst returns the two clusters ordered with the standby first and the current
+// leader last, or the default cluster order if no leader has been recorded yet. Applying KCC
+// manifests in this order ensures destination objects already exist on the standby before the
+// leader begins reconciling and emitting watch events to the standby's KRMSyncer, avoiding a
+// burst of "Destination object does not exist" retries and workqueue exponential backoff.
+func (e *Env) ClustersStandbyFirst() []*Cluster {
+	if leader := e.CurrentLeader(); leader != nil {
+		return []*Cluster{e.Other(leader), leader}
+	}
+	return []*Cluster{e.clusters[0], e.clusters[1]}
+}
+
 // commandEnv is the environment of every command the run starts.
 func (e *Env) commandEnv() []string {
 	overrides := map[string]string{

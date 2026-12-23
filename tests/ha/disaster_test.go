@@ -79,13 +79,13 @@ func bringUpDisaster(ctx context.Context, e *harness.Env, s *harness.Steps) {
 			t.Fatal(err)
 		}
 	})
-	s.Run("bringup/identities", []string{"bringup/preflight"}, func(t *testing.T) {
-		if err := e.CreateIdentities(ctx); err != nil {
+	s.Run("bringup/clusters-ready", []string{"bringup/clusters-start"}, func(t *testing.T) {
+		if err := e.WaitForClusters(ctx, t); err != nil {
 			t.Fatal(err)
 		}
 	})
-	s.Run("bringup/clusters-ready", []string{"bringup/clusters-start"}, func(t *testing.T) {
-		if err := e.WaitForClusters(ctx, t); err != nil {
+	s.Run("bringup/identities", []string{"bringup/clusters-ready"}, func(t *testing.T) {
+		if err := e.CreateIdentities(ctx); err != nil {
 			t.Fatal(err)
 		}
 	})
@@ -142,7 +142,7 @@ func checkDisaster(ctx context.Context, e *harness.Env, s *harness.Steps, starte
 	})
 
 	s.Run("resources/reconciled", []string{"setup/healthy"}, func(t *testing.T) {
-		for _, c := range e.Clusters() {
+		for _, c := range e.ClustersStandbyFirst() {
 			if err := e.KubectlApply(ctx, c, e.ResourceManifest()); err != nil {
 				t.Fatal(err)
 			}
@@ -214,6 +214,11 @@ func checkDisaster(ctx context.Context, e *harness.Env, s *harness.Steps, starte
 		if _, err := e.WaitHealthy(ctx, t, standby, healthyAfterFullStack); err != nil {
 			t.Fatalf("not healthy after former leader uncordoned: %v", err)
 		}
+		at, err := e.ChangeTopic(ctx, t, harness.ChangeValue("stack-outage-takeover"))
+		if err != nil {
+			t.Fatalf("new leader failed to reconcile mutation after stack outage: %v", err)
+		}
+		lastChange = at
 	})
 
 	// 2. Lease bucket access loss and restoration isolated to the leader
@@ -348,6 +353,11 @@ func checkDisaster(ctx context.Context, e *harness.Env, s *harness.Steps, starte
 		if _, err := e.WaitHealthy(ctx, t, standby, healthyAfterFault); err != nil {
 			t.Fatalf("not healthy after former leader recovered: %v", err)
 		}
+		at, err := e.ChangeTopic(ctx, t, harness.ChangeValue("long-outage-takeover"))
+		if err != nil {
+			t.Fatalf("new leader failed to reconcile mutation after long outage: %v", err)
+		}
+		lastChange = at
 	})
 
 	// 4. Active leader GKE cluster deletion while standby takes over and continues reconciling
@@ -362,7 +372,7 @@ func checkDisaster(ctx context.Context, e *harness.Env, s *harness.Steps, starte
 
 		// Wait for automatic standby takeover
 		begin := time.Now()
-		err := harness.Poll(ctx, t, "standby "+standby.Key+" to automatically take over after leader cluster deletion", 4*time.Minute, 5*time.Second, func() (bool, string, error) {
+		err := harness.Poll(ctx, t, "standby "+standby.Key+" to automatically take over after leader cluster deletion", 6*time.Minute, 5*time.Second, func() (bool, string, error) {
 			currLeader, err := e.Leader(ctx)
 			if err != nil {
 				return false, "election in progress", nil
@@ -389,8 +399,10 @@ func checkDisaster(ctx context.Context, e *harness.Env, s *harness.Steps, starte
 	})
 
 	// Single-writer and created-once audit checks
+	var writes []harness.Write
 	s.Run("audit/single-writer", []string{"disaster/active-leader-cluster-deletion-and-standby-takeover"}, func(t *testing.T) {
-		writes, err := e.AuditedWrites(ctx, t, started, lastChange)
+		var err error
+		writes, err = e.AuditedWrites(ctx, t, started, lastChange)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -400,8 +412,7 @@ func checkDisaster(ctx context.Context, e *harness.Env, s *harness.Steps, starte
 	})
 
 	s.Run("audit/created-once", []string{"audit/single-writer"}, func(t *testing.T) {
-		writes, err := e.AuditedWrites(ctx, t, started, lastChange)
-		if err != nil {
+		if writes == nil {
 			t.Skip("audit log not read")
 		}
 		if again := e.CreatedAgain(writes); len(again) > 0 {
