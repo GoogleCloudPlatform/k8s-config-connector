@@ -47,8 +47,10 @@ go run . generate-types \
 
 # --- v1beta1 ---
 ${CONTROLLERBUILDER} generate-types \
-  --service google.cloud.gkehub.v1beta --api-version gkehub.cnrm.cloud.google.com/v1beta1 \
-  --resource GKEHubFeatureMembership:MembershipFeatureSpec
+  --service google.cloud.gkehub.v1,google.cloud.gkehub.v1beta \
+  --api-version gkehub.cnrm.cloud.google.com/v1beta1 \
+  --resource GKEHubMembership:google.cloud.gkehub.v1.Membership \
+  --resource GKEHubFeatureMembership:google.cloud.gkehub.v1beta.MembershipFeatureSpec
 
 # NOTYET - not yet using proto
 # ${CONTROLLERBUILDER} generate-mapper \
