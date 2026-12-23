@@ -109,7 +109,7 @@ X-Xss-Protection: 0
     "infrastructureType": "MULTI_CLOUD",
     "monitoringConfig": {
       "cluster": "containercluster-${uniqueId}",
-      "clusterHash": "90b82e11e73645f6b8ef24da308145737cdf95a104a14af08ffb08ca44b4c178",
+      "clusterHash": "3167fec592d04bd298945eec3203b57537a67b86787a49caabbbccee4c83575d",
       "kubernetesMetricsPrefix": "kubernetes.io",
       "location": "us-west2",
       "projectId": "${projectId}"
@@ -159,7 +159,7 @@ X-Xss-Protection: 0
   },
   "monitoringConfig": {
     "cluster": "containercluster-${uniqueId}",
-    "clusterHash": "90b82e11e73645f6b8ef24da308145737cdf95a104a14af08ffb08ca44b4c178",
+    "clusterHash": "3167fec592d04bd298945eec3203b57537a67b86787a49caabbbccee4c83575d",
     "kubernetesMetricsPrefix": "kubernetes.io",
     "location": "us-west2",
     "projectId": "${projectId}"

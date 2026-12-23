@@ -20,6 +20,7 @@ import (
 	"strings"
 	"time"
 
+	"google.golang.org/genproto/googleapis/rpc/errdetails"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/encoding/prototext"
@@ -427,6 +428,15 @@ func (s *ClusterManagerV1) UpdateCluster(ctx context.Context, req *pb.UpdateClus
 
 	if update.DesiredFleet != nil {
 		if obj.Fleet != nil && obj.Fleet.Project != "" && update.DesiredFleet.Project != "" && obj.Fleet.Project != update.DesiredFleet.Project {
+			if obj.Fleet.PreRegistered {
+				st := status.New(codes.InvalidArgument, "Modifying pre_registered fleet config is not supported.")
+				ri := &errdetails.RequestInfo{
+					RequestId: "0xc8ae019a4e15bb7e",
+				}
+				br := &errdetails.BadRequest{}
+				st, _ = st.WithDetails(ri, br)
+				return nil, st.Err()
+			}
 			return nil, status.Errorf(codes.InvalidArgument, "The Fleet host project where this cluster will be registered to cannot be changed after the cluster has been registered.")
 		}
 		if update.DesiredFleet.Project == "" {
