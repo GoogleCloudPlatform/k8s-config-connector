@@ -33,6 +33,7 @@ import (
 	"k8s.io/klog/v2"
 
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/dlp/v1beta1"
+	refs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/config"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/common"
@@ -265,13 +266,35 @@ func (a *dlpStoredInfoTypeAdapter) Export(ctx context.Context) (*unstructured.Un
 	if mapCtx.Err() != nil {
 		return nil, mapCtx.Err()
 	}
+
+	if a.id == nil {
+		a.id = &krm.DLPStoredInfoTypeIdentity{}
+	}
+	if (a.id.Project == "" && a.id.Organization == "") || a.id.StoredInfoType == "" || a.id.Location == "" {
+		_ = a.id.FromExternal(a.actual.GetName())
+	}
+
+	if a.id.Project != "" {
+		obj.Spec.ProjectRef = &refs.ProjectRef{External: a.id.Project}
+	} else if a.id.Organization != "" {
+		obj.Spec.OrganizationRef = &refs.OrganizationRef{External: a.id.Organization}
+	}
+	if a.id.Location != "" {
+		obj.Spec.Location = &a.id.Location
+	}
+
 	uObj, err := runtime.DefaultUnstructuredConverter.ToUnstructured(obj)
 	if err != nil {
 		return nil, err
 	}
 
 	u.Object = uObj
-	u.SetName(a.id.String())
+	name := a.id.StoredInfoType
+	if name == "" && a.actual.GetName() != "" {
+		tokens := strings.Split(a.actual.GetName(), "/")
+		name = tokens[len(tokens)-1]
+	}
+	u.SetName(name)
 	u.SetGroupVersionKind(krm.DLPStoredInfoTypeGVK)
 
 	return u, nil
