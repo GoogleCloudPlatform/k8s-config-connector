@@ -183,8 +183,8 @@ EOF
 for f in $(find dev/ci/presubmits -type f | sort ); do
     name=$(basename ${f})
 
-    # Skip crd-equivalence-check and standalone tests-e2e-fixtures here
-    if [[ "${name}" == "crd-equivalence-check" || "${name}" == "tests-e2e-fixtures" ]]; then
+    # Skip crd-equivalence-check, standalone tests-e2e-fixtures, and parameterized tests-e2e-acquire here
+    if [[ "${name}" == "crd-equivalence-check" || "${name}" == "tests-e2e-fixtures" || "${name}" == "tests-e2e-acquire" ]]; then
         continue
     fi
 

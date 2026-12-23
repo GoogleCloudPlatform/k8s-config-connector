@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+set -o errexit
+set -o nounset
+set -o pipefail
+
+function on_error() {
+  echo "<hint_for_agent>Run 'dev/ci/presubmits/tests-e2e-acquire <service>' to fix.</hint_for_agent>"
+}
+trap on_error ERR
+
+SERVICE="${1:-${SERVICE_NAME:-}}"
+if [[ -z "${SERVICE}" ]]; then
+  echo "Usage: $0 <service_short_name> [shard_index] [total_shards]"
+  exit 1
+fi
+
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+cd "${REPO_ROOT}"
+
+. "${REPO_ROOT}/dev/tasks/setup-envtest"
+
+if [[ "${SERVICE}" == *,* ]]; then
+  IFS=',' read -ra _services <<< "${SERVICE}"
+  _apigroups=()
+  for _svc in "${_services[@]}"; do
+    _apigroups+=("${_svc}.cnrm.cloud.google.com")
+  done
+  ONLY_TEST_APIGROUPS="$(IFS=','; echo "${_apigroups[*]}")"
+  export ONLY_TEST_APIGROUPS
+else
+  export ONLY_TEST_APIGROUPS="${SERVICE}.cnrm.cloud.google.com"
+fi
+
+SHARD_INDEX="${2:-}"
+TOTAL_SHARDS="${3:-}"
+if [[ -n "${SHARD_INDEX}" && -n "${TOTAL_SHARDS}" ]]; then
+  export E2E_SHARD_INDEX="${SHARD_INDEX}"
+  export E2E_SHARD_TOTAL="${TOTAL_SHARDS}"
+fi
+
+export E2E_GCP_TARGET=mock
+export E2E_KUBE_TARGET=envtest
+export RUN_E2E=1
+
+if [[ -n "${PREBUILT_TEST_BINARY:-}" && -f "${PREBUILT_TEST_BINARY}" ]]; then
+  "${PREBUILT_TEST_BINARY}" -test.count=1 -test.timeout=30m -test.v -test.run '^TestAcquire$'
+else
+  go test -test.count=1 -timeout 30m -v ./tests/e2e -run '^TestAcquire$'
+fi

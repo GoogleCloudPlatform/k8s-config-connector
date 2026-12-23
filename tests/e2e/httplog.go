@@ -629,3 +629,19 @@ func IgnoreAnnotations(annotations map[string]struct{}) func(string) string {
 		return sb.String()
 	}
 }
+
+// isReadOnlyRequest reports whether a request to GCP only reads. Some reads are not GETs.
+func isReadOnlyRequest(event *test.LogEntry) bool {
+	switch event.Request.Method {
+	case "GET":
+		return true
+	case "POST":
+		return strings.Contains(event.Request.URL, "/listNetworkEndpoints") ||
+			strings.Contains(event.Request.URL, "/listPerInstanceConfigs") ||
+			strings.Contains(event.Request.URL, "/listInstances") ||
+			strings.Contains(event.Request.URL, ":getIamPolicy")
+	case "GRPC":
+		return strings.Contains(event.Request.URL, "/Get") || strings.Contains(event.Request.URL, "/List")
+	}
+	return false
+}

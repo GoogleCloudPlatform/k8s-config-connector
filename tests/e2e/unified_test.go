@@ -220,6 +220,20 @@ func TestPauseInSeries(t *testing.T) {
 	testFixturesInSeries(ctx, t, scenarioOptions, cancel)
 }
 
+// TestAcquire tests the abandon and acquire lifecycle for Config Connector resources.
+func TestAcquire(t *testing.T) {
+	ctx := context.Background()
+	ctx, cancel := context.WithCancel(ctx)
+	t.Cleanup(func() {
+		cancel()
+	})
+
+	scenarioOptions := ScenarioOptions{
+		TestAcquire: true,
+	}
+	testFixturesInSeries(ctx, t, scenarioOptions, cancel)
+}
+
 func testFixturesInSeries(ctx context.Context, t *testing.T, scenarioOptions ScenarioOptions, cancel context.CancelFunc) {
 	t.Helper()
 
@@ -274,6 +288,10 @@ func testFixturesInSeries(ctx context.Context, t *testing.T, scenarioOptions Sce
 			filteredFixtures = append(filteredFixtures, fixture)
 		}
 
+		if scenarioOptions.TestAcquire {
+			filteredFixtures = selectAcquireFixtures(filteredFixtures)
+		}
+
 		if shardCfg.enabled() {
 			slices.SortFunc(filteredFixtures, func(a, b resourcefixture.ResourceFixture) int {
 				return strings.Compare(a.TestKey, b.TestKey)
@@ -296,6 +314,11 @@ func testFixturesInSeries(ctx context.Context, t *testing.T, scenarioOptions Sce
 				}
 				if targetGCP == "real" && fixture.GVK.Group == "cloudiot.cnrm.cloud.google.com" {
 					t.Skip("skipping test because Google Cloud IoT Core was permanently shut down in August 2023")
+				}
+				if scenarioOptions.TestAcquire {
+					if skip, reason := getAcquireSkipReason(fixture.GVK.Kind); skip {
+						t.Skipf("skipping %s: %s", fixture.GVK.Kind, reason)
+					}
 				}
 				if os.Getenv("E2E_PARALLEL") == "true" {
 					t.Parallel()
@@ -411,9 +434,11 @@ func testFixturesInSeries(ctx context.Context, t *testing.T, scenarioOptions Sce
 					}
 				}
 
-				createDiffs(t, ctx, fixture)
+				if !scenarioOptions.TestAcquire {
+					createDiffs(t, ctx, fixture)
+				}
 
-				if !forceDirect && os.Getenv("E2E_GCP_TARGET") != "vcr" {
+				if !forceDirect && !scenarioOptions.TestAcquire && os.Getenv("E2E_GCP_TARGET") != "vcr" {
 					h := &create.Harness{T: t}
 					h.AssertGoldenFileNotFound(filepath.Join(fixture.AbsoluteSourceDir, "_http_old_controller.log"))
 					h.AssertGoldenFileNotFound(filepath.Join(fixture.AbsoluteSourceDir, "_final_object_old_controller.golden.yaml"))
@@ -520,19 +545,6 @@ func createDiffs(t *testing.T, ctx context.Context, fixture resourcefixture.Reso
 
 }
 
-type ScenarioOptions struct {
-	TestPause bool
-
-	// FallbackToOldController indicates whether to fallback to the old (terraform or DCL) controller during the test.
-	// We will t.Skip if there is no old controller.
-	FallbackToOldController bool
-
-	// ForceDirectController indicates whether to force the direct controller during the test.
-	// If there is no direct controller for the resource, we will simply run with the controller we have.
-	// TODO: Ideally we would always set this.
-	ForceDirectController bool
-}
-
 func runScenario(ctx context.Context, t *testing.T, options ScenarioOptions, fixture resourcefixture.ResourceFixture, loadFixture func(project testgcp.GCPProject, uniqueID string) (*unstructured.Unstructured, create.CreateDeleteTestOptions)) {
 	var harnessOptions []create.HarnessOption
 
@@ -546,10 +558,8 @@ func runScenario(ctx context.Context, t *testing.T, options ScenarioOptions, fix
 				{
 					_, opt := loadFixture(testgcp.GCPProject{ProjectID: "test-skip", ProjectNumber: 123456789}, uniqueID)
 					create.MaybeSkip(t, fixture.TestKey, opt.Create)
-					if options.TestPause && containsCCOrCCC(opt.Create) {
-						t.Skipf("test case %q contains ConfigConnector or ConfigConnectorContext object(s): "+
-							"pause test should not run against test cases already contain ConfigConnector "+
-							"or ConfigConnectorContext objects", fixture.TestKey)
+					if (options.TestPause || options.TestAcquire) && containsCCOrCCC(opt.Create) {
+						t.Skipf("test case %q contains ConfigConnector or ConfigConnectorContext object(s); skipping test", fixture.TestKey)
 					}
 
 					// If the test contains "${resourceId}", that means it is an acquisition test, which we don't currently support
@@ -667,13 +677,17 @@ func runScenario(ctx context.Context, t *testing.T, options ScenarioOptions, fix
 				}
 				create.RunCreateDeleteTest(h, opt)
 
-				if !options.TestPause && !options.FallbackToOldController {
+				if !options.TestPause && !options.TestAcquire && !options.FallbackToOldController {
 					for _, obj := range opt.Create {
 						AssertDirectStatusExternalRef(t, h.GetClient(), obj)
 					}
 					for _, obj := range opt.Updates {
 						AssertDirectStatusExternalRef(t, h.GetClient(), obj)
 					}
+				}
+
+				if options.TestAcquire {
+					runAcquirePhase(ctx, t, h, &opt, fixture, options)
 				}
 
 				// Get testName from t.Name()
@@ -686,7 +700,7 @@ func runScenario(ctx context.Context, t *testing.T, options ScenarioOptions, fix
 				} else {
 					t.Fatalf("FAIL: failed to get test name")
 				}
-				if os.Getenv("GOLDEN_OBJECT_CHECKS") != "" || os.Getenv("WRITE_GOLDEN_OUTPUT") != "" {
+				if !options.TestAcquire && (os.Getenv("GOLDEN_OBJECT_CHECKS") != "" || os.Getenv("WRITE_GOLDEN_OUTPUT") != "") {
 					folderID := h.FolderID()
 
 					for _, obj := range exportResources {
@@ -781,7 +795,7 @@ func runScenario(ctx context.Context, t *testing.T, options ScenarioOptions, fix
 					}
 				}
 
-				if ShouldTestRereconiliation(t, testName, primaryResource) {
+				if !options.TestAcquire && ShouldTestRereconiliation(t, testName, primaryResource) {
 					h.Log("Testing re-reconciliation...", "test name", testName, "primary GVK", primaryResource.GroupVersionKind().String())
 					eventsBefore := h.Events.GetHTTPEvents()
 					prevPhase := h.Events.GetPhase()
@@ -814,14 +828,14 @@ func runScenario(ctx context.Context, t *testing.T, options ScenarioOptions, fix
 				if options.TestPause {
 					opt.SkipWaitForDelete = true
 				}
-				if os.Getenv("GOLDEN_REQUEST_CHECKS") != "" {
+				if os.Getenv("GOLDEN_REQUEST_CHECKS") != "" || options.TestAcquire {
 					// If we're doing golden request checks, delete synchronously so that it is reproducible.
 					// Note that this does introduce a dependency that objects are ordered correctly for deletion.
 					opt.DeleteInOrder = true
 				}
 
 				// CAIS Mapper Golden File Checks
-				if os.Getenv("GOLDEN_REQUEST_CHECKS") != "" || os.Getenv("WRITE_GOLDEN_OUTPUT") != "" {
+				if !options.TestAcquire && (os.Getenv("GOLDEN_REQUEST_CHECKS") != "" || os.Getenv("WRITE_GOLDEN_OUTPUT") != "") {
 					h.Events.Pause()
 
 					var kccObjects []*unstructured.Unstructured
@@ -878,7 +892,7 @@ func runScenario(ctx context.Context, t *testing.T, options ScenarioOptions, fix
 					h.Events.Resume()
 				}
 
-				if !t.Failed() && !options.TestPause && os.Getenv("E2E_GCP_TARGET") == "real" && os.Getenv("RECORD_AUDIT_PROBE") != "" {
+				if !t.Failed() && !options.TestPause && !options.TestAcquire && os.Getenv("E2E_GCP_TARGET") == "real" && os.Getenv("RECORD_AUDIT_PROBE") != "" {
 					runAutoRESTProbe(ctx, t, h, fixture, project, uniqueID, opt)
 				}
 
@@ -890,10 +904,12 @@ func runScenario(ctx context.Context, t *testing.T, options ScenarioOptions, fix
 				}
 
 				// Verify HTTP log with static checks
-				verifyUserAgent(h)
+				if !options.TestAcquire {
+					verifyUserAgent(h)
+				}
 
 				// Verify events against golden file or records events
-				if os.Getenv("GOLDEN_REQUEST_CHECKS") != "" || os.Getenv("WRITE_GOLDEN_OUTPUT") != "" {
+				if !options.TestAcquire && (os.Getenv("GOLDEN_REQUEST_CHECKS") != "" || os.Getenv("WRITE_GOLDEN_OUTPUT") != "") {
 					events := test.LogEntries(h.Events.GetHTTPEvents())
 
 					if options.ForceDirectController || options.FallbackToOldController {
@@ -995,21 +1011,6 @@ func bytesToUnstructured(t *testing.T, bytes []byte, testID string, project test
 	t.Helper()
 	updatedBytes := testcontroller.ReplaceTestVars(t, bytes, testID, project)
 	return test.ToUnstructWithNamespace(t, updatedBytes, testID)
-}
-
-// isReadOnlyRequest reports whether a request to GCP only reads. Some reads are not GETs.
-func isReadOnlyRequest(event *test.LogEntry) bool {
-	switch event.Request.Method {
-	case "GET":
-		return true
-	case "POST":
-		return strings.Contains(event.Request.URL, "/listNetworkEndpoints") ||
-			strings.Contains(event.Request.URL, "/listPerInstanceConfigs") ||
-			strings.Contains(event.Request.URL, ":getIamPolicy")
-	case "GRPC":
-		return strings.Contains(event.Request.URL, "/Get") || strings.Contains(event.Request.URL, "/List")
-	}
-	return false
 }
 
 // verifyUserAgent verifies that the user agent is set to the expected KCC user agent for all requests
