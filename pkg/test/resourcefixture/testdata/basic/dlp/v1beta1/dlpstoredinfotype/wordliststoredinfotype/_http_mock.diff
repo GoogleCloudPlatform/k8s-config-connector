@@ -1,0 +1,27 @@
+2c2
+< POST https://dlp.googleapis.com/v2/projects/${projectId}/locations/us-west2/storedInfoTypes?alt=json
+---
+> POST https://dlp.googleapis.com/v2/projects/${projectId}/locations/us-west2/storedInfoTypes?%24alt=json%3Benum-encoding%3Dint
+15c15,16
+<   }
+---
+>   },
+>   "parent": "projects/${projectId}/locations/us-west2"
+41c42
+<     "state": "READY"
+---
+>     "state": 2
+48c49,50
+< GET https://dlp.googleapis.com/v2/projects/${projectId}/locations/us-west2/storedInfoTypes/${storedInfoTypeId}?alt=json
+---
+> # Phase: DELETE
+> GET https://dlp.googleapis.com/v2/projects/${projectId}/locations/us-west2/storedInfoTypes/${storedInfoTypeId}?%24alt=json%3Benum-encoding%3Dint
+74c76
+<     "state": "READY"
+---
+>     "state": 2
+81,82c83
+< # Phase: DELETE
+< DELETE https://dlp.googleapis.com/v2/projects/${projectId}/locations/us-west2/storedInfoTypes/${storedInfoTypeId}?alt=json
+---
+> DELETE https://dlp.googleapis.com/v2/projects/${projectId}/locations/us-west2/storedInfoTypes/${storedInfoTypeId}?%24alt=json%3Benum-encoding%3Dint
