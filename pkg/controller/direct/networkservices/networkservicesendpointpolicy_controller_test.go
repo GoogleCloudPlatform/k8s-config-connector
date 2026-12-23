@@ -39,6 +39,9 @@ func TestNetworkServicesEndpointPolicy_Export(t *testing.T) {
 			Name:        "projects/test-project/locations/global/endpointPolicies/test-policy",
 			Description: "Sample endpoint policy",
 			Type:        pb.EndpointPolicy_SIDECAR_PROXY,
+			Labels: map[string]string{
+				"env": "prod",
+			},
 		},
 	}
 
@@ -71,5 +74,41 @@ func TestNetworkServicesEndpointPolicy_Export(t *testing.T) {
 	projectRef, found, err := unstructured.NestedString(u.Object, "spec", "projectRef", "external")
 	if err != nil || !found || projectRef != "test-project" {
 		t.Errorf("spec.projectRef.external = %q, want %q (found: %v, err: %v)", projectRef, "test-project", found, err)
+	}
+
+	labels := u.GetLabels()
+	if got, want := labels["env"], "prod"; got != want {
+		t.Errorf("labels[env] = %q, want %q", got, want)
+	}
+}
+
+func TestNetworkServicesEndpointPolicy_AdapterForURL(t *testing.T) {
+	ctx := context.Background()
+	m := &modelNetworkServicesEndpointPolicy{}
+
+	// Valid URL should parse identity without error (even if client init fails or succeeds)
+	validURL := "//networkservices.googleapis.com/projects/my-project/locations/global/endpointPolicies/my-policy"
+	id := &krm.NetworkServicesEndpointPolicyIdentity{}
+	if err := id.FromExternal(validURL); err != nil {
+		t.Fatalf("FromExternal(%q) returned error: %v", validURL, err)
+	}
+	if got, want := id.Project, "my-project"; got != want {
+		t.Errorf("id.Project = %q, want %q", got, want)
+	}
+	if got, want := id.Location, "global"; got != want {
+		t.Errorf("id.Location = %q, want %q", got, want)
+	}
+	if got, want := id.EndpointPolicy, "my-policy"; got != want {
+		t.Errorf("id.EndpointPolicy = %q, want %q", got, want)
+	}
+
+	// Unrecognized URL should return nil, nil from AdapterForURL
+	unrecognizedURL := "//compute.googleapis.com/projects/my-project/global/networks/default"
+	adapter, err := m.AdapterForURL(ctx, unrecognizedURL)
+	if err != nil {
+		t.Errorf("AdapterForURL() unexpected error: %v", err)
+	}
+	if adapter != nil {
+		t.Errorf("AdapterForURL() expected nil adapter for unrecognized URL, got: %v", adapter)
 	}
 }

@@ -36,6 +36,7 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/common"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/directbase"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/registry"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/export"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/k8s"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/label"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/structuredreporting"
@@ -96,7 +97,20 @@ func (m *modelNetworkServicesEndpointPolicy) AdapterForObject(ctx context.Contex
 }
 
 func (m *modelNetworkServicesEndpointPolicy) AdapterForURL(ctx context.Context, url string) (directbase.Adapter, error) {
-	return nil, nil
+	id := &krm.NetworkServicesEndpointPolicyIdentity{}
+	if err := id.FromExternal(url); err != nil {
+		return nil, nil
+	}
+
+	gcpClient, err := m.client(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	return &NetworkServicesEndpointPolicyAdapter{
+		id:        id,
+		gcpClient: gcpClient,
+	}, nil
 }
 
 type NetworkServicesEndpointPolicyAdapter struct {
@@ -309,6 +323,9 @@ func (a *NetworkServicesEndpointPolicyAdapter) Export(ctx context.Context) (*uns
 	u.Object = uObj
 	u.SetName(a.id.EndpointPolicy)
 	u.SetGroupVersionKind(krm.NetworkServicesEndpointPolicyGVK)
+
+	export.SetLabels(u, a.actual.Labels)
+
 	return u, nil
 }
 
