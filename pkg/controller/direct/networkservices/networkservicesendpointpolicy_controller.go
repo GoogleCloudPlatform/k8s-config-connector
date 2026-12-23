@@ -21,6 +21,7 @@ import (
 	gcp "cloud.google.com/go/networkservices/apiv1"
 	pb "cloud.google.com/go/networkservices/apiv1/networkservicespb"
 	"google.golang.org/api/option"
+	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/types"
@@ -35,6 +36,7 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/common"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/directbase"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/registry"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/k8s"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/label"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/structuredreporting"
 )
@@ -123,6 +125,9 @@ func (a *NetworkServicesEndpointPolicyAdapter) normalizeReferences(ctx context.C
 		u := &unstructured.Unstructured{}
 		u.SetGroupVersionKind(networksecurityv1beta1.NetworkSecurityAuthorizationPolicyGVK)
 		if err := a.reader.Get(ctx, key, u); err != nil {
+			if apierrors.IsNotFound(err) {
+				return k8s.NewReferenceNotFoundError(u.GroupVersionKind(), key)
+			}
 			return fmt.Errorf("reading referenced %s %s: %w", u.GroupVersionKind(), key, err)
 		}
 		externalRef, _, _ := unstructured.NestedString(u.Object, "status", "externalRef")
