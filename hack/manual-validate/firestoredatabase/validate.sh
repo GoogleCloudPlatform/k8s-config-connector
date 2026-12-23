@@ -53,6 +53,28 @@ DB_K8S="$(grep -m1 '^[[:space:]]*name:[[:space:]]*' "${CREATE}" | awk '{print $2
 DB_ID="$(grep -m1 '^[[:space:]]*resourceID:[[:space:]]*' "${CREATE}" | awk '{print $2}' || true)"
 DB_ID="${DB_ID:-${DB_K8S}}"
 
+WANT_LOCATION="$(grep -m1 '^[[:space:]]*locationID:[[:space:]]*' "${CREATE}" | awk '{print $2}' || true)"
+WANT_LOCATION="${WANT_LOCATION:-us-central1}"
+
+KEYRING_K8S=""
+CRYPTOKEY_K8S=""
+IAMPOLICYMEMBER_K8S=""
+KEYRING_URL=""
+CRYPTOKEY_URL=""
+if [[ -n "${DEPS:-}" ]]; then
+  KEYRING_K8S="$(grep -A 5 'kind:[[:space:]]*KMSKeyRing' "${DEPS}" | grep -m1 '^[[:space:]]*name:[[:space:]]*' | awk '{print $2}' || true)"
+  CRYPTOKEY_K8S="$(grep -A 5 'kind:[[:space:]]*KMSCryptoKey' "${DEPS}" | grep -m1 '^[[:space:]]*name:[[:space:]]*' | awk '{print $2}' || true)"
+  IAMPOLICYMEMBER_K8S="$(grep -A 5 'kind:[[:space:]]*IAMPolicyMember' "${DEPS}" | grep -m1 '^[[:space:]]*name:[[:space:]]*' | awk '{print $2}' || true)"
+  KMS_LOCATION="$(grep -A 5 'kind:[[:space:]]*KMSKeyRing' "${DEPS}" | grep -m1 '^[[:space:]]*location:[[:space:]]*' | awk '{print $2}' || true)"
+  KMS_LOCATION="${KMS_LOCATION:-${WANT_LOCATION}}"
+  if [[ -n "${KEYRING_K8S}" ]]; then
+    KEYRING_URL="https://cloudkms.googleapis.com/v1/projects/${GCP_PROJECT_ID}/locations/${KMS_LOCATION}/keyRings/${KEYRING_K8S}"
+    if [[ -n "${CRYPTOKEY_K8S}" ]]; then
+      CRYPTOKEY_URL="${KEYRING_URL}/cryptoKeys/${CRYPTOKEY_K8S}"
+    fi
+  fi
+fi
+
 API_BASE="https://firestore.googleapis.com/v1"
 DB_URL="${API_BASE}/projects/${GCP_PROJECT_ID}/databases/${DB_ID}"
 DOC_URL="${DB_URL}/documents/kccvalidation/doc1"
@@ -78,7 +100,16 @@ cleanup() {
     mv_kubectl get firestoredatabase "${DB_K8S}" >/dev/null 2>&1 && mv_delete cleanup FirestoreDatabase "${DB_K8S}" 300
     if [[ -n "${DEPS:-}" ]]; then
       # Delete dependencies in reverse order if any exist
-      :
+      if [[ -n "${IAMPOLICYMEMBER_K8S}" ]]; then
+        mv_kubectl get iampolicymember "${IAMPOLICYMEMBER_K8S}" >/dev/null 2>&1 && mv_delete cleanup IAMPolicyMember "${IAMPOLICYMEMBER_K8S}" 300
+      fi
+      if [[ -n "${CRYPTOKEY_K8S}" ]]; then
+        [[ -n "${CRYPTOKEY_URL}" ]] && mv_rest cleanup destroy-crypto-key-version POST "${CRYPTOKEY_URL}/cryptoKeyVersions/1:destroy" >/dev/null 2>&1 || true
+        mv_kubectl get kmscryptokey "${CRYPTOKEY_K8S}" >/dev/null 2>&1 && mv_delete cleanup KMSCryptoKey "${CRYPTOKEY_K8S}" 300
+      fi
+      if [[ -n "${KEYRING_K8S}" ]]; then
+        mv_kubectl get kmskeyring "${KEYRING_K8S}" >/dev/null 2>&1 && mv_delete cleanup KMSKeyRing "${KEYRING_K8S}" 300
+      fi
     fi
   fi
 
@@ -106,12 +137,24 @@ trap cleanup EXIT
 
 # ---------------------------------------------------------------------------
 # Every API the controller, dependencies and out-of-band checks call.
-mv_enable_apis setup firestore.googleapis.com datastore.googleapis.com logging.googleapis.com cloudresourcemanager.googleapis.com
+mv_enable_apis setup firestore.googleapis.com datastore.googleapis.com logging.googleapis.com cloudresourcemanager.googleapis.com cloudkms.googleapis.com
 mv_up
 
 # --- Phase: dependencies -----------------------------------------------------
 if [[ -n "${DEPS:-}" ]]; then
   mv_apply deps "${DEPS}"
+  if [[ -n "${KEYRING_K8S}" ]]; then
+    mv_wait_ready deps KMSKeyRing "${KEYRING_K8S}" 300
+    mv_wait_http deps keyring "${KEYRING_URL}" 200
+  fi
+  if [[ -n "${CRYPTOKEY_K8S}" ]]; then
+    mv_wait_ready deps KMSCryptoKey "${CRYPTOKEY_K8S}" 300
+    mv_wait_http deps cryptokey "${CRYPTOKEY_URL}" 200
+  fi
+  if [[ -n "${IAMPOLICYMEMBER_K8S}" ]]; then
+    mv_wait_ready deps IAMPolicyMember "${IAMPOLICYMEMBER_K8S}" 300
+    sleep 5
+  fi
 fi
 
 # --- Phase: create -----------------------------------------------------------
@@ -147,6 +190,16 @@ fi
 WANT_AEIM="$(jq -r '.spec.appEngineIntegrationMode // empty' "${SNAP}")"
 if [[ -n "${WANT_AEIM}" ]]; then
   mv_expect_jq create "cloud appEngineIntegrationMode matches spec" "${MV_RUN_DIR}/cloud/create-db.json" '.appEngineIntegrationMode' "${WANT_AEIM}"
+fi
+
+WANT_CMEK_KEY="$(jq -r '.spec.cmekConfig.kmsKeyRef.name // .spec.cmekConfig.kmsKeyRef.external // empty' "${SNAP}")"
+if [[ -n "${WANT_CMEK_KEY}" ]]; then
+  if [[ "${WANT_CMEK_KEY}" == projects/* ]]; then
+    EXPECTED_CMEK_KEY="${WANT_CMEK_KEY}"
+  else
+    EXPECTED_CMEK_KEY="projects/${GCP_PROJECT_ID}/locations/${WANT_LOCATION}/keyRings/${KEYRING_K8S}/cryptoKeys/${WANT_CMEK_KEY}"
+  fi
+  mv_expect_jq create "cloud cmekConfig kmsKeyName matches spec" "${MV_RUN_DIR}/cloud/create-db.json" '.cmekConfig.kmsKeyName' "${EXPECTED_CMEK_KEY}"
 fi
 
 WANT_EDITION="$(jq -r '.spec.databaseEdition // empty' "${SNAP}")"
@@ -273,6 +326,10 @@ if [[ -n "${WANT_RUM}" ]]; then
   mv_expect_jq update "cloud realtimeUpdatesMode preserved on update" "${MV_RUN_DIR}/cloud/update-db.json" '.realtimeUpdatesMode' "${WANT_RUM}"
 fi
 
+if [[ -n "${WANT_CMEK_KEY}" ]]; then
+  mv_expect_jq update "cloud cmekConfig kmsKeyName preserved on update" "${MV_RUN_DIR}/cloud/update-db.json" '.cmekConfig.kmsKeyName' "${EXPECTED_CMEK_KEY}"
+fi
+
 if [[ -n "${WANT_TAGS}" && "${WANT_TAGS}" != "null" ]]; then
   mv_cli update gcloud-tag-bindings -- gcloud resource-manager tags bindings list \
     --parent="//firestore.googleapis.com/projects/${GCP_PROJECT_ID}/databases/${DB_ID}" \
@@ -353,7 +410,16 @@ fi
 
 # --- Phase: dependency teardown ----------------------------------------------
 if [[ -n "${DEPS:-}" ]]; then
-  :
+  if [[ -n "${IAMPOLICYMEMBER_K8S}" ]]; then
+    mv_delete teardown IAMPolicyMember "${IAMPOLICYMEMBER_K8S}" 300
+  fi
+  if [[ -n "${CRYPTOKEY_K8S}" ]]; then
+    [[ -n "${CRYPTOKEY_URL}" ]] && mv_rest teardown destroy-crypto-key-version POST "${CRYPTOKEY_URL}/cryptoKeyVersions/1:destroy" >/dev/null 2>&1 || true
+    mv_delete teardown KMSCryptoKey "${CRYPTOKEY_K8S}" 300
+  fi
+  if [[ -n "${KEYRING_K8S}" ]]; then
+    mv_delete teardown KMSKeyRing "${KEYRING_K8S}" 300
+  fi
 fi
 
 if grep -qi 'panic\|DATA RACE' "${MV_RUN_DIR}/manager.log"; then
