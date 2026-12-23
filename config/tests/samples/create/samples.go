@@ -223,6 +223,7 @@ func RunCreateDeleteTest(t *Harness, opt CreateDeleteTestOptions) {
 		if !opt.CreateInOrder && !opt.SkipWaitForReady {
 			WaitForReady(t, DefaultWaitForReadyTimeout, opt.Updates...)
 		}
+		t.ClearPreGenerations()
 	}
 
 	// Clean up resources on success if CleanupResources flag is true
@@ -535,6 +536,7 @@ func isTerminalError(reason, message string) (bool, string) {
 }
 
 func DeleteResources(t *Harness, opts CreateDeleteTestOptions) {
+	t.ClearPreGenerations()
 	logger := log.FromContext(t.Ctx)
 	if t.Events != nil {
 		t.Events.SetPhase("DELETE")

@@ -177,6 +177,12 @@ func NewHarnessWithManager(ctx context.Context, t *testing.T, mgr manager.Manage
 	return h
 }
 
+func (h *Harness) ClearPreGenerations() {
+	if h.preGenerations != nil {
+		clear(h.preGenerations)
+	}
+}
+
 type HarnessOption func(*Harness)
 
 func FilterCRDs(filterCRDs func(gk schema.GroupKind) bool) HarnessOption {

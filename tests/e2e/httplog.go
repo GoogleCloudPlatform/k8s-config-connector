@@ -638,6 +638,7 @@ func isReadOnlyRequest(event *test.LogEntry) bool {
 	case "POST":
 		return strings.Contains(event.Request.URL, "/listNetworkEndpoints") ||
 			strings.Contains(event.Request.URL, "/listPerInstanceConfigs") ||
+			strings.Contains(event.Request.URL, "/listInstances") ||
 			strings.Contains(event.Request.URL, ":getIamPolicy")
 	case "GRPC":
 		return strings.Contains(event.Request.URL, "/Get") || strings.Contains(event.Request.URL, "/List")

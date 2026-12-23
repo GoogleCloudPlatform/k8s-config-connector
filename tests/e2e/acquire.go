@@ -17,6 +17,7 @@ package e2e
 import (
 	"context"
 	"fmt"
+	"net/url"
 	"sort"
 	"strings"
 	"sync"
@@ -237,22 +238,73 @@ func isCreateRequest(event *test.LogEntry) bool {
 		return false
 	}
 	if event.Request.Method == "GRPC" {
-		return strings.Contains(event.Request.URL, "/Create")
+		return strings.Contains(event.Request.URL, "/Create") ||
+			strings.Contains(event.Request.URL, "/BatchCreate") ||
+			strings.Contains(event.Request.URL, "/Subscribe")
 	}
+
+	rawURL := event.Request.URL
+	var path string
+	if parsed, err := url.Parse(rawURL); err == nil && parsed.Path != "" {
+		path = parsed.Path
+	} else {
+		path = rawURL
+		if idx := strings.Index(path, "://"); idx != -1 {
+			path = path[idx+3:]
+			if slashIdx := strings.Index(path, "/"); slashIdx != -1 {
+				path = path[slashIdx:]
+			}
+		}
+		if qIdx := strings.Index(path, "?"); qIdx != -1 {
+			path = path[:qIdx]
+		}
+	}
+
+	// Custom methods containing ':' in the path
+	if strings.Contains(path, ":") {
+		// Custom actions that represent creation
+		if strings.Contains(path, ":batchCreate") ||
+			strings.Contains(path, ":subscribe") ||
+			strings.Contains(path, ":setUpDataConnector") {
+			return true
+		}
+		// Other custom actions (e.g. :setIamPolicy, :batchGet, :search) are not Create requests
+		return false
+	}
+
+	if event.Request.Method == "PUT" {
+		// Specific known PUT create endpoints
+		if strings.Contains(path, "/topics/") ||
+			strings.Contains(path, "/subscriptions/") ||
+			strings.Contains(path, "/schemas/") ||
+			(strings.Contains(path, "/config") && strings.Contains(rawURL, "managedkafka")) {
+			return true
+		}
+		return false
+	}
+
 	if event.Request.Method == "POST" {
-		url := event.Request.URL
-		if idx := strings.Index(url, "://"); idx != -1 {
-			url = url[idx+3:]
+		// Non-create POST endpoints (reads, waits, updates, etc.)
+		if strings.HasSuffix(path, "/wait") || (strings.Contains(path, "/operations/") && strings.HasSuffix(path, "/wait")) {
+			return false
 		}
-		if idx := strings.Index(url, "?"); idx != -1 {
-			url = url[:idx]
+		if strings.HasSuffix(path, "/agent") { // Dialogflow agent lookup
+			return false
 		}
-		// Custom actions containing ':' (e.g. :setIamPolicy, :batchGet) are not Create requests
-		if strings.Contains(url, ":") {
+		lastSegment := path
+		if idx := strings.LastIndex(path, "/"); idx != -1 {
+			lastSegment = path[idx+1:]
+		}
+		if strings.HasPrefix(lastSegment, "list") ||
+			strings.HasPrefix(lastSegment, "update") ||
+			strings.HasPrefix(lastSegment, "get") ||
+			strings.HasPrefix(lastSegment, "query") ||
+			strings.HasPrefix(lastSegment, "search") {
 			return false
 		}
 		return true
 	}
+
 	return false
 }
 
@@ -332,7 +384,9 @@ func runAcquirePhase(ctx context.Context, t *testing.T, h *create.Harness, opt *
 
 	// 2. Before abandoning, check that the snapshot has a non-empty status.externalRef (when the CRD has the field);
 	// if not, report it as a Create()-path failure (#18833).
-	hasCRDExternalRef := crdHasStatusExternalRef(primaryResource.GroupVersionKind())
+	// Gate on direct reconciler because TF/DCL controllers do not populate status.externalRef.
+	isDirect := !options.FallbackToOldController && isDirectReconciler(snapshot, h.GetClient())
+	hasCRDExternalRef := isDirect && crdHasStatusExternalRef(primaryResource.GroupVersionKind())
 	snapshotExternalRef, _, _ := unstructured.NestedString(snapshot.Object, "status", "externalRef")
 	snapshotExternalRef = strings.TrimSpace(snapshotExternalRef)
 	if hasCRDExternalRef && snapshotExternalRef == "" {
@@ -459,6 +513,9 @@ func runAcquirePhase(ctx context.Context, t *testing.T, h *create.Harness, opt *
 		}
 	}
 	opt.PrimaryResource = acquireObj
+
+	// Clear stale preGenerations so WaitForReady does not return early with generation match
+	h.ClearPreGenerations()
 
 	// Wait for Ready
 	create.WaitForReady(h, create.DefaultWaitForReadyTimeout, acquireObj)
