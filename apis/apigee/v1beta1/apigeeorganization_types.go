@@ -38,13 +38,13 @@ type ApigeeOrganizationSpec struct {
 	// Required. DEPRECATED: This field will eventually be deprecated and replaced with a differently-named field. Primary Google Cloud region for analytics data storage. For valid values, see [Create an Apigee organization](https://cloud.google.com/apigee/docs/api-platform/get-started/create-org).
 	// +kcc:proto:field=mockgcp.cloud.apigee.v1.GoogleCloudApigeeV1Organization.analytics_region
 	// +required
-	AnalyticsRegion *string `json:"analyticsRegion,omitempty"`
+	AnalyticsRegion string `json:"analyticsRegion"`
 
 	/* NOTYET: Add this once direct controller is implemented
 	// Cloud KMS key name used for encrypting API consumer data. If not specified or [BillingType](#BillingType) is `EVALUATION`, a Google-Managed encryption key will be used. Format: `projects/{{projectID}}/locations/{{locationID}}/keyRings/{{keyRingID}}/cryptoKeys/{{cryptoKeyID}}`
 	// +kcc:proto:field=mockgcp.cloud.apigee.v1.GoogleCloudApigeeV1Organization.api_consumer_data_encryption_key_name
 	ApiConsumerDataEncryptionKeyName *string `json:"apiConsumerDataEncryptionKeyName,omitempty"`
-	c
+	*/
 
 	/* NOTYET: Add this once direct controller is implemented
 	// This field is needed only for customers using non-default data residency regions. Apigee stores some control plane data only in single region. This field determines which single region Apigee should use. For example: "us-west1" when control plane is in US or "europe-west2" when control plane is in EU.
@@ -101,7 +101,7 @@ type ApigeeOrganizationSpec struct {
 
 	// Properties defined in the Apigee organization profile.
 	// +kcc:proto:field=mockgcp.cloud.apigee.v1.GoogleCloudApigeeV1Organization.properties
-	Properties *map[string]string `json:"properties,omitempty"`
+	Properties map[string]string `json:"properties,omitempty"`
 
 	// Cloud KMS key name used for encrypting the data that is stored and replicated across runtime instances. Update is not allowed after the organization is created. If not specified or [RuntimeType](#RuntimeType) is `TRIAL`, a Google-Managed encryption key will be used. For example: "projects/foo/locations/us/keyRings/bar/cryptoKeys/baz". **Note:** Not supported for Apigee hybrid.
 	// +kcc:proto:field=mockgcp.cloud.apigee.v1.GoogleCloudApigeeV1Organization.runtime_database_encryption_key_name
@@ -110,7 +110,7 @@ type ApigeeOrganizationSpec struct {
 	// Required. Runtime type of the Apigee organization based on the Apigee subscription purchased.
 	// +kcc:proto:field=mockgcp.cloud.apigee.v1.GoogleCloudApigeeV1Organization.runtime_type
 	// +required
-	RuntimeType *string `json:"runtimeType,omitempty"`
+	RuntimeType string `json:"runtimeType"`
 
 	/* NOTYET: Add this once direct controller is implemented
 	// Not used by Apigee.

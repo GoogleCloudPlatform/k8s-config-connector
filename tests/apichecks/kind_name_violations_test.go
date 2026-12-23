@@ -175,6 +175,7 @@ var knownKindNames = []struct {
 	{ServicePrefix: "Apigee", Message: "GoogleCloudApigeeV1NatAddress", Want: "ApigeeNATAddress"},
 	{ServicePrefix: "Apigee", Message: "GoogleCloudApigeeV1SyncAuthorization", Want: "ApigeeSyncAuthorization"},
 	{ServicePrefix: "Apigee", Message: "GoogleCloudApigeeV1AddonsConfig", Want: "ApigeeAddonsConfig"},
+	{ServicePrefix: "Apigee", Message: "GoogleCloudApigeeV1Organization", Want: "ApigeeOrganization"},
 	{ServicePrefix: "AppEngine", Message: "Service", Want: "AppEngineServiceSplitTraffic"},
 	{ServicePrefix: "AppEngine", Message: "Version", Want: "AppEngineFlexibleAppVersion"},
 	{ServicePrefix: "AppEngine", Message: "Version", Want: "AppEngineStandardAppVersion"},

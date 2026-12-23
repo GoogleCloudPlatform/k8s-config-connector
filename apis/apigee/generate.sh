@@ -31,6 +31,7 @@ source "${REPO_ROOT}/dev/tools/goimports.sh"
 cd ${REPO_ROOT}/dev/tools/controllerbuilder
 ./generate-proto.sh
 
+# --- v1alpha1 ---
 ${CONTROLLERBUILDER} generate-types \
   --service mockgcp.cloud.apigee.v1 \
   --api-version apigee.cnrm.cloud.google.com/v1alpha1 \
@@ -38,6 +39,15 @@ ${CONTROLLERBUILDER} generate-types \
   --resource ApigeeSyncAuthorization:GoogleCloudApigeeV1SyncAuthorization \
   --resource ApigeeNATAddress:GoogleCloudApigeeV1NatAddress \
   --resource ApigeeAddonsConfig:GoogleCloudApigeeV1AddonsConfig \
+  --include-skipped-output \
+  --prune-unused-types=false \
+  --skip-scaffold-files
+
+# --- v1beta1 ---
+${CONTROLLERBUILDER} generate-types \
+  --service mockgcp.cloud.apigee.v1 \
+  --api-version apigee.cnrm.cloud.google.com/v1beta1 \
+  --resource ApigeeOrganization:GoogleCloudApigeeV1Organization \
   --include-skipped-output \
   --prune-unused-types=false \
   --skip-scaffold-files
