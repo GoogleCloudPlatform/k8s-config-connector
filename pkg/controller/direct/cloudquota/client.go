@@ -36,8 +36,8 @@ func newGCPClient(ctx context.Context, config *config.ControllerConfig) (*gcpCli
 	return gcpClient, nil
 }
 
-func (m *gcpClient) newQuotaAdjusterSettingsManagerClient(ctx context.Context) (*api.QuotaAdjusterSettingsManagerClient, error) {
-	opts, err := m.config.RESTClientOptions()
+func (m *gcpClient) newQuotaAdjusterSettingsManagerClient(ctx context.Context, project string) (*api.QuotaAdjusterSettingsManagerClient, error) {
+	opts, err := m.config.RESTClientOptions(config.WithResourceProject(project))
 	if err != nil {
 		return nil, err
 	}
@@ -48,8 +48,8 @@ func (m *gcpClient) newQuotaAdjusterSettingsManagerClient(ctx context.Context) (
 	return client, err
 }
 
-func (m *gcpClient) newQuotaClient(ctx context.Context) (*api.Client, error) {
-	opts, err := m.config.RESTClientOptions()
+func (m *gcpClient) newQuotaClient(ctx context.Context, project string) (*api.Client, error) {
+	opts, err := m.config.RESTClientOptions(config.WithResourceProject(project))
 	if err != nil {
 		return nil, err
 	}

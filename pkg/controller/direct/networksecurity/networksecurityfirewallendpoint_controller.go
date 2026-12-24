@@ -29,7 +29,6 @@ import (
 
 	networksecurity "cloud.google.com/go/networksecurity/apiv1"
 	pb "cloud.google.com/go/networksecurity/apiv1/networksecuritypb"
-	"google.golang.org/api/option"
 	"google.golang.org/protobuf/types/known/fieldmaskpb"
 
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
@@ -52,8 +51,7 @@ type firewallEndpointModel struct {
 }
 
 func (m *firewallEndpointModel) client(ctx context.Context, project string) (*networksecurity.FirewallActivationClient, error) {
-	var opts []option.ClientOption
-	opts, err := m.config.RESTClientOptions(config.WithDefaultQuotaProject(project))
+	opts, err := m.config.RESTClientOptions(config.WithResourceProject(project))
 	if err != nil {
 		return nil, err
 	}
@@ -77,12 +75,13 @@ func (m *firewallEndpointModel) AdapterForObject(ctx context.Context, op *direct
 		return nil, fmt.Errorf("normalizing references: %w", err)
 	}
 
-	id, err := obj.GetIdentity(ctx, reader)
+	rawID, err := obj.GetIdentity(ctx, reader)
 	if err != nil {
 		return nil, err
 	}
+	id := rawID.(*krm.NetworkSecurityFirewallEndpointIdentity)
 
-	gcpClient, err := m.client(ctx, direct.ValueOf(obj.Spec.BillingProjectID))
+	gcpClient, err := m.client(ctx, id.Project)
 	if err != nil {
 		return nil, err
 	}
@@ -93,10 +92,10 @@ func (m *firewallEndpointModel) AdapterForObject(ctx context.Context, op *direct
 		return nil, mapCtx.Err()
 	}
 
-	desired.Name = id.(*krm.NetworkSecurityFirewallEndpointIdentity).String()
+	desired.Name = id.String()
 
 	return &firewallEndpointAdapter{
-		id:        id.(*krm.NetworkSecurityFirewallEndpointIdentity),
+		id:        id,
 		gcpClient: gcpClient,
 		desired:   desired,
 	}, nil

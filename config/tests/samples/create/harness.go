@@ -185,6 +185,12 @@ func (h *Harness) ClearPreGenerations() {
 
 type HarnessOption func(*Harness)
 
+func WithUserProjectOverride(userProjectOverride bool) HarnessOption {
+	return func(h *Harness) {
+		h.kccConfig.UserProjectOverride = userProjectOverride
+	}
+}
+
 func FilterCRDs(filterCRDs func(gk schema.GroupKind) bool) HarnessOption {
 	return func(h *Harness) {
 		h.filterCRDs = filterCRDs
@@ -273,7 +279,7 @@ func NewHarness(ctx context.Context, t *testing.T, opts ...HarnessOption) *Harne
 		opt(h)
 	}
 
-	kccConfig := kccmanager.Config{}
+	kccConfig := h.kccConfig
 	// Prevent manager from binding to a port to serve prometheus metrics
 	// since creating multiple managers for tests will fail if more than
 	// one manager tries to bind to the same port.

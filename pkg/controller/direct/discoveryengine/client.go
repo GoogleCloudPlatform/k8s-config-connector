@@ -40,12 +40,7 @@ func EndpointForLocation(location string) string {
 }
 
 func restClientOptions(cfg config.ControllerConfig, projectID, location string) ([]option.ClientOption, error) {
-	if !cfg.UserProjectOverride || cfg.BillingProject == "" {
-		cfg.UserProjectOverride = true
-		cfg.BillingProject = projectID
-	}
-
-	opts, err := cfg.RESTClientOptions()
+	opts, err := cfg.RESTClientOptions(config.WithResourceProject(projectID))
 	if err != nil {
 		return nil, err
 	}

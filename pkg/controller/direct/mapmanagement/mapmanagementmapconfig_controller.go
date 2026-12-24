@@ -27,7 +27,6 @@ import (
 
 	gcp "cloud.google.com/go/maps/mapmanagement/apiv2beta"
 	pb "cloud.google.com/go/maps/mapmanagement/apiv2beta/mapmanagementpb"
-	"google.golang.org/api/option"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/fieldmaskpb"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
@@ -60,15 +59,7 @@ type model struct {
 }
 
 func (m *model) client(ctx context.Context, projectID string) (*gcp.Client, error) {
-	var opts []option.ClientOption
-
-	cfg := m.config
-	if !cfg.UserProjectOverride || cfg.BillingProject == "" {
-		cfg.UserProjectOverride = true
-		cfg.BillingProject = projectID
-	}
-
-	opts, err := cfg.RESTClientOptions()
+	opts, err := m.config.RESTClientOptions(config.WithResourceProject(projectID))
 	if err != nil {
 		return nil, err
 	}

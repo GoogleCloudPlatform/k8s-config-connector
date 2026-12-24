@@ -26,7 +26,6 @@ import (
 
 	gcp "cloud.google.com/go/asset/apiv1"
 	pb "cloud.google.com/go/asset/apiv1/assetpb"
-	"google.golang.org/api/option"
 	"google.golang.org/protobuf/types/known/fieldmaskpb"
 	"k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -63,16 +62,7 @@ type savedQueryModel struct {
 }
 
 func (m *savedQueryModel) client(ctx context.Context, projectID string) (*gcp.Client, error) {
-	var opts []option.ClientOption
-
-	config := m.config
-	// Workaround for an unusual behaviour (bug?):
-	//  the service requires that a quota project be set
-	if !config.UserProjectOverride || config.BillingProject == "" {
-		config.UserProjectOverride = true
-		config.BillingProject = projectID
-	}
-	opts, err := config.RESTClientOptions()
+	opts, err := m.config.RESTClientOptions(config.WithResourceProject(projectID))
 	if err != nil {
 		return nil, err
 	}

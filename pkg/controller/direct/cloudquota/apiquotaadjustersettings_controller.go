@@ -67,18 +67,12 @@ func (m *apiQuotaAdjusterSettingsModel) AdapterForObject(ctx context.Context, op
 		return nil, err
 	}
 
-	config := m.config
-	// the service requires that a quota project be set
-	if !config.UserProjectOverride || config.BillingProject == "" {
-		config.UserProjectOverride = true
-		config.BillingProject = id.Parent().ProjectID
-	}
 	// Get cloudquotas GCP client
-	gcpClient, err := newGCPClient(ctx, &config)
+	gcpClient, err := newGCPClient(ctx, &m.config)
 	if err != nil {
 		return nil, err
 	}
-	client, err := gcpClient.newQuotaAdjusterSettingsManagerClient(ctx)
+	client, err := gcpClient.newQuotaAdjusterSettingsManagerClient(ctx, id.Parent().ProjectID)
 	if err != nil {
 		return nil, err
 	}

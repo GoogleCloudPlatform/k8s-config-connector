@@ -27,7 +27,6 @@ import (
 
 	api "cloud.google.com/go/datacatalog/apiv1"
 	pb "cloud.google.com/go/datacatalog/apiv1/datacatalogpb"
-	"google.golang.org/api/option"
 	"google.golang.org/protobuf/types/known/fieldmaskpb"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
@@ -58,17 +57,7 @@ type tagTemplateModel struct {
 }
 
 func (m *tagTemplateModel) client(ctx context.Context, projectID string) (*api.Client, error) {
-	var opts []option.ClientOption
-
-	config := m.config
-
-	// the service requires that a quota project be set
-	if !config.UserProjectOverride || config.BillingProject == "" {
-		config.UserProjectOverride = true
-		config.BillingProject = projectID
-	}
-
-	opts, err := config.RESTClientOptions()
+	opts, err := m.config.RESTClientOptions(config.WithResourceProject(projectID))
 	if err != nil {
 		return nil, err
 	}
