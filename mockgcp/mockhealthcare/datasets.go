@@ -39,6 +39,14 @@ func (s *datasetsServer) GetProjectsLocationsDataset(ctx context.Context, req *p
 
 	fqn := name.String()
 
+	s.datasetsMu.Lock()
+	if s.uninitializedDatasets[fqn] {
+		delete(s.uninitializedDatasets, fqn)
+		s.datasetsMu.Unlock()
+		return nil, status.Errorf(codes.NotFound, "dataset not initialized")
+	}
+	s.datasetsMu.Unlock()
+
 	obj := &pb.Dataset{}
 	if err := s.storage.Get(ctx, fqn, obj); err != nil {
 		return nil, err
@@ -58,12 +66,26 @@ func (s *datasetsServer) CreateProjectsLocationsDataset(ctx context.Context, req
 
 	obj := proto.Clone(req.GetProjectsLocationsDataset()).(*pb.Dataset)
 	obj.Name = fqn
+	obj.SatisfiesPzi = true
 
 	if err := s.storage.Create(ctx, fqn, obj); err != nil {
 		return nil, err
 	}
 
-	return s.operations.DoneLRO(ctx, fqn, nil, obj)
+	s.datasetsMu.Lock()
+	s.uninitializedDatasets[fqn] = true
+	s.datasetsMu.Unlock()
+
+	lroName := s.operations.GenerateOperationName(fqn)
+	op := &longrunning.Operation{
+		Name: lroName,
+		Done: false,
+	}
+	if err := s.storage.Create(ctx, lroName, op); err != nil {
+		return nil, err
+	}
+
+	return op, nil
 }
 
 func (s *datasetsServer) DeleteProjectsLocationsDataset(ctx context.Context, req *pb.DeleteProjectsLocationsDatasetRequest) (*pb.Empty, error) {

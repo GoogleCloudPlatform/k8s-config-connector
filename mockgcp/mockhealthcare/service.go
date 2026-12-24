@@ -18,6 +18,7 @@ import (
 	"context"
 	"net/http"
 	"strings"
+	"sync"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/common"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/common/httpmux"
@@ -37,14 +38,18 @@ type MockService struct {
 	*common.MockEnvironment
 	storage    storage.Storage
 	operations *operations.Operations
+
+	datasetsMu            sync.Mutex
+	uninitializedDatasets map[string]bool
 }
 
 // New creates a MockService.
 func New(env *common.MockEnvironment, storage storage.Storage) mockgcpregistry.MockService {
 	s := &MockService{
-		MockEnvironment: env,
-		storage:         storage,
-		operations:      operations.NewOperationsService(storage),
+		MockEnvironment:       env,
+		storage:               storage,
+		operations:            operations.NewOperationsService(storage),
+		uninitializedDatasets: make(map[string]bool),
 	}
 	return s
 }
@@ -62,9 +67,16 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 	mux, err := httpmux.NewServeMux(ctx, conn, httpmux.Options{},
 		pb.RegisterProjectsLocationsDatasetsServerHandler,
 		pb.RegisterProjectsLocationsDatasetsConsentStoresServerHandler,
+		s.operations.RegisterOperationsPath("/v1/{prefix=**}/operations/{name}"),
 	)
 	if err != nil {
 		return nil, err
+	}
+
+	mux.RewriteError = func(ctx context.Context, error *httpmux.ErrorResponse) {
+		if error.Code == 404 {
+			error.Errors = nil
+		}
 	}
 
 	rewriteBetaToV1 := func(w http.ResponseWriter, r *http.Request) {
