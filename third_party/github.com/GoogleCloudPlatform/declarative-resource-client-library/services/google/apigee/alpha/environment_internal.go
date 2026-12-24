@@ -127,6 +127,9 @@ func newUpdateEnvironmentUpdateEnvironmentRequest(ctx context.Context, f *Enviro
 	if v := f.DisplayName; !dcl.IsEmptyValueIndirect(v) {
 		req["displayName"] = v
 	}
+	if v := f.ForwardProxyUri; !dcl.IsEmptyValueIndirect(v) {
+		req["forwardProxyUri"] = v
+	}
 	return req, nil
 }
 
@@ -408,6 +411,11 @@ func canonicalizeEnvironmentDesiredState(rawDesired, rawInitial *Environment, op
 	} else {
 		canonicalDesired.DisplayName = rawDesired.DisplayName
 	}
+	if dcl.StringCanonicalize(rawDesired.ForwardProxyUri, rawInitial.ForwardProxyUri) {
+		canonicalDesired.ForwardProxyUri = rawInitial.ForwardProxyUri
+	} else {
+		canonicalDesired.ForwardProxyUri = rawDesired.ForwardProxyUri
+	}
 	if dcl.NameToSelfLink(rawDesired.ApigeeOrganization, rawInitial.ApigeeOrganization) {
 		canonicalDesired.ApigeeOrganization = rawInitial.ApigeeOrganization
 	} else {
@@ -454,6 +462,14 @@ func canonicalizeEnvironmentNewState(c *Client, rawNew, rawDesired *Environment)
 	} else {
 		if dcl.StringCanonicalize(rawDesired.DisplayName, rawNew.DisplayName) {
 			rawNew.DisplayName = rawDesired.DisplayName
+		}
+	}
+
+	if dcl.IsEmptyValueIndirect(rawNew.ForwardProxyUri) && dcl.IsEmptyValueIndirect(rawDesired.ForwardProxyUri) {
+		rawNew.ForwardProxyUri = rawDesired.ForwardProxyUri
+	} else {
+		if dcl.StringCanonicalize(rawDesired.ForwardProxyUri, rawNew.ForwardProxyUri) {
+			rawNew.ForwardProxyUri = rawDesired.ForwardProxyUri
 		}
 	}
 
@@ -521,6 +537,13 @@ func diffEnvironment(c *Client, desired, actual *Environment, opts ...dcl.ApplyO
 	}
 
 	if ds, err := dcl.Diff(desired.DisplayName, actual.DisplayName, dcl.DiffInfo{OperationSelector: dcl.TriggersOperation("updateEnvironmentUpdateEnvironmentOperation")}, fn.AddNest("DisplayName")); len(ds) != 0 || err != nil {
+		if err != nil {
+			return nil, err
+		}
+		newDiffs = append(newDiffs, ds...)
+	}
+
+	if ds, err := dcl.Diff(desired.ForwardProxyUri, actual.ForwardProxyUri, dcl.DiffInfo{OperationSelector: dcl.TriggersOperation("updateEnvironmentUpdateEnvironmentOperation")}, fn.AddNest("ForwardProxyUri")); len(ds) != 0 || err != nil {
 		if err != nil {
 			return nil, err
 		}
@@ -631,6 +654,9 @@ func expandEnvironment(c *Client, f *Environment) (map[string]interface{}, error
 	if v := f.DisplayName; dcl.ValueShouldBeSent(v) {
 		m["displayName"] = v
 	}
+	if v := f.ForwardProxyUri; dcl.ValueShouldBeSent(v) {
+		m["forwardProxyUri"] = v
+	}
 	if v, err := dcl.EmptyValue(); err != nil {
 		return nil, fmt.Errorf("error expanding ApigeeOrganization into apigeeOrganization: %w", err)
 	} else if !dcl.IsEmptyValueIndirect(v) {
@@ -658,6 +684,7 @@ func flattenEnvironment(c *Client, i interface{}, res *Environment) *Environment
 	resultRes.LastModifiedAt = dcl.FlattenInteger(m["lastModifiedAt"])
 	resultRes.Properties = dcl.FlattenKeyValuePairs(m["properties"])
 	resultRes.DisplayName = dcl.FlattenString(m["displayName"])
+	resultRes.ForwardProxyUri = dcl.FlattenString(m["forwardProxyUri"])
 	resultRes.State = flattenEnvironmentStateEnum(m["state"])
 	resultRes.ApigeeOrganization = dcl.FlattenString(m["apigeeOrganization"])
 

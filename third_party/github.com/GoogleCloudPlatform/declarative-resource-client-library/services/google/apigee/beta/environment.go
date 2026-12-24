@@ -30,6 +30,7 @@ type Environment struct {
 	LastModifiedAt     *int64                `json:"lastModifiedAt"`
 	Properties         map[string]string     `json:"properties"`
 	DisplayName        *string               `json:"displayName"`
+	ForwardProxyUri    *string               `json:"forwardProxyUri"`
 	State              *EnvironmentStateEnum `json:"state"`
 	ApigeeOrganization *string               `json:"apigeeOrganization"`
 }
@@ -87,6 +88,7 @@ func (r *Environment) ID() (string, error) {
 		"last_modified_at":    dcl.ValueOrEmptyString(nr.LastModifiedAt),
 		"properties":          dcl.ValueOrEmptyString(nr.Properties),
 		"display_name":        dcl.ValueOrEmptyString(nr.DisplayName),
+		"forward_proxy_uri":   dcl.ValueOrEmptyString(nr.ForwardProxyUri),
 		"state":               dcl.ValueOrEmptyString(nr.State),
 		"apigee_organization": dcl.ValueOrEmptyString(nr.ApigeeOrganization),
 	}

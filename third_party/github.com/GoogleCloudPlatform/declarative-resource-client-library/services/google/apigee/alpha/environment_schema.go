@@ -126,6 +126,11 @@ func DCLEnvironmentSchema() *dcl.Schema {
 								GoName:      "DisplayName",
 								Description: "Optional. Display name for this environment.",
 							},
+							"forwardProxyUri": &dcl.Property{
+								Type:        "string",
+								GoName:      "ForwardProxyUri",
+								Description: "Optional. URI of the forward proxy to be applied to the runtime instances in this environment. Must be in the format of {scheme}://{hostname}:{port}. Note that the scheme must be one of \"http\" or \"https\", and the port must be supplied. To remove a forward proxy setting, update the field to an empty value.",
+							},
 							"lastModifiedAt": &dcl.Property{
 								Type:        "integer",
 								Format:      "int64",

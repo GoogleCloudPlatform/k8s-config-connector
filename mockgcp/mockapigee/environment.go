@@ -18,6 +18,7 @@ import (
 	"context"
 	"fmt"
 	"strings"
+	"time"
 
 	longrunningpb "google.golang.org/genproto/googleapis/longrunning"
 	"google.golang.org/grpc/codes"
@@ -37,8 +38,10 @@ func (n *environmentName) String() string {
 	return fmt.Sprintf("organizations/%v/environments/%v", n.Organization, n.Environment)
 }
 
-// parseEnvironmentName parses a string into a environmentName.
-// The expected form is organizations/<org>/environments/<env>
+func (n *environmentName) Parent() string {
+	return fmt.Sprintf("organizations/%v", n.Organization)
+}
+
 func (s *MockService) parseEnvironmentName(name string) (*environmentName, error) {
 	tokens := strings.Split(name, "/")
 	if len(tokens) != 4 || tokens[0] != "organizations" || tokens[2] != "environments" {
@@ -49,7 +52,6 @@ func (s *MockService) parseEnvironmentName(name string) (*environmentName, error
 		Organization: tokens[1],
 		Environment:  tokens[3],
 	}, nil
-
 }
 
 type environmentsServer struct {
@@ -75,6 +77,21 @@ func (s *environmentsServer) GetOrganizationsEnvironment(ctx context.Context, re
 	return obj, nil
 }
 
+func populateDefaultsForOrganizationsEnvironment(obj *pb.GoogleCloudApigeeV1Environment) {
+	if obj.ApiProxyType == "" {
+		obj.ApiProxyType = "PROGRAMMABLE"
+	}
+	if obj.DeploymentType == "" {
+		obj.DeploymentType = "PROXY"
+	}
+	if obj.Type == "" {
+		obj.Type = "BASE"
+	}
+	if obj.State == "" {
+		obj.State = "ACTIVE"
+	}
+}
+
 func (s *environmentsServer) CreateOrganizationsEnvironment(ctx context.Context, req *pb.CreateOrganizationsEnvironmentRequest) (*longrunningpb.Operation, error) {
 	reqName := req.Parent + "/environments/" + req.OrganizationsEnvironment.Name
 	name, err := s.parseEnvironmentName(reqName)
@@ -86,22 +103,30 @@ func (s *environmentsServer) CreateOrganizationsEnvironment(ctx context.Context,
 
 	obj := proto.CloneOf(req.OrganizationsEnvironment)
 	obj.Name = req.OrganizationsEnvironment.Name
+	now := time.Now().UnixMilli()
+	obj.CreatedAt = now
+	obj.LastModifiedAt = now
+	populateDefaultsForOrganizationsEnvironment(obj)
 
 	if err := s.storage.Create(ctx, fqn, obj); err != nil {
 		return nil, err
 	}
 
-	opMetadata := &pb.GoogleCloudApigeeV1OperationMetadata{
-		OperationType:      "CREATE",
-		State:              "FINISHED",
+	metadata := &pb.GoogleCloudApigeeV1OperationMetadata{
+		OperationType:      "INSERT",
+		State:              "IN_PROGRESS",
 		TargetResourceName: fqn,
 	}
-	opPrefix := fmt.Sprintf("organizations/%s", name.Organization)
-
-	return s.operations.DoneLRO(ctx, opPrefix, opMetadata, func() *pb.GoogleCloudApigeeV1Environment {
-		obj.Name = name.Environment
-		return obj
-	}())
+	op, err := s.operations.StartLRO(ctx, req.GetParent(), metadata, func() (proto.Message, error) {
+		metadata.Progress = &pb.GoogleCloudApigeeV1OperationMetadataProgress{
+			Description: "Succeeded",
+			PercentDone: 100,
+		}
+		metadata.State = "FINISHED"
+		result := proto.CloneOf(obj)
+		return result, nil
+	})
+	return op, err
 }
 
 func (s *environmentsServer) UpdateOrganizationsEnvironment(ctx context.Context, req *pb.UpdateOrganizationsEnvironmentRequest) (*pb.GoogleCloudApigeeV1Environment, error) {
@@ -116,9 +141,14 @@ func (s *environmentsServer) UpdateOrganizationsEnvironment(ctx context.Context,
 		return nil, err
 	}
 
-	// All fields should be passed by callergst
 	updated := proto.CloneOf(req.GetOrganizationsEnvironment())
 	updated.Name = obj.Name
+	updated.CreatedAt = obj.CreatedAt
+	if updated.CreatedAt == 0 {
+		updated.CreatedAt = time.Now().UnixMilli()
+	}
+	updated.LastModifiedAt = time.Now().UnixMilli()
+	populateDefaultsForOrganizationsEnvironment(updated)
 
 	if err := s.storage.Update(ctx, fqn, updated); err != nil {
 		return nil, err
@@ -140,11 +170,14 @@ func (s *environmentsServer) DeleteOrganizationsEnvironment(ctx context.Context,
 		return nil, err
 	}
 
-	opMetadata := &pb.GoogleCloudApigeeV1OperationMetadata{
+	metadata := &pb.GoogleCloudApigeeV1OperationMetadata{
 		OperationType:      "DELETE",
-		State:              "FINISHED",
+		State:              "IN_PROGRESS",
 		TargetResourceName: fqn,
 	}
-	opPrefix := fmt.Sprintf("organizations/%s", name.Organization)
-	return s.operations.DoneLRO(ctx, opPrefix, opMetadata, &emptypb.Empty{})
+	op, err := s.operations.StartLRO(ctx, name.Parent(), metadata, func() (proto.Message, error) {
+		metadata.State = "FINISHED"
+		return &emptypb.Empty{}, nil
+	})
+	return op, err
 }

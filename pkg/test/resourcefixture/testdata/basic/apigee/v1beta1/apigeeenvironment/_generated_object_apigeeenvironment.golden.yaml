@@ -14,11 +14,11 @@ metadata:
   namespace: ${uniqueId}
 spec:
   apigeeOrganizationRef:
-    name: apigeeorganization-${uniqueId}
+    external: organizations/${projectId}
   description: An updated sample environment
   displayName: updated-sample-environment
+  forwardProxyUri: http://10.0.0.2:8080
   properties:
-    key: A sample value
     new-key: A new sample value
   resourceID: apgenv-${uniqueId}
 status:
@@ -28,4 +28,7 @@ status:
     reason: UpToDate
     status: "True"
     type: Ready
+  createdAt: "1711974896"
+  lastModifiedAt: "1711974896"
   observedGeneration: 3
+  state: ACTIVE
