@@ -1,5 +1,5 @@
 # Phase: CREATE
-GET https://discoveryengine.us.rep.googleapis.com/v1/projects/${projectId}/locations/us/collections/default_collection/dataStores/datastore-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+GET https://us-discoveryengine.googleapis.com/v1/projects/${projectId}/locations/us/collections/default_collection/dataStores/datastore-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus%2Fcollections%2Fdefault_collection%2FdataStores%2Fdatastore-${uniqueId}
@@ -24,7 +24,7 @@ X-Xss-Protection: 0
 
 ---
 
-POST https://discoveryengine.us.rep.googleapis.com/v1/projects/${projectId}/locations/us/collections/default_collection/dataStores?%24alt=json%3Benum-encoding%3Dint&dataStoreId=datastore-${uniqueId}
+POST https://us-discoveryengine.googleapis.com/v1/projects/${projectId}/locations/us/collections/default_collection/dataStores?%24alt=json%3Benum-encoding%3Dint&dataStoreId=datastore-${uniqueId}
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fus%2Fcollections%2Fdefault_collection
@@ -60,7 +60,7 @@ X-Xss-Protection: 0
 ---
 
 # Phase: UPDATE
-GET https://discoveryengine.us.rep.googleapis.com/v1/projects/${projectId}/locations/us/collections/default_collection/dataStores/datastore-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+GET https://us-discoveryengine.googleapis.com/v1/projects/${projectId}/locations/us/collections/default_collection/dataStores/datastore-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus%2Fcollections%2Fdefault_collection%2FdataStores%2Fdatastore-${uniqueId}
@@ -85,7 +85,7 @@ X-Xss-Protection: 0
 
 ---
 
-PATCH https://discoveryengine.us.rep.googleapis.com/v1/projects/${projectId}/locations/us/collections/default_collection/dataStores/datastore-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=displayName
+PATCH https://us-discoveryengine.googleapis.com/v1/projects/${projectId}/locations/us/collections/default_collection/dataStores/datastore-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=displayName
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 X-Goog-Request-Params: data_store.name=projects%2F${projectId}%2Flocations%2Fus%2Fcollections%2Fdefault_collection%2FdataStores%2Fdatastore-${uniqueId}
@@ -118,7 +118,7 @@ X-Xss-Protection: 0
 
 ---
 
-GET https://discoveryengine.us.rep.googleapis.com/v1/projects/${projectId}/locations/us/collections/default_collection/dataStores/datastore-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+GET https://us-discoveryengine.googleapis.com/v1/projects/${projectId}/locations/us/collections/default_collection/dataStores/datastore-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus%2Fcollections%2Fdefault_collection%2FdataStores%2Fdatastore-${uniqueId}
@@ -146,7 +146,7 @@ X-Xss-Protection: 0
 ---
 
 # Phase: DELETE
-DELETE https://discoveryengine.us.rep.googleapis.com/v1/projects/${projectId}/locations/us/collections/default_collection/dataStores/datastore-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+DELETE https://us-discoveryengine.googleapis.com/v1/projects/${projectId}/locations/us/collections/default_collection/dataStores/datastore-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus%2Fcollections%2Fdefault_collection%2FdataStores%2Fdatastore-${uniqueId}

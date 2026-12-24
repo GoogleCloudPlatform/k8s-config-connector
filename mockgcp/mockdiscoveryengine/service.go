@@ -69,6 +69,7 @@ func (s *MockService) ExpectedHosts() []string {
 	return []string{
 		"discoveryengine.googleapis.com",
 		"discoveryengine.us.rep.googleapis.com",
+		"{location}-discoveryengine.googleapis.com",
 	}
 }
 
@@ -111,20 +112,25 @@ func (h *hostLocationValidationHandler) ServeHTTP(w http.ResponseWriter, r *http
 			reqLoc = reqLoc[:idx]
 		}
 		var expectedLoc string
+		// MockGCP accepts both the global endpoint, locational endpoints ({location}-discoveryengine.googleapis.com),
+		// and legacy REP endpoints (discoveryengine.{location}.rep.googleapis.com).
 		if host == "discoveryengine.googleapis.com" {
 			expectedLoc = "global"
 		} else if strings.HasPrefix(host, "discoveryengine.") && strings.HasSuffix(host, ".rep.googleapis.com") {
 			expectedLoc = strings.TrimSuffix(strings.TrimPrefix(host, "discoveryengine."), ".rep.googleapis.com")
+		} else if strings.HasSuffix(host, "-discoveryengine.googleapis.com") {
+			expectedLoc = strings.TrimSuffix(host, "-discoveryengine.googleapis.com")
 		}
 
 		if expectedLoc != "" && reqLoc != expectedLoc {
-			var correctEndpoint string
+			var msg string
 			if reqLoc == "global" {
-				correctEndpoint = "https://discoveryengine.googleapis.com"
+				msg = fmt.Sprintf("Incorrect API endpoint used. The current endpoint can only serve traffic from %q region, but got %q region from the API request. Please use \"https://discoveryengine.googleapis.com\" endpoint to send your API request.", expectedLoc, reqLoc)
+			} else if reqLoc == "us" {
+				msg = fmt.Sprintf("Incorrect API endpoint used. The current endpoint can only serve traffic from %q region, but got %q region from the API request. Please use \"https://us-discoveryengine.googleapis.com\" or \"https://discoveryengine.us.rep.googleapis.com\" endpoint to send your API request.", expectedLoc, reqLoc)
 			} else {
-				correctEndpoint = fmt.Sprintf("https://discoveryengine.%s.rep.googleapis.com", reqLoc)
+				msg = fmt.Sprintf("Incorrect API endpoint used. The current endpoint can only serve traffic from %q region, but got %q region from the API request. Please use \"https://%s-discoveryengine.googleapis.com\" endpoint to send your API request.", expectedLoc, reqLoc, reqLoc)
 			}
-			msg := fmt.Sprintf("Incorrect API endpoint used. The current endpoint can only serve traffic from %q region, but got %q region from the API request. Please use %q endpoint to send your API request.", expectedLoc, reqLoc, correctEndpoint)
 			w.Header().Set("Content-Type", "application/json; charset=UTF-8")
 			w.WriteHeader(http.StatusBadRequest)
 			resp := map[string]any{
