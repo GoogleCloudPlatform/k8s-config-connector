@@ -15,6 +15,8 @@
 package vertexai
 
 import (
+	"encoding/json"
+
 	pb "cloud.google.com/go/aiplatform/apiv1beta1/aiplatformpb"
 	kmsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/kms/v1beta1"
 	krmv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/vertexai/v1alpha1"
@@ -178,6 +180,47 @@ func VertexAIExampleStoreSpec_DisplayName_ToProto(mapCtx *direct.MapContext, in 
 
 func VertexAITensorboardSpec_DisplayName_ToProto(mapCtx *direct.MapContext, in string) string {
 	return in
+}
+
+func VertexAIIndexSpec_DisplayName_ToProto(mapCtx *direct.MapContext, in string) string {
+	return in
+}
+
+// IndexMetadata_v1beta1_FromProto maps protobuf Value metadata to KRM IndexMetadata.
+// Handcoded because in proto Index.metadata is google.protobuf.Value, but in KRM it is a typed IndexMetadata struct.
+func IndexMetadata_v1beta1_FromProto(mapCtx *direct.MapContext, in *structpb.Value) *krmv1beta1.IndexMetadata {
+	if in == nil {
+		return nil
+	}
+	rawJSON := JSON_v1alpha1_FromProto(mapCtx, in)
+	if rawJSON == nil || rawJSON.Raw == nil {
+		return nil
+	}
+	out := &krmv1beta1.IndexMetadata{}
+	if err := json.Unmarshal(rawJSON.Raw, out); err != nil {
+		mapCtx.Errorf("unmarshaling IndexMetadata: %v", err)
+		return nil
+	}
+	return out
+}
+
+// IndexMetadata_v1beta1_ToProto maps KRM IndexMetadata to protobuf Value metadata.
+// Handcoded because in proto Index.metadata is google.protobuf.Value, but in KRM it is a typed IndexMetadata struct.
+func IndexMetadata_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmv1beta1.IndexMetadata) *structpb.Value {
+	if in == nil {
+		return nil
+	}
+	b, err := json.Marshal(in)
+	if err != nil {
+		mapCtx.Errorf("marshaling IndexMetadata: %v", err)
+		return nil
+	}
+	out := &structpb.Value{}
+	if err := protojson.Unmarshal(b, out); err != nil {
+		mapCtx.Errorf("unmarshaling into structpb.Value: %v", err)
+		return nil
+	}
+	return out
 }
 
 func VertexAIDatasetSpec_FromProto(mapCtx *direct.MapContext, in *pb.Dataset) *krmv1beta1.VertexAIDatasetSpec {
