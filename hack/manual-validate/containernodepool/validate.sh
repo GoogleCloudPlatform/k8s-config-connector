@@ -123,6 +123,9 @@ WANT_DISK_SIZE="$(jq -r '.spec.nodeConfig.diskSizeGb // empty' "${SNAP}")"
 WANT_RESOURCE_LABELS="$(jq -r '.spec.nodeConfig.resourceLabels // empty' "${SNAP}")"
 WANT_RESERVATION_TYPE="$(jq -r '.spec.nodeConfig.reservationAffinity.consumeReservationType // empty' "${SNAP}")"
 WANT_MAINTENANCE_EXCLUSION_ENABLED="$(jq -r 'if .spec.maintenancePolicy.exclusionUntilEndOfSupport.enabled != null then (.spec.maintenancePolicy.exclusionUntilEndOfSupport.enabled | tostring) else empty end' "${SNAP}")"
+WANT_FLEX_START="$(jq -r 'if .spec.nodeConfig.flexStart != null then (.spec.nodeConfig.flexStart | tostring) else empty end' "${SNAP}")"
+WANT_CPU_MANAGER_POLICY="$(jq -r '.spec.nodeConfig.kubeletConfig.cpuManagerPolicy // empty' "${SNAP}")"
+WANT_KUBELET_READONLY_PORT="$(jq -r 'if .spec.nodeConfig.kubeletConfig.insecureKubeletReadonlyPortEnabled != null then (.spec.nodeConfig.kubeletConfig.insecureKubeletReadonlyPortEnabled | tostring) else empty end' "${SNAP}")"
 
 mv_wait_http create nodepool "${POOL_URL}" 200
 
@@ -149,6 +152,15 @@ if [[ -n "${WANT_RESERVATION_TYPE}" ]]; then
 fi
 if [[ -n "${WANT_MAINTENANCE_EXCLUSION_ENABLED}" ]]; then
   mv_expect_jq create "cloud maintenancePolicy.exclusionUntilEndOfSupport.enabled matches spec" "${MV_RUN_DIR}/cloud/create-nodepool.json" '(.maintenancePolicy.exclusionUntilEndOfSupport.enabled // false | tostring)' "${WANT_MAINTENANCE_EXCLUSION_ENABLED}"
+fi
+if [[ -n "${WANT_FLEX_START}" ]]; then
+  mv_expect_jq create "cloud nodeConfig.flexStart matches spec" "${MV_RUN_DIR}/cloud/create-nodepool.json" '(.config.flexStart // false | tostring)' "${WANT_FLEX_START}"
+fi
+if [[ -n "${WANT_CPU_MANAGER_POLICY}" ]]; then
+  mv_expect_jq create "cloud nodeConfig.kubeletConfig.cpuManagerPolicy matches spec" "${MV_RUN_DIR}/cloud/create-nodepool.json" '.config.kubeletConfig.cpuManagerPolicy' "${WANT_CPU_MANAGER_POLICY}"
+fi
+if [[ -n "${WANT_KUBELET_READONLY_PORT}" ]]; then
+  mv_expect_jq create "cloud nodeConfig.kubeletConfig.insecureKubeletReadonlyPortEnabled matches spec" "${MV_RUN_DIR}/cloud/create-nodepool.json" '(.config.kubeletConfig.insecureKubeletReadonlyPortEnabled // false | tostring)' "${WANT_KUBELET_READONLY_PORT}"
 fi
 
 # Compare user resourceLabels while accounting for GKE server-managed goog-gke labels
@@ -196,11 +208,19 @@ if [[ -n "${UPDATE}" ]]; then
   WANT_UPDATED_MAX="$(jq -r '.spec.autoscaling.maxNodeCount // empty' "${SNAP}")"
   WANT_UPDATED_LABELS="$(jq -r '.spec.nodeConfig.resourceLabels // empty' "${SNAP}")"
   WANT_UPDATED_MAINTENANCE_EXCLUSION_ENABLED="$(jq -r 'if .spec.maintenancePolicy.exclusionUntilEndOfSupport.enabled != null then (.spec.maintenancePolicy.exclusionUntilEndOfSupport.enabled | tostring) else empty end' "${SNAP}")"
+  WANT_UPDATED_FLEX_START="$(jq -r 'if .spec.nodeConfig.flexStart != null then (.spec.nodeConfig.flexStart | tostring) else empty end' "${SNAP}")"
+  WANT_UPDATED_KUBELET_READONLY_PORT="$(jq -r 'if .spec.nodeConfig.kubeletConfig.insecureKubeletReadonlyPortEnabled != null then (.spec.nodeConfig.kubeletConfig.insecureKubeletReadonlyPortEnabled | tostring) else empty end' "${SNAP}")"
 
   mv_wait_http update nodepool "${POOL_URL}" 200
 
   if [[ -n "${WANT_INITIAL_COUNT}" ]]; then
     mv_expect_jq update "cloud initialNodeCount intact after update" "${MV_RUN_DIR}/cloud/update-nodepool.json" '(.initialNodeCount | tostring)' "${WANT_INITIAL_COUNT}"
+  fi
+  if [[ -n "${WANT_FLEX_START}" ]]; then
+    mv_expect_jq update "cloud nodeConfig.flexStart intact after update" "${MV_RUN_DIR}/cloud/update-nodepool.json" '(.config.flexStart // false | tostring)' "${WANT_FLEX_START}"
+  fi
+  if [[ -n "${WANT_CPU_MANAGER_POLICY}" ]]; then
+    mv_expect_jq update "cloud nodeConfig.kubeletConfig.cpuManagerPolicy intact after update" "${MV_RUN_DIR}/cloud/update-nodepool.json" '.config.kubeletConfig.cpuManagerPolicy' "${WANT_CPU_MANAGER_POLICY}"
   fi
   if [[ -n "${WANT_RESERVATION_TYPE}" ]]; then
     mv_expect_jq update "cloud nodeConfig.reservationAffinity intact after update" "${MV_RUN_DIR}/cloud/update-nodepool.json" '.config.reservationAffinity.consumeReservationType' "${WANT_RESERVATION_TYPE}"
@@ -219,6 +239,9 @@ if [[ -n "${UPDATE}" ]]; then
   fi
   if [[ -n "${WANT_UPDATED_MAINTENANCE_EXCLUSION_ENABLED}" ]]; then
     mv_expect_jq update "cloud maintenancePolicy.exclusionUntilEndOfSupport.enabled updated" "${MV_RUN_DIR}/cloud/update-nodepool.json" '(.maintenancePolicy.exclusionUntilEndOfSupport.enabled // false | tostring)' "${WANT_UPDATED_MAINTENANCE_EXCLUSION_ENABLED}"
+  fi
+  if [[ -n "${WANT_UPDATED_KUBELET_READONLY_PORT}" ]]; then
+    mv_expect_jq update "cloud nodeConfig.kubeletConfig.insecureKubeletReadonlyPortEnabled updated" "${MV_RUN_DIR}/cloud/update-nodepool.json" '(.config.kubeletConfig.insecureKubeletReadonlyPortEnabled // false | tostring)' "${WANT_UPDATED_KUBELET_READONLY_PORT}"
   fi
 
   # Verify updated taint if present
