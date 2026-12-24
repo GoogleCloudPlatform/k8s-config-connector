@@ -1,0 +1,41 @@
+apiVersion: binaryauthorization.cnrm.cloud.google.com/v1beta1
+kind: BinaryAuthorizationAttestor
+metadata:
+  annotations:
+    cnrm.cloud.google.com/management-conflict-prevention-policy: none
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 2
+  labels:
+    cnrm-test: "true"
+  name: binaryauthorizationattestor-${uniqueId}
+  namespace: ${uniqueId}
+spec:
+  description: An updated binary authorization attestor.
+  projectRef:
+    external: ${projectId}
+  userOwnedDrydockNote:
+    noteRef:
+      name: containeranalysisnote-${uniqueId}
+    publicKeys:
+    - comment: A sample key
+      pkixPublicKey:
+        publicKeyPem: |
+          -----BEGIN PUBLIC KEY-----
+          MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE8qErzp1izKNonCWqj5KSqdz6g2Tf
+          ZWvtX3I6huRWGD0pIMieOOUdFD/hbMH6xYx0ml2vVkUqFJzeSmQt8pbtnw==
+          -----END PUBLIC KEY-----
+        signatureAlgorithm: ECDSA_P256_SHA256
+status:
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  externalRef: projects/${projectId}/attestors/binaryauthorizationattestor-${uniqueId}
+  observedGeneration: 2
+  updateTime: "1970-01-01T00:00:00Z"
+  userOwnedDrydockNote:
+    delegationServiceAccountEmail: service-${projectNumber}@gcp-sa-binaryauthorization.iam.gserviceaccount.com

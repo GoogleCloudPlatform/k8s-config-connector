@@ -1,0 +1,66 @@
+88c88
+< GET https://binaryauthorization.googleapis.com/v1/projects/${projectId}/attestors/binaryauthorizationattestor-${uniqueId}?alt=json
+---
+> GET https://binaryauthorization.googleapis.com/v1/projects/${projectId}/attestors/binaryauthorizationattestor-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+111c111
+< POST https://binaryauthorization.googleapis.com/v1/projects/${projectId}/attestors?alt=json&attestorId=binaryauthorizationattestor-${uniqueId}
+---
+> POST https://binaryauthorization.googleapis.com/v1/projects/${projectId}/attestors?%24alt=json%3Benum-encoding%3Dint&attestorId=binaryauthorizationattestor-${uniqueId}
+144c144,145
+< GET https://binaryauthorization.googleapis.com/v1/projects/${projectId}/attestors/binaryauthorizationattestor-${uniqueId}?alt=json
+---
+> # Phase: UPDATE
+> GET https://binaryauthorization.googleapis.com/v1/projects/${projectId}/attestors/binaryauthorizationattestor-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+170,171c171
+< # Phase: UPDATE
+< PUT https://binaryauthorization.googleapis.com/v1/projects/${projectId}/attestors/binaryauthorizationattestor-${uniqueId}?alt=json
+---
+> PUT https://binaryauthorization.googleapis.com/v1/projects/${projectId}/attestors/binaryauthorizationattestor-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+175a176
+>   "name": "projects/${projectId}/attestors/binaryauthorizationattestor-${uniqueId}",
+183c184
+<           "signatureAlgorithm": "ECDSA_P256_SHA256"
+---
+>           "signatureAlgorithm": 9
+214c215
+<           "signatureAlgorithm": "ECDSA_P256_SHA256"
+---
+>           "signatureAlgorithm": 9
+223c224,225
+< GET https://binaryauthorization.googleapis.com/v1/projects/${projectId}/attestors/binaryauthorizationattestor-${uniqueId}?alt=json
+---
+> # Phase: DELETE
+> GET https://binaryauthorization.googleapis.com/v1/projects/${projectId}/attestors/binaryauthorizationattestor-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+250c252
+<           "signatureAlgorithm": "ECDSA_P256_SHA256"
+---
+>           "signatureAlgorithm": 9
+259,260c261
+< # Phase: DELETE
+< DELETE https://binaryauthorization.googleapis.com/v1/projects/${projectId}/attestors/binaryauthorizationattestor-${uniqueId}?alt=json
+---
+> DELETE https://binaryauthorization.googleapis.com/v1/projects/${projectId}/attestors/binaryauthorizationattestor-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+274,296d274
+< 
+< ---
+< 
+< GET https://binaryauthorization.googleapis.com/v1/projects/${projectId}/attestors/binaryauthorizationattestor-${uniqueId}?alt=json
+< Content-Type: application/json
+< 
+< 404 Not Found
+< Content-Type: application/json; charset=UTF-8
+< Server: ESF
+< Vary: Origin
+< Vary: X-Origin
+< Vary: Referer
+< X-Content-Type-Options: nosniff
+< X-Frame-Options: SAMEORIGIN
+< X-Xss-Protection: 0
+< 
+< {
+<   "error": {
+<     "code": 404,
+<     "message": "Resource projects/${projectId}/attestors/binaryauthorizationattestor-${uniqueId} does not exist.",
+<     "status": "NOT_FOUND"
+<   }
+< }
