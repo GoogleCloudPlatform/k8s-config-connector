@@ -775,10 +775,6 @@ func compareJSON(t *testing.T, context, realJSON, mockJSON string) {
 		stripActiveZones(mockObj)
 	}
 
-	if realObj != nil && mockObj != nil && !hasInstanceLifecyclePolicy(realObj) {
-		stripInstanceLifecyclePolicy(mockObj)
-	}
-
 	if diff := cmp.Diff(realObj, mockObj); diff != "" {
 		t.Errorf("%s: payload mismatch (-real +mock):\n%s", context, diff)
 	}
@@ -819,41 +815,6 @@ func stripActiveZones(obj interface{}) {
 	case []interface{}:
 		for _, item := range v {
 			stripActiveZones(item)
-		}
-	}
-}
-
-func hasInstanceLifecyclePolicy(obj interface{}) bool {
-	switch v := obj.(type) {
-	case map[string]interface{}:
-		if _, ok := v["instanceLifecyclePolicy"]; ok {
-			return true
-		}
-		for _, val := range v {
-			if hasInstanceLifecyclePolicy(val) {
-				return true
-			}
-		}
-	case []interface{}:
-		for _, item := range v {
-			if hasInstanceLifecyclePolicy(item) {
-				return true
-			}
-		}
-	}
-	return false
-}
-
-func stripInstanceLifecyclePolicy(obj interface{}) {
-	switch v := obj.(type) {
-	case map[string]interface{}:
-		delete(v, "instanceLifecyclePolicy")
-		for _, val := range v {
-			stripInstanceLifecyclePolicy(val)
-		}
-	case []interface{}:
-		for _, item := range v {
-			stripInstanceLifecyclePolicy(item)
 		}
 	}
 }
