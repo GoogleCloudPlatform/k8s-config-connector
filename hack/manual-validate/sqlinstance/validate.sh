@@ -64,8 +64,18 @@ cleanup() {
   if [[ -n "${KUBECONFIG:-}" && -f "${KUBECONFIG}" ]] && kill -0 "${MV_MANAGER_PID:-0}" 2>/dev/null; then
     mv_kubectl get sqlinstance "${INST_K8S}" >/dev/null 2>&1 && mv_delete cleanup SQLInstance "${INST_K8S}" 600
     if [[ -n "${DEPS}" ]]; then
-      # Delete dependencies if present
-      mv_delete cleanup -f "${DEPS}" 600 || true
+      while IFS=$'\t' read -r dep_kind dep_name; do
+        if [[ -n "${dep_kind}" && -n "${dep_name}" ]]; then
+          mv_kubectl get "${dep_kind}" "${dep_name}" >/dev/null 2>&1 && mv_delete cleanup "${dep_kind}" "${dep_name}" 300 || true
+        fi
+      done < <(python3 -c "
+import sys, yaml
+with open('${DEPS}') as f:
+    docs = list(yaml.safe_load_all(f))
+for doc in reversed(docs):
+    if doc and 'kind' in doc and 'metadata' in doc and 'name' in doc['metadata']:
+        print(f\"{doc['kind']}\t{doc['metadata']['name']}\")
+")
     fi
   fi
 
@@ -85,6 +95,41 @@ cleanup() {
     mv_record cleanup "no leaked GCP resources (instance never created)" PASS "" "REST_URL unset"
   fi
 
+  if [[ -n "${DEPS}" ]]; then
+    while IFS=$'\t' read -r dep_kind dep_name dep_url; do
+      if [[ -n "${dep_url}" ]]; then
+        local dep_code
+        dep_code="$(mv_rest cleanup "leakcheck-${dep_name}" GET "${dep_url}")"
+        if [[ "${dep_code}" == "404" ]]; then
+          mv_record cleanup "no leaked GCP resources (${dep_name} gone)" PASS "cloud/cleanup-leakcheck-${dep_name}.json" "HTTP 404"
+        elif [[ "${dep_code}" != "200" ]]; then
+          mv_record cleanup "no leaked GCP resources (${dep_name} gone)" FAIL "cloud/cleanup-leakcheck-${dep_name}.json" "could not verify (HTTP ${dep_code})"
+        else
+          mv_record cleanup "no leaked GCP resources (${dep_name} gone)" FAIL "cloud/cleanup-leakcheck-${dep_name}.json" "HTTP 200 (still exists)"
+        fi
+      fi
+    done < <(python3 -c "
+import sys, yaml
+with open('${DEPS}') as f:
+    docs = list(yaml.safe_load_all(f))
+for doc in reversed(docs):
+    if not doc or 'kind' not in doc or 'metadata' not in doc:
+        continue
+    kind = doc['kind']
+    name = doc['metadata']['name']
+    url = ''
+    if kind == 'ComputeNetworkAttachment':
+        region = doc.get('spec', {}).get('location', 'europe-north2')
+        url = f'https://compute.googleapis.com/compute/v1/projects/${GCP_PROJECT_ID}/regions/{region}/networkAttachments/{name}'
+    elif kind == 'ComputeSubnetwork':
+        region = doc.get('spec', {}).get('region', 'europe-north2')
+        url = f'https://compute.googleapis.com/compute/v1/projects/${GCP_PROJECT_ID}/regions/{region}/subnetworks/{name}'
+    elif kind == 'ComputeNetwork':
+        url = f'https://compute.googleapis.com/compute/v1/projects/${GCP_PROJECT_ID}/global/networks/{name}'
+    print(f'{kind}\t{name}\t{url}')
+")
+  fi
+
   if [[ "${KEEP_ENV:-0}" == "1" ]]; then
     mv_log "KEEP_ENV=1: envtest + manager left running. export KUBECONFIG=${KUBECONFIG}; pids:${MV_PIDS}"
   else
@@ -96,12 +141,39 @@ cleanup() {
 trap cleanup EXIT
 
 # Enable required APIs
-mv_enable_apis setup sqladmin.googleapis.com logging.googleapis.com
+mv_enable_apis setup sqladmin.googleapis.com compute.googleapis.com logging.googleapis.com
 mv_up
 
 # --- Phase: dependencies ---
 if [[ -n "${DEPS}" ]]; then
   mv_apply deps "${DEPS}"
+  while IFS=$'\t' read -r dep_kind dep_name dep_url; do
+    if [[ -n "${dep_kind}" && -n "${dep_name}" ]]; then
+      mv_wait_ready deps "${dep_kind}" "${dep_name}" 300
+      if [[ -n "${dep_url}" ]]; then
+        mv_wait_http deps "${dep_name}" "${dep_url}" 200 300
+      fi
+    fi
+  done < <(python3 -c "
+import sys, yaml
+with open('${DEPS}') as f:
+    docs = list(yaml.safe_load_all(f))
+for doc in docs:
+    if not doc or 'kind' not in doc or 'metadata' not in doc:
+        continue
+    kind = doc['kind']
+    name = doc['metadata']['name']
+    url = ''
+    if kind == 'ComputeNetworkAttachment':
+        region = doc.get('spec', {}).get('location', 'europe-north2')
+        url = f'https://compute.googleapis.com/compute/v1/projects/${GCP_PROJECT_ID}/regions/{region}/networkAttachments/{name}'
+    elif kind == 'ComputeSubnetwork':
+        region = doc.get('spec', {}).get('region', 'europe-north2')
+        url = f'https://compute.googleapis.com/compute/v1/projects/${GCP_PROJECT_ID}/regions/{region}/subnetworks/{name}'
+    elif kind == 'ComputeNetwork':
+        url = f'https://compute.googleapis.com/compute/v1/projects/${GCP_PROJECT_ID}/global/networks/{name}'
+    print(f'{kind}\t{name}\t{url}')
+")
 else
   mv_record deps "dependencies" INFO "" "none required"
 fi
@@ -244,6 +316,35 @@ if [[ "${HAS_AUTH_NETS}" == "true" ]]; then
   done
 fi
 
+HAS_PSC_CONFIG="$(jq -r 'if .spec.settings.ipConfiguration.pscConfig then "true" else "false" end' "${SNAP}")"
+if [[ "${HAS_PSC_CONFIG}" == "true" ]]; then
+  WANT_PSC_ENABLED="$(jq -r 'if .spec.settings.ipConfiguration.pscConfig[0].pscEnabled != null then (.spec.settings.ipConfiguration.pscConfig[0].pscEnabled | tostring) else empty end' "${SNAP}")"
+  if [[ -n "${WANT_PSC_ENABLED}" ]]; then
+    mv_expect_jq create "settings.ipConfiguration.pscConfig.pscEnabled matches" "${CREATE_RESP}" \
+      '(.settings.ipConfiguration.pscConfig.pscEnabled // empty | tostring)' "${WANT_PSC_ENABLED}"
+  fi
+
+  WANT_ALLOWED_PROJECTS="$(jq -c '.spec.settings.ipConfiguration.pscConfig[0].allowedConsumerProjects // empty' "${SNAP}")"
+  if [[ -n "${WANT_ALLOWED_PROJECTS}" ]]; then
+    mv_expect_jq create "settings.ipConfiguration.pscConfig.allowedConsumerProjects matches" "${CREATE_RESP}" \
+      '(.settings.ipConfiguration.pscConfig.allowedConsumerProjects // [] | sort | tostring)' "$(jq -c 'sort' <<<"${WANT_ALLOWED_PROJECTS}")"
+  fi
+
+  WANT_NA_NAME="$(jq -r '.spec.settings.ipConfiguration.pscConfig[0].networkAttachmentRef.name // empty' "${SNAP}")"
+  WANT_NA_EXT="$(jq -r '.spec.settings.ipConfiguration.pscConfig[0].networkAttachmentRef.external // empty' "${SNAP}")"
+  if [[ -n "${WANT_NA_NAME}" ]]; then
+    mv_expect_jq create "settings.ipConfiguration.pscConfig.networkAttachmentUri name matches" "${CREATE_RESP}" \
+      '(.settings.ipConfiguration.pscConfig.networkAttachmentUri // "" | split("/") | last)' "${WANT_NA_NAME}"
+    WANT_NA_URI="projects/${GCP_PROJECT_ID}/regions/${WANT_REGION}/networkAttachments/${WANT_NA_NAME}"
+    mv_expect_jq create "settings.ipConfiguration.pscConfig.networkAttachmentUri matches" "${CREATE_RESP}" \
+      '(.settings.ipConfiguration.pscConfig.networkAttachmentUri // "")' "${WANT_NA_URI}"
+  elif [[ -n "${WANT_NA_EXT}" ]]; then
+    EXP_NA_NAME="${WANT_NA_EXT##*/}"
+    mv_expect_jq create "settings.ipConfiguration.pscConfig.networkAttachmentUri name matches" "${CREATE_RESP}" \
+      '(.settings.ipConfiguration.pscConfig.networkAttachmentUri // "" | split("/") | last)' "${EXP_NA_NAME}"
+  fi
+fi
+
 mv_cli create gcloud-describe-instance -- gcloud sql instances describe "${INST_K8S}" --project="${GCP_PROJECT_ID}" --format=json || true
 
 if [[ "${FUNCTIONAL}" == "1" ]]; then
@@ -354,6 +455,37 @@ if [[ -n "${UPDATE}" ]]; then
       '[.settings.connectionPoolConfig.flags[]? | {name: .name, value: (.value | tostring)}] | sort_by(.name) | tostring' "${UPD_CONN_POOL_FLAGS}"
   fi
 
+  HAS_PSC_CONFIG_UPD="$(jq -r 'if .spec.settings.ipConfiguration.pscConfig then "true" else "false" end' "${SNAP_UPD}")"
+  if [[ "${HAS_PSC_CONFIG_UPD}" == "true" ]]; then
+    UPD_PSC_ENABLED="$(jq -r 'if .spec.settings.ipConfiguration.pscConfig[0].pscEnabled != null then (.spec.settings.ipConfiguration.pscConfig[0].pscEnabled | tostring) else empty end' "${SNAP_UPD}")"
+    if [[ -n "${UPD_PSC_ENABLED}" ]]; then
+      mv_expect_jq update "settings.ipConfiguration.pscConfig.pscEnabled matches" "${UPDATE_RESP}" \
+        '(.settings.ipConfiguration.pscConfig.pscEnabled // empty | tostring)' "${UPD_PSC_ENABLED}"
+    fi
+
+    UPD_ALLOWED_PROJECTS="$(jq -c '.spec.settings.ipConfiguration.pscConfig[0].allowedConsumerProjects // empty' "${SNAP_UPD}")"
+    if [[ -n "${UPD_ALLOWED_PROJECTS}" ]]; then
+      mv_expect_jq update "settings.ipConfiguration.pscConfig.allowedConsumerProjects matches" "${UPDATE_RESP}" \
+        '(.settings.ipConfiguration.pscConfig.allowedConsumerProjects // [] | sort | tostring)' "$(jq -c 'sort' <<<"${UPD_ALLOWED_PROJECTS}")"
+    fi
+
+    UPD_NA_NAME="$(jq -r '.spec.settings.ipConfiguration.pscConfig[0].networkAttachmentRef.name // empty' "${SNAP_UPD}")"
+    UPD_NA_EXT="$(jq -r '.spec.settings.ipConfiguration.pscConfig[0].networkAttachmentRef.external // empty' "${SNAP_UPD}")"
+    UPD_REGION="$(jq -r '.spec.region // empty' "${SNAP_UPD}")"
+    UPD_REGION="${UPD_REGION:-${WANT_REGION}}"
+    if [[ -n "${UPD_NA_NAME}" ]]; then
+      mv_expect_jq update "settings.ipConfiguration.pscConfig.networkAttachmentUri name matches" "${UPDATE_RESP}" \
+        '(.settings.ipConfiguration.pscConfig.networkAttachmentUri // "" | split("/") | last)' "${UPD_NA_NAME}"
+      UPD_NA_URI="projects/${GCP_PROJECT_ID}/regions/${UPD_REGION}/networkAttachments/${UPD_NA_NAME}"
+      mv_expect_jq update "settings.ipConfiguration.pscConfig.networkAttachmentUri matches" "${UPDATE_RESP}" \
+        '(.settings.ipConfiguration.pscConfig.networkAttachmentUri // "")' "${UPD_NA_URI}"
+    elif [[ -n "${UPD_NA_EXT}" ]]; then
+      EXP_UPD_NA_NAME="${UPD_NA_EXT##*/}"
+      mv_expect_jq update "settings.ipConfiguration.pscConfig.networkAttachmentUri name matches" "${UPDATE_RESP}" \
+        '(.settings.ipConfiguration.pscConfig.networkAttachmentUri // "" | split("/") | last)' "${EXP_UPD_NA_NAME}"
+    fi
+  fi
+
   mv_cli update gcloud-describe-instance -- gcloud sql instances describe "${INST_K8S}" --project="${GCP_PROJECT_ID}" --format=json || true
 
   if [[ "${FUNCTIONAL}" == "1" ]]; then
@@ -368,8 +500,50 @@ mv_wait_ready steady SQLInstance "${INST_K8S}" 30
 # --- Phase: delete ---
 mv_delete delete SQLInstance "${INST_K8S}" 900
 mv_wait_http delete instance-gone "${REST_URL}" 404
-if [[ -n "${UPDATE}" ]]; then
-  mv_expect_audit delete audit-instance "${INST_K8S}" "update,delete"
+
+HAS_PSC_NA="$(jq -r 'if .spec.settings.ipConfiguration.pscConfig[0].networkAttachmentRef then "true" else "false" end' "${SNAP}")"
+if [[ "${HAS_PSC_NA}" == "true" ]]; then
+  if [[ -n "${UPDATE}" ]]; then
+    mv_expect_audit delete audit-instance "${INST_K8S}" "update,update,delete"
+  else
+    mv_expect_audit delete audit-instance "${INST_K8S}" "update,delete"
+  fi
 else
-  mv_expect_audit delete audit-instance "${INST_K8S}" "delete"
+  if [[ -n "${UPDATE}" ]]; then
+    mv_expect_audit delete audit-instance "${INST_K8S}" "update,delete"
+  else
+    mv_expect_audit delete audit-instance "${INST_K8S}" "delete"
+  fi
 fi
+
+# --- Phase: teardown ---
+if [[ -n "${DEPS}" ]]; then
+  while IFS=$'\t' read -r dep_kind dep_name dep_url; do
+    if [[ -n "${dep_kind}" && -n "${dep_name}" ]]; then
+      mv_delete teardown "${dep_kind}" "${dep_name}" 300
+      if [[ -n "${dep_url}" ]]; then
+        mv_wait_http teardown "${dep_name}-gone" "${dep_url}" 404 180
+      fi
+    fi
+  done < <(python3 -c "
+import sys, yaml
+with open('${DEPS}') as f:
+    docs = list(yaml.safe_load_all(f))
+for doc in reversed(docs):
+    if not doc or 'kind' not in doc or 'metadata' not in doc:
+        continue
+    kind = doc['kind']
+    name = doc['metadata']['name']
+    url = ''
+    if kind == 'ComputeNetworkAttachment':
+        region = doc.get('spec', {}).get('location', 'europe-north2')
+        url = f'https://compute.googleapis.com/compute/v1/projects/${GCP_PROJECT_ID}/regions/{region}/networkAttachments/{name}'
+    elif kind == 'ComputeSubnetwork':
+        region = doc.get('spec', {}).get('region', 'europe-north2')
+        url = f'https://compute.googleapis.com/compute/v1/projects/${GCP_PROJECT_ID}/regions/{region}/subnetworks/{name}'
+    elif kind == 'ComputeNetwork':
+        url = f'https://compute.googleapis.com/compute/v1/projects/${GCP_PROJECT_ID}/global/networks/{name}'
+    print(f'{kind}\t{name}\t{url}')
+")
+fi
+
