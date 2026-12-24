@@ -39,6 +39,7 @@ func managedKafkaClusterFuzzer() fuzztesting.KRMFuzzer {
 	f.SpecFields.Insert(".labels")
 	f.SpecFields.Insert(".capacity_config")
 	f.SpecFields.Insert(".rebalance_config")
+	f.SpecFields.Insert(".tls_config")
 
 	f.StatusFields.Insert(".create_time")
 	f.StatusFields.Insert(".update_time")
@@ -46,8 +47,6 @@ func managedKafkaClusterFuzzer() fuzztesting.KRMFuzzer {
 
 	f.UnimplementedFields.Insert(".satisfies_pzi") // NOTYET
 	f.UnimplementedFields.Insert(".satisfies_pzs") // NOTYET
-
-	f.Unimplemented_NotYetTriaged(".tls_config")
 
 	return f
 }

@@ -37,6 +37,12 @@ func init() {
 		SkipDriftDetection: true,
 	}
 
+	resourceContextMap["firestoredatabase-cmek"] = ResourceContext{
+		ResourceKind:       "FirestoreDatabase",
+		PostModifyDelay:    60 * time.Second,
+		SkipDriftDetection: true,
+	}
+
 	resourceContextMap["firestoreindex"] = ResourceContext{
 		ResourceKind: "FirestoreIndex",
 		SkipUpdate:   true,

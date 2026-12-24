@@ -430,12 +430,26 @@ type DiskEncryptionStatus struct {
 	Kind *string `json:"kind,omitempty"`
 }
 
+// +kcc:proto=google.cloud.sql.v1beta4.FinalBackupConfig
+type FinalBackupConfig struct {
+	// Whether the final backup is enabled for the instance.
+	// +kcc:proto:field=google.cloud.sql.v1beta4.FinalBackupConfig.enabled
+	Enabled *bool `json:"enabled,omitempty"`
+
+	// The number of days to retain the final backup after the instance deletion.
+	// +kcc:proto:field=google.cloud.sql.v1beta4.FinalBackupConfig.retention_days
+	RetentionDays *Int32Value `json:"retentionDays,omitempty"`
+}
+
 // +kcc:proto=google.cloud.sql.v1beta4.GeminiInstanceConfig
 type GeminiInstanceConfig struct {
 }
 
 // +kcc:proto=google.cloud.sql.v1beta4.InsightsConfig
 type InsightsConfig struct {
+	// +kcc:proto:field=google.cloud.sql.v1beta4.InsightsConfig.enhanced_query_insights_enabled
+	EnhancedQueryInsightsEnabled *bool `json:"enhancedQueryInsightsEnabled,omitempty"`
+
 	// Whether Query Insights feature is enabled.
 	// +kcc:proto:field=google.cloud.sql.v1beta4.InsightsConfig.query_insights_enabled
 	QueryInsightsEnabled *bool `json:"queryInsightsEnabled,omitempty"`
@@ -810,6 +824,12 @@ type ReplicationCluster struct {
 
 // +kcc:proto=google.cloud.sql.v1beta4.Settings
 type Settings struct {
+	// +kcc:proto:field=google.cloud.sql.v1beta4.Settings.final_backup_config
+	FinalBackupConfig *FinalBackupConfig `json:"finalBackupConfig,omitempty"`
+
+	// +kcc:proto:field=google.cloud.sql.v1beta4.Settings.retain_backups_on_delete
+	RetainBackupsOnDelete *bool `json:"retainBackupsOnDelete,omitempty"`
+
 	// The version of instance settings. This is a required field for update
 	//  method to make sure concurrent updates are handled properly. During update,
 	//  use the most recent settingsVersion value for this instance and do not try

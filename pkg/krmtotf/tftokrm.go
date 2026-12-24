@@ -30,6 +30,7 @@ import (
 
 	tfschema "github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
+	"k8s.io/apimachinery/pkg/runtime/schema"
 	"k8s.io/klog/v2"
 	"sigs.k8s.io/structured-merge-diff/v4/fieldpath"
 )
@@ -83,7 +84,7 @@ func GetSpecAndStatusFromState(resource *Resource, state *terraform.InstanceStat
 		}
 		target := &spec
 		if !fieldSchema.Required && !fieldSchema.Optional {
-			if stateintospec.OutputOnlyFieldsAreUnderObservedState(resource.GroupVersionKind()) {
+			if isOutputOnlyFieldUnderObservedState(resource.GroupVersionKind(), field) {
 				observedState, ok := status[k8s.ObservedStateFieldName]
 				if !ok {
 					// Always add the 'observedState' subfield if the resource
@@ -799,10 +800,14 @@ func convertTFSetToKCCSet(stateVal, prevSpecVal interface{}, schema *tfschema.Sc
 		retObjList = append(retObjList,
 			convertTFElemToKCCElem(schema.Elem, stateElem, prevElem, rc, prefix, ignoreOutputOnlySpecFields))
 	}
-	// append any new elements in the list to the end
-	for _, newElem := range stateHashMap {
-		retObjList = append(retObjList,
-			convertTFElemToKCCElem(schema.Elem, newElem, nil, rc, prefix, ignoreOutputOnlySpecFields))
+	// append any new elements in the list to the end in deterministic order
+	for _, elem := range list {
+		hash := hashFunc(asHashable(elem, schema.Elem))
+		if newElem, ok := stateHashMap[hash]; ok {
+			retObjList = append(retObjList,
+				convertTFElemToKCCElem(schema.Elem, newElem, nil, rc, prefix, ignoreOutputOnlySpecFields))
+			delete(stateHashMap, hash)
+		}
 	}
 	if len(retObjList) == 0 {
 		return nil
@@ -953,6 +958,19 @@ func isIgnoredField(field string, rc *corekccv1alpha1.ResourceConfig) bool {
 		if field == f {
 			return true
 		}
+	}
+	return false
+}
+
+func isOutputOnlyFieldUnderObservedState(gvk schema.GroupVersionKind, tfFieldName string) bool {
+	if stateintospec.OutputOnlyFieldsAreUnderObservedState(gvk) {
+		return true
+	}
+	// ContainerNodePool is a dual-controller resource whose CRD defines status and statusMessage
+	// under status.observedState, while legacy computed fields (instanceGroupUrls, managedInstanceGroupUrls,
+	// operation) remain directly under status.
+	if gvk.Kind == "ContainerNodePool" && (tfFieldName == "status" || tfFieldName == "status_message") {
+		return true
 	}
 	return false
 }

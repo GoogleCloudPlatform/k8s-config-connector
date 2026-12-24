@@ -1,0 +1,46 @@
+GET https://dialogflow.googleapis.com/v2/projects/${projectId}/agent?alt=json
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "apiVersion": "API_VERSION_V2",
+  "defaultLanguageCode": "en",
+  "displayName": "example_agent",
+  "parent": "projects/${projectId}",
+  "tier": "TIER_STANDARD",
+  "timeZone": "America/New_York"
+}
+
+---
+
+GET https://dialogflow.googleapis.com/v2/projects/${projectId}/agent/entityTypes/${entityTypeID}?alt=json
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "displayName": "et-updated-${uniqueId}",
+  "enableFuzzyExtraction": true,
+  "entities": [
+    {
+      "synonyms": [
+        "synonym1",
+        "synonym2",
+        "synonym2updated"
+      ],
+      "value": "value1"
+    },
+    {
+      "synonyms": [
+        "synonym3",
+        "synonym4"
+      ],
+      "value": "value2"
+    }
+  ],
+  "kind": "KIND_MAP",
+  "name": "projects/${projectId}/agent/entityTypes/${entityTypeID}"
+}

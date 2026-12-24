@@ -56,16 +56,28 @@ title: "FirestoreDatabase"
 ### Spec
 #### Schema
 ```yaml
+appEngineIntegrationMode: string
+cmekConfig:
+  kmsKeyRef:
+    external: string
+    name: string
+    namespace: string
 concurrencyMode: string
+databaseEdition: string
 deleteProtectionState: string
+firestoreDataAccessMode: string
 locationID: string
+mongodbCompatibleDataAccessMode: string
 pointInTimeRecoveryEnablement: string
 projectRef:
   external: string
   kind: string
   name: string
   namespace: string
+realtimeUpdatesMode: string
 resourceID: string
+tags:
+  string: string
 type: string
 ```
 
@@ -78,12 +90,91 @@ type: string
 <tbody>
     <tr>
         <td>
+            <p><code>appEngineIntegrationMode</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>The App Engine integration mode to use for this database.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>cmekConfig</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>Optional. Immutable. Presence indicates CMEK is enabled for this database.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>cmekConfig.kmsKeyRef</code></p>
+            <p><i>Required*</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>Required. Only keys in the same location as this database are allowed to
+ be used for encryption.
+
+ For Firestore's nam5 multi-region, this corresponds to Cloud KMS
+ multi-region us. For Firestore's eur3 multi-region, this corresponds to
+ Cloud KMS multi-region europe. See
+ https://cloud.google.com/kms/docs/locations.
+
+ The expected format is
+ `projects/{project_id}/locations/{kms_location}/keyRings/{key_ring}/cryptoKeys/{crypto_key}`.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>cmekConfig.kmsKeyRef.external</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>A reference to an externally managed KMSCryptoKey resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/keyRings/{{keyring}}/cryptoKeys/{{cryptokey}}".</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>cmekConfig.kmsKeyRef.name</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>The name of a KMSCryptoKey resource.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>cmekConfig.kmsKeyRef.namespace</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>The namespace of a KMSCryptoKey resource.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
             <p><code>concurrencyMode</code></p>
             <p><i>Optional</i></p>
         </td>
         <td>
             <p><code class="apitype">string</code></p>
             <p>The concurrency control mode to use for this database. See https://cloud.google.com/firestore/docs/reference/rest/v1/projects.databases#concurrencymode for more info.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>databaseEdition</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Immutable. The edition of the database.</p>
         </td>
     </tr>
     <tr>
@@ -98,12 +189,32 @@ type: string
     </tr>
     <tr>
         <td>
+            <p><code>firestoreDataAccessMode</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>The Firestore data access mode to use for this database.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
             <p><code>locationID</code></p>
             <p><i>Optional</i></p>
         </td>
         <td>
             <p><code class="apitype">string</code></p>
             <p>The location of the database. Available locations are listed at https://cloud.google.com/firestore/docs/locations.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>mongodbCompatibleDataAccessMode</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>The MongoDB compatible data access mode to use for this database.</p>
         </td>
     </tr>
     <tr>
@@ -168,12 +279,32 @@ type: string
     </tr>
     <tr>
         <td>
+            <p><code>realtimeUpdatesMode</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Immutable. The mode to use for realtime updates.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
             <p><code>resourceID</code></p>
             <p><i>Optional</i></p>
         </td>
         <td>
             <p><code class="apitype">string</code></p>
             <p>The FirestoreDatabase name. If not given, the metadata.name will be used.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>tags</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">map (key: string, value: string)</code></p>
+            <p>Input only. Immutable. Tag keys/values directly bound to this resource. Each key must be in the format `tagKeys/{tag_key_id}`, and each value in the format `tagValues/{tag_value_id}`.</p>
         </td>
     </tr>
     <tr>
@@ -203,6 +334,9 @@ conditions:
 externalRef: string
 observedGeneration: integer
 observedState:
+  cmekConfig:
+    activeKeyVersion:
+    - string
   createTime: string
   earliestVersionTime: string
   etag: string
@@ -287,6 +421,33 @@ observedState:
         <td>
             <p><code class="apitype">object</code></p>
             <p>ObservedState is the state of the resource as most recently observed in GCP.</p>
+        </td>
+    </tr>
+    <tr>
+        <td><code>observedState.cmekConfig</code></td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>The CMEK (Customer Managed Encryption Key) configuration for a Firestore database. If not present, the database is secured by the default Google encryption key.</p>
+        </td>
+    </tr>
+    <tr>
+        <td><code>observedState.cmekConfig.activeKeyVersion</code></td>
+        <td>
+            <p><code class="apitype">list (string)</code></p>
+            <p>Output only. Currently in-use [KMS key
+ versions](https://cloud.google.com/kms/docs/resource-hierarchy#key_versions).
+ During [key rotation](https://cloud.google.com/kms/docs/key-rotation),
+ there can be multiple in-use key versions.
+
+ The expected format is
+ `projects/{project_id}/locations/{kms_location}/keyRings/{key_ring}/cryptoKeys/{crypto_key}/cryptoKeyVersions/{key_version}`.</p>
+        </td>
+    </tr>
+    <tr>
+        <td><code>observedState.cmekConfig.activeKeyVersion[]</code></td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p></p>
         </td>
     </tr>
     <tr>

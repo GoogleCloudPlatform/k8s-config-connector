@@ -22,12 +22,14 @@ import (
 	"testing"
 
 	pb "cloud.google.com/go/filestore/apiv1/filestorepb"
-	videostitcherpb "cloud.google.com/go/video/stitcher/apiv1/stitcherpb"
+	secretmanagerpb "cloud.google.com/go/secretmanager/apiv1/secretmanagerpb"
 	refs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 	"github.com/google/go-cmp/cmp"
 	"google.golang.org/protobuf/types/descriptorpb"
+	"google.golang.org/protobuf/types/known/durationpb"
 	"google.golang.org/protobuf/types/known/structpb"
+	"google.golang.org/protobuf/types/known/timestamppb"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
@@ -160,37 +162,35 @@ func TestCompareGreenfieldSpec_FieldBehaviors_OutputOnlyAndImmutable(t *testing.
 }
 
 func TestCompareGreenfieldSpec_SkipsNestedInputOnlyFields(t *testing.T) {
-	// GCP Get response omits private_key because it is marked [(google.api.field_behavior) = INPUT_ONLY]
+	// GCP Get response omits rotation_period because it is marked [(google.api.field_behavior) = INPUT_ONLY]
 	mergedDesired, diff, fieldMask, err := CompareGreenfieldSpec(
 		t.Context(),
-		&cdnKeyTestSpec{
-			Hostname: stringPtr("cdn.example.com"),
-			GoogleCdnKey: &googleCdnKeyTestSpec{
-				KeyName:    stringPtr("my-key"),
-				PrivateKey: stringPtr("top-secret-key"),
+		&secretTestSpec{
+			Labels: map[string]string{"env": "test"},
+			Rotation: &rotationTestSpec{
+				NextRotationTime: stringPtr("2026-01-01T00:00:00Z"),
+				RotationPeriod:   stringPtr("86400s"),
 			},
 		},
-		&videostitcherpb.CdnKey{
-			Hostname: "cdn.example.com",
-			CdnKeyConfig: &videostitcherpb.CdnKey_GoogleCdnKey{
-				GoogleCdnKey: &videostitcherpb.GoogleCdnKey{
-					KeyName: "my-key",
-					// PrivateKey is empty in GCP Get response
-				},
+		&secretmanagerpb.Secret{
+			Labels: map[string]string{"env": "test"},
+			Rotation: &secretmanagerpb.Rotation{
+				NextRotationTime: &timestamppb.Timestamp{Seconds: 1767225600},
+				// RotationPeriod is empty in GCP Get response
 			},
 		},
-		cdnKeyTestSpecFromProto,
-		cdnKeyTestSpecToProto,
+		secretTestSpecFromProto,
+		secretTestSpecToProto,
 		nil,
 	)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 	if diff.HasDiff() || len(fieldMask.GetPaths()) != 0 {
-		t.Errorf("expected no diff when only nested INPUT_ONLY field private_key differs, got paths %v", fieldMask.GetPaths())
+		t.Errorf("expected no diff when only nested INPUT_ONLY field rotation_period differs, got paths %v", fieldMask.GetPaths())
 	}
-	if got := string(mergedDesired.GetGoogleCdnKey().GetPrivateKey()); got != "top-secret-key" {
-		t.Errorf("mergedDesired.GoogleCdnKey.PrivateKey = %q, want %q", got, "top-secret-key")
+	if got := mergedDesired.GetRotation().GetRotationPeriod().GetSeconds(); got != 86400 {
+		t.Errorf("mergedDesired.Rotation.RotationPeriod = %v, want 86400", got)
 	}
 }
 
@@ -263,21 +263,17 @@ func TestDiffForTopLevelFieldsGreenfield_DirectCallAndNilSide(t *testing.T) {
 	ctx := t.Context()
 
 	t.Run("direct call skips nested INPUT_ONLY without mutating caller message", func(t *testing.T) {
-		desired := &videostitcherpb.CdnKey{
-			Hostname: "cdn.example.com",
-			CdnKeyConfig: &videostitcherpb.CdnKey_GoogleCdnKey{
-				GoogleCdnKey: &videostitcherpb.GoogleCdnKey{
-					KeyName:    "my-key",
-					PrivateKey: []byte("top-secret-key"),
-				},
+		desired := &secretmanagerpb.Secret{
+			Labels: map[string]string{"env": "test"},
+			Rotation: &secretmanagerpb.Rotation{
+				NextRotationTime: &timestamppb.Timestamp{Seconds: 1767225600},
+				RotationPeriod:   &durationpb.Duration{Seconds: 86400},
 			},
 		}
-		actual := &videostitcherpb.CdnKey{
-			Hostname: "cdn.example.com",
-			CdnKeyConfig: &videostitcherpb.CdnKey_GoogleCdnKey{
-				GoogleCdnKey: &videostitcherpb.GoogleCdnKey{
-					KeyName: "my-key",
-				},
+		actual := &secretmanagerpb.Secret{
+			Labels: map[string]string{"env": "test"},
+			Rotation: &secretmanagerpb.Rotation{
+				NextRotationTime: &timestamppb.Timestamp{Seconds: 1767225600},
 			},
 		}
 		diff, mask, err := DiffForTopLevelFieldsGreenfield(ctx, desired.ProtoReflect(), actual.ProtoReflect())
@@ -287,8 +283,8 @@ func TestDiffForTopLevelFieldsGreenfield_DirectCallAndNilSide(t *testing.T) {
 		if diff.HasDiff() || len(mask.GetPaths()) != 0 {
 			t.Errorf("expected no diff on nested INPUT_ONLY field, got %v", mask.GetPaths())
 		}
-		if got := string(desired.GetGoogleCdnKey().GetPrivateKey()); got != "top-secret-key" {
-			t.Errorf("caller desired message was mutated: got PrivateKey=%q", got)
+		if got := desired.GetRotation().GetRotationPeriod().GetSeconds(); got != 86400 {
+			t.Errorf("caller desired message was mutated: got RotationPeriod=%v", got)
 		}
 	})
 
@@ -576,47 +572,51 @@ func filestoreTestSpecToProto(mapCtx *direct.MapContext, in *filestoreTestSpec) 
 	return out
 }
 
-type googleCdnKeyTestSpec struct {
-	KeyName    *string `json:"keyName,omitempty"`
-	PrivateKey *string `json:"privateKey,omitempty"`
+type rotationTestSpec struct {
+	NextRotationTime *string `json:"nextRotationTime,omitempty"`
+	RotationPeriod   *string `json:"rotationPeriod,omitempty"`
 }
 
-type cdnKeyTestSpec struct {
-	Hostname     *string               `json:"hostname,omitempty"`
-	GoogleCdnKey *googleCdnKeyTestSpec `json:"googleCdnKey,omitempty"`
+type secretTestSpec struct {
+	Labels   map[string]string `json:"labels,omitempty"`
+	Rotation *rotationTestSpec `json:"rotation,omitempty"`
 }
 
-func cdnKeyTestSpecFromProto(mapCtx *direct.MapContext, in *videostitcherpb.CdnKey) *cdnKeyTestSpec {
+func secretTestSpecFromProto(mapCtx *direct.MapContext, in *secretmanagerpb.Secret) *secretTestSpec {
 	if in == nil {
 		return nil
 	}
-	out := &cdnKeyTestSpec{
-		Hostname: direct.LazyPtr(in.GetHostname()),
+	out := &secretTestSpec{
+		Labels: in.GetLabels(),
 	}
-	if g := in.GetGoogleCdnKey(); g != nil {
-		out.GoogleCdnKey = &googleCdnKeyTestSpec{
-			KeyName:    direct.LazyPtr(g.GetKeyName()),
-			PrivateKey: direct.LazyPtr(string(g.GetPrivateKey())),
+	if r := in.GetRotation(); r != nil {
+		out.Rotation = &rotationTestSpec{}
+		if t := r.GetNextRotationTime(); t != nil {
+			out.Rotation.NextRotationTime = direct.LazyPtr(t.AsTime().Format("2006-01-02T15:04:05Z"))
+		}
+		if d := r.GetRotationPeriod(); d != nil {
+			out.Rotation.RotationPeriod = direct.LazyPtr(fmt.Sprintf("%ds", d.GetSeconds()))
 		}
 	}
 	return out
 }
 
-func cdnKeyTestSpecToProto(mapCtx *direct.MapContext, in *cdnKeyTestSpec) *videostitcherpb.CdnKey {
+func secretTestSpecToProto(mapCtx *direct.MapContext, in *secretTestSpec) *secretmanagerpb.Secret {
 	if in == nil {
 		return nil
 	}
-	out := &videostitcherpb.CdnKey{
-		Hostname: direct.ValueOf(in.Hostname),
+	out := &secretmanagerpb.Secret{
+		Labels: in.Labels,
 	}
-	if in.GoogleCdnKey != nil {
-		g := &videostitcherpb.GoogleCdnKey{
-			KeyName: direct.ValueOf(in.GoogleCdnKey.KeyName),
+	if in.Rotation != nil {
+		r := &secretmanagerpb.Rotation{}
+		if in.Rotation.NextRotationTime != nil {
+			r.NextRotationTime = &timestamppb.Timestamp{Seconds: 1767225600}
 		}
-		if in.GoogleCdnKey.PrivateKey != nil {
-			g.PrivateKey = []byte(*in.GoogleCdnKey.PrivateKey)
+		if in.Rotation.RotationPeriod != nil {
+			r.RotationPeriod = &durationpb.Duration{Seconds: 86400}
 		}
-		out.CdnKeyConfig = &videostitcherpb.CdnKey_GoogleCdnKey{GoogleCdnKey: g}
+		out.Rotation = r
 	}
 	return out
 }

@@ -103,6 +103,10 @@ func (m *alertPolicyModel) AdapterForObject(ctx context.Context, op *directbase.
 
 	desiredProto.UserLabels = label.NewGCPLabelsFromK8sLabels(u.GetLabels())
 
+	if desiredProto.Documentation != nil && desiredProto.Documentation.Content != "" && desiredProto.Documentation.MimeType == "" {
+		desiredProto.Documentation.MimeType = "text/markdown"
+	}
+
 	return &alertPolicyAdapter{
 		id:                id.(*krm.MonitoringAlertPolicyIdentity),
 		desired:           desiredProto,
@@ -304,6 +308,9 @@ func compareAlertPolicy(ctx context.Context, actual, desired *pb.AlertPolicy) (*
 		if obj.Enabled == nil {
 			obj.Enabled = &wrapperspb.BoolValue{Value: true}
 		}
+		if obj.Documentation != nil && obj.Documentation.Content != "" && obj.Documentation.MimeType == "" {
+			obj.Documentation.MimeType = "text/markdown"
+		}
 	}
 
 	clonedDesired := proto.CloneOf(desired)
@@ -311,6 +318,56 @@ func compareAlertPolicy(ctx context.Context, actual, desired *pb.AlertPolicy) (*
 
 	populateDefaults(clonedDesired)
 	populateDefaults(maskedActual)
+
+	// Condition Name is assigned by GCP if not specified in spec.
+	// Match Name from actual so re-reconciliation doesn't detect a false diff.
+	matchedIndices := make(map[int]bool)
+	for _, desiredCond := range clonedDesired.Conditions {
+		if desiredCond == nil || desiredCond.Name == "" {
+			continue
+		}
+		for j, actualCond := range maskedActual.Conditions {
+			if actualCond != nil && desiredCond.Name == actualCond.Name {
+				matchedIndices[j] = true
+				break
+			}
+		}
+	}
+
+	for i, desiredCond := range clonedDesired.Conditions {
+		if desiredCond == nil || desiredCond.Name != "" {
+			continue
+		}
+		matched := false
+		for j, actualCond := range maskedActual.Conditions {
+			if matchedIndices[j] || actualCond == nil {
+				continue
+			}
+			if desiredCond.DisplayName != "" && desiredCond.DisplayName == actualCond.DisplayName {
+				desiredCond.Name = actualCond.Name
+				matchedIndices[j] = true
+				matched = true
+				break
+			}
+		}
+		if !matched && len(clonedDesired.Conditions) == len(maskedActual.Conditions) {
+			targetIdx := -1
+			if i < len(maskedActual.Conditions) && !matchedIndices[i] {
+				targetIdx = i
+			} else {
+				for j := range maskedActual.Conditions {
+					if !matchedIndices[j] {
+						targetIdx = j
+						break
+					}
+				}
+			}
+			if targetIdx >= 0 && maskedActual.Conditions[targetIdx] != nil {
+				desiredCond.Name = maskedActual.Conditions[targetIdx].Name
+				matchedIndices[targetIdx] = true
+			}
+		}
+	}
 
 	diffs, updateMask, err := common.DiffForTopLevelFields(ctx, clonedDesired.ProtoReflect(), maskedActual.ProtoReflect())
 	if err != nil {

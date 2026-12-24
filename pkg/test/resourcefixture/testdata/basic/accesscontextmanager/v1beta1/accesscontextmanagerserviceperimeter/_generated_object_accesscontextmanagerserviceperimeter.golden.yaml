@@ -29,6 +29,9 @@ spec:
         - group: kcc-eng@google.com
     - egressTo:
         resources:
+        - external: '*'
+    - egressTo:
+        resources:
         - projectRef:
             name: project-${uniqueId}
     ingressPolicies:
@@ -40,6 +43,9 @@ spec:
         sources:
         - accessLevelRef:
             name: acl${uniqueId}
+    - ingressTo:
+        resources:
+        - external: '*'
     - ingressTo:
         resources:
         - projectRef:

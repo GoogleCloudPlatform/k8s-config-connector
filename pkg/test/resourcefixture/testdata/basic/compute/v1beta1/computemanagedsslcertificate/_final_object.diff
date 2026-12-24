@@ -1,6 +1,8 @@
 6d5
 <     cnrm.cloud.google.com/state-into-spec: absent
-32a32,35
+28a28
+>   externalRef: projects/${projectId}/global/sslCertificates/${sslCertificateID}
+32a33,36
 >     managed:
 >       domainStatus:
 >         sslcert.fixture.club: PROVISIONING

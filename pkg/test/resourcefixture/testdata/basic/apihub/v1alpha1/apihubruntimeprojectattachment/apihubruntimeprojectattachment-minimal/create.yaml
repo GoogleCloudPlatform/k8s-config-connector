@@ -15,10 +15,10 @@
 apiVersion: apihub.cnrm.cloud.google.com/v1alpha1
 kind: APIHubRuntimeProjectAttachment
 metadata:
-  name: apihubruntimeprojectattachment-${uniqueId}
+  name: ${TEST_DEPENDENT_ORG_PROJECT_ID}
 spec:
-  location: global
+  location: us-central1
   projectRef:
     external: ${projectId}
   runtimeProjectRef:
-    name: proj-${uniqueId}
+    name: project-${uniqueId}

@@ -8,6 +8,18 @@ metadata:
   name: admin
 rules:
 - apiGroups:
+  - accessapproval.cnrm.cloud.google.com
+  resources:
+  - '*'
+  verbs:
+  - get
+  - list
+  - watch
+  - create
+  - update
+  - patch
+  - delete
+- apiGroups:
   - accesscontextmanager.cnrm.cloud.google.com
   resources:
   - '*'
@@ -213,6 +225,18 @@ rules:
   - delete
 - apiGroups:
   - assuredworkloads.cnrm.cloud.google.com
+  resources:
+  - '*'
+  verbs:
+  - get
+  - list
+  - watch
+  - create
+  - update
+  - patch
+  - delete
+- apiGroups:
+  - auditmanager.cnrm.cloud.google.com
   resources:
   - '*'
   verbs:
@@ -2097,18 +2121,6 @@ rules:
   - delete
 - apiGroups:
   - vertexai.cnrm.cloud.google.com
-  resources:
-  - '*'
-  verbs:
-  - get
-  - list
-  - watch
-  - create
-  - update
-  - patch
-  - delete
-- apiGroups:
-  - videostitcher.cnrm.cloud.google.com
   resources:
   - '*'
   verbs:

@@ -39,7 +39,6 @@
 | aiplatform.cnrm.cloud.google.com               | AIPlatformRAGFile                                           | True         | False       | False  | Direct     | True        |
 | aiplatform.cnrm.cloud.google.com               | AIPlatformReasoningEngine                                   | True         | False       | False  | Direct     | True        |
 | aiplatform.cnrm.cloud.google.com               | AIPlatformSchedule                                          | True         | False       | False  | Direct     | True        |
-| aiplatform.cnrm.cloud.google.com               | AIPlatformSpecialistPool                                    | True         | False       | False  | Direct     | True        |
 | alloydb.cnrm.cloud.google.com                  | AlloyDBBackup                                               | True         | True        | False  | Terraform  | True        |
 | alloydb.cnrm.cloud.google.com                  | AlloyDBCluster                                              | True         | True        | False  | Terraform  | True        |
 | alloydb.cnrm.cloud.google.com                  | AlloyDBInstance                                             | True         | True        | False  | Direct     | True        |
@@ -156,7 +155,6 @@
 | bigtable.cnrm.cloud.google.com                 | BigtableMaterializedView                                    | True         | False       | False  | Direct     | True        |
 | bigtable.cnrm.cloud.google.com                 | BigtableMemoryLayer                                         | True         | False       | False  | Direct     | True        |
 | bigtable.cnrm.cloud.google.com                 | BigtableSchemaBundle                                        | True         | False       | False  | Direct     | True        |
-| bigtable.cnrm.cloud.google.com                 | BigtableSnapshot                                            | True         | False       | False  | Direct     | True        |
 | bigtable.cnrm.cloud.google.com                 | BigtableTable                                               | False        | True        | False  | Terraform  | True        |
 | billing.cnrm.cloud.google.com                  | BillingAccount                                              | True         | False       | False  | Direct     | True        |
 | billingbudgets.cnrm.cloud.google.com           | BillingBudgetsBudget                                        | False        | True        | False  | DCL        | True        |
@@ -264,7 +262,6 @@
 | compute.cnrm.cloud.google.com                  | ComputeGlobalVMExtensionPolicy                              | True         | False       | False  | Direct     | True        |
 | compute.cnrm.cloud.google.com                  | ComputeHealthAggregationPolicy                              | True         | False       | False  | Direct     | True        |
 | compute.cnrm.cloud.google.com                  | ComputeHealthCheck                                          | False        | True        | False  | Terraform  | True        |
-| compute.cnrm.cloud.google.com                  | ComputeHealthCheckService                                   | True         | False       | False  | Direct     | True        |
 | compute.cnrm.cloud.google.com                  | ComputeHealthSource                                         | True         | False       | False  | Direct     | True        |
 | compute.cnrm.cloud.google.com                  | ComputeHTTPHealthCheck                                      | False        | True        | False  | Terraform  | True        |
 | compute.cnrm.cloud.google.com                  | ComputeHTTPSHealthCheck                                     | False        | True        | False  | Terraform  | True        |
@@ -298,7 +295,6 @@
 | compute.cnrm.cloud.google.com                  | ComputeNetwork                                              | False        | True        | False  | Terraform  | True        |
 | compute.cnrm.cloud.google.com                  | ComputeNodeGroup                                            | False        | True        | False  | Terraform  | True        |
 | compute.cnrm.cloud.google.com                  | ComputeNodeTemplate                                         | False        | True        | False  | Terraform  | True        |
-| compute.cnrm.cloud.google.com                  | ComputeNotificationEndpoint                                 | True         | False       | False  | Direct     | True        |
 | compute.cnrm.cloud.google.com                  | ComputeOrganizationSecurityPolicy                           | True         | False       | False  | Terraform  | True        |
 | compute.cnrm.cloud.google.com                  | ComputeOrganizationSecurityPolicyAssociation                | True         | False       | False  | Terraform  | True        |
 | compute.cnrm.cloud.google.com                  | ComputeOrganizationSecurityPolicyRule                       | True         | False       | False  | Terraform  | True        |
@@ -901,10 +897,6 @@
 | vertexai.cnrm.cloud.google.com                 | VertexAITensorboard                                         | True         | False       | False  | Terraform  | True        |
 | aiplatform.cnrm.cloud.google.com               | VertexAITrainingPipeline                                    | True         | False       | False  | Direct     | True        |
 | aiplatform.cnrm.cloud.google.com               | VertexAITuningJob                                           | True         | False       | False  | Direct     | True        |
-| videostitcher.cnrm.cloud.google.com            | VideoStitcherCDNKey                                         | True         | False       | False  | Direct     | True        |
-| videostitcher.cnrm.cloud.google.com            | VideoStitcherLiveConfig                                     | True         | False       | False  | Direct     | True        |
-| videostitcher.cnrm.cloud.google.com            | VideoStitcherSlate                                          | True         | False       | False  | Direct     | True        |
-| videostitcher.cnrm.cloud.google.com            | VideoStitcherVODConfig                                      | True         | False       | False  | Direct     | True        |
 | visionai.cnrm.cloud.google.com                 | VisionAIAnnotation                                          | True         | False       | False  | Direct     | True        |
 | visionai.cnrm.cloud.google.com                 | VisionAIApplication                                         | True         | False       | False  | Direct     | True        |
 | visionai.cnrm.cloud.google.com                 | VisionAIAsset                                               | True         | False       | False  | Direct     | True        |

@@ -72,6 +72,7 @@ status:
     status: "True"
     type: Ready
   connectionName: ${projectId}:europe-west1:postgres-replication-${uniqueId}
+  externalRef: projects/${projectId}/instances/postgres-replication-${uniqueId}
   firstIpAddress: 10.1.2.3
   instanceType: CLOUD_SQL_INSTANCE
   ipAddress: 10.1.2.3

@@ -1,0 +1,26 @@
+GET https://firestore.googleapis.com/v1/projects/${projectId}/databases/firestoredatabase-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "appEngineIntegrationMode": 2,
+  "concurrencyMode": 1,
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "databaseEdition": 2,
+  "deleteProtectionState": 1,
+  "earliestVersionTime": "2024-04-01T12:34:56.123456Z",
+  "etag": "abcdef0123A=",
+  "firestoreDataAccessMode": 1,
+  "freeTier": true,
+  "locationId": "us-west2",
+  "mongodbCompatibleDataAccessMode": 2,
+  "name": "projects/${projectId}/databases/firestoredatabase-${uniqueId}",
+  "pointInTimeRecoveryEnablement": 1,
+  "realtimeUpdatesMode": 2,
+  "type": 1,
+  "uid": "111111111111111111111",
+  "updateTime": "2024-04-01T12:34:56.123456Z",
+  "versionRetentionPeriod": "604800s"
+}

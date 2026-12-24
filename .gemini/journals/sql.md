@@ -26,3 +26,33 @@
   3. **source_instance Normalization**: GCP returns `sourceInstance` in `GetBlueGreenDeployment` as the short instance ID (`sqlinstance-...`) instead of the full path (`projects/{project}/instances/{instance}`) provided on Create. In `Update`, a normalizer strips the resource prefix so both desired and actual compare as the short instance ID, avoiding false immutable field modification diffs during re-reconciliation.
   4. **Reference Resolution**: `SourceInstanceRef` (`*refsv1beta1.SQLInstanceRef`) is resolved in `AdapterForObject` via `refsv1beta1.ResolveSQLInstanceRef` to format `External` as `projects/{project}/instances/{instance}`. In `Export`, any unqualified instance name is prefixed with `projects/{project}/instances/` so exported manifests can be re-resolved.
   5. **Real GCP Fixtures & Prerequisites**: Cloud SQL Blue-Green deployment requires the source `SQLInstance` to have automated backups and binary logging enabled (`settings.backupConfiguration.enabled: true`, `binaryLogEnabled: true`). Minimal and maximal fixtures (`MYSQL_8_0` source, maximal specifying `MYSQL_8_4` target database version) were recorded and verified against real GCP with all validation checks passing.
+
+### [2026-12-18] Adding settings.insightsConfig.enhancedQueryInsightsEnabled, settings.finalBackupConfig, settings.retainBackupsOnDelete to SQLInstance
+- **Context**: Added support for `settings.insightsConfig.enhancedQueryInsightsEnabled`, `settings.finalBackupConfig`, and `settings.retainBackupsOnDelete` to `SQLInstance` (`sql.cnrm.cloud.google.com/v1beta1`) via direct controller.
+- **Learnings & Observations**:
+  1. **Enterprise Plus Requirement**: `enhancedQueryInsightsEnabled` is an Enterprise Plus feature. Enabling it on an `ENTERPRISE` instance triggers GCP API error: `"Invalid request: Enterprise Plus features for Query insights are not supported for this instance type."` To use it, `settings.edition: ENTERPRISE_PLUS` and preset tiers (e.g., `db-perf-optimized-N-2`) are required.
+  2. **FinalBackupConfig Validation**: Cloud SQL Admin API rejects `retentionDays` when `enabled` is false (`"Invalid request: Final backup retention days cannot be set when final backup is disabled.."`).
+  3. **Proto Wrapper Types**: In `google/cloud/sql/v1beta4/cloud_sql_resources.proto`, optional fields use `google.protobuf.BoolValue` and `google.protobuf.Int32Value` wrappers.
+  4. **Unset Contract & Defaults Preservation**: In `sqlinstance_defaults.go`, preserving live GCP values when `finalBackupConfig`, `retainBackupsOnDelete`, or `enhancedQueryInsightsEnabled` are omitted from `spec` ensures zero mutating calls during re-reconciliation and prevents upgrade diffs.
+
+### [2026-12-18] Adding settings.dataDiskProvisionedIops and settings.dataDiskProvisionedThroughput to SQLInstance
+- **Context**: Added `settings.dataDiskProvisionedIops` and `settings.dataDiskProvisionedThroughput` to `SQLInstance` (`sql.cnrm.cloud.google.com/v1beta1`) via the direct controller.
+- **Learnings & Observations**:
+  1. **Cloud SQL Hyperdisk Balanced Constraints**:
+     - `dataDiskProvisionedIops` and `dataDiskProvisionedThroughput` are only supported for `diskType: HYPERDISK_BALANCED`.
+     - Hyperdisk Balanced requires `edition: ENTERPRISE_PLUS` and high-performance machine types (e.g. `tier: db-c4a-highmem-2`); standard N series or general custom tiers fail validation.
+     - Hyperdisk Balanced in Cloud SQL enforces a minimum disk size of 20 GB (`diskSize: 20`).
+  2. **Change Cookie Comparison in Controller**:
+     - `CompareLastModifiedCookie` in `sqlinstance_controller.go` converts desired and actual instances to `pb.DatabaseInstance` for proto hashing. When proto definitions lack new fields or unmarshal via protojson with `DiscardUnknown: true`, cookie comparison can falsely report up-to-date.
+     - Added explicit checks for `DataDiskProvisionedIops` and `DataDiskProvisionedThroughput` in `CompareLastModifiedCookie` (similar to `DatabaseVersion`) so desired field changes trigger the update flow rather than silently matching the stale creation cookie.
+  3. **MockGCP Alignment**:
+     - Wrapped the HTTP mux in `mockgcp/mocksql/service.go` to capture and preserve `dataDiskProvisionedIops`, `dataDiskProvisionedThroughput`, and `dataDiskType: HYPERDISK_BALANCED` across instance creation, patching, and fetching. This prevents spurious diffs during re-reconciliation.
+
+### [2026-12-18] Adding settings.connectionPoolConfig to SQLInstance
+- **Context**: Added `settings.connectionPoolConfig` support to `SQLInstance` (`sql.cnrm.cloud.google.com/v1beta1`) using the Direct controller approach.
+- **Learnings & Observations**:
+  1. **Proto & SDK Alignment**: `google.cloud.sql.v1beta4` in the pinned upstream googleapis commit lacked `connection_pool_config` (which was introduced in `google.cloud.sql.v1`). Added proto patches to `pkg/gcpclients/Makefile`, `mockgcp/apply-proto-patches.sh`, and `dev/tools/controllerbuilder/generate-proto.sh`.
+  2. **JSON Number vs String Serialization**: `pooler_count` in proto3 must be defined as `int32` (matching the official `sqlpb` schema), because proto3 JSON serializes `int64` as a string (`"1"`), which breaks unmarshaling into `google.golang.org/api/sqladmin/v1beta4.ConnectionPoolConfig.PoolerCount` (an `int64` expecting a JSON integer).
+  3. **Find() 404 Check**: `Find()` in `sqlinstance_controller.go` was returning `false, nil` on *any* error from `sqlInstancesClient.Get()`. Updated to explicitly check `direct.IsNotFound(err)` so transient or unmarshaling errors do not falsely trigger creation attempts resulting in 409 conflict loops.
+  4. **Cookie & Drift Diffing**: `sqlinstance_equality.go` compares `ConnectionPoolConfig` including `flags` order-insensitively via `DiffConnectionPoolFlagsLists`. In `sqlinstance_defaults.go`, `ConnectionPoolConfig` is preserved from `actual` when unset in `spec` (`nil`-preserves-live-state), satisfying backward compatibility and the omitted-field contract.
+  5. **Fuzzer Order**: `NewKRMTypedSpecFuzzer_NoProto` accepts `(specFromAPI, specToAPI)` and skips `FuzzStatus` when status mappers are nil, making it suitable for `SQLInstance`'s spec-only roundtrip fuzzer.

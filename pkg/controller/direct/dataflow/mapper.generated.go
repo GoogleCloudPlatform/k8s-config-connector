@@ -28,8 +28,8 @@ import (
 	krmcomputerefs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/compute/refs"
 	krmcomputev1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/compute/v1beta1"
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/dataflow/v1beta1"
+	krmiamiamrefs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/iam/iamrefs"
 	krmkmsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/kms/v1beta1"
-	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 )
 
@@ -42,7 +42,7 @@ func DataflowFlexTemplateJobSpec_FromProto(mapCtx *direct.MapContext, in *pb.Fle
 	out.MaxWorkers = direct.LazyPtr(in.GetMaxWorkers())
 	// MISSING: Zone
 	if in.GetServiceAccountEmail() != "" {
-		out.ServiceAccountEmailRef = &refsv1beta1.IAMServiceAccountRef{External: in.GetServiceAccountEmail()}
+		out.ServiceAccountEmailRef = &krmiamiamrefs.IAMServiceAccountRef{External: in.GetServiceAccountEmail()}
 	}
 	out.TempLocation = direct.LazyPtr(in.GetTempLocation())
 	out.MachineType = direct.LazyPtr(in.GetMachineType())
@@ -59,7 +59,7 @@ func DataflowFlexTemplateJobSpec_FromProto(mapCtx *direct.MapContext, in *pb.Fle
 	}
 	out.IPConfiguration = direct.Enum_FromProto(mapCtx, in.GetIpConfiguration())
 	// MISSING: WorkerRegion
-	// MISSING: WorkerZone
+	out.WorkerZone = direct.LazyPtr(in.GetWorkerZone())
 	out.EnableStreamingEngine = direct.LazyPtr(in.GetEnableStreamingEngine())
 	// MISSING: FlexrsGoal
 	out.StagingLocation = direct.LazyPtr(in.GetStagingLocation())
@@ -99,7 +99,7 @@ func DataflowFlexTemplateJobSpec_ToProto(mapCtx *direct.MapContext, in *krm.Data
 	}
 	out.IpConfiguration = direct.Enum_ToProto[pb.WorkerIPAddressConfiguration](mapCtx, in.IPConfiguration)
 	// MISSING: WorkerRegion
-	// MISSING: WorkerZone
+	out.WorkerZone = direct.ValueOf(in.WorkerZone)
 	out.EnableStreamingEngine = direct.ValueOf(in.EnableStreamingEngine)
 	// MISSING: FlexrsGoal
 	out.StagingLocation = direct.ValueOf(in.StagingLocation)

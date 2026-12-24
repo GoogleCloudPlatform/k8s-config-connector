@@ -17,7 +17,7 @@
   name: cloudfunctionsfunction-2-${uniqueId}
   namespace: ${uniqueId}
   version: v1beta1
-- caisURL: unknown
+- caisURL: //identitytoolkit.googleapis.com/projects/kcc-identity-platform/config
   group: identityplatform.cnrm.cloud.google.com
   kind: IdentityPlatformConfig
   name: identityplatformconfig-${uniqueId}

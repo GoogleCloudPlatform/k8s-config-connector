@@ -274,5 +274,72 @@
   6. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/... -run TestCRDFieldPresenceInTestsForAlpha`.
 - **Impact**: Fully enables direct controller reconciliation, roundtrip fuzzing, and authentic real GCP testing for `DialogflowTransitionRouteGroup`.
 
+### [2026-12-16] DialogflowEnvironment Greenfield Step 1a Prepopulation
+- **Context**: Prepopulating direct KRM types, identity, reference, CRD, and judgement queue for `DialogflowEnvironment` under `dialogflow.cnrm.cloud.google.com/v1alpha1` (Issue #18590).
+- **Details**:
+  1. `DialogflowEnvironment` belongs to `google.cloud.dialogflow.v2.Environment`.
+  2. Added `${CONTROLLERBUILDER} generate-types` and `generate-identity` for `DialogflowEnvironment:Environment` in `apis/dialogflow/generate.sh`.
+  3. Added `Environment,TextToSpeechSettings` to `--skip-proto` in `generator` and `conversationdataset` mapper generation invocations in `apis/dialogflow/generate.sh` to prevent undefined helper compile errors in those subpackages.
+  4. Added `"DialogflowEnvironment"` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+  5. Updated apichecks golden files (`alpha-missingfields.txt` and `sensitive.txt`).
+- **Impact**: Prepopulated direct KRM types and judgement queue for DialogflowEnvironment ready for Step 1b judgement queue triage.
 
+### [2026-12-16] DialogflowEnvironment Greenfield Step 1b Judgement Queue Triage
+- **Context**: Triaging judgement queue and finalizing KRM types, identity, and references for `DialogflowEnvironment` under `dialogflow.cnrm.cloud.google.com/v1alpha1` (Issue #18624).
+- **Details**:
+  1. `DialogflowEnvironment` is a child resource of `DialogflowAgent` with GCP resource pattern `projects/{project}/agent/environments/{environment}`.
+  2. Replaced `ProjectRef` with `ParentRef *DialogflowAgentRef` (required, immutable) on `DialogflowEnvironmentSpec` per `PARENT_AND_IDENTITY.md` Case B.
+  3. Implemented handwritten `DialogflowEnvironmentIdentity` in `apis/dialogflow/v1alpha1/dialogflowenvironment_identity.go` and `DialogflowEnvironmentRef` in `apis/dialogflow/v1alpha1/dialogflowenvironment_reference.go`, keeping shared `dev/tools/controllerbuilder` tooling strictly untouched per repo scope guidelines.
+  4. Finalized `DialogflowEnvironmentIdentity` implementing `identity.IdentityV2` with client-specified ID resolution via `ParentRef` and `ResourceID`, and wrote unit and conformance tests in `dialogflowenvironment_identity_test.go`.
+  5. Removed `DialogflowEnvironment` from `generate-identity` in `apis/dialogflow/generate.sh` so custom identity logic is preserved across code generation runs.
+  6. Deferred unmodeled `spec.agentVersion` reference (`dialogflow.googleapis.com/Version` has no KCC resource yet) in `judgement_queue.yaml` and `tests/apichecks/testdata/exceptions/refs_deferred.txt`.
+  7. Defined dedicated `DialogflowEnvironment_Fulfillment` struct in `dialogflowenvironment_types.go` omitting `name` and `displayName` (as proto explicitly documents they are not used for Fulfillment in an Environment), resolving `spec.fulfillment.name` as `edited` in `judgement_queue.yaml` without needing an exception entry in `refs_deferred.txt`.
+  8. Resolved non-reference and deprecated fields in `judgement_queue.yaml`: `spec.fulfillment.genericWebService.isCloudFunction` (omitted), `spec.textToSpeechSettings.synthesizeSpeechConfigs` (accepted map), and `effectsProfileID` (TTS audio profile identifier string). Left `sensitive-field` open per policy.
+  9. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` for `spec.parentRef`.
+- **Impact**: KRM types, identity, CRD, and judgement queue for DialogflowEnvironment are triaged and finalized, ready for Greenfield Step 2 direct controller implementation.
 
+### [2026-12-16] DialogflowTool Greenfield Step 1a Prepopulation and Step 1b Judgement Queue Triage
+- **Context**: Prepopulating and finalizing direct KRM types, identity, references, CRD, and judgement queue for `DialogflowTool` under `dialogflow.cnrm.cloud.google.com/v1alpha1` backing `google.cloud.dialogflow.v2.Tool` (Issue #18658).
+- **Details**:
+  1. `DialogflowTool` represents Dialogflow ES `google.cloud.dialogflow.v2.Tool` with regional resource pattern `projects/{project}/locations/{location}/tools/{tool}` (distinct from already-released `DialogflowCXTool` which is `google.cloud.dialogflow.cx.v3.Tool`).
+  2. Configured `apis/dialogflow/generate.sh` to generate types and identity for `DialogflowTool:Tool` from `${PROTO_OUT}` at SHA `e7513c828b8db536fa12fc5493d541f323aedf90`.
+  3. Modelled regional parent hierarchy using inlined `*parent.ProjectAndLocationRef` on `DialogflowToolSpec`.
+  4. Promoted `dialogflowtool_identity.generated.go` and `dialogflowtool_identity_generated_test.go` to handwritten `dialogflowtool_identity.go` and `dialogflowtool_identity_test.go`, implementing `identity.IdentityV2` using `refs.GetResourceID(obj)` (defaulting to `metadata.name`) because `CreateToolRequest` supports client-specified `tool_id`. Updated `identity-server-generated-id` in `judgement_queue.yaml` to `resolution: edited`. Validated with conformance and `GetIdentity` unit tests.
+  5. Moved exclusively used child structs to `dialogflowtool_types.go` and converted GCP references to typed references:
+     - `ConnectionRef *connectorsv1alpha1.ConnectorsConnectionRef` on `Tool_ConnectorTool`
+     - `SecretVersionForAPIKeyRef *secretmanagerv1beta1.SecretManagerSecretVersionRef` on `Tool_Authentication_APIKeyConfig`
+     - `SecretVersionForTokenRef *secretmanagerv1beta1.SecretManagerSecretVersionRef` on `Tool_Authentication_BearerTokenConfig`
+     - `SecretVersionForClientSecretRef *secretmanagerv1beta1.SecretManagerSecretVersionRef` on `Tool_Authentication_OAuthConfig`
+     - `ServiceRef *servicedirectoryv1beta1.ServiceDirectoryServiceRef` on `Tool_ServiceDirectoryConfig`
+  6. Modelled `actionConfirmationRequirement` as `map[string]string` for `map<string, ConfirmationRequirement>`.
+  7. Triaged and resolved all 13 entries for `DialogflowTool` in `apis/dialogflow/judgement_queue.yaml`.
+  8. Synchronized `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+- **Impact**: Direct KRM types, identity, references, CRD, and judgement queue for DialogflowTool are fully triaged and verified, ready for Greenfield Step 2 direct controller implementation.
+
+### [2026-12-16] DialogflowEnvironment Direct Controller Implementation (Phase 2)
+- **Context**: Implementing direct controller, E2E fixtures, and fuzzer for `DialogflowEnvironment` under `dialogflow.cnrm.cloud.google.com/v1alpha1` (Issue #18644).
+- **Details**:
+  1. Generated direct controller using `controllerbuilder` with `NewEnvironmentsRESTClient` in `pkg/controller/direct/dialogflow/dialogflowenvironment_controller.go`. Conformed to Greenfield standards: normalized references via `common.NormalizeGreenfieldReferences` before `obj.GetIdentity`, populated `status.ExternalRef` and `status.ObservedState` on `Create` and `Update`, and compared desired spec against actual via `common.CompareGreenfieldSpec`.
+  2. Isolated Dialogflow v2 environment and nested struct mappers (`Fulfillment`, `GenericWebService`, `TextToSpeechSettings`) in `pkg/controller/direct/dialogflow/dialogflowenvironment_mapper.go` to avoid collision with CX v3 mappers and comply with `TestDirectResourceFileNaming`.
+  3. Generated round-trip fuzzer in `pkg/controller/direct/dialogflow/dialogflowenvironment_fuzzer.generated.go`, verifying 100% round-trip fidelity via `FOCUS=DialogflowEnvironment go test -count=1 -v ./pkg/fuzztesting/fuzztests -run TestFocusedMappers`.
+  4. Registered Direct controller for `DialogflowEnvironment` in `pkg/controller/resourceconfig/static_config.go` via `dev/tasks/generate_static_config.py`.
+  5. Discovered Dialogflow ES backend constraints on live GCP:
+     - Environment ID has a strict maximum length constraint of 25 bytes (`Length of environment id '...' must not exceed 25 bytes`). Used resource naming `dfenv-${uniqueId}` (21 bytes).
+     - Dialogflow ES `CreateEnvironment` requires `agent_version` (`projects/{project}/agent/versions/{version_number}`) pointing to an agent version.
+     - `DialogflowAgent` is a Terraform-managed singleton per project whose resource ID is the project ID (`spec.resourceID: ${projectId}`). Tested with `dependencies.yaml` provisioning `DialogflowAgent` and `spec.parentRef.external: projects/${projectId}/agent`.
+  6. Implemented minimal and maximal test fixtures under `pkg/test/resourcefixture/testdata/basic/dialogflow/v1alpha1/dialogflowenvironment/` and recorded authentic golden HTTP logs, reports, and object representations against real GCP (`cnrm-barni-4`) using `hack/record-gcp`, passing all 7/7 automated validation checks.
+  7. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` to remove all 13 covered spec fields.
+- **Impact**: Fully enables direct controller reconciliation, fuzzer round-tripping, and authentic E2E test verification for `DialogflowEnvironment`.
+
+### [2026-12-17] DialogflowTool Direct Controller Implementation (Phase 2)
+- **Context**: Implementing direct controller, E2E fixtures, and fuzzer for `DialogflowTool` under `dialogflow.cnrm.cloud.google.com/v1alpha1` backing `google.cloud.dialogflow.v2.Tool` (Issue #18602).
+- **Details**:
+  1. Generated direct controller (`pkg/controller/direct/dialogflow/dialogflowtool_controller.go`) using `controllerbuilder generate-controller --prepopulate-resource`.
+  2. Isolated `DialogflowTool` mappers in `pkg/controller/direct/dialogflow/dialogflowtool_mapper.go` to maintain package isolation and avoid clobbering shared files, implementing conversion for `ActionConfirmationRequirement` and typed references (`ConnectionRef`, `SecretVersionFor...Ref`, `ServiceRef`).
+  3. Generated deterministic fuzzer in `pkg/controller/direct/dialogflow/dialogflowtool_fuzzer.generated.go` via `controllerbuilder generate-fuzzer --prepopulate-resource`, achieving 100% round-trip fuzz test pass on Spec and Status.
+  4. Registered `DialogflowTool` as direct in `pkg/controller/resourceconfig/static_config.go`.
+  5. Populated `status.ObservedState` in `Create` and `Update` from the GCP response (`Tool` proto).
+  6. Created minimal and maximal E2E fixtures (`dialogflowtool-minimal` and `dialogflowtool-maximal`) in `pkg/test/resourcefixture/testdata/basic/dialogflow/v1alpha1/dialogflowtool/`. Note that `functionSpec` requires both `inputSchema` and `outputSchema` on real GCP, and `actionConfirmationRequirement` uses enum names `REQUIRED` / `NOT_REQUIRED`.
+  7. Recorded authentic golden logs against real GCP (`cnrm-barni-4`) with `RECORD_AUDIT_PROBE=1 ./hack/record-gcp`, passing all 7/7 validation checks and capturing `kcc-e2e-actuation-audit` markers for both fixtures.
+  8. Synchronized `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+- **Impact**: Fully enables direct reconciliation, fuzzer round-tripping, and authentic E2E test verification for `DialogflowTool`.

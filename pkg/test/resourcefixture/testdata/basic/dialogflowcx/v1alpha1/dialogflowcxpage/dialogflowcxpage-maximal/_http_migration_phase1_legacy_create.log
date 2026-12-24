@@ -1,0 +1,212 @@
+POST https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/flows/00000000-0000-0000-0000-000000000000/pages?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+{
+  "displayName": "page-max-${uniqueId}",
+  "entryFulfillment": {
+    "messages": [
+      {
+        "channel": "some-channel",
+        "text": {
+          "text": [
+            "Welcome to page"
+          ]
+        }
+      },
+      {
+        "outputAudioText": {
+          "text": "some output text"
+        }
+      }
+    ],
+    "setParameterActions": [
+      {
+        "parameter": "param1",
+        "value": "val1"
+      }
+    ]
+  },
+  "eventHandlers": [
+    {
+      "event": "custom-event",
+      "triggerFulfillment": {
+        "messages": [
+          {
+            "text": {
+              "text": [
+                "Event triggered"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "transitionRoutes": [
+    {
+      "condition": "$session.params.param1 = \"val1\"",
+      "triggerFulfillment": {
+        "messages": [
+          {
+            "text": {
+              "text": [
+                "Transition triggered"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "displayName": "page-max-${uniqueId}",
+  "entryFulfillment": {
+    "messages": [
+      {
+        "channel": "some-channel",
+        "text": {
+          "text": [
+            "Welcome to page"
+          ]
+        }
+      },
+      {
+        "outputAudioText": {
+          "text": "some output text"
+        }
+      }
+    ],
+    "setParameterActions": [
+      {
+        "parameter": "param1",
+        "value": "val1"
+      }
+    ]
+  },
+  "eventHandlers": [
+    {
+      "event": "custom-event",
+      "name": "f4071d47-aa69-4d83-a128-880489fae8b6",
+      "triggerFulfillment": {
+        "messages": [
+          {
+            "text": {
+              "text": [
+                "Event triggered"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "name": "projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/flows/00000000-0000-0000-0000-000000000000/pages/b0ac9552-bef3-4117-af05-e255a930fb3a",
+  "transitionRoutes": [
+    {
+      "condition": "$session.params.param1 = \"val1\"",
+      "name": "6e18670e-fbbf-48dc-bf87-0c5acfdc2995",
+      "triggerFulfillment": {
+        "messages": [
+          {
+            "text": {
+              "text": [
+                "Transition triggered"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
+
+---
+
+GET https://global-dialogflow.googleapis.com/v3/projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/flows/00000000-0000-0000-0000-000000000000/pages/b0ac9552-bef3-4117-af05-e255a930fb3a?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "displayName": "page-max-${uniqueId}",
+  "entryFulfillment": {
+    "messages": [
+      {
+        "channel": "some-channel",
+        "text": {
+          "text": [
+            "Welcome to page"
+          ]
+        }
+      },
+      {
+        "outputAudioText": {
+          "text": "some output text"
+        }
+      }
+    ],
+    "setParameterActions": [
+      {
+        "parameter": "param1",
+        "value": "val1"
+      }
+    ]
+  },
+  "eventHandlers": [
+    {
+      "event": "custom-event",
+      "name": "f4071d47-aa69-4d83-a128-880489fae8b6",
+      "triggerFulfillment": {
+        "messages": [
+          {
+            "text": {
+              "text": [
+                "Event triggered"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "name": "projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/flows/00000000-0000-0000-0000-000000000000/pages/b0ac9552-bef3-4117-af05-e255a930fb3a",
+  "transitionRoutes": [
+    {
+      "condition": "$session.params.param1 = \"val1\"",
+      "name": "6e18670e-fbbf-48dc-bf87-0c5acfdc2995",
+      "triggerFulfillment": {
+        "messages": [
+          {
+            "text": {
+              "text": [
+                "Transition triggered"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

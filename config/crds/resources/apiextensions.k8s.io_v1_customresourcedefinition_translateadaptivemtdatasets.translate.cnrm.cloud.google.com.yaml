@@ -8,7 +8,6 @@ metadata:
   creationTimestamp: null
   labels:
     cnrm.cloud.google.com/managed-by-kcc: "true"
-    cnrm.cloud.google.com/stability-level: alpha
     cnrm.cloud.google.com/system: "true"
   name: translateadaptivemtdatasets.translate.cnrm.cloud.google.com
 spec:
@@ -74,10 +73,13 @@ spec:
                 format: int32
                 type: integer
               location:
-                description: The location of this resource.
+                description: The location that this resource belongs to.
                 type: string
+                x-kubernetes-validations:
+                - message: Location is immutable.
+                  rule: self == oldSelf
               projectRef:
-                description: The project that this resource belongs to.
+                description: The Project that this resource belongs to.
                 oneOf:
                 - not:
                     required:
@@ -109,8 +111,8 @@ spec:
                     type: string
                 type: object
               resourceID:
-                description: The TranslateAdaptiveMTDataset name. If not given, the
-                  metadata.name will be used.
+                description: Immutable. Optional. The name of the resource. Used for
+                  creation and acquisition. When unset, it defaults to metadata.name.
                 type: string
               sourceLanguageCode:
                 description: The BCP-47 language code of the source language.
@@ -121,8 +123,6 @@ spec:
             required:
             - location
             - projectRef
-            - sourceLanguageCode
-            - targetLanguageCode
             type: object
           status:
             description: TranslateAdaptiveMTDatasetStatus defines the config connector

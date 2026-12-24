@@ -23,6 +23,9 @@ package pubsub
 import (
 	"context"
 	"fmt"
+	"maps"
+	"math"
+	"slices"
 	"strings"
 	"time"
 
@@ -31,22 +34,24 @@ import (
 
 	"google.golang.org/api/option"
 	"google.golang.org/protobuf/proto"
-	"google.golang.org/protobuf/types/known/durationpb"
 	"google.golang.org/protobuf/types/known/fieldmaskpb"
 
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/klog/v2"
+	"sigs.k8s.io/controller-runtime/pkg/client"
 
+	bigqueryv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/bigquery/v1beta1"
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/pubsub/v1beta1"
 	refs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
+	storagev1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/storage/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/config"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/common"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/directbase"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/registry"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/k8s"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/label"
-	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/mappers"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/structuredreporting"
 )
 
@@ -95,23 +100,8 @@ func (m *SubscriptionModel) AdapterForObject(ctx context.Context, op *directbase
 		return nil, err
 	}
 
-	// Support backward compatibility for legacy short-form topic external references.
-	// We dynamically qualify the short name with the subscription's own project context
-	// before invoking standard reference normalization.
-	if obj.Spec.TopicRef != nil && obj.Spec.TopicRef.External != "" && !strings.Contains(obj.Spec.TopicRef.External, "/") {
-		obj.Spec.TopicRef.External = "projects/" + projectID + "/topics/" + obj.Spec.TopicRef.External
-	}
-
-	// Support backward compatibility for legacy short-form dead letter topic external references.
-	// We dynamically qualify the short name with the subscription's own project context
-	// before invoking standard reference normalization.
-	if obj.Spec.DeadLetterPolicy != nil && obj.Spec.DeadLetterPolicy.DeadLetterTopicRef != nil && obj.Spec.DeadLetterPolicy.DeadLetterTopicRef.External != "" && !strings.Contains(obj.Spec.DeadLetterPolicy.DeadLetterTopicRef.External, "/") {
-		obj.Spec.DeadLetterPolicy.DeadLetterTopicRef.External = "projects/" + projectID + "/topics/" + obj.Spec.DeadLetterPolicy.DeadLetterTopicRef.External
-	}
-
-	// Always call common.NormalizeReferences to resolve any resource references:
-	if err := common.NormalizeReferences(ctx, reader, obj, nil); err != nil {
-		return nil, fmt.Errorf("normalizing references: %w", err)
+	if err := normalizeSubscriptionReferences(ctx, reader, obj, projectID); err != nil {
+		return nil, err
 	}
 
 	id, err := obj.GetIdentity(ctx, reader)
@@ -134,9 +124,10 @@ func (m *SubscriptionModel) AdapterForObject(ctx context.Context, op *directbase
 	desired.Labels = label.GCPLabels(obj)
 
 	return &pubSubSubscriptionAdapter{
-		gcpClient: gcpClient,
-		id:        subscriptionId,
-		desired:   desired,
+		gcpClient:  gcpClient,
+		id:         subscriptionId,
+		desired:    desired,
+		desiredKRM: &obj.Spec,
 	}, nil
 }
 
@@ -146,10 +137,11 @@ func (m *SubscriptionModel) AdapterForURL(ctx context.Context, url string) (dire
 }
 
 type pubSubSubscriptionAdapter struct {
-	gcpClient *api.SubscriptionAdminClient
-	id        *krm.PubSubSubscriptionIdentity
-	desired   *pb.Subscription
-	actual    *pb.Subscription
+	gcpClient  *api.SubscriptionAdminClient
+	id         *krm.PubSubSubscriptionIdentity
+	desired    *pb.Subscription
+	desiredKRM *krm.PubSubSubscriptionSpec
+	actual     *pb.Subscription
 }
 
 var _ directbase.Adapter = &pubSubSubscriptionAdapter{}
@@ -224,7 +216,7 @@ func (a *pubSubSubscriptionAdapter) Update(ctx context.Context, updateOp *direct
 	desired := proto.CloneOf(a.desired)
 	desired.Name = a.id.String()
 
-	diffs, updateMask, err := compareSubscription(ctx, a.actual, desired)
+	diffs, updateMask, err := compareSubscription(ctx, a.desiredKRM, desired.Labels, a.actual)
 	if err != nil {
 		return err
 	}
@@ -294,41 +286,106 @@ func (a *pubSubSubscriptionAdapter) Export(ctx context.Context) (*unstructured.U
 	return u, nil
 }
 
-func compareSubscription(ctx context.Context, actual, desired *pb.Subscription) (*structuredreporting.Diff, *fieldmaskpb.FieldMask, error) {
-	maskedActual, err := mappers.OnlySpecFields(actual, PubSubSubscriptionSpec_FromProto, PubSubSubscriptionSpec_ToProto)
+func compareSubscription(ctx context.Context, desiredKRM *krm.PubSubSubscriptionSpec, desiredLabels map[string]string, actual *pb.Subscription) (*structuredreporting.Diff, *fieldmaskpb.FieldMask, error) {
+	diffRes, err := common.CompareSpecifiedSpec(
+		ctx,
+		desiredKRM,
+		actual,
+		PubSubSubscriptionSpec_FromProto,
+		PubSubSubscriptionSpec_ToProto,
+		func(ctx context.Context, obj *pb.Subscription) error {
+			// Pub/Sub clamps ack_deadline_seconds up to cloud_storage_config.max_duration
+			// when both are set and ack_deadline_seconds < max_duration.
+			if obj.CloudStorageConfig != nil && obj.CloudStorageConfig.MaxDuration != nil {
+				if secs := obj.CloudStorageConfig.MaxDuration.Seconds; secs > 0 && secs <= math.MaxInt32 && int64(obj.AckDeadlineSeconds) < secs {
+					obj.AckDeadlineSeconds = int32(secs)
+				}
+			}
+			return nil
+		},
+		common.WithSortAllListFields(), // update masks are per top-level field (omit WithFineGrained)
+	)
 	if err != nil {
 		return nil, nil, err
 	}
-	maskedActual.Name = actual.Name
-	maskedActual.Labels = actual.Labels
 
-	clonedDesired := proto.CloneOf(desired)
-
-	populateDefaults := func(obj *pb.Subscription) {
-		if obj.AckDeadlineSeconds == 0 {
-			obj.AckDeadlineSeconds = 10
+	diffs := diffRes.Diff
+	updateMask := diffRes.FieldMask
+	if !maps.Equal(actual.GetLabels(), desiredLabels) {
+		if updateMask == nil {
+			updateMask = &fieldmaskpb.FieldMask{}
 		}
-		if obj.ExpirationPolicy == nil {
-			obj.ExpirationPolicy = &pb.ExpirationPolicy{
-				Ttl: &durationpb.Duration{
-					Seconds: 3600 * 24 * 31,
-				},
+		updateMask.Paths = append(updateMask.Paths, "labels")
+		if diffs == nil {
+			diffs = &structuredreporting.Diff{
+				Controller: k8s.ReconcilerTypeDirect,
 			}
 		}
-		if obj.MessageRetentionDuration == nil {
-			obj.MessageRetentionDuration = &durationpb.Duration{
-				Seconds: 3600 * 24 * 7,
-			}
-		}
+		diffs.AddField("labels", actual.GetLabels(), desiredLabels)
+		slices.SortFunc(diffs.Fields, func(a, b structuredreporting.DiffField) int {
+			return strings.Compare(a.ID, b.ID)
+		})
 	}
-	populateDefaults(maskedActual)
-	populateDefaults(clonedDesired)
-
-	diffs, updateMask, err := common.DiffForTopLevelFields(ctx, clonedDesired.ProtoReflect(), maskedActual.ProtoReflect())
-	if err != nil {
-		return nil, nil, err
+	if updateMask != nil {
+		slices.Sort(updateMask.Paths)
 	}
 	return diffs, updateMask, nil
+}
+
+func normalizeSubscriptionReferences(ctx context.Context, reader client.Reader, obj *krm.PubSubSubscription, projectID string) error {
+	// Support backward compatibility for legacy short-form topic external references.
+	// We dynamically qualify the short name with the subscription's own project context
+	// before invoking standard reference normalization.
+	if obj.Spec.TopicRef != nil && obj.Spec.TopicRef.External != "" && !strings.Contains(obj.Spec.TopicRef.External, "/") {
+		obj.Spec.TopicRef.External = "projects/" + projectID + "/topics/" + obj.Spec.TopicRef.External
+	}
+
+	// Support backward compatibility for legacy short-form dead letter topic external references.
+	// We dynamically qualify the short name with the subscription's own project context
+	// before invoking standard reference normalization.
+	if obj.Spec.DeadLetterPolicy != nil && obj.Spec.DeadLetterPolicy.DeadLetterTopicRef != nil && obj.Spec.DeadLetterPolicy.DeadLetterTopicRef.External != "" && !strings.Contains(obj.Spec.DeadLetterPolicy.DeadLetterTopicRef.External, "/") {
+		obj.Spec.DeadLetterPolicy.DeadLetterTopicRef.External = "projects/" + projectID + "/topics/" + obj.Spec.DeadLetterPolicy.DeadLetterTopicRef.External
+	}
+
+	// Support backward compatibility for legacy bare bucket name external references.
+	if obj.Spec.CloudStorageConfig != nil && obj.Spec.CloudStorageConfig.BucketRef != nil && obj.Spec.CloudStorageConfig.BucketRef.External != "" && !strings.Contains(obj.Spec.CloudStorageConfig.BucketRef.External, "/") {
+		obj.Spec.CloudStorageConfig.BucketRef.External = "projects/" + projectID + "/buckets/" + obj.Spec.CloudStorageConfig.BucketRef.External
+	}
+
+	// Support backward compatibility for legacy BigQuery table external references
+	// in "{projectId}.{datasetId}.{tableId}" or "{projectId}:{datasetId}.{tableId}" format.
+	if obj.Spec.BigqueryConfig != nil && obj.Spec.BigqueryConfig.TableRef != nil && obj.Spec.BigqueryConfig.TableRef.External != "" && !strings.Contains(obj.Spec.BigqueryConfig.TableRef.External, "/") {
+		normalized := strings.Replace(obj.Spec.BigqueryConfig.TableRef.External, ":", ".", 1)
+		if parts := strings.Split(normalized, "."); len(parts) == 3 && parts[0] != "" && parts[1] != "" && parts[2] != "" {
+			obj.Spec.BigqueryConfig.TableRef.External = fmt.Sprintf("projects/%s/datasets/%s/tables/%s", parts[0], parts[1], parts[2])
+		}
+	}
+
+	// Always call common.NormalizeReferences to resolve any resource references:
+	if err := common.NormalizeReferences(ctx, reader, obj, nil); err != nil {
+		return fmt.Errorf("normalizing references: %w", err)
+	}
+
+	// Pub/Sub CloudStorageConfig.bucket expects the bare bucket name without any
+	// "projects/{project}/buckets/" or "gs://" prefix.
+	if obj.Spec.CloudStorageConfig != nil && obj.Spec.CloudStorageConfig.BucketRef != nil && obj.Spec.CloudStorageConfig.BucketRef.External != "" {
+		bucketID := &storagev1beta1.StorageBucketIdentity{}
+		if err := bucketID.FromExternal(obj.Spec.CloudStorageConfig.BucketRef.External); err != nil {
+			return fmt.Errorf("parsing cloudStorageConfig.bucketRef: %w", err)
+		}
+		obj.Spec.CloudStorageConfig.BucketRef.External = bucketID.Bucket
+	}
+
+	// Pub/Sub BigQueryConfig.table expects the "{projectId}.{datasetId}.{tableId}" format.
+	if obj.Spec.BigqueryConfig != nil && obj.Spec.BigqueryConfig.TableRef != nil && obj.Spec.BigqueryConfig.TableRef.External != "" {
+		tableID := &bigqueryv1beta1.BigQueryTableIdentity{}
+		if err := tableID.FromExternal(obj.Spec.BigqueryConfig.TableRef.External); err != nil {
+			return fmt.Errorf("parsing bigqueryConfig.tableRef: %w", err)
+		}
+		obj.Spec.BigqueryConfig.TableRef.External = fmt.Sprintf("%s.%s.%s", tableID.Project, tableID.Dataset, tableID.Table)
+	}
+
+	return nil
 }
 
 func (a *pubSubSubscriptionAdapter) updateStatus(ctx context.Context, op directbase.Operation, latest *pb.Subscription) error {

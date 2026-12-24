@@ -15,6 +15,7 @@
 package v1beta1
 
 import (
+	kmsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/kms/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -47,12 +48,25 @@ type FirestoreDatabaseSpec struct {
 	// +kcc:proto:field=google.firestore.admin.v1.Database.delete_protection_state
 	DeleteProtectionState *string `json:"deleteProtectionState,omitempty"`
 
+	// The App Engine integration mode to use for this database.
+	// +kcc:proto:field=google.firestore.admin.v1.Database.app_engine_integration_mode
+	AppEngineIntegrationMode *string `json:"appEngineIntegrationMode,omitempty"`
+
 	// The type of the database. See
 	// https://cloud.google.com/datastore/docs/firestore-or-datastore for
 	// information about how to choose.
 	// +kcc:proto:field=google.firestore.admin.v1.Database.type
 	// +optional
 	Type *string `json:"type,omitempty"`
+
+	// Input only. Immutable. Tag keys/values directly bound to this resource. Each key must be in the format `tagKeys/{tag_key_id}`, and each value in the format `tagValues/{tag_value_id}`.
+	// +kcc:proto:field=google.firestore.admin.v1.Database.tags
+	// +optional
+	Tags map[string]string `json:"tags,omitempty"`
+
+	// Optional. Immutable. Presence indicates CMEK is enabled for this database.
+	// +kcc:proto:field=google.firestore.admin.v1.Database.cmek_config
+	CmekConfig *Database_CmekConfig `json:"cmekConfig,omitempty"`
 
 	// // The concurrency control mode to use for this database.
 	// // +kcc:proto:field=google.firestore.admin.v1.Database.concurrency_mode
@@ -62,31 +76,57 @@ type FirestoreDatabaseSpec struct {
 	// // +kcc:proto:field=google.firestore.admin.v1.Database.point_in_time_recovery_enablement
 	// PointInTimeRecoveryEnablement *string `json:"pointInTimeRecoveryEnablement,omitempty"`
 
-	// // The App Engine integration mode to use for this database.
-	// // +kcc:proto:field=google.firestore.admin.v1.Database.app_engine_integration_mode
-	// AppEngineIntegrationMode *string `json:"appEngineIntegrationMode,omitempty"`
-
-	// // Optional. Presence indicates CMEK is enabled for this database.
-	// // +kcc:proto:field=google.firestore.admin.v1.Database.cmek_config
-	// CmekConfig *Database_CmekConfig `json:"cmekConfig,omitempty"`
-
-	// // Optional. Input only. Immutable. Tag keys/values directly bound to this
-	// //  resource. For example:
-	// //    "123/environment": "production",
-	// //    "123/costCenter": "marketing"
-	// // +kcc:proto:field=google.firestore.admin.v1.Database.tags
-	// Tags map[string]string `json:"tags,omitempty"`
-
 	// // This checksum is computed by the server based on the value of other
 	// //  fields, and may be sent on update and delete requests to ensure the
 	// //  client has an up-to-date value before proceeding.
 	// // +kcc:proto:field=google.firestore.admin.v1.Database.etag
 	// Etag *string `json:"etag,omitempty"`
 
-	// // Immutable. The edition of the database.
-	// // +kcc:proto:field=google.firestore.admin.v1.Database.database_edition
-	// DatabaseEdition *string `json:"databaseEdition,omitempty"`
+	// Immutable. The edition of the database.
+	// +kcc:proto:field=google.firestore.admin.v1.Database.database_edition
+	DatabaseEdition *string `json:"databaseEdition,omitempty"`
 
+	// The Firestore data access mode to use for this database.
+	// +kcc:proto:field=google.firestore.admin.v1.Database.firestore_data_access_mode
+	FirestoreDataAccessMode *string `json:"firestoreDataAccessMode,omitempty"`
+
+	// The MongoDB compatible data access mode to use for this database.
+	// +kcc:proto:field=google.firestore.admin.v1.Database.mongodb_compatible_data_access_mode
+	MongodbCompatibleDataAccessMode *string `json:"mongodbCompatibleDataAccessMode,omitempty"`
+
+	// Immutable. The mode to use for realtime updates.
+	// +kcc:proto:field=google.firestore.admin.v1.Database.realtime_updates_mode
+	RealtimeUpdatesMode *string `json:"realtimeUpdatesMode,omitempty"`
+}
+
+// +kcc:proto=google.firestore.admin.v1.Database.CmekConfig
+type Database_CmekConfig struct {
+	// Required. Only keys in the same location as this database are allowed to
+	//  be used for encryption.
+	//
+	//  For Firestore's nam5 multi-region, this corresponds to Cloud KMS
+	//  multi-region us. For Firestore's eur3 multi-region, this corresponds to
+	//  Cloud KMS multi-region europe. See
+	//  https://cloud.google.com/kms/docs/locations.
+	//
+	//  The expected format is
+	//  `projects/{project_id}/locations/{kms_location}/keyRings/{key_ring}/cryptoKeys/{crypto_key}`.
+	// +required
+	// +kcc:proto:field=google.firestore.admin.v1.Database.CmekConfig.kms_key_name
+	KMSKeyRef *kmsv1beta1.KMSCryptoKeyRef `json:"kmsKeyRef,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.firestore.admin.v1.Database.CmekConfig
+type Database_CmekConfigObservedState struct {
+	// Output only. Currently in-use [KMS key
+	//  versions](https://cloud.google.com/kms/docs/resource-hierarchy#key_versions).
+	//  During [key rotation](https://cloud.google.com/kms/docs/key-rotation),
+	//  there can be multiple in-use key versions.
+	//
+	//  The expected format is
+	//  `projects/{project_id}/locations/{kms_location}/keyRings/{key_ring}/cryptoKeys/{crypto_key}/cryptoKeyVersions/{key_version}`.
+	// +kcc:proto:field=google.firestore.admin.v1.Database.CmekConfig.active_key_version
+	ActiveKeyVersion []string `json:"activeKeyVersion,omitempty"`
 }
 
 // FirestoreDatabaseStatus defines the config connector machine state of FirestoreDatabase
@@ -153,6 +193,12 @@ type FirestoreDatabaseObservedState struct {
 	//  This value may be empty in which case the appid to use for URL-encoded keys
 	//  is the project_id (eg: foo instead of v~foo).
 	KeyPrefix *string `json:"keyPrefix,omitempty"`
+
+	// The CMEK (Customer Managed Encryption Key) configuration for a Firestore
+	//  database. If not present, the database is secured by the default Google
+	//  encryption key.
+	// +kcc:proto:field=google.firestore.admin.v1.Database.cmek_config
+	CmekConfig *Database_CmekConfigObservedState `json:"cmekConfig,omitempty"`
 
 	// This checksum is computed by the server based on the value of other
 	//  fields, and may be sent on update and delete requests to ensure the

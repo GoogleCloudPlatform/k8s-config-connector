@@ -18,30 +18,33 @@ metadata:
   annotations:
     cnrm.cloud.google.com/reconcile-interval-in-seconds: "0"
   name: aiplatformmodeldeploymentmonitoringjob-maximal-${uniqueId}
+# Note: In Vertex AI, ModelDeploymentMonitoringJob cannot be updated while in JOB_STATE_PENDING.
+# The job remains in PENDING until 1,000 prediction requests are received by the endpoint to infer schemas.
+# Therefore, update.yaml preserves spec fields unchanged.
 spec:
   projectRef:
     external: ${projectId}
   location: us-central1
-  displayName: "Maximal Model Deployment Monitoring Job Updated ${uniqueId}"
+  displayName: "Maximal Model Deployment Monitoring Job ${uniqueId}"
   endpointRef:
-    name: vertexaiendpoint-${uniqueId}
+    external: "projects/${projectId}/locations/us-central1/endpoints/1340591097037979648"
   modelDeploymentMonitoringObjectiveConfigs:
-    - deployedModelID: "deployed-model-1"
+    - deployedModelID: "4594571570185240576"
       objectiveConfig:
         predictionDriftDetectionConfig:
           defaultDriftThreshold:
-            value: 0.1
+            value: 0.05
   modelDeploymentMonitoringScheduleConfig:
     monitorInterval: 3600s
     monitorWindow: 3600s
   loggingSamplingStrategy:
     randomSampleConfig:
-      sampleRate: 0.8
+      sampleRate: 0.5
   modelMonitoringAlertConfig:
     emailAlertConfig:
       userEmails:
-        - "updated@example.com"
+        - "user@example.com"
     enableLogging: true
-  enableMonitoringPipelineLogs: false
+  enableMonitoringPipelineLogs: true
   labels:
-    env: test-updated
+    env: test

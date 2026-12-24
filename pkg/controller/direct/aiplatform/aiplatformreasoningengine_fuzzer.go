@@ -38,7 +38,6 @@ func aiplatformReasoningEngineFuzzer() fuzztesting.KRMFuzzer {
 	f.Unimplemented_NotYetTriaged(".etag")
 	f.Unimplemented_NotYetTriaged(".spec.class_methods")
 	f.Unimplemented_NotYetTriaged(".spec.source_code_spec")
-	f.Unimplemented_NotYetTriaged(".spec.container_spec")
 	f.Unimplemented_NotYetTriaged(".spec.identity_type")
 	f.Unimplemented_NotYetTriaged(".spec.build_spec")
 
@@ -52,6 +51,8 @@ func aiplatformReasoningEngineFuzzer() fuzztesting.KRMFuzzer {
 	f.SpecField(".spec.package_spec.dependency_files_gcs_uri")
 	f.SpecField(".spec.package_spec.requirements_gcs_uri")
 	f.SpecField(".spec.package_spec.python_version")
+	f.SpecField(".spec.container_spec")
+	f.SpecField(".spec.container_spec.image_uri")
 	f.SpecField(".spec.deployment_spec")
 	f.SpecField(".spec.deployment_spec.env")
 	f.SpecField(".spec.deployment_spec.secret_env")

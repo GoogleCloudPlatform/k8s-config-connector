@@ -92,9 +92,6 @@ func (s *FutureReservationsV1) Insert(ctx context.Context, req *pb.InsertFutureR
 		obj.PlanningStatus = PtrTo("DRAFT")
 	}
 	obj.SelfLinkWithId = PtrTo(BuildComputeSelfLink(ctx, name.String()))
-	if obj.SpecificReservationRequired == nil {
-		obj.SpecificReservationRequired = PtrTo(false)
-	}
 	obj.Zone = PtrTo(fmt.Sprintf("https://www.googleapis.com/compute/v1/projects/%s/zones/%s", name.Project.ID, name.Zone))
 
 	if err := s.storage.Create(ctx, fqn, obj); err != nil {
@@ -134,10 +131,6 @@ func (s *FutureReservationsV1) Insert(ctx context.Context, req *pb.InsertFutureR
 			obj.SchedulingType = nil
 		}
 
-		obj.Status.ExistingMatchingUsageInfo = &pb.FutureReservationStatusExistingMatchingUsageInfo{
-			Count:     PtrTo(int64(0)),
-			Timestamp: PtrTo(s.nowString()),
-		}
 		// handle endtime calculated by duration
 		if obj.TimeWindow != nil && obj.TimeWindow.Duration != nil {
 			end, err := parseDuration(obj.TimeWindow.StartTime, obj.TimeWindow.Duration)

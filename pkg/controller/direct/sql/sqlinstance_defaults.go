@@ -84,6 +84,12 @@ func ApplySQLInstanceGCPDefaults(in *krm.SQLInstance, out *api.DatabaseInstance,
 		// GCP default DiskType is PD_SSD.
 		out.Settings.DataDiskType = "PD_SSD"
 	}
+	if in.Spec.Settings.DataDiskProvisionedIops == nil && actual != nil && actual.Settings != nil {
+		out.Settings.DataDiskProvisionedIops = actual.Settings.DataDiskProvisionedIops
+	}
+	if in.Spec.Settings.DataDiskProvisionedThroughput == nil && actual != nil && actual.Settings != nil {
+		out.Settings.DataDiskProvisionedThroughput = actual.Settings.DataDiskProvisionedThroughput
+	}
 	if in.Spec.Settings.Edition == nil {
 		// Apply client side GCP default Edition is ENTERPRISE.
 		out.Settings.Edition = "ENTERPRISE"
@@ -134,6 +140,19 @@ func ApplySQLInstanceGCPDefaults(in *krm.SQLInstance, out *api.DatabaseInstance,
 		if in.Spec.Settings.IpConfiguration == nil || in.Spec.Settings.IpConfiguration.CustomSubjectAlternativeNames == nil {
 			out.Settings.IpConfiguration.CustomSubjectAlternativeNames = actual.Settings.IpConfiguration.CustomSubjectAlternativeNames
 		}
+		// Preserve live networkAttachmentUri when networkAttachmentRef is unset in KRM
+		// (spec-field-only reconciliation), avoiding accidental detachment of out-of-band
+		// outbound PSC attachments on existing instances. Skip preservation if desired
+		// disables PSC, since Cloud SQL rejects networkAttachmentUri when pscEnabled is false.
+		if in.Spec.Settings.IpConfiguration != nil &&
+			len(in.Spec.Settings.IpConfiguration.PscConfig) > 0 &&
+			in.Spec.Settings.IpConfiguration.PscConfig[0].NetworkAttachmentRef == nil &&
+			out.Settings.IpConfiguration.PscConfig != nil &&
+			out.Settings.IpConfiguration.PscConfig.PscEnabled &&
+			actual.Settings.IpConfiguration.PscConfig != nil &&
+			actual.Settings.IpConfiguration.PscConfig.NetworkAttachmentUri != "" {
+			out.Settings.IpConfiguration.PscConfig.NetworkAttachmentUri = actual.Settings.IpConfiguration.PscConfig.NetworkAttachmentUri
+		}
 	}
 	if in.Spec.Settings.LocationPreference == nil && actual != nil {
 		// Use GCP specified locationPreference.
@@ -168,6 +187,31 @@ func ApplySQLInstanceGCPDefaults(in *krm.SQLInstance, out *api.DatabaseInstance,
 		// re-reconciliation, we preserve the live GCP state when unset in KRM. This is the least
 		// destructive approach, preventing unintended drift, disruptive read replica restarts (if blindly defaulted to true), or infinite loops (if blindly set to false).
 		out.Settings.DatabaseReplicationEnabled = actual.Settings.DatabaseReplicationEnabled
+	}
+
+	// Backwards compatibility: preserve live GCP state when unset in KRM.
+	if in.Spec.Settings.FinalBackupConfig == nil && actual != nil && actual.Settings != nil {
+		out.Settings.FinalBackupConfig = actual.Settings.FinalBackupConfig
+	} else if in.Spec.Settings.FinalBackupConfig != nil && in.Spec.Settings.FinalBackupConfig.RetentionDays == nil && actual != nil && actual.Settings != nil && actual.Settings.FinalBackupConfig != nil {
+		if out.Settings.FinalBackupConfig != nil && direct.ValueOf(in.Spec.Settings.FinalBackupConfig.Enabled) {
+			out.Settings.FinalBackupConfig.RetentionDays = actual.Settings.FinalBackupConfig.RetentionDays
+		}
+	}
+	if in.Spec.Settings.RetainBackupsOnDelete == nil && actual != nil && actual.Settings != nil {
+		out.Settings.RetainBackupsOnDelete = actual.Settings.RetainBackupsOnDelete
+	}
+	if in.Spec.Settings.InsightsConfig != nil && in.Spec.Settings.InsightsConfig.EnhancedQueryInsightsEnabled == nil && actual != nil && actual.Settings != nil && actual.Settings.InsightsConfig != nil {
+		if out.Settings.InsightsConfig != nil {
+			out.Settings.InsightsConfig.EnhancedQueryInsightsEnabled = actual.Settings.InsightsConfig.EnhancedQueryInsightsEnabled
+		}
+	}
+
+	// WARNING: spec.settings.connectionPoolConfig is being UNMANAGED when is unspecified in the KRM object.
+	if in.Spec.Settings.ConnectionPoolConfig == nil && actual != nil && actual.Settings != nil {
+		// Backwards compatibility: because the controller cannot distinguish between pre-existing
+		// SQLInstances (created before this field was supported) and newly created ones during
+		// re-reconciliation, we preserve the live GCP state when unset in KRM.
+		out.Settings.ConnectionPoolConfig = actual.Settings.ConnectionPoolConfig
 	}
 
 	// Stage 2: Preserve any fields that are unmanaged by the user.

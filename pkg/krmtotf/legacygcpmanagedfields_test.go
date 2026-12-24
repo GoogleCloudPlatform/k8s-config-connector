@@ -22,6 +22,7 @@ import (
 	. "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/krmtotf"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/test"
 
+	tfschema "github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 )
@@ -32,6 +33,9 @@ func TestResolveGCPManagedFields(t *testing.T) {
 	tests := []struct {
 		name              string
 		kind              string
+		annotations       map[string]string
+		tfResource        *tfschema.Resource
+		liveState         *terraform.InstanceState
 		lastAppliedConfig map[string]interface{}
 		resourceExists    bool
 		inputConfig       map[string]interface{}
@@ -587,20 +591,154 @@ func TestResolveGCPManagedFields(t *testing.T) {
 				},
 			},
 		},
+		{
+			name: "ContainerCluster removes nodeConfig when remove-default-node-pool is true and liveState contains empty node_config map",
+			kind: "ContainerCluster",
+			annotations: map[string]string{
+				"cnrm.cloud.google.com/remove-default-node-pool": "true",
+			},
+			tfResource: &tfschema.Resource{
+				Schema: map[string]*tfschema.Schema{
+					"node_config": {
+						Type:     tfschema.TypeList,
+						MaxItems: 1,
+						Optional: true,
+						Elem: &tfschema.Resource{
+							Schema: map[string]*tfschema.Schema{
+								"machine_type": {
+									Type:     tfschema.TypeString,
+									Optional: true,
+								},
+								"disk_size_gb": {
+									Type:     tfschema.TypeInt,
+									Optional: true,
+								},
+								"advanced_machine_features": {
+									Type:     tfschema.TypeList,
+									MaxItems: 1,
+									Optional: true,
+									Elem: &tfschema.Resource{
+										Schema: map[string]*tfschema.Schema{
+											"threads_per_core": {
+												Type:     tfschema.TypeInt,
+												Optional: true,
+											},
+											"enable_nested_virtualization": {
+												Type:     tfschema.TypeBool,
+												Optional: true,
+											},
+										},
+									},
+								},
+							},
+						},
+					},
+				},
+			},
+			liveState: &terraform.InstanceState{
+				ID: "foo",
+				Attributes: map[string]string{
+					"node_config.#":                                                          "1",
+					"node_config.0.machine_type":                                             "",
+					"node_config.0.disk_size_gb":                                             "0",
+					"node_config.0.advanced_machine_features.#":                              "1",
+					"node_config.0.advanced_machine_features.0.threads_per_core":             "0",
+					"node_config.0.advanced_machine_features.0.enable_nested_virtualization": "false",
+				},
+			},
+			resourceExists: true,
+			lastAppliedConfig: map[string]interface{}{
+				"spec": map[string]interface{}{
+					"location": "us-central1-a",
+				},
+			},
+			inputConfig: map[string]interface{}{
+				"location": "us-central1-a",
+				"nodeConfig": map[string]interface{}{
+					"machineType": "e2-medium",
+				},
+			},
+			expectedConfig: map[string]interface{}{
+				"location": "us-central1-a",
+			},
+		},
+		{
+			name: "ContainerCluster preserves nodeConfig when remove-default-node-pool is true and liveState contains populated node_config",
+			kind: "ContainerCluster",
+			annotations: map[string]string{
+				"cnrm.cloud.google.com/remove-default-node-pool": "true",
+			},
+			tfResource: &tfschema.Resource{
+				Schema: map[string]*tfschema.Schema{
+					"node_config": {
+						Type:     tfschema.TypeList,
+						MaxItems: 1,
+						Optional: true,
+						Elem: &tfschema.Resource{
+							Schema: map[string]*tfschema.Schema{
+								"machine_type": {
+									Type:     tfschema.TypeString,
+									Optional: true,
+								},
+								"disk_size_gb": {
+									Type:     tfschema.TypeInt,
+									Optional: true,
+								},
+							},
+						},
+					},
+				},
+			},
+			liveState: &terraform.InstanceState{
+				ID: "foo",
+				Attributes: map[string]string{
+					"node_config.#":              "1",
+					"node_config.0.machine_type": "e2-medium",
+					"node_config.0.disk_size_gb": "100",
+				},
+			},
+			resourceExists: true,
+			lastAppliedConfig: map[string]interface{}{
+				"spec": map[string]interface{}{
+					"location": "us-central1-a",
+				},
+			},
+			inputConfig: map[string]interface{}{
+				"location": "us-central1-a",
+				"nodeConfig": map[string]interface{}{
+					"machineType": "e2-medium",
+				},
+			},
+			expectedConfig: map[string]interface{}{
+				"location": "us-central1-a",
+				"nodeConfig": map[string]interface{}{
+					"machineType": "e2-medium",
+				},
+			},
+		},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			r := resourceSkeleton()
+			if tc.tfResource != nil {
+				r.TFResource = tc.tfResource
+			}
 			r.SetGroupVersionKind(schema.GroupVersionKind{Kind: tc.kind})
 			lastAppliedConfigJSON, err := json.Marshal(tc.lastAppliedConfig)
 			if err != nil {
 				t.Fatalf("error marshaling last applied config: %v", err)
 			}
-			r.SetAnnotations(map[string]string{
+			annotations := map[string]string{
 				k8s.LastAppliedConfigurationAnnotation: string(lastAppliedConfigJSON),
-			})
+			}
+			for k, v := range tc.annotations {
+				annotations[k] = v
+			}
+			r.SetAnnotations(annotations)
 			var liveState *terraform.InstanceState
-			if tc.resourceExists {
+			if tc.liveState != nil {
+				liveState = tc.liveState
+			} else if tc.resourceExists {
 				// The content of the instance state does not matter here,
 				// as the diff function later handles the merge. We just
 				// need to supply *something* to mark this resource
@@ -615,6 +753,178 @@ func TestResolveGCPManagedFields(t *testing.T) {
 			}
 			if !test.Equals(t, tc.expectedConfig, config) {
 				t.Fatalf("expected config: %+v, actual: %+v", tc.expectedConfig, config)
+			}
+		})
+	}
+}
+
+func TestTopLevelObjectFieldExistsInStateMap(t *testing.T) {
+	tests := []struct {
+		name        string
+		state       map[string]interface{}
+		field       string
+		expected    bool
+		expectError bool
+	}{
+		{
+			name:     "field not in state",
+			state:    map[string]interface{}{},
+			field:    "foo",
+			expected: false,
+		},
+		{
+			name: "field not a slice",
+			state: map[string]interface{}{
+				"foo": "bar",
+			},
+			field:       "foo",
+			expectError: true,
+		},
+		{
+			name: "empty slice",
+			state: map[string]interface{}{
+				"foo": []interface{}{},
+			},
+			field:    "foo",
+			expected: false,
+		},
+		{
+			name: "slice with nil element",
+			state: map[string]interface{}{
+				"foo": []interface{}{nil},
+			},
+			field:    "foo",
+			expected: false,
+		},
+		{
+			name: "slice with false value preserves existence",
+			state: map[string]interface{}{
+				"foo": []interface{}{
+					map[string]interface{}{
+						"enabled": false,
+					},
+				},
+			},
+			field:    "foo",
+			expected: true,
+		},
+		{
+			name: "slice with zero int value preserves existence",
+			state: map[string]interface{}{
+				"foo": []interface{}{
+					map[string]interface{}{
+						"count": 0,
+					},
+				},
+			},
+			field:    "foo",
+			expected: true,
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := TopLevelObjectFieldExistsInStateMap(tc.state, tc.field)
+			if tc.expectError {
+				if err == nil {
+					t.Fatalf("expected error, got nil")
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("unexpected error: %v", err)
+			}
+			if got != tc.expected {
+				t.Fatalf("expected %v, got %v", tc.expected, got)
+			}
+		})
+	}
+}
+
+func TestIsContainerClusterNodeConfigEmpty(t *testing.T) {
+	tests := []struct {
+		name     string
+		input    interface{}
+		expected bool
+	}{
+		{
+			name:     "nil input",
+			input:    nil,
+			expected: true,
+		},
+		{
+			name:     "empty slice",
+			input:    []interface{}{},
+			expected: true,
+		},
+		{
+			name: "slice with nil element",
+			input: []interface{}{
+				nil,
+			},
+			expected: true,
+		},
+		{
+			name: "slice with empty map",
+			input: []interface{}{
+				map[string]interface{}{},
+			},
+			expected: true,
+		},
+		{
+			name: "slice with empty/zero node_config and advanced_machine_features",
+			input: []interface{}{
+				map[string]interface{}{
+					"machine_type": "",
+					"disk_size_gb": 0,
+					"advanced_machine_features": []interface{}{
+						map[string]interface{}{
+							"threads_per_core":             0,
+							"enable_nested_virtualization": false,
+						},
+					},
+				},
+			},
+			expected: true,
+		},
+		{
+			name: "slice with populated machine_type",
+			input: []interface{}{
+				map[string]interface{}{
+					"machine_type": "e2-medium",
+				},
+			},
+			expected: false,
+		},
+		{
+			name: "slice with non-zero disk_size_gb",
+			input: []interface{}{
+				map[string]interface{}{
+					"disk_size_gb": 100,
+				},
+			},
+			expected: false,
+		},
+		{
+			name: "slice with populated advanced_machine_features",
+			input: []interface{}{
+				map[string]interface{}{
+					"advanced_machine_features": []interface{}{
+						map[string]interface{}{
+							"enable_nested_virtualization": true,
+						},
+					},
+				},
+			},
+			expected: false,
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			got := IsContainerClusterNodeConfigEmpty(tc.input)
+			if got != tc.expected {
+				t.Fatalf("expected %v, got %v", tc.expected, got)
 			}
 		})
 	}

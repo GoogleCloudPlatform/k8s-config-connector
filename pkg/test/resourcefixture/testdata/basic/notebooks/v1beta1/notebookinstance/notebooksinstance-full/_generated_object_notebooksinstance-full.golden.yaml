@@ -21,7 +21,7 @@ spec:
   instanceOwners:
   - ${projectNumber}-compute@developer.gserviceaccount.com
   kmsKeyRef:
-    external: projects/${projectId}/locations/us-central1/keyRings/${networkID}/cryptoKeys/${networkID}
+    external: projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-${uniqueId}
   labels:
     environment: development
     team: config-connector-team
@@ -40,7 +40,7 @@ spec:
   reservationAffinity:
     consumeReservationType: NO_RESERVATION
   serviceAccountRef:
-    name: ${networkID}
+    name: iamsa-${uniqueId}
   serviceAccountScopes:
   - https://www.googleapis.com/auth/devstorage.read_only
   - https://www.googleapis.com/auth/logging.write

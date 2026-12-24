@@ -31,5 +31,29 @@
   - Generated and verified `_http_mock.log` for both `runinstance-minimal` and `runinstance-maximal` fixtures.
   - Verified `TestGoldenLogAlignment` and `./dev/ci/presubmits/tests-e2e-fixtures-suite run` pass with zero errors.
 
+### [2026-12-14] TF Field: Add template.volumes.gcs to RunService
+- **Context**: Adding support for `spec.template.volumes[].gcs` on `RunService` (`run.cnrm.cloud.google.com/v1beta1`) managed by the Terraform-default controller (`google_cloud_run_v2_service`).
+- **Decisions & Implementation**:
+  - Patched vendored TPG Beta (`third_party/github.com/hashicorp/terraform-provider-google-beta/google-beta/services/cloudrunv2/resource_cloud_run_v2_service.go`) to add `gcs` under `volumes` schema with subfields `bucket` (required string), `read_only` (optional bool), and `mount_options` (optional string list).
+  - Implemented `flattenCloudRunV2ServiceTemplateVolumesGcs` and `expandCloudRunV2ServiceTemplateVolumesGcs` helpers; ensured nil/empty slices are returned when blocks are absent to avoid spurious diffs.
+  - Configured `template.volumes.gcs.bucket` resource reference to `StorageBucket` (`storage.cnrm.cloud.google.com/v1beta1`) with `bucketRef` key in `config/servicemappings/run.yaml`.
+  - Removed `RunService` from `ShouldTestRereconiliation` exclusions in `tests/e2e/ratcheting.go`.
+  - Regenerated CRD manifests and docs (`make manifests` and `make resource-docs`).
+  - Added `runservicegcs` fixture requiring `executionEnvironment: EXECUTION_ENVIRONMENT_GEN2` for GCS FUSE mounting, tested in-place mutation of `readOnly` and `mountOptions` in `update.yaml`, and recorded live GCP traffic with `RECORD_AUDIT_PROBE=1`.
+  - Verified MockGCP alignment and passing presubmits across all 26 fixtures for `run`.
+
+### [2026-12-17] TF Field: Add iapEnabled to RunService
+- **Context**: Adding support for `spec.iapEnabled` on `RunService` (`run.cnrm.cloud.google.com/v1beta1`) managed by the Terraform-default controller (`google_cloud_run_v2_service`).
+- **Decisions & Implementation**:
+  - Patched vendored TPG Beta `third_party/github.com/hashicorp/terraform-provider-google-beta/google-beta/services/cloudrunv2/resource_cloud_run_v2_service.go` to add `iap_enabled` (optional boolean) to the schema, along with corresponding expander and flattener functions.
+  - Added protobuf patch to `mockgcp/apply-proto-patches.sh` and updated `mockgcp/generated/mockgcp/cloud/run/v2/service.pb.go` and `mockgcp/mockrun/services.go` to support `iapEnabled` handling and field-mask propagation for update operations.
+  - Regenerated CRD manifests (`make manifests`) and resource documentation (`make resource-docs`).
+  - Added unit test suites in `third_party/github.com/hashicorp/terraform-provider-google-beta/google-beta/services/cloudrunv2/resource_cloud_run_v2_service_iap_test.go`, `pkg/krmtotf/runservice_iap_test.go`, and `mockgcp/mockrun/services_test.go`.
+  - Created test fixtures `runserviceiapenabled` and `runserviceiapenabledtoggle`, verifying both create/update with `iapEnabled: true` and updating from `true` to `false`.
+  - Recorded live GCP traffic against project `cnrm-barni-4` with `RECORD_AUDIT_PROBE=1 hack/record-gcp` capturing `_http.log` and `_audit_probe.log`, committed the baseline, and verified alignment with MockGCP via `hack/compare-mock`.
+  - Ran and verified all 29 tests in the full run service fixture presubmit suite (`dev/ci/presubmits/tests-e2e-fixtures-suite run`).
+
+
+
 
 

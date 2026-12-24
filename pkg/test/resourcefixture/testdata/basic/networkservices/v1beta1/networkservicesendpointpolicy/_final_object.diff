@@ -1,0 +1,13 @@
+6d5
+<     cnrm.cloud.google.com/state-into-spec: absent
+10c9
+<   generation: 3
+---
+>   generation: 2
+31d29
+<   resourceID: networkservicesendpointpolicy-${uniqueId}
+47c45,46
+<   observedGeneration: 3
+---
+>   externalRef: projects/${projectId}/locations/global/endpointPolicies/networkservicesendpointpolicy-${uniqueId}
+>   observedGeneration: 2

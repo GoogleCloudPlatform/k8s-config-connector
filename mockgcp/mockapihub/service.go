@@ -71,6 +71,8 @@ func (s *MockService) Register(grpcServer *grpc.Server) {
 	pb.RegisterApiHubCurateServer(grpcServer, s.apiHubServer)
 	pb.RegisterApiHubPluginServer(grpcServer, s.apiHubServer)
 	pb.RegisterProvisioningServer(grpcServer, s.apiHubServer)
+	pb.RegisterRuntimeProjectAttachmentServiceServer(grpcServer, s.apiHubServer)
+	pb.RegisterLintingServiceServer(grpcServer, s.apiHubServer)
 }
 
 func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (http.Handler, error) {
@@ -78,6 +80,8 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 		pbhttp.RegisterApiHubHandler,
 		pbhttp.RegisterApiHubDependenciesHandler,
 		pbhttp.RegisterProvisioningHandler,
+		pbhttp.RegisterRuntimeProjectAttachmentServiceHandler,
+		pbhttp.RegisterLintingServiceHandler,
 		s.operations.RegisterOperationsPath("/v1/{prefix=**}/operations/{name}"))
 	if err != nil {
 		return nil, err
@@ -107,6 +111,10 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 	provisioningMux.AddService(pb.NewProvisioningClient(conn))
 
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.Contains(r.URL.Path, "/styleGuide") {
+			mux.ServeHTTP(w, r)
+			return
+		}
 		if strings.Contains(r.URL.Path, "/curations") || strings.Contains(r.URL.Path, "/plugins") {
 			curateMux.ServeHTTP(w, r)
 			return

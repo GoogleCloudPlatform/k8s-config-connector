@@ -1066,6 +1066,38 @@ spec:
                 - clientTLSPolicyRef
                 - subjectAltNames
                 type: object
+              serviceLbPolicyRef:
+                description: The full or partial URL of the service lb policy that
+                  this backend service is associated with. Can only be set if load
+                  balancing scheme is EXTERNAL, EXTERNAL_MANAGED, INTERNAL_MANAGED
+                  or INTERNAL_SELF_MANAGED and the scope is global.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: A reference to an externally managed NetworkServicesServiceLBPolicy
+                      resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/serviceLbPolicies/{{serviceLbPolicyID}}".
+                    type: string
+                  name:
+                    description: The name of a NetworkServicesServiceLBPolicy resource.
+                    type: string
+                  namespace:
+                    description: The namespace of a NetworkServicesServiceLBPolicy
+                      resource.
+                    type: string
+                type: object
               sessionAffinity:
                 description: 'Type of session affinity to use. The default is NONE.
                   Only NONE and HEADER_FIELD are supported when the backend service

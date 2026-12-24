@@ -95,6 +95,8 @@ disk:
     string: string
   mode: string
   provisionedIops: integer
+  resourceManagerTags:
+    string: string
   resourcePolicies:
   - external: string
     name: string
@@ -187,6 +189,8 @@ reservationAffinity:
     - string
   type: string
 resourceID: string
+resourceManagerTags:
+  string: string
 resourcePolicies:
 - external: string
   name: string
@@ -477,6 +481,16 @@ tags:
         <td>
             <p><code class="apitype">integer</code></p>
             <p>Immutable. Indicates how many IOPS to provision for the disk. This sets the number of I/O operations per second that the disk can handle. Values must be between 10,000 and 120,000. For more details, see the [Extreme persistent disk documentation](https://cloud.google.com/compute/docs/disks/extreme-persistent-disk).</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>disk[].resourceManagerTags</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">map (key: string, value: string)</code></p>
+            <p>Immutable. A map of resource manager tags. Resource manager tag keys and values have the same definition as resource manager tags. Keys must be in the format tagKeys/{tag_key_id}, and values are in the format tagValues/456. The field is ignored (both PUT & PATCH) when empty.</p>
         </td>
     </tr>
     <tr>
@@ -1483,6 +1497,16 @@ local SSD.</p>
         <td>
             <p><code class="apitype">string</code></p>
             <p>Immutable. Optional. The name of the resource. Used for creation and acquisition. When unset, the value of `metadata.name` is used as the default.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>resourceManagerTags</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">map (key: string, value: string)</code></p>
+            <p>Immutable. A map of resource manager tags. Resource manager tag keys and values have the same definition as resource manager tags. Keys must be in the format tagKeys/{tag_key_id}, and values are in the format tagValues/456. The field is ignored (both PUT & PATCH) when empty.</p>
         </td>
     </tr>
     <tr>

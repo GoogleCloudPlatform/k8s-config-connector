@@ -147,6 +147,12 @@ func (s *NetworksV1) Patch(ctx context.Context, req *pb.PatchNetworkRequest) (*p
 			}
 			obj.RoutingConfig.RoutingMode = req.GetNetworkResource().GetRoutingConfig().RoutingMode
 		}
+		if req.GetNetworkResource().GetRoutingConfig().BgpBestPathSelectionMode != nil {
+			if obj.RoutingConfig == nil {
+				obj.RoutingConfig = &pb.NetworkRoutingConfig{}
+			}
+			obj.RoutingConfig.BgpBestPathSelectionMode = req.GetNetworkResource().GetRoutingConfig().BgpBestPathSelectionMode
+		}
 	}
 
 	operationType := "compute.networks.patch"

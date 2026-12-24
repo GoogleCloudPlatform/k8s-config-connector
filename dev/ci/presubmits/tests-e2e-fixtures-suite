@@ -99,3 +99,7 @@ ${PARALLEL_TEST_RUNNER} \
     -check-unchanged="${CHECK_UNCHANGED}" \
     ${SHARD_FLAGS} \
     -- ${REPO_ROOT}/dev/tasks/run-e2e
+
+if [[ "${SERVICE}" != "reconcileintervalannotations" && "${SERVICE}" != "stateabsentinspec" ]]; then
+  ${REPO_ROOT}/dev/ci/presubmits/tests-e2e-acquire "${SERVICE}" "${SHARD_INDEX}" "${TOTAL_SHARDS}"
+fi

@@ -48,6 +48,10 @@ type ComputeNetworkSpec struct {
 	// +optional
 	AutoCreateSubnetworks *bool `json:"autoCreateSubnetworks,omitempty"`
 
+	/* The BGP best path selection algorithm to be employed within this network for dynamic routes learned by Cloud Routers. Can be 'LEGACY' (default) or 'STANDARD'. Possible values: ["LEGACY", "STANDARD"]. */
+	// +optional
+	BgpBestPathSelectionMode *string `json:"bgpBestPathSelectionMode,omitempty"`
+
 	/* If set to 'true', default routes ('0.0.0.0/0') will be deleted immediately after network creation. Defaults to 'false'. */
 	// +optional
 	DeleteDefaultRoutesOnCreate *bool `json:"deleteDefaultRoutesOnCreate,omitempty"`

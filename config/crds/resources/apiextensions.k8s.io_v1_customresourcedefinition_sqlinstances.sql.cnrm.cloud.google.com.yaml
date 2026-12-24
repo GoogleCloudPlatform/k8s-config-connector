@@ -426,6 +426,29 @@ spec:
                   collation:
                     description: Immutable. The name of server instance collation.
                     type: string
+                  connectionPoolConfig:
+                    description: Specifies the managed connection pooling configuration
+                      for the instance.
+                    properties:
+                      connectionPoolingEnabled:
+                        description: True if managed connection pooling is enabled.
+                        type: boolean
+                      flags:
+                        description: Optional. List of connection pool configuration
+                          flags.
+                        items:
+                          properties:
+                            name:
+                              description: The name of the flag.
+                              type: string
+                            value:
+                              description: The value of the flag. Boolean flags are
+                                set to 'on' for true and 'off' for false. This field
+                                must be omitted if the flag doesn't take a value.
+                              type: string
+                          type: object
+                        type: array
+                    type: object
                   connectorEnforcement:
                     description: Specifies if connections must use Cloud SQL connectors.
                     type: string
@@ -444,6 +467,18 @@ spec:
                         description: Whether data cache is enabled for the instance.
                         type: boolean
                     type: object
+                  dataDiskProvisionedIops:
+                    description: Optional. Provisioned number of I/O operations per
+                      second for the data disk. This field is only used for hyperdisk-balanced
+                      disk types.
+                    format: int64
+                    type: integer
+                  dataDiskProvisionedThroughput:
+                    description: Optional. Provisioned throughput measured in MiB
+                      per second for the data disk. This field is only used for hyperdisk-balanced
+                      disk types.
+                    format: int64
+                    type: integer
                   databaseFlags:
                     items:
                       properties:
@@ -513,9 +548,27 @@ spec:
                     description: The edition of the instance, can be ENTERPRISE or
                       ENTERPRISE_PLUS.
                     type: string
+                  finalBackupConfig:
+                    description: Optional. The final backup configuration for the
+                      instance.
+                    properties:
+                      enabled:
+                        description: Whether the final backup is enabled for the instance.
+                        type: boolean
+                      retentionDays:
+                        description: The number of days to retain the final backup
+                          after the instance deletion. The final backup will be purged
+                          at (time_of_instance_deletion + retention_days).
+                        format: int64
+                        type: integer
+                    type: object
                   insightsConfig:
                     description: Configuration of Query Insights.
                     properties:
+                      enhancedQueryInsightsEnabled:
+                        description: Optional. True if Enhanced Query Insights feature
+                          is enabled.
+                        type: boolean
                       queryInsightsEnabled:
                         description: True if Query Insights feature is enabled.
                         type: boolean
@@ -621,6 +674,48 @@ spec:
                               items:
                                 type: string
                               type: array
+                            networkAttachmentRef:
+                              description: 'Optional. The network attachment of the
+                                consumer network that the Private Service Connect
+                                enabled Cloud SQL instance is authorized to connect
+                                via PSC interface. Requires `pscEnabled: true` and
+                                a `ComputeNetworkAttachment` in the same region as
+                                the instance. Omitting or removing this field leaves
+                                any existing network attachment unchanged; detach
+                                it out-of-band in Cloud SQL if needed. Enabling, changing,
+                                or disabling PSC outbound connectivity takes approximately
+                                8 minutes and incurs brief database downtime, and
+                                GCP prevents deleting an attached `ComputeNetworkAttachment`
+                                until it is detached or the `SQLInstance` is deleted.'
+                              oneOf:
+                              - not:
+                                  required:
+                                  - external
+                                required:
+                                - name
+                              - not:
+                                  anyOf:
+                                  - required:
+                                    - name
+                                  - required:
+                                    - namespace
+                                required:
+                                - external
+                              properties:
+                                external:
+                                  description: A reference to an externally managed
+                                    ComputeNetworkAttachment resource. Should be in
+                                    the format "projects/{{projectID}}/regions/{{region}}/networkAttachments/{{networkattachmentID}}".
+                                  type: string
+                                name:
+                                  description: The name of a ComputeNetworkAttachment
+                                    resource.
+                                  type: string
+                                namespace:
+                                  description: The namespace of a ComputeNetworkAttachment
+                                    resource.
+                                  type: string
+                              type: object
                             pscEnabled:
                               description: Whether PSC connectivity is enabled for
                                 this instance.
@@ -737,6 +832,13 @@ spec:
                       Specifying this field has no-ops; it's recommended to remove
                       this field from your configuration.
                     type: string
+                  retainBackupsOnDelete:
+                    description: Optional. When this parameter is set to true, Cloud
+                      SQL retains backups of the instance even after the instance
+                      is deleted. The ON_DEMAND backup will be retained until customer
+                      deletes the backup or the project. The AUTOMATED backup will
+                      be retained based on the backups retention setting.
+                    type: boolean
                   sqlServerAuditConfig:
                     properties:
                       bucketRef:
@@ -835,6 +937,9 @@ spec:
                 type: string
               dnsName:
                 description: The dns name of the instance.
+                type: string
+              externalRef:
+                description: A unique specifier for the SQLInstance resource in GCP.
                 type: string
               firstIpAddress:
                 type: string

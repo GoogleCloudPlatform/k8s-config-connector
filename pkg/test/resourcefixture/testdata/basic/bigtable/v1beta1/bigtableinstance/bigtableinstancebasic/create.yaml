@@ -19,13 +19,17 @@ metadata:
 spec:
   displayName: BigtableSample
   instanceType: PRODUCTION
+  edition: ENTERPRISE
   cluster:
   - clusterId: cluster-1-${uniqueId}
     zone: us-central1-a
     numNodes: 1
+    nodeScalingFactor: NodeScalingFactor1X
   - clusterId: cluster-2-${uniqueId}
     zone: us-west1-b
-    numNodes: 1
+    numNodes: 2
+    nodeScalingFactor: NodeScalingFactor2X
   - clusterId: cluster-3-${uniqueId}
     zone: us-east1-d
     numNodes: 3
+    nodeScalingFactor: NodeScalingFactor1X

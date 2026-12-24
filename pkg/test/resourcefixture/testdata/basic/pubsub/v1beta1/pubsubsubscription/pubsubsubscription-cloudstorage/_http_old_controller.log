@@ -1,3 +1,4 @@
+# Phase: CREATE
 POST https://cloudresourcemanager.googleapis.com/v1/projects/${projectId}:getIamPolicy?alt=json&prettyPrint=false
 Content-Type: application/json
 
@@ -18,99 +19,6 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "etag": "abcdef0123A="
-}
-
----
-
-POST https://cloudresourcemanager.googleapis.com/v1/projects/${projectId}:getIamPolicy?alt=json&prettyPrint=false
-Content-Type: application/json
-
-{
-  "options": {
-    "requestedPolicyVersion": 3
-  }
-}
-
-200 OK
-Content-Type: application/json; charset=UTF-8
-Server: ESF
-Vary: Origin
-Vary: X-Origin
-Vary: Referer
-X-Content-Type-Options: nosniff
-X-Frame-Options: SAMEORIGIN
-X-Xss-Protection: 0
-
-{
-  "etag": "abcdef0123A="
-}
-
----
-
-POST https://cloudresourcemanager.googleapis.com/v1/projects/${projectId}:getIamPolicy?alt=json&prettyPrint=false
-Content-Type: application/json
-
-{
-  "options": {
-    "requestedPolicyVersion": 3
-  }
-}
-
-200 OK
-Content-Type: application/json; charset=UTF-8
-Server: ESF
-Vary: Origin
-Vary: X-Origin
-Vary: Referer
-X-Content-Type-Options: nosniff
-X-Frame-Options: SAMEORIGIN
-X-Xss-Protection: 0
-
-{
-  "etag": "abcdef0123A="
-}
-
----
-
-POST https://cloudresourcemanager.googleapis.com/v1/projects/${projectId}:setIamPolicy?alt=json&prettyPrint=false
-Content-Type: application/json
-
-{
-  "policy": {
-    "bindings": [
-      {
-        "members": [
-          "serviceAccount:service-${projectNumber}@gcp-sa-pubsub.iam.gserviceaccount.com"
-        ],
-        "role": "roles/storage.admin"
-      }
-    ],
-    "etag": "abcdef0123A=",
-    "version": 3
-  },
-  "updateMask": "bindings,etag,auditConfigs"
-}
-
-200 OK
-Content-Type: application/json; charset=UTF-8
-Server: ESF
-Vary: Origin
-Vary: X-Origin
-Vary: Referer
-X-Content-Type-Options: nosniff
-X-Frame-Options: SAMEORIGIN
-X-Xss-Protection: 0
-
-{
-  "bindings": [
-    {
-      "members": [
-        "serviceAccount:service-${projectNumber}@gcp-sa-pubsub.iam.gserviceaccount.com"
-      ],
-      "role": "roles/storage.admin"
-    }
-  ],
   "etag": "abcdef0123A=",
   "version": 1
 }
@@ -137,116 +45,6 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "bindings": [
-    {
-      "members": [
-        "serviceAccount:service-${projectNumber}@gcp-sa-pubsub.iam.gserviceaccount.com"
-      ],
-      "role": "roles/storage.admin"
-    }
-  ],
-  "etag": "abcdef0123A=",
-  "version": 1
-}
-
----
-
-POST https://cloudresourcemanager.googleapis.com/v1/projects/${projectId}:getIamPolicy?alt=json&prettyPrint=false
-Content-Type: application/json
-
-{
-  "options": {
-    "requestedPolicyVersion": 3
-  }
-}
-
-200 OK
-Content-Type: application/json; charset=UTF-8
-Server: ESF
-Vary: Origin
-Vary: X-Origin
-Vary: Referer
-X-Content-Type-Options: nosniff
-X-Frame-Options: SAMEORIGIN
-X-Xss-Protection: 0
-
-{
-  "bindings": [
-    {
-      "members": [
-        "serviceAccount:service-${projectNumber}@gcp-sa-pubsub.iam.gserviceaccount.com"
-      ],
-      "role": "roles/storage.admin"
-    }
-  ],
-  "etag": "abcdef0123A=",
-  "version": 1
-}
-
----
-
-POST https://cloudresourcemanager.googleapis.com/v1/projects/${projectId}:getIamPolicy?alt=json&prettyPrint=false
-Content-Type: application/json
-
-{
-  "options": {
-    "requestedPolicyVersion": 3
-  }
-}
-
-200 OK
-Content-Type: application/json; charset=UTF-8
-Server: ESF
-Vary: Origin
-Vary: X-Origin
-Vary: Referer
-X-Content-Type-Options: nosniff
-X-Frame-Options: SAMEORIGIN
-X-Xss-Protection: 0
-
-{
-  "bindings": [
-    {
-      "members": [
-        "serviceAccount:service-${projectNumber}@gcp-sa-pubsub.iam.gserviceaccount.com"
-      ],
-      "role": "roles/storage.admin"
-    }
-  ],
-  "etag": "abcdef0123A=",
-  "version": 1
-}
-
----
-
-POST https://cloudresourcemanager.googleapis.com/v1/projects/${projectId}:getIamPolicy?alt=json&prettyPrint=false
-Content-Type: application/json
-
-{
-  "options": {
-    "requestedPolicyVersion": 3
-  }
-}
-
-200 OK
-Content-Type: application/json; charset=UTF-8
-Server: ESF
-Vary: Origin
-Vary: X-Origin
-Vary: Referer
-X-Content-Type-Options: nosniff
-X-Frame-Options: SAMEORIGIN
-X-Xss-Protection: 0
-
-{
-  "bindings": [
-    {
-      "members": [
-        "serviceAccount:service-${projectNumber}@gcp-sa-pubsub.iam.gserviceaccount.com"
-      ],
-      "role": "roles/storage.admin"
-    }
-  ],
   "etag": "abcdef0123A=",
   "version": 1
 }
@@ -301,6 +99,35 @@ X-Xss-Protection: 0
     "cnrm-test": "true",
     "managed-by-cnrm": "true"
   },
+  "messageStoragePolicy": {
+    "allowedPersistenceRegions": [
+      "asia-east1",
+      "asia-northeast1",
+      "asia-northeast2",
+      "asia-southeast1",
+      "australia-southeast1",
+      "europe-north1",
+      "europe-north2",
+      "europe-west1",
+      "europe-west2",
+      "europe-west3",
+      "europe-west4",
+      "southamerica-west1",
+      "us-central1",
+      "us-central2",
+      "us-central6",
+      "us-east1",
+      "us-east4",
+      "us-east5",
+      "us-east7",
+      "us-south1",
+      "us-west1",
+      "us-west2",
+      "us-west3",
+      "us-west4",
+      "us-west8"
+    ]
+  },
   "name": "projects/${projectId}/topics/pubsubtopic-${uniqueId}"
 }
 
@@ -323,6 +150,35 @@ X-Xss-Protection: 0
   "labels": {
     "cnrm-test": "true",
     "managed-by-cnrm": "true"
+  },
+  "messageStoragePolicy": {
+    "allowedPersistenceRegions": [
+      "asia-east1",
+      "asia-northeast1",
+      "asia-northeast2",
+      "asia-southeast1",
+      "australia-southeast1",
+      "europe-north1",
+      "europe-north2",
+      "europe-west1",
+      "europe-west2",
+      "europe-west3",
+      "europe-west4",
+      "southamerica-west1",
+      "us-central1",
+      "us-central2",
+      "us-central6",
+      "us-east1",
+      "us-east4",
+      "us-east5",
+      "us-east7",
+      "us-south1",
+      "us-west1",
+      "us-west2",
+      "us-west3",
+      "us-west4",
+      "us-west8"
+    ]
   },
   "name": "projects/${projectId}/topics/pubsubtopic-${uniqueId}"
 }
@@ -779,13 +635,17 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: UPDATE
 PATCH https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?alt=json&updateMask=cloudStorageConfig%2CackDeadlineSeconds%2CmessageRetentionDuration%2CretainAckedMessages%2CexpirationPolicy%2CdeadLetterPolicy%2CretryPolicy
 Content-Type: application/json
 
 {
   "subscription": {
-    "ackDeadlineSeconds": 300,
+    "ackDeadlineSeconds": 400,
     "cloudStorageConfig": {
+      "avroConfig": {
+        "writeMetadata": false
+      },
       "bucket": "storagebucket-2-${uniqueId}",
       "filenamePrefix": "test-prefix-updated",
       "filenameSuffix": "test-suffix-updated",
@@ -825,13 +685,13 @@ X-Xss-Protection: 0
 {
   "ackDeadlineSeconds": 400,
   "cloudStorageConfig": {
+    "avroConfig": {},
     "bucket": "storagebucket-2-${uniqueId}",
     "filenamePrefix": "test-prefix-updated",
     "filenameSuffix": "test-suffix-updated",
     "maxBytes": "102400",
     "maxDuration": "400s",
-    "state": "ACTIVE",
-    "textConfig": {}
+    "state": "ACTIVE"
   },
   "deadLetterPolicy": {
     "deadLetterTopic": "projects/${projectId}/topics/pubsubtopic-${uniqueId}",
@@ -879,13 +739,13 @@ X-Xss-Protection: 0
 {
   "ackDeadlineSeconds": 400,
   "cloudStorageConfig": {
+    "avroConfig": {},
     "bucket": "storagebucket-2-${uniqueId}",
     "filenamePrefix": "test-prefix-updated",
     "filenameSuffix": "test-suffix-updated",
     "maxBytes": "102400",
     "maxDuration": "400s",
-    "state": "ACTIVE",
-    "textConfig": {}
+    "state": "ACTIVE"
   },
   "deadLetterPolicy": {
     "deadLetterTopic": "projects/${projectId}/topics/pubsubtopic-${uniqueId}",
@@ -913,6 +773,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: DELETE
 DELETE https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?alt=json
 Content-Type: application/json
 
@@ -983,11 +844,7 @@ Vary: Origin
 Vary: X-Origin
 
 {
-  "kind": "storage#objects",
-  "prefixes": [
-    "testfolder",
-    "testmanagedfolder"
-  ]
+  "kind": "storage#objects"
 }
 
 ---
@@ -1057,11 +914,7 @@ Vary: Origin
 Vary: X-Origin
 
 {
-  "kind": "storage#objects",
-  "prefixes": [
-    "testfolder",
-    "testmanagedfolder"
-  ]
+  "kind": "storage#objects"
 }
 
 ---
@@ -1095,6 +948,35 @@ X-Xss-Protection: 0
   "labels": {
     "cnrm-test": "true",
     "managed-by-cnrm": "true"
+  },
+  "messageStoragePolicy": {
+    "allowedPersistenceRegions": [
+      "asia-east1",
+      "asia-northeast1",
+      "asia-northeast2",
+      "asia-southeast1",
+      "australia-southeast1",
+      "europe-north1",
+      "europe-north2",
+      "europe-west1",
+      "europe-west2",
+      "europe-west3",
+      "europe-west4",
+      "southamerica-west1",
+      "us-central1",
+      "us-central2",
+      "us-central6",
+      "us-east1",
+      "us-east4",
+      "us-east5",
+      "us-east7",
+      "us-south1",
+      "us-west1",
+      "us-west2",
+      "us-west3",
+      "us-west4",
+      "us-west8"
+    ]
   },
   "name": "projects/${projectId}/topics/pubsubtopic-${uniqueId}"
 }

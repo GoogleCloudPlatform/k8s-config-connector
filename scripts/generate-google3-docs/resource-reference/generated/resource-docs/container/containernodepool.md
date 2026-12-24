@@ -82,6 +82,9 @@ clusterRef:
   namespace: string
 initialNodeCount: integer
 location: string
+maintenancePolicy:
+  exclusionUntilEndOfSupport:
+    enabled: boolean
 management:
   autoRepair: boolean
   autoUpgrade: boolean
@@ -175,6 +178,7 @@ nodeConfig:
     localSsdCount: integer
   fastSocket:
     enabled: boolean
+  flexStart: boolean
   gcfsConfig:
     enabled: boolean
   guestAccelerator:
@@ -199,6 +203,7 @@ nodeConfig:
     imageGcLowThresholdPercent: integer
     imageMaximumGcAge: string
     imageMinimumGcAge: string
+    insecureKubeletReadonlyPortEnabled: boolean
     podPidsLimit: integer
   labels:
     string: string
@@ -420,6 +425,36 @@ version: string
         <td>
             <p><code class="apitype">string</code></p>
             <p>Immutable. The location (region or zone) of the cluster.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>maintenancePolicy</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>Maintenance policy for this NodePool.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>maintenancePolicy.exclusionUntilEndOfSupport</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>Maintenance exclusion until the end of support.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>maintenancePolicy.exclusionUntilEndOfSupport.enabled</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">boolean</code></p>
+            <p>Whether to enable the maintenance exclusion until the end of support for this NodePool.</p>
         </td>
     </tr>
     <tr>
@@ -1434,6 +1469,16 @@ version: string
     </tr>
     <tr>
         <td>
+            <p><code>nodeConfig.flexStart</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">boolean</code></p>
+            <p>Immutable. Flex Start flag for enabling Flex Start VM.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
             <p><code>nodeConfig.gcfsConfig</code></p>
             <p><i>Optional</i></p>
         </td>
@@ -1680,6 +1725,16 @@ version: string
         <td>
             <p><code class="apitype">string</code></p>
             <p>Minimum age for an unused image before it is garbage collected.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>nodeConfig.kubeletConfig.insecureKubeletReadonlyPortEnabled</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">boolean</code></p>
+            <p>Enable or disable Kubelet read only port.</p>
         </td>
     </tr>
     <tr>
@@ -2618,6 +2673,8 @@ observedState:
     - effect: string
       key: string
       value: string
+  status: string
+  statusMessage: string
   version: string
 operation: string
 ```
@@ -2767,6 +2824,20 @@ operation: string
         <td>
             <p><code class="apitype">string</code></p>
             <p>Value for taint.</p>
+        </td>
+    </tr>
+    <tr>
+        <td><code>observedState.status</code></td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>The status of the nodes in this pool instance.</p>
+        </td>
+    </tr>
+    <tr>
+        <td><code>observedState.statusMessage</code></td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Additional information about the current status of this node pool instance, if available.</p>
         </td>
     </tr>
     <tr>

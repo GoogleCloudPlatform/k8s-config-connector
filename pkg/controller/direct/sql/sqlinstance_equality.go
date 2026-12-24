@@ -151,10 +151,17 @@ func DiffSettingsAt(desired *api.Settings, actual *api.Settings, now time.Time) 
 	if desired.ConnectorEnforcement != actual.ConnectorEnforcement {
 		diff.AddField(".settings.connectorEnforcement", actual.ConnectorEnforcement, desired.ConnectorEnforcement)
 	}
+	diff.AddDiff(DiffConnectionPoolConfig(desired.ConnectionPoolConfig, actual.ConnectionPoolConfig))
 	// Ignore CrashSafeReplicationEnabled. It is only applicable to first-gen instances.
 	diff.AddDiff(DiffDataCacheConfig(desired.DataCacheConfig, actual.DataCacheConfig))
 	if desired.DataDiskSizeGb != actual.DataDiskSizeGb {
 		diff.AddField(".settings.dataDiskSizeGb", actual.DataDiskSizeGb, desired.DataDiskSizeGb)
+	}
+	if desired.DataDiskProvisionedIops != actual.DataDiskProvisionedIops {
+		diff.AddField(".settings.dataDiskProvisionedIops", actual.DataDiskProvisionedIops, desired.DataDiskProvisionedIops)
+	}
+	if desired.DataDiskProvisionedThroughput != actual.DataDiskProvisionedThroughput {
+		diff.AddField(".settings.dataDiskProvisionedThroughput", actual.DataDiskProvisionedThroughput, desired.DataDiskProvisionedThroughput)
 	}
 	if desired.DataDiskType != actual.DataDiskType {
 		diff.AddField(".settings.dataDiskType", actual.DataDiskType, desired.DataDiskType)
@@ -172,6 +179,7 @@ func DiffSettingsAt(desired *api.Settings, actual *api.Settings, now time.Time) 
 	}
 	// Ignore EnableDataplexIntegration. It is not supported in KRM API.
 	// Ignore EnableGoogleMlIntegration. It is not supported in KRM API.
+	diff.AddDiff(DiffFinalBackupConfig(desired.FinalBackupConfig, actual.FinalBackupConfig))
 	diff.AddDiff(DiffInsightsConfig(desired.InsightsConfig, actual.InsightsConfig))
 	diff.AddDiff(DiffIpConfigurationAt(desired.IpConfiguration, actual.IpConfiguration, now))
 	// Ignore Kind. It is sometimes not set in API responses.
@@ -183,6 +191,9 @@ func DiffSettingsAt(desired *api.Settings, actual *api.Settings, now time.Time) 
 	}
 	if desired.ReplicationType != actual.ReplicationType {
 		diff.AddField(".settings.replicationType", actual.ReplicationType, desired.ReplicationType)
+	}
+	if desired.RetainBackupsOnDelete != actual.RetainBackupsOnDelete {
+		diff.AddField(".settings.retainBackupsOnDelete", actual.RetainBackupsOnDelete, desired.RetainBackupsOnDelete)
 	}
 	if desired.SettingsVersion != actual.SettingsVersion {
 		diff.AddField(".settings.settingsVersion", actual.SettingsVersion, desired.SettingsVersion)
@@ -366,6 +377,76 @@ func DiffBackupRetentionSettings(desired *api.BackupRetentionSettings, actual *a
 	return diff
 }
 
+func DiffConnectionPoolConfig(desired *api.ConnectionPoolConfig, actual *api.ConnectionPoolConfig) *structuredreporting.Diff {
+	diff := &structuredreporting.Diff{}
+	desiredEnabled := false
+	if desired != nil {
+		desiredEnabled = desired.ConnectionPoolingEnabled
+	}
+	actualEnabled := false
+	if actual != nil {
+		actualEnabled = actual.ConnectionPoolingEnabled
+	}
+	if desiredEnabled != actualEnabled {
+		diff.AddField(".settings.connectionPoolConfig.connectionPoolingEnabled", actualEnabled, desiredEnabled)
+	}
+
+	var desiredFlags []*api.ConnectionPoolFlags
+	if desired != nil {
+		desiredFlags = desired.Flags
+	}
+	var actualFlags []*api.ConnectionPoolFlags
+	if actual != nil {
+		actualFlags = actual.Flags
+	}
+	diff.AddDiff(DiffConnectionPoolFlagsLists(desiredFlags, actualFlags))
+
+	return diff
+}
+
+type ConnectionPoolFlagsByName []*api.ConnectionPoolFlags
+
+func (a ConnectionPoolFlagsByName) Len() int           { return len(a) }
+func (a ConnectionPoolFlagsByName) Swap(i, j int)      { a[i], a[j] = a[j], a[i] }
+func (a ConnectionPoolFlagsByName) Less(i, j int) bool { return a[i].Name < a[j].Name }
+
+func DiffConnectionPoolFlagsLists(desired []*api.ConnectionPoolFlags, actual []*api.ConnectionPoolFlags) *structuredreporting.Diff {
+	diff := &structuredreporting.Diff{}
+	if len(desired) != len(actual) {
+		diff.AddField(".settings.connectionPoolConfig.flags", actual, desired)
+		return diff
+	}
+	desiredSorted := make([]*api.ConnectionPoolFlags, len(desired))
+	copy(desiredSorted, desired)
+	sort.Sort(ConnectionPoolFlagsByName(desiredSorted))
+
+	actualSorted := make([]*api.ConnectionPoolFlags, len(actual))
+	copy(actualSorted, actual)
+	sort.Sort(ConnectionPoolFlagsByName(actualSorted))
+
+	for i := 0; i < len(desiredSorted); i++ {
+		diff.AddDiff(DiffConnectionPoolFlags(desiredSorted[i], actualSorted[i]))
+	}
+	return diff
+}
+
+func DiffConnectionPoolFlags(desired *api.ConnectionPoolFlags, actual *api.ConnectionPoolFlags) *structuredreporting.Diff {
+	diff := &structuredreporting.Diff{}
+	if desired == nil {
+		desired = &api.ConnectionPoolFlags{}
+	}
+	if actual == nil {
+		actual = &api.ConnectionPoolFlags{}
+	}
+	if desired.Name != actual.Name {
+		diff.AddField(".settings.connectionPoolConfig.flags.name", actual.Name, desired.Name)
+	}
+	if desired.Value != actual.Value {
+		diff.AddField(".settings.connectionPoolConfig.flags.value", actual.Value, desired.Value)
+	}
+	return diff
+}
+
 func DiffDataCacheConfig(desired *api.DataCacheConfig, actual *api.DataCacheConfig) *structuredreporting.Diff {
 	diff := &structuredreporting.Diff{}
 	// GCP omits DataCacheConfig when DataCacheEnabled is false.
@@ -465,6 +546,26 @@ func DiffDenyMaintenancePeriods(desired *api.DenyMaintenancePeriod, actual *api.
 	return diff
 }
 
+func DiffFinalBackupConfig(desired *api.FinalBackupConfig, actual *api.FinalBackupConfig) *structuredreporting.Diff {
+	diff := &structuredreporting.Diff{}
+	if desired == nil && actual == nil {
+		return diff
+	}
+	if desired == nil {
+		desired = &api.FinalBackupConfig{}
+	}
+	if actual == nil {
+		actual = &api.FinalBackupConfig{}
+	}
+	if desired.Enabled != actual.Enabled {
+		diff.AddField(".settings.finalBackupConfig.enabled", actual.Enabled, desired.Enabled)
+	}
+	if desired.RetentionDays != actual.RetentionDays {
+		diff.AddField(".settings.finalBackupConfig.retentionDays", actual.RetentionDays, desired.RetentionDays)
+	}
+	return diff
+}
+
 func DiffInsightsConfig(desired *api.InsightsConfig, actual *api.InsightsConfig) *structuredreporting.Diff {
 	diff := &structuredreporting.Diff{}
 	if desired == nil {
@@ -472,6 +573,9 @@ func DiffInsightsConfig(desired *api.InsightsConfig, actual *api.InsightsConfig)
 	}
 	if actual == nil {
 		actual = &api.InsightsConfig{}
+	}
+	if desired.EnhancedQueryInsightsEnabled != actual.EnhancedQueryInsightsEnabled {
+		diff.AddField(".settings.insightsConfig.enhancedQueryInsightsEnabled", actual.EnhancedQueryInsightsEnabled, desired.EnhancedQueryInsightsEnabled)
 	}
 	if desired.QueryInsightsEnabled != actual.QueryInsightsEnabled {
 		diff.AddField(".settings.insightsConfig.queryInsightsEnabled", actual.QueryInsightsEnabled, desired.QueryInsightsEnabled)
@@ -684,6 +788,9 @@ func DiffPscConfig(desired *api.PscConfig, actual *api.PscConfig) *structuredrep
 	}
 	if !slicesMatch(desired.AllowedConsumerProjects, actual.AllowedConsumerProjects) {
 		diff.AddField(".settings.ipConfiguration.pscConfig.allowedConsumerProjects", actual.AllowedConsumerProjects, desired.AllowedConsumerProjects)
+	}
+	if desired.NetworkAttachmentUri != "" && normalizeNetworkAttachmentURI(desired.NetworkAttachmentUri) != normalizeNetworkAttachmentURI(actual.NetworkAttachmentUri) {
+		diff.AddField(".settings.ipConfiguration.pscConfig.networkAttachmentUri", actual.NetworkAttachmentUri, desired.NetworkAttachmentUri)
 	}
 	if desired.PscEnabled != actual.PscEnabled {
 		diff.AddField(".settings.ipConfiguration.pscConfig.pscEnabled", actual.PscEnabled, desired.PscEnabled)

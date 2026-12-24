@@ -4,11 +4,11 @@
 <   generation: 3
 ---
 >   generation: 2
-31d29
+33d31
 <   resourceID: nodepool-sample-${uniqueId}
-38a37
+40a39
 >   externalRef: projects/${projectId}/locations/us-central1-a/clusters/cluster-sample-${uniqueId}/nodePools/nodepool-sample-${uniqueId}
-43c42
+45c44
 <   observedGeneration: 3
 ---
 >   observedGeneration: 2

@@ -24,4 +24,3 @@ spec:
   filter: category="OPEN_FIREWALL" OR category="OPEN_PORT"
   datasetRef:
     name: scbqexportdsmax${uniqueId}
-  resourceID: scbqexportmaximal${uniqueId}

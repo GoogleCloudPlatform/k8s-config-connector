@@ -16,7 +16,7 @@ spec:
   basicAlgorithm:
     yarnConfig:
       gracefulDecommissionTimeout: 60s
-      scaleDownFactor: 0.5
+      scaleDownFactor: 0
       scaleUpFactor: 0.5
   location: us-central1
   projectRef:

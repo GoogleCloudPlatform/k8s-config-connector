@@ -148,6 +148,7 @@ func TestData_IsNonDeletable(t *testing.T) {
 		kind string
 		want bool
 	}{
+		{kind: "APIHubStyleGuide", want: true},
 		{kind: "AdvisoryNotificationsSetting", want: true},
 		{kind: "AgentRegistrySkillEncryptionSpec", want: true},
 		{kind: "AIPlatformMetadataSchema", want: true},
@@ -157,13 +158,16 @@ func TestData_IsNonDeletable(t *testing.T) {
 		{kind: "AppHubBoundary", want: true},
 		{kind: "ArtifactRegistryProjectSettings", want: true},
 		{kind: "ArtifactRegistryVPCSCConfig", want: true},
+		{kind: "AuditManagerAuditSchedule", want: true},
 		{kind: "BackupDRDataSource", want: true},
 		{kind: "BigQueryReservationBIReservation", want: true},
 		{kind: "CCInsightsEncryptionSpec", want: true},
 		{kind: "CCInsightsSetting", want: true},
+		{kind: "ComputeGlobalFrontendSetting", want: true},
 		{kind: "ComputePreviewFeature", want: true},
 		{kind: "ComputeSnapshotSetting", want: true},
 		{kind: "DataformConfig", want: true},
+		{kind: "DataLineageConfig", want: true},
 		{kind: "DataprocNodeGroup", want: true},
 		{kind: "DialogflowCXGenerativeSetting", want: true},
 		{kind: "DiscoveryEngineACLConfig", want: true},
@@ -176,6 +180,7 @@ func TestData_IsNonDeletable(t *testing.T) {
 		{kind: "ReCAPTCHAEnterprisePolicy", want: true},
 		{kind: "RetailCatalog", want: true},
 		{kind: "StorageControlFolderIntelligenceConfig", want: true},
+		{kind: "StorageIntelligenceConfig", want: true},
 		{kind: "SpeechConfig", want: true},
 		{kind: "LoggingCMEKSetting", want: true},
 		{kind: "LoggingSetting", want: true},

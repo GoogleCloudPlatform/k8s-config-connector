@@ -166,6 +166,9 @@ func setClusterFields(name *clusterName, obj *pb.Cluster) {
 	if obj.ServiceAccountEmail == "" {
 		obj.ServiceAccountEmail = fmt.Sprintf("c-%d-12345678@gcp-sa-alloydb.iam.gserviceaccount.com", name.Project.Number)
 	}
+	if obj.PscConfig != nil && obj.PscConfig.PscEnabled && obj.PscConfig.ServiceOwnedProjectNumber == 0 {
+		obj.PscConfig.ServiceOwnedProjectNumber = 123456789
+	}
 	// TODO: Validate the logic for PrimaryConfig.
 	// PrimaryConfig is probably set when the primary cluster has a secondary
 	// cluster associated with it.
@@ -310,6 +313,8 @@ func (s *AlloyDBAdminV1) UpdateCluster(ctx context.Context, req *pb.UpdateCluste
 			obj.AutomatedBackupPolicy = req.Cluster.GetAutomatedBackupPolicy()
 		case "continuousBackupConfig":
 			obj.ContinuousBackupConfig = req.Cluster.GetContinuousBackupConfig()
+		case "dataplexConfig", "dataplex_config":
+			obj.DataplexConfig = req.Cluster.GetDataplexConfig()
 		case "displayName":
 			obj.DisplayName = req.Cluster.DisplayName
 		case "initialUser":
@@ -318,6 +323,8 @@ func (s *AlloyDBAdminV1) UpdateCluster(ctx context.Context, req *pb.UpdateCluste
 			obj.Labels = req.Cluster.GetLabels()
 		case "maintenanceUpdatePolicy":
 			obj.MaintenanceUpdatePolicy = req.Cluster.GetMaintenanceUpdatePolicy()
+		case "subscriptionType", "subscription_type":
+			obj.SubscriptionType = req.Cluster.GetSubscriptionType()
 		default:
 			return nil, status.Errorf(codes.InvalidArgument, "update_mask path %q not supported by mockgcp", path)
 		}

@@ -198,6 +198,10 @@ type NodePoolNodeConfig struct {
 	// +kcc:proto:field=google.container.v1.NodeConfig.fast_socket
 	FastSocket *FastSocket `json:"fastSocket,omitempty"`
 
+	/* Immutable. Flex Start flag for enabling Flex Start VM. */
+	// +kcc:proto:field=google.container.v1.NodeConfig.flex_start
+	FlexStart *bool `json:"flexStart,omitempty"`
+
 	/* Immutable. GCFS configuration for this node. */
 	// +kcc:proto:field=google.container.v1.NodeConfig.gcfs_config
 	GcfsConfig *GcfsConfig `json:"gcfsConfig,omitempty"`
@@ -327,6 +331,20 @@ type NodePoolQueuedProvisioning struct {
 	Enabled *bool `json:"enabled,omitempty"`
 }
 
+// +kcc:proto=google.container.v1.NodePool.ExclusionUntilEndOfSupport
+type NodePoolExclusionUntilEndOfSupport struct {
+	/* Whether to enable the maintenance exclusion until the end of support for this NodePool. */
+	// +kcc:proto:field=google.container.v1.NodePool.ExclusionUntilEndOfSupport.enabled
+	Enabled *bool `json:"enabled,omitempty"`
+}
+
+// +kcc:proto=google.container.v1.NodePool.NodePoolMaintenancePolicy
+type NodePoolMaintenancePolicy struct {
+	/* Maintenance exclusion until the end of support. */
+	// +kcc:proto:field=google.container.v1.NodePool.NodePoolMaintenancePolicy.exclusion_until_end_of_support
+	ExclusionUntilEndOfSupport *NodePoolExclusionUntilEndOfSupport `json:"exclusionUntilEndOfSupport,omitempty"`
+}
+
 // ContainerNodePoolSpec defines the desired state of ContainerNodePool
 // +kcc:spec:proto=google.container.v1.NodePool
 type ContainerNodePoolSpec struct {
@@ -343,6 +361,10 @@ type ContainerNodePoolSpec struct {
 
 	/* Immutable. The location (region or zone) of the cluster. */
 	Location string `json:"location"`
+
+	/* Maintenance policy for this NodePool. */
+	// +kcc:proto:field=google.container.v1.NodePool.maintenance_policy
+	MaintenancePolicy *NodePoolMaintenancePolicy `json:"maintenancePolicy,omitempty"`
 
 	/* NodeManagement configuration for this NodePool. */
 	// +kcc:proto:field=google.container.v1.NodePool.management
@@ -419,6 +441,16 @@ type NodepoolObservedStateStatus struct {
 	/* The observed node config of the GKE node pool. */
 	// +optional
 	NodeConfig *NodePoolNodeConfigObservedState `json:"nodeConfig,omitempty"`
+
+	/* The status of the nodes in this pool instance. */
+	// +optional
+	// +kcc:proto:field=google.container.v1.NodePool.status
+	Status *string `json:"status,omitempty"`
+
+	/* Additional information about the current status of this node pool instance, if available. */
+	// +optional
+	// +kcc:proto:field=google.container.v1.NodePool.status_message
+	StatusMessage *string `json:"statusMessage,omitempty"`
 
 	Version *string `json:"version,omitempty"`
 }

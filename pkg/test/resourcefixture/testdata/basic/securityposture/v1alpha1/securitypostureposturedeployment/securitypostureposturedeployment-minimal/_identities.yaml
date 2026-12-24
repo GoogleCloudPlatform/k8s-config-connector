@@ -1,0 +1,6 @@
+- caisURL: //securityposture.googleapis.com/organizations/${TEST_ORG_ID}/locations/global/postureDeployments/posturedeployment-min-${uniqueId}
+  group: securityposture.cnrm.cloud.google.com
+  kind: SecurityposturePostureDeployment
+  name: posturedeployment-min-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1

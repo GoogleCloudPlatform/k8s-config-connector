@@ -128,4 +128,22 @@ func TestFieldTTLConfigMapping(t *testing.T) {
 			t.Errorf("expected nil ExpirationOffset for 0s default, got %v", proto.ExpirationOffset)
 		}
 	}
+
+	// 7. FromProto with 0s Duration omits ExpirationOffset (default zero)
+	{
+		mapCtx := &direct.MapContext{}
+		proto := &pb.Field_TtlConfig{
+			ExpirationOffset: &durationpb.Duration{Seconds: 0, Nanos: 0},
+		}
+		spec := Field_TTLConfig_Spec_v1alpha1_FromProto(mapCtx, proto)
+		if err := mapCtx.Err(); err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if spec == nil {
+			t.Fatalf("expected non-nil spec")
+		}
+		if spec.ExpirationOffset != nil {
+			t.Errorf("expected nil ExpirationOffset for 0s proto duration, got %v", spec.ExpirationOffset)
+		}
+	}
 }

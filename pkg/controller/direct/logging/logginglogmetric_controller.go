@@ -251,6 +251,7 @@ func (a *logMetricAdapter) Update(ctx context.Context, updateOp *directbase.Upda
 
 func (a *logMetricAdapter) updateStatus(ctx context.Context, op directbase.Operation, latest *api.LogMetric) error {
 	status := &krm.LoggingLogMetricStatus{}
+	status.ExternalRef = direct.LazyPtr(a.id.String())
 	if err := logMetricStatusToKRM(a.id, latest, status); err != nil {
 		return err
 	}

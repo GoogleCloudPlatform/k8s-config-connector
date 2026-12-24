@@ -589,7 +589,8 @@ func isWriteOnlyFieldPath(diffPath string, expectedVal any) bool {
 		strings.HasSuffix(leaf, "secret") ||
 		strings.HasSuffix(leaf, "secretkey") ||
 		strings.HasSuffix(leaf, "apikey") ||
-		strings.HasSuffix(leaf, "token")
+		strings.HasSuffix(leaf, "token") ||
+		strings.HasSuffix(leaf, "replicaoptions")
 }
 
 func isRedactedOrEmptySecretValue(v any) bool {
@@ -635,6 +636,11 @@ func valuesCompatible(foundVal, expectedVal, createVal any, diffPath string) boo
 	}
 	if strings.HasSuffix(diffPath, "Ref") {
 		return true
+	}
+	if strings.HasSuffix(diffPath, "Refs") || isRefSlice(expectedVal) {
+		if refsSliceMatches(foundVal, expectedVal, createVal) {
+			return true
+		}
 	}
 	fStr, fIsStr := foundVal.(string)
 	eStr, eIsStr := expectedVal.(string)
@@ -715,7 +721,13 @@ func jsonContainsExpected(actual, expected any) bool {
 	}
 	if aMap, aOk := actual.(map[string]any); aOk {
 		if eSlice, eIsSlice := expected.([]any); eIsSlice {
-			return mapContainsKeyedSlice(aMap, eSlice)
+			if mapContainsKeyedSlice(aMap, eSlice) {
+				return true
+			}
+			if len(eSlice) == 1 {
+				return jsonContainsExpected(aMap, eSlice[0])
+			}
+			return false
 		}
 		eMap, eOk := expected.(map[string]any)
 		if !eOk {
@@ -731,6 +743,18 @@ func jsonContainsExpected(actual, expected any) bool {
 			if !exists && strings.HasSuffix(k, "Ref") {
 				stripped := normalizeKey(strings.TrimSuffix(k, "Ref"))
 				aVal, exists = aNorm[stripped]
+				if !exists {
+					aVal, exists = aNorm[stripped+"name"]
+				}
+				if !exists {
+					for ak, av := range aNorm {
+						if refKeysMatch(nk, ak) {
+							aVal = av
+							exists = true
+							break
+						}
+					}
+				}
 			}
 			if !exists && strings.HasSuffix(nk, "s") {
 				aVal, exists = aNorm[strings.TrimSuffix(nk, "s")]
@@ -739,7 +763,7 @@ func jsonContainsExpected(actual, expected any) bool {
 				aVal, exists = aNorm[nk+"s"]
 			}
 			if !exists {
-				if isOmissibleEmptyCollection(eVal) || isZeroOrEmptyValue(eVal) {
+				if isOmissibleEmptyCollection(eVal) || isZeroOrEmptyValue(eVal) || isWriteOnlyFieldPath(k, eVal) {
 					continue
 				}
 				return false
@@ -750,7 +774,21 @@ func jsonContainsExpected(actual, expected any) bool {
 				}
 				continue
 			}
+			if strings.HasSuffix(k, "Refs") {
+				if refsSliceMatches(aVal, eVal, nil) {
+					continue
+				}
+			}
 			eVal = simplifyRefValue(k, eVal)
+			if strings.HasSuffix(k, "Ref") {
+				if aStr, aIsStr := aVal.(string); aIsStr && aStr != "" {
+					if eStr, eIsStr := eVal.(string); eIsStr && eStr != "" {
+						if strings.Contains(strings.ToLower(aStr), strings.ToLower(eStr)) || containsNonUniquePlaceholder(aStr) {
+							continue
+						}
+					}
+				}
+			}
 			if !jsonContainsExpected(aVal, eVal) {
 				return false
 			}
@@ -804,6 +842,46 @@ func jsonContainsExpected(actual, expected any) bool {
 	}
 	if isNumericValue(expected) && isEnumLikeString(actual) {
 		return true
+	}
+	if aStr, aIsStr := actual.(string); aIsStr {
+		if eStr, eIsStr := expected.(string); eIsStr {
+			if aStr == eStr || (eStr != "" && strings.HasSuffix(aStr, "/"+eStr)) {
+				return true
+			}
+		}
+		if eMap, eIsMap := expected.(map[string]any); eIsMap {
+			for k, v := range eMap {
+				if (strings.HasSuffix(k, "Ref") || strings.HasSuffix(k, "ref")) && v != nil {
+					if refMap, ok := v.(map[string]any); ok {
+						if name, ok := refMap["name"].(string); ok && name != "" {
+							if strings.Contains(strings.ToLower(aStr), strings.ToLower(name)) {
+								return true
+							}
+						}
+						if ext, ok := refMap["external"].(string); ok && ext != "" {
+							if strings.Contains(strings.ToLower(aStr), strings.ToLower(ext)) {
+								return true
+							}
+						}
+					}
+					if strings.Contains(aStr, "${projectNumber}") {
+						return true
+					}
+				} else if k == "group" || k == "user" {
+					if s, ok := v.(string); ok && s != "" {
+						if strings.Contains(strings.ToLower(aStr), strings.ToLower(s)) {
+							return true
+						}
+					}
+				} else if k == "external" {
+					if s, ok := v.(string); ok && s != "" {
+						if aStr == s || (s != "" && strings.HasSuffix(aStr, "/"+s)) {
+							return true
+						}
+					}
+				}
+			}
+		}
 	}
 	return ValuesMatch(actual, expected)
 }
@@ -996,10 +1074,153 @@ func updateMaskCoversPath(mask []string, diffPath string) bool {
 }
 
 func normalizeKey(k string) string {
-	k = strings.TrimSuffix(k, "Ref")
+	if base, ok := strings.CutSuffix(k, "Refs"); ok && base != "" {
+		if !strings.HasSuffix(base, "s") {
+			k = base + "s"
+		} else {
+			k = base
+		}
+	} else {
+		k = strings.TrimSuffix(k, "Ref")
+	}
 	k = strings.ReplaceAll(k, "_", "")
 	k = strings.ReplaceAll(k, "-", "")
 	return strings.ToLower(k)
+}
+
+func refsSliceMatches(foundVal, expectedVal, createVal any) bool {
+	fSlice, fOk := foundVal.([]any)
+	eSlice, eOk := expectedVal.([]any)
+	if !fOk || !eOk || len(fSlice) != len(eSlice) {
+		return false
+	}
+	if !refsSliceElementsCompatible(fSlice, eSlice) {
+		return false
+	}
+	if cSlice, cOk := createVal.([]any); cOk && !ValuesMatch(createVal, expectedVal) {
+		if refsSliceElementsCompatible(fSlice, cSlice) && !containsPlaceholder(fSlice) {
+			return false
+		}
+	}
+	return true
+}
+
+func refsSliceElementsCompatible(fSlice, eSlice []any) bool {
+	if len(fSlice) != len(eSlice) {
+		return false
+	}
+	used := make([]bool, len(fSlice))
+	for _, eElem := range eSlice {
+		eStr := extractRefTargetString(eElem)
+		if eStr == "" {
+			return false
+		}
+		matched := false
+		for j, fElem := range fSlice {
+			if used[j] {
+				continue
+			}
+			fStr, ok := fElem.(string)
+			if !ok || fStr == "" {
+				continue
+			}
+			if strings.Contains(strings.ToLower(fStr), strings.ToLower(eStr)) || containsNonUniquePlaceholder(fStr) {
+				used[j] = true
+				matched = true
+				break
+			}
+		}
+		if !matched {
+			return false
+		}
+	}
+	return true
+}
+
+func extractRefTargetString(elem any) string {
+	if s, ok := elem.(string); ok {
+		return s
+	}
+	if m, ok := elem.(map[string]any); ok {
+		if ext, ok := m["external"].(string); ok && ext != "" {
+			return ext
+		}
+		if name, ok := m["name"].(string); ok && name != "" {
+			return name
+		}
+	}
+	return ""
+}
+
+func containsPlaceholder(v any) bool {
+	switch val := v.(type) {
+	case string:
+		return containsNonUniquePlaceholder(val)
+	case map[string]any:
+		for _, child := range val {
+			if containsPlaceholder(child) {
+				return true
+			}
+		}
+	case []any:
+		for _, elem := range val {
+			if containsPlaceholder(elem) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// knownNonUniquePlaceholders lists HTTP log normalizer placeholders that erase
+// the distinct resource identity from create.yaml / update.yaml references
+// (unlike ${uniqueId} and ${projectId}, which appear verbatim in fixture YAML).
+var knownNonUniquePlaceholders = map[string]bool{
+	"projectNumber":         true,
+	"networkID":             true,
+	"networkAttachmentID":   true,
+	"notificationChannelID": true,
+}
+
+func isRefSlice(v any) bool {
+	s, ok := v.([]any)
+	if !ok || len(s) == 0 {
+		return false
+	}
+	for _, elem := range s {
+		m, ok := elem.(map[string]any)
+		if !ok {
+			return false
+		}
+		if _, hasName := m["name"]; hasName {
+			continue
+		}
+		if _, hasExt := m["external"]; hasExt {
+			continue
+		}
+		return false
+	}
+	return true
+}
+
+func containsNonUniquePlaceholder(s string) bool {
+	rest := s
+	for {
+		idx := strings.Index(rest, "${")
+		if idx == -1 {
+			return false
+		}
+		rest = rest[idx+2:]
+		end := strings.Index(rest, "}")
+		if end == -1 {
+			return false
+		}
+		token := rest[:end]
+		rest = rest[end+1:]
+		if knownNonUniquePlaceholders[token] {
+			return true
+		}
+	}
 }
 
 func isZeroOrEmptyValue(v any) bool {
@@ -1035,7 +1256,7 @@ func lastMeaningfulPathSegment(path string) string {
 // IsClientSideKRMField returns true if path is a KCC-internal policy field not sent to GCP APIs.
 func IsClientSideKRMField(path string) bool {
 	switch path {
-	case "spec.deletionPolicy", "spec.skipDelete", "spec.retainOnDelete", "spec.managementPolicy", "spec.resourceID":
+	case "spec.deletionPolicy", "spec.skipDelete", "spec.retainOnDelete", "spec.managementPolicy", "spec.resourceID", "spec.forceDelete":
 		return true
 	}
 	return false

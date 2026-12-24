@@ -316,7 +316,7 @@ type ExecutionTemplate struct {
 	//  namespaces, and they will be rejected. All system labels in v1 now have a
 	//  corresponding field in v2 ExecutionTemplate.
 	// +kcc:proto:field=google.cloud.run.v2.ExecutionTemplate.labels
-	// Labels map[string]string `json:"labels,omitempty"`
+	Labels map[string]string `json:"labels,omitempty"`
 
 	// Unstructured key value map that may be set by external tools to store and
 	//  arbitrary metadata. They are not queryable and should be preserved

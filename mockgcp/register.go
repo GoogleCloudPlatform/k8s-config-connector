@@ -15,6 +15,7 @@
 package mockgcp
 
 import (
+	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockaccessapproval"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockaccesscontextmanager"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockadvisorynotifications"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockagentidentity"
@@ -29,11 +30,13 @@ import (
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockartifactregistry"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockasset"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockassuredworkloads"
+	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockauditmanager"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockbackupdr"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockbatch"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockbeyondcorp"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockbigquery"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockbigquerybiglake"
+	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockbigquerymigration"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockbigqueryreservation"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockbigtable"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockbilling"
@@ -128,7 +131,6 @@ import (
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mocktranscoder"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mocktranslate"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockvectorsearch"
-	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockvideostitcher"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockvisionai"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockvmmigration"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockwebsecurityscanner"

@@ -17,6 +17,7 @@ package mocknetworkservices
 import (
 	"context"
 	"net/http"
+	"strings"
 
 	"google.golang.org/grpc"
 
@@ -81,7 +82,8 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 		edgecachepb.RegisterEdgeCacheOriginsServerHandler,
 		edgecachepb.RegisterEdgeCacheKeysetsServerHandler,
 		s.RegisterAgentGatewayHandler,
-		s.operations.RegisterOperationsPath("/v1/{prefix=**}/operations/{name}"))
+		s.operations.RegisterOperationsPath("/v1/{prefix=**}/operations/{name}"),
+		s.operations.RegisterOperationsPath("/v1beta1/{prefix=**}/operations/{name}"))
 	if err != nil {
 		return nil, err
 	}
@@ -92,5 +94,15 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 		}
 	}
 
-	return mux, nil
+	rewriteBetaToV1 := func(w http.ResponseWriter, r *http.Request) {
+		u := r.URL
+		if strings.HasPrefix(u.Path, "/v1beta1/projects/") && !strings.Contains(u.Path, "/operations") {
+			u2 := *u
+			u2.Path = "/v1" + strings.TrimPrefix(u.Path, "/v1beta1")
+			r = httpmux.RewriteRequest(r, &u2)
+		}
+		mux.ServeHTTP(w, r)
+	}
+
+	return http.HandlerFunc(rewriteBetaToV1), nil
 }

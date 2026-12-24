@@ -157,10 +157,17 @@ settings:
     startTime: string
     transactionLogRetentionDays: integer
   collation: string
+  connectionPoolConfig:
+    connectionPoolingEnabled: boolean
+    flags:
+    - name: string
+      value: string
   connectorEnforcement: string
   crashSafeReplication: boolean
   dataCacheConfig:
     dataCacheEnabled: boolean
+  dataDiskProvisionedIops: integer
+  dataDiskProvisionedThroughput: integer
   databaseFlags:
   - name: string
     value: string
@@ -175,7 +182,11 @@ settings:
   diskSize: integer
   diskType: string
   edition: string
+  finalBackupConfig:
+    enabled: boolean
+    retentionDays: integer
   insightsConfig:
+    enhancedQueryInsightsEnabled: boolean
     queryInsightsEnabled: boolean
     queryPlansPerMinute: integer
     queryStringLength: integer
@@ -198,6 +209,10 @@ settings:
     pscConfig:
     - allowedConsumerProjects:
       - string
+      networkAttachmentRef:
+        external: string
+        name: string
+        namespace: string
       pscEnabled: boolean
     requireSsl: boolean
     serverCAMode: string
@@ -223,6 +238,7 @@ settings:
     reuseInterval: integer
   pricingPlan: string
   replicationType: string
+  retainBackupsOnDelete: boolean
   sqlServerAuditConfig:
     bucketRef:
       external: string
@@ -963,6 +979,66 @@ settings:
     </tr>
     <tr>
         <td>
+            <p><code>settings.connectionPoolConfig</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>Specifies the managed connection pooling configuration for the instance.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>settings.connectionPoolConfig.connectionPoolingEnabled</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">boolean</code></p>
+            <p>True if managed connection pooling is enabled.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>settings.connectionPoolConfig.flags</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">list (object)</code></p>
+            <p>Optional. List of connection pool configuration flags.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>settings.connectionPoolConfig.flags[]</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p></p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>settings.connectionPoolConfig.flags[].name</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>The name of the flag.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>settings.connectionPoolConfig.flags[].value</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>The value of the flag. Boolean flags are set to 'on' for true and 'off' for false. This field must be omitted if the flag doesn't take a value.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
             <p><code>settings.connectorEnforcement</code></p>
             <p><i>Optional</i></p>
         </td>
@@ -999,6 +1075,26 @@ settings:
         <td>
             <p><code class="apitype">boolean</code></p>
             <p>Whether data cache is enabled for the instance.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>settings.dataDiskProvisionedIops</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">integer</code></p>
+            <p>Optional. Provisioned number of I/O operations per second for the data disk. This field is only used for hyperdisk-balanced disk types.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>settings.dataDiskProvisionedThroughput</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">integer</code></p>
+            <p>Optional. Provisioned throughput measured in MiB per second for the data disk. This field is only used for hyperdisk-balanced disk types.</p>
         </td>
     </tr>
     <tr>
@@ -1153,12 +1249,52 @@ settings:
     </tr>
     <tr>
         <td>
+            <p><code>settings.finalBackupConfig</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>Optional. The final backup configuration for the instance.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>settings.finalBackupConfig.enabled</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">boolean</code></p>
+            <p>Whether the final backup is enabled for the instance.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>settings.finalBackupConfig.retentionDays</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">integer</code></p>
+            <p>The number of days to retain the final backup after the instance deletion. The final backup will be purged at (time_of_instance_deletion + retention_days).</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
             <p><code>settings.insightsConfig</code></p>
             <p><i>Optional</i></p>
         </td>
         <td>
             <p><code class="apitype">object</code></p>
             <p>Configuration of Query Insights.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>settings.insightsConfig.enhancedQueryInsightsEnabled</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">boolean</code></p>
+            <p>Optional. True if Enhanced Query Insights feature is enabled.</p>
         </td>
     </tr>
     <tr>
@@ -1399,6 +1535,46 @@ settings:
         <td>
             <p><code class="apitype">string</code></p>
             <p></p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>settings.ipConfiguration.pscConfig[].networkAttachmentRef</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>Optional. The network attachment of the consumer network that the Private Service Connect enabled Cloud SQL instance is authorized to connect via PSC interface. Requires `pscEnabled: true` and a `ComputeNetworkAttachment` in the same region as the instance. Omitting or removing this field leaves any existing network attachment unchanged; detach it out-of-band in Cloud SQL if needed. Enabling, changing, or disabling PSC outbound connectivity takes approximately 8 minutes and incurs brief database downtime, and GCP prevents deleting an attached `ComputeNetworkAttachment` until it is detached or the `SQLInstance` is deleted.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>settings.ipConfiguration.pscConfig[].networkAttachmentRef.external</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>A reference to an externally managed ComputeNetworkAttachment resource. Should be in the format "projects/{{projectID}}/regions/{{region}}/networkAttachments/{{networkattachmentID}}".</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>settings.ipConfiguration.pscConfig[].networkAttachmentRef.name</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>The name of a ComputeNetworkAttachment resource.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>settings.ipConfiguration.pscConfig[].networkAttachmentRef.namespace</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>The namespace of a ComputeNetworkAttachment resource.</p>
         </td>
     </tr>
     <tr>
@@ -1653,6 +1829,16 @@ settings:
     </tr>
     <tr>
         <td>
+            <p><code>settings.retainBackupsOnDelete</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">boolean</code></p>
+            <p>Optional. When this parameter is set to true, Cloud SQL retains backups of the instance even after the instance is deleted. The ON_DEMAND backup will be retained until customer deletes the backup or the project. The AUTOMATED backup will be retained based on the backups retention setting.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
             <p><code>settings.sqlServerAuditConfig</code></p>
             <p><i>Optional</i></p>
         </td>
@@ -1759,6 +1945,7 @@ conditions:
   type: string
 connectionName: string
 dnsName: string
+externalRef: string
 firstIpAddress: string
 instanceType: string
 ipAddress:
@@ -1867,6 +2054,13 @@ serviceAccountEmailAddress: string
         <td>
             <p><code class="apitype">string</code></p>
             <p>The dns name of the instance.</p>
+        </td>
+    </tr>
+    <tr>
+        <td><code>externalRef</code></td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>A unique specifier for the SQLInstance resource in GCP.</p>
         </td>
     </tr>
     <tr>

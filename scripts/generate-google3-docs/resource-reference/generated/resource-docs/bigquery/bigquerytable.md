@@ -109,6 +109,22 @@ externalDataConfiguration:
   autodetect: boolean
   avroOptions:
     useAvroLogicalTypes: boolean
+  bigtableOptions:
+    columnFamilies:
+    - columns:
+      - encoding: string
+        fieldName: string
+        onlyReadLatest: boolean
+        qualifierEncoded: string
+        qualifierString: string
+        type: string
+      encoding: string
+      familyID: string
+      onlyReadLatest: boolean
+      type: string
+    ignoreUnspecifiedColumnFamilies: boolean
+    outputColumnFamiliesAsJson: boolean
+    readRowkeyAsString: boolean
   compression: string
   connectionId: string
   csvOptions:
@@ -118,6 +134,8 @@ externalDataConfiguration:
     fieldDelimiter: string
     quote: string
     skipLeadingRows: integer
+  decimalTargetTypes:
+  - string
   fileSetSpecType: string
   googleSheetsOptions:
     range: string
@@ -370,6 +388,186 @@ view:
     </tr>
     <tr>
         <td>
+            <p><code>externalDataConfiguration.bigtableOptions</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>Optional. Additional options if sourceFormat is set to BIGTABLE.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>externalDataConfiguration.bigtableOptions.columnFamilies</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">list (object)</code></p>
+            <p>Optional. List of column families to expose in the table schema along with their types. If left empty, all column families are present in the table schema and their values are read as BYTES.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>externalDataConfiguration.bigtableOptions.columnFamilies[]</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p></p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>externalDataConfiguration.bigtableOptions.columnFamilies[].columns</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">list (object)</code></p>
+            <p>Optional. Lists of columns that should be exposed as individual fields as opposed to a list of (column name, value) pairs.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>externalDataConfiguration.bigtableOptions.columnFamilies[].columns[]</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p></p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>externalDataConfiguration.bigtableOptions.columnFamilies[].columns[].encoding</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Optional. The encoding of the values when the type is not STRING. Supported values are TEXT, BINARY, and PROTO_BINARY (only with JSON type). Can also be set at the column family level, with the column-level setting taking precedence.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>externalDataConfiguration.bigtableOptions.columnFamilies[].columns[].fieldName</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Optional. If the qualifier is not a valid BigQuery field identifier (i.e. does not match [a-zA-Z][a-zA-Z0-9_]*), a valid identifier must be provided as the column field name and is used as the field name in queries.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>externalDataConfiguration.bigtableOptions.columnFamilies[].columns[].onlyReadLatest</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">boolean</code></p>
+            <p>Optional. If true, only the latest version of values in this column are exposed. Can also be set at the column family level, with the column-level setting taking precedence.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>externalDataConfiguration.bigtableOptions.columnFamilies[].columns[].qualifierEncoded</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Qualifier of the column, base64-encoded. Columns in the parent column family that have this exact qualifier are exposed as a separate field. If the qualifier is a valid UTF-8 string, it can be specified in qualifierString instead.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>externalDataConfiguration.bigtableOptions.columnFamilies[].columns[].qualifierString</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Qualifier string of the column.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>externalDataConfiguration.bigtableOptions.columnFamilies[].columns[].type</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Optional. The type to convert the value in cells of this column. The values are expected to be encoded using HBase Bytes.toBytes function when using the BINARY encoding value. Supported BigQuery types are BYTES, STRING, INTEGER, FLOAT, BOOLEAN, and JSON. Default type is BYTES. Can also be set at the column family level, with the column-level setting taking precedence.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>externalDataConfiguration.bigtableOptions.columnFamilies[].encoding</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Optional. The encoding of the values when the type is not STRING. Supported values are TEXT, BINARY, and PROTO_BINARY (only with JSON type). Can be overridden for a specific column by listing that column in columns.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>externalDataConfiguration.bigtableOptions.columnFamilies[].familyID</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Identifier of the column family.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>externalDataConfiguration.bigtableOptions.columnFamilies[].onlyReadLatest</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">boolean</code></p>
+            <p>Optional. If true, only the latest version of values are exposed for all columns in this column family. Can be overridden for a specific column by listing that column in columns.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>externalDataConfiguration.bigtableOptions.columnFamilies[].type</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Optional. The type to convert the value in cells of this column family. The values are expected to be encoded using HBase Bytes.toBytes function when using the BINARY encoding value. Supported BigQuery types are BYTES, STRING, INTEGER, FLOAT, BOOLEAN, and JSON. Default type is BYTES. Can be overridden for a specific column by listing that column in columns.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>externalDataConfiguration.bigtableOptions.ignoreUnspecifiedColumnFamilies</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">boolean</code></p>
+            <p>Optional. If true, then the column families that are not specified in columnFamilies are not exposed in the table schema. Otherwise, they are read with BYTES type values. Default value is false.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>externalDataConfiguration.bigtableOptions.outputColumnFamiliesAsJson</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">boolean</code></p>
+            <p>Optional. If true, then each column family will be read as a single JSON column. Otherwise they are read as a repeated cell structure containing timestamp/value tuples. Default value is false.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>externalDataConfiguration.bigtableOptions.readRowkeyAsString</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">boolean</code></p>
+            <p>Optional. If true, then the rowkey column families will be read and converted to string. Otherwise they are read with BYTES type values and users need to manually cast them with CAST if necessary. Default value is false.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
             <p><code>externalDataConfiguration.compression</code></p>
             <p><i>Optional</i></p>
         </td>
@@ -468,6 +666,51 @@ view:
  * skipLeadingRows = N > 0 - Autodetect skips N-1 rows and tries to detect
    headers in row N. If headers are not detected, row N is just skipped.
    Otherwise row N is used to extract column names for the detected schema.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>externalDataConfiguration.decimalTargetTypes</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">list (string)</code></p>
+            <p>Defines the list of possible SQL data types to which the source decimal
+ values are converted. This list and the precision and the scale parameters
+ of the decimal field determine the target type. In the order of NUMERIC,
+ BIGNUMERIC, and STRING, a
+ type is picked if it is in the specified list and if it supports the
+ precision and the scale. STRING supports all precision and scale values.
+ If none of the listed types supports the precision and the scale, the type
+ supporting the widest range in the specified list is picked, and if a value
+ exceeds the supported range when reading the data, an error will be thrown.
+
+ Example: Suppose the value of this field is ["NUMERIC", "BIGNUMERIC"].
+ If (precision,scale) is:
+
+ * (38,9) -> NUMERIC;
+ * (39,9) -> BIGNUMERIC (NUMERIC cannot hold 30 integer digits);
+ * (38,10) -> BIGNUMERIC (NUMERIC cannot hold 10 fractional digits);
+ * (76,38) -> BIGNUMERIC;
+ * (77,38) -> BIGNUMERIC (error if value exeeds supported range).
+
+ This field cannot contain duplicate types. The order of the types in this
+ field is ignored. For example, ["BIGNUMERIC", "NUMERIC"] is the same as
+ ["NUMERIC", "BIGNUMERIC"] and NUMERIC always takes precedence over
+ BIGNUMERIC.
+
+ Defaults to ["NUMERIC", "STRING"] for ORC and ["NUMERIC"] for the other
+ file formats.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>externalDataConfiguration.decimalTargetTypes[]</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p></p>
         </td>
     </tr>
     <tr>

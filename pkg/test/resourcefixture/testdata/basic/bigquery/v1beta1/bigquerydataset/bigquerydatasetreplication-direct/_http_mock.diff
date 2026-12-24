@@ -1,0 +1,149 @@
+798,799c798
+< GET https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/${datasetID}?accessPolicyVersion=3&alt=json&datasetView=BASIC_REPLICA_METADATA_VIEW
+< Content-Type: application/json
+---
+> GET https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/${datasetID}?alt=json&datasetView=BASIC_REPLICA_METADATA_VIEW&prettyPrint=false
+828c827
+< POST https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets?alt=json
+---
+> POST https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets?alt=json&prettyPrint=false
+933,934c932
+< GET https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/${datasetID}?accessPolicyVersion=3&alt=json&datasetView=BASIC_REPLICA_METADATA_VIEW
+< Content-Type: application/json
+---
+> GET https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/${datasetID}?alt=json&datasetView=BASIC_REPLICA_METADATA_VIEW&prettyPrint=false
+1008c1006
+< PUT https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/${datasetID}?accessPolicyVersion=3&alt=json&datasetView=BASIC_REPLICA_METADATA_VIEW
+---
+> PATCH https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/${datasetID}?alt=json&prettyPrint=false
+1011a1010,1050
+>   "defaultEncryptionConfiguration": {
+>     "kmsKeyName": "projects/${projectId}/locations/us/keyRings/kmskeyring-us-${uniqueId}/cryptoKeys/kmscryptokey-us-${uniqueId}"
+>   },
+>   "description": "Cross-region replicated BigQuery dataset updated",
+>   "friendlyName": "bigquerydataset-replicated-updated",
+>   "replicas": [
+>     {
+>       "id": "us-replica",
+>       "location": "US",
+>       "replicaOptions": {
+>         "defaultKmsKeyName": "projects/${projectId}/locations/us/keyRings/kmskeyring-us-${uniqueId}/cryptoKeys/kmscryptokey-us-${uniqueId}"
+>       }
+>     },
+>     {
+>       "id": "east4-replica",
+>       "location": "us-east4",
+>       "replicaOptions": {
+>         "defaultKmsKeyName": "projects/${projectId}/locations/us-east4/keyRings/kmskeyring-east4-${uniqueId}/cryptoKeys/kmscryptokey-east4-${uniqueId}"
+>       }
+>     },
+>     {
+>       "id": "eu-replica",
+>       "location": "EU",
+>       "replicaOptions": {
+>         "defaultKmsKeyName": "projects/${projectId}/locations/europe/keyRings/kmskeyring-eu-${uniqueId}/cryptoKeys/kmscryptokey-eu-${uniqueId}"
+>       }
+>     }
+>   ]
+> }
+> 
+> 200 OK
+> Content-Type: application/json; charset=UTF-8
+> Server: ESF
+> Vary: Origin
+> Vary: X-Origin
+> Vary: Referer
+> X-Content-Type-Options: nosniff
+> X-Frame-Options: SAMEORIGIN
+> X-Xss-Protection: 0
+> 
+> {
+1029a1069
+>   "creationTime": "123456789",
+1031c1071,1072
+<     "datasetId": "bigquerydatasetcrr${uniqueId}"
+---
+>     "datasetId": "bigquerydatasetcrr${uniqueId}",
+>     "projectId": "${projectId}"
+1036a1078
+>   "etag": "abcdef0123A=",
+1037a1080,1081
+>   "id": "000000000000000000000",
+>   "kind": "bigquery#dataset",
+1041a1086
+>   "lastModifiedTime": "123456789",
+1046,1050c1091,1096
+<       "id": "east4-replica",
+<       "location": "us-east4",
+<       "replicaOptions": {
+<         "defaultKmsKeyName": "projects/${projectId}/locations/us-east4/keyRings/kmskeyring-east4-${uniqueId}/cryptoKeys/kmscryptokey-east4-${uniqueId}"
+<       }
+---
+>       "creationTime": "2024-04-01T12:34:56.123456Z",
+>       "id": "us-replica",
+>       "location": "US",
+>       "primaryAssignmentCompletionTime": "2024-04-01T12:34:56.123456Z",
+>       "primaryAssignmentTime": "2024-04-01T12:34:56.123456Z",
+>       "replicaState": "PRIMARY"
+1052a1099
+>       "creationTime": "2024-04-01T12:34:56.123456Z",
+1055,1057c1102
+<       "replicaOptions": {
+<         "defaultKmsKeyName": "projects/${projectId}/locations/europe/keyRings/kmskeyring-eu-${uniqueId}/cryptoKeys/kmscryptokey-eu-${uniqueId}"
+<       }
+---
+>       "replicaState": "SECONDARY"
+1060,1064c1105,1108
+<       "id": "us-replica",
+<       "location": "US",
+<       "replicaOptions": {
+<         "defaultKmsKeyName": "projects/${projectId}/locations/us/keyRings/kmskeyring-us-${uniqueId}/cryptoKeys/kmscryptokey-us-${uniqueId}"
+<       }
+---
+>       "creationTime": "2024-04-01T12:34:56.123456Z",
+>       "id": "east4-replica",
+>       "location": "us-east4",
+>       "replicaState": "SECONDARY"
+1066c1110,1112
+<   ]
+---
+>   ],
+>   "selfLink": "https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/bigquerydatasetcrr${uniqueId}",
+>   "type": "DEFAULT"
+1068a1115,1119
+> ---
+> 
+> GET https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/${datasetID}?accessPolicyVersion=3&alt=json&datasetView=BASIC_REPLICA_METADATA_VIEW
+> Content-Type: application/json
+> 
+1146,1147c1197,1198
+< GET https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/${datasetID}?accessPolicyVersion=3&alt=json&datasetView=BASIC_REPLICA_METADATA_VIEW
+< Content-Type: application/json
+---
+> # Phase: DELETE
+> GET https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/${datasetID}?alt=json&datasetView=BASIC_REPLICA_METADATA_VIEW&prettyPrint=false
+1226,1228c1277
+< # Phase: DELETE
+< GET https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/${datasetID}/tables?alt=json&maxResults=1
+< Content-Type: application/json
+---
+> GET https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/${datasetID}/tables?alt=json&maxResults=1&prettyPrint=false
+1248,1249c1297
+< GET https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/${datasetID}/routines?alt=json&maxResults=1
+< Content-Type: application/json
+---
+> GET https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/${datasetID}/routines?alt=json&maxResults=1&prettyPrint=false
+1265,1266c1313
+< GET https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/${datasetID}/models?alt=json&maxResults=1
+< Content-Type: application/json
+---
+> GET https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/${datasetID}/models?alt=json&maxResults=1&prettyPrint=false
+1282c1329
+< PATCH https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/${datasetID}?accessPolicyVersion=3&alt=json
+---
+> PATCH https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/${datasetID}?alt=json&prettyPrint=false
+1359,1360c1406
+< DELETE https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/${datasetID}?alt=json&deleteContents=false
+< Content-Type: application/json
+---
+> DELETE https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/${datasetID}?alt=json&deleteContents=false&prettyPrint=false

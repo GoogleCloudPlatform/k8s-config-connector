@@ -1,6 +1,6 @@
 ---
 name: reviewgen-direct-new-field
-description: Comprehensive review guide for PRs adding new fields (or modifying field mappings/behavior) in Direct controllers, covering Direct-defaulted resources and Direct-only additions on TF/DCL-defaulted dual-controller resources.
+description: Comprehensive review guide for PRs adding new fields (or modifying field mappings/behavior) in Direct controllers, covering declarative semantics, Direct-defaulted resources, and Direct-only additions on TF/DCL-defaulted dual-controller resources.
 ---
 
 # Review Guide for Direct Controller New Field PRs
@@ -13,7 +13,10 @@ This skill covers both:
 
 ## Execution Order & Rule Graduation Tags
 
-Run the phases in order so the **Release Note check happens last**, after you have the full picture across schema, `static_config.go`, controller logic, and test results.
+Run the review in strict order:
+1. **Mandatory Pre-Implementation Checks**: Evaluate the **Declarative Semantics and Side Effects Gate** and **Breaking Changes Policy** *before* reviewing implementation code. If the field represents an imperative operation, introduces conflicting side effects, or breaks non-alpha compatibility, halt or flag for human review before proceeding.
+2. **Implementation & Test Review**: Proceed through Phase 1 (Proto/SDK, API Types & Controller) and Phase 2 (E2E Fixtures & Backward Compatibility).
+3. **Final Synthesis**: Complete Phase 3 (Release Note and Cleanliness), ensuring the **Release Note check happens last**, after you have the full picture across schema, `static_config.go`, controller logic, and test results.
 
 Each rule carries a graduation tag for the retro / guardrail improvement loop:
 - **`[deterministic-candidate]`**: Temporary manual review check targeted to graduate into `dev/linters/`, `dev/ci/presubmits/`, or shared test suites. Once enforced deterministically, prune or simplify the rule here.
@@ -30,6 +33,15 @@ Before reviewing individual files, identify any **breaking changes** (schema or 
 Apply this rule uniformly across all phases:
 - **`v1alpha1`-only Kinds** (CRDs whose `spec.versions` contain only `alpha` versions, with no `v1beta1` schema): breaking changes—including shared-struct changes in `types.generated.go` that affect only `v1alpha1`-only Kinds—**are allowed** *(note: `TestCRDBackwardCompatibility` in CI still checks already-released `v1alpha1` CRDs not in `BLOCKED_KINDS`)*.
 - **Kinds containing a `v1beta1` schema** (including any shared struct in `types.generated.go` referenced by a Kind with `v1beta1`): breaking changes are **not allowed**. Flag any breaking schema or behavioral change and let the contributor/authoring agent choose a backward-compatible alternative.
+
+---
+
+## Declarative Semantics and Side Effects Gate [judgment-required]
+
+> [!IMPORTANT]
+> Reviewers **must** read and apply [`kcc-review-declarative-semantics`](../kcc-review-declarative-semantics/SKILL.md) **before** proceeding to implementation-level review.
+>
+> Not every writable GCP API field should be directly exposed through a KCC resource's `spec`. Evaluate the original feature request, declarative semantics, same-resource and cross-resource side effects, and use-case compatibility. If the field represents an imperative operation, triggers non-idempotent actions, or introduces conflicting side effects, do NOT approve the implementation and flag for human design review.
 
 ---
 
@@ -94,7 +106,7 @@ Apply this rule uniformly across all phases:
     *   **Do NOT flip `DefaultController` in `static_config.go`**: A new-field PR must not switch a TF/DCL-defaulted resource's `DefaultController` to `Direct` (or add `cnrm.cloud.google.com/default-controller=direct`).
     *   **Client & Adapter structure**: Prefer GAPIC REST client (`New<Service>RESTClient`) where supported; store desired KRM (`*krm.<Kind>`) on `Adapter`; resolve/normalize references in `AdapterForObject` / `Create` / `Update` before proto mapping (`DeepCopy()` before ref resolution is only needed if two steps in the same reconcile need pre- and post-normalization specs).
     *   **Diffing & UpdateMask**: Prefer `common.CompareBrownfieldSpec` / `common.CompareGreenfieldSpec` (never raw `proto.Equal` / `reflect.DeepEqual` on unmasked `a.actual` containing output-only/unmapped fields); verify explicit comparison lists include new mutable fields, `UpdateMask` accurately lists changed proto paths, and `structuredreporting.ReportDiff(ctx, report)` is called before `Update` RPCs.
-    *   **LRO Waits & Status Updates**: Wait on LROs (`op.Wait(ctx)`) in `Create`/`Update`/`Delete`, and update status (`ObservedState`, `ExternalRef`) on both mutating and no-op `Update` paths.
+    *   **LRO Waits & Status Updates**: Wait on LROs (`op.Wait(ctx)`) in `Create`/`Update`/`Delete`, and update status (`ObservedState`, `ExternalRef`) on both mutating and no-op `Update` paths. If the CRD defines `status.externalRef`, `status.ExternalRef` must be set on every `Create` and `Update` success path (never return early with `return nil` without setting `ExternalRef` on no-diff paths).
 *   **Reference Canonicalization, Controller Logic & Shared Utility Policy** `[judgment-required]`:
     *   **`projectRef`**: Check real GCP responses in `_http.log` to see if GCP accepts project ID on input and returns project number in GET/paths (or vice versa), and verify comparison resolves/canonicalizes ID <-> number to avoid infinite update loops.
     *   **Network references**: Check real GCP responses to see if GCP accepts a full network URI and returns a short network name (or project-number URI), and verify canonicalization (`CanonicalizeNetworkValue`, trimming compute URI prefixes) before diffing.
@@ -107,8 +119,18 @@ Apply this rule uniformly across all phases:
 
 *   **New Fixture Coverage & Conventions** `[partially deterministic-candidate]`:
     *   New fields must be covered in `create.yaml` and `update.yaml` (if mutable) under `pkg/test/resourcefixture/testdata/basic/<service>/<version>/<kind>/` (`dependencies.yaml` if refs exist; multiple fixtures if mutually exclusive/`oneOf`; omit `spec.resourceID` when equal to `metadata.name`).
-*   **Real-GCP Execution Verification** `[partially deterministic-candidate]`:
-    *   Verify real-GCP tests were executed (`hack/record-gcp`) via expected dynamic diffs (timestamps, IDs, hashes) between `_http.log` and `_http_mock.log`, or contributor confirmation. If real and mock logs are 100% identical, flag to confirm real-GCP execution. For bot PRs, ask the human reviewer to verify with the timestamp window.
+*   **Real-GCP Execution & Audit Probe Verification** `[partially deterministic-candidate]`:
+    *   Verify real-GCP tests were executed with **`RECORD_AUDIT_PROBE=1 hack/record-gcp`**: check that `_http.log`, `_http_mock.log`, `_http_report.md`, `_identities.yaml`, `_generated_object_<testname>.golden.yaml`, and `_audit_probe.log` are committed, and that expected dynamic diffs (timestamps, IDs, hashes) exist between `_http.log` and `_http_mock.log`. If real and mock logs are 100% identical or `_audit_probe.log` is missing, flag to confirm real-GCP execution with `RECORD_AUDIT_PROBE=1`.
+    *   Verify the PR description documents the `GCP_PROJECT_ID` and UTC start/end timestamps of the real-GCP recording run, and confirm no edits to `apis/`, `pkg/controller/direct/`, or `go.mod` occurred *after* the last `_http.log` recording without re-recording.
+*   **Omitted / Unset Field Contract** `[judgment-required]`:
+    *   Under KCC's default contract, omitting or removing an optional field from `spec` leaves it unmanaged (preserving the live GCP value is expected, **not** a bug or "silent no-op").
+    *   Do **not** request changes asking the author to make omitting a field clear it in GCP (e.g., via ad-hoc `updateMask` clearing logic); if the PR or issue specifically requires explicit unset/clearing semantics, escalate to a human for separate design.
+    *   If the PR description *does* make claims about unset behavior (e.g., under `### Unset Behavior`), verify those claims match the actual controller, mapper, and GCP API behavior.
+*   **Upgrade Backward Compatibility (Non-Alpha CRDs)** `[partially deterministic-candidate]`:
+    *   If the CRD is `v1alpha1`-only: N/A.
+    *   If the CRD has a non-alpha version (`v1beta1` or `v1`):
+        *   On `step/tf-field-implement` (before `step/tf-field-compat` has run in a grouped `kcc-tf-field` PR): verify static upgrade safety (server-default handling, proto3 `nil`-vs-zero diffing, no leaked defaults in existing fixtures) and note that `step/tf-field-compat` will run the live upgrade test next.
+        *   Once `step/tf-field-compat` (or `step/tf-field-direct` for dual-controller kinds) has run, or on a standalone PR: verify `hack/tf-compat-test/run.sh --target real` ran against a pre-PR fixture omitting the new field(s) (`old CRD + old controller -> kill -> new CRD + new controller`) and confirmed `>= 1` successful GCP read, `Ready=True` (`UpToDate`), **zero** `Update`/`Patch`/`Put`/`Post`/`Delete` API requests, and emitted the `COMPAT_UPGRADE_VERIFIED` Cloud Logging marker.
 *   **Behavioral Backward Compatibility on Existing `<Kind>` Fixtures** `[partially deterministic-candidate]`:
     *   **Re-run existing tests**: Verify all existing test fixtures for `<Kind>` were re-run after PR changes (`dev/ci/presubmits/tests-e2e-fixtures-suite <service>` / `hack/compare-mock`, and assess whether real-GCP behavior is impacted).
     *   **`POST` (Create) invariance**: Verify the new field does **not** appear in `POST` request payloads in existing fixtures' HTTP logs (`_http.log` / `_http_mock.log`)—unset fields must not leak defaults or zero values.
@@ -137,7 +159,7 @@ Run this phase **only after completing Phases 1 and 2** so you evaluate the rele
 
 *   **Release Note Verification** `[partially deterministic-candidate]`:
     *   Verify there is **only one** ` ```release-note ` block in the PR description (`dev/tasks/gather_release_notes.py` only parses the first block, so additional blocks are silently dropped), that it lists each added field with its KRM path (`<ResourceKind>: Added support for <field_path>.`), and that it never links to non-existent `v1alpha1` resource docs.
-    *   **TF/DCL-defaulted brownfield warning**: If `DefaultController` in `pkg/controller/resourceconfig/static_config.go` is `Terraform` or `DCL` (not `Direct`), verify the `release-note` explicitly warns that the added field(s) are **silently ignored** under the default controller unless `alpha.cnrm.cloud.google.com/reconciler: direct` (or a `ConfigConnectorContext` override) is configured. *(Do NOT ask the contributor to edit CRD field descriptions for this.)*
+    *   **TF/DCL-defaulted brownfield warning**: If `DefaultController` in `pkg/controller/resourceconfig/static_config.go` is `Terraform` or `DCL` (not `Direct`) **and** this PR is a Direct-only addition (does not also patch the default TF/DCL controller), verify the `release-note` explicitly warns that the added field(s) are **silently ignored** under the default controller unless `alpha.cnrm.cloud.google.com/reconciler: direct` (or a `ConfigConnectorContext` override) is configured. *(Do NOT ask the contributor to edit CRD field descriptions for this.)*
 *   **Contributor Cleanliness Policy** `[judgment-required]`:
     *   Pure cleanliness nits (e.g., pure generated nested structs placed in `*_types.go` instead of `types.generated.go`, redundant `if` guards in `*_mappings.go` that preserve behavior, manual mappers that are logically identical to generated mappers):
         *   **Agent contributor**: Flag unconditionally.
@@ -152,10 +174,13 @@ Run this phase **only after completing Phases 1 and 2** so you evaluate the rele
 ```markdown
 ### Direct New Field Review Results
 
+* **Declarative Semantics & Side Effects**: [Pass / Flagged for Human Design / Uncertain]
 * **Backward Compatibility (no breaking changes)**: [Pass/Fail]
 * **Proto / SDK & CRD Schema / Types**: [Pass/Fail]
 * **Mappers, Fuzzers & Controller (`mapCtx.Err()`, Diffs, Refs)**: [Pass/Fail]
-* **Real-GCP, Behavioral Backward Compat & `ratcheting.go`**: [Pass/Fail]
+* **Real-GCP (`_audit_probe.log`, Window), Behavioral Backward Compat & `ratcheting.go`**: [Pass/Fail]
+* **Omitted / Unset Field Contract**: [Pass / Needs Human Design / Fail]
+* **Upgrade Backward Compatibility (Non-Alpha)**: [Pass / Pending `step/tf-field-compat` / Fail / N/A (alpha-only)]
 * **MockGCP Alignment & Shared Harness Minimization**: [Pass/Fail]
 * **Release Note (Final Check)**: [Pass/Fail]
 

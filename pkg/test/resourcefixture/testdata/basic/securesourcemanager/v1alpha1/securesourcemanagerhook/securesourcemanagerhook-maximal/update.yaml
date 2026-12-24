@@ -19,7 +19,6 @@ metadata:
 spec:
   parentRef:
     name: ssmrepository-dep-${uniqueId}
-  resourceID: ssmhook-maximal-${uniqueId}
   targetURI: "https://example.com/webhook-updated"
   disabled: true
   events:

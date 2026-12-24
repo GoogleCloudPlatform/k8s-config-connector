@@ -1,3 +1,4 @@
+# Phase: CREATE
 GET https://cloudtasks.googleapis.com/v2/projects/${projectId}/locations/us-central1/queues/cloudtasksqueue${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
@@ -16,14 +17,7 @@ X-Xss-Protection: 0
 {
   "error": {
     "code": 404,
-    "errors": [
-      {
-        "domain": "global",
-        "message": "queue \"projects/${projectId}/locations/us-central1/queues/cloudtasksqueue${uniqueId}\" not found",
-        "reason": "notFound"
-      }
-    ],
-    "message": "queue \"projects/${projectId}/locations/us-central1/queues/cloudtasksqueue${uniqueId}\" not found",
+    "message": "Queue does not exist. If you just created the queue, wait at least a minute for the queue to initialize.",
     "status": "NOT_FOUND"
   }
 }
@@ -61,11 +55,13 @@ X-Xss-Protection: 0
     "maxBackoff": "3600s",
     "maxDoublings": 16,
     "minBackoff": "0.100s"
-  }
+  },
+  "state": 1
 }
 
 ---
 
+# Phase: UPDATE
 GET https://cloudtasks.googleapis.com/v2/projects/${projectId}/locations/us-central1/queues/cloudtasksqueue${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
@@ -135,11 +131,13 @@ X-Xss-Protection: 0
     "maxBackoff": "3600s",
     "maxDoublings": 16,
     "minBackoff": "0.100s"
-  }
+  },
+  "state": 1
 }
 
 ---
 
+# Phase: DELETE
 GET https://cloudtasks.googleapis.com/v2/projects/${projectId}/locations/us-central1/queues/cloudtasksqueue${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}

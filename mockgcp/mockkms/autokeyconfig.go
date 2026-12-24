@@ -110,7 +110,11 @@ func (r *autokeyAdminServer) UpdateAutokeyConfig(ctx context.Context, req *pb.Up
 			obj.State = pb.AutokeyConfig_UNINITIALIZED
 		}
 	case pb.AutokeyConfig_DISABLED:
-		obj.State = pb.AutokeyConfig_UNINITIALIZED
+		if isFolder {
+			obj.State = pb.AutokeyConfig_UNINITIALIZED
+		} else {
+			obj.State = pb.AutokeyConfig_ACTIVE
+		}
 	default:
 		if len(obj.GetKeyProject()) > 0 {
 			obj.State = pb.AutokeyConfig_ACTIVE

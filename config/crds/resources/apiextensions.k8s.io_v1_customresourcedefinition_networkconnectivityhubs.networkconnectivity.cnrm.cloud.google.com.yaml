@@ -61,6 +61,15 @@ spec:
               description:
                 description: An optional description of the hub.
                 type: string
+              policyMode:
+                description: 'Immutable. Optional. The policy mode of this hub. Possible
+                  values: POLICY_MODE_UNSPECIFIED, PRESET'
+                type: string
+              presetTopology:
+                description: 'Immutable. Optional. The topology implemented in this
+                  hub. Currently, this field is only used when policyMode = PRESET.
+                  Possible values: PRESET_TOPOLOGY_UNSPECIFIED, MESH, STAR, HYBRID_INSPECTION'
+                type: string
               projectRef:
                 description: Immutable. The Project that this resource belongs to.
                 oneOf:

@@ -1,0 +1,332 @@
+# Phase: CREATE
+GET https://dialogflow.googleapis.com/v2/projects/${projectId}/agent?alt=json
+Content-Type: application/json
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "com.google.apps.framework.request.NotFoundException: No DesignTimeAgent found for project '${projectId}'.",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://dialogflow.googleapis.com/v2/projects/${projectId}/agent/entityTypes?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+
+{
+  "displayName": "et-${uniqueId}",
+  "entities": [
+    {
+      "synonyms": [
+        "synonym1",
+        "synonym2"
+      ],
+      "value": "value1"
+    },
+    {
+      "synonyms": [
+        "synonym3",
+        "synonym4"
+      ],
+      "value": "value2"
+    }
+  ],
+  "kind": 1
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "displayName": "et-${uniqueId}",
+  "entities": [
+    {
+      "synonyms": [
+        "synonym1",
+        "synonym2"
+      ],
+      "value": "value1"
+    },
+    {
+      "synonyms": [
+        "synonym3",
+        "synonym4"
+      ],
+      "value": "value2"
+    }
+  ],
+  "kind": 1,
+  "name": "projects/${projectId}/agent/entityTypes/${entityTypeID}"
+}
+
+---
+
+POST https://dialogflow.googleapis.com/v2/projects/${projectId}/agent?alt=json
+Content-Type: application/json
+
+{
+  "defaultLanguageCode": "en",
+  "displayName": "example_agent",
+  "timeZone": "America/New_York"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "apiVersion": "API_VERSION_V2",
+  "defaultLanguageCode": "en",
+  "displayName": "example_agent",
+  "parent": "projects/${projectId}",
+  "tier": "TIER_STANDARD",
+  "timeZone": "America/New_York"
+}
+
+---
+
+GET https://dialogflow.googleapis.com/v2/projects/${projectId}/agent?alt=json
+Content-Type: application/json
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "apiVersion": "API_VERSION_V2",
+  "defaultLanguageCode": "en",
+  "displayName": "example_agent",
+  "parent": "projects/${projectId}",
+  "tier": "TIER_STANDARD",
+  "timeZone": "America/New_York"
+}
+
+---
+
+# Phase: UPDATE
+GET https://dialogflow.googleapis.com/v2/projects/${projectId}/agent/entityTypes/${entityTypeID}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "displayName": "et-${uniqueId}",
+  "entities": [
+    {
+      "synonyms": [
+        "synonym1",
+        "synonym2"
+      ],
+      "value": "value1"
+    },
+    {
+      "synonyms": [
+        "synonym3",
+        "synonym4"
+      ],
+      "value": "value2"
+    }
+  ],
+  "kind": 1,
+  "name": "projects/${projectId}/agent/entityTypes/${entityTypeID}"
+}
+
+---
+
+PATCH https://dialogflow.googleapis.com/v2/projects/${projectId}/agent/entityTypes/${entityTypeID}?%24alt=json%3Benum-encoding%3Dint&updateMask=displayName%2CenableFuzzyExtraction%2Centities
+Content-Type: application/json
+
+{
+  "displayName": "et-updated-${uniqueId}",
+  "enableFuzzyExtraction": true,
+  "entities": [
+    {
+      "synonyms": [
+        "synonym1",
+        "synonym2",
+        "synonym2updated"
+      ],
+      "value": "value1"
+    },
+    {
+      "synonyms": [
+        "synonym3",
+        "synonym4"
+      ],
+      "value": "value2"
+    }
+  ],
+  "kind": 1,
+  "name": "projects/${projectId}/agent/entityTypes/${entityTypeID}"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "displayName": "et-updated-${uniqueId}",
+  "enableFuzzyExtraction": true,
+  "entities": [
+    {
+      "synonyms": [
+        "synonym1",
+        "synonym2",
+        "synonym2updated"
+      ],
+      "value": "value1"
+    },
+    {
+      "synonyms": [
+        "synonym3",
+        "synonym4"
+      ],
+      "value": "value2"
+    }
+  ],
+  "kind": 1,
+  "name": "projects/${projectId}/agent/entityTypes/${entityTypeID}"
+}
+
+---
+
+# Phase: DELETE
+GET https://dialogflow.googleapis.com/v2/projects/${projectId}/agent/entityTypes/${entityTypeID}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "displayName": "et-updated-${uniqueId}",
+  "enableFuzzyExtraction": true,
+  "entities": [
+    {
+      "synonyms": [
+        "synonym1",
+        "synonym2",
+        "synonym2updated"
+      ],
+      "value": "value1"
+    },
+    {
+      "synonyms": [
+        "synonym3",
+        "synonym4"
+      ],
+      "value": "value2"
+    }
+  ],
+  "kind": 1,
+  "name": "projects/${projectId}/agent/entityTypes/${entityTypeID}"
+}
+
+---
+
+DELETE https://dialogflow.googleapis.com/v2/projects/${projectId}/agent/entityTypes/${entityTypeID}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{}
+
+---
+
+GET https://dialogflow.googleapis.com/v2/projects/${projectId}/agent?alt=json
+Content-Type: application/json
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "apiVersion": "API_VERSION_V2",
+  "defaultLanguageCode": "en",
+  "displayName": "example_agent",
+  "parent": "projects/${projectId}",
+  "tier": "TIER_STANDARD",
+  "timeZone": "America/New_York"
+}
+
+---
+
+DELETE https://dialogflow.googleapis.com/v2/projects/${projectId}/agent?alt=json
+Content-Type: application/json
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{}

@@ -24,7 +24,7 @@ import (
 var SecurityCenterBigQueryExportGVK = GroupVersion.WithKind("SecurityCenterBigQueryExport")
 
 // SecurityCenterBigQueryExportSpec defines the desired state of SecurityCenterBigQueryExport
-// +kcc:spec:proto=google.cloud.securitycenter.v1.BigQueryExport
+// +kcc:spec:proto=google.cloud.securitycenter.v2.BigQueryExport
 type SecurityCenterBigQueryExportSpec struct {
 	// The organization that this resource belongs to.
 	// +kubebuilder:validation:Required
@@ -68,7 +68,7 @@ type SecurityCenterBigQueryExportStatus struct {
 }
 
 // SecurityCenterBigQueryExportObservedState is the state of the SecurityCenterBigQueryExport resource as most recently observed in GCP.
-// +kcc:observedstate:proto=google.cloud.securitycenter.v1.BigQueryExport
+// +kcc:observedstate:proto=google.cloud.securitycenter.v2.BigQueryExport
 type SecurityCenterBigQueryExportObservedState struct {
 	// Output only. The time at which the BigQuery export was created.
 	CreateTime *string `json:"createTime,omitempty"`

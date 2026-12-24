@@ -1,0 +1,20 @@
+GET https://dlp.googleapis.com/v2/projects/${projectId}/locations/us-west2/storedInfoTypes/${storedInfoTypeId}?alt=json
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "currentVersion": {
+    "config": {
+      "dictionary": {
+        "cloudStoragePath": {
+          "path": "gs://aaa-dont-delete-kcc-dlp-testing/dictionary-1"
+        }
+      }
+    },
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "state": "READY"
+  },
+  "name": "projects/${projectId}/locations/us-west2/storedInfoTypes/${storedInfoTypeId}"
+}

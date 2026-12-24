@@ -191,13 +191,14 @@ spec:
                   - external
                 properties:
                   external:
-                    description: The `email` field of an `IAMServiceAccount` resource.
+                    description: A reference to an externally managed IAMServiceAccount
+                      resource. Should be in the format "{{serviceAccountID}}@{{projectID}}.iam.gserviceaccount.com".
                     type: string
                   name:
-                    description: 'Name of the referent. More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#names'
+                    description: The name of an IAMServiceAccount resource.
                     type: string
                   namespace:
-                    description: 'Namespace of the referent. More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces/'
+                    description: The namespace of an IAMServiceAccount resource.
                     type: string
                 type: object
               stagingLocation:
@@ -246,6 +247,14 @@ spec:
                   when updating a pipeline.
                 type: object
                 x-kubernetes-preserve-unknown-fields: true
+              workerZone:
+                description: Immutable. The Compute Engine zone (https://cloud.google.com/compute/docs/regions-zones/regions-zones)
+                  in which worker processing should occur, e.g. "us-west1-a". Mutually
+                  exclusive with worker_region. If neither worker_region nor worker_zone
+                  is specified, a zone in the control plane's region is chosen based
+                  on available capacity. If both `worker_zone` and `zone` are set,
+                  `worker_zone` takes precedence.
+                type: string
             required:
             - containerSpecGcsPath
             type: object

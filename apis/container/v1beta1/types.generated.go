@@ -3449,7 +3449,8 @@ type SecondaryBootDiskUpdateStrategy struct {
 }
 */
 
-/* unreachable type SecretManagerConfig
+/* found existing non-generated go type "SecretManagerConfig", skipping
+
 // +kcc:proto=google.container.v1.SecretManagerConfig
 type SecretManagerConfig struct {
 	// Enable/Disable Secret Manager Config.

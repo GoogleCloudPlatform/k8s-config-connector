@@ -1,3 +1,4 @@
+# Phase: CREATE
 POST https://cloudresourcemanager.googleapis.com/v1/projects/${projectId}:getIamPolicy?alt=json&prettyPrint=false
 Content-Type: application/json
 
@@ -269,7 +270,7 @@ X-Xss-Protection: 0
 {
   "error": {
     "code": 404,
-    "message": "autoscalingPolicy \"projects/${projectId}/locations/us-east1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}\" not found",
+    "message": "autoscalingPolicy \"projects/${projectId}/regions/us-east1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}\" not found",
     "status": "NOT_FOUND"
   }
 }
@@ -312,18 +313,19 @@ X-Xss-Protection: 0
     "yarnConfig": {
       "gracefulDecommissionTimeout": "30s",
       "scaleDownFactor": 0.5,
-      "scaleDownMinWorkerFraction": 1,
-      "scaleUpFactor": 0.5,
-      "scaleUpMinWorkerFraction": 0.5
+      "scaleUpFactor": 0.5
     }
   },
   "id": "000000000000000000000",
-  "name": "projects/${projectId}/locations/us-east1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}",
+  "name": "projects/${projectId}/regions/us-east1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}",
   "secondaryWorkerConfig": {
-    "maxInstances": 2
+    "maxInstances": 2,
+    "weight": 1
   },
   "workerConfig": {
-    "maxInstances": 2
+    "maxInstances": 2,
+    "minInstances": 2,
+    "weight": 1
   }
 }
 
@@ -348,18 +350,19 @@ X-Xss-Protection: 0
     "yarnConfig": {
       "gracefulDecommissionTimeout": "30s",
       "scaleDownFactor": 0.5,
-      "scaleDownMinWorkerFraction": 1,
-      "scaleUpFactor": 0.5,
-      "scaleUpMinWorkerFraction": 0.5
+      "scaleUpFactor": 0.5
     }
   },
   "id": "000000000000000000000",
-  "name": "projects/${projectId}/locations/us-east1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}",
+  "name": "projects/${projectId}/regions/us-east1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}",
   "secondaryWorkerConfig": {
-    "maxInstances": 2
+    "maxInstances": 2,
+    "weight": 1
   },
   "workerConfig": {
-    "maxInstances": 2
+    "maxInstances": 2,
+    "minInstances": 2,
+    "weight": 1
   }
 }
 
@@ -776,6 +779,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: UPDATE
 PATCH https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-east1/clusters/dataproccluster-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=labels
 Content-Type: application/json
 
@@ -806,9 +810,6 @@ Content-Type: application/json
         "bootDiskType": "pd-standard"
       },
       "imageUri": "https://www.googleapis.com/compute/v1/projects/cloud-dataproc/global/images/dataproc-2-2-deb12-20250817-165100-rc01",
-      "instanceNames": [
-        "dataproccluster-${uniqueId}-m"
-      ],
       "machineTypeUri": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-east1-f/machineTypes/n2-standard-2",
       "minCpuPlatform": "AUTOMATIC",
       "numInstances": 1,
@@ -886,10 +887,6 @@ Content-Type: application/json
         "bootDiskType": "pd-standard"
       },
       "imageUri": "https://www.googleapis.com/compute/v1/projects/cloud-dataproc/global/images/dataproc-2-2-deb12-20250817-165100-rc01",
-      "instanceNames": [
-        "dataproccluster-${uniqueId}-w-0",
-        "dataproccluster-${uniqueId}-w-1"
-      ],
       "machineTypeUri": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-east1-f/machineTypes/n2-standard-4",
       "minCpuPlatform": "AUTOMATIC",
       "numInstances": 2,
@@ -898,6 +895,11 @@ Content-Type: application/json
   },
   "labels": {
     "cnrm-test": "true",
+    "goog-dataproc-autozone": "enabled",
+    "goog-dataproc-cluster-name": "dataproccluster-${uniqueId}",
+    "goog-dataproc-cluster-uuid": "${dataStoreClusterUUID}",
+    "goog-dataproc-drz-resource-uuid": "cluster-${dataStoreClusterUUID}",
+    "goog-dataproc-location": "us-east1",
     "label-one": "new-value",
     "managed-by-cnrm": "true"
   },
@@ -1316,6 +1318,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: DELETE
 DELETE https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-east1/clusters/dataproccluster-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 
@@ -1411,18 +1414,19 @@ X-Xss-Protection: 0
     "yarnConfig": {
       "gracefulDecommissionTimeout": "30s",
       "scaleDownFactor": 0.5,
-      "scaleDownMinWorkerFraction": 1,
-      "scaleUpFactor": 0.5,
-      "scaleUpMinWorkerFraction": 0.5
+      "scaleUpFactor": 0.5
     }
   },
   "id": "000000000000000000000",
-  "name": "projects/${projectId}/locations/us-east1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}",
+  "name": "projects/${projectId}/regions/us-east1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}",
   "secondaryWorkerConfig": {
-    "maxInstances": 2
+    "maxInstances": 2,
+    "weight": 1
   },
   "workerConfig": {
-    "maxInstances": 2
+    "maxInstances": 2,
+    "minInstances": 2,
+    "weight": 1
   }
 }
 
@@ -1461,7 +1465,7 @@ X-Xss-Protection: 0
 {
   "error": {
     "code": 404,
-    "message": "autoscalingPolicy \"projects/${projectId}/locations/us-east1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}\" not found",
+    "message": "autoscalingPolicy \"projects/${projectId}/regions/us-east1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}\" not found",
     "status": "NOT_FOUND"
   }
 }

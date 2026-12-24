@@ -515,7 +515,7 @@ func unmarshalDynamicJSON(reg *descriptorRegistry, msgDesc protoreflect.MessageD
 	s = strings.ReplaceAll(s, `"111111111111111111111"`, `"1"`)
 	// Replace KCC's epoch millisecond timestamp placeholder ("123456789") with RFC3339
 	// when validating against protobuf schema expecting google.protobuf.Timestamp.
-	if !strings.HasPrefix(string(msgDesc.FullName()), "google.cloud.bigquery.") {
+	if !strings.HasPrefix(string(msgDesc.FullName()), "google.cloud.bigquery.v2.") && !strings.HasPrefix(string(msgDesc.FullName()), "google.cloud.alloydb.") {
 		s = strings.ReplaceAll(s, `"123456789"`, `"1973-11-29T21:33:09Z"`)
 	}
 	// Replace KCC's normalized numeric placeholders ("${projectNumber}", "${organizationID}",
@@ -541,9 +541,12 @@ func unmarshalDynamicJSON(reg *descriptorRegistry, msgDesc protoreflect.MessageD
 	}
 	dynMsg := dynamicpb.NewMessage(msgDesc)
 	switch msgDesc.FullName() {
-	case "google.cloud.orchestration.airflow.service.v1.Environment",
+	case "google.cloud.accessapproval.v1.AccessApprovalSettings",
+		"google.cloud.orchestration.airflow.service.v1.Environment",
+		"google.cloud.alloydb.v1beta.Cluster",
 		"google.cloud.bigquery.v2.Table",
 		"google.cloud.bigquery.v2.Model",
+		"google.cloud.bigquery.v2.Dataset",
 		"google.cloud.discoveryengine.v1.DataStore",
 		"google.cloud.dataform.v1.WorkflowConfig",
 		"google.cloud.contactcenterinsights.v1.Conversation",
@@ -552,6 +555,7 @@ func unmarshalDynamicJSON(reg *descriptorRegistry, msgDesc protoreflect.MessageD
 		"google.cloud.dataproc.v1.Cluster",
 		"google.cloud.deploy.v1.Release",
 		"google.cloud.sql.v1.BackupRun",
+		"google.cloud.sql.v1beta4.DatabaseInstance",
 		"google.cloud.compute.v1.SignedUrlKey",
 		"google.cloud.networkmanagement.v1.VpcFlowLogsConfig",
 		"google.cloud.vmmigration.v1.Group",
@@ -562,6 +566,7 @@ func unmarshalDynamicJSON(reg *descriptorRegistry, msgDesc protoreflect.MessageD
 		"google.cloud.ids.v1.Endpoint",
 		"google.cloud.compute.v1.InstanceGroupManager",
 		"google.cloud.compute.v1.SnapshotSettings",
+		"google.cloud.compute.v1.Subnetwork",
 		"google.cloud.bigquery.v2.Job",
 		"google.cloud.securitycenter.v1.EventThreatDetectionCustomModule",
 		"google.cloud.workstations.v1.WorkstationCluster",
@@ -569,7 +574,25 @@ func unmarshalDynamicJSON(reg *descriptorRegistry, msgDesc protoreflect.MessageD
 		"google.cloud.run.v2.Service",
 		"google.cloud.redis.cluster.v1.Cluster",
 		"google.cloud.securityposture.v1.Posture",
+		"google.cloud.securityposture.v1.PostureDeployment",
+		"google.cloud.cloudsecuritycompliance.v1.FrameworkDeployment",
+		"google.cloud.cloudsecuritycompliance.v1.CloudControl",
 		"google.cloud.apihub.v1.Plugin",
+		"google.container.v1beta1.CreateClusterRequest",
+		"google.container.v1beta1.UpdateClusterRequest",
+		"google.container.v1beta1.Cluster",
+		"google.container.v1.CreateClusterRequest",
+		"google.container.v1.UpdateClusterRequest",
+		"google.container.v1.Cluster",
+		"google.container.v1.CreateNodePoolRequest",
+		"google.container.v1.UpdateNodePoolRequest",
+		"google.container.v1.NodePool",
+		"google.container.v1beta1.CreateNodePoolRequest",
+		"google.container.v1beta1.UpdateNodePoolRequest",
+		"google.container.v1beta1.NodePool",
+		"google.cloud.managedkafka.v1.Cluster",
+		"google.cloud.aiplatform.v1.ReasoningEngine",
+		"google.identity.accesscontextmanager.v1.ServicePerimeter",
 		"google.logging.v2.Settings":
 		// Discard unknown fields (e.g. databaseVersion on BackupRun, source on QaScorecard, conditions on Release, cloudProvider on EventThreatDetectionCustomModule, iamStatus on UsersListResponse, scaling.maxInstanceCount on Service) returned in real GCP responses
 		// but absent in vendored googleapis proto schemas.

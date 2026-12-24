@@ -1,0 +1,122 @@
+623c623
+< GET https://networkservices.googleapis.com/v1beta1/projects/${projectId}/locations/global/endpointPolicies/networkservicesendpointpolicy-${uniqueId}?alt=json
+---
+> GET https://networkservices.googleapis.com/v1/projects/${projectId}/locations/global/endpointPolicies/networkservicesendpointpolicy-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+646c646
+< POST https://networkservices.googleapis.com/v1beta1/projects/${projectId}/locations/global/endpointPolicies?alt=json&endpointPolicyId=networkservicesendpointpolicy-${uniqueId}
+---
+> POST https://networkservices.googleapis.com/v1/projects/${projectId}/locations/global/endpointPolicies?%24alt=json%3Benum-encoding%3Dint&endpointPolicyId=networkservicesendpointpolicy-${uniqueId}
+655c655
+<       "metadataLabelMatchCriteria": "MATCH_ANY",
+---
+>       "metadataLabelMatchCriteria": 1,
+669c669
+<   "name": "projects/*/locations/global/endpointPolicies/networkservicesendpointpolicy-${uniqueId}",
+---
+>   "name": "projects/${projectId}/locations/global/endpointPolicies/networkservicesendpointpolicy-${uniqueId}",
+676c676
+<   "type": "SIDECAR_PROXY"
+---
+>   "type": 1
+692c692
+<     "apiVersion": "v1beta1",
+---
+>     "apiVersion": "v1",
+702c702
+< GET https://networkservices.googleapis.com/v1beta1/projects/${projectId}/locations/global/operations/${operationID}?alt=json
+---
+> GET https://networkservices.googleapis.com/v1/projects/${projectId}/locations/global/operations/${operationID}
+719c719
+<     "apiVersion": "v1beta1",
+---
+>     "apiVersion": "v1",
+762c762
+< GET https://networkservices.googleapis.com/v1beta1/projects/${projectId}/locations/global/endpointPolicies/networkservicesendpointpolicy-${uniqueId}?alt=json
+---
+> GET https://networkservices.googleapis.com/v1/projects/${projectId}/locations/global/endpointPolicies/networkservicesendpointpolicy-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+782c782
+<       "metadataLabelMatchCriteria": "MATCH_ANY",
+---
+>       "metadataLabelMatchCriteria": 1,
+803c803
+<   "type": "SIDECAR_PROXY",
+---
+>   "type": 1,
+810c810
+< PATCH https://networkservices.googleapis.com/v1beta1/projects/${projectId}/locations/global/endpointPolicies/networkservicesendpointpolicy-${uniqueId}?alt=json
+---
+> PATCH https://networkservices.googleapis.com/v1/projects/${projectId}/locations/global/endpointPolicies/networkservicesendpointpolicy-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=endpointMatcher%2CtrafficPortSelector
+819c819
+<       "metadataLabelMatchCriteria": "MATCH_ANY",
+---
+>       "metadataLabelMatchCriteria": 1,
+832a833
+>   "name": "projects/${projectId}/locations/global/endpointPolicies/networkservicesendpointpolicy-${uniqueId}",
+840c841
+<   "type": "SIDECAR_PROXY"
+---
+>   "type": 1
+856c857
+<     "apiVersion": "v1beta1",
+---
+>     "apiVersion": "v1",
+866c867
+< GET https://networkservices.googleapis.com/v1beta1/projects/${projectId}/locations/global/operations/${operationID}?alt=json
+---
+> GET https://networkservices.googleapis.com/v1/projects/${projectId}/locations/global/operations/${operationID}
+883c884
+<     "apiVersion": "v1beta1",
+---
+>     "apiVersion": "v1",
+927c928
+< GET https://networkservices.googleapis.com/v1beta1/projects/${projectId}/locations/global/endpointPolicies/networkservicesendpointpolicy-${uniqueId}?alt=json
+---
+> GET https://networkservices.googleapis.com/v1/projects/${projectId}/locations/global/endpointPolicies/networkservicesendpointpolicy-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+947c948
+<       "metadataLabelMatchCriteria": "MATCH_ANY",
+---
+>       "metadataLabelMatchCriteria": 1,
+969c970
+<   "type": "SIDECAR_PROXY",
+---
+>   "type": 1,
+976c977
+< DELETE https://networkservices.googleapis.com/v1beta1/projects/${projectId}/locations/global/endpointPolicies/networkservicesendpointpolicy-${uniqueId}?alt=json
+---
+> DELETE https://networkservices.googleapis.com/v1/projects/${projectId}/locations/global/endpointPolicies/networkservicesendpointpolicy-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+992c993
+<     "apiVersion": "v1beta1",
+---
+>     "apiVersion": "v1",
+1002c1003
+< GET https://networkservices.googleapis.com/v1beta1/projects/${projectId}/locations/global/operations/${operationID}?alt=json
+---
+> GET https://networkservices.googleapis.com/v1/projects/${projectId}/locations/global/operations/${operationID}
+1019c1020
+<     "apiVersion": "v1beta1",
+---
+>     "apiVersion": "v1",
+1028,1050d1028
+<   }
+< }
+< 
+< ---
+< 
+< GET https://networkservices.googleapis.com/v1beta1/projects/${projectId}/locations/global/endpointPolicies/networkservicesendpointpolicy-${uniqueId}?alt=json
+< Content-Type: application/json
+< 
+< 404 Not Found
+< Content-Type: application/json; charset=UTF-8
+< Server: ESF
+< Vary: Origin
+< Vary: X-Origin
+< Vary: Referer
+< X-Content-Type-Options: nosniff
+< X-Frame-Options: SAMEORIGIN
+< X-Xss-Protection: 0
+< 
+< {
+<   "error": {
+<     "code": 404,
+<     "message": "Resource 'projects/${projectId}/locations/global/endpointPolicies/networkservicesendpointpolicy-${uniqueId}' was not found",
+<     "status": "NOT_FOUND"

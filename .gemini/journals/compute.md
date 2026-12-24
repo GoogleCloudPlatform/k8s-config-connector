@@ -1,5 +1,55 @@
 # Compute Service Journals
 
+### [2026-12-21] Greenfield: Implement MockGCP and Alignment for ComputeGlobalFrontendSetting
+- **Context**: Implemented Phase 3 MockGCP service and test alignment for `ComputeGlobalFrontendSetting` (`compute.cnrm.cloud.google.com/v1alpha1`, issue #19423) backing `google.cloud.compute.v1.GlobalFrontendSettings` following `kcc-direct-mockgcp-implementer` and `reviewgen-greenfield-mockgcp`.
+- **Mock Service Implementation**:
+  - Implemented `GlobalFrontendSettingsV1` in `mockgcp/mockcompute/computeglobalfrontendsettings.go` with `Get` and `Patch` methods implementing `computepb.GlobalFrontendSettingsServiceServer`.
+  - Registered `computepb.RegisterGlobalFrontendSettingsServiceServer` and HTTP handler `RegisterGlobalFrontendSettingsHandler` with `mux.ServeMux` in `mockgcp/mockcompute/service.go`.
+  - The resource is a project-level singleton: default values (`bundleType: INDIVIDUAL`, `name: globalFrontendSettings`) are populated on initial `Get` if not previously stored.
+  - On `Patch`, updates `bundleType`, sets `creationTimestamp`, `id`, `name: 419_`, and `selfLink`, and returns an LRO `computepb.GlobalFrontendSettingsPatchResponse` wrapping the operation.
+- **Normalization & Golden Alignment**:
+  - In `mockgcp/mockcompute/normalize.go`, added normalizers for `.operation.insertTime`, `.operation.startTime`, `.operation.id`, and `.operation.user` on the nested `GlobalFrontendSettingsPatchResponse.operation`.
+  - In `pkg/test/resourcefixture/golden_alignment_test.go`, normalized volatile operation metadata (`id`, `insertTime`, `startTime`, `user`) when `operationType` is present.
+  - Allowlisted `ComputeGlobalFrontendSetting` in `config/tests/samples/create/harness.go`.
+  - Generated `_http_mock.log` for both `computeglobalfrontendsetting-minimal` and `computeglobalfrontendsetting-maximal` fixtures.
+- **Verification**:
+  - Verified `./hack/compare-mock` on both `computeglobalfrontendsetting-minimal` and `computeglobalfrontendsetting-maximal` with 0 diffs.
+  - Verified `TestGoldenLogAlignment/compute/v1alpha1/computeglobalfrontendsetting` passed with 0 discrepancies.
+  - Ran `./dev/ci/presubmits/tests-e2e-fixtures-suite compute` with all 233 tests passing.
+
+### [2026-12-17] TF Field: Add stackType: IPV6_ONLY to ComputeSubnetwork
+- **Context**: Added support for `spec.stackType: IPV6_ONLY` on `ComputeSubnetwork` (issue #18720) following `update-terraform-fields` and `test-terraform-fields`.
+- **TF Provider Patch & CRD**:
+  - In `third_party/github.com/hashicorp/terraform-provider-google-beta/google-beta/services/compute/resource_compute_subnetwork.go`, updated `ValidateEnum` for `stack_type` to allow `IPV6_ONLY`. Added unit test in `resource_compute_subnetwork_test.go`.
+  - Updated `apis/compute/v1beta1/computesubnetwork_types.go`, regenerated CRD, generated Go client types, and documentation (`make resource-docs`).
+  - Removed `ComputeSubnetwork` from `ShouldTestRereconiliation` exclusions in `tests/e2e/ratcheting.go`.
+- **Real-GCP Validation & MockGCP Alignment**:
+  - Recorded real GCP golden traffic with `RECORD_AUDIT_PROBE=1 hack/record-gcp` for fixture `computesubnetwork-ipv6only` against project `cnrm-barni-4` (UTC 2026-12-17T01:44:54Z to 2026-12-17T01:53:08Z).
+  - Added `google.cloud.compute.v1.Subnetwork` to `unmarshalDynamicJSON` in `pkg/test/httplogreport/validator/protovalidate.go` to ignore beta/unmodeled fields like `allowSubnetCidrRoutesOverlap`.
+  - For `IPV6_ONLY`, real GCP returns `gatewayAddress: "10.0.0.1"`, `ipCidrRange: ""`, `ipv6GceEndpoint: "VM_AND_FR"`, `ipv6NetworkTier: "PREMIUM"`, and `systemReservedExternalIpv6Ranges` derived from external prefix `2600:1900:4001:293:0:0:0:0/64`.
+  - Aligned `mockcompute` in `subnetsv1.go` and added HTTP response rewrite in `mockcompute/service.go` for `ipv6NetworkTier: PREMIUM`.
+  - All fixtures (`computesubnetwork`, `computesubnetwork-ipv6only`, `computesubnetwork-reservedinternalrange`) passed with zero diffs and clean 0-write re-reconciliation.
+- **Unset Behavior**:
+  - `stack_type` is marked `Computed: true, Optional: true` in the Terraform provider schema, and in GCP Compute API, subnetworks cannot transition from `IPV6_ONLY` to other stack types once created. Removing `spec.stackType` from KRM configuration is a no-op preserving live state.
+
+### [2026-12-14] TF Field: Add serviceLbPolicyRef to ComputeBackendService
+- **Context**: Added `serviceLbPolicyRef` field to `ComputeBackendService` (issue #18378, addresses #6975) under `compute.cnrm.cloud.google.com/v1beta1`, referencing `NetworkServicesServiceLBPolicy`.
+- **Terraform Provider & Controller Details**:
+  - `ComputeBackendService` is managed by the Terraform controller (`k8s.ReconcilerTypeTerraform`).
+  - Added `service_lb_policy` schema definition, expander (`expandComputeBackendServiceServiceLbPolicy`), flattener (`flattenComputeBackendServiceServiceLbPolicy`), and Create/Read/Update handling in `third_party/github.com/hashicorp/terraform-provider-google-beta/google-beta/services/compute/resource_compute_backend_service.go`. In the expander, guaranteed canonical `//networkservices.googleapis.com/` prefix formatting.
+  - Defined `service_lb_policy` under `resourceReferences` in `config/servicemappings/compute.yaml` as `serviceLbPolicyRef`, targeting `NetworkServicesServiceLBPolicy` (`v1alpha1`, `networkservices.cnrm.cloud.google.com`) with `targetField: self_link` and `valueTemplate: "//networkservices.googleapis.com/{{value}}"`.
+  - Modeled `NetworkServicesServiceLBPolicyRef` in `apis/compute/v1beta1/computebackendservice_types.go` locally to prevent the circular import cycle (`apis/compute/v1beta1` -> `apis/networkservices/v1alpha1` -> `apis/compute/v1beta1`).
+  - Updated handwritten mappers `ComputeBackendServiceSpec_v1beta1_ToProto` and `ComputeBackendServiceSpec_v1beta1_FromProto` in `pkg/controller/direct/compute/mappers.go`.
+  - Regenerated mappers (`mapper.generated.go`), deepcopy, CRD schema, and resource reference documentation with `make resource-docs`.
+- **E2E Testing & Verification**:
+  - Created E2E test fixture `pkg/test/resourcefixture/testdata/basic/compute/v1beta1/computebackendservice/globalcomputebackendserviceservicelbpolicy`.
+  - Test fixture creates `NetworkServicesServiceLBPolicy` dependency resources and configures `ComputeBackendService` with `loadBalancingScheme: INTERNAL_SELF_MANAGED` and `serviceLbPolicyRef` (referencing `servicelbpolicy-1` on create and `servicelbpolicy-2` on update).
+  - Recorded golden HTTP logs and audit probe against real GCP (`cnrm-barni-4`) with `RECORD_AUDIT_PROBE=1 hack/record-gcp`.
+  - Verified mock alignment via `hack/compare-mock` (zero diffs against MockGCP).
+  - Verified upgrade backward compatibility against pre-existing global resource with `hack/tf-compat-test/run.sh` against `globalcomputebackendservicestrongsessionaffinitycookie` on real GCP (`cnrm-barni-4`), confirming `verdict=PASS` with 0 mutating API calls during re-reconciliation and authentic `COMPAT_UPGRADE_VERIFIED` Cloud Logging marker emission.
+- **Unset Behavior Analysis**:
+  - In Terraform provider's `resourceComputeBackendServiceUpdate`, `service_lb_policy` is only populated in the update request object if `!tpgresource.IsEmptyValue(reflect.ValueOf(serviceLbPolicyProp))`. If the field is removed from `spec`, the empty string is omitted from the PUT request, so GCP Compute API retains the previously attached service LB policy. Hence, unsetting `serviceLbPolicyRef` in KRM is a no-op in GCP.
+
 ### [2026-12-13] Greenfield Step 2: Implement direct controller, E2E fixtures, and fuzzer for ComputeInterconnect
 - **Context**: Implemented direct controller, round-trip fuzzer, and real-GCP recorded E2E fixtures for `ComputeInterconnect` (issue #18253) under `compute.cnrm.cloud.google.com/v1alpha1` following Greenfield Step 2 (`generated/SKILL.md`).
 - **GCP API Details & Controller Design**:
@@ -391,7 +441,7 @@
 - **Judgement Queue Resolutions & Learnings**:
   1. `untriaged-bulk-generation`: Resolved after triaging all fields, omissions, references, and KRM conventions.
   2. `verify-resource-docs-link`: Corrected resource documentation link to `https://cloud.google.com/compute/docs/reference/rest/v1/regionCompositeHealthChecks`.
-  3. `location-parent-unknown`: Verified `CompositeHealthCheck` is a regional resource under `projects/{project}/regions/{region}/compositeHealthChecks/{compositehealthcheck}`, managed via `RegionCompositeHealthChecks`. Kept `spec.location` as a required string representing region matching Compute conventions (`ComputeHealthSource`, `ComputeHealthCheckService`).
+  3. `location-parent-unknown`: Verified `CompositeHealthCheck` is a regional resource under `projects/{project}/regions/{region}/compositeHealthChecks/{compositehealthcheck}`, managed via `RegionCompositeHealthChecks`. Kept `spec.location` as a required string representing region matching Compute conventions (`ComputeHealthSource`, `ComputeHealthAggregationPolicy`).
   4. `location-or-parent-ref` and `well-known-output-only-pattern-in-comment` on `region`: The proto field `region` is an output-only URL string populated by GCP server. Removed `region` from `ComputeCompositeHealthCheckSpec` and placed in `ComputeCompositeHealthCheckObservedState.Region`.
   5. `possible-reference-by-sibling` on `.spec.healthSources`: Modeled as `HealthSourceRefs []ComputeHealthSourceRef` (`healthSourceRefs`), referencing sibling `ComputeHealthSource`.
   6. Unflagged reference on `.spec.healthDestination`: Proto documentation states that `health_destination` must be a URL pointing to a regional `ForwardingRule`. Converted to `HealthDestinationRef *computev1beta1.ForwardingRuleRef` (`healthDestinationRef`).
@@ -567,27 +617,6 @@
   7. Ran `hack/compare-mock` and verified 0 diff in golden objects, generated `_http_mock.log` files, and verified clean pass of `TestGoldenLogAlignment` and `./dev/ci/presubmits/tests-e2e-fixtures-suite compute`.
 - **Impact**: Provides hermetic MockGCP simulation for both zonal and regional instant snapshots with zero diff against authentic real GCP golden logs.
 
-### [2026-11-11] Greenfield Prepopulate of ComputeHealthCheckService
-- **Context**: Prepopulating direct KRM types, identity, and judgement queue for Greenfield resource `ComputeHealthCheckService` (issue #15400).
-- **Implementation**:
-  1. Configured dedicated `generate-types` and `generate-identity` commands for `ComputeHealthCheckService:HealthCheckService` in `apis/compute/generate.sh` using `--prepopulate-resource`.
-  2. Executed `./apis/compute/generate.sh`, which automatically generated `computehealthcheckservice_types.go`, `computehealthcheckservice_identity.generated.go`, `computehealthcheckservice_reference.generated.go`, `computehealthcheckservice_identity_generated_test.go`, and CRD manifests.
-  3. Added `ComputeHealthCheckService` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
-  4. Added `computehealthcheckservices.compute.cnrm.cloud.google.com` entries to `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
-- **Impact**: Prepopulation completed mechanically with all queue entries left open for Step 1b triage. Idempotency verified and all tests pass.
-
-### [2026-11-11] Greenfield Judgement Queue Triage for ComputeHealthCheckService
-- **Context**: Triaging `apis/compute/judgement_queue.yaml` and finalizing direct KRM types, identity, and references for `ComputeHealthCheckService` (issue #15418).
-- **Findings & Resolutions**:
-  1. `ComputeHealthCheckService` is a regional resource under `projects/{project}/regions/{region}/healthCheckServices/{healthcheckservice}`. In `computehealthcheckservice_types.go`, `spec.location` was made a required string (`Location string`) representing the region name, matching standard Compute conventions.
-  2. `spec.region` was confirmed as output-only per proto comments ("It is not settable as a field in the request body") and moved to `ComputeHealthCheckServiceObservedState.Region`.
-  3. Verified documentation link and updated `+kcc:source:resource-docs` to `https://cloud.google.com/compute/docs/reference/rest/v1/regionHealthCheckServices`, removing guess annotations.
-  4. Server-set fields (`creationTimestamp`, `id`, `kind`, `selfLink`) were confirmed output-only and retained in `ComputeHealthCheckServiceObservedState` with guess markers removed.
-  5. Deterministic identity and reference generation via `controllerbuilder generate-identity` were retained in `apis/compute/generate.sh`, while `ComputeHealthCheckService:HealthCheckService` was moved into the primary `generate-types` invocation.
-  6. Modeled `spec.healthChecks` and `spec.networkEndpointGroups` as typed KCC references (`HealthCheckRefs []*computev1beta1.ComputeHealthCheckRef` and `NetworkEndpointGroupRefs []*computev1beta1.ComputeNetworkEndpointGroupRef`) referencing existing KCC resources `ComputeHealthCheck` and `ComputeNetworkEndpointGroup`.
-  7. Resolved all 9 entries in `apis/compute/judgement_queue.yaml` for `ComputeHealthCheckService`.
-- **Impact**: Cleanly resolved the entire judgement queue for `ComputeHealthCheckService`. CRDs and mapper bindings updated, and all unit tests and API checks pass.
-
 ### [2026-11-11] Greenfield Prepopulate of ComputeVMExtensionPolicy
 - **Context**: Prepopulating direct KRM types, IdentityV2, reference, and `judgement_queue.yaml` for `ComputeVMExtensionPolicy` under `apis/compute/v1alpha1/` (issue #15353).
 - **Proto & Service Details**: `VmExtensionPolicy` and `ZoneVmExtensionPolicies` service exist in `cloud.google.com/go/compute/apiv1/computepb` and newer googleapis revisions, but are missing from the pinned googleapis commit (1765b559c4). Following the established pattern for Compute (e.g. `SecurityPolicyAssociation`), patched `dev/tools/controllerbuilder/generate-proto.sh` to inject `VmExtensionPolicy` and `ZoneVmExtensionPolicies` into `google/cloud/compute/v1/compute.proto`.
@@ -631,30 +660,6 @@
   5. **Triage Queue**: Resolved all 27 entries for `ComputeGlobalVMExtensionPolicy` in `apis/compute/judgement_queue.yaml`.
   6. **Testing**: Added unit tests in `computeglobalvmextensionpolicy_identity_test.go` covering `FromExternal`, `ParentString`, `GetIdentity` (including status drift detection), and `ComputeGlobalVMExtensionPolicyRef.ValidateExternal`/`Normalize`. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` for the removed Spec fields.
 
-
-
-
-### [2026-11-13] Greenfield Prepopulate of ComputeNotificationEndpoint
-- **Context**: Prepopulating direct KRM types, identity, reference, and `judgement_queue.yaml` for Greenfield resource `ComputeNotificationEndpoint` under `apis/compute/v1alpha1/` (issue #15537).
-- **Implementation**:
-  1. Configured dedicated `generate-types` and `generate-identity` commands for `ComputeNotificationEndpoint:NotificationEndpoint` in `apis/compute/generate.sh` using `--prepopulate-resource` and `--include-skipped-output`.
-  2. Executed `./apis/compute/generate.sh`, which automatically generated `computenotificationendpoint_types.go`, `computenotificationendpoint_identity.generated.go`, `computenotificationendpoint_reference.generated.go`, `computenotificationendpoint_identity_generated_test.go`, and CRD manifests.
-  3. Added `ComputeNotificationEndpoint` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
-  4. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` with entries for `computenotificationendpoints.compute.cnrm.cloud.google.com`.
-  5. Kept all entries in `apis/compute/judgement_queue.yaml` with `status: open` for Step 1b triage.
-- **Impact**: Prepopulation completed mechanically with all queue entries left open for Step 1b triage. Generation is idempotent and all unit tests and API checks pass cleanly.
-
-### [2026-11-13] Greenfield Judgement Queue Triage for ComputeNotificationEndpoint
-- **Context**: Triaging `apis/compute/judgement_queue.yaml` and finalizing direct KRM types, identity, and references for `ComputeNotificationEndpoint` (issue #15557).
-- **Findings & Resolutions**:
-  1. **Pattern & Service Hierarchy**: `ComputeNotificationEndpoint` is a regional resource under `projects/{project}/regions/{region}/notificationEndpoints/{notificationendpoint}`, managed via `RegionNotificationEndpoints`.
-  2. **Location & Parent**: Modeled parentage using `spec.projectRef` (`*refsv1beta1.ProjectRef`) and `spec.location` (`Location string`) as required fields, matching established Compute conventions.
-  3. **Documentation**: Updated `+kcc:source:resource-docs=` to `https://cloud.google.com/compute/docs/reference/rest/v1/regionNotificationEndpoints` and removed `// +kcc:guess=source-link reason=verify-resource-docs-link`, resolving `verify-resource-docs-link`.
-  4. **Output-Only Fields**: `region` is confirmed output-only per proto comments ("It is not settable as a field in the request body") and moved from `ComputeNotificationEndpointSpec` to `ComputeNotificationEndpointObservedState`. Server-set fields (`creationTimestamp`, `id`, `kind`, `selfLink`) were confirmed output-only in `ObservedState`, and all guess placement annotations were removed.
-  5. **Script & Mapper Alignment**: In `apis/compute/generate.sh`, removed the isolated prepopulation block and added `ComputeNotificationEndpoint:NotificationEndpoint` to the primary `generate-types` invocation without `--prepopulate-resource`. Mapper bindings regenerated cleanly.
-  6. **Testing**: Added comprehensive unit tests in `computenotificationendpoint_identity_test.go` covering `FromExternal`, `ParentString`, `GetIdentity` (including status drift detection), and `ComputeNotificationEndpointRef.ValidateExternal`/`Normalize`. Re-recorded golden exceptions in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
-- **Impact**: Cleanly resolved all 9 entries in `apis/compute/judgement_queue.yaml`. All unit tests, API checks, and linters pass cleanly.
-
 ### [2026-11-12] Greenfield: Prepopulate direct KRM types, identity, and judgement queue for ComputeHealthAggregationPolicy
 - **Context**: Prepopulating direct KRM types, identity, and judgement queue for `ComputeHealthAggregationPolicy` (issue #15466).
 - **Proto & Service**:
@@ -672,7 +677,7 @@
 - **Judgement Queue Resolutions & Learnings**:
   1. `untriaged-bulk-generation`: Accepted after validating fields, conventions, references, and omissions.
   2. `verify-resource-docs-link`: Corrected resource documentation URL to `https://cloud.google.com/compute/docs/reference/rest/v1/regionHealthAggregationPolicies`.
-  3. `location-parent-unknown`: Verified `HealthAggregationPolicy` is a regional resource located under `projects/{project}/regions/{region}/healthAggregationPolicies/{healthAggregationPolicy}`. Kept `spec.location` as a required string representing the region, matching Compute service conventions (`ComputeNetworkAttachment`, `ComputeHealthCheckService`).
+  3. `location-parent-unknown`: Verified `HealthAggregationPolicy` is a regional resource located under `projects/{project}/regions/{region}/healthAggregationPolicies/{healthAggregationPolicy}`. Kept `spec.location` as a required string representing the region, matching Compute service conventions (`ComputeNetworkAttachment`, `ComputeHealthAggregationPolicy`).
   4. `location-or-parent-ref` for `spec.region`: The proto field `region` is an output-only URL string populated by GCP server. Removed `spec.region` and moved to `status.observedState.region`.
   5. `server-set-field-placed` for `creationTimestamp`, `id`, `kind`, `selfLink`, and `selfLinkWithId`: Confirmed server-generated output-only fields; verified their placement under `status.observedState`.
   6. Incorporated `ComputeHealthAggregationPolicy:HealthAggregationPolicy` into the primary `generate-types` and `generate-identity` commands in `apis/compute/generate.sh`.
@@ -1017,7 +1022,7 @@
 - **Judgement Queue Resolutions & Learnings**:
   1. `untriaged-bulk-generation`: Resolved after triaging all spec and status fields, omissions, docs link, output-only fields, and KRM conventions.
   2. `verify-resource-docs-link`: Verified and updated `+kcc:source:resource-docs` link to `https://cloud.google.com/compute/docs/reference/rest/v1/regionHealthSources`.
-  3. `location-parent-unknown`: Verified `HealthSource` is a regional resource under `projects/{project}/regions/{region}/healthSources/{healthSource}`. Kept `spec.projectRef` (`*refsv1beta1.ProjectRef` with `// +required`) and `spec.location` (`string` with `// +required`, representing region name) matching Compute conventions (`ComputeHealthCheckService`, `ComputeHealthAggregationPolicy`).
+  3. `location-parent-unknown`: Verified `HealthSource` is a regional resource under `projects/{project}/regions/{region}/healthSources/{healthSource}`. Kept `spec.projectRef` (`*refsv1beta1.ProjectRef` with `// +required`) and `spec.location` (`string` with `// +required`, representing region name) matching Compute conventions (`ComputeNetworkAttachment`, `ComputeHealthAggregationPolicy`).
   4. `location-or-parent-ref` on `spec.region`: The proto field `region` is an output-only URL string set by GCP server. Removed `spec.region` from `ComputeHealthSourceSpec` and moved it to `ComputeHealthSourceObservedState.Region`.
   5. `possible-reference-by-sibling` on `.spec.healthAggregationPolicy`: Converted `HealthAggregationPolicy *string` to `HealthAggregationPolicyRef *ComputeHealthAggregationPolicyRef` in `ComputeHealthSourceSpec`. `generate-mapper` automatically maps to/from proto string field.
   6. `server-set-field-placed` on `creationTimestamp`, `id`, `kind`, `selfLink`, and `selfLinkWithID`: Confirmed output-only server-set fields and removed guess placement annotations.
@@ -1236,6 +1241,22 @@
   - Synchronized `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` for `computeinterconnects.compute.cnrm.cloud.google.com`.
   - Verified `apis/compute/generate.sh` idempotency.
   - All tests in `apis/compute/...`, `pkg/controller/direct/compute/...`, and `tests/apichecks/...` passed cleanly.
+
+### [2026-12-21] Greenfield: Implement direct controller, E2E fixtures, and fuzzer for ComputeGlobalFrontendSetting
+- **Context**: Implementing Greenfield Step 2 direct controller, fuzzer, and real-GCP E2E fixtures for `ComputeGlobalFrontendSetting` (issue #17898).
+- **Controller Implementation & Singleton Lifecycle**:
+  - Generated direct controller and fuzzer with `controllerbuilder generate-controller` and `generate-fuzzer` for `ComputeGlobalFrontendSetting:GlobalFrontendSettings`.
+  - Registered `ComputeGlobalFrontendSetting` in `pkg/controller/resourceconfig/static_config.go` with `DefaultController: k8s.ReconcilerTypeDirect`.
+  - `GlobalFrontendSettings` is a project-level singleton resource in Compute Engine v1 (`projects/{project}/global/globalFrontendSettings`) managed via `GlobalFrontendSettingsClient` (`Get` and `Patch`). Compute Engine does not support a `Delete` RPC for `GlobalFrontendSettings`.
+  - Configured `Delete` to remove finalizers cleanly without deleting the underlying GCP resource. Added `ComputeGlobalFrontendSetting` to `IsNonDeletable` in `pkg/test/httplogreport/fixture/loader.go` and added test coverage in `loader_test.go`.
+  - Isolated mapper functions in `pkg/controller/direct/compute/computeglobalfrontendsetting_mapper.go` because the Go GAPIC protobuf type `computepb.GlobalFrontendSettings` omits the `Kind` field while discovery/KRM includes it, avoiding unnecessary churn in `mapper.generated.go`.
+- **Fuzzer**:
+  - `computeglobalfrontendsetting_fuzzer.generated.go` passes round-trip fuzzing for both Spec and Status cleanly.
+- **E2E Golden Recordings**:
+  - Created `computeglobalfrontendsetting-minimal` (acquires singleton with default `INDIVIDUAL` state) and `computeglobalfrontendsetting-maximal` (patches `bundleType` to `GLOBAL_FRONT_END` and updates back to `INDIVIDUAL`) fixtures under `pkg/test/resourcefixture/testdata/basic/compute/v1alpha1/computeglobalfrontendsetting/`.
+  - Recorded golden HTTP logs (`_http.log`), reports (`_http_report.md`), golden objects, and audit probes against real GCP project `cnrm-barni-4`. All 7 lifecycle validation checks passed cleanly.
+  - Synchronized `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` and `tests/e2e/testdata/fixtures-compute-list.txt`.
+
 
 
 

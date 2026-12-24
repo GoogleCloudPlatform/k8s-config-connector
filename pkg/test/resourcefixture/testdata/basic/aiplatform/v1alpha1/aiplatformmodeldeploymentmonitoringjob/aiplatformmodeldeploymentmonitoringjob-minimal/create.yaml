@@ -24,9 +24,9 @@ spec:
   location: us-central1
   displayName: "Minimal Model Deployment Monitoring Job ${uniqueId}"
   endpointRef:
-    name: vertexaiendpoint-${uniqueId}
+    external: "projects/${projectId}/locations/us-central1/endpoints/1340591097037979648"
   modelDeploymentMonitoringObjectiveConfigs:
-    - deployedModelID: "deployed-model-1"
+    - deployedModelID: "4594571570185240576"
       objectiveConfig:
         predictionDriftDetectionConfig:
           defaultDriftThreshold:

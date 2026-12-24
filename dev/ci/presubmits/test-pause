@@ -32,10 +32,10 @@ if [[ -z "${RUN_TESTS:-}" ]]; then
   RUN_TESTS+="|TestPauseInSeries/fixtures/logbucketmetric" # Direct
   RUN_TESTS+="|TestPauseInSeries/fixtures/cloudidsendpoint" # DCL
   RUN_TESTS+="|TestPauseInSeries/fixtures/computemanagedsslcertificate" # TF
-  RUN_TESTS+="|TestPauseInSeries/fixtures/billingaccountiampolicy" # IAM
-  RUN_TESTS+="|TestPauseInSeries/fixtures/billingaccountiampolicymember" # IAM
-  RUN_TESTS+="|TestPauseInSeries/fixtures/organizationiampolicy" # IAM
-  RUN_TESTS+="|TestPauseInSeries/fixtures/organizationiampolicymember" # IAM
+  RUN_TESTS+="|TestIAMPoliciesPauseInSeries/fixtures/billingaccountiampolicy" # IAM policy
+  RUN_TESTS+="|TestIAMPoliciesPauseInSeries/fixtures/billingaccountiampolicymember" # IAM policy
+  RUN_TESTS+="|TestIAMPoliciesPauseInSeries/fixtures/organizationiampolicy" # IAM policy
+  RUN_TESTS+="|TestIAMPoliciesPauseInSeries/fixtures/organizationiampolicymember" # IAM policy
 fi
 echo "Running tests matching: ${RUN_TESTS}"
 

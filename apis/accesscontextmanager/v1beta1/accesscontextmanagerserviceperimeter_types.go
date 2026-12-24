@@ -199,6 +199,12 @@ type AccessContextManagerServicePerimeterEgressTo struct {
 }
 
 type AccessContextManagerServicePerimeterEgressResource struct {
+	/* (Optional) A string resource, currently only projects in the form
+	"projects/{project_number}" or wildcard "*". A request matches if it contains a
+	resource in this list. */
+	// +optional
+	External *string `json:"external,omitempty"`
+
 	/* (Optional) A list of resources, currently only projects in the form
 	"projects/{project_number}". A request
 	matches if it contains a resource in this list. */
@@ -300,6 +306,12 @@ type AccessContextManagerServicePerimeterIngressTo struct {
 }
 
 type AccessContextManagerServicePerimeterIngressResource struct {
+	/* (Optional) A string resource, currently only projects in the form
+	"projects/{project_number}" or wildcard "*". A request matches if it contains a
+	resource in this list. */
+	// +optional
+	External *string `json:"external,omitempty"`
+
 	/* A list of resources, currently only projects in the form
 	"projects/{project_number}", protected by this ServicePerimeter
 	that are allowed to be accessed by sources defined in the

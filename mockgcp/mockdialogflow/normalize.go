@@ -28,7 +28,10 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 	}
 
 	replacements.ReplacePath(".createTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".response.createTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".updateTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".response.updateTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".environments[].updateTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".completeTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".response.completeTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".initialGenerator.createTime", mockgcpregistry.PlaceholderTimestamp)
@@ -53,6 +56,15 @@ func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcp
 				if tokens[i] == "knowledgeBases" {
 					kbID := tokens[i+1]
 					replacements.ReplaceStringValue(kbID, "${knowledgeBaseID}")
+				}
+			}
+		}
+		if path == ".name" && strings.Contains(value, "/agent/entityTypes/") {
+			tokens := strings.Split(value, "/")
+			for i := 0; i < len(tokens)-1; i++ {
+				if tokens[i] == "entityTypes" && i > 0 && tokens[i-1] == "agent" {
+					entityTypeID := tokens[i+1]
+					replacements.ReplaceStringValue(entityTypeID, "${entityTypeID}")
 				}
 			}
 		}

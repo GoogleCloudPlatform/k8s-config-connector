@@ -123,7 +123,7 @@ FAST_FIXTURE_SHARDS = 12
 
 # Fixture "services" that are not API groups.
 EXTRA_FIXTURE_SERVICES = ["reconcileintervalannotations", "stateabsentinspec"]
-SKIPPED_FIXTURE_SERVICES = {"videostitcher"}
+SKIPPED_FIXTURE_SERVICES = set()
 
 # Services supported by the e2e samples suite.
 SAMPLE_SERVICES = [
@@ -149,6 +149,8 @@ _ANY_GROUP_RE = re.compile(r"([a-z0-9]+)\.cnrm\.cloud\.google\.com")
 _GROUP_NAME_RE = re.compile(r"\+groupName=([a-z0-9]+)\.cnrm\.cloud\.google\.com")
 _CRD_FILE_RE = re.compile(r"^config/crds/resources/[^/]*\.([a-z0-9]+)\.cnrm\.cloud\.google\.com\.yaml$")
 _CRD_GROUP_RE = re.compile(r"^\s*group:\s*([a-z0-9]+)\.cnrm\.cloud\.google\.com\s*$", re.M)
+_RESOURCE_REF_GROUP_RE = re.compile(r"^(\s*)resourceRef:\s*(?:#[^\n]*)?\n((?:\1\s+[^\n]*\n)+)", re.M)
+_REF_API_VERSION_RE = re.compile(r"^\s*apiVersion:\s*([a-z0-9]+)\.cnrm\.cloud\.google\.com/", re.M)
 
 
 class Escalate(Exception):
@@ -166,6 +168,7 @@ class Repo:
         self.root = root
         self._deps = None
         self._rdeps = None
+        self._iam_policy_services = None
         # diff_lines(path) -> list of added/removed lines, or None if unknown.
         self.diff_lines = diff_lines or (lambda path: None)
 
@@ -275,6 +278,25 @@ class Repo:
             if "create.yaml" in filenames:
                 count += 1
         return count
+
+    def iam_policy_services(self):
+        """Services that have IAM policy fixtures under testdata/iampolicies/."""
+        if self._iam_policy_services is not None:
+            return self._iam_policy_services
+        services = set()
+        top = self.path("pkg/test/resourcefixture/testdata/iampolicies")
+        if os.path.isdir(top):
+            for dirpath, _, filenames in os.walk(top):
+                if "create.yaml" in filenames:
+                    with open(os.path.join(dirpath, "create.yaml"), errors="ignore") as fh:
+                        text = fh.read()
+                    m = _RESOURCE_REF_GROUP_RE.search(text)
+                    if m:
+                        ma = _REF_API_VERSION_RE.search(m.group(2))
+                        if ma:
+                            services.add(ma.group(1))
+        self._iam_policy_services = services
+        return self._iam_policy_services
 
 
 # ---------------------------------------------------------------------------
@@ -503,6 +525,7 @@ def empty_plan(scope, reason):
         "samples": [],
         "scenarios": [],
         "run_direct_iam": False,
+        "iam_target_groups": [],
         "fuzz_services": [],
         "fuzz_shards": [],
         "unit_packages": [],
@@ -535,6 +558,7 @@ def full_plan(repo, reason, changed_groups=()):
         "samples": ["all"],
         "scenarios": ["all"],
         "run_direct_iam": True,
+        "iam_target_groups": ["all"],
         "fuzz_shards": list(FULL_FUZZ_SHARDS),
         "unit_shards": list(FULL_UNIT_SHARDS),
         "run_mock": True,
@@ -596,10 +620,16 @@ def make_plan(repo, changed, event, labels=()):
     plan = empty_plan("scoped", reason)
     fixtures = sorted(g for g in impact.groups if g in fixture_services)
     fuzz = sorted(d for d in impact.direct_dirs if repo.direct_dir_has_fuzzers(d))
+    iam_services = repo.iam_policy_services()
+    if "iam" in impact.groups:
+        iam_target_groups = ["all"]
+    else:
+        iam_target_groups = sorted(g for g in impact.groups if g in iam_services)
     plan.update({
         "priority_fixtures": [t for s in fixtures for t in shard_targets(s)],
         "samples": sorted(g for g in impact.groups if g in SAMPLE_SERVICES),
         "run_direct_iam": "iam" in impact.groups,
+        "iam_target_groups": iam_target_groups,
         "fuzz_services": fuzz,
         "fuzz_shards": ["1-of-1"] if fuzz else [],
         "unit_packages": sorted(impact.unit),
@@ -635,8 +665,10 @@ def plan_outputs(plan):
         "samples_json": js(plan["samples"]),
         "has_scenarios": str(bool(plan["scenarios"])).lower(),
         "scenarios_json": js(plan["scenarios"]),
-        "needs_prebuild": str(fixtures or bool(plan["samples"]) or bool(plan["scenarios"])).lower(),
+        "needs_prebuild": str(fixtures or bool(plan["samples"]) or bool(plan["scenarios"]) or plan["run_direct_iam"] or bool(plan["iam_target_groups"])).lower(),
         "run_direct_iam": str(plan["run_direct_iam"]).lower(),
+        "has_iam_policies": str(bool(plan["iam_target_groups"])).lower(),
+        "iam_target_groups": ",".join(plan["iam_target_groups"]),
         "has_fuzz": str(bool(plan["fuzz_shards"])).lower(),
         "fuzz_services": ",".join(plan["fuzz_services"]),
         "fuzz_roundtrippers_json": js(plan["fuzz_shards"]),

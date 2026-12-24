@@ -464,6 +464,9 @@ func ClusterToUnstructured(r *dclService.Cluster) *unstructured.Resource {
 			}
 			rConfig["softwareConfig"] = rConfigSoftwareConfig
 		}
+		if r.Config.ClusterType != nil {
+			rConfig["clusterType"] = string(*r.Config.ClusterType)
+		}
 		if r.Config.StagingBucket != nil {
 			rConfig["stagingBucket"] = *r.Config.StagingBucket
 		}
@@ -1678,6 +1681,13 @@ func UnstructuredToCluster(u *unstructured.Resource) (*dclService.Cluster, error
 					}
 				} else {
 					return nil, fmt.Errorf("r.Config.SoftwareConfig: expected map[string]interface{}")
+				}
+			}
+			if _, ok := rConfig["clusterType"]; ok {
+				if s, ok := rConfig["clusterType"].(string); ok {
+					r.Config.ClusterType = dclService.ClusterConfigClusterTypeEnumRef(s)
+				} else {
+					return nil, fmt.Errorf("r.Config.ClusterType: expected string")
 				}
 			}
 			if _, ok := rConfig["stagingBucket"]; ok {

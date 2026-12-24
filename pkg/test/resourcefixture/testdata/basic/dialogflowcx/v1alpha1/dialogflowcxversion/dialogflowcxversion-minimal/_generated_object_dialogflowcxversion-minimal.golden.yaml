@@ -1,0 +1,31 @@
+apiVersion: dialogflowcx.cnrm.cloud.google.com/v1alpha1
+kind: DialogflowCXVersion
+metadata:
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 2
+  labels:
+    cnrm-test: "true"
+  name: dialogflowcxversion-minimal-${uniqueId}
+  namespace: ${uniqueId}
+spec:
+  description: Updated minimal version
+  displayName: min-v1-upd-${uniqueId}
+  parentRef:
+    name: dialogflowcxflow-${uniqueId}
+status:
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  externalRef: projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/flows/a672cbc7-bf46-4d32-a135-4a6863c2c40a/versions/1
+  observedGeneration: 2
+  observedState:
+    createTime: "1970-01-01T00:00:00Z"
+    nluSettings:
+      classificationThreshold: 0.30000001192092896
+      modelType: MODEL_TYPE_ADVANCED
+    state: SUCCEEDED

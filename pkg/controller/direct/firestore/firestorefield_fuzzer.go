@@ -50,6 +50,13 @@ func firestoreFieldFuzzer() fuzztesting.KRMFuzzer {
 				}
 			}
 		}
+
+		if ttl := in.GetTtlConfig(); ttl != nil && ttl.GetExpirationOffset() != nil {
+			dur := ttl.GetExpirationOffset()
+			if dur.Seconds == 0 && dur.Nanos == 0 {
+				ttl.ExpirationOffset = nil
+			}
+		}
 	}
 
 	f.IdentityField(".name")

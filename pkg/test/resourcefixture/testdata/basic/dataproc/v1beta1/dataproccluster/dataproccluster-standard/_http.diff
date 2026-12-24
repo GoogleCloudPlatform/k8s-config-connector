@@ -1,133 +1,186 @@
-4981c4981
+260c260
 < GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/clusters/dataproccluster-${uniqueId}?alt=json
 ---
 > GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/clusters/dataproccluster-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-5004c1140
+283c283
 < POST https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/clusters?alt=json
 ---
 > POST https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/clusters?%24alt=json%3Benum-encoding%3Dint
-5033c1169,1170
+289c289
+<     "clusterType": "STANDARD",
+---
+>     "clusterType": 1,
+313c313,314
 <   }
 ---
 >   },
 >   "projectId": "${projectId}"
-5055c1192
+335c336
 <       "state": "PENDING",
 ---
 >       "state": 1,
-5069c1206
+349c350
 < GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/operations/${operationID}?alt=json
 ---
 > GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/operations/${operationID}
-5231c1368
-<       "goog-dataproc-cluster-create-timestamp": "1786427735",
+432,434c433,435
+<           "instanceGroupManagerName": "dataproc-goog-reserved-auto-master-hopeaxpa3htzy",
+<           "instanceGroupManagerUri": "projects/${projectId}/regions/us-central1/instanceGroupManagers/dataproc-goog-reserved-auto-master-hopeaxpa3htzy",
+<           "instanceTemplateName": "dataproc-goog-reserved-auto-master-hopeaxpa3htzy"
 ---
->       "goog-dataproc-cluster-create-timestamp": "1786427375",
-5245c1382
+>           "instanceGroupManagerName": "dataproc-goog-reserved-auto-master-sla3d4xpm6woe",
+>           "instanceGroupManagerUri": "projects/${projectId}/regions/us-central1/instanceGroupManagers/dataproc-goog-reserved-auto-master-sla3d4xpm6woe",
+>           "instanceTemplateName": "dataproc-goog-reserved-auto-master-sla3d4xpm6woe"
+452,454c453,455
+<           "instanceGroupManagerName": "dataproc-goog-reserved-auto-secondary-mv7ruuusereu2",
+<           "instanceGroupManagerUri": "projects/${projectId}/regions/us-central1/instanceGroupManagers/dataproc-goog-reserved-auto-secondary-mv7ruuusereu2",
+<           "instanceTemplateName": "dataproc-goog-reserved-auto-secondary-mv7ruuusereu2"
+---
+>           "instanceGroupManagerName": "dataproc-goog-reserved-auto-secondary-77uala74qkpiq",
+>           "instanceGroupManagerUri": "projects/${projectId}/regions/us-central1/instanceGroupManagers/dataproc-goog-reserved-auto-secondary-77uala74qkpiq",
+>           "instanceTemplateName": "dataproc-goog-reserved-auto-secondary-77uala74qkpiq"
+538,540c539,541
+<           "instanceGroupManagerName": "dataproc-goog-reserved-auto-primary-y7xikbjydnw36",
+<           "instanceGroupManagerUri": "projects/${projectId}/regions/us-central1/instanceGroupManagers/dataproc-goog-reserved-auto-primary-y7xikbjydnw36",
+<           "instanceTemplateName": "dataproc-goog-reserved-auto-primary-y7xikbjydnw36"
+---
+>           "instanceGroupManagerName": "dataproc-goog-reserved-auto-primary-obnfaa7fpj72i",
+>           "instanceGroupManagerUri": "projects/${projectId}/regions/us-central1/instanceGroupManagers/dataproc-goog-reserved-auto-primary-obnfaa7fpj72i",
+>           "instanceTemplateName": "dataproc-goog-reserved-auto-primary-obnfaa7fpj72i"
+553c554
+<       "goog-dataproc-cluster-create-timestamp": "1797668828",
+---
+>       "goog-dataproc-cluster-create-timestamp": "1797668339",
+567c568
 < GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/clusters/dataproccluster-${uniqueId}?alt=json
 ---
 > GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/clusters/dataproccluster-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-5292c1429
-<       "preemptibility": "NON_PREEMPTIBLE"
+584c585
+<     "clusterType": "STANDARD",
 ---
->       "preemptibility": 1
-5301c1438
-<         "dataproccluster-${uniqueId}-sw-stzq"
+>     "clusterType": 1,
+614,616c615,617
+<         "instanceGroupManagerName": "dataproc-goog-reserved-auto-master-hopeaxpa3htzy",
+<         "instanceGroupManagerUri": "projects/${projectId}/regions/us-central1/instanceGroupManagers/dataproc-goog-reserved-auto-master-hopeaxpa3htzy",
+<         "instanceTemplateName": "dataproc-goog-reserved-auto-master-hopeaxpa3htzy"
 ---
->         "dataproccluster-${uniqueId}-sw-n4mq"
-5306,5308c1443,1445
-<         "instanceGroupManagerName": "dataproc-goog-reserved-auto-secondary-xeiysn7vxmnqa",
-<         "instanceGroupManagerUri": "projects/${projectId}/regions/us-central1/instanceGroupManagers/dataproc-goog-reserved-auto-secondary-xeiysn7vxmnqa",
-<         "instanceTemplateName": "dataproc-goog-reserved-auto-secondary-xeiysn7vxmnqa"
+>         "instanceGroupManagerName": "dataproc-goog-reserved-auto-master-sla3d4xpm6woe",
+>         "instanceGroupManagerUri": "projects/${projectId}/regions/us-central1/instanceGroupManagers/dataproc-goog-reserved-auto-master-sla3d4xpm6woe",
+>         "instanceTemplateName": "dataproc-goog-reserved-auto-master-sla3d4xpm6woe"
+620c621
+<       "preemptibility": "NON_PREEMPTIBLE",
 ---
->         "instanceGroupManagerName": "dataproc-goog-reserved-auto-secondary-epvurqngioln2",
->         "instanceGroupManagerUri": "projects/${projectId}/regions/us-central1/instanceGroupManagers/dataproc-goog-reserved-auto-secondary-epvurqngioln2",
->         "instanceTemplateName": "dataproc-goog-reserved-auto-secondary-epvurqngioln2"
-5312c1449
+>       "preemptibility": 1,
+632c633
+<         "dataproccluster-${uniqueId}-sw-hjzd"
+---
+>         "dataproccluster-${uniqueId}-sw-wlvt"
+637,639c638,640
+<         "instanceGroupManagerName": "dataproc-goog-reserved-auto-secondary-mv7ruuusereu2",
+<         "instanceGroupManagerUri": "projects/${projectId}/regions/us-central1/instanceGroupManagers/dataproc-goog-reserved-auto-secondary-mv7ruuusereu2",
+<         "instanceTemplateName": "dataproc-goog-reserved-auto-secondary-mv7ruuusereu2"
+---
+>         "instanceGroupManagerName": "dataproc-goog-reserved-auto-secondary-77uala74qkpiq",
+>         "instanceGroupManagerUri": "projects/${projectId}/regions/us-central1/instanceGroupManagers/dataproc-goog-reserved-auto-secondary-77uala74qkpiq",
+>         "instanceTemplateName": "dataproc-goog-reserved-auto-secondary-77uala74qkpiq"
+643c644
 <       "preemptibility": "PREEMPTIBLE",
 ---
 >       "preemptibility": 2,
-5397c1534
-<       "preemptibility": "NON_PREEMPTIBLE"
+727,729c728,730
+<         "instanceGroupManagerName": "dataproc-goog-reserved-auto-primary-y7xikbjydnw36",
+<         "instanceGroupManagerUri": "projects/${projectId}/regions/us-central1/instanceGroupManagers/dataproc-goog-reserved-auto-primary-y7xikbjydnw36",
+<         "instanceTemplateName": "dataproc-goog-reserved-auto-primary-y7xikbjydnw36"
 ---
->       "preemptibility": 1
-5403c1540
-<     "goog-dataproc-cluster-create-timestamp": "1786427735",
+>         "instanceGroupManagerName": "dataproc-goog-reserved-auto-primary-obnfaa7fpj72i",
+>         "instanceGroupManagerUri": "projects/${projectId}/regions/us-central1/instanceGroupManagers/dataproc-goog-reserved-auto-primary-obnfaa7fpj72i",
+>         "instanceTemplateName": "dataproc-goog-reserved-auto-primary-obnfaa7fpj72i"
+733c734
+<       "preemptibility": "NON_PREEMPTIBLE",
 ---
->     "goog-dataproc-cluster-create-timestamp": "1786427375",
-5413c1550
+>       "preemptibility": 1,
+742c743
+<     "goog-dataproc-cluster-create-timestamp": "1797668828",
+---
+>     "goog-dataproc-cluster-create-timestamp": "1797668339",
+752c753
 <     "state": "RUNNING",
 ---
 >     "state": 2,
-5418c1555
+757c758
 <       "state": "CREATING",
 ---
 >       "state": 1,
-5426c1563
-< PATCH https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/clusters/dataproccluster-${uniqueId}?alt=json&updateMask=labels
+766c767
+< PATCH https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/clusters/dataproccluster-${uniqueId}?alt=json&updateMask=config.workerConfig.numInstances%2Clabels
 ---
-> PATCH https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/clusters/dataproccluster-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=labels
-5429a1567,1568
+> PATCH https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/clusters/dataproccluster-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=config.workerConfig.numInstances%2Clabels
+769a771,772
 >   "clusterName": "dataproccluster-${uniqueId}",
 >   "clusterUuid": "${dataStoreClusterUUID}",
-5434a1574,1576
+771c774
+<     "clusterType": "STANDARD",
+---
+>     "clusterType": 1,
+775a779,784
+>       "resourceManagerTags": {
+>         "tagKeys/281484247092652": "tagValues/281483067396502"
+>       },
 >       "serviceAccountScopes": [
 >         "https://www.googleapis.com/auth/cloud-platform"
 >       ],
-5442d1583
+783d791
 <     "initializationActions": [],
-5444d1584
+785d792
 <       "accelerators": [],
-5450c1590,1593
+791c798
 <       "machineTypeUri": "n2-standard-2",
 ---
->       "instanceNames": [
->         "dataproccluster-${uniqueId}-m"
->       ],
->       "machineTypeUri": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-c/machineTypes/n2-standard-2",
-5453c1596
+>       "machineTypeUri": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/machineTypes/n2-standard-2",
+794c801,804
 <       "preemptibility": "NON_PREEMPTIBLE"
 ---
->       "preemptibility": 1
-5456d1598
+>       "preemptibility": 1,
+>       "startupConfig": {
+>         "requiredRegistrationFraction": 1
+>       }
+797d806
 <       "accelerators": [],
-5462c1604,1613
+803c812,813
 <       "machineTypeUri": "c4-standard-2",
 ---
->       "instanceNames": [
->         "dataproccluster-${uniqueId}-sw-n4mq"
->       ],
 >       "isPreemptible": true,
->       "machineTypeUri": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-c/machineTypes/c4-standard-2",
->       "managedGroupConfig": {
->         "instanceGroupManagerName": "dataproc-goog-reserved-auto-secondary-epvurqngioln2",
->         "instanceGroupManagerUri": "projects/${projectId}/regions/us-central1/instanceGroupManagers/dataproc-goog-reserved-auto-secondary-epvurqngioln2",
->         "instanceTemplateName": "dataproc-goog-reserved-auto-secondary-epvurqngioln2"
->       },
-5465c1616,1619
+>       "machineTypeUri": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/machineTypes/c4-standard-2",
+806c816,819
 <       "preemptibility": "PREEMPTIBLE"
 ---
 >       "preemptibility": 2,
 >       "startupConfig": {
 >         "requiredRegistrationFraction": 0.0001
 >       }
-5469d1622
+810d822
 <       "optionalComponents": [],
-5536d1688
+877d888
 <       "accelerators": [],
-5542c1694,1698
+883c894
 <       "machineTypeUri": "c4-standard-2",
 ---
->       "instanceNames": [
->         "dataproccluster-${uniqueId}-w-0",
->         "dataproccluster-${uniqueId}-w-1"
->       ],
->       "machineTypeUri": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-c/machineTypes/c4-standard-2",
-5545c1701
+>       "machineTypeUri": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/machineTypes/c4-standard-2",
+886c897,900
 <       "preemptibility": "NON_PREEMPTIBLE"
 ---
->       "preemptibility": 1
-5552c1708,1719
+>       "preemptibility": 1,
+>       "startupConfig": {
+>         "requiredRegistrationFraction": 1
+>       }
+890a905,910
+>     "goog-dataproc-autozone": "enabled",
+>     "goog-dataproc-cluster-create-timestamp": "1797668339",
+>     "goog-dataproc-cluster-name": "dataproccluster-${uniqueId}",
+>     "goog-dataproc-cluster-uuid": "${dataStoreClusterUUID}",
+>     "goog-dataproc-drz-resource-uuid": "cluster-${dataStoreClusterUUID}",
+>     "goog-dataproc-location": "us-central1",
+893c913,924
 <   }
 ---
 >   },
@@ -142,87 +195,123 @@
 >       "stateStartTime": "2024-04-01T12:34:56.123456Z"
 >     }
 >   ]
-5520c5612
+915c946
 <       "state": "PENDING",
 ---
 >       "state": 1,
-5529c5621
+924c955
 < GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/operations/${operationID}?alt=json
 ---
 > GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/operations/${operationID}
-5662,5664c1829,1831
-<           "instanceGroupManagerName": "dataproc-goog-reserved-auto-secondary-xeiysn7vxmnqa",
-<           "instanceGroupManagerUri": "projects/${projectId}/regions/us-central1/instanceGroupManagers/dataproc-goog-reserved-auto-secondary-xeiysn7vxmnqa",
-<           "instanceTemplateName": "dataproc-goog-reserved-auto-secondary-xeiysn7vxmnqa"
+997,999c1028,1030
+<           "instanceGroupManagerName": "dataproc-goog-reserved-auto-master-hopeaxpa3htzy",
+<           "instanceGroupManagerUri": "projects/${projectId}/regions/us-central1/instanceGroupManagers/dataproc-goog-reserved-auto-master-hopeaxpa3htzy",
+<           "instanceTemplateName": "dataproc-goog-reserved-auto-master-hopeaxpa3htzy"
 ---
->           "instanceGroupManagerName": "dataproc-goog-reserved-auto-secondary-epvurqngioln2",
->           "instanceGroupManagerUri": "projects/${projectId}/regions/us-central1/instanceGroupManagers/dataproc-goog-reserved-auto-secondary-epvurqngioln2",
->           "instanceTemplateName": "dataproc-goog-reserved-auto-secondary-epvurqngioln2"
-5755c1922
-<       "goog-dataproc-cluster-create-timestamp": "1786427735",
+>           "instanceGroupManagerName": "dataproc-goog-reserved-auto-master-sla3d4xpm6woe",
+>           "instanceGroupManagerUri": "projects/${projectId}/regions/us-central1/instanceGroupManagers/dataproc-goog-reserved-auto-master-sla3d4xpm6woe",
+>           "instanceTemplateName": "dataproc-goog-reserved-auto-master-sla3d4xpm6woe"
+1017,1019c1048,1050
+<           "instanceGroupManagerName": "dataproc-goog-reserved-auto-secondary-mv7ruuusereu2",
+<           "instanceGroupManagerUri": "projects/${projectId}/regions/us-central1/instanceGroupManagers/dataproc-goog-reserved-auto-secondary-mv7ruuusereu2",
+<           "instanceTemplateName": "dataproc-goog-reserved-auto-secondary-mv7ruuusereu2"
 ---
->       "goog-dataproc-cluster-create-timestamp": "1786427375",
-5769c1936
+>           "instanceGroupManagerName": "dataproc-goog-reserved-auto-secondary-77uala74qkpiq",
+>           "instanceGroupManagerUri": "projects/${projectId}/regions/us-central1/instanceGroupManagers/dataproc-goog-reserved-auto-secondary-77uala74qkpiq",
+>           "instanceTemplateName": "dataproc-goog-reserved-auto-secondary-77uala74qkpiq"
+1103,1105c1134,1136
+<           "instanceGroupManagerName": "dataproc-goog-reserved-auto-primary-y7xikbjydnw36",
+<           "instanceGroupManagerUri": "projects/${projectId}/regions/us-central1/instanceGroupManagers/dataproc-goog-reserved-auto-primary-y7xikbjydnw36",
+<           "instanceTemplateName": "dataproc-goog-reserved-auto-primary-y7xikbjydnw36"
+---
+>           "instanceGroupManagerName": "dataproc-goog-reserved-auto-primary-obnfaa7fpj72i",
+>           "instanceGroupManagerUri": "projects/${projectId}/regions/us-central1/instanceGroupManagers/dataproc-goog-reserved-auto-primary-obnfaa7fpj72i",
+>           "instanceTemplateName": "dataproc-goog-reserved-auto-primary-obnfaa7fpj72i"
+1118c1149
+<       "goog-dataproc-cluster-create-timestamp": "1797668828",
+---
+>       "goog-dataproc-cluster-create-timestamp": "1797668339",
+1132c1163
 < GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/clusters/dataproccluster-${uniqueId}?alt=json
 ---
 > GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/clusters/dataproccluster-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-5816c1983
-<       "preemptibility": "NON_PREEMPTIBLE"
+1149c1180
+<     "clusterType": "STANDARD",
 ---
->       "preemptibility": 1
-5825c1992
-<         "dataproccluster-${uniqueId}-sw-stzq"
+>     "clusterType": 1,
+1179,1181c1210,1212
+<         "instanceGroupManagerName": "dataproc-goog-reserved-auto-master-hopeaxpa3htzy",
+<         "instanceGroupManagerUri": "projects/${projectId}/regions/us-central1/instanceGroupManagers/dataproc-goog-reserved-auto-master-hopeaxpa3htzy",
+<         "instanceTemplateName": "dataproc-goog-reserved-auto-master-hopeaxpa3htzy-drv"
 ---
->         "dataproccluster-${uniqueId}-sw-n4mq"
-5830,5832c1997,1999
-<         "instanceGroupManagerName": "dataproc-goog-reserved-auto-secondary-xeiysn7vxmnqa",
-<         "instanceGroupManagerUri": "projects/${projectId}/regions/us-central1/instanceGroupManagers/dataproc-goog-reserved-auto-secondary-xeiysn7vxmnqa",
-<         "instanceTemplateName": "dataproc-goog-reserved-auto-secondary-xeiysn7vxmnqa-drv"
+>         "instanceGroupManagerName": "dataproc-goog-reserved-auto-master-sla3d4xpm6woe",
+>         "instanceGroupManagerUri": "projects/${projectId}/regions/us-central1/instanceGroupManagers/dataproc-goog-reserved-auto-master-sla3d4xpm6woe",
+>         "instanceTemplateName": "dataproc-goog-reserved-auto-master-sla3d4xpm6woe-drv"
+1185c1216
+<       "preemptibility": "NON_PREEMPTIBLE",
 ---
->         "instanceGroupManagerName": "dataproc-goog-reserved-auto-secondary-epvurqngioln2",
->         "instanceGroupManagerUri": "projects/${projectId}/regions/us-central1/instanceGroupManagers/dataproc-goog-reserved-auto-secondary-epvurqngioln2",
->         "instanceTemplateName": "dataproc-goog-reserved-auto-secondary-epvurqngioln2-drv"
-5836c2003
+>       "preemptibility": 1,
+1197c1228
+<         "dataproccluster-${uniqueId}-sw-hjzd"
+---
+>         "dataproccluster-${uniqueId}-sw-wlvt"
+1202,1204c1233,1235
+<         "instanceGroupManagerName": "dataproc-goog-reserved-auto-secondary-mv7ruuusereu2",
+<         "instanceGroupManagerUri": "projects/${projectId}/regions/us-central1/instanceGroupManagers/dataproc-goog-reserved-auto-secondary-mv7ruuusereu2",
+<         "instanceTemplateName": "dataproc-goog-reserved-auto-secondary-mv7ruuusereu2-drv"
+---
+>         "instanceGroupManagerName": "dataproc-goog-reserved-auto-secondary-77uala74qkpiq",
+>         "instanceGroupManagerUri": "projects/${projectId}/regions/us-central1/instanceGroupManagers/dataproc-goog-reserved-auto-secondary-77uala74qkpiq",
+>         "instanceTemplateName": "dataproc-goog-reserved-auto-secondary-77uala74qkpiq-drv"
+1208c1239
 <       "preemptibility": "PREEMPTIBLE",
 ---
 >       "preemptibility": 2,
-5921c2088
-<       "preemptibility": "NON_PREEMPTIBLE"
+1293,1295c1324,1326
+<         "instanceGroupManagerName": "dataproc-goog-reserved-auto-primary-y7xikbjydnw36",
+<         "instanceGroupManagerUri": "projects/${projectId}/regions/us-central1/instanceGroupManagers/dataproc-goog-reserved-auto-primary-y7xikbjydnw36",
+<         "instanceTemplateName": "dataproc-goog-reserved-auto-primary-y7xikbjydnw36-drv"
 ---
->       "preemptibility": 1
-5927c2094
-<     "goog-dataproc-cluster-create-timestamp": "1786427735",
+>         "instanceGroupManagerName": "dataproc-goog-reserved-auto-primary-obnfaa7fpj72i",
+>         "instanceGroupManagerUri": "projects/${projectId}/regions/us-central1/instanceGroupManagers/dataproc-goog-reserved-auto-primary-obnfaa7fpj72i",
+>         "instanceTemplateName": "dataproc-goog-reserved-auto-primary-obnfaa7fpj72i-drv"
+1299c1330
+<       "preemptibility": "NON_PREEMPTIBLE",
 ---
->     "goog-dataproc-cluster-create-timestamp": "1786427375",
-5983c2150
+>       "preemptibility": 1,
+1308c1339
+<     "goog-dataproc-cluster-create-timestamp": "1797668828",
+---
+>     "goog-dataproc-cluster-create-timestamp": "1797668339",
+1364c1395
 <     "state": "RUNNING",
 ---
 >     "state": 2,
-5988c2155
+1369c1400
 <       "state": "CREATING",
 ---
 >       "state": 1,
-5992c2159
+1373c1404
 <       "state": "RUNNING",
 ---
 >       "state": 2,
-5996c2163
+1377c1408
 <       "state": "UPDATING",
 ---
 >       "state": 5,
-6004c2171
+1386c1417
 < DELETE https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/clusters/dataproccluster-${uniqueId}?alt=json
 ---
 > DELETE https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/clusters/dataproccluster-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-6026c2193
+1408c1439
 <       "state": "PENDING",
 ---
 >       "state": 1,
-6035c2202
+1417c1448
 < GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/operations/${operationID}?alt=json
 ---
 > GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/operations/${operationID}
-6078,6100d2244
+1462,1484d1492
 <   }
 < }
 < 

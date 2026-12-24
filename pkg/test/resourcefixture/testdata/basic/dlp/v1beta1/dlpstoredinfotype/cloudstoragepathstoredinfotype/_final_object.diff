@@ -1,0 +1,13 @@
+6d5
+<     cnrm.cloud.google.com/state-into-spec: absent
+10c9
+<   generation: 2
+---
+>   generation: 1
+22d20
+<   resourceID: ${storedInfoTypeId}
+30c28,29
+<   observedGeneration: 2
+---
+>   externalRef: projects/${projectId}/locations/us-west2/storedInfoTypes/${storedInfoTypeId}
+>   observedGeneration: 1

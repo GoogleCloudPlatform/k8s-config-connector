@@ -1,107 +1,69 @@
 ---
 name: reviewgen-legacy-feature
-description: Comprehensive review guide and criteria for PRs adding or modifying features in legacy resources (TF patches, DCL patches, CRD changes, MockGCP alignment, and Direct Controller alignment).
+description: Review guide and criteria for PRs adding or modifying features in legacy resources (TF patches, DCL patches, CRD changes, typed references, scenario tests, MockGCP alignment, and Direct Controller alignment).
 ---
 
 # Review Guide for Legacy Resource Feature Changes
 
-This skill outlines the mandatory review criteria for PRs that introduce new fields, update behaviors, or backport patches for **Legacy resources** (Terraform-based or DCL-based resources). Note that the terms "legacy resource" and "brownfield resource" are used interchangeably throughout this skill.
+This skill outlines the review criteria for PRs that introduce new fields, update behaviors, or backport feature patches for **legacy resources** (Terraform-based, DCL-based, or unmigrated dual-controller resources).
+
+> [!IMPORTANT]
+> Read and apply [`reviewgen-legacy-shared`](../reviewgen-legacy-shared/SKILL.md) first for the shared invariants (`static_config.go` routing, real-GCP backwards compatibility, explicit-spec contract, MockGCP alignment, controller code template conventions, and noise filters).
 
 ---
 
-## 1. Terraform (TF) Based Resource Changes
+## 1. API & Behavior Design
+
+*   **Typed Resource References on `v1beta1`**: When a new `v1beta1` field references another GCP resource (e.g., a reservation ID string), check whether an existing reference type under `apis/.../*_reference.go` can be reused as a typed `*Ref` field instead of locking a raw string format into `v1beta1`.
+*   **Opt-In Annotations for New Exceptions**: If the feature intentionally introduces behavior that departs from KCC's default contract (e.g., out-of-band DR failover drift suppression), verify it is gated behind an explicit opt-in annotation and documented.
+
+---
+
+## 2. Terraform (TF) Based Resource Changes
 
 ### Patch Verification
-*   **Target Files**: Patch files are under `third_party/github.com/hashicorp/terraform-provider-google-beta/google-beta/services/[servicename]/resource_[servicename]_[typename].go` (or extracted schema files like `node_config.go`).
+*   **Target Files**: `third_party/github.com/hashicorp/terraform-provider-google-beta/google-beta/services/[servicename]/resource_[servicename]_[typename].go` (or extracted schema files like `node_config.go`).
 *   **Adding New Fields**:
-    1. Verify schema addition in the schema map (`map[string]*schema.Schema`).
-    2. Verify expanding logic (Terraform struct -> GCP SDK) is implemented for new fields.
-    3. Verify flattening logic (GCP SDK -> Terraform struct) is implemented for new fields.
-*   **Modifying Existing Fields (Backwards-Compatible Behavior Changes)**:
+    1. Verify schema addition in `map[string]*schema.Schema`.
+    2. Verify expanding logic (Terraform struct -> GCP SDK).
+    3. Verify flattening logic (GCP SDK -> Terraform struct).
+*   **Modifying Existing Fields**:
     1. Schema definition updated as required.
-    2. Related expanding/flattening logic updated to match the modified schema.
+    2. Related expanding/flattening logic updated to match.
 
 ### CRD & Service Mapping Changes
-*   **Resource References**: If a new reference field is added, ensure it is properly configured in `config/servicemappings/[servicename].yaml` under `resourceReferences`.
-*   **CRD Schema Alignment**: Verify that schema changes are reflected in the corresponding generated CRD file under `config/crds/resources/`.
+*   **Resource References**: Ensure new reference fields are configured in `config/servicemappings/[servicename].yaml` under `resourceReferences`.
+*   **Template Expansion with Optional Fields**: When adding or modifying a `valueTemplate` (such as `resourceID.valueTemplate`), check whether any referenced field is optional with a schema default (e.g., `database` defaulting to `"(default)"`). `expandFieldTemplate` in `pkg/krmtotf/templating.go` only reads raw `r.Spec` / `r.Status` and does **not** apply TF schema defaults.
+*   **CRD Schema Alignment**: Verify schema changes are reflected in the generated CRD under `config/crds/resources/`.
 
 ---
 
-## 2. Declarative Resource Client Library (DCL) Based Resource Changes
+## 3. Declarative Resource Client Library (DCL) Based Resource Changes
 
 > [!IMPORTANT]
 > Triple check if DCL changes are strictly necessary before approving. Direct migrations are preferred.
 
-### Patch Verification
-*   **Target Files**: Patch files are under `third_party/github.com/GoogleCloudPlatform/declarative-resource-client-library/services/google/[servicename]/`.
-*   **Multi-Version Requirement**: If multiple versions exist for the type, changes **must** be made across all supported versions.
-*   **Adding New Fields**:
-    1. Schema file `[typename].yaml` updated with the new fields.
-    2. Expanding logic added in `[typename]_internal.go`.
-    3. Flattening logic added in `[typename]_internal.go`.
-    4. Supporting logic updated in `[typename].go` or helper files.
-*   **Modifying Existing Fields**:
-    1. Schema file `[typename].yaml` updated.
-    2. Implementation logic updated to match.
-
-### CRD Schema Changes
-*   Ensure reference fields are configured in `[typename].yaml`.
-*   Verify CRD YAML changes are generated in `config/crds/resources/`.
+*   **Target Files**: `third_party/github.com/GoogleCloudPlatform/declarative-resource-client-library/services/google/[servicename]/`.
+*   **Multi-Version Requirement**: Changes **must** be made across all supported versions.
+*   **Adding/Modifying Fields**: Verify `[typename].yaml`, expanding/flattening in `[typename]_internal.go`, supporting helpers, and generated CRD under `config/crds/resources/`.
 
 ---
 
-## 3. Shared Review Invariants
+## 4. Feature Test Coverage
 
-### A. Test Coverage
-*   **New Fields**: Must be covered in `create.yaml` and/or `update.yaml` within a dedicated fixture test directory under `pkg/test/resourcefixture/testdata/basic/`. Multiple test cases are required if fields are mutually exclusive explicitly (`oneOf`) or implicitly (errors from the service).
-*   **Existing Fields / Behavior Changes**: New behavior or state transitions must be covered in `create.yaml` and/or `update.yaml`.
+*   **Fixture Coverage**: New fields and behavior changes must be covered in `create.yaml` and/or `update.yaml` under `pkg/test/resourcefixture/testdata/basic/`. Add multiple test cases when fields are mutually exclusive (`oneOf` or service-enforced).
+*   **Scenario Tests for Multi-Step Lifecycles**: For stateful or out-of-band workflows (e.g., DR failover/switchover, abandon-and-reacquire), require a scenario test under `tests/e2e/testdata/scenarios/` (see `tests/e2e/testdata/scenarios/sqlinstance/advanced_dr_switchover` for reference).
 
-### B. MockGCP and Real GCP Alignment
+---
 
-1. **Determining Target Log Files & Workflow via `static_config.go`**:
-   - Inspect `pkg/controller/resourceconfig/static_config.go` for the resource's `{Group, Kind}` entry under `ControllerConfigStatic`.
-   - **Case 1: Unmigrated Dual-Controller Resource** (`DefaultController` is `Terraform` or `DCL`, but `SupportedControllers` includes `Direct`):
-     - Target logs to compare for the TF/DCL patch: compare **`_http_old_controller.log`** vs **`_http_old_controller_mock.log`**.
-   - **Case 2: Unmigrated Single-Controller Resource** (Only `Terraform` or `DCL` in `SupportedControllers`):
-     - Target logs to compare for the TF/DCL patch: compare **`_http.log`** vs **`_http_mock.log`**.
-   - **Case 3: Migrated Resource (Yellow Flag ⚠️)** (`DefaultController` is `Direct`):
-     - **Warning**: It does not make sense to add or modify features via a legacy TF/DCL patch once the default controller has been cut over to `Direct`.
-     - **Review Action**: Flag this in the review summary as a Yellow Flag. Instruct the contributor to follow the Direct Controller feature workflow instead (implementing the new fields/features directly in `pkg/controller/direct/` and `apis/`).
+## 5. Direct Controller Feature Alignment
 
-2. **Verification of Real GCP Test Execution (Mandatory First Step)**:
-   * Ensure that the real GCP test has actually been executed.
-   * **Detection Heuristics**:
-     - Look for expected minor/unimportant diffs between real logs and mock logs (e.g., dynamic server timestamps, IDs, or volatile hashes).
-     - **Identical Logs Check**: If real and mock logs are 100% identical with no minor/dynamic diffs, flag this in the review to check with the contributor to verify if the real GCP test (`hack/record-gcp`) was actually run (or if mock logs were merely copied).
-     - Or confirm if the human contributor explicitly states in PR comments/description that they ran the real GCP test.
-   * **Bot-Submitted PRs**: If the PR is submitted by a code bot (e.g., `lovelace-coder-bot`), explicitly ask the human reviewer to verify if the bot has run the real GCP test (providing the time range during which the real test could have been running).
-
-3. **Mock Support**: MockGCP support for the updated brownfield resource must be implemented or verified to run tests hermetically.
-
-4. **HTTP Log Diffs & Verification Rules**:
-   * **Single Controller (Unmigrated)**: Compare real GCP HTTP logs (`_http.log`) against mock GCP HTTP logs (`_http_mock.log`).
-   * **Dual Controller (Unmigrated)**: Compare legacy real GCP logs (`_http_old_controller.log`) against legacy mock logs (`_http_old_controller_mock.log`).
-   * **Strict Rule**: Verify that real vs mock log diffs **do not contain discrepancies in the newly modified/added fields**. Any discrepancy indicates a bug or gap in the MockGCP implementation, but we'll only focus on the discrepancies that impact the target feature in the PR.
-   * **`golden_alignment_test.go` Test Coverage Rule**: Automated log comparison is executed by `pkg/test/resourcefixture/golden_alignment_test.go`. If the review identifies unexpected log diffs or discrepancies in the target feature that `golden_alignment_test.go` missed, updating the test file is **out of scope** for the feature PR; instead, **`reviewgen` should create a GitHub issue** (e.g. via `gh issue create`) to capture this test gap and report the issue back in the review summary.
-
-5. **KRM Golden Object File Verification (`_generated_object_<testname>.golden.yaml`)**:
-   * **Dual-Controller Object Diffs**: For unmigrated dual-controller resources, check `_final_object_old_controller.golden.yaml` against `_generated_object_<testname>.golden.yaml` (and inspect `_final_object.diff`) to ensure status alignment between the legacy controller and direct controller.
-
-### C. Direct Controller Alignment
-1. **Adding New Fields**:
-   * **Direct Types, Mappers & Fuzzers**: If the brownfield resource already has a direct type (`apis/`), mapper (`pkg/controller/direct/`), and/or fuzzer, ensure changes are added to those files.
-   * **Reference Types**: If the new field requires a reference type that was not already implemented, the reference type must be added.
-   * **Direct Controller `Update()` Logic**: If the resource already has a direct controller (`_controller.go`), verify if special handling is needed in `Update()`:
-     - *Value Equivalence Diffing*: If the desired value and actual value of the new field are formatted differently but mean the same thing, the diffing logic in `Update()` must be updated to recognize equivalence.
-     - *Field Comparison Lists*: When `Update()` compares desired and actual resources based on explicit field names, add the new fields to the comparison list.
-2. **Modifying Existing Fields (Backwards-Compatibility Changes)**:
-   * **Direct Types**: If the brownfield resource already has direct types in `apis/`, update the type files to reflect the schema changes.
-   * **Direct Mappers, Fuzzers & Controllers**: If the brownfield resource already has a direct mapper, fuzzer, or controller, determine if updates are required:
-     - *Immutability Check Removal*: If a field becomes mutable, check the controller logic and remove any obsolete immutability validation checks that would prevent in-place updates.
-     - *Mapper/Fuzzer Alignment*: Update mappers and fuzzers to ensure proper translation and test coverage for the modified field.
-3. **Dual-Controller Traffic Alignment Verification**:
-   * For an **Unmigrated Dual-Controller Resource**, after verifying code/type changes, inspect both real logs (**`_http_old_controller.log`** vs **`_http.log`**, `_http.diff`) and mock logs (**`_http_old_controller_mock.log`** vs **`_http_mock.log`**, `_http_mock.diff`) to ensure traffic aligns for the newly added/modified fields.
-   * Discrepancies between legacy controller traffic and direct controller traffic for the target feature indicate that the direct mapper/controller was not properly updated or handles the new field differently.
+*   **Direct Types, Mappers & Fuzzers**: If the legacy resource already has direct types (`apis/`), mappers (`pkg/controller/direct/`), and/or fuzzers, ensure the new/modified fields are added to all of them (plus any missing reference types).
+*   **Direct Controller `Update()` Logic**:
+    *   *Value equivalence diffing*: Handle formatting differences when desired and actual values are semantically equal.
+    *   *Field comparison lists*: Add new fields to explicit comparison lists.
+    *   *Immutability check removal*: When making a field mutable, remove obsolete immutability guards.
+*   **Release Note for TF/DCL-Defaulted Resources**: If a dual-controller resource still defaults to Terraform or DCL in `static_config.go` and a PR only adds new fields to the direct controller, require a release-note warning that the new fields are silently ignored unless `alpha.cnrm.cloud.google.com/reconciler: direct` or a `ConfigConnectorContext` override is enabled.
 
 ---
 
@@ -110,13 +72,14 @@ This skill outlines the mandatory review criteria for PRs that introduce new fie
 ```markdown
 ### Legacy Feature Review Results
 
-* **Real GCP Test Verification**: [Pass/Pending/Needs-Human-Verification] - (Verified via minor _http.log vs _http_mock.log diffs or contributor claim. For bot PRs: prompt human reviewer with timestamp window)
-* **TF / DCL Patch Integrity**: [Pass/Fail] - (Verified schema, expanders, and flatteners)
+* **KCC Behavior Guidelines**: [Pass/Fail] - (Explicit-spec contract respected or opt-in annotation used; typed `*Ref` used where applicable)
+* **Real GCP Test Verification**: [Pass/Pending/Needs-Human-Verification] - (New fixture AND existing fixtures verified on real GCP for backwards compatibility)
+* **TF / DCL Patch Integrity**: [Pass/Fail] - (Verified schema, expanders, flatteners, and `valueTemplate` optional-field defaults)
 * **CRD & Service Mapping**: [Pass/Fail] - (CRD and servicemapping updated)
-* **Test Fixture Coverage**: [Pass/Fail] - (Verified create.yaml / update.yaml coverage)
-* **MockGCP and Real GCP Alignment**: [Pass/Fail] - (No unexpected diffs in new fields in _http.log vs _http_mock.log)
-* **Direct Controller Alignment**: [Pass/Fail] - (Updated apis/, mappers, fuzzers, and immutability checks if present)
+* **Test Fixture & Scenario Coverage**: [Pass/Fail] - (`create.yaml`/`update.yaml`, scenario tests for multi-step lifecycles; no standalone unit tests in controllers or mockgcp)
+* **MockGCP and Real GCP Alignment**: [Pass/Fail] - (No unexpected diffs in new fields; checked any `realGCPSkipFixtures` additions in context)
+* **Direct Controller Alignment**: [Pass/Fail] - (`apis/`, mappers, fuzzers, code template conventions, API-quirk comments, and release-note warning if TF/DCL-defaulted)
 
 #### Actionable Findings:
-1. [File line number and specific issue]
+1. [File/location, specific issue, concrete fix, and fixture test expectation]
 ```

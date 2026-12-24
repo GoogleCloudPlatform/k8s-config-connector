@@ -126,6 +126,7 @@ generate-grpc-for-google-protos:
 		--grpc-gateway_opt logtostderr=true \
 		--grpc-gateway_opt paths=source_relative \
 		--grpc-gateway_opt standalone=true \
+		./third_party/googleapis/google/cloud/accessapproval/v1/*.proto \
 		./third_party/googleapis/google/cloud/advisorynotifications/v1/*.proto \
 		./third_party/googleapis/google/cloud/aiplatform/v1/model_garden_service.proto \
 		./third_party/googleapis/google/cloud/assuredworkloads/v1/*.proto \
@@ -149,6 +150,7 @@ generate-grpc-for-google-protos:
 		./apis/google/cloud/ftp/v1/*.proto \
 		./apis/google/cloud/designcenter/v1/*.proto \
 		./apis/google/cloud/agentidentity/v1/*.proto \
+		./apis/google/cloud/auditmanager/v1/*.proto \
 		./apis/google/cloud/sql/v1/cloud_sql_blue_green_deployments.proto \
 		./apis/google/cloud/biglake/v1/*.proto \
 		./apis/google/cloud/biglake/hive/v1/*.proto \
@@ -157,6 +159,7 @@ generate-grpc-for-google-protos:
 		./third_party/googleapis/google/cloud/saasplatform/saasservicemgmt/v1beta1/*.proto \
 		./third_party/googleapis/google/cloud/devicestreaming/v1/*.proto \
 		./third_party/googleapis/google/cloud/datacatalog/lineage/v1/*.proto \
+		./apis/google/cloud/datacatalog/lineage/configmanagement/v1/*.proto \
 		./third_party/googleapis/google/cloud/securitycentermanagement/v1/security_center_management.proto \
 		./third_party/googleapis/google/cloud/websecurityscanner/v1/*.proto \
 		./third_party/googleapis/google/cloud/retail/v2/*.proto

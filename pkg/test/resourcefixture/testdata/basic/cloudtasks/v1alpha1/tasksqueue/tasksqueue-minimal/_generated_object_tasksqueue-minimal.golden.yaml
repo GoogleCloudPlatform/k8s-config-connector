@@ -22,4 +22,5 @@ status:
     type: Ready
   externalRef: projects/${projectId}/locations/us-central1/queues/tasksqueue-min-${uniqueId}
   observedGeneration: 1
-  observedState: {}
+  observedState:
+    state: RUNNING

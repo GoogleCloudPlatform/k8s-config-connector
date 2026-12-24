@@ -23,6 +23,8 @@ pkg/test/resourcefixture/testdata/basic/compute/v1alpha1/computefuturereservatio
 pkg/test/resourcefixture/testdata/basic/compute/v1alpha1/computefuturereservation/sharefuturereservation-disable2
 pkg/test/resourcefixture/testdata/basic/compute/v1alpha1/computefuturereservation/sharefuturereservation-enable
 pkg/test/resourcefixture/testdata/basic/compute/v1alpha1/computefuturereservation/sharefuturereservation-remove-project
+pkg/test/resourcefixture/testdata/basic/compute/v1alpha1/computeglobalfrontendsetting/computeglobalfrontendsetting-maximal
+pkg/test/resourcefixture/testdata/basic/compute/v1alpha1/computeglobalfrontendsetting/computeglobalfrontendsetting-minimal
 pkg/test/resourcefixture/testdata/basic/compute/v1alpha1/computeglobalvmextensionpolicy/computeglobalvmextensionpolicy-maximal
 pkg/test/resourcefixture/testdata/basic/compute/v1alpha1/computeglobalvmextensionpolicy/computeglobalvmextensionpolicy-minimal
 pkg/test/resourcefixture/testdata/basic/compute/v1alpha1/computehealthaggregationpolicy/computehealthaggregationpolicy-maximal
@@ -81,6 +83,7 @@ pkg/test/resourcefixture/testdata/basic/compute/v1beta1/computebackendbucket
 pkg/test/resourcefixture/testdata/basic/compute/v1beta1/computebackendservice/globalcomputebackendservice
 pkg/test/resourcefixture/testdata/basic/compute/v1beta1/computebackendservice/globalcomputebackendserviceiap
 pkg/test/resourcefixture/testdata/basic/compute/v1beta1/computebackendservice/globalcomputebackendservicesecuritysettings
+pkg/test/resourcefixture/testdata/basic/compute/v1beta1/computebackendservice/globalcomputebackendserviceservicelbpolicy
 pkg/test/resourcefixture/testdata/basic/compute/v1beta1/computebackendservice/globalcomputebackendservicestrongsessionaffinitycookie
 pkg/test/resourcefixture/testdata/basic/compute/v1beta1/computebackendservice/regionalcomputebackendservice
 pkg/test/resourcefixture/testdata/basic/compute/v1beta1/computebackendservice/regionalcomputebackendserviceiap
@@ -181,6 +184,7 @@ pkg/test/resourcefixture/testdata/basic/compute/v1beta1/computesslcertificate/re
 pkg/test/resourcefixture/testdata/basic/compute/v1beta1/computesslpolicy
 pkg/test/resourcefixture/testdata/basic/compute/v1beta1/computesslpolicy/computesslpolicy-direct
 pkg/test/resourcefixture/testdata/basic/compute/v1beta1/computesubnetwork/computesubnetwork
+pkg/test/resourcefixture/testdata/basic/compute/v1beta1/computesubnetwork/computesubnetwork-ipv6only
 pkg/test/resourcefixture/testdata/basic/compute/v1beta1/computesubnetwork/computesubnetwork-reservedinternalrange
 pkg/test/resourcefixture/testdata/basic/compute/v1beta1/computetargetgrpcproxy
 pkg/test/resourcefixture/testdata/basic/compute/v1beta1/computetargethttpproxy/globaltargethttpproxy

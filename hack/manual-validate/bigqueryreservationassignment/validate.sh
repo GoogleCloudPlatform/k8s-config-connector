@@ -296,6 +296,10 @@ if [[ -n "${UPDATE}" ]]; then
     mv_expect_jq update "cloud assignee unchanged" \
       "${MV_RUN_DIR}/cloud/update-assignment.json" '.assignee' "${EXPECTED_ASSIGNEE}"
   fi
+  if [[ -n "${WANT_JOB_TYPE:-}" ]]; then
+    mv_expect_jq update "cloud jobType unchanged" \
+      "${MV_RUN_DIR}/cloud/update-assignment.json" '.jobType' "${WANT_JOB_TYPE}"
+  fi
   mv_expect_jq update "cloud assignment name unchanged (in-place update)" \
     "${MV_RUN_DIR}/cloud/update-assignment.json" '.name' "${EXPECTED_ASSIGNMENT_NAME}"
 fi

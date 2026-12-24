@@ -39,4 +39,5 @@ status:
   - https://www.googleapis.com/compute/beta/projects/${projectId}/zones/us-central1-a/instanceGroups/gke-containercluster-abcdef-normalized-grp
   observedGeneration: 2
   observedState:
+    status: RUNNING
     version: 1.30.5-gke.1014001

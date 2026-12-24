@@ -18,7 +18,6 @@ spec:
       subjectAltName:
         dnsNames:
         - example.com
-        - example.com
     x509Config:
       caOptions:
         isCa: true

@@ -29,6 +29,7 @@ spec:
       - resourceType: "memory"
         maximum: 1024 # In MiB
     autoProvisioningDefaults:
+      diskType: pd-standard
       management:
         # Error: auto_upgrade in node autoprovisioning must be true when release_channel REGULAR is set
         # autoUpgrade: false

@@ -43,6 +43,7 @@ func CustomConfig_FromProto(mapCtx *direct.MapContext, in *pb.CustomConfig) *krm
 	out.Recommendation = direct.LazyPtr(in.GetRecommendation())
 	return out
 }
+
 func CustomConfig_ToProto(mapCtx *direct.MapContext, in *krm.CustomConfig) *pb.CustomConfig {
 	if in == nil {
 		return nil
@@ -56,6 +57,7 @@ func CustomConfig_ToProto(mapCtx *direct.MapContext, in *krm.CustomConfig) *pb.C
 	out.Recommendation = direct.ValueOf(in.Recommendation)
 	return out
 }
+
 func CustomConfig_CustomOutputSpec_FromProto(mapCtx *direct.MapContext, in *pb.CustomConfig_CustomOutputSpec) *krm.CustomConfig_CustomOutputSpec {
 	if in == nil {
 		return nil
@@ -64,6 +66,7 @@ func CustomConfig_CustomOutputSpec_FromProto(mapCtx *direct.MapContext, in *pb.C
 	out.Properties = direct.Slice_FromProto(mapCtx, in.Properties, CustomConfig_CustomOutputSpec_Property_FromProto)
 	return out
 }
+
 func CustomConfig_CustomOutputSpec_ToProto(mapCtx *direct.MapContext, in *krm.CustomConfig_CustomOutputSpec) *pb.CustomConfig_CustomOutputSpec {
 	if in == nil {
 		return nil
@@ -72,6 +75,7 @@ func CustomConfig_CustomOutputSpec_ToProto(mapCtx *direct.MapContext, in *krm.Cu
 	out.Properties = direct.Slice_ToProto(mapCtx, in.Properties, CustomConfig_CustomOutputSpec_Property_ToProto)
 	return out
 }
+
 func CustomConfig_CustomOutputSpec_Property_FromProto(mapCtx *direct.MapContext, in *pb.CustomConfig_CustomOutputSpec_Property) *krm.CustomConfig_CustomOutputSpec_Property {
 	if in == nil {
 		return nil
@@ -81,6 +85,7 @@ func CustomConfig_CustomOutputSpec_Property_FromProto(mapCtx *direct.MapContext,
 	out.ValueExpression = Expr_FromProto(mapCtx, in.GetValueExpression())
 	return out
 }
+
 func CustomConfig_CustomOutputSpec_Property_ToProto(mapCtx *direct.MapContext, in *krm.CustomConfig_CustomOutputSpec_Property) *pb.CustomConfig_CustomOutputSpec_Property {
 	if in == nil {
 		return nil
@@ -90,6 +95,7 @@ func CustomConfig_CustomOutputSpec_Property_ToProto(mapCtx *direct.MapContext, i
 	out.ValueExpression = Expr_ToProto(mapCtx, in.ValueExpression)
 	return out
 }
+
 func CustomConfig_ResourceSelector_FromProto(mapCtx *direct.MapContext, in *pb.CustomConfig_ResourceSelector) *krm.CustomConfig_ResourceSelector {
 	if in == nil {
 		return nil
@@ -98,6 +104,7 @@ func CustomConfig_ResourceSelector_FromProto(mapCtx *direct.MapContext, in *pb.C
 	out.ResourceTypes = in.ResourceTypes
 	return out
 }
+
 func CustomConfig_ResourceSelector_ToProto(mapCtx *direct.MapContext, in *krm.CustomConfig_ResourceSelector) *pb.CustomConfig_ResourceSelector {
 	if in == nil {
 		return nil
@@ -106,6 +113,7 @@ func CustomConfig_ResourceSelector_ToProto(mapCtx *direct.MapContext, in *krm.Cu
 	out.ResourceTypes = in.ResourceTypes
 	return out
 }
+
 func ResourceValueConfig_SensitiveDataProtectionMapping_FromProto(mapCtx *direct.MapContext, in *pb.ResourceValueConfig_SensitiveDataProtectionMapping) *krm.ResourceValueConfig_SensitiveDataProtectionMapping {
 	if in == nil {
 		return nil
@@ -115,6 +123,7 @@ func ResourceValueConfig_SensitiveDataProtectionMapping_FromProto(mapCtx *direct
 	out.MediumSensitivityMapping = direct.Enum_FromProto(mapCtx, in.GetMediumSensitivityMapping())
 	return out
 }
+
 func ResourceValueConfig_SensitiveDataProtectionMapping_ToProto(mapCtx *direct.MapContext, in *krm.ResourceValueConfig_SensitiveDataProtectionMapping) *pb.ResourceValueConfig_SensitiveDataProtectionMapping {
 	if in == nil {
 		return nil
@@ -124,6 +133,7 @@ func ResourceValueConfig_SensitiveDataProtectionMapping_ToProto(mapCtx *direct.M
 	out.MediumSensitivityMapping = direct.Enum_ToProto[pb.ResourceValue](mapCtx, in.MediumSensitivityMapping)
 	return out
 }
+
 func SecurityCenterBigQueryExportObservedState_FromProto(mapCtx *direct.MapContext, in *pb.BigQueryExport) *krm.SecurityCenterBigQueryExportObservedState {
 	if in == nil {
 		return nil
@@ -136,6 +146,7 @@ func SecurityCenterBigQueryExportObservedState_FromProto(mapCtx *direct.MapConte
 	out.Principal = direct.LazyPtr(in.GetPrincipal())
 	return out
 }
+
 func SecurityCenterBigQueryExportObservedState_ToProto(mapCtx *direct.MapContext, in *krm.SecurityCenterBigQueryExportObservedState) *pb.BigQueryExport {
 	if in == nil {
 		return nil
@@ -148,6 +159,7 @@ func SecurityCenterBigQueryExportObservedState_ToProto(mapCtx *direct.MapContext
 	out.Principal = direct.ValueOf(in.Principal)
 	return out
 }
+
 func SecurityCenterBigQueryExportSpec_FromProto(mapCtx *direct.MapContext, in *pb.BigQueryExport) *krm.SecurityCenterBigQueryExportSpec {
 	if in == nil {
 		return nil
@@ -161,6 +173,7 @@ func SecurityCenterBigQueryExportSpec_FromProto(mapCtx *direct.MapContext, in *p
 	}
 	return out
 }
+
 func SecurityCenterBigQueryExportSpec_ToProto(mapCtx *direct.MapContext, in *krm.SecurityCenterBigQueryExportSpec) *pb.BigQueryExport {
 	if in == nil {
 		return nil
@@ -174,6 +187,7 @@ func SecurityCenterBigQueryExportSpec_ToProto(mapCtx *direct.MapContext, in *krm
 	}
 	return out
 }
+
 func SecurityCenterMuteConfigObservedState_FromProto(mapCtx *direct.MapContext, in *pb.MuteConfig) *krm.SecurityCenterMuteConfigObservedState {
 	if in == nil {
 		return nil
@@ -186,6 +200,7 @@ func SecurityCenterMuteConfigObservedState_FromProto(mapCtx *direct.MapContext, 
 	out.MostRecentEditor = direct.LazyPtr(in.GetMostRecentEditor())
 	return out
 }
+
 func SecurityCenterMuteConfigObservedState_ToProto(mapCtx *direct.MapContext, in *krm.SecurityCenterMuteConfigObservedState) *pb.MuteConfig {
 	if in == nil {
 		return nil
@@ -198,6 +213,7 @@ func SecurityCenterMuteConfigObservedState_ToProto(mapCtx *direct.MapContext, in
 	out.MostRecentEditor = direct.ValueOf(in.MostRecentEditor)
 	return out
 }
+
 func SecurityCenterMuteConfigSpec_FromProto(mapCtx *direct.MapContext, in *pb.MuteConfig) *krm.SecurityCenterMuteConfigSpec {
 	if in == nil {
 		return nil
@@ -211,6 +227,7 @@ func SecurityCenterMuteConfigSpec_FromProto(mapCtx *direct.MapContext, in *pb.Mu
 	out.ExpiryTime = direct.StringTimestamp_FromProto(mapCtx, in.GetExpiryTime())
 	return out
 }
+
 func SecurityCenterMuteConfigSpec_ToProto(mapCtx *direct.MapContext, in *krm.SecurityCenterMuteConfigSpec) *pb.MuteConfig {
 	if in == nil {
 		return nil
@@ -224,6 +241,7 @@ func SecurityCenterMuteConfigSpec_ToProto(mapCtx *direct.MapContext, in *krm.Sec
 	out.ExpiryTime = direct.StringTimestamp_ToProto(mapCtx, in.ExpiryTime)
 	return out
 }
+
 func SecurityCenterResourceValueConfigObservedState_FromProto(mapCtx *direct.MapContext, in *pb.ResourceValueConfig) *krm.SecurityCenterResourceValueConfigObservedState {
 	if in == nil {
 		return nil
@@ -234,6 +252,7 @@ func SecurityCenterResourceValueConfigObservedState_FromProto(mapCtx *direct.Map
 	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
 	return out
 }
+
 func SecurityCenterResourceValueConfigObservedState_ToProto(mapCtx *direct.MapContext, in *krm.SecurityCenterResourceValueConfigObservedState) *pb.ResourceValueConfig {
 	if in == nil {
 		return nil
@@ -244,6 +263,7 @@ func SecurityCenterResourceValueConfigObservedState_ToProto(mapCtx *direct.MapCo
 	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
 	return out
 }
+
 func SecurityCenterResourceValueConfigSpec_FromProto(mapCtx *direct.MapContext, in *pb.ResourceValueConfig) *krm.SecurityCenterResourceValueConfigSpec {
 	if in == nil {
 		return nil
@@ -260,6 +280,7 @@ func SecurityCenterResourceValueConfigSpec_FromProto(mapCtx *direct.MapContext, 
 	out.SensitiveDataProtectionMapping = ResourceValueConfig_SensitiveDataProtectionMapping_FromProto(mapCtx, in.GetSensitiveDataProtectionMapping())
 	return out
 }
+
 func SecurityCenterResourceValueConfigSpec_ToProto(mapCtx *direct.MapContext, in *krm.SecurityCenterResourceValueConfigSpec) *pb.ResourceValueConfig {
 	if in == nil {
 		return nil
@@ -276,6 +297,7 @@ func SecurityCenterResourceValueConfigSpec_ToProto(mapCtx *direct.MapContext, in
 	out.SensitiveDataProtectionMapping = ResourceValueConfig_SensitiveDataProtectionMapping_ToProto(mapCtx, in.SensitiveDataProtectionMapping)
 	return out
 }
+
 func SecuritycenterEventThreatDetectionCustomModuleObservedState_FromProto(mapCtx *direct.MapContext, in *pb.EventThreatDetectionCustomModule) *krm.SecuritycenterEventThreatDetectionCustomModuleObservedState {
 	if in == nil {
 		return nil
@@ -287,6 +309,7 @@ func SecuritycenterEventThreatDetectionCustomModuleObservedState_FromProto(mapCt
 	out.LastEditor = direct.LazyPtr(in.GetLastEditor())
 	return out
 }
+
 func SecuritycenterEventThreatDetectionCustomModuleObservedState_ToProto(mapCtx *direct.MapContext, in *krm.SecuritycenterEventThreatDetectionCustomModuleObservedState) *pb.EventThreatDetectionCustomModule {
 	if in == nil {
 		return nil
@@ -298,6 +321,7 @@ func SecuritycenterEventThreatDetectionCustomModuleObservedState_ToProto(mapCtx 
 	out.LastEditor = direct.ValueOf(in.LastEditor)
 	return out
 }
+
 func SecuritycenterEventThreatDetectionCustomModuleSpec_FromProto(mapCtx *direct.MapContext, in *pb.EventThreatDetectionCustomModule) *krm.SecuritycenterEventThreatDetectionCustomModuleSpec {
 	if in == nil {
 		return nil
@@ -313,6 +337,7 @@ func SecuritycenterEventThreatDetectionCustomModuleSpec_FromProto(mapCtx *direct
 	out.Description = direct.LazyPtr(in.GetDescription())
 	return out
 }
+
 func SecuritycenterEventThreatDetectionCustomModuleSpec_ToProto(mapCtx *direct.MapContext, in *krm.SecuritycenterEventThreatDetectionCustomModuleSpec) *pb.EventThreatDetectionCustomModule {
 	if in == nil {
 		return nil
@@ -326,6 +351,7 @@ func SecuritycenterEventThreatDetectionCustomModuleSpec_ToProto(mapCtx *direct.M
 	out.Description = direct.ValueOf(in.Description)
 	return out
 }
+
 func SecuritycenterSecurityHealthAnalyticsCustomModuleObservedState_FromProto(mapCtx *direct.MapContext, in *pb.SecurityHealthAnalyticsCustomModule) *krm.SecuritycenterSecurityHealthAnalyticsCustomModuleObservedState {
 	if in == nil {
 		return nil
@@ -337,6 +363,7 @@ func SecuritycenterSecurityHealthAnalyticsCustomModuleObservedState_FromProto(ma
 	out.AncestorModule = direct.LazyPtr(in.GetAncestorModule())
 	return out
 }
+
 func SecuritycenterSecurityHealthAnalyticsCustomModuleObservedState_ToProto(mapCtx *direct.MapContext, in *krm.SecuritycenterSecurityHealthAnalyticsCustomModuleObservedState) *pb.SecurityHealthAnalyticsCustomModule {
 	if in == nil {
 		return nil
@@ -348,6 +375,7 @@ func SecuritycenterSecurityHealthAnalyticsCustomModuleObservedState_ToProto(mapC
 	out.AncestorModule = direct.ValueOf(in.AncestorModule)
 	return out
 }
+
 func SecuritycenterSecurityHealthAnalyticsCustomModuleSpec_FromProto(mapCtx *direct.MapContext, in *pb.SecurityHealthAnalyticsCustomModule) *krm.SecuritycenterSecurityHealthAnalyticsCustomModuleSpec {
 	if in == nil {
 		return nil
@@ -359,6 +387,7 @@ func SecuritycenterSecurityHealthAnalyticsCustomModuleSpec_FromProto(mapCtx *dir
 	out.CustomConfig = CustomConfig_FromProto(mapCtx, in.GetCustomConfig())
 	return out
 }
+
 func SecuritycenterSecurityHealthAnalyticsCustomModuleSpec_ToProto(mapCtx *direct.MapContext, in *krm.SecuritycenterSecurityHealthAnalyticsCustomModuleSpec) *pb.SecurityHealthAnalyticsCustomModule {
 	if in == nil {
 		return nil

@@ -27,7 +27,7 @@ func init() {
 }
 
 func sqlInstanceLegacyFuzzer() fuzztesting.KRMFuzzer_NoProto {
-	f := fuzztesting.NewKRMTypedFuzzer_NoProto[*api.DatabaseInstance, krm.SQLInstance, krm.SQLInstanceStatus](&api.DatabaseInstance{},
+	f := fuzztesting.NewKRMTypedSpecFuzzer_NoProto[*api.DatabaseInstance, krm.SQLInstance](&api.DatabaseInstance{},
 		func(ctx *direct.MapContext, in *api.DatabaseInstance) *krm.SQLInstance {
 			res, err := SQLInstanceGCPToKRM(in)
 			if err != nil {
@@ -41,16 +41,6 @@ func sqlInstanceLegacyFuzzer() fuzztesting.KRMFuzzer_NoProto {
 				ctx.Errorf("%v", err)
 			}
 			return res
-		},
-		func(ctx *direct.MapContext, in *api.DatabaseInstance) *krm.SQLInstanceStatus {
-			res, err := SQLInstanceStatusGCPToKRM(in)
-			if err != nil {
-				ctx.Errorf("%v", err)
-			}
-			return res
-		},
-		func(ctx *direct.MapContext, in *krm.SQLInstanceStatus) *api.DatabaseInstance {
-			return &api.DatabaseInstance{}
 		},
 	)
 
@@ -138,10 +128,15 @@ func sqlInstanceLegacyFuzzer() fuzztesting.KRMFuzzer_NoProto {
 	f.SpecField(".Settings.BackupConfiguration.StartTime")
 	f.SpecField(".Settings.BackupConfiguration.TransactionLogRetentionDays")
 	f.SpecField(".Settings.Collation")
+	f.SpecField(".Settings.ConnectionPoolConfig")
+	f.SpecField(".Settings.ConnectionPoolConfig.ConnectionPoolingEnabled")
+	f.SpecField(".Settings.ConnectionPoolConfig.Flags")
 	f.SpecField(".Settings.ConnectorEnforcement")
 	f.SpecField(".Settings.CrashSafeReplicationEnabled")
 	f.SpecField(".Settings.DataCacheConfig")
 	f.SpecField(".Settings.DataCacheConfig.DataCacheEnabled")
+	f.SpecField(".Settings.DataDiskProvisionedIops")
+	f.SpecField(".Settings.DataDiskProvisionedThroughput")
 	f.SpecField(".Settings.DataDiskSizeGb")
 	f.SpecField(".Settings.DataDiskType")
 	f.SpecField(".Settings.DatabaseFlags")
@@ -149,7 +144,11 @@ func sqlInstanceLegacyFuzzer() fuzztesting.KRMFuzzer_NoProto {
 	f.SpecField(".Settings.DeletionProtectionEnabled")
 	f.SpecField(".Settings.DenyMaintenancePeriods")
 	f.SpecField(".Settings.Edition")
+	f.SpecField(".Settings.FinalBackupConfig")
+	f.SpecField(".Settings.FinalBackupConfig.Enabled")
+	f.SpecField(".Settings.FinalBackupConfig.RetentionDays")
 	f.SpecField(".Settings.InsightsConfig")
+	f.SpecField(".Settings.InsightsConfig.EnhancedQueryInsightsEnabled")
 	f.SpecField(".Settings.InsightsConfig.QueryInsightsEnabled")
 	f.SpecField(".Settings.InsightsConfig.QueryPlansPerMinute")
 	f.SpecField(".Settings.InsightsConfig.QueryStringLength")
@@ -164,6 +163,7 @@ func sqlInstanceLegacyFuzzer() fuzztesting.KRMFuzzer_NoProto {
 	f.SpecField(".Settings.IpConfiguration.PrivateNetwork")
 	f.SpecField(".Settings.IpConfiguration.PscConfig")
 	f.SpecField(".Settings.IpConfiguration.PscConfig.AllowedConsumerProjects")
+	f.SpecField(".Settings.IpConfiguration.PscConfig.NetworkAttachmentUri")
 	f.SpecField(".Settings.IpConfiguration.PscConfig.PscEnabled")
 	f.SpecField(".Settings.IpConfiguration.RequireSsl")
 	f.SpecField(".Settings.IpConfiguration.ServerCaMode")
@@ -186,6 +186,7 @@ func sqlInstanceLegacyFuzzer() fuzztesting.KRMFuzzer_NoProto {
 	f.SpecField(".Settings.PasswordValidationPolicy.ReuseInterval")
 	f.SpecField(".Settings.PricingPlan")
 	f.SpecField(".Settings.ReplicationType")
+	f.SpecField(".Settings.RetainBackupsOnDelete")
 	f.SpecField(".Settings.SqlServerAuditConfig")
 	f.SpecField(".Settings.SqlServerAuditConfig.Bucket")
 	f.SpecField(".Settings.SqlServerAuditConfig.RetentionInterval")
@@ -254,21 +255,16 @@ func sqlInstanceLegacyFuzzer() fuzztesting.KRMFuzzer_NoProto {
 	f.Unimplemented_NotYetTriaged(".Settings.Kind")
 	f.Unimplemented_NotYetTriaged(".Settings.SettingsVersion")
 	f.Unimplemented_NotYetTriaged(".Settings.AutoUpgradeEnabled")
-	f.Unimplemented_NotYetTriaged(".Settings.ConnectionPoolConfig")
+	f.Unimplemented_NotYetTriaged(".Settings.ConnectionPoolConfig.PoolerCount")
 	f.Unimplemented_NotYetTriaged(".Settings.DataApiAccess")
-	f.Unimplemented_NotYetTriaged(".Settings.DataDiskProvisionedIops")
-	f.Unimplemented_NotYetTriaged(".Settings.DataDiskProvisionedThroughput")
 	f.Unimplemented_NotYetTriaged(".Settings.EntraidConfig")
-	f.Unimplemented_NotYetTriaged(".Settings.FinalBackupConfig")
 	f.Unimplemented_NotYetTriaged(".Settings.PerformanceCaptureConfig")
 	f.Unimplemented_NotYetTriaged(".Settings.ReadPoolAutoScaleConfig")
 	f.Unimplemented_NotYetTriaged(".Settings.ReplicationLagMaxSeconds")
 	f.Unimplemented_NotYetTriaged(".Settings.AcceleratedReplicaMode")
-	f.Unimplemented_NotYetTriaged(".Settings.InsightsConfig.EnhancedQueryInsightsEnabled")
 	f.Unimplemented_NotYetTriaged(".Settings.ServerCaMode")
 	f.Unimplemented_NotYetTriaged(".Settings.ServerCaPool")
 	f.Unimplemented_NotYetTriaged(".Settings.ServerCertificateRotationMode")
-	f.Unimplemented_NotYetTriaged(".Settings.RetainBackupsOnDelete")
 
 	f.Unimplemented_NotYetTriaged(".Settings.ActiveDirectoryConfig.AdminCredentialSecretName")
 	f.Unimplemented_NotYetTriaged(".Settings.ActiveDirectoryConfig.DnsServers")
@@ -281,7 +277,6 @@ func sqlInstanceLegacyFuzzer() fuzztesting.KRMFuzzer_NoProto {
 	f.Unimplemented_NotYetTriaged(".Settings.BackupConfiguration.Kind")
 
 	f.Unimplemented_NotYetTriaged(".Settings.IpConfiguration.ServerCertificateRotationMode")
-	f.Unimplemented_NotYetTriaged(".Settings.IpConfiguration.PscConfig.NetworkAttachmentUri")
 	f.Unimplemented_NotYetTriaged(".Settings.IpConfiguration.PscConfig.PscAutoConnectionPolicyEnabled")
 	f.Unimplemented_NotYetTriaged(".Settings.IpConfiguration.PscConfig.PscAutoConnections")
 	f.Unimplemented_NotYetTriaged(".Settings.IpConfiguration.PscConfig.PscAutoDnsEnabled")
@@ -319,6 +314,8 @@ func sqlInstanceLegacyFuzzer() fuzztesting.KRMFuzzer_NoProto {
 	f.Unimplemented_NotYetTriaged(".Settings.BackupConfiguration.BackupRetentionSettings.NullFields")
 	f.Unimplemented_NotYetTriaged(".Settings.DataCacheConfig.ForceSendFields")
 	f.Unimplemented_NotYetTriaged(".Settings.DataCacheConfig.NullFields")
+	f.Unimplemented_NotYetTriaged(".Settings.FinalBackupConfig.ForceSendFields")
+	f.Unimplemented_NotYetTriaged(".Settings.FinalBackupConfig.NullFields")
 	f.Unimplemented_NotYetTriaged(".Settings.InsightsConfig.ForceSendFields")
 	f.Unimplemented_NotYetTriaged(".Settings.InsightsConfig.NullFields")
 	f.Unimplemented_NotYetTriaged(".Settings.IpConfiguration.ForceSendFields")

@@ -1,0 +1,32 @@
+apiVersion: iam.cnrm.cloud.google.com/v1beta1
+kind: IAMWorkforcePool
+metadata:
+  annotations:
+    cnrm.cloud.google.com/management-conflict-prevention-policy: none
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 2
+  labels:
+    cnrm-test: "true"
+  name: iamworkforcepool-${uniqueId}
+  namespace: ${uniqueId}
+spec:
+  description: A sample workforce pool with updated description.
+  disabled: true
+  displayName: New display name
+  location: global
+  organizationRef:
+    external: organizations/${organizationID}
+  sessionDuration: 3600s
+status:
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  externalRef: locations/global/workforcePools/iamworkforcepool-${uniqueId}
+  observedGeneration: 2
+  selfLink: locations/global/workforcePools/iamworkforcepool-${uniqueId}
+  state: ACTIVE

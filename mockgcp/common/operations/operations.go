@@ -58,6 +58,8 @@ func buildOperationName(prefix string) string {
 	if prefix != "" {
 		if strings.Contains(prefix, "{{operationID}}") {
 			format = prefix
+		} else if strings.Contains(prefix, "/operations/") {
+			return prefix
 		} else {
 			format = prefix + "/" + format
 		}
@@ -67,6 +69,10 @@ func buildOperationName(prefix string) string {
 	name := strings.ReplaceAll(format, "{{operationID}}", operationID)
 
 	return name
+}
+
+func (s *Operations) GenerateOperationName(prefix string) string {
+	return buildOperationName(prefix)
 }
 
 func (s *Operations) NewLRO(ctx context.Context) (*pb.Operation, error) {
@@ -186,6 +192,56 @@ func (s *Operations) StartLROWithDone(ctx context.Context, prefix string, metada
 	}
 
 	return op, nil
+}
+
+func (s *Operations) DoneLROWithResult(ctx context.Context, prefix string, metadata proto.Message, callback func() (proto.Message, error)) (*pb.Operation, error) {
+	op := &pb.Operation{}
+
+	op.Name = buildOperationName(prefix)
+	op.Done = true
+
+	if metadata != nil {
+		metadataAny, err := anypb.New(metadata)
+		if err != nil {
+			return nil, fmt.Errorf("error building anypb for metadata: %w", err)
+		}
+		rewriteTypes(metadataAny)
+		op.Metadata = metadataAny
+	}
+
+	fqn := op.Name
+
+	if err := s.storage.Create(ctx, fqn, op); err != nil {
+		return nil, status.Errorf(codes.Internal, "error creating LRO: %v", err)
+	}
+
+	result, err := callback()
+	finished := &pb.Operation{}
+	if err2 := s.storage.Get(ctx, fqn, finished); err2 != nil {
+		klog.Warningf("error getting LRO: %v", err2)
+		return op, nil
+	}
+
+	// metadata may have changed
+	if metadata != nil {
+		metadataAny, err2 := anypb.New(metadata)
+		if err2 != nil {
+			klog.Warningf("error building metadata: %v", err2)
+		} else {
+			rewriteTypes(metadataAny)
+			finished.Metadata = metadataAny
+		}
+	}
+
+	if err2 := markDone(finished, result, err, true); err2 != nil {
+		klog.Warningf("error marking LRO as done: %v", err2)
+	}
+
+	if err2 := s.storage.Update(ctx, fqn, finished); err2 != nil {
+		klog.Warningf("error updating LRO: %v", err2)
+	}
+
+	return finished, nil
 }
 
 func markDone(op *pb.Operation, result proto.Message, err error, keepMetadataOnDone bool) error {

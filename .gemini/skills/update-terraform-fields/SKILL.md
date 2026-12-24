@@ -157,16 +157,15 @@ Once definitions are updated, the agent must verify correctness of the field usi
      ```
 2. **Proceed to Test Skill (CRITICAL)**:
    - Refer to [.gemini/skills/test-terraform-fields/SKILL.md](https://github.com/GoogleCloudPlatform/k8s-config-connector/blob/master/.gemini/skills/test-terraform-fields/SKILL.md) to set up E2E tests, record golden files, check against MockGCP, and run linters.
+   - **No Standalone Unit Tests**: Do NOT add standalone unit tests (`*_test.go` or `*_mappings_test.go`) inside `mockgcp/mock<service>/` or `pkg/controller/direct/<service>/`. Resources are verified end-to-end using E2E fixtures (`create.yaml`/`update.yaml`), MockGCP alignment (`hack/compare-mock`), and the focused fuzzer (`TestFocusedMappers`).
    - > [!IMPORTANT]
      > When running E2E verification, do NOT just test your newly created test case. Modifying a resource schema will often affect other existing tests of that resource type (e.g. by adding new fields to their `observedState` or status). You **MUST** run the full group presubmit test suite under `dev/ci/presubmits/` (e.g., `dev/ci/presubmits/tests-e2e-fixtures-suite <service_name>`) to capture and commit these golden file updates.
 
-3. **Check & Flag Unset Behavior (MANDATORY)**:
-   - For every newly added mutable `spec` field, evaluate whether **unsetting** (removing) the field from `spec` after it has been set will actually clear/reset it in GCP. Check these four common Terraform/KCC causes of broken unset behavior:
-     1. **TF `Optional: true, Computed: true`**: Terraform SDKv2 treats an omitted value as "preserve the live GCP value", so removing the field from `spec` is a silent no-op.
-     2. **`ForceNew: true` (Immutable)**: Removing the field triggers `ImmutableFieldsMutationError` rather than clearing it in-place.
-     3. **Expander / `Update` drops empty/zero values**: Clearing a field (to `""`, `false`, `0`, empty list, or removed block) is omitted from `updateMask` / `ForceSendFields` / `NullFields`, leaving the old value in GCP.
-     4. **GCP API limitation**: The underlying GCP API ignores omitted fields on PATCH or rejects clearing the field once enabled.
-   - You **MUST** include a `### Unset Behavior` section in the PR description stating for each added field whether unsetting works cleanly or **explicitly flagging** (`⚠️ Unset not supported / no-op: <reason>`) when unsetting will not work!
+3. **Follow the Omitted / Unset Field Contract**:
+   - **Default contract (unmanaged)**: If an optional field is not specified (or is removed) from `spec`, KCC leaves it unmanaged — preserving the live GCP value is expected, **not** a bug or "silent no-op".
+   - Do **not** add custom unset/clearing hacks (`NullFields`, `ForceSendFields`, etc.) during a standard field-addition PR.
+   - If the user or issue **explicitly requests** unset/clearing semantics for a field, stop and flag it for separate human design.
+   - If you mention unset behavior in the PR description (or if a field is `ForceNew: true` / immutable), state the actual behavior accurately without claiming unsupported clearing semantics.
 
 4. **Field Ownership Conflicts with `oneOf`**:
    - **Gotcha**: Some legacy resources are exempted from Server-Side Apply (SSA) for object creation in [ratcheting.go](https://github.com/GoogleCloudPlatform/k8s-config-connector/blob/master/tests/e2e/ratcheting.go). During fixture tests, the object is created using a legacy `Create` call, but updates are always applied via `Apply` (SSA). If your update switches between choices in a `oneOf` field (e.g., from `rrdatas` to `rrdatasRefs`), the legacy field is not owned by the SSA field manager and remains in the live object. This triggers a validation failure: `"spec" must validate one and only one schema (oneOf). Found 2 valid alternatives`.
@@ -194,10 +193,10 @@ Once definitions are updated, the agent must verify correctness of the field usi
 
 ## 5. Creating the PR
 
-1. **Create the PR with Release Note, Recording Window, and Unset Behavior**:
+1. **Create the PR with Release Note and Recording Window**:
    - Include in the PR description:
      - **Real GCP Recording Details**: the `GCP_PROJECT_ID` used, the UTC start/end timestamps of the `RECORD_AUDIT_PROBE=1 hack/record-gcp` run(s), and confirmation that `_audit_probe.log` was generated.
-     - **`### Unset Behavior`**: for each newly added `spec` field, state whether unsetting/removing it clears the value in GCP, or prominently flag `⚠️ Unset behavior will not work: <reason>` (e.g. `Optional+Computed`, `ForceNew`, `updateMask`/`ForceSendFields`, or GCP API limitation).
+     - **Omitted / Unset Behavior (only if relevant)**: By default, omitted/removed optional fields remain unmanaged (preserving the live GCP value). If the issue specifically asks for explicit unset/clearing semantics, flag it for separate human design; if you include any `### Unset Behavior` note, make sure it accurately reflects the code and GCP API (e.g., `ForceNew`).
    - Include a `release-note` block in the PR description, one line per added field, using the KRM field path:
      ````
      ```release-note

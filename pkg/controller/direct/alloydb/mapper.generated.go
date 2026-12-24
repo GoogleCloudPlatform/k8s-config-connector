@@ -27,7 +27,9 @@ import (
 	pb "cloud.google.com/go/alloydb/apiv1beta/alloydbpb"
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/alloydb/v1beta1"
 	krmcomputerefs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/compute/refs"
+	krmcomputev1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/compute/v1alpha1"
 	krmkmsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/kms/v1beta1"
+	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 )
 
@@ -178,10 +180,8 @@ func AlloyDBClusterObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Clu
 	// MISSING: ContinuousBackupInfo
 	// MISSING: PrimaryConfig
 	// MISSING: SatisfiesPzs
-	// MISSING: PSCConfig
 	// MISSING: MaintenanceSchedule
 	// MISSING: GeminiConfig
-	// MISSING: SubscriptionType
 	// MISSING: TrialMetadata
 	// MISSING: Tags
 	// MISSING: ServiceAccountEmail
@@ -212,10 +212,8 @@ func AlloyDBClusterObservedState_ToProto(mapCtx *direct.MapContext, in *krm.Allo
 	// MISSING: ContinuousBackupInfo
 	// MISSING: PrimaryConfig
 	// MISSING: SatisfiesPzs
-	// MISSING: PSCConfig
 	// MISSING: MaintenanceSchedule
 	// MISSING: GeminiConfig
-	// MISSING: SubscriptionType
 	// MISSING: TrialMetadata
 	// MISSING: Tags
 	// MISSING: ServiceAccountEmail
@@ -256,14 +254,15 @@ func AlloyDBClusterSpec_FromProto(mapCtx *direct.MapContext, in *pb.Cluster) *kr
 	out.SecondaryConfig = Cluster_SecondaryConfig_FromProto(mapCtx, in.GetSecondaryConfig())
 	// MISSING: PrimaryConfig
 	// MISSING: SatisfiesPzs
-	// MISSING: PSCConfig
+	out.PSCConfig = Cluster_PSCConfig_FromProto(mapCtx, in.GetPscConfig())
 	out.MaintenanceUpdatePolicy = MaintenanceUpdatePolicy_FromProto(mapCtx, in.GetMaintenanceUpdatePolicy())
 	// MISSING: MaintenanceSchedule
 	// MISSING: GeminiConfig
-	// MISSING: SubscriptionType
+	out.SubscriptionType = direct.Enum_FromProto(mapCtx, in.GetSubscriptionType())
 	// MISSING: TrialMetadata
 	// MISSING: Tags
 	// MISSING: ServiceAccountEmail
+	out.DataplexConfig = Cluster_DataplexConfig_FromProto(mapCtx, in.GetDataplexConfig())
 	return out
 }
 func AlloyDBClusterSpec_ToProto(mapCtx *direct.MapContext, in *krm.AlloyDBClusterSpec) *pb.Cluster {
@@ -301,14 +300,15 @@ func AlloyDBClusterSpec_ToProto(mapCtx *direct.MapContext, in *krm.AlloyDBCluste
 	out.SecondaryConfig = Cluster_SecondaryConfig_ToProto(mapCtx, in.SecondaryConfig)
 	// MISSING: PrimaryConfig
 	// MISSING: SatisfiesPzs
-	// MISSING: PSCConfig
+	out.PscConfig = Cluster_PSCConfig_ToProto(mapCtx, in.PSCConfig)
 	out.MaintenanceUpdatePolicy = MaintenanceUpdatePolicy_ToProto(mapCtx, in.MaintenanceUpdatePolicy)
 	// MISSING: MaintenanceSchedule
 	// MISSING: GeminiConfig
-	// MISSING: SubscriptionType
+	out.SubscriptionType = direct.Enum_ToProto[pb.SubscriptionType](mapCtx, in.SubscriptionType)
 	// MISSING: TrialMetadata
 	// MISSING: Tags
 	// MISSING: ServiceAccountEmail
+	out.DataplexConfig = Cluster_DataplexConfig_ToProto(mapCtx, in.DataplexConfig)
 	return out
 }
 func AlloyDBInstanceObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Instance) *krm.AlloyDBInstanceObservedState {
@@ -332,9 +332,9 @@ func AlloyDBInstanceObservedState_FromProto(mapCtx *direct.MapContext, in *pb.In
 	// MISSING: Reconciling
 	// MISSING: Etag
 	// MISSING: UpdatePolicy
-	// MISSING: ClientConnectionConfig
 	// MISSING: SatisfiesPzs
-	// MISSING: PSCInstanceConfig
+	out.PSCInstanceConfig = Instance_PSCInstanceConfigObservedState_FromProto(mapCtx, in.GetPscInstanceConfig())
+	out.PSCInstanceInfo = Instance_PSCInstanceInfoObservedState_FromProto(mapCtx, in.GetPscInstanceInfo())
 	// MISSING: GeminiConfig
 	// MISSING: OutboundPublicIPAddresses
 	// MISSING: ActivationPolicy
@@ -363,9 +363,9 @@ func AlloyDBInstanceObservedState_ToProto(mapCtx *direct.MapContext, in *krm.All
 	// MISSING: Reconciling
 	// MISSING: Etag
 	// MISSING: UpdatePolicy
-	// MISSING: ClientConnectionConfig
 	// MISSING: SatisfiesPzs
-	// MISSING: PSCInstanceConfig
+	out.PscInstanceConfig = Instance_PSCInstanceConfigObservedState_ToProto(mapCtx, in.PSCInstanceConfig)
+	out.PscInstanceInfo = Instance_PSCInstanceInfoObservedState_ToProto(mapCtx, in.PSCInstanceInfo)
 	// MISSING: GeminiConfig
 	// MISSING: OutboundPublicIPAddresses
 	// MISSING: ActivationPolicy
@@ -523,6 +523,22 @@ func BackupSourceObservedState_ToProto(mapCtx *direct.MapContext, in *krm.Backup
 	out.BackupName = direct.ValueOf(in.BackupName)
 	return out
 }
+func Cluster_DataplexConfig_FromProto(mapCtx *direct.MapContext, in *pb.Cluster_DataplexConfig) *krm.Cluster_DataplexConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Cluster_DataplexConfig{}
+	out.Enabled = direct.LazyPtr(in.GetEnabled())
+	return out
+}
+func Cluster_DataplexConfig_ToProto(mapCtx *direct.MapContext, in *krm.Cluster_DataplexConfig) *pb.Cluster_DataplexConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Cluster_DataplexConfig{}
+	out.Enabled = direct.ValueOf(in.Enabled)
+	return out
+}
 func Cluster_NetworkConfig_FromProto(mapCtx *direct.MapContext, in *pb.Cluster_NetworkConfig) *krm.Cluster_NetworkConfig {
 	if in == nil {
 		return nil
@@ -543,6 +559,24 @@ func Cluster_NetworkConfig_ToProto(mapCtx *direct.MapContext, in *krm.Cluster_Ne
 		out.Network = in.NetworkRef.External
 	}
 	out.AllocatedIpRange = direct.ValueOf(in.AllocatedIPRange)
+	return out
+}
+func Cluster_PSCConfig_FromProto(mapCtx *direct.MapContext, in *pb.Cluster_PscConfig) *krm.Cluster_PSCConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Cluster_PSCConfig{}
+	out.PSCEnabled = direct.LazyPtr(in.GetPscEnabled())
+	// MISSING: ServiceOwnedProjectNumber
+	return out
+}
+func Cluster_PSCConfig_ToProto(mapCtx *direct.MapContext, in *krm.Cluster_PSCConfig) *pb.Cluster_PscConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Cluster_PscConfig{}
+	out.PscEnabled = direct.ValueOf(in.PSCEnabled)
+	// MISSING: ServiceOwnedProjectNumber
 	return out
 }
 func ContinuousBackupConfig_FromProto(mapCtx *direct.MapContext, in *pb.ContinuousBackupConfig) *krm.ContinuousBackupConfig {
@@ -603,6 +637,24 @@ func EncryptionInfoObservedState_ToProto(mapCtx *direct.MapContext, in *krm.Encr
 	out.KmsKeyVersions = in.KMSKeyVersions
 	return out
 }
+func Instance_ClientConnectionConfig_FromProto(mapCtx *direct.MapContext, in *pb.Instance_ClientConnectionConfig) *krm.Instance_ClientConnectionConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Instance_ClientConnectionConfig{}
+	out.RequireConnectors = direct.LazyPtr(in.GetRequireConnectors())
+	out.SSLConfig = SSLConfig_FromProto(mapCtx, in.GetSslConfig())
+	return out
+}
+func Instance_ClientConnectionConfig_ToProto(mapCtx *direct.MapContext, in *krm.Instance_ClientConnectionConfig) *pb.Instance_ClientConnectionConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Instance_ClientConnectionConfig{}
+	out.RequireConnectors = direct.ValueOf(in.RequireConnectors)
+	out.SslConfig = SSLConfig_ToProto(mapCtx, in.SSLConfig)
+	return out
+}
 func Instance_ConnectionPoolConfig_FromProto(mapCtx *direct.MapContext, in *pb.Instance_ConnectionPoolConfig) *krm.Instance_ConnectionPoolConfig {
 	if in == nil {
 		return nil
@@ -610,6 +662,7 @@ func Instance_ConnectionPoolConfig_FromProto(mapCtx *direct.MapContext, in *pb.I
 	out := &krm.Instance_ConnectionPoolConfig{}
 	out.Enabled = direct.LazyPtr(in.GetEnabled())
 	out.Flags = in.Flags
+	// MISSING: PoolerCount
 	return out
 }
 func Instance_ConnectionPoolConfig_ToProto(mapCtx *direct.MapContext, in *krm.Instance_ConnectionPoolConfig) *pb.Instance_ConnectionPoolConfig {
@@ -619,6 +672,7 @@ func Instance_ConnectionPoolConfig_ToProto(mapCtx *direct.MapContext, in *krm.In
 	out := &pb.Instance_ConnectionPoolConfig{}
 	out.Enabled = direct.ValueOf(in.Enabled)
 	out.Flags = in.Flags
+	// MISSING: PoolerCount
 	return out
 }
 func Instance_InstanceNetworkConfig_FromProto(mapCtx *direct.MapContext, in *pb.Instance_InstanceNetworkConfig) *krm.Instance_InstanceNetworkConfig {
@@ -713,6 +767,172 @@ func Instance_ObservabilityInstanceConfig_ToProto(mapCtx *direct.MapContext, in 
 	out.AssistiveExperiencesEnabled = in.AssistiveExperiencesEnabled
 	return out
 }
+func Instance_PSCAutoConnectionConfig_FromProto(mapCtx *direct.MapContext, in *pb.Instance_PscAutoConnectionConfig) *krm.Instance_PSCAutoConnectionConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Instance_PSCAutoConnectionConfig{}
+	if in.GetConsumerProject() != "" {
+		out.ConsumerProjectRef = &refsv1beta1.ProjectRef{External: in.GetConsumerProject()}
+	}
+	if in.GetConsumerNetwork() != "" {
+		out.ConsumerNetworkRef = &krmcomputerefs.ComputeNetworkRef{External: in.GetConsumerNetwork()}
+	}
+	// MISSING: IPAddress
+	// MISSING: Status
+	// MISSING: ConsumerNetworkStatus
+	return out
+}
+func Instance_PSCAutoConnectionConfig_ToProto(mapCtx *direct.MapContext, in *krm.Instance_PSCAutoConnectionConfig) *pb.Instance_PscAutoConnectionConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Instance_PscAutoConnectionConfig{}
+	if in.ConsumerProjectRef != nil {
+		out.ConsumerProject = in.ConsumerProjectRef.External
+	}
+	if in.ConsumerNetworkRef != nil {
+		out.ConsumerNetwork = in.ConsumerNetworkRef.External
+	}
+	// MISSING: IPAddress
+	// MISSING: Status
+	// MISSING: ConsumerNetworkStatus
+	return out
+}
+func Instance_PSCAutoConnectionConfigObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Instance_PscAutoConnectionConfig) *krm.Instance_PSCAutoConnectionConfigObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Instance_PSCAutoConnectionConfigObservedState{}
+	// MISSING: ConsumerProject
+	// MISSING: ConsumerNetwork
+	out.IPAddress = direct.LazyPtr(in.GetIpAddress())
+	out.Status = direct.LazyPtr(in.GetStatus())
+	out.ConsumerNetworkStatus = direct.LazyPtr(in.GetConsumerNetworkStatus())
+	return out
+}
+func Instance_PSCAutoConnectionConfigObservedState_ToProto(mapCtx *direct.MapContext, in *krm.Instance_PSCAutoConnectionConfigObservedState) *pb.Instance_PscAutoConnectionConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Instance_PscAutoConnectionConfig{}
+	// MISSING: ConsumerProject
+	// MISSING: ConsumerNetwork
+	out.IpAddress = direct.ValueOf(in.IPAddress)
+	out.Status = direct.ValueOf(in.Status)
+	out.ConsumerNetworkStatus = direct.ValueOf(in.ConsumerNetworkStatus)
+	return out
+}
+func Instance_PSCInstanceConfig_FromProto(mapCtx *direct.MapContext, in *pb.Instance_PscInstanceConfig) *krm.Instance_PSCInstanceConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Instance_PSCInstanceConfig{}
+	// MISSING: ServiceAttachmentLink
+
+	if v := in.GetAllowedConsumerProjects(); len(v) != 0 {
+		for i := range v {
+			out.AllowedConsumerProjectRefs = append(out.AllowedConsumerProjectRefs, refsv1beta1.ProjectRef{External: v[i]})
+		}
+	}
+
+	// MISSING: PSCDNSName
+	out.PSCInterfaceConfigs = direct.Slice_FromProto(mapCtx, in.PscInterfaceConfigs, Instance_PSCInterfaceConfig_FromProto)
+	out.PSCAutoConnections = direct.Slice_FromProto(mapCtx, in.PscAutoConnections, Instance_PSCAutoConnectionConfig_FromProto)
+	out.PSCAutoDNSState = direct.Enum_FromProto(mapCtx, in.GetPscAutoDnsState())
+	out.PSCAutoConnectionPolicyState = direct.Enum_FromProto(mapCtx, in.GetPscAutoConnectionPolicyState())
+	return out
+}
+func Instance_PSCInstanceConfig_ToProto(mapCtx *direct.MapContext, in *krm.Instance_PSCInstanceConfig) *pb.Instance_PscInstanceConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Instance_PscInstanceConfig{}
+	// MISSING: ServiceAttachmentLink
+
+	if v := in.AllowedConsumerProjectRefs; len(v) != 0 {
+		for i := range v {
+			out.AllowedConsumerProjects = append(out.AllowedConsumerProjects, v[i].External)
+		}
+	}
+
+	// MISSING: PSCDNSName
+	out.PscInterfaceConfigs = direct.Slice_ToProto(mapCtx, in.PSCInterfaceConfigs, Instance_PSCInterfaceConfig_ToProto)
+	out.PscAutoConnections = direct.Slice_ToProto(mapCtx, in.PSCAutoConnections, Instance_PSCAutoConnectionConfig_ToProto)
+	out.PscAutoDnsState = direct.Enum_ToProto[pb.Instance_PscAutoDnsState](mapCtx, in.PSCAutoDNSState)
+	out.PscAutoConnectionPolicyState = direct.Enum_ToProto[pb.Instance_PscInstanceConfig_PscAutoConnectionPolicyState](mapCtx, in.PSCAutoConnectionPolicyState)
+	return out
+}
+func Instance_PSCInstanceConfigObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Instance_PscInstanceConfig) *krm.Instance_PSCInstanceConfigObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Instance_PSCInstanceConfigObservedState{}
+	out.ServiceAttachmentLink = direct.LazyPtr(in.GetServiceAttachmentLink())
+	// MISSING: AllowedConsumerProjects
+	out.PSCDNSName = direct.LazyPtr(in.GetPscDnsName())
+	// MISSING: PSCInterfaceConfigs
+	out.PSCAutoConnections = direct.Slice_FromProto(mapCtx, in.PscAutoConnections, Instance_PSCAutoConnectionConfigObservedState_FromProto)
+	// MISSING: PSCAutoDNSState
+	// MISSING: PSCAutoConnectionPolicyState
+	return out
+}
+func Instance_PSCInstanceConfigObservedState_ToProto(mapCtx *direct.MapContext, in *krm.Instance_PSCInstanceConfigObservedState) *pb.Instance_PscInstanceConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Instance_PscInstanceConfig{}
+	out.ServiceAttachmentLink = direct.ValueOf(in.ServiceAttachmentLink)
+	// MISSING: AllowedConsumerProjects
+	out.PscDnsName = direct.ValueOf(in.PSCDNSName)
+	// MISSING: PSCInterfaceConfigs
+	out.PscAutoConnections = direct.Slice_ToProto(mapCtx, in.PSCAutoConnections, Instance_PSCAutoConnectionConfigObservedState_ToProto)
+	// MISSING: PSCAutoDNSState
+	// MISSING: PSCAutoConnectionPolicyState
+	return out
+}
+func Instance_PSCInstanceInfoObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Instance_PscInstanceInfo) *krm.Instance_PSCInstanceInfoObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Instance_PSCInstanceInfoObservedState{}
+	out.EffectivePSCAutoDNSEnabled = direct.LazyPtr(in.GetEffectivePscAutoDnsEnabled())
+	out.PSCAutoDNSNames = in.PscAutoDnsNames
+	out.EffectivePSCAutoConnectionPolicy = direct.LazyPtr(in.GetEffectivePscAutoConnectionPolicy())
+	out.ServiceConnectionPolicy = direct.LazyPtr(in.GetServiceConnectionPolicy())
+	return out
+}
+func Instance_PSCInstanceInfoObservedState_ToProto(mapCtx *direct.MapContext, in *krm.Instance_PSCInstanceInfoObservedState) *pb.Instance_PscInstanceInfo {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Instance_PscInstanceInfo{}
+	out.EffectivePscAutoDnsEnabled = direct.ValueOf(in.EffectivePSCAutoDNSEnabled)
+	out.PscAutoDnsNames = in.PSCAutoDNSNames
+	out.EffectivePscAutoConnectionPolicy = direct.ValueOf(in.EffectivePSCAutoConnectionPolicy)
+	out.ServiceConnectionPolicy = direct.ValueOf(in.ServiceConnectionPolicy)
+	return out
+}
+func Instance_PSCInterfaceConfig_FromProto(mapCtx *direct.MapContext, in *pb.Instance_PscInterfaceConfig) *krm.Instance_PSCInterfaceConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Instance_PSCInterfaceConfig{}
+	if in.GetNetworkAttachmentResource() != "" {
+		out.NetworkAttachmentResourceRef = &krmcomputev1alpha1.ComputeNetworkAttachmentRef{External: in.GetNetworkAttachmentResource()}
+	}
+	return out
+}
+func Instance_PSCInterfaceConfig_ToProto(mapCtx *direct.MapContext, in *krm.Instance_PSCInterfaceConfig) *pb.Instance_PscInterfaceConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Instance_PscInterfaceConfig{}
+	if in.NetworkAttachmentResourceRef != nil {
+		out.NetworkAttachmentResource = in.NetworkAttachmentResourceRef.External
+	}
+	return out
+}
 func Instance_QueryInsightsInstanceConfig_FromProto(mapCtx *direct.MapContext, in *pb.Instance_QueryInsightsInstanceConfig) *krm.Instance_QueryInsightsInstanceConfig {
 	if in == nil {
 		return nil
@@ -787,5 +1007,23 @@ func MigrationSourceObservedState_ToProto(mapCtx *direct.MapContext, in *krm.Mig
 	out.HostPort = direct.ValueOf(in.HostPort)
 	out.ReferenceId = direct.ValueOf(in.ReferenceID)
 	out.SourceType = direct.Enum_ToProto[pb.MigrationSource_MigrationSourceType](mapCtx, in.SourceType)
+	return out
+}
+func SSLConfig_FromProto(mapCtx *direct.MapContext, in *pb.SslConfig) *krm.SSLConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.SSLConfig{}
+	out.SSLMode = direct.Enum_FromProto(mapCtx, in.GetSslMode())
+	out.CASource = direct.Enum_FromProto(mapCtx, in.GetCaSource())
+	return out
+}
+func SSLConfig_ToProto(mapCtx *direct.MapContext, in *krm.SSLConfig) *pb.SslConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.SslConfig{}
+	out.SslMode = direct.Enum_ToProto[pb.SslConfig_SslMode](mapCtx, in.SSLMode)
+	out.CaSource = direct.Enum_ToProto[pb.SslConfig_CaSource](mapCtx, in.CASource)
 	return out
 }

@@ -28,7 +28,7 @@ status:
     reason: UpToDate
     status: "True"
     type: Ready
-  externalRef: projects/${projectId}/locations/global/agents/9ff582e4-9e01-416e-b373-418b2e4f4e75/transitionRouteGroups/30d40cdc-9349-4b41-90c6-2783389f09b3
+  externalRef: projects/${projectId}/locations/global/agents/c2c6d5d1-1141-452e-99be-30bffa839d19/transitionRouteGroups/12795d74-5731-45dc-9e14-bd3830f85401
   observedGeneration: 2
   observedState:
     transitionRoutes:

@@ -18,7 +18,6 @@ spec:
     name: ssmrepository-dep-${uniqueId}
   pushOption:
     branchFilter: main
-  resourceID: ssmhook-maximal-${uniqueId}
   targetURI: https://example.com/webhook-updated
 status:
   conditions:

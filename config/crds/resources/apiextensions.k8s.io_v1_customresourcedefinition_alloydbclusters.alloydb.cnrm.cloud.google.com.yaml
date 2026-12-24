@@ -261,6 +261,16 @@ spec:
                   If a database version is not supplied at cluster creation time,
                   then a default database version will be used.
                 type: string
+              dataplexConfig:
+                description: Optional. The Dataplex configuration for the cluster.
+                properties:
+                  enabled:
+                    description: Dataplex is enabled by default for resources such
+                      as clusters and instances. This flag controls the integration
+                      of AlloyDB PG resources (like databases, schemas, and tables)
+                      with Dataplex.
+                    type: boolean
+                type: object
               deletionPolicy:
                 description: Policy to determine if the cluster should be deleted
                   forcefully. Deleting a cluster forcefully, deletes the cluster and
@@ -511,6 +521,15 @@ spec:
                     description: The `namespace` field of a `Project` resource.
                     type: string
                 type: object
+              pscConfig:
+                description: Optional. The configuration for Private Service Connect
+                  (PSC) for the cluster.
+                properties:
+                  pscEnabled:
+                    description: Optional. Create an instance that allows connections
+                      from Private Service Connect endpoints to the instance.
+                    type: boolean
+                type: object
               resourceID:
                 description: The AlloyDBCluster name. If not given, the metadata.name
                   will be used.
@@ -629,6 +648,9 @@ spec:
                 required:
                 - primaryClusterNameRef
                 type: object
+              subscriptionType:
+                description: Optional. Subscription type of the cluster.
+                type: string
             required:
             - location
             - projectRef
@@ -1030,6 +1052,16 @@ spec:
                   If a database version is not supplied at cluster creation time,
                   then a default database version will be used.
                 type: string
+              dataplexConfig:
+                description: Optional. The Dataplex configuration for the cluster.
+                properties:
+                  enabled:
+                    description: Dataplex is enabled by default for resources such
+                      as clusters and instances. This flag controls the integration
+                      of AlloyDB PG resources (like databases, schemas, and tables)
+                      with Dataplex.
+                    type: boolean
+                type: object
               deletionPolicy:
                 description: Policy to determine if the cluster should be deleted
                   forcefully. Deleting a cluster forcefully, deletes the cluster and
@@ -1280,6 +1312,15 @@ spec:
                     description: The `namespace` field of a `Project` resource.
                     type: string
                 type: object
+              pscConfig:
+                description: Optional. The configuration for Private Service Connect
+                  (PSC) for the cluster.
+                properties:
+                  pscEnabled:
+                    description: Optional. Create an instance that allows connections
+                      from Private Service Connect endpoints to the instance.
+                    type: boolean
+                type: object
               resourceID:
                 description: The AlloyDBCluster name. If not given, the metadata.name
                   will be used.
@@ -1398,6 +1439,9 @@ spec:
                 required:
                 - primaryClusterNameRef
                 type: object
+              subscriptionType:
+                description: Optional. Subscription type of the cluster.
+                type: string
             required:
             - location
             - projectRef

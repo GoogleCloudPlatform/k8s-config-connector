@@ -24,6 +24,7 @@ import (
 	"google.golang.org/protobuf/types/known/emptypb"
 
 	pb "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/generated/mockgcp/cloud/compute/v1"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/pkg/storage"
 )
 
 type InstanceTemplatesV1 struct {
@@ -50,12 +51,12 @@ func (s *InstanceTemplatesV1) Insert(ctx context.Context, req *pb.InsertInstance
 	if obj.Properties == nil {
 		obj.Properties = &pb.InstanceProperties{}
 	}
-	for _, disk := range obj.Properties.Disks {
+	for i, disk := range obj.Properties.Disks {
 		if disk.DeviceName == nil {
-			disk.DeviceName = PtrTo("boot")
+			disk.DeviceName = PtrTo(fmt.Sprintf("persistent-disk-%d", i))
 		}
 		if disk.Index == nil {
-			disk.Index = PtrTo(int32(0))
+			disk.Index = PtrTo(int32(i))
 		}
 		disk.Kind = PtrTo("compute#attachedDisk")
 	}
@@ -80,11 +81,14 @@ func (s *InstanceTemplatesV1) Insert(ctx context.Context, req *pb.InsertInstance
 	if obj.Properties.Scheduling.Preemptible == nil {
 		obj.Properties.Scheduling.Preemptible = PtrTo(false)
 	}
+	if obj.Properties.Scheduling.ProvisioningModel == nil {
+		obj.Properties.Scheduling.ProvisioningModel = PtrTo("STANDARD")
+	}
 	if obj.Properties.Metadata == nil {
 		obj.Properties.Metadata = &pb.Metadata{}
 	}
 	if obj.Properties.Metadata.Fingerprint == nil {
-		obj.Properties.Metadata.Fingerprint = PtrTo(computeFingerprint(obj.Properties.Metadata))
+		obj.Properties.Metadata.Fingerprint = PtrTo(PlaceholderFingerprint)
 	}
 	if obj.Properties.Metadata.Kind == nil {
 		obj.Properties.Metadata.Kind = PtrTo("compute#metadata")
@@ -105,26 +109,53 @@ func (s *InstanceTemplatesV1) Insert(ctx context.Context, req *pb.InsertInstance
 	})
 }
 
+func (s *InstanceTemplatesV1) findTemplate(ctx context.Context, project, idOrName string) (*pb.InstanceTemplate, string, error) {
+	fqn := "projects/" + project + "/global/instanceTemplates/" + idOrName
+	obj := &pb.InstanceTemplate{}
+	if err := s.storage.Get(ctx, fqn, obj); err == nil {
+		return obj, fqn, nil
+	} else if status.Code(err) != codes.NotFound {
+		return nil, "", err
+	}
+
+	// Try finding by numeric ID
+	findKind := (&pb.InstanceTemplate{}).ProtoReflect().Descriptor()
+	prefix := "projects/" + project + "/global/instanceTemplates/"
+	var found *pb.InstanceTemplate
+	var foundFQN string
+	if err := s.storage.List(ctx, findKind, storage.ListOptions{Prefix: prefix}, func(msg proto.Message) error {
+		t := msg.(*pb.InstanceTemplate)
+		if fmt.Sprintf("%d", t.GetId()) == idOrName {
+			found = t
+			foundFQN = "projects/" + project + "/global/instanceTemplates/" + t.GetName()
+		}
+		return nil
+	}); err != nil {
+		return nil, "", err
+	}
+	if found != nil {
+		return found, foundFQN, nil
+	}
+
+	return nil, "", status.Errorf(codes.NotFound, "The resource '%s' was not found", fqn)
+}
+
 func (s *InstanceTemplatesV1) Get(ctx context.Context, req *pb.GetInstanceTemplateRequest) (*pb.InstanceTemplate, error) {
 	if req.GetInstanceTemplate() == "" {
 		return nil, status.Errorf(codes.InvalidArgument, "InstanceTemplate is required")
 	}
-	fqn := "projects/" + req.GetProject() + "/global/instanceTemplates/" + req.GetInstanceTemplate()
-	obj := &pb.InstanceTemplate{}
-	if err := s.storage.Get(ctx, fqn, obj); err != nil {
-		if status.Code(err) == codes.NotFound {
-			return nil, status.Errorf(codes.NotFound, "The resource '%s' was not found", fqn)
-		}
-		return nil, err
-	}
-	return obj, nil
+	obj, _, err := s.findTemplate(ctx, req.GetProject(), req.GetInstanceTemplate())
+	return obj, err
 }
 
 func (s *InstanceTemplatesV1) Delete(ctx context.Context, req *pb.DeleteInstanceTemplateRequest) (*pb.Operation, error) {
 	if req.GetInstanceTemplate() == "" {
 		return nil, status.Errorf(codes.InvalidArgument, "InstanceTemplate is required")
 	}
-	fqn := "projects/" + req.GetProject() + "/global/instanceTemplates/" + req.GetInstanceTemplate()
+	_, fqn, err := s.findTemplate(ctx, req.GetProject(), req.GetInstanceTemplate())
+	if err != nil {
+		return nil, err
+	}
 	deleted := &pb.InstanceTemplate{}
 	if err := s.storage.Delete(ctx, fqn, deleted); err != nil {
 		if status.Code(err) == codes.NotFound {

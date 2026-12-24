@@ -19,6 +19,7 @@ import (
 	"fmt"
 	"regexp"
 	"slices"
+	"strings"
 
 	corekccv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/core/v1alpha1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/deepcopy"
@@ -31,6 +32,7 @@ import (
 	tfschema "github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
 	apiextensions "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
+	"k8s.io/klog/v2"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 )
 
@@ -132,14 +134,51 @@ func fetchLiveStateFromID(ctx context.Context, id string, resource *Resource, pr
 		return nil, err
 	}
 	state = SetBlueprintAttribution(state, resource, provider)
+	originalState := state
 	state, diagnostics := resource.TFResource.RefreshWithoutUpgrade(ctx, state, provider.Meta())
 	if err := NewErrorFromDiagnostics(diagnostics); err != nil {
+		if resource.Kind == "BigQueryTable" && !resource.GetDeletionTimestamp().IsZero() && isBigQueryTableSchemaOrBadRequestError(err) {
+			klog.Warningf("ignoring schema mismatch/bad request error reading BigQueryTable %s during deletion: %v", id, err)
+			return originalState, nil
+		}
 		return nil, fmt.Errorf("error reading underlying resource: %w", err)
 	}
 	// Set the blueprint attribution again in case the Refresh returns nil, which
 	// clears the previously set value.
 	state = SetBlueprintAttribution(state, resource, provider)
 	return state, nil
+}
+
+// isBigQueryTableSchemaOrBadRequestError returns true if the error from reading a BigQueryTable
+// is an HTTP 400 Bad Request or schema mismatch error (e.g. from external metastore drift).
+// Such errors make the table unreadable via GET calls, but the table can still be deleted.
+// It explicitly excludes auth (401), permission (403), transient server (5xx), and network errors.
+func isBigQueryTableSchemaOrBadRequestError(err error) bool {
+	if err == nil {
+		return false
+	}
+	msg := err.Error()
+	if strings.Contains(msg, "Error 403") ||
+		strings.Contains(msg, "Error 401") ||
+		strings.Contains(msg, "Error 500") ||
+		strings.Contains(msg, "Error 502") ||
+		strings.Contains(msg, "Error 503") ||
+		strings.Contains(msg, "Error 504") ||
+		strings.Contains(msg, "connection refused") ||
+		strings.Contains(msg, "context deadline exceeded") {
+		return false
+	}
+	if strings.Contains(msg, "googleapi: Error 400") ||
+		strings.Contains(msg, "Error 400:") ||
+		strings.Contains(msg, "response: 400") ||
+		strings.Contains(msg, "400 Bad Request") {
+		return true
+	}
+	if strings.Contains(msg, "Incompatible schema updates") ||
+		strings.Contains(msg, "Invalid schema update") {
+		return true
+	}
+	return false
 }
 
 // FetchLiveStateForCreateAndUpdate is the same as FetchLiveState except for added special

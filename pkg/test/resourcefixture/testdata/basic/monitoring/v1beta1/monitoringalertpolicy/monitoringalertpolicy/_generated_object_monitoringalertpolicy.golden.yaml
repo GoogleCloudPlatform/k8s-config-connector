@@ -13,6 +13,11 @@ metadata:
   name: monitoringalertpolicy-${uniqueId}
   namespace: ${uniqueId}
 spec:
+  alertStrategy:
+    autoClose: 3600s
+    notificationPrompts:
+    - OPENED
+    - CLOSED
   combiner: OR
   conditions:
   - conditionThreshold:
@@ -43,6 +48,7 @@ spec:
       That alone should discourage the crew.
       Just the place for a Snark! I have measured it thrice:
       What I measure three times is true.”
+    mimeType: text/markdown
   enabled: false
   notificationChannels:
   - name: monitoringnotificationchannel3-${uniqueId}

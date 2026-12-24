@@ -16,45 +16,81 @@
 // +generated:types
 // krm.group: datalineage.cnrm.cloud.google.com
 // krm.version: v1alpha1
-// proto.service: google.cloud.datacatalog.lineage.v1
-// resource: DataLineageProcess:Process
+// proto.service: google.cloud.datacatalog.lineage.configmanagement.v1
+// resource: DataLineageConfig:Config
 
 package v1alpha1
 
-/* unreachable type ListValue
-// +kcc:proto=google.protobuf.ListValue
-type ListValue struct {
-	// Repeated field of dynamically typed values.
-	// +kcc:proto:field=google.protobuf.ListValue.values
-	Values []Value `json:"values,omitempty"`
+/* found existing non-generated go type with proto tag "google.cloud.datacatalog.lineage.configmanagement.v1.Config", skipping
+
+// +kcc:proto=google.cloud.datacatalog.lineage.configmanagement.v1.Config
+type Config struct {
+	// Identifier. The resource name of the config.
+	//  Format:
+	//  `organizations/{organization_id}/locations/global/config`
+	//  `folders/{folder_id}/locations/global/config`
+	//  `projects/{project_id}/locations/global/config`
+	//  `projects/{project_number}/locations/global/config`
+	// +kcc:proto:field=google.cloud.datacatalog.lineage.configmanagement.v1.Config.name
+	Name *string `json:"name,omitempty"`
+
+	// Optional. Ingestion rule for Data Lineage ingestion.
+	// +kcc:proto:field=google.cloud.datacatalog.lineage.configmanagement.v1.Config.ingestion
+	Ingestion *Config_Ingestion `json:"ingestion,omitempty"`
+
+	// Optional. `etag` is used for optimistic concurrency control as a way
+	//  to help prevent simultaneous updates of a config from overwriting each
+	//  other. It is required that systems make use of the `etag` in the
+	//  read-modify-write cycle to perform config updates in order to avoid race
+	//  conditions: An `etag` is returned in the response to `GetConfig`, and
+	//  systems are expected to put that etag in the request to `UpdateConfig` to
+	//  ensure that their change will be applied to the same version of the config.
+	//  If an `etag` is not provided in the call to `UpdateConfig`, then the
+	//  existing config, if any, will be overwritten.
+	// +kcc:proto:field=google.cloud.datacatalog.lineage.configmanagement.v1.Config.etag
+	Etag *string `json:"etag,omitempty"`
 }
 */
 
-/* unreachable type Value
-// +kcc:proto=google.protobuf.Value
-type Value struct {
-	// Represents a null value.
-	// +kcc:proto:field=google.protobuf.Value.null_value
-	NullValue *string `json:"nullValue,omitempty"`
-
-	// Represents a double value.
-	// +kcc:proto:field=google.protobuf.Value.number_value
-	NumberValue *float64 `json:"numberValue,omitempty"`
-
-	// Represents a string value.
-	// +kcc:proto:field=google.protobuf.Value.string_value
-	StringValue *string `json:"stringValue,omitempty"`
-
-	// Represents a boolean value.
-	// +kcc:proto:field=google.protobuf.Value.bool_value
-	BoolValue *bool `json:"boolValue,omitempty"`
-
-	// Represents a structured value.
-	// +kcc:proto:field=google.protobuf.Value.struct_value
-	StructValue apiextensionsv1.JSON `json:"structValue,omitempty"`
-
-	// Represents a repeated `Value`.
-	// +kcc:proto:field=google.protobuf.Value.list_value
-	ListValue *ListValue `json:"listValue,omitempty"`
+// +kcc:proto=google.cloud.datacatalog.lineage.configmanagement.v1.Config.Ingestion
+type Config_Ingestion struct {
+	// Optional. List of rules for Data Lineage ingestion.
+	// +kcc:proto:field=google.cloud.datacatalog.lineage.configmanagement.v1.Config.Ingestion.rules
+	Rules []Config_Ingestion_IngestionRule `json:"rules,omitempty"`
 }
-*/
+
+// +kcc:proto=google.cloud.datacatalog.lineage.configmanagement.v1.Config.Ingestion.IngestionRule
+type Config_Ingestion_IngestionRule struct {
+	// Required. Integration selector of the rule. The rule is only applied to
+	//  the Integration selected by the selector.
+	// +kcc:proto:field=google.cloud.datacatalog.lineage.configmanagement.v1.Config.Ingestion.IngestionRule.integration_selector
+	// +required
+	IntegrationSelector *Config_Ingestion_IngestionRule_IntegrationSelector `json:"integrationSelector,omitempty"`
+
+	// Required. Lineage enablement configuration. Defines configurations for
+	//  the ingestion of lineage for the resource and its children. If
+	//  unspecified, the ingestion will be enabled only if it was configured in
+	//  the resource's parent.
+	// +kcc:proto:field=google.cloud.datacatalog.lineage.configmanagement.v1.Config.Ingestion.IngestionRule.lineage_enablement
+	// +required
+	LineageEnablement *Config_Ingestion_IngestionRule_LineageEnablement `json:"lineageEnablement,omitempty"`
+}
+
+// +kcc:proto=google.cloud.datacatalog.lineage.configmanagement.v1.Config.Ingestion.IngestionRule.IntegrationSelector
+type Config_Ingestion_IngestionRule_IntegrationSelector struct {
+	// Required. Integration to which the rule applies.
+	//  This field can be used to specify the integration against which the
+	//  ingestion rule should be applied.
+	// +kcc:proto:field=google.cloud.datacatalog.lineage.configmanagement.v1.Config.Ingestion.IngestionRule.IntegrationSelector.integration
+	// +required
+	Integration *string `json:"integration,omitempty"`
+}
+
+// +kcc:proto=google.cloud.datacatalog.lineage.configmanagement.v1.Config.Ingestion.IngestionRule.LineageEnablement
+type Config_Ingestion_IngestionRule_LineageEnablement struct {
+	// Optional. If true, ingestion of lineage should be enabled. If false,
+	//  it should be disabled. If unspecified, the system default value is
+	//  used.
+	// +kcc:proto:field=google.cloud.datacatalog.lineage.configmanagement.v1.Config.Ingestion.IngestionRule.LineageEnablement.enabled
+	Enabled *bool `json:"enabled,omitempty"`
+}

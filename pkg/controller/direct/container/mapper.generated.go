@@ -393,7 +393,7 @@ func ClusterAutoscaling_AutoProvisioningDefaults_FromProto(mapCtx *direct.MapCon
 	// MISSING: Management
 	out.MinCPUPlatform = direct.LazyPtr(in.GetMinCpuPlatform())
 	// MISSING: DiskSizeGB
-	// MISSING: DiskType
+	out.DiskType = direct.LazyPtr(in.GetDiskType())
 	out.ShieldedInstanceConfig = ShieldedInstanceConfig_FromProto(mapCtx, in.GetShieldedInstanceConfig())
 	if in.GetBootDiskKmsKey() != "" {
 		out.BootDiskKMSKeyRef = &krmkmsv1beta1.KMSCryptoKeyRef{External: in.GetBootDiskKmsKey()}
@@ -415,7 +415,7 @@ func ClusterAutoscaling_AutoProvisioningDefaults_ToProto(mapCtx *direct.MapConte
 	// MISSING: Management
 	out.MinCpuPlatform = direct.ValueOf(in.MinCPUPlatform)
 	// MISSING: DiskSizeGB
-	// MISSING: DiskType
+	out.DiskType = direct.ValueOf(in.DiskType)
 	out.ShieldedInstanceConfig = ShieldedInstanceConfig_ToProto(mapCtx, in.ShieldedInstanceConfig)
 	if in.BootDiskKMSKeyRef != nil {
 		out.BootDiskKmsKey = in.BootDiskKMSKeyRef.External
@@ -710,7 +710,7 @@ func ContainerClusterSpec_FromProto(mapCtx *direct.MapContext, in *pb.Cluster) *
 	// MISSING: EnableK8sBetaApis
 	// (near miss): "EnableK8sBetaApis" vs "EnableK8SBetaApis"
 	// MISSING: EnterpriseConfig
-	// MISSING: SecretManagerConfig
+	out.SecretManagerConfig = SecretManagerConfig_FromProto(mapCtx, in.GetSecretManagerConfig())
 	// MISSING: CompliancePostureConfig
 	// MISSING: SatisfiesPzs
 	// MISSING: SatisfiesPzi
@@ -803,7 +803,7 @@ func ContainerClusterSpec_ToProto(mapCtx *direct.MapContext, in *krm.ContainerCl
 	// MISSING: EnableK8sBetaApis
 	// (near miss): "EnableK8sBetaApis" vs "EnableK8SBetaApis"
 	// MISSING: EnterpriseConfig
-	// MISSING: SecretManagerConfig
+	out.SecretManagerConfig = SecretManagerConfig_ToProto(mapCtx, in.SecretManagerConfig)
 	// MISSING: CompliancePostureConfig
 	// MISSING: SatisfiesPzs
 	// MISSING: SatisfiesPzi
@@ -1455,7 +1455,7 @@ func KubeletConfig_FromProto(mapCtx *direct.MapContext, in *pb.NodeKubeletConfig
 	out.CPUCfsQuota = direct.BoolValue_FromProto(mapCtx, in.GetCpuCfsQuota())
 	out.CPUCfsQuotaPeriod = direct.LazyPtr(in.GetCpuCfsQuotaPeriod())
 	out.PodPidsLimit = direct.LazyPtr(in.GetPodPidsLimit())
-	// MISSING: InsecureKubeletReadonlyPortEnabled
+	out.InsecureKubeletReadonlyPortEnabled = in.InsecureKubeletReadonlyPortEnabled
 	out.ImageGcLowThresholdPercent = direct.LazyPtr(in.GetImageGcLowThresholdPercent())
 	out.ImageGcHighThresholdPercent = direct.LazyPtr(in.GetImageGcHighThresholdPercent())
 	out.ImageMinimumGcAge = direct.LazyPtr(in.GetImageMinimumGcAge())
@@ -1485,7 +1485,7 @@ func KubeletConfig_ToProto(mapCtx *direct.MapContext, in *krm.KubeletConfig) *pb
 	out.CpuCfsQuota = direct.BoolValue_ToProto(mapCtx, in.CPUCfsQuota)
 	out.CpuCfsQuotaPeriod = direct.ValueOf(in.CPUCfsQuotaPeriod)
 	out.PodPidsLimit = direct.ValueOf(in.PodPidsLimit)
-	// MISSING: InsecureKubeletReadonlyPortEnabled
+	out.InsecureKubeletReadonlyPortEnabled = in.InsecureKubeletReadonlyPortEnabled
 	out.ImageGcLowThresholdPercent = direct.ValueOf(in.ImageGcLowThresholdPercent)
 	out.ImageGcHighThresholdPercent = direct.ValueOf(in.ImageGcHighThresholdPercent)
 	out.ImageMinimumGcAge = direct.ValueOf(in.ImageMinimumGcAge)
@@ -2199,7 +2199,7 @@ func NodePoolNodeConfig_FromProto(mapCtx *direct.MapContext, in *pb.NodeConfig) 
 	// MISSING: MaxRunDuration
 	// MISSING: LocalSsdEncryptionMode
 	// MISSING: EffectiveCgroupMode
-	// MISSING: FlexStart
+	out.FlexStart = in.FlexStart
 	// MISSING: BootDisk
 	return out
 }
@@ -2262,7 +2262,7 @@ found existing non-generated mapping function "NodePoolNodeConfig_ToProto", skip
 		// MISSING: MaxRunDuration
 		// MISSING: LocalSsdEncryptionMode
 		// MISSING: EffectiveCgroupMode
-		// MISSING: FlexStart
+		out.FlexStart = in.FlexStart
 		// MISSING: BootDisk
 		return out
 	}
@@ -2745,6 +2745,22 @@ func SandboxConfig_ToProto(mapCtx *direct.MapContext, in *krm.SandboxConfig) *pb
 	}
 	out := &pb.SandboxConfig{}
 	// MISSING: Type
+	return out
+}
+func SecretManagerConfig_FromProto(mapCtx *direct.MapContext, in *pb.SecretManagerConfig) *krm.SecretManagerConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.SecretManagerConfig{}
+	out.Enabled = in.Enabled
+	return out
+}
+func SecretManagerConfig_ToProto(mapCtx *direct.MapContext, in *krm.SecretManagerConfig) *pb.SecretManagerConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.SecretManagerConfig{}
+	out.Enabled = in.Enabled
 	return out
 }
 func SecurityPostureConfig_FromProto(mapCtx *direct.MapContext, in *pb.SecurityPostureConfig) *krm.SecurityPostureConfig {

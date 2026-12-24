@@ -17,6 +17,81 @@
 // krm.group: storage.cnrm.cloud.google.com
 // krm.version: v1alpha1
 // proto.service: google.storage.control.v2
-// resource: StorageRapidCache:RapidCache
+// resource: StorageIntelligenceConfig:IntelligenceConfig
 
 package v1alpha1
+
+/* unreachable type IntelligenceConfig_EffectiveIntelligenceConfig
+// +kcc:proto=google.storage.control.v2.IntelligenceConfig.EffectiveIntelligenceConfig
+type IntelligenceConfig_EffectiveIntelligenceConfig struct {
+}
+*/
+
+// +kcc:proto=google.storage.control.v2.IntelligenceConfig.Filter
+type IntelligenceConfig_Filter struct {
+	// Bucket locations to include.
+	// +kcc:proto:field=google.storage.control.v2.IntelligenceConfig.Filter.included_cloud_storage_locations
+	IncludedCloudStorageLocations *IntelligenceConfig_Filter_CloudStorageLocations `json:"includedCloudStorageLocations,omitempty"`
+
+	// Bucket locations to exclude.
+	// +kcc:proto:field=google.storage.control.v2.IntelligenceConfig.Filter.excluded_cloud_storage_locations
+	ExcludedCloudStorageLocations *IntelligenceConfig_Filter_CloudStorageLocations `json:"excludedCloudStorageLocations,omitempty"`
+
+	// Buckets to include.
+	// +kcc:proto:field=google.storage.control.v2.IntelligenceConfig.Filter.included_cloud_storage_buckets
+	IncludedCloudStorageBuckets *IntelligenceConfig_Filter_CloudStorageBuckets `json:"includedCloudStorageBuckets,omitempty"`
+
+	// Buckets to exclude.
+	// +kcc:proto:field=google.storage.control.v2.IntelligenceConfig.Filter.excluded_cloud_storage_buckets
+	ExcludedCloudStorageBuckets *IntelligenceConfig_Filter_CloudStorageBuckets `json:"excludedCloudStorageBuckets,omitempty"`
+}
+
+// +kcc:proto=google.storage.control.v2.IntelligenceConfig.Filter.CloudStorageBuckets
+type IntelligenceConfig_Filter_CloudStorageBuckets struct {
+	// Optional. A regex pattern for matching bucket names. Regex should
+	//  follow the syntax specified in
+	//  [google/re2](https://github.com/google/re2). For example,
+	//  `^sample_.*` matches all buckets of the form
+	//  `gs://sample_bucket-1`, `gs://sample_bucket-2`,
+	//  `gs://sample_bucket-n` but not `gs://test_sample_bucket`.
+	//  If you want to match a single bucket, say `gs://sample_bucket`,
+	//  use `sample_bucket`.
+	// +kcc:proto:field=google.storage.control.v2.IntelligenceConfig.Filter.CloudStorageBuckets.bucket_id_regexes
+	BucketIDRegexes []string `json:"bucketIDRegexes,omitempty"`
+}
+
+// +kcc:proto=google.storage.control.v2.IntelligenceConfig.Filter.CloudStorageLocations
+type IntelligenceConfig_Filter_CloudStorageLocations struct {
+	// Optional. Bucket locations. Location can be any of the Cloud Storage
+	//  regions specified in lower case format. For example, `us-east1`,
+	//  `us-west1`.
+	// +kcc:proto:field=google.storage.control.v2.IntelligenceConfig.Filter.CloudStorageLocations.locations
+	Locations []string `json:"locations,omitempty"`
+}
+
+/* unreachable type IntelligenceConfig_TrialConfig
+// +kcc:proto=google.storage.control.v2.IntelligenceConfig.TrialConfig
+type IntelligenceConfig_TrialConfig struct {
+}
+*/
+
+// +kcc:observedstate:proto=google.storage.control.v2.IntelligenceConfig.EffectiveIntelligenceConfig
+type IntelligenceConfig_EffectiveIntelligenceConfigObservedState struct {
+	// Output only. The `IntelligenceConfig` edition that is applicable for the
+	//  resource.
+	// +kcc:proto:field=google.storage.control.v2.IntelligenceConfig.EffectiveIntelligenceConfig.effective_edition
+	EffectiveEdition *string `json:"effectiveEdition,omitempty"`
+
+	// Output only. The `IntelligenceConfig` resource that is applied for the
+	//  target resource. Format:
+	//  `{organizations|folders|projects}/{id}/locations/{location}/intelligenceConfig`
+	// +kcc:proto:field=google.storage.control.v2.IntelligenceConfig.EffectiveIntelligenceConfig.intelligence_config
+	IntelligenceConfig *string `json:"intelligenceConfig,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.storage.control.v2.IntelligenceConfig.TrialConfig
+type IntelligenceConfig_TrialConfigObservedState struct {
+	// Output only. The time at which the trial expires.
+	// +kcc:proto:field=google.storage.control.v2.IntelligenceConfig.TrialConfig.expire_time
+	ExpireTime *string `json:"expireTime,omitempty"`
+}

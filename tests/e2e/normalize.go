@@ -32,11 +32,17 @@ import (
 	"k8s.io/apimachinery/pkg/runtime/schema"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockgcpregistry"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockiam"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockkms"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockprivateca"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mocksql"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/test"
 	testgcp "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/test/gcp"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/util/sets"
 )
+
+var sqlPscServiceAttachmentRegex = regexp.MustCompile(`^projects/[^/]+/regions/([^/]+)/serviceAttachments/[^/]+$`)
 
 func normalizeKRMObject(t *testing.T, u *unstructured.Unstructured, project testgcp.GCPProject, folderID string, uniqueID string) {
 	visitor := buildKRMNormalizer(t, u, project, folderID, uniqueID)
@@ -181,6 +187,22 @@ func buildKRMNormalizer(t *testing.T, u *unstructured.Unstructured, project test
 	visitor.replacePaths[".status.continuousBackupInfo[].enabledTime"] = mockgcpregistry.PlaceholderTime
 	visitor.replacePaths[".status.ipAddress"] = "10.1.2.3"
 	visitor.replacePaths[".status.outboundPublicIpAddresses"] = []string{"6.6.6.6", "8.8.8.8"}
+	visitor.replacePaths[".status.observedState.pscInstanceConfig.pscAutoConnections[].ipAddress"] = "10.0.0.2"
+	alloydbPSCDNSRegex := regexp.MustCompile(`[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.([a-z0-9\-]+)\.alloydb-psc\.goog\.`)
+	alloydbPSCAutoDNSRegex := regexp.MustCompile(`[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.([a-z0-9\-]+)\.alloydb\.goog\.`)
+	alloydbServiceAttachmentRegex := regexp.MustCompile(`projects/[^/]+/regions/([^/]+)/serviceAttachments/[^/]+`)
+	visitor.stringTransforms = append(visitor.stringTransforms, func(path string, s string) string {
+		if path == ".status.observedState.pscInstanceConfig.pscDNSName" {
+			s = alloydbPSCDNSRegex.ReplaceAllString(s, "00000000-0000-0000-0000-000000000001.00000000-0000-0000-0000-000000000001.$1.alloydb-psc.goog.")
+		}
+		if path == ".status.observedState.pscInstanceInfo.pscAutoDNSNames[]" {
+			s = alloydbPSCAutoDNSRegex.ReplaceAllString(s, "00000000-0000-0000-0000-000000000001.00000000-0000-0000-0000-000000000001.$1.alloydb.goog.")
+		}
+		if path == ".status.observedState.pscInstanceConfig.serviceAttachmentLink" {
+			s = alloydbServiceAttachmentRegex.ReplaceAllString(s, "projects/tenant-project/regions/$1/serviceAttachments/alloydb-psc-sa")
+		}
+		return s
+	})
 
 	// Specific to CloudKMS
 	visitor.replacePaths[".primary.createTime"] = mockgcpregistry.PlaceholderTimestamp
@@ -246,6 +268,44 @@ func buildKRMNormalizer(t *testing.T, u *unstructured.Unstructured, project test
 	visitor.replacePaths[".status.serverCaCert.expirationTime"] = mockgcpregistry.PlaceholderTime
 	visitor.replacePaths[".status.serverCaCert.sha1Fingerprint"] = "12345678"
 	visitor.replacePaths[".status.serviceAccountEmailAddress"] = "p${projectNumber}-abcdef@gcp-sa-cloud-sql.iam.gserviceaccount.com"
+	if u.GroupVersionKind().Group == "sql.cnrm.cloud.google.com" && u.GroupVersionKind().Kind == "SQLSSLCert" {
+		visitor.replacePaths[".status.certSerialNumber"] = "0"
+		visitor.replacePaths[".status.sha1Fingerprint"] = mocksql.DummySha1Fingerprint
+		visitor.replacePaths[".spec.resourceID"] = mocksql.DummySha1Fingerprint
+		visitor.replacePaths[".status.privateKey"] = mocksql.DummyPrivateKey
+		visitor.replacePaths[".status.serverCaCert"] = mocksql.DummyServerCaCert
+		visitor.replacePaths[".status.expirationTime"] = mockgcpregistry.PlaceholderTime
+	}
+	if u.GroupVersionKind().Group == "sql.cnrm.cloud.google.com" && u.GroupVersionKind().Kind == "SQLInstance" {
+		visitor.stringTransforms = append(visitor.stringTransforms, func(path string, s string) string {
+			if path == ".status.pscServiceAttachmentLink" {
+				return sqlPscServiceAttachmentRegex.ReplaceAllString(s, "projects/tenanta-tp/regions/$1/serviceAttachments/a-abcdef-psc-service-attachment-0123456789abcdef")
+			}
+			return s
+		})
+	}
+
+	// Specific to IAM
+	if u.GroupVersionKind().Group == "iam.cnrm.cloud.google.com" && u.GroupVersionKind().Kind == "IAMServiceAccountKey" {
+		visitor.replacePaths[".status.privateKey"] = mockiam.DummyPrivateKey
+		visitor.replacePaths[".status.publicKey"] = mockiam.DummyPublicKeyData
+	}
+
+	// Specific to KMS
+	if u.GroupVersionKind().Group == "kms.cnrm.cloud.google.com" && u.GroupVersionKind().Kind == "KMSSecretCiphertext" {
+		visitor.replacePaths[".status.ciphertext"] = mockkms.DummyCiphertext
+		visitor.replacePaths[".spec.resourceID"] = mockkms.DummyCiphertext
+	}
+
+	// Specific to PrivateCA
+	if u.GroupVersionKind().Group == "privateca.cnrm.cloud.google.com" && u.GroupVersionKind().Kind == "PrivateCACertificateAuthority" {
+		visitor.replacePaths[".status.caCertificateDescriptions[].authorityKeyId.keyId"] = mockprivateca.DummyKeyID
+		visitor.replacePaths[".status.caCertificateDescriptions[].subjectKeyId.keyId"] = mockprivateca.DummyKeyID
+		visitor.replacePaths[".status.caCertificateDescriptions[].certFingerprint.sha256Hash"] = mockprivateca.DummySHA256
+		visitor.replacePaths[".status.caCertificateDescriptions[].tbsCertificateDigest"] = mockprivateca.DummySHA256
+		visitor.replacePaths[".status.caCertificateDescriptions[].subjectDescription.hexSerialNumber"] = mockprivateca.DummyHexSerialNumber
+		visitor.replacePaths[".status.pemCaCertificates[]"] = mockprivateca.DummyPEMCACertificates
+	}
 
 	// Specific to VertexAI
 	visitor.replacePaths[".status.observedState.versionCreateTime"] = mockgcpregistry.PlaceholderTime
@@ -438,6 +498,13 @@ func buildKRMNormalizer(t *testing.T, u *unstructured.Unstructured, project test
 	visitor.replacePaths[".status.observedState.lastUpdateTime"] = "2025-04-14T20:19:35.325343Z"
 	visitor.replacePaths[".lastUpdateTime"] = "2025-04-14T20:19:35.325343Z"
 
+	// Specific to BigQueryMigrationMigrationWorkflow
+	if u.GetKind() == "BigQueryMigrationMigrationWorkflow" {
+		visitor.replacePaths[".status.observedState.createTime"] = mockgcpregistry.PlaceholderTime
+		visitor.replacePaths[".status.observedState.lastUpdateTime"] = mockgcpregistry.PlaceholderTime
+		visitor.replacePaths[".status.observedState.state"] = "RUNNING"
+	}
+
 	// Specific to NetappReplication
 	if u.GetKind() == "NetappReplication" {
 		visitor.objectTransforms = append(visitor.objectTransforms, func(path string, m map[string]any) {
@@ -523,6 +590,17 @@ func buildKRMNormalizer(t *testing.T, u *unstructured.Unstructured, project test
 		// rolloutOperation contains dynamic rollout timestamps and timing-dependent async zone rollout states in real GCP.
 		visitor.removePaths.Insert(".status.observedState.rolloutOperation")
 	}
+	if u.GetKind() == "DataprocBatch" {
+		visitor.stringTransforms = append(visitor.stringTransforms, func(path string, s string) string {
+			if path == ".status.observedState.operation" {
+				tokens := strings.Split(s, "/operations/")
+				if len(tokens) == 2 {
+					return tokens[0] + "/operations/00000000-0000-0000-0000-000000000001"
+				}
+			}
+			return s
+		})
+	}
 	if u.GetKind() == "CloudBuildBuild" {
 		visitor.replacePaths[".status.observedState.startTime"] = mockgcpregistry.PlaceholderTimestamp
 		visitor.replacePaths[".status.observedState.finishTime"] = mockgcpregistry.PlaceholderTimestamp
@@ -579,6 +657,30 @@ func buildKRMNormalizer(t *testing.T, u *unstructured.Unstructured, project test
 	visitor.replacePaths[".pubsubTopic"] = "projects/${projectId}/topics/eventarc-channel-us-central1-eventarcchannel-minimal-${uniqueId}-123"
 	visitor.replacePaths[".response.pubsubTopic"] = "projects/${projectId}/topics/eventarc-channel-us-central1-eventarcchannel-minimal-${uniqueId}-123"
 	visitor.replacePaths[".status.observedState.pubsubTopic"] = "projects/${projectId}/topics/eventarc-channel-us-central1-eventarcchannel-minimal-${uniqueId}-123"
+
+	// Specific to IAPSettings
+	// Works around mockgcp/mockcompute/normalize.go globally replacing the backend service name
+	// with ${backendServiceID}. This relies on tests/e2e/unified_test.go calling buildKRMNormalizer
+	// before serviceReplacements.VisitUnstructured(u), allowing expectedName to be captured
+	// from spec before serviceReplacements clobbers it.
+	if u.GetKind() == "IAPSettings" {
+		serviceRefName, _, _ := unstructured.NestedString(u.Object, "spec", "computeServiceRef", "serviceRef", "name")
+		if serviceRefName != "" {
+			expectedName := serviceRefName
+			if uniqueID != "" {
+				expectedName = strings.ReplaceAll(serviceRefName, uniqueID, "${uniqueId}")
+			}
+			visitor.stringTransforms = append(visitor.stringTransforms, func(path string, s string) string {
+				if path == ".spec.computeServiceRef.serviceRef.name" {
+					return expectedName
+				}
+				if path == ".status.externalRef" && strings.Contains(s, "/services/${backendServiceID}") {
+					return strings.ReplaceAll(s, "/services/${backendServiceID}", "/services/"+expectedName)
+				}
+				return s
+			})
+		}
+	}
 
 	// Specific to WorflowsWorkflow
 	visitor.replacePaths[".status.observedState.revisionId"] = "revision-id-placeholder"
@@ -684,9 +786,11 @@ func buildKRMNormalizer(t *testing.T, u *unstructured.Unstructured, project test
 		return strings.ReplaceAll(s, fmt.Sprintf("%d", project.ProjectNumber), "${projectNumber}")
 	})
 
-	visitor.stringTransforms = append(visitor.stringTransforms, func(path string, s string) string {
-		return strings.ReplaceAll(s, uniqueID, "${uniqueId}")
-	})
+	if uniqueID != "" {
+		visitor.stringTransforms = append(visitor.stringTransforms, func(path string, s string) string {
+			return strings.ReplaceAll(s, uniqueID, "${uniqueId}")
+		})
+	}
 
 	// TODO: Only for some objects?
 	visitor.stringTransforms = append(visitor.stringTransforms, func(path string, s string) string {
@@ -2241,6 +2345,41 @@ func normalizeHTTPResponses(t *testing.T, normalizer mockgcpregistry.Normalizer,
 		}
 		if strings.Contains(requestURL, "ftp.googleapis.com") || strings.Contains(requestURL, "cloudfunctions.googleapis.com") {
 			removeKeysFromMap(obj, []string{"satisfiesPzi", "satisfiesPzs"})
+		}
+		if strings.Contains(requestURL, "alloydb.googleapis.com") && strings.Contains(requestURL, "/clusters/") && !strings.Contains(requestURL, "dataplexConfig") {
+			// In pre-2026 recordings, dataplexConfig was not yet supported by KCC and
+			// was omitted from the PATCH request body during cluster updates.
+			if obj["createTime"] == nil && obj["uid"] == nil {
+				delete(obj, "dataplexConfig")
+			}
+		}
+		if strings.Contains(requestURL, "bigquerymigration.googleapis.com") || strings.Contains(requestURL, "MigrationService") {
+			if _, ok := obj["createTime"]; ok {
+				obj["createTime"] = mockgcpregistry.PlaceholderTimestamp
+			}
+			if _, ok := obj["lastUpdateTime"]; ok {
+				obj["lastUpdateTime"] = mockgcpregistry.PlaceholderTimestamp
+			}
+			if _, ok := obj["tasks"]; ok {
+				if _, ok := obj["state"]; ok {
+					obj["state"] = "RUNNING"
+				}
+			}
+			if tasks, ok := obj["tasks"].(map[string]any); ok {
+				for _, taskAny := range tasks {
+					if taskMap, ok := taskAny.(map[string]any); ok {
+						if _, hasCreateTime := taskMap["createTime"]; hasCreateTime {
+							taskMap["createTime"] = mockgcpregistry.PlaceholderTimestamp
+						}
+						if _, hasLastUpdateTime := taskMap["lastUpdateTime"]; hasLastUpdateTime {
+							taskMap["lastUpdateTime"] = mockgcpregistry.PlaceholderTimestamp
+						}
+						if id, ok := taskMap["id"].(string); ok && id != "" {
+							taskMap["id"] = "00000000-0000-0000-0000-000000000001"
+						}
+					}
+				}
+			}
 		}
 		// Deprecated: try to move these into mockgcp normalizers
 		if err := visitor.visitMap(obj, ""); err != nil {

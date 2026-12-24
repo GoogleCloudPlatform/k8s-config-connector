@@ -1,0 +1,64 @@
+GET https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/${datasetID}?alt=json
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "access": [
+    {
+      "role": "OWNER",
+      "specialGroup": "projectOwners"
+    },
+    {
+      "role": "OWNER",
+      "userByEmail": "user@google.com"
+    },
+    {
+      "role": "READER",
+      "specialGroup": "projectReaders"
+    },
+    {
+      "role": "WRITER",
+      "specialGroup": "projectWriters"
+    },
+    {
+      "role": "WRITER",
+      "userByEmail": "user@google.com"
+    }
+  ],
+  "creationTime": "123456789",
+  "datasetReference": {
+    "datasetId": "scbqexportds${uniqueId}",
+    "projectId": "${projectId}"
+  },
+  "etag": "abcdef0123A=",
+  "friendlyName": "scbqexportds${uniqueId}",
+  "id": "000000000000000000000",
+  "kind": "bigquery#dataset",
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "lastModifiedTime": "123456789",
+  "location": "US",
+  "maxTimeTravelHours": "168",
+  "selfLink": "https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/scbqexportds${uniqueId}",
+  "type": "DEFAULT"
+}
+
+---
+
+GET https://securitycenter.googleapis.com/v2/organizations/${organizationID}/locations/global/bigQueryExports/scbqexportminimal${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "dataset": "projects/${projectId}/datasets/scbqexportds${uniqueId}",
+  "mostRecentEditor": "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com",
+  "name": "organizations/${organizationID}/locations/global/bigQueryExports/scbqexportminimal${uniqueId}",
+  "principal": "service-org-${organizationID}@gcp-sa-scc-notification.iam.gserviceaccount.com",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}

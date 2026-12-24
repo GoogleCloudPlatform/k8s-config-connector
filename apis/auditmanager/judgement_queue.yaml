@@ -1,0 +1,76 @@
+# Judgement queue for this service, written by controllerbuilder generate-types.
+#
+# Each entry is a call the generator could not make with confidence. Review it,
+# then set status: resolved and a resolution:
+#   accepted        the generated output is right as it is
+#   edited          you changed the type; the note says how
+#   deferred        right, but handled elsewhere; the note says where
+#   not-applicable  wrong for this resource; the note says why
+#
+# Do not delete entries. The file is also the record of what was decided, and
+# regenerating keeps the status of every entry it already has.
+#
+# While a possible-reference entry is open, TestMissingRefs does not fail on
+# that field. Once it is resolved, the field is checked like any other. A field
+# can have several of these entries, one per signal. Give them all the same
+# status, or tests/apichecks fails.
+#
+# Until a Kind's untriaged-bulk-generation entry is resolved, every run checks
+# the Kind again and adds new findings here. The Kind's <kind>_types.go is
+# never rewritten, so after a generator change a finding can name a field that
+# file does not have.
+
+entries:
+  - kind: AuditManagerAuditSchedule
+    group: auditmanager.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: resolved
+    resolution: edited
+    note: triaged all findings; modeled multi-parent references (projectRef, folderRef, organizationRef) alongside location with CEL validation, confirmed client-specified resourceID, removed unverified resource-docs link, accepted non-representable gcsURI, and verified map types and desired state
+  - kind: AuditManagerAuditSchedule
+    group: auditmanager.cnrm.cloud.google.com
+    reason: identity-multi-pattern
+    detail: proto message google.cloud.auditmanager.v1.AuditSchedule declares 3 resource name patterns (projects/{project}/locations/{location}/auditSchedules/{audit_schedule}, folders/{folder}/locations/{location}/auditSchedules/{audit_schedule}, organizations/{organization}/locations/{location}/auditSchedules/{audit_schedule}); generated identity uses "projects/{project}/locations/{location}/auditSchedules/{audit_schedule}" (pass --pattern AuditManagerAuditSchedule=<pattern> to override)
+    status: resolved
+    resolution: edited
+    note: modeled optional projectRef, folderRef, and organizationRef on Spec with CEL validation and generated multi-parent identity supporting project, folder, and organization scopes
+  - kind: AuditManagerAuditSchedule
+    group: auditmanager.cnrm.cloud.google.com
+    reason: verify-resource-docs-link
+    detail: 'none of these loaded as a page ending in /v1/projects.locations.auditSchedules: https://docs.cloud.google.com/assured-workloads/docs/audit-manager/reference/rest/v1/projects.locations.auditSchedules, https://docs.cloud.google.com/audit-manager/docs/reference/rest/v1/projects.locations.auditSchedules'
+    status: resolved
+    resolution: edited
+    note: removed unverified resource-docs link and guess marker as no public REST reference page exists
+  - kind: AuditManagerAuditSchedule
+    group: auditmanager.cnrm.cloud.google.com
+    field: .spec.gcsURI
+    reason: reference-not-representable
+    detail: 'gcs-path-decomposable-as-bucketref-plus-path: names another resource, but KCC cannot express it as a reference today, so it stays a string'
+    status: resolved
+    resolution: accepted
+    note: gcs path decomposable as bucketref plus path stays string
+  - kind: AuditManagerAuditSchedule
+    group: auditmanager.cnrm.cloud.google.com
+    field: .spec.location
+    reason: location-or-parent-ref
+    detail: parent.ProjectAndLocationRef in apis/common/parent, inlined, could replace projectRef and location; the CRD keeps the same keys
+    status: resolved
+    resolution: edited
+    note: modeled optional projectRef, folderRef, and organizationRef alongside location with CEL validation to support multi-parent hierarchy
+  - kind: AuditManagerAuditSchedule
+    group: auditmanager.cnrm.cloud.google.com
+    field: .spec.parameterOverrides
+    reason: message-map-derived
+    detail: derived as map[string]ParameterOverrides from proto google.cloud.auditmanager.v1.ParameterOverrides; verify Go type and mapping
+    status: resolved
+    resolution: accepted
+    note: verified map[string]ParameterOverrides Go type and mapping
+  - kind: AuditManagerAuditSchedule
+    group: auditmanager.cnrm.cloud.google.com
+    field: .spec.state
+    reason: possible-status-field-in-spec
+    detail: state was generated in the Spec because the proto does not mark it OUTPUT_ONLY; confirm whether it is user-configurable desired state, a duplicate of spec.resourceID, or belongs in status.observedState
+    status: resolved
+    resolution: accepted
+    note: confirmed state is user-configurable desired state (can be set to active or paused)

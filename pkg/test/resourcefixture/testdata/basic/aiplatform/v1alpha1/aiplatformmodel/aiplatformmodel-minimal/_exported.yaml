@@ -10,3 +10,5 @@ spec:
   projectRef:
     name: ${projectId}
   resourceID: model-min-${uniqueId}
+  versionAliases:
+  - default

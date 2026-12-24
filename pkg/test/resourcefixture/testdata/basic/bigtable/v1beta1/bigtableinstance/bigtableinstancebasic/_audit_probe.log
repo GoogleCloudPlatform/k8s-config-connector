@@ -1,0 +1,19 @@
+GET https://bigtableadmin.googleapis.com/v2/projects/${projectId}/instances/btinstance-${uniqueId}
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "displayName": "BigtableSample",
+  "edition": "ENTERPRISE_PLUS",
+  "knowledgeCatalogRegion": "us-central1",
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "name": "projects/${projectId}/instances/btinstance-${uniqueId}",
+  "state": "READY",
+  "type": "PRODUCTION"
+}

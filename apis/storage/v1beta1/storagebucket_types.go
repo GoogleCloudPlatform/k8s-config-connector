@@ -45,6 +45,11 @@ type StorageBucketSpec struct {
 	// +kcc:proto:field=google.storage.v1.Bucket.default_event_based_hold
 	DefaultEventBasedHold *bool `json:"defaultEventBasedHold,omitempty"`
 
+	/* Immutable. Enables each object in the bucket to have its own retention policy, which prevents deletion until stored for a specific length of time. Caution: Once enabled, it cannot be disabled. */
+	// +kcc:proto:field=google.storage.v1.InsertBucketRequest.enable_object_retention
+	// +optional
+	EnableObjectRetention *bool `json:"enableObjectRetention,omitempty"`
+
 	/* The bucket's encryption configuration. */
 	// +kcc:proto:field=google.storage.v1.Bucket.encryption
 	Encryption *StorageBucketEncryption `json:"encryption,omitempty"`

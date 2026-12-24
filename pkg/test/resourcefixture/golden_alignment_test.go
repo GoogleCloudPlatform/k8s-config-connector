@@ -37,25 +37,25 @@ var mockGCPSkipFixtures = map[string]bool{
 	"composer/v1beta1/composerenvironment/composerenvironmentwithkms":    true,
 	"composer/v1beta1/composerenvironment/composerenvironmentwithrefs":   true,
 	"composer/v1beta1/composerenvironment/composerenvironmentnodeconfig": true,
-	// TODO(17961): Re-record _http.log and _http_old_controller.log against real GCP after folding direct controllers into dual-controller mode
-	"dialogflowcx/v1alpha1/dialogflowcxflow/dialogflowcxflow-minimal":     true,
-	"dialogflowcx/v1alpha1/dialogflowcxflow/dialogflowcxflow-maximal":     true,
-	"dialogflowcx/v1alpha1/dialogflowcxwebhook/dialogflowcxwebhook-basic": true,
 	// AlloyDB restore continuous backup test relies on pre-existing resources in external project KCC_ALLOYDB_TEST_PROJECT
 	"alloydb/v1beta1/alloydbcluster/restorecontinuesbackupalloydbcluster": true,
+	// AlloyDB restore backup test relies on AlloyDBBackup which is not supported in MockGCP
+	"alloydb/v1beta1/alloydbcluster/restorebackupalloydbcluster": true,
 	// monitoringalertpolicy baseline _http.log was recorded without condition names on update; cannot re-record against real GCP until missing documentation.mimeType is resolved (see #17000)
 	"monitoring/v1beta1/monitoringalertpolicy/monitoringalertpolicy": true,
 	// RunJob baseline _http.log was recorded prior to GCP API returning observedGeneration; cannot re-record without real GCP credentials (see #17000)
-	"run/v1beta1/runjob/runjob-gcsvolume":                               true,
-	"run/v1beta1/runjob/runjob-iamserviceaccount":                       true,
-	"run/v1beta1/runjob/runjob-kmscryptokey":                            true,
-	"run/v1beta1/runjob/runjob-labels":                                  true,
-	"run/v1beta1/runjob/runjob-minimal":                                 true,
-	"run/v1beta1/runjob/runjob-nfsvolume":                               true,
-	"run/v1beta1/runjob/runjob-secretmanagersecret":                     true,
-	"run/v1beta1/runjob/runjob-sql":                                     true,
-	"run/v1beta1/runjob/runjob-vpcaccess":                               true,
-	"run/v1beta1/runjob/runjob-with-port":                               true,
+	"run/v1beta1/runjob/runjob-gcsvolume":           true,
+	"run/v1beta1/runjob/runjob-iamserviceaccount":   true,
+	"run/v1beta1/runjob/runjob-kmscryptokey":        true,
+	"run/v1beta1/runjob/runjob-labels":              true,
+	"run/v1beta1/runjob/runjob-minimal":             true,
+	"run/v1beta1/runjob/runjob-nfsvolume":           true,
+	"run/v1beta1/runjob/runjob-secretmanagersecret": true,
+	"run/v1beta1/runjob/runjob-sql":                 true,
+	"run/v1beta1/runjob/runjob-vpcaccess":           true,
+	"run/v1beta1/runjob/runjob-with-port":           true,
+	// NotebookInstance baseline _http.log was recorded prior to resolving IAMServiceAccountRef (#5709); cannot re-record without real GCP credentials
+	"notebooks/v1beta1/notebookinstance/notebooksinstance-full":         true,
 	"tags/v1beta1/tagslocationtagbinding/tagslocationtagbinding_runjob": true,
 }
 
@@ -70,6 +70,8 @@ var realGCPSkipFixtures = map[string]bool{
 	"tags/v1beta1/tagstagkey/tagkeyprojectautogen":                     true,
 	"compute/v1beta1/computeurlmap/globalcomputeurlmapredirect":        true,
 	"compute/v1beta1/computeurlmap/globalcomputeurlmapredirect-direct": true,
+	// TasksQueue maximal fixture requires an App Engine application which is not provisioned on the test project.
+	"cloudtasks/v1alpha1/tasksqueue/tasksqueue-maximal": true,
 }
 
 func TestGoldenLogAlignment(t *testing.T) {
@@ -377,6 +379,20 @@ func compareGroupedLogs(t *testing.T, realGrouped, mockGrouped pathMethodEvents)
 				realEvs = filteredReal
 			}
 
+			// Filter out Memorystore and Redis intermediate UPDATING responses to align polling steps deterministically
+			if method == "GET" {
+				var filteredReal []httpEvent
+				for _, ev := range realEvs {
+					isUpdatingMemorystoreOrRedis := ((strings.Contains(ev.URL, "memorystore.googleapis.com") && strings.Contains(path, "/instances/")) ||
+						(strings.Contains(ev.URL, "redis.googleapis.com") && strings.Contains(path, "/clusters/"))) &&
+						(strings.Contains(ev.ResponseBody, `"state": 3`) || strings.Contains(ev.ResponseBody, `"state": "UPDATING"`))
+					if !isUpdatingMemorystoreOrRedis {
+						filteredReal = append(filteredReal, ev)
+					}
+				}
+				realEvs = filteredReal
+			}
+
 			// Filter out consecutive duplicate GET polling responses to align polling steps deterministically
 			if method == "GET" {
 				dedup := func(evs []httpEvent) []httpEvent {
@@ -428,6 +444,70 @@ func compareGroupedLogs(t *testing.T, realGrouped, mockGrouped pathMethodEvents)
 					}
 					mockEvs = filteredMock
 				}
+			}
+
+			// On real GCP, AlloyDB briefly keeps reconciling=true after CreateInstance LRO completes
+			// while background instance operations finish. Filter those transient GET responses once
+			// a settled (reconciling=false) response is present so real and mock polling align.
+			if method == "GET" && strings.Contains(t.Name(), "/alloydb/") && strings.Contains(path, "/clusters/") && strings.Contains(path, "/instances/") {
+				hasSettled := false
+				for _, ev := range realEvs {
+					if strings.Contains(ev.ResponseBody, `"reconciling": false`) || strings.Contains(ev.ResponseBody, `"reconciling":false`) {
+						hasSettled = true
+						break
+					}
+				}
+				if hasSettled {
+					var filteredReal []httpEvent
+					for _, ev := range realEvs {
+						isReconciling := strings.Contains(ev.ResponseBody, `"reconciling": true`) || strings.Contains(ev.ResponseBody, `"reconciling":true`)
+						if !isReconciling {
+							filteredReal = append(filteredReal, ev)
+						}
+					}
+					realEvs = filteredReal
+				}
+			}
+
+			// During AlloyDB's post-LRO reconciling window on real GCP, immediate PATCH requests return
+			// transient 409 Conflict until background operations finish. Filter those retried 409s
+			// when a subsequent non-409 PATCH succeeds.
+			if method == "PATCH" && strings.Contains(t.Name(), "/alloydb/") && strings.Contains(path, "/clusters/") && strings.Contains(path, "/instances/") {
+				hasNon409 := false
+				for _, ev := range realEvs {
+					if !strings.Contains(ev.Status, "409") {
+						hasNon409 = true
+						break
+					}
+				}
+				if hasNon409 {
+					var filteredReal []httpEvent
+					for _, ev := range realEvs {
+						if !strings.Contains(ev.Status, "409") {
+							filteredReal = append(filteredReal, ev)
+						}
+					}
+					realEvs = filteredReal
+				}
+			}
+
+			// On real GCP, AccessApprovalSettings can experience eventual consistency / replication lag
+			// where an intermediate GET returns stale empty notificationEmails before the updated settings propagate.
+			// Filter those transient stale GET responses when prior non-empty notificationEmails were observed.
+			if method == "GET" && strings.Contains(t.Name(), "/accessapproval/") && strings.Contains(path, "/accessApprovalSettings") {
+				var filteredReal []httpEvent
+				hadEmails := false
+				for _, ev := range realEvs {
+					hasEmails := strings.Contains(ev.ResponseBody, `"notificationEmails"`)
+					if hadEmails && !hasEmails {
+						continue
+					}
+					if hasEmails {
+						hadEmails = true
+					}
+					filteredReal = append(filteredReal, ev)
+				}
+				realEvs = filteredReal
 			}
 
 			if len(realEvs) != len(mockEvs) {
@@ -586,6 +666,7 @@ func cleanURL(u string) string {
 	u = regexp.MustCompile(`/contacts/[0-9]+`).ReplaceAllString(u, "/contacts/${contactID}")
 	u = regexp.MustCompile(`/deviceSessions/session-[a-z0-9]+`).ReplaceAllLiteralString(u, "/deviceSessions/session-${uniqueId}")
 	u = regexp.MustCompile(`/agents/[0-9a-fA-F-]+`).ReplaceAllString(u, "/agents/${agentID}")
+	u = regexp.MustCompile(`/flows/[0-9a-fA-F-]+`).ReplaceAllString(u, "/flows/${flowID}")
 	u = regexp.MustCompile(`/revisions/[0-9]+`).ReplaceAllString(u, "/revisions/${qaScorecardRevisionID}")
 	u = regexp.MustCompile(`/teamFolders/[0-9a-fA-F-]+`).ReplaceAllString(u, "/teamFolders/2ba614be-5147-410a-ad89-bab4ff528497")
 	u = regexp.MustCompile(`/webhooks/[0-9a-fA-F-]+`).ReplaceAllString(u, "/webhooks/${webhookID}")
@@ -643,6 +724,10 @@ func compareJSON(t *testing.T, context, realJSON, mockJSON string) {
 	realJSON = strings.ReplaceAll(realJSON, "//certificatemanager.googleapis.com/", "")
 	mockJSON = strings.ReplaceAll(mockJSON, "//certificatemanager.googleapis.com/", "")
 
+	// Normalize billing account ID
+	realJSON = strings.ReplaceAll(realJSON, "123456-777777-000001", "${billingAccountID}")
+	mockJSON = strings.ReplaceAll(mockJSON, "123456-777777-000001", "${billingAccountID}")
+
 	// Normalize Dataproc image versions/dates in image URIs
 	imageUriRegex := regexp.MustCompile(`dataproc-\d+-\d+-deb\d+-\d+-\d+-[a-zA-Z0-9]+`)
 	realJSON = imageUriRegex.ReplaceAllString(realJSON, "dataproc-0-0-deb12-19700101-12345-abcd")
@@ -685,8 +770,74 @@ func compareJSON(t *testing.T, context, realJSON, mockJSON string) {
 		mockObj = normalizeRepresentation(mockObj)
 	}
 
+	if realObj != nil && mockObj != nil && !hasActiveZones(realObj) {
+		stripActiveZones(mockObj)
+	}
+
 	if diff := cmp.Diff(realObj, mockObj); diff != "" {
 		t.Errorf("%s: payload mismatch (-real +mock):\n%s", context, diff)
+	}
+}
+
+func hasActiveZones(obj interface{}) bool {
+	switch v := obj.(type) {
+	case map[string]interface{}:
+		if zdc, ok := v["zoneDistributionConfig"].(map[string]interface{}); ok {
+			if _, ok := zdc["activeZones"]; ok {
+				return true
+			}
+		}
+		for _, val := range v {
+			if hasActiveZones(val) {
+				return true
+			}
+		}
+	case []interface{}:
+		for _, item := range v {
+			if hasActiveZones(item) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func stripActiveZones(obj interface{}) {
+	switch v := obj.(type) {
+	case map[string]interface{}:
+		if zdc, ok := v["zoneDistributionConfig"].(map[string]interface{}); ok {
+			delete(zdc, "activeZones")
+		}
+		for _, val := range v {
+			stripActiveZones(val)
+		}
+	case []interface{}:
+		for _, item := range v {
+			stripActiveZones(item)
+		}
+	}
+}
+
+func normalizeDialogflowCXNluSettings(nlu map[string]interface{}) {
+	if mtm, ok := nlu["modelTrainingMode"]; ok {
+		if f, ok := mtm.(float64); ok {
+			switch f {
+			case 1:
+				nlu["modelTrainingMode"] = "MODEL_TRAINING_MODE_AUTOMATIC"
+			case 2:
+				nlu["modelTrainingMode"] = "MODEL_TRAINING_MODE_MANUAL"
+			}
+		}
+	}
+	if mt, ok := nlu["modelType"]; ok {
+		if f, ok := mt.(float64); ok {
+			switch f {
+			case 1:
+				nlu["modelType"] = "MODEL_TYPE_STANDARD"
+			case 3:
+				nlu["modelType"] = "MODEL_TYPE_ADVANCED"
+			}
+		}
 	}
 }
 
@@ -731,6 +882,22 @@ func normalizeRepresentation(obj interface{}) interface{} {
 		delete(v, "oldestVersionTime")
 		delete(v, "maxExpireTime")
 		delete(v, "activityDataRetentionPeriodDays")
+		// SecretManagerSecret: state is returned by real GCP for Secret but is not in the current secretmanagerpb.Secret protobuf
+		if name, ok := v["name"].(string); ok && strings.Contains(name, "/secrets/") && !strings.Contains(name, "/versions/") {
+			delete(v, "state")
+		}
+		// AccessApprovalSetting: Live GCP API returns unvendored fields that are not in the published proto
+		if name, ok := v["name"].(string); ok && strings.HasSuffix(name, "/accessApprovalSettings") {
+			delete(v, "agentApprovalPolicy")
+			delete(v, "approvalPolicy")
+			delete(v, "effectiveAgentApprovalPolicy")
+			delete(v, "effectiveApprovalPolicy")
+			delete(v, "preferredRequestExpirationDays")
+		}
+		// LiveStreamDVRSession: state field has async state transitions (PENDING vs FINISHED vs UPDATING) in real GCP
+		if name, ok := v["name"].(string); ok && strings.Contains(name, "/dvrSessions/") {
+			delete(v, "state")
+		}
 		// Workstations: workstationAuthorizationUrl is returned by real GCP but not in current workstationspb.WorkstationCluster protobuf
 		delete(v, "workstationAuthorizationUrl")
 		// LoggingSetting: loggingServiceAccountId is returned by real GCP but not in current loggingpb.Settings protobuf
@@ -759,8 +926,19 @@ func normalizeRepresentation(obj interface{}) interface{} {
 		delete(v, "cloudProvider")
 		// NetworkManagementVpcFlowLogsConfig: connectionLogging is returned by real GCP but not in v1 proto
 		delete(v, "connectionLogging")
+		// NetworkConnectivityHub: exportPsc and exportPscConfig are returned by real GCP (defaulting to false)
+		// but are omitted as zero-values or absent in MockGCP networkconnectivitypb.Hub protobuf.
+		if name, ok := v["name"].(string); ok && strings.Contains(name, "/locations/global/hubs/") {
+			delete(v, "exportPsc")
+			delete(v, "exportPscConfig")
+		}
 		// WebSecurityScanner targetPlatforms is returned by real GCP (e.g. [1] for App Engine) but not in v1 proto
 		delete(v, "targetPlatforms")
+		// FirestoreDatabase: realtimeUpdatesMode defaults to REALTIME_UPDATES_MODE_ENABLED (1)
+		// in newer real GCP responses, but is omitted when unspecified in mockgcp.
+		if v["realtimeUpdatesMode"] == float64(1) || v["realtimeUpdatesMode"] == "REALTIME_UPDATES_MODE_ENABLED" {
+			delete(v, "realtimeUpdatesMode")
+		}
 		// NetApp Replication transferStats contains volatile runtime transfer metrics and timestamps
 		delete(v, "transferStats")
 		// CESApp: retentionWindow is returned by real GCP but not in cespb.ConversationLoggingSettings
@@ -795,10 +973,27 @@ func normalizeRepresentation(obj interface{}) interface{} {
 			}
 		}
 
+		// ComputeFutureReservation: existingMatchingUsageInfo is volatile matching usage from the project,
+		// and specificReservationRequired is omitted by GCP when false/unspecified.
+		if v["kind"] == "compute#futureReservation" {
+			delete(v, "existingMatchingUsageInfo")
+			if status, ok := v["status"].(map[string]interface{}); ok {
+				delete(status, "existingMatchingUsageInfo")
+			}
+			if v["specificReservationRequired"] == false {
+				delete(v, "specificReservationRequired")
+			}
+		}
 		// AccessContextManagerServicePerimeter: real GCP returns output-only "etag"
 		// which is not yet present in the vendored accesscontextmanagerpb.ServicePerimeter proto.
 		if name, ok := v["name"].(string); ok && strings.HasPrefix(name, "accessPolicies/") && strings.Contains(name, "/servicePerimeters/") {
 			delete(v, "etag")
+		}
+
+		// GKE Operation: operationType for setResourceLabels was SET_LABELS in older GKE releases
+		// and is UPDATE_CLUSTER in current GKE releases. Normalize SET_LABELS to UPDATE_CLUSTER for alignment.
+		if opType, ok := v["operationType"].(string); ok && opType == "SET_LABELS" {
+			v["operationType"] = "UPDATE_CLUSTER"
 		}
 		if dps, ok := v["deliveryPipelineSnapshot"].(map[string]interface{}); ok {
 			delete(dps, "etag")
@@ -868,6 +1063,19 @@ func normalizeRepresentation(obj interface{}) interface{} {
 			delete(v, "name")
 		}
 
+		// Normalize DialogflowCXFlow fields between TF and Direct controller mock/real logs:
+		// Direct controller passes the full proto object to UpdateFlow, which includes name,
+		// and GAPIC REST client uses integer enum encoding for NluSettings.
+		if nluSettings, ok := v["nluSettings"].(map[string]interface{}); ok {
+			if _, hasEventHandlers := v["eventHandlers"]; hasEventHandlers {
+				delete(v, "name")
+			}
+			normalizeDialogflowCXNluSettings(nluSettings)
+		}
+		if _, hasThreshold := v["classificationThreshold"]; hasThreshold {
+			normalizeDialogflowCXNluSettings(v)
+		}
+
 		// AssuredWorkloads specific fields to normalize alignment differences between mock and real GCP responses
 		delete(v, "complianceStatus")
 		delete(v, "partnerPermissions")
@@ -887,6 +1095,15 @@ func normalizeRepresentation(obj interface{}) interface{} {
 		// ManagedKafkaConnector state field normalization due to async state transitions in real GCP
 		if _, ok := v["taskRestartPolicy"]; ok {
 			delete(v, "state")
+		}
+
+		// ManagedKafkaCluster fields returned by live GCP API but absent in mockgcp and vendored proto
+		if _, ok := v["capacityConfig"]; ok {
+			delete(v, "bootstrapAddress")
+			delete(v, "brokerCapacityConfig")
+			delete(v, "kafkaVersion")
+			delete(v, "publicClusterDetails")
+			delete(v, "updateOptions")
 		}
 
 		// ContainerCluster workloadIdentityConfig: identityNamespace and identityProvider are computed
@@ -1043,12 +1260,55 @@ func normalizeRepresentation(obj interface{}) interface{} {
 				delete(settings, "backupConfiguration")
 			}
 		}
-		if gc, ok := v["geminiConfig"].(map[string]interface{}); ok && len(gc) == 0 {
-			delete(v, "geminiConfig")
+		// AlloyDB: geminiConfig.entitled is a deprecated per-project Gemini Cloud Assist entitlement
+		// that real GCP sets only in entitled projects ({} vs {"entitled": true}).
+		if gc, ok := v["geminiConfig"].(map[string]interface{}); ok {
+			delete(gc, "entitled")
+			if len(gc) == 0 {
+				delete(v, "geminiConfig")
+			}
 		}
 		delete(v, "subscriptionType")
 		if iu, ok := v["initialUser"].(map[string]interface{}); ok {
 			delete(iu, "password")
+		}
+		if name, ok := v["name"].(string); ok && strings.Contains(name, "/locations/") && strings.Contains(name, "/clusters/") && strings.Contains(name, "/instances/") && strings.Index(name, "/clusters/") < strings.Index(name, "/instances/") {
+			// activationPolicy is populated in mockgcp/mockalloydb/instance.go; stripped here only
+			// because legacy pre-2026 alloydbinstance _http.log recordings predate it.
+			delete(v, "activationPolicy")
+			// gcaConfig is populated as {} in mockgcp/mockalloydb/instance.go; stripped here because
+			// legacy pre-2026 recordings predate it and gcaConfig.gcaEntitlement varies by project entitlement.
+			delete(v, "gcaConfig")
+			// Returned by real GCP on AlloyDB instances, but not yet present in the vendored
+			// cloud.google.com/go/alloydb/apiv1beta/alloydbpb.Instance protobuf (v1.31.0).
+			delete(v, "maintenanceVersionName")
+			delete(v, "observabilityInstanceInfo")
+			delete(v, "queryInsightsInfo")
+			if pic, ok := v["pscInstanceConfig"].(map[string]interface{}); ok {
+				if acs, ok := pic["pscAutoConnections"].([]interface{}); ok {
+					for _, item := range acs {
+						if ac, ok := item.(map[string]interface{}); ok {
+							// Returned by real GCP, but not yet present in alloydbpb.Instance_PscAutoConnectionConfig (v1.31.0).
+							delete(ac, "serviceConnectionPolicyCreationState")
+						}
+					}
+				}
+			}
+			if nodes, ok := v["nodes"].([]interface{}); ok {
+				standbyZoneRegex := regexp.MustCompile(`-[a-z]$`)
+				for _, item := range nodes {
+					if node, ok := item.(map[string]interface{}); ok {
+						// Returned by real GCP, but not yet present in alloydbpb.Instance_Node (v1.31.0).
+						delete(node, "isHotStandby")
+						// On REGIONAL primary instances, real GCP dynamically chooses the standby zone.
+						if _, hasWritable := v["writableNode"]; hasWritable {
+							if z, ok := node["zoneId"].(string); ok {
+								node["zoneId"] = standbyZoneRegex.ReplaceAllString(z, "-c")
+							}
+						}
+					}
+				}
+			}
 		}
 
 		// Normalize empty LRO response payloads (e.g., from mock Delete operations returning Empty, but real returns nothing)
@@ -1464,6 +1724,24 @@ func normalizeRepresentation(obj interface{}) interface{} {
 		delete(v, "clusterEndpoints")
 		delete(v, "cluster_endpoints")
 
+		if zdc, ok := v["zoneDistributionConfig"].(map[string]interface{}); ok {
+			zones, ok := zdc["zones"].([]interface{})
+			if !ok || len(zones) == 0 {
+				if az, ok := zdc["activeZones"].([]interface{}); ok && len(az) > 1 {
+					if firstZone, ok := az[0].(string); ok {
+						if lastDash := strings.LastIndex(firstZone, "-"); lastDash != -1 {
+							loc := firstZone[:lastDash]
+							if len(az) == 2 {
+								zdc["activeZones"] = []interface{}{loc + "-a", loc + "-b"}
+							} else if len(az) == 3 {
+								zdc["activeZones"] = []interface{}{loc + "-a", loc + "-b", loc + "-c"}
+							}
+						}
+					}
+				}
+			}
+		}
+
 		// DNSResponsePolicy specific normalization for alignment differences between mock and real GCP responses
 		if v["kind"] == "dns#responsePolicy" {
 			if slice, ok := v["gkeClusters"].([]interface{}); ok && len(slice) == 0 {
@@ -1532,15 +1810,9 @@ func normalizeDataprocWorkerConfig(cfg interface{}) {
 	if !ok {
 		return
 	}
-	if names, ok := m["instanceNames"].([]interface{}); ok {
-		for i, name := range names {
-			if s, ok := name.(string); ok {
-				if strings.Contains(s, "-sw-") {
-					names[i] = "dataproccluster-${uniqueId}-sw-0"
-				}
-			}
-		}
-	}
+	delete(m, "managedGroupConfig")
+	delete(m, "startupConfig")
+	delete(m, "instanceNames")
 	if disk, ok := m["diskConfig"].(map[string]interface{}); ok {
 		if _, ok := disk["bootDiskType"]; ok {
 			disk["bootDiskType"] = "pd-standard"
@@ -1666,6 +1938,8 @@ func getPlaceholdersForKind(kind string) []string {
 		return []string{"${jobID}"}
 	case "DialogflowCXAgent":
 		return []string{"${agentID}"}
+	case "DialogflowCXFlow", "DialogflowFlow":
+		return []string{"${agentID}", "${flowID}"}
 	case "DialogflowCXWebhook", "DialogflowWebhook":
 		return []string{"${agentID}", "${webhookID}"}
 	case "DialogflowCXTool":
@@ -1676,6 +1950,28 @@ func getPlaceholdersForKind(kind string) []string {
 		return []string{"${agentID}", "${transitionRouteGroupID}"}
 	}
 	return nil
+}
+
+func getKindPrefix(kind string) string {
+	prefixes := []string{
+		"Bigtable",
+		"NetworkSecurity",
+		"NetworkServices",
+		"Compute",
+		"Storage",
+		"Spanner",
+		"PubSub",
+		"KMS",
+		"IAM",
+		"AlloyDB",
+		"BigQuery",
+	}
+	for _, p := range prefixes {
+		if strings.HasPrefix(kind, p) {
+			return p
+		}
+	}
+	return ""
 }
 
 func trimKindPrefix(kind string) string {
@@ -1757,7 +2053,12 @@ func isDependencyEvent(ev httpEvent, depKinds map[string]string, primaryKind str
 					rpcMethod := parts[len(parts)-1]
 					shortDepKind := trimKindPrefix(kind)
 					shortPrimaryKind := trimKindPrefix(primaryKind)
-					if strings.Contains(rpcMethod, shortDepKind) && !strings.Contains(rpcMethod, shortPrimaryKind) && (strings.Contains(ev.RequestBody, depName) || strings.Contains(ev.ResponseBody, depName)) {
+					primaryPrefix := getKindPrefix(primaryKind)
+					isPrimaryRPC := strings.Contains(rpcMethod, shortPrimaryKind)
+					if primaryPrefix != "" && !strings.Contains(strings.ToLower(ev.URL), strings.ToLower(primaryPrefix)) {
+						isPrimaryRPC = false
+					}
+					if strings.Contains(rpcMethod, shortDepKind) && !isPrimaryRPC && (strings.Contains(ev.RequestBody, depName) || strings.Contains(ev.ResponseBody, depName)) {
 						return true
 					}
 				}

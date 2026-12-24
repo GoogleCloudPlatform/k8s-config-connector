@@ -830,3 +830,109 @@ func TestElectsAcrossClusters(t *testing.T) {
 		}
 	}
 }
+
+func TestManagerForNamespace(t *testing.T) {
+	var clusterMgr, ns1Mgr, ns2Mgr appsv1.StatefulSet
+	clusterMgr.Name = "cnrm-controller-manager"
+	ns1Mgr.Name = "cnrm-controller-manager-3mp65unvhtig2hq"
+	ns1Mgr.Labels = map[string]string{scopedNamespaceLabel: "ha-ns-01"}
+	ns2Mgr.Name = "cnrm-controller-manager-3sygt6ydqx2oeni"
+	ns2Mgr.Labels = map[string]string{scopedNamespaceLabel: "ha-ns-02"}
+
+	managers := []appsv1.StatefulSet{clusterMgr, ns1Mgr, ns2Mgr}
+
+	got, ok := managerForNamespace(managers, "ha-ns-02")
+	if !ok || got.Name != "cnrm-controller-manager-3sygt6ydqx2oeni" {
+		t.Errorf("managerForNamespace(ha-ns-02) = (%v, %t), want cnrm-controller-manager-3sygt6ydqx2oeni", got, ok)
+	}
+	got, ok = managerForNamespace(managers, "")
+	if !ok || got.Name != "cnrm-controller-manager" {
+		t.Errorf("managerForNamespace(\"\") = (%v, %t), want cnrm-controller-manager", got, ok)
+	}
+	if _, ok := managerForNamespace(managers, "ha-ns-missing"); ok {
+		t.Errorf("managerForNamespace(ha-ns-missing) = true, want false")
+	}
+}
+
+func TestLastTopicNameAndAuditMatching(t *testing.T) {
+	clusterEnv := &Env{cfg: &config{runID: "abcd"}}
+	if got := clusterEnv.lastTopicName(); got != "kcc-ha-abcd-topic" {
+		t.Errorf("cluster lastTopicName() = %q, want kcc-ha-abcd-topic", got)
+	}
+	nsEnv := &Env{cfg: &config{runID: "abcd", namespaces: []string{"ha-ns-01", "ha-ns-10"}}}
+	if got := nsEnv.lastTopicName(); got != "kcc-ha-abcd-ha-ns-10-topic" {
+		t.Errorf("namespaced lastTopicName() = %q, want kcc-ha-abcd-ha-ns-10-topic", got)
+	}
+
+	at := minute(30)
+	w := Write{
+		at:        at,
+		principal: "kcc-ha-abcd-a@proj.iam.gserviceaccount.com",
+		method:    "google.pubsub.v1.Publisher.UpdateTopic",
+		resource:  "projects/proj/topics/kcc-ha-abcd-ha-ns-10-topic",
+	}
+	if !matchesAuditedWrite(w, w.principal, nsEnv.lastTopicName(), at) {
+		t.Errorf("matchesAuditedWrite should match namespaced topic")
+	}
+	if matchesAuditedWrite(w, w.principal, clusterEnv.lastTopicName(), at) {
+		t.Errorf("matchesAuditedWrite should not match cluster topic name against namespaced topic")
+	}
+}
+
+func TestCreatedAgainWithExpectedCreate(t *testing.T) {
+	_, b, timeline := handovers()
+	day2Window := expectedCreate{
+		method: "google.monitoring.v3.GroupService.CreateGroup",
+		from:   minute(15),
+		until:  minute(16),
+	}
+
+	// Single intentional day-2 CreateGroup inside window is exempted.
+	oneDay2 := []Write{
+		{at: minute(15).Add(30 * time.Second), principal: b.GSA, method: "google.monitoring.v3.GroupService.CreateGroup", resource: "projects/p"},
+	}
+	if again := createdAgain(timeline, oneDay2, day2Window); len(again) != 0 {
+		t.Errorf("single expected day-2 create was flagged: %v", again)
+	}
+
+	// A duplicate second CreateGroup in the same window is still flagged.
+	dupDay2 := []Write{
+		{at: minute(15).Add(30 * time.Second), principal: b.GSA, method: "google.monitoring.v3.GroupService.CreateGroup", resource: "projects/p"},
+		{at: minute(15).Add(45 * time.Second), principal: b.GSA, method: "google.monitoring.v3.GroupService.CreateGroup", resource: "projects/p"},
+	}
+	if again := createdAgain(timeline, dupDay2, day2Window); len(again) != 1 {
+		t.Errorf("duplicate CreateGroup in window: got %d flagged, want 1 (%v)", len(again), again)
+	}
+
+	// An unexpected method in the same window is still flagged.
+	otherMethod := []Write{
+		{at: minute(15).Add(30 * time.Second), principal: b.GSA, method: "storage.buckets.create", resource: "projects/_/buckets/b"},
+	}
+	if again := createdAgain(timeline, otherMethod, day2Window); len(again) != 1 {
+		t.Errorf("unexpected method in window: got %d flagged, want 1 (%v)", len(again), again)
+	}
+}
+
+func TestClustersStandbyFirst(t *testing.T) {
+	a := &Cluster{Key: "a"}
+	b := &Cluster{Key: "b"}
+	e := &Env{clusters: [2]*Cluster{a, b}}
+
+	// Before any leader is recorded, preserve default order [a, b].
+	if got := e.ClustersStandbyFirst(); !reflect.DeepEqual(got, []*Cluster{a, b}) {
+		t.Errorf("without leader: got %v, want [a, b]", got)
+	}
+
+	// When a leads, standby b must come first.
+	e.Leads(a, minute(0))
+	if got := e.ClustersStandbyFirst(); !reflect.DeepEqual(got, []*Cluster{b, a}) {
+		t.Errorf("when a leads: got %v, want [b, a]", got)
+	}
+
+	// After failover to b, standby a must come first.
+	e.HandedOver(minute(10))
+	e.Leads(b, minute(10))
+	if got := e.ClustersStandbyFirst(); !reflect.DeepEqual(got, []*Cluster{a, b}) {
+		t.Errorf("when b leads: got %v, want [a, b]", got)
+	}
+}

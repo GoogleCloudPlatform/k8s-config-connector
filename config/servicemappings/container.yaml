@@ -29,8 +29,6 @@ spec:
       resourceAvailableInAssetInventory: true
       ignoredFields:
         - node_pool
-        # TODO(b/258864199): Remove disk_type field from ignoredFields.
-        - cluster_autoscaling.auto_provisioning_defaults.disk_type
       metadataMapping:
         name: name
         labels: resource_labels
@@ -173,6 +171,9 @@ spec:
         name: name
       resourceID:
         targetField: name
+      ignoredOutputOnlySpecFields:
+        - maintenance_policy.exclusion_until_end_of_support.start_time
+        - maintenance_policy.exclusion_until_end_of_support.end_time
       observedFields:
         - version
         - node_config.taint

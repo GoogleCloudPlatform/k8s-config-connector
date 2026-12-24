@@ -2,31 +2,31 @@
 
 - **Primary Resource:** `DialogflowCXTransitionRouteGroup` (`dialogflowcx.cnrm.cloud.google.com/v1alpha1`)
 - **Resource Name:** `dialogflowcxtransitionroutegroup-${uniqueId}`
-- **Source Log:** `_http.log` (9 total HTTP entries, 4 dependency entries)
+- **Source Log:** `_http.log` (8 total HTTP entries, 3 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:5f88d141d3d0ae54`
+- **Integrity Hash:** `sha256:dc2fd6080fe21003`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
 | Field | Change (`create` -> `update`) | Sent in Update? | Final GCP State |
 | :--- | :--- | :--- | :--- |
-| `spec.displayName` | **from:** `"trg-min-${uniqueId}"`<br>**to:** `"trg-minupd-${uniqueId}"` | Yes (#5 `PATCH`) | Yes |
+| `spec.displayName` | **from:** `"trg-min-${uniqueId}"`<br>**to:** `"trg-minupd-${uniqueId}"` | Yes (#4 `PATCH`) | Yes |
 
 ## Dependency Traffic Summary
 
 | Dependency Kind | Total RPCs | Phases |
 | :--- | :--- | :--- |
-| `DialogflowCXAgent` | 4 | `CREATE`, `DELETE` |
+| `DialogflowCXAgent` | 3 | `CREATE`, `DELETE` |
 
 ## 2. Primary Resource RPC Summary
 
 | # | Phase | Method / Status | Endpoint | Details / LRO / Mask |
 | :--- | :--- | :--- | :--- | :--- |
-| 3 | `CREATE` | `POST` `200` | `.../locations/global/agents/70a07710-70d3-43a6-891f-dbf3ca5a23ed/`<br>`transitionRouteGroups` | Created resource |
-| 4 | `UPDATE` | `GET` `200` | `.../locations/global/agents/70a07710-70d3-43a6-891f-dbf3ca5a23ed/transitionRouteGroups/`<br>`6a687224-3d9a-458f-8dea-6edb983c876a` | Pre-update read |
-| 5 | `UPDATE` | `PATCH` `200` | `.../locations/global/agents/70a07710-70d3-43a6-891f-dbf3ca5a23ed/transitionRouteGroups/`<br>`6a687224-3d9a-458f-8dea-6edb983c876a` | updateMask: displayName |
-| 6 | `DELETE` | `GET` `200` | `.../locations/global/agents/70a07710-70d3-43a6-891f-dbf3ca5a23ed/transitionRouteGroups/`<br>`6a687224-3d9a-458f-8dea-6edb983c876a` | Pre-delete read |
-| 7 | `DELETE` | `DELETE` `200` | `.../locations/global/agents/70a07710-70d3-43a6-891f-dbf3ca5a23ed/transitionRouteGroups/`<br>`6a687224-3d9a-458f-8dea-6edb983c876a` | Deleted resource |
+| 2 | `CREATE` | `POST` `200` | `.../locations/global/agents/a6b2e137-05b8-458a-b89b-6dabef21da5c/`<br>`transitionRouteGroups` | Created resource |
+| 3 | `UPDATE` | `GET` `200` | `.../locations/global/agents/a6b2e137-05b8-458a-b89b-6dabef21da5c/transitionRouteGroups/`<br>`fa2f91ab-3d71-48db-a526-88857a9bfabd` | Pre-update read |
+| 4 | `UPDATE` | `PATCH` `200` | `.../locations/global/agents/a6b2e137-05b8-458a-b89b-6dabef21da5c/transitionRouteGroups/`<br>`fa2f91ab-3d71-48db-a526-88857a9bfabd` | updateMask: displayName |
+| 5 | `DELETE` | `GET` `200` | `.../locations/global/agents/a6b2e137-05b8-458a-b89b-6dabef21da5c/transitionRouteGroups/`<br>`fa2f91ab-3d71-48db-a526-88857a9bfabd` | Pre-delete read |
+| 6 | `DELETE` | `DELETE` `200` | `.../locations/global/agents/a6b2e137-05b8-458a-b89b-6dabef21da5c/transitionRouteGroups/`<br>`fa2f91ab-3d71-48db-a526-88857a9bfabd` | Deleted resource |
 
 ## 3. Automated Validation Checks
 

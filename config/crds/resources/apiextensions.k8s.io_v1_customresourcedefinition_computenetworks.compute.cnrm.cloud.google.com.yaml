@@ -72,6 +72,12 @@ spec:
                   When set to 'false', the network is created in "custom subnet mode" so
                   the user can explicitly connect subnetwork resources.
                 type: boolean
+              bgpBestPathSelectionMode:
+                description: 'The BGP best path selection algorithm to be employed
+                  within this network for dynamic routes learned by Cloud Routers.
+                  Can be ''LEGACY'' (default) or ''STANDARD''. Possible values: ["LEGACY",
+                  "STANDARD"].'
+                type: string
               deleteDefaultRoutesOnCreate:
                 description: If set to 'true', default routes ('0.0.0.0/0') will be
                   deleted immediately after network creation. Defaults to 'false'.

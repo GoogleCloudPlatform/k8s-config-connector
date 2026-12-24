@@ -16,6 +16,9 @@ When you have a new learning, follow this hierarchy to choose the destination:
 **Scenario**: You found a better way to do something that applies to *all* KCC resources (e.g., "A more efficient way to resolve Project IDs").
 **Destination**: Update the relevant Skill's `SKILL.md` file directly.
 
+> [!CAUTION]
+> **Never automatically merge documentation changes (including `SKILL.md` updates).** Only journals (`.gemini/journals/<service_name>.md`) are excluded from this restriction.
+
 ### Tier 2: Domain and Service Tribal Knowledge
 **Scenario**: You found a trick for a specific implementation area, or a quirk unique to a specific GCP service.
 **Destination**: **ALWAYS** create or append to `.gemini/journals/<service_name>.md`. 

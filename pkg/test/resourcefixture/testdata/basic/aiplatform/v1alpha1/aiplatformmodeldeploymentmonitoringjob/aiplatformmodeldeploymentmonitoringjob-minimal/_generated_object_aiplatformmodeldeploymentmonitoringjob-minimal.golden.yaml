@@ -6,25 +6,25 @@ metadata:
   finalizers:
   - cnrm.cloud.google.com/finalizer
   - cnrm.cloud.google.com/deletion-defender
-  generation: 2
+  generation: 1
   labels:
     cnrm-test: "true"
   name: aiplatformmodeldeploymentmonitoringjob-minimal-${uniqueId}
   namespace: ${uniqueId}
 spec:
-  displayName: Minimal Model Deployment Monitoring Job Updated ${uniqueId}
+  displayName: Minimal Model Deployment Monitoring Job ${uniqueId}
   endpointRef:
-    name: vertexaiendpoint-${uniqueId}
+    external: projects/${projectId}/locations/us-central1/endpoints/1340591097037979648
   location: us-central1
   loggingSamplingStrategy:
     randomSampleConfig:
-      sampleRate: 0.8
+      sampleRate: 0.5
   modelDeploymentMonitoringObjectiveConfigs:
-  - deployedModelID: deployed-model-1
+  - deployedModelID: "4594571570185240576"
     objectiveConfig:
       predictionDriftDetectionConfig:
         defaultDriftThreshold:
-          value: 0.1
+          value: 0.05
   modelDeploymentMonitoringScheduleConfig:
     monitorInterval: 3600s
   projectRef:
@@ -37,15 +37,14 @@ status:
     status: "True"
     type: Ready
   externalRef: projects/${projectNumber}/locations/us-central1/modelDeploymentMonitoringJobs/${modelDeploymentMonitoringJobID}
-  observedGeneration: 2
+  observedGeneration: 1
   observedState:
     bigqueryTables:
-    - bigqueryTablePath: bq://${projectId}.model_deployment_monitoring_vertexaiendpoint-${uniqueId}.serving_predict
+    - bigqueryTablePath: bq://${projectId}.model_deployment_monitoring_1340591097037979648.serving_predict
       logSource: SERVING
       logType: PREDICT
     createTime: "1970-01-01T00:00:00Z"
     name: projects/${projectNumber}/locations/us-central1/modelDeploymentMonitoringJobs/${modelDeploymentMonitoringJobID}
-    nextScheduleTime: "1970-01-01T00:00:00Z"
     scheduleState: OFFLINE
-    state: JOB_STATE_RUNNING
+    state: JOB_STATE_PENDING
     updateTime: "1970-01-01T00:00:00Z"

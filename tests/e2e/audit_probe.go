@@ -226,7 +226,31 @@ func grpcEventToRESTProbeURL(e *test.LogEntry) (string, bool) {
 		return "", false
 	}
 	serviceFullName, methodName, ok := strings.Cut(strings.TrimPrefix(e.Request.URL, "/"), "/")
-	if !ok || serviceFullName == "" || !strings.HasPrefix(methodName, "Get") {
+	if !ok || serviceFullName == "" {
+		return "", false
+	}
+	if serviceFullName == "google.bigtable.admin.v2.BigtableInstanceAdmin" {
+		if reqBody := e.Request.ParseBody(); reqBody != nil {
+			var instanceName string
+			if inst, ok := reqBody["instance"].(map[string]any); ok {
+				if n, ok := inst["name"].(string); ok && n != "" {
+					instanceName = n
+				}
+			}
+			if instanceName == "" {
+				if parent, ok := reqBody["parent"].(string); ok && strings.Contains(parent, "/instances/") {
+					instanceName = parent
+				}
+			}
+			if instanceName != "" {
+				u := "https://bigtableadmin.googleapis.com/v2/" + instanceName
+				if shouldProbeURL(u) {
+					return u, true
+				}
+			}
+		}
+	}
+	if !strings.HasPrefix(methodName, "Get") {
 		return "", false
 	}
 	if serviceFullName == "google.cloud.aiplatform.v1beta1.OnlineEvaluatorService" {

@@ -32,6 +32,8 @@ import (
 	"google.golang.org/protobuf/proto"
 
 	pb "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/generated/mockgcp/cloud/compute/v1"
+
+	"cloud.google.com/go/compute/apiv1/computepb"
 )
 
 func init() {
@@ -164,6 +166,7 @@ func (s *MockService) Register(grpcServer *grpc.Server) {
 	pb.RegisterInstanceSettingsServiceServer(grpcServer, &instanceSettingsV1{MockService: s})
 	pb.RegisterSnapshotSettingsServiceServer(grpcServer, &SnapshotSettingsV1{MockService: s})
 	pb.RegisterPreviewFeaturesServer(grpcServer, &PreviewFeaturesV1{MockService: s})
+	computepb.RegisterGlobalFrontendSettingsServiceServer(grpcServer, &GlobalFrontendSettingsV1{MockService: s})
 }
 
 func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (http.Handler, error) {
@@ -440,6 +443,9 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 	if err := RegisterGlobalVmExtensionPoliciesHandler(ctx, mux.ServeMux, &GlobalVmExtensionPoliciesV1{MockService: s}); err != nil {
 		return nil, err
 	}
+	if err := RegisterGlobalFrontendSettingsHandler(ctx, mux.ServeMux, &GlobalFrontendSettingsV1{MockService: s}); err != nil {
+		return nil, err
+	}
 	if err := RegisterInstantSnapshotGroupsHandler(ctx, mux.ServeMux, &InstantSnapshotGroupsV1{MockService: s}); err != nil {
 		return nil, err
 	}
@@ -619,11 +625,12 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 		isRouter := strings.Contains(r.URL.Path, "/routers")
 		isNetworkFirewallPolicy := strings.Contains(r.URL.Path, "/global/firewallPolicies") && !strings.Contains(r.URL.Path, "/locations/")
 		isSnapshotSettings := strings.Contains(r.URL.Path, "/global/snapshotSettings")
+		isSubnetwork := strings.Contains(r.URL.Path, "/subnetworks")
 		isGET := r.Method == http.MethodGet
 
 		var captured *responseCapture
 		var originalWriter http.ResponseWriter = w
-		if isLegacyHealthCheck || isRouter || (isNetworkFirewallPolicy && isGET) || (isSnapshotSettings && isGET) {
+		if isLegacyHealthCheck || isRouter || (isNetworkFirewallPolicy && isGET) || (isSnapshotSettings && isGET) || (isSubnetwork && isGET) {
 			captured = &responseCapture{ResponseWriter: w}
 			w = captured
 		}
@@ -672,6 +679,24 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 							data["accessLocation"] = map[string]any{}
 							if rewritten, err := json.Marshal(data); err == nil {
 								bodyBytes = rewritten
+							}
+						}
+					}
+				}
+			}
+
+			if isSubnetwork && isGET {
+				if len(bodyBytes) > 0 && captured.code < 400 {
+					var data map[string]any
+					if err := json.Unmarshal(bodyBytes, &data); err == nil {
+						if kind, ok := data["kind"].(string); ok && kind == "compute#subnetwork" {
+							if stackType, ok := data["stackType"].(string); ok && (stackType == "IPV6_ONLY" || stackType == "IPV4_IPV6") {
+								if _, ok := data["ipv6NetworkTier"]; !ok {
+									data["ipv6NetworkTier"] = "PREMIUM"
+									if rewritten, err := json.Marshal(data); err == nil {
+										bodyBytes = rewritten
+									}
+								}
 							}
 						}
 					}

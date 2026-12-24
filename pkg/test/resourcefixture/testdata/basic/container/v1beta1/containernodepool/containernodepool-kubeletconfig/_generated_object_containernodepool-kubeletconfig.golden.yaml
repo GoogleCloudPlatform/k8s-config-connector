@@ -18,6 +18,7 @@ spec:
   initialNodeCount: 1
   location: us-central1-a
   nodeConfig:
+    flexStart: false
     kubeletConfig:
       cpuCfsQuota: true
       cpuCfsQuotaPeriod: 100ms
@@ -26,6 +27,7 @@ spec:
       imageGcLowThresholdPercent: 60
       imageMaximumGcAge: 2h0m0s
       imageMinimumGcAge: 2m0s
+      insecureKubeletReadonlyPortEnabled: true
       podPidsLimit: 2048
 status:
   conditions:
@@ -41,4 +43,5 @@ status:
   - https://www.googleapis.com/compute/beta/projects/${projectId}/zones/us-central1-a/instanceGroups/gke-containercluster-abcdef-normalized-grp
   observedGeneration: 2
   observedState:
+    status: RUNNING
     version: 1.30.5-gke.1014001

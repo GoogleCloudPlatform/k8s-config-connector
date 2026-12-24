@@ -447,6 +447,18 @@ func canonicalizeHubDesiredState(rawDesired, rawInitial *Hub, opts ...dcl.ApplyO
 	} else {
 		canonicalDesired.Description = rawDesired.Description
 	}
+	if dcl.IsZeroValue(rawDesired.PolicyMode) || (dcl.IsEmptyValueIndirect(rawDesired.PolicyMode) && dcl.IsEmptyValueIndirect(rawInitial.PolicyMode)) {
+		// Desired and initial values are equivalent, so set canonical desired value to initial value.
+		canonicalDesired.PolicyMode = rawInitial.PolicyMode
+	} else {
+		canonicalDesired.PolicyMode = rawDesired.PolicyMode
+	}
+	if dcl.IsZeroValue(rawDesired.PresetTopology) || (dcl.IsEmptyValueIndirect(rawDesired.PresetTopology) && dcl.IsEmptyValueIndirect(rawInitial.PresetTopology)) {
+		// Desired and initial values are equivalent, so set canonical desired value to initial value.
+		canonicalDesired.PresetTopology = rawInitial.PresetTopology
+	} else {
+		canonicalDesired.PresetTopology = rawDesired.PresetTopology
+	}
 	if dcl.NameToSelfLink(rawDesired.Project, rawInitial.Project) {
 		canonicalDesired.Project = rawInitial.Project
 	} else {
@@ -498,6 +510,16 @@ func canonicalizeHubNewState(c *Client, rawNew, rawDesired *Hub) (*Hub, error) {
 
 	if dcl.IsEmptyValueIndirect(rawNew.State) && dcl.IsEmptyValueIndirect(rawDesired.State) {
 		rawNew.State = rawDesired.State
+	} else {
+	}
+
+	if dcl.IsEmptyValueIndirect(rawNew.PolicyMode) && dcl.IsEmptyValueIndirect(rawDesired.PolicyMode) {
+		rawNew.PolicyMode = rawDesired.PolicyMode
+	} else {
+	}
+
+	if dcl.IsEmptyValueIndirect(rawNew.PresetTopology) && dcl.IsEmptyValueIndirect(rawDesired.PresetTopology) {
+		rawNew.PresetTopology = rawDesired.PresetTopology
 	} else {
 	}
 
@@ -708,6 +730,20 @@ func diffHub(c *Client, desired, actual *Hub, opts ...dcl.ApplyOption) ([]*dcl.F
 		newDiffs = append(newDiffs, ds...)
 	}
 
+	if ds, err := dcl.Diff(desired.PolicyMode, actual.PolicyMode, dcl.DiffInfo{ServerDefault: true, Type: "EnumType", OperationSelector: dcl.RequiresRecreate()}, fn.AddNest("PolicyMode")); len(ds) != 0 || err != nil {
+		if err != nil {
+			return nil, err
+		}
+		newDiffs = append(newDiffs, ds...)
+	}
+
+	if ds, err := dcl.Diff(desired.PresetTopology, actual.PresetTopology, dcl.DiffInfo{ServerDefault: true, Type: "EnumType", OperationSelector: dcl.RequiresRecreate()}, fn.AddNest("PresetTopology")); len(ds) != 0 || err != nil {
+		if err != nil {
+			return nil, err
+		}
+		newDiffs = append(newDiffs, ds...)
+	}
+
 	if len(newDiffs) > 0 {
 		c.Config.Logger.Infof("Diff function found diffs: %v", newDiffs)
 	}
@@ -814,6 +850,12 @@ func expandHub(c *Client, f *Hub) (map[string]interface{}, error) {
 	if v := f.Description; dcl.ValueShouldBeSent(v) {
 		m["description"] = v
 	}
+	if v := f.PolicyMode; dcl.ValueShouldBeSent(v) {
+		m["policyMode"] = v
+	}
+	if v := f.PresetTopology; dcl.ValueShouldBeSent(v) {
+		m["presetTopology"] = v
+	}
 	if v, err := dcl.EmptyValue(); err != nil {
 		return nil, fmt.Errorf("error expanding Project into project: %w", err)
 	} else if !dcl.IsEmptyValueIndirect(v) {
@@ -844,6 +886,8 @@ func flattenHub(c *Client, i interface{}, res *Hub) *Hub {
 	resultRes.State = flattenHubStateEnum(m["state"])
 	resultRes.Project = dcl.FlattenString(m["project"])
 	resultRes.RoutingVpcs = flattenHubRoutingVpcsSlice(c, m["routingVpcs"], res)
+	resultRes.PolicyMode = flattenHubPolicyModeEnum(m["policyMode"])
+	resultRes.PresetTopology = flattenHubPresetTopologyEnum(m["presetTopology"])
 
 	return resultRes
 }
@@ -1011,6 +1055,28 @@ func flattenHubStateEnum(i interface{}) *HubStateEnum {
 	}
 
 	return HubStateEnumRef(s)
+}
+
+// flattenHubPolicyModeEnum asserts that an interface is a string, and returns a
+// pointer to a *HubPolicyModeEnum with the same value as that string.
+func flattenHubPolicyModeEnum(i interface{}) *HubPolicyModeEnum {
+	s, ok := i.(string)
+	if !ok {
+		return nil
+	}
+
+	return HubPolicyModeEnumRef(s)
+}
+
+// flattenHubPresetTopologyEnum asserts that an interface is a string, and returns a
+// pointer to a *HubPresetTopologyEnum with the same value as that string.
+func flattenHubPresetTopologyEnum(i interface{}) *HubPresetTopologyEnum {
+	s, ok := i.(string)
+	if !ok {
+		return nil
+	}
+
+	return HubPresetTopologyEnumRef(s)
 }
 
 // This function returns a matcher that checks whether a serialized resource matches this resource

@@ -1,0 +1,194 @@
+# Phase: CREATE
+GET https://dialogflow.googleapis.com/v2/projects/${projectId}/agent?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "com.google.apps.framework.request.NotFoundException: No DesignTimeAgent found for project '${projectId}'.",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://dialogflow.googleapis.com/v2/projects/${projectId}/agent?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+
+{
+  "apiVersion": 3,
+  "classificationThreshold": 0.5,
+  "defaultLanguageCode": "en",
+  "description": "Initial description",
+  "displayName": "max-${uniqueId}",
+  "enableLogging": true,
+  "matchMode": 1,
+  "parent": "projects/${projectId}",
+  "supportedLanguageCodes": [
+    "fr",
+    "es"
+  ],
+  "timeZone": "America/New_York"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "apiVersion": 3,
+  "classificationThreshold": 0.5,
+  "defaultLanguageCode": "en",
+  "description": "Initial description",
+  "displayName": "max-${uniqueId}",
+  "enableLogging": true,
+  "matchMode": 1,
+  "parent": "projects/${projectId}",
+  "supportedLanguageCodes": [
+    "fr",
+    "es"
+  ],
+  "tier": 1,
+  "timeZone": "America/New_York"
+}
+
+---
+
+# Phase: UPDATE
+GET https://dialogflow.googleapis.com/v2/projects/${projectId}/agent?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "apiVersion": 3,
+  "classificationThreshold": 0.5,
+  "defaultLanguageCode": "en",
+  "description": "Initial description",
+  "displayName": "max-${uniqueId}",
+  "enableLogging": true,
+  "matchMode": 1,
+  "parent": "projects/${projectId}",
+  "supportedLanguageCodes": [
+    "fr",
+    "es"
+  ],
+  "tier": 1,
+  "timeZone": "America/New_York"
+}
+
+---
+
+POST https://dialogflow.googleapis.com/v2/projects/${projectId}/agent?%24alt=json%3Benum-encoding%3Dint&updateMask=apiVersion%2CclassificationThreshold%2Cdescription%2CdisplayName%2CenableLogging%2CmatchMode%2CsupportedLanguageCodes%2CtimeZone
+Content-Type: application/json
+
+{
+  "apiVersion": 2,
+  "classificationThreshold": 0.7,
+  "defaultLanguageCode": "en",
+  "description": "Updated description",
+  "displayName": "max-up-${uniqueId}",
+  "matchMode": 2,
+  "parent": "projects/${projectId}",
+  "supportedLanguageCodes": [
+    "de"
+  ],
+  "timeZone": "Europe/London"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "apiVersion": 2,
+  "classificationThreshold": 0.7,
+  "defaultLanguageCode": "en",
+  "description": "Updated description",
+  "displayName": "max-up-${uniqueId}",
+  "matchMode": 2,
+  "parent": "projects/${projectId}",
+  "supportedLanguageCodes": [
+    "de"
+  ],
+  "tier": 1,
+  "timeZone": "Europe/London"
+}
+
+---
+
+# Phase: DELETE
+GET https://dialogflow.googleapis.com/v2/projects/${projectId}/agent?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "apiVersion": 2,
+  "classificationThreshold": 0.7,
+  "defaultLanguageCode": "en",
+  "description": "Updated description",
+  "displayName": "max-up-${uniqueId}",
+  "matchMode": 2,
+  "parent": "projects/${projectId}",
+  "supportedLanguageCodes": [
+    "de"
+  ],
+  "tier": 1,
+  "timeZone": "Europe/London"
+}
+
+---
+
+DELETE https://dialogflow.googleapis.com/v2/projects/${projectId}/agent?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{}

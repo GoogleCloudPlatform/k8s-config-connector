@@ -308,6 +308,10 @@ spec:
                         description: Size of the disk attached to each node, specified
                           in GB. The smallest allowed disk size is 10GB.
                         type: integer
+                      diskType:
+                        description: Type of the disk attached to each node (e.g.
+                          'pd-standard', 'pd-ssd' or 'pd-balanced').
+                        type: string
                       imageType:
                         description: The default image type used by NAP once a new
                           node pool is being created.
@@ -1587,6 +1591,9 @@ spec:
                         description: Minimum age for an unused image before it is
                           garbage collected.
                         type: string
+                      insecureKubeletReadonlyPortEnabled:
+                        description: Enable or disable Kubelet read only port.
+                        type: boolean
                       podPidsLimit:
                         description: Controls the maximum number of processes allowed
                           to run in a pod.
@@ -2179,6 +2186,28 @@ spec:
                     type: boolean
                 required:
                 - bigqueryDestination
+                type: object
+              secretManagerConfig:
+                description: Configuration for the Secret Manager feature.
+                properties:
+                  enabled:
+                    description: Enable the Secret manager csi component.
+                    type: boolean
+                  rotationConfig:
+                    description: Configuration for Secret Manager auto rotation.
+                    properties:
+                      enabled:
+                        description: Enable the Secret manager auto rotation.
+                        type: boolean
+                      rotationInterval:
+                        description: The interval between two consecutive rotations.
+                          Default rotation interval is 2 minutes
+                        type: string
+                    required:
+                    - enabled
+                    type: object
+                required:
+                - enabled
                 type: object
               securityPostureConfig:
                 description: Defines the config needed to enable/disable features

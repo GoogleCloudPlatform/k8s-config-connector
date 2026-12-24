@@ -32,6 +32,10 @@ body:
     value: |-
       Thank you for filing a bug. Please complete the form below so we can triage, reproduce, and fix your issue.
 
+      **Enterprise & Partner Prioritization:** If you are a Google Cloud customer or partner and need this prioritized for your roadmap or production workloads, please share this GitHub issue URL with your Google Cloud account team (TAM, Customer Engineer, PSO, or Field Sales) or Google Partner team so they can link it to your account and work with KCC Product Management to prioritize it. If you are not sure who your account team is, email [kcc-product-feedback@google.com](mailto:kcc-product-feedback@google.com) with the GitHub issue URL and your company name so the KCC Product and Engineering team can help connect you.
+
+      **KCC Customer Forum:** Also, for general questions about KCC, please use the newly created KCC Customer Forum at [groups.google.com/g/kcc-customer-forum](https://groups.google.com/g/kcc-customer-forum) to join quarterly community sessions and peer discussions.
+
 - id: 'bug-desc'
   type: 'textarea'
   attributes:

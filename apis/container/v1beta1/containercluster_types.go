@@ -144,6 +144,10 @@ type ClusterAutoscaling_AutoProvisioningDefaults struct {
 	// +kcc:proto:field=google.container.v1.AutoprovisioningNodePoolDefaults.disk_size_gb
 	DiskSize *int `json:"diskSize,omitempty"`
 
+	/* Type of the disk attached to each node (e.g. 'pd-standard', 'pd-ssd' or 'pd-balanced'). */
+	// +kcc:proto:field=google.container.v1.AutoprovisioningNodePoolDefaults.disk_type
+	DiskType *string `json:"diskType,omitempty"`
+
 	/* The default image type used by NAP once a new node pool is being created. */
 	// +kcc:proto:field=google.container.v1.AutoprovisioningNodePoolDefaults.image_type
 	ImageType *string `json:"imageType,omitempty"`
@@ -675,6 +679,10 @@ type KubeletConfig struct {
 	/* Maximum age an image can be unused before it is garbage collected. */
 	// +kcc:proto:field=google.container.v1.NodeKubeletConfig.image_maximum_gc_age
 	ImageMaximumGcAge *string `json:"imageMaximumGcAge,omitempty"`
+
+	/* Enable or disable Kubelet read only port. */
+	// +kcc:proto:field=google.container.v1.NodeKubeletConfig.insecure_kubelet_readonly_port_enabled
+	InsecureKubeletReadonlyPortEnabled *bool `json:"insecureKubeletReadonlyPortEnabled,omitempty"`
 }
 
 // +kcc:proto=google.container.v1.LinuxNodeConfig
@@ -1314,6 +1322,32 @@ type SandboxConfig struct {
 	SandboxType *string `json:"sandboxType,omitempty"`
 }
 
+// +kcc:proto=google.container.v1.SecretManagerConfig
+type SecretManagerConfig struct {
+	/* Enable the Secret manager csi component. */
+	// +required
+	// +kcc:proto:field=google.container.v1.SecretManagerConfig.enabled
+	Enabled *bool `json:"enabled,omitempty"`
+
+	/* Configuration for Secret Manager auto rotation. */
+	// +optional
+	// +kcc:proto:field=google.container.v1.SecretManagerConfig.rotation_config
+	RotationConfig *SecretManagerConfig_RotationConfig `json:"rotationConfig,omitempty"`
+}
+
+// +kcc:proto=google.container.v1.SecretManagerConfig.RotationConfig
+type SecretManagerConfig_RotationConfig struct {
+	/* Enable the Secret manager auto rotation. */
+	// +required
+	// +kcc:proto:field=google.container.v1.SecretManagerConfig.RotationConfig.enabled
+	Enabled *bool `json:"enabled,omitempty"`
+
+	/* The interval between two consecutive rotations. Default rotation interval is 2 minutes */
+	// +optional
+	// +kcc:proto:field=google.container.v1.SecretManagerConfig.RotationConfig.rotation_interval
+	RotationInterval *string `json:"rotationInterval,omitempty"`
+}
+
 // +kcc:proto=google.container.v1.SecurityPostureConfig
 type SecurityPostureConfig struct {
 	/* Sets the mode of the Kubernetes security posture API's off-cluster features. Available options include DISABLED and BASIC. */
@@ -1703,6 +1737,11 @@ type ContainerClusterSpec struct {
 	/* Configuration for the ResourceUsageExportConfig feature. */
 	// +kcc:proto:field=google.container.v1.Cluster.resource_usage_export_config
 	ResourceUsageExportConfig *ResourceUsageExportConfig `json:"resourceUsageExportConfig,omitempty"`
+
+	/* Configuration for the Secret Manager feature. */
+	// +optional
+	// +kcc:proto:field=google.container.v1.Cluster.secret_manager_config
+	SecretManagerConfig *SecretManagerConfig `json:"secretManagerConfig,omitempty"`
 
 	/* Defines the config needed to enable/disable features for the Security Posture API. */
 	// +kcc:proto:field=google.container.v1.Cluster.security_posture_config

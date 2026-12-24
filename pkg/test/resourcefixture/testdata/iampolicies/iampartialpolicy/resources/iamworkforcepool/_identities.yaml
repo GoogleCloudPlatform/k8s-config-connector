@@ -1,0 +1,13 @@
+- caisURL: unknown
+  error: spec.location not set
+  group: iam.cnrm.cloud.google.com
+  kind: IAMWorkforcePool
+  name: iamworkforcepool-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1beta1
+- caisURL: unknown
+  group: iam.cnrm.cloud.google.com
+  kind: IAMPartialPolicy
+  name: iampartialpolicy-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1beta1

@@ -100,6 +100,15 @@ func NormalizeDynamicIDs(s string) string {
 		if idx := strings.Index(line, "/qaQuestions/"); idx != -1 {
 			lines[i] = line[:idx+len("/qaQuestions/")] + "${qaQuestionId}"
 		}
+		// Normalize DLPStoredInfoType IDs: .../storedInfoTypes/<storedInfoTypeId>
+		// Since it has a server-generated ID, we normalize it to unknown to match static unit tests consistently.
+		if idx := strings.Index(line, "/storedInfoTypes/"); idx != -1 {
+			if strings.HasPrefix(strings.TrimSpace(line), "- ") {
+				lines[i] = "- caisURL: unknown"
+			} else {
+				lines[i] = "  caisURL: unknown"
+			}
+		}
 		// Normalize ComputeFirewallPolicy IDs: locations/global/firewallPolicies/<firewallPolicyId>
 		// Since it has a server-generated ID, we normalize it to unknown to match static unit tests consistently.
 		if idx := strings.Index(line, "/firewallPolicies/"); idx != -1 {
@@ -130,6 +139,15 @@ func NormalizeDynamicIDs(s string) string {
 		// Normalize SQLSSLCert IDs: projects/.../instances/.../sslCerts/<sha1Fingerprint>
 		// Since it has a server-generated ID (fingerprint), we normalize it to unknown to match static unit tests consistently.
 		if idx := strings.Index(line, "/sslCerts/"); idx != -1 {
+			if strings.HasPrefix(strings.TrimSpace(line), "- ") {
+				lines[i] = "- caisURL: unknown"
+			} else {
+				lines[i] = "  caisURL: unknown"
+			}
+		}
+		// Normalize DialogflowEntityType IDs: projects/.../agent/entityTypes/<entityTypeId>
+		// Since it has a server-generated ID, we normalize it to unknown to match static unit tests consistently.
+		if idx := strings.Index(line, "/agent/entityTypes/"); idx != -1 {
 			if strings.HasPrefix(strings.TrimSpace(line), "- ") {
 				lines[i] = "- caisURL: unknown"
 			} else {
@@ -265,11 +283,6 @@ func NormalizeDynamicIDs(s string) string {
 				lines[i] = "  caisURL: unknown"
 			}
 		}
-		// Normalize AIPlatformSpecialistPool specialistPools IDs: locations/.../specialistPools/<specialistPoolId>
-		if idx := strings.Index(line, "/specialistPools/"); idx != -1 {
-			start := idx + len("/specialistPools/")
-			lines[i] = line[:start] + "${specialistPoolID}"
-		}
 		// Normalize Monitoring Notification Channel numeric IDs
 		if idx := strings.Index(line, "/notificationChannels/"); idx != -1 {
 			lines[i] = line[:idx+len("/notificationChannels/")]
@@ -392,6 +405,15 @@ func NormalizeDynamicIDs(s string) string {
 				lines[i] = "  caisURL: unknown"
 			}
 		}
+		// Normalize DialogflowCXIntent IDs: locations/.../agents/.../intents/<intentId>
+		// Since it has a server-generated ID, we normalize it to unknown to match static unit tests consistently.
+		if idx := strings.Index(line, "/intents/"); idx != -1 && strings.Contains(line, "dialogflow") {
+			if strings.HasPrefix(strings.TrimSpace(line), "- ") {
+				lines[i] = "- caisURL: unknown"
+			} else {
+				lines[i] = "  caisURL: unknown"
+			}
+		}
 		// Normalize DialogflowWebhook IDs: locations/.../agents/.../webhooks/<webhookId>
 		// Since it has a server-generated ID, we normalize it to unknown to match static unit tests consistently.
 		if idx := strings.Index(line, "/webhooks/"); idx != -1 && strings.Contains(line, "dialogflow") {
@@ -440,6 +462,15 @@ func NormalizeDynamicIDs(s string) string {
 		// Normalize DialogflowCXTransitionRouteGroup IDs: locations/.../agents/.../transitionRouteGroups/<transitionRouteGroupId>
 		// Since it has a server-generated ID, we normalize it to unknown to match static unit tests consistently.
 		if idx := strings.Index(line, "/transitionRouteGroups/"); idx != -1 && strings.Contains(line, "dialogflow") {
+			if strings.HasPrefix(strings.TrimSpace(line), "- ") {
+				lines[i] = "- caisURL: unknown"
+			} else {
+				lines[i] = "  caisURL: unknown"
+			}
+		}
+		// Normalize DialogflowCXEnvironment IDs: locations/.../agents/.../environments/<environmentId>
+		// Since it has a server-generated ID, we normalize it to unknown to match static unit tests consistently.
+		if idx := strings.Index(line, "/environments/"); idx != -1 && strings.Contains(line, "dialogflow") {
 			if strings.HasPrefix(strings.TrimSpace(line), "- ") {
 				lines[i] = "- caisURL: unknown"
 			} else {

@@ -35,6 +35,15 @@ func TestDataprocAutoscalingPolicyIdentity_FromExternal(t *testing.T) {
 			},
 		},
 		{
+			name: "valid locations reference",
+			ref:  "projects/my-project/locations/us-central1/autoscalingPolicies/my-policy",
+			want: &DataprocAutoscalingPolicyIdentity{
+				Project:           "my-project",
+				Region:            "us-central1",
+				AutoscalingPolicy: "my-policy",
+			},
+		},
+		{
 			name:    "invalid reference format",
 			ref:     "invalid/format",
 			wantErr: true,

@@ -40,14 +40,12 @@ func alloyDBClusterFuzzer() fuzztesting.KRMFuzzer {
 	f.UnimplementedFields.Insert(".ssl_config")
 	f.UnimplementedFields.Insert(".cloudsql_backup_run_source")
 	f.UnimplementedFields.Insert(".delete_time")
-	f.UnimplementedFields.Insert(".psc_config")
 	f.UnimplementedFields.Insert(".maintenance_schedule")
 	f.UnimplementedFields.Insert(".create_time")
 	f.UnimplementedFields.Insert(".primary_config")
 	f.UnimplementedFields.Insert(".satisfies_pzs")
 	f.UnimplementedFields.Insert(".state")
 	f.UnimplementedFields.Insert(".trial_metadata")
-	f.UnimplementedFields.Insert(".subscription_type")
 	f.UnimplementedFields.Insert(".backup_source.backup_uid")
 	f.UnimplementedFields.Insert(".update_time")
 	f.UnimplementedFields.Insert(".reconciling")
@@ -67,6 +65,9 @@ func alloyDBClusterFuzzer() fuzztesting.KRMFuzzer {
 	f.SpecFields.Insert(".restore_continuous_backup_source")
 	f.SpecFields.Insert(".secondary_config")
 	f.SpecFields.Insert(".continuous_backup_config")
+	f.SpecFields.Insert(".psc_config")
+	f.SpecFields.Insert(".subscription_type")
+	f.SpecFields.Insert(".dataplex_config")
 
 	f.StatusFields.Insert(".name")
 	f.StatusFields.Insert(".database_version")
@@ -80,7 +81,7 @@ func alloyDBClusterFuzzer() fuzztesting.KRMFuzzer {
 	// Fields that we haven't implemented yet
 	f.Unimplemented_NotYetTriaged(".service_account_email")
 	f.Unimplemented_NotYetTriaged(".maintenance_update_policy.deny_maintenance_periods")
-	f.Unimplemented_NotYetTriaged(".dataplex_config")
+	f.Unimplemented_NotYetTriaged(".psc_config.service_owned_project_number")
 
 	return f
 }

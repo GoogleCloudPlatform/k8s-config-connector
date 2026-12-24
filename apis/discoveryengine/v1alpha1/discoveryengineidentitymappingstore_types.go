@@ -12,10 +12,16 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+// API sources for DiscoveryEngineIdentityMappingStore, recorded by generate-types:
+// +kcc:source:proto=https://github.com/googleapis/googleapis/blob/6a1db32dc52fd9421c1743dc8f5faa7a15e518d1/google/cloud/discoveryengine/v1/identity_mapping_store.proto
+// +kcc:source:service-docs=https://cloud.google.com/generative-ai-app-builder/docs/
+// +kcc:source:resource-docs=https://docs.cloud.google.com/generative-ai-app-builder/docs/reference/rest/v1/projects.locations.identityMappingStores
+
 package v1alpha1
 
 import (
-	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
+	parent "github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/parent"
+	kmsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/kms/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -24,31 +30,28 @@ var DiscoveryEngineIdentityMappingStoreGVK = GroupVersion.WithKind("DiscoveryEng
 
 // DiscoveryEngineIdentityMappingStoreSpec defines the desired state of DiscoveryEngineIdentityMappingStore
 // +kcc:spec:proto=google.cloud.discoveryengine.v1.IdentityMappingStore
+// +kcc:required-from-proto
 type DiscoveryEngineIdentityMappingStoreSpec struct {
-	// The project that this resource belongs to.
-	// +required
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
-
-	// The location of this resource.
-	// +required
-	Location string `json:"location"`
+	*parent.ProjectAndLocationRef `json:",inline"`
 
 	// The DiscoveryEngineIdentityMappingStore name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
 
 	// Input only. The KMS key to be used to protect this Identity Mapping Store
-	// at creation time.
+	//  at creation time.
 	//
-	// Must be set for requests that need to comply with CMEK Org Policy
-	// protections.
+	//  Must be set for requests that need to comply with CMEK Org Policy
+	//  protections.
 	//
-	// If this field is set and processed successfully, the Identity Mapping Store
-	// will be protected by the KMS key, as indicated in the cmek_config field.
-	KMSKeyName *string `json:"kmsKeyName,omitempty"`
+	//  If this field is set and processed successfully, the Identity Mapping Store
+	//  will be protected by the KMS key, as indicated in the cmek_config field.
+	// +kcc:proto:field=google.cloud.discoveryengine.v1.IdentityMappingStore.kms_key_name
+	KMSKeyRef *kmsv1beta1.KMSCryptoKeyRef `json:"kmsKeyRef,omitempty"`
 }
 
 // DiscoveryEngineIdentityMappingStoreStatus defines the config connector machine state of DiscoveryEngineIdentityMappingStore
-type DiscoveryEngineIdentityMappingStoreStatus struct { /* Conditions represent the latest available observations of the
+type DiscoveryEngineIdentityMappingStoreStatus struct {
+	/* Conditions represent the latest available observations of the
 	   object's current state. */
 	Conditions []v1alpha1.Condition `json:"conditions,omitempty"`
 
@@ -66,7 +69,8 @@ type DiscoveryEngineIdentityMappingStoreStatus struct { /* Conditions represent 
 // +kcc:observedstate:proto=google.cloud.discoveryengine.v1.IdentityMappingStore
 type DiscoveryEngineIdentityMappingStoreObservedState struct {
 	// Output only. CMEK-related information for the Identity Mapping Store.
-	CmekConfig *CmekConfig `json:"cmekConfig,omitempty"`
+	// +kcc:proto:field=google.cloud.discoveryengine.v1.IdentityMappingStore.cmek_config
+	CmekConfig *CmekConfigObservedState `json:"cmekConfig,omitempty"`
 }
 
 // +genclient

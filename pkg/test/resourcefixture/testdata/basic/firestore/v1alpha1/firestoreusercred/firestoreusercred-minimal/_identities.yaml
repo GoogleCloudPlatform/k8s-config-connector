@@ -1,0 +1,6 @@
+- caisURL: //firestore.googleapis.com/projects/${projectId}/databases/entdb/userCreds/firestoreusercred-minimal-${uniqueId}
+  group: firestore.cnrm.cloud.google.com
+  kind: FirestoreUserCred
+  name: firestoreusercred-minimal-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1

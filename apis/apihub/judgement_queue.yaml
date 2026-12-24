@@ -21,6 +21,22 @@
 # file does not have.
 
 entries:
+  - kind: APIHubPlugin
+    group: apihub.cnrm.cloud.google.com
+    field: .spec.configTemplate.authConfigTemplate.serviceAccount
+    reason: possible-reference-by-description
+    detail: the field name ends in serviceAccount
+    status: resolved
+    resolution: not-applicable
+    note: template configuration for plugin authentication, not a direct GCP service account reference
+  - kind: APIHubPlugin
+    group: apihub.cnrm.cloud.google.com
+    field: .spec.configTemplate.authConfigTemplate.serviceAccount.serviceAccount
+    reason: possible-reference-by-description
+    detail: the field name ends in serviceAccount
+    status: resolved
+    resolution: not-applicable
+    note: template configuration for plugin authentication, not a direct GCP service account reference
   - kind: APIHubPluginInstance
     group: apihub.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
@@ -214,6 +230,43 @@ entries:
     status: resolved
     resolution: not-applicable
     note: field holds runtime GCP project ID or non-GCP organization ID; string format per API documentation
+  - kind: APIHubStyleGuide
+    group: apihub.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: resolved
+    resolution: edited
+    note: modeled spec.parentRef (*APIHubPluginRef) for singleton child resource, triaged fields, and kept ObservedState commented out as proto has no output-only fields
+  - kind: APIHubStyleGuide
+    group: apihub.cnrm.cloud.google.com
+    reason: empty-observedstate
+    detail: nothing was generated into status.observedState; the proto probably marks no field OUTPUT_ONLY, so output fields landed in the Spec. Decide what belongs in status
+    status: resolved
+    resolution: edited
+    note: proto StyleGuide message has no output-only fields; ObservedState correctly commented out in types
+  - kind: APIHubStyleGuide
+    group: apihub.cnrm.cloud.google.com
+    reason: identity-root-unknown
+    detail: pattern "projects/{project}/locations/{location}/plugins/{plugin}/styleGuide" contains ancestor segment(s) plugins/{plugin} with no matching reference or field on APIHubStyleGuideSpec
+    status: resolved
+    resolution: edited
+    note: resolved by modeling spec.parentRef (*APIHubPluginRef)
+  - kind: APIHubStyleGuide
+    group: apihub.cnrm.cloud.google.com
+    field: .spec.location
+    reason: location-or-parent-ref
+    detail: the parent is projects/{project}/locations/{location}/plugins/{plugin}, which already names the location; a reference to it could replace location and the root reference
+    status: resolved
+    resolution: edited
+    note: replaced location and projectRef with required immutable spec.parentRef
+  - kind: APIHubStyleGuide
+    group: apihub.cnrm.cloud.google.com
+    field: .spec.pluginRef
+    reason: parent-ref-guessed
+    detail: emitted as a reference to APIHubPluginRef, read from the plugins segment of projects/{project}/locations/{location}/plugins/{plugin}/styleGuide; the field name comes from the pattern rather than the proto, so confirm both the name and the target
+    status: resolved
+    resolution: edited
+    note: modeled as required immutable spec.parentRef (*APIHubPluginRef)
   - kind: APIHubVersion
     group: apihub.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
@@ -402,19 +455,3 @@ entries:
     status: resolved
     resolution: edited
     note: modeled as spec.parentRef (*APIHubVersionRef); removed ProjectRef and Location
-  - kind: APIHubPlugin
-    group: apihub.cnrm.cloud.google.com
-    field: .spec.configTemplate.authConfigTemplate.serviceAccount
-    reason: possible-reference-by-description
-    detail: the field name ends in serviceAccount
-    status: resolved
-    resolution: not-applicable
-    note: template configuration for plugin authentication, not a direct GCP service account reference
-  - kind: APIHubPlugin
-    group: apihub.cnrm.cloud.google.com
-    field: .spec.configTemplate.authConfigTemplate.serviceAccount.serviceAccount
-    reason: possible-reference-by-description
-    detail: the field name ends in serviceAccount
-    status: resolved
-    resolution: not-applicable
-    note: template configuration for plugin authentication, not a direct GCP service account reference

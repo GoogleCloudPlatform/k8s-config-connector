@@ -15,6 +15,7 @@
 package register
 
 import (
+	_ "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/accessapproval"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/accesscontextmanager"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/advisorynotifications"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/agentidentity"
@@ -39,6 +40,7 @@ import (
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/artifactregistry"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/asset"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/assuredworkloads"
+	_ "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/auditmanager"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/backupdr"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/batch"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/batch/resourceallowance"
@@ -52,6 +54,7 @@ import (
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/bigqueryconnection"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/bigquerydataset"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/bigquerydatatransfer"
+	_ "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/bigquerymigration"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/bigqueryreservation"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/bigtable"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/bigtable/bigtableauthorizedview"
@@ -139,6 +142,7 @@ import (
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/iam"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/iam/iamdenypolicy"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/iap"
+	_ "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/identityplatform"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/kms"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/kms/autokeyconfig"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/kms/keyhandle"
@@ -209,7 +213,6 @@ import (
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/vertexai/featuregroup"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/vertexai/tensorboard"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/vertexai/tensorboardexperiment"
-	_ "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/videostitcher"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/visionai"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/vmmigration"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/vmwareengine"

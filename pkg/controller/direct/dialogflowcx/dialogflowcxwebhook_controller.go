@@ -24,6 +24,8 @@ import (
 	"fmt"
 	"strings"
 
+	gcp "cloud.google.com/go/dialogflow/cx/apiv3"
+	cxpb "cloud.google.com/go/dialogflow/cx/apiv3/cxpb"
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/dialogflowcx/v1alpha1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/config"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
@@ -31,11 +33,7 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/directbase"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/registry"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/structuredreporting"
-
-	gcp "cloud.google.com/go/dialogflow/cx/apiv3"
-	cxpb "cloud.google.com/go/dialogflow/cx/apiv3/cxpb"
 	"google.golang.org/api/option"
-
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/klog/v2"
@@ -66,7 +64,7 @@ func (m *modelWebhook) client(ctx context.Context, location string) (*gcp.Webhoo
 	}
 	gcpClient, err := gcp.NewWebhooksRESTClient(ctx, opts...)
 	if err != nil {
-		return nil, fmt.Errorf("building Webhook client: %w", err)
+		return nil, fmt.Errorf("building Webhooks REST client: %w", err)
 	}
 	return gcpClient, nil
 }
@@ -77,6 +75,9 @@ func (m *modelWebhook) AdapterForObject(ctx context.Context, op *directbase.Adap
 	obj := &krm.DialogflowCXWebhook{}
 	if err := runtime.DefaultUnstructuredConverter.FromUnstructured(u.Object, &obj); err != nil {
 		return nil, fmt.Errorf("error converting to %T: %w", obj, err)
+	}
+	if err := common.NormalizeReferences(ctx, reader, obj, nil); err != nil {
+		return nil, fmt.Errorf("normalizing references: %w", err)
 	}
 	i, err := obj.GetIdentity(ctx, reader)
 	if err != nil {
@@ -124,10 +125,11 @@ var _ directbase.Adapter = &WebhookAdapter{}
 
 func (a *WebhookAdapter) Find(ctx context.Context) (bool, error) {
 	log := klog.FromContext(ctx)
-	log.V(2).Info("getting Webhook", "name", a.id)
 	if !a.id.HasIdentitySpecified() {
 		return false, nil
 	}
+
+	log.V(2).Info("getting DialogflowCXWebhook", "name", a.id)
 
 	req := &cxpb.GetWebhookRequest{
 		Name: a.id.String(),
@@ -137,17 +139,16 @@ func (a *WebhookAdapter) Find(ctx context.Context) (bool, error) {
 		if direct.IsNotFound(err) {
 			return false, nil
 		}
-		return false, fmt.Errorf("getting Webhook %q: %w", a.id, err)
+		return false, fmt.Errorf("getting DialogflowCXWebhook %q: %w", a.id, err)
 	}
 
 	a.actual = webhookpb
 	return true, nil
 }
 
-// Create creates the resource in GCP based on `spec` and update the Config Connector object `status` based on the GCP response.
 func (a *WebhookAdapter) Create(ctx context.Context, createOp *directbase.CreateOperation) error {
 	log := klog.FromContext(ctx)
-	log.V(2).Info("creating Webhook", "name", a.id)
+	log.V(2).Info("creating DialogflowCXWebhook", "name", a.id)
 	mapCtx := &direct.MapContext{}
 
 	desired := a.desired.DeepCopy()
@@ -155,6 +156,7 @@ func (a *WebhookAdapter) Create(ctx context.Context, createOp *directbase.Create
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
+	resource.Name = ""
 
 	req := &cxpb.CreateWebhookRequest{
 		Parent:  a.id.ParentString(),
@@ -162,27 +164,31 @@ func (a *WebhookAdapter) Create(ctx context.Context, createOp *directbase.Create
 	}
 	created, err := a.gcpClient.CreateWebhook(ctx, req)
 	if err != nil {
-		return fmt.Errorf("creating Webhook %s: %w", a.id, err)
+		return fmt.Errorf("creating DialogflowCXWebhook %s: %w", a.id, err)
 	}
-	log.V(2).Info("successfully created Webhook", "name", a.id)
+	log.V(2).Info("successfully created DialogflowCXWebhook", "name", created.GetName())
 
-	status := &krm.DialogflowCXWebhookStatus{}
 	parsedID := &krm.DialogflowCXWebhookIdentity{}
-	if err := parsedID.FromExternal(created.Name); err != nil {
+	if err := parsedID.FromExternal(created.GetName()); err != nil {
 		return err
 	}
-	a.id.Webhook = parsedID.Webhook
-	status.ExternalRef = direct.LazyPtr(a.id.String())
-	status.Name = direct.LazyPtr(a.id.Webhook)
-	return createOp.UpdateStatus(ctx, status, nil)
+	resourceID := parsedID.Webhook
+	if a.desired.Spec.ResourceID == nil || *a.desired.Spec.ResourceID == "" {
+		if err := createOp.SetSpecResourceID(ctx, resourceID); err != nil {
+			return err
+		}
+	}
+	a.id.Webhook = resourceID
+	a.actual = created
+
+	return a.updateStatus(ctx, createOp, created)
 }
 
-// Update updates the resource in GCP based on `spec` and update the Config Connector object `status` based on the GCP response.
 func (a *WebhookAdapter) Update(ctx context.Context, updateOp *directbase.UpdateOperation) error {
 	log := klog.FromContext(ctx)
-	log.V(2).Info("updating Webhook", "name", a.id)
+	log.V(2).Info("updating DialogflowCXWebhook", "name", a.id)
 
-	report, updateMask, err := common.CompareBrownfieldSpec(
+	diffs, updateMask, err := common.CompareBrownfieldSpec(
 		ctx,
 		&a.desired.Spec,
 		a.actual,
@@ -193,38 +199,43 @@ func (a *WebhookAdapter) Update(ctx context.Context, updateOp *directbase.Update
 	if err != nil {
 		return err
 	}
-	if !report.HasDiff() {
-		log.V(2).Info("no field needs update", "name", a.id)
-	} else {
-		report.Object = updateOp.GetUnstructured()
-		structuredreporting.ReportDiff(ctx, report)
 
-		mapCtx := &direct.MapContext{}
-		desired := a.desired.DeepCopy()
-		resource := DialogflowCXWebhookSpec_ToProto(mapCtx, &desired.Spec)
-		if mapCtx.Err() != nil {
-			return mapCtx.Err()
-		}
-		resource.Name = a.id.String()
-
-		req := &cxpb.UpdateWebhookRequest{
-			UpdateMask: updateMask,
-			Webhook:    resource,
-		}
-		_, err = a.gcpClient.UpdateWebhook(ctx, req)
-		if err != nil {
-			return fmt.Errorf("updating Webhook %s: %w", a.id, err)
-		}
-		log.V(2).Info("successfully updated Webhook", "name", a.id)
+	if !diffs.HasDiff() {
+		log.V(2).Info("no diff detected for DialogflowCXWebhook", "name", a.id)
+		return a.updateStatus(ctx, updateOp, a.actual)
 	}
 
+	diffs.Object = updateOp.GetUnstructured()
+	structuredreporting.ReportDiff(ctx, diffs)
+
+	mapCtx := &direct.MapContext{}
+	desiredpb := DialogflowCXWebhookSpec_ToProto(mapCtx, &a.desired.Spec)
+	if mapCtx.Err() != nil {
+		return mapCtx.Err()
+	}
+	desiredpb.Name = a.id.String()
+
+	req := &cxpb.UpdateWebhookRequest{
+		Webhook:    desiredpb,
+		UpdateMask: updateMask,
+	}
+	updated, err := a.gcpClient.UpdateWebhook(ctx, req)
+	if err != nil {
+		return fmt.Errorf("updating DialogflowCXWebhook %s: %w", a.id, err)
+	}
+	log.V(2).Info("successfully updated DialogflowCXWebhook", "name", a.id)
+
+	a.actual = updated
+	return a.updateStatus(ctx, updateOp, updated)
+}
+
+func (a *WebhookAdapter) updateStatus(ctx context.Context, op directbase.Operation, latest *cxpb.Webhook) error {
 	status := &krm.DialogflowCXWebhookStatus{}
 	status.ExternalRef = direct.LazyPtr(a.id.String())
 	status.Name = direct.LazyPtr(a.id.Webhook)
-	return updateOp.UpdateStatus(ctx, status, nil)
+	return op.UpdateStatus(ctx, status, nil)
 }
 
-// Export maps the GCP object to a Config Connector resource `spec`.
 func (a *WebhookAdapter) Export(ctx context.Context) (*unstructured.Unstructured, error) {
 	if a.actual == nil {
 		return nil, fmt.Errorf("Find() not called")
@@ -237,35 +248,43 @@ func (a *WebhookAdapter) Export(ctx context.Context) (*unstructured.Unstructured
 	if mapCtx.Err() != nil {
 		return nil, mapCtx.Err()
 	}
+	parent := a.id.ParentString()
+	obj.Spec.Parent = &parent
+	if a.id.Webhook != "" {
+		obj.Spec.ResourceID = &a.id.Webhook
+	}
 	uObj, err := runtime.DefaultUnstructuredConverter.ToUnstructured(obj)
 	if err != nil {
 		return nil, err
 	}
 
 	u.Object = uObj
-	u.SetName(a.id.String())
+	u.SetName(a.id.Webhook)
 	u.SetGroupVersionKind(krm.DialogflowCXWebhookGVK)
 
 	return u, nil
 }
 
-// Delete the resource from GCP service when the corresponding Config Connector resource is deleted.
 func (a *WebhookAdapter) Delete(ctx context.Context, deleteOp *directbase.DeleteOperation) (bool, error) {
 	log := klog.FromContext(ctx)
-	log.V(2).Info("deleting Webhook", "name", a.id)
+	if !a.id.HasIdentitySpecified() {
+		return true, nil
+	}
+
+	fqn := a.id.String()
+	log.V(2).Info("deleting DialogflowCXWebhook", "name", fqn)
 
 	req := &cxpb.DeleteWebhookRequest{
-		Name: a.id.String(),
+		Name: fqn,
 	}
 	err := a.gcpClient.DeleteWebhook(ctx, req)
 	if err != nil {
 		if direct.IsNotFound(err) {
-			// Return success if not found (assume it was already deleted).
-			log.V(2).Info("skipping delete for non-existent Webhook, assuming it was already deleted", "name", a.id)
+			log.V(2).Info("skipping delete for non-existent DialogflowCXWebhook, assuming it was already deleted", "name", a.id)
 			return true, nil
 		}
-		return false, fmt.Errorf("deleting Webhook %s: %w", a.id, err)
+		return false, fmt.Errorf("deleting DialogflowCXWebhook %s: %w", a.id, err)
 	}
-	log.V(2).Info("successfully deleted Webhook", "name", a.id)
+	log.V(2).Info("successfully deleted DialogflowCXWebhook", "name", a.id)
 	return true, nil
 }

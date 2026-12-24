@@ -148,6 +148,20 @@ func DCLClusterSchema() *dcl.Schema {
 											},
 										},
 									},
+									"clusterType": &dcl.Property{
+										Type:        "string",
+										GoName:      "ClusterType",
+										GoType:      "ClusterConfigClusterTypeEnum",
+										Description: "Optional. The type of the cluster. Possible values: CLUSTER_TYPE_UNSPECIFIED, STANDARD, SINGLE_NODE, ZERO_SCALE",
+										Immutable:   true,
+										ServerDefault: true,
+										Enum: []string{
+											"CLUSTER_TYPE_UNSPECIFIED",
+											"STANDARD",
+											"SINGLE_NODE",
+											"ZERO_SCALE",
+										},
+									},
 									"dataprocMetricConfig": &dcl.Property{
 										Type:        "object",
 										GoName:      "DataprocMetricConfig",
@@ -803,7 +817,6 @@ func DCLClusterSchema() *dcl.Schema {
 										GoName:        "SecondaryWorkerConfig",
 										GoType:        "ClusterConfigSecondaryWorkerConfig",
 										Description:   "Optional. The Compute Engine config settings for additional worker instances in a cluster.",
-										Immutable:     true,
 										ServerDefault: true,
 										Properties: map[string]*dcl.Property{
 											"accelerators": &dcl.Property{
@@ -990,7 +1003,6 @@ func DCLClusterSchema() *dcl.Schema {
 												Format:      "int64",
 												GoName:      "NumInstances",
 												Description: "Optional. The number of VM instances in the instance group. For [HA cluster](/dataproc/docs/concepts/configuring-clusters/high-availability) [master_config](#FIELDS.master_config) groups, **must be set to 3**. For standard cluster [master_config](#FIELDS.master_config) groups, **must be set to 1**.",
-												Immutable:   true,
 											},
 											"preemptibility": &dcl.Property{
 												Type:        "string",
@@ -1226,7 +1238,6 @@ func DCLClusterSchema() *dcl.Schema {
 										GoName:        "WorkerConfig",
 										GoType:        "ClusterConfigWorkerConfig",
 										Description:   "Optional. The Compute Engine config settings for worker instances in a cluster.",
-										Immutable:     true,
 										ServerDefault: true,
 										Properties: map[string]*dcl.Property{
 											"accelerators": &dcl.Property{
@@ -1413,7 +1424,6 @@ func DCLClusterSchema() *dcl.Schema {
 												Format:      "int64",
 												GoName:      "NumInstances",
 												Description: "Optional. The number of VM instances in the instance group. For [HA cluster](/dataproc/docs/concepts/configuring-clusters/high-availability) [master_config](#FIELDS.master_config) groups, **must be set to 3**. For standard cluster [master_config](#FIELDS.master_config) groups, **must be set to 1**.",
-												Immutable:   true,
 											},
 											"preemptibility": &dcl.Property{
 												Type:        "string",

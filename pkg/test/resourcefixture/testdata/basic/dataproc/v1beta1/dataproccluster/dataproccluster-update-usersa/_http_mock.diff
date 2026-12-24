@@ -1,124 +1,123 @@
-426c426
+0a1
+> # Phase: CREATE
+426c427
 < GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/clusters/dataproccluster-${uniqueId}?alt=json
 ---
 > GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/clusters/dataproccluster-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-449c449
+449c450
 < POST https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/clusters?alt=json
 ---
 > POST https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/clusters?%24alt=json%3Benum-encoding%3Dint
-483c483,484
+483c484,485
 <   }
 ---
 >   },
 >   "projectId": "${projectId}"
-505c506
+505c507
 <       "state": "PENDING",
 ---
 >       "state": 1,
-519c520
+519c521
 < GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/operations/${operationID}?alt=json
 ---
 > GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/operations/${operationID}
-695c696
+694c696
 < GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/clusters/dataproccluster-${uniqueId}?alt=json
 ---
 > GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/clusters/dataproccluster-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-739c740
+738c740
 <       "preemptibility": "NON_PREEMPTIBLE"
 ---
 >       "preemptibility": 1
-829c830
+827c829
 <       "preemptibility": "NON_PREEMPTIBLE"
 ---
 >       "preemptibility": 1
-843c844
+841c843
 <     "state": "RUNNING",
 ---
 >     "state": 2,
-848c849
+846c848
 <       "state": "CREATING",
 ---
 >       "state": 1,
-856c857
+854c856,857
 < PATCH https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/clusters/dataproccluster-${uniqueId}?alt=json&updateMask=config.securityConfig.identityConfig.userServiceAccountMapping
 ---
-> PATCH https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/clusters/dataproccluster-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=config.securityConfig.identityConfig.userServiceAccountMapping%2Clabels
-859a861,862
+> # Phase: UPDATE
+> PATCH https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/clusters/dataproccluster-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=config.securityConfig.identityConfig.userServiceAccountMapping
+857a861,862
 >   "clusterName": "dataproccluster-${uniqueId}",
 >   "clusterUuid": "${dataStoreClusterUUID}",
-864a868,870
+862a868,870
 >       "serviceAccountScopes": [
 >         "https://www.googleapis.com/auth/cloud-platform"
 >       ],
-870c876
+868c876
 <       "zoneUri": "us-central1-a"
 ---
 >       "zoneUri": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a"
-872d877
+870d877
 <     "initializationActions": [],
-874d878
+872d878
 <       "accelerators": [],
-880c884,887
+878c884
 <       "machineTypeUri": "n2-standard-2",
 ---
->       "instanceNames": [
->         "dataproccluster-${uniqueId}-m"
->       ],
 >       "machineTypeUri": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/machineTypes/n2-standard-2",
-883c890
+881c887
 <       "preemptibility": "NON_PREEMPTIBLE"
 ---
 >       "preemptibility": 1
-895d901
+893d898
 <       "optionalComponents": [],
-897c903,964
+895c900,960
 <         "dataproc:dataproc.dynamic.multi.tenancy.enabled": "true"
 ---
 >         "capacity-scheduler:yarn.scheduler.capacity.resource-calculator": "org.apache.hadoop.yarn.util.resource.DominantResourceCalculator",
 >         "capacity-scheduler:yarn.scheduler.capacity.root.default.ordering-policy": "fair",
 >         "core:fs.gs.block.size": "134217728",
 >         "core:fs.gs.metadata.cache.enable": "false",
->         "core:fs.gs.operation.move.enable": "true",
 >         "core:hadoop.ssl.enabled.protocols": "TLSv1,TLSv1.1,TLSv1.2",
 >         "dataproc:dataproc.dynamic.multi.tenancy.enabled": "true",
->         "distcp:mapreduce.map.java.opts": "-Xmx576m",
->         "distcp:mapreduce.map.memory.mb": "768",
->         "distcp:mapreduce.reduce.java.opts": "-Xmx576m",
->         "distcp:mapreduce.reduce.memory.mb": "768",
+>         "distcp:mapreduce.map.java.opts": "-Xmx768m",
+>         "distcp:mapreduce.map.memory.mb": "1024",
+>         "distcp:mapreduce.reduce.java.opts": "-Xmx768m",
+>         "distcp:mapreduce.reduce.memory.mb": "1024",
 >         "hadoop-env:HADOOP_DATANODE_OPTS": "-Xmx512m",
 >         "hdfs:dfs.datanode.address": "0.0.0.0:9866",
 >         "hdfs:dfs.datanode.http.address": "0.0.0.0:9864",
 >         "hdfs:dfs.datanode.https.address": "0.0.0.0:9865",
 >         "hdfs:dfs.datanode.ipc.address": "0.0.0.0:9867",
->         "hdfs:dfs.namenode.handler.count": "40",
+>         "hdfs:dfs.namenode.handler.count": "20",
 >         "hdfs:dfs.namenode.http-address": "0.0.0.0:9870",
 >         "hdfs:dfs.namenode.https-address": "0.0.0.0:9871",
 >         "hdfs:dfs.namenode.lifeline.rpc-address": "dataproccluster-${uniqueId}-m:8050",
 >         "hdfs:dfs.namenode.secondary.http-address": "0.0.0.0:9868",
 >         "hdfs:dfs.namenode.secondary.https-address": "0.0.0.0:9869",
->         "hdfs:dfs.namenode.service.handler.count": "20",
+>         "hdfs:dfs.namenode.service.handler.count": "10",
 >         "hdfs:dfs.namenode.servicerpc-address": "dataproccluster-${uniqueId}-m:8051",
 >         "mapred-env:HADOOP_JOB_HISTORYSERVER_HEAPSIZE": "2048",
->         "mapred:mapreduce.job.maps": "15",
+>         "mapred:mapreduce.job.maps": "21",
 >         "mapred:mapreduce.job.reduce.slowstart.completedmaps": "0.95",
->         "mapred:mapreduce.job.reduces": "5",
+>         "mapred:mapreduce.job.reduces": "7",
 >         "mapred:mapreduce.jobhistory.recovery.store.class": "org.apache.hadoop.mapreduce.v2.hs.HistoryServerLeveldbStateStoreService",
 >         "mapred:mapreduce.map.cpu.vcores": "1",
->         "mapred:mapreduce.map.java.opts": "-Xmx2294m",
->         "mapred:mapreduce.map.memory.mb": "2868",
+>         "mapred:mapreduce.map.java.opts": "-Xmx2708m",
+>         "mapred:mapreduce.map.memory.mb": "3386",
 >         "mapred:mapreduce.reduce.cpu.vcores": "1",
->         "mapred:mapreduce.reduce.java.opts": "-Xmx2294m",
->         "mapred:mapreduce.reduce.memory.mb": "2868",
+>         "mapred:mapreduce.reduce.java.opts": "-Xmx2708m",
+>         "mapred:mapreduce.reduce.memory.mb": "3386",
 >         "mapred:mapreduce.task.io.sort.mb": "256",
->         "mapred:yarn.app.mapreduce.am.command-opts": "-Xmx2294m",
+>         "mapred:yarn.app.mapreduce.am.command-opts": "-Xmx2708m",
 >         "mapred:yarn.app.mapreduce.am.resource.cpu-vcores": "1",
->         "mapred:yarn.app.mapreduce.am.resource.mb": "2868",
+>         "mapred:yarn.app.mapreduce.am.resource.mb": "3386",
 >         "spark-env:SPARK_DAEMON_MEMORY": "2048m",
 >         "spark:spark.driver.maxResultSize": "1024m",
 >         "spark:spark.driver.memory": "2048m",
->         "spark:spark.executor.cores": "1",
+>         "spark:spark.executor.cores": "2",
 >         "spark:spark.executor.instances": "2",
->         "spark:spark.executor.memory": "2484m",
+>         "spark:spark.executor.memory": "6157m",
 >         "spark:spark.executorEnv.OPENBLAS_NUM_THREADS": "1",
 >         "spark:spark.plugins.defaultList": "com.google.cloud.dataproc.DataprocSparkPlugin",
 >         "spark:spark.scheduler.mode": "FAIR",
@@ -126,31 +125,33 @@
 >         "spark:spark.sql.optimizer.runtime.bloomFilter.join.pattern.enabled": "true",
 >         "spark:spark.ui.port": "0",
 >         "spark:spark.yarn.am.memory": "640m",
->         "yarn-env:YARN_NODEMANAGER_HEAPSIZE": "716",
+>         "yarn-env:YARN_NODEMANAGER_HEAPSIZE": "1638",
 >         "yarn-env:YARN_RESOURCEMANAGER_HEAPSIZE": "2048",
 >         "yarn-env:YARN_TIMELINESERVER_HEAPSIZE": "2048",
 >         "yarn:yarn.nodemanager.address": "0.0.0.0:8026",
->         "yarn:yarn.nodemanager.resource.cpu-vcores": "2",
->         "yarn:yarn.nodemanager.resource.memory-mb": "5736",
+>         "yarn:yarn.nodemanager.resource.cpu-vcores": "4",
+>         "yarn:yarn.nodemanager.resource.memory-mb": "13544",
 >         "yarn:yarn.resourcemanager.decommissioning-nodes-watcher.decommission-if-no-shuffle-data": "true",
 >         "yarn:yarn.resourcemanager.nodemanager-graceful-decommission-timeout-secs": "86400",
->         "yarn:yarn.scheduler.maximum-allocation-mb": "5736",
+>         "yarn:yarn.scheduler.maximum-allocation-mb": "13544",
 >         "yarn:yarn.scheduler.minimum-allocation-mb": "1"
-902d968
+900d964
 <       "accelerators": [],
-908c974,978
+906c970
 <       "machineTypeUri": "n2-standard-2",
 ---
->       "instanceNames": [
->         "dataproccluster-${uniqueId}-w-0",
->         "dataproccluster-${uniqueId}-w-1"
->       ],
 >       "machineTypeUri": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/machineTypes/n2-standard-2",
-911c981
+909c973
 <       "preemptibility": "NON_PREEMPTIBLE"
 ---
 >       "preemptibility": 1
-917c987,998
+913a978,982
+>     "goog-dataproc-autozone": "enabled",
+>     "goog-dataproc-cluster-name": "dataproccluster-${uniqueId}",
+>     "goog-dataproc-cluster-uuid": "${dataStoreClusterUUID}",
+>     "goog-dataproc-drz-resource-uuid": "cluster-${dataStoreClusterUUID}",
+>     "goog-dataproc-location": "us-central1",
+915c984,995
 <   }
 ---
 >   },
@@ -165,55 +166,56 @@
 >       "stateStartTime": "2024-04-01T12:34:56.123456Z"
 >     }
 >   ]
-938c1019
+936c1016
 <       "state": "PENDING",
 ---
 >       "state": 1,
-947c1028
+945c1025
 < GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/operations/${operationID}?alt=json
 ---
 > GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/operations/${operationID}
-1118c1199
+1115c1195
 < GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/clusters/dataproccluster-${uniqueId}?alt=json
 ---
 > GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/clusters/dataproccluster-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-1162c1243
+1159c1239
 <       "preemptibility": "NON_PREEMPTIBLE"
 ---
 >       "preemptibility": 1
-1253c1334
+1249c1329
 <       "preemptibility": "NON_PREEMPTIBLE"
 ---
 >       "preemptibility": 1
-1313c1394
+1309c1389
 <     "state": "RUNNING",
 ---
 >     "state": 2,
-1318c1399
+1314c1394
 <       "state": "CREATING",
 ---
 >       "state": 1,
-1322c1403
+1318c1398
 <       "state": "RUNNING",
 ---
 >       "state": 2,
-1326c1407
+1322c1402
 <       "state": "UPDATING",
 ---
 >       "state": 5,
-1334c1415
+1330c1410,1411
 < DELETE https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/clusters/dataproccluster-${uniqueId}?alt=json
 ---
+> # Phase: DELETE
 > DELETE https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/clusters/dataproccluster-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-1356c1437
+1352c1433
 <       "state": "PENDING",
 ---
 >       "state": 1,
-1365c1446
+1361c1442
 < GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/operations/${operationID}?alt=json
 ---
 > GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/operations/${operationID}
-1405,1427d1485
+1401,1423d1481
 <   }
 < }
 < 

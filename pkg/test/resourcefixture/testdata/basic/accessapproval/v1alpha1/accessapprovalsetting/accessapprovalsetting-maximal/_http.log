@@ -1,0 +1,275 @@
+# Phase: CREATE
+GET https://accessapproval.googleapis.com/v1/projects/${projectId}/accessApprovalSettings?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2FaccessApprovalSettings
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "agentApprovalPolicy": {},
+  "approvalPolicy": {
+    "justificationBasedApprovalPolicy": 1
+  },
+  "effectiveAgentApprovalPolicy": {
+    "justificationBasedApprovalPolicy": 1
+  },
+  "effectiveApprovalPolicy": {
+    "justificationBasedApprovalPolicy": 1
+  },
+  "enrolledServices": [
+    {
+      "cloudProduct": "all",
+      "enrollmentLevel": 1
+    }
+  ],
+  "name": "projects/${projectId}/accessApprovalSettings",
+  "preferredRequestExpirationDays": 5
+}
+
+---
+
+PATCH https://accessapproval.googleapis.com/v1/projects/${projectId}/accessApprovalSettings?%24alt=json%3Benum-encoding%3Dint&updateMask=notificationEmails
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: settings.name=projects%2F${projectId}%2FaccessApprovalSettings
+
+{
+  "enrolledServices": [
+    {
+      "cloudProduct": "all",
+      "enrollmentLevel": 1
+    }
+  ],
+  "name": "projects/${projectId}/accessApprovalSettings",
+  "notificationEmails": [
+    "test-maximal-1-${uniqueId}@example.com",
+    "test-maximal-2-${uniqueId}@example.com"
+  ]
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "approvalPolicy": {
+    "justificationBasedApprovalPolicy": 1
+  },
+  "enrolledServices": [
+    {
+      "cloudProduct": "all",
+      "enrollmentLevel": 1
+    }
+  ],
+  "name": "projects/${projectId}/accessApprovalSettings",
+  "notificationEmails": [
+    "test-maximal-1-${uniqueId}@example.com",
+    "test-maximal-2-${uniqueId}@example.com"
+  ],
+  "preferredRequestExpirationDays": 5
+}
+
+---
+
+GET https://accessapproval.googleapis.com/v1/projects/${projectId}/accessApprovalSettings?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2FaccessApprovalSettings
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "agentApprovalPolicy": {},
+  "approvalPolicy": {
+    "justificationBasedApprovalPolicy": 1
+  },
+  "effectiveAgentApprovalPolicy": {
+    "justificationBasedApprovalPolicy": 1
+  },
+  "effectiveApprovalPolicy": {
+    "justificationBasedApprovalPolicy": 1
+  },
+  "enrolledServices": [
+    {
+      "cloudProduct": "all",
+      "enrollmentLevel": 1
+    }
+  ],
+  "name": "projects/${projectId}/accessApprovalSettings",
+  "preferredRequestExpirationDays": 5
+}
+
+---
+
+# Phase: UPDATE
+GET https://accessapproval.googleapis.com/v1/projects/${projectId}/accessApprovalSettings?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2FaccessApprovalSettings
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "agentApprovalPolicy": {},
+  "approvalPolicy": {
+    "justificationBasedApprovalPolicy": 1
+  },
+  "effectiveAgentApprovalPolicy": {
+    "justificationBasedApprovalPolicy": 1
+  },
+  "effectiveApprovalPolicy": {
+    "justificationBasedApprovalPolicy": 1
+  },
+  "enrolledServices": [
+    {
+      "cloudProduct": "all",
+      "enrollmentLevel": 1
+    }
+  ],
+  "name": "projects/${projectId}/accessApprovalSettings",
+  "notificationEmails": [
+    "test-maximal-1-${uniqueId}@example.com",
+    "test-maximal-2-${uniqueId}@example.com"
+  ],
+  "preferredRequestExpirationDays": 5
+}
+
+---
+
+PATCH https://accessapproval.googleapis.com/v1/projects/${projectId}/accessApprovalSettings?%24alt=json%3Benum-encoding%3Dint&updateMask=notificationEmails
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: settings.name=projects%2F${projectId}%2FaccessApprovalSettings
+
+{
+  "enrolledServices": [
+    {
+      "cloudProduct": "all",
+      "enrollmentLevel": 1
+    }
+  ],
+  "name": "projects/${projectId}/accessApprovalSettings",
+  "notificationEmails": [
+    "test-maximal-updated-${uniqueId}@example.com"
+  ]
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "approvalPolicy": {
+    "justificationBasedApprovalPolicy": 1
+  },
+  "enrolledServices": [
+    {
+      "cloudProduct": "all",
+      "enrollmentLevel": 1
+    }
+  ],
+  "name": "projects/${projectId}/accessApprovalSettings",
+  "notificationEmails": [
+    "test-maximal-updated-${uniqueId}@example.com"
+  ],
+  "preferredRequestExpirationDays": 5
+}
+
+---
+
+# Phase: DELETE
+GET https://accessapproval.googleapis.com/v1/projects/${projectId}/accessApprovalSettings?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2FaccessApprovalSettings
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "agentApprovalPolicy": {},
+  "approvalPolicy": {
+    "justificationBasedApprovalPolicy": 1
+  },
+  "effectiveAgentApprovalPolicy": {
+    "justificationBasedApprovalPolicy": 1
+  },
+  "effectiveApprovalPolicy": {
+    "justificationBasedApprovalPolicy": 1
+  },
+  "enrolledServices": [
+    {
+      "cloudProduct": "all",
+      "enrollmentLevel": 1
+    }
+  ],
+  "name": "projects/${projectId}/accessApprovalSettings",
+  "notificationEmails": [
+    "test-maximal-1-${uniqueId}@example.com",
+    "test-maximal-2-${uniqueId}@example.com"
+  ],
+  "preferredRequestExpirationDays": 5
+}
+
+---
+
+DELETE https://accessapproval.googleapis.com/v1/projects/${projectId}/accessApprovalSettings?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2FaccessApprovalSettings
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{}

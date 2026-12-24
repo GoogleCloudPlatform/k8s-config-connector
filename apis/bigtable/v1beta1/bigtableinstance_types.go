@@ -47,6 +47,11 @@ type BigtableInstanceSpec struct {
 	// +optional
 	InstanceType *string `json:"instanceType,omitempty"`
 
+	// The edition of the instance. One of "ENTERPRISE" or "ENTERPRISE_PLUS". Defaults to "ENTERPRISE".
+	// +optional
+	// +kcc:proto:field=google.bigtable.admin.v2.Instance.edition
+	Edition *string `json:"edition,omitempty"`
+
 	/*NOTYET
 	// Labels are a flexible and lightweight mechanism for organizing cloud
 	//  resources into groups that reflect a customer's organizational needs and
@@ -81,6 +86,7 @@ type InstanceAutoscalingConfig struct {
 	StorageTarget *int64 `json:"storageTarget,omitempty"`
 }
 
+// +kcc:proto=google.bigtable.admin.v2.Cluster
 type InstanceCluster struct {
 	/* A list of Autoscaling configurations. Only one element is used and allowed. */
 	// +optional
@@ -98,6 +104,11 @@ type InstanceCluster struct {
 	// 3) All clusters within an instance must use the same CMEK key access to this encryption key.
 	// +optional
 	KmsKeyRef *kmsv1beta1.KMSCryptoKeyRef `json:"kmsKeyRef,omitempty"`
+
+	/* The node scaling factor of this cluster. One of "NodeScalingFactor1X" or "NodeScalingFactor2X". Defaults to "NodeScalingFactor1X". */
+	// +optional
+	// +kcc:proto:field=google.bigtable.admin.v2.Cluster.node_scaling_factor
+	NodeScalingFactor *string `json:"nodeScalingFactor,omitempty"`
 
 	/* The number of nodes in the cluster. If no value is set, Cloud Bigtable automatically allocates nodes based on your data footprint and optimized for 50% storage utilization. */
 	// +optional

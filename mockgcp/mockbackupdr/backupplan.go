@@ -90,6 +90,12 @@ func (s *BackupDRV1) CreateBackupPlan(ctx context.Context, req *pb.CreateBackupP
 		// mimic the behavior of the real GCP API
 		obj.BackupVault = strings.ReplaceAll(obj.BackupVault, name.Project.ID, fmt.Sprintf("%v", name.Project.Number))
 
+		if obj.GetResourceType() == "sqladmin.googleapis.com/Instance" {
+			obj.RevisionId = "163c3760"
+			obj.RevisionName = fmt.Sprintf("projects/%v/locations/%s/backupPlans/%s/revisions/%s", name.Project.Number, name.Location, name.BackupPlan, obj.RevisionId)
+			obj.SupportedResourceTypes = []string{obj.GetResourceType()}
+		}
+
 		lroMetadata.EndTime = timestamppb.New(time.Now())
 		if err := s.storage.Update(ctx, fqn, obj); err != nil {
 			return nil, err

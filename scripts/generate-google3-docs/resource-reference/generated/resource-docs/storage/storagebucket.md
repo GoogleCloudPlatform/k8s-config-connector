@@ -112,6 +112,7 @@ customPlacementConfig:
   dataLocations:
   - string
 defaultEventBasedHold: boolean
+enableObjectRetention: boolean
 encryption:
   kmsKeyRef:
     external: string
@@ -346,6 +347,16 @@ website:
         <td>
             <p><code class="apitype">boolean</code></p>
             <p>Whether or not to automatically apply an eventBasedHold to new objects added to the bucket.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>enableObjectRetention</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">boolean</code></p>
+            <p>Immutable. Enables each object in the bucket to have its own retention policy, which prevents deletion until stored for a specific length of time. Caution: Once enabled, it cannot be disabled.</p>
         </td>
     </tr>
     <tr>

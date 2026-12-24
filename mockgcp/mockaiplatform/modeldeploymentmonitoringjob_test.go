@@ -72,8 +72,8 @@ func TestModelDeploymentMonitoringJobCRUD(t *testing.T) {
 	if created.GetName() == "" {
 		t.Fatalf("expected non-empty name, got %q", created.GetName())
 	}
-	if created.GetState() != pb.JobState_JOB_STATE_RUNNING {
-		t.Errorf("expected state %v, got %v", pb.JobState_JOB_STATE_RUNNING, created.GetState())
+	if created.GetState() != pb.JobState_JOB_STATE_PENDING {
+		t.Errorf("expected state %v, got %v", pb.JobState_JOB_STATE_PENDING, created.GetState())
 	}
 	if created.GetScheduleState() != pb.ModelDeploymentMonitoringJob_OFFLINE {
 		t.Errorf("expected schedule state %v, got %v", pb.ModelDeploymentMonitoringJob_OFFLINE, created.GetScheduleState())
@@ -156,7 +156,19 @@ func TestModelDeploymentMonitoringJobCRUD(t *testing.T) {
 		t.Errorf("expected non-empty jobs list")
 	}
 
-	// 6. Delete ModelDeploymentMonitoringJob
+	// 6. Delete ModelDeploymentMonitoringJob requires Pause first when in RUNNING state
+	_, err = service.DeleteModelDeploymentMonitoringJob(ctx, &pb.DeleteModelDeploymentMonitoringJobRequest{
+		Name: created.GetName(),
+	})
+	if status.Code(err) != codes.FailedPrecondition {
+		t.Fatalf("expected FailedPrecondition when deleting RUNNING job, got %v", err)
+	}
+
+	_, err = service.PauseModelDeploymentMonitoringJob(ctx, &pb.PauseModelDeploymentMonitoringJobRequest{Name: created.GetName()})
+	if err != nil {
+		t.Fatalf("PauseModelDeploymentMonitoringJob failed: %v", err)
+	}
+
 	deleteOp, err := service.DeleteModelDeploymentMonitoringJob(ctx, &pb.DeleteModelDeploymentMonitoringJobRequest{
 		Name: created.GetName(),
 	})

@@ -28,6 +28,7 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 	}
 
 	replacements.ReplacePath(".createTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".currentVersion.createTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".updateTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".lastModified", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".response.createTime", mockgcpregistry.PlaceholderTimestamp)
@@ -57,13 +58,45 @@ func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcp
 		}
 	}
 
+	previsitStoredInfoType := func(val string) {
+		if strings.Contains(val, "/storedInfoTypes/") {
+			tokens := strings.Split(val, "/")
+			for i := 0; i < len(tokens)-1; i++ {
+				if tokens[i] == "storedInfoTypes" {
+					id := tokens[i+1]
+					if idx := strings.Index(id, "?"); idx != -1 {
+						id = id[:idx]
+					}
+					if isNumeric(id) {
+						replacements.ReplaceStringValue(id, "${storedInfoTypeId}")
+					}
+				}
+			}
+		}
+	}
+
 	previsitConnection(event.URL())
+	previsitStoredInfoType(event.URL())
 
 	event.VisitRequestStringValues(func(path string, value string) {
 		previsitConnection(value)
+		previsitStoredInfoType(value)
 	})
 
 	event.VisitResponseStringValues(func(path string, value string) {
 		previsitConnection(value)
+		previsitStoredInfoType(value)
 	})
+}
+
+func isNumeric(s string) bool {
+	if len(s) == 0 {
+		return false
+	}
+	for _, c := range s {
+		if c < '0' || c > '9' {
+			return false
+		}
+	}
+	return true
 }

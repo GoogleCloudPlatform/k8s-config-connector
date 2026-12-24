@@ -112,6 +112,13 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 					}
 				}
 			}
+			if props, ok := obj["properties"].(map[string]any); ok {
+				if md, ok := props["metadata"].(map[string]any); ok {
+					if md["fingerprint"] != nil {
+						md["fingerprint"] = PlaceholderFingerprint
+					}
+				}
+			}
 
 			if obj["creationTimestamp"] != nil {
 				obj["creationTimestamp"] = mockgcpregistry.PlaceholderTimestamp
@@ -138,6 +145,33 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 			}
 			if obj["IPAddress"] != nil {
 				obj["IPAddress"] = "8.8.8.8"
+			}
+			if obj["ipAddress"] != nil {
+				obj["ipAddress"] = "8.8.8.8"
+			}
+			if obj["stateDetails"] != nil {
+				obj["stateDetails"] = "[2024-04-01T12:34:56.123456Z]: Connected."
+			}
+			if obj["name"] == "default" {
+				delete(obj, "peerings")
+			}
+			if peerings, ok := obj["peerings"].([]any); ok {
+				for _, p := range peerings {
+					if pMap, ok := p.(map[string]any); ok {
+						if pMap["stateDetails"] != nil {
+							pMap["stateDetails"] = "[2024-04-01T12:34:56.123456Z]: Connected."
+						}
+					}
+				}
+			}
+			if vpnInterfaces, ok := obj["vpnInterfaces"].([]any); ok {
+				for _, vi := range vpnInterfaces {
+					if viMap, ok := vi.(map[string]any); ok {
+						if viMap["ipAddress"] != nil {
+							viMap["ipAddress"] = "8.8.8.8"
+						}
+					}
+				}
 			}
 		}
 
@@ -190,6 +224,8 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 	// BackendService
 	replacements.SortSlice(".backends")
 
+	replacements.ReplacePath(".properties.metadata.fingerprint", PlaceholderFingerprint)
+
 	// FutureReservation
 	replacements.ReplacePath(".status.existingMatchingUsageInfo.timestamp", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".status.observedState.status.existingMatchingUsageInfo.timestamp", mockgcpregistry.PlaceholderTimestamp)
@@ -197,6 +233,18 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 	// License
 	replacements.ReplacePath(".licenseCode", 1234567890)
 	replacements.ReplacePath(".status.observedState.licenseCode", 1234567890)
+
+	// GlobalFrontendSettings nested operation response
+	if strings.Contains(url, "/globalFrontendSettings") {
+		replacements.TransformObject(".operation", func(m map[string]any) {
+			if m["kind"] == "compute#operation" {
+				m["insertTime"] = mockgcpregistry.PlaceholderTimestamp
+				m["startTime"] = mockgcpregistry.PlaceholderTimestamp
+				m["id"] = "000000000000000000000"
+				m["user"] = "user@example.com"
+			}
+		})
+	}
 
 	transformComputeResources := func(m map[string]any) {
 		if m["kind"] == "compute#urlMap" {
@@ -329,8 +377,8 @@ func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcp
 				if v := tokens[n-1]; v == "default" || v == "instanceSettings" || v == "snapshotSettings" {
 					// Don't replace singleton resources or "default" (used for both subnetwork and network)
 					// We could instead do something like this:  replacements.ReplaceStringValue(kind + "/" + v, kind + "/" + placeholder)
-				} else if strings.HasPrefix(v, "computeaddress-1a-") || strings.HasPrefix(v, "computeaddress-1b-") || strings.HasPrefix(v, "computeaddress-2a-") || strings.HasPrefix(v, "computeaddress-2b-") || strings.HasPrefix(v, "computeforwardingrule-1a-") || strings.HasPrefix(v, "computeforwardingrule-1b-") || strings.HasPrefix(v, "computeforwardingrule-2a-") || strings.HasPrefix(v, "computeforwardingrule-2b-") {
-					// Keep forwardingRule and address name to distinguish -1a, -1b, -2a, -2b, do not normalize them to ${forwardingRuleID} or ${addressID}
+				} else if strings.HasPrefix(v, "computeaddress-1a-") || strings.HasPrefix(v, "computeaddress-1b-") || strings.HasPrefix(v, "computeaddress-2a-") || strings.HasPrefix(v, "computeaddress-2b-") || strings.HasPrefix(v, "computeforwardingrule-1a-") || strings.HasPrefix(v, "computeforwardingrule-1b-") || strings.HasPrefix(v, "computeforwardingrule-2a-") || strings.HasPrefix(v, "computeforwardingrule-2b-") || strings.HasPrefix(v, "computenetworkattachment-1-") || strings.HasPrefix(v, "computenetworkattachment-2-") {
+					// Keep numbered address, forwardingRule, and networkAttachment names to distinguish multiple dependencies, do not normalize them to ${addressID}, ${forwardingRuleID}, or ${networkAttachmentID}
 				} else {
 					replacements.ReplaceStringValue(v, namePlaceholder)
 				}

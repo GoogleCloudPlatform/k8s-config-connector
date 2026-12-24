@@ -816,6 +816,10 @@ type ClusterConfig struct {
 	// +optional
 	AutoscalingConfig *ClusterAutoscalingConfig `json:"autoscalingConfig,omitempty"`
 
+	/* Immutable. Optional. The type of the cluster. Possible values: CLUSTER_TYPE_UNSPECIFIED, STANDARD, SINGLE_NODE, ZERO_SCALE */
+	// +optional
+	ClusterType *string `json:"clusterType,omitempty"`
+
 	/* Immutable. Optional. The config for Dataproc metrics. */
 	// +optional
 	DataprocMetricConfig *ClusterDataprocMetricConfig `json:"dataprocMetricConfig,omitempty"`

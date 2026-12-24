@@ -45,4 +45,5 @@ status:
       - effect: NO_SCHEDULE
         key: newKey
         value: newValue
+    status: RUNNING
     version: 1.30.5-gke.1014001

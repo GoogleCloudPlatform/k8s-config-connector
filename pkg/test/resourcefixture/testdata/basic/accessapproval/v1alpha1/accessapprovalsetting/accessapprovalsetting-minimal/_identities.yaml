@@ -1,0 +1,6 @@
+- caisURL: //accessapproval.googleapis.com/projects/${projectId}/accessApprovalSettings
+  group: accessapproval.cnrm.cloud.google.com
+  kind: AccessApprovalSetting
+  name: accessapprovalsetting-minimal-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1

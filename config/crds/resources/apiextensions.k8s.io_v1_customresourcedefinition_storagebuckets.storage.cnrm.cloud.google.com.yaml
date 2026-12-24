@@ -135,6 +135,11 @@ spec:
                 description: Whether or not to automatically apply an eventBasedHold
                   to new objects added to the bucket.
                 type: boolean
+              enableObjectRetention:
+                description: 'Immutable. Enables each object in the bucket to have
+                  its own retention policy, which prevents deletion until stored for
+                  a specific length of time. Caution: Once enabled, it cannot be disabled.'
+                type: boolean
               encryption:
                 description: The bucket's encryption configuration.
                 properties:

@@ -1,6 +1,7 @@
+# Phase: CREATE
 GET https://dataproc.googleapis.com/v1/projects/${projectId}/locations/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1 (mockgcp)
 
 404 Not Found
 Content-Type: application/json; charset=UTF-8
@@ -15,7 +16,7 @@ X-Xss-Protection: 0
 {
   "error": {
     "code": 404,
-    "message": "autoscalingPolicy \"projects/${projectId}/locations/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}\" not found",
+    "message": "autoscalingPolicy \"projects/${projectId}/regions/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}\" not found",
     "status": "NOT_FOUND"
   }
 }
@@ -24,7 +25,7 @@ X-Xss-Protection: 0
 
 POST https://dataproc.googleapis.com/v1/projects/${projectId}/locations/us-central1/autoscalingPolicies?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1 (mockgcp)
 
 {
   "basicAlgorithm": {
@@ -59,18 +60,19 @@ X-Xss-Protection: 0
     "yarnConfig": {
       "gracefulDecommissionTimeout": "30s",
       "scaleDownFactor": 0.5,
-      "scaleDownMinWorkerFraction": 1,
-      "scaleUpFactor": 0.5,
-      "scaleUpMinWorkerFraction": 0.5
+      "scaleUpFactor": 0.5
     }
   },
   "id": "000000000000000000000",
-  "name": "projects/${projectId}/locations/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}",
+  "name": "projects/${projectId}/regions/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}",
   "secondaryWorkerConfig": {
-    "maxInstances": 2
+    "maxInstances": 2,
+    "weight": 1
   },
   "workerConfig": {
-    "maxInstances": 2
+    "maxInstances": 2,
+    "minInstances": 2,
+    "weight": 1
   }
 }
 
@@ -78,7 +80,7 @@ X-Xss-Protection: 0
 
 GET https://dataproc.googleapis.com/v1/projects/${projectId}/locations/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1 (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -96,18 +98,19 @@ X-Xss-Protection: 0
     "yarnConfig": {
       "gracefulDecommissionTimeout": "30s",
       "scaleDownFactor": 0.5,
-      "scaleDownMinWorkerFraction": 1,
-      "scaleUpFactor": 0.5,
-      "scaleUpMinWorkerFraction": 0.5
+      "scaleUpFactor": 0.5
     }
   },
   "id": "000000000000000000000",
-  "name": "projects/${projectId}/locations/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}",
+  "name": "projects/${projectId}/regions/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}",
   "secondaryWorkerConfig": {
-    "maxInstances": 2
+    "maxInstances": 2,
+    "weight": 1
   },
   "workerConfig": {
-    "maxInstances": 2
+    "maxInstances": 2,
+    "minInstances": 2,
+    "weight": 1
   }
 }
 
@@ -115,7 +118,7 @@ X-Xss-Protection: 0
 
 GET https://dataproc.googleapis.com/v1/projects/${projectId}/locations/us-central1/workflowTemplates/dataprocworkflowtemplate-${uniqueId}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1 (mockgcp)
 
 404 Not Found
 Content-Type: application/json; charset=UTF-8
@@ -130,7 +133,7 @@ X-Xss-Protection: 0
 {
   "error": {
     "code": 404,
-    "message": "WorkflowTemplate \"projects/${projectId}/locations/us-central1/workflowTemplates/dataprocworkflowtemplate-${uniqueId}\" not found.",
+    "message": "WorkflowTemplate \"projects/${projectId}/regions/us-central1/workflowTemplates/dataprocworkflowtemplate-${uniqueId}\" not found.",
     "status": "NOT_FOUND"
   }
 }
@@ -139,7 +142,7 @@ X-Xss-Protection: 0
 
 POST https://dataproc.googleapis.com/v1/projects/${projectId}/locations/us-central1/workflowTemplates?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1 (mockgcp)
 
 {
   "id": "000000000000000000000",
@@ -237,13 +240,13 @@ X-Xss-Protection: 0
     "foo": "bar",
     "managed-by-cnrm": "true"
   },
-  "name": "projects/${projectId}/locations/us-central1/workflowTemplates/dataprocworkflowtemplate-${uniqueId}",
+  "name": "projects/${projectId}/regions/us-central1/workflowTemplates/dataprocworkflowtemplate-${uniqueId}",
   "placement": {
     "managedCluster": {
       "clusterName": "test-cluster",
       "config": {
         "autoscalingConfig": {
-          "policyUri": "projects/${projectId}/locations/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}"
+          "policyUri": "projects/${projectId}/regions/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}"
         },
         "gceClusterConfig": {
           "tags": [
@@ -273,14 +276,15 @@ X-Xss-Protection: 0
       }
     }
   },
-  "updateTime": "2024-04-01T12:34:56.123456Z"
+  "updateTime": "2024-04-01T12:34:56.123456Z",
+  "version": 1
 }
 
 ---
 
 GET https://dataproc.googleapis.com/v1/projects/${projectId}/locations/us-central1/workflowTemplates/dataprocworkflowtemplate-${uniqueId}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1 (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -317,13 +321,13 @@ X-Xss-Protection: 0
     "foo": "bar",
     "managed-by-cnrm": "true"
   },
-  "name": "projects/${projectId}/locations/us-central1/workflowTemplates/dataprocworkflowtemplate-${uniqueId}",
+  "name": "projects/${projectId}/regions/us-central1/workflowTemplates/dataprocworkflowtemplate-${uniqueId}",
   "placement": {
     "managedCluster": {
       "clusterName": "test-cluster",
       "config": {
         "autoscalingConfig": {
-          "policyUri": "projects/${projectId}/locations/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}"
+          "policyUri": "projects/${projectId}/regions/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}"
         },
         "gceClusterConfig": {
           "tags": [
@@ -353,14 +357,16 @@ X-Xss-Protection: 0
       }
     }
   },
-  "updateTime": "2024-04-01T12:34:56.123456Z"
+  "updateTime": "2024-04-01T12:34:56.123456Z",
+  "version": 1
 }
 
 ---
 
+# Phase: DELETE
 DELETE https://dataproc.googleapis.com/v1/projects/${projectId}/locations/us-central1/workflowTemplates/dataprocworkflowtemplate-${uniqueId}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1 (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -378,7 +384,7 @@ X-Xss-Protection: 0
 
 GET https://dataproc.googleapis.com/v1/projects/${projectId}/locations/us-central1/workflowTemplates/dataprocworkflowtemplate-${uniqueId}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1 (mockgcp)
 
 404 Not Found
 Content-Type: application/json; charset=UTF-8
@@ -393,7 +399,7 @@ X-Xss-Protection: 0
 {
   "error": {
     "code": 404,
-    "message": "WorkflowTemplate \"projects/${projectId}/locations/us-central1/workflowTemplates/dataprocworkflowtemplate-${uniqueId}\" not found.",
+    "message": "WorkflowTemplate \"projects/${projectId}/regions/us-central1/workflowTemplates/dataprocworkflowtemplate-${uniqueId}\" not found.",
     "status": "NOT_FOUND"
   }
 }
@@ -402,7 +408,7 @@ X-Xss-Protection: 0
 
 GET https://dataproc.googleapis.com/v1/projects/${projectId}/locations/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1 (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -420,18 +426,19 @@ X-Xss-Protection: 0
     "yarnConfig": {
       "gracefulDecommissionTimeout": "30s",
       "scaleDownFactor": 0.5,
-      "scaleDownMinWorkerFraction": 1,
-      "scaleUpFactor": 0.5,
-      "scaleUpMinWorkerFraction": 0.5
+      "scaleUpFactor": 0.5
     }
   },
   "id": "000000000000000000000",
-  "name": "projects/${projectId}/locations/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}",
+  "name": "projects/${projectId}/regions/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}",
   "secondaryWorkerConfig": {
-    "maxInstances": 2
+    "maxInstances": 2,
+    "weight": 1
   },
   "workerConfig": {
-    "maxInstances": 2
+    "maxInstances": 2,
+    "minInstances": 2,
+    "weight": 1
   }
 }
 
@@ -439,7 +446,7 @@ X-Xss-Protection: 0
 
 DELETE https://dataproc.googleapis.com/v1/projects/${projectId}/locations/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1 (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -457,7 +464,7 @@ X-Xss-Protection: 0
 
 GET https://dataproc.googleapis.com/v1/projects/${projectId}/locations/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}?alt=json
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1 (mockgcp)
 
 404 Not Found
 Content-Type: application/json; charset=UTF-8
@@ -472,7 +479,7 @@ X-Xss-Protection: 0
 {
   "error": {
     "code": 404,
-    "message": "autoscalingPolicy \"projects/${projectId}/locations/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}\" not found",
+    "message": "autoscalingPolicy \"projects/${projectId}/regions/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}\" not found",
     "status": "NOT_FOUND"
   }
 }

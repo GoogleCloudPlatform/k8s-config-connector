@@ -16,8 +16,10 @@ package sql
 
 import (
 	"fmt"
+	"strings"
 
 	computerefs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/compute/refs"
+	computev1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/compute/v1alpha1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/privateca/privatecarefs"
 
 	storagev1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/storage/v1beta1"
@@ -26,6 +28,7 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
 	kmsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/kms/v1beta1"
+	apirefs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs"
 	refs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	refsv1beta1secret "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1/secret"
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/sql/v1beta1"
@@ -143,25 +146,29 @@ func InstanceRootPasswordKRMToGCP(in *refsv1beta1secret.Legacy) string {
 
 func InstanceSettingsKRMToGCP(in krm.InstanceSettings, labels map[string]string) *api.Settings {
 	out := &api.Settings{
-		ActivationPolicy:            direct.ValueOf(in.ActivationPolicy),
-		ActiveDirectoryConfig:       InstanceActiveDirectoryConfigKRMToGCP(in.ActiveDirectoryConfig),
-		AdvancedMachineFeatures:     InstanceAdvancedMachineFeaturesKRMToGCP(in.AdvancedMachineFeatures),
-		AuthorizedGaeApplications:   in.AuthorizedGaeApplications,
-		AvailabilityType:            direct.ValueOf(in.AvailabilityType),
-		BackupConfiguration:         InstanceBackupConfigurationKRMToGCP(in.BackupConfiguration),
-		Collation:                   direct.ValueOf(in.Collation),
-		ConnectorEnforcement:        direct.ValueOf(in.ConnectorEnforcement),
-		CrashSafeReplicationEnabled: direct.ValueOf(in.CrashSafeReplication),
-		DataCacheConfig:             InstanceDataCacheConfigKRMToGCP(in.DataCacheConfig),
-		DataDiskSizeGb:              direct.ValueOf(in.DiskSize),
-		DataDiskType:                direct.ValueOf(in.DiskType),
-		DatabaseFlags:               InstanceDatabaseFlagsKRMToGCP(in.DatabaseFlags),
-		DatabaseReplicationEnabled:  direct.ValueOf(in.DatabaseReplicationEnabled),
-		DeletionProtectionEnabled:   direct.ValueOf(in.DeletionProtectionEnabled),
-		DenyMaintenancePeriods:      InstanceDenyMaintenancePeriodsKRMToGCP(in.DenyMaintenancePeriod),
-		Edition:                     direct.ValueOf(in.Edition),
+		ActivationPolicy:              direct.ValueOf(in.ActivationPolicy),
+		ActiveDirectoryConfig:         InstanceActiveDirectoryConfigKRMToGCP(in.ActiveDirectoryConfig),
+		AdvancedMachineFeatures:       InstanceAdvancedMachineFeaturesKRMToGCP(in.AdvancedMachineFeatures),
+		AuthorizedGaeApplications:     in.AuthorizedGaeApplications,
+		AvailabilityType:              direct.ValueOf(in.AvailabilityType),
+		BackupConfiguration:           InstanceBackupConfigurationKRMToGCP(in.BackupConfiguration),
+		Collation:                     direct.ValueOf(in.Collation),
+		ConnectorEnforcement:          direct.ValueOf(in.ConnectorEnforcement),
+		CrashSafeReplicationEnabled:   direct.ValueOf(in.CrashSafeReplication),
+		ConnectionPoolConfig:          InstanceConnectionPoolConfigKRMToGCP(in.ConnectionPoolConfig),
+		DataCacheConfig:               InstanceDataCacheConfigKRMToGCP(in.DataCacheConfig),
+		DataDiskProvisionedIops:       direct.ValueOf(in.DataDiskProvisionedIops),
+		DataDiskProvisionedThroughput: direct.ValueOf(in.DataDiskProvisionedThroughput),
+		DataDiskSizeGb:                direct.ValueOf(in.DiskSize),
+		DataDiskType:                  direct.ValueOf(in.DiskType),
+		DatabaseFlags:                 InstanceDatabaseFlagsKRMToGCP(in.DatabaseFlags),
+		DatabaseReplicationEnabled:    direct.ValueOf(in.DatabaseReplicationEnabled),
+		DeletionProtectionEnabled:     direct.ValueOf(in.DeletionProtectionEnabled),
+		DenyMaintenancePeriods:        InstanceDenyMaintenancePeriodsKRMToGCP(in.DenyMaintenancePeriod),
+		Edition:                       direct.ValueOf(in.Edition),
 		// EnableDataplexIntegration is not supported in KRM API.
 		// EnableGoogleMlIntegration is not supported in KRM API.
+		FinalBackupConfig:        InstanceFinalBackupConfigKRMToGCP(in.FinalBackupConfig),
 		InsightsConfig:           InstanceInsightsConfigKRMToGCP(in.InsightsConfig),
 		IpConfiguration:          InstanceIpConfigurationKRMToGCP(in.IpConfiguration),
 		Kind:                     "sql#settings",
@@ -170,6 +177,7 @@ func InstanceSettingsKRMToGCP(in krm.InstanceSettings, labels map[string]string)
 		PasswordValidationPolicy: InstancePasswordValidationPolicyKRMToGCP(in.PasswordValidationPolicy),
 		PricingPlan:              direct.ValueOf(in.PricingPlan),
 		ReplicationType:          direct.ValueOf(in.ReplicationType),
+		RetainBackupsOnDelete:    direct.ValueOf(in.RetainBackupsOnDelete),
 		// SettingsVersion is omitted because it is not part of the "desired state".
 		SqlServerAuditConfig:   InstanceSqlServerAuditConfigKRMToGCP(in.SqlServerAuditConfig),
 		StorageAutoResize:      in.DiskAutoresize,
@@ -182,6 +190,12 @@ func InstanceSettingsKRMToGCP(in krm.InstanceSettings, labels map[string]string)
 	if in.CrashSafeReplication != nil {
 		out.ForceSendFields = append(out.ForceSendFields, "CrashSafeReplicationEnabled")
 	}
+	if in.DataDiskProvisionedIops != nil {
+		out.ForceSendFields = append(out.ForceSendFields, "DataDiskProvisionedIops")
+	}
+	if in.DataDiskProvisionedThroughput != nil {
+		out.ForceSendFields = append(out.ForceSendFields, "DataDiskProvisionedThroughput")
+	}
 	if in.DatabaseReplicationEnabled != nil {
 		out.ForceSendFields = append(out.ForceSendFields, "DatabaseReplicationEnabled")
 	}
@@ -193,6 +207,29 @@ func InstanceSettingsKRMToGCP(in krm.InstanceSettings, labels map[string]string)
 	}
 	if in.DiskAutoresizeLimit != nil {
 		out.ForceSendFields = append(out.ForceSendFields, "StorageAutoResizeLimit")
+	}
+	if in.RetainBackupsOnDelete != nil {
+		out.ForceSendFields = append(out.ForceSendFields, "RetainBackupsOnDelete")
+	}
+
+	return out
+}
+
+func InstanceFinalBackupConfigKRMToGCP(in *krm.InstanceFinalBackupConfig) *api.FinalBackupConfig {
+	if in == nil {
+		return nil
+	}
+
+	out := &api.FinalBackupConfig{
+		Enabled:       direct.ValueOf(in.Enabled),
+		RetentionDays: direct.ValueOf(in.RetentionDays),
+	}
+
+	if in.Enabled != nil {
+		out.ForceSendFields = append(out.ForceSendFields, "Enabled")
+	}
+	if in.RetentionDays != nil {
+		out.ForceSendFields = append(out.ForceSendFields, "RetentionDays")
 	}
 
 	return out
@@ -332,6 +369,44 @@ func InstanceBackupRetentionSettingsKRMToGCP(in *krm.InstanceBackupRetentionSett
 	return out
 }
 
+func InstanceConnectionPoolConfigKRMToGCP(in *krm.InstanceConnectionPoolConfig) *api.ConnectionPoolConfig {
+	if in == nil {
+		return nil
+	}
+
+	out := &api.ConnectionPoolConfig{
+		ConnectionPoolingEnabled: direct.ValueOf(in.ConnectionPoolingEnabled),
+		Flags:                    InstanceConnectionPoolFlagsKRMToGCP(in.Flags),
+	}
+
+	if in.ConnectionPoolingEnabled != nil {
+		out.ForceSendFields = append(out.ForceSendFields, "ConnectionPoolingEnabled")
+	}
+
+	return out
+}
+
+func InstanceConnectionPoolFlagsKRMToGCP(in []krm.InstanceConnectionPoolFlags) []*api.ConnectionPoolFlags {
+	if in == nil {
+		return nil
+	}
+	out := make([]*api.ConnectionPoolFlags, 0, len(in))
+	for _, flag := range in {
+		item := &api.ConnectionPoolFlags{
+			Name:  direct.ValueOf(flag.Name),
+			Value: direct.ValueOf(flag.Value),
+		}
+		if flag.Name != nil {
+			item.ForceSendFields = append(item.ForceSendFields, "Name")
+		}
+		if flag.Value != nil {
+			item.ForceSendFields = append(item.ForceSendFields, "Value")
+		}
+		out = append(out, item)
+	}
+	return out
+}
+
 func InstanceDataCacheConfigKRMToGCP(in *krm.InstanceDataCacheConfig) *api.DataCacheConfig {
 	if in == nil {
 		return nil
@@ -384,13 +459,17 @@ func InstanceInsightsConfigKRMToGCP(in *krm.InstanceInsightsConfig) *api.Insight
 	}
 
 	out := &api.InsightsConfig{
-		QueryInsightsEnabled:  direct.ValueOf(in.QueryInsightsEnabled),
-		QueryPlansPerMinute:   direct.ValueOf(in.QueryPlansPerMinute),
-		QueryStringLength:     direct.ValueOf(in.QueryStringLength),
-		RecordApplicationTags: direct.ValueOf(in.RecordApplicationTags),
-		RecordClientAddress:   direct.ValueOf(in.RecordClientAddress),
+		EnhancedQueryInsightsEnabled: direct.ValueOf(in.EnhancedQueryInsightsEnabled),
+		QueryInsightsEnabled:         direct.ValueOf(in.QueryInsightsEnabled),
+		QueryPlansPerMinute:          direct.ValueOf(in.QueryPlansPerMinute),
+		QueryStringLength:            direct.ValueOf(in.QueryStringLength),
+		RecordApplicationTags:        direct.ValueOf(in.RecordApplicationTags),
+		RecordClientAddress:          direct.ValueOf(in.RecordClientAddress),
 	}
 
+	if in.EnhancedQueryInsightsEnabled != nil {
+		out.ForceSendFields = append(out.ForceSendFields, "EnhancedQueryInsightsEnabled")
+	}
 	if in.QueryInsightsEnabled != nil {
 		out.ForceSendFields = append(out.ForceSendFields, "QueryInsightsEnabled")
 	}
@@ -495,14 +574,36 @@ func InstancePscConfigKRMToGCP(in []krm.InstancePscConfig) *api.PscConfig {
 
 	out := &api.PscConfig{
 		AllowedConsumerProjects: inFixed.AllowedConsumerProjects,
+		NetworkAttachmentUri:    InstanceNetworkAttachmentRefKRMToGCP(inFixed.NetworkAttachmentRef),
 		PscEnabled:              direct.ValueOf(inFixed.PscEnabled),
 	}
 
+	if out.NetworkAttachmentUri != "" {
+		out.ForceSendFields = append(out.ForceSendFields, "NetworkAttachmentUri")
+	}
 	if inFixed.PscEnabled != nil {
 		out.ForceSendFields = append(out.ForceSendFields, "PscEnabled")
 	}
 
 	return out
+}
+
+func InstanceNetworkAttachmentRefKRMToGCP(in *computev1alpha1.ComputeNetworkAttachmentRef) string {
+	if in == nil {
+		return ""
+	}
+
+	return normalizeNetworkAttachmentURI(in.External)
+}
+
+func normalizeNetworkAttachmentURI(s string) string {
+	s = strings.TrimPrefix(s, "//compute.googleapis.com/")
+	s = strings.TrimPrefix(s, "https://www.googleapis.com/compute/v1/")
+	s = strings.TrimPrefix(s, "https://compute.googleapis.com/compute/v1/")
+	s = strings.TrimPrefix(s, "https://compute.googleapis.com/v1/")
+	s = apirefs.TrimComputeURIPrefix(s)
+	s = strings.TrimPrefix(s, "https://compute.googleapis.com/")
+	return s
 }
 
 func InstanceLocationPreferenceKRMToGCP(in *krm.InstanceLocationPreference) *api.LocationPreference {
@@ -726,25 +827,29 @@ func InstanceSettingsGCPToKRM(in *api.Settings) krm.InstanceSettings {
 	}
 
 	out := krm.InstanceSettings{
-		ActivationPolicy:           direct.LazyPtr(in.ActivationPolicy),
-		ActiveDirectoryConfig:      InstanceActiveDirectoryConfigGCPToKRM(in.ActiveDirectoryConfig),
-		AdvancedMachineFeatures:    InstanceAdvancedMachineFeaturesGCPToKRM(in.AdvancedMachineFeatures),
-		AuthorizedGaeApplications:  in.AuthorizedGaeApplications,
-		AvailabilityType:           direct.LazyPtr(in.AvailabilityType),
-		BackupConfiguration:        InstanceBackupConfigurationGCPToKRM(in.BackupConfiguration),
-		Collation:                  direct.LazyPtr(in.Collation),
-		ConnectorEnforcement:       direct.LazyPtr(in.ConnectorEnforcement),
-		CrashSafeReplication:       direct.PtrTo(in.CrashSafeReplicationEnabled),
-		DataCacheConfig:            InstanceDataCacheConfigGCPToKRM(in.DataCacheConfig),
-		DiskSize:                   direct.LazyPtr(in.DataDiskSizeGb),
-		DiskType:                   direct.LazyPtr(in.DataDiskType),
-		DatabaseFlags:              InstanceDatabaseFlagsGCPToKRM(in.DatabaseFlags),
-		DatabaseReplicationEnabled: direct.PtrTo(in.DatabaseReplicationEnabled),
-		DeletionProtectionEnabled:  direct.PtrTo(in.DeletionProtectionEnabled),
-		DenyMaintenancePeriod:      InstanceDenyMaintenancePeriodsGCPToKRM(in.DenyMaintenancePeriods),
-		Edition:                    direct.LazyPtr(in.Edition),
+		ActivationPolicy:              direct.LazyPtr(in.ActivationPolicy),
+		ActiveDirectoryConfig:         InstanceActiveDirectoryConfigGCPToKRM(in.ActiveDirectoryConfig),
+		AdvancedMachineFeatures:       InstanceAdvancedMachineFeaturesGCPToKRM(in.AdvancedMachineFeatures),
+		AuthorizedGaeApplications:     in.AuthorizedGaeApplications,
+		AvailabilityType:              direct.LazyPtr(in.AvailabilityType),
+		BackupConfiguration:           InstanceBackupConfigurationGCPToKRM(in.BackupConfiguration),
+		Collation:                     direct.LazyPtr(in.Collation),
+		ConnectorEnforcement:          direct.LazyPtr(in.ConnectorEnforcement),
+		CrashSafeReplication:          direct.PtrTo(in.CrashSafeReplicationEnabled),
+		ConnectionPoolConfig:          InstanceConnectionPoolConfigGCPToKRM(in.ConnectionPoolConfig),
+		DataCacheConfig:               InstanceDataCacheConfigGCPToKRM(in.DataCacheConfig),
+		DataDiskProvisionedIops:       direct.LazyPtr(in.DataDiskProvisionedIops),
+		DataDiskProvisionedThroughput: direct.LazyPtr(in.DataDiskProvisionedThroughput),
+		DiskSize:                      direct.LazyPtr(in.DataDiskSizeGb),
+		DiskType:                      direct.LazyPtr(in.DataDiskType),
+		DatabaseFlags:                 InstanceDatabaseFlagsGCPToKRM(in.DatabaseFlags),
+		DatabaseReplicationEnabled:    direct.PtrTo(in.DatabaseReplicationEnabled),
+		DeletionProtectionEnabled:     direct.PtrTo(in.DeletionProtectionEnabled),
+		DenyMaintenancePeriod:         InstanceDenyMaintenancePeriodsGCPToKRM(in.DenyMaintenancePeriods),
+		Edition:                       direct.LazyPtr(in.Edition),
 		// EnableDataplexIntegration is not supported in KRM API.
 		// EnableGoogleMlIntegration is not supported in KRM API.
+		FinalBackupConfig:        InstanceFinalBackupConfigGCPToKRM(in.FinalBackupConfig),
 		InsightsConfig:           InstanceInsightsConfigGCPToKRM(in.InsightsConfig),
 		IpConfiguration:          InstanceIpConfigurationGCPToKRM(in.IpConfiguration),
 		LocationPreference:       InstanceLocationPreferenceGCPToKRM(in.LocationPreference),
@@ -752,12 +857,26 @@ func InstanceSettingsGCPToKRM(in *api.Settings) krm.InstanceSettings {
 		PasswordValidationPolicy: InstancePasswordValidationPolicyGCPToKRM(in.PasswordValidationPolicy),
 		PricingPlan:              direct.LazyPtr(in.PricingPlan),
 		ReplicationType:          direct.LazyPtr(in.ReplicationType),
+		RetainBackupsOnDelete:    direct.PtrTo(in.RetainBackupsOnDelete),
 		// SettingsVersion is omitted because it is not part of the "desired state".
 		SqlServerAuditConfig: InstanceSqlServerAuditConfigGCPToKRM(in.SqlServerAuditConfig),
 		DiskAutoresize:       in.StorageAutoResize,
 		DiskAutoresizeLimit:  direct.PtrTo(in.StorageAutoResizeLimit),
 		Tier:                 in.Tier,
 		TimeZone:             direct.LazyPtr(in.TimeZone),
+	}
+
+	return out
+}
+
+func InstanceFinalBackupConfigGCPToKRM(in *api.FinalBackupConfig) *krm.InstanceFinalBackupConfig {
+	if in == nil {
+		return nil
+	}
+
+	out := &krm.InstanceFinalBackupConfig{
+		Enabled:       direct.PtrTo(in.Enabled),
+		RetentionDays: direct.PtrTo(in.RetentionDays),
 	}
 
 	return out
@@ -930,6 +1049,37 @@ func InstanceBackupRetentionSettingsGCPToKRM(in *api.BackupRetentionSettings) *k
 	return out
 }
 
+func InstanceConnectionPoolConfigGCPToKRM(in *api.ConnectionPoolConfig) *krm.InstanceConnectionPoolConfig {
+	if in == nil {
+		return nil
+	}
+
+	out := &krm.InstanceConnectionPoolConfig{
+		ConnectionPoolingEnabled: direct.PtrTo(in.ConnectionPoolingEnabled),
+		Flags:                    InstanceConnectionPoolFlagsGCPToKRM(in.Flags),
+	}
+
+	return out
+}
+
+func InstanceConnectionPoolFlagsGCPToKRM(in []*api.ConnectionPoolFlags) []krm.InstanceConnectionPoolFlags {
+	if in == nil {
+		return nil
+	}
+	out := make([]krm.InstanceConnectionPoolFlags, 0, len(in))
+	for _, flag := range in {
+		if flag == nil {
+			continue
+		}
+		item := krm.InstanceConnectionPoolFlags{
+			Name:  direct.PtrTo(flag.Name),
+			Value: direct.LazyPtr(flag.Value),
+		}
+		out = append(out, item)
+	}
+	return out
+}
+
 func InstanceDataCacheConfigGCPToKRM(in *api.DataCacheConfig) *krm.InstanceDataCacheConfig {
 	if in == nil {
 		return nil
@@ -976,11 +1126,12 @@ func InstanceInsightsConfigGCPToKRM(in *api.InsightsConfig) *krm.InstanceInsight
 	}
 
 	out := &krm.InstanceInsightsConfig{
-		QueryInsightsEnabled:  direct.PtrTo(in.QueryInsightsEnabled),
-		QueryPlansPerMinute:   direct.PtrTo(in.QueryPlansPerMinute),
-		QueryStringLength:     direct.PtrTo(in.QueryStringLength),
-		RecordApplicationTags: direct.PtrTo(in.RecordApplicationTags),
-		RecordClientAddress:   direct.PtrTo(in.RecordClientAddress),
+		EnhancedQueryInsightsEnabled: direct.PtrTo(in.EnhancedQueryInsightsEnabled),
+		QueryInsightsEnabled:         direct.PtrTo(in.QueryInsightsEnabled),
+		QueryPlansPerMinute:          direct.PtrTo(in.QueryPlansPerMinute),
+		QueryStringLength:            direct.PtrTo(in.QueryStringLength),
+		RecordApplicationTags:        direct.PtrTo(in.RecordApplicationTags),
+		RecordClientAddress:          direct.PtrTo(in.RecordClientAddress),
 	}
 
 	return out
@@ -1038,11 +1189,22 @@ func InstancePscConfigGCPToKRM(in *api.PscConfig) []krm.InstancePscConfig {
 	out := []krm.InstancePscConfig{
 		{
 			AllowedConsumerProjects: in.AllowedConsumerProjects,
+			NetworkAttachmentRef:    InstanceNetworkAttachmentRefGCPToKRM(in.NetworkAttachmentUri),
 			PscEnabled:              direct.PtrTo(in.PscEnabled),
 		},
 	}
 
 	return out
+}
+
+func InstanceNetworkAttachmentRefGCPToKRM(in string) *computev1alpha1.ComputeNetworkAttachmentRef {
+	if in == "" {
+		return nil
+	}
+
+	return &computev1alpha1.ComputeNetworkAttachmentRef{
+		External: in,
+	}
 }
 
 func InstancePrivateNetworkRefRefGCPToKRM(in string) *computerefs.ComputeNetworkRef {
@@ -1134,10 +1296,16 @@ func SQLInstanceStatusGCPToKRM(in *api.DatabaseInstance) (*krm.SQLInstanceStatus
 		return nil, fmt.Errorf("cannot convert nil DatabaseInstance")
 	}
 
+	var externalRef *string
+	if in.Project != "" && in.Name != "" {
+		externalRef = direct.LazyPtr(fmt.Sprintf("projects/%s/instances/%s", in.Project, in.Name))
+	}
+
 	out := &krm.SQLInstanceStatus{
 		AvailableMaintenanceVersions: in.AvailableMaintenanceVersions,
 		ConnectionName:               direct.LazyPtr(in.ConnectionName),
 		DnsName:                      direct.LazyPtr(in.DnsName),
+		ExternalRef:                  externalRef,
 		FirstIpAddress:               SQLInstanceFirstIpAddressGCPToKRM(in.IpAddresses),
 		InstanceType:                 direct.LazyPtr(in.InstanceType),
 		IpAddress:                    SQLInstanceIpAddressesGCPToKRM(in.IpAddresses),

@@ -1,0 +1,126 @@
+GET https://pubsub.googleapis.com/v1/projects/${projectId}/topics/pubsubtopic0-${uniqueId}?alt=json
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "name": "projects/${projectId}/topics/pubsubtopic0-${uniqueId}"
+}
+
+---
+
+GET https://pubsub.googleapis.com/v1/projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}?alt=json
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "ackDeadlineSeconds": 10,
+  "expirationPolicy": {
+    "ttl": "2678400s"
+  },
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "messageRetentionDuration": "604800s",
+  "name": "projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}",
+  "pushConfig": {},
+  "state": "ACTIVE",
+  "topic": "projects/${projectId}/topics/pubsubtopic0-${uniqueId}"
+}
+
+---
+
+GET https://dataflow.googleapis.com/v1b3/projects/${projectId}/locations/us-central1/jobs/${jobID}?%24alt=json%3Benum-encoding%3Dint&view=JOB_VIEW_SUMMARY
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "currentState": 6,
+  "currentStateTime": "2024-04-01T12:34:56.123456Z",
+  "environment": {
+    "usePublicIps": true,
+    "userAgent": {
+      "removed": "simplicity"
+    },
+    "version": {
+      "removed": "simplicity"
+    }
+  },
+  "id": "000000000000000000000",
+  "jobMetadata": {
+    "removed": "simplicity"
+  },
+  "labels": {
+    "goog-dataflow-provided-template-name": "cloud_pubsub_to_gcs_text_flex",
+    "goog-dataflow-provided-template-type": "flex",
+    "goog-dataflow-provided-template-version": "2024-07-23-00_rc00"
+  },
+  "location": "us-central1",
+  "name": "streamingdataflowflextemplatejob2-${uniqueId}",
+  "projectId": "${projectId}",
+  "replacedByJobId": "${jobID}",
+  "serviceResources": {
+    "zones": [
+      "us-central1-a"
+    ]
+  },
+  "stageStates": [],
+  "startTime": "2024-04-01T12:34:56.123456Z",
+  "type": 2
+}
+
+---
+
+GET https://dataflow.googleapis.com/v1b3/projects/${projectId}/locations/us-central1/jobs/${jobID}?%24alt=json%3Benum-encoding%3Dint&view=JOB_VIEW_SUMMARY
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "currentState": 2,
+  "currentStateTime": "2024-04-01T12:34:56.123456Z",
+  "environment": {
+    "usePublicIps": true,
+    "userAgent": {
+      "removed": "simplicity"
+    },
+    "version": {
+      "removed": "simplicity"
+    }
+  },
+  "id": "000000000000000000000",
+  "jobMetadata": {
+    "removed": "simplicity"
+  },
+  "labels": {
+    "goog-dataflow-provided-template-name": "cloud_pubsub_to_gcs_text_flex",
+    "goog-dataflow-provided-template-type": "flex",
+    "goog-dataflow-provided-template-version": "2024-08-06-00_rc00"
+  },
+  "location": "us-central1",
+  "name": "streamingdataflowflextemplatejob2-${uniqueId}",
+  "projectId": "${projectId}",
+  "replaceJobId": "${jobID}",
+  "satisfiesPzi": true,
+  "serviceResources": {
+    "zones": [
+      "us-central1-a"
+    ]
+  },
+  "stageStates": [],
+  "startTime": "2024-04-01T12:34:56.123456Z",
+  "type": 2
+}

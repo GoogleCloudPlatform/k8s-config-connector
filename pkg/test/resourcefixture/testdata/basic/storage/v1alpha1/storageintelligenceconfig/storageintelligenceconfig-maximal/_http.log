@@ -1,0 +1,234 @@
+# Phase: CREATE
+GET https://storage.googleapis.com/v2/projects/${projectId}/locations/global/intelligenceConfig?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2FintelligenceConfig
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "editionConfig": 1,
+  "effectiveIntelligenceConfig": {
+    "effectiveEdition": 1
+  },
+  "name": "projects/${projectNumber}/locations/global/intelligenceConfig",
+  "trialConfig": {
+    "expireTime": "2027-01-18T10:53:48.343020225Z"
+  },
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+PATCH https://storage.googleapis.com/v2/projects/${projectId}/locations/global/intelligenceConfig?%24alt=json%3Benum-encoding%3Dint&requestId=123456&updateMask=editionConfig%2Cfilter
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: intelligence_config.name=projects%2F${projectId}%2Flocations%2Fglobal%2FintelligenceConfig
+
+{
+  "editionConfig": 5,
+  "filter": {
+    "includedCloudStorageBuckets": {
+      "bucketIdRegexes": [
+        "test-.*"
+      ]
+    },
+    "includedCloudStorageLocations": {
+      "locations": [
+        "us-central1"
+      ]
+    }
+  },
+  "name": "projects/${projectId}/locations/global/intelligenceConfig"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "editionConfig": 5,
+  "effectiveIntelligenceConfig": {
+    "effectiveEdition": 2,
+    "intelligenceConfig": "projects/${projectNumber}/locations/global/intelligenceConfig"
+  },
+  "filter": {
+    "includedCloudStorageBuckets": {
+      "bucketIdRegexes": [
+        "test-.*"
+      ]
+    },
+    "includedCloudStorageLocations": {
+      "locations": [
+        "us-central1"
+      ]
+    }
+  },
+  "name": "projects/${projectNumber}/locations/global/intelligenceConfig",
+  "trialConfig": {
+    "expireTime": "2027-01-18T10:53:48.343020225Z"
+  },
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+# Phase: UPDATE
+GET https://storage.googleapis.com/v2/projects/${projectId}/locations/global/intelligenceConfig?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2FintelligenceConfig
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "editionConfig": 5,
+  "effectiveIntelligenceConfig": {
+    "effectiveEdition": 2,
+    "intelligenceConfig": "projects/${projectNumber}/locations/global/intelligenceConfig"
+  },
+  "filter": {
+    "includedCloudStorageBuckets": {
+      "bucketIdRegexes": [
+        "test-.*"
+      ]
+    },
+    "includedCloudStorageLocations": {
+      "locations": [
+        "us-central1"
+      ]
+    }
+  },
+  "name": "projects/${projectNumber}/locations/global/intelligenceConfig",
+  "trialConfig": {
+    "expireTime": "2027-01-18T10:53:48.343020225Z"
+  },
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+PATCH https://storage.googleapis.com/v2/projects/${projectId}/locations/global/intelligenceConfig?%24alt=json%3Benum-encoding%3Dint&requestId=123456&updateMask=filter
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: intelligence_config.name=projects%2F${projectId}%2Flocations%2Fglobal%2FintelligenceConfig
+
+{
+  "editionConfig": 5,
+  "filter": {
+    "includedCloudStorageBuckets": {
+      "bucketIdRegexes": [
+        "updated-.*"
+      ]
+    },
+    "includedCloudStorageLocations": {
+      "locations": [
+        "us-central1",
+        "us-east1"
+      ]
+    }
+  },
+  "name": "projects/${projectId}/locations/global/intelligenceConfig"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "editionConfig": 5,
+  "effectiveIntelligenceConfig": {
+    "effectiveEdition": 2,
+    "intelligenceConfig": "projects/${projectNumber}/locations/global/intelligenceConfig"
+  },
+  "filter": {
+    "includedCloudStorageBuckets": {
+      "bucketIdRegexes": [
+        "updated-.*"
+      ]
+    },
+    "includedCloudStorageLocations": {
+      "locations": [
+        "us-central1",
+        "us-east1"
+      ]
+    }
+  },
+  "name": "projects/${projectNumber}/locations/global/intelligenceConfig",
+  "trialConfig": {
+    "expireTime": "2027-01-18T10:53:48.343020225Z"
+  },
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+# Phase: DELETE
+GET https://storage.googleapis.com/v2/projects/${projectId}/locations/global/intelligenceConfig?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2FintelligenceConfig
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "editionConfig": 5,
+  "effectiveIntelligenceConfig": {
+    "effectiveEdition": 2,
+    "intelligenceConfig": "projects/${projectNumber}/locations/global/intelligenceConfig"
+  },
+  "filter": {
+    "includedCloudStorageBuckets": {
+      "bucketIdRegexes": [
+        "updated-.*"
+      ]
+    },
+    "includedCloudStorageLocations": {
+      "locations": [
+        "us-central1",
+        "us-east1"
+      ]
+    }
+  },
+  "name": "projects/${projectNumber}/locations/global/intelligenceConfig",
+  "trialConfig": {
+    "expireTime": "2027-01-18T10:53:48.343020225Z"
+  },
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}

@@ -37,9 +37,23 @@ ${CONTROLLERBUILDER} generate-types \
   --api-version datalineage.cnrm.cloud.google.com/v1alpha1 \
   --resource DataLineageProcess:Process
 
+${CONTROLLERBUILDER} generate-types \
+  --service google.cloud.datacatalog.lineage.configmanagement.v1 \
+  --api-version datalineage.cnrm.cloud.google.com/v1alpha1 \
+  --include-skipped-output \
+  --resource DataLineageConfig:Config \
+  --prepopulate-resource
+
+${CONTROLLERBUILDER} generate-identity \
+  --service google.cloud.datacatalog.lineage.configmanagement.v1 \
+  --api-version datalineage.cnrm.cloud.google.com/v1alpha1 \
+  --resource DataLineageConfig:Config
+
 ${CONTROLLERBUILDER} generate-mapper \
-  --service google.cloud.datacatalog.lineage.v1 \
-  --api-version datalineage.cnrm.cloud.google.com/v1alpha1
+  --service google.cloud.datacatalog.lineage.v1,google.cloud.datacatalog.lineage.configmanagement.v1 \
+  --api-version datalineage.cnrm.cloud.google.com/v1alpha1 \
+  --include-skipped-output \
+  --prepopulate-resource
 
 cd ${REPO_ROOT}
 dev/tasks/generate-crds

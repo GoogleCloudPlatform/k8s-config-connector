@@ -18,12 +18,13 @@ spec:
 status:
   conditions:
   - lastTransitionTime: "1970-01-01T00:00:00Z"
-    message: |-
-      Update call failed: error creating: creating LiveStreamAsset projects/${projectId}/locations/us-central1/assets/livestreamasset-minimal-${uniqueId}: googleapi: Error 403: Live Stream API has not been used in project ${projectId} before or it is disabled. Enable it by visiting https://console.developers.google.com/apis/api/livestream.googleapis.com/overview?project=${projectId} then retry. If you enabled this API recently, wait a few minutes for the action to propagate to our systems and retry.
-      error details: name = ErrorInfo reason = SERVICE_DISABLED domain = googleapis.com metadata = map[activationUrl:https://console.developers.google.com/apis/api/livestream.googleapis.com/overview?project=${projectId} consumer:projects/${projectId} containerInfo:${projectId} service:livestream.googleapis.com serviceTitle:Live Stream API]
-      error details: name = Help desc = Google developers console API activation url = https://console.developers.google.com/apis/api/livestream.googleapis.com/overview?project=${projectId}
-      error details: name = LocalizedMessage locale = en-US msg = Live Stream API has not been used in project ${projectId} before or it is disabled. Enable it by visiting https://console.developers.google.com/apis/api/livestream.googleapis.com/overview?project=${projectId} then retry. If you enabled this API recently, wait a few minutes for the action to propagate to our systems and retry.
-    reason: UpdateFailed
-    status: "False"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
     type: Ready
+  externalRef: projects/${projectId}/locations/us-central1/assets/livestreamasset-minimal-${uniqueId}
   observedGeneration: 1
+  observedState:
+    createTime: "1970-01-01T00:00:00Z"
+    state: ACTIVE
+    updateTime: "1970-01-01T00:00:00Z"

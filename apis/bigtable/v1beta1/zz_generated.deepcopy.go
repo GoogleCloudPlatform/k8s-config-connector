@@ -540,6 +540,11 @@ func (in *BigtableInstanceSpec) DeepCopyInto(out *BigtableInstanceSpec) {
 		*out = new(string)
 		**out = **in
 	}
+	if in.Edition != nil {
+		in, out := &in.Edition, &out.Edition
+		*out = new(string)
+		**out = **in
+	}
 	if in.Cluster != nil {
 		in, out := &in.Cluster, &out.Cluster
 		*out = make([]InstanceCluster, len(*in))
@@ -873,6 +878,11 @@ func (in *InstanceCluster) DeepCopyInto(out *InstanceCluster) {
 	if in.KmsKeyRef != nil {
 		in, out := &in.KmsKeyRef, &out.KmsKeyRef
 		*out = new(kmsv1beta1.KMSCryptoKeyRef)
+		**out = **in
+	}
+	if in.NodeScalingFactor != nil {
+		in, out := &in.NodeScalingFactor, &out.NodeScalingFactor
+		*out = new(string)
 		**out = **in
 	}
 	if in.NumNodes != nil {

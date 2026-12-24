@@ -1051,6 +1051,15 @@ referenced in the notification_channels field of this AlertPolicy. The format is
 								},
 							},
 						},
+						"notification_prompts": {
+							Type:        schema.TypeList,
+							Optional:    true,
+							Description: `Control when notifications will be sent out. Possible values: ["NOTIFICATION_PROMPT_UNSPECIFIED", "OPENED", "CLOSED"]`,
+							Elem: &schema.Schema{
+								Type:         schema.TypeString,
+								ValidateFunc: verify.ValidateEnum([]string{"NOTIFICATION_PROMPT_UNSPECIFIED", "OPENED", "CLOSED"}),
+							},
+						},
 						"notification_rate_limit": {
 							Type:     schema.TypeList,
 							Optional: true,
@@ -2123,7 +2132,12 @@ func flattenMonitoringAlertPolicyAlertStrategy(v interface{}, d *schema.Resource
 		flattenMonitoringAlertPolicyAlertStrategyAutoClose(original["autoClose"], d, config)
 	transformed["notification_channel_strategy"] =
 		flattenMonitoringAlertPolicyAlertStrategyNotificationChannelStrategy(original["notificationChannelStrategy"], d, config)
+	transformed["notification_prompts"] =
+		flattenMonitoringAlertPolicyAlertStrategyNotificationPrompts(original["notificationPrompts"], d, config)
 	return []interface{}{transformed}
+}
+func flattenMonitoringAlertPolicyAlertStrategyNotificationPrompts(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	return v
 }
 func flattenMonitoringAlertPolicyAlertStrategyNotificationRateLimit(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
 	if v == nil {
@@ -2963,7 +2977,18 @@ func expandMonitoringAlertPolicyAlertStrategy(v interface{}, d tpgresource.Terra
 		transformed["notificationChannelStrategy"] = transformedNotificationChannelStrategy
 	}
 
+	transformedNotificationPrompts, err := expandMonitoringAlertPolicyAlertStrategyNotificationPrompts(original["notification_prompts"], d, config)
+	if err != nil {
+		return nil, err
+	} else if val := reflect.ValueOf(transformedNotificationPrompts); val.IsValid() && !tpgresource.IsEmptyValue(val) {
+		transformed["notificationPrompts"] = transformedNotificationPrompts
+	}
+
 	return transformed, nil
+}
+
+func expandMonitoringAlertPolicyAlertStrategyNotificationPrompts(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {
+	return v, nil
 }
 
 func expandMonitoringAlertPolicyAlertStrategyNotificationRateLimit(v interface{}, d tpgresource.TerraformResourceData, config *transport_tpg.Config) (interface{}, error) {

@@ -189,6 +189,10 @@ func TestAllInSeries(t *testing.T) {
 				// samples don't do updates so not using SSA is less problematic
 				opt.DoNotUseServerSideApplyForCreate = true
 				create.RunCreateDeleteTest(h, opt)
+
+				for _, obj := range opt.Create {
+					AssertDirectStatusExternalRef(t, h.GetClient(), obj)
+				}
 			})
 		}
 	})
@@ -216,6 +220,20 @@ func TestPauseInSeries(t *testing.T) {
 	testFixturesInSeries(ctx, t, scenarioOptions, cancel)
 }
 
+// TestAcquire tests the abandon and acquire lifecycle for Config Connector resources.
+func TestAcquire(t *testing.T) {
+	ctx := context.Background()
+	ctx, cancel := context.WithCancel(ctx)
+	t.Cleanup(func() {
+		cancel()
+	})
+
+	scenarioOptions := ScenarioOptions{
+		TestAcquire: true,
+	}
+	testFixturesInSeries(ctx, t, scenarioOptions, cancel)
+}
+
 func testFixturesInSeries(ctx context.Context, t *testing.T, scenarioOptions ScenarioOptions, cancel context.CancelFunc) {
 	t.Helper()
 
@@ -237,24 +255,22 @@ func testFixturesInSeries(ctx context.Context, t *testing.T, scenarioOptions Sce
 	}
 
 	t.Run("fixtures", func(t *testing.T) {
-		// Skip newly added iam/iampartialpolicy for now as they run under TestIAM_AllInSeries
-		lightFilter := func(name string, testType resourcefixture.TestType) bool {
-			return !strings.Contains(name, "iam-bigqueryconnectionconnectionref") &&
-				!strings.Contains(name, "iam-logsinkref") &&
-				!strings.Contains(name, "iam-serviceaccountref") &&
-				!strings.Contains(name, "iam-serviceidentityref") &&
-				!strings.Contains(name, "iam-sqlinstanceref")
-		}
 		pathFilter := func(path string) bool {
-			// IAM fixtures under testdata/iam/ run in TestIAM_AllInSeries.
-			return !strings.Contains(path, "testdata/iam/") &&
+			// IAM policy fixtures under testdata/iampolicies/ run in
+			// TestIAMPolicies_AllInSeries and TestIAMPoliciesPauseInSeries.
+			return !strings.Contains(path, "testdata/iampolicies/") &&
 				!strings.Contains(path, "testdata/reconcileintervalannotations") &&
 				!strings.Contains(path, "testdata/stateabsentinspec")
 		}
 
-		fixtures := resourcefixture.LoadWithPathFilter(t, pathFilter, lightFilter, nil)
+		shardCfg, err := loadShardConfig()
+		if err != nil {
+			t.Fatalf("invalid shard configuration: %v", err)
+		}
+
+		fixtures := resourcefixture.LoadWithPathFilter(t, pathFilter, nil, nil)
+		filteredFixtures := make([]resourcefixture.ResourceFixture, 0, len(fixtures))
 		for _, fixture := range fixtures {
-			fixture := fixture
 			group := fixture.GVK.Group
 
 			if s := os.Getenv("SKIP_TEST_APIGROUP"); s != "" {
@@ -269,6 +285,24 @@ func testFixturesInSeries(ctx context.Context, t *testing.T, scenarioOptions Sce
 					continue
 				}
 			}
+			filteredFixtures = append(filteredFixtures, fixture)
+		}
+
+		if scenarioOptions.TestAcquire {
+			filteredFixtures = selectAcquireFixtures(filteredFixtures)
+		}
+
+		if shardCfg.enabled() {
+			slices.SortFunc(filteredFixtures, func(a, b resourcefixture.ResourceFixture) int {
+				return strings.Compare(a.TestKey, b.TestKey)
+			})
+			sharded := selectShard(filteredFixtures, shardCfg)
+			t.Logf("Running E2E shard index %d of %d (%d of %d matching fixtures)", shardCfg.index, shardCfg.total, len(sharded), len(filteredFixtures))
+			filteredFixtures = sharded
+		}
+
+		for _, fixture := range filteredFixtures {
+			fixture := fixture
 			// TODO(b/259496928): Randomize the resource names for parallel execution when/if needed.
 			testName := fixture.Name
 			if os.Getenv("USE_FULL_TEST_NAMES") == "true" {
@@ -280,6 +314,11 @@ func testFixturesInSeries(ctx context.Context, t *testing.T, scenarioOptions Sce
 				}
 				if targetGCP == "real" && fixture.GVK.Group == "cloudiot.cnrm.cloud.google.com" {
 					t.Skip("skipping test because Google Cloud IoT Core was permanently shut down in August 2023")
+				}
+				if scenarioOptions.TestAcquire {
+					if skip, reason := getAcquireSkipReason(fixture.GVK.Kind); skip {
+						t.Skipf("skipping %s: %s", fixture.GVK.Kind, reason)
+					}
 				}
 				if os.Getenv("E2E_PARALLEL") == "true" {
 					t.Parallel()
@@ -384,6 +423,8 @@ func testFixturesInSeries(ctx context.Context, t *testing.T, scenarioOptions Sce
 						t.Logf("skipping scenario with fallback to old controller for direct-only test %q", fixture.TestKey)
 					} else if fixture.Name == "dataproccluster-flexiblevm" || fixture.Name == "dataproccluster-driverpool" {
 						t.Logf("skipping scenario with fallback to old controller for test %q", fixture.TestKey)
+					} else if fixture.Name == "networkservicesgateway-swp" {
+						t.Logf("skipping scenario with fallback to old controller for direct-only test %q", fixture.TestKey)
 					} else {
 						t.Logf("also running scenario with fallback to old controller for fixture %q", fixture.TestKey)
 						scenarioOptionsWithFallback := scenarioOptions
@@ -393,9 +434,11 @@ func testFixturesInSeries(ctx context.Context, t *testing.T, scenarioOptions Sce
 					}
 				}
 
-				createDiffs(t, ctx, fixture)
+				if !scenarioOptions.TestAcquire {
+					createDiffs(t, ctx, fixture)
+				}
 
-				if !forceDirect && os.Getenv("E2E_GCP_TARGET") != "vcr" {
+				if !forceDirect && !scenarioOptions.TestAcquire && os.Getenv("E2E_GCP_TARGET") != "vcr" {
 					h := &create.Harness{T: t}
 					h.AssertGoldenFileNotFound(filepath.Join(fixture.AbsoluteSourceDir, "_http_old_controller.log"))
 					h.AssertGoldenFileNotFound(filepath.Join(fixture.AbsoluteSourceDir, "_final_object_old_controller.golden.yaml"))
@@ -502,19 +545,6 @@ func createDiffs(t *testing.T, ctx context.Context, fixture resourcefixture.Reso
 
 }
 
-type ScenarioOptions struct {
-	TestPause bool
-
-	// FallbackToOldController indicates whether to fallback to the old (terraform or DCL) controller during the test.
-	// We will t.Skip if there is no old controller.
-	FallbackToOldController bool
-
-	// ForceDirectController indicates whether to force the direct controller during the test.
-	// If there is no direct controller for the resource, we will simply run with the controller we have.
-	// TODO: Ideally we would always set this.
-	ForceDirectController bool
-}
-
 func runScenario(ctx context.Context, t *testing.T, options ScenarioOptions, fixture resourcefixture.ResourceFixture, loadFixture func(project testgcp.GCPProject, uniqueID string) (*unstructured.Unstructured, create.CreateDeleteTestOptions)) {
 	var harnessOptions []create.HarnessOption
 
@@ -528,10 +558,8 @@ func runScenario(ctx context.Context, t *testing.T, options ScenarioOptions, fix
 				{
 					_, opt := loadFixture(testgcp.GCPProject{ProjectID: "test-skip", ProjectNumber: 123456789}, uniqueID)
 					create.MaybeSkip(t, fixture.TestKey, opt.Create)
-					if options.TestPause && containsCCOrCCC(opt.Create) {
-						t.Skipf("test case %q contains ConfigConnector or ConfigConnectorContext object(s): "+
-							"pause test should not run against test cases already contain ConfigConnector "+
-							"or ConfigConnectorContext objects", fixture.TestKey)
+					if (options.TestPause || options.TestAcquire) && containsCCOrCCC(opt.Create) {
+						t.Skipf("test case %q contains ConfigConnector or ConfigConnectorContext object(s); skipping test", fixture.TestKey)
 					}
 
 					// If the test contains "${resourceId}", that means it is an acquisition test, which we don't currently support
@@ -649,6 +677,19 @@ func runScenario(ctx context.Context, t *testing.T, options ScenarioOptions, fix
 				}
 				create.RunCreateDeleteTest(h, opt)
 
+				if !options.TestPause && !options.TestAcquire && !options.FallbackToOldController {
+					for _, obj := range opt.Create {
+						AssertDirectStatusExternalRef(t, h.GetClient(), obj)
+					}
+					for _, obj := range opt.Updates {
+						AssertDirectStatusExternalRef(t, h.GetClient(), obj)
+					}
+				}
+
+				if options.TestAcquire {
+					runAcquirePhase(ctx, t, h, &opt, fixture, options)
+				}
+
 				// Get testName from t.Name()
 				// If t.Name() = TestAllInInSeries_fixtures_computenodetemplate
 				// the testName should be computenodetemplate
@@ -659,7 +700,7 @@ func runScenario(ctx context.Context, t *testing.T, options ScenarioOptions, fix
 				} else {
 					t.Fatalf("FAIL: failed to get test name")
 				}
-				if os.Getenv("GOLDEN_OBJECT_CHECKS") != "" || os.Getenv("WRITE_GOLDEN_OUTPUT") != "" {
+				if !options.TestAcquire && (os.Getenv("GOLDEN_OBJECT_CHECKS") != "" || os.Getenv("WRITE_GOLDEN_OUTPUT") != "") {
 					folderID := h.FolderID()
 
 					for _, obj := range exportResources {
@@ -754,7 +795,7 @@ func runScenario(ctx context.Context, t *testing.T, options ScenarioOptions, fix
 					}
 				}
 
-				if ShouldTestRereconiliation(t, testName, primaryResource) {
+				if !options.TestAcquire && ShouldTestRereconiliation(t, testName, primaryResource) {
 					h.Log("Testing re-reconciliation...", "test name", testName, "primary GVK", primaryResource.GroupVersionKind().String())
 					eventsBefore := h.Events.GetHTTPEvents()
 					prevPhase := h.Events.GetPhase()
@@ -787,14 +828,14 @@ func runScenario(ctx context.Context, t *testing.T, options ScenarioOptions, fix
 				if options.TestPause {
 					opt.SkipWaitForDelete = true
 				}
-				if os.Getenv("GOLDEN_REQUEST_CHECKS") != "" {
+				if os.Getenv("GOLDEN_REQUEST_CHECKS") != "" || options.TestAcquire {
 					// If we're doing golden request checks, delete synchronously so that it is reproducible.
 					// Note that this does introduce a dependency that objects are ordered correctly for deletion.
 					opt.DeleteInOrder = true
 				}
 
 				// CAIS Mapper Golden File Checks
-				if os.Getenv("GOLDEN_REQUEST_CHECKS") != "" || os.Getenv("WRITE_GOLDEN_OUTPUT") != "" {
+				if !options.TestAcquire && (os.Getenv("GOLDEN_REQUEST_CHECKS") != "" || os.Getenv("WRITE_GOLDEN_OUTPUT") != "") {
 					h.Events.Pause()
 
 					var kccObjects []*unstructured.Unstructured
@@ -851,7 +892,7 @@ func runScenario(ctx context.Context, t *testing.T, options ScenarioOptions, fix
 					h.Events.Resume()
 				}
 
-				if !t.Failed() && !options.TestPause && os.Getenv("E2E_GCP_TARGET") == "real" && os.Getenv("RECORD_AUDIT_PROBE") != "" {
+				if !t.Failed() && !options.TestPause && !options.TestAcquire && os.Getenv("E2E_GCP_TARGET") == "real" && os.Getenv("RECORD_AUDIT_PROBE") != "" {
 					runAutoRESTProbe(ctx, t, h, fixture, project, uniqueID, opt)
 				}
 
@@ -863,10 +904,12 @@ func runScenario(ctx context.Context, t *testing.T, options ScenarioOptions, fix
 				}
 
 				// Verify HTTP log with static checks
-				verifyUserAgent(h)
+				if !options.TestAcquire {
+					verifyUserAgent(h)
+				}
 
 				// Verify events against golden file or records events
-				if os.Getenv("GOLDEN_REQUEST_CHECKS") != "" || os.Getenv("WRITE_GOLDEN_OUTPUT") != "" {
+				if !options.TestAcquire && (os.Getenv("GOLDEN_REQUEST_CHECKS") != "" || os.Getenv("WRITE_GOLDEN_OUTPUT") != "") {
 					events := test.LogEntries(h.Events.GetHTTPEvents())
 
 					if options.ForceDirectController || options.FallbackToOldController {
@@ -968,21 +1011,6 @@ func bytesToUnstructured(t *testing.T, bytes []byte, testID string, project test
 	t.Helper()
 	updatedBytes := testcontroller.ReplaceTestVars(t, bytes, testID, project)
 	return test.ToUnstructWithNamespace(t, updatedBytes, testID)
-}
-
-// isReadOnlyRequest reports whether a request to GCP only reads. Some reads are not GETs.
-func isReadOnlyRequest(event *test.LogEntry) bool {
-	switch event.Request.Method {
-	case "GET":
-		return true
-	case "POST":
-		return strings.Contains(event.Request.URL, "/listNetworkEndpoints") ||
-			strings.Contains(event.Request.URL, "/listPerInstanceConfigs") ||
-			strings.Contains(event.Request.URL, ":getIamPolicy")
-	case "GRPC":
-		return strings.Contains(event.Request.URL, "/Get") || strings.Contains(event.Request.URL, "/List")
-	}
-	return false
 }
 
 // verifyUserAgent verifies that the user agent is set to the expected KCC user agent for all requests
@@ -1299,27 +1327,49 @@ func buildCRDFilter(keepCRDs map[schema.GroupKind]bool) create.HarnessOption {
 	})
 }
 
-func TestIAM_AllInSeries(t *testing.T) {
+// allInSeriesContext returns the context and per-fixture timeout for
+// testIAMPoliciesInSeries, or skips the test if RUN_E2E is not set.
+func allInSeriesContext(t *testing.T) (context.Context, time.Duration) {
 	if os.Getenv("RUN_E2E") == "" {
 		t.Skip("RUN_E2E not set; skipping")
 	}
 
-	ctx := context.Background()
-	ctx, cancel := context.WithCancel(ctx)
-	t.Cleanup(func() {
-		cancel()
-	})
+	ctx, cancel := context.WithCancel(context.Background())
+	t.Cleanup(cancel)
 
 	subtestTimeout := time.Hour
 	if targetGCP := os.Getenv("E2E_GCP_TARGET"); targetGCP == "mock" {
 		subtestTimeout = 1 * time.Minute
 	}
+	return ctx, subtestTimeout
+}
 
-	t.Run("iam-fixtures", func(t *testing.T) {
+// TestIAMPolicies_AllInSeries runs the IAM policy fixtures under
+// testdata/iampolicies/: IAMPolicy, IAMPartialPolicy and IAMPolicyMember on
+// each resource kind, plus memberFrom and external-only references. The IAM API
+// resources under testdata/basic/iam (IAMServiceAccount, ...) run in
+// TestAllInSeries.
+func TestIAMPolicies_AllInSeries(t *testing.T) {
+	testIAMPoliciesInSeries(t, ScenarioOptions{TestPause: false})
+}
+
+// TestIAMPoliciesPauseInSeries checks that the IAM policy controllers do not
+// call GCP when the ConfigConnector pauses actuation (actuationMode: Paused),
+// like TestPauseInSeries does for the other resources. It relies on the golden
+// files, so it needs GOLDEN_REQUEST_CHECKS.
+func TestIAMPoliciesPauseInSeries(t *testing.T) {
+	if os.Getenv("GOLDEN_REQUEST_CHECKS") == "" {
+		t.Skip("GOLDEN_REQUEST_CHECKS not set; skipping as this test relies on the golden files.")
+	}
+	testIAMPoliciesInSeries(t, ScenarioOptions{TestPause: true})
+}
+
+func testIAMPoliciesInSeries(t *testing.T, options ScenarioOptions) {
+	ctx, subtestTimeout := allInSeriesContext(t)
+
+	t.Run("fixtures", func(t *testing.T) {
 		fixtures := resourcefixture.LoadWithPathFilter(t, func(path string) bool {
-			// Only run fixtures under iam/ (iampolicy, iampartialpolicy and
-			// iampolicymember).
-			return strings.Contains(path, "testdata/iam/") &&
+			return strings.Contains(path, "testdata/iampolicies/") &&
 				// todo kcc team: need to implement GetIAM/ SetIAM for mock
 				!strings.Contains(path, "computeimage") &&
 				// todo kcc team: "Failed to get server metadata from context" for some reason
@@ -1333,11 +1383,48 @@ func TestIAM_AllInSeries(t *testing.T) {
 				!strings.Contains(path, "folder") &&
 				!strings.Contains(path, "iamserviceaccount") &&
 				!strings.Contains(path, "servicedirectoryservice") &&
-				!strings.Contains(path, "spannerdatabase")
+				!strings.Contains(path, "spannerdatabase") &&
+				// todo kcc team: network security API rejects non-existent IAM principals and ClientTLSPolicy lacks mock support (#18670)
+				!strings.Contains(path, "networksecurity") &&
+				// todo kcc team: recording needs organization- and billing-level permissions in the test environment (issue #18669)
+				!strings.Contains(path, "accesscontextmanageraccesspolicy") &&
+				!strings.Contains(path, "iamworkforcepool") &&
+				!strings.Contains(path, "resources/billingaccount") &&
+				!strings.Contains(path, "resources/organization") &&
+				// todo: mockgcp does not implement BinaryAuthorizationPolicy
+				!strings.Contains(path, "binaryauthorizationpolicy") &&
+				// todo: mockgcp compute does not support IAM operations on backend buckets
+				!strings.Contains(path, "computebackendbucket") &&
+				// todo: mockgcp compute does not implement standard ComputeSnapshot CRUD
+				!strings.Contains(path, "computesnapshot") &&
+				// todo: fixture requires DCL-based service account reference support
+				!strings.Contains(path, "dclbasedresourceserviceaccountref") &&
+				// todo: mockgcp dns does not implement IAM operations on managed zones
+				!strings.Contains(path, "dnsmanagedzone") &&
+				// todo: mockgcp run does not implement GetIamPolicy or SetIamPolicy for jobs
+				!strings.Contains(path, "runjob") &&
+				// todo: mockgcp run does not implement GetIamPolicy or SetIamPolicy for services
+				!strings.Contains(path, "runservice") &&
+				// todo: Cloud Source Repositories is discontinued and not supported in mockgcp
+				!strings.Contains(path, "sourcereporepository")
 		}, nil, nil)
 		for _, fixture := range fixtures {
 			fixture := fixture
 			group := fixture.GVK.Group
+
+			targetFilter := os.Getenv("IAM_TARGET_APIGROUPS")
+			if targetFilter == "" {
+				targetFilter = os.Getenv("IAM_TARGET_GROUPS")
+			}
+			if targetFilter != "" && targetFilter != "all" {
+				targetGroup, err := iamTargetAPIGroup(fixture)
+				if err != nil {
+					t.Fatalf("failed to determine IAM target group for %s: %v", fixture.TestKey, err)
+				}
+				if !matchesIAMTargetGroup(targetGroup, targetFilter) {
+					continue
+				}
+			}
 
 			skipTestReason := ""
 
@@ -1361,6 +1448,9 @@ func TestIAM_AllInSeries(t *testing.T) {
 				testName = "pkg/test/resourcefixture/testdata/" + fixture.TestKey
 			}
 			t.Run(testName, func(t *testing.T) {
+				if os.Getenv("SKIP_ALL") != "" {
+					t.Skip("SKIP_ALL is set")
+				}
 				if skipTestReason != "" {
 					t.Skip(skipTestReason)
 				}
@@ -1391,140 +1481,47 @@ func TestIAM_AllInSeries(t *testing.T) {
 					return primaryResource, opt
 				}
 
-				options := ScenarioOptions{
-					TestPause: false,
-				}
 				runScenario(ctx, t, options, fixture, loadFixture)
 			})
 		}
 	})
+}
 
-	t.Run("reconcileintervalannotations-fixtures", func(t *testing.T) {
-		fixtures := resourcefixture.LoadWithPathFilter(t, func(path string) bool {
-			return strings.Contains(path, "testdata/reconcileintervalannotations")
-		}, nil, nil)
-		for _, fixture := range fixtures {
-			fixture := fixture
-			group := fixture.GVK.Group
+func iamTargetAPIGroup(fixture resourcefixture.ResourceFixture) (string, error) {
+	var u unstructured.Unstructured
+	if err := yaml.Unmarshal(fixture.Create, &u); err != nil {
+		return "", fmt.Errorf("parsing create.yaml: %w", err)
+	}
+	apiVersion, found, err := unstructured.NestedString(u.Object, "spec", "resourceRef", "apiVersion")
+	if err != nil {
+		return "", fmt.Errorf("reading spec.resourceRef.apiVersion: %w", err)
+	}
+	if !found || apiVersion == "" {
+		return "", fmt.Errorf("spec.resourceRef.apiVersion not found or empty")
+	}
+	gv, err := schema.ParseGroupVersion(apiVersion)
+	if err != nil {
+		return "", fmt.Errorf("parsing apiVersion %q: %w", apiVersion, err)
+	}
+	return gv.Group, nil
+}
 
-			skipTestReason := ""
-
-			if s := os.Getenv("SKIP_TEST_APIGROUP"); s != "" {
-				skippedGroups := strings.Split(s, ",")
-				if slice.StringSliceContains(skippedGroups, group) {
-					skipTestReason = fmt.Sprintf("skipping test %s because group %q matched entries in SKIP_TEST_APIGROUP=%s", fixture.TestKey, group, s)
-				}
-			}
-			if s := os.Getenv("ONLY_TEST_APIGROUPS"); s != "" {
-				groups := strings.Split(s, ",")
-				if !slice.StringSliceContains(groups, group) {
-					skipTestReason = fmt.Sprintf("skipping test %s because group %q did not match ONLY_TEST_APIGROUPS=%s", fixture.TestKey, group, s)
-				}
-			}
-
-			t.Run(fixture.TestKey, func(t *testing.T) {
-				if skipTestReason != "" {
-					t.Skip(skipTestReason)
-				}
-
-				ctx := addTestTimeout(ctx, t, subtestTimeout, fixture.TestKey)
-
-				loadFixture := func(project testgcp.GCPProject, uniqueID string) (*unstructured.Unstructured, create.CreateDeleteTestOptions) {
-					primaryResource := bytesToUnstructured(t, fixture.Create, uniqueID, project)
-
-					opt := create.CreateDeleteTestOptions{CleanupResources: true}
-
-					if fixture.Dependencies != nil {
-						dependencyYamls := testyaml.SplitYAML(t, fixture.Dependencies)
-						for _, dependBytes := range dependencyYamls {
-							depUnstruct := bytesToUnstructured(t, dependBytes, uniqueID, project)
-							opt.Create = append(opt.Create, depUnstruct)
-						}
-					}
-
-					opt.Create = append(opt.Create, primaryResource)
-					opt.PrimaryResource = primaryResource
-
-					if fixture.Update != nil {
-						u := bytesToUnstructured(t, fixture.Update, uniqueID, project)
-						opt.Updates = append(opt.Updates, u)
-					}
-
-					return primaryResource, opt
-				}
-
-				options := ScenarioOptions{
-					TestPause: false,
-				}
-				runScenario(ctx, t, options, fixture, loadFixture)
-			})
+func matchesIAMTargetGroup(targetGroup string, filter string) bool {
+	if filter == "" || filter == "all" {
+		return true
+	}
+	targetService := strings.TrimSuffix(targetGroup, ".cnrm.cloud.google.com")
+	for _, entry := range strings.Split(filter, ",") {
+		entry = strings.TrimSpace(entry)
+		if entry == "" {
+			continue
 		}
-	})
-
-	t.Run("stateabsentinspec-fixtures", func(t *testing.T) {
-		fixtures := resourcefixture.LoadWithPathFilter(t, func(path string) bool {
-			return strings.Contains(path, "testdata/stateabsentinspec")
-		}, nil, nil)
-		for _, fixture := range fixtures {
-			fixture := fixture
-			group := fixture.GVK.Group
-
-			skipTestReason := ""
-
-			if s := os.Getenv("SKIP_TEST_APIGROUP"); s != "" {
-				skippedGroups := strings.Split(s, ",")
-				if slice.StringSliceContains(skippedGroups, group) {
-					skipTestReason = fmt.Sprintf("skipping test %s because group %q matched entries in SKIP_TEST_APIGROUP=%s", fixture.TestKey, group, s)
-				}
-			}
-			if s := os.Getenv("ONLY_TEST_APIGROUPS"); s != "" {
-				groups := strings.Split(s, ",")
-				if !slice.StringSliceContains(groups, group) {
-					skipTestReason = fmt.Sprintf("skipping test %s because group %q did not match ONLY_TEST_APIGROUPS=%s", fixture.TestKey, group, s)
-				}
-			}
-
-			t.Run(fixture.TestKey, func(t *testing.T) {
-				if skipTestReason != "" {
-					t.Skip(skipTestReason)
-				}
-
-				ctx := addTestTimeout(ctx, t, subtestTimeout, fixture.TestKey)
-
-				loadFixture := func(project testgcp.GCPProject, uniqueID string) (*unstructured.Unstructured, create.CreateDeleteTestOptions) {
-					primaryResource := bytesToUnstructured(t, fixture.Create, uniqueID, project)
-
-					opt := create.CreateDeleteTestOptions{CleanupResources: true}
-
-					if fixture.Dependencies != nil {
-						dependencyYamls := testyaml.SplitYAML(t, fixture.Dependencies)
-						for _, dependBytes := range dependencyYamls {
-							depUnstruct := bytesToUnstructured(t, dependBytes, uniqueID, project)
-							opt.Create = append(opt.Create, depUnstruct)
-						}
-					}
-
-					opt.Create = append(opt.Create, primaryResource)
-					opt.PrimaryResource = primaryResource
-
-					if fixture.Update != nil {
-						u := bytesToUnstructured(t, fixture.Update, uniqueID, project)
-						opt.Updates = append(opt.Updates, u)
-					}
-
-					return primaryResource, opt
-				}
-
-				options := ScenarioOptions{
-					TestPause: false,
-				}
-				runScenario(ctx, t, options, fixture, loadFixture)
-			})
+		entryService := strings.TrimSuffix(entry, ".cnrm.cloud.google.com")
+		if entry == targetGroup || entry == targetService || entryService == targetGroup || entryService == targetService {
+			return true
 		}
-	})
-
-	t.Logf("shutting down manager")
-	cancel()
+	}
+	return false
 }
 
 func buildControllerOverrides(t *testing.T, scenario create.CreateDeleteTestOptions, options ScenarioOptions) map[string]k8scontrollertype.ReconcilerType {

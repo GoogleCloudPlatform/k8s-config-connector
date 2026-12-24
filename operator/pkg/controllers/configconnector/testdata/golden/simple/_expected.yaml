@@ -2216,6 +2216,18 @@ metadata:
   name: cnrm-admin
 rules:
 - apiGroups:
+  - accessapproval.cnrm.cloud.google.com
+  resources:
+  - '*'
+  verbs:
+  - get
+  - list
+  - watch
+  - create
+  - update
+  - patch
+  - delete
+- apiGroups:
   - accesscontextmanager.cnrm.cloud.google.com
   resources:
   - '*'
@@ -2421,6 +2433,18 @@ rules:
   - delete
 - apiGroups:
   - assuredworkloads.cnrm.cloud.google.com
+  resources:
+  - '*'
+  verbs:
+  - get
+  - list
+  - watch
+  - create
+  - update
+  - patch
+  - delete
+- apiGroups:
+  - auditmanager.cnrm.cloud.google.com
   resources:
   - '*'
   verbs:
@@ -4305,18 +4329,6 @@ rules:
   - delete
 - apiGroups:
   - vertexai.cnrm.cloud.google.com
-  resources:
-  - '*'
-  verbs:
-  - get
-  - list
-  - watch
-  - create
-  - update
-  - patch
-  - delete
-- apiGroups:
-  - videostitcher.cnrm.cloud.google.com
   resources:
   - '*'
   verbs:
@@ -4650,9 +4662,16 @@ metadata:
   labels:
     cnrm.cloud.google.com/system: "true"
     core.cnrm.cloud.google.com/configconnector: configconnector.core.cnrm.cloud.google.com
-    rbac.authorization.k8s.io/aggregate-to-view: "true"
   name: cnrm-viewer
 rules:
+- apiGroups:
+  - accessapproval.cnrm.cloud.google.com
+  resources:
+  - '*'
+  verbs:
+  - get
+  - list
+  - watch
 - apiGroups:
   - accesscontextmanager.cnrm.cloud.google.com
   resources:
@@ -4791,6 +4810,14 @@ rules:
   - watch
 - apiGroups:
   - assuredworkloads.cnrm.cloud.google.com
+  resources:
+  - '*'
+  verbs:
+  - get
+  - list
+  - watch
+- apiGroups:
+  - auditmanager.cnrm.cloud.google.com
   resources:
   - '*'
   verbs:
@@ -6047,14 +6074,6 @@ rules:
   - watch
 - apiGroups:
   - vertexai.cnrm.cloud.google.com
-  resources:
-  - '*'
-  verbs:
-  - get
-  - list
-  - watch
-- apiGroups:
-  - videostitcher.cnrm.cloud.google.com
   resources:
   - '*'
   verbs:

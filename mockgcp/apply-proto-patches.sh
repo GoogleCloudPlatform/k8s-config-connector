@@ -98,12 +98,88 @@ go run . --file ${REPO_ROOT}/mockgcp/third_party/googleapis/google/cloud/sql/v1b
 
 EOF
 
+cat >> ${REPO_ROOT}/mockgcp/third_party/googleapis/google/cloud/sql/v1beta4/cloud_sql_resources.proto <<EOF
+
+// Config used to determine the final backup settings for the instance.
+message FinalBackupConfig {
+  // Whether the final backup is enabled for the instance.
+  google.protobuf.BoolValue enabled = 1;
+
+  // The number of days to retain the final backup after the instance deletion.
+  google.protobuf.Int32Value retention_days = 2;
+}
+
+EOF
+
+go run . --file ${REPO_ROOT}/mockgcp/third_party/googleapis/google/cloud/sql/v1beta4/cloud_sql_resources.proto --message InsightsConfig --mode append <<EOF
+
+  // Optional. Whether enhanced query insights feature is enabled.
+  google.protobuf.BoolValue enhanced_query_insights_enabled = 10;
+
+EOF
+
+go run . --file ${REPO_ROOT}/mockgcp/third_party/googleapis/google/cloud/sql/v1beta4/cloud_sql_resources.proto --message PscConfig --mode append <<EOF
+
+  // Optional. The network attachment of the consumer network that the
+  // Private Service Connect enabled Cloud SQL instance is
+  // authorized to connect via PSC interface.
+  // format: projects/PROJECT/regions/REGION/networkAttachments/ID
+  optional string network_attachment_uri = 4;
+
+  // Optional. Indicates whether Private Service Connect DNS automation is
+  // enabled for this instance.
+  optional bool psc_auto_dns_enabled = 5;
+
+  // Optional. Indicates whether Private Service Connect write endpoint DNS
+  // automation is enabled for this instance.
+  optional bool psc_write_endpoint_dns_enabled = 6;
+
+EOF
+
 go run . --file ${REPO_ROOT}/mockgcp/third_party/googleapis/google/cloud/sql/v1beta4/cloud_sql_resources.proto --message Settings --mode append <<EOF
 
   // Maximum replication lag in seconds.
 
   optional int32 replication_lag_max_seconds = 100;
 
+  // Config used to determine the final backup settings for the instance.
+  FinalBackupConfig final_backup_config = 101;
+
+  // When this parameter is set to true, Cloud SQL retains backups of the instance even after the instance is deleted.
+  google.protobuf.BoolValue retain_backups_on_delete = 102;
+
+  // Optional. Provisioned number of I/O operations per second for the data disk.
+
+  optional int64 data_disk_provisioned_iops = 43;
+
+  // Optional. Provisioned throughput measured in MiB per second for the data disk.
+
+  optional int64 data_disk_provisioned_throughput = 44;
+
+  // Optional. The managed connection pooling configuration for the instance.
+  optional ConnectionPoolConfig connection_pool_config = 45;
+
+EOF
+
+go run . --file ${REPO_ROOT}/mockgcp/third_party/googleapis/google/cloud/sql/v1beta4/cloud_sql_resources.proto --enum SqlDataDiskType --mode append <<EOF
+
+  // A hyperdisk balanced data disk.
+  HYPERDISK_BALANCED = 4;
+
+EOF
+
+cat >> ${REPO_ROOT}/mockgcp/third_party/googleapis/google/cloud/sql/v1beta4/cloud_sql_resources.proto <<EOF
+
+message ConnectionPoolFlags {
+  string name = 1;
+  string value = 2;
+}
+
+message ConnectionPoolConfig {
+  optional bool connection_pooling_enabled = 1;
+  repeated ConnectionPoolFlags flags = 8;
+  optional int32 pooler_count = 9;
+}
 EOF
 
 go run . --file ${REPO_ROOT}/mockgcp/third_party/googleapis/google/cloud/sql/v1beta4/cloud_sql_resources.proto --message DatabaseInstance --mode append <<EOF
@@ -124,7 +200,20 @@ go run . --file ${REPO_ROOT}/mockgcp/third_party/googleapis/google/cloud/sql/v1b
 
   // The status of the user's IAM authentication.
 
-  optional string iam_status = 16;
+  optional string iam_status = 14;
+
+  // Optional. Role memberships of the user
+  repeated string database_roles = 15;
+
+EOF
+
+go run . --file ${REPO_ROOT}/mockgcp/third_party/googleapis/google/cloud/sql/v1beta4/cloud_sql_users.proto --message SqlUsersUpdateRequest --mode append <<EOF
+
+  // Optional. List of database roles to grant to the user.
+  repeated string database_roles = 5;
+
+  // Optional. Specifies whether to revoke existing roles.
+  optional bool revoke_existing_roles = 6;
 
 EOF
 
@@ -479,6 +568,47 @@ go run . --file ${REPO_ROOT}/mockgcp/third_party/googleapis/google/container/v1b
   EndTimeBehavior end_time_behavior = 2;
 EOF
 
+go run . --file ${REPO_ROOT}/mockgcp/third_party/googleapis/google/container/v1beta1/cluster_service.proto --message NodePool --mode append <<'EOF'
+
+  // Defines the maintenance exclusion for the node pool.
+  message ExclusionUntilEndOfSupport {
+    // Optional. Indicates whether the exclusion is enabled.
+    bool enabled = 1 [(google.api.field_behavior) = OPTIONAL];
+
+    // Output only. The start time of the maintenance exclusion. It is output
+    // only. It is the exclusion creation time.
+    google.protobuf.Timestamp start_time = 2
+        [(google.api.field_behavior) = OUTPUT_ONLY];
+
+    // Output only. The end time of the maintenance exclusion. It is output
+    // only. It is the cluster control plane version's end of support time, or
+    // end of extended support time when the cluster is on extended support
+    // channel.
+    google.protobuf.Timestamp end_time = 3
+        [(google.api.field_behavior) = OUTPUT_ONLY];
+  }
+
+  // Defines the maintenance policy for the node pool.
+  message NodePoolMaintenancePolicy {
+    // Optional. The exclusion until end of support for the node pool.
+    ExclusionUntilEndOfSupport exclusion_until_end_of_support = 1
+        [(google.api.field_behavior) = OPTIONAL];
+  }
+
+  // Optional. Specifies the maintenance policy for the node pool.
+  NodePoolMaintenancePolicy maintenance_policy = 118
+      [(google.api.field_behavior) = OPTIONAL];
+EOF
+
+go run . --file ${REPO_ROOT}/mockgcp/third_party/googleapis/google/container/v1beta1/cluster_service.proto --message UpdateNodePoolRequest --mode append <<'EOF'
+
+  // Optional. Specifies the maintenance policy for the node pool, including
+  // maintenance exclusion options.
+  NodePool.NodePoolMaintenancePolicy maintenance_policy = 52
+      [(google.api.field_behavior) = OPTIONAL];
+EOF
+
+
 
 
 # ResourceManager v1 patches - temporarily switching to proto3 because patch-proto has issues with proto2
@@ -826,6 +956,14 @@ message OpsAnalyticsQuery {
   // A SQL query to fetch time series, category series, or numeric series data.
   string sql = 2;
 }
+EOF
+
+# Cloud Run v2 patches
+go run . --file ${REPO_ROOT}/mockgcp/third_party/googleapis/google/cloud/run/v2/service.proto --message Service --mode append <<EOF
+
+  // Optional. IAP settings on the Service.
+  bool iap_enabled = 25 [(google.api.field_behavior) = OPTIONAL];
+
 EOF
 
 

@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# Runs the IAM policy fixtures under pkg/test/resourcefixture/testdata/iampolicies/
+# (IAMPolicy, IAMPartialPolicy and IAMPolicyMember on each resource kind,
+# memberFrom and external-only references) with TestIAMPolicies_AllInSeries against
+# mockgcp, comparing the HTTP traffic with each fixture's _http_mock.log.
+# The IAM API resources under testdata/basic/iam (IAMServiceAccount,
+# IAMCustomRole, ...) run with the other basic fixtures, not here.
+
+set -o errexit
+set -o nounset
+set -o pipefail
+
+function on_error() {
+  echo "<hint_for_agent>Run 'dev/ci/presubmits/$(basename "$0")' to fix.</hint_for_agent>"
+}
+trap on_error ERR
+
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+cd "${REPO_ROOT}"
+
+. "${REPO_ROOT}/dev/tasks/setup-envtest"
+
+export USE_FULL_TEST_NAMES=true
+export TEST_TIMEOUT=15m
+
+TARGET_GROUPS="${1:-${IAM_TARGET_GROUPS:-${IAM_TARGET_APIGROUPS:-}}}"
+if [[ -n "${TARGET_GROUPS}" && "${TARGET_GROUPS}" != "all" ]]; then
+  export IAM_TARGET_APIGROUPS="${TARGET_GROUPS}"
+  echo "Filtering IAM fixtures by target API group(s): ${IAM_TARGET_APIGROUPS}"
+fi
+
+if [[ -z "${PREBUILT_TEST_BINARY:-}" ]]; then
+  if [[ -f "${REPO_ROOT}/bin/tests-e2e" ]]; then
+    export PREBUILT_TEST_BINARY="${REPO_ROOT}/bin/tests-e2e"
+  else
+    export PREBUILT_TEST_BINARY="${REPO_ROOT}/.build/tests-e2e"
+    mkdir -p "${REPO_ROOT}/.build"
+    if [[ ! -f "${PREBUILT_TEST_BINARY}" ]]; then
+      echo "Prebuilding e2e tests..."
+      time go test -c -o "${PREBUILT_TEST_BINARY}" ./tests/e2e
+    fi
+  fi
+fi
+
+PARALLEL_TEST_RUNNER="${REPO_ROOT}/.build/paralleltestrunner"
+if [[ -f "${REPO_ROOT}/bin/paralleltestrunner" ]]; then
+  PARALLEL_TEST_RUNNER="${REPO_ROOT}/bin/paralleltestrunner"
+elif [[ ! -f "${PARALLEL_TEST_RUNNER}" ]]; then
+  echo "Building paralleltestrunner..."
+  time go build -o "${PARALLEL_TEST_RUNNER}" "${REPO_ROOT}/dev/tools/paralleltestrunner"
+fi
+
+# The fixture list is discovered on each run, so new IAM fixtures are picked up
+# without a committed list file.
+TMP_LIST_DIR="$(mktemp -d)"
+trap 'rm -rf "${TMP_LIST_DIR}"' EXIT
+
+echo "Running IAM fixtures tests in parallel..."
+export SKIP_JUNIT_REPORT=1
+${PARALLEL_TEST_RUNNER} \
+    -list-file="${TMP_LIST_DIR}/iampolicies-fixtures-list.txt" \
+    -base-test="TestIAMPolicies_AllInSeries/fixtures" \
+    -check-unchanged=false \
+    -- "${REPO_ROOT}/dev/tasks/run-e2e"

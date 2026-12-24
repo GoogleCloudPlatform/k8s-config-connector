@@ -1,0 +1,17 @@
+1005a1006
+> # Phase: UPDATE
+1228d1228
+< # Phase: UPDATE
+1949,1960d1948
+< 
+< {}
+< 
+< ---
+< 
+< GRPC /google.bigtable.admin.v2.BigtableTableAdmin/GetSchemaBundle
+< 
+< {
+<   "name": "projects/${projectId}/instances/btinstance-${uniqueId}/tables/bigtabletable-${uniqueId}/schemaBundles/col-schema-bundle"
+< }
+< 
+< error: rpc error: code = FailedPrecondition desc = Parent table projects/${projectId}/instances/btinstance-${uniqueId}/tables/bigtabletable-${uniqueId} is either creating or deleting, please try again.

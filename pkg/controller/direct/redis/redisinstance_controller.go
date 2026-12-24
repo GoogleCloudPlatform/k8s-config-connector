@@ -34,6 +34,7 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/common"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/directbase"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/registry"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/label"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/structuredreporting"
 )
 
@@ -107,6 +108,7 @@ func (m *redisInstanceModel) AdapterForObject(ctx context.Context, op *directbas
 	if mapCtx.Err() != nil {
 		return nil, mapCtx.Err()
 	}
+	desired.Labels = label.GCPLabels(u)
 
 	return &redisInstanceAdapter{
 		id:      id.(*krm.RedisInstanceIdentity),
@@ -306,6 +308,9 @@ func (a *redisInstanceAdapter) populateStatus(ctx context.Context, status *krm.R
 	if actual.GetReadEndpointPort() != 0 {
 		status.ReadEndpointPort = direct.LazyPtr(int64(actual.GetReadEndpointPort()))
 	}
+	if len(actual.GetAvailableMaintenanceVersions()) > 0 {
+		status.AvailableMaintenanceVersions = actual.GetAvailableMaintenanceVersions()
+	}
 
 	if actual.GetMaintenanceSchedule() != nil {
 		sched := actual.GetMaintenanceSchedule()
@@ -378,6 +383,7 @@ func compareRedisInstance(ctx context.Context, actual, desired *redispb.Instance
 	}
 
 	maskedActual = populateInstanceDefaults(maskedActual, nil)
+	maskedActual.Labels = actual.Labels
 	desired = populateInstanceDefaults(proto.CloneOf(desired), maskedActual)
 
 	diffs, _, err := common.DiffForTopLevelFields(ctx, desired.ProtoReflect(), maskedActual.ProtoReflect())
@@ -425,6 +431,9 @@ func populateInstanceDefaults(instance *redispb.Instance, actual *redispb.Instan
 		}
 		if (instance.SecondaryIpRange == "" || instance.SecondaryIpRange == "auto") && actual.SecondaryIpRange != "" {
 			instance.SecondaryIpRange = actual.SecondaryIpRange
+		}
+		if instance.MaintenanceVersion == "" && actual.MaintenanceVersion != "" {
+			instance.MaintenanceVersion = actual.MaintenanceVersion
 		}
 
 		// output-only spec field, migrated from legacy controller

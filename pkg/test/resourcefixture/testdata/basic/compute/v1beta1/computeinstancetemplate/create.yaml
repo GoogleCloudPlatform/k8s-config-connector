@@ -36,8 +36,12 @@ spec:
         name: computeimage-${uniqueId}
       autoDelete: true
       boot: false
+      resourceManagerTags:
+        tagKeys/123456789: tagValues/123456789
   networkInterface:
     - networkRef:
         name: computenetwork-${uniqueId}
       subnetworkRef:
         name: computesubnetwork-${uniqueId}
+  resourceManagerTags:
+    tagKeys/123456789: tagValues/123456789

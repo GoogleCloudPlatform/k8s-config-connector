@@ -63,6 +63,8 @@ ${CONTROLLERBUILDER} generate-types \
   --resource DialogflowCXTransitionRouteGroup:TransitionRouteGroup \
   --resource DialogflowCXSecuritySetting:SecuritySettings \
   --resource DialogflowCXPlaybook:Playbook \
+  --resource DialogflowCXVersion:Version \
+  --allow-non-declarative \
   --prepopulate-resource
 
 ${CONTROLLERBUILDER} generate-identity \
@@ -78,13 +80,14 @@ ${CONTROLLERBUILDER} generate-identity \
   --resource DialogflowCXTool:Tool \
   --resource DialogflowCXGenerativeSetting:GenerativeSettings \
   --resource DialogflowCXEnvironment:Environment \
-  --resource DialogflowCXPlaybook:Playbook
+  --resource DialogflowCXPlaybook:Playbook \
+  --resource DialogflowCXVersion:Version
 
 ${CONTROLLERBUILDER} generate-mapper \
   --proto-source-path ${PROTO_OUT} \
   --service google.cloud.dialogflow.cx.v3 \
   --api-version dialogflowcx.cnrm.cloud.google.com/v1alpha1 \
-  --skip-proto Flow,Fulfillment,EventHandler,ResponseMessage,NluSettings,TransitionRoute,ConditionalCases,SetParameterAction,ConversationSuccess,LiveAgentHandoff,OutputAudioText,PlayAudio,TelephonyTransferCall,Text,Agent,SpeechToTextSettings,Page,Form,Parameter,FillBehavior,Webhook,GenericWebService,Intent,TrainingPhrase,Part,Playbook,SecuritySettings,google.cloud.dialogflow.cx.v3.ResponseMessage.MixedAudio.Segment \
+  --skip-proto Flow,Fulfillment,EventHandler,ResponseMessage,TransitionRoute,ConditionalCases,SetParameterAction,ConversationSuccess,LiveAgentHandoff,OutputAudioText,PlayAudio,TelephonyTransferCall,Text,Agent,SpeechToTextSettings,Page,Form,Parameter,FillBehavior,Webhook,GenericWebService,Intent,TrainingPhrase,Part,Playbook,SecuritySettings,google.cloud.dialogflow.cx.v3.ResponseMessage.MixedAudio.Segment \
   --prepopulate-resource
 
 cd ${REPO_ROOT}

@@ -68,25 +68,24 @@ func (i *TranslateAdaptiveMTDatasetIdentity) ParentString() string {
 func getIdentityFromTranslateAdaptiveMTDatasetSpec(ctx context.Context, reader client.Reader, obj *TranslateAdaptiveMTDataset) (*TranslateAdaptiveMTDatasetIdentity, error) {
 	resourceID, err := refs.GetResourceID(obj)
 	if err != nil {
-		return nil, fmt.Errorf("cannot resolve resource ID")
+		return nil, fmt.Errorf("cannot resolve resource ID: %w", err)
 	}
 
 	location, err := refs.GetLocation(obj)
 	if err != nil {
-		return nil, fmt.Errorf("cannot resolve location")
+		return nil, fmt.Errorf("cannot resolve location: %w", err)
 	}
 
 	projectID, err := refs.ResolveProjectID(ctx, reader, obj)
 	if err != nil {
-		return nil, fmt.Errorf("cannot resolve project")
+		return nil, fmt.Errorf("cannot resolve project: %w", err)
 	}
 
-	identity := &TranslateAdaptiveMTDatasetIdentity{
+	return &TranslateAdaptiveMTDatasetIdentity{
 		Project:  projectID,
 		Location: location,
 		Dataset:  resourceID,
-	}
-	return identity, nil
+	}, nil
 }
 
 func (obj *TranslateAdaptiveMTDataset) GetIdentity(ctx context.Context, reader client.Reader) (identity.Identity, error) {
@@ -98,7 +97,6 @@ func (obj *TranslateAdaptiveMTDataset) GetIdentity(ctx context.Context, reader c
 	// Cross-check the identity against the status value, if present.
 	externalRef := common.ValueOf(obj.Status.ExternalRef)
 	if externalRef != "" {
-		// Validate desired with actual
 		statusIdentity := &TranslateAdaptiveMTDatasetIdentity{}
 		if err := statusIdentity.FromExternal(externalRef); err != nil {
 			return nil, err

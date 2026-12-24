@@ -1056,7 +1056,9 @@ func ComputeBackendServiceSpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *
 	out.SecuritySettings = SecuritySettings_v1beta1_FromProto(mapCtx, in.GetSecuritySettings())
 	// MISSING: SelfLink
 	// MISSING: ServiceBindings
-	// MISSING: ServiceLbPolicy
+	if in.GetServiceLbPolicy() != "" {
+		out.ServiceLbPolicyRef = &krmcomputev1beta1.NetworkServicesServiceLBPolicyRef{External: in.GetServiceLbPolicy()}
+	}
 	out.SessionAffinity = in.SessionAffinity
 	out.StrongSessionAffinityCookie = BackendServiceHttpCookie_v1beta1_FromProto(mapCtx, in.GetStrongSessionAffinityCookie())
 	out.Subsetting = Subsetting_v1beta1_FromProto(mapCtx, in.GetSubsetting())
@@ -1125,7 +1127,9 @@ found existing non-generated mapping function "ComputeBackendServiceSpec_v1beta1
 		out.SecuritySettings = SecuritySettings_v1beta1_ToProto(mapCtx, in.SecuritySettings)
 		// MISSING: SelfLink
 		// MISSING: ServiceBindings
-		// MISSING: ServiceLbPolicy
+		if in.ServiceLbPolicyRef != nil {
+			out.ServiceLbPolicy = &in.ServiceLbPolicyRef.External
+		}
 		out.SessionAffinity = in.SessionAffinity
 		out.StrongSessionAffinityCookie = BackendServiceHttpCookie_v1beta1_ToProto(mapCtx, in.StrongSessionAffinityCookie)
 		out.Subsetting = Subsetting_v1beta1_ToProto(mapCtx, in.Subsetting)
@@ -2457,88 +2461,6 @@ func ComputeHealthAggregationPolicySpec_v1alpha1_ToProto(mapCtx *direct.MapConte
 	out.MinHealthyThreshold = in.MinHealthyThreshold
 	// MISSING: Name
 	out.PolicyType = in.PolicyType
-	return out
-}
-func ComputeHealthCheckServiceObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.HealthCheckService) *krmcomputev1alpha1.ComputeHealthCheckServiceObservedState {
-	if in == nil {
-		return nil
-	}
-	out := &krmcomputev1alpha1.ComputeHealthCheckServiceObservedState{}
-	out.CreationTimestamp = in.CreationTimestamp
-	// MISSING: HealthChecks
-	out.ID = in.Id
-	out.Kind = in.Kind
-	// MISSING: Name
-	// MISSING: NetworkEndpointGroups
-	out.Region = in.Region
-	out.SelfLink = in.SelfLink
-	return out
-}
-func ComputeHealthCheckServiceObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeHealthCheckServiceObservedState) *pb.HealthCheckService {
-	if in == nil {
-		return nil
-	}
-	out := &pb.HealthCheckService{}
-	out.CreationTimestamp = in.CreationTimestamp
-	// MISSING: HealthChecks
-	out.Id = in.ID
-	out.Kind = in.Kind
-	// MISSING: Name
-	// MISSING: NetworkEndpointGroups
-	out.Region = in.Region
-	out.SelfLink = in.SelfLink
-	return out
-}
-func ComputeHealthCheckServiceSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.HealthCheckService) *krmcomputev1alpha1.ComputeHealthCheckServiceSpec {
-	if in == nil {
-		return nil
-	}
-	out := &krmcomputev1alpha1.ComputeHealthCheckServiceSpec{}
-	out.Description = in.Description
-	out.Fingerprint = in.Fingerprint
-
-	if v := in.GetHealthChecks(); len(v) != 0 {
-		for i := range v {
-			out.HealthCheckRefs = append(out.HealthCheckRefs, &krmcomputev1beta1.ComputeHealthCheckRef{External: v[i]})
-		}
-	}
-
-	out.HealthStatusAggregationPolicy = in.HealthStatusAggregationPolicy
-	// MISSING: Name
-
-	if v := in.GetNetworkEndpointGroups(); len(v) != 0 {
-		for i := range v {
-			out.NetworkEndpointGroupRefs = append(out.NetworkEndpointGroupRefs, &krmcomputev1beta1.ComputeNetworkEndpointGroupRef{External: v[i]})
-		}
-	}
-
-	out.NotificationEndpoints = in.NotificationEndpoints
-	return out
-}
-func ComputeHealthCheckServiceSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeHealthCheckServiceSpec) *pb.HealthCheckService {
-	if in == nil {
-		return nil
-	}
-	out := &pb.HealthCheckService{}
-	out.Description = in.Description
-	out.Fingerprint = in.Fingerprint
-
-	if v := in.HealthCheckRefs; len(v) != 0 {
-		for i := range v {
-			out.HealthChecks = append(out.HealthChecks, v[i].External)
-		}
-	}
-
-	out.HealthStatusAggregationPolicy = in.HealthStatusAggregationPolicy
-	// MISSING: Name
-
-	if v := in.NetworkEndpointGroupRefs; len(v) != 0 {
-		for i := range v {
-			out.NetworkEndpointGroups = append(out.NetworkEndpointGroups, v[i].External)
-		}
-	}
-
-	out.NotificationEndpoints = in.NotificationEndpoints
 	return out
 }
 
@@ -4835,52 +4757,6 @@ func ComputeNodeTemplateStatus_v1beta1_ToProto(mapCtx *direct.MapContext, in *kr
 	// MISSING: ServerBinding
 	// MISSING: Status
 	// MISSING: StatusMessage
-	return out
-}
-func ComputeNotificationEndpointObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.NotificationEndpoint) *krmcomputev1alpha1.ComputeNotificationEndpointObservedState {
-	if in == nil {
-		return nil
-	}
-	out := &krmcomputev1alpha1.ComputeNotificationEndpointObservedState{}
-	out.CreationTimestamp = in.CreationTimestamp
-	out.ID = in.Id
-	out.Kind = in.Kind
-	// MISSING: Name
-	out.Region = in.Region
-	out.SelfLink = in.SelfLink
-	return out
-}
-func ComputeNotificationEndpointObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeNotificationEndpointObservedState) *pb.NotificationEndpoint {
-	if in == nil {
-		return nil
-	}
-	out := &pb.NotificationEndpoint{}
-	out.CreationTimestamp = in.CreationTimestamp
-	out.Id = in.ID
-	out.Kind = in.Kind
-	// MISSING: Name
-	out.Region = in.Region
-	out.SelfLink = in.SelfLink
-	return out
-}
-func ComputeNotificationEndpointSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.NotificationEndpoint) *krmcomputev1alpha1.ComputeNotificationEndpointSpec {
-	if in == nil {
-		return nil
-	}
-	out := &krmcomputev1alpha1.ComputeNotificationEndpointSpec{}
-	out.Description = in.Description
-	out.GrpcSettings = NotificationEndpointGrpcSettings_v1alpha1_FromProto(mapCtx, in.GetGrpcSettings())
-	// MISSING: Name
-	return out
-}
-func ComputeNotificationEndpointSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeNotificationEndpointSpec) *pb.NotificationEndpoint {
-	if in == nil {
-		return nil
-	}
-	out := &pb.NotificationEndpoint{}
-	out.Description = in.Description
-	out.GrpcSettings = NotificationEndpointGrpcSettings_v1alpha1_ToProto(mapCtx, in.GrpcSettings)
-	// MISSING: Name
 	return out
 }
 
@@ -9153,30 +9029,6 @@ func NodeTemplateServerBinding_v1beta1_ToProto(mapCtx *direct.MapContext, in *kr
 	}
 	out := &pb.ServerBinding{}
 	out.Type = in.Type
-	return out
-}
-func NotificationEndpointGrpcSettings_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.NotificationEndpointGrpcSettings) *krmcomputev1alpha1.NotificationEndpointGrpcSettings {
-	if in == nil {
-		return nil
-	}
-	out := &krmcomputev1alpha1.NotificationEndpointGrpcSettings{}
-	out.Authority = in.Authority
-	out.Endpoint = in.Endpoint
-	out.PayloadName = in.PayloadName
-	out.ResendInterval = Duration_v1alpha1_FromProto(mapCtx, in.GetResendInterval())
-	out.RetryDurationSec = in.RetryDurationSec
-	return out
-}
-func NotificationEndpointGrpcSettings_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.NotificationEndpointGrpcSettings) *pb.NotificationEndpointGrpcSettings {
-	if in == nil {
-		return nil
-	}
-	out := &pb.NotificationEndpointGrpcSettings{}
-	out.Authority = in.Authority
-	out.Endpoint = in.Endpoint
-	out.PayloadName = in.PayloadName
-	out.ResendInterval = Duration_v1alpha1_ToProto(mapCtx, in.ResendInterval)
-	out.RetryDurationSec = in.RetryDurationSec
 	return out
 }
 

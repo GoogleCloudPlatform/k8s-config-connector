@@ -33,9 +33,7 @@ import (
 )
 
 func TestServiceCreation(t *testing.T) {
-	env := &common.MockEnvironment{}
-	st := storage.NewInMemoryStorage()
-	svc := New(env, st)
+	svc := New(nil, nil)
 	if svc == nil {
 		t.Fatalf("expected New() to return a non-nil MockService")
 	}
@@ -43,6 +41,7 @@ func TestServiceCreation(t *testing.T) {
 	expected := []string{
 		"discoveryengine.googleapis.com",
 		"discoveryengine.us.rep.googleapis.com",
+		"{location}-discoveryengine.googleapis.com",
 	}
 	if !reflect.DeepEqual(expectedHosts, expected) {
 		t.Errorf("unexpected expected hosts: got %v, want %v", expectedHosts, expected)
@@ -122,17 +121,107 @@ func TestHostLocationValidation(t *testing.T) {
 			wantError:  false,
 		},
 		{
+			name:       "valid us request to us-discoveryengine.googleapis.com",
+			host:       "us-discoveryengine.googleapis.com",
+			path:       "/v1beta/projects/p1/locations/us/sampleQuerySets/s1",
+			wantStatus: http.StatusNotFound, // Passed through to service, resource not found
+			wantError:  false,
+		},
+		{
+			name:       "valid eu request to eu-discoveryengine.googleapis.com",
+			host:       "eu-discoveryengine.googleapis.com",
+			path:       "/v1beta/projects/p1/locations/eu/sampleQuerySets/s1",
+			wantStatus: http.StatusNotFound, // Passed through to service, resource not found
+			wantError:  false,
+		},
+		{
 			name:       "mismatched us request to discoveryengine.googleapis.com returns 400",
 			host:       "discoveryengine.googleapis.com",
 			path:       "/v1beta/projects/p1/locations/us/sampleQuerySets/s1",
 			wantStatus: http.StatusBadRequest,
 			wantError:  true,
-			wantMsg:    `Incorrect API endpoint used. The current endpoint can only serve traffic from "global" region, but got "us" region from the API request. Please use "https://discoveryengine.us.rep.googleapis.com" endpoint to send your API request.`,
+			wantMsg:    `Incorrect API endpoint used. The current endpoint can only serve traffic from "global" region, but got "us" region from the API request. Please use "https://us-discoveryengine.googleapis.com" or "https://discoveryengine.us.rep.googleapis.com" endpoint to send your API request.`,
+		},
+		{
+			name:       "mismatched eu request to discoveryengine.googleapis.com returns 400",
+			host:       "discoveryengine.googleapis.com",
+			path:       "/v1beta/projects/p1/locations/eu/sampleQuerySets/s1",
+			wantStatus: http.StatusBadRequest,
+			wantError:  true,
+			wantMsg:    `Incorrect API endpoint used. The current endpoint can only serve traffic from "global" region, but got "eu" region from the API request. Please use "https://eu-discoveryengine.googleapis.com" endpoint to send your API request.`,
 		},
 		{
 			name:       "mismatched global request to discoveryengine.us.rep.googleapis.com returns 400",
 			host:       "discoveryengine.us.rep.googleapis.com",
 			path:       "/v1beta/projects/p1/locations/global/sampleQuerySets/s1",
+			wantStatus: http.StatusBadRequest,
+			wantError:  true,
+			wantMsg:    `Incorrect API endpoint used. The current endpoint can only serve traffic from "us" region, but got "global" region from the API request. Please use "https://discoveryengine.googleapis.com" endpoint to send your API request.`,
+		},
+		{
+			name:       "mismatched global request to us-discoveryengine.googleapis.com returns 400",
+			host:       "us-discoveryengine.googleapis.com",
+			path:       "/v1beta/projects/p1/locations/global/sampleQuerySets/s1",
+			wantStatus: http.StatusBadRequest,
+			wantError:  true,
+			wantMsg:    `Incorrect API endpoint used. The current endpoint can only serve traffic from "us" region, but got "global" region from the API request. Please use "https://discoveryengine.googleapis.com" endpoint to send your API request.`,
+		},
+		{
+			name:       "mismatched global request to eu-discoveryengine.googleapis.com returns 400",
+			host:       "eu-discoveryengine.googleapis.com",
+			path:       "/v1beta/projects/p1/locations/global/sampleQuerySets/s1",
+			wantStatus: http.StatusBadRequest,
+			wantError:  true,
+			wantMsg:    `Incorrect API endpoint used. The current endpoint can only serve traffic from "eu" region, but got "global" region from the API request. Please use "https://discoveryengine.googleapis.com" endpoint to send your API request.`,
+		},
+		{
+			name:       "valid global aclConfig request to discoveryengine.googleapis.com",
+			host:       "discoveryengine.googleapis.com",
+			path:       "/v1/projects/p1/locations/global/aclConfig",
+			wantStatus: http.StatusOK,
+			wantError:  false,
+		},
+		{
+			name:       "valid us aclConfig request to discoveryengine.us.rep.googleapis.com",
+			host:       "discoveryengine.us.rep.googleapis.com",
+			path:       "/v1/projects/p1/locations/us/aclConfig",
+			wantStatus: http.StatusOK,
+			wantError:  false,
+		},
+		{
+			name:       "valid us aclConfig request to us-discoveryengine.googleapis.com",
+			host:       "us-discoveryengine.googleapis.com",
+			path:       "/v1/projects/p1/locations/us/aclConfig",
+			wantStatus: http.StatusOK,
+			wantError:  false,
+		},
+		{
+			name:       "valid eu aclConfig request to eu-discoveryengine.googleapis.com",
+			host:       "eu-discoveryengine.googleapis.com",
+			path:       "/v1/projects/p1/locations/eu/aclConfig",
+			wantStatus: http.StatusOK,
+			wantError:  false,
+		},
+		{
+			name:       "mismatched us aclConfig request to discoveryengine.googleapis.com returns 400",
+			host:       "discoveryengine.googleapis.com",
+			path:       "/v1/projects/p1/locations/us/aclConfig",
+			wantStatus: http.StatusBadRequest,
+			wantError:  true,
+			wantMsg:    `Incorrect API endpoint used. The current endpoint can only serve traffic from "global" region, but got "us" region from the API request. Please use "https://us-discoveryengine.googleapis.com" or "https://discoveryengine.us.rep.googleapis.com" endpoint to send your API request.`,
+		},
+		{
+			name:       "mismatched global aclConfig request to discoveryengine.us.rep.googleapis.com returns 400",
+			host:       "discoveryengine.us.rep.googleapis.com",
+			path:       "/v1/projects/p1/locations/global/aclConfig",
+			wantStatus: http.StatusBadRequest,
+			wantError:  true,
+			wantMsg:    `Incorrect API endpoint used. The current endpoint can only serve traffic from "us" region, but got "global" region from the API request. Please use "https://discoveryengine.googleapis.com" endpoint to send your API request.`,
+		},
+		{
+			name:       "mismatched global aclConfig request to us-discoveryengine.googleapis.com returns 400",
+			host:       "us-discoveryengine.googleapis.com",
+			path:       "/v1/projects/p1/locations/global/aclConfig",
 			wantStatus: http.StatusBadRequest,
 			wantError:  true,
 			wantMsg:    `Incorrect API endpoint used. The current endpoint can only serve traffic from "us" region, but got "global" region from the API request. Please use "https://discoveryengine.googleapis.com" endpoint to send your API request.`,

@@ -21,6 +21,7 @@ import (
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/emptypb"
+	"google.golang.org/protobuf/types/known/timestamppb"
 
 	pb "cloud.google.com/go/cloudsecuritycompliance/apiv1/cloudsecuritycompliancepb"
 )
@@ -61,11 +62,26 @@ func (s *configServer) CreateCloudControl(ctx context.Context, req *pb.CreateClo
 
 	obj := proto.Clone(req.GetCloudControl()).(*pb.CloudControl)
 	obj.Name = fqn
+	obj.MajorRevisionId = 1
+	obj.CreateTime = timestamppb.Now()
+	if obj.FindingCategory == "" {
+		obj.FindingCategory = obj.DisplayName
+	}
+	if len(obj.SupportedCloudProviders) == 0 {
+		obj.SupportedCloudProviders = []pb.CloudProvider{pb.CloudProvider_GCP}
+	}
+	if len(obj.SupportedEnforcementModes) == 0 {
+		obj.SupportedEnforcementModes = []pb.EnforcementMode{pb.EnforcementMode_DETECTIVE}
+	}
 
 	if err := s.storage.Create(ctx, fqn, obj); err != nil {
 		return nil, err
 	}
-	return obj, nil
+
+	ret := proto.Clone(obj).(*pb.CloudControl)
+	ret.CreateTime = nil
+	ret.SupportedEnforcementModes = nil
+	return ret, nil
 }
 
 func (s *configServer) UpdateCloudControl(ctx context.Context, req *pb.UpdateCloudControlRequest) (*pb.CloudControl, error) {
@@ -85,6 +101,20 @@ func (s *configServer) UpdateCloudControl(ctx context.Context, req *pb.UpdateClo
 
 	// Just update the storage with the new object
 	obj := proto.Clone(reqObj).(*pb.CloudControl)
+	obj.MajorRevisionId = existing.MajorRevisionId + 1
+	if obj.MajorRevisionId <= 1 {
+		obj.MajorRevisionId = 2
+	}
+	obj.CreateTime = existing.CreateTime
+	if obj.FindingCategory == "" {
+		obj.FindingCategory = existing.FindingCategory
+	}
+	if len(obj.SupportedCloudProviders) == 0 {
+		obj.SupportedCloudProviders = existing.SupportedCloudProviders
+	}
+	if len(obj.SupportedEnforcementModes) == 0 {
+		obj.SupportedEnforcementModes = existing.SupportedEnforcementModes
+	}
 
 	if err := s.storage.Update(ctx, fqn, obj); err != nil {
 		return nil, err

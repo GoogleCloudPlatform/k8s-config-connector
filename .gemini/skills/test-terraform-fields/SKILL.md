@@ -28,11 +28,12 @@ A complete test fixture directory contains:
 1. **Create or Extend Directory**: Create a dedicated test directory `pkg/test/resourcefixture/testdata/basic/<service>/<version>/<kind>/<testname>/` (or extend an existing feature fixture when appropriate without breaking unrelated coverage).
 2. **Mandatory New Field Coverage**:
    - **`create.yaml` (MANDATORY)**: Every newly added `spec` field **must** be explicitly set in `create.yaml` so creation and live-state flattening are exercised end-to-end.
-   - **`update.yaml` (MANDATORY for mutable fields, optional for immutable-only fields)**: Modify the newly added mutable field(s) in `update.yaml` to verify in-place updates (and where safe/supported, test or verify unsetting the field). If all newly added fields are immutable (`ForceNew: true`), state that explicitly in the PR description.
+   - **`update.yaml` (MANDATORY for mutable fields, optional for immutable-only fields)**: Modify the newly added mutable field(s) in `update.yaml` to verify in-place updates. If all newly added fields are immutable (`ForceNew: true`), state that explicitly in the PR description.
    - **`dependencies.yaml` (if needed)**: Include any supporting KCC resources referenced by the primary resource.
-3. **Unset Behavior Verification (MANDATORY)**:
-   - Check whether removing each new mutable field from `spec` clears it in GCP or silently becomes a no-op / error (due to `Optional: true, Computed: true`, `ForceNew: true`, expander/updateMask dropping empty values, or GCP API behavior).
-   - Document the finding in the PR description under `### Unset Behavior`, and explicitly **flag** any field whose unset behavior will not work!
+3. **Omitted / Unset Field Contract**:
+   - Under KCC's default contract, omitting or removing an optional field from `spec` leaves it unmanaged (preserving the live GCP value is expected, **not** a bug or "silent no-op").
+   - Do **not** add custom unset/clearing tests or hacks unless the issue explicitly requests unset/clearing semantics (which should be flagged for separate human design).
+   - If you mention unset behavior in the PR description, make sure it accurately reflects the actual code and GCP API (e.g., `ForceNew`).
 4. **Verify Yaml Validation**: Ensure YAML files are valid Kubernetes manifests. Avoid any hardcoded project IDs or dynamic IDs (use placeholders like `${uniqueId}`, `${projectId}`, `${projectNumber}`).
 
 ---

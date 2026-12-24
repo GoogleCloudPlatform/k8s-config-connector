@@ -106,24 +106,28 @@
       "reason": "Datapath API"
     },
     {
+      "pattern": "^videostitcher\\.googleapis\\.com/CdnKey$",
+      "reason": "Video Stitcher API is not onboarding new customers or public KCC integrations; new workloads should use Google Ad Manager (GAM) Dynamic Ad Insertion (DAI) (https://developers.google.com/ad-manager/dynamic-ad-insertion)"
+    },
+    {
       "pattern": "^videostitcher\\.googleapis\\.com/LiveConfig$",
-      "reason": "Datapath API"
+      "reason": "Video Stitcher API is not onboarding new customers or public KCC integrations; new workloads should use Google Ad Manager (GAM) Dynamic Ad Insertion (DAI) (https://developers.google.com/ad-manager/dynamic-ad-insertion)"
     },
     {
       "pattern": "^videostitcher\\.googleapis\\.com/LiveSession$",
-      "reason": "Datapath API"
+      "reason": "Video Stitcher API is not onboarding new customers or public KCC integrations; new workloads should use Google Ad Manager (GAM) Dynamic Ad Insertion (DAI) (https://developers.google.com/ad-manager/dynamic-ad-insertion)"
     },
     {
       "pattern": "^videostitcher\\.googleapis\\.com/Slate$",
-      "reason": "Datapath API"
+      "reason": "Video Stitcher API is not onboarding new customers or public KCC integrations; new workloads should use Google Ad Manager (GAM) Dynamic Ad Insertion (DAI) (https://developers.google.com/ad-manager/dynamic-ad-insertion)"
     },
     {
       "pattern": "^videostitcher\\.googleapis\\.com/VodConfig$",
-      "reason": "Datapath API"
+      "reason": "Video Stitcher API is not onboarding new customers or public KCC integrations; new workloads should use Google Ad Manager (GAM) Dynamic Ad Insertion (DAI) (https://developers.google.com/ad-manager/dynamic-ad-insertion)"
     },
     {
       "pattern": "^videostitcher\\.googleapis\\.com/VodSession$",
-      "reason": "Datapath API"
+      "reason": "Video Stitcher API is not onboarding new customers or public KCC integrations; new workloads should use Google Ad Manager (GAM) Dynamic Ad Insertion (DAI) (https://developers.google.com/ad-manager/dynamic-ad-insertion)"
     },
     {
       "pattern": "^vision\\.googleapis\\.com/ProductSet$",
@@ -268,6 +272,22 @@
     {
       "pattern": "^networkconnectivity\\.googleapis\\.com/ServiceClass$",
       "reason": "ServiceClass is not intended for public external customer management (and UpdateServiceClass is a no-op)"
+    },
+    {
+      "pattern": "^compute\\.googleapis\\.com/HealthCheckService$",
+      "reason": "HealthCheck as a Service (HCaaS) is restricted behind special allowlisting with no expected external KCC usage"
+    },
+    {
+      "pattern": "^compute\\.googleapis\\.com/NotificationEndpoint$",
+      "reason": "HealthCheck as a Service (HCaaS) is restricted behind special allowlisting with no expected external KCC usage"
+    },
+    {
+      "pattern": "^aiplatform\\.googleapis\\.com/SpecialistPool$",
+      "reason": "Underlying Google Cloud Data Labeling service is permanently shut down"
+    },
+    {
+      "pattern": "^bigtableadmin\\.googleapis\\.com/Snapshot$",
+      "reason": "Private alpha API returning Unimplemented on public projects; superseded by BigtableBackup"
     }
   ]
 }

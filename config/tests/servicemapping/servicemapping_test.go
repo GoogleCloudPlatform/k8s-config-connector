@@ -51,6 +51,33 @@ var (
 	loadCRDs = sync.OnceValues(crdloader.LoadCRDs)
 )
 
+func TestFirestoreIndexResourceIDMapping(t *testing.T) {
+	t.Parallel()
+
+	smLoader := testservicemappingloader.New(t)
+	gvk := k8sschema.GroupVersionKind{
+		Group:   "firestore.cnrm.cloud.google.com",
+		Version: "v1beta1",
+		Kind:    "FirestoreIndex",
+	}
+	resourceConfigs, err := smLoader.GetResourceConfigs(gvk)
+	if err != nil {
+		t.Fatalf("getting FirestoreIndex resource config: %v", err)
+	}
+	if len(resourceConfigs) != 1 {
+		t.Fatalf("got %d FirestoreIndex resource configs, want 1", len(resourceConfigs))
+	}
+
+	got := resourceConfigs[0].ResourceID
+	if got.TargetField != "name" {
+		t.Errorf("resourceID.targetField = %q, want %q", got.TargetField, "name")
+	}
+	wantTemplate := "projects/{{project}}/databases/{{database}}/collectionGroups/{{collection}}/indexes/{{value}}"
+	if got.ValueTemplate != wantTemplate {
+		t.Errorf("resourceID.valueTemplate = %q, want %q", got.ValueTemplate, wantTemplate)
+	}
+}
+
 func TestIDTemplateCanBeUsedToMatchResourceNameShouldHaveValue(t *testing.T) {
 	t.Parallel()
 	serviceMappings := testservicemappingloader.New(t).GetServiceMappings()
@@ -1520,6 +1547,10 @@ func assertReferencedResourcesNotAlpha(t *testing.T, rc *v1alpha1.ResourceConfig
 	for _, refConfig := range rc.ResourceReferences {
 		// Allow stable ComputeSubnetwork to reference alpha NetworkConnectivityInternalRange (#7719)
 		if rc.Kind == "ComputeSubnetwork" && refConfig.TypeConfig.GVK.Kind == "NetworkConnectivityInternalRange" {
+			continue
+		}
+		// Allow stable ComputeBackendService to reference alpha NetworkServicesServiceLBPolicy (#18378)
+		if rc.Kind == "ComputeBackendService" && refConfig.TypeConfig.GVK.Kind == "NetworkServicesServiceLBPolicy" {
 			continue
 		}
 		if len(refConfig.Types) == 0 {

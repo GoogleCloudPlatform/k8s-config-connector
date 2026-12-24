@@ -314,6 +314,7 @@ func TestE2EScript(t *testing.T) {
 						applyObject(h, obj)
 						create.WaitForReady(h, create.DefaultWaitForReadyTimeout, obj)
 						appliedObjects = append(appliedObjects, obj)
+						AssertDirectStatusExternalRef(t, h.GetClient(), obj)
 
 					case "APPLY-10-SEC":
 						applyObject(h, obj)
@@ -332,6 +333,7 @@ func TestE2EScript(t *testing.T) {
 					case "WAIT-FOR-READY":
 						create.WaitForReady(h, create.DefaultWaitForReadyTimeout, obj)
 						appliedObjects = append(appliedObjects, obj)
+						AssertDirectStatusExternalRef(t, h.GetClient(), obj)
 
 					case "READ-OBJECT":
 						appliedObjects = append(appliedObjects, obj)
@@ -347,6 +349,7 @@ func TestE2EScript(t *testing.T) {
 						}
 						create.WaitForReady(h, create.DefaultWaitForReadyTimeout, obj)
 						appliedObjects = append(appliedObjects, obj)
+						AssertDirectStatusExternalRef(t, h.GetClient(), obj)
 
 					case "APPLY-NO-WAIT":
 						applyObject(h, obj)
@@ -357,6 +360,7 @@ func TestE2EScript(t *testing.T) {
 					case "PATCH-EXTERNALLY-MANAGED-FIELDS":
 						patchObjectWithExternallyManagedFields(h, obj)
 						create.WaitForReady(h, create.DefaultWaitForReadyTimeout, obj)
+						AssertDirectStatusExternalRef(t, h.GetClient(), obj)
 
 					case "TOUCH":
 						// Force re-reconciliation with an annotation
@@ -447,12 +451,17 @@ func TestE2EScript(t *testing.T) {
 
 					case "ABANDON-AND-REACQUIRE-WITH-GENERATED-ID":
 						existing := readObject(h, obj.GroupVersionKind(), obj.GetNamespace(), obj.GetName())
-						// Get the server generated id from spec.resourceID(legacy) or status.externalRef(direct)
+						// Get the server-generated ID from spec.resourceID (legacy),
+						// status.externalRef (direct), or another resource-specific
+						// external identity field such as FirestoreIndex status.name.
 						resourceID, _, _ := unstructured.NestedString(existing.Object, "spec", "resourceID")
 						if resourceID == "" {
 							externalRef, _, _ := unstructured.NestedString(existing.Object, "status", "externalRef")
 							if externalRef == "" {
-								h.Fatalf("object did not have spec.resourceID or status.externalRef: %v", existing.Object)
+								externalRef, _, _ = unstructured.NestedString(existing.Object, "status", "name")
+							}
+							if externalRef == "" {
+								h.Fatalf("object did not have spec.resourceID, status.externalRef, or status.name: %v", existing.Object)
 							}
 							tokens := strings.Split(externalRef, "/")
 							resourceID = tokens[len(tokens)-1]
@@ -513,6 +522,7 @@ func TestE2EScript(t *testing.T) {
 						if err := h.GetClient().Get(ctx, id, u); err != nil {
 							t.Errorf("failed to get kube object: %v", err)
 						} else {
+							AssertDirectStatusExternalRef(t, h.GetClient(), u)
 							normalizeKRMObject(t, u, project, folderID, uniqueID)
 							got, err := yaml.Marshal(u)
 							if err != nil {

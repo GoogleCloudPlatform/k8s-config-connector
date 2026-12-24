@@ -58,6 +58,8 @@ func (s *CertificateManagerV1) CreateCertificateMapEntry(ctx context.Context, re
 	obj.Name = fqn
 	now := timestamppb.Now()
 	obj.CreateTime = now
+	obj.UpdateTime = now
+	obj.State = pb.ServingState_PENDING
 
 	if err := s.storage.Create(ctx, fqn, obj); err != nil {
 		return nil, err
@@ -110,10 +112,11 @@ func (s *CertificateManagerV1) UpdateCertificateMapEntry(ctx context.Context, re
 			return nil, status.Errorf(codes.InvalidArgument, "update_mask path %q not valid", path)
 		}
 	}
+	now := timestamppb.Now()
+	obj.UpdateTime = now
 	if err := s.storage.Update(ctx, fqn, obj); err != nil {
 		return nil, err
 	}
-	now := timestamppb.Now()
 	lroMetadata := &pb.OperationMetadata{
 		ApiVersion:            "v1",
 		CreateTime:            now,

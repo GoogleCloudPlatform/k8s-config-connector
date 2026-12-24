@@ -76,6 +76,8 @@ alertStrategy:
   - notificationChannelNames:
     - string
     renotifyInterval: string
+  notificationPrompts:
+  - string
   notificationRateLimit:
     period: string
 combiner: string
@@ -244,6 +246,26 @@ severity: string
         <td>
             <p><code class="apitype">string</code></p>
             <p>The frequency at which to send reminder notifications for open incidents.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>alertStrategy.notificationPrompts</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">list (string)</code></p>
+            <p>Control when notifications will be sent out. For log-based alert policies, the notification prompts is always [OPENED]. For non log-based alert policies, the notification prompts can be [OPENED] or [OPENED, CLOSED]. Possible values: ["NOTIFICATION_PROMPT_UNSPECIFIED", "OPENED", "CLOSED"].</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>alertStrategy.notificationPrompts[]</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p></p>
         </td>
     </tr>
     <tr>

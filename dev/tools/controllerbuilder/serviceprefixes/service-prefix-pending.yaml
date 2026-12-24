@@ -38,10 +38,6 @@
 #                  uses it to find the API of each generated Kind
 #   reason         required: why the API needs a decision
 services:
-  - api: accessapproval
-    title: Access Approval API
-    servicePrefix: AccessApproval
-    reason: new API with no KCC Kinds yet
   - api: admanager
     title: Google Ad Manager API
     servicePrefix: AdManager
@@ -50,10 +46,6 @@ services:
     title: Google Analytics Data API
     servicePrefix: AnalyticsData
     reason: carried over from the prefix list formerly in hack/tools/greenfield/services_acronyms.json; needs approval
-  - api: auditmanager
-    title: Audit Manager API
-    servicePrefix: AuditManager
-    reason: new API with no KCC Kinds yet
   - api: baremetalsolution
     title: Bare Metal Solution API
     servicePrefix: BareMetalSolution

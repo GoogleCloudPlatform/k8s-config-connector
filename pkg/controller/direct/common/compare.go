@@ -422,37 +422,263 @@ func MergeUnsetFields(desired, actual reflect.Value) {
 
 var deterministicJSON = protojson.MarshalOptions{}
 
-// SortRepeatedFields recursively traverses populated list fields in a proto message and sorts them deterministically.
+type compareConfig struct {
+	fineGrained bool
+
+	// List-ordering mode (mutually exclusive; default treats all lists as ordered).
+	// Ordered lists preserve element order and MUST NOT be sorted; unordered lists
+	// are order-insensitive and can be deterministically sorted before diffing:
+	//   - hasSortAllListFields: all lists are unordered (all sorted).
+	//   - hasUnorderedListPaths / unorderedListPaths: only listed paths are unordered (sorted); all others stay ordered (unsorted).
+	//   - hasOrderedListPaths / orderedListPaths: only listed paths stay ordered (unsorted); all other lists are unordered (sorted).
+	hasSortAllListFields  bool
+	hasUnorderedListPaths bool
+	hasOrderedListPaths   bool
+	unorderedListPaths    sets.Set[string]
+	orderedListPaths      sets.Set[string]
+	emptyPathErr          bool
+}
+
+// CompareOption configures behavior of CompareSpecifiedSpec and CompareSpecifiedSpecAndLabels.
+type CompareOption func(*compareConfig)
+
+// WithFineGrained enables recursive subfield-level diffs and FieldMask paths
+// (e.g. "automatic_scaling.min_idle_instances") instead of top-level field paths.
+func WithFineGrained() CompareOption {
+	return func(c *compareConfig) {
+		c.fineGrained = true
+	}
+}
+
+// WithSortAllListFields enables deterministic sorting of all repeated fields during
+// diffing and keeps all slice elements atomic (no inner-default merging).
+// Mutually exclusive with WithUnorderedListPaths and WithOrderedListPaths.
+func WithSortAllListFields() CompareOption {
+	return func(c *compareConfig) {
+		c.hasSortAllListFields = true
+	}
+}
+
+// WithUnorderedListPaths enables deterministic sorting only for the specified proto
+// repeated (fd.IsList()) field paths using proto snake_case names (e.g. "config.taints",
+// "handlers.methods"); all other lists stay ordered. KRM-slice-to-proto-map fields (such as
+// deployment.files) are proto maps rather than lists and require WithSortAllListFields() to
+// remain atomic. Mutually exclusive with WithSortAllListFields and WithOrderedListPaths.
+func WithUnorderedListPaths(paths ...string) CompareOption {
+	return func(c *compareConfig) {
+		c.hasUnorderedListPaths = true
+		if len(paths) == 0 {
+			c.emptyPathErr = true
+			return
+		}
+		if c.unorderedListPaths == nil {
+			c.unorderedListPaths = sets.New[string]()
+		}
+		for _, p := range paths {
+			if p == "" {
+				c.emptyPathErr = true
+				continue
+			}
+			c.unorderedListPaths.Insert(p)
+		}
+	}
+}
+
+// WithOrderedListPaths keeps only the specified proto repeated (fd.IsList()) field paths
+// ordered (using proto snake_case names) and enables deterministic sorting for all other
+// repeated fields. KRM-slice-to-proto-map fields are proto maps rather than lists and
+// require WithSortAllListFields() to remain atomic.
+// Mutually exclusive with WithSortAllListFields and WithUnorderedListPaths.
+func WithOrderedListPaths(paths ...string) CompareOption {
+	return func(c *compareConfig) {
+		c.hasOrderedListPaths = true
+		if len(paths) == 0 {
+			c.emptyPathErr = true
+			return
+		}
+		if c.orderedListPaths == nil {
+			c.orderedListPaths = sets.New[string]()
+		}
+		for _, p := range paths {
+			if p == "" {
+				c.emptyPathErr = true
+				continue
+			}
+			c.orderedListPaths.Insert(p)
+		}
+	}
+}
+
+func (c *compareConfig) validate(desc protoreflect.MessageDescriptor) error {
+	if c == nil {
+		return nil
+	}
+	if c.emptyPathErr {
+		return fmt.Errorf("list paths in CompareOption cannot be empty")
+	}
+	modes := 0
+	if c.hasSortAllListFields {
+		modes++
+	}
+	if c.hasUnorderedListPaths {
+		modes++
+	}
+	if c.hasOrderedListPaths {
+		modes++
+	}
+	if modes > 1 {
+		return fmt.Errorf("WithSortAllListFields, WithUnorderedListPaths, and WithOrderedListPaths are mutually exclusive")
+	}
+	for _, paths := range []sets.Set[string]{c.unorderedListPaths, c.orderedListPaths} {
+		for _, p := range sets.List(paths) {
+			if err := validateProtoListPath(desc, p); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+func protoMessageDescriptor[ProtoT proto.Message](msgs ...ProtoT) protoreflect.MessageDescriptor {
+	for _, msg := range msgs {
+		if m := protoReflectOrNil(msg); m != nil && m.IsValid() {
+			return m.Descriptor()
+		}
+	}
+	t := reflect.TypeFor[ProtoT]()
+	if t != nil && t.Kind() == reflect.Ptr {
+		if pb, ok := reflect.New(t.Elem()).Interface().(proto.Message); ok {
+			if pr := pb.ProtoReflect(); pr.IsValid() {
+				return pr.Descriptor()
+			}
+		}
+	}
+	return nil
+}
+
+func validateProtoListPath(desc protoreflect.MessageDescriptor, path string) error {
+	if desc == nil {
+		return nil
+	}
+	segments := strings.Split(path, ".")
+	curr := desc
+	for i, seg := range segments {
+		if seg == "" {
+			return fmt.Errorf("invalid list path %q in CompareOption: empty path segment", path)
+		}
+		fd := curr.Fields().ByName(protoreflect.Name(seg))
+		if fd == nil {
+			return fmt.Errorf("invalid list path %q in CompareOption: field %q not found on %s (expected proto snake_case field name)", path, seg, curr.FullName())
+		}
+		if i == len(segments)-1 {
+			if !fd.IsList() {
+				return fmt.Errorf("invalid list path %q in CompareOption: field %q on %s is not a repeated list field", path, seg, curr.FullName())
+			}
+			return nil
+		}
+		if fd.IsMap() {
+			if fd.MapValue().Kind() != protoreflect.MessageKind {
+				return fmt.Errorf("invalid list path %q in CompareOption: map field %q on %s does not have message values", path, seg, curr.FullName())
+			}
+			curr = fd.MapValue().Message()
+			continue
+		}
+		if fd.Kind() != protoreflect.MessageKind {
+			return fmt.Errorf("invalid list path %q in CompareOption: intermediate field %q on %s is not a message", path, seg, curr.FullName())
+		}
+		curr = fd.Message()
+	}
+	return nil
+}
+
+func validateProtoLabelsField(desc protoreflect.MessageDescriptor, labelsFieldName string) error {
+	if labelsFieldName == "" {
+		return fmt.Errorf("labelsFieldName cannot be empty; use CompareSpecifiedSpec if the resource has no labels field")
+	}
+	if desc == nil {
+		return nil
+	}
+	fd := desc.Fields().ByName(protoreflect.Name(labelsFieldName))
+	if fd == nil {
+		return fmt.Errorf("labelsFieldName %q not found on %s; use CompareSpecifiedSpec if the resource has no labels field", labelsFieldName, desc.FullName())
+	}
+	if !fd.IsMap() || fd.MapKey().Kind() != protoreflect.StringKind || fd.MapValue().Kind() != protoreflect.StringKind {
+		return fmt.Errorf("labelsFieldName %q on %s is not a map<string, string> field", labelsFieldName, desc.FullName())
+	}
+	return nil
+}
+
+func (c *compareConfig) shouldSortList(path string) bool {
+	if c == nil {
+		return false
+	}
+	if c.hasSortAllListFields {
+		return true
+	}
+	if c.hasUnorderedListPaths {
+		return c.unorderedListPaths != nil && c.unorderedListPaths.Has(path)
+	}
+	if c.hasOrderedListPaths {
+		return c.orderedListPaths == nil || !c.orderedListPaths.Has(path)
+	}
+	return false
+}
+
+func (c *compareConfig) needsListSorting() bool {
+	if c == nil {
+		return false
+	}
+	return c.hasSortAllListFields || c.hasUnorderedListPaths || c.hasOrderedListPaths
+}
+
+// SortRepeatedFields recursively traverses all populated fields in msg,
+// identifies repeated (list) fields, and sorts them deterministically in place.
 func SortRepeatedFields(msg protoreflect.Message) {
+	sortRepeatedFields(msg, "", &compareConfig{hasSortAllListFields: true})
+}
+
+// sortRepeatedFields recursively walks all populated fields in msg, identifies list
+// fields by proto path, and delegates to sortProtoReflectList to sort configured
+// unordered lists deterministically while preserving configured ordered lists.
+func sortRepeatedFields(msg protoreflect.Message, prefix string, cfg *compareConfig) {
 	if msg == nil || !msg.IsValid() {
 		return
 	}
 	msg.Range(func(fd protoreflect.FieldDescriptor, val protoreflect.Value) bool {
+		path := joinProtoPath(prefix, string(fd.Name()))
 		if fd.IsList() {
-			sortProtoReflectList(val.List())
+			sortProtoReflectList(val.List(), path, cfg)
 		} else if fd.IsMap() {
-			val.Map().Range(func(k protoreflect.MapKey, v protoreflect.Value) bool {
-				if msg, ok := v.Interface().(protoreflect.Message); ok {
-					SortRepeatedFields(msg)
+			val.Map().Range(func(_ protoreflect.MapKey, v protoreflect.Value) bool {
+				if msgVal, ok := v.Interface().(protoreflect.Message); ok {
+					sortRepeatedFields(msgVal, path, cfg)
 				}
 				return true
 			})
 		} else if fd.Kind() == protoreflect.MessageKind {
-			SortRepeatedFields(val.Message())
+			sortRepeatedFields(val.Message(), path, cfg)
 		}
 		return true
 	})
 }
 
-func sortProtoReflectList(list protoreflect.List) {
+func sortProtoReflectList(list protoreflect.List, listPath string, cfg *compareConfig) {
 	n := list.Len()
 	if n == 0 {
+		return
+	}
+	if !cfg.shouldSortList(listPath) {
+		for i := 0; i < n; i++ {
+			if msgVal, ok := list.Get(i).Interface().(protoreflect.Message); ok {
+				sortRepeatedFields(msgVal, listPath, cfg)
+			}
+		}
 		return
 	}
 	if n == 1 {
 		val := list.Get(0)
 		if msgVal, ok := val.Interface().(protoreflect.Message); ok {
-			SortRepeatedFields(msgVal)
+			sortRepeatedFields(msgVal, listPath, cfg)
 		}
 		return
 	}
@@ -467,7 +693,7 @@ func sortProtoReflectList(list protoreflect.List) {
 		val := list.Get(i)
 		var key string
 		if msgVal, ok := val.Interface().(protoreflect.Message); ok {
-			SortRepeatedFields(msgVal)
+			sortRepeatedFields(msgVal, listPath, cfg)
 			if pb, ok := msgVal.Interface().(proto.Message); ok {
 				bytes, err := deterministicJSON.Marshal(pb)
 				if err == nil {
@@ -489,6 +715,152 @@ func sortProtoReflectList(list protoreflect.List) {
 
 	for i := 0; i < n; i++ {
 		list.Set(i, items[i].val)
+	}
+}
+
+func joinProtoPath(prefix, name string) string {
+	if prefix == "" {
+		return name
+	}
+	return prefix + "." + name
+}
+
+// mergeUnsetFieldsAtomicSlices adopts omitted fields from actual into desired for
+// pointers, structs (treating KRM *Ref structs as leaves), nil slices, and struct-valued
+// map entries, while keeping non-nil slices atomic (no inner element merging).
+func mergeUnsetFieldsAtomicSlices(desired, actual reflect.Value) {
+	if !desired.IsValid() || !actual.IsValid() {
+		return
+	}
+
+	switch desired.Kind() {
+	case reflect.Ptr:
+		if desired.IsNil() && !actual.IsNil() {
+			if desired.CanSet() {
+				desired.Set(actual)
+			}
+		} else if !desired.IsNil() && !actual.IsNil() {
+			mergeUnsetFieldsAtomicSlices(desired.Elem(), actual.Elem())
+		}
+
+	case reflect.Struct:
+		if _, isRef := krmRefExternal(desired); isRef {
+			return
+		}
+		for i := 0; i < desired.NumField(); i++ {
+			if desired.Type().Field(i).IsExported() {
+				mergeUnsetFieldsAtomicSlices(desired.Field(i), actual.Field(i))
+			}
+		}
+
+	case reflect.Slice:
+		if desired.IsNil() && !actual.IsNil() && desired.CanSet() {
+			desired.Set(actual)
+		}
+
+	case reflect.Map:
+		mergeUnsetMapFieldsWith(desired, actual, mergeUnsetFieldsAtomicSlices)
+	}
+}
+
+func mergeUnsetMapFieldsWith(desired, actual reflect.Value, mergeElem func(desired, actual reflect.Value)) {
+	if desired.IsNil() && !actual.IsNil() {
+		if desired.CanSet() {
+			desired.Set(actual)
+		}
+		return
+	}
+	if desired.IsNil() || actual.IsNil() || !isStructElemType(desired.Type().Elem()) {
+		return
+	}
+	elemKind := desired.Type().Elem().Kind()
+	for _, k := range desired.MapKeys() {
+		dVal := desired.MapIndex(k)
+		aVal := actual.MapIndex(k)
+		if !dVal.IsValid() || !aVal.IsValid() {
+			continue
+		}
+		if elemKind == reflect.Ptr {
+			if dVal.IsNil() && !aVal.IsNil() {
+				desired.SetMapIndex(k, aVal)
+			} else if !dVal.IsNil() && !aVal.IsNil() {
+				mergeElem(dVal, aVal)
+			}
+		} else {
+			dCopy := reflect.New(dVal.Type()).Elem()
+			dCopy.Set(dVal)
+			mergeElem(dCopy, aVal)
+			desired.SetMapIndex(k, dCopy)
+		}
+	}
+}
+
+// restoreUnorderedListsToOriginalDesired reverts index-based element merging on user-populated
+// unordered lists in mixed list mode (WithUnorderedListPaths or WithOrderedListPaths).
+// Call after converting mergeUnsetFieldsGreenfield's result to mergedDesiredProto so unordered
+// lists remain atomic while omitted (nil) lists keep defaults adopted from actual.
+func restoreUnorderedListsToOriginalDesired(mergedDesiredProto, originalDesiredProto protoreflect.Message, prefix string, cfg *compareConfig) {
+	if mergedDesiredProto == nil || !mergedDesiredProto.IsValid() || originalDesiredProto == nil || !originalDesiredProto.IsValid() {
+		return
+	}
+	fields := mergedDesiredProto.Descriptor().Fields()
+	for i := 0; i < fields.Len(); i++ {
+		fd := fields.Get(i)
+		path := joinProtoPath(prefix, string(fd.Name()))
+
+		if fd.IsList() {
+			if cfg.shouldSortList(path) {
+				if originalDesiredProto.Has(fd) {
+					copyProtoListField(mergedDesiredProto, originalDesiredProto, fd)
+				}
+				continue
+			}
+			if fd.Kind() == protoreflect.MessageKind && mergedDesiredProto.Has(fd) && originalDesiredProto.Has(fd) {
+				mergedList := mergedDesiredProto.Get(fd).List()
+				originalList := originalDesiredProto.Get(fd).List()
+				for j := 0; j < mergedList.Len() && j < originalList.Len(); j++ {
+					restoreUnorderedListsToOriginalDesired(mergedList.Get(j).Message(), originalList.Get(j).Message(), path, cfg)
+				}
+			}
+			continue
+		}
+
+		if fd.IsMap() {
+			if fd.MapValue().Kind() == protoreflect.MessageKind && mergedDesiredProto.Has(fd) && originalDesiredProto.Has(fd) {
+				mergedMap := mergedDesiredProto.Get(fd).Map()
+				originalMap := originalDesiredProto.Get(fd).Map()
+				mergedMap.Range(func(k protoreflect.MapKey, mergedVal protoreflect.Value) bool {
+					if originalMap.Has(k) {
+						restoreUnorderedListsToOriginalDesired(mergedVal.Message(), originalMap.Get(k).Message(), path, cfg)
+					}
+					return true
+				})
+			}
+			continue
+		}
+
+		if fd.Kind() == protoreflect.MessageKind && mergedDesiredProto.Has(fd) && originalDesiredProto.Has(fd) {
+			restoreUnorderedListsToOriginalDesired(mergedDesiredProto.Get(fd).Message(), originalDesiredProto.Get(fd).Message(), path, cfg)
+		}
+	}
+}
+
+func copyProtoListField(target, source protoreflect.Message, fd protoreflect.FieldDescriptor) {
+	if !source.Has(fd) {
+		target.Clear(fd)
+		return
+	}
+	sList := source.Get(fd).List()
+	tList := target.Mutable(fd).List()
+	tList.Truncate(0)
+	for i := 0; i < sList.Len(); i++ {
+		elem := sList.Get(i)
+		if fd.Kind() == protoreflect.MessageKind {
+			cloned := proto.Clone(elem.Message().Interface())
+			tList.Append(protoreflect.ValueOfMessage(cloned.ProtoReflect()))
+		} else {
+			tList.Append(elem)
+		}
 	}
 }
 
@@ -629,8 +1001,14 @@ func extractProtoLabels(msg proto.Message, labelsFieldName string) map[string]st
 }
 
 type SpecDiffResult[ProtoT proto.Message] struct {
-	Diff          *structuredreporting.Diff
-	FieldMask     *fieldmaskpb.FieldMask
+	Diff      *structuredreporting.Diff
+	FieldMask *fieldmaskpb.FieldMask
+
+	// MergedDesired holds the desired spec merged with omitted fields from the actual/live
+	// GCP resource (before normalizeProtoForDiff and list sorting are applied). Callers should
+	// send unmerged desired by default when using fine-grained FieldMasks, and only send
+	// MergedDesired when the API requires full sub-trees, top-level UpdateMasks (to avoid wiping
+	// live sibling fields), or no UpdateMask.
 	MergedDesired ProtoT
 }
 
@@ -672,35 +1050,23 @@ func (r *SpecDiffResult[ProtoT]) RemovePathWithPrefix(prefixes ...string) {
 	r.FieldMask.Paths = paths
 }
 
-func valToMap(v protoreflect.Value) map[string]string {
-	if !v.IsValid() {
-		return nil
-	}
-	m := v.Map()
-	if m.Len() == 0 {
-		return nil
-	}
-	res := make(map[string]string, m.Len())
-	m.Range(func(k protoreflect.MapKey, val protoreflect.Value) bool {
-		if s, ok := val.Interface().(string); ok {
-			res[k.String()] = s
-		} else {
-			res[k.String()] = fmt.Sprintf("%v", val.Interface())
-		}
-		return true
-	})
-	return res
-}
-
 func DiffForFields(ctx context.Context, desired protoreflect.Message, actual protoreflect.Message, fineGrained bool) (*structuredreporting.Diff, *fieldmaskpb.FieldMask, error) {
 	diff := &structuredreporting.Diff{
 		Controller: k8s.ReconcilerTypeDirect,
 	}
-	var paths []string
+	if (desired == nil || !desired.IsValid()) && (actual == nil || !actual.IsValid()) {
+		return diff, &fieldmaskpb.FieldMask{}, nil
+	}
+	if desired == nil || !desired.IsValid() {
+		desired = actual.Type().New()
+	}
+	if actual == nil || !actual.IsValid() {
+		actual = desired.Type().New()
+	}
 
-	var recurse func(prefix string, dMsg protoreflect.Message, aMsg protoreflect.Message)
-	recurse = func(prefix string, dMsg protoreflect.Message, aMsg protoreflect.Message) {
-		fields := aMsg.Descriptor().Fields()
+	var recurse func(prefix string, desiredParent, actualParent protoreflect.Message)
+	recurse = func(prefix string, desiredParent, actualParent protoreflect.Message) {
+		fields := actualParent.Descriptor().Fields()
 		for i := 0; i < fields.Len(); i++ {
 			f := fields.Get(i)
 			fieldName := string(f.Name())
@@ -709,17 +1075,16 @@ func DiffForFields(ctx context.Context, desired protoreflect.Message, actual pro
 				path = prefix + "." + fieldName
 			}
 
-			if fineGrained && shouldRecurse(f, aMsg) {
-				dSub := dMsg.Get(f).Message()
-				aSub := aMsg.Get(f).Message()
+			if fineGrained && shouldRecurseIntoFieldForDiff(f, desiredParent, actualParent) {
+				dSub := desiredParent.Get(f).Message()
+				aSub := actualParent.Get(f).Message()
 				recurse(path, dSub, aSub)
 			} else {
-				fieldDiff := fieldHasChangedAt(ctx, path, dMsg, aMsg, f)
+				fieldDiff := fieldHasChangedAt(ctx, path, desiredParent, actualParent, f)
 				if fieldDiff == nil {
 					continue
 				}
 				diff.AddProtoField(fieldDiff.FieldPath, f, valToAny(fieldDiff.ActualValue), valToAny(fieldDiff.DesiredValue))
-				paths = append(paths, fieldDiff.FieldPath)
 			}
 		}
 	}
@@ -730,7 +1095,64 @@ func DiffForFields(ctx context.Context, desired protoreflect.Message, actual pro
 		return strings.Compare(a.ID, b.ID)
 	})
 
+	var paths []string
+	for _, field := range diff.Fields {
+		paths = append(paths, field.ID)
+	}
+
 	return diff, &fieldmaskpb.FieldMask{Paths: paths}, nil
+}
+
+// shouldRecurseIntoFieldForDiff reports whether fine-grained DiffForFields should descend into
+// field's subfields rather than comparing field directly on desiredParent and actualParent.
+// Stopping at the field boundary ensures atomic types, mismatched oneof arms, and zero-field
+// or one-sided empty sub-messages emit field-level diffs instead of dropping presence or
+// recursing across stale arm subfields.
+func shouldRecurseIntoFieldForDiff(field protoreflect.FieldDescriptor, desiredParent, actualParent protoreflect.Message) bool {
+	if field.Kind() != protoreflect.MessageKind || field.IsList() || field.IsMap() {
+		return false
+	}
+	if field.Message().Fields().Len() == 0 {
+		// Zero-field messages (e.g. google.protobuf.Empty) must be compared at field level.
+		return false
+	}
+	dHas := desiredParent.Has(field)
+	aHas := actualParent.Has(field)
+	if !dHas && !aHas {
+		return false
+	}
+	// When a real oneof arm is set on only one side (branch switched, set, or cleared),
+	// emit the arm field path rather than recursing into stale/cleared subfields.
+	// TODO: Switching oneof arms emits both the old and new arm names in FieldMask.Paths
+	// (consistent with DiffForTopLevelFields). Under AIP-134/AIP-161 FieldMask semantics,
+	// listing the cleared arm alongside the active arm should normally be fine (setting the
+	// new arm replaces the oneof), though occasionally GCP APIs enforce stricter validation
+	// and reject multiple arms of the same oneof in update_mask—if encountered, consider an
+	// option to omit the cleared arm.
+	if oo := field.ContainingOneof(); oo != nil && !oo.IsSynthetic() && dHas != aHas {
+		return false
+	}
+	// When only one side sets a message with no populated subfields (explicit empty "{}"),
+	// compare at field level so "{}" vs. nil produces a diff instead of recursing into zero children.
+	if dHas && !aHas && !protoMessageHasSetFields(desiredParent.Get(field).Message()) {
+		return false
+	}
+	if aHas && !dHas && !protoMessageHasSetFields(actualParent.Get(field).Message()) {
+		return false
+	}
+	return shouldRecurse(field, actualParent)
+}
+
+func protoMessageHasSetFields(msg protoreflect.Message) bool {
+	if msg == nil || !msg.IsValid() {
+		return false
+	}
+	hasFields := false
+	msg.Range(func(_ protoreflect.FieldDescriptor, _ protoreflect.Value) bool {
+		hasFields = true
+		return false
+	})
+	return hasFields
 }
 
 func fieldHasChangedAt(ctx context.Context, fieldPath string, desired protoreflect.Message, actual protoreflect.Message, fd protoreflect.FieldDescriptor) *FieldChange {
@@ -804,6 +1226,9 @@ func fieldHasChangedAt(ctx context.Context, fieldPath string, desired protorefle
 	if !foundActual && !foundDesired {
 		return nil
 	}
+	if foundActual != foundDesired {
+		return change
+	}
 
 	if actualValue.Equal(desiredValue) {
 		return nil
@@ -820,68 +1245,144 @@ func fieldHasChangedAt(ctx context.Context, fieldPath string, desired protorefle
 	return change
 }
 
+// CompareSpecifiedSpec compares desiredKRMSpec against actualProto over KRM-mapped fields
+// only (ignoring unmapped and output-only fields on actualProto), without mutating inputs.
+//
+// Comparison semantics:
+//   - Specified vs. omitted fields: Omitted (nil) fields in desiredKRMSpec adopt values from
+//     actualProto so unmanaged fields do not produce diffs. Explicitly set fields—including
+//     empty lists/maps and chosen oneof selections—are preserved. For struct-valued maps,
+//     omitted nested fields are filled per matching key.
+//   - List ordering (opts): By default, all lists are ordered—reordering produces a diff, and
+//     in matching-length object lists, desired[i] inherits omitted nested fields from actual[i]
+//     only if all fields set in desired[i] already match actual[i] (checked before
+//     normalizeProtoForDiff). WithSortAllListFields, WithUnorderedListPaths, and
+//     WithOrderedListPaths mark lists as unordered, comparing them order-insensitively and
+//     keeping populated unordered lists atomic (no per-element merging).
+//   - Normalization and diff output: Optional normalizeProtoForDiff canonicalizes cloned diff
+//     copies without modifying MergedDesired. Diff and FieldMask report top-level proto fields
+//     by default, or subfield paths with WithFineGrained. See SpecDiffResult.MergedDesired for
+//     guidance on choosing between unmerged desired and MergedDesired in Update requests.
 func CompareSpecifiedSpec[SpecType any, ProtoT interface {
 	proto.Message
 }](
 	ctx context.Context,
-	desiredKRM *SpecType,
+	desiredKRMSpec *SpecType,
 	actualProto ProtoT,
 	specFromProto func(mapCtx *direct.MapContext, in ProtoT) *SpecType,
 	specToProto func(mapCtx *direct.MapContext, in *SpecType) ProtoT,
-	normalize func(ctx context.Context, pb ProtoT) error,
-	fineGrained bool,
+	normalizeProtoForDiff func(ctx context.Context, pb ProtoT) error,
+	opts ...CompareOption,
 ) (*SpecDiffResult[ProtoT], error) {
+	cfg := &compareConfig{}
+	for _, opt := range opts {
+		if opt != nil {
+			opt(cfg)
+		}
+	}
+	desc := protoMessageDescriptor(actualProto)
+	if err := cfg.validate(desc); err != nil {
+		return nil, err
+	}
+
 	mapCtx := &direct.MapContext{}
 
-	// Step 1: actualProto -> actualKRM (Spec_FromProto)
-	actualKRM := specFromProto(mapCtx, actualProto)
+	// Step 1: Convert actualProto -> actualKRMSpec -> actualProtoMasked:
+	//   - actualProto -> actualKRMSpec (Spec_FromProto)
+	//   - actualKRMSpec -> actualProtoMasked (Spec_ToProto, masking output-only/unmapped fields)
+	actualKRMSpec := specFromProto(mapCtx, actualProto)
+	if err := mapCtx.Err(); err != nil {
+		return nil, err
+	}
+	actualProtoMasked := specToProto(mapCtx, actualKRMSpec)
 	if err := mapCtx.Err(); err != nil {
 		return nil, err
 	}
 
-	// Step 2: Merge Unspecified Fields (MergeUnsetFields)
-	var clonedDesiredKRM *SpecType
-	if desiredKRM != nil {
-		bytes, err := json.Marshal(desiredKRM)
-		if err != nil {
-			return nil, fmt.Errorf("cloning desiredKRM: %w", err)
-		}
-		clonedDesiredKRM = new(SpecType)
-		if err := json.Unmarshal(bytes, clonedDesiredKRM); err != nil {
-			return nil, fmt.Errorf("cloning desiredKRM: %w", err)
-		}
-	}
-	MergeUnsetFields(reflect.ValueOf(clonedDesiredKRM), reflect.ValueOf(actualKRM))
-
-	// Step 3: Convert KRM Specs to Protos (Spec_ToProto)
-	desiredProtoMasked := specToProto(mapCtx, clonedDesiredKRM)
+	// Step 2: Preserve original input in desiredProto:
+	//   - Convert desiredKRMSpec -> desiredProto before merging
+	desiredProto := specToProto(mapCtx, desiredKRMSpec)
 	if err := mapCtx.Err(); err != nil {
 		return nil, err
 	}
+	if desc == nil {
+		if postDesc := protoMessageDescriptor(actualProtoMasked, desiredProto); postDesc != nil {
+			if err := cfg.validate(postDesc); err != nil {
+				return nil, err
+			}
+		}
+	}
 
-	actualProtoMasked := specToProto(mapCtx, actualKRM)
-	if err := mapCtx.Err(); err != nil {
+	// Step 3: Build mergedDesiredKRMSpec from desiredKRMSpec and actualKRMSpec:
+	//   - Clone desiredKRMSpec -> mergedDesiredKRMSpec
+	//   - Merge omitted fields from actualKRMSpec into mergedDesiredKRMSpec:
+	//     * WithSortAllListFields -> atomic slices (all lists are unordered)
+	//     * Otherwise -> merge inner slice defaults via mergeUnsetFieldsGreenfield (in mixed mode,
+	//       unordered lists also get merged here and are restored to atomic in Step 4)
+	mergedDesiredKRMSpec, err := cloneKRMSpec(desiredKRMSpec)
+	if err != nil {
 		return nil, err
 	}
 
-	// Step 4: Normalization & Slice Sorting (normalize & SortRepeatedFields)
-	if normalize != nil {
-		if err := normalize(ctx, desiredProtoMasked); err != nil {
-			return nil, err
+	if cfg.hasSortAllListFields {
+		mergeUnsetFieldsAtomicSlices(reflect.ValueOf(mergedDesiredKRMSpec), reflect.ValueOf(actualKRMSpec))
+	} else {
+		// TODO: sliceElemHasNoConflicts inside mergeUnsetFieldsGreenfield runs before
+		// normalizeProtoForDiff and without unordered-list path awareness. If an ordered
+		// list element omits a sibling field set on actual and has either a non-canonical
+		// field (canonicalized only in normalizeProtoForDiff) or a reordered unordered child
+		// list (in mixed mode), element matching treats it as a conflict and skips merging
+		// that sibling field, causing a steady-state diff; work around per controller by
+		// canonicalizing before calling CompareSpecifiedSpec until a post-normalization
+		// proto merge is needed.
+		mergeUnsetFieldsGreenfield(reflect.ValueOf(mergedDesiredKRMSpec), reflect.ValueOf(actualKRMSpec))
+	}
+
+	// Step 4: Build mergedDesiredProto from mergedDesiredKRMSpec and fix up merge conflicts against desiredProto:
+	//   - Convert mergedDesiredKRMSpec -> mergedDesiredProto (Spec_ToProto)
+	//   - Reset populated unordered lists back to desiredProto (in mixed list mode)
+	//   - Keep desiredProto's chosen oneof selections
+	mergedDesiredProto := specToProto(mapCtx, mergedDesiredKRMSpec)
+	if err := mapCtx.Err(); err != nil {
+		return nil, err
+	}
+	if cfg.hasUnorderedListPaths || cfg.hasOrderedListPaths {
+		restoreUnorderedListsToOriginalDesired(protoReflectOrNil(mergedDesiredProto), protoReflectOrNil(desiredProto), "", cfg)
+	}
+	preserveDesiredOneofs(protoReflectOrNil(desiredProto), protoReflectOrNil(mergedDesiredProto))
+
+	// Step 5: Prepare diff inputs without mutating mergedDesiredProto:
+	//   - Clone mergedDesiredProto -> desiredProtoForDiff
+	//   - Run optional normalizeProtoForDiff
+	//   - Sort configured unordered lists
+	var desiredProtoForDiff ProtoT
+	if !isNilProto(mergedDesiredProto) {
+		desiredProtoForDiff = proto.Clone(mergedDesiredProto).(ProtoT)
+	}
+
+	if normalizeProtoForDiff != nil {
+		if !isNilProto(desiredProtoForDiff) {
+			if err := normalizeProtoForDiff(ctx, desiredProtoForDiff); err != nil {
+				return nil, err
+			}
 		}
-		if err := normalize(ctx, actualProtoMasked); err != nil {
-			return nil, err
+		if !isNilProto(actualProtoMasked) {
+			if err := normalizeProtoForDiff(ctx, actualProtoMasked); err != nil {
+				return nil, err
+			}
 		}
 	}
-	SortRepeatedFields(proto.Message(desiredProtoMasked).ProtoReflect())
-	SortRepeatedFields(proto.Message(actualProtoMasked).ProtoReflect())
+	if cfg.needsListSorting() {
+		sortRepeatedFields(protoReflectOrNil(desiredProtoForDiff), "", cfg)
+		sortRepeatedFields(protoReflectOrNil(actualProtoMasked), "", cfg)
+	}
 
-	// Step 5: Diff & FieldMask Generation (DiffForFields)
+	// Step 6: Diff & FieldMask Generation (DiffForFields)
 	diff, fieldMask, err := DiffForFields(
 		ctx,
-		proto.Message(desiredProtoMasked).ProtoReflect(),
-		proto.Message(actualProtoMasked).ProtoReflect(),
-		fineGrained,
+		protoReflectOrNil(desiredProtoForDiff),
+		protoReflectOrNil(actualProtoMasked),
+		cfg.fineGrained,
 	)
 	if err != nil {
 		return nil, err
@@ -890,6 +1391,46 @@ func CompareSpecifiedSpec[SpecType any, ProtoT interface {
 	return &SpecDiffResult[ProtoT]{
 		Diff:          diff,
 		FieldMask:     fieldMask,
-		MergedDesired: desiredProtoMasked,
+		MergedDesired: mergedDesiredProto,
 	}, nil
+}
+
+// CompareSpecifiedSpecAndLabels executes CompareSpecifiedSpec, populates desired GCP labels
+// onto MergedDesired, and compares metadata.labels against actualProto's labelsFieldName field.
+func CompareSpecifiedSpecAndLabels[SpecType any, ProtoT interface {
+	proto.Message
+}](
+	ctx context.Context,
+	u *unstructured.Unstructured,
+	desiredKRMSpec *SpecType,
+	actualProto ProtoT,
+	labelsFieldName string,
+	specFromProto func(mapCtx *direct.MapContext, in ProtoT) *SpecType,
+	specToProto func(mapCtx *direct.MapContext, in *SpecType) ProtoT,
+	normalizeProtoForDiff func(ctx context.Context, pb ProtoT) error,
+	opts ...CompareOption,
+) (*SpecDiffResult[ProtoT], error) {
+	desc := protoMessageDescriptor(actualProto)
+	if err := validateProtoLabelsField(desc, labelsFieldName); err != nil {
+		return nil, err
+	}
+
+	diffRes, err := CompareSpecifiedSpec(ctx, desiredKRMSpec, actualProto, specFromProto, specToProto, normalizeProtoForDiff, opts...)
+	if err != nil {
+		return nil, err
+	}
+	if desc == nil {
+		if postDesc := protoMessageDescriptor(diffRes.MergedDesired); postDesc != nil {
+			if err := validateProtoLabelsField(postDesc, labelsFieldName); err != nil {
+				return nil, err
+			}
+		}
+	}
+
+	desiredLabels := label.GCPLabels(u)
+	setProtoLabels(diffRes.MergedDesired, labelsFieldName, desiredLabels)
+	actualLabels := extractProtoLabels(actualProto, labelsFieldName)
+	diffRes.Diff, diffRes.FieldMask = appendLabelDiffIfChanged(diffRes.Diff, diffRes.FieldMask, labelsFieldName, actualLabels, desiredLabels)
+
+	return diffRes, nil
 }

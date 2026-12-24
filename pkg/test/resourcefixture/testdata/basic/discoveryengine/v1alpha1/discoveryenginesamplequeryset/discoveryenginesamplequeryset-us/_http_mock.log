@@ -1,5 +1,5 @@
 # Phase: CREATE
-GET https://discoveryengine.us.rep.googleapis.com/v1beta/projects/${projectId}/locations/us/sampleQuerySets/discoveryenginesamplequeryset-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+GET https://us-discoveryengine.googleapis.com/v1beta/projects/${projectId}/locations/us/sampleQuerySets/discoveryenginesamplequeryset-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus%2FsampleQuerySets%2Fdiscoveryenginesamplequeryset-${uniqueId}
@@ -25,7 +25,7 @@ X-Xss-Protection: 0
 
 ---
 
-POST https://discoveryengine.us.rep.googleapis.com/v1beta/projects/${projectId}/locations/us/sampleQuerySets?%24alt=json%3Benum-encoding%3Dint&sampleQuerySetId=discoveryenginesamplequeryset-${uniqueId}
+POST https://us-discoveryengine.googleapis.com/v1beta/projects/${projectId}/locations/us/sampleQuerySets?%24alt=json%3Benum-encoding%3Dint&sampleQuerySetId=discoveryenginesamplequeryset-${uniqueId}
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fus
@@ -55,7 +55,7 @@ X-Xss-Protection: 0
 ---
 
 # Phase: UPDATE
-GET https://discoveryengine.us.rep.googleapis.com/v1beta/projects/${projectId}/locations/us/sampleQuerySets/discoveryenginesamplequeryset-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+GET https://us-discoveryengine.googleapis.com/v1beta/projects/${projectId}/locations/us/sampleQuerySets/discoveryenginesamplequeryset-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus%2FsampleQuerySets%2Fdiscoveryenginesamplequeryset-${uniqueId}
@@ -79,7 +79,7 @@ X-Xss-Protection: 0
 
 ---
 
-PATCH https://discoveryengine.us.rep.googleapis.com/v1beta/projects/${projectId}/locations/us/sampleQuerySets/discoveryenginesamplequeryset-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=displayName
+PATCH https://us-discoveryengine.googleapis.com/v1beta/projects/${projectId}/locations/us/sampleQuerySets/discoveryenginesamplequeryset-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=displayName
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 X-Goog-Request-Params: sample_query_set.name=projects%2F${projectId}%2Flocations%2Fus%2FsampleQuerySets%2Fdiscoveryenginesamplequeryset-${uniqueId}
@@ -109,7 +109,7 @@ X-Xss-Protection: 0
 ---
 
 # Phase: DELETE
-GET https://discoveryengine.us.rep.googleapis.com/v1beta/projects/${projectId}/locations/us/sampleQuerySets/discoveryenginesamplequeryset-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+GET https://us-discoveryengine.googleapis.com/v1beta/projects/${projectId}/locations/us/sampleQuerySets/discoveryenginesamplequeryset-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus%2FsampleQuerySets%2Fdiscoveryenginesamplequeryset-${uniqueId}
@@ -133,7 +133,7 @@ X-Xss-Protection: 0
 
 ---
 
-DELETE https://discoveryengine.us.rep.googleapis.com/v1beta/projects/${projectId}/locations/us/sampleQuerySets/discoveryenginesamplequeryset-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+DELETE https://us-discoveryengine.googleapis.com/v1beta/projects/${projectId}/locations/us/sampleQuerySets/discoveryenginesamplequeryset-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus%2FsampleQuerySets%2Fdiscoveryenginesamplequeryset-${uniqueId}

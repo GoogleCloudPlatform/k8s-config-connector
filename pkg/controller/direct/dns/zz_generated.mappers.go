@@ -39,6 +39,7 @@ func DNSManagedZoneSpec_FromAPI(mapCtx *direct.MapContext, in *api.ManagedZone) 
 	out.ForwardingConfig = ManagedZoneForwardingConfig_FromAPI(mapCtx, in.ForwardingConfig)
 	out.PeeringConfig = ManagedZonePeeringConfig_FromAPI(mapCtx, in.PeeringConfig)
 	out.PrivateVisibilityConfig = ManagedZonePrivateVisibilityConfig_FromAPI(mapCtx, in.PrivateVisibilityConfig)
+	out.NameServerSet = direct.LazyPtr(in.NameServerSet)
 	out.ServiceDirectoryConfig = ManagedZoneServiceDirectoryConfig_FromAPI(mapCtx, in.ServiceDirectoryConfig)
 	out.Visibility = direct.LazyPtr(in.Visibility)
 	out.ResourceID = direct.LazyPtr(in.Name)
@@ -60,13 +61,13 @@ func DNSManagedZoneSpec_ToAPI(mapCtx *direct.MapContext, in *krm.DNSManagedZoneS
 	out.ForwardingConfig = ManagedZoneForwardingConfig_ToAPI(mapCtx, in.ForwardingConfig)
 	out.PeeringConfig = ManagedZonePeeringConfig_ToAPI(mapCtx, in.PeeringConfig)
 	out.PrivateVisibilityConfig = ManagedZonePrivateVisibilityConfig_ToAPI(mapCtx, in.PrivateVisibilityConfig)
+	out.NameServerSet = direct.ValueOf(in.NameServerSet)
 	out.ServiceDirectoryConfig = ManagedZoneServiceDirectoryConfig_ToAPI(mapCtx, in.ServiceDirectoryConfig)
 	out.Visibility = direct.ValueOf(in.Visibility)
 	// MISSING: CreationTime
 	// MISSING: Id
 	// MISSING: Labels
 	out.Name = direct.ValueOf(in.ResourceID)
-	// MISSING: NameServerSet
 	// MISSING: NameServers
 	// MISSING: ReverseLookupConfig
 	// MISSING: HTTPStatusCode

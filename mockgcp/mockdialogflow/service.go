@@ -19,7 +19,9 @@
 package mockdialogflow
 
 import (
+	"bytes"
 	"context"
+	"fmt"
 	"net/http"
 	"strings"
 
@@ -71,9 +73,13 @@ func (s *MockService) Register(grpcServer *grpc.Server) {
 	pb.RegisterGeneratorsServer(grpcServer, &generatorsServer{MockService: s})
 	pb.RegisterKnowledgeBasesServer(grpcServer, &knowledgeBasesServer{MockService: s})
 	pb.RegisterEncryptionSpecServiceServer(grpcServer, &encryptionSpecServer{MockService: s})
+	pb.RegisterEnvironmentsServer(grpcServer, &environmentsServer{MockService: s})
+	pb.RegisterAgentsServer(grpcServer, &agentsServer{MockService: s})
+	pb.RegisterEntityTypesServer(grpcServer, &esEntityTypesServer{MockService: s})
 	pb_v2.RegisterConversationDatasetsServer(grpcServer, &conversationDatasetsServer{MockService: s})
 	pb_v2.RegisterCompanionAgentsServer(grpcServer, &companionAgentsServer{MockService: s})
 	pb_v2.RegisterGeneratorEvaluationsServer(grpcServer, &generatorEvaluationsServer{MockService: s})
+	pb_v2.RegisterToolsServer(grpcServer, &dialogflowToolsServer{MockService: s})
 	cxpb.RegisterWebhooksServer(grpcServer, &webhooksServer{MockService: s})
 	cxpb.RegisterAgentsServer(grpcServer, &cxAgentsServer{MockService: s})
 	cxpb.RegisterPlaybooksServer(grpcServer, &playbooksServer{MockService: s})
@@ -82,6 +88,11 @@ func (s *MockService) Register(grpcServer *grpc.Server) {
 	cxpb.RegisterToolsServer(grpcServer, &toolsServer{MockService: s})
 	cxpb.RegisterEntityTypesServer(grpcServer, &entityTypesServer{MockService: s})
 	cxpb.RegisterTransitionRouteGroupsServer(grpcServer, &transitionRouteGroupsServer{MockService: s})
+	cxpb.RegisterSecuritySettingsServiceServer(grpcServer, &securitySettingsServer{MockService: s})
+	cxpb.RegisterVersionsServer(grpcServer, &versionsServer{MockService: s})
+	cxpb.RegisterEnvironmentsServer(grpcServer, &cxEnvironmentsServer{MockService: s})
+	cxpb.RegisterPagesServer(grpcServer, &pagesServer{MockService: s})
+	cxpb.RegisterIntentsServer(grpcServer, &cxIntentsServer{MockService: s})
 }
 
 func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (http.Handler, error) {
@@ -91,9 +102,13 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 		grpcpb.RegisterGeneratorsHandler,
 		grpcpb.RegisterKnowledgeBasesHandler,
 		grpcpb.RegisterEncryptionSpecServiceHandler,
+		grpcpb.RegisterEnvironmentsHandler,
+		grpcpb.RegisterAgentsHandler,
+		grpcpb.RegisterEntityTypesHandler,
 		RegisterConversationDatasetsHandler,
 		RegisterCompanionAgentsHandler,
 		RegisterGeneratorEvaluationsHandler,
+		RegisterDialogflowToolsHandler,
 		RegisterWebhooksHandler,
 		RegisterCXAgentsHandler,
 		RegisterCXPlaybooksHandler,
@@ -103,6 +118,13 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 		RegisterCXEntityTypesHandler,
 		RegisterCXGenerativeSettingsHandler,
 		RegisterCXTransitionRouteGroupsHandler,
+		RegisterCXSecuritySettingsHandler,
+		RegisterCXVersionsHandler,
+		RegisterCXEnvironmentsHandler,
+		RegisterCXPagesHandler,
+		RegisterCXIntentsHandler,
+		s.operations.RegisterOperationsPath("/v3/{prefix=**}/operations/{name}"),
+		s.operations.RegisterOperationsPath("/v3/operations/{name}"),
 		s.operations.RegisterOperationsPath("/v2/{prefix=**}/operations/{name}"),
 		s.operations.RegisterOperationsPath("/v2beta1/{prefix=**}/operations/{name}"),
 		s.operations.RegisterOperationsPath("/v2/operations/{name}"),
@@ -117,10 +139,51 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 		if strings.HasPrefix(r.URL.Path, "/v2/") {
 			r.URL.Path = "/v2beta1/" + strings.TrimPrefix(r.URL.Path, "/v2/")
 		}
+		if len(r.URL.Path) > 1 && strings.HasSuffix(r.URL.Path, "/") {
+			r.URL.Path = strings.TrimSuffix(r.URL.Path, "/")
+		}
+
+		if r.Method == http.MethodGet && strings.Contains(r.URL.Path, "/operations/") {
+			rec := &dialogflowResponseWrapper{ResponseWriter: w, body: &bytes.Buffer{}}
+			grpcMux.ServeHTTP(rec, r)
+
+			respBytes := rec.body.Bytes()
+			// Dialogflow CX REST API returns a google.protobuf.Struct in LRO metadata without the "value" field.
+			// Go's protojson serialization includes "value": {} when serializing an empty Struct in an Any,
+			// which prevents GAPIC REST unmarshaling from matching real GCP's behavior (missing "value" field).
+			respBytes = bytes.ReplaceAll(respBytes, []byte(`, "value":{}`), nil)
+			respBytes = bytes.ReplaceAll(respBytes, []byte(`,"value":{}`), nil)
+			respBytes = bytes.ReplaceAll(respBytes, []byte(`"value":{}, `), nil)
+			respBytes = bytes.ReplaceAll(respBytes, []byte(`"value":{},`), nil)
+			respBytes = bytes.ReplaceAll(respBytes, []byte(",\n    \"value\": {}"), nil)
+
+			w.Header().Set("Content-Length", fmt.Sprintf("%d", len(respBytes)))
+			if rec.statusCode != 0 {
+				w.WriteHeader(rec.statusCode)
+			} else {
+				w.WriteHeader(http.StatusOK)
+			}
+			w.Write(respBytes)
+			return
+		}
 		grpcMux.ServeHTTP(w, r)
 	})
 
 	return mux, nil
+}
+
+type dialogflowResponseWrapper struct {
+	http.ResponseWriter
+	body       *bytes.Buffer
+	statusCode int
+}
+
+func (w *dialogflowResponseWrapper) WriteHeader(statusCode int) {
+	w.statusCode = statusCode
+}
+
+func (w *dialogflowResponseWrapper) Write(b []byte) (int, error) {
+	return w.body.Write(b)
 }
 
 type sipTrunksServer struct {

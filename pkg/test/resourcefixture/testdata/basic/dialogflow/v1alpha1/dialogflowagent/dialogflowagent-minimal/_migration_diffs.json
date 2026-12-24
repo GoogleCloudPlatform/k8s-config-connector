@@ -1,0 +1,44 @@
+[
+  {
+    "controller": "tf",
+    "isNewObject": true,
+    "resource": "DialogflowAgent/dialogflowagent-${uniqueId}",
+    "fields": [
+      {
+        "id": "api_version",
+        "old": "",
+        "new": ""
+      },
+      {
+        "id": "avatar_uri_backend",
+        "old": "",
+        "new": ""
+      },
+      {
+        "id": "default_language_code",
+        "old": "",
+        "new": "en"
+      },
+      {
+        "id": "display_name",
+        "old": "",
+        "new": "agent-${uniqueId}"
+      },
+      {
+        "id": "match_mode",
+        "old": "",
+        "new": ""
+      },
+      {
+        "id": "project",
+        "old": "",
+        "new": "${projectId}"
+      },
+      {
+        "id": "time_zone",
+        "old": "",
+        "new": "America/New_York"
+      }
+    ]
+  }
+]

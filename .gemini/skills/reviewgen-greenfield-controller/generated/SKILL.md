@@ -28,12 +28,13 @@ Use this review guide when reviewing a **Greenfield Step 2** PR for `<Kind>`. En
 3.  **`IdentityV2` / `ServerGeneratedIdentity` Handling**:
     *   Verify `AdapterForObject` calls `obj.GetIdentity(ctx, reader)` and asserts `*krm.<Kind>Identity`.
     *   For `ServerGeneratedIdentity` resources (`Create<Resource>Request` has no `<resource>_id` field), verify `Create` extracts the server-assigned ID via `a.id.FromExternal(created.GetName())` and `setStatus` writes `status.ExternalRef = direct.LazyPtr(a.id.String())`.
-4.  **Declared-Spec-Only Diffing (`common.CompareGreenfieldSpec` / `common.CompareGreenfieldSpecAndLabels`)**:
-    *   **Strict Rule:** Verify `Update` uses `common.CompareGreenfieldSpec(ctx, a.desired, actual, krm.<Kind>Spec_FromProto)` (or `common.CompareGreenfieldSpecAndLabels(..., a.labels)` when reconciling top-level proto `labels` via `metadata.labels` — never `common.CompareProtoMessage` or `common.CompareBrownfieldSpec`).
-    *   Verify `structuredreporting.ReportDiff(ctx, report)` is called when `len(paths) != 0` before sending the `Update<Resource>Request`.
-5.  **LRO Waiting, Post-LRO `Get<Resource>`, & Mandatory `setStatus`**:
+4.  **Declared-Spec-Only Diffing (`common.CompareSpecifiedSpec` / `common.CompareSpecifiedSpecAndLabels`)**:
+    *   **Strict Rule:** Verify `Update` uses `common.CompareSpecifiedSpec(ctx, &a.desired.Spec, actual, krm.<Kind>Spec_FromProto, krm.<Kind>Spec_ToProto, nil)` (or `common.CompareSpecifiedSpecAndLabels` when reconciling top-level proto `labels` via `metadata.labels` — never `common.CompareProtoMessage` or `common.CompareBrownfieldSpec`).
+    *   **Diff Handling (`diffRes`):** Verify `Update` inspects `diffRes` (`*common.SpecDiffResult`), checks `diffRes.Empty()` (or `!diffRes.Empty()`), sets `diffRes.Diff.Object = updateOp.GetUnstructured()`, and calls `structuredreporting.ReportDiff(ctx, diffRes.Diff)` when changes are detected before sending the `Update<Resource>Request` (passing `diffRes.FieldMask` and `diffRes.MergedDesired` or unmerged desired). See the shared `kcc-direct-proto-comparison` skill (`.gemini/skills/kcc-direct-proto-comparison/SKILL.md`) for comparison semantics (`CompareOption`s, list ordering, normalization, fine-grained masks, and update payload rules).
+5.  **LRO Waiting, Post-LRO `Get<Resource>`, & Mandatory `setStatus` with `ExternalRef`**:
     *   Verify `Create`, `Update`, and `Delete` wait on any returned LRO (`op.Wait(ctx)`).
-    *   Verify `setStatus(u, resolved)` is called at the end of `Create` and on **all** `Update` paths (both when `len(paths) == 0` and after an update RPC completes, or unconditionally on immutable resources without an `Update*` RPC).
+    *   Verify `setStatus(u, resolved)` is called at the end of `Create` and on **all** `Update` paths (both when `diffRes.Empty()` / no fields modified and after an update RPC completes, or unconditionally on immutable resources without an `Update*` RPC).
+    *   Verify `setStatus` writes `status.ExternalRef = direct.LazyPtr(a.id.String())` (or the server-assigned ID) on every path, ensuring `status.externalRef` is never missing.
 
 ## 3. Round-Trip Fuzzer (`<kind_lower>_fuzzer.generated.go`)
 *   Verify `pkg/controller/direct/<service>/<kind_lower>_fuzzer.generated.go` is present, registers the fuzzer in `init()`, and passes `FOCUS=<Kind> go test ./pkg/fuzztesting/fuzztests -run TestFocusedMappers` and `dev/ci/presubmits/fuzz-roundtrippers`.
@@ -56,7 +57,7 @@ Use this review guide when reviewing a **Greenfield Step 2** PR for `<Kind>`. En
 * **Trigger criteria matched**: [Yes/No]
 * **Post-Judgement, One-Shot Generation, & `static_config.go`**: [Pass/Fail] - (Confirm `judgement_queue.yaml` is resolved, `generate.sh` does **not** invoke `generate-controller` / `generate-fuzzer` for `<Kind>`, files have `+generated:controller` / `+generated:fuzzer`, `static_config.go` is updated, and `<Kind>` is still in `BLOCKED_KINDS`)
 * **Client Creation & Reference Normalization**: [Pass/Fail] - (Confirm GAPIC REST client and `common.NormalizeGreenfieldReferences` in `AdapterForObject`)
-* **CompareGreenfieldSpec & Structured Reporting**: [Pass/Fail] - (Confirm `common.CompareGreenfieldSpec` / `CompareGreenfieldSpecAndLabels` and `structuredreporting.ReportDiff` are used in `Update`)
+* **CompareSpecifiedSpec & Structured Reporting**: [Pass/Fail] - (Confirm `common.CompareSpecifiedSpec` / `CompareSpecifiedSpecAndLabels`, `diffRes` handling, and `structuredreporting.ReportDiff` are used in `Update`)
 * **LRO Wait & Mandatory Status Updates**: [Pass/Fail] - (Confirm `op.Wait(ctx)` and `setStatus` on both no-op and mutating paths)
 * **Fuzzer & Real-GCP Test Coverage**: [Pass/Fail] - (Confirm `<kind>_fuzzer.generated.go`, minimal/maximal fixtures with real-GCP `_http.log` & `_audit_probe.log` (none edited by hand), parent fields set as the spec models them and unchanged in `update.yaml`, and ratcheting enabled)
 

@@ -1,0 +1,12 @@
+- caisURL: //storage.googleapis.com/projects/${projectId}/buckets/livestreamclip-min-${uniqueId}
+  group: storage.cnrm.cloud.google.com
+  kind: StorageBucket
+  name: livestreamclip-min-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1beta1
+- caisURL: //livestream.googleapis.com/projects/${projectId}/locations/us-east1/channels/kcc-e2e-clip-channel/clips/livestreamclip-minimal-${uniqueId}
+  group: livestream.cnrm.cloud.google.com
+  kind: LiveStreamClip
+  name: livestreamclip-minimal-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1

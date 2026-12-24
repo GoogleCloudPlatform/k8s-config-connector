@@ -1,3 +1,131 @@
+# Phase: CREATE
+GET https://eventarc.googleapis.com/v1/projects/${projectId}/locations/us-central1/messageBuses/emb-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FmessageBuses%2Femb-${uniqueId}
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "Resource 'projects/${projectId}/locations/us-central1/messageBuses/emb-${uniqueId}' was not found",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://eventarc.googleapis.com/v1/projects/${projectId}/locations/us-central1/messageBuses?%24alt=json%3Benum-encoding%3Dint&messageBusId=emb-${uniqueId}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fus-central1
+
+{
+  "name": "projects/${projectId}/locations/us-central1/messageBuses/emb-${uniqueId}"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": false,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.eventarc.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
+    "target": "projects/${projectId}/locations/us-central1/messageBuses/emb-${uniqueId}",
+    "verb": "create"
+  },
+  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}"
+}
+
+---
+
+GET https://eventarc.googleapis.com/v1/projects/${projectId}/locations/us-central1/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.eventarc.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
+    "target": "projects/${projectId}/locations/us-central1/messageBuses/emb-${uniqueId}",
+    "verb": "create"
+  },
+  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.cloud.eventarc.v1.MessageBus",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "loggingConfig": {
+      "logSeverity": "NONE"
+    },
+    "name": "projects/${projectId}/locations/us-central1/messageBuses/emb-${uniqueId}",
+    "uid": "111111111111111111111",
+    "updateTime": "2024-04-01T12:34:56.123456Z"
+  }
+}
+
+---
+
+GET https://eventarc.googleapis.com/v1/projects/${projectId}/locations/us-central1/messageBuses/emb-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FmessageBuses%2Femb-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "loggingConfig": {
+    "logSeverity": 1
+  },
+  "name": "projects/${projectId}/locations/us-central1/messageBuses/emb-${uniqueId}",
+  "uid": "111111111111111111111",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
 GET https://eventarc.googleapis.com/v1/projects/${projectId}/locations/us-central1/googleApiSources/gapi-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
@@ -29,7 +157,7 @@ User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-confi
 X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fus-central1
 
 {
-  "destination": "projects/${projectId}/locations/us-central1/messageBuses/my-bus-${uniqueId}",
+  "destination": "projects/${projectId}/locations/us-central1/messageBuses/emb-${uniqueId}",
   "displayName": "My Google API Source",
   "loggingConfig": {
     "logSeverity": 3
@@ -48,10 +176,12 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
+  "done": false,
   "metadata": {
     "@type": "type.googleapis.com/google.cloud.eventarc.v1.OperationMetadata",
     "apiVersion": "v1",
     "createTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
     "target": "projects/${projectId}/locations/us-central1/googleApiSources/gapi-${uniqueId}",
     "verb": "create"
   },
@@ -82,6 +212,7 @@ X-Xss-Protection: 0
     "apiVersion": "v1",
     "createTime": "2024-04-01T12:34:56.123456Z",
     "endTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
     "target": "projects/${projectId}/locations/us-central1/googleApiSources/gapi-${uniqueId}",
     "verb": "create"
   },
@@ -89,9 +220,8 @@ X-Xss-Protection: 0
   "response": {
     "@type": "type.googleapis.com/google.cloud.eventarc.v1.GoogleApiSource",
     "createTime": "2024-04-01T12:34:56.123456Z",
-    "destination": "projects/${projectId}/locations/us-central1/messageBuses/my-bus-${uniqueId}",
+    "destination": "projects/${projectId}/locations/us-central1/messageBuses/emb-${uniqueId}",
     "displayName": "My Google API Source",
-    "etag": "abcdef0123A=",
     "loggingConfig": {
       "logSeverity": "INFO"
     },
@@ -120,9 +250,8 @@ X-Xss-Protection: 0
 
 {
   "createTime": "2024-04-01T12:34:56.123456Z",
-  "destination": "projects/${projectId}/locations/us-central1/messageBuses/my-bus-${uniqueId}",
+  "destination": "projects/${projectId}/locations/us-central1/messageBuses/emb-${uniqueId}",
   "displayName": "My Google API Source",
-  "etag": "abcdef0123A=",
   "loggingConfig": {
     "logSeverity": 3
   },
@@ -133,13 +262,14 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: UPDATE
 PATCH https://eventarc.googleapis.com/v1/projects/${projectId}/locations/us-central1/googleApiSources/gapi-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=displayName%2CloggingConfig
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 X-Goog-Request-Params: google_api_source.name=projects%2F${projectId}%2Flocations%2Fus-central1%2FgoogleApiSources%2Fgapi-${uniqueId}
 
 {
-  "destination": "projects/${projectId}/locations/us-central1/messageBuses/my-bus-${uniqueId}",
+  "destination": "projects/${projectId}/locations/us-central1/messageBuses/emb-${uniqueId}",
   "displayName": "My Google API Source Updated",
   "loggingConfig": {
     "logSeverity": 6
@@ -158,10 +288,12 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
+  "done": false,
   "metadata": {
     "@type": "type.googleapis.com/google.cloud.eventarc.v1.OperationMetadata",
     "apiVersion": "v1",
     "createTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
     "target": "projects/${projectId}/locations/us-central1/googleApiSources/gapi-${uniqueId}",
     "verb": "update"
   },
@@ -192,6 +324,7 @@ X-Xss-Protection: 0
     "apiVersion": "v1",
     "createTime": "2024-04-01T12:34:56.123456Z",
     "endTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
     "target": "projects/${projectId}/locations/us-central1/googleApiSources/gapi-${uniqueId}",
     "verb": "update"
   },
@@ -199,9 +332,8 @@ X-Xss-Protection: 0
   "response": {
     "@type": "type.googleapis.com/google.cloud.eventarc.v1.GoogleApiSource",
     "createTime": "2024-04-01T12:34:56.123456Z",
-    "destination": "projects/${projectId}/locations/us-central1/messageBuses/my-bus-${uniqueId}",
+    "destination": "projects/${projectId}/locations/us-central1/messageBuses/emb-${uniqueId}",
     "displayName": "My Google API Source Updated",
-    "etag": "abcdef0123A=",
     "loggingConfig": {
       "logSeverity": "ERROR"
     },
@@ -230,9 +362,8 @@ X-Xss-Protection: 0
 
 {
   "createTime": "2024-04-01T12:34:56.123456Z",
-  "destination": "projects/${projectId}/locations/us-central1/messageBuses/my-bus-${uniqueId}",
+  "destination": "projects/${projectId}/locations/us-central1/messageBuses/emb-${uniqueId}",
   "displayName": "My Google API Source Updated",
-  "etag": "abcdef0123A=",
   "loggingConfig": {
     "logSeverity": 6
   },
@@ -243,6 +374,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: DELETE
 DELETE https://eventarc.googleapis.com/v1/projects/${projectId}/locations/us-central1/googleApiSources/gapi-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
@@ -259,10 +391,12 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
+  "done": false,
   "metadata": {
     "@type": "type.googleapis.com/google.cloud.eventarc.v1.OperationMetadata",
     "apiVersion": "v1",
     "createTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
     "target": "projects/${projectId}/locations/us-central1/googleApiSources/gapi-${uniqueId}",
     "verb": "delete"
   },
@@ -293,21 +427,111 @@ X-Xss-Protection: 0
     "apiVersion": "v1",
     "createTime": "2024-04-01T12:34:56.123456Z",
     "endTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
     "target": "projects/${projectId}/locations/us-central1/googleApiSources/gapi-${uniqueId}",
     "verb": "delete"
   },
   "name": "projects/${projectId}/locations/us-central1/operations/${operationID}",
   "response": {
     "@type": "type.googleapis.com/google.cloud.eventarc.v1.GoogleApiSource",
-    "createTime": "2024-04-01T12:34:56.123456Z",
-    "destination": "projects/${projectId}/locations/us-central1/messageBuses/my-bus-${uniqueId}",
+    "destination": "projects/${projectId}/locations/us-central1/messageBuses/emb-${uniqueId}",
     "displayName": "My Google API Source Updated",
-    "etag": "abcdef0123A=",
     "loggingConfig": {
       "logSeverity": "ERROR"
-    },
-    "name": "projects/${projectId}/locations/us-central1/googleApiSources/gapi-${uniqueId}",
-    "uid": "111111111111111111111",
-    "updateTime": "2024-04-01T12:34:56.123456Z"
+    }
+  }
+}
+
+---
+
+GET https://eventarc.googleapis.com/v1/projects/${projectId}/locations/us-central1/messageBuses/emb-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FmessageBuses%2Femb-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "loggingConfig": {
+    "logSeverity": 1
+  },
+  "name": "projects/${projectId}/locations/us-central1/messageBuses/emb-${uniqueId}",
+  "uid": "111111111111111111111",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+DELETE https://eventarc.googleapis.com/v1/projects/${projectId}/locations/us-central1/messageBuses/emb-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FmessageBuses%2Femb-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": false,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.eventarc.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
+    "target": "projects/${projectId}/locations/us-central1/messageBuses/emb-${uniqueId}",
+    "verb": "delete"
+  },
+  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}"
+}
+
+---
+
+GET https://eventarc.googleapis.com/v1/projects/${projectId}/locations/us-central1/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.eventarc.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "requestedCancellation": false,
+    "target": "projects/${projectId}/locations/us-central1/messageBuses/emb-${uniqueId}",
+    "verb": "delete"
+  },
+  "name": "projects/${projectId}/locations/us-central1/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.cloud.eventarc.v1.MessageBus",
+    "loggingConfig": {
+      "logSeverity": "NONE"
+    }
   }
 }

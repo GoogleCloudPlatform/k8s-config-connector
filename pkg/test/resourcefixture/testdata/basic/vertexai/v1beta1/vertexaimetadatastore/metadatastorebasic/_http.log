@@ -1,3 +1,4 @@
+# Phase: CREATE
 GET https://cloudresourcemanager.googleapis.com/v3/projects/${projectId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
@@ -14,11 +15,22 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
+  "configuredCapabilities": [
+    "projects/${projectNumber}/capabilities/app-management"
+  ],
   "createTime": "2024-04-01T12:34:56.123456Z",
+  "displayName": "Dependent Project",
   "etag": "abcdef0123A=",
+  "isManagementProject": true,
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
   "name": "projects/${projectNumber}",
+  "parent": "organizations/${organizationID}",
   "projectId": "${projectId}",
-  "state": 1
+  "state": 1,
+  "updateTime": "2024-04-01T12:34:56.123456Z"
 }
 
 ---
@@ -41,7 +53,7 @@ X-Xss-Protection: 0
 {
   "error": {
     "code": 404,
-    "message": "metadataStore \"projects/${projectNumber}/locations/us-central1/metadataStores/metadatastore${uniqueId}\" not found",
+    "message": "Requested Metadata Store metadatastore${uniqueId} not found",
     "status": "NOT_FOUND"
   }
 }
@@ -107,7 +119,6 @@ X-Xss-Protection: 0
   "name": "projects/${projectNumber}/locations/us-central1/metadataStores/metadatastore${uniqueId}/operations/${operationID}",
   "response": {
     "@type": "type.googleapis.com/google.cloud.aiplatform.v1beta1.MetadataStore",
-    "description": "Metadata Store",
     "name": "projects/${projectNumber}/locations/us-central1/metadataStores/metadatastore${uniqueId}"
   }
 }
@@ -133,14 +144,13 @@ X-Xss-Protection: 0
   "createTime": "2024-04-01T12:34:56.123456Z",
   "description": "Metadata Store",
   "name": "projects/${projectNumber}/locations/us-central1/metadataStores/metadatastore${uniqueId}",
-  "state": {
-    "diskUtilizationBytes": "1"
-  },
+  "state": {},
   "updateTime": "2024-04-01T12:34:56.123456Z"
 }
 
 ---
 
+# Phase: DELETE
 GET https://us-central1-aiplatform.googleapis.com/v1beta1/projects/${projectNumber}/locations/us-central1/metadataStores/metadatastore${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
@@ -160,9 +170,7 @@ X-Xss-Protection: 0
   "createTime": "2024-04-01T12:34:56.123456Z",
   "description": "Metadata Store",
   "name": "projects/${projectNumber}/locations/us-central1/metadataStores/metadatastore${uniqueId}",
-  "state": {
-    "diskUtilizationBytes": "1"
-  },
+  "state": {},
   "updateTime": "2024-04-01T12:34:56.123456Z"
 }
 

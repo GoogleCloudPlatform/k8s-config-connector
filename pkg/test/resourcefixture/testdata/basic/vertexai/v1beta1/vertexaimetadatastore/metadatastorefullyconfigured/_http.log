@@ -438,9 +438,7 @@ X-Xss-Protection: 0
     "kmsKeyName": "projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-${uniqueId}"
   },
   "name": "projects/${projectNumber}/locations/us-central1/metadataStores/metadatastore${uniqueId}",
-  "state": {
-    "diskUtilizationBytes": "1"
-  },
+  "state": {},
   "updateTime": "2024-04-01T12:34:56.123456Z"
 }
 
@@ -469,9 +467,7 @@ X-Xss-Protection: 0
     "kmsKeyName": "projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-${uniqueId}"
   },
   "name": "projects/${projectNumber}/locations/us-central1/metadataStores/metadatastore${uniqueId}",
-  "state": {
-    "diskUtilizationBytes": "1"
-  },
+  "state": {},
   "updateTime": "2024-04-01T12:34:56.123456Z"
 }
 

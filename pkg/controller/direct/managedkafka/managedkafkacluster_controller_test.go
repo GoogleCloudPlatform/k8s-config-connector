@@ -20,6 +20,7 @@ import (
 
 	kmsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/kms/v1beta1"
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/managedkafka/v1beta1"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/privateca/privatecarefs"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/common"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -148,6 +149,93 @@ func TestManagedKafkaCluster_NormalizeReferences(t *testing.T) {
 		}
 		if protoObj.GetGcpConfig().GetKmsKey() != "" {
 			t.Errorf("protoObj KmsKey = %q, want empty", protoObj.GetGcpConfig().GetKmsKey())
+		}
+	})
+
+	t.Run("resolves caPoolRef and maps TLSConfig roundtrip", func(t *testing.T) {
+		readyCAPool := &unstructured.Unstructured{}
+		readyCAPool.SetGroupVersionKind(privatecarefs.PrivateCACAPoolGVK)
+		readyCAPool.SetName("test-capool")
+		readyCAPool.SetNamespace("test-ns")
+		if err := unstructured.SetNestedField(readyCAPool.Object, "us-central1", "spec", "location"); err != nil {
+			t.Fatalf("failed to set spec.location: %v", err)
+		}
+		if err := unstructured.SetNestedField(readyCAPool.Object, "test-capool", "spec", "resourceID"); err != nil {
+			t.Fatalf("failed to set spec.resourceID: %v", err)
+		}
+		if err := unstructured.SetNestedField(readyCAPool.Object, "test-project", "spec", "projectRef", "external"); err != nil {
+			t.Fatalf("failed to set spec.projectRef: %v", err)
+		}
+
+		caReader := fake.NewClientBuilder().WithScheme(scheme).WithObjects(readyCAPool).Build()
+
+		sslRules := "RULE:^CN=(.*?),OU=ServiceUsers.*$/$1@example.com/,DEFAULT"
+		caPoolExternal := "projects/test-project/locations/us-central1/caPools/test-capool"
+
+		obj := &krm.ManagedKafkaCluster{
+			ObjectMeta: metav1.ObjectMeta{
+				Name:      "test-cluster",
+				Namespace: "test-ns",
+			},
+			Spec: krm.ManagedKafkaClusterSpec{
+				TLSConfig: &krm.TLSConfig{
+					SSLPrincipalMappingRules: &sslRules,
+					TrustConfig: &krm.TrustConfig{
+						CasConfigs: []krm.TrustConfig_CertificateAuthorityServiceConfig{
+							{
+								CAPoolRef: &privatecarefs.PrivateCACAPoolRef{
+									Name: "test-capool",
+								},
+							},
+						},
+					},
+				},
+			},
+		}
+
+		adapter := &ClusterAdapter{
+			desired: obj,
+			reader:  caReader,
+		}
+
+		if err := adapter.normalizeReference(ctx); err != nil {
+			t.Fatalf("normalizeReference() unexpected error: %v", err)
+		}
+
+		if obj.Spec.TLSConfig.TrustConfig.CasConfigs[0].CAPoolRef.External != caPoolExternal {
+			t.Errorf("normalizeReference() caPool External = %q, want %q", obj.Spec.TLSConfig.TrustConfig.CasConfigs[0].CAPoolRef.External, caPoolExternal)
+		}
+
+		mapCtx := &direct.MapContext{}
+		protoObj := ManagedKafkaClusterSpec_v1beta1_ToProto(mapCtx, &obj.Spec)
+		if mapCtx.Err() != nil {
+			t.Fatalf("ManagedKafkaClusterSpec_v1beta1_ToProto unexpected error: %v", mapCtx.Err())
+		}
+		if protoObj.GetTlsConfig() == nil {
+			t.Fatalf("protoObj TlsConfig is nil")
+		}
+		if protoObj.GetTlsConfig().GetSslPrincipalMappingRules() != sslRules {
+			t.Errorf("protoObj sslPrincipalMappingRules = %q, want %q", protoObj.GetTlsConfig().GetSslPrincipalMappingRules(), sslRules)
+		}
+		if len(protoObj.GetTlsConfig().GetTrustConfig().GetCasConfigs()) != 1 {
+			t.Fatalf("protoObj CasConfigs length = %d, want 1", len(protoObj.GetTlsConfig().GetTrustConfig().GetCasConfigs()))
+		}
+		if protoObj.GetTlsConfig().GetTrustConfig().GetCasConfigs()[0].GetCaPool() != caPoolExternal {
+			t.Errorf("protoObj caPool = %q, want %q", protoObj.GetTlsConfig().GetTrustConfig().GetCasConfigs()[0].GetCaPool(), caPoolExternal)
+		}
+
+		fromProto := ManagedKafkaClusterSpec_v1beta1_FromProto(mapCtx, protoObj)
+		if mapCtx.Err() != nil {
+			t.Fatalf("ManagedKafkaClusterSpec_v1beta1_FromProto unexpected error: %v", mapCtx.Err())
+		}
+		if fromProto.TLSConfig == nil || fromProto.TLSConfig.TrustConfig == nil || len(fromProto.TLSConfig.TrustConfig.CasConfigs) != 1 {
+			t.Fatalf("fromProto TLSConfig.TrustConfig.CasConfigs not populated as expected: %+v", fromProto.TLSConfig)
+		}
+		if *fromProto.TLSConfig.SSLPrincipalMappingRules != sslRules {
+			t.Errorf("fromProto sslPrincipalMappingRules = %q, want %q", *fromProto.TLSConfig.SSLPrincipalMappingRules, sslRules)
+		}
+		if fromProto.TLSConfig.TrustConfig.CasConfigs[0].CAPoolRef.External != caPoolExternal {
+			t.Errorf("fromProto caPoolRef = %v, want external %q", fromProto.TLSConfig.TrustConfig.CasConfigs[0].CAPoolRef, caPoolExternal)
 		}
 	})
 }

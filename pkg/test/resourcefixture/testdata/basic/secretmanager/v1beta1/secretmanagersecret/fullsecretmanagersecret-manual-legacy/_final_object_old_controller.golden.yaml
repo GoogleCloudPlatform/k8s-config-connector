@@ -28,7 +28,7 @@ spec:
         location: us-central1
   resourceID: secretmanagersecret-${uniqueId}
   rotation:
-    nextRotationTime: "2025-10-03T15:01:23Z"
+    nextRotationTime: "2099-01-02T00:00:00Z"
     rotationPeriod: 3600s
   topics:
   - topicRef:

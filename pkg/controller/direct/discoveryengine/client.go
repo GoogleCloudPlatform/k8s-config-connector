@@ -23,9 +23,18 @@ import (
 
 // EndpointForLocation returns the DiscoveryEngine regional endpoint for a given location.
 // For "global" or empty location, the default endpoint is used (represented by empty string).
+// Non-global locations (such as "us" and "eu") use locational endpoints (e.g.
+// "https://us-discoveryengine.googleapis.com" or "https://eu-discoveryengine.googleapis.com")
+// rather than REP endpoints ("https://discoveryengine.<location>.rep.googleapis.com") so that:
+//  1. Clusters using standard Private Google Access (PGA) without PSC-REP can resolve and route traffic natively.
+//  2. The "eu" multi-region works cleanly, as discoveryengine.eu.rep.googleapis.com is not yet GA/published for general use,
+//     whereas https://eu-discoveryengine.googleapis.com is GA.
+//
+// Note: GCP and MockGCP accept both locational and REP endpoints (e.g., discoveryengine.us.rep.googleapis.com),
+// but KCC targets locational endpoints for universal compatibility across PGA and public environments.
 func EndpointForLocation(location string) string {
 	if location != "" && location != "global" {
-		return fmt.Sprintf("https://discoveryengine.%s.rep.googleapis.com", location)
+		return fmt.Sprintf("https://%s-discoveryengine.googleapis.com", location)
 	}
 	return ""
 }

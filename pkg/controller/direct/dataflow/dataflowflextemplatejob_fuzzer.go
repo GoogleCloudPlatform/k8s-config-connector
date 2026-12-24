@@ -47,11 +47,11 @@ func dataflowFlexTemplateJobFuzzer() fuzztesting.KRMFuzzer {
 	f.SpecFields.Insert(".sdk_container_image")
 	f.SpecFields.Insert(".autoscaling_algorithm")
 	f.SpecFields.Insert(".launcher_machine_type")
+	f.SpecFields.Insert(".worker_zone")
 
 	f.UnimplementedFields.Insert(".zone")
 	f.UnimplementedFields.Insert(".additional_user_labels")
 	f.UnimplementedFields.Insert(".worker_region")
-	f.UnimplementedFields.Insert(".worker_zone")
 	f.UnimplementedFields.Insert(".flexrs_goal")
 	f.UnimplementedFields.Insert(".disk_size_gb")
 	f.UnimplementedFields.Insert(".dump_heap_on_oom")

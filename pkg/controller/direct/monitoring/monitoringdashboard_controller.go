@@ -248,6 +248,7 @@ func (a *dashboardAdapter) Create(ctx context.Context, createOp *directbase.Crea
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
+	status.ExternalRef = direct.LazyPtr(a.fullyQualifiedName())
 	return setStatus(u, status)
 }
 
@@ -299,6 +300,7 @@ func (a *dashboardAdapter) Update(ctx context.Context, updateOp *directbase.Upda
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
+	status.ExternalRef = direct.LazyPtr(a.fullyQualifiedName())
 	return setStatus(u, status)
 }
 

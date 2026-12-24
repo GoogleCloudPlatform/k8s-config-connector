@@ -1,0 +1,170 @@
+# Phase: CREATE
+POST https://us-central1-dialogflow.googleapis.com/v3/projects/${projectId}/locations/us-central1/securitySettings?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fus-central1
+
+{
+  "displayName": "securitysetting-max-${uniqueId}",
+  "insightsExportSettings": {
+    "enableInsightsExport": true
+  },
+  "purgeDataTypes": [
+    1
+  ],
+  "redactionScope": 2,
+  "redactionStrategy": 1,
+  "retentionWindowDays": 7
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "displayName": "securitysetting-max-${uniqueId}",
+  "insightsExportSettings": {
+    "enableInsightsExport": true
+  },
+  "name": "projects/${projectId}/locations/us-central1/securitySettings/59babd0fc3d164b2",
+  "purgeDataTypes": [
+    1
+  ],
+  "redactionScope": 2,
+  "redactionStrategy": 1,
+  "retentionWindowDays": 7
+}
+
+---
+
+# Phase: UPDATE
+GET https://us-central1-dialogflow.googleapis.com/v3/projects/${projectId}/locations/us-central1/securitySettings/59babd0fc3d164b2?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FsecuritySettings%2F59babd0fc3d164b2
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "displayName": "securitysetting-max-${uniqueId}",
+  "insightsExportSettings": {
+    "enableInsightsExport": true
+  },
+  "name": "projects/${projectId}/locations/us-central1/securitySettings/59babd0fc3d164b2",
+  "purgeDataTypes": [
+    1
+  ],
+  "redactionScope": 2,
+  "redactionStrategy": 1,
+  "retentionWindowDays": 7
+}
+
+---
+
+PATCH https://us-central1-dialogflow.googleapis.com/v3/projects/${projectId}/locations/us-central1/securitySettings/59babd0fc3d164b2?%24alt=json%3Benum-encoding%3Dint&updateMask=displayName%2CretentionWindowDays
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: security_settings.name=projects%2F${projectId}%2Flocations%2Fus-central1%2FsecuritySettings%2F59babd0fc3d164b2
+
+{
+  "displayName": "updated-securitysetting-max-${uniqueId}",
+  "insightsExportSettings": {
+    "enableInsightsExport": true
+  },
+  "name": "projects/${projectId}/locations/us-central1/securitySettings/59babd0fc3d164b2",
+  "purgeDataTypes": [
+    1
+  ],
+  "redactionScope": 2,
+  "redactionStrategy": 1,
+  "retentionWindowDays": 14
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "displayName": "updated-securitysetting-max-${uniqueId}",
+  "insightsExportSettings": {
+    "enableInsightsExport": true
+  },
+  "name": "projects/${projectId}/locations/us-central1/securitySettings/59babd0fc3d164b2",
+  "purgeDataTypes": [
+    1
+  ],
+  "redactionScope": 2,
+  "redactionStrategy": 1,
+  "retentionWindowDays": 14
+}
+
+---
+
+# Phase: DELETE
+GET https://us-central1-dialogflow.googleapis.com/v3/projects/${projectId}/locations/us-central1/securitySettings/59babd0fc3d164b2?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FsecuritySettings%2F59babd0fc3d164b2
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "displayName": "updated-securitysetting-max-${uniqueId}",
+  "insightsExportSettings": {
+    "enableInsightsExport": true
+  },
+  "name": "projects/${projectId}/locations/us-central1/securitySettings/59babd0fc3d164b2",
+  "purgeDataTypes": [
+    1
+  ],
+  "redactionScope": 2,
+  "redactionStrategy": 1,
+  "retentionWindowDays": 14
+}
+
+---
+
+DELETE https://us-central1-dialogflow.googleapis.com/v3/projects/${projectId}/locations/us-central1/securitySettings/59babd0fc3d164b2?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FsecuritySettings%2F59babd0fc3d164b2
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{}

@@ -1,0 +1,20 @@
+GET https://dialogflow.googleapis.com/v2/projects/${projectId}/agent?alt=json
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "apiVersion": "API_VERSION_V2",
+  "classificationThreshold": 0.7,
+  "defaultLanguageCode": "en",
+  "description": "Updated description",
+  "displayName": "max-up-${uniqueId}",
+  "matchMode": "MATCH_MODE_ML_ONLY",
+  "parent": "projects/${projectId}",
+  "supportedLanguageCodes": [
+    "de"
+  ],
+  "tier": "TIER_STANDARD",
+  "timeZone": "Europe/London"
+}

@@ -88,11 +88,7 @@ func (r *MonitoringNotificationChannelRef) Normalize(ctx context.Context, reader
 		if err != nil {
 			return ""
 		}
-		identity, err := getIdentityFromMonitoringNotificationChannelSpec(ctx, reader, obj)
-		if err != nil {
-			return ""
-		}
-		return identity.String()
+		return common.ValueOf(obj.Status.Name)
 	}
 	return refs.NormalizeWithFallback(ctx, reader, r, defaultNamespace, fallback)
 }

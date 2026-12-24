@@ -26,24 +26,26 @@
   - Implemented `ID() string` on `*BigtableClusterIdentity` in `apis/bigtable/v1alpha1/bigtablecluster_identity.go` to cleanly expose the cluster ID string for `CreateClusterRequest`.
   - Re-reconciliation testing was enabled by removing `BigtableCluster` from the ratcheting exclusion list in `tests/e2e/ratcheting.go`. Both minimal (updating `serveNodes`) and maximal (updating `clusterConfig` autoscaling limits and targets) fixtures passed all 7/7 automated validation checks against real GCP.
 
-### [2026-12-12] BigtableSnapshot Greenfield Prepopulation
-- **Context**: Prepopulating direct KRM types, identity, and `judgement_queue.yaml` for `BigtableSnapshot` under `apis/bigtable/v1alpha1`.
+### [2026-12-14] BigtableInstance TF Field: Add edition
+- **Context**: Adding support for mutable `edition` field to `BigtableInstance` (Terraform-default controller) under issue #18383.
 - **Observations**:
-  - `BigtableSnapshot` (`Snapshot`) is identified by controllerbuilder as non-declarative because the resource pattern `projects/{project}/instances/{instance}/clusters/{cluster}/snapshots/{snapshot}` indicates a point-in-time snapshot leaf collection without standard update RPCs. Passing `--allow-non-declarative` in `apis/bigtable/generate.sh` was required.
-  - Added `BigtableSnapshot` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle` in strict alphabetical order to prevent shipping unverified CRDs.
-  - Handled the deep recursive type cycle and invalid OpenAPI v3 schema in `google.bigtable.admin.v2.Table` by marking `SourceTable` with Schemaless and `x-kubernetes-preserve-unknown-fields` markers in `apis/bigtable/v1alpha1/bigtablesnapshot_types.go`, avoiding invalid CRD validation errors in `tests/apichecks` and `pkg/cli/preview`.
-  - Regenerated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` and `recursivetypes.txt` using `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/...`.
+  - The Bigtable Instance Admin API supports `edition` (`ENTERPRISE` or `ENTERPRISE_PLUS`), defaulting to `ENTERPRISE`.
+  - In TPG Beta provider (`resource_bigtable_instance.go`), added `edition` to schema with `Optional: true, Computed: true` and validation in `{"ENTERPRISE", "ENTERPRISE_PLUS"}` (avoiding `Default: "ENTERPRISE"` in schema to prevent phantom diffs on existing resources and unmutated fixtures). Mapped in `resourceBigtableInstanceCreate`, `resourceBigtableInstanceRead`, and `resourceBigtableInstanceUpdate` (when `d.HasChange("edition")`).
+  - Updated KRM Go types in `apis/bigtable/v1beta1/bigtableinstance_types.go` and regenerated CRD and docs.
+  - Removed `BigtableInstance` from `ShouldTestRereconiliation` exclusions in `tests/e2e/ratcheting.go`.
+  - Real GCP returns `edition: "ENTERPRISE"` in `CreateInstanceMetadata` and GET responses, requiring updating `dev/tools/controllerbuilder/generate-proto.sh` with the updated upstream Bigtable `instance.proto` in `mockgcp/apis/google/bigtable/admin/v2/instance.proto` to prevent protobuf unmarshaling errors in `_http.log`.
+  - `grpcEventToRESTProbeURL` in `tests/e2e/audit_probe.go` needed a mapping for `google.bigtable.admin.v2.BigtableInstanceAdmin` to construct the REST probe URL `https://bigtableadmin.googleapis.com/v2/projects/{project}/instances/{instance}` so `_audit_probe.log` and the `kcc-e2e-actuation-audit` marker are generated.
+  - In `mockgcp/common/operations/operations.go`, restored `StartLROWithDone` to return `op, nil` and added `DoneLROWithResult` returning `finished, nil` for Bigtable `PartialUpdateInstance` to match real GCP behavior (done operation with result) without breaking services relying on `StartLROWithDone`.
+  - In `mockgcp/mockbigtable/instance.go`, implemented `edition` handling in `PartialUpdateInstance` using `DoneLROWithResult` when `edition` is in the update mask, while preserving `StartLRO` for fixtures where `edition` is omitted to maintain alignment with baseline real GCP logs.
 
-### [2026-12-12] BigtableSnapshot Greenfield Types Judgement Triage
-- **Context**: Triaging `apis/bigtable/judgement_queue.yaml` and finalizing direct KRM types, identity, and references for `BigtableSnapshot`.
+### [2026-12-19] BigtableInstance TF Field: Add cluster.nodeScalingFactor
+- **Context**: Adding support for immutable `cluster.nodeScalingFactor` field to `BigtableInstance` (Terraform-default controller) under issue #19289.
 - **Observations**:
-  - The resource URL pattern for `Snapshot` is `projects/{project}/instances/{instance}/clusters/{cluster}/snapshots/{snapshot}`.
-  - Per `PARENT_AND_IDENTITY.md` Case B and the single-parent rule, modelled the parent as a required, immutable `spec.parentRef` (`*BigtableClusterRef`), removing the prepopulated `spec.projectRef`. `controllerbuilder generate-identity` automatically recognizes `BigtableClusterRef` as matching the ancestor path prefix `projects/{project}/instances/{instance}/clusters/{cluster}` and produces the normalized identity parser cleanly.
-  - Resolved `identity-not-in-cai` as `accepted`: Bigtable snapshots are not indexed in CAI, but the template matches the official proto resource pattern.
-  - Resolved `possible-status-field-in-spec` on `.spec.deleteTime` as `accepted`: `deleteTime` in `Snapshot` is user-configurable desired state denoting when the snapshot should be deleted by GCP (ttl/expiration).
-  - Resolved `message-map-derived` on observed state fields as `accepted`: mapper helpers and types compile and map cleanly.
-  - Resolved `verify-resource-docs-link` as `edited`: removed the unverified resource docs link because no dedicated public REST endpoint page exists; service docs URL is valid.
-  - Synchronized `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` and `recursivetypes.txt` via `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/...`.
+  - The Bigtable Admin API supports `node_scaling_factor` (`NODE_SCALING_FACTOR_1X` or `NODE_SCALING_FACTOR_2X`), defaulting to `NODE_SCALING_FACTOR_1X`. The field is immutable (`ForceNew: true`). When `NodeScalingFactor2X` is chosen, node count values (`numNodes`, `minNodes`, `maxNodes`) must be specified in increments of 2.
+  - In TPG Beta provider (`resource_bigtable_instance.go`), added `node_scaling_factor` to `cluster` schema with `Optional: true, Computed: true` and validation in `{"NodeScalingFactor1X", "NodeScalingFactor2X"}` (omitting `Default: "NodeScalingFactor1X"` to preserve backward compatibility for resources omitting the field). In `expandBigtableClusters`, only set `NodeScalingFactor` if non-empty string. In `flattenBigtableCluster`, mapped `NodeScalingFactor1X` and `NodeScalingFactor2X` (leaving empty when unspecified). In `resourceBigtableInstanceClusterReorderTypeList`, added a `diff.ForceNew` check only when both old and new values are non-empty and differ (`oNSF != "" && nNSF != "" && oNSF != nNSF`).
+  - Updated KRM Go types in `apis/bigtable/v1beta1/bigtableinstance_types.go`, regenerated deepcopy, CRD manifests, and docs via `make manifests` and `make resource-docs`.
+  - In `bigtableinstancebasic` fixture, covered `nodeScalingFactor` in `create.yaml` (testing `NodeScalingFactor1X` and `NodeScalingFactor2X`) and preserved in `update.yaml` (since the field is immutable). Recorded against real GCP with `RECORD_AUDIT_PROBE=1 hack/record-gcp` and verified MockGCP alignment with `hack/compare-mock`.
+
 
 
 

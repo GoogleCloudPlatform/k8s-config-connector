@@ -14,10 +14,10 @@ spec:
   - manifestKey: manifest-hls
   dvrWindows:
   - timeInterval:
-      endTime: "2026-11-05T02:00:00Z"
-      startTime: "2026-11-05T00:00:00Z"
+      endTime: "2026-12-16T17:42:10Z"
+      startTime: "2026-12-16T17:41:40Z"
   parentRef:
-    name: livestreamdvrsession-min-channel-${uniqueId}
+    external: projects/${projectId}/locations/us-east1/channels/kcc-e2e-clip-channel
 status:
   conditions:
   - lastTransitionTime: "1970-01-01T00:00:00Z"
@@ -25,10 +25,11 @@ status:
     reason: UpToDate
     status: "True"
     type: Ready
-  externalRef: projects/${projectId}/locations/us-central1/channels/livestreamdvrsession-min-channel-${uniqueId}/dvrSessions/livestreamdvrsession-minimal-${uniqueId}
+  externalRef: projects/${projectId}/locations/us-east1/channels/kcc-e2e-clip-channel/dvrSessions/livestreamdvrsession-minimal-${uniqueId}
   observedGeneration: 2
   observedState:
     createTime: "1970-01-01T00:00:00Z"
     dvrManifests:
-    - {}
+    - outputURI: gs://kcc-e2e-clip-seed-${projectId}/output/dvr/livestreamdvrsession-minimal-${uniqueId}/manifest.m3u8
+    state: UPDATING
     updateTime: "1970-01-01T00:00:00Z"

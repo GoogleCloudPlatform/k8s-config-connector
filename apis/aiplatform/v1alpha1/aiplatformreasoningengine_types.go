@@ -78,6 +78,10 @@ type ReasoningEngineSpec struct {
 	// +kcc:proto:field=google.cloud.aiplatform.v1.ReasoningEngineSpec.package_spec
 	PackageSpec *ReasoningEngineSpec_PackageSpec `json:"packageSpec,omitempty"`
 
+	// Optional. Specification for deploying from a container image.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.ReasoningEngineSpec.container_spec
+	ContainerSpec *ReasoningEngineSpec_ContainerSpec `json:"containerSpec,omitempty"`
+
 	// Optional. The specification of a Reasoning Engine deployment.
 	// +kcc:proto:field=google.cloud.aiplatform.v1.ReasoningEngineSpec.deployment_spec
 	DeploymentSpec *ReasoningEngineSpec_DeploymentSpec `json:"deploymentSpec,omitempty"`
@@ -111,6 +115,15 @@ type ReasoningEngineSpec_PackageSpec struct {
 	//  If not specified, default value is 3.10.
 	// +kcc:proto:field=google.cloud.aiplatform.v1.ReasoningEngineSpec.PackageSpec.python_version
 	PythonVersion *string `json:"pythonVersion,omitempty"`
+}
+
+// +kcc:proto=google.cloud.aiplatform.v1.ReasoningEngineSpec.ContainerSpec
+type ReasoningEngineSpec_ContainerSpec struct {
+	// Required. The Artifact Registry Docker image URI (e.g.,
+	//  us-central1-docker.pkg.dev/my-project/my-repo/my-image:tag) of the
+	//  container image that is to be run on each worker replica.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.ReasoningEngineSpec.ContainerSpec.image_uri
+	ImageURI *string `json:"imageURI,omitempty"`
 }
 
 // +kcc:proto=google.cloud.aiplatform.v1.ReasoningEngineSpec.DeploymentSpec

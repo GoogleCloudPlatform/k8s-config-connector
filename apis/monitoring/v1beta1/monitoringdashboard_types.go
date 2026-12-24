@@ -697,6 +697,11 @@ type MonitoringDashboardStatus struct {
 	/* Conditions represent the latest available observations of the
 	   MonitoringDashboard's current state. */
 	Conditions []v1alpha1.Condition `json:"conditions,omitempty"`
+
+	// A unique specifier for the MonitoringDashboard resource in GCP.
+	// +optional
+	ExternalRef *string `json:"externalRef,omitempty"`
+
 	/* \`etag\` is used for optimistic concurrency control as a way to help prevent simultaneous updates of a policy from overwriting each other. */
 	// +optional
 	Etag *string `json:"etag,omitempty"`

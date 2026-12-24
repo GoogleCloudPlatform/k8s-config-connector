@@ -55,6 +55,14 @@ const changeLabel = "change"
 func (e *Env) topicName() string  { return e.marker() + "-topic" }
 func (e *Env) dataBucket() string { return e.marker() + "-data-" + e.cfg.project }
 
+// lastTopicName returns the PubSubTopic that ChangeTopic updates last.
+func (e *Env) lastTopicName() string {
+	if len(e.cfg.namespaces) > 0 {
+		return e.marker() + "-" + e.cfg.namespaces[len(e.cfg.namespaces)-1] + "-topic"
+	}
+	return e.topicName()
+}
+
 // ResourceManifest is applied to both clusters, as a GitOps tool would do it. Every GCP
 // resource in it is free of charge and holds no data.
 //

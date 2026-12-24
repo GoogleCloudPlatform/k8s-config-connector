@@ -78,8 +78,8 @@ Before generating or finalizing the controller and E2E fixtures for `{kind}`, ve
      1. **GAPIC REST Client (`New<Service>RESTClient`)** with `m.config.RESTClientOptions()` (falling back to `New<Service>Client` with `m.config.GRPCClientOptions()` only if REST is unsupported by the service).
      2. **`common.NormalizeGreenfieldReferences(ctx, reader, obj)`** called first in `AdapterForObject`.
      3. **`IdentityV2` (`obj.GetIdentity`) or `ServerGeneratedIdentity`** handled cleanly in `AdapterForObject`, `Create`, and `setStatus`.
-     4. **`common.CompareGreenfieldSpec(ctx, a.desired, actual, krm.<Kind>Spec_FromProto)`** (or `common.CompareGreenfieldSpecAndLabels(..., a.labels)` when reconciling top-level proto `labels` via `metadata.labels`) used in `Update` together with `structuredreporting.ReportDiff(ctx, report)`.
-     5. **Post-LRO `Get<Resource>`** after `Create`/`Update` LROs when needed, and `setStatus(u, resolved)` called on every `Create` and `Update` path (including no-op updates).
+     4. **`common.CompareSpecifiedSpec(ctx, &a.desired.Spec, a.actual, krm.<Kind>Spec_FromProto, krm.<Kind>Spec_ToProto, nil)`** (or `common.CompareSpecifiedSpecAndLabels(...)` when reconciling top-level proto `labels` via `metadata.labels`) used in `Update`. Diff handling inspects `diffRes` (`*common.SpecDiffResult`), checking `diffRes.Empty()` for changes, setting `diffRes.Diff.Object = updateOp.GetUnstructured()`, reporting diffs via `structuredreporting.ReportDiff(ctx, diffRes.Diff)`, and passing `diffRes.FieldMask` and `diffRes.MergedDesired` (or unmerged desired) to the update request. See the shared `kcc-direct-proto-comparison` skill (`.gemini/skills/kcc-direct-proto-comparison/SKILL.md`) for comparison semantics (`CompareOption`s, list ordering, normalization, fine-grained masks, and payload rules).
+     5. **Post-LRO `Get<Resource>`** after `Create`/`Update` LROs when needed, and `setStatus(u, resolved)` called on every `Create` and `Update` path (including no-op updates when `diffRes.Empty()`).
 
 
 ---

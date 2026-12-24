@@ -18,10 +18,10 @@ metadata:
   name: livestreamdvrsession-minimal-${uniqueId}
 spec:
   parentRef:
-    name: livestreamdvrsession-min-channel-${uniqueId}
+    external: projects/${projectId}/locations/us-east1/channels/kcc-e2e-clip-channel
   dvrManifests:
     - manifestKey: manifest-hls
   dvrWindows:
     - timeInterval:
-        startTime: "2026-11-05T00:00:00Z"
-        endTime: "2026-11-05T02:00:00Z"
+        startTime: "2026-12-16T17:41:40Z"
+        endTime: "2026-12-16T17:42:10Z"

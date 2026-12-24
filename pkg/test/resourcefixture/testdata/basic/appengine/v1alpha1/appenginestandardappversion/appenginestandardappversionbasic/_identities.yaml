@@ -1,3 +1,9 @@
+- caisURL: //appengine.googleapis.com/apps/${projectId}/services/default/versions/vdep${uniqueId}
+  group: appengine.cnrm.cloud.google.com
+  kind: AppEngineStandardAppVersion
+  name: appenginestandardappversion-dep-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1
 - caisURL: //appengine.googleapis.com/apps/${projectId}/services/default/versions/v${uniqueId}
   group: appengine.cnrm.cloud.google.com
   kind: AppEngineStandardAppVersion

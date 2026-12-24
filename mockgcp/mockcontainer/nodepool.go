@@ -18,11 +18,13 @@ import (
 	"context"
 	"fmt"
 	"strings"
+	"time"
 
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/encoding/prototext"
 	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/types/known/timestamppb"
 	"k8s.io/klog/v2"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/common/projects"
@@ -93,6 +95,21 @@ func (s *ClusterManagerV1) CreateNodePool(ctx context.Context, req *pb.CreateNod
 	obj := proto.CloneOf(req.NodePool)
 
 	obj.SelfLink = buildSelfLink(ctx, fqn)
+
+	if mp := obj.MaintenancePolicy; mp != nil && mp.ExclusionUntilEndOfSupport != nil {
+		if mp.ExclusionUntilEndOfSupport.Enabled {
+			if mp.ExclusionUntilEndOfSupport.StartTime == nil {
+				mp.ExclusionUntilEndOfSupport.StartTime = timestamppb.Now()
+			}
+			if mp.ExclusionUntilEndOfSupport.EndTime == nil {
+				mp.ExclusionUntilEndOfSupport.EndTime = timestamppb.New(time.Now().AddDate(1, 0, 0))
+			}
+		} else {
+			obj.MaintenancePolicy = &pb.NodePool_NodePoolMaintenancePolicy{
+				ExclusionUntilEndOfSupport: &pb.NodePool_ExclusionUntilEndOfSupport{},
+			}
+		}
+	}
 
 	if err := s.populateNodePoolDefaults(name.Project, cluster, obj); err != nil {
 		return nil, err
@@ -489,6 +506,35 @@ func (s *ClusterManagerV1) UpdateNodePool(ctx context.Context, req *pb.UpdateNod
 		obj.Config.ContainerdConfig = update.ContainerdConfig
 		update.ContainerdConfig = nil
 	}
+	opType := pb.Operation_UPGRADE_NODES
+	if update.MaintenancePolicy != nil {
+		opType = pb.Operation_UPDATE_CLUSTER
+		if mp := update.MaintenancePolicy; mp.ExclusionUntilEndOfSupport != nil {
+			if mp.ExclusionUntilEndOfSupport.Enabled {
+				if mp.ExclusionUntilEndOfSupport.StartTime == nil {
+					mp.ExclusionUntilEndOfSupport.StartTime = timestamppb.Now()
+				}
+				if mp.ExclusionUntilEndOfSupport.EndTime == nil {
+					mp.ExclusionUntilEndOfSupport.EndTime = timestamppb.New(time.Now().AddDate(1, 0, 0))
+				}
+				obj.MaintenancePolicy = mp
+			} else {
+				var startTime *timestamppb.Timestamp
+				if obj.MaintenancePolicy != nil && obj.MaintenancePolicy.ExclusionUntilEndOfSupport != nil {
+					startTime = obj.MaintenancePolicy.ExclusionUntilEndOfSupport.StartTime
+				}
+				if startTime == nil {
+					startTime = timestamppb.Now()
+				}
+				obj.MaintenancePolicy = &pb.NodePool_NodePoolMaintenancePolicy{
+					ExclusionUntilEndOfSupport: &pb.NodePool_ExclusionUntilEndOfSupport{
+						StartTime: startTime,
+					},
+				}
+			}
+		}
+		update.MaintenancePolicy = nil
+	}
 
 	// TODO: Support more updates!
 
@@ -502,7 +548,7 @@ func (s *ClusterManagerV1) UpdateNodePool(ctx context.Context, req *pb.UpdateNod
 
 	op := &pb.Operation{
 		Zone:          name.Location,
-		OperationType: pb.Operation_UPGRADE_NODES,
+		OperationType: opType,
 		Status:        pb.Operation_PENDING,
 		TargetLink:    buildSelfLink(ctx, AsZonalLink(name.LinkWithNumber())),
 	}

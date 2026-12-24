@@ -81,6 +81,32 @@ func (s *LivestreamServer) GetDvrSession(ctx context.Context, req *pb.GetDvrSess
 	return obj, nil
 }
 
+func (s *LivestreamServer) populateDvrSessionDefaults(ctx context.Context, obj *pb.DvrSession, name *dvrSessionName) {
+	channelFQN := fmt.Sprintf("projects/%s/locations/%s/channels/%s", name.Project.ID, name.Location, name.Channel)
+	channelObj := &pb.Channel{}
+	baseOutputUri := ""
+	manifestFileName := "manifest.m3u8"
+	if err := s.storage.Get(ctx, channelFQN, channelObj); err == nil {
+		baseOutputUri = channelObj.GetOutput().GetUri()
+		for _, m := range channelObj.GetManifests() {
+			for _, dm := range obj.GetDvrManifests() {
+				if m.GetKey() == dm.GetManifestKey() && m.GetFileName() != "" {
+					manifestFileName = m.GetFileName()
+				}
+			}
+		}
+	}
+	if baseOutputUri == "" {
+		baseOutputUri = fmt.Sprintf("gs://kcc-e2e-clip-seed-%s/output/", name.Project.ID)
+	}
+
+	for _, m := range obj.DvrManifests {
+		if m.OutputUri == "" {
+			m.OutputUri = fmt.Sprintf("%sdvr/%s/%s", strings.TrimSuffix(baseOutputUri, "/")+"/", name.DVRSession, manifestFileName)
+		}
+	}
+}
+
 func (s *LivestreamServer) CreateDvrSession(ctx context.Context, req *pb.CreateDvrSessionRequest) (*longrunning.Operation, error) {
 	dvrSessionID := req.GetDvrSessionId()
 
@@ -98,20 +124,27 @@ func (s *LivestreamServer) CreateDvrSession(ctx context.Context, req *pb.CreateD
 	obj.Name = fqn
 	obj.CreateTime = timestamppb.New(now)
 	obj.UpdateTime = timestamppb.New(now)
+	obj.State = pb.DvrSession_FINISHED
+
+	s.populateDvrSessionDefaults(ctx, obj, name)
 
 	if err := s.storage.Create(ctx, fqn, obj); err != nil {
 		return nil, err
 	}
 
-	metadata := &pb.OperationMetadata{
-		CreateTime: timestamppb.New(now),
-		EndTime:    timestamppb.New(now),
-		Target:     fqn,
-		Verb:       "create",
-	}
+	lroResult := proto.Clone(obj).(*pb.DvrSession)
+	lroResult.State = pb.DvrSession_PENDING
 
-	return s.operations.StartLRO(ctx, fqn, metadata, func() (proto.Message, error) {
-		return obj, nil
+	opMetadata := &pb.OperationMetadata{
+		ApiVersion: "v1",
+		CreateTime: timestamppb.New(now),
+		Verb:       "create",
+		Target:     fqn,
+	}
+	opPrefix := fmt.Sprintf("projects/%s/locations/%s", name.Project.ID, name.Location)
+	return s.operations.StartLRO(ctx, opPrefix, opMetadata, func() (proto.Message, error) {
+		opMetadata.EndTime = timestamppb.Now()
+		return lroResult, nil
 	})
 }
 
@@ -147,20 +180,27 @@ func (s *LivestreamServer) UpdateDvrSession(ctx context.Context, req *pb.UpdateD
 	}
 	obj.Name = fqn
 	obj.UpdateTime = timestamppb.New(now)
+	obj.State = pb.DvrSession_FINISHED
+
+	s.populateDvrSessionDefaults(ctx, obj, name)
 
 	if err := s.storage.Update(ctx, fqn, obj); err != nil {
 		return nil, err
 	}
 
-	metadata := &pb.OperationMetadata{
-		CreateTime: timestamppb.New(now),
-		EndTime:    timestamppb.New(now),
-		Target:     fqn,
-		Verb:       "update",
-	}
+	lroResult := proto.Clone(obj).(*pb.DvrSession)
+	lroResult.State = pb.DvrSession_UPDATING
 
-	return s.operations.StartLRO(ctx, fqn, metadata, func() (proto.Message, error) {
-		return obj, nil
+	opMetadata := &pb.OperationMetadata{
+		ApiVersion: "v1",
+		CreateTime: timestamppb.New(now),
+		Verb:       "update",
+		Target:     fqn,
+	}
+	opPrefix := fmt.Sprintf("projects/%s/locations/%s", name.Project.ID, name.Location)
+	return s.operations.StartLRO(ctx, opPrefix, opMetadata, func() (proto.Message, error) {
+		opMetadata.EndTime = timestamppb.Now()
+		return lroResult, nil
 	})
 }
 
@@ -175,17 +215,21 @@ func (s *LivestreamServer) DeleteDvrSession(ctx context.Context, req *pb.DeleteD
 
 	deletedObj := &pb.DvrSession{}
 	if err := s.storage.Delete(ctx, fqn, deletedObj); err != nil {
+		if status.Code(err) == codes.NotFound {
+			return nil, status.Errorf(codes.NotFound, "Resource %q was not found", fqn)
+		}
 		return nil, err
 	}
 
-	metadata := &pb.OperationMetadata{
+	opMetadata := &pb.OperationMetadata{
+		ApiVersion: "v1",
 		CreateTime: timestamppb.New(now),
-		EndTime:    timestamppb.New(now),
-		Target:     fqn,
 		Verb:       "delete",
+		Target:     fqn,
 	}
-
-	return s.operations.StartLRO(ctx, fqn, metadata, func() (proto.Message, error) {
+	opPrefix := fmt.Sprintf("projects/%s/locations/%s", name.Project.ID, name.Location)
+	return s.operations.StartLRO(ctx, opPrefix, opMetadata, func() (proto.Message, error) {
+		opMetadata.EndTime = timestamppb.Now()
 		return &emptypb.Empty{}, nil
 	})
 }

@@ -21,6 +21,7 @@ package v1beta1
 import (
 	refs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/compute/refs"
 	computev1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/compute/v1beta1"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/iam/iamrefs"
 	kmsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/kms/v1beta1"
 	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
@@ -151,7 +152,7 @@ func (in *DataflowFlexTemplateJobSpec) DeepCopyInto(out *DataflowFlexTemplateJob
 	}
 	if in.ServiceAccountEmailRef != nil {
 		in, out := &in.ServiceAccountEmailRef, &out.ServiceAccountEmailRef
-		*out = new(refsv1beta1.IAMServiceAccountRef)
+		*out = new(iamrefs.IAMServiceAccountRef)
 		**out = **in
 	}
 	if in.TempLocation != nil {
@@ -186,6 +187,11 @@ func (in *DataflowFlexTemplateJobSpec) DeepCopyInto(out *DataflowFlexTemplateJob
 	}
 	if in.IPConfiguration != nil {
 		in, out := &in.IPConfiguration, &out.IPConfiguration
+		*out = new(string)
+		**out = **in
+	}
+	if in.WorkerZone != nil {
+		in, out := &in.WorkerZone, &out.WorkerZone
 		*out = new(string)
 		**out = **in
 	}

@@ -1,0 +1,74 @@
+[
+  {
+    "controller": "tf",
+    "isNewObject": true,
+    "resource": "DialogflowAgent/dialogflowagent-${uniqueId}",
+    "fields": [
+      {
+        "id": "api_version",
+        "old": "",
+        "new": "API_VERSION_V2_BETA_1"
+      },
+      {
+        "id": "avatar_uri_backend",
+        "old": "",
+        "new": ""
+      },
+      {
+        "id": "classification_threshold",
+        "old": "",
+        "new": "0.5"
+      },
+      {
+        "id": "default_language_code",
+        "old": "",
+        "new": "en"
+      },
+      {
+        "id": "description",
+        "old": "",
+        "new": "Initial description"
+      },
+      {
+        "id": "display_name",
+        "old": "",
+        "new": "max-${uniqueId}"
+      },
+      {
+        "id": "enable_logging",
+        "old": "",
+        "new": "true"
+      },
+      {
+        "id": "match_mode",
+        "old": "",
+        "new": "MATCH_MODE_HYBRID"
+      },
+      {
+        "id": "project",
+        "old": "",
+        "new": "${projectId}"
+      },
+      {
+        "id": "supported_language_codes.#",
+        "old": "0",
+        "new": "2"
+      },
+      {
+        "id": "supported_language_codes.0",
+        "old": "",
+        "new": "fr"
+      },
+      {
+        "id": "supported_language_codes.1",
+        "old": "",
+        "new": "es"
+      },
+      {
+        "id": "time_zone",
+        "old": "",
+        "new": "America/New_York"
+      }
+    ]
+  }
+]

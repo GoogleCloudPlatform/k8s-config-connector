@@ -1,3 +1,4 @@
+# Phase: CREATE
 GRPC /google.bigtable.admin.v2.BigtableInstanceAdmin/ListInstances
 
 {
@@ -18,23 +19,27 @@ GRPC /google.bigtable.admin.v2.BigtableInstanceAdmin/CreateInstance
       "defaultStorageType": "SSD",
       "encryptionConfig": {},
       "location": "projects/${projectId}/locations/us-central1-a",
+      "nodeScalingFactor": "NODE_SCALING_FACTOR_1X",
       "serveNodes": 1
     },
     "cluster-2-${uniqueId}": {
       "defaultStorageType": "SSD",
       "encryptionConfig": {},
       "location": "projects/${projectId}/locations/us-west1-b",
-      "serveNodes": 1
+      "nodeScalingFactor": "NODE_SCALING_FACTOR_2X",
+      "serveNodes": 2
     },
     "cluster-3-${uniqueId}": {
       "defaultStorageType": "SSD",
       "encryptionConfig": {},
       "location": "projects/${projectId}/locations/us-east1-d",
+      "nodeScalingFactor": "NODE_SCALING_FACTOR_1X",
       "serveNodes": 3
     }
   },
   "instance": {
     "displayName": "BigtableSample",
+    "edition": "ENTERPRISE",
     "labels": {
       "cnrm-test": "true",
       "managed-by-cnrm": "true"
@@ -55,25 +60,30 @@ OK
         "cluster-1-${uniqueId}": {
           "defaultStorageType": "SSD",
           "location": "projects/${projectId}/locations/us-central1-a",
+          "nodeScalingFactor": "NODE_SCALING_FACTOR_1X",
           "serveNodes": 1
         },
         "cluster-2-${uniqueId}": {
           "defaultStorageType": "SSD",
           "location": "projects/${projectId}/locations/us-west1-b",
-          "serveNodes": 1
+          "nodeScalingFactor": "NODE_SCALING_FACTOR_2X",
+          "serveNodes": 2
         },
         "cluster-3-${uniqueId}": {
           "defaultStorageType": "SSD",
           "location": "projects/${projectId}/locations/us-east1-d",
+          "nodeScalingFactor": "NODE_SCALING_FACTOR_1X",
           "serveNodes": 3
         }
       },
       "instance": {
         "displayName": "BigtableSample",
+        "edition": "ENTERPRISE",
         "labels": {
           "cnrm-test": "true",
           "managed-by-cnrm": "true"
         },
+        "name": "projects/${projectId}/instances/btinstance-${uniqueId}",
         "type": "PRODUCTION"
       },
       "instanceId": "btinstance-${uniqueId}",
@@ -81,7 +91,7 @@ OK
     },
     "requestTime": "2024-04-01T12:34:56.123456Z"
   },
-  "name": "operations/projects/${projectId}/instances/btinstance-${uniqueId}/locations/us-central1-a/operations/${operationID}"
+  "name": "operations/projects/${projectId}/instances/btinstance-${uniqueId}/locations/us-west1-b/operations/${operationID}"
 }
 
 ---
@@ -89,7 +99,7 @@ OK
 GRPC /google.longrunning.Operations/GetOperation
 
 {
-  "name": "operations/projects/${projectId}/instances/btinstance-${uniqueId}/locations/us-central1-a/operations/${operationID}"
+  "name": "operations/projects/${projectId}/instances/btinstance-${uniqueId}/locations/us-west1-b/operations/${operationID}"
 }
 
 OK
@@ -104,25 +114,30 @@ OK
         "cluster-1-${uniqueId}": {
           "defaultStorageType": "SSD",
           "location": "projects/${projectId}/locations/us-central1-a",
+          "nodeScalingFactor": "NODE_SCALING_FACTOR_1X",
           "serveNodes": 1
         },
         "cluster-2-${uniqueId}": {
           "defaultStorageType": "SSD",
           "location": "projects/${projectId}/locations/us-west1-b",
-          "serveNodes": 1
+          "nodeScalingFactor": "NODE_SCALING_FACTOR_2X",
+          "serveNodes": 2
         },
         "cluster-3-${uniqueId}": {
           "defaultStorageType": "SSD",
           "location": "projects/${projectId}/locations/us-east1-d",
+          "nodeScalingFactor": "NODE_SCALING_FACTOR_1X",
           "serveNodes": 3
         }
       },
       "instance": {
         "displayName": "BigtableSample",
+        "edition": "ENTERPRISE",
         "labels": {
           "cnrm-test": "true",
           "managed-by-cnrm": "true"
         },
+        "name": "projects/${projectId}/instances/btinstance-${uniqueId}",
         "type": "PRODUCTION"
       },
       "instanceId": "btinstance-${uniqueId}",
@@ -130,10 +145,11 @@ OK
     },
     "requestTime": "2024-04-01T12:34:56.123456Z"
   },
-  "name": "operations/projects/${projectId}/instances/btinstance-${uniqueId}/locations/us-central1-a/operations/${operationID}",
+  "name": "operations/projects/${projectId}/instances/btinstance-${uniqueId}/locations/us-west1-b/operations/${operationID}",
   "response": {
     "@type": "type.googleapis.com/google.bigtable.admin.v2.Instance",
     "displayName": "BigtableSample",
+    "edition": "ENTERPRISE",
     "labels": {
       "cnrm-test": "true",
       "managed-by-cnrm": "true"
@@ -159,6 +175,7 @@ OK
     {
       "createTime": "2024-04-01T12:34:56.123456Z",
       "displayName": "BigtableSample",
+      "edition": "ENTERPRISE",
       "labels": {
         "cnrm-test": "true",
         "managed-by-cnrm": "true"
@@ -186,13 +203,7 @@ OK
       "defaultStorageType": "SSD",
       "location": "projects/${projectId}/locations/us-central1-a",
       "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-1-${uniqueId}",
-      "serveNodes": 1,
-      "state": "READY"
-    },
-    {
-      "defaultStorageType": "SSD",
-      "location": "projects/${projectId}/locations/us-west1-b",
-      "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-2-${uniqueId}",
+      "nodeScalingFactor": "NODE_SCALING_FACTOR_1X",
       "serveNodes": 1,
       "state": "READY"
     },
@@ -200,7 +211,16 @@ OK
       "defaultStorageType": "SSD",
       "location": "projects/${projectId}/locations/us-east1-d",
       "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-3-${uniqueId}",
+      "nodeScalingFactor": "NODE_SCALING_FACTOR_1X",
       "serveNodes": 3,
+      "state": "READY"
+    },
+    {
+      "defaultStorageType": "SSD",
+      "location": "projects/${projectId}/locations/us-west1-b",
+      "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-2-${uniqueId}",
+      "nodeScalingFactor": "NODE_SCALING_FACTOR_2X",
+      "serveNodes": 2,
       "state": "READY"
     }
   ]
@@ -221,6 +241,7 @@ OK
     {
       "createTime": "2024-04-01T12:34:56.123456Z",
       "displayName": "BigtableSample",
+      "edition": "ENTERPRISE",
       "labels": {
         "cnrm-test": "true",
         "managed-by-cnrm": "true"
@@ -248,13 +269,7 @@ OK
       "defaultStorageType": "SSD",
       "location": "projects/${projectId}/locations/us-central1-a",
       "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-1-${uniqueId}",
-      "serveNodes": 1,
-      "state": "READY"
-    },
-    {
-      "defaultStorageType": "SSD",
-      "location": "projects/${projectId}/locations/us-west1-b",
-      "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-2-${uniqueId}",
+      "nodeScalingFactor": "NODE_SCALING_FACTOR_1X",
       "serveNodes": 1,
       "state": "READY"
     },
@@ -262,7 +277,16 @@ OK
       "defaultStorageType": "SSD",
       "location": "projects/${projectId}/locations/us-east1-d",
       "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-3-${uniqueId}",
+      "nodeScalingFactor": "NODE_SCALING_FACTOR_1X",
       "serveNodes": 3,
+      "state": "READY"
+    },
+    {
+      "defaultStorageType": "SSD",
+      "location": "projects/${projectId}/locations/us-west1-b",
+      "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-2-${uniqueId}",
+      "nodeScalingFactor": "NODE_SCALING_FACTOR_2X",
+      "serveNodes": 2,
       "state": "READY"
     }
   ]
@@ -270,6 +294,7 @@ OK
 
 ---
 
+# Phase: UPDATE
 GRPC /google.bigtable.admin.v2.BigtableInstanceAdmin/ListInstances
 
 {
@@ -283,6 +308,7 @@ OK
     {
       "createTime": "2024-04-01T12:34:56.123456Z",
       "displayName": "BigtableSample",
+      "edition": "ENTERPRISE",
       "labels": {
         "cnrm-test": "true",
         "managed-by-cnrm": "true"
@@ -310,13 +336,7 @@ OK
       "defaultStorageType": "SSD",
       "location": "projects/${projectId}/locations/us-central1-a",
       "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-1-${uniqueId}",
-      "serveNodes": 1,
-      "state": "READY"
-    },
-    {
-      "defaultStorageType": "SSD",
-      "location": "projects/${projectId}/locations/us-west1-b",
-      "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-2-${uniqueId}",
+      "nodeScalingFactor": "NODE_SCALING_FACTOR_1X",
       "serveNodes": 1,
       "state": "READY"
     },
@@ -324,7 +344,16 @@ OK
       "defaultStorageType": "SSD",
       "location": "projects/${projectId}/locations/us-east1-d",
       "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-3-${uniqueId}",
+      "nodeScalingFactor": "NODE_SCALING_FACTOR_1X",
       "serveNodes": 3,
+      "state": "READY"
+    },
+    {
+      "defaultStorageType": "SSD",
+      "location": "projects/${projectId}/locations/us-west1-b",
+      "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-2-${uniqueId}",
+      "nodeScalingFactor": "NODE_SCALING_FACTOR_2X",
+      "serveNodes": 2,
       "state": "READY"
     }
   ]
@@ -346,13 +375,7 @@ OK
       "defaultStorageType": "SSD",
       "location": "projects/${projectId}/locations/us-central1-a",
       "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-1-${uniqueId}",
-      "serveNodes": 1,
-      "state": "READY"
-    },
-    {
-      "defaultStorageType": "SSD",
-      "location": "projects/${projectId}/locations/us-west1-b",
-      "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-2-${uniqueId}",
+      "nodeScalingFactor": "NODE_SCALING_FACTOR_1X",
       "serveNodes": 1,
       "state": "READY"
     },
@@ -360,7 +383,16 @@ OK
       "defaultStorageType": "SSD",
       "location": "projects/${projectId}/locations/us-east1-d",
       "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-3-${uniqueId}",
+      "nodeScalingFactor": "NODE_SCALING_FACTOR_1X",
       "serveNodes": 3,
+      "state": "READY"
+    },
+    {
+      "defaultStorageType": "SSD",
+      "location": "projects/${projectId}/locations/us-west1-b",
+      "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-2-${uniqueId}",
+      "nodeScalingFactor": "NODE_SCALING_FACTOR_2X",
+      "serveNodes": 2,
       "state": "READY"
     }
   ]
@@ -373,36 +405,11 @@ GRPC /google.bigtable.admin.v2.BigtableInstanceAdmin/PartialUpdateInstance
 {
   "instance": {
     "displayName": "BigtableSample",
+    "edition": "ENTERPRISE_PLUS",
     "name": "projects/${projectId}/instances/btinstance-${uniqueId}",
     "type": "PRODUCTION"
   },
-  "updateMask": "displayName,type"
-}
-
-OK
-
-{
-  "metadata": {
-    "@type": "type.googleapis.com/google.bigtable.admin.v2.UpdateInstanceMetadata",
-    "originalRequest": {
-      "instance": {
-        "displayName": "BigtableSample",
-        "name": "projects/${projectId}/instances/btinstance-${uniqueId}",
-        "type": "PRODUCTION"
-      },
-      "updateMask": "displayName,type"
-    },
-    "requestTime": "2024-04-01T12:34:56.123456Z"
-  },
-  "name": "operations/projects/${projectId}/instances/btinstance-${uniqueId}/locations/us-central1-a/operations/${operationID}"
-}
-
----
-
-GRPC /google.longrunning.Operations/GetOperation
-
-{
-  "name": "operations/projects/${projectId}/instances/btinstance-${uniqueId}/locations/us-central1-a/operations/${operationID}"
+  "updateMask": "displayName,type,edition"
 }
 
 OK
@@ -418,21 +425,21 @@ OK
         "name": "projects/${projectId}/instances/btinstance-${uniqueId}",
         "type": "PRODUCTION"
       },
-      "updateMask": "displayName,type"
+      "updateMask": "displayName,type,edition"
     },
     "requestTime": "2024-04-01T12:34:56.123456Z"
   },
-  "name": "operations/projects/${projectId}/instances/btinstance-${uniqueId}/locations/us-central1-a/operations/${operationID}",
+  "name": "operations/projects/${projectId}/instances/btinstance-${uniqueId}/locations/us-west1-b/operations/${operationID}",
   "response": {
     "@type": "type.googleapis.com/google.bigtable.admin.v2.Instance",
     "createTime": "2024-04-01T12:34:56.123456Z",
     "displayName": "BigtableSample",
+    "edition": "ENTERPRISE_PLUS",
     "labels": {
       "cnrm-test": "true",
       "managed-by-cnrm": "true"
     },
     "name": "projects/${projectId}/instances/btinstance-${uniqueId}",
-    "state": "READY",
     "type": "PRODUCTION"
   }
 }
@@ -444,6 +451,71 @@ GRPC /google.bigtable.admin.v2.BigtableInstanceAdmin/PartialUpdateCluster
 {
   "cluster": {
     "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-1-${uniqueId}",
+    "serveNodes": 1
+  },
+  "updateMask": "serveNodes,clusterConfig.clusterAutoscalingConfig"
+}
+
+OK
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.bigtable.admin.v2.PartialUpdateClusterMetadata",
+    "originalRequest": {
+      "cluster": {
+        "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-1-${uniqueId}",
+        "serveNodes": 1
+      },
+      "updateMask": "serveNodes,clusterConfig.clusterAutoscalingConfig"
+    },
+    "requestTime": "2024-04-01T12:34:56.123456Z"
+  },
+  "name": "operations/projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-1-${uniqueId}/locations/us-central1-a/operations/${operationID}"
+}
+
+---
+
+GRPC /google.longrunning.Operations/GetOperation
+
+{
+  "name": "operations/projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-1-${uniqueId}/locations/us-central1-a/operations/${operationID}"
+}
+
+OK
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.bigtable.admin.v2.PartialUpdateClusterMetadata",
+    "finishTime": "2024-04-01T12:34:56.123456Z",
+    "originalRequest": {
+      "cluster": {
+        "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-1-${uniqueId}",
+        "serveNodes": 1
+      },
+      "updateMask": "serveNodes,clusterConfig.clusterAutoscalingConfig"
+    },
+    "requestTime": "2024-04-01T12:34:56.123456Z"
+  },
+  "name": "operations/projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-1-${uniqueId}/locations/us-central1-a/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.bigtable.admin.v2.Cluster",
+    "defaultStorageType": "SSD",
+    "location": "projects/${projectId}/locations/us-central1-a",
+    "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-1-${uniqueId}",
+    "nodeScalingFactor": "NODE_SCALING_FACTOR_1X",
+    "serveNodes": 1,
+    "state": "READY"
+  }
+}
+
+---
+
+GRPC /google.bigtable.admin.v2.BigtableInstanceAdmin/PartialUpdateCluster
+
+{
+  "cluster": {
+    "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-3-${uniqueId}",
     "serveNodes": 3
   },
   "updateMask": "serveNodes,clusterConfig.clusterAutoscalingConfig"
@@ -456,14 +528,14 @@ OK
     "@type": "type.googleapis.com/google.bigtable.admin.v2.PartialUpdateClusterMetadata",
     "originalRequest": {
       "cluster": {
-        "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-1-${uniqueId}",
+        "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-3-${uniqueId}",
         "serveNodes": 3
       },
       "updateMask": "serveNodes,clusterConfig.clusterAutoscalingConfig"
     },
     "requestTime": "2024-04-01T12:34:56.123456Z"
   },
-  "name": "operations/projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-1-${uniqueId}/locations/us-central1-a/operations/${operationID}"
+  "name": "operations/projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-3-${uniqueId}/locations/us-east1-d/operations/${operationID}"
 }
 
 ---
@@ -471,7 +543,7 @@ OK
 GRPC /google.longrunning.Operations/GetOperation
 
 {
-  "name": "operations/projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-1-${uniqueId}/locations/us-central1-a/operations/${operationID}"
+  "name": "operations/projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-3-${uniqueId}/locations/us-east1-d/operations/${operationID}"
 }
 
 OK
@@ -483,19 +555,20 @@ OK
     "finishTime": "2024-04-01T12:34:56.123456Z",
     "originalRequest": {
       "cluster": {
-        "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-1-${uniqueId}",
+        "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-3-${uniqueId}",
         "serveNodes": 3
       },
       "updateMask": "serveNodes,clusterConfig.clusterAutoscalingConfig"
     },
     "requestTime": "2024-04-01T12:34:56.123456Z"
   },
-  "name": "operations/projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-1-${uniqueId}/locations/us-central1-a/operations/${operationID}",
+  "name": "operations/projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-3-${uniqueId}/locations/us-east1-d/operations/${operationID}",
   "response": {
     "@type": "type.googleapis.com/google.bigtable.admin.v2.Cluster",
     "defaultStorageType": "SSD",
-    "location": "projects/${projectId}/locations/us-central1-a",
-    "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-1-${uniqueId}",
+    "location": "projects/${projectId}/locations/us-east1-d",
+    "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-3-${uniqueId}",
+    "nodeScalingFactor": "NODE_SCALING_FACTOR_1X",
     "serveNodes": 3,
     "state": "READY"
   }
@@ -508,7 +581,7 @@ GRPC /google.bigtable.admin.v2.BigtableInstanceAdmin/PartialUpdateCluster
 {
   "cluster": {
     "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-2-${uniqueId}",
-    "serveNodes": 1
+    "serveNodes": 2
   },
   "updateMask": "serveNodes,clusterConfig.clusterAutoscalingConfig"
 }
@@ -521,7 +594,7 @@ OK
     "originalRequest": {
       "cluster": {
         "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-2-${uniqueId}",
-        "serveNodes": 1
+        "serveNodes": 2
       },
       "updateMask": "serveNodes,clusterConfig.clusterAutoscalingConfig"
     },
@@ -548,7 +621,7 @@ OK
     "originalRequest": {
       "cluster": {
         "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-2-${uniqueId}",
-        "serveNodes": 1
+        "serveNodes": 2
       },
       "updateMask": "serveNodes,clusterConfig.clusterAutoscalingConfig"
     },
@@ -560,71 +633,8 @@ OK
     "defaultStorageType": "SSD",
     "location": "projects/${projectId}/locations/us-west1-b",
     "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-2-${uniqueId}",
-    "serveNodes": 1,
-    "state": "READY"
-  }
-}
-
----
-
-GRPC /google.bigtable.admin.v2.BigtableInstanceAdmin/PartialUpdateCluster
-
-{
-  "cluster": {
-    "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-3-${uniqueId}",
-    "serveNodes": 1
-  },
-  "updateMask": "serveNodes,clusterConfig.clusterAutoscalingConfig"
-}
-
-OK
-
-{
-  "metadata": {
-    "@type": "type.googleapis.com/google.bigtable.admin.v2.PartialUpdateClusterMetadata",
-    "originalRequest": {
-      "cluster": {
-        "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-3-${uniqueId}",
-        "serveNodes": 1
-      },
-      "updateMask": "serveNodes,clusterConfig.clusterAutoscalingConfig"
-    },
-    "requestTime": "2024-04-01T12:34:56.123456Z"
-  },
-  "name": "operations/projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-3-${uniqueId}/locations/us-east1-d/operations/${operationID}"
-}
-
----
-
-GRPC /google.longrunning.Operations/GetOperation
-
-{
-  "name": "operations/projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-3-${uniqueId}/locations/us-east1-d/operations/${operationID}"
-}
-
-OK
-
-{
-  "done": true,
-  "metadata": {
-    "@type": "type.googleapis.com/google.bigtable.admin.v2.PartialUpdateClusterMetadata",
-    "finishTime": "2024-04-01T12:34:56.123456Z",
-    "originalRequest": {
-      "cluster": {
-        "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-3-${uniqueId}",
-        "serveNodes": 1
-      },
-      "updateMask": "serveNodes,clusterConfig.clusterAutoscalingConfig"
-    },
-    "requestTime": "2024-04-01T12:34:56.123456Z"
-  },
-  "name": "operations/projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-3-${uniqueId}/locations/us-east1-d/operations/${operationID}",
-  "response": {
-    "@type": "type.googleapis.com/google.bigtable.admin.v2.Cluster",
-    "defaultStorageType": "SSD",
-    "location": "projects/${projectId}/locations/us-east1-d",
-    "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-3-${uniqueId}",
-    "serveNodes": 1,
+    "nodeScalingFactor": "NODE_SCALING_FACTOR_2X",
+    "serveNodes": 2,
     "state": "READY"
   }
 }
@@ -644,6 +654,7 @@ OK
     {
       "createTime": "2024-04-01T12:34:56.123456Z",
       "displayName": "BigtableSample",
+      "edition": "ENTERPRISE_PLUS",
       "labels": {
         "cnrm-test": "true",
         "managed-by-cnrm": "true"
@@ -671,13 +682,7 @@ OK
       "defaultStorageType": "SSD",
       "location": "projects/${projectId}/locations/us-central1-a",
       "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-1-${uniqueId}",
-      "serveNodes": 3,
-      "state": "READY"
-    },
-    {
-      "defaultStorageType": "SSD",
-      "location": "projects/${projectId}/locations/us-west1-b",
-      "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-2-${uniqueId}",
+      "nodeScalingFactor": "NODE_SCALING_FACTOR_1X",
       "serveNodes": 1,
       "state": "READY"
     },
@@ -685,7 +690,16 @@ OK
       "defaultStorageType": "SSD",
       "location": "projects/${projectId}/locations/us-east1-d",
       "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-3-${uniqueId}",
-      "serveNodes": 1,
+      "nodeScalingFactor": "NODE_SCALING_FACTOR_1X",
+      "serveNodes": 3,
+      "state": "READY"
+    },
+    {
+      "defaultStorageType": "SSD",
+      "location": "projects/${projectId}/locations/us-west1-b",
+      "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-2-${uniqueId}",
+      "nodeScalingFactor": "NODE_SCALING_FACTOR_2X",
+      "serveNodes": 2,
       "state": "READY"
     }
   ]
@@ -693,6 +707,7 @@ OK
 
 ---
 
+# Phase: DELETE
 GRPC /google.bigtable.admin.v2.BigtableInstanceAdmin/ListInstances
 
 {
@@ -706,6 +721,7 @@ OK
     {
       "createTime": "2024-04-01T12:34:56.123456Z",
       "displayName": "BigtableSample",
+      "edition": "ENTERPRISE_PLUS",
       "labels": {
         "cnrm-test": "true",
         "managed-by-cnrm": "true"
@@ -733,13 +749,7 @@ OK
       "defaultStorageType": "SSD",
       "location": "projects/${projectId}/locations/us-central1-a",
       "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-1-${uniqueId}",
-      "serveNodes": 3,
-      "state": "READY"
-    },
-    {
-      "defaultStorageType": "SSD",
-      "location": "projects/${projectId}/locations/us-west1-b",
-      "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-2-${uniqueId}",
+      "nodeScalingFactor": "NODE_SCALING_FACTOR_1X",
       "serveNodes": 1,
       "state": "READY"
     },
@@ -747,7 +757,16 @@ OK
       "defaultStorageType": "SSD",
       "location": "projects/${projectId}/locations/us-east1-d",
       "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-3-${uniqueId}",
-      "serveNodes": 1,
+      "nodeScalingFactor": "NODE_SCALING_FACTOR_1X",
+      "serveNodes": 3,
+      "state": "READY"
+    },
+    {
+      "defaultStorageType": "SSD",
+      "location": "projects/${projectId}/locations/us-west1-b",
+      "name": "projects/${projectId}/instances/btinstance-${uniqueId}/clusters/cluster-2-${uniqueId}",
+      "nodeScalingFactor": "NODE_SCALING_FACTOR_2X",
+      "serveNodes": 2,
       "state": "READY"
     }
   ]

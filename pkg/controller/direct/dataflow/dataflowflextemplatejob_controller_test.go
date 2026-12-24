@@ -19,6 +19,7 @@ import (
 	"testing"
 
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/dataflow/v1beta1"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/iam/iamrefs"
 	kmsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/kms/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/common"
@@ -43,10 +44,19 @@ func TestDataflowFlexTemplateJob_NormalizeReferences(t *testing.T) {
 		t.Fatalf("failed to set status.selfLink: %v", err)
 	}
 
-	scheme := runtime.NewScheme()
-	reader := fake.NewClientBuilder().WithScheme(scheme).WithObjects(readyKey).Build()
+	readySA := &unstructured.Unstructured{}
+	readySA.SetGroupVersionKind(iamrefs.IAMServiceAccountGVK)
+	readySA.SetName("test-sa")
+	readySA.SetNamespace("test-ns")
+	saEmail := "test-sa@test-project.iam.gserviceaccount.com"
+	if err := unstructured.SetNestedField(readySA.Object, saEmail, "status", "email"); err != nil {
+		t.Fatalf("failed to set status.email: %v", err)
+	}
 
-	t.Run("resolves KMSKeyNameRef by name", func(t *testing.T) {
+	scheme := runtime.NewScheme()
+	reader := fake.NewClientBuilder().WithScheme(scheme).WithObjects(readyKey, readySA).Build()
+
+	t.Run("resolves KMSKeyNameRef and ServiceAccountEmailRef by name", func(t *testing.T) {
 		obj := &krm.DataflowFlexTemplateJob{
 			ObjectMeta: metav1.ObjectMeta{
 				Name:      "test-flextemplatejob",
@@ -56,6 +66,9 @@ func TestDataflowFlexTemplateJob_NormalizeReferences(t *testing.T) {
 				KMSKeyNameRef: &kmsv1beta1.KMSCryptoKeyRef{
 					Name: "test-key",
 				},
+				ServiceAccountEmailRef: &iamrefs.IAMServiceAccountRef{
+					Name: "test-sa",
+				},
 			},
 		}
 
@@ -64,7 +77,10 @@ func TestDataflowFlexTemplateJob_NormalizeReferences(t *testing.T) {
 		}
 
 		if obj.Spec.KMSKeyNameRef.External != selfLink {
-			t.Errorf("NormalizeReferences() External = %q, want %q", obj.Spec.KMSKeyNameRef.External, selfLink)
+			t.Errorf("NormalizeReferences() KMSKeyNameRef.External = %q, want %q", obj.Spec.KMSKeyNameRef.External, selfLink)
+		}
+		if obj.Spec.ServiceAccountEmailRef.External != saEmail {
+			t.Errorf("NormalizeReferences() ServiceAccountEmailRef.External = %q, want %q", obj.Spec.ServiceAccountEmailRef.External, saEmail)
 		}
 
 		mapCtx := &direct.MapContext{}
@@ -75,6 +91,9 @@ func TestDataflowFlexTemplateJob_NormalizeReferences(t *testing.T) {
 		if protoObj.KmsKeyName != selfLink {
 			t.Errorf("protoObj KmsKeyName = %q, want %q", protoObj.KmsKeyName, selfLink)
 		}
+		if protoObj.ServiceAccountEmail != saEmail {
+			t.Errorf("protoObj ServiceAccountEmail = %q, want %q", protoObj.ServiceAccountEmail, saEmail)
+		}
 
 		fromProto := DataflowFlexTemplateJobSpec_FromProto(mapCtx, protoObj)
 		if mapCtx.Err() != nil {
@@ -83,10 +102,14 @@ func TestDataflowFlexTemplateJob_NormalizeReferences(t *testing.T) {
 		if fromProto.KMSKeyNameRef == nil || fromProto.KMSKeyNameRef.External != selfLink {
 			t.Errorf("fromProto KMSKeyNameRef.External = %v, want %q", fromProto.KMSKeyNameRef, selfLink)
 		}
+		if fromProto.ServiceAccountEmailRef == nil || fromProto.ServiceAccountEmailRef.External != saEmail {
+			t.Errorf("fromProto ServiceAccountEmailRef.External = %v, want %q", fromProto.ServiceAccountEmailRef, saEmail)
+		}
 	})
 
-	t.Run("handles external KMSKeyNameRef directly", func(t *testing.T) {
+	t.Run("handles external KMSKeyNameRef and ServiceAccountEmailRef directly", func(t *testing.T) {
 		externalKey := "projects/test-project/locations/us-central1/keyRings/test-keyring/cryptoKeys/external-key"
+		externalSA := "external-sa@test-project.iam.gserviceaccount.com"
 		obj := &krm.DataflowFlexTemplateJob{
 			ObjectMeta: metav1.ObjectMeta{
 				Name:      "test-flextemplatejob",
@@ -96,6 +119,9 @@ func TestDataflowFlexTemplateJob_NormalizeReferences(t *testing.T) {
 				KMSKeyNameRef: &kmsv1beta1.KMSCryptoKeyRef{
 					External: externalKey,
 				},
+				ServiceAccountEmailRef: &iamrefs.IAMServiceAccountRef{
+					External: externalSA,
+				},
 			},
 		}
 
@@ -104,7 +130,10 @@ func TestDataflowFlexTemplateJob_NormalizeReferences(t *testing.T) {
 		}
 
 		if obj.Spec.KMSKeyNameRef.External != externalKey {
-			t.Errorf("NormalizeReferences() External = %q, want %q", obj.Spec.KMSKeyNameRef.External, externalKey)
+			t.Errorf("NormalizeReferences() KMSKeyNameRef.External = %q, want %q", obj.Spec.KMSKeyNameRef.External, externalKey)
+		}
+		if obj.Spec.ServiceAccountEmailRef.External != externalSA {
+			t.Errorf("NormalizeReferences() ServiceAccountEmailRef.External = %q, want %q", obj.Spec.ServiceAccountEmailRef.External, externalSA)
 		}
 
 		mapCtx := &direct.MapContext{}
@@ -114,6 +143,9 @@ func TestDataflowFlexTemplateJob_NormalizeReferences(t *testing.T) {
 		}
 		if protoObj.KmsKeyName != externalKey {
 			t.Errorf("protoObj KmsKeyName = %q, want %q", protoObj.KmsKeyName, externalKey)
+		}
+		if protoObj.ServiceAccountEmail != externalSA {
+			t.Errorf("protoObj ServiceAccountEmail = %q, want %q", protoObj.ServiceAccountEmail, externalSA)
 		}
 	})
 

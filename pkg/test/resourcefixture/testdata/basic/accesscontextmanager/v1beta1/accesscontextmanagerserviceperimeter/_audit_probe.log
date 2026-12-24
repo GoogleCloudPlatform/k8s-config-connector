@@ -1,0 +1,191 @@
+GET https://cloudresourcemanager.googleapis.com/v1/projects/cnrm-barni-2?alt=json&prettyPrint=false
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "lifecycleState": "ACTIVE",
+  "name": "Dependent Project",
+  "parent": {
+    "id": "${organizationID}",
+    "type": "organization"
+  },
+  "projectId": "cnrm-barni-2",
+  "projectNumber": "${projectNumber}"
+}
+
+---
+
+GET https://cloudbilling.googleapis.com/v1/projects/cnrm-barni-2/billingInfo?alt=json&prettyPrint=false
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "billingAccountName": "billingAccounts/123456-777777-000001",
+  "billingEnabled": true,
+  "name": "projects/cnrm-barni-2/billingInfo",
+  "projectId": "cnrm-barni-2"
+}
+
+---
+
+GET https://accesscontextmanager.googleapis.com/v1/accessPolicies/578359180191/accessLevels/acl${uniqueId}?alt=json
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "basic": {
+    "conditions": [
+      {
+        "devicePolicy": {
+          "requireCorpOwned": true
+        }
+      }
+    ]
+  },
+  "name": "accessPolicies/578359180191/accessLevels/acl${uniqueId}",
+  "title": "Config Connector Access Level ${uniqueId}"
+}
+
+---
+
+GET https://iam.googleapis.com/v1/projects/${projectId}/serviceAccounts/gsa-${uniqueId}@${projectId}.iam.gserviceaccount.com?alt=json&prettyPrint=false
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "email": "gsa-${uniqueId}@${projectId}.iam.gserviceaccount.com",
+  "etag": "abcdef0123A=",
+  "name": "projects/${projectId}/serviceAccounts/gsa-${uniqueId}@${projectId}.iam.gserviceaccount.com",
+  "oauth2ClientId": "888888888888888888888",
+  "projectId": "${projectId}",
+  "uniqueId": "111111111111111111111"
+}
+
+---
+
+GET https://accesscontextmanager.googleapis.com/v1/accessPolicies/578359180191/servicePerimeters/kccsvcperimeter${uniqueId}?alt=json
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "etag": "abcdef0123A=",
+  "name": "accessPolicies/578359180191/servicePerimeters/kccsvcperimeter${uniqueId}",
+  "spec": {
+    "accessLevels": [
+      "accessPolicies/578359180191/accessLevels/acl${uniqueId}"
+    ],
+    "egressPolicies": [
+      {
+        "egressFrom": {
+          "identities": [
+            "serviceAccount:gsa-${uniqueId}@${projectId}.iam.gserviceaccount.com",
+            "group:kcc-eng@google.com"
+          ]
+        }
+      },
+      {
+        "egressTo": {
+          "resources": [
+            "*"
+          ]
+        }
+      },
+      {
+        "egressTo": {
+          "resources": [
+            "projects/${projectNumber}"
+          ]
+        }
+      }
+    ],
+    "ingressPolicies": [
+      {
+        "ingressFrom": {
+          "identities": [
+            "serviceAccount:gsa-${uniqueId}@${projectId}.iam.gserviceaccount.com",
+            "group:kcc-eng@google.com"
+          ],
+          "sources": [
+            {
+              "accessLevel": "accessPolicies/578359180191/accessLevels/acl${uniqueId}"
+            }
+          ]
+        }
+      },
+      {
+        "ingressTo": {
+          "resources": [
+            "*"
+          ]
+        }
+      },
+      {
+        "ingressTo": {
+          "resources": [
+            "projects/${projectNumber}"
+          ]
+        }
+      }
+    ],
+    "resources": [
+      "projects/${projectNumber}"
+    ],
+    "restrictedServices": [
+      "notebooks.googleapis.com"
+    ]
+  },
+  "status": {
+    "egressPolicies": [
+      {
+        "egressFrom": {
+          "identities": [
+            "group:kcc-eng@google.com"
+          ]
+        }
+      },
+      {
+        "egressTo": {
+          "resources": [
+            "projects/${projectNumber}"
+          ]
+        }
+      }
+    ],
+    "ingressPolicies": [
+      {
+        "ingressFrom": {
+          "identities": [
+            "group:kcc-eng@google.com"
+          ]
+        }
+      },
+      {
+        "ingressTo": {
+          "resources": [
+            "projects/${projectNumber}"
+          ]
+        }
+      }
+    ],
+    "restrictedServices": [
+      "bigquery.googleapis.com"
+    ]
+  },
+  "title": "default policy ${uniqueId} 2",
+  "useExplicitDryRunSpec": true
+}

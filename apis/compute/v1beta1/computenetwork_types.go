@@ -87,6 +87,12 @@ type ComputeNetworkSpec struct {
 	// subnetworks of this network, across regions. Possible values: ["REGIONAL", "GLOBAL"].
 	// +kcc:proto:field=google.cloud.compute.v1.Network.RoutingConfig.routing_mode
 	RoutingMode *string `json:"routingMode,omitempty"`
+
+	// The BGP best path selection algorithm to be employed within this network for dynamic routes learned by Cloud Routers.
+	// Can be 'LEGACY' (default) or 'STANDARD'. Possible values: ["LEGACY", "STANDARD"].
+	// +kcc:proto:field=google.cloud.compute.v1.Network.RoutingConfig.bgp_best_path_selection_mode
+	// +optional
+	BgpBestPathSelectionMode *string `json:"bgpBestPathSelectionMode,omitempty"`
 }
 
 // ComputeNetworkStatus defines the config connector machine state of ComputeNetwork

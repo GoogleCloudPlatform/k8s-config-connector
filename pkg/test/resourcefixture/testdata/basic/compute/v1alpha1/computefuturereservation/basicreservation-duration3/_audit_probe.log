@@ -1,0 +1,31 @@
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/futureReservations/computefuturereservation-${uniqueId}
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "autoCreatedReservationsDeleteTime": "2036-11-11T00:00:00Z",
+  "creationTimestamp": "2024-04-01T12:34:56.123456Z",
+  "description": "",
+  "id": "000000000000000000000",
+  "kind": "compute#futureReservation",
+  "name": "computefuturereservation-${uniqueId}",
+  "planningStatus": "DRAFT",
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/futureReservations/computefuturereservation-${uniqueId}",
+  "selfLinkWithId": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/futureReservations/3640831199908494770",
+  "specificSkuProperties": {
+    "instanceProperties": {
+      "machineType": "n2-standard-4"
+    },
+    "totalCount": "2"
+  },
+  "status": {
+    "procurementStatus": "DRAFTING"
+  },
+  "timeWindow": {
+    "endTime": "2036-11-11T00:00:00Z",
+    "startTime": "2036-11-10T00:00:00Z"
+  },
+  "zone": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a"
+}

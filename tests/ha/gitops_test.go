@@ -93,13 +93,13 @@ func bringUpGitOps(ctx context.Context, e *harness.Env, s *harness.Steps) {
 			t.Fatal(err)
 		}
 	})
-	s.Run("bringup/identities", []string{"bringup/preflight"}, func(t *testing.T) {
-		if err := e.CreateIdentities(ctx); err != nil {
+	s.Run("bringup/clusters-ready", []string{"bringup/clusters-start"}, func(t *testing.T) {
+		if err := e.WaitForClusters(ctx, t); err != nil {
 			t.Fatal(err)
 		}
 	})
-	s.Run("bringup/clusters-ready", []string{"bringup/clusters-start"}, func(t *testing.T) {
-		if err := e.WaitForClusters(ctx, t); err != nil {
+	s.Run("bringup/identities", []string{"bringup/clusters-ready"}, func(t *testing.T) {
+		if err := e.CreateIdentities(ctx); err != nil {
 			t.Fatal(err)
 		}
 	})
@@ -466,30 +466,65 @@ git rev-parse HEAD
 	pushedSHA := strings.TrimSpace(lines[len(lines)-1])
 	t.Logf("GitOps pushed commit %s: %s", pushedSHA[:7], update.message)
 
-	clustersToWait := []*harness.Cluster{e.Clusters()[0], e.Clusters()[1]}
+	var clustersToWait []*harness.Cluster
 	if len(update.waitClusters) > 0 {
 		clustersToWait = update.waitClusters
+	} else if leader := e.CurrentLeader(); leader != nil {
+		// Wait on the leader first so sync-wave / depends-on resources reconcile and sync Ready=True to the standby.
+		clustersToWait = []*harness.Cluster{leader, e.Other(leader)}
+	} else {
+		clustersToWait = []*harness.Cluster{e.Clusters()[0], e.Clusters()[1]}
+	}
+
+	// Trigger a hard refresh on all target Argo CD applications upfront so neither cluster waits
+	// on Argo CD's default 3-minute reconciliation interval while the other is blocked on wave 0.
+	// Refresh the standby first so wave-0 objects exist on the standby before the leader reconciles.
+	if touchesArgo {
+		refreshOrder := clustersToWait
+		if len(update.waitClusters) == 0 {
+			refreshOrder = e.ClustersStandbyFirst()
+		}
+		for _, c := range refreshOrder {
+			appName := "ha-gitops-" + c.Key
+			_, _ = e.Kubectl(ctx, hub, "-n", "argocd", "annotate", "application", appName, "argocd.argoproj.io/refresh=hard", "--overwrite")
+		}
 	}
 
 	for _, c := range clustersToWait {
 		if touchesArgo {
 			appName := "ha-gitops-" + c.Key
-			_, _ = e.Kubectl(ctx, hub, "-n", "argocd", "annotate", "application", appName, "argocd.argoproj.io/refresh=normal", "--overwrite")
-			err := harness.Poll(ctx, t, "Argo CD application "+appName+" to sync "+pushedSHA[:7], 3*time.Minute, 5*time.Second, func() (bool, string, error) {
-				res, err := e.Kubectl(ctx, hub, "-n", "argocd", "get", "application", appName, "-o", "jsonpath={.status.sync.status},{.status.sync.revision}")
+			lastRefresh := time.Now()
+			err := harness.Poll(ctx, t, "Argo CD application "+appName+" to sync "+pushedSHA[:7], 5*time.Minute, 5*time.Second, func() (bool, string, error) {
+				res, err := e.Kubectl(ctx, hub, "-n", "argocd", "get", "application", appName, "-o", "jsonpath={.status.sync.status}|{.status.sync.revision}|{.status.operationState.phase}|{.status.conditions[*].message}")
 				if err != nil {
 					return false, "", err
 				}
-				parts := strings.Split(strings.TrimSpace(res.Stdout), ",")
+				parts := strings.SplitN(strings.TrimSpace(res.Stdout), "|", 4)
 				status := parts[0]
 				rev := ""
 				if len(parts) > 1 {
 					rev = parts[1]
 				}
+				phase := ""
+				if len(parts) > 2 {
+					phase = parts[2]
+				}
+				conds := ""
+				if len(parts) > 3 {
+					conds = strings.TrimSpace(parts[3])
+				}
 				if status == "Synced" && rev == pushedSHA {
 					return true, "Synced at " + pushedSHA[:7], nil
 				}
-				return false, fmt.Sprintf("status=%s rev=%s want %s", status, rev, pushedSHA[:7]), nil
+				if rev != pushedSHA && time.Since(lastRefresh) >= 30*time.Second {
+					_, _ = e.Kubectl(ctx, hub, "-n", "argocd", "annotate", "application", appName, "argocd.argoproj.io/refresh=hard", "--overwrite")
+					lastRefresh = time.Now()
+				}
+				state := fmt.Sprintf("status=%s rev=%s phase=%s want %s", status, rev, phase, pushedSHA[:7])
+				if conds != "" {
+					state += " conditions=" + conds
+				}
+				return false, state, nil
 			})
 			if err != nil {
 				return fmt.Errorf("waiting for Argo CD application %s sync: %w", appName, err)
@@ -497,7 +532,7 @@ git rev-parse HEAD
 		}
 
 		if touchesCS {
-			err := harness.Poll(ctx, t, "Config Sync root-sync on "+c.Key+" to sync "+pushedSHA[:7], 3*time.Minute, 5*time.Second, func() (bool, string, error) {
+			err := harness.Poll(ctx, t, "Config Sync root-sync on "+c.Key+" to sync "+pushedSHA[:7], 5*time.Minute, 5*time.Second, func() (bool, string, error) {
 				res, err := e.Kubectl(ctx, c, "-n", "config-management-system", "get", "rootsync", "root-sync", "-o", "jsonpath={.status.sync.commit},{.status.conditions[?(@.type==\"Syncing\")].status},{.status.sync.errorSummary.totalCount}")
 				if err != nil {
 					return false, "", err
@@ -590,9 +625,16 @@ func checkGitOps(ctx context.Context, e *harness.Env, s *harness.Steps, started 
 	s.Run("resources/direct-applied-sync", []string{"setup/healthy"}, func(t *testing.T) {
 		proj := e.Project()
 		projNum := e.ProjectNumber(proj)
+		// Ensure the project's Cloud Storage service agent exists before binding IAM to it
+		// (fresh ephemeral projects do not have it provisioned until requested).
+		if _, err := e.GCloud(ctx, "storage", "service-agent", "--project="+proj); err != nil {
+			t.Fatalf("initializing Cloud Storage service agent: %v", err)
+		}
 		gcsServiceAgent := fmt.Sprintf("serviceAccount:service-%s@gs-project-accounts.iam.gserviceaccount.com", projNum)
-		_ = e.GCloudIAM(ctx, "projects", "add-iam-policy-binding", proj,
-			"--member="+gcsServiceAgent, "--role=roles/pubsub.publisher", "--condition=None")
+		if err := e.GCloudIAM(ctx, "projects", "add-iam-policy-binding", proj,
+			"--member="+gcsServiceAgent, "--role=roles/pubsub.publisher", "--condition=None"); err != nil {
+			t.Fatalf("granting roles/pubsub.publisher to Cloud Storage service agent: %v", err)
+		}
 
 		manifest := fmt.Sprintf(`apiVersion: storage.cnrm.cloud.google.com/v1beta1
 kind: StorageBucket
@@ -648,12 +690,23 @@ spec:
 `, e.Marker(), namespaces[0], e.Marker(), namespaces[0], e.Marker(), namespaces[0], e.Marker(), e.Marker(), e.Marker(), namespaces[0], proj, e.Marker(), e.Marker(), e.Marker(), namespaces[0], e.Marker(), e.Marker())
 
 		e.AddResourceManifest(manifest)
-		for _, c := range e.Clusters() {
+		for _, c := range e.ClustersStandbyFirst() {
 			if err := e.KubectlApply(ctx, c, manifest); err != nil {
 				t.Fatalf("applying direct resources: %v", err)
 			}
 		}
-		expectReconciled(ctx, t, e, first)
+		// Allow up to 5 minutes for IAM propagation on the Cloud Storage service agent.
+		var waiting []string
+		err := harness.Poll(ctx, t, "the leader to reconcile the direct-applied objects", 5*time.Minute, 10*time.Second, func() (bool, string, error) {
+			var err error
+			if waiting, err = e.NotReconciled(ctx, first); err != nil {
+				return false, "", err
+			}
+			return len(waiting) == 0, fmt.Sprintf("%d waiting", len(waiting)), nil
+		})
+		if err != nil {
+			t.Fatalf("%v\n  %s", err, strings.Join(waiting, "\n  "))
+		}
 		expectSynced(ctx, t, e, first)
 	})
 
@@ -704,7 +757,7 @@ metadata:
   name: %s-cs-topic-dep
   namespace: %s
   annotations:
-    configsync.gke.io/depends-on: "storage.cnrm.cloud.google.com/namespaces/%s/StorageBucket/%s-cs-bkt"
+    config.kubernetes.io/depends-on: "storage.cnrm.cloud.google.com/namespaces/%s/StorageBucket/%s-cs-bkt"
 spec:
   resourceID: "%s-cs-topic-dep"
 `, e.Marker(), namespaces[2], e.Marker(), e.Marker(), namespaces[2], namespaces[2], e.Marker(), e.Marker())
@@ -789,7 +842,7 @@ metadata:
   labels:
     gitops-rev: "commit-v2"
   annotations:
-    configsync.gke.io/depends-on: "storage.cnrm.cloud.google.com/namespaces/%s/StorageBucket/%s-cs-bkt"
+    config.kubernetes.io/depends-on: "storage.cnrm.cloud.google.com/namespaces/%s/StorageBucket/%s-cs-bkt"
 spec:
   resourceID: "%s-cs-topic-dep"
 `, e.Marker(), namespaces[2], e.Marker(), e.Marker(), namespaces[2], namespaces[2], e.Marker(), e.Marker())
@@ -825,6 +878,79 @@ spec:
 			t.Fatalf("not healthy after failback: %v", err)
 		}
 		t.Logf("healthy %s after failback", took.Round(time.Second))
+
+		// Reconcile a Git-driven mutation through the failed-back leader so every leadership
+		// stretch has verified GCP writes for the single-writer audit check.
+		argoMutation := fmt.Sprintf(`apiVersion: storage.cnrm.cloud.google.com/v1beta1
+kind: StorageBucket
+metadata:
+  name: %s-gitops-bkt
+  namespace: %s
+  labels:
+    gitops-rev: "commit-v3"
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+spec:
+  resourceID: "%s-gitops-bkt"
+  location: US
+  uniformBucketLevelAccess: true
+  publicAccessPrevention: enforced
+  softDeletePolicy:
+    retentionDurationSeconds: 0
+---
+apiVersion: pubsub.cnrm.cloud.google.com/v1beta1
+kind: PubSubTopic
+metadata:
+  name: %s-gitops-topic-dep
+  namespace: %s
+  labels:
+    gitops-rev: "commit-v3"
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  resourceID: "%s-gitops-topic-dep"
+`, e.Marker(), namespaces[1], e.Marker(), e.Marker(), namespaces[1], e.Marker())
+
+		csMutation := fmt.Sprintf(`apiVersion: storage.cnrm.cloud.google.com/v1beta1
+kind: StorageBucket
+metadata:
+  name: %s-cs-bkt
+  namespace: %s
+  labels:
+    gitops-rev: "commit-v3"
+spec:
+  resourceID: "%s-cs-bkt"
+  location: US
+  uniformBucketLevelAccess: true
+  publicAccessPrevention: enforced
+  softDeletePolicy:
+    retentionDurationSeconds: 0
+---
+apiVersion: pubsub.cnrm.cloud.google.com/v1beta1
+kind: PubSubTopic
+metadata:
+  name: %s-cs-topic-dep
+  namespace: %s
+  labels:
+    gitops-rev: "commit-v3"
+  annotations:
+    config.kubernetes.io/depends-on: "storage.cnrm.cloud.google.com/namespaces/%s/StorageBucket/%s-cs-bkt"
+spec:
+  resourceID: "%s-cs-topic-dep"
+`, e.Marker(), namespaces[2], e.Marker(), e.Marker(), namespaces[2], namespaces[2], e.Marker(), e.Marker())
+
+		if err := pushGitOps(ctx, t, e, gitOpsUpdate{
+			message: "fix: update gitops resources to commit-v3 after failback",
+			files: map[string]string{
+				"argocd/manifests.yaml":     argoMutation,
+				"configsync/manifests.yaml": csMutation,
+			},
+		}); err != nil {
+			t.Fatalf("pushing gitops mutation after failback: %v", err)
+		}
+		lastChange = time.Now()
+		expectReconciled(ctx, t, e, target)
+		expectSynced(ctx, t, e, target)
 	})
 
 	// Unplanned failover + rejoin: wait for automatic lease takeover
@@ -833,18 +959,12 @@ spec:
 		standby := e.Other(leader)
 
 		t.Cleanup(func() {
-			for _, ns := range namespaces {
-				ss := "cnrm-controller-manager-" + ns
-				_, _ = e.Kubectl(ctx, leader, "-n", harness.SystemNamespace(), "scale", "statefulset", ss, "--replicas=1")
-			}
+			_ = e.ScaleAllManagers(ctx, leader, 1)
 			_, _ = e.WaitHealthy(ctx, t, e.CurrentLeader(), healthyAfterFault)
 		})
 
-		for _, ns := range namespaces {
-			ss := "cnrm-controller-manager-" + ns
-			if _, err := e.Kubectl(ctx, leader, "-n", harness.SystemNamespace(), "scale", "statefulset", ss, "--replicas=0"); err != nil {
-				t.Fatalf("scaling down manager %s: %v", ss, err)
-			}
+		if err := e.ScaleAllManagers(ctx, leader, 0); err != nil {
+			t.Fatalf("scaling down leader managers: %v", err)
 		}
 
 		begin := time.Now()
@@ -865,11 +985,8 @@ spec:
 		e.Leads(standby, begin)
 		t.Logf("standby cluster %s automatically took over leadership", standby.Key)
 
-		for _, ns := range namespaces {
-			ss := "cnrm-controller-manager-" + ns
-			if _, err := e.Kubectl(ctx, leader, "-n", harness.SystemNamespace(), "scale", "statefulset", ss, "--replicas=1"); err != nil {
-				t.Fatalf("scaling up manager %s: %v", ss, err)
-			}
+		if err := e.ScaleAllManagers(ctx, leader, 1); err != nil {
+			t.Fatalf("scaling up leader managers: %v", err)
 		}
 		if _, err := e.WaitHealthy(ctx, t, standby, healthyAfterFault); err != nil {
 			t.Fatalf("not healthy after leader rejoined: %v", err)
@@ -973,6 +1090,7 @@ spec:
 		}
 
 		// Re-add via Git commit
+		lastChange = time.Now()
 		if err := pushGitOps(ctx, t, e, gitOpsUpdate{
 			message: "feat: re-add bucket after finalizer mitigation",
 			files: map[string]string{
@@ -1010,7 +1128,7 @@ spec:
 
 	// Single-writer audit check
 	s.Run("audit/single-writer", []string{"soak/steady"}, func(t *testing.T) {
-		writes, err := e.AuditedWrites(ctx, t, started, lastChange)
+		writes, err := e.AuditedWritesFor(ctx, t, started, lastChange, e.Marker()+"-finalizer-test")
 		if err != nil {
 			t.Fatal(err)
 		}

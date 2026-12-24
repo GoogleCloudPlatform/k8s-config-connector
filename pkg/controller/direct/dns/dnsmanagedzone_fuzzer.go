@@ -40,6 +40,7 @@ func dnsManagedZoneFuzzer() fuzztesting.KRMFuzzer_NoProto {
 	f.SpecField(".ReverseLookupConfig")
 	f.SpecField(".ServiceDirectoryConfig")
 	f.SpecField(".Visibility")
+	f.SpecField(".NameServerSet")
 
 	f.StatusField(".CreationTime")
 	f.StatusField(".Id")
@@ -74,7 +75,6 @@ func dnsManagedZoneFuzzer() fuzztesting.KRMFuzzer_NoProto {
 	f.Ignore_JSONBookkeeping(".PrivateVisibilityConfig.GkeClusters[]")
 	f.Ignore_JSONBookkeeping(".PrivateVisibilityConfig.Networks[]")
 
-	f.Unimplemented_NotYetTriaged(".NameServerSet")
 	f.Unimplemented_NotYetTriaged(".Labels")
 	f.Unimplemented_NotYetTriaged(".Kind")
 	f.Unimplemented_NotYetTriaged(".CloudLoggingConfig.Kind")

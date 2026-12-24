@@ -133,6 +133,7 @@ clusterAutoscaling:
       name: string
       namespace: string
     diskSize: integer
+    diskType: string
     imageType: string
     management:
       autoRepair: boolean
@@ -377,6 +378,7 @@ nodeConfig:
     imageGcLowThresholdPercent: integer
     imageMaximumGcAge: string
     imageMinimumGcAge: string
+    insecureKubeletReadonlyPortEnabled: boolean
     podPidsLimit: integer
   labels:
     string: string
@@ -500,6 +502,11 @@ resourceUsageExportConfig:
     datasetId: string
   enableNetworkEgressMetering: boolean
   enableResourceConsumptionMetering: boolean
+secretManagerConfig:
+  enabled: boolean
+  rotationConfig:
+    enabled: boolean
+    rotationInterval: string
 securityPostureConfig:
   mode: string
   vulnerabilityMode: string
@@ -1001,6 +1008,16 @@ workloadIdentityConfig:
         <td>
             <p><code class="apitype">integer</code></p>
             <p>Size of the disk attached to each node, specified in GB. The smallest allowed disk size is 10GB.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>clusterAutoscaling.autoProvisioningDefaults.diskType</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Type of the disk attached to each node (e.g. 'pd-standard', 'pd-ssd' or 'pd-balanced').</p>
         </td>
     </tr>
     <tr>
@@ -3577,6 +3594,16 @@ A duration in seconds with up to nine fractional digits, ending with 's'. Exampl
     </tr>
     <tr>
         <td>
+            <p><code>nodeConfig.kubeletConfig.insecureKubeletReadonlyPortEnabled</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">boolean</code></p>
+            <p>Enable or disable Kubelet read only port.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
             <p><code>nodeConfig.kubeletConfig.podPidsLimit</code></p>
             <p><i>Optional</i></p>
         </td>
@@ -4763,6 +4790,56 @@ A duration in seconds with up to nine fractional digits, ending with 's'. Exampl
         <td>
             <p><code class="apitype">boolean</code></p>
             <p>Whether to enable resource consumption metering on this cluster. When enabled, a table will be created in the resource export BigQuery dataset to store resource consumption data. The resulting table can be joined with the resource usage table or with BigQuery billing export. Defaults to true.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>secretManagerConfig</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>Configuration for the Secret Manager feature.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>secretManagerConfig.enabled</code></p>
+            <p><i>Required*</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">boolean</code></p>
+            <p>Enable the Secret manager csi component.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>secretManagerConfig.rotationConfig</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>Configuration for Secret Manager auto rotation.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>secretManagerConfig.rotationConfig.enabled</code></p>
+            <p><i>Required*</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">boolean</code></p>
+            <p>Enable the Secret manager auto rotation.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>secretManagerConfig.rotationConfig.rotationInterval</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>The interval between two consecutive rotations. Default rotation interval is 2 minutes</p>
         </td>
     </tr>
     <tr>

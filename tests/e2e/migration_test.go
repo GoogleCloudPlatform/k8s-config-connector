@@ -72,19 +72,12 @@ func TestMigrationToDirect(t *testing.T) {
 
 	t.Run("fixtures", func(t *testing.T) {
 		// Load all fixtures using the same filters as TestAllInSeries
-		lightFilter := func(name string, testType resourcefixture.TestType) bool {
-			return !strings.Contains(name, "iam-bigqueryconnectionconnectionref") &&
-				!strings.Contains(name, "iam-logsinkref") &&
-				!strings.Contains(name, "iam-serviceaccountref") &&
-				!strings.Contains(name, "iam-serviceidentityref") &&
-				!strings.Contains(name, "iam-sqlinstanceref")
-		}
 		pathFilter := func(path string) bool {
-			// IAM fixtures under testdata/iam/ run in TestIAM_AllInSeries.
-			return !strings.Contains(path, "testdata/iam/")
+			// IAM policy fixtures under testdata/iampolicies/ run in TestIAMPolicies_AllInSeries.
+			return !strings.Contains(path, "testdata/iampolicies/")
 		}
 
-		fixtures := resourcefixture.LoadWithPathFilter(t, pathFilter, lightFilter, nil)
+		fixtures := resourcefixture.LoadWithPathFilter(t, pathFilter, nil, nil)
 		for _, fixture := range fixtures {
 			fixture := fixture
 			group := fixture.GVK.Group
@@ -314,6 +307,7 @@ func runMigrationScenario(ctx context.Context, t *testing.T, fixture resourcefix
 
 	// Wait for direct controller to reconcile it
 	waitForReconciliationAfterPatch(h, primaryResource, prePatchRVPhase3)
+	AssertDirectStatusExternalRef(t, h.GetClient(), primaryResource)
 
 	// Verify HTTP events during Phase 3 (Direct take over)
 	eventsPhase3 := h.Events.GetHTTPEvents()[len(eventsPhase1)+len(eventsPhase2):]
@@ -369,6 +363,7 @@ func runMigrationScenario(ctx context.Context, t *testing.T, fixture resourcefix
 
 	// Wait for Direct controller to re-reconcile it
 	waitForReconciliationAfterPatch(h, primaryResource, prePatchRVPhase4)
+	AssertDirectStatusExternalRef(t, h.GetClient(), primaryResource)
 
 	// Verify HTTP events during Phase 4 (Direct re-reconciliation)
 	eventsPhase4 := h.Events.GetHTTPEvents()[len(eventsPhase1)+len(eventsPhase2)+len(eventsPhase3):]

@@ -103,6 +103,25 @@
   4. Added `LiveStreamPool` to `config/tests/samples/create/harness.go` under MockGCP supported kinds.
   5. Both `livestreampool-minimal` and `livestreampool-maximal` pass `hack/compare-mock`, `TestGoldenLogAlignment`, and `./dev/ci/presubmits/tests-e2e-fixtures-suite livestream` with zero discrepancies.
 
+### [2026-12-16] LiveStreamClip direct controller, fuzzer, and E2E fixtures
+- **Context**: Greenfield Step 2 implementation for `LiveStreamClip` (`livestream.cnrm.cloud.google.com/v1alpha1`).
+- **Findings & Solution**:
+  1. `LiveStreamClip` is an immutable child resource under `LiveStreamChannel` (`projects/{project}/locations/{location}/channels/{channel}/clips/{clip}`). There is no `UpdateClip` RPC in GCP API; modifying spec fields triggers a diff error in `Update`.
+  2. Creating a `Clip` requires an active or retained live stream broadcast history on the parent channel. Utilized the pre-seeded stopped parent channel `projects/${projectId}/locations/us-east1/channels/kcc-e2e-clip-channel` via `spec.parentRef.external` with valid recorded broadcast window `2026-12-16T17:41:35Z` to `2026-12-16T17:42:30Z`.
+  3. `CreateClip` generates manifest and segment files in the GCS bucket specified by `spec.outputURI`, which `DeleteClip` leaves in Cloud Storage. Configured the dependency `StorageBucket` with annotation `cnrm.cloud.google.com/force-destroy: "true"` to prevent 409 errors during test teardown.
+  4. Minimal fixture tests a single slice (`17:41:40Z` to `17:41:50Z`) and manifest key `manifest-hls`. Maximal fixture tests multiple non-overlapping slices (`17:41:40Z`–`17:41:50Z` and `17:42:00Z`–`17:42:10Z`), `outputType: MANIFEST`, and labels.
+  5. Generated direct controller, round-trip fuzzer, and registered in `static_config.go`. Recorded golden HTTP logs and audit probes against real GCP in `cnrm-barni-4` with 100% pass rate (7/7 checks) across both fixtures.
+
+### [2026-12-18] LiveStreamAsset real-GCP E2E fixtures re-recording and audit probe capture
+- **Context**: Greenfield Step 2 verification and golden fixture re-recording for `LiveStreamAsset` (`livestream.cnrm.cloud.google.com/v1alpha1`).
+- **Findings & Changes**:
+  1. Removed redundant `spec.resourceID` from `livestreamasset-maximal/create.yaml` since it is identical to `metadata.name`.
+  2. Re-recorded both `livestreamasset-minimal` and `livestreamasset-maximal` against real GCP with `RECORD_AUDIT_PROBE=1`, capturing clean `_http.log`, `_audit_probe.log`, `_http_report.md`, and updated golden objects (`_generated_object_*.golden.yaml`).
+  3. LiveStream API was enabled, replacing the prior 403 PERMISSION_DENIED failure in `livestreamasset-minimal/_http.log` with a complete create and delete lifecycle.
+  4. Verified all unit tests, fuzzer round-trip tests (`FOCUS=LiveStreamAsset`), and `tests/apichecks` pass cleanly.
+
+
+
 
 
 

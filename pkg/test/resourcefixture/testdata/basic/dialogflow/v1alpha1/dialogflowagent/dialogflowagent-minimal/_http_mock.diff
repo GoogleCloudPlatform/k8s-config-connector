@@ -1,0 +1,66 @@
+2c2
+< GET https://dialogflow.googleapis.com/v2/projects/${projectId}/agent?alt=json
+---
+> GET https://dialogflow.googleapis.com/v2/projects/${projectId}/agent?%24alt=json%3Benum-encoding%3Dint
+25c25
+< POST https://dialogflow.googleapis.com/v2/projects/${projectId}/agent?alt=json
+---
+> POST https://dialogflow.googleapis.com/v2/projects/${projectId}/agent?%24alt=json%3Benum-encoding%3Dint
+30a31
+>   "parent": "projects/${projectId}",
+45c46
+<   "apiVersion": "API_VERSION_V2",
+---
+>   "apiVersion": 2,
+49c50
+<   "tier": "TIER_STANDARD",
+---
+>   "tier": 1,
+55c56,57
+< GET https://dialogflow.googleapis.com/v2/projects/${projectId}/agent?alt=json
+---
+> # Phase: UPDATE
+> GET https://dialogflow.googleapis.com/v2/projects/${projectId}/agent?%24alt=json%3Benum-encoding%3Dint
+69c71
+<   "apiVersion": "API_VERSION_V2",
+---
+>   "apiVersion": 2,
+73c75
+<   "tier": "TIER_STANDARD",
+---
+>   "tier": 1,
+79,80c81
+< # Phase: UPDATE
+< POST https://dialogflow.googleapis.com/v2/projects/${projectId}/agent?alt=json
+---
+> POST https://dialogflow.googleapis.com/v2/projects/${projectId}/agent?%24alt=json%3Benum-encoding%3Dint&updateMask=description%2CdisplayName%2CtimeZone
+84d84
+<   "apiVersion": "API_VERSION_V2",
+87a88
+>   "parent": "projects/${projectId}",
+102c103
+<   "apiVersion": "API_VERSION_V2",
+---
+>   "apiVersion": 2,
+107c108
+<   "tier": "TIER_STANDARD",
+---
+>   "tier": 1,
+113c114,115
+< GET https://dialogflow.googleapis.com/v2/projects/${projectId}/agent?alt=json
+---
+> # Phase: DELETE
+> GET https://dialogflow.googleapis.com/v2/projects/${projectId}/agent?%24alt=json%3Benum-encoding%3Dint
+127c129
+<   "apiVersion": "API_VERSION_V2",
+---
+>   "apiVersion": 2,
+132c134
+<   "tier": "TIER_STANDARD",
+---
+>   "tier": 1,
+138,139c140
+< # Phase: DELETE
+< DELETE https://dialogflow.googleapis.com/v2/projects/${projectId}/agent?alt=json
+---
+> DELETE https://dialogflow.googleapis.com/v2/projects/${projectId}/agent?%24alt=json%3Benum-encoding%3Dint

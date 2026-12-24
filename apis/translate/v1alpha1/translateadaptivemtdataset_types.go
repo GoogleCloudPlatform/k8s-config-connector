@@ -12,10 +12,15 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+// API sources for TranslateAdaptiveMTDataset, recorded by generate-types:
+// +kcc:source:proto=https://github.com/googleapis/googleapis/blob/1765b559c42386788ff0c6412491277b4791107a/google/cloud/translate/v3/adaptive_mt.proto
+// +kcc:source:service-docs=https://cloud.google.com/translate/docs/quickstarts
+// +kcc:source:resource-docs=https://cloud.google.com/translate/docs/reference/rest/v3/projects.locations.adaptiveMtDatasets
+
 package v1alpha1
 
 import (
-	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
+	parent "github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/parent"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -24,35 +29,28 @@ var TranslateAdaptiveMTDatasetGVK = GroupVersion.WithKind("TranslateAdaptiveMTDa
 
 // TranslateAdaptiveMTDatasetSpec defines the desired state of TranslateAdaptiveMTDataset
 // +kcc:spec:proto=google.cloud.translation.v3.AdaptiveMtDataset
+// +kcc:required-from-proto
 type TranslateAdaptiveMTDatasetSpec struct {
-	// The project that this resource belongs to.
-	// +required
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
+	*parent.ProjectAndLocationRef `json:",inline"`
 
-	// The location of this resource.
-	// +required
-	Location *string `json:"location"`
-
-	// The TranslateAdaptiveMTDataset name. If not given, the metadata.name will be used.
-	// +optional
+	// Immutable. Optional. The name of the resource. Used for creation and acquisition. When unset, it defaults to metadata.name.
 	ResourceID *string `json:"resourceID,omitempty"`
-
 	// The name of the dataset to show in the interface. The name can be
-	// up to 32 characters long and can consist only of ASCII Latin letters A-Z
-	// and a-z, underscores (_), and ASCII digits 0-9.
-	// +optional
+	//  up to 32 characters long and can consist only of ASCII Latin letters A-Z
+	//  and a-z, underscores (_), and ASCII digits 0-9.
+	// +kcc:proto:field=google.cloud.translation.v3.AdaptiveMtDataset.display_name
 	DisplayName *string `json:"displayName,omitempty"`
 
 	// The BCP-47 language code of the source language.
-	// +required
+	// +kcc:proto:field=google.cloud.translation.v3.AdaptiveMtDataset.source_language_code
 	SourceLanguageCode *string `json:"sourceLanguageCode,omitempty"`
 
 	// The BCP-47 language code of the target language.
-	// +required
+	// +kcc:proto:field=google.cloud.translation.v3.AdaptiveMtDataset.target_language_code
 	TargetLanguageCode *string `json:"targetLanguageCode,omitempty"`
 
 	// The number of examples in the dataset.
-	// +optional
+	// +kcc:proto:field=google.cloud.translation.v3.AdaptiveMtDataset.example_count
 	ExampleCount *int32 `json:"exampleCount,omitempty"`
 }
 
@@ -76,11 +74,11 @@ type TranslateAdaptiveMTDatasetStatus struct {
 // +kcc:observedstate:proto=google.cloud.translation.v3.AdaptiveMtDataset
 type TranslateAdaptiveMTDatasetObservedState struct {
 	// Output only. Timestamp when this dataset was created.
-	// +optional
+	// +kcc:proto:field=google.cloud.translation.v3.AdaptiveMtDataset.create_time
 	CreateTime *string `json:"createTime,omitempty"`
 
 	// Output only. Timestamp when this dataset was last updated.
-	// +optional
+	// +kcc:proto:field=google.cloud.translation.v3.AdaptiveMtDataset.update_time
 	UpdateTime *string `json:"updateTime,omitempty"`
 }
 
@@ -90,7 +88,6 @@ type TranslateAdaptiveMTDatasetObservedState struct {
 // +kubebuilder:subresource:status
 // +kubebuilder:metadata:labels="cnrm.cloud.google.com/managed-by-kcc=true"
 // +kubebuilder:metadata:labels="cnrm.cloud.google.com/system=true"
-// +kubebuilder:metadata:labels="cnrm.cloud.google.com/stability-level=alpha"
 // +kubebuilder:printcolumn:name="Age",JSONPath=".metadata.creationTimestamp",type="date"
 // +kubebuilder:printcolumn:name="Ready",JSONPath=".status.conditions[?(@.type=='Ready')].status",type="string",description="When 'True', the most recent reconcile of the resource succeeded"
 // +kubebuilder:printcolumn:name="Status",JSONPath=".status.conditions[?(@.type=='Ready')].reason",type="string",description="The reason for the value in 'Ready'"

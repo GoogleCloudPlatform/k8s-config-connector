@@ -60,3 +60,15 @@ func (m *gcpClient) newAlertPolicyClient(ctx context.Context) (*monitoring.Alert
 	}
 	return client, err
 }
+
+func (m *gcpClient) newNotificationChannelClient(ctx context.Context) (*monitoring.NotificationChannelClient, error) {
+	opts, err := m.config.GRPCClientOptions()
+	if err != nil {
+		return nil, err
+	}
+	client, err := monitoring.NewNotificationChannelClient(ctx, opts...)
+	if err != nil {
+		return nil, fmt.Errorf("building notification channel client: %w", err)
+	}
+	return client, err
+}

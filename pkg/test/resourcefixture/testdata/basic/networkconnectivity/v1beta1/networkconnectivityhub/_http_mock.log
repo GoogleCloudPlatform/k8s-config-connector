@@ -1,3 +1,4 @@
+# Phase: CREATE
 GET https://networkconnectivity.googleapis.com/v1/projects/${projectId}/locations/global/hubs/networkconnectivityhub-${uniqueId}?alt=json
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1 (mockgcp)
@@ -33,7 +34,9 @@ User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-confi
     "label-one": "value-one",
     "managed-by-cnrm": "true"
   },
-  "name": "projects/${projectId}/locations/global/hubs/networkconnectivityhub-${uniqueId}"
+  "name": "projects/${projectId}/locations/global/hubs/networkconnectivityhub-${uniqueId}",
+  "policyMode": "PRESET",
+  "presetTopology": "MESH"
 }
 
 200 OK
@@ -137,6 +140,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: UPDATE
 PATCH https://networkconnectivity.googleapis.com/v1/projects/${projectId}/locations/global/hubs/networkconnectivityhub-${uniqueId}?alt=json&updateMask=description%2Clabels
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1 (mockgcp)
@@ -145,7 +149,6 @@ User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-confi
   "description": "An updated sample hub",
   "labels": {
     "cnrm-test": "true",
-    "label-one": "value-one",
     "label-two": "value-one",
     "managed-by-cnrm": "true"
   }
@@ -236,7 +239,6 @@ X-Xss-Protection: 0
   "description": "An updated sample hub",
   "labels": {
     "cnrm-test": "true",
-    "label-one": "value-one",
     "label-two": "value-one",
     "managed-by-cnrm": "true"
   },
@@ -253,6 +255,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: DELETE
 DELETE https://networkconnectivity.googleapis.com/v1/projects/${projectId}/locations/global/hubs/networkconnectivityhub-${uniqueId}?alt=json
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1 (mockgcp)

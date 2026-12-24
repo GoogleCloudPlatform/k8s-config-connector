@@ -420,6 +420,11 @@ func (s *ClusterManagerV1) UpdateCluster(ctx context.Context, req *pb.UpdateClus
 		update.DesiredPrivilegedAdmissionConfig = nil
 	}
 
+	if update.DesiredSecretManagerConfig != nil {
+		obj.SecretManagerConfig = update.DesiredSecretManagerConfig
+		update.DesiredSecretManagerConfig = nil
+	}
+
 	if !proto.Equal(update, &pb.ClusterUpdate{}) {
 
 		return nil, status.Errorf(codes.InvalidArgument, "update was not fully implemented ClusterUpdate=%v", prototext.Format(update))
@@ -473,7 +478,7 @@ func (s *ClusterManagerV1) SetLabels(ctx context.Context, req *pb.SetLabelsReque
 
 	op := &pb.Operation{
 		Zone:          name.Location,
-		OperationType: pb.Operation_SET_LABELS,
+		OperationType: pb.Operation_UPDATE_CLUSTER,
 		TargetLink:    existing.SelfLink,
 	}
 	return s.startLRO(ctx, name.Project, op, func() (proto.Message, error) {

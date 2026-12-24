@@ -161,6 +161,8 @@ func (s *AlertPolicyService) UpdateAlertPolicy(ctx context.Context, req *pb.Upda
 			updated.NotificationChannels = req.GetAlertPolicy().GetNotificationChannels()
 		case "severity":
 			updated.Severity = req.GetAlertPolicy().GetSeverity()
+		case "alertStrategy", "alert_strategy":
+			updated.AlertStrategy = req.GetAlertPolicy().GetAlertStrategy()
 		case "userLabels", "user_labels":
 			updated.UserLabels = req.GetAlertPolicy().GetUserLabels()
 		default:

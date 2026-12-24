@@ -136,6 +136,18 @@ spec:
               location:
                 description: Immutable. The location (region or zone) of the cluster.
                 type: string
+              maintenancePolicy:
+                description: Maintenance policy for this NodePool.
+                properties:
+                  exclusionUntilEndOfSupport:
+                    description: Maintenance exclusion until the end of support.
+                    properties:
+                      enabled:
+                        description: Whether to enable the maintenance exclusion until
+                          the end of support for this NodePool.
+                        type: boolean
+                    type: object
+                type: object
               management:
                 description: NodeManagement configuration for this NodePool.
                 properties:
@@ -701,6 +713,10 @@ spec:
                     required:
                     - enabled
                     type: object
+                  flexStart:
+                    description: Immutable. Flex Start flag for enabling Flex Start
+                      VM.
+                    type: boolean
                   gcfsConfig:
                     description: Immutable. GCFS configuration for this node.
                     properties:
@@ -815,6 +831,9 @@ spec:
                         description: Minimum age for an unused image before it is
                           garbage collected.
                         type: string
+                      insecureKubeletReadonlyPortEnabled:
+                        description: Enable or disable Kubelet read only port.
+                        type: boolean
                       podPidsLimit:
                         description: Controls the maximum number of processes allowed
                           to run in a pod.
@@ -1331,6 +1350,13 @@ spec:
                           type: object
                         type: array
                     type: object
+                  status:
+                    description: The status of the nodes in this pool instance.
+                    type: string
+                  statusMessage:
+                    description: Additional information about the current status of
+                      this node pool instance, if available.
+                    type: string
                   version:
                     type: string
                 type: object

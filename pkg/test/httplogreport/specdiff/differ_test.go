@@ -98,6 +98,219 @@ func TestValuesCompatible(t *testing.T) {
 			diffPath: "spec.columnLayout.columns",
 			want:     true,
 		},
+		{
+			name:        "plural ProjectRefs slice matched against GCP project numbers",
+			foundVal:    []any{"${projectNumber}"},
+			expectedVal: []any{map[string]any{"external": "${projectId}"}},
+			createVal:   nil,
+			diffPath:    "spec.pscInstanceConfig.allowedConsumerProjectRefs",
+			want:        true,
+		},
+		{
+			name:        "plural Refs slice rejects stale unnormalized element",
+			foundVal:    []any{"proj-a"},
+			expectedVal: []any{map[string]any{"external": "proj-b"}},
+			createVal:   []any{map[string]any{"external": "proj-a"}},
+			diffPath:    "spec.x.fooRefs",
+			want:        false,
+		},
+		{
+			name: "slice of structs with nested Ref normalized to placeholder",
+			foundVal: []any{
+				map[string]any{
+					"networkAttachmentResource": "projects/${projectId}/regions/europe-west1/networkAttachments/${networkAttachmentID}",
+				},
+			},
+			expectedVal: []any{
+				map[string]any{
+					"networkAttachmentResourceRef": map[string]any{"name": "na-2-${uniqueId}"},
+				},
+			},
+			createVal: []any{
+				map[string]any{
+					"networkAttachmentResourceRef": map[string]any{"name": "na-${uniqueId}"},
+				},
+			},
+			diffPath: "spec.pscInstanceConfig.pscInterfaceConfigs",
+			want:     true,
+		},
+		{
+			name: "slice of structs with nested Ref rejects stale unnormalized resource",
+			foundVal: []any{
+				map[string]any{
+					"networkAttachmentResource": "projects/my-proj/regions/europe-west1/networkAttachments/na-1",
+				},
+			},
+			expectedVal: []any{
+				map[string]any{
+					"networkAttachmentResourceRef": map[string]any{"name": "na-2"},
+				},
+			},
+			createVal: []any{
+				map[string]any{
+					"networkAttachmentResourceRef": map[string]any{"name": "na-1"},
+				},
+			},
+			diffPath: "spec.pscInstanceConfig.pscInterfaceConfigs",
+			want:     false,
+		},
+		{
+			name:        "plural Refs slice rejects unknown placeholder",
+			foundVal:    []any{"${unexpectedPlaceholder}"},
+			expectedVal: []any{map[string]any{"external": "proj-b"}},
+			createVal:   []any{map[string]any{"external": "proj-a"}},
+			diffPath:    "spec.x.fooRefs",
+			want:        false,
+		},
+		{
+			name: "slice of structs with nested Ref rejects unknown placeholder",
+			foundVal: []any{
+				map[string]any{
+					"networkAttachmentResource": "projects/${projectId}/regions/europe-west1/networkAttachments/${unexpectedPlaceholder}",
+				},
+			},
+			expectedVal: []any{
+				map[string]any{
+					"networkAttachmentResourceRef": map[string]any{"name": "na-2-${uniqueId}"},
+				},
+			},
+			createVal: []any{
+				map[string]any{
+					"networkAttachmentResourceRef": map[string]any{"name": "na-${uniqueId}"},
+				},
+			},
+			diffPath: "spec.pscInstanceConfig.pscInterfaceConfigs",
+			want:     false,
+		},
+		{
+			name: "slice of structs with nested Ref matching proto Name field",
+			foundVal: []any{
+				map[string]any{
+					"id":       "east4-replica",
+					"location": "us-east4",
+					"replicaOptions": map[string]any{
+						"defaultKmsKeyName": "projects/${projectId}/locations/us-east4/keyRings/r/cryptoKeys/k-${uniqueId}",
+					},
+				},
+			},
+			expectedVal: []any{
+				map[string]any{
+					"id":       "east4-replica",
+					"location": "us-east4",
+					"replicaOptions": map[string]any{
+						"defaultKMSKeyRef": map[string]any{"name": "k-${uniqueId}"},
+					},
+				},
+			},
+			createVal: nil,
+			diffPath:  "spec.replicas",
+			want:      true,
+		},
+		{
+			name: "slice of structs with write-only replicaOptions omitted in GET response",
+			foundVal: []any{
+				map[string]any{
+					"id":           "east4-replica",
+					"location":     "us-east4",
+					"replicaState": "SECONDARY",
+				},
+			},
+			expectedVal: []any{
+				map[string]any{
+					"id":       "east4-replica",
+					"location": "us-east4",
+					"replicaOptions": map[string]any{
+						"defaultKMSKeyRef": map[string]any{"name": "k-${uniqueId}"},
+					},
+				},
+			},
+			createVal: nil,
+			diffPath:  "spec.replicas",
+			want:      true,
+		},
+		{
+			name: "singleton KRM list block vs GCP object updating nested Ref field",
+			foundVal: map[string]any{
+				"allowedConsumerProjects": []any{"${projectId}"},
+				"networkAttachmentUri":    "projects/${projectId}/regions/europe-north2/networkAttachments/computenetworkattachment-2-${uniqueId}",
+				"pscEnabled":              true,
+			},
+			expectedVal: []any{
+				map[string]any{
+					"allowedConsumerProjects": []any{"${projectId}"},
+					"networkAttachmentRef":    map[string]any{"name": "computenetworkattachment-2-${uniqueId}"},
+					"pscEnabled":              true,
+				},
+			},
+			createVal: []any{
+				map[string]any{
+					"allowedConsumerProjects": []any{"${projectId}"},
+					"networkAttachmentRef":    map[string]any{"name": "computenetworkattachment-1-${uniqueId}"},
+					"pscEnabled":              true,
+				},
+			},
+			diffPath: "spec.settings.ipConfiguration.pscConfig",
+			want:     true,
+		},
+		{
+			name: "singleton KRM list block vs GCP object dropping nested Ref field",
+			foundVal: map[string]any{
+				"allowedConsumerProjects": []any{"${projectId}"},
+				"pscEnabled":              true,
+			},
+			expectedVal: []any{
+				map[string]any{
+					"allowedConsumerProjects": []any{"${projectId}"},
+					"networkAttachmentRef":    map[string]any{"name": "computenetworkattachment-2-${uniqueId}"},
+					"pscEnabled":              true,
+				},
+			},
+			createVal: []any{
+				map[string]any{
+					"allowedConsumerProjects": []any{"${projectId}"},
+					"networkAttachmentRef":    map[string]any{"name": "computenetworkattachment-1-${uniqueId}"},
+					"pscEnabled":              true,
+				},
+			},
+			diffPath: "spec.settings.ipConfiguration.pscConfig",
+			want:     false,
+		},
+		{
+			name: "singleton KRM list block rejects stale attachment URI from create",
+			foundVal: map[string]any{
+				"allowedConsumerProjects": []any{"${projectId}"},
+				"networkAttachmentUri":    "projects/${projectId}/regions/europe-north2/networkAttachments/computenetworkattachment-1-${uniqueId}",
+				"pscEnabled":              true,
+			},
+			expectedVal: []any{
+				map[string]any{
+					"allowedConsumerProjects": []any{"${projectId}"},
+					"networkAttachmentRef":    map[string]any{"name": "computenetworkattachment-2-${uniqueId}"},
+					"pscEnabled":              true,
+				},
+			},
+			createVal: []any{
+				map[string]any{
+					"allowedConsumerProjects": []any{"${projectId}"},
+					"networkAttachmentRef":    map[string]any{"name": "computenetworkattachment-1-${uniqueId}"},
+					"pscEnabled":              true,
+				},
+			},
+			diffPath: "spec.settings.ipConfiguration.pscConfig",
+			want:     false,
+		},
+		{
+			name: "nested networkRef does not false-match unrelated networkTier field",
+			foundVal: map[string]any{
+				"networkTier": "PREMIUM",
+			},
+			expectedVal: map[string]any{
+				"networkRef": map[string]any{"name": "computenetwork-${uniqueId}"},
+			},
+			createVal: map[string]any{},
+			diffPath:  "spec.networkConfig",
+			want:      false,
+		},
 	}
 
 	for _, tc := range tests {
@@ -412,6 +625,9 @@ func TestDiffer_Compute_GoldenObjectRetainsValue(t *testing.T) {
 	}
 	if !IsClientSideKRMField("spec.resourceID") {
 		t.Errorf("expected IsClientSideKRMField(spec.resourceID) = true")
+	}
+	if !IsClientSideKRMField("spec.forceDelete") {
+		t.Errorf("expected IsClientSideKRMField(spec.forceDelete) = true")
 	}
 }
 

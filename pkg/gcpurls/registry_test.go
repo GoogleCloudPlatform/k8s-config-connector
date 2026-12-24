@@ -27,6 +27,7 @@ import (
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/apis/dialogflowcx/v1alpha1"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/apis/filestore/v1beta1"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/apis/healthcare/v1alpha1"
+	_ "github.com/GoogleCloudPlatform/k8s-config-connector/apis/identityplatform/v1beta1"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/register"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/gcpurls"
 	"sigs.k8s.io/yaml"
@@ -109,11 +110,12 @@ func TestRegisteredTemplatesMatchCAI(t *testing.T) {
 		// Cloud Number Registry
 
 		// Cloud Security Compliance
-		"//cloudsecuritycompliance.googleapis.com/organizations/{}/locations/{}/cloudControls/{}":      true,
-		"//cloudsecuritycompliance.googleapis.com/organizations/{}/locations/{}/cloudControlGroups/{}": true,
-		"//cloudsecuritycompliance.googleapis.com/organizations/{}/locations/{}/controls/{}":           true,
-		"//cloudsecuritycompliance.googleapis.com/projects/{}/locations/{}/frameworks/{}":              true,
-		"//cloudsecuritycompliance.googleapis.com/organizations/{}/locations/{}/frameworks/{}":         true,
+		"//cloudsecuritycompliance.googleapis.com/organizations/{}/locations/{}/cloudControls/{}":        true,
+		"//cloudsecuritycompliance.googleapis.com/organizations/{}/locations/{}/cloudControlGroups/{}":   true,
+		"//cloudsecuritycompliance.googleapis.com/organizations/{}/locations/{}/controls/{}":             true,
+		"//cloudsecuritycompliance.googleapis.com/projects/{}/locations/{}/frameworks/{}":                true,
+		"//cloudsecuritycompliance.googleapis.com/organizations/{}/locations/{}/frameworks/{}":           true,
+		"//cloudsecuritycompliance.googleapis.com/organizations/{}/locations/{}/frameworkDeployments/{}": true,
 
 		// Compute
 		"//compute.googleapis.com/global/publicDelegatedPrefixes/{}":                      true,
@@ -188,6 +190,9 @@ func TestRegisteredTemplatesMatchCAI(t *testing.T) {
 		"//modelarmor.googleapis.com/folders/{}/locations/{}/floorSetting":       true,
 		"//modelarmor.googleapis.com/organizations/{}/locations/{}/floorSetting": true,
 
+		// Network Connectivity
+		"//networkconnectivity.googleapis.com/projects/{}/locations/{}/serviceConnectionMaps/{}": true,
+
 		// Network Security
 
 		// Network Services
@@ -204,8 +209,10 @@ func TestRegisteredTemplatesMatchCAI(t *testing.T) {
 		"//serviceusage.googleapis.com/projects/{}/services/{}/identity": true,
 
 		// Storage
-		"//storage.googleapis.com/projects/{}/buckets/{}":            true,
-		"//storage.googleapis.com/projects/{}/buckets/{}/objects/{}": true,
+		"//storage.googleapis.com/folders/{}/locations/{}/intelligenceConfig":       true,
+		"//storage.googleapis.com/organizations/{}/locations/{}/intelligenceConfig": true,
+		"//storage.googleapis.com/projects/{}/buckets/{}":                           true,
+		"//storage.googleapis.com/projects/{}/buckets/{}/objects/{}":                true,
 
 		// Translate
 		"//translate.googleapis.com/projects/{}/locations/{}/adaptiveMtDatasets/{}": true,

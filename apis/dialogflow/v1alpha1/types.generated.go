@@ -28,11 +28,14 @@
 // resource: DialogflowConversationProfile:ConversationProfile
 // resource: DialogflowCompanionAgent:CompanionAgent
 // resource: DialogflowGeneratorEvaluation:GeneratorEvaluation
+// resource: DialogflowEnvironment:Environment
+// resource: DialogflowTool:Tool
 
 package v1alpha1
 
 import (
 	common "github.com/GoogleCloudPlatform/k8s-config-connector/apis/common"
+	apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
 )
 
 /* unreachable type AgentCoachingContext
@@ -292,6 +295,24 @@ type ConversationInfo struct {
 	LanguageCode *string `json:"languageCode,omitempty"`
 }
 
+// +kcc:proto=google.cloud.dialogflow.v2.CustomPronunciationParams
+type CustomPronunciationParams struct {
+	// The phrase to which the customization is applied.
+	//  The phrase can be multiple words, such as proper nouns, but shouldn't span
+	//  the length of the sentence.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.CustomPronunciationParams.phrase
+	Phrase *string `json:"phrase,omitempty"`
+
+	// The phonetic encoding of the phrase.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.CustomPronunciationParams.phonetic_encoding
+	PhoneticEncoding *string `json:"phoneticEncoding,omitempty"`
+
+	// The pronunciation of the phrase. This must be in the phonetic encoding
+	//  specified above.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.CustomPronunciationParams.pronunciation
+	Pronunciation *string `json:"pronunciation,omitempty"`
+}
+
 /* unreachable type EvaluationStatus
 // +kcc:proto=google.cloud.dialogflow.v2.EvaluationStatus
 type EvaluationStatus struct {
@@ -332,6 +353,41 @@ type FreeFormSuggestion struct {
 	// +kcc:proto:field=google.cloud.dialogflow.v2.FreeFormSuggestion.response
 	Response *string `json:"response,omitempty"`
 }
+
+/* unreachable type Fulfillment
+// +kcc:proto=google.cloud.dialogflow.v2.Fulfillment
+type Fulfillment struct {
+	// Required. The unique identifier of the fulfillment.
+	//  Supported formats:
+	//
+	//  - `projects/<Project ID>/agent/fulfillment`
+	//  - `projects/<Project ID>/locations/<Location ID>/agent/fulfillment`
+	//
+	//  This field is not used for Fulfillment in an Environment.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.Fulfillment.name
+	Name *string `json:"name,omitempty"`
+
+	// Optional. The human-readable name of the fulfillment, unique within the
+	//  agent.
+	//
+	//  This field is not used for Fulfillment in an Environment.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.Fulfillment.display_name
+	DisplayName *string `json:"displayName,omitempty"`
+
+	// Configuration for a generic web service.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.Fulfillment.generic_web_service
+	GenericWebService *Fulfillment_GenericWebService `json:"genericWebService,omitempty"`
+
+	// Optional. Whether fulfillment is enabled.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.Fulfillment.enabled
+	Enabled *bool `json:"enabled,omitempty"`
+
+	// Optional. The field defines whether the fulfillment is enabled for certain
+	//  features.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.Fulfillment.features
+	Features []Fulfillment_Feature `json:"features,omitempty"`
+}
+*/
 
 // +kcc:proto=google.cloud.dialogflow.v2.GcsSources
 type GCSSources struct {
@@ -1079,6 +1135,189 @@ type SynthesizeSpeechConfig struct {
 	// Optional. The desired voice of the synthesized audio.
 	// +kcc:proto:field=google.cloud.dialogflow.v2.SynthesizeSpeechConfig.voice
 	Voice *VoiceSelectionParams `json:"voice,omitempty"`
+
+	// Optional. The custom pronunciations for the synthesized audio.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.SynthesizeSpeechConfig.pronunciations
+	Pronunciations []CustomPronunciationParams `json:"pronunciations,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.v2.TextToSpeechSettings
+type TextToSpeechSettings struct {
+	// Optional. Indicates whether text to speech is enabled. Even when this field
+	//  is false, other settings in this proto are still retained.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.TextToSpeechSettings.enable_text_to_speech
+	EnableTextToSpeech *bool `json:"enableTextToSpeech,omitempty"`
+
+	// Required. Audio encoding of the synthesized audio content.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.TextToSpeechSettings.output_audio_encoding
+	// +required
+	OutputAudioEncoding *string `json:"outputAudioEncoding,omitempty"`
+
+	// Optional. The synthesis sample rate (in hertz) for this audio. If not
+	//  provided, then the synthesizer will use the default sample rate based on
+	//  the audio encoding. If this is different from the voice's natural sample
+	//  rate, then the synthesizer will honor this request by converting to the
+	//  desired sample rate (which might result in worse audio quality).
+	// +kcc:proto:field=google.cloud.dialogflow.v2.TextToSpeechSettings.sample_rate_hertz
+	SampleRateHertz *int32 `json:"sampleRateHertz,omitempty"`
+
+	// Optional. Configuration of how speech should be synthesized, mapping from
+	//  language (https://cloud.google.com/dialogflow/docs/reference/language) to
+	//  SynthesizeSpeechConfig.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.TextToSpeechSettings.synthesize_speech_configs
+	SynthesizeSpeechConfigs map[string]SynthesizeSpeechConfig `json:"synthesizeSpeechConfigs,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.v2.Tool.Authentication
+type Tool_Authentication struct {
+	// Config for API key auth.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.Tool.Authentication.api_key_config
+	APIKeyConfig *Tool_Authentication_APIKeyConfig `json:"apiKeyConfig,omitempty"`
+
+	// Config for OAuth.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.Tool.Authentication.oauth_config
+	OauthConfig *Tool_Authentication_OAuthConfig `json:"oauthConfig,omitempty"`
+
+	// Config for [Diglogflow service
+	//  agent](https://cloud.google.com/iam/docs/service-agents#dialogflow-service-agent)
+	//  auth.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.Tool.Authentication.service_agent_auth_config
+	ServiceAgentAuthConfig *Tool_Authentication_ServiceAgentAuthConfig `json:"serviceAgentAuthConfig,omitempty"`
+
+	// Config for bearer token auth.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.Tool.Authentication.bearer_token_config
+	BearerTokenConfig *Tool_Authentication_BearerTokenConfig `json:"bearerTokenConfig,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.v2.Tool.Authentication.ServiceAgentAuthConfig
+type Tool_Authentication_ServiceAgentAuthConfig struct {
+	// Optional. Indicate the auth token type generated from the [Diglogflow
+	//  service
+	//  agent](https://cloud.google.com/iam/docs/service-agents#dialogflow-service-agent).
+	//  The generated token is sent in the Authorization header.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.Tool.Authentication.ServiceAgentAuthConfig.service_agent_auth
+	ServiceAgentAuth *string `json:"serviceAgentAuth,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.v2.Tool.ConnectorTool.Action
+type Tool_ConnectorTool_Action struct {
+	// ID of a Connection action for the tool to use.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.Tool.ConnectorTool.Action.connection_action_id
+	ConnectionActionID *string `json:"connectionActionID,omitempty"`
+
+	// Entity operation configuration for the tool to use.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.Tool.ConnectorTool.Action.entity_operation
+	EntityOperation *Tool_ConnectorTool_Action_EntityOperation `json:"entityOperation,omitempty"`
+
+	// Optional. Entity fields to use as inputs for the operation.
+	//  If no fields are specified, all fields of the Entity will be used.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.Tool.ConnectorTool.Action.input_fields
+	InputFields []string `json:"inputFields,omitempty"`
+
+	// Optional. Entity fields to return from the operation.
+	//  If no fields are specified, all fields of the Entity will be returned.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.Tool.ConnectorTool.Action.output_fields
+	OutputFields []string `json:"outputFields,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.v2.Tool.ConnectorTool.Action.EntityOperation
+type Tool_ConnectorTool_Action_EntityOperation struct {
+	// Required. ID of the entity.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.Tool.ConnectorTool.Action.EntityOperation.entity_id
+	// +required
+	EntityID *string `json:"entityID,omitempty"`
+
+	// Required. Operation to perform on the entity.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.Tool.ConnectorTool.Action.EntityOperation.operation
+	// +required
+	Operation *string `json:"operation,omitempty"`
+}
+
+/* unreachable type Tool_ExtensionTool
+// +kcc:proto=google.cloud.dialogflow.v2.Tool.ExtensionTool
+type Tool_ExtensionTool struct {
+	// Required. The full name of the referenced vertex extension.
+	//  Format:
+	//  `projects/{project}/locations/{location}/extensions/{extension}`
+	// +kcc:proto:field=google.cloud.dialogflow.v2.Tool.ExtensionTool.name
+	Name *string `json:"name,omitempty"`
+}
+*/
+
+// +kcc:proto=google.cloud.dialogflow.v2.Tool.FunctionTool
+type Tool_FunctionTool struct {
+	// Optional. The JSON schema is encapsulated in a
+	//  [google.protobuf.Struct][google.protobuf.Struct] to describe the input of
+	//  the function. This input is a JSON object that contains the function's
+	//  parameters as properties of the object.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.Tool.FunctionTool.input_schema
+	InputSchema apiextensionsv1.JSON `json:"inputSchema,omitempty"`
+
+	// Optional. The JSON schema is encapsulated in a
+	//  [google.protobuf.Struct][google.protobuf.Struct] to describe the output
+	//  of the function. This output is a JSON object that contains the
+	//  function's parameters as properties of the object.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.Tool.FunctionTool.output_schema
+	OutputSchema apiextensionsv1.JSON `json:"outputSchema,omitempty"`
+
+	// Optional. The method type of the function. If not specified, the default
+	//  value is GET.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.Tool.FunctionTool.method_type
+	MethodType *string `json:"methodType,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.v2.Tool.OpenApiTool
+type Tool_OpenAPITool struct {
+	// Required. The OpenAPI schema specified as a text.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.Tool.OpenApiTool.text_schema
+	// +required
+	TextSchema *string `json:"textSchema,omitempty"`
+
+	// Optional. Authentication information required by the API.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.Tool.OpenApiTool.authentication
+	Authentication *Tool_Authentication `json:"authentication,omitempty"`
+
+	// Optional. TLS configuration for the HTTPS verification.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.Tool.OpenApiTool.tls_config
+	TLSConfig *Tool_TLSConfig `json:"tlsConfig,omitempty"`
+
+	// Optional. Service Directory configuration.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.Tool.OpenApiTool.service_directory_config
+	ServiceDirectoryConfig *Tool_ServiceDirectoryConfig `json:"serviceDirectoryConfig,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.v2.Tool.TLSConfig
+type Tool_TLSConfig struct {
+	// Required. Specifies a list of allowed custom CA certificates for HTTPS
+	//  verification.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.Tool.TLSConfig.ca_certs
+	// +required
+	CACerts []Tool_TLSConfig_CACert `json:"caCerts,omitempty"`
+}
+
+// +kcc:proto=google.cloud.dialogflow.v2.Tool.TLSConfig.CACert
+type Tool_TLSConfig_CACert struct {
+	// Required. The name of the allowed custom CA certificates. This
+	//  can be used to disambiguate the custom CA certificates.
+	// +kcc:proto:field=google.cloud.dialogflow.v2.Tool.TLSConfig.CACert.display_name
+	// +required
+	DisplayName *string `json:"displayName,omitempty"`
+
+	// Required. The allowed custom CA certificates (in DER format) for
+	//  HTTPS verification. This overrides the default SSL trust store. If this
+	//  is empty or unspecified, Dialogflow will use Google's default trust
+	//  store to verify certificates. N.B. Make sure the HTTPS server
+	//  certificates are signed with "subject alt name". For instance a
+	//  certificate can be self-signed using the following command,
+	//  ```
+	//     openssl x509 -req -days 200 -in example.com.csr \
+	//       -signkey example.com.key \
+	//       -out example.com.crt \
+	//       -extfile <(printf "\nsubjectAltName='DNS:www.example.com'")
+	//  ```
+	// +kcc:proto:field=google.cloud.dialogflow.v2.Tool.TLSConfig.CACert.cert
+	// +required
+	Cert []byte `json:"cert,omitempty"`
 }
 
 /* unreachable type ToolCall

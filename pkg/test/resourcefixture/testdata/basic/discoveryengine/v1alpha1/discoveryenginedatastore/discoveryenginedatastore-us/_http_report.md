@@ -4,7 +4,7 @@
 - **Resource Name:** `datastore-${uniqueId}`
 - **Source Log:** `_http.log` (6 total HTTP entries, 0 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:05b57482e3a7007e`
+- **Integrity Hash:** `sha256:c6fb565820a2ff81`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 

@@ -1,37 +1,37 @@
-- caisURL: //cloudkms.googleapis.com/projects/${projectId}/locations/us-central1/keyRings/notebookinstance-dep
+- caisURL: //cloudkms.googleapis.com/projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}
   group: kms.cnrm.cloud.google.com
   kind: KMSKeyRing
-  name: notebookinstance-dep
+  name: kmskeyring-${uniqueId}
   namespace: ${uniqueId}
   version: v1beta1
-- caisURL: //cloudkms.googleapis.com/projects/${projectId}/locations/us-central1/keyRings/notebookinstance-dep/cryptoKeys/notebookinstance-dep
+- caisURL: //cloudkms.googleapis.com/projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-${uniqueId}
   group: kms.cnrm.cloud.google.com
   kind: KMSCryptoKey
-  name: notebookinstance-dep
+  name: kmscryptokey-${uniqueId}
   namespace: ${uniqueId}
   version: v1beta1
-- caisURL: //iam.googleapis.com/projects/${projectId}/serviceAccounts/notebookinstance-dep
+- caisURL: //iam.googleapis.com/projects/${projectId}/serviceAccounts/iamsa-${uniqueId}
   group: iam.cnrm.cloud.google.com
   kind: IAMServiceAccount
-  name: notebookinstance-dep
+  name: iamsa-${uniqueId}
   namespace: ${uniqueId}
   version: v1beta1
 - caisURL: unknown
   group: iam.cnrm.cloud.google.com
   kind: IAMPartialPolicy
-  name: notebookinstance-dep
+  name: iampartialpolicy-${uniqueId}
   namespace: ${uniqueId}
   version: v1beta1
-- caisURL: //compute.googleapis.com/projects/${projectId}/global/networks/notebookinstance-dep
+- caisURL: //compute.googleapis.com/projects/${projectId}/global/networks/computenetwork-${uniqueId}
   group: compute.cnrm.cloud.google.com
   kind: ComputeNetwork
-  name: notebookinstance-dep
+  name: computenetwork-${uniqueId}
   namespace: ${uniqueId}
   version: v1beta1
-- caisURL: //compute.googleapis.com/projects/${projectId}/regions/us-west3/subnetworks/notebookinstance-dep1
+- caisURL: //compute.googleapis.com/projects/${projectId}/regions/us-west3/subnetworks/computesubnetwork-${uniqueId}
   group: compute.cnrm.cloud.google.com
   kind: ComputeSubnetwork
-  name: notebookinstance-dep1
+  name: computesubnetwork-${uniqueId}
   namespace: ${uniqueId}
   version: v1beta1
 - caisURL: //notebooks.googleapis.com/projects/${projectId}/locations/us-central1-a/instances/notebookinstance-full-${uniqueId}

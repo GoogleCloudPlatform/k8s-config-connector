@@ -30,11 +30,16 @@ func init() {
 }
 
 func ContainerNodePoolStatus_FromProto(mapCtx *direct.MapContext, in *pb.NodePool) *krm.ContainerNodePoolStatus {
-	return &krm.ContainerNodePoolStatus{}
+	out := &krm.ContainerNodePoolStatus{}
+	out.ObservedState = NodepoolObservedStateStatus_FromProto(mapCtx, in)
+	return out
 }
 
 func ContainerNodePoolStatus_ToProto(mapCtx *direct.MapContext, in *krm.ContainerNodePoolStatus) *pb.NodePool {
-	return &pb.NodePool{}
+	if in == nil || in.ObservedState == nil {
+		return &pb.NodePool{}
+	}
+	return NodepoolObservedStateStatus_ToProto(mapCtx, in.ObservedState)
 }
 
 func containerNodePoolFuzzer() fuzztesting.KRMFuzzer {
@@ -48,13 +53,14 @@ func containerNodePoolFuzzer() fuzztesting.KRMFuzzer {
 
 	// Unimplemented top-level fields
 	f.Unimplemented_NotYetTriaged(".self_link")
-	f.Unimplemented_NotYetTriaged(".status")
-	f.Unimplemented_NotYetTriaged(".status_message")
+	f.StatusField(".status")
+	f.StatusField(".status_message")
 	f.Unimplemented_NotYetTriaged(".instance_group_urls")
 	f.Unimplemented_NotYetTriaged(".pod_ipv4_cidr_size")
 	f.Unimplemented_NotYetTriaged(".best_effort_provisioning")
 	f.Unimplemented_NotYetTriaged(".node_drain_config")
-	f.Unimplemented_NotYetTriaged(".maintenance_policy")
+	f.Unimplemented_NotYetTriaged(".maintenance_policy.exclusion_until_end_of_support.start_time")
+	f.Unimplemented_NotYetTriaged(".maintenance_policy.exclusion_until_end_of_support.end_time")
 	f.Unimplemented_NotYetTriaged(".queued_provisioning")
 	f.Unimplemented_NotYetTriaged(".etag")
 	f.Unimplemented_NotYetTriaged(".update_info")
@@ -71,7 +77,7 @@ func containerNodePoolFuzzer() fuzztesting.KRMFuzzer {
 	f.Unimplemented_NotYetTriaged(".config.max_run_duration")
 	f.Unimplemented_NotYetTriaged(".config.local_ssd_encryption_mode")
 	f.Unimplemented_NotYetTriaged(".config.effective_cgroup_mode")
-	f.Unimplemented_NotYetTriaged(".config.flex_start")
+	f.SpecField(".config.flex_start")
 	f.Unimplemented_NotYetTriaged(".config.boot_disk")
 	f.Unimplemented_NotYetTriaged(".config.enable_confidential_storage")
 	f.Unimplemented_NotYetTriaged(".config.secondary_boot_disks")
@@ -95,7 +101,7 @@ func containerNodePoolFuzzer() fuzztesting.KRMFuzzer {
 	f.Unimplemented_NotYetTriaged(".config.kubelet_config.eviction_minimum_reclaim")
 	f.Unimplemented_NotYetTriaged(".config.kubelet_config.eviction_soft")
 	f.Unimplemented_NotYetTriaged(".config.kubelet_config.eviction_soft_grace_period")
-	f.Unimplemented_NotYetTriaged(".config.kubelet_config.insecure_kubelet_readonly_port_enabled")
+	f.SpecField(".config.kubelet_config.insecure_kubelet_readonly_port_enabled")
 	f.Unimplemented_NotYetTriaged(".config.kubelet_config.max_parallel_image_pulls")
 	f.Unimplemented_NotYetTriaged(".config.kubelet_config.memory_manager")
 	f.Unimplemented_NotYetTriaged(".config.kubelet_config.shutdown_grace_period_critical_pods_seconds")
@@ -145,6 +151,7 @@ func containerNodePoolFuzzer() fuzztesting.KRMFuzzer {
 	f.SpecField(".config")
 	f.SpecField(".locations")
 	f.SpecField(".placement_policy")
+	f.SpecField(".maintenance_policy")
 	f.SpecField(".upgrade_settings")
 	f.SpecField(".version")
 

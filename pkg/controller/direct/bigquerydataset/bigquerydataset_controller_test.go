@@ -71,8 +71,8 @@ func TestBigQueryDataset_NormalizeReferences(t *testing.T) {
 		if mapCtx.Err() != nil {
 			t.Fatalf("BigQueryDatasetSpec_ToProto unexpected error: %v", mapCtx.Err())
 		}
-		if proto.DefaultEncryptionConfig == nil || proto.DefaultEncryptionConfig.KMSKeyName != want {
-			t.Errorf("proto KMSKeyName = %v, want %q", proto.DefaultEncryptionConfig, want)
+		if proto.DefaultEncryptionConfiguration == nil || proto.DefaultEncryptionConfiguration.KmsKeyName != want {
+			t.Errorf("proto KmsKeyName = %v, want %q", proto.DefaultEncryptionConfiguration, want)
 		}
 	})
 
@@ -105,8 +105,8 @@ func TestBigQueryDataset_NormalizeReferences(t *testing.T) {
 		if mapCtx.Err() != nil {
 			t.Fatalf("BigQueryDatasetSpec_ToProto unexpected error: %v", mapCtx.Err())
 		}
-		if proto.DefaultEncryptionConfig == nil || proto.DefaultEncryptionConfig.KMSKeyName != externalKey {
-			t.Errorf("proto KMSKeyName = %v, want %q", proto.DefaultEncryptionConfig, externalKey)
+		if proto.DefaultEncryptionConfiguration == nil || proto.DefaultEncryptionConfiguration.KmsKeyName != externalKey {
+			t.Errorf("proto KmsKeyName = %v, want %q", proto.DefaultEncryptionConfiguration, externalKey)
 		}
 	})
 }

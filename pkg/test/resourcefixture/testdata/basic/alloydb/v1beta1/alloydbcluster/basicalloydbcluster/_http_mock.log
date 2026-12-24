@@ -1,3 +1,4 @@
+# Phase: CREATE
 GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}?alt=json
 Content-Type: application/json
 
@@ -236,6 +237,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: UPDATE
 GET https://alloydb.googleapis.com/v1beta/projects/${projectId}/locations/southamerica-east1/clusters/alloydbcluster${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 
@@ -394,7 +396,8 @@ Content-Type: application/json
   "networkConfig": {
     "network": "projects/${projectId}/global/networks/${networkID}"
   },
-  "reconciling": false
+  "reconciling": false,
+  "subscriptionType": 1
 }
 
 200 OK
@@ -523,6 +526,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: DELETE
 GET https://alloydb.googleapis.com/v1beta/projects/${projectId}/locations/southamerica-east1/clusters/alloydbcluster${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 

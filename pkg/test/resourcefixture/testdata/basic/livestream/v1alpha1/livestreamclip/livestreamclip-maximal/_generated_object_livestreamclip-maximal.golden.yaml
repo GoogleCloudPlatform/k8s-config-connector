@@ -1,0 +1,43 @@
+apiVersion: livestream.cnrm.cloud.google.com/v1alpha1
+kind: LiveStreamClip
+metadata:
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 1
+  labels:
+    cnrm-test: "true"
+  name: livestreamclip-maximal-${uniqueId}
+  namespace: ${uniqueId}
+spec:
+  clipManifests:
+  - manifestKey: manifest-hls
+  labels:
+    test-label: label-value
+  outputType: MANIFEST
+  outputURI: gs://livestreamclip-max-${uniqueId}/clip-output
+  parentRef:
+    external: projects/${projectId}/locations/us-east1/channels/kcc-e2e-clip-channel
+  slices:
+  - timeSlice:
+      markinTime: "2026-12-16T17:41:40Z"
+      markoutTime: "2026-12-16T17:41:50Z"
+  - timeSlice:
+      markinTime: "2026-12-16T17:42:00Z"
+      markoutTime: "2026-12-16T17:42:10Z"
+status:
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  externalRef: projects/${projectId}/locations/us-east1/channels/kcc-e2e-clip-channel/clips/livestreamclip-maximal-${uniqueId}
+  observedGeneration: 1
+  observedState:
+    clipManifests:
+    - outputURI: gs://livestreamclip-max-${uniqueId}/clip-output/manifest.m3u8
+    createTime: "1970-01-01T00:00:00Z"
+    startTime: "2024-04-01T12:34:56.123456Z"
+    state: SUCCEEDED
+    updateTime: "1970-01-01T00:00:00Z"

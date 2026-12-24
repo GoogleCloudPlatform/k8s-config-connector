@@ -54,7 +54,12 @@ DATA_AGENT_ID="${DATA_AGENT_ID:-${DATA_AGENT_K8S}}"
 LOCATION="$( (grep -A 5 'spec:' "${CREATE}" | grep -m1 '^[[:space:]]*location:[[:space:]]*' | awk '{print $2}' | tr -d "\"'" ) || true )"
 LOCATION="${LOCATION:-global}"
 
-DATA_AGENT_BASE="https://geminidataanalytics.googleapis.com/v1/projects/${GCP_PROJECT_ID}/locations/${LOCATION}"
+if [[ -n "${LOCATION}" && "${LOCATION}" != "global" ]]; then
+  DATA_AGENT_HOST="geminidataanalytics.${LOCATION}.rep.googleapis.com"
+else
+  DATA_AGENT_HOST="geminidataanalytics.googleapis.com"
+fi
+DATA_AGENT_BASE="https://${DATA_AGENT_HOST}/v1/projects/${GCP_PROJECT_ID}/locations/${LOCATION}"
 DATA_AGENT_URL="${DATA_AGENT_BASE}/dataAgents/${DATA_AGENT_ID}"
 EXPECTED_NAME="projects/${GCP_PROJECT_ID}/locations/${LOCATION}/dataAgents/${DATA_AGENT_ID}"
 
@@ -135,7 +140,7 @@ if [[ -n "${WANT_DESCRIPTION}" ]]; then
   mv_expect_jq create "description matches spec" "${MV_RUN_DIR}/cloud/create-dataagent-get.json" ".description" "${WANT_DESCRIPTION}"
 fi
 
-for k in $(jq -r '.spec.labels | keys[]? // empty' "${SNAP}"); do
+for k in $(jq -r 'if (.spec.labels != null) then (.spec.labels | keys[]) else empty end' "${SNAP}"); do
   val="$(jq -r ".spec.labels[\"${k}\"]" "${SNAP}")"
   mv_expect_jq create "cloud label '${k}' matches spec" "${MV_RUN_DIR}/cloud/create-dataagent-get.json" ".labels[\"${k}\"]" "${val}"
 done
@@ -167,7 +172,7 @@ if [[ -n "${UPDATE}" ]]; then
     mv_expect_jq update "updated description matches spec" "${MV_RUN_DIR}/cloud/update-dataagent-get.json" ".description" "${WANT_UPDATED_DESCRIPTION}"
   fi
 
-  for k in $(jq -r '.spec.labels | keys[]? // empty' "${SNAP_UPDATE}"); do
+  for k in $(jq -r 'if (.spec.labels != null) then (.spec.labels | keys[]) else empty end' "${SNAP_UPDATE}"); do
     val="$(jq -r ".spec.labels[\"${k}\"]" "${SNAP_UPDATE}")"
     mv_expect_jq update "updated cloud label '${k}' matches spec" "${MV_RUN_DIR}/cloud/update-dataagent-get.json" ".labels[\"${k}\"]" "${val}"
   done
@@ -223,7 +228,12 @@ expect_dataagent_audit() {
   mv_expect_eq "${phase}" "audit log write calls for ${DATA_AGENT_ID}" "${want}" "${got}" "${out}"
 }
 
-expect_dataagent_audit delete audit-dataagent "CreateDataAgent,UpdateDataAgent,DeleteDataAgent"
+if [[ -n "${UPDATE}" ]]; then
+  EXPECTED_AUDIT="CreateDataAgent,UpdateDataAgent,DeleteDataAgent"
+else
+  EXPECTED_AUDIT="CreateDataAgent,DeleteDataAgent"
+fi
+expect_dataagent_audit delete audit-dataagent "${EXPECTED_AUDIT}"
 
 # --- Phase: teardown ---------------------------------------------------------
 if [[ -n "${DEPS}" ]]; then

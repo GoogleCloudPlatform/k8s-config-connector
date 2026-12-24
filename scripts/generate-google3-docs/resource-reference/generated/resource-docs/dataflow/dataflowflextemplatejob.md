@@ -110,6 +110,7 @@ subnetworkRef:
   namespace: string
 tempLocation: string
 transformNameMapping: {}
+workerZone: string
 ```
 
 <table class="properties responsive">
@@ -346,7 +347,7 @@ transformNameMapping: {}
         </td>
         <td>
             <p><code class="apitype">string</code></p>
-            <p>The `email` field of an `IAMServiceAccount` resource.</p>
+            <p>A reference to an externally managed IAMServiceAccount resource. Should be in the format "{{serviceAccountID}}@{{projectID}}.iam.gserviceaccount.com".</p>
         </td>
     </tr>
     <tr>
@@ -356,7 +357,7 @@ transformNameMapping: {}
         </td>
         <td>
             <p><code class="apitype">string</code></p>
-            <p>Name of the referent. More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#names</p>
+            <p>The name of an IAMServiceAccount resource.</p>
         </td>
     </tr>
     <tr>
@@ -366,7 +367,7 @@ transformNameMapping: {}
         </td>
         <td>
             <p><code class="apitype">string</code></p>
-            <p>Namespace of the referent. More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces/</p>
+            <p>The namespace of an IAMServiceAccount resource.</p>
         </td>
     </tr>
     <tr>
@@ -437,6 +438,16 @@ transformNameMapping: {}
         <td>
             <p><code class="apitype">object</code></p>
             <p>Map of transform name prefixes of the job to be replaced with the corresponding name prefixes of the new job. Only applicable when updating a pipeline.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>workerZone</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Immutable. The Compute Engine zone (https://cloud.google.com/compute/docs/regions-zones/regions-zones) in which worker processing should occur, e.g. "us-west1-a". Mutually exclusive with worker_region. If neither worker_region nor worker_zone is specified, a zone in the control plane's region is chosen based on available capacity. If both `worker_zone` and `zone` are set, `worker_zone` takes precedence.</p>
         </td>
     </tr>
 </tbody>

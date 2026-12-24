@@ -380,17 +380,28 @@ func compareNetwork(ctx context.Context, actual, desired *computepb.Network) (*s
 
 	clonedDesired := proto.CloneOf(desired)
 
+	if (clonedDesired.RoutingConfig == nil || clonedDesired.RoutingConfig.BgpBestPathSelectionMode == nil) && actual.RoutingConfig != nil && actual.RoutingConfig.BgpBestPathSelectionMode != nil {
+		if clonedDesired.RoutingConfig == nil {
+			clonedDesired.RoutingConfig = &computepb.NetworkRoutingConfig{}
+		}
+		clonedDesired.RoutingConfig.BgpBestPathSelectionMode = actual.RoutingConfig.BgpBestPathSelectionMode
+	}
+
 	populateDefaults := func(obj *computepb.Network) {
 		if obj.NetworkFirewallPolicyEnforcementOrder == nil {
 			obj.NetworkFirewallPolicyEnforcementOrder = direct.PtrTo("AFTER_CLASSIC_FIREWALL")
 		}
 		if obj.RoutingConfig == nil {
 			obj.RoutingConfig = &computepb.NetworkRoutingConfig{
-				RoutingMode: direct.PtrTo("REGIONAL"),
+				RoutingMode:              direct.PtrTo("REGIONAL"),
+				BgpBestPathSelectionMode: direct.PtrTo("LEGACY"),
 			}
 		} else {
 			if obj.RoutingConfig.RoutingMode == nil {
 				obj.RoutingConfig.RoutingMode = direct.PtrTo("REGIONAL")
+			}
+			if obj.RoutingConfig.BgpBestPathSelectionMode == nil {
+				obj.RoutingConfig.BgpBestPathSelectionMode = direct.PtrTo("LEGACY")
 			}
 		}
 	}

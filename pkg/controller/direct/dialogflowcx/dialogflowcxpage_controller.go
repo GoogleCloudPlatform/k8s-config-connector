@@ -78,6 +78,9 @@ func (m *modelPage) AdapterForObject(ctx context.Context, op *directbase.Adapter
 	if err := runtime.DefaultUnstructuredConverter.FromUnstructured(u.Object, &obj); err != nil {
 		return nil, fmt.Errorf("error converting to %T: %w", obj, err)
 	}
+	if err := common.NormalizeReferences(ctx, reader, obj, nil); err != nil {
+		return nil, fmt.Errorf("normalizing references: %w", err)
+	}
 	i, err := obj.GetIdentity(ctx, reader)
 	if err != nil {
 		return nil, err
@@ -124,10 +127,11 @@ var _ directbase.Adapter = &PageAdapter{}
 
 func (a *PageAdapter) Find(ctx context.Context) (bool, error) {
 	log := klog.FromContext(ctx)
-	log.V(2).Info("getting Page", "name", a.id)
 	if !a.id.HasIdentitySpecified() {
 		return false, nil
 	}
+
+	log.V(2).Info("getting DialogflowCXPage", "name", a.id)
 
 	req := &cxpb.GetPageRequest{
 		Name: a.id.String(),
@@ -140,17 +144,17 @@ func (a *PageAdapter) Find(ctx context.Context) (bool, error) {
 		if direct.IsNotFound(err) {
 			return false, nil
 		}
-		return false, fmt.Errorf("getting Page %q: %w", a.id, err)
+		return false, fmt.Errorf("getting DialogflowCXPage %q: %w", a.id, err)
 	}
 
 	a.actual = pagepb
 	return true, nil
 }
 
-// Create creates the resource in GCP based on `spec` and update the Config Connector object `status` based on the GCP response.
+// Create creates the resource in GCP based on `spec` and updates the Config Connector object `status` based on the GCP response.
 func (a *PageAdapter) Create(ctx context.Context, createOp *directbase.CreateOperation) error {
 	log := klog.FromContext(ctx)
-	log.V(2).Info("creating Page", "name", a.id)
+	log.V(2).Info("creating DialogflowCXPage", "name", a.id)
 	mapCtx := &direct.MapContext{}
 
 	desired := a.desired.DeepCopy()
@@ -158,6 +162,7 @@ func (a *PageAdapter) Create(ctx context.Context, createOp *directbase.CreateOpe
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
+	resource.Name = ""
 
 	req := &cxpb.CreatePageRequest{
 		Parent:       a.id.ParentString(),
@@ -166,27 +171,32 @@ func (a *PageAdapter) Create(ctx context.Context, createOp *directbase.CreateOpe
 	}
 	created, err := a.gcpClient.CreatePage(ctx, req)
 	if err != nil {
-		return fmt.Errorf("creating Page %s: %w", a.id, err)
+		return fmt.Errorf("creating DialogflowCXPage %s: %w", a.id, err)
 	}
-	log.V(2).Info("successfully created Page", "name", a.id)
+	log.V(2).Info("successfully created DialogflowCXPage", "name", created.GetName())
 
-	status := &krm.DialogflowCXPageStatus{}
 	parsedID := &krm.DialogflowCXPageIdentity{}
-	if err := parsedID.FromExternal(created.Name); err != nil {
+	if err := parsedID.FromExternal(created.GetName()); err != nil {
 		return err
 	}
-	a.id.Page = parsedID.Page
-	status.ExternalRef = direct.LazyPtr(a.id.String())
-	status.Name = direct.LazyPtr(a.id.Page)
-	return createOp.UpdateStatus(ctx, status, nil)
+	resourceID := parsedID.Page
+	if a.desired.Spec.ResourceID == nil || *a.desired.Spec.ResourceID == "" {
+		if err := createOp.SetSpecResourceID(ctx, resourceID); err != nil {
+			return err
+		}
+	}
+	a.id.Page = resourceID
+	a.actual = created
+
+	return a.updateStatus(ctx, createOp, created)
 }
 
-// Update updates the resource in GCP based on `spec` and update the Config Connector object `status` based on the GCP response.
+// Update updates the resource in GCP based on `spec` and updates the Config Connector object `status` based on the GCP response.
 func (a *PageAdapter) Update(ctx context.Context, updateOp *directbase.UpdateOperation) error {
 	log := klog.FromContext(ctx)
-	log.V(2).Info("updating Page", "name", a.id)
+	log.V(2).Info("updating DialogflowCXPage", "name", a.id)
 
-	report, updateMask, err := common.CompareBrownfieldSpec(
+	diffs, updateMask, err := common.CompareBrownfieldSpec(
 		ctx,
 		&a.desired.Spec,
 		a.actual,
@@ -197,36 +207,42 @@ func (a *PageAdapter) Update(ctx context.Context, updateOp *directbase.UpdateOpe
 	if err != nil {
 		return err
 	}
-	if !report.HasDiff() {
-		log.V(2).Info("no field needs update", "name", a.id)
-	} else {
-		report.Object = updateOp.GetUnstructured()
-		structuredreporting.ReportDiff(ctx, report)
-
-		mapCtx := &direct.MapContext{}
-		desired := a.desired.DeepCopy()
-		resource := DialogflowCXPageSpec_ToProto(mapCtx, &desired.Spec)
-		if mapCtx.Err() != nil {
-			return mapCtx.Err()
-		}
-		resource.Name = a.id.String()
-
-		req := &cxpb.UpdatePageRequest{
-			UpdateMask:   updateMask,
-			Page:         resource,
-			LanguageCode: direct.ValueOf(a.desired.Spec.LanguageCode),
-		}
-		_, err = a.gcpClient.UpdatePage(ctx, req)
-		if err != nil {
-			return fmt.Errorf("updating Page %s: %w", a.id, err)
-		}
-		log.V(2).Info("successfully updated Page", "name", a.id)
+	if !diffs.HasDiff() {
+		log.V(2).Info("no diff detected for DialogflowCXPage", "name", a.id)
+		return a.updateStatus(ctx, updateOp, a.actual)
 	}
 
+	diffs.Object = updateOp.GetUnstructured()
+	structuredreporting.ReportDiff(ctx, diffs)
+
+	mapCtx := &direct.MapContext{}
+	desired := a.desired.DeepCopy()
+	resource := DialogflowCXPageSpec_ToProto(mapCtx, &desired.Spec)
+	if mapCtx.Err() != nil {
+		return mapCtx.Err()
+	}
+	resource.Name = a.id.String()
+
+	req := &cxpb.UpdatePageRequest{
+		UpdateMask:   updateMask,
+		Page:         resource,
+		LanguageCode: direct.ValueOf(a.desired.Spec.LanguageCode),
+	}
+	updated, err := a.gcpClient.UpdatePage(ctx, req)
+	if err != nil {
+		return fmt.Errorf("updating DialogflowCXPage %s: %w", a.id, err)
+	}
+	log.V(2).Info("successfully updated DialogflowCXPage", "name", a.id)
+
+	a.actual = updated
+	return a.updateStatus(ctx, updateOp, updated)
+}
+
+func (a *PageAdapter) updateStatus(ctx context.Context, op directbase.Operation, latest *cxpb.Page) error {
 	status := &krm.DialogflowCXPageStatus{}
 	status.ExternalRef = direct.LazyPtr(a.id.String())
 	status.Name = direct.LazyPtr(a.id.Page)
-	return updateOp.UpdateStatus(ctx, status, nil)
+	return op.UpdateStatus(ctx, status, nil)
 }
 
 // Export maps the GCP object to a Config Connector resource `spec`.
@@ -242,13 +258,18 @@ func (a *PageAdapter) Export(ctx context.Context) (*unstructured.Unstructured, e
 	if mapCtx.Err() != nil {
 		return nil, mapCtx.Err()
 	}
+	parent := a.id.ParentString()
+	obj.Spec.Parent = &parent
+	if a.id.Page != "" {
+		obj.Spec.ResourceID = &a.id.Page
+	}
 	uObj, err := runtime.DefaultUnstructuredConverter.ToUnstructured(obj)
 	if err != nil {
 		return nil, err
 	}
 
 	u.Object = uObj
-	u.SetName(a.id.String())
+	u.SetName(a.id.Page)
 	u.SetGroupVersionKind(krm.DialogflowCXPageGVK)
 
 	return u, nil
@@ -257,20 +278,25 @@ func (a *PageAdapter) Export(ctx context.Context) (*unstructured.Unstructured, e
 // Delete the resource from GCP service when the corresponding Config Connector resource is deleted.
 func (a *PageAdapter) Delete(ctx context.Context, deleteOp *directbase.DeleteOperation) (bool, error) {
 	log := klog.FromContext(ctx)
-	log.V(2).Info("deleting Page", "name", a.id)
+	if !a.id.HasIdentitySpecified() {
+		return true, nil
+	}
+
+	fqn := a.id.String()
+	log.V(2).Info("deleting DialogflowCXPage", "name", fqn)
 
 	req := &cxpb.DeletePageRequest{
-		Name: a.id.String(),
+		Name: fqn,
 	}
 	err := a.gcpClient.DeletePage(ctx, req)
 	if err != nil {
 		if direct.IsNotFound(err) {
 			// Return success if not found (assume it was already deleted).
-			log.V(2).Info("skipping delete for non-existent Page, assuming it was already deleted", "name", a.id)
+			log.V(2).Info("skipping delete for non-existent DialogflowCXPage, assuming it was already deleted", "name", a.id)
 			return true, nil
 		}
-		return false, fmt.Errorf("deleting Page %s: %w", a.id, err)
+		return false, fmt.Errorf("deleting DialogflowCXPage %s: %w", a.id, err)
 	}
-	log.V(2).Info("successfully deleted Page", "name", a.id)
+	log.V(2).Info("successfully deleted DialogflowCXPage", "name", a.id)
 	return true, nil
 }

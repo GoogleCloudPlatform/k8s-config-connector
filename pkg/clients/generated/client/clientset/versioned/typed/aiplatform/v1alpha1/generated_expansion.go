@@ -25,8 +25,6 @@ type AIPlatformModelExpansion interface{}
 
 type AIPlatformScheduleExpansion interface{}
 
-type AIPlatformSpecialistPoolExpansion interface{}
-
 type VertexAIFeatureOnlineStoreExpansion interface{}
 
 type VertexAIPipelineJobExpansion interface{}

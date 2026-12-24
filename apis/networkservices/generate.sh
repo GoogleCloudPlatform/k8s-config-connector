@@ -29,7 +29,9 @@ if [[ -z "${CONTROLLERBUILDER}" ]]; then
 fi
 source "${REPO_ROOT}/dev/tools/goimports.sh"
 cd ${REPO_ROOT}/dev/tools/controllerbuilder
-./generate-proto.sh HEAD
+# Pin googleapis to a known-good SHA instead of unpinned HEAD to avoid upstream breakage.
+# TODO: switch to default `./generate-proto.sh` once apis/git.versions is bumped past this SHA.
+./generate-proto.sh 37c1b22822d27cfc3fe13f2332128bbc9febfe5d
 
 # --- v1alpha1 ---
 ${CONTROLLERBUILDER} generate-types \
@@ -66,7 +68,13 @@ ${CONTROLLERBUILDER} generate-types \
     --api-version "networkservices.cnrm.cloud.google.com/v1beta1" \
     --include-skipped-output \
     --resource NetworkServicesGateway:Gateway \
-    --resource NetworkServicesHTTPRoute:HttpRoute
+    --resource NetworkServicesHTTPRoute:HttpRoute \
+    --resource NetworkServicesEndpointPolicy:EndpointPolicy
+
+${CONTROLLERBUILDER} generate-identity \
+    --service google.cloud.networkservices.v1 \
+    --api-version "networkservices.cnrm.cloud.google.com/v1beta1" \
+    --resource NetworkServicesEndpointPolicy:EndpointPolicy
 
 
 ${CONTROLLERBUILDER} generate-mapper \

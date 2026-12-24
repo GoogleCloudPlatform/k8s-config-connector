@@ -20,3 +20,5 @@ metadata:
     label-two: "value-one"
 spec:
   description: "An updated sample hub"
+  policyMode: PRESET
+  presetTopology: MESH

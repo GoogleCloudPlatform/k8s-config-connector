@@ -30,25 +30,22 @@
 #     kind: ComputeURLMap
 #   ```
 #
-# Fewer PRs: add `grouped: true` to the block, and consecutive steps share
-# one pull request (and one sandbox) instead of one each, every step
-# starting once the one before has pushed to it and it is green (and
-# reviewed, when the step sets `review`). `group-gate: true` below marks
-# where the shared PR ends and must merge before anything after it starts:
-# grouped, the steps are two PRs - types + identity + fuzzer, then mockgcp +
-# controller + validate-promotion - instead of six. A parent can name its
-# own gates instead (`gates: [...]` in its block). See "Grouped steps" in
-# issue-graph.md.
+# Two pull requests (spec.prs, v1alpha2): types + identity + fuzzer, then,
+# once that one has merged, mockgcp + controller + validate-promotion. Each
+# step is still a sub-issue; the steps of a PR push to it one after another.
+# A `grouped:` or `gates:` in a parent's block is ignored.
 #
-#   ```factory-graph
-#   graph: kcc-brownfield
-#   grouped: true
-#   params:
-#     kind: ComputeURLMap
-#   ```
+# Assessment is the graph's (assess on a step): mockgcp and controller are
+# graded mid-PR, and the next step starts only on a grade in their `pass`
+# (good or fair); fuzzer's grade is the first PR's merge grade and
+# validate-promotion's the second's (good to auto-merge). A failing grade
+# labels the step's sub-issue overseer/needs-human; a person lets it go on
+# with overseer/assessment-override on that sub-issue, or has a PR's head
+# graded again by labelling the PR overseer/graph-assess. These replace the
+# assess-brownfield-* watch rules.
 #
 # Validate changes with: factory graph validate .agents/graphs/kcc-brownfield.yaml
-apiVersion: factory.gemini.google.com/v1alpha1
+apiVersion: factory.gemini.google.com/v1alpha2
 kind: IssueGraph
 metadata:
   name: kcc-brownfield
@@ -79,139 +76,138 @@ spec:
   # the PRs the graph labelled. Children are not labelled.
   pr-labels-from-parent: [overseer/auto-merge]
 
-  steps:
-    # Step 1. Kinds that already have direct types and generate.sh need no
-    # PR here: the fix makes no commit and says so, which closes this step's
-    # issue and moves on.
-    - id: types
-      no-change: ok
-      title: 'Implement direct KRM types and generate.sh for {{ .Params.kind }}'
-      labels: [step/types]
-      review: |
-        Use .gemini/skills/reviewgen-brownfield-new-types/SKILL.md to conduct the review.
-      body: |
-        **First, check whether {{ .Params.kind }} already has direct KRM types**: a `_types.go` for {{ .Params.kind }} under `apis/<service>/<version>/`, and a `generate.sh` in the resource's service directory configured for it. If it does, don't change anything: make no commit, and say that {{ .Params.kind }} already has direct types (naming the files); that closes this issue, and the graph moves on.
+  prs:
+    # Direct types, identity and reference, round-trip fuzzer.
+    - id: direct-types
+      steps:
+        # Step 1. Kinds that already have direct types and generate.sh need no
+        # PR here: the fix makes no commit and says so, which closes this step's
+        # issue and moves on.
+        - id: types
+          no-change: ok
+          title: 'Implement direct KRM types and generate.sh for {{ .Params.kind }}'
+          labels: [step/types]
+          review: |
+            Use .gemini/skills/reviewgen-brownfield-new-types/SKILL.md to conduct the review.
+          body: |
+            **First, check whether {{ .Params.kind }} already has direct KRM types**: a `_types.go` for {{ .Params.kind }} under `apis/<service>/<version>/`, and a `generate.sh` in the resource's service directory configured for it. If it does, don't change anything: make no commit, and say that {{ .Params.kind }} already has direct types (naming the files); that closes this issue, and the graph moves on.
 
-        Otherwise:
+            Otherwise:
 
-        Please follow the skill .gemini/skills/crd-mapper-fuzzer-existing-type/SKILL.md for {{ .Params.kind }}.
+            Please follow the skill .gemini/skills/crd-mapper-fuzzer-existing-type/SKILL.md for {{ .Params.kind }}.
 
-        Make sure to configure/update `generate.sh` in the resource's service directory (e.g., `apis/<service>/<version>/generate.sh`), ensuring that the direct KRM type is strictly schema-compatible with the existing CRD.
+            Make sure to configure/update `generate.sh` in the resource's service directory (e.g., `apis/<service>/<version>/generate.sh`), ensuring that the direct KRM type is strictly schema-compatible with the existing CRD.
 
-        For reference on setting up `generate.sh`, renaming files/fields to match acronyms, handling pointers, and ensuring proper directory structure, please also refer to the skill .gemini/skills/generate-sh-checker/SKILL.md.
+            For reference on setting up `generate.sh`, renaming files/fields to match acronyms, handling pointers, and ensuring proper directory structure, please also refer to the skill .gemini/skills/generate-sh-checker/SKILL.md.
 
-        If you find any shortcomings in the skill (that likely apply to other resources), you may update SKILL.md. Also keep a journal of any less general observations etc. To avoid git merge conflicts, use a file under .gemini/skills/crd-mapper-fuzzer-existing-type/journal/, named after the kind or a similarly unique name. You may grep journal entries to identify learnings from other resources; if you find an important pattern by doing that you may also update the SKILL.md itself.
+            If you find any shortcomings in the skill (that likely apply to other resources), you may update SKILL.md. Also keep a journal of any less general observations etc. To avoid git merge conflicts, use a file under .gemini/skills/crd-mapper-fuzzer-existing-type/journal/, named after the kind or a similarly unique name. You may grep journal entries to identify learnings from other resources; if you find an important pattern by doing that you may also update the SKILL.md itself.
 
-    # Step 2. Kinds that already follow the identity and refs pattern need no
-    # PR here: the fix makes no commit and says so, which closes this step's
-    # issue and moves on.
-    - id: identity
-      after: [types]
-      no-change: ok
-      title: 'Move {{ .Params.kind }} to identity and refs pattern'
-      labels: [step/identity]
-      review: |
-        Use .gemini/skills/reviewgen-brownfield-new-types/SKILL.md to conduct the review.
-      body: |
-        **First, check whether {{ .Params.kind }} already follows the identity and refs pattern**: it has `_identity.go` and `_reference.go` implementing `identity.IdentityV2` and `refs.Ref` using `gcpurls.Template`. If it does, don't change anything: make no commit, and say that {{ .Params.kind }} already follows the pattern (naming the files); that closes this issue, and the graph moves on.
+        # Step 2. Kinds that already follow the identity and refs pattern need no
+        # PR here: the fix makes no commit and says so, which closes this step's
+        # issue and moves on.
+        - id: identity
+          no-change: ok
+          title: 'Move {{ .Params.kind }} to identity and refs pattern'
+          labels: [step/identity]
+          review: |
+            Use .gemini/skills/reviewgen-brownfield-new-types/SKILL.md to conduct the review.
+          body: |
+            **First, check whether {{ .Params.kind }} already follows the identity and refs pattern**: it has `_identity.go` and `_reference.go` implementing `identity.IdentityV2` and `refs.Ref` using `gcpurls.Template`. If it does, don't change anything: make no commit, and say that {{ .Params.kind }} already follows the pattern (naming the files); that closes this issue, and the graph moves on.
 
-        Otherwise:
+            Otherwise:
 
-        Please follow the skill .gemini/skills/kcc-identity-reference/SKILL.md for {{ .Params.kind }}.
+            Please follow the skill .gemini/skills/kcc-identity-reference/SKILL.md for {{ .Params.kind }}.
 
-        If you find any shortcomings in the skill (that likely apply to other resources), you may update SKILL.md. Also keep a journal of any less general observations etc. To avoid git merge conflicts, use a file under .gemini/skills/kcc-identity-reference/journal/, named after the kind or a similarly unique name. You may grep journal entries to identify learnings from other resources; if you find an important pattern by doing that you may also update the SKILL.md itself.
+            If you find any shortcomings in the skill (that likely apply to other resources), you may update SKILL.md. Also keep a journal of any less general observations etc. To avoid git merge conflicts, use a file under .gemini/skills/kcc-identity-reference/journal/, named after the kind or a similarly unique name. You may grep journal entries to identify learnings from other resources; if you find an important pattern by doing that you may also update the SKILL.md itself.
 
-    # Step 3. No automated review, as in the workflow.
-    - id: fuzzer
-      after: [identity]
-      # Grouped (grouped: true): types, identity, and fuzzer are assessed and
-      # merged together before mockgcp, controller, and validate-promotion run.
-      group-gate: true
-      title: 'Implement round-trip KRM fuzzer for {{ .Params.kind }}'
-      labels: [step/fuzzer]
-      body: |
-        Please follow the skill .gemini/skills/create-fuzzer/SKILL.md to implement a round-trip KRM fuzzer for {{ .Params.kind }}.
+        # Step 3. No automated review, as in the workflow.
+        - id: fuzzer
+          title: 'Implement round-trip KRM fuzzer for {{ .Params.kind }}'
+          labels: [step/fuzzer]
+          # The first PR's merge grade: types, identity and fuzzer graded
+          # together on CRD parity and conventions once the PR is handed over.
+          assess: {recipe: assess-brownfield-types}
+          body: |
+            Please follow the skill .gemini/skills/create-fuzzer/SKILL.md to implement a round-trip KRM fuzzer for {{ .Params.kind }}.
 
-        The expected path for the fuzzer is `pkg/controller/direct/<service>/<kind_lowercase>_fuzzer.go`. Ensure the direct controller package is imported/registered in `pkg/controller/direct/register/register.go` so the fuzzer executes under the central fuzz test suite.
+            The expected path for the fuzzer is `pkg/controller/direct/<service>/<kind_lowercase>_fuzzer.go`. Ensure the direct controller package is imported/registered in `pkg/controller/direct/register/register.go` so the fuzzer executes under the central fuzz test suite.
 
-        If you find any shortcomings in the skill (that likely apply to other resources), you may update SKILL.md. Also keep a journal of any less general observations etc. To avoid git merge conflicts, use a file under .gemini/skills/create-fuzzer/journal/, named after the kind or a similarly unique name. You may grep journal entries to identify learnings from other resources; if you find an important pattern by doing that you may also update the SKILL.md itself.
+            If you find any shortcomings in the skill (that likely apply to other resources), you may update SKILL.md. Also keep a journal of any less general observations etc. To avoid git merge conflicts, use a file under .gemini/skills/create-fuzzer/journal/, named after the kind or a similarly unique name. You may grep journal entries to identify learnings from other resources; if you find an important pattern by doing that you may also update the SKILL.md itself.
 
-    # Step 4. No automated review, as in the workflow.
-    - id: mockgcp
-      after: [fuzzer]
-      title: 'Match real gcp behavior in MockGCP for {{ .Params.kind }}'
-      labels: [step/mockgcp]
-      body: |
-        Please first check if a mock for the GCP service and resource corresponding to {{ .Params.kind }} already exists in the codebase. Check under the mockgcp/ folder.
-        If it doesn't exist, please follow the skill .gemini/skills/add-new-mockgcp-resource/SKILL.md to implement the mock for that service and resource first.
+    # MockGCP/RealGCP alignment, the direct controller and its fixtures,
+    # then promotion validation: on the merged types.
+    - id: direct-controller
+      after: [direct-types]
+      steps:
+        # Step 4. No automated review, as in the workflow.
+        - id: mockgcp
+          title: 'Match real gcp behavior in MockGCP for {{ .Params.kind }}'
+          labels: [step/mockgcp]
+          # Graded once its push is green: the direct controller is built only
+          # on a real-GCP baseline graded good or fair.
+          assess: {recipe: assess-brownfield-mockgcp, pass: [good, fair]}
+          body: |
+            Please first check if a mock for the GCP service and resource corresponding to {{ .Params.kind }} already exists in the codebase. Check under the mockgcp/ folder.
+            If it doesn't exist, please follow the skill .gemini/skills/add-new-mockgcp-resource/SKILL.md to implement the mock for that service and resource first.
 
-        Next please follow the skill .gemini/skills/match-mockgcp-with-realgcp/SKILL.md to match with realgcp for that service and resource.
+            Next please follow the skill .gemini/skills/match-mockgcp-with-realgcp/SKILL.md to match with realgcp for that service and resource.
 
-        CRITICAL: You MUST run `hack/record-gcp` against real GCP to record the initial baseline `_http.log`. Generating golden logs (`_http.log`) directly from MockGCP (e.g., by running with `E2E_GCP_TARGET=mock` and `WRITE_GOLDEN_OUTPUT=1`) is strictly forbidden, as it freezes mock-only behavior and bypasses actual GCP contract validation. And you MUST commit files modified by running `hack/record-gcp` in its own commit.
+            CRITICAL: You MUST run `hack/record-gcp` against real GCP to record the initial baseline `_http.log`. Generating golden logs (`_http.log`) directly from MockGCP (e.g., by running with `E2E_GCP_TARGET=mock` and `WRITE_GOLDEN_OUTPUT=1`) is strictly forbidden, as it freezes mock-only behavior and bypasses actual GCP contract validation. And you MUST commit files modified by running `hack/record-gcp` in its own commit.
 
-        API ENABLEMENT TROUBLESHOOTING:
-        If `hack/record-gcp` fails with a 403 error indicating that the GCP API is disabled (e.g., "API has not been used in project ... before or it is disabled"), do NOT assume this is a permissions blocker.
-        To resolve this, you must enable the API manually using gcloud command in the project being used for E2E tests:
-        ```bash
-        gcloud services enable <api-service-domain> --project <gcp-project-id>
-        ```
-        Do NOT add the Service resource to `dependencies.yaml` because this is forbidden for E2E test fixtures to prevent unit test failures from pre-enabled check enforcement.
+            API ENABLEMENT TROUBLESHOOTING:
+            If `hack/record-gcp` fails with a 403 error indicating that the GCP API is disabled (e.g., "API has not been used in project ... before or it is disabled"), do NOT assume this is a permissions blocker.
+            To resolve this, you must enable the API manually using gcloud command in the project being used for E2E tests:
+            ```bash
+            gcloud services enable <api-service-domain> --project <gcp-project-id>
+            ```
+            Do NOT add the Service resource to `dependencies.yaml` because this is forbidden for E2E test fixtures to prevent unit test failures from pre-enabled check enforcement.
 
-        GCP RECORDING PR REPORTING REQUIREMENT:
-        In the created PR description, you MUST explicitly document whether `record-gcp` was successfully run against real GCP. If it was run, state the GCP project used. If it was not run (e.g., due to disabled APIs, missing permissions, or rate limits), you must document the specific command run, the full error message encountered, and the fallback approach you used to generate/align the HTTP logs.
+            GCP RECORDING PR REPORTING REQUIREMENT:
+            In the created PR description, you MUST explicitly document whether `record-gcp` was successfully run against real GCP. If it was run, state the GCP project used. If it was not run (e.g., due to disabled APIs, missing permissions, or rate limits), you must document the specific command run, the full error message encountered, and the fallback approach you used to generate/align the HTTP logs.
 
-        If you find any shortcomings in these skills (that likely apply to other resources), you may update them. Also keep a journal of any less general observations etc. To avoid git merge conflicts, use a file under .gemini/skills/add-new-mockgcp-resource/journal/, named after the kind or a similarly unique name.
+            If you find any shortcomings in these skills (that likely apply to other resources), you may update them. Also keep a journal of any less general observations etc. To avoid git merge conflicts, use a file under .gemini/skills/add-new-mockgcp-resource/journal/, named after the kind or a similarly unique name.
 
-    # Step 5.
-    - id: controller
-      after: [mockgcp]
-      # Wait for the mockgcp step's assessment (assess-brownfield-mockgcp-step
-      # adds one of these once the mockgcp step is green), so the direct
-      # controller is built only on a baseline graded good or fair.
-      requires:
-        labels:
-          any: [overseer/assessment/good, overseer/assessment/fair]
-      title: 'Implement direct controller and test fixtures for {{ .Params.kind }}'
-      labels: [step/controller]
-      review: |
-        Use .gemini/skills/reviewgen-brownfield-controller/SKILL.md to conduct the review.
-      body: |
-        Please follow the skills:
-        - .gemini/skills/kcc-direct-controller-implementer/SKILL.md
-        - .gemini/skills/kcc-direct-controller-logic-brownfield/SKILL.md
-        to implement the direct controller and record/verify test fixtures for {{ .Params.kind }}.
+        # Step 5.
+        - id: controller
+          title: 'Implement direct controller and test fixtures for {{ .Params.kind }}'
+          labels: [step/controller]
+          # Graded once its push is green and reviewed: promotion validation
+          # runs only on a controller graded good or fair.
+          assess: {recipe: assess-brownfield-controller, pass: [good, fair]}
+          review: |
+            Use .gemini/skills/reviewgen-brownfield-controller/SKILL.md to conduct the review.
+          body: |
+            Please follow the skills:
+            - .gemini/skills/kcc-direct-controller-implementer/SKILL.md
+            - .gemini/skills/kcc-direct-controller-logic-brownfield/SKILL.md
+            to implement the direct controller and record/verify test fixtures for {{ .Params.kind }}.
 
-        MockGCP for {{ .Params.kind }} was aligned with real GCP in #{{ (step "mockgcp").Issue }}.
+            MockGCP for {{ .Params.kind }} was aligned with real GCP in #{{ (step "mockgcp").Issue }}.
 
-        CRITICAL: You MUST run `hack/record-gcp` against real GCP to verify the direct controller and record fresh `_http.log` / `_audit_probe.log` evidence (with `ReconcilerTypeDirect` in `SupportedControllers`, `TestAllInSeries` runs the direct controller automatically), in addition to verifying against MockGCP (`hack/compare-mock`) and generating the side-by-side `.diff` files. Do NOT rely solely on MockGCP.
+            CRITICAL: You MUST run `hack/record-gcp` against real GCP to verify the direct controller and record fresh `_http.log` / `_audit_probe.log` evidence (with `ReconcilerTypeDirect` in `SupportedControllers`, `TestAllInSeries` runs the direct controller automatically), in addition to verifying against MockGCP (`hack/compare-mock`) and generating the side-by-side `.diff` files. Do NOT rely solely on MockGCP.
 
-        GCP RECORDING PR REPORTING REQUIREMENT:
-        In the created PR description (or a PR comment if pushing to a grouped PR), you MUST explicitly document whether `hack/record-gcp` was successfully run against real GCP for the controller step. If it was run, state the GCP project used and the exact command(s) run. If it was not run (e.g., due to disabled APIs, missing permissions, or rate limits), document the specific command run and the full error message encountered.
+            GCP RECORDING PR REPORTING REQUIREMENT:
+            In the created PR description (or a PR comment if pushing to a grouped PR), you MUST explicitly document whether `hack/record-gcp` was successfully run against real GCP for the controller step. If it was run, state the GCP project used and the exact command(s) run. If it was not run (e.g., due to disabled APIs, missing permissions, or rate limits), document the specific command run and the full error message encountered.
 
-        If you find any shortcomings in these skills (that likely apply to other resources), you may update them. Also keep a journal of any less general observations etc. To avoid git merge conflicts, use a file under their respective journal/ folders, named after the kind or a similarly unique name.
+            If you find any shortcomings in these skills (that likely apply to other resources), you may update them. Also keep a journal of any less general observations etc. To avoid git merge conflicts, use a file under their respective journal/ folders, named after the kind or a similarly unique name.
 
-    # Step 6. No automated review, as in the workflow.
-    - id: validate-promotion
-      after: [controller]
-      # Wait for the controller step's assessment
-      # (assess-brownfield-controller-step adds one of these once the
-      # controller step is green and reviewed at its head), so promotion
-      # validation runs only on a controller graded good or fair.
-      requires:
-        labels:
-          any: [overseer/assessment/good, overseer/assessment/fair]
-      title: 'Validate direct promotion for {{ .Params.kind }}'
-      labels: [step/validate-promotion]
-      body: |
-        The direct controller for {{ .Params.kind }} was implemented in #{{ (step "controller").Issue }}.
+        # Step 6. No automated review, as in the workflow.
+        - id: validate-promotion
+          title: 'Validate direct promotion for {{ .Params.kind }}'
+          labels: [step/validate-promotion]
+          # The second PR's merge grade: real-GCP migration evidence and a
+          # 0-write takeover.
+          assess: {recipe: assess-brownfield-validate-promotion}
+          body: |
+            The direct controller for {{ .Params.kind }} was implemented in #{{ (step "controller").Issue }}.
 
-        Find the tests added under pkg/test/resourcefixture/testdata/basic for {{ .Params.kind }}.
-        Include only those tests that are not using direct annotation `alpha.cnrm.cloud.google.com/reconciler: direct` in `create.yaml`.
+            Find the tests added under pkg/test/resourcefixture/testdata/basic for {{ .Params.kind }}.
+            Include only those tests that are not using direct annotation `alpha.cnrm.cloud.google.com/reconciler: direct` in `create.yaml`.
 
-        For each test, follow .gemini/skills/solve-migration-diff-issues/SKILL.md to test the direct migration for {{ .Params.kind }}.
-        You MUST re-record the HTTP cassettes against live GCP by running `./hack/record-gcp TestMigrationToDirect/fixtures/<fixture-name>$` so that the recorded GCP traffic conforms to the new direct controller behavior. Do NOT rely solely on mockgcp.
+            For each test, follow .gemini/skills/solve-migration-diff-issues/SKILL.md to test the direct migration for {{ .Params.kind }}.
+            You MUST re-record the HTTP cassettes against live GCP by running `./hack/record-gcp TestMigrationToDirect/fixtures/<fixture-name>$` so that the recorded GCP traffic conforms to the new direct controller behavior. Do NOT rely solely on mockgcp.
 
-        GCP RECORDING PR REPORTING REQUIREMENT:
-        In the created PR description, you MUST explicitly document whether `./hack/record-gcp` was successfully run against real GCP. If it was run, state the GCP project used. If it was not run (e.g., due to disabled APIs, missing permissions, or rate limits), you must document the specific command run, the full error message encountered, and the fallback approach you used.
+            GCP RECORDING PR REPORTING REQUIREMENT:
+            In the created PR description, you MUST explicitly document whether `./hack/record-gcp` was successfully run against real GCP. If it was run, state the GCP project used. If it was not run (e.g., due to disabled APIs, missing permissions, or rate limits), you must document the specific command run, the full error message encountered, and the fallback approach you used.
 
-        If you find any shortcomings in these skills (that likely apply to other resources), you may update them. Also keep a journal of any less general observations etc. To avoid git merge conflicts, use a file under .gemini/skills/solve-migration-diff-issues/journal/, named after the kind or a similarly unique name.
+            If you find any shortcomings in these skills (that likely apply to other resources), you may update them. Also keep a journal of any less general observations etc. To avoid git merge conflicts, use a file under .gemini/skills/solve-migration-diff-issues/journal/, named after the kind or a similarly unique name.

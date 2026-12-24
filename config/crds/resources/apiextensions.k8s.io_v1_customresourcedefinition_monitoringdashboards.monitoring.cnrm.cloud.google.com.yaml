@@ -8216,6 +8216,10 @@ spec:
                   a way to help prevent simultaneous updates of a policy from overwriting
                   each other.
                 type: string
+              externalRef:
+                description: A unique specifier for the MonitoringDashboard resource
+                  in GCP.
+                type: string
               observedGeneration:
                 description: ObservedGeneration is the generation of the resource
                   that was most recently observed by the Config Connector controller.

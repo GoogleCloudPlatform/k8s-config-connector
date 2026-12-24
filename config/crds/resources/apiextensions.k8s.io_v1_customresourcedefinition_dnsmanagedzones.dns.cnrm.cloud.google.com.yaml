@@ -158,6 +158,12 @@ spec:
                 required:
                 - targetNameServers
                 type: object
+              nameServerSet:
+                description: Immutable. Optionally specifies the NameServerSet for
+                  this ManagedZone. A NameServerSet is a set of DNS name servers that
+                  all host the same ManagedZones. Most users leave this field unset.
+                  If you need to use this field, contact your account team.
+                type: string
               peeringConfig:
                 description: The presence of this field indicates that DNS Peering
                   is enabled for this zone. The value of this field contains the network

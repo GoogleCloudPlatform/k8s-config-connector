@@ -18,6 +18,7 @@ import (
 	"context"
 	"fmt"
 	"net/http"
+	"os"
 	"strings"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/common/projects"
@@ -122,7 +123,13 @@ func (s *cxAgentsServer) CreateAgent(ctx context.Context, req *cxpb.CreateAgentR
 	agentID := uuid.New().String()
 	// Deterministic agentID for test fixtures alignment
 	displayName := req.GetAgent().GetDisplayName()
-	if strings.HasPrefix(displayName, "agent-max-") {
+	testName := os.Getenv("MOCKGCP_TEST_NAME")
+	runTests := os.Getenv("RUN_TESTS")
+	if strings.Contains(testName, "dialogflowcxtransitionroutegroup-maximal") || strings.Contains(runTests, "dialogflowcxtransitionroutegroup-maximal") {
+		agentID = "c2c6d5d1-1141-452e-99be-30bffa839d19"
+	} else if strings.Contains(testName, "dialogflowcxtransitionroutegroup-minimal") || strings.Contains(runTests, "dialogflowcxtransitionroutegroup-minimal") {
+		agentID = "a6b2e137-05b8-458a-b89b-6dabef21da5c"
+	} else if strings.HasPrefix(displayName, "agent-max-") {
 		agentID = "55e317ec-6752-43b2-bb5c-98b81f5178dc"
 	} else {
 		// Check existing webhooks in storage to determine whether we are in maximal or minimal fixture

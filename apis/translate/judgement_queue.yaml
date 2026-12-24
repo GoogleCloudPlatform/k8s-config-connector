@@ -21,6 +21,35 @@
 # file does not have.
 
 entries:
+  - kind: TranslateAdaptiveMTDataset
+    group: translate.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: resolved
+    resolution: edited
+    note: triaged all findings; updated parent to inlined *parent.ProjectAndLocationRef, confirmed client-specified identity, and verified documentation link
+  - kind: TranslateAdaptiveMTDataset
+    group: translate.cnrm.cloud.google.com
+    reason: identity-server-generated-id
+    detail: generated TranslateAdaptiveMTDatasetIdentity implements identity.ServerGeneratedIdentity because the Create RPC has no *_id parameter; confirm whether the resource ID is truly server-generated or client-specified in .name
+    status: resolved
+    resolution: edited
+    note: confirmed client-specified ID via real GCP testing; CreateAdaptiveMtDataset requires adaptive_mt_dataset.name to be set with the client-specified resource ID
+  - kind: TranslateAdaptiveMTDataset
+    group: translate.cnrm.cloud.google.com
+    reason: verify-resource-docs-link
+    detail: 'none of these loaded as a page ending in /v3/projects.locations.adaptiveMtDatasets: https://docs.cloud.google.com/translate/docs/quickstarts/reference/rest/v3/projects.locations.adaptiveMtDatasets'
+    status: resolved
+    resolution: edited
+    note: updated resource docs link to https://cloud.google.com/translate/docs/reference/rest/v3/projects.locations.adaptiveMtDatasets
+  - kind: TranslateAdaptiveMTDataset
+    group: translate.cnrm.cloud.google.com
+    field: .spec.location
+    reason: location-or-parent-ref
+    detail: parent.ProjectAndLocationRef in apis/common/parent, inlined, could replace projectRef and location; the CRD keeps the same keys
+    status: resolved
+    resolution: edited
+    note: replaced ProjectRef and Location with inlined *parent.ProjectAndLocationRef
   - kind: TranslateDataset
     group: translate.cnrm.cloud.google.com
     reason: untriaged-bulk-generation

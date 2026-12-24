@@ -1,0 +1,94 @@
+2c2
+< GET https://dialogflow.googleapis.com/v2/projects/${projectId}/agent?alt=json
+---
+> GET https://dialogflow.googleapis.com/v2/projects/${projectId}/agent?%24alt=json%3Benum-encoding%3Dint
+25c25
+< POST https://dialogflow.googleapis.com/v2/projects/${projectId}/agent?alt=json
+---
+> POST https://dialogflow.googleapis.com/v2/projects/${projectId}/agent?%24alt=json%3Benum-encoding%3Dint
+29c29
+<   "apiVersion": "API_VERSION_V2_BETA_1",
+---
+>   "apiVersion": 3,
+35c35,36
+<   "matchMode": "MATCH_MODE_HYBRID",
+---
+>   "matchMode": 1,
+>   "parent": "projects/${projectId}",
+54c55
+<   "apiVersion": "API_VERSION_V2_BETA_1",
+---
+>   "apiVersion": 3,
+60c61
+<   "matchMode": "MATCH_MODE_HYBRID",
+---
+>   "matchMode": 1,
+66c67
+<   "tier": "TIER_STANDARD",
+---
+>   "tier": 1,
+72c73,74
+< GET https://dialogflow.googleapis.com/v2/projects/${projectId}/agent?alt=json
+---
+> # Phase: UPDATE
+> GET https://dialogflow.googleapis.com/v2/projects/${projectId}/agent?%24alt=json%3Benum-encoding%3Dint
+86c88
+<   "apiVersion": "API_VERSION_V2_BETA_1",
+---
+>   "apiVersion": 3,
+92c94
+<   "matchMode": "MATCH_MODE_HYBRID",
+---
+>   "matchMode": 1,
+98c100
+<   "tier": "TIER_STANDARD",
+---
+>   "tier": 1,
+104,105c106
+< # Phase: UPDATE
+< POST https://dialogflow.googleapis.com/v2/projects/${projectId}/agent?alt=json
+---
+> POST https://dialogflow.googleapis.com/v2/projects/${projectId}/agent?%24alt=json%3Benum-encoding%3Dint&updateMask=apiVersion%2CclassificationThreshold%2Cdescription%2CdisplayName%2CenableLogging%2CmatchMode%2CsupportedLanguageCodes%2CtimeZone
+109c110
+<   "apiVersion": "API_VERSION_V2",
+---
+>   "apiVersion": 2,
+114c115,116
+<   "matchMode": "MATCH_MODE_ML_ONLY",
+---
+>   "matchMode": 2,
+>   "parent": "projects/${projectId}",
+132c134
+<   "apiVersion": "API_VERSION_V2",
+---
+>   "apiVersion": 2,
+137c139
+<   "matchMode": "MATCH_MODE_ML_ONLY",
+---
+>   "matchMode": 2,
+142c144
+<   "tier": "TIER_STANDARD",
+---
+>   "tier": 1,
+148c150,151
+< GET https://dialogflow.googleapis.com/v2/projects/${projectId}/agent?alt=json
+---
+> # Phase: DELETE
+> GET https://dialogflow.googleapis.com/v2/projects/${projectId}/agent?%24alt=json%3Benum-encoding%3Dint
+162c165
+<   "apiVersion": "API_VERSION_V2",
+---
+>   "apiVersion": 2,
+167c170
+<   "matchMode": "MATCH_MODE_ML_ONLY",
+---
+>   "matchMode": 2,
+172c175
+<   "tier": "TIER_STANDARD",
+---
+>   "tier": 1,
+178,179c181
+< # Phase: DELETE
+< DELETE https://dialogflow.googleapis.com/v2/projects/${projectId}/agent?alt=json
+---
+> DELETE https://dialogflow.googleapis.com/v2/projects/${projectId}/agent?%24alt=json%3Benum-encoding%3Dint

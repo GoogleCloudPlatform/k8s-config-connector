@@ -537,6 +537,11 @@ func schemaNodeConfig() *schema.Schema {
 								Optional:    true,
 								Description: `Defines the maximum age an image can be unused before it is garbage collected.`,
 							},
+							"insecure_kubelet_readonly_port_enabled": {
+								Type:        schema.TypeBool,
+								Optional:    true,
+								Description: `Enable or disable Kubelet read only port.`,
+							},
 						},
 					},
 				},
@@ -801,6 +806,12 @@ func schemaNodeConfig() *schema.Schema {
 						},
 					},
 				},
+				"flex_start": {
+					Type:        schema.TypeBool,
+					Optional:    true,
+					ForceNew:    true,
+					Description: `Enables Flex Start provisioning model for the node pool`,
+				},
 			},
 		},
 	}
@@ -831,6 +842,10 @@ func expandNodeConfigDefaults(configured interface{}) *container.NodeConfigDefau
 }
 
 func expandNodeConfig(v interface{}) *container.NodeConfig {
+	return expandNodeConfigWithData(nil, "", v)
+}
+
+func expandNodeConfigWithData(d *schema.ResourceData, prefix string, v interface{}) *container.NodeConfig {
 	nodeConfigs := v.([]interface{})
 	nc := &container.NodeConfig{
 		// Defaults can't be set on a list/set in the schema, so set the default on create here.
@@ -1067,7 +1082,7 @@ func expandNodeConfig(v interface{}) *container.NodeConfig {
 	}
 
 	if v, ok := nodeConfig["kubelet_config"]; ok {
-		nc.KubeletConfig = expandKubeletConfig(v)
+		nc.KubeletConfig = expandKubeletConfigWithData(d, prefix, v)
 	}
 
 	if v, ok := nodeConfig["containerd_config"]; ok {
@@ -1106,6 +1121,10 @@ func expandNodeConfig(v interface{}) *container.NodeConfig {
 		nc.WindowsNodeConfig = expandWindowsNodeConfig(v)
 	}
 
+	if v, ok := nodeConfig["flex_start"]; ok {
+		nc.FlexStart = v.(bool)
+	}
+
 	return nc
 }
 
@@ -1133,6 +1152,10 @@ func expandWorkloadMetadataConfig(v interface{}) *container.WorkloadMetadataConf
 }
 
 func expandKubeletConfig(v interface{}) *container.NodeKubeletConfig {
+	return expandKubeletConfigWithData(nil, "", v)
+}
+
+func expandKubeletConfigWithData(d *schema.ResourceData, prefix string, v interface{}) *container.NodeKubeletConfig {
 	if v == nil {
 		return nil
 	}
@@ -1166,6 +1189,19 @@ func expandKubeletConfig(v interface{}) *container.NodeKubeletConfig {
 	}
 	if imageMaximumGcAge, ok := cfg["image_maximum_gc_age"]; ok {
 		kConfig.ImageMaximumGcAge = imageMaximumGcAge.(string)
+	}
+	if insecureKubeletReadonlyPortEnabled, ok := cfg["insecure_kubelet_readonly_port_enabled"]; ok {
+		kConfig.InsecureKubeletReadonlyPortEnabled = insecureKubeletReadonlyPortEnabled.(bool)
+		shouldForceSend := false
+		if d != nil {
+			key := prefix + "node_config.0.kubelet_config.0.insecure_kubelet_readonly_port_enabled"
+			if _, exists := d.GetOkExists(key); exists {
+				shouldForceSend = true
+			}
+		}
+		if shouldForceSend {
+			kConfig.ForceSendFields = append(kConfig.ForceSendFields, "InsecureKubeletReadonlyPortEnabled")
+		}
 	}
 	return kConfig
 }
@@ -1351,7 +1387,7 @@ func flattenNodeConfigDefaults(c *container.NodeConfigDefaults) []map[string]int
 func flattenNodeConfig(c *container.NodeConfig, v interface{}) []map[string]interface{} {
 	config := make([]map[string]interface{}, 0, 1)
 
-	if c == nil {
+	if c == nil || isNodeConfigEmpty(c) {
 		return config
 	}
 
@@ -1403,6 +1439,7 @@ func flattenNodeConfig(c *container.NodeConfig, v interface{}) []map[string]inte
 		"fast_socket":                        flattenFastSocket(c.FastSocket),
 		"resource_manager_tags":              flattenResourceManagerTags(c.ResourceManagerTags),
 		"windows_node_config":                flattenWindowsNodeConfig(c.WindowsNodeConfig),
+		"flex_start":                         c.FlexStart,
 	})
 
 	if len(c.OauthScopes) > 0 {
@@ -1412,9 +1449,37 @@ func flattenNodeConfig(c *container.NodeConfig, v interface{}) []map[string]inte
 	return config
 }
 
+func isNodeConfigEmpty(c *container.NodeConfig) bool {
+	if c == nil {
+		return true
+	}
+	if c.MachineType != "" ||
+		c.DiskSizeGb != 0 ||
+		c.DiskType != "" ||
+		c.ImageType != "" ||
+		c.ServiceAccount != "" ||
+		c.FlexStart ||
+		len(c.OauthScopes) > 0 ||
+		len(c.Accelerators) > 0 ||
+		len(c.Labels) > 0 ||
+		len(c.Tags) > 0 ||
+		len(c.Metadata) > 0 {
+		return false
+	}
+	if len(flattenAdvancedMachineFeaturesConfig(c.AdvancedMachineFeatures)) > 0 ||
+		len(flattenLinuxNodeConfig(c.LinuxNodeConfig)) > 0 ||
+		len(flattenWindowsNodeConfig(c.WindowsNodeConfig)) > 0 ||
+		len(flattenKubeletConfig(c.KubeletConfig)) > 0 ||
+		len(flattenContainerdConfig(c.ContainerdConfig)) > 0 ||
+		len(flattenShieldedInstanceConfig(c.ShieldedInstanceConfig)) > 0 {
+		return false
+	}
+	return true
+}
+
 func flattenAdvancedMachineFeaturesConfig(c *container.AdvancedMachineFeatures) []map[string]interface{} {
 	result := []map[string]interface{}{}
-	if c != nil {
+	if c != nil && (c.ThreadsPerCore != 0 || c.EnableNestedVirtualization) {
 		result = append(result, map[string]interface{}{
 			"threads_per_core":             c.ThreadsPerCore,
 			"enable_nested_virtualization": c.EnableNestedVirtualization,
@@ -1648,9 +1713,10 @@ func flattenKubeletConfig(c *container.NodeKubeletConfig) []map[string]interface
 			"pod_pids_limit":                  c.PodPidsLimit,
 			"image_gc_low_threshold_percent":  c.ImageGcLowThresholdPercent,
 			"image_gc_high_threshold_percent": c.ImageGcHighThresholdPercent,
-			"image_minimum_gc_age":            c.ImageMinimumGcAge,
-			"image_maximum_gc_age":            c.ImageMaximumGcAge,
-		})
+			"image_minimum_gc_age":                   c.ImageMinimumGcAge,
+			"image_maximum_gc_age":                   c.ImageMaximumGcAge,
+			"insecure_kubelet_readonly_port_enabled": c.InsecureKubeletReadonlyPortEnabled,
+			})
 	}
 	return result
 }

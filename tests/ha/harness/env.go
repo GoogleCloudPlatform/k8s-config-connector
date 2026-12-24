@@ -101,6 +101,9 @@ type Env struct {
 
 	// timeline records who was meant to lead when, for the audit-log check.
 	timeline []leadership
+	// expectedCreates records intentional creations after the first handover (such as a day-2
+	// resource) so CreatedAgain does not flag them as duplicates.
+	expectedCreates []expectedCreate
 	// firstChange is the value that the topic's change label gets when the test objects are applied.
 	firstChange string
 	// customManifest overrides ResourceManifest when set by a test suite.
@@ -189,6 +192,18 @@ func (e *Env) OwnsLock() bool { return e.ownsLock }
 
 // Clusters returns the two clusters of the run.
 func (e *Env) Clusters() [2]*Cluster { return e.clusters }
+
+// ClustersStandbyFirst returns the two clusters ordered with the standby first and the current
+// leader last, or the default cluster order if no leader has been recorded yet. Applying KCC
+// manifests in this order ensures destination objects already exist on the standby before the
+// leader begins reconciling and emitting watch events to the standby's KRMSyncer, avoiding a
+// burst of "Destination object does not exist" retries and workqueue exponential backoff.
+func (e *Env) ClustersStandbyFirst() []*Cluster {
+	if leader := e.CurrentLeader(); leader != nil {
+		return []*Cluster{e.Other(leader), leader}
+	}
+	return []*Cluster{e.clusters[0], e.clusters[1]}
+}
 
 // commandEnv is the environment of every command the run starts.
 func (e *Env) commandEnv() []string {

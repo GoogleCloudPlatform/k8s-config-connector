@@ -1,11 +1,11 @@
 ---
 name: kcc-tf-field-triage
-description: Triage a KCC Terraform/DCL field-addition issue - verify the Kind defaults to the Terraform or DCL controller, the requested field(s) are valid to add, the resource is not deprecated, classify API maturity (alpha vs beta) and critical data/infrastructure risk, and verify the grouped factory-graph start block - deciding ready, blocked, or unsure.
+description: Triage a KCC field-addition issue (Terraform-, DCL-, or Direct-default) - verify the Kind exists in static_config.go, the requested field(s) are valid to add, the resource is not deprecated, classify API maturity (alpha vs beta) and critical data/infrastructure risk, and verify the grouped factory-graph start block - deciding ready, blocked, or unsure.
 ---
 
-# KCC Terraform / DCL Field Addition Triage
+# KCC Field Addition Triage (Terraform / DCL / Direct)
 
-Triage a KCC issue asking to add new field(s) to an existing Terraform- or DCL-managed resource (`workflow/tf-field`), and decide **ready**, **blocked**, or **unsure**.
+Triage a KCC issue asking to add new field(s) to an existing KCC resource (`workflow/tf-field` — Terraform-, DCL-, or Direct-default), and decide **ready**, **blocked**, or **unsure**.
 
 Read-only triage: **do not edit files (other than a result file you are asked to write), do not run git write operations, do not post comments/labels on GitHub, and do not create, modify, or delete cloud resources.** Every command below is read-only.
 
@@ -30,17 +30,18 @@ Locate:
 - CRD file under `config/crds/resources/apiextensions.k8s.io_v1_customresourcedefinition_*` matching `<Kind>`.
 - **If Terraform-default**: service mapping entry in `config/servicemappings/<service>.yaml` to get the underlying Terraform resource name(s) (e.g., `google_compute_backend_service`, and check if a regional/global sibling also maps to the same Kind).
 - **If DCL-default**: metadata entry in `pkg/dcl/metadata/metadata.go` to get the DCL service name and `DCLVersion` (`ga`, `beta`, `alpha`), and the vendored DCL files under `third_party/github.com/GoogleCloudPlatform/declarative-resource-client-library/services/google/<service>/`.
+- **If Direct-default**: Go types under `apis/<service>/<version>/`, Direct controller/fuzzer under `pkg/controller/direct/<service>/`, and proto definition under `.build/third_party/googleapis` (plus Go client module version in `go.mod`).
 - Existing Go types under `apis/<service>/<version>/` if present.
 
-### 2. Legacy (TF / DCL) Default Controller Check (STOP on no)
+### 2. Controller Mode Check (STOP if Kind does not exist)
 
-The `kcc-tf-field` workflow is **only** for resources whose default controller is Terraform or DCL.
+The `kcc-tf-field` workflow supports **all three** existing KCC resource controller modes (`Terraform`, `DCL`, and `Direct`).
 
 Inspect `pkg/controller/resourceconfig/static_config.go`:
 - **`DefaultController: k8s.ReconcilerTypeTerraform` or `k8s.ReconcilerTypeDCL`**: PASS.
   - **Single legacy controller** (`Direct` not in `SupportedControllers`): handled by `implement` (`update-terraform-fields` for TF or `update-dcl-fields` for DCL) + `backward-compat`; `verify-direct` auto-skips via `no-change: ok`.
-  - **Dual-controller** (`k8s.ReconcilerTypeDirect` also in `SupportedControllers`): **in scope** when adding fields to the TF/DCL default controller — note this clearly so `implement` also aligns Direct types/mappers/fuzzers/controller, `backward-compat` verifies TF/DCL upgrade compat, and `verify-direct` runs `.gemini/skills/reviewgen-direct-new-field/SKILL.md` + Direct upgrade compat (`--reconciler direct`). (If the issue explicitly asks for a Direct-only opt-in field without patching Terraform or DCL, redirect to `.gemini/skills/add-missing-field/SKILL.md` instead.)
-- **`DefaultController: k8s.ReconcilerTypeDirect`**: **STOP (`blocked`)** — resource already defaults to the Direct controller; use `.gemini/skills/add-missing-field/SKILL.md` instead.
+  - **Dual-controller** (`k8s.ReconcilerTypeDirect` also in `SupportedControllers`): **in scope** when adding fields to the TF/DCL default controller — note this clearly so `implement` also aligns Direct types/mappers/fuzzers/controller, `backward-compat` verifies TF/DCL upgrade compat, and `verify-direct` runs `.gemini/skills/reviewgen-direct-new-field/SKILL.md` + Direct upgrade compat (`--reconciler direct`). (If the issue explicitly asks for a Direct-only opt-in field without patching Terraform or DCL, note that or redirect to `plan` with `.gemini/skills/add-missing-field/SKILL.md`.)
+- **`DefaultController: k8s.ReconcilerTypeDirect`**: PASS. Handled by `implement` (`.gemini/skills/add-missing-field/SKILL.md`, reviewed with `.gemini/skills/reviewgen-direct-new-field/SKILL.md`) + `backward-compat` (non-alpha Direct upgrade compat via `--reconciler direct`, asserting `reconciler=direct`); `verify-direct` auto-skips via `no-change: ok`.
 - **Not found in `static_config.go` / no CRD**: **STOP (`blocked`)** — new resource; use `kcc-greenfield`.
 
 ### 3. Field Validity Check (STOP on no)
@@ -50,7 +51,7 @@ Verify every requested field is valid to add:
 2. **Exists in the GCP API and is usable**:
    - Check the GCP REST API reference / discovery doc / `.build/third_party/googleapis` / upstream Terraform Google Beta provider schema for the underlying TF resource.
    - If the field does not exist in the GCP API, has been removed/deprecated in the API, or is private-preview / allowlist-only without access in `<gcp_project>`, **STOP (`blocked`)**.
-   - Check if the field is already present in vendored `third_party/github.com/hashicorp/terraform-provider-google-beta/` (for TF) or `third_party/github.com/GoogleCloudPlatform/declarative-resource-client-library/` (for DCL) vs needing a backport/patch, and note which one applies.
+   - Check if the field is already present in vendored `third_party/github.com/hashicorp/terraform-provider-google-beta/` (for TF), vendored `third_party/github.com/GoogleCloudPlatform/declarative-resource-client-library/` (for DCL), or `.build/third_party/googleapis` / `go.mod` `cloud.google.com/go/<service>` + `*_fuzzer*.go` `Unimplemented*` (for Direct) vs needing a patch or client library bump, and note which one applies.
 3. **Declarative and non-breaking**:
    - Reject imperative/one-shot actions, client-side-only Terraform meta-arguments, or breaking changes to existing `v1beta1` fields (renaming, changing type, narrowing enum, making optional→required, changing defaults for existing resources).
    - Check `ignoredFields` / `ignoredOutputOnlySpecFields` in `config/servicemappings/<service>.yaml`: if the field is explicitly listed there, inspect git history/comments to verify why it was ignored (for example, credentials/secrets or known incompatibility). If there is an architectural blocker, **STOP (`blocked`)** or mark **unsure** for a maintainer to decide.
@@ -70,7 +71,7 @@ If the resource or service is deprecated, sunset, or shut down: **STOP (`blocked
 
 ### 5. Critical Data or Infrastructure Classification (Flag for Human Review)
 
-Determine whether `<Kind>` manages **critical data** or **critical infrastructure** where a subtle diff, `ForceNew` recreation, or unset bug could cause data loss, production outage, or security regression.
+Determine whether `<Kind>` manages **critical data** or **critical infrastructure** where a subtle diff or `ForceNew` recreation could cause data loss, production outage, or security regression.
 
 Resources are **critical data or infrastructure** if they fall into any of these categories:
 - **Stateful / Critical Data**: databases, storage, and key/secret material — e.g., `SQLInstance`, `SQLDatabase`, `SQLUser`, `SpannerInstance`, `SpannerDatabase`, `BigtableInstance`, `BigtableTable`, `AlloyDBCluster`, `AlloyDBInstance`, `AlloyDBBackup`, `FirestoreDatabase`, `RedisInstance`, `RedisCluster`, `StorageBucket`, `BigQueryDataset`, `BigQueryTable`, `KMSCryptoKey`, `KMSKeyRing`, `SecretManagerSecret`, `SecretManagerSecretVersion`, `PubSubTopic`, `PubSubSubscription`.
@@ -117,8 +118,8 @@ If the start block is missing, malformed, or lacks `grouped: true`, decide **uns
   - Starts the grouped graph; PR requires backward-compatibility verification and human review/merge (no `overseer/auto-merge`).
 - **ready (critical data or infrastructure — whether alpha OR non-alpha)**:
   - Labels: `[overseer/graph, tf-field/critical-infra]`
-  - Starts the grouped graph, disables auto-merge, and propagates `tf-field/critical-infra` onto the PR via `pr-labels-from-parent` (explicitly blocked from `auto-merge.yaml` and preserved across re-assessments) so a human carefully reviews `ForceNew`, unset behavior, and backward compatibility.
-- **blocked** (not TF/DCL default controller, invalid/already-present/breaking field, deprecated/shut-down resource, or conflicting active PR):
+  - Starts the grouped graph, disables auto-merge, and propagates `tf-field/critical-infra` onto the PR via `pr-labels-from-parent` (explicitly blocked from `auto-merge.yaml` and preserved across re-assessments) so a human carefully reviews `ForceNew`, default/diff behavior, and backward compatibility. (Under KCC's default contract, omitted/removed optional fields remain unmanaged; if the issue specifically asks for explicit unset/clearing semantics, note that it needs separate human design.)
+- **blocked** (resource not found / no CRD, invalid/already-present/breaking field, deprecated/shut-down resource, or conflicting active PR):
   - Labels: `[overseer/stop]`
 - **unsure** (cannot confirm API validity, deprecation status, ignored-field rationale, or missing/malformed `factory-graph` start block):
   - Labels: `[overseer/stop, overseer/needs-human]`
@@ -134,7 +135,7 @@ Start with one summary line:
 - `**Blocked: recommend overseer/stop.**`
 - `**Needs a person to check.**`
 
-Then include one bullet per check, quoting concrete evidence (file paths, `static_config.go` entry, CRD versions, TF resource name or DCL service/version, API reference, deprecation evidence, critical-infra classification, and start block check):
+Then include one bullet per check, quoting concrete evidence (file paths, `static_config.go` entry, CRD versions, TF resource name / DCL service+version / Direct proto & fuzzer entry, API reference, deprecation evidence, critical-infra classification, and start block check):
 - **Controller mode**
 - **Field validity**
 - **Resource deprecation**
@@ -143,6 +144,6 @@ Then include one bullet per check, quoting concrete evidence (file paths, `stati
 - **Start block**
 
 End with:
-- When **ready**: state the labels applied and (if critical data/infrastructure) call out the specific review risks (`ForceNew`, default/diff behavior, unset behavior, backward compatibility).
+- When **ready**: state the labels applied and (if critical data/infrastructure) call out the specific review risks (`ForceNew`, default/diff behavior, backward compatibility; and flag for separate human design if the issue specifically requests explicit unset semantics).
 - When **blocked**: `To unblock:` (or why to close/redirect to Direct or `kcc-brownfield`).
 - When **unsure**: `To check:` with exact questions or the corrected `factory-graph` block for a maintainer to add.

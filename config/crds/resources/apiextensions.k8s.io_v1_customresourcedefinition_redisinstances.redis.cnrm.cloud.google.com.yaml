@@ -252,6 +252,10 @@ spec:
                       type: string
                   type: object
                 type: array
+              maintenanceVersion:
+                description: Optional. The self service update maintenance version.
+                  The version is date based such as "20210712_00_00".
+                type: string
               memorySizeGb:
                 description: Redis memory size in GiB.
                 format: int64
@@ -359,6 +363,12 @@ spec:
             type: object
           status:
             properties:
+              availableMaintenanceVersions:
+                description: Output only. The available maintenance versions that
+                  an instance could update to.
+                items:
+                  type: string
+                type: array
               conditions:
                 description: Conditions represent the latest available observations
                   of the RedisInstance's current state.

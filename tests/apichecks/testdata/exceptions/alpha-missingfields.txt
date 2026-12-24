@@ -1,3 +1,6 @@
+[missing_field] crd=accessapprovalsettings.accessapproval.cnrm.cloud.google.com version=v1alpha1: field ".spec.activeKeyVersionRef" is not set; neither 'external' nor 'name' are set
+[missing_field] crd=accessapprovalsettings.accessapproval.cnrm.cloud.google.com version=v1alpha1: field ".spec.folderRef" is not set; neither 'external' nor 'name' are set
+[missing_field] crd=accessapprovalsettings.accessapproval.cnrm.cloud.google.com version=v1alpha1: field ".spec.organizationRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=accesscontextmanageraccesslevelconditions.accesscontextmanager.cnrm.cloud.google.com version=v1alpha1: field ".spec.devicePolicy.allowedDeviceManagementLevels[]" is not set in unstructured objects
 [missing_field] crd=accesscontextmanageraccesslevelconditions.accesscontextmanager.cnrm.cloud.google.com version=v1alpha1: field ".spec.devicePolicy.allowedEncryptionStatuses[]" is not set in unstructured objects
 [missing_field] crd=accesscontextmanageraccesslevelconditions.accesscontextmanager.cnrm.cloud.google.com version=v1alpha1: field ".spec.devicePolicy.osConstraints[].minimumVersion" is not set in unstructured objects
@@ -1381,6 +1384,10 @@
 [missing_field] crd=appoptimizereports.appoptimize.cnrm.cloud.google.com version=v1alpha1: field ".spec.scopes[].projectRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=assuredworkloadsworkloads.assuredworkloads.cnrm.cloud.google.com version=v1alpha1: field ".spec.enableSovereignControls" is not set in unstructured objects
 [missing_field] crd=assuredworkloadsworkloads.assuredworkloads.cnrm.cloud.google.com version=v1alpha1: field ".spec.partner" is not set in unstructured objects
+[missing_field] crd=auditmanagerauditschedules.auditmanager.cnrm.cloud.google.com version=v1alpha1: field ".spec.folderRef" is not set; neither 'external' nor 'name' are set
+[missing_field] crd=auditmanagerauditschedules.auditmanager.cnrm.cloud.google.com version=v1alpha1: field ".spec.organizationRef" is not set; neither 'external' nor 'name' are set
+[missing_field] crd=auditmanagerauditschedules.auditmanager.cnrm.cloud.google.com version=v1alpha1: field ".spec.parameterOverrides" is not set in unstructured objects
+[missing_field] crd=auditmanagerauditschedules.auditmanager.cnrm.cloud.google.com version=v1alpha1: field ".spec.scheduleConfig.timeZone" is not set in unstructured objects
 [missing_field] crd=backupdrdatasources.backupdr.cnrm.cloud.google.com version=v1alpha1: field ".spec.backupCount" is not set in unstructured objects
 [missing_field] crd=backupdrdatasources.backupdr.cnrm.cloud.google.com version=v1alpha1: field ".spec.dataSourceBackupApplianceApplication.applianceID" is not set in unstructured objects
 [missing_field] crd=backupdrdatasources.backupdr.cnrm.cloud.google.com version=v1alpha1: field ".spec.dataSourceBackupApplianceApplication.applicationID" is not set in unstructured objects
@@ -1534,17 +1541,10 @@
 [missing_field] crd=bigquerydatasetaccesses.bigquery.cnrm.cloud.google.com version=v1alpha1: field ".spec.view.datasetId" is not set in unstructured objects
 [missing_field] crd=bigquerydatasetaccesses.bigquery.cnrm.cloud.google.com version=v1alpha1: field ".spec.view.projectId" is not set in unstructured objects
 [missing_field] crd=bigquerydatasetaccesses.bigquery.cnrm.cloud.google.com version=v1alpha1: field ".spec.view.tableId" is not set in unstructured objects
-[missing_field] crd=bigquerymigrationmigrationworkflows.bigquerymigration.cnrm.cloud.google.com version=v1alpha1: field ".spec.displayName" is not set in unstructured objects
-[missing_field] crd=bigquerymigrationmigrationworkflows.bigquerymigration.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
-[missing_field] crd=bigquerymigrationmigrationworkflows.bigquerymigration.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=bigquerymigrationmigrationworkflows.bigquerymigration.cnrm.cloud.google.com version=v1alpha1: field ".spec.tasks" is not set in unstructured objects
 [missing_field] crd=bigquerymodels.bigquery.cnrm.cloud.google.com version=v1alpha1: field ".spec.encryptionConfiguration.kmsKeyRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=bigquerymodels.bigquery.cnrm.cloud.google.com version=v1alpha1: field ".spec.expirationTime" is not set in unstructured objects
 [missing_field] crd=bigquerymodels.bigquery.cnrm.cloud.google.com version=v1alpha1: field ".spec.trainingRuns[].vertexAiModelID" is not set in unstructured objects
 [missing_field] crd=bigtableclusters.bigtable.cnrm.cloud.google.com version=v1alpha1: field ".spec.encryptionConfig.kmsKeyRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=bigtablesnapshots.bigtable.cnrm.cloud.google.com version=v1alpha1: field ".spec.deleteTime" is not set in unstructured objects
-[missing_field] crd=bigtablesnapshots.bigtable.cnrm.cloud.google.com version=v1alpha1: field ".spec.description" is not set in unstructured objects
-[missing_field] crd=bigtablesnapshots.bigtable.cnrm.cloud.google.com version=v1alpha1: field ".spec.parentRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=billingaccounts.billing.cnrm.cloud.google.com version=v1alpha1: field ".spec.parentRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=binaryauthorizationplatformpolicies.binaryauthorization.cnrm.cloud.google.com version=v1alpha1: field ".spec.gkePolicy.checkSets[].checks[].imageAllowlist.allowPattern[]" is not set in unstructured objects
 [missing_field] crd=binaryauthorizationplatformpolicies.binaryauthorization.cnrm.cloud.google.com version=v1alpha1: field ".spec.gkePolicy.checkSets[].checks[].imageFreshnessCheck.maxUploadAgeDays" is not set in unstructured objects
@@ -2413,27 +2413,13 @@
 [missing_field] crd=cloudsecuritycompliancecloudcontrols.cloudsecuritycompliance.cnrm.cloud.google.com version=v1alpha1: field ".spec.parameterSpec[].validation.regexpPattern.pattern" is not set in unstructured objects
 [missing_field] crd=cloudsecuritycompliancecloudcontrols.cloudsecuritycompliance.cnrm.cloud.google.com version=v1alpha1: field ".spec.parameterSpec[].valueType" is not set in unstructured objects
 [missing_field] crd=cloudsecuritycompliancecloudcontrols.cloudsecuritycompliance.cnrm.cloud.google.com version=v1alpha1: field ".spec.remediationSteps" is not set in unstructured objects
-[missing_field] crd=cloudsecuritycompliancecloudcontrols.cloudsecuritycompliance.cnrm.cloud.google.com version=v1alpha1: field ".spec.rules[].celExpression.expression" is not set in unstructured objects
-[missing_field] crd=cloudsecuritycompliancecloudcontrols.cloudsecuritycompliance.cnrm.cloud.google.com version=v1alpha1: field ".spec.rules[].celExpression.resourceTypesValues.values[]" is not set in unstructured objects
-[missing_field] crd=cloudsecuritycompliancecloudcontrols.cloudsecuritycompliance.cnrm.cloud.google.com version=v1alpha1: field ".spec.rules[].description" is not set in unstructured objects
-[missing_field] crd=cloudsecuritycompliancecloudcontrols.cloudsecuritycompliance.cnrm.cloud.google.com version=v1alpha1: field ".spec.rules[].ruleActionTypes[]" is not set in unstructured objects
 [missing_field] crd=cloudsecuritycompliancecloudcontrols.cloudsecuritycompliance.cnrm.cloud.google.com version=v1alpha1: field ".spec.supportedCloudProviders[]" is not set in unstructured objects
 [missing_field] crd=cloudsecuritycompliancecloudcontrols.cloudsecuritycompliance.cnrm.cloud.google.com version=v1alpha1: field ".spec.supportedTargetResourceTypes[]" is not set in unstructured objects
-[missing_field] crd=cloudsecuritycomplianceframeworkdeployments.cloudsecuritycompliance.cnrm.cloud.google.com version=v1alpha1: field ".spec.cloudControlMetadata[].cloudControlDetails.cloudControlRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=cloudsecuritycomplianceframeworkdeployments.cloudsecuritycompliance.cnrm.cloud.google.com version=v1alpha1: field ".spec.cloudControlMetadata[].cloudControlDetails.majorRevisionID" is not set in unstructured objects
 [missing_field] crd=cloudsecuritycomplianceframeworkdeployments.cloudsecuritycompliance.cnrm.cloud.google.com version=v1alpha1: field ".spec.cloudControlMetadata[].cloudControlDetails.parameters[].name" is not set in unstructured objects
 [missing_field] crd=cloudsecuritycomplianceframeworkdeployments.cloudsecuritycompliance.cnrm.cloud.google.com version=v1alpha1: field ".spec.cloudControlMetadata[].cloudControlDetails.parameters[].parameterValue" is not set in unstructured objects
-[missing_field] crd=cloudsecuritycomplianceframeworkdeployments.cloudsecuritycompliance.cnrm.cloud.google.com version=v1alpha1: field ".spec.cloudControlMetadata[].enforcementMode" is not set in unstructured objects
-[missing_field] crd=cloudsecuritycomplianceframeworkdeployments.cloudsecuritycompliance.cnrm.cloud.google.com version=v1alpha1: field ".spec.description" is not set in unstructured objects
-[missing_field] crd=cloudsecuritycomplianceframeworkdeployments.cloudsecuritycompliance.cnrm.cloud.google.com version=v1alpha1: field ".spec.etag" is not set in unstructured objects
-[missing_field] crd=cloudsecuritycomplianceframeworkdeployments.cloudsecuritycompliance.cnrm.cloud.google.com version=v1alpha1: field ".spec.framework.framework" is not set in unstructured objects
-[missing_field] crd=cloudsecuritycomplianceframeworkdeployments.cloudsecuritycompliance.cnrm.cloud.google.com version=v1alpha1: field ".spec.framework.majorRevisionID" is not set in unstructured objects
-[missing_field] crd=cloudsecuritycomplianceframeworkdeployments.cloudsecuritycompliance.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
-[missing_field] crd=cloudsecuritycomplianceframeworkdeployments.cloudsecuritycompliance.cnrm.cloud.google.com version=v1alpha1: field ".spec.organizationRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=cloudsecuritycomplianceframeworkdeployments.cloudsecuritycompliance.cnrm.cloud.google.com version=v1alpha1: field ".spec.targetResourceConfig.existingTargetResource" is not set in unstructured objects
 [missing_field] crd=cloudsecuritycomplianceframeworkdeployments.cloudsecuritycompliance.cnrm.cloud.google.com version=v1alpha1: field ".spec.targetResourceConfig.targetResourceCreationConfig.folderCreationConfig.folderDisplayName" is not set in unstructured objects
 [missing_field] crd=cloudsecuritycomplianceframeworkdeployments.cloudsecuritycompliance.cnrm.cloud.google.com version=v1alpha1: field ".spec.targetResourceConfig.targetResourceCreationConfig.folderCreationConfig.parent" is not set in unstructured objects
-[missing_field] crd=cloudsecuritycomplianceframeworkdeployments.cloudsecuritycompliance.cnrm.cloud.google.com version=v1alpha1: field ".spec.targetResourceConfig.targetResourceCreationConfig.projectCreationConfig.billingAccountID" is not set in unstructured objects
+[missing_field] crd=cloudsecuritycomplianceframeworkdeployments.cloudsecuritycompliance.cnrm.cloud.google.com version=v1alpha1: field ".spec.targetResourceConfig.targetResourceCreationConfig.projectCreationConfig.billingAccountRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=cloudsecuritycomplianceframeworkdeployments.cloudsecuritycompliance.cnrm.cloud.google.com version=v1alpha1: field ".spec.targetResourceConfig.targetResourceCreationConfig.projectCreationConfig.parent" is not set in unstructured objects
 [missing_field] crd=cloudsecuritycomplianceframeworkdeployments.cloudsecuritycompliance.cnrm.cloud.google.com version=v1alpha1: field ".spec.targetResourceConfig.targetResourceCreationConfig.projectCreationConfig.projectDisplayName" is not set in unstructured objects
 [missing_field] crd=cloudsecuritycomplianceframeworks.cloudsecuritycompliance.cnrm.cloud.google.com version=v1alpha1: field ".spec.cloudControlDetails[].parameters[].name" is not set in unstructured objects
@@ -2604,8 +2590,6 @@
 [missing_field] crd=computefuturereservations.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.specificSkuProperties.instanceProperties.guestAccelerators[].acceleratorType" is not set in unstructured objects
 [missing_field] crd=computefuturereservations.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.specificSkuProperties.instanceProperties.locationHint" is not set in unstructured objects
 [missing_field] crd=computefuturereservations.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.specificSkuProperties.sourceInstanceTemplate" is not set in unstructured objects
-[missing_field] crd=computeglobalfrontendsettings.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.bundleType" is not set in unstructured objects
-[missing_field] crd=computeglobalfrontendsettings.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=computeglobalnetworkendpointgroups.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.defaultPort" is not set in unstructured objects
 [missing_field] crd=computeglobalnetworkendpointgroups.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.description" is not set in unstructured objects
 [missing_field] crd=computeglobalnetworkendpointgroups.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.networkEndpointType" is not set in unstructured objects
@@ -2619,14 +2603,6 @@
 [missing_field] crd=computeglobalvmextensionpolicies.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.rolloutOperation.rolloutInput.predefinedRolloutPlan" is not set in unstructured objects
 [missing_field] crd=computeglobalvmextensionpolicies.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.rolloutOperation.rolloutInput.retryUuid" is not set in unstructured objects
 [missing_field] crd=computehealthaggregationpolicies.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.fingerprint" is not set in unstructured objects
-[missing_field] crd=computehealthcheckservices.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.description" is not set in unstructured objects
-[missing_field] crd=computehealthcheckservices.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.fingerprint" is not set in unstructured objects
-[missing_field] crd=computehealthcheckservices.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.healthCheckRefs[]" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=computehealthcheckservices.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.healthStatusAggregationPolicy" is not set in unstructured objects
-[missing_field] crd=computehealthcheckservices.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
-[missing_field] crd=computehealthcheckservices.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.networkEndpointGroupRefs[]" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=computehealthcheckservices.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.notificationEndpoints[]" is not set in unstructured objects
-[missing_field] crd=computehealthcheckservices.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=computehealthsources.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.fingerprint" is not set in unstructured objects
 [missing_field] crd=computehealthsources.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.sources[].external" is not set in unstructured objects
 [missing_field] crd=computehealthsources.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.sources[].namespace" is not set in unstructured objects
@@ -2693,15 +2669,6 @@
 [missing_field] crd=computenetworkpeeringroutesconfigs.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.importCustomRoutes" is not set in unstructured objects
 [missing_field] crd=computenetworkpeeringroutesconfigs.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.networkRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=computenetworkpeeringroutesconfigs.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=computenotificationendpoints.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.description" is not set in unstructured objects
-[missing_field] crd=computenotificationendpoints.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.grpcSettings.authority" is not set in unstructured objects
-[missing_field] crd=computenotificationendpoints.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.grpcSettings.endpoint" is not set in unstructured objects
-[missing_field] crd=computenotificationendpoints.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.grpcSettings.payloadName" is not set in unstructured objects
-[missing_field] crd=computenotificationendpoints.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.grpcSettings.resendInterval.nanos" is not set in unstructured objects
-[missing_field] crd=computenotificationendpoints.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.grpcSettings.resendInterval.seconds" is not set in unstructured objects
-[missing_field] crd=computenotificationendpoints.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.grpcSettings.retryDurationSec" is not set in unstructured objects
-[missing_field] crd=computenotificationendpoints.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
-[missing_field] crd=computenotificationendpoints.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=computeorganizationsecuritypolicyassociations.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.policyId" is not set in unstructured objects
 [missing_field] crd=computeorganizationsecuritypolicyrules.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.action" is not set in unstructured objects
 [missing_field] crd=computeorganizationsecuritypolicyrules.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.description" is not set in unstructured objects
@@ -2955,11 +2922,6 @@
 [missing_field] crd=dataformreleaseconfigs.dataform.cnrm.cloud.google.com version=v1alpha1: field ".spec.codeCompilationConfig.defaultNotebookRuntimeOptions.aiPlatformNotebookRuntimeTemplateRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=dataformreleaseconfigs.dataform.cnrm.cloud.google.com version=v1alpha1: field ".spec.codeCompilationConfig.defaultNotebookRuntimeOptions.gcsOutputBucketRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=dataformreleaseconfigs.dataform.cnrm.cloud.google.com version=v1alpha1: field ".spec.releaseCompilationResultRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=datalabelingannotationspecsets.datalabeling.cnrm.cloud.google.com version=v1alpha1: field ".spec.annotationSpecs[].description" is not set in unstructured objects
-[missing_field] crd=datalabelingannotationspecsets.datalabeling.cnrm.cloud.google.com version=v1alpha1: field ".spec.annotationSpecs[].displayName" is not set in unstructured objects
-[missing_field] crd=datalabelingannotationspecsets.datalabeling.cnrm.cloud.google.com version=v1alpha1: field ".spec.description" is not set in unstructured objects
-[missing_field] crd=datalabelingannotationspecsets.datalabeling.cnrm.cloud.google.com version=v1alpha1: field ".spec.displayName" is not set in unstructured objects
-[missing_field] crd=datalabelingannotationspecsets.datalabeling.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=datalabelingevaluationjobs.datalabeling.cnrm.cloud.google.com version=v1alpha1: field ".spec.annotationSpecSet" is not set in unstructured objects
 [missing_field] crd=datalabelingevaluationjobs.datalabeling.cnrm.cloud.google.com version=v1alpha1: field ".spec.description" is not set in unstructured objects
 [missing_field] crd=datalabelingevaluationjobs.datalabeling.cnrm.cloud.google.com version=v1alpha1: field ".spec.evaluationJobConfig.bigqueryImportKeys" is not set in unstructured objects
@@ -2997,6 +2959,8 @@
 [missing_field] crd=datalabelingevaluationjobs.datalabeling.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=datalabelingevaluationjobs.datalabeling.cnrm.cloud.google.com version=v1alpha1: field ".spec.schedule" is not set in unstructured objects
 [missing_field] crd=datalabelinginstructions.datalabeling.cnrm.cloud.google.com version=v1alpha1: field ".spec.csvInstruction.gcsFileURI" is not set in unstructured objects
+[missing_field] crd=datalineageconfigs.datalineage.cnrm.cloud.google.com version=v1alpha1: field ".spec.folderRef" is not set; neither 'external' nor 'name' are set
+[missing_field] crd=datalineageconfigs.datalineage.cnrm.cloud.google.com version=v1alpha1: field ".spec.organizationRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=datamigrationconnectionprofiles.datamigration.cnrm.cloud.google.com version=v1alpha1: field ".spec.alloydb.clusterID" is not set in unstructured objects
 [missing_field] crd=datamigrationconnectionprofiles.datamigration.cnrm.cloud.google.com version=v1alpha1: field ".spec.alloydb.settings.encryptionConfig.kmsKeyName" is not set in unstructured objects
 [missing_field] crd=datamigrationconnectionprofiles.datamigration.cnrm.cloud.google.com version=v1alpha1: field ".spec.alloydb.settings.initialUser.password" is not set in unstructured objects
@@ -3797,17 +3761,8 @@
 [missing_field] crd=devicestreamingsessions.devicestreaming.cnrm.cloud.google.com version=v1alpha1: field ".spec.androidDevice.locale" is not set in unstructured objects
 [missing_field] crd=devicestreamingsessions.devicestreaming.cnrm.cloud.google.com version=v1alpha1: field ".spec.androidDevice.orientation" is not set in unstructured objects
 [missing_field] crd=devicestreamingsessions.devicestreaming.cnrm.cloud.google.com version=v1alpha1: field ".spec.expireTime" is not set in unstructured objects
-[missing_field] crd=dialogflowagents.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.apiVersion" is not set in unstructured objects
 [missing_field] crd=dialogflowagents.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.avatarUri" is not set in unstructured objects
-[missing_field] crd=dialogflowagents.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.classificationThreshold" is not set in unstructured objects
-[missing_field] crd=dialogflowagents.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.defaultLanguageCode" is not set in unstructured objects
-[missing_field] crd=dialogflowagents.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.description" is not set in unstructured objects
-[missing_field] crd=dialogflowagents.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.displayName" is not set in unstructured objects
-[missing_field] crd=dialogflowagents.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.enableLogging" is not set in unstructured objects
-[missing_field] crd=dialogflowagents.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.matchMode" is not set in unstructured objects
-[missing_field] crd=dialogflowagents.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.supportedLanguageCodes[]" is not set in unstructured objects
 [missing_field] crd=dialogflowagents.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.tier" is not set in unstructured objects
-[missing_field] crd=dialogflowagents.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.timeZone" is not set in unstructured objects
 [missing_field] crd=dialogflowcompanionagents.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.cesToolSpecs[].cesToolRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=dialogflowcompanionagents.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.cesToolSpecs[].confirmationRequirement" is not set in unstructured objects
 [missing_field] crd=dialogflowcompanionagents.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.skillConfigs[].guidanceSkillConfig.knowledgeSource" is not set in unstructured objects
@@ -3900,20 +3855,16 @@
 [missing_field] crd=dialogflowconversationprofiles.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.timeZone" is not set in unstructured objects
 [missing_field] crd=dialogflowconversationprofiles.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.ttsConfig.effectsProfileID[]" is not set in unstructured objects
 [missing_field] crd=dialogflowconversationprofiles.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.ttsConfig.pitch" is not set in unstructured objects
+[missing_field] crd=dialogflowconversationprofiles.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.ttsConfig.pronunciations[].phoneticEncoding" is not set in unstructured objects
+[missing_field] crd=dialogflowconversationprofiles.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.ttsConfig.pronunciations[].phrase" is not set in unstructured objects
+[missing_field] crd=dialogflowconversationprofiles.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.ttsConfig.pronunciations[].pronunciation" is not set in unstructured objects
 [missing_field] crd=dialogflowconversationprofiles.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.ttsConfig.speakingRate" is not set in unstructured objects
 [missing_field] crd=dialogflowconversationprofiles.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.ttsConfig.voice.name" is not set in unstructured objects
 [missing_field] crd=dialogflowconversationprofiles.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.ttsConfig.voice.ssmlGender" is not set in unstructured objects
 [missing_field] crd=dialogflowconversationprofiles.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.ttsConfig.volumeGainDb" is not set in unstructured objects
 [missing_field] crd=dialogflowcxagents.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.securitySettings" is not set in unstructured objects
 [missing_field] crd=dialogflowcxentitytypes.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.languageCode" is not set in unstructured objects
-[missing_field] crd=dialogflowcxenvironments.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.description" is not set in unstructured objects
-[missing_field] crd=dialogflowcxenvironments.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.displayName" is not set in unstructured objects
-[missing_field] crd=dialogflowcxenvironments.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
-[missing_field] crd=dialogflowcxenvironments.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=dialogflowcxenvironments.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.testCasesConfig.enableContinuousRun" is not set in unstructured objects
-[missing_field] crd=dialogflowcxenvironments.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.testCasesConfig.enablePredeploymentRun" is not set in unstructured objects
 [missing_field] crd=dialogflowcxenvironments.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.testCasesConfig.testCases[]" is not set in unstructured objects
-[missing_field] crd=dialogflowcxenvironments.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.versionConfigs[].version" is not set in unstructured objects
 [missing_field] crd=dialogflowcxenvironments.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.webhookConfig.webhookOverrides[].disabled" is not set in unstructured objects
 [missing_field] crd=dialogflowcxenvironments.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.webhookConfig.webhookOverrides[].displayName" is not set in unstructured objects
 [missing_field] crd=dialogflowcxenvironments.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.webhookConfig.webhookOverrides[].genericWebService.allowedCACerts[]" is not set in unstructured objects
@@ -4002,40 +3953,30 @@
 [missing_field] crd=dialogflowcxflows.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.transitionRoutes[].triggerFulfillment.setParameterActions[].value" is not set in unstructured objects
 [missing_field] crd=dialogflowcxflows.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.transitionRoutes[].triggerFulfillment.tag" is not set in unstructured objects
 [missing_field] crd=dialogflowcxflows.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.transitionRoutes[].triggerFulfillment.webhook" is not set in unstructured objects
-[missing_field] crd=dialogflowcxintents.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.description" is not set in unstructured objects
-[missing_field] crd=dialogflowcxintents.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.displayName" is not set in unstructured objects
 [missing_field] crd=dialogflowcxintents.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.isFallback" is not set in unstructured objects
 [missing_field] crd=dialogflowcxintents.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.languageCode" is not set in unstructured objects
 [missing_field] crd=dialogflowcxintents.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.parameters[].entityType" is not set in unstructured objects
 [missing_field] crd=dialogflowcxintents.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.parameters[].id" is not set in unstructured objects
 [missing_field] crd=dialogflowcxintents.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.parameters[].isList" is not set in unstructured objects
 [missing_field] crd=dialogflowcxintents.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.parameters[].redact" is not set in unstructured objects
-[missing_field] crd=dialogflowcxintents.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.parent" is not set in unstructured objects
 [missing_field] crd=dialogflowcxintents.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.priority" is not set in unstructured objects
 [missing_field] crd=dialogflowcxintents.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.trainingPhrases[].id" is not set in unstructured objects
 [missing_field] crd=dialogflowcxintents.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.trainingPhrases[].parts[].parameterId" is not set in unstructured objects
 [missing_field] crd=dialogflowcxintents.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.trainingPhrases[].parts[].text" is not set in unstructured objects
 [missing_field] crd=dialogflowcxintents.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.trainingPhrases[].repeatCount" is not set in unstructured objects
-[missing_field] crd=dialogflowcxpages.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.displayName" is not set in unstructured objects
 [missing_field] crd=dialogflowcxpages.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.entryFulfillment.conditionalCases[].cases" is not set in unstructured objects
-[missing_field] crd=dialogflowcxpages.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.entryFulfillment.messages[].channel" is not set in unstructured objects
 [missing_field] crd=dialogflowcxpages.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.entryFulfillment.messages[].conversationSuccess.metadata" is not set in unstructured objects
 [missing_field] crd=dialogflowcxpages.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.entryFulfillment.messages[].liveAgentHandoff.metadata" is not set in unstructured objects
 [missing_field] crd=dialogflowcxpages.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.entryFulfillment.messages[].outputAudioText.allowPlaybackInterruption" is not set in unstructured objects
 [missing_field] crd=dialogflowcxpages.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.entryFulfillment.messages[].outputAudioText.ssml" is not set in unstructured objects
-[missing_field] crd=dialogflowcxpages.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.entryFulfillment.messages[].outputAudioText.text" is not set in unstructured objects
 [missing_field] crd=dialogflowcxpages.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.entryFulfillment.messages[].payload" is not set in unstructured objects
 [missing_field] crd=dialogflowcxpages.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.entryFulfillment.messages[].playAudio.allowPlaybackInterruption" is not set in unstructured objects
 [missing_field] crd=dialogflowcxpages.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.entryFulfillment.messages[].playAudio.audioUri" is not set in unstructured objects
 [missing_field] crd=dialogflowcxpages.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.entryFulfillment.messages[].telephonyTransferCall.phoneNumber" is not set in unstructured objects
 [missing_field] crd=dialogflowcxpages.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.entryFulfillment.messages[].text.allowPlaybackInterruption" is not set in unstructured objects
-[missing_field] crd=dialogflowcxpages.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.entryFulfillment.messages[].text.text[]" is not set in unstructured objects
 [missing_field] crd=dialogflowcxpages.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.entryFulfillment.returnPartialResponses" is not set in unstructured objects
-[missing_field] crd=dialogflowcxpages.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.entryFulfillment.setParameterActions[].parameter" is not set in unstructured objects
-[missing_field] crd=dialogflowcxpages.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.entryFulfillment.setParameterActions[].value" is not set in unstructured objects
 [missing_field] crd=dialogflowcxpages.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.entryFulfillment.tag" is not set in unstructured objects
 [missing_field] crd=dialogflowcxpages.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.entryFulfillment.webhook" is not set in unstructured objects
-[missing_field] crd=dialogflowcxpages.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.eventHandlers[].event" is not set in unstructured objects
 [missing_field] crd=dialogflowcxpages.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.eventHandlers[].name" is not set in unstructured objects
 [missing_field] crd=dialogflowcxpages.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.eventHandlers[].targetFlow" is not set in unstructured objects
 [missing_field] crd=dialogflowcxpages.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.eventHandlers[].targetPage" is not set in unstructured objects
@@ -4051,7 +3992,6 @@
 [missing_field] crd=dialogflowcxpages.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.eventHandlers[].triggerFulfillment.messages[].playAudio.audioUri" is not set in unstructured objects
 [missing_field] crd=dialogflowcxpages.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.eventHandlers[].triggerFulfillment.messages[].telephonyTransferCall.phoneNumber" is not set in unstructured objects
 [missing_field] crd=dialogflowcxpages.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.eventHandlers[].triggerFulfillment.messages[].text.allowPlaybackInterruption" is not set in unstructured objects
-[missing_field] crd=dialogflowcxpages.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.eventHandlers[].triggerFulfillment.messages[].text.text[]" is not set in unstructured objects
 [missing_field] crd=dialogflowcxpages.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.eventHandlers[].triggerFulfillment.returnPartialResponses" is not set in unstructured objects
 [missing_field] crd=dialogflowcxpages.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.eventHandlers[].triggerFulfillment.setParameterActions[].parameter" is not set in unstructured objects
 [missing_field] crd=dialogflowcxpages.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.eventHandlers[].triggerFulfillment.setParameterActions[].value" is not set in unstructured objects
@@ -4104,9 +4044,7 @@
 [missing_field] crd=dialogflowcxpages.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.form.parameters[].redact" is not set in unstructured objects
 [missing_field] crd=dialogflowcxpages.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.form.parameters[].required" is not set in unstructured objects
 [missing_field] crd=dialogflowcxpages.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.languageCode" is not set in unstructured objects
-[missing_field] crd=dialogflowcxpages.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.parent" is not set in unstructured objects
 [missing_field] crd=dialogflowcxpages.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.transitionRouteGroups[]" is not set in unstructured objects
-[missing_field] crd=dialogflowcxpages.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.transitionRoutes[].condition" is not set in unstructured objects
 [missing_field] crd=dialogflowcxpages.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.transitionRoutes[].description" is not set in unstructured objects
 [missing_field] crd=dialogflowcxpages.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.transitionRoutes[].intent" is not set in unstructured objects
 [missing_field] crd=dialogflowcxpages.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.transitionRoutes[].name" is not set in unstructured objects
@@ -4124,7 +4062,6 @@
 [missing_field] crd=dialogflowcxpages.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.transitionRoutes[].triggerFulfillment.messages[].playAudio.audioUri" is not set in unstructured objects
 [missing_field] crd=dialogflowcxpages.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.transitionRoutes[].triggerFulfillment.messages[].telephonyTransferCall.phoneNumber" is not set in unstructured objects
 [missing_field] crd=dialogflowcxpages.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.transitionRoutes[].triggerFulfillment.messages[].text.allowPlaybackInterruption" is not set in unstructured objects
-[missing_field] crd=dialogflowcxpages.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.transitionRoutes[].triggerFulfillment.messages[].text.text[]" is not set in unstructured objects
 [missing_field] crd=dialogflowcxpages.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.transitionRoutes[].triggerFulfillment.returnPartialResponses" is not set in unstructured objects
 [missing_field] crd=dialogflowcxpages.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.transitionRoutes[].triggerFulfillment.setParameterActions[].parameter" is not set in unstructured objects
 [missing_field] crd=dialogflowcxpages.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.transitionRoutes[].triggerFulfillment.setParameterActions[].value" is not set in unstructured objects
@@ -4190,16 +4127,8 @@
 [missing_field] crd=dialogflowcxsecuritysettings.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.audioExportSettings.gcsBucket" is not set in unstructured objects
 [missing_field] crd=dialogflowcxsecuritysettings.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.audioExportSettings.storeTtsAudio" is not set in unstructured objects
 [missing_field] crd=dialogflowcxsecuritysettings.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.deidentifyTemplate" is not set in unstructured objects
-[missing_field] crd=dialogflowcxsecuritysettings.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.displayName" is not set in unstructured objects
-[missing_field] crd=dialogflowcxsecuritysettings.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.insightsExportSettings.enableInsightsExport" is not set in unstructured objects
 [missing_field] crd=dialogflowcxsecuritysettings.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.inspectTemplate" is not set in unstructured objects
-[missing_field] crd=dialogflowcxsecuritysettings.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
-[missing_field] crd=dialogflowcxsecuritysettings.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=dialogflowcxsecuritysettings.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.purgeDataTypes[]" is not set in unstructured objects
-[missing_field] crd=dialogflowcxsecuritysettings.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.redactionScope" is not set in unstructured objects
-[missing_field] crd=dialogflowcxsecuritysettings.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.redactionStrategy" is not set in unstructured objects
 [missing_field] crd=dialogflowcxsecuritysettings.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.retentionStrategy" is not set in unstructured objects
-[missing_field] crd=dialogflowcxsecuritysettings.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.retentionWindowDays" is not set in unstructured objects
 [missing_field] crd=dialogflowcxtools.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.dataStoreSpec.dataStoreConnections[].dataStoreRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=dialogflowcxtools.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.dataStoreSpec.dataStoreConnections[].dataStoreType" is not set in unstructured objects
 [missing_field] crd=dialogflowcxtools.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.dataStoreSpec.dataStoreConnections[].documentProcessingMode" is not set in unstructured objects
@@ -4252,7 +4181,6 @@
 [missing_field] crd=dialogflowcxwebhooks.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.serviceDirectory.genericWebService.requestHeaders" is not set in unstructured objects
 [missing_field] crd=dialogflowcxwebhooks.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.serviceDirectory.genericWebService.uri" is not set in unstructured objects
 [missing_field] crd=dialogflowcxwebhooks.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.serviceDirectory.service" is not set in unstructured objects
-[missing_field] crd=dialogflowentitytypes.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.enableFuzzyExtraction" is not set in unstructured objects
 [missing_field] crd=dialogflowfulfillments.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.features[].type" is not set in unstructured objects
 [missing_field] crd=dialogflowfulfillments.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.genericWebService.password" is not set in unstructured objects
 [missing_field] crd=dialogflowfulfillments.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.genericWebService.requestHeaders" is not set in unstructured objects
@@ -4301,6 +4229,29 @@
 [missing_field] crd=dialogflowintents.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.priority" is not set in unstructured objects
 [missing_field] crd=dialogflowintents.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.resetContexts" is not set in unstructured objects
 [missing_field] crd=dialogflowintents.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.webhookState" is not set in unstructured objects
+[missing_field] crd=dialogflowtools.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.connectorSpec.actions[].connectionActionID" is not set in unstructured objects
+[missing_field] crd=dialogflowtools.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.connectorSpec.actions[].entityOperation.entityID" is not set in unstructured objects
+[missing_field] crd=dialogflowtools.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.connectorSpec.actions[].entityOperation.operation" is not set in unstructured objects
+[missing_field] crd=dialogflowtools.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.connectorSpec.actions[].inputFields[]" is not set in unstructured objects
+[missing_field] crd=dialogflowtools.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.connectorSpec.actions[].outputFields[]" is not set in unstructured objects
+[missing_field] crd=dialogflowtools.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.connectorSpec.connectionRef" is not set; neither 'external' nor 'name' are set
+[missing_field] crd=dialogflowtools.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.functionSpec.methodType" is not set in unstructured objects
+[missing_field] crd=dialogflowtools.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.openAPISpec.authentication.apiKeyConfig.apiKey" is not set in unstructured objects
+[missing_field] crd=dialogflowtools.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.openAPISpec.authentication.apiKeyConfig.keyName" is not set in unstructured objects
+[missing_field] crd=dialogflowtools.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.openAPISpec.authentication.apiKeyConfig.requestLocation" is not set in unstructured objects
+[missing_field] crd=dialogflowtools.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.openAPISpec.authentication.apiKeyConfig.secretVersionForAPIKeyRef" is not set; neither 'external' nor 'name' are set
+[missing_field] crd=dialogflowtools.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.openAPISpec.authentication.bearerTokenConfig.secretVersionForTokenRef" is not set; neither 'external' nor 'name' are set
+[missing_field] crd=dialogflowtools.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.openAPISpec.authentication.bearerTokenConfig.token" is not set in unstructured objects
+[missing_field] crd=dialogflowtools.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.openAPISpec.authentication.oauthConfig.clientID" is not set in unstructured objects
+[missing_field] crd=dialogflowtools.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.openAPISpec.authentication.oauthConfig.clientSecret" is not set in unstructured objects
+[missing_field] crd=dialogflowtools.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.openAPISpec.authentication.oauthConfig.oauthGrantType" is not set in unstructured objects
+[missing_field] crd=dialogflowtools.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.openAPISpec.authentication.oauthConfig.scopes[]" is not set in unstructured objects
+[missing_field] crd=dialogflowtools.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.openAPISpec.authentication.oauthConfig.secretVersionForClientSecretRef" is not set; neither 'external' nor 'name' are set
+[missing_field] crd=dialogflowtools.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.openAPISpec.authentication.oauthConfig.tokenEndpoint" is not set in unstructured objects
+[missing_field] crd=dialogflowtools.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.openAPISpec.authentication.serviceAgentAuthConfig.serviceAgentAuth" is not set in unstructured objects
+[missing_field] crd=dialogflowtools.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.openAPISpec.serviceDirectoryConfig.serviceRef" is not set; neither 'external' nor 'name' are set
+[missing_field] crd=dialogflowtools.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.openAPISpec.tlsConfig.caCerts[].cert" is not set in unstructured objects
+[missing_field] crd=dialogflowtools.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.openAPISpec.tlsConfig.caCerts[].displayName" is not set in unstructured objects
 [missing_field] crd=discoveryengineassistants.discoveryengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.customerPolicy.dataProtectionPolicy.sensitiveDataProtectionPolicy.policyRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=discoveryengineassistants.discoveryengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.customerPolicy.modelArmorConfig.failureMode" is not set in unstructured objects
 [missing_field] crd=discoveryengineassistants.discoveryengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.customerPolicy.modelArmorConfig.responseTemplateRef" is not set; neither 'external' nor 'name' are set
@@ -4437,9 +4388,7 @@
 [missing_field] crd=discoveryengineengines.discoveryengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.chatEngineConfig.agentCreationConfig.timeZone" is not set in unstructured objects
 [missing_field] crd=discoveryengineengines.discoveryengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.chatEngineConfig.allowCrossRegion" is not set in unstructured objects
 [missing_field] crd=discoveryengineengines.discoveryengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.chatEngineConfig.dialogflowAgentToLink" is not set in unstructured objects
-[missing_field] crd=discoveryengineidentitymappingstores.discoveryengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.kmsKeyName" is not set in unstructured objects
-[missing_field] crd=discoveryengineidentitymappingstores.discoveryengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
-[missing_field] crd=discoveryengineidentitymappingstores.discoveryengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
+[missing_field] crd=discoveryengineidentitymappingstores.discoveryengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.kmsKeyRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=discoveryenginelicenseconfigs.discoveryengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.endDate.day" is not set in unstructured objects
 [missing_field] crd=discoveryenginelicenseconfigs.discoveryengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.endDate.month" is not set in unstructured objects
 [missing_field] crd=discoveryenginelicenseconfigs.discoveryengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.endDate.year" is not set in unstructured objects
@@ -7051,13 +7000,6 @@
 [missing_field] crd=livestreamchannels.livestream.cnrm.cloud.google.com version=v1alpha1: field ".spec.timecodeConfig.timeZone.id" is not set in unstructured objects
 [missing_field] crd=livestreamchannels.livestream.cnrm.cloud.google.com version=v1alpha1: field ".spec.timecodeConfig.timeZone.version" is not set in unstructured objects
 [missing_field] crd=livestreamchannels.livestream.cnrm.cloud.google.com version=v1alpha1: field ".spec.timecodeConfig.utcOffset" is not set in unstructured objects
-[missing_field] crd=livestreamclips.livestream.cnrm.cloud.google.com version=v1alpha1: field ".spec.clipManifests[].manifestKey" is not set in unstructured objects
-[missing_field] crd=livestreamclips.livestream.cnrm.cloud.google.com version=v1alpha1: field ".spec.labels" is not set in unstructured objects
-[missing_field] crd=livestreamclips.livestream.cnrm.cloud.google.com version=v1alpha1: field ".spec.outputType" is not set in unstructured objects
-[missing_field] crd=livestreamclips.livestream.cnrm.cloud.google.com version=v1alpha1: field ".spec.outputURI" is not set in unstructured objects
-[missing_field] crd=livestreamclips.livestream.cnrm.cloud.google.com version=v1alpha1: field ".spec.parentRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=livestreamclips.livestream.cnrm.cloud.google.com version=v1alpha1: field ".spec.slices[].timeSlice.markinTime" is not set in unstructured objects
-[missing_field] crd=livestreamclips.livestream.cnrm.cloud.google.com version=v1alpha1: field ".spec.slices[].timeSlice.markoutTime" is not set in unstructured objects
 [missing_field] crd=livestreampools.livestream.cnrm.cloud.google.com version=v1alpha1: field ".spec.networkConfig.peeredNetworkRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=loggingcmeksettings.logging.cnrm.cloud.google.com version=v1alpha1: field ".spec.billingAccountRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=loggingcmeksettings.logging.cnrm.cloud.google.com version=v1alpha1: field ".spec.folderRef" is not set; neither 'external' nor 'name' are set
@@ -8045,13 +7987,6 @@
 [missing_field] crd=securitycentersecurityhealthanalyticscustommodules.securitycenter.cnrm.cloud.google.com version=v1alpha1: field ".spec.customConfig.predicate.title" is not set in unstructured objects
 [missing_field] crd=securitycentersecurityhealthanalyticscustommodules.securitycenter.cnrm.cloud.google.com version=v1alpha1: field ".spec.folderRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=securitycentersecurityhealthanalyticscustommodules.securitycenter.cnrm.cloud.google.com version=v1alpha1: field ".spec.organizationRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=securitypostureposturedeployments.securityposture.cnrm.cloud.google.com version=v1alpha1: field ".spec.annotations" is not set in unstructured objects
-[missing_field] crd=securitypostureposturedeployments.securityposture.cnrm.cloud.google.com version=v1alpha1: field ".spec.description" is not set in unstructured objects
-[missing_field] crd=securitypostureposturedeployments.securityposture.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
-[missing_field] crd=securitypostureposturedeployments.securityposture.cnrm.cloud.google.com version=v1alpha1: field ".spec.organizationRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=securitypostureposturedeployments.securityposture.cnrm.cloud.google.com version=v1alpha1: field ".spec.postureRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=securitypostureposturedeployments.securityposture.cnrm.cloud.google.com version=v1alpha1: field ".spec.postureRevisionID" is not set in unstructured objects
-[missing_field] crd=securitypostureposturedeployments.securityposture.cnrm.cloud.google.com version=v1alpha1: field ".spec.targetResource" is not set in unstructured objects
 [missing_field] crd=securityposturepostures.securityposture.cnrm.cloud.google.com version=v1alpha1: field ".spec.annotations" is not set in unstructured objects
 [missing_field] crd=securityposturepostures.securityposture.cnrm.cloud.google.com version=v1alpha1: field ".spec.policySets[].policies[].constraint.orgPolicyConstraint.cannedConstraintID" is not set in unstructured objects
 [missing_field] crd=securityposturepostures.securityposture.cnrm.cloud.google.com version=v1alpha1: field ".spec.policySets[].policies[].constraint.orgPolicyConstraint.policyRules[].allowAll" is not set in unstructured objects
@@ -8341,6 +8276,8 @@
 [missing_field] crd=storageinsightsdatasetconfigs.storageinsights.cnrm.cloud.google.com version=v1alpha1: field ".spec.organizationNumber" is not set in unstructured objects
 [missing_field] crd=storageinsightsdatasetconfigs.storageinsights.cnrm.cloud.google.com version=v1alpha1: field ".spec.organizationScope" is not set in unstructured objects
 [missing_field] crd=storageinsightsdatasetconfigs.storageinsights.cnrm.cloud.google.com version=v1alpha1: field ".spec.sourceFolders.folderNumbers[]" is not set in unstructured objects
+[missing_field] crd=storageintelligenceconfigs.storage.cnrm.cloud.google.com version=v1alpha1: field ".spec.folderRef" is not set; neither 'external' nor 'name' are set
+[missing_field] crd=storageintelligenceconfigs.storage.cnrm.cloud.google.com version=v1alpha1: field ".spec.organizationRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=storagerapidcaches.storage.cnrm.cloud.google.com version=v1alpha1: field ".spec.admissionPolicy" is not set in unstructured objects
 [missing_field] crd=storagerapidcaches.storage.cnrm.cloud.google.com version=v1alpha1: field ".spec.cacheType" is not set in unstructured objects
 [missing_field] crd=storagerapidcaches.storage.cnrm.cloud.google.com version=v1alpha1: field ".spec.parentRef" is not set; neither 'external' nor 'name' are set
@@ -8762,12 +8699,6 @@
 [missing_field] crd=transcoderjobtemplates.transcoder.cnrm.cloud.google.com version=v1alpha1: field ".spec.config.spriteSheets[].interval" is not set in unstructured objects
 [missing_field] crd=transcoderjobtemplates.transcoder.cnrm.cloud.google.com version=v1alpha1: field ".spec.config.spriteSheets[].quality" is not set in unstructured objects
 [missing_field] crd=transcoderjobtemplates.transcoder.cnrm.cloud.google.com version=v1alpha1: field ".spec.config.spriteSheets[].startTimeOffset" is not set in unstructured objects
-[missing_field] crd=translateadaptivemtdatasets.translate.cnrm.cloud.google.com version=v1alpha1: field ".spec.displayName" is not set in unstructured objects
-[missing_field] crd=translateadaptivemtdatasets.translate.cnrm.cloud.google.com version=v1alpha1: field ".spec.exampleCount" is not set in unstructured objects
-[missing_field] crd=translateadaptivemtdatasets.translate.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
-[missing_field] crd=translateadaptivemtdatasets.translate.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=translateadaptivemtdatasets.translate.cnrm.cloud.google.com version=v1alpha1: field ".spec.sourceLanguageCode" is not set in unstructured objects
-[missing_field] crd=translateadaptivemtdatasets.translate.cnrm.cloud.google.com version=v1alpha1: field ".spec.targetLanguageCode" is not set in unstructured objects
 [missing_field] crd=translateglossaryentries.translate.cnrm.cloud.google.com version=v1alpha1: field ".spec.description" is not set in unstructured objects
 [missing_field] crd=translateglossaryentries.translate.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
 [missing_field] crd=translateglossaryentries.translate.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
@@ -8999,31 +8930,6 @@
 [missing_field] crd=vertexaituningjobs.aiplatform.cnrm.cloud.google.com version=v1alpha1: field ".spec.supervisedTuningSpec.trainingDatasetURI" is not set in unstructured objects
 [missing_field] crd=vertexaituningjobs.aiplatform.cnrm.cloud.google.com version=v1alpha1: field ".spec.supervisedTuningSpec.validationDatasetURI" is not set in unstructured objects
 [missing_field] crd=vertexaituningjobs.aiplatform.cnrm.cloud.google.com version=v1alpha1: field ".spec.tunedModelDisplayName" is not set in unstructured objects
-[missing_field] crd=videostitchercdnkeys.videostitcher.cnrm.cloud.google.com version=v1alpha1: field ".spec.akamaiCDNKey.tokenKey" is not set in unstructured objects
-[missing_field] crd=videostitchercdnkeys.videostitcher.cnrm.cloud.google.com version=v1alpha1: field ".spec.mediaCDNKey.keyName" is not set in unstructured objects
-[missing_field] crd=videostitchercdnkeys.videostitcher.cnrm.cloud.google.com version=v1alpha1: field ".spec.mediaCDNKey.privateKey" is not set in unstructured objects
-[missing_field] crd=videostitchercdnkeys.videostitcher.cnrm.cloud.google.com version=v1alpha1: field ".spec.mediaCDNKey.tokenConfig.queryParameter" is not set in unstructured objects
-[missing_field] crd=videostitcherliveconfigs.videostitcher.cnrm.cloud.google.com version=v1alpha1: field ".spec.adTagURI" is not set in unstructured objects
-[missing_field] crd=videostitcherliveconfigs.videostitcher.cnrm.cloud.google.com version=v1alpha1: field ".spec.adTracking" is not set in unstructured objects
-[missing_field] crd=videostitcherliveconfigs.videostitcher.cnrm.cloud.google.com version=v1alpha1: field ".spec.defaultSlateRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=videostitcherliveconfigs.videostitcher.cnrm.cloud.google.com version=v1alpha1: field ".spec.gamLiveConfig.networkCode" is not set in unstructured objects
-[missing_field] crd=videostitcherliveconfigs.videostitcher.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
-[missing_field] crd=videostitcherliveconfigs.videostitcher.cnrm.cloud.google.com version=v1alpha1: field ".spec.prefetchConfig.enabled" is not set in unstructured objects
-[missing_field] crd=videostitcherliveconfigs.videostitcher.cnrm.cloud.google.com version=v1alpha1: field ".spec.prefetchConfig.initialAdRequestDuration" is not set in unstructured objects
-[missing_field] crd=videostitcherliveconfigs.videostitcher.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=videostitcherliveconfigs.videostitcher.cnrm.cloud.google.com version=v1alpha1: field ".spec.sourceFetchOptions.headers" is not set in unstructured objects
-[missing_field] crd=videostitcherliveconfigs.videostitcher.cnrm.cloud.google.com version=v1alpha1: field ".spec.sourceURI" is not set in unstructured objects
-[missing_field] crd=videostitcherliveconfigs.videostitcher.cnrm.cloud.google.com version=v1alpha1: field ".spec.stitchingPolicy" is not set in unstructured objects
-[missing_field] crd=videostitcherslates.videostitcher.cnrm.cloud.google.com version=v1alpha1: field ".spec.gamSlate.networkCode" is not set in unstructured objects
-[missing_field] crd=videostitcherslates.videostitcher.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
-[missing_field] crd=videostitcherslates.videostitcher.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=videostitcherslates.videostitcher.cnrm.cloud.google.com version=v1alpha1: field ".spec.uri" is not set in unstructured objects
-[missing_field] crd=videostitchervodconfigs.videostitcher.cnrm.cloud.google.com version=v1alpha1: field ".spec.adTagURI" is not set in unstructured objects
-[missing_field] crd=videostitchervodconfigs.videostitcher.cnrm.cloud.google.com version=v1alpha1: field ".spec.gamVodConfig.networkCode" is not set in unstructured objects
-[missing_field] crd=videostitchervodconfigs.videostitcher.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
-[missing_field] crd=videostitchervodconfigs.videostitcher.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=videostitchervodconfigs.videostitcher.cnrm.cloud.google.com version=v1alpha1: field ".spec.sourceFetchOptions.headers" is not set in unstructured objects
-[missing_field] crd=videostitchervodconfigs.videostitcher.cnrm.cloud.google.com version=v1alpha1: field ".spec.sourceURI" is not set in unstructured objects
 [missing_field] crd=visionaiannotations.visionai.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
 [missing_field] crd=visionaiannotations.visionai.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=visionaiannotations.visionai.cnrm.cloud.google.com version=v1alpha1: field ".spec.userSpecifiedAnnotation.key" is not set in unstructured objects

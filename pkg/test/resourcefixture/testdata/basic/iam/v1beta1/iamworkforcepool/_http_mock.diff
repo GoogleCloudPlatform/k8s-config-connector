@@ -1,0 +1,53 @@
+2,3c2
+< GET https://iam.googleapis.com/v1/locations/global/workforcePools/iamworkforcepool-${uniqueId}?alt=json
+< Content-Type: application/json
+---
+> GET https://iam.googleapis.com/v1/locations/global/workforcePools/iamworkforcepool-${uniqueId}?alt=json&prettyPrint=false
+18c17
+< POST https://iam.googleapis.com/v1/locations/global/workforcePools?alt=json&workforcePoolId=iamworkforcepool-${uniqueId}
+---
+> POST https://iam.googleapis.com/v1/locations/global/workforcePools?alt=json&prettyPrint=false&workforcePoolId=iamworkforcepool-${uniqueId}
+23d21
+<   "disabled": false,
+38,39c36
+< GET https://iam.googleapis.com/v1/locations/global/workforcePools/iamworkforcepool-${uniqueId}/operations/${operationID}?alt=json
+< Content-Type: application/json
+---
+> GET https://iam.googleapis.com/v1/locations/global/workforcePools/iamworkforcepool-${uniqueId}/operations/${operationID}?alt=json&prettyPrint=false
+51,52c48
+< GET https://iam.googleapis.com/v1/locations/global/workforcePools/iamworkforcepool-${uniqueId}?alt=json
+< Content-Type: application/json
+---
+> GET https://iam.googleapis.com/v1/locations/global/workforcePools/iamworkforcepool-${uniqueId}?alt=json&prettyPrint=false
+69c65
+< PATCH https://iam.googleapis.com/v1/locations/global/workforcePools/iamworkforcepool-${uniqueId}?alt=json&updateMask=description%2Cdisabled%2CdisplayName%2CsessionDuration
+---
+> PATCH https://iam.googleapis.com/v1/locations/global/workforcePools/iamworkforcepool-${uniqueId}?alt=json&prettyPrint=false&updateMask=description%2Cdisabled%2CdisplayName%2CsessionDuration
+88,89c84
+< GET https://iam.googleapis.com/v1/locations/global/workforcePools/iamworkforcepool-${uniqueId}/operations/${operationID}?alt=json
+< Content-Type: application/json
+---
+> GET https://iam.googleapis.com/v1/locations/global/workforcePools/iamworkforcepool-${uniqueId}/operations/${operationID}?alt=json&prettyPrint=false
+101,102c96
+< GET https://iam.googleapis.com/v1/locations/global/workforcePools/iamworkforcepool-${uniqueId}?alt=json
+< Content-Type: application/json
+---
+> GET https://iam.googleapis.com/v1/locations/global/workforcePools/iamworkforcepool-${uniqueId}?alt=json&prettyPrint=false
+120,121c114
+< DELETE https://iam.googleapis.com/v1/locations/global/workforcePools/iamworkforcepool-${uniqueId}?alt=json
+< Content-Type: application/json
+---
+> DELETE https://iam.googleapis.com/v1/locations/global/workforcePools/iamworkforcepool-${uniqueId}?alt=json&prettyPrint=false
+126a120,131
+>   "name": "locations/global/workforcePools/iamworkforcepool-${uniqueId}/operations/${operationID}"
+> }
+> 
+> ---
+> 
+> GET https://iam.googleapis.com/v1/locations/global/workforcePools/iamworkforcepool-${uniqueId}/operations/${operationID}?alt=json&prettyPrint=false
+> 
+> 200 OK
+> Content-Type: application/json; charset=UTF-8
+> 
+> {
+>   "done": true,

@@ -96,6 +96,32 @@ type BigQueryReservationReservationSpec struct {
 	// +kcc:proto:field=google.cloud.bigquery.reservation.v1.Reservation.reservation_group
 	// +optional
 	ReservationGroupRef *bigqueryreservationv1alpha1.BigQueryReservationReservationGroupRef `json:"reservationGroupRef,omitempty"`
+
+	// Optional. The overall max slots for the reservation, covering slotCapacity
+	// (baseline), idle slots (if ignoreIdleSlots is false), and scaled slots.
+	// Capping a reservation's idle slot usage is best effort and its usage may
+	// exceed the maxSlots value; however, autoscale.currentSlots will never
+	// exceed maxSlots - slotCapacity.
+	//
+	// Must be set together with scalingMode, must be strictly greater than
+	// slotCapacity, and is mutually exclusive with autoscale.
+	// Setting maxSlots to 0 (or unsetting both maxSlots and scalingMode) disables
+	// the maxSlots feature.
+	// +optional
+	// +kcc:proto:field=google.cloud.bigquery.reservation.v1.Reservation.max_slots
+	MaxSlots *int64 `json:"maxSlots,omitempty"`
+
+	// Optional. The scaling mode for the reservation, which determines how the
+	// reservation scales up and down. Must be set together with maxSlots.
+	//
+	// Valid values:
+	// - AUTOSCALE_ONLY: scales up only using autoscaling (requires ignoreIdleSlots: true).
+	// - IDLE_SLOTS_ONLY: scales up only using idle slots (requires ignoreIdleSlots: false).
+	// - ALL_SLOTS: scales up using idle slots first, then autoscaling (requires ignoreIdleSlots: false).
+	// +optional
+	// +kubebuilder:validation:Enum=AUTOSCALE_ONLY;IDLE_SLOTS_ONLY;ALL_SLOTS
+	// +kcc:proto:field=google.cloud.bigquery.reservation.v1.Reservation.scaling_mode
+	ScalingMode *string `json:"scalingMode,omitempty"`
 }
 
 // BigQueryReservationReservationStatus defines the config connector machine state of BigQueryReservationReservation

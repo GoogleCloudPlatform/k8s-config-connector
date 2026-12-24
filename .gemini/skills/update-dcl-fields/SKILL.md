@@ -1,6 +1,6 @@
 ---
 name: update-dcl-fields
-description: Guides modifying, patching, and updating resources and fields managed by the DCL/legacy controller, including patching the local/vendored Declarative Resource Client Library (DCL), regenerating embedded DCL schemas and CRDs, verifying unset behavior, and running real-GCP + MockGCP E2E tests.
+description: Guides modifying, patching, and updating resources and fields managed by the DCL/legacy controller, including patching the local/vendored Declarative Resource Client Library (DCL), regenerating embedded DCL schemas and CRDs, following the omitted/unset-field contract, and running real-GCP + MockGCP E2E tests.
 ---
 
 # KCC Update DCL Fields (Agentic-Friendly Guide)
@@ -50,7 +50,7 @@ Check which DCL API version directories exist for the resource (`ga`, `beta/`, `
    - **Immutable fields**: mark `x-kubernetes-immutable: true` so KCC rejects in-place mutation instead of attempting recreation.
    - **Resource references**: add `x-dcl-references` (e.g., `resource: Compute/Network`, `field: selfLink`) so KCC generates a `*Ref` field and resolves references automatically through `pkg/dcl/conversion` and `pkg/dcl/kcclite`.
    - **Server-defaulted fields**: mark `x-dcl-server-default: true` when GCP populates a default on existing resources if omitted, so DCL does not diff omitted fields against server defaults on upgrade.
-   - **Explicitly send empty / clearable fields**: set `x-dcl-send-empty: true` only when the GCP API supports clearing via empty values (and verify unset behavior in Section 4.3).
+   - **Explicitly send empty / clearable fields**: set `x-dcl-send-empty: true` only when the issue specifically requires explicit unset/clearing semantics and the GCP API supports clearing via empty values (see Section 4.3).
    - If a `<resource>_<version>_yaml_embed.go` file exists alongside `<resource>.yaml`, keep its embedded YAML in sync as well.
 
 2. **Go Schema (`services/google/<service>/[beta|alpha/]<resource>_schema.go`)**:
@@ -126,7 +126,7 @@ go vet ./pkg/dcl/... ./pkg/controller/dcl/...
 
 ---
 
-## 4. Verification, Unset Behavior & E2E Testing
+## 4. Verification & E2E Testing
 
 1. **Copyright Headers**: Any newly created `.go`/`.sh` files must use `Copyright 2026 Google LLC`. Do not change copyright years on existing files.
 2. **E2E Recording & MockGCP Alignment (CRITICAL)**:
@@ -135,14 +135,13 @@ go vet ./pkg/dcl/... ./pkg/controller/dcl/...
      - Remove `<Kind>` from `ShouldTestRereconiliation` exclusions in `tests/e2e/ratcheting.go` if still present.
      - Record real-GCP golden traffic with **`RECORD_AUDIT_PROBE=1 hack/record-gcp "fixtures/^<testname>$"`** and commit the real-GCP baseline (including `_audit_probe.log`) **before** running `hack/compare-mock`. Record `GCP_PROJECT_ID` and UTC start/end timestamps in the PR description.
      - Run `hack/compare-mock "fixtures/^<testname>$"` and align MockGCP for the new field(s) (never mask diffs in `golden_alignment_test.go`).
+     - **No Standalone Unit Tests**: Do NOT create standalone `*_test.go` files inside `mockgcp/mock<service>/` or `pkg/controller/direct/<service>/`. Resources are verified end-to-end via E2E fixtures (`create.yaml`/`update.yaml`), MockGCP alignment (`hack/compare-mock`), and the focused fuzzer (`TestFocusedMappers`).
      - Run the full service group presubmit: `dev/ci/presubmits/tests-e2e-fixtures-suite <service>`.
-3. **Check & Flag Unset Behavior (MANDATORY)**:
-   - For every newly added mutable `spec` field, evaluate whether **unsetting** (removing) the field from `spec` after it was set clears/resets it in GCP. Check these common DCL/KCC causes of broken unset behavior:
-     1. **`ServerDefault: true` / `x-dcl-server-default: true`**: DCL preserves the live GCP value when omitted (silent no-op).
-     2. **`x-kubernetes-immutable: true` / `Immutable: true`**: Removing the field is rejected as an immutable mutation.
-     3. **`expand*` / `updateMask` / missing `x-dcl-send-empty: true`**: Omitting/clearing a field drops it from the update payload or `updateMask`, leaving the previous value in GCP.
-     4. **GCP API limitation**: The underlying GCP API ignores omitted fields on PATCH or rejects clearing the field once set.
-   - Include a `### Unset Behavior` section in the PR description stating for each added field whether unsetting works cleanly or explicitly flagging `⚠️ Unset behavior will not work: <reason>`.
+3. **Follow the Omitted / Unset Field Contract**:
+   - **Default contract (unmanaged)**: If an optional field is not specified (or is removed) from `spec`, KCC leaves it unmanaged — preserving the live GCP value is expected, **not** a bug or "silent no-op".
+   - Do **not** add custom unset/clearing hacks (`x-dcl-send-empty: true`, custom `expand*` clearing logic, etc.) during a standard field-addition PR.
+   - If the user or issue **explicitly requests** unset/clearing semantics for a field, stop and flag it for separate human design.
+   - If you mention unset behavior in the PR description (or if a field is `x-kubernetes-immutable: true` / `Immutable: true`), state the actual behavior accurately without claiming unsupported clearing semantics.
 4. **Local CI/CD Presubmit Verification (CRITICAL)**:
    ```bash
    make resource-docs
@@ -160,7 +159,7 @@ go vet ./pkg/dcl/... ./pkg/controller/dcl/...
 
 Include in the PR description:
 - **Real GCP Recording Details**: `GCP_PROJECT_ID`, UTC start/end timestamps of `RECORD_AUDIT_PROBE=1 hack/record-gcp`, and confirmation that `_audit_probe.log` is committed.
-- **`### Unset Behavior`**: per-field unset analysis with clear `⚠️` flags when unsetting will not work.
+- **Omitted / Unset Behavior (only if relevant)**: By default, omitted/removed optional fields remain unmanaged (preserving the live GCP value). If the issue specifically asks for explicit unset/clearing semantics, flag it for separate human design; if you include any `### Unset Behavior` note, make sure it accurately reflects the code and GCP API.
 - **`release-note` block**:
   ````markdown
   ```release-note

@@ -296,6 +296,7 @@ func ContainerNodePoolSpec_FromProto(mapCtx *direct.MapContext, in *pb.NodePool)
 	out.NodeLocations = in.GetLocations()
 	out.PlacementPolicy = NodePool_PlacementPolicy_FromProto(mapCtx, in.GetPlacementPolicy())
 	out.QueuedProvisioning = NodePoolQueuedProvisioning_FromProto(mapCtx, in.GetQueuedProvisioning())
+	out.MaintenancePolicy = NodePoolMaintenancePolicy_FromProto(mapCtx, in.GetMaintenancePolicy())
 	out.UpgradeSettings = NodePoolUpgradeSettings_FromProto(mapCtx, in.GetUpgradeSettings())
 	out.Version = direct.LazyPtr(in.GetVersion())
 	return out
@@ -322,8 +323,45 @@ func ContainerNodePoolSpec_ToProto(mapCtx *direct.MapContext, in *krm.ContainerN
 	out.Locations = in.NodeLocations
 	out.PlacementPolicy = NodePool_PlacementPolicy_ToProto(mapCtx, in.PlacementPolicy)
 	out.QueuedProvisioning = NodePoolQueuedProvisioning_ToProto(mapCtx, in.QueuedProvisioning)
+	out.MaintenancePolicy = NodePoolMaintenancePolicy_ToProto(mapCtx, in.MaintenancePolicy)
 	out.UpgradeSettings = NodePoolUpgradeSettings_ToProto(mapCtx, in.UpgradeSettings)
 	out.Version = direct.ValueOf(in.Version)
+	return out
+}
+
+func NodePoolMaintenancePolicy_FromProto(mapCtx *direct.MapContext, in *pb.NodePool_NodePoolMaintenancePolicy) *krm.NodePoolMaintenancePolicy {
+	if in == nil {
+		return nil
+	}
+	out := &krm.NodePoolMaintenancePolicy{}
+	out.ExclusionUntilEndOfSupport = NodePoolExclusionUntilEndOfSupport_FromProto(mapCtx, in.GetExclusionUntilEndOfSupport())
+	return out
+}
+
+func NodePoolMaintenancePolicy_ToProto(mapCtx *direct.MapContext, in *krm.NodePoolMaintenancePolicy) *pb.NodePool_NodePoolMaintenancePolicy {
+	if in == nil {
+		return nil
+	}
+	out := &pb.NodePool_NodePoolMaintenancePolicy{}
+	out.ExclusionUntilEndOfSupport = NodePoolExclusionUntilEndOfSupport_ToProto(mapCtx, in.ExclusionUntilEndOfSupport)
+	return out
+}
+
+func NodePoolExclusionUntilEndOfSupport_FromProto(mapCtx *direct.MapContext, in *pb.NodePool_ExclusionUntilEndOfSupport) *krm.NodePoolExclusionUntilEndOfSupport {
+	if in == nil {
+		return nil
+	}
+	out := &krm.NodePoolExclusionUntilEndOfSupport{}
+	out.Enabled = direct.LazyPtr(in.GetEnabled())
+	return out
+}
+
+func NodePoolExclusionUntilEndOfSupport_ToProto(mapCtx *direct.MapContext, in *krm.NodePoolExclusionUntilEndOfSupport) *pb.NodePool_ExclusionUntilEndOfSupport {
+	if in == nil {
+		return nil
+	}
+	out := &pb.NodePool_ExclusionUntilEndOfSupport{}
+	out.Enabled = direct.ValueOf(in.Enabled)
 	return out
 }
 
@@ -535,6 +573,9 @@ func NodePoolNodeConfig_FromProto(mapCtx *direct.MapContext, in *pb.NodeConfig) 
 	out.NodeConfig_SoleTenantConfig = NodeConfig_SoleTenantConfig_FromProto(mapCtx, in.GetSoleTenantConfig())
 	out.ContainerdConfig = ContainerdConfig_FromProto(mapCtx, in.GetContainerdConfig())
 	out.ResourceManagerTags = map_string_string_FromProto(mapCtx, in.GetResourceManagerTags())
+	if in.FlexStart != nil {
+		out.FlexStart = direct.PtrTo(*in.FlexStart)
+	}
 	return out
 }
 
@@ -593,6 +634,9 @@ func NodePoolNodeConfig_ToProto(mapCtx *direct.MapContext, in *krm.NodePoolNodeC
 	out.SoleTenantConfig = NodeConfig_SoleTenantConfig_ToProto(mapCtx, in.NodeConfig_SoleTenantConfig)
 	out.ContainerdConfig = ContainerdConfig_ToProto(mapCtx, in.ContainerdConfig)
 	out.ResourceManagerTags = map_string_string_ToProto(mapCtx, in.ResourceManagerTags)
+	if in.FlexStart != nil {
+		out.FlexStart = direct.PtrTo(*in.FlexStart)
+	}
 	return out
 }
 
@@ -646,6 +690,10 @@ func NodepoolObservedStateStatus_FromProto(mapCtx *direct.MapContext, in *pb.Nod
 	if in.GetVersion() != "" {
 		out.Version = direct.LazyPtr(in.GetVersion())
 	}
+	out.Status = direct.Enum_FromProto(mapCtx, in.GetStatus())
+	if in.GetStatusMessage() != "" {
+		out.StatusMessage = direct.LazyPtr(in.GetStatusMessage())
+	}
 	if in.GetConfig() != nil && len(in.GetConfig().GetTaints()) > 0 {
 		out.NodeConfig = &krm.NodePoolNodeConfigObservedState{
 			Taint: direct.Slice_FromProto(mapCtx, in.GetConfig().GetTaints(), NodeTaint_FromProto),
@@ -660,6 +708,8 @@ func NodepoolObservedStateStatus_ToProto(mapCtx *direct.MapContext, in *krm.Node
 	}
 	out := &pb.NodePool{}
 	out.Version = direct.ValueOf(in.Version)
+	out.Status = direct.Enum_ToProto[pb.NodePool_Status](mapCtx, in.Status)
+	out.StatusMessage = direct.ValueOf(in.StatusMessage)
 	if in.NodeConfig != nil && len(in.NodeConfig.Taint) > 0 {
 		out.Config = &pb.NodeConfig{
 			Taints: direct.Slice_ToProto(mapCtx, in.NodeConfig.Taint, NodeTaint_ToProto),

@@ -78,12 +78,18 @@ func (m *modelEnvironment) AdapterForObject(ctx context.Context, op *directbase.
 	if err := runtime.DefaultUnstructuredConverter.FromUnstructured(u.Object, &obj); err != nil {
 		return nil, fmt.Errorf("error converting to %T: %w", obj, err)
 	}
+
+	if err := common.NormalizeGreenfieldReferences(ctx, reader, obj, nil); err != nil {
+		return nil, fmt.Errorf("normalizing references: %w", err)
+	}
+
 	i, err := obj.GetIdentity(ctx, reader)
 	if err != nil {
 		return nil, err
 	}
 	id := i.(*krm.DialogflowCXEnvironmentIdentity)
 
+	// Get dialogflowcx GCP client
 	gcpClient, err := m.client(ctx, id.Location)
 	if err != nil {
 		return nil, err
@@ -122,6 +128,10 @@ type EnvironmentAdapter struct {
 
 var _ directbase.Adapter = &EnvironmentAdapter{}
 
+// Find retrieves the GCP resource.
+// Return true means the object is found. This triggers Adapter `Update` call.
+// Return false means the object is not found. This triggers Adapter `Create` call.
+// Return a non-nil error requeues the requests.
 func (a *EnvironmentAdapter) Find(ctx context.Context) (bool, error) {
 	log := klog.FromContext(ctx)
 	log.V(2).Info("getting Environment", "name", a.id)
@@ -166,7 +176,25 @@ func (a *EnvironmentAdapter) Create(ctx context.Context, createOp *directbase.Cr
 	}
 	created, err := op.Wait(ctx)
 	if err != nil {
-		return fmt.Errorf("waiting for Environment %s: %w", a.id, err)
+		if strings.Contains(err.Error(), "missing \"value\" field") {
+			// Dialogflow CX REST API returns a google.protobuf.Struct in the LRO metadata which causes GAPIC REST unmarshaling to fail.
+			// When this happens, retrieve the created environment by listing environments under the parent and matching displayName.
+			it := a.gcpClient.ListEnvironments(ctx, &cxpb.ListEnvironmentsRequest{Parent: a.id.ParentString()})
+			for {
+				env, nextErr := it.Next()
+				if nextErr != nil {
+					break
+				}
+				if env.GetDisplayName() == resource.GetDisplayName() {
+					created = env
+					err = nil
+					break
+				}
+			}
+		}
+		if err != nil {
+			return fmt.Errorf("Environment %s waiting creation: %w", a.id, err)
+		}
 	}
 	log.V(2).Info("successfully created Environment", "name", a.id)
 
@@ -179,7 +207,13 @@ func (a *EnvironmentAdapter) Create(ctx context.Context, createOp *directbase.Cr
 	if err := parsedID.FromExternal(created.Name); err != nil {
 		return err
 	}
-	a.id.Environment = parsedID.Environment
+	resourceID := parsedID.Environment
+	if a.desired.Spec.ResourceID == nil || *a.desired.Spec.ResourceID == "" {
+		if err := createOp.SetSpecResourceID(ctx, resourceID); err != nil {
+			return err
+		}
+	}
+	a.id.Environment = resourceID
 	status.ExternalRef = direct.LazyPtr(a.id.String())
 	return createOp.UpdateStatus(ctx, status, nil)
 }
@@ -217,7 +251,18 @@ func (a *EnvironmentAdapter) Update(ctx context.Context, updateOp *directbase.Up
 		}
 		updated, err = op.Wait(ctx)
 		if err != nil {
-			return fmt.Errorf("waiting for Environment %s: %w", a.id, err)
+			if strings.Contains(err.Error(), "missing \"value\" field") {
+				// Dialogflow CX REST API returns a google.protobuf.Struct in the LRO metadata which causes GAPIC REST unmarshaling to fail.
+				// Retrieve the updated environment directly.
+				getReq := &cxpb.GetEnvironmentRequest{Name: a.id.String()}
+				if fetched, getErr := a.gcpClient.GetEnvironment(ctx, getReq); getErr == nil {
+					updated = fetched
+					err = nil
+				}
+			}
+			if err != nil {
+				return fmt.Errorf("Environment %s waiting update: %w", a.id, err)
+			}
 		}
 		log.V(2).Info("successfully updated Environment", "name", a.id)
 	}
@@ -261,6 +306,10 @@ func (a *EnvironmentAdapter) Export(ctx context.Context) (*unstructured.Unstruct
 func (a *EnvironmentAdapter) Delete(ctx context.Context, deleteOp *directbase.DeleteOperation) (bool, error) {
 	log := klog.FromContext(ctx)
 	log.V(2).Info("deleting Environment", "name", a.id)
+
+	if !a.id.HasIdentitySpecified() {
+		return true, nil
+	}
 
 	req := &cxpb.DeleteEnvironmentRequest{
 		Name: a.id.String(),

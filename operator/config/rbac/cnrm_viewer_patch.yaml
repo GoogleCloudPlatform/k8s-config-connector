@@ -16,8 +16,6 @@ apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
   creationTimestamp: null
-  labels:
-    rbac.authorization.k8s.io/aggregate-to-view: "true"
   name: viewer
 rules:
 - apiGroups:
@@ -1406,14 +1404,6 @@ rules:
   - watch
 - apiGroups:
   - vertexai.cnrm.cloud.google.com
-  resources:
-  - '*'
-  verbs:
-  - get
-  - list
-  - watch
-- apiGroups:
-  - videostitcher.cnrm.cloud.google.com
   resources:
   - '*'
   verbs:

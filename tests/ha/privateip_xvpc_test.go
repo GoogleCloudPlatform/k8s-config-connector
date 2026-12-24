@@ -89,13 +89,13 @@ func bringUpPrivateIPXVPC(ctx context.Context, e *harness.Env, s *harness.Steps)
 			t.Fatal(err)
 		}
 	})
-	s.Run("bringup/identities", []string{"bringup/preflight"}, func(t *testing.T) {
-		if err := e.CreateIdentities(ctx); err != nil {
+	s.Run("bringup/clusters-ready", []string{"bringup/clusters-start"}, func(t *testing.T) {
+		if err := e.WaitForClusters(ctx, t); err != nil {
 			t.Fatal(err)
 		}
 	})
-	s.Run("bringup/clusters-ready", []string{"bringup/clusters-start"}, func(t *testing.T) {
-		if err := e.WaitForClusters(ctx, t); err != nil {
+	s.Run("bringup/identities", []string{"bringup/clusters-ready"}, func(t *testing.T) {
+		if err := e.CreateIdentities(ctx); err != nil {
 			t.Fatal(err)
 		}
 	})
@@ -203,11 +203,12 @@ spec:
 		manifest := strings.Join(allManifests, "\n---\n")
 		e.SetResourceManifest(manifest)
 
-		for _, c := range e.Clusters() {
+		for _, c := range e.ClustersStandbyFirst() {
 			if err := e.KubectlApply(ctx, c, manifest); err != nil {
 				t.Fatalf("applying generated-id resources: %v", err)
 			}
 		}
+		expectReconciled(ctx, t, e, first)
 		expectSynced(ctx, t, e, first)
 	})
 
@@ -263,18 +264,12 @@ spec:
 		standby := e.Other(leader)
 
 		t.Cleanup(func() {
-			for _, ns := range namespaces {
-				ss := "cnrm-controller-manager-" + ns
-				_, _ = e.Kubectl(ctx, leader, "-n", harness.SystemNamespace(), "scale", "statefulset", ss, "--replicas=1")
-			}
+			_ = e.ScaleAllManagers(ctx, leader, 1)
 			_, _ = e.WaitHealthy(ctx, t, e.CurrentLeader(), healthyAfterFault)
 		})
 
-		for _, ns := range namespaces {
-			ss := "cnrm-controller-manager-" + ns
-			if _, err := e.Kubectl(ctx, leader, "-n", harness.SystemNamespace(), "scale", "statefulset", ss, "--replicas=0"); err != nil {
-				t.Fatalf("scaling down manager %s: %v", ss, err)
-			}
+		if err := e.ScaleAllManagers(ctx, leader, 0); err != nil {
+			t.Fatalf("scaling down leader managers: %v", err)
 		}
 
 		begin := time.Now()
@@ -295,11 +290,8 @@ spec:
 		e.Leads(standby, begin)
 		t.Logf("standby cluster %s automatically took over leadership", standby.Key)
 
-		for _, ns := range namespaces {
-			ss := "cnrm-controller-manager-" + ns
-			if _, err := e.Kubectl(ctx, leader, "-n", harness.SystemNamespace(), "scale", "statefulset", ss, "--replicas=1"); err != nil {
-				t.Fatalf("scaling up manager %s: %v", ss, err)
-			}
+		if err := e.ScaleAllManagers(ctx, leader, 1); err != nil {
+			t.Fatalf("scaling up leader managers: %v", err)
 		}
 		if _, err := e.WaitHealthy(ctx, t, standby, healthyAfterFault); err != nil {
 			t.Fatalf("not healthy after leader rejoined: %v", err)
@@ -316,7 +308,7 @@ spec:
 
 		t.Cleanup(func() {
 			_, _ = e.GCloud(ctx, "compute", "routers", "add-bgp-peer", rA, "--project="+proj,
-				"--region="+regionA, "--interface-name="+ifA0, "--peer-name="+peerA0,
+				"--region="+regionA, "--interface="+ifA0, "--peer-name="+peerA0,
 				"--peer-ip-address=169.254.0.2", "--peer-asn=65002", "--advertisement-mode=DEFAULT")
 			_, _ = e.WaitHealthy(ctx, t, e.CurrentLeader(), healthyAfterFault)
 		})
@@ -341,7 +333,7 @@ spec:
 
 		// Restore BGP peer
 		if _, err := e.GCloud(ctx, "compute", "routers", "add-bgp-peer", rA, "--project="+proj,
-			"--region="+regionA, "--interface-name="+ifA0, "--peer-name="+peerA0,
+			"--region="+regionA, "--interface="+ifA0, "--peer-name="+peerA0,
 			"--peer-ip-address=169.254.0.2", "--peer-asn=65002", "--advertisement-mode=DEFAULT"); err != nil {
 			t.Fatalf("restoring BGP peer: %v", err)
 		}
@@ -401,10 +393,10 @@ spec:
 
 		t.Cleanup(func() {
 			_, _ = e.GCloud(ctx, "compute", "routers", "add-bgp-peer", rA, "--project="+proj,
-				"--region="+regionA, "--interface-name="+ifA0, "--peer-name="+peerA0,
+				"--region="+regionA, "--interface="+ifA0, "--peer-name="+peerA0,
 				"--peer-ip-address=169.254.0.2", "--peer-asn=65002", "--advertisement-mode=DEFAULT")
 			_, _ = e.GCloud(ctx, "compute", "routers", "add-bgp-peer", rA, "--project="+proj,
-				"--region="+regionA, "--interface-name="+ifA1, "--peer-name="+peerA1,
+				"--region="+regionA, "--interface="+ifA1, "--peer-name="+peerA1,
 				"--peer-ip-address=169.254.1.2", "--peer-asn=65002", "--advertisement-mode=DEFAULT")
 			_, _ = e.WaitHealthy(ctx, t, leader, healthyAfterFault)
 		})
@@ -451,12 +443,12 @@ spec:
 
 		// Restore BGP peers
 		if _, err := e.GCloud(ctx, "compute", "routers", "add-bgp-peer", rA, "--project="+proj,
-			"--region="+regionA, "--interface-name="+ifA0, "--peer-name="+peerA0,
+			"--region="+regionA, "--interface="+ifA0, "--peer-name="+peerA0,
 			"--peer-ip-address=169.254.0.2", "--peer-asn=65002", "--advertisement-mode=DEFAULT"); err != nil {
 			t.Fatalf("restoring peer A0: %v", err)
 		}
 		if _, err := e.GCloud(ctx, "compute", "routers", "add-bgp-peer", rA, "--project="+proj,
-			"--region="+regionA, "--interface-name="+ifA1, "--peer-name="+peerA1,
+			"--region="+regionA, "--interface="+ifA1, "--peer-name="+peerA1,
 			"--peer-ip-address=169.254.1.2", "--peer-asn=65002", "--advertisement-mode=DEFAULT"); err != nil {
 			t.Fatalf("restoring peer A1: %v", err)
 		}
@@ -468,9 +460,10 @@ spec:
 	})
 
 	// Single-writer and created-once audit checks
+	var writes []harness.Write
 	s.Run("audit/single-writer", []string{"network/total-vpn-outage-and-recovery"}, func(t *testing.T) {
-		writes, err := e.AuditedWrites(ctx, t, started, lastChange)
-		if err != nil {
+		var err error
+		if writes, err = e.AuditedWrites(ctx, t, started, lastChange); err != nil {
 			t.Fatal(err)
 		}
 		if problems := e.SingleWriter(t, writes); len(problems) > 0 {
@@ -479,8 +472,7 @@ spec:
 	})
 
 	s.Run("audit/created-once", []string{"audit/single-writer"}, func(t *testing.T) {
-		writes, err := e.AuditedWrites(ctx, t, started, lastChange)
-		if err != nil {
+		if writes == nil {
 			t.Skip("audit log not read")
 		}
 		if again := e.CreatedAgain(writes); len(again) > 0 {

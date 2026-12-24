@@ -18,6 +18,7 @@ import (
 	"reflect"
 
 	computerefs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/compute/refs"
+	computev1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/compute/v1alpha1"
 	kmsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/kms/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/privateca/privatecarefs"
 
@@ -97,6 +98,26 @@ type InstanceBackupRetentionSettings struct {
 	RetentionUnit *string `json:"retentionUnit,omitempty"`
 }
 
+type InstanceConnectionPoolConfig struct {
+	/* True if managed connection pooling is enabled. */
+	// +optional
+	ConnectionPoolingEnabled *bool `json:"connectionPoolingEnabled,omitempty"`
+
+	/* Optional. List of connection pool configuration flags. */
+	// +optional
+	Flags []InstanceConnectionPoolFlags `json:"flags,omitempty"`
+}
+
+type InstanceConnectionPoolFlags struct {
+	/* The name of the flag. */
+	// +optional
+	Name *string `json:"name,omitempty"`
+
+	/* The value of the flag. Boolean flags are set to 'on' for true and 'off' for false. This field must be omitted if the flag doesn't take a value. */
+	// +optional
+	Value *string `json:"value,omitempty"`
+}
+
 type InstanceDataCacheConfig struct {
 	/* Whether data cache is enabled for the instance. */
 	// +optional
@@ -122,7 +143,21 @@ type InstanceDenyMaintenancePeriod struct {
 	Time string `json:"time"`
 }
 
+type InstanceFinalBackupConfig struct {
+	/* Whether the final backup is enabled for the instance. */
+	// +optional
+	Enabled *bool `json:"enabled,omitempty"`
+
+	/* The number of days to retain the final backup after the instance deletion. The final backup will be purged at (time_of_instance_deletion + retention_days). */
+	// +optional
+	RetentionDays *int64 `json:"retentionDays,omitempty"`
+}
+
 type InstanceInsightsConfig struct {
+	/* Optional. True if Enhanced Query Insights feature is enabled. */
+	// +optional
+	EnhancedQueryInsightsEnabled *bool `json:"enhancedQueryInsightsEnabled,omitempty"`
+
 	/* True if Query Insights feature is enabled. */
 	// +optional
 	QueryInsightsEnabled *bool `json:"queryInsightsEnabled,omitempty"`
@@ -245,6 +280,10 @@ type InstancePscConfig struct {
 	// +optional
 	AllowedConsumerProjects []string `json:"allowedConsumerProjects,omitempty"`
 
+	/* Optional. The network attachment of the consumer network that the Private Service Connect enabled Cloud SQL instance is authorized to connect via PSC interface. Requires `pscEnabled: true` and a `ComputeNetworkAttachment` in the same region as the instance. Omitting or removing this field leaves any existing network attachment unchanged; detach it out-of-band in Cloud SQL if needed. Enabling, changing, or disabling PSC outbound connectivity takes approximately 8 minutes and incurs brief database downtime, and GCP prevents deleting an attached `ComputeNetworkAttachment` until it is detached or the `SQLInstance` is deleted. */
+	// +optional
+	NetworkAttachmentRef *computev1alpha1.ComputeNetworkAttachmentRef `json:"networkAttachmentRef,omitempty"`
+
 	/* Whether PSC connectivity is enabled for this instance. */
 	// +optional
 	PscEnabled *bool `json:"pscEnabled,omitempty"`
@@ -337,6 +376,10 @@ type InstanceSettings struct {
 	// +optional
 	CrashSafeReplication *bool `json:"crashSafeReplication,omitempty"`
 
+	/* Specifies the managed connection pooling configuration for the instance. */
+	// +optional
+	ConnectionPoolConfig *InstanceConnectionPoolConfig `json:"connectionPoolConfig,omitempty"`
+
 	/* Data cache configurations. */
 	// +optional
 	DataCacheConfig *InstanceDataCacheConfig `json:"dataCacheConfig,omitempty"`
@@ -354,6 +397,14 @@ type InstanceSettings struct {
 
 	// +optional
 	DenyMaintenancePeriod *InstanceDenyMaintenancePeriod `json:"denyMaintenancePeriod,omitempty"`
+
+	/* Optional. Provisioned number of I/O operations per second for the data disk. This field is only used for hyperdisk-balanced disk types. */
+	// +optional
+	DataDiskProvisionedIops *int64 `json:"dataDiskProvisionedIops,omitempty"`
+
+	/* Optional. Provisioned throughput measured in MiB per second for the data disk. This field is only used for hyperdisk-balanced disk types. */
+	// +optional
+	DataDiskProvisionedThroughput *int64 `json:"dataDiskProvisionedThroughput,omitempty"`
 
 	/* Enables auto-resizing of the storage size. Defaults to true. */
 	// +optional
@@ -374,6 +425,10 @@ type InstanceSettings struct {
 	/* The edition of the instance, can be ENTERPRISE or ENTERPRISE_PLUS. */
 	// +optional
 	Edition *string `json:"edition,omitempty"`
+
+	/* Optional. The final backup configuration for the instance. */
+	// +optional
+	FinalBackupConfig *InstanceFinalBackupConfig `json:"finalBackupConfig,omitempty"`
 
 	/* Configuration of Query Insights. */
 	// +optional
@@ -400,6 +455,10 @@ type InstanceSettings struct {
 	Specifying this field has no-ops; it's recommended to remove this field from your configuration. */
 	// +optional
 	ReplicationType *string `json:"replicationType,omitempty"`
+
+	/* Optional. When this parameter is set to true, Cloud SQL retains backups of the instance even after the instance is deleted. The ON_DEMAND backup will be retained until customer deletes the backup or the project. The AUTOMATED backup will be retained based on the backups retention setting. */
+	// +optional
+	RetainBackupsOnDelete *bool `json:"retainBackupsOnDelete,omitempty"`
 
 	// +optional
 	SqlServerAuditConfig *InstanceSqlServerAuditConfig `json:"sqlServerAuditConfig,omitempty"`
@@ -566,6 +625,11 @@ type SQLInstanceStatus struct {
 	/* Conditions represent the latest available observations of the
 	   SQLInstance's current state. */
 	Conditions []v1alpha1.Condition `json:"conditions,omitempty"`
+
+	// A unique specifier for the SQLInstance resource in GCP.
+	// +optional
+	ExternalRef *string `json:"externalRef,omitempty"`
+
 	/* Available Maintenance versions. */
 	// +optional
 	AvailableMaintenanceVersions []string `json:"availableMaintenanceVersions,omitempty"`

@@ -444,6 +444,56 @@ func TestConvertTFObjToKCCObj(t *testing.T) {
 			},
 		},
 		{
+			name: "primitive set ordering is deterministic when prevSpec is nil",
+			state: map[string]interface{}{
+				"primitive_set_key": []interface{}{
+					"d",
+					"b",
+					"a",
+					"c",
+				},
+			},
+			prevSpec: nil,
+			expected: map[string]interface{}{
+				"primitiveSetKey": []interface{}{
+					"d",
+					"b",
+					"a",
+					"c",
+				},
+			},
+		},
+		{
+			name: "object set ordering is deterministic when prevSpec is nil",
+			state: map[string]interface{}{
+				"object_set_key": []interface{}{
+					map[string]interface{}{
+						"index": float64(1),
+					},
+					map[string]interface{}{
+						"index": float64(2),
+					},
+					map[string]interface{}{
+						"index": float64(3),
+					},
+				},
+			},
+			prevSpec: nil,
+			expected: map[string]interface{}{
+				"objectSetKey": []interface{}{
+					map[string]interface{}{
+						"index": float64(1),
+					},
+					map[string]interface{}{
+						"index": float64(2),
+					},
+					map[string]interface{}{
+						"index": float64(3),
+					},
+				},
+			},
+		},
+		{
 			name: "defaulting is applied to the correct object in the set",
 			state: map[string]interface{}{
 				"object_set_key": []interface{}{
@@ -2497,6 +2547,52 @@ func TestResolveSpecAndStatusContainingObservedState(t *testing.T) {
 				"observedState": map[string]interface{}{
 					"computedString":           "computed-status",
 					"optionalAndComputedField": "observed-field",
+				},
+			},
+		},
+		{
+			name:       "ContainerNodePool routes status and status_message to observedState while other computed fields stay under status",
+			rc:         &corekccv1alpha1.ResourceConfig{Name: "google_container_node_pool"},
+			kind:       "ContainerNodePool",
+			apiVersion: "container.cnrm.cloud.google.com/v1beta1",
+			prevSpec: map[string]interface{}{
+				"cluster": "test-cluster",
+			},
+			prevStatus: map[string]interface{}{},
+			tfResource: &tfschema.Resource{
+				Schema: map[string]*tfschema.Schema{
+					"cluster": {
+						Type:     tfschema.TypeString,
+						Required: true,
+					},
+					"status": {
+						Type:     tfschema.TypeString,
+						Computed: true,
+					},
+					"status_message": {
+						Type:     tfschema.TypeString,
+						Computed: true,
+					},
+					"operation": {
+						Type:     tfschema.TypeString,
+						Computed: true,
+					},
+				},
+			},
+			tfAttributes: map[string]string{
+				"cluster":        "test-cluster",
+				"status":         "RUNNING",
+				"status_message": "Node pool is running",
+				"operation":      "operation-12345",
+			},
+			expectedSpec: map[string]interface{}{
+				"cluster": "test-cluster",
+			},
+			expectedStatus: map[string]interface{}{
+				"operation": "operation-12345",
+				"observedState": map[string]interface{}{
+					"status":        "RUNNING",
+					"statusMessage": "Node pool is running",
 				},
 			},
 		},

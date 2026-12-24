@@ -23,3 +23,12 @@ spec:
   displayName: "Test Control ${uniqueId}"
   description: "Test description"
   severity: MEDIUM
+  rules:
+  - description: "VM IP forwarding check"
+    ruleActionTypes:
+    - RULE_ACTION_TYPE_DETECTIVE
+    celExpression:
+      expression: "resource.canIpForward == false"
+      resourceTypesValues:
+        values:
+        - "compute.googleapis.com/Instance"

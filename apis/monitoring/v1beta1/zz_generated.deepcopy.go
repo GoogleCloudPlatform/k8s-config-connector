@@ -131,6 +131,11 @@ func (in *AlertpolicyAlertStrategy) DeepCopyInto(out *AlertpolicyAlertStrategy) 
 			(*in)[i].DeepCopyInto(&(*out)[i])
 		}
 	}
+	if in.NotificationPrompts != nil {
+		in, out := &in.NotificationPrompts, &out.NotificationPrompts
+		*out = make([]string, len(*in))
+		copy(*out, *in)
+	}
 	if in.NotificationRateLimit != nil {
 		in, out := &in.NotificationRateLimit, &out.NotificationRateLimit
 		*out = new(AlertpolicyNotificationRateLimit)
@@ -1370,6 +1375,11 @@ func (in *MonitoringDashboardStatus) DeepCopyInto(out *MonitoringDashboardStatus
 		in, out := &in.Conditions, &out.Conditions
 		*out = make([]v1alpha1.Condition, len(*in))
 		copy(*out, *in)
+	}
+	if in.ExternalRef != nil {
+		in, out := &in.ExternalRef, &out.ExternalRef
+		*out = new(string)
+		**out = **in
 	}
 	if in.Etag != nil {
 		in, out := &in.Etag, &out.Etag

@@ -956,6 +956,38 @@ func CmekConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdiscoveryengi
 	return out
 }
 
+func CmekConfigObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.CmekConfig) *krmdiscoveryenginev1alpha1.CmekConfigObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krmdiscoveryenginev1alpha1.CmekConfigObservedState{}
+	out.Name = direct.LazyPtr(in.GetName())
+	out.KMSKey = direct.LazyPtr(in.GetKmsKey())
+	out.KMSKeyVersion = direct.LazyPtr(in.GetKmsKeyVersion())
+	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
+	out.IsDefault = direct.LazyPtr(in.GetIsDefault())
+	out.LastRotationTimestampMicros = direct.LazyPtr(in.GetLastRotationTimestampMicros())
+	out.SingleRegionKeys = direct.Slice_FromProto(mapCtx, in.SingleRegionKeys, SingleRegionKey_v1alpha1_FromProto)
+	out.NotebooklmState = direct.Enum_FromProto(mapCtx, in.GetNotebooklmState())
+	return out
+}
+
+func CmekConfigObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdiscoveryenginev1alpha1.CmekConfigObservedState) *pb.CmekConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.CmekConfig{}
+	out.Name = direct.ValueOf(in.Name)
+	out.KmsKey = direct.ValueOf(in.KMSKey)
+	out.KmsKeyVersion = direct.ValueOf(in.KMSKeyVersion)
+	out.State = direct.Enum_ToProto[pb.CmekConfig_State](mapCtx, in.State)
+	out.IsDefault = direct.ValueOf(in.IsDefault)
+	out.LastRotationTimestampMicros = direct.ValueOf(in.LastRotationTimestampMicros)
+	out.SingleRegionKeys = direct.Slice_ToProto(mapCtx, in.SingleRegionKeys, SingleRegionKey_v1alpha1_ToProto)
+	out.NotebooklmState = direct.Enum_ToProto[pb.CmekConfig_NotebookLMState](mapCtx, in.NotebooklmState)
+	return out
+}
+
 func Condition_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Condition) *krmdiscoveryenginev1alpha1.Condition {
 	if in == nil {
 		return nil
@@ -2056,7 +2088,8 @@ func DiscoveryEngineIdentityMappingStoreObservedState_v1alpha1_FromProto(mapCtx 
 	}
 	out := &krmdiscoveryenginev1alpha1.DiscoveryEngineIdentityMappingStoreObservedState{}
 	// MISSING: Name
-	out.CmekConfig = CmekConfig_v1alpha1_FromProto(mapCtx, in.GetCmekConfig())
+	// MISSING: KMSKeyName
+	out.CmekConfig = CmekConfigObservedState_v1alpha1_FromProto(mapCtx, in.GetCmekConfig())
 	return out
 }
 
@@ -2066,29 +2099,34 @@ func DiscoveryEngineIdentityMappingStoreObservedState_v1alpha1_ToProto(mapCtx *d
 	}
 	out := &pb.IdentityMappingStore{}
 	// MISSING: Name
-	out.CmekConfig = CmekConfig_v1alpha1_ToProto(mapCtx, in.CmekConfig)
+	// MISSING: KMSKeyName
+	out.CmekConfig = CmekConfigObservedState_v1alpha1_ToProto(mapCtx, in.CmekConfig)
 	return out
 }
 
+/* found existing non-generated mapping function "DiscoveryEngineIdentityMappingStoreSpec_v1alpha1_FromProto", skipping
 func DiscoveryEngineIdentityMappingStoreSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.IdentityMappingStore) *krmdiscoveryenginev1alpha1.DiscoveryEngineIdentityMappingStoreSpec {
 	if in == nil {
 		return nil
 	}
 	out := &krmdiscoveryenginev1alpha1.DiscoveryEngineIdentityMappingStoreSpec{}
 	// MISSING: Name
-	out.KMSKeyName = direct.LazyPtr(in.GetKmsKeyName())
+	// MISSING: KMSKeyName
 	return out
 }
+*/
 
+/* found existing non-generated mapping function "DiscoveryEngineIdentityMappingStoreSpec_v1alpha1_ToProto", skipping
 func DiscoveryEngineIdentityMappingStoreSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmdiscoveryenginev1alpha1.DiscoveryEngineIdentityMappingStoreSpec) *pb.IdentityMappingStore {
 	if in == nil {
 		return nil
 	}
 	out := &pb.IdentityMappingStore{}
 	// MISSING: Name
-	out.KmsKeyName = direct.ValueOf(in.KMSKeyName)
+	// MISSING: KMSKeyName
 	return out
 }
+*/
 
 func DiscoveryEngineLicenseConfigObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *discoveryenginepb.LicenseConfig) *krmdiscoveryenginev1alpha1.DiscoveryEngineLicenseConfigObservedState {
 	if in == nil {

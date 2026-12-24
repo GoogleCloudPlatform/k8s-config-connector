@@ -92,5 +92,5 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 		response.Header().Del("Cache-Control")
 	}
 
-	return s.wrapWorkloadIdentityPoolsHandler(mux), nil
+	return s.wrapWorkloadIdentityPoolsHandler(s.wrapWorkforcePoolsHandler(mux)), nil
 }

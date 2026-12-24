@@ -369,7 +369,7 @@ X-Xss-Protection: 0
   "name": "projects/${projectId}/locations/us-central1/operations/${operationID}",
   "response": {
     "@type": "type.googleapis.com/google.cloud.managedkafka.v1.Cluster",
-    "bootstrapAddress": "bootstrap-zf3nwts09q6gdjkadk6jdylqs52uflf28xt.11de1b6d.us-central1.managedkafka.s.cloud.goog",
+    "bootstrapAddress": "bootstrap-nr0jf9pw9232zfs3o2fcfvxqn9i01vr26dh.11de1b6d.us-central1.managedkafka.s.cloud.goog",
     "brokerCapacityConfig": {},
     "capacityConfig": {
       "memoryBytes": "3221225472",
@@ -564,9 +564,9 @@ X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fus-central1%
   "configs": {
     "connector.class": "org.apache.kafka.connect.mirror.MirrorHeartbeatConnector",
     "source.cluster.alias": "source",
-    "source.cluster.bootstrap.servers": "localhost:9092",
+    "source.cluster.bootstrap.servers": "10.0.0.1:9092",
     "target.cluster.alias": "target",
-    "target.cluster.bootstrap.servers": "localhost:9092"
+    "target.cluster.bootstrap.servers": "10.0.0.1:9092"
   },
   "taskRestartPolicy": {
     "maximumBackoff": "1800s",
@@ -589,9 +589,9 @@ X-Xss-Protection: 0
     "connector.class": "org.apache.kafka.connect.mirror.MirrorHeartbeatConnector",
     "name": "managedkafkaconnector-${uniqueId}",
     "source.cluster.alias": "source",
-    "source.cluster.bootstrap.servers": "localhost:9092",
+    "source.cluster.bootstrap.servers": "10.0.0.1:9092",
     "target.cluster.alias": "target",
-    "target.cluster.bootstrap.servers": "localhost:9092"
+    "target.cluster.bootstrap.servers": "10.0.0.1:9092"
   },
   "name": "projects/${projectId}/locations/us-central1/connectClusters/connectcluster-${uniqueId}/connectors/managedkafkaconnector-${uniqueId}",
   "taskRestartPolicy": {
@@ -623,9 +623,9 @@ X-Xss-Protection: 0
     "connector.class": "org.apache.kafka.connect.mirror.MirrorHeartbeatConnector",
     "name": "managedkafkaconnector-${uniqueId}",
     "source.cluster.alias": "source",
-    "source.cluster.bootstrap.servers": "localhost:9092",
+    "source.cluster.bootstrap.servers": "10.0.0.1:9092",
     "target.cluster.alias": "target",
-    "target.cluster.bootstrap.servers": "localhost:9092"
+    "target.cluster.bootstrap.servers": "10.0.0.1:9092"
   },
   "name": "projects/${projectId}/locations/us-central1/connectClusters/connectcluster-${uniqueId}/connectors/managedkafkaconnector-${uniqueId}",
   "taskRestartPolicy": {
@@ -646,9 +646,9 @@ X-Goog-Request-Params: connector.name=projects%2F${projectId}%2Flocations%2Fus-c
     "connector.class": "org.apache.kafka.connect.mirror.MirrorHeartbeatConnector",
     "heartbeats.topic.replication.factor": "1",
     "source.cluster.alias": "source",
-    "source.cluster.bootstrap.servers": "localhost:9092",
+    "source.cluster.bootstrap.servers": "10.0.0.1:9092",
     "target.cluster.alias": "target",
-    "target.cluster.bootstrap.servers": "localhost:9092"
+    "target.cluster.bootstrap.servers": "10.0.0.1:9092"
   },
   "name": "projects/${projectId}/locations/us-central1/connectClusters/connectcluster-${uniqueId}/connectors/managedkafkaconnector-${uniqueId}",
   "taskRestartPolicy": {
@@ -673,9 +673,9 @@ X-Xss-Protection: 0
     "heartbeats.topic.replication.factor": "1",
     "name": "managedkafkaconnector-${uniqueId}",
     "source.cluster.alias": "source",
-    "source.cluster.bootstrap.servers": "localhost:9092",
+    "source.cluster.bootstrap.servers": "10.0.0.1:9092",
     "target.cluster.alias": "target",
-    "target.cluster.bootstrap.servers": "localhost:9092"
+    "target.cluster.bootstrap.servers": "10.0.0.1:9092"
   },
   "name": "projects/${projectId}/locations/us-central1/connectClusters/connectcluster-${uniqueId}/connectors/managedkafkaconnector-${uniqueId}",
   "taskRestartPolicy": {
@@ -708,9 +708,9 @@ X-Xss-Protection: 0
     "heartbeats.topic.replication.factor": "1",
     "name": "managedkafkaconnector-${uniqueId}",
     "source.cluster.alias": "source",
-    "source.cluster.bootstrap.servers": "localhost:9092",
+    "source.cluster.bootstrap.servers": "10.0.0.1:9092",
     "target.cluster.alias": "target",
-    "target.cluster.bootstrap.servers": "localhost:9092"
+    "target.cluster.bootstrap.servers": "10.0.0.1:9092"
   },
   "name": "projects/${projectId}/locations/us-central1/connectClusters/connectcluster-${uniqueId}/connectors/managedkafkaconnector-${uniqueId}",
   "state": 1,
@@ -811,56 +811,6 @@ X-Xss-Protection: 0
 
 ---
 
-GET https://managedkafka.googleapis.com/v1/projects/${projectId}/locations/us-central1/clusters/managedkafkacluster-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
-X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2Fclusters%2Fmanagedkafkacluster-${uniqueId}
-
-200 OK
-Content-Type: application/json; charset=UTF-8
-Server: ESF
-Vary: Origin
-Vary: X-Origin
-Vary: Referer
-X-Content-Type-Options: nosniff
-X-Frame-Options: SAMEORIGIN
-X-Xss-Protection: 0
-
-{
-  "bootstrapAddress": "bootstrap-zf3nwts09q6gdjkadk6jdylqs52uflf28xt.11de1b6d.us-central1.managedkafka.s.cloud.goog",
-  "brokerCapacityConfig": {},
-  "capacityConfig": {
-    "memoryBytes": "3221225472",
-    "vcpuCount": "3"
-  },
-  "createTime": "2024-04-01T12:34:56.123456Z",
-  "gcpConfig": {
-    "accessConfig": {
-      "networkConfigs": [
-        {
-          "subnet": "projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}"
-        }
-      ]
-    }
-  },
-  "kafkaVersion": "3.7.x",
-  "name": "projects/${projectId}/locations/us-central1/clusters/managedkafkacluster-${uniqueId}",
-  "publicClusterDetails": {},
-  "rebalanceConfig": {
-    "mode": 1
-  },
-  "satisfiesPzi": false,
-  "satisfiesPzs": false,
-  "state": 2,
-  "tlsConfig": {
-    "trustConfig": {}
-  },
-  "updateOptions": {},
-  "updateTime": "2024-04-01T12:34:56.123456Z"
-}
-
----
-
 GET https://managedkafka.googleapis.com/v1/projects/${projectId}/locations/us-central1/operations/${operationID}
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
@@ -911,7 +861,7 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "bootstrapAddress": "bootstrap-zf3nwts09q6gdjkadk6jdylqs52uflf28xt.11de1b6d.us-central1.managedkafka.s.cloud.goog",
+  "bootstrapAddress": "bootstrap-nr0jf9pw9232zfs3o2fcfvxqn9i01vr26dh.11de1b6d.us-central1.managedkafka.s.cloud.goog",
   "brokerCapacityConfig": {},
   "capacityConfig": {
     "memoryBytes": "3221225472",

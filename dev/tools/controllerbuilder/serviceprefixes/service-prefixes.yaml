@@ -46,6 +46,12 @@
 # entry here (keeping or changing servicePrefix) and replace the reason with
 # the decision.
 services:
+  - api: accessapproval
+    title: Access Approval API
+    servicePrefix: AccessApproval
+    protoPackages:
+      - google.cloud.accessapproval.v1
+    reason: approved as proposed
   - api: accesscontextmanager
     title: Access Context Manager API
     servicePrefix: AccessContextManager
@@ -138,6 +144,11 @@ services:
     servicePrefix: AssuredWorkloads
     protoPackages:
       - google.cloud.assuredworkloads.v1
+  - api: auditmanager
+    title: Audit Manager API
+    servicePrefix: AuditManager
+    protoPackages:
+      - google.cloud.auditmanager.v1
   - api: automl
     title: Cloud AutoML API
     servicePrefix: AutoML
@@ -191,6 +202,7 @@ services:
     title: BigQuery Migration API
     servicePrefix: BigQueryMigration
     protoPackages:
+      - google.cloud.bigquery.migration.v2
       - google.cloud.bigquery.migration.v2alpha
   - api: bigqueryreservation
     title: BigQuery Reservation API
@@ -375,6 +387,7 @@ services:
     servicePrefix: DataLineage
     protoPackages:
       - google.cloud.datacatalog.lineage.v1
+      - google.cloud.datacatalog.lineage.configmanagement.v1
   - api: datamigration
     title: Database Migration API
     servicePrefix: CloudDMS
@@ -762,6 +775,7 @@ services:
     servicePrefix: SecurityCenter
     protoPackages:
       - google.cloud.securitycenter.v1
+      - google.cloud.securitycenter.v2
   - api: securitycentermanagement
     title: Security Command Center Management API
     servicePrefix: SecurityCenterManagement

@@ -68,6 +68,8 @@ func (s *firestoreAdminServer) CreateDatabase(ctx context.Context, req *pb.Creat
 	fqn := name.String()
 
 	obj := proto.CloneOf(req.Database)
+	// tags is INPUT_ONLY in the Firestore Admin API and is not returned in responses.
+	obj.Tags = nil
 	populateDefaultsForDatabase(obj)
 	t := timestamppb.New(time.Now())
 	obj.CreateTime = t
@@ -121,12 +123,18 @@ func (s *firestoreAdminServer) UpdateDatabase(ctx context.Context, req *pb.Updat
 
 	for _, path := range req.GetUpdateMask().GetPaths() {
 		switch path {
-		case "deleteProtectionState":
+		case "deleteProtectionState", "delete_protection_state":
 			obj.DeleteProtectionState = req.GetDatabase().GetDeleteProtectionState()
-		case "concurrencyMode":
+		case "concurrencyMode", "concurrency_mode":
 			obj.ConcurrencyMode = req.GetDatabase().GetConcurrencyMode()
-		case "pointInTimeRecoveryEnablement":
+		case "pointInTimeRecoveryEnablement", "point_in_time_recovery_enablement":
 			obj.PointInTimeRecoveryEnablement = req.GetDatabase().GetPointInTimeRecoveryEnablement()
+		case "appEngineIntegrationMode", "app_engine_integration_mode":
+			obj.AppEngineIntegrationMode = req.GetDatabase().GetAppEngineIntegrationMode()
+		case "firestoreDataAccessMode", "firestore_data_access_mode":
+			obj.FirestoreDataAccessMode = req.GetDatabase().GetFirestoreDataAccessMode()
+		case "mongodbCompatibleDataAccessMode", "mongodb_compatible_data_access_mode":
+			obj.MongodbCompatibleDataAccessMode = req.GetDatabase().GetMongodbCompatibleDataAccessMode()
 		case "name":
 			// Not updatable
 			if req.GetDatabase().GetName() != obj.Name {
@@ -215,9 +223,6 @@ func populateDefaultsForDatabase(obj *pb.Database) {
 	if obj.Uid == "" {
 		obj.Uid = fmt.Sprintf("%x", time.Now().UnixNano())
 	}
-	if obj.ConcurrencyMode == pb.Database_CONCURRENCY_MODE_UNSPECIFIED {
-		obj.ConcurrencyMode = pb.Database_PESSIMISTIC
-	}
 
 	if obj.AppEngineIntegrationMode == pb.Database_APP_ENGINE_INTEGRATION_MODE_UNSPECIFIED {
 		obj.AppEngineIntegrationMode = pb.Database_DISABLED
@@ -225,6 +230,14 @@ func populateDefaultsForDatabase(obj *pb.Database) {
 
 	if obj.DatabaseEdition == pb.Database_DATABASE_EDITION_UNSPECIFIED {
 		obj.DatabaseEdition = pb.Database_STANDARD
+	}
+
+	if obj.ConcurrencyMode == pb.Database_CONCURRENCY_MODE_UNSPECIFIED {
+		if obj.DatabaseEdition == pb.Database_ENTERPRISE {
+			obj.ConcurrencyMode = pb.Database_OPTIMISTIC
+		} else {
+			obj.ConcurrencyMode = pb.Database_PESSIMISTIC
+		}
 	}
 
 	if obj.DeleteProtectionState == pb.Database_DELETE_PROTECTION_STATE_UNSPECIFIED {
@@ -251,9 +264,11 @@ func populateDefaultsForDatabase(obj *pb.Database) {
 		obj.Type = pb.Database_FIRESTORE_NATIVE
 	}
 
-	// Seems to clear empty cmek config rather than storing an empty object
-	if obj.CmekConfig != nil && reflect.DeepEqual(obj.CmekConfig, &pb.Database_CmekConfig{}) {
-		obj.CmekConfig = nil
+	// Clear empty cmek config
+	if obj.CmekConfig != nil {
+		if reflect.DeepEqual(obj.CmekConfig, &pb.Database_CmekConfig{}) || obj.CmekConfig.KmsKeyName == "" {
+			obj.CmekConfig = nil
+		}
 	}
 }
 

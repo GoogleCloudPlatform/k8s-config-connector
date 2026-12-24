@@ -125,6 +125,14 @@ cp ${REPO_ROOT}/mockgcp/apis/google/cloud/biglake/v1/* google/cloud/biglake/v1/
 mkdir -p google/cloud/biglake/hive/v1
 cp ${REPO_ROOT}/mockgcp/apis/google/cloud/biglake/hive/v1/* google/cloud/biglake/hive/v1/
 
+# Overwrite auditmanager protos with the updated version that has AuditSchedule
+mkdir -p google/cloud/auditmanager/v1
+cp ${REPO_ROOT}/mockgcp/apis/google/cloud/auditmanager/v1/* google/cloud/auditmanager/v1/
+
+# Overwrite datacatalog lineage configmanagement protos with the updated version that has Config
+mkdir -p google/cloud/datacatalog/lineage/configmanagement/v1
+cp ${REPO_ROOT}/mockgcp/apis/google/cloud/datacatalog/lineage/configmanagement/v1/* google/cloud/datacatalog/lineage/configmanagement/v1/
+
 # Overwrite lustre protos with the updated version that has Mirror
 mkdir -p google/cloud/lustre/v1
 cp ${REPO_ROOT}/mockgcp/apis/google/cloud/lustre/v1/* google/cloud/lustre/v1/
@@ -177,9 +185,39 @@ cp ${REPO_ROOT}/mockgcp/apis/google/cloud/apphub/v1/* google/cloud/apphub/v1/
 mkdir -p google/cloud/secretmanager/v1
 cp ${REPO_ROOT}/mockgcp/apis/google/cloud/secretmanager/v1/* google/cloud/secretmanager/v1/
 
-# Overwrite firestore admin v1 protos with the updated version that has expiration_offset
+# Overwrite firestore admin v1 protos with the updated version that has expiration_offset, DataAccessMode, and RealtimeUpdatesMode
 mkdir -p google/firestore/admin/v1
 cp ${REPO_ROOT}/mockgcp/apis/google/firestore/admin/v1/* google/firestore/admin/v1/
+
+# Overwrite bigtable instance.proto with the updated version that has Instance.edition
+mkdir -p google/bigtable/admin/v2
+cp ${REPO_ROOT}/mockgcp/apis/google/bigtable/admin/v2/* google/bigtable/admin/v2/
+
+# Overwrite sql v1beta4 protos with the updated version that has database_roles
+mkdir -p google/cloud/sql/v1beta4
+cp ${REPO_ROOT}/mockgcp/apis/google/cloud/sql/v1beta4/* google/cloud/sql/v1beta4/
+
+# Overwrite alloydb v1beta protos with the updated version that has DataplexConfig
+mkdir -p google/cloud/alloydb/v1beta
+cp ${REPO_ROOT}/mockgcp/apis/google/cloud/alloydb/v1beta/* google/cloud/alloydb/v1beta/
+
+# Patch cloud_sql_resources.proto to include connection_pool_config if missing
+if [ -f google/cloud/sql/v1beta4/cloud_sql_resources.proto ] && ! grep -q "connection_pool_config" google/cloud/sql/v1beta4/cloud_sql_resources.proto; then
+  sed -i '/enable_dataplex_integration = 41;/a \ \ optional ConnectionPoolConfig connection_pool_config = 45;' google/cloud/sql/v1beta4/cloud_sql_resources.proto
+  cat >> google/cloud/sql/v1beta4/cloud_sql_resources.proto <<EOF
+
+message ConnectionPoolFlags {
+  string name = 1;
+  string value = 2;
+}
+
+message ConnectionPoolConfig {
+  optional bool connection_pooling_enabled = 1;
+  repeated ConnectionPoolFlags flags = 8;
+  optional int32 pooler_count = 9;
+}
+EOF
+fi
 
 # Patch monitoring dashboard metrics.proto to include OpsAnalyticsQuery
 sed -i '/string prometheus_query = 6;/a \ \ \ \ // A query used to fetch time series with SQL.\n    OpsAnalyticsQuery ops_analytics_query = 8;' google/monitoring/dashboard/v1/metrics.proto
@@ -191,6 +229,23 @@ message OpsAnalyticsQuery {
   string sql = 2;
 }
 EOF
+
+# Patch cloud_sql_resources.proto to include FinalBackupConfig, retain_backups_on_delete, and enhanced_query_insights_enabled if missing
+if ! grep -q "final_backup_config" google/cloud/sql/v1beta4/cloud_sql_resources.proto; then
+cat >> google/cloud/sql/v1beta4/cloud_sql_resources.proto <<EOF
+
+// Config used to determine the final backup settings for the instance.
+message FinalBackupConfig {
+  // Whether the final backup is enabled for the instance.
+  google.protobuf.BoolValue enabled = 1;
+
+  // The number of days to retain the final backup after the instance deletion.
+  google.protobuf.Int32Value retention_days = 2;
+}
+EOF
+sed -i '/message InsightsConfig {/a \ \ google.protobuf.BoolValue enhanced_query_insights_enabled = 10;' google/cloud/sql/v1beta4/cloud_sql_resources.proto
+sed -i '/message Settings {/a \ \ FinalBackupConfig final_backup_config = 101;\n  google.protobuf.BoolValue retain_backups_on_delete = 102;' google/cloud/sql/v1beta4/cloud_sql_resources.proto
+fi
 
 # Patch spanner_instance_admin.proto to include advanced autoscaling fields if missing
 if ! grep -q "autoscaling_target_total_cpu_utilization_percent" google/spanner/admin/instance/v1/spanner_instance_admin.proto; then

@@ -34,7 +34,7 @@ when:
   author: pool
   labels:
     all: [step/release, greenfield]
-    none: [step/controller, step/types-judgement]
+    none: [step/controller, step/types-judgement, mock-only]
   mergeable: true
   checks: green
   feedback: none

@@ -1,0 +1,179 @@
+[
+  {
+    "controller": "tf",
+    "isNewObject": true,
+    "resource": "DialogflowCXPage/dialogflowcxpage-maximal-${uniqueId}",
+    "fields": [
+      {
+        "id": "display_name",
+        "old": "",
+        "new": "page-max-${uniqueId}"
+      },
+      {
+        "id": "entry_fulfillment.#",
+        "old": "",
+        "new": "1"
+      },
+      {
+        "id": "entry_fulfillment.0.messages.#",
+        "old": "",
+        "new": "2"
+      },
+      {
+        "id": "entry_fulfillment.0.messages.0.channel",
+        "old": "",
+        "new": "some-channel"
+      },
+      {
+        "id": "entry_fulfillment.0.messages.0.text.#",
+        "old": "",
+        "new": "1"
+      },
+      {
+        "id": "entry_fulfillment.0.messages.0.text.0.allow_playback_interruption",
+        "old": "",
+        "new": ""
+      },
+      {
+        "id": "entry_fulfillment.0.messages.0.text.0.text.#",
+        "old": "",
+        "new": "1"
+      },
+      {
+        "id": "entry_fulfillment.0.messages.0.text.0.text.0",
+        "old": "",
+        "new": "Welcome to page"
+      },
+      {
+        "id": "entry_fulfillment.0.messages.1.output_audio_text.#",
+        "old": "",
+        "new": "1"
+      },
+      {
+        "id": "entry_fulfillment.0.messages.1.output_audio_text.0.allow_playback_interruption",
+        "old": "",
+        "new": ""
+      },
+      {
+        "id": "entry_fulfillment.0.messages.1.output_audio_text.0.text",
+        "old": "",
+        "new": "some output text"
+      },
+      {
+        "id": "entry_fulfillment.0.set_parameter_actions.#",
+        "old": "",
+        "new": "1"
+      },
+      {
+        "id": "entry_fulfillment.0.set_parameter_actions.0.parameter",
+        "old": "",
+        "new": "param1"
+      },
+      {
+        "id": "entry_fulfillment.0.set_parameter_actions.0.value",
+        "old": "",
+        "new": "\"val1\""
+      },
+      {
+        "id": "event_handlers.#",
+        "old": "",
+        "new": "1"
+      },
+      {
+        "id": "event_handlers.0.event",
+        "old": "",
+        "new": "custom-event"
+      },
+      {
+        "id": "event_handlers.0.name",
+        "old": "",
+        "new": ""
+      },
+      {
+        "id": "event_handlers.0.trigger_fulfillment.#",
+        "old": "",
+        "new": "1"
+      },
+      {
+        "id": "event_handlers.0.trigger_fulfillment.0.messages.#",
+        "old": "",
+        "new": "1"
+      },
+      {
+        "id": "event_handlers.0.trigger_fulfillment.0.messages.0.text.#",
+        "old": "",
+        "new": "1"
+      },
+      {
+        "id": "event_handlers.0.trigger_fulfillment.0.messages.0.text.0.allow_playback_interruption",
+        "old": "",
+        "new": ""
+      },
+      {
+        "id": "event_handlers.0.trigger_fulfillment.0.messages.0.text.0.text.#",
+        "old": "",
+        "new": "1"
+      },
+      {
+        "id": "event_handlers.0.trigger_fulfillment.0.messages.0.text.0.text.0",
+        "old": "",
+        "new": "Event triggered"
+      },
+      {
+        "id": "name",
+        "old": "",
+        "new": ""
+      },
+      {
+        "id": "parent",
+        "old": "",
+        "new": "projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/flows/00000000-0000-0000-0000-000000000000"
+      },
+      {
+        "id": "transition_routes.#",
+        "old": "",
+        "new": "1"
+      },
+      {
+        "id": "transition_routes.0.condition",
+        "old": "",
+        "new": "$session.params.param1 = \"val1\""
+      },
+      {
+        "id": "transition_routes.0.name",
+        "old": "",
+        "new": ""
+      },
+      {
+        "id": "transition_routes.0.trigger_fulfillment.#",
+        "old": "",
+        "new": "1"
+      },
+      {
+        "id": "transition_routes.0.trigger_fulfillment.0.messages.#",
+        "old": "",
+        "new": "1"
+      },
+      {
+        "id": "transition_routes.0.trigger_fulfillment.0.messages.0.text.#",
+        "old": "",
+        "new": "1"
+      },
+      {
+        "id": "transition_routes.0.trigger_fulfillment.0.messages.0.text.0.allow_playback_interruption",
+        "old": "",
+        "new": ""
+      },
+      {
+        "id": "transition_routes.0.trigger_fulfillment.0.messages.0.text.0.text.#",
+        "old": "",
+        "new": "1"
+      },
+      {
+        "id": "transition_routes.0.trigger_fulfillment.0.messages.0.text.0.text.0",
+        "old": "",
+        "new": "Transition triggered"
+      }
+    ]
+  }
+]

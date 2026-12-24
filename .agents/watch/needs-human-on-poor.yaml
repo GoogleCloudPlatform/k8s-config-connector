@@ -14,8 +14,8 @@
 
 # needs-human-on-poor: a PR its assessment graded poor or fair waits on a person.
 # assess-controller (controller and release steps), assess-types-judgement, and
-# the assess-brownfield-* rules grade PRs. A poor grade holds a gated graph step
-# (which requires good or fair) and
+# the issue graphs' assessments (graph-assess) grade PRs. A poor grade holds a
+# gated graph step (an assess whose pass it is not in) and
 # is usually something the agent cannot fix - the test project not allowlisted
 # for the API, or needing setup; a fair grade lets the graph go on but keeps
 # the PR from merging itself (the merge rules require good). Either way a

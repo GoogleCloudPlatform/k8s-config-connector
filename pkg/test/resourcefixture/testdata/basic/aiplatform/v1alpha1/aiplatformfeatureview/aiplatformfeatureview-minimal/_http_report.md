@@ -2,15 +2,15 @@
 
 - **Primary Resource:** `AIPlatformFeatureView` (`aiplatform.cnrm.cloud.google.com/v1alpha1`)
 - **Resource Name:** `aiplatformfeatureview-${uniqueId} (resourceID: featureview${uniqueId})`
-- **Source Log:** `_http.log` (23 total HTTP entries, 10 dependency entries)
+- **Source Log:** `_http.log` (24 total HTTP entries, 10 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:1968de8cac2e8fb5`
+- **Integrity Hash:** `sha256:4278642ef30b894c`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
 | Field | Change (`create` -> `update`) | Sent in Update? | Final GCP State |
 | :--- | :--- | :--- | :--- |
-| `spec.syncConfig.cron` | **from:** *(unset)*<br>**to:** `"0 0 * * *"` | Yes (#14 `GRPC`) | Yes |
+| `spec.syncConfig.cron` | **from:** *(unset)*<br>**to:** `"0 0 * * *"` | Yes (#15 `GRPC`) | Yes |
 
 ## Dependency Traffic Summary
 
@@ -25,14 +25,15 @@
 | :--- | :--- | :--- | :--- | :--- |
 | 7 | `CREATE` | `GRPC` `404` | `/google.cloud.aiplatform.v1.FeatureOnlineStoreAdminService/`<br>`GetFeatureOnlineStore` | Pre-create existence check |
 | 8 | `CREATE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.FeatureOnlineStoreAdminService/`<br>`CreateFeatureOnlineStore` | LRO: create -> done (#9)<br>Created resource |
-| 10 | `CREATE` | `GRPC` `404` | `/google.cloud.aiplatform.v1.FeatureOnlineStoreAdminService/`<br>`GetFeatureView` | Post-create eventual-consistency poll |
-| 11 | `CREATE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.FeatureOnlineStoreAdminService/`<br>`CreateFeatureView` | LRO: create -> done (#12)<br>Composite create follow-up (`GRPC`) |
-| 13 | `CREATE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.FeatureOnlineStoreAdminService/`<br>`GetFeatureView` | Post-create read (matches `create.yaml`) |
-| 14 | `UPDATE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.FeatureOnlineStoreAdminService/`<br>`UpdateFeatureView` | LRO: update -> done (#15)<br>updateMask: syncConfig |
-| 16 | `UPDATE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.FeatureOnlineStoreAdminService/`<br>`GetFeatureView` | Post-update read (matches `update.yaml`) |
-| 17 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.FeatureOnlineStoreAdminService/`<br>`DeleteFeatureView` | LRO: delete -> done (sync)<br>Deleted resource |
-| 18 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.FeatureOnlineStoreAdminService/`<br>`GetFeatureOnlineStore` | Pre-delete read |
-| 19 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.FeatureOnlineStoreAdminService/`<br>`DeleteFeatureOnlineStore` | LRO: delete -> done (sync)<br>Deleted resource |
+| 10 | `CREATE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.FeatureOnlineStoreAdminService/`<br>`GetFeatureOnlineStore` | Post-create read (matches `create.yaml`) |
+| 11 | `CREATE` | `GRPC` `404` | `/google.cloud.aiplatform.v1.FeatureOnlineStoreAdminService/`<br>`GetFeatureView` | Post-create eventual-consistency poll |
+| 12 | `CREATE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.FeatureOnlineStoreAdminService/`<br>`CreateFeatureView` | LRO: create -> done (#13)<br>Composite create follow-up (`GRPC`) |
+| 14 | `UPDATE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.FeatureOnlineStoreAdminService/`<br>`GetFeatureView` | Pre-update read |
+| 15 | `UPDATE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.FeatureOnlineStoreAdminService/`<br>`UpdateFeatureView` | LRO: update -> done (#16)<br>updateMask: syncConfig |
+| 17 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.FeatureOnlineStoreAdminService/`<br>`GetFeatureView` | Pre-delete read |
+| 18 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.FeatureOnlineStoreAdminService/`<br>`DeleteFeatureView` | LRO: delete -> done (sync)<br>Deleted resource |
+| 19 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.FeatureOnlineStoreAdminService/`<br>`GetFeatureOnlineStore` | Pre-delete read |
+| 20 | `DELETE` | `GRPC` `200` | `/google.cloud.aiplatform.v1.FeatureOnlineStoreAdminService/`<br>`DeleteFeatureOnlineStore` | LRO: delete -> done (sync)<br>Deleted resource |
 
 ## 3. Automated Validation Checks
 

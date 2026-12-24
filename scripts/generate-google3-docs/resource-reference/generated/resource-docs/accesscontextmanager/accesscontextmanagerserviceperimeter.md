@@ -85,7 +85,8 @@ spec:
           permission: string
         serviceName: string
       resources:
-      - projectRef:
+      - external: string
+        projectRef:
           external: string
           name: string
           namespace: string
@@ -116,7 +117,8 @@ spec:
           permission: string
         serviceName: string
       resources:
-      - projectRef:
+      - external: string
+        projectRef:
           external: string
           name: string
           namespace: string
@@ -156,7 +158,8 @@ status:
           permission: string
         serviceName: string
       resources:
-      - projectRef:
+      - external: string
+        projectRef:
           external: string
           name: string
           namespace: string
@@ -187,7 +190,8 @@ status:
           permission: string
         serviceName: string
       resources:
-      - projectRef:
+      - external: string
+        projectRef:
           external: string
           name: string
           namespace: string
@@ -231,7 +235,7 @@ useExplicitDryRunSpec: boolean
         </td>
         <td>
             <p><code class="apitype">string</code></p>
-            <p>A reference to an externally managed AccessContextManagerAccessPolicy resource. As per https://docs.cloud.google.com/asset-inventory/docs/asset-names Should be in the format "accessPolicies/{{accesspolicyID}}".</p>
+            <p>A reference to an externally managed AccessContextManagerAccessPolicy resource. Should be in the format "accessPolicies/{{accessPolicyID}}".</p>
         </td>
     </tr>
     <tr>
@@ -241,7 +245,7 @@ useExplicitDryRunSpec: boolean
         </td>
         <td>
             <p><code class="apitype">string</code></p>
-            <p>The name of an AccessContextManagerAccessPolicy resource.</p>
+            <p>The name of a AccessContextManagerAccessPolicy resource.</p>
         </td>
     </tr>
     <tr>
@@ -251,7 +255,7 @@ useExplicitDryRunSpec: boolean
         </td>
         <td>
             <p><code class="apitype">string</code></p>
-            <p>The namespace of an AccessContextManagerAccessPolicy resource.</p>
+            <p>The namespace of a AccessContextManagerAccessPolicy resource.</p>
         </td>
     </tr>
     <tr>
@@ -597,6 +601,16 @@ themselves. Default value: "PERIMETER_TYPE_REGULAR" Possible values: ["PERIMETER
         <td>
             <p><code class="apitype">object</code></p>
             <p></p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>spec.egressPolicies[].egressTo.resources[].external</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>(Optional) A string resource, currently only projects in the form "projects/{project_number}" or wildcard "*". A request matches if it contains a resource in this list.</p>
         </td>
     </tr>
     <tr>
@@ -967,6 +981,16 @@ themselves. Default value: "PERIMETER_TYPE_REGULAR" Possible values: ["PERIMETER
         <td>
             <p><code class="apitype">object</code></p>
             <p></p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>spec.ingressPolicies[].ingressTo.resources[].external</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>(Optional) A string resource, currently only projects in the form "projects/{project_number}" or wildcard "*". A request matches if it contains a resource in this list.</p>
         </td>
     </tr>
     <tr>
@@ -1441,6 +1465,16 @@ themselves. Default value: "PERIMETER_TYPE_REGULAR" Possible values: ["PERIMETER
     </tr>
     <tr>
         <td>
+            <p><code>egressPolicies[].egressTo.resources[].external</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>(Optional) A string resource, currently only projects in the form "projects/{project_number}" or wildcard "*". A request matches if it contains a resource in this list.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
             <p><code>egressPolicies[].egressTo.resources[].projectRef</code></p>
             <p><i>Optional</i></p>
         </td>
@@ -1807,6 +1841,16 @@ themselves. Default value: "PERIMETER_TYPE_REGULAR" Possible values: ["PERIMETER
         <td>
             <p><code class="apitype">object</code></p>
             <p></p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>ingressPolicies[].ingressTo.resources[].external</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>(Optional) A string resource, currently only projects in the form "projects/{project_number}" or wildcard "*". A request matches if it contains a resource in this list.</p>
         </td>
     </tr>
     <tr>

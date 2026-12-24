@@ -191,6 +191,8 @@ func (r *Resolver) links(ctx context.Context, in input) []Link {
 // from mockgcp/apis before compiling. Types generated from them follow the
 // KCC copy, so the link does too.
 var kccProtoOverrides = map[string]bool{
+	"google/cloud/auditmanager/v1/auditmanager.proto":                      true,
+	"google/cloud/auditmanager/v1/parameters.proto":                        true,
 	"google/cloud/backupdr/v1/autoprotectionpolicy.proto":                  true,
 	"google/cloud/backupdr/v1/backupdr.proto":                              true,
 	"google/cloud/backupdr/v1/restore_template.proto":                      true,
@@ -201,6 +203,7 @@ var kccProtoOverrides = map[string]bool{
 	"google/cloud/biglake/hive/v1/hive_metastore.proto":                    true,
 	"google/cloud/biglake/v1/iceberg_rest_catalog.proto":                   true,
 	"google/cloud/config/v1/config.proto":                                  true,
+	"google/cloud/datacatalog/lineage/configmanagement/v1/configmanagement.proto": true,
 	"google/cloud/dataplex/v1/catalog.proto":                               true,
 	"google/cloud/lustre/v1/mirror.proto":                                  true,
 	"google/cloud/secretmanager/v1/operations_service.proto":              true,
@@ -210,8 +213,10 @@ var kccProtoOverrides = map[string]bool{
 	"google/cloud/tasks/v2/queue.proto":                                    true,
 	"google/cloud/tasks/v2/target.proto":                                   true,
 	"google/cloud/tasks/v2/task.proto":                                     true,
+	"google/firestore/admin/v1/database.proto":                             true,
 	"google/firestore/admin/v1/field.proto":                                true,
 	"google/firestore/admin/v1/operation.proto":                            true,
+	"google/firestore/admin/v1/realtime_updates.proto":                     true,
 	"google/logging/v2/logging_config.proto":                               true,
 	"google/privacy/dlp/v2/dlp.proto":                                      true,
 }

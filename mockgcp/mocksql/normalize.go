@@ -15,6 +15,7 @@
 package mocksql
 
 import (
+	"fmt"
 	"net/url"
 	"regexp"
 	"strings"
@@ -23,9 +24,13 @@ import (
 	"k8s.io/klog/v2"
 )
 
+var pscServiceAttachmentLinkRegex = regexp.MustCompile(`^projects/[^/]+/regions/([^/]+)/serviceAttachments/[^/]+$`)
+
 var _ mockgcpregistry.SupportsNormalization = &MockService{}
 
 var reGreenHex = regexp.MustCompile(`-green-[0-9a-f]{8}\b`)
+
+const DummySha1Fingerprint = "0000000000000000000000000000000000000000"
 
 func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.NormalizingVisitor) {
 	if !strings.Contains(url, "sqladmin.googleapis.com") {
@@ -40,7 +45,13 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 	replacements.RemovePath(".response.replicaNames")
 
 	// SQLSSLCert
-	replacements.ReplacePath(".clientCert.certPrivateKey", dummyPrivateKey)
+	replacements.ReplacePath(".clientCert.certPrivateKey", DummyPrivateKey)
+	replacements.ReplacePath(".clientCert.certInfo.cert", DummyClientCert)
+	replacements.ReplacePath(".cert", DummyClientCert)
+	replacements.ReplacePath(".clientCert.certInfo.sha1Fingerprint", DummySha1Fingerprint)
+	replacements.ReplacePath(".sha1Fingerprint", DummySha1Fingerprint)
+	replacements.ReplacePath(".clientCert.certInfo.certSerialNumber", "0")
+	replacements.ReplacePath(".certSerialNumber", "0")
 	replacements.ReplacePath(".operation.insertTime", "2026-10-14T00:45:02.805Z")
 	replacements.ReplacePath(".operation.user", "overseer-kcc-tester@${projectId}.iam.gserviceaccount.com")
 	replacements.ReplacePath(".clientCert.certInfo.createTime", "2026-10-14T00:44:02.750Z")
@@ -62,6 +73,27 @@ func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcp
 	if !isSQLAPI(event) {
 		return
 	}
+
+	// SQLSSLCert normalization for dynamic client cert, fingerprint, and serial number
+	normalizeSslCertSha1 := func(val string) {
+		if strings.Contains(val, "/sslCerts/") {
+			tokens := strings.Split(val, "/sslCerts/")
+			for i := 1; i < len(tokens); i++ {
+				sha1 := tokens[i]
+				if idx := strings.Index(sha1, "?"); idx != -1 {
+					sha1 = sha1[:idx]
+				}
+				if len(sha1) >= 40 {
+					candidate := sha1[:40]
+					if isHex(candidate) {
+						replacements.ReplaceStringValue(candidate, DummySha1Fingerprint)
+					}
+				}
+			}
+		}
+	}
+
+	normalizeSslCertSha1(event.URL())
 
 	// SQLAdminBackup normalization for dynamic backup IDs and timestamps
 	previsitBackup := func(val string) {
@@ -85,6 +117,7 @@ func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcp
 
 	event.VisitResponseStringValues(func(path string, value string) {
 		previsitBackup(value)
+		normalizeSslCertSha1(value)
 		if strings.HasSuffix(path, "backupId") && isNumeric(value) {
 			replacements.ReplaceStringValue(value, "${backupID}")
 		}
@@ -107,15 +140,26 @@ func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcp
 				replacements.ReplaceStringValue(value, "10.10.10.20")
 			}
 		}
+		if path == ".clientCert.certInfo.sha1Fingerprint" || path == ".sha1Fingerprint" {
+			replacements.ReplaceStringValue(value, DummySha1Fingerprint)
+		}
+		if path == ".clientCert.certInfo.cert" || path == ".cert" {
+			replacements.ReplaceStringValue(value, DummyClientCert)
+		}
+		if path == ".clientCert.certPrivateKey" {
+			replacements.ReplaceStringValue(value, DummyPrivateKey)
+		}
 	})
 
 	event.VisitRequestStringValues(func(path string, value string) {
 		previsitBackup(value)
+		normalizeSslCertSha1(value)
 	})
 
 	var sqlInstance struct {
-		DNSName     string `json:"dnsName"`
-		IPAddresses []struct {
+		DNSName                  string `json:"dnsName"`
+		PSCServiceAttachmentLink string `json:"pscServiceAttachmentLink"`
+		IPAddresses              []struct {
 			IPAddress string `json:"ipAddress"`
 			Type      string `json:"type"`
 		} `json:"ipAddresses"`
@@ -123,6 +167,12 @@ func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcp
 	if ok := event.ParseResponseInto(&sqlInstance); ok {
 		if sqlInstance.DNSName != "" {
 			replacements.ReplaceStringValue(sqlInstance.DNSName, "${dnsName}")
+		}
+		if m := pscServiceAttachmentLinkRegex.FindStringSubmatch(sqlInstance.PSCServiceAttachmentLink); len(m) == 2 {
+			replacements.ReplaceStringValue(
+				sqlInstance.PSCServiceAttachmentLink,
+				fmt.Sprintf("projects/tenanta-tp/regions/%s/serviceAttachments/a-abcdef-psc-service-attachment-0123456789abcdef", m[1]),
+			)
 		}
 		for _, ipAddress := range sqlInstance.IPAddresses {
 			switch ipAddress.Type {
@@ -156,6 +206,15 @@ func isSQLAPI(event mockgcpregistry.Event) bool {
 func isNumeric(s string) bool {
 	for _, c := range s {
 		if c < '0' || c > '9' {
+			return false
+		}
+	}
+	return len(s) > 0
+}
+
+func isHex(s string) bool {
+	for _, c := range s {
+		if !((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F')) {
 			return false
 		}
 	}

@@ -39,10 +39,11 @@ type SecurityposturePostureDeploymentSpec struct {
 
 	// The SecurityposturePostureDeployment name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
-	// Required. Target resource where the Posture will be deployed. Currently
+	// Required. Immutable. Target resource where the Posture will be deployed. Currently
 	//  supported resources are of types: projects/projectNumber,
 	//  folders/folderNumber, organizations/organizationNumber.
 	// +kcc:proto:field=google.cloud.securityposture.v1.PostureDeployment.target_resource
+	// +kcc:proto:immutable
 	// +required
 	TargetResource *string `json:"targetResource,omitempty"`
 
@@ -64,10 +65,11 @@ type SecurityposturePostureDeploymentSpec struct {
 	// +kcc:proto:field=google.cloud.securityposture.v1.PostureDeployment.description
 	Description *string `json:"description,omitempty"`
 
-	// Optional. User annotations. These attributes can only be set and used by
+	// Optional. Immutable. User annotations. These attributes can only be set and used by
 	//  the user, and not by Google Security Postures.
 	//  .
 	// +kcc:proto:field=google.cloud.securityposture.v1.PostureDeployment.annotations
+	// +kcc:proto:immutable
 	Annotations map[string]string `json:"annotations,omitempty"`
 }
 
