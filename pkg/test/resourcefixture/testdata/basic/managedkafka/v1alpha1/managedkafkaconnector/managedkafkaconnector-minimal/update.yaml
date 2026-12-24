@@ -9,6 +9,6 @@ spec:
     connector.class: org.apache.kafka.connect.mirror.MirrorHeartbeatConnector
     source.cluster.alias: source
     target.cluster.alias: target
-    source.cluster.bootstrap.servers: localhost:9092
-    target.cluster.bootstrap.servers: localhost:9092
+    source.cluster.bootstrap.servers: 10.0.0.1:9092
+    target.cluster.bootstrap.servers: 10.0.0.1:9092
     heartbeats.topic.replication.factor: "1"

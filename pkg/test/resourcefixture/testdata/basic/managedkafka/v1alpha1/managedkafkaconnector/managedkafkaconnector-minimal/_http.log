@@ -369,7 +369,7 @@ X-Xss-Protection: 0
   "name": "projects/${projectId}/locations/us-central1/operations/${operationID}",
   "response": {
     "@type": "type.googleapis.com/google.cloud.managedkafka.v1.Cluster",
-    "bootstrapAddress": "bootstrap-c6yjpe-mpg4ayz0gcsjsgg1yz913thcltuh.11de1b6d.us-central1.managedkafka.s.cloud.goog",
+    "bootstrapAddress": "bootstrap-slcch3dsrhzr47kf5tnvfkixxy-h6ujyyv9.11de1b6d.us-central1.managedkafka.s.cloud.goog",
     "brokerCapacityConfig": {},
     "capacityConfig": {
       "memoryBytes": "3221225472",
@@ -564,9 +564,9 @@ X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fus-central1%
   "configs": {
     "connector.class": "org.apache.kafka.connect.mirror.MirrorHeartbeatConnector",
     "source.cluster.alias": "source",
-    "source.cluster.bootstrap.servers": "localhost:9092",
+    "source.cluster.bootstrap.servers": "10.0.0.1:9092",
     "target.cluster.alias": "target",
-    "target.cluster.bootstrap.servers": "localhost:9092"
+    "target.cluster.bootstrap.servers": "10.0.0.1:9092"
   }
 }
 
@@ -585,9 +585,9 @@ X-Xss-Protection: 0
     "connector.class": "org.apache.kafka.connect.mirror.MirrorHeartbeatConnector",
     "name": "managedkafkaconnector-${uniqueId}",
     "source.cluster.alias": "source",
-    "source.cluster.bootstrap.servers": "localhost:9092",
+    "source.cluster.bootstrap.servers": "10.0.0.1:9092",
     "target.cluster.alias": "target",
-    "target.cluster.bootstrap.servers": "localhost:9092"
+    "target.cluster.bootstrap.servers": "10.0.0.1:9092"
   },
   "name": "projects/${projectId}/locations/us-central1/connectClusters/connectcluster-${uniqueId}/connectors/managedkafkaconnector-${uniqueId}",
   "taskRestartPolicy": {
@@ -619,9 +619,9 @@ X-Xss-Protection: 0
     "connector.class": "org.apache.kafka.connect.mirror.MirrorHeartbeatConnector",
     "name": "managedkafkaconnector-${uniqueId}",
     "source.cluster.alias": "source",
-    "source.cluster.bootstrap.servers": "localhost:9092",
+    "source.cluster.bootstrap.servers": "10.0.0.1:9092",
     "target.cluster.alias": "target",
-    "target.cluster.bootstrap.servers": "localhost:9092"
+    "target.cluster.bootstrap.servers": "10.0.0.1:9092"
   },
   "name": "projects/${projectId}/locations/us-central1/connectClusters/connectcluster-${uniqueId}/connectors/managedkafkaconnector-${uniqueId}",
   "taskRestartPolicy": {
@@ -642,9 +642,9 @@ X-Goog-Request-Params: connector.name=projects%2F${projectId}%2Flocations%2Fus-c
     "connector.class": "org.apache.kafka.connect.mirror.MirrorHeartbeatConnector",
     "heartbeats.topic.replication.factor": "1",
     "source.cluster.alias": "source",
-    "source.cluster.bootstrap.servers": "localhost:9092",
+    "source.cluster.bootstrap.servers": "10.0.0.1:9092",
     "target.cluster.alias": "target",
-    "target.cluster.bootstrap.servers": "localhost:9092"
+    "target.cluster.bootstrap.servers": "10.0.0.1:9092"
   },
   "name": "projects/${projectId}/locations/us-central1/connectClusters/connectcluster-${uniqueId}/connectors/managedkafkaconnector-${uniqueId}",
   "taskRestartPolicy": {
@@ -669,9 +669,9 @@ X-Xss-Protection: 0
     "heartbeats.topic.replication.factor": "1",
     "name": "managedkafkaconnector-${uniqueId}",
     "source.cluster.alias": "source",
-    "source.cluster.bootstrap.servers": "localhost:9092",
+    "source.cluster.bootstrap.servers": "10.0.0.1:9092",
     "target.cluster.alias": "target",
-    "target.cluster.bootstrap.servers": "localhost:9092"
+    "target.cluster.bootstrap.servers": "10.0.0.1:9092"
   },
   "name": "projects/${projectId}/locations/us-central1/connectClusters/connectcluster-${uniqueId}/connectors/managedkafkaconnector-${uniqueId}",
   "taskRestartPolicy": {
@@ -704,11 +704,46 @@ X-Xss-Protection: 0
     "heartbeats.topic.replication.factor": "1",
     "name": "managedkafkaconnector-${uniqueId}",
     "source.cluster.alias": "source",
-    "source.cluster.bootstrap.servers": "localhost:9092",
+    "source.cluster.bootstrap.servers": "10.0.0.1:9092",
     "target.cluster.alias": "target",
-    "target.cluster.bootstrap.servers": "localhost:9092"
+    "target.cluster.bootstrap.servers": "10.0.0.1:9092"
   },
   "name": "projects/${projectId}/locations/us-central1/connectClusters/connectcluster-${uniqueId}/connectors/managedkafkaconnector-${uniqueId}",
+  "taskRestartPolicy": {
+    "maximumBackoff": "900s",
+    "minimumBackoff": "60s"
+  }
+}
+
+---
+
+GET https://managedkafka.googleapis.com/v1/projects/${projectId}/locations/us-central1/connectClusters/connectcluster-${uniqueId}/connectors/managedkafkaconnector-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FconnectClusters%2Fconnectcluster-${uniqueId}%2Fconnectors%2Fmanagedkafkaconnector-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "configs": {
+    "connector.class": "org.apache.kafka.connect.mirror.MirrorHeartbeatConnector",
+    "heartbeats.topic.replication.factor": "1",
+    "name": "managedkafkaconnector-${uniqueId}",
+    "source.cluster.alias": "source",
+    "source.cluster.bootstrap.servers": "10.0.0.1:9092",
+    "target.cluster.alias": "target",
+    "target.cluster.bootstrap.servers": "10.0.0.1:9092"
+  },
+  "name": "projects/${projectId}/locations/us-central1/connectClusters/connectcluster-${uniqueId}/connectors/managedkafkaconnector-${uniqueId}",
+  "state": 1,
   "taskRestartPolicy": {
     "maximumBackoff": "900s",
     "minimumBackoff": "60s"
@@ -856,7 +891,7 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "bootstrapAddress": "bootstrap-c6yjpe-mpg4ayz0gcsjsgg1yz913thcltuh.11de1b6d.us-central1.managedkafka.s.cloud.goog",
+  "bootstrapAddress": "bootstrap-slcch3dsrhzr47kf5tnvfkixxy-h6ujyyv9.11de1b6d.us-central1.managedkafka.s.cloud.goog",
   "brokerCapacityConfig": {},
   "capacityConfig": {
     "memoryBytes": "3221225472",
@@ -949,6 +984,482 @@ X-Xss-Protection: 0
   "name": "projects/${projectId}/locations/us-central1/operations/${operationID}",
   "response": {
     "@type": "type.googleapis.com/google.protobuf.Empty"
+  }
+}
+
+---
+
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "allowSubnetCidrRoutesOverlap": false,
+  "creationTimestamp": "2024-04-01T12:34:56.123456Z",
+  "enableFlowLogs": false,
+  "fingerprint": "abcdef0123A=",
+  "gatewayAddress": "10.0.0.1",
+  "id": "000000000000000000000",
+  "ipCidrRange": "10.0.0.0/22",
+  "kind": "compute#subnetwork",
+  "logConfig": {
+    "enable": false
+  },
+  "name": "${subnetworkID}",
+  "network": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
+  "privateIpGoogleAccess": false,
+  "privateIpv6GoogleAccess": "DISABLE_GOOGLE_ACCESS",
+  "purpose": "PRIVATE",
+  "region": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1",
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}",
+  "stackType": "IPV4_ONLY"
+}
+
+---
+
+DELETE https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+400 Bad Request
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 400,
+    "errors": [
+      {
+        "domain": "global",
+        "message": "The subnetwork resource 'projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}' is already being used by 'projects/${projectId}/regions/us-central1/networkAttachments/connect-na-e72e7da8-13fd-4879-8815-b6fbef990675-3d2c56ae'",
+        "reason": "resourceInUseByAnotherResource"
+      }
+    ],
+    "message": "The subnetwork resource 'projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}' is already being used by 'projects/${projectId}/regions/us-central1/networkAttachments/connect-na-e72e7da8-13fd-4879-8815-b6fbef990675-3d2c56ae'"
+  }
+}
+
+---
+
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "allowSubnetCidrRoutesOverlap": false,
+  "creationTimestamp": "2024-04-01T12:34:56.123456Z",
+  "enableFlowLogs": false,
+  "fingerprint": "abcdef0123A=",
+  "gatewayAddress": "10.0.0.1",
+  "id": "000000000000000000000",
+  "ipCidrRange": "10.0.0.0/22",
+  "kind": "compute#subnetwork",
+  "logConfig": {
+    "enable": false
+  },
+  "name": "${subnetworkID}",
+  "network": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
+  "privateIpGoogleAccess": false,
+  "privateIpv6GoogleAccess": "DISABLE_GOOGLE_ACCESS",
+  "purpose": "PRIVATE",
+  "region": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1",
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}",
+  "stackType": "IPV4_ONLY"
+}
+
+---
+
+DELETE https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+400 Bad Request
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 400,
+    "errors": [
+      {
+        "domain": "global",
+        "message": "The subnetwork resource 'projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}' is already being used by 'projects/${projectId}/regions/us-central1/networkAttachments/connect-na-e72e7da8-13fd-4879-8815-b6fbef990675-3d2c56ae'",
+        "reason": "resourceInUseByAnotherResource"
+      }
+    ],
+    "message": "The subnetwork resource 'projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}' is already being used by 'projects/${projectId}/regions/us-central1/networkAttachments/connect-na-e72e7da8-13fd-4879-8815-b6fbef990675-3d2c56ae'"
+  }
+}
+
+---
+
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "allowSubnetCidrRoutesOverlap": false,
+  "creationTimestamp": "2024-04-01T12:34:56.123456Z",
+  "enableFlowLogs": false,
+  "fingerprint": "abcdef0123A=",
+  "gatewayAddress": "10.0.0.1",
+  "id": "000000000000000000000",
+  "ipCidrRange": "10.0.0.0/22",
+  "kind": "compute#subnetwork",
+  "logConfig": {
+    "enable": false
+  },
+  "name": "${subnetworkID}",
+  "network": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
+  "privateIpGoogleAccess": false,
+  "privateIpv6GoogleAccess": "DISABLE_GOOGLE_ACCESS",
+  "purpose": "PRIVATE",
+  "region": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1",
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}",
+  "stackType": "IPV4_ONLY"
+}
+
+---
+
+DELETE https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+400 Bad Request
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 400,
+    "errors": [
+      {
+        "domain": "global",
+        "message": "The subnetwork resource 'projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}' is already being used by 'projects/${projectId}/regions/us-central1/networkAttachments/connect-na-e72e7da8-13fd-4879-8815-b6fbef990675-3d2c56ae'",
+        "reason": "resourceInUseByAnotherResource"
+      }
+    ],
+    "message": "The subnetwork resource 'projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}' is already being used by 'projects/${projectId}/regions/us-central1/networkAttachments/connect-na-e72e7da8-13fd-4879-8815-b6fbef990675-3d2c56ae'"
+  }
+}
+
+---
+
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "allowSubnetCidrRoutesOverlap": false,
+  "creationTimestamp": "2024-04-01T12:34:56.123456Z",
+  "enableFlowLogs": false,
+  "fingerprint": "abcdef0123A=",
+  "gatewayAddress": "10.0.0.1",
+  "id": "000000000000000000000",
+  "ipCidrRange": "10.0.0.0/22",
+  "kind": "compute#subnetwork",
+  "logConfig": {
+    "enable": false
+  },
+  "name": "${subnetworkID}",
+  "network": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
+  "privateIpGoogleAccess": false,
+  "privateIpv6GoogleAccess": "DISABLE_GOOGLE_ACCESS",
+  "purpose": "PRIVATE",
+  "region": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1",
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}",
+  "stackType": "IPV4_ONLY"
+}
+
+---
+
+DELETE https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+400 Bad Request
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 400,
+    "errors": [
+      {
+        "domain": "global",
+        "message": "The subnetwork resource 'projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}' is already being used by 'projects/${projectId}/regions/us-central1/networkAttachments/connect-na-e72e7da8-13fd-4879-8815-b6fbef990675-3d2c56ae'",
+        "reason": "resourceInUseByAnotherResource"
+      }
+    ],
+    "message": "The subnetwork resource 'projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}' is already being used by 'projects/${projectId}/regions/us-central1/networkAttachments/connect-na-e72e7da8-13fd-4879-8815-b6fbef990675-3d2c56ae'"
+  }
+}
+
+---
+
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "allowSubnetCidrRoutesOverlap": false,
+  "creationTimestamp": "2024-04-01T12:34:56.123456Z",
+  "enableFlowLogs": false,
+  "fingerprint": "abcdef0123A=",
+  "gatewayAddress": "10.0.0.1",
+  "id": "000000000000000000000",
+  "ipCidrRange": "10.0.0.0/22",
+  "kind": "compute#subnetwork",
+  "logConfig": {
+    "enable": false
+  },
+  "name": "${subnetworkID}",
+  "network": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
+  "privateIpGoogleAccess": false,
+  "privateIpv6GoogleAccess": "DISABLE_GOOGLE_ACCESS",
+  "purpose": "PRIVATE",
+  "region": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1",
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}",
+  "stackType": "IPV4_ONLY"
+}
+
+---
+
+DELETE https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+400 Bad Request
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 400,
+    "errors": [
+      {
+        "domain": "global",
+        "message": "The subnetwork resource 'projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}' is already being used by 'projects/${projectId}/regions/us-central1/networkAttachments/connect-na-e72e7da8-13fd-4879-8815-b6fbef990675-3d2c56ae'",
+        "reason": "resourceInUseByAnotherResource"
+      }
+    ],
+    "message": "The subnetwork resource 'projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}' is already being used by 'projects/${projectId}/regions/us-central1/networkAttachments/connect-na-e72e7da8-13fd-4879-8815-b6fbef990675-3d2c56ae'"
+  }
+}
+
+---
+
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "allowSubnetCidrRoutesOverlap": false,
+  "creationTimestamp": "2024-04-01T12:34:56.123456Z",
+  "enableFlowLogs": false,
+  "fingerprint": "abcdef0123A=",
+  "gatewayAddress": "10.0.0.1",
+  "id": "000000000000000000000",
+  "ipCidrRange": "10.0.0.0/22",
+  "kind": "compute#subnetwork",
+  "logConfig": {
+    "enable": false
+  },
+  "name": "${subnetworkID}",
+  "network": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
+  "privateIpGoogleAccess": false,
+  "privateIpv6GoogleAccess": "DISABLE_GOOGLE_ACCESS",
+  "purpose": "PRIVATE",
+  "region": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1",
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}",
+  "stackType": "IPV4_ONLY"
+}
+
+---
+
+DELETE https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+400 Bad Request
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 400,
+    "errors": [
+      {
+        "domain": "global",
+        "message": "The subnetwork resource 'projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}' is already being used by 'projects/${projectId}/regions/us-central1/networkAttachments/connect-na-e72e7da8-13fd-4879-8815-b6fbef990675-3d2c56ae'",
+        "reason": "resourceInUseByAnotherResource"
+      }
+    ],
+    "message": "The subnetwork resource 'projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}' is already being used by 'projects/${projectId}/regions/us-central1/networkAttachments/connect-na-e72e7da8-13fd-4879-8815-b6fbef990675-3d2c56ae'"
+  }
+}
+
+---
+
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "allowSubnetCidrRoutesOverlap": false,
+  "creationTimestamp": "2024-04-01T12:34:56.123456Z",
+  "enableFlowLogs": false,
+  "fingerprint": "abcdef0123A=",
+  "gatewayAddress": "10.0.0.1",
+  "id": "000000000000000000000",
+  "ipCidrRange": "10.0.0.0/22",
+  "kind": "compute#subnetwork",
+  "logConfig": {
+    "enable": false
+  },
+  "name": "${subnetworkID}",
+  "network": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
+  "privateIpGoogleAccess": false,
+  "privateIpv6GoogleAccess": "DISABLE_GOOGLE_ACCESS",
+  "purpose": "PRIVATE",
+  "region": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1",
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}",
+  "stackType": "IPV4_ONLY"
+}
+
+---
+
+DELETE https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+400 Bad Request
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 400,
+    "errors": [
+      {
+        "domain": "global",
+        "message": "The subnetwork resource 'projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}' is already being used by 'projects/${projectId}/regions/us-central1/networkAttachments/connect-na-e72e7da8-13fd-4879-8815-b6fbef990675-3d2c56ae'",
+        "reason": "resourceInUseByAnotherResource"
+      }
+    ],
+    "message": "The subnetwork resource 'projects/${projectId}/regions/us-central1/subnetworks/${subnetworkID}' is already being used by 'projects/${projectId}/regions/us-central1/networkAttachments/connect-na-e72e7da8-13fd-4879-8815-b6fbef990675-3d2c56ae'"
   }
 }
 
