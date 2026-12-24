@@ -1,0 +1,203 @@
+[
+  {
+    "controller": "iampolicymember",
+    "isNewObject": true,
+    "resource": "IAMPolicyMember/",
+    "fields": [
+      {
+        "id": "bucket",
+        "old": "",
+        "new": "${projectId}-vertexai-index-test-bucket"
+      },
+      {
+        "id": "etag",
+        "old": "",
+        "new": ""
+      },
+      {
+        "id": "member",
+        "old": "",
+        "new": "serviceAccount:service-${projectNumber}@gcp-sa-aiplatform.iam.gserviceaccount.com"
+      },
+      {
+        "id": "role",
+        "old": "",
+        "new": "roles/storage.admin"
+      }
+    ]
+  },
+  {
+    "controller": "tf",
+    "isNewObject": true,
+    "resource": "ServiceIdentity/serviceidentity-${uniqueId}",
+    "fields": [
+      {
+        "id": "email",
+        "old": "",
+        "new": ""
+      },
+      {
+        "id": "project",
+        "old": "",
+        "new": "${projectId}"
+      },
+      {
+        "id": "service",
+        "old": "",
+        "new": "aiplatform.googleapis.com"
+      }
+    ]
+  },
+  {
+    "controller": "tf",
+    "isNewObject": true,
+    "resource": "VertexAIIndex/vertexaiindex-${uniqueId}",
+    "fields": [
+      {
+        "id": "create_time",
+        "old": "",
+        "new": ""
+      },
+      {
+        "id": "deployed_indexes.#",
+        "old": "",
+        "new": ""
+      },
+      {
+        "id": "description",
+        "old": "",
+        "new": "an example vertex AI index"
+      },
+      {
+        "id": "display_name",
+        "old": "",
+        "new": "vertex AI index"
+      },
+      {
+        "id": "etag",
+        "old": "",
+        "new": ""
+      },
+      {
+        "id": "index_stats.#",
+        "old": "",
+        "new": ""
+      },
+      {
+        "id": "index_update_method",
+        "old": "",
+        "new": "BATCH_UPDATE"
+      },
+      {
+        "id": "labels.%",
+        "old": "",
+        "new": "3"
+      },
+      {
+        "id": "labels.cnrm-test",
+        "old": "",
+        "new": "true"
+      },
+      {
+        "id": "labels.label-one",
+        "old": "",
+        "new": "value-one"
+      },
+      {
+        "id": "labels.managed-by-cnrm",
+        "old": "",
+        "new": "true"
+      },
+      {
+        "id": "metadata.#",
+        "old": "",
+        "new": "1"
+      },
+      {
+        "id": "metadata.0.config.#",
+        "old": "",
+        "new": "1"
+      },
+      {
+        "id": "metadata.0.config.0.algorithm_config.#",
+        "old": "",
+        "new": "1"
+      },
+      {
+        "id": "metadata.0.config.0.algorithm_config.0.tree_ah_config.#",
+        "old": "",
+        "new": "1"
+      },
+      {
+        "id": "metadata.0.config.0.algorithm_config.0.tree_ah_config.0.leaf_node_embedding_count",
+        "old": "",
+        "new": "500"
+      },
+      {
+        "id": "metadata.0.config.0.algorithm_config.0.tree_ah_config.0.leaf_nodes_to_search_percent",
+        "old": "",
+        "new": "7"
+      },
+      {
+        "id": "metadata.0.config.0.approximate_neighbors_count",
+        "old": "",
+        "new": "150"
+      },
+      {
+        "id": "metadata.0.config.0.dimensions",
+        "old": "",
+        "new": "2"
+      },
+      {
+        "id": "metadata.0.config.0.distance_measure_type",
+        "old": "",
+        "new": "DOT_PRODUCT_DISTANCE"
+      },
+      {
+        "id": "metadata.0.config.0.feature_norm_type",
+        "old": "",
+        "new": "NONE"
+      },
+      {
+        "id": "metadata.0.config.0.shard_size",
+        "old": "",
+        "new": "SHARD_SIZE_SMALL"
+      },
+      {
+        "id": "metadata.0.contents_delta_uri",
+        "old": "",
+        "new": "gs://${projectId}-vertexai-index-test-bucket/contents"
+      },
+      {
+        "id": "metadata.0.is_complete_overwrite",
+        "old": "",
+        "new": "false"
+      },
+      {
+        "id": "metadata_schema_uri",
+        "old": "",
+        "new": ""
+      },
+      {
+        "id": "name",
+        "old": "",
+        "new": ""
+      },
+      {
+        "id": "project",
+        "old": "",
+        "new": "${projectId}"
+      },
+      {
+        "id": "region",
+        "old": "",
+        "new": "us-central1"
+      },
+      {
+        "id": "update_time",
+        "old": "",
+        "new": ""
+      }
+    ]
+  }
+]

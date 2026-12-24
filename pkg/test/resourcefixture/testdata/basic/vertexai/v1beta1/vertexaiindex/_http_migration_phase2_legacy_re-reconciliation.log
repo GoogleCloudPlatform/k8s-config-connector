@@ -1,0 +1,49 @@
+GET https://us-central1-aiplatform.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/indexes/${indexID}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "description": "an example vertex AI index",
+  "displayName": "vertex AI index",
+  "encryptionSpec": {},
+  "etag": "abcdef0123A=",
+  "indexStats": {
+    "shardsCount": 1,
+    "vectorsCount": "1"
+  },
+  "indexUpdateMethod": "BATCH_UPDATE",
+  "labels": {
+    "cnrm-test": "true",
+    "label-one": "value-one",
+    "managed-by-cnrm": "true"
+  },
+  "metadata": {
+    "config": {
+      "algorithmConfig": {
+        "treeAhConfig": {
+          "leafNodeEmbeddingCount": "500",
+          "leafNodesToSearchPercent": 7
+        }
+      },
+      "approximateNeighborsCount": 150,
+      "dimensions": 2,
+      "distanceMeasureType": "DOT_PRODUCT_DISTANCE",
+      "featureNormType": "NONE",
+      "shardSize": "SHARD_SIZE_SMALL"
+    }
+  },
+  "metadataSchemaUri": "gs://google-cloud-aiplatform/schema/matchingengine/metadata/nearest_neighbor_search_1.0.0.yaml",
+  "name": "projects/${projectNumber}/locations/us-central1/indexes/${indexID}",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
