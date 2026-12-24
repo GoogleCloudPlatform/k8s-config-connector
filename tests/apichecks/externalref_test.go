@@ -40,7 +40,6 @@ var knownMissingExternalRefControllers = map[string]bool{
 	// Issue #18834: Update() never sets status.ExternalRef (legacy scaffolding bug)
 	"apigeeendpointattachment_controller.go":                                 true,
 	"apigeeenvgroup_controller.go":                                           true,
-	"apigeeenvgroupattachment_controller.go":                                 true,
 	"apigeeinstance_controller.go":                                           true,
 	"apigeeinstanceattachment_controller.go":                                 true,
 	"apphubapplication_controller.go":                                        true,
