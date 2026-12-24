@@ -268,9 +268,6 @@ func (a *ModelDeploymentMonitoringJobAdapter) Update(ctx context.Context, update
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
-	if err := a.id.FromExternal(updated.Name); err != nil {
-		return fmt.Errorf("parsing ModelDeploymentMonitoringJob name %q: %w", updated.Name, err)
-	}
 	status.ExternalRef = direct.LazyPtr(a.id.String())
 	return updateOp.UpdateStatus(ctx, status, nil)
 }
