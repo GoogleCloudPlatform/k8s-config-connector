@@ -75,12 +75,13 @@ func (m *firewallEndpointModel) AdapterForObject(ctx context.Context, op *direct
 		return nil, fmt.Errorf("normalizing references: %w", err)
 	}
 
-	id, err := obj.GetIdentity(ctx, reader)
+	rawID, err := obj.GetIdentity(ctx, reader)
 	if err != nil {
 		return nil, err
 	}
+	id := rawID.(*krm.NetworkSecurityFirewallEndpointIdentity)
 
-	gcpClient, err := m.client(ctx, direct.ValueOf(obj.Spec.BillingProjectID))
+	gcpClient, err := m.client(ctx, id.Project)
 	if err != nil {
 		return nil, err
 	}
@@ -91,10 +92,10 @@ func (m *firewallEndpointModel) AdapterForObject(ctx context.Context, op *direct
 		return nil, mapCtx.Err()
 	}
 
-	desired.Name = id.(*krm.NetworkSecurityFirewallEndpointIdentity).String()
+	desired.Name = id.String()
 
 	return &firewallEndpointAdapter{
-		id:        id.(*krm.NetworkSecurityFirewallEndpointIdentity),
+		id:        id,
 		gcpClient: gcpClient,
 		desired:   desired,
 	}, nil
