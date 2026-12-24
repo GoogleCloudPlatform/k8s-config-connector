@@ -155,33 +155,76 @@ func TestBackupPlanAssociationExport_ProjectIDVsNumber(t *testing.T) {
 	ctx := context.Background()
 	mapper := newTestProjectMapper()
 
-	id := &krm.BackupPlanAssociationIdentity{
-		Project:               "my-project",
-		Location:              "us-central1",
-		BackupPlanAssociation: "my-bpa",
-	}
-	adapter := &BackupPlanAssociationAdapter{
-		id: id,
-		actual: &pb.BackupPlanAssociation{
-			Name:         id.String(),
-			ResourceType: "compute.googleapis.com/Instance",
-			Resource:     "projects/my-project/zones/us-central1-a/instances/my-instance",
-			BackupPlan:   "projects/123456789/locations/us-central1/backupPlans/my-plan",
-		},
-		projectMapper: mapper,
-	}
+	t.Run("compute instance resource", func(t *testing.T) {
+		id := &krm.BackupPlanAssociationIdentity{
+			Project:               "my-project",
+			Location:              "us-central1",
+			BackupPlanAssociation: "my-bpa",
+		}
+		adapter := &BackupPlanAssociationAdapter{
+			id: id,
+			actual: &pb.BackupPlanAssociation{
+				Name:         id.String(),
+				ResourceType: "compute.googleapis.com/Instance",
+				Resource:     "projects/123456789/zones/us-central1-a/instances/my-instance",
+				BackupPlan:   "projects/123456789/locations/us-central1/backupPlans/my-plan",
+			},
+			projectMapper: mapper,
+		}
 
-	u, err := adapter.Export(ctx)
-	if err != nil {
-		t.Fatalf("Export() failed: %v", err)
-	}
+		u, err := adapter.Export(ctx)
+		if err != nil {
+			t.Fatalf("Export() failed: %v", err)
+		}
 
-	backupPlanRef, found, err := unstructured.NestedString(u.Object, "spec", "backupPlanRef", "external")
-	if err != nil || !found {
-		t.Fatalf("failed to get spec.backupPlanRef.external: found=%v, err=%v", found, err)
-	}
-	expectedBackupPlan := "projects/my-project/locations/us-central1/backupPlans/my-plan"
-	if backupPlanRef != expectedBackupPlan {
-		t.Errorf("spec.backupPlanRef.external = %q, want %q", backupPlanRef, expectedBackupPlan)
-	}
+		backupPlanRef, found, err := unstructured.NestedString(u.Object, "spec", "backupPlanRef", "external")
+		if err != nil || !found {
+			t.Fatalf("failed to get spec.backupPlanRef.external: found=%v, err=%v", found, err)
+		}
+		expectedBackupPlan := "projects/my-project/locations/us-central1/backupPlans/my-plan"
+		if backupPlanRef != expectedBackupPlan {
+			t.Errorf("spec.backupPlanRef.external = %q, want %q", backupPlanRef, expectedBackupPlan)
+		}
+
+		resourceRef, found, err := unstructured.NestedString(u.Object, "spec", "resource", "computeInstanceRef", "external")
+		if err != nil || !found {
+			t.Fatalf("failed to get spec.resource.computeInstanceRef.external: found=%v, err=%v", found, err)
+		}
+		expectedResource := "projects/my-project/zones/us-central1-a/instances/my-instance"
+		if resourceRef != expectedResource {
+			t.Errorf("spec.resource.computeInstanceRef.external = %q, want %q", resourceRef, expectedResource)
+		}
+	})
+
+	t.Run("sql instance resource", func(t *testing.T) {
+		id := &krm.BackupPlanAssociationIdentity{
+			Project:               "my-project",
+			Location:              "us-central1",
+			BackupPlanAssociation: "my-bpa",
+		}
+		adapter := &BackupPlanAssociationAdapter{
+			id: id,
+			actual: &pb.BackupPlanAssociation{
+				Name:         id.String(),
+				ResourceType: "sqladmin.googleapis.com/Instance",
+				Resource:     "projects/123456789/instances/my-sql-instance",
+				BackupPlan:   "projects/123456789/locations/us-central1/backupPlans/my-plan",
+			},
+			projectMapper: mapper,
+		}
+
+		u, err := adapter.Export(ctx)
+		if err != nil {
+			t.Fatalf("Export() failed: %v", err)
+		}
+
+		resourceRef, found, err := unstructured.NestedString(u.Object, "spec", "resource", "sqlInstanceRef", "external")
+		if err != nil || !found {
+			t.Fatalf("failed to get spec.resource.sqlInstanceRef.external: found=%v, err=%v", found, err)
+		}
+		expectedResource := "projects/my-project/instances/my-sql-instance"
+		if resourceRef != expectedResource {
+			t.Errorf("spec.resource.sqlInstanceRef.external = %q, want %q", resourceRef, expectedResource)
+		}
+	})
 }
