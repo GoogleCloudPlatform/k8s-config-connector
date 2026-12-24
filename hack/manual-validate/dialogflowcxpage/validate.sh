@@ -23,7 +23,7 @@
 #   FUNCTIONAL=0     skip the functional check (listing pages)
 #   KEEP_ENV=1       leave envtest + manager running at the end (prints KUBECONFIG)
 
-HERE="$(cd "$(dirname "${BASH_SOURCEd_0:-$0}")" && pwd)"
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=../lib.sh
 . "${HERE}/../lib.sh"
 
@@ -216,6 +216,12 @@ if [[ -n "${WANT_DISPLAY_NAME}" ]]; then
   mv_expect_jq create "cloud displayName matches spec" "${MV_RUN_DIR}/cloud/create-page.json" '.displayName' "${WANT_DISPLAY_NAME}"
 fi
 
+WANT_PARENT="$(jq -r '.spec.parent // empty' "${SNAP}")"
+CLOUD_PARENT="${CLOUD_NAME%/pages/*}"
+if [[ -n "${WANT_PARENT}" ]]; then
+  mv_expect_eq create "cloud parent matches spec" "${WANT_PARENT}" "${CLOUD_PARENT}" cloud/create-page.json
+fi
+
 # entryFulfillment
 if jq -e '.spec.entryFulfillment' "${SNAP}" >/dev/null 2>&1; then
   # entryFulfillment.messages
@@ -278,6 +284,11 @@ if [[ -n "${WANT_UPD_DISPLAY_NAME}" && "${WANT_UPD_DISPLAY_NAME}" != "${WANT_DIS
   mv_expect_jq update "cloud displayName updated to new spec" "${MV_RUN_DIR}/cloud/update-page.json" '.displayName' "${WANT_UPD_DISPLAY_NAME}"
 elif [[ -n "${WANT_DISPLAY_NAME}" ]]; then
   mv_expect_jq update "cloud displayName unchanged" "${MV_RUN_DIR}/cloud/update-page.json" '.displayName' "${WANT_DISPLAY_NAME}"
+fi
+
+WANT_UPD_PARENT="$(jq -r '.spec.parent // empty' "${SNAP}")"
+if [[ -n "${WANT_UPD_PARENT}" ]]; then
+  mv_expect_eq update "cloud parent unchanged" "${WANT_UPD_PARENT}" "${CLOUD_PARENT}" cloud/update-page.json
 fi
 
 # updated entryFulfillment
