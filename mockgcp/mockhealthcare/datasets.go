@@ -76,16 +76,9 @@ func (s *datasetsServer) CreateProjectsLocationsDataset(ctx context.Context, req
 	s.uninitializedDatasets[fqn] = true
 	s.datasetsMu.Unlock()
 
-	lroName := s.operations.GenerateOperationName(fqn)
-	op := &longrunning.Operation{
-		Name: lroName,
-		Done: false,
-	}
-	if err := s.storage.Create(ctx, lroName, op); err != nil {
-		return nil, err
-	}
-
-	return op, nil
+	return s.operations.StartLRO(ctx, fqn, nil, func() (proto.Message, error) {
+		return obj, nil
+	})
 }
 
 func (s *datasetsServer) DeleteProjectsLocationsDataset(ctx context.Context, req *pb.DeleteProjectsLocationsDatasetRequest) (*pb.Empty, error) {

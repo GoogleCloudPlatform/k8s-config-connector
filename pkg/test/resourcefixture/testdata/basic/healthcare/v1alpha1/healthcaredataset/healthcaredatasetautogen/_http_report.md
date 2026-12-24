@@ -4,7 +4,7 @@
 - **Resource Name:** `healthcaredataset-${uniqueId} (resourceID: healthcaredataset${uniqueId})`
 - **Source Log:** `_http.log` (7 total HTTP entries, 0 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:06d7a77a65bfd026`
+- **Integrity Hash:** `sha256:65d94f42854aa820`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
@@ -17,11 +17,10 @@
 | # | Phase | Method / Status | Endpoint | Details / LRO / Mask |
 | :--- | :--- | :--- | :--- | :--- |
 | 1 | `CREATE` | `GET` `404` | `.../locations/us-central1/datasets/`<br>`${datasetID}` | Pre-create existence check |
-| 2 | `CREATE` | `POST` `200` | `.../locations/us-central1/datasets`<br>`?datasetId=${datasetID}` | LRO: create -> pending (sync)<br>Created resource |
-| 3 | `CREATE` | `GET` `404` | `.../locations/us-central1/datasets/`<br>`${datasetID}` | Post-create eventual-consistency poll |
+| 2 | `CREATE` | `POST` `200` | `.../locations/us-central1/datasets`<br>`?datasetId=${datasetID}` | LRO: create -> done (#3)<br>Created resource |
 | 4 | `CREATE` | `GET` `200` | `.../locations/us-central1/datasets/`<br>`${datasetID}` | Post-create read (matches `create.yaml`) |
 | 5 | `UPDATE` | `PATCH` `200` | `.../locations/us-central1/datasets/`<br>`${datasetID}` | updateMask: timeZone |
-| 6 | `UPDATE` | `GET` `200` | `.../locations/us-central1/datasets/`<br>`${datasetID}` | Post-update read (matches `update.yaml`) |
+| 6 | `DELETE` | `GET` `200` | `.../locations/us-central1/datasets/`<br>`${datasetID}` | Pre-delete read |
 | 7 | `DELETE` | `DELETE` `200` | `.../locations/us-central1/datasets/`<br>`${datasetID}` | Deleted resource |
 
 ## 3. Automated Validation Checks

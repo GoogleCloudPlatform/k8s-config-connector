@@ -87,6 +87,14 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 			r = httpmux.RewriteRequest(r, &u2)
 		}
 
+		if r.Method == http.MethodGet && strings.Contains(r.URL.Path, "/operations/") {
+			parts := strings.Split(r.URL.Path, "/operations/")
+			datasetFQN := strings.TrimPrefix(parts[0], "/v1/")
+			s.datasetsMu.Lock()
+			delete(s.uninitializedDatasets, datasetFQN)
+			s.datasetsMu.Unlock()
+		}
+
 		mux.ServeHTTP(w, r)
 	}
 
