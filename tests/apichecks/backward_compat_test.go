@@ -385,7 +385,7 @@ func diffVersionBackwardCompatibility(version string, oldPaths, newPaths map[str
 			}
 			continue
 		}
-		if oldType != newType && !isAllowedStatusIntegerWidening(path, oldType, newType) {
+		if oldType != newType && !isAllowedFieldTypeWidening(path, oldType, newType) {
 			diffs = append(diffs, fmt.Sprintf("%sfield type changed: %s (%s -> %s)", prefix, path, oldType, newType))
 		}
 	}
@@ -543,6 +543,18 @@ func hasRemovedAncestor(path string, oldPaths, newPaths map[string]string) bool 
 				}
 			}
 		}
+	}
+	return false
+}
+
+func isAllowedFieldTypeWidening(path, oldType, newType string) bool {
+	if isAllowedStatusIntegerWidening(path, oldType, newType) {
+		return true
+	}
+	// An empty-object ({}) widening to json (preserving unknown fields) is backward compatible:
+	// all payloads valid under empty-object remain valid under json.
+	if oldType == "empty-object" && newType == "json" {
+		return true
 	}
 	return false
 }
@@ -828,6 +840,71 @@ spec:
 		}
 		if diffs := compareCRDBackwardCompatibility(baseCRD, newCRD); len(diffs) != 0 {
 			t.Errorf("expected no diffs for compatible CRD update, got: %v", diffs)
+		}
+	})
+
+	t.Run("compatible widening of empty-object to json", func(t *testing.T) {
+		oldY := `
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: foos.foo.cnrm.cloud.google.com
+spec:
+  group: foo.cnrm.cloud.google.com
+  names:
+    kind: Foo
+    plural: foos
+  scope: Namespaced
+  versions:
+  - name: v1alpha1
+    served: true
+    storage: true
+    schema:
+      openAPIV3Schema:
+        type: object
+        properties:
+          spec:
+            type: object
+            properties:
+              emptyField:
+                type: object
+`
+		newY := `
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: foos.foo.cnrm.cloud.google.com
+spec:
+  group: foo.cnrm.cloud.google.com
+  names:
+    kind: Foo
+    plural: foos
+  scope: Namespaced
+  versions:
+  - name: v1alpha1
+    served: true
+    storage: true
+    schema:
+      openAPIV3Schema:
+        type: object
+        properties:
+          spec:
+            type: object
+            properties:
+              emptyField:
+                type: object
+                x-kubernetes-preserve-unknown-fields: true
+`
+		oldC, err := unmarshalCRD([]byte(oldY))
+		if err != nil {
+			t.Fatalf("unmarshal oldCRD: %v", err)
+		}
+		newC, err := unmarshalCRD([]byte(newY))
+		if err != nil {
+			t.Fatalf("unmarshal newCRD: %v", err)
+		}
+		if diffs := compareCRDBackwardCompatibility(oldC, newC); len(diffs) != 0 {
+			t.Errorf("expected no diffs for empty-object to json widening, got: %v", diffs)
 		}
 	})
 

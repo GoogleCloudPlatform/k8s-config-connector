@@ -62,6 +62,7 @@
 [kind-name-violation] kind=VertexAIFeaturestore api=aiplatform message=Featurestore: expected kind name is AIPlatformFeaturestore
 [kind-name-violation] kind=VertexAIFeaturestoreEntityType api=aiplatform message=EntityType: expected kind name is AIPlatformEntityType
 [kind-name-violation] kind=VertexAIFeaturestoreEntityTypeFeature api=aiplatform message=Feature: expected kind name is AIPlatformFeature
+[kind-name-violation] kind=VertexAIIndex api=aiplatform message=Index: expected kind name is AIPlatformIndex
 [kind-name-violation] kind=VertexAIMetadataStore api=aiplatform message=MetadataStore: expected kind name is AIPlatformMetadataStore
 [kind-name-violation] kind=VertexAIStudy api=aiplatform message=Study: expected kind name is AIPlatformStudy
 [kind-name-violation] kind=VertexAITensorboard api=aiplatform message=Tensorboard: expected kind name is AIPlatformTensorboard

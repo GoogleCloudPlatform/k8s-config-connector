@@ -994,6 +994,50 @@ func VertexAIFeaturestoreSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *kr
 	// MISSING: SatisfiesPzi
 	return out
 }
+func VertexAIIndexSpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Index) *krmvertexaiv1beta1.VertexAIIndexSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krmvertexaiv1beta1.VertexAIIndexSpec{}
+	// MISSING: Name
+	out.DisplayName = in.GetDisplayName()
+	out.Description = direct.LazyPtr(in.GetDescription())
+	// MISSING: MetadataSchemaURI
+	out.Metadata = IndexMetadata_v1beta1_FromProto(mapCtx, in.GetMetadata())
+	// MISSING: DeployedIndexes
+	// MISSING: Etag
+	// MISSING: Labels
+	// MISSING: CreateTime
+	// MISSING: UpdateTime
+	// MISSING: IndexStats
+	out.IndexUpdateMethod = direct.Enum_FromProto(mapCtx, in.GetIndexUpdateMethod())
+	// MISSING: EncryptionSpec
+	// MISSING: SatisfiesPzs
+	// MISSING: SatisfiesPzi
+	return out
+}
+func VertexAIIndexSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmvertexaiv1beta1.VertexAIIndexSpec) *pb.Index {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Index{}
+	// MISSING: Name
+	out.DisplayName = VertexAIIndexSpec_DisplayName_ToProto(mapCtx, in.DisplayName)
+	out.Description = direct.ValueOf(in.Description)
+	// MISSING: MetadataSchemaURI
+	out.Metadata = IndexMetadata_v1beta1_ToProto(mapCtx, in.Metadata)
+	// MISSING: DeployedIndexes
+	// MISSING: Etag
+	// MISSING: Labels
+	// MISSING: CreateTime
+	// MISSING: UpdateTime
+	// MISSING: IndexStats
+	out.IndexUpdateMethod = direct.Enum_ToProto[pb.Index_IndexUpdateMethod](mapCtx, in.IndexUpdateMethod)
+	// MISSING: EncryptionSpec
+	// MISSING: SatisfiesPzs
+	// MISSING: SatisfiesPzi
+	return out
+}
 func VertexAIMetadataStoreObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.MetadataStore) *krmvertexaiv1alpha1.VertexAIMetadataStoreObservedState {
 	if in == nil {
 		return nil
