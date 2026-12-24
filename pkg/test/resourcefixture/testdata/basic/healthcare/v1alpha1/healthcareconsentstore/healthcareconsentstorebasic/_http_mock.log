@@ -87,7 +87,8 @@ X-Xss-Protection: 0
 
 {
   "name": "projects/${projectId}/locations/us-central1/datasets/healthcareconsentstore${uniqueId}",
-  "satisfiesPzi": true
+  "satisfiesPzi": true,
+  "timeZone": "UTC"
 }
 
 ---
@@ -263,7 +264,8 @@ X-Xss-Protection: 0
 
 {
   "name": "projects/${projectId}/locations/us-central1/datasets/healthcareconsentstore${uniqueId}",
-  "satisfiesPzi": true
+  "satisfiesPzi": true,
+  "timeZone": "UTC"
 }
 
 ---

@@ -67,6 +67,9 @@ func (s *datasetsServer) CreateProjectsLocationsDataset(ctx context.Context, req
 	obj := proto.Clone(req.GetProjectsLocationsDataset()).(*pb.Dataset)
 	obj.Name = fqn
 	obj.SatisfiesPzi = true
+	if obj.GetTimeZone() == "" {
+		obj.TimeZone = "UTC"
+	}
 
 	if err := s.storage.Create(ctx, fqn, obj); err != nil {
 		return nil, err

@@ -69,7 +69,7 @@ func (m *datasetModel) AdapterForObject(ctx context.Context, op *directbase.Adap
 	u := op.GetUnstructured()
 	reader := op.Reader
 	obj := &krm.HealthcareDataset{}
-	if err := runtime.DefaultUnstructuredConverter.FromUnstructured(u.Object, &obj); err != nil {
+	if err := runtime.DefaultUnstructuredConverter.FromUnstructured(u.Object, obj); err != nil {
 		return nil, fmt.Errorf("error converting to %T: %w", obj, err)
 	}
 
@@ -263,6 +263,9 @@ func compareDataset(ctx context.Context, actual, desired *api.Dataset) (*structu
 	}
 
 	clonedDesired := common.DeepCopy(desired)
+	if clonedDesired.TimeZone == "" {
+		clonedDesired.TimeZone = "UTC"
+	}
 
 	return diffs.GoogleAPI.Diff(ctx, maskedActual, clonedDesired)
 }
