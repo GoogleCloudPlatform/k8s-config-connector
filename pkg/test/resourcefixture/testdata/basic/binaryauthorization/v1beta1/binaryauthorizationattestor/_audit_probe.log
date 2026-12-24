@@ -1,0 +1,46 @@
+GET https://containeranalysis.googleapis.com/v1/projects/${projectId}/notes/containeranalysisnote-${uniqueId}?alt=json
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "attestation": {
+    "hint": {
+      "humanReadableName": "Attestor Note"
+    }
+  },
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "kind": "ATTESTATION",
+  "name": "projects/${projectId}/notes/containeranalysisnote-${uniqueId}",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+GET https://binaryauthorization.googleapis.com/v1/projects/${projectId}/attestors/binaryauthorizationattestor-${uniqueId}?alt=json
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "description": "An updated binary authorization attestor.",
+  "etag": "abcdef0123A=",
+  "name": "projects/${projectId}/attestors/binaryauthorizationattestor-${uniqueId}",
+  "updateTime": "2024-04-01T12:34:56.123456Z",
+  "userOwnedGrafeasNote": {
+    "delegationServiceAccountEmail": "service-${projectNumber}@gcp-sa-binaryauthorization.iam.gserviceaccount.com",
+    "noteReference": "projects/${projectId}/notes/containeranalysisnote-${uniqueId}",
+    "publicKeys": [
+      {
+        "comment": "A sample key",
+        "id": "ni:///sha-256;TIFwqdoI7sG-KadAVSQlaLDd6t5ZQIywkCg9C5R_PWg",
+        "pkixPublicKey": {
+          "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE8qErzp1izKNonCWqj5KSqdz6g2Tf\nZWvtX3I6huRWGD0pIMieOOUdFD/hbMH6xYx0ml2vVkUqFJzeSmQt8pbtnw==\n-----END PUBLIC KEY-----\n",
+          "signatureAlgorithm": "ECDSA_P256_SHA256"
+        }
+      }
+    ]
+  }
+}
