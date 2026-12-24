@@ -66,6 +66,11 @@ ${CONTROLLERBUILDER} generate-types \
     --resource VertexAIDataset:Dataset \
     --resource VertexAIIndex:Index
 
+${CONTROLLERBUILDER} generate-identity \
+    --service google.cloud.aiplatform.v1beta1 \
+    --api-version vertexai.cnrm.cloud.google.com/v1beta1 \
+    --resource VertexAIIndex:Index
+
 ${CONTROLLERBUILDER} generate-mapper \
     --service google.cloud.aiplatform.v1beta1 \
     --api-version vertexai.cnrm.cloud.google.com/v1beta1 \

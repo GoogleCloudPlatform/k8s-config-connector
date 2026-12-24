@@ -16,8 +16,8 @@ package v1beta1
 
 import (
 	"context"
-	"fmt"
 
+	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/identity"
 	refs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
@@ -44,7 +44,7 @@ type VertexAIIndexRef struct {
 }
 
 func init() {
-	refs.Register(&VertexAIIndexRef{})
+	refs.Register(&VertexAIIndexRef{}, &VertexAIIndex{})
 }
 
 func (r *VertexAIIndexRef) GetGVK() schema.GroupVersionKind {
@@ -86,26 +86,36 @@ func (r *VertexAIIndexRef) ParseExternalToIdentity() (identity.Identity, error) 
 
 func (r *VertexAIIndexRef) Normalize(ctx context.Context, reader client.Reader, defaultNamespace string) error {
 	fallback := func(u *unstructured.Unstructured) string {
-		name, _, _ := unstructured.NestedString(u.Object, "status", "name")
-		if name != "" {
+		if name, _, _ := unstructured.NestedString(u.Object, "status", "name"); name != "" {
 			return name
 		}
-		resourceID, err := refs.GetResourceID(u)
+		if name, _, _ := unstructured.NestedString(u.Object, "status", "observedState", "name"); name != "" {
+			return name
+		}
+		ready := false
+		conditions, _, _ := unstructured.NestedSlice(u.Object, "status", "conditions")
+		for _, c := range conditions {
+			cond, ok := c.(map[string]interface{})
+			if !ok {
+				continue
+			}
+			if cond["type"] == "Ready" && cond["status"] == "True" {
+				ready = true
+				break
+			}
+		}
+		if !ready {
+			return ""
+		}
+		obj, err := common.ToStructuredType[*VertexAIIndex](u)
 		if err != nil {
 			return ""
 		}
-		location, _, _ := unstructured.NestedString(u.Object, "spec", "region")
-		if location == "" {
-			location, _, _ = unstructured.NestedString(u.Object, "spec", "location")
-		}
-		if location == "" {
+		identity, err := getIdentityFromVertexAIIndexSpec(ctx, reader, obj)
+		if err != nil || !identity.HasIdentitySpecified() {
 			return ""
 		}
-		projectID, err := refs.ResolveProjectID(ctx, reader, u)
-		if err != nil || projectID == "" {
-			return ""
-		}
-		return fmt.Sprintf("projects/%s/locations/%s/indexes/%s", projectID, location, resourceID)
+		return identity.String()
 	}
 	return refs.NormalizeWithFallback(ctx, reader, r, defaultNamespace, fallback)
 }

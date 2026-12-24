@@ -22,7 +22,8 @@ import (
 )
 
 var (
-	_ identity.IdentityV2 = &VertexAIIndexIdentity{}
+	_ identity.IdentityV2              = &VertexAIIndexIdentity{}
+	_ identity.ServerGeneratedIdentity = &VertexAIIndexIdentity{}
 )
 
 var VertexAIIndexIdentityFormat = gcpurls.Template[VertexAIIndexIdentity]("aiplatform.googleapis.com", "projects/{project}/locations/{location}/indexes/{index}")
