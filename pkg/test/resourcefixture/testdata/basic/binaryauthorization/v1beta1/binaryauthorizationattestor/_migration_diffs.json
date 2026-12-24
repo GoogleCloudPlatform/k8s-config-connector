@@ -1,0 +1,12 @@
+[
+  {
+    "controller": "dcl",
+    "isNewObject": true,
+    "resource": "BinaryAuthorizationAttestor/binaryauthorizationattestor-${uniqueId}"
+  },
+  {
+    "controller": "dcl",
+    "isNewObject": true,
+    "resource": "ContainerAnalysisNote/containeranalysisnote-${uniqueId}"
+  }
+]

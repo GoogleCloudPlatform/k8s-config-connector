@@ -1,0 +1,25 @@
+GET https://binaryauthorization.googleapis.com/v1/projects/${projectId}/attestors/binaryauthorizationattestor-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+X-Goog-Request-Params: name=projects%2F${projectId}%2Fattestors%2Fbinaryauthorizationattestor-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "description": "A basic binary authorization attestor.",
+  "etag": "abcdef0123A=",
+  "name": "projects/${projectId}/attestors/binaryauthorizationattestor-${uniqueId}",
+  "updateTime": "2024-04-01T12:34:56.123456Z",
+  "userOwnedGrafeasNote": {
+    "delegationServiceAccountEmail": "service-${projectNumber}@gcp-sa-binaryauthorization.iam.gserviceaccount.com",
+    "noteReference": "projects/${projectId}/notes/containeranalysisnote-${uniqueId}"
+  }
+}
