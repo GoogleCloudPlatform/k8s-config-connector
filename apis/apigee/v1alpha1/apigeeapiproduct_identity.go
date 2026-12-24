@@ -103,7 +103,7 @@ func getIdentityFromApigeeAPIProductSpec(ctx context.Context, reader client.Read
 	}
 
 	return &ApigeeAPIProductIdentity{
-		Organization: parentID.ResourceID,
+		Organization: parentID.Organization,
 		Apiproduct:   resourceID,
 	}, nil
 }

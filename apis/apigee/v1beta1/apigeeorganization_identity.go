@@ -17,26 +17,31 @@ package v1beta1
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/identity"
+	refs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/gcpurls"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 )
 
 var (
-	ApigeeOrganizationIdentityFormat = gcpurls.Template[ApigeeOrganizationIdentity]("apigee.googleapis.com", "organizations/{resourceID}")
+	_ identity.IdentityV2 = &ApigeeOrganizationIdentity{}
+	_ identity.Resource   = &ApigeeOrganization{}
 )
+
+var ApigeeOrganizationIdentityFormat = gcpurls.Template[ApigeeOrganizationIdentity]("apigee.googleapis.com", "organizations/{organization}")
 
 const (
 	ApigeeOrganizationIDToken   = "organizations"
 	ApigeeOrganizationURLFormat = ApigeeOrganizationIDToken + "/{{organizationID}}"
 )
 
-var _ identity.Identity = &ApigeeOrganizationIdentity{}
-
+// ApigeeOrganizationIdentity is the identity of a GCP ApigeeOrganization resource.
+// +k8s:deepcopy-gen=false
 type ApigeeOrganizationIdentity struct {
-	ResourceID string
+	Organization string
 }
 
 func (i *ApigeeOrganizationIdentity) String() string {
@@ -46,41 +51,83 @@ func (i *ApigeeOrganizationIdentity) String() string {
 func (i *ApigeeOrganizationIdentity) FromExternal(ref string) error {
 	parsed, match, err := ApigeeOrganizationIdentityFormat.Parse(ref)
 	if err != nil {
-		return fmt.Errorf("format of ApigeeOrganization external=%q was not known (use %s): %w", ref, ApigeeOrganizationURLFormat, err)
+		return fmt.Errorf("format of ApigeeOrganization external=%q was not known (use %s): %w", ref, ApigeeOrganizationIdentityFormat.CanonicalForm(), err)
 	}
 	if !match {
-		return fmt.Errorf("format of ApigeeOrganization external=%q was not known (use %s)", ref, ApigeeOrganizationURLFormat)
+		return fmt.Errorf("format of ApigeeOrganization external=%q was not known (use %s)", ref, ApigeeOrganizationIdentityFormat.CanonicalForm())
 	}
 
 	*i = *parsed
 	return nil
 }
 
-var _ identity.Resource = &ApigeeOrganization{}
+func (i *ApigeeOrganizationIdentity) Host() string {
+	return ApigeeOrganizationIdentityFormat.Host()
+}
+
+func (i *ApigeeOrganizationIdentity) ParentString() string {
+	return ""
+}
+
+func (i *ApigeeOrganizationIdentity) ID() string {
+	return i.Organization
+}
+
+func getIdentityFromApigeeOrganizationSpec(ctx context.Context, reader client.Reader, obj *ApigeeOrganization) (*ApigeeOrganizationIdentity, error) {
+	// First check spec.resourceID if specified.
+	resourceID := common.ValueOf(obj.Spec.ResourceID)
+	if resourceID != "" {
+		resourceID = strings.TrimPrefix(resourceID, "organizations/")
+		return &ApigeeOrganizationIdentity{
+			Organization: resourceID,
+		}, nil
+	}
+
+	// In GCP Apigee, the organization name matches the GCP project ID.
+	projectID, err := refs.ResolveProjectID(ctx, reader, obj)
+	if err != nil {
+		return nil, err
+	}
+
+	return &ApigeeOrganizationIdentity{
+		Organization: projectID,
+	}, nil
+}
 
 func (obj *ApigeeOrganization) GetIdentity(ctx context.Context, reader client.Reader) (identity.Identity, error) {
-	// Get resource ID
-	resourceID := common.ValueOf(obj.Spec.ResourceID)
-	// Server-generated ID; do not fallback to name
-	// if resourceID == "" {
-	// 	resourceID = obj.GetName()
-	// }
-	id := &ApigeeOrganizationIdentity{
-		ResourceID: resourceID,
+	specIdentity, err := getIdentityFromApigeeOrganizationSpec(ctx, reader, obj)
+	if err != nil {
+		// If spec resolution fails (e.g. reader is nil) but status has identity, use status
+		externalRef := common.ValueOf(obj.Status.ExternalRef)
+		if externalRef == "" && obj.Status.ProjectID != nil && *obj.Status.ProjectID != "" {
+			externalRef = "organizations/" + *obj.Status.ProjectID
+		}
+		if externalRef != "" {
+			statusIdentity := &ApigeeOrganizationIdentity{}
+			if err := statusIdentity.FromExternal(externalRef); err == nil {
+				return statusIdentity, nil
+			}
+		}
+		return nil, err
 	}
 
+	// Cross-check the identity against the status value, if present.
 	externalRef := common.ValueOf(obj.Status.ExternalRef)
+	if externalRef == "" && obj.Status.ProjectID != nil && *obj.Status.ProjectID != "" {
+		externalRef = "organizations/" + *obj.Status.ProjectID
+	}
 	if externalRef != "" {
-		previousID := &ApigeeOrganizationIdentity{}
-		if err := previousID.FromExternal(externalRef); err != nil {
+		statusIdentity := &ApigeeOrganizationIdentity{}
+		if err := statusIdentity.FromExternal(externalRef); err != nil {
 			return nil, err
 		}
-		if id.String() != previousID.String() {
-			return nil, fmt.Errorf("cannot update ApigeeOrganization identity (old=%q, new=%q): identity is immutable", previousID.String(), id.String())
+
+		if statusIdentity.String() != specIdentity.String() {
+			return nil, fmt.Errorf("cannot change ApigeeOrganization identity (old=%q, new=%q)", statusIdentity.String(), specIdentity.String())
 		}
 	}
 
-	return id, nil
+	return specIdentity, nil
 }
 
 func (obj *ApigeeOrganization) GetParentIdentity(ctx context.Context, reader client.Reader) (identity.Identity, error) {
