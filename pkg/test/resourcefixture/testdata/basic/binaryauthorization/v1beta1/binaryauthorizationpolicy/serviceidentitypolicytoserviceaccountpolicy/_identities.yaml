@@ -22,7 +22,7 @@
   name: containeranalysisnote-${uniqueId}
   namespace: ${uniqueId}
   version: v1beta1
-- caisURL: unknown
+- caisURL: //binaryauthorization.googleapis.com/projects/${TEST_DEPENDENT_ORG_PROJECT_ID}/attestors/binaryauthorizationattestor-${uniqueId}
   group: binaryauthorization.cnrm.cloud.google.com
   kind: BinaryAuthorizationAttestor
   name: binaryauthorizationattestor-${uniqueId}

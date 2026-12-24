@@ -39,6 +39,11 @@ ${CONTROLLERBUILDER} generate-types \
     --include-skipped-output \
     --resource BinaryAuthorizationAttestor:Attestor
 
+${CONTROLLERBUILDER} generate-identity \
+    --service google.cloud.binaryauthorization.v1 \
+    --api-version "binaryauthorization.cnrm.cloud.google.com/v1beta1" \
+    --resource BinaryAuthorizationAttestor:Attestor
+
 # Note: generate-mapper is deferred for binaryauthorization because existing
 # v1alpha1 resource (BinaryAuthorizationPlatformPolicy) uses a custom REST client mapper
 # in pkg/controller/direct/binaryauthorization/mapper.generated.go.
