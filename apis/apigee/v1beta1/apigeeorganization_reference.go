@@ -16,18 +16,23 @@ package v1beta1
 
 import (
 	"context"
-	"fmt"
 
-	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
-	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/k8s"
-	apierrors "k8s.io/apimachinery/pkg/api/errors"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/identity"
+	refs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 	"k8s.io/apimachinery/pkg/types"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 )
 
-var _ refsv1beta1.Ref = &ApigeeOrganizationRef{}
+var (
+	_ refs.Ref         = &ApigeeOrganizationRef{}
+	_ refs.ExternalRef = &ApigeeOrganizationRef{}
+)
+
+func init() {
+	refs.Register(&ApigeeOrganizationRef{}, &ApigeeOrganization{})
+}
 
 // ApigeeOrganizationRef is a reference to an ApigeeOrganization resource.
 type ApigeeOrganizationRef struct {
@@ -65,42 +70,24 @@ func (r *ApigeeOrganizationRef) SetExternal(ref string) {
 
 func (r *ApigeeOrganizationRef) ValidateExternal(ref string) error {
 	id := &ApigeeOrganizationIdentity{}
-	if err := id.FromExternal(r.GetExternal()); err != nil {
-		return err
+	return id.FromExternal(ref)
+}
+
+func (r *ApigeeOrganizationRef) ParseExternalToIdentity() (identity.Identity, error) {
+	id := &ApigeeOrganizationIdentity{}
+	if err := id.FromExternal(r.External); err != nil {
+		return nil, err
 	}
-	return nil
+	return id, nil
 }
 
 func (r *ApigeeOrganizationRef) Normalize(ctx context.Context, reader client.Reader, defaultNamespace string) error {
-	// TODO: Use general-purpose refsv1beta1.Normalize function once direct controller is implemented.
-	// For now, we can build the external reference by reading status.ProjectId.
-	if r.GetExternal() == "" {
-		key := r.GetNamespacedName()
-		if key.Namespace == "" {
-			key.Namespace = defaultNamespace
-		}
-		u := &unstructured.Unstructured{}
-		u.SetGroupVersionKind(r.GetGVK())
-		if err := reader.Get(ctx, key, u); err != nil {
-			if apierrors.IsNotFound(err) {
-				return k8s.NewReferenceNotFoundError(u.GroupVersionKind(), key)
-			}
-			return fmt.Errorf("reading referenced %s %s: %w", r.GetGVK(), key, err)
-		}
-
-		projectID, _, err := unstructured.NestedString(u.Object, "status", "projectId")
-		if err != nil {
-			return fmt.Errorf("reading status.externalRef: %w", err)
-		}
+	fallback := func(u *unstructured.Unstructured) string {
+		projectID, _, _ := unstructured.NestedString(u.Object, "status", "projectId")
 		if projectID == "" {
-			return k8s.NewReferenceNotReadyError(u.GroupVersionKind(), key)
+			return ""
 		}
-		r.SetExternal(ApigeeOrganizationIDToken + "/" + projectID)
+		return "organizations/" + projectID
 	}
-
-	id := &ApigeeOrganizationIdentity{}
-	if err := id.FromExternal(r.GetExternal()); err != nil {
-		return err
-	}
-	return nil
+	return refs.NormalizeWithFallback(ctx, reader, r, defaultNamespace, fallback)
 }
