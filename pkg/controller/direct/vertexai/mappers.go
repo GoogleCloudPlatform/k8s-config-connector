@@ -197,12 +197,37 @@ func IndexMetadata_v1beta1_FromProto(mapCtx *direct.MapContext, in *structpb.Val
 	if rawJSON == nil || rawJSON.Raw == nil {
 		return nil
 	}
+	var rawMap map[string]any
+	if err := json.Unmarshal(rawJSON.Raw, &rawMap); err != nil {
+		mapCtx.Errorf("unmarshaling IndexMetadata raw: %v", err)
+		return nil
+	}
+	fixEmbeddingCount(rawMap)
+	normalizedJSON, err := json.Marshal(rawMap)
+	if err != nil {
+		mapCtx.Errorf("marshaling normalized IndexMetadata: %v", err)
+		return nil
+	}
 	out := &krmv1beta1.IndexMetadata{}
-	if err := json.Unmarshal(rawJSON.Raw, out); err != nil {
+	if err := json.Unmarshal(normalizedJSON, out); err != nil {
 		mapCtx.Errorf("unmarshaling IndexMetadata: %v", err)
 		return nil
 	}
 	return out
+}
+
+func fixEmbeddingCount(m map[string]any) {
+	if cfg, ok := m["config"].(map[string]any); ok {
+		if alg, ok := cfg["algorithmConfig"].(map[string]any); ok {
+			if tree, ok := alg["treeAhConfig"].(map[string]any); ok {
+				if countStr, ok := tree["leafNodeEmbeddingCount"].(string); ok {
+					if countInt, err := strconv.Atoi(countStr); err == nil {
+						tree["leafNodeEmbeddingCount"] = countInt
+					}
+				}
+			}
+		}
+	}
 }
 
 // IndexMetadata_v1beta1_ToProto maps KRM IndexMetadata to protobuf Value metadata.
@@ -220,6 +245,11 @@ func IndexMetadata_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmv1beta1.Ind
 	if err := protojson.Unmarshal(b, out); err != nil {
 		mapCtx.Errorf("unmarshaling into structpb.Value: %v", err)
 		return nil
+	}
+	if in.ContentsDeltaUri != nil && *in.ContentsDeltaUri != "" {
+		if st := out.GetStructValue(); st != nil && st.Fields != nil {
+			st.Fields["isCompleteOverwrite"] = structpb.NewBoolValue(true)
+		}
 	}
 	return out
 }

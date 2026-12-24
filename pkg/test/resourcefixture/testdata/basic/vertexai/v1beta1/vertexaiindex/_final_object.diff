@@ -1,0 +1,11 @@
+6,7c6
+<     cnrm.cloud.google.com/mutable-but-unreadable-fields: '{"spec":{"metadata":{"contentsDeltaUri":"gs://${projectId}-vertexai-index-test-bucket/contents"}}}'
+<     cnrm.cloud.google.com/state-into-spec: absent
+---
+>     cnrm.cloud.google.com/mutable-but-unreadable-fields-hash: 156d031bc40141ce01c799771163088aa921f988cb44b4cbab13e2c3533bc8a4
+42a42
+>   externalRef: projects/${projectId}/locations/us-central1/indexes/${indexID}
+50c50
+<     name: ${indexID}
+---
+>     name: projects/${projectNumber}/locations/us-central1/indexes/${indexID}

@@ -34,7 +34,7 @@ X-Gfe-Server: UploadServer
 
 ---
 
-GET https://us-central1-aiplatform.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/indexes/6332076469245706240?alt=json
+GET https://us-central1-aiplatform.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/indexes/${indexID}?alt=json
 X-Audit-Probe: true
 
 200 OK
@@ -42,7 +42,7 @@ X-Gfe-Server: ESF
 
 {
   "createTime": "2024-04-01T12:34:56.123456Z",
-  "description": "an example vertex AI index",
+  "description": "an updated example vertex AI index",
   "displayName": "vertex AI index",
   "encryptionSpec": {},
   "etag": "abcdef0123A=",
@@ -72,6 +72,6 @@ X-Gfe-Server: ESF
     }
   },
   "metadataSchemaUri": "gs://google-cloud-aiplatform/schema/matchingengine/metadata/nearest_neighbor_search_1.0.0.yaml",
-  "name": "projects/${projectNumber}/locations/us-central1/indexes/6332076469245706240",
+  "name": "projects/${projectNumber}/locations/us-central1/indexes/${indexID}",
   "updateTime": "2024-04-01T12:34:56.123456Z"
 }

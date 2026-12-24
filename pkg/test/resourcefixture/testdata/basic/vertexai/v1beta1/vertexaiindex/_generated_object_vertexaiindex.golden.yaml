@@ -3,8 +3,7 @@ kind: VertexAIIndex
 metadata:
   annotations:
     cnrm.cloud.google.com/management-conflict-prevention-policy: none
-    cnrm.cloud.google.com/mutable-but-unreadable-fields: '{"spec":{"metadata":{"contentsDeltaUri":"gs://${projectId}-vertexai-index-test-bucket/contents"}}}'
-    cnrm.cloud.google.com/state-into-spec: absent
+    cnrm.cloud.google.com/mutable-but-unreadable-fields-hash: 156d031bc40141ce01c799771163088aa921f988cb44b4cbab13e2c3533bc8a4
   finalizers:
   - cnrm.cloud.google.com/finalizer
   - cnrm.cloud.google.com/deletion-defender
@@ -15,17 +14,17 @@ metadata:
   name: vertexaiindex-${uniqueId}
   namespace: ${uniqueId}
 spec:
-  description: an example vertex AI index
+  description: an updated example vertex AI index
   displayName: vertex AI index
   indexUpdateMethod: BATCH_UPDATE
   metadata:
     config:
       algorithmConfig:
         treeAhConfig:
-          leafNodeEmbeddingCount: 600
-          leafNodesToSearchPercent: 8
-      approximateNeighborsCount: 200
-      dimensions: 3
+          leafNodeEmbeddingCount: 500
+          leafNodesToSearchPercent: 7
+      approximateNeighborsCount: 150
+      dimensions: 2
       distanceMeasureType: DOT_PRODUCT_DISTANCE
       shardSize: SHARD_SIZE_SMALL
     contentsDeltaUri: gs://${projectId}-vertexai-index-test-bucket/contents
@@ -40,6 +39,7 @@ status:
     reason: UpToDate
     status: "True"
     type: Ready
+  externalRef: projects/${projectId}/locations/us-central1/indexes/${indexID}
   observedGeneration: 3
   observedState:
     createTime: "1970-01-01T00:00:00Z"
@@ -47,4 +47,4 @@ status:
     - shardsCount: 1
       vectorsCount: "1"
     metadataSchemaUri: gs://google-cloud-aiplatform/schema/matchingengine/metadata/nearest_neighbor_search_1.0.0.yaml
-    name: ${indexID}
+    name: projects/${projectNumber}/locations/us-central1/indexes/${indexID}

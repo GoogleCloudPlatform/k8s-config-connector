@@ -256,6 +256,23 @@ func (c *Classifier) inferLegacyDependencyEntry(e *logparser.Entry) string {
 				return "Project"
 			}
 		}
+		if strings.Contains(e.Request.URL, "storage.googleapis.com") && strings.HasSuffix(uPath, "/iam") {
+			hasStorageBucket := false
+			for _, dep := range c.fix.Dependencies {
+				if dep.Kind == "StorageBucket" {
+					hasStorageBucket = true
+					break
+				}
+			}
+			if !hasStorageBucket {
+				for _, dep := range c.fix.Dependencies {
+					if strings.HasPrefix(dep.Kind, "IAM") {
+						return dep.Kind
+					}
+				}
+				return "IAMPolicyMember"
+			}
+		}
 	}
 
 	if primaryKind != "Service" && primaryGroup != "serviceusage.cnrm.cloud.google.com" {

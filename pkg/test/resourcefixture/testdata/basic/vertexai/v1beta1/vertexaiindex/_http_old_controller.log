@@ -1,0 +1,623 @@
+# Phase: CREATE
+POST https://serviceusage.googleapis.com/v1beta1/projects/${projectId}/services/aiplatform.googleapis.com:generateServiceIdentity?alt=json
+Content-Type: application/json
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "name": "operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.api.serviceusage.v1beta1.ServiceIdentity",
+    "email": "service-${projectNumber}@gcp-sa-aiplatform.iam.gserviceaccount.com",
+    "uniqueId": "12345678"
+  }
+}
+
+---
+
+GET https://storage.googleapis.com/storage/v1/b/${projectId}-vertexai-index-test-bucket/iam?alt=json&optionsRequestedPolicyVersion=3
+Content-Type: application/json
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: UploadServer
+Vary: Origin
+Vary: X-Origin
+
+{
+  "bindings": [
+    {
+      "members": [
+        "projectEditor:${projectId}",
+        "projectOwner:${projectId}"
+      ],
+      "role": "roles/storage.legacyBucketOwner"
+    },
+    {
+      "members": [
+        "projectViewer:${projectId}"
+      ],
+      "role": "roles/storage.legacyBucketReader"
+    }
+  ],
+  "etag": "abcdef0123A=",
+  "kind": "storage#policy",
+  "resourceId": "projects/_/buckets/${projectId}-vertexai-index-test-bucket",
+  "version": 1
+}
+
+---
+
+PUT https://storage.googleapis.com/storage/v1/b/${projectId}-vertexai-index-test-bucket/iam?alt=json
+Content-Type: application/json
+
+{
+  "bindings": [
+    {
+      "members": [
+        "serviceAccount:service-${projectNumber}@gcp-sa-aiplatform.iam.gserviceaccount.com"
+      ],
+      "role": "roles/storage.admin"
+    },
+    {
+      "members": [
+        "projectEditor:${projectId}",
+        "projectOwner:${projectId}"
+      ],
+      "role": "roles/storage.legacyBucketOwner"
+    },
+    {
+      "members": [
+        "projectViewer:${projectId}"
+      ],
+      "role": "roles/storage.legacyBucketReader"
+    }
+  ],
+  "etag": "abcdef0123A=",
+  "version": 3
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Pragma: no-cache
+Server: UploadServer
+Vary: Origin
+Vary: X-Origin
+
+{
+  "bindings": [
+    {
+      "members": [
+        "serviceAccount:service-${projectNumber}@gcp-sa-aiplatform.iam.gserviceaccount.com"
+      ],
+      "role": "roles/storage.admin"
+    },
+    {
+      "members": [
+        "projectEditor:${projectId}",
+        "projectOwner:${projectId}"
+      ],
+      "role": "roles/storage.legacyBucketOwner"
+    },
+    {
+      "members": [
+        "projectViewer:${projectId}"
+      ],
+      "role": "roles/storage.legacyBucketReader"
+    }
+  ],
+  "etag": "abcdef0123A=",
+  "kind": "storage#policy",
+  "resourceId": "projects/_/buckets/${projectId}-vertexai-index-test-bucket",
+  "version": 1
+}
+
+---
+
+GET https://storage.googleapis.com/storage/v1/b/${projectId}-vertexai-index-test-bucket/iam?alt=json&optionsRequestedPolicyVersion=3
+Content-Type: application/json
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: UploadServer
+Vary: Origin
+Vary: X-Origin
+
+{
+  "bindings": [
+    {
+      "members": [
+        "serviceAccount:service-${projectNumber}@gcp-sa-aiplatform.iam.gserviceaccount.com"
+      ],
+      "role": "roles/storage.admin"
+    },
+    {
+      "members": [
+        "projectEditor:${projectId}",
+        "projectOwner:${projectId}"
+      ],
+      "role": "roles/storage.legacyBucketOwner"
+    },
+    {
+      "members": [
+        "projectViewer:${projectId}"
+      ],
+      "role": "roles/storage.legacyBucketReader"
+    }
+  ],
+  "etag": "abcdef0123A=",
+  "kind": "storage#policy",
+  "resourceId": "projects/_/buckets/${projectId}-vertexai-index-test-bucket",
+  "version": 1
+}
+
+---
+
+POST https://us-central1-aiplatform.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/indexes?alt=json
+Content-Type: application/json
+
+{
+  "description": "an example vertex AI index",
+  "displayName": "vertex AI index",
+  "indexUpdateMethod": "BATCH_UPDATE",
+  "labels": {
+    "cnrm-test": "true",
+    "label-one": "value-one",
+    "managed-by-cnrm": "true"
+  },
+  "metadata": {
+    "config": {
+      "algorithmConfig": {
+        "bruteForceConfig": null,
+        "treeAhConfig": {
+          "leafNodeEmbeddingCount": 500,
+          "leafNodesToSearchPercent": 7
+        }
+      },
+      "approximateNeighborsCount": 150,
+      "dimensions": 2,
+      "distanceMeasureType": "DOT_PRODUCT_DISTANCE",
+      "featureNormType": "NONE",
+      "shardSize": "SHARD_SIZE_SMALL"
+    },
+    "contentsDeltaUri": "gs://${projectId}-vertexai-index-test-bucket/contents",
+    "isCompleteOverwrite": true
+  }
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.aiplatform.v1.CreateIndexOperationMetadata",
+    "genericMetadata": {
+      "createTime": "2024-04-01T12:34:56.123456Z",
+      "updateTime": "2024-04-01T12:34:56.123456Z"
+    }
+  },
+  "name": "projects/${projectNumber}/locations/us-central1/indexes/${indexID}/operations/${operationID}"
+}
+
+---
+
+GET https://us-central1-aiplatform.googleapis.com/v1beta1/projects/${projectNumber}/locations/us-central1/indexes/${indexID}/operations/${operationID}?alt=json
+Content-Type: application/json
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.aiplatform.v1.CreateIndexOperationMetadata",
+    "genericMetadata": {
+      "createTime": "2024-04-01T12:34:56.123456Z",
+      "updateTime": "2024-04-01T12:34:56.123456Z"
+    }
+  },
+  "name": "projects/${projectNumber}/locations/us-central1/indexes/${indexID}/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.cloud.aiplatform.v1beta1.Index",
+    "description": "an example vertex AI index",
+    "displayName": "vertex AI index",
+    "encryptionSpec": {},
+    "indexUpdateMethod": "BATCH_UPDATE",
+    "labels": {
+      "cnrm-test": "true",
+      "label-one": "value-one",
+      "managed-by-cnrm": "true"
+    },
+    "metadata": {
+      "config": {
+        "algorithmConfig": {
+          "treeAhConfig": {
+            "leafNodeEmbeddingCount": "500",
+            "leafNodesToSearchPercent": 7
+          }
+        },
+        "approximateNeighborsCount": 150,
+        "dimensions": 2,
+        "distanceMeasureType": "DOT_PRODUCT_DISTANCE",
+        "featureNormType": "NONE",
+        "shardSize": "SHARD_SIZE_SMALL"
+      }
+    },
+    "metadataSchemaUri": "gs://google-cloud-aiplatform/schema/matchingengine/metadata/nearest_neighbor_search_1.0.0.yaml",
+    "name": "projects/${projectNumber}/locations/us-central1/indexes/${indexID}"
+  }
+}
+
+---
+
+GET https://us-central1-aiplatform.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/indexes/${indexID}?alt=json
+Content-Type: application/json
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "description": "an example vertex AI index",
+  "displayName": "vertex AI index",
+  "encryptionSpec": {},
+  "etag": "abcdef0123A=",
+  "indexStats": {
+    "shardsCount": 1,
+    "vectorsCount": "1"
+  },
+  "indexUpdateMethod": "BATCH_UPDATE",
+  "labels": {
+    "cnrm-test": "true",
+    "label-one": "value-one",
+    "managed-by-cnrm": "true"
+  },
+  "metadata": {
+    "config": {
+      "algorithmConfig": {
+        "treeAhConfig": {
+          "leafNodeEmbeddingCount": "500",
+          "leafNodesToSearchPercent": 7
+        }
+      },
+      "approximateNeighborsCount": 150,
+      "dimensions": 2,
+      "distanceMeasureType": "DOT_PRODUCT_DISTANCE",
+      "featureNormType": "NONE",
+      "shardSize": "SHARD_SIZE_SMALL"
+    }
+  },
+  "metadataSchemaUri": "gs://google-cloud-aiplatform/schema/matchingengine/metadata/nearest_neighbor_search_1.0.0.yaml",
+  "name": "projects/${projectNumber}/locations/us-central1/indexes/${indexID}",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+# Phase: UPDATE
+PATCH https://us-central1-aiplatform.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/indexes/${indexID}?alt=json&updateMask=description
+Content-Type: application/json
+
+{
+  "description": "an updated example vertex AI index",
+  "displayName": "vertex AI index",
+  "labels": {
+    "cnrm-test": "true",
+    "label-one": "value-one",
+    "managed-by-cnrm": "true"
+  },
+  "metadata": {
+    "config": {
+      "algorithmConfig": {
+        "bruteForceConfig": null,
+        "treeAhConfig": {
+          "leafNodeEmbeddingCount": 500,
+          "leafNodesToSearchPercent": 7
+        }
+      },
+      "approximateNeighborsCount": 150,
+      "dimensions": 2,
+      "distanceMeasureType": "DOT_PRODUCT_DISTANCE",
+      "featureNormType": "NONE",
+      "shardSize": "SHARD_SIZE_SMALL"
+    },
+    "contentsDeltaUri": "gs://${projectId}-vertexai-index-test-bucket/contents",
+    "isCompleteOverwrite": true
+  }
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.aiplatform.v1.UpdateIndexOperationMetadata",
+    "genericMetadata": {
+      "createTime": "2024-04-01T12:34:56.123456Z",
+      "updateTime": "2024-04-01T12:34:56.123456Z"
+    }
+  },
+  "name": "projects/${projectNumber}/locations/us-central1/indexes/${indexID}/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.cloud.aiplatform.v1beta1.Index",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "description": "an updated example vertex AI index",
+    "displayName": "vertex AI index",
+    "encryptionSpec": {},
+    "etag": "abcdef0123A=",
+    "indexStats": {
+      "shardsCount": 1,
+      "vectorsCount": "1"
+    },
+    "indexUpdateMethod": "BATCH_UPDATE",
+    "labels": {
+      "cnrm-test": "true",
+      "label-one": "value-one",
+      "managed-by-cnrm": "true"
+    },
+    "metadata": {
+      "config": {
+        "algorithmConfig": {
+          "treeAhConfig": {
+            "leafNodeEmbeddingCount": "500",
+            "leafNodesToSearchPercent": 7
+          }
+        },
+        "approximateNeighborsCount": 150,
+        "dimensions": 2,
+        "distanceMeasureType": "DOT_PRODUCT_DISTANCE",
+        "featureNormType": "NONE",
+        "shardSize": "SHARD_SIZE_SMALL"
+      }
+    },
+    "metadataSchemaUri": "gs://google-cloud-aiplatform/schema/matchingengine/metadata/nearest_neighbor_search_1.0.0.yaml",
+    "name": "projects/${projectNumber}/locations/us-central1/indexes/${indexID}",
+    "updateTime": "2024-04-01T12:34:56.123456Z"
+  }
+}
+
+---
+
+GET https://us-central1-aiplatform.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/indexes/${indexID}?alt=json
+Content-Type: application/json
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "description": "an updated example vertex AI index",
+  "displayName": "vertex AI index",
+  "encryptionSpec": {},
+  "etag": "abcdef0123A=",
+  "indexStats": {
+    "shardsCount": 1,
+    "vectorsCount": "1"
+  },
+  "indexUpdateMethod": "BATCH_UPDATE",
+  "labels": {
+    "cnrm-test": "true",
+    "label-one": "value-one",
+    "managed-by-cnrm": "true"
+  },
+  "metadata": {
+    "config": {
+      "algorithmConfig": {
+        "treeAhConfig": {
+          "leafNodeEmbeddingCount": "500",
+          "leafNodesToSearchPercent": 7
+        }
+      },
+      "approximateNeighborsCount": 150,
+      "dimensions": 2,
+      "distanceMeasureType": "DOT_PRODUCT_DISTANCE",
+      "featureNormType": "NONE",
+      "shardSize": "SHARD_SIZE_SMALL"
+    }
+  },
+  "metadataSchemaUri": "gs://google-cloud-aiplatform/schema/matchingengine/metadata/nearest_neighbor_search_1.0.0.yaml",
+  "name": "projects/${projectNumber}/locations/us-central1/indexes/${indexID}",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+# Phase: DELETE
+DELETE https://us-central1-aiplatform.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/indexes/${indexID}?alt=json
+Content-Type: application/json
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.aiplatform.v1.DeleteOperationMetadata",
+    "genericMetadata": {
+      "createTime": "2024-04-01T12:34:56.123456Z",
+      "updateTime": "2024-04-01T12:34:56.123456Z"
+    }
+  },
+  "name": "projects/${projectNumber}/locations/us-central1/indexes/${indexID}/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.protobuf.Empty"
+  }
+}
+
+---
+
+GET https://storage.googleapis.com/storage/v1/b/${projectId}-vertexai-index-test-bucket/iam?alt=json&optionsRequestedPolicyVersion=3
+Content-Type: application/json
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: UploadServer
+Vary: Origin
+Vary: X-Origin
+
+{
+  "bindings": [
+    {
+      "members": [
+        "serviceAccount:service-${projectNumber}@gcp-sa-aiplatform.iam.gserviceaccount.com"
+      ],
+      "role": "roles/storage.admin"
+    },
+    {
+      "members": [
+        "projectEditor:${projectId}",
+        "projectOwner:${projectId}"
+      ],
+      "role": "roles/storage.legacyBucketOwner"
+    },
+    {
+      "members": [
+        "projectViewer:${projectId}"
+      ],
+      "role": "roles/storage.legacyBucketReader"
+    }
+  ],
+  "etag": "abcdef0123A=",
+  "kind": "storage#policy",
+  "resourceId": "projects/_/buckets/${projectId}-vertexai-index-test-bucket",
+  "version": 1
+}
+
+---
+
+PUT https://storage.googleapis.com/storage/v1/b/${projectId}-vertexai-index-test-bucket/iam?alt=json
+Content-Type: application/json
+
+{
+  "bindings": [
+    {
+      "members": [
+        "projectEditor:${projectId}",
+        "projectOwner:${projectId}"
+      ],
+      "role": "roles/storage.legacyBucketOwner"
+    },
+    {
+      "members": [
+        "projectViewer:${projectId}"
+      ],
+      "role": "roles/storage.legacyBucketReader"
+    }
+  ],
+  "etag": "abcdef0123A=",
+  "version": 1
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Pragma: no-cache
+Server: UploadServer
+Vary: Origin
+Vary: X-Origin
+
+{
+  "bindings": [
+    {
+      "members": [
+        "projectEditor:${projectId}",
+        "projectOwner:${projectId}"
+      ],
+      "role": "roles/storage.legacyBucketOwner"
+    },
+    {
+      "members": [
+        "projectViewer:${projectId}"
+      ],
+      "role": "roles/storage.legacyBucketReader"
+    }
+  ],
+  "etag": "abcdef0123A=",
+  "kind": "storage#policy",
+  "resourceId": "projects/_/buckets/${projectId}-vertexai-index-test-bucket",
+  "version": 1
+}
+
+---
+
+GET https://storage.googleapis.com/storage/v1/b/${projectId}-vertexai-index-test-bucket/iam?alt=json&optionsRequestedPolicyVersion=3
+Content-Type: application/json
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: UploadServer
+Vary: Origin
+Vary: X-Origin
+
+{
+  "bindings": [
+    {
+      "members": [
+        "projectEditor:${projectId}",
+        "projectOwner:${projectId}"
+      ],
+      "role": "roles/storage.legacyBucketOwner"
+    },
+    {
+      "members": [
+        "projectViewer:${projectId}"
+      ],
+      "role": "roles/storage.legacyBucketReader"
+    }
+  ],
+  "etag": "abcdef0123A=",
+  "kind": "storage#policy",
+  "resourceId": "projects/_/buckets/${projectId}-vertexai-index-test-bucket",
+  "version": 1
+}

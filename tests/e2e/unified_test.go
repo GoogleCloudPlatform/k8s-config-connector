@@ -795,7 +795,7 @@ func runScenario(ctx context.Context, t *testing.T, options ScenarioOptions, fix
 					}
 				}
 
-				if !options.TestAcquire && ShouldTestRereconiliation(t, testName, primaryResource) {
+				if !options.TestAcquire && !options.FallbackToOldController && ShouldTestRereconiliation(t, testName, primaryResource) {
 					h.Log("Testing re-reconciliation...", "test name", testName, "primary GVK", primaryResource.GroupVersionKind().String())
 					eventsBefore := h.Events.GetHTTPEvents()
 					prevPhase := h.Events.GetPhase()
