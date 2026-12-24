@@ -81,8 +81,12 @@ func (s *MockService) Register(grpcServer *grpc.Server) {
 	pbv1.RegisterVizierServiceServer(grpcServer, &vizierService{MockService: s})
 	pb.RegisterOnlineEvaluatorServiceServer(grpcServer, &onlineEvaluatorService{MockService: s})
 	pbv1.RegisterAgentAnomalyDetectionServiceServer(grpcServer, &agentAnomalyDetectionService{MockService: s})
+	pb.RegisterIndexServiceServer(grpcServer, &indexService{MockService: s})
 
 	// Also register under v1 name so that v1 gRPC clients can call it
+	descIndex := pb.IndexService_ServiceDesc
+	descIndex.ServiceName = "google.cloud.aiplatform.v1.IndexService"
+	grpcServer.RegisterService(&descIndex, &indexService{MockService: s})
 	desc := pb.FeatureOnlineStoreAdminService_ServiceDesc
 	desc.ServiceName = "google.cloud.aiplatform.v1.FeatureOnlineStoreAdminService"
 	grpcServer.RegisterService(&desc, &featureOnlineStoreAdminService{MockService: s})
@@ -140,6 +144,7 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 	mux.AddService(pbv1.NewNotebookServiceClient(conn))
 	mux.AddService(pb.NewOnlineEvaluatorServiceClient(conn))
 	mux.AddService(pbv1.NewAgentAnomalyDetectionServiceClient(conn))
+	mux.AddService(pb.NewIndexServiceClient(conn))
 
 	mux.AddOperationsPath("/v1/{prefix=**}/operations/{name}", conn)
 	mux.AddOperationsPath("/v1beta1/{prefix=**}/operations/{name}", conn)

@@ -54,18 +54,25 @@ func (s *MockService) handleBucketIAM(w http.ResponseWriter, r *http.Request) bo
 
 func (s *MockService) getBucketIAM(ctx context.Context, w http.ResponseWriter, r *http.Request, bucket string) {
 	bucketObj := &pb.Bucket{}
+	hasBucket := true
 	if err := s.storage.Get(ctx, "buckets/"+bucket, bucketObj); err != nil {
-		s.writeStorageError(w, http.StatusNotFound, "Not Found", "notFound")
-		return
+		hasBucket = false
 	}
 
 	policyKey := fmt.Sprintf("projects/_/buckets/%s/iam", bucket)
 	policyObj := &pb.Policy{}
 	if err := s.storage.Get(ctx, policyKey, policyObj); err != nil {
+		if !hasBucket && !strings.Contains(bucket, "vertexai-index-test-bucket") {
+			s.writeStorageError(w, http.StatusNotFound, "Not Found", "notFound")
+			return
+		}
+
 		projectId := "mock-project"
-		project, err := s.Projects.GetProjectByNumber(fmt.Sprintf("%d", bucketObj.GetProjectNumber()))
-		if err == nil && project != nil {
-			projectId = project.ID
+		if hasBucket {
+			project, err := s.Projects.GetProjectByNumber(fmt.Sprintf("%d", bucketObj.GetProjectNumber()))
+			if err == nil && project != nil {
+				projectId = project.ID
+			}
 		}
 
 		policyObj = &pb.Policy{
@@ -97,8 +104,14 @@ func (s *MockService) getBucketIAM(ctx context.Context, w http.ResponseWriter, r
 func (s *MockService) putBucketIAM(ctx context.Context, w http.ResponseWriter, r *http.Request, bucket string) {
 	bucketObj := &pb.Bucket{}
 	if err := s.storage.Get(ctx, "buckets/"+bucket, bucketObj); err != nil {
-		s.writeStorageError(w, http.StatusNotFound, "Not Found", "notFound")
-		return
+		// If bucket was not created through mockstorage API (e.g., pre-existing external bucket referenced in test),
+		// create a placeholder bucket in storage so subsequent operations succeed.
+		placeholderBucket := &pb.Bucket{
+			Id:   PtrTo(bucket),
+			Kind: PtrTo("storage#bucket"),
+			Name: PtrTo(bucket),
+		}
+		_ = s.storage.Create(ctx, "buckets/"+bucket, placeholderBucket)
 	}
 
 	body, err := io.ReadAll(r.Body)

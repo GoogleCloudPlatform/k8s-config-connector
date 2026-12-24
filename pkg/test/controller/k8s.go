@@ -193,6 +193,14 @@ func ReplaceTestVars(t *testing.T, b []byte, uniqueID string, project testgcp.GC
 		projectNumber := strconv.FormatInt(project.ProjectNumber, 10)
 		s = strings.Replace(s, "${projectNumber}", projectNumber, -1)
 	}
+	vertexAIBucket := testgcp.TestKCCVertexAIIndexBucket.Get()
+	if vertexAIBucket == "" {
+		vertexAIBucket = fmt.Sprintf("%s-vertexai-index-test-bucket", project.ProjectID)
+	}
+	vertexAIDataURI := testgcp.TestKCCVertexAIIndexDataURI.Get()
+	if vertexAIDataURI == "" {
+		vertexAIDataURI = fmt.Sprintf("gs://%s-vertexai-index-test-bucket/contents", project.ProjectID)
+	}
 	// Handle placeholder strings for folder id and org id specially because they are pure numbers while yaml marshalling expects strings.
 	s = strings.Replace(s, fmt.Sprintf("folders/${%s}", testgcp.TestFolderID.Key), fmt.Sprintf("folders/%s", testgcp.TestFolderID.Get()), -1)
 	s = strings.Replace(s, fmt.Sprintf("${%s}", testgcp.TestFolderID.Key), fmt.Sprintf("\"%s\"", testgcp.TestFolderID.Get()), -1)
@@ -221,8 +229,8 @@ func ReplaceTestVars(t *testing.T, b []byte, uniqueID string, project testgcp.GC
 	s = strings.Replace(s, fmt.Sprintf("${%s}", testgcp.RecaptchaEnterpriseTestProject.Key), testgcp.RecaptchaEnterpriseTestProject.Get(), -1)
 	s = strings.Replace(s, fmt.Sprintf("${%s}", testgcp.TestKCCAttachedClusterProject.Key), testgcp.TestKCCAttachedClusterProject.Get(), -1)
 	s = strings.Replace(s, fmt.Sprintf("${%s}", testgcp.TestKCCAttachedClusterPlatformVersion.Key), testgcp.TestKCCAttachedClusterPlatformVersion.Get(), -1)
-	s = strings.Replace(s, fmt.Sprintf("${%s}", testgcp.TestKCCVertexAIIndexBucket.Key), testgcp.TestKCCVertexAIIndexBucket.Get(), -1)
-	s = strings.Replace(s, fmt.Sprintf("${%s}", testgcp.TestKCCVertexAIIndexDataURI.Key), testgcp.TestKCCVertexAIIndexDataURI.Get(), -1)
+	s = strings.Replace(s, fmt.Sprintf("${%s}", testgcp.TestKCCVertexAIIndexBucket.Key), vertexAIBucket, -1)
+	s = strings.Replace(s, fmt.Sprintf("${%s}", testgcp.TestKCCVertexAIIndexDataURI.Key), vertexAIDataURI, -1)
 	s = strings.Replace(s, fmt.Sprintf("${%s}", testgcp.TestInterconnectID.Key), testgcp.TestInterconnectID.Get(), -1)
 	s = strings.Replace(s, fmt.Sprintf("${%s}", testgcp.TestKCCAlloyDBProject.Key), testgcp.TestKCCAlloyDBProject.Get(), -1)
 	s = strings.Replace(s, fmt.Sprintf("${%s}", testgcp.TestKCCAlloyDBProjectNumber.Key), testgcp.TestKCCAlloyDBProjectNumber.Get(), -1)
