@@ -138,8 +138,10 @@ func (s *indexService) cleanMetadata(obj *pb.Index) {
 		cfg := cfgVal.GetStructValue()
 		if algVal, ok := cfg.Fields["algorithmConfig"]; ok && algVal.GetStructValue() != nil {
 			alg := algVal.GetStructValue()
-			if bf, ok := alg.Fields["bruteForceConfig"]; ok && (bf == nil || bf.GetNullValue() != 0 || bf.GetStructValue() == nil) {
-				delete(alg.Fields, "bruteForceConfig")
+			if bf, ok := alg.Fields["bruteForceConfig"]; ok {
+				if _, isNull := bf.GetKind().(*structpb.Value_NullValue); isNull || bf.GetStructValue() == nil {
+					delete(alg.Fields, "bruteForceConfig")
+				}
 			}
 			if treeVal, ok := alg.Fields["treeAhConfig"]; ok && treeVal.GetStructValue() != nil {
 				tree := treeVal.GetStructValue()
