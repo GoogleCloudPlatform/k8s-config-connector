@@ -68,36 +68,6 @@ func (i *HealthcareConsentStoreIdentity) ParentString() string {
 	return fmt.Sprintf("projects/%s/locations/%s/datasets/%s", i.Project, i.Location, i.Dataset)
 }
 
-var DatasetIdentityFormat = gcpurls.Template[HealthcareDatasetIdentity](
-	"healthcare.googleapis.com",
-	"projects/{project}/locations/{location}/datasets/{dataset}",
-)
-
-// HealthcareDatasetIdentity is the identity of a GCP HealthcareDataset resource.
-// +k8s:deepcopy-gen=false
-type HealthcareDatasetIdentity struct {
-	Project  string
-	Location string
-	Dataset  string
-}
-
-func (i *HealthcareDatasetIdentity) String() string {
-	return DatasetIdentityFormat.ToString(*i)
-}
-
-func (i *HealthcareDatasetIdentity) FromExternal(ref string) error {
-	parsed, match, err := DatasetIdentityFormat.Parse(ref)
-	if err != nil {
-		return fmt.Errorf("format of HealthcareDataset external=%q was not known (use %s): %w", ref, DatasetIdentityFormat.CanonicalForm(), err)
-	}
-	if !match {
-		return fmt.Errorf("format of HealthcareDataset external=%q was not known (use %s)", ref, DatasetIdentityFormat.CanonicalForm())
-	}
-
-	*i = *parsed
-	return nil
-}
-
 func getIdentityFromHealthcareConsentStoreSpec(ctx context.Context, reader client.Reader, obj *HealthcareConsentStore) (*HealthcareConsentStoreIdentity, error) {
 	if obj.Spec.Dataset == "" {
 		return nil, fmt.Errorf("spec.dataset is required")

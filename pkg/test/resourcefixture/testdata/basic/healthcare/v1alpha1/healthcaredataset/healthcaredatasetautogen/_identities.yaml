@@ -1,4 +1,4 @@
-- caisURL: unknown
+- caisURL: //healthcare.googleapis.com/projects/${projectId}/locations/us-central1/datasets/healthcaredataset${uniqueId}
   group: healthcare.cnrm.cloud.google.com
   kind: HealthcareDataset
   name: healthcaredataset-${uniqueId}
