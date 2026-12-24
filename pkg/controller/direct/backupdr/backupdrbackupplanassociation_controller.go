@@ -26,6 +26,7 @@ import (
 	"reflect"
 
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/backupdr/v1beta1"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/projects"
 	refs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/config"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
@@ -101,10 +102,11 @@ func (m *modelBackupPlanAssociation) AdapterForObject(ctx context.Context, op *d
 	}
 
 	return &BackupPlanAssociationAdapter{
-		id:        id,
-		gcpClient: backupDRClient,
-		desired:   desired,
-		reader:    reader,
+		id:            id,
+		gcpClient:     backupDRClient,
+		desired:       desired,
+		reader:        reader,
+		projectMapper: m.config.ProjectMapper,
 	}, nil
 }
 
@@ -114,11 +116,12 @@ func (m *modelBackupPlanAssociation) AdapterForURL(ctx context.Context, url stri
 }
 
 type BackupPlanAssociationAdapter struct {
-	id        *krm.BackupPlanAssociationIdentity
-	gcpClient *gcp.Client
-	desired   *pb.BackupPlanAssociation
-	actual    *pb.BackupPlanAssociation
-	reader    client.Reader
+	id            *krm.BackupPlanAssociationIdentity
+	gcpClient     *gcp.Client
+	desired       *pb.BackupPlanAssociation
+	actual        *pb.BackupPlanAssociation
+	reader        client.Reader
+	projectMapper *projects.ProjectMapper
 }
 
 var _ directbase.Adapter = &BackupPlanAssociationAdapter{}
@@ -186,12 +189,42 @@ func (a *BackupPlanAssociationAdapter) Update(ctx context.Context, updateOp *dir
 		report.AddField("resource_type", a.actual.ResourceType, a.desired.ResourceType)
 		paths = append(paths, "resource_type")
 	}
-	if !reflect.DeepEqual(a.desired.Resource, a.actual.Resource) {
-		report.AddField("resource", a.actual.Resource, a.desired.Resource)
+
+	actualResource := a.actual.Resource
+	desiredResource := a.desired.Resource
+	if a.projectMapper != nil {
+		if actualResource != "" {
+			if normalized, err := a.projectMapper.ReplaceProjectNumberWithIDInLink(ctx, actualResource); err == nil {
+				actualResource = normalized
+			}
+		}
+		if desiredResource != "" {
+			if normalized, err := a.projectMapper.ReplaceProjectNumberWithIDInLink(ctx, desiredResource); err == nil {
+				desiredResource = normalized
+			}
+		}
+	}
+	if !reflect.DeepEqual(desiredResource, actualResource) {
+		report.AddField("resource", actualResource, desiredResource)
 		paths = append(paths, "resource")
 	}
-	if !reflect.DeepEqual(a.desired.BackupPlan, a.actual.BackupPlan) {
-		report.AddField("backup_plan", a.actual.BackupPlan, a.desired.BackupPlan)
+
+	actualBackupPlan := a.actual.BackupPlan
+	desiredBackupPlan := a.desired.BackupPlan
+	if a.projectMapper != nil {
+		if actualBackupPlan != "" {
+			if normalized, err := a.projectMapper.ReplaceProjectNumberWithIDInLink(ctx, actualBackupPlan); err == nil {
+				actualBackupPlan = normalized
+			}
+		}
+		if desiredBackupPlan != "" {
+			if normalized, err := a.projectMapper.ReplaceProjectNumberWithIDInLink(ctx, desiredBackupPlan); err == nil {
+				desiredBackupPlan = normalized
+			}
+		}
+	}
+	if !reflect.DeepEqual(desiredBackupPlan, actualBackupPlan) {
+		report.AddField("backup_plan", actualBackupPlan, desiredBackupPlan)
 		paths = append(paths, "backup_plan")
 	}
 
@@ -223,6 +256,11 @@ func (a *BackupPlanAssociationAdapter) Export(ctx context.Context) (*unstructure
 	obj.Spec = direct.ValueOf(BackupDRBackupPlanAssociationSpec_v1beta1_FromProto(mapCtx, a.actual))
 	if mapCtx.Err() != nil {
 		return nil, mapCtx.Err()
+	}
+	if a.projectMapper != nil && obj.Spec.BackupPlanRef != nil && obj.Spec.BackupPlanRef.External != "" {
+		if normalized, err := a.projectMapper.ReplaceProjectNumberWithIDInLink(ctx, obj.Spec.BackupPlanRef.External); err == nil {
+			obj.Spec.BackupPlanRef.External = normalized
+		}
 	}
 	obj.Spec.ProjectRef = &refs.ProjectRef{External: a.id.Parent().ProjectID}
 	obj.Spec.Location = a.id.Parent().Location

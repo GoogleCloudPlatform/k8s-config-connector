@@ -117,7 +117,6 @@ var acquireSingletonKinds = map[string]string{
 var acquireExceptions = map[string]string{
 	"AIPlatformModelDeploymentMonitoringJob": "status.externalRef returns project number instead of project ID",
 	"AlloyDBUser":                            "POST users endpoint used for user update/creation in Terraform controller",
-	"BackupDRBackupPlanAssociation":          "MockGCP returns project number instead of project ID in backupPlan, causing diff on immutable field",
 	"BigQueryAnalyticsHubSubscription":       "direct controller rejects update of immutable destinationDataset on acquire",
 	"BillingBudgetsBudget":                   "POST budgets endpoint used on acquire in DCL controller",
 	"CCInsightsAnalysisRule":                 "status.externalRef returns project number instead of project ID",
