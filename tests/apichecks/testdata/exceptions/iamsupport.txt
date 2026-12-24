@@ -4,7 +4,6 @@
 [iam_gap] crd=beyondcorpappconnectors.beyondcorp.cnrm.cloud.google.com: supports IAM in REST but not in KCC
 [iam_gap] crd=beyondcorpappgateways.beyondcorp.cnrm.cloud.google.com: supports IAM in REST but not in KCC
 [iam_gap] crd=bigqueryroutines.bigquery.cnrm.cloud.google.com: supports IAM in REST but not in KCC
-[iam_gap] crd=binaryauthorizationattestors.binaryauthorization.cnrm.cloud.google.com: supports IAM in REST but not in KCC
 [iam_gap] crd=computebackendservices.compute.cnrm.cloud.google.com: supports IAM in REST but not in KCC
 [iam_gap] crd=computeinstancetemplates.compute.cnrm.cloud.google.com: supports IAM in REST but not in KCC
 [iam_gap] crd=computenodegroups.compute.cnrm.cloud.google.com: supports IAM in REST but not in KCC
@@ -23,6 +22,7 @@
 [iam_gap] crd=networkservicesedgecacheorigins.networkservices.cnrm.cloud.google.com: supports IAM in REST but not in KCC
 [iam_gap] crd=securitycentersources.securitycenter.cnrm.cloud.google.com: supports IAM in REST but not in KCC
 [iam_gap_direct] crd=bigquerydatasets.bigquery.cnrm.cloud.google.com: supports IAM in REST and has a direct controller, but does not register direct IAM (registry.WithIAM)
+[iam_gap_direct] crd=binaryauthorizationattestors.binaryauthorization.cnrm.cloud.google.com: supports IAM in REST and has a direct controller, but does not register direct IAM (registry.WithIAM)
 [iam_gap_direct] crd=computemachineimages.compute.cnrm.cloud.google.com: supports IAM in REST and has a direct controller, but does not register direct IAM (registry.WithIAM)
 [iam_gap_direct] crd=computenodetemplates.compute.cnrm.cloud.google.com: supports IAM in REST and has a direct controller, but does not register direct IAM (registry.WithIAM)
 [iam_gap_direct] crd=computereservations.compute.cnrm.cloud.google.com: supports IAM in REST and has a direct controller, but does not register direct IAM (registry.WithIAM)

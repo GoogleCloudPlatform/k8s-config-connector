@@ -1,0 +1,13 @@
+6d5
+<     cnrm.cloud.google.com/state-into-spec: absent
+10c9
+<   generation: 3
+---
+>   generation: 2
+19d17
+<   resourceID: binaryauthorizationattestor-${uniqueId}
+39c37,38
+<   observedGeneration: 3
+---
+>   externalRef: projects/${projectId}/attestors/binaryauthorizationattestor-${uniqueId}
+>   observedGeneration: 2

@@ -2,9 +2,9 @@
 
 - **Primary Resource:** `BinaryAuthorizationAttestor` (`binaryauthorization.cnrm.cloud.google.com/v1beta1`)
 - **Resource Name:** `binaryauthorizationattestor-${uniqueId}`
-- **Source Log:** `_http.log` (13 total HTTP entries, 6 dependency entries)
+- **Source Log:** `_http.log` (12 total HTTP entries, 6 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:09a64114d2a276f2`
+- **Integrity Hash:** `sha256:65f2870394714bbc`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
@@ -25,11 +25,10 @@
 | :--- | :--- | :--- | :--- | :--- |
 | 4 | `CREATE` | `GET` `404` | `.../attestors/`<br>`binaryauthorizationattestor-${uniqueId}` | Pre-create existence check |
 | 5 | `CREATE` | `POST` `200` | `.../attestors`<br>`?attestorId=binaryauthorizationattestor-${uniqueId}` | Created resource |
-| 6 | `CREATE` | `GET` `200` | `.../attestors/`<br>`binaryauthorizationattestor-${uniqueId}` | Post-create read (matches `create.yaml`) |
+| 6 | `UPDATE` | `GET` `200` | `.../attestors/`<br>`binaryauthorizationattestor-${uniqueId}` | Pre-update read |
 | 7 | `UPDATE` | `PUT` `200` | `.../attestors/`<br>`binaryauthorizationattestor-${uniqueId}` | Updated resource (`PUT`) |
-| 8 | `UPDATE` | `GET` `200` | `.../attestors/`<br>`binaryauthorizationattestor-${uniqueId}` | Post-update read (matches `update.yaml`) |
+| 8 | `DELETE` | `GET` `200` | `.../attestors/`<br>`binaryauthorizationattestor-${uniqueId}` | Pre-delete read |
 | 9 | `DELETE` | `DELETE` `200` | `.../attestors/`<br>`binaryauthorizationattestor-${uniqueId}` | Deleted resource |
-| 10 | `DELETE` | `GET` `404` | `.../attestors/`<br>`binaryauthorizationattestor-${uniqueId}` | Post-delete 404 confirmation |
 
 ## 3. Automated Validation Checks
 

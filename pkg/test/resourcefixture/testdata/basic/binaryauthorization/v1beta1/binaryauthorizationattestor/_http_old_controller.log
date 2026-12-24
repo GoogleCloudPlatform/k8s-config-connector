@@ -1,0 +1,363 @@
+# Phase: CREATE
+GET https://containeranalysis.googleapis.com/v1/projects/${projectId}/notes/containeranalysisnote-${uniqueId}?alt=json
+Content-Type: application/json
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "note with ID \"containeranalysisnote-${uniqueId}\" for project \"${projectId}\" does not exist",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://containeranalysis.googleapis.com/v1/projects/${projectId}/notes?alt=json&noteId=containeranalysisnote-${uniqueId}
+Content-Type: application/json
+
+{
+  "attestation": {
+    "hint": {
+      "humanReadableName": "Attestor Note"
+    }
+  },
+  "name": "projects/${projectId}/notes/containeranalysisnote-${uniqueId}"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "attestation": {
+    "hint": {
+      "humanReadableName": "Attestor Note"
+    }
+  },
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "kind": "ATTESTATION",
+  "name": "projects/${projectId}/notes/containeranalysisnote-${uniqueId}",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+GET https://containeranalysis.googleapis.com/v1/projects/${projectId}/notes/containeranalysisnote-${uniqueId}?alt=json
+Content-Type: application/json
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "attestation": {
+    "hint": {
+      "humanReadableName": "Attestor Note"
+    }
+  },
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "kind": "ATTESTATION",
+  "name": "projects/${projectId}/notes/containeranalysisnote-${uniqueId}",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+GET https://binaryauthorization.googleapis.com/v1/projects/${projectId}/attestors/binaryauthorizationattestor-${uniqueId}?alt=json
+Content-Type: application/json
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "Resource projects/${projectId}/attestors/binaryauthorizationattestor-${uniqueId} does not exist.",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://binaryauthorization.googleapis.com/v1/projects/${projectId}/attestors?alt=json&attestorId=binaryauthorizationattestor-${uniqueId}
+Content-Type: application/json
+
+{
+  "description": "A basic binary authorization attestor.",
+  "name": "projects/${projectId}/attestors/binaryauthorizationattestor-${uniqueId}",
+  "userOwnedGrafeasNote": {
+    "noteReference": "projects/${projectId}/notes/containeranalysisnote-${uniqueId}"
+  }
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "description": "A basic binary authorization attestor.",
+  "name": "projects/${projectId}/attestors/binaryauthorizationattestor-${uniqueId}",
+  "updateTime": "2024-04-01T12:34:56.123456Z",
+  "userOwnedGrafeasNote": {
+    "delegationServiceAccountEmail": "service-${projectNumber}@gcp-sa-binaryauthorization.iam.gserviceaccount.com",
+    "noteReference": "projects/${projectId}/notes/containeranalysisnote-${uniqueId}"
+  }
+}
+
+---
+
+GET https://binaryauthorization.googleapis.com/v1/projects/${projectId}/attestors/binaryauthorizationattestor-${uniqueId}?alt=json
+Content-Type: application/json
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "description": "A basic binary authorization attestor.",
+  "etag": "abcdef0123A=",
+  "name": "projects/${projectId}/attestors/binaryauthorizationattestor-${uniqueId}",
+  "updateTime": "2024-04-01T12:34:56.123456Z",
+  "userOwnedGrafeasNote": {
+    "delegationServiceAccountEmail": "service-${projectNumber}@gcp-sa-binaryauthorization.iam.gserviceaccount.com",
+    "noteReference": "projects/${projectId}/notes/containeranalysisnote-${uniqueId}"
+  }
+}
+
+---
+
+# Phase: UPDATE
+PUT https://binaryauthorization.googleapis.com/v1/projects/${projectId}/attestors/binaryauthorizationattestor-${uniqueId}?alt=json
+Content-Type: application/json
+
+{
+  "description": "An updated binary authorization attestor.",
+  "userOwnedGrafeasNote": {
+    "noteReference": "projects/${projectId}/notes/containeranalysisnote-${uniqueId}",
+    "publicKeys": [
+      {
+        "comment": "A sample key",
+        "pkixPublicKey": {
+          "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE8qErzp1izKNonCWqj5KSqdz6g2Tf\nZWvtX3I6huRWGD0pIMieOOUdFD/hbMH6xYx0ml2vVkUqFJzeSmQt8pbtnw==\n-----END PUBLIC KEY-----\n",
+          "signatureAlgorithm": "ECDSA_P256_SHA256"
+        }
+      }
+    ]
+  }
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "description": "An updated binary authorization attestor.",
+  "etag": "abcdef0123A=",
+  "name": "projects/${projectId}/attestors/binaryauthorizationattestor-${uniqueId}",
+  "updateTime": "2024-04-01T12:34:56.123456Z",
+  "userOwnedGrafeasNote": {
+    "delegationServiceAccountEmail": "service-${projectNumber}@gcp-sa-binaryauthorization.iam.gserviceaccount.com",
+    "noteReference": "projects/${projectId}/notes/containeranalysisnote-${uniqueId}",
+    "publicKeys": [
+      {
+        "comment": "A sample key",
+        "id": "ni:///sha-256;TIFwqdoI7sG-KadAVSQlaLDd6t5ZQIywkCg9C5R_PWg",
+        "pkixPublicKey": {
+          "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE8qErzp1izKNonCWqj5KSqdz6g2Tf\nZWvtX3I6huRWGD0pIMieOOUdFD/hbMH6xYx0ml2vVkUqFJzeSmQt8pbtnw==\n-----END PUBLIC KEY-----\n",
+          "signatureAlgorithm": "ECDSA_P256_SHA256"
+        }
+      }
+    ]
+  }
+}
+
+---
+
+GET https://binaryauthorization.googleapis.com/v1/projects/${projectId}/attestors/binaryauthorizationattestor-${uniqueId}?alt=json
+Content-Type: application/json
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "description": "An updated binary authorization attestor.",
+  "etag": "abcdef0123A=",
+  "name": "projects/${projectId}/attestors/binaryauthorizationattestor-${uniqueId}",
+  "updateTime": "2024-04-01T12:34:56.123456Z",
+  "userOwnedGrafeasNote": {
+    "delegationServiceAccountEmail": "service-${projectNumber}@gcp-sa-binaryauthorization.iam.gserviceaccount.com",
+    "noteReference": "projects/${projectId}/notes/containeranalysisnote-${uniqueId}",
+    "publicKeys": [
+      {
+        "comment": "A sample key",
+        "id": "ni:///sha-256;TIFwqdoI7sG-KadAVSQlaLDd6t5ZQIywkCg9C5R_PWg",
+        "pkixPublicKey": {
+          "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE8qErzp1izKNonCWqj5KSqdz6g2Tf\nZWvtX3I6huRWGD0pIMieOOUdFD/hbMH6xYx0ml2vVkUqFJzeSmQt8pbtnw==\n-----END PUBLIC KEY-----\n",
+          "signatureAlgorithm": "ECDSA_P256_SHA256"
+        }
+      }
+    ]
+  }
+}
+
+---
+
+# Phase: DELETE
+DELETE https://binaryauthorization.googleapis.com/v1/projects/${projectId}/attestors/binaryauthorizationattestor-${uniqueId}?alt=json
+Content-Type: application/json
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{}
+
+---
+
+GET https://binaryauthorization.googleapis.com/v1/projects/${projectId}/attestors/binaryauthorizationattestor-${uniqueId}?alt=json
+Content-Type: application/json
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "Resource projects/${projectId}/attestors/binaryauthorizationattestor-${uniqueId} does not exist.",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+GET https://containeranalysis.googleapis.com/v1/projects/${projectId}/notes/containeranalysisnote-${uniqueId}?alt=json
+Content-Type: application/json
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "attestation": {
+    "hint": {
+      "humanReadableName": "Attestor Note"
+    }
+  },
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "kind": "ATTESTATION",
+  "name": "projects/${projectId}/notes/containeranalysisnote-${uniqueId}",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+DELETE https://containeranalysis.googleapis.com/v1/projects/${projectId}/notes/containeranalysisnote-${uniqueId}?alt=json
+Content-Type: application/json
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{}
+
+---
+
+GET https://containeranalysis.googleapis.com/v1/projects/${projectId}/notes/containeranalysisnote-${uniqueId}?alt=json
+Content-Type: application/json
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "note with ID \"containeranalysisnote-${uniqueId}\" for project \"${projectId}\" does not exist",
+    "status": "NOT_FOUND"
+  }
+}
