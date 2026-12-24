@@ -1,0 +1,34 @@
+[
+  {
+    "controller": "tf",
+    "isNewObject": true,
+    "resource": "HealthcareDataset/healthcaredataset-${uniqueId}",
+    "fields": [
+      {
+        "id": "location",
+        "old": "",
+        "new": "us-central1"
+      },
+      {
+        "id": "name",
+        "old": "",
+        "new": "healthcaredataset${uniqueId}"
+      },
+      {
+        "id": "project",
+        "old": "",
+        "new": "${projectId}"
+      },
+      {
+        "id": "self_link",
+        "old": "",
+        "new": ""
+      },
+      {
+        "id": "time_zone",
+        "old": "",
+        "new": "UTC"
+      }
+    ]
+  }
+]
