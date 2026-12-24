@@ -36,6 +36,7 @@ require (
 	cloud.google.com/go/biglake v1.6.1
 	cloud.google.com/go/bigquery v1.86.3
 	cloud.google.com/go/billing v1.26.0
+	cloud.google.com/go/binaryauthorization v1.16.0
 	cloud.google.com/go/certificatemanager v1.14.0
 	cloud.google.com/go/channel v1.26.0
 	cloud.google.com/go/chronicle v1.5.0
