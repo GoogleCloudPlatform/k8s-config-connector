@@ -22,6 +22,7 @@ var allServices = []string{
 	"apigee.googleapis.com",
 	"appengine.googleapis.com",
 	"beyondcorp.googleapis.com",
+	"binaryauthorization.googleapis.com",
 	"bigquery.googleapis.com",
 	"cloudresourcemanager.googleapis.com",
 	"compute.googleapis.com",

@@ -13,6 +13,7 @@ replace github.com/gke-labs/multicluster-leader-election => ../third_party/githu
 replace github.com/gke-labs/kube-etl/syncer => ../third_party/github.com/gke-labs/kube-etl/syncer
 
 require (
+	cloud.google.com/go/accessapproval v1.13.0
 	cloud.google.com/go/accesscontextmanager v1.14.0
 	cloud.google.com/go/advisorynotifications v1.12.1
 	cloud.google.com/go/agentidentity v0.1.0
@@ -35,6 +36,7 @@ require (
 	cloud.google.com/go/bigquery v1.86.3
 	cloud.google.com/go/bigtable v1.58.0
 	cloud.google.com/go/billing v1.26.0
+	cloud.google.com/go/binaryauthorization v1.16.0
 	cloud.google.com/go/certificatemanager v1.14.0
 	cloud.google.com/go/ces v1.0.0
 	cloud.google.com/go/cloudbuild v1.30.0
