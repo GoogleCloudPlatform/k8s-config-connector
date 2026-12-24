@@ -21,18 +21,18 @@ metadata:
 spec:
   displayName: "vertex AI index"
   region: us-central1
-  description: "an example vertex AI index"
+  description: "an updated example vertex AI index"
   metadata:
     contentsDeltaUri: ${KCC_VERTEX_AI_INDEX_TEST_DATA_URI}
     config:
-      dimensions: 3
-      approximateNeighborsCount: 200
+      dimensions: 2
+      approximateNeighborsCount: 150
       shardSize: "SHARD_SIZE_SMALL"
       distanceMeasureType: "DOT_PRODUCT_DISTANCE"
       algorithmConfig:
         treeAhConfig:
-          leafNodeEmbeddingCount: 600
-          leafNodesToSearchPercent: 8
+          leafNodeEmbeddingCount: 500
+          leafNodesToSearchPercent: 7
   indexUpdateMethod: "BATCH_UPDATE"
   projectRef:
     external: ${projectId}

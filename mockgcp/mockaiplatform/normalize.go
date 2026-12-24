@@ -382,4 +382,34 @@ func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcp
 			previsitStudy(value)
 		})
 	}
+
+	if strings.Contains(event.URL(), "IndexService") || strings.Contains(event.URL(), "/indexes") {
+		replacements.ReplaceStringValue("type.googleapis.com/google.cloud.aiplatform.v1beta1.CreateIndexOperationMetadata", "type.googleapis.com/google.cloud.aiplatform.v1.CreateIndexOperationMetadata")
+		replacements.ReplaceStringValue("type.googleapis.com/google.cloud.aiplatform.v1beta1.UpdateIndexOperationMetadata", "type.googleapis.com/google.cloud.aiplatform.v1.UpdateIndexOperationMetadata")
+		replacements.ReplaceStringValue("type.googleapis.com/google.cloud.aiplatform.v1beta1.DeleteOperationMetadata", "type.googleapis.com/google.cloud.aiplatform.v1.DeleteOperationMetadata")
+
+		previsitIndex := func(val string) {
+			if strings.Contains(val, "/indexes/") {
+				tokens := strings.Split(val, "/")
+				for i := 0; i < len(tokens)-1; i++ {
+					if tokens[i] == "indexes" {
+						id := tokens[i+1]
+						if idx := strings.Index(id, "?"); idx != -1 {
+							id = id[:idx]
+						}
+						if isNumeric(id) {
+							replacements.ReplaceStringValue(id, "${indexID}")
+						}
+					}
+				}
+			}
+		}
+		previsitIndex(event.URL())
+		event.VisitRequestStringValues(func(path string, value string) {
+			previsitIndex(value)
+		})
+		event.VisitResponseStringValues(func(path string, value string) {
+			previsitIndex(value)
+		})
+	}
 }

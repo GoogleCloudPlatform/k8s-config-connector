@@ -163,6 +163,15 @@ func NormalizeDynamicIDs(s string) string {
 				lines[i] = "  caisURL: unknown"
 			}
 		}
+		// Normalize VertexAIIndex IDs: locations/.../indexes/<indexId>
+		// Since it has a server-generated ID, we normalize it to unknown to match static unit tests consistently.
+		if idx := strings.Index(line, "/indexes/"); idx != -1 && strings.Contains(line, "aiplatform.googleapis.com") {
+			if strings.HasPrefix(strings.TrimSpace(line), "- ") {
+				lines[i] = "- caisURL: unknown"
+			} else {
+				lines[i] = "  caisURL: unknown"
+			}
+		}
 		// Normalize AIPlatformHyperparameterTuningJob IDs: locations/.../hyperparameterTuningJobs/<hyperparameterTuningJobId>
 		// Since it has a server-generated ID, we normalize it to unknown to match static unit tests consistently.
 		if idx := strings.Index(line, "/hyperparameterTuningJobs/"); idx != -1 {

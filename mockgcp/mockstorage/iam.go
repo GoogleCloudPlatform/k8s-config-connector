@@ -52,10 +52,28 @@ func (s *MockService) handleBucketIAM(w http.ResponseWriter, r *http.Request) bo
 	}
 }
 
-func (s *MockService) getBucketIAM(ctx context.Context, w http.ResponseWriter, r *http.Request, bucket string) {
+// ensureBucket retrieves an existing bucket or creates a placeholder bucket in storage
+// if it was not created through mockstorage API (e.g., pre-existing external bucket referenced in tests).
+func (s *MockService) ensureBucket(ctx context.Context, bucket string) (*pb.Bucket, error) {
 	bucketObj := &pb.Bucket{}
-	if err := s.storage.Get(ctx, "buckets/"+bucket, bucketObj); err != nil {
-		s.writeStorageError(w, http.StatusNotFound, "Not Found", "notFound")
+	if err := s.storage.Get(ctx, "buckets/"+bucket, bucketObj); err == nil {
+		return bucketObj, nil
+	}
+	placeholderBucket := &pb.Bucket{
+		Id:   PtrTo(bucket),
+		Kind: PtrTo("storage#bucket"),
+		Name: PtrTo(bucket),
+	}
+	if err := s.storage.Create(ctx, "buckets/"+bucket, placeholderBucket); err != nil {
+		return nil, err
+	}
+	return placeholderBucket, nil
+}
+
+func (s *MockService) getBucketIAM(ctx context.Context, w http.ResponseWriter, r *http.Request, bucket string) {
+	bucketObj, err := s.ensureBucket(ctx, bucket)
+	if err != nil {
+		s.writeStorageError(w, http.StatusInternalServerError, "Internal server error", "internalError")
 		return
 	}
 
@@ -95,9 +113,8 @@ func (s *MockService) getBucketIAM(ctx context.Context, w http.ResponseWriter, r
 }
 
 func (s *MockService) putBucketIAM(ctx context.Context, w http.ResponseWriter, r *http.Request, bucket string) {
-	bucketObj := &pb.Bucket{}
-	if err := s.storage.Get(ctx, "buckets/"+bucket, bucketObj); err != nil {
-		s.writeStorageError(w, http.StatusNotFound, "Not Found", "notFound")
+	if _, err := s.ensureBucket(ctx, bucket); err != nil {
+		s.writeStorageError(w, http.StatusInternalServerError, "Internal server error", "internalError")
 		return
 	}
 

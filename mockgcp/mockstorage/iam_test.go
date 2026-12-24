@@ -105,29 +105,7 @@ func TestBucketIAM(t *testing.T) {
 
 	bucketName := "test-bucket"
 
-	// 1. GET IAM on non-existent bucket -> 404
-	{
-		req := httptest.NewRequest(http.MethodGet, "/storage/v1/b/"+bucketName+"/iam", nil)
-		w := httptest.NewRecorder()
-		handled := svc.handleBucketIAM(w, req)
-		if !handled {
-			t.Fatalf("expected handleBucketIAM to return true")
-		}
-		if w.Code != http.StatusNotFound {
-			t.Fatalf("expected status 404, got %d", w.Code)
-		}
-	}
-
-	// Create bucket in storage
-	bucketObj := &pb.Bucket{
-		Name:          PtrTo(bucketName),
-		ProjectNumber: PtrTo(uint64(123456789)),
-	}
-	if err := memStorage.Create(ctx, "buckets/"+bucketName, bucketObj); err != nil {
-		t.Fatalf("failed to create bucket: %v", err)
-	}
-
-	// 2. GET default IAM on existing bucket -> 200 with default bindings
+	// 1. GET default IAM on uncreated/placeholder bucket -> 200 with default bindings and placeholder bucket initialized
 	{
 		req := httptest.NewRequest(http.MethodGet, "/storage/v1/b/"+bucketName+"/iam?optionsRequestedPolicyVersion=3", nil)
 		w := httptest.NewRecorder()
@@ -152,7 +130,41 @@ func TestBucketIAM(t *testing.T) {
 		}
 	}
 
-	// 3. PUT updated IAM policy -> 200 with updated bindings
+	// 2. GET default IAM on existing bucket with known project number -> 200 with project ID in bindings
+	existingBucket := "existing-bucket"
+	bucketObj := &pb.Bucket{
+		Name:          PtrTo(existingBucket),
+		ProjectNumber: PtrTo(uint64(123456789)),
+	}
+	if err := memStorage.Create(ctx, "buckets/"+existingBucket, bucketObj); err != nil {
+		t.Fatalf("failed to create bucket: %v", err)
+	}
+
+	{
+		req := httptest.NewRequest(http.MethodGet, "/storage/v1/b/"+existingBucket+"/iam?optionsRequestedPolicyVersion=3", nil)
+		w := httptest.NewRecorder()
+		handled := svc.handleBucketIAM(w, req)
+		if !handled {
+			t.Fatalf("expected handleBucketIAM to return true")
+		}
+		if w.Code != http.StatusOK {
+			t.Fatalf("expected status 200, got %d", w.Code)
+		}
+
+		var resp map[string]any
+		if err := json.Unmarshal(w.Body.Bytes(), &resp); err != nil {
+			t.Fatalf("failed to unmarshal response: %v", err)
+		}
+		if resp["kind"] != "storage#policy" {
+			t.Errorf("expected kind 'storage#policy', got %v", resp["kind"])
+		}
+		bindings, ok := resp["bindings"].([]any)
+		if !ok || len(bindings) != 2 {
+			t.Fatalf("expected 2 default bindings, got %v", resp["bindings"])
+		}
+	}
+
+	// 3. PUT updated IAM policy on placeholder bucket -> 200 with updated bindings
 	{
 		putPayload := map[string]any{
 			"bindings": []map[string]any{
