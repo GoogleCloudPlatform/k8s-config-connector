@@ -16,6 +16,7 @@ package vertexai
 
 import (
 	"encoding/json"
+	"strconv"
 
 	pb "cloud.google.com/go/aiplatform/apiv1beta1/aiplatformpb"
 	kmsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/kms/v1beta1"
@@ -219,6 +220,74 @@ func IndexMetadata_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmv1beta1.Ind
 	if err := protojson.Unmarshal(b, out); err != nil {
 		mapCtx.Errorf("unmarshaling into structpb.Value: %v", err)
 		return nil
+	}
+	return out
+}
+
+func VertexAIIndexSpec_FromProto(mapCtx *direct.MapContext, in *pb.Index) *krmv1beta1.VertexAIIndexSpec {
+	return VertexAIIndexSpec_v1beta1_FromProto(mapCtx, in)
+}
+
+func VertexAIIndexSpec_ToProto(mapCtx *direct.MapContext, in *krmv1beta1.VertexAIIndexSpec) *pb.Index {
+	return VertexAIIndexSpec_v1beta1_ToProto(mapCtx, in)
+}
+
+func VertexAIIndexObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Index) *krmv1beta1.IndexObservedStateStatus {
+	if in == nil {
+		return nil
+	}
+	out := &krmv1beta1.IndexObservedStateStatus{}
+	out.Name = direct.LazyPtr(in.GetName())
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.MetadataSchemaUri = direct.LazyPtr(in.GetMetadataSchemaUri())
+	if in.GetIndexStats() != nil {
+		stats := IndexIndexStatsStatus_v1beta1_FromProto(mapCtx, in.GetIndexStats())
+		if stats != nil {
+			out.IndexStats = []krmv1beta1.IndexIndexStatsStatus{*stats}
+		}
+	}
+	return out
+}
+
+func VertexAIIndexObservedState_ToProto(mapCtx *direct.MapContext, in *krmv1beta1.IndexObservedStateStatus) *pb.Index {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Index{}
+	out.Name = direct.ValueOf(in.Name)
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.MetadataSchemaUri = direct.ValueOf(in.MetadataSchemaUri)
+	if len(in.IndexStats) > 0 {
+		out.IndexStats = IndexIndexStatsStatus_v1beta1_ToProto(mapCtx, &in.IndexStats[0])
+	}
+	return out
+}
+
+func IndexIndexStatsStatus_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.IndexStats) *krmv1beta1.IndexIndexStatsStatus {
+	if in == nil {
+		return nil
+	}
+	out := &krmv1beta1.IndexIndexStatsStatus{}
+	out.ShardsCount = direct.LazyPtr(int(in.GetShardsCount()))
+	out.VectorsCount = direct.LazyPtr(strconv.FormatInt(in.GetVectorsCount(), 10))
+	return out
+}
+
+func IndexIndexStatsStatus_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmv1beta1.IndexIndexStatsStatus) *pb.IndexStats {
+	if in == nil {
+		return nil
+	}
+	out := &pb.IndexStats{}
+	if in.ShardsCount != nil {
+		out.ShardsCount = int32(*in.ShardsCount)
+	}
+	if in.VectorsCount != nil {
+		v, err := strconv.ParseInt(*in.VectorsCount, 10, 64)
+		if err != nil {
+			mapCtx.Errorf("parsing vectorsCount %q: %v", *in.VectorsCount, err)
+		} else {
+			out.VectorsCount = v
+		}
 	}
 	return out
 }
