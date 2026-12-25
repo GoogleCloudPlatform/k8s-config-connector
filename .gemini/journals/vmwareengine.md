@@ -62,6 +62,11 @@
 - **Documentation**: Updated resource docs URL in `vmwareenginehcxactivationkey_types.go` to `https://cloud.google.com/vmware-engine/docs/reference/rest/v1/projects.locations.privateClouds.hcxActivationKeys` and resolved `verify-resource-docs-link`.
 - **Judgement Queue**: Resolved all queue entries for `VMwareEngineHCXActivationKey` in `apis/vmwareengine/judgement_queue.yaml` and updated golden missing fields exceptions.
 
+### [2026-12-25] VMwareEngineSubnet Greenfield Step 1a Prepopulation
+- **Context**: Prepopulating direct KRM types, identity, reference, CRD, and `judgement_queue.yaml` for `VMwareEngineSubnet` (proto `google.cloud.vmwareengine.v1.Subnet`).
+- **Scaffolding**: Added `VMwareEngineSubnet:Subnet` to `generate-types` and `generate-identity` in `apis/vmwareengine/generate.sh`. Added `VMwareEngineSubnet` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+- **Judgement Queue**: Emitted entries for `untriaged-bulk-generation`, `identity-root-unknown`, `identity-server-generated-id`, `verify-resource-docs-link`, `.spec.location`, and `.spec.privateCloudRef`, all left with `status: open`.
+
 ### [2026-12-26] VMwareEngineHCXActivationKey Greenfield Mock-Only Direct Controller & Release
 - **Context**: Implementing direct controller, round-trip fuzzer, MockGCP service, and mock-only E2E fixtures for `VMwareEngineHCXActivationKey`, marking CRD experimental, and releasing from `BLOCKED_KINDS`.
 - **Preconditions**: Confirmed listed in `tests/apichecks/testdata/experimental_kinds.txt`, `v1alpha1`-only CRD, and zero open judgement queue items.
@@ -75,7 +80,6 @@
 - **Controller & Fuzzer**: Generated with `controllerbuilder generate-controller` and `generate-fuzzer --prepopulate-resource`. Handled singleton `DnsForwarding` lifecycle where Create performs initial Update with LRO wait, Update compares spec and passes update mask, and Delete removes finalizer gracefully without GCP deletion.
 - **MockGCP Implementation**: Implemented `GetDnsForwarding` and `UpdateDnsForwarding` with LRO support in `mockgcp/mockvmwareengine/dnsforwarding.go`. Handled 404 on initial GET prior to configuration, and field mask updates for forwarding rules.
 - **Fixtures & Release**: Recorded minimal and maximal mock-only golden outputs (`_http_mock.log` and `_generated_object_*.golden.yaml`) with zero real-GCP logs or audit markers. Removed missing field exceptions from `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`. Stamped experimental label `cnrm.cloud.google.com/experimental=true` on CRD, registered in `static_config.go` and `harness.go`, verified single `spec.parentRef` hierarchy field, and removed `VMwareEngineDNSForwarding` from `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
-
 
 
 
