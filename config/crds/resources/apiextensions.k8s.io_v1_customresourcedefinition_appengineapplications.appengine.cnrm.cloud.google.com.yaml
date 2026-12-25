@@ -69,33 +69,12 @@ spec:
 
                    Defaults to open access for any Google Account.
                 type: string
-              codeBucket:
-                description: |-
-                  Google Cloud Storage bucket that can be used for storing files
-                   associated with this application. This bucket is associated with the
-                   application and can be used by the gcloud deployment commands.
-
-                   @OutputOnly
-                type: string
               databaseType:
                 description: The type of the Cloud Firestore or Cloud Datastore database
                   associated with this application.
                 type: string
-              defaultBucket:
-                description: |-
-                  Google Cloud Storage bucket that can be used by this application to store
-                   content.
-
-                   @OutputOnly
-                type: string
               defaultCookieExpiration:
                 description: Cookie expiration policy for this application.
-                type: string
-              defaultHostname:
-                description: |-
-                  Hostname used to reach this application, as resolved by App Engine.
-
-                   @OutputOnly
                 type: string
               dispatchRules:
                 description: HTTP path dispatch rules for requests to the application
@@ -168,16 +147,7 @@ spec:
 
                        @InputOnly
                     type: string
-                  oauth2ClientSecretSha256:
-                    description: |-
-                      Hex-encoded SHA-256 hash of the client secret.
-
-                       @OutputOnly
-                    type: string
                 type: object
-              location:
-                description: The location of this resource.
-                type: string
               locationID:
                 description: |-
                   Location from which this application runs. Application instances
@@ -225,16 +195,39 @@ spec:
                 description: The AppEngineApplication name. If not given, the metadata.name
                   will be used.
                 type: string
-              serviceAccount:
+              serviceAccountRef:
                 description: The service account associated with the application.
                   This is the app-level default identity. If no identity provided
                   during create version, Admin API will fallback to this one.
-                type: string
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: The `email` field of an `IAMServiceAccount` resource.
+                    type: string
+                  name:
+                    description: 'Name of the referent. More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#names'
+                    type: string
+                  namespace:
+                    description: 'Namespace of the referent. More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces/'
+                    type: string
+                type: object
               servingStatus:
                 description: Serving status of this application.
                 type: string
             required:
-            - location
             - projectRef
             type: object
           status:
@@ -283,6 +276,36 @@ spec:
                 description: ObservedState is the state of the resource as most recently
                   observed in GCP.
                 properties:
+                  codeBucket:
+                    description: |-
+                      Google Cloud Storage bucket that can be used for storing files
+                       associated with this application. This bucket is associated with the
+                       application and can be used by the gcloud deployment commands.
+
+                       @OutputOnly
+                    type: string
+                  defaultBucket:
+                    description: |-
+                      Google Cloud Storage bucket that can be used by this application to store
+                       content.
+
+                       @OutputOnly
+                    type: string
+                  defaultHostname:
+                    description: |-
+                      Hostname used to reach this application, as resolved by App Engine.
+
+                       @OutputOnly
+                    type: string
+                  iap:
+                    properties:
+                      oauth2ClientSecretSha256:
+                        description: |-
+                          Hex-encoded SHA-256 hash of the client secret.
+
+                           @OutputOnly
+                        type: string
+                    type: object
                   id:
                     description: 'Identifier of the Application resource. This identifier
                       is equivalent to the project ID of the Google Cloud Platform

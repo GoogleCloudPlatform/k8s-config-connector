@@ -27,7 +27,6 @@ import (
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/identity"
-	refs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/gcpurls"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 )
@@ -68,17 +67,6 @@ func (i *AppEngineApplicationIdentity) Host() string {
 
 func (i *AppEngineApplicationIdentity) ParentString() string {
 	return ""
-}
-
-func getIdentityFromAppEngineApplicationSpec(ctx context.Context, reader client.Reader, obj *AppEngineApplication) (*AppEngineApplicationIdentity, error) {
-	resourceID, err := refs.GetResourceID(obj)
-	if err != nil {
-		return nil, fmt.Errorf("cannot resolve resource ID: %w", err)
-	}
-
-	return &AppEngineApplicationIdentity{
-		App: resourceID,
-	}, nil
 }
 
 func (obj *AppEngineApplication) GetIdentity(ctx context.Context, reader client.Reader) (identity.Identity, error) {
