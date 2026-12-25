@@ -304,6 +304,8 @@ type AllocationSpecificSkuAllocationReservedInstanceProperties struct {
 }
 */
 
+/* found existing non-generated go type "AllocationSpecificSkuReservation", skipping
+
 // +kcc:proto=google.cloud.compute.v1.AllocationSpecificSKUReservation
 type AllocationSpecificSkuReservation struct {
 	// [Output Only] Indicates how many instances are actually usable currently.
@@ -326,6 +328,7 @@ type AllocationSpecificSkuReservation struct {
 	// +kcc:proto:field=google.cloud.compute.v1.AllocationSpecificSKUReservation.source_instance_template
 	SourceInstanceTemplate *string `json:"sourceInstanceTemplate,omitempty"`
 }
+*/
 
 /* unreachable type AttachedDisk
 // +kcc:proto=google.cloud.compute.v1.AttachedDisk
@@ -2689,6 +2692,8 @@ type License struct {
 }
 */
 
+/* found existing non-generated go type "LicenseResourceCommitment", skipping
+
 // +kcc:proto=google.cloud.compute.v1.LicenseResourceCommitment
 type LicenseResourceCommitment struct {
 	// The number of licenses you plan to purchase.
@@ -2700,10 +2705,10 @@ type LicenseResourceCommitment struct {
 	CoresPerLicense *string `json:"coresPerLicense,omitempty"`
 
 	// The applicable license URI.
-	// +kcc:guess=possible-reference target=ComputeLicense
 	// +kcc:proto:field=google.cloud.compute.v1.LicenseResourceCommitment.license
 	License *string `json:"license,omitempty"`
 }
+*/
 
 // +kcc:proto=google.cloud.compute.v1.LicenseResourceRequirements
 type LicenseResourceRequirements struct {
@@ -3434,6 +3439,8 @@ type QuotaExceededInfo struct {
 	RolloutStatus *string `json:"rolloutStatus,omitempty"`
 }
 
+/* found existing non-generated go type "Reservation", skipping
+
 // +kcc:proto=google.cloud.compute.v1.Reservation
 type Reservation struct {
 	// Advanced control for cluster management, applicable only to DENSE deployment type reservations.
@@ -3445,7 +3452,6 @@ type Reservation struct {
 	AggregateReservation *AllocationAggregateReservation `json:"aggregateReservation,omitempty"`
 
 	// [Output Only] Full or partial URL to a parent commitment. This field displays for reservations that are tied to a commitment.
-	// +kcc:guess=possible-reference target=ComputeCommitment
 	// +kcc:proto:field=google.cloud.compute.v1.Reservation.commitment
 	Commitment *string `json:"commitment,omitempty"`
 
@@ -3536,6 +3542,7 @@ type Reservation struct {
 	// +kcc:proto:field=google.cloud.compute.v1.Reservation.zone
 	Zone *string `json:"zone,omitempty"`
 }
+*/
 
 // +kcc:proto=google.cloud.compute.v1.ReservationAdvancedDeploymentControl
 type ReservationAdvancedDeploymentControl struct {

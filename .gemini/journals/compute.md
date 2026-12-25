@@ -1,5 +1,29 @@
 # Compute Service Journals
 
+### [2026-12-25] Greenfield Step 1b: Triage judgement queue and finalize direct KRM types and identity for ComputeCommitment
+- **Context**: Triaged and resolved all 37 entries in `apis/compute/judgement_queue.yaml` and finalized direct KRM types, identity, CRD schema, and mappers for `ComputeCommitment` (`compute.cnrm.cloud.google.com/v1alpha1`, issue #19800) backing `google.cloud.compute.v1.Commitment` following Greenfield Step 1b (`judgement/SKILL.md`).
+- **Hierarchy, Pattern & Identity**:
+  - `Commitment` is a regional project-parented resource in Compute Engine API v1 (`compute.googleapis.com`), accessed via `projects/{project}/regions/{region}/commitments/{commitment}`.
+  - Retained required `spec.projectRef` (`*refsv1beta1.ProjectRef`, `// +required`) and `spec.location` (`string`, `// +required`) representing region, adhering to Compute regional conventions.
+  - Configured `--pattern ComputeCommitment="projects/{project}/regions/{region}/commitments/{commitment}"` in `apis/compute/generate.sh` to resolve `identity-multi-pattern`.
+  - Verified `computecommitment_identity.generated.go` and `TestComputeCommitmentIdentity_Conformance`.
+- **Field & Struct Adjustments**:
+  - Moved output-only fields from `ComputeCommitmentSpec` to `ComputeCommitmentObservedState`: `endTimestamp`, `region`, `resourceStatus`, `startTimestamp`, `status`, `statusMessage`.
+  - Moved and customized nested structs into `computecommitment_types.go`:
+    - `LicenseResourceCommitment`: Converted `license` to `licenseRef (*ComputeLicenseRef)`.
+    - `AllocationSpecificSkuReservation`: Converted `sourceInstanceTemplate` to `sourceInstanceTemplateRef (*computev1beta1.ComputeInstanceTemplateRef)` and excluded output-only fields `assuredCount` and `inUseCount`.
+    - `Reservation`: Excluded output-only fields (`commitment`, `creationTimestamp`, `id`, `kind`, `linkedCommitments`, `resourceStatus`, `satisfiesPzs`, `selfLink`, `status`) from the Spec struct.
+  - Converted subtle references in `ComputeCommitmentSpec`:
+    - `existingReservations` -> `existingReservationRefs ([]computev1beta1.ComputeReservationRef)`.
+    - `mergeSourceCommitments` -> `mergeSourceCommitmentRefs ([]ComputeCommitmentRef)`.
+    - `splitSourceCommitment` -> `splitSourceCommitmentRef (*ComputeCommitmentRef)`.
+  - Cleaned up all `+kcc:guess` annotations and updated resource docs link to `https://cloud.google.com/compute/docs/reference/rest/v1/regionCommitments`.
+- **Verification**:
+  - Ran `./apis/compute/generate.sh` which regenerated CRD, mappers (`mapper.generated.go`), deepcopy, and types.
+  - Updated golden exceptions in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+  - Passed all unit tests in `apis/compute/...`, `pkg/controller/direct/compute/...`, `tests/apichecks/...`, and `pkg/gcpurls/...`.
+
+
 ### [2026-12-25] Greenfield: Prepopulate direct KRM types, identity, and judgement queue for ComputeCommitment
 - **Context**: Prepopulated direct KRM types, IdentityV2, reference, and judgement queue for `ComputeCommitment` under `compute.cnrm.cloud.google.com/v1alpha1` backing proto `google.cloud.compute.v1.Commitment` (issue #19792) following Greenfield Step 1a (`prepopulate/SKILL.md`).
 - **Generator Script & Tooling**:
