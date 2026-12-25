@@ -177,8 +177,7 @@ func (a *ListingAdapter) Create(ctx context.Context, createOp *directbase.Create
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
-	externalRef := a.id.String()
-	status.ExternalRef = &externalRef
+	status.ExternalRef = direct.LazyPtr(a.id.String())
 	return createOp.UpdateStatus(ctx, status, nil)
 }
 
@@ -265,29 +264,32 @@ func (a *ListingAdapter) Update(ctx context.Context, updateOp *directbase.Update
 		}
 	}
 
+	var updated *bigqueryanalyticshubpb.Listing
 	if len(updateMask.Paths) == 0 {
 		log.V(2).Info("no field needs update", "name", a.id.String())
-		return nil
-	}
+		updated = a.actual
+	} else {
+		structuredreporting.ReportDiff(ctx, report)
 
-	structuredreporting.ReportDiff(ctx, report)
+		req := &bigqueryanalyticshubpb.UpdateListingRequest{
+			UpdateMask: updateMask,
+			Listing:    resource,
+		}
+		var err error
+		updated, err = a.gcpClient.UpdateListing(ctx, req)
+		if err != nil {
+			return fmt.Errorf("updating Listing %s: %w", a.id.String(), err)
+		}
 
-	req := &bigqueryanalyticshubpb.UpdateListingRequest{
-		UpdateMask: updateMask,
-		Listing:    resource,
+		log.V(2).Info("successfully updated Listing", "name", a.id.String())
 	}
-	updated, err := a.gcpClient.UpdateListing(ctx, req)
-	if err != nil {
-		return fmt.Errorf("updating Listing %s: %w", a.id.String(), err)
-	}
-
-	log.V(2).Info("successfully updated Listing", "name", a.id.String())
 
 	status := &krm.BigQueryAnalyticsHubListingStatus{}
 	status.ObservedState = BigQueryAnalyticsHubListingObservedState_FromProto(mapCtx, updated)
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
+	status.ExternalRef = direct.LazyPtr(a.id.String())
 
 	return updateOp.UpdateStatus(ctx, status, nil)
 }

@@ -80,8 +80,6 @@ var knownMissingExternalRefKinds = map[string]bool{
 	"ApigeeInstanceAttachment":          true,
 	"AssetFeed":                         true,
 	"BigLakeTable":                      true,
-	"BigQueryAnalyticsHubDataExchange":  true,
-	"BigQueryAnalyticsHubListing":       true,
 	"BigQueryConnectionConnection":      true,
 	"BigQueryDataTransferConfig":        true,
 	"BigtableAppProfile":                true,

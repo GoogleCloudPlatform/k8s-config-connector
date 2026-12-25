@@ -42,8 +42,6 @@ var knownMissingExternalRefControllers = map[string]bool{
 	"apigeeinstanceattachment_controller.go":                                 true,
 	"assetfeed_controller.go":                                                true,
 	"biglaketable_controller.go":                                             true,
-	"bigqueryanalyticshubdataexchange_controller.go":                         true,
-	"bigqueryanalyticshublisting_controller.go":                              true,
 	"bigqueryconnectionconnection_controller.go":                             true,
 	"bigquerydatatransferconfig_controller.go":                               true,
 	"bigtableappprofile_controller.go":                                       true,
