@@ -125,8 +125,6 @@ func (a *Adapter) Find(ctx context.Context) (bool, error) {
 }
 
 func (a *Adapter) Create(ctx context.Context, createOp *directbase.CreateOperation) error {
-	u := createOp.GetUnstructured()
-
 	log := klog.FromContext(ctx)
 	log.V(2).Info("creating DataExchange", "name", a.id.String())
 	mapCtx := &direct.MapContext{}
@@ -154,9 +152,8 @@ func (a *Adapter) Create(ctx context.Context, createOp *directbase.CreateOperati
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
-	externalRef := a.id.String()
-	status.ExternalRef = &externalRef
-	return setStatus(u, status)
+	status.ExternalRef = direct.LazyPtr(a.id.String())
+	return createOp.UpdateStatus(ctx, status, nil)
 }
 
 func (a *Adapter) Update(ctx context.Context, updateOp *directbase.UpdateOperation) error {
@@ -204,32 +201,35 @@ func (a *Adapter) Update(ctx context.Context, updateOp *directbase.UpdateOperati
 		return mapCtx.Err()
 	}
 
+	var updated *bigqueryanalyticshubpb.DataExchange
 	if len(updateMask.Paths) == 0 {
 		log.V(2).Info("no field needs update", "name", a.id.String())
-		return nil
+		updated = a.actual
+	} else {
+		structuredreporting.ReportDiff(ctx, report)
+
+		resource.Name = a.actual.Name
+
+		req := &bigqueryanalyticshubpb.UpdateDataExchangeRequest{
+			UpdateMask:   updateMask,
+			DataExchange: resource,
+		}
+
+		var err error
+		updated, err = a.gcpClient.UpdateDataExchange(ctx, req)
+		if err != nil {
+			return fmt.Errorf("updating DataExchange %s: %w", a.id.String(), err)
+		}
+		log.V(2).Info("successfully updated DataExchange", "name", a.id.String())
 	}
-
-	structuredreporting.ReportDiff(ctx, report)
-
-	resource.Name = a.actual.Name
-
-	req := &bigqueryanalyticshubpb.UpdateDataExchangeRequest{
-		UpdateMask:   updateMask,
-		DataExchange: resource,
-	}
-
-	updated, err := a.gcpClient.UpdateDataExchange(ctx, req)
-	if err != nil {
-		return fmt.Errorf("updating DataExchange %s: %w", a.id.String(), err)
-	}
-	log.V(2).Info("successfully updated DataExchange", "name", a.id.String())
 
 	status := &krm.BigQueryAnalyticsHubDataExchangeStatus{}
 	status.ObservedState = BigQueryAnalyticsHubDataExchangeObservedState_FromProto(mapCtx, updated)
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
-	return setStatus(updateOp.GetUnstructured(), status)
+	status.ExternalRef = direct.LazyPtr(a.id.String())
+	return updateOp.UpdateStatus(ctx, status, nil)
 }
 
 func (a *Adapter) Export(ctx context.Context) (*unstructured.Unstructured, error) {
@@ -268,22 +268,4 @@ func (a *Adapter) Delete(ctx context.Context, deleteOp *directbase.DeleteOperati
 	log.V(2).Info("successfully deleted DataExchange", "name", a.id.String())
 
 	return true, nil
-}
-
-func setStatus(u *unstructured.Unstructured, typedStatus any) error {
-	status, err := runtime.DefaultUnstructuredConverter.ToUnstructured(typedStatus)
-	if err != nil {
-		return fmt.Errorf("error converting status to unstructured: %w", err)
-	}
-
-	old, _, _ := unstructured.NestedMap(u.Object, "status")
-	if old != nil {
-		status["conditions"] = old["conditions"]
-		status["observedGeneration"] = old["observedGeneration"]
-		status["externalRef"] = old["externalRef"]
-	}
-
-	u.Object["status"] = status
-
-	return nil
 }
