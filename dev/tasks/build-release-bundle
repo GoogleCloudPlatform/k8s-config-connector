@@ -204,6 +204,7 @@ BLOCKED_KINDS=(
     "VMMigrationSource"
     "VMwareEngineCluster"
     "VMwareEngineDNSForwarding"
+    "VMwareEngineHCXActivationKey"
     "VMwareEngineLoggingServer"
     "VMwareEngineManagementDNSZoneBinding"
     "VMwareEnginePrivateConnection"

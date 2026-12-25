@@ -54,6 +54,7 @@ ${CONTROLLERBUILDER} generate-types \
   --resource VMwareEngineCluster:Cluster \
   --resource VMwareEngineDNSBindPermission:DnsBindPermission \
   --resource VMwareEngineDNSForwarding:DnsForwarding \
+  --resource VMwareEngineHCXActivationKey:HcxActivationKey \
   --resource VMwareEngineLoggingServer:LoggingServer \
   --resource VMwareEngineManagementDNSZoneBinding:ManagementDnsZoneBinding
 
@@ -63,6 +64,7 @@ ${CONTROLLERBUILDER} generate-identity \
   --resource VMwareEngineCluster:Cluster \
   --resource VMwareEngineDNSBindPermission:DnsBindPermission \
   --resource VMwareEngineDNSForwarding:DnsForwarding \
+  --resource VMwareEngineHCXActivationKey:HcxActivationKey \
   --resource VMwareEngineLoggingServer:LoggingServer \
   --resource VMwareEngineManagementDNSZoneBinding:ManagementDnsZoneBinding
 

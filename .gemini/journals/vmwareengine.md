@@ -44,6 +44,13 @@
 - **Parent Pattern & Singleton**: The resource has URL pattern `projects/{project}/locations/{location}/privateClouds/{private_cloud}/dnsForwarding` with Get and Update RPCs (no Create or Delete RPC). `generate-types` utilized existing `--allow-non-declarative` flag in the prepopulate block.
 - **Release Bundle**: Added `VMwareEngineDNSForwarding` in alphabetical order to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
 
+### [2026-12-25] VMwareEngineHCXActivationKey Greenfield Step 1a Prepopulation
+- **Context**: Prepopulating direct KRM types, identity, reference, CRD, and `judgement_queue.yaml` for `VMwareEngineHCXActivationKey` (proto `google.cloud.vmwareengine.v1.HcxActivationKey`).
+- **Generation & Scripts**: Added `VMwareEngineHCXActivationKey:HcxActivationKey` to `generate-types` and `generate-identity` in `apis/vmwareengine/generate.sh`. Existing `generate.sh` already has `--allow-non-declarative` and `--multiversion` on `generate-mapper`.
+- **Release Bundle**: Added `VMwareEngineHCXActivationKey` in strict alphabetical order to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+- **Judgement Queue**: Generated open entries in `apis/vmwareengine/judgement_queue.yaml` with `reason: untriaged-bulk-generation` and identity/parent reference notes for Step 1b triage.
+- **Tests & Exceptions**: Recorded missing field exceptions in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`. All unit tests and `apichecks` pass cleanly.
+
 
 
 
