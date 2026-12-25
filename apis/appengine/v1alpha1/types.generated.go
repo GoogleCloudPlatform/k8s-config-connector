@@ -135,6 +135,8 @@ type Application_FeatureSettings struct {
 	UseContainerOptimizedOS *bool `json:"useContainerOptimizedOS,omitempty"`
 }
 
+/* found existing non-generated go type "Application_IdentityAwareProxy", skipping
+
 // +kcc:proto=google.appengine.v1.Application.IdentityAwareProxy
 type Application_IdentityAwareProxy struct {
 	// Whether the serving infrastructure will authenticate and
@@ -165,6 +167,7 @@ type Application_IdentityAwareProxy struct {
 	// +kcc:proto:field=google.appengine.v1.Application.IdentityAwareProxy.oauth2_client_secret_sha256
 	OAUTH2ClientSecretSha256 *string `json:"oauth2ClientSecretSha256,omitempty"`
 }
+*/
 
 /* found existing non-generated go type with proto tag "google.appengine.v1.AuthorizedCertificate", skipping
 

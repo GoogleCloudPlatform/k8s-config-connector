@@ -26,3 +26,23 @@
 - **Solution**: Scaffolded types, identity, reference, and mapper via `controllerbuilder generate-types --prepopulate-resource`, `generate-identity`, and `generate-mapper --prepopulate-resource` in `apis/appengine/generate.sh`. Registered `AppEngineApplication` in `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`. Added missing fields to `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
 - **Impact**: Judgement queue entries left `open` with `reason: untriaged-bulk-generation` for Step 1b (`judgement/SKILL.md`) to triage parentage, fields, and identity.
 
+### [2026-12-25] AppEngineApplication Judgement Triage and Finalization
+- **Context**: Triaged `apis/appengine/judgement_queue.yaml` entries and finalized direct KRM types, identity, and observedState for `AppEngineApplication` (`appengine.cnrm.cloud.google.com/v1alpha1`).
+- **Problem**:
+  1. The API URL format is `apps/{app}` where `{app}` is the project ID.
+  2. The proto lacked `(google.api.field_behavior) = OUTPUT_ONLY` proto annotations on several fields (`code_bucket`, `default_hostname`, `default_bucket`, and `iap.oauth2_client_secret_sha256`), causing output-only fields to land in `Spec` instead of `ObservedState`.
+  3. `spec.location` was generated due to unknown parent shape, but AppEngineApplication is not regional (its location is specified via `spec.locationID`).
+  4. `spec.serviceAccount` was generated as a raw string instead of a typed `ServiceAccountRef` (`*refsv1beta1.IAMServiceAccountRef`).
+  5. `Application_IdentityAwareProxy` was generated in `types.generated.go` containing `oauth2ClientSecretSha256`, which is `@OutputOnly`.
+- **Solution**:
+  1. Made `spec.projectRef` required (`// +required`) and dropped `spec.location`.
+  2. Converted `spec.serviceAccount` to `spec.serviceAccountRef *refsv1beta1.IAMServiceAccountRef`.
+  3. Moved output-only fields (`codeBucket`, `defaultHostname`, `defaultBucket`) to `AppEngineApplicationObservedState`.
+  4. Moved `Application_IdentityAwareProxy` to `appengineapplication_types.go`, removing the output-only `oauth2ClientSecretSha256` from Spec and adding `Application_IdentityAwareProxyObservedState` to `AppEngineApplicationObservedState`.
+  5. Implemented `getIdentityFromAppEngineApplicationSpec` in `appengineapplication_identity.go` resolving `app` from `spec.resourceID`, `spec.projectRef`, or `metadata.name`. Added unit tests in `appengineapplication_identity_test.go`.
+  6. Updated `resource-docs` URL to `https://cloud.google.com/appengine/docs/admin-api/reference/rest/v1/apps`.
+  7. Resolved all 11 `judgement_queue.yaml` entries for `AppEngineApplication`.
+  8. Regenerated CRDs, deepcopy, identity, and mappers via `apis/appengine/generate.sh`.
+- **Impact**: Types, identity, CRD, and mappers are finalized and ready for controller implementation in Step 2.
+
+

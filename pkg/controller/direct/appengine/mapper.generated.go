@@ -26,6 +26,7 @@ package appengine
 import (
 	pb "cloud.google.com/go/appengine/apiv1/appenginepb"
 	krmappenginev1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/appengine/v1alpha1"
+	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 )
 
@@ -36,6 +37,10 @@ func AppEngineApplicationObservedState_v1alpha1_FromProto(mapCtx *direct.MapCont
 	out := &krmappenginev1alpha1.AppEngineApplicationObservedState{}
 	// MISSING: Name
 	out.ID = direct.LazyPtr(in.GetId())
+	out.CodeBucket = direct.LazyPtr(in.GetCodeBucket())
+	out.DefaultHostname = direct.LazyPtr(in.GetDefaultHostname())
+	out.DefaultBucket = direct.LazyPtr(in.GetDefaultBucket())
+	out.IAP = Application_IdentityAwareProxyObservedState_v1alpha1_FromProto(mapCtx, in.GetIap())
 	return out
 }
 func AppEngineApplicationObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmappenginev1alpha1.AppEngineApplicationObservedState) *pb.Application {
@@ -45,6 +50,10 @@ func AppEngineApplicationObservedState_v1alpha1_ToProto(mapCtx *direct.MapContex
 	out := &pb.Application{}
 	// MISSING: Name
 	out.Id = direct.ValueOf(in.ID)
+	out.CodeBucket = direct.ValueOf(in.CodeBucket)
+	out.DefaultHostname = direct.ValueOf(in.DefaultHostname)
+	out.DefaultBucket = direct.ValueOf(in.DefaultBucket)
+	out.Iap = Application_IdentityAwareProxyObservedState_v1alpha1_ToProto(mapCtx, in.IAP)
 	return out
 }
 func AppEngineApplicationSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Application) *krmappenginev1alpha1.AppEngineApplicationSpec {
@@ -56,12 +65,11 @@ func AppEngineApplicationSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *
 	out.DispatchRules = direct.Slice_FromProto(mapCtx, in.DispatchRules, URLDispatchRule_v1alpha1_FromProto)
 	out.AuthDomain = direct.LazyPtr(in.GetAuthDomain())
 	out.LocationID = direct.LazyPtr(in.GetLocationId())
-	out.CodeBucket = direct.LazyPtr(in.GetCodeBucket())
 	out.DefaultCookieExpiration = direct.StringDuration_FromProto(mapCtx, in.GetDefaultCookieExpiration())
 	out.ServingStatus = direct.Enum_FromProto(mapCtx, in.GetServingStatus())
-	out.DefaultHostname = direct.LazyPtr(in.GetDefaultHostname())
-	out.DefaultBucket = direct.LazyPtr(in.GetDefaultBucket())
-	out.ServiceAccount = direct.LazyPtr(in.GetServiceAccount())
+	if in.GetServiceAccount() != "" {
+		out.ServiceAccountRef = &refsv1beta1.IAMServiceAccountRef{External: in.GetServiceAccount()}
+	}
 	out.IAP = Application_IdentityAwareProxy_v1alpha1_FromProto(mapCtx, in.GetIap())
 	out.GcrDomain = direct.LazyPtr(in.GetGcrDomain())
 	out.DatabaseType = direct.Enum_FromProto(mapCtx, in.GetDatabaseType())
@@ -77,12 +85,11 @@ func AppEngineApplicationSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *kr
 	out.DispatchRules = direct.Slice_ToProto(mapCtx, in.DispatchRules, URLDispatchRule_v1alpha1_ToProto)
 	out.AuthDomain = direct.ValueOf(in.AuthDomain)
 	out.LocationId = direct.ValueOf(in.LocationID)
-	out.CodeBucket = direct.ValueOf(in.CodeBucket)
 	out.DefaultCookieExpiration = direct.StringDuration_ToProto(mapCtx, in.DefaultCookieExpiration)
 	out.ServingStatus = direct.Enum_ToProto[pb.Application_ServingStatus](mapCtx, in.ServingStatus)
-	out.DefaultHostname = direct.ValueOf(in.DefaultHostname)
-	out.DefaultBucket = direct.ValueOf(in.DefaultBucket)
-	out.ServiceAccount = direct.ValueOf(in.ServiceAccount)
+	if in.ServiceAccountRef != nil {
+		out.ServiceAccount = in.ServiceAccountRef.External
+	}
 	out.Iap = Application_IdentityAwareProxy_v1alpha1_ToProto(mapCtx, in.IAP)
 	out.GcrDomain = direct.ValueOf(in.GcrDomain)
 	out.DatabaseType = direct.Enum_ToProto[pb.Application_DatabaseType](mapCtx, in.DatabaseType)
@@ -655,7 +662,7 @@ func Application_IdentityAwareProxy_v1alpha1_FromProto(mapCtx *direct.MapContext
 	out.Enabled = direct.LazyPtr(in.GetEnabled())
 	out.OAUTH2ClientID = direct.LazyPtr(in.GetOauth2ClientId())
 	out.OAUTH2ClientSecret = direct.LazyPtr(in.GetOauth2ClientSecret())
-	out.OAUTH2ClientSecretSha256 = direct.LazyPtr(in.GetOauth2ClientSecretSha256())
+	// MISSING: OAUTH2ClientSecretSha256
 	return out
 }
 func Application_IdentityAwareProxy_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmappenginev1alpha1.Application_IdentityAwareProxy) *pb.Application_IdentityAwareProxy {
@@ -666,6 +673,28 @@ func Application_IdentityAwareProxy_v1alpha1_ToProto(mapCtx *direct.MapContext, 
 	out.Enabled = direct.ValueOf(in.Enabled)
 	out.Oauth2ClientId = direct.ValueOf(in.OAUTH2ClientID)
 	out.Oauth2ClientSecret = direct.ValueOf(in.OAUTH2ClientSecret)
+	// MISSING: OAUTH2ClientSecretSha256
+	return out
+}
+func Application_IdentityAwareProxyObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Application_IdentityAwareProxy) *krmappenginev1alpha1.Application_IdentityAwareProxyObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krmappenginev1alpha1.Application_IdentityAwareProxyObservedState{}
+	// MISSING: Enabled
+	// MISSING: OAUTH2ClientID
+	// MISSING: OAUTH2ClientSecret
+	out.OAUTH2ClientSecretSha256 = direct.LazyPtr(in.GetOauth2ClientSecretSha256())
+	return out
+}
+func Application_IdentityAwareProxyObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmappenginev1alpha1.Application_IdentityAwareProxyObservedState) *pb.Application_IdentityAwareProxy {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Application_IdentityAwareProxy{}
+	// MISSING: Enabled
+	// MISSING: OAUTH2ClientID
+	// MISSING: OAUTH2ClientSecret
 	out.Oauth2ClientSecretSha256 = direct.ValueOf(in.OAUTH2ClientSecretSha256)
 	return out
 }

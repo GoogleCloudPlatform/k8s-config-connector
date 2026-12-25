@@ -15,8 +15,7 @@
 // API sources for AppEngineApplication, recorded by generate-types:
 // +kcc:source:proto=https://github.com/googleapis/googleapis/blob/1765b559c42386788ff0c6412491277b4791107a/google/appengine/v1/application.proto
 // +kcc:source:service-docs=https://cloud.google.com/appengine/docs/admin-api/
-// +kcc:guess=source-link reason=verify-resource-docs-link
-// +kcc:source:resource-docs=https://docs.cloud.google.com/appengine/docs/admin-api/reference/rest
+// +kcc:source:resource-docs=https://cloud.google.com/appengine/docs/admin-api/reference/rest/v1/apps
 
 package v1alpha1
 
@@ -33,13 +32,12 @@ var AppEngineApplicationGVK = GroupVersion.WithKind("AppEngineApplication")
 // +kcc:required-from-proto
 type AppEngineApplicationSpec struct {
 	// The project that this resource belongs to.
+	// +required
 	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
-
-	// The location of this resource.
-	Location *string `json:"location"`
 
 	// The AppEngineApplication name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
+
 	// HTTP path dispatch rules for requests to the application that do not
 	//  explicitly target a service or version. Rules are order-dependent.
 	//  Up to 20 dispatch rules can be supported.
@@ -64,14 +62,6 @@ type AppEngineApplicationSpec struct {
 	// +kcc:proto:field=google.appengine.v1.Application.location_id
 	LocationID *string `json:"locationID,omitempty"`
 
-	// Google Cloud Storage bucket that can be used for storing files
-	//  associated with this application. This bucket is associated with the
-	//  application and can be used by the gcloud deployment commands.
-	//
-	//  @OutputOnly
-	// +kcc:proto:field=google.appengine.v1.Application.code_bucket
-	CodeBucket *string `json:"codeBucket,omitempty"`
-
 	// Cookie expiration policy for this application.
 	// +kcc:proto:field=google.appengine.v1.Application.default_cookie_expiration
 	DefaultCookieExpiration *string `json:"defaultCookieExpiration,omitempty"`
@@ -80,24 +70,11 @@ type AppEngineApplicationSpec struct {
 	// +kcc:proto:field=google.appengine.v1.Application.serving_status
 	ServingStatus *string `json:"servingStatus,omitempty"`
 
-	// Hostname used to reach this application, as resolved by App Engine.
-	//
-	//  @OutputOnly
-	// +kcc:proto:field=google.appengine.v1.Application.default_hostname
-	DefaultHostname *string `json:"defaultHostname,omitempty"`
-
-	// Google Cloud Storage bucket that can be used by this application to store
-	//  content.
-	//
-	//  @OutputOnly
-	// +kcc:proto:field=google.appengine.v1.Application.default_bucket
-	DefaultBucket *string `json:"defaultBucket,omitempty"`
-
 	// The service account associated with the application.
 	//  This is the app-level default identity. If no identity provided during
 	//  create version, Admin API will fallback to this one.
 	// +kcc:proto:field=google.appengine.v1.Application.service_account
-	ServiceAccount *string `json:"serviceAccount,omitempty"`
+	ServiceAccountRef *refsv1beta1.IAMServiceAccountRef `json:"serviceAccountRef,omitempty"`
 
 	// +kcc:proto:field=google.appengine.v1.Application.iap
 	IAP *Application_IdentityAwareProxy `json:"iap,omitempty"`
@@ -115,6 +92,31 @@ type AppEngineApplicationSpec struct {
 	// The feature specific settings to be used in the application.
 	// +kcc:proto:field=google.appengine.v1.Application.feature_settings
 	FeatureSettings *Application_FeatureSettings `json:"featureSettings,omitempty"`
+}
+
+// +kcc:proto=google.appengine.v1.Application.IdentityAwareProxy
+type Application_IdentityAwareProxy struct {
+	// Whether the serving infrastructure will authenticate and
+	//  authorize all incoming requests.
+	//
+	//  If true, the `oauth2_client_id` and `oauth2_client_secret`
+	//  fields must be non-empty.
+	// +kcc:proto:field=google.appengine.v1.Application.IdentityAwareProxy.enabled
+	Enabled *bool `json:"enabled,omitempty"`
+
+	// OAuth2 client ID to use for the authentication flow.
+	// +kcc:proto:field=google.appengine.v1.Application.IdentityAwareProxy.oauth2_client_id
+	OAUTH2ClientID *string `json:"oauth2ClientID,omitempty"`
+
+	// OAuth2 client secret to use for the authentication flow.
+	//
+	//  For security reasons, this value cannot be retrieved via the API.
+	//  Instead, the SHA-256 hash of the value is returned in the
+	//  `oauth2_client_secret_sha256` field.
+	//
+	//  @InputOnly
+	// +kcc:proto:field=google.appengine.v1.Application.IdentityAwareProxy.oauth2_client_secret
+	OAUTH2ClientSecret *string `json:"oauth2ClientSecret,omitempty"`
 }
 
 // AppEngineApplicationStatus defines the config connector machine state of AppEngineApplication
@@ -140,9 +142,41 @@ type AppEngineApplicationObservedState struct {
 	//  to the project ID of the Google Cloud Platform project where you want to
 	//  deploy your application.
 	//  Example: `myapp`.
-	// +kcc:guess=placement reason=no-field-behavior-on-message
 	// +kcc:proto:field=google.appengine.v1.Application.id
 	ID *string `json:"id,omitempty"`
+
+	// Google Cloud Storage bucket that can be used for storing files
+	//  associated with this application. This bucket is associated with the
+	//  application and can be used by the gcloud deployment commands.
+	//
+	//  @OutputOnly
+	// +kcc:proto:field=google.appengine.v1.Application.code_bucket
+	CodeBucket *string `json:"codeBucket,omitempty"`
+
+	// Hostname used to reach this application, as resolved by App Engine.
+	//
+	//  @OutputOnly
+	// +kcc:proto:field=google.appengine.v1.Application.default_hostname
+	DefaultHostname *string `json:"defaultHostname,omitempty"`
+
+	// Google Cloud Storage bucket that can be used by this application to store
+	//  content.
+	//
+	//  @OutputOnly
+	// +kcc:proto:field=google.appengine.v1.Application.default_bucket
+	DefaultBucket *string `json:"defaultBucket,omitempty"`
+
+	// +kcc:proto:field=google.appengine.v1.Application.iap
+	IAP *Application_IdentityAwareProxyObservedState `json:"iap,omitempty"`
+}
+
+// +kcc:proto=google.appengine.v1.Application.IdentityAwareProxy
+type Application_IdentityAwareProxyObservedState struct {
+	// Hex-encoded SHA-256 hash of the client secret.
+	//
+	//  @OutputOnly
+	// +kcc:proto:field=google.appengine.v1.Application.IdentityAwareProxy.oauth2_client_secret_sha256
+	OAUTH2ClientSecretSha256 *string `json:"oauth2ClientSecretSha256,omitempty"`
 }
 
 // +genclient
