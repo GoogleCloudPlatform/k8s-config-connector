@@ -21,6 +21,225 @@
 # file does not have.
 
 entries:
+  - kind: ComputeCommitment
+    group: compute.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: open
+  - kind: ComputeCommitment
+    group: compute.cnrm.cloud.google.com
+    reason: identity-multi-pattern
+    detail: proto message google.cloud.compute.v1.Commitment declares 2 resource name patterns (projects/{project}/regions/{region}/commitments/{commitment}, projects/{project}/regions/{region}/commitments/{commitment}) that tied on ComputeCommitmentSpec; generated identity defaulted to "projects/{project}/regions/{region}/commitments/{commitment}" (pass --pattern ComputeCommitment=<pattern> to override)
+    status: open
+  - kind: ComputeCommitment
+    group: compute.cnrm.cloud.google.com
+    reason: verify-resource-docs-link
+    detail: the proto declares no google.api.resource pattern, so the page for this resource could not be derived; this is a guess at the API's REST reference, find the resource in it
+    status: open
+  - kind: ComputeCommitment
+    group: compute.cnrm.cloud.google.com
+    field: .spec.licenseResource.license
+    reason: possible-reference-by-sibling
+    detail: the name matches ComputeLicense, a resource this service declares; confirm whether it should be a reference
+    status: open
+  - kind: ComputeCommitment
+    group: compute.cnrm.cloud.google.com
+    field: .spec.location
+    reason: location-parent-unknown
+    detail: the proto declares no google.api.resource, so the parent shape is unknown; drop location if the resource is not regional
+    status: open
+  - kind: ComputeCommitment
+    group: compute.cnrm.cloud.google.com
+    field: .spec.region
+    reason: location-or-parent-ref
+    detail: proto defines a region field in Spec; confirm whether it should be a reference, replaced by a parent reference, or kept as a plain string
+    status: open
+  - kind: ComputeCommitment
+    group: compute.cnrm.cloud.google.com
+    field: .spec.reservations[].commitment
+    reason: possible-reference-by-sibling
+    detail: the name matches ComputeCommitment, a resource this service declares; confirm whether it should be a reference
+    status: open
+  - kind: ComputeCommitment
+    group: compute.cnrm.cloud.google.com
+    field: .spec.reservations[].resourceStatus.specificSkuAllocation.sourceInstanceTemplateID
+    reason: possible-reference-by-name
+    detail: the field name ends in ID/IDs; confirm whether it references another resource
+    status: open
+  - kind: ComputeCommitment
+    group: compute.cnrm.cloud.google.com
+    field: .spec.reservations[].shareSettings.projectMap
+    reason: message-map-derived
+    detail: derived as map[string]ShareSettingsProjectConfig from proto google.cloud.compute.v1.ShareSettingsProjectConfig; verify Go type and mapping
+    status: open
+  - kind: ComputeCommitment
+    group: compute.cnrm.cloud.google.com
+    field: .spec.reservations[].shareSettings.projectMap.KEY.projectID
+    reason: possible-reference-by-name
+    detail: ProjectRef
+    status: open
+  - kind: ComputeCommitment
+    group: compute.cnrm.cloud.google.com
+    field: .spec.reservations[].specificReservation.sourceInstanceTemplate
+    reason: possible-reference-by-description
+    detail: the description has the resource-name template "projects/project/global/instanceTemplates/instanceTemplate"
+    status: open
+  - kind: ComputeCommitment
+    group: compute.cnrm.cloud.google.com
+    field: .spec.reservations[].zone
+    reason: location-or-parent-ref
+    detail: proto defines a zone field in Spec; confirm whether it should be a reference, replaced by a parent reference, or kept as a plain string
+    status: open
+  - kind: ComputeCommitment
+    group: compute.cnrm.cloud.google.com
+    field: .spec.status
+    reason: possible-status-field-in-spec
+    detail: status was generated in the Spec because the proto does not mark it OUTPUT_ONLY; confirm whether it is user-configurable desired state, a duplicate of spec.resourceID, or belongs in status.observedState
+    status: open
+  - kind: ComputeCommitment
+    group: compute.cnrm.cloud.google.com
+    field: .status.observedState.creationTimestamp
+    reason: server-set-field-placed
+    detail: 'moved to ObservedState because its name is on the server-set allowlist, not because the proto says so: no field on this message carries field_behavior. Confirm GCP sets this field instead of a user'
+    status: open
+  - kind: ComputeCommitment
+    group: compute.cnrm.cloud.google.com
+    field: .status.observedState.endTimestamp
+    reason: well-known-output-only-pattern-in-comment
+    detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.endTimestamp. Move the field to .status.observedState.endTimestamp if it is confirmed output only. Proto comment: [Output Only] Commitment end time in RFC3339 text format.'
+    status: open
+  - kind: ComputeCommitment
+    group: compute.cnrm.cloud.google.com
+    field: .status.observedState.id
+    reason: server-set-field-placed
+    detail: 'moved to ObservedState because its name is on the server-set allowlist, not because the proto says so: no field on this message carries field_behavior. Confirm GCP sets this field instead of a user'
+    status: open
+  - kind: ComputeCommitment
+    group: compute.cnrm.cloud.google.com
+    field: .status.observedState.kind
+    reason: server-set-field-placed
+    detail: 'moved to ObservedState because its name is on the server-set allowlist, not because the proto says so: no field on this message carries field_behavior. Confirm GCP sets this field instead of a user'
+    status: open
+  - kind: ComputeCommitment
+    group: compute.cnrm.cloud.google.com
+    field: .status.observedState.region
+    reason: well-known-output-only-pattern-in-comment
+    detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.region. Move the field to .status.observedState.region if it is confirmed output only. Proto comment: [Output Only] URL of the region where the commitment and committed resources are located.'
+    status: open
+  - kind: ComputeCommitment
+    group: compute.cnrm.cloud.google.com
+    field: .status.observedState.reservations[].aggregateReservation.inUseResources
+    reason: well-known-output-only-pattern-in-comment
+    detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.reservations[].aggregateReservation.inUseResources. Move the field to .status.observedState.reservations[].aggregateReservation.inUseResources if it is confirmed output only. Proto comment: [Output only] List of resources currently in use.'
+    status: open
+  - kind: ComputeCommitment
+    group: compute.cnrm.cloud.google.com
+    field: .status.observedState.reservations[].commitment
+    reason: well-known-output-only-pattern-in-comment
+    detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.reservations[].commitment. Move the field to .status.observedState.reservations[].commitment if it is confirmed output only. Proto comment: [Output Only] Full or partial URL to a parent commitment. This field displays for reservations that are tied to a commitment.'
+    status: open
+  - kind: ComputeCommitment
+    group: compute.cnrm.cloud.google.com
+    field: .status.observedState.reservations[].creationTimestamp
+    reason: well-known-output-only-pattern-in-comment
+    detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.reservations[].creationTimestamp. Move the field to .status.observedState.reservations[].creationTimestamp if it is confirmed output only. Proto comment: [Output Only] Creation timestamp in RFC3339 text format.'
+    status: open
+  - kind: ComputeCommitment
+    group: compute.cnrm.cloud.google.com
+    field: .status.observedState.reservations[].id
+    reason: well-known-output-only-pattern-in-comment
+    detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.reservations[].id. Move the field to .status.observedState.reservations[].id if it is confirmed output only. Proto comment: [Output Only] The unique identifier for the resource. This identifier is defined by the server.'
+    status: open
+  - kind: ComputeCommitment
+    group: compute.cnrm.cloud.google.com
+    field: .status.observedState.reservations[].kind
+    reason: well-known-output-only-pattern-in-comment
+    detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.reservations[].kind. Move the field to .status.observedState.reservations[].kind if it is confirmed output only. Proto comment: [Output Only] Type of the resource. Always compute#reservations for reservations.'
+    status: open
+  - kind: ComputeCommitment
+    group: compute.cnrm.cloud.google.com
+    field: .status.observedState.reservations[].linkedCommitments
+    reason: well-known-output-only-pattern-in-comment
+    detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.reservations[].linkedCommitments. Move the field to .status.observedState.reservations[].linkedCommitments if it is confirmed output only. Proto comment: [Output Only] Full or partial URL to parent commitments. This field displays for reservations that are tied to multiple commitments.'
+    status: open
+  - kind: ComputeCommitment
+    group: compute.cnrm.cloud.google.com
+    field: .status.observedState.reservations[].resourceStatus
+    reason: well-known-output-only-pattern-in-comment
+    detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.reservations[].resourceStatus. Move the field to .status.observedState.reservations[].resourceStatus if it is confirmed output only. Proto comment: [Output Only] Status information for Reservation resource.'
+    status: open
+  - kind: ComputeCommitment
+    group: compute.cnrm.cloud.google.com
+    field: .status.observedState.reservations[].resourceStatus.healthInfo
+    reason: well-known-output-only-pattern-in-comment
+    detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.reservations[].resourceStatus.healthInfo. Move the field to .status.observedState.reservations[].resourceStatus.healthInfo if it is confirmed output only. Proto comment: [Output only] Health information for the reservation.'
+    status: open
+  - kind: ComputeCommitment
+    group: compute.cnrm.cloud.google.com
+    field: .status.observedState.reservations[].satisfiesPzs
+    reason: well-known-output-only-pattern-in-comment
+    detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.reservations[].satisfiesPzs. Move the field to .status.observedState.reservations[].satisfiesPzs if it is confirmed output only. Proto comment: [Output Only] Reserved for future use.'
+    status: open
+  - kind: ComputeCommitment
+    group: compute.cnrm.cloud.google.com
+    field: .status.observedState.reservations[].selfLink
+    reason: well-known-output-only-pattern-in-comment
+    detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.reservations[].selfLink. Move the field to .status.observedState.reservations[].selfLink if it is confirmed output only. Proto comment: [Output Only] Server-defined fully-qualified URL for this resource.'
+    status: open
+  - kind: ComputeCommitment
+    group: compute.cnrm.cloud.google.com
+    field: .status.observedState.reservations[].specificReservation.assuredCount
+    reason: well-known-output-only-pattern-in-comment
+    detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.reservations[].specificReservation.assuredCount. Move the field to .status.observedState.reservations[].specificReservation.assuredCount if it is confirmed output only. Proto comment: [Output Only] Indicates how many instances are actually usable currently.'
+    status: open
+  - kind: ComputeCommitment
+    group: compute.cnrm.cloud.google.com
+    field: .status.observedState.reservations[].specificReservation.inUseCount
+    reason: well-known-output-only-pattern-in-comment
+    detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.reservations[].specificReservation.inUseCount. Move the field to .status.observedState.reservations[].specificReservation.inUseCount if it is confirmed output only. Proto comment: [Output Only] Indicates how many instances are in use.'
+    status: open
+  - kind: ComputeCommitment
+    group: compute.cnrm.cloud.google.com
+    field: .status.observedState.reservations[].status
+    reason: well-known-output-only-pattern-in-comment
+    detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.reservations[].status. Move the field to .status.observedState.reservations[].status if it is confirmed output only. Proto comment: [Output Only] The status of the reservation. - CREATING: Reservation resources are being allocated. - READY: Reservation resources have been allocated, and the reservation is ready for use. - DELETING: Reservation deletion is in progress. - UPDATING: Reservation update is in progress. Check the Status enum for the list of possible values.'
+    status: open
+  - kind: ComputeCommitment
+    group: compute.cnrm.cloud.google.com
+    field: .status.observedState.resourceStatus
+    reason: well-known-output-only-pattern-in-comment
+    detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.resourceStatus. Move the field to .status.observedState.resourceStatus if it is confirmed output only. Proto comment: [Output Only] Status information for Commitment resource.'
+    status: open
+  - kind: ComputeCommitment
+    group: compute.cnrm.cloud.google.com
+    field: .status.observedState.resourceStatus.customTermEligibilityEndTimestamp
+    reason: well-known-output-only-pattern-in-comment
+    detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.resourceStatus.customTermEligibilityEndTimestamp. Move the field to .status.observedState.resourceStatus.customTermEligibilityEndTimestamp if it is confirmed output only. Proto comment: [Output Only] Indicates the end time of customer''s eligibility to send custom term requests in RFC3339 text format. Term extension requests that (not the end time in the request) after this time will be rejected.'
+    status: open
+  - kind: ComputeCommitment
+    group: compute.cnrm.cloud.google.com
+    field: .status.observedState.selfLink
+    reason: server-set-field-placed
+    detail: 'moved to ObservedState because its name is on the server-set allowlist, not because the proto says so: no field on this message carries field_behavior. Confirm GCP sets this field instead of a user'
+    status: open
+  - kind: ComputeCommitment
+    group: compute.cnrm.cloud.google.com
+    field: .status.observedState.startTimestamp
+    reason: well-known-output-only-pattern-in-comment
+    detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.startTimestamp. Move the field to .status.observedState.startTimestamp if it is confirmed output only. Proto comment: [Output Only] Commitment start time in RFC3339 text format.'
+    status: open
+  - kind: ComputeCommitment
+    group: compute.cnrm.cloud.google.com
+    field: .status.observedState.status
+    reason: well-known-output-only-pattern-in-comment
+    detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.status. Move the field to .status.observedState.status if it is confirmed output only. Proto comment: [Output Only] Status of the commitment with regards to eventual expiration (each commitment has an end date defined). Status can be one of the following values: NOT_YET_ACTIVE, ACTIVE, or EXPIRED. Check the Status enum for the list of possible values.'
+    status: open
+  - kind: ComputeCommitment
+    group: compute.cnrm.cloud.google.com
+    field: .status.observedState.statusMessage
+    reason: well-known-output-only-pattern-in-comment
+    detail: 'proto comment says output only but there is no field_behavior annotation, so it was generated into the Spec at .spec.statusMessage. Move the field to .status.observedState.statusMessage if it is confirmed output only. Proto comment: [Output Only] An optional, human-readable explanation of the status.'
+    status: open
   - kind: ComputeCompositeHealthCheck
     group: compute.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
