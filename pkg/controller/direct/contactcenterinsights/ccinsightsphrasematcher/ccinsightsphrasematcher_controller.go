@@ -144,10 +144,6 @@ func (a *adapter) Find(ctx context.Context) (bool, error) {
 		return false, fmt.Errorf("getting CCInsightsPhraseMatcher %q: %w", a.id, err)
 	}
 
-	if err := a.id.FromExternal(actual.Name); err != nil {
-		return false, fmt.Errorf("parsing phrase matcher name %q: %w", actual.Name, err)
-	}
-
 	a.actual = actual
 	return true, nil
 }
@@ -178,6 +174,10 @@ func (a *adapter) Create(ctx context.Context, createOp *directbase.CreateOperati
 func (a *adapter) Update(ctx context.Context, updateOp *directbase.UpdateOperation) error {
 	log := klog.FromContext(ctx)
 	log.V(2).Info("updating CCInsightsPhraseMatcher", "name", a.id)
+
+	if err := a.id.FromExternal(a.actual.Name); err != nil {
+		return fmt.Errorf("parsing phrase matcher name %q: %w", a.actual.Name, err)
+	}
 
 	diffs, updateMask, err := a.compare(ctx, a.actual, a.desired)
 	if err != nil {
