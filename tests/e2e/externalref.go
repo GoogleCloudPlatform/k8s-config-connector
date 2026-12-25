@@ -76,7 +76,6 @@ var knownMissingExternalRefKinds = map[string]bool{
 	"RedisClusterEndpoint":                       true,
 
 	// Issue #18834: Update() never sets status.ExternalRef (legacy scaffolding bug)
-	"BigLakeTable":                      true,
 	"BigQueryConnectionConnection":      true,
 	"BigQueryDataTransferConfig":        true,
 	"BigtableAppProfile":                true,
