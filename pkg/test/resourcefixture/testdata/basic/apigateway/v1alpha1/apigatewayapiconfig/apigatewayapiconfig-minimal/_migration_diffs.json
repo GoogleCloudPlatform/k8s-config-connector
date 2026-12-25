@@ -1,0 +1,89 @@
+[
+  {
+    "controller": "direct",
+    "isNewObject": true,
+    "resource": "APIGatewayAPI/apigatewayapi-${uniqueId}"
+  },
+  {
+    "controller": "tf",
+    "isNewObject": true,
+    "resource": "APIGatewayAPIConfig/apigatewayapiconfig-minimal-${uniqueId}",
+    "fields": [
+      {
+        "id": "api",
+        "old": "",
+        "new": "apigatewayapi-${uniqueId}"
+      },
+      {
+        "id": "api_config_id",
+        "old": "",
+        "new": "apigatewayapiconfig-minimal-${uniqueId}"
+      },
+      {
+        "id": "api_config_id_prefix",
+        "old": "",
+        "new": ""
+      },
+      {
+        "id": "display_name",
+        "old": "",
+        "new": "Initial Config"
+      },
+      {
+        "id": "labels.%",
+        "old": "0",
+        "new": "3"
+      },
+      {
+        "id": "labels.cnrm-test",
+        "old": "",
+        "new": "true"
+      },
+      {
+        "id": "labels.environment",
+        "old": "",
+        "new": "dev"
+      },
+      {
+        "id": "labels.managed-by-cnrm",
+        "old": "",
+        "new": "true"
+      },
+      {
+        "id": "name",
+        "old": "",
+        "new": ""
+      },
+      {
+        "id": "openapi_documents.#",
+        "old": "0",
+        "new": "1"
+      },
+      {
+        "id": "openapi_documents.0.document.#",
+        "old": "0",
+        "new": "1"
+      },
+      {
+        "id": "openapi_documents.0.document.0.contents",
+        "old": "",
+        "new": "c3dhZ2dlcjogIjIuMCIKaW5mbzoKICB0aXRsZTogU2FtcGxlIEFQSQogIGRlc2NyaXB0aW9uOiBTYW1wbGUgQVBJIG9uIEFQSSBHYXRld2F5CiAgdmVyc2lvbjogMS4wLjAKc2NoZW1lczoKICAtIGh0dHBzCnByb2R1Y2VzOgogIC0gYXBwbGljYXRpb24vanNvbgpwYXRoczoKICAvaGVsbG86CiAgICBnZXQ6CiAgICAgIHN1bW1hcnk6IEdyZWV0IGEgdXNlcgogICAgICBvcGVyYXRpb25JZDogaGVsbG8KICAgICAgeC1nb29nbGUtYmFja2VuZDoKICAgICAgICBhZGRyZXNzOiBodHRwczovL2h0dHBiaW4ub3JnCiAgICAgIHJlc3BvbnNlczoKICAgICAgICAiMjAwIjoKICAgICAgICAgIGRlc2NyaXB0aW9uOiBBIHN1Y2Nlc3NmdWwgcmVzcG9uc2UKICAgICAgICAgIHNjaGVtYToKICAgICAgICAgICAgdHlwZTogc3RyaW5n"
+      },
+      {
+        "id": "openapi_documents.0.document.0.path",
+        "old": "",
+        "new": "spec.yaml"
+      },
+      {
+        "id": "project",
+        "old": "",
+        "new": "${projectId}"
+      },
+      {
+        "id": "service_config_id",
+        "old": "",
+        "new": ""
+      }
+    ]
+  }
+]
