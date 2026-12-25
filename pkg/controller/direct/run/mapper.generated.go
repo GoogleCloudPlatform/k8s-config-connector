@@ -1436,7 +1436,7 @@ found existing non-generated mapping function "RunInstance_BinaryAuthorization_v
 			out.BinauthzMethod = oneof
 		}
 		if in.PolicyRef != nil {
-			out.Policy = in.PolicyRef.External
+			out.BinauthzMethod = &pb.BinaryAuthorization_Policy{Policy: in.PolicyRef.External}
 		}
 		out.BreakglassJustification = direct.ValueOf(in.BreakglassJustification)
 		return out

@@ -121,6 +121,7 @@ BLOCKED_KINDS=(
     "CloudRunWorkerPool"
     "CloudSupportSupportEventSubscription"
     "CloudTasksQueue"
+    "CommerceProducerPrivateOffer"
     "ComputeCommitment"
     "ComputeInstanceGroupManagerResizeRequest"
     "ComputePublicAdvertisedPrefix"
