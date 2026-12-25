@@ -28,6 +28,7 @@
 // resource: VMwareEngineManagementDNSZoneBinding:ManagementDnsZoneBinding
 // resource: VMwareEngineDNSBindPermission:DnsBindPermission
 // resource: VMwareEngineDNSForwarding:DnsForwarding
+// resource: VMwareEngineHCXActivationKey:HcxActivationKey
 
 package v1alpha1
 

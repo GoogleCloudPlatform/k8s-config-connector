@@ -531,6 +531,46 @@ func VMwareEngineExternalAddressSpec_v1beta1_ToProto(mapCtx *direct.MapContext, 
 	out.Description = direct.ValueOf(in.Description)
 	return out
 }
+func VMwareEngineHCXActivationKeyObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.HcxActivationKey) *krmvmwareenginev1alpha1.VMwareEngineHCXActivationKeyObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krmvmwareenginev1alpha1.VMwareEngineHCXActivationKeyObservedState{}
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
+	out.ActivationKey = direct.LazyPtr(in.GetActivationKey())
+	out.Uid = direct.LazyPtr(in.GetUid())
+	return out
+}
+func VMwareEngineHCXActivationKeyObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmvmwareenginev1alpha1.VMwareEngineHCXActivationKeyObservedState) *pb.HcxActivationKey {
+	if in == nil {
+		return nil
+	}
+	out := &pb.HcxActivationKey{}
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.State = direct.Enum_ToProto[pb.HcxActivationKey_State](mapCtx, in.State)
+	out.ActivationKey = direct.ValueOf(in.ActivationKey)
+	out.Uid = direct.ValueOf(in.Uid)
+	return out
+}
+func VMwareEngineHCXActivationKeySpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.HcxActivationKey) *krmvmwareenginev1alpha1.VMwareEngineHCXActivationKeySpec {
+	if in == nil {
+		return nil
+	}
+	out := &krmvmwareenginev1alpha1.VMwareEngineHCXActivationKeySpec{}
+	// MISSING: Name
+	return out
+}
+func VMwareEngineHCXActivationKeySpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmvmwareenginev1alpha1.VMwareEngineHCXActivationKeySpec) *pb.HcxActivationKey {
+	if in == nil {
+		return nil
+	}
+	out := &pb.HcxActivationKey{}
+	// MISSING: Name
+	return out
+}
 func VMwareEngineLoggingServerObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.LoggingServer) *krmvmwareenginev1alpha1.VMwareEngineLoggingServerObservedState {
 	if in == nil {
 		return nil
