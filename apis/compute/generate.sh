@@ -283,6 +283,18 @@ ${CONTROLLERBUILDER} generate-identity \
   --api-version compute.cnrm.cloud.google.com/v1alpha1 \
   --resource ComputeInterconnect:Interconnect \
   --pattern ComputeInterconnect="projects/{project}/global/interconnects/{interconnect}"
+
+${CONTROLLERBUILDER} generate-types \
+  --service google.cloud.compute.v1 \
+  --api-version compute.cnrm.cloud.google.com/v1alpha1 \
+  --include-skipped-output \
+  --prepopulate-resource \
+  --resource ComputeCommitment:Commitment
+
+${CONTROLLERBUILDER} generate-identity \
+  --service google.cloud.compute.v1 \
+  --api-version compute.cnrm.cloud.google.com/v1alpha1 \
+  --resource ComputeCommitment:Commitment
 # --- v1beta1 ---
 ${CONTROLLERBUILDER} generate-types \
   --service google.cloud.compute.v1 \

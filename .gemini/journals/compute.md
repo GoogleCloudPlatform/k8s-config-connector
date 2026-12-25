@@ -1,5 +1,17 @@
 # Compute Service Journals
 
+### [2026-12-25] Greenfield: Prepopulate direct KRM types, identity, and judgement queue for ComputeCommitment
+- **Context**: Prepopulated direct KRM types, IdentityV2, reference, and judgement queue for `ComputeCommitment` under `compute.cnrm.cloud.google.com/v1alpha1` backing proto `google.cloud.compute.v1.Commitment` (issue #19792) following Greenfield Step 1a (`prepopulate/SKILL.md`).
+- **Generator Script & Tooling**:
+  - Updated `apis/compute/generate.sh` configuring `generate-types` (with `--include-skipped-output` and `--prepopulate-resource`) and `generate-identity` for `ComputeCommitment:Commitment`.
+  - Ran `apis/compute/generate.sh` which mechanically generated `computecommitment_types.go`, `computecommitment_identity.generated.go`, `computecommitment_identity_generated_test.go`, `computecommitment_reference.generated.go`, `types.generated.go`, `zz_generated.deepcopy.go`, `mapper.generated.go`, and the CRD under `config/crds/resources/`.
+- **Judgement Queue & Blocklist**:
+  - Appended entries for `ComputeCommitment` in `apis/compute/judgement_queue.yaml` with `reason: untriaged-bulk-generation` and `status: open`.
+  - Added `ComputeCommitment` in alphabetical order to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+- **Validation**:
+  - Recorded golden missing field exceptions in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+  - Ran unit tests across `apis/compute/...`, `pkg/controller/direct/compute/...`, and `tests/apichecks/...` with all tests passing.
+
 ### [2026-12-21] Greenfield: Implement MockGCP and Alignment for ComputeGlobalFrontendSetting
 - **Context**: Implemented Phase 3 MockGCP service and test alignment for `ComputeGlobalFrontendSetting` (`compute.cnrm.cloud.google.com/v1alpha1`, issue #19423) backing `google.cloud.compute.v1.GlobalFrontendSettings` following `kcc-direct-mockgcp-implementer` and `reviewgen-greenfield-mockgcp`.
 - **Mock Service Implementation**:

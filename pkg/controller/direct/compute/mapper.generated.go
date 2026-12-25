@@ -129,6 +129,82 @@ func AllocationAggregateReservationReservedResourceInfoAccelerator_v1alpha1_ToPr
 	out.AcceleratorType = in.AcceleratorType
 	return out
 }
+func AllocationReservationSharingPolicy_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.AllocationReservationSharingPolicy) *krmcomputev1alpha1.AllocationReservationSharingPolicy {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.AllocationReservationSharingPolicy{}
+	out.ServiceShareType = in.ServiceShareType
+	return out
+}
+func AllocationReservationSharingPolicy_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.AllocationReservationSharingPolicy) *pb.AllocationReservationSharingPolicy {
+	if in == nil {
+		return nil
+	}
+	out := &pb.AllocationReservationSharingPolicy{}
+	out.ServiceShareType = in.ServiceShareType
+	return out
+}
+func AllocationResourceStatus_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.AllocationResourceStatus) *krmcomputev1alpha1.AllocationResourceStatus {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.AllocationResourceStatus{}
+	out.HealthInfo = AllocationResourceStatusHealthInfo_v1alpha1_FromProto(mapCtx, in.GetHealthInfo())
+	out.ReservationBlockCount = in.ReservationBlockCount
+	out.ReservationMaintenance = GroupMaintenanceInfo_v1alpha1_FromProto(mapCtx, in.GetReservationMaintenance())
+	out.SpecificSkuAllocation = AllocationResourceStatusSpecificSkuAllocation_v1alpha1_FromProto(mapCtx, in.GetSpecificSkuAllocation())
+	return out
+}
+func AllocationResourceStatus_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.AllocationResourceStatus) *pb.AllocationResourceStatus {
+	if in == nil {
+		return nil
+	}
+	out := &pb.AllocationResourceStatus{}
+	out.HealthInfo = AllocationResourceStatusHealthInfo_v1alpha1_ToProto(mapCtx, in.HealthInfo)
+	out.ReservationBlockCount = in.ReservationBlockCount
+	out.ReservationMaintenance = GroupMaintenanceInfo_v1alpha1_ToProto(mapCtx, in.ReservationMaintenance)
+	out.SpecificSkuAllocation = AllocationResourceStatusSpecificSkuAllocation_v1alpha1_ToProto(mapCtx, in.SpecificSkuAllocation)
+	return out
+}
+func AllocationResourceStatusHealthInfo_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.AllocationResourceStatusHealthInfo) *krmcomputev1alpha1.AllocationResourceStatusHealthInfo {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.AllocationResourceStatusHealthInfo{}
+	out.DegradedBlockCount = in.DegradedBlockCount
+	out.HealthStatus = in.HealthStatus
+	out.HealthyBlockCount = in.HealthyBlockCount
+	return out
+}
+func AllocationResourceStatusHealthInfo_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.AllocationResourceStatusHealthInfo) *pb.AllocationResourceStatusHealthInfo {
+	if in == nil {
+		return nil
+	}
+	out := &pb.AllocationResourceStatusHealthInfo{}
+	out.DegradedBlockCount = in.DegradedBlockCount
+	out.HealthStatus = in.HealthStatus
+	out.HealthyBlockCount = in.HealthyBlockCount
+	return out
+}
+func AllocationResourceStatusSpecificSkuAllocation_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.AllocationResourceStatusSpecificSKUAllocation) *krmcomputev1alpha1.AllocationResourceStatusSpecificSkuAllocation {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.AllocationResourceStatusSpecificSkuAllocation{}
+	out.SourceInstanceTemplateID = in.SourceInstanceTemplateId
+	out.Utilizations = in.Utilizations
+	return out
+}
+func AllocationResourceStatusSpecificSkuAllocation_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.AllocationResourceStatusSpecificSkuAllocation) *pb.AllocationResourceStatusSpecificSKUAllocation {
+	if in == nil {
+		return nil
+	}
+	out := &pb.AllocationResourceStatusSpecificSKUAllocation{}
+	out.SourceInstanceTemplateId = in.SourceInstanceTemplateID
+	out.Utilizations = in.Utilizations
+	return out
+}
 func AllocationSpecificSkuAllocationAllocatedInstancePropertiesReservedDisk_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.AllocationSpecificSKUAllocationAllocatedInstancePropertiesReservedDisk) *krmcomputev1alpha1.AllocationSpecificSkuAllocationAllocatedInstancePropertiesReservedDisk {
 	if in == nil {
 		return nil
@@ -169,6 +245,30 @@ func AllocationSpecificSkuAllocationReservedInstanceProperties_v1alpha1_ToProto(
 	out.LocationHint = in.LocationHint
 	out.MachineType = in.MachineType
 	out.MinCpuPlatform = in.MinCPUPlatform
+	return out
+}
+func AllocationSpecificSkuReservation_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.AllocationSpecificSKUReservation) *krmcomputev1alpha1.AllocationSpecificSkuReservation {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.AllocationSpecificSkuReservation{}
+	out.AssuredCount = in.AssuredCount
+	out.Count = in.Count
+	out.InUseCount = in.InUseCount
+	out.InstanceProperties = AllocationSpecificSkuAllocationReservedInstanceProperties_v1alpha1_FromProto(mapCtx, in.GetInstanceProperties())
+	out.SourceInstanceTemplate = in.SourceInstanceTemplate
+	return out
+}
+func AllocationSpecificSkuReservation_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.AllocationSpecificSkuReservation) *pb.AllocationSpecificSKUReservation {
+	if in == nil {
+		return nil
+	}
+	out := &pb.AllocationSpecificSKUReservation{}
+	out.AssuredCount = in.AssuredCount
+	out.Count = in.Count
+	out.InUseCount = in.InUseCount
+	out.InstanceProperties = AllocationSpecificSkuAllocationReservedInstanceProperties_v1alpha1_ToProto(mapCtx, in.InstanceProperties)
+	out.SourceInstanceTemplate = in.SourceInstanceTemplate
 	return out
 }
 func AutoscalerStatusDetails_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.AutoscalerStatusDetails) *krmcomputev1alpha1.AutoscalerStatusDetails {
@@ -667,6 +767,22 @@ found existing non-generated mapping function "CircuitBreakers_v1beta1_ToProto",
 		return out
 	}
 */
+func CommitmentResourceStatus_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.CommitmentResourceStatus) *krmcomputev1alpha1.CommitmentResourceStatus {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.CommitmentResourceStatus{}
+	out.CustomTermEligibilityEndTimestamp = in.CustomTermEligibilityEndTimestamp
+	return out
+}
+func CommitmentResourceStatus_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.CommitmentResourceStatus) *pb.CommitmentResourceStatus {
+	if in == nil {
+		return nil
+	}
+	out := &pb.CommitmentResourceStatus{}
+	out.CustomTermEligibilityEndTimestamp = in.CustomTermEligibilityEndTimestamp
+	return out
+}
 func ComputeAddressObservedState_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Address) *krmcomputev1beta1.ComputeAddressObservedState {
 	if in == nil {
 		return nil
@@ -1139,6 +1255,82 @@ found existing non-generated mapping function "ComputeBackendServiceSpec_v1beta1
 		return out
 	}
 */
+func ComputeCommitmentObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Commitment) *krmcomputev1alpha1.ComputeCommitmentObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.ComputeCommitmentObservedState{}
+	out.CreationTimestamp = in.CreationTimestamp
+	out.ID = in.Id
+	out.Kind = in.Kind
+	// MISSING: Name
+	out.SelfLink = in.SelfLink
+	return out
+}
+func ComputeCommitmentObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeCommitmentObservedState) *pb.Commitment {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Commitment{}
+	out.CreationTimestamp = in.CreationTimestamp
+	out.Id = in.ID
+	out.Kind = in.Kind
+	// MISSING: Name
+	out.SelfLink = in.SelfLink
+	return out
+}
+func ComputeCommitmentSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Commitment) *krmcomputev1alpha1.ComputeCommitmentSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.ComputeCommitmentSpec{}
+	out.AutoRenew = in.AutoRenew
+	out.Category = in.Category
+	out.CustomEndTimestamp = in.CustomEndTimestamp
+	out.Description = in.Description
+	out.EndTimestamp = in.EndTimestamp
+	out.ExistingReservations = in.ExistingReservations
+	out.LicenseResource = LicenseResourceCommitment_v1alpha1_FromProto(mapCtx, in.GetLicenseResource())
+	out.MergeSourceCommitments = in.MergeSourceCommitments
+	// MISSING: Name
+	out.Plan = in.Plan
+	out.Region = in.Region
+	out.Reservations = direct.Slice_FromProto(mapCtx, in.Reservations, Reservation_v1alpha1_FromProto)
+	out.ResourceStatus = CommitmentResourceStatus_v1alpha1_FromProto(mapCtx, in.GetResourceStatus())
+	out.Resources = direct.Slice_FromProto(mapCtx, in.Resources, ResourceCommitment_v1alpha1_FromProto)
+	out.SplitSourceCommitment = in.SplitSourceCommitment
+	out.StartTimestamp = in.StartTimestamp
+	out.Status = in.Status
+	out.StatusMessage = in.StatusMessage
+	out.Type = in.Type
+	return out
+}
+func ComputeCommitmentSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeCommitmentSpec) *pb.Commitment {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Commitment{}
+	out.AutoRenew = in.AutoRenew
+	out.Category = in.Category
+	out.CustomEndTimestamp = in.CustomEndTimestamp
+	out.Description = in.Description
+	out.EndTimestamp = in.EndTimestamp
+	out.ExistingReservations = in.ExistingReservations
+	out.LicenseResource = LicenseResourceCommitment_v1alpha1_ToProto(mapCtx, in.LicenseResource)
+	out.MergeSourceCommitments = in.MergeSourceCommitments
+	// MISSING: Name
+	out.Plan = in.Plan
+	out.Region = in.Region
+	out.Reservations = direct.Slice_ToProto(mapCtx, in.Reservations, Reservation_v1alpha1_ToProto)
+	out.ResourceStatus = CommitmentResourceStatus_v1alpha1_ToProto(mapCtx, in.ResourceStatus)
+	out.Resources = direct.Slice_ToProto(mapCtx, in.Resources, ResourceCommitment_v1alpha1_ToProto)
+	out.SplitSourceCommitment = in.SplitSourceCommitment
+	out.StartTimestamp = in.StartTimestamp
+	out.Status = in.Status
+	out.StatusMessage = in.StatusMessage
+	out.Type = in.Type
+	return out
+}
 func ComputeCompositeHealthCheckObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.CompositeHealthCheck) *krmcomputev1alpha1.ComputeCompositeHealthCheckObservedState {
 	if in == nil {
 		return nil
@@ -7905,6 +8097,36 @@ func ForwardingruleServiceDirectoryRegistrations_v1beta1_ToProto(mapCtx *direct.
 	// MISSING: ServiceDirectoryRegion
 	return out
 }
+func GroupMaintenanceInfo_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.GroupMaintenanceInfo) *krmcomputev1alpha1.GroupMaintenanceInfo {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.GroupMaintenanceInfo{}
+	out.InstanceMaintenanceOngoingCount = in.InstanceMaintenanceOngoingCount
+	out.InstanceMaintenancePendingCount = in.InstanceMaintenancePendingCount
+	out.MaintenanceOngoingCount = in.MaintenanceOngoingCount
+	out.MaintenancePendingCount = in.MaintenancePendingCount
+	out.SchedulingType = in.SchedulingType
+	out.SubblockInfraMaintenanceOngoingCount = in.SubblockInfraMaintenanceOngoingCount
+	out.SubblockInfraMaintenancePendingCount = in.SubblockInfraMaintenancePendingCount
+	out.UpcomingGroupMaintenance = UpcomingMaintenance_v1alpha1_FromProto(mapCtx, in.GetUpcomingGroupMaintenance())
+	return out
+}
+func GroupMaintenanceInfo_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.GroupMaintenanceInfo) *pb.GroupMaintenanceInfo {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GroupMaintenanceInfo{}
+	out.InstanceMaintenanceOngoingCount = in.InstanceMaintenanceOngoingCount
+	out.InstanceMaintenancePendingCount = in.InstanceMaintenancePendingCount
+	out.MaintenanceOngoingCount = in.MaintenanceOngoingCount
+	out.MaintenancePendingCount = in.MaintenancePendingCount
+	out.SchedulingType = in.SchedulingType
+	out.SubblockInfraMaintenanceOngoingCount = in.SubblockInfraMaintenanceOngoingCount
+	out.SubblockInfraMaintenancePendingCount = in.SubblockInfraMaintenancePendingCount
+	out.UpcomingGroupMaintenance = UpcomingMaintenance_v1alpha1_ToProto(mapCtx, in.UpcomingGroupMaintenance)
+	return out
+}
 
 /* found existing non-generated mapping function "HealthCheckGRPCHealthCheck_v1beta1_FromProto", skipping
 func HealthCheckGRPCHealthCheck_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.GRPCHealthCheck) *krmcomputev1beta1.HealthCheckGRPCHealthCheck {
@@ -8795,6 +9017,26 @@ func InterconnectOutageNotification_v1alpha1_ToProto(mapCtx *direct.MapContext, 
 	out.State = in.State
 	return out
 }
+func LicenseResourceCommitment_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.LicenseResourceCommitment) *krmcomputev1alpha1.LicenseResourceCommitment {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.LicenseResourceCommitment{}
+	out.Amount = in.Amount
+	out.CoresPerLicense = in.CoresPerLicense
+	out.License = in.License
+	return out
+}
+func LicenseResourceCommitment_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.LicenseResourceCommitment) *pb.LicenseResourceCommitment {
+	if in == nil {
+		return nil
+	}
+	out := &pb.LicenseResourceCommitment{}
+	out.Amount = in.Amount
+	out.CoresPerLicense = in.CoresPerLicense
+	out.License = in.License
+	return out
+}
 func LicenseResourceRequirements_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.LicenseResourceRequirements) *krmcomputev1alpha1.LicenseResourceRequirements {
 	if in == nil {
 		return nil
@@ -9601,6 +9843,84 @@ found existing non-generated mapping function "RegionautoscalerScalingSchedules_
 		return out
 	}
 */
+func Reservation_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Reservation) *krmcomputev1alpha1.Reservation {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.Reservation{}
+	out.AdvancedDeploymentControl = ReservationAdvancedDeploymentControl_v1alpha1_FromProto(mapCtx, in.GetAdvancedDeploymentControl())
+	out.AggregateReservation = AllocationAggregateReservation_v1alpha1_FromProto(mapCtx, in.GetAggregateReservation())
+	out.Commitment = in.Commitment
+	out.CreationTimestamp = in.CreationTimestamp
+	out.DeleteAfterDuration = Duration_v1alpha1_FromProto(mapCtx, in.GetDeleteAfterDuration())
+	out.DeleteAtTime = in.DeleteAtTime
+	out.DeploymentType = in.DeploymentType
+	out.Description = in.Description
+	out.EnableEmergentMaintenance = in.EnableEmergentMaintenance
+	out.ID = in.Id
+	out.Kind = in.Kind
+	out.LinkedCommitments = in.LinkedCommitments
+	out.Name = in.Name
+	out.ReservationSharingPolicy = AllocationReservationSharingPolicy_v1alpha1_FromProto(mapCtx, in.GetReservationSharingPolicy())
+	out.ResourcePolicies = in.ResourcePolicies
+	out.ResourceStatus = AllocationResourceStatus_v1alpha1_FromProto(mapCtx, in.GetResourceStatus())
+	out.SatisfiesPzs = in.SatisfiesPzs
+	out.SchedulingType = in.SchedulingType
+	out.SelfLink = in.SelfLink
+	out.ShareSettings = ShareSettings_v1alpha1_FromProto(mapCtx, in.GetShareSettings())
+	out.SpecificReservation = AllocationSpecificSkuReservation_v1alpha1_FromProto(mapCtx, in.GetSpecificReservation())
+	out.SpecificReservationRequired = in.SpecificReservationRequired
+	out.Status = in.Status
+	out.Zone = in.Zone
+	return out
+}
+func Reservation_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.Reservation) *pb.Reservation {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Reservation{}
+	out.AdvancedDeploymentControl = ReservationAdvancedDeploymentControl_v1alpha1_ToProto(mapCtx, in.AdvancedDeploymentControl)
+	out.AggregateReservation = AllocationAggregateReservation_v1alpha1_ToProto(mapCtx, in.AggregateReservation)
+	out.Commitment = in.Commitment
+	out.CreationTimestamp = in.CreationTimestamp
+	out.DeleteAfterDuration = Duration_v1alpha1_ToProto(mapCtx, in.DeleteAfterDuration)
+	out.DeleteAtTime = in.DeleteAtTime
+	out.DeploymentType = in.DeploymentType
+	out.Description = in.Description
+	out.EnableEmergentMaintenance = in.EnableEmergentMaintenance
+	out.Id = in.ID
+	out.Kind = in.Kind
+	out.LinkedCommitments = in.LinkedCommitments
+	out.Name = in.Name
+	out.ReservationSharingPolicy = AllocationReservationSharingPolicy_v1alpha1_ToProto(mapCtx, in.ReservationSharingPolicy)
+	out.ResourcePolicies = in.ResourcePolicies
+	out.ResourceStatus = AllocationResourceStatus_v1alpha1_ToProto(mapCtx, in.ResourceStatus)
+	out.SatisfiesPzs = in.SatisfiesPzs
+	out.SchedulingType = in.SchedulingType
+	out.SelfLink = in.SelfLink
+	out.ShareSettings = ShareSettings_v1alpha1_ToProto(mapCtx, in.ShareSettings)
+	out.SpecificReservation = AllocationSpecificSkuReservation_v1alpha1_ToProto(mapCtx, in.SpecificReservation)
+	out.SpecificReservationRequired = in.SpecificReservationRequired
+	out.Status = in.Status
+	out.Zone = in.Zone
+	return out
+}
+func ReservationAdvancedDeploymentControl_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ReservationAdvancedDeploymentControl) *krmcomputev1alpha1.ReservationAdvancedDeploymentControl {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.ReservationAdvancedDeploymentControl{}
+	out.ReservationOperationalMode = in.ReservationOperationalMode
+	return out
+}
+func ReservationAdvancedDeploymentControl_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ReservationAdvancedDeploymentControl) *pb.ReservationAdvancedDeploymentControl {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ReservationAdvancedDeploymentControl{}
+	out.ReservationOperationalMode = in.ReservationOperationalMode
+	return out
+}
 func ReservationGuestAccelerators_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.AcceleratorConfig) *krmcomputev1beta1.ReservationGuestAccelerators {
 	if in == nil {
 		return nil
@@ -9693,20 +10013,42 @@ func ReservationSpecificReservation_v1beta1_FromProto(mapCtx *direct.MapContext,
 }
 */
 
-/* found existing non-generated mapping function "ReservationSpecificReservation_v1beta1_ToProto", skipping
-func ReservationSpecificReservation_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ReservationSpecificReservation) *pb.AllocationSpecificSKUReservation {
+/*
+found existing non-generated mapping function "ReservationSpecificReservation_v1beta1_ToProto", skipping
+
+	func ReservationSpecificReservation_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ReservationSpecificReservation) *pb.AllocationSpecificSKUReservation {
+		if in == nil {
+			return nil
+		}
+		out := &pb.AllocationSpecificSKUReservation{}
+		// MISSING: AssuredCount
+		out.Count = in.Count
+		out.InUseCount = in.InUseCount
+		out.InstanceProperties = ReservationInstanceProperties_v1beta1_ToProto(mapCtx, in.InstanceProperties)
+		// MISSING: SourceInstanceTemplate
+		return out
+	}
+*/
+func ResourceCommitment_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ResourceCommitment) *krmcomputev1alpha1.ResourceCommitment {
 	if in == nil {
 		return nil
 	}
-	out := &pb.AllocationSpecificSKUReservation{}
-	// MISSING: AssuredCount
-	out.Count = in.Count
-	out.InUseCount = in.InUseCount
-	out.InstanceProperties = ReservationInstanceProperties_v1beta1_ToProto(mapCtx, in.InstanceProperties)
-	// MISSING: SourceInstanceTemplate
+	out := &krmcomputev1alpha1.ResourceCommitment{}
+	out.AcceleratorType = in.AcceleratorType
+	out.Amount = in.Amount
+	out.Type = in.Type
 	return out
 }
-*/
+func ResourceCommitment_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ResourceCommitment) *pb.ResourceCommitment {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ResourceCommitment{}
+	out.AcceleratorType = in.AcceleratorType
+	out.Amount = in.Amount
+	out.Type = in.Type
+	return out
+}
 
 /* found existing non-generated mapping function "ResourcePolicyDiskConsistencyGroupPolicy_v1beta1_FromProto", skipping
 func ResourcePolicyDiskConsistencyGroupPolicy_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.ResourcePolicyDiskConsistencyGroupPolicy) *krmcomputev1beta1.ResourcePolicyDiskConsistencyGroupPolicy {
@@ -11007,16 +11349,48 @@ func Subsetting_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Subsetting) 
 }
 */
 
-/* found existing non-generated mapping function "Subsetting_v1beta1_ToProto", skipping
-func Subsetting_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.Subsetting) *pb.Subsetting {
+/*
+found existing non-generated mapping function "Subsetting_v1beta1_ToProto", skipping
+
+	func Subsetting_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.Subsetting) *pb.Subsetting {
+		if in == nil {
+			return nil
+		}
+		out := &pb.Subsetting{}
+		out.Policy = in.Policy
+		return out
+	}
+*/
+func UpcomingMaintenance_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.UpcomingMaintenance) *krmcomputev1alpha1.UpcomingMaintenance {
 	if in == nil {
 		return nil
 	}
-	out := &pb.Subsetting{}
-	out.Policy = in.Policy
+	out := &krmcomputev1alpha1.UpcomingMaintenance{}
+	out.CanReschedule = in.CanReschedule
+	out.LatestWindowStartTime = in.LatestWindowStartTime
+	out.MaintenanceOnShutdown = in.MaintenanceOnShutdown
+	out.MaintenanceReasons = in.MaintenanceReasons
+	out.MaintenanceStatus = in.MaintenanceStatus
+	out.Type = in.Type
+	out.WindowEndTime = in.WindowEndTime
+	out.WindowStartTime = in.WindowStartTime
 	return out
 }
-*/
+func UpcomingMaintenance_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.UpcomingMaintenance) *pb.UpcomingMaintenance {
+	if in == nil {
+		return nil
+	}
+	out := &pb.UpcomingMaintenance{}
+	out.CanReschedule = in.CanReschedule
+	out.LatestWindowStartTime = in.LatestWindowStartTime
+	out.MaintenanceOnShutdown = in.MaintenanceOnShutdown
+	out.MaintenanceReasons = in.MaintenanceReasons
+	out.MaintenanceStatus = in.MaintenanceStatus
+	out.Type = in.Type
+	out.WindowEndTime = in.WindowEndTime
+	out.WindowStartTime = in.WindowStartTime
+	return out
+}
 
 /* found existing non-generated mapping function "UrlmapAbort_v1beta1_FromProto", skipping
 func UrlmapAbort_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.HttpFaultAbort) *krmcomputev1beta1.UrlmapAbort {

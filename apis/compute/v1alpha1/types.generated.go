@@ -53,8 +53,23 @@
 // resource: ComputeSnapshotSetting:SnapshotSettings
 // resource: ComputeGlobalFrontendSetting:GlobalFrontendSettings
 // resource: ComputeNamedSet:NamedSet
+// resource: ComputeCommitment:Commitment
 
 package v1alpha1
+
+/* found existing non-generated go type "AcceleratorConfig", skipping
+
+// +kcc:proto=google.cloud.compute.v1.AcceleratorConfig
+type AcceleratorConfig struct {
+	// The number of the guest accelerator cards exposed to this instance.
+	// +kcc:proto:field=google.cloud.compute.v1.AcceleratorConfig.accelerator_count
+	AcceleratorCount *int32 `json:"acceleratorCount,omitempty"`
+
+	// Full or partial URL of the accelerator type resource to attach to this instance. For example: projects/my-project/zones/us-central1-c/acceleratorTypes/nvidia-tesla-p100 If you are creating an instance template, specify only the accelerator name. See GPUs on Compute Engine for a full list of accelerator types.
+	// +kcc:proto:field=google.cloud.compute.v1.AcceleratorConfig.accelerator_type
+	AcceleratorType *string `json:"acceleratorType,omitempty"`
+}
+*/
 
 /* unreachable type AccessConfig
 // +kcc:proto=google.cloud.compute.v1.AccessConfig
@@ -145,6 +160,172 @@ type AliasIPRange struct {
 	SubnetworkRangeName *string `json:"subnetworkRangeName,omitempty"`
 }
 */
+
+/* found existing non-generated go type "AllocationAggregateReservation", skipping
+
+// +kcc:proto=google.cloud.compute.v1.AllocationAggregateReservation
+type AllocationAggregateReservation struct {
+	// [Output only] List of resources currently in use.
+	// +kcc:proto:field=google.cloud.compute.v1.AllocationAggregateReservation.in_use_resources
+	InUseResources []AllocationAggregateReservationReservedResourceInfo `json:"inUseResources,omitempty"`
+
+	// List of reserved resources (CPUs, memory, accelerators).
+	// +kcc:proto:field=google.cloud.compute.v1.AllocationAggregateReservation.reserved_resources
+	ReservedResources []AllocationAggregateReservationReservedResourceInfo `json:"reservedResources,omitempty"`
+
+	// The VM family that all instances scheduled against this reservation must belong to.
+	//  Check the VmFamily enum for the list of possible values.
+	// +kcc:proto:field=google.cloud.compute.v1.AllocationAggregateReservation.vm_family
+	VMFamily *string `json:"vmFamily,omitempty"`
+
+	// The workload type of the instances that will target this reservation.
+	//  Check the WorkloadType enum for the list of possible values.
+	// +kcc:proto:field=google.cloud.compute.v1.AllocationAggregateReservation.workload_type
+	WorkloadType *string `json:"workloadType,omitempty"`
+}
+*/
+
+/* found existing non-generated go type "AllocationAggregateReservationReservedResourceInfo", skipping
+
+// +kcc:proto=google.cloud.compute.v1.AllocationAggregateReservationReservedResourceInfo
+type AllocationAggregateReservationReservedResourceInfo struct {
+	// Properties of accelerator resources in this reservation.
+	// +kcc:proto:field=google.cloud.compute.v1.AllocationAggregateReservationReservedResourceInfo.accelerator
+	Accelerator *AllocationAggregateReservationReservedResourceInfoAccelerator `json:"accelerator,omitempty"`
+}
+*/
+
+/* found existing non-generated go type "AllocationAggregateReservationReservedResourceInfoAccelerator", skipping
+
+// +kcc:proto=google.cloud.compute.v1.AllocationAggregateReservationReservedResourceInfoAccelerator
+type AllocationAggregateReservationReservedResourceInfoAccelerator struct {
+	// Number of accelerators of specified type.
+	// +kcc:proto:field=google.cloud.compute.v1.AllocationAggregateReservationReservedResourceInfoAccelerator.accelerator_count
+	AcceleratorCount *int32 `json:"acceleratorCount,omitempty"`
+
+	// Full or partial URL to accelerator type. e.g. "projects/{PROJECT}/zones/{ZONE}/acceleratorTypes/ct4l"
+	// +kcc:proto:field=google.cloud.compute.v1.AllocationAggregateReservationReservedResourceInfoAccelerator.accelerator_type
+	AcceleratorType *string `json:"acceleratorType,omitempty"`
+}
+*/
+
+// +kcc:proto=google.cloud.compute.v1.AllocationReservationSharingPolicy
+type AllocationReservationSharingPolicy struct {
+	// Sharing config for all Google Cloud services.
+	//  Check the ServiceShareType enum for the list of possible values.
+	// +kcc:proto:field=google.cloud.compute.v1.AllocationReservationSharingPolicy.service_share_type
+	ServiceShareType *string `json:"serviceShareType,omitempty"`
+}
+
+// +kcc:proto=google.cloud.compute.v1.AllocationResourceStatus
+type AllocationResourceStatus struct {
+	// [Output only] Health information for the reservation.
+	// +kcc:proto:field=google.cloud.compute.v1.AllocationResourceStatus.health_info
+	HealthInfo *AllocationResourceStatusHealthInfo `json:"healthInfo,omitempty"`
+
+	// The number of reservation blocks associated with this reservation.
+	// +kcc:proto:field=google.cloud.compute.v1.AllocationResourceStatus.reservation_block_count
+	ReservationBlockCount *int32 `json:"reservationBlockCount,omitempty"`
+
+	// Maintenance information for this reservation
+	// +kcc:proto:field=google.cloud.compute.v1.AllocationResourceStatus.reservation_maintenance
+	ReservationMaintenance *GroupMaintenanceInfo `json:"reservationMaintenance,omitempty"`
+
+	// Allocation Properties of this reservation.
+	// +kcc:proto:field=google.cloud.compute.v1.AllocationResourceStatus.specific_sku_allocation
+	SpecificSkuAllocation *AllocationResourceStatusSpecificSkuAllocation `json:"specificSkuAllocation,omitempty"`
+}
+
+// +kcc:proto=google.cloud.compute.v1.AllocationResourceStatusHealthInfo
+type AllocationResourceStatusHealthInfo struct {
+	// The number of reservation blocks that are degraded.
+	// +kcc:proto:field=google.cloud.compute.v1.AllocationResourceStatusHealthInfo.degraded_block_count
+	DegradedBlockCount *int32 `json:"degradedBlockCount,omitempty"`
+
+	// The health status of the reservation.
+	//  Check the HealthStatus enum for the list of possible values.
+	// +kcc:proto:field=google.cloud.compute.v1.AllocationResourceStatusHealthInfo.health_status
+	HealthStatus *string `json:"healthStatus,omitempty"`
+
+	// The number of reservation blocks that are healthy.
+	// +kcc:proto:field=google.cloud.compute.v1.AllocationResourceStatusHealthInfo.healthy_block_count
+	HealthyBlockCount *int32 `json:"healthyBlockCount,omitempty"`
+}
+
+// +kcc:proto=google.cloud.compute.v1.AllocationResourceStatusSpecificSKUAllocation
+type AllocationResourceStatusSpecificSkuAllocation struct {
+	// ID of the instance template used to populate reservation properties.
+	// +kcc:proto:field=google.cloud.compute.v1.AllocationResourceStatusSpecificSKUAllocation.source_instance_template_id
+	SourceInstanceTemplateID *string `json:"sourceInstanceTemplateID,omitempty"`
+
+	// Per service utilization breakdown. The Key is the Google Cloud managed service name.
+	// +kcc:proto:field=google.cloud.compute.v1.AllocationResourceStatusSpecificSKUAllocation.utilizations
+	Utilizations map[string]int64 `json:"utilizations,omitempty"`
+}
+
+/* found existing non-generated go type "AllocationSpecificSkuAllocationAllocatedInstancePropertiesReservedDisk", skipping
+
+// +kcc:proto=google.cloud.compute.v1.AllocationSpecificSKUAllocationAllocatedInstancePropertiesReservedDisk
+type AllocationSpecificSkuAllocationAllocatedInstancePropertiesReservedDisk struct {
+	// Specifies the size of the disk in base-2 GB.
+	// +kcc:proto:field=google.cloud.compute.v1.AllocationSpecificSKUAllocationAllocatedInstancePropertiesReservedDisk.disk_size_gb
+	DiskSizeGB *int64 `json:"diskSizeGB,omitempty"`
+
+	// Specifies the disk interface to use for attaching this disk, which is either SCSI or NVME. The default is SCSI. For performance characteristics of SCSI over NVMe, see Local SSD performance.
+	//  Check the Interface enum for the list of possible values.
+	// +kcc:proto:field=google.cloud.compute.v1.AllocationSpecificSKUAllocationAllocatedInstancePropertiesReservedDisk.interface
+	Interface *string `json:"interface,omitempty"`
+}
+*/
+
+/* found existing non-generated go type "AllocationSpecificSkuAllocationReservedInstanceProperties", skipping
+
+// +kcc:proto=google.cloud.compute.v1.AllocationSpecificSKUAllocationReservedInstanceProperties
+type AllocationSpecificSkuAllocationReservedInstanceProperties struct {
+	// Specifies accelerator type and count.
+	// +kcc:proto:field=google.cloud.compute.v1.AllocationSpecificSKUAllocationReservedInstanceProperties.guest_accelerators
+	GuestAccelerators []AcceleratorConfig `json:"guestAccelerators,omitempty"`
+
+	// Specifies amount of local ssd to reserve with each instance. The type of disk is local-ssd.
+	// +kcc:proto:field=google.cloud.compute.v1.AllocationSpecificSKUAllocationReservedInstanceProperties.local_ssds
+	LocalSsds []AllocationSpecificSkuAllocationAllocatedInstancePropertiesReservedDisk `json:"localSsds,omitempty"`
+
+	// An opaque location hint used to place the allocation close to other resources. This field is for use by internal tools that use the public API.
+	// +kcc:proto:field=google.cloud.compute.v1.AllocationSpecificSKUAllocationReservedInstanceProperties.location_hint
+	LocationHint *string `json:"locationHint,omitempty"`
+
+	// Specifies type of machine (name only) which has fixed number of vCPUs and fixed amount of memory. This also includes specifying custom machine type following custom-NUMBER_OF_CPUS-AMOUNT_OF_MEMORY pattern.
+	// +kcc:proto:field=google.cloud.compute.v1.AllocationSpecificSKUAllocationReservedInstanceProperties.machine_type
+	MachineType *string `json:"machineType,omitempty"`
+
+	// Minimum cpu platform the reservation.
+	// +kcc:proto:field=google.cloud.compute.v1.AllocationSpecificSKUAllocationReservedInstanceProperties.min_cpu_platform
+	MinCPUPlatform *string `json:"minCPUPlatform,omitempty"`
+}
+*/
+
+// +kcc:proto=google.cloud.compute.v1.AllocationSpecificSKUReservation
+type AllocationSpecificSkuReservation struct {
+	// [Output Only] Indicates how many instances are actually usable currently.
+	// +kcc:proto:field=google.cloud.compute.v1.AllocationSpecificSKUReservation.assured_count
+	AssuredCount *int64 `json:"assuredCount,omitempty"`
+
+	// Specifies the number of resources that are allocated.
+	// +kcc:proto:field=google.cloud.compute.v1.AllocationSpecificSKUReservation.count
+	Count *int64 `json:"count,omitempty"`
+
+	// [Output Only] Indicates how many instances are in use.
+	// +kcc:proto:field=google.cloud.compute.v1.AllocationSpecificSKUReservation.in_use_count
+	InUseCount *int64 `json:"inUseCount,omitempty"`
+
+	// The instance properties for the reservation.
+	// +kcc:proto:field=google.cloud.compute.v1.AllocationSpecificSKUReservation.instance_properties
+	InstanceProperties *AllocationSpecificSkuAllocationReservedInstanceProperties `json:"instanceProperties,omitempty"`
+
+	// Specifies the instance template to create the reservation. If you use this field, you must exclude the instanceProperties field. This field is optional, and it can be a full or partial URL. For example, the following are all valid URLs to an instance template: - https://www.googleapis.com/compute/v1/projects/project /global/instanceTemplates/instanceTemplate - projects/project/global/instanceTemplates/instanceTemplate - global/instanceTemplates/instanceTemplate
+	// +kcc:proto:field=google.cloud.compute.v1.AllocationSpecificSKUReservation.source_instance_template
+	SourceInstanceTemplate *string `json:"sourceInstanceTemplate,omitempty"`
+}
 
 /* unreachable type AttachedDisk
 // +kcc:proto=google.cloud.compute.v1.AttachedDisk
@@ -521,6 +702,114 @@ type AutoscalingPolicyScalingSchedule struct {
 	TimeZone *string `json:"timeZone,omitempty"`
 }
 */
+
+/* found existing non-generated go type with proto tag "google.cloud.compute.v1.Commitment", skipping
+
+// +kcc:proto=google.cloud.compute.v1.Commitment
+type Commitment struct {
+	// Specifies whether to automatically renew the commitment at the end of its current term. The default value is false. If you set the field to true, each time your commitment reaches the end of its term, Compute Engine automatically renews it for another term. You can update this field anytime before the commitment expires. For example, if the commitment is set to expire at 12 AM UTC-8 on January 3, 2027, you can update this field until 11:59 PM UTC-8 on January 2, 2027.
+	// +kcc:proto:field=google.cloud.compute.v1.Commitment.auto_renew
+	AutoRenew *bool `json:"autoRenew,omitempty"`
+
+	// The category of the commitment; specifies whether the commitment is for hardware or software resources. Category MACHINE specifies that you are committing to hardware machine resources such as VCPU or MEMORY, listed in resources. Category LICENSE specifies that you are committing to software licenses, listed in licenseResources. Note that if you specify MACHINE commitments, then you must also specify a type to indicate the machine series of the hardware resource that you are committing to.
+	//  Check the Category enum for the list of possible values.
+	// +kcc:proto:field=google.cloud.compute.v1.Commitment.category
+	Category *string `json:"category,omitempty"`
+
+	// [Output Only] Creation timestamp in RFC3339 text format.
+	// +kcc:proto:field=google.cloud.compute.v1.Commitment.creation_timestamp
+	CreationTimestamp *string `json:"creationTimestamp,omitempty"`
+
+	// [Input Only] Optional, specifies the requested commitment end time in RFC3339 text format. Use this option when the desired commitment's end date is later than the start date + term duration.
+	// +kcc:proto:field=google.cloud.compute.v1.Commitment.custom_end_timestamp
+	CustomEndTimestamp *string `json:"customEndTimestamp,omitempty"`
+
+	// An optional description of the commitment. You can provide this property when you create the resource.
+	// +kcc:proto:field=google.cloud.compute.v1.Commitment.description
+	Description *string `json:"description,omitempty"`
+
+	// [Output Only] Commitment end time in RFC3339 text format.
+	// +kcc:proto:field=google.cloud.compute.v1.Commitment.end_timestamp
+	EndTimestamp *string `json:"endTimestamp,omitempty"`
+
+	// +kcc:proto:field=google.cloud.compute.v1.Commitment.existing_reservations
+	ExistingReservations []string `json:"existingReservations,omitempty"`
+
+	// [Output Only] The unique identifier for the resource. This identifier is defined by the server.
+	// +kcc:proto:field=google.cloud.compute.v1.Commitment.id
+	ID *uint64 `json:"id,omitempty"`
+
+	// [Output Only] Type of the resource. Always compute#commitment for commitments.
+	// +kcc:proto:field=google.cloud.compute.v1.Commitment.kind
+	Kind *string `json:"kind,omitempty"`
+
+	// The license specification required as part of a license commitment.
+	// +kcc:proto:field=google.cloud.compute.v1.Commitment.license_resource
+	LicenseResource *LicenseResourceCommitment `json:"licenseResource,omitempty"`
+
+	// The list of source commitments that you are merging to create the new merged commitment. For more information, see Merging commitments.
+	// +kcc:proto:field=google.cloud.compute.v1.Commitment.merge_source_commitments
+	MergeSourceCommitments []string `json:"mergeSourceCommitments,omitempty"`
+
+	// Name of the commitment. You must specify a name when you purchase the commitment. The name must be 1-63 characters long, and comply with RFC1035. Specifically, the name must be 1-63 characters long and match the regular expression `[a-z]([-a-z0-9]*[a-z0-9])?` which means the first character must be a lowercase letter, and all following characters must be a dash, lowercase letter, or digit, except the last character, which cannot be a dash.
+	// +kcc:proto:field=google.cloud.compute.v1.Commitment.name
+	Name *string `json:"name,omitempty"`
+
+	// The minimum time duration that you commit to purchasing resources. The plan that you choose determines the preset term length of the commitment (which is 1 year or 3 years) and affects the discount rate that you receive for your resources. Committing to a longer time duration typically gives you a higher discount rate. The supported values for this field are TWELVE_MONTH (1 year), and THIRTY_SIX_MONTH (3 years).
+	//  Check the Plan enum for the list of possible values.
+	// +kcc:proto:field=google.cloud.compute.v1.Commitment.plan
+	Plan *string `json:"plan,omitempty"`
+
+	// [Output Only] URL of the region where the commitment and committed resources are located.
+	// +kcc:proto:field=google.cloud.compute.v1.Commitment.region
+	Region *string `json:"region,omitempty"`
+
+	// The list of new reservations that you want to create and attach to this commitment. You must attach reservations to your commitment if your commitment specifies any GPUs or Local SSD disks. For more information, see Attach reservations to resource-based commitments. Specify this property only if you want to create new reservations to attach. To attach existing reservations, specify the existingReservations property instead.
+	// +kcc:proto:field=google.cloud.compute.v1.Commitment.reservations
+	Reservations []Reservation `json:"reservations,omitempty"`
+
+	// [Output Only] Status information for Commitment resource.
+	// +kcc:proto:field=google.cloud.compute.v1.Commitment.resource_status
+	ResourceStatus *CommitmentResourceStatus `json:"resourceStatus,omitempty"`
+
+	// The list of all the hardware resources, with their types and amounts, that you want to commit to. Specify as a separate entry in the list for each individual resource type.
+	// +kcc:proto:field=google.cloud.compute.v1.Commitment.resources
+	Resources []ResourceCommitment `json:"resources,omitempty"`
+
+	// [Output Only] Server-defined URL for the resource.
+	// +kcc:proto:field=google.cloud.compute.v1.Commitment.self_link
+	SelfLink *string `json:"selfLink,omitempty"`
+
+	// The source commitment from which you are transferring resources to create the new split commitment. For more information, see Split commitments.
+	// +kcc:proto:field=google.cloud.compute.v1.Commitment.split_source_commitment
+	SplitSourceCommitment *string `json:"splitSourceCommitment,omitempty"`
+
+	// [Output Only] Commitment start time in RFC3339 text format.
+	// +kcc:proto:field=google.cloud.compute.v1.Commitment.start_timestamp
+	StartTimestamp *string `json:"startTimestamp,omitempty"`
+
+	// [Output Only] Status of the commitment with regards to eventual expiration (each commitment has an end date defined). Status can be one of the following values: NOT_YET_ACTIVE, ACTIVE, or EXPIRED.
+	//  Check the Status enum for the list of possible values.
+	// +kcc:proto:field=google.cloud.compute.v1.Commitment.status
+	Status *string `json:"status,omitempty"`
+
+	// [Output Only] An optional, human-readable explanation of the status.
+	// +kcc:proto:field=google.cloud.compute.v1.Commitment.status_message
+	StatusMessage *string `json:"statusMessage,omitempty"`
+
+	// The type of commitment; specifies the machine series for which you want to commit to purchasing resources. The choice of machine series affects the discount rate and the eligible resource types. The type must be one of the following: ACCELERATOR_OPTIMIZED, ACCELERATOR_OPTIMIZED_A3, ACCELERATOR_OPTIMIZED_A3_MEGA, COMPUTE_OPTIMIZED, COMPUTE_OPTIMIZED_C2D, COMPUTE_OPTIMIZED_C3, COMPUTE_OPTIMIZED_C3D, COMPUTE_OPTIMIZED_H3, GENERAL_PURPOSE, GENERAL_PURPOSE_C4, GENERAL_PURPOSE_E2, GENERAL_PURPOSE_N2, GENERAL_PURPOSE_N2D, GENERAL_PURPOSE_N4, GENERAL_PURPOSE_T2D, GRAPHICS_OPTIMIZED, MEMORY_OPTIMIZED, MEMORY_OPTIMIZED_M3, MEMORY_OPTIMIZED_X4, STORAGE_OPTIMIZED_Z3. For example, type MEMORY_OPTIMIZED specifies a commitment that applies only to eligible resources of memory optimized M1 and M2 machine series. Type GENERAL_PURPOSE specifies a commitment that applies only to eligible resources of general purpose N1 machine series.
+	//  Check the Type enum for the list of possible values.
+	// +kcc:proto:field=google.cloud.compute.v1.Commitment.type
+	Type *string `json:"type,omitempty"`
+}
+*/
+
+// +kcc:proto=google.cloud.compute.v1.CommitmentResourceStatus
+type CommitmentResourceStatus struct {
+	// [Output Only] Indicates the end time of customer's eligibility to send custom term requests in RFC3339 text format. Term extension requests that (not the end time in the request) after this time will be rejected.
+	// +kcc:proto:field=google.cloud.compute.v1.CommitmentResourceStatus.custom_term_eligibility_end_timestamp
+	CustomTermEligibilityEndTimestamp *string `json:"customTermEligibilityEndTimestamp,omitempty"`
+}
 
 /* found existing non-generated go type with proto tag "google.cloud.compute.v1.CompositeHealthCheck", skipping
 
@@ -1174,6 +1463,42 @@ type GlobalVMExtensionPolicyRolloutOperationRolloutStatusRolloutMetadataLocation
 	State *string `json:"state,omitempty"`
 }
 */
+
+// +kcc:proto=google.cloud.compute.v1.GroupMaintenanceInfo
+type GroupMaintenanceInfo struct {
+	// Describes number of instances that have ongoing maintenance.
+	// +kcc:proto:field=google.cloud.compute.v1.GroupMaintenanceInfo.instance_maintenance_ongoing_count
+	InstanceMaintenanceOngoingCount *int32 `json:"instanceMaintenanceOngoingCount,omitempty"`
+
+	// Describes number of instances that have pending maintenance.
+	// +kcc:proto:field=google.cloud.compute.v1.GroupMaintenanceInfo.instance_maintenance_pending_count
+	InstanceMaintenancePendingCount *int32 `json:"instanceMaintenancePendingCount,omitempty"`
+
+	// Progress for ongoing maintenance for this group of VMs/hosts. Describes number of hosts in the block that have ongoing maintenance.
+	// +kcc:proto:field=google.cloud.compute.v1.GroupMaintenanceInfo.maintenance_ongoing_count
+	MaintenanceOngoingCount *int32 `json:"maintenanceOngoingCount,omitempty"`
+
+	// Progress for ongoing maintenance for this group of VMs/hosts. Describes number of hosts in the block that have pending maintenance.
+	// +kcc:proto:field=google.cloud.compute.v1.GroupMaintenanceInfo.maintenance_pending_count
+	MaintenancePendingCount *int32 `json:"maintenancePendingCount,omitempty"`
+
+	// The type of maintenance for the reservation.
+	//  Check the SchedulingType enum for the list of possible values.
+	// +kcc:proto:field=google.cloud.compute.v1.GroupMaintenanceInfo.scheduling_type
+	SchedulingType *string `json:"schedulingType,omitempty"`
+
+	// Describes number of subblock Infrastructure that has ongoing maintenance. Here, Subblock Infrastructure Maintenance pertains to upstream hardware contained in the Subblock that is necessary for a VM Family(e.g. NVLink Domains). Not all VM Families will support this field.
+	// +kcc:proto:field=google.cloud.compute.v1.GroupMaintenanceInfo.subblock_infra_maintenance_ongoing_count
+	SubblockInfraMaintenanceOngoingCount *int32 `json:"subblockInfraMaintenanceOngoingCount,omitempty"`
+
+	// Describes number of subblock Infrastructure that has pending maintenance. Here, Subblock Infrastructure Maintenance pertains to upstream hardware contained in the Subblock that is necessary for a VM Family (e.g. NVLink Domains). Not all VM Families will support this field.
+	// +kcc:proto:field=google.cloud.compute.v1.GroupMaintenanceInfo.subblock_infra_maintenance_pending_count
+	SubblockInfraMaintenancePendingCount *int32 `json:"subblockInfraMaintenancePendingCount,omitempty"`
+
+	// Maintenance information on this group of VMs.
+	// +kcc:proto:field=google.cloud.compute.v1.GroupMaintenanceInfo.upcoming_group_maintenance
+	UpcomingGroupMaintenance *UpcomingMaintenance `json:"upcomingGroupMaintenance,omitempty"`
+}
 
 /* unreachable type GuestOSFeature
 // +kcc:proto=google.cloud.compute.v1.GuestOsFeature
@@ -2364,6 +2689,22 @@ type License struct {
 }
 */
 
+// +kcc:proto=google.cloud.compute.v1.LicenseResourceCommitment
+type LicenseResourceCommitment struct {
+	// The number of licenses you plan to purchase.
+	// +kcc:proto:field=google.cloud.compute.v1.LicenseResourceCommitment.amount
+	Amount *int64 `json:"amount,omitempty"`
+
+	// The number of cores per license.
+	// +kcc:proto:field=google.cloud.compute.v1.LicenseResourceCommitment.cores_per_license
+	CoresPerLicense *string `json:"coresPerLicense,omitempty"`
+
+	// The applicable license URI.
+	// +kcc:guess=possible-reference target=ComputeLicense
+	// +kcc:proto:field=google.cloud.compute.v1.LicenseResourceCommitment.license
+	License *string `json:"license,omitempty"`
+}
+
 // +kcc:proto=google.cloud.compute.v1.LicenseResourceRequirements
 type LicenseResourceRequirements struct {
 	// [Input Only] Deprecated. This field no longer reflects the minimum number of guest cpus required to use the Instance.
@@ -3093,6 +3434,117 @@ type QuotaExceededInfo struct {
 	RolloutStatus *string `json:"rolloutStatus,omitempty"`
 }
 
+// +kcc:proto=google.cloud.compute.v1.Reservation
+type Reservation struct {
+	// Advanced control for cluster management, applicable only to DENSE deployment type reservations.
+	// +kcc:proto:field=google.cloud.compute.v1.Reservation.advanced_deployment_control
+	AdvancedDeploymentControl *ReservationAdvancedDeploymentControl `json:"advancedDeploymentControl,omitempty"`
+
+	// Reservation for aggregated resources, providing shape flexibility.
+	// +kcc:proto:field=google.cloud.compute.v1.Reservation.aggregate_reservation
+	AggregateReservation *AllocationAggregateReservation `json:"aggregateReservation,omitempty"`
+
+	// [Output Only] Full or partial URL to a parent commitment. This field displays for reservations that are tied to a commitment.
+	// +kcc:guess=possible-reference target=ComputeCommitment
+	// +kcc:proto:field=google.cloud.compute.v1.Reservation.commitment
+	Commitment *string `json:"commitment,omitempty"`
+
+	// [Output Only] Creation timestamp in RFC3339 text format.
+	// +kcc:proto:field=google.cloud.compute.v1.Reservation.creation_timestamp
+	CreationTimestamp *string `json:"creationTimestamp,omitempty"`
+
+	// Duration time relative to reservation creation when Compute Engine will automatically delete this resource.
+	// +kcc:proto:field=google.cloud.compute.v1.Reservation.delete_after_duration
+	DeleteAfterDuration *Duration `json:"deleteAfterDuration,omitempty"`
+
+	// Absolute time in future when the reservation will be auto-deleted by Compute Engine. Timestamp is represented in RFC3339 text format.
+	// +kcc:proto:field=google.cloud.compute.v1.Reservation.delete_at_time
+	DeleteAtTime *string `json:"deleteAtTime,omitempty"`
+
+	// Specifies the deployment strategy for this reservation.
+	//  Check the DeploymentType enum for the list of possible values.
+	// +kcc:proto:field=google.cloud.compute.v1.Reservation.deployment_type
+	DeploymentType *string `json:"deploymentType,omitempty"`
+
+	// An optional description of this resource. Provide this property when you create the resource.
+	// +kcc:proto:field=google.cloud.compute.v1.Reservation.description
+	Description *string `json:"description,omitempty"`
+
+	// Indicates whether Compute Engine allows unplanned maintenance for your VMs; for example, to fix hardware errors.
+	// +kcc:proto:field=google.cloud.compute.v1.Reservation.enable_emergent_maintenance
+	EnableEmergentMaintenance *bool `json:"enableEmergentMaintenance,omitempty"`
+
+	// [Output Only] The unique identifier for the resource. This identifier is defined by the server.
+	// +kcc:proto:field=google.cloud.compute.v1.Reservation.id
+	ID *uint64 `json:"id,omitempty"`
+
+	// [Output Only] Type of the resource. Always compute#reservations for reservations.
+	// +kcc:proto:field=google.cloud.compute.v1.Reservation.kind
+	Kind *string `json:"kind,omitempty"`
+
+	// [Output Only] Full or partial URL to parent commitments. This field displays for reservations that are tied to multiple commitments.
+	// +kcc:proto:field=google.cloud.compute.v1.Reservation.linked_commitments
+	LinkedCommitments []string `json:"linkedCommitments,omitempty"`
+
+	// The name of the resource, provided by the client when initially creating the resource. The resource name must be 1-63 characters long, and comply with RFC1035. Specifically, the name must be 1-63 characters long and match the regular expression `[a-z]([-a-z0-9]*[a-z0-9])?` which means the first character must be a lowercase letter, and all following characters must be a dash, lowercase letter, or digit, except the last character, which cannot be a dash.
+	// +kcc:proto:field=google.cloud.compute.v1.Reservation.name
+	Name *string `json:"name,omitempty"`
+
+	// Specify the reservation sharing policy. If unspecified, the reservation will not be shared with Google Cloud managed services.
+	// +kcc:proto:field=google.cloud.compute.v1.Reservation.reservation_sharing_policy
+	ReservationSharingPolicy *AllocationReservationSharingPolicy `json:"reservationSharingPolicy,omitempty"`
+
+	// Resource policies to be added to this reservation. The key is defined by user, and the value is resource policy url. This is to define placement policy with reservation.
+	// +kcc:proto:field=google.cloud.compute.v1.Reservation.resource_policies
+	ResourcePolicies map[string]string `json:"resourcePolicies,omitempty"`
+
+	// [Output Only] Status information for Reservation resource.
+	// +kcc:proto:field=google.cloud.compute.v1.Reservation.resource_status
+	ResourceStatus *AllocationResourceStatus `json:"resourceStatus,omitempty"`
+
+	// [Output Only] Reserved for future use.
+	// +kcc:proto:field=google.cloud.compute.v1.Reservation.satisfies_pzs
+	SatisfiesPzs *bool `json:"satisfiesPzs,omitempty"`
+
+	// The type of maintenance for the reservation.
+	//  Check the SchedulingType enum for the list of possible values.
+	// +kcc:proto:field=google.cloud.compute.v1.Reservation.scheduling_type
+	SchedulingType *string `json:"schedulingType,omitempty"`
+
+	// [Output Only] Server-defined fully-qualified URL for this resource.
+	// +kcc:proto:field=google.cloud.compute.v1.Reservation.self_link
+	SelfLink *string `json:"selfLink,omitempty"`
+
+	// Specify share-settings to create a shared reservation. This property is optional. For more information about the syntax and options for this field and its subfields, see the guide for creating a shared reservation.
+	// +kcc:proto:field=google.cloud.compute.v1.Reservation.share_settings
+	ShareSettings *ShareSettings `json:"shareSettings,omitempty"`
+
+	// Reservation for instances with specific machine shapes.
+	// +kcc:proto:field=google.cloud.compute.v1.Reservation.specific_reservation
+	SpecificReservation *AllocationSpecificSkuReservation `json:"specificReservation,omitempty"`
+
+	// Indicates whether the reservation can be consumed by VMs with affinity for "any" reservation. If the field is set, then only VMs that target the reservation by name can consume from this reservation.
+	// +kcc:proto:field=google.cloud.compute.v1.Reservation.specific_reservation_required
+	SpecificReservationRequired *bool `json:"specificReservationRequired,omitempty"`
+
+	// [Output Only] The status of the reservation. - CREATING: Reservation resources are being allocated. - READY: Reservation resources have been allocated, and the reservation is ready for use. - DELETING: Reservation deletion is in progress. - UPDATING: Reservation update is in progress.
+	//  Check the Status enum for the list of possible values.
+	// +kcc:proto:field=google.cloud.compute.v1.Reservation.status
+	Status *string `json:"status,omitempty"`
+
+	// Zone in which the reservation resides. A zone must be provided if the reservation is created within a commitment.
+	// +kcc:proto:field=google.cloud.compute.v1.Reservation.zone
+	Zone *string `json:"zone,omitempty"`
+}
+
+// +kcc:proto=google.cloud.compute.v1.ReservationAdvancedDeploymentControl
+type ReservationAdvancedDeploymentControl struct {
+	// Indicates chosen reservation operational mode for the reservation.
+	//  Check the ReservationOperationalMode enum for the list of possible values.
+	// +kcc:proto:field=google.cloud.compute.v1.ReservationAdvancedDeploymentControl.reservation_operational_mode
+	ReservationOperationalMode *string `json:"reservationOperationalMode,omitempty"`
+}
+
 /* unreachable type ReservationAffinity
 // +kcc:proto=google.cloud.compute.v1.ReservationAffinity
 type ReservationAffinity struct {
@@ -3110,6 +3562,22 @@ type ReservationAffinity struct {
 	Values []string `json:"values,omitempty"`
 }
 */
+
+// +kcc:proto=google.cloud.compute.v1.ResourceCommitment
+type ResourceCommitment struct {
+	// Name of the accelerator type or GPU resource. Specify this field only when the type of hardware resource is ACCELERATOR.
+	// +kcc:proto:field=google.cloud.compute.v1.ResourceCommitment.accelerator_type
+	AcceleratorType *string `json:"acceleratorType,omitempty"`
+
+	// The quantity of the hardware resource that you want to commit to purchasing (in a type-dependent unit). - For vCPUs, you must specify an integer value. - For memory, you specify the amount of MB that you want. The value you specify must be a multiple of 256 MB, with up to 6.5 GB of memory per every vCPU. - For GPUs, you must specify an integer value. - For Local SSD disks, you must specify the amount in GB. The size of a single Local SSD disk is 375 GB.
+	// +kcc:proto:field=google.cloud.compute.v1.ResourceCommitment.amount
+	Amount *int64 `json:"amount,omitempty"`
+
+	// The type of hardware resource that you want to specify. You can specify any of the following values: - VCPU - MEMORY - LOCAL_SSD - ACCELERATOR Specify as a separate entry in the list for each individual resource type.
+	//  Check the Type enum for the list of possible values.
+	// +kcc:proto:field=google.cloud.compute.v1.ResourceCommitment.type
+	Type *string `json:"type,omitempty"`
+}
 
 /* found existing non-generated go type with proto tag "google.cloud.compute.v1.RolloutPlan", skipping
 
@@ -4127,6 +4595,31 @@ type ServiceAccount struct {
 }
 */
 
+/* found existing non-generated go type "ShareSettings", skipping
+
+// +kcc:proto=google.cloud.compute.v1.ShareSettings
+type ShareSettings struct {
+	// A map of project id and project config. This is only valid when share_type's value is SPECIFIC_PROJECTS.
+	// +kcc:proto:field=google.cloud.compute.v1.ShareSettings.project_map
+	ProjectMap map[string]ShareSettingsProjectConfig `json:"projectMap,omitempty"`
+
+	// Type of sharing for this shared-reservation
+	//  Check the ShareType enum for the list of possible values.
+	// +kcc:proto:field=google.cloud.compute.v1.ShareSettings.share_type
+	ShareType *string `json:"shareType,omitempty"`
+}
+*/
+
+/* found existing non-generated go type "ShareSettingsProjectConfig", skipping
+
+// +kcc:proto=google.cloud.compute.v1.ShareSettingsProjectConfig
+type ShareSettingsProjectConfig struct {
+	// The project ID, should be same as the key of this project config in the parent map.
+	// +kcc:proto:field=google.cloud.compute.v1.ShareSettingsProjectConfig.project_id
+	ProjectID *string `json:"projectID,omitempty"`
+}
+*/
+
 /* unreachable type ShieldedInstanceConfig
 // +kcc:proto=google.cloud.compute.v1.ShieldedInstanceConfig
 type ShieldedInstanceConfig struct {
@@ -4463,6 +4956,43 @@ type Tags struct {
 }
 */
 
+// +kcc:proto=google.cloud.compute.v1.UpcomingMaintenance
+type UpcomingMaintenance struct {
+	// Indicates if the maintenance can be customer triggered.
+	// +kcc:proto:field=google.cloud.compute.v1.UpcomingMaintenance.can_reschedule
+	CanReschedule *bool `json:"canReschedule,omitempty"`
+
+	// The latest time for the planned maintenance window to start. This timestamp value is in RFC3339 text format.
+	// +kcc:proto:field=google.cloud.compute.v1.UpcomingMaintenance.latest_window_start_time
+	LatestWindowStartTime *string `json:"latestWindowStartTime,omitempty"`
+
+	// Indicates whether the UpcomingMaintenance will be triggered on VM shutdown.
+	// +kcc:proto:field=google.cloud.compute.v1.UpcomingMaintenance.maintenance_on_shutdown
+	MaintenanceOnShutdown *bool `json:"maintenanceOnShutdown,omitempty"`
+
+	// The reasons for the maintenance. Only valid for vms.
+	//  Check the MaintenanceReasons enum for the list of possible values.
+	// +kcc:proto:field=google.cloud.compute.v1.UpcomingMaintenance.maintenance_reasons
+	MaintenanceReasons []string `json:"maintenanceReasons,omitempty"`
+
+	// Check the MaintenanceStatus enum for the list of possible values.
+	// +kcc:proto:field=google.cloud.compute.v1.UpcomingMaintenance.maintenance_status
+	MaintenanceStatus *string `json:"maintenanceStatus,omitempty"`
+
+	// Defines the type of maintenance.
+	//  Check the Type enum for the list of possible values.
+	// +kcc:proto:field=google.cloud.compute.v1.UpcomingMaintenance.type
+	Type *string `json:"type,omitempty"`
+
+	// The time by which the maintenance disruption will be completed. This timestamp value is in RFC3339 text format.
+	// +kcc:proto:field=google.cloud.compute.v1.UpcomingMaintenance.window_end_time
+	WindowEndTime *string `json:"windowEndTime,omitempty"`
+
+	// The current start time of the maintenance window. This timestamp value is in RFC3339 text format.
+	// +kcc:proto:field=google.cloud.compute.v1.UpcomingMaintenance.window_start_time
+	WindowStartTime *string `json:"windowStartTime,omitempty"`
+}
+
 /* found existing non-generated go type with proto tag "google.cloud.compute.v1.VmExtensionPolicy", skipping
 
 // +kcc:proto=google.cloud.compute.v1.VmExtensionPolicy
@@ -4781,118 +5311,6 @@ type WireProperties struct {
 	FaultResponse *string `json:"faultResponse,omitempty"`
 }
 
-/* found existing non-generated go type "AcceleratorConfig", skipping
-
-// +kcc:proto=google.cloud.compute.v1beta.AcceleratorConfig
-type AcceleratorConfig struct {
-	// The number of the guest accelerator cards exposed to this instance.
-	// +kcc:proto:field=google.cloud.compute.v1beta.AcceleratorConfig.accelerator_count
-	AcceleratorCount *int32 `json:"acceleratorCount,omitempty"`
-
-	// Full or partial URL of the accelerator type resource to attach to this instance. For example: projects/my-project/zones/us-central1-c/acceleratorTypes/nvidia-tesla-p100 If you are creating an instance template, specify only the accelerator name. See GPUs on Compute Engine for a full list of accelerator types.
-	// +kcc:proto:field=google.cloud.compute.v1beta.AcceleratorConfig.accelerator_type
-	AcceleratorType *string `json:"acceleratorType,omitempty"`
-}
-*/
-
-/* found existing non-generated go type "AllocationAggregateReservation", skipping
-
-// +kcc:proto=google.cloud.compute.v1beta.AllocationAggregateReservation
-type AllocationAggregateReservation struct {
-	// [Output only] List of resources currently in use.
-	// +kcc:proto:field=google.cloud.compute.v1beta.AllocationAggregateReservation.in_use_resources
-	InUseResources []AllocationAggregateReservationReservedResourceInfo `json:"inUseResources,omitempty"`
-
-	// List of reserved resources (CPUs, memory, accelerators).
-	// +kcc:proto:field=google.cloud.compute.v1beta.AllocationAggregateReservation.reserved_resources
-	ReservedResources []AllocationAggregateReservationReservedResourceInfo `json:"reservedResources,omitempty"`
-
-	// The VM family that all instances scheduled against this reservation must belong to.
-	//  Check the VmFamily enum for the list of possible values.
-	// +kcc:proto:field=google.cloud.compute.v1beta.AllocationAggregateReservation.vm_family
-	VMFamily *string `json:"vmFamily,omitempty"`
-
-	// The workload type of the instances that will target this reservation.
-	//  Check the WorkloadType enum for the list of possible values.
-	// +kcc:proto:field=google.cloud.compute.v1beta.AllocationAggregateReservation.workload_type
-	WorkloadType *string `json:"workloadType,omitempty"`
-}
-*/
-
-/* found existing non-generated go type "AllocationAggregateReservationReservedResourceInfo", skipping
-
-// +kcc:proto=google.cloud.compute.v1beta.AllocationAggregateReservationReservedResourceInfo
-type AllocationAggregateReservationReservedResourceInfo struct {
-	// Properties of accelerator resources in this reservation.
-	// +kcc:proto:field=google.cloud.compute.v1beta.AllocationAggregateReservationReservedResourceInfo.accelerator
-	Accelerator *AllocationAggregateReservationReservedResourceInfoAccelerator `json:"accelerator,omitempty"`
-}
-*/
-
-/* found existing non-generated go type "AllocationAggregateReservationReservedResourceInfoAccelerator", skipping
-
-// +kcc:proto=google.cloud.compute.v1beta.AllocationAggregateReservationReservedResourceInfoAccelerator
-type AllocationAggregateReservationReservedResourceInfoAccelerator struct {
-	// Number of accelerators of specified type.
-	// +kcc:proto:field=google.cloud.compute.v1beta.AllocationAggregateReservationReservedResourceInfoAccelerator.accelerator_count
-	AcceleratorCount *int32 `json:"acceleratorCount,omitempty"`
-
-	// Full or partial URL to accelerator type. e.g. "projects/{PROJECT}/zones/{ZONE}/acceleratorTypes/ct4l"
-	// +kcc:proto:field=google.cloud.compute.v1beta.AllocationAggregateReservationReservedResourceInfoAccelerator.accelerator_type
-	AcceleratorType *string `json:"acceleratorType,omitempty"`
-}
-*/
-
-/* found existing non-generated go type "AllocationSpecificSkuAllocationAllocatedInstancePropertiesReservedDisk", skipping
-
-// +kcc:proto=google.cloud.compute.v1beta.AllocationSpecificSKUAllocationAllocatedInstancePropertiesReservedDisk
-type AllocationSpecificSkuAllocationAllocatedInstancePropertiesReservedDisk struct {
-	// Specifies the size of the disk in base-2 GB.
-	// +kcc:proto:field=google.cloud.compute.v1beta.AllocationSpecificSKUAllocationAllocatedInstancePropertiesReservedDisk.disk_size_gb
-	DiskSizeGB *int64 `json:"diskSizeGB,omitempty"`
-
-	// Specifies the disk interface to use for attaching this disk, which is either SCSI or NVME. The default is SCSI. For performance characteristics of SCSI over NVMe, see Local SSD performance.
-	//  Check the Interface enum for the list of possible values.
-	// +kcc:proto:field=google.cloud.compute.v1beta.AllocationSpecificSKUAllocationAllocatedInstancePropertiesReservedDisk.interface
-	Interface *string `json:"interface,omitempty"`
-}
-*/
-
-/* found existing non-generated go type "AllocationSpecificSkuAllocationReservedInstanceProperties", skipping
-
-// +kcc:proto=google.cloud.compute.v1beta.AllocationSpecificSKUAllocationReservedInstanceProperties
-type AllocationSpecificSkuAllocationReservedInstanceProperties struct {
-	// Specifies accelerator type and count.
-	// +kcc:proto:field=google.cloud.compute.v1beta.AllocationSpecificSKUAllocationReservedInstanceProperties.guest_accelerators
-	GuestAccelerators []AcceleratorConfig `json:"guestAccelerators,omitempty"`
-
-	// Specifies amount of local ssd to reserve with each instance. The type of disk is local-ssd.
-	// +kcc:proto:field=google.cloud.compute.v1beta.AllocationSpecificSKUAllocationReservedInstanceProperties.local_ssds
-	LocalSsds []AllocationSpecificSkuAllocationAllocatedInstancePropertiesReservedDisk `json:"localSsds,omitempty"`
-
-	// An opaque location hint used to place the allocation close to other resources. This field is for use by internal tools that use the public API.
-	// +kcc:proto:field=google.cloud.compute.v1beta.AllocationSpecificSKUAllocationReservedInstanceProperties.location_hint
-	LocationHint *string `json:"locationHint,omitempty"`
-
-	// Specifies type of machine (name only) which has fixed number of vCPUs and fixed amount of memory. This also includes specifying custom machine type following custom-NUMBER_OF_CPUS-AMOUNT_OF_MEMORY pattern.
-	// +kcc:proto:field=google.cloud.compute.v1beta.AllocationSpecificSKUAllocationReservedInstanceProperties.machine_type
-	MachineType *string `json:"machineType,omitempty"`
-
-	// Specifies the number of hours after reservation creation where instances using the reservation won't be scheduled for maintenance.
-	// +kcc:proto:field=google.cloud.compute.v1beta.AllocationSpecificSKUAllocationReservedInstanceProperties.maintenance_freeze_duration_hours
-	MaintenanceFreezeDurationHours *int32 `json:"maintenanceFreezeDurationHours,omitempty"`
-
-	// Specifies the frequency of planned maintenance events. The accepted values are: `PERIODIC`.
-	//  Check the MaintenanceInterval enum for the list of possible values.
-	// +kcc:proto:field=google.cloud.compute.v1beta.AllocationSpecificSKUAllocationReservedInstanceProperties.maintenance_interval
-	MaintenanceInterval *string `json:"maintenanceInterval,omitempty"`
-
-	// Minimum cpu platform the reservation.
-	// +kcc:proto:field=google.cloud.compute.v1beta.AllocationSpecificSKUAllocationReservedInstanceProperties.min_cpu_platform
-	MinCPUPlatform *string `json:"minCPUPlatform,omitempty"`
-}
-*/
-
 /* found existing non-generated go type "FutureReservation", skipping
 
 // +kcc:proto=google.cloud.compute.v1beta.FutureReservation
@@ -5168,32 +5586,25 @@ type FutureReservationTimeWindow struct {
 }
 */
 
-/* found existing non-generated go type "ShareSettings", skipping
+/* found existing non-generated go type with proto tag "google.cloud.compute.v1.Commitment", skipping
 
-// +kcc:proto=google.cloud.compute.v1beta.ShareSettings
-type ShareSettings struct {
+// +kcc:observedstate:proto=google.cloud.compute.v1.Commitment
+type CommitmentObservedState struct {
+	// [Output Only] Creation timestamp in RFC3339 text format.
+	// +kcc:proto:field=google.cloud.compute.v1.Commitment.creation_timestamp
+	CreationTimestamp *string `json:"creationTimestamp,omitempty"`
 
-	// TODO: unsupported map type with key string and value message
+	// [Output Only] The unique identifier for the resource. This identifier is defined by the server.
+	// +kcc:proto:field=google.cloud.compute.v1.Commitment.id
+	ID *uint64 `json:"id,omitempty"`
 
+	// [Output Only] Type of the resource. Always compute#commitment for commitments.
+	// +kcc:proto:field=google.cloud.compute.v1.Commitment.kind
+	Kind *string `json:"kind,omitempty"`
 
-	// A List of Project names to specify consumer projects for this shared-reservation. This is only valid when share_type's value is SPECIFIC_PROJECTS.
-	// +kcc:proto:field=google.cloud.compute.v1beta.ShareSettings.projects
-	Projects []string `json:"projects,omitempty"`
-
-	// Type of sharing for this shared-reservation
-	//  Check the ShareType enum for the list of possible values.
-	// +kcc:proto:field=google.cloud.compute.v1beta.ShareSettings.share_type
-	ShareType *string `json:"shareType,omitempty"`
-}
-*/
-
-/* found existing non-generated go type "ShareSettingsProjectConfig", skipping
-
-// +kcc:proto=google.cloud.compute.v1beta.ShareSettingsProjectConfig
-type ShareSettingsProjectConfig struct {
-	// The project ID, should be same as the key of this project config in the parent map.
-	// +kcc:proto:field=google.cloud.compute.v1beta.ShareSettingsProjectConfig.project_id
-	ProjectID *string `json:"projectID,omitempty"`
+	// [Output Only] Server-defined URL for the resource.
+	// +kcc:proto:field=google.cloud.compute.v1.Commitment.self_link
+	SelfLink *string `json:"selfLink,omitempty"`
 }
 */
 
