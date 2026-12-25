@@ -257,25 +257,6 @@ func (a *BackupPlanAssociationAdapter) Export(ctx context.Context) (*unstructure
 	if mapCtx.Err() != nil {
 		return nil, mapCtx.Err()
 	}
-	if a.projectMapper != nil {
-		if obj.Spec.BackupPlanRef != nil && obj.Spec.BackupPlanRef.External != "" {
-			if normalized, err := a.projectMapper.ReplaceProjectNumberWithIDInLink(ctx, obj.Spec.BackupPlanRef.External); err == nil {
-				obj.Spec.BackupPlanRef.External = normalized
-			}
-		}
-		if obj.Spec.Resource != nil {
-			if obj.Spec.Resource.ComputeInstanceRef != nil && obj.Spec.Resource.ComputeInstanceRef.External != "" {
-				if normalized, err := a.projectMapper.ReplaceProjectNumberWithIDInLink(ctx, obj.Spec.Resource.ComputeInstanceRef.External); err == nil {
-					obj.Spec.Resource.ComputeInstanceRef.External = normalized
-				}
-			}
-			if obj.Spec.Resource.SQLInstanceRef != nil && obj.Spec.Resource.SQLInstanceRef.External != "" {
-				if normalized, err := a.projectMapper.ReplaceProjectNumberWithIDInLink(ctx, obj.Spec.Resource.SQLInstanceRef.External); err == nil {
-					obj.Spec.Resource.SQLInstanceRef.External = normalized
-				}
-			}
-		}
-	}
 	obj.Spec.ProjectRef = &refs.ProjectRef{External: a.id.Parent().ProjectID}
 	obj.Spec.Location = a.id.Parent().Location
 	uObj, err := runtime.DefaultUnstructuredConverter.ToUnstructured(obj)
