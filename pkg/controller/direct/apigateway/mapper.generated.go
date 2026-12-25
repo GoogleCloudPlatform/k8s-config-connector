@@ -25,11 +25,11 @@ package apigateway
 
 import (
 	pb "cloud.google.com/go/apigateway/apiv1/apigatewaypb"
-	krmapigatewayv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/apigateway/v1alpha1"
 	krmapigatewayv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/apigateway/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 )
 
+/* found existing non-generated mapping function "APIGatewayAPIConfigSpec_v1alpha1_FromProto", skipping
 func APIGatewayAPIConfigSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ApiConfig) *krmapigatewayv1alpha1.APIGatewayAPIConfigSpec {
 	if in == nil {
 		return nil
@@ -48,24 +48,30 @@ func APIGatewayAPIConfigSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *p
 	out.ManagedServiceConfigs = direct.Slice_FromProto(mapCtx, in.ManagedServiceConfigs, ApiconfigManagedServiceConfigs_v1alpha1_FromProto)
 	return out
 }
-func APIGatewayAPIConfigSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmapigatewayv1alpha1.APIGatewayAPIConfigSpec) *pb.ApiConfig {
-	if in == nil {
-		return nil
+*/
+
+/*
+found existing non-generated mapping function "APIGatewayAPIConfigSpec_v1alpha1_ToProto", skipping
+
+	func APIGatewayAPIConfigSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmapigatewayv1alpha1.APIGatewayAPIConfigSpec) *pb.ApiConfig {
+		if in == nil {
+			return nil
+		}
+		out := &pb.ApiConfig{}
+		// MISSING: Name
+		// MISSING: CreateTime
+		// MISSING: UpdateTime
+		// MISSING: Labels
+		out.DisplayName = direct.ValueOf(in.DisplayName)
+		// MISSING: GatewayServiceAccount
+		// MISSING: ServiceConfigID
+		// MISSING: State
+		out.OpenapiDocuments = direct.Slice_ToProto(mapCtx, in.OpenapiDocuments, ApiconfigOpenapiDocuments_v1alpha1_ToProto)
+		out.GrpcServices = direct.Slice_ToProto(mapCtx, in.GrpcServices, ApiconfigGrpcServices_v1alpha1_ToProto)
+		out.ManagedServiceConfigs = direct.Slice_ToProto(mapCtx, in.ManagedServiceConfigs, ApiconfigManagedServiceConfigs_v1alpha1_ToProto)
+		return out
 	}
-	out := &pb.ApiConfig{}
-	// MISSING: Name
-	// MISSING: CreateTime
-	// MISSING: UpdateTime
-	// MISSING: Labels
-	out.DisplayName = direct.ValueOf(in.DisplayName)
-	// MISSING: GatewayServiceAccount
-	// MISSING: ServiceConfigID
-	// MISSING: State
-	out.OpenapiDocuments = direct.Slice_ToProto(mapCtx, in.OpenapiDocuments, ApiconfigOpenapiDocuments_v1alpha1_ToProto)
-	out.GrpcServices = direct.Slice_ToProto(mapCtx, in.GrpcServices, ApiconfigGrpcServices_v1alpha1_ToProto)
-	out.ManagedServiceConfigs = direct.Slice_ToProto(mapCtx, in.ManagedServiceConfigs, ApiconfigManagedServiceConfigs_v1alpha1_ToProto)
-	return out
-}
+*/
 func APIGatewayAPIObservedState_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Api) *krmapigatewayv1beta1.APIGatewayAPIObservedState {
 	if in == nil {
 		return nil

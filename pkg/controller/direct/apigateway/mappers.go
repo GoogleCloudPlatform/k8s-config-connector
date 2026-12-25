@@ -37,6 +37,48 @@ func APIGatewayAPISpec_ToProto(mapCtx *direct.MapContext, in *krm.APIGatewayAPIS
 	return APIGatewayAPISpec_v1beta1_ToProto(mapCtx, in)
 }
 
+func APIGatewayAPIConfigSpec_FromProto(mapCtx *direct.MapContext, in *pb.ApiConfig) *krmv1alpha1.APIGatewayAPIConfigSpec {
+	return APIGatewayAPIConfigSpec_v1alpha1_FromProto(mapCtx, in)
+}
+
+func APIGatewayAPIConfigSpec_ToProto(mapCtx *direct.MapContext, in *krmv1alpha1.APIGatewayAPIConfigSpec) *pb.ApiConfig {
+	return APIGatewayAPIConfigSpec_v1alpha1_ToProto(mapCtx, in)
+}
+
+func APIGatewayAPIConfigSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ApiConfig) *krmv1alpha1.APIGatewayAPIConfigSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krmv1alpha1.APIGatewayAPIConfigSpec{}
+	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
+	if in.GetGatewayServiceAccount() != "" {
+		out.GatewayConfig = &krmv1alpha1.ApiconfigGatewayConfig{
+			BackendConfig: krmv1alpha1.ApiconfigBackendConfig{
+				GoogleServiceAccount: in.GetGatewayServiceAccount(),
+			},
+		}
+	}
+	out.OpenapiDocuments = direct.Slice_FromProto(mapCtx, in.OpenapiDocuments, ApiconfigOpenapiDocuments_v1alpha1_FromProto)
+	out.GrpcServices = direct.Slice_FromProto(mapCtx, in.GrpcServices, ApiconfigGrpcServices_v1alpha1_FromProto)
+	out.ManagedServiceConfigs = direct.Slice_FromProto(mapCtx, in.ManagedServiceConfigs, ApiconfigManagedServiceConfigs_v1alpha1_FromProto)
+	return out
+}
+
+func APIGatewayAPIConfigSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmv1alpha1.APIGatewayAPIConfigSpec) *pb.ApiConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ApiConfig{}
+	out.DisplayName = direct.ValueOf(in.DisplayName)
+	if in.GatewayConfig != nil {
+		out.GatewayServiceAccount = in.GatewayConfig.BackendConfig.GoogleServiceAccount
+	}
+	out.OpenapiDocuments = direct.Slice_ToProto(mapCtx, in.OpenapiDocuments, ApiconfigOpenapiDocuments_v1alpha1_ToProto)
+	out.GrpcServices = direct.Slice_ToProto(mapCtx, in.GrpcServices, ApiconfigGrpcServices_v1alpha1_ToProto)
+	out.ManagedServiceConfigs = direct.Slice_ToProto(mapCtx, in.ManagedServiceConfigs, ApiconfigManagedServiceConfigs_v1alpha1_ToProto)
+	return out
+}
+
 // Handcoded mappers for APIGatewayAPIConfig sub-structs (v1alpha1).
 // These custom types deviate from protobuf naming because the CRD schema uses
 // ApiconfigOpenapiDocuments, ApiconfigGrpcServices, and ApiconfigManagedServiceConfigs,
