@@ -31,17 +31,26 @@ source "${REPO_ROOT}/dev/tools/goimports.sh"
 cd ${REPO_ROOT}/dev/tools/controllerbuilder
 ./generate-proto.sh
 
+# --- v1alpha1 ---
+${CONTROLLERBUILDER} generate-types \
+  --service google.cloud.apigateway.v1 \
+  --api-version apigateway.cnrm.cloud.google.com/v1alpha1 \
+  --include-skipped-output \
+  --resource APIGatewayAPIConfig:ApiConfig
 
+# --- v1beta1 ---
 ${CONTROLLERBUILDER} generate-types \
   --service google.cloud.apigateway.v1 \
   --api-version apigateway.cnrm.cloud.google.com/v1beta1 \
   --include-skipped-output \
   --resource APIGatewayAPI:Api
 
+# --- mappers ---
 ${CONTROLLERBUILDER} generate-mapper \
   --service google.cloud.apigateway.v1 \
   --api-version apigateway.cnrm.cloud.google.com/v1beta1 \
-  --include-skipped-output
+  --include-skipped-output \
+  --multiversion
 
 cd ${REPO_ROOT}
 dev/tasks/generate-crds
