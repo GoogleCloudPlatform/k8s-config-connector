@@ -144,6 +144,10 @@ func (a *adapter) Find(ctx context.Context) (bool, error) {
 		return false, fmt.Errorf("getting CCInsightsPhraseMatcher %q: %w", a.id, err)
 	}
 
+	if err := a.id.FromExternal(actual.Name); err != nil {
+		return false, fmt.Errorf("parsing phrase matcher name %q: %w", actual.Name, err)
+	}
+
 	a.actual = actual
 	return true, nil
 }
@@ -247,7 +251,6 @@ func (a *adapter) Export(ctx context.Context) (*unstructured.Unstructured, error
 	if a.actual == nil {
 		return nil, fmt.Errorf("Find() not called")
 	}
-	u := &unstructured.Unstructured{}
 
 	obj := &krm.CCInsightsPhraseMatcher{}
 	mapCtx := &direct.MapContext{}
@@ -262,9 +265,9 @@ func (a *adapter) Export(ctx context.Context) (*unstructured.Unstructured, error
 		return nil, err
 	}
 
+	u := &unstructured.Unstructured{Object: uObj}
 	u.SetName(a.id.Phrase_matcher)
 	u.SetGroupVersionKind(krm.CCInsightsPhraseMatcherGVK)
-	u.Object = uObj
 	return u, nil
 }
 
