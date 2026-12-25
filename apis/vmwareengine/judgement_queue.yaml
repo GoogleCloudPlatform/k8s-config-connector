@@ -134,6 +134,38 @@ entries:
     status: resolved
     resolution: edited
     note: replaced ProjectRef and Location with inlined *parent.ProjectAndLocationRef; removed inapplicable ResourceID from singleton Spec
+  - kind: VMwareEngineDNSForwarding
+    group: vmwareengine.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: open
+  - kind: VMwareEngineDNSForwarding
+    group: vmwareengine.cnrm.cloud.google.com
+    reason: identity-root-unknown
+    detail: pattern "projects/{project}/locations/{location}/privateClouds/{private_cloud}/dnsForwarding" contains ancestor segment(s) privateClouds/{private_cloud} with no matching reference or field on VMwareEngineDNSForwardingSpec
+    status: open
+  - kind: VMwareEngineDNSForwarding
+    group: vmwareengine.cnrm.cloud.google.com
+    reason: identity-server-generated-id
+    detail: proto marks the resource .name field OUTPUT_ONLY; confirm whether the resource ID is server-generated or client-specified via a Create request *_id parameter
+    status: open
+  - kind: VMwareEngineDNSForwarding
+    group: vmwareengine.cnrm.cloud.google.com
+    reason: verify-resource-docs-link
+    detail: 'none of these loaded as a page ending in /v1/projects.locations.privateClouds.dnsForwarding: https://docs.cloud.google.com/solutions/vmware-as-a-service/docs/reference/rest/v1/projects.locations.privateClouds.dnsForwarding'
+    status: open
+  - kind: VMwareEngineDNSForwarding
+    group: vmwareengine.cnrm.cloud.google.com
+    field: .spec.location
+    reason: location-or-parent-ref
+    detail: the parent is projects/{project}/locations/{location}/privateClouds/{private_cloud}, which already names the location; a reference to it could replace location and the root reference
+    status: open
+  - kind: VMwareEngineDNSForwarding
+    group: vmwareengine.cnrm.cloud.google.com
+    field: .spec.privateCloudRef
+    reason: parent-ref-guessed
+    detail: emitted as a reference to PrivateCloudRef, read from the privateClouds segment of projects/{project}/locations/{location}/privateClouds/{private_cloud}/dnsForwarding; the field name comes from the pattern rather than the proto, so confirm both the name and the target
+    status: open
   - kind: VMwareEngineLoggingServer
     group: vmwareengine.cnrm.cloud.google.com
     reason: untriaged-bulk-generation

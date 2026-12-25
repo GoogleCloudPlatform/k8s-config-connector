@@ -39,6 +39,12 @@
 - **Mock Implementation**: Implemented `GetDnsBindPermission`, `GrantDnsBindPermission`, and `RevokeDnsBindPermission` in `mockgcp/mockvmwareengine/dnsbindpermission.go`. Handled singleton lifecycle in storage by returning a default instance (`Name: fqn`) on first retrieval when not yet stored.
 - **Harness & Alignment**: Added `VMwareEngineDNSBindPermission` to mock-supported kinds in `config/tests/samples/create/harness.go`. Generated and aligned `_http_mock.log` with zero discrepancies against the authentic real-GCP baseline. Verified all VMware Engine fixtures and log alignment pass cleanly.
 
+### [2026-12-25] VMwareEngineDNSForwarding Greenfield Step 1a Prepopulation
+- **Context**: Prepopulating direct KRM types, identity, reference, CRD, and `judgement_queue.yaml` for `VMwareEngineDNSForwarding` (proto `google.cloud.vmwareengine.v1.DnsForwarding`).
+- **Parent Pattern & Singleton**: The resource has URL pattern `projects/{project}/locations/{location}/privateClouds/{private_cloud}/dnsForwarding` with Get and Update RPCs (no Create or Delete RPC). `generate-types` utilized existing `--allow-non-declarative` flag in the prepopulate block.
+- **Release Bundle**: Added `VMwareEngineDNSForwarding` in alphabetical order to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+
+
 
 
 

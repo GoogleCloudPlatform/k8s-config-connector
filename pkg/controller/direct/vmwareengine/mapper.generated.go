@@ -109,6 +109,24 @@ func AutoscalingSettings_Thresholds_v1alpha1_ToProto(mapCtx *direct.MapContext, 
 	out.ScaleIn = direct.ValueOf(in.ScaleIn)
 	return out
 }
+func DNSForwarding_ForwardingRule_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DnsForwarding_ForwardingRule) *krmvmwareenginev1alpha1.DNSForwarding_ForwardingRule {
+	if in == nil {
+		return nil
+	}
+	out := &krmvmwareenginev1alpha1.DNSForwarding_ForwardingRule{}
+	out.Domain = direct.LazyPtr(in.GetDomain())
+	out.NameServers = in.NameServers
+	return out
+}
+func DNSForwarding_ForwardingRule_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmvmwareenginev1alpha1.DNSForwarding_ForwardingRule) *pb.DnsForwarding_ForwardingRule {
+	if in == nil {
+		return nil
+	}
+	out := &pb.DnsForwarding_ForwardingRule{}
+	out.Domain = direct.ValueOf(in.Domain)
+	out.NameServers = in.NameServers
+	return out
+}
 func ExternalAccessRule_IPRange_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ExternalAccessRule_IpRange) *krmvmwareenginev1alpha1.ExternalAccessRule_IPRange {
 	if in == nil {
 		return nil
@@ -363,6 +381,44 @@ func VMwareEngineDNSBindPermissionSpec_v1alpha1_ToProto(mapCtx *direct.MapContex
 	}
 	out := &pb.DnsBindPermission{}
 	// MISSING: Name
+	return out
+}
+func VMwareEngineDNSForwardingObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DnsForwarding) *krmvmwareenginev1alpha1.VMwareEngineDNSForwardingObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krmvmwareenginev1alpha1.VMwareEngineDNSForwardingObservedState{}
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
+	return out
+}
+func VMwareEngineDNSForwardingObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmvmwareenginev1alpha1.VMwareEngineDNSForwardingObservedState) *pb.DnsForwarding {
+	if in == nil {
+		return nil
+	}
+	out := &pb.DnsForwarding{}
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
+	return out
+}
+func VMwareEngineDNSForwardingSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DnsForwarding) *krmvmwareenginev1alpha1.VMwareEngineDNSForwardingSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krmvmwareenginev1alpha1.VMwareEngineDNSForwardingSpec{}
+	// MISSING: Name
+	out.ForwardingRules = direct.Slice_FromProto(mapCtx, in.ForwardingRules, DNSForwarding_ForwardingRule_v1alpha1_FromProto)
+	return out
+}
+func VMwareEngineDNSForwardingSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmvmwareenginev1alpha1.VMwareEngineDNSForwardingSpec) *pb.DnsForwarding {
+	if in == nil {
+		return nil
+	}
+	out := &pb.DnsForwarding{}
+	// MISSING: Name
+	out.ForwardingRules = direct.Slice_ToProto(mapCtx, in.ForwardingRules, DNSForwarding_ForwardingRule_v1alpha1_ToProto)
 	return out
 }
 func VMwareEngineExternalAccessRuleObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ExternalAccessRule) *krmvmwareenginev1alpha1.VMwareEngineExternalAccessRuleObservedState {
