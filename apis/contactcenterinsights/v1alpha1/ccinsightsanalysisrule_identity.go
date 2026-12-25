@@ -107,7 +107,9 @@ func (obj *CCInsightsAnalysisRule) GetIdentity(ctx context.Context, reader clien
 		if !isProjectMatch(statusIdentity.Project, specIdentity.Project) || statusIdentity.Location != specIdentity.Location {
 			return nil, fmt.Errorf("cannot change CCInsightsAnalysisRule identity parent (old=%q, new parent=%s/%s)", externalRef, specIdentity.Project, specIdentity.Location)
 		}
-		specIdentity.Project = statusIdentity.Project
+		if isDigits(specIdentity.Project) && !isDigits(statusIdentity.Project) {
+			specIdentity.Project = statusIdentity.Project
+		}
 		specIdentity.AnalysisRule = statusIdentity.AnalysisRule
 	}
 

@@ -173,9 +173,11 @@ func (a *adapter) Create(ctx context.Context, createOp *directbase.CreateOperati
 	}
 	log.V(2).Info("successfully created CCInsightsAnalysisRule", "name", created.Name)
 
-	if err := a.id.FromExternal(created.Name); err != nil {
+	parsedID := &krm.CCInsightsAnalysisRuleIdentity{}
+	if err := parsedID.FromExternal(created.Name); err != nil {
 		return fmt.Errorf("parsing server-assigned analysis rule name %q: %w", created.Name, err)
 	}
+	a.id.AnalysisRule = parsedID.AnalysisRule
 
 	return a.updateStatus(ctx, createOp, created)
 }

@@ -15,9 +15,12 @@
 package v1alpha1
 
 import (
+	"context"
 	"testing"
 
+	refs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/google/go-cmp/cmp"
+	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
 func TestCCInsightsAnalysisRuleIdentity_FromExternal(t *testing.T) {
@@ -113,6 +116,108 @@ func TestCCInsightsAnalysisRuleRef_ValidateExternal(t *testing.T) {
 			r := &CCInsightsAnalysisRuleRef{}
 			if err := r.ValidateExternal(tt.ref); (err != nil) != tt.wantErr {
 				t.Errorf("CCInsightsAnalysisRuleRef.ValidateExternal() error = %v, wantErr %v", err, tt.wantErr)
+			}
+		})
+	}
+}
+
+func TestCCInsightsAnalysisRule_GetIdentity(t *testing.T) {
+	ctx := context.Background()
+	ptrStr := func(s string) *string { return &s }
+
+	tests := []struct {
+		name        string
+		obj         *CCInsightsAnalysisRule
+		wantProject string
+		wantRule    string
+		wantErr     bool
+	}{
+		{
+			name: "spec with project ID and no status externalRef",
+			obj: &CCInsightsAnalysisRule{
+				ObjectMeta: metav1.ObjectMeta{
+					Name: "rule-1",
+				},
+				Spec: CCInsightsAnalysisRuleSpec{
+					ProjectRef: &refs.ProjectRef{External: "my-project"},
+					Location:   ptrStr("us-central1"),
+				},
+			},
+			wantProject: "my-project",
+			wantRule:    "rule-1",
+			wantErr:     false,
+		},
+		{
+			name: "status externalRef has project number, spec has project ID",
+			obj: &CCInsightsAnalysisRule{
+				ObjectMeta: metav1.ObjectMeta{
+					Name: "rule-1",
+				},
+				Spec: CCInsightsAnalysisRuleSpec{
+					ProjectRef: &refs.ProjectRef{External: "my-project"},
+					Location:   ptrStr("us-central1"),
+				},
+				Status: CCInsightsAnalysisRuleStatus{
+					ExternalRef: ptrStr("projects/123456789/locations/us-central1/analysisRules/server-assigned-id"),
+				},
+			},
+			wantProject: "my-project",
+			wantRule:    "server-assigned-id",
+			wantErr:     false,
+		},
+		{
+			name: "status externalRef has project ID, spec has project ID",
+			obj: &CCInsightsAnalysisRule{
+				ObjectMeta: metav1.ObjectMeta{
+					Name: "rule-1",
+				},
+				Spec: CCInsightsAnalysisRuleSpec{
+					ProjectRef: &refs.ProjectRef{External: "my-project"},
+					Location:   ptrStr("us-central1"),
+				},
+				Status: CCInsightsAnalysisRuleStatus{
+					ExternalRef: ptrStr("projects/my-project/locations/us-central1/analysisRules/server-assigned-id"),
+				},
+			},
+			wantProject: "my-project",
+			wantRule:    "server-assigned-id",
+			wantErr:     false,
+		},
+		{
+			name: "status externalRef location mismatch",
+			obj: &CCInsightsAnalysisRule{
+				ObjectMeta: metav1.ObjectMeta{
+					Name: "rule-1",
+				},
+				Spec: CCInsightsAnalysisRuleSpec{
+					ProjectRef: &refs.ProjectRef{External: "my-project"},
+					Location:   ptrStr("us-central1"),
+				},
+				Status: CCInsightsAnalysisRuleStatus{
+					ExternalRef: ptrStr("projects/my-project/locations/us-east1/analysisRules/server-assigned-id"),
+				},
+			},
+			wantErr: true,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			id, err := tt.obj.GetIdentity(ctx, nil)
+			if (err != nil) != tt.wantErr {
+				t.Fatalf("GetIdentity() error = %v, wantErr %v", err, tt.wantErr)
+			}
+			if !tt.wantErr {
+				ruleID, ok := id.(*CCInsightsAnalysisRuleIdentity)
+				if !ok {
+					t.Fatalf("unexpected identity type: %T", id)
+				}
+				if ruleID.Project != tt.wantProject {
+					t.Errorf("ruleID.Project = %q, want %q", ruleID.Project, tt.wantProject)
+				}
+				if ruleID.AnalysisRule != tt.wantRule {
+					t.Errorf("ruleID.AnalysisRule = %q, want %q", ruleID.AnalysisRule, tt.wantRule)
+				}
 			}
 		})
 	}
