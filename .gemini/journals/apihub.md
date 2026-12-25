@@ -123,6 +123,12 @@
 - **Non-Declarative Handling**: The GCP HostProjectRegistrationService provides `CreateHostProjectRegistration`, `GetHostProjectRegistration`, and `ListHostProjectRegistrations`, but lacks an `UpdateHostProjectRegistration` or `DeleteHostProjectRegistration` RPC. To allow scaffolding the resource, `--allow-non-declarative` was passed to `generate-types` in `apis/apihub/generate.sh`. APIHubHostProjectRegistration is already approved in `tests/apichecks/testdata/experimental_kinds.txt`.
 - **Generation & Identity**: Configured `APIHubHostProjectRegistration:HostProjectRegistration` in `apis/apihub/generate.sh` for `generate-types` and `generate-identity`. Scaffolding generated `apihubhostprojectregistration_types.go`, identity, reference, deepcopy, CRD, and mapper functions. Added `APIHubHostProjectRegistration` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`. Open items recorded in `apis/apihub/judgement_queue.yaml` for Step 1b triage.
 
+### 2026-12-25 Greenfield Types and Identity Finalization for APIHubHostProjectRegistration
+- **Context**: Triaged `judgement_queue.yaml` and finalized KRM types and identity for APIHubHostProjectRegistration (Issue #19782).
+- **Hierarchy & Parent**: APIHubHostProjectRegistration is a regional project-parented resource under `projects/{project}/locations/{location}/hostProjectRegistrations/{hostProjectRegistration}`. Inlined `*parent.ProjectAndLocationRef` in `APIHubHostProjectRegistrationSpec` to replace separate `projectRef` and `location`.
+- **References**: Converted `spec.gcpProject` (`google.api.resource_reference` to `cloudresourcemanager.googleapis.com/Project`) to typed reference `spec.gcpProjectRef` (`*refsv1beta1.ProjectRef`).
+- **Generation & Alignment**: Re-ran `apis/apihub/generate.sh` to update mappers, deepcopy, and CRDs. Triaged all 3 open entries in `apis/apihub/judgement_queue.yaml`. Re-recorded golden exceptions in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`. All apichecks, unit tests, and identity conformance tests pass.
+
 
 
 

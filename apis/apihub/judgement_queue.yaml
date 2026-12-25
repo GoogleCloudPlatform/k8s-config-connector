@@ -25,19 +25,25 @@ entries:
     group: apihub.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
-    status: open
+    status: resolved
+    resolution: edited
+    note: inlined *parent.ProjectAndLocationRef, converted gcpProject to gcpProjectRef (*refsv1beta1.ProjectRef), and verified identity and references
   - kind: APIHubHostProjectRegistration
     group: apihub.cnrm.cloud.google.com
     field: .spec.gcpProject
     reason: authoritative-proto-reference
     detail: the proto marks this field as a reference to cloudresourcemanager.googleapis.com/Project (google.api.resource_reference); confirm whether it should be a KCC reference
-    status: open
+    status: resolved
+    resolution: edited
+    note: converted to gcpProjectRef (*refsv1beta1.ProjectRef)
   - kind: APIHubHostProjectRegistration
     group: apihub.cnrm.cloud.google.com
     field: .spec.location
     reason: location-or-parent-ref
     detail: parent.ProjectAndLocationRef in apis/common/parent, inlined, could replace projectRef and location; the CRD keeps the same keys
-    status: open
+    status: resolved
+    resolution: edited
+    note: replaced ProjectRef and Location with inlined *parent.ProjectAndLocationRef
   - kind: APIHubPlugin
     group: apihub.cnrm.cloud.google.com
     field: .spec.configTemplate.authConfigTemplate.serviceAccount

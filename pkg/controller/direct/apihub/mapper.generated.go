@@ -214,7 +214,9 @@ func APIHubHostProjectRegistrationSpec_FromProto(mapCtx *direct.MapContext, in *
 	}
 	out := &krm.APIHubHostProjectRegistrationSpec{}
 	// MISSING: Name
-	out.GcpProject = direct.LazyPtr(in.GetGcpProject())
+	if in.GetGcpProject() != "" {
+		out.GcpProjectRef = &refsv1beta1.ProjectRef{External: in.GetGcpProject()}
+	}
 	return out
 }
 func APIHubHostProjectRegistrationSpec_ToProto(mapCtx *direct.MapContext, in *krm.APIHubHostProjectRegistrationSpec) *pb.HostProjectRegistration {
@@ -223,7 +225,9 @@ func APIHubHostProjectRegistrationSpec_ToProto(mapCtx *direct.MapContext, in *kr
 	}
 	out := &pb.HostProjectRegistration{}
 	// MISSING: Name
-	out.GcpProject = direct.ValueOf(in.GcpProject)
+	if in.GcpProjectRef != nil {
+		out.GcpProject = in.GcpProjectRef.External
+	}
 	return out
 }
 func APIHubInstanceObservedState_FromProto(mapCtx *direct.MapContext, in *pb.ApiHubInstance) *krm.APIHubInstanceObservedState {
