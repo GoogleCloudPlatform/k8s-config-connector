@@ -1,0 +1,11 @@
+GET https://healthcare.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/datasets/${datasetID}?alt=json
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "name": "projects/${projectId}/locations/us-central1/datasets/healthcaredataset${uniqueId}",
+  "satisfiesPzi": true,
+  "timeZone": "America/New_York"
+}

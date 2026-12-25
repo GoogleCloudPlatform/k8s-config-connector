@@ -1,5 +1,7 @@
+# Phase: CREATE
 GET https://healthcare.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/datasets/${datasetID}?alt=json
 Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 404 Not Found
 Content-Type: application/json; charset=UTF-8
@@ -14,13 +16,6 @@ X-Xss-Protection: 0
 {
   "error": {
     "code": 404,
-    "errors": [
-      {
-        "domain": "global",
-        "message": "dataset \"projects/${projectId}/locations/us-central1/datasets/healthcareconsentstore${uniqueId}\" not found",
-        "reason": "notFound"
-      }
-    ],
     "message": "dataset \"projects/${projectId}/locations/us-central1/datasets/healthcareconsentstore${uniqueId}\" not found",
     "status": "NOT_FOUND"
   }
@@ -30,6 +25,7 @@ X-Xss-Protection: 0
 
 POST https://healthcare.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/datasets?alt=json&datasetId=${datasetID}
 Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 {
   "name": "healthcareconsentstore${uniqueId}"
@@ -46,36 +42,14 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "done": true,
-  "name": "projects/${projectId}/locations/us-central1/datasets/healthcareconsentstore${uniqueId}/operations/${operationID}",
-  "response": {
-    "@type": "type.googleapis.com/google.cloud.healthcare.v1.Dataset",
-    "name": "projects/${projectId}/locations/us-central1/datasets/healthcareconsentstore${uniqueId}"
-  }
+  "name": "projects/${projectId}/locations/us-central1/datasets/healthcareconsentstore${uniqueId}/operations/${operationID}"
 }
 
 ---
 
 GET https://healthcare.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/datasets/${datasetID}?alt=json
 Content-Type: application/json
-
-200 OK
-Content-Type: application/json; charset=UTF-8
-Server: ESF
-Vary: Origin
-Vary: X-Origin
-Vary: Referer
-X-Content-Type-Options: nosniff
-X-Frame-Options: SAMEORIGIN
-X-Xss-Protection: 0
-
-{
-  "name": "projects/${projectId}/locations/us-central1/datasets/healthcareconsentstore${uniqueId}"
-}
-
----
-
-GET https://healthcare.googleapis.com/v1/projects/${projectId}/locations/us-central1/datasets/${datasetID}/consentStores/healthcareconsentstore-${uniqueId}?alt=json&prettyPrint=false
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 404 Not Found
 Content-Type: application/json; charset=UTF-8
@@ -90,13 +64,51 @@ X-Xss-Protection: 0
 {
   "error": {
     "code": 404,
-    "errors": [
-      {
-        "domain": "global",
-        "message": "consentStore \"projects/${projectId}/locations/us-central1/datasets/healthcareconsentstore${uniqueId}/consentStores/healthcareconsentstore-${uniqueId}\" not found",
-        "reason": "notFound"
-      }
-    ],
+    "message": "dataset not initialized",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+GET https://healthcare.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/datasets/${datasetID}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "name": "projects/${projectId}/locations/us-central1/datasets/healthcareconsentstore${uniqueId}",
+  "satisfiesPzi": true,
+  "timeZone": "UTC"
+}
+
+---
+
+GET https://healthcare.googleapis.com/v1/projects/${projectId}/locations/us-central1/datasets/${datasetID}/consentStores/healthcareconsentstore-${uniqueId}?alt=json&prettyPrint=false
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
     "message": "consentStore \"projects/${projectId}/locations/us-central1/datasets/healthcareconsentstore${uniqueId}/consentStores/healthcareconsentstore-${uniqueId}\" not found",
     "status": "NOT_FOUND"
   }
@@ -106,6 +118,7 @@ X-Xss-Protection: 0
 
 POST https://healthcare.googleapis.com/v1/projects/${projectId}/locations/us-central1/datasets/${datasetID}/consentStores?alt=json&consentStoreId=healthcareconsentstore-${uniqueId}&prettyPrint=false
 Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 {
   "defaultConsentTtl": "90000s",
@@ -138,7 +151,9 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: UPDATE
 GET https://healthcare.googleapis.com/v1/projects/${projectId}/locations/us-central1/datasets/${datasetID}/consentStores/healthcareconsentstore-${uniqueId}?alt=json&prettyPrint=false
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -164,6 +179,7 @@ X-Xss-Protection: 0
 
 PATCH https://healthcare.googleapis.com/v1/projects/${projectId}/locations/us-central1/datasets/${datasetID}/consentStores/healthcareconsentstore-${uniqueId}?alt=json&prettyPrint=false&updateMask=defaultConsentTtl%2CenableConsentCreateOnUpdate
 Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 {
   "defaultConsentTtl": "100000s"
@@ -190,7 +206,9 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: DELETE
 GET https://healthcare.googleapis.com/v1/projects/${projectId}/locations/us-central1/datasets/${datasetID}/consentStores/healthcareconsentstore-${uniqueId}?alt=json&prettyPrint=false
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -214,6 +232,7 @@ X-Xss-Protection: 0
 ---
 
 DELETE https://healthcare.googleapis.com/v1/projects/${projectId}/locations/us-central1/datasets/${datasetID}/consentStores/healthcareconsentstore-${uniqueId}?alt=json&prettyPrint=false
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -231,6 +250,7 @@ X-Xss-Protection: 0
 
 GET https://healthcare.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/datasets/${datasetID}?alt=json
 Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -243,13 +263,16 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "name": "projects/${projectId}/locations/us-central1/datasets/healthcareconsentstore${uniqueId}"
+  "name": "projects/${projectId}/locations/us-central1/datasets/healthcareconsentstore${uniqueId}",
+  "satisfiesPzi": true,
+  "timeZone": "UTC"
 }
 
 ---
 
 DELETE https://healthcare.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/datasets/${datasetID}?alt=json
 Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8

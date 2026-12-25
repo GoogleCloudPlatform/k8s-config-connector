@@ -1,0 +1,54 @@
+2,3c2
+< GET https://healthcare.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/datasets/${datasetID}?alt=json
+< Content-Type: application/json
+---
+> GET https://healthcare.googleapis.com/v1/projects/${projectId}/locations/us-central1/datasets/${datasetID}?alt=json&prettyPrint=false
+25c24
+< POST https://healthcare.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/datasets?alt=json&datasetId=${datasetID}
+---
+> POST https://healthcare.googleapis.com/v1/projects/${projectId}/locations/us-central1/datasets?alt=json&datasetId=${datasetID}&prettyPrint=false
+29d27
+<   "name": "healthcaredataset${uniqueId}",
+49,50c47
+< GET https://healthcare.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/datasets/${datasetID}?alt=json
+< Content-Type: application/json
+---
+> GET https://healthcare.googleapis.com/v1/projects/${projectId}/locations/us-central1/datasets/${datasetID}/operations/${operationID}?alt=json&prettyPrint=false
+52c49
+< 404 Not Found
+---
+> 200 OK
+63,66c60,66
+<   "error": {
+<     "code": 404,
+<     "message": "dataset not initialized",
+<     "status": "NOT_FOUND"
+---
+>   "done": true,
+>   "name": "projects/${projectId}/locations/us-central1/datasets/healthcaredataset${uniqueId}/operations/${operationID}",
+>   "response": {
+>     "@type": "type.googleapis.com/google.cloud.healthcare.v1.Dataset",
+>     "name": "projects/${projectId}/locations/us-central1/datasets/healthcaredataset${uniqueId}",
+>     "satisfiesPzi": true,
+>     "timeZone": "UTC"
+72,73c72
+< GET https://healthcare.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/datasets/${datasetID}?alt=json
+< Content-Type: application/json
+---
+> GET https://healthcare.googleapis.com/v1/projects/${projectId}/locations/us-central1/datasets/${datasetID}?alt=json&prettyPrint=false
+94c93
+< PATCH https://healthcare.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/datasets/${datasetID}?alt=json&updateMask=timeZone
+---
+> PATCH https://healthcare.googleapis.com/v1/projects/${projectId}/locations/us-central1/datasets/${datasetID}?alt=json&prettyPrint=false&updateMask=timeZone
+119,120c118,119
+< GET https://healthcare.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/datasets/${datasetID}?alt=json
+< Content-Type: application/json
+---
+> # Phase: DELETE
+> GET https://healthcare.googleapis.com/v1/projects/${projectId}/locations/us-central1/datasets/${datasetID}?alt=json&prettyPrint=false
+140,142c139
+< # Phase: DELETE
+< DELETE https://healthcare.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/datasets/${datasetID}?alt=json
+< Content-Type: application/json
+---
+> DELETE https://healthcare.googleapis.com/v1/projects/${projectId}/locations/us-central1/datasets/${datasetID}?alt=json&prettyPrint=false

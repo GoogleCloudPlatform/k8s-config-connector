@@ -1,6 +1,5 @@
-GET https://healthcare.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/datasets/${datasetID}?alt=json
-Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+# Phase: CREATE
+GET https://healthcare.googleapis.com/v1/projects/${projectId}/locations/us-central1/datasets/${datasetID}?alt=json&prettyPrint=false
 
 404 Not Found
 Content-Type: application/json; charset=UTF-8
@@ -15,13 +14,6 @@ X-Xss-Protection: 0
 {
   "error": {
     "code": 404,
-    "errors": [
-      {
-        "domain": "global",
-        "message": "dataset \"projects/${projectId}/locations/us-central1/datasets/healthcaredataset${uniqueId}\" not found",
-        "reason": "notFound"
-      }
-    ],
     "message": "dataset \"projects/${projectId}/locations/us-central1/datasets/healthcaredataset${uniqueId}\" not found",
     "status": "NOT_FOUND"
   }
@@ -29,14 +21,30 @@ X-Xss-Protection: 0
 
 ---
 
-POST https://healthcare.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/datasets?alt=json&datasetId=${datasetID}
+POST https://healthcare.googleapis.com/v1/projects/${projectId}/locations/us-central1/datasets?alt=json&datasetId=${datasetID}&prettyPrint=false
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 {
-  "name": "healthcaredataset${uniqueId}",
   "timeZone": "UTC"
 }
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "name": "projects/${projectId}/locations/us-central1/datasets/healthcaredataset${uniqueId}/operations/${operationID}"
+}
+
+---
+
+GET https://healthcare.googleapis.com/v1/projects/${projectId}/locations/us-central1/datasets/${datasetID}/operations/${operationID}?alt=json&prettyPrint=false
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -54,15 +62,14 @@ X-Xss-Protection: 0
   "response": {
     "@type": "type.googleapis.com/google.cloud.healthcare.v1.Dataset",
     "name": "projects/${projectId}/locations/us-central1/datasets/healthcaredataset${uniqueId}",
+    "satisfiesPzi": true,
     "timeZone": "UTC"
   }
 }
 
 ---
 
-GET https://healthcare.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/datasets/${datasetID}?alt=json
-Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+GET https://healthcare.googleapis.com/v1/projects/${projectId}/locations/us-central1/datasets/${datasetID}?alt=json&prettyPrint=false
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -76,14 +83,60 @@ X-Xss-Protection: 0
 
 {
   "name": "projects/${projectId}/locations/us-central1/datasets/healthcaredataset${uniqueId}",
+  "satisfiesPzi": true,
   "timeZone": "UTC"
 }
 
 ---
 
-DELETE https://healthcare.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/datasets/${datasetID}?alt=json
+# Phase: UPDATE
+PATCH https://healthcare.googleapis.com/v1/projects/${projectId}/locations/us-central1/datasets/${datasetID}?alt=json&prettyPrint=false&updateMask=timeZone
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+{
+  "timeZone": "America/New_York"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "name": "projects/${projectId}/locations/us-central1/datasets/healthcaredataset${uniqueId}",
+  "satisfiesPzi": true,
+  "timeZone": "America/New_York"
+}
+
+---
+
+# Phase: DELETE
+GET https://healthcare.googleapis.com/v1/projects/${projectId}/locations/us-central1/datasets/${datasetID}?alt=json&prettyPrint=false
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "name": "projects/${projectId}/locations/us-central1/datasets/healthcaredataset${uniqueId}",
+  "satisfiesPzi": true,
+  "timeZone": "America/New_York"
+}
+
+---
+
+DELETE https://healthcare.googleapis.com/v1/projects/${projectId}/locations/us-central1/datasets/${datasetID}?alt=json&prettyPrint=false
 
 200 OK
 Content-Type: application/json; charset=UTF-8

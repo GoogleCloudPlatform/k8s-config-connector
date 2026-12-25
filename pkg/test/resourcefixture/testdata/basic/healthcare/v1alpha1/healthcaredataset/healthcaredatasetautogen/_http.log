@@ -1,0 +1,157 @@
+# Phase: CREATE
+GET https://healthcare.googleapis.com/v1/projects/${projectId}/locations/us-central1/datasets/${datasetID}?alt=json&prettyPrint=false
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "Dataset projects/${projectId}/locations/us-central1/datasets/healthcaredataset${uniqueId} not found.",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://healthcare.googleapis.com/v1/projects/${projectId}/locations/us-central1/datasets?alt=json&datasetId=${datasetID}&prettyPrint=false
+Content-Type: application/json
+
+{
+  "timeZone": "UTC"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "name": "projects/${projectId}/locations/us-central1/datasets/healthcaredataset${uniqueId}/operations/${operationID}"
+}
+
+---
+
+GET https://healthcare.googleapis.com/v1/projects/${projectId}/locations/us-central1/datasets/${datasetID}/operations/${operationID}?alt=json&prettyPrint=false
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.healthcare.v1.OperationMetadata",
+    "apiMethodName": "google.cloud.healthcare.v1.dataset.DatasetService.CreateDataset",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "logsUrl": "https://console.cloud.google.com/logs/query?advancedFilter=operation.id%3Dprojects%2F${projectId}%2Flocations%2Fus-central1%2Fdatasets%2Fhealthcaredataset${uniqueId}%2Foperations%2F${operationID}%0Atimestamp+%3E%3D+%222026-12-24T17%3A28%3A17Z%22%0Atimestamp+%3C%3D+%222026-12-24T18%3A28%3A22Z%22\u0026project=${projectId}\u0026interval=NO_LIMIT"
+  },
+  "name": "projects/${projectId}/locations/us-central1/datasets/healthcaredataset${uniqueId}/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.cloud.healthcare.v1.dataset.Dataset",
+    "name": "projects/${projectId}/locations/us-central1/datasets/healthcaredataset${uniqueId}",
+    "timeZone": "UTC"
+  }
+}
+
+---
+
+GET https://healthcare.googleapis.com/v1/projects/${projectId}/locations/us-central1/datasets/${datasetID}?alt=json&prettyPrint=false
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "name": "projects/${projectId}/locations/us-central1/datasets/healthcaredataset${uniqueId}",
+  "satisfiesPzi": true,
+  "timeZone": "UTC"
+}
+
+---
+
+# Phase: UPDATE
+PATCH https://healthcare.googleapis.com/v1/projects/${projectId}/locations/us-central1/datasets/${datasetID}?alt=json&prettyPrint=false&updateMask=timeZone
+Content-Type: application/json
+
+{
+  "timeZone": "America/New_York"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "name": "projects/${projectId}/locations/us-central1/datasets/healthcaredataset${uniqueId}",
+  "satisfiesPzi": true,
+  "timeZone": "America/New_York"
+}
+
+---
+
+# Phase: DELETE
+GET https://healthcare.googleapis.com/v1/projects/${projectId}/locations/us-central1/datasets/${datasetID}?alt=json&prettyPrint=false
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "name": "projects/${projectId}/locations/us-central1/datasets/healthcaredataset${uniqueId}",
+  "satisfiesPzi": true,
+  "timeZone": "America/New_York"
+}
+
+---
+
+DELETE https://healthcare.googleapis.com/v1/projects/${projectId}/locations/us-central1/datasets/${datasetID}?alt=json&prettyPrint=false
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{}
