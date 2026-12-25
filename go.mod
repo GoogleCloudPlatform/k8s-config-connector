@@ -126,6 +126,7 @@ require (
 	cloud.google.com/go/sql v0.7.0
 	cloud.google.com/go/storage v1.70.0
 	cloud.google.com/go/storageinsights v1.8.0
+	cloud.google.com/go/storagetransfer v1.19.0
 	cloud.google.com/go/support v1.14.0
 	cloud.google.com/go/talent v1.13.0
 	cloud.google.com/go/translate v1.17.0

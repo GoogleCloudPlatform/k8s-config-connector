@@ -3844,6 +3844,7 @@ PROTO_FILES=(
     ${VERSION_DIR}/google/spanner/admin/database/v1/*.proto
     ${VERSION_DIR}/google/storage/control/v2/*.proto
     ${VERSION_DIR}/google/storage/v1/*.proto
+    ${VERSION_DIR}/google/storagetransfer/v1/*.proto
     ${VERSION_DIR}/google/pubsub/v1/*.proto
     ${VERSION_DIR}/google/maps/mapmanagement/*/*.proto
     ${VERSION_DIR}/google/cloud/memorystore/v1/*.proto
