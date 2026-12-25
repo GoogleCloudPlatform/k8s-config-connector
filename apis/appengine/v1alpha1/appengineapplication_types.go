@@ -192,6 +192,7 @@ type Application_IdentityAwareProxyObservedState struct {
 
 // AppEngineApplication is the Schema for the AppEngineApplication API
 // +k8s:openapi-gen=true
+// +kubebuilder:metadata:labels="cnrm.cloud.google.com/experimental=true"
 type AppEngineApplication struct {
 	metav1.TypeMeta   `json:",inline"`
 	metav1.ObjectMeta `json:"metadata,omitempty"`

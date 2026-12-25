@@ -1,0 +1,6 @@
+- caisURL: //appengine.googleapis.com/apps/${projectId}
+  group: appengine.cnrm.cloud.google.com
+  kind: AppEngineApplication
+  name: ${projectId}
+  namespace: ${uniqueId}
+  version: v1alpha1

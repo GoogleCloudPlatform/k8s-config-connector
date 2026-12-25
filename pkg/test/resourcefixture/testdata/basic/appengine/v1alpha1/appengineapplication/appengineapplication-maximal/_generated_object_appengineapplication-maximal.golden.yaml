@@ -1,0 +1,47 @@
+apiVersion: appengine.cnrm.cloud.google.com/v1alpha1
+kind: AppEngineApplication
+metadata:
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 2
+  labels:
+    cnrm-test: "true"
+  name: ${projectId}
+  namespace: ${uniqueId}
+spec:
+  authDomain: example.com
+  databaseType: CLOUD_DATASTORE_COMPATIBILITY
+  defaultCookieExpiration: 43200s
+  dispatchRules:
+  - domain: '*'
+    path: /api/*
+    service: default
+  featureSettings:
+    splitHealthChecks: false
+    useContainerOptimizedOS: false
+  gcrDomain: gcr.io
+  iap:
+    enabled: false
+  locationID: us-central
+  projectRef:
+    external: ${projectId}
+  serviceAccountRef:
+    name: sa-${uniqueId}
+  servingStatus: USER_DISABLED
+status:
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  externalRef: apps/${projectId}
+  observedGeneration: 2
+  observedState:
+    codeBucket: staging.${projectId}.appspot.com
+    defaultBucket: ${projectId}.appspot.com
+    defaultHostname: ${projectId}.uc.r.appspot.com
+    iap:
+      oauth2ClientSecretSha256: 8ac950188678f9bb3524b275130332b511bf5092394da6975b5fb9e84302f026
+    id: 1111111111111111

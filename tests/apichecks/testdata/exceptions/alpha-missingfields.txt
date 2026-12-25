@@ -1252,22 +1252,6 @@
 [missing_field] crd=apikeyskeys.apikeys.cnrm.cloud.google.com version=v1alpha1: field ".spec.restrictions.browserKeyRestrictions.allowedReferrers[]" is not set in unstructured objects
 [missing_field] crd=apikeyskeys.apikeys.cnrm.cloud.google.com version=v1alpha1: field ".spec.restrictions.iosKeyRestrictions.allowedBundleIds[]" is not set in unstructured objects
 [missing_field] crd=apikeyskeys.apikeys.cnrm.cloud.google.com version=v1alpha1: field ".spec.restrictions.serverKeyRestrictions.allowedIps[]" is not set in unstructured objects
-[missing_field] crd=appengineapplications.appengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.authDomain" is not set in unstructured objects
-[missing_field] crd=appengineapplications.appengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.databaseType" is not set in unstructured objects
-[missing_field] crd=appengineapplications.appengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.defaultCookieExpiration" is not set in unstructured objects
-[missing_field] crd=appengineapplications.appengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.dispatchRules[].domain" is not set in unstructured objects
-[missing_field] crd=appengineapplications.appengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.dispatchRules[].path" is not set in unstructured objects
-[missing_field] crd=appengineapplications.appengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.dispatchRules[].service" is not set in unstructured objects
-[missing_field] crd=appengineapplications.appengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.featureSettings.splitHealthChecks" is not set in unstructured objects
-[missing_field] crd=appengineapplications.appengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.featureSettings.useContainerOptimizedOS" is not set in unstructured objects
-[missing_field] crd=appengineapplications.appengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.gcrDomain" is not set in unstructured objects
-[missing_field] crd=appengineapplications.appengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.iap.enabled" is not set in unstructured objects
-[missing_field] crd=appengineapplications.appengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.iap.oauth2ClientID" is not set in unstructured objects
-[missing_field] crd=appengineapplications.appengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.iap.oauth2ClientSecret" is not set in unstructured objects
-[missing_field] crd=appengineapplications.appengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.locationID" is not set in unstructured objects
-[missing_field] crd=appengineapplications.appengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=appengineapplications.appengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.serviceAccountRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=appengineapplications.appengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.servingStatus" is not set in unstructured objects
 [missing_field] crd=appengineauthorizedcertificates.appengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.certificateRawData.privateKey" is not set in unstructured objects
 [missing_field] crd=appengineauthorizedcertificates.appengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.certificateRawData.publicCertificate" is not set in unstructured objects
 [missing_field] crd=appengineauthorizedcertificates.appengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.displayName" is not set in unstructured objects
