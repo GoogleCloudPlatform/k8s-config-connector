@@ -1,0 +1,6 @@
+- caisURL: //apihub.googleapis.com/projects/${projectId}/locations/us-central1/hostProjectRegistrations/${TEST_DEPENDENT_ORG_PROJECT_ID}
+  group: apihub.cnrm.cloud.google.com
+  kind: APIHubHostProjectRegistration
+  name: apihubhostprojectregistration-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1
