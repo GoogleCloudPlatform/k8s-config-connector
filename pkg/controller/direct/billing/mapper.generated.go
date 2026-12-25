@@ -82,6 +82,7 @@ func BillingProjectBillingInfoObservedState_FromProto(mapCtx *direct.MapContext,
 	out := &krm.BillingProjectBillingInfoObservedState{}
 	// MISSING: Name
 	out.ProjectID = direct.LazyPtr(in.GetProjectId())
+	// MISSING: BillingAccountName
 	out.BillingEnabled = direct.LazyPtr(in.GetBillingEnabled())
 	return out
 }
@@ -92,6 +93,7 @@ func BillingProjectBillingInfoObservedState_ToProto(mapCtx *direct.MapContext, i
 	out := &pb.ProjectBillingInfo{}
 	// MISSING: Name
 	out.ProjectId = direct.ValueOf(in.ProjectID)
+	// MISSING: BillingAccountName
 	out.BillingEnabled = direct.ValueOf(in.BillingEnabled)
 	return out
 }
@@ -101,7 +103,7 @@ func BillingProjectBillingInfoSpec_FromProto(mapCtx *direct.MapContext, in *pb.P
 	}
 	out := &krm.BillingProjectBillingInfoSpec{}
 	// MISSING: Name
-	out.BillingAccountName = direct.LazyPtr(in.GetBillingAccountName())
+	// MISSING: BillingAccountName
 	return out
 }
 func BillingProjectBillingInfoSpec_ToProto(mapCtx *direct.MapContext, in *krm.BillingProjectBillingInfoSpec) *pb.ProjectBillingInfo {
@@ -110,6 +112,6 @@ func BillingProjectBillingInfoSpec_ToProto(mapCtx *direct.MapContext, in *krm.Bi
 	}
 	out := &pb.ProjectBillingInfo{}
 	// MISSING: Name
-	out.BillingAccountName = direct.ValueOf(in.BillingAccountName)
+	// MISSING: BillingAccountName
 	return out
 }

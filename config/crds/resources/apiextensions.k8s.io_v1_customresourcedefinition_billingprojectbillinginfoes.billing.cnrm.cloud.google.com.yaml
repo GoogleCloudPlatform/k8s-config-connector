@@ -63,10 +63,35 @@ spec:
             description: BillingProjectBillingInfoSpec defines the desired state of
               BillingProjectBillingInfo
             properties:
-              billingAccountName:
-                description: The resource name of the billing account associated with
-                  the project, if any. For example, `billingAccounts/012345-567890-ABCDEF`.
-                type: string
+              billingAccountRef:
+                description: The billing account associated with the project, if any.
+                  For example, `billingAccounts/012345-567890-ABCDEF`.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: A reference to an externally managed BillingAccount
+                      resource. Should be in the format "billingAccounts/{billingAccountID}".
+                    type: string
+                  name:
+                    description: The name of a BillingAccount resource.
+                    type: string
+                  namespace:
+                    description: The namespace of a BillingAccount resource.
+                    type: string
+                type: object
               projectRef:
                 description: The project that this resource belongs to.
                 oneOf:
@@ -99,10 +124,6 @@ spec:
                     description: The `namespace` field of a `Project` resource.
                     type: string
                 type: object
-              resourceID:
-                description: The BillingProjectBillingInfo name. If not given, the
-                  metadata.name will be used.
-                type: string
             required:
             - projectRef
             type: object

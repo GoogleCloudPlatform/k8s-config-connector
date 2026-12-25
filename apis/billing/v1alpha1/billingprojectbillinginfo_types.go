@@ -15,8 +15,7 @@
 // API sources for BillingProjectBillingInfo, recorded by generate-types:
 // +kcc:source:proto=https://github.com/googleapis/googleapis/blob/1765b559c42386788ff0c6412491277b4791107a/google/cloud/billing/v1/cloud_billing.proto
 // +kcc:source:service-docs=https://cloud.google.com/billing/docs/apis
-// +kcc:guess=source-link reason=verify-resource-docs-link
-// +kcc:source:resource-docs=https://docs.cloud.google.com/billing/docs/apis/reference/rest/v1/projects.billingInfo
+// +kcc:source:resource-docs=https://cloud.google.com/billing/docs/reference/rest/v1/ProjectBillingInfo
 
 package v1alpha1
 
@@ -35,12 +34,10 @@ type BillingProjectBillingInfoSpec struct {
 	// The project that this resource belongs to.
 	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
 
-	// The BillingProjectBillingInfo name. If not given, the metadata.name will be used.
-	ResourceID *string `json:"resourceID,omitempty"`
-	// The resource name of the billing account associated with the project, if
-	//  any. For example, `billingAccounts/012345-567890-ABCDEF`.
+	// The billing account associated with the project, if any.
+	// For example, `billingAccounts/012345-567890-ABCDEF`.
 	// +kcc:proto:field=google.cloud.billing.v1.ProjectBillingInfo.billing_account_name
-	BillingAccountName *string `json:"billingAccountName,omitempty"`
+	BillingAccountRef *BillingAccountRef `json:"billingAccountRef,omitempty"`
 }
 
 // BillingProjectBillingInfoStatus defines the config connector machine state of BillingProjectBillingInfo
