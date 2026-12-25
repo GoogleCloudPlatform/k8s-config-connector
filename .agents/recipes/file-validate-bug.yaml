@@ -122,7 +122,7 @@ start:
         with nothing else in the file:
 
         issues_output:
-          issues:                 # one per controller bug or script mistake; [] when there is none
+          issues:                 # one per controller bug, plus at most one combined script-mistake issue per Kind; [] when there is none
             # A controller bug:
             - key: "<Kind>:<check-slug>"   # e.g. DialogflowGeneratorEvaluation:create-lro-identity
               title: "<Kind>: <what is wrong, in a line>"
@@ -137,18 +137,18 @@ start:
 
                 **Reproduce**: `GCP_PROJECT_ID=<project> hack/manual-validate/<kind>/validate.sh`
                 (the PR adds the script).
-            # A script mistake:
-            - key: "<Kind>:script:<check-slug>"   # a shared helper: "harness:<helper>:<slug>"
-              title: "Verify <Kind>: fix validate.sh - <what is wrong, in a line>"
+            # Script mistake(s) for this Kind (combine ALL validate.sh mistakes into ONE issue):
+            - key: "<Kind>:script"          # a shared lib.sh helper bug instead uses "harness:<helper>:<slug>"
+              title: "Verify <Kind>: fix validate.sh - <summary of what is wrong, in a line>"
               labels: [validate-kind/bug, overseer/validate-kind]
               body: |
                 Fix the validation script of <Kind> and run it again, with
                 `.gemini/skills/manual-validate-controller/SKILL.md`. The tests are cumulative: fix the
-                check, never drop or weaken it.
+                checks, never drop or weaken them.
 
-                **What fails**: the check, what it expected and what it got, as the receipts say.
+                **What fails**: every script mistake found, what each check expected and what it got, as the receipts say.
 
-                **Evidence**: the lines of the receipts that show it, quoted.
+                **Evidence**: the lines of the receipts that show each mistake, quoted.
 
                 **Why it is the script**: what the script (or the `lib.sh` helper) does wrong, and
                 what it should do instead.
@@ -161,9 +161,13 @@ start:
             are not.
 
         Rules:
-        - The key is the Kind and a short slug of what is wrong: the same bug found again keeps its key.
-          A script mistake's key has `:script:` after the Kind; one in a shared helper of `lib.sh` is
-          `harness:<helper>:<slug>` (e.g. `harness:mv_expect_audit:lro-entries`), whichever Kind showed it.
+        - The key is the Kind and a short slug of what is wrong for controller bugs (`<Kind>:<check-slug>`):
+          the same bug found again keeps its key.
+        - Combine all script mistakes in `hack/manual-validate/<kind>/` into a SINGLE issue with the
+          exact deterministic key `<Kind>:script` (never invent per-failure `:script:<slug>` keys).
+          This avoids spawning parallel conflicting PRs for the same `validate.sh` and ensures
+          `open-issues` deduplication holds across runs. A mistake in a shared helper of `lib.sh`
+          instead uses `harness:<helper>:<slug>` (e.g. `harness:mv_expect_audit:lro-entries`).
         - Labels exactly as above: `[validate-kind/bug]` for a controller bug,
           `[validate-kind/bug, overseer/validate-kind]` for a script mistake.
         - Quote evidence; do not invent values the receipts do not show.
