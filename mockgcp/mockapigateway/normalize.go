@@ -15,6 +15,8 @@
 package mockapigateway
 
 import (
+	"strings"
+
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockgcpregistry"
 )
 
@@ -24,4 +26,13 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 }
 
 func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcpregistry.NormalizingVisitor) {
+	if !strings.Contains(event.URL(), "apigateway.googleapis.com") {
+		return
+	}
+
+	event.VisitResponseStringValues(func(path string, value string) {
+		if strings.HasSuffix(path, "serviceConfigId") && value != "" {
+			replacements.ReplaceStringValue(value, "${uniqueId}-service-config")
+		}
+	})
 }
