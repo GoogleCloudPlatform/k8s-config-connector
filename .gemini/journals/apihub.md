@@ -129,6 +129,14 @@
 - **References**: Converted `spec.gcpProject` (`google.api.resource_reference` to `cloudresourcemanager.googleapis.com/Project`) to typed reference `spec.gcpProjectRef` (`*refsv1beta1.ProjectRef`).
 - **Generation & Alignment**: Re-ran `apis/apihub/generate.sh` to update mappers, deepcopy, and CRDs. Triaged all 3 open entries in `apis/apihub/judgement_queue.yaml`. Re-recorded golden exceptions in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`. All apichecks, unit tests, and identity conformance tests pass.
 
+### 2026-12-25 Greenfield Mock-Only Controller, MockGCP, and Release for APIHubHostProjectRegistration
+- **Context**: Greenfield Mock-Only controller, fuzzer, MockGCP service, E2E fixtures, and release for APIHubHostProjectRegistration (Issue #19787).
+- **Controller & Fuzzer**: Generated `apihubhostprojectregistration_controller.go` and `apihubhostprojectregistration_fuzzer.generated.go` via one-shot controllerbuilder commands. Registered in `static_config.go` with `registry.CannotBeDeleted()`. Configured custom comparison normalization in `Update()` to account for GCP project ID vs project number returned by the API.
+- **MockGCP Implementation**: Added `hostProjectRegistrationName` and `parseHostProjectRegistrationName` to `mockgcp/mockapihub/names.go`. Implemented `GetHostProjectRegistration`, `CreateHostProjectRegistration`, and `ListHostProjectRegistrations` in `mockgcp/mockapihub/apihubhostprojectregistration.go`, normalizing `gcpProject` to project numbers matching real GCP semantics. Registered the gRPC and HTTP handlers in `mockgcp/mockapihub/service.go`.
+- **E2E Fixtures & Golden Outputs**: Created `apihubhostprojectregistration-minimal` and `apihubhostprojectregistration-maximal` test fixtures without redundant `spec.resourceID`. Recorded `_http_mock.log`, `_generated_object_*.golden.yaml`, and `_identities.yaml` hermetically via MockGCP. Zero real-GCP logs or audit probe logs were generated or committed.
+- **Experimental Marking & Release**: Stamped `// +kubebuilder:metadata:labels="cnrm.cloud.google.com/experimental=true"` on `APIHubHostProjectRegistration` in `apihubhostprojectregistration_types.go` and regenerated CRDs. Verified parent hierarchy (`ProjectAndLocationRef`), passed all apichecks, and removed `APIHubHostProjectRegistration` from `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+
+
 
 
 

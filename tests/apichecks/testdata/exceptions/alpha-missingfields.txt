@@ -1160,9 +1160,6 @@
 [missing_field] crd=apihubdependencies.apihub.cnrm.cloud.google.com version=v1alpha1: field ".spec.consumer.operationResourceName" is not set in unstructured objects
 [missing_field] crd=apihubdependencies.apihub.cnrm.cloud.google.com version=v1alpha1: field ".spec.supplier.operationResourceName" is not set in unstructured objects
 [missing_field] crd=apihubexternalapis.apihub.cnrm.cloud.google.com version=v1alpha1: field ".spec.attributeRefs[]" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=apihubhostprojectregistrations.apihub.cnrm.cloud.google.com version=v1alpha1: field ".spec.gcpProjectRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=apihubhostprojectregistrations.apihub.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
-[missing_field] crd=apihubhostprojectregistrations.apihub.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=apihubinstances.apihub.cnrm.cloud.google.com version=v1alpha1: field ".spec.config.cmekKeyRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=apihubinstances.apihub.cnrm.cloud.google.com version=v1alpha1: field ".spec.config.disableSearch" is not set in unstructured objects
 [missing_field] crd=apihubinstances.apihub.cnrm.cloud.google.com version=v1alpha1: field ".spec.config.encryptionType" is not set in unstructured objects

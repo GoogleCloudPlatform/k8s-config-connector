@@ -406,3 +406,38 @@ func (s *MockService) parseStyleGuideName(name string) (*styleGuideName, error) 
 		return nil, status.Errorf(codes.InvalidArgument, "name %q is not valid", name)
 	}
 }
+
+type hostProjectRegistrationName struct {
+	Project                     *projects.ProjectData
+	Location                    string
+	HostProjectRegistrationName string
+}
+
+func (n *hostProjectRegistrationName) String() string {
+	return "projects/" + n.Project.ID + "/locations/" + n.Location + "/hostProjectRegistrations/" + n.HostProjectRegistrationName
+}
+
+func (n *hostProjectRegistrationName) StringWithProjectNumber() string {
+	return fmt.Sprintf("projects/%d/locations/%s/hostProjectRegistrations/%s", n.Project.Number, n.Location, n.HostProjectRegistrationName)
+}
+
+// parseHostProjectRegistrationName parses a string into a hostProjectRegistrationName.
+// The expected form is projects/<projectIDOrNumber>/locations/<location>/hostProjectRegistrations/<hostProjectRegistrationName>
+func (s *MockService) parseHostProjectRegistrationName(name string) (*hostProjectRegistrationName, error) {
+	tokens := strings.Split(name, "/")
+
+	if len(tokens) == 6 && tokens[0] == "projects" && tokens[2] == "locations" && tokens[4] == "hostProjectRegistrations" {
+		project, err := s.Projects.GetProjectByIDOrNumber(tokens[1])
+		if err != nil {
+			return nil, err
+		}
+
+		return &hostProjectRegistrationName{
+			Project:                     project,
+			Location:                    tokens[3],
+			HostProjectRegistrationName: tokens[5],
+		}, nil
+	} else {
+		return nil, status.Errorf(codes.InvalidArgument, "name %q is not valid", name)
+	}
+}
