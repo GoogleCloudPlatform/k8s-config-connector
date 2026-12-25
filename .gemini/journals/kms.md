@@ -10,3 +10,16 @@
   - Moved `EkmConnection_ServiceResolver` from `types.generated.go` to `kmsekmconnection_types.go`, replacing `service_directory_service` with `ServiceDirectoryServiceRef *servicedirectoryv1beta1.ServiceDirectoryServiceRef`.
   - Regenerated mappers, controller, and round-trip fuzzer in lockstep. Controller now invokes `common.NormalizeGreenfieldReferences`.
   - Updated golden exceptions in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` and `spec_dislike_etag.txt`.
+
+### 2026-12-25 KMSEkmConnection Mock-Only Controller, MockGCP, and Release
+- **Context**: Greenfield Mock-Only implementation of MockGCP and release of `KMSEkmConnection` (Issue #19780).
+- **Problem**: Cloud KMS EkmConnection requires external key manager connectivity/hardware and has no real GCP Delete RPC (`DeleteEkmConnection` does not exist in Cloud KMS API). Real GCP testing is waived, requiring mock-only implementation and validation.
+- **Solution**:
+  - Implemented MockGCP `ekmServer` in `mockgcp/mockkms/ekmconnection.go` supporting `CreateEkmConnection`, `GetEkmConnection`, `UpdateEkmConnection`, and `ListEkmConnections`, parsing X.509 DER certificates to populate output-only certificate metadata (`issuer`, `subject`, `serialNumber`, `sha256Fingerprint`, etc.).
+  - Added normalizers for `.serviceResolvers[].serverCertificates[].notBeforeTime` and `notAfterTime`.
+  - Added minimal and maximal E2E fixtures with ServiceDirectory dependencies and valid self-signed DER certificate. Covered all spec fields, allowing removal of `KMSEkmConnection` exceptions from `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+  - Verified mock golden outputs (`_http_mock.log`, `_generated_object_*.golden.yaml`, `_identities.yaml`) with zero real-GCP logs created.
+  - Labeled CRD with `cnrm.cloud.google.com/experimental=true` and regenerated CRDs.
+  - Verified parent fields (root-level resource with inlined `*parent.ProjectAndLocationRef`).
+  - Removed `KMSEkmConnection` and `KMSEKMConnection` from `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+- **Impact**: `KMSEkmConnection` is released in the bundle as an experimental alpha direct resource without requiring real-GCP external hardware.
