@@ -58,6 +58,10 @@
 - **Documentation**: Updated resource docs URL in `vmwareenginehcxactivationkey_types.go` to `https://cloud.google.com/vmware-engine/docs/reference/rest/v1/projects.locations.privateClouds.hcxActivationKeys` and resolved `verify-resource-docs-link`.
 - **Judgement Queue**: Resolved all queue entries for `VMwareEngineHCXActivationKey` in `apis/vmwareengine/judgement_queue.yaml` and updated golden missing fields exceptions.
 
+### [2026-12-25] VMwareEngineSubnet Greenfield Step 1a Prepopulation
+- **Context**: Prepopulating direct KRM types, identity, reference, CRD, and `judgement_queue.yaml` for `VMwareEngineSubnet` (proto `google.cloud.vmwareengine.v1.Subnet`).
+- **Scaffolding**: Added `VMwareEngineSubnet:Subnet` to `generate-types` and `generate-identity` in `apis/vmwareengine/generate.sh`. Added `VMwareEngineSubnet` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+- **Judgement Queue**: Emitted entries for `untriaged-bulk-generation`, `identity-root-unknown`, `identity-server-generated-id`, `verify-resource-docs-link`, `.spec.location`, and `.spec.privateCloudRef`, all left with `status: open`.
 
 
 

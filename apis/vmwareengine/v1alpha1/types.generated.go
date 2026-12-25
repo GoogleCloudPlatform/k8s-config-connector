@@ -29,6 +29,7 @@
 // resource: VMwareEngineDNSBindPermission:DnsBindPermission
 // resource: VMwareEngineDNSForwarding:DnsForwarding
 // resource: VMwareEngineHCXActivationKey:HcxActivationKey
+// resource: VMwareEngineSubnet:Subnet
 
 package v1alpha1
 
