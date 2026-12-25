@@ -15,6 +15,8 @@
 package apigateway
 
 import (
+	"encoding/base64"
+
 	pb "cloud.google.com/go/apigateway/apiv1/apigatewaypb"
 	krmv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/apigateway/v1alpha1"
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/apigateway/v1beta1"
@@ -43,6 +45,34 @@ func APIGatewayAPIConfigSpec_FromProto(mapCtx *direct.MapContext, in *pb.ApiConf
 
 func APIGatewayAPIConfigSpec_ToProto(mapCtx *direct.MapContext, in *krmv1alpha1.APIGatewayAPIConfigSpec) *pb.ApiConfig {
 	return APIGatewayAPIConfigSpec_v1alpha1_ToProto(mapCtx, in)
+}
+
+func APIGatewayAPIConfigStatus_FromProto(mapCtx *direct.MapContext, in *pb.ApiConfig) *krmv1alpha1.APIGatewayAPIConfigStatus {
+	return APIGatewayAPIConfigStatus_v1alpha1_FromProto(mapCtx, in)
+}
+
+func APIGatewayAPIConfigStatus_ToProto(mapCtx *direct.MapContext, in *krmv1alpha1.APIGatewayAPIConfigStatus) *pb.ApiConfig {
+	return APIGatewayAPIConfigStatus_v1alpha1_ToProto(mapCtx, in)
+}
+
+func APIGatewayAPIConfigStatus_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ApiConfig) *krmv1alpha1.APIGatewayAPIConfigStatus {
+	if in == nil {
+		return nil
+	}
+	out := &krmv1alpha1.APIGatewayAPIConfigStatus{}
+	out.Name = direct.LazyPtr(in.GetName())
+	out.ServiceConfigId = direct.LazyPtr(in.GetServiceConfigId())
+	return out
+}
+
+func APIGatewayAPIConfigStatus_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmv1alpha1.APIGatewayAPIConfigStatus) *pb.ApiConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ApiConfig{}
+	out.Name = direct.ValueOf(in.Name)
+	out.ServiceConfigId = direct.ValueOf(in.ServiceConfigId)
+	return out
 }
 
 func APIGatewayAPIConfigSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ApiConfig) *krmv1alpha1.APIGatewayAPIConfigSpec {
@@ -84,6 +114,21 @@ func APIGatewayAPIConfigSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krm
 // ApiconfigOpenapiDocuments, ApiconfigGrpcServices, and ApiconfigManagedServiceConfigs,
 // along with string contents instead of bytes.
 
+func bytesToBase64(b []byte) string {
+	if b == nil {
+		return ""
+	}
+	return base64.StdEncoding.EncodeToString(b)
+}
+
+func base64ToBytes(s string) []byte {
+	b, err := base64.StdEncoding.DecodeString(s)
+	if err != nil {
+		return []byte(s)
+	}
+	return b
+}
+
 func ApiconfigOpenapiDocuments_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ApiConfig_OpenApiDocument) *krmv1alpha1.ApiconfigOpenapiDocuments {
 	if in == nil {
 		return nil
@@ -92,7 +137,7 @@ func ApiconfigOpenapiDocuments_v1alpha1_FromProto(mapCtx *direct.MapContext, in 
 	if in.Document != nil {
 		out.Document = krmv1alpha1.ApiconfigDocument{
 			Path:     in.Document.Path,
-			Contents: string(in.Document.Contents),
+			Contents: bytesToBase64(in.Document.Contents),
 		}
 	}
 	return out
@@ -105,7 +150,7 @@ func ApiconfigOpenapiDocuments_v1alpha1_ToProto(mapCtx *direct.MapContext, in *k
 	out := &pb.ApiConfig_OpenApiDocument{}
 	out.Document = &pb.ApiConfig_File{
 		Path:     in.Document.Path,
-		Contents: []byte(in.Document.Contents),
+		Contents: base64ToBytes(in.Document.Contents),
 	}
 	return out
 }
@@ -118,7 +163,7 @@ func ApiconfigGrpcServices_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.
 	if in.FileDescriptorSet != nil {
 		out.FileDescriptorSet = krmv1alpha1.ApiconfigFileDescriptorSet{
 			Path:     in.FileDescriptorSet.Path,
-			Contents: string(in.FileDescriptorSet.Contents),
+			Contents: bytesToBase64(in.FileDescriptorSet.Contents),
 		}
 	}
 	if in.Source != nil {
@@ -127,7 +172,7 @@ func ApiconfigGrpcServices_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.
 			if s != nil {
 				out.Source[i] = krmv1alpha1.ApiconfigSource{
 					Path:     s.Path,
-					Contents: string(s.Contents),
+					Contents: bytesToBase64(s.Contents),
 				}
 			}
 		}
@@ -142,14 +187,14 @@ func ApiconfigGrpcServices_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmv1
 	out := &pb.ApiConfig_GrpcServiceDefinition{}
 	out.FileDescriptorSet = &pb.ApiConfig_File{
 		Path:     in.FileDescriptorSet.Path,
-		Contents: []byte(in.FileDescriptorSet.Contents),
+		Contents: base64ToBytes(in.FileDescriptorSet.Contents),
 	}
 	if in.Source != nil {
 		out.Source = make([]*pb.ApiConfig_File, len(in.Source))
 		for i, s := range in.Source {
 			out.Source[i] = &pb.ApiConfig_File{
 				Path:     s.Path,
-				Contents: []byte(s.Contents),
+				Contents: base64ToBytes(s.Contents),
 			}
 		}
 	}
@@ -162,7 +207,7 @@ func ApiconfigManagedServiceConfigs_v1alpha1_FromProto(mapCtx *direct.MapContext
 	}
 	out := &krmv1alpha1.ApiconfigManagedServiceConfigs{}
 	out.Path = in.Path
-	out.Contents = string(in.Contents)
+	out.Contents = bytesToBase64(in.Contents)
 	return out
 }
 
@@ -172,6 +217,6 @@ func ApiconfigManagedServiceConfigs_v1alpha1_ToProto(mapCtx *direct.MapContext, 
 	}
 	out := &pb.ApiConfig_File{}
 	out.Path = in.Path
-	out.Contents = []byte(in.Contents)
+	out.Contents = base64ToBytes(in.Contents)
 	return out
 }

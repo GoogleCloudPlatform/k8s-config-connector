@@ -4,7 +4,7 @@
 - **Resource Name:** `apigatewayapiconfig-minimal-${uniqueId}`
 - **Source Log:** `_http.log` (15 total HTTP entries, 6 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:b4868c701c4db22d`
+- **Integrity Hash:** `sha256:bcbd2e9ff963ebc5`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
@@ -25,9 +25,9 @@
 | :--- | :--- | :--- | :--- | :--- |
 | 4 | `CREATE` | `GET` `404` | `.../locations/global/apis/apigatewayapi-${uniqueId}/configs/`<br>`apigatewayapiconfig-minimal-${uniqueId}`<br>`?view=FULL` | Pre-create existence check |
 | 5 | `CREATE` | `POST` `200` | `.../locations/global/apis/apigatewayapi-${uniqueId}/`<br>`configs`<br>`?apiConfigId=apigatewayapiconfig-minimal-${uniqueId}` | LRO: create -> done (#6)<br>Created resource |
-| 7 | `CREATE` | `GET` `200` | `.../locations/global/apis/apigatewayapi-${uniqueId}/configs/`<br>`apigatewayapiconfig-minimal-${uniqueId}`<br>`?view=FULL` | Post-create read (matches `create.yaml`) |
+| 7 | `UPDATE` | `GET` `200` | `.../locations/global/apis/apigatewayapi-${uniqueId}/configs/`<br>`apigatewayapiconfig-minimal-${uniqueId}`<br>`?view=FULL` | Pre-update read |
 | 8 | `UPDATE` | `PATCH` `200` | `.../locations/global/apis/apigatewayapi-${uniqueId}/configs/`<br>`apigatewayapiconfig-minimal-${uniqueId}` | LRO: update -> done (#9)<br>updateMask: displayName, labels |
-| 10 | `UPDATE` | `GET` `200` | `.../locations/global/apis/apigatewayapi-${uniqueId}/configs/`<br>`apigatewayapiconfig-minimal-${uniqueId}`<br>`?view=FULL` | Post-update read (matches `update.yaml`) |
+| 10 | `DELETE` | `GET` `200` | `.../locations/global/apis/apigatewayapi-${uniqueId}/configs/`<br>`apigatewayapiconfig-minimal-${uniqueId}`<br>`?view=FULL` | Pre-delete read |
 | 11 | `DELETE` | `DELETE` `200` | `.../locations/global/apis/apigatewayapi-${uniqueId}/configs/`<br>`apigatewayapiconfig-minimal-${uniqueId}` | LRO: delete -> done (#12)<br>Deleted resource |
 
 ## 3. Automated Validation Checks

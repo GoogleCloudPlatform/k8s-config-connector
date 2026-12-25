@@ -1,8 +1,6 @@
 # Phase: CREATE
 GET https://apigateway.googleapis.com/v1/projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
-X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Fapis%2Fapigatewayapi-${uniqueId}
 
 404 Not Found
 Content-Type: application/json; charset=UTF-8
@@ -33,8 +31,6 @@ X-Xss-Protection: 0
 
 POST https://apigateway.googleapis.com/v1/projects/${projectId}/locations/global/apis?%24alt=json%3Benum-encoding%3Dint&apiId=apigatewayapi-${uniqueId}
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
-X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fglobal
 
 {
   "displayName": "Sample API for Config",
@@ -69,8 +65,6 @@ X-Xss-Protection: 0
 
 GET https://apigateway.googleapis.com/v1/projects/${projectId}/locations/global/operations/${operationID}
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
-X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Foperations%2F${operationID}
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -110,9 +104,8 @@ X-Xss-Protection: 0
 
 ---
 
-GET https://apigateway.googleapis.com/v1beta/projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}/configs/apigatewayapiconfig-minimal-${uniqueId}?alt=json&view=FULL
+GET https://apigateway.googleapis.com/v1/projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}/configs/apigatewayapiconfig-minimal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&view=FULL
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 404 Not Found
 Content-Type: application/json; charset=UTF-8
@@ -134,9 +127,8 @@ X-Xss-Protection: 0
 
 ---
 
-POST https://apigateway.googleapis.com/v1beta/projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}/configs?alt=json&apiConfigId=apigatewayapiconfig-minimal-${uniqueId}
+POST https://apigateway.googleapis.com/v1/projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}/configs?%24alt=json%3Benum-encoding%3Dint&apiConfigId=apigatewayapiconfig-minimal-${uniqueId}
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 {
   "displayName": "Initial Config",
@@ -145,6 +137,7 @@ User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-confi
     "environment": "dev",
     "managed-by-cnrm": "true"
   },
+  "name": "projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}/configs/apigatewayapiconfig-minimal-${uniqueId}",
   "openapiDocuments": [
     {
       "document": {
@@ -167,7 +160,7 @@ X-Xss-Protection: 0
 
 {
   "metadata": {
-    "@type": "type.googleapis.com/google.cloud.apigateway.v1beta.OperationMetadata",
+    "@type": "type.googleapis.com/google.cloud.apigateway.v1.OperationMetadata",
     "apiVersion": "v1",
     "createTime": "2024-04-01T12:34:56.123456Z",
     "target": "projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}/configs/apigatewayapiconfig-minimal-${uniqueId}",
@@ -178,9 +171,8 @@ X-Xss-Protection: 0
 
 ---
 
-GET https://apigateway.googleapis.com/v1beta/projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}/operations/${operationID}?alt=json
+GET https://apigateway.googleapis.com/v1/projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}/operations/${operationID}
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -195,7 +187,7 @@ X-Xss-Protection: 0
 {
   "done": true,
   "metadata": {
-    "@type": "type.googleapis.com/google.cloud.apigateway.v1beta.OperationMetadata",
+    "@type": "type.googleapis.com/google.cloud.apigateway.v1.OperationMetadata",
     "apiVersion": "v1",
     "createTime": "2024-04-01T12:34:56.123456Z",
     "endTime": "2024-04-01T12:34:56.123456Z",
@@ -204,14 +196,9 @@ X-Xss-Protection: 0
   },
   "name": "projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}/operations/${operationID}",
   "response": {
-    "@type": "type.googleapis.com/google.cloud.apigateway.v1beta.ApiConfig",
+    "@type": "type.googleapis.com/google.cloud.apigateway.v1.ApiConfig",
     "createTime": "2024-04-01T12:34:56.123456Z",
     "displayName": "Initial Config",
-    "gatewayConfig": {
-      "backendConfig": {
-        "googleServiceAccount": "projects/-/serviceAccounts/${projectNumber}-compute@developer.gserviceaccount.com"
-      }
-    },
     "gatewayServiceAccount": "projects/-/serviceAccounts/${projectNumber}-compute@developer.gserviceaccount.com",
     "labels": {
       "cnrm-test": "true",
@@ -235,9 +222,9 @@ X-Xss-Protection: 0
 
 ---
 
-GET https://apigateway.googleapis.com/v1beta/projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}/configs/apigatewayapiconfig-minimal-${uniqueId}?alt=json&view=FULL
+# Phase: UPDATE
+GET https://apigateway.googleapis.com/v1/projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}/configs/apigatewayapiconfig-minimal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&view=FULL
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -252,11 +239,6 @@ X-Xss-Protection: 0
 {
   "createTime": "2024-04-01T12:34:56.123456Z",
   "displayName": "Initial Config",
-  "gatewayConfig": {
-    "backendConfig": {
-      "googleServiceAccount": "projects/-/serviceAccounts/${projectNumber}-compute@developer.gserviceaccount.com"
-    }
-  },
   "gatewayServiceAccount": "projects/-/serviceAccounts/${projectNumber}-compute@developer.gserviceaccount.com",
   "labels": {
     "cnrm-test": "true",
@@ -273,16 +255,14 @@ X-Xss-Protection: 0
     }
   ],
   "serviceConfigId": "${uniqueId}-service-config",
-  "state": "ACTIVE",
+  "state": 2,
   "updateTime": "2024-04-01T12:34:56.123456Z"
 }
 
 ---
 
-# Phase: UPDATE
-PATCH https://apigateway.googleapis.com/v1beta/projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}/configs/apigatewayapiconfig-minimal-${uniqueId}?alt=json&updateMask=displayName%2Clabels
+PATCH https://apigateway.googleapis.com/v1/projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}/configs/apigatewayapiconfig-minimal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=displayName%2Clabels
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 {
   "displayName": "Updated Config",
@@ -291,6 +271,7 @@ User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-confi
     "environment": "staging",
     "managed-by-cnrm": "true"
   },
+  "name": "projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}/configs/apigatewayapiconfig-minimal-${uniqueId}",
   "openapiDocuments": [
     {
       "document": {
@@ -313,7 +294,7 @@ X-Xss-Protection: 0
 
 {
   "metadata": {
-    "@type": "type.googleapis.com/google.cloud.apigateway.v1beta.OperationMetadata",
+    "@type": "type.googleapis.com/google.cloud.apigateway.v1.OperationMetadata",
     "apiVersion": "v1",
     "createTime": "2024-04-01T12:34:56.123456Z",
     "target": "projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}/configs/apigatewayapiconfig-minimal-${uniqueId}",
@@ -324,9 +305,8 @@ X-Xss-Protection: 0
 
 ---
 
-GET https://apigateway.googleapis.com/v1beta/projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}/operations/${operationID}?alt=json
+GET https://apigateway.googleapis.com/v1/projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}/operations/${operationID}
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -341,7 +321,7 @@ X-Xss-Protection: 0
 {
   "done": true,
   "metadata": {
-    "@type": "type.googleapis.com/google.cloud.apigateway.v1beta.OperationMetadata",
+    "@type": "type.googleapis.com/google.cloud.apigateway.v1.OperationMetadata",
     "apiVersion": "v1",
     "createTime": "2024-04-01T12:34:56.123456Z",
     "endTime": "2024-04-01T12:34:56.123456Z",
@@ -350,14 +330,9 @@ X-Xss-Protection: 0
   },
   "name": "projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}/operations/${operationID}",
   "response": {
-    "@type": "type.googleapis.com/google.cloud.apigateway.v1beta.ApiConfig",
+    "@type": "type.googleapis.com/google.cloud.apigateway.v1.ApiConfig",
     "createTime": "2024-04-01T12:34:56.123456Z",
     "displayName": "Updated Config",
-    "gatewayConfig": {
-      "backendConfig": {
-        "googleServiceAccount": "projects/-/serviceAccounts/${projectNumber}-compute@developer.gserviceaccount.com"
-      }
-    },
     "gatewayServiceAccount": "projects/-/serviceAccounts/${projectNumber}-compute@developer.gserviceaccount.com",
     "labels": {
       "cnrm-test": "true",
@@ -381,9 +356,9 @@ X-Xss-Protection: 0
 
 ---
 
-GET https://apigateway.googleapis.com/v1beta/projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}/configs/apigatewayapiconfig-minimal-${uniqueId}?alt=json&view=FULL
+# Phase: DELETE
+GET https://apigateway.googleapis.com/v1/projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}/configs/apigatewayapiconfig-minimal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&view=FULL
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -398,11 +373,6 @@ X-Xss-Protection: 0
 {
   "createTime": "2024-04-01T12:34:56.123456Z",
   "displayName": "Updated Config",
-  "gatewayConfig": {
-    "backendConfig": {
-      "googleServiceAccount": "projects/-/serviceAccounts/${projectNumber}-compute@developer.gserviceaccount.com"
-    }
-  },
   "gatewayServiceAccount": "projects/-/serviceAccounts/${projectNumber}-compute@developer.gserviceaccount.com",
   "labels": {
     "cnrm-test": "true",
@@ -419,16 +389,14 @@ X-Xss-Protection: 0
     }
   ],
   "serviceConfigId": "${uniqueId}-service-config",
-  "state": "ACTIVE",
+  "state": 2,
   "updateTime": "2024-04-01T12:34:56.123456Z"
 }
 
 ---
 
-# Phase: DELETE
-DELETE https://apigateway.googleapis.com/v1beta/projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}/configs/apigatewayapiconfig-minimal-${uniqueId}?alt=json
+DELETE https://apigateway.googleapis.com/v1/projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}/configs/apigatewayapiconfig-minimal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -442,7 +410,7 @@ X-Xss-Protection: 0
 
 {
   "metadata": {
-    "@type": "type.googleapis.com/google.cloud.apigateway.v1beta.OperationMetadata",
+    "@type": "type.googleapis.com/google.cloud.apigateway.v1.OperationMetadata",
     "apiVersion": "v1",
     "createTime": "2024-04-01T12:34:56.123456Z",
     "target": "projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}/configs/apigatewayapiconfig-minimal-${uniqueId}",
@@ -453,9 +421,8 @@ X-Xss-Protection: 0
 
 ---
 
-GET https://apigateway.googleapis.com/v1beta/projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}/operations/${operationID}?alt=json
+GET https://apigateway.googleapis.com/v1/projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}/operations/${operationID}
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -470,7 +437,7 @@ X-Xss-Protection: 0
 {
   "done": true,
   "metadata": {
-    "@type": "type.googleapis.com/google.cloud.apigateway.v1beta.OperationMetadata",
+    "@type": "type.googleapis.com/google.cloud.apigateway.v1.OperationMetadata",
     "apiVersion": "v1",
     "createTime": "2024-04-01T12:34:56.123456Z",
     "endTime": "2024-04-01T12:34:56.123456Z",
@@ -487,8 +454,6 @@ X-Xss-Protection: 0
 
 GET https://apigateway.googleapis.com/v1/projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
-X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Fapis%2Fapigatewayapi-${uniqueId}
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -517,8 +482,6 @@ X-Xss-Protection: 0
 
 DELETE https://apigateway.googleapis.com/v1/projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
-X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Fapis%2Fapigatewayapi-${uniqueId}
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -545,8 +508,6 @@ X-Xss-Protection: 0
 
 GET https://apigateway.googleapis.com/v1/projects/${projectId}/locations/global/operations/${operationID}
 Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
-X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fglobal%2Foperations%2F${operationID}
 
 200 OK
 Content-Type: application/json; charset=UTF-8

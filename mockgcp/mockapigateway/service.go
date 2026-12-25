@@ -118,26 +118,26 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 		if len(respBytes) > 0 {
 			if isBeta {
 				respBytes = bytes.ReplaceAll(respBytes, []byte(`google.cloud.apigateway.v1.`), []byte(`google.cloud.apigateway.v1beta.`))
-			}
-			// Inject gatewayConfig if gatewayServiceAccount is present but gatewayConfig is missing
-			if bytes.Contains(respBytes, []byte(`"gatewayServiceAccount"`)) && !bytes.Contains(respBytes, []byte(`"gatewayConfig"`)) {
-				var data map[string]any
-				if err := json.Unmarshal(respBytes, &data); err == nil {
-					addGatewayConfig := func(m map[string]any) {
-						if sa, ok := m["gatewayServiceAccount"].(string); ok && sa != "" {
-							m["gatewayConfig"] = map[string]any{
-								"backendConfig": map[string]any{
-									"googleServiceAccount": sa,
-								},
+				// Inject gatewayConfig if gatewayServiceAccount is present but gatewayConfig is missing (v1beta API returns gatewayConfig)
+				if bytes.Contains(respBytes, []byte(`"gatewayServiceAccount"`)) && !bytes.Contains(respBytes, []byte(`"gatewayConfig"`)) {
+					var data map[string]any
+					if err := json.Unmarshal(respBytes, &data); err == nil {
+						addGatewayConfig := func(m map[string]any) {
+							if sa, ok := m["gatewayServiceAccount"].(string); ok && sa != "" {
+								m["gatewayConfig"] = map[string]any{
+									"backendConfig": map[string]any{
+										"googleServiceAccount": sa,
+									},
+								}
 							}
 						}
-					}
-					addGatewayConfig(data)
-					if resp, ok := data["response"].(map[string]any); ok {
-						addGatewayConfig(resp)
-					}
-					if modified, err := json.Marshal(data); err == nil {
-						respBytes = modified
+						addGatewayConfig(data)
+						if resp, ok := data["response"].(map[string]any); ok {
+							addGatewayConfig(resp)
+						}
+						if modified, err := json.Marshal(data); err == nil {
+							respBytes = modified
+						}
 					}
 				}
 			}
