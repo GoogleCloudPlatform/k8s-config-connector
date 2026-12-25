@@ -44,6 +44,12 @@
 - **Parent Pattern & Singleton**: The resource has URL pattern `projects/{project}/locations/{location}/privateClouds/{private_cloud}/dnsForwarding` with Get and Update RPCs (no Create or Delete RPC). `generate-types` utilized existing `--allow-non-declarative` flag in the prepopulate block.
 - **Release Bundle**: Added `VMwareEngineDNSForwarding` in alphabetical order to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
 
+### [2026-12-25] VMwareEngineDNSForwarding Greenfield Step 1b Types Judgement & Identity
+- **Context**: Triaged `judgement_queue.yaml` and finalized KRM types & identity for `VMwareEngineDNSForwarding`.
+- **Parent & Singleton Identity**: `VMwareEngineDNSForwarding` is a child resource and singleton under `VMwareEnginePrivateCloud` with fixed URL pattern `projects/{project}/locations/{location}/privateClouds/{private_cloud}/dnsForwarding`. Modeled parent as `ParentRef *PrivateCloudRef` in `VMwareEngineDNSForwardingSpec` with `+required` and immutable CEL rule per `PARENT_AND_IDENTITY.md` Case B. Removed separate `ProjectRef`, `Location`, and inapplicable `ResourceID` fields from `VMwareEngineDNSForwardingSpec`. Confirmed `VMwareEngineDNSForwardingIdentity` implements `identity.IdentityV2`.
+- **Documentation**: Updated resource docs URL in `vmwareenginednsforwarding_types.go` to `https://cloud.google.com/vmware-engine/docs/reference/rest/v1/projects.locations.privateClouds.dnsForwarding` and resolved `verify-resource-docs-link`.
+- **Queue Resolution**: Resolved all 6 entries for `VMwareEngineDNSForwarding` in `apis/vmwareengine/judgement_queue.yaml`. Regenerated CRDs, identity, deepcopy, and updated `alpha-missingfields.txt`.
+
 ### [2026-12-25] VMwareEngineHCXActivationKey Greenfield Step 1a Prepopulation
 - **Context**: Prepopulating direct KRM types, identity, reference, CRD, and `judgement_queue.yaml` for `VMwareEngineHCXActivationKey` (proto `google.cloud.vmwareengine.v1.HcxActivationKey`).
 - **Generation & Scripts**: Added `VMwareEngineHCXActivationKey:HcxActivationKey` to `generate-types` and `generate-identity` in `apis/vmwareengine/generate.sh`. Existing `generate.sh` already has `--allow-non-declarative` and `--multiversion` on `generate-mapper`.
