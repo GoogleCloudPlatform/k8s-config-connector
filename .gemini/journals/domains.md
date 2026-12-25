@@ -7,3 +7,10 @@
 - **Blocked Kinds**: Added `DomainsRegistration` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
 - **Golden Files**: Updated `operator/pkg/controllers/configconnector/testdata/golden/simple/_expected.yaml` via `./dev/tasks/generate-channels` and `WRITE_GOLDEN_OUTPUT=1 go test ./operator/pkg/controllers/configconnector/...`. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks -run TestCRDFieldPresenceInTestsForAlpha`.
 - **Identity & Judgement Queue**: Identity conforms to `projects/{project}/locations/{location}/registrations/{registration}`. Judgement queue initialized with open entries for triage in Step 1b.
+- **Greenfield Types Judgement & Finalization (Step 1b)**:
+  - Triaged all 3 entries in `apis/domains/judgement_queue.yaml` for `DomainsRegistration`.
+  - Resolved `location-or-parent-ref` as edited: replaced separate `ProjectRef` and `Location` with inlined `*parent.ProjectAndLocationRef`.
+  - Resolved `identity-server-generated-id` as accepted: confirmed `domain_name` is client-specified in `Registration`; resource ID is client-specified and identity implements `IdentityV2`.
+  - Resolved `untriaged-bulk-generation` as edited: preserved `spec.labels` as defined in proto, confirmed observedState and types.
+  - Re-ran `apis/domains/generate.sh`, updated deepcopy, CRD, and direct mapper code.
+  - Verified `apis/domains/...`, `pkg/controller/direct/domains/...`, and `tests/apichecks/...` pass cleanly.
