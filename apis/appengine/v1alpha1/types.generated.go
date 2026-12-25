@@ -17,9 +17,154 @@
 // krm.group: appengine.cnrm.cloud.google.com
 // krm.version: v1alpha1
 // proto.service: google.appengine.v1
+// resource: AppEngineApplication:Application
 // resource: AppEngineAuthorizedCertificate:AuthorizedCertificate
 
 package v1alpha1
+
+/* found existing non-generated go type with proto tag "google.appengine.v1.Application", skipping
+
+// +kcc:proto=google.appengine.v1.Application
+type Application struct {
+	// Full path to the Application resource in the API.
+	//  Example: `apps/myapp`.
+	//
+	//  @OutputOnly
+	// +kcc:proto:field=google.appengine.v1.Application.name
+	Name *string `json:"name,omitempty"`
+
+	// Identifier of the Application resource. This identifier is equivalent
+	//  to the project ID of the Google Cloud Platform project where you want to
+	//  deploy your application.
+	//  Example: `myapp`.
+	// +kcc:proto:field=google.appengine.v1.Application.id
+	ID *string `json:"id,omitempty"`
+
+	// HTTP path dispatch rules for requests to the application that do not
+	//  explicitly target a service or version. Rules are order-dependent.
+	//  Up to 20 dispatch rules can be supported.
+	// +kcc:proto:field=google.appengine.v1.Application.dispatch_rules
+	DispatchRules []URLDispatchRule `json:"dispatchRules,omitempty"`
+
+	// Google Apps authentication domain that controls which users can access
+	//  this application.
+	//
+	//  Defaults to open access for any Google Account.
+	// +kcc:proto:field=google.appengine.v1.Application.auth_domain
+	AuthDomain *string `json:"authDomain,omitempty"`
+
+	// Location from which this application runs. Application instances
+	//  run out of the data centers in the specified location, which is also where
+	//  all of the application's end user content is stored.
+	//
+	//  Defaults to `us-central`.
+	//
+	//  View the list of
+	//  [supported locations](https://cloud.google.com/appengine/docs/locations).
+	// +kcc:proto:field=google.appengine.v1.Application.location_id
+	LocationID *string `json:"locationID,omitempty"`
+
+	// Google Cloud Storage bucket that can be used for storing files
+	//  associated with this application. This bucket is associated with the
+	//  application and can be used by the gcloud deployment commands.
+	//
+	//  @OutputOnly
+	// +kcc:proto:field=google.appengine.v1.Application.code_bucket
+	CodeBucket *string `json:"codeBucket,omitempty"`
+
+	// Cookie expiration policy for this application.
+	// +kcc:proto:field=google.appengine.v1.Application.default_cookie_expiration
+	DefaultCookieExpiration *string `json:"defaultCookieExpiration,omitempty"`
+
+	// Serving status of this application.
+	// +kcc:proto:field=google.appengine.v1.Application.serving_status
+	ServingStatus *string `json:"servingStatus,omitempty"`
+
+	// Hostname used to reach this application, as resolved by App Engine.
+	//
+	//  @OutputOnly
+	// +kcc:proto:field=google.appengine.v1.Application.default_hostname
+	DefaultHostname *string `json:"defaultHostname,omitempty"`
+
+	// Google Cloud Storage bucket that can be used by this application to store
+	//  content.
+	//
+	//  @OutputOnly
+	// +kcc:proto:field=google.appengine.v1.Application.default_bucket
+	DefaultBucket *string `json:"defaultBucket,omitempty"`
+
+	// The service account associated with the application.
+	//  This is the app-level default identity. If no identity provided during
+	//  create version, Admin API will fallback to this one.
+	// +kcc:proto:field=google.appengine.v1.Application.service_account
+	ServiceAccount *string `json:"serviceAccount,omitempty"`
+
+	// +kcc:proto:field=google.appengine.v1.Application.iap
+	IAP *Application_IdentityAwareProxy `json:"iap,omitempty"`
+
+	// The Google Container Registry domain used for storing managed build docker
+	//  images for this application.
+	// +kcc:proto:field=google.appengine.v1.Application.gcr_domain
+	GcrDomain *string `json:"gcrDomain,omitempty"`
+
+	// The type of the Cloud Firestore or Cloud Datastore database associated with
+	//  this application.
+	// +kcc:proto:field=google.appengine.v1.Application.database_type
+	DatabaseType *string `json:"databaseType,omitempty"`
+
+	// The feature specific settings to be used in the application.
+	// +kcc:proto:field=google.appengine.v1.Application.feature_settings
+	FeatureSettings *Application_FeatureSettings `json:"featureSettings,omitempty"`
+}
+*/
+
+// +kcc:proto=google.appengine.v1.Application.FeatureSettings
+type Application_FeatureSettings struct {
+	// Boolean value indicating if split health checks should be used instead
+	//  of the legacy health checks. At an app.yaml level, this means defaulting
+	//  to 'readiness_check' and 'liveness_check' values instead of
+	//  'health_check' ones. Once the legacy 'health_check' behavior is
+	//  deprecated, and this value is always true, this setting can
+	//  be removed.
+	// +kcc:proto:field=google.appengine.v1.Application.FeatureSettings.split_health_checks
+	SplitHealthChecks *bool `json:"splitHealthChecks,omitempty"`
+
+	// If true, use [Container-Optimized OS](https://cloud.google.com/container-optimized-os/)
+	//  base image for VMs, rather than a base Debian image.
+	// +kcc:proto:field=google.appengine.v1.Application.FeatureSettings.use_container_optimized_os
+	UseContainerOptimizedOS *bool `json:"useContainerOptimizedOS,omitempty"`
+}
+
+// +kcc:proto=google.appengine.v1.Application.IdentityAwareProxy
+type Application_IdentityAwareProxy struct {
+	// Whether the serving infrastructure will authenticate and
+	//  authorize all incoming requests.
+	//
+	//  If true, the `oauth2_client_id` and `oauth2_client_secret`
+	//  fields must be non-empty.
+	// +kcc:proto:field=google.appengine.v1.Application.IdentityAwareProxy.enabled
+	Enabled *bool `json:"enabled,omitempty"`
+
+	// OAuth2 client ID to use for the authentication flow.
+	// +kcc:proto:field=google.appengine.v1.Application.IdentityAwareProxy.oauth2_client_id
+	OAUTH2ClientID *string `json:"oauth2ClientID,omitempty"`
+
+	// OAuth2 client secret to use for the authentication flow.
+	//
+	//  For security reasons, this value cannot be retrieved via the API.
+	//  Instead, the SHA-256 hash of the value is returned in the
+	//  `oauth2_client_secret_sha256` field.
+	//
+	//  @InputOnly
+	// +kcc:proto:field=google.appengine.v1.Application.IdentityAwareProxy.oauth2_client_secret
+	OAUTH2ClientSecret *string `json:"oauth2ClientSecret,omitempty"`
+
+	// Hex-encoded SHA-256 hash of the client secret.
+	//
+	//  @OutputOnly
+	// +kcc:proto:field=google.appengine.v1.Application.IdentityAwareProxy.oauth2_client_secret_sha256
+	OAUTH2ClientSecretSha256 *string `json:"oauth2ClientSecretSha256,omitempty"`
+}
 
 /* found existing non-generated go type with proto tag "google.appengine.v1.AuthorizedCertificate", skipping
 
@@ -142,6 +287,43 @@ type ManagedCertificate struct {
 	// +kcc:proto:field=google.appengine.v1.ManagedCertificate.status
 	Status *string `json:"status,omitempty"`
 }
+
+// +kcc:proto=google.appengine.v1.UrlDispatchRule
+type URLDispatchRule struct {
+	// Domain name to match against. The wildcard "`*`" is supported if
+	//  specified before a period: "`*.`".
+	//
+	//  Defaults to matching all domains: "`*`".
+	// +kcc:proto:field=google.appengine.v1.UrlDispatchRule.domain
+	Domain *string `json:"domain,omitempty"`
+
+	// Pathname within the host. Must start with a "`/`". A
+	//  single "`*`" can be included at the end of the path.
+	//
+	//  The sum of the lengths of the domain and path may not
+	//  exceed 100 characters.
+	// +kcc:proto:field=google.appengine.v1.UrlDispatchRule.path
+	Path *string `json:"path,omitempty"`
+
+	// Resource ID of a service in this application that should
+	//  serve the matched request. The service must already
+	//  exist. Example: `default`.
+	// +kcc:proto:field=google.appengine.v1.UrlDispatchRule.service
+	Service *string `json:"service,omitempty"`
+}
+
+/* found existing non-generated go type with proto tag "google.appengine.v1.Application", skipping
+
+// +kcc:observedstate:proto=google.appengine.v1.Application
+type ApplicationObservedState struct {
+	// Identifier of the Application resource. This identifier is equivalent
+	//  to the project ID of the Google Cloud Platform project where you want to
+	//  deploy your application.
+	//  Example: `myapp`.
+	// +kcc:proto:field=google.appengine.v1.Application.id
+	ID *string `json:"id,omitempty"`
+}
+*/
 
 /* found existing non-generated go type with proto tag "google.appengine.v1.AuthorizedCertificate", skipping
 
