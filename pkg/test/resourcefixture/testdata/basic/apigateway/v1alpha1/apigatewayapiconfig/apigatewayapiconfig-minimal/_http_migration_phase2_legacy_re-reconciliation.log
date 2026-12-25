@@ -1,0 +1,41 @@
+GET https://apigateway.googleapis.com/v1beta/projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}/configs/apigatewayapiconfig-minimal-${uniqueId}?alt=json&view=FULL
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "displayName": "Initial Config",
+  "gatewayConfig": {
+    "backendConfig": {
+      "googleServiceAccount": "projects/-/serviceAccounts/${projectNumber}-compute@developer.gserviceaccount.com"
+    }
+  },
+  "gatewayServiceAccount": "projects/-/serviceAccounts/${projectNumber}-compute@developer.gserviceaccount.com",
+  "labels": {
+    "cnrm-test": "true",
+    "environment": "dev",
+    "managed-by-cnrm": "true"
+  },
+  "name": "projects/${projectNumber}/locations/global/apis/apigatewayapi-${uniqueId}/configs/apigatewayapiconfig-minimal-${uniqueId}",
+  "openapiDocuments": [
+    {
+      "document": {
+        "contents": "c3dhZ2dlcjogIjIuMCIKaW5mbzoKICB0aXRsZTogU2FtcGxlIEFQSQogIGRlc2NyaXB0aW9uOiBTYW1wbGUgQVBJIG9uIEFQSSBHYXRld2F5CiAgdmVyc2lvbjogMS4wLjAKc2NoZW1lczoKICAtIGh0dHBzCnByb2R1Y2VzOgogIC0gYXBwbGljYXRpb24vanNvbgpwYXRoczoKICAvaGVsbG86CiAgICBnZXQ6CiAgICAgIHN1bW1hcnk6IEdyZWV0IGEgdXNlcgogICAgICBvcGVyYXRpb25JZDogaGVsbG8KICAgICAgeC1nb29nbGUtYmFja2VuZDoKICAgICAgICBhZGRyZXNzOiBodHRwczovL2h0dHBiaW4ub3JnCiAgICAgIHJlc3BvbnNlczoKICAgICAgICAiMjAwIjoKICAgICAgICAgIGRlc2NyaXB0aW9uOiBBIHN1Y2Nlc3NmdWwgcmVzcG9uc2UKICAgICAgICAgIHNjaGVtYToKICAgICAgICAgICAgdHlwZTogc3RyaW5n",
+        "path": "spec.yaml"
+      }
+    }
+  ],
+  "serviceConfigId": "${uniqueId}-service-config",
+  "state": "ACTIVE",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
