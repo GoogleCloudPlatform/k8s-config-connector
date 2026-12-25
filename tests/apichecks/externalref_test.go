@@ -38,13 +38,8 @@ var knownMissingExternalRefControllers = map[string]bool{
 	"redisclusterendpoint_controller.go":                       true,
 
 	// Issue #18834: Update() never sets status.ExternalRef (legacy scaffolding bug)
-	"apigeeenvgroup_controller.go":                                           true,
-	"apigeeinstanceattachment_controller.go":                                 true,
-	"apphubapplication_controller.go":                                        true,
 	"assetfeed_controller.go":                                                true,
 	"biglaketable_controller.go":                                             true,
-	"bigqueryanalyticshubdataexchange_controller.go":                         true,
-	"bigqueryanalyticshublisting_controller.go":                              true,
 	"bigqueryconnectionconnection_controller.go":                             true,
 	"bigquerydatatransferconfig_controller.go":                               true,
 	"bigtableappprofile_controller.go":                                       true,

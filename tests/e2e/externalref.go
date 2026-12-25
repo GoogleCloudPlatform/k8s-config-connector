@@ -76,13 +76,8 @@ var knownMissingExternalRefKinds = map[string]bool{
 	"RedisClusterEndpoint":                       true,
 
 	// Issue #18834: Update() never sets status.ExternalRef (legacy scaffolding bug)
-	"ApigeeEnvgroup":                    true,
-	"ApigeeInstanceAttachment":          true,
-	"AppHubApplication":                 true,
 	"AssetFeed":                         true,
 	"BigLakeTable":                      true,
-	"BigQueryAnalyticsHubDataExchange":  true,
-	"BigQueryAnalyticsHubListing":       true,
 	"BigQueryConnectionConnection":      true,
 	"BigQueryDataTransferConfig":        true,
 	"BigtableAppProfile":                true,
