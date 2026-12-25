@@ -53,6 +53,7 @@ ${CONTROLLERBUILDER} generate-types \
   --allow-non-declarative \
   --resource VMwareEngineCluster:Cluster \
   --resource VMwareEngineDNSBindPermission:DnsBindPermission \
+  --resource VMwareEngineDNSForwarding:DnsForwarding \
   --resource VMwareEngineLoggingServer:LoggingServer \
   --resource VMwareEngineManagementDNSZoneBinding:ManagementDnsZoneBinding
 
@@ -61,6 +62,7 @@ ${CONTROLLERBUILDER} generate-identity \
   --api-version vmwareengine.cnrm.cloud.google.com/v1alpha1 \
   --resource VMwareEngineCluster:Cluster \
   --resource VMwareEngineDNSBindPermission:DnsBindPermission \
+  --resource VMwareEngineDNSForwarding:DnsForwarding \
   --resource VMwareEngineLoggingServer:LoggingServer \
   --resource VMwareEngineManagementDNSZoneBinding:ManagementDnsZoneBinding
 
