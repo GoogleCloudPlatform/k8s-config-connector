@@ -191,7 +191,7 @@ func (a *PrivateOfferAdapter) Update(ctx context.Context, updateOp *directbase.U
 	log := klog.FromContext(ctx)
 	log.V(2).Info("updating PrivateOffer", "name", a.id)
 
-	resource, report, updateMask, err := common.CompareGreenfieldSpec(
+	diffRes, err := common.CompareSpecifiedSpec(
 		ctx,
 		&a.desired.Spec,
 		a.actual,
@@ -203,15 +203,15 @@ func (a *PrivateOfferAdapter) Update(ctx context.Context, updateOp *directbase.U
 		return err
 	}
 	updated := a.actual
-	if !report.HasDiff() {
+	if diffRes.Empty() {
 		log.V(2).Info("no field needs update", "name", a.id)
 	} else {
-		report.Object = updateOp.GetUnstructured()
-		structuredreporting.ReportDiff(ctx, report)
-		resource.Name = a.id.String()
+		diffRes.Diff.Object = updateOp.GetUnstructured()
+		structuredreporting.ReportDiff(ctx, diffRes.Diff)
+		diffRes.MergedDesired.Name = a.id.String()
 		req := &commerceproducerpb.UpdatePrivateOfferRequest{
-			UpdateMask:   updateMask,
-			PrivateOffer: resource,
+			UpdateMask:   diffRes.FieldMask,
+			PrivateOffer: diffRes.MergedDesired,
 		}
 		updated, err = a.gcpClient.UpdatePrivateOffer(ctx, req)
 		if err != nil {
