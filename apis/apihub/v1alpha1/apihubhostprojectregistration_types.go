@@ -20,6 +20,7 @@
 package v1alpha1
 
 import (
+	parent "github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/parent"
 	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -31,21 +32,18 @@ var APIHubHostProjectRegistrationGVK = GroupVersion.WithKind("APIHubHostProjectR
 // +kcc:spec:proto=google.cloud.apihub.v1.HostProjectRegistration
 // +kcc:required-from-proto
 type APIHubHostProjectRegistrationSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
-
-	// The location of this resource.
-	Location *string `json:"location"`
+	*parent.ProjectAndLocationRef `json:",inline"`
 
 	// The APIHubHostProjectRegistration name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
+
 	// Required. Immutable. Google cloud project name in the format:
 	//  "projects/abc" or "projects/123". As input, project name with either
 	//  project id or number are accepted. As output, this field will contain
 	//  project number.
 	// +kcc:proto:field=google.cloud.apihub.v1.HostProjectRegistration.gcp_project
 	// +required
-	GcpProject *string `json:"gcpProject,omitempty"`
+	GcpProjectRef *refsv1beta1.ProjectRef `json:"gcpProjectRef"`
 }
 
 // APIHubHostProjectRegistrationStatus defines the config connector machine state of APIHubHostProjectRegistration
