@@ -25,6 +25,7 @@ import (
 	"strings"
 
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/backupdr/v1alpha1"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/projects"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/config"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/common"
@@ -79,9 +80,10 @@ func (m *modelRestoreVerificationPlanAssociation) AdapterForObject(ctx context.C
 		return nil, err
 	}
 	return &RestoreVerificationPlanAssociationAdapter{
-		id:        id,
-		gcpClient: gcpClient,
-		desired:   obj,
+		id:            id,
+		gcpClient:     gcpClient,
+		desired:       obj,
+		projectMapper: m.config.ProjectMapper,
 	}, nil
 }
 
@@ -98,8 +100,9 @@ func (m *modelRestoreVerificationPlanAssociation) AdapterForURL(ctx context.Cont
 		return nil, err
 	}
 	return &RestoreVerificationPlanAssociationAdapter{
-		id:        id,
-		gcpClient: gcpClient,
+		id:            id,
+		gcpClient:     gcpClient,
+		projectMapper: m.config.ProjectMapper,
 	}, nil
 }
 
@@ -117,10 +120,11 @@ func (m *modelRestoreVerificationPlanAssociation) client(ctx context.Context) (*
 }
 
 type RestoreVerificationPlanAssociationAdapter struct {
-	id        *krm.BackupDRRestoreVerificationPlanAssociationIdentity
-	gcpClient *gcp.Client
-	desired   *krm.BackupDRRestoreVerificationPlanAssociation
-	actual    *backupdrpb.RestoreVerificationPlanAssociation
+	id            *krm.BackupDRRestoreVerificationPlanAssociationIdentity
+	gcpClient     *gcp.Client
+	desired       *krm.BackupDRRestoreVerificationPlanAssociation
+	actual        *backupdrpb.RestoreVerificationPlanAssociation
+	projectMapper *projects.ProjectMapper
 }
 
 var _ directbase.Adapter = &RestoreVerificationPlanAssociationAdapter{}
@@ -189,13 +193,26 @@ func (a *RestoreVerificationPlanAssociationAdapter) Update(ctx context.Context, 
 	log := klog.FromContext(ctx)
 	log.V(2).Info("updating RestoreVerificationPlanAssociation", "name", a.id)
 
+	normalize := func(ctx context.Context, p *backupdrpb.RestoreVerificationPlanAssociation) error {
+		if a.projectMapper != nil && p.GetRestoreTemplate() != "" {
+			normalized, err := a.projectMapper.ReplaceProjectNumberWithIDInLink(ctx, p.GetRestoreTemplate())
+			if err != nil {
+				return err
+			}
+			p.Association = &backupdrpb.RestoreVerificationPlanAssociation_RestoreTemplate{
+				RestoreTemplate: normalized,
+			}
+		}
+		return nil
+	}
+
 	_, report, updateMask, err := common.CompareGreenfieldSpec(
 		ctx,
 		&a.desired.Spec,
 		a.actual,
 		BackupDRRestoreVerificationPlanAssociationSpec_v1alpha1_FromProto,
 		BackupDRRestoreVerificationPlanAssociationSpec_v1alpha1_ToProto,
-		nil,
+		normalize,
 	)
 	if err != nil {
 		return err
