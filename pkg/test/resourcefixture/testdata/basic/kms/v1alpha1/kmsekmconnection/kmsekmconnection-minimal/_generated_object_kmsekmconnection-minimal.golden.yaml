@@ -1,0 +1,44 @@
+apiVersion: kms.cnrm.cloud.google.com/v1alpha1
+kind: KMSEkmConnection
+metadata:
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 2
+  labels:
+    cnrm-test: "true"
+  name: kmsekmconnection-${uniqueId}
+  namespace: ${uniqueId}
+spec:
+  location: us-central1
+  projectRef:
+    external: ${projectId}
+  serviceResolvers:
+  - hostname: ekm-updated.example.com
+    serverCertificates:
+    - rawDer: MIIDXzCCAkegAwIBAgIUUoog+d5F5Xfkd4GOOhvtZcMaVSEwDQYJKoZIhvcNAQELBQAwMTEYMBYGA1UEAwwPZWttLmV4YW1wbGUuY29tMRUwEwYDVQQKDAxFeGFtcGxlIENvcnAwHhcNMjYxMjI1MTAxNjIxWhcNMzYxMjIyMTAxNjIxWjAxMRgwFgYDVQQDDA9la20uZXhhbXBsZS5jb20xFTATBgNVBAoMDEV4YW1wbGUgQ29ycDCCASIwDQYJKoZIhvcNAQEBBQADggEPADCCAQoCggEBALhbD3sKqZBHlQa5vF4B7dxsLysmXpWY1s5SX/635bmDqC8+I8nwN8Hru7+esvFBr0XD2pXy7WPyFeIWl5grfpUZwyFezdKiCFzt9rE/bA5K7AeETpKUzhoszIuQTI2T/3vfOJPM/aOk1kLWVFiiaI2l/QwPsdfvqgGqsGWTttPRvpVamC7UkexUC+83TZWqMfYCXVNmNKVh3dZf8tlq0aB2shIxmw6ssA4Rjpdxqh25xpQ3IY6w66kEelC7k3XaBTnIelIQ0x1+eRWHXOc13bE3UEqYFQX9h4ka8ffv7aQspjaM51pkRlPUym0scn/MF3bHSXwBcXxbWnLofWDVqq0CAwEAAaNvMG0wHQYDVR0OBBYEFO5CTELPx/wbXJ+Hmo8DMu52a6fxMB8GA1UdIwQYMBaAFO5CTELPx/wbXJ+Hmo8DMu52a6fxMA8GA1UdEwEB/wQFMAMBAf8wGgYDVR0RBBMwEYIPZWttLmV4YW1wbGUuY29tMA0GCSqGSIb3DQEBCwUAA4IBAQBWNOLvEmtd8U1zOzOP7o9fGZ6v6E0fOxVd6Sbqp92tERWNdTPRJDxD25H0S1EbwnidFZ0cmoUh8zyxmxKpF2MD0GE1ENclkVPdwZfZ5IEqZ9vjCgzMUuztRn3l2dupn9yOv8gK05r3v8Q09kwMDhubCi8NC+/XluO0IPRSt1cFHEvQbJwZNfCTZNj0eJye1LGzD0ABPZ0043PtZBQIZ6Sk0YrWRL4i5hDpAfYh7rru83XEtKl/8v9CDhH34agQPY14GXbMVauHWTIfdipwkUbRyUebjF0ai0VNmeO7SBerC3AVJn+IdM5LzKPtVLkr/mAy5/9ig1r5pOUzyM51TAcD
+    serviceDirectoryServiceRef:
+      name: servicedirectoryservice-${uniqueId}
+status:
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  externalRef: projects/${projectId}/locations/us-central1/ekmConnections/kmsekmconnection-${uniqueId}
+  observedGeneration: 2
+  observedState:
+    createTime: "1970-01-01T00:00:00Z"
+    etag: abcdef123456
+    serviceResolvers:
+    - serverCertificates:
+      - issuer: CN=ekm.example.com,O=Example Corp
+        notAfterTime: "2036-12-22T10:16:21Z"
+        notBeforeTime: "2026-12-25T10:16:21Z"
+        parsed: true
+        serialNumber: 528a20f9de45e577e477818e3a1bed65c31a5521
+        sha256Fingerprint: 1c1a9c35df3b396cf556f838580efb5d83129806d1bcbb665ca2eea286ace670
+        subject: CN=ekm.example.com,O=Example Corp
+        subjectAlternativeDNSNames:
+        - ekm.example.com

@@ -154,8 +154,6 @@ BLOCKED_KINDS=(
     "GrafeasNote"
     "GSuiteAddonsDeployment"
     "InfraManagerDeploymentGroup"
-    "KMSEKMConnection"
-    "KMSEkmConnection"
     "LustreDirectoryPolicy"
     "MapManagementMapConfig"
     "MapmanagementMapContextConfig"
