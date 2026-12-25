@@ -117,6 +117,13 @@
   5. Created `apihubstyleguide-minimal` and `apihubstyleguide-maximal` test fixtures targeting `standard-linter` plugin. Ran `hack/record-gcp` with `RECORD_AUDIT_PROBE=1` to record authentic golden HTTP logs, audit probes, and golden objects against real GCP.
 - **Impact**: 100% field coverage in fixtures, clean 7/7 HTTP lifecycle validation, 0-diff re-reconciliation, and 100% round-trip fuzzing coverage passing for Spec.
 
+### 2026-12-25 Greenfield Types Prepopulation for APIHubHostProjectRegistration
+- **Context**: Greenfield Step 1a prepopulation of direct KRM types, identity, reference, CRD, and judgement queue for APIHubHostProjectRegistration (Issue #19746).
+- **Proto Source**: `google.cloud.apihub.v1.HostProjectRegistration` in `google/cloud/apihub/v1/host_project_registration_service.proto`.
+- **Non-Declarative Handling**: The GCP HostProjectRegistrationService provides `CreateHostProjectRegistration`, `GetHostProjectRegistration`, and `ListHostProjectRegistrations`, but lacks an `UpdateHostProjectRegistration` or `DeleteHostProjectRegistration` RPC. To allow scaffolding the resource, `--allow-non-declarative` was passed to `generate-types` in `apis/apihub/generate.sh`. APIHubHostProjectRegistration is already approved in `tests/apichecks/testdata/experimental_kinds.txt`.
+- **Generation & Identity**: Configured `APIHubHostProjectRegistration:HostProjectRegistration` in `apis/apihub/generate.sh` for `generate-types` and `generate-identity`. Scaffolding generated `apihubhostprojectregistration_types.go`, identity, reference, deepcopy, CRD, and mapper functions. Added `APIHubHostProjectRegistration` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`. Open items recorded in `apis/apihub/judgement_queue.yaml` for Step 1b triage.
+
+
 
 
 
