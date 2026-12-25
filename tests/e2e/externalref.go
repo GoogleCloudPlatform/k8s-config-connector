@@ -78,7 +78,6 @@ var knownMissingExternalRefKinds = map[string]bool{
 	// Issue #18834: Update() never sets status.ExternalRef (legacy scaffolding bug)
 	"ApigeeEnvgroup":                    true,
 	"AssetFeed":                         true,
-	"BigLakeTable":                      true,
 	"BigQueryConnectionConnection":      true,
 	"BigQueryDataTransferConfig":        true,
 	"BigtableAppProfile":                true,
