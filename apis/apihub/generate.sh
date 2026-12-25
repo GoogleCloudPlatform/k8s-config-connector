@@ -64,10 +64,12 @@ ${CONTROLLERBUILDER} generate-types \
   --service google.cloud.apihub.v1 \
   --api-version apihub.cnrm.cloud.google.com/v1alpha1 \
   --prepopulate-resource \
+  --allow-non-declarative \
   --resource ApihubSpec:Spec \
   --resource APIHubPluginInstance:PluginInstance \
   --resource APIHubVersion:Version \
   --resource APIHubStyleGuide:StyleGuide \
+  --resource APIHubHostProjectRegistration:HostProjectRegistration \
   --prune-unused-types=false
 
 ${CONTROLLERBUILDER} generate-identity \
@@ -79,7 +81,8 @@ ${CONTROLLERBUILDER} generate-identity \
   --resource ApihubSpec:Spec \
   --resource APIHubPluginInstance:PluginInstance \
   --resource APIHubVersion:Version \
-  --resource APIHubStyleGuide:StyleGuide
+  --resource APIHubStyleGuide:StyleGuide \
+  --resource APIHubHostProjectRegistration:HostProjectRegistration
 
 ${CONTROLLERBUILDER} generate-mapper \
   --proto-source-path ${PROTO_OUT} \
