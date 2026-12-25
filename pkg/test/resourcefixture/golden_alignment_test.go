@@ -663,6 +663,7 @@ func cleanURL(u string) string {
 	if slashIdx := strings.Index(u, "/"); slashIdx != -1 {
 		u = u[slashIdx:]
 	}
+	u = strings.ReplaceAll(u, "/projects/${projectNumber}/", "/projects/${projectId}/")
 	u = regexp.MustCompile(`/instanceGroupManagers/gke-.*-grp`).ReplaceAllString(u, "/instanceGroupManagers/gke-containercluster-normalized-grp")
 	u = regexp.MustCompile(`/contacts/[0-9]+`).ReplaceAllString(u, "/contacts/${contactID}")
 	u = regexp.MustCompile(`/deviceSessions/session-[a-z0-9]+`).ReplaceAllLiteralString(u, "/deviceSessions/session-${uniqueId}")
