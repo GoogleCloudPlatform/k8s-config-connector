@@ -91,12 +91,37 @@ spec:
                 description: An optional description of the commitment. You can provide
                   this property when you create the resource.
                 type: string
-              endTimestamp:
-                description: '[Output Only] Commitment end time in RFC3339 text format.'
-                type: string
-              existingReservations:
+              existingReservationRefs:
+                description: Specifies the list of existing reservations to attach
+                  to the commitment.
                 items:
-                  type: string
+                  description: ComputeReservationRef is a reference to a ComputeReservation.
+                  oneOf:
+                  - not:
+                      required:
+                      - external
+                    required:
+                    - name
+                  - not:
+                      anyOf:
+                      - required:
+                        - name
+                      - required:
+                        - namespace
+                    required:
+                    - external
+                  properties:
+                    external:
+                      description: A reference to an externally managed ComputeReservation
+                        resource. Should be in the format "projects/{project}/zones/{zone}/reservations/{reservation}".
+                      type: string
+                    name:
+                      description: The name of a ComputeReservation resource.
+                      type: string
+                    namespace:
+                      description: The namespace of a ComputeReservation resource.
+                      type: string
+                  type: object
                 type: array
               licenseResource:
                 description: The license specification required as part of a license
@@ -109,19 +134,73 @@ spec:
                   coresPerLicense:
                     description: The number of cores per license.
                     type: string
-                  license:
+                  licenseRef:
                     description: The applicable license URI.
-                    type: string
+                    oneOf:
+                    - not:
+                        required:
+                        - external
+                      required:
+                      - name
+                    - not:
+                        anyOf:
+                        - required:
+                          - name
+                        - required:
+                          - namespace
+                      required:
+                      - external
+                    properties:
+                      external:
+                        description: A reference to an externally managed ComputeLicense
+                          resource. Should be in the format "projects/{{projectID}}/global/licenses/{{licenseID}}".
+                        type: string
+                      name:
+                        description: The name of a ComputeLicense resource.
+                        type: string
+                      namespace:
+                        description: The namespace of a ComputeLicense resource.
+                        type: string
+                    type: object
                 type: object
               location:
-                description: The location of this resource.
+                description: 'Location represents the geographical location of the
+                  ComputeCommitment. Specify a region name. Reference: GCP definition
+                  of regions/zones (https://cloud.google.com/compute/docs/regions-zones/)'
                 type: string
-              mergeSourceCommitments:
+              mergeSourceCommitmentRefs:
                 description: The list of source commitments that you are merging to
                   create the new merged commitment. For more information, see Merging
                   commitments.
                 items:
-                  type: string
+                  description: ComputeCommitmentRef is a reference to a GCP ComputeCommitment
+                    resource.
+                  oneOf:
+                  - not:
+                      required:
+                      - external
+                    required:
+                    - name
+                  - not:
+                      anyOf:
+                      - required:
+                        - name
+                      - required:
+                        - namespace
+                    required:
+                    - external
+                  properties:
+                    external:
+                      description: A reference to an externally managed ComputeCommitment
+                        resource. Should be in the format "projects/{{projectID}}/regions/{{region}}/commitments/{{commitmentID}}".
+                      type: string
+                    name:
+                      description: The name of a ComputeCommitment resource.
+                      type: string
+                    namespace:
+                      description: The namespace of a ComputeCommitment resource.
+                      type: string
+                  type: object
                 type: array
               plan:
                 description: The minimum time duration that you commit to purchasing
@@ -164,10 +243,6 @@ spec:
                     description: The `namespace` field of a `Project` resource.
                     type: string
                 type: object
-              region:
-                description: '[Output Only] URL of the region where the commitment
-                  and committed resources are located.'
-                type: string
               reservations:
                 description: The list of new reservations that you want to create
                   and attach to this commitment. You must attach reservations to your
@@ -223,15 +298,6 @@ spec:
                             the list of possible values.
                           type: string
                       type: object
-                    commitment:
-                      description: '[Output Only] Full or partial URL to a parent
-                        commitment. This field displays for reservations that are
-                        tied to a commitment.'
-                      type: string
-                    creationTimestamp:
-                      description: '[Output Only] Creation timestamp in RFC3339 text
-                        format.'
-                      type: string
                     deleteAfterDuration:
                       description: Duration time relative to reservation creation
                         when Compute Engine will automatically delete this resource.
@@ -268,31 +334,10 @@ spec:
                       description: Indicates whether Compute Engine allows unplanned
                         maintenance for your VMs; for example, to fix hardware errors.
                       type: boolean
-                    id:
-                      description: '[Output Only] The unique identifier for the resource.
-                        This identifier is defined by the server.'
-                      format: int64
-                      type: integer
-                    kind:
-                      description: '[Output Only] Type of the resource. Always compute#reservations
-                        for reservations.'
-                      type: string
-                    linkedCommitments:
-                      description: '[Output Only] Full or partial URL to parent commitments.
-                        This field displays for reservations that are tied to multiple
-                        commitments.'
-                      items:
-                        type: string
-                      type: array
                     name:
                       description: The name of the resource, provided by the client
                         when initially creating the resource. The resource name must
-                        be 1-63 characters long, and comply with RFC1035. Specifically,
-                        the name must be 1-63 characters long and match the regular
-                        expression `[a-z]([-a-z0-9]*[a-z0-9])?` which means the first
-                        character must be a lowercase letter, and all following characters
-                        must be a dash, lowercase letter, or digit, except the last
-                        character, which cannot be a dash.
+                        be 1-63 characters long, and comply with RFC1035.
                       type: string
                     reservationSharingPolicy:
                       description: Specify the reservation sharing policy. If unspecified,
@@ -312,157 +357,13 @@ spec:
                         The key is defined by user, and the value is resource policy
                         url. This is to define placement policy with reservation.
                       type: object
-                    resourceStatus:
-                      description: '[Output Only] Status information for Reservation
-                        resource.'
-                      properties:
-                        healthInfo:
-                          description: '[Output only] Health information for the reservation.'
-                          properties:
-                            degradedBlockCount:
-                              description: The number of reservation blocks that are
-                                degraded.
-                              format: int32
-                              type: integer
-                            healthStatus:
-                              description: The health status of the reservation. Check
-                                the HealthStatus enum for the list of possible values.
-                              type: string
-                            healthyBlockCount:
-                              description: The number of reservation blocks that are
-                                healthy.
-                              format: int32
-                              type: integer
-                          type: object
-                        reservationBlockCount:
-                          description: The number of reservation blocks associated
-                            with this reservation.
-                          format: int32
-                          type: integer
-                        reservationMaintenance:
-                          description: Maintenance information for this reservation
-                          properties:
-                            instanceMaintenanceOngoingCount:
-                              description: Describes number of instances that have
-                                ongoing maintenance.
-                              format: int32
-                              type: integer
-                            instanceMaintenancePendingCount:
-                              description: Describes number of instances that have
-                                pending maintenance.
-                              format: int32
-                              type: integer
-                            maintenanceOngoingCount:
-                              description: Progress for ongoing maintenance for this
-                                group of VMs/hosts. Describes number of hosts in the
-                                block that have ongoing maintenance.
-                              format: int32
-                              type: integer
-                            maintenancePendingCount:
-                              description: Progress for ongoing maintenance for this
-                                group of VMs/hosts. Describes number of hosts in the
-                                block that have pending maintenance.
-                              format: int32
-                              type: integer
-                            schedulingType:
-                              description: The type of maintenance for the reservation.
-                                Check the SchedulingType enum for the list of possible
-                                values.
-                              type: string
-                            subblockInfraMaintenanceOngoingCount:
-                              description: Describes number of subblock Infrastructure
-                                that has ongoing maintenance. Here, Subblock Infrastructure
-                                Maintenance pertains to upstream hardware contained
-                                in the Subblock that is necessary for a VM Family(e.g.
-                                NVLink Domains). Not all VM Families will support
-                                this field.
-                              format: int32
-                              type: integer
-                            subblockInfraMaintenancePendingCount:
-                              description: Describes number of subblock Infrastructure
-                                that has pending maintenance. Here, Subblock Infrastructure
-                                Maintenance pertains to upstream hardware contained
-                                in the Subblock that is necessary for a VM Family
-                                (e.g. NVLink Domains). Not all VM Families will support
-                                this field.
-                              format: int32
-                              type: integer
-                            upcomingGroupMaintenance:
-                              description: Maintenance information on this group of
-                                VMs.
-                              properties:
-                                canReschedule:
-                                  description: Indicates if the maintenance can be
-                                    customer triggered.
-                                  type: boolean
-                                latestWindowStartTime:
-                                  description: The latest time for the planned maintenance
-                                    window to start. This timestamp value is in RFC3339
-                                    text format.
-                                  type: string
-                                maintenanceOnShutdown:
-                                  description: Indicates whether the UpcomingMaintenance
-                                    will be triggered on VM shutdown.
-                                  type: boolean
-                                maintenanceReasons:
-                                  description: The reasons for the maintenance. Only
-                                    valid for vms. Check the MaintenanceReasons enum
-                                    for the list of possible values.
-                                  items:
-                                    type: string
-                                  type: array
-                                maintenanceStatus:
-                                  description: Check the MaintenanceStatus enum for
-                                    the list of possible values.
-                                  type: string
-                                type:
-                                  description: Defines the type of maintenance. Check
-                                    the Type enum for the list of possible values.
-                                  type: string
-                                windowEndTime:
-                                  description: The time by which the maintenance disruption
-                                    will be completed. This timestamp value is in
-                                    RFC3339 text format.
-                                  type: string
-                                windowStartTime:
-                                  description: The current start time of the maintenance
-                                    window. This timestamp value is in RFC3339 text
-                                    format.
-                                  type: string
-                              type: object
-                          type: object
-                        specificSkuAllocation:
-                          description: Allocation Properties of this reservation.
-                          properties:
-                            sourceInstanceTemplateID:
-                              description: ID of the instance template used to populate
-                                reservation properties.
-                              type: string
-                            utilizations:
-                              additionalProperties:
-                                format: int64
-                                type: integer
-                              description: Per service utilization breakdown. The
-                                Key is the Google Cloud managed service name.
-                              type: object
-                          type: object
-                      type: object
-                    satisfiesPzs:
-                      description: '[Output Only] Reserved for future use.'
-                      type: boolean
                     schedulingType:
                       description: The type of maintenance for the reservation. Check
                         the SchedulingType enum for the list of possible values.
                       type: string
-                    selfLink:
-                      description: '[Output Only] Server-defined fully-qualified URL
-                        for this resource.'
-                      type: string
                     shareSettings:
                       description: Specify share-settings to create a shared reservation.
-                        This property is optional. For more information about the
-                        syntax and options for this field and its subfields, see the
-                        guide for creating a shared reservation.
+                        This property is optional.
                       properties:
                         projectMap:
                           description: A map of key(i.e. project or other shared resources)
@@ -555,19 +456,9 @@ spec:
                       description: Reservation for instances with specific machine
                         shapes.
                       properties:
-                        assuredCount:
-                          description: '[Output Only] Indicates how many instances
-                            are actually usable currently.'
-                          format: int64
-                          type: integer
                         count:
                           description: Specifies the number of resources that are
                             allocated.
-                          format: int64
-                          type: integer
-                        inUseCount:
-                          description: '[Output Only] Indicates how many instances
-                            are in use.'
                           format: int64
                           type: integer
                         instanceProperties:
@@ -627,16 +518,40 @@ spec:
                               description: Minimum cpu platform the reservation.
                               type: string
                           type: object
-                        sourceInstanceTemplate:
-                          description: 'Specifies the instance template to create
-                            the reservation. If you use this field, you must exclude
-                            the instanceProperties field. This field is optional,
-                            and it can be a full or partial URL. For example, the
-                            following are all valid URLs to an instance template:
-                            - https://www.googleapis.com/compute/v1/projects/project
-                            /global/instanceTemplates/instanceTemplate - projects/project/global/instanceTemplates/instanceTemplate
-                            - global/instanceTemplates/instanceTemplate'
-                          type: string
+                        sourceInstanceTemplateRef:
+                          description: Specifies the instance template to create the
+                            reservation. If you use this field, you must exclude the
+                            instanceProperties field. This field is optional, and
+                            it can be a full or partial URL.
+                          oneOf:
+                          - not:
+                              required:
+                              - external
+                            required:
+                            - name
+                          - not:
+                              anyOf:
+                              - required:
+                                - name
+                              - required:
+                                - namespace
+                            required:
+                            - external
+                          properties:
+                            external:
+                              description: |-
+                                The URL of the instance template that is specified for this managed instance group. The group uses this template to create all new instances in the managed instance group. The templates for existing instances in the group do not change unless you run `recreateInstances`, run `applyUpdatesToInstances`, or set the group's `updatePolicy.type` to `PROACTIVE`.
+
+                                Allowed value: The `selfLink` field of a `ComputeInstanceTemplate` resource.
+                              type: string
+                            name:
+                              description: 'Name of the referent. More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#names'
+                              type: string
+                            namespace:
+                              description: 'Namespace of the referent. More info:
+                                https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces/'
+                              type: string
+                          type: object
                       type: object
                     specificReservationRequired:
                       description: Indicates whether the reservation can be consumed
@@ -644,14 +559,6 @@ spec:
                         set, then only VMs that target the reservation by name can
                         consume from this reservation.
                       type: boolean
-                    status:
-                      description: '[Output Only] The status of the reservation. -
-                        CREATING: Reservation resources are being allocated. - READY:
-                        Reservation resources have been allocated, and the reservation
-                        is ready for use. - DELETING: Reservation deletion is in progress.
-                        - UPDATING: Reservation update is in progress. Check the Status
-                        enum for the list of possible values.'
-                      type: string
                     zone:
                       description: Zone in which the reservation resides. A zone must
                         be provided if the reservation is created within a commitment.
@@ -662,16 +569,6 @@ spec:
                 description: The ComputeCommitment name. If not given, the metadata.name
                   will be used.
                 type: string
-              resourceStatus:
-                description: '[Output Only] Status information for Commitment resource.'
-                properties:
-                  customTermEligibilityEndTimestamp:
-                    description: '[Output Only] Indicates the end time of customer''s
-                      eligibility to send custom term requests in RFC3339 text format.
-                      Term extension requests that (not the end time in the request)
-                      after this time will be rejected.'
-                    type: string
-                type: object
               resources:
                 description: The list of all the hardware resources, with their types
                   and amounts, that you want to commit to. Specify as a separate entry
@@ -702,25 +599,36 @@ spec:
                       type: string
                   type: object
                 type: array
-              splitSourceCommitment:
+              splitSourceCommitmentRef:
                 description: The source commitment from which you are transferring
                   resources to create the new split commitment. For more information,
                   see Split commitments.
-                type: string
-              startTimestamp:
-                description: '[Output Only] Commitment start time in RFC3339 text
-                  format.'
-                type: string
-              status:
-                description: '[Output Only] Status of the commitment with regards
-                  to eventual expiration (each commitment has an end date defined).
-                  Status can be one of the following values: NOT_YET_ACTIVE, ACTIVE,
-                  or EXPIRED. Check the Status enum for the list of possible values.'
-                type: string
-              statusMessage:
-                description: '[Output Only] An optional, human-readable explanation
-                  of the status.'
-                type: string
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: A reference to an externally managed ComputeCommitment
+                      resource. Should be in the format "projects/{{projectID}}/regions/{{region}}/commitments/{{commitmentID}}".
+                    type: string
+                  name:
+                    description: The name of a ComputeCommitment resource.
+                    type: string
+                  namespace:
+                    description: The namespace of a ComputeCommitment resource.
+                    type: string
+                type: object
               type:
                 description: 'The type of commitment; specifies the machine series
                   for which you want to commit to purchasing resources. The choice
@@ -791,6 +699,10 @@ spec:
                     description: '[Output Only] Creation timestamp in RFC3339 text
                       format.'
                     type: string
+                  endTimestamp:
+                    description: '[Output Only] Commitment end time in RFC3339 text
+                      format.'
+                    type: string
                   id:
                     description: '[Output Only] The unique identifier for the resource.
                       This identifier is defined by the server.'
@@ -800,8 +712,37 @@ spec:
                     description: '[Output Only] Type of the resource. Always compute#commitment
                       for commitments.'
                     type: string
+                  region:
+                    description: '[Output Only] URL of the region where the commitment
+                      and committed resources are located.'
+                    type: string
+                  resourceStatus:
+                    description: '[Output Only] Status information for Commitment
+                      resource.'
+                    properties:
+                      customTermEligibilityEndTimestamp:
+                        description: '[Output Only] Indicates the end time of customer''s
+                          eligibility to send custom term requests in RFC3339 text
+                          format. Term extension requests that (not the end time in
+                          the request) after this time will be rejected.'
+                        type: string
+                    type: object
                   selfLink:
                     description: '[Output Only] Server-defined URL for the resource.'
+                    type: string
+                  startTimestamp:
+                    description: '[Output Only] Commitment start time in RFC3339 text
+                      format.'
+                    type: string
+                  status:
+                    description: '[Output Only] Status of the commitment with regards
+                      to eventual expiration (each commitment has an end date defined).
+                      Status can be one of the following values: NOT_YET_ACTIVE, ACTIVE,
+                      or EXPIRED. Check the Status enum for the list of possible values.'
+                    type: string
+                  statusMessage:
+                    description: '[Output Only] An optional, human-readable explanation
+                      of the status.'
                     type: string
                 type: object
             type: object

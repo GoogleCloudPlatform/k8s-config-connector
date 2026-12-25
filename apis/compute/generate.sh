@@ -294,7 +294,8 @@ ${CONTROLLERBUILDER} generate-types \
 ${CONTROLLERBUILDER} generate-identity \
   --service google.cloud.compute.v1 \
   --api-version compute.cnrm.cloud.google.com/v1alpha1 \
-  --resource ComputeCommitment:Commitment
+  --resource ComputeCommitment:Commitment \
+  --pattern ComputeCommitment="projects/{project}/regions/{region}/commitments/{commitment}"
 # --- v1beta1 ---
 ${CONTROLLERBUILDER} generate-types \
   --service google.cloud.compute.v1 \
