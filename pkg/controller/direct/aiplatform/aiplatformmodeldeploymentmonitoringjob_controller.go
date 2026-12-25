@@ -142,9 +142,6 @@ func (a *ModelDeploymentMonitoringJobAdapter) Find(ctx context.Context) (bool, e
 	}
 
 	a.actual = modeldeploymentmonitoringjobpb
-	if err := a.id.FromExternal(modeldeploymentmonitoringjobpb.Name); err != nil {
-		return false, fmt.Errorf("parsing ModelDeploymentMonitoringJob name %q: %w", modeldeploymentmonitoringjobpb.Name, err)
-	}
 	return true, nil
 }
 
@@ -204,6 +201,10 @@ func matchEndpoint(e1, e2 string) bool {
 func (a *ModelDeploymentMonitoringJobAdapter) Update(ctx context.Context, updateOp *directbase.UpdateOperation) error {
 	log := klog.FromContext(ctx)
 	log.V(2).Info("updating ModelDeploymentMonitoringJob", "name", a.id)
+
+	if err := a.id.FromExternal(a.actual.Name); err != nil {
+		return fmt.Errorf("parsing ModelDeploymentMonitoringJob name %q: %w", a.actual.Name, err)
+	}
 
 	normalize := func(ctx context.Context, p *aiplatformpb.ModelDeploymentMonitoringJob) error {
 		if p.Endpoint != "" && a.actual.GetEndpoint() != "" {
