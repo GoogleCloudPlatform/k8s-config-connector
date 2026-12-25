@@ -262,9 +262,9 @@ func (a *apiConfigAdapter) Export(ctx context.Context) (*unstructured.Unstructur
 		return nil, err
 	}
 
+	u.Object = uObj
 	u.SetName(a.id.Config)
 	u.SetGroupVersionKind(krm.APIGatewayAPIConfigGVK)
-	u.Object = uObj
 	export.SetLabels(u, a.actual.Labels)
 	return u, nil
 }

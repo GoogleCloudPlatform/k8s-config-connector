@@ -19,6 +19,8 @@ import (
 	"net/http"
 	"testing"
 
+	pb "cloud.google.com/go/apigateway/apiv1/apigatewaypb"
+	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/apigateway/v1alpha1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/config"
 )
 
@@ -65,5 +67,40 @@ func TestAPIGatewayAPIConfig_AdapterForURL(t *testing.T) {
 	}
 	if cfgAdapter.id.Project != "my-project" || cfgAdapter.id.Api != "my-api" || cfgAdapter.id.Config != "my-config" {
 		t.Errorf("parsed identity mismatch: got %+v", cfgAdapter.id)
+	}
+}
+
+func TestAPIGatewayAPIConfig_Export(t *testing.T) {
+	ctx := context.Background()
+	adapter := &apiConfigAdapter{
+		id: &krm.APIGatewayAPIConfigIdentity{
+			Project: "my-project",
+			Api:     "my-api",
+			Config:  "my-config",
+		},
+		actual: &pb.ApiConfig{
+			DisplayName: "My Config",
+			Labels: map[string]string{
+				"env": "test",
+			},
+		},
+	}
+
+	u, err := adapter.Export(ctx)
+	if err != nil {
+		t.Fatalf("Export failed: %v", err)
+	}
+	if u == nil {
+		t.Fatalf("Export returned nil Unstructured")
+	}
+
+	if got, want := u.GetName(), "my-config"; got != want {
+		t.Errorf("u.GetName() = %q, want %q", got, want)
+	}
+	if got, want := u.GroupVersionKind(), krm.APIGatewayAPIConfigGVK; got != want {
+		t.Errorf("u.GroupVersionKind() = %v, want %v", got, want)
+	}
+	if got, want := u.GetLabels()["env"], "test"; got != want {
+		t.Errorf("u.GetLabels()['env'] = %q, want %q", got, want)
 	}
 }
