@@ -193,6 +193,7 @@ func (a *ApigeeInstanceAttachmentAdapter) Update(ctx context.Context, updateOp *
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
+	status.ExternalRef = direct.LazyPtr(a.id.String())
 	return updateOp.UpdateStatus(ctx, status, nil)
 }
 
