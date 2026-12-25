@@ -103,6 +103,20 @@
 - **Solution**: Modeled parent as required immutable `spec.parentRef` (`*APIHubPluginRef`), and removed `projectRef`, `location`, and singleton `resourceID`. Resolved all 5 entries for `APIHubStyleGuide` in `apis/apihub/judgement_queue.yaml`. Kept `ObservedState` commented out in `apihubstyleguide_types.go` because the proto has no output-only fields. Re-ran `apis/apihub/generate.sh` to regenerate deterministic identity (`apihubstyleguide_identity.generated.go`), deepcopy, and CRDs. Updated `alpha-missingfields.txt`.
 - **Impact**: Clean single-parent hierarchy conforming to `IdentityV2`, `refs.Ref`, and `go/kcc-oneparent`. All apichecks, unit tests, and gcpurls tests pass.
 
+### 2026-12-19 Greenfield Direct Controller, E2E Fixtures, and Fuzzer for APIHubStyleGuide
+- **Context**: Greenfield Step 2 implementation of direct controller, round-trip fuzzer, and minimal/maximal E2E fixtures for APIHubStyleGuide.
+- **Problem**:
+  1. APIHubStyleGuide is a singleton resource under `plugins/{plugin}/styleGuide` (such as `plugins/standard-linter/styleGuide`). It is managed via `GetStyleGuide`, `UpdateStyleGuide`, and `GetStyleGuideContents`. GCP does not support a `DeleteStyleGuide` RPC or a separate `CreateStyleGuide` RPC (creation/updating is performed via `UpdateStyleGuide`).
+  2. In the proto definition `google.cloud.apihub.v1.StyleGuide`, field `contents` is marked `INPUT_ONLY` and `GetStyleGuide` omits the contents. GCP provides a dedicated RPC `GetStyleGuideContents` to retrieve the contents. Because `contents` is `INPUT_ONLY`, standard `common.CompareGreenfieldSpec` automatically strips `contents` from comparison.
+  3. Deletion is not supported by the GCP API for style guides.
+- **Solution**:
+  1. Generated `apihubstyleguide_controller.go` and `apihubstyleguide_fuzzer.generated.go` via one-shot `controllerbuilder generate-controller` and `generate-fuzzer` commands. Registered in `static_config.go` and marked with `registry.CannotBeDeleted()`.
+  2. In `Find()`, called `GetStyleGuideContents` and attached the returned `*apihubpb.StyleGuideContents` to `styleguidepb.Contents`.
+  3. In `Update()`, compared `a.desired.Spec.Contents` with `a.actual.Contents` using `bytes.Equal` on raw byte contents and comparing mimeType. Added `"contents"` to `updateMask` and added the diff to structured reporting when changed.
+  4. Registered `APIHubStyleGuide` in `pkg/test/httplogreport/fixture/loader.go` as non-deletable (`IsNonDeletable`).
+  5. Created `apihubstyleguide-minimal` and `apihubstyleguide-maximal` test fixtures targeting `standard-linter` plugin. Ran `hack/record-gcp` with `RECORD_AUDIT_PROBE=1` to record authentic golden HTTP logs, audit probes, and golden objects against real GCP.
+- **Impact**: 100% field coverage in fixtures, clean 7/7 HTTP lifecycle validation, 0-diff re-reconciliation, and 100% round-trip fuzzing coverage passing for Spec.
+
 ### 2026-12-25 Greenfield Types Prepopulation for APIHubHostProjectRegistration
 - **Context**: Greenfield Step 1a prepopulation of direct KRM types, identity, reference, CRD, and judgement queue for APIHubHostProjectRegistration (Issue #19746).
 - **Proto Source**: `google.cloud.apihub.v1.HostProjectRegistration` in `google/cloud/apihub/v1/host_project_registration_service.proto`.
