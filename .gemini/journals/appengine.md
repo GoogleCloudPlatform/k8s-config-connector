@@ -19,3 +19,10 @@
   5. Resolved all 6 `judgement_queue.yaml` entries for `AppEngineAuthorizedCertificate`.
   6. Regenerated CRD, deepcopy, identity, and mappers via `apis/appengine/generate.sh`.
 - **Impact**: Types, identity, CRD, and mappers are finalized and ready for controller implementation in Step 2.
+
+### [2026-12-25] AppEngineApplication Prepopulation
+- **Context**: Prepopulated direct KRM types, identity, and judgement queue for `AppEngineApplication` (`appengine.cnrm.cloud.google.com/v1alpha1`, proto `google.appengine.v1.Application`).
+- **Problem**: App Engine Application resource represents the top-level application in a GCP project (`apps/{app}`). The proto defines no `(google.api.resource)` annotation, resulting in an `identity-root-unknown` judgement entry.
+- **Solution**: Scaffolded types, identity, reference, and mapper via `controllerbuilder generate-types --prepopulate-resource`, `generate-identity`, and `generate-mapper --prepopulate-resource` in `apis/appengine/generate.sh`. Registered `AppEngineApplication` in `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`. Added missing fields to `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+- **Impact**: Judgement queue entries left `open` with `reason: untriaged-bulk-generation` for Step 1b (`judgement/SKILL.md`) to triage parentage, fields, and identity.
+
