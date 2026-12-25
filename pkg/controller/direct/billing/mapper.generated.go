@@ -75,3 +75,41 @@ func BillingAccountSpec_ToProto(mapCtx *direct.MapContext, in *krm.BillingAccoun
 	out.CurrencyCode = direct.ValueOf(in.CurrencyCode)
 	return out
 }
+func BillingProjectBillingInfoObservedState_FromProto(mapCtx *direct.MapContext, in *pb.ProjectBillingInfo) *krm.BillingProjectBillingInfoObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.BillingProjectBillingInfoObservedState{}
+	// MISSING: Name
+	out.ProjectID = direct.LazyPtr(in.GetProjectId())
+	out.BillingEnabled = direct.LazyPtr(in.GetBillingEnabled())
+	return out
+}
+func BillingProjectBillingInfoObservedState_ToProto(mapCtx *direct.MapContext, in *krm.BillingProjectBillingInfoObservedState) *pb.ProjectBillingInfo {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ProjectBillingInfo{}
+	// MISSING: Name
+	out.ProjectId = direct.ValueOf(in.ProjectID)
+	out.BillingEnabled = direct.ValueOf(in.BillingEnabled)
+	return out
+}
+func BillingProjectBillingInfoSpec_FromProto(mapCtx *direct.MapContext, in *pb.ProjectBillingInfo) *krm.BillingProjectBillingInfoSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.BillingProjectBillingInfoSpec{}
+	// MISSING: Name
+	out.BillingAccountName = direct.LazyPtr(in.GetBillingAccountName())
+	return out
+}
+func BillingProjectBillingInfoSpec_ToProto(mapCtx *direct.MapContext, in *krm.BillingProjectBillingInfoSpec) *pb.ProjectBillingInfo {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ProjectBillingInfo{}
+	// MISSING: Name
+	out.BillingAccountName = direct.ValueOf(in.BillingAccountName)
+	return out
+}
