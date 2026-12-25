@@ -310,14 +310,9 @@ func (in *BillingProjectBillingInfoSpec) DeepCopyInto(out *BillingProjectBilling
 		*out = new(v1beta1.ProjectRef)
 		**out = **in
 	}
-	if in.ResourceID != nil {
-		in, out := &in.ResourceID, &out.ResourceID
-		*out = new(string)
-		**out = **in
-	}
-	if in.BillingAccountName != nil {
-		in, out := &in.BillingAccountName, &out.BillingAccountName
-		*out = new(string)
+	if in.BillingAccountRef != nil {
+		in, out := &in.BillingAccountRef, &out.BillingAccountRef
+		*out = new(BillingAccountRef)
 		**out = **in
 	}
 }

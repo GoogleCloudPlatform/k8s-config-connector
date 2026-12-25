@@ -25,24 +25,34 @@ entries:
     group: billing.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
-    status: open
+    status: resolved
+    resolution: edited
+    note: triaged all entries; confirmed identity format projects/{project}/billingInfo for singleton resource, verified singleton identity (no ResourceID), converted billingAccountName to billingAccountRef (*BillingAccountRef), updated resource docs URL, and confirmed observedState
   - kind: BillingProjectBillingInfo
     group: billing.cnrm.cloud.google.com
     reason: identity-multi-pattern
     detail: proto message google.cloud.billing.v1.ProjectBillingInfo declares 2 resource name patterns (projects/{project}/billingInfo, projects/{project}); generated identity uses "projects/{project}/billingInfo" (pass --pattern BillingProjectBillingInfo=<pattern> to override)
-    status: open
+    status: resolved
+    resolution: accepted
+    note: confirmed canonical identity format projects/{project}/billingInfo
   - kind: BillingProjectBillingInfo
     group: billing.cnrm.cloud.google.com
     reason: identity-server-generated-id
     detail: proto marks the resource .name field OUTPUT_ONLY; confirm whether the resource ID is server-generated or client-specified via a Create request *_id parameter
-    status: open
+    status: resolved
+    resolution: edited
+    note: BillingProjectBillingInfo is a singleton resource under projects/{project}/billingInfo; removed inapplicable ResourceID from Spec and verified identity implements IdentityV2
   - kind: BillingProjectBillingInfo
     group: billing.cnrm.cloud.google.com
     reason: verify-resource-docs-link
     detail: 'none of these loaded as a page ending in /v1/projects.billingInfo: https://docs.cloud.google.com/billing/docs/apis/reference/rest/v1/projects.billingInfo'
-    status: open
+    status: resolved
+    resolution: edited
+    note: updated resource docs link to https://cloud.google.com/billing/docs/reference/rest/v1/ProjectBillingInfo
   - kind: BillingProjectBillingInfo
     group: billing.cnrm.cloud.google.com
     field: .spec.billingAccountName
     reason: possible-reference-by-description-loose
-    status: open
+    status: resolved
+    resolution: edited
+    note: replaced billingAccountName with billingAccountRef (*BillingAccountRef)
