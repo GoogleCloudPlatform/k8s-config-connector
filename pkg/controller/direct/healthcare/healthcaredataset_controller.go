@@ -155,25 +155,18 @@ func (a *DatasetAdapter) waitForOperation(ctx context.Context, op *api.Operation
 		return nil
 	}
 
-	for {
-		if err := ctx.Err(); err != nil {
-			return err
+	_, err := common.WaitForOperation(ctx, 2*time.Second, func(current *api.Operation) (bool, error) {
+		if !current.Done {
+			return false, nil
 		}
-
-		time.Sleep(2 * time.Second)
-
-		latest, err := a.gcpClient.Projects.Locations.Datasets.Operations.Get(op.Name).Context(ctx).Do()
-		if err != nil {
-			return fmt.Errorf("getting operation %q: %w", op.Name, err)
+		if current.Error != nil {
+			return true, fmt.Errorf("operation failed: %v", current.Error.Message)
 		}
-
-		if latest.Done {
-			if latest.Error != nil {
-				return fmt.Errorf("operation failed: %v", latest.Error.Message)
-			}
-			return nil
-		}
-	}
+		return true, nil
+	}, func() (*api.Operation, error) {
+		return a.gcpClient.Projects.Locations.Datasets.Operations.Get(op.Name).Context(ctx).Do()
+	})
+	return err
 }
 
 func (a *DatasetAdapter) Create(ctx context.Context, createOp *directbase.CreateOperation) error {
@@ -240,6 +233,8 @@ func (a *DatasetAdapter) Update(ctx context.Context, updateOp *directbase.Update
 				if patch.TimeZone == "" {
 					patch.ForceSendFields = append(patch.ForceSendFields, "TimeZone")
 				}
+			default:
+				return fmt.Errorf("unsupported update field %q", path)
 			}
 		}
 
