@@ -198,6 +198,7 @@ func (a *ApplicationAdapter) Update(ctx context.Context, updateOp *directbase.Up
 			Reason:  k8s.UpToDate,
 			Message: "Application is up to date",
 		}
+		status.ExternalRef = direct.LazyPtr(a.id.String())
 		return updateOp.UpdateStatus(ctx, status, condition)
 	}
 
@@ -230,6 +231,7 @@ func (a *ApplicationAdapter) Update(ctx context.Context, updateOp *directbase.Up
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
+	status.ExternalRef = direct.LazyPtr(a.id.String())
 	return updateOp.UpdateStatus(ctx, status, nil)
 }
 
