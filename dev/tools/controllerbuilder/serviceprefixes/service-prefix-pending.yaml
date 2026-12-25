@@ -100,10 +100,6 @@ services:
     title: Data QnA API
     servicePrefix: DataQnA
     reason: carried over from the prefix list formerly in hack/tools/greenfield/services_acronyms.json; needs approval
-  - api: domains
-    title: Cloud Domains API
-    servicePrefix: Domains
-    reason: single-word API name; new API with no KCC Kinds yet
   - api: drivelabels
     title: Drive Labels API
     servicePrefix: DriveLabels
