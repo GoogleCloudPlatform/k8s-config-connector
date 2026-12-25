@@ -38,6 +38,12 @@ ${CONTROLLERBUILDER} generate-types \
   --include-skipped-output \
   --resource APIGatewayAPIConfig:ApiConfig
 
+${CONTROLLERBUILDER} generate-identity \
+  --service google.cloud.apigateway.v1 \
+  --api-version apigateway.cnrm.cloud.google.com/v1alpha1 \
+  --resource APIGatewayAPIConfig:ApiConfig \
+  --pattern "APIGatewayAPIConfig=projects/{project}/locations/global/apis/{api}/configs/{config}"
+
 # --- v1beta1 ---
 ${CONTROLLERBUILDER} generate-types \
   --service google.cloud.apigateway.v1 \
