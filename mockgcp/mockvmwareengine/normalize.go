@@ -59,6 +59,11 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 	replacements.ReplacePath(".peeringId", "peering-55c50401-d392-4c50-94af-d4a1242f70ac")
 	replacements.ReplacePath(".response.peeringId", "peering-55c50401-d392-4c50-94af-d4a1242f70ac")
 
+	// HcxActivationKey activationKey
+	replacements.ReplacePath(".activationKey", "00000000-0000-0000-0000-000000000000")
+	replacements.ReplacePath(".response.activationKey", "00000000-0000-0000-0000-000000000000")
+	replacements.ReplacePath(".status.observedState.activationKey", "00000000-0000-0000-0000-000000000000")
+
 	replacements.TransformString(".stateDetails", normalizeStateDetails)
 	replacements.TransformString(".response.stateDetails", normalizeStateDetails)
 	replacements.TransformString(".status.observedState.stateDetails", normalizeStateDetails)
