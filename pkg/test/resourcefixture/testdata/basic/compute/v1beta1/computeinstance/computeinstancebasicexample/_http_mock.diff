@@ -1,9 +1,9 @@
-882c882,883
+883c883,884
 < GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/instances/${instanceID}?alt=json&prettyPrint=false
 ---
 > GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/instances/${instanceID}
 > Content-Type: application/json
-910,955c911
+911,956c912
 < GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a?alt=json&prettyPrint=false
 < 
 < 200 OK
@@ -52,18 +52,18 @@
 < POST https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/instances?alt=json&prettyPrint=false
 ---
 > POST https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/instances
-959,960d914
+960,961d915
 <   "canIpForward": false,
 <   "deletionProtection": false,
-963a918
+964a919
 >       "autoDelete": false,
-965d919
+966d920
 <       "mode": "READ_WRITE",
-969c923
+970c924
 <       "mode": "READ_WRITE",
 ---
 >       "boot": false,
-973,978c927
+974,979c928
 <   "labels": {
 <     "cnrm-test": "true",
 <     "label-one": "value-one",
@@ -72,69 +72,69 @@
 <   "machineType": "projects/${projectId}/zones/us-west1-a/machineTypes/n1-standard-1",
 ---
 >   "machineType": "n1-standard-1",
-982,985d930
+983,986d931
 <         "key": "bar",
 <         "value": "baz"
 <       },
 <       {
-990,991c935,936
+991,992c936,937
 <         "key": "startup-script",
 <         "value": "echo hi \u003e /test.txt"
 ---
 >         "key": "bar",
 >         "value": "baz"
-1000c945,946
+1001c946,947
 <           "natIP": "8.8.8.8",
 ---
 >           "name": "External NAT",
 >           "natIP": "projects/${projectId}/regions/us-west1/addresses/${addressID}",
-1005c951
+1006c952
 <       "networkIP": "8.8.8.8"
 ---
 >       "networkIP": "projects/${projectId}/regions/us-west1/addresses/${addressID}"
-1008d953
+1009d954
 <   "params": {},
-1011,1014d955
+1012,1015d956
 <     "instanceTerminationAction": "",
 <     "nodeAffinities": [
 <       null
 <     ],
-1016,1017c957
+1017,1018c958
 <     "preemptible": true,
 <     "provisioningModel": ""
 ---
 >     "preemptible": true
-1023c963
+1024c964
 <         "https://www.googleapis.com/auth/cloud-platform"
 ---
 >         "cloud-platform"
-1027c967
+1028c968
 <   "tags": {}
 ---
 >   "zone": "us-west1-a"
-1058c998,999
+1059c999,1000
 < GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/operations/${operationID}?alt=json&prettyPrint=false
 ---
 > GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/operations/${operationID}
 > Content-Type: application/json
-1089c1030,1031
+1090c1031,1032
 < GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/instances/${instanceID}?alt=json&prettyPrint=false
 ---
 > GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/instances/${instanceID}
 > Content-Type: application/json
-1102d1043
+1103d1044
 <   "canIpForward": false,
-1104d1044
+1105d1045
 <   "deletionProtection": false,
-1107a1048
+1108a1049
 >       "autoDelete": false,
-1109d1049
+1110d1050
 <       "mode": "READ_WRITE",
-1113c1053
+1114c1054
 <       "mode": "READ_WRITE",
 ---
 >       "boot": false,
-1120,1125c1060
+1121,1126c1061
 <   "labels": {
 <     "cnrm-test": "true",
 <     "label-one": "value-one",
@@ -143,12 +143,12 @@
 <   "machineType": "projects/${projectId}/zones/us-west1-a/machineTypes/n1-standard-1",
 ---
 >   "machineType": "n1-standard-1",
-1129,1132d1063
+1130,1133d1064
 <         "key": "bar",
 <         "value": "baz"
 <       },
 <       {
-1137,1251d1067
+1138,1254d1068
 <         "key": "startup-script",
 <         "value": "echo hi \u003e /test.txt"
 <       }
@@ -159,10 +159,12 @@
 <     {
 <       "accessConfigs": [
 <         {
+<           "name": "External NAT",
 <           "natIP": "8.8.8.8",
 <           "type": "ONE_TO_ONE_NAT"
 <         }
 <       ],
+<       "name": "nic0",
 <       "network": "projects/${projectId}/global/networks/${networkID}",
 <       "networkIP": "8.8.8.8"
 <     }
@@ -264,7 +266,7 @@
 <   "metadata": {
 <     "items": [
 <       {
-1254,1261d1069
+1257,1264d1070
 <       },
 <       {
 <         "key": "foo",
@@ -273,31 +275,26 @@
 <       {
 <         "key": "startup-script",
 <         "value": "echo hi \u003e /test.txt"
-1270c1078,1079
-<           "natIP": "8.8.8.8",
----
->           "name": "External NAT",
->           "natIP": "projects/${projectId}/regions/us-west1/addresses/${addressID}",
-1275c1084
-<       "networkIP": "8.8.8.8"
----
->       "networkIP": "projects/${projectId}/regions/us-west1/addresses/${addressID}"
-1278d1086
+1283d1088
 <   "params": {},
-1281d1088
+1286d1090
 <     "instanceTerminationAction": "",
-1283,1284c1090
+1288,1289c1092
 <     "preemptible": true,
 <     "provisioningModel": ""
 ---
 >     "preemptible": true
-1291c1097
+1296c1099
 <         "https://www.googleapis.com/auth/cloud-platform"
 ---
 >         "cloud-platform"
-1296d1101
+1301,1334d1103
 <   "tags": {},
-1302,1335c1107,1108
+<   "zone": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a"
+< }
+< 
+< ---
+< 
 < GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/disks/${diskID}?alt=json&prettyPrint=false
 < 
 < 200 OK
@@ -326,16 +323,12 @@
 <   "sourceImageId": "2443108620951880213",
 <   "status": "READY",
 <   "type": "projects/${projectId}/zones/us-west1-a/diskTypes/pd-standard",
-<   "zone": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a"
-< }
-< 
-< ---
-< 
+1341c1110,1111
 < GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/instances/${instanceID}?alt=json&prettyPrint=false
 ---
 > POST https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/instances/${instanceID}/stop
 > Content-Type: application/json
-1348,1362d1120
+1354,1368d1123
 <   "canIpForward": false,
 <   "creationTimestamp": "2024-04-01T12:34:56.123456Z",
 <   "deletionProtection": false,
@@ -351,7 +344,7 @@
 <       "source": "projects/${projectId}/zones/us-west1-a/disks/${diskID}"
 <     }
 <   ],
-1364,1417c1122,1128
+1370,1425c1125,1131
 <   "kind": "compute#instance",
 <   "labelFingerprint": "abcdef0123A=",
 <   "labels": {
@@ -381,10 +374,12 @@
 <     {
 <       "accessConfigs": [
 <         {
+<           "name": "External NAT",
 <           "natIP": "8.8.8.8",
 <           "type": "ONE_TO_ONE_NAT"
 <         }
 <       ],
+<       "name": "nic0",
 <       "network": "projects/${projectId}/global/networks/${networkID}",
 <       "networkIP": "8.8.8.8"
 <     }
@@ -414,22 +409,22 @@
 >   "progress": 0,
 >   "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/operations/${operationID}",
 >   "startTime": "2024-04-01T12:34:56.123456Z",
-1419c1130,1132
+1427c1133,1135
 <   "tags": {},
 ---
 >   "targetId": "${instanceID}",
 >   "targetLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/instances/${instanceID}",
 >   "user": "user@example.com",
-1425c1138,1139
+1433c1141,1142
 < GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/disks/${diskID}?alt=json&prettyPrint=false
 ---
 > GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/operations/${operationID}
 > Content-Type: application/json
-1438c1152
+1446c1155
 <   "creationTimestamp": "2024-04-01T12:34:56.123456Z",
 ---
 >   "endTime": "2024-04-01T12:34:56.123456Z",
-1440,1452c1154,1164
+1448,1460c1157,1167
 <   "kind": "compute#disk",
 <   "labelFingerprint": "abcdef0123A=",
 <   "labels": {
@@ -455,24 +450,24 @@
 >   "targetId": "${instanceID}",
 >   "targetLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/instances/${instanceID}",
 >   "user": "user@example.com",
-1458c1170,1171
+1466c1173,1174
 < GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/instances/${instanceID}?alt=json&prettyPrint=false
 ---
 > GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/instances/${instanceID}
 > Content-Type: application/json
-1471d1183
+1479d1186
 <   "canIpForward": false,
-1473d1184
+1481d1187
 <   "deletionProtection": false,
-1476a1188
+1484a1191
 >       "autoDelete": false,
-1478d1189
+1486d1192
 <       "mode": "READ_WRITE",
-1482c1193
+1490c1196
 <       "mode": "READ_WRITE",
 ---
 >       "boot": false,
-1489,1494c1200
+1497,1502c1203
 <   "labels": {
 <     "cnrm-test": "true",
 <     "label-one": "value-one",
@@ -481,49 +476,40 @@
 <   "machineType": "projects/${projectId}/zones/us-west1-a/machineTypes/n1-standard-1",
 ---
 >   "machineType": "n1-standard-1",
-1498,1501d1203
+1506,1509d1206
 <         "key": "bar",
 <         "value": "baz"
 <       },
 <       {
-1506,1507c1208,1209
+1514,1515c1211,1212
 <         "key": "startup-script",
 <         "value": "echo hi \u003e /test.txt"
 ---
 >         "key": "bar",
 >         "value": "baz"
-1516c1218,1219
-<           "natIP": "8.8.8.8",
----
->           "name": "External NAT",
->           "natIP": "projects/${projectId}/regions/us-west1/addresses/${addressID}",
-1521c1224
-<       "networkIP": "8.8.8.8"
----
->       "networkIP": "projects/${projectId}/regions/us-west1/addresses/${addressID}"
-1524d1226
+1534d1230
 <   "params": {},
-1527d1228
+1537d1232
 <     "instanceTerminationAction": "",
-1529,1530c1230
+1539,1540c1234
 <     "preemptible": true,
 <     "provisioningModel": ""
 ---
 >     "preemptible": true
-1537c1237
+1547c1241
 <         "https://www.googleapis.com/auth/cloud-platform"
 ---
 >         "cloud-platform"
-1541,1542c1241
+1551,1552c1245
 <   "status": "RUNNING",
 <   "tags": {},
 ---
 >   "status": "TERMINATED",
-1548c1247
+1558c1251
 < POST https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/instances/${instanceID}/setLabels?alt=json&prettyPrint=false
 ---
 > POST https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/instances/${instanceID}/setMachineType
-1552,1557c1251
+1562,1567c1255
 <   "labelFingerprint": "abcdef0123A=",
 <   "labels": {
 <     "cnrm-test": "true",
@@ -532,20 +518,20 @@
 <   }
 ---
 >   "machineType": "zones/us-west1-a/machineTypes/n1-standard-2"
-1575c1269
+1585c1273
 <   "operationType": "setLabels",
 ---
 >   "operationType": "setMachineType",
-1588c1282,1283
+1598c1286,1287
 < GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/operations/${operationID}?alt=json&prettyPrint=false
 ---
 > GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/operations/${operationID}
 > Content-Type: application/json
-1606c1301
+1616c1305
 <   "operationType": "setLabels",
 ---
 >   "operationType": "setMachineType",
-1619c1314,1322
+1629c1318,1326
 < POST https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/instances/${instanceID}/stop?alt=json&prettyPrint=false
 ---
 > POST https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/instances/${instanceID}/setServiceAccount
@@ -557,24 +543,24 @@
 >     "compute-ro"
 >   ]
 > }
-1636c1339
+1646c1343
 <   "operationType": "stop",
 ---
 >   "operationType": "setServiceAccount",
-1649c1352,1353
+1659c1356,1357
 < GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/operations/${operationID}?alt=json&prettyPrint=false
 ---
 > GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/operations/${operationID}
 > Content-Type: application/json
-1667c1371
+1677c1375
 <   "operationType": "stop",
 ---
 >   "operationType": "setServiceAccount",
-1680c1384
+1690c1388
 < POST https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/instances/${instanceID}/setMachineType?alt=json&prettyPrint=false
 ---
 > POST https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/instances/${instanceID}/setMetadata
-1684c1388,1397
+1694c1392,1401
 <   "machineType": "projects/${projectId}/zones/us-west1-a/machineTypes/n1-standard-2"
 ---
 >   "items": [
@@ -587,24 +573,24 @@
 >       "value": "baz"
 >     }
 >   ]
-1702c1415
+1712c1419
 <   "operationType": "setMachineType",
 ---
 >   "operationType": "setMetadata",
-1715c1428,1429
+1725c1432,1433
 < GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/operations/${operationID}?alt=json&prettyPrint=false
 ---
 > GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/operations/${operationID}
 > Content-Type: application/json
-1733c1447
+1743c1451
 <   "operationType": "setMachineType",
 ---
 >   "operationType": "setMetadata",
-1746c1460
+1756c1464
 < POST https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/instances/${instanceID}/setServiceAccount?alt=json&prettyPrint=false
 ---
 > POST https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/instances/${instanceID}/setScheduling
-1750,1753c1464,1466
+1760,1763c1468,1470
 <   "email": "gsa-${uniqueId}@${projectId}.iam.gserviceaccount.com",
 <   "scopes": [
 <     "https://www.googleapis.com/auth/compute.readonly"
@@ -613,20 +599,20 @@
 >   "automaticRestart": false,
 >   "onHostMaintenance": "TERMINATE",
 >   "preemptible": true
-1771c1484
+1781c1488
 <   "operationType": "setServiceAccount",
 ---
 >   "operationType": "setScheduling",
-1784c1497,1498
+1794c1501,1502
 < GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/operations/${operationID}?alt=json&prettyPrint=false
 ---
 > GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/operations/${operationID}
 > Content-Type: application/json
-1802c1516
+1812c1520
 <   "operationType": "setServiceAccount",
 ---
 >   "operationType": "setScheduling",
-1815,1825c1529,1530
+1825,1835c1533,1534
 < GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/instances/${instanceID}?alt=json&prettyPrint=false
 < 
 < 200 OK
@@ -641,7 +627,7 @@
 ---
 > POST https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/instances/${instanceID}/setLabels
 > Content-Type: application/json
-1828,1844d1532
+1838,1854d1536
 <   "canIpForward": false,
 <   "creationTimestamp": "2024-04-01T12:34:56.123456Z",
 <   "deletionProtection": false,
@@ -659,7 +645,7 @@
 <   ],
 <   "id": "000000000000000000000",
 <   "kind": "compute#instance",
-1848,1900c1536,1537
+1858,1912c1540,1541
 <     "label-one": "value-two",
 <     "managed-by-cnrm": "true"
 <   },
@@ -685,10 +671,12 @@
 <     {
 <       "accessConfigs": [
 <         {
+<           "name": "External NAT",
 <           "natIP": "8.8.8.8",
 <           "type": "ONE_TO_ONE_NAT"
 <         }
 <       ],
+<       "name": "nic0",
 <       "network": "projects/${projectId}/global/networks/${networkID}",
 <       "networkIP": "8.8.8.8"
 <     }
@@ -716,30 +704,30 @@
 ---
 >     "label-one": "value-two"
 >   }
-1903,1906d1539
+1915,1918d1543
 < ---
 < 
 < POST https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/instances/${instanceID}/start?alt=json&prettyPrint=false
 < 
-1922c1555
+1934c1559
 <   "operationType": "start",
 ---
 >   "operationType": "setLabels",
-1935c1568,1569
+1947c1572,1573
 < GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/operations/${operationID}?alt=json&prettyPrint=false
 ---
 > GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/operations/${operationID}
 > Content-Type: application/json
-1953c1587
+1965c1591
 <   "operationType": "start",
 ---
 >   "operationType": "setLabels",
-1966c1600,1601
+1978c1604,1605
 < GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/instances/${instanceID}?alt=json&prettyPrint=false
 ---
 > POST https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/instances/${instanceID}/start
 > Content-Type: application/json
-1979,1993d1613
+1991,2005d1617
 <   "canIpForward": false,
 <   "creationTimestamp": "2024-04-01T12:34:56.123456Z",
 <   "deletionProtection": false,
@@ -755,7 +743,7 @@
 <       "source": "projects/${projectId}/zones/us-west1-a/disks/${diskID}"
 <     }
 <   ],
-1995,2048c1615,1621
+2007,2062c1619,1625
 <   "kind": "compute#instance",
 <   "labelFingerprint": "abcdef0123A=",
 <   "labels": {
@@ -785,10 +773,12 @@
 <     {
 <       "accessConfigs": [
 <         {
+<           "name": "External NAT",
 <           "natIP": "8.8.8.8",
 <           "type": "ONE_TO_ONE_NAT"
 <         }
 <       ],
+<       "name": "nic0",
 <       "network": "projects/${projectId}/global/networks/${networkID}",
 <       "networkIP": "8.8.8.8"
 <     }
@@ -818,22 +808,22 @@
 >   "progress": 0,
 >   "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/operations/${operationID}",
 >   "startTime": "2024-04-01T12:34:56.123456Z",
-2050c1623,1625
+2064c1627,1629
 <   "tags": {},
 ---
 >   "targetId": "${instanceID}",
 >   "targetLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/instances/${instanceID}",
 >   "user": "user@example.com",
-2056c1631,1632
+2070c1635,1636
 < GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/disks/${diskID}?alt=json&prettyPrint=false
 ---
 > GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/operations/${operationID}
 > Content-Type: application/json
-2069c1645
+2083c1649
 <   "creationTimestamp": "2024-04-01T12:34:56.123456Z",
 ---
 >   "endTime": "2024-04-01T12:34:56.123456Z",
-2071,2083c1647,1657
+2085,2097c1651,1661
 <   "kind": "compute#disk",
 <   "labelFingerprint": "abcdef0123A=",
 <   "labels": {
@@ -859,68 +849,64 @@
 >   "targetId": "${instanceID}",
 >   "targetLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/instances/${instanceID}",
 >   "user": "user@example.com",
-2089c1663,1664
+2103,2104c1667,1668
+< # Phase: DELETE
 < GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/instances/${instanceID}?alt=json&prettyPrint=false
 ---
 > GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/instances/${instanceID}
 > Content-Type: application/json
-2102d1676
+2117d1680
 <   "canIpForward": false,
-2104d1677
+2119d1681
 <   "deletionProtection": false,
-2107a1681
+2122a1685
 >       "autoDelete": false,
-2109d1682
+2124d1686
 <       "mode": "READ_WRITE",
-2113c1686
+2128c1690
 <       "mode": "READ_WRITE",
 ---
 >       "boot": false,
-2122,2123c1695
+2137,2138c1699
 <     "label-one": "value-two",
 <     "managed-by-cnrm": "true"
 ---
 >     "label-one": "value-two"
-2125c1697
+2140c1701
 <   "machineType": "projects/${projectId}/zones/us-west1-a/machineTypes/n1-standard-2",
 ---
 >   "machineType": "zones/us-west1-a/machineTypes/n1-standard-2",
-2129,2132d1700
+2144,2147d1704
 <         "key": "bar",
 <         "value": "baz"
 <       },
 <       {
-2137,2138c1705,1706
+2152,2153c1709,1710
 <         "key": "startup-script",
 <         "value": "echo hi \u003e /test.txt"
 ---
 >         "key": "bar",
 >         "value": "baz"
-2147c1715,1716
-<           "natIP": "8.8.8.8",
----
->           "name": "External NAT",
->           "natIP": "projects/${projectId}/regions/us-west1/addresses/${addressID}",
-2152c1721
-<       "networkIP": "8.8.8.8"
----
->       "networkIP": "projects/${projectId}/regions/us-west1/addresses/${addressID}"
-2155d1723
+2172d1728
 <   "params": {},
-2158d1725
+2175d1730
 <     "instanceTerminationAction": "",
-2160,2161c1727
+2177,2178c1732
 <     "preemptible": true,
 <     "provisioningModel": ""
 ---
 >     "preemptible": true
-2168c1734
+2185c1739
 <         "https://www.googleapis.com/auth/compute.readonly"
 ---
 >         "compute-ro"
-2173d1738
+2190,2223d1743
 <   "tags": {},
-2179,2212c1744,1745
+<   "zone": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a"
+< }
+< 
+< ---
+< 
 < GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/disks/${diskID}?alt=json&prettyPrint=false
 < 
 < 200 OK
@@ -949,16 +935,13 @@
 <   "sourceImageId": "2443108620951880213",
 <   "status": "READY",
 <   "type": "projects/${projectId}/zones/us-west1-a/diskTypes/pd-standard",
-<   "zone": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a"
-< }
-< 
-< ---
-< 
+2229c1749,1751
 < DELETE https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/instances/${instanceID}?alt=json&prettyPrint=false
 ---
+> # Phase: DELETE
 > DELETE https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/instances/${instanceID}
 > Content-Type: application/json
-2242c1775,1776
+2259c1781,1782
 < GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/operations/${operationID}?alt=json&prettyPrint=false
 ---
 > GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-west1-a/operations/${operationID}
