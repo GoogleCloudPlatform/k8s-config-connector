@@ -508,6 +508,26 @@ func KMSCryptoKeyVersionStatus_v1alpha1_ToProto(mapCtx *direct.MapContext, in *k
 }
 */
 
+func KMSEKMConfigSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.EkmConfig) *krmkmsv1alpha1.KMSEKMConfigSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krmkmsv1alpha1.KMSEKMConfigSpec{}
+	// MISSING: Name
+	out.DefaultEkmConnection = direct.LazyPtr(in.GetDefaultEkmConnection())
+	return out
+}
+
+func KMSEKMConfigSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmkmsv1alpha1.KMSEKMConfigSpec) *pb.EkmConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.EkmConfig{}
+	// MISSING: Name
+	out.DefaultEkmConnection = direct.ValueOf(in.DefaultEkmConnection)
+	return out
+}
+
 func KMSEkmConnectionObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.EkmConnection) *krmkmsv1alpha1.KMSEkmConnectionObservedState {
 	if in == nil {
 		return nil

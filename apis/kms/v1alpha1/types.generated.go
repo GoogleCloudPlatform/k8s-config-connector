@@ -18,6 +18,7 @@
 // krm.version: v1alpha1
 // proto.service: google.cloud.kms.v1
 // resource: KMSEkmConnection:EkmConnection
+// resource: KMSEKMConfig:EkmConfig
 
 package v1alpha1
 
