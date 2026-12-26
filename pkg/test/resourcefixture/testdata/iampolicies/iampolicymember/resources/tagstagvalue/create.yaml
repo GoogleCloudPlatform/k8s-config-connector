@@ -1,0 +1,13 @@
+apiVersion: iam.cnrm.cloud.google.com/v1beta1
+kind: IAMPolicyMember
+metadata:
+  name: iampolicymember-${uniqueId}
+spec:
+  memberFrom:
+    serviceAccountRef:
+      name: sa-${uniqueId}
+  role: roles/resourcemanager.tagViewer
+  resourceRef:
+    apiVersion: tags.cnrm.cloud.google.com/v1beta1
+    kind: TagsTagValue
+    name: tagstagvalue-${uniqueId}

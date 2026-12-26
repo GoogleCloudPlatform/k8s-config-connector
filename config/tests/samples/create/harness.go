@@ -1167,7 +1167,9 @@ func MaybeSkip(t *testing.T, testKey string, resources []*unstructured.Unstructu
 				strings.Contains(testKey, "dlpstoredinfotype/bigqueryfieldstoredinfotype") ||
 				strings.Contains(testKey, "dlpstoredinfotype/cloudstoragefilesetstoredinfotype") ||
 				strings.Contains(testKey, "networksecurity/v1beta1/networksecurityclienttlspolicy") ||
-				strings.Contains(testKey, "computebackendservice/globalcomputebackendservicesecuritysettings") {
+				strings.Contains(testKey, "computebackendservice/globalcomputebackendservicesecuritysettings") ||
+				strings.Contains(testKey, "datacatalogtaxonomyautogen") ||
+				strings.Contains(testKey, "datacatalogtaxonomiespolicytagautogen") {
 				t.Skip("fixture does not have golden logs recorded against real GCP")
 			}
 			if strings.HasSuffix(testKey, "basic/compute/v1beta1/computenetworkendpointgroup") {
@@ -1447,6 +1449,8 @@ func MaybeSkip(t *testing.T, testKey string, resources []*unstructured.Unstructu
 			case schema.GroupKind{Group: "datacatalog.cnrm.cloud.google.com", Kind: "DataCatalogEntryGroup"}:
 			case schema.GroupKind{Group: "datacatalog.cnrm.cloud.google.com", Kind: "DataCatalogTag"}:
 			case schema.GroupKind{Group: "datacatalog.cnrm.cloud.google.com", Kind: "DataCatalogTagTemplate"}:
+			case schema.GroupKind{Group: "datacatalog.cnrm.cloud.google.com", Kind: "DataCatalogTaxonomy"}:
+			case schema.GroupKind{Group: "datacatalog.cnrm.cloud.google.com", Kind: "DataCatalogPolicyTag"}:
 
 			case schema.GroupKind{Group: "dataflow.cnrm.cloud.google.com", Kind: "DataflowFlexTemplateJob"}:
 			case schema.GroupKind{Group: "dataflow.cnrm.cloud.google.com", Kind: "DataflowJob"}:

@@ -1,0 +1,13 @@
+apiVersion: iam.cnrm.cloud.google.com/v1beta1
+kind: IAMPolicyMember
+metadata:
+  name: iampolicymember-${uniqueId}
+spec:
+  memberFrom:
+    serviceAccountRef:
+      name: sa-${uniqueId}
+  role: roles/datacatalog.categoryAdmin
+  resourceRef:
+    apiVersion: datacatalog.cnrm.cloud.google.com/v1beta1
+    kind: DataCatalogTaxonomy
+    name: datacatalogtaxonomy-${uniqueId}

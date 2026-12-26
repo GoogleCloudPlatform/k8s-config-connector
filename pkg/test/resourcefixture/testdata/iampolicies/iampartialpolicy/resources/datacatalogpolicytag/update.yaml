@@ -1,0 +1,14 @@
+apiVersion: iam.cnrm.cloud.google.com/v1beta1
+kind: IAMPartialPolicy
+metadata:
+  name: iampartialpolicy-${uniqueId}
+spec:
+  resourceRef:
+    apiVersion: datacatalog.cnrm.cloud.google.com/v1beta1
+    kind: DataCatalogPolicyTag
+    name: datacatalogpolicytag-${uniqueId}
+  bindings:
+    - role: roles/datacatalog.categoryFineGrainedReader
+      members:
+        - member: serviceAccount:sa-${uniqueId}@${projectId}.iam.gserviceaccount.com
+        - member: serviceAccount:sa2-${uniqueId}@${projectId}.iam.gserviceaccount.com

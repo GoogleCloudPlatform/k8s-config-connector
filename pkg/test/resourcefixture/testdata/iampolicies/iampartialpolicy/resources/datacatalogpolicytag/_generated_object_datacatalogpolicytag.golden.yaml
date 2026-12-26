@@ -1,0 +1,41 @@
+apiVersion: iam.cnrm.cloud.google.com/v1beta1
+kind: IAMPartialPolicy
+metadata:
+  annotations:
+    cnrm.cloud.google.com/state-into-spec: absent
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 2
+  labels:
+    cnrm-test: "true"
+  name: iampartialpolicy-${uniqueId}
+  namespace: ${uniqueId}
+spec:
+  bindings:
+  - members:
+    - member: serviceAccount:sa-${uniqueId}@${projectId}.iam.gserviceaccount.com
+    - member: serviceAccount:sa2-${uniqueId}@${projectId}.iam.gserviceaccount.com
+    role: roles/datacatalog.categoryFineGrainedReader
+  resourceRef:
+    apiVersion: datacatalog.cnrm.cloud.google.com/v1beta1
+    kind: DataCatalogPolicyTag
+    name: datacatalogpolicytag-${uniqueId}
+status:
+  allBindings:
+  - members:
+    - serviceAccount:sa-${uniqueId}@${projectId}.iam.gserviceaccount.com
+    - serviceAccount:sa2-${uniqueId}@${projectId}.iam.gserviceaccount.com
+    role: roles/datacatalog.categoryFineGrainedReader
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  lastAppliedBindings:
+  - members:
+    - serviceAccount:sa-${uniqueId}@${projectId}.iam.gserviceaccount.com
+    - serviceAccount:sa2-${uniqueId}@${projectId}.iam.gserviceaccount.com
+    role: roles/datacatalog.categoryFineGrainedReader
+  observedGeneration: 2
