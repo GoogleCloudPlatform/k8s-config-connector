@@ -132,6 +132,37 @@ type WorkstationConfig_Host_GceInstance struct {
 	// Optional. The size of the boot disk for the VM in gigabytes (GB).
 	//  The minimum boot disk size is `30` GB. Defaults to `50` GB.
 	BootDiskSizeGB *int32 `json:"bootDiskSizeGB,omitempty"`
+
+	// Optional. Link to the startup script stored in Cloud Storage. This
+	//  script will be run on the host workstation VM when the VM is created.
+	//  The URI must be of the form gs://{bucket-name}/{object-name}. If
+	//  specifying a startup script, the service account must have [Permission
+	//  to access the bucket and script file in Cloud
+	//  Storage](https://cloud.google.com/storage/docs/access-control/iam-permissions).
+	//  Otherwise, the script must be publicly accessible.
+	//  Note that the service regularly updates the OS version of the host VM,
+	//  and it is the responsibility of the user to ensure the script stays
+	//  compatible with the OS version.
+	// +kcc:proto:field=google.cloud.workstations.v1.WorkstationConfig.Host.GceInstance.startup_script_uri
+	StartupScriptURI *string `json:"startupScriptURI,omitempty"`
+
+	// Optional. A list of the type and count of accelerator cards attached to
+	//  the instance.
+	// +kcc:proto:field=google.cloud.workstations.v1.WorkstationConfig.Host.GceInstance.accelerators
+	Accelerators []WorkstationConfig_Host_GceInstance_Accelerator `json:"accelerators,omitempty"`
+}
+
+// +kcc:proto=google.cloud.workstations.v1.WorkstationConfig.Host.GceInstance.Accelerator
+type WorkstationConfig_Host_GceInstance_Accelerator struct {
+	// Optional. Type of accelerator resource to attach to the instance, for
+	//  example,
+	//  `"nvidia-tesla-p100"`.
+	// +kcc:proto:field=google.cloud.workstations.v1.WorkstationConfig.Host.GceInstance.Accelerator.type
+	Type *string `json:"type,omitempty"`
+
+	// Optional. Number of accelerator cards exposed to the instance.
+	// +kcc:proto:field=google.cloud.workstations.v1.WorkstationConfig.Host.GceInstance.Accelerator.count
+	Count *int32 `json:"count,omitempty"`
 }
 
 // +kcc:proto=google.cloud.workstations.v1.WorkstationConfig.Host.GceInstance.GceShieldedInstanceConfig
