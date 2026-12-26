@@ -109,6 +109,18 @@ func NormalizeDynamicIDs(s string) string {
 				lines[i] = "  caisURL: unknown"
 			}
 		}
+		// Normalize AccessContextManagerAccessPolicy IDs: accessPolicies/<accessPolicyId>
+		// Since it has a server-generated ID, we normalize it to unknown to match static unit tests consistently.
+		if idx := strings.Index(line, "caisURL: //accesscontextmanager.googleapis.com/accessPolicies/"); idx != -1 {
+			remaining := line[idx+len("caisURL: //accesscontextmanager.googleapis.com/accessPolicies/"):]
+			if !strings.Contains(remaining, "/") {
+				if strings.HasPrefix(strings.TrimSpace(line), "- ") {
+					lines[i] = "- caisURL: unknown"
+				} else {
+					lines[i] = "  caisURL: unknown"
+				}
+			}
+		}
 		// Normalize ComputeFirewallPolicy IDs: locations/global/firewallPolicies/<firewallPolicyId>
 		// Since it has a server-generated ID, we normalize it to unknown to match static unit tests consistently.
 		if idx := strings.Index(line, "/firewallPolicies/"); idx != -1 {
