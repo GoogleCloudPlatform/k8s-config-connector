@@ -2577,18 +2577,12 @@
 [missing_field] crd=computeautoscalers.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.description" is not set in unstructured objects
 [missing_field] crd=computebackendbucketsignedurlkeys.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.keyValue.valueFrom.secretKeyRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=computebackendservicesignedurlkeys.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.keyValue.valueFrom.secretKeyRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=computecommitments.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.autoRenew" is not set in unstructured objects
-[missing_field] crd=computecommitments.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.category" is not set in unstructured objects
 [missing_field] crd=computecommitments.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.customEndTimestamp" is not set in unstructured objects
-[missing_field] crd=computecommitments.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.description" is not set in unstructured objects
 [missing_field] crd=computecommitments.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.existingReservationRefs[]" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=computecommitments.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.licenseResource.amount" is not set in unstructured objects
 [missing_field] crd=computecommitments.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.licenseResource.coresPerLicense" is not set in unstructured objects
 [missing_field] crd=computecommitments.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.licenseResource.licenseRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=computecommitments.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
 [missing_field] crd=computecommitments.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.mergeSourceCommitmentRefs[]" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=computecommitments.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.plan" is not set in unstructured objects
-[missing_field] crd=computecommitments.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=computecommitments.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.reservations[].advancedDeploymentControl.reservationOperationalMode" is not set in unstructured objects
 [missing_field] crd=computecommitments.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.reservations[].aggregateReservation.reservedResources[].accelerator.acceleratorCount" is not set in unstructured objects
 [missing_field] crd=computecommitments.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.reservations[].aggregateReservation.reservedResources[].accelerator.acceleratorType" is not set in unstructured objects
@@ -2619,10 +2613,7 @@
 [missing_field] crd=computecommitments.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.reservations[].specificReservationRequired" is not set in unstructured objects
 [missing_field] crd=computecommitments.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.reservations[].zone" is not set in unstructured objects
 [missing_field] crd=computecommitments.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.resources[].acceleratorType" is not set in unstructured objects
-[missing_field] crd=computecommitments.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.resources[].amount" is not set in unstructured objects
-[missing_field] crd=computecommitments.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.resources[].type" is not set in unstructured objects
 [missing_field] crd=computecommitments.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.splitSourceCommitmentRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=computecommitments.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.type" is not set in unstructured objects
 [missing_field] crd=computecompositehealthchecks.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.fingerprint" is not set in unstructured objects
 [missing_field] crd=computefuturereservations.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.aggregateReservation.reservedResources[].accelerator.acceleratorCount" is not set in unstructured objects
 [missing_field] crd=computefuturereservations.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.aggregateReservation.reservedResources[].accelerator.acceleratorType" is not set in unstructured objects

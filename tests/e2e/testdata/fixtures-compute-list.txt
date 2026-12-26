@@ -3,6 +3,8 @@ pkg/test/resourcefixture/testdata/basic/compute/v1alpha1/computeautoscaler/compu
 pkg/test/resourcefixture/testdata/basic/compute/v1alpha1/computebackendbucketsignedurlkey/computebackendbucketsignedurlkeybasic
 pkg/test/resourcefixture/testdata/basic/compute/v1alpha1/computebackendservicesignedurlkey/computebackendservicesignedurlkeybasic
 pkg/test/resourcefixture/testdata/basic/compute/v1alpha1/computebackendservicesignedurlkey/computebackendservicesignedurlkeybasic-direct
+pkg/test/resourcefixture/testdata/basic/compute/v1alpha1/computecommitment/computecommitment-maximal
+pkg/test/resourcefixture/testdata/basic/compute/v1alpha1/computecommitment/computecommitment-minimal
 pkg/test/resourcefixture/testdata/basic/compute/v1alpha1/computecompositehealthcheck/computecompositehealthcheck-maximal
 pkg/test/resourcefixture/testdata/basic/compute/v1alpha1/computecompositehealthcheck/computecompositehealthcheck-minimal
 pkg/test/resourcefixture/testdata/basic/compute/v1alpha1/computecrosssitenetwork/computecrosssitenetwork-maximal
