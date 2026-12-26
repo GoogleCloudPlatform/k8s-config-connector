@@ -1055,6 +1055,114 @@ func ExascaleConfigObservedState_ToProto(mapCtx *direct.MapContext, in *krm.Exas
 	out.AvailableVmStorageSizeGb = direct.ValueOf(in.AvailableVMStorageSizeGB)
 	return out
 }
+func ExascaleDbStorageDetails_FromProto(mapCtx *direct.MapContext, in *pb.ExascaleDbStorageDetails) *krm.ExascaleDbStorageDetails {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ExascaleDbStorageDetails{}
+	// MISSING: AvailableSizeGbs
+	out.TotalSizeGBs = direct.LazyPtr(in.GetTotalSizeGbs())
+	return out
+}
+func ExascaleDbStorageDetails_ToProto(mapCtx *direct.MapContext, in *krm.ExascaleDbStorageDetails) *pb.ExascaleDbStorageDetails {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ExascaleDbStorageDetails{}
+	// MISSING: AvailableSizeGbs
+	out.TotalSizeGbs = direct.ValueOf(in.TotalSizeGBs)
+	return out
+}
+func ExascaleDbStorageDetailsObservedState_FromProto(mapCtx *direct.MapContext, in *pb.ExascaleDbStorageDetails) *krm.ExascaleDbStorageDetailsObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ExascaleDbStorageDetailsObservedState{}
+	out.AvailableSizeGBs = direct.LazyPtr(in.GetAvailableSizeGbs())
+	// MISSING: TotalSizeGbs
+	return out
+}
+func ExascaleDbStorageDetailsObservedState_ToProto(mapCtx *direct.MapContext, in *krm.ExascaleDbStorageDetailsObservedState) *pb.ExascaleDbStorageDetails {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ExascaleDbStorageDetails{}
+	out.AvailableSizeGbs = direct.ValueOf(in.AvailableSizeGBs)
+	// MISSING: TotalSizeGbs
+	return out
+}
+func ExascaleDbStorageVaultProperties_FromProto(mapCtx *direct.MapContext, in *pb.ExascaleDbStorageVaultProperties) *krm.ExascaleDbStorageVaultProperties {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ExascaleDbStorageVaultProperties{}
+	// MISSING: Ocid
+	// MISSING: TimeZone
+	out.ExascaleDbStorageDetails = ExascaleDbStorageDetails_FromProto(mapCtx, in.GetExascaleDbStorageDetails())
+	// MISSING: State
+	out.Description = direct.LazyPtr(in.GetDescription())
+	// MISSING: VMClusterIds
+	// MISSING: VMClusterCount
+	out.AdditionalFlashCachePercent = direct.LazyPtr(in.GetAdditionalFlashCachePercent())
+	// MISSING: OciURI
+	// MISSING: AttachedShapeAttributes
+	// MISSING: AvailableShapeAttributes
+	return out
+}
+func ExascaleDbStorageVaultProperties_ToProto(mapCtx *direct.MapContext, in *krm.ExascaleDbStorageVaultProperties) *pb.ExascaleDbStorageVaultProperties {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ExascaleDbStorageVaultProperties{}
+	// MISSING: Ocid
+	// MISSING: TimeZone
+	out.ExascaleDbStorageDetails = ExascaleDbStorageDetails_ToProto(mapCtx, in.ExascaleDbStorageDetails)
+	// MISSING: State
+	out.Description = direct.ValueOf(in.Description)
+	// MISSING: VMClusterIds
+	// MISSING: VMClusterCount
+	out.AdditionalFlashCachePercent = direct.ValueOf(in.AdditionalFlashCachePercent)
+	// MISSING: OciURI
+	// MISSING: AttachedShapeAttributes
+	// MISSING: AvailableShapeAttributes
+	return out
+}
+func ExascaleDbStorageVaultPropertiesObservedState_FromProto(mapCtx *direct.MapContext, in *pb.ExascaleDbStorageVaultProperties) *krm.ExascaleDbStorageVaultPropertiesObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ExascaleDbStorageVaultPropertiesObservedState{}
+	out.Ocid = direct.LazyPtr(in.GetOcid())
+	out.TimeZone = TimeZone_FromProto(mapCtx, in.GetTimeZone())
+	out.ExascaleDbStorageDetails = ExascaleDbStorageDetailsObservedState_FromProto(mapCtx, in.GetExascaleDbStorageDetails())
+	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
+	// MISSING: Description
+	out.VMClusterIDs = in.VmClusterIds
+	out.VMClusterCount = direct.LazyPtr(in.GetVmClusterCount())
+	// MISSING: AdditionalFlashCachePercent
+	out.OciURI = direct.LazyPtr(in.GetOciUri())
+	out.AttachedShapeAttributes = direct.EnumSlice_FromProto(mapCtx, in.AttachedShapeAttributes)
+	out.AvailableShapeAttributes = direct.EnumSlice_FromProto(mapCtx, in.AvailableShapeAttributes)
+	return out
+}
+func ExascaleDbStorageVaultPropertiesObservedState_ToProto(mapCtx *direct.MapContext, in *krm.ExascaleDbStorageVaultPropertiesObservedState) *pb.ExascaleDbStorageVaultProperties {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ExascaleDbStorageVaultProperties{}
+	out.Ocid = direct.ValueOf(in.Ocid)
+	out.TimeZone = TimeZone_ToProto(mapCtx, in.TimeZone)
+	out.ExascaleDbStorageDetails = ExascaleDbStorageDetailsObservedState_ToProto(mapCtx, in.ExascaleDbStorageDetails)
+	out.State = direct.Enum_ToProto[pb.ExascaleDbStorageVaultProperties_State](mapCtx, in.State)
+	// MISSING: Description
+	out.VmClusterIds = in.VMClusterIDs
+	out.VmClusterCount = direct.ValueOf(in.VMClusterCount)
+	// MISSING: AdditionalFlashCachePercent
+	out.OciUri = direct.ValueOf(in.OciURI)
+	out.AttachedShapeAttributes = direct.EnumSlice_ToProto[pb.ExascaleDbStorageVaultProperties_ShapeAttribute](mapCtx, in.AttachedShapeAttributes)
+	out.AvailableShapeAttributes = direct.EnumSlice_ToProto[pb.ExascaleDbStorageVaultProperties_ShapeAttribute](mapCtx, in.AvailableShapeAttributes)
+	return out
+}
 func IdentityConnectorObservedState_FromProto(mapCtx *direct.MapContext, in *pb.IdentityConnector) *krm.IdentityConnectorObservedState {
 	if in == nil {
 		return nil
@@ -1359,6 +1467,54 @@ func OracleDatabaseExadbVMClusterSpec_ToProto(mapCtx *direct.MapContext, in *krm
 		out.BackupOdbSubnet = in.BackupOdbSubnetRef.External
 	}
 	out.DisplayName = direct.ValueOf(in.DisplayName)
+	return out
+}
+func OracleDatabaseExascaleDBStorageVaultObservedState_FromProto(mapCtx *direct.MapContext, in *pb.ExascaleDbStorageVault) *krm.OracleDatabaseExascaleDBStorageVaultObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.OracleDatabaseExascaleDBStorageVaultObservedState{}
+	// MISSING: Name
+	out.Properties = ExascaleDbStorageVaultPropertiesObservedState_FromProto(mapCtx, in.GetProperties())
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.EntitlementID = direct.LazyPtr(in.GetEntitlementId())
+	return out
+}
+func OracleDatabaseExascaleDBStorageVaultObservedState_ToProto(mapCtx *direct.MapContext, in *krm.OracleDatabaseExascaleDBStorageVaultObservedState) *pb.ExascaleDbStorageVault {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ExascaleDbStorageVault{}
+	// MISSING: Name
+	out.Properties = ExascaleDbStorageVaultPropertiesObservedState_ToProto(mapCtx, in.Properties)
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.EntitlementId = direct.ValueOf(in.EntitlementID)
+	return out
+}
+func OracleDatabaseExascaleDBStorageVaultSpec_FromProto(mapCtx *direct.MapContext, in *pb.ExascaleDbStorageVault) *krm.OracleDatabaseExascaleDBStorageVaultSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.OracleDatabaseExascaleDBStorageVaultSpec{}
+	// MISSING: Name
+	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
+	out.GcpOracleZone = direct.LazyPtr(in.GetGcpOracleZone())
+	out.Properties = ExascaleDbStorageVaultProperties_FromProto(mapCtx, in.GetProperties())
+	out.Labels = in.Labels
+	out.ExadataInfrastructure = direct.LazyPtr(in.GetExadataInfrastructure())
+	return out
+}
+func OracleDatabaseExascaleDBStorageVaultSpec_ToProto(mapCtx *direct.MapContext, in *krm.OracleDatabaseExascaleDBStorageVaultSpec) *pb.ExascaleDbStorageVault {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ExascaleDbStorageVault{}
+	// MISSING: Name
+	out.DisplayName = direct.ValueOf(in.DisplayName)
+	out.GcpOracleZone = direct.ValueOf(in.GcpOracleZone)
+	out.Properties = ExascaleDbStorageVaultProperties_ToProto(mapCtx, in.Properties)
+	out.Labels = in.Labels
+	out.ExadataInfrastructure = direct.ValueOf(in.ExadataInfrastructure)
 	return out
 }
 func ScheduledOperationDetailsObservedState_FromProto(mapCtx *direct.MapContext, in *pb.ScheduledOperationDetails) *krm.ScheduledOperationDetailsObservedState {

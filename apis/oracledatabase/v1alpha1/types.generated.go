@@ -21,6 +21,7 @@
 // resource: OracleDatabaseAutonomousDatabase:AutonomousDatabase
 // resource: OracleDatabaseCloudExadataInfrastructure:CloudExadataInfrastructure
 // resource: OracleDatabaseCloudVMCluster:CloudVmCluster
+// resource: OracleDatabaseExascaleDBStorageVault:ExascaleDbStorageVault
 
 package v1alpha1
 
@@ -244,6 +245,34 @@ type DatabaseConnectionStringProfile struct {
 type ExascaleConfig struct {
 }
 */
+
+// +kcc:proto=google.cloud.oracledatabase.v1.ExascaleDbStorageDetails
+type ExascaleDbStorageDetails struct {
+
+	// Required. The total storage allocation for the ExascaleDbStorageVault, in
+	//  gigabytes (GB).
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.ExascaleDbStorageDetails.total_size_gbs
+	// +required
+	TotalSizeGBs *int32 `json:"totalSizeGBs,omitempty"`
+}
+
+// +kcc:proto=google.cloud.oracledatabase.v1.ExascaleDbStorageVaultProperties
+type ExascaleDbStorageVaultProperties struct {
+
+	// Required. The storage details of the ExascaleDbStorageVault.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.ExascaleDbStorageVaultProperties.exascale_db_storage_details
+	// +required
+	ExascaleDbStorageDetails *ExascaleDbStorageDetails `json:"exascaleDbStorageDetails,omitempty"`
+
+	// Optional. The description of the ExascaleDbStorageVault.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.ExascaleDbStorageVaultProperties.description
+	Description *string `json:"description,omitempty"`
+
+	// Optional. The size of additional flash cache in percentage of high capacity
+	//  database storage.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.ExascaleDbStorageVaultProperties.additional_flash_cache_percent
+	AdditionalFlashCachePercent *int32 `json:"additionalFlashCachePercent,omitempty"`
+}
 
 /* unreachable type IdentityConnector
 // +kcc:proto=google.cloud.oracledatabase.v1.IdentityConnector
@@ -662,6 +691,57 @@ type ExascaleConfigObservedState struct {
 	// Output only. Available storage size for VM storage on Exascale in GBs.
 	// +kcc:proto:field=google.cloud.oracledatabase.v1.ExascaleConfig.available_vm_storage_size_gb
 	AvailableVMStorageSizeGB *int32 `json:"availableVMStorageSizeGB,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.oracledatabase.v1.ExascaleDbStorageDetails
+type ExascaleDbStorageDetailsObservedState struct {
+	// Output only. The available storage capacity for the ExascaleDbStorageVault,
+	//  in gigabytes (GB).
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.ExascaleDbStorageDetails.available_size_gbs
+	AvailableSizeGBs *int32 `json:"availableSizeGBs,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.oracledatabase.v1.ExascaleDbStorageVaultProperties
+type ExascaleDbStorageVaultPropertiesObservedState struct {
+	// Output only. The OCID for the ExascaleDbStorageVault.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.ExascaleDbStorageVaultProperties.ocid
+	Ocid *string `json:"ocid,omitempty"`
+
+	// Output only. The time zone of the ExascaleDbStorageVault.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.ExascaleDbStorageVaultProperties.time_zone
+	TimeZone *TimeZone `json:"timeZone,omitempty"`
+
+	// Required. The storage details of the ExascaleDbStorageVault.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.ExascaleDbStorageVaultProperties.exascale_db_storage_details
+	ExascaleDbStorageDetails *ExascaleDbStorageDetailsObservedState `json:"exascaleDbStorageDetails,omitempty"`
+
+	// Output only. The state of the ExascaleDbStorageVault.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.ExascaleDbStorageVaultProperties.state
+	State *string `json:"state,omitempty"`
+
+	// Output only. The list of VM cluster OCIDs associated with the
+	//  ExascaleDbStorageVault.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.ExascaleDbStorageVaultProperties.vm_cluster_ids
+	VMClusterIDs []string `json:"vmClusterIDs,omitempty"`
+
+	// Output only. The number of VM clusters associated with the
+	//  ExascaleDbStorageVault.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.ExascaleDbStorageVaultProperties.vm_cluster_count
+	VMClusterCount *int32 `json:"vmClusterCount,omitempty"`
+
+	// Output only. Deep link to the OCI console to view this resource.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.ExascaleDbStorageVaultProperties.oci_uri
+	OciURI *string `json:"ociURI,omitempty"`
+
+	// Output only. The shape attributes of the VM clusters attached to the
+	//  ExascaleDbStorageVault.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.ExascaleDbStorageVaultProperties.attached_shape_attributes
+	AttachedShapeAttributes []string `json:"attachedShapeAttributes,omitempty"`
+
+	// Output only. The shape attributes available for the VM clusters to be
+	//  attached to the ExascaleDbStorageVault.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.ExascaleDbStorageVaultProperties.available_shape_attributes
+	AvailableShapeAttributes []string `json:"availableShapeAttributes,omitempty"`
 }
 
 // +kcc:observedstate:proto=google.cloud.oracledatabase.v1.IdentityConnector

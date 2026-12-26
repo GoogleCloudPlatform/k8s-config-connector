@@ -10,3 +10,11 @@
 - **Solution**: Designed and implemented custom `EncryptionKeyObservedState` and `EncryptionKeyHistoryEntryObservedState` types in `_types.go` specifically for status/observedState. These types represent reference fields (like `kmsKey`) as plain string pointers, isolating reference logic from status representation.
 - **Impact**: Ensures that status fields strictly contain plain-string values instead of unresolved KCC references, preventing validation and reconciliation feedback loops.
 
+### [2026-12-26] Greenfield Prepopulation for OracleDatabaseExascaleDBStorageVault
+- **Context**: Greenfield Step 1a prepopulation of direct KRM types, IdentityV2, and `judgement_queue.yaml` for `OracleDatabaseExascaleDBStorageVault` (proto `google.cloud.oracledatabase.v1.ExascaleDbStorageVault`).
+- **Generation & Scripts**: Added `OracleDatabaseExascaleDBStorageVault:ExascaleDbStorageVault` to `generate-types` and `generate-identity` in `apis/oracledatabase/generate.sh`.
+- **Release Bundle**: Added `OracleDatabaseExascaleDBStorageVault` in strict alphabetical order to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+- **Judgement Queue**: Generated open entries in `apis/oracledatabase/judgement_queue.yaml` with `reason: untriaged-bulk-generation` and identity/parent reference notes for Step 1b triage.
+- **Tests & Exceptions**: Recorded missing field exceptions in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`. All unit tests and `apichecks` pass cleanly.
+
+
