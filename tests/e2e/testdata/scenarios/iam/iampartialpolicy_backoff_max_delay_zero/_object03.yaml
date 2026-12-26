@@ -1,0 +1,37 @@
+apiVersion: iam.cnrm.cloud.google.com/v1beta1
+kind: IAMPartialPolicy
+metadata:
+  annotations:
+    cnrm.cloud.google.com/backoff-max-delay-in-seconds: "0"
+    cnrm.cloud.google.com/project-id: ${projectId}
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 2
+  name: iampartialpolicy-${uniqueId}
+  namespace: ${projectId}
+spec:
+  bindings:
+  - members:
+    - member: user:test@example.com
+    role: roles/pubsub.publisher
+  resourceRef:
+    apiVersion: pubsub.cnrm.cloud.google.com/v1beta1
+    kind: PubSubTopic
+    name: pubsubtopic-${uniqueId}
+status:
+  allBindings:
+  - members:
+    - user:test@example.com
+    role: roles/pubsub.publisher
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  lastAppliedBindings:
+  - members:
+    - user:test@example.com
+    role: roles/pubsub.publisher
+  observedGeneration: 2

@@ -1,0 +1,56 @@
+[
+  {
+    "controller": "iampartialpolicy",
+    "isNewObject": false,
+    "resource": "",
+    "fields": [
+      {
+        "id": "spec.bindings[role=roles/pubsub.publisher]",
+        "old": "present in desired spec",
+        "new": "absent in actual spec"
+      }
+    ]
+  },
+  {
+    "controller": "tf",
+    "isNewObject": true,
+    "resource": "PubSubTopic/pubsubtopic-${uniqueId}",
+    "fields": [
+      {
+        "id": "labels.%",
+        "old": "0",
+        "new": "2"
+      },
+      {
+        "id": "labels.cnrm-test",
+        "old": "",
+        "new": "true"
+      },
+      {
+        "id": "labels.managed-by-cnrm",
+        "old": "",
+        "new": "true"
+      },
+      {
+        "id": "message_storage_policy.#",
+        "old": "",
+        "new": ""
+      },
+      {
+        "id": "name",
+        "old": "",
+        "new": "pubsubtopic-${uniqueId}"
+      },
+      {
+        "id": "project",
+        "old": "",
+        "new": "${projectId}"
+      },
+      {
+        "id": "schema_settings.#",
+        "old": "",
+        "new": ""
+      }
+    ]
+  }
+]
