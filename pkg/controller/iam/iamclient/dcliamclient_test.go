@@ -23,6 +23,7 @@ import (
 
 	dcliam "github.com/GoogleCloudPlatform/declarative-resource-client-library/services/google/iam"
 	dclunstruct "github.com/GoogleCloudPlatform/declarative-resource-client-library/unstructured"
+	dclunstructiam "github.com/GoogleCloudPlatform/declarative-resource-client-library/unstructured/google/iam"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
@@ -881,5 +882,12 @@ func TestKRMMemberFromDCLMember(t *testing.T) {
 				t.Fatalf("got %v, want %v", actual, tc.expectedResult)
 			}
 		})
+	}
+}
+
+func TestMemberToUnstructuredNil(t *testing.T) {
+	actual := dclunstructiam.MemberToUnstructured(nil)
+	if actual != nil {
+		t.Fatalf("expected nil unstructured resource, got %v", actual)
 	}
 }
