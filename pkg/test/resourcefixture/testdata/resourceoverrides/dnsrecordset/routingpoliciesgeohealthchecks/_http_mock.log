@@ -1502,11 +1502,14 @@ X-Xss-Protection: 0
 {
   "additions": [
     {
+      "kind": "dns#resourceRecordSet",
       "name": "cnrm-dns-example-${uniqueId}.com.",
       "routingPolicy": {
         "geo": {
+          "enableFencing": false,
           "items": [
             {
+              "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
               "location": "us-west1",
               "rrdatas": [
                 "1.2.3.4",
@@ -1527,10 +1530,13 @@ X-Xss-Protection: 0
                   }
                 ]
               },
+              "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
               "location": "us-central1"
             }
-          ]
-        }
+          ],
+          "kind": "dns#rRSetRoutingPolicyGeoPolicy"
+        },
+        "kind": "dns#rRSetRoutingPolicy"
       },
       "ttl": 300,
       "type": "A"
@@ -1560,11 +1566,14 @@ X-Xss-Protection: 0
 {
   "additions": [
     {
+      "kind": "dns#resourceRecordSet",
       "name": "cnrm-dns-example-${uniqueId}.com.",
       "routingPolicy": {
         "geo": {
+          "enableFencing": false,
           "items": [
             {
+              "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
               "location": "us-west1",
               "rrdatas": [
                 "1.2.3.4",
@@ -1585,10 +1594,13 @@ X-Xss-Protection: 0
                   }
                 ]
               },
+              "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
               "location": "us-central1"
             }
-          ]
-        }
+          ],
+          "kind": "dns#rRSetRoutingPolicyGeoPolicy"
+        },
+        "kind": "dns#rRSetRoutingPolicy"
       },
       "ttl": 300,
       "type": "A"
@@ -1623,8 +1635,10 @@ X-Xss-Protection: 0
       "name": "cnrm-dns-example-${uniqueId}.com.",
       "routingPolicy": {
         "geo": {
+          "enableFencing": false,
           "items": [
             {
+              "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
               "location": "us-west1",
               "rrdatas": [
                 "1.2.3.4",
@@ -1645,10 +1659,13 @@ X-Xss-Protection: 0
                   }
                 ]
               },
+              "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
               "location": "us-central1"
             }
-          ]
-        }
+          ],
+          "kind": "dns#rRSetRoutingPolicyGeoPolicy"
+        },
+        "kind": "dns#rRSetRoutingPolicy"
       },
       "ttl": 300,
       "type": "A"
@@ -1767,11 +1784,14 @@ X-Xss-Protection: 0
 {
   "additions": [
     {
+      "kind": "dns#resourceRecordSet",
       "name": "cnrm-dns-example-${uniqueId}.com.",
       "routingPolicy": {
         "geo": {
+          "enableFencing": false,
           "items": [
             {
+              "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
               "location": "us-west1",
               "rrdatas": [
                 "1.2.3.6",
@@ -1792,6 +1812,7 @@ X-Xss-Protection: 0
                   }
                 ]
               },
+              "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
               "location": "us-central1"
             },
             {
@@ -1808,10 +1829,13 @@ X-Xss-Protection: 0
                   }
                 ]
               },
+              "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
               "location": "us-east4"
             }
-          ]
-        }
+          ],
+          "kind": "dns#rRSetRoutingPolicyGeoPolicy"
+        },
+        "kind": "dns#rRSetRoutingPolicy"
       },
       "ttl": 300,
       "type": "A"
@@ -1819,11 +1843,14 @@ X-Xss-Protection: 0
   ],
   "deletions": [
     {
+      "kind": "dns#resourceRecordSet",
       "name": "cnrm-dns-example-${uniqueId}.com.",
       "routingPolicy": {
         "geo": {
+          "enableFencing": false,
           "items": [
             {
+              "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
               "location": "us-west1",
               "rrdatas": [
                 "1.2.3.4",
@@ -1844,10 +1871,13 @@ X-Xss-Protection: 0
                   }
                 ]
               },
+              "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
               "location": "us-central1"
             }
-          ]
-        }
+          ],
+          "kind": "dns#rRSetRoutingPolicyGeoPolicy"
+        },
+        "kind": "dns#rRSetRoutingPolicy"
       },
       "ttl": 300,
       "type": "A"
@@ -1877,11 +1907,14 @@ X-Xss-Protection: 0
 {
   "additions": [
     {
+      "kind": "dns#resourceRecordSet",
       "name": "cnrm-dns-example-${uniqueId}.com.",
       "routingPolicy": {
         "geo": {
+          "enableFencing": false,
           "items": [
             {
+              "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
               "location": "us-west1",
               "rrdatas": [
                 "1.2.3.6",
@@ -1902,6 +1935,7 @@ X-Xss-Protection: 0
                   }
                 ]
               },
+              "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
               "location": "us-central1"
             },
             {
@@ -1918,10 +1952,13 @@ X-Xss-Protection: 0
                   }
                 ]
               },
+              "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
               "location": "us-east4"
             }
-          ]
-        }
+          ],
+          "kind": "dns#rRSetRoutingPolicyGeoPolicy"
+        },
+        "kind": "dns#rRSetRoutingPolicy"
       },
       "ttl": 300,
       "type": "A"
@@ -1929,11 +1966,14 @@ X-Xss-Protection: 0
   ],
   "deletions": [
     {
+      "kind": "dns#resourceRecordSet",
       "name": "cnrm-dns-example-${uniqueId}.com.",
       "routingPolicy": {
         "geo": {
+          "enableFencing": false,
           "items": [
             {
+              "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
               "location": "us-west1",
               "rrdatas": [
                 "1.2.3.4",
@@ -1954,10 +1994,13 @@ X-Xss-Protection: 0
                   }
                 ]
               },
+              "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
               "location": "us-central1"
             }
-          ]
-        }
+          ],
+          "kind": "dns#rRSetRoutingPolicyGeoPolicy"
+        },
+        "kind": "dns#rRSetRoutingPolicy"
       },
       "ttl": 300,
       "type": "A"
@@ -1992,8 +2035,10 @@ X-Xss-Protection: 0
       "name": "cnrm-dns-example-${uniqueId}.com.",
       "routingPolicy": {
         "geo": {
+          "enableFencing": false,
           "items": [
             {
+              "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
               "location": "us-west1",
               "rrdatas": [
                 "1.2.3.6",
@@ -2014,6 +2059,7 @@ X-Xss-Protection: 0
                   }
                 ]
               },
+              "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
               "location": "us-central1"
             },
             {
@@ -2030,10 +2076,13 @@ X-Xss-Protection: 0
                   }
                 ]
               },
+              "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
               "location": "us-east4"
             }
-          ]
-        }
+          ],
+          "kind": "dns#rRSetRoutingPolicyGeoPolicy"
+        },
+        "kind": "dns#rRSetRoutingPolicy"
       },
       "ttl": 300,
       "type": "A"
@@ -2116,11 +2165,14 @@ X-Xss-Protection: 0
 {
   "deletions": [
     {
+      "kind": "dns#resourceRecordSet",
       "name": "cnrm-dns-example-${uniqueId}.com.",
       "routingPolicy": {
         "geo": {
+          "enableFencing": false,
           "items": [
             {
+              "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
               "location": "us-west1",
               "rrdatas": [
                 "1.2.3.6",
@@ -2141,6 +2193,7 @@ X-Xss-Protection: 0
                   }
                 ]
               },
+              "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
               "location": "us-central1"
             },
             {
@@ -2157,10 +2210,13 @@ X-Xss-Protection: 0
                   }
                 ]
               },
+              "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
               "location": "us-east4"
             }
-          ]
-        }
+          ],
+          "kind": "dns#rRSetRoutingPolicyGeoPolicy"
+        },
+        "kind": "dns#rRSetRoutingPolicy"
       },
       "ttl": 300,
       "type": "A"
@@ -2190,11 +2246,14 @@ X-Xss-Protection: 0
 {
   "deletions": [
     {
+      "kind": "dns#resourceRecordSet",
       "name": "cnrm-dns-example-${uniqueId}.com.",
       "routingPolicy": {
         "geo": {
+          "enableFencing": false,
           "items": [
             {
+              "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
               "location": "us-west1",
               "rrdatas": [
                 "1.2.3.6",
@@ -2215,6 +2274,7 @@ X-Xss-Protection: 0
                   }
                 ]
               },
+              "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
               "location": "us-central1"
             },
             {
@@ -2231,10 +2291,13 @@ X-Xss-Protection: 0
                   }
                 ]
               },
+              "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
               "location": "us-east4"
             }
-          ]
-        }
+          ],
+          "kind": "dns#rRSetRoutingPolicyGeoPolicy"
+        },
+        "kind": "dns#rRSetRoutingPolicy"
       },
       "ttl": 300,
       "type": "A"

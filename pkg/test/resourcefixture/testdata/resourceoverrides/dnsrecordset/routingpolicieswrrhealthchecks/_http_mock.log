@@ -1502,11 +1502,14 @@ X-Xss-Protection: 0
 {
   "additions": [
     {
+      "kind": "dns#resourceRecordSet",
       "name": "cnrm-dns-example-${uniqueId}.com.",
       "routingPolicy": {
+        "kind": "dns#rRSetRoutingPolicy",
         "wrr": {
           "items": [
             {
+              "kind": "dns#rRSetRoutingPolicyWrrPolicyWrrPolicyItem",
               "rrdatas": [
                 "1.2.3.4",
                 "1.2.3.5"
@@ -1527,9 +1530,11 @@ X-Xss-Protection: 0
                   }
                 ]
               },
+              "kind": "dns#rRSetRoutingPolicyWrrPolicyWrrPolicyItem",
               "weight": 0.5
             }
-          ]
+          ],
+          "kind": "dns#rRSetRoutingPolicyWrrPolicy"
         }
       },
       "ttl": 300,
@@ -1560,11 +1565,14 @@ X-Xss-Protection: 0
 {
   "additions": [
     {
+      "kind": "dns#resourceRecordSet",
       "name": "cnrm-dns-example-${uniqueId}.com.",
       "routingPolicy": {
+        "kind": "dns#rRSetRoutingPolicy",
         "wrr": {
           "items": [
             {
+              "kind": "dns#rRSetRoutingPolicyWrrPolicyWrrPolicyItem",
               "rrdatas": [
                 "1.2.3.4",
                 "1.2.3.5"
@@ -1585,9 +1593,11 @@ X-Xss-Protection: 0
                   }
                 ]
               },
+              "kind": "dns#rRSetRoutingPolicyWrrPolicyWrrPolicyItem",
               "weight": 0.5
             }
-          ]
+          ],
+          "kind": "dns#rRSetRoutingPolicyWrrPolicy"
         }
       },
       "ttl": 300,
@@ -1622,9 +1632,11 @@ X-Xss-Protection: 0
       "kind": "dns#resourceRecordSet",
       "name": "cnrm-dns-example-${uniqueId}.com.",
       "routingPolicy": {
+        "kind": "dns#rRSetRoutingPolicy",
         "wrr": {
           "items": [
             {
+              "kind": "dns#rRSetRoutingPolicyWrrPolicyWrrPolicyItem",
               "rrdatas": [
                 "1.2.3.4",
                 "1.2.3.5"
@@ -1645,9 +1657,11 @@ X-Xss-Protection: 0
                   }
                 ]
               },
+              "kind": "dns#rRSetRoutingPolicyWrrPolicyWrrPolicyItem",
               "weight": 0.5
             }
-          ]
+          ],
+          "kind": "dns#rRSetRoutingPolicyWrrPolicy"
         }
       },
       "ttl": 300,
@@ -1767,11 +1781,14 @@ X-Xss-Protection: 0
 {
   "additions": [
     {
+      "kind": "dns#resourceRecordSet",
       "name": "cnrm-dns-example-${uniqueId}.com.",
       "routingPolicy": {
+        "kind": "dns#rRSetRoutingPolicy",
         "wrr": {
           "items": [
             {
+              "kind": "dns#rRSetRoutingPolicyWrrPolicyWrrPolicyItem",
               "rrdatas": [
                 "1.2.3.6",
                 "1.2.3.7"
@@ -1792,6 +1809,7 @@ X-Xss-Protection: 0
                   }
                 ]
               },
+              "kind": "dns#rRSetRoutingPolicyWrrPolicyWrrPolicyItem",
               "weight": 0.5
             },
             {
@@ -1808,9 +1826,11 @@ X-Xss-Protection: 0
                   }
                 ]
               },
+              "kind": "dns#rRSetRoutingPolicyWrrPolicyWrrPolicyItem",
               "weight": 0.5
             }
-          ]
+          ],
+          "kind": "dns#rRSetRoutingPolicyWrrPolicy"
         }
       },
       "ttl": 300,
@@ -1819,11 +1839,14 @@ X-Xss-Protection: 0
   ],
   "deletions": [
     {
+      "kind": "dns#resourceRecordSet",
       "name": "cnrm-dns-example-${uniqueId}.com.",
       "routingPolicy": {
+        "kind": "dns#rRSetRoutingPolicy",
         "wrr": {
           "items": [
             {
+              "kind": "dns#rRSetRoutingPolicyWrrPolicyWrrPolicyItem",
               "rrdatas": [
                 "1.2.3.4",
                 "1.2.3.5"
@@ -1844,9 +1867,11 @@ X-Xss-Protection: 0
                   }
                 ]
               },
+              "kind": "dns#rRSetRoutingPolicyWrrPolicyWrrPolicyItem",
               "weight": 0.5
             }
-          ]
+          ],
+          "kind": "dns#rRSetRoutingPolicyWrrPolicy"
         }
       },
       "ttl": 300,
@@ -1877,11 +1902,14 @@ X-Xss-Protection: 0
 {
   "additions": [
     {
+      "kind": "dns#resourceRecordSet",
       "name": "cnrm-dns-example-${uniqueId}.com.",
       "routingPolicy": {
+        "kind": "dns#rRSetRoutingPolicy",
         "wrr": {
           "items": [
             {
+              "kind": "dns#rRSetRoutingPolicyWrrPolicyWrrPolicyItem",
               "rrdatas": [
                 "1.2.3.6",
                 "1.2.3.7"
@@ -1902,6 +1930,7 @@ X-Xss-Protection: 0
                   }
                 ]
               },
+              "kind": "dns#rRSetRoutingPolicyWrrPolicyWrrPolicyItem",
               "weight": 0.5
             },
             {
@@ -1918,9 +1947,11 @@ X-Xss-Protection: 0
                   }
                 ]
               },
+              "kind": "dns#rRSetRoutingPolicyWrrPolicyWrrPolicyItem",
               "weight": 0.5
             }
-          ]
+          ],
+          "kind": "dns#rRSetRoutingPolicyWrrPolicy"
         }
       },
       "ttl": 300,
@@ -1929,11 +1960,14 @@ X-Xss-Protection: 0
   ],
   "deletions": [
     {
+      "kind": "dns#resourceRecordSet",
       "name": "cnrm-dns-example-${uniqueId}.com.",
       "routingPolicy": {
+        "kind": "dns#rRSetRoutingPolicy",
         "wrr": {
           "items": [
             {
+              "kind": "dns#rRSetRoutingPolicyWrrPolicyWrrPolicyItem",
               "rrdatas": [
                 "1.2.3.4",
                 "1.2.3.5"
@@ -1954,9 +1988,11 @@ X-Xss-Protection: 0
                   }
                 ]
               },
+              "kind": "dns#rRSetRoutingPolicyWrrPolicyWrrPolicyItem",
               "weight": 0.5
             }
-          ]
+          ],
+          "kind": "dns#rRSetRoutingPolicyWrrPolicy"
         }
       },
       "ttl": 300,
@@ -1991,9 +2027,11 @@ X-Xss-Protection: 0
       "kind": "dns#resourceRecordSet",
       "name": "cnrm-dns-example-${uniqueId}.com.",
       "routingPolicy": {
+        "kind": "dns#rRSetRoutingPolicy",
         "wrr": {
           "items": [
             {
+              "kind": "dns#rRSetRoutingPolicyWrrPolicyWrrPolicyItem",
               "rrdatas": [
                 "1.2.3.6",
                 "1.2.3.7"
@@ -2014,6 +2052,7 @@ X-Xss-Protection: 0
                   }
                 ]
               },
+              "kind": "dns#rRSetRoutingPolicyWrrPolicyWrrPolicyItem",
               "weight": 0.5
             },
             {
@@ -2030,9 +2069,11 @@ X-Xss-Protection: 0
                   }
                 ]
               },
+              "kind": "dns#rRSetRoutingPolicyWrrPolicyWrrPolicyItem",
               "weight": 0.5
             }
-          ]
+          ],
+          "kind": "dns#rRSetRoutingPolicyWrrPolicy"
         }
       },
       "ttl": 300,
@@ -2116,11 +2157,14 @@ X-Xss-Protection: 0
 {
   "deletions": [
     {
+      "kind": "dns#resourceRecordSet",
       "name": "cnrm-dns-example-${uniqueId}.com.",
       "routingPolicy": {
+        "kind": "dns#rRSetRoutingPolicy",
         "wrr": {
           "items": [
             {
+              "kind": "dns#rRSetRoutingPolicyWrrPolicyWrrPolicyItem",
               "rrdatas": [
                 "1.2.3.6",
                 "1.2.3.7"
@@ -2141,6 +2185,7 @@ X-Xss-Protection: 0
                   }
                 ]
               },
+              "kind": "dns#rRSetRoutingPolicyWrrPolicyWrrPolicyItem",
               "weight": 0.5
             },
             {
@@ -2157,9 +2202,11 @@ X-Xss-Protection: 0
                   }
                 ]
               },
+              "kind": "dns#rRSetRoutingPolicyWrrPolicyWrrPolicyItem",
               "weight": 0.5
             }
-          ]
+          ],
+          "kind": "dns#rRSetRoutingPolicyWrrPolicy"
         }
       },
       "ttl": 300,
@@ -2190,11 +2237,14 @@ X-Xss-Protection: 0
 {
   "deletions": [
     {
+      "kind": "dns#resourceRecordSet",
       "name": "cnrm-dns-example-${uniqueId}.com.",
       "routingPolicy": {
+        "kind": "dns#rRSetRoutingPolicy",
         "wrr": {
           "items": [
             {
+              "kind": "dns#rRSetRoutingPolicyWrrPolicyWrrPolicyItem",
               "rrdatas": [
                 "1.2.3.6",
                 "1.2.3.7"
@@ -2215,6 +2265,7 @@ X-Xss-Protection: 0
                   }
                 ]
               },
+              "kind": "dns#rRSetRoutingPolicyWrrPolicyWrrPolicyItem",
               "weight": 0.5
             },
             {
@@ -2231,9 +2282,11 @@ X-Xss-Protection: 0
                   }
                 ]
               },
+              "kind": "dns#rRSetRoutingPolicyWrrPolicyWrrPolicyItem",
               "weight": 0.5
             }
-          ]
+          ],
+          "kind": "dns#rRSetRoutingPolicyWrrPolicy"
         }
       },
       "ttl": 300,

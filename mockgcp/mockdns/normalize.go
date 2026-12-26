@@ -52,6 +52,28 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 	{
 		replacements.ReplacePath(".startTime", mockgcpregistry.PlaceholderTimestamp)
 		replacements.ReplacePath(".changes[].startTime", mockgcpregistry.PlaceholderTimestamp)
+
+		replacements.TransformObject("", func(m map[string]any) {
+			if m["kind"] == "dns#change" {
+				if _, ok := m["id"]; ok {
+					m["id"] = "${changeId}"
+				}
+			}
+		})
+		replacements.TransformObject(".changes[]", func(m map[string]any) {
+			if m["kind"] == "dns#change" {
+				if _, ok := m["id"]; ok {
+					m["id"] = "${changeId}"
+				}
+			}
+		})
+		replacements.TransformString("{url}", func(s string) string {
+			if !isDNSAPI(s) {
+				return s
+			}
+			re := regexp.MustCompile(`/changes/([^/?:]+)`)
+			return re.ReplaceAllString(s, `/changes/$${changeId}`)
+		})
 	}
 }
 

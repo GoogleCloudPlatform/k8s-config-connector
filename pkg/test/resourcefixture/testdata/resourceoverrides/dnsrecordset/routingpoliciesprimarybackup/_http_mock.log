@@ -1792,12 +1792,16 @@ X-Xss-Protection: 0
 {
   "additions": [
     {
+      "kind": "dns#resourceRecordSet",
       "name": "cnrm-dns-example-${uniqueId}.com.",
       "routingPolicy": {
+        "kind": "dns#rRSetRoutingPolicy",
         "primaryBackup": {
           "backupGeoTargets": {
+            "enableFencing": false,
             "items": [
               {
+                "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
                 "location": "us-central1",
                 "rrdatas": [
                   "1.2.3.4",
@@ -1805,26 +1809,31 @@ X-Xss-Protection: 0
                 ]
               },
               {
+                "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
                 "location": "us-west1",
                 "rrdatas": [
                   "2.3.4.5",
                   "2.3.4.6"
                 ]
               }
-            ]
+            ],
+            "kind": "dns#rRSetRoutingPolicyGeoPolicy"
           },
+          "kind": "dns#rRSetRoutingPolicyPrimaryBackupPolicy",
           "primaryTargets": {
             "internalLoadBalancers": [
               {
                 "ipAddress": "8.8.8.8",
                 "ipProtocol": "tcp",
+                "kind": "dns#rRSetRoutingPolicyLoadBalancerTarget",
                 "loadBalancerType": "globalL7ilb",
                 "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
                 "port": "80",
                 "project": "${projectId}"
               }
             ]
-          }
+          },
+          "trickleTraffic": 0
         }
       },
       "ttl": 300,
@@ -1855,12 +1864,16 @@ X-Xss-Protection: 0
 {
   "additions": [
     {
+      "kind": "dns#resourceRecordSet",
       "name": "cnrm-dns-example-${uniqueId}.com.",
       "routingPolicy": {
+        "kind": "dns#rRSetRoutingPolicy",
         "primaryBackup": {
           "backupGeoTargets": {
+            "enableFencing": false,
             "items": [
               {
+                "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
                 "location": "us-central1",
                 "rrdatas": [
                   "1.2.3.4",
@@ -1868,26 +1881,31 @@ X-Xss-Protection: 0
                 ]
               },
               {
+                "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
                 "location": "us-west1",
                 "rrdatas": [
                   "2.3.4.5",
                   "2.3.4.6"
                 ]
               }
-            ]
+            ],
+            "kind": "dns#rRSetRoutingPolicyGeoPolicy"
           },
+          "kind": "dns#rRSetRoutingPolicyPrimaryBackupPolicy",
           "primaryTargets": {
             "internalLoadBalancers": [
               {
                 "ipAddress": "8.8.8.8",
                 "ipProtocol": "tcp",
+                "kind": "dns#rRSetRoutingPolicyLoadBalancerTarget",
                 "loadBalancerType": "globalL7ilb",
                 "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
                 "port": "80",
                 "project": "${projectId}"
               }
             ]
-          }
+          },
+          "trickleTraffic": 0
         }
       },
       "ttl": 300,
@@ -1922,10 +1940,13 @@ X-Xss-Protection: 0
       "kind": "dns#resourceRecordSet",
       "name": "cnrm-dns-example-${uniqueId}.com.",
       "routingPolicy": {
+        "kind": "dns#rRSetRoutingPolicy",
         "primaryBackup": {
           "backupGeoTargets": {
+            "enableFencing": false,
             "items": [
               {
+                "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
                 "location": "us-central1",
                 "rrdatas": [
                   "1.2.3.4",
@@ -1933,26 +1954,31 @@ X-Xss-Protection: 0
                 ]
               },
               {
+                "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
                 "location": "us-west1",
                 "rrdatas": [
                   "2.3.4.5",
                   "2.3.4.6"
                 ]
               }
-            ]
+            ],
+            "kind": "dns#rRSetRoutingPolicyGeoPolicy"
           },
+          "kind": "dns#rRSetRoutingPolicyPrimaryBackupPolicy",
           "primaryTargets": {
             "internalLoadBalancers": [
               {
                 "ipAddress": "8.8.8.8",
                 "ipProtocol": "tcp",
+                "kind": "dns#rRSetRoutingPolicyLoadBalancerTarget",
                 "loadBalancerType": "globalL7ilb",
                 "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
                 "port": "80",
                 "project": "${projectId}"
               }
             ]
-          }
+          },
+          "trickleTraffic": 0
         }
       },
       "ttl": 300,
@@ -2066,12 +2092,16 @@ X-Xss-Protection: 0
 {
   "additions": [
     {
+      "kind": "dns#resourceRecordSet",
       "name": "cnrm-dns-example-${uniqueId}.com.",
       "routingPolicy": {
+        "kind": "dns#rRSetRoutingPolicy",
         "primaryBackup": {
           "backupGeoTargets": {
+            "enableFencing": false,
             "items": [
               {
+                "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
                 "location": "us-central1",
                 "rrdatas": [
                   "1.2.3.6",
@@ -2079,26 +2109,31 @@ X-Xss-Protection: 0
                 ]
               },
               {
+                "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
                 "location": "us-west1",
                 "rrdatas": [
                   "2.3.4.7",
                   "2.3.4.8"
                 ]
               }
-            ]
+            ],
+            "kind": "dns#rRSetRoutingPolicyGeoPolicy"
           },
+          "kind": "dns#rRSetRoutingPolicyPrimaryBackupPolicy",
           "primaryTargets": {
             "internalLoadBalancers": [
               {
                 "ipAddress": "8.8.8.8",
                 "ipProtocol": "tcp",
+                "kind": "dns#rRSetRoutingPolicyLoadBalancerTarget",
                 "loadBalancerType": "globalL7ilb",
                 "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
                 "port": "80",
                 "project": "${projectId}"
               }
             ]
-          }
+          },
+          "trickleTraffic": 0
         }
       },
       "ttl": 300,
@@ -2107,12 +2142,16 @@ X-Xss-Protection: 0
   ],
   "deletions": [
     {
+      "kind": "dns#resourceRecordSet",
       "name": "cnrm-dns-example-${uniqueId}.com.",
       "routingPolicy": {
+        "kind": "dns#rRSetRoutingPolicy",
         "primaryBackup": {
           "backupGeoTargets": {
+            "enableFencing": false,
             "items": [
               {
+                "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
                 "location": "us-central1",
                 "rrdatas": [
                   "1.2.3.4",
@@ -2120,26 +2159,31 @@ X-Xss-Protection: 0
                 ]
               },
               {
+                "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
                 "location": "us-west1",
                 "rrdatas": [
                   "2.3.4.5",
                   "2.3.4.6"
                 ]
               }
-            ]
+            ],
+            "kind": "dns#rRSetRoutingPolicyGeoPolicy"
           },
+          "kind": "dns#rRSetRoutingPolicyPrimaryBackupPolicy",
           "primaryTargets": {
             "internalLoadBalancers": [
               {
                 "ipAddress": "8.8.8.8",
                 "ipProtocol": "tcp",
+                "kind": "dns#rRSetRoutingPolicyLoadBalancerTarget",
                 "loadBalancerType": "globalL7ilb",
                 "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
                 "port": "80",
                 "project": "${projectId}"
               }
             ]
-          }
+          },
+          "trickleTraffic": 0
         }
       },
       "ttl": 300,
@@ -2170,12 +2214,16 @@ X-Xss-Protection: 0
 {
   "additions": [
     {
+      "kind": "dns#resourceRecordSet",
       "name": "cnrm-dns-example-${uniqueId}.com.",
       "routingPolicy": {
+        "kind": "dns#rRSetRoutingPolicy",
         "primaryBackup": {
           "backupGeoTargets": {
+            "enableFencing": false,
             "items": [
               {
+                "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
                 "location": "us-central1",
                 "rrdatas": [
                   "1.2.3.6",
@@ -2183,26 +2231,31 @@ X-Xss-Protection: 0
                 ]
               },
               {
+                "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
                 "location": "us-west1",
                 "rrdatas": [
                   "2.3.4.7",
                   "2.3.4.8"
                 ]
               }
-            ]
+            ],
+            "kind": "dns#rRSetRoutingPolicyGeoPolicy"
           },
+          "kind": "dns#rRSetRoutingPolicyPrimaryBackupPolicy",
           "primaryTargets": {
             "internalLoadBalancers": [
               {
                 "ipAddress": "8.8.8.8",
                 "ipProtocol": "tcp",
+                "kind": "dns#rRSetRoutingPolicyLoadBalancerTarget",
                 "loadBalancerType": "globalL7ilb",
                 "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
                 "port": "80",
                 "project": "${projectId}"
               }
             ]
-          }
+          },
+          "trickleTraffic": 0
         }
       },
       "ttl": 300,
@@ -2211,12 +2264,16 @@ X-Xss-Protection: 0
   ],
   "deletions": [
     {
+      "kind": "dns#resourceRecordSet",
       "name": "cnrm-dns-example-${uniqueId}.com.",
       "routingPolicy": {
+        "kind": "dns#rRSetRoutingPolicy",
         "primaryBackup": {
           "backupGeoTargets": {
+            "enableFencing": false,
             "items": [
               {
+                "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
                 "location": "us-central1",
                 "rrdatas": [
                   "1.2.3.4",
@@ -2224,26 +2281,31 @@ X-Xss-Protection: 0
                 ]
               },
               {
+                "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
                 "location": "us-west1",
                 "rrdatas": [
                   "2.3.4.5",
                   "2.3.4.6"
                 ]
               }
-            ]
+            ],
+            "kind": "dns#rRSetRoutingPolicyGeoPolicy"
           },
+          "kind": "dns#rRSetRoutingPolicyPrimaryBackupPolicy",
           "primaryTargets": {
             "internalLoadBalancers": [
               {
                 "ipAddress": "8.8.8.8",
                 "ipProtocol": "tcp",
+                "kind": "dns#rRSetRoutingPolicyLoadBalancerTarget",
                 "loadBalancerType": "globalL7ilb",
                 "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
                 "port": "80",
                 "project": "${projectId}"
               }
             ]
-          }
+          },
+          "trickleTraffic": 0
         }
       },
       "ttl": 300,
@@ -2278,10 +2340,13 @@ X-Xss-Protection: 0
       "kind": "dns#resourceRecordSet",
       "name": "cnrm-dns-example-${uniqueId}.com.",
       "routingPolicy": {
+        "kind": "dns#rRSetRoutingPolicy",
         "primaryBackup": {
           "backupGeoTargets": {
+            "enableFencing": false,
             "items": [
               {
+                "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
                 "location": "us-central1",
                 "rrdatas": [
                   "1.2.3.6",
@@ -2289,26 +2354,31 @@ X-Xss-Protection: 0
                 ]
               },
               {
+                "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
                 "location": "us-west1",
                 "rrdatas": [
                   "2.3.4.7",
                   "2.3.4.8"
                 ]
               }
-            ]
+            ],
+            "kind": "dns#rRSetRoutingPolicyGeoPolicy"
           },
+          "kind": "dns#rRSetRoutingPolicyPrimaryBackupPolicy",
           "primaryTargets": {
             "internalLoadBalancers": [
               {
                 "ipAddress": "8.8.8.8",
                 "ipProtocol": "tcp",
+                "kind": "dns#rRSetRoutingPolicyLoadBalancerTarget",
                 "loadBalancerType": "globalL7ilb",
                 "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
                 "port": "80",
                 "project": "${projectId}"
               }
             ]
-          }
+          },
+          "trickleTraffic": 0
         }
       },
       "ttl": 300,
@@ -2381,12 +2451,16 @@ X-Xss-Protection: 0
 {
   "deletions": [
     {
+      "kind": "dns#resourceRecordSet",
       "name": "cnrm-dns-example-${uniqueId}.com.",
       "routingPolicy": {
+        "kind": "dns#rRSetRoutingPolicy",
         "primaryBackup": {
           "backupGeoTargets": {
+            "enableFencing": false,
             "items": [
               {
+                "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
                 "location": "us-central1",
                 "rrdatas": [
                   "1.2.3.6",
@@ -2394,26 +2468,31 @@ X-Xss-Protection: 0
                 ]
               },
               {
+                "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
                 "location": "us-west1",
                 "rrdatas": [
                   "2.3.4.7",
                   "2.3.4.8"
                 ]
               }
-            ]
+            ],
+            "kind": "dns#rRSetRoutingPolicyGeoPolicy"
           },
+          "kind": "dns#rRSetRoutingPolicyPrimaryBackupPolicy",
           "primaryTargets": {
             "internalLoadBalancers": [
               {
                 "ipAddress": "8.8.8.8",
                 "ipProtocol": "tcp",
+                "kind": "dns#rRSetRoutingPolicyLoadBalancerTarget",
                 "loadBalancerType": "globalL7ilb",
                 "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
                 "port": "80",
                 "project": "${projectId}"
               }
             ]
-          }
+          },
+          "trickleTraffic": 0
         }
       },
       "ttl": 300,
@@ -2444,12 +2523,16 @@ X-Xss-Protection: 0
 {
   "deletions": [
     {
+      "kind": "dns#resourceRecordSet",
       "name": "cnrm-dns-example-${uniqueId}.com.",
       "routingPolicy": {
+        "kind": "dns#rRSetRoutingPolicy",
         "primaryBackup": {
           "backupGeoTargets": {
+            "enableFencing": false,
             "items": [
               {
+                "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
                 "location": "us-central1",
                 "rrdatas": [
                   "1.2.3.6",
@@ -2457,26 +2540,31 @@ X-Xss-Protection: 0
                 ]
               },
               {
+                "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
                 "location": "us-west1",
                 "rrdatas": [
                   "2.3.4.7",
                   "2.3.4.8"
                 ]
               }
-            ]
+            ],
+            "kind": "dns#rRSetRoutingPolicyGeoPolicy"
           },
+          "kind": "dns#rRSetRoutingPolicyPrimaryBackupPolicy",
           "primaryTargets": {
             "internalLoadBalancers": [
               {
                 "ipAddress": "8.8.8.8",
                 "ipProtocol": "tcp",
+                "kind": "dns#rRSetRoutingPolicyLoadBalancerTarget",
                 "loadBalancerType": "globalL7ilb",
                 "networkUrl": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
                 "port": "80",
                 "project": "${projectId}"
               }
             ]
-          }
+          },
+          "trickleTraffic": 0
         }
       },
       "ttl": 300,

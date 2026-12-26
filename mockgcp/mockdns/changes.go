@@ -90,6 +90,7 @@ func (s *changesServer) CreateChange(ctx context.Context, req *pb.CreateChangeRe
 	change.StartTime = PtrTo(time.Now().Format(time.RFC3339))
 	change.Status = PtrTo("done")
 	change.Kind = PtrTo("dns#change")
+	populateChange(change)
 
 	changeFqn := fmt.Sprintf("projects/%s/managedZones/%s/changes/%s", projectData.ID, zoneName, changeId)
 	if err := s.storage.Create(ctx, changeFqn, change); err != nil {
@@ -115,6 +116,7 @@ func (s *changesServer) GetChange(ctx context.Context, req *pb.GetChangeRequest)
 		}
 		return nil, err
 	}
+	populateChange(obj)
 
 	return obj, nil
 }
@@ -132,6 +134,7 @@ func (s *changesServer) ListChanges(ctx context.Context, req *pb.ListChangesRequ
 	items := make([]*pb.Change, 0)
 	if err := s.storage.List(ctx, changeKind, storage.ListOptions{Prefix: prefix}, func(item proto.Message) error {
 		change := item.(*pb.Change)
+		populateChange(change)
 		items = append(items, change)
 		return nil
 	}); err != nil {
