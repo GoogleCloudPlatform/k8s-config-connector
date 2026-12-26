@@ -8302,11 +8302,6 @@
 [missing_field] crd=storageinsightsdatasetconfigs.storageinsights.cnrm.cloud.google.com version=v1alpha1: field ".spec.sourceFolders.folderNumbers[]" is not set in unstructured objects
 [missing_field] crd=storageintelligenceconfigs.storage.cnrm.cloud.google.com version=v1alpha1: field ".spec.folderRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=storageintelligenceconfigs.storage.cnrm.cloud.google.com version=v1alpha1: field ".spec.organizationRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=storagerapidcaches.storage.cnrm.cloud.google.com version=v1alpha1: field ".spec.admissionPolicy" is not set in unstructured objects
-[missing_field] crd=storagerapidcaches.storage.cnrm.cloud.google.com version=v1alpha1: field ".spec.cacheType" is not set in unstructured objects
-[missing_field] crd=storagerapidcaches.storage.cnrm.cloud.google.com version=v1alpha1: field ".spec.parentRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=storagerapidcaches.storage.cnrm.cloud.google.com version=v1alpha1: field ".spec.ttl" is not set in unstructured objects
-[missing_field] crd=storagerapidcaches.storage.cnrm.cloud.google.com version=v1alpha1: field ".spec.zone" is not set in unstructured objects
 [missing_field] crd=storagetransferagentpools.storagetransfer.cnrm.cloud.google.com version=v1alpha1: field ".spec.bandwidthLimit.limitMbps" is not set in unstructured objects
 [missing_field] crd=storagetransferagentpools.storagetransfer.cnrm.cloud.google.com version=v1alpha1: field ".spec.displayName" is not set in unstructured objects
 [missing_field] crd=storagetransferagentpools.storagetransfer.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set

@@ -15,6 +15,15 @@
   6. Triaged and resolved all entries in `apis/storage/judgement_queue.yaml`.
   7. Re-recorded `alpha-missingfields.txt` to reflect the updated `spec.parentRef`.
 
+### [2026-12-13] Implementing Direct Controller and Fuzzer for StorageRapidCache
+- **Context**: Greenfield Step 2 implementation of direct controller, fuzzer, and E2E fixtures for `StorageRapidCache` (`google.storage.control.v2`).
+- **Findings & Architecture**:
+  1. **StorageControl REST vs gRPC**: Storage Control API (`google.storage.control.v2`) does not support the GAPIC REST client (`NewStorageControlRESTClient` sends `$alt=json` which GCS rejects with `400 Invalid argument: Invalid query parameter: $alt`). Following Standard 1, `m.client(ctx)` falls back to `gcp.NewStorageControlClient(ctx, opts...)` with `m.config.GRPCClientOptions()`.
+  2. **Storage Control Resource Path Formatting**: GCS Control API strictly requires GCP request paths to start with `projects/_/buckets/{bucket}` (sending project ID returns `InvalidArgument: The resource name must begin with 'projects/_'`). The controller formats parent paths as `projects/_/buckets/{bucket}` and resource names as `projects/_/buckets/{bucket}/rapidCaches/{rapidCache}` when invoking the GCP client, while `status.externalRef` and `a.id` retain the canonical project ID resolved from `spec.parentRef`.
+  3. **Mapper Isolation**: Kept `storagerapidcache_mapper.go` isolated under `pkg/controller/direct/storage/` matching `TestDirectResourceFileNaming` without touching `storagebucket`'s `mapper.generated.go`.
+  4. **Live GCP Availability**: Probing `CreateRapidCache` on real GCP returns `rpc error: code = InvalidArgument desc = Rapid Cache feature is disabled.` because Rapid Cache is an invitation-only early access allowlist feature in GCP Storage Control.
+  5. **RapidCache Deletion**: GCS Control API deactivates Rapid Cache instances via `DisableRapidCache` (`controlpb.DisableRapidCacheRequest`) returning an LRO `*control.DisableRapidCacheOperation`. In `Delete`, the adapter invokes `DisableRapidCache` and waits on the operation, avoiding orphaning active cache allocations in GCP upon KCC resource deletion.
+
 ### [2026-12-19] Prepopulating StorageIntelligenceConfig KRM types, Identity, and Judgement Queue
 - **Context**: Prepopulated initial direct KRM types, IdentityV2, reference, CRD, and `judgement_queue.yaml` for `StorageIntelligenceConfig` (`google.storage.control.v2.IntelligenceConfig`).
 - **Details**:
