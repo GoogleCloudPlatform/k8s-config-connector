@@ -51,7 +51,7 @@ runs:
       id: deps-hash
       shell: bash
       run: |
-        HASH=$(find . -name "go.mod" -o -name "go.sum" -not -path "*/vendor/*" | sort | xargs cat | sha256sum | head -c 64)
+        HASH=$(find . \( -name "go.mod" -o -name "go.sum" -o -name "go.work" -o -name "go.work.sum" \) -not -path "*/vendor/*" -not -path "./third_party/*" | sort | xargs cat | sha256sum | head -c 64)
         echo "hash=${HASH}" >> $GITHUB_OUTPUT
 
     # We intentionally do not use 'restore-keys' here. When dependencies or code change,
@@ -70,7 +70,7 @@ runs:
           ${{ steps.go-env.outputs.GOMODCACHE }}
           ${{ steps.go-env.outputs.GOCACHE }}
           ~/.local/share/kubebuilder-envtest
-        key: go-deps-v7-${{ runner.os }}-${{ steps.deps-hash.outputs.hash }}
+        key: go-deps-v8-${{ runner.os }}-${{ steps.deps-hash.outputs.hash }}
         lookup-only: ${{ inputs.lookup-only }}
 
     - name: Prebuild dependencies on cache miss
