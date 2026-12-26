@@ -46,7 +46,7 @@
   name: computeserviceattachment-${uniqueId}
   namespace: ${uniqueId}
   version: v1beta1
-- caisURL: unknown
+- caisURL: //compute.googleapis.com/projects/${TEST_DEPENDENT_ORG_PROJECT_ID}/regions/us-west3/networkEndpointGroups/computeregionnetworkendpointgroup-${uniqueId}
   group: compute.cnrm.cloud.google.com
   kind: ComputeRegionNetworkEndpointGroup
   name: computeregionnetworkendpointgroup-${uniqueId}

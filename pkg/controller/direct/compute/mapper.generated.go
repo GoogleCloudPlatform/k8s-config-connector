@@ -5418,27 +5418,153 @@ func ComputeRegionAutoscalerSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, i
 }
 */
 
-/*
-found existing non-generated mapping function "ComputeRegionAutoscalerSpec_v1alpha1_ToProto", skipping
+/* found existing non-generated mapping function "ComputeRegionAutoscalerSpec_v1alpha1_ToProto", skipping
+func ComputeRegionAutoscalerSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeRegionAutoscalerSpec) *pb.Autoscaler {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Autoscaler{}
+	out.AutoscalingPolicy = RegionautoscalerAutoscalingPolicy_v1alpha1_ToProto(mapCtx, in.AutoscalingPolicy)
+	// MISSING: CreationTimestamp
+	out.Description = in.Description
+	// MISSING: ID
+	// MISSING: Kind
+	// MISSING: Name
+	// MISSING: RecommendedSize
+	out.Region = in.Region
+	// MISSING: ScalingScheduleStatus
+	// MISSING: SelfLink
+	// MISSING: Status
+	// MISSING: StatusDetails
+	out.Target = in.Target
+	// MISSING: Zone
+	return out
+}
+*/
 
-	func ComputeRegionAutoscalerSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputeRegionAutoscalerSpec) *pb.Autoscaler {
+/* found existing non-generated mapping function "ComputeRegionNetworkEndpointGroupSpec_v1beta1_FromProto", skipping
+func ComputeRegionNetworkEndpointGroupSpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.NetworkEndpointGroup) *krmcomputev1beta1.ComputeRegionNetworkEndpointGroupSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1beta1.ComputeRegionNetworkEndpointGroupSpec{}
+	// MISSING: Annotations
+	// MISSING: AppEngine
+	out.CloudFunction = RegionNetworkEndpointGroupCloudFunction_v1beta1_FromProto(mapCtx, in.GetCloudFunction())
+	out.CloudRun = RegionNetworkEndpointGroupCloudRun_v1beta1_FromProto(mapCtx, in.GetCloudRun())
+	// MISSING: CreationTimestamp
+	// MISSING: DefaultPort
+	out.Description = in.Description
+	// MISSING: ID
+	// MISSING: Kind
+	// MISSING: Name
+	if in.GetNetwork() != "" {
+		out.NetworkRef = &krmcomputerefs.ComputeNetworkRef{External: in.GetNetwork()}
+	}
+	out.NetworkEndpointType = in.NetworkEndpointType
+	// MISSING: PSCData
+	// MISSING: PSCTargetService
+	// (near miss): "PSCTargetService" vs "PscTargetService"
+	out.Region = in.Region
+	// MISSING: SelfLink
+	// MISSING: Size
+	if in.GetSubnetwork() != "" {
+		out.SubnetworkRef = &krmcomputev1beta1.ComputeSubnetworkRef{External: in.GetSubnetwork()}
+	}
+	// MISSING: Zone
+	return out
+}
+*/
+
+/* found existing non-generated mapping function "ComputeRegionNetworkEndpointGroupSpec_v1beta1_ToProto", skipping
+func ComputeRegionNetworkEndpointGroupSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeRegionNetworkEndpointGroupSpec) *pb.NetworkEndpointGroup {
+	if in == nil {
+		return nil
+	}
+	out := &pb.NetworkEndpointGroup{}
+	// MISSING: Annotations
+	// MISSING: AppEngine
+	out.CloudFunction = RegionNetworkEndpointGroupCloudFunction_v1beta1_ToProto(mapCtx, in.CloudFunction)
+	out.CloudRun = RegionNetworkEndpointGroupCloudRun_v1beta1_ToProto(mapCtx, in.CloudRun)
+	// MISSING: CreationTimestamp
+	// MISSING: DefaultPort
+	out.Description = in.Description
+	// MISSING: ID
+	// MISSING: Kind
+	// MISSING: Name
+	if in.NetworkRef != nil {
+		out.Network = &in.NetworkRef.External
+	}
+	out.NetworkEndpointType = in.NetworkEndpointType
+	// MISSING: PSCData
+	// MISSING: PSCTargetService
+	// (near miss): "PSCTargetService" vs "PscTargetService"
+	out.Region = in.Region
+	// MISSING: SelfLink
+	// MISSING: Size
+	if in.SubnetworkRef != nil {
+		out.Subnetwork = &in.SubnetworkRef.External
+	}
+	// MISSING: Zone
+	return out
+}
+*/
+
+/* found existing non-generated mapping function "ComputeRegionNetworkEndpointGroupStatus_v1beta1_FromProto", skipping
+func ComputeRegionNetworkEndpointGroupStatus_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.NetworkEndpointGroup) *krmcomputev1beta1.ComputeRegionNetworkEndpointGroupStatus {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1beta1.ComputeRegionNetworkEndpointGroupStatus{}
+	// MISSING: Annotations
+	// MISSING: AppEngine
+	// MISSING: CloudFunction
+	// MISSING: CloudRun
+	// MISSING: CreationTimestamp
+	// MISSING: DefaultPort
+	// MISSING: Description
+	// MISSING: ID
+	// MISSING: Kind
+	// MISSING: Name
+	// MISSING: Network
+	// MISSING: NetworkEndpointType
+	// MISSING: PSCData
+	// MISSING: PSCTargetService
+	// MISSING: Region
+	out.SelfLink = in.SelfLink
+	// MISSING: Size
+	// MISSING: Subnetwork
+	// MISSING: Zone
+	return out
+}
+*/
+
+/*
+found existing non-generated mapping function "ComputeRegionNetworkEndpointGroupStatus_v1beta1_ToProto", skipping
+
+	func ComputeRegionNetworkEndpointGroupStatus_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1beta1.ComputeRegionNetworkEndpointGroupStatus) *pb.NetworkEndpointGroup {
 		if in == nil {
 			return nil
 		}
-		out := &pb.Autoscaler{}
-		out.AutoscalingPolicy = RegionautoscalerAutoscalingPolicy_v1alpha1_ToProto(mapCtx, in.AutoscalingPolicy)
+		out := &pb.NetworkEndpointGroup{}
+		// MISSING: Annotations
+		// MISSING: AppEngine
+		// MISSING: CloudFunction
+		// MISSING: CloudRun
 		// MISSING: CreationTimestamp
-		out.Description = in.Description
+		// MISSING: DefaultPort
+		// MISSING: Description
 		// MISSING: ID
 		// MISSING: Kind
 		// MISSING: Name
-		// MISSING: RecommendedSize
-		out.Region = in.Region
-		// MISSING: ScalingScheduleStatus
-		// MISSING: SelfLink
-		// MISSING: Status
-		// MISSING: StatusDetails
-		out.Target = in.Target
+		// MISSING: Network
+		// MISSING: NetworkEndpointType
+		// MISSING: PSCData
+		// MISSING: PSCTargetService
+		// MISSING: Region
+		out.SelfLink = in.SelfLink
+		// MISSING: Size
+		// MISSING: Subnetwork
 		// MISSING: Zone
 		return out
 	}

@@ -1,4 +1,4 @@
-- caisURL: unknown
+- caisURL: //compute.googleapis.com/projects/${projectId}/regions/australia-southeast1/networkEndpointGroups/computeregionnetworkendpointgroup-kompanion-${uniqueId}
   group: compute.cnrm.cloud.google.com
   kind: ComputeRegionNetworkEndpointGroup
   name: computeregionnetworkendpointgroup-kompanion-${uniqueId}
