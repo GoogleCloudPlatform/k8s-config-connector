@@ -1,0 +1,10 @@
+apiVersion: oracledatabase.cnrm.cloud.google.com/v1alpha1
+kind: OracleDatabaseODBDNSZone
+metadata:
+  name: odbdnszone-maximal-${uniqueId}
+spec:
+  parentRef:
+    external: projects/${projectId}/locations/us-central1/odbNetworks/odbnet-${uniqueId}
+  domain: odbdnszone-maximal-${uniqueId}.example.com
+  labels:
+    env: test-updated

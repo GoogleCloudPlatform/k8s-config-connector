@@ -45,4 +45,9 @@
 - **Fixtures & Mutability**: ExascaleDbStorageVault supports mutable `labels` in update requests (fields like `displayName` and storage properties are immutable in GCP). Created minimal and maximal fixtures under `pkg/test/resourcefixture/testdata/basic/oracledatabase/v1alpha1/oracledatabaseexascaledbstoragevault/`.
 - **CRD Experimental Stamping & Release**: Added `// +kubebuilder:metadata:labels="cnrm.cloud.google.com/experimental=true"` to `OracleDatabaseExascaleDBStorageVault`, regenerated CRDs with `generate-crds`, verified parent fields conformance (`*parent.ProjectAndLocationRef`), and removed `OracleDatabaseExascaleDBStorageVault` from `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
 
-
+### [2026-12-26] Greenfield Controller & MockGCP for OracleDatabaseODBDNSZone (Mock-Only)
+- **Context**: Greenfield mock-only direct controller, round-trip fuzzer, MockGCP implementation, and release for `OracleDatabaseODBDNSZone` (under issue #19883).
+- **Controller & Fuzzer**: Generated direct controller and round-trip fuzzer using `dev/tools/controllerbuilder generate-controller` and `generate-fuzzer` with `--prepopulate-resource`. Registered `OracleDatabaseODBDNSZone` in `pkg/controller/resourceconfig/static_config.go`.
+- **MockGCP Implementation**: Added `mockoracledatabase` service with `GetOdbDnsZone`, `CreateOdbDnsZone`, `UpdateOdbDnsZone`, and `DeleteOdbDnsZone` methods supporting LROs and update masks. Registered service in `mockgcp/register.go` and `config/tests/samples/create/harness.go`. Generated grpc gateway stubs.
+- **E2E Golden Testing**: Recorded mock-only golden files for minimal and maximal fixtures under `pkg/test/resourcefixture/testdata/basic/oracledatabase/v1alpha1/oracledatabaseodbdnszone/`. Zero real-GCP HTTP logs or audit probe logs were generated.
+- **CRD & Release**: Stamped `cnrm.cloud.google.com/experimental=true` label on `OracleDatabaseODBDNSZone` CRD, verified parent field conventions (`spec.parentRef`), and removed `OracleDatabaseODBDNSZone` from `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.

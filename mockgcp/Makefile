@@ -144,7 +144,7 @@ generate-grpc-for-google-protos:
 		./third_party/googleapis/google/cloud/apihub/v1/*.proto \
 		./apis/google/cloud/dataform/v1/*.proto \
 		./third_party/googleapis/google/cloud/licensemanager/v1/*.proto \
-		./third_party/googleapis/google/cloud/developerconnect/v1/*.proto \
+		./apis/google/cloud/developerconnect/v1/*.proto \
 		./apis/google/cloud/vectorsearch/v1/*.proto \
 		./apis/google/cloud/observability/v1/*.proto \
 		./apis/google/cloud/ftp/v1/*.proto \
@@ -163,7 +163,7 @@ generate-grpc-for-google-protos:
 		./third_party/googleapis/google/cloud/securitycentermanagement/v1/security_center_management.proto \
 		./third_party/googleapis/google/cloud/websecurityscanner/v1/*.proto \
 		./third_party/googleapis/google/cloud/retail/v2/*.proto \
-		./third_party/googleapis/google/cloud/oracledatabase/v1/*.proto
+		./apis/google/cloud/oracledatabase/v1/*.proto
 
 .PHONY: generate-protos-from-openapi
 generate-protos-from-openapi:
