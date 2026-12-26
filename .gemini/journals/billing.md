@@ -25,3 +25,20 @@
   - Re-ran `apis/billing/generate.sh`, updated CRDs and deepcopy.
   - Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` via `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks -run TestCRDFieldPresenceInTestsForAlpha`.
   - All tests (`apis/billing/...`, `tests/apichecks/...`) pass cleanly.
+- **Greenfield Controller & MockGCP (Mock-Only)**:
+  - Generated direct controller and round-trip fuzzer for `BillingProjectBillingInfo`.
+  - Registered direct reconciler in `pkg/controller/resourceconfig/static_config.go`.
+  - Updated controller to invoke `common.NormalizeGreenfieldReferences` in `AdapterForObject`.
+  - In `Find`, `Create`, and `Update`, used `a.id.ParentString()` (`projects/{project}`) as `req.Name` because the Cloud Billing API specifies `name = projects/*` for `GetProjectBillingInfo` and `UpdateProjectBillingInfo`.
+  - MockGCP: Enhanced `mockbilling`'s `UpdateProjectBillingInfo` to handle disassociating billing when `billingAccountName` is empty (sets `billingEnabled: false`) and to create or update project billing info in storage properly. Registered in `config/tests/samples/create/harness.go`.
+  - Added minimal and maximal E2E fixtures covering all spec fields (`projectRef`, `billingAccountRef`), and generated mock golden outputs (`_http_mock.log`, `_generated_object_*.golden.yaml`, `_identities.yaml`). No real-GCP calls made.
+  - Stamped `cnrm.cloud.google.com/experimental=true` label on `type BillingProjectBillingInfo` and regenerated CRDs.
+  - Verified parent fields (top-level resource with `projectRef`).
+  - Removed `BillingProjectBillingInfo` from `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+  - Addressed review feedback:
+    - Added handwritten mapper `pkg/controller/direct/billing/billingprojectbillinginfo_mapper.go` mapping `spec.billingAccountRef` to/from proto `billing_account_name`.
+    - Removed untriaged annotation in fuzzer and added `f.SpecField(".billing_account_name")`.
+    - Registered `BillingProjectBillingInfo` in `acquireSingletonKinds` in `tests/e2e/acquire.go`.
+    - Re-recorded E2E mock golden files (`_http_mock.log` and `_generated_object_*.golden.yaml`) which now show `PUT` requests and `billingEnabled: true` in `observedState`.
+
+

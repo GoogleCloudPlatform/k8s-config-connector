@@ -141,21 +141,37 @@ func (s *BillingV1) UpdateProjectBillingInfo(ctx context.Context, req *pb.Update
 		return nil, err
 	}
 
-	billingAccountName, err := s.parseBillingAccountName(req.GetProjectBillingInfo().GetBillingAccountName())
-	if err != nil {
-		return nil, err
-	}
-
 	fqn := projectName.String() + "/billingInfo"
 
 	obj := proto.CloneOf(req.GetProjectBillingInfo())
-	obj.BillingAccountName = billingAccountName.String()
 	obj.Name = fqn
-	obj.BillingEnabled = true
 	obj.ProjectId = projectName.ProjectID
 
-	if err := s.storage.Create(ctx, fqn, obj); err != nil {
-		return nil, err
+	if req.GetProjectBillingInfo().GetBillingAccountName() == "" {
+		obj.BillingAccountName = ""
+		obj.BillingEnabled = false
+	} else {
+		billingAccountName, err := s.parseBillingAccountName(req.GetProjectBillingInfo().GetBillingAccountName())
+		if err != nil {
+			return nil, err
+		}
+		obj.BillingAccountName = billingAccountName.String()
+		obj.BillingEnabled = true
+	}
+
+	existing := &pb.ProjectBillingInfo{}
+	if err := s.storage.Get(ctx, fqn, existing); err != nil {
+		if status.Code(err) == codes.NotFound {
+			if err := s.storage.Create(ctx, fqn, obj); err != nil {
+				return nil, err
+			}
+		} else {
+			return nil, err
+		}
+	} else {
+		if err := s.storage.Update(ctx, fqn, obj); err != nil {
+			return nil, err
+		}
 	}
 
 	return obj, nil

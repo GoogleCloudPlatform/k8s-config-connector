@@ -75,6 +75,7 @@ var acquireSingletonKinds = map[string]string{
 	"ArtifactRegistryProjectSettings":        "singleton resource without independent lifecycle",
 	"BigtableMemoryLayer":                    "singleton resource without independent lifecycle",
 	"BinaryAuthorizationPolicy":              "singleton resource without independent lifecycle",
+	"BillingProjectBillingInfo":              "singleton resource without independent lifecycle",
 	"CCInsightsEncryptionSpec":               "singleton resource without independent lifecycle",
 	"CCInsightsSetting":                      "singleton resource without independent lifecycle",
 	"CloudTasksCMEKConfig":                   "singleton resource without independent lifecycle",

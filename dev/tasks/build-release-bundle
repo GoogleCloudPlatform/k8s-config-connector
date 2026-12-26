@@ -99,7 +99,6 @@ BLOCKED_KINDS=(
     "BigLakeLock"
     "BigQueryDataTransferTransferConfig"
     "BigQueryMigrationWorkflow"
-    "BillingProjectBillingInfo"
     "BinaryAuthorizationPlatformPolicy"
     "BlockchainNodeEngineBlockchainNode"
     "ChronicleDataAccessLabel"
