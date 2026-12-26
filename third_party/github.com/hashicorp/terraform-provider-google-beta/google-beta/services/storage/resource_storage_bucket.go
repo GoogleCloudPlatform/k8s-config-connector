@@ -12,6 +12,7 @@ import (
 	"runtime"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/hashicorp/terraform-provider-google-beta/google-beta/tpgresource"
@@ -953,6 +954,7 @@ func resourceStorageBucketDelete(d *schema.ResourceData, meta interface{}) error
 	bucket := d.Get("name").(string)
 
 	var listError, deleteObjectError error
+	var errMu sync.Mutex
 	for deleteObjectError == nil {
 		res, err := config.NewStorageClient(userAgent).Objects.List(bucket).Versions(true).Do()
 		if err != nil {
@@ -1008,7 +1010,15 @@ func resourceStorageBucketDelete(d *schema.ResourceData, meta interface{}) error
 			wp.Submit(func() {
 				log.Printf("[TRACE] Attempting to delete %s", object.Name)
 				if err := config.NewStorageClient(userAgent).Objects.Delete(bucket, object.Name).Generation(object.Generation).Do(); err != nil {
-					deleteObjectError = err
+					if isIgnorableStorageObjectDeleteError(err) {
+						log.Printf("[DEBUG] Ignored missing storage object %s during bucket force-destroy: %s", object.Name, err)
+						return
+					}
+					errMu.Lock()
+					if deleteObjectError == nil {
+						deleteObjectError = err
+					}
+					errMu.Unlock()
 					log.Printf("[ERR] Failed to delete storage object %s: %s", object.Name, err)
 				} else {
 					log.Printf("[TRACE] Successfully deleted %s", object.Name)
@@ -1044,6 +1054,17 @@ func resourceStorageBucketDelete(d *schema.ResourceData, meta interface{}) error
 	log.Printf("[DEBUG] Deleted bucket %v\n\n", bucket)
 
 	return nil
+}
+
+func isIgnorableStorageObjectDeleteError(err error) bool {
+	if err == nil {
+		return false
+	}
+	var gerr *googleapi.Error
+	if errors.As(err, &gerr) && gerr != nil {
+		return gerr.Code == 404 || gerr.Code == 410
+	}
+	return false
 }
 
 func resourceStorageBucketStateImporter(d *schema.ResourceData, meta interface{}) ([]*schema.ResourceData, error) {
