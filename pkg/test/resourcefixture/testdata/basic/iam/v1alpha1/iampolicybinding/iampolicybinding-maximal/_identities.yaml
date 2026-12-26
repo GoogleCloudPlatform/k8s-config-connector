@@ -1,4 +1,4 @@
-- caisURL: unknown
+- caisURL: //iam.googleapis.com/projects/${projectId}/locations/global/workloadIdentityPools/iamwip-max-${uniqueId}
   group: iam.cnrm.cloud.google.com
   kind: IAMWorkloadIdentityPool
   name: iamwip-max-${uniqueId}

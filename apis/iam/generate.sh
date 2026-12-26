@@ -41,11 +41,18 @@ ${CONTROLLERBUILDER} generate-types \
 
 # --- v1beta1 ---
 ${CONTROLLERBUILDER} generate-types \
-    --service google.iam.admin.v1 \
+    --service google.iam.admin.v1,google.iam.v1beta \
     --api-version iam.cnrm.cloud.google.com/v1beta1 \
     --include-skipped-output \
+    --allow-non-ga-proto \
     --resource IAMServiceAccountKey:ServiceAccountKey \
-    --resource IAMServiceAccount:ServiceAccount
+    --resource IAMServiceAccount:ServiceAccount \
+    --resource IAMWorkloadIdentityPool:WorkloadIdentityPool
+
+${CONTROLLERBUILDER} generate-identity \
+    --service google.iam.v1beta \
+    --api-version iam.cnrm.cloud.google.com/v1beta1 \
+    --resource IAMWorkloadIdentityPool:WorkloadIdentityPool
 
 ${CONTROLLERBUILDER} generate-types \
   --proto-source-path ${REPO_ROOT}/.build/googleapis-e7513c828b8db536fa12fc5493d541f323aedf90.pb \
@@ -65,7 +72,7 @@ ${CONTROLLERBUILDER} generate-identity \
   --resource IAMPrincipalAccessBoundaryPolicy:PrincipalAccessBoundaryPolicy
 
 ${CONTROLLERBUILDER} generate-mapper \
-  --service google.iam.admin.v1,google.iam.v2 \
+  --service google.iam.admin.v1,google.iam.v2,google.iam.v1beta \
   --api-version "iam.cnrm.cloud.google.com/v1beta1" \
   --include-skipped-output \
   --multiversion

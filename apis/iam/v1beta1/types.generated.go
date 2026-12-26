@@ -16,9 +16,10 @@
 // +generated:types
 // krm.group: iam.cnrm.cloud.google.com
 // krm.version: v1beta1
-// proto.service: google.iam.admin.v1
+// proto.service: google.iam.admin.v1,google.iam.v1beta
 // resource: IAMServiceAccountKey:ServiceAccountKey
 // resource: IAMServiceAccount:ServiceAccount
+// resource: IAMWorkloadIdentityPool:WorkloadIdentityPool
 
 package v1beta1
 
@@ -125,6 +126,27 @@ type ServiceAccountKey struct {
 }
 */
 
+/* found existing non-generated go type with proto tag "google.iam.v1beta.WorkloadIdentityPool", skipping
+
+// +kcc:proto=google.iam.v1beta.WorkloadIdentityPool
+type WorkloadIdentityPool struct {
+
+	// A display name for the pool. Cannot exceed 32 characters.
+	// +kcc:proto:field=google.iam.v1beta.WorkloadIdentityPool.display_name
+	DisplayName *string `json:"displayName,omitempty"`
+
+	// A description of the pool. Cannot exceed 256 characters.
+	// +kcc:proto:field=google.iam.v1beta.WorkloadIdentityPool.description
+	Description *string `json:"description,omitempty"`
+
+	// Whether the pool is disabled. You cannot use a disabled pool to exchange
+	//  tokens, or use existing tokens to access resources. If
+	//  the pool is re-enabled, existing tokens grant access again.
+	// +kcc:proto:field=google.iam.v1beta.WorkloadIdentityPool.disabled
+	Disabled *bool `json:"disabled,omitempty"`
+}
+*/
+
 /* found existing non-generated go type with proto tag "google.iam.admin.v1.ServiceAccount", skipping
 
 // +kcc:observedstate:proto=google.iam.admin.v1.ServiceAccount
@@ -153,5 +175,19 @@ type ServiceAccountObservedState struct {
 	// Output only. Whether the service account is disabled.
 	// +kcc:proto:field=google.iam.admin.v1.ServiceAccount.disabled
 	Disabled *bool `json:"disabled,omitempty"`
+}
+*/
+
+/* found existing non-generated go type with proto tag "google.iam.v1beta.WorkloadIdentityPool", skipping
+
+// +kcc:observedstate:proto=google.iam.v1beta.WorkloadIdentityPool
+type WorkloadIdentityPoolObservedState struct {
+	// Output only. The resource name of the pool.
+	// +kcc:proto:field=google.iam.v1beta.WorkloadIdentityPool.name
+	Name *string `json:"name,omitempty"`
+
+	// Output only. The state of the pool.
+	// +kcc:proto:field=google.iam.v1beta.WorkloadIdentityPool.state
+	State *string `json:"state,omitempty"`
 }
 */

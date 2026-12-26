@@ -21,6 +21,7 @@
 // krm.version: v1beta1
 // proto.service: google.iam.admin.v1
 // proto.service: google.iam.v2
+// proto.service: google.iam.v1beta
 
 package iam
 
@@ -30,6 +31,7 @@ import (
 	krmiamv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/iam/v1alpha1"
 	krmiamv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/iam/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
+	v1betapb "google.golang.org/genproto/googleapis/iam/v1beta"
 )
 
 /* found existing non-generated mapping function "DenyRule_v1alpha1_FromProto", skipping
@@ -198,6 +200,48 @@ func IAMServiceAccountSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmiam
 	// MISSING: Etag
 	out.Description = direct.ValueOf(in.Description)
 	// MISSING: OAUTH2ClientID
+	out.Disabled = direct.ValueOf(in.Disabled)
+	return out
+}
+func IAMWorkloadIdentityPoolObservedState_v1beta1_FromProto(mapCtx *direct.MapContext, in *v1betapb.WorkloadIdentityPool) *krmiamv1beta1.IAMWorkloadIdentityPoolObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krmiamv1beta1.IAMWorkloadIdentityPoolObservedState{}
+	// MISSING: Name
+	// MISSING: State
+	return out
+}
+func IAMWorkloadIdentityPoolObservedState_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmiamv1beta1.IAMWorkloadIdentityPoolObservedState) *v1betapb.WorkloadIdentityPool {
+	if in == nil {
+		return nil
+	}
+	out := &v1betapb.WorkloadIdentityPool{}
+	// MISSING: Name
+	// MISSING: State
+	return out
+}
+func IAMWorkloadIdentityPoolSpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *v1betapb.WorkloadIdentityPool) *krmiamv1beta1.IAMWorkloadIdentityPoolSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krmiamv1beta1.IAMWorkloadIdentityPoolSpec{}
+	// MISSING: Name
+	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
+	out.Description = direct.LazyPtr(in.GetDescription())
+	// MISSING: State
+	out.Disabled = direct.LazyPtr(in.GetDisabled())
+	return out
+}
+func IAMWorkloadIdentityPoolSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmiamv1beta1.IAMWorkloadIdentityPoolSpec) *v1betapb.WorkloadIdentityPool {
+	if in == nil {
+		return nil
+	}
+	out := &v1betapb.WorkloadIdentityPool{}
+	// MISSING: Name
+	out.DisplayName = direct.ValueOf(in.DisplayName)
+	out.Description = direct.ValueOf(in.Description)
+	// MISSING: State
 	out.Disabled = direct.ValueOf(in.Disabled)
 	return out
 }
