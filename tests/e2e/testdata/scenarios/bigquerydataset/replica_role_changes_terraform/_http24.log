@@ -1,0 +1,42 @@
+POST https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/queries
+Content-Type: application/json
+
+{
+  "location": "EU",
+  "query": "ALTER SCHEMA `${projectId}.bigquerydataset${uniqueId}` SET OPTIONS(primary_replica = 'eu-replica');",
+  "timeoutMs": 120000,
+  "useLegacySql": false
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "cacheHit": false,
+  "creationTime": "123456789",
+  "endTime": "2024-04-01T12:34:56.123456Z",
+  "jobComplete": true,
+  "jobCreationReason": {
+    "code": "REQUESTED"
+  },
+  "jobReference": {
+    "jobId": "job_vBTFO9zj_x2QxA-2ktxWgfnouF1w",
+    "location": "EU",
+    "projectId": "${projectId}"
+  },
+  "kind": "bigquery#queryResponse",
+  "location": "EU",
+  "queryId": "job_vBTFO9zj_x2QxA-2ktxWgfnouF1w",
+  "startTime": "2024-04-01T12:34:56.123456Z",
+  "statementType": "ALTER_SCHEMA",
+  "totalBytesBilled": "0",
+  "totalBytesProcessed": "0",
+  "totalSlotMs": "0"
+}

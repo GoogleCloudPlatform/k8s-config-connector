@@ -149,6 +149,12 @@ func buildKRMNormalizer(t *testing.T, u *unstructured.Unstructured, project test
 	visitor.replacePaths[".status.observedState.scanResult.scanTime"] = mockgcpregistry.PlaceholderTime
 	visitor.replacePaths[".status.observedState.latestCommitTime"] = mockgcpregistry.PlaceholderTime
 
+	// BigQuery dataset replica timestamps
+	visitor.replacePaths[".status.observedState.replicas[].creationTime"] = mockgcpregistry.PlaceholderTime
+	visitor.replacePaths[".status.observedState.replicas[].backfillCompletionTime"] = mockgcpregistry.PlaceholderTime
+	visitor.replacePaths[".status.observedState.replicas[].primaryAssignmentTime"] = mockgcpregistry.PlaceholderTime
+	visitor.replacePaths[".status.observedState.replicas[].primaryAssignmentCompletionTime"] = mockgcpregistry.PlaceholderTime
+
 	// CloudDeployRelease snapshots
 	visitor.replacePaths[".status.observedState.deliveryPipelineSnapshot.createTime"] = mockgcpregistry.PlaceholderTime
 	visitor.replacePaths[".status.observedState.deliveryPipelineSnapshot.updateTime"] = mockgcpregistry.PlaceholderTime

@@ -28,6 +28,10 @@ a top-level field `TEST` on the object:
   `cnrm-controller-manager`. This is used to mock the situation when a resource
   has externally-managed fields to be cleaned up.
 
+* Setting `TEST: WAIT-FOR-READY` will wait for the KCC object to reach `Ready: True`.
+
+* Setting `TEST: WAIT-FOR-UNREADY` will wait for the KCC object to reach `Ready: False`.
+
 * Setting `TEST: READ-OBJECT` skips the apply; we read the current value of the
   object without changing it.
 
@@ -60,5 +64,5 @@ We also support a few special kinds:
 
 * `kind: SystemRun` will wait for a specified `duration` (in seconds or as a duration string like "2s") to allow for background reconciliation. It will capture all HTTP traffic during the wait but mark it as skippable in the golden log comparison (useful for avoiding flaky background traffic in logs).
 
-* `kind: HTTPRequest` will execute an authenticated HTTP REST request against GCP APIs and optionally poll resulting Long Running Operations (LROs) to completion. Supports fields like `method` (defaults to GET), `url`, `body`, `waitForOperation` (defaults to true), and `timeout` (defaults to 5m). Variable substitutions `${projectId}` and `${uniqueId}` are supported in `url` and `body`.
+* `kind: HTTPRequest` will execute an authenticated HTTP REST request against GCP APIs and optionally poll resulting Long Running Operations (LROs) to completion. Supports fields like `method` (defaults to GET), `url`, `body`, `waitForOperation` (defaults to true), and `timeout` (defaults to 5m). Variable substitutions `${projectId}` and `${uniqueId}` are supported in `url` and `body`. Optional assertion fields `assertStatus` and `assertBodyContains` can verify response properties.
 

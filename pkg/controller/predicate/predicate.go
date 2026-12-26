@@ -70,6 +70,12 @@ func (UnderlyingResourceOutOfSyncPredicate) Update(e event.UpdateEvent) bool {
 	if e.ObjectOld.GetAnnotations()[k8s.InternalForceReconcileAnnotation] != e.ObjectNew.GetAnnotations()[k8s.InternalForceReconcileAnnotation] {
 		return true
 	}
+	if e.ObjectOld.GetAnnotations()["cnrm.cloud.google.com/touch-id"] != e.ObjectNew.GetAnnotations()["cnrm.cloud.google.com/touch-id"] {
+		return true
+	}
+	if e.ObjectOld.GetAnnotations()["cnrm.cloud.google.com/bigquerydataset-advanced-dr"] != e.ObjectNew.GetAnnotations()["cnrm.cloud.google.com/bigquerydataset-advanced-dr"] {
+		return true
+	}
 
 	// Changes to the actuation mode annotation should trigger a reconcile
 	if e.ObjectOld.GetAnnotations()[k8s.ActuationModeAnnotation] != e.ObjectNew.GetAnnotations()[k8s.ActuationModeAnnotation] {
