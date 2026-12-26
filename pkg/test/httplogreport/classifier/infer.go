@@ -386,6 +386,9 @@ func matchesPrimaryResourceDirectly(e *logparser.Entry, primary *fixture.KRMReso
 	if primary.Kind == "KMSSecretCiphertext" && strings.HasSuffix(uPath, ":encrypt") {
 		return true
 	}
+	if primary.Kind == "ContainerNodePool" && isGKEClusterPUTTargetingPrimaryNodePool(e, primary, deps) {
+		return true
+	}
 	if urlTargetsKindCollection(uPath, primary.Kind, primary.Group) {
 		sharedCol := false
 		primCol := kindToCollectionName(primary.Kind, primary.Group)
@@ -740,4 +743,141 @@ func getPlaceholdersForKind(kind string, group string) []string {
 		}
 	}
 	return out
+}
+
+func isGKEClusterPUTTargetingPrimaryNodePool(e *logparser.Entry, primary *fixture.KRMResource, deps []*fixture.KRMResource) bool {
+	if primary == nil || primary.Kind != "ContainerNodePool" || e.Request.Method != "PUT" {
+		return false
+	}
+	if strings.Contains(e.Request.URL, "://") && !strings.Contains(e.Request.URL, "container.googleapis.com") {
+		return false
+	}
+
+	reqProj, reqLoc, reqCluster, ok := parseGKEClusterPath(e.CleanURLPath())
+	if !ok {
+		return false
+	}
+
+	reqBody, ok := e.Request.ParseJSONBody()
+	if !ok || reqBody == nil {
+		return false
+	}
+	updateObj, ok := reqBody["update"].(map[string]any)
+	if !ok || updateObj == nil {
+		return false
+	}
+	desiredPoolID, _ := updateObj["desiredNodePoolId"].(string)
+	if desiredPoolID == "" {
+		desiredPoolID, _ = updateObj["desired_node_pool_id"].(string)
+	}
+	if desiredPoolID == "" {
+		return false
+	}
+
+	effectivePoolID := primary.Name
+	if primary.ResourceID != "" {
+		effectivePoolID = primary.ResourceID
+	}
+	if desiredPoolID != effectivePoolID {
+		return false
+	}
+
+	if primary.Obj == nil {
+		return false
+	}
+	clusterRef, ok, _ := unstructured.NestedMap(primary.Obj.Object, "spec", "clusterRef")
+	if !ok || clusterRef == nil {
+		return false
+	}
+
+	var expectedProject, expectedLocation, expectedCluster string
+	if ext, ok := clusterRef["external"].(string); ok && ext != "" {
+		if p, l, c, ok := parseGKEClusterPath(ext); ok {
+			expectedProject, expectedLocation, expectedCluster = p, l, c
+		} else {
+			parts := strings.Split(strings.Trim(ext, "/"), "/")
+			expectedCluster = parts[len(parts)-1]
+		}
+	} else if refName, ok := clusterRef["name"].(string); ok && refName != "" {
+		expectedCluster = refName
+		for _, dep := range deps {
+			if dep != nil && dep.Kind == "ContainerCluster" && (dep.Name == refName || dep.ResourceID == refName) {
+				if dep.ResourceID != "" {
+					expectedCluster = dep.ResourceID
+				}
+				if dep.ExternalRef != "" {
+					if p, l, c, ok := parseGKEClusterPath(dep.ExternalRef); ok {
+						expectedProject, expectedLocation = p, l
+						if c != "" {
+							expectedCluster = c
+						}
+					}
+				}
+				if expectedLocation == "" && dep.Obj != nil {
+					loc, _, _ := unstructured.NestedString(dep.Obj.Object, "spec", "location")
+					expectedLocation = loc
+				}
+				if expectedProject == "" && dep.Obj != nil {
+					if proj := dep.Obj.GetAnnotations()["cnrm.cloud.google.com/project-id"]; proj != "" {
+						expectedProject = proj
+					}
+				}
+				break
+			}
+		}
+	} else {
+		return false
+	}
+
+	if expectedLocation == "" && primary.Obj != nil {
+		loc, _, _ := unstructured.NestedString(primary.Obj.Object, "spec", "location")
+		expectedLocation = loc
+	}
+	if expectedProject == "" && primary.Obj != nil {
+		if proj := primary.Obj.GetAnnotations()["cnrm.cloud.google.com/project-id"]; proj != "" {
+			expectedProject = proj
+		}
+	}
+
+	if reqCluster != expectedCluster {
+		return false
+	}
+	if expectedProject != "" && reqProj != expectedProject {
+		return false
+	}
+	if expectedLocation != "" && reqLoc != expectedLocation {
+		return false
+	}
+
+	if reqBodyName, ok := reqBody["name"].(string); ok && reqBodyName != "" {
+		if bProj, bLoc, bCluster, ok := parseGKEClusterPath(reqBodyName); ok {
+			if bCluster != reqCluster || bProj != reqProj || bLoc != reqLoc {
+				return false
+			}
+		}
+	}
+
+	return true
+}
+
+func parseGKEClusterPath(p string) (project, location, cluster string, ok bool) {
+	if unescaped, err := url.PathUnescape(p); err == nil {
+		p = unescaped
+	}
+	p = strings.Split(p, "?")[0]
+	if protoIdx := strings.Index(p, "://"); protoIdx != -1 {
+		p = p[protoIdx+3:]
+	}
+	p = strings.TrimPrefix(p, "//")
+	p = strings.TrimPrefix(p, "container.googleapis.com/")
+	p = strings.Trim(p, "/")
+	p = strings.TrimPrefix(p, "v1/")
+	p = strings.TrimPrefix(p, "v1beta1/")
+	segs := strings.Split(p, "/")
+	if len(segs) == 6 && segs[0] == "projects" && (segs[2] == "locations" || segs[2] == "zones") && segs[4] == "clusters" {
+		if !strings.Contains(segs[5], ":") {
+			return segs[1], segs[3], segs[5], true
+		}
+	}
+	return "", "", "", false
 }
