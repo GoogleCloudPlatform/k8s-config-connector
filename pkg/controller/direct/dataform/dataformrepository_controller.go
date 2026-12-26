@@ -141,9 +141,11 @@ func (m *model) AdapterForObject(ctx context.Context, op *directbase.AdapterForO
 
 func resolveOptionalRefs(ctx context.Context, reader client.Reader, obj *krm.DataformRepository) error {
 	if ref := obj.Spec.NpmrcEnvironmentVariablesSecretVersionRef; ref != nil {
-		if _, err := apirefs.ResolveSecretManagerSecretVersionRef(ctx, reader, obj, ref); err != nil {
+		resolved, err := apirefs.ResolveSecretManagerSecretVersionRef(ctx, reader, obj, ref)
+		if err != nil {
 			return err
 		}
+		obj.Spec.NpmrcEnvironmentVariablesSecretVersionRef = resolved
 	}
 
 	if ref := obj.Spec.ServiceAccountRef; ref != nil {
@@ -154,16 +156,20 @@ func resolveOptionalRefs(ctx context.Context, reader client.Reader, obj *krm.Dat
 
 	if obj.Spec.GitRemoteSettings != nil {
 		if ref := obj.Spec.GitRemoteSettings.AuthenticationTokenSecretVersionRef; ref != nil {
-			if _, err := apirefs.ResolveSecretManagerSecretVersionRef(ctx, reader, obj, ref); err != nil {
+			resolved, err := apirefs.ResolveSecretManagerSecretVersionRef(ctx, reader, obj, ref)
+			if err != nil {
 				return err
 			}
+			obj.Spec.GitRemoteSettings.AuthenticationTokenSecretVersionRef = resolved
 		}
 
 		if obj.Spec.GitRemoteSettings.SSHAuthenticationConfig != nil {
 			if ref := obj.Spec.GitRemoteSettings.SSHAuthenticationConfig.UserPrivateKeySecretVersionRef; ref != nil {
-				if _, err := apirefs.ResolveSecretManagerSecretVersionRef(ctx, reader, obj, ref); err != nil {
+				resolved, err := apirefs.ResolveSecretManagerSecretVersionRef(ctx, reader, obj, ref)
+				if err != nil {
 					return err
 				}
+				obj.Spec.GitRemoteSettings.SSHAuthenticationConfig.UserPrivateKeySecretVersionRef = resolved
 			}
 		}
 	}

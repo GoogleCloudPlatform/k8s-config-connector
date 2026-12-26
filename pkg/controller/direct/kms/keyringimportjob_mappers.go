@@ -114,7 +114,11 @@ func KeyringimportjobAttestationStatus_FromProto(mapCtx *direct.MapContext, in *
 		encoded := base64.StdEncoding.EncodeToString(in.Content)
 		out.Content = &encoded
 	}
-	out.Format = direct.Enum_FromProto(mapCtx, in.GetFormat())
+	if in.GetFormat() == 5 {
+		out.Format = direct.LazyPtr("CAVIUM_V209")
+	} else {
+		out.Format = direct.Enum_FromProto(mapCtx, in.GetFormat())
+	}
 	return out
 }
 
@@ -133,7 +137,11 @@ func KeyringimportjobAttestationStatus_ToProto(mapCtx *direct.MapContext, in *kr
 			out.Content = decoded
 		}
 	}
-	out.Format = direct.Enum_ToProto[pb.KeyOperationAttestation_AttestationFormat](mapCtx, in.Format)
+	if in.Format != nil && *in.Format == "CAVIUM_V209" {
+		out.Format = 5
+	} else {
+		out.Format = direct.Enum_ToProto[pb.KeyOperationAttestation_AttestationFormat](mapCtx, in.Format)
+	}
 	return out
 }
 
