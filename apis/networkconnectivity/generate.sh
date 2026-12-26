@@ -66,6 +66,13 @@ ${CONTROLLERBUILDER} generate-identity \
   --resource NetworkConnectivityPolicyBasedRoute:PolicyBasedRoute \
   --resource NetworkConnectivityServiceConnectionToken:ServiceConnectionToken
 
+# --- v1beta1 ---
+${CONTROLLERBUILDER} generate-types \
+  --service mockgcp.cloud.networkconnectivity.v1 \
+  --api-version networkconnectivity.cnrm.cloud.google.com/v1beta1 \
+  --include-skipped-output \
+  --resource NetworkConnectivitySpoke:Spoke
+
 ${CONTROLLERBUILDER} generate-mapper \
   --service mockgcp.cloud.networkconnectivity.v1 \
   --api-version networkconnectivity.cnrm.cloud.google.com/v1alpha1 \
