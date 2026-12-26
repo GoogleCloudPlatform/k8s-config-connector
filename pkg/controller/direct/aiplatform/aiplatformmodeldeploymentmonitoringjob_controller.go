@@ -202,6 +202,10 @@ func (a *ModelDeploymentMonitoringJobAdapter) Update(ctx context.Context, update
 	log := klog.FromContext(ctx)
 	log.V(2).Info("updating ModelDeploymentMonitoringJob", "name", a.id)
 
+	if err := a.id.FromExternal(a.actual.Name); err != nil {
+		return fmt.Errorf("parsing ModelDeploymentMonitoringJob name %q: %w", a.actual.Name, err)
+	}
+
 	normalize := func(ctx context.Context, p *aiplatformpb.ModelDeploymentMonitoringJob) error {
 		if p.Endpoint != "" && a.actual.GetEndpoint() != "" {
 			if matchEndpoint(p.Endpoint, a.actual.GetEndpoint()) {
