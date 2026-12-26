@@ -245,6 +245,9 @@ func (a *dataprocClusterAdapter) Update(ctx context.Context, updateOp *directbas
 				// Convert Zone to ZoneUri
 				cluster.Config.GceClusterConfig.ZoneUri = fmt.Sprintf("https://www.googleapis.com/compute/v1/projects/%s/zones/%s", a.id.Project, direct.ValueOf(a.desired.Spec.Config.GceClusterConfig.Zone))
 			}
+			if len(cluster.Config.GceClusterConfig.ResourceManagerTags) == 0 && a.actual.Config.GceClusterConfig != nil {
+				cluster.Config.GceClusterConfig.ResourceManagerTags = a.actual.Config.GceClusterConfig.ResourceManagerTags
+			}
 		}
 		if cluster.Config.InitializationActions == nil {
 			cluster.Config.InitializationActions = a.actual.Config.InitializationActions
