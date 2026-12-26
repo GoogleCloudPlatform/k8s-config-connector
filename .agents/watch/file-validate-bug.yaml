@@ -21,6 +21,9 @@
 # and the script mistakes (validate-kind/bug plus overseer/validate-kind, which
 # the validate-kind rule picks up to fix and re-run the script), once per key
 # (factory's open-issues: an open issue with the key gets a comment instead).
+# Child script-fix PRs inherit validate-kind/bug via validate-kind's labels
+# propagation and are excluded here so a persistent poor grade cannot trigger
+# a recursive loop.
 # An environment limit is only said in the comment. The PR gets one comment listing what was filed and why the
 # rest was not. Once per head.
 name: file-validate-bug
@@ -31,7 +34,7 @@ when:
   author: pool
   labels:
     all: [overseer/validate-kind, overseer/assessment/poor]
-    none: [overseer/stop, do-not-merge/hold]
+    none: [overseer/stop, do-not-merge/hold, validate-kind/bug]
 run:
   recipe: file-validate-bug
   apply: open-issues
