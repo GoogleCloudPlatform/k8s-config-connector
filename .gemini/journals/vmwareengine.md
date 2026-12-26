@@ -51,6 +51,14 @@
 - **Judgement Queue**: Generated open entries in `apis/vmwareengine/judgement_queue.yaml` with `reason: untriaged-bulk-generation` and identity/parent reference notes for Step 1b triage.
 - **Tests & Exceptions**: Recorded missing field exceptions in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`. All unit tests and `apichecks` pass cleanly.
 
+### [2026-12-25] VMwareEngineHCXActivationKey Greenfield Step 1b Types Judgement & Identity
+- **Context**: Triaged `judgement_queue.yaml` and finalized KRM types & identity for `VMwareEngineHCXActivationKey`.
+- **Parent & References**: `VMwareEngineHCXActivationKey` is a child resource of `VMwareEnginePrivateCloud` (`projects/{project}/locations/{location}/privateClouds/{private_cloud}/hcxActivationKeys/{hcx_activation_key}`). Modeled parent as `ParentRef *PrivateCloudRef` (`apis/vmwareengine/v1alpha1/vmwareengineprivatecloud_reference.go`) on `VMwareEngineHCXActivationKeySpec`, removing separate `ProjectRef` and `Location` fields per `PARENT_AND_IDENTITY.md` Case B.
+- **Identity & Creation**: Verified `CreateHcxActivationKeyRequest` specifies `hcx_activation_key_id`, confirming client-specified ID despite `.name` being marked `OUTPUT_ONLY` in proto. `VMwareEngineHCXActivationKeyIdentity` implements `identity.IdentityV2`.
+- **Documentation**: Updated resource docs URL in `vmwareenginehcxactivationkey_types.go` to `https://cloud.google.com/vmware-engine/docs/reference/rest/v1/projects.locations.privateClouds.hcxActivationKeys` and resolved `verify-resource-docs-link`.
+- **Judgement Queue**: Resolved all queue entries for `VMwareEngineHCXActivationKey` in `apis/vmwareengine/judgement_queue.yaml` and updated golden missing fields exceptions.
+
+
 
 
 

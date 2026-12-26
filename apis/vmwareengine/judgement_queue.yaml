@@ -170,34 +170,46 @@ entries:
     group: vmwareengine.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
-    status: open
+    status: resolved
+    resolution: accepted
+    note: triaged spec fields, parent reference, and identity
   - kind: VMwareEngineHCXActivationKey
     group: vmwareengine.cnrm.cloud.google.com
     reason: identity-root-unknown
     detail: pattern "projects/{project}/locations/{location}/privateClouds/{private_cloud}/hcxActivationKeys/{hcx_activation_key}" contains ancestor segment(s) privateClouds/{private_cloud} with no matching reference or field on VMwareEngineHCXActivationKeySpec
-    status: open
+    status: resolved
+    resolution: accepted
+    note: added parentRef (*PrivateCloudRef) to VMwareEngineHCXActivationKeySpec to represent the parent privateCloud
   - kind: VMwareEngineHCXActivationKey
     group: vmwareengine.cnrm.cloud.google.com
     reason: identity-server-generated-id
     detail: proto marks the resource .name field OUTPUT_ONLY; confirm whether the resource ID is server-generated or client-specified via a Create request *_id parameter
-    status: open
+    status: resolved
+    resolution: accepted
+    note: HCX activation key ID is client-specified via hcx_activation_key_id field in CreateHcxActivationKeyRequest
   - kind: VMwareEngineHCXActivationKey
     group: vmwareengine.cnrm.cloud.google.com
     reason: verify-resource-docs-link
     detail: 'none of these loaded as a page ending in /v1/projects.locations.privateClouds.hcxActivationKeys: https://docs.cloud.google.com/solutions/vmware-as-a-service/docs/reference/rest/v1/projects.locations.privateClouds.hcxActivationKeys'
-    status: open
+    status: resolved
+    resolution: edited
+    note: updated resource-docs URL to https://cloud.google.com/vmware-engine/docs/reference/rest/v1/projects.locations.privateClouds.hcxActivationKeys
   - kind: VMwareEngineHCXActivationKey
     group: vmwareengine.cnrm.cloud.google.com
     field: .spec.location
     reason: location-or-parent-ref
     detail: the parent is projects/{project}/locations/{location}/privateClouds/{private_cloud}, which already names the location; a reference to it could replace location and the root reference
-    status: open
+    status: resolved
+    resolution: accepted
+    note: replaced separate location and projectRef with parentRef (*PrivateCloudRef)
   - kind: VMwareEngineHCXActivationKey
     group: vmwareengine.cnrm.cloud.google.com
     field: .spec.privateCloudRef
     reason: parent-ref-guessed
     detail: emitted as a reference to PrivateCloudRef, read from the privateClouds segment of projects/{project}/locations/{location}/privateClouds/{private_cloud}/hcxActivationKeys/{hcx_activation_key}; the field name comes from the pattern rather than the proto, so confirm both the name and the target
-    status: open
+    status: resolved
+    resolution: edited
+    note: replaced with parentRef (*PrivateCloudRef)
   - kind: VMwareEngineLoggingServer
     group: vmwareengine.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
