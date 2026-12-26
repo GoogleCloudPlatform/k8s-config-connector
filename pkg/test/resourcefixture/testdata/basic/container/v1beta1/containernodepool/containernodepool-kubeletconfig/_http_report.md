@@ -4,12 +4,13 @@
 - **Resource Name:** `nodepool-sample-${uniqueId}`
 - **Source Log:** `_http.log` (18 total HTTP entries, 9 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:5d68324f2fb684a7`
+- **Integrity Hash:** `sha256:bd1eb3562858f9d9`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
 | Field | Change (`create` -> `update`) | Sent in Update? | Final GCP State |
 | :--- | :--- | :--- | :--- |
+| `spec.nodeConfig.kubeletConfig.`<br>`.allowedUnsafeSysctls` | **from:** `["kernel.msg*", "net.core.somaxconn"]`<br>**to:** `["kernel.msg*", "kernel.sem", "net.core.somaxconn"]` | Yes (#11 `PUT`) | Yes |
 | `spec.nodeConfig.kubeletConfig.`<br>`.imageGcHighThresholdPercent` | **from:** `70`<br>**to:** `80` | Yes (#11 `PUT`) | Yes |
 | `spec.nodeConfig.kubeletConfig.`<br>`.imageGcLowThresholdPercent` | **from:** `50`<br>**to:** `60` | Yes (#11 `PUT`) | Yes |
 | `spec.nodeConfig.kubeletConfig.`<br>`.imageMaximumGcAge` | **from:** `"1h0m0s"`<br>**to:** `"2h0m0s"` | Yes (#11 `PUT`) | Yes |
@@ -40,7 +41,7 @@
 ## 3. Automated Validation Checks
 
 - [x] **V1 (Create):** Primary resource created and post-create state matches `create.yaml`.
-- [x] **V2 (Update):** 6/6 mutated fields from `update.yaml` sent in `UPDATE` phase (`PUT`).
+- [x] **V2 (Update):** 7/7 mutated fields from `update.yaml` sent in `UPDATE` phase (`PUT`).
 - [x] **V3 (End-State):** Final GCP response and `_generated_object_containernodepool-kubeletconfig.golden.yaml` match `update.yaml`.
 - [x] **V4 (Delete):** Primary resource deleted cleanly (`200 OK`).
 - [x] **V5 (Idempotency):** No unexpected `4xx`/`5xx` errors or duplicate mutation loops.

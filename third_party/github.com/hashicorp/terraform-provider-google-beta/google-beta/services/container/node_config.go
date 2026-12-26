@@ -542,6 +542,12 @@ func schemaNodeConfig() *schema.Schema {
 								Optional:    true,
 								Description: `Enable or disable Kubelet read only port.`,
 							},
+							"allowed_unsafe_sysctls": {
+								Type:        schema.TypeList,
+								Optional:    true,
+								Description: `Defines a comma-separated allowlist of unsafe sysctls or sysctl patterns which can be set on the Pods.`,
+								Elem:        &schema.Schema{Type: schema.TypeString},
+							},
 						},
 					},
 				},
@@ -1203,6 +1209,9 @@ func expandKubeletConfigWithData(d *schema.ResourceData, prefix string, v interf
 			kConfig.ForceSendFields = append(kConfig.ForceSendFields, "InsecureKubeletReadonlyPortEnabled")
 		}
 	}
+	if allowedUnsafeSysctls, ok := cfg["allowed_unsafe_sysctls"]; ok {
+		kConfig.AllowedUnsafeSysctls = tpgresource.ConvertStringArr(allowedUnsafeSysctls.([]interface{}))
+	}
 	return kConfig
 }
 
@@ -1716,7 +1725,8 @@ func flattenKubeletConfig(c *container.NodeKubeletConfig) []map[string]interface
 			"image_minimum_gc_age":                   c.ImageMinimumGcAge,
 			"image_maximum_gc_age":                   c.ImageMaximumGcAge,
 			"insecure_kubelet_readonly_port_enabled": c.InsecureKubeletReadonlyPortEnabled,
-			})
+			"allowed_unsafe_sysctls":                 c.AllowedUnsafeSysctls,
+		})
 	}
 	return result
 }
