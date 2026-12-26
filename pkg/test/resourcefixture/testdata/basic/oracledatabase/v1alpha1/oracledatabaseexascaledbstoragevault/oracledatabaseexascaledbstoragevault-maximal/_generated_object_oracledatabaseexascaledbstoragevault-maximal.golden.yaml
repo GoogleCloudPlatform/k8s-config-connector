@@ -1,0 +1,41 @@
+apiVersion: oracledatabase.cnrm.cloud.google.com/v1alpha1
+kind: OracleDatabaseExascaleDBStorageVault
+metadata:
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 2
+  labels:
+    cnrm-test: "true"
+  name: exascaledbstoragevault-${uniqueId}
+  namespace: ${uniqueId}
+spec:
+  displayName: Maximal Exascale DB Storage Vault
+  gcpOracleZone: us-east4-b-r1
+  labels:
+    env: staging
+    team: database-ops
+  location: us-east4
+  projectRef:
+    external: ${projectId}
+  properties:
+    additionalFlashCachePercent: 20
+    description: A comprehensive test Exascale DB Storage Vault
+    exascaleDbStorageDetails:
+      totalSizeGBs: 600
+status:
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  externalRef: projects/${projectId}/locations/us-east4/exascaleDbStorageVaults/exascaledbstoragevault-${uniqueId}
+  observedGeneration: 2
+  observedState:
+    createTime: "1970-01-01T00:00:00Z"
+    properties:
+      exascaleDbStorageDetails:
+        availableSizeGBs: 600
+      ocid: ocid1.exascaledbstoragevault.oc1..exascaledbstoragevault-${uniqueId}
+      state: AVAILABLE

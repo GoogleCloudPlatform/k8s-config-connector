@@ -162,7 +162,8 @@ generate-grpc-for-google-protos:
 		./apis/google/cloud/datacatalog/lineage/configmanagement/v1/*.proto \
 		./third_party/googleapis/google/cloud/securitycentermanagement/v1/security_center_management.proto \
 		./third_party/googleapis/google/cloud/websecurityscanner/v1/*.proto \
-		./third_party/googleapis/google/cloud/retail/v2/*.proto
+		./third_party/googleapis/google/cloud/retail/v2/*.proto \
+		./third_party/googleapis/google/cloud/oracledatabase/v1/*.proto
 
 .PHONY: generate-protos-from-openapi
 generate-protos-from-openapi:

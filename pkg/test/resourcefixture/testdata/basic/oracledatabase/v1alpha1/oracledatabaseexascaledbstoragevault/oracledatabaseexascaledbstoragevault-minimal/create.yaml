@@ -1,0 +1,12 @@
+apiVersion: oracledatabase.cnrm.cloud.google.com/v1alpha1
+kind: OracleDatabaseExascaleDBStorageVault
+metadata:
+  name: exascaledbstoragevault-${uniqueId}
+spec:
+  projectRef:
+    external: ${projectId}
+  location: us-east4
+  displayName: Minimal Exascale DB Storage Vault
+  properties:
+    exascaleDbStorageDetails:
+      totalSizeGBs: 300
