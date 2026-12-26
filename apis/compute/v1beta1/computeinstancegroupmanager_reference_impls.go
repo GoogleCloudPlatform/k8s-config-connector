@@ -31,6 +31,7 @@ func init() {
 	refs.Register(&ComputeInstanceTemplateRef{}, nil)
 	refs.Register(&VersionsInstanceTemplateRef{}, nil)
 	refs.Register(&ComputeHealthCheckRef{}, nil)
+	refs.Register(&ComputeTargetPoolRef{}, nil)
 }
 
 func (r *ComputeInstanceTemplateRef) GetGVK() schema.GroupVersionKind {
@@ -155,6 +156,51 @@ func (r *ComputeHealthCheckRef) ValidateExternal(ref string) error {
 }
 
 func (r *ComputeHealthCheckRef) Normalize(ctx context.Context, reader client.Reader, defaultNamespace string) error {
+	if r.External != "" {
+		r.External = apirefs.TrimComputeURIPrefix(r.External)
+	}
+
+	fallback := func(u *unstructured.Unstructured) string {
+		selfLink, _, _ := unstructured.NestedString(u.Object, "status", "selfLink")
+		if selfLink != "" {
+			return apirefs.TrimComputeURIPrefix(selfLink)
+		}
+		return ""
+	}
+	return refs.NormalizeWithFallback(ctx, reader, r, defaultNamespace, fallback)
+}
+
+var _ refs.Ref = &ComputeTargetPoolRef{}
+
+func (r *ComputeTargetPoolRef) GetGVK() schema.GroupVersionKind {
+	return ComputeTargetPoolGVK
+}
+
+func (r *ComputeTargetPoolRef) GetNamespacedName() types.NamespacedName {
+	return types.NamespacedName{
+		Name:      r.Name,
+		Namespace: r.Namespace,
+	}
+}
+
+func (r *ComputeTargetPoolRef) GetExternal() string {
+	return r.External
+}
+
+func (r *ComputeTargetPoolRef) SetExternal(ref string) {
+	r.External = ref
+	r.Name = ""
+	r.Namespace = ""
+}
+
+func (r *ComputeTargetPoolRef) ValidateExternal(ref string) error {
+	return nil
+}
+
+// Normalize resolves the reference to a relative target pool URI. ComputeTargetPool
+// is a Terraform-based kind that publishes status.selfLink but not
+// status.externalRef, so fall back to status.selfLink.
+func (r *ComputeTargetPoolRef) Normalize(ctx context.Context, reader client.Reader, defaultNamespace string) error {
 	if r.External != "" {
 		r.External = apirefs.TrimComputeURIPrefix(r.External)
 	}
