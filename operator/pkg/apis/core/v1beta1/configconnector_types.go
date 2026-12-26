@@ -92,6 +92,10 @@ type CCExperiments struct {
 	// e.g. BigQueryDataset.bigquery.cnrm.cloud.google.com: direct
 	// +optional
 	ControllerOverrides map[string]k8scontrollertype.ReconcilerType `json:"controllerOverrides,omitempty"`
+
+	// UsePriorityQueue enables the starvation-bounded priority work queue across controllers.
+	// +optional
+	UsePriorityQueue *bool `json:"usePriorityQueue,omitempty"`
 }
 
 type ResourceSettingsMode string
