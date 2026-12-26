@@ -22,7 +22,7 @@ import (
 
 	gcp_iam "cloud.google.com/go/iam/apiv2"
 	pb "cloud.google.com/go/iam/apiv2/iampb"
-	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/iam/v1alpha1"
+	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/iam/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/config"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/common"

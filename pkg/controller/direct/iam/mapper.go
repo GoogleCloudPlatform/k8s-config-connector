@@ -16,8 +16,6 @@ package iam
 
 import (
 	pb "cloud.google.com/go/iam/admin/apiv1/adminpb"
-	iampb "cloud.google.com/go/iam/apiv2/iampb"
-	krmiamv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/iam/v1alpha1"
 	krmv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/iam/v1alpha1"
 	krmiamv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/iam/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
@@ -34,18 +32,34 @@ func Expr_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmv1alpha1.Expr) *exp
 	return Expr_ToProto(mapCtx, in)
 }
 
+func Expr_v1beta1_FromProto(mapCtx *direct.MapContext, in *exprpb.Expr) *krmiamv1beta1.Expr {
+	if in == nil {
+		return nil
+	}
+	out := &krmiamv1beta1.Expr{}
+	out.Expression = direct.LazyPtr(in.Expression)
+	out.Title = direct.LazyPtr(in.Title)
+	out.Description = direct.LazyPtr(in.Description)
+	out.Location = direct.LazyPtr(in.Location)
+	return out
+}
+
+func Expr_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmiamv1beta1.Expr) *exprpb.Expr {
+	if in == nil {
+		return nil
+	}
+	out := &exprpb.Expr{}
+	out.Expression = direct.ValueOf(in.Expression)
+	out.Title = direct.ValueOf(in.Title)
+	out.Description = direct.ValueOf(in.Description)
+	out.Location = direct.ValueOf(in.Location)
+	return out
+}
+
 func IAMServiceAccountKeySpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmiamv1beta1.IAMServiceAccountKeySpec) *pb.ServiceAccountKey {
 	return IAMServiceAccountKeySpec_ToProto(mapCtx, in)
 }
 
 func IAMServiceAccountKeySpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.ServiceAccountKey) *krmiamv1beta1.IAMServiceAccountKeySpec {
 	return IAMServiceAccountKeySpec_FromProto(mapCtx, in)
-}
-
-func DenyRule_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmiamv1alpha1.DenyRule) *iampb.DenyRule {
-	return DenyRule_ToProto(mapCtx, in)
-}
-
-func DenyRule_v1alpha1_FromProto(mapCtx *direct.MapContext, in *iampb.DenyRule) *krmiamv1alpha1.DenyRule {
-	return DenyRule_FromProto(mapCtx, in)
 }
