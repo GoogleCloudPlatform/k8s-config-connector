@@ -112,31 +112,43 @@ entries:
     group: oracledatabase.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
-    status: open
+    status: resolved
+    resolution: edited
+    note: triaged all findings; modelled parent as spec.parentRef (*OracleDatabaseODBNetworkRef), removed ProjectRef and Location, preserved Labels, removed unverified resource-docs link, and verified identity
   - kind: OracleDatabaseODBDNSZone
     group: oracledatabase.cnrm.cloud.google.com
     reason: identity-not-in-cai
     detail: template "//oracledatabase.googleapis.com/projects/{project}/locations/{location}/odbNetworks/{odb_network}/odbDnsZones/{odb_dns_zone}" is not listed in docs/ai/metadata/cloudassetinventory_names.jsonl; verify the URL format or add an exception in pkg/gcpurls/registry_test.go
-    status: open
+    status: resolved
+    resolution: accepted
+    note: verified template against proto google.api.resource pattern
   - kind: OracleDatabaseODBDNSZone
     group: oracledatabase.cnrm.cloud.google.com
     reason: identity-root-unknown
     detail: pattern "projects/{project}/locations/{location}/odbNetworks/{odb_network}/odbDnsZones/{odb_dns_zone}" contains ancestor segment(s) odbNetworks/{odb_network} with no matching reference or field on OracleDatabaseODBDNSZoneSpec
-    status: open
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*OracleDatabaseODBNetworkRef); removed ProjectRef and Location
   - kind: OracleDatabaseODBDNSZone
     group: oracledatabase.cnrm.cloud.google.com
     reason: verify-resource-docs-link
     detail: 'none of these loaded as a page ending in /v1/projects.locations.odbNetworks.odbDnsZones: https://docs.cloud.google.com/oracle/database/docs/reference/rest/v1/projects.locations.odbNetworks.odbDnsZones, https://docs.cloud.google.com/oracle/docs/reference/rest/v1/projects.locations.odbNetworks.odbDnsZones'
-    status: open
+    status: resolved
+    resolution: edited
+    note: removed unverified resource-docs link and guess marker as no public REST reference page exists; service-docs points to valid documentation
   - kind: OracleDatabaseODBDNSZone
     group: oracledatabase.cnrm.cloud.google.com
     field: .spec.location
     reason: location-or-parent-ref
     detail: the parent is projects/{project}/locations/{location}/odbNetworks/{odb_network}, which already names the location; a reference to it could replace location and the root reference
-    status: open
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*OracleDatabaseODBNetworkRef); removed ProjectRef and Location
   - kind: OracleDatabaseODBDNSZone
     group: oracledatabase.cnrm.cloud.google.com
     field: .spec.odbNetworkRef
     reason: parent-ref-guessed
     detail: emitted as a reference to OracleDatabaseODBNetworkRef, read from the odbNetworks segment of projects/{project}/locations/{location}/odbNetworks/{odb_network}/odbDnsZones/{odb_dns_zone}; the field name comes from the pattern rather than the proto, so confirm both the name and the target
-    status: open
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*OracleDatabaseODBNetworkRef); removed ProjectRef and Location

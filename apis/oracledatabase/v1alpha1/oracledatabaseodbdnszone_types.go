@@ -15,13 +15,10 @@
 // API sources for OracleDatabaseODBDNSZone, recorded by generate-types:
 // +kcc:source:proto=https://github.com/googleapis/googleapis/blob/9c0bfc06db6841da058b88c7054153ac22fc2465/google/cloud/oracledatabase/v1/odb_dns_zone.proto
 // +kcc:source:service-docs=https://cloud.google.com/oracle/database/docs
-// +kcc:guess=source-link reason=verify-resource-docs-link
-// +kcc:source:resource-docs=https://docs.cloud.google.com/oracle/database/docs/reference/rest/v1/projects.locations.odbNetworks.odbDnsZones
 
 package v1alpha1
 
 import (
-	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -32,18 +29,14 @@ var OracleDatabaseODBDNSZoneGVK = GroupVersion.WithKind("OracleDatabaseODBDNSZon
 // +kcc:spec:proto=google.cloud.oracledatabase.v1.OdbDnsZone
 // +kcc:required-from-proto
 type OracleDatabaseODBDNSZoneSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
-
-	// The location of this resource.
-	Location *string `json:"location"`
-
-	// A reference to the projects/{project}/locations/{location}/odbNetworks/{odb_network} this resource belongs to.
-	// +kcc:guess
-	// OdbNetworkRef *OracleDatabaseODBNetworkRef `json:"odbNetworkRef,omitempty"`
+	// The OracleDatabaseODBNetwork this OracleDatabaseODBDNSZone is created under.
+	// +required
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="parentRef is immutable"
+	ParentRef *OracleDatabaseODBNetworkRef `json:"parentRef"`
 
 	// The OracleDatabaseODBDNSZone name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
+
 	// Required. Immutable. The DNS suffix for the zone.
 	//  Ex: abc.example.com.
 	// +kcc:proto:field=google.cloud.oracledatabase.v1.OdbDnsZone.domain
