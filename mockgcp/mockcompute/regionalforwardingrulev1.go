@@ -63,6 +63,9 @@ func (s *RegionalForwardingRulesV1) Insert(ctx context.Context, req *pb.InsertFo
 	id := s.generateID()
 
 	obj := proto.CloneOf(req.GetForwardingRuleResource())
+	if isPSCForwardingRule(obj) && len(obj.GetLabels()) > 0 {
+		return nil, status.Errorf(codes.InvalidArgument, "Invalid value for field 'resource.labels': ''. Invalid field set in Private Service Connect Forwarding Rule. This field should not be set., invalid")
+	}
 	obj.SelfLink = PtrTo(BuildComputeSelfLink(ctx, fqn))
 	obj.CreationTimestamp = PtrTo(s.nowString())
 	obj.Id = &id

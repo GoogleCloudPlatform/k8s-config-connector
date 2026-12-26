@@ -63,6 +63,9 @@ func (s *GlobalForwardingRulesV1) Insert(ctx context.Context, req *pb.InsertGlob
 	id := s.generateID()
 
 	obj := proto.CloneOf(req.GetForwardingRuleResource())
+	if isPSCForwardingRule(obj) && len(obj.GetLabels()) > 0 {
+		return nil, status.Errorf(codes.InvalidArgument, "Invalid value for field 'resource.labels': ''. Invalid field set in Private Service Connect Forwarding Rule. This field should not be set., invalid")
+	}
 	obj.SelfLink = PtrTo(BuildComputeSelfLink(ctx, fqn))
 	obj.CreationTimestamp = PtrTo(s.nowString())
 	obj.Id = &id
@@ -82,7 +85,7 @@ func (s *GlobalForwardingRulesV1) Insert(ctx context.Context, req *pb.InsertGlob
 	if obj.NetworkTier == nil {
 		obj.NetworkTier = PtrTo("PREMIUM")
 	}
-	if *obj.LoadBalancingScheme == "" {
+	if obj.LoadBalancingScheme != nil && *obj.LoadBalancingScheme == "" {
 		obj.LoadBalancingScheme = nil
 	}
 	if isPSCForwardingRule(obj) {
@@ -328,9 +331,9 @@ func (s *MockService) parseGlobalForwardingRuleName(name string) (*globalForward
 }
 
 func isPSCForwardingRule(obj *pb.ForwardingRule) bool {
-	target := *obj.Target
-	if target == "all-apis" || target == "vpc-sc" || strings.Contains(target, "/serviceAttachments/") {
-		return true
+	if obj == nil {
+		return false
 	}
-	return false
+	target := obj.GetTarget()
+	return target == "all-apis" || target == "vpc-sc" || strings.Contains(target, "/serviceAttachments/")
 }
