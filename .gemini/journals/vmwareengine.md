@@ -54,8 +54,6 @@
 - **Context**: Prepopulating direct KRM types, identity, reference, CRD, and `judgement_queue.yaml` for `VMwareEngineHCXActivationKey` (proto `google.cloud.vmwareengine.v1.HcxActivationKey`).
 - **Generation & Scripts**: Added `VMwareEngineHCXActivationKey:HcxActivationKey` to `generate-types` and `generate-identity` in `apis/vmwareengine/generate.sh`. Existing `generate.sh` already has `--allow-non-declarative` and `--multiversion` on `generate-mapper`.
 - **Release Bundle**: Added `VMwareEngineHCXActivationKey` in strict alphabetical order to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
-- **Judgement Queue**: Generated open entries in `apis/vmwareengine/judgement_queue.yaml` with `reason: untriaged-bulk-generation` and identity/parent reference notes for Step 1b triage.
-- **Tests & Exceptions**: Recorded missing field exceptions in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`. All unit tests and `apichecks` pass cleanly.
 
 ### [2026-12-25] VMwareEngineHCXActivationKey Greenfield Step 1b Types Judgement & Identity
 - **Context**: Triaged `judgement_queue.yaml` and finalized KRM types & identity for `VMwareEngineHCXActivationKey`.
@@ -63,6 +61,14 @@
 - **Identity & Creation**: Verified `CreateHcxActivationKeyRequest` specifies `hcx_activation_key_id`, confirming client-specified ID despite `.name` being marked `OUTPUT_ONLY` in proto. `VMwareEngineHCXActivationKeyIdentity` implements `identity.IdentityV2`.
 - **Documentation**: Updated resource docs URL in `vmwareenginehcxactivationkey_types.go` to `https://cloud.google.com/vmware-engine/docs/reference/rest/v1/projects.locations.privateClouds.hcxActivationKeys` and resolved `verify-resource-docs-link`.
 - **Judgement Queue**: Resolved all queue entries for `VMwareEngineHCXActivationKey` in `apis/vmwareengine/judgement_queue.yaml` and updated golden missing fields exceptions.
+
+### [2026-12-26] VMwareEngineHCXActivationKey Greenfield Mock-Only Direct Controller & Release
+- **Context**: Implementing direct controller, round-trip fuzzer, MockGCP service, and mock-only E2E fixtures for `VMwareEngineHCXActivationKey`, marking CRD experimental, and releasing from `BLOCKED_KINDS`.
+- **Preconditions**: Confirmed listed in `tests/apichecks/testdata/experimental_kinds.txt`, `v1alpha1`-only CRD, and zero open judgement queue items.
+- **Controller & Fuzzer**: Generated using one-shot `controllerbuilder generate-controller` and `generate-fuzzer --prepopulate-resource`. Registered in `pkg/controller/resourceconfig/static_config.go`. Passed 200-seed focused round-trip fuzzer.
+- **Immutable Lifecycle**: `HcxActivationKey` in GCP has Create, Get, and List RPCs, but no Update or Delete RPCs. Adapter Update is a no-op, and Delete logs and returns without error.
+- **MockGCP Implementation**: Added `CreateHcxActivationKey`, `GetHcxActivationKey`, and `ListHcxActivationKeys` in `mockgcp/mockvmwareengine/hcxactivationkey.go`. Added normalization for `activationKey` UUID in `mockgcp/mockvmwareengine/normalize.go`.
+- **Experimental & Release**: Marked CRD with `cnrm.cloud.google.com/experimental=true`, verified parent field rules (`spec.parentRef` only), removed from `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`, and removed from `alpha-missingfields.txt`. All E2E mock tests and presubmits passed.
 
 
 
