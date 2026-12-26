@@ -23,6 +23,8 @@ If you want authoritative control over bindings, use
 <a href="https://docs.cloud.google.com/config-connector/docs/reference/resource-docs/iam/iampolicy">IAMPolicy</a>.
 If you want to manage the binding for only a single IAM member, use
 <a href="https://docs.cloud.google.com/config-connector/docs/reference/resource-docs/iam/iampolicymember">IAMPolicyMember</a>.
+For guidance on choosing the right IAM resource, see the
+[IAM policy user guide](https://github.com/GoogleCloudPlatform/k8s-config-connector/blob/master/docs/guides/iam-policies.md).
 
 Warning: <code>IAMPartialPolicy</code> **should not** be used in conjunction with
 <code>IAMPolicy</code> for the same resource.
