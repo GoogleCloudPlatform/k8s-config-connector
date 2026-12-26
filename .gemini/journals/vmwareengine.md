@@ -70,6 +70,12 @@
 - **MockGCP Implementation**: Added `CreateHcxActivationKey`, `GetHcxActivationKey`, and `ListHcxActivationKeys` in `mockgcp/mockvmwareengine/hcxactivationkey.go`. Added normalization for `activationKey` UUID in `mockgcp/mockvmwareengine/normalize.go`.
 - **Experimental & Release**: Marked CRD with `cnrm.cloud.google.com/experimental=true`, verified parent field rules (`spec.parentRef` only), removed from `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`, and removed from `alpha-missingfields.txt`. All E2E mock tests and presubmits passed.
 
+### [2026-12-26] VMwareEngineDNSForwarding Greenfield Mock-Only Direct Controller, MockGCP & Release
+- **Context**: Implemented direct controller, round-trip fuzzer, MockGCP service, and mock-only E2E fixtures for `VMwareEngineDNSForwarding` under `vmwareengine.cnrm.cloud.google.com/v1alpha1` and released the kind from `BLOCKED_KINDS`.
+- **Controller & Fuzzer**: Generated with `controllerbuilder generate-controller` and `generate-fuzzer --prepopulate-resource`. Handled singleton `DnsForwarding` lifecycle where Create performs initial Update with LRO wait, Update compares spec and passes update mask, and Delete removes finalizer gracefully without GCP deletion.
+- **MockGCP Implementation**: Implemented `GetDnsForwarding` and `UpdateDnsForwarding` with LRO support in `mockgcp/mockvmwareengine/dnsforwarding.go`. Handled 404 on initial GET prior to configuration, and field mask updates for forwarding rules.
+- **Fixtures & Release**: Recorded minimal and maximal mock-only golden outputs (`_http_mock.log` and `_generated_object_*.golden.yaml`) with zero real-GCP logs or audit markers. Removed missing field exceptions from `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`. Stamped experimental label `cnrm.cloud.google.com/experimental=true` on CRD, registered in `static_config.go` and `harness.go`, verified single `spec.parentRef` hierarchy field, and removed `VMwareEngineDNSForwarding` from `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+
 
 
 

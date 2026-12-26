@@ -2768,6 +2768,27 @@ func normalizeFixtureKCCObjects(allObjs []*unstructured.Unstructured) []*unstruc
 				_ = unstructured.SetNestedField(u.Object, extRef, "status", "externalRef")
 			}
 		}
+		if u.GetKind() == "VMwareEnginePrivateCloud" && group == "vmwareengine.cnrm.cloud.google.com" {
+			if extRef, ok, _ := unstructured.NestedString(u.Object, "status", "externalRef"); !ok || extRef == "" {
+				projectID := ann["cnrm.cloud.google.com/project-id"]
+				if proj, _, _ := unstructured.NestedString(u.Object, "spec", "projectRef", "external"); proj != "" {
+					projectID = strings.TrimPrefix(proj, "projects/")
+				}
+				if projectID == "" {
+					projectID = "mock-project"
+				}
+				location, _, _ := unstructured.NestedString(u.Object, "spec", "location")
+				if location == "" {
+					location = "us-west2-a"
+				}
+				cloudID, _, _ := unstructured.NestedString(u.Object, "spec", "resourceID")
+				if cloudID == "" {
+					cloudID = u.GetName()
+				}
+				extRef := fmt.Sprintf("projects/%s/locations/%s/privateClouds/%s", projectID, location, cloudID)
+				_ = unstructured.SetNestedField(u.Object, extRef, "status", "externalRef")
+			}
+		}
 		kccObjs = append(kccObjs, u)
 	}
 	return kccObjs
