@@ -399,6 +399,334 @@ OK
 ---
 
 # Phase: UPDATE
+GRPC /google.cloud.domains.v1.Domains/ConfigureManagementSettings
+
+{
+  "managementSettings": {
+    "transferLockState": "LOCKED"
+  },
+  "registration": "projects/${projectId}/locations/global/registrations/domainsregistration-maximal-${uniqueId}.com",
+  "updateMask": "transferLockState"
+}
+
+OK
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.domains.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/global/registrations/domainsregistration-maximal-${uniqueId}.com",
+    "verb": "configureManagementSettings"
+  },
+  "name": "projects/${projectId}/locations/global/operations/${operationID}"
+}
+
+---
+
+GRPC /google.longrunning.Operations/GetOperation
+
+{
+  "name": "projects/${projectId}/locations/global/operations/${operationID}"
+}
+
+OK
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.domains.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/global/registrations/domainsregistration-maximal-${uniqueId}.com",
+    "verb": "configureManagementSettings"
+  },
+  "name": "projects/${projectId}/locations/global/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.cloud.domains.v1.Registration",
+    "contactSettings": {
+      "adminContact": {
+        "email": "admin@example.com",
+        "faxNumber": "+1.6505550201",
+        "phoneNumber": "+1.6505550200",
+        "postalAddress": {
+          "addressLines": [
+            "1600 Amphitheatre Pkwy"
+          ],
+          "administrativeArea": "CA",
+          "languageCode": "en",
+          "locality": "Mountain View",
+          "organization": "Google LLC",
+          "postalCode": "94043",
+          "recipients": [
+            "Admin User"
+          ],
+          "regionCode": "US",
+          "sortingCode": "12345",
+          "sublocality": "Old Mountain View"
+        }
+      },
+      "privacy": "PRIVATE_CONTACT_DATA",
+      "registrantContact": {
+        "email": "registrant@example.com",
+        "faxNumber": "+1.6505550101",
+        "phoneNumber": "+1.6505550100",
+        "postalAddress": {
+          "addressLines": [
+            "1600 Amphitheatre Pkwy"
+          ],
+          "administrativeArea": "CA",
+          "languageCode": "en",
+          "locality": "Mountain View",
+          "organization": "Google LLC",
+          "postalCode": "94043",
+          "recipients": [
+            "Registrant User"
+          ],
+          "regionCode": "US",
+          "sortingCode": "12345",
+          "sublocality": "Old Mountain View"
+        }
+      },
+      "technicalContact": {
+        "email": "tech@example.com",
+        "faxNumber": "+1.6505550301",
+        "phoneNumber": "+1.6505550300",
+        "postalAddress": {
+          "addressLines": [
+            "1600 Amphitheatre Pkwy"
+          ],
+          "administrativeArea": "CA",
+          "languageCode": "en",
+          "locality": "Mountain View",
+          "organization": "Google LLC",
+          "postalCode": "94043",
+          "recipients": [
+            "Tech User"
+          ],
+          "regionCode": "US",
+          "sortingCode": "12345",
+          "sublocality": "Old Mountain View"
+        }
+      }
+    },
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "dnsSettings": {
+      "customDns": {
+        "dsRecords": [
+          {
+            "algorithm": "RSASHA256",
+            "digest": "2BB183AF433586D9321E53A8FA855F60B8E17D77E9A9CF0A102CE2DB6BE9F735",
+            "digestType": "SHA256",
+            "keyTag": 12345
+          }
+        ],
+        "nameServers": [
+          "ns1.mycustomdns.com",
+          "ns2.mycustomdns.com"
+        ]
+      },
+      "glueRecords": [
+        {
+          "hostName": "ns1.domainsregistration-maximal-${uniqueId}.com",
+          "ipv4Addresses": [
+            "192.0.2.1"
+          ],
+          "ipv6Addresses": [
+            "2001:db8::1"
+          ]
+        }
+      ]
+    },
+    "domainName": "domainsregistration-maximal-${uniqueId}.com",
+    "expireTime": "2024-04-01T12:34:56.123456Z",
+    "labels": {
+      "key-one": "value-one"
+    },
+    "managementSettings": {
+      "renewalMethod": "AUTOMATIC_RENEWAL",
+      "transferLockState": "LOCKED"
+    },
+    "name": "projects/${projectId}/locations/global/registrations/domainsregistration-maximal-${uniqueId}.com",
+    "state": "ACTIVE",
+    "supportedPrivacy": [
+      "PRIVATE_CONTACT_DATA",
+      "REDACTED_CONTACT_DATA",
+      "PUBLIC_CONTACT_DATA"
+    ]
+  }
+}
+
+---
+
+GRPC /google.cloud.domains.v1.Domains/ConfigureDnsSettings
+
+{
+  "dnsSettings": {
+    "glueRecords": [
+      {
+        "hostName": "ns2.domainsregistration-maximal-${uniqueId}.com",
+        "ipv4Addresses": [
+          "192.0.2.2"
+        ],
+        "ipv6Addresses": [
+          "2001:db8::2"
+        ]
+      }
+    ],
+    "googleDomainsDns": {
+      "dsState": "DS_RECORDS_PUBLISHED"
+    }
+  },
+  "registration": "projects/${projectId}/locations/global/registrations/domainsregistration-maximal-${uniqueId}.com",
+  "updateMask": "googleDomainsDns,glueRecords"
+}
+
+OK
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.domains.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/global/registrations/domainsregistration-maximal-${uniqueId}.com",
+    "verb": "configureDnsSettings"
+  },
+  "name": "projects/${projectId}/locations/global/operations/${operationID}"
+}
+
+---
+
+GRPC /google.longrunning.Operations/GetOperation
+
+{
+  "name": "projects/${projectId}/locations/global/operations/${operationID}"
+}
+
+OK
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.domains.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/global/registrations/domainsregistration-maximal-${uniqueId}.com",
+    "verb": "configureDnsSettings"
+  },
+  "name": "projects/${projectId}/locations/global/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.cloud.domains.v1.Registration",
+    "contactSettings": {
+      "adminContact": {
+        "email": "admin@example.com",
+        "faxNumber": "+1.6505550201",
+        "phoneNumber": "+1.6505550200",
+        "postalAddress": {
+          "addressLines": [
+            "1600 Amphitheatre Pkwy"
+          ],
+          "administrativeArea": "CA",
+          "languageCode": "en",
+          "locality": "Mountain View",
+          "organization": "Google LLC",
+          "postalCode": "94043",
+          "recipients": [
+            "Admin User"
+          ],
+          "regionCode": "US",
+          "sortingCode": "12345",
+          "sublocality": "Old Mountain View"
+        }
+      },
+      "privacy": "PRIVATE_CONTACT_DATA",
+      "registrantContact": {
+        "email": "registrant@example.com",
+        "faxNumber": "+1.6505550101",
+        "phoneNumber": "+1.6505550100",
+        "postalAddress": {
+          "addressLines": [
+            "1600 Amphitheatre Pkwy"
+          ],
+          "administrativeArea": "CA",
+          "languageCode": "en",
+          "locality": "Mountain View",
+          "organization": "Google LLC",
+          "postalCode": "94043",
+          "recipients": [
+            "Registrant User"
+          ],
+          "regionCode": "US",
+          "sortingCode": "12345",
+          "sublocality": "Old Mountain View"
+        }
+      },
+      "technicalContact": {
+        "email": "tech@example.com",
+        "faxNumber": "+1.6505550301",
+        "phoneNumber": "+1.6505550300",
+        "postalAddress": {
+          "addressLines": [
+            "1600 Amphitheatre Pkwy"
+          ],
+          "administrativeArea": "CA",
+          "languageCode": "en",
+          "locality": "Mountain View",
+          "organization": "Google LLC",
+          "postalCode": "94043",
+          "recipients": [
+            "Tech User"
+          ],
+          "regionCode": "US",
+          "sortingCode": "12345",
+          "sublocality": "Old Mountain View"
+        }
+      }
+    },
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "dnsSettings": {
+      "glueRecords": [
+        {
+          "hostName": "ns2.domainsregistration-maximal-${uniqueId}.com",
+          "ipv4Addresses": [
+            "192.0.2.2"
+          ],
+          "ipv6Addresses": [
+            "2001:db8::2"
+          ]
+        }
+      ],
+      "googleDomainsDns": {
+        "dsState": "DS_RECORDS_PUBLISHED",
+        "nameServers": [
+          "ns-cloud-a1.googledomains.com",
+          "ns-cloud-a2.googledomains.com"
+        ]
+      }
+    },
+    "domainName": "domainsregistration-maximal-${uniqueId}.com",
+    "expireTime": "2024-04-01T12:34:56.123456Z",
+    "labels": {
+      "key-one": "value-one"
+    },
+    "managementSettings": {
+      "renewalMethod": "AUTOMATIC_RENEWAL",
+      "transferLockState": "LOCKED"
+    },
+    "name": "projects/${projectId}/locations/global/registrations/domainsregistration-maximal-${uniqueId}.com",
+    "state": "ACTIVE",
+    "supportedPrivacy": [
+      "PRIVATE_CONTACT_DATA",
+      "REDACTED_CONTACT_DATA",
+      "PUBLIC_CONTACT_DATA"
+    ]
+  }
+}
+
+---
+
 GRPC /google.cloud.domains.v1.Domains/UpdateRegistration
 
 {
@@ -495,7 +823,7 @@ GRPC /google.cloud.domains.v1.Domains/UpdateRegistration
     },
     "name": "projects/${projectId}/locations/global/registrations/domainsregistration-maximal-${uniqueId}.com"
   },
-  "updateMask": "dnsSettings,labels,managementSettings"
+  "updateMask": "labels"
 }
 
 OK
@@ -614,7 +942,11 @@ OK
         }
       ],
       "googleDomainsDns": {
-        "dsState": "DS_RECORDS_PUBLISHED"
+        "dsState": "DS_RECORDS_PUBLISHED",
+        "nameServers": [
+          "ns-cloud-a1.googledomains.com",
+          "ns-cloud-a2.googledomains.com"
+        ]
       }
     },
     "domainName": "domainsregistration-maximal-${uniqueId}.com",
@@ -624,6 +956,7 @@ OK
       "key-two": "value-two"
     },
     "managementSettings": {
+      "renewalMethod": "AUTOMATIC_RENEWAL",
       "transferLockState": "LOCKED"
     },
     "name": "projects/${projectId}/locations/global/registrations/domainsregistration-maximal-${uniqueId}.com",
@@ -727,7 +1060,11 @@ OK
       }
     ],
     "googleDomainsDns": {
-      "dsState": "DS_RECORDS_PUBLISHED"
+      "dsState": "DS_RECORDS_PUBLISHED",
+      "nameServers": [
+        "ns-cloud-a1.googledomains.com",
+        "ns-cloud-a2.googledomains.com"
+      ]
     }
   },
   "domainName": "domainsregistration-maximal-${uniqueId}.com",
@@ -737,6 +1074,7 @@ OK
     "key-two": "value-two"
   },
   "managementSettings": {
+    "renewalMethod": "AUTOMATIC_RENEWAL",
     "transferLockState": "LOCKED"
   },
   "name": "projects/${projectId}/locations/global/registrations/domainsregistration-maximal-${uniqueId}.com",

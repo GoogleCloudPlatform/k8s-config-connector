@@ -146,29 +146,16 @@ func (s *domainsServer) UpdateRegistration(ctx context.Context, req *v1pb.Update
 	updated := proto.Clone(obj).(*v1pb.Registration)
 	paths := req.GetUpdateMask().GetPaths()
 	if len(paths) == 0 {
-		updated = proto.Clone(req.GetRegistration()).(*v1pb.Registration)
-		updated.Name = obj.Name
-		updated.CreateTime = obj.CreateTime
-		updated.ExpireTime = obj.ExpireTime
-		updated.State = obj.State
-		updated.SupportedPrivacy = obj.SupportedPrivacy
-	} else {
-		for _, path := range paths {
-			switch path {
-			case "labels":
+		return nil, status.Errorf(codes.InvalidArgument, "update_mask is required")
+	}
+	for _, path := range paths {
+		switch path {
+		case "labels":
+			updated.Labels = req.GetRegistration().GetLabels()
+		default:
+			if strings.HasPrefix(path, "labels.") {
 				updated.Labels = req.GetRegistration().GetLabels()
-			case "management_settings", "managementSettings":
-				updated.ManagementSettings = req.GetRegistration().GetManagementSettings()
-			case "management_settings.transfer_lock_state", "managementSettings.transferLockState":
-				if updated.ManagementSettings == nil {
-					updated.ManagementSettings = &v1pb.ManagementSettings{}
-				}
-				updated.ManagementSettings.TransferLockState = req.GetRegistration().GetManagementSettings().GetTransferLockState()
-			case "dns_settings", "dnsSettings":
-				updated.DnsSettings = req.GetRegistration().GetDnsSettings()
-			case "contact_settings", "contactSettings":
-				updated.ContactSettings = req.GetRegistration().GetContactSettings()
-			default:
+			} else {
 				return nil, status.Errorf(codes.InvalidArgument, "field %q is not supported in update_mask", path)
 			}
 		}
@@ -238,6 +225,15 @@ func (s *domainsServer) ConfigureDnsSettings(ctx context.Context, req *v1pb.Conf
 
 	updated := proto.Clone(obj).(*v1pb.Registration)
 	updated.DnsSettings = req.GetDnsSettings()
+	if dns := updated.GetDnsSettings().GetGoogleDomainsDns(); dns != nil {
+		if len(dns.GetNameServers()) == 0 {
+			if existingDNS := obj.GetDnsSettings().GetGoogleDomainsDns(); existingDNS != nil && len(existingDNS.GetNameServers()) > 0 {
+				dns.NameServers = existingDNS.GetNameServers()
+			} else {
+				dns.NameServers = []string{"ns-cloud-a1.googledomains.com", "ns-cloud-a2.googledomains.com"}
+			}
+		}
+	}
 
 	if err := s.storage.Update(ctx, fqn, updated); err != nil {
 		return nil, err

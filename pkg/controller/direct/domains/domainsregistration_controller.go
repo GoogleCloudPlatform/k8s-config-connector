@@ -30,11 +30,14 @@ import (
 	"google.golang.org/api/transport/grpc"
 	v1pb "google.golang.org/genproto/googleapis/cloud/domains/v1"
 	"google.golang.org/genproto/googleapis/type/money"
+	"google.golang.org/protobuf/types/known/fieldmaskpb"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/klog/v2"
 
+	parent "github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/parent"
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/domains/v1alpha1"
+	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/config"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/common"
@@ -167,6 +170,11 @@ func (a *RegistrationAdapter) Create(ctx context.Context, createOp *directbase.C
 		desired.DomainName = a.id.Registration
 	}
 
+	// Note: RegisterDomainRequest requires a YearlyPrice matching the registry's price
+	// for the domain. The Registration proto does not contain a price field in its spec.
+	// In real GCP, registering domains incurs financial charges and requires retrieving
+	// registration parameters (or domain pricing) beforehand. In this mock-only controller,
+	// YearlyPrice is defaulted to 12 USD for simulated domain registrations.
 	req := &v1pb.RegisterDomainRequest{
 		Parent:       a.id.ParentString(),
 		Registration: desired,
@@ -218,21 +226,149 @@ func (a *RegistrationAdapter) Update(ctx context.Context, updateOp *directbase.U
 		diffRes.Diff.Object = updateOp.GetUnstructured()
 		structuredreporting.ReportDiff(ctx, diffRes.Diff)
 		diffRes.MergedDesired.Name = a.id.String()
-		req := &v1pb.UpdateRegistrationRequest{
-			UpdateMask:   diffRes.FieldMask,
-			Registration: diffRes.MergedDesired,
+
+		var (
+			hasManagementChange bool
+			hasDNSChange        bool
+			hasContactChange    bool
+			labelPaths          []string
+			managementPaths     []string
+			dnsPaths            []string
+			contactPaths        []string
+		)
+
+		for _, p := range diffRes.FieldMask.GetPaths() {
+			switch {
+			case p == "labels" || strings.HasPrefix(p, "labels."):
+				labelPaths = append(labelPaths, p)
+			case p == "management_settings" || strings.HasPrefix(p, "management_settings."):
+				hasManagementChange = true
+				subPath := strings.TrimPrefix(p, "management_settings.")
+				if subPath == "management_settings" {
+					managementPaths = append(managementPaths, "transfer_lock_state")
+				} else {
+					managementPaths = append(managementPaths, subPath)
+				}
+			case p == "dns_settings" || strings.HasPrefix(p, "dns_settings."):
+				hasDNSChange = true
+				subPath := strings.TrimPrefix(p, "dns_settings.")
+				if subPath == "dns_settings" {
+					if a.desired.Spec.DNSSettings != nil {
+						if a.desired.Spec.DNSSettings.GoogleDomainsDNS != nil {
+							dnsPaths = append(dnsPaths, "google_domains_dns")
+						}
+						if a.desired.Spec.DNSSettings.CustomDNS != nil {
+							dnsPaths = append(dnsPaths, "custom_dns")
+						}
+						if a.desired.Spec.DNSSettings.GlueRecords != nil {
+							dnsPaths = append(dnsPaths, "glue_records")
+						}
+					}
+				} else {
+					dnsPaths = append(dnsPaths, subPath)
+				}
+			case p == "contact_settings" || strings.HasPrefix(p, "contact_settings."):
+				hasContactChange = true
+				subPath := strings.TrimPrefix(p, "contact_settings.")
+				if subPath == "contact_settings" {
+					if a.desired.Spec.ContactSettings != nil {
+						if a.desired.Spec.ContactSettings.RegistrantContact != nil {
+							contactPaths = append(contactPaths, "registrant_contact")
+						}
+						if a.desired.Spec.ContactSettings.AdminContact != nil {
+							contactPaths = append(contactPaths, "admin_contact")
+						}
+						if a.desired.Spec.ContactSettings.TechnicalContact != nil {
+							contactPaths = append(contactPaths, "technical_contact")
+						}
+						if a.desired.Spec.ContactSettings.Privacy != nil {
+							contactPaths = append(contactPaths, "privacy")
+						}
+					}
+				} else {
+					contactPaths = append(contactPaths, subPath)
+				}
+			}
 		}
-		op, err := a.gcpClient.UpdateRegistration(ctx, req)
-		if err != nil {
-			return fmt.Errorf("updating Registration %s: %w", a.id, err)
+
+		if hasManagementChange {
+			req := &v1pb.ConfigureManagementSettingsRequest{
+				Registration:       a.id.String(),
+				ManagementSettings: diffRes.MergedDesired.GetManagementSettings(),
+				UpdateMask:         &fieldmaskpb.FieldMask{Paths: managementPaths},
+			}
+			op, err := a.gcpClient.ConfigureManagementSettings(ctx, req)
+			if err != nil {
+				return fmt.Errorf("configuring management settings for Registration %s: %w", a.id, err)
+			}
+			completedOp, err := a.waitForLRO(ctx, op.GetName())
+			if err != nil {
+				return fmt.Errorf("Registration %s waiting configureManagementSettings: %w", a.id, err)
+			}
+			if completedOp.GetError() != nil {
+				return fmt.Errorf("configureManagementSettings Registration %s failed: %s", a.id, completedOp.GetError().GetMessage())
+			}
 		}
-		completedOp, err := a.waitForLRO(ctx, op.GetName())
-		if err != nil {
-			return fmt.Errorf("Registration %s waiting update: %w", a.id, err)
+
+		if hasDNSChange {
+			req := &v1pb.ConfigureDnsSettingsRequest{
+				Registration: a.id.String(),
+				DnsSettings:  diffRes.MergedDesired.GetDnsSettings(),
+				UpdateMask:   &fieldmaskpb.FieldMask{Paths: dnsPaths},
+			}
+			op, err := a.gcpClient.ConfigureDnsSettings(ctx, req)
+			if err != nil {
+				return fmt.Errorf("configuring DNS settings for Registration %s: %w", a.id, err)
+			}
+			completedOp, err := a.waitForLRO(ctx, op.GetName())
+			if err != nil {
+				return fmt.Errorf("Registration %s waiting configureDnsSettings: %w", a.id, err)
+			}
+			if completedOp.GetError() != nil {
+				return fmt.Errorf("configureDnsSettings Registration %s failed: %s", a.id, completedOp.GetError().GetMessage())
+			}
 		}
-		if completedOp.GetError() != nil {
-			return fmt.Errorf("update Registration %s failed: %s", a.id, completedOp.GetError().GetMessage())
+
+		if hasContactChange {
+			req := &v1pb.ConfigureContactSettingsRequest{
+				Registration:    a.id.String(),
+				ContactSettings: diffRes.MergedDesired.GetContactSettings(),
+				UpdateMask:      &fieldmaskpb.FieldMask{Paths: contactPaths},
+			}
+			if diffRes.MergedDesired.GetContactSettings().GetPrivacy() == v1pb.ContactPrivacy_PUBLIC_CONTACT_DATA {
+				req.ContactNotices = []v1pb.ContactNotice{v1pb.ContactNotice_PUBLIC_CONTACT_DATA_ACKNOWLEDGEMENT}
+			}
+			op, err := a.gcpClient.ConfigureContactSettings(ctx, req)
+			if err != nil {
+				return fmt.Errorf("configuring contact settings for Registration %s: %w", a.id, err)
+			}
+			completedOp, err := a.waitForLRO(ctx, op.GetName())
+			if err != nil {
+				return fmt.Errorf("Registration %s waiting configureContactSettings: %w", a.id, err)
+			}
+			if completedOp.GetError() != nil {
+				return fmt.Errorf("configureContactSettings Registration %s failed: %s", a.id, completedOp.GetError().GetMessage())
+			}
 		}
+
+		if len(labelPaths) > 0 {
+			req := &v1pb.UpdateRegistrationRequest{
+				UpdateMask:   &fieldmaskpb.FieldMask{Paths: labelPaths},
+				Registration: diffRes.MergedDesired,
+			}
+			op, err := a.gcpClient.UpdateRegistration(ctx, req)
+			if err != nil {
+				return fmt.Errorf("updating Registration %s: %w", a.id, err)
+			}
+			completedOp, err := a.waitForLRO(ctx, op.GetName())
+			if err != nil {
+				return fmt.Errorf("Registration %s waiting update: %w", a.id, err)
+			}
+			if completedOp.GetError() != nil {
+				return fmt.Errorf("update Registration %s failed: %s", a.id, completedOp.GetError().GetMessage())
+			}
+		}
+
 		latest, err = a.gcpClient.GetRegistration(ctx, &v1pb.GetRegistrationRequest{Name: a.id.String()})
 		if err != nil {
 			return fmt.Errorf("getting updated Registration %s: %w", a.id, err)
@@ -254,6 +390,10 @@ func (a *RegistrationAdapter) Export(ctx context.Context) (*unstructured.Unstruc
 	obj.Spec = direct.ValueOf(DomainsRegistrationSpec_FromProto(mapCtx, a.actual))
 	if mapCtx.Err() != nil {
 		return nil, mapCtx.Err()
+	}
+	obj.Spec.ProjectAndLocationRef = &parent.ProjectAndLocationRef{
+		ProjectRef: &refsv1beta1.ProjectRef{External: a.id.Project},
+		Location:   a.id.Location,
 	}
 	uObj, err := runtime.DefaultUnstructuredConverter.ToUnstructured(obj)
 	if err != nil {
