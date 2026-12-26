@@ -97,6 +97,8 @@ func BillingProjectBillingInfoObservedState_ToProto(mapCtx *direct.MapContext, i
 	out.BillingEnabled = direct.ValueOf(in.BillingEnabled)
 	return out
 }
+
+/* found existing non-generated mapping function "BillingProjectBillingInfoSpec_FromProto", skipping
 func BillingProjectBillingInfoSpec_FromProto(mapCtx *direct.MapContext, in *pb.ProjectBillingInfo) *krm.BillingProjectBillingInfoSpec {
 	if in == nil {
 		return nil
@@ -106,6 +108,9 @@ func BillingProjectBillingInfoSpec_FromProto(mapCtx *direct.MapContext, in *pb.P
 	// MISSING: BillingAccountName
 	return out
 }
+*/
+
+/* found existing non-generated mapping function "BillingProjectBillingInfoSpec_ToProto", skipping
 func BillingProjectBillingInfoSpec_ToProto(mapCtx *direct.MapContext, in *krm.BillingProjectBillingInfoSpec) *pb.ProjectBillingInfo {
 	if in == nil {
 		return nil
@@ -115,3 +120,4 @@ func BillingProjectBillingInfoSpec_ToProto(mapCtx *direct.MapContext, in *krm.Bi
 	// MISSING: BillingAccountName
 	return out
 }
+*/

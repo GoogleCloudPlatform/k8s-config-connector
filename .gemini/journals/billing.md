@@ -35,4 +35,10 @@
   - Stamped `cnrm.cloud.google.com/experimental=true` label on `type BillingProjectBillingInfo` and regenerated CRDs.
   - Verified parent fields (top-level resource with `projectRef`).
   - Removed `BillingProjectBillingInfo` from `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+  - Addressed review feedback:
+    - Added handwritten mapper `pkg/controller/direct/billing/billingprojectbillinginfo_mapper.go` mapping `spec.billingAccountRef` to/from proto `billing_account_name`.
+    - Removed untriaged annotation in fuzzer and added `f.SpecField(".billing_account_name")`.
+    - Registered `BillingProjectBillingInfo` in `acquireSingletonKinds` in `tests/e2e/acquire.go`.
+    - Re-recorded E2E mock golden files (`_http_mock.log` and `_generated_object_*.golden.yaml`) which now show `PUT` requests and `billingEnabled: true` in `observedState`.
+
 

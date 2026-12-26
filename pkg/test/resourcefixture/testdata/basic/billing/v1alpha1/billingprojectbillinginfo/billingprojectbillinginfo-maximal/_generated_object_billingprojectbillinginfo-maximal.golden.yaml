@@ -24,4 +24,5 @@ status:
   externalRef: projects/${projectId}/billingInfo
   observedGeneration: 2
   observedState:
+    billingEnabled: true
     projectID: ${projectId}

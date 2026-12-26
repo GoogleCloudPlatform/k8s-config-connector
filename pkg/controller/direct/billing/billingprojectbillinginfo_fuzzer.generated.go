@@ -39,15 +39,15 @@ func billingProjectBillingInfoFuzzer() fuzztesting.KRMFuzzer {
 		BillingProjectBillingInfoObservedState_FromProto, BillingProjectBillingInfoObservedState_ToProto,
 	)
 
+	// Spec fields
+	f.SpecField(".billing_account_name")
+
 	// Status fields
 	f.StatusField(".billing_enabled")
 	f.StatusField(".project_id")
 
 	// Identity / Special fields
 	f.Unimplemented_Identity(".name")
-
-	// Unimplemented / Not Yet Triaged fields
-	f.Unimplemented_NotYetTriaged(".billing_account_name")
 
 	return f
 }
