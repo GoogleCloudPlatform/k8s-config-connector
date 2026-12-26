@@ -675,6 +675,7 @@ func cleanURL(u string) string {
 	u = regexp.MustCompile(`/backupRuns/[0-9]+`).ReplaceAllLiteralString(u, "/backupRuns/${backupID}")
 	u = regexp.MustCompile(`/evaluations/[0-9a-zA-Z=_-]+`).ReplaceAllString(u, "/evaluations/${evaluationID}")
 	u = regexp.MustCompile(`/entityTypes/[0-9a-fA-F-]+`).ReplaceAllString(u, "/entityTypes/${entityTypeID}")
+	u = regexp.MustCompile(`/intents/[0-9a-fA-F-]+`).ReplaceAllString(u, "/intents/${intentID}")
 	u = regexp.MustCompile(`/transitionRouteGroups/[0-9a-fA-F-]+`).ReplaceAllString(u, "/transitionRouteGroups/${transitionRouteGroupID}")
 	u = regexp.MustCompile(`/connections/csql-[0-9a-fA-F]+`).ReplaceAllLiteralString(u, "/connections/${connectionID}")
 	u = regexp.MustCompile(`/inspectTemplates/[0-9]+`).ReplaceAllLiteralString(u, "/inspectTemplates/${templateID}")
@@ -1947,6 +1948,8 @@ func getPlaceholdersForKind(kind string) []string {
 		return []string{"${agentID}", "${toolID}"}
 	case "DialogflowCXEntityType":
 		return []string{"${agentID}", "${entityTypeID}"}
+	case "DialogflowCXIntent":
+		return []string{"${agentID}", "${intentID}"}
 	case "DialogflowCXTransitionRouteGroup":
 		return []string{"${agentID}", "${transitionRouteGroupID}"}
 	}

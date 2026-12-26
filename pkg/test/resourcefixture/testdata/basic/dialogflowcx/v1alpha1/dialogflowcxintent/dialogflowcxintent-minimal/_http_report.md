@@ -4,7 +4,7 @@
 - **Resource Name:** `dialogflowcxintent-minimal-${uniqueId}`
 - **Source Log:** `_http.log` (5 total HTTP entries, 0 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:809511621aaa83d7`
+- **Integrity Hash:** `sha256:e8d61378a3dc4334`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
@@ -17,10 +17,10 @@
 | # | Phase | Method / Status | Endpoint | Details / LRO / Mask |
 | :--- | :--- | :--- | :--- | :--- |
 | 1 | `CREATE` | `POST` `200` | `.../locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/`<br>`intents` | Created resource |
-| 2 | `CREATE` | `GET` `200` | `.../locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/intents/`<br>`82d1e613-cbb0-469e-9e10-275f79bdbce8` | Post-create read (matches `create.yaml`) |
-| 3 | `UPDATE` | `PATCH` `200` | `.../locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/intents/`<br>`82d1e613-cbb0-469e-9e10-275f79bdbce8` | updateMask: description |
-| 4 | `UPDATE` | `GET` `200` | `.../locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/intents/`<br>`82d1e613-cbb0-469e-9e10-275f79bdbce8` | Post-update read (matches `update.yaml`) |
-| 5 | `DELETE` | `DELETE` `200` | `.../locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/intents/`<br>`82d1e613-cbb0-469e-9e10-275f79bdbce8` | Deleted resource |
+| 2 | `UPDATE` | `GET` `200` | `.../locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/intents/`<br>`3ec3011f-3ed0-44f0-b19a-84566da4ef05` | Pre-update read |
+| 3 | `UPDATE` | `PATCH` `200` | `.../locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/intents/`<br>`3ec3011f-3ed0-44f0-b19a-84566da4ef05` | updateMask: description |
+| 4 | `DELETE` | `GET` `200` | `.../locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/intents/`<br>`3ec3011f-3ed0-44f0-b19a-84566da4ef05` | Pre-delete read |
+| 5 | `DELETE` | `DELETE` `200` | `.../locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf/intents/`<br>`3ec3011f-3ed0-44f0-b19a-84566da4ef05` | Deleted resource |
 
 ## 3. Automated Validation Checks
 

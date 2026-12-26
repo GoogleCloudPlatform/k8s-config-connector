@@ -1,0 +1,44 @@
+[
+  {
+    "controller": "tf",
+    "isNewObject": true,
+    "resource": "DialogflowCXIntent/dialogflowcxintent-minimal-${uniqueId}",
+    "fields": [
+      {
+        "id": "description",
+        "old": "",
+        "new": "Minimal intent test"
+      },
+      {
+        "id": "display_name",
+        "old": "",
+        "new": "intent-min-${uniqueId}"
+      },
+      {
+        "id": "labels.%",
+        "old": "",
+        "new": "2"
+      },
+      {
+        "id": "labels.cnrm-test",
+        "old": "",
+        "new": "true"
+      },
+      {
+        "id": "labels.managed-by-cnrm",
+        "old": "",
+        "new": "true"
+      },
+      {
+        "id": "name",
+        "old": "",
+        "new": ""
+      },
+      {
+        "id": "parent",
+        "old": "",
+        "new": "projects/${projectId}/locations/global/agents/4888fac5-5f1c-401e-a5e2-fe19d1f0bebf"
+      }
+    ]
+  }
+]
