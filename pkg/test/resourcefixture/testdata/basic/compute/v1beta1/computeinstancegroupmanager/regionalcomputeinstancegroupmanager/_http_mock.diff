@@ -1,78 +1,100 @@
-615c615
+589c589
 < GET https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/instanceGroupManagers/${instanceGroupManagerID}?alt=json
 ---
 > GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/instanceGroupManagers/${instanceGroupManagerID}
-644c644
+590a591
+> X-Goog-Api-Version: 2026-11-01
+618c619
 < POST https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/instanceGroupManagers?alt=json
 ---
 > POST https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/instanceGroupManagers
-650c650
+619a621
+> X-Goog-Api-Version: 2026-11-01
+624c626
 <       "healthCheck": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/healthChecks/${healthCheckID}",
 ---
 >       "healthCheck": "projects/${projectId}/global/healthChecks/${healthCheckID}",
-655c655
+629c631
 <   "instanceTemplate": "https://compute.googleapis.com/compute/v1/projects/${projectId}/global/instanceTemplates/${instanceTemplateID}",
 ---
 >   "instanceTemplate": "projects/${projectId}/global/instanceTemplates/${instanceTemplateID}",
-698c698
+672c674
 < GET https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/operations/${operationID}?alt=json
 ---
 > GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/operations/${operationID}
-730c730
+673a676
+> X-Goog-Api-Version: 2026-11-01
+704c707
 < GET https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/instanceGroupManagers/${instanceGroupManagerID}?alt=json
 ---
 > GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/instanceGroupManagers/${instanceGroupManagerID}
-746c746
+705a709
+> X-Goog-Api-Version: 2026-11-01
+720c724
 <       "healthCheck": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/healthChecks/${healthCheckID}",
 ---
 >       "healthCheck": "projects/${projectId}/global/healthChecks/${healthCheckID}",
-754,755c754,755
+728c732
 <   "instanceGroup": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceGroups/${instanceGroupManagerID}",
-<   "instanceTemplate": "https://compute.googleapis.com/compute/v1/projects/${projectId}/global/instanceTemplates/${instanceTemplateID}",
 ---
 >   "instanceGroup": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/instanceGroups/${instanceGroupManagerID}",
+733c737
+<   "instanceTemplate": "https://compute.googleapis.com/compute/v1/projects/${projectId}/global/instanceTemplates/${instanceTemplateID}",
+---
 >   "instanceTemplate": "projects/${projectId}/global/instanceTemplates/${instanceTemplateID}",
-781c781
+760c764
 < PATCH https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/instanceGroupManagers/${instanceGroupManagerID}?alt=json
 ---
 > PATCH https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/instanceGroupManagers/${instanceGroupManagerID}
-787c787
+761a766
+> X-Goog-Api-Version: 2026-11-01
+766c771
 <       "healthCheck": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/healthChecks/${healthCheckID}",
 ---
 >       "healthCheck": "projects/${projectId}/global/healthChecks/${healthCheckID}",
-792,793c792,793
+771,772c776,777
 <   "fingerprint": "abcdef0123A=",
 <   "instanceTemplate": "https://compute.googleapis.com/compute/v1/projects/${projectId}/global/instanceTemplates/${instanceTemplateID}",
 ---
 >   "instanceTemplate": "projects/${projectId}/global/instanceTemplates/${instanceTemplateID}",
 >   "name": "${instanceGroupManagerID}",
-835c835
+814c819
 < GET https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/operations/${operationID}?alt=json
 ---
 > GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/operations/${operationID}
-867c867
+815a821
+> X-Goog-Api-Version: 2026-11-01
+846c852
 < GET https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/instanceGroupManagers/${instanceGroupManagerID}?alt=json
 ---
 > GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/instanceGroupManagers/${instanceGroupManagerID}
-883c883
+847a854
+> X-Goog-Api-Version: 2026-11-01
+862c869
 <       "healthCheck": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/healthChecks/${healthCheckID}",
 ---
 >       "healthCheck": "projects/${projectId}/global/healthChecks/${healthCheckID}",
-891,892c891,892
+870c877
 <   "instanceGroup": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceGroups/${instanceGroupManagerID}",
-<   "instanceTemplate": "https://compute.googleapis.com/compute/v1/projects/${projectId}/global/instanceTemplates/${instanceTemplateID}",
 ---
 >   "instanceGroup": "https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/instanceGroups/${instanceGroupManagerID}",
+875c882
+<   "instanceTemplate": "https://compute.googleapis.com/compute/v1/projects/${projectId}/global/instanceTemplates/${instanceTemplateID}",
+---
 >   "instanceTemplate": "projects/${projectId}/global/instanceTemplates/${instanceTemplateID}",
-918c918
+902c909
 < DELETE https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/instanceGroupManagers/${instanceGroupManagerID}?alt=json
 ---
 > DELETE https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/instanceGroupManagers/${instanceGroupManagerID}
-949c949
+903a911
+> X-Goog-Api-Version: 2026-11-01
+933c941
 < GET https://www.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/operations/${operationID}?alt=json
 ---
 > GET https://compute.googleapis.com/compute/v1/projects/${projectId}/regions/us-central1/operations/${operationID}
-977,1005d976
+934a943
+> X-Goog-Api-Version: 2026-11-01
+961,989d969
 < }
 < 
 < ---

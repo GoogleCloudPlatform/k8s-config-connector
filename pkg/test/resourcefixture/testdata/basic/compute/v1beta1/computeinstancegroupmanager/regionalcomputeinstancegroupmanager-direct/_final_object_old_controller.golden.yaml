@@ -18,6 +18,9 @@ spec:
       name: ${healthCheckID}
     initialDelaySec: 300
   baseInstanceName: app
+  instanceLifecyclePolicy:
+    defaultActionOnFailure: REPAIR
+    forceUpdateOnRepair: "NO"
   instanceTemplateRef:
     name: ${instanceTemplateID}
   location: us-central1

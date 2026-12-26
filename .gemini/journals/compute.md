@@ -89,6 +89,21 @@
 - **Unset Behavior**:
   - `stack_type` is marked `Computed: true, Optional: true` in the Terraform provider schema, and in GCP Compute API, subnetworks cannot transition from `IPV6_ONLY` to other stack types once created. Removing `spec.stackType` from KRM configuration is a no-op preserving live state.
 
+### [2026-12-15] TF Field: Add instanceLifecyclePolicy to ComputeInstanceGroupManager
+- **Context**: Added support for `spec.instanceLifecyclePolicy` (`defaultActionOnFailure`, `forceUpdateOnRepair`) on `ComputeInstanceGroupManager` (issue #18509, parent #18093) under `compute.cnrm.cloud.google.com/v1beta1`.
+- **Controller Details**:
+  - `ComputeInstanceGroupManager` is a dual-controller resource (`DefaultController: k8s.ReconcilerTypeDCL`, `SupportedControllers: [DCL, Direct]`).
+  - Per review feedback and project policy for dual-controller resources supporting both DCL and Direct, new fields are implemented exclusively in the Direct controller. No changes were made to vendored DCL.
+  - Added Go types in `apis/compute/v1beta1/computeinstancegroupmanager_types.go`, direct mappers in `pkg/controller/direct/compute/computeinstancegroupmanager_mapper.go`, and updated `computeinstancegroupmanager_fuzzer.go` and `computeinstancegroupmanager_controller.go`.
+  - In `computeinstancegroupmanager_controller.go`, masked omitted `InstanceLifecyclePolicy` fields during diff comparison to align with GCP PATCH semantics and prevent infinite update loops when unset or partially specified, and ignored unconfigured server defaults for `DistributionPolicy` and `Versions` when not specified in desired state.
+- **Ratcheting & Re-reconciliation**:
+  - Removed `ComputeInstanceGroupManager` from `ShouldTestRereconiliation` exclusions in `tests/e2e/ratcheting.go`.
+- **E2E Golden Testing**:
+  - Tested `instanceLifecyclePolicy` in the Direct fixture `regionalcomputeinstancegroupmanager-direct` with non-default values on create (`defaultActionOnFailure: DO_NOTHING`, `forceUpdateOnRepair: "YES"`) and modified on update (`defaultActionOnFailure: REPAIR`, `forceUpdateOnRepair: "NO"`).
+  - Updated `dependencies.yaml` from obsolete `debian-cloud/debian-11` to `debian-cloud/debian-12`.
+  - Recorded authentic real GCP traffic and audit probes against project `cnrm-barni-4` with `RECORD_AUDIT_PROBE=1 hack/record-gcp`.
+  - Verified MockGCP comparison and full presubmit tests suite (`dev/ci/presubmits/tests-e2e-fixtures-suite compute`).
+
 ### [2026-12-14] TF Field: Add serviceLbPolicyRef to ComputeBackendService
 - **Context**: Added `serviceLbPolicyRef` field to `ComputeBackendService` (issue #18378, addresses #6975) under `compute.cnrm.cloud.google.com/v1beta1`, referencing `NetworkServicesServiceLBPolicy`.
 - **Terraform Provider & Controller Details**:

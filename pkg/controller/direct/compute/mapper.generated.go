@@ -3105,7 +3105,7 @@ func ComputeInstanceGroupManagerSpec_v1beta1_FromProto(mapCtx *direct.MapContext
 	// MISSING: ID
 	// MISSING: InstanceFlexibilityPolicy
 	// MISSING: InstanceGroup
-	// MISSING: InstanceLifecyclePolicy
+	out.InstanceLifecyclePolicy = InstancegroupmanagerInstanceLifecyclePolicy_v1beta1_FromProto(mapCtx, in.GetInstanceLifecyclePolicy())
 	if in.GetInstanceTemplate() != "" {
 		out.InstanceTemplateRef = &krmcomputev1beta1.ComputeInstanceTemplateRef{External: in.GetInstanceTemplate()}
 	}
@@ -3149,7 +3149,7 @@ func ComputeInstanceGroupManagerSpec_v1beta1_ToProto(mapCtx *direct.MapContext, 
 	// MISSING: ID
 	// MISSING: InstanceFlexibilityPolicy
 	// MISSING: InstanceGroup
-	// MISSING: InstanceLifecyclePolicy
+	out.InstanceLifecyclePolicy = InstancegroupmanagerInstanceLifecyclePolicy_v1beta1_ToProto(mapCtx, in.InstanceLifecyclePolicy)
 	if in.InstanceTemplateRef != nil {
 		out.InstanceTemplate = &in.InstanceTemplateRef.External
 	}

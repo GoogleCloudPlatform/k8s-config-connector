@@ -30,6 +30,9 @@ spec:
   targetSize: 3
   instanceTemplateRef:
     name: computeinstancetemplate-${uniqueId}
+  instanceLifecyclePolicy:
+    defaultActionOnFailure: DO_NOTHING
+    forceUpdateOnRepair: "YES"
   updatePolicy:
     instanceRedistributionType: PROACTIVE
     minimalAction: RESTART
