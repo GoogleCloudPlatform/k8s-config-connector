@@ -942,6 +942,8 @@ func normalizeRepresentation(obj interface{}) interface{} {
 		}
 		// NetApp Replication transferStats contains volatile runtime transfer metrics and timestamps
 		delete(v, "transferStats")
+		// BigQueryReservationReservation: replicationStatus is populated asynchronously by real GCP on failover reservations
+		delete(v, "replicationStatus")
 		// CESApp: retentionWindow is returned by real GCP but not in cespb.ConversationLoggingSettings
 		delete(v, "retentionWindow")
 		// CloudDeployRelease: toolVersions and toolVersionSupportedConditions are returned by real GCP

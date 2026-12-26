@@ -1,3 +1,4 @@
+# Phase: CREATE
 GET https://bigqueryreservation.googleapis.com/v1/projects/${projectId}/locations/us-west2/reservations/bigqueryreservationreservation${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
@@ -9,7 +10,6 @@ Server: ESF
 Vary: Origin
 Vary: X-Origin
 Vary: Referer
-X-Content-Type-Options: nosniff
 X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
@@ -32,7 +32,11 @@ X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fus-west2
   "autoscale": {
     "maxSlots": "50"
   },
-  "edition": 3
+  "edition": 3,
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  }
 }
 
 200 OK
@@ -41,7 +45,6 @@ Server: ESF
 Vary: Origin
 Vary: X-Origin
 Vary: Referer
-X-Content-Type-Options: nosniff
 X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
@@ -51,6 +54,10 @@ X-Xss-Protection: 0
   },
   "creationTime": "123456789",
   "edition": 3,
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
   "name": "projects/${projectId}/locations/us-west2/reservations/bigqueryreservationreservation${uniqueId}",
   "updateTime": "2024-04-01T12:34:56.123456Z"
 }
@@ -67,7 +74,6 @@ Server: ESF
 Vary: Origin
 Vary: X-Origin
 Vary: Referer
-X-Content-Type-Options: nosniff
 X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
@@ -91,7 +97,6 @@ Server: ESF
 Vary: Origin
 Vary: X-Origin
 Vary: Referer
-X-Content-Type-Options: nosniff
 X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
@@ -104,6 +109,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: DELETE
 GET https://bigqueryreservation.googleapis.com/v1/projects/${projectId}/locations/us-west2/reservations/bigqueryreservationreservation${uniqueId}/assignments?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
@@ -114,7 +120,6 @@ Server: ESF
 Vary: Origin
 Vary: X-Origin
 Vary: Referer
-X-Content-Type-Options: nosniff
 X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
@@ -142,7 +147,6 @@ Server: ESF
 Vary: Origin
 Vary: X-Origin
 Vary: Referer
-X-Content-Type-Options: nosniff
 X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
@@ -161,7 +165,6 @@ Server: ESF
 Vary: Origin
 Vary: X-Origin
 Vary: Referer
-X-Content-Type-Options: nosniff
 X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
@@ -171,6 +174,10 @@ X-Xss-Protection: 0
   },
   "creationTime": "123456789",
   "edition": 3,
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
   "name": "projects/${projectId}/locations/us-west2/reservations/bigqueryreservationreservation${uniqueId}",
   "updateTime": "2024-04-01T12:34:56.123456Z"
 }
@@ -188,7 +195,6 @@ Server: ESF
 Vary: Origin
 Vary: X-Origin
 Vary: Referer
-X-Content-Type-Options: nosniff
 X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 

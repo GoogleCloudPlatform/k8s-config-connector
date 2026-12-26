@@ -973,3 +973,33 @@ func TestVersionRefComparison(t *testing.T) {
 		t.Errorf("jsonContainsExpected() = true, want false for mismatched versionRef")
 	}
 }
+
+func TestRequestMatchesRefTarget_DependencyResourceID(t *testing.T) {
+	d := New(&fixture.Data{
+		Dependencies: []*fixture.KRMResource{
+			{Name: "res1-${uniqueId}", ResourceID: "res1${uniqueId}"},
+			{Name: "res2-${uniqueId}", ResourceID: "res2${uniqueId}"},
+		},
+	}, nil)
+
+	item := Item{
+		Path:      "spec.reservationRef",
+		CreateVal: "res1-${uniqueId}",
+		UpdateVal: "res2-${uniqueId}",
+	}
+
+	moveBody := map[string]any{
+		"destinationId": "projects/p/locations/us-west2/reservations/res2${uniqueId}",
+		"name":          "projects/p/locations/us-west2/reservations/res1${uniqueId}/assignments/a1",
+	}
+	if !d.requestMatchesRefTarget(moveBody, item) {
+		t.Errorf("expected moveBody with resolved dependency resourceID to match spec.reservationRef")
+	}
+
+	staleBody := map[string]any{
+		"name": "projects/p/locations/us-west2/reservations/res1${uniqueId}/assignments/a1",
+	}
+	if d.requestMatchesRefTarget(staleBody, item) {
+		t.Errorf("expected staleBody without updated ref target not to match")
+	}
+}

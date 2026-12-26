@@ -1,0 +1,38 @@
+GET https://bigqueryreservation.googleapis.com/v1/projects/${projectId}/locations/us-west2/reservations/bigqueryreservationreservation${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "autoscale": {
+    "maxSlots": "50"
+  },
+  "creationTime": "123456789",
+  "edition": 3,
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "name": "projects/${projectId}/locations/us-west2/reservations/bigqueryreservationreservation${uniqueId}",
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+GET https://bigqueryreservation.googleapis.com/v1/projects/${projectId}/locations/us-west2/reservations/bigqueryreservationreservation${uniqueId}/assignments?%24alt=json%3Benum-encoding%3Dint
+X-Audit-Probe: true
+
+200 OK
+X-Gfe-Server: ESF
+
+{
+  "assignments": [
+    {
+      "assignee": "projects/${projectId}",
+      "jobType": 2,
+      "name": "projects/${projectId}/locations/us-west2/reservations/bigqueryreservationreservation${uniqueId}/assignments/bqassignment-${uniqueId}",
+      "state": 2
+    }
+  ]
+}

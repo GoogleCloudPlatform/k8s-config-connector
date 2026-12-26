@@ -190,6 +190,34 @@ func TestValidator_Validate(t *testing.T) {
 			wantReasonSubstrs:  []string{"MISSING DELETE RPC"},
 		},
 		{
+			name: "V4 passes when DELETE retries after transient 400 precondition failure and succeeds",
+			fix:  baseFixture(),
+			entries: []*classifier.ClassifiedEntry{
+				createOK,
+				updateOK,
+				{
+					Index:         3,
+					Phase:         logparser.PhaseDelete,
+					Role:          classifier.RolePrimary,
+					ShortEndpoint: "widgets/widget-1",
+					Entry: &logparser.Entry{
+						Request: logparser.HTTPRequest{
+							Method: "DELETE",
+							URL:    "https://example.googleapis.com/v1/projects/p/locations/l/widgets/widget-1",
+						},
+						Response: logparser.HTTPResponse{
+							Status:     "400 Bad Request",
+							StatusCode: 400,
+							Body:       "{\n  \"error\": {\n    \"code\": 400,\n    \"status\": \"FAILED_PRECONDITION\"\n  }\n}",
+						},
+					},
+				},
+				deleteOK,
+			},
+			diffs:      cleanDiff,
+			wantPassed: true,
+		},
+		{
 			name: "V5 fails on duplicate consecutive PATCH",
 			fix:  baseFixture(),
 			entries: []*classifier.ClassifiedEntry{
