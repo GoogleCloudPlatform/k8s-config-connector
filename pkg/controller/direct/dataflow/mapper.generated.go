@@ -53,7 +53,7 @@ func DataflowFlexTemplateJobSpec_FromProto(mapCtx *direct.MapContext, in *pb.Fle
 	if in.GetSubnetwork() != "" {
 		out.SubnetworkRef = &krmcomputev1beta1.ComputeSubnetworkRef{External: in.GetSubnetwork()}
 	}
-	// MISSING: AdditionalUserLabels
+	out.AdditionalUserLabels = in.AdditionalUserLabels
 	if in.GetKmsKeyName() != "" {
 		out.KMSKeyNameRef = &krmkmsv1beta1.KMSCryptoKeyRef{External: in.GetKmsKeyName()}
 	}
@@ -93,7 +93,7 @@ func DataflowFlexTemplateJobSpec_ToProto(mapCtx *direct.MapContext, in *krm.Data
 	if in.SubnetworkRef != nil {
 		out.Subnetwork = in.SubnetworkRef.External
 	}
-	// MISSING: AdditionalUserLabels
+	out.AdditionalUserLabels = in.AdditionalUserLabels
 	if in.KMSKeyNameRef != nil {
 		out.KmsKeyName = in.KMSKeyNameRef.External
 	}

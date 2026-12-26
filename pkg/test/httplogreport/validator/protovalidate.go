@@ -594,7 +594,8 @@ func unmarshalDynamicJSON(reg *descriptorRegistry, msgDesc protoreflect.MessageD
 		"google.cloud.aiplatform.v1.ReasoningEngine",
 		"google.identity.accesscontextmanager.v1.ServicePerimeter",
 		"google.logging.v2.Settings",
-		"google.cloud.binaryauthorization.v1.Attestor":
+		"google.cloud.binaryauthorization.v1.Attestor",
+		"google.dataflow.v1beta3.Job":
 		// Discard unknown fields (e.g. databaseVersion on BackupRun, source on QaScorecard, conditions on Release, cloudProvider on EventThreatDetectionCustomModule, iamStatus on UsersListResponse, scaling.maxInstanceCount on Service, etag on Attestor) returned in real GCP responses
 		// but absent in vendored googleapis proto schemas.
 		discardUnknown = true

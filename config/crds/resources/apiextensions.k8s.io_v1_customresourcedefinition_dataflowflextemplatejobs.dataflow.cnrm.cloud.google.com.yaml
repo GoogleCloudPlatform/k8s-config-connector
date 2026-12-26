@@ -70,6 +70,15 @@ spec:
                 items:
                   type: string
                 type: array
+              additionalUserLabels:
+                additionalProperties:
+                  type: string
+                description: 'Additional user labels to be specified for the job.
+                  Keys and values must follow the restrictions specified in the [labeling
+                  restrictions](https://cloud.google.com/compute/docs/labeling-resources#restrictions)
+                  page. An object containing a list of "key": value pairs. Example:
+                  { "name": "wrench", "mass": "1kg", "count": "3" }.'
+                type: object
               autoscalingAlgorithm:
                 description: The algorithm to use for autoscaling
                 type: string

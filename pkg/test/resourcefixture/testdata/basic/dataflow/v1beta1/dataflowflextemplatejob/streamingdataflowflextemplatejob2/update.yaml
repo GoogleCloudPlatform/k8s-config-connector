@@ -18,7 +18,7 @@ metadata:
   annotations:
     cnrm.cloud.google.com/on-delete: "cancel"
   labels:
-    label-one: "value-two"
+    label-one: "value-one"
   name: streamingdataflowflextemplatejob2-${uniqueId}
 spec:
   region: us-central1
@@ -29,3 +29,5 @@ spec:
   parameters:
     inputSubscription: projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}
     outputDirectory: gs://bucket-dataflow-output-${uniqueId}/path2
+  additionalUserLabels:
+    user-label-key: "user-label-val2"

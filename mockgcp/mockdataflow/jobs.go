@@ -59,8 +59,27 @@ func findJobByJobName(ctx context.Context, jobStore storage.Storage, projectID s
 	if len(matches) == 1 {
 		return matches[0], nil
 	}
-	// Probably need to filter by state
-	return nil, fmt.Errorf("multiple matches for jobName %q", jobName)
+	// Filter by active states first
+	var active []*pb.Job
+	for _, m := range matches {
+		switch m.CurrentState {
+		case pb.JobState_JOB_STATE_RUNNING, pb.JobState_JOB_STATE_PENDING, pb.JobState_JOB_STATE_QUEUED, pb.JobState_JOB_STATE_DRAINING, pb.JobState_JOB_STATE_CANCELLING:
+			active = append(active, m)
+		}
+	}
+	if len(active) == 1 {
+		return active[0], nil
+	}
+	if len(active) > 1 {
+		matches = active
+	}
+	sort.Slice(matches, func(i, j int) bool {
+		if matches[i].CreateTime != nil && matches[j].CreateTime != nil {
+			return matches[i].CreateTime.AsTime().After(matches[j].CreateTime.AsTime())
+		}
+		return matches[i].Id > matches[j].Id
+	})
+	return matches[0], nil
 }
 
 func (r *jobsServer) GetJob(ctx context.Context, req *pb.GetJobRequest) (*pb.Job, error) {
