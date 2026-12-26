@@ -13,7 +13,7 @@
 // limitations under the License.
 
 // API sources for LustreInstance, recorded by generate-types:
-// +kcc:source:proto=https://github.com/googleapis/googleapis/blob/1765b559c42386788ff0c6412491277b4791107a/google/cloud/lustre/v1/instance.proto
+// +kcc:source:proto=https://github.com/GoogleCloudPlatform/k8s-config-connector/blob/master/mockgcp/apis/google/cloud/lustre/v1/instance.proto
 // +kcc:source:service-docs=https://cloud.google.com/managed-lustre/docs
 // +kcc:source:resource-docs=https://docs.cloud.google.com/managed-lustre/docs/reference/rest/v1/projects.locations.instances
 
@@ -22,6 +22,8 @@ package v1alpha1
 import (
 	parent "github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/parent"
 	computerefs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/compute/refs"
+	computev1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/compute/v1beta1"
+	kmsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/kms/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -45,7 +47,9 @@ type LustreInstanceSpec struct {
 	Filesystem *string `json:"filesystem,omitempty"`
 
 	// Required. The storage capacity of the instance in gibibytes (GiB). Allowed
-	//  values are from `18000` to `954000`, in increments of 9000.
+	//  values depend on the `perUnitStorageThroughput`. See [Performance
+	//  tiers](https://docs.cloud.google.com/managed-lustre/docs/performance-tiers)
+	//  for specific minimums, maximums, and step sizes for each performance tier.
 	// +kcc:proto:field=google.cloud.lustre.v1.Instance.capacity_gib
 	// +required
 	CapacityGib *int64 `json:"capacityGib,omitempty"`
@@ -59,11 +63,48 @@ type LustreInstanceSpec struct {
 	// +kcc:proto:field=google.cloud.lustre.v1.Instance.description
 	Description *string `json:"description,omitempty"`
 
-	// Required. The throughput of the instance in MB/s/TiB.
-	//  Valid values are 125, 250, 500, 1000.
+	// Optional. The throughput of the instance in MBps per TiB. Valid values are
+	//  0, 125, 250, 500, 1000. See [Performance
+	//  tiers](https://docs.cloud.google.com/managed-lustre/docs/performance-tiers)
+	//  for more information.
+	//
+	//  If the instance is using the Dynamic tier, this field must not be set or
+	//  must be set to zero.
 	// +kcc:proto:field=google.cloud.lustre.v1.Instance.per_unit_storage_throughput
-	// +required
 	PerUnitStorageThroughput *int64 `json:"perUnitStorageThroughput,omitempty"`
+
+	// Optional. Immutable. The Cloud KMS key to use for data encryption.
+	//  If not set, the instance will use Google-managed encryption keys.
+	//  If set, the instance will use customer-managed encryption keys.
+	//  The key must be in the same region as the instance.
+	// +kcc:proto:field=google.cloud.lustre.v1.Instance.kms_key
+	KMSKeyRef *kmsv1beta1.KMSCryptoKeyRef `json:"kmsKeyRef,omitempty"`
+
+	// Optional. The placement policy for the instance.
+	// +kcc:proto:field=google.cloud.lustre.v1.Instance.placement_policy
+	PlacementPolicyRef *computev1beta1.ComputeResourcePolicyRef `json:"placementPolicyRef,omitempty"`
+
+	// Optional. The access rules options for the instance.
+	// +kcc:proto:field=google.cloud.lustre.v1.Instance.access_rules_options
+	AccessRulesOptions *AccessRulesOptions `json:"accessRulesOptions,omitempty"`
+
+	// Optional. The maintenance policy for the instance to determine when to
+	//  allow or exclude the instance from maintenance updates.
+	// +kcc:proto:field=google.cloud.lustre.v1.Instance.maintenance_policy
+	MaintenancePolicy *MaintenancePolicy `json:"maintenancePolicy,omitempty"`
+
+	// Optional. Immutable. Specifies whether the instance is on the Dynamic tier.
+	//  See [Performance
+	//  tiers](https://docs.cloud.google.com/managed-lustre/docs/performance-tiers)
+	//  for more information.
+	// +kcc:proto:field=google.cloud.lustre.v1.Instance.dynamic_tier_options
+	DynamicTierOptions *DynamicTierOptions `json:"dynamicTierOptions,omitempty"`
+
+	// Optional. The target version of the instance. Setting this field triggers a
+	//  self-service update to the specified version.
+	//  Format: `Lustre_YYYYMMDD.NN_pXX` or `latest`
+	// +kcc:proto:field=google.cloud.lustre.v1.Instance.target_version
+	TargetVersion *string `json:"targetVersion,omitempty"`
 }
 
 // LustreInstanceStatus defines the config connector machine state of LustreInstance
@@ -101,6 +142,32 @@ type LustreInstanceObservedState struct {
 	// Output only. Timestamp when the instance was last updated.
 	// +kcc:proto:field=google.cloud.lustre.v1.Instance.update_time
 	UpdateTime *string `json:"updateTime,omitempty"`
+
+	// Output only. The reason why the instance is in a certain state (e.g.
+	//  SUSPENDED).
+	// +kcc:proto:field=google.cloud.lustre.v1.Instance.state_reason
+	StateReason *string `json:"stateReason,omitempty"`
+
+	// Output only. Unique ID of the resource.
+	//  This is unrelated to the access rules which allow specifying the root
+	//  squash uid.
+	// +kcc:proto:field=google.cloud.lustre.v1.Instance.uid
+	Uid *string `json:"uid,omitempty"`
+
+	// Output only. Date and time of upcoming maintenance for the instance, if a
+	//  maintenance policy is set.
+	// +kcc:proto:field=google.cloud.lustre.v1.Instance.upcoming_maintenance_schedule
+	UpcomingMaintenanceSchedule *MaintenanceScheduleObservedState `json:"upcomingMaintenanceSchedule,omitempty"`
+
+	// Output only. The available version that this instance can be upgraded to.
+	//  Format: `Lustre_YYYYMMDD.NN_pXX`
+	// +kcc:proto:field=google.cloud.lustre.v1.Instance.available_version
+	AvailableVersion *string `json:"availableVersion,omitempty"`
+
+	// Output only. The effective version of the instance.
+	//  Format: `Lustre_YYYYMMDD.NN_pXX`
+	// +kcc:proto:field=google.cloud.lustre.v1.Instance.effective_version
+	EffectiveVersion *string `json:"effectiveVersion,omitempty"`
 }
 
 // +genclient

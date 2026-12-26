@@ -40,16 +40,27 @@ func lustreInstanceFuzzer() fuzztesting.KRMFuzzer {
 	)
 
 	// Spec fields
+	f.SpecField(".access_rules_options")
 	f.SpecField(".capacity_gib")
 	f.SpecField(".description")
+	f.SpecField(".dynamic_tier_options")
 	f.SpecField(".filesystem")
+	f.SpecField(".kms_key")
+	f.SpecField(".maintenance_policy")
 	f.SpecField(".network")
 	f.SpecField(".per_unit_storage_throughput")
+	f.SpecField(".placement_policy")
+	f.SpecField(".target_version")
 
 	// Status fields
+	f.StatusField(".available_version")
 	f.StatusField(".create_time")
+	f.StatusField(".effective_version")
 	f.StatusField(".mount_point")
 	f.StatusField(".state")
+	f.StatusField(".state_reason")
+	f.StatusField(".uid")
+	f.StatusField(".upcoming_maintenance_schedule")
 	f.StatusField(".update_time")
 
 	// Identity / Special fields
@@ -57,18 +68,7 @@ func lustreInstanceFuzzer() fuzztesting.KRMFuzzer {
 	f.Unimplemented_LabelsAnnotations(".labels")
 
 	// Unimplemented / Not Yet Triaged fields
-	f.Unimplemented_NotYetTriaged(".access_rules_options")
-	f.Unimplemented_NotYetTriaged(".available_version")
-	f.Unimplemented_NotYetTriaged(".dynamic_tier_options")
-	f.Unimplemented_NotYetTriaged(".effective_version")
 	f.Unimplemented_NotYetTriaged(".gke_support_enabled")
-	f.Unimplemented_NotYetTriaged(".kms_key")
-	f.Unimplemented_NotYetTriaged(".maintenance_policy")
-	f.Unimplemented_NotYetTriaged(".placement_policy")
-	f.Unimplemented_NotYetTriaged(".state_reason")
-	f.Unimplemented_NotYetTriaged(".target_version")
-	f.Unimplemented_NotYetTriaged(".uid")
-	f.Unimplemented_NotYetTriaged(".upcoming_maintenance_schedule")
 
 	return f
 }
