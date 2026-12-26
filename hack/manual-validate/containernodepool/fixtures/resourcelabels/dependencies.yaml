@@ -19,7 +19,7 @@ metadata:
     cnrm.cloud.google.com/reconcile-interval-in-seconds: "0"
   labels:
     label-one: "value-one"
-  name: cluster-${uniqueId}
+  name: cluster-sample-${uniqueId}
 spec:
   location: us-central1-a
   initialNodeCount: 1
