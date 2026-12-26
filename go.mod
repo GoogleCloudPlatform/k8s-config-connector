@@ -12,52 +12,52 @@ replace github.com/GoogleCloudPlatform/k8s-config-connector/dev/tools/controller
 
 require (
 	cloud.google.com/go/accessapproval v1.13.0
-	cloud.google.com/go/accesscontextmanager v1.14.0
+	cloud.google.com/go/accesscontextmanager v1.15.0
 	cloud.google.com/go/advisorynotifications v1.12.1
 	cloud.google.com/go/agentidentity v0.1.0
 	cloud.google.com/go/agentregistry v0.5.0
 	cloud.google.com/go/aiplatform v1.127.2-0.20261212024148-e9bcb06e31db
 	cloud.google.com/go/alloydb v1.31.0
 	cloud.google.com/go/analytics v0.35.0
-	cloud.google.com/go/apigateway v1.12.0
-	cloud.google.com/go/apigeeregistry v1.0.0
+	cloud.google.com/go/apigateway v1.13.0
+	cloud.google.com/go/apigeeregistry v1.1.0
 	cloud.google.com/go/apihub v1.0.0
 	cloud.google.com/go/apikeys v1.2.7
 	cloud.google.com/go/appengine v1.17.1
 	cloud.google.com/go/apphub v1.4.1
-	cloud.google.com/go/artifactregistry v1.25.0
-	cloud.google.com/go/asset v1.27.0
-	cloud.google.com/go/assuredworkloads v1.18.0
+	cloud.google.com/go/artifactregistry v1.26.0
+	cloud.google.com/go/asset v1.28.0
+	cloud.google.com/go/assuredworkloads v1.19.0
 	cloud.google.com/go/auditmanager v1.8.0
-	cloud.google.com/go/automl v1.20.0
+	cloud.google.com/go/automl v1.21.0
 	cloud.google.com/go/backupdr v1.20.0
-	cloud.google.com/go/batch v1.19.0
-	cloud.google.com/go/beyondcorp v1.7.0
+	cloud.google.com/go/batch v1.20.0
+	cloud.google.com/go/beyondcorp v1.8.0
 	cloud.google.com/go/biglake v1.6.1
 	cloud.google.com/go/bigquery v1.86.3
 	cloud.google.com/go/billing v1.26.0
 	cloud.google.com/go/binaryauthorization v1.16.0
-	cloud.google.com/go/certificatemanager v1.14.0
-	cloud.google.com/go/channel v1.26.0
+	cloud.google.com/go/certificatemanager v1.15.0
+	cloud.google.com/go/channel v1.27.0
 	cloud.google.com/go/chronicle v1.5.0
-	cloud.google.com/go/cloudbuild v1.30.0
-	cloud.google.com/go/clouddms v1.13.0
+	cloud.google.com/go/cloudbuild v1.32.0
+	cloud.google.com/go/clouddms v1.14.0
 	cloud.google.com/go/cloudquotas v1.11.0
 	cloud.google.com/go/cloudsecuritycompliance v1.0.0
 	cloud.google.com/go/cloudtasks v1.21.1
 	cloud.google.com/go/compute v1.76.0
 	cloud.google.com/go/config v1.15.1
 	cloud.google.com/go/configdelivery v0.1.1
-	cloud.google.com/go/contactcenterinsights v1.22.0
+	cloud.google.com/go/contactcenterinsights v1.23.0
 	cloud.google.com/go/container v1.56.1
 	cloud.google.com/go/datacatalog v1.35.1
 	cloud.google.com/go/dataflow v0.18.1
-	cloud.google.com/go/dataform v1.0.0
-	cloud.google.com/go/datalabeling v0.14.0
+	cloud.google.com/go/dataform v1.2.0
+	cloud.google.com/go/datalabeling v0.15.0
 	cloud.google.com/go/dataplex v1.36.0
 	cloud.google.com/go/dataproc/v2 v2.28.1
-	cloud.google.com/go/datastream v1.20.0
-	cloud.google.com/go/deploy v1.32.0
+	cloud.google.com/go/datastream v1.21.0
+	cloud.google.com/go/deploy v1.33.0
 	cloud.google.com/go/designcenter v0.1.0
 	cloud.google.com/go/developerconnect v1.1.0
 	cloud.google.com/go/devicestreaming v1.0.0
@@ -65,77 +65,77 @@ require (
 	cloud.google.com/go/discoveryengine v1.38.0
 	cloud.google.com/go/dlp v1.38.0
 	cloud.google.com/go/documentai v1.52.0
-	cloud.google.com/go/edgecontainer v1.9.0
+	cloud.google.com/go/edgecontainer v1.10.0
 	cloud.google.com/go/edgenetwork v1.8.0
 	cloud.google.com/go/essentialcontacts v1.12.0
-	cloud.google.com/go/eventarc v1.23.0
-	cloud.google.com/go/filestore v1.15.0
+	cloud.google.com/go/eventarc v1.25.0
+	cloud.google.com/go/filestore v1.16.0
 	cloud.google.com/go/financialservices v1.2.0
-	cloud.google.com/go/firestore v1.22.0
+	cloud.google.com/go/firestore v1.24.0
 	cloud.google.com/go/ftp v0.3.1
 	cloud.google.com/go/geminidataanalytics v1.6.0
-	cloud.google.com/go/gkebackup v1.13.0
-	cloud.google.com/go/gkemulticloud v1.11.0
+	cloud.google.com/go/gkebackup v1.14.0
+	cloud.google.com/go/gkemulticloud v1.12.0
 	cloud.google.com/go/grafeas v0.5.0
 	cloud.google.com/go/gsuiteaddons v1.12.0
 	cloud.google.com/go/hypercomputecluster v1.1.0
 	cloud.google.com/go/iam v1.15.1
 	cloud.google.com/go/iap v1.17.0
-	cloud.google.com/go/kms v1.31.0
+	cloud.google.com/go/kms v1.32.0
 	cloud.google.com/go/licensemanager v1.1.0
 	cloud.google.com/go/logging v1.21.1
 	cloud.google.com/go/lustre v1.3.1
-	cloud.google.com/go/managedidentities v1.6.5
+	cloud.google.com/go/managedidentities v1.13.0
 	cloud.google.com/go/managedkafka v0.8.1
 	cloud.google.com/go/maps v1.43.0
 	cloud.google.com/go/memorystore v1.9.0
-	cloud.google.com/go/metastore v1.19.0
+	cloud.google.com/go/metastore v1.20.0
 	cloud.google.com/go/migrationcenter v1.6.0
 	cloud.google.com/go/modelarmor v1.0.0
 	cloud.google.com/go/monitoring v1.30.0
 	cloud.google.com/go/netapp v1.21.1
-	cloud.google.com/go/networkmanagement v1.28.0
-	cloud.google.com/go/networksecurity v0.17.0
+	cloud.google.com/go/networkmanagement v1.30.0
+	cloud.google.com/go/networksecurity v0.19.0
 	cloud.google.com/go/networkservices v1.4.0
-	cloud.google.com/go/notebooks v1.17.0
+	cloud.google.com/go/notebooks v1.18.0
 	cloud.google.com/go/observability v0.1.1
 	cloud.google.com/go/oracledatabase v1.9.0
-	cloud.google.com/go/orchestration v1.16.0
+	cloud.google.com/go/orchestration v1.17.0
 	cloud.google.com/go/orgpolicy v1.20.0
-	cloud.google.com/go/osconfig v1.21.0
+	cloud.google.com/go/osconfig v1.22.0
 	cloud.google.com/go/oslogin v1.18.0
 	cloud.google.com/go/parametermanager v1.1.0
 	cloud.google.com/go/privilegedaccessmanager v0.3.1
 	cloud.google.com/go/profiler v0.4.3
-	cloud.google.com/go/pubsub/v2 v2.5.1
+	cloud.google.com/go/pubsub/v2 v2.6.0
 	cloud.google.com/go/recaptchaenterprise/v2 v2.29.1
 	cloud.google.com/go/redis v1.29.0
-	cloud.google.com/go/resourcemanager v1.15.0
-	cloud.google.com/go/retail v1.31.0
+	cloud.google.com/go/resourcemanager v1.16.0
+	cloud.google.com/go/retail v1.32.0
 	cloud.google.com/go/run v1.25.0
 	cloud.google.com/go/saasplatform v0.9.0
 	cloud.google.com/go/secretmanager v1.25.0
 	cloud.google.com/go/securesourcemanager v1.4.1
-	cloud.google.com/go/security v1.24.0
+	cloud.google.com/go/security v1.26.0
 	cloud.google.com/go/securitycenter v1.49.1
 	cloud.google.com/go/securitycentermanagement v1.6.0
 	cloud.google.com/go/servicedirectory v1.19.1
 	cloud.google.com/go/servicemanagement v1.8.0
 	cloud.google.com/go/spanner v1.96.2
-	cloud.google.com/go/speech v1.35.0
+	cloud.google.com/go/speech v1.36.0
 	cloud.google.com/go/sql v0.7.0
 	cloud.google.com/go/storage v1.70.0
 	cloud.google.com/go/storageinsights v1.8.0
 	cloud.google.com/go/support v1.14.0
-	cloud.google.com/go/talent v1.13.0
-	cloud.google.com/go/translate v1.17.0
+	cloud.google.com/go/talent v1.14.0
+	cloud.google.com/go/translate v1.18.0
 	cloud.google.com/go/vectorsearch v1.3.0
 	cloud.google.com/go/video v1.36.0
 	cloud.google.com/go/visionai v1.3.0
-	cloud.google.com/go/vmmigration v1.15.0
-	cloud.google.com/go/vmwareengine v1.8.0
+	cloud.google.com/go/vmmigration v1.16.0
+	cloud.google.com/go/vmwareengine v1.9.0
 	cloud.google.com/go/websecurityscanner v1.12.0
-	cloud.google.com/go/workflows v1.19.0
+	cloud.google.com/go/workflows v1.20.0
 	cloud.google.com/go/workloadmanager v1.1.0
 	cloud.google.com/go/workstations v1.1.6
 	contrib.go.opencensus.io/exporter/prometheus v0.1.0
@@ -204,10 +204,10 @@ require (
 require go.opentelemetry.io/auto/sdk v1.2.1 // indirect
 
 require (
-	cloud.google.com/go/memcache v1.16.0 // indirect
-	cloud.google.com/go/pubsub v1.50.2 // indirect
-	cloud.google.com/go/pubsublite v1.8.2 // indirect
-	cloud.google.com/go/vpcaccess v1.13.0 // indirect
+	cloud.google.com/go/memcache v1.17.0 // indirect
+	cloud.google.com/go/pubsub v1.51.0 // indirect
+	cloud.google.com/go/pubsublite v1.10.0 // indirect
+	cloud.google.com/go/vpcaccess v1.14.0 // indirect
 	github.com/GoogleCloudPlatform/opentelemetry-operations-go/detectors/gcp v1.35.0 // indirect
 	github.com/GoogleCloudPlatform/opentelemetry-operations-go/exporter/metric v0.57.0 // indirect
 	github.com/GoogleCloudPlatform/opentelemetry-operations-go/internal/resourcemapping v0.57.0 // indirect
@@ -297,7 +297,7 @@ require (
 	github.com/googleapis/enterprise-certificate-proxy v0.3.25 // indirect
 	github.com/gregjones/httpcache v0.0.0-20190611155906-901d90724c79 // indirect
 	github.com/grpc-ecosystem/go-grpc-middleware v1.4.0 // indirect
-	github.com/grpc-ecosystem/grpc-gateway/v2 v2.27.2 // indirect
+	github.com/grpc-ecosystem/grpc-gateway/v2 v2.29.0 // indirect
 	github.com/hashicorp/errwrap v1.0.0 // indirect
 	github.com/hashicorp/go-checkpoint v0.5.0 // indirect
 	github.com/hashicorp/go-cleanhttp v0.5.2 // indirect
