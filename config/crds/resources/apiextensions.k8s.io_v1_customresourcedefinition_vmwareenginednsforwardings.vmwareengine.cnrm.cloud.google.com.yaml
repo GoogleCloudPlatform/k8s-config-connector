@@ -82,11 +82,9 @@ spec:
                   - nameServers
                   type: object
                 type: array
-              location:
-                description: The location of this resource.
-                type: string
-              projectRef:
-                description: The project that this resource belongs to.
+              parentRef:
+                description: The VMwareEnginePrivateCloud this VMwareEngineDNSForwarding
+                  is created under.
                 oneOf:
                 - not:
                     required:
@@ -103,28 +101,22 @@ spec:
                   - external
                 properties:
                   external:
-                    description: The `projectID` field of a project, when not managed
-                      by Config Connector.
-                    type: string
-                  kind:
-                    description: The kind of the Project resource; optional but must
-                      be `Project` if provided.
+                    description: A reference to an externally managed VMwareEnginePrivateCloud
+                      resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/privateClouds/{{privatecloudID}}".
                     type: string
                   name:
-                    description: The `name` field of a `Project` resource.
+                    description: The name of a VMwareEnginePrivateCloud resource.
                     type: string
                   namespace:
-                    description: The `namespace` field of a `Project` resource.
+                    description: The namespace of a VMwareEnginePrivateCloud resource.
                     type: string
                 type: object
-              resourceID:
-                description: The VMwareEngineDNSForwarding name. If not given, the
-                  metadata.name will be used.
-                type: string
+                x-kubernetes-validations:
+                - message: parentRef is immutable
+                  rule: self == oldSelf
             required:
             - forwardingRules
-            - location
-            - projectRef
+            - parentRef
             type: object
           status:
             description: VMwareEngineDNSForwardingStatus defines the config connector
