@@ -25,11 +25,18 @@ func (c *interceptingGCPClient) getOrCreateRateLimiter(u *url.URL) (*rate.Limite
 	if u == nil {
 		klog.Fatal("nil URL for GCP call")
 	}
-	klog.V(2).Info("getOrCreateRateLimiter", "API", u.Host)
+	return c.getOrCreateRateLimiterForKey(u.Host), nil
+}
+
+func (c *interceptingGCPClient) getOrCreateRateLimiterForKey(key string) *rate.Limiter {
+	klog.V(2).Info("getOrCreateRateLimiter", "API", key)
 	c.rateLimiterMutex.Lock()
 	defer c.rateLimiterMutex.Unlock()
-	if _, ok := c.rateLimiters[u.Host]; !ok {
-		c.rateLimiters[u.Host] = rate.NewLimiter(rate.Limit(c.qps), c.burst)
+	if c.rateLimiters == nil {
+		c.rateLimiters = make(map[string]*rate.Limiter)
 	}
-	return c.rateLimiters[u.Host], nil
+	if _, ok := c.rateLimiters[key]; !ok {
+		c.rateLimiters[key] = rate.NewLimiter(rate.Limit(c.qps), c.burst)
+	}
+	return c.rateLimiters[key]
 }

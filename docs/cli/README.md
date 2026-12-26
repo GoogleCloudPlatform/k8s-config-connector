@@ -22,7 +22,7 @@ Once installed, the `config-connector` command should be available in your PATH.
 
 ## Commands
 
-- [preview](../../pkg/cli/cmd/preview/README.md): Preview reconciliation behavior and validate migrations.
+- [preview](../../pkg/cli/cmd/preview/README.md): Preview local-manifest adoption diffs against live GCP state (read-only, clusterless) or compare controller migration behavior on a live cluster.
 - **export**: Export existing GCP resources into Config Connector YAML.
 - **bulk-export**: Export all GCP resources in a project, folder, or organization.
 - **print-resources**: Print the list of resources supported by Config Connector.
@@ -31,4 +31,4 @@ Once installed, the `config-connector` command should be available in your PATH.
 
 ## Usage
 
-See the documentation for each command for specific usage details. For example, for the `preview` command, see [Previewing Reconciliation](../../pkg/cli/cmd/preview/README.md).
+See the documentation for each command for specific usage details. For example, for the `preview` command, see [Previewing Local Manifest Adoption and Cluster Migrations](../../pkg/cli/cmd/preview/README.md).
