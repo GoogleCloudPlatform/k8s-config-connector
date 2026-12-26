@@ -9299,9 +9299,6 @@
 [missing_field] crd=vmwareengineclusters.vmwareengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.parentRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=vmwareengineclusters.vmwareengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.stretchedClusterConfig.preferredLocation" is not set in unstructured objects
 [missing_field] crd=vmwareengineclusters.vmwareengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.stretchedClusterConfig.secondaryLocation" is not set in unstructured objects
-[missing_field] crd=vmwareenginednsforwardings.vmwareengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.forwardingRules[].domain" is not set in unstructured objects
-[missing_field] crd=vmwareenginednsforwardings.vmwareengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.forwardingRules[].nameServers[]" is not set in unstructured objects
-[missing_field] crd=vmwareenginednsforwardings.vmwareengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.parentRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=vmwareengineexternalaccessrules.vmwareengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.destinationIPRanges[].ipAddress" is not set in unstructured objects
 [missing_field] crd=vmwareengineexternalaccessrules.vmwareengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.destinationIPRanges[].ipAddressRange" is not set in unstructured objects
 [missing_field] crd=vmwareengineexternalaccessrules.vmwareengine.cnrm.cloud.google.com version=v1alpha1: field ".spec.sourceIPRanges[].externalAddressRef" is not set; neither 'external' nor 'name' are set

@@ -202,7 +202,6 @@ BLOCKED_KINDS=(
     "VMMigrationMigratingVM"
     "VMMigrationSource"
     "VMwareEngineCluster"
-    "VMwareEngineDNSForwarding"
     "VMwareEngineLoggingServer"
     "VMwareEngineManagementDNSZoneBinding"
     "VMwareEnginePrivateConnection"
