@@ -110,7 +110,6 @@ func (s *autoscalingPolicyServiceServer) UpdateAutoscalingPolicy(ctx context.Con
 	obj := proto.Clone(req.GetPolicy()).(*pb.AutoscalingPolicy)
 	obj.Name = fqn
 	s.populateDefaultsForAutoscalingPolicy(obj)
-
 	if err := s.storage.Update(ctx, fqn, obj); err != nil {
 		return nil, err
 	}

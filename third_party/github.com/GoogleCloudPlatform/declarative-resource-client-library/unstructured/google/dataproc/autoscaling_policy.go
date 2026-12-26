@@ -93,6 +93,9 @@ func AutoscalingPolicyToUnstructured(r *dclService.AutoscalingPolicy) *unstructu
 		}
 		u.Object["workerConfig"] = rWorkerConfig
 	}
+	if r.ClusterType != nil {
+		u.Object["clusterType"] = string(*r.ClusterType)
+	}
 	return u
 }
 
@@ -152,6 +155,13 @@ func UnstructuredToAutoscalingPolicy(u *unstructured.Resource) (*dclService.Auto
 			}
 		} else {
 			return nil, fmt.Errorf("r.BasicAlgorithm: expected map[string]interface{}")
+		}
+	}
+	if _, ok := u.Object["clusterType"]; ok {
+		if s, ok := u.Object["clusterType"].(string); ok {
+			r.ClusterType = dclService.AutoscalingPolicyClusterTypeEnumRef(s)
+		} else {
+			return nil, fmt.Errorf("r.ClusterType: expected string")
 		}
 	}
 	if _, ok := u.Object["location"]; ok {

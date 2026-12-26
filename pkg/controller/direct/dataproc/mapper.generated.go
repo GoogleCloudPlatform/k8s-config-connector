@@ -1513,31 +1513,31 @@ func ClusterWorkerConfigStatus_v1beta1_FromProto(mapCtx *direct.MapContext, in *
 }
 */
 
-/*
-found existing non-generated mapping function "ClusterWorkerConfigStatus_v1beta1_ToProto", skipping
-
-	func ClusterWorkerConfigStatus_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmdataprocv1beta1.ClusterWorkerConfigStatus) *pb.InstanceGroupConfig {
-		if in == nil {
-			return nil
-		}
-		out := &pb.InstanceGroupConfig{}
-		// MISSING: NumInstances
-		out.InstanceNames = in.InstanceNames
-		out.InstanceReferences = direct.Slice_ToProto(mapCtx, in.InstanceReferences, ClusterInstanceReferencesStatus_v1beta1_ToProto)
-		// MISSING: ImageURI
-		// MISSING: MachineTypeURI
-		// MISSING: DiskConfig
-		out.IsPreemptible = direct.ValueOf(in.IsPreemptible)
-		// MISSING: Preemptibility
-		out.ManagedGroupConfig = ClusterManagedGroupConfigStatus_v1beta1_ToProto(mapCtx, in.ManagedGroupConfig)
-		// MISSING: Accelerators
-		// MISSING: MinCPUPlatform
-		// MISSING: MinNumInstances
-		// MISSING: InstanceFlexibilityPolicy
-		// MISSING: StartupConfig
-		return out
+/* found existing non-generated mapping function "ClusterWorkerConfigStatus_v1beta1_ToProto", skipping
+func ClusterWorkerConfigStatus_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmdataprocv1beta1.ClusterWorkerConfigStatus) *pb.InstanceGroupConfig {
+	if in == nil {
+		return nil
 	}
+	out := &pb.InstanceGroupConfig{}
+	// MISSING: NumInstances
+	out.InstanceNames = in.InstanceNames
+	out.InstanceReferences = direct.Slice_ToProto(mapCtx, in.InstanceReferences, ClusterInstanceReferencesStatus_v1beta1_ToProto)
+	// MISSING: ImageURI
+	// MISSING: MachineTypeURI
+	// MISSING: DiskConfig
+	out.IsPreemptible = direct.ValueOf(in.IsPreemptible)
+	// MISSING: Preemptibility
+	out.ManagedGroupConfig = ClusterManagedGroupConfigStatus_v1beta1_ToProto(mapCtx, in.ManagedGroupConfig)
+	// MISSING: Accelerators
+	// MISSING: MinCPUPlatform
+	// MISSING: MinNumInstances
+	// MISSING: InstanceFlexibilityPolicy
+	// MISSING: StartupConfig
+	return out
+}
 */
+
+/* found existing non-generated mapping function "DataprocAutoscalingPolicySpec_v1beta1_FromProto", skipping
 func DataprocAutoscalingPolicySpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.AutoscalingPolicy) *krmdataprocv1beta1.DataprocAutoscalingPolicySpec {
 	if in == nil {
 		return nil
@@ -1551,6 +1551,9 @@ func DataprocAutoscalingPolicySpec_v1beta1_FromProto(mapCtx *direct.MapContext, 
 	// MISSING: Labels
 	return out
 }
+*/
+
+/* found existing non-generated mapping function "DataprocAutoscalingPolicySpec_v1beta1_ToProto", skipping
 func DataprocAutoscalingPolicySpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmdataprocv1beta1.DataprocAutoscalingPolicySpec) *pb.AutoscalingPolicy {
 	if in == nil {
 		return nil
@@ -1566,6 +1569,7 @@ func DataprocAutoscalingPolicySpec_v1beta1_ToProto(mapCtx *direct.MapContext, in
 	// MISSING: Labels
 	return out
 }
+*/
 
 /* found existing non-generated mapping function "DataprocBatchObservedState_v1alpha1_FromProto", skipping
 func DataprocBatchObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Batch) *krmdataprocv1alpha1.DataprocBatchObservedState {

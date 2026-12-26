@@ -33,6 +33,7 @@ Content-Type: application/json
       "scaleUpFactor": 0.4
     }
   },
+  "clusterType": 1,
   "id": "000000000000000000000",
   "secondaryWorkerConfig": {
     "maxInstances": 3
@@ -61,6 +62,7 @@ X-Xss-Protection: 0
       "scaleUpFactor": 0.4
     }
   },
+  "clusterType": 1,
   "id": "000000000000000000000",
   "name": "projects/${projectId}/regions/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}",
   "secondaryWorkerConfig": {
@@ -99,6 +101,7 @@ X-Xss-Protection: 0
       "scaleUpFactor": 0.4
     }
   },
+  "clusterType": 1,
   "id": "000000000000000000000",
   "name": "projects/${projectId}/regions/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}",
   "secondaryWorkerConfig": {
@@ -125,6 +128,7 @@ Content-Type: application/json
       "scaleUpFactor": 0.5
     }
   },
+  "clusterType": 1,
   "id": "000000000000000000000",
   "name": "projects/${projectId}/regions/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}",
   "secondaryWorkerConfig": {
@@ -156,6 +160,7 @@ X-Xss-Protection: 0
       "scaleUpFactor": 0.5
     }
   },
+  "clusterType": 1,
   "id": "000000000000000000000",
   "name": "projects/${projectId}/regions/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}",
   "secondaryWorkerConfig": {
@@ -193,6 +198,7 @@ X-Xss-Protection: 0
       "scaleUpFactor": 0.5
     }
   },
+  "clusterType": 1,
   "id": "000000000000000000000",
   "name": "projects/${projectId}/regions/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}",
   "secondaryWorkerConfig": {

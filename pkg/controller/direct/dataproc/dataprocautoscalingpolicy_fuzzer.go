@@ -40,12 +40,12 @@ func dataprocAutoscalingPolicyFuzzer() fuzztesting.KRMFuzzer {
 	f.SpecField(".basic_algorithm")
 	f.SpecField(".worker_config")
 	f.SpecField(".secondary_worker_config")
+	f.SpecField(".cluster_type")
 
 	f.Unimplemented_Identity(".id")
 	f.Unimplemented_Identity(".name")
 
 	f.Unimplemented_NotYetTriaged(".labels")
-	f.Unimplemented_NotYetTriaged(".cluster_type")
 
 	return f
 }

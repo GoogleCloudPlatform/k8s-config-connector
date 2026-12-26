@@ -147,6 +147,17 @@ components:
                     recommend at least a 2-worker scale-up for the cluster to scale.
                     A threshold of 0 means the autoscaler will scale up on any recommended
                     change. Bounds: . Default: 0.0.'
+        clusterType:
+          type: string
+          x-dcl-go-name: ClusterType
+          x-dcl-go-type: AutoscalingPolicyClusterTypeEnum
+          description: 'Immutable. Optional. The type of the clusters for which this autoscaling policy is to be configured. Possible values: CLUSTER_TYPE_UNSPECIFIED, STANDARD, ZERO_SCALE'
+          x-kubernetes-immutable: true
+          x-dcl-server-default: true
+          enum:
+          - CLUSTER_TYPE_UNSPECIFIED
+          - STANDARD
+          - ZERO_SCALE
         location:
           type: string
           x-dcl-go-name: Location

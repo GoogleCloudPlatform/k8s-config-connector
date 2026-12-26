@@ -4,7 +4,7 @@
 - **Resource Name:** `dataprocautoscalingpolicy-${uniqueId}`
 - **Source Log:** `_http.log` (6 total HTTP entries, 0 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:5d3815ec611e66e8`
+- **Integrity Hash:** `sha256:ce346d368006588a`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 

@@ -1771,6 +1771,11 @@ func (in *DataprocAutoscalingPolicySpec) DeepCopyInto(out *DataprocAutoscalingPo
 		*out = new(SecondaryInstanceGroupAutoscalingPolicyConfig)
 		(*in).DeepCopyInto(*out)
 	}
+	if in.ClusterType != nil {
+		in, out := &in.ClusterType, &out.ClusterType
+		*out = new(string)
+		**out = **in
+	}
 	if in.ProjectRef != nil {
 		in, out := &in.ProjectRef, &out.ProjectRef
 		*out = new(parent.ProjectRef)
