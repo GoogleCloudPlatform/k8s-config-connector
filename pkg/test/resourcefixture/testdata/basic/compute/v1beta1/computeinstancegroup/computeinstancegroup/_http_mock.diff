@@ -1,84 +1,84 @@
-921c921,923
+1147c1147,1149
 < GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroups/${instanceGroupID}?alt=json&prettyPrint=false
 ---
 > GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroups/${instanceGroupID}
 > Content-Type: application/json
 > X-Goog-Api-Version: 2026-11-01
-949c951
+1175c1177
 < POST https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroups?alt=json&prettyPrint=false
 ---
 > POST https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroups
-950a953
+1176a1179
 > X-Goog-Api-Version: 2026-11-01
-964c967,968
+1190c1193,1194
 <   "network": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}"
 ---
 >   "network": "projects/${projectId}/global/networks/${networkID}",
 >   "zone": "us-central1-a"
-995c999,1001
+1221c1225,1227
 < GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/operations/${operationID}?alt=json&prettyPrint=false
 ---
 > GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/operations/${operationID}
 > Content-Type: application/json
 > X-Goog-Api-Version: 2026-11-01
-1026c1032
+1252c1258
 < POST https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroups/${instanceGroupID}/addInstances?alt=json&prettyPrint=false
 ---
 > POST https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroups/${instanceGroupID}/addInstances
-1027a1034
+1253a1260
 > X-Goog-Api-Version: 2026-11-01
-1032c1039
+1258c1265
 <       "instance": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instances/${instanceID}"
 ---
 >       "instance": "projects/${projectId}/zones/us-central1-a/instances/${instanceID}"
-1035c1042
+1261c1268
 <       "instance": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instances/${instanceID}"
 ---
 >       "instance": "projects/${projectId}/zones/us-central1-a/instances/${instanceID}"
-1068c1075,1077
+1294c1301,1303
 < GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/operations/${operationID}?alt=json&prettyPrint=false
 ---
 > GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/operations/${operationID}
 > Content-Type: application/json
 > X-Goog-Api-Version: 2026-11-01
-1099c1108,1110
+1325c1334,1336
 < GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroups/${instanceGroupID}?alt=json&prettyPrint=false
 ---
 > GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroups/${instanceGroupID}
 > Content-Type: application/json
 > X-Goog-Api-Version: 2026-11-01
-1135c1146
+1361c1372
 < POST https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroups/${instanceGroupID}/listInstances?alt=json&prettyPrint=false
 ---
 > POST https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroups/${instanceGroupID}/listInstances
-1136a1148
+1362a1374
 > X-Goog-Api-Version: 2026-11-01
-1139c1151,1153
+1365c1377,1379
 <   "instanceState": "ALL"
 ---
 >   "instanceGroup": "${instanceGroupID}",
 >   "project": "${projectId}",
 >   "zone": "us-central1-a"
-1189c1203,1206
+1415c1429,1432
 < GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroups/${instanceGroupID}?alt=json&prettyPrint=false
 ---
 > # Phase: UPDATE
 > GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroups/${instanceGroupID}
 > Content-Type: application/json
 > X-Goog-Api-Version: 2026-11-01
-1225c1242
+1451c1468
 < POST https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroups/${instanceGroupID}/listInstances?alt=json&prettyPrint=false
 ---
 > POST https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroups/${instanceGroupID}/listInstances
-1226a1244
+1452a1470
 > X-Goog-Api-Version: 2026-11-01
-1229c1247,1249
+1455c1473,1475
 <   "instanceState": "ALL"
 ---
 >   "instanceGroup": "${instanceGroupID}",
 >   "project": "${projectId}",
 >   "zone": "us-central1-a"
-1279,1280c1299,1314
+1505,1506c1525,1540
 < # Phase: UPDATE
 < GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroups/${instanceGroupID}?alt=json&prettyPrint=false
 ---
@@ -98,10 +98,10 @@
 >     }
 >   ]
 > }
-1293,1294d1326
+1519,1520d1552
 <   "creationTimestamp": "2024-04-01T12:34:56.123456Z",
 <   "fingerprint": "abcdef0123A=",
-1296,1310c1328,1338
+1522,1536c1554,1564
 <   "kind": "compute#instanceGroup",
 <   "name": "${instanceGroupID}",
 <   "namedPorts": [
@@ -129,20 +129,20 @@
 >   "targetId": "${instanceGroupID}",
 >   "targetLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroups/${instanceGroupID}",
 >   "user": "user@example.com",
-1316c1344
+1542c1570
 < POST https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroups/${instanceGroupID}/listInstances?alt=json&prettyPrint=false
 ---
 > GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/operations/${operationID}
-1318,1321c1346
+1544,1547c1572
 < 
 < {
 <   "instanceState": "ALL"
 < }
 ---
 > X-Goog-Api-Version: 2026-11-01
-1333a1359
+1559a1585
 >   "endTime": "2024-04-01T12:34:56.123456Z",
-1335,1365c1361,1372
+1561,1591c1587,1598
 <   "items": [
 <     {
 <       "instance": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instances/${instanceID}",
@@ -187,23 +187,23 @@
 >   "targetLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroups/${instanceGroupID}",
 >   "user": "user@example.com",
 >   "zone": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a"
-1370c1377
+1596c1603
 < POST https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroups/${instanceGroupID}/removeInstances?alt=json&prettyPrint=false
 ---
 > POST https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroups/${instanceGroupID}/removeInstances
-1371a1379
+1597a1605
 > X-Goog-Api-Version: 2026-11-01
-1409c1417,1419
+1635c1643,1645
 < GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/operations/${operationID}?alt=json&prettyPrint=false
 ---
 > GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/operations/${operationID}
 > Content-Type: application/json
 > X-Goog-Api-Version: 2026-11-01
-1440c1450
+1666c1676
 < POST https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroups/${instanceGroupID}/setNamedPorts?alt=json&prettyPrint=false
 ---
 > GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroups/${instanceGroupID}
-1442,1454c1452
+1668,1680c1678
 < 
 < {
 <   "namedPorts": [
@@ -219,10 +219,10 @@
 < }
 ---
 > X-Goog-Api-Version: 2026-11-01
-1466a1465,1466
+1692a1691,1692
 >   "creationTimestamp": "2024-04-01T12:34:56.123456Z",
 >   "fingerprint": "abcdef0123A=",
-1468,1478c1468,1482
+1694,1704c1694,1708
 <   "insertTime": "2024-04-01T12:34:56.123456Z",
 <   "kind": "compute#operation",
 <   "name": "${operationID}",
@@ -250,7 +250,7 @@
 >   "network": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
 >   "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroups/${instanceGroupID}",
 >   "size": 1,
-1484c1488,1496
+1710c1714,1722
 < GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/operations/${operationID}?alt=json&prettyPrint=false
 ---
 > POST https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroups/${instanceGroupID}/listInstances
@@ -262,9 +262,9 @@
 >   "project": "${projectId}",
 >   "zone": "us-central1-a"
 > }
-1497d1508
+1723d1734
 <   "endTime": "2024-04-01T12:34:56.123456Z",
-1499,1510c1510,1526
+1725,1736c1736,1752
 <   "insertTime": "2024-04-01T12:34:56.123456Z",
 <   "kind": "compute#operation",
 <   "name": "${operationID}",
@@ -295,51 +295,51 @@
 >     }
 >   ],
 >   "kind": "compute#instanceGroupsListInstances"
-1515c1531,1534
+1741c1757,1760
 < GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroups/${instanceGroupID}?alt=json&prettyPrint=false
 ---
 > # Phase: DELETE
 > GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroups/${instanceGroupID}
 > Content-Type: application/json
 > X-Goog-Api-Version: 2026-11-01
-1551c1570
+1777c1796
 < POST https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroups/${instanceGroupID}/listInstances?alt=json&prettyPrint=false
 ---
 > POST https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroups/${instanceGroupID}/listInstances
-1552a1572
+1778a1798
 > X-Goog-Api-Version: 2026-11-01
-1555c1575,1577
+1781c1801,1803
 <   "instanceState": "ALL"
 ---
 >   "instanceGroup": "${instanceGroupID}",
 >   "project": "${projectId}",
 >   "zone": "us-central1-a"
-1591,1592c1613,1615
+1817,1818c1839,1841
 < # Phase: DELETE
 < GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroups/${instanceGroupID}?alt=json&prettyPrint=false
 ---
 > GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroups/${instanceGroupID}
 > Content-Type: application/json
 > X-Goog-Api-Version: 2026-11-01
-1628c1651
+1854c1877
 < POST https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroups/${instanceGroupID}/listInstances?alt=json&prettyPrint=false
 ---
 > POST https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroups/${instanceGroupID}/listInstances
-1629a1653
+1855a1879
 > X-Goog-Api-Version: 2026-11-01
-1632c1656,1658
+1858c1882,1884
 <   "instanceState": "ALL"
 ---
 >   "instanceGroup": "${instanceGroupID}",
 >   "project": "${projectId}",
 >   "zone": "us-central1-a"
-1668c1694,1696
+1894c1920,1922
 < DELETE https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroups/${instanceGroupID}?alt=json&prettyPrint=false
 ---
 > DELETE https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroups/${instanceGroupID}
 > Content-Type: application/json
 > X-Goog-Api-Version: 2026-11-01
-1698c1726,1728
+1924c1952,1954
 < GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/operations/${operationID}?alt=json&prettyPrint=false
 ---
 > GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/operations/${operationID}
