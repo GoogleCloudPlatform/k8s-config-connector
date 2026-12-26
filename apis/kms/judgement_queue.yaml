@@ -25,29 +25,39 @@ entries:
     group: kms.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
-    status: open
+    status: resolved
+    resolution: edited
+    note: finalized KRM types, inlined ProjectAndLocationRef, removed inapplicable ResourceID as KMSEKMConfig is a singleton resource, and converted defaultEkmConnection to defaultEkmConnectionRef
   - kind: KMSEKMConfig
     group: kms.cnrm.cloud.google.com
     reason: empty-observedstate
     detail: nothing was generated into status.observedState; the proto probably marks no field OUTPUT_ONLY, so output fields landed in the Spec. Decide what belongs in status
-    status: open
+    status: resolved
+    resolution: edited
+    note: proto message EkmConfig has no output-only fields other than name (used for identity); removed unused ObservedState from status
   - kind: KMSEKMConfig
     group: kms.cnrm.cloud.google.com
     reason: identity-server-generated-id
     detail: proto marks the resource .name field OUTPUT_ONLY; confirm whether the resource ID is server-generated or client-specified via a Create request *_id parameter
-    status: open
+    status: resolved
+    resolution: accepted
+    note: KMSEKMConfig is a singleton resource at projects/{project}/locations/{location}/ekmConfig without a client-specified ID parameter; implements IdentityV2
   - kind: KMSEKMConfig
     group: kms.cnrm.cloud.google.com
     field: .spec.defaultEkmConnection
     reason: authoritative-proto-reference
     detail: the proto marks this field as a reference to cloudkms.googleapis.com/EkmConnection (google.api.resource_reference); confirm whether it should be a KCC reference
-    status: open
+    status: resolved
+    resolution: edited
+    note: converted to defaultEkmConnectionRef (*KMSEkmConnectionRef)
   - kind: KMSEKMConfig
     group: kms.cnrm.cloud.google.com
     field: .spec.location
     reason: location-or-parent-ref
     detail: parent.ProjectAndLocationRef in apis/common/parent, inlined, could replace projectRef and location; the CRD keeps the same keys
-    status: open
+    status: resolved
+    resolution: edited
+    note: replaced ProjectRef and Location with inlined *parent.ProjectAndLocationRef
   - kind: KMSEkmConnection
     group: kms.cnrm.cloud.google.com
     reason: untriaged-bulk-generation

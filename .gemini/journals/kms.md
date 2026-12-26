@@ -34,3 +34,17 @@
   - Added `KMSEKMConfig` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
   - Recorded 5 judgement queue items in `apis/kms/judgement_queue.yaml` with status `open` for Step 1b triage.
 
+### 2026-12-26 KMSEKMConfig Judgement Queue Triage (Step 1b)
+- **Context**: Greenfield Step 1b triage of `judgement_queue.yaml` and finalization of direct KRM types and identity for `KMSEKMConfig` (Issue #19855).
+- **Details**:
+  - `KMSEKMConfig` is a regional project-level singleton resource (`projects/{project}/locations/{location}/ekmConfig`).
+  - Replaced separate `projectRef` and `location` fields with inlined `*parent.ProjectAndLocationRef`.
+  - Removed inapplicable `ResourceID` field since it is a singleton resource whose resource ID is not user-configurable or server-generated.
+  - Converted `defaultEkmConnection` (`*string`) to `DefaultEkmConnectionRef *KMSEkmConnectionRef` (`defaultEkmConnectionRef`), resolving `authoritative-proto-reference`.
+  - Removed unused/commented-out `ObservedState` since `EkmConfig` has no output-only fields other than `name` (which maps to identity).
+  - Confirmed identity implements `identity.IdentityV2` using `projects/{project}/locations/{location}/ekmConfig`.
+  - Resolved all 5 entries for `KMSEKMConfig` in `apis/kms/judgement_queue.yaml`.
+  - Regenerated deepcopy, mappers, and CRDs via `apis/kms/generate.sh`.
+  - Updated golden exceptions in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+
+

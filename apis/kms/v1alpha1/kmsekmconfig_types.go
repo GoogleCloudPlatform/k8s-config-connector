@@ -20,7 +20,7 @@
 package v1alpha1
 
 import (
-	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
+	parent "github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/parent"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -31,19 +31,13 @@ var KMSEKMConfigGVK = GroupVersion.WithKind("KMSEKMConfig")
 // +kcc:spec:proto=google.cloud.kms.v1.EkmConfig
 // +kcc:required-from-proto
 type KMSEKMConfigSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
+	*parent.ProjectAndLocationRef `json:",inline"`
 
-	// The location of this resource.
-	Location *string `json:"location"`
-
-	// The KMSEKMConfig name. If not given, the metadata.name will be used.
-	ResourceID *string `json:"resourceID,omitempty"`
 	// Optional. Resource name of the default
 	//  [EkmConnection][google.cloud.kms.v1.EkmConnection]. Setting this field to
 	//  the empty string removes the default.
 	// +kcc:proto:field=google.cloud.kms.v1.EkmConfig.default_ekm_connection
-	DefaultEkmConnection *string `json:"defaultEkmConnection,omitempty"`
+	DefaultEkmConnectionRef *KMSEkmConnectionRef `json:"defaultEkmConnectionRef,omitempty"`
 }
 
 // KMSEKMConfigStatus defines the config connector machine state of KMSEKMConfig
@@ -57,15 +51,7 @@ type KMSEKMConfigStatus struct {
 
 	// A unique specifier for the KMSEKMConfig resource in GCP.
 	ExternalRef *string `json:"externalRef,omitempty"`
-
-	// ObservedState is the state of the resource as most recently observed in GCP.
-	// ObservedState *KMSEKMConfigObservedState `json:"observedState,omitempty"`
 }
-
-// KMSEKMConfigObservedState is the state of the KMSEKMConfig resource as most recently observed in GCP.
-// +kcc:observedstate:proto=google.cloud.kms.v1.EkmConfig
-// type KMSEKMConfigObservedState struct {
-// }
 
 // +genclient
 // +k8s:deepcopy-gen:interfaces=k8s.io/apimachinery/pkg/runtime.Object
