@@ -21,9 +21,11 @@ import (
 	gcp "cloud.google.com/go/networksecurity/apiv1"
 	pb "cloud.google.com/go/networksecurity/apiv1/networksecuritypb"
 	"google.golang.org/api/option"
+	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/fieldmaskpb"
 
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/networksecurity/v1alpha1"
+	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/config"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/common"
@@ -222,12 +224,30 @@ func compareAuthzPolicy(ctx context.Context, actual, desired *pb.AuthzPolicy) (*
 	maskedActual.Name = desired.Name
 	maskedActual.Labels = actual.Labels
 
+	clonedDesired := proto.Clone(desired).(*pb.AuthzPolicy)
+
+	// Normalize target resource URLs (e.g. trimming compute URI prefixes)
+	if clonedDesired.Target != nil {
+		for i, r := range clonedDesired.Target.Resources {
+			clonedDesired.Target.Resources[i] = refsv1beta1.TrimComputeURIPrefix(r)
+		}
+	}
+	if maskedActual.Target != nil {
+		for i, r := range maskedActual.Target.Resources {
+			maskedActual.Target.Resources[i] = refsv1beta1.TrimComputeURIPrefix(r)
+		}
+	}
+
+	// Sort repeated fields (such as http_rules, network_rules, target.resources) to prevent spurious diffs due to ordering
+	common.SortRepeatedFields(clonedDesired.ProtoReflect())
+	common.SortRepeatedFields(maskedActual.ProtoReflect())
+
 	// policy_profile is immutable in GCP, but check if user attempted to change it
 	if actual.PolicyProfile != desired.PolicyProfile {
 		return nil, nil, fmt.Errorf("field policyProfile is immutable and cannot be updated")
 	}
 
-	diffs, updateMask, err := common.DiffForTopLevelFields(ctx, desired.ProtoReflect(), maskedActual.ProtoReflect())
+	diffs, updateMask, err := common.DiffForTopLevelFields(ctx, clonedDesired.ProtoReflect(), maskedActual.ProtoReflect())
 	if err != nil {
 		return nil, nil, err
 	}

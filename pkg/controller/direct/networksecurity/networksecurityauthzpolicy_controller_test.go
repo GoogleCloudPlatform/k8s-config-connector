@@ -19,6 +19,7 @@ import (
 	"net/http"
 	"testing"
 
+	pb "cloud.google.com/go/networksecurity/apiv1/networksecuritypb"
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/networksecurity/v1alpha1"
 	refs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/config"
@@ -97,5 +98,72 @@ func TestNetworkSecurityAuthzPolicy_KRMPrefixedLabels(t *testing.T) {
 	}
 	if labels["managed-by-cnrm"] != "true" {
 		t.Errorf("expected managed-by-cnrm=true, got %q", labels["managed-by-cnrm"])
+	}
+}
+
+func TestCompareAuthzPolicy_Idempotent(t *testing.T) {
+	ctx := context.Background()
+
+	// Desired policy has relative resource path in target.resources
+	desired := &pb.AuthzPolicy{
+		Name:          "projects/test-project/locations/global/authzPolicies/test-policy",
+		Action:        pb.AuthzPolicy_ALLOW,
+		PolicyProfile: pb.AuthzPolicy_REQUEST_AUTHZ,
+		Target: &pb.AuthzPolicy_Target{
+			Resources: []string{
+				"projects/test-project/regions/us-central1/forwardingRules/fr-1",
+				"projects/test-project/regions/us-central1/forwardingRules/fr-2",
+			},
+		},
+		HttpRules: []*pb.AuthzPolicy_AuthzRule{
+			{
+				From: &pb.AuthzPolicy_AuthzRule_From{
+					Sources: []*pb.AuthzPolicy_AuthzRule_From_RequestSource{
+						{
+							IpBlocks: []*pb.AuthzPolicy_AuthzRule_IpBlock{
+								{Prefix: "10.0.0.0", Length: 24},
+							},
+						},
+					},
+				},
+			},
+		},
+	}
+
+	// Actual policy returned from GCP has full HTTPS URL in target.resources and reversed order
+	actual := &pb.AuthzPolicy{
+		Name:          "projects/test-project/locations/global/authzPolicies/test-policy",
+		Action:        pb.AuthzPolicy_ALLOW,
+		PolicyProfile: pb.AuthzPolicy_REQUEST_AUTHZ,
+		Target: &pb.AuthzPolicy_Target{
+			Resources: []string{
+				"https://compute.googleapis.com/compute/v1/projects/test-project/regions/us-central1/forwardingRules/fr-2",
+				"https://compute.googleapis.com/compute/v1/projects/test-project/regions/us-central1/forwardingRules/fr-1",
+			},
+		},
+		HttpRules: []*pb.AuthzPolicy_AuthzRule{
+			{
+				From: &pb.AuthzPolicy_AuthzRule_From{
+					Sources: []*pb.AuthzPolicy_AuthzRule_From_RequestSource{
+						{
+							IpBlocks: []*pb.AuthzPolicy_AuthzRule_IpBlock{
+								{Prefix: "10.0.0.0", Length: 24},
+							},
+						},
+					},
+				},
+			},
+		},
+	}
+
+	diffs, updateMask, err := compareAuthzPolicy(ctx, actual, desired)
+	if err != nil {
+		t.Fatalf("compareAuthzPolicy returned error: %v", err)
+	}
+	if diffs.HasDiff() {
+		t.Errorf("expected no diff, but got diff: %+v", diffs.Fields)
+	}
+	if len(updateMask.GetPaths()) > 0 {
+		t.Errorf("expected empty updateMask, but got: %v", updateMask.GetPaths())
 	}
 }
