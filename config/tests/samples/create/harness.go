@@ -675,6 +675,21 @@ func NewHarness(ctx context.Context, t *testing.T, opts ...HarnessOption) *Harne
 		createProject("shared-reservations-project")
 		createProject("kcc-identity-platform")
 		createProject("kcc-recaptcha-enterprise")
+
+		// Initialize IdentityPlatform for kcc-identity-platform so config exists
+		{
+			req, err := http.NewRequestWithContext(ctx, "POST", "https://identitytoolkit.googleapis.com/v2/projects/kcc-identity-platform/identityPlatform:initializeAuth", strings.NewReader("{}"))
+			if err != nil {
+				t.Fatalf("error creating initializeAuth request: %v", err)
+			}
+			req.Header.Set("Content-Type", "application/json")
+			resp, err := kccConfig.HTTPClient.Do(req)
+			if err != nil {
+				t.Fatalf("error initializing identity platform for mock: %v", err)
+			}
+			resp.Body.Close()
+		}
+
 		mockProject := createProject("mock-project")
 		if strings.Contains(t.Name(), "apihubruntimeprojectattachment") || strings.Contains(t.Name(), "accesscontextmanagerserviceperimeter") {
 			harnessGlobalMutex.Lock()
@@ -2070,6 +2085,8 @@ func MaybeSkip(t *testing.T, testKey string, resources []*unstructured.Unstructu
 			case schema.GroupKind{Group: "testing.cnrm.cloud.google.com", Kind: "TestingTestMatrix"}:
 
 			case schema.GroupKind{Group: "oracledatabase.cnrm.cloud.google.com", Kind: "OracleDatabaseExascaleDBStorageVault"}:
+
+			case schema.GroupKind{Group: "identityplatform.cnrm.cloud.google.com", Kind: "IdentityPlatformConfig"}:
 
 			default:
 				t.Skipf("gk %v not suppported by mock gcp %v; skipping", gvk.GroupKind(), testKey)

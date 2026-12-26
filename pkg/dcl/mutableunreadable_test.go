@@ -472,6 +472,12 @@ func TestGetMutableButUnreadableDCLPathsInObject(t *testing.T) {
 											"x-dcl-mutable-unreadable": true,
 										},
 									},
+									"sibling1": {
+										Type: "string",
+									},
+									"sibling2": {
+										Type: "string",
+									},
 								},
 							},
 						},

@@ -1,0 +1,154 @@
+apiVersion: identityplatform.cnrm.cloud.google.com/v1beta1
+kind: IdentityPlatformConfig
+metadata:
+  annotations:
+    cnrm.cloud.google.com/management-conflict-prevention-policy: none
+    cnrm.cloud.google.com/mutable-but-unreadable-fields: '{"spec":{"notification":{"sendEmail":{"smtp":{"password":{"value":"sample-password"}}}}}}'
+    cnrm.cloud.google.com/observed-secret-versions: (removed)
+    cnrm.cloud.google.com/state-into-spec: absent
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 2
+  labels:
+    cnrm-test: "true"
+  name: identityplatformconfig-${uniqueId}
+  namespace: ${uniqueId}
+spec:
+  authorizedDomains:
+  - localhost
+  - identityplatformconfig-${uniqueId}.firebaseapp.com
+  - identityplatformconfig-${uniqueId}.web.app
+  blockingFunctions:
+    triggers:
+      beforeCreate:
+        functionUriRef:
+          name: cloudfunctionsfunction-2-${uniqueId}
+  client:
+    permissions:
+      disabledUserDeletion: false
+      disabledUserSignup: false
+  mfa:
+    state: DISABLED
+  monitoring:
+    requestLogging:
+      enabled: false
+  multiTenant:
+    allowTenants: true
+    defaultTenantLocationRef:
+      kind: Folder
+      name: folder-${uniqueId}
+  notification:
+    defaultLocale: zh
+    sendEmail:
+      callbackUri: https://identityplatformconfig-${uniqueId}.firebaseapp.com/__/auth/new-action
+      changeEmailTemplate:
+        body: |-
+          <p>Hello %DISPLAY_NAME%,</p>
+          <p>Your sign-in email for %APP_NAME% was changed to %NEW_EMAIL%.</p>
+          <p>If you didn’t ask to change your email, follow this link to reset your sign-in email.</p>
+          <p><a href='%LINK%'>%LINK%</a></p>
+          <p>Thanks,</p>
+          <p>Your %APP_NAME% team</p>
+        bodyFormat: PLAIN_TEXT
+        replyTo: new-noreply
+        senderDisplayName: DCL
+        senderLocalPart: new-noreply
+        subject: The sign-in email was changed for %APP_NAME%
+      dnsInfo:
+        useCustomDomain: false
+      method: DEFAULT
+      resetPasswordTemplate:
+        body: |-
+          <p>Hello,</p>
+          <p>Follow this link to reset your %APP_NAME% password for your %EMAIL% account.</p>
+          <p><a href='%LINK%'>%LINK%</a></p>
+          <p>If you didn’t ask to reset your password, you can ignore this email.</p>
+          <p>Thanks,</p>
+          <p>Your %APP_NAME% team</p>
+        bodyFormat: PLAIN_TEXT
+        replyTo: new-noreply
+        senderDisplayName: DCL
+        senderLocalPart: new-noreply
+        subject: Reset the password for %APP_NAME%
+      revertSecondFactorAdditionTemplate:
+        body: |-
+          <p>Hello %DISPLAY_NAME%,</p>
+          <p>Your account in %APP_NAME% has been updated with a phone number %SECOND_FACTOR% for 2-step verification.</p>
+          <p>If you didn't add this phone number for 2-step verification, click the link below to remove it.</p>
+          <p><a href='%LINK%'>%LINK%</a></p>
+          <p>Thanks,</p>
+          <p>Your %APP_NAME% team</p>
+        bodyFormat: PLAIN_TEXT
+        replyTo: new-noreply
+        senderDisplayName: DCL
+        senderLocalPart: new-noreply
+        subject: You've added 2 step verification to the %APP_NAME% account.
+      smtp:
+        host: google.com
+        password:
+          value: sample-password
+        port: 80
+        securityMode: START_TLS
+        senderEmail: magic-modules-eng@google.com
+        username: new-sample-username
+      verifyEmailTemplate:
+        body: |-
+          <p>Hello %DISPLAY_NAME%,</p>
+          <p>Follow this link to verify your email address.</p>
+          <p><a href='%LINK%'>%LINK%</a></p>
+          <p>If you didn’t ask to verify this address, you can ignore this email.</p>
+          <p>Thanks,</p>
+          <p>Your %APP_NAME% team</p>
+        bodyFormat: PLAIN_TEXT
+        replyTo: new-noreply
+        senderDisplayName: DCL
+        senderLocalPart: new-noreply
+        subject: Verify the email for %APP_NAME%
+    sendSms:
+      useDeviceLocale: false
+  projectRef:
+    external: projects/kcc-identity-platform
+  quota:
+    signUpQuotaConfig:
+      quota: 2
+      quotaDuration: 1209600s
+      startTime: "2022-08-20T00:22:56.247547Z"
+  signIn:
+    allowDuplicateEmails: false
+    anonymous:
+      enabled: false
+    email:
+      enabled: true
+      passwordRequired: false
+    phoneNumber:
+      enabled: false
+      testPhoneNumbers:
+        +52 –  55 – 1234 5678: "000001"
+status:
+  client:
+    apiKey: AIzaSyFakeKeyForTesting1234567890
+    firebaseSubdomain: kcc-identity-platform
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  notification:
+    sendEmail:
+      dnsInfo:
+        customDomainState: NOT_STARTED
+        domainVerificationRequestTime: "1970-01-01T00:00:00Z"
+    sendSms:
+      smsTemplate:
+        content: '%LOGIN_CODE% is your verification code for %APP_NAME%.'
+  observedGeneration: 2
+  signIn:
+    hashConfig:
+      algorithm: SCRYPT
+      memoryCost: 14
+      rounds: 8
+      saltSeparator: Bw==
+      signerKey: Sxx7Rrdb1vGf67ofWR3GCtCpI1b5Lgn5dspxgdpRc5ugvrQ+UaNvYwEofF0+27tdWq4N6QovgeYVtZVmyS2fwg==
+  subtype: IDENTITY_PLATFORM
