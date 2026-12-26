@@ -421,7 +421,7 @@ func testFixturesInSeries(ctx context.Context, t *testing.T, scenarioOptions Sce
 						// or tests including direct-only features.
 					} else if fixture.Name == "tagbinding_secretmanagersecret-direct" {
 						t.Logf("skipping scenario with fallback to old controller for direct-only test %q", fixture.TestKey)
-					} else if fixture.Name == "dataproccluster-flexiblevm" || fixture.Name == "dataproccluster-driverpool" {
+					} else if fixture.Name == "dataproccluster-flexiblevm" || fixture.Name == "dataproccluster-driverpool" || fixture.Name == "dataproccluster-features" {
 						t.Logf("skipping scenario with fallback to old controller for test %q", fixture.TestKey)
 					} else if fixture.Name == "networkservicesgateway-swp" {
 						t.Logf("skipping scenario with fallback to old controller for direct-only test %q", fixture.TestKey)

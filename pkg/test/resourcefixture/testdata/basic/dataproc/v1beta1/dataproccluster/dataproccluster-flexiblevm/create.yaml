@@ -41,3 +41,6 @@ spec:
           - machineTypes:
             - "n4-standard-2"
             rank: 0
+        provisioningModelMix:
+          standardCapacityBase: 1
+          standardCapacityPercentAboveBase: 100
