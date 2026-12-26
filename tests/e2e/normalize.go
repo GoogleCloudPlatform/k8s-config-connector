@@ -291,6 +291,10 @@ func buildKRMNormalizer(t *testing.T, u *unstructured.Unstructured, project test
 		visitor.replacePaths[".status.privateKey"] = mockiam.DummyPrivateKey
 		visitor.replacePaths[".status.publicKey"] = mockiam.DummyPublicKeyData
 	}
+	if u.GroupVersionKind().Group == "iam.cnrm.cloud.google.com" && u.GroupVersionKind().Kind == "IAMWorkforcePoolProvider" {
+		visitor.replacePaths[".status.oidc.clientSecret.value.thumbprint"] = "00000000-0000-0000-0000-000000000001"
+		visitor.replacePaths[".status.extraAttributesOauth2Client.clientSecret.value.thumbprint"] = "00000000-0000-0000-0000-000000000001"
+	}
 
 	// Specific to KMS
 	if u.GroupVersionKind().Group == "kms.cnrm.cloud.google.com" && u.GroupVersionKind().Kind == "KMSSecretCiphertext" {

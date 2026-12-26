@@ -1,0 +1,63 @@
+apiVersion: iam.cnrm.cloud.google.com/v1beta1
+kind: IAMWorkforcePoolProvider
+metadata:
+  annotations:
+    cnrm.cloud.google.com/management-conflict-prevention-policy: none
+    cnrm.cloud.google.com/mutable-but-unreadable-fields: '{"spec":{"extraAttributesOauth2Client":{"clientSecret":{"value":{"plainText":{"value":"extra-client-secret-updated"}}}},"oidc":{"clientSecret":{"value":{"plainText":{"value":"new-client-secret"}}}}}}'
+    cnrm.cloud.google.com/observed-secret-versions: (removed)
+    cnrm.cloud.google.com/state-into-spec: absent
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 3
+  labels:
+    cnrm-test: "true"
+  name: iamwfpp-${uniqueId}
+  namespace: ${uniqueId}
+spec:
+  attributeMapping:
+    google.subject: "false"
+  extraAttributesOauth2Client:
+    attributesType: AZURE_AD_GROUPS_ID
+    clientId: extra-client-id
+    clientSecret:
+      value:
+        plainText:
+          value: extra-client-secret-updated
+    issuerUri: https://login.microsoftonline.com/9122454f-c0c1-4f39-991b-176324932492/v2.0
+    queryParameters:
+      filter: startswith(displayName, 'updated')
+  location: global
+  oidc:
+    clientId: new-client-id
+    clientSecret:
+      value:
+        plainText:
+          value: new-client-secret
+    issuerUri: https://login.microsoftonline.com/9122454f-c0c1-4f39-991b-176324932492/v2.0
+    jwksJson: '{"keys":[{"kty":"RSA","alg":"RS256","use":"sig","kid":"xH9DJH3N086Ags8JL6IQzeQh1p8","n":"kb4gbJTXZw_YSZgWV56WlWs08NZA92CwmXl_i21SrLdik93Si50VhmmNq5NsFVVQSiZGfEIILg-R_QN1WCYl6AJM8qIBKw-LbY8cD6_Fqijuzj8zxZ7DS-xaietTU5YO6ic5y9_rufRoBbiJB0i65u6ST7j5QQcOa2yXMoV2MN473D-0SPc4FQchrIHEvbbiPvsVFqB_p1WVvoiP5zs_QRWErQh14ngxnEq1-gUOwPawR1GCQeqpPNkiY_EnlJBQaEz53lVt8ka1UiDcq9YWE78tsiJBmkRdp_Qrn8ysZhNQVtB4R11lWpdrzLzW9EuX1quVpA2j67LewesgsxQu4Q","e":"AQAB"}]}'
+    webSsoConfig:
+      additionalScopes:
+      - roles
+      assertionClaimsBehavior: ONLY_ID_TOKEN_CLAIMS
+      responseType: ID_TOKEN
+  resourceID: iamwfpp-${uniqueId}
+  workforcePoolRef:
+    name: iamworkforcepool-${uniqueId}
+status:
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  extraAttributesOauth2Client:
+    clientSecret:
+      value:
+        thumbprint: 00000000-0000-0000-0000-000000000001
+  observedGeneration: 3
+  oidc:
+    clientSecret:
+      value:
+        thumbprint: 00000000-0000-0000-0000-000000000001
+  state: ACTIVE

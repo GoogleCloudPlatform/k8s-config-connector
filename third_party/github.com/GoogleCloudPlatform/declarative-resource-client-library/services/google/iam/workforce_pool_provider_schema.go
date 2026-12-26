@@ -150,6 +150,84 @@ func DCLWorkforcePoolProviderSchema() *dcl.Schema {
 								Description: "Output only. The resource name of the provider. Format: `locations/{location}/workforcePools/{workforce_pool_id}/providers/{provider_id}`",
 								Immutable:   true,
 							},
+							"extraAttributesOauth2Client": &dcl.Property{
+								Type:        "object",
+								GoName:      "ExtraAttributesOAuth2Client",
+								GoType:      "WorkforcePoolProviderExtraAttributesOAuth2Client",
+								Description: "Optional. The OAuth 2.0 client configuration for retrieving additional user attributes from the identity provider.",
+								Required: []string{
+									"attributesType",
+									"clientId",
+									"clientSecret",
+									"issuerUri",
+								},
+								Properties: map[string]*dcl.Property{
+									"attributesType": &dcl.Property{
+										Type:        "string",
+										GoName:      "AttributesType",
+										GoType:      "WorkforcePoolProviderExtraAttributesOAuth2ClientAttributesTypeEnum",
+										Description: "Required. Specifies the IdP and the type of claims to be fetched. Possible values: ATTRIBUTES_TYPE_UNSPECIFIED, AZURE_AD_GROUPS_MAIL, AZURE_AD_GROUPS_ID, AZURE_AD_GROUPS_DISPLAY_NAME",
+										Enum: []string{
+											"ATTRIBUTES_TYPE_UNSPECIFIED",
+											"AZURE_AD_GROUPS_MAIL",
+											"AZURE_AD_GROUPS_ID",
+											"AZURE_AD_GROUPS_DISPLAY_NAME",
+										},
+									},
+									"clientId": &dcl.Property{
+										Type:        "string",
+										GoName:      "ClientId",
+										Description: "Required. The OAuth 2.0 client ID used to retrieve extra attributes.",
+									},
+									"clientSecret": &dcl.Property{
+										Type:        "object",
+										GoName:      "ClientSecret",
+										GoType:      "WorkforcePoolProviderExtraAttributesOAuth2ClientClientSecret",
+										Description: "Required. The OAuth 2.0 client secret for retrieving extra attributes from the identity provider.",
+										Properties: map[string]*dcl.Property{
+											"value": &dcl.Property{
+												Type:        "object",
+												GoName:      "Value",
+												GoType:      "WorkforcePoolProviderExtraAttributesOAuth2ClientClientSecretValue",
+												Description: "The value of the client secret.",
+												Properties: map[string]*dcl.Property{
+													"plainText": &dcl.Property{
+														Type:        "string",
+														GoName:      "PlainText",
+														Description: "Input only. The plain text of the client secret value.",
+														Sensitive:   true,
+														Unreadable:  true,
+													},
+													"thumbprint": &dcl.Property{
+														Type:        "string",
+														GoName:      "Thumbprint",
+														ReadOnly:    true,
+														Description: "Output only. A thumbprint to represent the current client secret value.",
+													},
+												},
+											},
+										},
+									},
+									"issuerUri": &dcl.Property{
+										Type:        "string",
+										GoName:      "IssuerUri",
+										Description: "Required. The OIDC identity provider's issuer URI. Must be a valid URI using the 'https' scheme.",
+									},
+									"queryParameters": &dcl.Property{
+										Type:        "object",
+										GoName:      "QueryParameters",
+										GoType:      "WorkforcePoolProviderExtraAttributesOAuth2ClientQueryParameters",
+										Description: "Optional. The query parameters to include in the request for extra attributes.",
+										Properties: map[string]*dcl.Property{
+											"filter": &dcl.Property{
+												Type:        "string",
+												GoName:      "Filter",
+												Description: "Optional. The filter used to request specific records from IdP. In case of Microsoft Entra ID, it is used to filter groups based on 'displayName'.",
+											},
+										},
+									},
+								},
+							},
 							"oidc": &dcl.Property{
 								Type:        "object",
 								GoName:      "Oidc",

@@ -26,3 +26,12 @@ spec:
   description: "A sample workforce pool."
   disabled: false
   sessionDuration: "7200s"
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  annotations:
+    cnrm.cloud.google.com/reconcile-interval-in-seconds: "0"
+  name: secret-${uniqueId}
+stringData:
+  clientSecret: "extra-client-secret"

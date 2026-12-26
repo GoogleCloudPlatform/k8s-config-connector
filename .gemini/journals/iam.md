@@ -17,3 +17,6 @@
 - `IAMPolicyBinding`: Implemented MockGCP support for `PolicyBindings` and `PrincipalAccessBoundaryPolicies` (`google.iam.v3`) under `mockgcp/mockiam/`, as well as `workloadIdentityPools` support (`google.iam.v1`). Generated grpc-gateway bindings for `google.iam.v3` protobuf services. Aligned mock behavior with real GCP golden logs using `StartLRO` for asynchronous operations.
 - `IAMPrincipalAccessBoundaryPolicy`: Implemented and verified MockGCP support under `mockgcp/mockiam/principalaccessboundarypolicies.go` with CRUD operations, parent validation, and LRO execution. Verified 0-diff golden log alignment between MockGCP (`_http_mock.log`) and real GCP (`_http.log`) across minimal and maximal test fixtures (`iamprincipalaccessboundarypolicy-minimal` and `iamprincipalaccessboundarypolicy-maximal`).
 
+## DCL Field Addition Notes
+- `IAMWorkforcePoolProvider`: Added support for `extraAttributesOauth2Client` across DCL OpenAPI schemas, Go structs, internal canonicalize/diff/expand/flatten logic, and unstructured converters across GA, Beta, and Alpha versions. Real-GCP E2E recording for workforce pool resources requires organization-level permissions (`iam.workforcePools.create` on the organization, issue #18669), and workforce pools are not implemented in mockgcp, so the fixture is skipped under mock mode.
+
