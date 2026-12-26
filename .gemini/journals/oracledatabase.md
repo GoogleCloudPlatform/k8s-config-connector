@@ -23,4 +23,13 @@
 - **Solution**: Updated `PROTO_SHA` in `apis/oracledatabase/generate.sh` to `9c0bfc06db6841da058b88c7054153ac22fc2465`, upgraded `cloud.google.com/go/oracledatabase` to `v1.10.0` in `go.mod` and `mockgcp/go.mod`, added `OracleDatabaseODBDNSZone` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`, and executed `generate.sh` to scaffold types, identity, references, and mappers.
 - **Impact**: Cleanly scaffolds `OracleDatabaseODBDNSZone` with `untriaged-bulk-generation` marked open in `judgement_queue.yaml`, passing all apichecks and unit tests.
 
+### [2026-12-26] Greenfield Types & Judgement Queue Triage for OracleDatabaseExascaleDBStorageVault
+- **Context**: Triaging `apis/oracledatabase/judgement_queue.yaml` and finalizing direct KRM types, identity, and references for `OracleDatabaseExascaleDBStorageVault` (issue #19868).
+- **Parent & Location**: `ExascaleDbStorageVault` is a regional project-parented resource (`projects/{project}/locations/{location}/exascaleDbStorageVaults/{id}`). Inlined `*parent.ProjectAndLocationRef` in `OracleDatabaseExascaleDBStorageVaultSpec` to replace separate `ProjectRef` and `Location` fields.
+- **References**: Replaced string field `exadataInfrastructure` with `ExadataInfrastructureRef *OracleDatabaseCloudExadataInfrastructureRef` pointing to `oracledatabase.cnrm.cloud.google.com/CloudExadataInfrastructure`.
+- **Labels**: Retained `labels map[string]string` in `OracleDatabaseExascaleDBStorageVaultSpec` per direct resource standards, ensuring full fidelity with proto and proper mapper generation.
+- **Reference & Identity Generation**: Removed the forward-declared placeholder `OracleDatabaseExascaleDBStorageVaultRef` and its identity from `oracledatabase_references.go`, allowing `dev/tools/controllerbuilder generate-identity` to generate canonical `_reference.generated.go` and `_identity.generated.go` files and register `refs.Register(&OracleDatabaseExascaleDBStorageVaultRef{}, &OracleDatabaseExascaleDBStorageVault{})`.
+- **Judgement Queue**: Marked all 3 entries (`untriaged-bulk-generation`, `exadataInfrastructure`, `location`) in `apis/oracledatabase/judgement_queue.yaml` as resolved with resolution `edited`.
+- **Validation**: Re-recorded `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` and verified that all apichecks, identity conformance tests, and package tests pass.
+
 

@@ -69,11 +69,38 @@ spec:
                   must be 1-255 characters long and can only contain alphanumeric
                   characters.
                 type: string
-              exadataInfrastructure:
+              exadataInfrastructureRef:
                 description: 'Optional. The Exadata Infrastructure resource on which
                   ExascaleDbStorageVault resource is created, in the following format:
                   projects/{project}/locations/{region}/cloudExadataInfrastuctures/{cloud_extradata_infrastructure}'
-                type: string
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: A reference to an externally managed OracleDatabaseCloudExadataInfrastructure
+                      resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/cloudExadataInfrastructures/{{cloudExadataInfrastructureID}}".
+                    type: string
+                  name:
+                    description: The name of a OracleDatabaseCloudExadataInfrastructure
+                      resource.
+                    type: string
+                  namespace:
+                    description: The namespace of a OracleDatabaseCloudExadataInfrastructure
+                      resource.
+                    type: string
+                type: object
               gcpOracleZone:
                 description: 'Optional. The GCP Oracle zone where Oracle ExascaleDbStorageVault
                   is hosted. Example: us-east4-b-r2. If not specified, the system
@@ -85,10 +112,13 @@ spec:
                 description: Optional. The labels or tags associated with the ExascaleDbStorageVault.
                 type: object
               location:
-                description: The location of this resource.
+                description: The location that this resource belongs to.
                 type: string
+                x-kubernetes-validations:
+                - message: Location is immutable.
+                  rule: self == oldSelf
               projectRef:
-                description: The project that this resource belongs to.
+                description: The Project that this resource belongs to.
                 oneOf:
                 - not:
                     required:

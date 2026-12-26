@@ -254,14 +254,14 @@ spec:
                     properties:
                       external:
                         description: A reference to an externally managed OracleDatabaseExascaleDBStorageVault
-                          resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/exascaleDbStorageVaults/{{exascaleDbStorageVault}}".
+                          resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/exascaleDbStorageVaults/{{exascaleDbStorageVaultID}}".
                         type: string
                       name:
-                        description: The name of an OracleDatabaseExascaleDBStorageVault
+                        description: The name of a OracleDatabaseExascaleDBStorageVault
                           resource.
                         type: string
                       namespace:
-                        description: The namespace of an OracleDatabaseExascaleDBStorageVault
+                        description: The namespace of a OracleDatabaseExascaleDBStorageVault
                           resource.
                         type: string
                     type: object

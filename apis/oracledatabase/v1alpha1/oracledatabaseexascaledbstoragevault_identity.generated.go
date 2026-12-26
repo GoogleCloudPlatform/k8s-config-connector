@@ -28,12 +28,41 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/identity"
 	refs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/gcpurls"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 )
 
 var (
-	_ identity.Resource = &OracleDatabaseExascaleDBStorageVault{}
+	_ identity.IdentityV2 = &OracleDatabaseExascaleDBStorageVaultIdentity{}
+	_ identity.Resource   = &OracleDatabaseExascaleDBStorageVault{}
 )
+
+var OracleDatabaseExascaleDBStorageVaultIdentityFormat = gcpurls.Template[OracleDatabaseExascaleDBStorageVaultIdentity]("oracledatabase.googleapis.com", "projects/{project}/locations/{location}/exascaleDbStorageVaults/{exascaleDbStorageVault}")
+
+// OracleDatabaseExascaleDBStorageVaultIdentity is the identity of a GCP OracleDatabaseExascaleDBStorageVault resource.
+// +k8s:deepcopy-gen=false
+type OracleDatabaseExascaleDBStorageVaultIdentity struct {
+	Project                string
+	Location               string
+	ExascaleDbStorageVault string
+}
+
+func (i *OracleDatabaseExascaleDBStorageVaultIdentity) String() string {
+	return OracleDatabaseExascaleDBStorageVaultIdentityFormat.ToString(*i)
+}
+
+func (i *OracleDatabaseExascaleDBStorageVaultIdentity) FromExternal(ref string) error {
+	parsed, match, err := OracleDatabaseExascaleDBStorageVaultIdentityFormat.Parse(ref)
+	if err != nil {
+		return fmt.Errorf("format of OracleDatabaseExascaleDBStorageVault external=%q was not known (use %s): %w", ref, OracleDatabaseExascaleDBStorageVaultIdentityFormat.CanonicalForm(), err)
+	}
+	if !match {
+		return fmt.Errorf("format of OracleDatabaseExascaleDBStorageVault external=%q was not known (use %s)", ref, OracleDatabaseExascaleDBStorageVaultIdentityFormat.CanonicalForm())
+	}
+
+	*i = *parsed
+	return nil
+}
 
 func (i *OracleDatabaseExascaleDBStorageVaultIdentity) Host() string {
 	return OracleDatabaseExascaleDBStorageVaultIdentityFormat.Host()
