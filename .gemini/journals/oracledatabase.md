@@ -38,4 +38,11 @@
 - **Labels & Docs**: Preserved `spec.labels` on `OracleDatabaseODBDNSZoneSpec` per greenfield direct resource conventions, removed unverified `resource-docs` link (leaving valid `service-docs`), and resolved all judgement queue entries for `OracleDatabaseODBDNSZone`.
 - **Identity & Code Generation**: Re-ran `apis/oracledatabase/generate.sh` which deterministically generated the identity resolution logic using `spec.parentRef.Normalize(...)`. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` accordingly.
 
+### [2026-12-26] Greenfield Mock-Only Implementation and Release for OracleDatabaseExascaleDBStorageVault
+- **Context**: Implementing direct controller, round-trip fuzzer, MockGCP service, and mock-only E2E fixtures for `OracleDatabaseExascaleDBStorageVault` without real GCP, adding `cnrm.cloud.google.com/experimental=true` label to CRD, and releasing from `BLOCKED_KINDS` (issue #19880).
+- **Controller & Fuzzer**: Generated direct controller and round-trip fuzzer via `controllerbuilder generate-controller` and `generate-fuzzer` using proto SHA `9c0bfc06db6841da058b88c7054153ac22fc2465`. Registered `OracleDatabaseExascaleDBStorageVault` with `k8s.ReconcilerTypeDirect` in `pkg/controller/resourceconfig/static_config.go`.
+- **MockGCP**: Added `mockgcp/mockoracledatabase` with `OracleDatabaseServer` mock implementation for `ExascaleDbStorageVault` (CRUD with LRO), generated grpc-gateway handlers in `mockgcp/generated/google/cloud/oracledatabase/v1/`, registered the mock service in `mockgcp/register.go`, and enabled the Kind in `config/tests/samples/create/harness.go`.
+- **Fixtures & Mutability**: ExascaleDbStorageVault supports mutable `labels` in update requests (fields like `displayName` and storage properties are immutable in GCP). Created minimal and maximal fixtures under `pkg/test/resourcefixture/testdata/basic/oracledatabase/v1alpha1/oracledatabaseexascaledbstoragevault/`.
+- **CRD Experimental Stamping & Release**: Added `// +kubebuilder:metadata:labels="cnrm.cloud.google.com/experimental=true"` to `OracleDatabaseExascaleDBStorageVault`, regenerated CRDs with `generate-crds`, verified parent fields conformance (`*parent.ProjectAndLocationRef`), and removed `OracleDatabaseExascaleDBStorageVault` from `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+
 
