@@ -20,7 +20,7 @@
 package v1alpha1
 
 import (
-	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
+	parent "github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/parent"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -31,11 +31,7 @@ var OracleDatabaseExascaleDBStorageVaultGVK = GroupVersion.WithKind("OracleDatab
 // +kcc:spec:proto=google.cloud.oracledatabase.v1.ExascaleDbStorageVault
 // +kcc:required-from-proto
 type OracleDatabaseExascaleDBStorageVaultSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
-
-	// The location of this resource.
-	Location *string `json:"location"`
+	*parent.ProjectAndLocationRef `json:",inline"`
 
 	// The OracleDatabaseExascaleDBStorageVault name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
@@ -66,7 +62,7 @@ type OracleDatabaseExascaleDBStorageVaultSpec struct {
 	//  resource is created, in the following format:
 	//  projects/{project}/locations/{region}/cloudExadataInfrastuctures/{cloud_extradata_infrastructure}
 	// +kcc:proto:field=google.cloud.oracledatabase.v1.ExascaleDbStorageVault.exadata_infrastructure
-	ExadataInfrastructure *string `json:"exadataInfrastructure,omitempty"`
+	ExadataInfrastructureRef *OracleDatabaseCloudExadataInfrastructureRef `json:"exadataInfrastructureRef,omitempty"`
 }
 
 // OracleDatabaseExascaleDBStorageVaultStatus defines the config connector machine state of OracleDatabaseExascaleDBStorageVault

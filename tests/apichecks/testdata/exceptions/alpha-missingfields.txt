@@ -7717,7 +7717,7 @@
 [missing_field] crd=oracledatabaseexadbvmclusters.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.timeZone.version" is not set in unstructured objects
 [missing_field] crd=oracledatabaseexadbvmclusters.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.vmFileSystemStorage.sizeInGBsPerNode" is not set in unstructured objects
 [missing_field] crd=oracledatabaseexascaledbstoragevaults.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.displayName" is not set in unstructured objects
-[missing_field] crd=oracledatabaseexascaledbstoragevaults.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.exadataInfrastructure" is not set in unstructured objects
+[missing_field] crd=oracledatabaseexascaledbstoragevaults.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.exadataInfrastructureRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=oracledatabaseexascaledbstoragevaults.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.gcpOracleZone" is not set in unstructured objects
 [missing_field] crd=oracledatabaseexascaledbstoragevaults.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.labels" is not set in unstructured objects
 [missing_field] crd=oracledatabaseexascaledbstoragevaults.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects

@@ -1519,7 +1519,9 @@ func OracleDatabaseExascaleDBStorageVaultSpec_FromProto(mapCtx *direct.MapContex
 	out.GcpOracleZone = direct.LazyPtr(in.GetGcpOracleZone())
 	out.Properties = ExascaleDbStorageVaultProperties_FromProto(mapCtx, in.GetProperties())
 	out.Labels = in.Labels
-	out.ExadataInfrastructure = direct.LazyPtr(in.GetExadataInfrastructure())
+	if in.GetExadataInfrastructure() != "" {
+		out.ExadataInfrastructureRef = &krm.OracleDatabaseCloudExadataInfrastructureRef{External: in.GetExadataInfrastructure()}
+	}
 	return out
 }
 func OracleDatabaseExascaleDBStorageVaultSpec_ToProto(mapCtx *direct.MapContext, in *krm.OracleDatabaseExascaleDBStorageVaultSpec) *pb.ExascaleDbStorageVault {
@@ -1532,7 +1534,9 @@ func OracleDatabaseExascaleDBStorageVaultSpec_ToProto(mapCtx *direct.MapContext,
 	out.GcpOracleZone = direct.ValueOf(in.GcpOracleZone)
 	out.Properties = ExascaleDbStorageVaultProperties_ToProto(mapCtx, in.Properties)
 	out.Labels = in.Labels
-	out.ExadataInfrastructure = direct.ValueOf(in.ExadataInfrastructure)
+	if in.ExadataInfrastructureRef != nil {
+		out.ExadataInfrastructure = in.ExadataInfrastructureRef.External
+	}
 	return out
 }
 func OracleDatabaseODBDNSZoneObservedState_FromProto(mapCtx *direct.MapContext, in *pb.OdbDnsZone) *krm.OracleDatabaseODBDNSZoneObservedState {
