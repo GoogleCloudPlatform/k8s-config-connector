@@ -17,6 +17,7 @@ package dataflow
 import (
 	"context"
 	"fmt"
+	"strconv"
 	"strings"
 	"time"
 
@@ -31,6 +32,7 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/directbase"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/registry"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/k8s"
+	gax "github.com/googleapis/gax-go/v2"
 	v1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
@@ -62,7 +64,16 @@ type dataflowJobAdapter struct {
 	actual     *pb.Job
 
 	templatesClient *api.TemplatesClient
-	jobsClient      *api.JobsV1Beta3Client
+	jobsClient      dataflowJobsClient
+
+	// deletePollInterval is how long Delete waits between job state checks.
+	deletePollInterval time.Duration
+}
+
+// dataflowJobsClient is the subset of the Dataflow jobs API that dataflowJobAdapter uses.
+type dataflowJobsClient interface {
+	GetJob(ctx context.Context, req *pb.GetJobRequest, opts ...gax.CallOption) (*pb.Job, error)
+	UpdateJob(ctx context.Context, req *pb.UpdateJobRequest, opts ...gax.CallOption) (*pb.Job, error)
 }
 
 // adapter implements the Adapter interface.
@@ -134,15 +145,18 @@ func (m *dataFlowJobModel) AdapterForObject(ctx context.Context, op *directbase.
 	}
 
 	return &dataflowJobAdapter{
-		projectID:       projectID,
-		location:        location,
-		resourceID:      resourceID,
-		jobID:           jobID,
-		desiredObj:      obj,
-		templatesClient: templatesClient,
-		jobsClient:      jobsClient,
+		projectID:          projectID,
+		location:           location,
+		resourceID:         resourceID,
+		jobID:              jobID,
+		desiredObj:         obj,
+		templatesClient:    templatesClient,
+		jobsClient:         jobsClient,
+		deletePollInterval: defaultDeletePollInterval,
 	}, nil
 }
+
+const defaultDeletePollInterval = 2 * time.Second
 
 func (m *dataFlowJobModel) AdapterForURL(ctx context.Context, url string) (directbase.Adapter, error) {
 	return nil, nil
@@ -194,9 +208,14 @@ func (a *dataflowJobAdapter) Delete(ctx context.Context, deleteOp *directbase.De
 		return true, nil
 	}
 
+	policy, err := deletePolicyFromAnnotations(deleteOp.GetUnstructured().GetAnnotations())
+	if err != nil {
+		return false, err
+	}
+
 	// To terminate a dataflow job, we update the job with a requested terminal state.
 	updateJob := &pb.Job{
-		RequestedState: pb.JobState_JOB_STATE_CANCELLED,
+		RequestedState: policy.requestedState,
 	}
 	req := &pb.UpdateJobRequest{
 		ProjectId: a.projectID,
@@ -212,26 +231,83 @@ func (a *dataflowJobAdapter) Delete(ctx context.Context, deleteOp *directbase.De
 		return false, fmt.Errorf("deleting dataflow job %s: %w", jobFQN, err)
 	}
 
-	deleted := false
-	for !deleted {
-		time.Sleep(2 * time.Second)
+	log.Info("updated job", "updated", updatedJob)
+
+	// Skip polling if the UpdateJob response already has a state we can stop at.
+	// Real Dataflow usually omits currentState from this response, so we poll.
+	if policy.isTerminationReached(updatedJob.GetCurrentState()) {
+		return true, nil
+	}
+
+	for {
+		select {
+		case <-ctx.Done():
+			return false, fmt.Errorf("waiting for termination of dataflow job %s: %w", jobFQN, ctx.Err())
+		case <-time.After(a.deletePollInterval):
+		}
 		latest, err := a.getJob(ctx, jobID)
 		if err != nil {
 			return false, fmt.Errorf("getting state of job: %w", err)
 		}
-		if latest == nil {
-			deleted = true
-			break
+		if latest == nil || policy.isTerminationReached(latest.GetCurrentState()) {
+			return true, nil
 		}
-		if isTerminalState(latest.CurrentState) {
-			deleted = true
-		} else {
-			log.Info("unexpected job state waiting for job cancellation", "state", latest.CurrentState)
+		log.Info("waiting for job termination", "state", latest.GetCurrentState(), "requestedState", policy.requestedState)
+	}
+}
+
+const (
+	onDeleteAnnotation                 = "cnrm.cloud.google.com/on-delete"
+	skipWaitOnJobTerminationAnnotation = "cnrm.cloud.google.com/skip-wait-on-job-termination"
+)
+
+// deletePolicy is how Delete terminates a job, set by the on-delete and
+// skip-wait-on-job-termination annotations. Defaults match the Terraform
+// controller: drain, and wait for a terminal state.
+type deletePolicy struct {
+	// requestedState is JOB_STATE_DRAINING ("drain") or JOB_STATE_CANCELLED ("cancel").
+	requestedState pb.JobState
+	// skipWait treats JOB_STATE_DRAINING and JOB_STATE_CANCELLING as terminal.
+	skipWait bool
+}
+
+func deletePolicyFromAnnotations(annotations map[string]string) (*deletePolicy, error) {
+	policy := &deletePolicy{
+		requestedState: pb.JobState_JOB_STATE_DRAINING,
+	}
+
+	if v, ok := annotations[onDeleteAnnotation]; ok {
+		switch v {
+		case "drain":
+			policy.requestedState = pb.JobState_JOB_STATE_DRAINING
+		case "cancel":
+			policy.requestedState = pb.JobState_JOB_STATE_CANCELLED
+		default:
+			return nil, fmt.Errorf("invalid value %q for annotation %q: must be \"drain\" or \"cancel\"", v, onDeleteAnnotation)
 		}
 	}
 
-	log.Info("updated job", "updated", updatedJob)
-	return true, nil
+	if v, ok := annotations[skipWaitOnJobTerminationAnnotation]; ok {
+		skipWait, err := strconv.ParseBool(v)
+		if err != nil {
+			return nil, fmt.Errorf("invalid value %q for annotation %q: must be \"true\" or \"false\"", v, skipWaitOnJobTerminationAnnotation)
+		}
+		policy.skipWait = skipWait
+	}
+
+	return policy, nil
+}
+
+// isTerminationReached reports whether Delete can stop waiting for a job in
+// the given state.
+func (p *deletePolicy) isTerminationReached(state pb.JobState) bool {
+	if isTerminalState(state) {
+		return true
+	}
+	if !p.skipWait {
+		return false
+	}
+	return state == pb.JobState_JOB_STATE_DRAINING || state == pb.JobState_JOB_STATE_CANCELLING
 }
 
 func (a *dataflowJobAdapter) getJob(ctx context.Context, jobID string) (*pb.Job, error) {
