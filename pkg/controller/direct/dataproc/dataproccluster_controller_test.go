@@ -20,6 +20,7 @@ import (
 
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/dataproc/v1beta1"
 	kmsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/kms/v1beta1"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/common"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
@@ -114,4 +115,58 @@ func TestDataprocCluster_NormalizeReferences(t *testing.T) {
 			t.Errorf("KmsKeyRef.External = %q, want %q", got, externalKey)
 		}
 	})
+}
+
+func TestDataprocCluster_DiskConfig_NumLocalSsds(t *testing.T) {
+	testCases := []struct {
+		name         string
+		numLocalSsds int64
+		wantProto    int32
+	}{
+		{
+			name:         "zero local SSDs",
+			numLocalSsds: 0,
+			wantProto:    0,
+		},
+		{
+			name:         "four local SSDs",
+			numLocalSsds: 4,
+			wantProto:    4,
+		},
+		{
+			name:         "eight local SSDs (>4)",
+			numLocalSsds: 8,
+			wantProto:    8,
+		},
+		{
+			name:         "sixteen local SSDs (>8)",
+			numLocalSsds: 16,
+			wantProto:    16,
+		},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			mapCtx := &direct.MapContext{}
+			krmConfig := &krm.ClusterDiskConfig{
+				NumLocalSsds: direct.LazyPtr(tc.numLocalSsds),
+			}
+
+			protoConfig := ClusterDiskConfig_v1beta1_ToProto(mapCtx, krmConfig)
+			if mapCtx.Err() != nil {
+				t.Fatalf("ClusterDiskConfig_v1beta1_ToProto failed: %v", mapCtx.Err())
+			}
+			if got := protoConfig.GetNumLocalSsds(); got != tc.wantProto {
+				t.Errorf("proto num_local_ssds = %d, want %d", got, tc.wantProto)
+			}
+
+			krmOut := ClusterDiskConfig_v1beta1_FromProto(mapCtx, protoConfig)
+			if mapCtx.Err() != nil {
+				t.Fatalf("ClusterDiskConfig_v1beta1_FromProto failed: %v", mapCtx.Err())
+			}
+			if got := direct.ValueOf(krmOut.NumLocalSsds); got != tc.numLocalSsds {
+				t.Errorf("krm NumLocalSsds = %d, want %d", got, tc.numLocalSsds)
+			}
+		})
+	}
 }
