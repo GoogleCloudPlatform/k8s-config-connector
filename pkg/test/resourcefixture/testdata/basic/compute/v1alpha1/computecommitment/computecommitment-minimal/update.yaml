@@ -1,0 +1,15 @@
+apiVersion: compute.cnrm.cloud.google.com/v1alpha1
+kind: ComputeCommitment
+metadata:
+  name: computecommitment-minimal-${uniqueId}
+spec:
+  projectRef:
+    external: ${projectId}
+  location: us-central1
+  plan: TWELVE_MONTH
+  resources:
+    - type: VCPU
+      amount: 1
+    - type: MEMORY
+      amount: 4096
+  autoRenew: true

@@ -126,6 +126,9 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 			if obj["updateTimestamp"] != nil {
 				obj["updateTimestamp"] = mockgcpregistry.PlaceholderTimestamp
 			}
+			if obj["startTimestamp"] != nil {
+				obj["startTimestamp"] = mockgcpregistry.PlaceholderTimestamp
+			}
 			if obj["expireTime"] != nil {
 				obj["expireTime"] = mockgcpregistry.PlaceholderTimestamp
 			}

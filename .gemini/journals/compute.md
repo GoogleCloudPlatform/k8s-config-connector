@@ -1,5 +1,26 @@
 # Compute Service Journals
 
+### [2026-12-25] Greenfield (Mock-Only): Implement direct controller, MockGCP, and release ComputeCommitment
+- **Context**: Implemented direct controller, round-trip fuzzer, MockGCP service, mock-only E2E fixtures, and release for `ComputeCommitment` (`compute.cnrm.cloud.google.com/v1alpha1`, issue #19819) backing `google.cloud.compute.v1.Commitment` following `kcc-direct-controller-mock-only`. Real-GCP recording waived due to uncancellable 1-year/3-year billing commitments.
+- **Controller & Fuzzer Design**:
+  - Implemented `modelCommitment` and `CommitmentAdapter` in `pkg/controller/direct/compute/computecommitment_controller.go` using `cloud.google.com/go/compute/apiv1.NewRegionCommitmentsRESTClient`.
+  - Identity pattern is `projects/{project}/regions/{region}/commitments/{commitment}`, keeping `spec.projectRef` and `spec.location` (region). Parent fields check passed (root + location regional resource, not a child resource).
+  - Implemented `Find` (via `GetRegionCommitmentRequest`), `Create` (via `InsertRegionCommitmentRequest` with LRO waiting and `setStatus`), `Update` (via `common.CompareSpecifiedSpec` and `UpdateRegionCommitmentRequest` with `updateMask` and LRO waiting), and `Export`.
+  - GCP API does not support Delete for Commitments (uncancellable commitment contracts expire at `endTimestamp`); controller logs deletion not supported and removes the finalizer safely.
+  - Registered direct reconciler in `pkg/controller/resourceconfig/static_config.go`.
+  - Generated and verified round-trip fuzzer in `pkg/controller/direct/compute/computecommitment_fuzzer.generated.go` with 200 seeds (`FOCUS=ComputeCommitment go test -v ./pkg/fuzztesting/fuzztests -run TestFocusedMappers`).
+- **MockGCP Implementation**:
+  - Implemented `RegionCommitmentsV1` in `mockgcp/mockcompute/regioncommitmentsv1.go` providing `Get`, `Insert`, `Update`, `List`, and `AggregatedList`.
+  - Registered gRPC server `pb.RegisterRegionCommitmentsServer` and HTTP gateway `pb.RegisterRegionCommitmentsHandler` in `mockgcp/mockcompute/service.go`.
+  - Normalized `startTimestamp` in `mockgcp/mockcompute/normalize.go` and `tests/e2e/normalize.go`.
+  - Allowlisted `ComputeCommitment` in `config/tests/samples/create/harness.go`.
+- **E2E Golden Fixtures & Release**:
+  - Created minimal (`computecommitment-minimal`) and maximal (`computecommitment-maximal`) fixtures with `create.yaml` and `update.yaml` exercising `autoRenew` updates.
+  - Generated mock-only golden files (`_http_mock.log`, `_generated_object_*.golden.yaml`, `_identities.yaml`) without live-GCP recording. Zero `_http.log` files created.
+  - Added `// +kubebuilder:metadata:labels="cnrm.cloud.google.com/experimental=true"` to `ComputeCommitment` in `apis/compute/v1alpha1/computecommitment_types.go`, regenerated CRD with `dev/tasks/generate-crds`, and passed `TestExperimentalCRDs`.
+  - Removed `ComputeCommitment` from `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+  - Updated missing field exceptions in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+
 ### [2026-12-25] Greenfield Step 1b: Triage judgement queue and finalize direct KRM types and identity for ComputeCommitment
 - **Context**: Triaged and resolved all 37 entries in `apis/compute/judgement_queue.yaml` and finalized direct KRM types, identity, CRD schema, and mappers for `ComputeCommitment` (`compute.cnrm.cloud.google.com/v1alpha1`, issue #19800) backing `google.cloud.compute.v1.Commitment` following Greenfield Step 1b (`judgement/SKILL.md`).
 - **Hierarchy, Pattern & Identity**:
