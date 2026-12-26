@@ -239,6 +239,13 @@ components:
           description: |-
             The limit on the maximum number of function instances that may coexist at a
             given time.
+        minInstances:
+          type: integer
+          format: int64
+          x-dcl-go-name: MinInstances
+          description: |-
+            The limit on the minimum number of function instances that may coexist at a
+            given time.
         name:
           type: string
           x-dcl-go-name: Name

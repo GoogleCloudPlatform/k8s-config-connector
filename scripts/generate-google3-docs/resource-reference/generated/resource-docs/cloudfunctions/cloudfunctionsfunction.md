@@ -96,6 +96,7 @@ httpsTrigger:
   securityLevel: string
 ingressSettings: string
 maxInstances: integer
+minInstances: integer
 projectRef:
   external: string
   name: string
@@ -338,6 +339,17 @@ it. Possible values: INGRESS_SETTINGS_UNSPECIFIED, ALLOW_ALL, ALLOW_INTERNAL_ONL
         <td>
             <p><code class="apitype">integer</code></p>
             <p>The limit on the maximum number of function instances that may coexist at a
+given time.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>minInstances</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">integer</code></p>
+            <p>The limit on the minimum number of function instances that may coexist at a
 given time.</p>
         </td>
     </tr>

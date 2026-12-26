@@ -43,6 +43,7 @@ type Function struct {
 	Labels                     map[string]string                       `json:"labels"`
 	EnvironmentVariables       map[string]string                       `json:"environmentVariables"`
 	MaxInstances               *int64                                  `json:"maxInstances"`
+	MinInstances               *int64                                  `json:"minInstances"`
 	VPCConnector               *string                                 `json:"vpcConnector"`
 	VPCConnectorEgressSettings *FunctionVPCConnectorEgressSettingsEnum `json:"vpcConnectorEgressSettings"`
 	IngressSettings            *FunctionIngressSettingsEnum            `json:"ingressSettings"`
