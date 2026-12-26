@@ -683,6 +683,44 @@ spec:
                 description: Immutable. Whether to enable Cloud TPU resources in this
                   cluster.
                 type: boolean
+              fleet:
+                description: Fleet configuration for the cluster.
+                properties:
+                  projectRef:
+                    description: The Fleet host project(project ID or project number)
+                      where this cluster will be registered to. This field cannot
+                      be changed after the cluster has been registered.
+                    oneOf:
+                    - not:
+                        required:
+                        - external
+                      required:
+                      - name
+                    - not:
+                        anyOf:
+                        - required:
+                          - name
+                        - required:
+                          - namespace
+                      required:
+                      - external
+                    properties:
+                      external:
+                        description: The `projectID` field of a project, when not
+                          managed by Config Connector.
+                        type: string
+                      kind:
+                        description: The kind of the Project resource; optional but
+                          must be `Project` if provided.
+                        type: string
+                      name:
+                        description: The `name` field of a `Project` resource.
+                        type: string
+                      namespace:
+                        description: The `namespace` field of a `Project` resource.
+                        type: string
+                    type: object
+                type: object
               gatewayApiConfig:
                 description: Configuration for GKE Gateway API controller.
                 properties:

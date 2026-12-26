@@ -210,6 +210,12 @@ enableLegacyAbac: boolean
 enableMultiNetworking: boolean
 enableShieldedNodes: boolean
 enableTpu: boolean
+fleet:
+  projectRef:
+    external: string
+    kind: string
+    name: string
+    namespace: string
 gatewayApiConfig:
   channel: string
 identityServiceConfig:
@@ -1800,6 +1806,66 @@ A duration in seconds with up to nine fractional digits, ending with 's'. Exampl
         <td>
             <p><code class="apitype">boolean</code></p>
             <p>Immutable. Whether to enable Cloud TPU resources in this cluster.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>fleet</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>Fleet configuration for the cluster.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>fleet.projectRef</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>The Fleet host project(project ID or project number) where this cluster will be registered to. This field cannot be changed after the cluster has been registered.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>fleet.projectRef.external</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>The `projectID` field of a project, when not managed by Config Connector.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>fleet.projectRef.kind</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>The kind of the Project resource; optional but must be `Project` if provided.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>fleet.projectRef.name</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>The `name` field of a `Project` resource.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>fleet.projectRef.namespace</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>The `namespace` field of a `Project` resource.</p>
         </td>
     </tr>
     <tr>

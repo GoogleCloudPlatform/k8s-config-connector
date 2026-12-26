@@ -420,6 +420,7 @@ func ContainerClusterSpec_FromProto(mapCtx *direct.MapContext, in *pb.Cluster) *
 	out.SecurityPostureConfig = SecurityPostureConfig_FromProto(mapCtx, in.GetSecurityPostureConfig())
 	out.ControlPlaneEndpointsConfig = ControlPlaneEndpointsConfig_FromProto(mapCtx, in.GetControlPlaneEndpointsConfig())
 	out.EnableK8SBetaApis = K8SBetaAPIConfig_FromProto(mapCtx, in.GetEnableK8SBetaApis())
+	out.Fleet = Fleet_FromProto(mapCtx, in.GetFleet())
 
 	// Flattened fields
 	if in.GetAutopilot() != nil {
@@ -495,6 +496,7 @@ func ContainerClusterSpec_ToProto(mapCtx *direct.MapContext, in *krm.ContainerCl
 	out.SecurityPostureConfig = SecurityPostureConfig_ToProto(mapCtx, in.SecurityPostureConfig)
 	out.ControlPlaneEndpointsConfig = ControlPlaneEndpointsConfig_ToProto(mapCtx, in.ControlPlaneEndpointsConfig)
 	out.EnableK8SBetaApis = K8SBetaAPIConfig_ToProto(mapCtx, in.EnableK8SBetaApis)
+	out.Fleet = Fleet_ToProto(mapCtx, in.Fleet)
 
 	// Flattened fields
 	if in.EnableAutopilot != nil || in.PrivilegedAdmissionConfig != nil {

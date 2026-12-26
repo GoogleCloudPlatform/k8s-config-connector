@@ -40,6 +40,8 @@ spec:
         - min_master_version
       ignoredOutputOnlySpecFields:
         - control_plane_endpoints_config.dns_endpoint_config.endpoint
+        - fleet.membership
+        - fleet.pre_registered
       observedFields:
         - control_plane_endpoints_config.dns_endpoint_config.endpoint
         - master_auth.client_certificate
@@ -133,6 +135,14 @@ spec:
             version: v1beta1
             group: compute.cnrm.cloud.google.com
           targetField: self_link
+        - tfField: fleet.project
+          key: projectRef
+          description: |-
+            The Fleet host project(project ID or project number) where this cluster will be registered to. This field cannot be changed after the cluster has been registered.
+          gvk:
+            kind: Project
+            version: v1beta1
+            group: resourcemanager.cnrm.cloud.google.com
         - tfField: node_config.containerd_config.private_registry_access_config.certificate_authority_domain_config.gcp_secret_manager_certificate_config.secret_uri
           key: secretRef
           gvk:

@@ -1761,6 +1761,19 @@ type ContainerClusterSpec struct {
 	/* Configuration for the use of Kubernetes Service Accounts in GCP IAM policies. */
 	// +kcc:proto:field=google.container.v1.Cluster.workload_identity_config
 	WorkloadIdentityConfig *WorkloadIdentityConfig `json:"workloadIdentityConfig,omitempty"`
+
+	/* Fleet configuration for the cluster. */
+	// +kcc:proto:field=google.container.v1.Cluster.fleet
+	Fleet *Fleet `json:"fleet,omitempty"`
+}
+
+// +kcc:proto=google.container.v1.Fleet
+type Fleet struct {
+	// The Fleet host project(project ID or project number) where this cluster
+	//  will be registered to. This field cannot be changed after the cluster has
+	//  been registered.
+	// +kcc:proto:field=google.container.v1.Fleet.project
+	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef,omitempty"`
 }
 
 // +kcc:proto=google.container.v1.ControlPlaneEndpointsConfig
