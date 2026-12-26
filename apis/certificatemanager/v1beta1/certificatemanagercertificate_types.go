@@ -15,7 +15,6 @@
 package v1beta1
 
 import (
-	krmv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/certificatemanager/v1alpha1"
 	refs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	k8sv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/clients/generated/apis/k8s/v1alpha1"
@@ -75,7 +74,7 @@ type CertificateManaged struct {
 	If this field is not set, the certificates will instead be publicly signed as documented at https://cloud.google.com/load-balancing/docs/ssl-certificates/google-managed-certs#caa.
 	Either issuanceConfig or dnsAuthorizations should be specified, but not both. */
 	// +optional
-	IssuanceConfigRef *krmv1alpha1.CertificateManagerCertificateIssuanceConfigRef `json:"issuanceConfigRef,omitempty"`
+	IssuanceConfigRef *CertificateManagerCertificateIssuanceConfigRef `json:"issuanceConfigRef,omitempty"`
 
 	/* Information about issues with provisioning this Managed Certificate. */
 	// +optional
