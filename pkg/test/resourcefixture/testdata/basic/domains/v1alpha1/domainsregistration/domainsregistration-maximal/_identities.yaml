@@ -1,0 +1,6 @@
+- caisURL: //domains.googleapis.com/projects/${projectId}/locations/global/registrations/domainsregistration-maximal-${uniqueId}.com
+  group: domains.cnrm.cloud.google.com
+  kind: DomainsRegistration
+  name: domainsregistration-maximal-${uniqueId}.com
+  namespace: ${uniqueId}
+  version: v1alpha1

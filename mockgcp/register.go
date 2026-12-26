@@ -72,6 +72,7 @@ import (
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockdlp"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockdns"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockdocumentai"
+	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockdomains"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockedgecontainer"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockessentialcontacts"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockfilestore"

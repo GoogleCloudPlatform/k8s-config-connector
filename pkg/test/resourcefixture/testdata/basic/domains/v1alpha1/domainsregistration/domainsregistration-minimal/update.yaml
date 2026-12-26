@@ -1,0 +1,51 @@
+apiVersion: domains.cnrm.cloud.google.com/v1alpha1
+kind: DomainsRegistration
+metadata:
+  name: domainsregistration-minimal-${uniqueId}.com
+spec:
+  projectRef:
+    external: ${projectId}
+  location: global
+  domainName: domainsregistration-minimal-${uniqueId}.com
+  labels:
+    updated-key: updated-value
+  managementSettings:
+    transferLockState: LOCKED
+  contactSettings:
+    privacy: PRIVATE_CONTACT_DATA
+    registrantContact:
+      email: user@example.com
+      phoneNumber: "+1.6505550123"
+      postalAddress:
+        regionCode: US
+        postalCode: "94043"
+        administrativeArea: CA
+        locality: Mountain View
+        addressLines:
+          - "1600 Amphitheatre Pkwy"
+        recipients:
+          - "Minimal Registrant"
+    adminContact:
+      email: user@example.com
+      phoneNumber: "+1.6505550123"
+      postalAddress:
+        regionCode: US
+        postalCode: "94043"
+        administrativeArea: CA
+        locality: Mountain View
+        addressLines:
+          - "1600 Amphitheatre Pkwy"
+        recipients:
+          - "Minimal Admin"
+    technicalContact:
+      email: user@example.com
+      phoneNumber: "+1.6505550123"
+      postalAddress:
+        regionCode: US
+        postalCode: "94043"
+        administrativeArea: CA
+        locality: Mountain View
+        addressLines:
+          - "1600 Amphitheatre Pkwy"
+        recipients:
+          - "Minimal Tech"

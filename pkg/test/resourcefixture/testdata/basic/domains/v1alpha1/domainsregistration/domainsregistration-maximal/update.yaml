@@ -1,0 +1,79 @@
+apiVersion: domains.cnrm.cloud.google.com/v1alpha1
+kind: DomainsRegistration
+metadata:
+  name: domainsregistration-maximal-${uniqueId}.com
+spec:
+  projectRef:
+    external: ${projectId}
+  location: global
+  domainName: domainsregistration-maximal-${uniqueId}.com
+  labels:
+    key-one: value-one-updated
+    key-two: value-two
+  managementSettings:
+    transferLockState: LOCKED
+  dnsSettings:
+    googleDomainsDNS:
+      dsState: DS_RECORDS_PUBLISHED
+    glueRecords:
+      - hostName: "ns2.domainsregistration-maximal-${uniqueId}.com"
+        ipv4Addresses:
+          - "192.0.2.2"
+        ipv6Addresses:
+          - "2001:db8::2"
+  contactSettings:
+    privacy: PRIVATE_CONTACT_DATA
+    registrantContact:
+      email: registrant@example.com
+      phoneNumber: "+1.6505550100"
+      faxNumber: "+1.6505550101"
+      postalAddress:
+        revision: 0
+        regionCode: US
+        languageCode: en
+        postalCode: "94043"
+        sortingCode: "12345"
+        administrativeArea: CA
+        locality: Mountain View
+        sublocality: Old Mountain View
+        addressLines:
+          - "1600 Amphitheatre Pkwy"
+        recipients:
+          - "Registrant User"
+        organization: "Google LLC"
+    adminContact:
+      email: admin@example.com
+      phoneNumber: "+1.6505550200"
+      faxNumber: "+1.6505550201"
+      postalAddress:
+        revision: 0
+        regionCode: US
+        languageCode: en
+        postalCode: "94043"
+        sortingCode: "12345"
+        administrativeArea: CA
+        locality: Mountain View
+        sublocality: Old Mountain View
+        addressLines:
+          - "1600 Amphitheatre Pkwy"
+        recipients:
+          - "Admin User"
+        organization: "Google LLC"
+    technicalContact:
+      email: tech@example.com
+      phoneNumber: "+1.6505550300"
+      faxNumber: "+1.6505550301"
+      postalAddress:
+        revision: 0
+        regionCode: US
+        languageCode: en
+        postalCode: "94043"
+        sortingCode: "12345"
+        administrativeArea: CA
+        locality: Mountain View
+        sublocality: Old Mountain View
+        addressLines:
+          - "1600 Amphitheatre Pkwy"
+        recipients:
+          - "Tech User"
+        organization: "Google LLC"

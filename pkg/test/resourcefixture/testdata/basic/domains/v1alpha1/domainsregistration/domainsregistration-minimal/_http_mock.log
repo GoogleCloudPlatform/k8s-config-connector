@@ -1,0 +1,563 @@
+# Phase: CREATE
+GRPC /google.cloud.domains.v1.Domains/GetRegistration
+
+{
+  "name": "projects/${projectId}/locations/global/registrations/domainsregistration-minimal-${uniqueId}.com"
+}
+
+error: rpc error: code = NotFound desc = Registration "projects/${projectId}/locations/global/registrations/domainsregistration-minimal-${uniqueId}.com" was not found
+
+{}
+
+---
+
+GRPC /google.cloud.domains.v1.Domains/RegisterDomain
+
+{
+  "parent": "projects/${projectId}/locations/global",
+  "registration": {
+    "contactSettings": {
+      "adminContact": {
+        "email": "user@example.com",
+        "phoneNumber": "+1.6505550123",
+        "postalAddress": {
+          "addressLines": [
+            "1600 Amphitheatre Pkwy"
+          ],
+          "administrativeArea": "CA",
+          "locality": "Mountain View",
+          "postalCode": "94043",
+          "recipients": [
+            "Minimal Admin"
+          ],
+          "regionCode": "US"
+        }
+      },
+      "privacy": "PRIVATE_CONTACT_DATA",
+      "registrantContact": {
+        "email": "user@example.com",
+        "phoneNumber": "+1.6505550123",
+        "postalAddress": {
+          "addressLines": [
+            "1600 Amphitheatre Pkwy"
+          ],
+          "administrativeArea": "CA",
+          "locality": "Mountain View",
+          "postalCode": "94043",
+          "recipients": [
+            "Minimal Registrant"
+          ],
+          "regionCode": "US"
+        }
+      },
+      "technicalContact": {
+        "email": "user@example.com",
+        "phoneNumber": "+1.6505550123",
+        "postalAddress": {
+          "addressLines": [
+            "1600 Amphitheatre Pkwy"
+          ],
+          "administrativeArea": "CA",
+          "locality": "Mountain View",
+          "postalCode": "94043",
+          "recipients": [
+            "Minimal Tech"
+          ],
+          "regionCode": "US"
+        }
+      }
+    },
+    "domainName": "domainsregistration-minimal-${uniqueId}.com",
+    "name": "projects/${projectId}/locations/global/registrations/domainsregistration-minimal-${uniqueId}.com"
+  },
+  "yearlyPrice": {
+    "currencyCode": "USD",
+    "units": "12"
+  }
+}
+
+OK
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.domains.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/global/registrations/domainsregistration-minimal-${uniqueId}.com",
+    "verb": "registerDomain"
+  },
+  "name": "projects/${projectId}/locations/global/operations/${operationID}"
+}
+
+---
+
+GRPC /google.longrunning.Operations/GetOperation
+
+{
+  "name": "projects/${projectId}/locations/global/operations/${operationID}"
+}
+
+OK
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.domains.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/global/registrations/domainsregistration-minimal-${uniqueId}.com",
+    "verb": "registerDomain"
+  },
+  "name": "projects/${projectId}/locations/global/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.cloud.domains.v1.Registration",
+    "contactSettings": {
+      "adminContact": {
+        "email": "user@example.com",
+        "phoneNumber": "+1.6505550123",
+        "postalAddress": {
+          "addressLines": [
+            "1600 Amphitheatre Pkwy"
+          ],
+          "administrativeArea": "CA",
+          "locality": "Mountain View",
+          "postalCode": "94043",
+          "recipients": [
+            "Minimal Admin"
+          ],
+          "regionCode": "US"
+        }
+      },
+      "privacy": "PRIVATE_CONTACT_DATA",
+      "registrantContact": {
+        "email": "user@example.com",
+        "phoneNumber": "+1.6505550123",
+        "postalAddress": {
+          "addressLines": [
+            "1600 Amphitheatre Pkwy"
+          ],
+          "administrativeArea": "CA",
+          "locality": "Mountain View",
+          "postalCode": "94043",
+          "recipients": [
+            "Minimal Registrant"
+          ],
+          "regionCode": "US"
+        }
+      },
+      "technicalContact": {
+        "email": "user@example.com",
+        "phoneNumber": "+1.6505550123",
+        "postalAddress": {
+          "addressLines": [
+            "1600 Amphitheatre Pkwy"
+          ],
+          "administrativeArea": "CA",
+          "locality": "Mountain View",
+          "postalCode": "94043",
+          "recipients": [
+            "Minimal Tech"
+          ],
+          "regionCode": "US"
+        }
+      }
+    },
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "domainName": "domainsregistration-minimal-${uniqueId}.com",
+    "expireTime": "2024-04-01T12:34:56.123456Z",
+    "managementSettings": {
+      "renewalMethod": "AUTOMATIC_RENEWAL",
+      "transferLockState": "UNLOCKED"
+    },
+    "name": "projects/${projectId}/locations/global/registrations/domainsregistration-minimal-${uniqueId}.com",
+    "state": "ACTIVE",
+    "supportedPrivacy": [
+      "PRIVATE_CONTACT_DATA",
+      "REDACTED_CONTACT_DATA",
+      "PUBLIC_CONTACT_DATA"
+    ]
+  }
+}
+
+---
+
+GRPC /google.cloud.domains.v1.Domains/GetRegistration
+
+{
+  "name": "projects/${projectId}/locations/global/registrations/domainsregistration-minimal-${uniqueId}.com"
+}
+
+OK
+
+{
+  "contactSettings": {
+    "adminContact": {
+      "email": "user@example.com",
+      "phoneNumber": "+1.6505550123",
+      "postalAddress": {
+        "addressLines": [
+          "1600 Amphitheatre Pkwy"
+        ],
+        "administrativeArea": "CA",
+        "locality": "Mountain View",
+        "postalCode": "94043",
+        "recipients": [
+          "Minimal Admin"
+        ],
+        "regionCode": "US"
+      }
+    },
+    "privacy": "PRIVATE_CONTACT_DATA",
+    "registrantContact": {
+      "email": "user@example.com",
+      "phoneNumber": "+1.6505550123",
+      "postalAddress": {
+        "addressLines": [
+          "1600 Amphitheatre Pkwy"
+        ],
+        "administrativeArea": "CA",
+        "locality": "Mountain View",
+        "postalCode": "94043",
+        "recipients": [
+          "Minimal Registrant"
+        ],
+        "regionCode": "US"
+      }
+    },
+    "technicalContact": {
+      "email": "user@example.com",
+      "phoneNumber": "+1.6505550123",
+      "postalAddress": {
+        "addressLines": [
+          "1600 Amphitheatre Pkwy"
+        ],
+        "administrativeArea": "CA",
+        "locality": "Mountain View",
+        "postalCode": "94043",
+        "recipients": [
+          "Minimal Tech"
+        ],
+        "regionCode": "US"
+      }
+    }
+  },
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "domainName": "domainsregistration-minimal-${uniqueId}.com",
+  "expireTime": "2024-04-01T12:34:56.123456Z",
+  "managementSettings": {
+    "renewalMethod": "AUTOMATIC_RENEWAL",
+    "transferLockState": "UNLOCKED"
+  },
+  "name": "projects/${projectId}/locations/global/registrations/domainsregistration-minimal-${uniqueId}.com",
+  "state": "ACTIVE",
+  "supportedPrivacy": [
+    "PRIVATE_CONTACT_DATA",
+    "REDACTED_CONTACT_DATA",
+    "PUBLIC_CONTACT_DATA"
+  ]
+}
+
+---
+
+# Phase: UPDATE
+GRPC /google.cloud.domains.v1.Domains/UpdateRegistration
+
+{
+  "registration": {
+    "contactSettings": {
+      "adminContact": {
+        "email": "user@example.com",
+        "phoneNumber": "+1.6505550123",
+        "postalAddress": {
+          "addressLines": [
+            "1600 Amphitheatre Pkwy"
+          ],
+          "administrativeArea": "CA",
+          "locality": "Mountain View",
+          "postalCode": "94043",
+          "recipients": [
+            "Minimal Admin"
+          ],
+          "regionCode": "US"
+        }
+      },
+      "privacy": "PRIVATE_CONTACT_DATA",
+      "registrantContact": {
+        "email": "user@example.com",
+        "phoneNumber": "+1.6505550123",
+        "postalAddress": {
+          "addressLines": [
+            "1600 Amphitheatre Pkwy"
+          ],
+          "administrativeArea": "CA",
+          "locality": "Mountain View",
+          "postalCode": "94043",
+          "recipients": [
+            "Minimal Registrant"
+          ],
+          "regionCode": "US"
+        }
+      },
+      "technicalContact": {
+        "email": "user@example.com",
+        "phoneNumber": "+1.6505550123",
+        "postalAddress": {
+          "addressLines": [
+            "1600 Amphitheatre Pkwy"
+          ],
+          "administrativeArea": "CA",
+          "locality": "Mountain View",
+          "postalCode": "94043",
+          "recipients": [
+            "Minimal Tech"
+          ],
+          "regionCode": "US"
+        }
+      }
+    },
+    "domainName": "domainsregistration-minimal-${uniqueId}.com",
+    "labels": {
+      "updated-key": "updated-value"
+    },
+    "managementSettings": {
+      "transferLockState": "LOCKED"
+    },
+    "name": "projects/${projectId}/locations/global/registrations/domainsregistration-minimal-${uniqueId}.com"
+  },
+  "updateMask": "labels,managementSettings"
+}
+
+OK
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.domains.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/global/registrations/domainsregistration-minimal-${uniqueId}.com",
+    "verb": "updateRegistration"
+  },
+  "name": "projects/${projectId}/locations/global/operations/${operationID}"
+}
+
+---
+
+GRPC /google.longrunning.Operations/GetOperation
+
+{
+  "name": "projects/${projectId}/locations/global/operations/${operationID}"
+}
+
+OK
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.domains.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/global/registrations/domainsregistration-minimal-${uniqueId}.com",
+    "verb": "updateRegistration"
+  },
+  "name": "projects/${projectId}/locations/global/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.cloud.domains.v1.Registration",
+    "contactSettings": {
+      "adminContact": {
+        "email": "user@example.com",
+        "phoneNumber": "+1.6505550123",
+        "postalAddress": {
+          "addressLines": [
+            "1600 Amphitheatre Pkwy"
+          ],
+          "administrativeArea": "CA",
+          "locality": "Mountain View",
+          "postalCode": "94043",
+          "recipients": [
+            "Minimal Admin"
+          ],
+          "regionCode": "US"
+        }
+      },
+      "privacy": "PRIVATE_CONTACT_DATA",
+      "registrantContact": {
+        "email": "user@example.com",
+        "phoneNumber": "+1.6505550123",
+        "postalAddress": {
+          "addressLines": [
+            "1600 Amphitheatre Pkwy"
+          ],
+          "administrativeArea": "CA",
+          "locality": "Mountain View",
+          "postalCode": "94043",
+          "recipients": [
+            "Minimal Registrant"
+          ],
+          "regionCode": "US"
+        }
+      },
+      "technicalContact": {
+        "email": "user@example.com",
+        "phoneNumber": "+1.6505550123",
+        "postalAddress": {
+          "addressLines": [
+            "1600 Amphitheatre Pkwy"
+          ],
+          "administrativeArea": "CA",
+          "locality": "Mountain View",
+          "postalCode": "94043",
+          "recipients": [
+            "Minimal Tech"
+          ],
+          "regionCode": "US"
+        }
+      }
+    },
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "domainName": "domainsregistration-minimal-${uniqueId}.com",
+    "expireTime": "2024-04-01T12:34:56.123456Z",
+    "labels": {
+      "updated-key": "updated-value"
+    },
+    "managementSettings": {
+      "transferLockState": "LOCKED"
+    },
+    "name": "projects/${projectId}/locations/global/registrations/domainsregistration-minimal-${uniqueId}.com",
+    "state": "ACTIVE",
+    "supportedPrivacy": [
+      "PRIVATE_CONTACT_DATA",
+      "REDACTED_CONTACT_DATA",
+      "PUBLIC_CONTACT_DATA"
+    ]
+  }
+}
+
+---
+
+GRPC /google.cloud.domains.v1.Domains/GetRegistration
+
+{
+  "name": "projects/${projectId}/locations/global/registrations/domainsregistration-minimal-${uniqueId}.com"
+}
+
+OK
+
+{
+  "contactSettings": {
+    "adminContact": {
+      "email": "user@example.com",
+      "phoneNumber": "+1.6505550123",
+      "postalAddress": {
+        "addressLines": [
+          "1600 Amphitheatre Pkwy"
+        ],
+        "administrativeArea": "CA",
+        "locality": "Mountain View",
+        "postalCode": "94043",
+        "recipients": [
+          "Minimal Admin"
+        ],
+        "regionCode": "US"
+      }
+    },
+    "privacy": "PRIVATE_CONTACT_DATA",
+    "registrantContact": {
+      "email": "user@example.com",
+      "phoneNumber": "+1.6505550123",
+      "postalAddress": {
+        "addressLines": [
+          "1600 Amphitheatre Pkwy"
+        ],
+        "administrativeArea": "CA",
+        "locality": "Mountain View",
+        "postalCode": "94043",
+        "recipients": [
+          "Minimal Registrant"
+        ],
+        "regionCode": "US"
+      }
+    },
+    "technicalContact": {
+      "email": "user@example.com",
+      "phoneNumber": "+1.6505550123",
+      "postalAddress": {
+        "addressLines": [
+          "1600 Amphitheatre Pkwy"
+        ],
+        "administrativeArea": "CA",
+        "locality": "Mountain View",
+        "postalCode": "94043",
+        "recipients": [
+          "Minimal Tech"
+        ],
+        "regionCode": "US"
+      }
+    }
+  },
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "domainName": "domainsregistration-minimal-${uniqueId}.com",
+  "expireTime": "2024-04-01T12:34:56.123456Z",
+  "labels": {
+    "updated-key": "updated-value"
+  },
+  "managementSettings": {
+    "transferLockState": "LOCKED"
+  },
+  "name": "projects/${projectId}/locations/global/registrations/domainsregistration-minimal-${uniqueId}.com",
+  "state": "ACTIVE",
+  "supportedPrivacy": [
+    "PRIVATE_CONTACT_DATA",
+    "REDACTED_CONTACT_DATA",
+    "PUBLIC_CONTACT_DATA"
+  ]
+}
+
+---
+
+# Phase: DELETE
+GRPC /google.cloud.domains.v1.Domains/DeleteRegistration
+
+{
+  "name": "projects/${projectId}/locations/global/registrations/domainsregistration-minimal-${uniqueId}.com"
+}
+
+OK
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.domains.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/global/registrations/domainsregistration-minimal-${uniqueId}.com",
+    "verb": "deleteRegistration"
+  },
+  "name": "projects/${projectId}/locations/global/operations/${operationID}"
+}
+
+---
+
+GRPC /google.longrunning.Operations/GetOperation
+
+{
+  "name": "projects/${projectId}/locations/global/operations/${operationID}"
+}
+
+OK
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.domains.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/global/registrations/domainsregistration-minimal-${uniqueId}.com",
+    "verb": "deleteRegistration"
+  },
+  "name": "projects/${projectId}/locations/global/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.protobuf.Empty"
+  }
+}

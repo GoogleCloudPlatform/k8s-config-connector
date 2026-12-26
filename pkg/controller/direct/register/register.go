@@ -119,6 +119,7 @@ import (
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/dlp"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/dns"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/documentai"
+	_ "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/domains"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/edgecontainer"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/edgenetwork"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/essentialcontacts"
