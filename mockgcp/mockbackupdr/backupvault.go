@@ -108,6 +108,10 @@ func (s *BackupDRV1) UpdateBackupVault(ctx context.Context, req *pb.UpdateBackup
 		return nil, err
 	}
 
+	if req.GetBackupVault().GetAccessRestriction() == pb.BackupVault_ACCESS_RESTRICTION_UNSPECIFIED {
+		return nil, status.Errorf(codes.InvalidArgument, "access_restriction is required in the request")
+	}
+
 	paths := req.GetUpdateMask().GetPaths()
 	if len(paths) == 0 {
 		return nil, status.Errorf(codes.InvalidArgument, "update_mask must be provided")
