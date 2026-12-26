@@ -38,7 +38,6 @@ var knownMissingExternalRefControllers = map[string]bool{
 	"redisclusterendpoint_controller.go":                       true,
 
 	// Issue #18834: Update() never sets status.ExternalRef (legacy scaffolding bug)
-	"assetfeed_controller.go":                                                true,
 	"bigqueryconnectionconnection_controller.go":                             true,
 	"bigquerydatatransferconfig_controller.go":                               true,
 	"bigtableappprofile_controller.go":                                       true,
