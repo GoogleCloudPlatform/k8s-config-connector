@@ -299,7 +299,8 @@ GRPC /google.monitoring.v3.AlertPolicyService/UpdateAlertPolicy
             "threshold": "20"
           }
         },
-        "displayName": "SQL Log Alert Condition"
+        "displayName": "SQL Log Alert Condition",
+        "name": "projects/${projectId}/alertPolicies/${alertPolicyID}/conditions/${conditionID}"
       }
     ],
     "displayName": "Test SQL Alert Policy",

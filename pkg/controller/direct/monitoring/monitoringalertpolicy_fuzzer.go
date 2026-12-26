@@ -54,7 +54,6 @@ func monitoringAlertPolicyFuzzer() fuzztesting.KRMFuzzer {
 	f.Unimplemented_Internal(".mutation_record")
 	f.Unimplemented_Internal(".user_labels")
 	f.Unimplemented_Internal(".validity")
-	f.Unimplemented_Internal(".documentation.subject")
 	f.Unimplemented_Internal(".documentation.links")
 	f.Unimplemented_Internal(".conditions[].condition_prometheus_query_language.disable_metric_validation")
 

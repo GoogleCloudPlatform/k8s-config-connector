@@ -4,7 +4,7 @@
 - **Resource Name:** `monitoringalertpolicy-${uniqueId}`
 - **Source Log:** `_http.log` (16 total HTTP entries, 11 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:4ab7dea1a4976cc9`
+- **Integrity Hash:** `sha256:ccddbef0c5e0f8bf`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 

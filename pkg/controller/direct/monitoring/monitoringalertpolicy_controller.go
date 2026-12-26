@@ -222,6 +222,9 @@ func (a *alertPolicyAdapter) Update(ctx context.Context, updateOp *directbase.Up
 	log := klog.FromContext(ctx)
 	log.V(2).Info("updating object", "u", u)
 
+	// Preserve server-generated condition names for matching conditions if not explicitly set in desired.
+	preserveConditionNames(a.actual, a.desired)
+
 	diffs, updateMask, err := compareAlertPolicy(ctx, a.actual, a.desired)
 	if err != nil {
 		return err
@@ -319,8 +322,12 @@ func compareAlertPolicy(ctx context.Context, actual, desired *pb.AlertPolicy) (*
 	populateDefaults(clonedDesired)
 	populateDefaults(maskedActual)
 
-	// Condition Name is assigned by GCP if not specified in spec.
-	// Match Name from actual so re-reconciliation doesn't detect a false diff.
+	// Preserve server-generated condition names for matching conditions if not explicitly set in desired,
+	// so server-generated condition names do not cause false diffs during comparison or re-reconciliation.
+	preserveConditionNames(maskedActual, clonedDesired)
+
+	// Fallback to positional matching on clonedDesired for diff comparison when conditions count matches
+	// so re-reconciliation or display name updates don't report false name diffs.
 	matchedIndices := make(map[int]bool)
 	for _, desiredCond := range clonedDesired.Conditions {
 		if desiredCond == nil || desiredCond.Name == "" {
@@ -333,24 +340,11 @@ func compareAlertPolicy(ctx context.Context, actual, desired *pb.AlertPolicy) (*
 			}
 		}
 	}
-
 	for i, desiredCond := range clonedDesired.Conditions {
 		if desiredCond == nil || desiredCond.Name != "" {
 			continue
 		}
-		matched := false
-		for j, actualCond := range maskedActual.Conditions {
-			if matchedIndices[j] || actualCond == nil {
-				continue
-			}
-			if desiredCond.DisplayName != "" && desiredCond.DisplayName == actualCond.DisplayName {
-				desiredCond.Name = actualCond.Name
-				matchedIndices[j] = true
-				matched = true
-				break
-			}
-		}
-		if !matched && len(clonedDesired.Conditions) == len(maskedActual.Conditions) {
+		if len(clonedDesired.Conditions) == len(maskedActual.Conditions) {
 			targetIdx := -1
 			if i < len(maskedActual.Conditions) && !matchedIndices[i] {
 				targetIdx = i
@@ -374,4 +368,44 @@ func compareAlertPolicy(ctx context.Context, actual, desired *pb.AlertPolicy) (*
 		return nil, nil, err
 	}
 	return diffs, updateMask, nil
+}
+
+// preserveConditionNames preserves server-generated condition names for matching conditions
+// if not explicitly set in desired, so server-generated condition names do not cause false
+// diffs during comparison and conditions update in place rather than being deleted/recreated.
+func preserveConditionNames(actual, desired *pb.AlertPolicy) {
+	if actual == nil || desired == nil {
+		return
+	}
+
+	// Condition Name is assigned by GCP if not specified in spec.
+	// Match Name from actual so re-reconciliation doesn't detect a false diff.
+	matchedIndices := make(map[int]bool)
+	for _, desiredCond := range desired.Conditions {
+		if desiredCond == nil || desiredCond.Name == "" {
+			continue
+		}
+		for j, actualCond := range actual.Conditions {
+			if actualCond != nil && desiredCond.Name == actualCond.Name {
+				matchedIndices[j] = true
+				break
+			}
+		}
+	}
+
+	for _, desiredCond := range desired.Conditions {
+		if desiredCond == nil || desiredCond.Name != "" {
+			continue
+		}
+		for j, actualCond := range actual.Conditions {
+			if matchedIndices[j] || actualCond == nil {
+				continue
+			}
+			if desiredCond.DisplayName != "" && actualCond.Name != "" && desiredCond.DisplayName == actualCond.DisplayName {
+				desiredCond.Name = actualCond.Name
+				matchedIndices[j] = true
+				break
+			}
+		}
+	}
 }
