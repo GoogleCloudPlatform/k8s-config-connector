@@ -32,4 +32,10 @@
 - **Judgement Queue**: Marked all 3 entries (`untriaged-bulk-generation`, `exadataInfrastructure`, `location`) in `apis/oracledatabase/judgement_queue.yaml` as resolved with resolution `edited`.
 - **Validation**: Re-recorded `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` and verified that all apichecks, identity conformance tests, and package tests pass.
 
+### [2026-12-26] Greenfield Types Judgement for OracleDatabaseODBDNSZone
+- **Context**: Triaging `apis/oracledatabase/judgement_queue.yaml` and finalizing direct KRM types, IdentityV2, and CRD for `OracleDatabaseODBDNSZone` (under issue #19878).
+- **Hierarchy & Parent Reference**: `OracleDatabaseODBDNSZone` is a child resource of `OracleDatabaseODBNetwork` (`projects/{project}/locations/{location}/odbNetworks/{odb_network}/odbDnsZones/{odb_dns_zone}`). Replaced `projectRef` and `location` with a required, immutable `spec.parentRef` (`*OracleDatabaseODBNetworkRef`), which reuses the existing external reference type from `apis/oracledatabase/v1alpha1/oracledatabase_references.go`.
+- **Labels & Docs**: Preserved `spec.labels` on `OracleDatabaseODBDNSZoneSpec` per greenfield direct resource conventions, removed unverified `resource-docs` link (leaving valid `service-docs`), and resolved all judgement queue entries for `OracleDatabaseODBDNSZone`.
+- **Identity & Code Generation**: Re-ran `apis/oracledatabase/generate.sh` which deterministically generated the identity resolution logic using `spec.parentRef.Normalize(...)`. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` accordingly.
+
 
