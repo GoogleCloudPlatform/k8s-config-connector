@@ -23,3 +23,14 @@
   - Verified parent fields (root-level resource with inlined `*parent.ProjectAndLocationRef`).
   - Removed `KMSEkmConnection` and `KMSEKMConnection` from `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
 - **Impact**: `KMSEkmConnection` is released in the bundle as an experimental alpha direct resource without requiring real-GCP external hardware.
+
+### 2026-12-26 KMSEKMConfig Prepopulation (Step 1a)
+- **Context**: Greenfield Step 1a prepopulation of direct KRM types, identity, reference, and `judgement_queue.yaml` for `KMSEKMConfig` (Issue #19842).
+- **Details**:
+  - `KMSEKMConfig` is a regional singleton resource (`projects/{project}/locations/{location}/ekmConfig`).
+  - Proto message is `google.cloud.kms.v1.EkmConfig` in `ekm_service.proto`, which has only `GetEkmConfig` and `UpdateEkmConfig` RPCs (singleton resource pattern).
+  - Prepopulated via `controllerbuilder generate-types` and `generate-identity` in `apis/kms/generate.sh` using `--prepopulate-resource`.
+  - Added `--prepopulate-resource` to `generate-mapper` in `apis/kms/generate.sh`.
+  - Added `KMSEKMConfig` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+  - Recorded 5 judgement queue items in `apis/kms/judgement_queue.yaml` with status `open` for Step 1b triage.
+
