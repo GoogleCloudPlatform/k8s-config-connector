@@ -449,7 +449,7 @@ func ShouldTestRereconiliation(t *testing.T, testName string, primaryResource *u
 	case schema.GroupKind{Group: "storage.cnrm.cloud.google.com", Kind: "StorageBucket"}:
 		// Enable re-reconciliation for new test cases; keep old test cases
 		// untouched until we verify they work.
-		if strings.HasPrefix(filepath.Base(testName), "storagebucketobjectretention") {
+		if strings.HasPrefix(filepath.Base(testName), "storagebucketobjectretention") || strings.HasPrefix(filepath.Base(testName), "storagebucketrpo") {
 			return true
 		}
 		return false
