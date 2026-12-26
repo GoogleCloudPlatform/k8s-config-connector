@@ -120,7 +120,6 @@ var acquireExceptions = map[string]string{
 	"AlloyDBUser":                            "POST users endpoint used for user update/creation in Terraform controller",
 	"BigQueryAnalyticsHubSubscription":       "direct controller rejects update of immutable destinationDataset on acquire",
 	"BillingBudgetsBudget":                   "POST budgets endpoint used on acquire in DCL controller",
-	"CCInsightsAnalysisRule":                 "status.externalRef returns project number instead of project ID",
 	"ColabRuntime":                           "direct controller rejects update of immutable notebookRuntimeTemplate on acquire",
 	"ColabRuntimeTemplate":                   "direct controller fails status conversion on update",
 	"ComputeAddress":                         "direct controller does not support in-place update for immutable fields",
