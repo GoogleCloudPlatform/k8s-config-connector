@@ -133,7 +133,7 @@ serverCertificate:
         </td>
         <td>
             <p><code class="apitype">string</code></p>
-            <p>Immutable. The location for the resource</p>
+            <p>The location of this resource.</p>
         </td>
     </tr>
     <tr>
@@ -173,7 +173,7 @@ serverCertificate:
         </td>
         <td>
             <p><code class="apitype">object</code></p>
-            <p>The certificate provider instance specification that will be passed to the data plane, which will be used to load necessary credential information.</p>
+            <p>Optional. The certificate provider instance specification that will be passed to the data plane, which will be used to load necessary credential information.</p>
         </td>
     </tr>
     <tr>
@@ -193,7 +193,7 @@ serverCertificate:
         </td>
         <td>
             <p><code class="apitype">object</code></p>
-            <p>gRPC specific configuration to access the gRPC server to obtain the CA certificate.</p>
+            <p>Optional. gRPC specific configuration to access the gRPC server to obtain the CA certificate.</p>
         </td>
     </tr>
     <tr>
@@ -203,7 +203,7 @@ serverCertificate:
         </td>
         <td>
             <p><code class="apitype">string</code></p>
-            <p>Required. The target URI of the gRPC endpoint. Only UDS path is supported, and should start with “unix:”.</p>
+            <p>Required. The target URI of the gRPC endpoint. Only UDS path is supported, and should start with "unix:".</p>
         </td>
     </tr>
     <tr>
@@ -213,7 +213,7 @@ serverCertificate:
         </td>
         <td>
             <p><code class="apitype">object</code></p>
-            <p>Immutable. The Project that this resource belongs to.</p>
+            <p>The project that this resource belongs to.</p>
         </td>
     </tr>
     <tr>
@@ -223,9 +223,7 @@ serverCertificate:
         </td>
         <td>
             <p><code class="apitype">string</code></p>
-            <p>The project for the resource
-
-Allowed value: The Google Cloud resource name of a `Project` resource (format: `projects/{{name}}`).</p>
+            <p>The `projectID` field of a project, when not managed by Config Connector.</p>
         </td>
     </tr>
     <tr>
@@ -235,7 +233,7 @@ Allowed value: The Google Cloud resource name of a `Project` resource (format: `
         </td>
         <td>
             <p><code class="apitype">string</code></p>
-            <p>Name of the referent. More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#names</p>
+            <p>The `name` field of a `Project` resource.</p>
         </td>
     </tr>
     <tr>
@@ -245,7 +243,7 @@ Allowed value: The Google Cloud resource name of a `Project` resource (format: `
         </td>
         <td>
             <p><code class="apitype">string</code></p>
-            <p>Namespace of the referent. More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces/</p>
+            <p>The `namespace` field of a `Project` resource.</p>
         </td>
     </tr>
     <tr>
@@ -255,7 +253,7 @@ Allowed value: The Google Cloud resource name of a `Project` resource (format: `
         </td>
         <td>
             <p><code class="apitype">string</code></p>
-            <p>Immutable. Optional. The name of the resource. Used for creation and acquisition. When unset, the value of `metadata.name` is used as the default.</p>
+            <p>The NetworkSecurityServerTLSPolicy name. If not given, the metadata.name will be used.</p>
         </td>
     </tr>
     <tr>
@@ -275,7 +273,7 @@ Allowed value: The Google Cloud resource name of a `Project` resource (format: `
         </td>
         <td>
             <p><code class="apitype">object</code></p>
-            <p>The certificate provider instance specification that will be passed to the data plane, which will be used to load necessary credential information.</p>
+            <p>Optional. The certificate provider instance specification that will be passed to the data plane, which will be used to load necessary credential information.</p>
         </td>
     </tr>
     <tr>
@@ -295,7 +293,7 @@ Allowed value: The Google Cloud resource name of a `Project` resource (format: `
         </td>
         <td>
             <p><code class="apitype">object</code></p>
-            <p>gRPC specific configuration to access the gRPC server to obtain the cert and private key.</p>
+            <p>Optional. gRPC specific configuration to access the gRPC server to obtain the cert and private key.</p>
         </td>
     </tr>
     <tr>
@@ -305,7 +303,7 @@ Allowed value: The Google Cloud resource name of a `Project` resource (format: `
         </td>
         <td>
             <p><code class="apitype">string</code></p>
-            <p>Required. The target URI of the gRPC endpoint. Only UDS path is supported, and should start with “unix:”.</p>
+            <p>Required. The target URI of the gRPC endpoint. Only UDS path is supported, and should start with "unix:".</p>
         </td>
     </tr>
 </tbody>
@@ -323,6 +321,7 @@ conditions:
   status: string
   type: string
 createTime: string
+externalRef: string
 observedGeneration: integer
 updateTime: string
 ```
@@ -338,7 +337,7 @@ updateTime: string
         <td><code>conditions</code></td>
         <td>
             <p><code class="apitype">list (object)</code></p>
-            <p>Conditions represent the latest available observation of the resource's current state.</p>
+            <p>Conditions represent the latest available observations of the object's current state.</p>
         </td>
     </tr>
     <tr>
@@ -388,6 +387,13 @@ updateTime: string
         <td>
             <p><code class="apitype">string</code></p>
             <p>Output only. The timestamp when the resource was created.</p>
+        </td>
+    </tr>
+    <tr>
+        <td><code>externalRef</code></td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>A unique specifier for the NetworkSecurityServerTLSPolicy resource in GCP.</p>
         </td>
     </tr>
     <tr>
