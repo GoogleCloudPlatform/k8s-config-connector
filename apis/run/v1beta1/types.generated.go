@@ -147,14 +147,12 @@ type NfsVolumeSource struct {
 	ReadOnly *bool `json:"readOnly,omitempty"`
 }
 
-/* unreachable type NodeSelector
 // +kcc:proto=google.cloud.run.v2.NodeSelector
 type NodeSelector struct {
 	// Required. GPU accelerator type to attach to an instance.
 	// +kcc:proto:field=google.cloud.run.v2.NodeSelector.accelerator
 	Accelerator *string `json:"accelerator,omitempty"`
 }
-*/
 
 // +kcc:proto=google.cloud.run.v2.TCPSocketAction
 type TCPSocketAction struct {
