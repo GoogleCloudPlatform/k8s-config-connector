@@ -31,6 +31,13 @@
   3. Normalized `generatedActivationKey` and `peeringNetwork` in `mockgcp/mocknetworkconnectivity/normalize.go` and `tests/e2e/normalize.go`.
 - **Impact**: When testing or updating transports, only mutable fields valid in `PENDING_KEY` state (`description`, `labels`) can be modified prior to provider activation. Defaulted fields like `stackType` must be aligned in `compareTransport`.
 
+### [2026-10-06] NetworkConnectivityServiceConnectionMap direct controller implementation
+- **Context**: Implementing `NetworkConnectivityServiceConnectionMap` greenfield direct controller, fuzzer, and E2E fixtures.
+- **Observations / Learnings**:
+  1. `ServiceConnectionMap` is a regional resource located in `projects/{project}/locations/{location}/serviceConnectionMaps/{mapId}` (such as `us-central1`).
+  2. The GCP API requires `producerPscConfigs` with a valid regional `ServiceAttachment` URI upon creation.
+  3. `ComputeServiceAttachmentRef` reference normalization was added to `pkg/controller/direct/common/refs.go` and `pkg/controller/direct/networkconnectivity/refs.go` so references to `ComputeServiceAttachment` dependencies are seamlessly resolved.
+
 ### [2026-11-03] NetworkConnectivityDestination parent hierarchy and etag
 - **Context**: Triaging judgement queue and finalizing KRM types and identity for NetworkConnectivityDestination.
 - **Problem**: NetworkConnectivityDestination is a child resource of MulticloudDataTransferConfig (`projects/{project}/locations/{location}/multicloudDataTransferConfigs/{multicloud_data_transfer_config}/destinations/{destination}`). It had an untriaged queue entry with `parent-ref-not-modelled`, `etag-in-spec`, and `location-or-parent-ref`.
