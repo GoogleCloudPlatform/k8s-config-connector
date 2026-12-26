@@ -514,7 +514,9 @@ func KMSEKMConfigSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.EkmCo
 	}
 	out := &krmkmsv1alpha1.KMSEKMConfigSpec{}
 	// MISSING: Name
-	out.DefaultEkmConnection = direct.LazyPtr(in.GetDefaultEkmConnection())
+	if in.GetDefaultEkmConnection() != "" {
+		out.DefaultEkmConnectionRef = &krmkmsv1alpha1.KMSEkmConnectionRef{External: in.GetDefaultEkmConnection()}
+	}
 	return out
 }
 
@@ -524,7 +526,9 @@ func KMSEKMConfigSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmkmsv1al
 	}
 	out := &pb.EkmConfig{}
 	// MISSING: Name
-	out.DefaultEkmConnection = direct.ValueOf(in.DefaultEkmConnection)
+	if in.DefaultEkmConnectionRef != nil {
+		out.DefaultEkmConnection = in.DefaultEkmConnectionRef.External
+	}
 	return out
 }
 
