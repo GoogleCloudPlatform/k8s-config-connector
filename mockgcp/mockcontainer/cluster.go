@@ -425,6 +425,11 @@ func (s *ClusterManagerV1) UpdateCluster(ctx context.Context, req *pb.UpdateClus
 		update.DesiredSecretManagerConfig = nil
 	}
 
+	if update.DesiredProtectConfig != nil {
+		obj.ProtectConfig = update.DesiredProtectConfig
+		update.DesiredProtectConfig = nil
+	}
+
 	if !proto.Equal(update, &pb.ClusterUpdate{}) {
 
 		return nil, status.Errorf(codes.InvalidArgument, "update was not fully implemented ClusterUpdate=%v", prototext.Format(update))

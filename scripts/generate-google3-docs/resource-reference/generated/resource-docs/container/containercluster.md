@@ -4709,7 +4709,7 @@ A duration in seconds with up to nine fractional digits, ending with 's'. Exampl
         </td>
         <td>
             <p><code class="apitype">string</code></p>
-            <p>Sets which mode to use for Protect workload vulnerability scanning feature. Accepted values are DISABLED, BASIC.</p>
+            <p>Sets which mode to use for Protect workload vulnerability scanning feature. Accepted values are DISABLED, BASIC, ENTERPRISE.</p>
         </td>
     </tr>
     <tr>

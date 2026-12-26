@@ -1098,7 +1098,7 @@ type ClusterProtectConfig struct {
 	// +optional
 	WorkloadConfig *ClusterWorkloadConfig `json:"workloadConfig,omitempty"`
 
-	/* Sets which mode to use for Protect workload vulnerability scanning feature. Accepted values are DISABLED, BASIC. */
+	/* Sets which mode to use for Protect workload vulnerability scanning feature. Accepted values are DISABLED, BASIC, ENTERPRISE. */
 	// +optional
 	WorkloadVulnerabilityMode *string `json:"workloadVulnerabilityMode,omitempty"`
 }

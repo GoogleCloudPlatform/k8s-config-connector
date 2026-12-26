@@ -1166,7 +1166,7 @@ func ResourceContainerCluster() *schema.Resource {
 							Type:        schema.TypeString,
 							Optional:    true,
 							Computed:    true,
-							Description: `Sets which mode to use for Protect workload vulnerability scanning feature. Accepted values are DISABLED, BASIC.`,
+							Description: `Sets which mode to use for Protect workload vulnerability scanning feature. Accepted values are DISABLED, BASIC, ENTERPRISE.`,
 							AtLeastOneOf: []string{
 								"protect_config.0.workload_config",
 								"protect_config.0.workload_vulnerability_mode",

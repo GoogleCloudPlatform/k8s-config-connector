@@ -410,6 +410,12 @@ message PrivilegedAdmissionConfig {
 }
 EOF
 
+go run . --file ${REPO_ROOT}/mockgcp/third_party/googleapis/google/container/v1beta1/cluster_service.proto --enum WorkloadVulnerabilityMode --mode append <<EOF
+
+    // Applies enterprise vulnerability scanning settings for cluster workloads.
+    ENTERPRISE = 3;
+EOF
+
 go run . --file ${REPO_ROOT}/mockgcp/third_party/googleapis/google/container/v1beta1/cluster_service.proto --message Autopilot --mode append <<EOF
 
   // PrivilegedAdmissionConfig is the configuration related to privileged admission control.
