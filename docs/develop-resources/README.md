@@ -79,3 +79,4 @@ This section gives a deep-dive about each step.
 * [Add KRM and API Mapper](./deep-dives/3-add-mapper.md)
 * [Add Controller](./deep-dives/4-add-controller.md)
 * [Releases](./deep-dives/5-releases.md)
+* [Add Direct IAM](./deep-dives/6-add-direct-iam.md)
