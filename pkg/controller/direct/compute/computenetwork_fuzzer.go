@@ -42,6 +42,7 @@ func computeNetworkFuzzer() fuzztesting.KRMFuzzer {
 	f.SpecField(".network_firewall_policy_enforcement_order")
 	f.SpecField(".network_profile")
 	f.SpecField(".routing_config.routing_mode")
+	f.SpecField(".routing_config.bgp_best_path_selection_mode")
 
 	// Status fields
 	// Note: Field names like ".gateway_i_pv4" and ".I_pv4_range" reflect the actual, somewhat surprising, GCP proto names

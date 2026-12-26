@@ -1,0 +1,70 @@
+2c2
+< GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}?alt=json
+---
+> GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}
+3a4
+> X-Goog-Api-Version: 2026-11-01
+31c32
+< POST https://compute.googleapis.com/compute/v1/projects/${projectId}/global/networks?alt=json
+---
+> POST https://compute.googleapis.com/compute/v1/projects/${projectId}/global/networks
+32a34
+> X-Goog-Api-Version: 2026-11-01
+37d38
+<   "networkFirewallPolicyEnforcementOrder": "AFTER_CLASSIC_FIREWALL",
+71c72,74
+< GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}?alt=json&prettyPrint=false
+---
+> GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}
+> Content-Type: application/json
+> X-Goog-Api-Version: 2026-11-01
+101c104
+< GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}?alt=json
+---
+> GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}
+102a106
+> X-Goog-Api-Version: 2026-11-01
+121,126d124
+<   "routingConfig": {
+<     "bgpBestPathSelectionMode": "STANDARD",
+<     "effectiveBgpAlwaysCompareMed": false,
+<     "effectiveBgpInterRegionCost": "DEFAULT",
+<     "routingMode": "GLOBAL"
+<   },
+134c132
+< PATCH https://compute.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}?alt=json
+---
+> PATCH https://compute.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}
+135a134
+> X-Goog-Api-Version: 2026-11-01
+138d136
+<   "networkFirewallPolicyEnforcementOrder": "AFTER_CLASSIC_FIREWALL",
+172c170,172
+< GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}?alt=json&prettyPrint=false
+---
+> GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}
+> Content-Type: application/json
+> X-Goog-Api-Version: 2026-11-01
+202c202
+< GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}?alt=json
+---
+> GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}
+203a204
+> X-Goog-Api-Version: 2026-11-01
+222,225d222
+<   "routingConfig": {
+<     "bgpBestPathSelectionMode": "LEGACY",
+<     "routingMode": "GLOBAL"
+<   },
+233c230
+< DELETE https://compute.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}?alt=json
+---
+> DELETE https://compute.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}
+234a232
+> X-Goog-Api-Version: 2026-11-01
+263c261,263
+< GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}?alt=json&prettyPrint=false
+---
+> GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}
+> Content-Type: application/json
+> X-Goog-Api-Version: 2026-11-01
