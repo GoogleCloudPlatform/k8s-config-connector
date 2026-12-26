@@ -86,6 +86,9 @@ func TestE2EScript(t *testing.T) {
 				if os.Getenv("SKIP_ALL") != "" {
 					t.Skip("SKIP_ALL is set")
 				}
+				if scenarioPath == "sqlinstance/create_failed_stockout" && os.Getenv("E2E_GCP_TARGET") != "mock" {
+					t.Skip("skipping mock-only fault-injection scenario when E2E_GCP_TARGET != mock")
+				}
 				uniqueID := testvariable.NewUniqueID()
 				folderID := ""
 
