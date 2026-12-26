@@ -1,6 +1,6 @@
-- caisURL: //firebase.googleapis.com/projects/${projectId}
+- caisURL: //firebase.googleapis.com/projects/${projectId}/androidApps/1:${projectNumber}:android:bf037510fa95112ea65be0
   group: firebase.cnrm.cloud.google.com
-  kind: FirebaseProject
-  name: firebaseproject-${uniqueId}
+  kind: FirebaseAndroidApp
+  name: firebaseandroidapp-${uniqueId}
   namespace: ${uniqueId}
   version: v1alpha1
