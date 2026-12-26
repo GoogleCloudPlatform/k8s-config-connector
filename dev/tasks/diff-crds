@@ -31,6 +31,11 @@ def main():
         action="store_true",
         help="Ignore additions of status.externalRef=string",
     )
+    parser.add_argument(
+        "--allow-default-controller-label",
+        action="store_true",
+        help="Ignore additions or changes of metadata.labels.cnrm.cloud.google.com/default-controller",
+    )
     args = parser.parse_args()
 
     # Get repo root
@@ -102,6 +107,9 @@ def main():
 
         if args.allow_status_external_ref_addition:
             go_run_cmd.append("--allow-status-external-ref-addition")
+
+        if args.allow_default_controller_label:
+            go_run_cmd.append("--allow-default-controller-label")
 
         try:
             # Create the git show process
