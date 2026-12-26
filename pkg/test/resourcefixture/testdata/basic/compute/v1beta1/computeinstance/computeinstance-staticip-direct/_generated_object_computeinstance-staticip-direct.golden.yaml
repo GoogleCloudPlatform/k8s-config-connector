@@ -1,0 +1,44 @@
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeInstance
+metadata:
+  annotations:
+    alpha.cnrm.cloud.google.com/reconciler: direct
+    cnrm.cloud.google.com/management-conflict-prevention-policy: none
+    cnrm.cloud.google.com/project-id: ${projectId}
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 1
+  labels:
+    cnrm-test: "true"
+  name: ${instanceID}
+  namespace: ${uniqueId}
+spec:
+  bootDisk:
+    autoDelete: true
+    initializeParams:
+      sourceImageRef:
+        external: projects/debian-cloud/global/images/family/debian-12
+  machineType: zones/us-central1-a/machineTypes/e2-micro
+  networkInterface:
+  - accessConfig:
+    - natIpRef:
+        name: ${addressID}
+    networkIpRef:
+      kind: ComputeAddress
+      name: ${addressID}
+    networkRef:
+      name: default
+  zone: us-central1-a
+status:
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  currentStatus: RUNNING
+  instanceId: "1111111111111111"
+  labelFingerprint: abcdef0123A=
+  observedGeneration: 1
+  selfLink: https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instances/${instanceID}

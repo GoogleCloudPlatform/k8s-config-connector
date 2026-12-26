@@ -20,7 +20,8 @@ import (
 
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/compute/v1beta1"
 	apirefs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs"
-	k8sv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/clients/generated/apis/k8s/v1alpha1"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/k8s"
+	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 	"k8s.io/apimachinery/pkg/types"
@@ -132,17 +133,24 @@ func resolveComputeInstanceRefs(ctx context.Context, reader client.Reader, obj *
 				return err
 			}
 		}
-		if ni.NetworkIpRef != nil {
-			if err := resolveResourceRef(ctx, reader, defaultNamespace, ni.NetworkIpRef, ComputeAddressGVK); err != nil {
+		// networkIP and natIP take an IP literal, so a ComputeAddress reference
+		// resolves to the address's IP, not its resource path (servicemapping:
+		// targetField: address).
+		if ni.NetworkIpRef != nil && ni.NetworkIpRef.External == "" {
+			ip, err := resolveComputeAddressIP(ctx, reader, defaultNamespace, ni.NetworkIpRef.Namespace, ni.NetworkIpRef.Name)
+			if err != nil {
 				return err
 			}
+			ni.NetworkIpRef.External = ip
 		}
 		for j := range ni.AccessConfig {
 			ac := &ni.AccessConfig[j]
-			if ac.NatIpRef != nil {
-				if err := resolveInstanceResourceRef(ctx, reader, defaultNamespace, ac.NatIpRef, ComputeAddressGVK); err != nil {
+			if ac.NatIpRef != nil && ac.NatIpRef.External == "" {
+				ip, err := resolveComputeAddressIP(ctx, reader, defaultNamespace, ac.NatIpRef.Namespace, ac.NatIpRef.Name)
+				if err != nil {
 					return err
 				}
+				ac.NatIpRef.External = ip
 			}
 		}
 	}
@@ -156,52 +164,32 @@ func resolveComputeInstanceRefs(ctx context.Context, reader client.Reader, obj *
 	return nil
 }
 
-func resolveInstanceResourceRef(ctx context.Context, reader client.Reader, defaultNamespace string, ref *krm.InstanceResourceRef, gvk schema.GroupVersionKind) error {
-	if ref == nil {
-		return nil
-	}
-	if ref.External != "" {
-		ref.External = apirefs.TrimComputeURIPrefix(ref.External)
-		return nil
-	}
-	if ref.Name == "" {
-		return nil
-	}
-	namespace := ref.Namespace
+// resolveComputeAddressIP returns the IP address of the referenced
+// ComputeAddress. It reads status.observedState.address because spec.address
+// is optional, and an empty status means the address is not ready yet.
+func resolveComputeAddressIP(ctx context.Context, reader client.Reader, defaultNamespace, namespace, name string) (string, error) {
 	if namespace == "" {
 		namespace = defaultNamespace
 	}
+	key := types.NamespacedName{Namespace: namespace, Name: name}
 
 	u := &unstructured.Unstructured{}
-	u.SetGroupVersionKind(gvk)
-	key := types.NamespacedName{
-		Namespace: namespace,
-		Name:      ref.Name,
-	}
+	u.SetGroupVersionKind(ComputeAddressGVK)
 	if err := reader.Get(ctx, key, u); err != nil {
-		return fmt.Errorf("getting referenced %s %s: %w", gvk.Kind, key, err)
+		if apierrors.IsNotFound(err) {
+			return "", k8s.NewReferenceNotFoundError(ComputeAddressGVK, key)
+		}
+		return "", fmt.Errorf("getting referenced %s %s: %w", ComputeAddressGVK.Kind, key, err)
 	}
 
-	externalRef, _, _ := unstructured.NestedString(u.Object, "status", "externalRef")
-	if externalRef != "" {
-		ref.External = apirefs.TrimComputeURIPrefix(externalRef)
-		return nil
+	address, _, err := unstructured.NestedString(u.Object, "status", "observedState", "address")
+	if err != nil || address == "" {
+		return "", k8s.NewReferenceNotReadyError(ComputeAddressGVK, key)
 	}
-	selfLink, _, _ := unstructured.NestedString(u.Object, "status", "selfLink")
-	if selfLink != "" {
-		ref.External = apirefs.TrimComputeURIPrefix(selfLink)
-		return nil
-	}
-	email, _, _ := unstructured.NestedString(u.Object, "status", "email")
-	if email != "" {
-		ref.External = email
-		return nil
-	}
-
-	return fmt.Errorf("referenced %s %s does not have status.externalRef, status.selfLink, or status.email populated", gvk.Kind, key)
+	return address, nil
 }
 
-func resolveResourceRef(ctx context.Context, reader client.Reader, defaultNamespace string, ref *k8sv1alpha1.ResourceRef, gvk schema.GroupVersionKind) error {
+func resolveInstanceResourceRef(ctx context.Context, reader client.Reader, defaultNamespace string, ref *krm.InstanceResourceRef, gvk schema.GroupVersionKind) error {
 	if ref == nil {
 		return nil
 	}
