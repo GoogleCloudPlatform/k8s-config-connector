@@ -61,6 +61,10 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 	replacements.ReplacePath(".serverCaCert.certSerialNumber", "0")
 	replacements.ReplacePath(".serverCaCerts[].certSerialNumber", "0")
 	replacements.ReplacePath(".items[].certSerialNumber", "0")
+	// secondaryGceZone is dynamically assigned by GCP for REGIONAL instances and cannot be specified in KRM spec.
+	replacements.RemovePath(".secondaryGceZone")
+	replacements.RemovePath(".response.secondaryGceZone")
+	replacements.RemovePath(".items[].secondaryGceZone")
 
 	// SQLAdminBackup timestamps
 	replacements.ReplacePath(".startTime", mockgcpregistry.PlaceholderTimestamp)

@@ -1426,13 +1426,25 @@ func normalizeRepresentation(obj interface{}) interface{} {
 		if kind, ok := v["kind"].(string); ok && kind == "sql#instance" {
 			delete(v, "dnsNames")
 			delete(v, "geminiConfig")
+			// secondaryGceZone is dynamically assigned by GCP for REGIONAL instances and cannot be specified in KRM spec.
+			delete(v, "secondaryGceZone")
+			delete(v, "failoverReplica")
+			if dec, ok := v["diskEncryptionConfiguration"].(map[string]interface{}); ok {
+				delete(dec, "autoReencryptConfig")
+				delete(dec, "cmekSourceLogEncryptionEnforced")
+				delete(dec, "confidentialMode")
+			}
 			if settings, ok := v["settings"].(map[string]interface{}); ok {
 				if backupConfig, ok := settings["backupConfiguration"].(map[string]interface{}); ok {
 					delete(backupConfig, "backupTier")
-					// Real GCP recordings from early 2026 return replicationLogArchivingEnabled=false for
-					// Postgres instances with backups disabled; newer recordings omit it.
-					if rla, ok := backupConfig["replicationLogArchivingEnabled"].(bool); ok && !rla {
-						delete(backupConfig, "replicationLogArchivingEnabled")
+					delete(backupConfig, "replicationLogArchivingEnabled")
+					delete(backupConfig, "transactionalLogStorageState")
+				}
+				if ipConfig, ok := settings["ipConfiguration"].(map[string]interface{}); ok {
+					// Real GCP recordings from 2026 return serverCaMode=GOOGLE_MANAGED_INTERNAL_CA as default;
+					// older recordings omit it.
+					if scm, ok := ipConfig["serverCaMode"].(string); ok && scm == "GOOGLE_MANAGED_INTERNAL_CA" {
+						delete(ipConfig, "serverCaMode")
 					}
 				}
 			}

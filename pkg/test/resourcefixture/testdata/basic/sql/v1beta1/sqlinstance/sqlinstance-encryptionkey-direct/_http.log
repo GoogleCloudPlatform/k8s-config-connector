@@ -1,3 +1,4 @@
+# Phase: CREATE
 POST https://serviceusage.googleapis.com/v1beta1/projects/${projectId}/services/sqladmin.googleapis.com:generateServiceIdentity?alt=json
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
@@ -16,7 +17,7 @@ X-Xss-Protection: 0
   "done": true,
   "name": "operations/${operationID}",
   "response": {
-    "@type": "type.googleapis.com/mockgcp.api.serviceusage.v1beta1.ServiceIdentity",
+    "@type": "type.googleapis.com/google.api.serviceusage.v1beta1.ServiceIdentity",
     "email": "service-${projectNumber}@gcp-sa-cloud-sql.iam.gserviceaccount.com",
     "uniqueId": "12345678"
   }
@@ -45,7 +46,8 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "etag": "abcdef0123A="
+  "etag": "abcdef0123A=",
+  "version": 1
 }
 
 ---
@@ -71,7 +73,8 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "etag": "abcdef0123A="
+  "etag": "abcdef0123A=",
+  "version": 1
 }
 
 ---
@@ -97,7 +100,8 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "etag": "abcdef0123A="
+  "etag": "abcdef0123A=",
+  "version": 1
 }
 
 ---
@@ -712,18 +716,17 @@ X-Xss-Protection: 0
   "address": "8.8.8.8",
   "addressType": "INTERNAL",
   "creationTimestamp": "2024-04-01T12:34:56.123456Z",
+  "description": "",
   "id": "000000000000000000000",
   "kind": "compute#address",
   "labelFingerprint": "abcdef0123A=",
-  "labels": {
-    "cnrm-test": "true",
-    "managed-by-cnrm": "true"
-  },
   "name": "${addressID}",
-  "network": "projects/${projectId}/global/networks/${networkID}",
+  "network": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
+  "networkTier": "PREMIUM",
   "prefixLength": 16,
   "purpose": "VPC_PEERING",
-  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/addresses/${addressID}"
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/addresses/${addressID}",
+  "status": "RESERVED"
 }
 
 ---
@@ -751,14 +754,19 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
+  "endTime": "2024-04-01T12:34:56.123456Z",
   "id": "000000000000000000000",
   "insertTime": "2024-04-01T12:34:56.123456Z",
   "kind": "compute#operation",
   "name": "${operationID}",
-  "progress": 0,
+  "operationType": "setLabels",
+  "progress": 100,
   "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}",
   "startTime": "2024-04-01T12:34:56.123456Z",
-  "status": "DONE"
+  "status": "DONE",
+  "targetId": "${addressID}",
+  "targetLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/addresses/${addressID}",
+  "user": "user@example.com"
 }
 
 ---
@@ -781,6 +789,7 @@ X-Xss-Protection: 0
   "address": "8.8.8.8",
   "addressType": "INTERNAL",
   "creationTimestamp": "2024-04-01T12:34:56.123456Z",
+  "description": "",
   "id": "000000000000000000000",
   "kind": "compute#address",
   "labelFingerprint": "abcdef0123A=",
@@ -789,10 +798,12 @@ X-Xss-Protection: 0
     "managed-by-cnrm": "true"
   },
   "name": "${addressID}",
-  "network": "projects/${projectId}/global/networks/${networkID}",
+  "network": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
+  "networkTier": "PREMIUM",
   "prefixLength": 16,
   "purpose": "VPC_PEERING",
-  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/addresses/${addressID}"
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/addresses/${addressID}",
+  "status": "RESERVED"
 }
 
 ---
@@ -811,8 +822,21 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
+  "configuredCapabilities": [
+    "projects/${projectNumber}/capabilities/app-management"
+  ],
   "createTime": "2024-04-01T12:34:56.123456Z",
+  "isManagementProject": true,
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
   "lifecycleState": "ACTIVE",
+  "name": "Dependent Project",
+  "parent": {
+    "id": "${organizationID}",
+    "type": "organization"
+  },
   "projectId": "${projectId}",
   "projectNumber": "${projectNumber}"
 }
@@ -850,8 +874,21 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
+  "configuredCapabilities": [
+    "projects/${projectNumber}/capabilities/app-management"
+  ],
   "createTime": "2024-04-01T12:34:56.123456Z",
+  "isManagementProject": true,
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
   "lifecycleState": "ACTIVE",
+  "name": "Dependent Project",
+  "parent": {
+    "id": "${organizationID}",
+    "type": "organization"
+  },
   "projectId": "${projectId}",
   "projectNumber": "${projectNumber}"
 }
@@ -907,8 +944,7 @@ X-Xss-Protection: 0
     "peering": "servicenetworking-googleapis-com",
     "reservedPeeringRanges": [
       "${addressID}"
-    ],
-    "service": "services/servicenetworking.googleapis.com"
+    ]
   }
 }
 
@@ -928,8 +964,21 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
+  "configuredCapabilities": [
+    "projects/${projectNumber}/capabilities/app-management"
+  ],
   "createTime": "2024-04-01T12:34:56.123456Z",
+  "isManagementProject": true,
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
   "lifecycleState": "ACTIVE",
+  "name": "Dependent Project",
+  "parent": {
+    "id": "${organizationID}",
+    "type": "organization"
+  },
   "projectId": "${projectId}",
   "projectNumber": "${projectNumber}"
 }
@@ -1141,21 +1190,36 @@ X-Xss-Protection: 0
   "backendType": "SECOND_GEN",
   "connectionName": "${projectId}:us-central1:sqlinstance-encryptionkey-direct-${uniqueId}",
   "createTime": "2024-04-01T12:34:56.123456Z",
-  "databaseInstalledVersion": "POSTGRES_15_7",
+  "databaseInstalledVersion": "POSTGRES_15_20",
   "databaseVersion": "POSTGRES_15",
   "diskEncryptionConfiguration": {
+    "autoReencryptConfig": {
+      "resources": [
+        "INSTANCE"
+      ]
+    },
+    "cmekSourceLogEncryptionEnforced": false,
+    "confidentialMode": false,
     "kind": "sql#diskEncryptionConfiguration",
     "kmsKeyName": "projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-${uniqueId}"
   },
+  "diskEncryptionStatus": {
+    "kind": "sql#diskEncryptionStatus",
+    "kmsKeyVersionName": "projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-${uniqueId}/cryptoKeyVersions/1"
+  },
   "etag": "abcdef0123A=",
+  "failoverReplica": {
+    "available": true
+  },
   "gceZone": "us-central1-a",
   "geminiConfig": {
-    "activeQueryEnabled": false,
+    "activeQueryEnabled": true,
     "entitled": false,
     "googleVacuumMgmtEnabled": false,
     "indexAdvisorEnabled": false,
-    "oomSessionCancelEnabled": false
+    "oomSessionCancelEnabled": true
   },
+  "includeReplicasForMajorVersionUpgrade": false,
   "instanceType": "CLOUD_SQL_INSTANCE",
   "ipAddresses": [
     {
@@ -1164,11 +1228,12 @@ X-Xss-Protection: 0
     }
   ],
   "kind": "sql#instance",
-  "maintenanceVersion": "POSTGRES_15_7.R20240514.00_12",
+  "maintenanceVersion": "POSTGRES_15_20.R20261126.04_11",
   "name": "sqlinstance-encryptionkey-direct-${uniqueId}",
   "project": "${projectId}",
   "region": "us-central1",
   "satisfiesPzi": true,
+  "secondaryGceZone": "us-central1-f",
   "selfLink": "https://sqladmin.googleapis.com/sql/v1beta4/projects/${projectId}/instances/sqlinstance-encryptionkey-direct-${uniqueId}",
   "serverCaCert": {
     "cert": "-----BEGIN CERTIFICATE-----\n-----END CERTIFICATE-----\n",
@@ -1190,13 +1255,14 @@ X-Xss-Protection: 0
         "retainedBackups": 5,
         "retentionUnit": "COUNT"
       },
+      "backupTier": "STANDARD",
       "enabled": true,
       "kind": "sql#backupConfiguration",
       "pointInTimeRecoveryEnabled": true,
-      "replicationLogArchivingEnabled": false,
+      "replicationLogArchivingEnabled": true,
       "startTime": "12:00",
       "transactionLogRetentionDays": 5,
-      "transactionalLogStorageState": "TRANSACTIONAL_LOG_STORAGE_STATE_UNSPECIFIED"
+      "transactionalLogStorageState": "CLOUD_STORAGE"
     },
     "connectorEnforcement": "NOT_REQUIRED",
     "dataDiskSizeGb": "100",
@@ -1209,6 +1275,7 @@ X-Xss-Protection: 0
     ],
     "deletionProtectionEnabled": false,
     "edition": "ENTERPRISE",
+    "enableDataplexIntegration": true,
     "insightsConfig": {
       "queryInsightsEnabled": true,
       "queryPlansPerMinute": 20,
@@ -1222,6 +1289,7 @@ X-Xss-Protection: 0
       "ipv4Enabled": false,
       "privateNetwork": "projects/${projectId}/global/networks/${networkID}",
       "requireSsl": true,
+      "serverCertificateRotationMode": "SERVER_CERTIFICATE_ROTATION_MODE_UNSPECIFIED",
       "sslMode": "TRUSTED_CLIENT_CERTIFICATE_REQUIRED"
     },
     "kind": "sql#settings",
@@ -1236,6 +1304,7 @@ X-Xss-Protection: 0
       "updateTrack": "stable"
     },
     "pricingPlan": "PER_USE",
+    "replicationLagMaxSeconds": 31536000,
     "replicationType": "SYNCHRONOUS",
     "settingsVersion": "123",
     "storageAutoResize": true,
@@ -1254,6 +1323,16 @@ X-Xss-Protection: 0
       "displayName": "PostgreSQL 16",
       "majorVersion": "POSTGRES_16",
       "name": "POSTGRES_16"
+    },
+    {
+      "displayName": "PostgreSQL 17",
+      "majorVersion": "POSTGRES_17",
+      "name": "POSTGRES_17"
+    },
+    {
+      "displayName": "PostgreSQL 18",
+      "majorVersion": "POSTGRES_18",
+      "name": "POSTGRES_18"
     }
   ]
 }
@@ -1282,9 +1361,6 @@ X-Xss-Protection: 0
       "instance": "sqlinstance-encryptionkey-direct-${uniqueId}",
       "kind": "sql#user",
       "name": "postgres",
-      "passwordPolicy": {
-        "status": {}
-      },
       "project": "${projectId}"
     }
   ],
@@ -1293,6 +1369,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: UPDATE
 GET https://sqladmin.googleapis.com/sql/v1beta4/projects/${projectId}/instances/sqlinstance-encryptionkey-direct-${uniqueId}?alt=json&prettyPrint=false
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
@@ -1310,21 +1387,36 @@ X-Xss-Protection: 0
   "backendType": "SECOND_GEN",
   "connectionName": "${projectId}:us-central1:sqlinstance-encryptionkey-direct-${uniqueId}",
   "createTime": "2024-04-01T12:34:56.123456Z",
-  "databaseInstalledVersion": "POSTGRES_15_7",
+  "databaseInstalledVersion": "POSTGRES_15_20",
   "databaseVersion": "POSTGRES_15",
   "diskEncryptionConfiguration": {
+    "autoReencryptConfig": {
+      "resources": [
+        "INSTANCE"
+      ]
+    },
+    "cmekSourceLogEncryptionEnforced": false,
+    "confidentialMode": false,
     "kind": "sql#diskEncryptionConfiguration",
     "kmsKeyName": "projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-${uniqueId}"
   },
+  "diskEncryptionStatus": {
+    "kind": "sql#diskEncryptionStatus",
+    "kmsKeyVersionName": "projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-${uniqueId}/cryptoKeyVersions/1"
+  },
   "etag": "abcdef0123A=",
+  "failoverReplica": {
+    "available": true
+  },
   "gceZone": "us-central1-a",
   "geminiConfig": {
-    "activeQueryEnabled": false,
+    "activeQueryEnabled": true,
     "entitled": false,
     "googleVacuumMgmtEnabled": false,
     "indexAdvisorEnabled": false,
-    "oomSessionCancelEnabled": false
+    "oomSessionCancelEnabled": true
   },
+  "includeReplicasForMajorVersionUpgrade": false,
   "instanceType": "CLOUD_SQL_INSTANCE",
   "ipAddresses": [
     {
@@ -1333,11 +1425,12 @@ X-Xss-Protection: 0
     }
   ],
   "kind": "sql#instance",
-  "maintenanceVersion": "POSTGRES_15_7.R20240514.00_12",
+  "maintenanceVersion": "POSTGRES_15_20.R20261126.04_11",
   "name": "sqlinstance-encryptionkey-direct-${uniqueId}",
   "project": "${projectId}",
   "region": "us-central1",
   "satisfiesPzi": true,
+  "secondaryGceZone": "us-central1-f",
   "selfLink": "https://sqladmin.googleapis.com/sql/v1beta4/projects/${projectId}/instances/sqlinstance-encryptionkey-direct-${uniqueId}",
   "serverCaCert": {
     "cert": "-----BEGIN CERTIFICATE-----\n-----END CERTIFICATE-----\n",
@@ -1359,13 +1452,14 @@ X-Xss-Protection: 0
         "retainedBackups": 5,
         "retentionUnit": "COUNT"
       },
+      "backupTier": "STANDARD",
       "enabled": true,
       "kind": "sql#backupConfiguration",
       "pointInTimeRecoveryEnabled": true,
-      "replicationLogArchivingEnabled": false,
+      "replicationLogArchivingEnabled": true,
       "startTime": "12:00",
       "transactionLogRetentionDays": 5,
-      "transactionalLogStorageState": "TRANSACTIONAL_LOG_STORAGE_STATE_UNSPECIFIED"
+      "transactionalLogStorageState": "CLOUD_STORAGE"
     },
     "connectorEnforcement": "NOT_REQUIRED",
     "dataDiskSizeGb": "100",
@@ -1378,6 +1472,7 @@ X-Xss-Protection: 0
     ],
     "deletionProtectionEnabled": false,
     "edition": "ENTERPRISE",
+    "enableDataplexIntegration": true,
     "insightsConfig": {
       "queryInsightsEnabled": true,
       "queryPlansPerMinute": 20,
@@ -1391,6 +1486,7 @@ X-Xss-Protection: 0
       "ipv4Enabled": false,
       "privateNetwork": "projects/${projectId}/global/networks/${networkID}",
       "requireSsl": true,
+      "serverCertificateRotationMode": "SERVER_CERTIFICATE_ROTATION_MODE_UNSPECIFIED",
       "sslMode": "TRUSTED_CLIENT_CERTIFICATE_REQUIRED"
     },
     "kind": "sql#settings",
@@ -1405,6 +1501,7 @@ X-Xss-Protection: 0
       "updateTrack": "stable"
     },
     "pricingPlan": "PER_USE",
+    "replicationLagMaxSeconds": 31536000,
     "replicationType": "SYNCHRONOUS",
     "settingsVersion": "123",
     "storageAutoResize": true,
@@ -1423,6 +1520,16 @@ X-Xss-Protection: 0
       "displayName": "PostgreSQL 16",
       "majorVersion": "POSTGRES_16",
       "name": "POSTGRES_16"
+    },
+    {
+      "displayName": "PostgreSQL 17",
+      "majorVersion": "POSTGRES_17",
+      "name": "POSTGRES_17"
+    },
+    {
+      "displayName": "PostgreSQL 18",
+      "majorVersion": "POSTGRES_18",
+      "name": "POSTGRES_18"
     }
   ]
 }
@@ -1441,7 +1548,7 @@ User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-confi
   },
   "instanceType": "CLOUD_SQL_INSTANCE",
   "kind": "sql#instance",
-  "maintenanceVersion": "POSTGRES_15_7.R20240514.00_12",
+  "maintenanceVersion": "POSTGRES_15_20.R20261126.04_11",
   "name": "sqlinstance-encryptionkey-direct-${uniqueId}",
   "region": "us-central1",
   "settings": {
@@ -1471,7 +1578,7 @@ User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-confi
     "edition": "ENTERPRISE",
     "insightsConfig": {
       "queryInsightsEnabled": true,
-      "queryPlansPerMinute": 40,
+      "queryPlansPerMinute": 10,
       "queryStringLength": 4500,
       "recordApplicationTags": true,
       "recordClientAddress": true
@@ -1481,6 +1588,7 @@ User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-confi
       "ipv4Enabled": false,
       "privateNetwork": "projects/${projectId}/global/networks/${networkID}",
       "requireSsl": true,
+      "serverCaMode": "GOOGLE_MANAGED_INTERNAL_CA",
       "sslMode": "TRUSTED_CLIENT_CERTIFICATE_REQUIRED"
     },
     "kind": "sql#settings",
@@ -1579,21 +1687,36 @@ X-Xss-Protection: 0
   "backendType": "SECOND_GEN",
   "connectionName": "${projectId}:us-central1:sqlinstance-encryptionkey-direct-${uniqueId}",
   "createTime": "2024-04-01T12:34:56.123456Z",
-  "databaseInstalledVersion": "POSTGRES_15_7",
+  "databaseInstalledVersion": "POSTGRES_15_20",
   "databaseVersion": "POSTGRES_15",
   "diskEncryptionConfiguration": {
+    "autoReencryptConfig": {
+      "resources": [
+        "INSTANCE"
+      ]
+    },
+    "cmekSourceLogEncryptionEnforced": false,
+    "confidentialMode": false,
     "kind": "sql#diskEncryptionConfiguration",
     "kmsKeyName": "projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-${uniqueId}"
   },
+  "diskEncryptionStatus": {
+    "kind": "sql#diskEncryptionStatus",
+    "kmsKeyVersionName": "projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-${uniqueId}/cryptoKeyVersions/1"
+  },
   "etag": "abcdef0123A=",
+  "failoverReplica": {
+    "available": true
+  },
   "gceZone": "us-central1-a",
   "geminiConfig": {
-    "activeQueryEnabled": false,
+    "activeQueryEnabled": true,
     "entitled": false,
     "googleVacuumMgmtEnabled": false,
     "indexAdvisorEnabled": false,
-    "oomSessionCancelEnabled": false
+    "oomSessionCancelEnabled": true
   },
+  "includeReplicasForMajorVersionUpgrade": false,
   "instanceType": "CLOUD_SQL_INSTANCE",
   "ipAddresses": [
     {
@@ -1602,11 +1725,12 @@ X-Xss-Protection: 0
     }
   ],
   "kind": "sql#instance",
-  "maintenanceVersion": "POSTGRES_15_7.R20240514.00_12",
+  "maintenanceVersion": "POSTGRES_15_20.R20261126.04_11",
   "name": "sqlinstance-encryptionkey-direct-${uniqueId}",
   "project": "${projectId}",
   "region": "us-central1",
   "satisfiesPzi": true,
+  "secondaryGceZone": "us-central1-f",
   "selfLink": "https://sqladmin.googleapis.com/sql/v1beta4/projects/${projectId}/instances/sqlinstance-encryptionkey-direct-${uniqueId}",
   "serverCaCert": {
     "cert": "-----BEGIN CERTIFICATE-----\n-----END CERTIFICATE-----\n",
@@ -1628,13 +1752,14 @@ X-Xss-Protection: 0
         "retainedBackups": 5,
         "retentionUnit": "COUNT"
       },
+      "backupTier": "STANDARD",
       "enabled": true,
       "kind": "sql#backupConfiguration",
       "pointInTimeRecoveryEnabled": true,
-      "replicationLogArchivingEnabled": false,
+      "replicationLogArchivingEnabled": true,
       "startTime": "12:00",
       "transactionLogRetentionDays": 5,
-      "transactionalLogStorageState": "TRANSACTIONAL_LOG_STORAGE_STATE_UNSPECIFIED"
+      "transactionalLogStorageState": "CLOUD_STORAGE"
     },
     "connectorEnforcement": "NOT_REQUIRED",
     "dataDiskSizeGb": "100",
@@ -1647,9 +1772,10 @@ X-Xss-Protection: 0
     ],
     "deletionProtectionEnabled": false,
     "edition": "ENTERPRISE",
+    "enableDataplexIntegration": true,
     "insightsConfig": {
       "queryInsightsEnabled": true,
-      "queryPlansPerMinute": 40,
+      "queryPlansPerMinute": 10,
       "queryStringLength": 4500,
       "recordApplicationTags": true,
       "recordClientAddress": true
@@ -1660,6 +1786,7 @@ X-Xss-Protection: 0
       "ipv4Enabled": false,
       "privateNetwork": "projects/${projectId}/global/networks/${networkID}",
       "requireSsl": true,
+      "serverCertificateRotationMode": "SERVER_CERTIFICATE_ROTATION_MODE_UNSPECIFIED",
       "sslMode": "TRUSTED_CLIENT_CERTIFICATE_REQUIRED"
     },
     "kind": "sql#settings",
@@ -1674,6 +1801,7 @@ X-Xss-Protection: 0
       "updateTrack": "stable"
     },
     "pricingPlan": "PER_USE",
+    "replicationLagMaxSeconds": 31536000,
     "replicationType": "SYNCHRONOUS",
     "settingsVersion": "123",
     "storageAutoResize": true,
@@ -1692,6 +1820,178 @@ X-Xss-Protection: 0
       "displayName": "PostgreSQL 16",
       "majorVersion": "POSTGRES_16",
       "name": "POSTGRES_16"
+    },
+    {
+      "displayName": "PostgreSQL 17",
+      "majorVersion": "POSTGRES_17",
+      "name": "POSTGRES_17"
+    },
+    {
+      "displayName": "PostgreSQL 18",
+      "majorVersion": "POSTGRES_18",
+      "name": "POSTGRES_18"
+    }
+  ]
+}
+
+---
+
+# Phase: DELETE
+GET https://sqladmin.googleapis.com/sql/v1beta4/projects/${projectId}/instances/sqlinstance-encryptionkey-direct-${uniqueId}?alt=json&prettyPrint=false
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "backendType": "SECOND_GEN",
+  "connectionName": "${projectId}:us-central1:sqlinstance-encryptionkey-direct-${uniqueId}",
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "databaseInstalledVersion": "POSTGRES_15_20",
+  "databaseVersion": "POSTGRES_15",
+  "diskEncryptionConfiguration": {
+    "cmekSourceLogEncryptionEnforced": false,
+    "confidentialMode": false,
+    "kind": "sql#diskEncryptionConfiguration",
+    "kmsKeyName": "projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-${uniqueId}"
+  },
+  "diskEncryptionStatus": {
+    "kind": "sql#diskEncryptionStatus",
+    "kmsKeyVersionName": "projects/${projectId}/locations/us-central1/keyRings/kmskeyring-${uniqueId}/cryptoKeys/kmscryptokey-${uniqueId}/cryptoKeyVersions/1"
+  },
+  "etag": "abcdef0123A=",
+  "failoverReplica": {
+    "available": true
+  },
+  "gceZone": "us-central1-a",
+  "geminiConfig": {
+    "activeQueryEnabled": true,
+    "entitled": false,
+    "googleVacuumMgmtEnabled": false,
+    "indexAdvisorEnabled": false,
+    "oomSessionCancelEnabled": true
+  },
+  "includeReplicasForMajorVersionUpgrade": false,
+  "instanceType": "CLOUD_SQL_INSTANCE",
+  "ipAddresses": [
+    {
+      "ipAddress": "10.1.2.3",
+      "type": "PRIVATE"
+    }
+  ],
+  "kind": "sql#instance",
+  "maintenanceVersion": "POSTGRES_15_20.R20261126.04_11",
+  "name": "sqlinstance-encryptionkey-direct-${uniqueId}",
+  "project": "${projectId}",
+  "region": "us-central1",
+  "satisfiesPzi": true,
+  "secondaryGceZone": "us-central1-f",
+  "selfLink": "https://sqladmin.googleapis.com/sql/v1beta4/projects/${projectId}/instances/sqlinstance-encryptionkey-direct-${uniqueId}",
+  "serverCaCert": {
+    "cert": "-----BEGIN CERTIFICATE-----\n-----END CERTIFICATE-----\n",
+    "certSerialNumber": "0",
+    "commonName": "common-name",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "expirationTime": "2024-04-01T12:34:56.123456Z",
+    "instance": "sqlinstance-encryptionkey-direct-${uniqueId}",
+    "kind": "sql#sslCert",
+    "sha1Fingerprint": "12345678"
+  },
+  "serviceAccountEmailAddress": "p${projectNumber}-abcdef@gcp-sa-cloud-sql.iam.gserviceaccount.com",
+  "settings": {
+    "activationPolicy": "ALWAYS",
+    "authorizedGaeApplications": [],
+    "availabilityType": "REGIONAL",
+    "backupConfiguration": {
+      "backupRetentionSettings": {
+        "retainedBackups": 5,
+        "retentionUnit": "COUNT"
+      },
+      "backupTier": "STANDARD",
+      "enabled": true,
+      "kind": "sql#backupConfiguration",
+      "pointInTimeRecoveryEnabled": true,
+      "replicationLogArchivingEnabled": true,
+      "startTime": "12:00",
+      "transactionLogRetentionDays": 5,
+      "transactionalLogStorageState": "CLOUD_STORAGE"
+    },
+    "connectorEnforcement": "NOT_REQUIRED",
+    "dataDiskSizeGb": "100",
+    "dataDiskType": "PD_SSD",
+    "databaseFlags": [
+      {
+        "name": "cloudsql.iam_authentication",
+        "value": "on"
+      }
+    ],
+    "deletionProtectionEnabled": false,
+    "edition": "ENTERPRISE",
+    "enableDataplexIntegration": true,
+    "insightsConfig": {
+      "queryInsightsEnabled": true,
+      "queryPlansPerMinute": 10,
+      "queryStringLength": 4500,
+      "recordApplicationTags": true,
+      "recordClientAddress": true
+    },
+    "ipConfiguration": {
+      "authorizedNetworks": [],
+      "enablePrivatePathForGoogleCloudServices": false,
+      "ipv4Enabled": false,
+      "privateNetwork": "projects/${projectId}/global/networks/${networkID}",
+      "requireSsl": true,
+      "serverCertificateRotationMode": "SERVER_CERTIFICATE_ROTATION_MODE_UNSPECIFIED",
+      "sslMode": "TRUSTED_CLIENT_CERTIFICATE_REQUIRED"
+    },
+    "kind": "sql#settings",
+    "locationPreference": {
+      "kind": "sql#locationPreference",
+      "zone": "us-central1-b"
+    },
+    "maintenanceWindow": {
+      "day": 6,
+      "hour": 2,
+      "kind": "sql#maintenanceWindow",
+      "updateTrack": "stable"
+    },
+    "pricingPlan": "PER_USE",
+    "replicationLagMaxSeconds": 31536000,
+    "replicationType": "SYNCHRONOUS",
+    "settingsVersion": "123",
+    "storageAutoResize": true,
+    "storageAutoResizeLimit": "0",
+    "tier": "db-custom-8-30720",
+    "userLabels": {
+      "cnrm-test": "true",
+      "label-one": "new-value",
+      "managed-by-cnrm": "true"
+    }
+  },
+  "sqlNetworkArchitecture": "NEW_NETWORK_ARCHITECTURE",
+  "state": "RUNNABLE",
+  "upgradableDatabaseVersions": [
+    {
+      "displayName": "PostgreSQL 16",
+      "majorVersion": "POSTGRES_16",
+      "name": "POSTGRES_16"
+    },
+    {
+      "displayName": "PostgreSQL 17",
+      "majorVersion": "POSTGRES_17",
+      "name": "POSTGRES_17"
+    },
+    {
+      "displayName": "PostgreSQL 18",
+      "majorVersion": "POSTGRES_18",
+      "name": "POSTGRES_18"
     }
   ]
 }
@@ -1770,8 +2070,21 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
+  "configuredCapabilities": [
+    "projects/${projectNumber}/capabilities/app-management"
+  ],
   "createTime": "2024-04-01T12:34:56.123456Z",
+  "isManagementProject": true,
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
   "lifecycleState": "ACTIVE",
+  "name": "Dependent Project",
+  "parent": {
+    "id": "${organizationID}",
+    "type": "organization"
+  },
   "projectId": "${projectId}",
   "projectNumber": "${projectNumber}"
 }
@@ -1820,8 +2133,21 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
+  "configuredCapabilities": [
+    "projects/${projectNumber}/capabilities/app-management"
+  ],
   "createTime": "2024-04-01T12:34:56.123456Z",
+  "isManagementProject": true,
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
   "lifecycleState": "ACTIVE",
+  "name": "Dependent Project",
+  "parent": {
+    "id": "${organizationID}",
+    "type": "organization"
+  },
   "projectId": "${projectId}",
   "projectNumber": "${projectNumber}"
 }
@@ -1851,10 +2177,14 @@ X-Xss-Protection: 0
   "insertTime": "2024-04-01T12:34:56.123456Z",
   "kind": "compute#operation",
   "name": "${operationID}",
+  "operationType": "removePeering",
   "progress": 0,
   "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}",
   "startTime": "2024-04-01T12:34:56.123456Z",
-  "status": "RUNNING"
+  "status": "RUNNING",
+  "targetId": "${networkID}",
+  "targetLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
+  "user": "user@example.com"
 }
 
 ---
@@ -1878,10 +2208,14 @@ X-Xss-Protection: 0
   "insertTime": "2024-04-01T12:34:56.123456Z",
   "kind": "compute#operation",
   "name": "${operationID}",
+  "operationType": "removePeering",
   "progress": 100,
   "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}",
   "startTime": "2024-04-01T12:34:56.123456Z",
-  "status": "DONE"
+  "status": "DONE",
+  "targetId": "${networkID}",
+  "targetLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
+  "user": "user@example.com"
 }
 
 ---
@@ -1904,6 +2238,7 @@ X-Xss-Protection: 0
   "address": "8.8.8.8",
   "addressType": "INTERNAL",
   "creationTimestamp": "2024-04-01T12:34:56.123456Z",
+  "description": "",
   "id": "000000000000000000000",
   "kind": "compute#address",
   "labelFingerprint": "abcdef0123A=",
@@ -1912,10 +2247,12 @@ X-Xss-Protection: 0
     "managed-by-cnrm": "true"
   },
   "name": "${addressID}",
-  "network": "projects/${projectId}/global/networks/${networkID}",
+  "network": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
+  "networkTier": "PREMIUM",
   "prefixLength": 16,
   "purpose": "VPC_PEERING",
-  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/addresses/${addressID}"
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/addresses/${addressID}",
+  "status": "RESERVED"
 }
 
 ---
