@@ -22,12 +22,14 @@ package dataproc
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"sort"
 	"strings"
 
 	dataproc "cloud.google.com/go/dataproc/v2/apiv1"
 	pb "cloud.google.com/go/dataproc/v2/apiv1/dataprocpb"
+	"github.com/googleapis/gax-go/v2/apierror"
 	"google.golang.org/protobuf/types/known/fieldmaskpb"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
@@ -164,7 +166,7 @@ func (a *dataprocClusterAdapter) Create(ctx context.Context, createOp *directbas
 
 	log.V(2).Info("waiting for dataproc cluster creation", "name", a.id)
 	_, err = op.Wait(ctx)
-	if err != nil {
+	if err := checkOperationWaitError(err, op.Metadata); err != nil {
 		return fmt.Errorf("waiting for dataproc cluster %s creation: %w", a.id.String(), err)
 	}
 	log.V(2).Info("successfully created dataproc cluster in gcp", "name", a.id)
@@ -196,112 +198,9 @@ func (a *dataprocClusterAdapter) Update(ctx context.Context, updateOp *directbas
 	cluster.ProjectId = a.id.Project
 
 	cluster.Labels = label.GCPLabels(a.desired)
-	for k, v := range a.actual.Labels {
-		if strings.HasPrefix(k, "goog-") {
-			if cluster.Labels == nil {
-				cluster.Labels = make(map[string]string)
-			}
-			cluster.Labels[k] = v
-		}
-	}
 
 	// Populate defaults to avoid false drift
-	if cluster.Config == nil {
-		cluster.Config = a.actual.Config
-	} else {
-		if cluster.Config.ClusterType == pb.ClusterConfig_CLUSTER_TYPE_UNSPECIFIED && a.actual.Config != nil {
-			cluster.Config.ClusterType = a.actual.Config.ClusterType
-		}
-		if cluster.Config.ConfigBucket == "" {
-			cluster.Config.ConfigBucket = a.actual.Config.ConfigBucket
-		}
-		if cluster.Config.TempBucket == "" {
-			cluster.Config.TempBucket = a.actual.Config.TempBucket
-		}
-		if cluster.Config.GceClusterConfig == nil {
-			cluster.Config.GceClusterConfig = a.actual.Config.GceClusterConfig
-		} else {
-			if cluster.Config.GceClusterConfig.Metadata == nil {
-				cluster.Config.GceClusterConfig.Metadata = a.actual.Config.GceClusterConfig.Metadata
-			}
-			if cluster.Config.GceClusterConfig.ServiceAccountScopes == nil {
-				cluster.Config.GceClusterConfig.ServiceAccountScopes = a.actual.Config.GceClusterConfig.ServiceAccountScopes
-			}
-			if cluster.Config.GceClusterConfig.NetworkUri == "" {
-				cluster.Config.GceClusterConfig.NetworkUri = a.actual.Config.GceClusterConfig.NetworkUri
-			}
-			if cluster.Config.GceClusterConfig.ShieldedInstanceConfig == nil {
-				cluster.Config.GceClusterConfig.ShieldedInstanceConfig = a.actual.Config.GceClusterConfig.ShieldedInstanceConfig
-			}
-			if cluster.Config.GceClusterConfig.InternalIpOnly == nil {
-				cluster.Config.GceClusterConfig.InternalIpOnly = a.actual.Config.GceClusterConfig.InternalIpOnly
-			}
-			if cluster.Config.GceClusterConfig.ResourceManagerTags == nil && a.actual.Config.GceClusterConfig != nil {
-				cluster.Config.GceClusterConfig.ResourceManagerTags = a.actual.Config.GceClusterConfig.ResourceManagerTags
-			}
-			if cluster.Config.GceClusterConfig.ZoneUri == "" {
-				cluster.Config.GceClusterConfig.ZoneUri = a.actual.Config.GceClusterConfig.ZoneUri
-			} else {
-				// Convert Zone to ZoneUri
-				cluster.Config.GceClusterConfig.ZoneUri = fmt.Sprintf("https://www.googleapis.com/compute/v1/projects/%s/zones/%s", a.id.Project, direct.ValueOf(a.desired.Spec.Config.GceClusterConfig.Zone))
-			}
-		}
-		if cluster.Config.InitializationActions == nil {
-			cluster.Config.InitializationActions = a.actual.Config.InitializationActions
-		}
-		if cluster.Config.SoftwareConfig == nil {
-			cluster.Config.SoftwareConfig = a.actual.Config.SoftwareConfig
-		} else {
-			if cluster.Config.SoftwareConfig.OptionalComponents == nil {
-				cluster.Config.SoftwareConfig.OptionalComponents = []pb.Component{}
-			}
-			if cluster.Config.SoftwareConfig.ImageVersion == "" {
-				cluster.Config.SoftwareConfig.ImageVersion = a.actual.Config.SoftwareConfig.ImageVersion
-			}
-			if cluster.Config.SoftwareConfig.Properties == nil {
-				cluster.Config.SoftwareConfig.Properties = a.actual.Config.SoftwareConfig.Properties
-			} else {
-				// Merge user-specified values and service defaults.
-				for key, value := range a.actual.Config.SoftwareConfig.Properties {
-					cluster.Config.SoftwareConfig.Properties[key] = value
-				}
-			}
-		}
-		// For MasterConfig, it is immutable
-		cluster.Config.MasterConfig = alignInstanceGroupConfig(cluster.Config.MasterConfig, a.actual.Config.MasterConfig, a.actual.Config.GceClusterConfig.ZoneUri)
-
-		// For WorkerConfig: only NumInstances is mutable, so copy other fields (like MachineTypeUri, DiskConfig, etc.)
-		cluster.Config.WorkerConfig = alignInstanceGroupConfig(cluster.Config.WorkerConfig, a.actual.Config.WorkerConfig, a.actual.Config.GceClusterConfig.ZoneUri)
-
-		// For SecondaryWorkerConfig: only NumInstances is mutable
-		cluster.Config.SecondaryWorkerConfig = alignInstanceGroupConfig(cluster.Config.SecondaryWorkerConfig, a.actual.Config.SecondaryWorkerConfig, a.actual.Config.GceClusterConfig.ZoneUri)
-		if cluster.Config.SecondaryWorkerConfig != nil {
-			if cluster.Config.SecondaryWorkerConfig.IsPreemptible == false {
-				cluster.Config.SecondaryWorkerConfig.IsPreemptible = true
-			}
-			if cluster.Config.SecondaryWorkerConfig.ManagedGroupConfig == nil && a.actual.Config.SecondaryWorkerConfig != nil {
-				cluster.Config.SecondaryWorkerConfig.ManagedGroupConfig = a.actual.Config.SecondaryWorkerConfig.ManagedGroupConfig
-			}
-		}
-		// For SecurityConfig: only UserServiceAccountMapping is mutable
-		if cluster.Config.SecurityConfig == nil {
-			cluster.Config.SecurityConfig = a.actual.Config.SecurityConfig
-		} else if cluster.Config.SecurityConfig.IdentityConfig == nil {
-			cluster.Config.SecurityConfig.IdentityConfig = a.actual.Config.SecurityConfig.IdentityConfig
-		}
-
-		var zoneUri string
-		if a.actual.Config.GceClusterConfig != nil {
-			zoneUri = a.actual.Config.GceClusterConfig.ZoneUri
-		}
-		cluster.Config.AuxiliaryNodeGroups = alignAuxiliaryNodeGroups(cluster.Config.AuxiliaryNodeGroups, a.actual.Config.AuxiliaryNodeGroups, zoneUri)
-	}
-
-	// Align output-only fields of the top-level pb.Cluster
-	cluster.Status = a.actual.Status
-	cluster.StatusHistory = a.actual.StatusHistory
-	cluster.ClusterUuid = a.actual.ClusterUuid
-	cluster.Metrics = a.actual.Metrics
+	alignClusterForUpdate(cluster, a.actual, a.desired, a.id.Project)
 
 	// todo: replace CompareProtoMessageStructuredDiff with CompareBrownfieldSpec
 	// Compute the diff using common.CompareProtoMessageStructuredDiff
@@ -376,7 +275,7 @@ func (a *dataprocClusterAdapter) Update(ctx context.Context, updateOp *directbas
 
 	log.V(2).Info("waiting for dataproc cluster update", "name", a.id)
 	_, err = op.Wait(ctx)
-	if err != nil {
+	if err := checkOperationWaitError(err, op.Metadata); err != nil {
 		return fmt.Errorf("waiting for dataproc cluster %s update: %w", a.id.String(), err)
 	}
 	log.V(2).Info("successfully updated dataproc cluster", "name", a.id)
@@ -412,12 +311,30 @@ func (a *dataprocClusterAdapter) Delete(ctx context.Context, deleteOp *directbas
 
 	log.V(2).Info("waiting for dataproc cluster deletion", "name", a.id)
 	err = op.Wait(ctx)
-	if err != nil {
+	if err := checkOperationWaitError(err, op.Metadata); err != nil {
 		return false, fmt.Errorf("waiting for dataproc cluster %s deletion: %w", a.id.String(), err)
 	}
 	log.V(2).Info("successfully deleted dataproc cluster", "name", a.id)
 
 	return true, nil
+}
+
+// checkOperationWaitError works around cloud.google.com/go/longrunning v1.5.0 returning a
+// typed-nil (*apierror.APIError)(nil) from Operation.Poll when status.ErrorProto(r.Error) is nil
+// (e.g. code == 0) or unparseable.
+func checkOperationWaitError(err error, metadata func() (*pb.ClusterOperationMetadata, error)) error {
+	if err == nil {
+		return nil
+	}
+	var apiErr *apierror.APIError
+	if errors.As(err, &apiErr) && apiErr == nil {
+		meta, _ := metadata()
+		if meta != nil && meta.GetStatus() != nil {
+			return fmt.Errorf("%s (state: %s, innerState: %s)", meta.GetStatus().GetDetails(), meta.GetStatus().GetState(), meta.GetStatus().GetInnerState())
+		}
+		return fmt.Errorf("operation failed")
+	}
+	return err
 }
 
 // Export implements the Adapter interface.
@@ -547,4 +464,119 @@ func alignInstanceGroupConfig(desired, actual *pb.InstanceGroupConfig, zoneUri s
 		desired.InstanceReferences = actual.InstanceReferences
 	}
 	return desired
+}
+
+func alignClusterForUpdate(cluster, actual *pb.Cluster, desired *krm.DataprocCluster, projectID string) {
+	if actual == nil {
+		return
+	}
+	// Preserve system labels (e.g. goog-dataproc-*) from actual if not explicitly set
+	if actual.Labels != nil {
+		if cluster.Labels == nil {
+			cluster.Labels = make(map[string]string)
+		}
+		for k, v := range actual.Labels {
+			if strings.HasPrefix(k, "goog-") {
+				if _, ok := cluster.Labels[k]; !ok {
+					cluster.Labels[k] = v
+				}
+			}
+		}
+	}
+	if cluster.Config == nil {
+		cluster.Config = actual.Config
+	} else if actual.Config != nil {
+		if cluster.Config.ClusterType == pb.ClusterConfig_CLUSTER_TYPE_UNSPECIFIED {
+			cluster.Config.ClusterType = actual.Config.ClusterType
+		}
+		if cluster.Config.ConfigBucket == "" {
+			cluster.Config.ConfigBucket = actual.Config.ConfigBucket
+		}
+		if cluster.Config.TempBucket == "" {
+			cluster.Config.TempBucket = actual.Config.TempBucket
+		}
+		if cluster.Config.GceClusterConfig == nil {
+			cluster.Config.GceClusterConfig = actual.Config.GceClusterConfig
+		} else if actual.Config.GceClusterConfig != nil {
+			if cluster.Config.GceClusterConfig.Metadata == nil {
+				cluster.Config.GceClusterConfig.Metadata = actual.Config.GceClusterConfig.Metadata
+			}
+			if cluster.Config.GceClusterConfig.ServiceAccountScopes == nil {
+				cluster.Config.GceClusterConfig.ServiceAccountScopes = actual.Config.GceClusterConfig.ServiceAccountScopes
+			}
+			if cluster.Config.GceClusterConfig.NetworkUri == "" {
+				cluster.Config.GceClusterConfig.NetworkUri = actual.Config.GceClusterConfig.NetworkUri
+			}
+			if cluster.Config.GceClusterConfig.ShieldedInstanceConfig == nil {
+				cluster.Config.GceClusterConfig.ShieldedInstanceConfig = actual.Config.GceClusterConfig.ShieldedInstanceConfig
+			}
+			if cluster.Config.GceClusterConfig.InternalIpOnly == nil {
+				cluster.Config.GceClusterConfig.InternalIpOnly = actual.Config.GceClusterConfig.InternalIpOnly
+			}
+			if cluster.Config.GceClusterConfig.ZoneUri == "" {
+				cluster.Config.GceClusterConfig.ZoneUri = actual.Config.GceClusterConfig.ZoneUri
+			} else if desired.Spec.Config != nil && desired.Spec.Config.GceClusterConfig != nil {
+				// Convert Zone to ZoneUri
+				cluster.Config.GceClusterConfig.ZoneUri = fmt.Sprintf("https://www.googleapis.com/compute/v1/projects/%s/zones/%s", projectID, direct.ValueOf(desired.Spec.Config.GceClusterConfig.Zone))
+			}
+			if len(cluster.Config.GceClusterConfig.ResourceManagerTags) == 0 {
+				cluster.Config.GceClusterConfig.ResourceManagerTags = actual.Config.GceClusterConfig.ResourceManagerTags
+			}
+		}
+		if cluster.Config.InitializationActions == nil {
+			cluster.Config.InitializationActions = actual.Config.InitializationActions
+		}
+		if cluster.Config.SoftwareConfig == nil {
+			cluster.Config.SoftwareConfig = actual.Config.SoftwareConfig
+		} else if actual.Config.SoftwareConfig != nil {
+			if cluster.Config.SoftwareConfig.OptionalComponents == nil {
+				cluster.Config.SoftwareConfig.OptionalComponents = []pb.Component{}
+			}
+			if cluster.Config.SoftwareConfig.ImageVersion == "" {
+				cluster.Config.SoftwareConfig.ImageVersion = actual.Config.SoftwareConfig.ImageVersion
+			}
+			if cluster.Config.SoftwareConfig.Properties == nil {
+				cluster.Config.SoftwareConfig.Properties = actual.Config.SoftwareConfig.Properties
+			} else {
+				// Merge user-specified values and service defaults.
+				for key, value := range actual.Config.SoftwareConfig.Properties {
+					cluster.Config.SoftwareConfig.Properties[key] = value
+				}
+			}
+		}
+		// For MasterConfig, it is immutable
+		var zoneUri string
+		if actual.Config.GceClusterConfig != nil {
+			zoneUri = actual.Config.GceClusterConfig.ZoneUri
+		}
+		cluster.Config.MasterConfig = alignInstanceGroupConfig(cluster.Config.MasterConfig, actual.Config.MasterConfig, zoneUri)
+
+		// For WorkerConfig: only NumInstances is mutable, so copy other fields (like MachineTypeUri, DiskConfig, etc.)
+		cluster.Config.WorkerConfig = alignInstanceGroupConfig(cluster.Config.WorkerConfig, actual.Config.WorkerConfig, zoneUri)
+
+		// For SecondaryWorkerConfig: only NumInstances is mutable
+		cluster.Config.SecondaryWorkerConfig = alignInstanceGroupConfig(cluster.Config.SecondaryWorkerConfig, actual.Config.SecondaryWorkerConfig, zoneUri)
+		if cluster.Config.SecondaryWorkerConfig != nil {
+			if cluster.Config.SecondaryWorkerConfig.IsPreemptible == false {
+				cluster.Config.SecondaryWorkerConfig.IsPreemptible = true
+			}
+			if cluster.Config.SecondaryWorkerConfig.ManagedGroupConfig == nil && actual.Config.SecondaryWorkerConfig != nil {
+				cluster.Config.SecondaryWorkerConfig.ManagedGroupConfig = actual.Config.SecondaryWorkerConfig.ManagedGroupConfig
+			}
+		}
+		// For SecurityConfig: only UserServiceAccountMapping is mutable
+		if cluster.Config.SecurityConfig == nil {
+			cluster.Config.SecurityConfig = actual.Config.SecurityConfig
+		} else if cluster.Config.SecurityConfig.IdentityConfig == nil && actual.Config.SecurityConfig != nil {
+			cluster.Config.SecurityConfig.IdentityConfig = actual.Config.SecurityConfig.IdentityConfig
+		}
+
+		cluster.Config.AuxiliaryNodeGroups = alignAuxiliaryNodeGroups(cluster.Config.AuxiliaryNodeGroups, actual.Config.AuxiliaryNodeGroups, zoneUri)
+	}
+
+	// Align output-only fields of the top-level pb.Cluster
+	cluster.Status = actual.Status
+	cluster.StatusHistory = actual.StatusHistory
+	cluster.ClusterUuid = actual.ClusterUuid
+	cluster.Metrics = actual.Metrics
 }

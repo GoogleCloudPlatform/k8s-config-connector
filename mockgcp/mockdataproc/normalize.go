@@ -47,6 +47,57 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 	replacements.ReplacePath(".clusters[].statusHistory[].stateStartTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".metadata.statusHistory[].stateStartTime", mockgcpregistry.PlaceholderTimestamp)
 
+	// Volatile fields in cluster
+	replacements.ReplacePath(".labels.goog-dataproc-cluster-create-timestamp", "1234567890")
+	replacements.ReplacePath(".response.labels.goog-dataproc-cluster-create-timestamp", "1234567890")
+	replacements.ReplacePath(".clusters[].labels.goog-dataproc-cluster-create-timestamp", "1234567890")
+	replacements.ReplacePath(".metadata.labels.goog-dataproc-cluster-create-timestamp", "1234567890")
+
+	for _, p := range []string{
+		".config.masterConfig.instanceReferences[].instanceId",
+		".config.workerConfig.instanceReferences[].instanceId",
+		".config.secondaryWorkerConfig.instanceReferences[].instanceId",
+		".response.config.masterConfig.instanceReferences[].instanceId",
+		".response.config.workerConfig.instanceReferences[].instanceId",
+		".response.config.secondaryWorkerConfig.instanceReferences[].instanceId",
+		".clusters[].config.masterConfig.instanceReferences[].instanceId",
+		".clusters[].config.workerConfig.instanceReferences[].instanceId",
+		".clusters[].config.secondaryWorkerConfig.instanceReferences[].instanceId",
+	} {
+		replacements.ReplacePath(p, "1234567890123456789")
+	}
+
+	normalizeRM := func(m map[string]any) {
+		if rm, ok := m["resourceManagerTags"].(map[string]any); ok && len(rm) > 0 {
+			normalized := make(map[string]any, len(rm))
+			for k, v := range rm {
+				newK := k
+				if strings.HasPrefix(k, "tagKeys/") {
+					newK = "tagKeys/${tagKeyID}"
+				}
+				newV := v
+				if s, ok := v.(string); ok && strings.HasPrefix(s, "tagValues/") {
+					newV = "tagValues/${tagValueID}"
+				}
+				normalized[newK] = newV
+			}
+			m["resourceManagerTags"] = normalized
+		}
+	}
+	replacements.TransformObject(".config.gceClusterConfig", normalizeRM)
+	replacements.TransformObject(".response.config.gceClusterConfig", normalizeRM)
+	replacements.TransformObject(".clusters[].config.gceClusterConfig", normalizeRM)
+
+	replacements.ReplacePath(".config.gceClusterConfig.resourceManagerTags", map[string]any{
+		"tagKeys/${tagKeyID}": "tagValues/${tagValueID}",
+	})
+	replacements.ReplacePath(".response.config.gceClusterConfig.resourceManagerTags", map[string]any{
+		"tagKeys/${tagKeyID}": "tagValues/${tagValueID}",
+	})
+	replacements.ReplacePath(".clusters[].config.gceClusterConfig.resourceManagerTags", map[string]any{
+		"tagKeys/${tagKeyID}": "tagValues/${tagValueID}",
+	})
+
 	// Job
 	replacements.ReplacePath(".statusHistory[].stateStartTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".status.stateStartTime", mockgcpregistry.PlaceholderTimestamp)
@@ -200,6 +251,32 @@ func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcp
 			replacements.ReplaceStringValue(value, "${dataStoreConfigBucketPath}")
 		case ".config.tempBucket":
 			replacements.ReplaceStringValue(value, "${dataStoreTempBucketPath}")
+		}
+		if strings.HasSuffix(path, "goog-dataproc-cluster-create-timestamp") {
+			if value != "" && value != "1234567890" {
+				replacements.ReplaceStringValue(value, "1234567890")
+			}
+		}
+		if strings.HasSuffix(path, "instanceReferences[].instanceId") {
+			if value != "" && value != "1234567890123456789" {
+				replacements.ReplaceStringValue(value, "1234567890123456789")
+			}
+		}
+		if strings.Contains(path, "resourceManagerTags") {
+			parts := strings.Split(path, "/")
+			if len(parts) >= 2 {
+				tagKeyID := parts[len(parts)-1]
+				if tagKeyID != "" && tagKeyID != "${tagKeyID}" {
+					replacements.ReplaceStringValue(tagKeyID, "${tagKeyID}")
+				}
+			}
+			valParts := strings.Split(value, "/")
+			if len(valParts) >= 2 {
+				tagValueID := valParts[len(valParts)-1]
+				if tagValueID != "" && tagValueID != "${tagValueID}" {
+					replacements.ReplaceStringValue(tagValueID, "${tagValueID}")
+				}
+			}
 		}
 	})
 }
