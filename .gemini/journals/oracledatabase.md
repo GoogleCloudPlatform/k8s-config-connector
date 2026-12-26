@@ -17,4 +17,10 @@
 - **Judgement Queue**: Generated open entries in `apis/oracledatabase/judgement_queue.yaml` with `reason: untriaged-bulk-generation` and identity/parent reference notes for Step 1b triage.
 - **Tests & Exceptions**: Recorded missing field exceptions in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`. All unit tests and `apichecks` pass cleanly.
 
+### [2026-12-26] Greenfield Prepopulation for OracleDatabaseODBDNSZone
+- **Context**: Prepopulating Greenfield direct KRM types, IdentityV2, and `judgement_queue.yaml` for `OracleDatabaseODBDNSZone` (under issue #19859).
+- **Problem**: `odb_dns_zone.proto` was added in googleapis commit `9c0bfc06db6841da058b88c7054153ac22fc2465`, which was newer than the pinned SHA `054c87e45c4683ea5430ab609cbd4a445c4c4c71` in `apis/oracledatabase/generate.sh`. In addition, Go client library `cloud.google.com/go/oracledatabase` needed to be updated from `v1.5.0` to `v1.10.0` to provide the protobuf structures (`pb.OdbDnsZone`) and newly exposed fields on `IdentityConnector`.
+- **Solution**: Updated `PROTO_SHA` in `apis/oracledatabase/generate.sh` to `9c0bfc06db6841da058b88c7054153ac22fc2465`, upgraded `cloud.google.com/go/oracledatabase` to `v1.10.0` in `go.mod` and `mockgcp/go.mod`, added `OracleDatabaseODBDNSZone` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`, and executed `generate.sh` to scaffold types, identity, references, and mappers.
+- **Impact**: Cleanly scaffolds `OracleDatabaseODBDNSZone` with `untriaged-bulk-generation` marked open in `judgement_queue.yaml`, passing all apichecks and unit tests.
+
 
