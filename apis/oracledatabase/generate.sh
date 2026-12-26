@@ -48,14 +48,16 @@ ${CONTROLLERBUILDER} generate-types \
   --api-version oracledatabase.cnrm.cloud.google.com/v1alpha1 \
   --prepopulate-resource \
   --resource OracleDatabaseCloudExadataInfrastructure:CloudExadataInfrastructure \
-  --resource OracleDatabaseCloudVMCluster:CloudVmCluster
+  --resource OracleDatabaseCloudVMCluster:CloudVmCluster \
+  --resource OracleDatabaseExascaleDBStorageVault:ExascaleDbStorageVault
 
 ${CONTROLLERBUILDER} generate-identity \
   --proto-source-path ${PROTO_OUT} \
   --service google.cloud.oracledatabase.v1 \
   --api-version oracledatabase.cnrm.cloud.google.com/v1alpha1 \
   --resource OracleDatabaseCloudExadataInfrastructure:CloudExadataInfrastructure \
-  --resource OracleDatabaseCloudVMCluster:CloudVmCluster
+  --resource OracleDatabaseCloudVMCluster:CloudVmCluster \
+  --resource OracleDatabaseExascaleDBStorageVault:ExascaleDbStorageVault
 
 ${CONTROLLERBUILDER} generate-mapper \
   --service google.cloud.oracledatabase.v1 \
