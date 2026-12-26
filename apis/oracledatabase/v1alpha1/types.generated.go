@@ -22,6 +22,7 @@
 // resource: OracleDatabaseCloudExadataInfrastructure:CloudExadataInfrastructure
 // resource: OracleDatabaseCloudVMCluster:CloudVmCluster
 // resource: OracleDatabaseExascaleDBStorageVault:ExascaleDbStorageVault
+// resource: OracleDatabaseODBDNSZone:OdbDnsZone
 
 package v1alpha1
 
@@ -755,6 +756,25 @@ type IdentityConnectorObservedState struct {
 	// Output only. The connection state of the identity connector.
 	// +kcc:proto:field=google.cloud.oracledatabase.v1.IdentityConnector.connection_state
 	ConnectionState *string `json:"connectionState,omitempty"`
+
+	// Output only. The resource name of the Workload Identity Pool
+	//  configured for identity federation with OCI. This exact pool name can be
+	//  used to configure VPC Service Controls (VPC-SC) egress rules.
+	//  Format:
+	//  `projects/{project}/locations/global/workloadIdentityPools/{workload_identity_pool}`
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.IdentityConnector.workload_identity_pool
+	WorkloadIdentityPool *string `json:"workloadIdentityPool,omitempty"`
+
+	// Output only. The unique partner identifier for the Identity Connector,
+	//  used to establish secure cross-cloud access between Google Cloud and OCI.
+	//  This corresponds directly to the ID of the OracleDbGcpIdentityConnector
+	//  resource in Oracle Cloud Infrastructure (OCI).
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.IdentityConnector.identity_connector_id
+	IdentityConnectorID *string `json:"identityConnectorID,omitempty"`
+
+	// Output only. Additional information about the current lifecycle state.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.IdentityConnector.lifecycle_state_details
+	LifecycleStateDetails *string `json:"lifecycleStateDetails,omitempty"`
 }
 
 // +kcc:observedstate:proto=google.cloud.oracledatabase.v1.ScheduledOperationDetails

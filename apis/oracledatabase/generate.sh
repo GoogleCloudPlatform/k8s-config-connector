@@ -31,7 +31,7 @@ source "${REPO_ROOT}/dev/tools/goimports.sh"
 cd ${REPO_ROOT}/dev/tools/controllerbuilder
 ./generate-proto.sh
 
-PROTO_SHA="054c87e45c4683ea5430ab609cbd4a445c4c4c71"
+PROTO_SHA="9c0bfc06db6841da058b88c7054153ac22fc2465"
 PROTO_OUT="${REPO_ROOT}/.build/googleapis-${PROTO_SHA}.pb"
 ./generate-proto.sh ${PROTO_SHA} ${PROTO_OUT}
 
@@ -49,7 +49,8 @@ ${CONTROLLERBUILDER} generate-types \
   --prepopulate-resource \
   --resource OracleDatabaseCloudExadataInfrastructure:CloudExadataInfrastructure \
   --resource OracleDatabaseCloudVMCluster:CloudVmCluster \
-  --resource OracleDatabaseExascaleDBStorageVault:ExascaleDbStorageVault
+  --resource OracleDatabaseExascaleDBStorageVault:ExascaleDbStorageVault \
+  --resource OracleDatabaseODBDNSZone:OdbDnsZone
 
 ${CONTROLLERBUILDER} generate-identity \
   --proto-source-path ${PROTO_OUT} \
@@ -57,7 +58,8 @@ ${CONTROLLERBUILDER} generate-identity \
   --api-version oracledatabase.cnrm.cloud.google.com/v1alpha1 \
   --resource OracleDatabaseCloudExadataInfrastructure:CloudExadataInfrastructure \
   --resource OracleDatabaseCloudVMCluster:CloudVmCluster \
-  --resource OracleDatabaseExascaleDBStorageVault:ExascaleDbStorageVault
+  --resource OracleDatabaseExascaleDBStorageVault:ExascaleDbStorageVault \
+  --resource OracleDatabaseODBDNSZone:OdbDnsZone
 
 ${CONTROLLERBUILDER} generate-mapper \
   --service google.cloud.oracledatabase.v1 \
