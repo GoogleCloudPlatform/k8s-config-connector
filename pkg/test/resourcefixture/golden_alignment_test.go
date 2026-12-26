@@ -905,6 +905,19 @@ func normalizeRepresentation(obj interface{}) interface{} {
 		delete(v, "loggingServiceAccountId")
 		// DiscoveryEngine DataStore: federatedSearchConfig is returned by real GCP but not in current discoveryenginepb.DataStore protobuf
 		delete(v, "federatedSearchConfig")
+		// GKE Hub Feature (Policy Controller): real GCP returns defaults for deploymentConfigs, monitoring, and installSpec,
+		// as well as resourceState and empty spec on the policycontroller feature.
+		if name, ok := v["name"].(string); ok && strings.Contains(name, "/features/policycontroller") {
+			delete(v, "resourceState")
+			if spec, ok := v["spec"].(map[string]interface{}); ok && len(spec) == 0 {
+				delete(v, "spec")
+			}
+		}
+		if pchc, ok := v["policyControllerHubConfig"].(map[string]interface{}); ok {
+			delete(pchc, "deploymentConfigs")
+			delete(pchc, "monitoring")
+			delete(pchc, "installSpec")
+		}
 		// SecurityposturePosture: categories, postureType, and findingCategory are returned by real GCP
 		// but are absent in current securityposturepb.Posture protobuf schema.
 		delete(v, "categories")
@@ -2012,6 +2025,15 @@ func isDependencyEvent(ev httpEvent, depKinds map[string]string, primaryKind str
 		if strings.Contains(ev.URL, "/clusters/") {
 			return false
 		}
+	}
+
+	if primaryKind == "GKEHubFeatureMembership" {
+		if strings.Contains(ev.URL, "/features/") {
+			if ev.Method == "PATCH" || strings.Contains(ev.URL, "updateMask=membershipSpecs") || strings.Contains(ev.RequestBody, "membershipSpecs") || strings.Contains(ev.ResponseBody, "membershipSpecs") {
+				return false
+			}
+		}
+		return true
 	}
 
 	isIAM := primaryKind == "IAMPolicy" || primaryKind == "IAMPolicyMember" || primaryKind == "IAMPartialPolicy" || primaryKind == "IAMAuditConfig"

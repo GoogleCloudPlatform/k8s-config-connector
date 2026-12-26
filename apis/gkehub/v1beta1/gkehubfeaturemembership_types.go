@@ -206,6 +206,16 @@ type FeaturemembershipPolicyContent struct {
 	/* Configures the installation of the Template Library. */
 	// +optional
 	TemplateLibrary *FeaturemembershipTemplateLibrary `json:"templateLibrary,omitempty"`
+
+	/* Configures the installation of policy bundles on the cluster. */
+	// +optional
+	Bundles map[string]FeaturemembershipBundleInstallSpec `json:"bundles,omitempty"`
+}
+
+type FeaturemembershipBundleInstallSpec struct {
+	/* The set of namespaces to be exempted from the bundle. */
+	// +optional
+	ExemptedNamespaces []string `json:"exemptedNamespaces,omitempty"`
 }
 
 type FeaturemembershipPolicyController struct {

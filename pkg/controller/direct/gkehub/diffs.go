@@ -314,6 +314,32 @@ func diffPolicyContent(report *structuredreporting.Diff, path string, left *krm.
 			}
 		}
 	}
+
+	if left.Bundles != nil {
+		if right.Bundles == nil {
+			report.AddField(path+".bundles", nil, left.Bundles)
+		} else {
+			diffBundles(report, path+".bundles", left.Bundles, right.Bundles)
+		}
+	}
+}
+
+func diffBundles(report *structuredreporting.Diff, path string, left map[string]krm.FeaturemembershipBundleInstallSpec, right map[string]featureapi.PolicyControllerBundleInstallSpec) {
+	for k, leftVal := range left {
+		rightVal, ok := right[k]
+		if !ok {
+			report.AddField(path+"["+k+"]", nil, leftVal)
+			continue
+		}
+		if leftVal.ExemptedNamespaces != nil {
+			if len(leftVal.ExemptedNamespaces) == 0 && len(rightVal.ExemptedNamespaces) == 0 {
+				continue
+			}
+			if !reflect.DeepEqual(leftVal.ExemptedNamespaces, rightVal.ExemptedNamespaces) {
+				report.AddField(path+"["+k+"].exemptedNamespaces", rightVal.ExemptedNamespaces, leftVal.ExemptedNamespaces)
+			}
+		}
+	}
 }
 
 func diffDeploymentConfigs(report *structuredreporting.Diff, path string, left *krm.PolicyControllerDeploymentConfigs, right map[string]featureapi.PolicyControllerPolicyControllerDeploymentConfig) {

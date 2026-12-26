@@ -180,6 +180,8 @@ policycontroller:
       - string
     mutationEnabled: boolean
     policyContent:
+      bundles:
+        string: object
       templateLibrary:
         installation: string
     referentialRulesEnabled: boolean
@@ -1445,6 +1447,16 @@ projectRef:
         <td>
             <p><code class="apitype">object</code></p>
             <p>Specifies the desired policy content on the cluster.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>policycontroller.policyControllerHubConfig.policyContent.bundles</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">map (key: string, value: object)</code></p>
+            <p>Configures the installation of policy bundles on the cluster.</p>
         </td>
     </tr>
     <tr>
