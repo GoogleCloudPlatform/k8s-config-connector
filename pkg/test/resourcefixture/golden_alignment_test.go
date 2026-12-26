@@ -45,19 +45,10 @@ var mockGCPSkipFixtures = map[string]bool{
 	// monitoringalertpolicy baseline _http.log was recorded without condition names on update; cannot re-record against real GCP until missing documentation.mimeType is resolved (see #17000)
 	"monitoring/v1beta1/monitoringalertpolicy/monitoringalertpolicy": true,
 	// RunJob baseline _http.log was recorded prior to GCP API returning observedGeneration; cannot re-record without real GCP credentials (see #17000)
-	"run/v1beta1/runjob/runjob-gcsvolume":           true,
-	"run/v1beta1/runjob/runjob-iamserviceaccount":   true,
-	"run/v1beta1/runjob/runjob-kmscryptokey":        true,
-	"run/v1beta1/runjob/runjob-labels":              true,
-	"run/v1beta1/runjob/runjob-minimal":             true,
-	"run/v1beta1/runjob/runjob-nfsvolume":           true,
-	"run/v1beta1/runjob/runjob-secretmanagersecret": true,
-	"run/v1beta1/runjob/runjob-sql":                 true,
-	"run/v1beta1/runjob/runjob-vpcaccess":           true,
-	"run/v1beta1/runjob/runjob-with-port":           true,
+	"run/v1beta1/runjob/runjob-iamserviceaccount": true,
+	"run/v1beta1/runjob/runjob-sql":               true,
 	// NotebookInstance baseline _http.log was recorded prior to resolving IAMServiceAccountRef (#5709); cannot re-record without real GCP credentials
-	"notebooks/v1beta1/notebookinstance/notebooksinstance-full":         true,
-	"tags/v1beta1/tagslocationtagbinding/tagslocationtagbinding_runjob": true,
+	"notebooks/v1beta1/notebookinstance/notebooksinstance-full": true,
 }
 
 var realGCPSkipFixtures = map[string]bool{
