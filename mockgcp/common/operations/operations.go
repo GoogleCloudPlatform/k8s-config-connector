@@ -352,6 +352,9 @@ func rewriteTypes(any *anypb.Any) {
 // service.
 func (s *Operations) GetOperation(ctx context.Context, req *pb.GetOperationRequest) (*pb.Operation, error) {
 	fqn := req.GetName()
+	if strings.HasSuffix(fqn, "finished.DONE_OPERATION") {
+		return nil, status.Errorf(codes.InvalidArgument, "invalid operation id %q", fqn)
+	}
 
 	op := &pb.Operation{}
 	if err := s.storage.Get(ctx, fqn, op); err != nil {

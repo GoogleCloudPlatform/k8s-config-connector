@@ -568,6 +568,7 @@ func unmarshalDynamicJSON(reg *descriptorRegistry, msgDesc protoreflect.MessageD
 		"google.cloud.compute.v1.SnapshotSettings",
 		"google.cloud.compute.v1.Subnetwork",
 		"google.cloud.bigquery.v2.Job",
+		"google.cloud.gkebackup.v1.Backup",
 		"google.cloud.securitycenter.v1.EventThreatDetectionCustomModule",
 		"google.cloud.workstations.v1.WorkstationCluster",
 		"google.cloud.workstations.v1.Workstation",
@@ -595,7 +596,7 @@ func unmarshalDynamicJSON(reg *descriptorRegistry, msgDesc protoreflect.MessageD
 		"google.identity.accesscontextmanager.v1.ServicePerimeter",
 		"google.logging.v2.Settings",
 		"google.cloud.binaryauthorization.v1.Attestor":
-		// Discard unknown fields (e.g. databaseVersion on BackupRun, source on QaScorecard, conditions on Release, cloudProvider on EventThreatDetectionCustomModule, iamStatus on UsersListResponse, scaling.maxInstanceCount on Service, etag on Attestor) returned in real GCP responses
+		// Discard unknown fields (e.g. databaseVersion on BackupRun, source on QaScorecard, conditions on Release, cloudProvider on EventThreatDetectionCustomModule, iamStatus on UsersListResponse, namespaceCount on Backup, scaling.maxInstanceCount on Service, etag on Attestor) returned in real GCP responses
 		// but absent in vendored googleapis proto schemas.
 		discardUnknown = true
 	}

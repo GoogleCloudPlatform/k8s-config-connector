@@ -1107,6 +1107,11 @@ func normalizeRepresentation(obj interface{}) interface{} {
 			delete(v, "updateOptions")
 		}
 
+		// GKEBackup Backup output-only computed field not yet in proto
+		if _, ok := v["deleteLockExpireTime"]; ok {
+			delete(v, "namespaceCount")
+		}
+
 		// ContainerCluster workloadIdentityConfig: identityNamespace and identityProvider are computed
 		// output-only fields returned by live GKE APIs when workloadPool is set.
 		if wic, ok := v["workloadIdentityConfig"].(map[string]interface{}); ok {

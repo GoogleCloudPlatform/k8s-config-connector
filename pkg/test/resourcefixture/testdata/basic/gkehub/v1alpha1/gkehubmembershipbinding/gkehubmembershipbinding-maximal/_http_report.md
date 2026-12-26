@@ -2,7 +2,7 @@
 
 - **Primary Resource:** `GKEHubMembershipBinding` (`gkehub.cnrm.cloud.google.com/v1alpha1`)
 - **Resource Name:** `gkehubmembershipbinding-${uniqueId}`
-- **Source Log:** `_http.log` (36 total HTTP entries, 24 dependency entries)
+- **Source Log:** `_http.log` (36 total HTTP entries, 27 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
 - **Integrity Hash:** `sha256:e51566b26f01b618`
 
@@ -17,7 +17,7 @@
 
 | Dependency Kind | Total RPCs | Phases |
 | :--- | :--- | :--- |
-| `ContainerCluster` | 9 | `CREATE`, `DELETE` |
+| `ContainerCluster` | 12 | `CREATE`, `DELETE` |
 | `GKEHubMembership` | 8 | `CREATE`, `DELETE` |
 | `GKEHubScope` | 7 | `CREATE`, `DELETE` |
 
@@ -25,15 +25,12 @@
 
 | # | Phase | Method / Status | Endpoint | Details / LRO / Mask |
 | :--- | :--- | :--- | :--- | :--- |
-| 5 | `CREATE` | `GET` `200` | `.../zones/us-central1-a/instanceGroupManagers/`<br>`gke-containercluster-abcdef-normalized-grp` | Pre-create read |
-| 7 | `CREATE` | `GET` `200` | `.../zones/us-central1-a/instanceGroupManagers/`<br>`gke-containercluster-abcdef-normalized-grp` | Pre-create read |
 | 16 | `CREATE` | `GET` `404` | `.../locations/global/memberships/${membershipID}/bindings/`<br>`gkehubmembershipbinding-${uniqueId}` | Pre-create existence check |
 | 17 | `CREATE` | `POST` `200` | `.../locations/global/memberships/${membershipID}/`<br>`bindings`<br>`?membershipBindingId=gkehubmembershipbinding-${uniqueId}` | LRO: create -> done (#18)<br>Created resource |
 | 19 | `CREATE` | `GET` `200` | `.../locations/global/memberships/${membershipID}/bindings/`<br>`gkehubmembershipbinding-${uniqueId}` | Post-create read (matches `create.yaml`) |
 | 20 | `UPDATE` | `PATCH` `200` | `.../locations/global/memberships/${membershipID}/bindings/`<br>`gkehubmembershipbinding-${uniqueId}` | LRO: update -> done (#21)<br>updateMask: labels |
 | 22 | `UPDATE` | `GET` `200` | `.../locations/global/memberships/${membershipID}/bindings/`<br>`gkehubmembershipbinding-${uniqueId}` | Post-update read (matches `update.yaml`) |
 | 23 | `DELETE` | `DELETE` `200` | `.../locations/global/memberships/${membershipID}/bindings/`<br>`gkehubmembershipbinding-${uniqueId}` | LRO: delete -> done (#24)<br>Deleted resource |
-| 33 | `DELETE` | `GET` `200` | `.../zones/us-central1-a/instanceGroupManagers/`<br>`gke-containercluster-abcdef-normalized-grp` | Pre-delete read |
 
 ## 3. Automated Validation Checks
 

@@ -26,10 +26,12 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/projects"
 	apirefs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs"
 	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/config"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/directbase"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/registry"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/k8s"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/label"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/structuredreporting"
 
@@ -38,6 +40,7 @@ import (
 	"github.com/google/go-cmp/cmp"
 	"google.golang.org/api/option"
 	"google.golang.org/protobuf/types/known/fieldmaskpb"
+	corev1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/klog/v2"
@@ -295,6 +298,11 @@ func (a *instanceAdapter) Create(ctx context.Context, createOp *directbase.Creat
 		return mapCtx.Err()
 	}
 	status.ExternalRef = direct.LazyPtr(a.id.String())
+	if created.GetReconciling() {
+		log.V(2).Info("instance is still reconciling after creation, requesting requeue", "name", a.id)
+		createOp.RequestRequeue()
+		return createOp.UpdateStatus(ctx, status, readyCondition(corev1.ConditionFalse, k8s.Creating, k8s.CreatingMessage))
+	}
 	return createOp.UpdateStatus(ctx, status, nil)
 }
 
@@ -337,18 +345,19 @@ func (a *instanceAdapter) Update(ctx context.Context, updateOp *directbase.Updat
 
 	if len(updatePaths) == 0 {
 		log.V(2).Info("no field needs update", "name", a.id)
-		if a.desired.Status.ExternalRef == nil {
-			// If it is the first reconciliation after switching to direct controller,
-			// or is an acquisition, then update Status to fill out the ExternalRef
-			// and ObservedState.
-			status := AlloyDBInstanceStatus_FromProto(mapCtx, a.actual)
-			if mapCtx.Err() != nil {
-				return mapCtx.Err()
-			}
-			status.ExternalRef = direct.LazyPtr(a.id.String())
-			return updateOp.UpdateStatus(ctx, status, nil)
+		status := AlloyDBInstanceStatus_FromProto(mapCtx, a.actual)
+		if mapCtx.Err() != nil {
+			return mapCtx.Err()
 		}
-		return nil
+		if a.desired.Status.ExternalRef == nil {
+			status.ExternalRef = direct.LazyPtr(a.id.String())
+		}
+		if a.actual.GetReconciling() {
+			log.V(2).Info("instance is still reconciling, requesting requeue", "name", a.id)
+			updateOp.RequestRequeue()
+			return updateOp.UpdateStatus(ctx, status, readyCondition(corev1.ConditionFalse, k8s.Updating, k8s.UpdatingMessage))
+		}
+		return updateOp.UpdateStatus(ctx, status, nil)
 	}
 
 	report := &structuredreporting.Diff{Object: updateOp.GetUnstructured()}
@@ -391,7 +400,21 @@ func (a *instanceAdapter) Update(ctx context.Context, updateOp *directbase.Updat
 		// or is an acquisition with updates, then fill out the ExternalRef.
 		status.ExternalRef = direct.LazyPtr(a.id.String())
 	}
+	if updated.GetReconciling() {
+		log.V(2).Info("instance is still reconciling after update, requesting requeue", "name", a.id)
+		updateOp.RequestRequeue()
+		return updateOp.UpdateStatus(ctx, status, readyCondition(corev1.ConditionFalse, k8s.Updating, k8s.UpdatingMessage))
+	}
 	return updateOp.UpdateStatus(ctx, status, nil)
+}
+
+func readyCondition(status corev1.ConditionStatus, reason, message string) *v1alpha1.Condition {
+	return &v1alpha1.Condition{
+		Type:    v1alpha1.ReadyConditionType,
+		Status:  status,
+		Reason:  reason,
+		Message: message,
+	}
 }
 
 // HELPER FUNCTION STARTS

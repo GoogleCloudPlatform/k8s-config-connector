@@ -2,7 +2,7 @@
 
 - **Primary Resource:** `ContainerNodePool` (`container.cnrm.cloud.google.com/v1beta1`)
 - **Resource Name:** `nodepool-sample-${uniqueId}`
-- **Source Log:** `_http.log` (18 total HTTP entries, 9 dependency entries)
+- **Source Log:** `_http.log` (18 total HTTP entries, 12 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
 - **Integrity Hash:** `sha256:5d68324f2fb684a7`
 
@@ -21,21 +21,18 @@
 
 | Dependency Kind | Total RPCs | Phases |
 | :--- | :--- | :--- |
-| `ContainerCluster` | 9 | `CREATE`, `DELETE` |
+| `ContainerCluster` | 12 | `CREATE`, `DELETE` |
 
 ## 2. Primary Resource RPC Summary
 
 | # | Phase | Method / Status | Endpoint | Details / LRO / Mask |
 | :--- | :--- | :--- | :--- | :--- |
-| 5 | `CREATE` | `GET` `200` | `.../zones/us-central1-a/instanceGroupManagers/`<br>`gke-containercluster-abcdef-normalized-grp` | Pre-create read |
-| 7 | `CREATE` | `GET` `200` | `.../zones/us-central1-a/instanceGroupManagers/`<br>`gke-containercluster-abcdef-normalized-grp` | Pre-create read |
 | 8 | `CREATE` | `GET` `404` | `.../locations/us-central1-a/clusters/cluster-sample-${uniqueId}/nodePools/`<br>`nodepool-sample-${uniqueId}` | Pre-create existence check |
 | 9 | `CREATE` | `POST` `200` | `.../locations/us-central1-a/clusters/cluster-sample-${uniqueId}/`<br>`nodePools` | Created resource |
 | 10 | `CREATE` | `GET` `200` | `.../locations/us-central1-a/clusters/cluster-sample-${uniqueId}/nodePools/`<br>`nodepool-sample-${uniqueId}` | Post-create read (matches `create.yaml`) |
 | 11 | `UPDATE` | `PUT` `200` | `.../locations/us-central1-a/clusters/cluster-sample-${uniqueId}/nodePools/`<br>`nodepool-sample-${uniqueId}` | Updated resource (`PUT`) |
 | 12 | `UPDATE` | `GET` `200` | `.../locations/us-central1-a/clusters/cluster-sample-${uniqueId}/nodePools/`<br>`nodepool-sample-${uniqueId}` | Post-update read (matches `update.yaml`) |
 | 13 | `DELETE` | `DELETE` `200` | `.../locations/us-central1-a/clusters/cluster-sample-${uniqueId}/nodePools/`<br>`nodepool-sample-${uniqueId}` | Deleted resource |
-| 15 | `DELETE` | `GET` `200` | `.../zones/us-central1-a/instanceGroupManagers/`<br>`gke-containercluster-abcdef-normalized-grp` | Pre-delete read |
 
 ## 3. Automated Validation Checks
 

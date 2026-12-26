@@ -218,6 +218,12 @@ func (a *serviceIdentityAdapter) updateStatus(ctx context.Context, op directbase
 }
 
 func (a *serviceIdentityAdapter) waitForOp(ctx context.Context, op *gcp.Operation) (*gcp.Operation, error) {
+	if op.Done {
+		if op.Error != nil {
+			return nil, fmt.Errorf("operation %q completed with error: %s", op.Name, op.Error.Message)
+		}
+		return op, nil
+	}
 	return common.WaitForOperation(ctx, 2*time.Second, func(current *gcp.Operation) (bool, error) {
 		if current.Done {
 			if current.Error != nil {

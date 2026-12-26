@@ -35,11 +35,6 @@ func (s *ServiceUsageV1Beta1) GenerateServiceIdentity(ctx context.Context, req *
 		return nil, err
 	}
 
-	op, err := s.operations.NewLRO(ctx)
-	if err != nil {
-		return nil, err
-	}
-
 	// TODO: Find a less hacky way to provide a LRO response
 	response := &longrunning.Operation_Response{}
 	identity := &pb.ServiceIdentity{}
@@ -105,11 +100,10 @@ func (s *ServiceUsageV1Beta1) GenerateServiceIdentity(ctx context.Context, req *
 	}
 	response.Response = any
 
-	op.Done = true
-	op.Result = response
-
-	if err := s.storage.Update(ctx, op.Name, op); err != nil {
-		return nil, err
+	op := &longrunning.Operation{
+		Name:   "operations/finished.DONE_OPERATION",
+		Done:   true,
+		Result: response,
 	}
 
 	return op, nil
