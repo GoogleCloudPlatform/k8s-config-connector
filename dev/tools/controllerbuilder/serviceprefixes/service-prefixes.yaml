@@ -837,6 +837,8 @@ services:
   - api: storagetransfer
     title: Storage Transfer API
     servicePrefix: StorageTransfer
+    protoPackages:
+      - google.storagetransfer.v1
   - api: telcoautomation
     title: Telco Automation API
     servicePrefix: TelcoAutomation
