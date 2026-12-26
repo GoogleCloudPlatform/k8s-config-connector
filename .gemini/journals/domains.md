@@ -14,3 +14,10 @@
   - Resolved `untriaged-bulk-generation` as edited: preserved `spec.labels` as defined in proto, confirmed observedState and types.
   - Re-ran `apis/domains/generate.sh`, updated deepcopy, CRD, and direct mapper code.
   - Verified `apis/domains/...`, `pkg/controller/direct/domains/...`, and `tests/apichecks/...` pass cleanly.
+
+### [2026-12-26] DomainsRegistration Greenfield Mock-Only Direct Controller, MockGCP, and Release
+- **Context**: Implemented direct controller, round-trip fuzzer, MockGCP service, and mock-only E2E fixtures for `DomainsRegistration` without real-GCP recording (Issue #19828).
+- **Direct Controller**: Generated via `controllerbuilder generate-controller` and `generate-fuzzer --prepopulate-resource`. Connected via `v1pb.NewDomainsClient(conn)` and `longrunningpb.NewOperationsClient(conn)` using `m.config.GRPCClientOptions()`. Reconciles creation via `RegisterDomain` RPC, updates via `UpdateRegistration`, and deletion via `DeleteRegistration`.
+- **MockGCP**: Implemented `mockgcp/mockdomains` providing `RegisterDomain`, `GetRegistration`, `UpdateRegistration`, custom configure methods, `DeleteRegistration`, and normalization for volatile timestamps (`createTime`, `expireTime`).
+- **Fixtures & Tests**: Created minimal and maximal fixtures covering all 57 Spec fields in `alpha-missingfields.txt`. Generated mock golden output with `E2E_GCP_TARGET=mock WRITE_GOLDEN_OUTPUT=1`.
+- **Release**: Stamped `cnrm.cloud.google.com/experimental=true` on `DomainsRegistration`, regenerated CRDs, verified parent fields (`*parent.ProjectAndLocationRef`), and removed `DomainsRegistration` from `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.

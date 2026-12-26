@@ -1,0 +1,110 @@
+apiVersion: domains.cnrm.cloud.google.com/v1alpha1
+kind: DomainsRegistration
+metadata:
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 2
+  labels:
+    cnrm-test: "true"
+  name: domainsregistration-maximal-${uniqueId}.com
+  namespace: ${uniqueId}
+spec:
+  contactSettings:
+    adminContact:
+      email: admin@example.com
+      faxNumber: "+1.6505550201"
+      phoneNumber: "+1.6505550200"
+      postalAddress:
+        addressLines:
+        - 1600 Amphitheatre Pkwy
+        administrativeArea: CA
+        languageCode: en
+        locality: Mountain View
+        organization: Google LLC
+        postalCode: "94043"
+        recipients:
+        - Admin User
+        regionCode: US
+        revision: 0
+        sortingCode: "12345"
+        sublocality: Old Mountain View
+    privacy: PRIVATE_CONTACT_DATA
+    registrantContact:
+      email: registrant@example.com
+      faxNumber: "+1.6505550101"
+      phoneNumber: "+1.6505550100"
+      postalAddress:
+        addressLines:
+        - 1600 Amphitheatre Pkwy
+        administrativeArea: CA
+        languageCode: en
+        locality: Mountain View
+        organization: Google LLC
+        postalCode: "94043"
+        recipients:
+        - Registrant User
+        regionCode: US
+        revision: 0
+        sortingCode: "12345"
+        sublocality: Old Mountain View
+    technicalContact:
+      email: tech@example.com
+      faxNumber: "+1.6505550301"
+      phoneNumber: "+1.6505550300"
+      postalAddress:
+        addressLines:
+        - 1600 Amphitheatre Pkwy
+        administrativeArea: CA
+        languageCode: en
+        locality: Mountain View
+        organization: Google LLC
+        postalCode: "94043"
+        recipients:
+        - Tech User
+        regionCode: US
+        revision: 0
+        sortingCode: "12345"
+        sublocality: Old Mountain View
+  dnsSettings:
+    glueRecords:
+    - hostName: ns2.domainsregistration-maximal-${uniqueId}.com
+      ipv4Addresses:
+      - 192.0.2.2
+      ipv6Addresses:
+      - 2001:db8::2
+    googleDomainsDNS:
+      dsState: DS_RECORDS_PUBLISHED
+  domainName: domainsregistration-maximal-${uniqueId}.com
+  labels:
+    key-one: value-one-updated
+    key-two: value-two
+  location: global
+  managementSettings:
+    transferLockState: LOCKED
+  projectRef:
+    external: ${projectId}
+status:
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  externalRef: projects/${projectId}/locations/global/registrations/domainsregistration-maximal-${uniqueId}.com
+  observedGeneration: 2
+  observedState:
+    createTime: "1970-01-01T00:00:00Z"
+    dnsSettings:
+      googleDomainsDNS:
+        nameServers:
+        - ns-cloud-a1.googledomains.com
+        - ns-cloud-a2.googledomains.com
+    expireTime: "2024-04-01T12:34:56.123456Z"
+    managementSettings:
+      renewalMethod: AUTOMATIC_RENEWAL
+    state: ACTIVE
+    supportedPrivacy:
+    - PRIVATE_CONTACT_DATA
+    - REDACTED_CONTACT_DATA
+    - PUBLIC_CONTACT_DATA
