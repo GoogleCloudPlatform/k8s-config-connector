@@ -1449,6 +1449,49 @@ type NodePool_UpgradeSettings struct {
 	Strategy *string `json:"strategy,omitempty"`
 }
 
+// +kcc:proto=google.container.v1.UserManagedKeysConfig
+type UserManagedKeysConfig struct {
+	/* The Certificate Authority Service caPool to use for the aggregation CA in this cluster. */
+	// +kcc:proto:field=google.container.v1.UserManagedKeysConfig.aggregation_ca
+	// +optional
+	AggregationCA *string `json:"aggregationCA,omitempty"`
+
+	/* The Certificate Authority Service caPool to use for the cluster CA in this cluster. */
+	// +kcc:proto:field=google.container.v1.UserManagedKeysConfig.cluster_ca
+	// +optional
+	ClusterCA *string `json:"clusterCA,omitempty"`
+
+	/* The Cloud KMS cryptoKey to use for Confidential Hyperdisk on the control plane nodes. */
+	// +kcc:proto:field=google.container.v1.UserManagedKeysConfig.control_plane_disk_encryption_key
+	// +optional
+	ControlPlaneDiskEncryptionKeyRef *kmsv1beta1.KMSCryptoKeyRef `json:"controlPlaneDiskEncryptionKeyRef,omitempty"`
+
+	/* The Certificate Authority Service caPool to use for the etcd API CA in this cluster. */
+	// +kcc:proto:field=google.container.v1.UserManagedKeysConfig.etcd_api_ca
+	// +optional
+	EtcdAPICA *string `json:"etcdAPICA,omitempty"`
+
+	/* The Certificate Authority Service caPool to use for the etcd peer CA in this cluster. */
+	// +kcc:proto:field=google.container.v1.UserManagedKeysConfig.etcd_peer_ca
+	// +optional
+	EtcdPeerCA *string `json:"etcdPeerCA,omitempty"`
+
+	/* Resource path of the Cloud KMS cryptoKey to use for encryption of internal etcd backups. */
+	// +kcc:proto:field=google.container.v1.UserManagedKeysConfig.gkeops_etcd_backup_encryption_key
+	// +optional
+	GkeopsEtcdBackupEncryptionKey *string `json:"gkeopsEtcdBackupEncryptionKey,omitempty"`
+
+	/* The Cloud KMS cryptoKeyVersions to use for signing service account JWTs issued by this cluster. */
+	// +kcc:proto:field=google.container.v1.UserManagedKeysConfig.service_account_signing_keys
+	// +optional
+	ServiceAccountSigningKeys []string `json:"serviceAccountSigningKeys,omitempty"`
+
+	/* The Cloud KMS cryptoKeyVersions to use for verifying service account JWTs issued by this cluster. */
+	// +kcc:proto:field=google.container.v1.UserManagedKeysConfig.service_account_verification_keys
+	// +optional
+	ServiceAccountVerificationKeys []string `json:"serviceAccountVerificationKeys,omitempty"`
+}
+
 // +kcc:proto=google.container.v1.VerticalPodAutoscaling
 type VerticalPodAutoscaling struct {
 	/* Enables vertical pod autoscaling. */
@@ -1757,6 +1800,11 @@ type ContainerClusterSpec struct {
 	/* Vertical Pod Autoscaling automatically adjusts the resources of pods controlled by it. */
 	// +kcc:proto:field=google.container.v1.Cluster.vertical_pod_autoscaling
 	VerticalPodAutoscaling *VerticalPodAutoscaling `json:"verticalPodAutoscaling,omitempty"`
+
+	/* The custom keys configuration of the cluster. */
+	// +kcc:proto:field=google.container.v1.Cluster.user_managed_keys_config
+	// +optional
+	UserManagedKeysConfig *UserManagedKeysConfig `json:"userManagedKeysConfig,omitempty"`
 
 	/* Configuration for the use of Kubernetes Service Accounts in GCP IAM policies. */
 	// +kcc:proto:field=google.container.v1.Cluster.workload_identity_config

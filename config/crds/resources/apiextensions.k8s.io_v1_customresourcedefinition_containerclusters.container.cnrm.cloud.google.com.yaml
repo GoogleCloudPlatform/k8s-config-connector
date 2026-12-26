@@ -2263,6 +2263,71 @@ spec:
                     description: The namespace of a ComputeSubnetwork resource.
                     type: string
                 type: object
+              userManagedKeysConfig:
+                description: The custom keys configuration of the cluster.
+                properties:
+                  aggregationCA:
+                    description: The Certificate Authority Service caPool to use for
+                      the aggregation CA in this cluster.
+                    type: string
+                  clusterCA:
+                    description: The Certificate Authority Service caPool to use for
+                      the cluster CA in this cluster.
+                    type: string
+                  controlPlaneDiskEncryptionKeyRef:
+                    description: The Cloud KMS cryptoKey to use for Confidential Hyperdisk
+                      on the control plane nodes.
+                    oneOf:
+                    - not:
+                        required:
+                        - external
+                      required:
+                      - name
+                    - not:
+                        anyOf:
+                        - required:
+                          - name
+                        - required:
+                          - namespace
+                      required:
+                      - external
+                    properties:
+                      external:
+                        description: A reference to an externally managed KMSCryptoKey
+                          resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/keyRings/{{keyring}}/cryptoKeys/{{cryptokey}}".
+                        type: string
+                      name:
+                        description: The name of a KMSCryptoKey resource.
+                        type: string
+                      namespace:
+                        description: The namespace of a KMSCryptoKey resource.
+                        type: string
+                    type: object
+                  etcdAPICA:
+                    description: The Certificate Authority Service caPool to use for
+                      the etcd API CA in this cluster.
+                    type: string
+                  etcdPeerCA:
+                    description: The Certificate Authority Service caPool to use for
+                      the etcd peer CA in this cluster.
+                    type: string
+                  gkeopsEtcdBackupEncryptionKey:
+                    description: Resource path of the Cloud KMS cryptoKey to use for
+                      encryption of internal etcd backups.
+                    type: string
+                  serviceAccountSigningKeys:
+                    description: The Cloud KMS cryptoKeyVersions to use for signing
+                      service account JWTs issued by this cluster.
+                    items:
+                      type: string
+                    type: array
+                  serviceAccountVerificationKeys:
+                    description: The Cloud KMS cryptoKeyVersions to use for verifying
+                      service account JWTs issued by this cluster.
+                    items:
+                      type: string
+                    type: array
+                type: object
               verticalPodAutoscaling:
                 description: Vertical Pod Autoscaling automatically adjusts the resources
                   of pods controlled by it.
