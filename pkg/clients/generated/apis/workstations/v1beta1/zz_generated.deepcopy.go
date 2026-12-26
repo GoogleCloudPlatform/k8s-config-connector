@@ -1017,6 +1017,11 @@ func (in *WorkstationconfigGceInstance) DeepCopyInto(out *WorkstationconfigGceIn
 		*out = new(WorkstationconfigShieldedInstanceConfig)
 		(*in).DeepCopyInto(*out)
 	}
+	if in.StartupScriptURI != nil {
+		in, out := &in.StartupScriptURI, &out.StartupScriptURI
+		*out = new(string)
+		**out = **in
+	}
 	if in.Tags != nil {
 		in, out := &in.Tags, &out.Tags
 		*out = make([]string, len(*in))
