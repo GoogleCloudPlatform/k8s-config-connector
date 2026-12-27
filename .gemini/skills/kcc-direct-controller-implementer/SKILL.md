@@ -101,6 +101,22 @@ This skill guides the implementation of the controller, mappers, and fuzzer for 
           return op.UpdateStatus(ctx, status, nil)
       }
       ```
+      * **Canonical ExternalRef Format**: When GCP returns a canonical resource name (e.g., containing a project number instead of a project ID in `Name`, or a server-assigned full URI), call `a.id.FromExternal(actual.Name)` in both `Create()` and `Update()` before setting `status.ExternalRef = direct.LazyPtr(a.id.String())`. This ensures `status.externalRef` matches GCP's canonical format on acquired or pre-existing resources.
+      * **Never Set `status.externalRef` on Not Found**: In `Find()`, if the resource does not exist in GCP, return `false, nil` without touching status. Never set `status.externalRef` before or when a resource is not found.
+      * **Do NOT Set `status.externalRef` in `Export()`**: `Export()` translates GCP state into KRM spec; runtime status (including `status.externalRef`) is populated exclusively during `Create()` and `Update()`.
+    - **Full-Replacement `PUT` Controllers (`common.MergeUnsetFields`)**: If a resource's GCP API uses a full-replacement `PUT` (without `update_mask` support), building the `PUT` payload from raw `a.desired.Spec` drops unset fields that exist on the server (wiping server defaults or out-of-band configurations). In `Update()`, when diffs are detected, merge omitted spec fields from `a.actual` into `desired.Spec` using `common.MergeUnsetFields` before calling `<Kind>Spec_ToProto`:
+      ```go
+      mapCtx := &direct.MapContext{}
+      actualKRM := MyResourceSpec_FromProto(mapCtx, a.actual)
+      desired := a.desired.DeepCopy()
+      common.MergeUnsetFields(reflect.ValueOf(&desired.Spec), reflect.ValueOf(actualKRM))
+      payload := MyResourceSpec_ToProto(mapCtx, &desired.Spec)
+      if mapCtx.Err() != nil {
+          return mapCtx.Err()
+      }
+      ```
+    - **Compute Engine LRO `Wait` Operations**: In Compute controllers using `GlobalOperationsClient.Wait`, regional `Wait`, or zonal `Wait`, the `Wait` RPC returns `(*computepb.Operation, error)` with `err == nil` on timeout (~2m server timeout) before the operation reaches `DONE`, and also returns `err == nil` when the LRO failed asynchronously (`waitedOp.GetError() != nil` or `waitedOp.GetHttpErrorStatusCode() >= 400`). Discarding the returned operation (`_, err := ...`) silently ignores async failures. Controllers must loop `Wait` until `op.GetStatus() == computepb.Operation_DONE` (respecting `ctx.Err()`), and return an error if `op.GetError() != nil` or `op.GetHttpErrorStatusCode() >= 400`.
+    - **No Standalone Unit Tests in Controllers, Mappers, or MockGCP**: Do NOT create standalone `*_test.go` or `*_mappings_test.go` files inside `pkg/controller/direct/<service>/` or `mockgcp/mock<service>/`. Direct controllers and mappers are verified centrally via `TestFocusedMappers` in `pkg/fuzztesting/fuzztests` and the fixture test runner (`hack/record-gcp` and `hack/compare-mock`). Standalone unit tests are prohibited.
     - **Delete Idempotency Check**: In the `Delete` method, check if the resource has already been deleted using `direct.IsNotFound(err)` to ensure idempotency, returning `true, nil` to gracefully exit:
       ```go
       if err != nil {

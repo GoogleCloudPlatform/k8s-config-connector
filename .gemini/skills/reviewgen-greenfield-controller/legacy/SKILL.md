@@ -8,7 +8,7 @@ description: Review criteria for in-flight legacy Greenfield controller PRs writ
 Use this review guide **only** for in-flight PRs whose controller (`pkg/controller/direct/<service>/*_controller.go`) was written before deterministic controller generation (`// +generated:controller`).
 
 ## 1. Proto Diffs and Field Masks
-*   Verify that `common.CompareGreenfieldSpec` (preferred), `tags.DiffForTopLevelFields`, or `common.CompareProtoMessage` is used to calculate differences between the desired state (`krm` spec mapped to proto) and the actual state (actual proto returned from API).
+*   Verify that `common.CompareSpecifiedSpec` / `common.CompareSpecifiedSpecAndLabels` (preferred), `tags.DiffForTopLevelFields`, or `common.CompareProtoMessage` is used to calculate differences between the desired state (`krm` spec mapped to proto) and the actual state (actual proto returned from API).
 *   **No Unmasked `a.actual` Comparisons:** Verify that the controller does NOT compare raw `a.actual` (or its sub-messages/maps/slices) directly against `desiredPb` via `proto.Equal` or `reflect.DeepEqual` when `a.actual` contains output-only or unmapped (`// MISSING:` in `*_ToProto`) fields (e.g., `etag`, `update_time`), which causes infinite update loops. See `kcc-direct-proto-comparison`.
 *   Verify that the resulting diff paths are used to populate an `UpdateMask` in the `Update` operation if required by the API.
 
@@ -26,6 +26,7 @@ Use this review guide **only** for in-flight PRs whose controller (`pkg/controll
     *   A minimal test case (`create.yaml`, etc.)
     *   One or more maximal test cases containing all spec fields to ensure maximal branch coverage.
 *   Check for appropriate edge-case testing if any complex logic exists in the controller (e.g., dependencies on other resources, complex identity mapping).
+*   **No Standalone Unit Tests**: Reject standalone `*_test.go` or `*_mappings_test.go` files inside `pkg/controller/direct/<service>/` or `mockgcp/mock<service>/`. All controller and mock logic must be verified via golden fixtures and fuzzers.
 
 ## 6. General Controller Structure & Client Creation
 *   **Client Creation Preference**: Verify that the controller uses an official GAPIC Go client library REST constructor (`NewFooRESTClient`) instead of `NewFooClient` (gRPC) or manually calling `grpc.Dial` with raw protobuf client interfaces (`pb.New...Client`), unless REST is unavailable or fails.

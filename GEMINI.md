@@ -126,3 +126,8 @@ We then run the tests again against our mockgcp emulation/testing layer for GCP 
 and often we have to improve our mockgcp layer or the normalization to get the results to be the same.
 We have two scripts `hack/record-gcp` and `hack/compare-mock` to help streamline this process.
 Detailed guidance on aligning mock logs with real GCP can be found in `mockgcp/GEMINI.md`.
+
+## Unit Test & Harness Policy
+
+- **No Standalone Unit Tests in Controllers, Mappers, or MockGCP**: Do NOT add standalone unit tests (e.g. `*_test.go`, `*_mappings_test.go`) in controller packages (`pkg/controller/direct/<service>/`), mapper packages, or mock packages (`mockgcp/mock<service>/`). Controller, mapper, and mock logic is verified exclusively via the golden fixture harness (`hack/record-gcp` against real GCP, `hack/compare-mock`), the round-trip fuzzer (`pkg/fuzztesting/fuzztests`), and CRD validation tests. Standalone controller/mock unit tests are prohibited.
+- **Do Not Modify Test Harnesses or Global Normalizers**: Never add global exclusions, field deletions, or un-scoped normalizers in `pkg/test/resourcefixture/golden_alignment_test.go` or modify shared test harnesses (such as `hack/tf-compat-test/` or `tests/e2e/acquire.go`) to mask mock differences or test failures. All HTTP log normalization must be strictly scoped to the service's normalizer (e.g., `mockgcp/mock<service>/normalize.go`).
