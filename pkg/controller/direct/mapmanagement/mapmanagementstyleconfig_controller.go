@@ -178,6 +178,11 @@ func (a *mapManagementStyleConfigAdapter) Create(ctx context.Context, createOp *
 func (a *mapManagementStyleConfigAdapter) Update(ctx context.Context, updateOp *directbase.UpdateOperation) error {
 	log := klog.FromContext(ctx)
 	log.V(2).Info("updating MapManagementStyleConfig", "name", a.id.String())
+
+	if err := a.id.FromExternal(a.actual.GetName()); err != nil {
+		return fmt.Errorf("parsing styleconfig name %q: %w", a.actual.GetName(), err)
+	}
+
 	mapCtx := &direct.MapContext{}
 
 	desiredPb := MapManagementStyleConfigSpec_ToProto(mapCtx, &a.desired.Spec)
