@@ -921,6 +921,48 @@ func VMwareEnginePrivateConnectionSpec_v1alpha1_ToProto(mapCtx *direct.MapContex
 	}
 	return out
 }
+func VMwareEngineSubnetObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Subnet) *krmvmwareenginev1alpha1.VMwareEngineSubnetObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krmvmwareenginev1alpha1.VMwareEngineSubnetObservedState{}
+	// MISSING: Name
+	out.Type = direct.LazyPtr(in.GetType())
+	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
+	out.VlanID = direct.LazyPtr(in.GetVlanId())
+	return out
+}
+func VMwareEngineSubnetObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmvmwareenginev1alpha1.VMwareEngineSubnetObservedState) *pb.Subnet {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Subnet{}
+	// MISSING: Name
+	out.Type = direct.ValueOf(in.Type)
+	out.State = direct.Enum_ToProto[pb.Subnet_State](mapCtx, in.State)
+	out.VlanId = direct.ValueOf(in.VlanID)
+	return out
+}
+func VMwareEngineSubnetSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Subnet) *krmvmwareenginev1alpha1.VMwareEngineSubnetSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krmvmwareenginev1alpha1.VMwareEngineSubnetSpec{}
+	// MISSING: Name
+	out.IPCIDRRange = direct.LazyPtr(in.GetIpCidrRange())
+	out.GatewayIP = direct.LazyPtr(in.GetGatewayIp())
+	return out
+}
+func VMwareEngineSubnetSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmvmwareenginev1alpha1.VMwareEngineSubnetSpec) *pb.Subnet {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Subnet{}
+	// MISSING: Name
+	out.IpCidrRange = direct.ValueOf(in.IPCIDRRange)
+	out.GatewayIp = direct.ValueOf(in.GatewayIP)
+	return out
+}
 func Vcenter_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Vcenter) *krmvmwareenginev1alpha1.Vcenter {
 	if in == nil {
 		return nil
