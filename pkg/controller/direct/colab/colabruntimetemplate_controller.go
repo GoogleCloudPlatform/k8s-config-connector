@@ -260,16 +260,15 @@ func (a *runtimeTemplateAdapter) Update(ctx context.Context, updateOp *directbas
 		log.V(2).Info("no field needs update", "name", a.id)
 		// Still update the status to cover the use case of acquisition.
 		if a.desired.Status.ExternalRef == nil {
-			observedState := ColabRuntimeTemplateObservedState_FromProto(mapCtx, a.actual)
+			status := &krm.ColabRuntimeTemplateStatus{}
+			status.ObservedState = ColabRuntimeTemplateObservedState_FromProto(mapCtx, a.actual)
 			if mapCtx.Err() != nil {
 				return mapCtx.Err()
 			}
-
-			a.desired.Status.ExternalRef = direct.PtrTo(a.id.String())
-			a.desired.Status.ObservedState = observedState
-
-			return updateOp.UpdateStatus(ctx, a.desired.Status, nil)
+			status.ExternalRef = direct.PtrTo(a.id.String())
+			return updateOp.UpdateStatus(ctx, status, nil)
 		}
+		return nil
 	} else {
 		report := &structuredreporting.Diff{Object: updateOp.GetUnstructured()}
 		for path := range paths {
@@ -298,6 +297,7 @@ func (a *runtimeTemplateAdapter) Update(ctx context.Context, updateOp *directbas
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
+	status.ExternalRef = direct.PtrTo(a.id.String())
 	return updateOp.UpdateStatus(ctx, status, nil)
 }
 

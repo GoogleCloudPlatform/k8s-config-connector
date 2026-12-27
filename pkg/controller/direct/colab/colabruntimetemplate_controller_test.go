@@ -18,6 +18,7 @@ import (
 	"context"
 	"testing"
 
+	pb "cloud.google.com/go/aiplatform/apiv1beta1/aiplatformpb"
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/colab/v1alpha1"
 	kmsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/kms/v1beta1"
 	refs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
@@ -25,9 +26,11 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/common"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/directbase"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/lifecyclehandler"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
+	"k8s.io/apimachinery/pkg/types"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 )
 
@@ -204,5 +207,74 @@ func TestColabRuntimeTemplate_RejectsInvalidLocation(t *testing.T) {
 				t.Errorf("runtimeTemplateModel.AdapterForObject with location=%q succeeded unexpectedly, want error", loc)
 			}
 		})
+	}
+}
+
+func TestColabRuntimeTemplate_Update_Acquire(t *testing.T) {
+	ctx := context.Background()
+
+	scheme := runtime.NewScheme()
+	if err := krm.SchemeBuilder.AddToScheme(scheme); err != nil {
+		t.Fatalf("failed to add scheme: %v", err)
+	}
+
+	obj := &krm.ColabRuntimeTemplate{
+		TypeMeta: metav1.TypeMeta{
+			APIVersion: krm.ColabRuntimeTemplateGVK.GroupVersion().String(),
+			Kind:       krm.ColabRuntimeTemplateGVK.Kind,
+		},
+		ObjectMeta: metav1.ObjectMeta{
+			Name:      "test-template",
+			Namespace: "test-ns",
+		},
+		Spec: krm.ColabRuntimeTemplateSpec{
+			DisplayName: direct.PtrTo("test-template"),
+			MachineSpec: &krm.MachineSpec{
+				MachineType: direct.PtrTo("e2-standard-2"),
+			},
+		},
+	}
+	uMap, err := runtime.DefaultUnstructuredConverter.ToUnstructured(obj)
+	if err != nil {
+		t.Fatalf("ToUnstructured failed: %v", err)
+	}
+	u := &unstructured.Unstructured{Object: uMap}
+
+	client := fake.NewClientBuilder().WithScheme(scheme).WithObjects(u).WithStatusSubresource(u).Build()
+	updateOp := directbase.NewUpdateOperation(lifecyclehandler.LifecycleHandler{}, client, u)
+
+	id, err := krm.ParseNotebookRuntimeTemplateExternal("projects/test-project/locations/us-central1/notebookRuntimeTemplates/test-template")
+	if err != nil {
+		t.Fatalf("ParseNotebookRuntimeTemplateExternal failed: %v", err)
+	}
+
+	actual := &pb.NotebookRuntimeTemplate{
+		Name:        id.String(),
+		DisplayName: "test-template",
+		MachineSpec: &pb.MachineSpec{
+			MachineType: "e2-standard-2",
+		},
+	}
+
+	adapter := &runtimeTemplateAdapter{
+		id:      id,
+		desired: obj,
+		actual:  actual,
+		reader:  client,
+	}
+
+	if err := adapter.Update(ctx, updateOp); err != nil {
+		t.Fatalf("adapter.Update() failed during acquire: %v", err)
+	}
+
+	got := &unstructured.Unstructured{}
+	got.SetGroupVersionKind(krm.ColabRuntimeTemplateGVK)
+	if err := client.Get(ctx, types.NamespacedName{Namespace: "test-ns", Name: "test-template"}, got); err != nil {
+		t.Fatalf("failed to get object: %v", err)
+	}
+
+	extRef, found, err := unstructured.NestedString(got.Object, "status", "externalRef")
+	if err != nil || !found || extRef != id.String() {
+		t.Errorf("status.externalRef = %q, found = %v, want %q", extRef, found, id.String())
 	}
 }
