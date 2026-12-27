@@ -27,6 +27,9 @@
 // resource: VMwareEngineLoggingServer:LoggingServer
 // resource: VMwareEngineManagementDNSZoneBinding:ManagementDnsZoneBinding
 // resource: VMwareEngineDNSBindPermission:DnsBindPermission
+// resource: VMwareEngineDNSForwarding:DnsForwarding
+// resource: VMwareEngineHCXActivationKey:HcxActivationKey
+// resource: VMwareEngineSubnet:Subnet
 
 package v1alpha1
 
@@ -112,6 +115,19 @@ type AutoscalingSettings_Thresholds struct {
 	// +kcc:proto:field=google.cloud.vmwareengine.v1.AutoscalingSettings.Thresholds.scale_in
 	// +required
 	ScaleIn *int32 `json:"scaleIn,omitempty"`
+}
+
+// +kcc:proto=google.cloud.vmwareengine.v1.DnsForwarding.ForwardingRule
+type DNSForwarding_ForwardingRule struct {
+	// Required. Domain used to resolve a `name_servers` list.
+	// +kcc:proto:field=google.cloud.vmwareengine.v1.DnsForwarding.ForwardingRule.domain
+	// +required
+	Domain *string `json:"domain,omitempty"`
+
+	// Required. List of DNS servers to use for domain resolution
+	// +kcc:proto:field=google.cloud.vmwareengine.v1.DnsForwarding.ForwardingRule.name_servers
+	// +required
+	NameServers []string `json:"nameServers,omitempty"`
 }
 
 // +kcc:proto=google.cloud.vmwareengine.v1.NetworkPolicy.NetworkService

@@ -75,3 +75,49 @@ func BillingAccountSpec_ToProto(mapCtx *direct.MapContext, in *krm.BillingAccoun
 	out.CurrencyCode = direct.ValueOf(in.CurrencyCode)
 	return out
 }
+func BillingProjectBillingInfoObservedState_FromProto(mapCtx *direct.MapContext, in *pb.ProjectBillingInfo) *krm.BillingProjectBillingInfoObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.BillingProjectBillingInfoObservedState{}
+	// MISSING: Name
+	out.ProjectID = direct.LazyPtr(in.GetProjectId())
+	// MISSING: BillingAccountName
+	out.BillingEnabled = direct.LazyPtr(in.GetBillingEnabled())
+	return out
+}
+func BillingProjectBillingInfoObservedState_ToProto(mapCtx *direct.MapContext, in *krm.BillingProjectBillingInfoObservedState) *pb.ProjectBillingInfo {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ProjectBillingInfo{}
+	// MISSING: Name
+	out.ProjectId = direct.ValueOf(in.ProjectID)
+	// MISSING: BillingAccountName
+	out.BillingEnabled = direct.ValueOf(in.BillingEnabled)
+	return out
+}
+
+/* found existing non-generated mapping function "BillingProjectBillingInfoSpec_FromProto", skipping
+func BillingProjectBillingInfoSpec_FromProto(mapCtx *direct.MapContext, in *pb.ProjectBillingInfo) *krm.BillingProjectBillingInfoSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.BillingProjectBillingInfoSpec{}
+	// MISSING: Name
+	// MISSING: BillingAccountName
+	return out
+}
+*/
+
+/* found existing non-generated mapping function "BillingProjectBillingInfoSpec_ToProto", skipping
+func BillingProjectBillingInfoSpec_ToProto(mapCtx *direct.MapContext, in *krm.BillingProjectBillingInfoSpec) *pb.ProjectBillingInfo {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ProjectBillingInfo{}
+	// MISSING: Name
+	// MISSING: BillingAccountName
+	return out
+}
+*/

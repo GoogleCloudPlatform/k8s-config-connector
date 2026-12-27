@@ -1,0 +1,18 @@
+apiVersion: oracledatabase.cnrm.cloud.google.com/v1alpha1
+kind: OracleDatabaseExascaleDBStorageVault
+metadata:
+  name: exascaledbstoragevault-${uniqueId}
+spec:
+  projectRef:
+    external: ${projectId}
+  location: us-east4
+  displayName: Maximal Exascale DB Storage Vault
+  gcpOracleZone: us-east4-b-r1
+  labels:
+    env: test
+    team: database
+  properties:
+    description: A comprehensive test Exascale DB Storage Vault
+    additionalFlashCachePercent: 20
+    exascaleDbStorageDetails:
+      totalSizeGBs: 600

@@ -1,0 +1,18 @@
+apiVersion: compute.cnrm.cloud.google.com/v1alpha1
+kind: ComputeCommitment
+metadata:
+  name: computecommitment-maximal-${uniqueId}
+spec:
+  projectRef:
+    external: ${projectId}
+  location: us-central1
+  description: "A maximal test commitment"
+  plan: TWELVE_MONTH
+  category: MACHINE
+  type: GENERAL_PURPOSE
+  autoRenew: false
+  resources:
+    - type: VCPU
+      amount: 1
+    - type: MEMORY
+      amount: 4096

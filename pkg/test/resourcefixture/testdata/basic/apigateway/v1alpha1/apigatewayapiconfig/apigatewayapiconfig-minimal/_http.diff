@@ -1,0 +1,120 @@
+103c103
+< GET https://apigateway.googleapis.com/v1beta/projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}/configs/apigatewayapiconfig-minimal-${uniqueId}?alt=json&view=FULL
+---
+> GET https://apigateway.googleapis.com/v1/projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}/configs/apigatewayapiconfig-minimal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&view=FULL
+126c126
+< POST https://apigateway.googleapis.com/v1beta/projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}/configs?alt=json&apiConfigId=apigatewayapiconfig-minimal-${uniqueId}
+---
+> POST https://apigateway.googleapis.com/v1/projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}/configs?%24alt=json%3Benum-encoding%3Dint&apiConfigId=apigatewayapiconfig-minimal-${uniqueId}
+135a136
+>   "name": "projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}/configs/apigatewayapiconfig-minimal-${uniqueId}",
+159,160c160,161
+<     "@type": "type.googleapis.com/google.cloud.apigateway.v1beta.OperationMetadata",
+<     "apiVersion": "v1beta",
+---
+>     "@type": "type.googleapis.com/google.cloud.apigateway.v1.OperationMetadata",
+>     "apiVersion": "v1",
+171c172
+< GET https://apigateway.googleapis.com/v1beta/projects/${projectId}/locations/global/operations/${operationID}?alt=json
+---
+> GET https://apigateway.googleapis.com/v1/projects/${projectId}/locations/global/operations/${operationID}
+187,188c188,189
+<     "@type": "type.googleapis.com/google.cloud.apigateway.v1beta.OperationMetadata",
+<     "apiVersion": "v1beta",
+---
+>     "@type": "type.googleapis.com/google.cloud.apigateway.v1.OperationMetadata",
+>     "apiVersion": "v1",
+197c198
+<     "@type": "type.googleapis.com/google.cloud.apigateway.v1beta.ApiConfig",
+---
+>     "@type": "type.googleapis.com/google.cloud.apigateway.v1.ApiConfig",
+200,204d200
+<     "gatewayConfig": {
+<       "backendConfig": {
+<         "googleServiceAccount": "projects/-/serviceAccounts/${projectNumber}-compute@developer.gserviceaccount.com"
+<       }
+<     },
+220c216,217
+< GET https://apigateway.googleapis.com/v1beta/projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}/configs/apigatewayapiconfig-minimal-${uniqueId}?alt=json&view=FULL
+---
+> # Phase: UPDATE
+> GET https://apigateway.googleapis.com/v1/projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}/configs/apigatewayapiconfig-minimal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&view=FULL
+236,240d232
+<   "gatewayConfig": {
+<     "backendConfig": {
+<       "googleServiceAccount": "projects/-/serviceAccounts/${projectNumber}-compute@developer.gserviceaccount.com"
+<     }
+<   },
+257c249
+<   "state": "ACTIVE",
+---
+>   "state": 2,
+263,264c255
+< # Phase: UPDATE
+< PATCH https://apigateway.googleapis.com/v1beta/projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}/configs/apigatewayapiconfig-minimal-${uniqueId}?alt=json&updateMask=displayName%2Clabels
+---
+> PATCH https://apigateway.googleapis.com/v1/projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}/configs/apigatewayapiconfig-minimal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=displayName%2Clabels
+273a265
+>   "name": "projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}/configs/apigatewayapiconfig-minimal-${uniqueId}",
+297,298c289,290
+<     "@type": "type.googleapis.com/google.cloud.apigateway.v1beta.OperationMetadata",
+<     "apiVersion": "v1beta",
+---
+>     "@type": "type.googleapis.com/google.cloud.apigateway.v1.OperationMetadata",
+>     "apiVersion": "v1",
+309c301
+< GET https://apigateway.googleapis.com/v1beta/projects/${projectId}/locations/global/operations/${operationID}?alt=json
+---
+> GET https://apigateway.googleapis.com/v1/projects/${projectId}/locations/global/operations/${operationID}
+325,326c317,318
+<     "@type": "type.googleapis.com/google.cloud.apigateway.v1beta.OperationMetadata",
+<     "apiVersion": "v1beta",
+---
+>     "@type": "type.googleapis.com/google.cloud.apigateway.v1.OperationMetadata",
+>     "apiVersion": "v1",
+335c327
+<     "@type": "type.googleapis.com/google.cloud.apigateway.v1beta.ApiConfig",
+---
+>     "@type": "type.googleapis.com/google.cloud.apigateway.v1.ApiConfig",
+338,342d329
+<     "gatewayConfig": {
+<       "backendConfig": {
+<         "googleServiceAccount": "projects/-/serviceAccounts/${projectNumber}-compute@developer.gserviceaccount.com"
+<       }
+<     },
+358c345,346
+< GET https://apigateway.googleapis.com/v1beta/projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}/configs/apigatewayapiconfig-minimal-${uniqueId}?alt=json&view=FULL
+---
+> # Phase: DELETE
+> GET https://apigateway.googleapis.com/v1/projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}/configs/apigatewayapiconfig-minimal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&view=FULL
+374,378d361
+<   "gatewayConfig": {
+<     "backendConfig": {
+<       "googleServiceAccount": "projects/-/serviceAccounts/${projectNumber}-compute@developer.gserviceaccount.com"
+<     }
+<   },
+395c378
+<   "state": "ACTIVE",
+---
+>   "state": 2,
+401,402c384
+< # Phase: DELETE
+< DELETE https://apigateway.googleapis.com/v1beta/projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}/configs/apigatewayapiconfig-minimal-${uniqueId}?alt=json
+---
+> DELETE https://apigateway.googleapis.com/v1/projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}/configs/apigatewayapiconfig-minimal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+418,419c400,401
+<     "@type": "type.googleapis.com/google.cloud.apigateway.v1beta.OperationMetadata",
+<     "apiVersion": "v1beta",
+---
+>     "@type": "type.googleapis.com/google.cloud.apigateway.v1.OperationMetadata",
+>     "apiVersion": "v1",
+430c412
+< GET https://apigateway.googleapis.com/v1beta/projects/${projectId}/locations/global/operations/${operationID}?alt=json
+---
+> GET https://apigateway.googleapis.com/v1/projects/${projectId}/locations/global/operations/${operationID}
+446,447c428,429
+<     "@type": "type.googleapis.com/google.cloud.apigateway.v1beta.OperationMetadata",
+<     "apiVersion": "v1beta",
+---
+>     "@type": "type.googleapis.com/google.cloud.apigateway.v1.OperationMetadata",
+>     "apiVersion": "v1",

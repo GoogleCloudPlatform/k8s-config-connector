@@ -10,3 +10,44 @@
 - **Solution**: Designed and implemented custom `EncryptionKeyObservedState` and `EncryptionKeyHistoryEntryObservedState` types in `_types.go` specifically for status/observedState. These types represent reference fields (like `kmsKey`) as plain string pointers, isolating reference logic from status representation.
 - **Impact**: Ensures that status fields strictly contain plain-string values instead of unresolved KCC references, preventing validation and reconciliation feedback loops.
 
+### [2026-12-26] Greenfield Prepopulation for OracleDatabaseExascaleDBStorageVault
+- **Context**: Greenfield Step 1a prepopulation of direct KRM types, IdentityV2, and `judgement_queue.yaml` for `OracleDatabaseExascaleDBStorageVault` (proto `google.cloud.oracledatabase.v1.ExascaleDbStorageVault`).
+- **Generation & Scripts**: Added `OracleDatabaseExascaleDBStorageVault:ExascaleDbStorageVault` to `generate-types` and `generate-identity` in `apis/oracledatabase/generate.sh`.
+- **Release Bundle**: Added `OracleDatabaseExascaleDBStorageVault` in strict alphabetical order to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+- **Judgement Queue**: Generated open entries in `apis/oracledatabase/judgement_queue.yaml` with `reason: untriaged-bulk-generation` and identity/parent reference notes for Step 1b triage.
+- **Tests & Exceptions**: Recorded missing field exceptions in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`. All unit tests and `apichecks` pass cleanly.
+
+### [2026-12-26] Greenfield Prepopulation for OracleDatabaseODBDNSZone
+- **Context**: Prepopulating Greenfield direct KRM types, IdentityV2, and `judgement_queue.yaml` for `OracleDatabaseODBDNSZone` (under issue #19859).
+- **Problem**: `odb_dns_zone.proto` was added in googleapis commit `9c0bfc06db6841da058b88c7054153ac22fc2465`, which was newer than the pinned SHA `054c87e45c4683ea5430ab609cbd4a445c4c4c71` in `apis/oracledatabase/generate.sh`. In addition, Go client library `cloud.google.com/go/oracledatabase` needed to be updated from `v1.5.0` to `v1.10.0` to provide the protobuf structures (`pb.OdbDnsZone`) and newly exposed fields on `IdentityConnector`.
+- **Solution**: Updated `PROTO_SHA` in `apis/oracledatabase/generate.sh` to `9c0bfc06db6841da058b88c7054153ac22fc2465`, upgraded `cloud.google.com/go/oracledatabase` to `v1.10.0` in `go.mod` and `mockgcp/go.mod`, added `OracleDatabaseODBDNSZone` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`, and executed `generate.sh` to scaffold types, identity, references, and mappers.
+- **Impact**: Cleanly scaffolds `OracleDatabaseODBDNSZone` with `untriaged-bulk-generation` marked open in `judgement_queue.yaml`, passing all apichecks and unit tests.
+
+### [2026-12-26] Greenfield Types & Judgement Queue Triage for OracleDatabaseExascaleDBStorageVault
+- **Context**: Triaging `apis/oracledatabase/judgement_queue.yaml` and finalizing direct KRM types, identity, and references for `OracleDatabaseExascaleDBStorageVault` (issue #19868).
+- **Parent & Location**: `ExascaleDbStorageVault` is a regional project-parented resource (`projects/{project}/locations/{location}/exascaleDbStorageVaults/{id}`). Inlined `*parent.ProjectAndLocationRef` in `OracleDatabaseExascaleDBStorageVaultSpec` to replace separate `ProjectRef` and `Location` fields.
+- **References**: Replaced string field `exadataInfrastructure` with `ExadataInfrastructureRef *OracleDatabaseCloudExadataInfrastructureRef` pointing to `oracledatabase.cnrm.cloud.google.com/CloudExadataInfrastructure`.
+- **Labels**: Retained `labels map[string]string` in `OracleDatabaseExascaleDBStorageVaultSpec` per direct resource standards, ensuring full fidelity with proto and proper mapper generation.
+- **Reference & Identity Generation**: Removed the forward-declared placeholder `OracleDatabaseExascaleDBStorageVaultRef` and its identity from `oracledatabase_references.go`, allowing `dev/tools/controllerbuilder generate-identity` to generate canonical `_reference.generated.go` and `_identity.generated.go` files and register `refs.Register(&OracleDatabaseExascaleDBStorageVaultRef{}, &OracleDatabaseExascaleDBStorageVault{})`.
+- **Judgement Queue**: Marked all 3 entries (`untriaged-bulk-generation`, `exadataInfrastructure`, `location`) in `apis/oracledatabase/judgement_queue.yaml` as resolved with resolution `edited`.
+- **Validation**: Re-recorded `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` and verified that all apichecks, identity conformance tests, and package tests pass.
+
+### [2026-12-26] Greenfield Types Judgement for OracleDatabaseODBDNSZone
+- **Context**: Triaging `apis/oracledatabase/judgement_queue.yaml` and finalizing direct KRM types, IdentityV2, and CRD for `OracleDatabaseODBDNSZone` (under issue #19878).
+- **Hierarchy & Parent Reference**: `OracleDatabaseODBDNSZone` is a child resource of `OracleDatabaseODBNetwork` (`projects/{project}/locations/{location}/odbNetworks/{odb_network}/odbDnsZones/{odb_dns_zone}`). Replaced `projectRef` and `location` with a required, immutable `spec.parentRef` (`*OracleDatabaseODBNetworkRef`), which reuses the existing external reference type from `apis/oracledatabase/v1alpha1/oracledatabase_references.go`.
+- **Labels & Docs**: Preserved `spec.labels` on `OracleDatabaseODBDNSZoneSpec` per greenfield direct resource conventions, removed unverified `resource-docs` link (leaving valid `service-docs`), and resolved all judgement queue entries for `OracleDatabaseODBDNSZone`.
+- **Identity & Code Generation**: Re-ran `apis/oracledatabase/generate.sh` which deterministically generated the identity resolution logic using `spec.parentRef.Normalize(...)`. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` accordingly.
+
+### [2026-12-26] Greenfield Mock-Only Implementation and Release for OracleDatabaseExascaleDBStorageVault
+- **Context**: Implementing direct controller, round-trip fuzzer, MockGCP service, and mock-only E2E fixtures for `OracleDatabaseExascaleDBStorageVault` without real GCP, adding `cnrm.cloud.google.com/experimental=true` label to CRD, and releasing from `BLOCKED_KINDS` (issue #19880).
+- **Controller & Fuzzer**: Generated direct controller and round-trip fuzzer via `controllerbuilder generate-controller` and `generate-fuzzer` using proto SHA `9c0bfc06db6841da058b88c7054153ac22fc2465`. Registered `OracleDatabaseExascaleDBStorageVault` with `k8s.ReconcilerTypeDirect` in `pkg/controller/resourceconfig/static_config.go`.
+- **MockGCP**: Added `mockgcp/mockoracledatabase` with `OracleDatabaseServer` mock implementation for `ExascaleDbStorageVault` (CRUD with LRO), generated grpc-gateway handlers in `mockgcp/generated/google/cloud/oracledatabase/v1/`, registered the mock service in `mockgcp/register.go`, and enabled the Kind in `config/tests/samples/create/harness.go`.
+- **Fixtures & Mutability**: ExascaleDbStorageVault supports mutable `labels` in update requests (fields like `displayName` and storage properties are immutable in GCP). Created minimal and maximal fixtures under `pkg/test/resourcefixture/testdata/basic/oracledatabase/v1alpha1/oracledatabaseexascaledbstoragevault/`.
+- **CRD Experimental Stamping & Release**: Added `// +kubebuilder:metadata:labels="cnrm.cloud.google.com/experimental=true"` to `OracleDatabaseExascaleDBStorageVault`, regenerated CRDs with `generate-crds`, verified parent fields conformance (`*parent.ProjectAndLocationRef`), and removed `OracleDatabaseExascaleDBStorageVault` from `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+
+### [2026-12-26] Greenfield Controller & MockGCP for OracleDatabaseODBDNSZone (Mock-Only)
+- **Context**: Greenfield mock-only direct controller, round-trip fuzzer, MockGCP implementation, and release for `OracleDatabaseODBDNSZone` (under issue #19883).
+- **Controller & Fuzzer**: Generated direct controller and round-trip fuzzer using `dev/tools/controllerbuilder generate-controller` and `generate-fuzzer` with `--prepopulate-resource`. Registered `OracleDatabaseODBDNSZone` in `pkg/controller/resourceconfig/static_config.go`.
+- **MockGCP Implementation**: Added `mockoracledatabase` service with `GetOdbDnsZone`, `CreateOdbDnsZone`, `UpdateOdbDnsZone`, and `DeleteOdbDnsZone` methods supporting LROs and update masks. Registered service in `mockgcp/register.go` and `config/tests/samples/create/harness.go`. Generated grpc gateway stubs.
+- **E2E Golden Testing**: Recorded mock-only golden files for minimal and maximal fixtures under `pkg/test/resourcefixture/testdata/basic/oracledatabase/v1alpha1/oracledatabaseodbdnszone/`. Zero real-GCP HTTP logs or audit probe logs were generated.
+- **CRD & Release**: Stamped `cnrm.cloud.google.com/experimental=true` label on `OracleDatabaseODBDNSZone` CRD, verified parent field conventions (`spec.parentRef`), and removed `OracleDatabaseODBDNSZone` from `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.

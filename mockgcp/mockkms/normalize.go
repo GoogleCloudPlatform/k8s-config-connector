@@ -45,6 +45,8 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 	replacements.ReplacePath(".importJobs[].createTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".importJobs[].expireTime", mockgcpregistry.PlaceholderTimestamp)
 	replacements.ReplacePath(".importJobs[].generateTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".serviceResolvers[].serverCertificates[].notBeforeTime", mockgcpregistry.PlaceholderTimestamp)
+	replacements.ReplacePath(".serviceResolvers[].serverCertificates[].notAfterTime", mockgcpregistry.PlaceholderTimestamp)
 
 	replacements.TransformObject(".publicKey", func(m map[string]any) {
 		delete(m, "data")

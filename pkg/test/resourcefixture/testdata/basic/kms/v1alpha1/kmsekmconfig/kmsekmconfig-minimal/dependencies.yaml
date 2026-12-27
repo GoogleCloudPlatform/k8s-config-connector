@@ -1,0 +1,45 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+apiVersion: servicedirectory.cnrm.cloud.google.com/v1beta1
+kind: ServiceDirectoryNamespace
+metadata:
+  name: servicedirectorynamespace-${uniqueId}
+spec:
+  projectRef:
+    external: ${projectId}
+  location: us-central1
+---
+apiVersion: servicedirectory.cnrm.cloud.google.com/v1beta1
+kind: ServiceDirectoryService
+metadata:
+  name: servicedirectoryservice-${uniqueId}
+spec:
+  namespaceRef:
+    name: servicedirectorynamespace-${uniqueId}
+---
+apiVersion: kms.cnrm.cloud.google.com/v1alpha1
+kind: KMSEkmConnection
+metadata:
+  name: kmsekmconnection-${uniqueId}
+spec:
+  projectRef:
+    external: ${projectId}
+  location: us-central1
+  serviceResolvers:
+  - serviceDirectoryServiceRef:
+      name: servicedirectoryservice-${uniqueId}
+    hostname: "ekm.example.com"
+    serverCertificates:
+    - rawDer: "MIIDXzCCAkegAwIBAgIUUoog+d5F5Xfkd4GOOhvtZcMaVSEwDQYJKoZIhvcNAQELBQAwMTEYMBYGA1UEAwwPZWttLmV4YW1wbGUuY29tMRUwEwYDVQQKDAxFeGFtcGxlIENvcnAwHhcNMjYxMjI1MTAxNjIxWhcNMzYxMjIyMTAxNjIxWjAxMRgwFgYDVQQDDA9la20uZXhhbXBsZS5jb20xFTATBgNVBAoMDEV4YW1wbGUgQ29ycDCCASIwDQYJKoZIhvcNAQEBBQADggEPADCCAQoCggEBALhbD3sKqZBHlQa5vF4B7dxsLysmXpWY1s5SX/635bmDqC8+I8nwN8Hru7+esvFBr0XD2pXy7WPyFeIWl5grfpUZwyFezdKiCFzt9rE/bA5K7AeETpKUzhoszIuQTI2T/3vfOJPM/aOk1kLWVFiiaI2l/QwPsdfvqgGqsGWTttPRvpVamC7UkexUC+83TZWqMfYCXVNmNKVh3dZf8tlq0aB2shIxmw6ssA4Rjpdxqh25xpQ3IY6w66kEelC7k3XaBTnIelIQ0x1+eRWHXOc13bE3UEqYFQX9h4ka8ffv7aQspjaM51pkRlPUym0scn/MF3bHSXwBcXxbWnLofWDVqq0CAwEAAaNvMG0wHQYDVR0OBBYEFO5CTELPx/wbXJ+Hmo8DMu52a6fxMB8GA1UdIwQYMBaAFO5CTELPx/wbXJ+Hmo8DMu52a6fxMA8GA1UdEwEB/wQFMAMBAf8wGgYDVR0RBBMwEYIPZWttLmV4YW1wbGUuY29tMA0GCSqGSIb3DQEBCwUAA4IBAQBWNOLvEmtd8U1zOzOP7o9fGZ6v6E0fOxVd6Sbqp92tERWNdTPRJDxD25H0S1EbwnidFZ0cmoUh8zyxmxKpF2MD0GE1ENclkVPdwZfZ5IEqZ9vjCgzMUuztRn3l2dupn9yOv8gK05r3v8Q09kwMDhubCi8NC+/XluO0IPRSt1cFHEvQbJwZNfCTZNj0eJye1LGzD0ABPZ0043PtZBQIZ6Sk0YrWRL4i5hDpAfYh7rru83XEtKl/8v9CDhH34agQPY14GXbMVauHWTIfdipwkUbRyUebjF0ai0VNmeO7SBerC3AVJn+IdM5LzKPtVLkr/mAy5/9ig1r5pOUzyM51TAcD"

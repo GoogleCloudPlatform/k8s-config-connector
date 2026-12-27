@@ -190,6 +190,46 @@ func APIHubExternalAPIObservedState_ToProto(mapCtx *direct.MapContext, in *krm.A
 	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
 	return out
 }
+func APIHubHostProjectRegistrationObservedState_FromProto(mapCtx *direct.MapContext, in *pb.HostProjectRegistration) *krm.APIHubHostProjectRegistrationObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.APIHubHostProjectRegistrationObservedState{}
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	return out
+}
+func APIHubHostProjectRegistrationObservedState_ToProto(mapCtx *direct.MapContext, in *krm.APIHubHostProjectRegistrationObservedState) *pb.HostProjectRegistration {
+	if in == nil {
+		return nil
+	}
+	out := &pb.HostProjectRegistration{}
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	return out
+}
+func APIHubHostProjectRegistrationSpec_FromProto(mapCtx *direct.MapContext, in *pb.HostProjectRegistration) *krm.APIHubHostProjectRegistrationSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.APIHubHostProjectRegistrationSpec{}
+	// MISSING: Name
+	if in.GetGcpProject() != "" {
+		out.GcpProjectRef = &refsv1beta1.ProjectRef{External: in.GetGcpProject()}
+	}
+	return out
+}
+func APIHubHostProjectRegistrationSpec_ToProto(mapCtx *direct.MapContext, in *krm.APIHubHostProjectRegistrationSpec) *pb.HostProjectRegistration {
+	if in == nil {
+		return nil
+	}
+	out := &pb.HostProjectRegistration{}
+	// MISSING: Name
+	if in.GcpProjectRef != nil {
+		out.GcpProject = in.GcpProjectRef.External
+	}
+	return out
+}
 func APIHubInstanceObservedState_FromProto(mapCtx *direct.MapContext, in *pb.ApiHubInstance) *krm.APIHubInstanceObservedState {
 	if in == nil {
 		return nil

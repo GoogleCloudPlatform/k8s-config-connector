@@ -1,0 +1,536 @@
+# Phase: CREATE
+GET https://apigateway.googleapis.com/v1/projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "errors": [
+      {
+        "domain": "global",
+        "message": "API \"projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}\" not found",
+        "reason": "notFound"
+      }
+    ],
+    "message": "API \"projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}\" not found",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://apigateway.googleapis.com/v1/projects/${projectId}/locations/global/apis?%24alt=json%3Benum-encoding%3Dint&apiId=apigatewayapi-${uniqueId}
+Content-Type: application/json
+
+{
+  "displayName": "Sample API for Config",
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  }
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.apigateway.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}",
+    "verb": "create"
+  },
+  "name": "projects/${projectId}/locations/global/operations/${operationID}"
+}
+
+---
+
+GET https://apigateway.googleapis.com/v1/projects/${projectId}/locations/global/operations/${operationID}
+Content-Type: application/json
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.apigateway.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}",
+    "verb": "create"
+  },
+  "name": "projects/${projectId}/locations/global/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.cloud.apigateway.v1.Api",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "displayName": "Sample API for Config",
+    "labels": {
+      "cnrm-test": "true",
+      "managed-by-cnrm": "true"
+    },
+    "managedService": "apigatewayapi-minimal-${uniqueId}-{generatedId}.apigateway.${projectId}.cloud.goog",
+    "name": "projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}",
+    "state": "ACTIVE",
+    "updateTime": "2024-04-01T12:34:56.123456Z"
+  }
+}
+
+---
+
+GET https://apigateway.googleapis.com/v1/projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}/configs/apigatewayapiconfig-minimal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&view=FULL
+Content-Type: application/json
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "Resource 'projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}/configs/apigatewayapiconfig-minimal-${uniqueId}' was not found",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://apigateway.googleapis.com/v1/projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}/configs?%24alt=json%3Benum-encoding%3Dint&apiConfigId=apigatewayapiconfig-minimal-${uniqueId}
+Content-Type: application/json
+
+{
+  "displayName": "Initial Config",
+  "labels": {
+    "cnrm-test": "true",
+    "environment": "dev",
+    "managed-by-cnrm": "true"
+  },
+  "name": "projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}/configs/apigatewayapiconfig-minimal-${uniqueId}",
+  "openapiDocuments": [
+    {
+      "document": {
+        "contents": "c3dhZ2dlcjogIjIuMCIKaW5mbzoKICB0aXRsZTogU2FtcGxlIEFQSQogIGRlc2NyaXB0aW9uOiBTYW1wbGUgQVBJIG9uIEFQSSBHYXRld2F5CiAgdmVyc2lvbjogMS4wLjAKc2NoZW1lczoKICAtIGh0dHBzCnByb2R1Y2VzOgogIC0gYXBwbGljYXRpb24vanNvbgpwYXRoczoKICAvaGVsbG86CiAgICBnZXQ6CiAgICAgIHN1bW1hcnk6IEdyZWV0IGEgdXNlcgogICAgICBvcGVyYXRpb25JZDogaGVsbG8KICAgICAgeC1nb29nbGUtYmFja2VuZDoKICAgICAgICBhZGRyZXNzOiBodHRwczovL2h0dHBiaW4ub3JnCiAgICAgIHJlc3BvbnNlczoKICAgICAgICAiMjAwIjoKICAgICAgICAgIGRlc2NyaXB0aW9uOiBBIHN1Y2Nlc3NmdWwgcmVzcG9uc2UKICAgICAgICAgIHNjaGVtYToKICAgICAgICAgICAgdHlwZTogc3RyaW5n",
+        "path": "spec.yaml"
+      }
+    }
+  ]
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.apigateway.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}/configs/apigatewayapiconfig-minimal-${uniqueId}",
+    "verb": "create"
+  },
+  "name": "projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}/operations/${operationID}"
+}
+
+---
+
+GET https://apigateway.googleapis.com/v1/projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}/operations/${operationID}
+Content-Type: application/json
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.apigateway.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}/configs/apigatewayapiconfig-minimal-${uniqueId}",
+    "verb": "create"
+  },
+  "name": "projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.cloud.apigateway.v1.ApiConfig",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "displayName": "Initial Config",
+    "gatewayServiceAccount": "projects/-/serviceAccounts/${projectNumber}-compute@developer.gserviceaccount.com",
+    "labels": {
+      "cnrm-test": "true",
+      "environment": "dev",
+      "managed-by-cnrm": "true"
+    },
+    "name": "projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}/configs/apigatewayapiconfig-minimal-${uniqueId}",
+    "openapiDocuments": [
+      {
+        "document": {
+          "contents": "c3dhZ2dlcjogIjIuMCIKaW5mbzoKICB0aXRsZTogU2FtcGxlIEFQSQogIGRlc2NyaXB0aW9uOiBTYW1wbGUgQVBJIG9uIEFQSSBHYXRld2F5CiAgdmVyc2lvbjogMS4wLjAKc2NoZW1lczoKICAtIGh0dHBzCnByb2R1Y2VzOgogIC0gYXBwbGljYXRpb24vanNvbgpwYXRoczoKICAvaGVsbG86CiAgICBnZXQ6CiAgICAgIHN1bW1hcnk6IEdyZWV0IGEgdXNlcgogICAgICBvcGVyYXRpb25JZDogaGVsbG8KICAgICAgeC1nb29nbGUtYmFja2VuZDoKICAgICAgICBhZGRyZXNzOiBodHRwczovL2h0dHBiaW4ub3JnCiAgICAgIHJlc3BvbnNlczoKICAgICAgICAiMjAwIjoKICAgICAgICAgIGRlc2NyaXB0aW9uOiBBIHN1Y2Nlc3NmdWwgcmVzcG9uc2UKICAgICAgICAgIHNjaGVtYToKICAgICAgICAgICAgdHlwZTogc3RyaW5n",
+          "path": "spec.yaml"
+        }
+      }
+    ],
+    "serviceConfigId": "${uniqueId}-service-config",
+    "state": "ACTIVE",
+    "updateTime": "2024-04-01T12:34:56.123456Z"
+  }
+}
+
+---
+
+# Phase: UPDATE
+GET https://apigateway.googleapis.com/v1/projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}/configs/apigatewayapiconfig-minimal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&view=FULL
+Content-Type: application/json
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "displayName": "Initial Config",
+  "gatewayServiceAccount": "projects/-/serviceAccounts/${projectNumber}-compute@developer.gserviceaccount.com",
+  "labels": {
+    "cnrm-test": "true",
+    "environment": "dev",
+    "managed-by-cnrm": "true"
+  },
+  "name": "projects/${projectNumber}/locations/global/apis/apigatewayapi-${uniqueId}/configs/apigatewayapiconfig-minimal-${uniqueId}",
+  "openapiDocuments": [
+    {
+      "document": {
+        "contents": "c3dhZ2dlcjogIjIuMCIKaW5mbzoKICB0aXRsZTogU2FtcGxlIEFQSQogIGRlc2NyaXB0aW9uOiBTYW1wbGUgQVBJIG9uIEFQSSBHYXRld2F5CiAgdmVyc2lvbjogMS4wLjAKc2NoZW1lczoKICAtIGh0dHBzCnByb2R1Y2VzOgogIC0gYXBwbGljYXRpb24vanNvbgpwYXRoczoKICAvaGVsbG86CiAgICBnZXQ6CiAgICAgIHN1bW1hcnk6IEdyZWV0IGEgdXNlcgogICAgICBvcGVyYXRpb25JZDogaGVsbG8KICAgICAgeC1nb29nbGUtYmFja2VuZDoKICAgICAgICBhZGRyZXNzOiBodHRwczovL2h0dHBiaW4ub3JnCiAgICAgIHJlc3BvbnNlczoKICAgICAgICAiMjAwIjoKICAgICAgICAgIGRlc2NyaXB0aW9uOiBBIHN1Y2Nlc3NmdWwgcmVzcG9uc2UKICAgICAgICAgIHNjaGVtYToKICAgICAgICAgICAgdHlwZTogc3RyaW5n",
+        "path": "spec.yaml"
+      }
+    }
+  ],
+  "serviceConfigId": "${uniqueId}-service-config",
+  "state": 2,
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+PATCH https://apigateway.googleapis.com/v1/projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}/configs/apigatewayapiconfig-minimal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=displayName%2Clabels
+Content-Type: application/json
+
+{
+  "displayName": "Updated Config",
+  "labels": {
+    "cnrm-test": "true",
+    "environment": "staging",
+    "managed-by-cnrm": "true"
+  },
+  "name": "projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}/configs/apigatewayapiconfig-minimal-${uniqueId}",
+  "openapiDocuments": [
+    {
+      "document": {
+        "contents": "c3dhZ2dlcjogIjIuMCIKaW5mbzoKICB0aXRsZTogU2FtcGxlIEFQSQogIGRlc2NyaXB0aW9uOiBTYW1wbGUgQVBJIG9uIEFQSSBHYXRld2F5CiAgdmVyc2lvbjogMS4wLjAKc2NoZW1lczoKICAtIGh0dHBzCnByb2R1Y2VzOgogIC0gYXBwbGljYXRpb24vanNvbgpwYXRoczoKICAvaGVsbG86CiAgICBnZXQ6CiAgICAgIHN1bW1hcnk6IEdyZWV0IGEgdXNlcgogICAgICBvcGVyYXRpb25JZDogaGVsbG8KICAgICAgeC1nb29nbGUtYmFja2VuZDoKICAgICAgICBhZGRyZXNzOiBodHRwczovL2h0dHBiaW4ub3JnCiAgICAgIHJlc3BvbnNlczoKICAgICAgICAiMjAwIjoKICAgICAgICAgIGRlc2NyaXB0aW9uOiBBIHN1Y2Nlc3NmdWwgcmVzcG9uc2UKICAgICAgICAgIHNjaGVtYToKICAgICAgICAgICAgdHlwZTogc3RyaW5n",
+        "path": "spec.yaml"
+      }
+    }
+  ]
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.apigateway.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}/configs/apigatewayapiconfig-minimal-${uniqueId}",
+    "verb": "update"
+  },
+  "name": "projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}/operations/${operationID}"
+}
+
+---
+
+GET https://apigateway.googleapis.com/v1/projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}/operations/${operationID}
+Content-Type: application/json
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.apigateway.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}/configs/apigatewayapiconfig-minimal-${uniqueId}",
+    "verb": "update"
+  },
+  "name": "projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.cloud.apigateway.v1.ApiConfig",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "displayName": "Updated Config",
+    "gatewayServiceAccount": "projects/-/serviceAccounts/${projectNumber}-compute@developer.gserviceaccount.com",
+    "labels": {
+      "cnrm-test": "true",
+      "environment": "staging",
+      "managed-by-cnrm": "true"
+    },
+    "name": "projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}/configs/apigatewayapiconfig-minimal-${uniqueId}",
+    "openapiDocuments": [
+      {
+        "document": {
+          "contents": "c3dhZ2dlcjogIjIuMCIKaW5mbzoKICB0aXRsZTogU2FtcGxlIEFQSQogIGRlc2NyaXB0aW9uOiBTYW1wbGUgQVBJIG9uIEFQSSBHYXRld2F5CiAgdmVyc2lvbjogMS4wLjAKc2NoZW1lczoKICAtIGh0dHBzCnByb2R1Y2VzOgogIC0gYXBwbGljYXRpb24vanNvbgpwYXRoczoKICAvaGVsbG86CiAgICBnZXQ6CiAgICAgIHN1bW1hcnk6IEdyZWV0IGEgdXNlcgogICAgICBvcGVyYXRpb25JZDogaGVsbG8KICAgICAgeC1nb29nbGUtYmFja2VuZDoKICAgICAgICBhZGRyZXNzOiBodHRwczovL2h0dHBiaW4ub3JnCiAgICAgIHJlc3BvbnNlczoKICAgICAgICAiMjAwIjoKICAgICAgICAgIGRlc2NyaXB0aW9uOiBBIHN1Y2Nlc3NmdWwgcmVzcG9uc2UKICAgICAgICAgIHNjaGVtYToKICAgICAgICAgICAgdHlwZTogc3RyaW5n",
+          "path": "spec.yaml"
+        }
+      }
+    ],
+    "serviceConfigId": "${uniqueId}-service-config",
+    "state": "ACTIVE",
+    "updateTime": "2024-04-01T12:34:56.123456Z"
+  }
+}
+
+---
+
+# Phase: DELETE
+GET https://apigateway.googleapis.com/v1/projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}/configs/apigatewayapiconfig-minimal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&view=FULL
+Content-Type: application/json
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "displayName": "Updated Config",
+  "gatewayServiceAccount": "projects/-/serviceAccounts/${projectNumber}-compute@developer.gserviceaccount.com",
+  "labels": {
+    "cnrm-test": "true",
+    "environment": "staging",
+    "managed-by-cnrm": "true"
+  },
+  "name": "projects/${projectNumber}/locations/global/apis/apigatewayapi-${uniqueId}/configs/apigatewayapiconfig-minimal-${uniqueId}",
+  "openapiDocuments": [
+    {
+      "document": {
+        "contents": "c3dhZ2dlcjogIjIuMCIKaW5mbzoKICB0aXRsZTogU2FtcGxlIEFQSQogIGRlc2NyaXB0aW9uOiBTYW1wbGUgQVBJIG9uIEFQSSBHYXRld2F5CiAgdmVyc2lvbjogMS4wLjAKc2NoZW1lczoKICAtIGh0dHBzCnByb2R1Y2VzOgogIC0gYXBwbGljYXRpb24vanNvbgpwYXRoczoKICAvaGVsbG86CiAgICBnZXQ6CiAgICAgIHN1bW1hcnk6IEdyZWV0IGEgdXNlcgogICAgICBvcGVyYXRpb25JZDogaGVsbG8KICAgICAgeC1nb29nbGUtYmFja2VuZDoKICAgICAgICBhZGRyZXNzOiBodHRwczovL2h0dHBiaW4ub3JnCiAgICAgIHJlc3BvbnNlczoKICAgICAgICAiMjAwIjoKICAgICAgICAgIGRlc2NyaXB0aW9uOiBBIHN1Y2Nlc3NmdWwgcmVzcG9uc2UKICAgICAgICAgIHNjaGVtYToKICAgICAgICAgICAgdHlwZTogc3RyaW5n",
+        "path": "spec.yaml"
+      }
+    }
+  ],
+  "serviceConfigId": "${uniqueId}-service-config",
+  "state": 2,
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+DELETE https://apigateway.googleapis.com/v1/projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}/configs/apigatewayapiconfig-minimal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.apigateway.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}/configs/apigatewayapiconfig-minimal-${uniqueId}",
+    "verb": "delete"
+  },
+  "name": "projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}/operations/${operationID}"
+}
+
+---
+
+GET https://apigateway.googleapis.com/v1/projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}/operations/${operationID}
+Content-Type: application/json
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.apigateway.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}/configs/apigatewayapiconfig-minimal-${uniqueId}",
+    "verb": "delete"
+  },
+  "name": "projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.protobuf.Empty"
+  }
+}
+
+---
+
+GET https://apigateway.googleapis.com/v1/projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "displayName": "Sample API for Config",
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "managedService": "apigatewayapi-minimal-${uniqueId}-{generatedId}.apigateway.${projectId}.cloud.goog",
+  "name": "projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}",
+  "state": 2,
+  "updateTime": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+DELETE https://apigateway.googleapis.com/v1/projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.apigateway.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}",
+    "verb": "delete"
+  },
+  "name": "projects/${projectId}/locations/global/operations/${operationID}"
+}
+
+---
+
+GET https://apigateway.googleapis.com/v1/projects/${projectId}/locations/global/operations/${operationID}
+Content-Type: application/json
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.apigateway.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/global/apis/apigatewayapi-${uniqueId}",
+    "verb": "delete"
+  },
+  "name": "projects/${projectId}/locations/global/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.protobuf.Empty"
+  }
+}

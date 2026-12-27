@@ -39,6 +39,49 @@
 - **Mock Implementation**: Implemented `GetDnsBindPermission`, `GrantDnsBindPermission`, and `RevokeDnsBindPermission` in `mockgcp/mockvmwareengine/dnsbindpermission.go`. Handled singleton lifecycle in storage by returning a default instance (`Name: fqn`) on first retrieval when not yet stored.
 - **Harness & Alignment**: Added `VMwareEngineDNSBindPermission` to mock-supported kinds in `config/tests/samples/create/harness.go`. Generated and aligned `_http_mock.log` with zero discrepancies against the authentic real-GCP baseline. Verified all VMware Engine fixtures and log alignment pass cleanly.
 
+### [2026-12-25] VMwareEngineDNSForwarding Greenfield Step 1a Prepopulation
+- **Context**: Prepopulating direct KRM types, identity, reference, CRD, and `judgement_queue.yaml` for `VMwareEngineDNSForwarding` (proto `google.cloud.vmwareengine.v1.DnsForwarding`).
+- **Parent Pattern & Singleton**: The resource has URL pattern `projects/{project}/locations/{location}/privateClouds/{private_cloud}/dnsForwarding` with Get and Update RPCs (no Create or Delete RPC). `generate-types` utilized existing `--allow-non-declarative` flag in the prepopulate block.
+- **Release Bundle**: Added `VMwareEngineDNSForwarding` in alphabetical order to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+
+### [2026-12-25] VMwareEngineDNSForwarding Greenfield Step 1b Types Judgement & Identity
+- **Context**: Triaged `judgement_queue.yaml` and finalized KRM types & identity for `VMwareEngineDNSForwarding`.
+- **Parent & Singleton Identity**: `VMwareEngineDNSForwarding` is a child resource and singleton under `VMwareEnginePrivateCloud` with fixed URL pattern `projects/{project}/locations/{location}/privateClouds/{private_cloud}/dnsForwarding`. Modeled parent as `ParentRef *PrivateCloudRef` in `VMwareEngineDNSForwardingSpec` with `+required` and immutable CEL rule per `PARENT_AND_IDENTITY.md` Case B. Removed separate `ProjectRef`, `Location`, and inapplicable `ResourceID` fields from `VMwareEngineDNSForwardingSpec`. Confirmed `VMwareEngineDNSForwardingIdentity` implements `identity.IdentityV2`.
+- **Documentation**: Updated resource docs URL in `vmwareenginednsforwarding_types.go` to `https://cloud.google.com/vmware-engine/docs/reference/rest/v1/projects.locations.privateClouds.dnsForwarding` and resolved `verify-resource-docs-link`.
+- **Queue Resolution**: Resolved all 6 entries for `VMwareEngineDNSForwarding` in `apis/vmwareengine/judgement_queue.yaml`. Regenerated CRDs, identity, deepcopy, and updated `alpha-missingfields.txt`.
+
+### [2026-12-25] VMwareEngineHCXActivationKey Greenfield Step 1a Prepopulation
+- **Context**: Prepopulating direct KRM types, identity, reference, CRD, and `judgement_queue.yaml` for `VMwareEngineHCXActivationKey` (proto `google.cloud.vmwareengine.v1.HcxActivationKey`).
+- **Generation & Scripts**: Added `VMwareEngineHCXActivationKey:HcxActivationKey` to `generate-types` and `generate-identity` in `apis/vmwareengine/generate.sh`. Existing `generate.sh` already has `--allow-non-declarative` and `--multiversion` on `generate-mapper`.
+- **Release Bundle**: Added `VMwareEngineHCXActivationKey` in strict alphabetical order to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+
+### [2026-12-25] VMwareEngineHCXActivationKey Greenfield Step 1b Types Judgement & Identity
+- **Context**: Triaged `judgement_queue.yaml` and finalized KRM types & identity for `VMwareEngineHCXActivationKey`.
+- **Parent & References**: `VMwareEngineHCXActivationKey` is a child resource of `VMwareEnginePrivateCloud` (`projects/{project}/locations/{location}/privateClouds/{private_cloud}/hcxActivationKeys/{hcx_activation_key}`). Modeled parent as `ParentRef *PrivateCloudRef` (`apis/vmwareengine/v1alpha1/vmwareengineprivatecloud_reference.go`) on `VMwareEngineHCXActivationKeySpec`, removing separate `ProjectRef` and `Location` fields per `PARENT_AND_IDENTITY.md` Case B.
+- **Identity & Creation**: Verified `CreateHcxActivationKeyRequest` specifies `hcx_activation_key_id`, confirming client-specified ID despite `.name` being marked `OUTPUT_ONLY` in proto. `VMwareEngineHCXActivationKeyIdentity` implements `identity.IdentityV2`.
+- **Documentation**: Updated resource docs URL in `vmwareenginehcxactivationkey_types.go` to `https://cloud.google.com/vmware-engine/docs/reference/rest/v1/projects.locations.privateClouds.hcxActivationKeys` and resolved `verify-resource-docs-link`.
+- **Judgement Queue**: Resolved all queue entries for `VMwareEngineHCXActivationKey` in `apis/vmwareengine/judgement_queue.yaml` and updated golden missing fields exceptions.
+
+### [2026-12-25] VMwareEngineSubnet Greenfield Step 1a Prepopulation
+- **Context**: Prepopulating direct KRM types, identity, reference, CRD, and `judgement_queue.yaml` for `VMwareEngineSubnet` (proto `google.cloud.vmwareengine.v1.Subnet`).
+- **Scaffolding**: Added `VMwareEngineSubnet:Subnet` to `generate-types` and `generate-identity` in `apis/vmwareengine/generate.sh`. Added `VMwareEngineSubnet` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+- **Judgement Queue**: Emitted entries for `untriaged-bulk-generation`, `identity-root-unknown`, `identity-server-generated-id`, `verify-resource-docs-link`, `.spec.location`, and `.spec.privateCloudRef`, all left with `status: open`.
+
+### [2026-12-26] VMwareEngineHCXActivationKey Greenfield Mock-Only Direct Controller & Release
+- **Context**: Implementing direct controller, round-trip fuzzer, MockGCP service, and mock-only E2E fixtures for `VMwareEngineHCXActivationKey`, marking CRD experimental, and releasing from `BLOCKED_KINDS`.
+- **Preconditions**: Confirmed listed in `tests/apichecks/testdata/experimental_kinds.txt`, `v1alpha1`-only CRD, and zero open judgement queue items.
+- **Controller & Fuzzer**: Generated using one-shot `controllerbuilder generate-controller` and `generate-fuzzer --prepopulate-resource`. Registered in `pkg/controller/resourceconfig/static_config.go`. Passed 200-seed focused round-trip fuzzer.
+- **Immutable Lifecycle**: `HcxActivationKey` in GCP has Create, Get, and List RPCs, but no Update or Delete RPCs. Adapter Update is a no-op, and Delete logs and returns without error.
+- **MockGCP Implementation**: Added `CreateHcxActivationKey`, `GetHcxActivationKey`, and `ListHcxActivationKeys` in `mockgcp/mockvmwareengine/hcxactivationkey.go`. Added normalization for `activationKey` UUID in `mockgcp/mockvmwareengine/normalize.go`.
+- **Experimental & Release**: Marked CRD with `cnrm.cloud.google.com/experimental=true`, verified parent field rules (`spec.parentRef` only), removed from `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`, and removed from `alpha-missingfields.txt`. All E2E mock tests and presubmits passed.
+
+### [2026-12-26] VMwareEngineDNSForwarding Greenfield Mock-Only Direct Controller, MockGCP & Release
+- **Context**: Implemented direct controller, round-trip fuzzer, MockGCP service, and mock-only E2E fixtures for `VMwareEngineDNSForwarding` under `vmwareengine.cnrm.cloud.google.com/v1alpha1` and released the kind from `BLOCKED_KINDS`.
+- **Controller & Fuzzer**: Generated with `controllerbuilder generate-controller` and `generate-fuzzer --prepopulate-resource`. Handled singleton `DnsForwarding` lifecycle where Create performs initial Update with LRO wait, Update compares spec and passes update mask, and Delete removes finalizer gracefully without GCP deletion.
+- **MockGCP Implementation**: Implemented `GetDnsForwarding` and `UpdateDnsForwarding` with LRO support in `mockgcp/mockvmwareengine/dnsforwarding.go`. Handled 404 on initial GET prior to configuration, and field mask updates for forwarding rules.
+- **Fixtures & Release**: Recorded minimal and maximal mock-only golden outputs (`_http_mock.log` and `_generated_object_*.golden.yaml`) with zero real-GCP logs or audit markers. Removed missing field exceptions from `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`. Stamped experimental label `cnrm.cloud.google.com/experimental=true` on CRD, registered in `static_config.go` and `harness.go`, verified single `spec.parentRef` hierarchy field, and removed `VMwareEngineDNSForwarding` from `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+
+
 
 
 

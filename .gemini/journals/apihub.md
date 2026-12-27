@@ -117,6 +117,27 @@
   5. Created `apihubstyleguide-minimal` and `apihubstyleguide-maximal` test fixtures targeting `standard-linter` plugin. Ran `hack/record-gcp` with `RECORD_AUDIT_PROBE=1` to record authentic golden HTTP logs, audit probes, and golden objects against real GCP.
 - **Impact**: 100% field coverage in fixtures, clean 7/7 HTTP lifecycle validation, 0-diff re-reconciliation, and 100% round-trip fuzzing coverage passing for Spec.
 
+### 2026-12-25 Greenfield Types Prepopulation for APIHubHostProjectRegistration
+- **Context**: Greenfield Step 1a prepopulation of direct KRM types, identity, reference, CRD, and judgement queue for APIHubHostProjectRegistration (Issue #19746).
+- **Proto Source**: `google.cloud.apihub.v1.HostProjectRegistration` in `google/cloud/apihub/v1/host_project_registration_service.proto`.
+- **Non-Declarative Handling**: The GCP HostProjectRegistrationService provides `CreateHostProjectRegistration`, `GetHostProjectRegistration`, and `ListHostProjectRegistrations`, but lacks an `UpdateHostProjectRegistration` or `DeleteHostProjectRegistration` RPC. To allow scaffolding the resource, `--allow-non-declarative` was passed to `generate-types` in `apis/apihub/generate.sh`. APIHubHostProjectRegistration is already approved in `tests/apichecks/testdata/experimental_kinds.txt`.
+- **Generation & Identity**: Configured `APIHubHostProjectRegistration:HostProjectRegistration` in `apis/apihub/generate.sh` for `generate-types` and `generate-identity`. Scaffolding generated `apihubhostprojectregistration_types.go`, identity, reference, deepcopy, CRD, and mapper functions. Added `APIHubHostProjectRegistration` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`. Open items recorded in `apis/apihub/judgement_queue.yaml` for Step 1b triage.
+
+### 2026-12-25 Greenfield Types and Identity Finalization for APIHubHostProjectRegistration
+- **Context**: Triaged `judgement_queue.yaml` and finalized KRM types and identity for APIHubHostProjectRegistration (Issue #19782).
+- **Hierarchy & Parent**: APIHubHostProjectRegistration is a regional project-parented resource under `projects/{project}/locations/{location}/hostProjectRegistrations/{hostProjectRegistration}`. Inlined `*parent.ProjectAndLocationRef` in `APIHubHostProjectRegistrationSpec` to replace separate `projectRef` and `location`.
+- **References**: Converted `spec.gcpProject` (`google.api.resource_reference` to `cloudresourcemanager.googleapis.com/Project`) to typed reference `spec.gcpProjectRef` (`*refsv1beta1.ProjectRef`).
+- **Generation & Alignment**: Re-ran `apis/apihub/generate.sh` to update mappers, deepcopy, and CRDs. Triaged all 3 open entries in `apis/apihub/judgement_queue.yaml`. Re-recorded golden exceptions in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`. All apichecks, unit tests, and identity conformance tests pass.
+
+### 2026-12-25 Greenfield Mock-Only Controller, MockGCP, and Release for APIHubHostProjectRegistration
+- **Context**: Greenfield Mock-Only controller, fuzzer, MockGCP service, E2E fixtures, and release for APIHubHostProjectRegistration (Issue #19787).
+- **Controller & Fuzzer**: Generated `apihubhostprojectregistration_controller.go` and `apihubhostprojectregistration_fuzzer.generated.go` via one-shot controllerbuilder commands. Registered in `static_config.go` with `registry.CannotBeDeleted()`. Configured custom comparison normalization in `Update()` to account for GCP project ID vs project number returned by the API.
+- **MockGCP Implementation**: Added `hostProjectRegistrationName` and `parseHostProjectRegistrationName` to `mockgcp/mockapihub/names.go`. Implemented `GetHostProjectRegistration`, `CreateHostProjectRegistration`, and `ListHostProjectRegistrations` in `mockgcp/mockapihub/apihubhostprojectregistration.go`, normalizing `gcpProject` to project numbers matching real GCP semantics. Registered the gRPC and HTTP handlers in `mockgcp/mockapihub/service.go`.
+- **E2E Fixtures & Golden Outputs**: Created `apihubhostprojectregistration-minimal` and `apihubhostprojectregistration-maximal` test fixtures without redundant `spec.resourceID`. Recorded `_http_mock.log`, `_generated_object_*.golden.yaml`, and `_identities.yaml` hermetically via MockGCP. Zero real-GCP logs or audit probe logs were generated or committed.
+- **Experimental Marking & Release**: Stamped `// +kubebuilder:metadata:labels="cnrm.cloud.google.com/experimental=true"` on `APIHubHostProjectRegistration` in `apihubhostprojectregistration_types.go` and regenerated CRDs. Verified parent hierarchy (`ProjectAndLocationRef`), passed all apichecks, and removed `APIHubHostProjectRegistration` from `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+
+
+
 
 
 

@@ -46,6 +46,7 @@ ${CONTROLLERBUILDER} generate-types \
   --api-version appengine.cnrm.cloud.google.com/v1alpha1 \
   --include-skipped-output \
   --prepopulate-resource \
+  --resource AppEngineApplication:Application \
   --resource AppEngineAuthorizedCertificate:AuthorizedCertificate
 
 ${CONTROLLERBUILDER} generate-identity \
@@ -56,7 +57,8 @@ ${CONTROLLERBUILDER} generate-identity \
   --resource AppEngineFlexibleAppVersion:Version \
   --resource AppEngineServiceSplitTraffic:Service \
   --resource AppEngineStandardAppVersion:Version \
-  --resource AppEngineAuthorizedCertificate:AuthorizedCertificate
+  --resource AppEngineAuthorizedCertificate:AuthorizedCertificate \
+  --resource AppEngineApplication:Application
 
 ${CONTROLLERBUILDER} generate-mapper \
   --service google.appengine.v1 \

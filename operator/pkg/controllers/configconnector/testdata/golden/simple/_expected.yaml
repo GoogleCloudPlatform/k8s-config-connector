@@ -3320,6 +3320,18 @@ rules:
   - patch
   - delete
 - apiGroups:
+  - domains.cnrm.cloud.google.com
+  resources:
+  - '*'
+  verbs:
+  - get
+  - list
+  - watch
+  - create
+  - update
+  - patch
+  - delete
+- apiGroups:
   - edgecontainer.cnrm.cloud.google.com
   resources:
   - '*'
@@ -5394,6 +5406,14 @@ rules:
   - watch
 - apiGroups:
   - documentai.cnrm.cloud.google.com
+  resources:
+  - '*'
+  verbs:
+  - get
+  - list
+  - watch
+- apiGroups:
+  - domains.cnrm.cloud.google.com
   resources:
   - '*'
   verbs:

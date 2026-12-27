@@ -1,4 +1,4 @@
-// Copyright 2025 Google LLC
+// Copyright 2026 Google LLC
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -67,6 +67,10 @@ func (m *modelEkmConnection) AdapterForObject(ctx context.Context, op *directbas
 		return nil, err
 	}
 	id := i.(*krm.KMSEkmConnectionIdentity)
+
+	if err := common.NormalizeGreenfieldReferences(ctx, reader, obj, nil); err != nil {
+		return nil, fmt.Errorf("normalizing references: %w", err)
+	}
 
 	// Get kms GCP client
 	gcpClient, err := m.client(ctx)
@@ -179,7 +183,7 @@ func (a *EkmConnectionAdapter) Update(ctx context.Context, updateOp *directbase.
 	log := klog.FromContext(ctx)
 	log.V(2).Info("updating EkmConnection", "name", a.id)
 
-	resource, report, updateMask, err := common.CompareGreenfieldSpec(
+	diffRes, err := common.CompareSpecifiedSpec(
 		ctx,
 		&a.desired.Spec,
 		a.actual,
@@ -191,15 +195,15 @@ func (a *EkmConnectionAdapter) Update(ctx context.Context, updateOp *directbase.
 		return err
 	}
 	updated := a.actual
-	if !report.HasDiff() {
+	if diffRes.Empty() {
 		log.V(2).Info("no field needs update", "name", a.id)
 	} else {
-		report.Object = updateOp.GetUnstructured()
-		structuredreporting.ReportDiff(ctx, report)
-		resource.Name = a.id.String()
+		diffRes.Diff.Object = updateOp.GetUnstructured()
+		structuredreporting.ReportDiff(ctx, diffRes.Diff)
+		diffRes.MergedDesired.Name = a.id.String()
 		req := &kmspb.UpdateEkmConnectionRequest{
-			UpdateMask:    updateMask,
-			EkmConnection: resource,
+			UpdateMask:    diffRes.FieldMask,
+			EkmConnection: diffRes.MergedDesired,
 		}
 		updated, err = a.gcpClient.UpdateEkmConnection(ctx, req)
 		if err != nil {

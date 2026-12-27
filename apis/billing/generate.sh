@@ -38,10 +38,23 @@ ${CONTROLLERBUILDER} generate-types \
   --include-skipped-output \
   --resource BillingAccount:BillingAccount
 
+${CONTROLLERBUILDER} generate-types \
+  --service google.cloud.billing.v1 \
+  --api-version billing.cnrm.cloud.google.com/v1alpha1 \
+  --include-skipped-output \
+  --resource BillingProjectBillingInfo:ProjectBillingInfo \
+  --prepopulate-resource
+
+${CONTROLLERBUILDER} generate-identity \
+  --service google.cloud.billing.v1 \
+  --api-version billing.cnrm.cloud.google.com/v1alpha1 \
+  --resource BillingProjectBillingInfo:ProjectBillingInfo
+
 ${CONTROLLERBUILDER} generate-mapper \
   --service google.cloud.billing.v1 \
   --api-version billing.cnrm.cloud.google.com/v1alpha1 \
-  --include-skipped-output
+  --include-skipped-output \
+  --prepopulate-resource
 
 cd ${REPO_ROOT}
 dev/tasks/generate-crds

@@ -95,5 +95,9 @@ func oracleDatabaseCloudVMClusterFuzzer() fuzztesting.KRMFuzzer {
 	// Identity / Special fields
 	f.Unimplemented_Identity(".name")
 
+	// Unimplemented / Not Yet Triaged fields
+	f.Unimplemented_NotYetTriaged(".identity_connector_disabled")
+	f.Unimplemented_NotYetTriaged(".odb_dns_zone")
+
 	return f
 }

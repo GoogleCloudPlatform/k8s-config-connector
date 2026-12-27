@@ -53,16 +53,22 @@ ${CONTROLLERBUILDER} generate-types \
   --allow-non-declarative \
   --resource VMwareEngineCluster:Cluster \
   --resource VMwareEngineDNSBindPermission:DnsBindPermission \
+  --resource VMwareEngineDNSForwarding:DnsForwarding \
+  --resource VMwareEngineHCXActivationKey:HcxActivationKey \
   --resource VMwareEngineLoggingServer:LoggingServer \
-  --resource VMwareEngineManagementDNSZoneBinding:ManagementDnsZoneBinding
+  --resource VMwareEngineManagementDNSZoneBinding:ManagementDnsZoneBinding \
+  --resource VMwareEngineSubnet:Subnet
 
 ${CONTROLLERBUILDER} generate-identity \
   --service google.cloud.vmwareengine.v1 \
   --api-version vmwareengine.cnrm.cloud.google.com/v1alpha1 \
   --resource VMwareEngineCluster:Cluster \
   --resource VMwareEngineDNSBindPermission:DnsBindPermission \
+  --resource VMwareEngineDNSForwarding:DnsForwarding \
+  --resource VMwareEngineHCXActivationKey:HcxActivationKey \
   --resource VMwareEngineLoggingServer:LoggingServer \
-  --resource VMwareEngineManagementDNSZoneBinding:ManagementDnsZoneBinding
+  --resource VMwareEngineManagementDNSZoneBinding:ManagementDnsZoneBinding \
+  --resource VMwareEngineSubnet:Subnet
 
 ${CONTROLLERBUILDER} generate-mapper \
   --service google.cloud.vmwareengine.v1 \

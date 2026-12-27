@@ -198,8 +198,8 @@ cloud.google.com/go/notebooks v1.17.0 h1:fiezRHPH/H4HatBxbzEQljlmDV8MBv2ffWs1Z6T
 cloud.google.com/go/notebooks v1.17.0/go.mod h1:NScGIhfQCqLRIlVaUVbm595F6dhqiTl5XS1KaKgitKM=
 cloud.google.com/go/observability v0.1.1 h1:re04sRki2fw5eLHmDHrCyaQlzv7hfPm30jC1bbmWZFg=
 cloud.google.com/go/observability v0.1.1/go.mod h1:KUgvGdlQNiQa9IPvpC7YozjXWOZmmqNdKX/L1xcKK3Y=
-cloud.google.com/go/oracledatabase v1.5.0 h1:18v7ELW3Wmq5BlWTns6IBQ3oDi/OmA58kKKb4/5B/e4=
-cloud.google.com/go/oracledatabase v1.5.0/go.mod h1:gsELsQqqL1CtzKpR1Q8hxHju1ExuL5ZEDu3WOwWhgzc=
+cloud.google.com/go/oracledatabase v1.9.0 h1:TXL+P23IDnHbQdfhVSsigG7SdOWxL2R9HEWfm2vTDso=
+cloud.google.com/go/oracledatabase v1.9.0/go.mod h1:KibRKgjqPGKUsiU8VOfKaw9irhx2aJNE/eqt48vv1Ec=
 cloud.google.com/go/orchestration v1.16.0 h1:aVakYx6wLQV8I8ZDydplEKzQ2+hTJ3Qh/lU5/mwijQA=
 cloud.google.com/go/orchestration v1.16.0/go.mod h1:H7MFVP8Z/dtml39nf43sWYPL/2o7J4tdSZAlJrBuqnQ=
 cloud.google.com/go/orgpolicy v1.20.0 h1:kpVcE/OsC5aAzHCsAiuQSg3+s6ILzgPTuPZyS7n7ejA=

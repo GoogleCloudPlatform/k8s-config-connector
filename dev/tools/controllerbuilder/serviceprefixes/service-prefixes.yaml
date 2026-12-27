@@ -457,6 +457,11 @@ services:
   - api: dns
     title: Cloud DNS API
     servicePrefix: DNS
+  - api: domains
+    title: Cloud Domains API
+    servicePrefix: Domains
+    protoPackages:
+      - google.cloud.domains.v1
   - api: documentai
     title: Cloud Document AI API
     servicePrefix: DocumentAI

@@ -63,11 +63,23 @@ ${CONTROLLERBUILDER} generate-identity \
   --api-version kms.cnrm.cloud.google.com/v1alpha1 \
   --resource KMSEkmConnection:EkmConnection
 
+${CONTROLLERBUILDER} generate-types \
+  --service google.cloud.kms.v1 \
+  --api-version kms.cnrm.cloud.google.com/v1alpha1 \
+  --prepopulate-resource \
+  --resource KMSEKMConfig:EkmConfig
+
+${CONTROLLERBUILDER} generate-identity \
+  --service google.cloud.kms.v1 \
+  --api-version kms.cnrm.cloud.google.com/v1alpha1 \
+  --resource KMSEKMConfig:EkmConfig
+
 ${CONTROLLERBUILDER} generate-mapper \
   --service google.cloud.kms.v1 \
   --api-version "kms.cnrm.cloud.google.com/v1beta1" \
   --include-skipped-output \
-  --multiversion
+  --multiversion \
+  --prepopulate-resource
 
 cd ${REPO_ROOT}
 dev/tasks/generate-crds

@@ -40,6 +40,7 @@ type MockService struct {
 	operations           *operations.Operations
 	v1AutokeyAdminServer *autokeyAdminServer
 	v1AutokeyServer      *autokeyServer
+	v1EkmServer          *ekmServer
 }
 
 // New creates a MockService.
@@ -51,6 +52,7 @@ func New(env *common.MockEnvironment, storage storage.Storage) mockgcpregistry.M
 	}
 	s.v1AutokeyAdminServer = &autokeyAdminServer{MockService: s}
 	s.v1AutokeyServer = &autokeyServer{MockService: s}
+	s.v1EkmServer = &ekmServer{MockService: s}
 	return s
 }
 
@@ -62,6 +64,7 @@ func (s *MockService) Register(grpcServer *grpc.Server) {
 	pb.RegisterKeyManagementServiceServer(grpcServer, &kmsServer{MockService: s})
 	pb.RegisterAutokeyAdminServer(grpcServer, s.v1AutokeyAdminServer)
 	pb.RegisterAutokeyServer(grpcServer, s.v1AutokeyServer)
+	pb.RegisterEkmServiceServer(grpcServer, s.v1EkmServer)
 }
 
 func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (http.Handler, error) {
@@ -73,6 +76,7 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 	mux.AddService(pb.NewKeyManagementServiceClient(conn))
 	mux.AddService(pb.NewAutokeyAdminClient(conn))
 	mux.AddService(pb.NewAutokeyClient(conn))
+	mux.AddService(pb.NewEkmServiceClient(conn))
 	mux.AddOperationsPath("/v1/{prefix=**}/operations/{name}", conn)
 
 	return mux, nil

@@ -69,6 +69,12 @@ entries:
     status: open
   - kind: OracleDatabaseCloudVMCluster
     group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.odbDNSZone
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to oracledatabase.googleapis.com/OdbDnsZone (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: OracleDatabaseCloudVMCluster
+    group: oracledatabase.cnrm.cloud.google.com
     field: .spec.odbNetwork
     reason: authoritative-proto-reference
     detail: the proto marks this field as a reference to oracledatabase.googleapis.com/OdbNetwork (google.api.resource_reference); confirm whether it should be a KCC reference
@@ -79,3 +85,70 @@ entries:
     reason: authoritative-proto-reference
     detail: the proto marks this field as a reference to oracledatabase.googleapis.com/OdbSubnet (google.api.resource_reference); confirm whether it should be a KCC reference
     status: open
+  - kind: OracleDatabaseExascaleDBStorageVault
+    group: oracledatabase.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: resolved
+    resolution: edited
+    note: triaged all entries; inlined *parent.ProjectAndLocationRef, converted exadataInfrastructure to exadataInfrastructureRef (*OracleDatabaseCloudExadataInfrastructureRef), and retained spec.labels per direct resource standards
+  - kind: OracleDatabaseExascaleDBStorageVault
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.exadataInfrastructure
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to oracledatabase.googleapis.com/CloudExadataInfrastructure (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: resolved
+    resolution: edited
+    note: converted to exadataInfrastructureRef (*OracleDatabaseCloudExadataInfrastructureRef)
+  - kind: OracleDatabaseExascaleDBStorageVault
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.location
+    reason: location-or-parent-ref
+    detail: parent.ProjectAndLocationRef in apis/common/parent, inlined, could replace projectRef and location; the CRD keeps the same keys
+    status: resolved
+    resolution: edited
+    note: replaced projectRef and location with inlined *parent.ProjectAndLocationRef
+  - kind: OracleDatabaseODBDNSZone
+    group: oracledatabase.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: resolved
+    resolution: edited
+    note: triaged all findings; modelled parent as spec.parentRef (*OracleDatabaseODBNetworkRef), removed ProjectRef and Location, preserved Labels, removed unverified resource-docs link, and verified identity
+  - kind: OracleDatabaseODBDNSZone
+    group: oracledatabase.cnrm.cloud.google.com
+    reason: identity-not-in-cai
+    detail: template "//oracledatabase.googleapis.com/projects/{project}/locations/{location}/odbNetworks/{odb_network}/odbDnsZones/{odb_dns_zone}" is not listed in docs/ai/metadata/cloudassetinventory_names.jsonl; verify the URL format or add an exception in pkg/gcpurls/registry_test.go
+    status: resolved
+    resolution: accepted
+    note: verified template against proto google.api.resource pattern
+  - kind: OracleDatabaseODBDNSZone
+    group: oracledatabase.cnrm.cloud.google.com
+    reason: identity-root-unknown
+    detail: pattern "projects/{project}/locations/{location}/odbNetworks/{odb_network}/odbDnsZones/{odb_dns_zone}" contains ancestor segment(s) odbNetworks/{odb_network} with no matching reference or field on OracleDatabaseODBDNSZoneSpec
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*OracleDatabaseODBNetworkRef); removed ProjectRef and Location
+  - kind: OracleDatabaseODBDNSZone
+    group: oracledatabase.cnrm.cloud.google.com
+    reason: verify-resource-docs-link
+    detail: 'none of these loaded as a page ending in /v1/projects.locations.odbNetworks.odbDnsZones: https://docs.cloud.google.com/oracle/database/docs/reference/rest/v1/projects.locations.odbNetworks.odbDnsZones, https://docs.cloud.google.com/oracle/docs/reference/rest/v1/projects.locations.odbNetworks.odbDnsZones'
+    status: resolved
+    resolution: edited
+    note: removed unverified resource-docs link and guess marker as no public REST reference page exists; service-docs points to valid documentation
+  - kind: OracleDatabaseODBDNSZone
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.location
+    reason: location-or-parent-ref
+    detail: the parent is projects/{project}/locations/{location}/odbNetworks/{odb_network}, which already names the location; a reference to it could replace location and the root reference
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*OracleDatabaseODBNetworkRef); removed ProjectRef and Location
+  - kind: OracleDatabaseODBDNSZone
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.odbNetworkRef
+    reason: parent-ref-guessed
+    detail: emitted as a reference to OracleDatabaseODBNetworkRef, read from the odbNetworks segment of projects/{project}/locations/{location}/odbNetworks/{odb_network}/odbDnsZones/{odb_dns_zone}; the field name comes from the pattern rather than the proto, so confirm both the name and the target
+    status: resolved
+    resolution: edited
+    note: modelled as spec.parentRef (*OracleDatabaseODBNetworkRef); removed ProjectRef and Location

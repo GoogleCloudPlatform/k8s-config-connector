@@ -1,0 +1,24 @@
+apiVersion: appengine.cnrm.cloud.google.com/v1alpha1
+kind: AppEngineApplication
+metadata:
+  name: ${projectId}
+spec:
+  projectRef:
+    external: ${projectId}
+  locationID: us-central
+  authDomain: example.com
+  databaseType: CLOUD_DATASTORE_COMPATIBILITY
+  defaultCookieExpiration: 43200s
+  dispatchRules:
+    - domain: "*"
+      path: "/api/*"
+      service: default
+  featureSettings:
+    splitHealthChecks: false
+    useContainerOptimizedOS: false
+  gcrDomain: gcr.io
+  iap:
+    enabled: false
+  serviceAccountRef:
+    name: sa-${uniqueId}
+  servingStatus: USER_DISABLED

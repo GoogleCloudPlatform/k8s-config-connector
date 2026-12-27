@@ -152,8 +152,6 @@ BLOCKED_KINDS=(
     "GrafeasNote"
     "GSuiteAddonsDeployment"
     "InfraManagerDeploymentGroup"
-    "KMSEKMConnection"
-    "KMSEkmConnection"
     "LustreDirectoryPolicy"
     "MapManagementMapConfig"
     "MapmanagementMapContextConfig"
@@ -205,6 +203,7 @@ BLOCKED_KINDS=(
     "VMwareEngineLoggingServer"
     "VMwareEngineManagementDNSZoneBinding"
     "VMwareEnginePrivateConnection"
+    "VMwareEngineSubnet"
 )
 
 declare -A BLOCKED_MAP

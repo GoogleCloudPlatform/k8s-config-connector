@@ -1,0 +1,441 @@
+# Phase: CREATE
+GET https://servicedirectory.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/namespaces/servicedirectorynamespace-${uniqueId}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "Resource 'projects/${projectId}/locations/us-central1/namespaces/servicedirectorynamespace-${uniqueId}' was not found",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://servicedirectory.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/namespaces?alt=json&namespaceId=servicedirectorynamespace-${uniqueId}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+{
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  }
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "name": "projects/${projectId}/locations/us-central1/namespaces/servicedirectorynamespace-${uniqueId}"
+}
+
+---
+
+GET https://servicedirectory.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/namespaces/servicedirectorynamespace-${uniqueId}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "name": "projects/${projectId}/locations/us-central1/namespaces/servicedirectorynamespace-${uniqueId}"
+}
+
+---
+
+GET https://servicedirectory.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/namespaces/servicedirectorynamespace-${uniqueId}/services/servicedirectoryservice-${uniqueId}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "Resource 'projects/${projectId}/locations/us-central1/namespaces/servicedirectorynamespace-${uniqueId}/services/servicedirectoryservice-${uniqueId}' was not found",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://servicedirectory.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/namespaces/servicedirectorynamespace-${uniqueId}/services?alt=json&serviceId=servicedirectoryservice-${uniqueId}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+{
+  "metadata": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  }
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "metadata": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "name": "projects/${projectId}/locations/us-central1/namespaces/servicedirectorynamespace-${uniqueId}/services/servicedirectoryservice-${uniqueId}"
+}
+
+---
+
+GET https://servicedirectory.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/namespaces/servicedirectorynamespace-${uniqueId}/services/servicedirectoryservice-${uniqueId}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "metadata": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "name": "projects/${projectId}/locations/us-central1/namespaces/servicedirectorynamespace-${uniqueId}/services/servicedirectoryservice-${uniqueId}"
+}
+
+---
+
+GET https://cloudkms.googleapis.com/v1/projects/${projectId}/locations/us-central1/ekmConnections/kmsekmconnection-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FekmConnections%2Fkmsekmconnection-${uniqueId}
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "EkmConnection projects/${projectId}/locations/us-central1/ekmConnections/kmsekmconnection-${uniqueId} not found.",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://cloudkms.googleapis.com/v1/projects/${projectId}/locations/us-central1/ekmConnections?%24alt=json%3Benum-encoding%3Dint&ekmConnectionId=kmsekmconnection-${uniqueId}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fus-central1
+
+{
+  "serviceResolvers": [
+    {
+      "hostname": "ekm.example.com",
+      "serverCertificates": [
+        {
+          "rawDer": "MIIDXzCCAkegAwIBAgIUUoog+d5F5Xfkd4GOOhvtZcMaVSEwDQYJKoZIhvcNAQELBQAwMTEYMBYGA1UEAwwPZWttLmV4YW1wbGUuY29tMRUwEwYDVQQKDAxFeGFtcGxlIENvcnAwHhcNMjYxMjI1MTAxNjIxWhcNMzYxMjIyMTAxNjIxWjAxMRgwFgYDVQQDDA9la20uZXhhbXBsZS5jb20xFTATBgNVBAoMDEV4YW1wbGUgQ29ycDCCASIwDQYJKoZIhvcNAQEBBQADggEPADCCAQoCggEBALhbD3sKqZBHlQa5vF4B7dxsLysmXpWY1s5SX/635bmDqC8+I8nwN8Hru7+esvFBr0XD2pXy7WPyFeIWl5grfpUZwyFezdKiCFzt9rE/bA5K7AeETpKUzhoszIuQTI2T/3vfOJPM/aOk1kLWVFiiaI2l/QwPsdfvqgGqsGWTttPRvpVamC7UkexUC+83TZWqMfYCXVNmNKVh3dZf8tlq0aB2shIxmw6ssA4Rjpdxqh25xpQ3IY6w66kEelC7k3XaBTnIelIQ0x1+eRWHXOc13bE3UEqYFQX9h4ka8ffv7aQspjaM51pkRlPUym0scn/MF3bHSXwBcXxbWnLofWDVqq0CAwEAAaNvMG0wHQYDVR0OBBYEFO5CTELPx/wbXJ+Hmo8DMu52a6fxMB8GA1UdIwQYMBaAFO5CTELPx/wbXJ+Hmo8DMu52a6fxMA8GA1UdEwEB/wQFMAMBAf8wGgYDVR0RBBMwEYIPZWttLmV4YW1wbGUuY29tMA0GCSqGSIb3DQEBCwUAA4IBAQBWNOLvEmtd8U1zOzOP7o9fGZ6v6E0fOxVd6Sbqp92tERWNdTPRJDxD25H0S1EbwnidFZ0cmoUh8zyxmxKpF2MD0GE1ENclkVPdwZfZ5IEqZ9vjCgzMUuztRn3l2dupn9yOv8gK05r3v8Q09kwMDhubCi8NC+/XluO0IPRSt1cFHEvQbJwZNfCTZNj0eJye1LGzD0ABPZ0043PtZBQIZ6Sk0YrWRL4i5hDpAfYh7rru83XEtKl/8v9CDhH34agQPY14GXbMVauHWTIfdipwkUbRyUebjF0ai0VNmeO7SBerC3AVJn+IdM5LzKPtVLkr/mAy5/9ig1r5pOUzyM51TAcD"
+        }
+      ],
+      "serviceDirectoryService": "projects/${projectId}/locations/us-central1/namespaces/servicedirectorynamespace-${uniqueId}/services/servicedirectoryservice-${uniqueId}"
+    }
+  ]
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "etag": "abcdef0123A=",
+  "keyManagementMode": 1,
+  "name": "projects/${projectId}/locations/us-central1/ekmConnections/kmsekmconnection-${uniqueId}",
+  "serviceResolvers": [
+    {
+      "hostname": "ekm.example.com",
+      "serverCertificates": [
+        {
+          "issuer": "CN=ekm.example.com,O=Example Corp",
+          "notAfterTime": "2024-04-01T12:34:56.123456Z",
+          "notBeforeTime": "2024-04-01T12:34:56.123456Z",
+          "parsed": true,
+          "rawDer": "MIIDXzCCAkegAwIBAgIUUoog+d5F5Xfkd4GOOhvtZcMaVSEwDQYJKoZIhvcNAQELBQAwMTEYMBYGA1UEAwwPZWttLmV4YW1wbGUuY29tMRUwEwYDVQQKDAxFeGFtcGxlIENvcnAwHhcNMjYxMjI1MTAxNjIxWhcNMzYxMjIyMTAxNjIxWjAxMRgwFgYDVQQDDA9la20uZXhhbXBsZS5jb20xFTATBgNVBAoMDEV4YW1wbGUgQ29ycDCCASIwDQYJKoZIhvcNAQEBBQADggEPADCCAQoCggEBALhbD3sKqZBHlQa5vF4B7dxsLysmXpWY1s5SX/635bmDqC8+I8nwN8Hru7+esvFBr0XD2pXy7WPyFeIWl5grfpUZwyFezdKiCFzt9rE/bA5K7AeETpKUzhoszIuQTI2T/3vfOJPM/aOk1kLWVFiiaI2l/QwPsdfvqgGqsGWTttPRvpVamC7UkexUC+83TZWqMfYCXVNmNKVh3dZf8tlq0aB2shIxmw6ssA4Rjpdxqh25xpQ3IY6w66kEelC7k3XaBTnIelIQ0x1+eRWHXOc13bE3UEqYFQX9h4ka8ffv7aQspjaM51pkRlPUym0scn/MF3bHSXwBcXxbWnLofWDVqq0CAwEAAaNvMG0wHQYDVR0OBBYEFO5CTELPx/wbXJ+Hmo8DMu52a6fxMB8GA1UdIwQYMBaAFO5CTELPx/wbXJ+Hmo8DMu52a6fxMA8GA1UdEwEB/wQFMAMBAf8wGgYDVR0RBBMwEYIPZWttLmV4YW1wbGUuY29tMA0GCSqGSIb3DQEBCwUAA4IBAQBWNOLvEmtd8U1zOzOP7o9fGZ6v6E0fOxVd6Sbqp92tERWNdTPRJDxD25H0S1EbwnidFZ0cmoUh8zyxmxKpF2MD0GE1ENclkVPdwZfZ5IEqZ9vjCgzMUuztRn3l2dupn9yOv8gK05r3v8Q09kwMDhubCi8NC+/XluO0IPRSt1cFHEvQbJwZNfCTZNj0eJye1LGzD0ABPZ0043PtZBQIZ6Sk0YrWRL4i5hDpAfYh7rru83XEtKl/8v9CDhH34agQPY14GXbMVauHWTIfdipwkUbRyUebjF0ai0VNmeO7SBerC3AVJn+IdM5LzKPtVLkr/mAy5/9ig1r5pOUzyM51TAcD",
+          "serialNumber": "528a20f9de45e577e477818e3a1bed65c31a5521",
+          "sha256Fingerprint": "1c1a9c35df3b396cf556f838580efb5d83129806d1bcbb665ca2eea286ace670",
+          "subject": "CN=ekm.example.com,O=Example Corp",
+          "subjectAlternativeDnsNames": [
+            "ekm.example.com"
+          ]
+        }
+      ],
+      "serviceDirectoryService": "projects/${projectId}/locations/us-central1/namespaces/servicedirectorynamespace-${uniqueId}/services/servicedirectoryservice-${uniqueId}"
+    }
+  ]
+}
+
+---
+
+GET https://cloudkms.googleapis.com/v1/projects/${projectId}/locations/us-central1/ekmConfig?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FekmConfig
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "name": "projects/${projectId}/locations/us-central1/ekmConfig"
+}
+
+---
+
+# Phase: UPDATE
+PATCH https://cloudkms.googleapis.com/v1/projects/${projectId}/locations/us-central1/ekmConfig?%24alt=json%3Benum-encoding%3Dint&updateMask=defaultEkmConnection
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: ekm_config.name=projects%2F${projectId}%2Flocations%2Fus-central1%2FekmConfig
+
+{
+  "defaultEkmConnection": "projects/${projectId}/locations/us-central1/ekmConnections/kmsekmconnection-${uniqueId}",
+  "name": "projects/${projectId}/locations/us-central1/ekmConfig"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "defaultEkmConnection": "projects/${projectId}/locations/us-central1/ekmConnections/kmsekmconnection-${uniqueId}",
+  "name": "projects/${projectId}/locations/us-central1/ekmConfig"
+}
+
+---
+
+# Phase: DELETE
+GET https://cloudkms.googleapis.com/v1/projects/${projectId}/locations/us-central1/ekmConfig?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FekmConfig
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "defaultEkmConnection": "projects/${projectId}/locations/us-central1/ekmConnections/kmsekmconnection-${uniqueId}",
+  "name": "projects/${projectId}/locations/us-central1/ekmConfig"
+}
+
+---
+
+GET https://cloudkms.googleapis.com/v1/projects/${projectId}/locations/us-central1/ekmConnections/kmsekmconnection-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-central1%2FekmConnections%2Fkmsekmconnection-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "etag": "abcdef0123A=",
+  "keyManagementMode": 1,
+  "name": "projects/${projectId}/locations/us-central1/ekmConnections/kmsekmconnection-${uniqueId}",
+  "serviceResolvers": [
+    {
+      "hostname": "ekm.example.com",
+      "serverCertificates": [
+        {
+          "issuer": "CN=ekm.example.com,O=Example Corp",
+          "notAfterTime": "2024-04-01T12:34:56.123456Z",
+          "notBeforeTime": "2024-04-01T12:34:56.123456Z",
+          "parsed": true,
+          "rawDer": "MIIDXzCCAkegAwIBAgIUUoog+d5F5Xfkd4GOOhvtZcMaVSEwDQYJKoZIhvcNAQELBQAwMTEYMBYGA1UEAwwPZWttLmV4YW1wbGUuY29tMRUwEwYDVQQKDAxFeGFtcGxlIENvcnAwHhcNMjYxMjI1MTAxNjIxWhcNMzYxMjIyMTAxNjIxWjAxMRgwFgYDVQQDDA9la20uZXhhbXBsZS5jb20xFTATBgNVBAoMDEV4YW1wbGUgQ29ycDCCASIwDQYJKoZIhvcNAQEBBQADggEPADCCAQoCggEBALhbD3sKqZBHlQa5vF4B7dxsLysmXpWY1s5SX/635bmDqC8+I8nwN8Hru7+esvFBr0XD2pXy7WPyFeIWl5grfpUZwyFezdKiCFzt9rE/bA5K7AeETpKUzhoszIuQTI2T/3vfOJPM/aOk1kLWVFiiaI2l/QwPsdfvqgGqsGWTttPRvpVamC7UkexUC+83TZWqMfYCXVNmNKVh3dZf8tlq0aB2shIxmw6ssA4Rjpdxqh25xpQ3IY6w66kEelC7k3XaBTnIelIQ0x1+eRWHXOc13bE3UEqYFQX9h4ka8ffv7aQspjaM51pkRlPUym0scn/MF3bHSXwBcXxbWnLofWDVqq0CAwEAAaNvMG0wHQYDVR0OBBYEFO5CTELPx/wbXJ+Hmo8DMu52a6fxMB8GA1UdIwQYMBaAFO5CTELPx/wbXJ+Hmo8DMu52a6fxMA8GA1UdEwEB/wQFMAMBAf8wGgYDVR0RBBMwEYIPZWttLmV4YW1wbGUuY29tMA0GCSqGSIb3DQEBCwUAA4IBAQBWNOLvEmtd8U1zOzOP7o9fGZ6v6E0fOxVd6Sbqp92tERWNdTPRJDxD25H0S1EbwnidFZ0cmoUh8zyxmxKpF2MD0GE1ENclkVPdwZfZ5IEqZ9vjCgzMUuztRn3l2dupn9yOv8gK05r3v8Q09kwMDhubCi8NC+/XluO0IPRSt1cFHEvQbJwZNfCTZNj0eJye1LGzD0ABPZ0043PtZBQIZ6Sk0YrWRL4i5hDpAfYh7rru83XEtKl/8v9CDhH34agQPY14GXbMVauHWTIfdipwkUbRyUebjF0ai0VNmeO7SBerC3AVJn+IdM5LzKPtVLkr/mAy5/9ig1r5pOUzyM51TAcD",
+          "serialNumber": "528a20f9de45e577e477818e3a1bed65c31a5521",
+          "sha256Fingerprint": "1c1a9c35df3b396cf556f838580efb5d83129806d1bcbb665ca2eea286ace670",
+          "subject": "CN=ekm.example.com,O=Example Corp",
+          "subjectAlternativeDnsNames": [
+            "ekm.example.com"
+          ]
+        }
+      ],
+      "serviceDirectoryService": "projects/${projectId}/locations/us-central1/namespaces/servicedirectorynamespace-${uniqueId}/services/servicedirectoryservice-${uniqueId}"
+    }
+  ]
+}
+
+---
+
+GET https://servicedirectory.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/namespaces/servicedirectorynamespace-${uniqueId}/services/servicedirectoryservice-${uniqueId}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "metadata": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "name": "projects/${projectId}/locations/us-central1/namespaces/servicedirectorynamespace-${uniqueId}/services/servicedirectoryservice-${uniqueId}"
+}
+
+---
+
+DELETE https://servicedirectory.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/namespaces/servicedirectorynamespace-${uniqueId}/services/servicedirectoryservice-${uniqueId}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{}
+
+---
+
+GET https://servicedirectory.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/namespaces/servicedirectorynamespace-${uniqueId}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "name": "projects/${projectId}/locations/us-central1/namespaces/servicedirectorynamespace-${uniqueId}"
+}
+
+---
+
+DELETE https://servicedirectory.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1/namespaces/servicedirectorynamespace-${uniqueId}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{}

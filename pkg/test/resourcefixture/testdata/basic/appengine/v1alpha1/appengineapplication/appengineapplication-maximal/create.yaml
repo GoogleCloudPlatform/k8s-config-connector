@@ -1,0 +1,26 @@
+apiVersion: appengine.cnrm.cloud.google.com/v1alpha1
+kind: AppEngineApplication
+metadata:
+  name: ${projectId}
+spec:
+  projectRef:
+    external: ${projectId}
+  locationID: us-central
+  authDomain: gmail.com
+  databaseType: CLOUD_DATASTORE_COMPATIBILITY
+  defaultCookieExpiration: 86400s
+  dispatchRules:
+    - domain: "*"
+      path: "/*"
+      service: default
+  featureSettings:
+    splitHealthChecks: true
+    useContainerOptimizedOS: true
+  gcrDomain: gcr.io
+  iap:
+    enabled: true
+    oauth2ClientID: test-client-id
+    oauth2ClientSecret: test-client-secret
+  serviceAccountRef:
+    name: sa-${uniqueId}
+  servingStatus: SERVING

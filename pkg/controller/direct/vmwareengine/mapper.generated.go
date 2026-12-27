@@ -109,6 +109,24 @@ func AutoscalingSettings_Thresholds_v1alpha1_ToProto(mapCtx *direct.MapContext, 
 	out.ScaleIn = direct.ValueOf(in.ScaleIn)
 	return out
 }
+func DNSForwarding_ForwardingRule_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DnsForwarding_ForwardingRule) *krmvmwareenginev1alpha1.DNSForwarding_ForwardingRule {
+	if in == nil {
+		return nil
+	}
+	out := &krmvmwareenginev1alpha1.DNSForwarding_ForwardingRule{}
+	out.Domain = direct.LazyPtr(in.GetDomain())
+	out.NameServers = in.NameServers
+	return out
+}
+func DNSForwarding_ForwardingRule_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmvmwareenginev1alpha1.DNSForwarding_ForwardingRule) *pb.DnsForwarding_ForwardingRule {
+	if in == nil {
+		return nil
+	}
+	out := &pb.DnsForwarding_ForwardingRule{}
+	out.Domain = direct.ValueOf(in.Domain)
+	out.NameServers = in.NameServers
+	return out
+}
 func ExternalAccessRule_IPRange_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ExternalAccessRule_IpRange) *krmvmwareenginev1alpha1.ExternalAccessRule_IPRange {
 	if in == nil {
 		return nil
@@ -365,6 +383,44 @@ func VMwareEngineDNSBindPermissionSpec_v1alpha1_ToProto(mapCtx *direct.MapContex
 	// MISSING: Name
 	return out
 }
+func VMwareEngineDNSForwardingObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DnsForwarding) *krmvmwareenginev1alpha1.VMwareEngineDNSForwardingObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krmvmwareenginev1alpha1.VMwareEngineDNSForwardingObservedState{}
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
+	return out
+}
+func VMwareEngineDNSForwardingObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmvmwareenginev1alpha1.VMwareEngineDNSForwardingObservedState) *pb.DnsForwarding {
+	if in == nil {
+		return nil
+	}
+	out := &pb.DnsForwarding{}
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
+	return out
+}
+func VMwareEngineDNSForwardingSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DnsForwarding) *krmvmwareenginev1alpha1.VMwareEngineDNSForwardingSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krmvmwareenginev1alpha1.VMwareEngineDNSForwardingSpec{}
+	// MISSING: Name
+	out.ForwardingRules = direct.Slice_FromProto(mapCtx, in.ForwardingRules, DNSForwarding_ForwardingRule_v1alpha1_FromProto)
+	return out
+}
+func VMwareEngineDNSForwardingSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmvmwareenginev1alpha1.VMwareEngineDNSForwardingSpec) *pb.DnsForwarding {
+	if in == nil {
+		return nil
+	}
+	out := &pb.DnsForwarding{}
+	// MISSING: Name
+	out.ForwardingRules = direct.Slice_ToProto(mapCtx, in.ForwardingRules, DNSForwarding_ForwardingRule_v1alpha1_ToProto)
+	return out
+}
 func VMwareEngineExternalAccessRuleObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ExternalAccessRule) *krmvmwareenginev1alpha1.VMwareEngineExternalAccessRuleObservedState {
 	if in == nil {
 		return nil
@@ -473,6 +529,46 @@ func VMwareEngineExternalAddressSpec_v1beta1_ToProto(mapCtx *direct.MapContext, 
 	out.InternalIp = direct.ValueOf(in.InternalIP)
 	// MISSING: Uid
 	out.Description = direct.ValueOf(in.Description)
+	return out
+}
+func VMwareEngineHCXActivationKeyObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.HcxActivationKey) *krmvmwareenginev1alpha1.VMwareEngineHCXActivationKeyObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krmvmwareenginev1alpha1.VMwareEngineHCXActivationKeyObservedState{}
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
+	out.ActivationKey = direct.LazyPtr(in.GetActivationKey())
+	out.Uid = direct.LazyPtr(in.GetUid())
+	return out
+}
+func VMwareEngineHCXActivationKeyObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmvmwareenginev1alpha1.VMwareEngineHCXActivationKeyObservedState) *pb.HcxActivationKey {
+	if in == nil {
+		return nil
+	}
+	out := &pb.HcxActivationKey{}
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.State = direct.Enum_ToProto[pb.HcxActivationKey_State](mapCtx, in.State)
+	out.ActivationKey = direct.ValueOf(in.ActivationKey)
+	out.Uid = direct.ValueOf(in.Uid)
+	return out
+}
+func VMwareEngineHCXActivationKeySpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.HcxActivationKey) *krmvmwareenginev1alpha1.VMwareEngineHCXActivationKeySpec {
+	if in == nil {
+		return nil
+	}
+	out := &krmvmwareenginev1alpha1.VMwareEngineHCXActivationKeySpec{}
+	// MISSING: Name
+	return out
+}
+func VMwareEngineHCXActivationKeySpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmvmwareenginev1alpha1.VMwareEngineHCXActivationKeySpec) *pb.HcxActivationKey {
+	if in == nil {
+		return nil
+	}
+	out := &pb.HcxActivationKey{}
+	// MISSING: Name
 	return out
 }
 func VMwareEngineLoggingServerObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.LoggingServer) *krmvmwareenginev1alpha1.VMwareEngineLoggingServerObservedState {
@@ -823,6 +919,48 @@ func VMwareEnginePrivateConnectionSpec_v1alpha1_ToProto(mapCtx *direct.MapContex
 	if in.ServiceNetworkRef != nil {
 		out.ServiceNetwork = in.ServiceNetworkRef.External
 	}
+	return out
+}
+func VMwareEngineSubnetObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Subnet) *krmvmwareenginev1alpha1.VMwareEngineSubnetObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krmvmwareenginev1alpha1.VMwareEngineSubnetObservedState{}
+	// MISSING: Name
+	out.Type = direct.LazyPtr(in.GetType())
+	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
+	out.VlanID = direct.LazyPtr(in.GetVlanId())
+	return out
+}
+func VMwareEngineSubnetObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmvmwareenginev1alpha1.VMwareEngineSubnetObservedState) *pb.Subnet {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Subnet{}
+	// MISSING: Name
+	out.Type = direct.ValueOf(in.Type)
+	out.State = direct.Enum_ToProto[pb.Subnet_State](mapCtx, in.State)
+	out.VlanId = direct.ValueOf(in.VlanID)
+	return out
+}
+func VMwareEngineSubnetSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Subnet) *krmvmwareenginev1alpha1.VMwareEngineSubnetSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krmvmwareenginev1alpha1.VMwareEngineSubnetSpec{}
+	// MISSING: Name
+	out.IPCIDRRange = direct.LazyPtr(in.GetIpCidrRange())
+	out.GatewayIP = direct.LazyPtr(in.GetGatewayIp())
+	return out
+}
+func VMwareEngineSubnetSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmvmwareenginev1alpha1.VMwareEngineSubnetSpec) *pb.Subnet {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Subnet{}
+	// MISSING: Name
+	out.IpCidrRange = direct.ValueOf(in.IPCIDRRange)
+	out.GatewayIp = direct.ValueOf(in.GatewayIP)
 	return out
 }
 func Vcenter_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Vcenter) *krmvmwareenginev1alpha1.Vcenter {

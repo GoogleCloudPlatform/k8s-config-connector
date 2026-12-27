@@ -1,0 +1,35 @@
+apiVersion: apigateway.cnrm.cloud.google.com/v1alpha1
+kind: APIGatewayAPIConfig
+metadata:
+  annotations:
+    cnrm.cloud.google.com/management-conflict-prevention-policy: none
+    cnrm.cloud.google.com/state-into-spec: absent
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 3
+  labels:
+    cnrm-test: "true"
+    environment: staging
+  name: apigatewayapiconfig-minimal-${uniqueId}
+  namespace: ${uniqueId}
+spec:
+  api: apigatewayapi-${uniqueId}
+  displayName: Updated Config
+  openapiDocuments:
+  - document:
+      contents: c3dhZ2dlcjogIjIuMCIKaW5mbzoKICB0aXRsZTogU2FtcGxlIEFQSQogIGRlc2NyaXB0aW9uOiBTYW1wbGUgQVBJIG9uIEFQSSBHYXRld2F5CiAgdmVyc2lvbjogMS4wLjAKc2NoZW1lczoKICAtIGh0dHBzCnByb2R1Y2VzOgogIC0gYXBwbGljYXRpb24vanNvbgpwYXRoczoKICAvaGVsbG86CiAgICBnZXQ6CiAgICAgIHN1bW1hcnk6IEdyZWV0IGEgdXNlcgogICAgICBvcGVyYXRpb25JZDogaGVsbG8KICAgICAgeC1nb29nbGUtYmFja2VuZDoKICAgICAgICBhZGRyZXNzOiBodHRwczovL2h0dHBiaW4ub3JnCiAgICAgIHJlc3BvbnNlczoKICAgICAgICAiMjAwIjoKICAgICAgICAgIGRlc2NyaXB0aW9uOiBBIHN1Y2Nlc3NmdWwgcmVzcG9uc2UKICAgICAgICAgIHNjaGVtYToKICAgICAgICAgICAgdHlwZTogc3RyaW5n
+      path: spec.yaml
+  projectRef:
+    external: ${projectId}
+  resourceID: apigatewayapiconfig-minimal-${uniqueId}
+status:
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  name: projects/${projectNumber}/locations/global/apis/apigatewayapi-${uniqueId}/configs/apigatewayapiconfig-minimal-${uniqueId}
+  observedGeneration: 3
+  serviceConfigId: ${uniqueId}-service-config

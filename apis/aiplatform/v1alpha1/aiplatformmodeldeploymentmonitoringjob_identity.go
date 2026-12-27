@@ -114,6 +114,7 @@ func (obj *AIPlatformModelDeploymentMonitoringJob) GetIdentity(ctx context.Conte
 		if !IsProjectIDMatch(statusIdentity.Project, specIdentity.Project) || statusIdentity.Location != specIdentity.Location || statusIdentity.ModelDeploymentMonitoringJob != specIdentity.ModelDeploymentMonitoringJob {
 			return nil, fmt.Errorf("cannot change AIPlatformModelDeploymentMonitoringJob identity (old=%q, new=%q)", statusIdentity.String(), specIdentity.String())
 		}
+		return statusIdentity, nil
 	}
 
 	return specIdentity, nil

@@ -30,6 +30,7 @@
 // resource: APIHubPluginInstance:PluginInstance
 // resource: APIHubVersion:Version
 // resource: APIHubStyleGuide:StyleGuide
+// resource: APIHubHostProjectRegistration:HostProjectRegistration
 
 package v1alpha1
 
