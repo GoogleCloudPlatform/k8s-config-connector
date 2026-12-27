@@ -117,7 +117,6 @@ var acquireSingletonKinds = map[string]string{
 // mapped to a linked tracking issue or explanation, following the ratcheting.go pattern.
 var acquireExceptions = map[string]string{
 	"AlloyDBUser":                        "POST users endpoint used for user update/creation in Terraform controller",
-	"BigQueryAnalyticsHubSubscription":   "direct controller rejects update of immutable destinationDataset on acquire",
 	"BillingBudgetsBudget":               "POST budgets endpoint used on acquire in DCL controller",
 	"ColabRuntime":                       "direct controller rejects update of immutable notebookRuntimeTemplate on acquire",
 	"ColabRuntimeTemplate":               "direct controller fails status conversion on update",

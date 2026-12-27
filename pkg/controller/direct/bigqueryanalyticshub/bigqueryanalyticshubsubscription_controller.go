@@ -244,13 +244,20 @@ func (a *SubscriptionAdapter) Update(ctx context.Context, updateOp *directbase.U
 		return fmt.Errorf("cannot specify both listingRef and dataExchangeRef")
 	}
 
+	normalize := func(ctx context.Context, p *analyticshubpb.Subscription) error {
+		if ds := p.GetDestinationDataset(); ds != nil && ds.GetLocation() != "" {
+			ds.Location = strings.ToLower(ds.GetLocation())
+		}
+		return nil
+	}
+
 	_, report, updateMask, err := common.CompareGreenfieldSpec(
 		ctx,
 		&a.desired.Spec,
 		a.actual,
 		BigQueryAnalyticsHubSubscriptionSpec_FromProto,
 		BigQueryAnalyticsHubSubscriptionSpec_ToProto,
-		nil,
+		normalize,
 	)
 	if err != nil {
 		return err
