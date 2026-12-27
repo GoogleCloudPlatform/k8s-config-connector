@@ -138,8 +138,6 @@ var acquireExceptions = map[string]string{
 	"MapManagementStyleConfig":           "status.externalRef returns project number instead of project ID",
 	"NetworkManagementConnectivityTest":  "direct controller update fails with invalid update_mask path protocol",
 	"NotebooksExecution":                 "direct controller does not support in-place update for immutable fields",
-	"Workstation":                        "parent WorkstationConfig dependency not ready: missing status.externalRef (#18834)",
-	"WorkstationConfig":                  "parent WorkstationCluster dependency not ready: missing status.externalRef (#18834)",
 }
 
 // acquireFixtureOverrides maps a resource kind to a specific fixture name or TestKey,
