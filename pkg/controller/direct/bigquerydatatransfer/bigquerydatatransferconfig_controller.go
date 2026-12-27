@@ -341,31 +341,34 @@ func (a *Adapter) Update(ctx context.Context, updateOp *directbase.UpdateOperati
 		updateMask.Paths = append(updateMask.Paths, "schedule_options")
 	}
 
-	if len(updateMask.Paths) == 0 {
-		return nil
-	}
+	updated := a.actual
+	if len(updateMask.Paths) > 0 {
+		structuredreporting.ReportDiff(ctx, report)
 
-	structuredreporting.ReportDiff(ctx, report)
-
-	resource.Name = a.id.FullyQualifiedName() // need to pass service generated ID to GCP API to identify the GCP resource
-	req := &bigquerydatatransferpb.UpdateTransferConfigRequest{
-		TransferConfig: resource,
-		UpdateMask:     updateMask,
+		resource.Name = a.id.FullyQualifiedName() // need to pass service generated ID to GCP API to identify the GCP resource
+		req := &bigquerydatatransferpb.UpdateTransferConfigRequest{
+			TransferConfig: resource,
+			UpdateMask:     updateMask,
+		}
+		if a.desired.Spec.ServiceAccountRef != nil { // special handling for service account field which is not present in GCP proto
+			req.ServiceAccountName = a.desired.Spec.ServiceAccountRef.External
+		}
+		res, err := a.gcpClient.UpdateTransferConfig(ctx, req)
+		if err != nil {
+			return fmt.Errorf("updating BigQueryDataTransferConfig %s: %w", a.id.FullyQualifiedName(), err)
+		}
+		updated = res
+		log.V(2).Info("successfully updated BigQueryDataTransferConfig", "name", a.id.FullyQualifiedName())
+	} else {
+		log.V(2).Info("no diff found, skipping update call", "name", a.id.FullyQualifiedName())
 	}
-	if a.desired.Spec.ServiceAccountRef != nil { // special handling for service account field which is not present in GCP proto
-		req.ServiceAccountName = a.desired.Spec.ServiceAccountRef.External
-	}
-	updated, err := a.gcpClient.UpdateTransferConfig(ctx, req)
-	if err != nil {
-		return fmt.Errorf("updating BigQueryDataTransferConfig %s: %w", a.id.FullyQualifiedName(), err)
-	}
-	log.V(2).Info("successfully updated BigQueryDataTransferConfig", "name", a.id.FullyQualifiedName())
 
 	status := &krm.BigQueryDataTransferConfigStatus{}
 	status.ObservedState = BigQueryDataTransferConfigObservedState_FromProto(mapCtx, updated)
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
+	status.ExternalRef = a.id.AsExternalRef()
 	return updateOp.UpdateStatus(ctx, status, nil)
 }
 
