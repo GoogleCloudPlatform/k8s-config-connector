@@ -195,6 +195,10 @@ func (a *adapter) Update(ctx context.Context, updateOp *directbase.UpdateOperati
 	log := klog.FromContext(ctx)
 	log.V(2).Info("updating mapmanagement map config", "name", a.id)
 
+	if err := a.id.FromExternal(a.actual.GetName()); err != nil {
+		return fmt.Errorf("parsing mapconfig name %q: %w", a.actual.GetName(), err)
+	}
+
 	desired := proto.CloneOf(a.desired)
 	desired.Name = a.id.String()
 
