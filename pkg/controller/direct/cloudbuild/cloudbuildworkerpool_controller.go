@@ -230,12 +230,10 @@ func (a *Adapter) Create(ctx context.Context, createOp *directbase.CreateOperati
 		return mapCtx.Err()
 	}
 	status.ExternalRef = a.id.AsExternalRef()
-	return setStatus(u, status)
+	return createOp.UpdateStatus(ctx, status, nil)
 }
 
 func (a *Adapter) Update(ctx context.Context, updateOp *directbase.UpdateOperation) error {
-	u := updateOp.GetUnstructured()
-
 	err := a.resolveDependencies(ctx, a.reader, a.desired)
 	if err != nil {
 		return err
@@ -257,35 +255,38 @@ func (a *Adapter) Update(ctx context.Context, updateOp *directbase.UpdateOperati
 		return err
 	}
 
-	if len(paths) == 0 {
+	updated := a.actual
+	if len(paths) > 0 {
+		report := &structuredreporting.Diff{Object: updateOp.GetUnstructured()}
+		for path := range paths {
+			report.AddField(path, nil, nil)
+		}
+		structuredreporting.ReportDiff(ctx, report)
+
+		req := &cloudbuildpb.UpdateWorkerPoolRequest{
+			WorkerPool: wp,
+			UpdateMask: &fieldmaskpb.FieldMask{Paths: sets.List(paths)},
+		}
+		op, err := a.gcpClient.UpdateWorkerPool(ctx, req)
+		if err != nil {
+			return fmt.Errorf("cloudbuildworkerpool %s updating failed: %w", wp.Name, err)
+		}
+		latest, err := op.Wait(ctx)
+		if err != nil {
+			return fmt.Errorf("cloudbuildworkerpool %s waiting update failed: %w", wp.Name, err)
+		}
+		updated = latest
+	} else {
 		log.V(2).Info("no field needs update", "name", a.id.AsExternalRef())
-		return nil
 	}
 
-	report := &structuredreporting.Diff{Object: updateOp.GetUnstructured()}
-	for path := range paths {
-		report.AddField(path, nil, nil)
-	}
-	structuredreporting.ReportDiff(ctx, report)
-
-	req := &cloudbuildpb.UpdateWorkerPoolRequest{
-		WorkerPool: wp,
-		UpdateMask: &fieldmaskpb.FieldMask{Paths: sets.List(paths)},
-	}
-	op, err := a.gcpClient.UpdateWorkerPool(ctx, req)
-	if err != nil {
-		return fmt.Errorf("cloudbuildworkerpool %s updating failed: %w", wp.Name, err)
-	}
-	updated, err := op.Wait(ctx)
-	if err != nil {
-		return fmt.Errorf("cloudbuildworkerpool %s waiting update failed: %w", wp.Name, err)
-	}
 	status := &krm.CloudBuildWorkerPoolStatus{}
 	status.ObservedState = CloudBuildWorkerPoolObservedState_FromProto(mapCtx, updated)
 	if mapCtx.Err() != nil {
 		return fmt.Errorf("update workerpool status %w", mapCtx.Err())
 	}
-	return setStatus(u, status)
+	status.ExternalRef = a.id.AsExternalRef()
+	return updateOp.UpdateStatus(ctx, status, nil)
 }
 
 func (a *Adapter) Export(ctx context.Context) (*unstructured.Unstructured, error) {
@@ -333,24 +334,6 @@ func (a *Adapter) Delete(ctx context.Context, deleteOp *directbase.DeleteOperati
 		}
 	}
 	return true, nil
-}
-
-func setStatus(u *unstructured.Unstructured, typedStatus any) error {
-	status, err := runtime.DefaultUnstructuredConverter.ToUnstructured(typedStatus)
-	if err != nil {
-		return fmt.Errorf("error converting status to unstructured: %w", err)
-	}
-
-	old, _, _ := unstructured.NestedMap(u.Object, "status")
-	if old != nil {
-		status["conditions"] = old["conditions"]
-		status["observedGeneration"] = old["observedGeneration"]
-		status["externalRef"] = old["externalRef"]
-	}
-
-	u.Object["status"] = status
-
-	return nil
 }
 
 func (a *Adapter) resolveDependencies(ctx context.Context, reader client.Reader, obj *krm.CloudBuildWorkerPool) error {
