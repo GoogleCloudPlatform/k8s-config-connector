@@ -234,8 +234,8 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 	replacements.ReplacePath(".status.observedState.status.existingMatchingUsageInfo.timestamp", mockgcpregistry.PlaceholderTimestamp)
 
 	// License
-	replacements.ReplacePath(".licenseCode", 1234567890)
-	replacements.ReplacePath(".status.observedState.licenseCode", 1234567890)
+	replacements.ReplacePath(".licenseCode", int64(1234567890))
+	replacements.ReplacePath(".status.observedState.licenseCode", int64(1234567890))
 
 	// GlobalFrontendSettings nested operation response
 	if strings.Contains(url, "/globalFrontendSettings") {

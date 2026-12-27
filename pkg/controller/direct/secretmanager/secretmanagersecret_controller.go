@@ -248,7 +248,15 @@ func (a *Adapter) Update(ctx context.Context, op *directbase.UpdateOperation) er
 	}
 	if len(paths) == 0 {
 		log.V(2).Info("no field needs update", "name", a.id)
-		return nil
+		status := &krm.SecretManagerSecretStatus{}
+		status.ObservedState = SecretManagerSecretStatusObservedState_FromProto(mapCtx, a.actual)
+		if mapCtx.Err() != nil {
+			return mapCtx.Err()
+		}
+		external := a.id.String()
+		status.ExternalRef = &external
+		status.Name = a.actual.Name
+		return op.UpdateStatus(ctx, status, nil)
 	}
 
 	report := &structuredreporting.Diff{Object: op.GetUnstructured()}

@@ -116,20 +116,94 @@ var acquireSingletonKinds = map[string]string{
 // acquireExceptions contains kinds that fail TestAcquire for reasons other than externalRef,
 // mapped to a linked tracking issue or explanation, following the ratcheting.go pattern.
 var acquireExceptions = map[string]string{
-	"AlloyDBUser":                        "POST users endpoint used for user update/creation in Terraform controller",
-	"BillingBudgetsBudget":               "POST budgets endpoint used on acquire in DCL controller",
-	"ComputeFirewallPolicy":              "server-generated ID; Terraform controller cannot acquire without status.selfLink",
-	"ComputeImage":                       "direct controller computes diff on sourceDisk and storageLocations during acquire (#16243)",
-	"ComputeInstance":                    "direct controller computes diff on metadata and scheduling during acquire (#17309)",
-	"ComputeOrganizationSecurityPolicy":  "server-generated ID; Terraform controller cannot acquire without status.policyId",
-	"DataflowFlexTemplateJob":            "cannot be acquired without status.jobId; controller launches a new job from template",
-	"DataflowJob":                        "cannot be acquired without status.jobId; controller launches a new job from template",
-	"DataprocJob":                        "cannot be acquired without status.jobId; controller fails with 409 already exists",
-	"DiscoveryEngineDataStoreTargetSite": "server-generated ID cannot be specified for acquisition",
-	"IAMServiceAccountKey":               "cannot be acquired; private key only returned on creation and import is not supported",
-	"NotebookInstance":                   "direct controller computes diff on metadata during acquire",
-	"OSLoginSSHPublicKey":                "server-generated fingerprint in ID; cannot be acquired without status.externalRef (#18831)",
-	"ServiceIdentity":                    "GCP Service Usage API only provides generateServiceIdentity mutation endpoint and no GET/read endpoint (#18988)",
+	"AIPlatformAgentAnomalyDetectionScope":  "status.observedState.state populated after acquire (#19065)",
+	"AIPlatformBatchPredictionJob":          "asynchronous job; status.observedState populated after execution completes (#19065)",
+	"AIPlatformHyperparameterTuningJob":     "asynchronous job; status.observedState.startTime populated after start (#19065)",
+	"AIPlatformModel":                       "status.observedState.updateTime differs between Create and Update (#19065)",
+	"AIPlatformModelMonitor":                "status.observedState populated after acquire (#19065)",
+	"AIPlatformNasJob":                      "asynchronous job; status.observedState populated after execution completes (#19065)",
+	"AIPlatformRAGCorpus":                   "status.observedState populated after acquire (#19065)",
+	"APIGatewayAPIConfig":                   "status.name uses project ID on create vs project number on acquire (#19065)",
+	"APIHubAPI":                             "direct controller does not populate status on Update without diffs (#19065)",
+	"APIHubDeployment":                      "direct controller does not populate status on Update without diffs (#19065)",
+	"AlloyDBUser":                           "POST users endpoint used for user update/creation in Terraform controller",
+	"BatchJob":                              "direct controller does not populate status on Update without diffs (#19065)",
+	"BigLakeDatabase":                       "direct controller does not populate status on Update without diffs (#19065)",
+	"BigLakeHiveCatalog":                    "status.observedState.replicas populated on acquire (#19065)",
+	"BigLakeIcebergCatalog":                 "status.observedState options and replicas populated on acquire (#19065)",
+	"BigQueryAnalyticsHubSubscription":      "status.observedState.linkedDatasetMap populated after acquire (#19065)",
+	"BigQueryConnectionConnection":          "status.observedState.aws.accessRole.identity populated on create but not on acquire (#19065)",
+	"BigQueryModel":                         "status.observedState.location returned by Get but not Patch; status differs after acquire (#19065)",
+	"BigQueryReservationBIReservation":      "status.observedState.updateTime populated after acquire (#19065)",
+	"BillingBudgetsBudget":                  "POST budgets endpoint used on acquire in DCL controller",
+	"CCInsightsIssueModel":                  "background model training updates status.observedState.issueCount (#19065)",
+	"CCInsightsView":                        "direct controller does not populate status on Update without diffs (#19065)",
+	"CESDeployment":                         "status.observedState.etag populated on create but not on acquire (#19065)",
+	"CloudDeployRelease":                    "asynchronous rendering populates status.observedState.targetArtifacts (#19065)",
+	"CloudSecurityComplianceCloudControl":   "direct controller does not populate status on Update without diffs (#19065)",
+	"CloudSecurityComplianceFramework":      "direct controller does not populate status on Update without diffs (#19065)",
+	"ColabRuntime":                          "direct controller rejects update of immutable notebookRuntimeTemplate on acquire",
+	"ColabRuntimeTemplate":                  "status.observedState timestamps populated on acquire (#19065)",
+	"ComposerEnvironment":                   "Terraform controller generates dynamic environment config URIs (#19065)",
+	"ComputeFirewallPolicy":                 "server-generated ID; Terraform controller cannot acquire without status.selfLink",
+	"ComputeImage":                          "direct controller computes diff on sourceDisk and storageLocations during acquire (#16243)",
+	"ComputeInstance":                       "direct controller computes diff on metadata and scheduling during acquire (#17309)",
+	"ComputeOrganizationSecurityPolicy":     "server-generated ID; Terraform controller cannot acquire without status.policyId",
+	"ConfigDeploymentGroup":                 "direct controller does not populate status on Update without diffs (#19065)",
+	"DataCatalogTag":                        "status.observedState.templateDisplayName populated on create but not on acquire (#19065)",
+	"DataflowFlexTemplateJob":               "cannot be acquired without status.jobId; controller launches a new job from template",
+	"DataflowJob":                           "cannot be acquired without status.jobId; controller launches a new job from template",
+	"DataplexEncryptionConfig":              "asynchronous KMS encryption updates status.observedState.failureDetails (#19065)",
+	"DataprocBatch":                         "direct controller does not populate status on Update without diffs (#19065)",
+	"DataprocJob":                           "cannot be acquired without status.jobId; controller fails with 409 already exists",
+	"DeviceStreamingSession":                "direct controller does not populate status on Update without diffs (#19065)",
+	"DialogflowConversationProfile":         "status.observedState.createTime populated after acquire (#19065)",
+	"DiscoveryEngineDataStore":              "direct controller does not populate status on Update without diffs (#19065)",
+	"DiscoveryEngineDataStoreTargetSite":    "server-generated ID cannot be specified for acquisition",
+	"DiscoveryEngineLicenseConfig":          "direct controller does not populate status on Update without diffs (#19065)",
+	"DiscoveryEngineSampleQuerySet":         "direct controller does not populate status on Update without diffs (#19065)",
+	"DiscoveryEngineSitemap":                "status.observedState.createTime populated on create but not on acquire (#19065)",
+	"DiscoveryEngineWidgetConfig":           "status.observedState.collectionComponents populated after acquire (#19065)",
+	"EventarcChannel":                       "direct controller does not populate status on Update without diffs (#19065)",
+	"EventarcGoogleAPISource":               "direct controller does not populate status on Update without diffs (#19065)",
+	"FirestoreField":                        "status.observedState.indexConfig ancestorField path normalization differs (#19065)",
+	"IAMServiceAccountKey":                  "cannot be acquired; private key only returned on creation and import is not supported",
+	"KMSImportJob":                          "resource created asynchronously as PENDING_GENERATION; status.observedState populated with attestation only after ACTIVE (#19065)",
+	"LiveStreamDVRSession":                  "status.observedState.dvrManifests populated after acquire (#19065)",
+	"MigrationCenterGroup":                  "direct controller does not populate status on Update without diffs (#19065)",
+	"NetAppBackupPolicy":                    "direct controller does not populate status on Update without diffs (#19065)",
+	"NetworkConnectivityGroup":              "status.observedState.routeTable uses project ID vs project number (#19065)",
+	"NetworkManagementConnectivityTest":     "direct controller update fails with invalid update_mask path protocol",
+	"NetworkSecurityAuthzPolicy":            "direct controller does not populate status on Update without diffs (#19065)",
+	"NetworkSecurityDNSThreatDetector":      "direct controller does not populate status on Update without diffs (#19065)",
+	"NetworkSecurityFirewallEndpoint":       "direct controller does not populate status on Update without diffs (#19065)",
+	"NetworkSecurityInterceptEndpointGroup": "direct controller does not populate status on Update without diffs (#19065)",
+	"NetworkSecurityMirroringEndpointGroup": "direct controller does not populate status on Update without diffs (#19065)",
+	"NetworkSecuritySecurityProfile":        "direct controller does not populate status on Update without diffs (#19065)",
+	"NetworkSecuritySecurityProfileGroup":   "direct controller does not populate status on Update without diffs (#19065)",
+	"NetworkServicesServiceBinding":         "direct controller does not populate status on Update without diffs (#19065)",
+	"NotebookInstance":                      "direct controller computes diff on metadata during acquire",
+	"OSLoginSSHPublicKey":                   "server-generated fingerprint in ID; cannot be acquired without status.externalRef (#18831)",
+	"RecaptchaEnterpriseKey":                "direct controller does not populate status on Update without diffs (#19065)",
+	"RunInstance":                           "status.observedState.terminalCondition populated after acquire (#19065)",
+	"SQLSSLCert":                            "private key only returned on creation; status.privateKey not present after acquire (#19065)",
+	"SaaSServiceMgmtRollout":                "status.observedState timestamps populated on acquire (#19065)",
+	"SaaSServiceMgmtSaaS":                   "status.observedState timestamps populated on acquire (#19065)",
+	"SaaSServiceMgmtTenant":                 "status.observedState timestamps populated on acquire (#19065)",
+	"SaaSServiceMgmtUnitKind":               "status.observedState timestamps populated on acquire (#19065)",
+	"SaasServiceMgmtRelease":                "status.observedState timestamps populated on acquire (#19065)",
+	"SecurityCenterBigQueryExport":          "direct controller does not populate status on Update without diffs (#19065)",
+	"ServiceIdentity":                       "GCP Service Usage API only provides generateServiceIdentity mutation endpoint and no GET/read endpoint (#18988)",
+	"ServiceManagementService":              "status.observedState.sourceInfo populated after acquire (#19065)",
+	"StorageBucket":                         "Terraform controller does not clear status.observedState.softDeletePolicy.effectiveTime on update (#19065)",
+	"TestingTestMatrix":                     "status.observedState.extendedInvalidMatrixDetails populated after acquire (#19065)",
+	"VertexAIExampleStore":                  "direct controller does not populate status on Update without diffs (#19065)",
+	"VertexAIFeatureOnlineStore":            "direct controller does not populate status on Update without diffs (#19065)",
+	"VertexAIMetadataStore":                 "direct controller does not populate status on Update without diffs (#19065)",
+	"WorkflowsWorkflow":                     "direct controller does not populate status on Update without diffs (#19065)",
+	"Workstation":                           "parent WorkstationConfig dependency not ready: missing status.externalRef (#18834)",
+	"WorkstationCluster":                    "direct controller does not populate status on Update without diffs (#19065)",
+	"WorkstationConfig":                     "parent WorkstationCluster dependency not ready: missing status.externalRef (#18834)",
 }
 
 // acquireFixtureOverrides maps a resource kind to a specific fixture name or TestKey,
@@ -325,7 +399,7 @@ func isCreateRequest(event *test.LogEntry) bool {
 
 // runAcquirePhase executes the Abandon and Acquire phases on the primary resource only,
 // after Create and Update have finished and before deletion.
-func runAcquirePhase(ctx context.Context, t *testing.T, h *create.Harness, opt *create.CreateDeleteTestOptions, fixture resourcefixture.ResourceFixture, options ScenarioOptions) {
+func runAcquirePhase(ctx context.Context, t *testing.T, h *create.Harness, opt *create.CreateDeleteTestOptions, fixture resourcefixture.ResourceFixture, options ScenarioOptions, uniqueID string) {
 	primaryResource := opt.PrimaryResource
 	if primaryResource == nil {
 		t.Fatalf("FAIL: opt.PrimaryResource is nil")
@@ -525,17 +599,85 @@ func runAcquirePhase(ctx context.Context, t *testing.T, h *create.Harness, opt *
 	if !options.FallbackToOldController {
 		AssertDirectStatusExternalRef(t, h.GetClient(), acquired)
 	}
-	acquiredExternalRef, _, _ := unstructured.NestedString(acquired.Object, "status", "externalRef")
-	acquiredExternalRef = strings.TrimSpace(acquiredExternalRef)
-	if snapshotExternalRef != "" && acquiredExternalRef != "" && acquiredExternalRef != snapshotExternalRef {
-		t.Errorf("FAIL: acquired resource %s/%s (%v) status.externalRef = %q, want %q",
-			acquired.GetNamespace(), acquired.GetName(), acquired.GroupVersionKind(), acquiredExternalRef, snapshotExternalRef)
+
+	// 5d. Status diff: fail when status after acquire differs from status before abandon,
+	// ignoring fields that change on every run.
+	snapshotCopy := snapshot.DeepCopy()
+	acquiredCopy := acquired.DeepCopy()
+
+	// Build service replacements from registered services and recorded events
+	serviceReplacements := newObjectWalker(t)
+	if services := h.RegisteredServices(); services != nil && h.Events != nil {
+		allEvents := h.Events.GetHTTPEvents()
+		for _, entry := range allEvents {
+			services.ConfigureVisitor(entry.Request.URL, serviceReplacements)
+		}
+		for _, entry := range allEvents {
+			services.Previsit(entry, serviceReplacements)
+		}
 	}
 
-	// 5d. Status diff (report only)
-	diff := cmp.Diff(snapshot.Object["status"], acquired.Object["status"])
+	folderID := h.FolderID()
+	project := h.Project
+
+	// Build KRM normalizer for each object before service replacements run
+	// (matching runScenario and preserving any kind-specific pre-visit state)
+	snapshotNormalizer := buildKRMNormalizer(t, snapshotCopy, project, folderID, uniqueID)
+	if err := serviceReplacements.VisitUnstructured(snapshotCopy); err != nil {
+		t.Fatalf("FAIL: error from service replacements on snapshot: %v", err)
+	}
+	if err := snapshotNormalizer.VisitUnstructured(snapshotCopy); err != nil {
+		t.Fatalf("FAIL: error from normalizer on snapshot: %v", err)
+	}
+
+	acquiredNormalizer := buildKRMNormalizer(t, acquiredCopy, project, folderID, uniqueID)
+	if err := serviceReplacements.VisitUnstructured(acquiredCopy); err != nil {
+		t.Fatalf("FAIL: error from service replacements on acquired: %v", err)
+	}
+	if err := acquiredNormalizer.VisitUnstructured(acquiredCopy); err != nil {
+		t.Fatalf("FAIL: error from normalizer on acquired: %v", err)
+	}
+
+	var snapshotStatus map[string]any
+	if v, ok := snapshotCopy.Object["status"].(map[string]any); ok {
+		snapshotStatus = v
+	}
+	var acquiredStatus map[string]any
+	if v, ok := acquiredCopy.Object["status"].(map[string]any); ok {
+		acquiredStatus = v
+	}
+
+	if snapshotStatus != nil {
+		delete(snapshotStatus, "conditions")
+		delete(snapshotStatus, "observedGeneration")
+	}
+	if acquiredStatus != nil {
+		delete(acquiredStatus, "conditions")
+		delete(acquiredStatus, "observedGeneration")
+	}
+
+	// Leave out status.externalRef when the acquired value is empty.
+	// A missing value is checked by AssertDirectStatusExternalRef (#19701).
+	acquiredExternalRef, _, _ := unstructured.NestedString(acquired.Object, "status", "externalRef")
+	if strings.TrimSpace(acquiredExternalRef) == "" {
+		if snapshotStatus != nil {
+			delete(snapshotStatus, "externalRef")
+		}
+		if acquiredStatus != nil {
+			delete(acquiredStatus, "externalRef")
+		}
+	}
+
+	if len(snapshotStatus) == 0 {
+		snapshotStatus = nil
+	}
+	if len(acquiredStatus) == 0 {
+		acquiredStatus = nil
+	}
+
+	diff := cmp.Diff(snapshotStatus, acquiredStatus)
 	if diff != "" {
-		t.Logf("[REPORT ONLY] status diff for %s/%s before abandon vs after acquire (-before +after):\n%s",
+		t.Errorf("FAIL: status diff for %s/%s before abandon vs after acquire (-before +after):\n%s",
 			acquired.GetNamespace(), acquired.GetName(), diff)
 	}
 }
