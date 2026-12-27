@@ -173,11 +173,9 @@ func (a *adapter) Create(ctx context.Context, createOp *directbase.CreateOperati
 	}
 	log.V(2).Info("successfully created CCInsightsAnalysisRule", "name", created.Name)
 
-	parsedID := &krm.CCInsightsAnalysisRuleIdentity{}
-	if err := parsedID.FromExternal(created.Name); err != nil {
+	if err := a.id.FromExternal(created.Name); err != nil {
 		return fmt.Errorf("parsing server-assigned analysis rule name %q: %w", created.Name, err)
 	}
-	a.id.AnalysisRule = parsedID.AnalysisRule
 
 	return a.updateStatus(ctx, createOp, created)
 }
@@ -185,6 +183,10 @@ func (a *adapter) Create(ctx context.Context, createOp *directbase.CreateOperati
 func (a *adapter) Update(ctx context.Context, updateOp *directbase.UpdateOperation) error {
 	log := klog.FromContext(ctx)
 	log.V(2).Info("updating CCInsightsAnalysisRule", "name", a.id)
+
+	if err := a.id.FromExternal(a.actual.Name); err != nil {
+		return fmt.Errorf("parsing analysis rule name %q: %w", a.actual.Name, err)
+	}
 
 	diffs, updateMask, err := a.compare(ctx, a.actual, a.desired)
 	if err != nil {
@@ -258,7 +260,6 @@ func (a *adapter) Export(ctx context.Context) (*unstructured.Unstructured, error
 	if a.actual == nil {
 		return nil, fmt.Errorf("Find() not called")
 	}
-	u := &unstructured.Unstructured{}
 
 	obj := &krm.CCInsightsAnalysisRule{}
 	mapCtx := &direct.MapContext{}
@@ -273,9 +274,9 @@ func (a *adapter) Export(ctx context.Context) (*unstructured.Unstructured, error
 		return nil, err
 	}
 
+	u := &unstructured.Unstructured{Object: uObj}
 	u.SetName(a.id.AnalysisRule)
 	u.SetGroupVersionKind(krm.CCInsightsAnalysisRuleGVK)
-	u.Object = uObj
 	return u, nil
 }
 
