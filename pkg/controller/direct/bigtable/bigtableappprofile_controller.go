@@ -278,6 +278,7 @@ func (a *BigtableAppProfileAdapter) Update(ctx context.Context, updateOp *direct
 	}
 
 	status := &krm.BigtableAppProfileStatus{}
+	status.ExternalRef = direct.LazyPtr(a.id.String())
 	status.Name = direct.LazyPtr(a.id.String())
 	// TODO: Add ObservedState
 	// status.ObservedState = AppProfileObservedState_FromProto(mapCtx, updated)

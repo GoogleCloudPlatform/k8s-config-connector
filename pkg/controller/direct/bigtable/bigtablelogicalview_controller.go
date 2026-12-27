@@ -243,14 +243,6 @@ func (a *LogicalViewAdapter) Update(ctx context.Context, updateOp *directbase.Up
 			return fmt.Errorf("updating LogicalView %s: %w", a.id, err)
 		}
 		log.V(2).Info("successfully updated LogicalView", "name", a.id)
-		status := &krm.BigtableLogicalViewStatus{}
-		status.Name = direct.LazyPtr(a.id.String())
-		// TODO: Add ObservedState
-		// status.ObservedState = LogicalViewObservedState_FromProto(mapCtx, updated)
-		// if mapCtx.Err() != nil {
-		// 	return mapCtx.Err()
-		// }
-		return updateOp.UpdateStatus(ctx, status, nil)
 	}
 
 	status := &krm.BigtableLogicalViewStatus{}

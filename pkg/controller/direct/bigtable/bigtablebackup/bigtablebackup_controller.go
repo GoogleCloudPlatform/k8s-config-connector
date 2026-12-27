@@ -215,48 +215,49 @@ func (a *BigtableBackupAdapter) Update(ctx context.Context, updateOp *directbase
 		return err
 	}
 
-	if len(paths) == 0 {
+	info := a.actual
+	if len(paths) > 0 {
+		report.Object = updateOp.GetUnstructured()
+		structuredreporting.ReportDiff(ctx, report)
+
+		updateOp.RecordUpdatingEvent()
+
+		if paths.Has("expire_time") {
+			desiredExpireTime, err := time.Parse(time.RFC3339, *a.desired.Spec.ExpireTime)
+			if err != nil {
+				return fmt.Errorf("parsing spec.expireTime: %w", err)
+			}
+			err = a.gcpClient.UpdateBackup(ctx, a.id.Cluster, a.id.Backup, desiredExpireTime)
+			if err != nil {
+				return fmt.Errorf("updating BigtableBackup expireTime %s: %w", a.id, err)
+			}
+		}
+
+		if paths.Has("hot_to_standard_time") {
+			if a.desired.Spec.HotToStandardTime != nil {
+				desiredHotTime, err := time.Parse(time.RFC3339, *a.desired.Spec.HotToStandardTime)
+				if err != nil {
+					return fmt.Errorf("parsing spec.hotToStandardTime: %w", err)
+				}
+				err = a.gcpClient.UpdateBackupHotToStandardTime(ctx, a.id.Cluster, a.id.Backup, desiredHotTime)
+				if err != nil {
+					return fmt.Errorf("updating BigtableBackup hotToStandardTime %s: %w", a.id, err)
+				}
+			} else {
+				err := a.gcpClient.UpdateBackupRemoveHotToStandardTime(ctx, a.id.Cluster, a.id.Backup)
+				if err != nil {
+					return fmt.Errorf("removing BigtableBackup hotToStandardTime %s: %w", a.id, err)
+				}
+			}
+		}
+
+		updatedInfo, err := a.gcpClient.BackupInfo(ctx, a.id.Cluster, a.id.Backup)
+		if err != nil {
+			return fmt.Errorf("getting updated BigtableBackup info: %w", err)
+		}
+		info = updatedInfo
+	} else {
 		log.V(2).Info("no field needs update", "name", a.id)
-		return nil
-	}
-
-	report.Object = updateOp.GetUnstructured()
-	structuredreporting.ReportDiff(ctx, report)
-
-	updateOp.RecordUpdatingEvent()
-
-	if paths.Has("expire_time") {
-		desiredExpireTime, err := time.Parse(time.RFC3339, *a.desired.Spec.ExpireTime)
-		if err != nil {
-			return fmt.Errorf("parsing spec.expireTime: %w", err)
-		}
-		err = a.gcpClient.UpdateBackup(ctx, a.id.Cluster, a.id.Backup, desiredExpireTime)
-		if err != nil {
-			return fmt.Errorf("updating BigtableBackup expireTime %s: %w", a.id, err)
-		}
-	}
-
-	if paths.Has("hot_to_standard_time") {
-		if a.desired.Spec.HotToStandardTime != nil {
-			desiredHotTime, err := time.Parse(time.RFC3339, *a.desired.Spec.HotToStandardTime)
-			if err != nil {
-				return fmt.Errorf("parsing spec.hotToStandardTime: %w", err)
-			}
-			err = a.gcpClient.UpdateBackupHotToStandardTime(ctx, a.id.Cluster, a.id.Backup, desiredHotTime)
-			if err != nil {
-				return fmt.Errorf("updating BigtableBackup hotToStandardTime %s: %w", a.id, err)
-			}
-		} else {
-			err := a.gcpClient.UpdateBackupRemoveHotToStandardTime(ctx, a.id.Cluster, a.id.Backup)
-			if err != nil {
-				return fmt.Errorf("removing BigtableBackup hotToStandardTime %s: %w", a.id, err)
-			}
-		}
-	}
-
-	info, err := a.gcpClient.BackupInfo(ctx, a.id.Cluster, a.id.Backup)
-	if err != nil {
-		return fmt.Errorf("getting updated BigtableBackup info: %w", err)
 	}
 
 	status := &krm.BigtableBackupStatus{}
