@@ -203,7 +203,6 @@ BLOCKED_KINDS=(
     "VMwareEngineLoggingServer"
     "VMwareEngineManagementDNSZoneBinding"
     "VMwareEnginePrivateConnection"
-    "VMwareEngineSubnet"
 )
 
 declare -A BLOCKED_MAP
