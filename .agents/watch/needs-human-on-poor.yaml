@@ -22,9 +22,11 @@
 # person has to look, so this labels the PR overseer/needs-human. The assess
 # rules take the label off with the old grade, so it goes away when the PR is
 # graded again or moves to a new head.
-# validate-kind PRs are left out: file-validate-bug already acts on their poor
-# grade. overseer/stop is not added, so the care rules can still fix CI or
-# answer review.
+# Non-bug validate-kind PRs are left out because file-validate-bug acts on
+# their poor grade; validate-kind/bug child script-fix PRs are excluded from
+# file-validate-bug to prevent recursive loops, so they still need a human
+# when graded poor or fair. overseer/stop is not added, so the care rules can
+# still fix CI or answer review.
 #
 # Order 83: after all assessment rules (70-82) and before auto-merge (84).
 name: needs-human-on-poor
@@ -33,8 +35,13 @@ on: pr
 order: 83
 when:
   author: pool
+  any-of:
+    - labels:
+        none: [overseer/validate-kind]
+    - labels:
+        all: [overseer/validate-kind, validate-kind/bug]
   labels:
     any: [overseer/assessment/poor, overseer/assessment/fair]
-    none: [overseer/needs-human, overseer/validate-kind]
+    none: [overseer/needs-human]
 run:
   label: [overseer/needs-human]
