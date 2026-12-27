@@ -76,7 +76,6 @@ var knownMissingExternalRefKinds = map[string]bool{
 	"RedisClusterEndpoint":                       true,
 
 	// Issue #18834: Update() never sets status.ExternalRef (legacy scaffolding bug)
-	"BigtableAppProfile":                true,
 	"CloudBuildWorkerPool":              true,
 	"CloudDeployDeliveryPipeline":       true,
 	"CloudIdentityGroup":                true,
@@ -127,8 +126,6 @@ var knownMissingExternalRefKinds = map[string]bool{
 	"SecretManagerSecret":                   true,
 	"APIHubAPI":                             true,
 	"APIHubDeployment":                      true,
-	"BigtableBackup":                        true,
-	"BigtableLogicalView":                   true,
 	"CCInsightsView":                        true,
 	"CloudSecurityComplianceCloudControl":   true,
 	"CloudSecurityComplianceFramework":      true,

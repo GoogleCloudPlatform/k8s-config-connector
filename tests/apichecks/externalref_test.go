@@ -38,7 +38,6 @@ var knownMissingExternalRefControllers = map[string]bool{
 	"redisclusterendpoint_controller.go":                       true,
 
 	// Issue #18834: Update() never sets status.ExternalRef (legacy scaffolding bug)
-	"bigtableappprofile_controller.go":                                       true,
 	"cloudbuildworkerpool_controller.go":                                     true,
 	"clouddeploydeliverypipeline_controller.go":                              true,
 	"cloudidentitygroup_controller.go":                                       true,
@@ -88,8 +87,6 @@ var knownMissingExternalRefControllers = map[string]bool{
 	"secretmanagersecret_controller.go":                   true,
 	"apihubapi_controller.go":                             true,
 	"apihubdeployment_controller.go":                      true,
-	"bigtablebackup_controller.go":                        true,
-	"bigtablelogicalview_controller.go":                   true,
 	"ccinsightsview_controller.go":                        true,
 	"cloudsecuritycompliancecloudcontrol_controller.go":   true,
 	"cloudsecuritycomplianceframework_controller.go":      true,
