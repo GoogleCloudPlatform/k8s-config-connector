@@ -266,6 +266,9 @@ func (a *ComputeAddressAdapter) Update(ctx context.Context, updateOp *directbase
 	if slices.Equal(diffRes.FieldMask.GetPaths(), []string{"labels"}) {
 		log.V(2).Info("updating ComputeAddress labels", "name", a.id)
 		labels := diffRes.MergedDesired.GetLabels()
+		if labels == nil {
+			labels = make(map[string]string)
+		}
 		if a.id.IsGlobal() {
 			req := &pb.SetLabelsGlobalAddressRequest{
 				Project:  a.id.Project,
