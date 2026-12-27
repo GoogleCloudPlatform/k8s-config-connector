@@ -91,8 +91,15 @@ func (s *notebookService) AssignNotebookRuntime(ctx context.Context, req *pb.Ass
 			"aiplatform.googleapis.com/notebook_runtime_gce_instance_id": "1234567890",
 		}
 	}
-	obj.NotebookRuntimeTemplateRef = &pb.NotebookRuntimeTemplateRef{
-		NotebookRuntimeTemplate: "projects/${projectNumber}/locations/us-central1/notebookRuntimeTemplates/colabruntimetemplate-${uniqueId}",
+	template := req.GetNotebookRuntimeTemplate()
+	if template == "" && req.GetNotebookRuntime() != nil && req.GetNotebookRuntime().GetNotebookRuntimeTemplateRef() != nil {
+		template = req.GetNotebookRuntime().GetNotebookRuntimeTemplateRef().GetNotebookRuntimeTemplate()
+	}
+	if template != "" {
+		template = strings.ReplaceAll(template, name.Project.ID, fmt.Sprintf("%v", name.Project.Number))
+		obj.NotebookRuntimeTemplateRef = &pb.NotebookRuntimeTemplateRef{
+			NotebookRuntimeTemplate: template,
+		}
 	}
 	obj.Name = fqn
 	// Set DataPersistentDiskSpec, EucConfig, MachineSpec, NetworkSpec when the

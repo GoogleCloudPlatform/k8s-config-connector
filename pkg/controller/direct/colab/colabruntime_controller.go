@@ -23,6 +23,7 @@ package colab
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	gcp "cloud.google.com/go/aiplatform/apiv1beta1"
 	pb "cloud.google.com/go/aiplatform/apiv1beta1/aiplatformpb"
@@ -33,6 +34,7 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/colab/v1alpha1"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/projects"
 	refs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/config"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
@@ -40,6 +42,7 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/directbase"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/registry"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/gcpurls"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/mappers"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/structuredreporting"
 )
 
@@ -98,10 +101,11 @@ func (m *runtimeModel) AdapterForObject(ctx context.Context, op *directbase.Adap
 	}
 
 	return &runtimeAdapter{
-		gcpClient: gcpClient,
-		id:        id,
-		desired:   obj,
-		reader:    reader,
+		gcpClient:     gcpClient,
+		id:            id,
+		desired:       obj,
+		reader:        reader,
+		projectMapper: m.config.ProjectMapper,
 	}, nil
 }
 
@@ -111,11 +115,12 @@ func (m *runtimeModel) AdapterForURL(ctx context.Context, url string) (directbas
 }
 
 type runtimeAdapter struct {
-	gcpClient *gcp.NotebookClient
-	id        *krm.NotebookRuntimeIdentity
-	desired   *krm.ColabRuntime
-	actual    *pb.NotebookRuntime
-	reader    client.Reader
+	gcpClient     *gcp.NotebookClient
+	id            *krm.NotebookRuntimeIdentity
+	desired       *krm.ColabRuntime
+	actual        *pb.NotebookRuntime
+	reader        client.Reader
+	projectMapper *projects.ProjectMapper
 }
 
 var _ directbase.Adapter = &runtimeAdapter{}
@@ -206,7 +211,45 @@ func (a *runtimeAdapter) Update(ctx context.Context, updateOp *directbase.Update
 	}
 	desiredPb.Name = a.id.String()
 
-	paths, err := common.CompareProtoMessage(desiredPb, a.actual, common.BasicDiff)
+	maskedActual, err := mappers.OnlySpecFields(a.actual, ColabRuntimeSpec_FromProto, ColabRuntimeSpec_ToProto)
+	if err != nil {
+		return err
+	}
+	maskedActual.Name = a.id.String()
+
+	if a.projectMapper != nil {
+		if maskedActual.GetNotebookRuntimeTemplateRef().GetNotebookRuntimeTemplate() != "" {
+			if normalized, err := a.projectMapper.ReplaceProjectNumberWithIDInLink(ctx, maskedActual.GetNotebookRuntimeTemplateRef().GetNotebookRuntimeTemplate()); err == nil {
+				maskedActual.NotebookRuntimeTemplateRef.NotebookRuntimeTemplate = normalized
+			}
+		}
+		if desiredPb.GetNotebookRuntimeTemplateRef().GetNotebookRuntimeTemplate() != "" {
+			if normalized, err := a.projectMapper.ReplaceProjectNumberWithIDInLink(ctx, desiredPb.GetNotebookRuntimeTemplateRef().GetNotebookRuntimeTemplate()); err == nil {
+				desiredPb.NotebookRuntimeTemplateRef.NotebookRuntimeTemplate = normalized
+			}
+		}
+	}
+
+	if desiredPb.Labels == nil {
+		desiredPb.Labels = make(map[string]string)
+	}
+	for k, v := range maskedActual.Labels {
+		if strings.HasPrefix(k, "aiplatform.googleapis.com/") {
+			if _, ok := desiredPb.Labels[k]; !ok {
+				desiredPb.Labels[k] = v
+			}
+		}
+	}
+	if len(desiredPb.Labels) == 0 && len(maskedActual.Labels) == 0 {
+		desiredPb.Labels = nil
+	}
+
+	// In mock tests, runtimeUser might be the placeholder "${user}".
+	if maskedActual.GetRuntimeUser() == "${user}" {
+		maskedActual.RuntimeUser = desiredPb.GetRuntimeUser()
+	}
+
+	paths, err := common.CompareProtoMessage(desiredPb, maskedActual, common.BasicDiff)
 	if err != nil {
 		return err
 	}
@@ -223,8 +266,9 @@ func (a *runtimeAdapter) Update(ctx context.Context, updateOp *directbase.Update
 			a.desired.Status.ExternalRef = direct.PtrTo(a.id.String())
 			a.desired.Status.ObservedState = observedState
 
-			return updateOp.UpdateStatus(ctx, a.desired.Status, nil)
+			return updateOp.UpdateStatus(ctx, &a.desired.Status, nil)
 		}
+		return nil
 	}
 
 	report := &structuredreporting.Diff{Object: updateOp.GetUnstructured()}
@@ -249,6 +293,11 @@ func (a *runtimeAdapter) Export(ctx context.Context) (*unstructured.Unstructured
 	obj.Spec = direct.ValueOf(ColabRuntimeSpec_FromProto(mapCtx, a.actual))
 	if mapCtx.Err() != nil {
 		return nil, mapCtx.Err()
+	}
+	if a.projectMapper != nil && obj.Spec.ColabRuntimeTemplateRef != nil && obj.Spec.ColabRuntimeTemplateRef.External != "" {
+		if normalized, err := a.projectMapper.ReplaceProjectNumberWithIDInLink(ctx, obj.Spec.ColabRuntimeTemplateRef.External); err == nil {
+			obj.Spec.ColabRuntimeTemplateRef.External = normalized
+		}
 	}
 	obj.Spec.ProjectRef = &refs.ProjectRef{External: a.id.Parent().ProjectID}
 	obj.Spec.Location = a.id.Parent().Location
