@@ -230,23 +230,21 @@ func (a *runtimeAdapter) Update(ctx context.Context, updateOp *directbase.Update
 		}
 	}
 
-	if desiredPb.Labels == nil {
-		desiredPb.Labels = make(map[string]string)
+	desiredLabels := make(map[string]string)
+	for k, v := range desiredPb.Labels {
+		desiredLabels[k] = v
 	}
 	for k, v := range maskedActual.Labels {
 		if strings.HasPrefix(k, "aiplatform.googleapis.com/") {
-			if _, ok := desiredPb.Labels[k]; !ok {
-				desiredPb.Labels[k] = v
+			if _, ok := desiredLabels[k]; !ok {
+				desiredLabels[k] = v
 			}
 		}
 	}
-	if len(desiredPb.Labels) == 0 && len(maskedActual.Labels) == 0 {
+	if len(desiredLabels) == 0 && len(maskedActual.Labels) == 0 {
 		desiredPb.Labels = nil
-	}
-
-	// In mock tests, runtimeUser might be the placeholder "${user}".
-	if maskedActual.GetRuntimeUser() == "${user}" {
-		maskedActual.RuntimeUser = desiredPb.GetRuntimeUser()
+	} else {
+		desiredPb.Labels = desiredLabels
 	}
 
 	paths, err := common.CompareProtoMessage(desiredPb, maskedActual, common.BasicDiff)
@@ -256,19 +254,17 @@ func (a *runtimeAdapter) Update(ctx context.Context, updateOp *directbase.Update
 
 	if len(paths) == 0 {
 		log.V(2).Info("no field needs update", "name", a.id)
-		// Still update the status to cover the use case of acquisition.
-		if a.desired.Status.ExternalRef == nil {
-			observedState := ColabRuntimeObservedState_FromProto(mapCtx, a.actual)
-			if mapCtx.Err() != nil {
-				return mapCtx.Err()
-			}
-
-			a.desired.Status.ExternalRef = direct.PtrTo(a.id.String())
-			a.desired.Status.ObservedState = observedState
-
-			return updateOp.UpdateStatus(ctx, &a.desired.Status, nil)
+		observedState := ColabRuntimeObservedState_FromProto(mapCtx, a.actual)
+		if mapCtx.Err() != nil {
+			return mapCtx.Err()
 		}
-		return nil
+
+		if a.desired.Status.ExternalRef == nil {
+			a.desired.Status.ExternalRef = direct.PtrTo(a.id.String())
+		}
+		a.desired.Status.ObservedState = observedState
+
+		return updateOp.UpdateStatus(ctx, &a.desired.Status, nil)
 	}
 
 	report := &structuredreporting.Diff{Object: updateOp.GetUnstructured()}

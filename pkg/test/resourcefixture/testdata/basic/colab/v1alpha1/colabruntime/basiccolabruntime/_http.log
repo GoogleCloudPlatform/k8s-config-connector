@@ -306,7 +306,7 @@ X-Xss-Protection: 0
   "notebookRuntimeType": 1,
   "proxyUri": "test-${projectNumber}-dot-notebooks.googleusercontent.com",
   "runtimeState": 1,
-  "runtimeUser": "${user}",
+  "runtimeUser": "test@configconnector.com",
   "updateTime": "2024-04-01T12:34:56.123456Z",
   "version": "colab-on-gcp-20250226-1800-rc0-cos"
 }

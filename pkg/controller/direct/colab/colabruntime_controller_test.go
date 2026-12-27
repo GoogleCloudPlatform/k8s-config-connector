@@ -28,6 +28,7 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/directbase"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/lifecyclehandler"
+	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/durationpb"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
@@ -167,6 +168,80 @@ func TestColabRuntime_Update(t *testing.T) {
 
 		if desired.Status.ExternalRef == nil || *desired.Status.ExternalRef != id.String() {
 			t.Errorf("status.externalRef = %v, want %s", desired.Status.ExternalRef, id.String())
+		}
+	})
+
+	t.Run("already acquired resource without diffs updates observedState and returns nil", func(t *testing.T) {
+		desired := &krm.ColabRuntime{
+			ObjectMeta: metav1.ObjectMeta{
+				Name:      "my-runtime",
+				Namespace: "default",
+			},
+			Spec: krm.ColabRuntimeSpec{
+				Runtime_Parent: krm.Runtime_Parent{
+					ProjectRef: &refs.ProjectRef{
+						External: "my-project",
+					},
+					Location: "us-central1",
+				},
+				DisplayName: direct.LazyPtr("my-runtime"),
+				RuntimeUser: direct.LazyPtr("test@example.com"),
+				ColabRuntimeTemplateRef: &krm.NotebookRuntimeTemplateRef{
+					External: "projects/my-project/locations/us-central1/notebookRuntimeTemplates/my-template",
+				},
+				Labels: map[string]string{
+					"user-label": "user-val",
+				},
+			},
+			Status: krm.ColabRuntimeStatus{
+				ExternalRef: direct.PtrTo("projects/my-project/locations/us-central1/notebookRuntimes/my-runtime"),
+			},
+		}
+
+		id, err := krm.NewNotebookRuntimeIdentity(ctx, nil, desired)
+		if err != nil {
+			t.Fatalf("NewNotebookRuntimeIdentity failed: %v", err)
+		}
+
+		uMap, err := runtime.DefaultUnstructuredConverter.ToUnstructured(desired)
+		if err != nil {
+			t.Fatalf("ToUnstructured failed: %v", err)
+		}
+		u := &unstructured.Unstructured{Object: uMap}
+		u.SetGroupVersionKind(krm.ColabRuntimeGVK)
+
+		k8sClient := fake.NewClientBuilder().WithScheme(scheme).WithRuntimeObjects(u).WithStatusSubresource(u).Build()
+		lh := lifecyclehandler.LifecycleHandler{Recorder: record.NewFakeRecorder(100)}
+		updateOp := directbase.NewUpdateOperation(lh, k8sClient, u)
+
+		actualWithLabels := proto.Clone(actual).(*pb.NotebookRuntime)
+		actualWithLabels.Labels = map[string]string{
+			"user-label": "user-val",
+			"aiplatform.googleapis.com/colab_enterprise_pool": "false",
+		}
+
+		adapter := &runtimeAdapter{
+			id:            id,
+			desired:       desired,
+			actual:        actualWithLabels,
+			projectMapper: projectMapper,
+		}
+
+		if err := adapter.Update(ctx, updateOp); err != nil {
+			t.Fatalf("Update() failed on already-acquired resource: %v", err)
+		}
+
+		// Verify desired.Spec.Labels was not mutated in place by system labels
+		if _, exists := desired.Spec.Labels["aiplatform.googleapis.com/colab_enterprise_pool"]; exists {
+			t.Errorf("desired.Spec.Labels was mutated with system label")
+		}
+		if desired.Spec.Labels["user-label"] != "user-val" {
+			t.Errorf("desired.Spec.Labels['user-label'] = %v, want 'user-val'", desired.Spec.Labels["user-label"])
+		}
+
+		// Verify ObservedState was updated
+		if desired.Status.ObservedState == nil {
+			t.Fatalf("desired.Status.ObservedState is nil, expected updated ObservedState")
 		}
 	})
 
