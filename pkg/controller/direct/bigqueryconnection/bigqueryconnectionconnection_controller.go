@@ -195,8 +195,6 @@ func (a *Adapter) Find(ctx context.Context) (bool, error) {
 }
 
 func (a *Adapter) Create(ctx context.Context, createOp *directbase.CreateOperation) error {
-	u := createOp.GetUnstructured()
-
 	fqn := a.id.String()
 
 	log := klog.FromContext(ctx)
@@ -233,9 +231,11 @@ func (a *Adapter) Create(ctx context.Context, createOp *directbase.CreateOperati
 	}
 
 	tokens := strings.Split(created.Name, "/")
-	externalRef := parent + "/connections/" + tokens[5]
-	status.ExternalRef = &externalRef
-	return setStatus(u, status)
+	if len(tokens) >= 6 {
+		a.id.Connection = tokens[5]
+	}
+	status.ExternalRef = direct.LazyPtr(a.id.String())
+	return createOp.UpdateStatus(ctx, status, nil)
 }
 
 // aws.accessRole.Identity is a output-only field in CREATE, it is required in the UPDATE.
@@ -247,8 +247,6 @@ func processAwsIdentityMerge(desired *pb.Connection, previouslyApplied *krm.BigQ
 }
 
 func (a *Adapter) Update(ctx context.Context, updateOp *directbase.UpdateOperation) error {
-	u := updateOp.GetUnstructured()
-
 	fqn := a.id.String()
 	log := klog.FromContext(ctx)
 	log.V(2).Info("updating Connection", "name", fqn)
@@ -268,34 +266,37 @@ func (a *Adapter) Update(ctx context.Context, updateOp *directbase.UpdateOperati
 	if err != nil {
 		return err
 	}
+
+	updated := a.actual
 	if len(paths) == 0 {
 		log.V(2).Info("no field needs update", "name", fqn)
-		return nil
-	}
+	} else {
+		report := &structuredreporting.Diff{Object: updateOp.GetUnstructured()}
+		for path := range paths {
+			report.AddField(path, nil, nil)
+		}
+		structuredreporting.ReportDiff(ctx, report)
 
-	report := &structuredreporting.Diff{Object: updateOp.GetUnstructured()}
-	for path := range paths {
-		report.AddField(path, nil, nil)
+		req := &pb.UpdateConnectionRequest{
+			Name:       fqn,
+			Connection: connection,
+			UpdateMask: &fieldmaskpb.FieldMask{Paths: sets.List(paths)},
+		}
+		var err error
+		updated, err = a.gcpClient.UpdateConnection(ctx, req)
+		if err != nil {
+			return fmt.Errorf("updating Connection %s: %w", fqn, err)
+		}
+		log.V(2).Info("successfully updated Connection", "name", fqn)
 	}
-	structuredreporting.ReportDiff(ctx, report)
-
-	req := &pb.UpdateConnectionRequest{
-		Name:       fqn,
-		Connection: connection,
-		UpdateMask: &fieldmaskpb.FieldMask{Paths: sets.List(paths)},
-	}
-	updated, err := a.gcpClient.UpdateConnection(ctx, req)
-	if err != nil {
-		return fmt.Errorf("updating Connection %s: %w", fqn, err)
-	}
-	log.V(2).Info("successfully updated Connection", "name", fqn)
 
 	status := &krm.BigQueryConnectionConnectionStatus{}
 	status.ObservedState = BigQueryConnectionConnectionStatusObservedState_FromProto(mapCtx, updated)
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
-	return setStatus(u, status)
+	status.ExternalRef = direct.LazyPtr(a.id.String())
+	return updateOp.UpdateStatus(ctx, status, nil)
 }
 
 func (a *Adapter) Export(ctx context.Context) (*unstructured.Unstructured, error) {
@@ -340,23 +341,4 @@ func (a *Adapter) Delete(ctx context.Context, deleteOp *directbase.DeleteOperati
 	}
 	log.V(2).Info("successfully deleted Connection", "name", fqn)
 	return true, nil
-}
-
-func setStatus(u *unstructured.Unstructured, typedStatus any) error {
-	status, err := runtime.DefaultUnstructuredConverter.ToUnstructured(typedStatus)
-	if err != nil {
-		return fmt.Errorf("error converting status to unstructured: %w", err)
-	}
-
-	old, _, _ := unstructured.NestedMap(u.Object, "status")
-	if old != nil {
-		status["conditions"] = old["conditions"]
-		status["observedGeneration"] = old["observedGeneration"]
-		status["externalRef"] = old["externalRef"]
-		status["serviceGeneratedID"] = old["serviceGeneratedID"]
-	}
-
-	u.Object["status"] = status
-
-	return nil
 }
