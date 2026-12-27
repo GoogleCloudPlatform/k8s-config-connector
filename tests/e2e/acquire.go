@@ -152,9 +152,6 @@ func getAcquireSkipReason(kind string) (bool, string) {
 	if reason, ok := acquireExceptions[kind]; ok {
 		return true, fmt.Sprintf("exception: %s", reason)
 	}
-	if knownMissingExternalRefKinds[kind] {
-		return true, "missing status.externalRef in direct controller (#19108)"
-	}
 	return false, ""
 }
 
@@ -348,17 +345,9 @@ func runAcquirePhase(ctx context.Context, t *testing.T, h *create.Harness, opt *
 		t.Fatalf("FAIL: failed to get primary resource before abandon: %v", err)
 	}
 
-	// 2. Before abandoning, check that the snapshot has a non-empty status.externalRef (when the CRD has the field);
-	// if not, report it as a Create()-path failure (#18833).
-	// Gate on direct reconciler because TF/DCL controllers do not populate status.externalRef.
-	isDirect := !options.FallbackToOldController && isDirectReconciler(snapshot, h.GetClient())
-	hasCRDExternalRef := isDirect && crdHasStatusExternalRef(primaryResource.GroupVersionKind())
+	// 2. Snapshot status.externalRef for identity comparison and server-generated ID handling
 	snapshotExternalRef, _, _ := unstructured.NestedString(snapshot.Object, "status", "externalRef")
 	snapshotExternalRef = strings.TrimSpace(snapshotExternalRef)
-	if hasCRDExternalRef && snapshotExternalRef == "" {
-		t.Errorf("FAIL: [Create()-path failure (#18833)] %s/%s (%v) CRD has status.externalRef, but status.externalRef is empty after Create/Update",
-			snapshot.GetNamespace(), snapshot.GetName(), snapshot.GroupVersionKind())
-	}
 
 	// 3. Abandon: set cnrm.cloud.google.com/deletion-policy: abandon, delete it, and wait until it's gone.
 	if h.Events != nil {
@@ -530,17 +519,15 @@ func runAcquirePhase(ctx context.Context, t *testing.T, h *create.Harness, opt *
 		}
 	}
 
-	// 5c. status.externalRef equals the snapshot
-	if hasCRDExternalRef {
-		acquiredExternalRef, _, _ := unstructured.NestedString(acquired.Object, "status", "externalRef")
-		acquiredExternalRef = strings.TrimSpace(acquiredExternalRef)
-		if snapshotExternalRef != "" && acquiredExternalRef == "" {
-			t.Errorf("FAIL: [Update()-path failure (#18834 / #18835)] %s/%s (%v) status.externalRef was %q before abandon, but is missing after acquire",
-				acquired.GetNamespace(), acquired.GetName(), acquired.GroupVersionKind(), snapshotExternalRef)
-		} else if snapshotExternalRef != "" && acquiredExternalRef != snapshotExternalRef {
-			t.Errorf("FAIL: acquired resource %s/%s (%v) status.externalRef = %q, want %q",
-				acquired.GetNamespace(), acquired.GetName(), acquired.GroupVersionKind(), acquiredExternalRef, snapshotExternalRef)
-		}
+	// 5c. status.externalRef checks
+	if !options.FallbackToOldController {
+		AssertDirectStatusExternalRef(t, h.GetClient(), acquired)
+	}
+	acquiredExternalRef, _, _ := unstructured.NestedString(acquired.Object, "status", "externalRef")
+	acquiredExternalRef = strings.TrimSpace(acquiredExternalRef)
+	if snapshotExternalRef != "" && acquiredExternalRef != "" && acquiredExternalRef != snapshotExternalRef {
+		t.Errorf("FAIL: acquired resource %s/%s (%v) status.externalRef = %q, want %q",
+			acquired.GetNamespace(), acquired.GetName(), acquired.GroupVersionKind(), acquiredExternalRef, snapshotExternalRef)
 	}
 
 	// 5d. Status diff (report only)

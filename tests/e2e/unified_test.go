@@ -670,7 +670,7 @@ func runScenario(ctx context.Context, t *testing.T, options ScenarioOptions, fix
 				if options.TestPause {
 					opt.SkipWaitForReady = true // Paused resources don't send out an event yet.
 				}
-				if os.Getenv("GOLDEN_REQUEST_CHECKS") != "" {
+				if os.Getenv("GOLDEN_REQUEST_CHECKS") != "" || options.TestAcquire {
 					// If we're doing golden request checks, create synchronously so that it is reproducible.
 					// Note that this does introduce a dependency that objects are ordered correctly for creation.
 					opt.CreateInOrder = true
