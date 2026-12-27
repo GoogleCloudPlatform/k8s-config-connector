@@ -179,40 +179,43 @@ func (a *DeliveryPipelineAdapter) Update(ctx context.Context, updateOp *directba
 	if err != nil {
 		return err
 	}
-	if len(paths) == 0 {
+	updated := a.actual
+	if len(paths) > 0 {
+		report := &structuredreporting.Diff{Object: updateOp.GetUnstructured()}
+		for path := range paths {
+			report.AddField(path, nil, nil)
+		}
+		structuredreporting.ReportDiff(ctx, report)
+
+		updateMask := &fieldmaskpb.FieldMask{
+			Paths: sets.List(paths),
+		}
+
+		desiredPb.Name = a.id.String()
+		req := &clouddeploypb.UpdateDeliveryPipelineRequest{
+			UpdateMask:       updateMask,
+			DeliveryPipeline: desiredPb,
+		}
+		op, err := a.gcpClient.UpdateDeliveryPipeline(ctx, req)
+		if err != nil {
+			return fmt.Errorf("updating DeliveryPipeline %s: %w", a.id, err)
+		}
+		latest, err := op.Wait(ctx)
+		if err != nil {
+			return fmt.Errorf("DeliveryPipeline %s waiting update: %w", a.id, err)
+		}
+		log.V(2).Info("successfully updated DeliveryPipeline", "name", a.id)
+		updated = latest
+	} else {
 		log.V(2).Info("no field needs update", "name", a.id)
-		return nil
 	}
-	report := &structuredreporting.Diff{Object: updateOp.GetUnstructured()}
-	for path := range paths {
-		report.AddField(path, nil, nil)
-	}
-	structuredreporting.ReportDiff(ctx, report)
-
-	updateMask := &fieldmaskpb.FieldMask{
-		Paths: sets.List(paths),
-	}
-
-	desiredPb.Name = a.id.String()
-	req := &clouddeploypb.UpdateDeliveryPipelineRequest{
-		UpdateMask:       updateMask,
-		DeliveryPipeline: desiredPb,
-	}
-	op, err := a.gcpClient.UpdateDeliveryPipeline(ctx, req)
-	if err != nil {
-		return fmt.Errorf("updating DeliveryPipeline %s: %w", a.id, err)
-	}
-	updated, err := op.Wait(ctx)
-	if err != nil {
-		return fmt.Errorf("DeliveryPipeline %s waiting update: %w", a.id, err)
-	}
-	log.V(2).Info("successfully updated DeliveryPipeline", "name", a.id)
 
 	status := &krmv1beta1.DeliveryPipelineStatus{}
 	status.ObservedState = DeliveryPipelineObservedState_v1beta1_FromProto(mapCtx, updated)
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
+	status.ExternalRef = direct.LazyPtr(a.id.String())
 	return updateOp.UpdateStatus(ctx, status, nil)
 }
 
