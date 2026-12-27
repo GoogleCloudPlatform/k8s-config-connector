@@ -58,6 +58,11 @@ var mockGCPSkipFixtures = map[string]bool{
 	// NotebookInstance baseline _http.log was recorded prior to resolving IAMServiceAccountRef (#5709); cannot re-record without real GCP credentials
 	"notebooks/v1beta1/notebookinstance/notebooksinstance-full":         true,
 	"tags/v1beta1/tagslocationtagbinding/tagslocationtagbinding_runjob": true,
+	// ComputeAddress baseline _http.log was recorded prior to supporting label updates in direct controller; cannot re-record without real GCP credentials
+	"compute/v1beta1/computeaddress/globalcomputeaddress":          true,
+	"compute/v1beta1/computeaddress/globalcomputeaddress-direct":   true,
+	"compute/v1beta1/computeaddress/regionalcomputeaddress":        true,
+	"compute/v1beta1/computeaddress/regionalcomputeaddress-direct": true,
 }
 
 var realGCPSkipFixtures = map[string]bool{

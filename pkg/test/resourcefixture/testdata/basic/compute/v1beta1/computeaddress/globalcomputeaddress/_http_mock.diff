@@ -1,130 +1,50 @@
-28c28
+0a1
+> # Phase: CREATE
+28c29
 < GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/addresses/${addressID}?alt=json
 ---
 > GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/addresses/${addressID}
-57c57
+29a31
+> X-Goog-Api-Version: 2026-11-01
+57c59
 < POST https://compute.googleapis.com/compute/v1/projects/${projectId}/global/addresses?alt=json
 ---
 > POST https://compute.googleapis.com/compute/v1/projects/${projectId}/global/addresses
-62a63
+58a61
+> X-Goog-Api-Version: 2026-11-01
+62a66
 >   "ipVersion": "IPV4",
-100c101,102
+100c104,106
 < GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}?alt=json&prettyPrint=false
 ---
 > GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}
 > Content-Type: application/json
-130,198c132
-< GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/addresses/${addressID}?alt=json
-< Content-Type: application/json
-< 
-< 200 OK
-< Content-Type: application/json; charset=UTF-8
-< Server: ESF
-< Vary: Origin
-< Vary: X-Origin
-< Vary: Referer
-< X-Content-Type-Options: nosniff
-< X-Frame-Options: SAMEORIGIN
-< X-Xss-Protection: 0
-< 
-< {
-<   "address": "8.8.8.8",
-<   "addressType": "INTERNAL",
-<   "creationTimestamp": "2024-04-01T12:34:56.123456Z",
-<   "description": "a test global address",
-<   "id": "000000000000000000000",
-<   "kind": "compute#address",
-<   "labelFingerprint": "abcdef0123A=",
-<   "labels": {
-<     "cnrm-test": "true",
-<     "managed-by-cnrm": "true"
-<   },
-<   "name": "${addressID}",
-<   "network": "projects/${projectId}/global/networks/${networkID}",
-<   "prefixLength": 16,
-<   "purpose": "VPC_PEERING",
-<   "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/addresses/${addressID}"
-< }
-< 
-< ---
-< 
-< POST https://compute.googleapis.com/compute/v1/projects/${projectId}/global/addresses/${addressID}/setLabels?alt=json
-< Content-Type: application/json
-< 
-< {
-<   "labelFingerprint": "abcdef0123A=",
-<   "labels": {
-<     "cnrm-test": "true",
-<     "managed-by-cnrm": "true"
-<   }
-< }
-< 
-< 200 OK
-< Content-Type: application/json; charset=UTF-8
-< Server: ESF
-< Vary: Origin
-< Vary: X-Origin
-< Vary: Referer
-< X-Content-Type-Options: nosniff
-< X-Frame-Options: SAMEORIGIN
-< X-Xss-Protection: 0
-< 
-< {
-<   "id": "000000000000000000000",
-<   "insertTime": "2024-04-01T12:34:56.123456Z",
-<   "kind": "compute#operation",
-<   "name": "${operationID}",
-<   "progress": 0,
-<   "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}",
-<   "startTime": "2024-04-01T12:34:56.123456Z",
-<   "status": "DONE"
-< }
-< 
-< ---
-< 
+> X-Goog-Api-Version: 2026-11-01
+130c136
 < GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/addresses/${addressID}?alt=json
 ---
 > GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/addresses/${addressID}
-216a151
+131a138
+> X-Goog-Api-Version: 2026-11-01
+148a156
 >   "ipVersion": "IPV4",
-232,302c167
+164c172,173
 < POST https://compute.googleapis.com/compute/v1/projects/${projectId}/global/addresses/${addressID}/setLabels?alt=json
-< Content-Type: application/json
-< 
-< {
-<   "labelFingerprint": "abcdef0123A=",
-<   "labels": {
-<     "cnrm-test": "true",
-<     "managed-by-cnrm": "true",
-<     "test-label": "updated-value"
-<   }
-< }
-< 
-< 200 OK
-< Content-Type: application/json; charset=UTF-8
-< Server: ESF
-< Vary: Origin
-< Vary: X-Origin
-< Vary: Referer
-< X-Content-Type-Options: nosniff
-< X-Frame-Options: SAMEORIGIN
-< X-Xss-Protection: 0
-< 
-< {
-<   "id": "000000000000000000000",
-<   "insertTime": "2024-04-01T12:34:56.123456Z",
-<   "kind": "compute#operation",
-<   "name": "${operationID}",
-<   "progress": 0,
-<   "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}",
-<   "startTime": "2024-04-01T12:34:56.123456Z",
-<   "status": "DONE"
-< }
-< 
-< ---
-< 
+---
+> # Phase: UPDATE
+> POST https://compute.googleapis.com/compute/v1/projects/${projectId}/global/addresses/${addressID}/setLabels
+165a175
+> X-Goog-Api-Version: 2026-11-01
+171c181,182
+<     "managed-by-cnrm": "true"
+---
+>     "managed-by-cnrm": "true",
+>     "test-label": "updated-value"
+198c209
 < GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/addresses/${addressID}?alt=json
-< Content-Type: application/json
+---
+> GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}
+200,242c211
 < 
 < 200 OK
 < Content-Type: application/json; charset=UTF-8
@@ -146,8 +66,7 @@
 <   "labelFingerprint": "abcdef0123A=",
 <   "labels": {
 <     "cnrm-test": "true",
-<     "managed-by-cnrm": "true",
-<     "test-label": "updated-value"
+<     "managed-by-cnrm": "true"
 <   },
 <   "name": "${addressID}",
 <   "network": "projects/${projectId}/global/networks/${networkID}",
@@ -158,11 +77,37 @@
 < 
 < ---
 < 
+< POST https://compute.googleapis.com/compute/v1/projects/${projectId}/global/addresses/${addressID}/setLabels?alt=json
+< Content-Type: application/json
+< 
+< {
+<   "labelFingerprint": "abcdef0123A=",
+<   "labels": {
+<     "cnrm-test": "true",
+<     "managed-by-cnrm": "true",
+<     "test-label": "updated-value"
+<   }
+< }
+---
+> X-Goog-Api-Version: 2026-11-01
+267c236
+< GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/addresses/${addressID}?alt=json
+---
+> GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/addresses/${addressID}
+268a238
+> X-Goog-Api-Version: 2026-11-01
+285a256
+>   "ipVersion": "IPV4",
+302c273,274
 < DELETE https://compute.googleapis.com/compute/v1/projects/${projectId}/global/addresses/${addressID}?alt=json
 ---
+> # Phase: DELETE
 > DELETE https://compute.googleapis.com/compute/v1/projects/${projectId}/global/addresses/${addressID}
-332c197,198
+303a276
+> X-Goog-Api-Version: 2026-11-01
+332c305,307
 < GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}?alt=json&prettyPrint=false
 ---
 > GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}
 > Content-Type: application/json
+> X-Goog-Api-Version: 2026-11-01
