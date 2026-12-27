@@ -84,7 +84,7 @@ func (s *notebookService) AssignNotebookRuntime(ctx context.Context, req *pb.Ass
 	obj.NotebookRuntimeType = pb.NotebookRuntimeType_USER_DEFINED
 	obj.ProxyUri = fmt.Sprintf("test-%d-dot-notebooks.googleusercontent.com", name.Project.Number)
 	if obj.RuntimeUser == "" {
-		obj.RuntimeUser = "${user}"
+		obj.RuntimeUser = "test@configconnector.com"
 	}
 	obj.ExpirationTime = timestamppb.New(now)
 	if obj.Labels == nil {
