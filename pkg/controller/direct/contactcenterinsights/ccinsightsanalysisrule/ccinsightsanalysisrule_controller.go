@@ -184,6 +184,10 @@ func (a *adapter) Update(ctx context.Context, updateOp *directbase.UpdateOperati
 	log := klog.FromContext(ctx)
 	log.V(2).Info("updating CCInsightsAnalysisRule", "name", a.id)
 
+	if err := a.id.FromExternal(a.actual.Name); err != nil {
+		return fmt.Errorf("parsing analysis rule name %q: %w", a.actual.Name, err)
+	}
+
 	diffs, updateMask, err := a.compare(ctx, a.actual, a.desired)
 	if err != nil {
 		return err
@@ -256,7 +260,6 @@ func (a *adapter) Export(ctx context.Context) (*unstructured.Unstructured, error
 	if a.actual == nil {
 		return nil, fmt.Errorf("Find() not called")
 	}
-	u := &unstructured.Unstructured{}
 
 	obj := &krm.CCInsightsAnalysisRule{}
 	mapCtx := &direct.MapContext{}
@@ -271,9 +274,9 @@ func (a *adapter) Export(ctx context.Context) (*unstructured.Unstructured, error
 		return nil, err
 	}
 
+	u := &unstructured.Unstructured{Object: uObj}
 	u.SetName(a.id.AnalysisRule)
 	u.SetGroupVersionKind(krm.CCInsightsAnalysisRuleGVK)
-	u.Object = uObj
 	return u, nil
 }
 
