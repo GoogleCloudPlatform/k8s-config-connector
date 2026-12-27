@@ -81,6 +81,14 @@
 - **MockGCP Implementation**: Implemented `GetDnsForwarding` and `UpdateDnsForwarding` with LRO support in `mockgcp/mockvmwareengine/dnsforwarding.go`. Handled 404 on initial GET prior to configuration, and field mask updates for forwarding rules.
 - **Fixtures & Release**: Recorded minimal and maximal mock-only golden outputs (`_http_mock.log` and `_generated_object_*.golden.yaml`) with zero real-GCP logs or audit markers. Removed missing field exceptions from `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`. Stamped experimental label `cnrm.cloud.google.com/experimental=true` on CRD, registered in `static_config.go` and `harness.go`, verified single `spec.parentRef` hierarchy field, and removed `VMwareEngineDNSForwarding` from `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
 
+### [2026-12-27] VMwareEngineSubnet Greenfield Step 1b Types Judgement & Identity
+- **Context**: Triaged `judgement_queue.yaml` and finalized direct KRM types, identity, and CRDs for `VMwareEngineSubnet` (proto `google.cloud.vmwareengine.v1.Subnet`).
+- **Parent & Reference**: `VMwareEngineSubnet` is a child resource under `VMwareEnginePrivateCloud` with URL pattern `projects/{project}/locations/{location}/privateClouds/{private_cloud}/subnets/{subnet}`. Modeled parent as required, immutable `ParentRef *PrivateCloudRef` (`apis/vmwareengine/v1alpha1/vmwareengineprivatecloud_reference.go`) on `VMwareEngineSubnetSpec`, removing separate `ProjectRef` and `Location` fields per `PARENT_AND_IDENTITY.md` Case B.
+- **Identity & Creation**: Confirmed subnet ID is client-specified via `resourceID` or `metadata.name` matching the subnet name in the private cloud. `VMwareEngineSubnetIdentity` implements `identity.IdentityV2`.
+- **Documentation**: Updated resource docs URL in `vmwareenginesubnet_types.go` to `https://cloud.google.com/vmware-engine/docs/reference/rest/v1/projects.locations.privateClouds.subnets` and resolved `verify-resource-docs-link`.
+- **Queue Resolution**: Resolved all 6 entries for `VMwareEngineSubnet` in `apis/vmwareengine/judgement_queue.yaml`. Regenerated CRDs, identity, deepcopy, and updated `alpha-missingfields.txt`.
+
+
 
 
 
