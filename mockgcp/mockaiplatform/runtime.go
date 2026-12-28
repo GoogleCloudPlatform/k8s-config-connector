@@ -51,7 +51,7 @@ func (s *notebookService) GetNotebookRuntime(ctx context.Context, req *pb.GetNot
 		}
 		return nil, err
 	}
-	obj.Name = strings.ReplaceAll(obj.Name, name.Project.ID, fmt.Sprintf("%v", name.Project.Number))
+	obj.Name = strings.ReplaceAll(obj.Name, "projects/"+name.Project.ID+"/", fmt.Sprintf("projects/%v/", name.Project.Number))
 
 	return obj, nil
 }
@@ -83,7 +83,9 @@ func (s *notebookService) AssignNotebookRuntime(ctx context.Context, req *pb.Ass
 	}
 	obj.NotebookRuntimeType = pb.NotebookRuntimeType_USER_DEFINED
 	obj.ProxyUri = fmt.Sprintf("test-%d-dot-notebooks.googleusercontent.com", name.Project.Number)
-	obj.RuntimeUser = "${user}"
+	if obj.RuntimeUser == "" {
+		obj.RuntimeUser = "test@configconnector.com"
+	}
 	obj.ExpirationTime = timestamppb.New(now)
 	if obj.Labels == nil {
 		obj.Labels = map[string]string{
@@ -91,8 +93,15 @@ func (s *notebookService) AssignNotebookRuntime(ctx context.Context, req *pb.Ass
 			"aiplatform.googleapis.com/notebook_runtime_gce_instance_id": "1234567890",
 		}
 	}
-	obj.NotebookRuntimeTemplateRef = &pb.NotebookRuntimeTemplateRef{
-		NotebookRuntimeTemplate: "projects/${projectNumber}/locations/us-central1/notebookRuntimeTemplates/colabruntimetemplate-${uniqueId}",
+	template := req.GetNotebookRuntimeTemplate()
+	if template == "" && req.GetNotebookRuntime() != nil && req.GetNotebookRuntime().GetNotebookRuntimeTemplateRef() != nil {
+		template = req.GetNotebookRuntime().GetNotebookRuntimeTemplateRef().GetNotebookRuntimeTemplate()
+	}
+	if template != "" {
+		template = strings.ReplaceAll(template, "projects/"+name.Project.ID+"/", fmt.Sprintf("projects/%v/", name.Project.Number))
+		obj.NotebookRuntimeTemplateRef = &pb.NotebookRuntimeTemplateRef{
+			NotebookRuntimeTemplate: template,
+		}
 	}
 	obj.Name = fqn
 	// Set DataPersistentDiskSpec, EucConfig, MachineSpec, NetworkSpec when the
@@ -114,7 +123,7 @@ func (s *notebookService) AssignNotebookRuntime(ctx context.Context, req *pb.Ass
 		return nil, err
 	}
 
-	obj.Name = strings.ReplaceAll(obj.Name, name.Project.ID, fmt.Sprintf("%v", name.Project.Number))
+	obj.Name = strings.ReplaceAll(obj.Name, "projects/"+name.Project.ID+"/", fmt.Sprintf("projects/%v/", name.Project.Number))
 	op := &pb.AssignNotebookRuntimeOperationMetadata{}
 	op.GenericMetadata = &pb.GenericOperationMetadata{
 		CreateTime: timestamppb.New(now),
