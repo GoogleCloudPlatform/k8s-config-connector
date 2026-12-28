@@ -20,6 +20,7 @@ import (
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/core/v1alpha1"
 	corekccv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/core/v1alpha1"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/resourceconfig"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/dcl"
 	dclextension "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/dcl/extension"
 	dclmetadata "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/dcl/metadata"
@@ -446,14 +447,22 @@ func getReferencedResource(resourceRefValRaw map[string]interface{}, tc *corekcc
 
 func resolveTargetFieldValue(refResource *k8s.Resource, typeConfig *corekccv1alpha1.TypeConfig) (string, error) {
 	if typeConfig.TargetField == "name" {
+		isDirect := supportedgvks.IsDirectByGVK(refResource.GroupVersionKind()) || k8s.IsDirectByAnnotation(refResource)
+		if !isDirect {
+			if cfg, err := resourceconfig.LoadConfig().GetControllersForGVK(refResource.GroupVersionKind()); err == nil && cfg.DefaultController == k8s.ReconcilerTypeDirect {
+				isDirect = true
+			}
+		}
 		// When resolving target field from direct resources, get the value(resourceID) from externalRef
-		if supportedgvks.IsDirectByGVK(refResource.GroupVersionKind()) || k8s.IsDirectByAnnotation(refResource) {
+		if isDirect {
 			val, _, err := unstructured.NestedString(refResource.Status, "externalRef")
 			if err != nil {
 				return "", err
 			}
-			tokens := strings.Split(val, "/")
-			return tokens[len(tokens)-1], nil
+			if val != "" {
+				tokens := strings.Split(val, "/")
+				return tokens[len(tokens)-1], nil
+			}
 		}
 		val, ok, err := unstructured.NestedString(refResource.Spec, k8s.ResourceIDFieldName)
 		if err != nil {
