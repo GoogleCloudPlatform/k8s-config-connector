@@ -3110,6 +3110,82 @@ func OracleDatabaseCloudVMClusterSpec_ToProto(mapCtx *direct.MapContext, in *krm
 	return out
 }
 
+func OracleDatabaseDatabaseConnectionObservedState_FromProto(mapCtx *direct.MapContext, in *pb.DatabaseConnection) *krm.OracleDatabaseDatabaseConnectionObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.OracleDatabaseDatabaseConnectionObservedState{}
+	// MISSING: Name
+	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
+	out.LifecycleDetails = direct.LazyPtr(in.GetLifecycleDetails())
+	return out
+}
+
+func OracleDatabaseDatabaseConnectionObservedState_ToProto(mapCtx *direct.MapContext, in *krm.OracleDatabaseDatabaseConnectionObservedState) *pb.DatabaseConnection {
+	if in == nil {
+		return nil
+	}
+	out := &pb.DatabaseConnection{}
+	// MISSING: Name
+	out.State = direct.Enum_ToProto[pb.DatabaseConnection_State](mapCtx, in.State)
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
+	out.LifecycleDetails = direct.ValueOf(in.LifecycleDetails)
+	return out
+}
+
+func OracleDatabaseDatabaseConnectionSpec_FromProto(mapCtx *direct.MapContext, in *pb.DatabaseConnection) *krm.OracleDatabaseDatabaseConnectionSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.OracleDatabaseDatabaseConnectionSpec{}
+	out.WalletSecretVersion = direct.LazyPtr(in.GetWalletSecretVersion())
+	out.OdbNetwork = direct.LazyPtr(in.GetOdbNetwork())
+	// MISSING: Name
+	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
+	out.Username = direct.LazyPtr(in.GetUsername())
+	out.PasswordSecretVersion = direct.LazyPtr(in.GetPasswordSecretVersion())
+	out.ConnectionString = direct.LazyPtr(in.GetConnectionString())
+	out.Labels = in.Labels
+	return out
+}
+
+func OracleDatabaseDatabaseConnectionSpec_ToProto(mapCtx *direct.MapContext, in *krm.OracleDatabaseDatabaseConnectionSpec) *pb.DatabaseConnection {
+	if in == nil {
+		return nil
+	}
+	out := &pb.DatabaseConnection{}
+	if oneof := OracleDatabaseDatabaseConnectionSpec_WalletSecretVersion_ToProto(mapCtx, in.WalletSecretVersion); oneof != nil {
+		out.WalletSource = oneof
+	}
+	if oneof := OracleDatabaseDatabaseConnectionSpec_OdbNetwork_ToProto(mapCtx, in.OdbNetwork); oneof != nil {
+		out.NetworkConfiguration = oneof
+	}
+	// MISSING: Name
+	out.DisplayName = direct.ValueOf(in.DisplayName)
+	out.Username = direct.ValueOf(in.Username)
+	out.PasswordSecretVersion = direct.ValueOf(in.PasswordSecretVersion)
+	out.ConnectionString = direct.ValueOf(in.ConnectionString)
+	out.Labels = in.Labels
+	return out
+}
+
+func OracleDatabaseDatabaseConnectionSpec_WalletSecretVersion_ToProto(mapCtx *direct.MapContext, in *string) *pb.DatabaseConnection_WalletSecretVersion {
+	if in == nil {
+		return nil
+	}
+	return &pb.DatabaseConnection_WalletSecretVersion{WalletSecretVersion: *in}
+}
+
+func OracleDatabaseDatabaseConnectionSpec_OdbNetwork_ToProto(mapCtx *direct.MapContext, in *string) *pb.DatabaseConnection_OdbNetwork {
+	if in == nil {
+		return nil
+	}
+	return &pb.DatabaseConnection_OdbNetwork{OdbNetwork: *in}
+}
+
 func OracleDatabaseExadbVMClusterObservedState_FromProto(mapCtx *direct.MapContext, in *pb.ExadbVmCluster) *krm.OracleDatabaseExadbVMClusterObservedState {
 	if in == nil {
 		return nil

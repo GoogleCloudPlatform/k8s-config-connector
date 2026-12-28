@@ -136,3 +136,9 @@
 - **Judgement Queue**: Generated open entries in `apis/oracledatabase/judgement_queue.yaml` with `reason: untriaged-bulk-generation` and field references (`identity-root-unknown`, `location`, `odbNetworkRef`) for Step 1b triage.
 - **Tests & Exceptions**: Recorded missing field exceptions in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`. All unit tests and `apichecks` pass cleanly.
 
+### [2026-12-28] Prepopulate Greenfield Types & Identity for OracleDatabaseDatabaseConnection
+- **Context**: Prepopulating direct KRM types, identity, reference, and `judgement_queue.yaml` entries for `OracleDatabaseDatabaseConnection` (under issue #20017).
+- **Tooling**: Updated `apis/oracledatabase/generate.sh` to include `OracleDatabaseDatabaseConnection:DatabaseConnection` for both `generate-types` and `generate-identity` with `--prepopulate-resource`.
+- **Blocked Kinds**: Added `OracleDatabaseDatabaseConnection` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle` in strict alphabetical order.
+- **Queue**: Judgement queue entries generated with status `open` and untriaged-bulk-generation preserved for Step 1b triage.
+
