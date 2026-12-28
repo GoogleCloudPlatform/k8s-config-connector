@@ -1,0 +1,8 @@
+apiVersion: appengine.cnrm.cloud.google.com/v1alpha1
+kind: AppEngineApplication
+metadata:
+  name: ${projectId}
+spec:
+  projectRef:
+    external: ${projectId}
+  locationID: us-central
