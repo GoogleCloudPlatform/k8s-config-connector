@@ -120,7 +120,6 @@ BLOCKED_KINDS=(
     "CloudRunWorkerPool"
     "CloudTasksQueue"
     "ComputeInstanceGroupManagerResizeRequest"
-    "ComputePublicAdvertisedPrefix"
     "ContactCenterInsightsConversation"
     "DatabaseMigrationConnectionProfile"
     "DatabaseMigrationJob"
