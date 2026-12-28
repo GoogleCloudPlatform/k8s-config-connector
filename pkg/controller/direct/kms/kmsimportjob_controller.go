@@ -164,7 +164,7 @@ func (a *importJobAdapter) Create(ctx context.Context, createOp *directbase.Crea
 		return mapCtx.Err()
 	}
 
-	status.ExternalRef = direct.PtrTo(a.id.String())
+	status.ExternalRef = direct.LazyPtr(a.id.String())
 	return createOp.UpdateStatus(ctx, status, nil)
 }
 
@@ -193,7 +193,13 @@ func (a *importJobAdapter) Update(ctx context.Context, updateOp *directbase.Upda
 
 	if len(paths) == 0 {
 		log.V(2).Info("no field needs update", "name", a.id)
-		return nil
+		status := &krm.KMSImportJobStatus{}
+		status.ObservedState = KMSImportJobObservedState_v1beta1_FromProto(mapCtx, a.actual)
+		if mapCtx.Err() != nil {
+			return mapCtx.Err()
+		}
+		status.ExternalRef = direct.LazyPtr(a.id.String())
+		return updateOp.UpdateStatus(ctx, status, nil)
 	}
 
 	log.V(2).Info("KMSImportJob doesn't support update", "name", a.id)
