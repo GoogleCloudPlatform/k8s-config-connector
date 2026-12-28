@@ -58,3 +58,10 @@
 - **Release Bundle**: Added `OracleDatabaseGoldengateDeployment` in strict alphabetical order to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
 - **Judgement Queue**: Generated open entries in `apis/oracledatabase/judgement_queue.yaml` with `reason: untriaged-bulk-generation` and field-level triage entries for Step 1b.
 - **Tests & Exceptions**: Recorded missing field exceptions in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` and sensitive field in `sensitive.txt`. All unit tests and `apichecks` pass cleanly.
+
+### [2026-12-28] Greenfield Prepopulation for OracleDatabaseODBNetwork
+- **Context**: Greenfield Step 1a prepopulation of direct KRM types, IdentityV2, and `judgement_queue.yaml` for `OracleDatabaseODBNetwork` (proto `google.cloud.oracledatabase.v1.OdbNetwork` under issue #19938).
+- **Generation & Scripts**: Added `OracleDatabaseODBNetwork:OdbNetwork` to `generate-types` and `generate-identity` in `apis/oracledatabase/generate.sh`. Existing `OracleDatabaseODBNetworkRef` in `oracledatabase_references.go` was detected cleanly by `controllerbuilder generate-identity`, generating `_identity.generated.go` and `_identity_generated_test.go` conforming to canonical patterns.
+- **Release Bundle**: Added `OracleDatabaseODBNetwork` in strict alphabetical order to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+- **Judgement Queue**: Generated open entries in `apis/oracledatabase/judgement_queue.yaml` with `reason: untriaged-bulk-generation` and field references (`location`, `network`, `networkAttachment`) for Step 1b triage.
+- **Tests & Exceptions**: Recorded missing field exceptions in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`. All unit tests and `apichecks` pass cleanly.

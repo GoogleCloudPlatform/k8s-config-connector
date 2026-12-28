@@ -22,8 +22,9 @@
 // resource: OracleDatabaseCloudExadataInfrastructure:CloudExadataInfrastructure
 // resource: OracleDatabaseCloudVMCluster:CloudVmCluster
 // resource: OracleDatabaseExascaleDBStorageVault:ExascaleDbStorageVault
-// resource: OracleDatabaseODBDNSZone:OdbDnsZone
 // resource: OracleDatabaseGoldengateDeployment:GoldengateDeployment
+// resource: OracleDatabaseODBDNSZone:OdbDnsZone
+// resource: OracleDatabaseODBNetwork:OdbNetwork
 
 package v1alpha1
 
@@ -495,11 +496,29 @@ type MaintenanceWindow struct {
 	IsCustomActionTimeoutEnabled *bool `json:"isCustomActionTimeoutEnabled,omitempty"`
 }
 
+// +kcc:proto=google.cloud.oracledatabase.v1.PscInterfaceConfig
+type PSCInterfaceConfig struct {
+	// Optional. The resource name of the Network Attachment that
+	//  Oracledatabase@Google Cloud will use to establish private connectivity to
+	//  the database via a Private Service Connect Interface (PSC-I).
+	//  Format:
+	//  projects/{project}/regions/{region}/networkAttachments/{network_attachment}
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.PscInterfaceConfig.network_attachment
+	NetworkAttachment *string `json:"networkAttachment,omitempty"`
+}
+
 /* unreachable type ScheduledOperationDetails
 // +kcc:proto=google.cloud.oracledatabase.v1.ScheduledOperationDetails
 type ScheduledOperationDetails struct {
 }
 */
+
+// +kcc:proto=google.cloud.oracledatabase.v1.ServiceConnectivityConfig
+type ServiceConnectivityConfig struct {
+	// Optional. Configuration for Private Service Connect (PSC) interface.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.ServiceConnectivityConfig.psc_interface_config
+	PSCInterfaceConfig *PSCInterfaceConfig `json:"pscInterfaceConfig,omitempty"`
+}
 
 // +kcc:proto=google.type.TimeOfDay
 type TimeOfDay struct {

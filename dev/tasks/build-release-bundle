@@ -166,6 +166,7 @@ BLOCKED_KINDS=(
     "OracleDatabaseCloudExadataInfrastructure"
     "OracleDatabaseCloudVMCluster"
     "OracleDatabaseGoldengateDeployment"
+    "OracleDatabaseODBNetwork"
     "ParallelstoreInstance"
     "SecretManagerRegionalSecret"
     "SQLAdminCustomerManagedCertificateConfig"

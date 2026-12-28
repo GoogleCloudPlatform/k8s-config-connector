@@ -2085,6 +2085,70 @@ func OracleDatabaseODBDNSZoneSpec_ToProto(mapCtx *direct.MapContext, in *krm.Ora
 	out.Labels = in.Labels
 	return out
 }
+func OracleDatabaseODBNetworkObservedState_FromProto(mapCtx *direct.MapContext, in *pb.OdbNetwork) *krm.OracleDatabaseODBNetworkObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.OracleDatabaseODBNetworkObservedState{}
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
+	out.EntitlementID = direct.LazyPtr(in.GetEntitlementId())
+	out.Reconciling = direct.LazyPtr(in.GetReconciling())
+	return out
+}
+func OracleDatabaseODBNetworkObservedState_ToProto(mapCtx *direct.MapContext, in *krm.OracleDatabaseODBNetworkObservedState) *pb.OdbNetwork {
+	if in == nil {
+		return nil
+	}
+	out := &pb.OdbNetwork{}
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.State = direct.Enum_ToProto[pb.OdbNetwork_State](mapCtx, in.State)
+	out.EntitlementId = direct.ValueOf(in.EntitlementID)
+	out.Reconciling = direct.ValueOf(in.Reconciling)
+	return out
+}
+func OracleDatabaseODBNetworkSpec_FromProto(mapCtx *direct.MapContext, in *pb.OdbNetwork) *krm.OracleDatabaseODBNetworkSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.OracleDatabaseODBNetworkSpec{}
+	// MISSING: Name
+	out.Network = direct.LazyPtr(in.GetNetwork())
+	out.Labels = in.Labels
+	out.GcpOracleZone = direct.LazyPtr(in.GetGcpOracleZone())
+	out.ServiceConnectivityConfig = ServiceConnectivityConfig_FromProto(mapCtx, in.GetServiceConnectivityConfig())
+	return out
+}
+func OracleDatabaseODBNetworkSpec_ToProto(mapCtx *direct.MapContext, in *krm.OracleDatabaseODBNetworkSpec) *pb.OdbNetwork {
+	if in == nil {
+		return nil
+	}
+	out := &pb.OdbNetwork{}
+	// MISSING: Name
+	out.Network = direct.ValueOf(in.Network)
+	out.Labels = in.Labels
+	out.GcpOracleZone = direct.ValueOf(in.GcpOracleZone)
+	out.ServiceConnectivityConfig = ServiceConnectivityConfig_ToProto(mapCtx, in.ServiceConnectivityConfig)
+	return out
+}
+func PSCInterfaceConfig_FromProto(mapCtx *direct.MapContext, in *pb.PscInterfaceConfig) *krm.PSCInterfaceConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.PSCInterfaceConfig{}
+	out.NetworkAttachment = direct.LazyPtr(in.GetNetworkAttachment())
+	return out
+}
+func PSCInterfaceConfig_ToProto(mapCtx *direct.MapContext, in *krm.PSCInterfaceConfig) *pb.PscInterfaceConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.PscInterfaceConfig{}
+	out.NetworkAttachment = direct.ValueOf(in.NetworkAttachment)
+	return out
+}
 func ScheduledOperationDetailsObservedState_FromProto(mapCtx *direct.MapContext, in *pb.ScheduledOperationDetails) *krm.ScheduledOperationDetailsObservedState {
 	if in == nil {
 		return nil
@@ -2103,6 +2167,22 @@ func ScheduledOperationDetailsObservedState_ToProto(mapCtx *direct.MapContext, i
 	out.DayOfWeek = direct.Enum_ToProto[dayofweekpb.DayOfWeek](mapCtx, in.DayOfWeek)
 	out.StartTime = TimeOfDay_ToProto(mapCtx, in.StartTime)
 	out.StopTime = TimeOfDay_ToProto(mapCtx, in.StopTime)
+	return out
+}
+func ServiceConnectivityConfig_FromProto(mapCtx *direct.MapContext, in *pb.ServiceConnectivityConfig) *krm.ServiceConnectivityConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ServiceConnectivityConfig{}
+	out.PSCInterfaceConfig = PSCInterfaceConfig_FromProto(mapCtx, in.GetPscInterfaceConfig())
+	return out
+}
+func ServiceConnectivityConfig_ToProto(mapCtx *direct.MapContext, in *krm.ServiceConnectivityConfig) *pb.ServiceConnectivityConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ServiceConnectivityConfig{}
+	out.PscInterfaceConfig = PSCInterfaceConfig_ToProto(mapCtx, in.PSCInterfaceConfig)
 	return out
 }
 func SourceConfig_FromProto(mapCtx *direct.MapContext, in *pb.SourceConfig) *krm.SourceConfig {

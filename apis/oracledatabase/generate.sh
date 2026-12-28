@@ -51,7 +51,8 @@ ${CONTROLLERBUILDER} generate-types \
   --resource OracleDatabaseCloudVMCluster:CloudVmCluster \
   --resource OracleDatabaseExascaleDBStorageVault:ExascaleDbStorageVault \
   --resource OracleDatabaseGoldengateDeployment:GoldengateDeployment \
-  --resource OracleDatabaseODBDNSZone:OdbDnsZone
+  --resource OracleDatabaseODBDNSZone:OdbDnsZone \
+  --resource OracleDatabaseODBNetwork:OdbNetwork
 
 ${CONTROLLERBUILDER} generate-identity \
   --proto-source-path ${PROTO_OUT} \
@@ -61,7 +62,8 @@ ${CONTROLLERBUILDER} generate-identity \
   --resource OracleDatabaseCloudVMCluster:CloudVmCluster \
   --resource OracleDatabaseExascaleDBStorageVault:ExascaleDbStorageVault \
   --resource OracleDatabaseGoldengateDeployment:GoldengateDeployment \
-  --resource OracleDatabaseODBDNSZone:OdbDnsZone
+  --resource OracleDatabaseODBDNSZone:OdbDnsZone \
+  --resource OracleDatabaseODBNetwork:OdbNetwork
 
 ${CONTROLLERBUILDER} generate-mapper \
   --service google.cloud.oracledatabase.v1 \
