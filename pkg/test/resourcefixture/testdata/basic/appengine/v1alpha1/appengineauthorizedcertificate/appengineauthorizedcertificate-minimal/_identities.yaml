@@ -1,0 +1,12 @@
+- caisURL: //appengine.googleapis.com/apps/${projectId}
+  group: appengine.cnrm.cloud.google.com
+  kind: AppEngineApplication
+  name: ${projectId}
+  namespace: ${uniqueId}
+  version: v1alpha1
+- caisURL: //appengine.googleapis.com/apps/${projectId}/authorizedCertificates/12345
+  group: appengine.cnrm.cloud.google.com
+  kind: AppEngineAuthorizedCertificate
+  name: appengineauthorizedcertificate-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1

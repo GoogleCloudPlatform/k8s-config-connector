@@ -2009,6 +2009,7 @@ func MaybeSkip(t *testing.T, testKey string, resources []*unstructured.Unstructu
 			case schema.GroupKind{Group: "livestream.cnrm.cloud.google.com", Kind: "LiveStreamPool"}:
 
 			case schema.GroupKind{Group: "appengine.cnrm.cloud.google.com", Kind: "AppEngineApplication"}:
+			case schema.GroupKind{Group: "appengine.cnrm.cloud.google.com", Kind: "AppEngineAuthorizedCertificate"}:
 			case schema.GroupKind{Group: "appengine.cnrm.cloud.google.com", Kind: "AppEngineDomainMapping"}:
 			case schema.GroupKind{Group: "appengine.cnrm.cloud.google.com", Kind: "AppEngineFirewallRule"}:
 			case schema.GroupKind{Group: "appengine.cnrm.cloud.google.com", Kind: "AppEngineFlexibleAppVersion"}:

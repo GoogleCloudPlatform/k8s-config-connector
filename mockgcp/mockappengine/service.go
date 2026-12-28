@@ -58,6 +58,7 @@ func (s *MockService) ExpectedHosts() []string {
 
 func (s *MockService) Register(grpcServer *grpc.Server) {
 	pb.RegisterApplicationsServer(grpcServer, &applicationsServer{MockService: s})
+	pb.RegisterAuthorizedCertificatesServer(grpcServer, &authorizedCertificatesServer{MockService: s})
 	pb.RegisterDomainMappingsServer(grpcServer, &domainMappingsServer{MockService: s})
 	pb.RegisterFirewallServer(grpcServer, &firewallServer{MockService: s})
 	pb.RegisterServicesServer(grpcServer, &servicesServer{MockService: s})
@@ -71,6 +72,7 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 	}
 
 	grpcMux.AddService(pb.NewApplicationsClient(conn))
+	grpcMux.AddService(pb.NewAuthorizedCertificatesClient(conn))
 	grpcMux.AddService(pb.NewDomainMappingsClient(conn))
 	grpcMux.AddService(pb.NewFirewallClient(conn))
 	grpcMux.AddService(pb.NewServicesClient(conn))
