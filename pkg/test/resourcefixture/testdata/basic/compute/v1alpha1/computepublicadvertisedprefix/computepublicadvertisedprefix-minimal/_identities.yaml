@@ -1,0 +1,6 @@
+- caisURL: //compute.googleapis.com/projects/${projectId}/global/publicAdvertisedPrefixes/computepublicadvertisedprefix-minimal-${uniqueId}
+  group: compute.cnrm.cloud.google.com
+  kind: ComputePublicAdvertisedPrefix
+  name: computepublicadvertisedprefix-minimal-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1

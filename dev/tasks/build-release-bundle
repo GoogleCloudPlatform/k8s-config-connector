@@ -121,7 +121,6 @@ BLOCKED_KINDS=(
     "CloudSupportSupportEventSubscription"
     "CloudTasksQueue"
     "ComputeInstanceGroupManagerResizeRequest"
-    "ComputePublicAdvertisedPrefix"
     "ContactCenterInsightsConversation"
     "DatabaseMigrationConnectionProfile"
     "DatabaseMigrationJob"
