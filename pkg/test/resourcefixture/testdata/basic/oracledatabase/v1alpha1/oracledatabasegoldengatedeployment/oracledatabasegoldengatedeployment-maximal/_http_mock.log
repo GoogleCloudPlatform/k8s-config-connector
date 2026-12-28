@@ -1,254 +1,4 @@
 # Phase: CREATE
-GET https://secretmanager.googleapis.com/v1/projects/${projectId}/secrets/smsecret-${uniqueId}?alt=json
-Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
-
-404 Not Found
-Content-Type: application/json; charset=UTF-8
-Server: ESF
-Vary: Origin
-Vary: X-Origin
-Vary: Referer
-X-Content-Type-Options: nosniff
-X-Frame-Options: SAMEORIGIN
-X-Xss-Protection: 0
-
-{
-  "error": {
-    "code": 404,
-    "message": "Secret [projects/${projectNumber}/secrets/smsecret-${uniqueId}] not found.",
-    "status": "NOT_FOUND"
-  }
-}
-
----
-
-POST https://secretmanager.googleapis.com/v1/projects/${projectId}/secrets?alt=json&secretId=smsecret-${uniqueId}
-Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
-
-{
-  "labels": {
-    "cnrm-test": "true",
-    "managed-by-cnrm": "true"
-  },
-  "replication": {
-    "automatic": {}
-  }
-}
-
-200 OK
-Content-Type: application/json; charset=UTF-8
-Server: ESF
-Vary: Origin
-Vary: X-Origin
-Vary: Referer
-X-Content-Type-Options: nosniff
-X-Frame-Options: SAMEORIGIN
-X-Xss-Protection: 0
-
-{
-  "createTime": "2024-04-01T12:34:56.123456Z",
-  "etag": "abcdef0123A=",
-  "labels": {
-    "cnrm-test": "true",
-    "managed-by-cnrm": "true"
-  },
-  "name": "projects/${projectNumber}/secrets/smsecret-${uniqueId}",
-  "replication": {
-    "automatic": {}
-  }
-}
-
----
-
-GET https://secretmanager.googleapis.com/v1/projects/${projectId}/secrets/smsecret-${uniqueId}?alt=json
-Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
-
-200 OK
-Content-Type: application/json; charset=UTF-8
-Server: ESF
-Vary: Origin
-Vary: X-Origin
-Vary: Referer
-X-Content-Type-Options: nosniff
-X-Frame-Options: SAMEORIGIN
-X-Xss-Protection: 0
-
-{
-  "createTime": "2024-04-01T12:34:56.123456Z",
-  "etag": "abcdef0123A=",
-  "labels": {
-    "cnrm-test": "true",
-    "managed-by-cnrm": "true"
-  },
-  "name": "projects/${projectNumber}/secrets/smsecret-${uniqueId}",
-  "replication": {
-    "automatic": {}
-  }
-}
-
----
-
-POST https://secretmanager.googleapis.com/v1/projects/${projectNumber}/secrets/smsecret-${uniqueId}:addVersion?alt=json
-Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
-
-{
-  "payload": {
-    "data": "YlhsZmMyVmpjbVYw"
-  }
-}
-
-200 OK
-Content-Type: application/json; charset=UTF-8
-Server: ESF
-Vary: Origin
-Vary: X-Origin
-Vary: Referer
-X-Content-Type-Options: nosniff
-X-Frame-Options: SAMEORIGIN
-X-Xss-Protection: 0
-
-{
-  "createTime": "2024-04-01T12:34:56.123456Z",
-  "etag": "abcdef0123A=",
-  "name": "projects/${projectNumber}/secrets/smsecret-${uniqueId}/versions/1",
-  "replicationStatus": {
-    "automatic": {}
-  },
-  "state": "ENABLED"
-}
-
----
-
-POST https://secretmanager.googleapis.com/v1/projects/${projectNumber}/secrets/smsecret-${uniqueId}/versions/1:enable?alt=json
-Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
-
-200 OK
-Content-Type: application/json; charset=UTF-8
-Server: ESF
-Vary: Origin
-Vary: X-Origin
-Vary: Referer
-X-Content-Type-Options: nosniff
-X-Frame-Options: SAMEORIGIN
-X-Xss-Protection: 0
-
-{
-  "createTime": "2024-04-01T12:34:56.123456Z",
-  "etag": "abcdef0123A=",
-  "name": "projects/${projectNumber}/secrets/smsecret-${uniqueId}/versions/1",
-  "replicationStatus": {
-    "automatic": {}
-  },
-  "state": "ENABLED"
-}
-
----
-
-GET https://secretmanager.googleapis.com/v1/projects/${projectNumber}/secrets/smsecret-${uniqueId}/versions/1?alt=json
-Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
-
-200 OK
-Content-Type: application/json; charset=UTF-8
-Server: ESF
-Vary: Origin
-Vary: X-Origin
-Vary: Referer
-X-Content-Type-Options: nosniff
-X-Frame-Options: SAMEORIGIN
-X-Xss-Protection: 0
-
-{
-  "createTime": "2024-04-01T12:34:56.123456Z",
-  "etag": "abcdef0123A=",
-  "name": "projects/${projectNumber}/secrets/smsecret-${uniqueId}/versions/1",
-  "replicationStatus": {
-    "automatic": {}
-  },
-  "state": "ENABLED"
-}
-
----
-
-GET https://secretmanager.googleapis.com/v1/projects/${projectNumber}/secrets/smsecret-${uniqueId}/versions/1:access?alt=json
-Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
-
-200 OK
-Content-Type: application/json; charset=UTF-8
-Server: ESF
-Vary: Origin
-Vary: X-Origin
-Vary: Referer
-X-Content-Type-Options: nosniff
-X-Frame-Options: SAMEORIGIN
-X-Xss-Protection: 0
-
-{
-  "name": "projects/${projectNumber}/secrets/smsecret-${uniqueId}/versions/1",
-  "payload": {
-    "data": "YlhsZmMyVmpjbVYw",
-    "dataCrc32c": "4076601651"
-  }
-}
-
----
-
-GET https://secretmanager.googleapis.com/v1/projects/${projectNumber}/secrets/smsecret-${uniqueId}/versions/1?alt=json
-Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
-
-200 OK
-Content-Type: application/json; charset=UTF-8
-Server: ESF
-Vary: Origin
-Vary: X-Origin
-Vary: Referer
-X-Content-Type-Options: nosniff
-X-Frame-Options: SAMEORIGIN
-X-Xss-Protection: 0
-
-{
-  "createTime": "2024-04-01T12:34:56.123456Z",
-  "etag": "abcdef0123A=",
-  "name": "projects/${projectNumber}/secrets/smsecret-${uniqueId}/versions/1",
-  "replicationStatus": {
-    "automatic": {}
-  },
-  "state": "ENABLED"
-}
-
----
-
-GET https://secretmanager.googleapis.com/v1/projects/${projectNumber}/secrets/smsecret-${uniqueId}/versions/1:access?alt=json
-Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
-
-200 OK
-Content-Type: application/json; charset=UTF-8
-Server: ESF
-Vary: Origin
-Vary: X-Origin
-Vary: Referer
-X-Content-Type-Options: nosniff
-X-Frame-Options: SAMEORIGIN
-X-Xss-Protection: 0
-
-{
-  "name": "projects/${projectNumber}/secrets/smsecret-${uniqueId}/versions/1",
-  "payload": {
-    "data": "YlhsZmMyVmpjbVYw",
-    "dataCrc32c": "4076601651"
-  }
-}
-
----
-
 GET https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/goldengateDeployments/goldengatedeployment-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
@@ -314,7 +64,7 @@ X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fus-east4
       "startHour": 4
     },
     "oggData": {
-      "adminPasswordSecretVersion": "projects/${projectId}/secrets/smsecret-${uniqueId}/versions/1",
+      "adminPasswordSecretVersion": "projects/${projectId}/secrets/smsecret-${uniqueId}/versions/smsecretversion-${uniqueId}",
       "adminUsername": "oggadmin",
       "deployment": "deployment1",
       "oggVersion": "21.3.0.0.0"
@@ -409,7 +159,7 @@ X-Xss-Protection: 0
       },
       "ocid": "ocid1.goldengatedeployment.oc1..goldengatedeployment-${uniqueId}",
       "oggData": {
-        "adminPasswordSecretVersion": "projects/${projectId}/secrets/smsecret-${uniqueId}/versions/1",
+        "adminPasswordSecretVersion": "projects/${projectId}/secrets/smsecret-${uniqueId}/versions/smsecretversion-${uniqueId}",
         "adminUsername": "oggadmin",
         "certificate": "mock-certificate",
         "credentialStore": "GOLDENGATE",
@@ -419,6 +169,105 @@ X-Xss-Protection: 0
       "updateTime": "2024-04-01T12:34:56.123456Z"
     }
   }
+}
+
+---
+
+GET https://secretmanager.googleapis.com/v1/projects/${projectId}/secrets/smsecret-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Fsecrets%2Fsmsecret-${uniqueId}
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "Secret [projects/${projectNumber}/secrets/smsecret-${uniqueId}] not found.",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://secretmanager.googleapis.com/v1/projects/${projectId}/secrets?%24alt=json%3Benum-encoding%3Dint&secretId=smsecret-${uniqueId}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: parent=projects%2F${projectId}
+
+{
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "replication": {
+    "automatic": {}
+  }
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "etag": "abcdef0123A=",
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "name": "projects/${projectNumber}/secrets/smsecret-${uniqueId}",
+  "replication": {
+    "automatic": {}
+  }
+}
+
+---
+
+POST https://secretmanager.googleapis.com/v1/projects/${projectId}/secrets/smsecret-${uniqueId}:addVersion?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: parent=projects%2F${projectId}%2Fsecrets%2Fsmsecret-${uniqueId}
+
+{
+  "parent": "projects/${projectId}/secrets/smsecret-${uniqueId}",
+  "payload": {
+    "data": "WWxoc1ptTXlWbXBqYlZZdw=="
+  }
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "etag": "abcdef0123A=",
+  "name": "projects/${projectNumber}/secrets/smsecret-${uniqueId}/versions/1",
+  "replicationStatus": {
+    "automatic": {}
+  },
+  "state": 1
 }
 
 ---
@@ -476,7 +325,7 @@ X-Xss-Protection: 0
     },
     "ocid": "ocid1.goldengatedeployment.oc1..goldengatedeployment-${uniqueId}",
     "oggData": {
-      "adminPasswordSecretVersion": "projects/${projectId}/secrets/smsecret-${uniqueId}/versions/1",
+      "adminPasswordSecretVersion": "projects/${projectId}/secrets/smsecret-${uniqueId}/versions/smsecretversion-${uniqueId}",
       "adminUsername": "oggadmin",
       "certificate": "mock-certificate",
       "credentialStore": 1,
@@ -523,7 +372,7 @@ X-Goog-Request-Params: goldengate_deployment.name=projects%2F${projectId}%2Floca
       "startHour": 4
     },
     "oggData": {
-      "adminPasswordSecretVersion": "projects/${projectId}/secrets/smsecret-${uniqueId}/versions/1",
+      "adminPasswordSecretVersion": "projects/${projectId}/secrets/smsecret-${uniqueId}/versions/smsecretversion-${uniqueId}",
       "adminUsername": "oggadmin",
       "deployment": "deployment1",
       "oggVersion": "21.3.0.0.0"
@@ -618,7 +467,7 @@ X-Xss-Protection: 0
       },
       "ocid": "ocid1.goldengatedeployment.oc1..goldengatedeployment-${uniqueId}",
       "oggData": {
-        "adminPasswordSecretVersion": "projects/${projectId}/secrets/smsecret-${uniqueId}/versions/1",
+        "adminPasswordSecretVersion": "projects/${projectId}/secrets/smsecret-${uniqueId}/versions/smsecretversion-${uniqueId}",
         "adminUsername": "oggadmin",
         "certificate": "mock-certificate",
         "credentialStore": "GOLDENGATE",
@@ -685,7 +534,238 @@ X-Xss-Protection: 0
     },
     "ocid": "ocid1.goldengatedeployment.oc1..goldengatedeployment-${uniqueId}",
     "oggData": {
-      "adminPasswordSecretVersion": "projects/${projectId}/secrets/smsecret-${uniqueId}/versions/1",
+      "adminPasswordSecretVersion": "projects/${projectId}/secrets/smsecret-${uniqueId}/versions/smsecretversion-${uniqueId}",
+      "adminUsername": "oggadmin",
+      "certificate": "mock-certificate",
+      "credentialStore": 1,
+      "deployment": "deployment1",
+      "oggVersion": "21.3.0.0.0"
+    },
+    "updateTime": "2024-04-01T12:34:56.123456Z"
+  }
+}
+
+---
+
+GET https://secretmanager.googleapis.com/v1/projects/${projectId}/secrets/smsecret-${uniqueId}/versions/1?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Fsecrets%2Fsmsecret-${uniqueId}%2Fversions%2F1
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "etag": "abcdef0123A=",
+  "name": "projects/${projectNumber}/secrets/smsecret-${uniqueId}/versions/1",
+  "replicationStatus": {
+    "automatic": {}
+  },
+  "state": 1
+}
+
+---
+
+GET https://secretmanager.googleapis.com/v1/projects/${projectId}/secrets/smsecret-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Fsecrets%2Fsmsecret-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "etag": "abcdef0123A=",
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "name": "projects/${projectNumber}/secrets/smsecret-${uniqueId}",
+  "replication": {
+    "automatic": {}
+  }
+}
+
+---
+
+GET https://secretmanager.googleapis.com/v1/projects/${projectId}/secrets/smsecret-${uniqueId}/versions/1?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Fsecrets%2Fsmsecret-${uniqueId}%2Fversions%2F1
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "etag": "abcdef0123A=",
+  "name": "projects/${projectNumber}/secrets/smsecret-${uniqueId}/versions/1",
+  "replicationStatus": {
+    "automatic": {}
+  },
+  "state": 1
+}
+
+---
+
+POST https://secretmanager.googleapis.com/v1/projects/${projectId}/secrets/smsecret-${uniqueId}/versions/1:destroy?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Fsecrets%2Fsmsecret-${uniqueId}%2Fversions%2F1
+
+{
+  "etag": "abcdef0123A=",
+  "name": "projects/${projectId}/secrets/smsecret-${uniqueId}/versions/1"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "destroyTime": "2024-04-01T12:34:56.123456Z",
+  "etag": "abcdef0123A=",
+  "name": "projects/${projectNumber}/secrets/smsecret-${uniqueId}/versions/1",
+  "replicationStatus": {
+    "automatic": {}
+  },
+  "state": 3
+}
+
+---
+
+GET https://secretmanager.googleapis.com/v1/projects/${projectId}/secrets/smsecret-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Fsecrets%2Fsmsecret-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "etag": "abcdef0123A=",
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "name": "projects/${projectNumber}/secrets/smsecret-${uniqueId}",
+  "replication": {
+    "automatic": {}
+  }
+}
+
+---
+
+DELETE https://secretmanager.googleapis.com/v1/projects/${projectId}/secrets/smsecret-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Fsecrets%2Fsmsecret-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{}
+
+---
+
+GET https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/goldengateDeployments/goldengatedeployment-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2FgoldengateDeployments%2Fgoldengatedeployment-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "displayName": "Maximal GoldenGate Deployment",
+  "entitlementId": "entitlement-goldengatedeployment-${uniqueId}",
+  "gcpOracleZone": "us-east4-b-r1",
+  "labels": {
+    "env": "staging",
+    "team": "database-ops"
+  },
+  "name": "projects/${projectId}/locations/us-east4/goldengateDeployments/goldengatedeployment-${uniqueId}",
+  "ociUrl": "https://cloud.oracle.com/goldengate/deployments/ocid1.goldengatedeployment.oc1..goldengatedeployment-${uniqueId}",
+  "odbNetwork": "projects/${projectId}/locations/us-east4/odbNetworks/test-net",
+  "odbSubnet": "projects/${projectId}/locations/us-east4/odbNetworks/test-net/odbSubnets/test-subnet",
+  "properties": {
+    "cpuCoreCount": 2,
+    "deploymentType": "OGG",
+    "deploymentUrl": "https://goldengatedeployment-${uniqueId}.goldengate.us-east4.oraclecloud.com",
+    "description": "Maximal test deployment",
+    "environmentType": "PRODUCTION",
+    "fqdn": "goldengatedeployment-${uniqueId}.goldengate.us-east4.oraclecloud.com",
+    "healthy": true,
+    "isAutoScalingEnabled": true,
+    "licenseModel": 1,
+    "lifecycleState": 3,
+    "maintenanceConfig": {
+      "bundleReleaseUpgradePeriodDays": 90,
+      "interimReleaseUpgradePeriodDays": 30,
+      "isInterimReleaseAutoUpgradeEnabled": true,
+      "majorReleaseUpgradePeriodDays": 180,
+      "securityPatchUpgradePeriodDays": 14
+    },
+    "maintenanceWindow": {
+      "day": 1,
+      "startHour": 4
+    },
+    "ocid": "ocid1.goldengatedeployment.oc1..goldengatedeployment-${uniqueId}",
+    "oggData": {
+      "adminPasswordSecretVersion": "projects/${projectId}/secrets/smsecret-${uniqueId}/versions/smsecretversion-${uniqueId}",
       "adminUsername": "oggadmin",
       "certificate": "mock-certificate",
       "credentialStore": 1,
@@ -756,127 +836,3 @@ X-Xss-Protection: 0
     "@type": "type.googleapis.com/google.protobuf.Empty"
   }
 }
-
----
-
-GET https://secretmanager.googleapis.com/v1/projects/${projectNumber}/secrets/smsecret-${uniqueId}/versions/1?alt=json
-Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
-
-200 OK
-Content-Type: application/json; charset=UTF-8
-Server: ESF
-Vary: Origin
-Vary: X-Origin
-Vary: Referer
-X-Content-Type-Options: nosniff
-X-Frame-Options: SAMEORIGIN
-X-Xss-Protection: 0
-
-{
-  "createTime": "2024-04-01T12:34:56.123456Z",
-  "etag": "abcdef0123A=",
-  "name": "projects/${projectNumber}/secrets/smsecret-${uniqueId}/versions/1",
-  "replicationStatus": {
-    "automatic": {}
-  },
-  "state": "ENABLED"
-}
-
----
-
-GET https://secretmanager.googleapis.com/v1/projects/${projectNumber}/secrets/smsecret-${uniqueId}/versions/1:access?alt=json
-Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
-
-200 OK
-Content-Type: application/json; charset=UTF-8
-Server: ESF
-Vary: Origin
-Vary: X-Origin
-Vary: Referer
-X-Content-Type-Options: nosniff
-X-Frame-Options: SAMEORIGIN
-X-Xss-Protection: 0
-
-{
-  "name": "projects/${projectNumber}/secrets/smsecret-${uniqueId}/versions/1",
-  "payload": {
-    "data": "YlhsZmMyVmpjbVYw",
-    "dataCrc32c": "4076601651"
-  }
-}
-
----
-
-POST https://secretmanager.googleapis.com/v1/projects/${projectNumber}/secrets/smsecret-${uniqueId}/versions/1:destroy?alt=json
-Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
-
-200 OK
-Content-Type: application/json; charset=UTF-8
-Server: ESF
-Vary: Origin
-Vary: X-Origin
-Vary: Referer
-X-Content-Type-Options: nosniff
-X-Frame-Options: SAMEORIGIN
-X-Xss-Protection: 0
-
-{
-  "createTime": "2024-04-01T12:34:56.123456Z",
-  "destroyTime": "2024-04-01T12:34:56.123456Z",
-  "etag": "abcdef0123A=",
-  "name": "projects/${projectNumber}/secrets/smsecret-${uniqueId}/versions/1",
-  "replicationStatus": {
-    "automatic": {}
-  },
-  "state": "DESTROYED"
-}
-
----
-
-GET https://secretmanager.googleapis.com/v1/projects/${projectId}/secrets/smsecret-${uniqueId}?alt=json
-Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
-
-200 OK
-Content-Type: application/json; charset=UTF-8
-Server: ESF
-Vary: Origin
-Vary: X-Origin
-Vary: Referer
-X-Content-Type-Options: nosniff
-X-Frame-Options: SAMEORIGIN
-X-Xss-Protection: 0
-
-{
-  "createTime": "2024-04-01T12:34:56.123456Z",
-  "etag": "abcdef0123A=",
-  "labels": {
-    "cnrm-test": "true",
-    "managed-by-cnrm": "true"
-  },
-  "name": "projects/${projectNumber}/secrets/smsecret-${uniqueId}",
-  "replication": {
-    "automatic": {}
-  }
-}
-
----
-
-DELETE https://secretmanager.googleapis.com/v1/projects/${projectId}/secrets/smsecret-${uniqueId}?alt=json
-Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
-
-200 OK
-Content-Type: application/json; charset=UTF-8
-Server: ESF
-Vary: Origin
-Vary: X-Origin
-Vary: Referer
-X-Content-Type-Options: nosniff
-X-Frame-Options: SAMEORIGIN
-X-Xss-Protection: 0
-
-{}

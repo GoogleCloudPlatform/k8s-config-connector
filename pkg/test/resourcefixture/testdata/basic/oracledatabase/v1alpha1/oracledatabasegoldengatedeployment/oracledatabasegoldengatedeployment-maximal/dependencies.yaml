@@ -4,6 +4,7 @@ metadata:
   annotations:
     cnrm.cloud.google.com/reconcile-interval-in-seconds: "0"
     cnrm.cloud.google.com/project-id: ${projectId}
+    alpha.cnrm.cloud.google.com/reconciler: direct
   name: smsecret-${uniqueId}
 spec:
   replication:
@@ -15,6 +16,7 @@ metadata:
   annotations:
     cnrm.cloud.google.com/reconcile-interval-in-seconds: "0"
     cnrm.cloud.google.com/project-id: ${projectId}
+    alpha.cnrm.cloud.google.com/reconciler: direct
   name: smsecretversion-${uniqueId}
 spec:
   enabled: true
