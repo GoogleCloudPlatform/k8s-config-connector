@@ -38,8 +38,6 @@ var knownMissingExternalRefControllers = map[string]bool{
 	"redisclusterendpoint_controller.go":                       true,
 
 	// Issue #18834: Update() never sets status.ExternalRef (legacy scaffolding bug)
-	"computefirewallpolicyrule_controller.go":                                true,
-	"computetargettcpproxy_controller.go":                                    true,
 	"kmsimportjob_controller.go":                                             true,
 	"orgpolicycustomconstraint_controller.go":                                true,
 	"securesourcemanagerrepository_controller.go":                            true,
@@ -86,7 +84,6 @@ var knownMissingExternalRefControllers = map[string]bool{
 	"ccinsightsview_controller.go":                        true,
 	"cloudsecuritycompliancecloudcontrol_controller.go":   true,
 	"cloudsecuritycomplianceframework_controller.go":      true,
-	"computenetworkedgesecurityservice_controller.go":     true,
 	"configdeploymentgroup_controller.go":                 true,
 	"devicestreamingsession_controller.go":                true,
 	"discoveryenginelicenseconfig_controller.go":          true,
