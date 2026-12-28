@@ -38,7 +38,6 @@ var knownMissingExternalRefControllers = map[string]bool{
 	"redisclusterendpoint_controller.go":                       true,
 
 	// Issue #18834: Update() never sets status.ExternalRef (legacy scaffolding bug)
-	"orgpolicycustomconstraint_controller.go":                                true,
 	"securesourcemanagerrepository_controller.go":                            true,
 	"spannerbackupschedule_controller.go":                                    true,
 	"spannerinstance_controller.go":                                          true,
