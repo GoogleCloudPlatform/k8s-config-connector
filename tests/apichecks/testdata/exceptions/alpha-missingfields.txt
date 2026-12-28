@@ -7689,12 +7689,6 @@
 [missing_field] crd=oracledatabaseexadbvmclusters.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.timeZone.version" is not set in unstructured objects
 [missing_field] crd=oracledatabaseexadbvmclusters.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.vmFileSystemStorage.sizeInGBsPerNode" is not set in unstructured objects
 [missing_field] crd=oracledatabaseexascaledbstoragevaults.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.exadataInfrastructureRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=oracledatabasegoldengateconnections.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.gcpOracleZone" is not set in unstructured objects
-[missing_field] crd=oracledatabasegoldengateconnections.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.labels" is not set in unstructured objects
-[missing_field] crd=oracledatabasegoldengateconnections.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
-[missing_field] crd=oracledatabasegoldengateconnections.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.odbNetworkRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=oracledatabasegoldengateconnections.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.odbSubnetRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=oracledatabasegoldengateconnections.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=oracledatabasegoldengateconnections.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.amazonKinesisConnectionProperties.accessKeyID" is not set in unstructured objects
 [missing_field] crd=oracledatabasegoldengateconnections.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.amazonKinesisConnectionProperties.awsRegion" is not set in unstructured objects
 [missing_field] crd=oracledatabasegoldengateconnections.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.amazonKinesisConnectionProperties.endpoint" is not set in unstructured objects
@@ -7725,7 +7719,6 @@
 [missing_field] crd=oracledatabasegoldengateconnections.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.azureSynapseAnalyticsConnectionProperties.passwordSecretVersionRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=oracledatabasegoldengateconnections.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.azureSynapseAnalyticsConnectionProperties.technologyType" is not set in unstructured objects
 [missing_field] crd=oracledatabasegoldengateconnections.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.azureSynapseAnalyticsConnectionProperties.username" is not set in unstructured objects
-[missing_field] crd=oracledatabasegoldengateconnections.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.connectionType" is not set in unstructured objects
 [missing_field] crd=oracledatabasegoldengateconnections.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.databricksConnectionProperties.authenticationType" is not set in unstructured objects
 [missing_field] crd=oracledatabasegoldengateconnections.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.databricksConnectionProperties.clientID" is not set in unstructured objects
 [missing_field] crd=oracledatabasegoldengateconnections.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.databricksConnectionProperties.clientSecret" is not set in unstructured objects
@@ -7747,8 +7740,6 @@
 [missing_field] crd=oracledatabasegoldengateconnections.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.db2ConnectionProperties.sslServerCertificateFile" is not set in unstructured objects
 [missing_field] crd=oracledatabasegoldengateconnections.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.db2ConnectionProperties.technologyType" is not set in unstructured objects
 [missing_field] crd=oracledatabasegoldengateconnections.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.db2ConnectionProperties.username" is not set in unstructured objects
-[missing_field] crd=oracledatabasegoldengateconnections.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.description" is not set in unstructured objects
-[missing_field] crd=oracledatabasegoldengateconnections.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.displayName" is not set in unstructured objects
 [missing_field] crd=oracledatabasegoldengateconnections.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.elasticsearchConnectionProperties.authenticationType" is not set in unstructured objects
 [missing_field] crd=oracledatabasegoldengateconnections.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.elasticsearchConnectionProperties.fingerprint" is not set in unstructured objects
 [missing_field] crd=oracledatabasegoldengateconnections.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.elasticsearchConnectionProperties.password" is not set in unstructured objects
@@ -7757,8 +7748,6 @@
 [missing_field] crd=oracledatabasegoldengateconnections.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.elasticsearchConnectionProperties.servers" is not set in unstructured objects
 [missing_field] crd=oracledatabasegoldengateconnections.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.elasticsearchConnectionProperties.technologyType" is not set in unstructured objects
 [missing_field] crd=oracledatabasegoldengateconnections.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.elasticsearchConnectionProperties.username" is not set in unstructured objects
-[missing_field] crd=oracledatabasegoldengateconnections.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.genericConnectionProperties.host" is not set in unstructured objects
-[missing_field] crd=oracledatabasegoldengateconnections.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.genericConnectionProperties.technologyType" is not set in unstructured objects
 [missing_field] crd=oracledatabasegoldengateconnections.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.goldengateConnectionProperties.goldengateDeploymentRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=oracledatabasegoldengateconnections.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.goldengateConnectionProperties.host" is not set in unstructured objects
 [missing_field] crd=oracledatabasegoldengateconnections.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.goldengateConnectionProperties.password" is not set in unstructured objects
@@ -7965,7 +7954,6 @@
 [missing_field] crd=oracledatabasegoldengateconnections.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.redisConnectionProperties.trustStorePassword" is not set in unstructured objects
 [missing_field] crd=oracledatabasegoldengateconnections.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.redisConnectionProperties.trustStorePasswordSecretVersionRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=oracledatabasegoldengateconnections.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.redisConnectionProperties.username" is not set in unstructured objects
-[missing_field] crd=oracledatabasegoldengateconnections.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.routingMethod" is not set in unstructured objects
 [missing_field] crd=oracledatabasegoldengateconnections.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.snowflakeConnectionProperties.authenticationType" is not set in unstructured objects
 [missing_field] crd=oracledatabasegoldengateconnections.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.snowflakeConnectionProperties.connectionURL" is not set in unstructured objects
 [missing_field] crd=oracledatabasegoldengateconnections.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.snowflakeConnectionProperties.password" is not set in unstructured objects

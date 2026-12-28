@@ -1,0 +1,48 @@
+apiVersion: oracledatabase.cnrm.cloud.google.com/v1alpha1
+kind: OracleDatabaseGoldengateConnection
+metadata:
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 2
+  labels:
+    cnrm-test: "true"
+  name: oracledatabasegoldengateconnection-maximal-${uniqueId}
+  namespace: ${uniqueId}
+spec:
+  gcpOracleZone: us-east4-b-r1
+  labels:
+    env: staging
+    team: database-ops
+  location: us-east4
+  odbNetworkRef:
+    external: projects/${projectId}/locations/us-east4/odbNetworks/network-${uniqueId}
+  odbSubnetRef:
+    external: projects/${projectId}/locations/us-east4/odbNetworks/network-${uniqueId}/odbSubnets/subnet-${uniqueId}
+  projectRef:
+    external: ${projectId}
+  properties:
+    connectionType: GENERIC
+    description: Sample Goldengate Generic Connection
+    displayName: Maximal GoldenGate Connection
+    genericConnectionProperties:
+      host: generic.example.com
+      technologyType: GENERIC
+    routingMethod: SHARED_DEPLOYMENT_ENDPOINT
+status:
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  externalRef: projects/${projectId}/locations/us-east4/goldengateConnections/oracledatabasegoldengateconnection-maximal-${uniqueId}
+  observedGeneration: 2
+  observedState:
+    createTime: "1970-01-01T00:00:00Z"
+    entitlementID: entitlement-oracledatabasegoldengateconnection-maximal-${uniqueId}
+    ociURL: https://cloud.oracle.com/goldengate/connections/ocid1.goldengateconnection.oc1..oracledatabasegoldengateconnection-maximal-${uniqueId}
+    properties:
+      lifecycleState: ACTIVE
+      ocid: ocid1.goldengateconnection.oc1..oracledatabasegoldengateconnection-maximal-${uniqueId}
+      updateTime: "1970-01-01T00:00:00Z"
