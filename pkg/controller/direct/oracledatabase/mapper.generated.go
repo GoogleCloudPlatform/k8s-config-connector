@@ -44,6 +44,7 @@ func AllConnectionStringsObservedState_FromProto(mapCtx *direct.MapContext, in *
 	out.Medium = direct.LazyPtr(in.GetMedium())
 	return out
 }
+
 func AllConnectionStringsObservedState_ToProto(mapCtx *direct.MapContext, in *krm.AllConnectionStringsObservedState) *pb.AllConnectionStrings {
 	if in == nil {
 		return nil
@@ -54,6 +55,7 @@ func AllConnectionStringsObservedState_ToProto(mapCtx *direct.MapContext, in *kr
 	out.Medium = direct.ValueOf(in.Medium)
 	return out
 }
+
 func AmazonS3IcebergStorage_FromProto(mapCtx *direct.MapContext, in *pb.AmazonS3IcebergStorage) *krm.AmazonS3IcebergStorage {
 	if in == nil {
 		return nil
@@ -67,6 +69,7 @@ func AmazonS3IcebergStorage_FromProto(mapCtx *direct.MapContext, in *pb.AmazonS3
 	out.SecretAccessKeySecret = direct.LazyPtr(in.GetSecretAccessKeySecret())
 	return out
 }
+
 func AmazonS3IcebergStorage_ToProto(mapCtx *direct.MapContext, in *krm.AmazonS3IcebergStorage) *pb.AmazonS3IcebergStorage {
 	if in == nil {
 		return nil
@@ -80,6 +83,7 @@ func AmazonS3IcebergStorage_ToProto(mapCtx *direct.MapContext, in *krm.AmazonS3I
 	out.SecretAccessKeySecret = direct.ValueOf(in.SecretAccessKeySecret)
 	return out
 }
+
 func AutonomousDatabaseApexObservedState_FromProto(mapCtx *direct.MapContext, in *pb.AutonomousDatabaseApex) *krm.AutonomousDatabaseApexObservedState {
 	if in == nil {
 		return nil
@@ -89,6 +93,7 @@ func AutonomousDatabaseApexObservedState_FromProto(mapCtx *direct.MapContext, in
 	out.OrdsVersion = direct.LazyPtr(in.GetOrdsVersion())
 	return out
 }
+
 func AutonomousDatabaseApexObservedState_ToProto(mapCtx *direct.MapContext, in *krm.AutonomousDatabaseApexObservedState) *pb.AutonomousDatabaseApex {
 	if in == nil {
 		return nil
@@ -98,6 +103,7 @@ func AutonomousDatabaseApexObservedState_ToProto(mapCtx *direct.MapContext, in *
 	out.OrdsVersion = direct.ValueOf(in.OrdsVersion)
 	return out
 }
+
 func AutonomousDatabaseConnectionStringsObservedState_FromProto(mapCtx *direct.MapContext, in *pb.AutonomousDatabaseConnectionStrings) *krm.AutonomousDatabaseConnectionStringsObservedState {
 	if in == nil {
 		return nil
@@ -111,6 +117,7 @@ func AutonomousDatabaseConnectionStringsObservedState_FromProto(mapCtx *direct.M
 	out.Profiles = direct.Slice_FromProto(mapCtx, in.Profiles, DatabaseConnectionStringProfileObservedState_FromProto)
 	return out
 }
+
 func AutonomousDatabaseConnectionStringsObservedState_ToProto(mapCtx *direct.MapContext, in *krm.AutonomousDatabaseConnectionStringsObservedState) *pb.AutonomousDatabaseConnectionStrings {
 	if in == nil {
 		return nil
@@ -124,6 +131,7 @@ func AutonomousDatabaseConnectionStringsObservedState_ToProto(mapCtx *direct.Map
 	out.Profiles = direct.Slice_ToProto(mapCtx, in.Profiles, DatabaseConnectionStringProfileObservedState_ToProto)
 	return out
 }
+
 func AutonomousDatabaseConnectionURLsObservedState_FromProto(mapCtx *direct.MapContext, in *pb.AutonomousDatabaseConnectionUrls) *krm.AutonomousDatabaseConnectionURLsObservedState {
 	if in == nil {
 		return nil
@@ -139,6 +147,7 @@ func AutonomousDatabaseConnectionURLsObservedState_FromProto(mapCtx *direct.MapC
 	out.SQLDevWebURI = direct.LazyPtr(in.GetSqlDevWebUri())
 	return out
 }
+
 func AutonomousDatabaseConnectionURLsObservedState_ToProto(mapCtx *direct.MapContext, in *krm.AutonomousDatabaseConnectionURLsObservedState) *pb.AutonomousDatabaseConnectionUrls {
 	if in == nil {
 		return nil
@@ -154,6 +163,7 @@ func AutonomousDatabaseConnectionURLsObservedState_ToProto(mapCtx *direct.MapCon
 	out.SqlDevWebUri = direct.ValueOf(in.SQLDevWebURI)
 	return out
 }
+
 func AutonomousDatabaseProperties_FromProto(mapCtx *direct.MapContext, in *pb.AutonomousDatabaseProperties) *krm.AutonomousDatabaseProperties {
 	if in == nil {
 		return nil
@@ -227,6 +237,7 @@ func AutonomousDatabaseProperties_FromProto(mapCtx *direct.MapContext, in *pb.Au
 	out.RefreshableClone = in.RefreshableClone
 	return out
 }
+
 func AutonomousDatabaseProperties_ToProto(mapCtx *direct.MapContext, in *krm.AutonomousDatabaseProperties) *pb.AutonomousDatabaseProperties {
 	if in == nil {
 		return nil
@@ -300,6 +311,7 @@ func AutonomousDatabaseProperties_ToProto(mapCtx *direct.MapContext, in *krm.Aut
 	out.RefreshableClone = in.RefreshableClone
 	return out
 }
+
 func AutonomousDatabasePropertiesObservedState_FromProto(mapCtx *direct.MapContext, in *pb.AutonomousDatabaseProperties) *krm.AutonomousDatabasePropertiesObservedState {
 	if in == nil {
 		return nil
@@ -373,6 +385,7 @@ func AutonomousDatabasePropertiesObservedState_FromProto(mapCtx *direct.MapConte
 	// MISSING: RefreshableClone
 	return out
 }
+
 func AutonomousDatabasePropertiesObservedState_ToProto(mapCtx *direct.MapContext, in *krm.AutonomousDatabasePropertiesObservedState) *pb.AutonomousDatabaseProperties {
 	if in == nil {
 		return nil
@@ -446,6 +459,7 @@ func AutonomousDatabasePropertiesObservedState_ToProto(mapCtx *direct.MapContext
 	// MISSING: RefreshableClone
 	return out
 }
+
 func AutonomousDatabaseStandbySummaryObservedState_FromProto(mapCtx *direct.MapContext, in *pb.AutonomousDatabaseStandbySummary) *krm.AutonomousDatabaseStandbySummaryObservedState {
 	if in == nil {
 		return nil
@@ -458,6 +472,7 @@ func AutonomousDatabaseStandbySummaryObservedState_FromProto(mapCtx *direct.MapC
 	out.DisasterRecoveryRoleChangedTime = direct.StringTimestamp_FromProto(mapCtx, in.GetDisasterRecoveryRoleChangedTime())
 	return out
 }
+
 func AutonomousDatabaseStandbySummaryObservedState_ToProto(mapCtx *direct.MapContext, in *krm.AutonomousDatabaseStandbySummaryObservedState) *pb.AutonomousDatabaseStandbySummary {
 	if in == nil {
 		return nil
@@ -470,6 +485,7 @@ func AutonomousDatabaseStandbySummaryObservedState_ToProto(mapCtx *direct.MapCon
 	out.DisasterRecoveryRoleChangedTime = direct.StringTimestamp_ToProto(mapCtx, in.DisasterRecoveryRoleChangedTime)
 	return out
 }
+
 func AzureDataLakeStorageIcebergStorage_FromProto(mapCtx *direct.MapContext, in *pb.AzureDataLakeStorageIcebergStorage) *krm.AzureDataLakeStorageIcebergStorage {
 	if in == nil {
 		return nil
@@ -481,6 +497,7 @@ func AzureDataLakeStorageIcebergStorage_FromProto(mapCtx *direct.MapContext, in 
 	out.Endpoint = direct.LazyPtr(in.GetEndpoint())
 	return out
 }
+
 func AzureDataLakeStorageIcebergStorage_ToProto(mapCtx *direct.MapContext, in *krm.AzureDataLakeStorageIcebergStorage) *pb.AzureDataLakeStorageIcebergStorage {
 	if in == nil {
 		return nil
@@ -492,6 +509,7 @@ func AzureDataLakeStorageIcebergStorage_ToProto(mapCtx *direct.MapContext, in *k
 	out.Endpoint = direct.ValueOf(in.Endpoint)
 	return out
 }
+
 func CloudExadataInfrastructureProperties_FromProto(mapCtx *direct.MapContext, in *pb.CloudExadataInfrastructureProperties) *krm.CloudExadataInfrastructureProperties {
 	if in == nil {
 		return nil
@@ -530,6 +548,7 @@ func CloudExadataInfrastructureProperties_FromProto(mapCtx *direct.MapContext, i
 	// MISSING: ExascaleConfig
 	return out
 }
+
 func CloudExadataInfrastructureProperties_ToProto(mapCtx *direct.MapContext, in *krm.CloudExadataInfrastructureProperties) *pb.CloudExadataInfrastructureProperties {
 	if in == nil {
 		return nil
@@ -568,6 +587,7 @@ func CloudExadataInfrastructureProperties_ToProto(mapCtx *direct.MapContext, in 
 	// MISSING: ExascaleConfig
 	return out
 }
+
 func CloudExadataInfrastructurePropertiesObservedState_FromProto(mapCtx *direct.MapContext, in *pb.CloudExadataInfrastructureProperties) *krm.CloudExadataInfrastructurePropertiesObservedState {
 	if in == nil {
 		return nil
@@ -606,6 +626,7 @@ func CloudExadataInfrastructurePropertiesObservedState_FromProto(mapCtx *direct.
 	out.ExascaleConfig = ExascaleConfigObservedState_FromProto(mapCtx, in.GetExascaleConfig())
 	return out
 }
+
 func CloudExadataInfrastructurePropertiesObservedState_ToProto(mapCtx *direct.MapContext, in *krm.CloudExadataInfrastructurePropertiesObservedState) *pb.CloudExadataInfrastructureProperties {
 	if in == nil {
 		return nil
@@ -644,6 +665,7 @@ func CloudExadataInfrastructurePropertiesObservedState_ToProto(mapCtx *direct.Ma
 	out.ExascaleConfig = ExascaleConfigObservedState_ToProto(mapCtx, in.ExascaleConfig)
 	return out
 }
+
 func CloudVMClusterProperties_FromProto(mapCtx *direct.MapContext, in *pb.CloudVmClusterProperties) *krm.CloudVMClusterProperties {
 	if in == nil {
 		return nil
@@ -687,6 +709,7 @@ func CloudVMClusterProperties_FromProto(mapCtx *direct.MapContext, in *pb.CloudV
 	out.VMBackupStorageType = direct.Enum_FromProto(mapCtx, in.GetVmBackupStorageType())
 	return out
 }
+
 func CloudVMClusterProperties_ToProto(mapCtx *direct.MapContext, in *krm.CloudVMClusterProperties) *pb.CloudVmClusterProperties {
 	if in == nil {
 		return nil
@@ -730,6 +753,7 @@ func CloudVMClusterProperties_ToProto(mapCtx *direct.MapContext, in *krm.CloudVM
 	out.VmBackupStorageType = direct.Enum_ToProto[pb.CloudVmClusterProperties_VmBackupStorageType](mapCtx, in.VMBackupStorageType)
 	return out
 }
+
 func CloudVMClusterPropertiesObservedState_FromProto(mapCtx *direct.MapContext, in *pb.CloudVmClusterProperties) *krm.CloudVMClusterPropertiesObservedState {
 	if in == nil {
 		return nil
@@ -773,6 +797,7 @@ func CloudVMClusterPropertiesObservedState_FromProto(mapCtx *direct.MapContext, 
 	// MISSING: VMBackupStorageType
 	return out
 }
+
 func CloudVMClusterPropertiesObservedState_ToProto(mapCtx *direct.MapContext, in *krm.CloudVMClusterPropertiesObservedState) *pb.CloudVmClusterProperties {
 	if in == nil {
 		return nil
@@ -816,6 +841,7 @@ func CloudVMClusterPropertiesObservedState_ToProto(mapCtx *direct.MapContext, in
 	// MISSING: VMBackupStorageType
 	return out
 }
+
 func CustomerContact_FromProto(mapCtx *direct.MapContext, in *pb.CustomerContact) *krm.CustomerContact {
 	if in == nil {
 		return nil
@@ -824,6 +850,7 @@ func CustomerContact_FromProto(mapCtx *direct.MapContext, in *pb.CustomerContact
 	out.Email = direct.LazyPtr(in.GetEmail())
 	return out
 }
+
 func CustomerContact_ToProto(mapCtx *direct.MapContext, in *krm.CustomerContact) *pb.CustomerContact {
 	if in == nil {
 		return nil
@@ -832,6 +859,7 @@ func CustomerContact_ToProto(mapCtx *direct.MapContext, in *krm.CustomerContact)
 	out.Email = direct.ValueOf(in.Email)
 	return out
 }
+
 func CustomerContactWithRequired_FromProto(mapCtx *direct.MapContext, in *pb.CustomerContact) *krm.CustomerContactWithRequired {
 	if in == nil {
 		return nil
@@ -840,6 +868,7 @@ func CustomerContactWithRequired_FromProto(mapCtx *direct.MapContext, in *pb.Cus
 	out.Email = direct.LazyPtr(in.GetEmail())
 	return out
 }
+
 func CustomerContactWithRequired_ToProto(mapCtx *direct.MapContext, in *krm.CustomerContactWithRequired) *pb.CustomerContact {
 	if in == nil {
 		return nil
@@ -848,6 +877,7 @@ func CustomerContactWithRequired_ToProto(mapCtx *direct.MapContext, in *krm.Cust
 	out.Email = direct.ValueOf(in.Email)
 	return out
 }
+
 func DataCollectionOptions_FromProto(mapCtx *direct.MapContext, in *pb.DataCollectionOptions) *krm.DataCollectionOptions {
 	if in == nil {
 		return nil
@@ -858,6 +888,7 @@ func DataCollectionOptions_FromProto(mapCtx *direct.MapContext, in *pb.DataColle
 	out.IncidentLogsEnabled = direct.LazyPtr(in.GetIncidentLogsEnabled())
 	return out
 }
+
 func DataCollectionOptions_ToProto(mapCtx *direct.MapContext, in *krm.DataCollectionOptions) *pb.DataCollectionOptions {
 	if in == nil {
 		return nil
@@ -868,6 +899,7 @@ func DataCollectionOptions_ToProto(mapCtx *direct.MapContext, in *krm.DataCollec
 	out.IncidentLogsEnabled = direct.ValueOf(in.IncidentLogsEnabled)
 	return out
 }
+
 func DataCollectionOptionsCommon_FromProto(mapCtx *direct.MapContext, in *pb.DataCollectionOptionsCommon) *krm.DataCollectionOptionsCommon {
 	if in == nil {
 		return nil
@@ -878,6 +910,7 @@ func DataCollectionOptionsCommon_FromProto(mapCtx *direct.MapContext, in *pb.Dat
 	out.IsIncidentLogsEnabled = direct.LazyPtr(in.GetIsIncidentLogsEnabled())
 	return out
 }
+
 func DataCollectionOptionsCommon_ToProto(mapCtx *direct.MapContext, in *krm.DataCollectionOptionsCommon) *pb.DataCollectionOptionsCommon {
 	if in == nil {
 		return nil
@@ -888,6 +921,7 @@ func DataCollectionOptionsCommon_ToProto(mapCtx *direct.MapContext, in *krm.Data
 	out.IsIncidentLogsEnabled = direct.ValueOf(in.IsIncidentLogsEnabled)
 	return out
 }
+
 func DatabaseConnectionStringProfileObservedState_FromProto(mapCtx *direct.MapContext, in *pb.DatabaseConnectionStringProfile) *krm.DatabaseConnectionStringProfileObservedState {
 	if in == nil {
 		return nil
@@ -904,6 +938,7 @@ func DatabaseConnectionStringProfileObservedState_FromProto(mapCtx *direct.MapCo
 	out.Value = direct.LazyPtr(in.GetValue())
 	return out
 }
+
 func DatabaseConnectionStringProfileObservedState_ToProto(mapCtx *direct.MapContext, in *krm.DatabaseConnectionStringProfileObservedState) *pb.DatabaseConnectionStringProfile {
 	if in == nil {
 		return nil
@@ -920,6 +955,7 @@ func DatabaseConnectionStringProfileObservedState_ToProto(mapCtx *direct.MapCont
 	out.Value = direct.ValueOf(in.Value)
 	return out
 }
+
 func DeploymentDiagnosticDataObservedState_FromProto(mapCtx *direct.MapContext, in *pb.DeploymentDiagnosticData) *krm.DeploymentDiagnosticDataObservedState {
 	if in == nil {
 		return nil
@@ -933,6 +969,7 @@ func DeploymentDiagnosticDataObservedState_FromProto(mapCtx *direct.MapContext, 
 	out.DiagnosticEndTime = direct.StringTimestamp_FromProto(mapCtx, in.GetDiagnosticEndTime())
 	return out
 }
+
 func DeploymentDiagnosticDataObservedState_ToProto(mapCtx *direct.MapContext, in *krm.DeploymentDiagnosticDataObservedState) *pb.DeploymentDiagnosticData {
 	if in == nil {
 		return nil
@@ -946,6 +983,7 @@ func DeploymentDiagnosticDataObservedState_ToProto(mapCtx *direct.MapContext, in
 	out.DiagnosticEndTime = direct.StringTimestamp_ToProto(mapCtx, in.DiagnosticEndTime)
 	return out
 }
+
 func EncryptionKey_FromProto(mapCtx *direct.MapContext, in *pb.EncryptionKey) *krm.EncryptionKey {
 	if in == nil {
 		return nil
@@ -955,6 +993,7 @@ func EncryptionKey_FromProto(mapCtx *direct.MapContext, in *pb.EncryptionKey) *k
 	// MISSING: KMSKey
 	return out
 }
+
 func EncryptionKey_ToProto(mapCtx *direct.MapContext, in *krm.EncryptionKey) *pb.EncryptionKey {
 	if in == nil {
 		return nil
@@ -964,6 +1003,7 @@ func EncryptionKey_ToProto(mapCtx *direct.MapContext, in *krm.EncryptionKey) *pb
 	// MISSING: KMSKey
 	return out
 }
+
 func EncryptionKeyHistoryEntryObservedState_FromProto(mapCtx *direct.MapContext, in *pb.EncryptionKeyHistoryEntry) *krm.EncryptionKeyHistoryEntryObservedState {
 	if in == nil {
 		return nil
@@ -973,6 +1013,7 @@ func EncryptionKeyHistoryEntryObservedState_FromProto(mapCtx *direct.MapContext,
 	out.ActivationTime = direct.StringTimestamp_FromProto(mapCtx, in.GetActivationTime())
 	return out
 }
+
 func EncryptionKeyHistoryEntryObservedState_ToProto(mapCtx *direct.MapContext, in *krm.EncryptionKeyHistoryEntryObservedState) *pb.EncryptionKeyHistoryEntry {
 	if in == nil {
 		return nil
@@ -982,6 +1023,7 @@ func EncryptionKeyHistoryEntryObservedState_ToProto(mapCtx *direct.MapContext, i
 	out.ActivationTime = direct.StringTimestamp_ToProto(mapCtx, in.ActivationTime)
 	return out
 }
+
 func EncryptionKeyObservedState_FromProto(mapCtx *direct.MapContext, in *pb.EncryptionKey) *krm.EncryptionKeyObservedState {
 	if in == nil {
 		return nil
@@ -991,6 +1033,7 @@ func EncryptionKeyObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Encr
 	out.KMSKey = direct.LazyPtr(in.GetKmsKey())
 	return out
 }
+
 func EncryptionKeyObservedState_ToProto(mapCtx *direct.MapContext, in *krm.EncryptionKeyObservedState) *pb.EncryptionKey {
 	if in == nil {
 		return nil
@@ -1000,6 +1043,7 @@ func EncryptionKeyObservedState_ToProto(mapCtx *direct.MapContext, in *krm.Encry
 	out.KmsKey = direct.ValueOf(in.KMSKey)
 	return out
 }
+
 func ExadbVMClusterProperties_FromProto(mapCtx *direct.MapContext, in *pb.ExadbVmClusterProperties) *krm.ExadbVMClusterProperties {
 	if in == nil {
 		return nil
@@ -1028,6 +1072,7 @@ func ExadbVMClusterProperties_FromProto(mapCtx *direct.MapContext, in *pb.ExadbV
 	// MISSING: GiVersion
 	return out
 }
+
 func ExadbVMClusterProperties_ToProto(mapCtx *direct.MapContext, in *krm.ExadbVMClusterProperties) *pb.ExadbVmClusterProperties {
 	if in == nil {
 		return nil
@@ -1056,6 +1101,7 @@ func ExadbVMClusterProperties_ToProto(mapCtx *direct.MapContext, in *krm.ExadbVM
 	// MISSING: GiVersion
 	return out
 }
+
 func ExadbVMClusterPropertiesObservedState_FromProto(mapCtx *direct.MapContext, in *pb.ExadbVmClusterProperties) *krm.ExadbVMClusterPropertiesObservedState {
 	if in == nil {
 		return nil
@@ -1082,6 +1128,7 @@ func ExadbVMClusterPropertiesObservedState_FromProto(mapCtx *direct.MapContext, 
 	out.GiVersion = direct.LazyPtr(in.GetGiVersion())
 	return out
 }
+
 func ExadbVMClusterPropertiesObservedState_ToProto(mapCtx *direct.MapContext, in *krm.ExadbVMClusterPropertiesObservedState) *pb.ExadbVmClusterProperties {
 	if in == nil {
 		return nil
@@ -1108,6 +1155,7 @@ func ExadbVMClusterPropertiesObservedState_ToProto(mapCtx *direct.MapContext, in
 	out.GiVersion = direct.ValueOf(in.GiVersion)
 	return out
 }
+
 func ExascaleConfigObservedState_FromProto(mapCtx *direct.MapContext, in *pb.ExascaleConfig) *krm.ExascaleConfigObservedState {
 	if in == nil {
 		return nil
@@ -1119,6 +1167,7 @@ func ExascaleConfigObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Exa
 	out.AvailableVMStorageSizeGB = direct.LazyPtr(in.GetAvailableVmStorageSizeGb())
 	return out
 }
+
 func ExascaleConfigObservedState_ToProto(mapCtx *direct.MapContext, in *krm.ExascaleConfigObservedState) *pb.ExascaleConfig {
 	if in == nil {
 		return nil
@@ -1130,6 +1179,7 @@ func ExascaleConfigObservedState_ToProto(mapCtx *direct.MapContext, in *krm.Exas
 	out.AvailableVmStorageSizeGb = direct.ValueOf(in.AvailableVMStorageSizeGB)
 	return out
 }
+
 func ExascaleDbStorageDetails_FromProto(mapCtx *direct.MapContext, in *pb.ExascaleDbStorageDetails) *krm.ExascaleDbStorageDetails {
 	if in == nil {
 		return nil
@@ -1139,6 +1189,7 @@ func ExascaleDbStorageDetails_FromProto(mapCtx *direct.MapContext, in *pb.Exasca
 	out.TotalSizeGBs = direct.LazyPtr(in.GetTotalSizeGbs())
 	return out
 }
+
 func ExascaleDbStorageDetails_ToProto(mapCtx *direct.MapContext, in *krm.ExascaleDbStorageDetails) *pb.ExascaleDbStorageDetails {
 	if in == nil {
 		return nil
@@ -1148,6 +1199,7 @@ func ExascaleDbStorageDetails_ToProto(mapCtx *direct.MapContext, in *krm.Exascal
 	out.TotalSizeGbs = direct.ValueOf(in.TotalSizeGBs)
 	return out
 }
+
 func ExascaleDbStorageDetailsObservedState_FromProto(mapCtx *direct.MapContext, in *pb.ExascaleDbStorageDetails) *krm.ExascaleDbStorageDetailsObservedState {
 	if in == nil {
 		return nil
@@ -1157,6 +1209,7 @@ func ExascaleDbStorageDetailsObservedState_FromProto(mapCtx *direct.MapContext, 
 	// MISSING: TotalSizeGbs
 	return out
 }
+
 func ExascaleDbStorageDetailsObservedState_ToProto(mapCtx *direct.MapContext, in *krm.ExascaleDbStorageDetailsObservedState) *pb.ExascaleDbStorageDetails {
 	if in == nil {
 		return nil
@@ -1166,6 +1219,7 @@ func ExascaleDbStorageDetailsObservedState_ToProto(mapCtx *direct.MapContext, in
 	// MISSING: TotalSizeGbs
 	return out
 }
+
 func ExascaleDbStorageVaultProperties_FromProto(mapCtx *direct.MapContext, in *pb.ExascaleDbStorageVaultProperties) *krm.ExascaleDbStorageVaultProperties {
 	if in == nil {
 		return nil
@@ -1184,6 +1238,7 @@ func ExascaleDbStorageVaultProperties_FromProto(mapCtx *direct.MapContext, in *p
 	// MISSING: AvailableShapeAttributes
 	return out
 }
+
 func ExascaleDbStorageVaultProperties_ToProto(mapCtx *direct.MapContext, in *krm.ExascaleDbStorageVaultProperties) *pb.ExascaleDbStorageVaultProperties {
 	if in == nil {
 		return nil
@@ -1202,6 +1257,7 @@ func ExascaleDbStorageVaultProperties_ToProto(mapCtx *direct.MapContext, in *krm
 	// MISSING: AvailableShapeAttributes
 	return out
 }
+
 func ExascaleDbStorageVaultPropertiesObservedState_FromProto(mapCtx *direct.MapContext, in *pb.ExascaleDbStorageVaultProperties) *krm.ExascaleDbStorageVaultPropertiesObservedState {
 	if in == nil {
 		return nil
@@ -1220,6 +1276,7 @@ func ExascaleDbStorageVaultPropertiesObservedState_FromProto(mapCtx *direct.MapC
 	out.AvailableShapeAttributes = direct.EnumSlice_FromProto(mapCtx, in.AvailableShapeAttributes)
 	return out
 }
+
 func ExascaleDbStorageVaultPropertiesObservedState_ToProto(mapCtx *direct.MapContext, in *krm.ExascaleDbStorageVaultPropertiesObservedState) *pb.ExascaleDbStorageVaultProperties {
 	if in == nil {
 		return nil
@@ -1238,6 +1295,7 @@ func ExascaleDbStorageVaultPropertiesObservedState_ToProto(mapCtx *direct.MapCon
 	out.AvailableShapeAttributes = direct.EnumSlice_ToProto[pb.ExascaleDbStorageVaultProperties_ShapeAttribute](mapCtx, in.AvailableShapeAttributes)
 	return out
 }
+
 func GlueIcebergCatalog_FromProto(mapCtx *direct.MapContext, in *pb.GlueIcebergCatalog) *krm.GlueIcebergCatalog {
 	if in == nil {
 		return nil
@@ -1246,6 +1304,7 @@ func GlueIcebergCatalog_FromProto(mapCtx *direct.MapContext, in *pb.GlueIcebergC
 	out.GlueID = direct.LazyPtr(in.GetGlueId())
 	return out
 }
+
 func GlueIcebergCatalog_ToProto(mapCtx *direct.MapContext, in *krm.GlueIcebergCatalog) *pb.GlueIcebergCatalog {
 	if in == nil {
 		return nil
@@ -1254,6 +1313,7 @@ func GlueIcebergCatalog_ToProto(mapCtx *direct.MapContext, in *krm.GlueIcebergCa
 	out.GlueId = direct.ValueOf(in.GlueID)
 	return out
 }
+
 func GoldengateAmazonKinesisConnectionProperties_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateAmazonKinesisConnectionProperties) *krm.GoldengateAmazonKinesisConnectionProperties {
 	if in == nil {
 		return nil
@@ -1266,6 +1326,7 @@ func GoldengateAmazonKinesisConnectionProperties_FromProto(mapCtx *direct.MapCon
 	out.AwsRegion = direct.LazyPtr(in.GetAwsRegion())
 	return out
 }
+
 func GoldengateAmazonKinesisConnectionProperties_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateAmazonKinesisConnectionProperties) *pb.GoldengateAmazonKinesisConnectionProperties {
 	if in == nil {
 		return nil
@@ -1278,46 +1339,21 @@ func GoldengateAmazonKinesisConnectionProperties_ToProto(mapCtx *direct.MapConte
 	out.AwsRegion = direct.ValueOf(in.AwsRegion)
 	return out
 }
-func GoldengateAmazonRedshiftConnectionProperties_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateAmazonRedshiftConnectionProperties) *krm.GoldengateAmazonRedshiftConnectionProperties {
-	if in == nil {
-		return nil
-	}
-	out := &krm.GoldengateAmazonRedshiftConnectionProperties{}
-	out.Password = direct.LazyPtr(in.GetPassword())
-	out.PasswordSecretVersion = direct.LazyPtr(in.GetPasswordSecretVersion())
-	out.TechnologyType = direct.LazyPtr(in.GetTechnologyType())
-	out.ConnectionURL = direct.LazyPtr(in.GetConnectionUrl())
-	out.Username = direct.LazyPtr(in.GetUsername())
-	return out
-}
-func GoldengateAmazonRedshiftConnectionProperties_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateAmazonRedshiftConnectionProperties) *pb.GoldengateAmazonRedshiftConnectionProperties {
-	if in == nil {
-		return nil
-	}
-	out := &pb.GoldengateAmazonRedshiftConnectionProperties{}
-	if oneof := GoldengateAmazonRedshiftConnectionProperties_Password_ToProto(mapCtx, in.Password); oneof != nil {
-		out.ConnectionPasswordOptions = oneof
-	}
-	if oneof := GoldengateAmazonRedshiftConnectionProperties_PasswordSecretVersion_ToProto(mapCtx, in.PasswordSecretVersion); oneof != nil {
-		out.ConnectionPasswordOptions = oneof
-	}
-	out.TechnologyType = direct.ValueOf(in.TechnologyType)
-	out.ConnectionUrl = direct.ValueOf(in.ConnectionURL)
-	out.Username = direct.ValueOf(in.Username)
-	return out
-}
+
 func GoldengateAmazonRedshiftConnectionProperties_Password_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateAmazonRedshiftConnectionProperties_Password {
 	if in == nil {
 		return nil
 	}
 	return &pb.GoldengateAmazonRedshiftConnectionProperties_Password{Password: *in}
 }
+
 func GoldengateAmazonRedshiftConnectionProperties_PasswordSecretVersion_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateAmazonRedshiftConnectionProperties_PasswordSecretVersion {
 	if in == nil {
 		return nil
 	}
 	return &pb.GoldengateAmazonRedshiftConnectionProperties_PasswordSecretVersion{PasswordSecretVersion: *in}
 }
+
 func GoldengateAmazonS3ConnectionProperties_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateAmazonS3ConnectionProperties) *krm.GoldengateAmazonS3ConnectionProperties {
 	if in == nil {
 		return nil
@@ -1330,6 +1366,7 @@ func GoldengateAmazonS3ConnectionProperties_FromProto(mapCtx *direct.MapContext,
 	out.Region = direct.LazyPtr(in.GetRegion())
 	return out
 }
+
 func GoldengateAmazonS3ConnectionProperties_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateAmazonS3ConnectionProperties) *pb.GoldengateAmazonS3ConnectionProperties {
 	if in == nil {
 		return nil
@@ -1342,6 +1379,7 @@ func GoldengateAmazonS3ConnectionProperties_ToProto(mapCtx *direct.MapContext, i
 	out.Region = direct.ValueOf(in.Region)
 	return out
 }
+
 func GoldengateAzureDataLakeStorageConnectionProperties_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateAzureDataLakeStorageConnectionProperties) *krm.GoldengateAzureDataLakeStorageConnectionProperties {
 	if in == nil {
 		return nil
@@ -1359,6 +1397,7 @@ func GoldengateAzureDataLakeStorageConnectionProperties_FromProto(mapCtx *direct
 	out.AzureAuthorityHost = direct.LazyPtr(in.GetAzureAuthorityHost())
 	return out
 }
+
 func GoldengateAzureDataLakeStorageConnectionProperties_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateAzureDataLakeStorageConnectionProperties) *pb.GoldengateAzureDataLakeStorageConnectionProperties {
 	if in == nil {
 		return nil
@@ -1376,46 +1415,21 @@ func GoldengateAzureDataLakeStorageConnectionProperties_ToProto(mapCtx *direct.M
 	out.AzureAuthorityHost = direct.ValueOf(in.AzureAuthorityHost)
 	return out
 }
-func GoldengateAzureSynapseAnalyticsConnectionProperties_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateAzureSynapseAnalyticsConnectionProperties) *krm.GoldengateAzureSynapseAnalyticsConnectionProperties {
-	if in == nil {
-		return nil
-	}
-	out := &krm.GoldengateAzureSynapseAnalyticsConnectionProperties{}
-	out.Password = direct.LazyPtr(in.GetPassword())
-	out.PasswordSecretVersion = direct.LazyPtr(in.GetPasswordSecretVersion())
-	out.TechnologyType = direct.LazyPtr(in.GetTechnologyType())
-	out.ConnectionString = direct.LazyPtr(in.GetConnectionString())
-	out.Username = direct.LazyPtr(in.GetUsername())
-	return out
-}
-func GoldengateAzureSynapseAnalyticsConnectionProperties_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateAzureSynapseAnalyticsConnectionProperties) *pb.GoldengateAzureSynapseAnalyticsConnectionProperties {
-	if in == nil {
-		return nil
-	}
-	out := &pb.GoldengateAzureSynapseAnalyticsConnectionProperties{}
-	if oneof := GoldengateAzureSynapseAnalyticsConnectionProperties_Password_ToProto(mapCtx, in.Password); oneof != nil {
-		out.ConnectionPasswordOptions = oneof
-	}
-	if oneof := GoldengateAzureSynapseAnalyticsConnectionProperties_PasswordSecretVersion_ToProto(mapCtx, in.PasswordSecretVersion); oneof != nil {
-		out.ConnectionPasswordOptions = oneof
-	}
-	out.TechnologyType = direct.ValueOf(in.TechnologyType)
-	out.ConnectionString = direct.ValueOf(in.ConnectionString)
-	out.Username = direct.ValueOf(in.Username)
-	return out
-}
+
 func GoldengateAzureSynapseAnalyticsConnectionProperties_Password_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateAzureSynapseAnalyticsConnectionProperties_Password {
 	if in == nil {
 		return nil
 	}
 	return &pb.GoldengateAzureSynapseAnalyticsConnectionProperties_Password{Password: *in}
 }
+
 func GoldengateAzureSynapseAnalyticsConnectionProperties_PasswordSecretVersion_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateAzureSynapseAnalyticsConnectionProperties_PasswordSecretVersion {
 	if in == nil {
 		return nil
 	}
 	return &pb.GoldengateAzureSynapseAnalyticsConnectionProperties_PasswordSecretVersion{PasswordSecretVersion: *in}
 }
+
 func GoldengateBackupScheduleObservedState_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateBackupSchedule) *krm.GoldengateBackupScheduleObservedState {
 	if in == nil {
 		return nil
@@ -1429,6 +1443,7 @@ func GoldengateBackupScheduleObservedState_FromProto(mapCtx *direct.MapContext, 
 	out.BackupScheduledTime = direct.StringTimestamp_FromProto(mapCtx, in.GetBackupScheduledTime())
 	return out
 }
+
 func GoldengateBackupScheduleObservedState_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateBackupScheduleObservedState) *pb.GoldengateBackupSchedule {
 	if in == nil {
 		return nil
@@ -1442,6 +1457,7 @@ func GoldengateBackupScheduleObservedState_ToProto(mapCtx *direct.MapContext, in
 	out.BackupScheduledTime = direct.StringTimestamp_ToProto(mapCtx, in.BackupScheduledTime)
 	return out
 }
+
 func GoldengateConnectionProperties_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateConnectionProperties) *krm.GoldengateConnectionProperties {
 	if in == nil {
 		return nil
@@ -1487,6 +1503,7 @@ func GoldengateConnectionProperties_FromProto(mapCtx *direct.MapContext, in *pb.
 	// MISSING: IngressIPAddresses
 	return out
 }
+
 func GoldengateConnectionProperties_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateConnectionProperties) *pb.GoldengateConnectionProperties {
 	if in == nil {
 		return nil
@@ -1590,6 +1607,7 @@ func GoldengateConnectionProperties_ToProto(mapCtx *direct.MapContext, in *krm.G
 	// MISSING: IngressIPAddresses
 	return out
 }
+
 func GoldengateConnectionPropertiesObservedState_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateConnectionProperties) *krm.GoldengateConnectionPropertiesObservedState {
 	if in == nil {
 		return nil
@@ -1635,6 +1653,7 @@ func GoldengateConnectionPropertiesObservedState_FromProto(mapCtx *direct.MapCon
 	out.IngressIPAddresses = in.IngressIpAddresses
 	return out
 }
+
 func GoldengateConnectionPropertiesObservedState_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateConnectionPropertiesObservedState) *pb.GoldengateConnectionProperties {
 	if in == nil {
 		return nil
@@ -1680,106 +1699,35 @@ func GoldengateConnectionPropertiesObservedState_ToProto(mapCtx *direct.MapConte
 	out.IngressIpAddresses = in.IngressIPAddresses
 	return out
 }
-func GoldengateDatabricksConnectionProperties_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateDatabricksConnectionProperties) *krm.GoldengateDatabricksConnectionProperties {
-	if in == nil {
-		return nil
-	}
-	out := &krm.GoldengateDatabricksConnectionProperties{}
-	out.Password = direct.LazyPtr(in.GetPassword())
-	out.PasswordSecretVersion = direct.LazyPtr(in.GetPasswordSecretVersion())
-	out.TechnologyType = direct.LazyPtr(in.GetTechnologyType())
-	out.AuthenticationType = direct.Enum_FromProto(mapCtx, in.GetAuthenticationType())
-	out.ConnectionURL = direct.LazyPtr(in.GetConnectionUrl())
-	out.ClientID = direct.LazyPtr(in.GetClientId())
-	out.ClientSecret = direct.LazyPtr(in.GetClientSecret())
-	out.StorageCredential = direct.LazyPtr(in.GetStorageCredential())
-	return out
-}
-func GoldengateDatabricksConnectionProperties_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateDatabricksConnectionProperties) *pb.GoldengateDatabricksConnectionProperties {
-	if in == nil {
-		return nil
-	}
-	out := &pb.GoldengateDatabricksConnectionProperties{}
-	if oneof := GoldengateDatabricksConnectionProperties_Password_ToProto(mapCtx, in.Password); oneof != nil {
-		out.ConnectionPasswordOptions = oneof
-	}
-	if oneof := GoldengateDatabricksConnectionProperties_PasswordSecretVersion_ToProto(mapCtx, in.PasswordSecretVersion); oneof != nil {
-		out.ConnectionPasswordOptions = oneof
-	}
-	out.TechnologyType = direct.ValueOf(in.TechnologyType)
-	out.AuthenticationType = direct.Enum_ToProto[pb.GoldengateDatabricksConnectionProperties_DatabricksAuthenticationType](mapCtx, in.AuthenticationType)
-	out.ConnectionUrl = direct.ValueOf(in.ConnectionURL)
-	out.ClientId = direct.ValueOf(in.ClientID)
-	out.ClientSecret = direct.ValueOf(in.ClientSecret)
-	out.StorageCredential = direct.ValueOf(in.StorageCredential)
-	return out
-}
+
 func GoldengateDatabricksConnectionProperties_Password_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateDatabricksConnectionProperties_Password {
 	if in == nil {
 		return nil
 	}
 	return &pb.GoldengateDatabricksConnectionProperties_Password{Password: *in}
 }
+
 func GoldengateDatabricksConnectionProperties_PasswordSecretVersion_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateDatabricksConnectionProperties_PasswordSecretVersion {
 	if in == nil {
 		return nil
 	}
 	return &pb.GoldengateDatabricksConnectionProperties_PasswordSecretVersion{PasswordSecretVersion: *in}
 }
-func GoldengateDb2ConnectionProperties_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateDb2ConnectionProperties) *krm.GoldengateDb2ConnectionProperties {
-	if in == nil {
-		return nil
-	}
-	out := &krm.GoldengateDb2ConnectionProperties{}
-	out.Password = direct.LazyPtr(in.GetPassword())
-	out.PasswordSecretVersion = direct.LazyPtr(in.GetPasswordSecretVersion())
-	out.TechnologyType = direct.LazyPtr(in.GetTechnologyType())
-	out.Host = direct.LazyPtr(in.GetHost())
-	out.Port = direct.LazyPtr(in.GetPort())
-	out.Database = direct.LazyPtr(in.GetDatabase())
-	out.Username = direct.LazyPtr(in.GetUsername())
-	out.SecurityProtocol = direct.Enum_FromProto(mapCtx, in.GetSecurityProtocol())
-	out.AdditionalAttributes = direct.Slice_FromProto(mapCtx, in.AdditionalAttributes, NameValuePair_FromProto)
-	out.SSLClientKeystoredbFile = direct.LazyPtr(in.GetSslClientKeystoredbFile())
-	out.SSLClientKeystashFile = direct.LazyPtr(in.GetSslClientKeystashFile())
-	out.SSLServerCertificateFile = direct.LazyPtr(in.GetSslServerCertificateFile())
-	return out
-}
-func GoldengateDb2ConnectionProperties_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateDb2ConnectionProperties) *pb.GoldengateDb2ConnectionProperties {
-	if in == nil {
-		return nil
-	}
-	out := &pb.GoldengateDb2ConnectionProperties{}
-	if oneof := GoldengateDb2ConnectionProperties_Password_ToProto(mapCtx, in.Password); oneof != nil {
-		out.ConnectionPasswordOptions = oneof
-	}
-	if oneof := GoldengateDb2ConnectionProperties_PasswordSecretVersion_ToProto(mapCtx, in.PasswordSecretVersion); oneof != nil {
-		out.ConnectionPasswordOptions = oneof
-	}
-	out.TechnologyType = direct.ValueOf(in.TechnologyType)
-	out.Host = direct.ValueOf(in.Host)
-	out.Port = direct.ValueOf(in.Port)
-	out.Database = direct.ValueOf(in.Database)
-	out.Username = direct.ValueOf(in.Username)
-	out.SecurityProtocol = direct.Enum_ToProto[pb.GoldengateDb2ConnectionProperties_Db2SecurityProtocol](mapCtx, in.SecurityProtocol)
-	out.AdditionalAttributes = direct.Slice_ToProto(mapCtx, in.AdditionalAttributes, NameValuePair_ToProto)
-	out.SslClientKeystoredbFile = direct.ValueOf(in.SSLClientKeystoredbFile)
-	out.SslClientKeystashFile = direct.ValueOf(in.SSLClientKeystashFile)
-	out.SslServerCertificateFile = direct.ValueOf(in.SSLServerCertificateFile)
-	return out
-}
+
 func GoldengateDb2ConnectionProperties_Password_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateDb2ConnectionProperties_Password {
 	if in == nil {
 		return nil
 	}
 	return &pb.GoldengateDb2ConnectionProperties_Password{Password: *in}
 }
+
 func GoldengateDb2ConnectionProperties_PasswordSecretVersion_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateDb2ConnectionProperties_PasswordSecretVersion {
 	if in == nil {
 		return nil
 	}
 	return &pb.GoldengateDb2ConnectionProperties_PasswordSecretVersion{PasswordSecretVersion: *in}
 }
+
 func GoldengateDeploymentLockObservedState_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateDeploymentLock) *krm.GoldengateDeploymentLockObservedState {
 	if in == nil {
 		return nil
@@ -1792,6 +1740,7 @@ func GoldengateDeploymentLockObservedState_FromProto(mapCtx *direct.MapContext, 
 	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
 	return out
 }
+
 func GoldengateDeploymentLockObservedState_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateDeploymentLockObservedState) *pb.GoldengateDeploymentLock {
 	if in == nil {
 		return nil
@@ -1804,6 +1753,7 @@ func GoldengateDeploymentLockObservedState_ToProto(mapCtx *direct.MapContext, in
 	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
 	return out
 }
+
 func GoldengateDeploymentProperties_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateDeploymentProperties) *krm.GoldengateDeploymentProperties {
 	if in == nil {
 		return nil
@@ -1853,6 +1803,7 @@ func GoldengateDeploymentProperties_FromProto(mapCtx *direct.MapContext, in *pb.
 	// MISSING: Placements
 	return out
 }
+
 func GoldengateDeploymentProperties_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateDeploymentProperties) *pb.GoldengateDeploymentProperties {
 	if in == nil {
 		return nil
@@ -1902,6 +1853,7 @@ func GoldengateDeploymentProperties_ToProto(mapCtx *direct.MapContext, in *krm.G
 	// MISSING: Placements
 	return out
 }
+
 func GoldengateDeploymentPropertiesObservedState_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateDeploymentProperties) *krm.GoldengateDeploymentPropertiesObservedState {
 	if in == nil {
 		return nil
@@ -1951,6 +1903,7 @@ func GoldengateDeploymentPropertiesObservedState_FromProto(mapCtx *direct.MapCon
 	out.Placements = direct.Slice_FromProto(mapCtx, in.Placements, GoldengatePlacementObservedState_FromProto)
 	return out
 }
+
 func GoldengateDeploymentPropertiesObservedState_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateDeploymentPropertiesObservedState) *pb.GoldengateDeploymentProperties {
 	if in == nil {
 		return nil
@@ -2000,52 +1953,21 @@ func GoldengateDeploymentPropertiesObservedState_ToProto(mapCtx *direct.MapConte
 	out.Placements = direct.Slice_ToProto(mapCtx, in.Placements, GoldengatePlacementObservedState_ToProto)
 	return out
 }
-func GoldengateElasticsearchConnectionProperties_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateElasticsearchConnectionProperties) *krm.GoldengateElasticsearchConnectionProperties {
-	if in == nil {
-		return nil
-	}
-	out := &krm.GoldengateElasticsearchConnectionProperties{}
-	out.Password = direct.LazyPtr(in.GetPassword())
-	out.PasswordSecretVersion = direct.LazyPtr(in.GetPasswordSecretVersion())
-	out.TechnologyType = direct.LazyPtr(in.GetTechnologyType())
-	out.Servers = direct.LazyPtr(in.GetServers())
-	out.SecurityProtocol = direct.Enum_FromProto(mapCtx, in.GetSecurityProtocol())
-	out.AuthenticationType = direct.Enum_FromProto(mapCtx, in.GetAuthenticationType())
-	out.Username = direct.LazyPtr(in.GetUsername())
-	out.Fingerprint = direct.LazyPtr(in.GetFingerprint())
-	return out
-}
-func GoldengateElasticsearchConnectionProperties_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateElasticsearchConnectionProperties) *pb.GoldengateElasticsearchConnectionProperties {
-	if in == nil {
-		return nil
-	}
-	out := &pb.GoldengateElasticsearchConnectionProperties{}
-	if oneof := GoldengateElasticsearchConnectionProperties_Password_ToProto(mapCtx, in.Password); oneof != nil {
-		out.ConnectionPasswordOptions = oneof
-	}
-	if oneof := GoldengateElasticsearchConnectionProperties_PasswordSecretVersion_ToProto(mapCtx, in.PasswordSecretVersion); oneof != nil {
-		out.ConnectionPasswordOptions = oneof
-	}
-	out.TechnologyType = direct.ValueOf(in.TechnologyType)
-	out.Servers = direct.ValueOf(in.Servers)
-	out.SecurityProtocol = direct.Enum_ToProto[pb.GoldengateElasticsearchConnectionProperties_ElasticsearchSecurityProtocol](mapCtx, in.SecurityProtocol)
-	out.AuthenticationType = direct.Enum_ToProto[pb.GoldengateElasticsearchConnectionProperties_ElasticsearchAuthenticationType](mapCtx, in.AuthenticationType)
-	out.Username = direct.ValueOf(in.Username)
-	out.Fingerprint = direct.ValueOf(in.Fingerprint)
-	return out
-}
+
 func GoldengateElasticsearchConnectionProperties_Password_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateElasticsearchConnectionProperties_Password {
 	if in == nil {
 		return nil
 	}
 	return &pb.GoldengateElasticsearchConnectionProperties_Password{Password: *in}
 }
+
 func GoldengateElasticsearchConnectionProperties_PasswordSecretVersion_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateElasticsearchConnectionProperties_PasswordSecretVersion {
 	if in == nil {
 		return nil
 	}
 	return &pb.GoldengateElasticsearchConnectionProperties_PasswordSecretVersion{PasswordSecretVersion: *in}
 }
+
 func GoldengateGenericConnectionProperties_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateGenericConnectionProperties) *krm.GoldengateGenericConnectionProperties {
 	if in == nil {
 		return nil
@@ -2055,6 +1977,7 @@ func GoldengateGenericConnectionProperties_FromProto(mapCtx *direct.MapContext, 
 	out.Host = direct.LazyPtr(in.GetHost())
 	return out
 }
+
 func GoldengateGenericConnectionProperties_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateGenericConnectionProperties) *pb.GoldengateGenericConnectionProperties {
 	if in == nil {
 		return nil
@@ -2064,50 +1987,21 @@ func GoldengateGenericConnectionProperties_ToProto(mapCtx *direct.MapContext, in
 	out.Host = direct.ValueOf(in.Host)
 	return out
 }
-func GoldengateGoldengateConnectionProperties_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateGoldengateConnectionProperties) *krm.GoldengateGoldengateConnectionProperties {
-	if in == nil {
-		return nil
-	}
-	out := &krm.GoldengateGoldengateConnectionProperties{}
-	out.Password = direct.LazyPtr(in.GetPassword())
-	out.PasswordSecretVersion = direct.LazyPtr(in.GetPasswordSecretVersion())
-	out.TechnologyType = direct.LazyPtr(in.GetTechnologyType())
-	out.GoldengateDeploymentID = direct.LazyPtr(in.GetGoldengateDeploymentId())
-	out.Host = direct.LazyPtr(in.GetHost())
-	out.Port = direct.LazyPtr(in.GetPort())
-	out.Username = direct.LazyPtr(in.GetUsername())
-	return out
-}
-func GoldengateGoldengateConnectionProperties_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateGoldengateConnectionProperties) *pb.GoldengateGoldengateConnectionProperties {
-	if in == nil {
-		return nil
-	}
-	out := &pb.GoldengateGoldengateConnectionProperties{}
-	if oneof := GoldengateGoldengateConnectionProperties_Password_ToProto(mapCtx, in.Password); oneof != nil {
-		out.ConnectionPasswordOptions = oneof
-	}
-	if oneof := GoldengateGoldengateConnectionProperties_PasswordSecretVersion_ToProto(mapCtx, in.PasswordSecretVersion); oneof != nil {
-		out.ConnectionPasswordOptions = oneof
-	}
-	out.TechnologyType = direct.ValueOf(in.TechnologyType)
-	out.GoldengateDeploymentId = direct.ValueOf(in.GoldengateDeploymentID)
-	out.Host = direct.ValueOf(in.Host)
-	out.Port = direct.ValueOf(in.Port)
-	out.Username = direct.ValueOf(in.Username)
-	return out
-}
+
 func GoldengateGoldengateConnectionProperties_Password_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateGoldengateConnectionProperties_Password {
 	if in == nil {
 		return nil
 	}
 	return &pb.GoldengateGoldengateConnectionProperties_Password{Password: *in}
 }
+
 func GoldengateGoldengateConnectionProperties_PasswordSecretVersion_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateGoldengateConnectionProperties_PasswordSecretVersion {
 	if in == nil {
 		return nil
 	}
 	return &pb.GoldengateGoldengateConnectionProperties_PasswordSecretVersion{PasswordSecretVersion: *in}
 }
+
 func GoldengateGoogleBigQueryConnectionProperties_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateGoogleBigQueryConnectionProperties) *krm.GoldengateGoogleBigQueryConnectionProperties {
 	if in == nil {
 		return nil
@@ -2117,6 +2011,7 @@ func GoldengateGoogleBigQueryConnectionProperties_FromProto(mapCtx *direct.MapCo
 	out.ServiceAccountKeyFile = direct.LazyPtr(in.GetServiceAccountKeyFile())
 	return out
 }
+
 func GoldengateGoogleBigQueryConnectionProperties_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateGoogleBigQueryConnectionProperties) *pb.GoldengateGoogleBigQueryConnectionProperties {
 	if in == nil {
 		return nil
@@ -2126,6 +2021,7 @@ func GoldengateGoogleBigQueryConnectionProperties_ToProto(mapCtx *direct.MapCont
 	out.ServiceAccountKeyFile = direct.ValueOf(in.ServiceAccountKeyFile)
 	return out
 }
+
 func GoldengateGoogleCloudStorageConnectionProperties_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateGoogleCloudStorageConnectionProperties) *krm.GoldengateGoogleCloudStorageConnectionProperties {
 	if in == nil {
 		return nil
@@ -2135,6 +2031,7 @@ func GoldengateGoogleCloudStorageConnectionProperties_FromProto(mapCtx *direct.M
 	out.ServiceAccountKeyFile = direct.LazyPtr(in.GetServiceAccountKeyFile())
 	return out
 }
+
 func GoldengateGoogleCloudStorageConnectionProperties_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateGoogleCloudStorageConnectionProperties) *pb.GoldengateGoogleCloudStorageConnectionProperties {
 	if in == nil {
 		return nil
@@ -2144,6 +2041,7 @@ func GoldengateGoogleCloudStorageConnectionProperties_ToProto(mapCtx *direct.Map
 	out.ServiceAccountKeyFile = direct.ValueOf(in.ServiceAccountKeyFile)
 	return out
 }
+
 func GoldengateGooglePubsubConnectionProperties_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateGooglePubsubConnectionProperties) *krm.GoldengateGooglePubsubConnectionProperties {
 	if in == nil {
 		return nil
@@ -2153,6 +2051,7 @@ func GoldengateGooglePubsubConnectionProperties_FromProto(mapCtx *direct.MapCont
 	out.ServiceAccountKeyFile = direct.LazyPtr(in.GetServiceAccountKeyFile())
 	return out
 }
+
 func GoldengateGooglePubsubConnectionProperties_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateGooglePubsubConnectionProperties) *pb.GoldengateGooglePubsubConnectionProperties {
 	if in == nil {
 		return nil
@@ -2162,6 +2061,7 @@ func GoldengateGooglePubsubConnectionProperties_ToProto(mapCtx *direct.MapContex
 	out.ServiceAccountKeyFile = direct.ValueOf(in.ServiceAccountKeyFile)
 	return out
 }
+
 func GoldengateGroupToRolesMappingObservedState_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateGroupToRolesMapping) *krm.GoldengateGroupToRolesMappingObservedState {
 	if in == nil {
 		return nil
@@ -2173,6 +2073,7 @@ func GoldengateGroupToRolesMappingObservedState_FromProto(mapCtx *direct.MapCont
 	out.UserGroupID = direct.LazyPtr(in.GetUserGroupId())
 	return out
 }
+
 func GoldengateGroupToRolesMappingObservedState_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateGroupToRolesMappingObservedState) *pb.GoldengateGroupToRolesMapping {
 	if in == nil {
 		return nil
@@ -2184,6 +2085,7 @@ func GoldengateGroupToRolesMappingObservedState_ToProto(mapCtx *direct.MapContex
 	out.UserGroupId = direct.ValueOf(in.UserGroupID)
 	return out
 }
+
 func GoldengateHdfsConnectionProperties_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateHdfsConnectionProperties) *krm.GoldengateHdfsConnectionProperties {
 	if in == nil {
 		return nil
@@ -2193,6 +2095,7 @@ func GoldengateHdfsConnectionProperties_FromProto(mapCtx *direct.MapContext, in 
 	out.CoreSiteXml = direct.LazyPtr(in.GetCoreSiteXml())
 	return out
 }
+
 func GoldengateHdfsConnectionProperties_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateHdfsConnectionProperties) *pb.GoldengateHdfsConnectionProperties {
 	if in == nil {
 		return nil
@@ -2202,6 +2105,7 @@ func GoldengateHdfsConnectionProperties_ToProto(mapCtx *direct.MapContext, in *k
 	out.CoreSiteXml = direct.ValueOf(in.CoreSiteXml)
 	return out
 }
+
 func GoldengateIcebergConnectionProperties_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateIcebergConnectionProperties) *krm.GoldengateIcebergConnectionProperties {
 	if in == nil {
 		return nil
@@ -2212,6 +2116,7 @@ func GoldengateIcebergConnectionProperties_FromProto(mapCtx *direct.MapContext, 
 	out.Storage = IcebergStorage_FromProto(mapCtx, in.GetStorage())
 	return out
 }
+
 func GoldengateIcebergConnectionProperties_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateIcebergConnectionProperties) *pb.GoldengateIcebergConnectionProperties {
 	if in == nil {
 		return nil
@@ -2222,350 +2127,175 @@ func GoldengateIcebergConnectionProperties_ToProto(mapCtx *direct.MapContext, in
 	out.Storage = IcebergStorage_ToProto(mapCtx, in.Storage)
 	return out
 }
-func GoldengateJavaMessageServiceConnectionProperties_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateJavaMessageServiceConnectionProperties) *krm.GoldengateJavaMessageServiceConnectionProperties {
-	if in == nil {
-		return nil
-	}
-	out := &krm.GoldengateJavaMessageServiceConnectionProperties{}
-	out.Password = direct.LazyPtr(in.GetPassword())
-	out.PasswordSecretVersion = direct.LazyPtr(in.GetPasswordSecretVersion())
-	out.TrustStorePassword = direct.LazyPtr(in.GetTrustStorePassword())
-	out.TrustStorePasswordSecretVersion = direct.LazyPtr(in.GetTrustStorePasswordSecretVersion())
-	out.KeyStorePassword = direct.LazyPtr(in.GetKeyStorePassword())
-	out.KeyStorePasswordSecretVersion = direct.LazyPtr(in.GetKeyStorePasswordSecretVersion())
-	out.SSLKeyPassword = direct.LazyPtr(in.GetSslKeyPassword())
-	out.SSLKeyPasswordSecretVersion = direct.LazyPtr(in.GetSslKeyPasswordSecretVersion())
-	out.TechnologyType = direct.LazyPtr(in.GetTechnologyType())
-	out.UseJndi = direct.LazyPtr(in.GetUseJndi())
-	out.JndiConnectionFactory = direct.LazyPtr(in.GetJndiConnectionFactory())
-	out.JndiProviderURL = direct.LazyPtr(in.GetJndiProviderUrl())
-	out.JndiInitialContextFactory = direct.LazyPtr(in.GetJndiInitialContextFactory())
-	out.JndiSecurityPrincipal = direct.LazyPtr(in.GetJndiSecurityPrincipal())
-	out.JndiSecurityCredentialsSecret = direct.LazyPtr(in.GetJndiSecurityCredentialsSecret())
-	out.ConnectionURL = direct.LazyPtr(in.GetConnectionUrl())
-	out.ConnectionFactory = direct.LazyPtr(in.GetConnectionFactory())
-	out.Username = direct.LazyPtr(in.GetUsername())
-	out.SecurityProtocol = direct.Enum_FromProto(mapCtx, in.GetSecurityProtocol())
-	out.AuthenticationType = direct.Enum_FromProto(mapCtx, in.GetAuthenticationType())
-	out.TrustStoreFile = direct.LazyPtr(in.GetTrustStoreFile())
-	out.KeyStoreFile = direct.LazyPtr(in.GetKeyStoreFile())
-	return out
-}
-func GoldengateJavaMessageServiceConnectionProperties_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateJavaMessageServiceConnectionProperties) *pb.GoldengateJavaMessageServiceConnectionProperties {
-	if in == nil {
-		return nil
-	}
-	out := &pb.GoldengateJavaMessageServiceConnectionProperties{}
-	if oneof := GoldengateJavaMessageServiceConnectionProperties_Password_ToProto(mapCtx, in.Password); oneof != nil {
-		out.ConnectionPasswordOptions = oneof
-	}
-	if oneof := GoldengateJavaMessageServiceConnectionProperties_PasswordSecretVersion_ToProto(mapCtx, in.PasswordSecretVersion); oneof != nil {
-		out.ConnectionPasswordOptions = oneof
-	}
-	if oneof := GoldengateJavaMessageServiceConnectionProperties_TrustStorePassword_ToProto(mapCtx, in.TrustStorePassword); oneof != nil {
-		out.TrustStorePasswordOptions = oneof
-	}
-	if oneof := GoldengateJavaMessageServiceConnectionProperties_TrustStorePasswordSecretVersion_ToProto(mapCtx, in.TrustStorePasswordSecretVersion); oneof != nil {
-		out.TrustStorePasswordOptions = oneof
-	}
-	if oneof := GoldengateJavaMessageServiceConnectionProperties_KeyStorePassword_ToProto(mapCtx, in.KeyStorePassword); oneof != nil {
-		out.KeyStorePasswordOptions = oneof
-	}
-	if oneof := GoldengateJavaMessageServiceConnectionProperties_KeyStorePasswordSecretVersion_ToProto(mapCtx, in.KeyStorePasswordSecretVersion); oneof != nil {
-		out.KeyStorePasswordOptions = oneof
-	}
-	if oneof := GoldengateJavaMessageServiceConnectionProperties_SslKeyPassword_ToProto(mapCtx, in.SSLKeyPassword); oneof != nil {
-		out.SslKeyPasswordOptions = oneof
-	}
-	if oneof := GoldengateJavaMessageServiceConnectionProperties_SslKeyPasswordSecretVersion_ToProto(mapCtx, in.SSLKeyPasswordSecretVersion); oneof != nil {
-		out.SslKeyPasswordOptions = oneof
-	}
-	out.TechnologyType = direct.ValueOf(in.TechnologyType)
-	out.UseJndi = direct.ValueOf(in.UseJndi)
-	out.JndiConnectionFactory = direct.ValueOf(in.JndiConnectionFactory)
-	out.JndiProviderUrl = direct.ValueOf(in.JndiProviderURL)
-	out.JndiInitialContextFactory = direct.ValueOf(in.JndiInitialContextFactory)
-	out.JndiSecurityPrincipal = direct.ValueOf(in.JndiSecurityPrincipal)
-	out.JndiSecurityCredentialsSecret = direct.ValueOf(in.JndiSecurityCredentialsSecret)
-	out.ConnectionUrl = direct.ValueOf(in.ConnectionURL)
-	out.ConnectionFactory = direct.ValueOf(in.ConnectionFactory)
-	out.Username = direct.ValueOf(in.Username)
-	out.SecurityProtocol = direct.Enum_ToProto[pb.GoldengateJavaMessageServiceConnectionProperties_JmsSecurityProtocol](mapCtx, in.SecurityProtocol)
-	out.AuthenticationType = direct.Enum_ToProto[pb.GoldengateJavaMessageServiceConnectionProperties_JmsAuthenticationType](mapCtx, in.AuthenticationType)
-	out.TrustStoreFile = direct.ValueOf(in.TrustStoreFile)
-	out.KeyStoreFile = direct.ValueOf(in.KeyStoreFile)
-	return out
-}
+
 func GoldengateJavaMessageServiceConnectionProperties_Password_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateJavaMessageServiceConnectionProperties_Password {
 	if in == nil {
 		return nil
 	}
 	return &pb.GoldengateJavaMessageServiceConnectionProperties_Password{Password: *in}
 }
+
 func GoldengateJavaMessageServiceConnectionProperties_PasswordSecretVersion_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateJavaMessageServiceConnectionProperties_PasswordSecretVersion {
 	if in == nil {
 		return nil
 	}
 	return &pb.GoldengateJavaMessageServiceConnectionProperties_PasswordSecretVersion{PasswordSecretVersion: *in}
 }
+
 func GoldengateJavaMessageServiceConnectionProperties_TrustStorePassword_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateJavaMessageServiceConnectionProperties_TrustStorePassword {
 	if in == nil {
 		return nil
 	}
 	return &pb.GoldengateJavaMessageServiceConnectionProperties_TrustStorePassword{TrustStorePassword: *in}
 }
+
 func GoldengateJavaMessageServiceConnectionProperties_TrustStorePasswordSecretVersion_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateJavaMessageServiceConnectionProperties_TrustStorePasswordSecretVersion {
 	if in == nil {
 		return nil
 	}
 	return &pb.GoldengateJavaMessageServiceConnectionProperties_TrustStorePasswordSecretVersion{TrustStorePasswordSecretVersion: *in}
 }
+
 func GoldengateJavaMessageServiceConnectionProperties_KeyStorePassword_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateJavaMessageServiceConnectionProperties_KeyStorePassword {
 	if in == nil {
 		return nil
 	}
 	return &pb.GoldengateJavaMessageServiceConnectionProperties_KeyStorePassword{KeyStorePassword: *in}
 }
+
 func GoldengateJavaMessageServiceConnectionProperties_KeyStorePasswordSecretVersion_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateJavaMessageServiceConnectionProperties_KeyStorePasswordSecretVersion {
 	if in == nil {
 		return nil
 	}
 	return &pb.GoldengateJavaMessageServiceConnectionProperties_KeyStorePasswordSecretVersion{KeyStorePasswordSecretVersion: *in}
 }
+
 func GoldengateJavaMessageServiceConnectionProperties_SslKeyPassword_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateJavaMessageServiceConnectionProperties_SslKeyPassword {
 	if in == nil {
 		return nil
 	}
 	return &pb.GoldengateJavaMessageServiceConnectionProperties_SslKeyPassword{SslKeyPassword: *in}
 }
+
 func GoldengateJavaMessageServiceConnectionProperties_SslKeyPasswordSecretVersion_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateJavaMessageServiceConnectionProperties_SslKeyPasswordSecretVersion {
 	if in == nil {
 		return nil
 	}
 	return &pb.GoldengateJavaMessageServiceConnectionProperties_SslKeyPasswordSecretVersion{SslKeyPasswordSecretVersion: *in}
 }
-func GoldengateKafkaConnectionProperties_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateKafkaConnectionProperties) *krm.GoldengateKafkaConnectionProperties {
-	if in == nil {
-		return nil
-	}
-	out := &krm.GoldengateKafkaConnectionProperties{}
-	out.Password = direct.LazyPtr(in.GetPassword())
-	out.PasswordSecretVersion = direct.LazyPtr(in.GetPasswordSecretVersion())
-	out.TrustStorePassword = direct.LazyPtr(in.GetTrustStorePassword())
-	out.TrustStorePasswordSecretVersion = direct.LazyPtr(in.GetTrustStorePasswordSecretVersion())
-	out.KeyStorePassword = direct.LazyPtr(in.GetKeyStorePassword())
-	out.KeyStorePasswordSecretVersion = direct.LazyPtr(in.GetKeyStorePasswordSecretVersion())
-	out.SSLKeyPassword = direct.LazyPtr(in.GetSslKeyPassword())
-	out.SSLKeyPasswordSecretVersion = direct.LazyPtr(in.GetSslKeyPasswordSecretVersion())
-	out.TechnologyType = direct.LazyPtr(in.GetTechnologyType())
-	out.StreamPoolID = direct.LazyPtr(in.GetStreamPoolId())
-	out.ClusterID = direct.LazyPtr(in.GetClusterId())
-	out.BootstrapServers = direct.Slice_FromProto(mapCtx, in.BootstrapServers, KafkaBootstrapServer_FromProto)
-	out.SecurityProtocol = direct.Enum_FromProto(mapCtx, in.GetSecurityProtocol())
-	out.Username = direct.LazyPtr(in.GetUsername())
-	out.TrustStoreFile = direct.LazyPtr(in.GetTrustStoreFile())
-	out.KeyStoreFile = direct.LazyPtr(in.GetKeyStoreFile())
-	out.ConsumerPropertiesFile = direct.LazyPtr(in.GetConsumerPropertiesFile())
-	out.ProducerPropertiesFile = direct.LazyPtr(in.GetProducerPropertiesFile())
-	out.UseResourcePrincipal = direct.LazyPtr(in.GetUseResourcePrincipal())
-	return out
-}
-func GoldengateKafkaConnectionProperties_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateKafkaConnectionProperties) *pb.GoldengateKafkaConnectionProperties {
-	if in == nil {
-		return nil
-	}
-	out := &pb.GoldengateKafkaConnectionProperties{}
-	if oneof := GoldengateKafkaConnectionProperties_Password_ToProto(mapCtx, in.Password); oneof != nil {
-		out.ConnectionPasswordOptions = oneof
-	}
-	if oneof := GoldengateKafkaConnectionProperties_PasswordSecretVersion_ToProto(mapCtx, in.PasswordSecretVersion); oneof != nil {
-		out.ConnectionPasswordOptions = oneof
-	}
-	if oneof := GoldengateKafkaConnectionProperties_TrustStorePassword_ToProto(mapCtx, in.TrustStorePassword); oneof != nil {
-		out.TrustStorePasswordOptions = oneof
-	}
-	if oneof := GoldengateKafkaConnectionProperties_TrustStorePasswordSecretVersion_ToProto(mapCtx, in.TrustStorePasswordSecretVersion); oneof != nil {
-		out.TrustStorePasswordOptions = oneof
-	}
-	if oneof := GoldengateKafkaConnectionProperties_KeyStorePassword_ToProto(mapCtx, in.KeyStorePassword); oneof != nil {
-		out.KeyStorePasswordOptions = oneof
-	}
-	if oneof := GoldengateKafkaConnectionProperties_KeyStorePasswordSecretVersion_ToProto(mapCtx, in.KeyStorePasswordSecretVersion); oneof != nil {
-		out.KeyStorePasswordOptions = oneof
-	}
-	if oneof := GoldengateKafkaConnectionProperties_SslKeyPassword_ToProto(mapCtx, in.SSLKeyPassword); oneof != nil {
-		out.SslKeyPasswordOptions = oneof
-	}
-	if oneof := GoldengateKafkaConnectionProperties_SslKeyPasswordSecretVersion_ToProto(mapCtx, in.SSLKeyPasswordSecretVersion); oneof != nil {
-		out.SslKeyPasswordOptions = oneof
-	}
-	out.TechnologyType = direct.ValueOf(in.TechnologyType)
-	out.StreamPoolId = direct.ValueOf(in.StreamPoolID)
-	out.ClusterId = direct.ValueOf(in.ClusterID)
-	out.BootstrapServers = direct.Slice_ToProto(mapCtx, in.BootstrapServers, KafkaBootstrapServer_ToProto)
-	out.SecurityProtocol = direct.Enum_ToProto[pb.GoldengateKafkaConnectionProperties_KafkaSecurityProtocol](mapCtx, in.SecurityProtocol)
-	out.Username = direct.ValueOf(in.Username)
-	out.TrustStoreFile = direct.ValueOf(in.TrustStoreFile)
-	out.KeyStoreFile = direct.ValueOf(in.KeyStoreFile)
-	out.ConsumerPropertiesFile = direct.ValueOf(in.ConsumerPropertiesFile)
-	out.ProducerPropertiesFile = direct.ValueOf(in.ProducerPropertiesFile)
-	out.UseResourcePrincipal = direct.ValueOf(in.UseResourcePrincipal)
-	return out
-}
+
 func GoldengateKafkaConnectionProperties_Password_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateKafkaConnectionProperties_Password {
 	if in == nil {
 		return nil
 	}
 	return &pb.GoldengateKafkaConnectionProperties_Password{Password: *in}
 }
+
 func GoldengateKafkaConnectionProperties_PasswordSecretVersion_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateKafkaConnectionProperties_PasswordSecretVersion {
 	if in == nil {
 		return nil
 	}
 	return &pb.GoldengateKafkaConnectionProperties_PasswordSecretVersion{PasswordSecretVersion: *in}
 }
+
 func GoldengateKafkaConnectionProperties_TrustStorePassword_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateKafkaConnectionProperties_TrustStorePassword {
 	if in == nil {
 		return nil
 	}
 	return &pb.GoldengateKafkaConnectionProperties_TrustStorePassword{TrustStorePassword: *in}
 }
+
 func GoldengateKafkaConnectionProperties_TrustStorePasswordSecretVersion_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateKafkaConnectionProperties_TrustStorePasswordSecretVersion {
 	if in == nil {
 		return nil
 	}
 	return &pb.GoldengateKafkaConnectionProperties_TrustStorePasswordSecretVersion{TrustStorePasswordSecretVersion: *in}
 }
+
 func GoldengateKafkaConnectionProperties_KeyStorePassword_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateKafkaConnectionProperties_KeyStorePassword {
 	if in == nil {
 		return nil
 	}
 	return &pb.GoldengateKafkaConnectionProperties_KeyStorePassword{KeyStorePassword: *in}
 }
+
 func GoldengateKafkaConnectionProperties_KeyStorePasswordSecretVersion_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateKafkaConnectionProperties_KeyStorePasswordSecretVersion {
 	if in == nil {
 		return nil
 	}
 	return &pb.GoldengateKafkaConnectionProperties_KeyStorePasswordSecretVersion{KeyStorePasswordSecretVersion: *in}
 }
+
 func GoldengateKafkaConnectionProperties_SslKeyPassword_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateKafkaConnectionProperties_SslKeyPassword {
 	if in == nil {
 		return nil
 	}
 	return &pb.GoldengateKafkaConnectionProperties_SslKeyPassword{SslKeyPassword: *in}
 }
+
 func GoldengateKafkaConnectionProperties_SslKeyPasswordSecretVersion_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateKafkaConnectionProperties_SslKeyPasswordSecretVersion {
 	if in == nil {
 		return nil
 	}
 	return &pb.GoldengateKafkaConnectionProperties_SslKeyPasswordSecretVersion{SslKeyPasswordSecretVersion: *in}
 }
-func GoldengateKafkaSchemaRegistryConnectionProperties_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateKafkaSchemaRegistryConnectionProperties) *krm.GoldengateKafkaSchemaRegistryConnectionProperties {
-	if in == nil {
-		return nil
-	}
-	out := &krm.GoldengateKafkaSchemaRegistryConnectionProperties{}
-	out.Password = direct.LazyPtr(in.GetPassword())
-	out.PasswordSecretVersion = direct.LazyPtr(in.GetPasswordSecretVersion())
-	out.TrustStorePassword = direct.LazyPtr(in.GetTrustStorePassword())
-	out.TrustStorePasswordSecretVersion = direct.LazyPtr(in.GetTrustStorePasswordSecretVersion())
-	out.KeyStorePassword = direct.LazyPtr(in.GetKeyStorePassword())
-	out.KeyStorePasswordSecretVersion = direct.LazyPtr(in.GetKeyStorePasswordSecretVersion())
-	out.SSLKeyPassword = direct.LazyPtr(in.GetSslKeyPassword())
-	out.SSLKeyPasswordSecretVersion = direct.LazyPtr(in.GetSslKeyPasswordSecretVersion())
-	out.TechnologyType = direct.LazyPtr(in.GetTechnologyType())
-	out.URL = direct.LazyPtr(in.GetUrl())
-	out.AuthenticationType = direct.Enum_FromProto(mapCtx, in.GetAuthenticationType())
-	out.Username = direct.LazyPtr(in.GetUsername())
-	out.TrustStoreFile = direct.LazyPtr(in.GetTrustStoreFile())
-	out.KeyStoreFile = direct.LazyPtr(in.GetKeyStoreFile())
-	return out
-}
-func GoldengateKafkaSchemaRegistryConnectionProperties_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateKafkaSchemaRegistryConnectionProperties) *pb.GoldengateKafkaSchemaRegistryConnectionProperties {
-	if in == nil {
-		return nil
-	}
-	out := &pb.GoldengateKafkaSchemaRegistryConnectionProperties{}
-	if oneof := GoldengateKafkaSchemaRegistryConnectionProperties_Password_ToProto(mapCtx, in.Password); oneof != nil {
-		out.ConnectionPasswordOptions = oneof
-	}
-	if oneof := GoldengateKafkaSchemaRegistryConnectionProperties_PasswordSecretVersion_ToProto(mapCtx, in.PasswordSecretVersion); oneof != nil {
-		out.ConnectionPasswordOptions = oneof
-	}
-	if oneof := GoldengateKafkaSchemaRegistryConnectionProperties_TrustStorePassword_ToProto(mapCtx, in.TrustStorePassword); oneof != nil {
-		out.TrustStorePasswordOptions = oneof
-	}
-	if oneof := GoldengateKafkaSchemaRegistryConnectionProperties_TrustStorePasswordSecretVersion_ToProto(mapCtx, in.TrustStorePasswordSecretVersion); oneof != nil {
-		out.TrustStorePasswordOptions = oneof
-	}
-	if oneof := GoldengateKafkaSchemaRegistryConnectionProperties_KeyStorePassword_ToProto(mapCtx, in.KeyStorePassword); oneof != nil {
-		out.KeyStorePasswordOptions = oneof
-	}
-	if oneof := GoldengateKafkaSchemaRegistryConnectionProperties_KeyStorePasswordSecretVersion_ToProto(mapCtx, in.KeyStorePasswordSecretVersion); oneof != nil {
-		out.KeyStorePasswordOptions = oneof
-	}
-	if oneof := GoldengateKafkaSchemaRegistryConnectionProperties_SslKeyPassword_ToProto(mapCtx, in.SSLKeyPassword); oneof != nil {
-		out.SslKeyPasswordOptions = oneof
-	}
-	if oneof := GoldengateKafkaSchemaRegistryConnectionProperties_SslKeyPasswordSecretVersion_ToProto(mapCtx, in.SSLKeyPasswordSecretVersion); oneof != nil {
-		out.SslKeyPasswordOptions = oneof
-	}
-	out.TechnologyType = direct.ValueOf(in.TechnologyType)
-	out.Url = direct.ValueOf(in.URL)
-	out.AuthenticationType = direct.Enum_ToProto[pb.GoldengateKafkaSchemaRegistryConnectionProperties_AuthenticationType](mapCtx, in.AuthenticationType)
-	out.Username = direct.ValueOf(in.Username)
-	out.TrustStoreFile = direct.ValueOf(in.TrustStoreFile)
-	out.KeyStoreFile = direct.ValueOf(in.KeyStoreFile)
-	return out
-}
+
 func GoldengateKafkaSchemaRegistryConnectionProperties_Password_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateKafkaSchemaRegistryConnectionProperties_Password {
 	if in == nil {
 		return nil
 	}
 	return &pb.GoldengateKafkaSchemaRegistryConnectionProperties_Password{Password: *in}
 }
+
 func GoldengateKafkaSchemaRegistryConnectionProperties_PasswordSecretVersion_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateKafkaSchemaRegistryConnectionProperties_PasswordSecretVersion {
 	if in == nil {
 		return nil
 	}
 	return &pb.GoldengateKafkaSchemaRegistryConnectionProperties_PasswordSecretVersion{PasswordSecretVersion: *in}
 }
+
 func GoldengateKafkaSchemaRegistryConnectionProperties_TrustStorePassword_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateKafkaSchemaRegistryConnectionProperties_TrustStorePassword {
 	if in == nil {
 		return nil
 	}
 	return &pb.GoldengateKafkaSchemaRegistryConnectionProperties_TrustStorePassword{TrustStorePassword: *in}
 }
+
 func GoldengateKafkaSchemaRegistryConnectionProperties_TrustStorePasswordSecretVersion_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateKafkaSchemaRegistryConnectionProperties_TrustStorePasswordSecretVersion {
 	if in == nil {
 		return nil
 	}
 	return &pb.GoldengateKafkaSchemaRegistryConnectionProperties_TrustStorePasswordSecretVersion{TrustStorePasswordSecretVersion: *in}
 }
+
 func GoldengateKafkaSchemaRegistryConnectionProperties_KeyStorePassword_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateKafkaSchemaRegistryConnectionProperties_KeyStorePassword {
 	if in == nil {
 		return nil
 	}
 	return &pb.GoldengateKafkaSchemaRegistryConnectionProperties_KeyStorePassword{KeyStorePassword: *in}
 }
+
 func GoldengateKafkaSchemaRegistryConnectionProperties_KeyStorePasswordSecretVersion_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateKafkaSchemaRegistryConnectionProperties_KeyStorePasswordSecretVersion {
 	if in == nil {
 		return nil
 	}
 	return &pb.GoldengateKafkaSchemaRegistryConnectionProperties_KeyStorePasswordSecretVersion{KeyStorePasswordSecretVersion: *in}
 }
+
 func GoldengateKafkaSchemaRegistryConnectionProperties_SslKeyPassword_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateKafkaSchemaRegistryConnectionProperties_SslKeyPassword {
 	if in == nil {
 		return nil
 	}
 	return &pb.GoldengateKafkaSchemaRegistryConnectionProperties_SslKeyPassword{SslKeyPassword: *in}
 }
+
 func GoldengateKafkaSchemaRegistryConnectionProperties_SslKeyPasswordSecretVersion_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateKafkaSchemaRegistryConnectionProperties_SslKeyPasswordSecretVersion {
 	if in == nil {
 		return nil
 	}
 	return &pb.GoldengateKafkaSchemaRegistryConnectionProperties_SslKeyPasswordSecretVersion{SslKeyPasswordSecretVersion: *in}
 }
+
 func GoldengateMaintenanceConfig_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateMaintenanceConfig) *krm.GoldengateMaintenanceConfig {
 	if in == nil {
 		return nil
@@ -2578,6 +2308,7 @@ func GoldengateMaintenanceConfig_FromProto(mapCtx *direct.MapContext, in *pb.Gol
 	out.SecurityPatchUpgradePeriodDays = direct.LazyPtr(in.GetSecurityPatchUpgradePeriodDays())
 	return out
 }
+
 func GoldengateMaintenanceConfig_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateMaintenanceConfig) *pb.GoldengateMaintenanceConfig {
 	if in == nil {
 		return nil
@@ -2590,6 +2321,7 @@ func GoldengateMaintenanceConfig_ToProto(mapCtx *direct.MapContext, in *krm.Gold
 	out.SecurityPatchUpgradePeriodDays = direct.ValueOf(in.SecurityPatchUpgradePeriodDays)
 	return out
 }
+
 func GoldengateMaintenanceWindow_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateMaintenanceWindow) *krm.GoldengateMaintenanceWindow {
 	if in == nil {
 		return nil
@@ -2599,6 +2331,7 @@ func GoldengateMaintenanceWindow_FromProto(mapCtx *direct.MapContext, in *pb.Gol
 	out.StartHour = direct.LazyPtr(in.GetStartHour())
 	return out
 }
+
 func GoldengateMaintenanceWindow_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateMaintenanceWindow) *pb.GoldengateMaintenanceWindow {
 	if in == nil {
 		return nil
@@ -2608,6 +2341,7 @@ func GoldengateMaintenanceWindow_ToProto(mapCtx *direct.MapContext, in *krm.Gold
 	out.StartHour = direct.ValueOf(in.StartHour)
 	return out
 }
+
 func GoldengateMicrosoftFabricConnectionProperties_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateMicrosoftFabricConnectionProperties) *krm.GoldengateMicrosoftFabricConnectionProperties {
 	if in == nil {
 		return nil
@@ -2620,6 +2354,7 @@ func GoldengateMicrosoftFabricConnectionProperties_FromProto(mapCtx *direct.MapC
 	out.Endpoint = direct.LazyPtr(in.GetEndpoint())
 	return out
 }
+
 func GoldengateMicrosoftFabricConnectionProperties_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateMicrosoftFabricConnectionProperties) *pb.GoldengateMicrosoftFabricConnectionProperties {
 	if in == nil {
 		return nil
@@ -2632,186 +2367,63 @@ func GoldengateMicrosoftFabricConnectionProperties_ToProto(mapCtx *direct.MapCon
 	out.Endpoint = direct.ValueOf(in.Endpoint)
 	return out
 }
-func GoldengateMicrosoftSqlserverConnectionProperties_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateMicrosoftSqlserverConnectionProperties) *krm.GoldengateMicrosoftSqlserverConnectionProperties {
-	if in == nil {
-		return nil
-	}
-	out := &krm.GoldengateMicrosoftSqlserverConnectionProperties{}
-	out.Password = direct.LazyPtr(in.GetPassword())
-	out.PasswordSecretVersion = direct.LazyPtr(in.GetPasswordSecretVersion())
-	out.TechnologyType = direct.LazyPtr(in.GetTechnologyType())
-	out.Database = direct.LazyPtr(in.GetDatabase())
-	out.Host = direct.LazyPtr(in.GetHost())
-	out.Port = direct.LazyPtr(in.GetPort())
-	out.Username = direct.LazyPtr(in.GetUsername())
-	out.AdditionalAttributes = direct.Slice_FromProto(mapCtx, in.AdditionalAttributes, NameValuePair_FromProto)
-	out.SecurityProtocol = direct.Enum_FromProto(mapCtx, in.GetSecurityProtocol())
-	out.SSLCAFile = direct.LazyPtr(in.GetSslCaFile())
-	out.ServerCertificateValidationRequired = direct.LazyPtr(in.GetServerCertificateValidationRequired())
-	return out
-}
-func GoldengateMicrosoftSqlserverConnectionProperties_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateMicrosoftSqlserverConnectionProperties) *pb.GoldengateMicrosoftSqlserverConnectionProperties {
-	if in == nil {
-		return nil
-	}
-	out := &pb.GoldengateMicrosoftSqlserverConnectionProperties{}
-	if oneof := GoldengateMicrosoftSqlserverConnectionProperties_Password_ToProto(mapCtx, in.Password); oneof != nil {
-		out.ConnectionPasswordOptions = oneof
-	}
-	if oneof := GoldengateMicrosoftSqlserverConnectionProperties_PasswordSecretVersion_ToProto(mapCtx, in.PasswordSecretVersion); oneof != nil {
-		out.ConnectionPasswordOptions = oneof
-	}
-	out.TechnologyType = direct.ValueOf(in.TechnologyType)
-	out.Database = direct.ValueOf(in.Database)
-	out.Host = direct.ValueOf(in.Host)
-	out.Port = direct.ValueOf(in.Port)
-	out.Username = direct.ValueOf(in.Username)
-	out.AdditionalAttributes = direct.Slice_ToProto(mapCtx, in.AdditionalAttributes, NameValuePair_ToProto)
-	out.SecurityProtocol = direct.Enum_ToProto[pb.GoldengateMicrosoftSqlserverConnectionProperties_MicrosoftSqlserverSecurityProtocol](mapCtx, in.SecurityProtocol)
-	out.SslCaFile = direct.ValueOf(in.SSLCAFile)
-	out.ServerCertificateValidationRequired = direct.ValueOf(in.ServerCertificateValidationRequired)
-	return out
-}
+
 func GoldengateMicrosoftSqlserverConnectionProperties_Password_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateMicrosoftSqlserverConnectionProperties_Password {
 	if in == nil {
 		return nil
 	}
 	return &pb.GoldengateMicrosoftSqlserverConnectionProperties_Password{Password: *in}
 }
+
 func GoldengateMicrosoftSqlserverConnectionProperties_PasswordSecretVersion_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateMicrosoftSqlserverConnectionProperties_PasswordSecretVersion {
 	if in == nil {
 		return nil
 	}
 	return &pb.GoldengateMicrosoftSqlserverConnectionProperties_PasswordSecretVersion{PasswordSecretVersion: *in}
 }
-func GoldengateMongodbConnectionProperties_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateMongodbConnectionProperties) *krm.GoldengateMongodbConnectionProperties {
-	if in == nil {
-		return nil
-	}
-	out := &krm.GoldengateMongodbConnectionProperties{}
-	out.Password = direct.LazyPtr(in.GetPassword())
-	out.PasswordSecretVersion = direct.LazyPtr(in.GetPasswordSecretVersion())
-	out.TLSCertificateKeyFilePassword = direct.LazyPtr(in.GetTlsCertificateKeyFilePassword())
-	out.TLSCertificateKeyFilePasswordSecretVersion = direct.LazyPtr(in.GetTlsCertificateKeyFilePasswordSecretVersion())
-	out.TechnologyType = direct.LazyPtr(in.GetTechnologyType())
-	out.ConnectionString = direct.LazyPtr(in.GetConnectionString())
-	out.Username = direct.LazyPtr(in.GetUsername())
-	out.DatabaseID = direct.LazyPtr(in.GetDatabaseId())
-	out.SecurityProtocol = direct.Enum_FromProto(mapCtx, in.GetSecurityProtocol())
-	out.TLSCAFile = direct.LazyPtr(in.GetTlsCaFile())
-	out.TLSCertificateKeyFile = direct.LazyPtr(in.GetTlsCertificateKeyFile())
-	return out
-}
-func GoldengateMongodbConnectionProperties_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateMongodbConnectionProperties) *pb.GoldengateMongodbConnectionProperties {
-	if in == nil {
-		return nil
-	}
-	out := &pb.GoldengateMongodbConnectionProperties{}
-	if oneof := GoldengateMongodbConnectionProperties_Password_ToProto(mapCtx, in.Password); oneof != nil {
-		out.ConnectionPasswordOptions = oneof
-	}
-	if oneof := GoldengateMongodbConnectionProperties_PasswordSecretVersion_ToProto(mapCtx, in.PasswordSecretVersion); oneof != nil {
-		out.ConnectionPasswordOptions = oneof
-	}
-	if oneof := GoldengateMongodbConnectionProperties_TlsCertificateKeyFilePassword_ToProto(mapCtx, in.TLSCertificateKeyFilePassword); oneof != nil {
-		out.TlsCertificateKeyFilePasswordOptions = oneof
-	}
-	if oneof := GoldengateMongodbConnectionProperties_TlsCertificateKeyFilePasswordSecretVersion_ToProto(mapCtx, in.TLSCertificateKeyFilePasswordSecretVersion); oneof != nil {
-		out.TlsCertificateKeyFilePasswordOptions = oneof
-	}
-	out.TechnologyType = direct.ValueOf(in.TechnologyType)
-	out.ConnectionString = direct.ValueOf(in.ConnectionString)
-	out.Username = direct.ValueOf(in.Username)
-	out.DatabaseId = direct.ValueOf(in.DatabaseID)
-	out.SecurityProtocol = direct.Enum_ToProto[pb.GoldengateMongodbConnectionProperties_MongodbSecurityProtocol](mapCtx, in.SecurityProtocol)
-	out.TlsCaFile = direct.ValueOf(in.TLSCAFile)
-	out.TlsCertificateKeyFile = direct.ValueOf(in.TLSCertificateKeyFile)
-	return out
-}
+
 func GoldengateMongodbConnectionProperties_Password_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateMongodbConnectionProperties_Password {
 	if in == nil {
 		return nil
 	}
 	return &pb.GoldengateMongodbConnectionProperties_Password{Password: *in}
 }
+
 func GoldengateMongodbConnectionProperties_PasswordSecretVersion_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateMongodbConnectionProperties_PasswordSecretVersion {
 	if in == nil {
 		return nil
 	}
 	return &pb.GoldengateMongodbConnectionProperties_PasswordSecretVersion{PasswordSecretVersion: *in}
 }
+
 func GoldengateMongodbConnectionProperties_TlsCertificateKeyFilePassword_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateMongodbConnectionProperties_TlsCertificateKeyFilePassword {
 	if in == nil {
 		return nil
 	}
 	return &pb.GoldengateMongodbConnectionProperties_TlsCertificateKeyFilePassword{TlsCertificateKeyFilePassword: *in}
 }
+
 func GoldengateMongodbConnectionProperties_TlsCertificateKeyFilePasswordSecretVersion_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateMongodbConnectionProperties_TlsCertificateKeyFilePasswordSecretVersion {
 	if in == nil {
 		return nil
 	}
 	return &pb.GoldengateMongodbConnectionProperties_TlsCertificateKeyFilePasswordSecretVersion{TlsCertificateKeyFilePasswordSecretVersion: *in}
 }
-func GoldengateMysqlConnectionProperties_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateMysqlConnectionProperties) *krm.GoldengateMysqlConnectionProperties {
-	if in == nil {
-		return nil
-	}
-	out := &krm.GoldengateMysqlConnectionProperties{}
-	out.Password = direct.LazyPtr(in.GetPassword())
-	out.PasswordSecretVersion = direct.LazyPtr(in.GetPasswordSecretVersion())
-	out.TechnologyType = direct.LazyPtr(in.GetTechnologyType())
-	out.Username = direct.LazyPtr(in.GetUsername())
-	out.Host = direct.LazyPtr(in.GetHost())
-	out.Port = direct.LazyPtr(in.GetPort())
-	out.Database = direct.LazyPtr(in.GetDatabase())
-	out.SecurityProtocol = direct.Enum_FromProto(mapCtx, in.GetSecurityProtocol())
-	out.SSLMode = direct.Enum_FromProto(mapCtx, in.GetSslMode())
-	out.SSLCAFile = direct.LazyPtr(in.GetSslCaFile())
-	out.SSLCrlFile = direct.LazyPtr(in.GetSslCrlFile())
-	out.SSLCertFile = direct.LazyPtr(in.GetSslCertFile())
-	out.SSLKeyFile = direct.LazyPtr(in.GetSslKeyFile())
-	out.AdditionalAttributes = direct.Slice_FromProto(mapCtx, in.AdditionalAttributes, NameValuePair_FromProto)
-	out.DbSystemID = direct.LazyPtr(in.GetDbSystemId())
-	return out
-}
-func GoldengateMysqlConnectionProperties_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateMysqlConnectionProperties) *pb.GoldengateMysqlConnectionProperties {
-	if in == nil {
-		return nil
-	}
-	out := &pb.GoldengateMysqlConnectionProperties{}
-	if oneof := GoldengateMysqlConnectionProperties_Password_ToProto(mapCtx, in.Password); oneof != nil {
-		out.ConnectionPasswordOptions = oneof
-	}
-	if oneof := GoldengateMysqlConnectionProperties_PasswordSecretVersion_ToProto(mapCtx, in.PasswordSecretVersion); oneof != nil {
-		out.ConnectionPasswordOptions = oneof
-	}
-	out.TechnologyType = direct.ValueOf(in.TechnologyType)
-	out.Username = direct.ValueOf(in.Username)
-	out.Host = direct.ValueOf(in.Host)
-	out.Port = direct.ValueOf(in.Port)
-	out.Database = direct.ValueOf(in.Database)
-	out.SecurityProtocol = direct.Enum_ToProto[pb.GoldengateMysqlConnectionProperties_MysqlSecurityProtocol](mapCtx, in.SecurityProtocol)
-	out.SslMode = direct.Enum_ToProto[pb.GoldengateMysqlConnectionProperties_SSLMode](mapCtx, in.SSLMode)
-	out.SslCaFile = direct.ValueOf(in.SSLCAFile)
-	out.SslCrlFile = direct.ValueOf(in.SSLCrlFile)
-	out.SslCertFile = direct.ValueOf(in.SSLCertFile)
-	out.SslKeyFile = direct.ValueOf(in.SSLKeyFile)
-	out.AdditionalAttributes = direct.Slice_ToProto(mapCtx, in.AdditionalAttributes, NameValuePair_ToProto)
-	out.DbSystemId = direct.ValueOf(in.DbSystemID)
-	return out
-}
+
 func GoldengateMysqlConnectionProperties_Password_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateMysqlConnectionProperties_Password {
 	if in == nil {
 		return nil
 	}
 	return &pb.GoldengateMysqlConnectionProperties_Password{Password: *in}
 }
+
 func GoldengateMysqlConnectionProperties_PasswordSecretVersion_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateMysqlConnectionProperties_PasswordSecretVersion {
 	if in == nil {
 		return nil
 	}
 	return &pb.GoldengateMysqlConnectionProperties_PasswordSecretVersion{PasswordSecretVersion: *in}
 }
+
 func GoldengateOciObjectStorageConnectionProperties_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateOciObjectStorageConnectionProperties) *krm.GoldengateOciObjectStorageConnectionProperties {
 	if in == nil {
 		return nil
@@ -2827,6 +2439,7 @@ func GoldengateOciObjectStorageConnectionProperties_FromProto(mapCtx *direct.Map
 	out.UseResourcePrincipal = direct.LazyPtr(in.GetUseResourcePrincipal())
 	return out
 }
+
 func GoldengateOciObjectStorageConnectionProperties_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateOciObjectStorageConnectionProperties) *pb.GoldengateOciObjectStorageConnectionProperties {
 	if in == nil {
 		return nil
@@ -2842,6 +2455,7 @@ func GoldengateOciObjectStorageConnectionProperties_ToProto(mapCtx *direct.MapCo
 	out.UseResourcePrincipal = direct.ValueOf(in.UseResourcePrincipal)
 	return out
 }
+
 func GoldengateOggDeployment_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateOggDeployment) *krm.GoldengateOggDeployment {
 	if in == nil {
 		return nil
@@ -2859,6 +2473,7 @@ func GoldengateOggDeployment_FromProto(mapCtx *direct.MapContext, in *pb.Goldeng
 	// MISSING: GroupRolesMapping
 	return out
 }
+
 func GoldengateOggDeployment_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateOggDeployment) *pb.GoldengateOggDeployment {
 	if in == nil {
 		return nil
@@ -2880,18 +2495,21 @@ func GoldengateOggDeployment_ToProto(mapCtx *direct.MapContext, in *krm.Goldenga
 	// MISSING: GroupRolesMapping
 	return out
 }
+
 func GoldengateOggDeployment_AdminPassword_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateOggDeployment_AdminPassword {
 	if in == nil {
 		return nil
 	}
 	return &pb.GoldengateOggDeployment_AdminPassword{AdminPassword: *in}
 }
+
 func GoldengateOggDeployment_AdminPasswordSecretVersion_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateOggDeployment_AdminPasswordSecretVersion {
 	if in == nil {
 		return nil
 	}
 	return &pb.GoldengateOggDeployment_AdminPasswordSecretVersion{AdminPasswordSecretVersion: *in}
 }
+
 func GoldengateOggDeploymentObservedState_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateOggDeployment) *krm.GoldengateOggDeploymentObservedState {
 	if in == nil {
 		return nil
@@ -2909,6 +2527,7 @@ func GoldengateOggDeploymentObservedState_FromProto(mapCtx *direct.MapContext, i
 	out.GroupRolesMapping = GoldengateGroupToRolesMappingObservedState_FromProto(mapCtx, in.GetGroupRolesMapping())
 	return out
 }
+
 func GoldengateOggDeploymentObservedState_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateOggDeploymentObservedState) *pb.GoldengateOggDeployment {
 	if in == nil {
 		return nil
@@ -2926,6 +2545,7 @@ func GoldengateOggDeploymentObservedState_ToProto(mapCtx *direct.MapContext, in 
 	out.GroupRolesMapping = GoldengateGroupToRolesMappingObservedState_ToProto(mapCtx, in.GroupRolesMapping)
 	return out
 }
+
 func GoldengateOracleAiDataPlatformConnectionProperties_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateOracleAIDataPlatformConnectionProperties) *krm.GoldengateOracleAiDataPlatformConnectionProperties {
 	if in == nil {
 		return nil
@@ -2942,6 +2562,7 @@ func GoldengateOracleAiDataPlatformConnectionProperties_FromProto(mapCtx *direct
 	out.UseResourcePrincipal = direct.LazyPtr(in.GetUseResourcePrincipal())
 	return out
 }
+
 func GoldengateOracleAiDataPlatformConnectionProperties_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateOracleAiDataPlatformConnectionProperties) *pb.GoldengateOracleAIDataPlatformConnectionProperties {
 	if in == nil {
 		return nil
@@ -2958,54 +2579,21 @@ func GoldengateOracleAiDataPlatformConnectionProperties_ToProto(mapCtx *direct.M
 	out.UseResourcePrincipal = direct.ValueOf(in.UseResourcePrincipal)
 	return out
 }
-func GoldengateOracleConnectionProperties_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateOracleConnectionProperties) *krm.GoldengateOracleConnectionProperties {
-	if in == nil {
-		return nil
-	}
-	out := &krm.GoldengateOracleConnectionProperties{}
-	out.Password = direct.LazyPtr(in.GetPassword())
-	out.PasswordSecretVersion = direct.LazyPtr(in.GetPasswordSecretVersion())
-	out.TechnologyType = direct.LazyPtr(in.GetTechnologyType())
-	out.Username = direct.LazyPtr(in.GetUsername())
-	out.AuthenticationMode = direct.Enum_FromProto(mapCtx, in.GetAuthenticationMode())
-	out.ConnectionString = direct.LazyPtr(in.GetConnectionString())
-	out.SessionMode = direct.Enum_FromProto(mapCtx, in.GetSessionMode())
-	out.GcpOracleDatabaseID = direct.LazyPtr(in.GetGcpOracleDatabaseId())
-	out.WalletFile = direct.LazyPtr(in.GetWalletFile())
-	return out
-}
-func GoldengateOracleConnectionProperties_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateOracleConnectionProperties) *pb.GoldengateOracleConnectionProperties {
-	if in == nil {
-		return nil
-	}
-	out := &pb.GoldengateOracleConnectionProperties{}
-	if oneof := GoldengateOracleConnectionProperties_Password_ToProto(mapCtx, in.Password); oneof != nil {
-		out.ConnectionPasswordOptions = oneof
-	}
-	if oneof := GoldengateOracleConnectionProperties_PasswordSecretVersion_ToProto(mapCtx, in.PasswordSecretVersion); oneof != nil {
-		out.ConnectionPasswordOptions = oneof
-	}
-	out.TechnologyType = direct.ValueOf(in.TechnologyType)
-	out.Username = direct.ValueOf(in.Username)
-	out.AuthenticationMode = direct.Enum_ToProto[pb.GoldengateOracleConnectionProperties_OracleAuthenticationMode](mapCtx, in.AuthenticationMode)
-	out.ConnectionString = direct.ValueOf(in.ConnectionString)
-	out.SessionMode = direct.Enum_ToProto[pb.GoldengateOracleConnectionProperties_SessionMode](mapCtx, in.SessionMode)
-	out.GcpOracleDatabaseId = direct.ValueOf(in.GcpOracleDatabaseID)
-	out.WalletFile = direct.ValueOf(in.WalletFile)
-	return out
-}
+
 func GoldengateOracleConnectionProperties_Password_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateOracleConnectionProperties_Password {
 	if in == nil {
 		return nil
 	}
 	return &pb.GoldengateOracleConnectionProperties_Password{Password: *in}
 }
+
 func GoldengateOracleConnectionProperties_PasswordSecretVersion_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateOracleConnectionProperties_PasswordSecretVersion {
 	if in == nil {
 		return nil
 	}
 	return &pb.GoldengateOracleConnectionProperties_PasswordSecretVersion{PasswordSecretVersion: *in}
 }
+
 func GoldengateOracleNosqlConnectionProperties_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateOracleNosqlConnectionProperties) *krm.GoldengateOracleNosqlConnectionProperties {
 	if in == nil {
 		return nil
@@ -3021,6 +2609,7 @@ func GoldengateOracleNosqlConnectionProperties_FromProto(mapCtx *direct.MapConte
 	out.UseResourcePrincipal = direct.LazyPtr(in.GetUseResourcePrincipal())
 	return out
 }
+
 func GoldengateOracleNosqlConnectionProperties_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateOracleNosqlConnectionProperties) *pb.GoldengateOracleNosqlConnectionProperties {
 	if in == nil {
 		return nil
@@ -3036,6 +2625,7 @@ func GoldengateOracleNosqlConnectionProperties_ToProto(mapCtx *direct.MapContext
 	out.UseResourcePrincipal = direct.ValueOf(in.UseResourcePrincipal)
 	return out
 }
+
 func GoldengatePlacementObservedState_FromProto(mapCtx *direct.MapContext, in *pb.GoldengatePlacement) *krm.GoldengatePlacementObservedState {
 	if in == nil {
 		return nil
@@ -3045,6 +2635,7 @@ func GoldengatePlacementObservedState_FromProto(mapCtx *direct.MapContext, in *p
 	out.FaultDomain = direct.LazyPtr(in.GetFaultDomain())
 	return out
 }
+
 func GoldengatePlacementObservedState_ToProto(mapCtx *direct.MapContext, in *krm.GoldengatePlacementObservedState) *pb.GoldengatePlacement {
 	if in == nil {
 		return nil
@@ -3054,222 +2645,77 @@ func GoldengatePlacementObservedState_ToProto(mapCtx *direct.MapContext, in *krm
 	out.FaultDomain = direct.ValueOf(in.FaultDomain)
 	return out
 }
-func GoldengatePostgresqlConnectionProperties_FromProto(mapCtx *direct.MapContext, in *pb.GoldengatePostgresqlConnectionProperties) *krm.GoldengatePostgresqlConnectionProperties {
-	if in == nil {
-		return nil
-	}
-	out := &krm.GoldengatePostgresqlConnectionProperties{}
-	out.Password = direct.LazyPtr(in.GetPassword())
-	out.PasswordSecretVersion = direct.LazyPtr(in.GetPasswordSecretVersion())
-	out.TechnologyType = direct.LazyPtr(in.GetTechnologyType())
-	out.Database = direct.LazyPtr(in.GetDatabase())
-	out.Host = direct.LazyPtr(in.GetHost())
-	out.Port = direct.LazyPtr(in.GetPort())
-	out.Username = direct.LazyPtr(in.GetUsername())
-	out.AdditionalAttributes = direct.Slice_FromProto(mapCtx, in.AdditionalAttributes, NameValuePair_FromProto)
-	out.SecurityProtocol = direct.Enum_FromProto(mapCtx, in.GetSecurityProtocol())
-	out.SSLMode = direct.Enum_FromProto(mapCtx, in.GetSslMode())
-	out.SSLCAFile = direct.LazyPtr(in.GetSslCaFile())
-	out.SSLCrlFile = direct.LazyPtr(in.GetSslCrlFile())
-	out.SSLCertFile = direct.LazyPtr(in.GetSslCertFile())
-	out.SSLKeyFile = direct.LazyPtr(in.GetSslKeyFile())
-	out.DbSystemID = direct.LazyPtr(in.GetDbSystemId())
-	return out
-}
-func GoldengatePostgresqlConnectionProperties_ToProto(mapCtx *direct.MapContext, in *krm.GoldengatePostgresqlConnectionProperties) *pb.GoldengatePostgresqlConnectionProperties {
-	if in == nil {
-		return nil
-	}
-	out := &pb.GoldengatePostgresqlConnectionProperties{}
-	if oneof := GoldengatePostgresqlConnectionProperties_Password_ToProto(mapCtx, in.Password); oneof != nil {
-		out.ConnectionPasswordOptions = oneof
-	}
-	if oneof := GoldengatePostgresqlConnectionProperties_PasswordSecretVersion_ToProto(mapCtx, in.PasswordSecretVersion); oneof != nil {
-		out.ConnectionPasswordOptions = oneof
-	}
-	out.TechnologyType = direct.ValueOf(in.TechnologyType)
-	out.Database = direct.ValueOf(in.Database)
-	out.Host = direct.ValueOf(in.Host)
-	out.Port = direct.ValueOf(in.Port)
-	out.Username = direct.ValueOf(in.Username)
-	out.AdditionalAttributes = direct.Slice_ToProto(mapCtx, in.AdditionalAttributes, NameValuePair_ToProto)
-	out.SecurityProtocol = direct.Enum_ToProto[pb.GoldengatePostgresqlConnectionProperties_PostgresqlSecurityProtocol](mapCtx, in.SecurityProtocol)
-	out.SslMode = direct.Enum_ToProto[pb.GoldengatePostgresqlConnectionProperties_PostgresqlSslMode](mapCtx, in.SSLMode)
-	out.SslCaFile = direct.ValueOf(in.SSLCAFile)
-	out.SslCrlFile = direct.ValueOf(in.SSLCrlFile)
-	out.SslCertFile = direct.ValueOf(in.SSLCertFile)
-	out.SslKeyFile = direct.ValueOf(in.SSLKeyFile)
-	out.DbSystemId = direct.ValueOf(in.DbSystemID)
-	return out
-}
+
 func GoldengatePostgresqlConnectionProperties_Password_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengatePostgresqlConnectionProperties_Password {
 	if in == nil {
 		return nil
 	}
 	return &pb.GoldengatePostgresqlConnectionProperties_Password{Password: *in}
 }
+
 func GoldengatePostgresqlConnectionProperties_PasswordSecretVersion_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengatePostgresqlConnectionProperties_PasswordSecretVersion {
 	if in == nil {
 		return nil
 	}
 	return &pb.GoldengatePostgresqlConnectionProperties_PasswordSecretVersion{PasswordSecretVersion: *in}
 }
-func GoldengateRedisConnectionProperties_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateRedisConnectionProperties) *krm.GoldengateRedisConnectionProperties {
-	if in == nil {
-		return nil
-	}
-	out := &krm.GoldengateRedisConnectionProperties{}
-	out.Password = direct.LazyPtr(in.GetPassword())
-	out.PasswordSecretVersion = direct.LazyPtr(in.GetPasswordSecretVersion())
-	out.TrustStorePassword = direct.LazyPtr(in.GetTrustStorePassword())
-	out.TrustStorePasswordSecretVersion = direct.LazyPtr(in.GetTrustStorePasswordSecretVersion())
-	out.KeyStorePassword = direct.LazyPtr(in.GetKeyStorePassword())
-	out.KeyStorePasswordSecretVersion = direct.LazyPtr(in.GetKeyStorePasswordSecretVersion())
-	out.TechnologyType = direct.LazyPtr(in.GetTechnologyType())
-	out.Servers = direct.LazyPtr(in.GetServers())
-	out.SecurityProtocol = direct.Enum_FromProto(mapCtx, in.GetSecurityProtocol())
-	out.AuthenticationType = direct.Enum_FromProto(mapCtx, in.GetAuthenticationType())
-	out.Username = direct.LazyPtr(in.GetUsername())
-	out.RedisClusterID = direct.LazyPtr(in.GetRedisClusterId())
-	out.TrustStoreFile = direct.LazyPtr(in.GetTrustStoreFile())
-	out.KeyStoreFile = direct.LazyPtr(in.GetKeyStoreFile())
-	return out
-}
-func GoldengateRedisConnectionProperties_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateRedisConnectionProperties) *pb.GoldengateRedisConnectionProperties {
-	if in == nil {
-		return nil
-	}
-	out := &pb.GoldengateRedisConnectionProperties{}
-	if oneof := GoldengateRedisConnectionProperties_Password_ToProto(mapCtx, in.Password); oneof != nil {
-		out.ConnectionPasswordOptions = oneof
-	}
-	if oneof := GoldengateRedisConnectionProperties_PasswordSecretVersion_ToProto(mapCtx, in.PasswordSecretVersion); oneof != nil {
-		out.ConnectionPasswordOptions = oneof
-	}
-	if oneof := GoldengateRedisConnectionProperties_TrustStorePassword_ToProto(mapCtx, in.TrustStorePassword); oneof != nil {
-		out.TrustStorePasswordOptions = oneof
-	}
-	if oneof := GoldengateRedisConnectionProperties_TrustStorePasswordSecretVersion_ToProto(mapCtx, in.TrustStorePasswordSecretVersion); oneof != nil {
-		out.TrustStorePasswordOptions = oneof
-	}
-	if oneof := GoldengateRedisConnectionProperties_KeyStorePassword_ToProto(mapCtx, in.KeyStorePassword); oneof != nil {
-		out.KeyStorePasswordOptions = oneof
-	}
-	if oneof := GoldengateRedisConnectionProperties_KeyStorePasswordSecretVersion_ToProto(mapCtx, in.KeyStorePasswordSecretVersion); oneof != nil {
-		out.KeyStorePasswordOptions = oneof
-	}
-	out.TechnologyType = direct.ValueOf(in.TechnologyType)
-	out.Servers = direct.ValueOf(in.Servers)
-	out.SecurityProtocol = direct.Enum_ToProto[pb.GoldengateRedisConnectionProperties_RedisSecurityProtocol](mapCtx, in.SecurityProtocol)
-	out.AuthenticationType = direct.Enum_ToProto[pb.GoldengateRedisConnectionProperties_RedisAuthenticationType](mapCtx, in.AuthenticationType)
-	out.Username = direct.ValueOf(in.Username)
-	out.RedisClusterId = direct.ValueOf(in.RedisClusterID)
-	out.TrustStoreFile = direct.ValueOf(in.TrustStoreFile)
-	out.KeyStoreFile = direct.ValueOf(in.KeyStoreFile)
-	return out
-}
+
 func GoldengateRedisConnectionProperties_Password_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateRedisConnectionProperties_Password {
 	if in == nil {
 		return nil
 	}
 	return &pb.GoldengateRedisConnectionProperties_Password{Password: *in}
 }
+
 func GoldengateRedisConnectionProperties_PasswordSecretVersion_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateRedisConnectionProperties_PasswordSecretVersion {
 	if in == nil {
 		return nil
 	}
 	return &pb.GoldengateRedisConnectionProperties_PasswordSecretVersion{PasswordSecretVersion: *in}
 }
+
 func GoldengateRedisConnectionProperties_TrustStorePassword_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateRedisConnectionProperties_TrustStorePassword {
 	if in == nil {
 		return nil
 	}
 	return &pb.GoldengateRedisConnectionProperties_TrustStorePassword{TrustStorePassword: *in}
 }
+
 func GoldengateRedisConnectionProperties_TrustStorePasswordSecretVersion_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateRedisConnectionProperties_TrustStorePasswordSecretVersion {
 	if in == nil {
 		return nil
 	}
 	return &pb.GoldengateRedisConnectionProperties_TrustStorePasswordSecretVersion{TrustStorePasswordSecretVersion: *in}
 }
+
 func GoldengateRedisConnectionProperties_KeyStorePassword_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateRedisConnectionProperties_KeyStorePassword {
 	if in == nil {
 		return nil
 	}
 	return &pb.GoldengateRedisConnectionProperties_KeyStorePassword{KeyStorePassword: *in}
 }
+
 func GoldengateRedisConnectionProperties_KeyStorePasswordSecretVersion_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateRedisConnectionProperties_KeyStorePasswordSecretVersion {
 	if in == nil {
 		return nil
 	}
 	return &pb.GoldengateRedisConnectionProperties_KeyStorePasswordSecretVersion{KeyStorePasswordSecretVersion: *in}
 }
-func GoldengateSnowflakeConnectionProperties_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateSnowflakeConnectionProperties) *krm.GoldengateSnowflakeConnectionProperties {
-	if in == nil {
-		return nil
-	}
-	out := &krm.GoldengateSnowflakeConnectionProperties{}
-	out.Password = direct.LazyPtr(in.GetPassword())
-	out.PasswordSecretVersion = direct.LazyPtr(in.GetPasswordSecretVersion())
-	out.TechnologyType = direct.LazyPtr(in.GetTechnologyType())
-	out.ConnectionURL = direct.LazyPtr(in.GetConnectionUrl())
-	out.AuthenticationType = direct.Enum_FromProto(mapCtx, in.GetAuthenticationType())
-	out.Username = direct.LazyPtr(in.GetUsername())
-	out.PrivateKeyFile = direct.LazyPtr(in.GetPrivateKeyFile())
-	out.PrivateKeyPassphraseSecret = direct.LazyPtr(in.GetPrivateKeyPassphraseSecret())
-	return out
-}
-func GoldengateSnowflakeConnectionProperties_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateSnowflakeConnectionProperties) *pb.GoldengateSnowflakeConnectionProperties {
-	if in == nil {
-		return nil
-	}
-	out := &pb.GoldengateSnowflakeConnectionProperties{}
-	if oneof := GoldengateSnowflakeConnectionProperties_Password_ToProto(mapCtx, in.Password); oneof != nil {
-		out.ConnectionPasswordOptions = oneof
-	}
-	if oneof := GoldengateSnowflakeConnectionProperties_PasswordSecretVersion_ToProto(mapCtx, in.PasswordSecretVersion); oneof != nil {
-		out.ConnectionPasswordOptions = oneof
-	}
-	out.TechnologyType = direct.ValueOf(in.TechnologyType)
-	out.ConnectionUrl = direct.ValueOf(in.ConnectionURL)
-	out.AuthenticationType = direct.Enum_ToProto[pb.GoldengateSnowflakeConnectionProperties_AuthenticationType](mapCtx, in.AuthenticationType)
-	out.Username = direct.ValueOf(in.Username)
-	out.PrivateKeyFile = direct.ValueOf(in.PrivateKeyFile)
-	out.PrivateKeyPassphraseSecret = direct.ValueOf(in.PrivateKeyPassphraseSecret)
-	return out
-}
+
 func GoldengateSnowflakeConnectionProperties_Password_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateSnowflakeConnectionProperties_Password {
 	if in == nil {
 		return nil
 	}
 	return &pb.GoldengateSnowflakeConnectionProperties_Password{Password: *in}
 }
+
 func GoldengateSnowflakeConnectionProperties_PasswordSecretVersion_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateSnowflakeConnectionProperties_PasswordSecretVersion {
 	if in == nil {
 		return nil
 	}
 	return &pb.GoldengateSnowflakeConnectionProperties_PasswordSecretVersion{PasswordSecretVersion: *in}
 }
-func GoogleCloudStorageIcebergStorage_FromProto(mapCtx *direct.MapContext, in *pb.GoogleCloudStorageIcebergStorage) *krm.GoogleCloudStorageIcebergStorage {
-	if in == nil {
-		return nil
-	}
-	out := &krm.GoogleCloudStorageIcebergStorage{}
-	out.Bucket = direct.LazyPtr(in.GetBucket())
-	out.ProjectID = direct.LazyPtr(in.GetProjectId())
-	out.ServiceAccountKeyFile = direct.LazyPtr(in.GetServiceAccountKeyFile())
-	return out
-}
-func GoogleCloudStorageIcebergStorage_ToProto(mapCtx *direct.MapContext, in *krm.GoogleCloudStorageIcebergStorage) *pb.GoogleCloudStorageIcebergStorage {
-	if in == nil {
-		return nil
-	}
-	out := &pb.GoogleCloudStorageIcebergStorage{}
-	out.Bucket = direct.ValueOf(in.Bucket)
-	out.ProjectId = direct.ValueOf(in.ProjectID)
-	out.ServiceAccountKeyFile = direct.ValueOf(in.ServiceAccountKeyFile)
-	return out
-}
+
 func IcebergCatalog_FromProto(mapCtx *direct.MapContext, in *pb.IcebergCatalog) *krm.IcebergCatalog {
 	if in == nil {
 		return nil
@@ -3282,6 +2728,7 @@ func IcebergCatalog_FromProto(mapCtx *direct.MapContext, in *pb.IcebergCatalog) 
 	out.CatalogType = direct.Enum_FromProto(mapCtx, in.GetCatalogType())
 	return out
 }
+
 func IcebergCatalog_ToProto(mapCtx *direct.MapContext, in *krm.IcebergCatalog) *pb.IcebergCatalog {
 	if in == nil {
 		return nil
@@ -3302,6 +2749,7 @@ func IcebergCatalog_ToProto(mapCtx *direct.MapContext, in *krm.IcebergCatalog) *
 	out.CatalogType = direct.Enum_ToProto[pb.IcebergCatalog_CatalogType](mapCtx, in.CatalogType)
 	return out
 }
+
 func IcebergStorage_FromProto(mapCtx *direct.MapContext, in *pb.IcebergStorage) *krm.IcebergStorage {
 	if in == nil {
 		return nil
@@ -3313,6 +2761,7 @@ func IcebergStorage_FromProto(mapCtx *direct.MapContext, in *pb.IcebergStorage) 
 	out.StorageType = direct.Enum_FromProto(mapCtx, in.GetStorageType())
 	return out
 }
+
 func IcebergStorage_ToProto(mapCtx *direct.MapContext, in *krm.IcebergStorage) *pb.IcebergStorage {
 	if in == nil {
 		return nil
@@ -3330,6 +2779,7 @@ func IcebergStorage_ToProto(mapCtx *direct.MapContext, in *krm.IcebergStorage) *
 	out.StorageType = direct.Enum_ToProto[pb.IcebergStorage_StorageType](mapCtx, in.StorageType)
 	return out
 }
+
 func IdentityConnectorObservedState_FromProto(mapCtx *direct.MapContext, in *pb.IdentityConnector) *krm.IdentityConnectorObservedState {
 	if in == nil {
 		return nil
@@ -3342,6 +2792,7 @@ func IdentityConnectorObservedState_FromProto(mapCtx *direct.MapContext, in *pb.
 	out.LifecycleStateDetails = direct.LazyPtr(in.GetLifecycleStateDetails())
 	return out
 }
+
 func IdentityConnectorObservedState_ToProto(mapCtx *direct.MapContext, in *krm.IdentityConnectorObservedState) *pb.IdentityConnector {
 	if in == nil {
 		return nil
@@ -3354,6 +2805,7 @@ func IdentityConnectorObservedState_ToProto(mapCtx *direct.MapContext, in *krm.I
 	out.LifecycleStateDetails = direct.ValueOf(in.LifecycleStateDetails)
 	return out
 }
+
 func IngressIPObservedState_FromProto(mapCtx *direct.MapContext, in *pb.IngressIp) *krm.IngressIPObservedState {
 	if in == nil {
 		return nil
@@ -3362,6 +2814,7 @@ func IngressIPObservedState_FromProto(mapCtx *direct.MapContext, in *pb.IngressI
 	out.IngressIPAddress = direct.LazyPtr(in.GetIngressIpAddress())
 	return out
 }
+
 func IngressIPObservedState_ToProto(mapCtx *direct.MapContext, in *krm.IngressIPObservedState) *pb.IngressIp {
 	if in == nil {
 		return nil
@@ -3370,6 +2823,7 @@ func IngressIPObservedState_ToProto(mapCtx *direct.MapContext, in *krm.IngressIP
 	out.IngressIpAddress = direct.ValueOf(in.IngressIPAddress)
 	return out
 }
+
 func KafkaBootstrapServer_FromProto(mapCtx *direct.MapContext, in *pb.KafkaBootstrapServer) *krm.KafkaBootstrapServer {
 	if in == nil {
 		return nil
@@ -3380,6 +2834,7 @@ func KafkaBootstrapServer_FromProto(mapCtx *direct.MapContext, in *pb.KafkaBoots
 	out.PrivateIPAddress = direct.LazyPtr(in.GetPrivateIpAddress())
 	return out
 }
+
 func KafkaBootstrapServer_ToProto(mapCtx *direct.MapContext, in *krm.KafkaBootstrapServer) *pb.KafkaBootstrapServer {
 	if in == nil {
 		return nil
@@ -3390,6 +2845,7 @@ func KafkaBootstrapServer_ToProto(mapCtx *direct.MapContext, in *krm.KafkaBootst
 	out.PrivateIpAddress = direct.ValueOf(in.PrivateIPAddress)
 	return out
 }
+
 func MaintenanceWindow_FromProto(mapCtx *direct.MapContext, in *pb.MaintenanceWindow) *krm.MaintenanceWindow {
 	if in == nil {
 		return nil
@@ -3406,6 +2862,7 @@ func MaintenanceWindow_FromProto(mapCtx *direct.MapContext, in *pb.MaintenanceWi
 	out.IsCustomActionTimeoutEnabled = direct.LazyPtr(in.GetIsCustomActionTimeoutEnabled())
 	return out
 }
+
 func MaintenanceWindow_ToProto(mapCtx *direct.MapContext, in *krm.MaintenanceWindow) *pb.MaintenanceWindow {
 	if in == nil {
 		return nil
@@ -3422,6 +2879,7 @@ func MaintenanceWindow_ToProto(mapCtx *direct.MapContext, in *krm.MaintenanceWin
 	out.IsCustomActionTimeoutEnabled = direct.ValueOf(in.IsCustomActionTimeoutEnabled)
 	return out
 }
+
 func NameValuePair_FromProto(mapCtx *direct.MapContext, in *pb.NameValuePair) *krm.NameValuePair {
 	if in == nil {
 		return nil
@@ -3431,6 +2889,7 @@ func NameValuePair_FromProto(mapCtx *direct.MapContext, in *pb.NameValuePair) *k
 	out.Value = direct.LazyPtr(in.GetValue())
 	return out
 }
+
 func NameValuePair_ToProto(mapCtx *direct.MapContext, in *krm.NameValuePair) *pb.NameValuePair {
 	if in == nil {
 		return nil
@@ -3440,6 +2899,7 @@ func NameValuePair_ToProto(mapCtx *direct.MapContext, in *krm.NameValuePair) *pb
 	out.Value = direct.ValueOf(in.Value)
 	return out
 }
+
 func NessieIcebergCatalog_FromProto(mapCtx *direct.MapContext, in *pb.NessieIcebergCatalog) *krm.NessieIcebergCatalog {
 	if in == nil {
 		return nil
@@ -3449,6 +2909,7 @@ func NessieIcebergCatalog_FromProto(mapCtx *direct.MapContext, in *pb.NessieIceb
 	out.Branch = direct.LazyPtr(in.GetBranch())
 	return out
 }
+
 func NessieIcebergCatalog_ToProto(mapCtx *direct.MapContext, in *krm.NessieIcebergCatalog) *pb.NessieIcebergCatalog {
 	if in == nil {
 		return nil
@@ -3458,6 +2919,7 @@ func NessieIcebergCatalog_ToProto(mapCtx *direct.MapContext, in *krm.NessieIcebe
 	out.Branch = direct.ValueOf(in.Branch)
 	return out
 }
+
 func OracleDatabaseAutonomousDatabaseObservedState_FromProto(mapCtx *direct.MapContext, in *pb.AutonomousDatabase) *krm.OracleDatabaseAutonomousDatabaseObservedState {
 	if in == nil {
 		return nil
@@ -3472,6 +2934,7 @@ func OracleDatabaseAutonomousDatabaseObservedState_FromProto(mapCtx *direct.MapC
 	out.DisasterRecoverySupportedLocations = in.DisasterRecoverySupportedLocations
 	return out
 }
+
 func OracleDatabaseAutonomousDatabaseObservedState_ToProto(mapCtx *direct.MapContext, in *krm.OracleDatabaseAutonomousDatabaseObservedState) *pb.AutonomousDatabase {
 	if in == nil {
 		return nil
@@ -3486,6 +2949,7 @@ func OracleDatabaseAutonomousDatabaseObservedState_ToProto(mapCtx *direct.MapCon
 	out.DisasterRecoverySupportedLocations = in.DisasterRecoverySupportedLocations
 	return out
 }
+
 func OracleDatabaseAutonomousDatabaseSpec_FromProto(mapCtx *direct.MapContext, in *pb.AutonomousDatabase) *krm.OracleDatabaseAutonomousDatabaseSpec {
 	if in == nil {
 		return nil
@@ -3513,6 +2977,7 @@ func OracleDatabaseAutonomousDatabaseSpec_FromProto(mapCtx *direct.MapContext, i
 	out.SourceConfig = SourceConfig_FromProto(mapCtx, in.GetSourceConfig())
 	return out
 }
+
 func OracleDatabaseAutonomousDatabaseSpec_ToProto(mapCtx *direct.MapContext, in *krm.OracleDatabaseAutonomousDatabaseSpec) *pb.AutonomousDatabase {
 	if in == nil {
 		return nil
@@ -3540,6 +3005,7 @@ func OracleDatabaseAutonomousDatabaseSpec_ToProto(mapCtx *direct.MapContext, in 
 	out.SourceConfig = SourceConfig_ToProto(mapCtx, in.SourceConfig)
 	return out
 }
+
 func OracleDatabaseCloudExadataInfrastructureObservedState_FromProto(mapCtx *direct.MapContext, in *pb.CloudExadataInfrastructure) *krm.OracleDatabaseCloudExadataInfrastructureObservedState {
 	if in == nil {
 		return nil
@@ -3551,6 +3017,7 @@ func OracleDatabaseCloudExadataInfrastructureObservedState_FromProto(mapCtx *dir
 	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
 	return out
 }
+
 func OracleDatabaseCloudExadataInfrastructureObservedState_ToProto(mapCtx *direct.MapContext, in *krm.OracleDatabaseCloudExadataInfrastructureObservedState) *pb.CloudExadataInfrastructure {
 	if in == nil {
 		return nil
@@ -3562,6 +3029,7 @@ func OracleDatabaseCloudExadataInfrastructureObservedState_ToProto(mapCtx *direc
 	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
 	return out
 }
+
 func OracleDatabaseCloudExadataInfrastructureSpec_FromProto(mapCtx *direct.MapContext, in *pb.CloudExadataInfrastructure) *krm.OracleDatabaseCloudExadataInfrastructureSpec {
 	if in == nil {
 		return nil
@@ -3574,6 +3042,7 @@ func OracleDatabaseCloudExadataInfrastructureSpec_FromProto(mapCtx *direct.MapCo
 	out.Labels = in.Labels
 	return out
 }
+
 func OracleDatabaseCloudExadataInfrastructureSpec_ToProto(mapCtx *direct.MapContext, in *krm.OracleDatabaseCloudExadataInfrastructureSpec) *pb.CloudExadataInfrastructure {
 	if in == nil {
 		return nil
@@ -3586,6 +3055,7 @@ func OracleDatabaseCloudExadataInfrastructureSpec_ToProto(mapCtx *direct.MapCont
 	out.Labels = in.Labels
 	return out
 }
+
 func OracleDatabaseCloudVMClusterObservedState_FromProto(mapCtx *direct.MapContext, in *pb.CloudVmCluster) *krm.OracleDatabaseCloudVMClusterObservedState {
 	if in == nil {
 		return nil
@@ -3600,6 +3070,7 @@ func OracleDatabaseCloudVMClusterObservedState_FromProto(mapCtx *direct.MapConte
 	// MISSING: IdentityConnectorDisabled
 	return out
 }
+
 func OracleDatabaseCloudVMClusterObservedState_ToProto(mapCtx *direct.MapContext, in *krm.OracleDatabaseCloudVMClusterObservedState) *pb.CloudVmCluster {
 	if in == nil {
 		return nil
@@ -3614,6 +3085,7 @@ func OracleDatabaseCloudVMClusterObservedState_ToProto(mapCtx *direct.MapContext
 	// MISSING: IdentityConnectorDisabled
 	return out
 }
+
 func OracleDatabaseCloudVMClusterSpec_FromProto(mapCtx *direct.MapContext, in *pb.CloudVmCluster) *krm.OracleDatabaseCloudVMClusterSpec {
 	if in == nil {
 		return nil
@@ -3635,6 +3107,7 @@ func OracleDatabaseCloudVMClusterSpec_FromProto(mapCtx *direct.MapContext, in *p
 	// MISSING: IdentityConnectorDisabled
 	return out
 }
+
 func OracleDatabaseCloudVMClusterSpec_ToProto(mapCtx *direct.MapContext, in *krm.OracleDatabaseCloudVMClusterSpec) *pb.CloudVmCluster {
 	if in == nil {
 		return nil
@@ -3656,6 +3129,7 @@ func OracleDatabaseCloudVMClusterSpec_ToProto(mapCtx *direct.MapContext, in *krm
 	// MISSING: IdentityConnectorDisabled
 	return out
 }
+
 func OracleDatabaseExadbVMClusterObservedState_FromProto(mapCtx *direct.MapContext, in *pb.ExadbVmCluster) *krm.OracleDatabaseExadbVMClusterObservedState {
 	if in == nil {
 		return nil
@@ -3670,6 +3144,7 @@ func OracleDatabaseExadbVMClusterObservedState_FromProto(mapCtx *direct.MapConte
 	// MISSING: IdentityConnectorDisabled
 	return out
 }
+
 func OracleDatabaseExadbVMClusterObservedState_ToProto(mapCtx *direct.MapContext, in *krm.OracleDatabaseExadbVMClusterObservedState) *pb.ExadbVmCluster {
 	if in == nil {
 		return nil
@@ -3684,6 +3159,7 @@ func OracleDatabaseExadbVMClusterObservedState_ToProto(mapCtx *direct.MapContext
 	// MISSING: IdentityConnectorDisabled
 	return out
 }
+
 func OracleDatabaseExadbVMClusterSpec_FromProto(mapCtx *direct.MapContext, in *pb.ExadbVmCluster) *krm.OracleDatabaseExadbVMClusterSpec {
 	if in == nil {
 		return nil
@@ -3705,6 +3181,7 @@ func OracleDatabaseExadbVMClusterSpec_FromProto(mapCtx *direct.MapContext, in *p
 	// MISSING: IdentityConnectorDisabled
 	return out
 }
+
 func OracleDatabaseExadbVMClusterSpec_ToProto(mapCtx *direct.MapContext, in *krm.OracleDatabaseExadbVMClusterSpec) *pb.ExadbVmCluster {
 	if in == nil {
 		return nil
@@ -3726,6 +3203,7 @@ func OracleDatabaseExadbVMClusterSpec_ToProto(mapCtx *direct.MapContext, in *krm
 	// MISSING: IdentityConnectorDisabled
 	return out
 }
+
 func OracleDatabaseExascaleDBStorageVaultObservedState_FromProto(mapCtx *direct.MapContext, in *pb.ExascaleDbStorageVault) *krm.OracleDatabaseExascaleDBStorageVaultObservedState {
 	if in == nil {
 		return nil
@@ -3737,6 +3215,7 @@ func OracleDatabaseExascaleDBStorageVaultObservedState_FromProto(mapCtx *direct.
 	out.EntitlementID = direct.LazyPtr(in.GetEntitlementId())
 	return out
 }
+
 func OracleDatabaseExascaleDBStorageVaultObservedState_ToProto(mapCtx *direct.MapContext, in *krm.OracleDatabaseExascaleDBStorageVaultObservedState) *pb.ExascaleDbStorageVault {
 	if in == nil {
 		return nil
@@ -3748,6 +3227,7 @@ func OracleDatabaseExascaleDBStorageVaultObservedState_ToProto(mapCtx *direct.Ma
 	out.EntitlementId = direct.ValueOf(in.EntitlementID)
 	return out
 }
+
 func OracleDatabaseExascaleDBStorageVaultSpec_FromProto(mapCtx *direct.MapContext, in *pb.ExascaleDbStorageVault) *krm.OracleDatabaseExascaleDBStorageVaultSpec {
 	if in == nil {
 		return nil
@@ -3763,6 +3243,7 @@ func OracleDatabaseExascaleDBStorageVaultSpec_FromProto(mapCtx *direct.MapContex
 	}
 	return out
 }
+
 func OracleDatabaseExascaleDBStorageVaultSpec_ToProto(mapCtx *direct.MapContext, in *krm.OracleDatabaseExascaleDBStorageVaultSpec) *pb.ExascaleDbStorageVault {
 	if in == nil {
 		return nil
@@ -3778,6 +3259,7 @@ func OracleDatabaseExascaleDBStorageVaultSpec_ToProto(mapCtx *direct.MapContext,
 	}
 	return out
 }
+
 func OracleDatabaseGoldengateConnectionObservedState_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateConnection) *krm.OracleDatabaseGoldengateConnectionObservedState {
 	if in == nil {
 		return nil
@@ -3790,6 +3272,7 @@ func OracleDatabaseGoldengateConnectionObservedState_FromProto(mapCtx *direct.Ma
 	out.OciURL = direct.LazyPtr(in.GetOciUrl())
 	return out
 }
+
 func OracleDatabaseGoldengateConnectionObservedState_ToProto(mapCtx *direct.MapContext, in *krm.OracleDatabaseGoldengateConnectionObservedState) *pb.GoldengateConnection {
 	if in == nil {
 		return nil
@@ -3802,6 +3285,7 @@ func OracleDatabaseGoldengateConnectionObservedState_ToProto(mapCtx *direct.MapC
 	out.OciUrl = direct.ValueOf(in.OciURL)
 	return out
 }
+
 func OracleDatabaseGoldengateConnectionSpec_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateConnection) *krm.OracleDatabaseGoldengateConnectionSpec {
 	if in == nil {
 		return nil
@@ -3811,10 +3295,15 @@ func OracleDatabaseGoldengateConnectionSpec_FromProto(mapCtx *direct.MapContext,
 	out.Properties = GoldengateConnectionProperties_FromProto(mapCtx, in.GetProperties())
 	out.GcpOracleZone = direct.LazyPtr(in.GetGcpOracleZone())
 	out.Labels = in.Labels
-	out.OdbNetwork = direct.LazyPtr(in.GetOdbNetwork())
-	out.OdbSubnet = direct.LazyPtr(in.GetOdbSubnet())
+	if in.GetOdbNetwork() != "" {
+		out.OdbNetworkRef = &krm.OracleDatabaseODBNetworkRef{External: in.GetOdbNetwork()}
+	}
+	if in.GetOdbSubnet() != "" {
+		out.OdbSubnetRef = &krm.OracleDatabaseODBSubnetRef{External: in.GetOdbSubnet()}
+	}
 	return out
 }
+
 func OracleDatabaseGoldengateConnectionSpec_ToProto(mapCtx *direct.MapContext, in *krm.OracleDatabaseGoldengateConnectionSpec) *pb.GoldengateConnection {
 	if in == nil {
 		return nil
@@ -3824,10 +3313,15 @@ func OracleDatabaseGoldengateConnectionSpec_ToProto(mapCtx *direct.MapContext, i
 	out.Properties = GoldengateConnectionProperties_ToProto(mapCtx, in.Properties)
 	out.GcpOracleZone = direct.ValueOf(in.GcpOracleZone)
 	out.Labels = in.Labels
-	out.OdbNetwork = direct.ValueOf(in.OdbNetwork)
-	out.OdbSubnet = direct.ValueOf(in.OdbSubnet)
+	if in.OdbNetworkRef != nil {
+		out.OdbNetwork = in.OdbNetworkRef.External
+	}
+	if in.OdbSubnetRef != nil {
+		out.OdbSubnet = in.OdbSubnetRef.External
+	}
 	return out
 }
+
 func OracleDatabaseGoldengateDeploymentObservedState_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateDeployment) *krm.OracleDatabaseGoldengateDeploymentObservedState {
 	if in == nil {
 		return nil
@@ -3840,6 +3334,7 @@ func OracleDatabaseGoldengateDeploymentObservedState_FromProto(mapCtx *direct.Ma
 	out.OciURL = direct.LazyPtr(in.GetOciUrl())
 	return out
 }
+
 func OracleDatabaseGoldengateDeploymentObservedState_ToProto(mapCtx *direct.MapContext, in *krm.OracleDatabaseGoldengateDeploymentObservedState) *pb.GoldengateDeployment {
 	if in == nil {
 		return nil
@@ -3852,6 +3347,7 @@ func OracleDatabaseGoldengateDeploymentObservedState_ToProto(mapCtx *direct.MapC
 	out.OciUrl = direct.ValueOf(in.OciURL)
 	return out
 }
+
 func OracleDatabaseGoldengateDeploymentSpec_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateDeployment) *krm.OracleDatabaseGoldengateDeploymentSpec {
 	if in == nil {
 		return nil
@@ -3866,6 +3362,7 @@ func OracleDatabaseGoldengateDeploymentSpec_FromProto(mapCtx *direct.MapContext,
 	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
 	return out
 }
+
 func OracleDatabaseGoldengateDeploymentSpec_ToProto(mapCtx *direct.MapContext, in *krm.OracleDatabaseGoldengateDeploymentSpec) *pb.GoldengateDeployment {
 	if in == nil {
 		return nil
@@ -3880,6 +3377,7 @@ func OracleDatabaseGoldengateDeploymentSpec_ToProto(mapCtx *direct.MapContext, i
 	out.DisplayName = direct.ValueOf(in.DisplayName)
 	return out
 }
+
 func OracleDatabaseODBDNSZoneObservedState_FromProto(mapCtx *direct.MapContext, in *pb.OdbDnsZone) *krm.OracleDatabaseODBDNSZoneObservedState {
 	if in == nil {
 		return nil
@@ -3890,6 +3388,7 @@ func OracleDatabaseODBDNSZoneObservedState_FromProto(mapCtx *direct.MapContext, 
 	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
 	return out
 }
+
 func OracleDatabaseODBDNSZoneObservedState_ToProto(mapCtx *direct.MapContext, in *krm.OracleDatabaseODBDNSZoneObservedState) *pb.OdbDnsZone {
 	if in == nil {
 		return nil
@@ -3900,6 +3399,7 @@ func OracleDatabaseODBDNSZoneObservedState_ToProto(mapCtx *direct.MapContext, in
 	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
 	return out
 }
+
 func OracleDatabaseODBDNSZoneSpec_FromProto(mapCtx *direct.MapContext, in *pb.OdbDnsZone) *krm.OracleDatabaseODBDNSZoneSpec {
 	if in == nil {
 		return nil
@@ -3910,6 +3410,7 @@ func OracleDatabaseODBDNSZoneSpec_FromProto(mapCtx *direct.MapContext, in *pb.Od
 	out.Labels = in.Labels
 	return out
 }
+
 func OracleDatabaseODBDNSZoneSpec_ToProto(mapCtx *direct.MapContext, in *krm.OracleDatabaseODBDNSZoneSpec) *pb.OdbDnsZone {
 	if in == nil {
 		return nil
@@ -3920,6 +3421,7 @@ func OracleDatabaseODBDNSZoneSpec_ToProto(mapCtx *direct.MapContext, in *krm.Ora
 	out.Labels = in.Labels
 	return out
 }
+
 func OracleDatabaseODBNetworkObservedState_FromProto(mapCtx *direct.MapContext, in *pb.OdbNetwork) *krm.OracleDatabaseODBNetworkObservedState {
 	if in == nil {
 		return nil
@@ -3932,6 +3434,7 @@ func OracleDatabaseODBNetworkObservedState_FromProto(mapCtx *direct.MapContext, 
 	out.Reconciling = direct.LazyPtr(in.GetReconciling())
 	return out
 }
+
 func OracleDatabaseODBNetworkObservedState_ToProto(mapCtx *direct.MapContext, in *krm.OracleDatabaseODBNetworkObservedState) *pb.OdbNetwork {
 	if in == nil {
 		return nil
@@ -3944,6 +3447,7 @@ func OracleDatabaseODBNetworkObservedState_ToProto(mapCtx *direct.MapContext, in
 	out.Reconciling = direct.ValueOf(in.Reconciling)
 	return out
 }
+
 func OracleDatabaseODBNetworkSpec_FromProto(mapCtx *direct.MapContext, in *pb.OdbNetwork) *krm.OracleDatabaseODBNetworkSpec {
 	if in == nil {
 		return nil
@@ -3958,6 +3462,7 @@ func OracleDatabaseODBNetworkSpec_FromProto(mapCtx *direct.MapContext, in *pb.Od
 	out.ServiceConnectivityConfig = ServiceConnectivityConfig_FromProto(mapCtx, in.GetServiceConnectivityConfig())
 	return out
 }
+
 func OracleDatabaseODBNetworkSpec_ToProto(mapCtx *direct.MapContext, in *krm.OracleDatabaseODBNetworkSpec) *pb.OdbNetwork {
 	if in == nil {
 		return nil
@@ -3972,6 +3477,7 @@ func OracleDatabaseODBNetworkSpec_ToProto(mapCtx *direct.MapContext, in *krm.Ora
 	out.ServiceConnectivityConfig = ServiceConnectivityConfig_ToProto(mapCtx, in.ServiceConnectivityConfig)
 	return out
 }
+
 func PSCInterfaceConfig_FromProto(mapCtx *direct.MapContext, in *pb.PscInterfaceConfig) *krm.PSCInterfaceConfig {
 	if in == nil {
 		return nil
@@ -3982,6 +3488,7 @@ func PSCInterfaceConfig_FromProto(mapCtx *direct.MapContext, in *pb.PscInterface
 	}
 	return out
 }
+
 func PSCInterfaceConfig_ToProto(mapCtx *direct.MapContext, in *krm.PSCInterfaceConfig) *pb.PscInterfaceConfig {
 	if in == nil {
 		return nil
@@ -3992,6 +3499,7 @@ func PSCInterfaceConfig_ToProto(mapCtx *direct.MapContext, in *krm.PSCInterfaceC
 	}
 	return out
 }
+
 func PolarisIcebergCatalog_FromProto(mapCtx *direct.MapContext, in *pb.PolarisIcebergCatalog) *krm.PolarisIcebergCatalog {
 	if in == nil {
 		return nil
@@ -4004,6 +3512,7 @@ func PolarisIcebergCatalog_FromProto(mapCtx *direct.MapContext, in *pb.PolarisIc
 	out.ClientSecret = direct.LazyPtr(in.GetClientSecret())
 	return out
 }
+
 func PolarisIcebergCatalog_ToProto(mapCtx *direct.MapContext, in *krm.PolarisIcebergCatalog) *pb.PolarisIcebergCatalog {
 	if in == nil {
 		return nil
@@ -4016,6 +3525,7 @@ func PolarisIcebergCatalog_ToProto(mapCtx *direct.MapContext, in *krm.PolarisIce
 	out.ClientSecret = direct.ValueOf(in.ClientSecret)
 	return out
 }
+
 func RestIcebergCatalog_FromProto(mapCtx *direct.MapContext, in *pb.RestIcebergCatalog) *krm.RestIcebergCatalog {
 	if in == nil {
 		return nil
@@ -4025,6 +3535,7 @@ func RestIcebergCatalog_FromProto(mapCtx *direct.MapContext, in *pb.RestIcebergC
 	out.Properties = direct.LazyPtr(in.GetProperties())
 	return out
 }
+
 func RestIcebergCatalog_ToProto(mapCtx *direct.MapContext, in *krm.RestIcebergCatalog) *pb.RestIcebergCatalog {
 	if in == nil {
 		return nil
@@ -4034,6 +3545,7 @@ func RestIcebergCatalog_ToProto(mapCtx *direct.MapContext, in *krm.RestIcebergCa
 	out.Properties = direct.ValueOf(in.Properties)
 	return out
 }
+
 func ScheduledOperationDetailsObservedState_FromProto(mapCtx *direct.MapContext, in *pb.ScheduledOperationDetails) *krm.ScheduledOperationDetailsObservedState {
 	if in == nil {
 		return nil
@@ -4044,6 +3556,7 @@ func ScheduledOperationDetailsObservedState_FromProto(mapCtx *direct.MapContext,
 	out.StopTime = TimeOfDay_FromProto(mapCtx, in.GetStopTime())
 	return out
 }
+
 func ScheduledOperationDetailsObservedState_ToProto(mapCtx *direct.MapContext, in *krm.ScheduledOperationDetailsObservedState) *pb.ScheduledOperationDetails {
 	if in == nil {
 		return nil
@@ -4054,6 +3567,7 @@ func ScheduledOperationDetailsObservedState_ToProto(mapCtx *direct.MapContext, i
 	out.StopTime = TimeOfDay_ToProto(mapCtx, in.StopTime)
 	return out
 }
+
 func ServiceConnectivityConfig_FromProto(mapCtx *direct.MapContext, in *pb.ServiceConnectivityConfig) *krm.ServiceConnectivityConfig {
 	if in == nil {
 		return nil
@@ -4062,6 +3576,7 @@ func ServiceConnectivityConfig_FromProto(mapCtx *direct.MapContext, in *pb.Servi
 	out.PSCInterfaceConfig = PSCInterfaceConfig_FromProto(mapCtx, in.GetPscInterfaceConfig())
 	return out
 }
+
 func ServiceConnectivityConfig_ToProto(mapCtx *direct.MapContext, in *krm.ServiceConnectivityConfig) *pb.ServiceConnectivityConfig {
 	if in == nil {
 		return nil
@@ -4070,6 +3585,7 @@ func ServiceConnectivityConfig_ToProto(mapCtx *direct.MapContext, in *krm.Servic
 	out.PscInterfaceConfig = PSCInterfaceConfig_ToProto(mapCtx, in.PSCInterfaceConfig)
 	return out
 }
+
 func SourceConfig_FromProto(mapCtx *direct.MapContext, in *pb.SourceConfig) *krm.SourceConfig {
 	if in == nil {
 		return nil
@@ -4092,6 +3608,7 @@ func SourceConfig_FromProto(mapCtx *direct.MapContext, in *pb.SourceConfig) *krm
 	out.UseLatestAvailableBackup = direct.LazyPtr(in.GetUseLatestAvailableBackup())
 	return out
 }
+
 func SourceConfig_ToProto(mapCtx *direct.MapContext, in *krm.SourceConfig) *pb.SourceConfig {
 	if in == nil {
 		return nil

@@ -24,6 +24,7 @@ import (
 	computev1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/compute/v1alpha1"
 	kmsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/kms/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
+	storagev1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/storage/v1beta1"
 	k8sv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
 )
@@ -1726,9 +1727,9 @@ func (in *GoldengateAmazonRedshiftConnectionProperties) DeepCopyInto(out *Golden
 		*out = new(string)
 		**out = **in
 	}
-	if in.PasswordSecretVersion != nil {
-		in, out := &in.PasswordSecretVersion, &out.PasswordSecretVersion
-		*out = new(string)
+	if in.PasswordSecretVersionRef != nil {
+		in, out := &in.PasswordSecretVersionRef, &out.PasswordSecretVersionRef
+		*out = new(v1beta1.SecretManagerSecretVersionRef)
 		**out = **in
 	}
 	if in.TechnologyType != nil {
@@ -1871,9 +1872,9 @@ func (in *GoldengateAzureSynapseAnalyticsConnectionProperties) DeepCopyInto(out 
 		*out = new(string)
 		**out = **in
 	}
-	if in.PasswordSecretVersion != nil {
-		in, out := &in.PasswordSecretVersion, &out.PasswordSecretVersion
-		*out = new(string)
+	if in.PasswordSecretVersionRef != nil {
+		in, out := &in.PasswordSecretVersionRef, &out.PasswordSecretVersionRef
+		*out = new(v1beta1.SecretManagerSecretVersionRef)
 		**out = **in
 	}
 	if in.TechnologyType != nil {
@@ -2176,9 +2177,9 @@ func (in *GoldengateDatabricksConnectionProperties) DeepCopyInto(out *Goldengate
 		*out = new(string)
 		**out = **in
 	}
-	if in.PasswordSecretVersion != nil {
-		in, out := &in.PasswordSecretVersion, &out.PasswordSecretVersion
-		*out = new(string)
+	if in.PasswordSecretVersionRef != nil {
+		in, out := &in.PasswordSecretVersionRef, &out.PasswordSecretVersionRef
+		*out = new(v1beta1.SecretManagerSecretVersionRef)
 		**out = **in
 	}
 	if in.TechnologyType != nil {
@@ -2231,9 +2232,9 @@ func (in *GoldengateDb2ConnectionProperties) DeepCopyInto(out *GoldengateDb2Conn
 		*out = new(string)
 		**out = **in
 	}
-	if in.PasswordSecretVersion != nil {
-		in, out := &in.PasswordSecretVersion, &out.PasswordSecretVersion
-		*out = new(string)
+	if in.PasswordSecretVersionRef != nil {
+		in, out := &in.PasswordSecretVersionRef, &out.PasswordSecretVersionRef
+		*out = new(v1beta1.SecretManagerSecretVersionRef)
 		**out = **in
 	}
 	if in.TechnologyType != nil {
@@ -2599,9 +2600,9 @@ func (in *GoldengateElasticsearchConnectionProperties) DeepCopyInto(out *Goldeng
 		*out = new(string)
 		**out = **in
 	}
-	if in.PasswordSecretVersion != nil {
-		in, out := &in.PasswordSecretVersion, &out.PasswordSecretVersion
-		*out = new(string)
+	if in.PasswordSecretVersionRef != nil {
+		in, out := &in.PasswordSecretVersionRef, &out.PasswordSecretVersionRef
+		*out = new(v1beta1.SecretManagerSecretVersionRef)
 		**out = **in
 	}
 	if in.TechnologyType != nil {
@@ -2679,9 +2680,9 @@ func (in *GoldengateGoldengateConnectionProperties) DeepCopyInto(out *Goldengate
 		*out = new(string)
 		**out = **in
 	}
-	if in.PasswordSecretVersion != nil {
-		in, out := &in.PasswordSecretVersion, &out.PasswordSecretVersion
-		*out = new(string)
+	if in.PasswordSecretVersionRef != nil {
+		in, out := &in.PasswordSecretVersionRef, &out.PasswordSecretVersionRef
+		*out = new(v1beta1.SecretManagerSecretVersionRef)
 		**out = **in
 	}
 	if in.TechnologyType != nil {
@@ -2689,9 +2690,9 @@ func (in *GoldengateGoldengateConnectionProperties) DeepCopyInto(out *Goldengate
 		*out = new(string)
 		**out = **in
 	}
-	if in.GoldengateDeploymentID != nil {
-		in, out := &in.GoldengateDeploymentID, &out.GoldengateDeploymentID
-		*out = new(string)
+	if in.GoldengateDeploymentRef != nil {
+		in, out := &in.GoldengateDeploymentRef, &out.GoldengateDeploymentRef
+		*out = new(OracleDatabaseGoldengateDeploymentRef)
 		**out = **in
 	}
 	if in.Host != nil {
@@ -2894,9 +2895,9 @@ func (in *GoldengateJavaMessageServiceConnectionProperties) DeepCopyInto(out *Go
 		*out = new(string)
 		**out = **in
 	}
-	if in.PasswordSecretVersion != nil {
-		in, out := &in.PasswordSecretVersion, &out.PasswordSecretVersion
-		*out = new(string)
+	if in.PasswordSecretVersionRef != nil {
+		in, out := &in.PasswordSecretVersionRef, &out.PasswordSecretVersionRef
+		*out = new(v1beta1.SecretManagerSecretVersionRef)
 		**out = **in
 	}
 	if in.TrustStorePassword != nil {
@@ -2904,9 +2905,9 @@ func (in *GoldengateJavaMessageServiceConnectionProperties) DeepCopyInto(out *Go
 		*out = new(string)
 		**out = **in
 	}
-	if in.TrustStorePasswordSecretVersion != nil {
-		in, out := &in.TrustStorePasswordSecretVersion, &out.TrustStorePasswordSecretVersion
-		*out = new(string)
+	if in.TrustStorePasswordSecretVersionRef != nil {
+		in, out := &in.TrustStorePasswordSecretVersionRef, &out.TrustStorePasswordSecretVersionRef
+		*out = new(v1beta1.SecretManagerSecretVersionRef)
 		**out = **in
 	}
 	if in.KeyStorePassword != nil {
@@ -2914,9 +2915,9 @@ func (in *GoldengateJavaMessageServiceConnectionProperties) DeepCopyInto(out *Go
 		*out = new(string)
 		**out = **in
 	}
-	if in.KeyStorePasswordSecretVersion != nil {
-		in, out := &in.KeyStorePasswordSecretVersion, &out.KeyStorePasswordSecretVersion
-		*out = new(string)
+	if in.KeyStorePasswordSecretVersionRef != nil {
+		in, out := &in.KeyStorePasswordSecretVersionRef, &out.KeyStorePasswordSecretVersionRef
+		*out = new(v1beta1.SecretManagerSecretVersionRef)
 		**out = **in
 	}
 	if in.SSLKeyPassword != nil {
@@ -2924,9 +2925,9 @@ func (in *GoldengateJavaMessageServiceConnectionProperties) DeepCopyInto(out *Go
 		*out = new(string)
 		**out = **in
 	}
-	if in.SSLKeyPasswordSecretVersion != nil {
-		in, out := &in.SSLKeyPasswordSecretVersion, &out.SSLKeyPasswordSecretVersion
-		*out = new(string)
+	if in.SSLKeyPasswordSecretVersionRef != nil {
+		in, out := &in.SSLKeyPasswordSecretVersionRef, &out.SSLKeyPasswordSecretVersionRef
+		*out = new(v1beta1.SecretManagerSecretVersionRef)
 		**out = **in
 	}
 	if in.TechnologyType != nil {
@@ -3019,9 +3020,9 @@ func (in *GoldengateKafkaConnectionProperties) DeepCopyInto(out *GoldengateKafka
 		*out = new(string)
 		**out = **in
 	}
-	if in.PasswordSecretVersion != nil {
-		in, out := &in.PasswordSecretVersion, &out.PasswordSecretVersion
-		*out = new(string)
+	if in.PasswordSecretVersionRef != nil {
+		in, out := &in.PasswordSecretVersionRef, &out.PasswordSecretVersionRef
+		*out = new(v1beta1.SecretManagerSecretVersionRef)
 		**out = **in
 	}
 	if in.TrustStorePassword != nil {
@@ -3029,9 +3030,9 @@ func (in *GoldengateKafkaConnectionProperties) DeepCopyInto(out *GoldengateKafka
 		*out = new(string)
 		**out = **in
 	}
-	if in.TrustStorePasswordSecretVersion != nil {
-		in, out := &in.TrustStorePasswordSecretVersion, &out.TrustStorePasswordSecretVersion
-		*out = new(string)
+	if in.TrustStorePasswordSecretVersionRef != nil {
+		in, out := &in.TrustStorePasswordSecretVersionRef, &out.TrustStorePasswordSecretVersionRef
+		*out = new(v1beta1.SecretManagerSecretVersionRef)
 		**out = **in
 	}
 	if in.KeyStorePassword != nil {
@@ -3039,9 +3040,9 @@ func (in *GoldengateKafkaConnectionProperties) DeepCopyInto(out *GoldengateKafka
 		*out = new(string)
 		**out = **in
 	}
-	if in.KeyStorePasswordSecretVersion != nil {
-		in, out := &in.KeyStorePasswordSecretVersion, &out.KeyStorePasswordSecretVersion
-		*out = new(string)
+	if in.KeyStorePasswordSecretVersionRef != nil {
+		in, out := &in.KeyStorePasswordSecretVersionRef, &out.KeyStorePasswordSecretVersionRef
+		*out = new(v1beta1.SecretManagerSecretVersionRef)
 		**out = **in
 	}
 	if in.SSLKeyPassword != nil {
@@ -3049,9 +3050,9 @@ func (in *GoldengateKafkaConnectionProperties) DeepCopyInto(out *GoldengateKafka
 		*out = new(string)
 		**out = **in
 	}
-	if in.SSLKeyPasswordSecretVersion != nil {
-		in, out := &in.SSLKeyPasswordSecretVersion, &out.SSLKeyPasswordSecretVersion
-		*out = new(string)
+	if in.SSLKeyPasswordSecretVersionRef != nil {
+		in, out := &in.SSLKeyPasswordSecretVersionRef, &out.SSLKeyPasswordSecretVersionRef
+		*out = new(v1beta1.SecretManagerSecretVersionRef)
 		**out = **in
 	}
 	if in.TechnologyType != nil {
@@ -3131,9 +3132,9 @@ func (in *GoldengateKafkaSchemaRegistryConnectionProperties) DeepCopyInto(out *G
 		*out = new(string)
 		**out = **in
 	}
-	if in.PasswordSecretVersion != nil {
-		in, out := &in.PasswordSecretVersion, &out.PasswordSecretVersion
-		*out = new(string)
+	if in.PasswordSecretVersionRef != nil {
+		in, out := &in.PasswordSecretVersionRef, &out.PasswordSecretVersionRef
+		*out = new(v1beta1.SecretManagerSecretVersionRef)
 		**out = **in
 	}
 	if in.TrustStorePassword != nil {
@@ -3141,9 +3142,9 @@ func (in *GoldengateKafkaSchemaRegistryConnectionProperties) DeepCopyInto(out *G
 		*out = new(string)
 		**out = **in
 	}
-	if in.TrustStorePasswordSecretVersion != nil {
-		in, out := &in.TrustStorePasswordSecretVersion, &out.TrustStorePasswordSecretVersion
-		*out = new(string)
+	if in.TrustStorePasswordSecretVersionRef != nil {
+		in, out := &in.TrustStorePasswordSecretVersionRef, &out.TrustStorePasswordSecretVersionRef
+		*out = new(v1beta1.SecretManagerSecretVersionRef)
 		**out = **in
 	}
 	if in.KeyStorePassword != nil {
@@ -3151,9 +3152,9 @@ func (in *GoldengateKafkaSchemaRegistryConnectionProperties) DeepCopyInto(out *G
 		*out = new(string)
 		**out = **in
 	}
-	if in.KeyStorePasswordSecretVersion != nil {
-		in, out := &in.KeyStorePasswordSecretVersion, &out.KeyStorePasswordSecretVersion
-		*out = new(string)
+	if in.KeyStorePasswordSecretVersionRef != nil {
+		in, out := &in.KeyStorePasswordSecretVersionRef, &out.KeyStorePasswordSecretVersionRef
+		*out = new(v1beta1.SecretManagerSecretVersionRef)
 		**out = **in
 	}
 	if in.SSLKeyPassword != nil {
@@ -3161,9 +3162,9 @@ func (in *GoldengateKafkaSchemaRegistryConnectionProperties) DeepCopyInto(out *G
 		*out = new(string)
 		**out = **in
 	}
-	if in.SSLKeyPasswordSecretVersion != nil {
-		in, out := &in.SSLKeyPasswordSecretVersion, &out.SSLKeyPasswordSecretVersion
-		*out = new(string)
+	if in.SSLKeyPasswordSecretVersionRef != nil {
+		in, out := &in.SSLKeyPasswordSecretVersionRef, &out.SSLKeyPasswordSecretVersionRef
+		*out = new(v1beta1.SecretManagerSecretVersionRef)
 		**out = **in
 	}
 	if in.TechnologyType != nil {
@@ -3321,9 +3322,9 @@ func (in *GoldengateMicrosoftSqlserverConnectionProperties) DeepCopyInto(out *Go
 		*out = new(string)
 		**out = **in
 	}
-	if in.PasswordSecretVersion != nil {
-		in, out := &in.PasswordSecretVersion, &out.PasswordSecretVersion
-		*out = new(string)
+	if in.PasswordSecretVersionRef != nil {
+		in, out := &in.PasswordSecretVersionRef, &out.PasswordSecretVersionRef
+		*out = new(v1beta1.SecretManagerSecretVersionRef)
 		**out = **in
 	}
 	if in.TechnologyType != nil {
@@ -3393,9 +3394,9 @@ func (in *GoldengateMongodbConnectionProperties) DeepCopyInto(out *GoldengateMon
 		*out = new(string)
 		**out = **in
 	}
-	if in.PasswordSecretVersion != nil {
-		in, out := &in.PasswordSecretVersion, &out.PasswordSecretVersion
-		*out = new(string)
+	if in.PasswordSecretVersionRef != nil {
+		in, out := &in.PasswordSecretVersionRef, &out.PasswordSecretVersionRef
+		*out = new(v1beta1.SecretManagerSecretVersionRef)
 		**out = **in
 	}
 	if in.TLSCertificateKeyFilePassword != nil {
@@ -3403,9 +3404,9 @@ func (in *GoldengateMongodbConnectionProperties) DeepCopyInto(out *GoldengateMon
 		*out = new(string)
 		**out = **in
 	}
-	if in.TLSCertificateKeyFilePasswordSecretVersion != nil {
-		in, out := &in.TLSCertificateKeyFilePasswordSecretVersion, &out.TLSCertificateKeyFilePasswordSecretVersion
-		*out = new(string)
+	if in.TLSCertificateKeyFilePasswordSecretVersionRef != nil {
+		in, out := &in.TLSCertificateKeyFilePasswordSecretVersionRef, &out.TLSCertificateKeyFilePasswordSecretVersionRef
+		*out = new(v1beta1.SecretManagerSecretVersionRef)
 		**out = **in
 	}
 	if in.TechnologyType != nil {
@@ -3463,9 +3464,9 @@ func (in *GoldengateMysqlConnectionProperties) DeepCopyInto(out *GoldengateMysql
 		*out = new(string)
 		**out = **in
 	}
-	if in.PasswordSecretVersion != nil {
-		in, out := &in.PasswordSecretVersion, &out.PasswordSecretVersion
-		*out = new(string)
+	if in.PasswordSecretVersionRef != nil {
+		in, out := &in.PasswordSecretVersionRef, &out.PasswordSecretVersionRef
+		*out = new(v1beta1.SecretManagerSecretVersionRef)
 		**out = **in
 	}
 	if in.TechnologyType != nil {
@@ -3750,9 +3751,9 @@ func (in *GoldengateOracleConnectionProperties) DeepCopyInto(out *GoldengateOrac
 		*out = new(string)
 		**out = **in
 	}
-	if in.PasswordSecretVersion != nil {
-		in, out := &in.PasswordSecretVersion, &out.PasswordSecretVersion
-		*out = new(string)
+	if in.PasswordSecretVersionRef != nil {
+		in, out := &in.PasswordSecretVersionRef, &out.PasswordSecretVersionRef
+		*out = new(v1beta1.SecretManagerSecretVersionRef)
 		**out = **in
 	}
 	if in.TechnologyType != nil {
@@ -3780,9 +3781,9 @@ func (in *GoldengateOracleConnectionProperties) DeepCopyInto(out *GoldengateOrac
 		*out = new(string)
 		**out = **in
 	}
-	if in.GcpOracleDatabaseID != nil {
-		in, out := &in.GcpOracleDatabaseID, &out.GcpOracleDatabaseID
-		*out = new(string)
+	if in.GcpOracleDatabaseRef != nil {
+		in, out := &in.GcpOracleDatabaseRef, &out.GcpOracleDatabaseRef
+		*out = new(OracleDatabaseAutonomousDatabaseRef)
 		**out = **in
 	}
 	if in.WalletFile != nil {
@@ -3890,9 +3891,9 @@ func (in *GoldengatePostgresqlConnectionProperties) DeepCopyInto(out *Goldengate
 		*out = new(string)
 		**out = **in
 	}
-	if in.PasswordSecretVersion != nil {
-		in, out := &in.PasswordSecretVersion, &out.PasswordSecretVersion
-		*out = new(string)
+	if in.PasswordSecretVersionRef != nil {
+		in, out := &in.PasswordSecretVersionRef, &out.PasswordSecretVersionRef
+		*out = new(v1beta1.SecretManagerSecretVersionRef)
 		**out = **in
 	}
 	if in.TechnologyType != nil {
@@ -3982,9 +3983,9 @@ func (in *GoldengateRedisConnectionProperties) DeepCopyInto(out *GoldengateRedis
 		*out = new(string)
 		**out = **in
 	}
-	if in.PasswordSecretVersion != nil {
-		in, out := &in.PasswordSecretVersion, &out.PasswordSecretVersion
-		*out = new(string)
+	if in.PasswordSecretVersionRef != nil {
+		in, out := &in.PasswordSecretVersionRef, &out.PasswordSecretVersionRef
+		*out = new(v1beta1.SecretManagerSecretVersionRef)
 		**out = **in
 	}
 	if in.TrustStorePassword != nil {
@@ -3992,9 +3993,9 @@ func (in *GoldengateRedisConnectionProperties) DeepCopyInto(out *GoldengateRedis
 		*out = new(string)
 		**out = **in
 	}
-	if in.TrustStorePasswordSecretVersion != nil {
-		in, out := &in.TrustStorePasswordSecretVersion, &out.TrustStorePasswordSecretVersion
-		*out = new(string)
+	if in.TrustStorePasswordSecretVersionRef != nil {
+		in, out := &in.TrustStorePasswordSecretVersionRef, &out.TrustStorePasswordSecretVersionRef
+		*out = new(v1beta1.SecretManagerSecretVersionRef)
 		**out = **in
 	}
 	if in.KeyStorePassword != nil {
@@ -4002,9 +4003,9 @@ func (in *GoldengateRedisConnectionProperties) DeepCopyInto(out *GoldengateRedis
 		*out = new(string)
 		**out = **in
 	}
-	if in.KeyStorePasswordSecretVersion != nil {
-		in, out := &in.KeyStorePasswordSecretVersion, &out.KeyStorePasswordSecretVersion
-		*out = new(string)
+	if in.KeyStorePasswordSecretVersionRef != nil {
+		in, out := &in.KeyStorePasswordSecretVersionRef, &out.KeyStorePasswordSecretVersionRef
+		*out = new(v1beta1.SecretManagerSecretVersionRef)
 		**out = **in
 	}
 	if in.TechnologyType != nil {
@@ -4067,9 +4068,9 @@ func (in *GoldengateSnowflakeConnectionProperties) DeepCopyInto(out *GoldengateS
 		*out = new(string)
 		**out = **in
 	}
-	if in.PasswordSecretVersion != nil {
-		in, out := &in.PasswordSecretVersion, &out.PasswordSecretVersion
-		*out = new(string)
+	if in.PasswordSecretVersionRef != nil {
+		in, out := &in.PasswordSecretVersionRef, &out.PasswordSecretVersionRef
+		*out = new(v1beta1.SecretManagerSecretVersionRef)
 		**out = **in
 	}
 	if in.TechnologyType != nil {
@@ -4117,14 +4118,14 @@ func (in *GoldengateSnowflakeConnectionProperties) DeepCopy() *GoldengateSnowfla
 // DeepCopyInto is an autogenerated deepcopy function, copying the receiver, writing into out. in must be non-nil.
 func (in *GoogleCloudStorageIcebergStorage) DeepCopyInto(out *GoogleCloudStorageIcebergStorage) {
 	*out = *in
-	if in.Bucket != nil {
-		in, out := &in.Bucket, &out.Bucket
-		*out = new(string)
+	if in.BucketRef != nil {
+		in, out := &in.BucketRef, &out.BucketRef
+		*out = new(storagev1beta1.StorageBucketRef)
 		**out = **in
 	}
-	if in.ProjectID != nil {
-		in, out := &in.ProjectID, &out.ProjectID
-		*out = new(string)
+	if in.ProjectRef != nil {
+		in, out := &in.ProjectRef, &out.ProjectRef
+		*out = new(v1beta1.ProjectRef)
 		**out = **in
 	}
 	if in.ServiceAccountKeyFile != nil {
@@ -5596,15 +5597,10 @@ func (in *OracleDatabaseGoldengateConnectionRef) DeepCopy() *OracleDatabaseGolde
 // DeepCopyInto is an autogenerated deepcopy function, copying the receiver, writing into out. in must be non-nil.
 func (in *OracleDatabaseGoldengateConnectionSpec) DeepCopyInto(out *OracleDatabaseGoldengateConnectionSpec) {
 	*out = *in
-	if in.ProjectRef != nil {
-		in, out := &in.ProjectRef, &out.ProjectRef
-		*out = new(v1beta1.ProjectRef)
-		**out = **in
-	}
-	if in.Location != nil {
-		in, out := &in.Location, &out.Location
-		*out = new(string)
-		**out = **in
+	if in.ProjectAndLocationRef != nil {
+		in, out := &in.ProjectAndLocationRef, &out.ProjectAndLocationRef
+		*out = new(parent.ProjectAndLocationRef)
+		(*in).DeepCopyInto(*out)
 	}
 	if in.ResourceID != nil {
 		in, out := &in.ResourceID, &out.ResourceID
@@ -5628,14 +5624,14 @@ func (in *OracleDatabaseGoldengateConnectionSpec) DeepCopyInto(out *OracleDataba
 			(*out)[key] = val
 		}
 	}
-	if in.OdbNetwork != nil {
-		in, out := &in.OdbNetwork, &out.OdbNetwork
-		*out = new(string)
+	if in.OdbNetworkRef != nil {
+		in, out := &in.OdbNetworkRef, &out.OdbNetworkRef
+		*out = new(OracleDatabaseODBNetworkRef)
 		**out = **in
 	}
-	if in.OdbSubnet != nil {
-		in, out := &in.OdbSubnet, &out.OdbSubnet
-		*out = new(string)
+	if in.OdbSubnetRef != nil {
+		in, out := &in.OdbSubnetRef, &out.OdbSubnetRef
+		*out = new(OracleDatabaseODBSubnetRef)
 		**out = **in
 	}
 }

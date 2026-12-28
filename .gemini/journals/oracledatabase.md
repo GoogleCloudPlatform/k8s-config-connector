@@ -91,3 +91,17 @@
 - **Identity & References**: Removed the placeholder `OracleDatabaseODBNetworkRef` and `OracleDatabaseODBNetworkIdentity` from `oracledatabase_references.go`, allowing `controllerbuilder generate-identity` to generate canonical `oracledatabaseodbnetwork_reference.generated.go` (registering `refs.Register(&OracleDatabaseODBNetworkRef{}, &OracleDatabaseODBNetwork{})`) and full `oracledatabaseodbnetwork_identity.generated.go` (asserting `_ identity.IdentityV2 = &OracleDatabaseODBNetworkIdentity{}`).
 - **Judgement Queue**: Resolved all 4 entries (`untriaged-bulk-generation`, `location`, `network`, `networkAttachment`) with resolution `edited`.
 - **Validation**: Executed `./apis/oracledatabase/generate.sh` to update CRDs and mappers cleanly. All unit tests and `apichecks` pass.
+
+### [2026-12-28] Greenfield Types & Judgement Queue Triage for OracleDatabaseGoldengateConnection
+- **Context**: Triaging `apis/oracledatabase/judgement_queue.yaml` and finalizing direct KRM types, identity, and references for `OracleDatabaseGoldengateConnection` (proto `google.cloud.oracledatabase.v1.GoldengateConnection` under issue #19981).
+- **Parent & Location**: `GoldengateConnection` is a regional project-parented resource (`projects/{project}/locations/{location}/goldengateConnections/{id}`). Inlined `*parent.ProjectAndLocationRef` in `OracleDatabaseGoldengateConnectionSpec` to replace separate `ProjectRef` and `Location` fields.
+- **Top-Level Labels**: Retained `spec.labels` on `OracleDatabaseGoldengateConnectionSpec` per greenfield direct resource standards.
+- **References**:
+  - Replaced `odbNetwork` and `odbSubnet` strings with `OdbNetworkRef *OracleDatabaseODBNetworkRef` and `OdbSubnetRef *OracleDatabaseODBSubnetRef`.
+  - Converted `goldengateDeploymentID` to `GoldengateDeploymentRef *OracleDatabaseGoldengateDeploymentRef`.
+  - Converted `gcpOracleDatabaseID` to `GcpOracleDatabaseRef *OracleDatabaseAutonomousDatabaseRef`.
+  - Converted `googleCloudStorageIcebergStorage` fields `bucket` and `projectID` to `BucketRef *storagev1beta1.StorageBucketRef` and `ProjectRef *refsv1beta1.ProjectRef`.
+  - Moved the 14 connection properties nested structs containing `PasswordSecretVersion` (and keystore/truststore/ssl secret version) fields into `oracledatabasegoldengateconnection_types.go`, converting all 28 SecretVersion fields to `*refsv1beta1.SecretManagerSecretVersionRef`.
+- **Custom Mappers**: Implemented custom mapping functions in `pkg/controller/direct/oracledatabase/custom_mappers.go` for the 17 connection properties structs and Iceberg storage struct to cleanly handle reference conversions and protobuf `oneof` password/credential options without modifying shared generator tooling.
+- **Judgement Queue**: Resolved all 106 entries for `OracleDatabaseGoldengateConnection` in `apis/oracledatabase/judgement_queue.yaml` (`untriaged-bulk-generation`, references, deferred sensitive password fields, and non-applicable third-party IDs/credentials).
+- **Validation**: Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`. All unit tests and `apichecks` pass cleanly.
