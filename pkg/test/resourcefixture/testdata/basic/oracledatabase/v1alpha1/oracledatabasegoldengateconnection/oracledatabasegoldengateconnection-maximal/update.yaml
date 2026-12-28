@@ -1,0 +1,24 @@
+apiVersion: oracledatabase.cnrm.cloud.google.com/v1alpha1
+kind: OracleDatabaseGoldengateConnection
+metadata:
+  name: oracledatabasegoldengateconnection-maximal-${uniqueId}
+spec:
+  projectRef:
+    external: ${projectId}
+  location: us-east4
+  gcpOracleZone: us-east4-b-r1
+  labels:
+    env: staging
+    team: database-ops
+  properties:
+    connectionType: GENERIC
+    displayName: Maximal GoldenGate Connection
+    description: Sample Goldengate Generic Connection
+    routingMethod: SHARED_DEPLOYMENT_ENDPOINT
+    genericConnectionProperties:
+      host: generic.example.com
+      technologyType: GENERIC
+  odbNetworkRef:
+    external: projects/${projectId}/locations/us-east4/odbNetworks/network-${uniqueId}
+  odbSubnetRef:
+    external: projects/${projectId}/locations/us-east4/odbNetworks/network-${uniqueId}/odbSubnets/subnet-${uniqueId}

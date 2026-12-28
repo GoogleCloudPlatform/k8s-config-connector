@@ -117,3 +117,60 @@ func (s *MockService) parseOdbNetworkParent(parent string) (*odbNetworkName, err
 	}
 	return nil, status.Errorf(codes.InvalidArgument, "parent %q is malformed", parent)
 }
+
+// goldengateConnectionName is a parsed goldengateConnection name
+type goldengateConnectionName struct {
+	Project              *projects.ProjectData
+	Location             string
+	GoldengateConnection string
+}
+
+func (n *goldengateConnectionName) String() string {
+	return "projects/" + n.Project.ID + "/locations/" + n.Location + "/goldengateConnections/" + n.GoldengateConnection
+}
+
+func (n *goldengateConnectionName) Parent() string {
+	return "projects/" + n.Project.ID + "/locations/" + n.Location
+}
+
+// parseGoldengateConnectionName parses a string into a goldengateConnectionName.
+// The expected form is projects/<projectID>/locations/<location>/goldengateConnections/<id>
+func (s *MockService) parseGoldengateConnectionName(name string) (*goldengateConnectionName, error) {
+	tokens := strings.Split(name, "/")
+
+	if len(tokens) == 6 && tokens[0] == "projects" && tokens[2] == "locations" && tokens[4] == "goldengateConnections" {
+		project, err := s.Projects.GetProjectByIDOrNumber(tokens[1])
+		if err != nil {
+			return nil, err
+		}
+
+		name := &goldengateConnectionName{
+			Project:              project,
+			Location:             tokens[3],
+			GoldengateConnection: tokens[5],
+		}
+
+		return name, nil
+	}
+	return nil, status.Errorf(codes.InvalidArgument, "name %q is malformed", name)
+}
+
+func (s *MockService) parseGoldengateConnectionParent(parent string) (*goldengateConnectionName, error) {
+	tokens := strings.Split(parent, "/")
+	if len(tokens) == 4 && tokens[0] == "projects" && tokens[2] == "locations" {
+		project, err := s.Projects.GetProjectByIDOrNumber(tokens[1])
+		if err != nil {
+			return nil, err
+		}
+
+		return &goldengateConnectionName{
+			Project:  project,
+			Location: tokens[3],
+		}, nil
+	}
+	return nil, status.Errorf(
+		codes.InvalidArgument,
+		"parent %q is not valid. expected format is projects/<projectID>/locations/<location>",
+		parent,
+	)
+}
