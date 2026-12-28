@@ -78,21 +78,75 @@ spec:
                   the resource.'
                 type: object
               location:
-                description: The location of this resource.
+                description: The location that this resource belongs to.
                 type: string
-              odbNetwork:
+                x-kubernetes-validations:
+                - message: Location is immutable.
+                  rule: self == oldSelf
+              odbNetworkRef:
                 description: 'Optional. Immutable. For Oracle Database@Google cloud
                   resources. Format: projects/{project}/locations/{location}/odbNetworks/{odbNetwork}'
-                type: string
-              passwordSecretVersion:
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: A reference to an externally managed OracleDatabaseODBNetwork
+                      resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/odbNetworks/{{odbNetworkID}}".
+                    type: string
+                  name:
+                    description: The name of a OracleDatabaseODBNetwork resource.
+                    type: string
+                  namespace:
+                    description: The namespace of a OracleDatabaseODBNetwork resource.
+                    type: string
+                type: object
+              passwordSecretVersionRef:
                 description: 'Optional. The resource name of the GCP Secret Manager
                   secret version containing the password for the specified username.
                   Format: projects/{project}/secrets/{secret_id}/versions/{version_id}
                   The service''s Per-Product Per-Project Service Account (P4SA) must
                   have the ''secretmanager.secretAccessor'' permission on this secret.'
-                type: string
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: ' If provided must be in the format `projects/*/secrets/*/versions/*`.'
+                    type: string
+                  name:
+                    description: The `name` field of a `SecretManagerSecretVersion`
+                      resource.
+                    type: string
+                  namespace:
+                    description: The `metadata.namespace` field of a `SecretManagerSecretVersion`
+                      resource.
+                    type: string
+                type: object
               projectRef:
-                description: The project that this resource belongs to.
+                description: The Project that this resource belongs to.
                 oneOf:
                 - not:
                     required:
@@ -131,14 +185,40 @@ spec:
                 description: Optional. Immutable. The default database username to
                   use for connections.
                 type: string
-              walletSecretVersion:
+              walletSecretVersionRef:
                 description: 'Optional. Optional: The resource name of the GCP Secret
                   Manager secret version containing base64 encoded content of the
                   Oracle Wallet ZIP file required for mTLS/TLS connections. Format:
                   projects/{project}/secrets/{secret_id}/versions/{version_id} The
                   service''s Per-Product Per-Project Service Account (P4SA) must have
                   the ''secretmanager.secretAccessor'' permission on this secret.'
-                type: string
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: ' If provided must be in the format `projects/*/secrets/*/versions/*`.'
+                    type: string
+                  name:
+                    description: The `name` field of a `SecretManagerSecretVersion`
+                      resource.
+                    type: string
+                  namespace:
+                    description: The `metadata.namespace` field of a `SecretManagerSecretVersion`
+                      resource.
+                    type: string
+                type: object
             required:
             - connectionString
             - location

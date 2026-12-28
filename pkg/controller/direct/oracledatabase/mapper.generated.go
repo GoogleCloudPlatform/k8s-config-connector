@@ -3167,33 +3167,19 @@ func OracleDatabaseDatabaseConnectionSpec_FromProto(mapCtx *direct.MapContext, i
 		return nil
 	}
 	out := &krm.OracleDatabaseDatabaseConnectionSpec{}
-	out.WalletSecretVersion = direct.LazyPtr(in.GetWalletSecretVersion())
-	out.OdbNetwork = direct.LazyPtr(in.GetOdbNetwork())
+	if in.GetWalletSecretVersion() != "" {
+		out.WalletSecretVersionRef = &refsv1beta1.SecretManagerSecretVersionRef{External: in.GetWalletSecretVersion()}
+	}
+	if in.GetOdbNetwork() != "" {
+		out.OdbNetworkRef = &krm.OracleDatabaseODBNetworkRef{External: in.GetOdbNetwork()}
+	}
 	// MISSING: Name
 	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
 	out.Username = direct.LazyPtr(in.GetUsername())
-	out.PasswordSecretVersion = direct.LazyPtr(in.GetPasswordSecretVersion())
+	if in.GetPasswordSecretVersion() != "" {
+		out.PasswordSecretVersionRef = &refsv1beta1.SecretManagerSecretVersionRef{External: in.GetPasswordSecretVersion()}
+	}
 	out.ConnectionString = direct.LazyPtr(in.GetConnectionString())
-	out.Labels = in.Labels
-	return out
-}
-
-func OracleDatabaseDatabaseConnectionSpec_ToProto(mapCtx *direct.MapContext, in *krm.OracleDatabaseDatabaseConnectionSpec) *pb.DatabaseConnection {
-	if in == nil {
-		return nil
-	}
-	out := &pb.DatabaseConnection{}
-	if oneof := OracleDatabaseDatabaseConnectionSpec_WalletSecretVersion_ToProto(mapCtx, in.WalletSecretVersion); oneof != nil {
-		out.WalletSource = oneof
-	}
-	if oneof := OracleDatabaseDatabaseConnectionSpec_OdbNetwork_ToProto(mapCtx, in.OdbNetwork); oneof != nil {
-		out.NetworkConfiguration = oneof
-	}
-	// MISSING: Name
-	out.DisplayName = direct.ValueOf(in.DisplayName)
-	out.Username = direct.ValueOf(in.Username)
-	out.PasswordSecretVersion = direct.ValueOf(in.PasswordSecretVersion)
-	out.ConnectionString = direct.ValueOf(in.ConnectionString)
 	out.Labels = in.Labels
 	return out
 }
