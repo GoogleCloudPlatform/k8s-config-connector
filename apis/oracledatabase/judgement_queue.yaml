@@ -187,3 +187,26 @@ entries:
     status: resolved
     resolution: edited
     note: modelled as spec.parentRef (*OracleDatabaseODBNetworkRef); removed ProjectRef and Location
+  - kind: OracleDatabaseODBNetwork
+    group: oracledatabase.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: open
+  - kind: OracleDatabaseODBNetwork
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.location
+    reason: location-or-parent-ref
+    detail: parent.ProjectAndLocationRef in apis/common/parent, inlined, could replace projectRef and location; the CRD keeps the same keys
+    status: open
+  - kind: OracleDatabaseODBNetwork
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.network
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to compute.googleapis.com/Network (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: OracleDatabaseODBNetwork
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.serviceConnectivityConfig.pscInterfaceConfig.networkAttachment
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to compute.googleapis.com/NetworkAttachment (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
