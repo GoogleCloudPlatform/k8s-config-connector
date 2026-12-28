@@ -7993,31 +7993,6 @@
 [missing_field] crd=oracledatabasegoldengateconnections.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.snowflakeConnectionProperties.privateKeyPassphraseSecret" is not set in unstructured objects
 [missing_field] crd=oracledatabasegoldengateconnections.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.snowflakeConnectionProperties.technologyType" is not set in unstructured objects
 [missing_field] crd=oracledatabasegoldengateconnections.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.snowflakeConnectionProperties.username" is not set in unstructured objects
-[missing_field] crd=oracledatabasegoldengatedeployments.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.displayName" is not set in unstructured objects
-[missing_field] crd=oracledatabasegoldengatedeployments.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.gcpOracleZone" is not set in unstructured objects
-[missing_field] crd=oracledatabasegoldengatedeployments.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.labels" is not set in unstructured objects
-[missing_field] crd=oracledatabasegoldengatedeployments.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
-[missing_field] crd=oracledatabasegoldengatedeployments.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.odbNetworkRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=oracledatabasegoldengatedeployments.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.odbSubnetRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=oracledatabasegoldengatedeployments.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=oracledatabasegoldengatedeployments.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.cpuCoreCount" is not set in unstructured objects
-[missing_field] crd=oracledatabasegoldengatedeployments.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.deploymentType" is not set in unstructured objects
-[missing_field] crd=oracledatabasegoldengatedeployments.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.description" is not set in unstructured objects
-[missing_field] crd=oracledatabasegoldengatedeployments.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.environmentType" is not set in unstructured objects
-[missing_field] crd=oracledatabasegoldengatedeployments.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.isAutoScalingEnabled" is not set in unstructured objects
-[missing_field] crd=oracledatabasegoldengatedeployments.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.licenseModel" is not set in unstructured objects
-[missing_field] crd=oracledatabasegoldengatedeployments.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.maintenanceConfig.bundleReleaseUpgradePeriodDays" is not set in unstructured objects
-[missing_field] crd=oracledatabasegoldengatedeployments.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.maintenanceConfig.interimReleaseUpgradePeriodDays" is not set in unstructured objects
-[missing_field] crd=oracledatabasegoldengatedeployments.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.maintenanceConfig.isInterimReleaseAutoUpgradeEnabled" is not set in unstructured objects
-[missing_field] crd=oracledatabasegoldengatedeployments.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.maintenanceConfig.majorReleaseUpgradePeriodDays" is not set in unstructured objects
-[missing_field] crd=oracledatabasegoldengatedeployments.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.maintenanceConfig.securityPatchUpgradePeriodDays" is not set in unstructured objects
-[missing_field] crd=oracledatabasegoldengatedeployments.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.maintenanceWindow.day" is not set in unstructured objects
-[missing_field] crd=oracledatabasegoldengatedeployments.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.maintenanceWindow.startHour" is not set in unstructured objects
-[missing_field] crd=oracledatabasegoldengatedeployments.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.oggData.adminPassword" is not set in unstructured objects
-[missing_field] crd=oracledatabasegoldengatedeployments.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.oggData.adminPasswordSecretVersionRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=oracledatabasegoldengatedeployments.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.oggData.adminUsername" is not set in unstructured objects
-[missing_field] crd=oracledatabasegoldengatedeployments.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.oggData.deployment" is not set in unstructured objects
-[missing_field] crd=oracledatabasegoldengatedeployments.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.oggData.oggVersion" is not set in unstructured objects
 [missing_field] crd=oracledatabaseodbsubnets.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.cidrRange" is not set in unstructured objects
 [missing_field] crd=oracledatabaseodbsubnets.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.labels" is not set in unstructured objects
 [missing_field] crd=oracledatabaseodbsubnets.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.parentRef" is not set; neither 'external' nor 'name' are set

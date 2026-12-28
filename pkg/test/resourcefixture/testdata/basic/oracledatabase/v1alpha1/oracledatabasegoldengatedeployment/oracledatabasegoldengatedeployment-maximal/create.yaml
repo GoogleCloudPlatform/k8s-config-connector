@@ -1,0 +1,39 @@
+apiVersion: oracledatabase.cnrm.cloud.google.com/v1alpha1
+kind: OracleDatabaseGoldengateDeployment
+metadata:
+  name: goldengatedeployment-${uniqueId}
+spec:
+  projectRef:
+    external: ${projectId}
+  location: us-east4
+  displayName: Maximal GoldenGate Deployment
+  gcpOracleZone: us-east4-b-r1
+  labels:
+    env: test
+    team: database
+  odbNetworkRef:
+    external: projects/${projectId}/locations/us-east4/odbNetworks/test-net
+  odbSubnetRef:
+    external: projects/${projectId}/locations/us-east4/odbNetworks/test-net/odbSubnets/test-subnet
+  properties:
+    deploymentType: OGG
+    description: Maximal test deployment
+    environmentType: PRODUCTION
+    licenseModel: LICENSE_INCLUDED
+    cpuCoreCount: 2
+    isAutoScalingEnabled: true
+    maintenanceWindow:
+      day: MONDAY
+      startHour: 4
+    maintenanceConfig:
+      isInterimReleaseAutoUpgradeEnabled: true
+      interimReleaseUpgradePeriodDays: 30
+      bundleReleaseUpgradePeriodDays: 90
+      majorReleaseUpgradePeriodDays: 180
+      securityPatchUpgradePeriodDays: 14
+    oggData:
+      deployment: deployment1
+      adminUsername: oggadmin
+      adminPasswordSecretVersionRef:
+        name: smsecretversion-${uniqueId}
+      oggVersion: 21.3.0.0.0
