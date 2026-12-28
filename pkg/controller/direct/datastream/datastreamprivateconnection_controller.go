@@ -25,6 +25,8 @@ import (
 	"fmt"
 	"reflect"
 
+	"google.golang.org/protobuf/proto"
+
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/datastream/v1alpha1"
 	refs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/config"
@@ -178,20 +180,7 @@ func (a *PrivateConnectionAdapter) Update(ctx context.Context, updateOp *directb
 	}
 
 	report := &structuredreporting.Diff{Object: updateOp.GetUnstructured()}
-
-	paths := []string{}
-	if desired.Spec.DisplayName != nil && !reflect.DeepEqual(resource.DisplayName, a.actual.DisplayName) {
-		report.AddField("display_name", a.actual.DisplayName, resource.DisplayName)
-		paths = append(paths, "display_name")
-	}
-	if desired.Spec.Labels != nil && !reflect.DeepEqual(resource.Labels, a.actual.Labels) {
-		report.AddField("labels", a.actual.Labels, resource.Labels)
-		paths = append(paths, "labels")
-	}
-	if desired.Spec.VPCPeeringConfig != nil && !reflect.DeepEqual(resource.VpcPeeringConfig, a.actual.VpcPeeringConfig) {
-		report.AddField("vpc_peering_config", a.actual.VpcPeeringConfig, resource.VpcPeeringConfig)
-		paths = append(paths, "vpc_peering_config")
-	}
+	paths := a.findDiffs(resource, report)
 
 	if len(paths) != 0 {
 		structuredreporting.ReportDiff(ctx, report)
@@ -206,6 +195,29 @@ func (a *PrivateConnectionAdapter) Update(ctx context.Context, updateOp *directb
 	}
 	status.ExternalRef = direct.LazyPtr(a.id.String())
 	return updateOp.UpdateStatus(ctx, status, nil)
+}
+
+func (a *PrivateConnectionAdapter) findDiffs(resource *pb.PrivateConnection, report *structuredreporting.Diff) []string {
+	paths := []string{}
+	if a.desired.Spec.DisplayName != nil && resource.DisplayName != a.actual.DisplayName {
+		if report != nil {
+			report.AddField("display_name", a.actual.DisplayName, resource.DisplayName)
+		}
+		paths = append(paths, "display_name")
+	}
+	if a.desired.Spec.Labels != nil && !reflect.DeepEqual(resource.Labels, a.actual.Labels) {
+		if report != nil {
+			report.AddField("labels", a.actual.Labels, resource.Labels)
+		}
+		paths = append(paths, "labels")
+	}
+	if a.desired.Spec.VPCPeeringConfig != nil && !proto.Equal(resource.VpcPeeringConfig, a.actual.VpcPeeringConfig) {
+		if report != nil {
+			report.AddField("vpc_peering_config", a.actual.VpcPeeringConfig, resource.VpcPeeringConfig)
+		}
+		paths = append(paths, "vpc_peering_config")
+	}
+	return paths
 }
 
 // Export maps the GCP object to a Config Connector resource `spec`.
