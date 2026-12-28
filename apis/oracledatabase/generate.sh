@@ -53,7 +53,8 @@ ${CONTROLLERBUILDER} generate-types \
   --resource OracleDatabaseGoldengateConnection:GoldengateConnection \
   --resource OracleDatabaseGoldengateDeployment:GoldengateDeployment \
   --resource OracleDatabaseODBDNSZone:OdbDnsZone \
-  --resource OracleDatabaseODBNetwork:OdbNetwork
+  --resource OracleDatabaseODBNetwork:OdbNetwork \
+  --resource OracleDatabaseODBSubnet:OdbSubnet
 
 ${CONTROLLERBUILDER} generate-identity \
   --proto-source-path ${PROTO_OUT} \
@@ -65,7 +66,8 @@ ${CONTROLLERBUILDER} generate-identity \
   --resource OracleDatabaseGoldengateConnection:GoldengateConnection \
   --resource OracleDatabaseGoldengateDeployment:GoldengateDeployment \
   --resource OracleDatabaseODBDNSZone:OdbDnsZone \
-  --resource OracleDatabaseODBNetwork:OdbNetwork
+  --resource OracleDatabaseODBNetwork:OdbNetwork \
+  --resource OracleDatabaseODBSubnet:OdbSubnet
 
 ${CONTROLLERBUILDER} generate-mapper \
   --service google.cloud.oracledatabase.v1 \

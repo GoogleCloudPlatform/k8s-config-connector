@@ -3466,6 +3466,52 @@ func OracleDatabaseODBNetworkSpec_ToProto(mapCtx *direct.MapContext, in *krm.Ora
 	return out
 }
 
+func OracleDatabaseODBSubnetObservedState_FromProto(mapCtx *direct.MapContext, in *pb.OdbSubnet) *krm.OracleDatabaseODBSubnetObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.OracleDatabaseODBSubnetObservedState{}
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
+	return out
+}
+
+func OracleDatabaseODBSubnetObservedState_ToProto(mapCtx *direct.MapContext, in *krm.OracleDatabaseODBSubnetObservedState) *pb.OdbSubnet {
+	if in == nil {
+		return nil
+	}
+	out := &pb.OdbSubnet{}
+	// MISSING: Name
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.State = direct.Enum_ToProto[pb.OdbSubnet_State](mapCtx, in.State)
+	return out
+}
+
+func OracleDatabaseODBSubnetSpec_FromProto(mapCtx *direct.MapContext, in *pb.OdbSubnet) *krm.OracleDatabaseODBSubnetSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.OracleDatabaseODBSubnetSpec{}
+	// MISSING: Name
+	out.CIDRRange = direct.LazyPtr(in.GetCidrRange())
+	out.Purpose = direct.Enum_FromProto(mapCtx, in.GetPurpose())
+	out.Labels = in.Labels
+	return out
+}
+
+func OracleDatabaseODBSubnetSpec_ToProto(mapCtx *direct.MapContext, in *krm.OracleDatabaseODBSubnetSpec) *pb.OdbSubnet {
+	if in == nil {
+		return nil
+	}
+	out := &pb.OdbSubnet{}
+	// MISSING: Name
+	out.CidrRange = direct.ValueOf(in.CIDRRange)
+	out.Purpose = direct.Enum_ToProto[pb.OdbSubnet_Purpose](mapCtx, in.Purpose)
+	out.Labels = in.Labels
+	return out
+}
+
 func PSCInterfaceConfig_FromProto(mapCtx *direct.MapContext, in *pb.PscInterfaceConfig) *krm.PSCInterfaceConfig {
 	if in == nil {
 		return nil

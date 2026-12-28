@@ -128,3 +128,11 @@
 - **MockGCP Implementation**: Extended `mockgcp/mockoracledatabase` with `GetGoldengateConnection`, `CreateGoldengateConnection`, `UpdateGoldengateConnection`, `DeleteGoldengateConnection`, and `ListGoldengateConnections` supporting LROs and update masks. Registered the resource in `config/tests/samples/create/harness.go`.
 - **E2E Golden Testing**: Recorded mock-only golden files for minimal and maximal fixtures under `pkg/test/resourcefixture/testdata/basic/oracledatabase/v1alpha1/oracledatabasegoldengateconnection/`. Handled normalization of `status.observedState.properties.updateTime` in `tests/e2e/normalize.go`. Zero real-GCP HTTP logs or audit probe logs were generated.
 - **CRD & Release**: Stamped `cnrm.cloud.google.com/experimental=true` label on `OracleDatabaseGoldengateConnection` CRD, regenerated CRDs via `./dev/tasks/generate-crds`, verified parent field conventions (`*parent.ProjectAndLocationRef`), and removed `OracleDatabaseGoldengateConnection` from `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+
+### [2026-12-28] Greenfield Prepopulation for OracleDatabaseODBSubnet
+- **Context**: Greenfield Step 1a prepopulation of direct KRM types, IdentityV2, and `judgement_queue.yaml` for `OracleDatabaseODBSubnet` (proto `google.cloud.oracledatabase.v1.OdbSubnet` under issue #20016).
+- **Generation & Scripts**: Added `OracleDatabaseODBSubnet:OdbSubnet` to `generate-types` and `generate-identity` in `apis/oracledatabase/generate.sh`. Existing `OracleDatabaseODBSubnetRef` and `OracleDatabaseODBSubnetIdentity` in `oracledatabase_references.go` were detected by `controllerbuilder generate-identity`, generating `_identity.generated.go` and `_identity_generated_test.go` conforming to canonical patterns.
+- **Release Bundle**: Added `OracleDatabaseODBSubnet` in strict alphabetical order to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+- **Judgement Queue**: Generated open entries in `apis/oracledatabase/judgement_queue.yaml` with `reason: untriaged-bulk-generation` and field references (`identity-root-unknown`, `location`, `odbNetworkRef`) for Step 1b triage.
+- **Tests & Exceptions**: Recorded missing field exceptions in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`. All unit tests and `apichecks` pass cleanly.
+
