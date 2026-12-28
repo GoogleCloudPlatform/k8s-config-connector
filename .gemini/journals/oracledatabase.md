@@ -51,3 +51,10 @@
 - **MockGCP Implementation**: Added `mockoracledatabase` service with `GetOdbDnsZone`, `CreateOdbDnsZone`, `UpdateOdbDnsZone`, and `DeleteOdbDnsZone` methods supporting LROs and update masks. Registered service in `mockgcp/register.go` and `config/tests/samples/create/harness.go`. Generated grpc gateway stubs.
 - **E2E Golden Testing**: Recorded mock-only golden files for minimal and maximal fixtures under `pkg/test/resourcefixture/testdata/basic/oracledatabase/v1alpha1/oracledatabaseodbdnszone/`. Zero real-GCP HTTP logs or audit probe logs were generated.
 - **CRD & Release**: Stamped `cnrm.cloud.google.com/experimental=true` label on `OracleDatabaseODBDNSZone` CRD, verified parent field conventions (`spec.parentRef`), and removed `OracleDatabaseODBDNSZone` from `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+
+### [2026-12-28] Greenfield Prepopulation for OracleDatabaseGoldengateDeployment
+- **Context**: Prepopulating Greenfield direct KRM types, IdentityV2, and `judgement_queue.yaml` for `OracleDatabaseGoldengateDeployment` (proto `google.cloud.oracledatabase.v1.GoldengateDeployment` under issue #19935).
+- **Generation & Scripts**: Added `OracleDatabaseGoldengateDeployment:GoldengateDeployment` to `generate-types` and `generate-identity` in `apis/oracledatabase/generate.sh`.
+- **Release Bundle**: Added `OracleDatabaseGoldengateDeployment` in strict alphabetical order to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+- **Judgement Queue**: Generated open entries in `apis/oracledatabase/judgement_queue.yaml` with `reason: untriaged-bulk-generation` and field-level triage entries for Step 1b.
+- **Tests & Exceptions**: Recorded missing field exceptions in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` and sensitive field in `sensitive.txt`. All unit tests and `apichecks` pass cleanly.

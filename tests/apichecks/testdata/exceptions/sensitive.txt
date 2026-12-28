@@ -21,4 +21,5 @@ crd=dialogflowcxenvironments.dialogflowcx.cnrm.cloud.google.com version=v1alpha1
 crd=dialogflowcxenvironments.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.webhookConfig.webhookOverrides[].serviceDirectory.genericWebService.secretVersionForUsernamePassword" is sensitive data, should use secretRef
 crd=dialogflowenvironments.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.fulfillment.genericWebService.password" is sensitive data, should use secretRef
 crd=dialogflowfulfillments.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.genericWebService.password" is sensitive data, should use secretRef
+crd=oracledatabasegoldengatedeployments.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.oggData.adminPassword" is sensitive data, should use secretRef
 crd=vmmigrationsources.vmmigration.cnrm.cloud.google.com version=v1alpha1: field ".spec.vmware.password" is sensitive data, should use secretRef

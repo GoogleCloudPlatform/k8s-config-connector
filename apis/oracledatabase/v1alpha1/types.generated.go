@@ -23,6 +23,7 @@
 // resource: OracleDatabaseCloudVMCluster:CloudVmCluster
 // resource: OracleDatabaseExascaleDBStorageVault:ExascaleDbStorageVault
 // resource: OracleDatabaseODBDNSZone:OdbDnsZone
+// resource: OracleDatabaseGoldengateDeployment:GoldengateDeployment
 
 package v1alpha1
 
@@ -241,6 +242,12 @@ type DatabaseConnectionStringProfile struct {
 }
 */
 
+/* unreachable type DeploymentDiagnosticData
+// +kcc:proto=google.cloud.oracledatabase.v1.DeploymentDiagnosticData
+type DeploymentDiagnosticData struct {
+}
+*/
+
 /* unreachable type ExascaleConfig
 // +kcc:proto=google.cloud.oracledatabase.v1.ExascaleConfig
 type ExascaleConfig struct {
@@ -275,9 +282,162 @@ type ExascaleDbStorageVaultProperties struct {
 	AdditionalFlashCachePercent *int32 `json:"additionalFlashCachePercent,omitempty"`
 }
 
+/* unreachable type GoldengateBackupSchedule
+// +kcc:proto=google.cloud.oracledatabase.v1.GoldengateBackupSchedule
+type GoldengateBackupSchedule struct {
+}
+*/
+
+/* unreachable type GoldengateDeploymentLock
+// +kcc:proto=google.cloud.oracledatabase.v1.GoldengateDeploymentLock
+type GoldengateDeploymentLock struct {
+}
+*/
+
+// +kcc:proto=google.cloud.oracledatabase.v1.GoldengateDeploymentProperties
+type GoldengateDeploymentProperties struct {
+
+	// Optional. The Oracle license model that applies to a Deployment.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.license_model
+	LicenseModel *string `json:"licenseModel,omitempty"`
+
+	// Optional. The environment type of the GoldengateDeployment.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.environment_type
+	EnvironmentType *string `json:"environmentType,omitempty"`
+
+	// Optional. The Minimum number of OCPUs to be made available for this
+	//  Deployment.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.cpu_core_count
+	CPUCoreCount *int32 `json:"cpuCoreCount,omitempty"`
+
+	// Optional. Indicates if auto scaling is enabled for the Deployment's CPU
+	//  core count.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.is_auto_scaling_enabled
+	IsAutoScalingEnabled *bool `json:"isAutoScalingEnabled,omitempty"`
+
+	// Optional. The description of the GoldengateDeployment.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.description
+	Description *string `json:"description,omitempty"`
+
+	// Required. A valid Goldengate Deployment type. For a list of supported
+	//  types, use the `ListGoldengateDeploymentTypes` operation.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.deployment_type
+	// +required
+	DeploymentType *string `json:"deploymentType,omitempty"`
+
+	// Required. The ogg data of the GoldengateDeployment.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.ogg_data
+	// +required
+	OggData *GoldengateOggDeployment `json:"oggData,omitempty"`
+
+	// Optional. The maintenance window of the GoldengateDeployment.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.maintenance_window
+	MaintenanceWindow *GoldengateMaintenanceWindow `json:"maintenanceWindow,omitempty"`
+
+	// Optional. The maintenance configuration of the GoldengateDeployment.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.maintenance_config
+	MaintenanceConfig *GoldengateMaintenanceConfig `json:"maintenanceConfig,omitempty"`
+}
+
+/* unreachable type GoldengateGroupToRolesMapping
+// +kcc:proto=google.cloud.oracledatabase.v1.GoldengateGroupToRolesMapping
+type GoldengateGroupToRolesMapping struct {
+}
+*/
+
+// +kcc:proto=google.cloud.oracledatabase.v1.GoldengateMaintenanceConfig
+type GoldengateMaintenanceConfig struct {
+	// Optional. By default auto upgrade for interim releases are not enabled. If
+	//  auto-upgrade is enabled for interim release,  you have to specify
+	//  interim_release_upgrade_period_days too.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateMaintenanceConfig.is_interim_release_auto_upgrade_enabled
+	IsInterimReleaseAutoUpgradeEnabled *bool `json:"isInterimReleaseAutoUpgradeEnabled,omitempty"`
+
+	// Optional. Defines auto upgrade period for interim releases. This period
+	//  must be shorter or equal to bundle release upgrade period.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateMaintenanceConfig.interim_release_upgrade_period_days
+	InterimReleaseUpgradePeriodDays *int32 `json:"interimReleaseUpgradePeriodDays,omitempty"`
+
+	// Optional. Defines auto upgrade period for bundle releases. Manually
+	//  configured period cannot be longer than service defined period for bundle
+	//  releases. This period must be shorter or equal to major release upgrade
+	//  period. Not passing this field during create will equate to using the
+	//  service default.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateMaintenanceConfig.bundle_release_upgrade_period_days
+	BundleReleaseUpgradePeriodDays *int32 `json:"bundleReleaseUpgradePeriodDays,omitempty"`
+
+	// Optional. Defines auto upgrade period for major releases. Manually
+	//  configured period cannot be longer than service defined period for major
+	//  releases. Not passing this field during create will equate to using the
+	//  service default.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateMaintenanceConfig.major_release_upgrade_period_days
+	MajorReleaseUpgradePeriodDays *int32 `json:"majorReleaseUpgradePeriodDays,omitempty"`
+
+	// Optional. Defines auto upgrade period for releases with security fix.
+	//  Manually configured period cannot be longer than service defined period for
+	//  security releases. Not passing this field during create will equate to
+	//  using the service default.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateMaintenanceConfig.security_patch_upgrade_period_days
+	SecurityPatchUpgradePeriodDays *int32 `json:"securityPatchUpgradePeriodDays,omitempty"`
+}
+
+// +kcc:proto=google.cloud.oracledatabase.v1.GoldengateMaintenanceWindow
+type GoldengateMaintenanceWindow struct {
+	// Required. Days of the week.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateMaintenanceWindow.day
+	// +required
+	Day *string `json:"day,omitempty"`
+
+	// Required. Start hour for maintenance period. Hour is in UTC.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateMaintenanceWindow.start_hour
+	// +required
+	StartHour *int32 `json:"startHour,omitempty"`
+}
+
+// +kcc:proto=google.cloud.oracledatabase.v1.GoldengateOggDeployment
+type GoldengateOggDeployment struct {
+	// Optional. Input only. The Goldengate deployment console password in plain
+	//  text.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateOggDeployment.admin_password
+	AdminPassword *string `json:"adminPassword,omitempty"`
+
+	// Optional. Input only. The Goldengate deployment console password secret
+	//  version.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateOggDeployment.admin_password_secret_version
+	AdminPasswordSecretVersion *string `json:"adminPasswordSecretVersion,omitempty"`
+
+	// Required. The name given to the Goldengate service deployment. The name
+	//  must be 1 to 32 characters long, must contain only alphanumeric characters
+	//  and must start with a letter.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateOggDeployment.deployment
+	// +required
+	Deployment *string `json:"deployment,omitempty"`
+
+	// Required. The Goldengate deployment console username.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateOggDeployment.admin_username
+	// +required
+	AdminUsername *string `json:"adminUsername,omitempty"`
+
+	// Optional. Version of OGG
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateOggDeployment.ogg_version
+	OggVersion *string `json:"oggVersion,omitempty"`
+}
+
+/* unreachable type GoldengatePlacement
+// +kcc:proto=google.cloud.oracledatabase.v1.GoldengatePlacement
+type GoldengatePlacement struct {
+}
+*/
+
 /* unreachable type IdentityConnector
 // +kcc:proto=google.cloud.oracledatabase.v1.IdentityConnector
 type IdentityConnector struct {
+}
+*/
+
+/* unreachable type IngressIP
+// +kcc:proto=google.cloud.oracledatabase.v1.IngressIp
+type IngressIP struct {
 }
 */
 
@@ -675,6 +835,33 @@ type DatabaseConnectionStringProfileObservedState struct {
 	Value *string `json:"value,omitempty"`
 }
 
+// +kcc:observedstate:proto=google.cloud.oracledatabase.v1.DeploymentDiagnosticData
+type DeploymentDiagnosticDataObservedState struct {
+	// Output only. The namespace name.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.DeploymentDiagnosticData.namespace
+	Namespace *string `json:"namespace,omitempty"`
+
+	// Output only. The bucket name.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.DeploymentDiagnosticData.bucket
+	Bucket *string `json:"bucket,omitempty"`
+
+	// Output only. The object name.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.DeploymentDiagnosticData.object
+	Object *string `json:"object,omitempty"`
+
+	// Output only. The diagnostic state.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.DeploymentDiagnosticData.diagnostic_state
+	DiagnosticState *string `json:"diagnosticState,omitempty"`
+
+	// Output only. The time diagnostic start.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.DeploymentDiagnosticData.diagnostic_start_time
+	DiagnosticStartTime *string `json:"diagnosticStartTime,omitempty"`
+
+	// Output only. The time diagnostic end.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.DeploymentDiagnosticData.diagnostic_end_time
+	DiagnosticEndTime *string `json:"diagnosticEndTime,omitempty"`
+}
+
 // +kcc:observedstate:proto=google.cloud.oracledatabase.v1.ExascaleConfig
 type ExascaleConfigObservedState struct {
 	// Output only. Total storage size needed for Exascale in GBs.
@@ -745,6 +932,251 @@ type ExascaleDbStorageVaultPropertiesObservedState struct {
 	AvailableShapeAttributes []string `json:"availableShapeAttributes,omitempty"`
 }
 
+// +kcc:observedstate:proto=google.cloud.oracledatabase.v1.GoldengateBackupSchedule
+type GoldengateBackupScheduleObservedState struct {
+	// Output only. The bucket name.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateBackupSchedule.bucket
+	Bucket *string `json:"bucket,omitempty"`
+
+	// Output only. The compartment id.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateBackupSchedule.compartment_id
+	CompartmentID *string `json:"compartmentID,omitempty"`
+
+	// Output only. The frequency backup scheduled.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateBackupSchedule.frequency_backup_scheduled
+	FrequencyBackupScheduled *string `json:"frequencyBackupScheduled,omitempty"`
+
+	// Output only. If metadata only.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateBackupSchedule.metadata_only
+	MetadataOnly *bool `json:"metadataOnly,omitempty"`
+
+	// Output only. The namespace name.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateBackupSchedule.namespace
+	Namespace *string `json:"namespace,omitempty"`
+
+	// Output only. The timestamp of when the backup was scheduled.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateBackupSchedule.backup_scheduled_time
+	BackupScheduledTime *string `json:"backupScheduledTime,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.oracledatabase.v1.GoldengateDeploymentLock
+type GoldengateDeploymentLockObservedState struct {
+	// Output only. The type of lock.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateDeploymentLock.type
+	Type *string `json:"type,omitempty"`
+
+	// Output only. The compartment id.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateDeploymentLock.compartment_id
+	CompartmentID *string `json:"compartmentID,omitempty"`
+
+	// Output only. The related resource id.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateDeploymentLock.related_resource_id
+	RelatedResourceID *string `json:"relatedResourceID,omitempty"`
+
+	// Output only. The message.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateDeploymentLock.message
+	Message *string `json:"message,omitempty"`
+
+	// Output only. The time created.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateDeploymentLock.create_time
+	CreateTime *string `json:"createTime,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.oracledatabase.v1.GoldengateDeploymentProperties
+type GoldengateDeploymentPropertiesObservedState struct {
+	// Output only. OCID of the GoldengateDeployment.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.ocid
+	Ocid *string `json:"ocid,omitempty"`
+
+	// Output only. State of the GoldengateDeployment.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.lifecycle_state
+	LifecycleState *string `json:"lifecycleState,omitempty"`
+
+	// Required. The ogg data of the GoldengateDeployment.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.ogg_data
+	OggData *GoldengateOggDeploymentObservedState `json:"oggData,omitempty"`
+
+	// Output only. The Fully Qualified Domain Name of the GoldengateDeployment.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.fqdn
+	FQDN *string `json:"fqdn,omitempty"`
+
+	// Output only. The lifecycle sub-state of the GoldengateDeployment.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.lifecycle_sub_state
+	LifecycleSubState *string `json:"lifecycleSubState,omitempty"`
+
+	// Output only. The category of the GoldengateDeployment.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.category
+	Category *string `json:"category,omitempty"`
+
+	// Output only. The deployment backup id of the GoldengateDeployment.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.deployment_backup_id
+	DeploymentBackupID *string `json:"deploymentBackupID,omitempty"`
+
+	// Output only. The time the GoldengateDeployment was updated.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.update_time
+	UpdateTime *string `json:"updateTime,omitempty"`
+
+	// Output only. The lifecycle details of the GoldengateDeployment.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.lifecycle_details
+	LifecycleDetails *string `json:"lifecycleDetails,omitempty"`
+
+	// Output only. Whether the GoldengateDeployment is healthy.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.healthy
+	Healthy *bool `json:"healthy,omitempty"`
+
+	// Output only. The load balancer subnet id of the GoldengateDeployment.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.load_balancer_subnet_id
+	LoadBalancerSubnetID *string `json:"loadBalancerSubnetID,omitempty"`
+
+	// Output only. The load balancer id of the GoldengateDeployment.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.load_balancer_id
+	LoadBalancerID *string `json:"loadBalancerID,omitempty"`
+
+	// Output only. The nsg ids of the GoldengateDeployment.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.nsg_ids
+	NsgIDs []string `json:"nsgIDs,omitempty"`
+
+	// Output only. Whether the GoldengateDeployment is public.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.is_public
+	IsPublic *bool `json:"isPublic,omitempty"`
+
+	// Output only. The public ip address of the GoldengateDeployment.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.public_ip_address
+	PublicIPAddress *string `json:"publicIPAddress,omitempty"`
+
+	// Output only. The private ip address of the GoldengateDeployment.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.private_ip_address
+	PrivateIPAddress *string `json:"privateIPAddress,omitempty"`
+
+	// Output only. The deployment url of the GoldengateDeployment.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.deployment_url
+	DeploymentURL *string `json:"deploymentURL,omitempty"`
+
+	// Output only. Whether the GoldengateDeployment is of the latest version.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.is_latest_version
+	IsLatestVersion *bool `json:"isLatestVersion,omitempty"`
+
+	// Output only. The time upgrade required of the GoldengateDeployment.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.upgrade_required_time
+	UpgradeRequiredTime *string `json:"upgradeRequiredTime,omitempty"`
+
+	// Output only. The storage utilization in bytes of the GoldengateDeployment.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.storage_utilization_bytes
+	StorageUtilizationBytes *int64 `json:"storageUtilizationBytes,omitempty"`
+
+	// Output only. Whether storage utilization limit is exceeded of the
+	//  GoldengateDeployment.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.is_storage_utilization_limit_exceeded
+	IsStorageUtilizationLimitExceeded *bool `json:"isStorageUtilizationLimitExceeded,omitempty"`
+
+	// Output only. The deployment diagnostic data of the GoldengateDeployment.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.deployment_diagnostic_data
+	DeploymentDiagnosticData *DeploymentDiagnosticDataObservedState `json:"deploymentDiagnosticData,omitempty"`
+
+	// Output only. The backup schedule of the GoldengateDeployment.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.backup_schedule
+	BackupSchedule *GoldengateBackupScheduleObservedState `json:"backupSchedule,omitempty"`
+
+	// Output only. The time of next maintenance of the GoldengateDeployment.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.next_maintenance_time
+	NextMaintenanceTime *string `json:"nextMaintenanceTime,omitempty"`
+
+	// Output only. The next maintenance action type of the GoldengateDeployment.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.next_maintenance_action_type
+	NextMaintenanceActionType *string `json:"nextMaintenanceActionType,omitempty"`
+
+	// Output only. The next maintenance description of the GoldengateDeployment.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.next_maintenance_description
+	NextMaintenanceDescription *string `json:"nextMaintenanceDescription,omitempty"`
+
+	// Output only. The time ogg version supported until of the
+	//  GoldengateDeployment.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.ogg_version_support_end_time
+	OggVersionSupportEndTime *string `json:"oggVersionSupportEndTime,omitempty"`
+
+	// Output only. The ingress ips of the GoldengateDeployment.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.ingress_ips
+	IngressIPs []IngressIPObservedState `json:"ingressIPs,omitempty"`
+
+	// Output only. The deployment role of the GoldengateDeployment.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.deployment_role
+	DeploymentRole *string `json:"deploymentRole,omitempty"`
+
+	// Output only. The time last backup scheduled of the GoldengateDeployment.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.last_backup_schedule_time
+	LastBackupScheduleTime *string `json:"lastBackupScheduleTime,omitempty"`
+
+	// Output only. The time next backup scheduled of the GoldengateDeployment.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.next_backup_schedule_time
+	NextBackupScheduleTime *string `json:"nextBackupScheduleTime,omitempty"`
+
+	// Output only. The time when the role of the GoldengateDeployment was
+	//  changed.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.role_change_time
+	RoleChangeTime *string `json:"roleChangeTime,omitempty"`
+
+	// Output only. The locks of the GoldengateDeployment.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.locks
+	Locks []GoldengateDeploymentLockObservedState `json:"locks,omitempty"`
+
+	// Output only. The placements of the GoldengateDeployment.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateDeploymentProperties.placements
+	Placements []GoldengatePlacementObservedState `json:"placements,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.oracledatabase.v1.GoldengateGroupToRolesMapping
+type GoldengateGroupToRolesMappingObservedState struct {
+	// Output only. The security group id.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateGroupToRolesMapping.security_group_id
+	SecurityGroupID *string `json:"securityGroupID,omitempty"`
+
+	// Output only. The administrator group id.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateGroupToRolesMapping.administrator_group_id
+	AdministratorGroupID *string `json:"administratorGroupID,omitempty"`
+
+	// Output only. The operator group id.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateGroupToRolesMapping.operator_group_id
+	OperatorGroupID *string `json:"operatorGroupID,omitempty"`
+
+	// Output only. The user group id.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateGroupToRolesMapping.user_group_id
+	UserGroupID *string `json:"userGroupID,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.oracledatabase.v1.GoldengateOggDeployment
+type GoldengateOggDeploymentObservedState struct {
+	// Output only. The certificate of the GoldengateDeployment.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateOggDeployment.certificate
+	Certificate *string `json:"certificate,omitempty"`
+
+	// Output only. The credential store of the GoldengateDeployment.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateOggDeployment.credential_store
+	CredentialStore *string `json:"credentialStore,omitempty"`
+
+	// Output only. The identity domain id of the GoldengateDeployment.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateOggDeployment.identity_domain_id
+	IdentityDomainID *string `json:"identityDomainID,omitempty"`
+
+	// Output only. The password secret id of the GoldengateDeployment.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateOggDeployment.password_secret_id
+	PasswordSecretID *string `json:"passwordSecretID,omitempty"`
+
+	// Output only. The group to roles mapping of the GoldengateDeployment.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateOggDeployment.group_roles_mapping
+	GroupRolesMapping *GoldengateGroupToRolesMappingObservedState `json:"groupRolesMapping,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.oracledatabase.v1.GoldengatePlacement
+type GoldengatePlacementObservedState struct {
+	// Output only. The availability domain.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengatePlacement.availability_domain
+	AvailabilityDomain *string `json:"availabilityDomain,omitempty"`
+
+	// Output only. The fault domain.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengatePlacement.fault_domain
+	FaultDomain *string `json:"faultDomain,omitempty"`
+}
+
 // +kcc:observedstate:proto=google.cloud.oracledatabase.v1.IdentityConnector
 type IdentityConnectorObservedState struct {
 	// Output only. A google managed service account on which customers can grant
@@ -775,6 +1207,13 @@ type IdentityConnectorObservedState struct {
 	// Output only. Additional information about the current lifecycle state.
 	// +kcc:proto:field=google.cloud.oracledatabase.v1.IdentityConnector.lifecycle_state_details
 	LifecycleStateDetails *string `json:"lifecycleStateDetails,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.oracledatabase.v1.IngressIp
+type IngressIPObservedState struct {
+	// Output only. The ingress IP.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.IngressIp.ingress_ip_address
+	IngressIPAddress *string `json:"ingressIPAddress,omitempty"`
 }
 
 // +kcc:observedstate:proto=google.cloud.oracledatabase.v1.ScheduledOperationDetails

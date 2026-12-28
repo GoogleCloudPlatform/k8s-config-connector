@@ -871,6 +871,32 @@ func DatabaseConnectionStringProfileObservedState_ToProto(mapCtx *direct.MapCont
 	out.Value = direct.ValueOf(in.Value)
 	return out
 }
+func DeploymentDiagnosticDataObservedState_FromProto(mapCtx *direct.MapContext, in *pb.DeploymentDiagnosticData) *krm.DeploymentDiagnosticDataObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.DeploymentDiagnosticDataObservedState{}
+	out.Namespace = direct.LazyPtr(in.GetNamespace())
+	out.Bucket = direct.LazyPtr(in.GetBucket())
+	out.Object = direct.LazyPtr(in.GetObject())
+	out.DiagnosticState = direct.Enum_FromProto(mapCtx, in.GetDiagnosticState())
+	out.DiagnosticStartTime = direct.StringTimestamp_FromProto(mapCtx, in.GetDiagnosticStartTime())
+	out.DiagnosticEndTime = direct.StringTimestamp_FromProto(mapCtx, in.GetDiagnosticEndTime())
+	return out
+}
+func DeploymentDiagnosticDataObservedState_ToProto(mapCtx *direct.MapContext, in *krm.DeploymentDiagnosticDataObservedState) *pb.DeploymentDiagnosticData {
+	if in == nil {
+		return nil
+	}
+	out := &pb.DeploymentDiagnosticData{}
+	out.Namespace = direct.ValueOf(in.Namespace)
+	out.Bucket = direct.ValueOf(in.Bucket)
+	out.Object = direct.ValueOf(in.Object)
+	out.DiagnosticState = direct.Enum_ToProto[pb.DeploymentDiagnosticData_DiagnosticState](mapCtx, in.DiagnosticState)
+	out.DiagnosticStartTime = direct.StringTimestamp_ToProto(mapCtx, in.DiagnosticStartTime)
+	out.DiagnosticEndTime = direct.StringTimestamp_ToProto(mapCtx, in.DiagnosticEndTime)
+	return out
+}
 func EncryptionKey_FromProto(mapCtx *direct.MapContext, in *pb.EncryptionKey) *krm.EncryptionKey {
 	if in == nil {
 		return nil
@@ -1163,6 +1189,418 @@ func ExascaleDbStorageVaultPropertiesObservedState_ToProto(mapCtx *direct.MapCon
 	out.AvailableShapeAttributes = direct.EnumSlice_ToProto[pb.ExascaleDbStorageVaultProperties_ShapeAttribute](mapCtx, in.AvailableShapeAttributes)
 	return out
 }
+func GoldengateBackupScheduleObservedState_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateBackupSchedule) *krm.GoldengateBackupScheduleObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.GoldengateBackupScheduleObservedState{}
+	out.Bucket = direct.LazyPtr(in.GetBucket())
+	out.CompartmentID = direct.LazyPtr(in.GetCompartmentId())
+	out.FrequencyBackupScheduled = direct.Enum_FromProto(mapCtx, in.GetFrequencyBackupScheduled())
+	out.MetadataOnly = direct.LazyPtr(in.GetMetadataOnly())
+	out.Namespace = direct.LazyPtr(in.GetNamespace())
+	out.BackupScheduledTime = direct.StringTimestamp_FromProto(mapCtx, in.GetBackupScheduledTime())
+	return out
+}
+func GoldengateBackupScheduleObservedState_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateBackupScheduleObservedState) *pb.GoldengateBackupSchedule {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GoldengateBackupSchedule{}
+	out.Bucket = direct.ValueOf(in.Bucket)
+	out.CompartmentId = direct.ValueOf(in.CompartmentID)
+	out.FrequencyBackupScheduled = direct.Enum_ToProto[pb.GoldengateBackupSchedule_FrequencyBackupScheduled](mapCtx, in.FrequencyBackupScheduled)
+	out.MetadataOnly = direct.ValueOf(in.MetadataOnly)
+	out.Namespace = direct.ValueOf(in.Namespace)
+	out.BackupScheduledTime = direct.StringTimestamp_ToProto(mapCtx, in.BackupScheduledTime)
+	return out
+}
+func GoldengateDeploymentLockObservedState_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateDeploymentLock) *krm.GoldengateDeploymentLockObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.GoldengateDeploymentLockObservedState{}
+	out.Type = direct.Enum_FromProto(mapCtx, in.GetType())
+	out.CompartmentID = direct.LazyPtr(in.GetCompartmentId())
+	out.RelatedResourceID = direct.LazyPtr(in.GetRelatedResourceId())
+	out.Message = direct.LazyPtr(in.GetMessage())
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	return out
+}
+func GoldengateDeploymentLockObservedState_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateDeploymentLockObservedState) *pb.GoldengateDeploymentLock {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GoldengateDeploymentLock{}
+	out.Type = direct.Enum_ToProto[pb.GoldengateDeploymentLock_LockType](mapCtx, in.Type)
+	out.CompartmentId = direct.ValueOf(in.CompartmentID)
+	out.RelatedResourceId = direct.ValueOf(in.RelatedResourceID)
+	out.Message = direct.ValueOf(in.Message)
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	return out
+}
+func GoldengateDeploymentProperties_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateDeploymentProperties) *krm.GoldengateDeploymentProperties {
+	if in == nil {
+		return nil
+	}
+	out := &krm.GoldengateDeploymentProperties{}
+	// MISSING: Ocid
+	// MISSING: LifecycleState
+	out.LicenseModel = direct.Enum_FromProto(mapCtx, in.GetLicenseModel())
+	out.EnvironmentType = direct.LazyPtr(in.GetEnvironmentType())
+	out.CPUCoreCount = direct.LazyPtr(in.GetCpuCoreCount())
+	out.IsAutoScalingEnabled = direct.LazyPtr(in.GetIsAutoScalingEnabled())
+	out.Description = direct.LazyPtr(in.GetDescription())
+	out.DeploymentType = direct.LazyPtr(in.GetDeploymentType())
+	out.OggData = GoldengateOggDeployment_FromProto(mapCtx, in.GetOggData())
+	out.MaintenanceWindow = GoldengateMaintenanceWindow_FromProto(mapCtx, in.GetMaintenanceWindow())
+	out.MaintenanceConfig = GoldengateMaintenanceConfig_FromProto(mapCtx, in.GetMaintenanceConfig())
+	// MISSING: FQDN
+	// MISSING: LifecycleSubState
+	// MISSING: Category
+	// MISSING: DeploymentBackupID
+	// MISSING: UpdateTime
+	// MISSING: LifecycleDetails
+	// MISSING: Healthy
+	// MISSING: LoadBalancerSubnetID
+	// MISSING: LoadBalancerID
+	// MISSING: NsgIds
+	// MISSING: IsPublic
+	// MISSING: PublicIPAddress
+	// MISSING: PrivateIPAddress
+	// MISSING: DeploymentURL
+	// MISSING: IsLatestVersion
+	// MISSING: UpgradeRequiredTime
+	// MISSING: StorageUtilizationBytes
+	// MISSING: IsStorageUtilizationLimitExceeded
+	// MISSING: DeploymentDiagnosticData
+	// MISSING: BackupSchedule
+	// MISSING: NextMaintenanceTime
+	// MISSING: NextMaintenanceActionType
+	// MISSING: NextMaintenanceDescription
+	// MISSING: OggVersionSupportEndTime
+	// MISSING: IngressIps
+	// MISSING: DeploymentRole
+	// MISSING: LastBackupScheduleTime
+	// MISSING: NextBackupScheduleTime
+	// MISSING: RoleChangeTime
+	// MISSING: Locks
+	// MISSING: Placements
+	return out
+}
+func GoldengateDeploymentProperties_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateDeploymentProperties) *pb.GoldengateDeploymentProperties {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GoldengateDeploymentProperties{}
+	// MISSING: Ocid
+	// MISSING: LifecycleState
+	out.LicenseModel = direct.Enum_ToProto[pb.GoldengateDeploymentProperties_LicenseModel](mapCtx, in.LicenseModel)
+	out.EnvironmentType = direct.ValueOf(in.EnvironmentType)
+	out.CpuCoreCount = direct.ValueOf(in.CPUCoreCount)
+	out.IsAutoScalingEnabled = direct.ValueOf(in.IsAutoScalingEnabled)
+	out.Description = direct.ValueOf(in.Description)
+	out.DeploymentType = direct.ValueOf(in.DeploymentType)
+	out.OggData = GoldengateOggDeployment_ToProto(mapCtx, in.OggData)
+	out.MaintenanceWindow = GoldengateMaintenanceWindow_ToProto(mapCtx, in.MaintenanceWindow)
+	out.MaintenanceConfig = GoldengateMaintenanceConfig_ToProto(mapCtx, in.MaintenanceConfig)
+	// MISSING: FQDN
+	// MISSING: LifecycleSubState
+	// MISSING: Category
+	// MISSING: DeploymentBackupID
+	// MISSING: UpdateTime
+	// MISSING: LifecycleDetails
+	// MISSING: Healthy
+	// MISSING: LoadBalancerSubnetID
+	// MISSING: LoadBalancerID
+	// MISSING: NsgIds
+	// MISSING: IsPublic
+	// MISSING: PublicIPAddress
+	// MISSING: PrivateIPAddress
+	// MISSING: DeploymentURL
+	// MISSING: IsLatestVersion
+	// MISSING: UpgradeRequiredTime
+	// MISSING: StorageUtilizationBytes
+	// MISSING: IsStorageUtilizationLimitExceeded
+	// MISSING: DeploymentDiagnosticData
+	// MISSING: BackupSchedule
+	// MISSING: NextMaintenanceTime
+	// MISSING: NextMaintenanceActionType
+	// MISSING: NextMaintenanceDescription
+	// MISSING: OggVersionSupportEndTime
+	// MISSING: IngressIps
+	// MISSING: DeploymentRole
+	// MISSING: LastBackupScheduleTime
+	// MISSING: NextBackupScheduleTime
+	// MISSING: RoleChangeTime
+	// MISSING: Locks
+	// MISSING: Placements
+	return out
+}
+func GoldengateDeploymentPropertiesObservedState_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateDeploymentProperties) *krm.GoldengateDeploymentPropertiesObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.GoldengateDeploymentPropertiesObservedState{}
+	out.Ocid = direct.LazyPtr(in.GetOcid())
+	out.LifecycleState = direct.Enum_FromProto(mapCtx, in.GetLifecycleState())
+	// MISSING: LicenseModel
+	// MISSING: EnvironmentType
+	// MISSING: CPUCoreCount
+	// MISSING: IsAutoScalingEnabled
+	// MISSING: Description
+	// MISSING: DeploymentType
+	out.OggData = GoldengateOggDeploymentObservedState_FromProto(mapCtx, in.GetOggData())
+	// MISSING: MaintenanceWindow
+	// MISSING: MaintenanceConfig
+	out.FQDN = direct.LazyPtr(in.GetFqdn())
+	out.LifecycleSubState = direct.Enum_FromProto(mapCtx, in.GetLifecycleSubState())
+	out.Category = direct.Enum_FromProto(mapCtx, in.GetCategory())
+	out.DeploymentBackupID = direct.LazyPtr(in.GetDeploymentBackupId())
+	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
+	out.LifecycleDetails = direct.LazyPtr(in.GetLifecycleDetails())
+	out.Healthy = direct.LazyPtr(in.GetHealthy())
+	out.LoadBalancerSubnetID = direct.LazyPtr(in.GetLoadBalancerSubnetId())
+	out.LoadBalancerID = direct.LazyPtr(in.GetLoadBalancerId())
+	out.NsgIDs = in.NsgIds
+	out.IsPublic = direct.LazyPtr(in.GetIsPublic())
+	out.PublicIPAddress = direct.LazyPtr(in.GetPublicIpAddress())
+	out.PrivateIPAddress = direct.LazyPtr(in.GetPrivateIpAddress())
+	out.DeploymentURL = direct.LazyPtr(in.GetDeploymentUrl())
+	out.IsLatestVersion = direct.LazyPtr(in.GetIsLatestVersion())
+	out.UpgradeRequiredTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpgradeRequiredTime())
+	out.StorageUtilizationBytes = direct.LazyPtr(in.GetStorageUtilizationBytes())
+	out.IsStorageUtilizationLimitExceeded = direct.LazyPtr(in.GetIsStorageUtilizationLimitExceeded())
+	out.DeploymentDiagnosticData = DeploymentDiagnosticDataObservedState_FromProto(mapCtx, in.GetDeploymentDiagnosticData())
+	out.BackupSchedule = GoldengateBackupScheduleObservedState_FromProto(mapCtx, in.GetBackupSchedule())
+	out.NextMaintenanceTime = direct.StringTimestamp_FromProto(mapCtx, in.GetNextMaintenanceTime())
+	out.NextMaintenanceActionType = direct.Enum_FromProto(mapCtx, in.GetNextMaintenanceActionType())
+	out.NextMaintenanceDescription = direct.LazyPtr(in.GetNextMaintenanceDescription())
+	out.OggVersionSupportEndTime = direct.StringTimestamp_FromProto(mapCtx, in.GetOggVersionSupportEndTime())
+	out.IngressIPs = direct.Slice_FromProto(mapCtx, in.IngressIps, IngressIPObservedState_FromProto)
+	out.DeploymentRole = direct.Enum_FromProto(mapCtx, in.GetDeploymentRole())
+	out.LastBackupScheduleTime = direct.StringTimestamp_FromProto(mapCtx, in.GetLastBackupScheduleTime())
+	out.NextBackupScheduleTime = direct.StringTimestamp_FromProto(mapCtx, in.GetNextBackupScheduleTime())
+	out.RoleChangeTime = direct.StringTimestamp_FromProto(mapCtx, in.GetRoleChangeTime())
+	out.Locks = direct.Slice_FromProto(mapCtx, in.Locks, GoldengateDeploymentLockObservedState_FromProto)
+	out.Placements = direct.Slice_FromProto(mapCtx, in.Placements, GoldengatePlacementObservedState_FromProto)
+	return out
+}
+func GoldengateDeploymentPropertiesObservedState_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateDeploymentPropertiesObservedState) *pb.GoldengateDeploymentProperties {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GoldengateDeploymentProperties{}
+	out.Ocid = direct.ValueOf(in.Ocid)
+	out.LifecycleState = direct.Enum_ToProto[pb.GoldengateDeploymentProperties_GoldengateDeploymentLifecycleState](mapCtx, in.LifecycleState)
+	// MISSING: LicenseModel
+	// MISSING: EnvironmentType
+	// MISSING: CPUCoreCount
+	// MISSING: IsAutoScalingEnabled
+	// MISSING: Description
+	// MISSING: DeploymentType
+	out.OggData = GoldengateOggDeploymentObservedState_ToProto(mapCtx, in.OggData)
+	// MISSING: MaintenanceWindow
+	// MISSING: MaintenanceConfig
+	out.Fqdn = direct.ValueOf(in.FQDN)
+	out.LifecycleSubState = direct.Enum_ToProto[pb.GoldengateDeploymentProperties_GoldengateDeploymentLifecycleSubState](mapCtx, in.LifecycleSubState)
+	out.Category = direct.Enum_ToProto[pb.GoldengateDeploymentProperties_GoldengateDeploymentCategory](mapCtx, in.Category)
+	out.DeploymentBackupId = direct.ValueOf(in.DeploymentBackupID)
+	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
+	out.LifecycleDetails = direct.ValueOf(in.LifecycleDetails)
+	out.Healthy = direct.ValueOf(in.Healthy)
+	out.LoadBalancerSubnetId = direct.ValueOf(in.LoadBalancerSubnetID)
+	out.LoadBalancerId = direct.ValueOf(in.LoadBalancerID)
+	out.NsgIds = in.NsgIDs
+	out.IsPublic = direct.ValueOf(in.IsPublic)
+	out.PublicIpAddress = direct.ValueOf(in.PublicIPAddress)
+	out.PrivateIpAddress = direct.ValueOf(in.PrivateIPAddress)
+	out.DeploymentUrl = direct.ValueOf(in.DeploymentURL)
+	out.IsLatestVersion = direct.ValueOf(in.IsLatestVersion)
+	out.UpgradeRequiredTime = direct.StringTimestamp_ToProto(mapCtx, in.UpgradeRequiredTime)
+	out.StorageUtilizationBytes = direct.ValueOf(in.StorageUtilizationBytes)
+	out.IsStorageUtilizationLimitExceeded = direct.ValueOf(in.IsStorageUtilizationLimitExceeded)
+	out.DeploymentDiagnosticData = DeploymentDiagnosticDataObservedState_ToProto(mapCtx, in.DeploymentDiagnosticData)
+	out.BackupSchedule = GoldengateBackupScheduleObservedState_ToProto(mapCtx, in.BackupSchedule)
+	out.NextMaintenanceTime = direct.StringTimestamp_ToProto(mapCtx, in.NextMaintenanceTime)
+	out.NextMaintenanceActionType = direct.Enum_ToProto[pb.GoldengateDeploymentProperties_NextMaintenanceActionType](mapCtx, in.NextMaintenanceActionType)
+	out.NextMaintenanceDescription = direct.ValueOf(in.NextMaintenanceDescription)
+	out.OggVersionSupportEndTime = direct.StringTimestamp_ToProto(mapCtx, in.OggVersionSupportEndTime)
+	out.IngressIps = direct.Slice_ToProto(mapCtx, in.IngressIPs, IngressIPObservedState_ToProto)
+	out.DeploymentRole = direct.Enum_ToProto[pb.GoldengateDeploymentProperties_GoldengateDeploymentRoleType](mapCtx, in.DeploymentRole)
+	out.LastBackupScheduleTime = direct.StringTimestamp_ToProto(mapCtx, in.LastBackupScheduleTime)
+	out.NextBackupScheduleTime = direct.StringTimestamp_ToProto(mapCtx, in.NextBackupScheduleTime)
+	out.RoleChangeTime = direct.StringTimestamp_ToProto(mapCtx, in.RoleChangeTime)
+	out.Locks = direct.Slice_ToProto(mapCtx, in.Locks, GoldengateDeploymentLockObservedState_ToProto)
+	out.Placements = direct.Slice_ToProto(mapCtx, in.Placements, GoldengatePlacementObservedState_ToProto)
+	return out
+}
+func GoldengateGroupToRolesMappingObservedState_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateGroupToRolesMapping) *krm.GoldengateGroupToRolesMappingObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.GoldengateGroupToRolesMappingObservedState{}
+	out.SecurityGroupID = direct.LazyPtr(in.GetSecurityGroupId())
+	out.AdministratorGroupID = direct.LazyPtr(in.GetAdministratorGroupId())
+	out.OperatorGroupID = direct.LazyPtr(in.GetOperatorGroupId())
+	out.UserGroupID = direct.LazyPtr(in.GetUserGroupId())
+	return out
+}
+func GoldengateGroupToRolesMappingObservedState_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateGroupToRolesMappingObservedState) *pb.GoldengateGroupToRolesMapping {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GoldengateGroupToRolesMapping{}
+	out.SecurityGroupId = direct.ValueOf(in.SecurityGroupID)
+	out.AdministratorGroupId = direct.ValueOf(in.AdministratorGroupID)
+	out.OperatorGroupId = direct.ValueOf(in.OperatorGroupID)
+	out.UserGroupId = direct.ValueOf(in.UserGroupID)
+	return out
+}
+func GoldengateMaintenanceConfig_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateMaintenanceConfig) *krm.GoldengateMaintenanceConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.GoldengateMaintenanceConfig{}
+	out.IsInterimReleaseAutoUpgradeEnabled = direct.LazyPtr(in.GetIsInterimReleaseAutoUpgradeEnabled())
+	out.InterimReleaseUpgradePeriodDays = direct.LazyPtr(in.GetInterimReleaseUpgradePeriodDays())
+	out.BundleReleaseUpgradePeriodDays = direct.LazyPtr(in.GetBundleReleaseUpgradePeriodDays())
+	out.MajorReleaseUpgradePeriodDays = direct.LazyPtr(in.GetMajorReleaseUpgradePeriodDays())
+	out.SecurityPatchUpgradePeriodDays = direct.LazyPtr(in.GetSecurityPatchUpgradePeriodDays())
+	return out
+}
+func GoldengateMaintenanceConfig_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateMaintenanceConfig) *pb.GoldengateMaintenanceConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GoldengateMaintenanceConfig{}
+	out.IsInterimReleaseAutoUpgradeEnabled = direct.ValueOf(in.IsInterimReleaseAutoUpgradeEnabled)
+	out.InterimReleaseUpgradePeriodDays = direct.ValueOf(in.InterimReleaseUpgradePeriodDays)
+	out.BundleReleaseUpgradePeriodDays = direct.ValueOf(in.BundleReleaseUpgradePeriodDays)
+	out.MajorReleaseUpgradePeriodDays = direct.ValueOf(in.MajorReleaseUpgradePeriodDays)
+	out.SecurityPatchUpgradePeriodDays = direct.ValueOf(in.SecurityPatchUpgradePeriodDays)
+	return out
+}
+func GoldengateMaintenanceWindow_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateMaintenanceWindow) *krm.GoldengateMaintenanceWindow {
+	if in == nil {
+		return nil
+	}
+	out := &krm.GoldengateMaintenanceWindow{}
+	out.Day = direct.Enum_FromProto(mapCtx, in.GetDay())
+	out.StartHour = direct.LazyPtr(in.GetStartHour())
+	return out
+}
+func GoldengateMaintenanceWindow_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateMaintenanceWindow) *pb.GoldengateMaintenanceWindow {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GoldengateMaintenanceWindow{}
+	out.Day = direct.Enum_ToProto[dayofweekpb.DayOfWeek](mapCtx, in.Day)
+	out.StartHour = direct.ValueOf(in.StartHour)
+	return out
+}
+func GoldengateOggDeployment_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateOggDeployment) *krm.GoldengateOggDeployment {
+	if in == nil {
+		return nil
+	}
+	out := &krm.GoldengateOggDeployment{}
+	out.AdminPassword = direct.LazyPtr(in.GetAdminPassword())
+	out.AdminPasswordSecretVersion = direct.LazyPtr(in.GetAdminPasswordSecretVersion())
+	out.Deployment = direct.LazyPtr(in.GetDeployment())
+	out.AdminUsername = direct.LazyPtr(in.GetAdminUsername())
+	out.OggVersion = direct.LazyPtr(in.GetOggVersion())
+	// MISSING: Certificate
+	// MISSING: CredentialStore
+	// MISSING: IdentityDomainID
+	// MISSING: PasswordSecretID
+	// MISSING: GroupRolesMapping
+	return out
+}
+func GoldengateOggDeployment_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateOggDeployment) *pb.GoldengateOggDeployment {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GoldengateOggDeployment{}
+	if oneof := GoldengateOggDeployment_AdminPassword_ToProto(mapCtx, in.AdminPassword); oneof != nil {
+		out.DeploymentPasswordOptions = oneof
+	}
+	if oneof := GoldengateOggDeployment_AdminPasswordSecretVersion_ToProto(mapCtx, in.AdminPasswordSecretVersion); oneof != nil {
+		out.DeploymentPasswordOptions = oneof
+	}
+	out.Deployment = direct.ValueOf(in.Deployment)
+	out.AdminUsername = direct.ValueOf(in.AdminUsername)
+	out.OggVersion = direct.ValueOf(in.OggVersion)
+	// MISSING: Certificate
+	// MISSING: CredentialStore
+	// MISSING: IdentityDomainID
+	// MISSING: PasswordSecretID
+	// MISSING: GroupRolesMapping
+	return out
+}
+func GoldengateOggDeployment_AdminPassword_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateOggDeployment_AdminPassword {
+	if in == nil {
+		return nil
+	}
+	return &pb.GoldengateOggDeployment_AdminPassword{AdminPassword: *in}
+}
+func GoldengateOggDeployment_AdminPasswordSecretVersion_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateOggDeployment_AdminPasswordSecretVersion {
+	if in == nil {
+		return nil
+	}
+	return &pb.GoldengateOggDeployment_AdminPasswordSecretVersion{AdminPasswordSecretVersion: *in}
+}
+func GoldengateOggDeploymentObservedState_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateOggDeployment) *krm.GoldengateOggDeploymentObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.GoldengateOggDeploymentObservedState{}
+	// MISSING: AdminPassword
+	// MISSING: AdminPasswordSecretVersion
+	// MISSING: Deployment
+	// MISSING: AdminUsername
+	// MISSING: OggVersion
+	out.Certificate = direct.LazyPtr(in.GetCertificate())
+	out.CredentialStore = direct.Enum_FromProto(mapCtx, in.GetCredentialStore())
+	out.IdentityDomainID = direct.LazyPtr(in.GetIdentityDomainId())
+	out.PasswordSecretID = direct.LazyPtr(in.GetPasswordSecretId())
+	out.GroupRolesMapping = GoldengateGroupToRolesMappingObservedState_FromProto(mapCtx, in.GetGroupRolesMapping())
+	return out
+}
+func GoldengateOggDeploymentObservedState_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateOggDeploymentObservedState) *pb.GoldengateOggDeployment {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GoldengateOggDeployment{}
+	// MISSING: AdminPassword
+	// MISSING: AdminPasswordSecretVersion
+	// MISSING: Deployment
+	// MISSING: AdminUsername
+	// MISSING: OggVersion
+	out.Certificate = direct.ValueOf(in.Certificate)
+	out.CredentialStore = direct.Enum_ToProto[pb.GoldengateOggDeployment_CredentialStore](mapCtx, in.CredentialStore)
+	out.IdentityDomainId = direct.ValueOf(in.IdentityDomainID)
+	out.PasswordSecretId = direct.ValueOf(in.PasswordSecretID)
+	out.GroupRolesMapping = GoldengateGroupToRolesMappingObservedState_ToProto(mapCtx, in.GroupRolesMapping)
+	return out
+}
+func GoldengatePlacementObservedState_FromProto(mapCtx *direct.MapContext, in *pb.GoldengatePlacement) *krm.GoldengatePlacementObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.GoldengatePlacementObservedState{}
+	out.AvailabilityDomain = direct.LazyPtr(in.GetAvailabilityDomain())
+	out.FaultDomain = direct.LazyPtr(in.GetFaultDomain())
+	return out
+}
+func GoldengatePlacementObservedState_ToProto(mapCtx *direct.MapContext, in *krm.GoldengatePlacementObservedState) *pb.GoldengatePlacement {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GoldengatePlacement{}
+	out.AvailabilityDomain = direct.ValueOf(in.AvailabilityDomain)
+	out.FaultDomain = direct.ValueOf(in.FaultDomain)
+	return out
+}
 func IdentityConnectorObservedState_FromProto(mapCtx *direct.MapContext, in *pb.IdentityConnector) *krm.IdentityConnectorObservedState {
 	if in == nil {
 		return nil
@@ -1185,6 +1623,22 @@ func IdentityConnectorObservedState_ToProto(mapCtx *direct.MapContext, in *krm.I
 	out.WorkloadIdentityPool = direct.ValueOf(in.WorkloadIdentityPool)
 	out.IdentityConnectorId = direct.ValueOf(in.IdentityConnectorID)
 	out.LifecycleStateDetails = direct.ValueOf(in.LifecycleStateDetails)
+	return out
+}
+func IngressIPObservedState_FromProto(mapCtx *direct.MapContext, in *pb.IngressIp) *krm.IngressIPObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.IngressIPObservedState{}
+	out.IngressIPAddress = direct.LazyPtr(in.GetIngressIpAddress())
+	return out
+}
+func IngressIPObservedState_ToProto(mapCtx *direct.MapContext, in *krm.IngressIPObservedState) *pb.IngressIp {
+	if in == nil {
+		return nil
+	}
+	out := &pb.IngressIp{}
+	out.IngressIpAddress = direct.ValueOf(in.IngressIPAddress)
 	return out
 }
 func MaintenanceWindow_FromProto(mapCtx *direct.MapContext, in *pb.MaintenanceWindow) *krm.MaintenanceWindow {
@@ -1537,6 +1991,58 @@ func OracleDatabaseExascaleDBStorageVaultSpec_ToProto(mapCtx *direct.MapContext,
 	if in.ExadataInfrastructureRef != nil {
 		out.ExadataInfrastructure = in.ExadataInfrastructureRef.External
 	}
+	return out
+}
+func OracleDatabaseGoldengateDeploymentObservedState_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateDeployment) *krm.OracleDatabaseGoldengateDeploymentObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.OracleDatabaseGoldengateDeploymentObservedState{}
+	// MISSING: Name
+	out.Properties = GoldengateDeploymentPropertiesObservedState_FromProto(mapCtx, in.GetProperties())
+	out.EntitlementID = direct.LazyPtr(in.GetEntitlementId())
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.OciURL = direct.LazyPtr(in.GetOciUrl())
+	return out
+}
+func OracleDatabaseGoldengateDeploymentObservedState_ToProto(mapCtx *direct.MapContext, in *krm.OracleDatabaseGoldengateDeploymentObservedState) *pb.GoldengateDeployment {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GoldengateDeployment{}
+	// MISSING: Name
+	out.Properties = GoldengateDeploymentPropertiesObservedState_ToProto(mapCtx, in.Properties)
+	out.EntitlementId = direct.ValueOf(in.EntitlementID)
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.OciUrl = direct.ValueOf(in.OciURL)
+	return out
+}
+func OracleDatabaseGoldengateDeploymentSpec_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateDeployment) *krm.OracleDatabaseGoldengateDeploymentSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.OracleDatabaseGoldengateDeploymentSpec{}
+	// MISSING: Name
+	out.Properties = GoldengateDeploymentProperties_FromProto(mapCtx, in.GetProperties())
+	out.GcpOracleZone = direct.LazyPtr(in.GetGcpOracleZone())
+	out.Labels = in.Labels
+	out.OdbNetwork = direct.LazyPtr(in.GetOdbNetwork())
+	out.OdbSubnet = direct.LazyPtr(in.GetOdbSubnet())
+	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
+	return out
+}
+func OracleDatabaseGoldengateDeploymentSpec_ToProto(mapCtx *direct.MapContext, in *krm.OracleDatabaseGoldengateDeploymentSpec) *pb.GoldengateDeployment {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GoldengateDeployment{}
+	// MISSING: Name
+	out.Properties = GoldengateDeploymentProperties_ToProto(mapCtx, in.Properties)
+	out.GcpOracleZone = direct.ValueOf(in.GcpOracleZone)
+	out.Labels = in.Labels
+	out.OdbNetwork = direct.ValueOf(in.OdbNetwork)
+	out.OdbSubnet = direct.ValueOf(in.OdbSubnet)
+	out.DisplayName = direct.ValueOf(in.DisplayName)
 	return out
 }
 func OracleDatabaseODBDNSZoneObservedState_FromProto(mapCtx *direct.MapContext, in *pb.OdbDnsZone) *krm.OracleDatabaseODBDNSZoneObservedState {

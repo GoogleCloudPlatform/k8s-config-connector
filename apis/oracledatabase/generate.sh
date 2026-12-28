@@ -50,6 +50,7 @@ ${CONTROLLERBUILDER} generate-types \
   --resource OracleDatabaseCloudExadataInfrastructure:CloudExadataInfrastructure \
   --resource OracleDatabaseCloudVMCluster:CloudVmCluster \
   --resource OracleDatabaseExascaleDBStorageVault:ExascaleDbStorageVault \
+  --resource OracleDatabaseGoldengateDeployment:GoldengateDeployment \
   --resource OracleDatabaseODBDNSZone:OdbDnsZone
 
 ${CONTROLLERBUILDER} generate-identity \
@@ -59,6 +60,7 @@ ${CONTROLLERBUILDER} generate-identity \
   --resource OracleDatabaseCloudExadataInfrastructure:CloudExadataInfrastructure \
   --resource OracleDatabaseCloudVMCluster:CloudVmCluster \
   --resource OracleDatabaseExascaleDBStorageVault:ExascaleDbStorageVault \
+  --resource OracleDatabaseGoldengateDeployment:GoldengateDeployment \
   --resource OracleDatabaseODBDNSZone:OdbDnsZone
 
 ${CONTROLLERBUILDER} generate-mapper \
