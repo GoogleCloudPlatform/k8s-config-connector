@@ -26,6 +26,7 @@
 // resource: OracleDatabaseODBDNSZone:OdbDnsZone
 // resource: OracleDatabaseODBNetwork:OdbNetwork
 // resource: OracleDatabaseGoldengateConnection:GoldengateConnection
+// resource: OracleDatabaseODBSubnet:OdbSubnet
 
 package v1alpha1
 
