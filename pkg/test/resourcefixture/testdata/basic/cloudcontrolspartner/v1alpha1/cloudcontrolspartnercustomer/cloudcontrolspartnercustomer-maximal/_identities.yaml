@@ -1,0 +1,6 @@
+- caisURL: //cloudcontrolspartner.googleapis.com/organizations/${TEST_ORG_ID}/locations/us-central1/customers/cloudcontrolspartnercustomer-maximal-${uniqueId}
+  group: cloudcontrolspartner.cnrm.cloud.google.com
+  kind: CloudcontrolspartnerCustomer
+  name: cloudcontrolspartnercustomer-maximal-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1

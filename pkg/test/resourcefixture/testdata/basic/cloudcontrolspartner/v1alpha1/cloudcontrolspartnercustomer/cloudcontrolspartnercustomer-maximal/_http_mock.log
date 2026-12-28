@@ -1,0 +1,156 @@
+# Phase: CREATE
+GET https://cloudcontrolspartner.googleapis.com/v1/organizations/${organizationID}/locations/us-central1/customers/cloudcontrolspartnercustomer-maximal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=organizations%2F${organizationID}%2Flocations%2Fus-central1%2Fcustomers%2Fcloudcontrolspartnercustomer-maximal-${uniqueId}
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "errors": [
+      {
+        "domain": "global",
+        "message": "customer \"organizations/${organizationID}/locations/us-central1/customers/cloudcontrolspartnercustomer-maximal-${uniqueId}\" not found",
+        "reason": "notFound"
+      }
+    ],
+    "message": "customer \"organizations/${organizationID}/locations/us-central1/customers/cloudcontrolspartnercustomer-maximal-${uniqueId}\" not found",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://cloudcontrolspartner.googleapis.com/v1/organizations/${organizationID}/locations/us-central1/customers?%24alt=json%3Benum-encoding%3Dint&customerId=cloudcontrolspartnercustomer-maximal-${uniqueId}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: parent=organizations%2F${organizationID}%2Flocations%2Fus-central1
+
+{
+  "displayName": "Customer Maximal ${uniqueId}"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "customerOnboardingState": {},
+  "displayName": "Customer Maximal ${uniqueId}",
+  "name": "organizations/${organizationID}/locations/us-central1/customers/cloudcontrolspartnercustomer-maximal-${uniqueId}",
+  "organizationDomain": "example.com"
+}
+
+---
+
+# Phase: UPDATE
+GET https://cloudcontrolspartner.googleapis.com/v1/organizations/${organizationID}/locations/us-central1/customers/cloudcontrolspartnercustomer-maximal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=organizations%2F${organizationID}%2Flocations%2Fus-central1%2Fcustomers%2Fcloudcontrolspartnercustomer-maximal-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "customerOnboardingState": {},
+  "displayName": "Customer Maximal ${uniqueId}",
+  "name": "organizations/${organizationID}/locations/us-central1/customers/cloudcontrolspartnercustomer-maximal-${uniqueId}",
+  "organizationDomain": "example.com"
+}
+
+---
+
+PATCH https://cloudcontrolspartner.googleapis.com/v1/organizations/${organizationID}/locations/us-central1/customers/cloudcontrolspartnercustomer-maximal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=displayName
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: customer.name=organizations%2F${organizationID}%2Flocations%2Fus-central1%2Fcustomers%2Fcloudcontrolspartnercustomer-maximal-${uniqueId}
+
+{
+  "displayName": "Customer Maximal Updated ${uniqueId}",
+  "name": "organizations/${organizationID}/locations/us-central1/customers/cloudcontrolspartnercustomer-maximal-${uniqueId}"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "customerOnboardingState": {},
+  "displayName": "Customer Maximal Updated ${uniqueId}",
+  "name": "organizations/${organizationID}/locations/us-central1/customers/cloudcontrolspartnercustomer-maximal-${uniqueId}",
+  "organizationDomain": "example.com"
+}
+
+---
+
+# Phase: DELETE
+GET https://cloudcontrolspartner.googleapis.com/v1/organizations/${organizationID}/locations/us-central1/customers/cloudcontrolspartnercustomer-maximal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=organizations%2F${organizationID}%2Flocations%2Fus-central1%2Fcustomers%2Fcloudcontrolspartnercustomer-maximal-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "customerOnboardingState": {},
+  "displayName": "Customer Maximal Updated ${uniqueId}",
+  "name": "organizations/${organizationID}/locations/us-central1/customers/cloudcontrolspartnercustomer-maximal-${uniqueId}",
+  "organizationDomain": "example.com"
+}
+
+---
+
+DELETE https://cloudcontrolspartner.googleapis.com/v1/organizations/${organizationID}/locations/us-central1/customers/cloudcontrolspartnercustomer-maximal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=organizations%2F${organizationID}%2Flocations%2Fus-central1%2Fcustomers%2Fcloudcontrolspartnercustomer-maximal-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{}

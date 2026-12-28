@@ -113,7 +113,6 @@ BLOCKED_KINDS=(
     "CloudchannelChannelPartnerRepricingConfig"
     "CloudchannelCustomer"
     "CloudchannelCustomerRepricingConfig"
-    "CloudcontrolspartnerCustomer"
     "CloudIdentityDevice"
     "CloudNumberRegistryIpamAdminScope"
     "CloudRunInstance"
